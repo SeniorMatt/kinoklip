@@ -1,0 +1,611 @@
+{
+    "activeTimeline": 1,
+    "cacheSettings": {
+        "backgroundCache": true,
+        "backgroundCacheDelaySec": 5,
+        "optimizedFormat": "dnxhr_lb",
+        "optimizedResolution": "original",
+        "proxyFormat": "h264",
+        "proxyHandling": "preferProxies",
+        "proxyResolution": "auto",
+        "renderCache": "none",
+        "renderCacheFormat": "dnxhr_lb",
+        "useOptimizedMedia": true,
+        "userCacheComposites": false,
+        "userCacheTransitions": false
+    },
+    "formatVersion": 22,
+    "generator": "Kinoklip 1.10.1",
+    "mediaLinks": [
+    ],
+    "mediaPool": {
+        "bins": [
+        ],
+        "items": [
+            {
+                "added": 1795099117359,
+                "binId": "",
+                "id": "e65da4cd-0912-4531-bd42-3f3969b68aa6",
+                "info": {
+                    "audioChannels": 2,
+                    "audioCodec": "",
+                    "audioSampleRate": 48000,
+                    "container": "timeline",
+                    "durationUs": 30000000,
+                    "error": "",
+                    "frameRate": {
+                        "den": 1,
+                        "num": 24
+                    },
+                    "hasAudio": true,
+                    "hasVideo": true,
+                    "height": 1080,
+                    "isStillImage": false,
+                    "rotation": 0,
+                    "valid": true,
+                    "videoCodec": "",
+                    "width": 1920
+                },
+                "kind": "timeline",
+                "name": "Timeline 1",
+                "timelineUid": 1
+            },
+            {
+                "added": 1795099117391,
+                "binId": "",
+                "id": "94556fec-bb33-4dc6-8e7e-4d4989bd3f90",
+                "info": {
+                    "audioChannels": 2,
+                    "audioCodec": "aac",
+                    "audioSampleRate": 48000,
+                    "container": "mp4",
+                    "durationUs": 36000000,
+                    "error": "",
+                    "frameRate": {
+                        "den": 1,
+                        "num": 25
+                    },
+                    "hasAudio": true,
+                    "hasVideo": true,
+                    "height": 1080,
+                    "isStillImage": false,
+                    "rotation": 0,
+                    "valid": true,
+                    "videoCodec": "h264",
+                    "width": 1920
+                },
+                "modified": 1795099044036,
+                "name": "filmmaker-camera.mp4",
+                "path": "/tmp/kinoklip-demo/Videos/Shoot/filmmaker-camera.mp4",
+                "relativePath": "../../../../../../tmp/kinoklip-demo/Videos/Shoot/filmmaker-camera.mp4"
+            },
+            {
+                "added": 1795099117408,
+                "binId": "",
+                "id": "7a0322bb-b9d9-469f-a3f5-b0f3d3a5a0fb",
+                "info": {
+                    "audioChannels": 0,
+                    "audioCodec": "",
+                    "audioSampleRate": 0,
+                    "container": "mp4",
+                    "durationUs": 20000000,
+                    "error": "",
+                    "frameRate": {
+                        "den": 1,
+                        "num": 25
+                    },
+                    "hasAudio": false,
+                    "hasVideo": true,
+                    "height": 1080,
+                    "isStillImage": false,
+                    "rotation": 0,
+                    "valid": true,
+                    "videoCodec": "h264",
+                    "width": 1920
+                },
+                "modified": 1795099058757,
+                "name": "painter-easel.mp4",
+                "path": "/tmp/kinoklip-demo/Videos/Shoot/painter-easel.mp4",
+                "relativePath": "../../../../../../tmp/kinoklip-demo/Videos/Shoot/painter-easel.mp4"
+            },
+            {
+                "added": 1795099117426,
+                "binId": "",
+                "id": "18898906-4f91-4eeb-b656-fd556129829a",
+                "info": {
+                    "audioChannels": 0,
+                    "audioCodec": "",
+                    "audioSampleRate": 0,
+                    "container": "mp4",
+                    "durationUs": 15000000,
+                    "error": "",
+                    "frameRate": {
+                        "den": 1,
+                        "num": 25
+                    },
+                    "hasAudio": false,
+                    "hasVideo": true,
+                    "height": 1080,
+                    "isStillImage": false,
+                    "rotation": 0,
+                    "valid": true,
+                    "videoCodec": "h264",
+                    "width": 1920
+                },
+                "modified": 1795099069791,
+                "name": "guitarist-stage.mp4",
+                "path": "/tmp/kinoklip-demo/Videos/Shoot/guitarist-stage.mp4",
+                "relativePath": "../../../../../../tmp/kinoklip-demo/Videos/Shoot/guitarist-stage.mp4"
+            },
+            {
+                "added": 1795099117436,
+                "binId": "",
+                "id": "685d5727-d6d8-43c5-87b1-c502392c815a",
+                "info": {
+                    "audioChannels": 0,
+                    "audioCodec": "",
+                    "audioSampleRate": 0,
+                    "container": "mp4",
+                    "durationUs": 15000000,
+                    "error": "",
+                    "frameRate": {
+                        "den": 1,
+                        "num": 25
+                    },
+                    "hasAudio": false,
+                    "hasVideo": true,
+                    "height": 1080,
+                    "isStillImage": false,
+                    "rotation": 0,
+                    "valid": true,
+                    "videoCodec": "h264",
+                    "width": 1920
+                },
+                "modified": 1795099079873,
+                "name": "pianist-recital.mp4",
+                "path": "/tmp/kinoklip-demo/Videos/Shoot/pianist-recital.mp4",
+                "relativePath": "../../../../../../tmp/kinoklip-demo/Videos/Shoot/pianist-recital.mp4"
+            },
+            {
+                "added": 1795099117455,
+                "binId": "",
+                "id": "4e085965-bb49-435f-a902-ed77c0cf74cb",
+                "info": {
+                    "audioChannels": 0,
+                    "audioCodec": "",
+                    "audioSampleRate": 0,
+                    "container": "mp4",
+                    "durationUs": 12000000,
+                    "error": "",
+                    "frameRate": {
+                        "den": 1,
+                        "num": 25
+                    },
+                    "hasAudio": false,
+                    "hasVideo": true,
+                    "height": 1080,
+                    "isStillImage": false,
+                    "rotation": 0,
+                    "valid": true,
+                    "videoCodec": "h264",
+                    "width": 1920
+                },
+                "modified": 1795099089264,
+                "name": "band-studio.mp4",
+                "path": "/tmp/kinoklip-demo/Videos/Shoot/band-studio.mp4",
+                "relativePath": "../../../../../../tmp/kinoklip-demo/Videos/Shoot/band-studio.mp4"
+            },
+            {
+                "added": 1795099117486,
+                "binId": "",
+                "id": "093ce612-ae9a-425d-82e2-ef5d02df2009",
+                "info": {
+                    "audioChannels": 2,
+                    "audioCodec": "pcm_s16le",
+                    "audioSampleRate": 48000,
+                    "container": "wav",
+                    "durationUs": 40000000,
+                    "error": "",
+                    "frameRate": {
+                        "den": 1,
+                        "num": 0
+                    },
+                    "hasAudio": true,
+                    "hasVideo": false,
+                    "height": 0,
+                    "isStillImage": false,
+                    "rotation": 0,
+                    "valid": true,
+                    "videoCodec": "",
+                    "width": 0
+                },
+                "modified": 1795099089431,
+                "name": "music.wav",
+                "path": "/tmp/kinoklip-demo/Videos/Shoot/music.wav",
+                "relativePath": "../../../../../../tmp/kinoklip-demo/Videos/Shoot/music.wav"
+            }
+        ]
+    },
+    "project": {
+        "fps": {
+            "den": 1,
+            "num": 24
+        },
+        "height": 1080,
+        "name": "Behind the Camera",
+        "retimeProcess": "nearest",
+        "stdTransitionFrames": 24,
+        "timelineStart": 86400,
+        "width": 1920
+    },
+    "tabs": [
+        1
+    ],
+    "timelineViews": [
+        {
+            "pixelsPerFrame": 0,
+            "playhead": 84,
+            "scrollX": 0,
+            "scrollY": 0,
+            "uid": 1
+        }
+    ],
+    "timelines": [
+        {
+            "audioTracks": [
+                {
+                    "autoSelect": true,
+                    "clips": [
+                        {
+                            "duration": 432,
+                            "enabled": true,
+                            "id": 7,
+                            "kind": "media",
+                            "linkGroup": 8,
+                            "mediaId": "94556fec-bb33-4dc6-8e7e-4d4989bd3f90",
+                            "name": "filmmaker-camera.mp4",
+                            "sourceDurationUs": 36000000,
+                            "sourceInUs": 0,
+                            "start": 0
+                        },
+                        {
+                            "duration": 192,
+                            "enabled": true,
+                            "id": 11,
+                            "kind": "media",
+                            "linkGroup": 12,
+                            "mediaId": "94556fec-bb33-4dc6-8e7e-4d4989bd3f90",
+                            "name": "filmmaker-camera.mp4",
+                            "sourceDurationUs": 36000000,
+                            "sourceInUs": 20000000,
+                            "start": 528
+                        }
+                    ],
+                    "enabled": true,
+                    "height": 70,
+                    "id": 2,
+                    "locked": false,
+                    "muted": false,
+                    "name": "Narration",
+                    "solo": false
+                },
+                {
+                    "autoSelect": true,
+                    "clips": [
+                        {
+                            "audio": {
+                                "values": {
+                                    "volumeDb": {
+                                        "base": -10
+                                    }
+                                }
+                            },
+                            "duration": 720,
+                            "enabled": true,
+                            "fadeIn": 48,
+                            "fadeOut": 72,
+                            "id": 17,
+                            "kind": "media",
+                            "mediaId": "093ce612-ae9a-425d-82e2-ef5d02df2009",
+                            "name": "music.wav",
+                            "sourceDurationUs": 40000000,
+                            "sourceInUs": 0,
+                            "start": 0
+                        }
+                    ],
+                    "enabled": true,
+                    "height": 70,
+                    "id": 5,
+                    "locked": false,
+                    "muted": false,
+                    "name": "Music",
+                    "solo": false
+                }
+            ],
+            "fps": {
+                "den": 1,
+                "num": 24
+            },
+            "height": 1080,
+            "markIn": -1,
+            "markOut": -1,
+            "markers": [
+                {
+                    "color": "#ff4c9be8",
+                    "frame": 432,
+                    "name": "Painter"
+                }
+            ],
+            "name": "Timeline 1",
+            "nextId": 18,
+            "startTimecode": 86400,
+            "uid": 1,
+            "videoTracks": [
+                {
+                    "autoSelect": true,
+                    "clips": [
+                        {
+                            "duration": 432,
+                            "enabled": true,
+                            "id": 6,
+                            "kind": "media",
+                            "linkGroup": 8,
+                            "mediaId": "94556fec-bb33-4dc6-8e7e-4d4989bd3f90",
+                            "name": "filmmaker-camera.mp4",
+                            "sourceDurationUs": 36000000,
+                            "sourceInUs": 0,
+                            "start": 0
+                        },
+                        {
+                            "duration": 96,
+                            "enabled": true,
+                            "id": 9,
+                            "kind": "media",
+                            "mediaId": "7a0322bb-b9d9-469f-a3f5-b0f3d3a5a0fb",
+                            "name": "painter-easel.mp4",
+                            "sourceDurationUs": 20000000,
+                            "sourceInUs": 6000000,
+                            "start": 432,
+                            "transitionIn": {
+                                "duration": 24,
+                                "params": {
+                                    "statics": {
+                                        "reverse": false
+                                    },
+                                    "values": {
+                                        "endRatio": {
+                                            "base": 100
+                                        },
+                                        "startRatio": {
+                                            "base": 0
+                                        }
+                                    }
+                                },
+                                "type": "cross_dissolve"
+                            }
+                        },
+                        {
+                            "duration": 192,
+                            "enabled": true,
+                            "id": 10,
+                            "kind": "media",
+                            "linkGroup": 12,
+                            "mediaId": "94556fec-bb33-4dc6-8e7e-4d4989bd3f90",
+                            "name": "filmmaker-camera.mp4",
+                            "sourceDurationUs": 36000000,
+                            "sourceInUs": 20000000,
+                            "start": 528,
+                            "transitionIn": {
+                                "duration": 24,
+                                "params": {
+                                    "statics": {
+                                        "reverse": false
+                                    },
+                                    "values": {
+                                        "endRatio": {
+                                            "base": 100
+                                        },
+                                        "startRatio": {
+                                            "base": 0
+                                        }
+                                    }
+                                },
+                                "type": "cross_dissolve"
+                            }
+                        }
+                    ],
+                    "enabled": true,
+                    "height": 70,
+                    "id": 1,
+                    "locked": false,
+                    "muted": false,
+                    "name": "Interview",
+                    "solo": false
+                },
+                {
+                    "autoSelect": true,
+                    "clips": [
+                        {
+                            "duration": 96,
+                            "enabled": true,
+                            "id": 13,
+                            "kind": "media",
+                            "mediaId": "18898906-4f91-4eeb-b656-fd556129829a",
+                            "name": "guitarist-stage.mp4",
+                            "sourceDurationUs": 15000000,
+                            "sourceInUs": 3000000,
+                            "start": 168
+                        },
+                        {
+                            "duration": 72,
+                            "enabled": true,
+                            "id": 14,
+                            "kind": "media",
+                            "mediaId": "685d5727-d6d8-43c5-87b1-c502392c815a",
+                            "name": "pianist-recital.mp4",
+                            "sourceDurationUs": 15000000,
+                            "sourceInUs": 4000000,
+                            "start": 288
+                        }
+                    ],
+                    "enabled": true,
+                    "height": 0,
+                    "id": 3,
+                    "locked": false,
+                    "muted": false,
+                    "name": "B-Roll",
+                    "solo": false
+                },
+                {
+                    "autoSelect": true,
+                    "clips": [
+                        {
+                            "duration": 120,
+                            "enabled": true,
+                            "generator": "title_lower_third_left",
+                            "id": 15,
+                            "kind": "title",
+                            "name": "Left Lower Third",
+                            "sourceDurationUs": 0,
+                            "sourceInUs": 0,
+                            "start": 24,
+                            "title": {
+                                "statics": {
+                                    "align": "left",
+                                    "anchor": "left",
+                                    "bgColor": {
+                                        "color": "#ff14161c"
+                                    },
+                                    "bgEnabled": true,
+                                    "bold": false,
+                                    "color": {
+                                        "color": "#ffffffff"
+                                    },
+                                    "font": "Sans Serif",
+                                    "italic": false,
+                                    "outlineColor": {
+                                        "color": "#ff000000"
+                                    },
+                                    "scroll": false,
+                                    "shadow": false,
+                                    "text": "Behind the Camera\nA Creative Day"
+                                },
+                                "values": {
+                                    "bgOpacity": {
+                                        "base": 75
+                                    },
+                                    "layerOpacity": {
+                                        "base": 100
+                                    },
+                                    "layerRotation": {
+                                        "base": 0
+                                    },
+                                    "lineSpacing": {
+                                        "base": 100
+                                    },
+                                    "outlineWidth": {
+                                        "base": 0
+                                    },
+                                    "size": {
+                                        "base": 44
+                                    },
+                                    "textPosX": {
+                                        "base": 0.07
+                                    },
+                                    "textPosY": {
+                                        "base": 0.16
+                                    },
+                                    "tracking": {
+                                        "base": 0
+                                    },
+                                    "writeOnEnd": {
+                                        "base": 1
+                                    },
+                                    "writeOnStart": {
+                                        "base": 0
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "duration": 96,
+                            "enabled": true,
+                            "generator": "text_title",
+                            "id": 16,
+                            "kind": "title",
+                            "name": "Text",
+                            "sourceDurationUs": 0,
+                            "sourceInUs": 0,
+                            "start": 624,
+                            "title": {
+                                "statics": {
+                                    "align": "center",
+                                    "anchor": "center",
+                                    "bgColor": {
+                                        "color": "#ff000000"
+                                    },
+                                    "bgEnabled": false,
+                                    "bold": false,
+                                    "color": {
+                                        "color": "#ffffffff"
+                                    },
+                                    "font": "Sans Serif",
+                                    "italic": false,
+                                    "outlineColor": {
+                                        "color": "#ff000000"
+                                    },
+                                    "scroll": false,
+                                    "shadow": false,
+                                    "text": "Thanks for watching"
+                                },
+                                "values": {
+                                    "bgOpacity": {
+                                        "base": 60
+                                    },
+                                    "layerOpacity": {
+                                        "base": 100
+                                    },
+                                    "layerRotation": {
+                                        "base": 0
+                                    },
+                                    "lineSpacing": {
+                                        "base": 100
+                                    },
+                                    "outlineWidth": {
+                                        "base": 0
+                                    },
+                                    "size": {
+                                        "base": 72
+                                    },
+                                    "textPosX": {
+                                        "base": 0.5
+                                    },
+                                    "textPosY": {
+                                        "base": 0.5
+                                    },
+                                    "tracking": {
+                                        "base": 0
+                                    },
+                                    "writeOnEnd": {
+                                        "base": 1
+                                    },
+                                    "writeOnStart": {
+                                        "base": 0
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "enabled": true,
+                    "height": 0,
+                    "id": 4,
+                    "locked": false,
+                    "muted": false,
+                    "name": "Titles",
+                    "solo": false
+                }
+            ],
+            "width": 1920
+        }
+    ]
+}
