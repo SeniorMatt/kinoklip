@@ -6,6 +6,7 @@
 #include "core/Timeline.h"
 #include "ui/audio/AudioBounce.h"
 #include "ui/common/AppContext.h"
+#include "ui/dialogs/CreateSubtitlesDialog.h"
 #include "ui/timeline/TimelineController.h"
 #include "ui/timeline/TimelineEditUtil.h"
 #include "ui/timeline/TimelineLayout.h"
@@ -67,6 +68,13 @@ void TimelineController::deleteEmptyTracks()
         m_targetAudio = std::min(m_targetAudio, int(d.audioTracks.size()) - 1);
         emit stateChanged();
     }
+}
+
+void TimelineController::createSubtitlesFromAudio()
+{
+    CreateSubtitlesDialog dialog(project(), QApplication::activeWindow());
+    if (dialog.exec() == QDialog::Accepted && dialog.captionsAdded() > 0)
+        emit stateChanged();
 }
 
 void TimelineController::bounceMixToTrack()

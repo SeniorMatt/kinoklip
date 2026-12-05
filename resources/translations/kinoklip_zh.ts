@@ -23670,6 +23670,10 @@ Import files with %1 or drop them here.</source>
 <context>
     <name>kk::MenuLayouts</name>
     <message>
+        <source>Create Subtitles from Audio…</source>
+        <translation>从音频创建字幕…</translation>
+    </message>
+    <message>
         <source>Color Page</source>
         <translation>调色页面</translation>
     </message>

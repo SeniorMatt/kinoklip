@@ -301,7 +301,7 @@ when the owner asks for it.
 - [x] Media: clone tool on the Media page (spec 196; command `media.clone`)
 - [ ] Media: Clone Tool extras: ASC MHL reports, xxHash64, a queue of jobs
 - [x] Deliver: render presets per platform: YouTube, Vimeo, X, TikTok, Instagram, Facebook (spec 165.3)
-- [ ] Titles: automatic subtitles
+- [x] Titles: automatic subtitles (Create Subtitles from Audio, spec 227)
 - [x] Color: relative LUT paths for grade node and input LUTs (spec 168.1)
 - [x] Color: packing LUTs into single-file projects (spec 175.5)
 - [x] Color: thumbnails of the clip itself when a higher track covers it (spec 178)
@@ -426,7 +426,7 @@ when the owner asks for it.
 Everything Resolve Studio adds over the free Resolve, free in Kinoklip. AI items are optional, local and downloaded on demand.
 
 - [x] Color: Magic Mask palette: point and box prompts on a person or object, a local MobileSAM model follows it through the clip (forward and backward), invert, edge softness, limits the node like a window (user request; spec 226). Open: the Compositing mask node, edge refinement, SAM 2 memory
-- [ ] Titles: automatic subtitles and audio transcription with whisper.cpp (language choice, subtitle track, optional AI) (user request)
+- [x] Titles: Create Subtitles from Audio with whisper.cpp (Timeline menu: language, Whisper model Tiny / Base / Small downloaded on request, characters per line, lines, longest caption, gap, subtitle track; optional AI; user request; spec 227). Open: a transcript panel, word timestamps for animated subtitles, speaker labels
 - [ ] Edit: text-based editing: cut the timeline by editing the transcript
 - [ ] Titles: animated subtitles (word by word highlight from word timestamps)
 - [ ] Color: Motion Effects palette: temporal and spatial Noise Reduction (Better / Faster), see the Color line above (user request on the roadmap)

@@ -1491,6 +1491,28 @@
       "contexts": [
         "panel:color_magic_mask"
       ]
+    },
+    {
+      "id": "create-subtitles-from-audio",
+      "title": "Create subtitles from the audio",
+      "file": "create-subtitles-from-audio.md",
+      "summary": "Turn the speech of the timeline into captions on a subtitle track with a local AI model (Whisper), choose language, line length and track.",
+      "keywords": [
+        "subtitles",
+        "captions",
+        "auto subtitles",
+        "transcribe",
+        "transcription",
+        "speech to text",
+        "whisper",
+        "autosubs",
+        "ai",
+        "create subtitles",
+        "language"
+      ],
+      "contexts": [
+        "action:timeline.create_subtitles"
+      ]
     }
   ]
 }

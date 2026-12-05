@@ -23689,6 +23689,10 @@ Dateien mit %1 importieren oder hier ablegen.</translation>
 <context>
     <name>kk::MenuLayouts</name>
     <message>
+        <source>Create Subtitles from Audio…</source>
+        <translation>Untertitel aus Audio erstellen…</translation>
+    </message>
+    <message>
         <source>Color Page</source>
         <translation>Farbe-Seite</translation>
     </message>

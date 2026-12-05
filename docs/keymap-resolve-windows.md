@@ -130,6 +130,7 @@ that every command has an entry and that no key is used twice.
 | Add Audio Track | `timeline.add_audio_track` | (none) | likely |  |
 | Add Subtitle Track | `timeline.add_subtitle_track` | (none) | likely | Timeline > Add Track > Subtitle Track in Resolve; no default key known |
 | Add Subtitle (caption at the playhead) | `timeline.add_subtitle` | (none) | unsure | Resolve adds captions from the subtitle track's right-click menu; no default key known |
+| Create Subtitles from Audio | `timeline.create_subtitles` | (none) | likely | Timeline > Create Subtitles from Audio in Resolve Studio; no default key known |
 | Delete Empty Tracks | `timeline.delete_empty_tracks` | (none) | likely | track header context menu command without a default key |
 | Duplicate Timeline | `timeline.duplicate` | (none) | likely | media pool / Timeline menu command without a default key |
 | Delete Timeline | `timeline.delete` | (none) | likely | media pool command without a default key (Delete in the media pool deletes the selected timeline item) |

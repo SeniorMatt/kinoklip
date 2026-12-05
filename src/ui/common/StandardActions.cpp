@@ -169,6 +169,7 @@ const ActionSpec kActions[] = {
     {"timeline", "timeline.add_audio_track", QT_TRANSLATE_NOOP("kk::StandardActions", "Add &Audio Track")},
     {"timeline", "timeline.add_subtitle_track", QT_TRANSLATE_NOOP("kk::StandardActions", "Add Su&btitle Track")},
     {"timeline", "timeline.add_subtitle", QT_TRANSLATE_NOOP("kk::StandardActions", "Add Subtit&le")},
+    {"timeline", "timeline.create_subtitles", QT_TRANSLATE_NOOP("kk::StandardActions", "Create Subtitles from A&udio…")},
     {"timeline", "timeline.delete_empty_tracks", QT_TRANSLATE_NOOP("kk::StandardActions", "Delete &Empty Tracks")},
     {"timeline", "timeline.bounce_mix", QT_TRANSLATE_NOOP("kk::StandardActions", "&Bounce Mix to Track")},
     {"timeline", "timeline.bounce_tracks", QT_TRANSLATE_NOOP("kk::StandardActions", "Bounce &Selected Tracks")},

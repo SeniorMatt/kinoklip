@@ -23708,6 +23708,10 @@ Import files with %1 or drop them here.</source>
 <context>
     <name>kk::MenuLayouts</name>
     <message>
+        <source>Create Subtitles from Audio…</source>
+        <translation>Створити субтитри з аудіо…</translation>
+    </message>
+    <message>
         <source>Color Page</source>
         <translation>Сторінка Колір</translation>
     </message>

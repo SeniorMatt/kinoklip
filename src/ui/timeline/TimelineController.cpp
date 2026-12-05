@@ -1451,6 +1451,7 @@ void TimelineController::connectActions()
     on("trim.move_up", [this] { moveSelectionVertically(1); });
     on("trim.move_down", [this] { moveSelectionVertically(-1); });
     on("timeline.delete_empty_tracks", &TimelineController::deleteEmptyTracks);
+    on("timeline.create_subtitles", &TimelineController::createSubtitlesFromAudio);
     on("timeline.bounce_mix", &TimelineController::bounceMixToTrack);
     on("timeline.bounce_tracks", &TimelineController::bounceSelectedTracks);
     on("edit.ripple_cut", &TimelineController::rippleCut);

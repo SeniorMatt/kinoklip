@@ -404,6 +404,8 @@ public:
     void deleteEmptyTracks();
     /// Timeline > Bounce Mix to Track: renders the mix (In / Out range or the whole timeline)
     /// into a new audio track as one clip (spec 176).
+    /// Timeline > Create Subtitles from Audio: the dialog (spec 227).
+    void createSubtitlesFromAudio();
     void bounceMixToTrack();
     /// Timeline > Bounce Selected Tracks: each audio track that holds a selected clip (none
     /// selected: the tracks with the track selector on) into a new audio track of its own.

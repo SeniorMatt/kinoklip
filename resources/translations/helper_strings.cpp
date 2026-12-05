@@ -1691,6 +1691,7 @@ QCoreApplication::translate("kk::MenuLayouts", "Compound");
 QCoreApplication::translate("kk::MenuLayouts", "Copy");
 QCoreApplication::translate("kk::MenuLayouts", "Copy Grade");
 QCoreApplication::translate("kk::MenuLayouts", "Create Compound Node");
+QCoreApplication::translate("kk::MenuLayouts", "Create Subtitles from Audio…");
 QCoreApplication::translate("kk::MenuLayouts", "Crop");
 QCoreApplication::translate("kk::MenuLayouts", "Curve Editor");
 QCoreApplication::translate("kk::MenuLayouts", "Custom Grid…");

@@ -23689,6 +23689,10 @@ Importar archivos con %1 o soltarlos aquí.</translation>
 <context>
     <name>kk::MenuLayouts</name>
     <message>
+        <source>Create Subtitles from Audio…</source>
+        <translation>Crear subtítulos a partir del audio…</translation>
+    </message>
+    <message>
         <source>Color Page</source>
         <translation>Página Color</translation>
     </message>

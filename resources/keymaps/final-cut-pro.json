@@ -92,6 +92,7 @@
         "timeline.add_audio_track": [],
         "timeline.add_subtitle_track": [],
         "timeline.add_subtitle": [],
+        "timeline.create_subtitles": [],
         "timeline.delete_empty_tracks": [],
         "timeline.duplicate": [],
         "timeline.delete": [],

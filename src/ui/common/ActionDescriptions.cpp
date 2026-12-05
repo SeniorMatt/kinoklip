@@ -205,6 +205,8 @@ const Description kDescriptions[] = {
         QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Adds a subtitle track to the timeline.")},
     {"timeline.add_subtitle",
         QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Adds a 3-second caption at the playhead on the subtitle track.")},
+    {"timeline.create_subtitles",
+        QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Turns the speech in the timeline's audio into captions on a subtitle track, with a model that runs on this computer (optional AI).")},
     {"timeline.delete_empty_tracks",
         QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Removes every track that has no clips (keeping one video and one audio track and locked tracks).")},
     {"timeline.bounce_mix",

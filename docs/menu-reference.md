@@ -204,6 +204,7 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 | Add Audio Track |  | Adds an audio track to the timeline. |
 | Add Subtitle Track |  | Adds a subtitle track to the timeline. |
 | Add Subtitle |  | Adds a 3-second caption at the playhead on the subtitle track. |
+| Create Subtitles from Audio… |  | Turns the speech in the timeline's audio into captions on a subtitle track, with a model that runs on this computer (optional AI). |
 | Delete Empty Tracks |  | Removes every track that has no clips (keeping one video and one audio track and locked tracks). |
 | Bounce Mix to Track |  | Renders the whole audio mix, as it is heard and exported, into a new audio track as one clip. |
 | Bounce Selected Tracks |  | Renders each audio track with a selected clip (or with its track selector on), with its effects and fader, into a new audio track of its own. |
@@ -759,6 +760,7 @@ Preferences > UI Settings > Menu layout offers the menus above (Resolve, the def
 | Join Clips | Alt+\ | Joins the selected edit point or touching clips that continue each other back into one clip. |
 | Add Transition | Ctrl+T | Adds the project's standard transition (Project Settings; Set as Standard Transition in the Effects library) at the selected edit point or the clip edge nearest the playhead. |
 | Add Subtitle |  | Adds a 3-second caption at the playhead on the subtitle track. |
+| Create Subtitles from Audio… |  | Turns the speech in the timeline's audio into captions on a subtitle track, with a model that runs on this computer (optional AI). |
 | Snapping (toggle) | N | Makes clips and the playhead snap to edit points, markers and the playhead while dragging. |
 | Linked Selection (toggle) | Ctrl+Shift+L | Makes clips that are linked (such as picture and sound) be selected and moved together. |
 | Tracks > Add Video Track |  | Adds a video track to the timeline. |
