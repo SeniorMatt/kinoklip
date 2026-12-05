@@ -7396,6 +7396,34 @@ Thank you for watching</source>
 <context>
     <name>kk::BuiltinVideoEffects</name>
     <message>
+        <source>Faster</source>
+        <translation>更快</translation>
+    </message>
+    <message>
+        <source>Better</source>
+        <translation>更好</translation>
+    </message>
+    <message>
+        <source>Temporal Noise Reduction</source>
+        <translation>时间降噪</translation>
+    </message>
+    <message>
+        <source>Averages each pixel with the same pixel of the frames around it, but only where they agree: noise is smoothed on still parts and moving edges stay sharp</source>
+        <translation>将每个像素与相邻帧的同一像素取平均，但仅在两者一致的位置：静止部分的噪点被平滑，运动的边缘保持锐利</translation>
+    </message>
+    <message>
+        <source>Frames</source>
+        <translation>帧数</translation>
+    </message>
+    <message>
+        <source>Luma Threshold</source>
+        <translation>亮度阈值</translation>
+    </message>
+    <message>
+        <source>Chroma Threshold</source>
+        <translation>色度阈值</translation>
+    </message>
+    <message>
         <source>Rec.709 / sRGB</source>
         <translation>Rec.709 / sRGB</translation>
     </message>

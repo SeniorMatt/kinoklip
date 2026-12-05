@@ -294,15 +294,26 @@ void main()
         const double sigmaS = std::max(0.5, radiusPx * 0.6);
         // Strength 100 % treats colour differences up to ~0.15 as noise.
         const double sigmaR = 0.01 + 0.14 * strength;
-        PooledTarget out = begin(kit, *in.layer);
-        GlFunctions* gl = kit.gl();
-        gl->glUniform2f(
-            m_texel, 1.f / float(in.layer->size.width()), 1.f / float(in.layer->size.height()));
-        gl->glUniform1i(m_radius, radius);
-        gl->glUniform1f(m_spatial, float(1.0 / (2.0 * sigmaS * sigmaS)));
-        gl->glUniform1f(m_range, float(1.0 / (2.0 * sigmaR * sigmaR)));
-        gl->glUniform1f(m_mix, float(std::min(1.0, 0.5 + strength)));
-        draw(kit, *in.layer);
+        // Better: two passes, the second one on the result of the first with a tighter colour
+        // range, which takes out the noise the first pass left on flat parts without softening
+        // edges more. Faster: one pass.
+        const bool better = choiceParam(p, k::Mode, fxchoice::NrFaster) == fxchoice::NrBetter;
+        PooledTarget out;
+        const RenderTarget* source = in.layer;
+        for (int pass = 0; pass < (better ? 2 : 1); ++pass) {
+            const double range = pass == 0 ? sigmaR : sigmaR * 0.7;
+            PooledTarget next = begin(kit, *source);
+            GlFunctions* gl = kit.gl();
+            gl->glUniform2f(m_texel, 1.f / float(source->size.width()),
+                1.f / float(source->size.height()));
+            gl->glUniform1i(m_radius, radius);
+            gl->glUniform1f(m_spatial, float(1.0 / (2.0 * sigmaS * sigmaS)));
+            gl->glUniform1f(m_range, float(1.0 / (2.0 * range * range)));
+            gl->glUniform1f(m_mix, float(std::min(1.0, 0.5 + strength)));
+            draw(kit, *source);
+            out = std::move(next);
+            source = out.get();
+        }
         return out;
     }
 

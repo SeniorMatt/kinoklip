@@ -14,6 +14,7 @@
 #include "core/GradeKeyframes.h"
 #include "core/GradeMath.h"
 #include "core/ParamKeys.h"
+#include "core/VideoEffectKeys.h"
 #include "core/Project.h"
 #include "core/SelectionModel.h"
 #include "core/Timeline.h"
@@ -23,6 +24,7 @@
 #include "magicmask/MagicMaskStore.h"
 #include "ui/color/ColorFrameSource.h"
 #include "ui/color/ColorMagicMask.h"
+#include "ui/color/ColorMotionEffects.h"
 #include "ui/color/ColorKeyframes.h"
 #include "ui/color/ColorNodeEditor.h"
 #include "ui/color/ColorSizing.h"
@@ -2585,6 +2587,63 @@ private slots:
         QCOMPARE(f.grade(clip).node(f.session()->selectedNode())->magic.id, quint64(0));
         QVERIFY(!store.get(magic.id, 0));
         magicmask::MagicMaskStore::instance().setRoot(QString());
+    }
+
+    /// Spec 228: the Motion Effects palette edits the open clip's Noise Reduction effects: adding,
+    /// changing, removing, Reset; one undo step each.
+    void motionEffectsPalette()
+    {
+        Fixture f;
+        f.showPage();
+        ColorPage* page = f.page();
+        auto* tab = page->findChild<QToolButton*>(QStringLiteral("ColorPaletteTab_15"));
+        QVERIFY(tab);
+        QCOMPARE(tab->text(), QStringLiteral("Motion Effects"));
+        tab->click();
+        QCOMPARE(page->currentPalette(), ColorPage::Palette::MotionEffects);
+        MotionEffectsPanel* me = page->motionEffects();
+        QVERIFY(me && me->isVisible());
+        QCOMPARE(me->framesField()->value(), 0.0);
+        QCOMPARE(me->strengthField()->value(), 0.0);
+        const quint64 clipId = f.clips[0];
+        auto effectsOf = [&] {
+            return editops::clipById(f.project.timeline()->data(), clipId)->effects;
+        };
+        QVERIFY(effectsOf().isEmpty());
+
+        // Frames 2 adds Temporal Noise Reduction to the clip: one undo step.
+        int steps = f.steps();
+        emit me->framesField()->valueCommitted(2.0);
+        QCOMPARE(f.steps(), steps + 1);
+        QCOMPARE(effectsOf().size(), 1);
+        QCOMPARE(effectsOf()[0].type, QString::fromLatin1(fxid::TemporalNoiseReduction));
+        QCOMPARE(effectsOf()[0].params.value(fxkeys::FrameWindow, 0, 0), 2.0);
+        QCOMPARE(me->framesField()->value(), 2.0);
+        steps = f.steps();
+        emit me->lumaField()->valueCommitted(35.0);
+        QCOMPARE(f.steps(), steps + 1);
+        QCOMPARE(effectsOf()[0].params.value(fxkeys::Threshold, 0, 0), 35.0);
+        QCOMPARE(effectsOf().size(), 1); // the same effect, not a second one
+
+        // Spatial: Strength adds Noise Reduction, Mode Better is saved with it.
+        emit me->strengthField()->valueCommitted(60.0);
+        QCOMPARE(effectsOf().size(), 2);
+        me->spatialModeBox()->setCurrentIndex(1);
+        emit me->spatialModeBox()->activated(1);
+        QCOMPARE(effectsOf()[1].params.statics.value(fxkeys::Mode).toString(), fxchoice::NrBetter);
+
+        // Undo takes the last edit back and the panel follows.
+        f.project.undoStack()->undo();
+        QCOMPARE(me->spatialModeBox()->currentData().toString(), fxchoice::NrFaster);
+
+        // Frames 0 removes the temporal effect; Reset removes what is left.
+        emit me->framesField()->valueCommitted(0.0);
+        QCOMPARE(effectsOf().size(), 1);
+        QCOMPARE(effectsOf()[0].type, QString::fromLatin1(fxid::NoiseReduction));
+        auto* reset = page->findChild<QToolButton*>(QStringLiteral("ColorPaletteReset_1"));
+        QVERIFY(reset);
+        reset->click();
+        QVERIFY(effectsOf().isEmpty());
     }
 };
 

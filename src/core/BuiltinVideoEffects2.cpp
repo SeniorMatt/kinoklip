@@ -145,6 +145,8 @@ void EffectRegistry::registerVideoEffects2()
         {
             percent(k::Strength, tr("Strength"), 0, 100, 40),
             number(k::Radius, tr("Radius"), 1, 4, 2, 0.1, kPx),
+            choice(k::Mode, tr("Mode"), {c::NrFaster, c::NrBetter}, {tr("Faster"), tr("Better")},
+                c::NrFaster),
         }));
 
     // ---- Light ----

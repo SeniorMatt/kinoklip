@@ -15,7 +15,7 @@ namespace {
 
 constexpr const char* kReaders[] = {fxid::Echo, fxid::Strobe, fxid::MotionTrails, fxid::Smear,
     fxid::FrameReplacer, fxid::TemporalMotionBlur, fxid::Deflicker, fxid::ColorStabilizer,
-    fxid::DirtRemoval, fxid::DustBuster, fxid::ObjectRemoval};
+    fxid::DirtRemoval, fxid::DustBuster, fxid::ObjectRemoval, fxid::TemporalNoiseReduction};
 
 int intParam(const ParamSet& p, const QString& key, int64_t frame, int fallback, int lo, int hi)
 {
@@ -65,6 +65,14 @@ void framesRead(const QString& type, const ParamSet& p, int64_t f, std::vector<i
             return;
         out->push_back(f - 1);
         out->push_back(f + 1);
+    } else if (type == QLatin1String(fxid::TemporalNoiseReduction)) {
+        if (p.value(k::Amount, f, 100) <= 0.0)
+            return;
+        const int w = intParam(p, k::FrameWindow, f, 1, 1, 2);
+        for (int i = 1; i <= w; ++i) { // nearest first: f - 1, f + 1, f - 2, f + 2
+            out->push_back(f - i);
+            out->push_back(f + i);
+        }
     } else if (type == QLatin1String(fxid::Deflicker)) {
         if (p.value(k::Strength, f, 100) <= 0.0)
             return;

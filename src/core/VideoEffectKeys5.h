@@ -21,6 +21,7 @@ inline constexpr char DirtRemoval[] = "automatic_dirt_removal";
 inline constexpr char DustBuster[] = "dust_buster";
 inline constexpr char PatchReplacer[] = "patch_replacer";
 inline constexpr char ObjectRemoval[] = "object_removal";
+inline constexpr char TemporalNoiseReduction[] = "temporal_noise_reduction";
 } // namespace fxid
 
 namespace fxkeys {
@@ -48,9 +49,12 @@ inline const QString TargetX = QStringLiteral("targetX");
 inline const QString TargetY = QStringLiteral("targetY");
 inline const QString RegionMode = QStringLiteral("regionMode");
 inline const QString FrameStep = QStringLiteral("frameStep");
+inline const QString ChromaThreshold = QStringLiteral("chromaThreshold");
 } // namespace fxkeys
 
 namespace fxchoice {
+inline const QString NrFaster = QStringLiteral("faster");
+inline const QString NrBetter = QStringLiteral("better");
 inline const QString Lighten = QStringLiteral("lighten");
 inline const QString Behind = QStringLiteral("behind");
 inline const QString Ahead = QStringLiteral("ahead");

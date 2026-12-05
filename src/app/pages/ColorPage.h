@@ -45,6 +45,7 @@ class SizingPanel;
 class ColorKeyframesPanel;
 class ColorTrackerPanel;
 class ColorMagicMaskPanel;
+class MotionEffectsPanel;
 class PanelFrame;
 class PrimariesPanel;
 class QualifierPanel;
@@ -91,7 +92,8 @@ public:
         Hdr,
         Sizing,
         Keyframes,
-        MagicMask ///< Magic Mask (Optional AI, spec 226); last so the ids of the others stay
+        MagicMask, ///< Magic Mask (Optional AI, spec 226); last so the ids of the others stay
+        MotionEffects ///< temporal and spatial Noise Reduction of the clip (spec 228)
     };
 
     explicit ColorPage(AppContext& ctx, QWidget* parent = nullptr);
@@ -123,6 +125,7 @@ public:
     [[nodiscard]] ColorKeyframesPanel* keyframes() const { return m_keyframes; }
     [[nodiscard]] ColorTrackerPanel* tracker() const { return m_tracker; }
     [[nodiscard]] ColorMagicMaskPanel* magicMask() const { return m_magicMask; }
+    [[nodiscard]] MotionEffectsPanel* motionEffects() const { return m_motionEffects; }
     [[nodiscard]] KeyPanel* keyPanel() const { return m_key; }
     [[nodiscard]] ScopesPanel* scopes() const { return m_scopes; }
     [[nodiscard]] ScopeFeeder* scopeFeeder() const { return m_feeder; }
@@ -235,6 +238,7 @@ private:
     ColorKeyframesPanel* m_keyframes = nullptr;
     ColorTrackerPanel* m_tracker = nullptr;
     ColorMagicMaskPanel* m_magicMask = nullptr;
+    MotionEffectsPanel* m_motionEffects = nullptr;
     KeyPanel* m_key = nullptr;
     ColorGallery* m_gallery = nullptr;
     ColorClipStrip* m_strip = nullptr;

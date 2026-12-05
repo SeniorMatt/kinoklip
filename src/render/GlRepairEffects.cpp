@@ -307,7 +307,11 @@ void main()
 class DirtEffect final : public PassEffect
 {
 public:
-    enum class Kind { Dirt, DustBuster, ObjectRemoval };
+    enum class Kind {
+        Dirt,
+        DustBuster,
+        ObjectRemoval
+    };
     explicit DirtEffect(Kind kind)
         : m_kind(kind)
         , m_region(kind != Kind::Dirt)
@@ -410,6 +414,92 @@ private:
     GLint m_limits = -1, m_params = -1, m_regionLoc = -1, m_shapeLoc = -1;
 };
 
+// ---- temporal_noise_reduction ----
+
+// Each pixel is averaged with the same pixel of the neighbouring frames, weighted by how well they
+// agree: a neighbour counts fully while it differs from the current frame by less than 0.6 of the
+// threshold in brightness and in colour, and not at all beyond 1.4 of it, so noise on still parts
+// averages out while a moving edge (a big difference) is left to the current frame alone.
+const char* const kTemporalNr = R"(
+uniform sampler2D uTex;
+uniform sampler2D uN0;
+uniform sampler2D uN1;
+uniform sampler2D uN2;
+uniform sampler2D uN3;
+uniform vec4 uP;   // luma threshold, chroma threshold, blend, neighbour count (2 or 4)
+float lumaOf(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
+void accumulate(sampler2D tex, vec4 cur, inout vec4 sum, inout float wsum)
+{
+    vec4 n = texture(tex, vUv);
+    float dl = abs(lumaOf(n.rgb) - lumaOf(cur.rgb));
+    float dc = length((n.rgb - lumaOf(n.rgb)) - (cur.rgb - lumaOf(cur.rgb)));
+    float w = (1.0 - smoothstep(0.6 * uP.x, 1.4 * uP.x, dl))
+        * (1.0 - smoothstep(0.6 * uP.y, 1.4 * uP.y, dc));
+    sum += n * w;
+    wsum += w;
+}
+void main()
+{
+    vec4 cur = texture(uTex, vUv);
+    vec4 sum = cur;
+    float wsum = 1.0;
+    accumulate(uN0, cur, sum, wsum);
+    accumulate(uN1, cur, sum, wsum);
+    if (uP.w > 2.5) {
+        accumulate(uN2, cur, sum, wsum);
+        accumulate(uN3, cur, sum, wsum);
+    }
+    fragColor = mix(cur, sum / wsum, uP.z);
+}
+)";
+
+class TemporalNoiseReduction final : public PassEffect
+{
+public:
+    bool initialize(GlKit& kit, QString* why) override
+    {
+        if (!build(kit, "temporal_noise_reduction", kTemporalNr, why))
+            return false;
+        GlFunctions* gl = kit.gl();
+        gl->glUseProgram(m_program.id);
+        gl->glUniform1i(m_program.uniform(gl, "uTex"), 0);
+        for (int i = 0; i < 4; ++i)
+            gl->glUniform1i(m_program.uniform(gl, ("uN" + std::to_string(i)).c_str()), 1 + i);
+        gl->glUseProgram(0);
+        m_params = uniform(kit, "uP");
+        return true;
+    }
+    bool isIdentity(const ParamSet& p, int64_t f) const override
+    {
+        return val(p, k::Amount, f, 100) <= 0.0;
+    }
+    PooledTarget apply(GlKit& kit, const EffectInput& in) override
+    {
+        const std::vector<int64_t> frames = framesOf(fxid::TemporalNoiseReduction, in);
+        if (frames.size() < 2)
+            return {};
+        FrameFetch fetch(in, frames); // previous, next, then the two a frame further out
+        const bool four = frames.size() > 3;
+        const RenderTarget* n[4]
+            = {fetch.at(0), fetch.at(1), fetch.at(four ? 2 : 0), fetch.at(four ? 3 : 1)};
+        const ParamSet& p = *in.params;
+        PooledTarget out = begin(kit, *in.layer);
+        kit.gl()->glUniform4f(m_params,
+            float(std::clamp(val(p, k::Threshold, in.localFrame, 20) / 100.0, 0.01, 1.0)),
+            float(std::clamp(val(p, k::ChromaThreshold, in.localFrame, 30) / 100.0, 0.01, 1.0)),
+            float(std::clamp(val(p, k::Amount, in.localFrame, 100) / 100.0, 0.0, 1.0)),
+            four ? 4.f : 2.f);
+        kit.bindTexture(0, in.layer->texture);
+        for (int i = 0; i < 4; ++i)
+            kit.bindTexture(1 + i, n[i]->texture);
+        kit.drawQuad();
+        return out;
+    }
+
+private:
+    GLint m_params = -1;
+};
+
 // ---- patch_replacer ----
 
 const char* const kPatch = R"(
@@ -471,6 +561,7 @@ const GlEffectFactory kTable[] = {
     {fxid::ObjectRemoval,
         [] { return std::unique_ptr<GlEffect>(new DirtEffect(DirtEffect::Kind::ObjectRemoval)); }},
     {fxid::PatchReplacer, &make<PatchReplacer>},
+    {fxid::TemporalNoiseReduction, &make<TemporalNoiseReduction>},
 };
 
 } // namespace

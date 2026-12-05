@@ -7412,6 +7412,34 @@ Thank you for watching</source>
 <context>
     <name>kk::BuiltinVideoEffects</name>
     <message>
+        <source>Faster</source>
+        <translation>Быстрее</translation>
+    </message>
+    <message>
+        <source>Better</source>
+        <translation>Лучше</translation>
+    </message>
+    <message>
+        <source>Temporal Noise Reduction</source>
+        <translation>Временное шумоподавление</translation>
+    </message>
+    <message>
+        <source>Averages each pixel with the same pixel of the frames around it, but only where they agree: noise is smoothed on still parts and moving edges stay sharp</source>
+        <translation>Усредняет каждый пиксель с тем же пикселем соседних кадров, но только там, где они совпадают: шум сглаживается на неподвижных участках, а движущиеся края остаются чёткими</translation>
+    </message>
+    <message>
+        <source>Frames</source>
+        <translation>Кадры</translation>
+    </message>
+    <message>
+        <source>Luma Threshold</source>
+        <translation>Порог яркости</translation>
+    </message>
+    <message>
+        <source>Chroma Threshold</source>
+        <translation>Порог цвета</translation>
+    </message>
+    <message>
         <source> X</source>
         <translation> X</translation>
     </message>

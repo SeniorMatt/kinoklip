@@ -82,6 +82,15 @@ void EffectRegistry::registerVideoEffects5()
             percent(k::Decay, tr("Falloff"), 0, 100, 30),
             percent(k::Amount, tr("Amount"), 0, 100, 100),
         }));
+    add(effect(fxid::TemporalNoiseReduction, tr("Temporal Noise Reduction"), g::Temporal,
+        tr("Averages each pixel with the same pixel of the frames around it, but only where they "
+           "agree: noise is smoothed on still parts and moving edges stay sharp"),
+        {
+            fixedInt(k::FrameWindow, tr("Frames"), 1, 2, 1, kFrames),
+            percent(k::Threshold, tr("Luma Threshold"), 1, 100, 20),
+            percent(k::ChromaThreshold, tr("Chroma Threshold"), 1, 100, 30),
+            percent(k::Amount, tr("Blend"), 0, 100, 100),
+        }));
     add(effect(fxid::TemporalMotionBlur, tr("Motion Blur"), g::Temporal,
         tr("Blurs along the motion measured between neighbouring frames, like a camera shutter"),
         {

@@ -213,7 +213,7 @@ Still to do:
 - [x] Color: Curves: Sat vs Lum curve, Soft Clip (Low, Low Soft, High, High Soft) and a Pick eyedropper that adds a colour's or luma's points from the viewer (spec 146)
 - [x] Color: Color Warper palette: Hue - Sat and Chroma - Luma pin grids (Low / Medium / High resolution; select, drag, nudge, reset pins; same maths on GPU and CPU, saved in the project, one undo step per drag) (spec 147)
 - [x] Color: HDR palette: Global, Shadow, Light, Highlight and Specular zones (wheel, exposure, saturation, range and falloff) and a Black Offset (keyframes, undo, same maths on GPU and CPU) (spec 147)
-- [ ] Color: Motion Effects palette: temporal and spatial Noise Reduction with Better / Faster modes
+- [x] Color: Motion Effects palette: temporal and spatial Noise Reduction with Better / Faster modes (spec 228; the clip's own effects, not limited by windows; motion estimation open)
 - [x] Color: Magic Mask palette: draw a stroke on a person or object and it follows (local open model, optional) (spec 226)
 - [ ] Color: Color Match palette: Shot Match to another clip, and a colour chart
 - [ ] Color: Effects library on the Color page: drop video effects and OpenFX plugins onto Color nodes (requested on Discord)
@@ -429,7 +429,7 @@ Everything Resolve Studio adds over the free Resolve, free in Kinoklip. AI items
 - [x] Titles: Create Subtitles from Audio with whisper.cpp (Timeline menu: language, Whisper model Tiny / Base / Small downloaded on request, characters per line, lines, longest caption, gap, subtitle track; optional AI; user request; spec 227). Open: a transcript panel, word timestamps for animated subtitles, speaker labels
 - [ ] Edit: text-based editing: cut the timeline by editing the transcript
 - [ ] Titles: animated subtitles (word by word highlight from word timestamps)
-- [ ] Color: Motion Effects palette: temporal and spatial Noise Reduction (Better / Faster), see the Color line above (user request on the roadmap)
+- [x] Color: Motion Effects palette: temporal and spatial Noise Reduction (Better / Faster), see the Color line above (spec 228)
 - [ ] Color: effects and OpenFX plugins on Color nodes (user request)
 - [ ] Interface: pop-out panels for several monitors (user request)
 - [ ] Edit: Speed Warp: frame interpolation with a local RIFE model for retime (optional AI; Optical Flow exists)
