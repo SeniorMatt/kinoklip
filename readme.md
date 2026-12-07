@@ -77,6 +77,15 @@ Nix: `nix run github:SeniorMatt/kinoklip`. Arch, NixOS, building from source and
 
 </details>
 
+## Performance
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/benchmark-dark.svg">
+  <img src="docs/images/readme/benchmark-light.svg" width="100%" alt="Bar chart: Kinoklip vs DaVinci Resolve 21 free, in seconds. Startup 1.5 vs 10.5, 60 s 1080p edit to ProRes HQ 17.3 vs 26, 30 s 4K ProRes edit to ProRes HQ 44.4 vs 72.7, 30 s 4K DNxHR edit to ProRes HQ 46.9 vs 106, 30 s 4K ProRes edit to DNxHR HQ 70.2 vs 103">
+</picture>
+
+Measured on a GTX 1650 laptop with the same files and edits in both apps. Kinoklip also opens phone and camera H.264/HEVC files and exports MP4, which the free Resolve on Linux cannot. Raw data and method: [docs/benchmarks](docs/benchmarks/readme.md).
+
 ## Status
 
 <!-- status:start -->

@@ -1,0 +1,11 @@
+test,source,length_s,output,kinoklip_s,kinoklip_runs,kinoklip_build,resolve_s,resolve_runs,notes
+startup,,,first window,1.5,1.22 1.27 1.35 (offscreen); 1.51 (desktop),dev 2026-12-07,10.5,10.5,time from launch to the first window
+edit_1080p,DNxHR HQ 1080p25,60,ProRes 422 HQ,17.3,17.3 (load 3); 19.0 (load 9),export-fast-2 (825eb93d),26,26 28 (52 disturbed),12 shots 2 dissolves 3 titles
+edit_1080p,DNxHR HQ 1080p25,60,H.264 + AAC MP4,16.4,16.4 21.1,1e94e48,,,Resolve free on Linux has no H.264/AAC export
+edit_4k,ProRes 422 HQ 2160p25,30,ProRes 422 HQ,44.4,44.4,5f4205b,72.7,72.7,7 clips 1 dissolve 1 title
+edit_4k,DNxHR HQX 2160p25,30,ProRes 422 HQ,46.9,46.9,5f4205b,106,106 109,
+edit_4k,ProRes 422 HQ 2160p25,30,DNxHR HQ,70.2,70.2,5f4205b,103,103 111,Resolve: bypass re-encode off
+edit_1080p,ProRes 422 HQ 1080p25,30,DNxHR HQ,12.1,12.1,5f4205b,59,59 62,Resolve runs under load; treat as rough
+edit_1080p,ProRes 4444 1080p25,30,ProRes 422 HQ,44.2,44.2,5f4205b,,,Resolve could not import the timeline
+edit_1080p,H.264 8-bit 1080p25,30,ProRes 422 HQ,13.4,13.4,export-fast-2 (825eb93d),,,Resolve free on Linux cannot decode H.264
+edit_4k,HEVC 10-bit 2160p25,30,H.264 MP4 4K (youtube_4k),13.2,13.2,export-fast-2 (825eb93d),,,Resolve free on Linux cannot decode HEVC
