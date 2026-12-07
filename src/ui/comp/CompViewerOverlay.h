@@ -41,6 +41,7 @@ public:
         Width, ///< right edge (masks)
         Height, ///< bottom edge (masks)
         Angle, ///< the knob above the top edge
+        Pivot, ///< Transform: the pivot the picture turns and scales about
         Point, ///< a polygon / Bezier point (index in pointIndex)
         TanIn, ///< the incoming tangent handle of Bezier point pointIndex
         TanOut, ///< the outgoing tangent handle
@@ -111,6 +112,9 @@ private:
     {
         compadapter::ViewerControlKeys keys;
         QPointF centre {0.5, 0.5}; ///< normalised
+        QPointF boxCentre {0.5, 0.5}; ///< normalised: where the box and its handles are drawn
+        QPointF pivot {0.5, 0.5}; ///< normalised: where the Pivot handle is drawn
+        bool hasPivot = false; ///< the node has a Pivot handle (Transform)
         double size = 1.0;
         double width = 0.5, height = 0.5; ///< normalised
         double angleDeg = 0.0;

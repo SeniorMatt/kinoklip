@@ -96,7 +96,7 @@ enum class ViewerControl {
 struct ViewerControlKeys
 {
     ViewerControl kind = ViewerControl::None;
-    QString centerX, centerY, size, width, height, angle;
+    QString centerX, centerY, size, width, height, angle, pivotX, pivotY;
 };
 
 /// The on-viewer controls of node type @p type.

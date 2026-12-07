@@ -176,6 +176,8 @@ ViewerControlKeys viewerControls(const QString& type)
     case ViewerControls::Transform:
         k.kind = ViewerControl::Transform;
         k.size = has(nodekeys::Size);
+        k.pivotX = has(nodekeys::PivotX);
+        k.pivotY = has(nodekeys::PivotY);
         break;
     case ViewerControls::Rect:
         k.kind = type == nodetypes::EllipseMask ? ViewerControl::Ellipse : ViewerControl::Rectangle;
