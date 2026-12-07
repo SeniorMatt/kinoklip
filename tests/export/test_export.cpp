@@ -733,8 +733,40 @@ private Q_SLOTS:
                 QVERIFY(st->nb_frames > 0);
             }
         }
+        // #28: no QuickTime timecode ("tmcd") track and no timecode tag in MP4, so FFmpeg 4.x can
+        // remux the file and `-map 0 -c copy` works.
+        QCOMPARE(format->nb_streams, 2u);
+        for (unsigned i = 0; i < format->nb_streams; ++i)
+            QVERIFY(!av_dict_get(format->streams[i]->metadata, "timecode", nullptr, 0));
         avformat_close_input(&format);
         QVERIFY(packets > 25);
+    }
+
+    /// MOV keeps the start timecode (a "tmcd" track) so editors read the timeline's timecode.
+    void movKeepsTheStartTimecode()
+    {
+        if (!m_skip.isEmpty()) {
+            QSKIP(qPrintable(m_skip));
+        }
+        ExportSettings s;
+        s.container = QStringLiteral("mov");
+        s.video.codec = QStringLiteral("prores");
+        s.video.encoder = EncoderBackend::Software;
+        s.range = RangeMode::Custom;
+        s.rangeIn = 0;
+        s.rangeOut = 5;
+        s.outputPath = m_dir.filePath(QStringLiteral("tc.mov"));
+        const ExportResult r = render(s);
+        QVERIFY2(r.ok, qPrintable(r.error));
+        AVFormatContext* format = nullptr;
+        QCOMPARE(
+            avformat_open_input(&format, r.outputPath.toUtf8().constData(), nullptr, nullptr), 0);
+        QVERIFY(avformat_find_stream_info(format, nullptr) >= 0);
+        bool found = false;
+        for (unsigned i = 0; i < format->nb_streams; ++i)
+            found = found || av_dict_get(format->streams[i]->metadata, "timecode", nullptr, 0);
+        avformat_close_input(&format);
+        QVERIFY(found);
     }
 
     /// Render Settings "Key frames: every N" and "Frame reordering" reach the encoder.
