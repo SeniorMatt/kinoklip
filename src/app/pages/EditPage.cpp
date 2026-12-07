@@ -141,6 +141,7 @@ EditPage::EditPage(AppContext& ctx, QWidget* parent)
     });
     // Live Preview (spec 47): an entry under the pointer shows applied in the timeline viewer.
     auto* livePreview = new EffectsLivePreview(ctx, m_timelineViewer, this);
+    startuptrace::mark("EditPage: live preview");
     connect(m_effects, &EffectsLibraryPanel::livePreviewRequested, livePreview,
         &EffectsLivePreview::hover);
     connect(
@@ -148,10 +149,12 @@ EditPage::EditPage(AppContext& ctx, QWidget* parent)
     // The Edit page's Mixer panel: the Audio page's mixer strips (own controller and meter
     // ballistics; automation Write passes run only from the Audio page).
     auto* mixerController = new MixerController(ctx, this);
+    startuptrace::mark("EditPage: mixer controller");
     mixerController->setWritePassesEnabled(false);
     auto* meterModel = new MeterModel(this);
     meterModel->setEngine(ctx.playback);
     auto* mixerPanel = new MixerPanel(ctx, mixerController, meterModel);
+    startuptrace::mark("EditPage: mixer panel");
     m_mixer = mixerPanel;
     // A clicked strip shows its track's effects in the Inspector (spec 133).
     connect(mixerPanel, &MixerPanel::stripSelected, this, [this](const MixTarget& target) {
@@ -164,6 +167,7 @@ EditPage::EditPage(AppContext& ctx, QWidget* parent)
             m_inspector->inspectTrackEffect(target.id, effectId);
         });
     m_keyframes = new KeyframesPanel(ctx);
+    startuptrace::mark("EditPage: keyframes panel");
 
     m_leftColumn = makeSplitter(Qt::Vertical);
     m_leftColumn->addWidget(m_mediaPool);
@@ -200,6 +204,7 @@ EditPage::EditPage(AppContext& ctx, QWidget* parent)
     m_main->addWidget(m_bottomRow);
     m_main->setStretchFactor(1, 1);
     m_main->setSizes({topRowHeight(), bottomRowHeight()});
+    startuptrace::mark("EditPage: splitters");
 
     auto* layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
@@ -220,6 +225,7 @@ EditPage::EditPage(AppContext& ctx, QWidget* parent)
              PanelId::Inspector, PanelId::Keyframes})
         m_panels.value(id)->hide();
     updateColumns();
+    startuptrace::mark("EditPage: updateColumns");
 
     // The metadata panel follows the media pool selection (one item or batch editing).
     m_metadata->attach(m_mediaPool);
@@ -396,7 +402,9 @@ EditPage::EditPage(AppContext& ctx, QWidget* parent)
         });
     }
     updateViewerModeButtons();
+    startuptrace::mark("EditPage: viewer mode buttons");
     setupEditingAids();
+    startuptrace::mark("EditPage: editing aids");
 }
 
 QAction* EditPage::singleViewerAction() const
