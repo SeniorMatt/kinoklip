@@ -3,6 +3,7 @@
 #include "app/AppInfo.h"
 #include "core/StartupTrace.h"
 #include "app/CliRunner.h"
+#include "app/FirstPaint.h"
 #include "app/CommandLine.h"
 #include "app/GraphicsCheck.h"
 #include "app/MainWindow.h"
@@ -66,48 +67,6 @@
 #include <memory>
 
 namespace {
-
-/// Runs @p work once, after @p window has painted for the first time (or 1.5 s after the call at
-/// the latest, if no paint event reaches it). The first frame comes before work it does not need.
-void runAfterFirstPaint(QWidget* window, std::function<void()> work)
-{
-    class Gate final : public QObject
-    {
-    public:
-        Gate(QWidget* w, std::function<void()> f) : QObject(w), m_work(std::move(f)) {}
-        void fire()
-        {
-            if (m_done)
-                return;
-            m_done = true;
-            kk::startuptrace::mark("first paint reached");
-            // A moment later: the frame is drawn and flushed before the work starts.
-            QTimer::singleShot(30, parent(), [work = std::move(m_work)] { work(); });
-            deleteLater();
-        }
-
-    private:
-        std::function<void()> m_work;
-        bool m_done = false;
-    };
-    if (qEnvironmentVariableIntValue("KK_NO_PAINT_GATE") != 0) { // A/B measurements
-        work();
-        return;
-    }
-    auto* gate = new Gate(window, std::move(work));
-    // Polled (a few ms): the window reports that it is on screen.
-    auto* poll = new QTimer(gate);
-    poll->setInterval(5);
-    QObject::connect(poll, &QTimer::timeout, gate, [gate, window, poll] {
-        QWindow* handle = window->windowHandle();
-        if (handle && handle->isExposed()) {
-            poll->stop();
-            gate->fire();
-        }
-    });
-    poll->start();
-    QTimer::singleShot(1500, gate, [gate] { gate->fire(); });
-}
 
 /// Must run before QApplication exists. The compositor and viewers render with OpenGL 3.3 core;
 /// sharing contexts lets the render thread's textures be shown by the viewer widgets without
@@ -563,7 +522,7 @@ int main(int argc, char** argv)
     // Everything that is not the first frame waits until the window has painted once: the other
     // pages, the project (the last one, a recovery offer, the Project Manager) and the welcome
     // window. A project that opens or a dialog that appears first would keep the window blank.
-    runAfterFirstPaint(&window, [&window, &options, loadPlugins] {
+    kk::runAfterFirstPaint(&window, [&window, &options, loadPlugins] {
         loadPlugins();
         window.buildRemainingPagesSoon();
         kk::ProjectController* projects = window.projectController();
