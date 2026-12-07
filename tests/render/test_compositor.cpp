@@ -7,6 +7,7 @@
 #include "core/TitleLayers.h"
 #include "media/HwAccel.h"
 #include "render/Compositor.h"
+#include "render/GlKit.h"
 
 #include <QDir>
 #include <QElapsedTimer>
@@ -125,6 +126,34 @@ private slots:
     {
         m_gpu.reset();
         m_cpu.reset();
+    }
+
+    /// Playback and export must not compile shaders once the effects of a timeline have been
+    /// drawn: every program is built on first use and kept (a compile costs 10 - 100 ms).
+    void noShaderCompileInSteadyState()
+    {
+        if (!gpu().isGpu())
+            QSKIP("no OpenGL");
+        TimelineData tl = emptyTimeline(320, 180);
+        ClipData a = solidClip(tl, QColor(200, 60, 30), 0, 40);
+        EffectInstance blur;
+        blur.id = tl.allocateId();
+        blur.type = QStringLiteral("gaussian_blur");
+        blur.params.setBase(QStringLiteral("radius"), 6);
+        a.effects.push_back(blur);
+        addClip(tl, TrackType::Video, 0, a);
+        tl.videoTracks.resize(2);
+        if (!tl.videoTracks[1].id)
+            tl.videoTracks[1].id = tl.allocateId();
+        ClipData title = titleClip(tl, QStringLiteral("steady"), 0, 40, 40);
+        addClip(tl, TrackType::Video, 1, title);
+        const auto snapshot = snap(tl);
+        for (int f = 0; f < 4; ++f)
+            QVERIFY(gpu().render(snapshot, f, {}, Quality::Full, OutputImage)->ok);
+        const int64_t built = render::GlProgram::builtCount();
+        for (int f = 4; f < 30; ++f)
+            QVERIFY(gpu().render(snapshot, f, {}, Quality::Full, OutputImage | OutputTexture)->ok);
+        QCOMPARE(render::GlProgram::builtCount(), built);
     }
 
     void invalidRequest()

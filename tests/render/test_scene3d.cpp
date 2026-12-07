@@ -157,6 +157,56 @@ private slots:
         m_cpu.reset();
     }
 
+    // ---- Drawing memory ----
+
+    /// A scene drawn twice is drawn once (static 3D text over a playing video); any change of the
+    /// scene, camera or options draws again, and the picture is the same either way.
+    void anUnchangedSceneIsNotDrawnAgain()
+    {
+        s3::Scene scene;
+        s3::Mesh cube = s3::makeShape(shapes3d::Cube, 0.4, 2, 2);
+        cube.model.rotate(30, 1, 1, 0);
+        scene.meshes << cube;
+        s3::Light light;
+        light.type = s3::LightType::Directional;
+        light.model.rotate(-40, 1, 0, 0);
+        scene.lights << light;
+        const s3::Camera camera = s3::defaultCamera();
+        s3::RenderOptions options;
+        options.samples = 2;
+        const QSize size(160, 90);
+        const int64_t before = s3::rasterizeCacheHits();
+        const QImage first = s3::rasterize(scene, camera, size, options, {});
+        QCOMPARE(s3::rasterizeCacheHits(), before);
+        const QImage second = s3::rasterize(scene, camera, size, options, {});
+        QCOMPARE(s3::rasterizeCacheHits(), before + 1);
+        QVERIFY(first == second);
+        QVERIFY(first.pixelColor(80, 45).alpha() > 0);
+        // A moved object, another camera, another sample count: all drawn afresh.
+        s3::Scene moved = scene;
+        moved.meshes[0].model.translate(0.05f, 0, 0);
+        const QImage other = s3::rasterize(moved, camera, size, options, {});
+        QCOMPARE(s3::rasterizeCacheHits(), before + 1);
+        QVERIFY(other != first);
+        s3::Camera far = camera;
+        far.model.translate(0, 0, 1);
+        (void)s3::rasterize(scene, far, size, options, {});
+        s3::RenderOptions one = options;
+        one.samples = 1;
+        (void)s3::rasterize(scene, camera, size, one, {});
+        QCOMPARE(s3::rasterizeCacheHits(), before + 1);
+        // The first scene is still remembered.
+        QVERIFY(s3::rasterize(scene, camera, size, options, {}) == first);
+        QCOMPARE(s3::rasterizeCacheHits(), before + 2);
+        // A scene that reads another node's picture changes with the frame: never remembered.
+        s3::Scene textured = scene;
+        textured.meshes[0].textureNode = 7;
+        textured.meshes[0].textured = true;
+        (void)s3::rasterize(textured, camera, size, options, [](quint64) { return QImage(); });
+        (void)s3::rasterize(textured, camera, size, options, [](quint64) { return QImage(); });
+        QCOMPARE(s3::rasterizeCacheHits(), before + 2);
+    }
+
     // ---- Port types ----
 
     void sceneOutputsConnectOnlyToSceneInputs()

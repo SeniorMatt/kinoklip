@@ -20,6 +20,7 @@
 
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <cmath>
 #include <mutex>
 #include <numeric>
@@ -1025,12 +1026,18 @@ struct DrawnScene
 };
 
 std::mutex g_drawnLock;
+std::atomic<int64_t> g_drawnHits {0};
 QList<DrawnScene> g_drawn; ///< newest first
 
 } // namespace
 
 static QImage rasterizeUncached(const Scene& scene, const Camera& camera, QSize size,
     const RenderOptions& options, const TextureFn& textureFn);
+
+int64_t rasterizeCacheHits()
+{
+    return g_drawnHits.load();
+}
 
 QImage rasterize(const Scene& scene, const Camera& camera, QSize size, const RenderOptions& options,
     const TextureFn& textureFn)
@@ -1041,8 +1048,10 @@ QImage rasterize(const Scene& scene, const Camera& camera, QSize size, const Ren
     if (!key.isEmpty()) {
         const std::lock_guard<std::mutex> g(g_drawnLock);
         for (const DrawnScene& d : std::as_const(g_drawn)) {
-            if (d.key == key)
+            if (d.key == key) {
+                g_drawnHits.fetch_add(1);
                 return d.image;
+            }
         }
     }
     const QImage out = rasterizeUncached(scene, camera, size, options, textureFn);

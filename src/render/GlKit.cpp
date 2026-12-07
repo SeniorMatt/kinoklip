@@ -9,6 +9,7 @@
 #include <QOpenGLContext>
 
 #include <algorithm>
+#include <atomic>
 #include <cmath>
 
 namespace kk::render {
@@ -170,6 +171,15 @@ GLuint compile(GlFunctions* gl, GLenum type, const char* const* sources, int cou
 
 // ---- GlProgram ----
 
+namespace {
+std::atomic<int64_t> g_programsBuilt {0};
+}
+
+int64_t GlProgram::builtCount()
+{
+    return g_programsBuilt.load();
+}
+
 bool GlProgram::build(GlFunctions* gl, const char* name, const char* fragmentSource, QString* log)
 {
     QString message;
@@ -204,6 +214,7 @@ bool GlProgram::build(GlFunctions* gl, const char* name, const char* fragmentSou
         id = 0;
         return false;
     }
+    g_programsBuilt.fetch_add(1);
     posMatrix = gl->glGetUniformLocation(id, "uPosMatrix");
     uvMatrix = gl->glGetUniformLocation(id, "uUvMatrix");
     return true;
