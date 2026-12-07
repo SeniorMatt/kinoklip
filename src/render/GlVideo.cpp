@@ -3,6 +3,7 @@
 #include "render/GlVideo.h"
 
 #include "media/HdrToSdr.h"
+#include "media/HwAccel.h"
 #include "render/GlApi.h"
 #include "render/GlDmaBuf.h"
 #include "render/YuvMath.h"
@@ -10,6 +11,7 @@
 #include <QOpenGLContext>
 
 #include <algorithm>
+#include <cstring>
 #include <string>
 
 namespace kk::render {
@@ -138,6 +140,12 @@ bool GlVideo::initialize(GlKit& kit, QString* why)
 
 void GlVideo::destroy(GlKit& kit)
 {
+    for (GLuint& buffer : m_staging) {
+        if (buffer)
+            kit.gl()->glDeleteBuffers(1, &buffer);
+        buffer = 0;
+    }
+    std::fill(std::begin(m_stagingSize), std::end(m_stagingSize), size_t(0));
     m_program.destroy(kit.gl());
 }
 
@@ -209,6 +217,34 @@ void GlVideo::uploadPlanes(GlKit& kit, PlaneTextures& t, const media::VideoFrame
             pf = {channels == 2 ? GL_RG8 : GL_R8, pf.format, GL_UNSIGNED_BYTE};
             gl->glPixelStorei(GL_UNPACK_ROW_LENGTH, size.width());
         }
+        // The copy goes through a pixel unpack buffer: the driver then moves the bytes to the GPU by
+        // DMA while the render thread goes on, instead of copying the whole plane itself to a
+        // staging area inside glTexSubImage2D (4K 10-bit: 25 MB per frame).
+        bool staged = false;
+        if (data == frame->data[size_t(p)] && pboUpload()) {
+            const size_t bytes = size_t(frame->linesize[size_t(p)]) * size_t(size.height());
+            // One buffer per plane, orphaned on every map (the driver hands out fresh storage
+            // while the GPU still reads the old one).
+            GLuint& buffer = m_staging[p];
+            size_t& capacity = m_stagingSize[p];
+            if (!buffer)
+                gl->glGenBuffers(1, &buffer);
+            gl->glBindBuffer(GL_PIXEL_UNPACK_BUFFER, buffer);
+            if (capacity < bytes) {
+                gl->glBufferData(GL_PIXEL_UNPACK_BUFFER, GLsizeiptr(bytes), nullptr, GL_STREAM_DRAW);
+                capacity = bytes;
+            }
+            void* mapped = gl->glMapBufferRange(GL_PIXEL_UNPACK_BUFFER, 0, GLsizeiptr(bytes),
+                GL_MAP_WRITE_BIT | GL_MAP_INVALIDATE_BUFFER_BIT);
+            if (mapped) {
+                std::memcpy(mapped, data, bytes);
+                gl->glUnmapBuffer(GL_PIXEL_UNPACK_BUFFER);
+                data = nullptr; // offset 0 of the bound buffer
+                staged = true;
+            } else {
+                gl->glBindBuffer(GL_PIXEL_UNPACK_BUFFER, 0);
+            }
+        }
         if (t.size[p] != size || t.internalFormat[p] != pf.internal) {
             gl->glTexImage2D(GL_TEXTURE_2D, 0, GLint(pf.internal), size.width(), size.height(), 0,
                 pf.format, pf.type, data);
@@ -218,9 +254,22 @@ void GlVideo::uploadPlanes(GlKit& kit, PlaneTextures& t, const media::VideoFrame
             gl->glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, size.width(), size.height(), pf.format,
                 pf.type, data);
         }
+        if (staged)
+            gl->glBindBuffer(GL_PIXEL_UNPACK_BUFFER, 0);
     }
     gl->glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
     gl->glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+}
+
+bool GlVideo::pboUpload()
+{
+    if (m_pboMode < 0) {
+        const QByteArray env = qgetenv("KINOKLIP_UPLOAD_PBO");
+        // Measured with NVIDIA's driver (1080p 4:4:4 12-bit ProRes: 7 - 10 ms -> 1.4 ms per
+        // frame, 4K 10-bit: no change); on shared-memory GPUs the extra copy would only cost.
+        m_pboMode = env == "0" ? 0 : env == "1" ? 1 : (media::rendererIsNvidia() ? 1 : 0);
+    }
+    return m_pboMode == 1;
 }
 
 void GlVideo::release(GlKit& kit, PlaneTextures& t)
