@@ -353,9 +353,11 @@ ExportResult ExportJob::runStreams(const ProgressCallback& progress)
         }
     }
     const int videoStream = s.hasVideo() ? writer.addStream(video.context(), &error) : -1;
-    // The record timecode of the first rendered frame (a "tmcd" track in QuickTime / MP4, a
-    // tag elsewhere), so the file starts at the timeline's timecode as in Resolve.
-    if (videoStream >= 0 && !sequence)
+    // The record timecode of the first rendered frame (a "tmcd" track in QuickTime, a tag in
+    // Matroska and others), so the file starts at the timeline's timecode as in Resolve. Not in
+    // MP4: "tmcd" is a QuickTime track that ISO MP4 does not define, `-map 0 -c copy` cannot
+    // copy it, and FFmpeg 4.x writes a broken timecode packet when remuxing such a file (#28).
+    if (videoStream >= 0 && !sequence && container->muxer != QLatin1String("mp4"))
         writer.setStreamMetadata(
             videoStream, "timecode", edl::timecode(first + tl.startTimecode, tl.fps));
 
