@@ -4,11 +4,14 @@
 // (Transform, Blur, Matte Control, Background, Merge), a 3D text scene (extruded Text3D +
 // Renderer3D), a cross dissolve. Each as viewer path (texture) and export path (image readback,
 // 3 requests in flight). Measurement: only runs with KK_PERF_FX=1.
+//   KK_FX_MEDIA=<source file, default the 1080p fixture; e.g. a 4K ProRes>
 //   KK_FX_FRAMES=<frames per measurement, default 75>  KK_FX_ONLY=<scenario name filter>
 #include "RenderTestUtil.h"
 #include "core/CompOps.h"
+#include "core/EffectRegistry.h"
 #include "core/Grade.h"
 #include "core/NodeRegistry.h"
+#include "core/Project.h"
 #include "render/Compositor.h"
 
 #include <QElapsedTimer>
@@ -23,7 +26,7 @@ namespace gk = kk::gradekeys;
 
 namespace {
 
-const QString kVideo = QStringLiteral("perf");
+QString kVideo = QStringLiteral("perf"); ///< the media id the scenarios use
 const int kClipFrames = 200;
 
 TimelineData base()
@@ -100,7 +103,11 @@ TimelineData nodes()
     const co::AddResult bl
         = co::addNodeAfter(comp, nodetypes::EffectPrefix + QStringLiteral("gaussian_blur"), tr.node);
     const co::AddResult mc = co::addNodeAfter(comp, nodetypes::MatteControl, bl.node);
-    co::addNodeAfter(comp, nodetypes::Background, mc.node);
+    const quint64 bg = co::addNode(comp, nodetypes::Background, {});
+    const quint64 mer = co::addNode(comp, nodetypes::Merge, {});
+    co::connect(comp, mc.node, 0, mer, nodeports::Foreground);
+    co::connect(comp, bg, 0, mer, nodeports::Background);
+    co::connect(comp, mer, 0, comp.mediaOutId, nodeports::Input);
     c.composition = comp;
     addClip(tl, TrackType::Video, 0, c);
     return tl;
@@ -155,6 +162,19 @@ TimelineData dissolve()
     return tl;
 }
 
+struct Row
+{
+    const char* name;
+    TimelineData (*make)();
+    int from;
+};
+std::vector<Row> rows()
+{
+    return {{"plain", plain, 0}, {"grade x4", grade, 0}, {"title 2D", title2d, 0},
+        {"node graph", nodes, 0}, {"3D text", [] { return text3d(); }, 0}, {"3D spin", text3dSpin, 0}, {"dissolve", dissolve, 60}};
+}
+
+
 } // namespace
 
 class TestFxPerf : public QObject
@@ -198,7 +218,8 @@ class TestFxPerf : public QObject
 private slots:
     void initTestCase()
     {
-        if (qEnvironmentVariableIsEmpty("KK_PERF_FX"))
+        if (qEnvironmentVariableIsEmpty("KK_PERF_FX") && qEnvironmentVariableIsEmpty("KK_FX_SAVE")
+            && qEnvironmentVariableIsEmpty("KK_FX_SWEEP"))
             QSKIP("measurement; set KK_PERF_FX=1");
         QString why;
         if (!ensureFixtures(&why))
@@ -207,26 +228,86 @@ private slots:
             m_frames = n;
         m_gpu = std::make_unique<Compositor>();
         auto paths = std::make_shared<MediaPathMap>();
-        paths->insert(kVideo, fixture("perf_1080p.mp4"));
+        const QString media = qEnvironmentVariable("KK_FX_MEDIA");
+        paths->insert(kVideo, media.isEmpty() ? fixture("perf_1080p.mp4") : media);
         m_gpu->setMediaPaths(paths);
         qInfo("backend: %s, %d frames per measurement", qPrintable(m_gpu->backendDescription()),
             m_frames);
+    }
+
+    /// KK_FX_SAVE=<folder>: writes every scenario as a project (for `kinoklip render` runs).
+    void saveProjects()
+    {
+        const QString dir = qEnvironmentVariable("KK_FX_SAVE");
+        if (dir.isEmpty())
+            QSKIP("set KK_FX_SAVE=<folder>");
+        const QString media = qEnvironmentVariable("KK_FX_MEDIA", fixture("perf_1080p.mp4"));
+        const QString saved = kVideo;
+        for (const Row& r : rows()) {
+            Project project;
+            const ImportResult imported = project.importMedia({media});
+            QVERIFY(imported.importedIds.size() == 1);
+            kVideo = imported.importedIds[0];
+            TimelineData tl = r.make();
+            project.beginEdit(QStringLiteral("fx"));
+            project.timeline()->mutableData() = tl;
+            project.endEdit();
+            QString name = QString::fromLatin1(r.name);
+            name.replace(QLatin1Char(' '), QLatin1Char('_'));
+            QString error;
+            QVERIFY2(project.save(dir + QLatin1Char('/') + name + QStringLiteral(".kkproj"), &error),
+                qPrintable(error));
+        }
+        kVideo = saved;
+    }
+
+    /// KK_FX_SWEEP=1: every video effect (default parameters, on a clip) and every node type
+    /// (added after Media In), 20 frames each, slowest first.
+    void sweep()
+    {
+        if (qEnvironmentVariableIsEmpty("KK_FX_SWEEP"))
+            QSKIP("set KK_FX_SWEEP=1");
+        if (!m_gpu || !m_gpu->isGpu())
+            QSKIP("no OpenGL");
+        const int saved = m_frames;
+        m_frames = 20;
+        std::vector<std::pair<double, QString>> results;
+        const EffectRegistry& fx = EffectRegistry::instance();
+        for (const EffectDescriptor* d : fx.byCategory(EffectCategory::VideoEffect)) {
+            TimelineData tl = base();
+            ClipData c = video(tl);
+            c.effects.push_back(fx.createEffect(d->id, tl.allocateId()));
+            addClip(tl, TrackType::Video, 0, c);
+            results.push_back({measure(snap(tl), OutputTexture, 1, 0), QStringLiteral("effect ") + d->id});
+        }
+        for (const NodeDescriptor& d : NodeRegistry::instance().all()) {
+            if (d.mainInput.isEmpty() || d.id == nodetypes::MediaIn || d.id == nodetypes::MediaOut)
+                continue;
+            TimelineData tl = base();
+            ClipData c = video(tl);
+            Composition comp = co::defaultComposition();
+            quint64 in = 0;
+            for (const CompNode& n : comp.nodes) {
+                if (n.type == nodetypes::MediaIn)
+                    in = n.id;
+            }
+            co::addNodeAfter(comp, d.id, in);
+            c.composition = comp;
+            addClip(tl, TrackType::Video, 0, c);
+            results.push_back({measure(snap(tl), OutputTexture, 1, 0), QStringLiteral("node   ") + d.id});
+        }
+        m_frames = saved;
+        std::sort(results.begin(), results.end(), [](auto& a, auto& b) { return a.first > b.first; });
+        for (const auto& r : results)
+            qInfo("SWEEP %8.2f ms  %s", r.first, qPrintable(r.second));
     }
 
     void benchmark()
     {
         if (!m_gpu || !m_gpu->isGpu())
             QSKIP("no OpenGL");
-        struct Row
-        {
-            const char* name;
-            TimelineData (*make)();
-            int from;
-        };
-        const Row rows[] = {{"plain", plain, 0}, {"grade x4", grade, 0}, {"title 2D", title2d, 0},
-            {"node graph", nodes, 0}, {"3D text", [] { return text3d(); }, 0}, {"3D spin", text3dSpin, 0}, {"dissolve", dissolve, 60}};
         const QString only = qEnvironmentVariable("KK_FX_ONLY");
-        for (const Row& r : rows) {
+        for (const Row& r : rows()) {
             if (!only.isEmpty() && !QString::fromLatin1(r.name).contains(only))
                 continue;
             const auto tl = snap(r.make());

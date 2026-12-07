@@ -350,6 +350,18 @@ private Q_SLOTS:
         QVERIFY(detail::hwCandidates(HwAccelMode::Off, true).isEmpty());
     }
 
+    void playbackTriesNvdecFirstWhenTheGpuDrawsOnNvidia()
+    {
+        setRendererIsNvidia(false);
+        const QList<HwAccelMode> other = detail::hwCandidates(HwAccelMode::Auto);
+        setRendererIsNvidia(true);
+        const QList<HwAccelMode> nvidia = detail::hwCandidates(HwAccelMode::Auto);
+        setRendererIsNvidia(false);
+        QCOMPARE(nvidia.first(), HwAccelMode::Cuda);
+        QCOMPARE(nvidia.size(), other.size());
+        QCOMPARE(detail::hwCandidates(HwAccelMode::Auto), other);
+    }
+
     void exportDecodeGivesTheSameFrames()
     {
         // The export decoder (NVDEC first when there is one, every core in software) returns

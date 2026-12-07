@@ -1003,11 +1003,24 @@ static QImage rasterizeUncached(const Scene& scene, const Camera& camera, QSize 
         const QMatrix4x4 mvp = viewProj * m.model;
         const QMatrix4x4 nm = m.model.inverted().transposed();
         QVector<Vtx> vs(m.positions.size());
-        for (qsizetype i = 0; i < vs.size(); ++i) {
-            vs[i].clip = mvp.map(QVector4D(m.positions[i], 1));
-            vs[i].world = m.model.map(m.positions[i]);
-            vs[i].normal = nm.mapVector(m.normals[i]).normalized();
-            vs[i].uv = m.uvs[i];
+        const auto transform = [&](qsizetype from, qsizetype to) {
+            for (qsizetype i = from; i < to; ++i) {
+                vs[i].clip = mvp.map(QVector4D(m.positions[i], 1));
+                vs[i].world = m.model.map(m.positions[i]);
+                vs[i].normal = nm.mapVector(m.normals[i]).normalized();
+                vs[i].uv = m.uvs[i];
+            }
+        };
+        if (vs.size() < 4096) {
+            transform(0, vs.size());
+        } else {
+            // Big meshes (extruded text): the vertices in parallel chunks.
+            QVector<qsizetype> chunks;
+            for (qsizetype i = 0; i < vs.size(); i += 2048)
+                chunks << i;
+            QtConcurrent::blockingMap(chunks, [&](qsizetype from) {
+                transform(from, std::min<qsizetype>(vs.size(), from + 2048));
+            });
         }
         for (qsizetype i = 0; i + 2 < m.indices.size(); i += 3) {
             Tri t;
@@ -1047,8 +1060,15 @@ static QImage rasterizeUncached(const Scene& scene, const Camera& camera, QSize 
         bands << y;
     // Every triangle projected once; each band gets the (sorted) triangles that reach its rows.
     std::vector<ScreenTri> screen(size_t(tris.size()));
-    for (qsizetype i = 0; i < tris.size(); ++i)
-        screen[size_t(i)] = prepareTri(fr, tris[i]);
+    {
+        QVector<qsizetype> chunks;
+        for (qsizetype i = 0; i < tris.size(); i += 2048)
+            chunks << i;
+        QtConcurrent::blockingMap(chunks, [&](qsizetype from) {
+            for (qsizetype i = from; i < std::min<qsizetype>(tris.size(), from + 2048); ++i)
+                screen[size_t(i)] = prepareTri(fr, tris[i]);
+        });
+    }
     std::vector<std::vector<int>> perBand(size_t(bands.size()));
     for (size_t i = 0; i < screen.size(); ++i) {
         const ScreenTri& t = screen[i];

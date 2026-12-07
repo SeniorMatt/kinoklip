@@ -7,7 +7,7 @@
 # Real-time playback, speed / timing measurements, anything that fails under load or runs over a minute.
 set(KK_TESTS_RELEASE
   test_cutperf test_themeswitch test_playbackgap test_playheadload test_slowmotionmemory
-  test_playbackperf test_projectperf test_fxperf test_realworld test_wayland_session test_resizebench test_keyframecut
+  test_seekperf test_playbackperf test_projectperf test_fxperf test_realworld test_wayland_session test_resizebench test_keyframecut
   test_memorysoak test_renderperf test_mediaperf test_proxyperf test_hevc4kperf test_compperf
   test_exportperf test_audioperf test_pageturnplayback test_cutlookahead test_editplaying
   test_firstplay test_uniqueframes test_timelinebench test_rendermemory test_playbackstats test_playbackstatslog test_interactionperf
