@@ -57,6 +57,7 @@ public:
         double time = 0.0; ///< "time": the composition frame
         double value = 0.0; ///< "value": what the parameter would be without the Expression
         double n[3] = {0.0, 0.0, 0.0}; ///< "n1" .. "n3"
+        double fps = 25.0; ///< "fps" (the timeline frame rate); "seconds" is time / fps
         const double* refs = nullptr; ///< values of references(), or nullptr (all 0)
         const double* vars = nullptr; ///< pixel programs: the variables (compilePixel())
         bool pixel = false; ///< pixel programs: the guarded maths

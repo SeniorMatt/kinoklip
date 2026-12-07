@@ -25,6 +25,10 @@
 #include <QGuiApplication>
 #include <QHBoxLayout>
 #include <QLabel>
+#include "core/TextExpression.h"
+
+#include <memory>
+
 #include <QLineEdit>
 #include <QMenu>
 #include <QPainter>
@@ -488,21 +492,37 @@ public:
         m_edit->setObjectName(QStringLiteral("text:") + desc.key); // tests, guide screenshots
         grid->addWidget(m_edit, gridRow, paramgrid::kEditor, 1, 2);
         m_main = m_edit;
+        installTextExpressionMenu(m_edit);
         connect(m_edit, &QLineEdit::editingFinished, this, [this] {
             const QString text = m_edit->text();
             const ClipData* clip = m_host.clip(m_ref.clipId);
-            if (!clip || paramaccess::staticValue(*clip, m_ref, m_desc).toString() == text)
+            if (!clip)
                 return;
-            m_host.editClip(changeLabel(), m_ref.clipId,
-                [this, text](ClipData& c) { paramaccess::setStatic(c, m_ref, text); });
+            const QString formula = m_host.supportsModifiers() ? m_host.paramExpression(m_ref) : QString();
+            if (text.startsWith(QLatin1Char('='))) {
+                // "= formula": the text becomes an expression (an empty formula removes it)
+                if (text.mid(1).trimmed() != formula)
+                    m_host.setParamExpression(m_ref, m_desc, text.mid(1));
+                return;
+            }
+            if (formula.isEmpty() && paramaccess::staticValue(*clip, m_ref, m_desc).toString() == text)
+                return;
+            m_host.editClip(changeLabel(), m_ref.clipId, [this, text](ClipData& c) {
+                paramaccess::setStatic(c, m_ref, text);
+                clearTextExpression(c);
+            });
         });
     }
 
     void refresh(const ClipData& clip, int64_t localFrame, bool) override
     {
-        const QString text = paramaccess::staticValue(clip, m_ref, m_desc).toString();
+        const QString formula = m_host.supportsModifiers() ? m_host.paramExpression(m_ref) : QString();
+        const QString text = formula.isEmpty() ? paramaccess::staticValue(clip, m_ref, m_desc).toString()
+                                               : QStringLiteral("= ") + formula;
         if (!m_edit->hasFocus() && m_edit->text() != text)
             m_edit->setText(text);
+        m_edit->setToolTip(formula.isEmpty() ? m_desc.tooltip : m_host.paramModifierNote(m_ref));
+        m_edit->setProperty("expression", !formula.isEmpty());
         refreshReset(clip, localFrame);
     }
 
@@ -577,16 +597,25 @@ public:
         m_idle.setSingleShot(true);
         m_idle.setInterval(kTextEditIdleMs);
         connect(&m_idle, &QTimer::timeout, this, [this] { finishTyping(); });
+        installTextExpressionMenu(m_edit);
         connect(m_edit, &QPlainTextEdit::textChanged, this, [this] {
             if (m_refreshing)
                 return;
+            const QString text = m_edit->toPlainText();
+            if (m_host.supportsModifiers() && text.startsWith(QLatin1Char('='))) {
+                // "= formula" is applied when the typing pauses (not at every key)
+                m_formulaPending = true;
+                m_idle.start();
+                return;
+            }
             if (!m_typing) {
                 m_host.beginParamEdit(changeLabel());
                 m_typing = true;
             }
-            const QString text = m_edit->toPlainText();
-            m_host.modifyClip(m_ref.clipId,
-                [this, text](ClipData& clip) { paramaccess::setStatic(clip, m_ref, text); });
+            m_host.modifyClip(m_ref.clipId, [this, text](ClipData& clip) {
+                paramaccess::setStatic(clip, m_ref, text);
+                clearTextExpression(clip);
+            });
             m_idle.start();
         });
     }
@@ -597,8 +626,12 @@ public:
 
     void refresh(const ClipData& clip, int64_t localFrame, bool) override
     {
-        if (!m_typing) {
-            const QString text = paramaccess::staticValue(clip, m_ref, m_desc).toString();
+        const QString formula = m_host.supportsModifiers() ? m_host.paramExpression(m_ref) : QString();
+        m_edit->setToolTip(formula.isEmpty() ? m_desc.tooltip : m_host.paramModifierNote(m_ref));
+        m_edit->setProperty("expression", !formula.isEmpty());
+        if (!m_typing && !m_formulaPending) {
+            const QString text = formula.isEmpty() ? paramaccess::staticValue(clip, m_ref, m_desc).toString()
+                                                   : QStringLiteral("= ") + formula;
             if (m_edit->toPlainText() != text) {
                 m_refreshing = true;
                 m_edit->setPlainText(text);
@@ -620,6 +653,12 @@ private:
     void finishTyping()
     {
         m_idle.stop();
+        if (m_formulaPending) {
+            m_formulaPending = false;
+            const QString text = m_edit->toPlainText();
+            if (text.startsWith(QLatin1Char('=')))
+                m_host.setParamExpression(m_ref, m_desc, text.mid(1));
+        }
         if (!m_typing)
             return;
         m_typing = false;
@@ -630,6 +669,7 @@ private:
     QTimer m_idle;
     bool m_typing = false; ///< an undo group is open for the current typing burst
     bool m_refreshing = false;
+    bool m_formulaPending = false; ///< the text starts with "=" and was not applied yet
 };
 
 // ---- Curve: the tone-curve graph (Curves effect) ----
@@ -789,6 +829,42 @@ void ParamRow::addCommonWidgets(QGridLayout* grid, int gridRow, QWidget* parentW
         m_host.editClip(tr("Reset %1").arg(m_desc.label), m_ref.clipId,
             [this](ClipData& clip) { paramaccess::reset(clip, m_ref, m_desc); });
     });
+}
+
+void ParamRow::installTextExpressionMenu(QWidget* editor)
+{
+    if (!m_host.supportsModifiers() || m_desc.type != ParamType::String)
+        return;
+    for (QWidget* w : {editor, static_cast<QWidget*>(m_label)}) {
+        if (!w)
+            continue;
+        w->setContextMenuPolicy(Qt::CustomContextMenu);
+        connect(w, &QWidget::customContextMenuRequested, this, [this, w, editor](const QPoint& pos) {
+            std::unique_ptr<QMenu> menu;
+            if (w == editor) {
+                if (auto* line = qobject_cast<QLineEdit*>(editor))
+                    menu.reset(line->createStandardContextMenu());
+                else if (auto* text = qobject_cast<QPlainTextEdit*>(editor))
+                    menu.reset(text->createStandardContextMenu());
+            }
+            if (!menu)
+                menu = std::make_unique<QMenu>();
+            const int before = int(menu->actions().size());
+            if (before > 0)
+                menu->addSeparator();
+            m_host.fillParamMenu(m_ref, m_desc, *menu);
+            if (menu->actions().size() > before + 1)
+                menu->exec(w->mapToGlobal(pos));
+        });
+    }
+}
+
+void ParamRow::clearTextExpression(ClipData& clip) const
+{
+    ParamRef r = m_ref;
+    r.key = textexpr::expressionKey(m_ref.key);
+    if (!paramaccess::staticValue(clip, r, ParamDescriptor {}).toString().isEmpty())
+        paramaccess::setStatic(clip, r, QString());
 }
 
 void ParamRow::refreshReset(const ClipData& clip, int64_t localFrame)

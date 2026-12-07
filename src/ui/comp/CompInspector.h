@@ -104,6 +104,7 @@ public:
     void setActiveParam(const ParamRef& ref, const ParamDescriptor& desc) override;
     [[nodiscard]] bool supportsModifiers() const override { return true; }
     void fillParamMenu(const ParamRef& ref, const ParamDescriptor& desc, QMenu& menu) override;
+    void fillTextMenu(const CompNode& n, const ParamRef& ref, const ParamDescriptor& desc, QMenu& menu);
     void setParamExpression(
         const ParamRef& ref, const ParamDescriptor& desc, const QString& text) override;
     [[nodiscard]] QString paramExpression(const ParamRef& ref) const override;
