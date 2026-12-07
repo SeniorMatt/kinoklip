@@ -96,6 +96,104 @@ private Q_SLOTS:
         QVERIFY2(!(l.blue() > l.red() + 60 && l.blue() > l.green() + 60), qPrintable(l.name()));
     }
 
+    void matteVideoCombinesIntoTransparency()
+    {
+        // Spec 115.8: a picture clip (MediaIn1) and a separate matte clip (a second MediaIn from
+        // the media pool) meet in Matte Control (Combine Luminance). Exported with alpha the
+        // matte's black is transparent; on the Edit page the clip over a lower track shows it.
+        QTemporaryDir dir;
+        constexpr int kW = 320, kH = 180;
+        QImage pic(kW, kH, QImage::Format_RGB32);
+        pic.fill(QColor(220, 40, 40));
+        QImage matte(kW, kH, QImage::Format_RGB32);
+        matte.fill(Qt::black);
+        for (int y = 60; y < 120; ++y)
+            for (int x = 100; x < 200; ++x)
+                matte.setPixel(x, y, qRgb(255, 255, 255));
+        QImage base(kW, kH, QImage::Format_RGB32);
+        base.fill(QColor(20, 40, 230));
+        auto media = std::make_shared<MediaPathMap>();
+        for (const auto& [id, img] :
+            {std::pair {QStringLiteral("fg"), pic}, std::pair {QStringLiteral("matte"), matte},
+                std::pair {QStringLiteral("base"), base}}) {
+            const QString path = dir.filePath(id + QStringLiteral(".png"));
+            QVERIFY(img.save(path));
+            media->insert(id, path);
+        }
+        Project project;
+        project.beginEdit(QStringLiteral("Setup"));
+        TimelineData& tl = project.timeline()->mutableData();
+        tl.width = kW;
+        tl.height = kH;
+        tl.fps = {25, 1};
+        tl.videoTracks[0].clips.clear();
+        ClipData clip = mediaClip(tl, QStringLiteral("fg"), 0, 10);
+        const quint64 clipId = clip.id;
+        addClip(tl, TrackType::Video, 0, clip);
+        project.endEdit();
+
+        Composition c = co::defaultComposition();
+        quint64 in = 0;
+        for (const CompNode& n : c.nodes)
+            in = n.type == nodetypes::MediaIn ? n.id : in;
+        const quint64 in2 = co::addNode(c, nodetypes::MediaIn, {});
+        c.node(in2)->mediaId = QStringLiteral("matte");
+        const quint64 mc = co::addNode(c, nodetypes::MatteControl, {});
+        QCOMPARE(co::connect(c, in, 0, mc, nodeports::Input), co::ConnectError::None);
+        QCOMPARE(co::connect(c, in2, 0, mc, nodeports::Foreground), co::ConnectError::None);
+        QCOMPARE(co::connect(c, mc, 0, c.mediaOutId, nodeports::Input), co::ConnectError::None);
+        c.node(mc)->params.setStatic(nodekeys::MatteCombine, mattecombine::Luminance);
+        QVERIFY(project.setClipComposition(
+            project.activeTimelineUid(), clipId, c, QStringLiteral("Composition")));
+
+        // The project file keeps the new settings.
+        QString why;
+        const QString projectPath = dir.filePath(QStringLiteral("matte.kkproj"));
+        QVERIFY2(project.save(projectPath, &why), qPrintable(why));
+        Project loaded;
+        QVERIFY2(loaded.load(projectPath, &why), qPrintable(why));
+        QCOMPARE(loaded.timeline()->data().videoTracks[0].clips[0].composition, std::optional(c));
+
+        for (const bool gpu : {true, false}) {
+            Compositor::Options options;
+            options.forceCpu = !gpu;
+            auto compositor = std::make_shared<Compositor>(options);
+            compositor->setMediaPaths(media);
+            ExportSettings s;
+            s.container = QStringLiteral("png_still");
+            s.video.codec = QStringLiteral("png");
+            s.video.alpha = true;
+            s.range = RangeMode::Custom;
+            s.rangeIn = 3;
+            s.rangeOut = 4;
+            s.outputPath = dir.filePath(QStringLiteral("alpha%1.png").arg(gpu));
+            ExportJob job(s, loaded.timeline()->snapshot(), media);
+            job.setCompositor(compositor.get());
+            const ExportResult r = job.run();
+            QVERIFY2(r.ok, qPrintable(r.error));
+            const QImage out = QImage(s.outputPath);
+            QVERIFY(out.hasAlphaChannel());
+            QCOMPARE(out.size(), QSize(kW, kH));
+            QCOMPARE(qAlpha(out.pixel(150, 90)), 255);
+            QVERIFY2(qRed(out.pixel(150, 90)) > 200 && qBlue(out.pixel(150, 90)) < 80,
+                qPrintable(QColor(out.pixel(150, 90)).name()));
+            QCOMPARE(qAlpha(out.pixel(20, 20)), 0);
+
+            // On the Edit page: the same clip on V2 over a blue clip on V1.
+            TimelineData both = loaded.timeline()->data();
+            ClipData upper = both.videoTracks[0].clips[0];
+            both.videoTracks[0].clips.clear();
+            addClip(both, TrackType::Video, 0, mediaClip(both, QStringLiteral("base"), 0, 10));
+            addClip(both, TrackType::Video, 1, upper);
+            const QImage view
+                = compositor->renderImage(std::make_shared<const TimelineData>(both), 3);
+            QVERIFY(!view.isNull());
+            const QColor inside = view.pixelColor(150, 90), outside = view.pixelColor(20, 20);
+            QVERIFY2(inside.red() > 200 && inside.blue() < 80, qPrintable(inside.name()));
+            QVERIFY2(outside.blue() > 200 && outside.red() < 60, qPrintable(outside.name()));
+        }
+    }
+
     void greenScreenTextTransformEverywhereTheSame()
     {
         // Spec 42a.20: a small composition built the way a user builds it - a green-screen

@@ -73,11 +73,17 @@ void keyColor(const KeyerParams& k, const float src[3], float m, const float bg[
 /// Matte Control: the alpha of @p src filtered and combined with the mattes; colour stays.
 struct MatteControlParams
 {
+    int combine = 0; ///< mattecombine:: index; 0 = alpha of Input as it is
+    int combineOp = 0; ///< mattecombineops:: index
     MatteFilterParams matte;
     bool solidInvert = false, garbageInvert = false;
 };
 [[nodiscard]] MatteControlParams matteControlParams(const ParamSet& p, int64_t frame);
-[[nodiscard]] FImage matteControl(const FImage& src, const FImage* garbage, const FImage* solid,
-    const MatteControlParams& m, double scale);
+/// Combine: the alpha that results from alpha @p a of Input and the premultiplied Foreground
+/// pixel @p fg (red, green, blue, alpha) under the Combine channel and Combine Op of @p m.
+[[nodiscard]] float combineAlpha(const MatteControlParams& m, float a, const float fg[4]);
+/// @p foreground is the picture of the Foreground input (null = not connected, no Combine).
+[[nodiscard]] FImage matteControl(const FImage& src, const FImage* foreground, const FImage* garbage,
+    const FImage* solid, const MatteControlParams& m, double scale);
 
 } // namespace kk::render::compmath

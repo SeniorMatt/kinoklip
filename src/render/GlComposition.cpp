@@ -1204,7 +1204,8 @@ PooledTarget GlComposition::filterNode(
         const RenderTarget* garbage = targetOf(inputOwner(n, nodeports::GarbageMatte));
         const RenderTarget* solid = targetOf(inputOwner(n, nodeports::SolidMatte));
         if (n.type == nodetypes::MatteControl) {
-            return m_fxMatte.matteControl(kit, m_fx, *in, garbage, solid,
+            const RenderTarget* matteFg = targetOf(inputOwner(n, nodeports::Foreground));
+            return m_fxMatte.matteControl(kit, m_fx, *in, matteFg, garbage, solid,
                 compmath::matteControlParams(n.params, ev.compFrame), ev.scale);
         }
         const RenderTarget* plate = targetOf(inputOwner(n, nodeports::CleanPlate));
