@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // EditPage layout and panel visibility handling.
 #include "app/pages/EditPage.h"
+#include "core/StartupTrace.h"
 
 #include "app/AppInfo.h"
 #include "core/EditOps.h"
@@ -102,13 +103,21 @@ EditPage::EditPage(AppContext& ctx, QWidget* parent)
     , m_ctx(ctx)
 {
     m_mediaPool = new MediaPoolPanel(ctx);
+    startuptrace::mark("EditPage: m_mediaPool");
     m_effects = new EffectsLibraryPanel(ctx);
+    startuptrace::mark("EditPage: m_effects");
     m_editIndex = new EditIndexPanel(ctx);
+    startuptrace::mark("EditPage: m_editIndex");
     m_sourceViewer = new ViewerPanel(ViewerPanel::Mode::Source, ctx);
+    startuptrace::mark("EditPage: m_sourceViewer");
     m_timelineViewer = new ViewerPanel(ViewerPanel::Mode::Timeline, ctx);
+    startuptrace::mark("EditPage: m_timelineViewer");
     m_inspector = new InspectorPanel(ctx);
+    startuptrace::mark("EditPage: m_inspector");
     m_metadata = new MetadataPanel(ctx);
+    startuptrace::mark("EditPage: m_metadata");
     m_timeline = new TimelinePanel(ctx);
+    startuptrace::mark("EditPage: m_timeline");
     // A double-clicked transition goes onto the selected edit point, or with nothing selected
     // onto the edit nearest the playhead, like Ctrl+T (spec 13.18); selected clips keep the
     // library's own rule, except several selected clips of the transition's kind: it goes at

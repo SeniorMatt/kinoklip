@@ -59,11 +59,55 @@
 #include <QSurfaceFormat>
 #include <QTemporaryDir>
 #include <QTimer>
+#include <QWindow>
 
 #include <cstdio>
+#include <functional>
 #include <memory>
 
 namespace {
+
+/// Runs @p work once, after @p window has painted for the first time (or 1.5 s after the call at
+/// the latest, if no paint event reaches it). The first frame comes before work it does not need.
+void runAfterFirstPaint(QWidget* window, std::function<void()> work)
+{
+    class Gate final : public QObject
+    {
+    public:
+        Gate(QWidget* w, std::function<void()> f) : QObject(w), m_work(std::move(f)) {}
+        void fire()
+        {
+            if (m_done)
+                return;
+            m_done = true;
+            kk::startuptrace::mark("first paint reached");
+            // A moment later: the frame is drawn and flushed before the work starts.
+            QTimer::singleShot(30, parent(), [work = std::move(m_work)] { work(); });
+            deleteLater();
+        }
+
+    private:
+        std::function<void()> m_work;
+        bool m_done = false;
+    };
+    if (qEnvironmentVariableIntValue("KK_NO_PAINT_GATE") != 0) { // A/B measurements
+        work();
+        return;
+    }
+    auto* gate = new Gate(window, std::move(work));
+    // Polled (a few ms): the window reports that it is on screen.
+    auto* poll = new QTimer(gate);
+    poll->setInterval(5);
+    QObject::connect(poll, &QTimer::timeout, gate, [gate, window, poll] {
+        QWindow* handle = window->windowHandle();
+        if (handle && handle->isExposed()) {
+            poll->stop();
+            gate->fire();
+        }
+    });
+    poll->start();
+    QTimer::singleShot(1500, gate, [gate] { gate->fire(); });
+}
 
 /// Must run before QApplication exists. The compositor and viewers render with OpenGL 3.3 core;
 /// sharing contexts lets the render thread's textures be shown by the viewer widgets without
@@ -499,32 +543,37 @@ int main(int argc, char** argv)
     kk::media::warmUpHwDecoding();
     window.showRestored();
     kk::startuptrace::mark("window shown (show() returned)");
-    window.buildRemainingPagesSoon();
     QTimer::singleShot(0, &window, [] { kk::startuptrace::mark("event loop idle (first iteration)"); });
     // The project given on the command line (openFile() first offers its autosave if a crash
     // left one), otherwise crash recovery of any project. Without either, the Project Manager (or,
     // by preference, the last project). Offscreen runs (CI, scripted checks) never get the Project
     // Manager: nobody could close it.
-    kk::ProjectController* projects = window.projectController();
-    // First start (or the first after an update that adds questions): the welcome window opens
-    // over the editor; the Project Manager waits until it is closed.
-    kk::WelcomeDialog* welcome = nullptr;
-    if (kk::WelcomeDialog::wantedAtStartup(options.noWelcome, QGuiApplication::platformName()))
-        welcome = window.showWelcome();
-    if (!options.projectFile.isEmpty()) {
-        projects->openFile(options.projectFile, false); // offers that project's autosave
-    } else if (projects->offerRecovery()) {
-        // restored: that project is open
-    } else if (!kk::prefs::startupShowsProjectManager()) {
-        projects->openLastProject();
-    } else if (QGuiApplication::platformName() != QLatin1String("offscreen")) {
-        if (welcome) {
-            QObject::connect(welcome, &QDialog::finished, projects,
-                [projects] { projects->showProjectManager(); });
-        } else {
-            projects->showProjectManager();
+    // Everything that is not the first frame waits until the window has painted once: the other
+    // pages, the project (the last one, a recovery offer, the Project Manager) and the welcome
+    // window. A project that opens or a dialog that appears first would keep the window blank.
+    runAfterFirstPaint(&window, [&window, &options] {
+        window.buildRemainingPagesSoon();
+        kk::ProjectController* projects = window.projectController();
+        // First start (or the first after an update that adds questions): the welcome window opens
+        // over the editor; the Project Manager waits until it is closed.
+        kk::WelcomeDialog* welcome = nullptr;
+        if (kk::WelcomeDialog::wantedAtStartup(options.noWelcome, QGuiApplication::platformName()))
+            welcome = window.showWelcome();
+        if (!options.projectFile.isEmpty()) {
+            projects->openFile(options.projectFile, false); // offers that project's autosave
+        } else if (projects->offerRecovery()) {
+            // restored: that project is open
+        } else if (!kk::prefs::startupShowsProjectManager()) {
+            projects->openLastProject();
+        } else if (QGuiApplication::platformName() != QLatin1String("offscreen")) {
+            if (welcome) {
+                QObject::connect(welcome, &QDialog::finished, projects,
+                    [projects] { projects->showProjectManager(); });
+            } else {
+                projects->showProjectManager();
+            }
         }
-    }
+    });
     // A render that started and never finished: the kernel most likely killed the program.
     if (const QString killed = kk::memguard::takeInterruptedRender(); !killed.isEmpty()) {
         qWarning().noquote() << "the last render was interrupted:" << killed;

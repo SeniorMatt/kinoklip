@@ -2,6 +2,7 @@
 // Project implementation: snapshot undo commands, settings, JSON save/load.
 // Timelines, tabs and compound clips: ProjectTimelines.cpp.
 #include "core/Project.h"
+#include "core/StartupTrace.h"
 #include "core/ProjectPresets.h"
 
 #include "core/AudioTransitions.h"
@@ -503,7 +504,9 @@ bool Project::fromJson(const QJsonObject& storedRoot, int version, const QDir& p
     const QString& fallbackName, QString* error)
 {
     // A LUT that moved with the project folder is found through its relative path.
+    startuptrace::mark("fromJson: begin");
     const QJsonObject root = lutpaths::resolve(storedRoot, projectDir);
+    startuptrace::mark("fromJson: LUT paths resolved");
     std::vector<TimelineSlot> timelineSlots;
     QVector<TimelineData> timelines;
     m_loadRepairs.clear();
@@ -528,7 +531,9 @@ bool Project::fromJson(const QJsonObject& storedRoot, int version, const QDir& p
                 *error = why;
                 return false;
             }
+            startuptrace::mark("fromJson: a timeline parsed");
             fileparams::decodeAfterLoad(t, projectDir);
+            startuptrace::mark("fromJson: a timeline decoded");
             timelines.append(std::move(t));
         }
         if (timelines.isEmpty()) {
@@ -737,7 +742,9 @@ bool Project::loadBytes(
         return false;
     };
     QJsonParseError parseError;
+    startuptrace::mark("load: JSON parse start");
     const QJsonDocument doc = QJsonDocument::fromJson(json, &parseError);
+    startuptrace::mark("load: JSON parsed");
     if (doc.isNull() || !doc.isObject())
         return fail(tr("%1 is not a valid project file: %2").arg(path, parseError.errorString()));
 
@@ -775,12 +782,14 @@ bool Project::loadBytes(
     QString loadError;
     if (!fromJson(root, version, projectDir, QFileInfo(path).completeBaseName(), &loadError))
         return fail(tr("%1: %2").arg(path, loadError));
+    startuptrace::mark("load: fromJson done");
     setFilePath(QFileInfo(path).absoluteFilePath());
     m_settingsDirty = false;
     emitDirtyIfChanged();
     emit nameChanged(m_name);
     emit cacheSettingsChanged();
     emit projectReset();
+    startuptrace::mark("load: projectReset handled");
     if (!m_loadRepairs.isEmpty()) {
         // The repaired project differs from the file: it counts as modified so it is saved
         // (and autosaved) in its repaired form.
