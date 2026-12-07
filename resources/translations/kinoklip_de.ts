@@ -12800,6 +12800,34 @@ Danke fürs Zuschauen</translation>
         <source>Cuts the instance loose: it keeps a copy of the settings and has its own from now on</source>
         <translation>Löst die Instanz: Sie behält eine Kopie der Einstellungen und hat ab jetzt eigene</translation>
     </message>
+    <message>
+        <source>Makes the text a formula, like "Frame " .. time. In the field, a text that starts with = is a formula</source>
+        <translation>Macht den Text zu einer Formel, etwa "Frame " .. time. Im Feld ist ein Text, der mit = beginnt, eine Formel</translation>
+    </message>
+    <message>
+        <source>Time Code</source>
+        <translation>Timecode</translation>
+    </message>
+    <message>
+        <source>Shows the timecode of the timeline at the current frame</source>
+        <translation>Zeigt den Timecode der Timeline am aktuellen Frame</translation>
+    </message>
+    <message>
+        <source>Text Timer</source>
+        <translation>Text-Timer</translation>
+    </message>
+    <message>
+        <source>A countdown from 10 seconds; change the number or use "up" for a clock</source>
+        <translation>Ein Countdown ab 10 Sekunden; ändern Sie die Zahl oder nehmen Sie "up" für eine Uhr</translation>
+    </message>
+    <message>
+        <source>Remove Expression</source>
+        <translation>Ausdruck entfernen</translation>
+    </message>
+    <message>
+        <source>Goes back to the text typed in the field</source>
+        <translation>Kehrt zum im Feld eingegebenen Text zurück</translation>
+    </message>
 </context>
 <context>
     <name>kk::CompSession</name>
@@ -40473,6 +40501,53 @@ Clips, Marker und Effekte bleiben zeitgleich und die Keyframes werden neu getakt
     <message>
         <source>Text</source>
         <translation>Text</translation>
+    </message>
+</context>
+<context>
+    <name>TextExpression</name>
+    <message>
+        <source>The formula is nested too deeply</source>
+        <translation>Die Formel ist zu tief verschachtelt</translation>
+    </message>
+    <message>
+        <source>The formula is empty</source>
+        <translation>Die Formel ist leer</translation>
+    </message>
+    <message>
+        <source>A piece between ".." is empty</source>
+        <translation>Ein Teil zwischen ".." ist leer</translation>
+    </message>
+    <message>
+        <source>A quoted text is not closed</source>
+        <translation>Ein Text in Anführungszeichen ist nicht geschlossen</translation>
+    </message>
+    <message>
+        <source>%1 takes %2 to %3 arguments</source>
+        <translation>%1 braucht %2 bis %3 Argumente</translation>
+    </message>
+    <message>
+        <source>%1 needs a quoted format first, like "%.1f"</source>
+        <translation>%1 braucht zuerst ein Format in Anführungszeichen, etwa "%.1f"</translation>
+    </message>
+    <message>
+        <source>The second argument of timer is "down" or "up"</source>
+        <translation>Das zweite Argument von timer ist "down" oder "up"</translation>
+    </message>
+    <message>
+        <source>Unknown conversion in the format; use %d %f %e %g %x %s or %%</source>
+        <translation>Unbekannte Umwandlung im Format; verwenden Sie %d %f %e %g %x %s oder %%</translation>
+    </message>
+    <message>
+        <source>The format has %1 value(s) but %2 are given</source>
+        <translation>Das Format hat %1 Wert(e), angegeben sind %2</translation>
+    </message>
+    <message>
+        <source>The formula is too long</source>
+        <translation>Die Formel ist zu lang</translation>
+    </message>
+    <message>
+        <source>The formula is not valid</source>
+        <translation>Die Formel ist ungültig</translation>
     </message>
 </context>
 </TS>

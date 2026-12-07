@@ -27,13 +27,19 @@ struct ParamTarget
 };
 
 /// True if any parameter of @p comp has a Connect To or an expression that reads another
-/// parameter (a composition without links is rendered as it is, no copy).
+/// parameter, or a text parameter with a formula (a composition without links is rendered as it
+/// is, no copy).
 [[nodiscard]] bool hasLinks(const Composition& comp);
 
 /// A copy of @p comp in which the links are filled in for comp frame @p frame (ParamSet::bound).
 /// Links that form a cycle, or that read something that no longer exists, are left unfilled: the
 /// parameter then keeps its own value.
-[[nodiscard]] Composition resolved(const Composition& comp, double frame);
+/// Text parameters with a formula (core/TextExpression.h) get their text for @p frame here too:
+/// the formula's result replaces the stored text in the copy (a formula with an error leaves the
+/// stored text). @p fps is the timeline frame rate (0: 25) and @p timecodeOffset the timeline
+/// frame of comp frame 0 plus the timeline's starting timecode, for timecode().
+[[nodiscard]] Composition resolved(
+    const Composition& comp, double frame, double fps = 0.0, double timecodeOffset = 0.0);
 
 /// What the reference @p ref written in a formula of node @p self means: "Blur1.XBlurSize" (node
 /// name, then the parameter's key or label without spaces and dots, in any case) or "size" (a

@@ -12812,6 +12812,34 @@ Thank you for watching</source>
         <source>Cuts the instance loose: it keeps a copy of the settings and has its own from now on</source>
         <translation>Отсоединяет экземпляр: он сохраняет копию настроек и дальше имеет свои</translation>
     </message>
+    <message>
+        <source>Makes the text a formula, like "Frame " .. time. In the field, a text that starts with = is a formula</source>
+        <translation>Делает текст формулой, например "Frame " .. time. В поле текст, начинающийся с =, считается формулой</translation>
+    </message>
+    <message>
+        <source>Time Code</source>
+        <translation>Тайм-код</translation>
+    </message>
+    <message>
+        <source>Shows the timecode of the timeline at the current frame</source>
+        <translation>Показывает тайм-код таймлайна на текущем кадре</translation>
+    </message>
+    <message>
+        <source>Text Timer</source>
+        <translation>Таймер текста</translation>
+    </message>
+    <message>
+        <source>A countdown from 10 seconds; change the number or use "up" for a clock</source>
+        <translation>Обратный отсчёт от 10 секунд; измените число или используйте "up" для часов</translation>
+    </message>
+    <message>
+        <source>Remove Expression</source>
+        <translation>Удалить выражение</translation>
+    </message>
+    <message>
+        <source>Goes back to the text typed in the field</source>
+        <translation>Возвращает текст, введённый в поле</translation>
+    </message>
 </context>
 <context>
     <name>kk::CompSession</name>
@@ -40498,6 +40526,53 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>Text</source>
         <translation>Текст</translation>
+    </message>
+</context>
+<context>
+    <name>TextExpression</name>
+    <message>
+        <source>The formula is nested too deeply</source>
+        <translation>Формула вложена слишком глубоко</translation>
+    </message>
+    <message>
+        <source>The formula is empty</source>
+        <translation>Формула пуста</translation>
+    </message>
+    <message>
+        <source>A piece between ".." is empty</source>
+        <translation>Часть между ".." пуста</translation>
+    </message>
+    <message>
+        <source>A quoted text is not closed</source>
+        <translation>Текст в кавычках не закрыт</translation>
+    </message>
+    <message>
+        <source>%1 takes %2 to %3 arguments</source>
+        <translation>%1 принимает от %2 до %3 аргументов</translation>
+    </message>
+    <message>
+        <source>%1 needs a quoted format first, like "%.1f"</source>
+        <translation>%1 сначала требует формат в кавычках, например "%.1f"</translation>
+    </message>
+    <message>
+        <source>The second argument of timer is "down" or "up"</source>
+        <translation>Второй аргумент timer: "down" или "up"</translation>
+    </message>
+    <message>
+        <source>Unknown conversion in the format; use %d %f %e %g %x %s or %%</source>
+        <translation>Неизвестное преобразование в формате; используйте %d %f %e %g %x %s или %%</translation>
+    </message>
+    <message>
+        <source>The format has %1 value(s) but %2 are given</source>
+        <translation>В формате %1 значений, а задано %2</translation>
+    </message>
+    <message>
+        <source>The formula is too long</source>
+        <translation>Формула слишком длинная</translation>
+    </message>
+    <message>
+        <source>The formula is not valid</source>
+        <translation>Формула недопустима</translation>
     </message>
 </context>
 </TS>

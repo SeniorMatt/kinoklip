@@ -6,6 +6,7 @@
 #include "core/Expression.h"
 #include "core/Modifiers.h"
 #include "core/NodeRegistry.h"
+#include "core/TextExpression.h"
 
 #include <QSet>
 
@@ -61,6 +62,42 @@ struct Resolver
     Composition& comp;
     double frame;
     QSet<QString> done, active; // "node:key"
+    double fps = 25.0;
+    double timecodeOffset = 0.0;
+
+    /// Fills every text formula of @p node with its text for this frame.
+    void resolveText(CompNode& node)
+    {
+        const QStringList keys = node.params.statics.keys();
+        for (const QString& ekey : keys) {
+            if (!textexpr::isExpressionKey(ekey))
+                continue;
+            const QString text = node.params.statics.value(ekey).toString();
+            const auto program = textexpr::Program::compile(text);
+            if (!program)
+                continue; // an invalid formula: the stored text stays
+            QVector<double> values;
+            bool ok = true;
+            for (const QString& ref : program->references()) {
+                const auto target = findReference(comp, node, ref);
+                CompNode* other = target ? comp.node(target->node) : nullptr;
+                if (!other) {
+                    ok = false; // a reference that does not exist: the stored text stays
+                    break;
+                }
+                resolve(*other, target->key);
+                values.append(other->params.valueAtTime(target->key, frame, 0.0));
+            }
+            if (!ok)
+                continue;
+            textexpr::Context ctx;
+            ctx.time = frame;
+            ctx.fps = fps;
+            ctx.timecodeOffset = timecodeOffset;
+            node.params.statics.insert(
+                textexpr::parameterOf(ekey), program->evaluate(ctx, values.constData()));
+        }
+    }
 
     void resolve(CompNode& node, const QString& key)
     {
@@ -199,19 +236,23 @@ bool hasLinks(const Composition& comp)
                 }
             }
         }
+        if (textexpr::hasExpressions(n.params))
+            return true;
     }
     return false;
 }
 
-Composition resolved(const Composition& comp, double frame)
+Composition resolved(const Composition& comp, double frame, double fps, double timecodeOffset)
 {
     Composition out = comp;
     compgroups::applyInstances(out);
-    Resolver r {out, frame, {}, {}};
+    Resolver r {out, frame, {}, {}, fps > 0.0 ? fps : 25.0, timecodeOffset};
     for (CompNode& n : out.nodes) {
         for (const QString& key : modifiers::modifiedKeys(n.params))
             r.resolve(n, key);
     }
+    for (CompNode& n : out.nodes)
+        r.resolveText(n); // after the numbers: a text formula only reads them
     return out;
 }
 

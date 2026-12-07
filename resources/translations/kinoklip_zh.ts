@@ -12788,6 +12788,34 @@ Thank you for watching</source>
         <source>Cuts the instance loose: it keeps a copy of the settings and has its own from now on</source>
         <translation>让实例脱离：它保留一份设置副本，此后拥有自己的设置</translation>
     </message>
+    <message>
+        <source>Makes the text a formula, like "Frame " .. time. In the field, a text that starts with = is a formula</source>
+        <translation>把文本变成公式，例如 "Frame " .. time。在输入框中，以 = 开头的文本就是公式</translation>
+    </message>
+    <message>
+        <source>Time Code</source>
+        <translation>时间码</translation>
+    </message>
+    <message>
+        <source>Shows the timecode of the timeline at the current frame</source>
+        <translation>显示时间线在当前帧的时间码</translation>
+    </message>
+    <message>
+        <source>Text Timer</source>
+        <translation>文本计时器</translation>
+    </message>
+    <message>
+        <source>A countdown from 10 seconds; change the number or use "up" for a clock</source>
+        <translation>从 10 秒开始倒计时；可修改数字，或使用 "up" 变为计时钟</translation>
+    </message>
+    <message>
+        <source>Remove Expression</source>
+        <translation>移除表达式</translation>
+    </message>
+    <message>
+        <source>Goes back to the text typed in the field</source>
+        <translation>恢复为输入框中键入的文本</translation>
+    </message>
 </context>
 <context>
     <name>kk::CompSession</name>
@@ -40448,6 +40476,53 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>Text</source>
         <translation>文本</translation>
+    </message>
+</context>
+<context>
+    <name>TextExpression</name>
+    <message>
+        <source>The formula is nested too deeply</source>
+        <translation>公式嵌套过深</translation>
+    </message>
+    <message>
+        <source>The formula is empty</source>
+        <translation>公式为空</translation>
+    </message>
+    <message>
+        <source>A piece between ".." is empty</source>
+        <translation>".." 之间的部分为空</translation>
+    </message>
+    <message>
+        <source>A quoted text is not closed</source>
+        <translation>引号中的文本未闭合</translation>
+    </message>
+    <message>
+        <source>%1 takes %2 to %3 arguments</source>
+        <translation>%1 需要 %2 到 %3 个参数</translation>
+    </message>
+    <message>
+        <source>%1 needs a quoted format first, like "%.1f"</source>
+        <translation>%1 的第一个参数必须是带引号的格式，例如 "%.1f"</translation>
+    </message>
+    <message>
+        <source>The second argument of timer is "down" or "up"</source>
+        <translation>timer 的第二个参数是 "down" 或 "up"</translation>
+    </message>
+    <message>
+        <source>Unknown conversion in the format; use %d %f %e %g %x %s or %%</source>
+        <translation>格式中有未知的转换；请使用 %d %f %e %g %x %s 或 %%</translation>
+    </message>
+    <message>
+        <source>The format has %1 value(s) but %2 are given</source>
+        <translation>格式需要 %1 个值，但给出了 %2 个</translation>
+    </message>
+    <message>
+        <source>The formula is too long</source>
+        <translation>公式过长</translation>
+    </message>
+    <message>
+        <source>The formula is not valid</source>
+        <translation>公式无效</translation>
     </message>
 </context>
 </TS>

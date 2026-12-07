@@ -7,6 +7,7 @@
 #include "core/Expression.h"
 #include "core/Modifiers.h"
 #include "core/NodeRegistry.h"
+#include "core/TextExpression.h"
 #include "ui/comp/CompAdapter.h"
 #include "ui/comp/CompInspector.h"
 #include "ui/comp/CompSession.h"
@@ -68,6 +69,8 @@ QString CompInspector::paramExpression(const ParamRef& ref) const
     const CompNode* n = shown(m_session, m_node);
     if (!n)
         return {};
+    if (const QString text = textexpr::expressionOf(n->params, ref.key); !text.isEmpty())
+        return text;
     const ParamModifier* m = modifiers::first(n->params, ref.key, ModifierKind::Expression);
     return m ? m->text : QString();
 }
@@ -77,6 +80,8 @@ QString CompInspector::paramModifierNote(const ParamRef& ref) const
     const CompNode* n = shown(m_session, m_node);
     if (!n)
         return {};
+    if (const QString text = textexpr::expressionOf(n->params, ref.key); !text.isEmpty())
+        return tr("Expression: %1").arg(text);
     const auto it = n->params.values.constFind(ref.key);
     if (it == n->params.values.cend())
         return {};
@@ -97,7 +102,7 @@ QString CompInspector::paramModifierNote(const ParamRef& ref) const
 }
 
 void CompInspector::setParamExpression(
-    const ParamRef& ref, const ParamDescriptor&, const QString& text)
+    const ParamRef& ref, const ParamDescriptor& desc, const QString& text)
 {
     if (!m_session || !m_node)
         return;
@@ -105,6 +110,26 @@ void CompInspector::setParamExpression(
     if (!n || n->locked)
         return;
     const QString trimmed = text.trimmed();
+    if (desc.type == ParamType::String) {
+        // A text parameter: the formula gives text (core/TextExpression.h).
+        if (!trimmed.isEmpty()) {
+            QString error;
+            if (!textexpr::Program::compile(trimmed, &error)) {
+                say(error);
+                return;
+            }
+        }
+        const quint64 nodeId = m_node;
+        const QString key = ref.key;
+        m_session->edit(tr("Expression"), [&](Composition& c) {
+            CompNode* node = c.node(nodeId);
+            if (!node || textexpr::expressionOf(node->params, key) == trimmed)
+                return false;
+            textexpr::setExpression(node->params, key, trimmed);
+            return true;
+        });
+        return;
+    }
     if (!trimmed.isEmpty()) {
         QString error;
         if (!expr::Program::compile(trimmed, &error)) {
@@ -146,9 +171,45 @@ void CompInspector::setParamExpression(
     (void)done;
 }
 
+void CompInspector::fillTextMenu(
+    const CompNode& n, const ParamRef& ref, const ParamDescriptor& desc, QMenu& menu)
+{
+    menu.setToolTipsVisible(true);
+    const QString key = ref.key;
+    const bool has = !textexpr::expressionOf(n.params, key).isEmpty();
+    const auto add = [&](const QString& label, const QString& tip, const QString& name,
+                         const QString& formula) {
+        QAction* a = menu.addAction(label);
+        a->setToolTip(tip);
+        a->setObjectName(name);
+        connect(a, &QAction::triggered, this,
+            [this, ref, desc, formula] { setParamExpression(ref, desc, formula); });
+    };
+    QString quoted = n.params.staticValue(key, desc.defStatic).toString();
+    quoted.replace(QLatin1Char('\\'), QStringLiteral("\\\\"));
+    quoted.replace(QLatin1Char('"'), QStringLiteral("\\\""));
+    quoted.replace(QLatin1Char('\n'), QStringLiteral("\\n"));
+    add(tr("Expression"),
+        tr("Makes the text a formula, like \"Frame \" .. time. In the field, a text that starts with = is a formula"),
+        QStringLiteral("textexpr:expression"), QStringLiteral("\"%1\" .. time").arg(quoted));
+    add(tr("Time Code"), tr("Shows the timecode of the timeline at the current frame"),
+        QStringLiteral("textexpr:timecode"), QStringLiteral("timecode()"));
+    add(tr("Text Timer"), tr("A countdown from 10 seconds; change the number or use \"up\" for a clock"),
+        QStringLiteral("textexpr:timer"), QStringLiteral("timer(10, \"down\")"));
+    if (has) {
+        menu.addSeparator();
+        add(tr("Remove Expression"), tr("Goes back to the text typed in the field"),
+            QStringLiteral("textexpr:remove"), QString());
+    }
+}
+
 void CompInspector::fillParamMenu(const ParamRef& ref, const ParamDescriptor& desc, QMenu& menu)
 {
     const CompNode* n = shown(m_session, m_node);
+    if (n && !n->locked && desc.type == ParamType::String && !textexpr::isExpressionKey(ref.key)) {
+        fillTextMenu(*n, ref, desc, menu);
+        return;
+    }
     if (!n || n->locked || !desc.isScalar() || modifiers::isControlKey(ref.key))
         return;
     menu.setToolTipsVisible(true);

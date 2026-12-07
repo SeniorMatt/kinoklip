@@ -25,7 +25,7 @@ enum class Op : quint8 {
     Num, Var, Ref, Neg, Not, Add, Sub, Mul, Div, Mod, Pow, Lt, Gt, Le, Ge, Eq, Ne, And, Or, Cond, Call
 };
 
-enum Var { VarTime, VarValue, VarN1, VarN2, VarN3, VarPi, VarE, VarPixel = 100 };
+enum Var { VarTime, VarValue, VarN1, VarN2, VarN3, VarPi, VarE, VarFps, VarSeconds, VarPixel = 100 };
 
 enum class Fn : quint8 {
     Sin, Cos, Tan, Asin, Acos, Atan, Atan2, Sqrt, Abs, Pow, Exp, Log, Log10, Floor, Ceil, Round,
@@ -185,6 +185,8 @@ double evalNode(const Program::Node& n, const Program::Inputs& in)
         case VarN3: return in.n[2];
         case VarPi: return kPi;
         case VarE: return 2.718281828459045;
+        case VarFps: return in.fps;
+        case VarSeconds: return in.fps > 0.0 ? in.time / in.fps : 0.0;
         default: return in.vars ? in.vars[n.index - VarPixel] : 0.0;
         }
     case Op::Ref: return in.refs ? in.refs[n.index] : 0.0;
@@ -528,7 +530,8 @@ private:
             static const QHash<QString, int> vars = {{QStringLiteral("time"), VarTime},
                 {QStringLiteral("frame"), VarTime}, {QStringLiteral("value"), VarValue},
                 {QStringLiteral("n1"), VarN1}, {QStringLiteral("n2"), VarN2},
-                {QStringLiteral("n3"), VarN3}, {QStringLiteral("pi"), VarPi}, {QStringLiteral("e"), VarE}};
+                {QStringLiteral("n3"), VarN3}, {QStringLiteral("pi"), VarPi}, {QStringLiteral("e"), VarE},
+                {QStringLiteral("fps"), VarFps}, {QStringLiteral("seconds"), VarSeconds}};
             const auto v = vars.constFind(name.toLower());
             if (v != vars.constEnd()) {
                 auto n = make(Op::Var);

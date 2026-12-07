@@ -258,6 +258,14 @@ Edit page Inspector is untouched. The Modifiers sections are built from `modifie
 the Inspector rebuilds when the set of modifiers changes. `CompSession::addModifier()` is the one command behind the menu
 and the Modifiers folder of the Nodes library.
 
+**Text expressions (issue 32, spec 119.12 to 119.16).** A text parameter (Styled Text of a Text node and every other
+text field) takes a formula that gives text. Right-click its label or field > Expression, Time Code or Text Timer, or
+type a text that starts with `=`. Pieces are joined with `..`: `"Frame: " .. time`,
+`Text("Angle " .. format("%.1f", Transform1.Angle))`, `timecode()`, `timer(10, "down")`, `upper(...)`, `fixed(x, 2)`,
+`clock(seconds)`. Numbers may use `time`, `fps`, `seconds` and parameters of other nodes. The formula is stored next
+to the text (`~expr.<key>`, `core/TextExpression.*`) and `complinks::resolved()` fills the text in for each frame, in
+the viewer and in export; a formula with an error leaves the last text. See the spec rows for the whole language.
+
 ## Groups, macros, instances and underlays (1.11, spec 120)
 
 A Group is a container, not a sub-graph: `CompNode::group` says which Group node a node is in, `collapsed` says whether

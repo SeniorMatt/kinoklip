@@ -78,6 +78,11 @@ protected:
 
     /// Adds the label and the reset button (common to all rows).
     void addCommonWidgets(QGridLayout* grid, int gridRow, QWidget* parentWidget);
+    /// Compositing page text rows: the right-click menu of @p editor and the label gets the
+    /// host's expression actions (Expression, Time Code, Text Timer).
+    void installTextExpressionMenu(QWidget* editor);
+    /// Takes the text formula of this row off @p clip (a plain text was typed over it).
+    void clearTextExpression(ClipData& clip) const;
     /// Enables the reset button when the value differs from the default.
     void refreshReset(const ClipData& clip, int64_t localFrame);
     /// Label of undo commands changing this parameter ("Change Opacity").

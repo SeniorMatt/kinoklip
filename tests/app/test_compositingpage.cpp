@@ -17,9 +17,11 @@
 #include "core/MediaPool.h"
 #include "core/MacroFiles.h"
 #include "core/Modifiers.h"
+#include "core/ParamKeys.h"
 #include "core/NodeRegistry.h"
 #include "core/Project.h"
 #include "core/Serialization.h"
+#include "core/TextExpression.h"
 #include "core/SelectionModel.h"
 #include "core/Timeline.h"
 #include "playback/PlaybackEngine.h"
@@ -77,6 +79,7 @@
 #include <QMouseEvent>
 #include <QPainter>
 #include <QRegularExpression>
+#include <QPlainTextEdit>
 #include <QProgressBar>
 #include <QPushButton>
 #include <QSettings>
@@ -1405,6 +1408,61 @@ private slots:
         host->setParamExpression(
             [&] { ParamRef r; r.key = nodekeys::Size; return r; }(), ParamDescriptor {}, QString());
         QVERIFY(!modifiers::first(f.comp().node(a)->params, nodekeys::Size, ModifierKind::Expression));
+    }
+
+    void textParametersTakeExpressions()
+    {
+        // Spec 119.16 (issue 32): a text parameter takes a formula; "= formula" in the field, the menu.
+        Fixture f;
+        f.project.timeline()->setPlayhead(20);
+        f.showPage();
+        const quint64 tx = f.session()->addNode(nodetypes::Text);
+        f.session()->setSelection({tx});
+        CompInspector* host = f.page()->inspector();
+        auto* edit = host->group()->findChild<QPlainTextEdit*>(QStringLiteral("text:") + keys::Text);
+        QVERIFY(edit);
+        const QString before = f.comp().node(tx)->params.staticValue(keys::Text).toString();
+        const int steps = f.steps();
+        edit->setPlainText(QStringLiteral("= \"Frame \" .. time"));
+        QTest::qWait(1200); // the formula is applied when the typing pauses
+        QCOMPARE(f.steps(), steps + 1);
+        QCOMPARE(textexpr::expressionOf(f.comp().node(tx)->params, keys::Text),
+            QStringLiteral("\"Frame \" .. time"));
+        // The stored text stays as the last text.
+        QCOMPARE(f.comp().node(tx)->params.staticValue(keys::Text).toString(), before);
+        // The Inspector shows the formula and says so in the tooltip.
+        edit = host->group()->findChild<QPlainTextEdit*>(QStringLiteral("text:") + keys::Text);
+        QVERIFY(edit);
+        QCOMPARE(edit->toPlainText(), QStringLiteral("= \"Frame \" .. time"));
+        QVERIFY(edit->toolTip().contains(QStringLiteral("Expression")));
+        // A formula with a mistake is refused (no step).
+        ParamRef ref;
+        ref.key = keys::Text;
+        ParamDescriptor desc;
+        desc.type = ParamType::String;
+        desc.key = keys::Text;
+        host->setParamExpression(ref, desc, QStringLiteral("\"abc"));
+        QCOMPARE(f.steps(), steps + 1);
+        // The menu offers Time Code and Text Timer; Time Code replaces the formula.
+        QMenu menu;
+        host->fillParamMenu(ref, desc, menu);
+        QAction* timecode = menu.findChild<QAction*>(QStringLiteral("textexpr:timecode"));
+        QVERIFY(timecode);
+        QVERIFY(menu.findChild<QAction*>(QStringLiteral("textexpr:timer")));
+        QVERIFY(menu.findChild<QAction*>(QStringLiteral("textexpr:remove")));
+        timecode->trigger();
+        QCOMPARE(textexpr::expressionOf(f.comp().node(tx)->params, keys::Text), QStringLiteral("timecode()"));
+        QCOMPARE(f.steps(), steps + 2);
+        // Plain text typed over the formula takes it off.
+        edit = host->group()->findChild<QPlainTextEdit*>(QStringLiteral("text:") + keys::Text);
+        QVERIFY(edit);
+        edit->setPlainText(QStringLiteral("Hello"));
+        QTest::qWait(1200);
+        QVERIFY(textexpr::expressionOf(f.comp().node(tx)->params, keys::Text).isEmpty());
+        QCOMPARE(f.comp().node(tx)->params.staticValue(keys::Text).toString(), QStringLiteral("Hello"));
+        // Undo brings the formula back.
+        f.project.undoStack()->undo();
+        QCOMPARE(textexpr::expressionOf(f.comp().node(tx)->params, keys::Text), QStringLiteral("timecode()"));
     }
 
     void inspectorGroupsParametersInCollapsibleSections()
@@ -3230,6 +3288,44 @@ private slots:
         QTest::qWait(200);
         QVERIFY(
             f.window->grab().save(QDir(dir).filePath(QStringLiteral("compositing-spline.png"))));
+    }
+
+    void screenshotTextExpression()
+    {
+        // Screenshots for the look reviews (issue 32): a Text node whose text is a formula. Named by
+        // KK_SCREENSHOT_NAME; KK_SCREENSHOT_PALETTE=dark|light stands in for Breeze Dark / Light.
+        const QString dir = qEnvironmentVariable("KK_SCREENSHOT_DIR");
+        if (dir.isEmpty())
+            QSKIP("KK_SCREENSHOT_DIR not set");
+        Fixture f;
+        f.project.timeline()->setPlayhead(20);
+        f.showPage();
+        f.window->resize(1700, 950);
+        const quint64 tx = f.session()->addNode(nodetypes::Text);
+        f.session()->edit(QStringLiteral("Formula"), [&](Composition& c) {
+            c.node(tx)->params.setBase(nodekeys::FontSize, 120);
+            textexpr::setExpression(c.node(tx)->params, keys::Text,
+                QStringLiteral("\"Frame: \" .. time .. \"  \" .. timecode()"));
+            return true;
+        });
+        f.session()->setSelection({tx});
+        f.session()->setViewerNode(0, f.comp().mediaOutId);
+        const QByteArray palette = qgetenv("KK_SCREENSHOT_PALETTE");
+        if (!palette.isEmpty()) {
+            QPalette p;
+            const bool dark = palette == "dark";
+            p.setColor(QPalette::Window, dark ? QColor(49, 54, 59) : QColor(239, 240, 241));
+            p.setColor(QPalette::WindowText, dark ? QColor(239, 240, 241) : QColor(35, 38, 41));
+            p.setColor(QPalette::Base, dark ? QColor(35, 38, 41) : Qt::white);
+            p.setColor(QPalette::Text, dark ? QColor(239, 240, 241) : QColor(35, 38, 41));
+            p.setColor(QPalette::Button, dark ? QColor(49, 54, 59) : QColor(239, 240, 241));
+            p.setColor(QPalette::ButtonText, dark ? QColor(239, 240, 241) : QColor(35, 38, 41));
+            qApp->setPalette(p);
+        }
+        QTest::qWait(1500);
+        QDir().mkpath(dir);
+        const QString name = qEnvironmentVariable("KK_SCREENSHOT_NAME", QStringLiteral("default"));
+        QVERIFY(f.window->grab().save(QDir(dir).filePath(QStringLiteral("text-expression-") + name + QStringLiteral(".png"))));
     }
 
     void screenshotSmallGraph()

@@ -333,7 +333,9 @@ private:
         Composition linked;
         const int64_t compFrame = m_frame - span.start;
         if (complinks::hasLinks(*comp)) {
-            linked = complinks::resolved(*comp, double(compFrame));
+            linked = complinks::resolved(*comp, double(compFrame),
+                m_timeline->fps.isValid() ? m_timeline->fps.toDouble() : 25.0,
+                double(span.start + m_timeline->startTimecode));
             comp = &linked;
         }
         CpuCompEval ev;
@@ -623,7 +625,9 @@ private:
         Composition linked; // parameter links filled in for this frame
         const bool hasLinks = complinks::hasLinks(*clip.composition);
         if (hasLinks)
-            linked = complinks::resolved(*clip.composition, double(compFrame));
+            linked = complinks::resolved(*clip.composition, double(compFrame),
+                m_timeline->fps.isValid() ? m_timeline->fps.toDouble() : 25.0,
+                double(clip.start + m_timeline->startTimecode));
         CpuCompEval ev;
         ev.comp = hasLinks ? &linked : &*clip.composition;
         ev.compFrame = compFrame;

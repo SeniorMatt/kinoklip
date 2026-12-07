@@ -1089,7 +1089,9 @@ const RenderTarget* GlRenderer::transitionCompositionTarget(const TransitionSpan
     }
     Composition linked;
     if (complinks::hasLinks(*comp)) {
-        linked = complinks::resolved(*comp, double(compFrame));
+        linked = complinks::resolved(*comp, double(compFrame),
+            fc.timeline->fps.isValid() ? fc.timeline->fps.toDouble() : 25.0,
+            double(span.start + fc.timeline->startTimecode));
         comp = &linked;
     }
     TransitionHost host(m_kit.get(), a, b, [this](const TitleStyle& style, QRectF* rect) -> GLuint {
@@ -1670,7 +1672,9 @@ const RenderTarget* GlRenderer::compositionTarget(const ClipData& clip, int64_t 
     Composition linked;
     const bool hasLinks = complinks::hasLinks(comp);
     if (hasLinks)
-        linked = complinks::resolved(comp, double(compFrame));
+        linked = complinks::resolved(comp, double(compFrame),
+            fc.timeline->fps.isValid() ? fc.timeline->fps.toDouble() : 25.0,
+            double(clip.start + fc.timeline->startTimecode));
     CompHost host(this, clip, fc, zoom, size, scale);
     CompEval ev;
     ev.comp = hasLinks ? &linked : &comp;
