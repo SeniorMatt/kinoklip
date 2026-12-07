@@ -534,56 +534,120 @@ float lightFactor(const Frame& fr, const Material& mat, const QVector3D& P, QVec
     return 1;
 }
 
-/// Draws the triangles of one band (supersampled rows [y0, y1)) into @p color / @p depth.
-void drawBand(const Frame& fr, const QVector<Tri>& tris, const QVector<MeshCtx>& meshes, int y0,
-    int y1, std::vector<float>& color, std::vector<float>& depth)
+/// A triangle projected to the (supersampled) screen once, shared by all bands: vertices in the
+/// winding order the edge functions need, the bounding box in rows / columns, and which edges it
+/// owns. Built by prepareTri(); the maths is exactly what each band used to repeat per triangle.
+struct ScreenTri
+{
+    ScreenVtx a, b, c;
+    double area = 0;
+    bool own0 = false, own1 = false, own2 = false;
+    int ya = 0, yb = -1, xa = 0, xb = -1; ///< pixel bounding box (whole picture); empty when ya > yb
+    int mesh = 0;
+};
+
+ScreenTri prepareTri(const Frame& fr, const Tri& t)
+{
+    ScreenTri out;
+    out.mesh = t.mesh;
+    const int W = fr.width;
+    ScreenVtx s[3];
+    for (int i = 0; i < 3; ++i) {
+        const Vtx& v = t.v[i];
+        const double iw = 1.0 / double(v.clip.w());
+        s[i].x = (double(v.clip.x()) * iw * 0.5 + 0.5) * W;
+        s[i].y = (1.0 - (double(v.clip.y()) * iw * 0.5 + 0.5)) * fr.height;
+        s[i].z = double(v.clip.z()) * iw;
+        s[i].iw = iw;
+        s[i].world = v.world * float(iw);
+        s[i].normal = v.normal * float(iw);
+        s[i].uv = v.uv * float(iw);
+    }
+    const double minY = std::min({s[0].y, s[1].y, s[2].y});
+    const double maxY = std::max({s[0].y, s[1].y, s[2].y});
+    const double minX = std::min({s[0].x, s[1].x, s[2].x});
+    const double maxX = std::max({s[0].x, s[1].x, s[2].x});
+    out.ya = std::max(0, int(std::floor(minY - 0.5)));
+    out.yb = std::min(fr.height - 1, int(std::ceil(maxY - 0.5)));
+    out.xa = std::max(0, int(std::floor(minX - 0.5)));
+    out.xb = std::min(W - 1, int(std::ceil(maxX - 0.5)));
+    if (out.ya > out.yb || out.xa > out.xb) {
+        out.yb = -1;
+        return out;
+    }
+    const auto edge = [](const ScreenVtx& a, const ScreenVtx& b, double px, double py) {
+        return (px - a.x) * (b.y - a.y) - (py - a.y) * (b.x - a.x);
+    };
+    double area = edge(s[0], s[1], s[2].x, s[2].y);
+    if (std::abs(area) < 1e-12) {
+        out.yb = -1;
+        return out;
+    }
+    const ScreenVtx* a = &s[0];
+    const ScreenVtx* b = &s[1];
+    const ScreenVtx* c = &s[2];
+    if (area < 0) {
+        std::swap(b, c);
+        area = -area;
+    }
+    // Inclusive edges: the top and left ones only (no pixel is drawn twice).
+    const auto owns = [](const ScreenVtx& p, const ScreenVtx& q) {
+        const double dy = q.y - p.y, dx = q.x - p.x;
+        return dy > 0 || (dy == 0 && dx < 0);
+    };
+    out.own0 = owns(*b, *c);
+    out.own1 = owns(*c, *a);
+    out.own2 = owns(*a, *b);
+    out.a = *a;
+    out.b = *b;
+    out.c = *c;
+    out.area = area;
+    return out;
+}
+
+/// Draws the triangles of one band (supersampled rows [y0, y1)) into @p color / @p depth. Only
+/// the pixel span of each row that some triangle can touch is cleared (and later resolved): the
+/// rest of the band is empty, which is what clearing it would have produced.
+/// @p span receives, per row, the first and one past the last column that may hold a pixel
+/// (first >= last: the row is empty).
+void drawBand(const Frame& fr, const std::vector<ScreenTri>& tris, const std::vector<int>& order,
+    const QVector<MeshCtx>& meshes, int y0, int y1, std::vector<float>& color,
+    std::vector<float>& depth, std::vector<std::pair<int, int>>& span)
 {
     const int W = fr.width;
-    std::fill(color.begin(), color.end(), 0.0f);
-    std::fill(depth.begin(), depth.end(), 1e30f);
-    for (const Tri& t : tris) {
-        const MeshCtx& mc = meshes[t.mesh];
-        ScreenVtx s[3];
-        for (int i = 0; i < 3; ++i) {
-            const Vtx& v = t.v[i];
-            const double iw = 1.0 / double(v.clip.w());
-            s[i].x = (double(v.clip.x()) * iw * 0.5 + 0.5) * W;
-            s[i].y = (1.0 - (double(v.clip.y()) * iw * 0.5 + 0.5)) * fr.height;
-            s[i].z = double(v.clip.z()) * iw;
-            s[i].iw = iw;
-            s[i].world = v.world * float(iw);
-            s[i].normal = v.normal * float(iw);
-            s[i].uv = v.uv * float(iw);
+    span.assign(size_t(y1 - y0), {W, 0});
+    for (int idx : order) {
+        const ScreenTri& t = tris[size_t(idx)];
+        const int ya = std::max(y0, t.ya), yb = std::min(y1 - 1, t.yb);
+        for (int y = ya; y <= yb; ++y) {
+            auto& sp = span[size_t(y - y0)];
+            sp.first = std::min(sp.first, t.xa);
+            sp.second = std::max(sp.second, t.xb + 1);
         }
-        const double minY = std::min({s[0].y, s[1].y, s[2].y});
-        const double maxY = std::max({s[0].y, s[1].y, s[2].y});
-        const double minX = std::min({s[0].x, s[1].x, s[2].x});
-        const double maxX = std::max({s[0].x, s[1].x, s[2].x});
-        const int ya = std::max(y0, int(std::floor(minY - 0.5)));
-        const int yb = std::min(y1 - 1, int(std::ceil(maxY - 0.5)));
-        const int xa = std::max(0, int(std::floor(minX - 0.5)));
-        const int xb = std::min(W - 1, int(std::ceil(maxX - 0.5)));
-        if (ya > yb || xa > xb)
+    }
+    for (int y = y0; y < y1; ++y) {
+        const auto& sp = span[size_t(y - y0)];
+        if (sp.first >= sp.second)
             continue;
+        const size_t row = size_t(y - y0) * size_t(W);
+        std::fill(color.begin() + std::ptrdiff_t((row + size_t(sp.first)) * 4),
+            color.begin() + std::ptrdiff_t((row + size_t(sp.second)) * 4), 0.0f);
+        std::fill(depth.begin() + std::ptrdiff_t(row + size_t(sp.first)),
+            depth.begin() + std::ptrdiff_t(row + size_t(sp.second)), 1e30f);
+    }
+    for (int idx : order) {
+        const ScreenTri& t = tris[size_t(idx)];
+        const MeshCtx& mc = meshes[t.mesh];
+        const ScreenVtx* a = &t.a;
+        const ScreenVtx* b = &t.b;
+        const ScreenVtx* c = &t.c;
+        const double area = t.area;
+        const bool own0 = t.own0, own1 = t.own1, own2 = t.own2;
+        const int ya = std::max(y0, t.ya), yb = std::min(y1 - 1, t.yb);
+        const int xa = t.xa, xb = t.xb;
         const auto edge = [](const ScreenVtx& a, const ScreenVtx& b, double px, double py) {
             return (px - a.x) * (b.y - a.y) - (py - a.y) * (b.x - a.x);
         };
-        double area = edge(s[0], s[1], s[2].x, s[2].y);
-        if (std::abs(area) < 1e-12)
-            continue;
-        const ScreenVtx* a = &s[0];
-        const ScreenVtx* b = &s[1];
-        const ScreenVtx* c = &s[2];
-        if (area < 0) {
-            std::swap(b, c);
-            area = -area;
-        }
-        // Inclusive edges: the top and left ones only (no pixel is drawn twice).
-        const auto owns = [](const ScreenVtx& p, const ScreenVtx& q) {
-            const double dy = q.y - p.y, dx = q.x - p.x;
-            return dy > 0 || (dy == 0 && dx < 0);
-        };
-        const bool own0 = owns(*b, *c), own1 = owns(*c, *a), own2 = owns(*a, *b);
         const float alphaBase = mc.mesh->material.opacity;
         for (int y = ya; y <= yb; ++y) {
             for (int x = xa; x <= xb; ++x) {
@@ -794,8 +858,88 @@ QVector<quint64> textureNodes(const Composition& comp, quint64 sceneNode)
 
 // ---- Rendering ----
 
+namespace {
+
+/// Identity of a drawing: everything rasterize() reads, with the mesh arrays by address. The
+/// cache entry keeps a copy of the scene (sharing the arrays), so an address can only mean the
+/// same content. Empty when the scene reads another node's picture (it changes with the frame).
+QByteArray drawingKey(const Scene& scene, const Camera& camera, QSize size, const RenderOptions& o)
+{
+    QByteArray key;
+    const auto put = [&key](const void* data, qsizetype n) {
+        key.append(static_cast<const char*>(data), n);
+    };
+    const auto matrix = [&put](const QMatrix4x4& m) { put(m.constData(), 16 * sizeof(float)); };
+    const int head[] = {size.width(), size.height(), o.samples, int(o.lighting), int(o.blinnPhong)};
+    put(head, sizeof head);
+    matrix(camera.model);
+    const double cam[] = {camera.angleOfView, camera.nearClip, camera.farClip};
+    put(cam, sizeof cam);
+    for (const Light& l : scene.lights) {
+        const float v[] = {float(l.type), l.color.x(), l.color.y(), l.color.z(), l.intensity,
+            l.coneAngle, l.penumbra};
+        put(v, sizeof v);
+        matrix(l.model);
+    }
+    key.append('|');
+    for (const Mesh& m : scene.meshes) {
+        if (m.textureNode)
+            return {};
+        const void* arrays[] = {m.positions.constData(), m.normals.constData(), m.uvs.constData(),
+            m.indices.constData()};
+        put(arrays, sizeof arrays);
+        const qsizetype sizes[] = {m.positions.size(), m.normals.size(), m.uvs.size(), m.indices.size()};
+        put(sizes, sizeof sizes);
+        matrix(m.model);
+        const float mat[] = {m.material.color.x(), m.material.color.y(), m.material.color.z(),
+            m.material.opacity, m.material.specular, m.material.shininess};
+        put(mat, sizeof mat);
+        const qint64 img[] = {m.textured ? m.image.cacheKey() : 0, m.textured};
+        put(img, sizeof img);
+    }
+    return key;
+}
+
+struct DrawnScene
+{
+    QByteArray key;
+    Scene scene; ///< keeps the arrays the key's addresses name alive
+    QImage image;
+};
+
+std::mutex g_drawnLock;
+QList<DrawnScene> g_drawn; ///< newest first
+
+} // namespace
+
+static QImage rasterizeUncached(const Scene& scene, const Camera& camera, QSize size,
+    const RenderOptions& options, const TextureFn& textureFn);
+
 QImage rasterize(const Scene& scene, const Camera& camera, QSize size, const RenderOptions& options,
     const TextureFn& textureFn)
+{
+    // A scene that did not change since the last frame (static 3D text over a moving video) is
+    // not drawn again.
+    const QByteArray key = drawingKey(scene, camera, size, options);
+    if (!key.isEmpty()) {
+        const std::lock_guard<std::mutex> g(g_drawnLock);
+        for (const DrawnScene& d : std::as_const(g_drawn)) {
+            if (d.key == key)
+                return d.image;
+        }
+    }
+    const QImage out = rasterizeUncached(scene, camera, size, options, textureFn);
+    if (!key.isEmpty() && !out.isNull()) {
+        const std::lock_guard<std::mutex> g(g_drawnLock);
+        g_drawn.prepend({key, scene, out});
+        while (g_drawn.size() > 4)
+            g_drawn.removeLast();
+    }
+    return out;
+}
+
+static QImage rasterizeUncached(const Scene& scene, const Camera& camera, QSize size,
+    const RenderOptions& options, const TextureFn& textureFn)
 {
     QImage out(size, QImage::Format_ARGB32_Premultiplied);
     out.fill(Qt::transparent);
@@ -901,20 +1045,49 @@ QImage rasterize(const Scene& scene, const Camera& camera, QSize size, const Ren
     QVector<int> bands;
     for (int y = 0; y < fr.height; y += bandRows)
         bands << y;
+    // Every triangle projected once; each band gets the (sorted) triangles that reach its rows.
+    std::vector<ScreenTri> screen(size_t(tris.size()));
+    for (qsizetype i = 0; i < tris.size(); ++i)
+        screen[size_t(i)] = prepareTri(fr, tris[i]);
+    std::vector<std::vector<int>> perBand(size_t(bands.size()));
+    for (size_t i = 0; i < screen.size(); ++i) {
+        const ScreenTri& t = screen[i];
+        if (t.ya > t.yb)
+            continue;
+        for (int bi = t.ya / bandRows; bi <= t.yb / bandRows; ++bi)
+            perBand[size_t(bi)].push_back(int(i));
+    }
     QtConcurrent::blockingMap(bands, [&](int y0) {
         const int y1 = std::min(fr.height, y0 + bandRows);
+        const std::vector<int>& order = perBand[size_t(y0 / bandRows)];
+        if (order.empty())
+            return; // nothing drawn here: the picture stays transparent
         std::vector<float> color(size_t(y1 - y0) * size_t(fr.width) * 4);
         std::vector<float> depth(size_t(y1 - y0) * size_t(fr.width));
-        drawBand(fr, tris, meshes, y0, y1, color, depth);
+        std::vector<std::pair<int, int>> span;
+        drawBand(fr, screen, order, meshes, y0, y1, color, depth, span);
         const float norm = 1.0f / float(S * S);
         for (int oy = y0 / S; oy < y1 / S; ++oy) {
+            // The columns of this output row that any of its sample rows touched.
+            int first = fr.width, last = 0;
+            for (int sy = 0; sy < S; ++sy) {
+                const auto& sp = span[size_t(oy * S + sy - y0)];
+                first = std::min(first, sp.first);
+                last = std::max(last, sp.second);
+            }
+            if (first >= last)
+                continue;
             auto* dst = reinterpret_cast<QRgb*>(out.scanLine(oy));
-            for (int ox = 0; ox < size.width(); ++ox) {
+            for (int ox = first / S; ox < std::min(size.width(), (last + S - 1) / S); ++ox) {
                 float acc[4] = {0, 0, 0, 0};
                 for (int sy = 0; sy < S; ++sy) {
                     for (int sx = 0; sx < S; ++sx) {
+                        const auto& sp = span[size_t(oy * S + sy - y0)];
+                        const int col = ox * S + sx;
+                        if (col < sp.first || col >= sp.second)
+                            continue; // not cleared, so not drawn: transparent
                         const float* px
-                            = &color[(size_t(oy * S + sy - y0) * size_t(fr.width) + size_t(ox * S + sx)) * 4];
+                            = &color[(size_t(oy * S + sy - y0) * size_t(fr.width) + size_t(col)) * 4];
                         for (int c = 0; c < 4; ++c)
                             acc[c] += px[c];
                     }
