@@ -795,7 +795,11 @@ bool VideoEncoder::encodeYuv(
         frame->linesize[i] = picture.stride[i];
     }
     auto* keep = new std::shared_ptr<const uint8_t>(picture.data);
-    const qsizetype size = picture.offset[1] + qsizetype(picture.stride[1]) * picture.height;
+    // The buffer ends after the last chroma row (4:2:0 has half as many rows as 4:2:2).
+    const bool fullChromaRows
+        = picture.format == YuvFormat::Yuv422P8 || picture.format == YuvFormat::Yuv422P10;
+    const qsizetype size = picture.offset[1]
+        + qsizetype(picture.stride[1]) * (fullChromaRows ? picture.height : picture.height / 2);
     frame->buf[0] = av_buffer_create(
         const_cast<uint8_t*>(base), size_t(size),
         [](void* opaque, uint8_t*) { delete static_cast<std::shared_ptr<const uint8_t>*>(opaque); },
