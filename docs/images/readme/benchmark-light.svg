@@ -1,45 +1,45 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="860" height="426" viewBox="0 0 860 426" font-family="Open Sans,Segoe UI,Helvetica,Arial,sans-serif">
-<rect width="860" height="426" rx="8" fill="#ffffff"/>
-<text x="24" y="36" font-size="19" font-weight="600" fill="#1f2328">Kinoklip vs DaVinci Resolve 21 (free), seconds, lower is better</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="426" viewBox="0 0 900 426" font-family="Open Sans,Segoe UI,Helvetica,Arial,sans-serif">
+<rect width="900" height="426" rx="8" fill="#ffffff"/>
+<text x="24" y="36" font-size="19" font-weight="600" fill="#1f2328">Kinoklip vs DaVinci Resolve 21, seconds, lower is better</text>
 <rect x="24" y="54" width="12" height="12" rx="2" fill="#2f6fa3"/><text x="42" y="65" font-size="13" fill="#1f2328">Kinoklip</text>
 <rect x="118" y="54" width="12" height="12" rx="2" fill="#a3acb6"/><text x="136" y="65" font-size="13" fill="#1f2328">DaVinci Resolve</text>
-<line x1="250.0" y1="84" x2="250.0" y2="390" stroke="#e6e9ed" stroke-width="1"/>
-<text x="250.0" y="408" font-size="12" fill="#59636e" text-anchor="middle">0 s</text>
-<line x1="340.0" y1="84" x2="340.0" y2="390" stroke="#e6e9ed" stroke-width="1"/>
-<text x="340.0" y="408" font-size="12" fill="#59636e" text-anchor="middle">20 s</text>
-<line x1="430.0" y1="84" x2="430.0" y2="390" stroke="#e6e9ed" stroke-width="1"/>
-<text x="430.0" y="408" font-size="12" fill="#59636e" text-anchor="middle">40 s</text>
-<line x1="520.0" y1="84" x2="520.0" y2="390" stroke="#e6e9ed" stroke-width="1"/>
-<text x="520.0" y="408" font-size="12" fill="#59636e" text-anchor="middle">60 s</text>
-<line x1="610.0" y1="84" x2="610.0" y2="390" stroke="#e6e9ed" stroke-width="1"/>
-<text x="610.0" y="408" font-size="12" fill="#59636e" text-anchor="middle">80 s</text>
-<line x1="700.0" y1="84" x2="700.0" y2="390" stroke="#e6e9ed" stroke-width="1"/>
-<text x="700.0" y="408" font-size="12" fill="#59636e" text-anchor="middle">100 s</text>
-<line x1="790.0" y1="84" x2="790.0" y2="390" stroke="#e6e9ed" stroke-width="1"/>
-<text x="790.0" y="408" font-size="12" fill="#59636e" text-anchor="middle">120 s</text>
-<text x="236" y="114.0" font-size="13.5" fill="#1f2328" text-anchor="end">Startup to first window</text>
-<path d="M250,92 h2.8 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-2.8 z" fill="#2f6fa3"><title>Kinoklip: 1.5 s</title></path>
-<text x="262.8" y="105" font-size="12.5" fill="#1f2328" font-weight="600">1.5 s</text>
-<path d="M250,112 h43.2 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-43.2 z" fill="#a3acb6"><title>DaVinci Resolve: 10.5 s</title></path>
-<text x="303.2" y="125" font-size="12.5" fill="#59636e" font-weight="400">10.5 s</text>
-<text x="236" y="172.0" font-size="13.5" fill="#1f2328" text-anchor="end">60 s 1080p edit to ProRes HQ</text>
-<path d="M250,150 h73.9 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-73.9 z" fill="#2f6fa3"><title>Kinoklip: 17.3 s</title></path>
-<text x="333.9" y="163" font-size="12.5" fill="#1f2328" font-weight="600">17.3 s</text>
-<path d="M250,170 h113.0 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-113.0 z" fill="#a3acb6"><title>DaVinci Resolve: 26 s</title></path>
-<text x="373.0" y="183" font-size="12.5" fill="#59636e" font-weight="400">26 s</text>
-<text x="236" y="230.0" font-size="13.5" fill="#1f2328" text-anchor="end">30 s 4K ProRes edit to ProRes HQ</text>
-<path d="M250,208 h195.8 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-195.8 z" fill="#2f6fa3"><title>Kinoklip: 44.4 s</title></path>
-<text x="455.8" y="221" font-size="12.5" fill="#1f2328" font-weight="600">44.4 s</text>
-<path d="M250,228 h323.1 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-323.1 z" fill="#a3acb6"><title>DaVinci Resolve: 72.7 s</title></path>
-<text x="583.1" y="241" font-size="12.5" fill="#59636e" font-weight="400">72.7 s</text>
-<text x="236" y="288.0" font-size="13.5" fill="#1f2328" text-anchor="end">30 s 4K DNxHR edit to ProRes HQ</text>
-<path d="M250,266 h207.1 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-207.1 z" fill="#2f6fa3"><title>Kinoklip: 46.9 s</title></path>
-<text x="467.1" y="279" font-size="12.5" fill="#1f2328" font-weight="600">46.9 s</text>
-<path d="M250,286 h473.0 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-473.0 z" fill="#a3acb6"><title>DaVinci Resolve: 106 s</title></path>
-<text x="733.0" y="299" font-size="12.5" fill="#59636e" font-weight="400">106 s</text>
-<text x="236" y="346.0" font-size="13.5" fill="#1f2328" text-anchor="end">30 s 4K ProRes edit to DNxHR HQ</text>
-<path d="M250,324 h311.9 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-311.9 z" fill="#2f6fa3"><title>Kinoklip: 70.2 s</title></path>
-<text x="571.9" y="337" font-size="12.5" fill="#1f2328" font-weight="600">70.2 s</text>
-<path d="M250,344 h459.5 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-459.5 z" fill="#a3acb6"><title>DaVinci Resolve: 103 s</title></path>
-<text x="719.5" y="357" font-size="12.5" fill="#59636e" font-weight="400">103 s</text>
+<line x1="300.0" y1="84" x2="300.0" y2="390" stroke="#e6e9ed" stroke-width="1"/>
+<text x="300.0" y="408" font-size="12" fill="#59636e" text-anchor="middle">0 s</text>
+<line x1="388.3" y1="84" x2="388.3" y2="390" stroke="#e6e9ed" stroke-width="1"/>
+<text x="388.3" y="408" font-size="12" fill="#59636e" text-anchor="middle">20 s</text>
+<line x1="476.7" y1="84" x2="476.7" y2="390" stroke="#e6e9ed" stroke-width="1"/>
+<text x="476.7" y="408" font-size="12" fill="#59636e" text-anchor="middle">40 s</text>
+<line x1="565.0" y1="84" x2="565.0" y2="390" stroke="#e6e9ed" stroke-width="1"/>
+<text x="565.0" y="408" font-size="12" fill="#59636e" text-anchor="middle">60 s</text>
+<line x1="653.3" y1="84" x2="653.3" y2="390" stroke="#e6e9ed" stroke-width="1"/>
+<text x="653.3" y="408" font-size="12" fill="#59636e" text-anchor="middle">80 s</text>
+<line x1="741.7" y1="84" x2="741.7" y2="390" stroke="#e6e9ed" stroke-width="1"/>
+<text x="741.7" y="408" font-size="12" fill="#59636e" text-anchor="middle">100 s</text>
+<line x1="830.0" y1="84" x2="830.0" y2="390" stroke="#e6e9ed" stroke-width="1"/>
+<text x="830.0" y="408" font-size="12" fill="#59636e" text-anchor="middle">120 s</text>
+<text x="286" y="114.0" font-size="13.5" fill="#1f2328" text-anchor="end">Start the app</text>
+<path d="M300,92 h2.6 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-2.6 z" fill="#2f6fa3"><title>Kinoklip: 1.5 s</title></path>
+<text x="312.6" y="105" font-size="12.5" fill="#1f2328" font-weight="600">1.5 s</text>
+<path d="M300,112 h42.4 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-42.4 z" fill="#a3acb6"><title>DaVinci Resolve: 10.5 s</title></path>
+<text x="352.4" y="125" font-size="12.5" fill="#59636e" font-weight="400">10.5 s</text>
+<text x="286" y="172.0" font-size="13.5" fill="#1f2328" text-anchor="end">Render a 60 s 1080p edit to ProRes HQ</text>
+<path d="M300,150 h72.4 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-72.4 z" fill="#2f6fa3"><title>Kinoklip: 17.3 s</title></path>
+<text x="382.4" y="163" font-size="12.5" fill="#1f2328" font-weight="600">17.3 s</text>
+<path d="M300,170 h110.8 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-110.8 z" fill="#a3acb6"><title>DaVinci Resolve: 26 s</title></path>
+<text x="420.8" y="183" font-size="12.5" fill="#59636e" font-weight="400">26 s</text>
+<text x="286" y="230.0" font-size="13.5" fill="#1f2328" text-anchor="end">Render a 30 s 4K ProRes edit to ProRes HQ</text>
+<path d="M300,208 h192.1 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-192.1 z" fill="#2f6fa3"><title>Kinoklip: 44.4 s</title></path>
+<text x="502.1" y="221" font-size="12.5" fill="#1f2328" font-weight="600">44.4 s</text>
+<path d="M300,228 h317.1 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-317.1 z" fill="#a3acb6"><title>DaVinci Resolve: 72.7 s</title></path>
+<text x="627.1" y="241" font-size="12.5" fill="#59636e" font-weight="400">72.7 s</text>
+<text x="286" y="288.0" font-size="13.5" fill="#1f2328" text-anchor="end">Render a 30 s 4K DNxHR edit to ProRes HQ</text>
+<path d="M300,266 h203.1 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-203.1 z" fill="#2f6fa3"><title>Kinoklip: 46.9 s</title></path>
+<text x="513.1" y="279" font-size="12.5" fill="#1f2328" font-weight="600">46.9 s</text>
+<path d="M300,286 h464.2 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-464.2 z" fill="#a3acb6"><title>DaVinci Resolve: 106 s</title></path>
+<text x="774.2" y="299" font-size="12.5" fill="#59636e" font-weight="400">106 s</text>
+<text x="286" y="346.0" font-size="13.5" fill="#1f2328" text-anchor="end">Render a 30 s 4K ProRes edit to DNxHR HQ</text>
+<path d="M300,324 h306.0 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-306.0 z" fill="#2f6fa3"><title>Kinoklip: 70.2 s</title></path>
+<text x="616.0" y="337" font-size="12.5" fill="#1f2328" font-weight="600">70.2 s</text>
+<path d="M300,344 h450.9 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-450.9 z" fill="#a3acb6"><title>DaVinci Resolve: 103 s</title></path>
+<text x="760.9" y="357" font-size="12.5" fill="#59636e" font-weight="400">103 s</text>
 </svg>
