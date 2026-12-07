@@ -13,11 +13,11 @@
 #include "export/VideoEncoder.h"
 #include "render/AudioMixer.h"
 #include "render/AudioNormalize.h"
-#include "render/TruePeakLimiter.h"
 #include "render/Compositor.h"
+#include "render/TruePeakLimiter.h"
 
-#include <QDebug>
 #include <QCoreApplication>
+#include <QDebug>
 #include <QDir>
 #include <QElapsedTimer>
 #include <QFile>
@@ -42,8 +42,21 @@ bool isMasteringCodec(const QString& codec)
 }
 } // namespace
 
-
 using namespace kk::exporter;
+
+bool ExportJob::gpuYuvAllowed(const QString& backendDescription)
+{
+    const QString forced = qEnvironmentVariable("KINOKLIP_EXPORT_GPU_YUV");
+    if (forced == QLatin1String("0"))
+        return false;
+    if (forced == QLatin1String("1"))
+        return true;
+    for (const char* software : {"llvmpipe", "softpipe", "swrast"}) {
+        if (backendDescription.contains(QLatin1String(software), Qt::CaseInsensitive))
+            return false;
+    }
+    return true;
+}
 
 namespace {
 
@@ -187,9 +200,10 @@ ExportResult ExportJob::run(const ProgressCallback& progress)
         result = runStreams(progress);
         m_settings.video.encoder = wanted;
         if (result.ok) {
-            result.fallbackNote = tr("The hardware encoder %1 failed (%2). The render was done again "
-                                     "with the software encoder %3.")
-                                      .arg(failedEncoder, why, result.videoEncoder);
+            result.fallbackNote
+                = tr("The hardware encoder %1 failed (%2). The render was done again "
+                     "with the software encoder %3.")
+                      .arg(failedEncoder, why, result.videoEncoder);
         }
     }
     memguard::markRenderEnd();
@@ -495,12 +509,13 @@ ExportResult ExportJob::runStreams(const ProgressCallback& progress)
     QImage converted; // reused when the compositor delivers another format
     // The GPU converts the picture to the encoder's YUV format before the readback: no RGBA
     // readback and no colour conversion on the CPU (KINOKLIP_EXPORT_GPU_YUV=0 turns it off).
-    const YuvFormat gpuYuv = s.hasVideo() && m_compositor->isGpu()
-            && qEnvironmentVariable("KINOKLIP_EXPORT_GPU_YUV") != QLatin1String("0")
+    const YuvFormat gpuYuv
+        = s.hasVideo() && m_compositor->isGpu() && gpuYuvAllowed(m_compositor->backendDescription())
         ? video.gpuYuvFormat()
         : YuvFormat::None;
     const bool traceFrames = qEnvironmentVariableIsSet("KINOKLIP_EXPORT_TRACE");
-    double audioMs = 0, waitMs = 0, sumRender = 0, sumDecode = 0, sumUpload = 0, sumComposite = 0, sumOutput = 0;
+    double audioMs = 0, waitMs = 0, sumRender = 0, sumDecode = 0, sumUpload = 0, sumComposite = 0,
+           sumOutput = 0;
     while (done < total) {
         if (isCancelled()) {
             return failWith({}, true);
@@ -636,10 +651,11 @@ ExportResult ExportJob::runStreams(const ProgressCallback& progress)
         return result;
     }
     if (s.hasVideo()) {
-        qCDebug(lcExport) << "per frame ms: write" << writeMs / double(total) << "audio" << audioMs / double(total) << "wait" << waitMs / double(total) << "render"
-                         << sumRender / double(total) << "decode" << sumDecode / double(total)
-                         << "upload" << sumUpload / double(total) << "composite"
-                         << sumComposite / double(total) << "output" << sumOutput / double(total);
+        qCDebug(lcExport) << "per frame ms: write" << writeMs / double(total) << "audio"
+                          << audioMs / double(total) << "wait" << waitMs / double(total) << "render"
+                          << sumRender / double(total) << "decode" << sumDecode / double(total)
+                          << "upload" << sumUpload / double(total) << "composite"
+                          << sumComposite / double(total) << "output" << sumOutput / double(total);
         qCDebug(lcExport) << "pixel conversion" << video.convertMs() / double(total)
                           << "ms/frame, encoder" << video.encodeMs() / double(total) << "ms/frame";
     }
