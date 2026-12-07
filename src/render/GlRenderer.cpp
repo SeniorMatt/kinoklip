@@ -822,8 +822,9 @@ void GlRenderer::render(RenderJob& job)
     const qint64 compositedNs = timer.nsecsElapsed();
     PooledTarget scratch;
     GLuint readFbo = 0;
-    std::shared_ptr<RenderedFrame> result
-        = m_output->produce(*accumulator, (rq.outputs & OutputTexture) != 0, scratch, &readFbo);
+    GLuint readTexture = 0;
+    std::shared_ptr<RenderedFrame> result = m_output->produce(
+        *accumulator, (rq.outputs & OutputTexture) != 0, scratch, &readFbo, &readTexture);
     result->frame = rq.frame;
     result->fromCache = job.fromCache;
     // The decoded pictures behind this frame (stills have no timeline of their own: skipped).
@@ -838,7 +839,10 @@ void GlRenderer::render(RenderJob& job)
     result->uploadMs = double(m_uploadNs) / 1e6;
     result->compositeMs = double(compositedNs - decodedNs - m_uploadNs) / 1e6;
     result->outputMs = double(timer.nsecsElapsed() - compositedNs) / 1e6; // + readback below
-    if (rq.outputs & OutputImage) {
+    if ((rq.outputs & OutputYuv) && rq.yuv != YuvFormat::None
+        && m_output->startYuvReadback(job, result, readTexture, rq.yuv, timer)) {
+        // the converted planes arrive in finishPending()
+    } else if (rq.outputs & (OutputImage | OutputYuv)) {
         m_output->startReadback(job, std::move(result), readFbo, timer);
     } else {
         result->renderMs = double(timer.nsecsElapsed()) / 1e6;

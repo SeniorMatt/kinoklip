@@ -760,13 +760,63 @@ bool VideoEncoder::encode(const QImage& image, int64_t pts, const PacketSink& si
         return false;
     }
     m_convertMs += double(timer.nsecsElapsed()) / 1e6;
-    m_frame->pts = pts;
-    AVFrame* toSend = m_frame.get();
+    return submit(m_frame.get(), pts, sink, error);
+}
+
+YuvFormat VideoEncoder::gpuYuvFormat() const
+{
+    if (!m_ctx || m_config.alpha || m_graph || !m_srgbToLinear.empty() || m_hdr)
+        return YuvFormat::None;
+    if (m_fastYuv)
+        return m_swFormat == AV_PIX_FMT_NV12 ? YuvFormat::Nv12 : YuvFormat::Yuv420P8;
+    if (m_bandsOn)
+        return m_swFormat == AV_PIX_FMT_YUV422P10LE ? YuvFormat::Yuv422P10 : YuvFormat::Yuv422P8;
+    return YuvFormat::None;
+}
+
+bool VideoEncoder::encodeYuv(
+    const YuvPicture& picture, int64_t pts, const PacketSink& sink, QString* error)
+{
+    if (!m_ctx || picture.format != gpuYuvFormat() || picture.width != m_ctx->width
+        || picture.height != m_ctx->height || !picture.data) {
+        if (error)
+            *error = QStringLiteral("the converted picture does not match the encoder");
+        return false;
+    }
+    // Wrap the readback buffer: no copy; the AVBufferRef holds the shared_ptr that recycles it.
+    FramePtr frame(av_frame_alloc());
+    frame->format = m_swFormat;
+    frame->width = picture.width;
+    frame->height = picture.height;
+    const uint8_t* base = picture.data.get();
+    const bool nv12 = picture.format == YuvFormat::Nv12;
+    for (int i = 0; i < (nv12 ? 2 : 3); ++i) {
+        frame->data[i] = const_cast<uint8_t*>(base + picture.offset[i]);
+        frame->linesize[i] = picture.stride[i];
+    }
+    auto* keep = new std::shared_ptr<const uint8_t>(picture.data);
+    const qsizetype size = picture.offset[1] + qsizetype(picture.stride[1]) * picture.height;
+    frame->buf[0] = av_buffer_create(
+        const_cast<uint8_t*>(base), size_t(size),
+        [](void* opaque, uint8_t*) { delete static_cast<std::shared_ptr<const uint8_t>*>(opaque); },
+        keep, AV_BUFFER_FLAG_READONLY);
+    if (!frame->buf[0]) {
+        delete keep;
+        return false;
+    }
+    m_yuvFrame = std::move(frame);
+    return submit(m_yuvFrame.get(), pts, sink, error);
+}
+
+bool VideoEncoder::submit(AVFrame* frame, int64_t pts, const PacketSink& sink, QString* error)
+{
+    frame->pts = pts;
+    AVFrame* toSend = frame;
     if (m_hwFrame) {
         av_frame_unref(m_hwFrame.get());
         int err = av_hwframe_get_buffer(m_hwFrames.get(), m_hwFrame.get(), 0);
         if (err >= 0) {
-            err = av_hwframe_transfer_data(m_hwFrame.get(), m_frame.get(), 0);
+            err = av_hwframe_transfer_data(m_hwFrame.get(), frame, 0);
         }
         if (err < 0) {
             if (error) {

@@ -9,6 +9,7 @@
 #include "export/ExportFFmpeg.h"
 #include "export/ExportSettings.h"
 #include "export/HdrConvert.h"
+#include "render/RenderTypes.h"
 
 #include <QImage>
 #include <QSize>
@@ -64,6 +65,14 @@ public:
     /// 1/fps). Encoded packets are handed to @p sink. @return false on errors.
     [[nodiscard]] bool encode(
         const QImage& image, int64_t pts, const PacketSink& sink, QString* error);
+    /// The YUV format the GPU can deliver for this encoder (RenderRequest::yuv), or None when
+    /// the picture has to come as RGB (alpha, HDR, JPEG range, EXR, GIF, 4:4:4 ...). Valid after
+    /// open(). The values are what the CPU converters would produce, bit for bit.
+    [[nodiscard]] YuvFormat gpuYuvFormat() const;
+    /// Encodes a picture already converted by the GPU (see gpuYuvFormat()); the encoder reads
+    /// the planes in place and keeps the buffer alive while it needs it.
+    [[nodiscard]] bool encodeYuv(
+        const YuvPicture& picture, int64_t pts, const PacketSink& sink, QString* error);
     /// Drains the encoder (and for GIF: computes the palette and encodes every frame).
     [[nodiscard]] bool flush(const PacketSink& sink, QString* error);
 
@@ -79,6 +88,7 @@ private:
     bool openBands(const AVCodecContext* ctx, bool jpeg);
     bool convertBands(const uint8_t* bits, int stride);
     void convertExr(const QImage& image);
+    bool submit(AVFrame* frame, int64_t pts, const PacketSink& sink, QString* error);
     bool sendFrame(AVFrame* frame, const PacketSink& sink, QString* error);
     bool drainGif(const PacketSink& sink, QString* error);
 
@@ -86,6 +96,7 @@ private:
     CodecContextPtr m_ctx;
     AVPixelFormat m_swFormat = AV_PIX_FMT_NONE; ///< format of m_frame (sw side)
     FramePtr m_frame; ///< converted frame (reused)
+    FramePtr m_yuvFrame; ///< wrapper of a GPU-converted picture (encodeYuv)
     FramePtr m_hwFrame; ///< VAAPI surface (re-acquired per frame)
     FramePtr m_filtered; ///< GIF: palettised frames from the filter graph
     BufferRefPtr m_hwFrames; ///< VAAPI frames context
