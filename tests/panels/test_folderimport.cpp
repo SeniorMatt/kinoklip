@@ -6,6 +6,7 @@
 #include "PanelTestUtils.h"
 #include "core/MediaPool.h"
 #include "ui/common/FolderImport.h"
+#include "ui/common/MediaImport.h"
 #include "ui/common/ProgressTask.h"
 #include "ui/common/Resources.h"
 #include "ui/mediapool/MediaBrowserPanel.h"
@@ -137,6 +138,8 @@ private slots:
             QSKIP("test media missing (tests/data/generated)");
         m_dir = std::make_unique<QTemporaryDir>();
         QVERIFY(m_dir->isValid());
+        // The first import would ask about the clips' size (issue 30); these tests keep the project.
+        setFirstClipPromptHandlerForTests([](Rational, Rational, QSize, QSize) { return false; });
         // Shoot/
         //   clip10.mp4 clip2.mp4 clip1.mp3   (natural order: clip1, clip2, clip10)
         //   Day1/still.jpg  Day1/Cam B/tone.mp3
@@ -160,6 +163,7 @@ private slots:
     {
         setProgressDialogHookForTests({});
         setFolderImportOptionsHandlerForTests({});
+        setFirstClipPromptHandlerForTests({});
         m_dir.reset();
     }
 
