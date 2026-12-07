@@ -192,6 +192,9 @@ struct RenderRequest
     /// is final (export, render cache). false: a result still being computed is replaced by
     /// the unprocessed picture so playback never stalls.
     bool waitForAi = false;
+    /// Decoders opened for this request decode for an export (VideoDecoder::setExportDecode()):
+    /// NVDEC before VAAPI, every core for software decoding. Set on the look-ahead requests too.
+    bool exportDecode = false;
     /// Playback is far behind the clock and decoding cannot keep up: decoders discard the frames
     /// no other frame refers to, so the picture catches up (the discarded frames are not shown;
     /// FrameScheduler / lookAheadKeys()).

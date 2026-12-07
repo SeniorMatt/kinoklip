@@ -217,6 +217,7 @@ ExportResult ExportJob::runStill()
     Q_UNUSED(end);
     const QSize size = m_settings.outputSize(*m_timeline);
     RenderRequest request {m_timeline, m_media, first, size, Quality::Full, OutputImage};
+    request.exportDecode = true;
     request.subtitles = m_settings.burnsInSubtitles();
     request.proxies = m_proxies;
     request.waitForAi = true;
@@ -532,6 +533,7 @@ ExportResult ExportJob::runStreams(const ProgressCallback& progress)
                 range.firstDueMs
                     = double(std::max<int64_t>(0, preparedEnd - requested)) * kPrepareFrameMs;
                 request.prepare = range;
+                request.exportDecode = true;
                 preparedEnd = range.end - first;
                 (void)m_compositor->renderAsync(std::move(request));
             }
@@ -542,6 +544,7 @@ ExportResult ExportJob::runStreams(const ProgressCallback& progress)
                 request.subtitles = s.burnsInSubtitles();
                 request.proxies = m_proxies; // nullptr unless "Use proxy media" was chosen
                 request.waitForAi = true;
+                request.exportDecode = true;
                 inFlight.push_back(m_compositor->renderAsync(std::move(request)));
                 ++requested;
             }

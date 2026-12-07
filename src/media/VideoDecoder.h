@@ -78,6 +78,10 @@ public:
     /// Hardware decoding for the next open(), overriding the global preferredHwAccel().
     void setHwAccel(HwAccelMode mode);
 
+    /// The next open() decodes for an export: with Auto, NVDEC is tried before VAAPI (its
+    /// download is several times faster) and software decoding uses every core. Default off.
+    void setExportDecode(bool enabled);
+
     /// Zero-copy output of decodeFrame() (VAAPI only): frames come as DMA-BUF handles
     /// (VideoFrame::dmabuf, no pixel data, no copy through system memory) for a consumer that
     /// imports them as GPU textures (render/GlDmaBuf.h). Call before open() (a larger surface pool

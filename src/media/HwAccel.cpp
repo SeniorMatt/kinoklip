@@ -499,12 +499,15 @@ QString libvaDescription()
 
 namespace detail {
 
-QList<HwAccelMode> hwCandidates(HwAccelMode mode)
+QList<HwAccelMode> hwCandidates(HwAccelMode mode, bool exportOrder)
 {
     QList<HwAccelMode> modes;
     if (mode == HwAccelMode::Auto) {
         for (const Backend& backend : kBackends) {
             modes.append(backend.mode);
+        }
+        if (exportOrder && modes.removeOne(HwAccelMode::Cuda)) {
+            modes.prepend(HwAccelMode::Cuda);
         }
     } else if (mode != HwAccelMode::Off && findBackend(mode)) {
         modes.append(mode);

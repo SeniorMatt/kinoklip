@@ -180,7 +180,7 @@ bool VideoDecoder::Impl::openCodec(HwAccelMode requested, QString* error)
     hwUnavailable.clear();
     softSeekAllowed = softSeekPending = false;
     const AVCodec* decoder = avcodec_find_decoder(stream->codecpar->codec_id);
-    for (const HwAccelMode mode : hwCandidates(requested)) {
+    for (const HwAccelMode mode : hwCandidates(requested, exportDecode)) {
         const AVPixelFormat hwFormat = hwPixelFormat(decoder, mode);
         if (hwFormat == AV_PIX_FMT_NONE) {
             continue; // FFmpeg has no hwaccel for this codec on this backend (ProRes, PNG...)
@@ -223,9 +223,11 @@ bool VideoDecoder::Impl::openCodec(HwAccelMode requested, QString* error)
         hwLock = nullptr;
     }
     factory.setZeroCopy(false);
-    const int threads = threadCount > 0
-        ? threadCount
-        : autoSoftwareThreads(info.width, info.height, QThread::idealThreadCount());
+    // An export has no UI or audio thread to leave cores for: every core decodes.
+    const int threads = threadCount > 0 ? threadCount
+        : exportDecode                  ? std::max(1, QThread::idealThreadCount())
+                                        : autoSoftwareThreads(
+                                            info.width, info.height, QThread::idealThreadCount());
     codec = openDecoder(stream, threads, error);
     if (codec && skipNonReference)
         codec->skip_frame = AVDISCARD_NONREF;
@@ -582,6 +584,11 @@ void VideoDecoder::setHwAccel(HwAccelMode mode)
     m_impl->hwOverride = mode;
 }
 
+void VideoDecoder::setExportDecode(bool enabled)
+{
+    m_impl->exportDecode = enabled;
+}
+
 void VideoDecoder::setZeroCopy(bool enabled)
 {
     m_impl->zeroCopy = enabled;
@@ -654,12 +661,14 @@ void VideoDecoder::close()
     const int threads = m_impl->threadCount;
     const std::optional<HwAccelMode> hw = m_impl->hwOverride;
     const bool skipNonReference = m_impl->skipNonReference;
+    const bool exportDecode = m_impl->exportDecode;
     const bool zeroCopy = m_impl->zeroCopy;
     std::shared_ptr<const std::atomic<bool>> gate = std::move(m_impl->zeroCopyGate);
     m_impl = std::make_unique<Impl>();
     m_impl->threadCount = threads;
     m_impl->factory.setPreview(threads == 1);
     m_impl->hwOverride = hw;
+    m_impl->exportDecode = exportDecode;
     m_impl->skipNonReference = skipNonReference;
     m_impl->zeroCopy = zeroCopy;
     m_impl->zeroCopyGate = gate;
