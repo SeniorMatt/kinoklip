@@ -29,6 +29,8 @@ public:
     void enableSpringLoad(QAction* action);
     /// Sets the centred title (project name).
     void setTitle(const QString& title);
+    /// Muted text right of the title (timeline resolution and frame rate); empty hides it.
+    void setTitleInfo(const QString& info);
     /// Shows or hides the button of @p action (like Resolve, each page only shows the
     /// toggles of the panels it has; the action itself stays in the View menu).
     void setActionShown(QAction* action, bool shown);
@@ -48,6 +50,7 @@ private:
     QHBoxLayout* m_left = nullptr;
     QHBoxLayout* m_right = nullptr;
     QLabel* m_title = nullptr;
+    QLabel* m_info = nullptr;
     QLabel* m_remote = nullptr;
     QHash<QAction*, QWidget*> m_buttons;
 };

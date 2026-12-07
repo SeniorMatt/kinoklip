@@ -443,9 +443,69 @@ private slots:
         QCOMPARE(asked, 0);
     }
 
+    void spec25_18b_resolutionOnlyBothAndNone()
+    {
+        // Issue 30: the first-clip question also notices a resolution that differs alone.
+        if (!QFileInfo::exists(kVideo))
+            QSKIP("test media missing (tests/data/generated)");
+        Project project;
+        SelectionModel selection;
+        AppContext ctx;
+        ctx.project = &project;
+        ctx.selection = &selection;
+        setFirstClipPromptHandlerForTests([](Rational, Rational, QSize, QSize) { return false; });
+        const QStringList ids = importMediaWithFeedback(ctx, {kVideo}, nullptr);
+        QCOMPARE(ids.size(), 1);
+        int asked = 0;
+        QSize askedClip;
+        Rational askedRate;
+        setFirstClipPromptHandlerForTests([&](Rational rate, Rational, QSize clip, QSize) {
+            ++asked;
+            askedClip = clip;
+            askedRate = rate;
+            return true;
+        });
+        // Same rate (25 fps), another size: asked, only the resolution changes.
+        auto s = project.settings();
+        s.fps = Rational {25, 1};
+        s.width = 1920;
+        s.height = 1080;
+        project.setSettings(s);
+        QVERIFY(offerProjectFrameRate(ctx, true, ids, nullptr));
+        QCOMPARE(asked, 1);
+        QCOMPARE(askedClip, QSize(1280, 720));
+        QCOMPARE(project.settings().width, 1280);
+        QCOMPARE(project.settings().fps, (Rational {25, 1}));
+        project.undoStack()->undo();
+        QCOMPARE(project.settings().width, 1920);
+        QCOMPARE(project.settings().fps, (Rational {25, 1}));
+        // Both differ: one question, both change, one undo step.
+        s = project.settings();
+        s.fps = Rational {24, 1};
+        project.setSettings(s);
+        QVERIFY(offerProjectFrameRate(ctx, true, ids, nullptr));
+        QCOMPARE(asked, 2);
+        QCOMPARE(askedRate, (Rational {25, 1}));
+        QCOMPARE(project.settings().width, 1280);
+        QCOMPARE(project.settings().fps, (Rational {25, 1}));
+        project.undoStack()->undo();
+        QCOMPARE(project.settings().width, 1920);
+        QCOMPARE(project.settings().fps, (Rational {24, 1}));
+        // Nothing differs: not asked.
+        s = project.settings();
+        s.fps = Rational {25, 1};
+        s.width = 1280;
+        s.height = 720;
+        project.setSettings(s);
+        QVERIFY(!offerProjectFrameRate(ctx, true, ids, nullptr));
+        QCOMPARE(asked, 2);
+        setFirstClipPromptHandlerForTests({});
+    }
+
     void userDefaultAndFirstClipWork()
     {
-        // A user default of 1440p60 and a 60 fps clip: the rate matches, so nothing is asked.
+        // A user default of 1440p60 and a 60 fps clip: the rate matches, only the size (issue 30)
+        // is asked; answering Don't Change keeps the user default.
         if (!QFileInfo::exists(kVideo60))
             QSKIP("test media missing (tests/data/generated)");
         QVERIFY(pp::setUserDefault(qhd60()));
@@ -457,10 +517,10 @@ private slots:
         int asked = 0;
         setFirstClipPromptHandlerForTests([&](Rational, Rational, QSize, QSize) {
             ++asked;
-            return true;
+            return false;
         });
         const QStringList ids = importMediaWithFeedback(ctx, {kVideo60}, nullptr);
-        QCOMPARE(asked, 0);
+        QCOMPARE(asked, 1);
         QCOMPARE(project.settings().width, 2560);
     }
 };

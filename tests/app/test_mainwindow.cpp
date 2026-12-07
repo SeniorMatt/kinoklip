@@ -23,6 +23,7 @@
 #include "ui/timeline/TimelineWidget.h"
 #include "ui/viewer/ViewerPanel.h"
 
+#include <QLabel>
 #include <QAction>
 #include <QApplication>
 #include <QFileInfo>
@@ -929,6 +930,28 @@ private slots:
         QVERIFY(f.action("edit.redo")->isEnabled());
         f.project.setName(QStringLiteral("Trip"));
         QVERIFY(f.window->windowTitle().startsWith(QLatin1String("Trip")));
+    }
+
+    void spec25_21_titleShowsTimelineResolutionAndFrameRate()
+    {
+        Fixture f;
+        auto* info = f.window->findChild<QLabel*>(QStringLiteral("ProjectTitleInfo"));
+        QVERIFY(info);
+        const TimelineData& d = f.project.timeline()->data();
+        const QString expected = QStringLiteral("%1x%2 %3 fps")
+                                     .arg(d.width)
+                                     .arg(d.height)
+                                     .arg(QString::number(d.fps.toDouble(), 'g', 5));
+        QVERIFY(f.window->windowTitle().contains(QStringLiteral(" - ") + expected));
+        QCOMPARE(info->text(), expected);
+        // A new resolution and rate show up at once.
+        auto s = f.project.settings();
+        s.width = 1280;
+        s.height = 720;
+        s.fps = Rational {30000, 1001};
+        f.project.setSettings(s);
+        QVERIFY(f.window->windowTitle().contains(QStringLiteral("1280x720 29.97 fps")));
+        QCOMPARE(info->text(), QStringLiteral("1280x720 29.97 fps"));
     }
 
     void undoClosesAnEditLeftOpen()

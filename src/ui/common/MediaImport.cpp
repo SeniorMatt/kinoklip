@@ -221,52 +221,68 @@ bool offerProjectFrameRate(
         }
     }
     ProjectSettings settings = ctx.project->settings();
-    if (!clipRate.isValid() || clipRate == settings.fps
-        || !ProjectSettingsDialog::frameRates().contains(clipRate))
+    if (!clipRate.isValid())
         return false;
-    // Only while the rate can change: no timeline that follows the project has clips.
-    for (const quint64 uid : ctx.project->timelineUids()) {
-        const auto data = ctx.project->timelineData(uid);
-        if (data && data->useProjectSettings && data->duration() > 0)
-            return false;
-    }
+    // A clip rate the project cannot use is not offered (the resolution still can be).
+    const bool rateDiffers
+        = clipRate != settings.fps && ProjectSettingsDialog::frameRates().contains(clipRate);
     // The same question also offers the clip's picture size, when it is another one.
     const bool sizeDiffers = clipSize.width() >= kMinPictureSide
         && clipSize.height() >= kMinPictureSide
         && (timelineSide(clipSize.width()) != settings.width
             || timelineSide(clipSize.height()) != settings.height);
+    if (!rateDiffers && !sizeDiffers)
+        return false;
+    // Only while the project can change: no timeline that follows the project has clips.
+    for (const quint64 uid : ctx.project->timelineUids()) {
+        const auto data = ctx.project->timelineData(uid);
+        if (data && data->useProjectSettings && data->duration() > 0)
+            return false;
+    }
     const QSize projectSize(settings.width, settings.height);
     bool change = false;
     if (firstClipPromptHandler()) {
-        change = firstClipPromptHandler()(clipRate, settings.fps,
+        change = firstClipPromptHandler()(rateDiffers ? clipRate : settings.fps, settings.fps,
             sizeDiffers ? clipSize : QSize(), projectSize);
     } else if (frameRatePromptHandler()) {
+        if (!rateDiffers)
+            return false;
         change = frameRatePromptHandler()(clipRate, settings.fps);
     } else {
         QMessageBox box(QMessageBox::Question,
-            sizeDiffers ? tr("Change Project Frame Rate and Resolution")
-                        : tr("Change Project Frame Rate"),
-            tr("The clips you added run at %1 fps, the project at %2 fps.")
-                .arg(rateText(clipRate), rateText(settings.fps)),
-            QMessageBox::NoButton, parent);
+            rateDiffers && sizeDiffers ? tr("Change Project Frame Rate and Resolution")
+                : sizeDiffers          ? tr("Change Project Resolution")
+                                       : tr("Change Project Frame Rate"),
+            QString(), QMessageBox::NoButton, parent);
+        QString text;
+        if (rateDiffers)
+            text = tr("The clips you added run at %1 fps, the project at %2 fps.")
+                       .arg(rateText(clipRate), rateText(settings.fps));
         if (sizeDiffers) {
-            box.setText(box.text() + QLatin1Char(' ')
-                + tr("Their pictures are %1 x %2, the project's %3 x %4.")
-                      .arg(clipSize.width())
-                      .arg(clipSize.height())
-                      .arg(settings.width)
-                      .arg(settings.height));
+            if (!text.isEmpty())
+                text += QLatin1Char(' ');
+            text += tr("Their pictures are %1 x %2, the project's %3 x %4.")
+                        .arg(clipSize.width())
+                        .arg(clipSize.height())
+                        .arg(settings.width)
+                        .arg(settings.height);
+        }
+        box.setText(text);
+        const QString sizeText = QStringLiteral("%1 x %2")
+                                     .arg(timelineSide(clipSize.width()))
+                                     .arg(timelineSide(clipSize.height()));
+        if (rateDiffers && sizeDiffers)
             box.setInformativeText(
-                tr("Change the project frame rate to %1 fps and the resolution to %2 x %3 to "
+                tr("Change the project frame rate to %1 fps and the resolution to %2 to "
                    "match them? Once a timeline has clips, its frame rate cannot change.")
-                    .arg(rateText(clipRate))
-                    .arg(timelineSide(clipSize.width()))
-                    .arg(timelineSide(clipSize.height())));
-        } else {
+                    .arg(rateText(clipRate), sizeText));
+        else if (sizeDiffers)
+            box.setInformativeText(
+                tr("Change the project resolution to %1 to match them?").arg(sizeText));
+        else
             box.setInformativeText(tr("Change the project frame rate to %1 fps to match them? "
                                       "Once a timeline has clips, its frame rate cannot change.")
                                        .arg(rateText(clipRate)));
-        }
         QPushButton* changeButton = box.addButton(tr("Change"), QMessageBox::AcceptRole);
         box.addButton(tr("Don't Change"), QMessageBox::RejectRole);
         box.setDefaultButton(changeButton);
@@ -275,7 +291,8 @@ bool offerProjectFrameRate(
     }
     if (!change)
         return false;
-    settings.fps = clipRate;
+    if (rateDiffers)
+        settings.fps = clipRate;
     // One answer for both: Change matches the picture size too.
     if (sizeDiffers) {
         settings.width = timelineSide(clipSize.width());

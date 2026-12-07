@@ -1922,10 +1922,6 @@ The program was probably closed by the system because the computer ran out of me
         <translation>Розмір їхнього кадру %1 x %2, а в проєкту %3 x %4.</translation>
     </message>
     <message>
-        <source>Change the project frame rate to %1 fps and the resolution to %2 x %3 to match them? Once a timeline has clips, its frame rate cannot change.</source>
-        <translation>Змінити частоту кадрів проєкту на %1 к/с і роздільність на %2 x %3, щоб вони збігалися? Коли на таймлайні є кліпи, його частоту кадрів уже не можна змінити.</translation>
-    </message>
-    <message>
         <source>Change the project frame rate to %1 fps to match them? Once a timeline has clips, its frame rate cannot change.</source>
         <translation>Змінити частоту кадрів проєкту на %1 к/с, щоб вона збігалася? Коли на таймлайні є кліпи, змінити його частоту кадрів уже не можна.</translation>
     </message>
@@ -22663,10 +22659,6 @@ You can also double-click the header, or drag the header out of the panel.</sour
         <translation>Змінити частоту кадрів і роздільність проєкту</translation>
     </message>
     <message>
-        <source>Change the project frame rate to %1 fps and the resolution to %2 x %3 to match them? Once a timeline has clips, its frame rate cannot change.</source>
-        <translation>Змінити частоту кадрів проєкту на %1 к/с і роздільність на %2 x %3, щоб вони збігалися? Коли на таймлайні є кліпи, його частоту кадрів уже не можна змінити.</translation>
-    </message>
-    <message>
         <source>Change the project frame rate to %1 fps to match them? Once a timeline has clips, its frame rate cannot change.</source>
         <translation>Змінити частоту кадрів проєкту на %1 к/с, щоб вона збігалася? Коли на таймлайні є кліпи, змінити його частоту кадрів уже не можна.</translation>
     </message>
@@ -22713,6 +22705,18 @@ You can also double-click the header, or drag the header out of the panel.</sour
     <message>
         <source>… and %1 more</source>
         <translation>… і ще %1</translation>
+    </message>
+    <message>
+        <source>Change Project Resolution</source>
+        <translation>Змінити роздільність проєкту</translation>
+    </message>
+    <message>
+        <source>Change the project frame rate to %1 fps and the resolution to %2 to match them? Once a timeline has clips, its frame rate cannot change.</source>
+        <translation>Змінити частоту кадрів проєкту на %1 fps і роздільність на %2, щоб вони збігалися? Коли на таймлайні є кліпи, його частоту кадрів уже не можна змінити.</translation>
+    </message>
+    <message>
+        <source>Change the project resolution to %1 to match them?</source>
+        <translation>Змінити роздільність проєкту на %1, щоб вона збігалася?</translation>
     </message>
 </context>
 <context>

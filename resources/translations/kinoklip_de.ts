@@ -1914,10 +1914,6 @@ Das Programm wurde wahrscheinlich vom System beendet, weil der Arbeitsspeicher d
         <translation>Ihr Bild misst %1 x %2, das des Projekts %3 x %4.</translation>
     </message>
     <message>
-        <source>Change the project frame rate to %1 fps and the resolution to %2 x %3 to match them? Once a timeline has clips, its frame rate cannot change.</source>
-        <translation>Bildrate des Projekts auf %1 fps und Auflösung auf %2 x %3 ändern, damit sie passen? Sobald eine Timeline Clips enthält, lässt sich ihre Bildrate nicht mehr ändern.</translation>
-    </message>
-    <message>
         <source>Change the project frame rate to %1 fps to match them? Once a timeline has clips, its frame rate cannot change.</source>
         <translation>Die Projektbildrate auf %1 fps ändern, um sie anzupassen? Sobald eine Timeline Clips enthält, lässt sich ihre Bildrate nicht mehr ändern.</translation>
     </message>
@@ -22646,10 +22642,6 @@ Auch ein Doppelklick auf die Kopfzeile oder Herausziehen der Kopfzeile aus dem P
         <translation>Bildrate und Auflösung des Projekts ändern</translation>
     </message>
     <message>
-        <source>Change the project frame rate to %1 fps and the resolution to %2 x %3 to match them? Once a timeline has clips, its frame rate cannot change.</source>
-        <translation>Bildrate des Projekts auf %1 fps und Auflösung auf %2 x %3 ändern, damit sie passen? Sobald eine Timeline Clips enthält, lässt sich ihre Bildrate nicht mehr ändern.</translation>
-    </message>
-    <message>
         <source>Change the project frame rate to %1 fps to match them? Once a timeline has clips, its frame rate cannot change.</source>
         <translation>Die Projektbildrate auf %1 fps ändern, um sie anzupassen? Sobald eine Timeline Clips enthält, lässt sich ihre Bildrate nicht mehr ändern.</translation>
     </message>
@@ -22696,6 +22688,18 @@ Auch ein Doppelklick auf die Kopfzeile oder Herausziehen der Kopfzeile aus dem P
     <message>
         <source>… and %1 more</source>
         <translation>… und %1 weitere</translation>
+    </message>
+    <message>
+        <source>Change Project Resolution</source>
+        <translation>Projektauflösung ändern</translation>
+    </message>
+    <message>
+        <source>Change the project frame rate to %1 fps and the resolution to %2 to match them? Once a timeline has clips, its frame rate cannot change.</source>
+        <translation>Bildrate des Projekts auf %1 fps und Auflösung auf %2 ändern, damit sie passen? Sobald eine Timeline Clips enthält, lässt sich ihre Bildrate nicht mehr ändern.</translation>
+    </message>
+    <message>
+        <source>Change the project resolution to %1 to match them?</source>
+        <translation>Die Projektauflösung auf %1 ändern, damit sie passt?</translation>
     </message>
 </context>
 <context>

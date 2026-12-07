@@ -40,6 +40,17 @@ InterfaceBar::InterfaceBar(QWidget* parent)
     m_title->setObjectName(QStringLiteral("ProjectTitle"));
     uifonts::bindLabel(m_title, uifonts::Role::Title);
     m_title->setAlignment(Qt::AlignCenter);
+    // The timeline's resolution and frame rate, muted, right of the name (issue 30).
+    m_info = new QLabel(this);
+    m_info->setObjectName(QStringLiteral("ProjectTitleInfo"));
+    m_info->setAlignment(Qt::AlignCenter);
+    m_info->hide();
+    auto* centre = new QWidget(this);
+    auto* centreLayout = new QHBoxLayout(centre);
+    centreLayout->setContentsMargins(0, 0, 0, 0);
+    centreLayout->setSpacing(metrics::kSpaceM);
+    centreLayout->addWidget(m_title);
+    centreLayout->addWidget(m_info);
 
     m_remote = new QLabel(tr("Assistant connected"), this);
     m_remote->setObjectName(QStringLiteral("RemoteControlIndicator"));
@@ -50,7 +61,7 @@ InterfaceBar::InterfaceBar(QWidget* parent)
     m_right->addWidget(m_remote);
 
     grid->addLayout(m_left, 0, 0, Qt::AlignLeft | Qt::AlignVCenter);
-    grid->addWidget(m_title, 0, 1, Qt::AlignCenter);
+    grid->addWidget(centre, 0, 1, Qt::AlignCenter);
     grid->addLayout(m_right, 0, 2, Qt::AlignRight | Qt::AlignVCenter);
     grid->setColumnStretch(0, 1);
     grid->setColumnStretch(2, 1);
@@ -60,7 +71,7 @@ InterfaceBar::InterfaceBar(QWidget* parent)
 void InterfaceBar::changeEvent(QEvent* event)
 {
     ChromeBar::changeEvent(event);
-    if (event->type() == QEvent::StyleChange)
+    if (event->type() == QEvent::StyleChange || event->type() == QEvent::PaletteChange)
         applyLook();
 }
 
@@ -73,6 +84,11 @@ void InterfaceBar::applyLook()
     m_right->setSpacing(kk ? 1 : metrics::kSpaceXs);
     if (auto* grid = qobject_cast<QGridLayout*>(layout()))
         grid->setContentsMargins(kk ? 0 : metrics::kSpaceM, 0, kk ? 0 : metrics::kSpaceM, 0);
+    QPalette pal = m_info->palette();
+    pal.setColor(QPalette::WindowText,
+        style::mix(palette().color(QPalette::WindowText), palette().color(QPalette::Window), 0.45));
+    if (pal != m_info->palette())
+        m_info->setPalette(pal);
     update();
 }
 
@@ -144,6 +160,12 @@ void InterfaceBar::setRemoteControlClients(int clients)
 void InterfaceBar::setTitle(const QString& title)
 {
     m_title->setText(title);
+}
+
+void InterfaceBar::setTitleInfo(const QString& info)
+{
+    m_info->setText(info);
+    m_info->setVisible(!info.isEmpty());
 }
 
 } // namespace kk

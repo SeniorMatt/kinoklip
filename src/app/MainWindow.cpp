@@ -261,6 +261,9 @@ MainWindow::MainWindow(AppContext& ctx, const MainWindowOptions& options, QWidge
 
     connect(ctx.project, &Project::nameChanged, this, &MainWindow::updateTitle);
     connect(ctx.project, &Project::dirtyChanged, this, &MainWindow::updateTitle);
+    connect(ctx.project, &Project::activeTimelineChanged, this, &MainWindow::updateTitle);
+    connect(ctx.project, &Project::projectReset, this, &MainWindow::updateTitle);
+    connect(ctx.project->timeline(), &Timeline::changed, this, &MainWindow::updateTitle);
     connect(
         m_projectController, &ProjectController::storageChanged, this, &MainWindow::updateTitle);
     updateTitle();
@@ -1222,10 +1225,21 @@ void MainWindow::updateTitle()
     // A single-file project locked elsewhere or on a read-only medium (spec 39.24).
     if (m_projectController->isReadOnly())
         name = tr("%1 (Read-Only)").arg(name);
-    setWindowTitle(QStringLiteral("%1[*] — %2 %3")
-                       .arg(name, appinfo::displayName(), appinfo::displayVersion()));
+    // The active timeline's picture size and frame rate (issue 30).
+    QString info;
+    if (const Timeline* tl = m_ctx.project->timeline()) {
+        const TimelineData& d = tl->data();
+        info = QStringLiteral("%1x%2 %3 fps")
+                   .arg(d.width)
+                   .arg(d.height)
+                   .arg(QString::number(d.fps.toDouble(), 'g', 5));
+    }
+    setWindowTitle(QStringLiteral("%1[*]%2 — %3 %4")
+                       .arg(name, info.isEmpty() ? QString() : QStringLiteral(" - ") + info,
+                           appinfo::displayName(), appinfo::displayVersion()));
     setWindowModified(m_ctx.project->isDirty());
     m_interfaceBar->setTitle(m_ctx.project->isDirty() ? name + QStringLiteral(" •") : name);
+    m_interfaceBar->setTitleInfo(info);
 }
 
 void MainWindow::showRestored()
