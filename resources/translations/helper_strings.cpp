@@ -1568,8 +1568,10 @@ QCoreApplication::translate("kk::MediaImport", "%1 of %2 files could not be impo
 QCoreApplication::translate("kk::MediaImport", "Change");
 QCoreApplication::translate("kk::MediaImport", "Change Project Frame Rate");
 QCoreApplication::translate("kk::MediaImport", "Change Project Frame Rate and Resolution");
-QCoreApplication::translate("kk::MediaImport", "Change the project frame rate to %1 fps and the resolution to %2 x %3 to match them? Once a timeline has clips, its frame rate cannot change.");
+QCoreApplication::translate("kk::MediaImport", "Change Project Resolution");
+QCoreApplication::translate("kk::MediaImport", "Change the project frame rate to %1 fps and the resolution to %2 to match them? Once a timeline has clips, its frame rate cannot change.");
 QCoreApplication::translate("kk::MediaImport", "Change the project frame rate to %1 fps to match them? Once a timeline has clips, its frame rate cannot change.");
+QCoreApplication::translate("kk::MediaImport", "Change the project resolution to %1 to match them?");
 QCoreApplication::translate("kk::MediaImport", "Don't Change");
 QCoreApplication::translate("kk::MediaImport", "Import Media");
 QCoreApplication::translate("kk::MediaImport", "Linked");

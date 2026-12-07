@@ -1914,10 +1914,6 @@ Probablemente el sistema cerró el programa porque el equipo se quedó sin memor
         <translation>Su imagen mide %1 x %2 y la del proyecto %3 x %4.</translation>
     </message>
     <message>
-        <source>Change the project frame rate to %1 fps and the resolution to %2 x %3 to match them? Once a timeline has clips, its frame rate cannot change.</source>
-        <translation>¿Cambiar la velocidad del proyecto a %1 fps y la resolución a %2 x %3 para que coincidan? Cuando una línea de tiempo tiene clips, su velocidad ya no se puede cambiar.</translation>
-    </message>
-    <message>
         <source>Change the project frame rate to %1 fps to match them? Once a timeline has clips, its frame rate cannot change.</source>
         <translation>¿Cambiar la velocidad de fotogramas del proyecto a %1 fps para que coincida? Cuando una línea de tiempo tiene clips, su velocidad de fotogramas no se puede cambiar.</translation>
     </message>
@@ -22646,10 +22642,6 @@ También se puede hacer doble clic en el encabezado o arrastrarlo fuera del pane
         <translation>Cambiar la velocidad de fotogramas y la resolución del proyecto</translation>
     </message>
     <message>
-        <source>Change the project frame rate to %1 fps and the resolution to %2 x %3 to match them? Once a timeline has clips, its frame rate cannot change.</source>
-        <translation>¿Cambiar la velocidad del proyecto a %1 fps y la resolución a %2 x %3 para que coincidan? Cuando una línea de tiempo tiene clips, su velocidad ya no se puede cambiar.</translation>
-    </message>
-    <message>
         <source>Change the project frame rate to %1 fps to match them? Once a timeline has clips, its frame rate cannot change.</source>
         <translation>¿Cambiar la velocidad de fotogramas del proyecto a %1 fps para que coincida? Cuando una línea de tiempo tiene clips, su velocidad de fotogramas no se puede cambiar.</translation>
     </message>
@@ -22696,6 +22688,18 @@ También se puede hacer doble clic en el encabezado o arrastrarlo fuera del pane
     <message>
         <source>… and %1 more</source>
         <translation>… y %1 más</translation>
+    </message>
+    <message>
+        <source>Change Project Resolution</source>
+        <translation>Cambiar la resolución del proyecto</translation>
+    </message>
+    <message>
+        <source>Change the project frame rate to %1 fps and the resolution to %2 to match them? Once a timeline has clips, its frame rate cannot change.</source>
+        <translation>¿Cambiar la velocidad de fotogramas del proyecto a %1 fps y la resolución a %2 para que coincidan? Cuando una línea de tiempo tiene clips, su velocidad de fotogramas ya no puede cambiar.</translation>
+    </message>
+    <message>
+        <source>Change the project resolution to %1 to match them?</source>
+        <translation>¿Cambiar la resolución del proyecto a %1 para que coincida?</translation>
     </message>
 </context>
 <context>

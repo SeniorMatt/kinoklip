@@ -1922,10 +1922,6 @@ The program was probably closed by the system because the computer ran out of me
         <translation>它们的画面为 %1 x %2，项目为 %3 x %4。</translation>
     </message>
     <message>
-        <source>Change the project frame rate to %1 fps and the resolution to %2 x %3 to match them? Once a timeline has clips, its frame rate cannot change.</source>
-        <translation>要将项目帧率改为 %1 fps、分辨率改为 %2 x %3 以与之匹配吗？时间线一旦有片段，帧率就无法更改。</translation>
-    </message>
-    <message>
         <source>Change the project frame rate to %1 fps to match them? Once a timeline has clips, its frame rate cannot change.</source>
         <translation>要将项目帧率改为 %1 fps 以与之匹配吗？时间线一旦有片段，帧率就无法更改。</translation>
     </message>
@@ -22629,10 +22625,6 @@ You can also double-click the header, or drag the header out of the panel.</sour
         <translation>更改项目帧率和分辨率</translation>
     </message>
     <message>
-        <source>Change the project frame rate to %1 fps and the resolution to %2 x %3 to match them? Once a timeline has clips, its frame rate cannot change.</source>
-        <translation>要将项目帧率改为 %1 fps、分辨率改为 %2 x %3 以与之匹配吗？时间线一旦有片段，帧率就无法更改。</translation>
-    </message>
-    <message>
         <source>Change the project frame rate to %1 fps to match them? Once a timeline has clips, its frame rate cannot change.</source>
         <translation>要将项目帧率改为 %1 fps 以与之匹配吗？时间线一旦有片段，帧率就无法更改。</translation>
     </message>
@@ -22679,6 +22671,18 @@ You can also double-click the header, or drag the header out of the panel.</sour
     <message>
         <source>… and %1 more</source>
         <translation>…以及另外 %1 个</translation>
+    </message>
+    <message>
+        <source>Change Project Resolution</source>
+        <translation>更改项目分辨率</translation>
+    </message>
+    <message>
+        <source>Change the project frame rate to %1 fps and the resolution to %2 to match them? Once a timeline has clips, its frame rate cannot change.</source>
+        <translation>将项目帧率更改为 %1 fps、分辨率更改为 %2 以匹配？时间线包含素材片段后，其帧率将无法更改。</translation>
+    </message>
+    <message>
+        <source>Change the project resolution to %1 to match them?</source>
+        <translation>将项目分辨率更改为 %1 以匹配？</translation>
     </message>
 </context>
 <context>
