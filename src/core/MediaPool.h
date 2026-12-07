@@ -6,6 +6,7 @@
 
 #include <QHash>
 #include <QObject>
+#include <functional>
 #include <QSet>
 #include <QStringList>
 
@@ -69,6 +70,13 @@ public:
     /// everything else goes through media::probe(). importFiles() uses it; the folder import
     /// calls it on a worker thread and adds the results with addItem(). Thread-safe.
     [[nodiscard]] static PreparedMedia prepareFile(const QString& absolutePath);
+    /// prepareFile() for every path, several at once (up to 4 threads: probing is mostly waiting
+    /// for the disk and the container header, so a folder of 500 clips opens in a quarter of the
+    /// time). The results are in the order of @p absolutePaths. @p progress(done, total) is called
+    /// on the calling thread as results arrive; returning false cancels what has not started and
+    /// makes the function return an empty list. Thread-safe.
+    [[nodiscard]] static QList<PreparedMedia> prepareFiles(const QStringList& absolutePaths,
+        const std::function<bool(qint64 done, qint64 total)>& progress = {});
     /// Modification time of the media at @p path (also inside a single-file project) in ms
     /// since the epoch, 0 if it does not exist (MediaItem::fileModifiedMs). Thread-safe.
     [[nodiscard]] static qint64 modifiedMsOf(const QString& path);
