@@ -59,6 +59,9 @@ struct GlProgram
     /// Uniform location (call once after build; cache the result).
     GLint uniform(GlFunctions* gl, const char* name) const;
     void destroy(GlFunctions* gl);
+    /// Programs linked in this process so far (tests: no shader is compiled while a timeline
+    /// plays or exports in steady state). Thread-safe.
+    [[nodiscard]] static int64_t builtCount();
 };
 
 /// A colour-renderable texture + framebuffer object of a fixed size and format.

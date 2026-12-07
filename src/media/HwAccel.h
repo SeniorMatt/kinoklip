@@ -61,6 +61,13 @@ QList<HwDeviceInfo> probedHwDevices();
 /// Does nothing when hardware decoding is off or after the first call. Thread-safe.
 void warmUpHwDecoding();
 
+/// Tells Auto that the compositor renders on an NVIDIA GPU: CUDA (NVDEC) is then tried before
+/// VAAPI for playback (decoded frames are already next to the GPU that draws them; on a hybrid
+/// laptop the iGPU's VAAPI path is slower and costs ~2x the CPU, measured with 4K HEVC 10-bit).
+void setRendererIsNvidia(bool nvidia);
+/// What setRendererIsNvidia() last said (false before any compositor exists).
+bool rendererIsNvidia();
+
 /// True if an NVIDIA driver device node exists (/dev/nvidiactl).
 /// Without it CUDA/NVDEC/NVENC cannot work, so they are not even tried (FFmpeg would log
 /// CUDA_ERROR_NO_DEVICE errors). Linux only; true elsewhere (let the driver decide).

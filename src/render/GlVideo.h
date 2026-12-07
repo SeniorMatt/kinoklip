@@ -81,7 +81,12 @@ public:
     [[nodiscard]] static QTransform rotationUv(int rotation);
 
 private:
+    static constexpr int kStagingBuffers = 3; ///< one per plane
+    GLuint m_staging[kStagingBuffers] = {};
+    size_t m_stagingSize[kStagingBuffers] = {};
+    int m_pboMode = -1; ///< -1 not decided, 0 off, 1 on
     void uploadPlanes(GlKit& kit, PlaneTextures& textures, const media::VideoFrame& frame);
+    bool pboUpload(); ///< upload through pixel unpack buffers (KINOKLIP_UPLOAD_PBO=0|1)
 
     GlDmaBuf* m_dmabuf = nullptr;
     int64_t m_imported = 0;

@@ -77,6 +77,12 @@ constexpr int kMaxVulkanDevices = 4;
 constexpr quint32 kVendorIntel = 0x8086;
 constexpr quint32 kVendorAmd = 0x1002;
 
+std::atomic<bool>& rendererIsNvidiaFlag()
+{
+    static std::atomic<bool> s_value {false};
+    return s_value;
+}
+
 const Backend* findBackend(HwAccelMode mode)
 {
     for (const Backend& backend : kBackends) {
@@ -338,6 +344,16 @@ QList<HwDeviceInfo> probedHwDevices()
     return result;
 }
 
+void setRendererIsNvidia(bool nvidia)
+{
+    rendererIsNvidiaFlag().store(nvidia);
+}
+
+bool rendererIsNvidia()
+{
+    return rendererIsNvidiaFlag().load();
+}
+
 void warmUpHwDecoding()
 {
     static std::atomic<bool> started {false};
@@ -506,7 +522,7 @@ QList<HwAccelMode> hwCandidates(HwAccelMode mode, bool exportOrder)
         for (const Backend& backend : kBackends) {
             modes.append(backend.mode);
         }
-        if (exportOrder && modes.removeOne(HwAccelMode::Cuda)) {
+        if ((exportOrder || rendererIsNvidiaFlag().load()) && modes.removeOne(HwAccelMode::Cuda)) {
             modes.prepend(HwAccelMode::Cuda);
         }
     } else if (mode != HwAccelMode::Off && findBackend(mode)) {

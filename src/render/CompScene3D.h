@@ -147,6 +147,10 @@ using TextureFn = std::function<QImage(quint64 node)>;
 [[nodiscard]] QImage rasterize(const Scene& scene, const Camera& camera, QSize size,
     const RenderOptions& options, const TextureFn& texture);
 
+/// Pictures rasterize() returned from its memory of the last drawings instead of drawing again
+/// (a scene identical to a recent one; tests, measurements). Thread-safe.
+[[nodiscard]] int64_t rasterizeCacheHits();
+
 /// RenderOptions of a Renderer3D node's parameters.
 [[nodiscard]] RenderOptions optionsOf(const CompNode& renderer);
 

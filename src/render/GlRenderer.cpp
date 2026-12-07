@@ -24,6 +24,7 @@
 #include "core/ParamKeys.h"
 #include "core/Retime.h"
 #include "render/CaptionRenderer.h"
+#include "media/HwAccel.h"
 #include "render/GlApi.h"
 #include "render/GlInfo.h"
 #include "render/GlPluginEffect.h"
@@ -199,6 +200,7 @@ bool GlRenderer::initialize(QString* why)
             return s ? QString::fromLatin1(s) : QString();
         };
         rememberGlDriverInfo({glString(GL_VENDOR), glString(GL_RENDERER), glString(GL_VERSION)});
+        media::setRendererIsNvidia(glString(GL_VENDOR).contains(u"NVIDIA", Qt::CaseInsensitive));
     }
     m_description = QStringLiteral("OpenGL%1 %2.%3 (%4)")
                         .arg(es ? QStringLiteral(" ES") : QString())
