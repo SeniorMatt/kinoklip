@@ -77,6 +77,10 @@ void VoiceOverController::setDeviceSource(
 {
     m_lister = std::move(lister);
     m_problemCheck = std::move(problemCheck);
+    // A replaced source (tests, a device list from elsewhere) is cheap and answers at once.
+    m_shownProblem = m_problemCheck ? m_problemCheck() : QString();
+    m_shownProblemAge.start();
+    m_shownProblemKnown = true;
 }
 
 // ---- Arming ----
@@ -106,6 +110,33 @@ QString VoiceOverController::problem() const
     if (!m_deviceProblem.isEmpty())
         return m_deviceProblem;
     return m_problemCheck ? m_problemCheck() : QString();
+}
+
+QString VoiceOverController::problemForDisplay() const
+{
+    if (!m_deviceProblem.isEmpty())
+        return m_deviceProblem;
+    constexpr qint64 kMaxAgeMs = 3000;
+    constexpr int kFirstCheckDelayMs = 2500;
+    if (m_shownProblemKnown && m_shownProblemAge.elapsed() < kMaxAgeMs)
+        return m_shownProblem;
+    if (!m_shownProblemKnown) {
+        // Not at the first paint: the check loads Qt Multimedia. Later, with the pages built.
+        if (!m_shownProblemScheduled) {
+            m_shownProblemScheduled = true;
+            auto* self = const_cast<VoiceOverController*>(this);
+            QTimer::singleShot(kFirstCheckDelayMs, self, [self] {
+                self->m_shownProblem = self->m_problemCheck ? self->m_problemCheck() : QString();
+                self->m_shownProblemAge.start();
+                self->m_shownProblemKnown = true;
+                emit self->inputChanged(); // the timeline and the strips draw again
+            });
+        }
+        return {};
+    }
+    m_shownProblem = m_problemCheck ? m_problemCheck() : QString();
+    m_shownProblemAge.restart();
+    return m_shownProblem;
 }
 
 bool VoiceOverController::arm(quint64 trackId)

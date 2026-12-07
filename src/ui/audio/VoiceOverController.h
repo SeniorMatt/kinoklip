@@ -101,6 +101,11 @@ public:
     /// Why a track cannot be armed now (no microphone, permission denied, a failure of the
     /// device); empty when arming works. The text of the arm button's tooltip.
     [[nodiscard]] QString problem() const;
+    /// problem() for drawing (the timeline asks on every paint): the answer of the last check, at
+    /// most 3 s old. The first check asks the system for its microphones, which loads Qt
+    /// Multimedia (half a second), so it runs a little after start-up (inputChanged() follows)
+    /// and until then nothing is reported as wrong.
+    [[nodiscard]] QString problemForDisplay() const;
 
     // ---- Input ----
 
@@ -188,6 +193,10 @@ private:
     QHash<quint64, QByteArray> m_inputs;
     std::unique_ptr<AudioInput> m_input;
     QString m_deviceProblem; ///< the input could not be opened / broke
+    mutable QString m_shownProblem; ///< problemForDisplay(): the last check's answer
+    mutable QElapsedTimer m_shownProblemAge;
+    mutable bool m_shownProblemKnown = false;
+    mutable bool m_shownProblemScheduled = false;
 
     float m_peak = 0.0f;
     float m_blockPeak = 0.0f;

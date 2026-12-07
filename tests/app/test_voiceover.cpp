@@ -33,6 +33,7 @@
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTemporaryDir>
+#include <QHelpEvent>
 #include <QTest>
 #include <QTimer>
 #include <QToolButton>
@@ -683,6 +684,39 @@ private slots:
         QVERIFY(!strip->armButton()->isChecked());
         strip->armButton()->click();
         QVERIFY(f.vo->isArmed(f.a1()));
+    }
+
+    void windowAndPaintingDoNotAskForTheMicrophones()
+    {
+        // The microphone list loads Qt Multimedia (half a second): building the window, painting
+        // the timeline and refreshing the strips must not ask for it; the arm button's tooltip and
+        // arming do, when they are used.
+        Fixture f;
+        int checks = 0;
+        f.vo->setDeviceSource(
+            [] { return QList<AudioInputDevice> {}; },
+            [&checks] {
+                ++checks;
+                return QString();
+            });
+        const int afterSetup = checks; // the replaced source answers once at once
+        MainWindowOptions options;
+        options.autosave = false;
+        MainWindow window(f.ctx, options);
+        window.resize(1800, 1000);
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        f.actions.action(QStringLiteral("view.page_audio"))->trigger();
+        QCoreApplication::processEvents();
+        window.audioPage()->timeline()->update();
+        QTest::qWait(100);
+        MixerStrip* strip = window.audioPage()->mixer()->strip(MixTarget::track(f.a1()));
+        QVERIFY(strip);
+        QCOMPARE(checks, afterSetup);
+        QHelpEvent tip(QEvent::ToolTip, QPoint(2, 2), strip->armButton()->mapToGlobal(QPoint(2, 2)));
+        QCoreApplication::sendEvent(strip->armButton(), &tip);
+        QVERIFY(checks > afterSetup);
+        QVERIFY(strip->armButton()->toolTip().contains(QLatin1String("voice-over")));
     }
 
     void armButtonWithoutMicrophoneDoesNotArm()
