@@ -444,6 +444,55 @@ private slots:
             CompViewerOverlay::Handle::None);
     }
 
+    // Issue 31: the Transform node's Pivot handle follows the Pivot parameter, dragging it writes
+    // the parameter (one step), and the box is where the node's matrix puts the frame.
+    void transformPivotHandleFollowsThePivot()
+    {
+        Fixture f;
+        f.project.timeline()->setPlayhead(20);
+        f.showPage();
+        f.session()->setSelection({f.nodeNamed(QStringLiteral("MediaIn1"))});
+        f.page()->toolButton(nodetypes::Transform)->click();
+        const quint64 t = f.nodeNamed(QStringLiteral("Transform1"));
+        CompViewerOverlay* overlay = f.page()->viewer(1)->controls();
+        const auto before = overlay->handlePos(CompViewerOverlay::Handle::Pivot);
+        QVERIFY(before);
+        f.session()->edit(QStringLiteral("Pivot"), [t](Composition& c) {
+            c.node(t)->params.setBase(nodekeys::PivotX, 0.75);
+            c.node(t)->params.setBase(nodekeys::PivotY, 0.25);
+            return true;
+        });
+        const auto moved = overlay->handlePos(CompViewerOverlay::Handle::Pivot);
+        QVERIFY(moved);
+        QVERIFY(moved->x() > before->x()); // right
+        QVERIFY(moved->y() > before->y()); // down (y from bottom to top)
+        // Not turned or scaled: the picture, and so the Centre handle, stays put.
+        QCOMPARE(overlay->handleAt(*moved), CompViewerOverlay::Handle::Pivot);
+        QVERIFY(overlay->handlePos(CompViewerOverlay::Handle::Centre)->x() < moved->x()); // not on it
+        // Turned about the new pivot, the box centre moves with it.
+        const QPointF centreBefore = *overlay->handlePos(CompViewerOverlay::Handle::Centre);
+        f.session()->edit(QStringLiteral("Angle"), [t](Composition& c) {
+            c.node(t)->params.setBase(nodekeys::Angle, 90.0);
+            return true;
+        });
+        QVERIFY(QPointF(*overlay->handlePos(CompViewerOverlay::Handle::Centre) - centreBefore).manhattanLength() > 1);
+        // Dragging the handle writes Pivot.
+        auto send
+            = [overlay](QEvent::Type type, QPointF p, Qt::MouseButton b, Qt::MouseButtons bs) {
+                  QMouseEvent e(type, p, overlay->mapToGlobal(p), b, bs, Qt::NoModifier);
+                  QApplication::sendEvent(overlay, &e);
+              };
+        const QPointF pv = *overlay->handlePos(CompViewerOverlay::Handle::Pivot);
+        QCOMPARE(overlay->handleAt(pv), CompViewerOverlay::Handle::Pivot);
+        const int steps = f.steps();
+        send(QEvent::MouseButtonPress, pv, Qt::LeftButton, Qt::LeftButton);
+        send(QEvent::MouseMove, pv + QPointF(-20, 0), Qt::NoButton, Qt::LeftButton);
+        send(QEvent::MouseButtonRelease, pv + QPointF(-20, 0), Qt::LeftButton, Qt::NoButton);
+        QCOMPARE(f.steps(), steps + 1);
+        QVERIFY(f.comp().node(t)->params.value(nodekeys::PivotX, 0, 0.5) < 0.75);
+        QCOMPARE(f.comp().node(t)->params.value(nodekeys::PivotY, 0, 0.5), 0.25);
+    }
+
     // Spec 42b.29: a viewer that shows no node ("No Node") draws no handles of the selected
     // node; the viewer that shows one does.
     void emptyViewerDrawsNoHandles()

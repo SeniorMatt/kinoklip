@@ -3,14 +3,13 @@
 // CompSession gestures (one undo step each).
 #include "ui/comp/CompViewerOverlay.h"
 
-#include "core/PaintStrokes.h"
-
 #include "compositing/RotoAssist.h"
 #include "compositing/tracking/TrackFollow.h"
 #include "compositing/tracking/TrackLink.h"
 #include "core/CompOps.h"
 #include "core/Mask.h"
 #include "core/NodeRegistry.h"
+#include "core/PaintStrokes.h"
 #include "render/CompMath.h"
 #include "ui/common/SchemeColors.h"
 #include "ui/comp/CompSession.h"
@@ -22,12 +21,12 @@
 #include <QKeyEvent>
 #include <QMenu>
 #include <QMouseEvent>
-#include <QTabletEvent>
 #include <QPainter>
 #include <QPainterPath>
 #include <QPolygonF>
-#include <QWheelEvent>
+#include <QTabletEvent>
 #include <QTransform>
+#include <QWheelEvent>
 
 #include <algorithm>
 #include <cmath>
@@ -111,7 +110,8 @@ CompViewerOverlay::CompViewerOverlay(CompSession* session, ViewerSurface* surfac
     });
     connect(session, &CompSession::drawPolygonRequested, this, [this](quint64 node) {
         // The controls of the current node show in every viewer that shows any node (the viewer
-        // is often the Media Out, not the Polygon), so the node is the current one, not the viewer's.
+        // is often the Media Out, not the Polygon), so the node is the current one, not the
+        // viewer's.
         if (m_session && m_session->currentNode() == node)
             beginDrawing();
     });
@@ -149,8 +149,8 @@ std::optional<CompViewerOverlay::State> CompViewerOverlay::state() const
     const bool tracker = s.keys.kind == compadapter::ViewerControl::Tracker;
     if (tracker) {
         // Several patterns in one Tracker: the box and the centre handle are the active one's.
-        s.patterns = std::clamp(
-            int(int(std::lround(n->params.value(nodekeys::Patterns, 0, 1)))), 1, nodekeys::kMaxPatterns);
+        s.patterns = std::clamp(int(int(std::lround(n->params.value(nodekeys::Patterns, 0, 1)))), 1,
+            nodekeys::kMaxPatterns);
         s.activePattern = std::clamp(
             int(int(std::lround(n->params.value(nodekeys::ActivePattern, 0, 1)))), 1, s.patterns);
         s.keys.centerX = nodekeys::patternKey(s.activePattern, false);
@@ -210,6 +210,26 @@ std::optional<CompViewerOverlay::State> CompViewerOverlay::state() const
         s.bezClosed = bezierNode;
         s.roto = n->params.staticValue(nodekeys::RotoAssist, false).toBool();
     }
+    s.boxCentre = s.centre;
+    if (s.keys.kind == compadapter::ViewerControl::Transform && !s.keys.pivotX.isEmpty()) {
+        // The picture turns and scales about the pivot, so the box (the picture's frame) is where
+        // the node's own matrix puts the frame centre, and the Pivot handle is where it puts the
+        // pivot (Transform: the pivot moves by Center's offset; Merge: the pivot lands on Center).
+        const QSizeF frame = m_session->frameSize();
+        if (frame.width() > 0 && frame.height() > 0) {
+            const bool merge = n->type == nodetypes::Merge;
+            const QTransform m = merge
+                ? render::compmath::mergeForegroundMatrix(n->params, f, frame)
+                : render::compmath::transformMatrix(n->params, f, frame);
+            const auto norm = [&](QPointF px) {
+                return QPointF(px.x() / frame.width(), 1.0 - px.y() / frame.height());
+            };
+            s.boxCentre = norm(m.map(QPointF(frame.width() / 2, frame.height() / 2)));
+            const QPointF pv(value(s.keys.pivotX, 0.5), value(s.keys.pivotY, 0.5));
+            s.pivot = merge ? s.centre : pv + s.centre - QPointF(0.5, 0.5);
+            s.hasPivot = !merge;
+        }
+    }
     s.locked = n->locked;
     return s;
 }
@@ -259,8 +279,8 @@ QPointF CompViewerOverlay::pointToWidget(const State& s, QPointF p) const
 QPointF CompViewerOverlay::tangentToWidget(const State& s, int index, bool out) const
 {
     const MaskPoint& pt = s.bez[index];
-    return pointToWidget(s, out ? QPointF(pt.x + pt.outX, pt.y + pt.outY)
-                                : QPointF(pt.x + pt.inX, pt.y + pt.inY));
+    return pointToWidget(
+        s, out ? QPointF(pt.x + pt.outX, pt.y + pt.outY) : QPointF(pt.x + pt.inX, pt.y + pt.inY));
 }
 
 std::optional<QPointF> CompViewerOverlay::toLocal(const State& s, QPointF widget) const
@@ -342,9 +362,8 @@ std::optional<QPointF> CompViewerOverlay::handlePos(Handle handle, int pointInde
         return std::nullopt;
     if (s->showBez && pointIndex >= 0 && pointIndex < s->bez.size()
         && (handle == Handle::Point || handle == Handle::TanIn || handle == Handle::TanOut)) {
-        return handle == Handle::Point
-            ? pointToWidget(*s, s->bez[pointIndex].pos())
-            : tangentToWidget(*s, pointIndex, handle == Handle::TanOut);
+        return handle == Handle::Point ? pointToWidget(*s, s->bez[pointIndex].pos())
+                                       : tangentToWidget(*s, pointIndex, handle == Handle::TanOut);
     }
     if (s->keys.kind == compadapter::ViewerControl::Bezier)
         return handle == Handle::Centre ? std::optional<QPointF>(toWidget(s->centre))
@@ -370,7 +389,7 @@ std::optional<QPointF> CompViewerOverlay::handlePos(Handle handle, int pointInde
         return handle == Handle::Centre ? std::optional<QPointF>(toWidget(s->centre))
                                         : std::nullopt;
     }
-    const QPointF c = toWidget(s->centre);
+    const QPointF c = toWidget(s->boxCentre);
     const QSizeF h = halfExtents(*s);
     const QTransform r = rotation(s->angleDeg);
     if (s->keys.kind == compadapter::ViewerControl::Tracker) {
@@ -387,6 +406,8 @@ std::optional<QPointF> CompViewerOverlay::handlePos(Handle handle, int pointInde
         }
     }
     switch (handle) {
+    case Handle::Pivot:
+        return s->hasPivot ? std::optional<QPointF>(toWidget(s->pivot)) : std::nullopt;
     case Handle::Centre:
         return c;
     case Handle::Size:
@@ -502,13 +523,20 @@ CompViewerOverlay::Handle CompViewerOverlay::handleAt(QPointF pos, int* pointInd
             }
         }
     }
+    // The pivot sits on the centre handle until it is moved: there Alt picks the pivot (a plain
+    // press moves the centre), anywhere else the pivot is picked first.
+    if (const auto pv = handlePos(Handle::Pivot); pv && length(*pv - pos) <= kHandleHitPx) {
+        const bool onCentre = length(*pv - toWidget(s->boxCentre)) <= 2.0;
+        if (!onCentre || QGuiApplication::keyboardModifiers().testFlag(Qt::AltModifier))
+            return Handle::Pivot;
+    }
     for (Handle h : {Handle::Angle, Handle::Size, Handle::Width, Handle::Height, Handle::Centre}) {
         const std::optional<QPointF> p = handlePos(h);
         if (p && length(*p - pos) <= kHandleHitPx)
             return h;
     }
     // Anywhere inside the box moves the centre (like dragging a clip in the Edit viewer).
-    const QPointF local = rotation(s->angleDeg).inverted().map(pos - toWidget(s->centre));
+    const QPointF local = rotation(s->angleDeg).inverted().map(pos - toWidget(s->boxCentre));
     const QSizeF h = halfExtents(*s);
     if (std::abs(local.x()) <= h.width() && std::abs(local.y()) <= h.height())
         return Handle::Centre;
@@ -534,7 +562,8 @@ void CompViewerOverlay::paintEvent(QPaintEvent*)
     if (s->keys.kind == compadapter::ViewerControl::Paint) {
         // The brush as a circle at the pointer, and the Clone source as a cross.
         const CompNode* n = m_session->composition().node(m_session->currentNode());
-        const double size = n ? n->params.value(nodekeys::BrushSize, m_session->compFrame(), 0.03) : 0.03;
+        const double size
+            = n ? n->params.value(nodekeys::BrushSize, m_session->compFrame(), 0.03) : 0.03;
         const double radius = size * m_surface->pictureRect().width() / 2;
         if (m_hovering && !s->locked) {
             QPainterPath ring;
@@ -757,7 +786,7 @@ void CompViewerOverlay::paintEvent(QPaintEvent*)
             polyHandle(i);
         return;
     }
-    const QPointF c = toWidget(s->centre);
+    const QPointF c = toWidget(s->boxCentre);
     const QSizeF h = halfExtents(*s);
     if (s->keys.kind == compadapter::ViewerControl::Tracker) {
         // Pattern box (solid), search box (the larger one, dashed), centre cross, two corners.
@@ -786,7 +815,8 @@ void CompViewerOverlay::paintEvent(QPaintEvent*)
                 continue;
             const QPointF o = toWidget(s->points[i]);
             QPainterPath other;
-            other.addRect(QRectF(o.x() - h.width(), o.y() - h.height(), h.width() * 2, h.height() * 2));
+            other.addRect(
+                QRectF(o.x() - h.width(), o.y() - h.height(), h.width() * 2, h.height() * 2));
             p.setBrush(Qt::NoBrush);
             p.setPen(QPen(QColor(255, 255, 255, 200), 1.0, Qt::DashLine));
             p.drawPath(other);
@@ -827,6 +857,17 @@ void CompViewerOverlay::paintEvent(QPaintEvent*)
     for (Handle hd : {Handle::Size, Handle::Width, Handle::Height}) {
         if (const auto hp = handlePos(hd))
             handle(*hp);
+    }
+    if (const auto pv = handlePos(Handle::Pivot)) {
+        // The pivot: a ring with a dot, so it reads apart from the centre cross.
+        p.setBrush(Qt::NoBrush);
+        p.setPen(QPen(QColor(0, 0, 0, 160), 3.0));
+        p.drawEllipse(*pv, 6.0, 6.0);
+        p.setPen(QPen(sc.selection, 1.5));
+        p.drawEllipse(*pv, 6.0, 6.0);
+        p.setPen(Qt::NoPen);
+        p.setBrush(sc.selection);
+        p.drawEllipse(*pv, 1.5, 1.5);
     }
 }
 
@@ -878,8 +919,8 @@ void CompViewerOverlay::mousePressEvent(QMouseEvent* event)
     const CompNode* n = m_session->composition().node(m_session->currentNode());
     const bool addPoint = h == Handle::Segment && m_pressState
         && m_pressState->keys.kind == compadapter::ViewerControl::Polygon;
-    m_session->beginGesture(tr("%1 %2").arg(
-        addPoint ? tr("Add Point") : tr(labels[int(h)]), n ? n->name : QString()));
+    m_session->beginGesture(
+        tr("%1 %2").arg(addPoint ? tr("Add Point") : tr(labels[int(h)]), n ? n->name : QString()));
     if (addPoint) {
         // A press on a side puts a point there; the drag then moves it.
         double t = 0.5;
@@ -931,7 +972,7 @@ void CompViewerOverlay::applyDrag(QPointF pos)
     const QRectF pic = m_surface->pictureRect();
     if (pic.isEmpty())
         return;
-    const QPointF c = toWidget(s0.centre);
+    const QPointF c = toWidget(s0.boxCentre);
     QMap<QString, double> scalars;
     std::optional<std::pair<int, QPointF>> movedPoint; ///< polygon point index, new position
     std::function<void(MaskPath&)> pathEdit; ///< Bezier / Text path: edits the path in place
@@ -950,6 +991,13 @@ void CompViewerOverlay::applyDrag(QPointF pos)
         }
         scalars.insert(s0.keys.centerX, s0.centre.x() + d.x() / pic.width());
         scalars.insert(s0.keys.centerY, s0.centre.y() - d.y() / pic.height()); // y up
+        break;
+    }
+    case Handle::Pivot: {
+        // Transform: the handle sits at Pivot + (Center - frame centre).
+        const QPointF n = toNormalised(pos) - (s0.centre - QPointF(0.5, 0.5));
+        scalars.insert(s0.keys.pivotX, n.x());
+        scalars.insert(s0.keys.pivotY, n.y());
         break;
     }
     case Handle::Size:
@@ -994,8 +1042,8 @@ void CompViewerOverlay::applyDrag(QPointF pos)
                 const int r = m_dragPoint / cols, c = m_dragPoint % cols;
                 const QPointF n = toNormalised(pos);
                 const QSize frame = m_session->frameSize();
-                scalars.insert(nodekeys::gridKey(r, c, 0),
-                    (n.x() - double(c) / (cols - 1)) * frame.width());
+                scalars.insert(
+                    nodekeys::gridKey(r, c, 0), (n.x() - double(c) / (cols - 1)) * frame.width());
                 scalars.insert(nodekeys::gridKey(r, c, 1),
                     -(n.y() - (1.0 - double(r) / (rows - 1))) * frame.height());
             }
@@ -1068,8 +1116,8 @@ void CompViewerOverlay::applyDrag(QPointF pos)
                 } else if (pt.smooth) {
                     // Smooth: the other handle turns to stay on the same line, keeping its length.
                     const double mine = std::hypot(v.x(), v.y());
-                    const double otherLen = out ? std::hypot(pt.inX, pt.inY)
-                                                : std::hypot(pt.outX, pt.outY);
+                    const double otherLen
+                        = out ? std::hypot(pt.inX, pt.inY) : std::hypot(pt.outX, pt.outY);
                     const double len = otherLen > 1e-9 ? otherLen : mine;
                     if (mine > 1e-9) {
                         (out ? pt.inX : pt.outX) = -v.x() / mine * len;
@@ -1175,10 +1223,12 @@ void CompViewerOverlay::mouseDoubleClickEvent(QMouseEvent* event)
                     const QPointF w = pointToWidget(*s, m.path.shapes[0][at].pos());
                     const QPointF imgPos((w.x() - pr.left()) * f, (w.y() - pr.top()) * f);
                     if (const auto snapped = roto::snapToEdge(img, imgPos, 12.0)) {
-                        const QPointF target(pr.left() + snapped->x() / f, pr.top() + snapped->y() / f);
+                        const QPointF target(
+                            pr.left() + snapped->x() / f, pr.top() + snapped->y() / f);
                         const double k = s->size * pixelScale();
                         const QPointF local
-                            = rotation(s->angleDeg).inverted().map(target - toWidget(s->centre)) / k;
+                            = rotation(s->angleDeg).inverted().map(target - toWidget(s->centre))
+                            / k;
                         m.path.forEachShape([&](MaskPath& sp) {
                             sp[at].x = local.x();
                             sp[at].y = local.y();
@@ -1205,8 +1255,8 @@ bool CompViewerOverlay::followPoint(int index, quint64 sourceId)
     const int64_t frame = m_session->compFrame();
     const QSizeF frameSize(m_session->frameSize());
     const CompNode* source = m_session->composition().node(sourceId);
-    return m_session->edit(tr("Follow %1").arg(source ? source->name : QString()),
-        [=](Composition& c) {
+    return m_session->edit(
+        tr("Follow %1").arg(source ? source->name : QString()), [=](Composition& c) {
             CompNode* t = c.node(id);
             const CompNode* s = c.node(sourceId);
             return t && s && tracking::followPoints(*t, {index}, *s, frame, frameSize);
@@ -1217,17 +1267,15 @@ void CompViewerOverlay::contextMenuEvent(QContextMenuEvent* event)
 {
     int index = -1;
     const std::optional<State> s = state();
-    if (!s || !s->showBez || !m_session
-        || handleAt(event->pos(), &index) != Handle::Point) {
+    if (!s || !s->showBez || !m_session || handleAt(event->pos(), &index) != Handle::Point) {
         event->ignore();
         return;
     }
     setSelectedPoint(index);
     update();
     QMenu menu(this);
-    QAction* smooth = menu.addAction(s->bez[index].smooth
-            ? tr("Corner Point")
-            : tr("Smooth Point"));
+    QAction* smooth
+        = menu.addAction(s->bez[index].smooth ? tr("Corner Point") : tr("Smooth Point"));
     QAction* remove = menu.addAction(tr("Delete Point"));
     remove->setEnabled(s->bez.size() > (s->bezClosed ? 3 : 2));
     QMenu* follow = menu.addMenu(tr("Follow Track"));
@@ -1256,8 +1304,8 @@ void CompViewerOverlay::wheelEvent(QWheelEvent* event)
 {
     // B-spline mask: the wheel over a point changes its weight (how hard it pulls the curve).
     int point = -1;
-    const CompNode* node = m_session ? m_session->composition().node(m_session->currentNode())
-                                     : nullptr;
+    const CompNode* node
+        = m_session ? m_session->composition().node(m_session->currentNode()) : nullptr;
     if (!node || node->type != nodetypes::BSplineMask || m_drag != Handle::None
         || handleAt(event->position(), &point) != Handle::Point || point < 0
         || event->angleDelta().y() == 0) {
@@ -1303,7 +1351,8 @@ void CompViewerOverlay::mouseReleaseEvent(QMouseEvent* event)
 }
 
 void CompViewerOverlay::keyPressEvent(QKeyEvent* event)
-{    if (m_drawing) {
+{
+    if (m_drawing) {
         if (event->key() == Qt::Key_Escape) {
             stopDrawing();
             if (m_session)

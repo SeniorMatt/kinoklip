@@ -19,6 +19,7 @@ extern "C" {
 #include <QElapsedTimer>
 #include <QJsonDocument>
 #include <QProcess>
+#include <QScopeGuard>
 #include <QSignalSpy>
 
 using namespace kk;
@@ -663,18 +664,39 @@ private Q_SLOTS:
     /// Issue 28: every packet of every stream (video, audio, the timecode track) has a valid pts,
     /// dts and duration, so `ffmpeg -c copy` into mp4 does not warn "Application provided
     /// duration ... out of range".
+    void packetsHaveValidTimestamps_data()
+    {
+        QTest::addColumn<int>("backend");
+        QTest::addColumn<int>("fpsNum");
+        QTest::addColumn<int>("fpsDen");
+        QTest::newRow("software 25") << int(EncoderBackend::Software) << 25 << 1;
+        QTest::newRow("nvenc 25") << int(EncoderBackend::Nvenc) << 25 << 1;
+        QTest::newRow("software 23.976") << int(EncoderBackend::Software) << 24000 << 1001;
+        QTest::newRow("nvenc 23.976") << int(EncoderBackend::Nvenc) << 24000 << 1001;
+        QTest::newRow("software 29.97") << int(EncoderBackend::Software) << 30000 << 1001;
+    }
+
     void packetsHaveValidTimestamps()
     {
         if (!m_skip.isEmpty()) {
             QSKIP(qPrintable(m_skip));
         }
+        QFETCH(int, backend);
+        QFETCH(int, fpsNum);
+        QFETCH(int, fpsDen);
+        const Rational savedFps = m_project->timeline()->data().fps;
+        m_project->timeline()->mutableData().fps = {fpsNum, fpsDen};
+        const auto restore
+            = qScopeGuard([&] { m_project->timeline()->mutableData().fps = savedFps; });
         ExportSettings s;
-        s.video.encoder = EncoderBackend::Software;
+        s.video.encoder = EncoderBackend(backend);
         s.range = RangeMode::Custom;
         s.rangeIn = 0;
         s.rangeOut = 25;
-        s.outputPath = m_dir.filePath(QStringLiteral("stamps.mp4"));
+        s.outputPath = m_dir.filePath(QStringLiteral("stamps%1_%2.mp4").arg(backend).arg(fpsNum));
         const ExportResult r = render(s);
+        if (!r.ok && EncoderBackend(backend) == EncoderBackend::Nvenc)
+            QSKIP("no NVENC encoder on this machine");
         QVERIFY2(r.ok, qPrintable(r.error));
 
         AVFormatContext* format = nullptr;
@@ -684,17 +706,33 @@ private Q_SLOTS:
         QVERIFY(format->duration != AV_NOPTS_VALUE);
         AVPacket* packet = av_packet_alloc();
         int packets = 0;
+        QMap<int, int64_t> lastDts;
         while (av_read_frame(format, packet) >= 0) {
-            const QString what = QStringLiteral("stream %1 packet %2").arg(packet->stream_index).arg(packets);
+            const QString what
+                = QStringLiteral("stream %1 packet %2").arg(packet->stream_index).arg(packets);
             QVERIFY2(packet->pts != AV_NOPTS_VALUE, qPrintable(what + " pts"));
             QVERIFY2(packet->dts != AV_NOPTS_VALUE, qPrintable(what + " dts"));
             QVERIFY2(packet->duration > 0, qPrintable(what + " duration"));
+            QVERIFY2(packet->size > 0, qPrintable(what + " size"));
+            QVERIFY2(packet->pts >= packet->dts, qPrintable(what + " pts before dts"));
+            if (lastDts.contains(packet->stream_index))
+                QVERIFY2(
+                    packet->dts > lastDts[packet->stream_index], qPrintable(what + " dts order"));
+            lastDts[packet->stream_index] = packet->dts;
             ++packets;
             av_packet_unref(packet);
         }
         av_packet_free(&packet);
-        for (unsigned i = 0; i < format->nb_streams; ++i)
-            QVERIFY(format->streams[i]->duration != AV_NOPTS_VALUE);
+        for (unsigned i = 0; i < format->nb_streams; ++i) {
+            const AVStream* st = format->streams[i];
+            QVERIFY(st->duration != AV_NOPTS_VALUE);
+            QVERIFY(st->time_base.num > 0 && st->time_base.den > 0);
+            if (st->codecpar->codec_type == AVMEDIA_TYPE_VIDEO) {
+                QVERIFY(st->avg_frame_rate.num > 0 && st->avg_frame_rate.den > 0);
+                QVERIFY(st->r_frame_rate.num > 0 && st->r_frame_rate.den > 0);
+                QVERIFY(st->nb_frames > 0);
+            }
+        }
         avformat_close_input(&format);
         QVERIFY(packets > 25);
     }
