@@ -137,7 +137,7 @@ public:
     /// Checks that every file the manifest names exists and is readable and that recipe files
     /// are JSON; appends problems.
     static void checkFiles(
-        const QString& dir, const PluginManifest& manifest, QVector<Problem>* problems);
+        const QString& dir, const PluginManifest& manifest, QVector<Problem>* problems, QHash<QString, QString>* shaderTexts = nullptr);
 
 signals:
     /// The set of plugins, their enabled state or their content changed.
@@ -153,6 +153,10 @@ private:
     QString m_userOverride;
     bool m_overridden = false;
     bool m_loaded = false;
+    /// Shader texts read by checkFiles(), for registerAll() of the same reload() (one read per
+    /// file instead of two); emptied when the reload is done.
+    QHash<QString, QString> m_shaderTextCache;
+    bool m_cachingShaderText = false; ///< only inside reload()
     QVector<LoadedPlugin> m_plugins;
     QStringList m_registeredPlugins; ///< ids whose descriptors were registered at some time
 

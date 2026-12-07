@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // AudioPluginRegistry — see AudioPluginRegistry.h.
 #include "plugins/AudioPluginRegistry.h"
+#include "core/StartupTrace.h"
 #include "core/HelperProcess.h"
 
 #include <QCoreApplication>
@@ -456,9 +457,12 @@ void AudioPluginRegistry::loadAsync()
     if (m_loaded)
         return;
     m_loaded = true;
+    startuptrace::mark("audio registry: begin");
     loadCache();
+    startuptrace::mark("audio registry: cache read");
     applyCrashMarkers();
     startScan(false, {}, true);
+    startuptrace::mark("audio registry: scan started");
 }
 
 void AudioPluginRegistry::reload(bool retryBad)

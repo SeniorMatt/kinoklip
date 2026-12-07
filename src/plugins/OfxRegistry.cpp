@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // OfxRegistry — see OfxRegistry.h.
 #include "plugins/OfxRegistry.h"
+#include "core/StartupTrace.h"
 #include "core/HelperProcess.h"
 
 #include "core/Animation.h"
@@ -565,9 +566,12 @@ void OfxRegistry::loadAsync()
     if (m_loaded)
         return;
     m_loaded = true;
+    startuptrace::mark("OFX registry: begin");
     loadCache();
+    startuptrace::mark("OFX registry: cache read");
     applyCrashMarkers();
     scan(false, {}, true);
+    startuptrace::mark("OFX registry: scan started");
 }
 
 void OfxRegistry::reload(bool retryBad)
