@@ -59,6 +59,7 @@
 #include <QSslSocket>
 #include <QSurfaceFormat>
 #include <QTemporaryDir>
+#include <QElapsedTimer>
 #include <QTimer>
 #include <QWindow>
 
@@ -67,6 +68,36 @@
 #include <memory>
 
 namespace {
+
+/// With KK_STARTUP_TRACE=1: an application that reports every event handler that takes 8 ms or
+/// more while the program starts (receiver class, event type, milliseconds), nested ones included
+/// (indented by depth). Finds what keeps the first frame waiting.
+class TracedApplication final : public QApplication
+{
+public:
+    using QApplication::QApplication;
+    bool notify(QObject* receiver, QEvent* event) override
+    {
+        if (m_depth > 6 || !kk::startuptrace::enabled())
+            return QApplication::notify(receiver, event);
+        QElapsedTimer timer;
+        timer.start();
+        ++m_depth;
+        const QEvent::Type type = event->type();
+        const bool result = QApplication::notify(receiver, event);
+        --m_depth;
+        const double ms = double(timer.nsecsElapsed()) / 1e6;
+        if (ms >= 8.0 && type != QEvent::Timer) {
+            std::fprintf(stderr, "[slow] %*s%.1f ms  event %d on %s \"%s\"\n", m_depth * 2, "", ms,
+                int(type), receiver ? receiver->metaObject()->className() : "-",
+                receiver ? qPrintable(receiver->objectName()) : "");
+        }
+        return result;
+    }
+
+private:
+    int m_depth = 0;
+};
 
 /// Must run before QApplication exists. The compositor and viewers render with OpenGL 3.3 core;
 /// sharing contexts lets the render thread's textures be shown by the viewer widgets without
@@ -352,7 +383,10 @@ int main(int argc, char** argv)
     applyUiScale();
     configureOpenGL();
     kk::theme::initBeforeApplication(); // bundled Breeze icons; must precede QApplication
-    QApplication app(argc, argv);
+    std::unique_ptr<QApplication> appOwner = kk::startuptrace::enabled()
+        ? std::make_unique<TracedApplication>(argc, argv)
+        : std::make_unique<QApplication>(argc, argv);
+    QApplication& app = *appOwner;
     kk::startuptrace::mark("QApplication created");
     chooseOpenGLApi(); // needs a platform: after QApplication, before any viewer or compositor
     kk::liveresize::adjustSwapInterval(); // needs the platform name: after QApplication
