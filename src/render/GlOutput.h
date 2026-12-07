@@ -28,13 +28,21 @@ public:
     /// With @p wantTexture the picture goes into a recycled output slot whose texture and
     /// fence are stored in the frame; otherwise into a pooled scratch target kept in
     /// @p scratch. @p readFbo receives the framebuffer holding the 8-bit picture.
-    [[nodiscard]] std::shared_ptr<RenderedFrame> produce(
-        const RenderTarget& accumulator, bool wantTexture, PooledTarget& scratch, GLuint* readFbo);
+    [[nodiscard]] std::shared_ptr<RenderedFrame> produce(const RenderTarget& accumulator,
+        bool wantTexture, PooledTarget& scratch, GLuint* readFbo, GLuint* readTexture = nullptr);
 
     /// Starts an asynchronous readback of @p fbo (size of @p frame) into a pixel buffer object;
     /// the job's promise is fulfilled by finishPending().
     void startReadback(RenderJob& job, std::shared_ptr<RenderedFrame> frame, GLuint fbo,
         const QElapsedTimer& timer);
+    /// Like startReadback(), but converts the 8-bit picture in @p texture to @p format on the GPU
+    /// first and reads the YUV planes back (RenderedFrame::yuv). False if the GPU cannot do
+    /// it (the caller then falls back to startReadback()).
+    bool startYuvReadback(RenderJob& job, std::shared_ptr<RenderedFrame> frame, GLuint texture,
+        YuvFormat format, const QElapsedTimer& timer);
+    /// True when this context can convert to @p format (10-bit needs 16-bit normalised
+    /// textures, which OpenGL ES 3.0 lacks).
+    [[nodiscard]] static bool canConvertYuv(YuvFormat format);
     /// Maps finished readbacks into QImages and fulfils their promises (see RenderBackend).
     void finishPending(bool keepNewest);
     [[nodiscard]] bool hasPending() const { return !m_pending.empty(); }
@@ -92,7 +100,20 @@ private:
         Pbo pbo;
         void* fence = nullptr;
         double submitMs = 0; ///< render-thread time until the readback was queued
+        YuvFormat yuv = YuvFormat::None; ///< set: the PBO holds converted YUV, not BGRA
     };
+    /// Recycled readback buffers of YuvPicture (shared with the pictures' deleters).
+    struct YuvBuffers;
+    /// The conversion target (texture + framebuffer) of one format and size.
+    struct YuvTarget
+    {
+        GLuint texture = 0;
+        GLuint fbo = 0;
+        QSize size;
+        YuvFormat format = YuvFormat::None;
+    };
+    bool buildYuvProgram();
+    void finishYuv(Pending& p, const void* data);
 
     /// Index of a free slot of @p size (allocating or resizing one if needed), marked in use;
     /// the serial of the new owner goes to @p owner.
@@ -113,6 +134,14 @@ private:
     std::shared_ptr<SlotTable> m_slots;
     std::deque<Pending> m_pending;
     std::vector<Pbo> m_freePbos;
+    GlProgram m_yuvProgram;
+    GLint m_yuvMode = -1;
+    GLint m_yuvScale = -1;
+    GLint m_yuvMaxCode = -1;
+    GLint m_yuvRow = -1;
+    GLint m_yuvHalf = -1;
+    YuvTarget m_yuvTarget;
+    std::shared_ptr<YuvBuffers> m_yuvBuffers;
 };
 
 } // namespace kk::render

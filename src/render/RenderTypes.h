@@ -94,6 +94,33 @@ enum RenderOutput : unsigned {
     /// A QImage (Format_ARGB32_Premultiplied) read back from the GPU, for export/tests.
     /// The CPU fallback always produces the image.
     OutputImage = 1u << 1,
+    /// Planar / semi-planar YUV (RenderRequest::yuv) converted on the GPU and read back as
+    /// RenderedFrame::yuv, for export: no RGBA readback and no CPU colour conversion. GPU
+    /// backend only (Compositor::supportsYuv()); the image is not filled.
+    OutputYuv = 1u << 2,
+};
+
+/// Pixel formats the GPU can convert to before readback (BT.709 limited range, 4:2:0 chroma is
+/// the average of each 2x2 block, 4:2:2 of each horizontal pair; the integer maths of
+/// export/RgbToYuv.cpp, so results equal the CPU converter's).
+enum class YuvFormat {
+    None,
+    Yuv420P8, ///< AV_PIX_FMT_YUV420P
+    Nv12, ///< AV_PIX_FMT_NV12
+    Yuv422P8, ///< AV_PIX_FMT_YUV422P
+    Yuv422P10, ///< AV_PIX_FMT_YUV422P10LE
+};
+
+/// A converted picture. The three planes live in one buffer; for the planar formats U and V
+/// share rows (U in the left half, V in the right half), so strides are large and equal.
+struct YuvPicture
+{
+    YuvFormat format = YuvFormat::None;
+    int width = 0;
+    int height = 0;
+    std::shared_ptr<const uint8_t> data; ///< keeps the buffer alive (recycled when released)
+    qsizetype offset[3] = {0, 0, 0}; ///< byte offset of Y, U, V (V unused for NV12)
+    int stride[3] = {0, 0, 0}; ///< bytes per row
 };
 
 /// Compositing page viewers: render one node of a clip's composition instead of the
@@ -173,6 +200,8 @@ struct RenderRequest
     /// scrub, an export or a test): the renderer may show a nearby frame instead of the exact one
     /// when decoding cannot keep up (reverse playback's decode-ahead, VideoDecoder::setReverseAhead()).
     bool realtime = false;
+    /// Pixel format for OutputYuv.
+    YuvFormat yuv = YuvFormat::None;
 };
 
 /// Result of a render request. Immutable once handed out; share it as RenderedFramePtr.
@@ -200,6 +229,7 @@ struct RenderedFrame
     /// the compositor — never delete it. nullptr when there is no texture.
     void* fence = nullptr;
     QImage image; ///< ARGB32_Premultiplied when OutputImage was requested (or CPU fallback)
+    YuvPicture yuv; ///< when OutputYuv was requested (format != None)
     double renderMs = 0.0; ///< wall-clock time the render thread spent on this frame
     // Stages of renderMs (render-thread wall clock; GPU work runs asynchronously):
     double decodeMs = 0.0; ///< decoding every visible clip (incl. hardware frame download)

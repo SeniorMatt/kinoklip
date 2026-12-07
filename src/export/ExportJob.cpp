@@ -56,6 +56,11 @@ QString tr(const char* text)
 constexpr int kMixBlock = 4096;
 /// Audio-only jobs advance this many timeline frames per loop iteration.
 constexpr int64_t kAudioOnlyStep = 50;
+/// Decoder look-ahead: keep this many frames beyond the requested ones prepared, in chunks of
+/// kPrepareChunk, assuming kPrepareFrameMs per frame.
+constexpr int64_t kPrepareFrames = 60;
+constexpr int64_t kPrepareChunk = 40;
+constexpr double kPrepareFrameMs = 30.0;
 /// Speed is measured over this window.
 constexpr double kSpeedWindowSeconds = 1.0;
 
@@ -484,8 +489,16 @@ ExportResult ExportJob::runStreams(const ProgressCallback& progress)
     state.totalFrames = total;
     std::deque<std::future<RenderedFramePtr>> inFlight;
     int64_t requested = 0;
+    int64_t preparedEnd = 0; ///< frames (range-relative) the decoder look-ahead has covered
     int64_t done = 0;
     QImage converted; // reused when the compositor delivers another format
+    // The GPU converts the picture to the encoder's YUV format before the readback: no RGBA
+    // readback and no colour conversion on the CPU (KINOKLIP_EXPORT_GPU_YUV=0 turns it off).
+    const YuvFormat gpuYuv = s.hasVideo() && m_compositor->isGpu()
+            && qEnvironmentVariable("KINOKLIP_EXPORT_GPU_YUV") != QLatin1String("0")
+        ? video.gpuYuvFormat()
+        : YuvFormat::None;
+    const bool traceFrames = qEnvironmentVariableIsSet("KINOKLIP_EXPORT_TRACE");
     double audioMs = 0, waitMs = 0, sumRender = 0, sumDecode = 0, sumUpload = 0, sumComposite = 0, sumOutput = 0;
     while (done < total) {
         if (isCancelled()) {
@@ -502,9 +515,30 @@ ExportResult ExportJob::runStreams(const ProgressCallback& progress)
         }
         int64_t step = 1;
         if (s.hasVideo()) {
+            // Look-ahead: open and position the decoders of the clips that come into view in the
+            // next frames on worker threads, so a cut does not stall the whole pipeline while
+            // the new file opens and seeks (the playback scheduler does the same).
+            while (preparedEnd < total && requested + kPrepareFrames > preparedEnd) {
+                RenderRequest request;
+                request.timeline = m_timeline;
+                request.media = m_media;
+                request.proxies = m_proxies;
+                request.frame = first + preparedEnd;
+                PrepareRange range;
+                range.previous = preparedEnd > 0 ? first + preparedEnd - 1 : -1;
+                range.first = first + preparedEnd;
+                range.end = first + std::min<int64_t>(total, preparedEnd + kPrepareChunk);
+                range.frameMs = kPrepareFrameMs;
+                range.firstDueMs
+                    = double(std::max<int64_t>(0, preparedEnd - requested)) * kPrepareFrameMs;
+                request.prepare = range;
+                preparedEnd = range.end - first;
+                (void)m_compositor->renderAsync(std::move(request));
+            }
             while (int64_t(inFlight.size()) < kFramesInFlight && requested < total) {
-                RenderRequest request {
-                    m_timeline, m_media, first + requested, size, Quality::Full, OutputImage};
+                RenderRequest request {m_timeline, m_media, first + requested, size, Quality::Full,
+                    gpuYuv != YuvFormat::None ? OutputYuv : OutputImage};
+                request.yuv = gpuYuv;
                 request.subtitles = s.burnsInSubtitles();
                 request.proxies = m_proxies; // nullptr unless "Use proxy media" was chosen
                 request.waitForAi = true;
@@ -515,7 +549,13 @@ ExportResult ExportJob::runStreams(const ProgressCallback& progress)
             waitTimer.start();
             const RenderedFramePtr frame = inFlight.front().get();
             inFlight.pop_front();
-            waitMs += double(waitTimer.nsecsElapsed()) / 1e6;
+            const double waitedMs = double(waitTimer.nsecsElapsed()) / 1e6;
+            waitMs += waitedMs;
+            if (frame && traceFrames)
+                fprintf(stderr,
+                    "TRACE %lld wait %.1f render %.1f decode %.1f upload %.1f comp %.1f out %.1f\n",
+                    (long long)done, waitedMs, frame->renderMs, frame->decodeMs, frame->uploadMs,
+                    frame->compositeMs, frame->outputMs);
             if (frame) {
                 sumRender += frame->renderMs;
                 sumDecode += frame->decodeMs;
@@ -523,16 +563,20 @@ ExportResult ExportJob::runStreams(const ProgressCallback& progress)
                 sumComposite += frame->compositeMs;
                 sumOutput += frame->outputMs;
             }
-            if (!frame || !frame->ok || frame->image.isNull()) {
+            const bool isYuv = frame && frame->yuv.format != YuvFormat::None;
+            if (!frame || !frame->ok || (!isYuv && frame->image.isNull())) {
                 return failWith(tr("Rendering frame %1 failed.").arg(first + done), false);
             }
             const QImage* image = &frame->image;
-            if (image->format() != QImage::Format_ARGB32_Premultiplied || image->size() != size) {
+            if (!isYuv
+                && (image->format() != QImage::Format_ARGB32_Premultiplied
+                    || image->size() != size)) {
                 converted = frame->image.convertToFormat(QImage::Format_ARGB32_Premultiplied)
                                 .scaled(size, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
                 image = &converted;
             }
-            if (!video.encode(*image, done, videoSink, &error)) {
+            if (!(isYuv ? video.encodeYuv(frame->yuv, done, videoSink, &error)
+                        : video.encode(*image, done, videoSink, &error))) {
                 result.videoEncodeFailed = true;
                 return failWith(
                     writeError.isEmpty() ? tr("Video encoding failed: %1").arg(error) : writeError,

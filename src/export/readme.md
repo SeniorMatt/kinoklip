@@ -56,6 +56,16 @@ kk::ExportResult r = job.run([](const kk::ExportProgress& p) { /* frames, fps, E
   decoders honour — `test_export avSync` checks a flash frame against an audio impulse in
   MP4/AAC (offset 0.3 ms), MOV/PCM and MKV/FLAC (0 ms) and WebM/Opus (0 ms with FFmpeg 9;
   6.5 ms = the Opus pre-skip with FFmpeg 6.1's decoder; well inside the one-frame tolerance).
+* **GPU colour conversion** (`OutputYuv`, `GlOutput::startYuvReadback`): when the encoder takes
+  8-bit 4:2:0 / NV12 or 4:2:2 8/10-bit and the compositor is the GPU one, a shader converts the
+  RGBA8 picture to the planes (the integer maths of `RgbToYuv.cpp`, byte-identical, tested in
+  `test_gpuyuv`) into one R8/R16 texture, read back through a PBO into a recycled buffer that
+  the encoder wraps as an AVFrame without copying (`VideoEncoder::encodeYuv`). Alpha, HDR, JPEG,
+  4:4:4, EXR and GIF keep the CPU path. `KINOKLIP_EXPORT_GPU_YUV=0` disables it;
+  `KINOKLIP_EXPORT_TRACE=1` prints per-frame stage times to stderr.
+* **Decoder look-ahead**: ExportJob sends `RenderRequest::prepare` ranges 60 frames ahead (as
+  the playback scheduler does) so clips of the next cuts are opened and positioned on worker
+  threads instead of stalling the pipeline for 100-250 ms at each cut.
 * **Colour**: YUV outputs are tagged and converted as BT.709 limited range (JPEG: BT.601 full
   range, the JFIF convention); RGB outputs are sRGB; EXR is linear (sRGB decoding curve),
   premultiplied. Alpha outputs (ProRes 4444, PNG/TIFF/EXR with alpha) are un-premultiplied

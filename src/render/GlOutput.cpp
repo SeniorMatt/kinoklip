@@ -7,9 +7,79 @@
 
 #include <cstring>
 
+#ifndef GL_R16
+#define GL_R16 0x822A
+#endif
+
 namespace kk::render {
 
 namespace {
+
+/// BT.709 limited-range coefficients x 2^16: the same numbers as export/RgbToYuv.cpp, which
+/// tests compare this shader with.
+const char* const kYuvFragment = R"(
+uniform sampler2D uSrc;
+uniform int uMode;      // 0 luma, 1 chroma 4:2:2 (U|V halves), 2 chroma 4:2:0 (U|V halves), 3 NV12
+uniform int uScale;     // 1 for 8-bit codes, 4 for 10-bit
+uniform float uMaxCode; // 255.0 or 65535.0 (the normalised value of the highest code)
+uniform int uRow;       // first framebuffer row of the region being drawn
+uniform int uHalf;      // picture width / 2
+out float oCode;
+
+ivec3 rgbAt(int x, int y)
+{
+    return ivec3(round(texelFetch(uSrc, ivec2(x, y), 0).rgb * 255.0));
+}
+
+void main()
+{
+    int x = int(gl_FragCoord.x);
+    int y = int(gl_FragCoord.y) - uRow;
+    int code;
+    if (uMode == 0) {
+        ivec3 c = rgbAt(x, y);
+        int v = (11966 * c.r + 40254 * c.g + 4064 * c.b) * uScale + (1 << 15) + ((16 * uScale) << 16);
+        code = v >> 16;
+    } else {
+        bool isV;
+        int col;
+        if (uMode == 3) {
+            isV = (x & 1) == 1;
+            col = x >> 1;
+        } else {
+            isV = x >= uHalf;
+            col = isV ? x - uHalf : x;
+        }
+        ivec3 sum;
+        if (uMode == 1) {
+            sum = rgbAt(2 * col, y) + rgbAt(2 * col + 1, y);
+            int ku = -6596 * sum.r - 22189 * sum.g + 28784 * sum.b;
+            int kv = 28784 * sum.r - 26145 * sum.g - 2639 * sum.b;
+            int v = (isV ? kv : ku) * uScale + ((128 * uScale) << 17) + (1 << 16);
+            code = v >> 17;
+        } else {
+            sum = rgbAt(2 * col, 2 * y) + rgbAt(2 * col + 1, 2 * y) + rgbAt(2 * col, 2 * y + 1)
+                + rgbAt(2 * col + 1, 2 * y + 1);
+            int ku = -6596 * sum.r - 22189 * sum.g + 28784 * sum.b;
+            int kv = 28784 * sum.r - 26145 * sum.g - 2639 * sum.b;
+            int v = (isV ? kv : ku) + (128 << 18) + (1 << 17);
+            code = v >> 18;
+        }
+    }
+    oCode = float(clamp(code, 0, int(uMaxCode))) / uMaxCode;
+}
+)";
+
+int sampleBytes(YuvFormat f)
+{
+    return f == YuvFormat::Yuv422P10 ? 2 : 1;
+}
+
+/// Rows of the chroma part below the luma rows (4:2:2: as many as luma, 4:2:0 and NV12: half).
+int chromaRows(YuvFormat f, int height)
+{
+    return f == YuvFormat::Yuv422P8 || f == YuvFormat::Yuv422P10 ? height : height / 2;
+}
 
 /// Upper bound for waiting on a readback fence (a hung GPU must not hang the app forever).
 constexpr GLuint64 kReadbackTimeoutNs = 5'000'000'000ull;
@@ -20,6 +90,41 @@ GLsync toSync(void* p)
 }
 
 } // namespace
+
+/// Free readback buffers of one size, handed out as shared_ptr whose deleter takes them back.
+struct GlOutput::YuvBuffers : std::enable_shared_from_this<GlOutput::YuvBuffers>
+{
+    std::mutex mutex;
+    std::vector<std::unique_ptr<uint8_t[]>> free;
+    qsizetype bytes = 0;
+
+    std::shared_ptr<uint8_t> take(qsizetype size)
+    {
+        std::unique_ptr<uint8_t[]> buf;
+        {
+            std::lock_guard lock(mutex);
+            if (size != bytes) {
+                free.clear();
+                bytes = size;
+            }
+            if (!free.empty()) {
+                buf = std::move(free.back());
+                free.pop_back();
+            }
+        }
+        if (!buf)
+            buf.reset(new uint8_t[size_t(size)]);
+        std::weak_ptr<YuvBuffers> self = weak_from_this();
+        return std::shared_ptr<uint8_t>(buf.release(), [self, size](uint8_t* p) {
+            std::unique_ptr<uint8_t[]> owned(p);
+            if (auto pool = self.lock()) {
+                std::lock_guard lock(pool->mutex);
+                if (pool->bytes == size && pool->free.size() < 8)
+                    pool->free.push_back(std::move(owned));
+            }
+        });
+    }
+};
 
 GlOutput::GlOutput(GlKit& kit)
     : m_kit(kit)
@@ -164,21 +269,26 @@ int GlOutput::acquireSlot(QSize size, uint64_t* owner)
     return index;
 }
 
-std::shared_ptr<RenderedFrame> GlOutput::produce(
-    const RenderTarget& accumulator, bool wantTexture, PooledTarget& scratch, GLuint* readFbo)
+std::shared_ptr<RenderedFrame> GlOutput::produce(const RenderTarget& accumulator, bool wantTexture,
+    PooledTarget& scratch, GLuint* readFbo, GLuint* readTexture)
 {
     GlFunctions* gl = m_kit.gl();
     const QSize size = accumulator.size;
     int slotIndex = -1;
     uint64_t owner = 0;
     GLuint fbo = 0;
+    GLuint texture = 0;
     if (wantTexture) {
         slotIndex = acquireSlot(size, &owner);
         fbo = m_slots->entries[size_t(slotIndex)].fbo;
+        texture = m_slots->entries[size_t(slotIndex)].texture;
     } else {
         scratch = m_kit.acquire(size, GL_RGBA8);
         fbo = scratch->fbo;
+        texture = scratch->texture;
     }
+    if (readTexture)
+        *readTexture = texture;
     gl->glBindFramebuffer(GL_FRAMEBUFFER, fbo);
     gl->glViewport(0, 0, size.width(), size.height());
     m_kit.setBlendOver(false);
@@ -254,6 +364,133 @@ void GlOutput::startReadback(
     m_pending.push_back(std::move(p));
 }
 
+bool GlOutput::canConvertYuv(YuvFormat format)
+{
+    if (format == YuvFormat::None)
+        return false;
+    return sampleBytes(format) == 1 || !glIsEs();
+}
+
+bool GlOutput::buildYuvProgram()
+{
+    if (m_yuvProgram.id)
+        return true;
+    GlFunctions* gl = m_kit.gl();
+    QString log;
+    if (!m_yuvProgram.build(gl, "yuv", kYuvFragment, &log)) {
+        qCWarning(lcRender) << "GPU YUV conversion unavailable:" << log;
+        return false;
+    }
+    m_yuvMode = m_yuvProgram.uniform(gl, "uMode");
+    m_yuvScale = m_yuvProgram.uniform(gl, "uScale");
+    m_yuvMaxCode = m_yuvProgram.uniform(gl, "uMaxCode");
+    m_yuvRow = m_yuvProgram.uniform(gl, "uRow");
+    m_yuvHalf = m_yuvProgram.uniform(gl, "uHalf");
+    return true;
+}
+
+bool GlOutput::startYuvReadback(RenderJob& job, std::shared_ptr<RenderedFrame> frame,
+    GLuint texture, YuvFormat format, const QElapsedTimer& timer)
+{
+    if (!canConvertYuv(format) || !buildYuvProgram())
+        return false;
+    GlFunctions* gl = m_kit.gl();
+    const int w = frame->size.width();
+    const int h = frame->size.height();
+    if (w % 2 != 0 || h % 2 != 0)
+        return false;
+    const int b = sampleBytes(format);
+    const int ch = chromaRows(format, h);
+    const QSize texSize(w, h + ch);
+    if (m_yuvTarget.size != texSize || m_yuvTarget.format != format) {
+        if (m_yuvTarget.texture) {
+            gl->glDeleteFramebuffers(1, &m_yuvTarget.fbo);
+            gl->glDeleteTextures(1, &m_yuvTarget.texture);
+        }
+        m_yuvTarget = {};
+        gl->glGenTextures(1, &m_yuvTarget.texture);
+        gl->glBindTexture(GL_TEXTURE_2D, m_yuvTarget.texture);
+        gl->glTexImage2D(GL_TEXTURE_2D, 0, b == 2 ? GL_R16 : GL_R8, texSize.width(),
+            texSize.height(), 0, GL_RED, b == 2 ? GL_UNSIGNED_SHORT : GL_UNSIGNED_BYTE, nullptr);
+        gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+        gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+        gl->glGenFramebuffers(1, &m_yuvTarget.fbo);
+        gl->glBindFramebuffer(GL_FRAMEBUFFER, m_yuvTarget.fbo);
+        gl->glFramebufferTexture2D(
+            GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, m_yuvTarget.texture, 0);
+        m_yuvTarget.size = texSize;
+        m_yuvTarget.format = format;
+        if (gl->glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
+            qCWarning(lcRender) << "GPU YUV conversion: incomplete framebuffer" << texSize;
+            gl->glDeleteFramebuffers(1, &m_yuvTarget.fbo);
+            gl->glDeleteTextures(1, &m_yuvTarget.texture);
+            m_yuvTarget = {};
+            return false;
+        }
+    }
+    gl->glBindFramebuffer(GL_FRAMEBUFFER, m_yuvTarget.fbo);
+    m_kit.setBlendOver(false);
+    gl->glUseProgram(m_yuvProgram.id);
+    m_kit.setFullscreen(m_yuvProgram);
+    m_kit.bindTexture(0, texture);
+    gl->glUniform1i(m_yuvProgram.uniform(gl, "uSrc"), 0);
+    gl->glUniform1i(m_yuvScale, b == 2 ? 4 : 1);
+    gl->glUniform1f(m_yuvMaxCode, b == 2 ? 65535.0f : 255.0f);
+    gl->glUniform1i(m_yuvHalf, w / 2);
+    const int chromaMode = format == YuvFormat::Nv12 ? 3 : (ch == h ? 1 : 2);
+    // Luma into the top h rows, chroma into the rows below.
+    gl->glViewport(0, 0, w, h);
+    gl->glUniform1i(m_yuvMode, 0);
+    gl->glUniform1i(m_yuvRow, 0);
+    m_kit.drawQuad();
+    gl->glViewport(0, h, w, ch);
+    gl->glUniform1i(m_yuvMode, chromaMode);
+    gl->glUniform1i(m_yuvRow, h);
+    m_kit.drawQuad();
+
+    const qsizetype bytes = qsizetype(w) * (h + ch) * b;
+    const Pbo pbo = takePbo(bytes);
+    gl->glBindFramebuffer(GL_READ_FRAMEBUFFER, m_yuvTarget.fbo);
+    gl->glPixelStorei(GL_PACK_ALIGNMENT, 1);
+    gl->glReadPixels(
+        0, 0, w, h + ch, GL_RED, b == 2 ? GL_UNSIGNED_SHORT : GL_UNSIGNED_BYTE, nullptr);
+    gl->glPixelStorei(GL_PACK_ALIGNMENT, 4);
+    gl->glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
+    Pending p;
+    p.job = std::move(job);
+    p.frame = std::move(frame);
+    p.pbo = pbo;
+    p.yuv = format;
+    p.fence = gl->glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
+    gl->glFlush();
+    p.submitMs = double(timer.nsecsElapsed()) / 1e6;
+    m_pending.push_back(std::move(p));
+    return true;
+}
+
+void GlOutput::finishYuv(Pending& p, const void* data)
+{
+    const int w = p.frame->size.width();
+    const int h = p.frame->size.height();
+    const int b = sampleBytes(p.yuv);
+    const int ch = chromaRows(p.yuv, h);
+    const qsizetype bytes = qsizetype(w) * (h + ch) * b;
+    if (!m_yuvBuffers)
+        m_yuvBuffers = std::make_shared<YuvBuffers>();
+    std::shared_ptr<uint8_t> buffer = m_yuvBuffers->take(bytes);
+    std::memcpy(buffer.get(), data, size_t(bytes));
+    YuvPicture pic;
+    pic.format = p.yuv;
+    pic.width = w;
+    pic.height = h;
+    pic.data = std::move(buffer);
+    pic.stride[0] = pic.stride[1] = pic.stride[2] = w * b;
+    pic.offset[0] = 0;
+    pic.offset[1] = qsizetype(h) * w * b;
+    pic.offset[2] = pic.offset[1] + qsizetype(w / 2) * b;
+    p.frame->yuv = std::move(pic);
+}
+
 void GlOutput::finishPending(bool keepNewest)
 {
     GlFunctions* gl = m_kit.gl();
@@ -265,10 +502,14 @@ void GlOutput::finishPending(bool keepNewest)
         gl->glClientWaitSync(toSync(p.fence), GL_SYNC_FLUSH_COMMANDS_BIT, kReadbackTimeoutNs);
         gl->glDeleteSync(toSync(p.fence));
         const QSize size = p.frame->size;
-        const qsizetype bytes = qsizetype(size.width()) * size.height() * 4;
+        const qsizetype bytes
+            = p.yuv != YuvFormat::None ? p.pbo.bytes : qsizetype(size.width()) * size.height() * 4;
         gl->glBindBuffer(GL_PIXEL_PACK_BUFFER, p.pbo.id);
         const void* data = gl->glMapBufferRange(GL_PIXEL_PACK_BUFFER, 0, bytes, GL_MAP_READ_BIT);
-        if (data) {
+        if (data && p.yuv != YuvFormat::None) {
+            finishYuv(p, data);
+            gl->glUnmapBuffer(GL_PIXEL_PACK_BUFFER);
+        } else if (data) {
             QImage image(size, QImage::Format_ARGB32_Premultiplied);
             // bytesPerLine == width·4 for 32-bit images, so the PBO is one contiguous copy.
             std::memcpy(image.bits(), data, size_t(bytes));
@@ -295,6 +536,12 @@ void GlOutput::destroy()
     for (const Pbo& pbo : m_freePbos)
         gl->glDeleteBuffers(1, &pbo.id);
     m_freePbos.clear();
+    if (m_yuvTarget.texture) {
+        gl->glDeleteFramebuffers(1, &m_yuvTarget.fbo);
+        gl->glDeleteTextures(1, &m_yuvTarget.texture);
+        m_yuvTarget = {};
+    }
+    m_yuvProgram.destroy(gl);
     std::lock_guard lock(m_slots->mutex);
     for (Slot& slot : m_slots->entries) {
         if (slot.fence)
