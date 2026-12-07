@@ -10,6 +10,7 @@
 #include "render/Compositor.h"
 
 #include <QCryptographicHash>
+#include <QFile>
 
 using namespace kk;
 using namespace kk::test;
@@ -157,24 +158,49 @@ private Q_SLOTS:
         }
         qunsetenv("KINOKLIP_EXPORT_GPU_YUV");
         // Same encoder, same input pictures: the files decode to identical frames.
-        QByteArray hashes[2];
-        for (int i = 0; i < 2; ++i) {
+        // One hash per decoded frame, so a mismatch names the frames (and says whether the
+        // difference is in the file or only in how it was decoded: the file hash and a second
+        // decode of the same file are reported too).
+        auto frameHashes = [](const QString& path, QString* error) {
+            QStringList out;
             media::VideoDecoder decoder;
-            QString error;
-            QVERIFY2(decoder.open(paths[i], &error), qPrintable(error));
-            QCryptographicHash hash(QCryptographicHash::Sha1);
-            int n = 0;
+            if (!decoder.open(path, error))
+                return out;
             for (int f = 0; f < 50; f += 7) {
                 const QImage frame = decoder.frameAt(int64_t(f) * 40000);
-                QVERIFY(!frame.isNull());
-                hash.addData(QByteArrayView(
-                    reinterpret_cast<const char*>(frame.constBits()), frame.sizeInBytes()));
-                ++n;
+                if (frame.isNull())
+                    return QStringList();
+                out << QString::fromLatin1(QCryptographicHash::hash(
+                    QByteArrayView(
+                        reinterpret_cast<const char*>(frame.constBits()), frame.sizeInBytes()),
+                    QCryptographicHash::Sha1)
+                                               .toHex()
+                                               .left(8));
             }
-            QVERIFY(n > 0);
-            hashes[i] = hash.result();
+            return out;
+        };
+        auto fileHash = [](const QString& path) {
+            QFile file(path);
+            return file.open(QIODevice::ReadOnly) ? QString::fromLatin1(QCryptographicHash::hash(
+                                                        file.readAll(), QCryptographicHash::Sha1)
+                                                                            .toHex()
+                                                                            .left(8))
+                                                  : QString();
+        };
+        QStringList hashes[2];
+        for (int i = 0; i < 2; ++i) {
+            QString error;
+            hashes[i] = frameHashes(paths[i], &error);
+            QVERIFY2(!hashes[i].isEmpty(), qPrintable(error));
         }
-        QCOMPARE(hashes[1], hashes[0]);
+        if (hashes[1] != hashes[0]) {
+            QString error;
+            const QString detail
+                = QStringLiteral("cpu %1 file %2 / gpu %3 file %4 / cpu again %5")
+                      .arg(hashes[0].join(u','), fileHash(paths[0]), hashes[1].join(u','),
+                          fileHash(paths[1]), frameHashes(paths[0], &error).join(u','));
+            QFAIL(qPrintable(detail));
+        }
     }
 };
 
