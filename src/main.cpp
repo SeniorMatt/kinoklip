@@ -414,13 +414,6 @@ int main(int argc, char** argv)
     }
     kk::EditBehaviour::migrateSettings();
     kk::startuptrace::mark("settings migrated");
-    kk::plugins::PluginRegistry::instance().load(); // before any project loads
-    // OpenFX, LV2 and CLAP bundles: the cache is read now, new or changed bundles are probed in the
-    // background (up to three at once) and the effects library updates when they are done
-    kk::plugins::OfxRegistry::instance().loadAsync();
-    kk::plugins::AudioPluginRegistry::instance().loadAsync();
-    kk::startuptrace::mark("plugin registries loaded");
-
     kk::CommandLineOptions options;
     QString error;
     if (!kk::parseCommandLine(QCoreApplication::arguments(), options, &error)) {
@@ -430,6 +423,20 @@ int main(int argc, char** argv)
     // Before any widget exists: --lang, KK_LANG, the Preferences choice, the desktop language.
     kk::i18n::install(options.language);
     kk::startuptrace::mark("i18n installed");
+    // Scripts and presets, OpenFX, LV2 and CLAP bundles (the OpenFX / audio caches are read now,
+    // new or changed bundles are probed in the background and the effects library updates when
+    // they are done). Before any project loads. The windows load them after their first paint
+    // (the libraries and menus follow the registries' changed signals); the commands that
+    // render or draw need them at once.
+    const auto loadPlugins = [] {
+        kk::plugins::PluginRegistry::instance().load();
+        kk::startuptrace::mark("plugin registry (scripts, presets) loaded");
+        kk::plugins::OfxRegistry::instance().loadAsync();
+        kk::plugins::AudioPluginRegistry::instance().loadAsync();
+        kk::startuptrace::mark("plugin registries loaded");
+    };
+    if (!options.isInteractive())
+        loadPlugins();
     if (options.isRender())
         return kk::runRender(options.renderProject, options.renderOutput, options.renderPreset);
     if (options.isRenderFrame())
@@ -457,8 +464,11 @@ int main(int argc, char** argv)
     kk::registerPluginsPage(settingsPages); // Preferences > Plugins
     // Program playback: owns the compositor (render thread + GL context) shared by every
     // viewer, follows the project's timeline and media pool.
+    kk::startuptrace::mark("settings pages done");
     kk::applyStartupPreferences(); // before the compositor exists (GPU processing mode)
+    kk::startuptrace::mark("startup preferences applied");
     kk::PlaybackEngine playback;
+    kk::startuptrace::mark("playback engine constructed");
     playback.setBehaviour(kk::PlaybackBehaviour::fromSettings());
     playback.setMediaPool(project.mediaPool());
     playback.setTimeline(project.timeline());
@@ -492,7 +502,9 @@ int main(int argc, char** argv)
     kk::PowerBins powerBins(qEnvironmentVariable("KK_POWER_BINS"));
     ctx.powerBins = &powerBins;
     // Proxy / optimized media and render cache (sets ctx.media; before any panel exists).
+    kk::startuptrace::mark("power bins done");
     kk::MediaManagement mediaManagement(ctx);
+    kk::startuptrace::mark("media management done");
     // Voice-over recording (arm buttons, Record, input level); sets ctx.voiceOver.
     kk::VoiceOverController voiceOver(ctx);
     kk::startuptrace::mark("app context ready (playback engine, media management)");
@@ -551,7 +563,8 @@ int main(int argc, char** argv)
     // Everything that is not the first frame waits until the window has painted once: the other
     // pages, the project (the last one, a recovery offer, the Project Manager) and the welcome
     // window. A project that opens or a dialog that appears first would keep the window blank.
-    runAfterFirstPaint(&window, [&window, &options] {
+    runAfterFirstPaint(&window, [&window, &options, loadPlugins] {
+        loadPlugins();
         window.buildRemainingPagesSoon();
         kk::ProjectController* projects = window.projectController();
         // First start (or the first after an update that adds questions): the welcome window opens
