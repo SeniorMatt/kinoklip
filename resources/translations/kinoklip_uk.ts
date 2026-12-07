@@ -29161,6 +29161,54 @@ Import files with %1 or drop them here.</source>
         <source>With the Frames duration: how many frames a new stroke lasts, starting at the current frame</source>
         <translation>За тривалості в кадрах: скільки кадрів триває новий мазок, починаючи з поточного</translation>
     </message>
+    <message>
+        <source>Cleans up the alpha of a picture: blur, grow or shrink, thresholds, restore fringe, garbage and solid mattes; Combine sets the alpha from a channel of the Foreground picture (a separate matte video)</source>
+        <translation>Очищає альфа-канал зображення: розмиття, розширення або звуження, пороги, відновлення краю, garbage- та solid-маски; Combine бере альфа з каналу зображення переднього плану (окремого відео з маскою)</translation>
+    </message>
+    <message>
+        <source>Which channel of the Foreground picture becomes (or changes) the alpha of Input</source>
+        <translation>Який канал зображення переднього плану стає (або змінює) альфа-каналом входу</translation>
+    </message>
+    <message>
+        <source>Combine</source>
+        <translation>Об'єднання</translation>
+    </message>
+    <message>
+        <source>Combine Red</source>
+        <translation>Об'єднати червоний</translation>
+    </message>
+    <message>
+        <source>Combine Green</source>
+        <translation>Об'єднати зелений</translation>
+    </message>
+    <message>
+        <source>Combine Blue</source>
+        <translation>Об'єднати синій</translation>
+    </message>
+    <message>
+        <source>Combine Alpha</source>
+        <translation>Об'єднати альфа</translation>
+    </message>
+    <message>
+        <source>Combine Luminance</source>
+        <translation>Об'єднати яскравість</translation>
+    </message>
+    <message>
+        <source>Combine Op</source>
+        <translation>Операція об'єднання</translation>
+    </message>
+    <message>
+        <source>Inverse Subtract</source>
+        <translation>Зворотне віднімання</translation>
+    </message>
+    <message>
+        <source>And</source>
+        <translation>І</translation>
+    </message>
+    <message>
+        <source>Or</source>
+        <translation>Або</translation>
+    </message>
 </context>
 <context>
     <name>kk::NormalizeAudioDialog</name>

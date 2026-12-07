@@ -29139,6 +29139,54 @@ Dateien mit %1 importieren oder hier ablegen.</translation>
         <source>With the Frames duration: how many frames a new stroke lasts, starting at the current frame</source>
         <translation>Bei der Dauer in Bildern: wie viele Bilder ein neuer Strich dauert, ab dem aktuellen Bild</translation>
     </message>
+    <message>
+        <source>Cleans up the alpha of a picture: blur, grow or shrink, thresholds, restore fringe, garbage and solid mattes; Combine sets the alpha from a channel of the Foreground picture (a separate matte video)</source>
+        <translation>Bereinigt das Alpha eines Bildes: Weichzeichnen, Vergrößern oder Verkleinern, Schwellwerte, Kantenrückgewinnung, Garbage- und Solid-Matte; Combine setzt das Alpha aus einem Kanal des Vordergrundbilds (eines separaten Matte-Videos)</translation>
+    </message>
+    <message>
+        <source>Which channel of the Foreground picture becomes (or changes) the alpha of Input</source>
+        <translation>Welcher Kanal des Vordergrundbilds das Alpha des Eingangs wird (oder verändert)</translation>
+    </message>
+    <message>
+        <source>Combine</source>
+        <translation>Kombinieren</translation>
+    </message>
+    <message>
+        <source>Combine Red</source>
+        <translation>Rot kombinieren</translation>
+    </message>
+    <message>
+        <source>Combine Green</source>
+        <translation>Grün kombinieren</translation>
+    </message>
+    <message>
+        <source>Combine Blue</source>
+        <translation>Blau kombinieren</translation>
+    </message>
+    <message>
+        <source>Combine Alpha</source>
+        <translation>Alpha kombinieren</translation>
+    </message>
+    <message>
+        <source>Combine Luminance</source>
+        <translation>Luminanz kombinieren</translation>
+    </message>
+    <message>
+        <source>Combine Op</source>
+        <translation>Kombinationsoperation</translation>
+    </message>
+    <message>
+        <source>Inverse Subtract</source>
+        <translation>Invers subtrahieren</translation>
+    </message>
+    <message>
+        <source>And</source>
+        <translation>Und</translation>
+    </message>
+    <message>
+        <source>Or</source>
+        <translation>Oder</translation>
+    </message>
 </context>
 <context>
     <name>kk::NormalizeAudioDialog</name>
