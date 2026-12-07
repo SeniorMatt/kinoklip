@@ -96,6 +96,13 @@ public:
     /// Requests kept queued in the compositor (2-3 lets readback overlap rendering).
     static constexpr int kFramesInFlight = 3;
 
+    /// True if an export converts to YUV on the GPU for a compositor described as
+    /// @p backendDescription (Compositor::backendDescription()). Software GL (llvmpipe, softpipe,
+    /// swrast) converts on the CPU: its GPU path produced files that differed from the CPU path
+    /// in CI (rarely, from the second frame on) and is not faster there.
+    /// KINOKLIP_EXPORT_GPU_YUV=0 turns the GPU conversion off, =1 turns it on for any renderer.
+    [[nodiscard]] static bool gpuYuvAllowed(const QString& backendDescription);
+
     using ProgressCallback = std::function<void(const ExportProgress&)>;
 
     /// @p timeline and @p media are immutable snapshots taken when the job was queued.
