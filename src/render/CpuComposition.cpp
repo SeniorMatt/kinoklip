@@ -453,6 +453,9 @@ private:
             && !in.isNull()) {
             const QImage garbage = input(n, nodeports::GarbageMatte, depth);
             const QImage solid = input(n, nodeports::SolidMatte, depth);
+            const QImage matteFg = n.type == nodetypes::MatteControl
+                ? input(n, nodeports::Foreground, depth) : QImage();
+            const compmath::FImage ffg = matteFg.isNull() ? compmath::FImage() : compmath::toFloat(matteFg);
             const compmath::FImage fin = compmath::toFloat(in);
             const compmath::FImage fg = garbage.isNull() ? compmath::FImage() : compmath::toFloat(garbage);
             const compmath::FImage fs = solid.isNull() ? compmath::FImage() : compmath::toFloat(solid);
@@ -460,7 +463,7 @@ private:
             const compmath::FImage* ps = solid.isNull() ? nullptr : &fs;
             if (n.type == nodetypes::MatteControl) {
                 out = compmath::toImage(compmath::matteControl(
-                    fin, pg, ps, compmath::matteControlParams(n.params, f), s));
+                    fin, matteFg.isNull() ? nullptr : &ffg, pg, ps, compmath::matteControlParams(n.params, f), s));
             } else {
                 const QImage plate = input(n, nodeports::CleanPlate, depth);
                 const compmath::FImage fp = plate.isNull() ? compmath::FImage() : compmath::toFloat(plate);

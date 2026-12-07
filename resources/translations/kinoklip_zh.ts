@@ -29117,6 +29117,54 @@ Import files with %1 or drop them here.</source>
         <source>Yellow / Blue</source>
         <translation>黄 / 蓝</translation>
     </message>
+    <message>
+        <source>Cleans up the alpha of a picture: blur, grow or shrink, thresholds, restore fringe, garbage and solid mattes; Combine sets the alpha from a channel of the Foreground picture (a separate matte video)</source>
+        <translation>清理图像的 Alpha：模糊、扩张或收缩、阈值、恢复边缘、垃圾遮罩和实体遮罩；Combine 用前景图像（单独的遮罩视频）的某个通道设置 Alpha</translation>
+    </message>
+    <message>
+        <source>Which channel of the Foreground picture becomes (or changes) the alpha of Input</source>
+        <translation>前景图像的哪个通道成为（或改变）输入的 Alpha</translation>
+    </message>
+    <message>
+        <source>Combine</source>
+        <translation>合并</translation>
+    </message>
+    <message>
+        <source>Combine Red</source>
+        <translation>合并红色</translation>
+    </message>
+    <message>
+        <source>Combine Green</source>
+        <translation>合并绿色</translation>
+    </message>
+    <message>
+        <source>Combine Blue</source>
+        <translation>合并蓝色</translation>
+    </message>
+    <message>
+        <source>Combine Alpha</source>
+        <translation>合并 Alpha</translation>
+    </message>
+    <message>
+        <source>Combine Luminance</source>
+        <translation>合并亮度</translation>
+    </message>
+    <message>
+        <source>Combine Op</source>
+        <translation>合并运算</translation>
+    </message>
+    <message>
+        <source>Inverse Subtract</source>
+        <translation>反向减</translation>
+    </message>
+    <message>
+        <source>And</source>
+        <translation>与</translation>
+    </message>
+    <message>
+        <source>Or</source>
+        <translation>或</translation>
+    </message>
 </context>
 <context>
     <name>kk::NormalizeAudioDialog</name>

@@ -173,6 +173,35 @@ void main()
 }
 )";
 
+// Matte Control, Combine: the alpha from a channel of the Foreground picture and the Combine Op.
+const char* const kCombineFragment = R"(
+uniform sampler2D uTex;     // Input
+uniform sampler2D uSecond;  // Foreground
+uniform ivec4 uFlags;       // channel (1 red .. 5 luminance), op
+void main()
+{
+    float a = texture(uTex, vUv).a;
+    vec4 p = texture(uSecond, vUv);
+    vec3 c = p.a > 0.0 ? clamp(p.rgb / p.a, 0.0, 1.0) : vec3(0.0);
+    float f;
+    if (uFlags.x == 1) f = c.r;
+    else if (uFlags.x == 2) f = c.g;
+    else if (uFlags.x == 3) f = c.b;
+    else if (uFlags.x == 4) f = clamp(p.a, 0.0, 1.0);
+    else f = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
+    float v;
+    if (uFlags.y == 1) v = clamp(a + f, 0.0, 1.0);
+    else if (uFlags.y == 2) v = clamp(a - f, 0.0, 1.0);
+    else if (uFlags.y == 3) v = clamp(f - a, 0.0, 1.0);
+    else if (uFlags.y == 4) v = max(a, f);
+    else if (uFlags.y == 5) v = min(a, f);
+    else if (uFlags.y == 6) v = a * f;
+    else if (uFlags.y == 7) v = a + f - a * f;
+    else v = f;
+    fragColor = vec4(v);
+}
+)";
+
 const char* const kMaxFragment = R"(
 uniform sampler2D uTex;
 uniform sampler2D uSecond;
@@ -234,8 +263,10 @@ bool GlCompMatte::initialize(GlKit& kit, QString* why)
         || !build(kit, m_final, "compmatte.final", common + kFinalFragment, why)
         || !build(kit, m_alpha, "compmatte.alpha", kAlphaFragment, why)
         || !build(kit, m_control, "compmatte.control", kControlFragment, why)
-        || !build(kit, m_max, "compmatte.max", kMaxFragment, why))
+        || !build(kit, m_max, "compmatte.max", kMaxFragment, why)
+        || !build(kit, m_combine, "compmatte.combine", kCombineFragment, why))
         return false;
+    m_combineMode = m_combine.uniform(gl, "uFlags");
     m_kBg = m_key.uniform(gl, "uBg");
     m_kTune = m_key.uniform(gl, "uTune");
     m_kLevels = m_key.uniform(gl, "uLevels");
@@ -258,7 +289,8 @@ bool GlCompMatte::initialize(GlKit& kit, QString* why)
 
 void GlCompMatte::destroy(GlKit& kit)
 {
-    for (GlProgram* p : {&m_key, &m_shape, &m_restore, &m_final, &m_alpha, &m_control, &m_max})
+    for (GlProgram* p :
+        {&m_key, &m_shape, &m_restore, &m_final, &m_alpha, &m_control, &m_max, &m_combine})
         p->destroy(kit.gl());
 }
 
@@ -285,7 +317,8 @@ PooledTarget GlCompMatte::matteFilter(GlKit& kit, GlCompFilters& fx, const Rende
             cur = std::move(e);
     }
     if (m.blur > 0.0) {
-        PooledTarget b = fx.blur(kit, current(), m.filter, m.blur * scale, m.blur * scale, m.passes);
+        PooledTarget b
+            = fx.blur(kit, current(), m.filter, m.blur * scale, m.blur * scale, m.passes);
         if (b)
             cur = std::move(b);
     }
@@ -349,7 +382,8 @@ PooledTarget GlCompMatte::keyer(GlKit& kit, GlCompFilters& fx, const RenderTarge
         }
     }
     const RenderTarget& preMatte = pre ? *pre : *m0;
-    PooledTarget final = k.view == 1 ? PooledTarget() : matteFilter(kit, fx, preMatte, k.matte, scale);
+    PooledTarget final
+        = k.view == 1 ? PooledTarget() : matteFilter(kit, fx, preMatte, k.matte, scale);
     const RenderTarget& matte = k.view == 1 ? preMatte : (final ? *final : preMatte);
     PooledTarget out = run(kit, src.size, m_final);
     gl->glUniform3f(m_fBg, k.bg[0], k.bg[1], k.bg[2]);
@@ -372,18 +406,26 @@ PooledTarget GlCompMatte::keyer(GlKit& kit, GlCompFilters& fx, const RenderTarge
 }
 
 PooledTarget GlCompMatte::matteControl(GlKit& kit, GlCompFilters& fx, const RenderTarget& src,
-    const RenderTarget* garbage, const RenderTarget* solid,
+    const RenderTarget* foreground, const RenderTarget* garbage, const RenderTarget* solid,
     const compmath::MatteControlParams& m, double scale)
 {
     GlFunctions* gl = kit.gl();
-    PooledTarget a = run(kit, src.size, m_alpha);
-    kit.bindTexture(0, src.texture);
+    PooledTarget a;
+    if (foreground && m.combine != 0) {
+        a = run(kit, src.size, m_combine);
+        gl->glUniform4i(m_combineMode, m.combine, m.combineOp, 0, 0);
+        kit.bindTexture(0, src.texture);
+        kit.bindTexture(1, foreground->texture);
+    } else {
+        a = run(kit, src.size, m_alpha);
+        kit.bindTexture(0, src.texture);
+    }
     kit.drawQuad();
     PooledTarget f = matteFilter(kit, fx, *a, m.matte, scale);
     const RenderTarget& matte = f ? *f : *a;
     PooledTarget out = run(kit, src.size, m_control);
-    gl->glUniform4i(m_cFlags, solid ? 1 : 0, garbage ? 1 : 0, m.solidInvert ? 1 : 0,
-        m.garbageInvert ? 1 : 0);
+    gl->glUniform4i(
+        m_cFlags, solid ? 1 : 0, garbage ? 1 : 0, m.solidInvert ? 1 : 0, m.garbageInvert ? 1 : 0);
     kit.bindTexture(0, src.texture);
     kit.bindTexture(1, matte.texture);
     kit.bindTexture(3, solid ? solid->texture : kit.transparentTexture());

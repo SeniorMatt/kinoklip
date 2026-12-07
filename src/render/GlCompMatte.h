@@ -22,7 +22,7 @@ public:
         const RenderTarget* plate, const RenderTarget* garbage, const RenderTarget* solid,
         const compmath::KeyerParams& k, double scale);
     [[nodiscard]] PooledTarget matteControl(GlKit& kit, GlCompFilters& fx, const RenderTarget& src,
-        const RenderTarget* garbage, const RenderTarget* solid,
+        const RenderTarget* foreground, const RenderTarget* garbage, const RenderTarget* solid,
         const compmath::MatteControlParams& m, double scale);
 
 private:
@@ -32,13 +32,13 @@ private:
         const compmath::MatteFilterParams& m, double scale);
     PooledTarget run(GlKit& kit, QSize size, const GlProgram& program);
 
-    GlProgram m_key, m_shape, m_restore, m_final, m_alpha, m_control, m_max;
+    GlProgram m_key, m_shape, m_restore, m_final, m_alpha, m_control, m_max, m_combine;
     GLint m_kBg = -1, m_kTune = -1, m_kLevels = -1, m_kFlags = -1;
     GLint m_sShape = -1, m_sThr = -1;
     GLint m_rThr = -1;
     GLint m_fBg = -1, m_fTune = -1, m_fLevels = -1, m_fFlags = -1, m_fFlags2 = -1, m_fSpill = -1,
           m_fFringe = -1, m_fReplace = -1, m_fView = -1;
-    GLint m_cFlags = -1;
+    GLint m_cFlags = -1, m_combineMode = -1;
 };
 
 } // namespace kk::render

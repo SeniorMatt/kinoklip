@@ -297,8 +297,8 @@ FImage keyer(const FImage& src, const FImage* plate, const FImage* garbage, cons
         for (int x = 0; x < src.w; ++x) {
             const float* s = src.at(x, y);
             float sa = solid ? solid->at(x, y)[3] : 0, ga = garbage ? garbage->at(x, y)[3] : 0;
-            const float m = clamp01(applyMattes(
-                k, final.at(x, y)[3], solid ? &sa : nullptr, garbage ? &ga : nullptr));
+            const float m = clamp01(
+                applyMattes(k, final.at(x, y)[3], solid ? &sa : nullptr, garbage ? &ga : nullptr));
             float* o = out.at(x, y);
             if (k.view == 2) {
                 o[0] = o[1] = o[2] = m;
@@ -326,19 +326,70 @@ FImage keyer(const FImage& src, const FImage* plate, const FImage* garbage, cons
 MatteControlParams matteControlParams(const ParamSet& p, int64_t frame)
 {
     MatteControlParams m;
+    m.combine = mattecombine::index(p.staticValue(k::MatteCombine, mattecombine::None).toString());
+    m.combineOp = mattecombineops::index(
+        p.staticValue(k::MatteCombineOp, mattecombineops::Copy).toString());
     m.matte = matteFilterParams(p, frame);
     m.solidInvert = p.staticValue(k::SolidInvert, false).toBool();
     m.garbageInvert = p.staticValue(k::GarbageInvert, false).toBool();
     return m;
 }
 
-FImage matteControl(const FImage& src, const FImage* garbage, const FImage* solid,
-    const MatteControlParams& m, double scale)
+float combineAlpha(const MatteControlParams& m, float a, const float fg[4])
+{
+    if (m.combine == 0)
+        return a;
+    // The channel of the straight (not premultiplied) Foreground; Luminance uses Rec.709 weights
+    // (chosen).
+    const float inv = fg[3] > 0 ? 1.0f / fg[3] : 0.0f;
+    const float c[3] = {clamp01(fg[0] * inv), clamp01(fg[1] * inv), clamp01(fg[2] * inv)};
+    float f;
+    switch (m.combine) {
+    case 1:
+        f = c[0];
+        break;
+    case 2:
+        f = c[1];
+        break;
+    case 3:
+        f = c[2];
+        break;
+    case 4:
+        f = clamp01(fg[3]);
+        break;
+    default:
+        f = 0.2126f * c[0] + 0.7152f * c[1] + 0.0722f * c[2];
+        break;
+    }
+    switch (m.combineOp) {
+    case 1:
+        return clamp01(a + f);
+    case 2:
+        return clamp01(a - f);
+    case 3:
+        return clamp01(f - a);
+    case 4:
+        return std::max(a, f);
+    case 5:
+        return std::min(a, f);
+    case 6: // And: both must be present (product, chosen)
+        return a * f;
+    case 7: // Or: either (screen, chosen)
+        return a + f - a * f;
+    default:
+        return f;
+    }
+}
+
+FImage matteControl(const FImage& src, const FImage* foreground, const FImage* garbage,
+    const FImage* solid, const MatteControlParams& m, double scale)
 {
     FImage a = grey(src.w, src.h);
+    const bool combine = foreground && m.combine != 0;
     for (int y = 0; y < src.h; ++y)
         for (int x = 0; x < src.w; ++x)
-            setGrey(a.at(x, y), src.at(x, y)[3]);
+            setGrey(a.at(x, y),
+                combine ? combineAlpha(m, src.at(x, y)[3], foreground->at(x, y)) : src.at(x, y)[3]);
     const FImage f = matteFilter(a, m.matte, scale);
     KeyerParams kp;
     kp.solidInvert = m.solidInvert;
@@ -348,8 +399,8 @@ FImage matteControl(const FImage& src, const FImage* garbage, const FImage* soli
         for (int x = 0; x < src.w; ++x) {
             const float* s = src.at(x, y);
             float sa = solid ? solid->at(x, y)[3] : 0, ga = garbage ? garbage->at(x, y)[3] : 0;
-            const float v = clamp01(applyMattes(
-                kp, f.at(x, y)[3], solid ? &sa : nullptr, garbage ? &ga : nullptr));
+            const float v = clamp01(
+                applyMattes(kp, f.at(x, y)[3], solid ? &sa : nullptr, garbage ? &ga : nullptr));
             float* o = out.at(x, y);
             if (s[3] > 0) {
                 for (int i = 0; i < 3; ++i)

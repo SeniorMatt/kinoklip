@@ -53,6 +53,11 @@ NodePort garbagePort()
     return port(nodeports::GarbageMatte, tr("Garbage Matte"), PortKind::Mask, false);
 }
 
+NodePort matteForegroundPort()
+{
+    return port(nodeports::Foreground, tr("Foreground"), PortKind::Image, false);
+}
+
 NodePort solidPort()
 {
     return port(nodeports::SolidMatte, tr("Solid Matte"), PortKind::Mask, false);
@@ -320,6 +325,16 @@ int filtermethods::index(const QString& method)
 int spillmethods::index(const QString& id)
 {
     return std::max(0, int(QStringList {None, Rare, Medium, WellDone, Burnt}.indexOf(id)));
+}
+
+int mattecombine::index(const QString& id)
+{
+    return std::max(0, int(QStringList {None, Red, Green, Blue, Alpha, Luminance}.indexOf(id)));
+}
+
+int mattecombineops::index(const QString& id)
+{
+    return std::max(0, int(QStringList {Copy, Add, Subtract, InvSubtract, Maximum, Minimum, And, Or}.indexOf(id)));
 }
 
 int replacemodes::index(const QString& id)
@@ -1578,10 +1593,25 @@ NodeRegistry::NodeRegistry()
     {
         NodeDescriptor d = node(nodetypes::MatteControl, tr("Matte Control"), QStringLiteral("MCt"),
             QStringLiteral("MatteControl"), C::Matte,
-            tr("Cleans up the alpha of a picture: blur, grow or shrink, thresholds, restore fringe, garbage and solid mattes"));
-        d.inputs = {inputPort(), garbagePort(), solidPort(), maskPort()};
+            tr("Cleans up the alpha of a picture: blur, grow or shrink, thresholds, restore fringe, garbage and solid mattes; "
+               "Combine sets the alpha from a channel of the Foreground picture (a separate matte video)"));
+        d.inputs = {inputPort(), matteForegroundPort(), garbagePort(), solidPort(), maskPort()};
         d.mainInput = nodeports::Input;
-        d.params = matteTabParams(tr("Threshold Low"), tr("Threshold High"), true);
+        d.params = {tip(choice(k::MatteCombine, tr("Combine"),
+                            {mattecombine::None, mattecombine::Red, mattecombine::Green,
+                                mattecombine::Blue, mattecombine::Alpha, mattecombine::Luminance},
+                            {tr("None"), tr("Combine Red"), tr("Combine Green"), tr("Combine Blue"),
+                                tr("Combine Alpha"), tr("Combine Luminance")},
+                            mattecombine::None),
+                        tr("Which channel of the Foreground picture becomes (or changes) the alpha of Input")),
+            choice(k::MatteCombineOp, tr("Combine Op"),
+                {mattecombineops::Copy, mattecombineops::Add, mattecombineops::Subtract,
+                    mattecombineops::InvSubtract, mattecombineops::Maximum, mattecombineops::Minimum,
+                    mattecombineops::And, mattecombineops::Or},
+                {tr("Copy"), tr("Add"), tr("Subtract"), tr("Inverse Subtract"), tr("Maximum"),
+                    tr("Minimum"), tr("And"), tr("Or")},
+                mattecombineops::Copy)};
+        d.params += matteTabParams(tr("Threshold Low"), tr("Threshold High"), true);
         d.params += maskInvertParams();
         add(d);
     }

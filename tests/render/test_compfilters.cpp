@@ -9,8 +9,8 @@
 #include "core/Modifiers.h"
 #include "core/NodeRegistry.h"
 #include "render/CompFilterMath.h"
-#include "render/CompMatteMath.h"
 #include "render/CompMath.h"
+#include "render/CompMatteMath.h"
 #include "render/CompWarpMath.h"
 #include "render/Compositor.h"
 
@@ -39,8 +39,8 @@ TimelineData compTimeline(const Composition& comp, QColor color = QColor(0, 0, 0
 
 /// A Background node of @p color feeding @p to's port @p port (through a Crop that keeps the
 /// rectangle [x0, x1) x [y0, y1) of the 320 x 180 frame when @p crop is set).
-quint64 colorSource(Composition& c, QColor color, bool crop, int x0 = 0, int y0 = 0, int x1 = kW,
-    int y1 = kH)
+quint64 colorSource(
+    Composition& c, QColor color, bool crop, int x0 = 0, int y0 = 0, int x1 = kW, int y1 = kH)
 {
     const quint64 bg = co::addNode(c, nodetypes::Background, {});
     c.node(bg)->params.setStatic(nodekeys::Color, color);
@@ -70,10 +70,9 @@ class TestCompFilters : public QObject
         const auto clipId = tl.videoTracks[0].clips[0].id;
         QVector<QImage> out;
         for (Compositor* comp : {m_gpu.get(), m_cpu.get()}) {
-            const RenderedFramePtr f
-                = comp->renderCompositionNode(
-                          snap(tl), clipId, id, frame, {}, Quality::Full, OutputImage)
-                      .get();
+            const RenderedFramePtr f = comp->renderCompositionNode(snap(tl), clipId, id, frame, {},
+                                               Quality::Full, OutputImage)
+                                           .get();
             out.append(f && f->ok ? f->image : QImage());
         }
         return out;
@@ -144,7 +143,8 @@ private slots:
         // GPU and CPU agree.
         int worst = 0;
         const int bad = differing(imgs[0], imgs[1], 6, &worst);
-        QVERIFY2(bad < 200, qPrintable(QStringLiteral("%1 pixels differ, worst %2").arg(bad).arg(worst)));
+        QVERIFY2(bad < 200,
+            qPrintable(QStringLiteral("%1 pixels differ, worst %2").arg(bad).arg(worst)));
     }
 
     void softGlowThresholdAndChannels()
@@ -189,8 +189,11 @@ private slots:
             QVERIFY2(px(imgs[0], 40, 90).a < 4, qPrintable(filter));
             int worst = 0;
             const int bad = differing(imgs[0], imgs[1], 10, &worst);
-            QVERIFY2(bad < 300, qPrintable(QStringLiteral("%1: %2 pixels differ, worst %3")
-                                               .arg(filter).arg(bad).arg(worst)));
+            QVERIFY2(bad < 300,
+                qPrintable(QStringLiteral("%1: %2 pixels differ, worst %3")
+                               .arg(filter)
+                               .arg(bad)
+                               .arg(worst)));
         }
         // Unlocked: a wide, flat glow reaches further along x than along y.
         Composition c = co::defaultComposition();
@@ -232,7 +235,8 @@ private slots:
         }
         int worst = 0;
         const int bad = differing(imgs[0], imgs[1], 8, &worst);
-        QVERIFY2(bad < 150, qPrintable(QStringLiteral("%1 pixels differ, worst %2").arg(bad).arg(worst)));
+        QVERIFY2(bad < 150,
+            qPrintable(QStringLiteral("%1 pixels differ, worst %2").arg(bad).arg(worst)));
 
         // Enable Glow: the wrap also lights the area just outside the foreground.
         c.node(lw)->params.setStatic(nodekeys::WrapGlow, true);
@@ -303,7 +307,8 @@ private slots:
                 const QVector<QImage> imgs = nodeImages(tl, id);
                 for (const QImage& img : imgs) {
                     const Px mid = px(img, 160, 90);
-                    QVERIFY2(near(mid, 90, 90, 90, 255, 4), describe(mid)); // the subject, not black
+                    QVERIFY2(
+                        near(mid, 90, 90, 90, 255, 4), describe(mid)); // the subject, not black
                     const Px edge = px(img, 104, 90);
                     if (variant == 0)
                         QVERIFY2(edge.r > edge.b + 20 && edge.a == 255, describe(edge)); // wrapped
@@ -338,9 +343,11 @@ private slots:
         // Red 200 / 255 = 0.784: 0.284 * 20 px = 5.7 px to the right; green 0.502: nothing.
         const QVector<QImage> imgs = nodeImages(compTimeline(c), d);
         for (const QImage& img : imgs) {
-            QVERIFY2(px(img, 122, 90).a < 40, describe(px(img, 122, 90))); // the old left edge is empty
+            QVERIFY2(
+                px(img, 122, 90).a < 40, describe(px(img, 122, 90))); // the old left edge is empty
             QVERIFY2(px(img, 128, 90).a > 215, describe(px(img, 128, 90)));
-            QVERIFY2(px(img, 203, 90).a > 215, describe(px(img, 203, 90))); // the right edge moved out
+            QVERIFY2(
+                px(img, 203, 90).a > 215, describe(px(img, 203, 90))); // the right edge moved out
             QVERIFY2(px(img, 210, 90).a < 40, describe(px(img, 210, 90)));
         }
         QVERIFY(differing(imgs[0], imgs[1], 8) < 200);
@@ -418,7 +425,8 @@ private slots:
         }
         int worst = 0;
         const int bad = differing(imgs[0], imgs[1], 10, &worst);
-        QVERIFY2(bad < 300, qPrintable(QStringLiteral("%1 pixels differ, worst %2").arg(bad).arg(worst)));
+        QVERIFY2(bad < 300,
+            qPrintable(QStringLiteral("%1 pixels differ, worst %2").arg(bad).arg(worst)));
         // The maths on its own: a zero grid is the identity, a displaced point moves its own place.
         compmath::GridWarpParams grid;
         grid.cols = grid.rows = 3;
@@ -467,7 +475,8 @@ private slots:
         }
         int worst = 0;
         int bad = differing(blurred[0], blurred[1], 10, &worst);
-        QVERIFY2(bad < 300, qPrintable(QStringLiteral("blur: %1 pixels differ, worst %2").arg(bad).arg(worst)));
+        QVERIFY2(bad < 300,
+            qPrintable(QStringLiteral("blur: %1 pixels differ, worst %2").arg(bad).arg(worst)));
         // Erode / Dilate: -6 px eats into the box, +6 px grows it.
         p.setBase(nodekeys::MatteBlur, 0.0);
         p.setBase(nodekeys::MatteErode, -6.0);
@@ -486,7 +495,8 @@ private slots:
         p.setBase(nodekeys::PreMatteErode, 3.0);
         const QVector<QImage> pre = nodeImages(compTimeline(c), k);
         bad = differing(pre[0], pre[1], 10, &worst);
-        QVERIFY2(bad < 300, qPrintable(QStringLiteral("pre: %1 pixels differ, worst %2").arg(bad).arg(worst)));
+        QVERIFY2(bad < 300,
+            qPrintable(QStringLiteral("pre: %1 pixels differ, worst %2").arg(bad).arg(worst)));
         QVERIFY(px(pre[0], 118, 90).a > 20);
         // View Mode Matte: the matte as grey, opaque.
         p.setBase(nodekeys::PreMatteBlur, 0.0);
@@ -536,7 +546,8 @@ private slots:
         co::connect(c, shot, 0, k, nodeports::Input);
         co::connect(c, k, 0, c.mediaOutId, nodeports::Input);
         for (const QImage& img : nodeImages(compTimeline(c), k)) {
-            QVERIFY2(px(img, 60, 60).a > 60, describe(px(img, 60, 60))); // the shadow survives the flat key
+            QVERIFY2(px(img, 60, 60).a > 60,
+                describe(px(img, 60, 60))); // the shadow survives the flat key
             QVERIFY2(px(img, 200, 140).a < 3, describe(px(img, 200, 140)));
         }
         co::connect(c, plate, 0, k, nodeports::CleanPlate);
@@ -581,7 +592,8 @@ private slots:
         const int greenNone = px(nodeImages(compTimeline(c), k)[0], 50, 50).g;
         p.setStatic(nodekeys::SpillMethod, spillmethods::Rare);
         const int greenRare = px(nodeImages(compTimeline(c), k)[0], 50, 50).g;
-        QVERIFY2(greenNone > 20 && greenRare <= greenNone, qPrintable(QStringLiteral("%1 %2").arg(greenNone).arg(greenRare)));
+        QVERIFY2(greenNone > 20 && greenRare <= greenNone,
+            qPrintable(QStringLiteral("%1 %2").arg(greenNone).arg(greenRare)));
     }
 
     void ultraKeyer()
@@ -604,7 +616,8 @@ private slots:
         const QVector<QImage> blurred = nodeImages(compTimeline(c), k);
         int worst = 0;
         const int bad = differing(blurred[0], blurred[1], 10, &worst);
-        QVERIFY2(bad < 300, qPrintable(QStringLiteral("%1 pixels differ, worst %2").arg(bad).arg(worst)));
+        QVERIFY2(bad < 300,
+            qPrintable(QStringLiteral("%1 pixels differ, worst %2").arg(bad).arg(worst)));
         // The levels: a very high Red Level makes the red box look like screen (it keys out).
         p.setBase(nodekeys::MatteBlur, 0.0);
         p.setBase(nodekeys::UkRedLevel, 2.0);
@@ -661,15 +674,102 @@ private slots:
         c.node(hard)->params.setBase(nodekeys::RestoreFringe, 1.0);
         const QVector<QImage> restored = nodeImages(compTimeline(c), hard);
         for (const QImage& img : restored)
-            QVERIFY2(px(img, 119, 90).a > px(hardImgs[0], 119, 90).a + 8, describe(px(img, 119, 90)));
+            QVERIFY2(
+                px(img, 119, 90).a > px(hardImgs[0], 119, 90).a + 8, describe(px(img, 119, 90)));
         int worst = 0;
         const int bad = differing(restored[0], restored[1], 12, &worst);
-        QVERIFY2(bad < 400, qPrintable(QStringLiteral("%1 pixels differ, worst %2").arg(bad).arg(worst)));
+        QVERIFY2(bad < 400,
+            qPrintable(QStringLiteral("%1 pixels differ, worst %2").arg(bad).arg(worst)));
         // Invert Matte flips the alpha; garbage / solid mattes apply.
         c.node(hard)->params.setBase(nodekeys::RestoreFringe, 0.0);
         c.node(hard)->params.setStatic(nodekeys::Invert, true);
         for (const QImage& img : nodeImages(compTimeline(c), hard))
             QVERIFY2(px(img, 160, 90).a < 3, describe(px(img, 160, 90)));
+    }
+
+    /// Matte Control with a Foreground picture: the Combine channel sets the alpha of Input.
+    void matteControlCombine()
+    {
+        using namespace nodekeys;
+        Composition c = co::defaultComposition();
+        const quint64 pic = colorSource(c, QColor(200, 100, 40), false);
+        // The matte: a white box on black (opaque everywhere).
+        const quint64 black = colorSource(c, Qt::black, false);
+        const quint64 white = colorSource(c, Qt::white, true, 120, 60, 200, 120);
+        const quint64 over = co::addNode(c, nodetypes::Merge, {});
+        co::connect(c, black, 0, over, nodeports::Background);
+        co::connect(c, white, 0, over, nodeports::Foreground);
+        const quint64 mc = co::addNode(c, nodetypes::MatteControl, {});
+        co::connect(c, pic, 0, mc, nodeports::Input);
+        co::connect(c, over, 0, mc, nodeports::Foreground);
+        co::connect(c, mc, 0, c.mediaOutId, nodeports::Input);
+        const auto check = [&](const QString& label, int inside, int outside) {
+            const QVector<QImage> imgs = nodeImages(compTimeline(c), mc);
+            for (const QImage& img : imgs) {
+                QVERIFY2(std::abs(px(img, 160, 90).a - inside) <= 2,
+                    qPrintable(label + ' ' + describe(px(img, 160, 90))));
+                QVERIFY2(std::abs(px(img, 20, 20).a - outside) <= 2,
+                    qPrintable(label + ' ' + describe(px(img, 20, 20))));
+            }
+            int worst = 0;
+            const int bad = differing(imgs[0], imgs[1], 3, &worst);
+            QVERIFY2(bad < 50,
+                qPrintable(
+                    label + QStringLiteral(": %1 pixels differ, worst %2").arg(bad).arg(worst)));
+        };
+        // Without Combine the Foreground is ignored: Input stays opaque (old projects).
+        check(QStringLiteral("none"), 255, 255);
+        c.node(mc)->params.setStatic(MatteCombine, mattecombine::Luminance);
+        check(QStringLiteral("luminance"), 255, 0);
+        // The colour of Input stays.
+        for (const QImage& img : nodeImages(compTimeline(c), mc))
+            QVERIFY2(near(px(img, 160, 90), 200, 100, 40, 255, 2), describe(px(img, 160, 90)));
+        c.node(mc)->params.setStatic(MatteCombine, mattecombine::Red);
+        check(QStringLiteral("red"), 255, 0);
+        c.node(mc)->params.setStatic(MatteCombine, mattecombine::Green);
+        check(QStringLiteral("green"), 255, 0);
+        c.node(mc)->params.setStatic(MatteCombine, mattecombine::Alpha); // opaque everywhere
+        check(QStringLiteral("alpha"), 255, 255);
+        c.node(mc)->params.setStatic(MatteCombine, mattecombine::Luminance);
+        c.node(mc)->params.setStatic(Invert, true);
+        check(QStringLiteral("invert"), 0, 255);
+        c.node(mc)->params.setStatic(Invert, false);
+        c.node(mc)->params.setStatic(MatteCombineOp, mattecombineops::InvSubtract); // f - a = 0
+        check(QStringLiteral("inverse subtract"), 0, 0);
+        c.node(mc)->params.setStatic(MatteCombineOp, mattecombineops::Minimum);
+        check(QStringLiteral("minimum"), 255, 0);
+        c.node(mc)->params.setStatic(MatteCombineOp, mattecombineops::Add);
+        check(QStringLiteral("add"), 255, 255);
+        // A grey matte of 128 gives half alpha, the same on both renderers.
+        c.node(mc)->params.setStatic(MatteCombineOp, mattecombineops::Copy);
+        const quint64 grey = colorSource(c, QColor(128, 128, 128), false);
+        co::connect(c, grey, 0, mc, nodeports::Foreground);
+        check(QStringLiteral("grey"), 128, 128);
+    }
+
+    void matteCombineMath()
+    {
+        compmath::MatteControlParams m;
+        const float fg[4] = {0.5f, 0.25f, 1.0f, 1.0f};
+        QCOMPARE(compmath::combineAlpha(m, 0.7f, fg), 0.7f); // None
+        m.combine = 1;
+        QCOMPARE(compmath::combineAlpha(m, 0.7f, fg), 0.5f);
+        m.combine = 3;
+        QCOMPARE(compmath::combineAlpha(m, 0.7f, fg), 1.0f);
+        m.combine = 5; // Rec.709 luminance
+        QVERIFY(
+            std::abs(compmath::combineAlpha(m, 0.7f, fg) - (0.1063f + 0.1788f + 0.0722f)) < 1e-4f);
+        // A half-transparent Foreground pixel is un-premultiplied first.
+        const float half[4] = {0.5f, 0.5f, 0.5f, 0.5f};
+        QVERIFY(std::abs(compmath::combineAlpha(m, 0.0f, half) - 1.0f) < 1e-4f);
+        m.combine = 4;
+        QCOMPARE(compmath::combineAlpha(m, 0.2f, half), 0.5f);
+        m.combineOp = 1;
+        QVERIFY(std::abs(compmath::combineAlpha(m, 0.2f, half) - 0.7f) < 1e-5f);
+        m.combineOp = 2;
+        QVERIFY(std::abs(compmath::combineAlpha(m, 0.9f, half) - 0.4f) < 1e-5f);
+        m.combineOp = 7;
+        QVERIFY(std::abs(compmath::combineAlpha(m, 0.5f, half) - 0.75f) < 1e-5f);
     }
 
     void matteMathOnItsOwn()
@@ -694,7 +794,8 @@ private slots:
 
     void floatMathMatchesDefinitions()
     {
-        // The reference maths on its own: a blur keeps the total, a glow adds only above the threshold.
+        // The reference maths on its own: a blur keeps the total, a glow adds only above the
+        // threshold.
         compmath::FImage img(9, 9);
         img.at(4, 4)[0] = img.at(4, 4)[1] = img.at(4, 4)[2] = img.at(4, 4)[3] = 1.0f;
         for (int kind : {0, 1, 2, 3}) {
@@ -745,7 +846,8 @@ private slots:
         const double areaGpu = alphaSum(imgs[0]), areaCpu = alphaSum(imgs[1]);
         QVERIFY2(std::abs(areaGpu - areaCpu) < 0.02 * areaCpu,
             qPrintable(QStringLiteral("areas %1 %2").arg(areaGpu).arg(areaCpu)));
-        QVERIFY2(bad < 700, qPrintable(QStringLiteral("%1 pixels differ, worst %2").arg(bad).arg(worst)));
+        QVERIFY2(bad < 700,
+            qPrintable(QStringLiteral("%1 pixels differ, worst %2").arg(bad).arg(worst)));
         // Inverted: the picture flips on both.
         n.params.setStatic(nodekeys::Invert, true);
         const QVector<QImage> inv = nodeImages(compTimeline(c), bz);
@@ -773,7 +875,8 @@ private slots:
         int softWorst = 0;
         const int softBad = differing(soft[0], soft[1], 16, &softWorst);
         QVERIFY2(softBad < 1500,
-            qPrintable(QStringLiteral("%1 soft pixels differ, worst %2").arg(softBad).arg(softWorst)));
+            qPrintable(
+                QStringLiteral("%1 soft pixels differ, worst %2").arg(softBad).arg(softWorst)));
         const double softGpu = alphaSum(soft[0]), softCpu = alphaSum(soft[1]);
         QVERIFY2(std::abs(softGpu - softCpu) < 0.03 * softCpu,
             qPrintable(QStringLiteral("soft areas %1 %2").arg(softGpu).arg(softCpu)));
@@ -811,13 +914,15 @@ private slots:
         // Frame 10: the box has moved with the group's middle.
         const QPointF dest = m.map(QPointF(160, 90));
         for (const QImage& img : at10) {
-            QVERIFY2(px(img, int(dest.x()), int(dest.y())).a > 240, describe(px(img, int(dest.x()), int(dest.y()))));
+            QVERIFY2(px(img, int(dest.x()), int(dest.y())).a > 240,
+                describe(px(img, int(dest.x()), int(dest.y()))));
             QVERIFY(px(img, 135, 90).a < 15 || std::abs(dest.x() - 160) > 1); // not left in place
         }
         QVERIFY(differing(at0[0], at0[1], 12) < 250);
         int worst = 0;
         const int bad = differing(at10[0], at10[1], 14, &worst);
-        QVERIFY2(bad < 300, qPrintable(QStringLiteral("%1 pixels differ, worst %2").arg(bad).arg(worst)));
+        QVERIFY2(bad < 300,
+            qPrintable(QStringLiteral("%1 pixels differ, worst %2").arg(bad).arg(worst)));
         // Stabilize inverts: the same on both renderers.
         q.statics[nodekeys::TrackMode] = trackmodes::Stabilize;
         const QVector<QImage> stab = nodeImages(compTimeline(c), tr, 10);
@@ -838,8 +943,10 @@ private slots:
         co::connect(c, tr, 0, c.mediaOutId, nodeports::Input);
         QCOMPARE(complinks::connectParam(c, tr, nodekeys::CenterX, {other, nodekeys::CenterX}),
             complinks::LinkError::None);
-        const QString id = modifiers::add(c.node(tr)->params, nodekeys::CenterY, ModifierKind::Expression);
-        modifiers::find(c.node(tr)->params, nodekeys::CenterY, id)->text = QStringLiteral("0.5 + time / 100");
+        const QString id
+            = modifiers::add(c.node(tr)->params, nodekeys::CenterY, ModifierKind::Expression);
+        modifiers::find(c.node(tr)->params, nodekeys::CenterY, id)->text
+            = QStringLiteral("0.5 + time / 100");
         const TimelineData tl = compTimeline(c);
         for (const int64_t frame : {int64_t(0), int64_t(20)}) {
             const QVector<QImage> imgs = nodeImages(tl, tr, frame);
@@ -848,12 +955,18 @@ private slots:
             const int cx = 160 + 64, cy = 90 - int(std::lround(frame * 1.8));
             for (const QImage& img : imgs) {
                 QVERIFY(!img.isNull());
-                QVERIFY2(px(img, cx, cy).a > 240, qPrintable(QStringLiteral("frame %1: %2").arg(frame).arg(describe(px(img, cx, cy)))));
+                QVERIFY2(px(img, cx, cy).a > 240,
+                    qPrintable(
+                        QStringLiteral("frame %1: %2").arg(frame).arg(describe(px(img, cx, cy)))));
                 QVERIFY(px(img, 160, 90).a < 15);
             }
             int worst = 0;
             const int bad = differing(imgs[0], imgs[1], 14, &worst);
-            QVERIFY2(bad < 300, qPrintable(QStringLiteral("frame %1: %2 pixels differ, worst %3").arg(frame).arg(bad).arg(worst)));
+            QVERIFY2(bad < 300,
+                qPrintable(QStringLiteral("frame %1: %2 pixels differ, worst %3")
+                               .arg(frame)
+                               .arg(bad)
+                               .arg(worst)));
         }
         // Without the link the box would stay at the middle: the link made the difference.
         c.node(tr)->params.values[nodekeys::CenterX].modifiers.clear();

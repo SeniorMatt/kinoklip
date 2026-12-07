@@ -632,6 +632,8 @@ inline const QString ReplaceMode = QStringLiteral("replaceMode"); ///< choice (r
 inline const QString ReplaceColor = QStringLiteral("replaceColor");
 inline const QString SolidInvert = QStringLiteral("solidInvert"); ///< bool
 inline const QString GarbageInvert = QStringLiteral("garbageInvert"); ///< bool
+inline const QString MatteCombine = QStringLiteral("matteCombine"); ///< Matte Control: choice (mattecombine::)
+inline const QString MatteCombineOp = QStringLiteral("matteCombineOp"); ///< choice (mattecombineops::)
 inline const QString ViewMode = QStringLiteral("viewMode"); ///< choice (viewmodes::)
 inline const QString UkRedLevel = QStringLiteral("ukRedLevel"); ///< Ultra Keyer difference levels
 inline const QString UkGreenLevel = QStringLiteral("ukGreenLevel");
@@ -819,6 +821,30 @@ inline const QString Gaussian = QStringLiteral("gaussian");
 /// Index in ids() (Gaussian for unknown values).
 [[nodiscard]] int index(const QString& id);
 } // namespace blurfilters
+
+/// Matte Control, Combine: which channel of the Foreground picture sets the alpha (choice order).
+namespace mattecombine {
+inline const QString None = QStringLiteral("none");
+inline const QString Red = QStringLiteral("red");
+inline const QString Green = QStringLiteral("green");
+inline const QString Blue = QStringLiteral("blue");
+inline const QString Alpha = QStringLiteral("alpha");
+inline const QString Luminance = QStringLiteral("luminance");
+[[nodiscard]] int index(const QString& id);
+} // namespace mattecombine
+
+/// Matte Control, Combine Op: how the combined channel meets the alpha of Input (choice order).
+namespace mattecombineops {
+inline const QString Copy = QStringLiteral("copy");
+inline const QString Add = QStringLiteral("add");
+inline const QString Subtract = QStringLiteral("subtract");
+inline const QString InvSubtract = QStringLiteral("invsubtract");
+inline const QString Maximum = QStringLiteral("maximum");
+inline const QString Minimum = QStringLiteral("minimum");
+inline const QString And = QStringLiteral("and");
+inline const QString Or = QStringLiteral("or");
+[[nodiscard]] int index(const QString& id);
+} // namespace mattecombineops
 
 /// Displace types.
 namespace displacetypes {
