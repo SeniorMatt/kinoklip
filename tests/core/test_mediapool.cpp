@@ -6,6 +6,8 @@
 #include "core/SelectionModel.h"
 
 #include <QSignalSpy>
+#include <QFile>
+#include <QTemporaryDir>
 #include <QTest>
 
 using namespace kk;
@@ -78,6 +80,49 @@ private slots:
         QVERIFY(r.importedIds.isEmpty());
         QCOMPARE(r.warnings.size(), 1);
         QVERIFY(pool.items().isEmpty());
+    }
+
+    void importsManyFilesInOrderWithOneProbePass()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        QStringList paths;
+        for (int i = 0; i < 12; ++i) {
+            const QString path = dir.filePath(QStringLiteral("s%1.srt").arg(i, 2, 10, QLatin1Char('0')));
+            QFile f(path);
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write("1\n00:00:01,000 --> 00:00:02,000\nHello\n");
+            paths.append(path);
+        }
+        // a missing file in the middle, a path given twice, and one more good file
+        paths.insert(5, dir.filePath(QStringLiteral("missing.srt")));
+        paths.append(paths.at(2));
+        MediaPool pool;
+        const ImportResult r = pool.importFiles(paths);
+        QCOMPARE(r.importedIds.size(), 12);
+        QCOMPARE(r.warnings.size(), 2); // the missing file and the repeated path
+        QVERIFY(r.warnings.at(0).contains(QStringLiteral("missing.srt")));
+        QVERIFY(r.warnings.at(1).contains(QStringLiteral("already in the media pool")));
+        for (int i = 0; i < 12; ++i)
+            QCOMPARE(pool.item(r.importedIds.at(i))->name, QStringLiteral("s%1.srt").arg(i, 2, 10, QLatin1Char('0')));
+        // the same files again: all duplicates, nothing probed or added
+        const ImportResult again = pool.importFiles(paths);
+        QVERIFY(again.importedIds.isEmpty());
+        QCOMPARE(again.warnings.size(), 14);
+        // prepareFiles keeps the order and reports progress
+        QStringList seenProgress;
+        qint64 last = -1;
+        const QList<PreparedMedia> prepared = MediaPool::prepareFiles(paths.mid(0, 4),
+            [&](qint64 done, qint64 total) {
+                Q_UNUSED(total);
+                last = done;
+                return true;
+            });
+        QCOMPARE(prepared.size(), 4);
+        QCOMPARE(last, qint64(4));
+        QVERIFY(prepared.at(1).item.path.endsWith(QStringLiteral("s01.srt")));
+        // cancelling returns nothing
+        QVERIFY(MediaPool::prepareFiles(paths, [](qint64, qint64) { return false; }).isEmpty());
     }
 
     void setStateEmitsReset()

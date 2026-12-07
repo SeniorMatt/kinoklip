@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // EditPage layout and panel visibility handling.
 #include "app/pages/EditPage.h"
+#include "core/StartupTrace.h"
 
 #include "app/AppInfo.h"
 #include "core/EditOps.h"
@@ -102,13 +103,21 @@ EditPage::EditPage(AppContext& ctx, QWidget* parent)
     , m_ctx(ctx)
 {
     m_mediaPool = new MediaPoolPanel(ctx);
+    startuptrace::mark("EditPage: m_mediaPool");
     m_effects = new EffectsLibraryPanel(ctx);
+    startuptrace::mark("EditPage: m_effects");
     m_editIndex = new EditIndexPanel(ctx);
+    startuptrace::mark("EditPage: m_editIndex");
     m_sourceViewer = new ViewerPanel(ViewerPanel::Mode::Source, ctx);
+    startuptrace::mark("EditPage: m_sourceViewer");
     m_timelineViewer = new ViewerPanel(ViewerPanel::Mode::Timeline, ctx);
+    startuptrace::mark("EditPage: m_timelineViewer");
     m_inspector = new InspectorPanel(ctx);
+    startuptrace::mark("EditPage: m_inspector");
     m_metadata = new MetadataPanel(ctx);
+    startuptrace::mark("EditPage: m_metadata");
     m_timeline = new TimelinePanel(ctx);
+    startuptrace::mark("EditPage: m_timeline");
     // A double-clicked transition goes onto the selected edit point, or with nothing selected
     // onto the edit nearest the playhead, like Ctrl+T (spec 13.18); selected clips keep the
     // library's own rule, except several selected clips of the transition's kind: it goes at
@@ -132,6 +141,7 @@ EditPage::EditPage(AppContext& ctx, QWidget* parent)
     });
     // Live Preview (spec 47): an entry under the pointer shows applied in the timeline viewer.
     auto* livePreview = new EffectsLivePreview(ctx, m_timelineViewer, this);
+    startuptrace::mark("EditPage: live preview");
     connect(m_effects, &EffectsLibraryPanel::livePreviewRequested, livePreview,
         &EffectsLivePreview::hover);
     connect(
@@ -139,10 +149,12 @@ EditPage::EditPage(AppContext& ctx, QWidget* parent)
     // The Edit page's Mixer panel: the Audio page's mixer strips (own controller and meter
     // ballistics; automation Write passes run only from the Audio page).
     auto* mixerController = new MixerController(ctx, this);
+    startuptrace::mark("EditPage: mixer controller");
     mixerController->setWritePassesEnabled(false);
     auto* meterModel = new MeterModel(this);
     meterModel->setEngine(ctx.playback);
     auto* mixerPanel = new MixerPanel(ctx, mixerController, meterModel);
+    startuptrace::mark("EditPage: mixer panel");
     m_mixer = mixerPanel;
     // A clicked strip shows its track's effects in the Inspector (spec 133).
     connect(mixerPanel, &MixerPanel::stripSelected, this, [this](const MixTarget& target) {
@@ -155,6 +167,7 @@ EditPage::EditPage(AppContext& ctx, QWidget* parent)
             m_inspector->inspectTrackEffect(target.id, effectId);
         });
     m_keyframes = new KeyframesPanel(ctx);
+    startuptrace::mark("EditPage: keyframes panel");
 
     m_leftColumn = makeSplitter(Qt::Vertical);
     m_leftColumn->addWidget(m_mediaPool);
@@ -191,6 +204,7 @@ EditPage::EditPage(AppContext& ctx, QWidget* parent)
     m_main->addWidget(m_bottomRow);
     m_main->setStretchFactor(1, 1);
     m_main->setSizes({topRowHeight(), bottomRowHeight()});
+    startuptrace::mark("EditPage: splitters");
 
     auto* layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
@@ -211,6 +225,7 @@ EditPage::EditPage(AppContext& ctx, QWidget* parent)
              PanelId::Inspector, PanelId::Keyframes})
         m_panels.value(id)->hide();
     updateColumns();
+    startuptrace::mark("EditPage: updateColumns");
 
     // The metadata panel follows the media pool selection (one item or batch editing).
     m_metadata->attach(m_mediaPool);
@@ -387,7 +402,9 @@ EditPage::EditPage(AppContext& ctx, QWidget* parent)
         });
     }
     updateViewerModeButtons();
+    startuptrace::mark("EditPage: viewer mode buttons");
     setupEditingAids();
+    startuptrace::mark("EditPage: editing aids");
 }
 
 QAction* EditPage::singleViewerAction() const

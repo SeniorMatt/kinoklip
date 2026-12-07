@@ -272,6 +272,7 @@ void PluginRegistry::reload()
 {
     m_loaded = true;
     m_plugins.clear();
+    m_cachingShaderText = true;
     scanDirectory(bundledDir(), PluginSource::Bundled);
     scanDirectory(userDir(), PluginSource::User);
     // The same id twice: the first (bundled) one wins, the other says why it is not used.
@@ -290,6 +291,8 @@ void PluginRegistry::reload()
     for (LoadedPlugin& p : m_plugins)
         p.enabled = storedEnabled(p);
     registerAll();
+    m_cachingShaderText = false;
+    m_shaderTextCache.clear();
     emit changed();
 }
 
@@ -319,15 +322,15 @@ void PluginRegistry::scanDirectory(const QString& dir, PluginSource source)
         p.problems = parsed.problems;
         if (parsed.ok) {
             p.manifest = parsed.manifest;
-            checkFiles(p.dir, p.manifest, &p.problems);
+            checkFiles(p.dir, p.manifest, &p.problems, m_cachingShaderText ? &m_shaderTextCache : nullptr);
         }
         p.valid = parsed.ok && p.problems.isEmpty();
         m_plugins.append(p);
     }
 }
 
-void PluginRegistry::checkFiles(
-    const QString& dir, const PluginManifest& manifest, QVector<Problem>* problems)
+void PluginRegistry::checkFiles(const QString& dir, const PluginManifest& manifest,
+    QVector<Problem>* problems, QHash<QString, QString>* shaderTexts)
 {
     const auto check = [&](const QString& path, const QString& file, bool json, bool shader) {
         const QString full = dir + QLatin1Char('/') + file;
@@ -342,6 +345,8 @@ void PluginRegistry::checkFiles(
             problems->append({file, why, 0});
             return;
         }
+        if (shader && shaderTexts)
+            shaderTexts->insert(full, text);
         if (json) {
             QJsonParseError err;
             const QJsonDocument doc = QJsonDocument::fromJson(text.toUtf8(), &err);
@@ -396,8 +401,13 @@ void PluginRegistry::registerAll()
                   const QVector<PluginParam>& params, double padding) {
                   QString text;
                   QString why;
-                  if (!readTextFile(p.dir + QLatin1Char('/') + file, kMaxShaderBytes, &text, &why))
+                  const QString full = p.dir + QLatin1Char('/') + file;
+                  if (const auto cached = m_shaderTextCache.constFind(full);
+                      cached != m_shaderTextCache.constEnd()) {
+                      text = *cached;
+                  } else if (!readTextFile(full, kMaxShaderBytes, &text, &why)) {
                       return false;
+                  }
                   auto spec = std::make_shared<PluginShaderSpec>();
                   spec->fullId = fullId;
                   spec->pluginId = p.manifest.id;

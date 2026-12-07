@@ -571,6 +571,7 @@ MixerStrip::MixerStrip(
         m_arm = toggleButton(tr("R"), tr("Record arm (voice-over)"), StripButton::Look::Plate,
             schemeColors().negative);
         m_arm->setContextMenuPolicy(Qt::CustomContextMenu);
+        m_arm->installEventFilter(this); // the tooltip text is made when it is shown
         if (VoiceOverController* vo = m_controller->voiceOver()) {
             connect(m_arm, &QToolButton::clicked, this, [this, vo] {
                 vo->toggleArm(m_target.id);
@@ -829,7 +830,10 @@ void MixerStrip::refresh(int64_t frame)
                 textfit::setElidedText(m_inputName, armed ? vo->inputName(t->id) : tr("No Input"),
                     tr("Input: the microphone the track records from while it is armed (R)"));
             m_arm->setChecked(armed);
-            m_arm->setToolTip(voiceOverArmTooltip(vo, t->id));
+            // The full text asks the system for its microphones, which loads Qt Multimedia
+            // (half a second at start-up): it is made when the tooltip is about to show
+            // (eventFilter), not at every refresh.
+            m_arm->setToolTip(tr("Record arm (voice-over)"));
             if (m_inputLevel)
                 m_inputLevel->setVisible(armed);
         }
@@ -1100,6 +1104,11 @@ void MixerStrip::dropEvent(QDropEvent* event)
 
 bool MixerStrip::eventFilter(QObject* watched, QEvent* event)
 {
+    if (watched == m_arm && event->type() == QEvent::ToolTip) {
+        if (const VoiceOverController* vo = m_controller->voiceOver(); vo && !m_target.isBus())
+            m_arm->setToolTip(voiceOverArmTooltip(vo, m_target.id));
+        return false;
+    }
     if (event->type() == QEvent::MouseButtonDblClick && watched != m_name) {
         const QVariant id = watched->property("kkEffectId");
         if (id.isValid() && static_cast<QMouseEvent*>(event)->button() == Qt::LeftButton) {

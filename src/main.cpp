@@ -3,6 +3,7 @@
 #include "app/AppInfo.h"
 #include "core/StartupTrace.h"
 #include "app/CliRunner.h"
+#include "app/FirstPaint.h"
 #include "app/CommandLine.h"
 #include "app/GraphicsCheck.h"
 #include "app/MainWindow.h"
@@ -58,12 +59,45 @@
 #include <QSslSocket>
 #include <QSurfaceFormat>
 #include <QTemporaryDir>
+#include <QElapsedTimer>
 #include <QTimer>
+#include <QWindow>
 
 #include <cstdio>
+#include <functional>
 #include <memory>
 
 namespace {
+
+/// With KK_STARTUP_TRACE=1: an application that reports every event handler that takes 8 ms or
+/// more while the program starts (receiver class, event type, milliseconds), nested ones included
+/// (indented by depth). Finds what keeps the first frame waiting.
+class TracedApplication final : public QApplication
+{
+public:
+    using QApplication::QApplication;
+    bool notify(QObject* receiver, QEvent* event) override
+    {
+        if (m_depth > 6 || !kk::startuptrace::enabled())
+            return QApplication::notify(receiver, event);
+        QElapsedTimer timer;
+        timer.start();
+        ++m_depth;
+        const QEvent::Type type = event->type();
+        const bool result = QApplication::notify(receiver, event);
+        --m_depth;
+        const double ms = double(timer.nsecsElapsed()) / 1e6;
+        if (ms >= 8.0 && type != QEvent::Timer) {
+            std::fprintf(stderr, "[slow] %*s%.1f ms  event %d on %s \"%s\"\n", m_depth * 2, "", ms,
+                int(type), receiver ? receiver->metaObject()->className() : "-",
+                receiver ? qPrintable(receiver->objectName()) : "");
+        }
+        return result;
+    }
+
+private:
+    int m_depth = 0;
+};
 
 /// Must run before QApplication exists. The compositor and viewers render with OpenGL 3.3 core;
 /// sharing contexts lets the render thread's textures be shown by the viewer widgets without
@@ -349,7 +383,10 @@ int main(int argc, char** argv)
     applyUiScale();
     configureOpenGL();
     kk::theme::initBeforeApplication(); // bundled Breeze icons; must precede QApplication
-    QApplication app(argc, argv);
+    std::unique_ptr<QApplication> appOwner = kk::startuptrace::enabled()
+        ? std::make_unique<TracedApplication>(argc, argv)
+        : std::make_unique<QApplication>(argc, argv);
+    QApplication& app = *appOwner;
     kk::startuptrace::mark("QApplication created");
     chooseOpenGLApi(); // needs a platform: after QApplication, before any viewer or compositor
     kk::liveresize::adjustSwapInterval(); // needs the platform name: after QApplication
@@ -370,13 +407,6 @@ int main(int argc, char** argv)
     }
     kk::EditBehaviour::migrateSettings();
     kk::startuptrace::mark("settings migrated");
-    kk::plugins::PluginRegistry::instance().load(); // before any project loads
-    // OpenFX, LV2 and CLAP bundles: the cache is read now, new or changed bundles are probed in the
-    // background (up to three at once) and the effects library updates when they are done
-    kk::plugins::OfxRegistry::instance().loadAsync();
-    kk::plugins::AudioPluginRegistry::instance().loadAsync();
-    kk::startuptrace::mark("plugin registries loaded");
-
     kk::CommandLineOptions options;
     QString error;
     if (!kk::parseCommandLine(QCoreApplication::arguments(), options, &error)) {
@@ -386,6 +416,20 @@ int main(int argc, char** argv)
     // Before any widget exists: --lang, KK_LANG, the Preferences choice, the desktop language.
     kk::i18n::install(options.language);
     kk::startuptrace::mark("i18n installed");
+    // Scripts and presets, OpenFX, LV2 and CLAP bundles (the OpenFX / audio caches are read now,
+    // new or changed bundles are probed in the background and the effects library updates when
+    // they are done). Before any project loads. The windows load them after their first paint
+    // (the libraries and menus follow the registries' changed signals); the commands that
+    // render or draw need them at once.
+    const auto loadPlugins = [] {
+        kk::plugins::PluginRegistry::instance().load();
+        kk::startuptrace::mark("plugin registry (scripts, presets) loaded");
+        kk::plugins::OfxRegistry::instance().loadAsync();
+        kk::plugins::AudioPluginRegistry::instance().loadAsync();
+        kk::startuptrace::mark("plugin registries loaded");
+    };
+    if (!options.isInteractive())
+        loadPlugins();
     if (options.isRender())
         return kk::runRender(options.renderProject, options.renderOutput, options.renderPreset);
     if (options.isRenderFrame())
@@ -413,8 +457,11 @@ int main(int argc, char** argv)
     kk::registerPluginsPage(settingsPages); // Preferences > Plugins
     // Program playback: owns the compositor (render thread + GL context) shared by every
     // viewer, follows the project's timeline and media pool.
+    kk::startuptrace::mark("settings pages done");
     kk::applyStartupPreferences(); // before the compositor exists (GPU processing mode)
+    kk::startuptrace::mark("startup preferences applied");
     kk::PlaybackEngine playback;
+    kk::startuptrace::mark("playback engine constructed");
     playback.setBehaviour(kk::PlaybackBehaviour::fromSettings());
     playback.setMediaPool(project.mediaPool());
     playback.setTimeline(project.timeline());
@@ -448,7 +495,9 @@ int main(int argc, char** argv)
     kk::PowerBins powerBins(qEnvironmentVariable("KK_POWER_BINS"));
     ctx.powerBins = &powerBins;
     // Proxy / optimized media and render cache (sets ctx.media; before any panel exists).
+    kk::startuptrace::mark("power bins done");
     kk::MediaManagement mediaManagement(ctx);
+    kk::startuptrace::mark("media management done");
     // Voice-over recording (arm buttons, Record, input level); sets ctx.voiceOver.
     kk::VoiceOverController voiceOver(ctx);
     kk::startuptrace::mark("app context ready (playback engine, media management)");
@@ -499,32 +548,38 @@ int main(int argc, char** argv)
     kk::media::warmUpHwDecoding();
     window.showRestored();
     kk::startuptrace::mark("window shown (show() returned)");
-    window.buildRemainingPagesSoon();
     QTimer::singleShot(0, &window, [] { kk::startuptrace::mark("event loop idle (first iteration)"); });
     // The project given on the command line (openFile() first offers its autosave if a crash
     // left one), otherwise crash recovery of any project. Without either, the Project Manager (or,
     // by preference, the last project). Offscreen runs (CI, scripted checks) never get the Project
     // Manager: nobody could close it.
-    kk::ProjectController* projects = window.projectController();
-    // First start (or the first after an update that adds questions): the welcome window opens
-    // over the editor; the Project Manager waits until it is closed.
-    kk::WelcomeDialog* welcome = nullptr;
-    if (kk::WelcomeDialog::wantedAtStartup(options.noWelcome, QGuiApplication::platformName()))
-        welcome = window.showWelcome();
-    if (!options.projectFile.isEmpty()) {
-        projects->openFile(options.projectFile, false); // offers that project's autosave
-    } else if (projects->offerRecovery()) {
-        // restored: that project is open
-    } else if (!kk::prefs::startupShowsProjectManager()) {
-        projects->openLastProject();
-    } else if (QGuiApplication::platformName() != QLatin1String("offscreen")) {
-        if (welcome) {
-            QObject::connect(welcome, &QDialog::finished, projects,
-                [projects] { projects->showProjectManager(); });
-        } else {
-            projects->showProjectManager();
+    // Everything that is not the first frame waits until the window has painted once: the other
+    // pages, the project (the last one, a recovery offer, the Project Manager) and the welcome
+    // window. A project that opens or a dialog that appears first would keep the window blank.
+    kk::runAfterFirstPaint(&window, [&window, &options, loadPlugins] {
+        loadPlugins();
+        window.buildRemainingPagesSoon();
+        kk::ProjectController* projects = window.projectController();
+        // First start (or the first after an update that adds questions): the welcome window opens
+        // over the editor; the Project Manager waits until it is closed.
+        kk::WelcomeDialog* welcome = nullptr;
+        if (kk::WelcomeDialog::wantedAtStartup(options.noWelcome, QGuiApplication::platformName()))
+            welcome = window.showWelcome();
+        if (!options.projectFile.isEmpty()) {
+            projects->openFile(options.projectFile, false); // offers that project's autosave
+        } else if (projects->offerRecovery()) {
+            // restored: that project is open
+        } else if (!kk::prefs::startupShowsProjectManager()) {
+            projects->openLastProject();
+        } else if (QGuiApplication::platformName() != QLatin1String("offscreen")) {
+            if (welcome) {
+                QObject::connect(welcome, &QDialog::finished, projects,
+                    [projects] { projects->showProjectManager(); });
+            } else {
+                projects->showProjectManager();
+            }
         }
-    }
+    });
     // A render that started and never finished: the kernel most likely killed the program.
     if (const QString killed = kk::memguard::takeInterruptedRender(); !killed.isEmpty()) {
         qWarning().noquote() << "the last render was interrupted:" << killed;

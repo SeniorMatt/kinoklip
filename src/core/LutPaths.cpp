@@ -11,6 +11,32 @@ namespace {
 
 constexpr const char* kKeys[] = {"lut", "inputLut"};
 
+/// True if anything in @p value has a non-empty text under a LUT key. Most projects have none,
+/// and then the whole document need not be copied (a 20 MB project took 400 ms to copy).
+bool hasLutPath(const QJsonValue& value)
+{
+    if (value.isObject()) {
+        const QJsonObject object = value.toObject();
+        for (auto it = object.constBegin(); it != object.constEnd(); ++it) {
+            const QJsonValue v = it.value();
+            if (v.isString()) {
+                if (!v.toString().isEmpty()
+                    && (it.key() == QLatin1String(kKeys[0]) || it.key() == QLatin1String(kKeys[1])))
+                    return true;
+            } else if ((v.isObject() || v.isArray()) && hasLutPath(v)) {
+                return true;
+            }
+        }
+    } else if (value.isArray()) {
+        const QJsonArray array = value.toArray();
+        for (const QJsonValue& v : array) {
+            if ((v.isObject() || v.isArray()) && hasLutPath(v))
+                return true;
+        }
+    }
+    return false;
+}
+
 QJsonValue encode(const QJsonValue& value, const QDir& dir);
 QJsonValue decode(const QJsonValue& value, const QDir& dir);
 
@@ -81,11 +107,15 @@ QJsonValue decode(const QJsonValue& value, const QDir& dir)
 
 QJsonObject addRelative(const QJsonObject& root, const QDir& projectDir)
 {
+    if (!hasLutPath(root))
+        return root;
     return encodeObject(root, projectDir);
 }
 
 QJsonObject resolve(const QJsonObject& root, const QDir& projectDir)
 {
+    if (!hasLutPath(root))
+        return root;
     return decodeObject(root, projectDir);
 }
 

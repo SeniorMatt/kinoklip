@@ -36,6 +36,11 @@ struct CommandLineOptions
     [[nodiscard]] bool isRenderFrame() const { return !renderFrameProject.isEmpty(); }
     [[nodiscard]] bool isMenuReference() const { return !menuReferenceFile.isEmpty(); }
     [[nodiscard]] bool isRender() const { return !renderProject.isEmpty(); }
+    /// True for a normal start (a window), false for the modes that run one job and exit.
+    [[nodiscard]] bool isInteractive() const
+    {
+        return !isScreenshot() && !isRenderFrame() && !isMenuReference() && !isRender();
+    }
 };
 
 /// Parses @p arguments (including argv[0]). Handles --help/--version itself (prints and exits).

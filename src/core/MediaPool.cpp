@@ -10,7 +10,9 @@
 #include <QDirIterator>
 #include <QFileInfo>
 #include <QSet>
+#include <QThreadPool>
 #include <QUuid>
+#include <QtConcurrent>
 
 #include <algorithm>
 
@@ -185,19 +187,80 @@ qint64 MediaPool::modifiedMsOf(const QString& path)
     return fileModifiedMs(path);
 }
 
+QList<PreparedMedia> MediaPool::prepareFiles(
+    const QStringList& absolutePaths, const std::function<bool(qint64, qint64)>& progress)
+{
+    const qint64 total = absolutePaths.size();
+    QList<PreparedMedia> out;
+    out.reserve(total);
+    if (total <= 1) {
+        for (qint64 i = 0; i < total; ++i) {
+            if (progress && !progress(i, total))
+                return {};
+            out.append(prepareFile(absolutePaths.at(i)));
+        }
+        if (progress)
+            progress(total, total);
+        return out;
+    }
+    static QThreadPool pool; // probes only; never the global pool the GUI work uses
+    pool.setMaxThreadCount(std::clamp(QThread::idealThreadCount() / 2, 2, 4));
+    QList<QFuture<PreparedMedia>> futures;
+    futures.reserve(total);
+    for (const QString& path : absolutePaths)
+        futures.append(QtConcurrent::run(&pool, &MediaPool::prepareFile, path));
+    for (qint64 i = 0; i < total; ++i) {
+        if (progress && !progress(i, total)) {
+            for (QFuture<PreparedMedia>& f : futures)
+                f.cancel();
+            for (QFuture<PreparedMedia>& f : futures)
+                f.waitForFinished(); // the probes already running end first
+            return {};
+        }
+        futures[i].waitForFinished();
+        out.append(futures[i].result());
+    }
+    if (progress)
+        progress(total, total);
+    return out;
+}
+
 ImportResult MediaPool::importFiles(const QStringList& paths, const QString& binId)
 {
     ImportResult result;
     const QString targetBin = binId.isEmpty() || bin(binId) ? binId : QString();
+    // The files that are not in the pool yet are probed together, then added in the given order
+    // (a path twice in the list is the second one's duplicate, as before).
+    QSet<QString> known;
+    known.reserve(m_state.items.size() + paths.size());
+    for (const MediaItem& m : std::as_const(m_state.items))
+        known.insert(m.path);
+    QStringList toProbe;
     for (const QString& path : paths) {
         const QString absolute = QFileInfo(path).absoluteFilePath();
-        const bool duplicate = std::any_of(m_state.items.cbegin(), m_state.items.cend(),
-            [&](const MediaItem& m) { return m.path == absolute; });
-        if (duplicate) {
+        if (!known.contains(absolute))
+            toProbe.append(absolute);
+        known.insert(absolute);
+    }
+    QList<PreparedMedia> probed = prepareFiles(toProbe);
+    qsizetype next = 0;
+    QSet<QString> inPoolNow;
+    inPoolNow.reserve(m_state.items.size() + paths.size());
+    for (const MediaItem& m : std::as_const(m_state.items))
+        inPoolNow.insert(m.path);
+    for (const QString& path : paths) {
+        const QString absolute = QFileInfo(path).absoluteFilePath();
+        // In the pool before this call, or added earlier by this one (an item whose probe
+        // failed is not in the pool, and a second copy of it fails again, as it used to).
+        if (inPoolNow.contains(absolute)) {
             result.warnings.append(tr("%1: already in the media pool").arg(absolute));
             continue;
         }
-        PreparedMedia prepared = prepareFile(absolute);
+        PreparedMedia prepared;
+        if (next < toProbe.size() && toProbe.at(next) == absolute)
+            prepared = std::move(probed[next++]);
+        else
+            prepared = prepareFile(absolute); // a repeat of a file whose probe failed
         if (!prepared.ok) {
             result.warnings.append(tr("%1: %2").arg(absolute, prepared.error));
             continue;
@@ -205,6 +268,7 @@ ImportResult MediaPool::importFiles(const QStringList& paths, const QString& bin
         prepared.item.binId = targetBin;
         if (!prepared.note.isEmpty())
             result.notes.append(tr("%1: %2").arg(absolute, prepared.note));
+        inPoolNow.insert(prepared.item.path);
         result.importedIds.append(addItem(std::move(prepared.item)));
     }
     return result;

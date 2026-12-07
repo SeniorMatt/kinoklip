@@ -168,15 +168,19 @@ FolderImportResult importMediaFolders(AppContext& ctx, const QStringList& folder
                 result.skippedLinks += scanned.skippedLinks;
                 flatten(scanned.root, -1, flat, files, seen, inPool, &result.duplicates);
             }
-            const qint64 total = qint64(files.size());
-            for (qsizetype i = 0; i < qsizetype(files.size()); ++i) {
-                if (!progress(i, total)) {
-                    scanCancelled = true;
-                    return;
-                }
-                files[size_t(i)].prepared = MediaPool::prepareFile(files[size_t(i)].path);
+            QStringList paths;
+            paths.reserve(qsizetype(files.size()));
+            for (const Candidate& c : files)
+                paths.append(c.path);
+            // Several files are probed at once; the results come back in the order of the list.
+            const QList<PreparedMedia> prepared = MediaPool::prepareFiles(
+                paths, [&](qint64 done, qint64 total) { return progress(done, total); });
+            if (prepared.size() != qsizetype(files.size())) {
+                scanCancelled = true; // cancelled in prepareFiles
+                return;
             }
-            progress(total, total);
+            for (qsizetype i = 0; i < prepared.size(); ++i)
+                files[size_t(i)].prepared = prepared.at(i);
         });
     if (!finished || scanCancelled) {
         result = {};

@@ -44,6 +44,26 @@ private slots:
         QVERIFY(!out.contains(QStringLiteral("otherRelative")));
     }
 
+    void documentWithoutLutIsReturnedUnchanged()
+    {
+        // The common case: nothing to rewrite, so the document is not copied (a 20 MB project
+        // took 400 ms to copy on every open).
+        const QJsonObject in {{QStringLiteral("clips"),
+                                  QJsonArray {QJsonObject {{QStringLiteral("name"), QStringLiteral("a")},
+                                      {QStringLiteral("lut"), QString()}}}},
+            {QStringLiteral("path"), QStringLiteral("/x/y.cube")}};
+        const QDir dir(QStringLiteral("/proj/a"));
+        QCOMPARE(lutpaths::resolve(in, dir), in);
+        QCOMPARE(lutpaths::addRelative(in, dir), in);
+        // A relative LUT path in a nested array still gets its folder.
+        const QJsonObject with {{QStringLiteral("a"),
+            QJsonArray {QJsonArray {QJsonObject {{QStringLiteral("inputLut"), QStringLiteral("l.cube")}}}}}};
+        const QJsonObject out = lutpaths::resolve(with, dir);
+        QCOMPARE(out.value(QStringLiteral("a")).toArray()[0].toArray()[0].toObject()
+                     .value(QStringLiteral("inputLut")).toString(),
+            QStringLiteral("/proj/a/l.cube"));
+    }
+
     void projectMovesWithItsLuts()
     {
         QTemporaryDir dir;
