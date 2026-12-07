@@ -335,6 +335,41 @@ private Q_SLOTS:
             QVERIFY(!qsvRuntimePresent());
         }
     }
+
+    void exportOrderTriesNvdecFirst()
+    {
+        const QList<HwAccelMode> playback = detail::hwCandidates(HwAccelMode::Auto);
+        const QList<HwAccelMode> exporting = detail::hwCandidates(HwAccelMode::Auto, true);
+        QCOMPARE(exporting.size(), playback.size());
+        QCOMPARE(exporting.first(), HwAccelMode::Cuda);
+        // Same backends, only the order changes; an explicit choice and Off are not touched.
+        for (HwAccelMode mode : playback)
+            QVERIFY(exporting.contains(mode));
+        QCOMPARE(detail::hwCandidates(HwAccelMode::Vaapi, true),
+            QList<HwAccelMode> {HwAccelMode::Vaapi});
+        QVERIFY(detail::hwCandidates(HwAccelMode::Off, true).isEmpty());
+    }
+
+    void exportDecodeGivesTheSameFrames()
+    {
+        // The export decoder (NVDEC first when there is one, every core in software) returns
+        // the frames the playback decoder does, byte for byte.
+        VideoDecoder decoder;
+        decoder.setExportDecode(true);
+        QVERIFY(decoder.open(test::fixture("h264_25fps.mp4")));
+        for (int k = 0; k < kFrames; ++k) {
+            const auto frame = decoder.decodeFrame(frameTimeUs(k));
+            QVERIFY2(frame, qPrintable(QStringLiteral("frame %1 lost").arg(k)));
+            QVERIFY2(lumaHash(frame) == m_reference[k],
+                qPrintable(QStringLiteral("frame %1 differs from software").arg(k)));
+        }
+        VideoDecoder software;
+        software.setHwAccel(HwAccelMode::Off);
+        software.setExportDecode(true);
+        QVERIFY(software.open(test::fixture("h264_25fps.mp4")));
+        QCOMPARE(software.activeHwAccel(), HwAccelMode::Off);
+        QVERIFY(lumaHash(software.decodeFrame(frameTimeUs(7))) == m_reference[7]);
+    }
 };
 
 QTEST_GUILESS_MAIN(TestHwDecode)

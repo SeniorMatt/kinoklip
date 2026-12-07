@@ -154,6 +154,8 @@ public:
     {
         m_zeroCopyGate = std::move(gate);
     }
+    /// Decoders opened from now on decode for an export (VideoDecoder::setExportDecode()).
+    void setExportDecode(bool enabled) { m_exportDecode = enabled; }
     /// Decoders idle longer than this are closed by collectIdle(). Default 10 s.
     void setIdleCloseMs(qint64 ms) { m_idleCloseMs = ms; }
 
@@ -242,6 +244,7 @@ private:
     qint64 m_idleCloseMs = 10000; ///< shorter below 8 GB: see the constructor
     CloseHook m_closeHook;
     std::shared_ptr<const std::atomic<bool>> m_zeroCopyGate;
+    bool m_exportDecode = false;
 };
 
 } // namespace kk::render

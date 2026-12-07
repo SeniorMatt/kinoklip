@@ -176,6 +176,7 @@ struct Compositor::Impl
                 job.promise.set_value(std::move(skipped));
                 continue;
             }
+            backend->decoders().setExportDecode(job.request.exportDecode);
             if (job.request.prepare) {
                 prepareDecoders(job);
                 job.promise.set_value(std::make_shared<RenderedFrame>());

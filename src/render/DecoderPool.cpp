@@ -27,8 +27,9 @@ std::atomic<int> s_readAheadFrames {DecoderPool::kReadAheadFrames};
 
 /// open() plus the test hook's delay.
 bool openDecoder(media::VideoDecoder& decoder, const QString& path, QString* error,
-    const std::shared_ptr<const std::atomic<bool>>& zeroCopyGate)
+    const std::shared_ptr<const std::atomic<bool>>& zeroCopyGate, bool exportDecode)
 {
+    decoder.setExportDecode(exportDecode);
     if (zeroCopyGate) {
         decoder.setZeroCopyGate(zeroCopyGate);
         decoder.setZeroCopy(true); // before open(): the surface pool is sized for it
@@ -171,7 +172,7 @@ DecoderPool::Entry* DecoderPool::acquire(const QString& path, int64_t timeUs)
         auto entry = std::make_unique<Entry>();
         entry->decoder = std::make_unique<media::VideoDecoder>();
         QString error;
-        if (!openDecoder(*entry->decoder, path, &error, m_zeroCopyGate)) {
+        if (!openDecoder(*entry->decoder, path, &error, m_zeroCopyGate, m_exportDecode)) {
             if (failed == m_failedAtMs.constEnd())
                 qCWarning(lcRender) << "cannot open" << path << ":" << error;
             m_failedAtMs.insert(path, now);
@@ -396,12 +397,12 @@ void DecoderPool::startPreparation(const Wish& wish, qint64 now)
     AtomicStats* stats = &m_stats;
     m_prepareThreads->start(
         [decoder, path = wish.path, timeUs = wish.timeUs, reuse, reservation, done, stats,
-            gate = m_zeroCopyGate] {
+            gate = m_zeroCopyGate, exportDecode = m_exportDecode] {
             const std::function<bool()> stop = [&reservation] { return reservation->stale(); };
             QElapsedTimer timer;
             timer.start();
             QString error;
-            if (!stop() && (reuse || openDecoder(*decoder, path, &error, gate)) && !stop()
+            if (!stop() && (reuse || openDecoder(*decoder, path, &error, gate, exportDecode)) && !stop()
                 && decoder->prepareFrame(
                     timeUs, stop, s_readAheadFrames.load(std::memory_order_relaxed))) {
                 stats->ready.fetch_add(1, std::memory_order_relaxed);

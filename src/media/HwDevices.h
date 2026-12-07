@@ -21,7 +21,10 @@ struct HwDecodeState
 };
 
 /// Hardware backends to try for `mode`, best first (Auto → platform order; Off → none).
-QList<HwAccelMode> hwCandidates(HwAccelMode mode);
+/// @p exportOrder: Auto puts CUDA/NVDEC first. An export wants the fastest download into system
+/// memory, and NVDEC's is several times faster than VAAPI's on a hybrid Intel + NVIDIA laptop
+/// (the picture is shown by the display GPU in playback, which favours VAAPI zero-copy).
+QList<HwAccelMode> hwCandidates(HwAccelMode mode, bool exportOrder = false);
 
 /// The hardware surface pixel format `codec` produces with backend `mode`, or
 /// AV_PIX_FMT_NONE when FFmpeg has no such hwaccel for this codec.
