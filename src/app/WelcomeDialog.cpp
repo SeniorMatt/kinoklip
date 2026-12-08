@@ -523,8 +523,11 @@ QWidget* WelcomeDialog::timelinePage()
     m_wheel->addItem(tr("Resolve (Alt zooms, Ctrl scrolls time, Shift track height)"),
         int(WheelScheme::Resolve));
     m_wheel->addItem(tr("Classic (Ctrl zooms, Shift scrolls time)"), int(WheelScheme::Classic));
+    m_wheel->addItem(
+        tr("Zoom (wheel zooms, Ctrl scrolls time, Alt scrolls tracks)"), int(WheelScheme::Zoom));
     itemTip(m_wheel, 0, tr("The wheel as in DaVinci Resolve."));
     itemTip(m_wheel, 1, tr("The wheel as in most other editors."));
+    itemTip(m_wheel, 2, tr("The wheel alone zooms the timeline."));
     m_wheel->setCurrentIndex(std::max(0, m_wheel->findData(int(edit.wheelScheme))));
     rows << addRow(form, tr("Mouse wheel"), m_wheel,
         tr("What the mouse wheel does on the timeline, alone and with Alt, Ctrl or Shift. "

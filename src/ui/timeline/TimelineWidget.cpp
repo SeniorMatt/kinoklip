@@ -572,6 +572,24 @@ void TimelineWidget::wheelEvent(QWheelEvent* event)
         event->accept();
         return;
     }
+    if (behaviour.wheelScheme == WheelScheme::Zoom) {
+        // The plain wheel zooms time; Alt scrolls the tracks (Qt may turn it into a horizontal
+        // delta: use whichever is set), Ctrl scrolls time.
+        if (mods & Qt::AltModifier) {
+            v->setValue(v->value() - anyDelta / 2);
+        } else if (mods & Qt::ShiftModifier) {
+            setTrackHeightScaleAt(
+                m_layout.heightScale()
+                    * std::pow(kWheelHeightPerDegree, std::clamp<double>(anyDelta, -kWheelMaxDelta, kWheelMaxDelta)),
+                event->position().y());
+        } else if (mods & Qt::ControlModifier) {
+            h->setValue(h->value() - int(std::lround(anyDelta * timeStep)));
+        } else {
+            wheelZoom();
+        }
+        event->accept();
+        return;
+    }
     if (mods & Qt::ControlModifier) {
         wheelZoom();
         event->accept();

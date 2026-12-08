@@ -718,6 +718,28 @@ private slots:
         QSettings().remove(QStringLiteral("edit"));
     }
 
+    // #39: the "Zoom" wheel scheme zooms with the plain wheel (no Alt / Ctrl); Alt scrolls tracks
+    void zoomWheelSchemeZoomsWithThePlainWheel()
+    {
+        View v;
+        v.put(kV1, solidClip(0, 5000));
+        v.w.zoomToFit();
+        const double fit = v.w.pixelsPerFrame();
+        const QPoint pos(700, 200);
+        auto wheel = [&](Qt::KeyboardModifiers mods) {
+            QWheelEvent e(pos, v.vp()->mapToGlobal(pos), {}, QPoint(0, 240), Qt::NoButton, mods,
+                Qt::NoScrollPhase, false);
+            QCoreApplication::sendEvent(v.vp(), &e);
+        };
+        EditBehaviour::setWheelScheme(WheelScheme::Resolve);
+        wheel({});
+        QCOMPARE(v.w.pixelsPerFrame(), fit); // default: the plain wheel does not zoom
+        EditBehaviour::setWheelScheme(WheelScheme::Zoom);
+        wheel({});
+        QVERIFY(v.w.pixelsPerFrame() > fit);
+        QSettings().remove(QStringLiteral("edit"));
+    }
+
     void followPlayheadPageScrolls()
     {
         View v;
