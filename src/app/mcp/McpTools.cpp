@@ -45,7 +45,9 @@ QJsonObject propertySchema(const ParamSpec& p)
         o.insert(key("items"), QJsonObject {{key("type"), key("string")}});
         break;
     case ParamType::Json:
-        // Any JSON value (an array of steps): no type restriction, the description says what.
+        // The JSON parameters are lists of objects (batch.run steps): an array of objects.
+        o.insert(key("type"), key("array"));
+        o.insert(key("items"), QJsonObject {{key("type"), key("object")}});
         break;
     }
     if (!p.choices.isEmpty())
