@@ -164,7 +164,7 @@ PAGES = ("media", "cut", "edit", "compositing", "color", "audio", "deliver")
 PAGES_HOLD_MS = 1800
 
 
-def store_cycle(shots: list, out: Path, hold_ms: int = GIF_HOLD_MS) -> None:
+def store_cycle(shots: list, out: Path, hold_ms: int = GIF_HOLD_MS, line: bool = True) -> None:
     """An endless GIF that holds each shot, then wipes to the next one along a moving diagonal
     (eased in and out, with the same grey line as themes.png). One palette for every frame, so
     the parts that don't move don't flicker."""
@@ -194,7 +194,9 @@ def store_cycle(shots: list, out: Path, hold_ms: int = GIF_HOLD_MS) -> None:
             mask = Image.new("L", (w, h), 0)
             ImageDraw.Draw(mask).polygon([(0, 0), (top, 0), (bottom, h), (0, h)], fill=255)
             frame = Image.composite(nxt, image, mask)
-            ImageDraw.Draw(frame).line([(top, 0), (bottom, h)], fill=(128, 128, 128), width=3)
+            if line:
+                ImageDraw.Draw(frame).line([(top, 0), (bottom, h)], fill=(128, 128, 128),
+                                           width=3)
             frames.append(frame)
             durations.append(GIF_FRAME_MS)
     frames = [f.quantize(palette=palette, dither=Image.Dither.NONE) for f in frames]
@@ -291,7 +293,8 @@ def main() -> None:
                            args=LOOK)
         store(png, OUT / f"{name}.png")
     if not args.only:
-        store_cycle([raw / f"{name}.png" for name in PAGES], OUT / "pages.gif", PAGES_HOLD_MS)
+        store_cycle([raw / f"{name}.png" for name in PAGES], OUT / "pages.gif", PAGES_HOLD_MS,
+                    line=False)
     if not args.only or args.only == "themes":
         target, project, env = SHOTS["edit"]
         for name, (style, scheme, extra) in THEMES.items():
