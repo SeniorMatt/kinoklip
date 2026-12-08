@@ -230,6 +230,7 @@ bool GlRenderer::initialize(QString* why)
         return false;
     }
     m_comp.setShared([this](const QString& id) { return effectFor(id); }, &m_masks, &m_generators);
+    m_grade.setEffectLookup([this](const QString& id) { return effectFor(id); });
     m_fallbackTransition = m_transitions.value(QStringLiteral("cross_dissolve")).get();
 
     // Plane textures live with their decoder; delete them when the pool closes it.
@@ -902,7 +903,9 @@ PooledTarget GlRenderer::compositeTimeline(const FrameContext& fc)
         grademath::PictureGeometry g;
         g.width = fc.outSize.width();
         g.height = fc.outSize.height();
-        const PreparedGrade prepared = prepareGrade(fc.timeline->grade, fc.frame, g);
+        PreparedGrade prepared = prepareGrade(fc.timeline->grade, fc.frame, g);
+        prepared.effectScale = fc.outSize.width() / double(std::max(1, fc.timeline->width));
+        prepared.fps = fc.timeline->fps.isValid() ? fc.timeline->fps.toDouble() : 25.0;
         if (PooledTarget graded = m_grade.apply(*m_kit, *accumulator, prepared))
             accumulator = std::move(graded);
     }
@@ -1495,8 +1498,10 @@ void GlRenderer::drawClip(
         g.width = cw * layerScale;
         g.height = ch * layerScale;
         const bool withGrade = fc.grades && !clip.grade.isEmpty();
-        const PreparedGrade prepared = prepareClipGrade(
+        PreparedGrade prepared = prepareClipGrade(
             withGrade ? clip.grade : ClipGrade {}, clip.attributes, local, g);
+        prepared.effectScale = layerScale;
+        prepared.fps = fc.timeline->fps.isValid() ? fc.timeline->fps.toDouble() : 25.0;
         if (PooledTarget next = m_grade.apply(*m_kit, *layer, prepared))
             layer = std::move(next);
     }

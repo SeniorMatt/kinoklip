@@ -7,6 +7,7 @@
 #pragma once
 
 #include "core/ClipAttributes.h"
+#include "core/EffectInstance.h"
 #include "core/GradeMath.h"
 #include "render/CubeLut.h"
 
@@ -70,7 +71,11 @@ struct PreparedGradeNode
     /// The Blur palette of the node (radii in pixels of the prepared grid), applied after the
     /// colour corrections to the whole picture and then limited by the key like them.
     grademath::BlurValues blur;
-    bool blurs = false; ///< blur.active() and the node mix > 0
+    /// The node's enabled video effects (Color page Effects palette), run after the corrections
+    /// and the blur, then limited by the key like them.
+    std::vector<EffectInstance> effects;
+    /// A whole-picture stage runs: blur.active() or an effect, and the node mix > 0.
+    bool blurs = false;
     /// The qualifier's Matte Finesse in pixels of the prepared grid; `finesses` when the
     /// qualifier is on and cleans its matte (the key then needs whole-picture buffers).
     grademath::MatteFinesse finesse;
@@ -86,6 +91,11 @@ struct PreparedGrade
     int alpha = -1;
     /// True if rendering changes nothing (empty / disconnected grade, every node identity).
     bool identity = true;
+    /// What the node effects need (set by prepareGrade() / the renderer): the frame they are
+    /// drawn at, the layer pixels per timeline pixel, the timeline frame rate.
+    int64_t frame = 0;
+    double effectScale = 1.0;
+    double fps = 25.0;
 };
 
 /// Prepares @p grade at @p frame (clip-local for clip grades, timeline frame for the

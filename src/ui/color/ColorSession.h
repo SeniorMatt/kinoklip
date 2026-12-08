@@ -164,6 +164,14 @@ public:
     bool setWarp(quint64 nodeId, const GradeWarp& warp, const QString& label);
     /// Sets the LUT of node @p nodeId (0: selected; empty path removes it).
     bool setLut(quint64 nodeId, const QString& path);
+    /// Adds video effect @p effectType (an EffectRegistry id: an Effects Library entry or an
+    /// OpenFX / plugin effect) with its default values at the end of node @p nodeId's effects
+    /// (0: selected; an empty grade gets node 01). Returns the new effect's id, 0 when it
+    /// fails (unknown type, a mixer node, nothing open).
+    quint64 addEffect(quint64 nodeId, const QString& effectType);
+    /// Replaces the effects of node @p nodeId (0: selected) with @p effects, as one step labelled
+    /// @p label (inside a gesture: part of it). Used for removing, switching off and editing.
+    bool setEffects(quint64 nodeId, const QVector<EffectInstance>& effects, const QString& label);
     /// Color > Add / Remove Keyframe: keys every parameter of node @p nodeId (0: selected; an
     /// ungraded clip gets node 01) and of its windows at the current frame with its value
     /// there, as a Resolve corrector keyframe does; later edits at other frames then add keys

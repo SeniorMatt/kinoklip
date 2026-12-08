@@ -7,6 +7,7 @@
 #include "RenderTestUtil.h"
 #include "core/EffectRegistry.h"
 #include "core/GradeMath.h"
+#include "core/Serialization.h"
 #include "core/Sizing.h"
 #include "core/VideoEffectKeys.h"
 #include "magicmask/MagicMaskStore.h"
@@ -241,6 +242,22 @@ class TestGradeRender : public QObject
         g.window(w)->params.setBase(wk::SoftOut, 0.15);
         const quint64 alpha = go::addAlphaOutput(g, key);
         Q_UNUSED(alpha);
+        return g;
+    }
+
+    /// A node with the Invert video effect on it (Color page Effects palette), limited by a
+    /// circle window when @p windowed.
+    static ClipGrade effectGrade(bool windowed)
+    {
+        ClipGrade g = primariesGrade({});
+        g.node(g.nodes[0].id)->effects.append(
+            EffectRegistry::instance().createEffect(QString::fromLatin1(fxid::Invert), 1));
+        if (windowed) {
+            const quint64 w = go::addWindow(g, g.nodes[0].id, GradeWindowShape::Circle);
+            g.window(w)->params.setBase(wk::Width, 0.3);
+            g.window(w)->params.setBase(wk::Height, 0.3);
+            g.window(w)->params.setBase(wk::SoftOut, 0.01);
+        }
         return g;
     }
 
@@ -576,6 +593,8 @@ class TestGradeRender : public QObject
         out.append({QStringLiteral("compound"), compoundGrade()});
         out.append({QStringLiteral("alpha_output"), alphaOutputGrade()});
         out.append({QStringLiteral("key_input_mix"), keyedBlurGrade()});
+        out.append({QStringLiteral("node_effect"), effectGrade(false)});
+        out.append({QStringLiteral("node_effect_window"), effectGrade(true)});
         return out;
     }
 
@@ -919,6 +938,36 @@ private slots:
             QImage reference = plain.copy();
             applyGrade(grade, 0, reference);
             QVERIFY2(maxDiff(graded, reference) <= 1, qPrintable(name));
+        }
+    }
+
+    void nodeEffectsAreSavedAndLimitedByTheWindow()
+    {
+        // Color page Effects palette (roadmap): a node's video effect runs after its corrections
+        // and the node's window limits it. The grade survives a save.
+        const ClipGrade whole = effectGrade(false);
+        QVERIFY(!go::isIdentity(whole, 0)); // an effect on the node is not an identity grade
+        QCOMPARE(serialization::gradeFromJson(serialization::gradeToJson(whole)), whole);
+        QImage grey(96, 96, QImage::Format_ARGB32_Premultiplied);
+        grey.fill(QColor(200, 200, 200));
+        QImage all = grey.copy();
+        applyGrade(whole, 0, all);
+        QVERIFY2(qRed(all.pixel(5, 5)) < 80, "Invert turned the light grey dark");
+        const ClipGrade windowed = effectGrade(true);
+        QImage part = grey.copy();
+        applyGrade(windowed, 0, part);
+        QVERIFY2(qRed(part.pixel(48, 48)) < 80, "inside the window the effect shows");
+        QCOMPARE(qRed(part.pixel(3, 3)), 200); // outside: untouched
+        // A disabled effect does nothing.
+        ClipGrade off = effectGrade(false);
+        off.node(off.nodes[0].id)->effects[0].enabled = false;
+        QImage same = grey.copy();
+        applyGrade(off, 0, same);
+        QCOMPARE(same, grey);
+        // The GPU agrees with the CPU reference.
+        if (gpuReady()) {
+            const QImage plain = render(*m_gpu, timelineWith({}));
+            QVERIFY(maxDiff(render(*m_gpu, timelineWith(whole)), plain) > 40);
         }
     }
 

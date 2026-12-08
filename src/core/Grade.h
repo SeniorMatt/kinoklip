@@ -7,6 +7,7 @@
 #pragma once
 
 #include "core/Animation.h"
+#include "core/EffectInstance.h"
 
 #include <QMap>
 #include <QPointF>
@@ -629,6 +630,10 @@ struct GradeNode
     QVector<GradeWindow> windows;
     GradeTrack track; ///< tracker data: the windows follow the subject
     GradeMagicMask magic; ///< Magic Mask: the matte of a followed subject limits the node
+    /// Video effects (Effects Library entries, OpenFX plugins) applied to the node's picture after
+    /// its corrections, in order; the node's windows, qualifier and key limit them like the
+    /// corrections (Color page Effects palette). EffectInstance::id is unique within the node.
+    QVector<EffectInstance> effects;
     /// .cube LUT applied last in the node (empty = none); absolute path.
     QString lutPath;
     LutInterpolation lutInterpolation = LutInterpolation::Tetrahedral;

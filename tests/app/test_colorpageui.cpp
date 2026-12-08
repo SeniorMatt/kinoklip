@@ -24,7 +24,11 @@
 #include "ui/color/ColorFrameSource.h"
 #include "ui/color/ColorMagicMask.h"
 #include "ui/color/ColorKeyframes.h"
+#include "ui/color/ColorEffectsPanel.h"
 #include "ui/color/ColorNodeEditor.h"
+#include "ui/common/DragMime.h"
+#include "core/VideoEffectKeys.h"
+#include "ui/inspector/ParamGroupBox.h"
 #include "ui/color/ColorSizing.h"
 #include "ui/color/ColorTracker.h"
 #include "ui/color/ColorPalettes.h"
@@ -43,6 +47,9 @@
 #include <QAction>
 #include <QApplication>
 #include <QCheckBox>
+#include <QMimeData>
+#include <QToolButton>
+#include <QTreeWidget>
 #include <QComboBox>
 #include <QDialog>
 #include <QFile>
@@ -1412,6 +1419,59 @@ private slots:
         QVERIFY(reverse);
         QVERIFY(!reverse->icon().isNull());
         QCOMPARE(reverse->toolButtonStyle(), Qt::ToolButtonIconOnly);
+    }
+
+    // Roadmap: Effects library on the Color page. The Effects palette lists the video effects, puts
+    // one on the node (double-click, Add, or a drop on the node), shows its parameters, and the
+    // node's effects are undoable steps.
+    void effectsPalette()
+    {
+        Fixture f;
+        f.showPage();
+        ColorPage* page = f.page();
+        page->showPalette(ColorPage::Palette::Effects);
+        ColorEffectsPanel* panel = page->effects();
+        QVERIFY(panel && panel->isVisible());
+        QVERIFY(panel->library()->topLevelItemCount() >= 4); // folders as in the Effects Library
+        // Search narrows the list; nothing is on the node yet.
+        panel->search()->setText(QStringLiteral("invert"));
+        QTreeWidgetItem* found = nullptr;
+        for (QTreeWidgetItemIterator it(panel->library()); *it && !found; ++it)
+            if ((*it)->data(0, Qt::UserRole).toString() == QLatin1String(fxid::Invert))
+                found = *it;
+        QVERIFY(found);
+        f.session()->selectNode(f.session()->grade().nodes.isEmpty() ? 0 : f.session()->grade().nodes[0].id);
+        QVERIFY(panel->sections().isEmpty());
+        const int steps = f.steps();
+        panel->library()->setCurrentItem(found);
+        QVERIFY(panel->addSelected() != 0);
+        QCOMPARE(f.steps(), steps + 1);
+        const GradeNode* n = f.session()->currentNode();
+        QVERIFY(n);
+        QCOMPARE(n->effects.size(), qsizetype(1));
+        QCOMPARE(n->effects[0].type, QString::fromLatin1(fxid::Invert));
+        QCOMPARE(panel->sections().size(), qsizetype(1));
+        // Switching it off is one step; undo brings it back.
+        auto* enable = panel->sections()[0]->findChild<QCheckBox*>();
+        QVERIFY(enable);
+        enable->click();
+        QVERIFY(!f.session()->currentNode()->effects[0].enabled);
+        QCOMPARE(f.steps(), steps + 2);
+        f.project.undoStack()->undo();
+        QVERIFY(f.session()->currentNode()->effects[0].enabled);
+        // A drop of an effect on the node tile puts it on that node.
+        ColorNodeEditor* editor = page->nodeEditor();
+        const GradeNode node = *f.session()->currentNode();
+        const QPointF at = editor->tileRect(node).center();
+        QMimeData mimeData;
+        mimeData.setData(QLatin1String(mime::Effect), QByteArray("gaussian_blur"));
+        QDropEvent drop(at, Qt::CopyAction, &mimeData, Qt::LeftButton, Qt::NoModifier);
+        QCoreApplication::sendEvent(editor, &drop);
+        QCOMPARE(f.session()->currentNode()->effects.size(), qsizetype(2));
+        // Remove: the section and the effect go.
+        panel->sections()[1]->findChildren<QToolButton*>().last()->click();
+        QCOMPARE(f.session()->currentNode()->effects.size(), qsizetype(1));
+        QCOMPARE(panel->sections().size(), qsizetype(1));
     }
 
     void blurPalette()
