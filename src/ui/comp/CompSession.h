@@ -254,6 +254,8 @@ signals:
     void compositionChanged();
     /// The node / note selection or the current node changed.
     void selectionChanged();
+    /// A node was added from the library / toolbar / menu: the editor keeps it in view.
+    void nodeAdded(quint64 node);
     /// What a viewer shows changed.
     void viewersChanged();
     /// The selected shape point changed (setPointSelection()).

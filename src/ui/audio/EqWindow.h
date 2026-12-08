@@ -48,6 +48,9 @@ public:
     using NamePrompt = std::function<std::optional<QString>()>;
     void setNamePrompt(NamePrompt prompt) { m_namePrompt = std::move(prompt); }
 
+protected:
+    bool eventFilter(QObject* watched, QEvent* event) override;
+
 private:
     void refresh();
     void fillPresetMenu();

@@ -15,6 +15,9 @@
 #include <QGridLayout>
 #include <QHBoxLayout>
 #include <QInputDialog>
+#include <QAbstractSpinBox>
+#include <QKeyEvent>
+#include <QKeySequence>
 #include <QLineEdit>
 #include <QLabel>
 #include <QMenu>
@@ -181,6 +184,12 @@ EqWindow::EqWindow(MixerController* controller, const MixTarget& target, QWidget
     });
 
     connect(m_controller, &MixerController::mixChanged, this, &EqWindow::refresh);
+    // A number box claims Ctrl+Z / Ctrl+Shift+Z for its own text even when it has nothing to
+    // undo; with nothing typed the keys belong to the project's undo (see eventFilter()).
+    for (QAbstractSpinBox* box : findChildren<QAbstractSpinBox*>()) {
+        box->installEventFilter(this);
+        box->findChild<QLineEdit*>()->installEventFilter(this);
+    }
     refresh();
 }
 
@@ -195,6 +204,25 @@ bool EqWindow::applyPreset(const QString& name)
         return changed;
     });
     return changed;
+}
+
+bool EqWindow::eventFilter(QObject* watched, QEvent* event)
+{
+    if (event->type() == QEvent::ShortcutOverride) {
+        // The event goes to the line edit and then up to the spin box, which hands it to the
+        // line edit again: both are watched.
+        auto* edit = qobject_cast<QLineEdit*>(watched);
+        if (auto* box = qobject_cast<QAbstractSpinBox*>(watched))
+            edit = box->findChild<QLineEdit*>();
+        const auto* key = static_cast<QKeyEvent*>(event);
+        if (edit && !edit->isReadOnly()
+            && ((key->matches(QKeySequence::Undo) && !edit->isUndoAvailable())
+                || (key->matches(QKeySequence::Redo) && !edit->isRedoAvailable()))) {
+            event->ignore(); // not claimed: the window shortcut (project undo / redo) runs
+            return true;
+        }
+    }
+    return QWidget::eventFilter(watched, event);
 }
 
 bool EqWindow::saveAsPreset(const QString& name)

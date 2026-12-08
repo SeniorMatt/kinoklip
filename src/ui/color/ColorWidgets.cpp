@@ -13,6 +13,7 @@
 #include <QConicalGradient>
 #include <QFrame>
 #include <QGridLayout>
+#include <QFontMetrics>
 #include <QLinearGradient>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -22,6 +23,7 @@
 #include <QResizeEvent>
 #include <QShowEvent>
 #include <QRadialGradient>
+#include <QScrollArea>
 #include <QStackedWidget>
 #include <QToolButton>
 #include <QVBoxLayout>
@@ -31,6 +33,16 @@
 #include <numbers>
 
 namespace kk {
+
+namespace {
+
+/// Narrowest width a Color page value box may shrink to: its widest text ("-0.000") fits.
+int valueFieldMinWidth(const QWidget* f)
+{
+    return QFontMetrics(f->font()).horizontalAdvance(QStringLiteral("-0.000")) + 8;
+}
+
+} // namespace
 
 namespace {
 
@@ -984,7 +996,7 @@ PrimariesPanel::PrimariesPanel(ColorSession* session, QWidget* parent, Kind kind
                 QPalette pal = f->palette();
                 pal.setColor(QPalette::Link, channelColour(c)); // ValueField draws its value in Link
                 f->setPalette(pal);
-                f->setMinimumWidth(10);
+                f->setMinimumWidth(valueFieldMinWidth(f));
                 grid->addWidget(f, 1);
             }
             bindField(f, key);
@@ -1234,7 +1246,23 @@ HdrPanel::HdrPanel(ColorSession* session, QWidget* parent)
             return {nullptr, nullptr, nullptr};
         }
     };
-    auto* layout = new QVBoxLayout(this);
+    // The six columns need more width than a narrow panel has: the content scrolls sideways
+    // instead of squeezing the boxes until "0.00" reads "00".
+    auto* outer = new QVBoxLayout(this);
+    outer->setContentsMargins(0, 0, 0, 0);
+    auto* scroll = new QScrollArea(this);
+    scroll->setObjectName(QStringLiteral("HdrScroll"));
+    scroll->setFrameShape(QFrame::NoFrame);
+    scroll->setWidgetResizable(true);
+    scroll->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+    auto* content = new QWidget;
+    content->setObjectName(QStringLiteral("HdrContent"));
+    scroll->setWidget(content);
+    scroll->viewport()->setAutoFillBackground(false);
+    content->setAutoFillBackground(false);
+    outer->addWidget(scroll);
+    auto* layout = new QVBoxLayout(content);
     layout->setContentsMargins(6, 2, 6, 4);
     layout->setSpacing(2);
     auto* wheelsRow = new QHBoxLayout;
@@ -1291,7 +1319,8 @@ HdrPanel::HdrPanel(ColorSession* session, QWidget* parent)
             QPalette pal = f->palette();
             pal.setColor(QPalette::Link, channelColour(c));
             f->setPalette(pal);
-            f->setMinimumWidth(10);
+            f->setCompact(true);
+            f->setMinimumWidth(valueFieldMinWidth(f));
             ychan->addWidget(f, 1);
             bindField(f, key);
         }
@@ -1308,7 +1337,8 @@ HdrPanel::HdrPanel(ColorSession* session, QWidget* parent)
             f->setStep(step);
             f->setDecimals(decimals);
             f->setToolTip(gk::label(*key));
-            f->setMinimumWidth(10);
+            f->setCompact(true);
+            f->setMinimumWidth(valueFieldMinWidth(f));
             row->addWidget(name);
             row->addWidget(f, 1);
             bindField(f, *key);

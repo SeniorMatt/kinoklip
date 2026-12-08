@@ -647,6 +647,24 @@ private slots:
         QVERIFY(ov->highlightImage().isNull());
     }
 
+    void windowsPanelLabelsAreNotCutOff()
+    {
+        Fixture f;
+        f.showPage();
+        f.page()->showPalette(ColorPage::Palette::Windows);
+        WindowsPanel* wp = f.page()->windows();
+        const QList<QLabel*> labels = wp->findChildren<QLabel*>();
+        QVERIFY(!labels.isEmpty());
+        bool sawSoftness = false;
+        for (QLabel* label : labels) {
+            if (!label->isVisible() || label->text().isEmpty())
+                continue;
+            sawSoftness |= label->text() == QStringLiteral("Outside Softness");
+            QVERIFY2(label->width() >= label->sizeHint().width(), qPrintable(label->text()));
+        }
+        QVERIFY(sawSoftness);
+    }
+
     void windowHandles()
     {
         Fixture f;
@@ -1577,6 +1595,10 @@ private slots:
             ValueField* field = hdr->field(key);
             QVERIFY2(field, qPrintable(key));
             QCOMPARE(field->value(), gk::defaultValue(key));
+            // The box is wide enough for its text ("0.00" never reads "00").
+            QVERIFY2(field->width() >= QFontMetrics(field->font()).horizontalAdvance(
+                         QStringLiteral("0.00")),
+                qPrintable(key));
         }
         // Typing a value is one undo step (the first edit makes the node) and is saved in the grade.
         const int base = f.steps();

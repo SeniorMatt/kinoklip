@@ -3869,3 +3869,15 @@ Resolve: right-click on the page bar offers Show Icons and Labels / Show Icons O
 | 229.2 | Opening a project does not copy the whole document to resolve LUT paths when no grade node or input LUT names a LUT file (a 20 MB project spent 400 ms on it); the result is the same as before. | Done (test_lutpaths documentWithoutLutIsReturnedUnchanged) |
 | 229.3 | Building the window and drawing the timeline and the mixer never ask the system for its microphones (that loads Qt Multimedia and probes the graphics cards for video decoding: 0.5 s at start-up on the GUI thread). The record-arm button's tooltip is made when it is shown; the timeline's "voice-over usable" state comes from a check that runs about 2.5 s after the first draw and is repeated at most every 3 s while the timeline draws, and until the first check nothing is reported as wrong. Arming, the input menu and Record check as before. | Done (test_voiceover windowAndPaintingDoNotAskForTheMicrophones) |
 | 229.4 | Import Media and Import Media Folder probe several files at once (up to four threads) and add them in the order given, with the same warnings and notes as before. | Done (test_mediapool importsManyFilesInOrderWithOneProbePass) |
+
+## 230. Bug hunt A: small fixes (December 2026)
+
+| # | Behaviour | Status |
+| --- | --- | --- |
+| 230.1 | A node added from the Compositing toolbar, library or menu never lands on top of another node (mask, particle, source and first-node placements move to the nearest free row), and the node editor pans just enough to show the new node fully. | Done (test_nodeeditor addedNodesNeverOverlapAndStayInView) |
+| 230.2 | The Compositing viewer's tool row ends in a clearly visible "»" button when buttons do not fit; they are in its menu. | Done (checked in the Resolve look, Breeze Dark and Breeze Light) |
+| 230.3 | Ctrl+Z and Ctrl+Shift+Z (project undo / redo) work while the EQ window has focus, also from its number boxes when nothing was typed in them. | Done (test_audiopage eqWindowHonoursUndoAndRedoShortcuts) |
+| 230.4 | The Y / R / G / B boxes of the Color page HDR panel keep the width of their text ("0.00"); when the six columns do not fit, the panel scrolls sideways. | Done (test_colorpageui hdrPalette) |
+| 230.5 | The Color page Windows panel shows every label whole ("Outside Softness") in every look and language: the label column takes the longest label, the Resolve look puts the two Softness boxes on their own rows. | Done (test_colorpageui windowsPanelLabelsAreNotCutOff) |
+| 230.6 | A mixer effect slot gives its name the full strip width on its own line; long names have a short slot name (Voice Iso, Leveler, Denoise, Width) and the full name in the tip. | Done (test_trackeffectsui longEffectNamesGetAShortSlotNameAndTheFullNameAsTip) |
+| 230.7 | Voice Isolation: the RNNoise model is part of the program (there is no model file that can be missing); the effect processes the sound at any Amount above 0, also on a plain tone (which RNNoise keeps, taking it for a voice). | Done (test_voiceisolation aPureToneIsProcessedNotBypassed) |

@@ -883,7 +883,7 @@ WindowsPanel::WindowsPanel(ColorSession* session, QWidget* parent)
         sideLine->setPalette(sp);
         layout->addWidget(sideLine);
     } else {
-        layout->addLayout(left, 2);
+        layout->addLayout(left, 1);
     }
 
     // Right: the selected window's values.
@@ -891,7 +891,7 @@ WindowsPanel::WindowsPanel(ColorSession* session, QWidget* parent)
     auto* grid = new QGridLayout(m_fieldsBox);
     grid->setHorizontalSpacing(6);
     if (r21) {
-        m_fieldsBox->setFixedWidth(255);
+        m_fieldsBox->setMinimumWidth(255); // grows with the longest label (languages)
         grid->setContentsMargins(10, 8, 12, 8);
         grid->setVerticalSpacing(5);
         auto* transformTitle = new QLabel(tr("Transform"), m_fieldsBox);
@@ -918,8 +918,10 @@ WindowsPanel::WindowsPanel(ColorSession* session, QWidget* parent)
         ValueField* f = makeField(m_fieldsBox, s.lo, s.hi, s.step, s.decimals);
         f->setObjectName(QStringLiteral("Window_") + *s.key);
         // Two columns of label + field (columns 0-1 and 3-4 would leave a gap: 0, 1 | 2, 3).
-        const int col = (i % 2) * 3;
-        const int gridRow = !r21 ? i / 2 : i < 6 ? 1 + i / 2 : 5;
+        // Resolve look: the two Softness boxes get a row each (the 255 px column cannot hold
+        // "Outside Softness" and a second label + box side by side, in any language).
+        const int col = (r21 && i >= 6) ? 0 : (i % 2) * 3;
+        const int gridRow = !r21 ? i / 2 : i < 6 ? 1 + i / 2 : 5 + (i - 6);
         if (r21) {
             f->setCompact(true);
             f->setFixedSize(46, 20);
@@ -948,14 +950,15 @@ WindowsPanel::WindowsPanel(ColorSession* session, QWidget* parent)
         m_fields.append({key, f});
         ++i;
     }
-    grid->setColumnMinimumWidth(2, 16);
+    grid->setColumnMinimumWidth(2, 8);
     if (r21) {
-        grid->setRowStretch(6, 1);
+        grid->setRowStretch(7, 1);
         layout->addWidget(m_fieldsBox);
     } else {
         grid->setColumnStretch(5, 1);
         grid->setRowStretch(4, 1);
-        layout->addWidget(m_fieldsBox, 3);
+        // Its natural width first (the longest label in any language); the list gets the rest.
+        layout->addWidget(m_fieldsBox, 0);
     }
 
     connect(m_list, &QListWidget::currentItemChanged, this, [this](QListWidgetItem* item) {
@@ -998,6 +1001,27 @@ WindowsPanel::WindowsPanel(ColorSession* session, QWidget* parent)
         connect(m_session, &ColorSession::clipChanged, this, &WindowsPanel::refresh);
     }
     refresh();
+}
+
+bool WindowsPanel::event(QEvent* e)
+{
+    // The fonts of the page are applied after the panel is built: fit again when shown.
+    if (e->type() == QEvent::Show || e->type() == QEvent::FontChange
+        || e->type() == QEvent::StyleChange)
+        fitLabels();
+    return QWidget::event(e);
+}
+
+void WindowsPanel::fitLabels()
+{
+    if (!m_fieldsBox)
+        return;
+    for (QLabel* label : m_fieldsBox->findChildren<QLabel*>(Qt::FindDirectChildrenOnly)) {
+        label->setMinimumWidth(0);
+        // The whole label, in every language (a little slack: hinting and kerning differ).
+        label->setMinimumWidth(std::max(label->sizeHint().width(),
+            label->fontMetrics().horizontalAdvance(label->text()) + 10));
+    }
 }
 
 QToolButton* WindowsPanel::shapeButton(GradeWindowShape shape) const

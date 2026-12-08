@@ -105,6 +105,29 @@ private slots:
         QVERIFY(!f.clip(f.clipId)->composition);
     }
 
+    void addedNodesNeverOverlapAndStayInView()
+    {
+        Fixture f;
+        f.editor->resize(500, 300);
+        f.editor->setView(QPointF(4, 0.5), 1.0);
+        // Sources merged over the same node pile up at one place unless the free spot is used.
+        quint64 base = f.nodeNamed(QStringLiteral("MediaIn1"));
+        for (int i = 0; i < 6; ++i) {
+            f.session->setSelection({base});
+            const quint64 id = f.session->addNode(QString(nodetypes::Background));
+            QVERIFY(id);
+            const QRectF tile(f.node(id)->position, QSizeF(NodeEditor::kTileWidth, 1.0));
+            for (const CompNode& n : f.comp().nodes) {
+                if (n.id == id)
+                    continue;
+                QVERIFY2(!tile.intersects(QRectF(n.position, QSizeF(NodeEditor::kTileWidth, 1.0))),
+                    qPrintable(n.name));
+            }
+            // The editor scrolled so the new tile is fully inside the widget.
+            QVERIFY(QRectF(f.editor->rect()).contains(f.editor->tileRect(*f.node(id))));
+        }
+    }
+
     void addNodeAfterSelectionIsOneStep()
     {
         Fixture f;

@@ -236,6 +236,21 @@ private slots:
         QVERIFY(bus && !bus->addEffectButton());
     }
 
+    void longEffectNamesGetAShortSlotNameAndTheFullNameAsTip()
+    {
+        Fixture f;
+        f.showAudio();
+        MixerStrip* strip = f.strip();
+        QAction* iso = f.menuEntry(strip, QStringLiteral("Voice Isolation"));
+        QVERIFY(iso);
+        iso->trigger();
+        QLabel* name = slotName(strip, 0);
+        QVERIFY(name);
+        QVERIFY2(!name->text().contains(QChar(0x2026)) && !name->text().contains(QStringLiteral("...")),
+            qPrintable(name->text()));
+        QVERIFY(name->toolTip().contains(QStringLiteral("Voice Isolation")));
+    }
+
     // 133.2: an effect dragged from the Effects Library onto a strip becomes a slot.
     void dragFromTheLibraryOntoAStrip()
     {

@@ -139,6 +139,19 @@ private slots:
         QVERIFY(iso.latencyFrames() > 0 && iso.latencyFrames() < 4800);
     }
 
+    // Bug hunt: on a plain test tone the effect keeps the level (RNNoise takes a steady tone for
+    // a voice) but it is not a no-op: the model is built in, the samples are processed.
+    void aPureToneIsProcessedNotBypassed()
+    {
+        Signal tone(size_t(2 * kRate) * 2);
+        for (int n = 0; n < 2 * kRate; ++n)
+            tone[size_t(n) * 2] = tone[size_t(n) * 2 + 1]
+                = float(0.1 * std::sin(2.0 * std::numbers::pi * 440.0 * n / kRate));
+        QVERIFY(rnnoiseAvailable());
+        QVERIFY(run(100.0, tone) != tone);
+        QVERIFY(run(0.0, tone) == tone);
+    }
+
     void takesNoiseOut()
     {
         const Signal in = make(4 * kRate, 0.03, 0.0, false);
