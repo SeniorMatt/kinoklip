@@ -9,8 +9,12 @@ Download `Kinoklip-x86_64.AppImage` from the [latest release](https://github.com
   Kinoklip to the app menu and updates it.
 - **By hand:** right-click > Properties > "Is executable", then double-click it.
 
-If double-clicking shows nothing, install `fuse3` (or `libfuse2` on older distributions), or run it with
-`--appimage-extract-and-run`.
+If double-clicking shows nothing, the computer probably has no FUSE (the AppImage mounts itself with it). Start
+the file in a terminal to see why: the AppImage runtime then prints `Cannot mount AppImage, please check your
+FUSE setup.` (and `No suitable fusermount binary found on the $PATH` when `fusermount` is missing). The runtime
+cannot open a window, so from a file manager there is no message. Install `fuse3` (or `libfuse2` on older
+distributions), or run the file with `--appimage-extract-and-run`, or start it with the environment variable
+`APPIMAGE_EXTRACT_AND_RUN=1`; both unpack it to a temporary folder instead of mounting it.
 
 ## Flatpak
 
