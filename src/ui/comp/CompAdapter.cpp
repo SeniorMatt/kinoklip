@@ -5,6 +5,7 @@
 
 #include "core/CompOps.h"
 #include "core/EditOps.h"
+#include "core/EffectRegistry.h"
 #include "core/Project.h"
 #include "core/Timeline.h"
 #include "core/VideoEffectKeys.h"
@@ -48,6 +49,11 @@ NodeTypeInfo toInfo(const NodeDescriptor& d)
     // The nodes of plugin effects (native and OpenFX) have a folder of their own.
     if (isPluginEffectId(d.effectId))
         info.category = pluginsCategory();
+    if (isPluginEffectId(d.effectId) && !d.subgroup.isEmpty())
+        info.group = d.subgroup;
+    else if (!d.group.isEmpty() && d.group != QLatin1String(effectgroups::Plugins)
+        && d.group != QLatin1String(effectgroups::OpenFX))
+        info.group = EffectRegistry::groupName(d.group);
     info.baseName = d.nameBase;
     for (const NodePort& p : d.inputs)
         info.inputs.append(PortInfo {p.id, p.label, p.kind, roleOf(p), p.required});
@@ -146,6 +152,18 @@ QStringList categories()
     for (const NodeTypeInfo& info : nodeTypes())
         if (!out.contains(info.category))
             out.append(info.category);
+    return out;
+}
+
+QStringList groupsOf(const QString& category)
+{
+    QStringList out;
+    for (const NodeTypeInfo& info : nodeTypes())
+        if (info.category == category && !info.group.isEmpty() && !out.contains(info.group))
+            out.append(info.group);
+    std::sort(out.begin(), out.end(), [](const QString& a, const QString& b) {
+        return a.compare(b, Qt::CaseInsensitive) < 0;
+    });
     return out;
 }
 

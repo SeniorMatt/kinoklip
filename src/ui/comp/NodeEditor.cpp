@@ -1034,11 +1034,17 @@ QMenu* NodeEditor::buildContextMenu(QPointF pos, QWidget* parent)
     const QPointF at = toGrid(pos) - QPointF(kTileWidth / 2, 0.5);
     for (const QString& category : compadapter::categories()) {
         QMenu* sub = addMenu->addMenu(category);
+        // The long folders (Effects, Plugins) are grouped by subject, like Fusion's Add Tool menu.
+        QHash<QString, QMenu*> groups;
+        for (const QString& group : compadapter::groupsOf(category))
+            groups.insert(group, sub->addMenu(group));
         for (const compadapter::NodeTypeInfo& info : compadapter::nodeTypes()) {
             if (info.category != category || info.singleton)
                 continue;
             const QString type = info.type;
-            sub->addAction(info.name, this, [this, type, at] { m_session->addNodeAt(type, at); });
+            QMenu* target = groups.value(info.group, sub);
+            target->addAction(
+                info.name, this, [this, type, at] { m_session->addNodeAt(type, at); });
         }
     }
     add("comp.select_node");

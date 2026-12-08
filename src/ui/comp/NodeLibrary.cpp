@@ -109,10 +109,17 @@ void NodeLibraryPanel::fillTree()
     for (const QString& category : compadapter::categories()) {
         auto* folder = new QTreeWidgetItem(m_tree, {category});
         folder->setFlags(Qt::ItemIsEnabled);
+        QHash<QString, QTreeWidgetItem*> groups;
+        for (const QString& group : compadapter::groupsOf(category)) {
+            auto* sub = new QTreeWidgetItem(folder, {group});
+            sub->setFlags(Qt::ItemIsEnabled);
+            groups.insert(group, sub);
+        }
         for (const compadapter::NodeTypeInfo& info : compadapter::nodeTypes()) {
             if (info.category != category || info.singleton)
                 continue;
-            auto* item = new QTreeWidgetItem(folder, {info.name});
+            QTreeWidgetItem* parent = groups.value(info.group, folder);
+            auto* item = new QTreeWidgetItem(parent, {info.name});
             item->setData(0, kTypeRole, info.type);
             item->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable | Qt::ItemIsDragEnabled);
         }
@@ -145,17 +152,35 @@ void NodeLibraryPanel::refresh()
     fillTree();
 }
 
+namespace {
+/// Shows the matching leaves under @p parent (sub-folders recursively); returns how many.
+int filterChildren(QTreeWidgetItem* parent, const QString& text)
+{
+    int shown = 0;
+    for (int j = 0; j < parent->childCount(); ++j) {
+        QTreeWidgetItem* item = parent->child(j);
+        int n = 0;
+        if (item->childCount() > 0) {
+            n = filterChildren(item, text);
+            item->setHidden(n == 0);
+            if (!text.isEmpty())
+                item->setExpanded(true);
+        } else {
+            const bool match = text.isEmpty() || item->text(0).contains(text, Qt::CaseInsensitive);
+            item->setHidden(!match);
+            n = match ? 1 : 0;
+        }
+        shown += n;
+    }
+    return shown;
+}
+} // namespace
+
 void NodeLibraryPanel::setFilter(const QString& text)
 {
     for (int i = 0; i < m_tree->topLevelItemCount(); ++i) {
         QTreeWidgetItem* folder = m_tree->topLevelItem(i);
-        int shown = 0;
-        for (int j = 0; j < folder->childCount(); ++j) {
-            QTreeWidgetItem* item = folder->child(j);
-            const bool match = text.isEmpty() || item->text(0).contains(text, Qt::CaseInsensitive);
-            item->setHidden(!match);
-            shown += match ? 1 : 0;
-        }
+        const int shown = filterChildren(folder, text);
         folder->setHidden(shown == 0);
         if (!text.isEmpty())
             folder->setExpanded(true);

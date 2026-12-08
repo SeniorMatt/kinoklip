@@ -394,6 +394,7 @@ void NodeRegistry::registerEffectNode(const EffectDescriptor& e)
     NodeDescriptor d = node(effectNodeType(e.id), e.name, shortNameOf(e.name), nameBaseOf(e.name),
         NodeCategory::Effect, e.description);
     d.group = e.group;
+    d.subgroup = e.subgroup;
     d.effectId = e.id;
     d.inputs = {inputPort(), maskPort()};
     d.mainInput = nodeports::Input;
@@ -518,8 +519,8 @@ NodeRegistry::NodeRegistry()
         NodeDescriptor d = node(nodetypes::MediaIn, tr("MediaIn"), QStringLiteral("MI"),
             QStringLiteral("MediaIn"), C::InputOutput,
             tr("The clip's picture (or another media pool item) at the composition's frame"));
-        add(d);
         d.inputs = {maskPort()}; // Fusion: every tool has an Effect Mask; a wired mask cuts the picture out
+        add(d);
     }
     {
         NodeDescriptor d = node(nodetypes::MediaOut, tr("MediaOut"), QStringLiteral("MO"),
@@ -560,8 +561,8 @@ NodeRegistry::NodeRegistry()
             tip(boolean(k::Loop, tr("Loop"), false),
                 tr("Plays the clip again and again, with its held frames, instead of showing nothing after the end")),
             tip(boolean(k::Reverse, tr("Reverse"), false), tr("Plays the clip backwards"))};
-        add(d);
         d.inputs = {maskPort()};
+        add(d);
     }
     {
         NodeDescriptor d = node(nodetypes::Saver, tr("Saver"), QStringLiteral("Svr"),
@@ -1737,6 +1738,7 @@ NodeRegistry::NodeRegistry()
         NodeDescriptor d = node(effectNodeType(e->id), e->name, shortNameOf(e->name),
             nameBaseOf(e->name), C::Effect, e->description);
         d.group = e->group;
+        d.subgroup = e->subgroup;
         d.effectId = e->id;
         d.inputs = {inputPort(), maskPort()};
         d.mainInput = nodeports::Input;

@@ -102,7 +102,7 @@ QColor defaultColor(const ofx::ParamInfo& p)
 bool sameDescriptor(const EffectDescriptor& a, const EffectDescriptor& b)
 {
     if (a.id != b.id || a.name != b.name || a.description != b.description || a.group != b.group
-        || a.params.size() != b.params.size())
+        || a.subgroup != b.subgroup        || a.params.size() != b.params.size())
         return false;
     for (qsizetype i = 0; i < a.params.size(); ++i) {
         const ParamDescriptor& p = a.params[i];
@@ -856,6 +856,7 @@ void OfxRegistry::registerAll()
             d.category = transition ? EffectCategory::Transition : EffectCategory::VideoEffect;
             d.description = info.description.isEmpty() ? info.group : info.description;
             d.group = QString::fromLatin1(effectgroups::OpenFX);
+            d.subgroup = info.group.trimmed();
             d.plugin = QString::fromLatin1(kOfxPluginTag);
             d.params = params;
             const EffectDescriptor* old = registry.find(d.id);
