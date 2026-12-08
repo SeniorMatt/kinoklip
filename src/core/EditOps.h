@@ -148,8 +148,10 @@ int64_t trimTail(TimelineData& data, quint64 clipId, int64_t delta, bool ripple)
 /// cut there and the clips from @p point on move right by @p change (a gap opens). Shortened: the
 /// frames [point + change, point) leave those tracks (spanning clips are trimmed or cut, clips
 /// inside go) and the later clips move left. Tracks holding a trimmed clip are left to the trims.
-void rippleSyncApply(
-    TimelineData& data, const QVector<quint64>& trimmedIds, int64_t point, int64_t change);
+/// With @p splitSpanning false (Change Clip Speed, spec 97.17) nothing is cut or removed on the
+/// other tracks: only the clips from @p point on move, a spanning clip stays whole.
+void rippleSyncApply(TimelineData& data, const QVector<quint64>& trimmedIds, int64_t point,
+    int64_t change, bool splitSpanning = true);
 /// Ripple-trims the head (@p head) or tail of the first clip of @p ids by @p delta, the other
 /// clips of @p ids (linked edges) by the same applied amount, and shifts the other sync-locked
 /// tracks along (rippleSyncApply). Returns the applied delta.

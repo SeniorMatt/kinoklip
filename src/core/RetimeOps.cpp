@@ -82,7 +82,7 @@ bool applyToGroup(TimelineData& data, quint64 clipId, const ClipEdit& edit)
         changed |= clip != before || applied != 0;
     }
     if (syncShift != 0)
-        editops::rippleSyncApply(data, ids, syncPoint, syncShift);
+        editops::rippleSyncApply(data, ids, syncPoint, syncShift, false);
     return changed;
 }
 

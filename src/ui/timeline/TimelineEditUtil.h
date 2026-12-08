@@ -104,7 +104,7 @@ inline bool applyClipSpeedsSynced(
             }
         }
         if (shift != 0)
-            editops::rippleSyncApply(data, group, point, shift);
+            editops::rippleSyncApply(data, group, point, shift, false);
     }
     return any;
 }
