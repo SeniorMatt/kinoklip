@@ -31,6 +31,7 @@
 #include <QHBoxLayout>
 #include <QInputDialog>
 #include <QLabel>
+#include <QLineEdit>
 #include <QMenu>
 #include <QMouseEvent>
 #include <QPainter>
@@ -1050,6 +1051,27 @@ void ColorClipStrip::contextMenuEvent(QContextMenuEvent* event)
     paste->setEnabled(m_session->hasCopiedGrade());
     QAction* reset = menu.addAction(tr("Reset Grade"));
     menu.addSeparator();
+    // Resolve's Local Version: several grades per clip, one in use; a clip on a locked track
+    // keeps its versions.
+    QMenu* versionMenu = menu.addMenu(tr("Local Version"));
+    versionMenu->setObjectName(QStringLiteral("LocalVersionMenu"));
+    const QStringList versions = m_session->localVersions(clip);
+    const int inUse = m_session->localVersion(clip);
+    for (int i = 0; i < versions.size(); ++i) {
+        QAction* a = versionMenu->addAction(versions[i]);
+        a->setCheckable(true);
+        a->setChecked(i == inUse);
+        a->setData(i);
+    }
+    versionMenu->addSeparator();
+    QAction* newVersion = versionMenu->addAction(tr("Create New Version"));
+    newVersion->setToolTip(tr("A new version that starts as a copy of the grade in use"));
+    QAction* nullVersion = versionMenu->addAction(tr("Create Null Version"));
+    nullVersion->setToolTip(tr("A new version without a grade"));
+    QAction* renameVersion = versionMenu->addAction(tr("Rename Version…"));
+    QAction* deleteVersion = versionMenu->addAction(tr("Delete Version"));
+    deleteVersion->setEnabled(versions.size() > 1);
+    menu.addSeparator();
     QMenu* lutMenu = menu.addMenu(tr("Generate 3D LUT (CUBE)"));
     lutMenu->setObjectName(QStringLiteral("GenerateLutMenu"));
     lutMenu->setEnabled(!m_project->clipGrade(m_project->activeTimelineUid(), clip).isEmpty());
@@ -1074,6 +1096,30 @@ void ColorClipStrip::contextMenuEvent(QContextMenuEvent* event)
         inputMenu->setEnabled(false);
     }
     QAction* chosen = menu.exec(event->globalPos());
+    if (chosen && chosen->parent() == versionMenu && chosen->isCheckable()) {
+        m_session->selectLocalVersion(clip, chosen->data().toInt());
+        return;
+    }
+    if (chosen == newVersion) {
+        m_session->addLocalVersion(clip, true);
+        return;
+    }
+    if (chosen == nullVersion) {
+        m_session->addLocalVersion(clip, false);
+        return;
+    }
+    if (chosen == renameVersion) {
+        bool ok = false;
+        const QString name = QInputDialog::getText(this, tr("Rename Version"), tr("Name:"),
+            QLineEdit::Normal, versions.value(inUse), &ok);
+        if (ok)
+            m_session->renameLocalVersion(clip, inUse, name);
+        return;
+    }
+    if (chosen == deleteVersion) {
+        m_session->removeLocalVersion(clip, inUse);
+        return;
+    }
     if (chosen && chosen->parent() == lutMenu) {
         generateLut(clip, chosen->data().toInt());
         return;

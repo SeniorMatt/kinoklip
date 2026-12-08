@@ -5,6 +5,8 @@
 // edit the selected node, the gallery grabs and applies stills, the scopes get the graded
 // frame, and View > Video Scopes opens the scopes window on any page.
 #include "app/MainWindow.h"
+#include "app/Theme.h"
+#include "ui/color/ColorPalettes.h"
 #include "app/pages/ColorPage.h"
 #include "core/EditOps.h"
 #include "core/GradeGallery.h"
@@ -27,6 +29,7 @@
 
 #include <QAction>
 #include <QApplication>
+#include <QComboBox>
 #include <QDoubleSpinBox>
 #include <QListWidget>
 #include <QSettings>
@@ -131,6 +134,107 @@ private slots:
         QCoreApplication::setApplicationName(QStringLiteral("test_colorpage"));
         QSettings().clear();
         initResources();
+    }
+
+    // Motion Effects palette: edits the clip's grade (ClipGrade::motion), one undo step each.
+    void motionEffectsPaletteEditsTheClipGrade()
+    {
+        Fixture f;
+        f.project.timeline()->setPlayhead(10);
+        f.showPage();
+        f.session()->openClip(f.first);
+        MotionEffectsPanel* panel = f.page()->motionEffects();
+        QVERIFY(panel);
+        QVERIFY(panel->isEnabled());
+        const int before = f.steps();
+        ValueField* frames = panel->field(QStringLiteral("frames"));
+        QVERIFY(frames);
+        emit frames->valueCommitted(2.0);
+        QCOMPARE(f.grade(f.first).motion.temporalFrames, 2);
+        QCOMPARE(f.steps(), before + 1);
+        panel->modeBox(0)->setCurrentIndex(1);
+        emit panel->modeBox(0)->activated(1);
+        QVERIFY(f.grade(f.first).motion.temporalBetter);
+        emit panel->field(QStringLiteral("spatialThreshold"))->valueCommitted(35.0);
+        emit panel->field(QStringLiteral("shutter"))->valueCommitted(180.0);
+        const MotionEffects m = f.grade(f.first).motion;
+        QCOMPARE(m.spatialThreshold, 35.0);
+        QCOMPARE(m.blurShutter, 180.0);
+        QCOMPARE(f.steps(), before + 4);
+        // The other clip is untouched; the panel shows the clip it is on.
+        QVERIFY(f.grade(f.second).motion.isDefault());
+        f.project.timeline()->setPlayhead(60); // the page follows the playhead
+        QCoreApplication::processEvents();
+        QCOMPARE(f.session()->clipId(), f.second);
+        QCOMPARE(panel->field(QStringLiteral("frames"))->value(), 0.0);
+        f.project.timeline()->setPlayhead(10);
+        QCoreApplication::processEvents();
+        QCOMPARE(panel->field(QStringLiteral("frames"))->value(), 2.0);
+        // Undo goes back step by step; Reset (palette bar) is one step.
+        f.project.undo();
+        QCOMPARE(f.grade(f.first).motion.blurShutter, 0.0);
+        panel->resetAll();
+        QVERIFY(f.grade(f.first).motion.isDefault());
+        f.project.undo();
+        QCOMPARE(f.grade(f.first).motion.spatialThreshold, 35.0);
+    }
+
+    // Local versions (clip thumbnail menu): add / switch / rename / delete, each one undo step.
+    void localVersionsOfAClip()
+    {
+        Fixture f;
+        f.project.timeline()->setPlayhead(10);
+        f.showPage();
+        f.session()->openClip(f.first);
+        ColorSession* s = f.session();
+        QCOMPARE(s->localVersions(f.first).size(), 1);
+        QVERIFY(s->addSerialNode() != 0); // grade it
+        const ClipGrade original = f.grade(f.first);
+        QVERIFY(!original.isEmpty());
+        const int before = f.steps();
+        QCOMPARE(s->addLocalVersion(f.first, true), 1);
+        QCOMPARE(f.steps(), before + 1);
+        QCOMPARE(f.grade(f.first), original); // the copy
+        QCOMPARE(s->addLocalVersion(f.first, false), 2);
+        QVERIFY(f.grade(f.first).isEmpty()); // the null version
+        QCOMPARE(s->localVersion(f.first), 2);
+        QVERIFY(s->selectLocalVersion(f.first, 0));
+        QCOMPARE(f.grade(f.first), original);
+        QCOMPARE(s->grade(), original); // the page follows
+        QVERIFY(s->renameLocalVersion(f.first, 0, QStringLiteral("Original")));
+        QCOMPARE(s->localVersions(f.first).first(), QStringLiteral("Original"));
+        QVERIFY(s->removeLocalVersion(f.first, 2));
+        QCOMPARE(s->localVersions(f.first).size(), 2);
+        // Undo walks back through the steps.
+        f.project.undo(); // delete
+        QCOMPARE(s->localVersions(f.first).size(), 3);
+        f.project.undo(); // rename
+        QCOMPARE(s->localVersions(f.first).first(), QStringLiteral("Version 1"));
+        // The other clip has its single version.
+        QCOMPARE(s->localVersions(f.second).size(), 1);
+    }
+
+    // Pictures for the review (KK_SHOT_DIR=dir): the Motion Effects palette in three looks.
+    void motionEffectsPalettePictures()
+    {
+        if (!qEnvironmentVariableIsSet("KK_SHOT_DIR"))
+            QSKIP("set KK_SHOT_DIR to write the pictures");
+        const QString dir = qEnvironmentVariable("KK_SHOT_DIR");
+        struct Case { const char* name; bool resolve; const char* scheme; };
+        for (const Case c : {Case {"resolve", true, "Kinoklip"}, Case {"dark", false, "BreezeDark"},
+                 Case {"light", false, "BreezeLight"}}) {
+            theme::setResolveLook(c.resolve);
+            theme::setColorScheme(QString::fromLatin1(c.scheme));
+            theme::apply(*qApp);
+            Fixture f;
+            f.project.timeline()->setPlayhead(10);
+            f.showPage();
+            f.session()->openClip(f.first);
+            f.page()->showPalette(ColorPage::Palette::MotionEffects);
+            emit f.page()->motionEffects()->field(QStringLiteral("frames"))->valueCommitted(1.0);
+            QTest::qWait(300);
+            f.window->grab().save(QStringLiteral("%1/motioneffects-%2.png").arg(dir, c.name));
+        }
     }
 
     void pageOpensAndScopesCommands()

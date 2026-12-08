@@ -154,6 +154,15 @@ enum class ClipKind {
 }
 
 /// One clip on a track. Positions are timeline frames, source positions microseconds (PLAN §5.1).
+/// One local grade version of a clip (Color page): its name and the grade it holds while it is not
+/// the one in use.
+struct GradeVersion
+{
+    QString name;
+    ClipGrade grade;
+    friend bool operator==(const GradeVersion&, const GradeVersion&) = default;
+};
+
 struct ClipData
 {
     quint64 id = 0; ///< unique within the timeline; 0 = not yet placed (EditOps assign one)
@@ -246,6 +255,11 @@ struct ClipData
     /// opacity. Empty = ungraded. Node and window ids are local to the grade; keyframes are
     /// clip-local frames like every clip key.
     ClipGrade grade;
+    /// Local grade versions (Color page, core/GradeVersions.h): every version of the clip with its
+    /// name; empty = the clip has the one implicit version "Version 1". The entry at
+    /// gradeVersion holds an old copy: `grade` above is the version in use.
+    QVector<GradeVersion> gradeVersions;
+    int gradeVersion = 0; ///< index of the version in use in gradeVersions
     /// Stabilization (core/Stabilization.h, spec section 58): the Inspector's settings and the
     /// measured camera path, keyed by source frame. Applied before Dynamic Zoom and the clip's
     /// own transform. Default (off, no data) = a clip that never had it.

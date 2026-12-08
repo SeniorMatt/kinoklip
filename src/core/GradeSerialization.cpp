@@ -417,8 +417,18 @@ QJsonObject gradeToJson(const ClipGrade& grade)
             o[QLatin1String("lutInterp")] = QStringLiteral("trilinear");
         nodes.append(o);
     }
-    return QJsonObject {
+    QJsonObject out {
         {QLatin1String("nodes"), nodes}, {QLatin1String("output"), qint64(grade.output)}};
+    if (!grade.motion.isDefault()) {
+        const MotionEffects& m = grade.motion;
+        out[QLatin1String("motion")] = QJsonObject {{QLatin1String("tFrames"), m.temporalFrames},
+            {QLatin1String("tBetter"), m.temporalBetter},
+            {QLatin1String("tThreshold"), m.temporalThreshold},
+            {QLatin1String("sThreshold"), m.spatialThreshold},
+            {QLatin1String("sRadius"), m.spatialRadius}, {QLatin1String("sBetter"), m.spatialBetter},
+            {QLatin1String("blur"), m.blurShutter}};
+    }
+    return out;
 }
 
 ClipGrade gradeFromJson(const QJsonObject& json)
@@ -510,6 +520,17 @@ ClipGrade gradeFromJson(const QJsonObject& json)
     g.output = quint64(json.value(QLatin1String("output")).toInteger());
     if (g.output != 0 && !used.contains(g.output))
         g.output = 0;
+    if (json.contains(QLatin1String("motion"))) {
+        const QJsonObject m = json.value(QLatin1String("motion")).toObject();
+        MotionEffects& e = g.motion;
+        e.temporalFrames = std::clamp(m.value(QLatin1String("tFrames")).toInt(0), 0, 2);
+        e.temporalBetter = m.value(QLatin1String("tBetter")).toBool(false);
+        e.temporalThreshold = std::clamp(m.value(QLatin1String("tThreshold")).toDouble(40.0), 0.0, 100.0);
+        e.spatialThreshold = std::clamp(m.value(QLatin1String("sThreshold")).toDouble(0.0), 0.0, 100.0);
+        e.spatialRadius = std::clamp(m.value(QLatin1String("sRadius")).toDouble(2.0), 1.0, 4.0);
+        e.spatialBetter = m.value(QLatin1String("sBetter")).toBool(false);
+        e.blurShutter = std::clamp(m.value(QLatin1String("blur")).toDouble(0.0), 0.0, 720.0);
+    }
     return g;
 }
 

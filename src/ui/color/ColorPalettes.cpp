@@ -1554,6 +1554,156 @@ void BlurPanel::refresh()
     m_refreshing = false;
 }
 
+// ---- MotionEffectsPanel ----
+
+namespace {
+void applyMotionField(MotionEffects& m, const QString& name, double v)
+{
+    if (name == QLatin1String("frames"))
+        m.temporalFrames = std::clamp(int(std::lround(v)), 0, 2);
+    else if (name == QLatin1String("temporalThreshold"))
+        m.temporalThreshold = v;
+    else if (name == QLatin1String("radius"))
+        m.spatialRadius = v;
+    else if (name == QLatin1String("spatialThreshold"))
+        m.spatialThreshold = v;
+    else if (name == QLatin1String("shutter"))
+        m.blurShutter = v;
+}
+double motionFieldValue(const MotionEffects& m, const QString& name)
+{
+    if (name == QLatin1String("frames"))
+        return m.temporalFrames;
+    if (name == QLatin1String("temporalThreshold"))
+        return m.temporalThreshold;
+    if (name == QLatin1String("radius"))
+        return m.spatialRadius;
+    if (name == QLatin1String("spatialThreshold"))
+        return m.spatialThreshold;
+    return m.blurShutter;
+}
+} // namespace
+
+MotionEffectsPanel::MotionEffectsPanel(ColorSession* session, QWidget* parent)
+    : QWidget(parent)
+    , m_session(session)
+{
+    markVimForm(this);
+    setObjectName(QStringLiteral("MotionEffectsPanel"));
+    auto* grid = new QGridLayout(this);
+    grid->setContentsMargins(6, 2, 6, 4);
+    grid->setHorizontalSpacing(8);
+    grid->setVerticalSpacing(3);
+    int row = 0;
+    auto heading = [&](const QString& text) {
+        auto* l = new QLabel(text, this);
+        QFont f = l->font();
+        f.setBold(true);
+        l->setFont(f);
+        grid->addWidget(l, row++, 0, 1, 2);
+    };
+    auto modeRow = [&](int which, const QString& name) {
+        grid->addWidget(new QLabel(tr("Mode"), this), row, 0);
+        m_mode[which] = new QComboBox(this);
+        m_mode[which]->setObjectName(name);
+        m_mode[which]->addItem(tr("Faster"), false);
+        m_mode[which]->addItem(tr("Better"), true);
+        grid->addWidget(m_mode[which], row++, 1);
+        connect(m_mode[which], &QComboBox::activated, this, [this, which] {
+            if (m_refreshing)
+                return;
+            const bool better = m_mode[which]->currentData().toBool();
+            edit(which == 0 ? tr("Temporal Noise Reduction Mode") : tr("Spatial Noise Reduction Mode"),
+                [which, better](MotionEffects& m) {
+                    (which == 0 ? m.temporalBetter : m.spatialBetter) = better;
+                });
+        });
+    };
+    auto fieldRow = [&](const QString& label, const QString& name, double lo, double hi, double step,
+                        int decimals) {
+        grid->addWidget(new QLabel(label, this), row, 0);
+        ValueField* f = makeField(this, lo, hi, step, decimals);
+        f->setObjectName(QStringLiteral("MotionEffects_") + name);
+        grid->addWidget(f, row++, 1);
+        bind(f, name, label);
+    };
+    heading(tr("Temporal Noise Reduction"));
+    fieldRow(tr("Frames"), QStringLiteral("frames"), 0, 2, 1, 0);
+    modeRow(0, QStringLiteral("MotionEffectsTemporalMode"));
+    fieldRow(tr("Threshold"), QStringLiteral("temporalThreshold"), 0, 100, 1, 0);
+    heading(tr("Spatial Noise Reduction"));
+    modeRow(1, QStringLiteral("MotionEffectsSpatialMode"));
+    fieldRow(tr("Radius"), QStringLiteral("radius"), 1, 4, 0.1, 1);
+    fieldRow(tr("Threshold"), QStringLiteral("spatialThreshold"), 0, 100, 1, 0);
+    heading(tr("Motion Blur"));
+    fieldRow(tr("Shutter Angle"), QStringLiteral("shutter"), 0, 720, 1, 0);
+    grid->setColumnStretch(2, 1);
+    grid->setRowStretch(row, 1);
+    if (m_session) {
+        connect(m_session, &ColorSession::gradeChanged, this, &MotionEffectsPanel::refresh);
+        connect(m_session, &ColorSession::clipChanged, this, &MotionEffectsPanel::refresh);
+    }
+    refresh();
+}
+
+void MotionEffectsPanel::bind(ValueField* f, const QString& name, const QString& label)
+{
+    connect(f, &ValueField::scrubStarted, this, [this, label] {
+        if (m_session)
+            m_session->beginGesture(label);
+    });
+    connect(f, &ValueField::valueScrubbed, this, [this, name, label](double v) {
+        edit(label, [name, v](MotionEffects& m) { applyMotionField(m, name, v); });
+    });
+    connect(f, &ValueField::scrubFinished, this, [this] {
+        if (m_session)
+            m_session->endGesture();
+    });
+    connect(f, &ValueField::valueCommitted, this, [this, name, label](double v) {
+        edit(label, [name, v](MotionEffects& m) { applyMotionField(m, name, v); });
+    });
+    m_fields.append({name, f});
+}
+
+void MotionEffectsPanel::edit(const QString& label, const std::function<void(MotionEffects&)>& change)
+{
+    if (m_refreshing || !m_session || !m_session->hasGrade()
+        || m_session->target() != ColorSession::Target::Clip)
+        return;
+    ClipGrade grade = m_session->grade();
+    change(grade.motion);
+    if (grade.motion != m_session->grade().motion)
+        m_session->commit(grade, label);
+}
+
+ValueField* MotionEffectsPanel::field(const QString& name) const
+{
+    for (const auto& [n, f] : m_fields)
+        if (n == name)
+            return f;
+    return nullptr;
+}
+
+void MotionEffectsPanel::resetAll()
+{
+    edit(tr("Reset Motion Effects"), [](MotionEffects& m) { m = MotionEffects {}; });
+}
+
+void MotionEffectsPanel::refresh()
+{
+    m_refreshing = true;
+    const bool clip = m_session && m_session->hasGrade()
+        && m_session->target() == ColorSession::Target::Clip;
+    setEnabled(clip); // the timeline grade has no Motion Effects
+    const MotionEffects m = clip ? m_session->grade().motion : MotionEffects {};
+    for (const auto& [name, f] : std::as_const(m_fields))
+        if (!f->isScrubbing())
+            f->setValue(motionFieldValue(m, name));
+    m_mode[0]->setCurrentIndex(m.temporalBetter ? 1 : 0);
+    m_mode[1]->setCurrentIndex(m.spatialBetter ? 1 : 0);
+    m_refreshing = false;
+}
+
 // ---- RgbMixerPanel ----
 
 RgbMixerPanel::RgbMixerPanel(ColorSession* session, QWidget* parent)

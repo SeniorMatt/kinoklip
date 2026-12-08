@@ -212,6 +212,12 @@ void drawGlyph(QPainter& p, ColorGlyph glyph, const QColor& color)
         p.drawPath(body);
         break;
     }
+    case ColorGlyph::MotionEffects:
+        p.drawRoundedRect(QRectF(7.2, 4.6, 6.4, 6.8), 1.2, 1.2);
+        line(p, 1.8, 6.2, 5.2, 6.2);
+        line(p, 1.8, 8, 5.2, 8);
+        line(p, 1.8, 9.8, 5.2, 9.8);
+        break;
     }
 }
 
@@ -435,6 +441,12 @@ void drawGlyphKinoklip(QPainter& p, ColorGlyph glyph, const QColor& color)
         p.restore();
         break;
     }
+    case ColorGlyph::MotionEffects:
+        p.drawRoundedRect(QRectF(7.2, 4.4, 6.8, 7.2), 1.4, 1.4);
+        line(p, 1.6, 6, 5.2, 6);
+        line(p, 1.6, 8, 5.2, 8);
+        line(p, 1.6, 10, 5.2, 10);
+        break;
     }
 }
 

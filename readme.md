@@ -91,7 +91,7 @@ Each bar is the time to render (export) an edit with cuts, dissolves and text ti
 ## Status
 
 <!-- status:start -->
-![Status: 81.36% of the roadmap items are done, 97.28% of the effects library works](docs/images/status.svg)
+![Status: 82.01% of the roadmap items are done, 97.28% of the effects library works](docs/images/status.svg)
 
 Green is done, grey is still to do. Details: [roadmap](docs/roadmap.md) and [effects library](docs/effects-library-status.md).
 <!-- status:end -->
