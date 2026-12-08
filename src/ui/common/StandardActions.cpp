@@ -153,6 +153,7 @@ const ActionSpec kActions[] = {
     {"trim", "trim.trim_editor",      QT_TRANSLATE_NOOP("kk::StandardActions", "Trim &Editor…")},
 
     // ---- Timeline ----
+    {"timeline", "timeline.detect_scene_cuts", QT_TRANSLATE_NOOP("kk::StandardActions", "Detect Scene &Cuts…")},
     {"timeline", "edit.split",        QT_TRANSLATE_NOOP("kk::StandardActions", "&Split Clip at Playhead"), "split"},
     {"timeline", "edit.join",         QT_TRANSLATE_NOOP("kk::StandardActions", "&Join Clips")},
     {"timeline", "timeline.add_transition", QT_TRANSLATE_NOOP("kk::StandardActions", "Add Default &Transition")},

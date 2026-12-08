@@ -434,7 +434,7 @@ Everything Resolve Studio adds over the free Resolve, free in Kinoklip. AI items
 - [ ] Interface: pop-out panels for several monitors (user request)
 - [ ] Edit: Speed Warp: frame interpolation with a local RIFE model for retime (optional AI; Optical Flow exists)
 - [ ] Edit: Super Scale: Real-ESRGAN upscaling 2x to 4x (optional AI)
-- [ ] Cut: Scene Cut Detection: split a flattened clip into shots (FFmpeg scene score)
+- [x] Cut: Scene Cut Detection: split a flattened clip into shots (FFmpeg scene score)
 - [ ] Color: Depth Map effect (Depth Anything V2 Small, optional AI) and CineFocus rack focus on top of it
 - [ ] Edit: Smart Reframe: re-crop to another aspect ratio following the subject
 - [ ] Audio: Music Remixer: fit a music track to a given length by rearranging bars

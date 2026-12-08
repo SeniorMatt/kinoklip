@@ -1725,6 +1725,7 @@ QCoreApplication::translate("kk::MenuLayouts", "Delete Preset");
 QCoreApplication::translate("kk::MenuLayouts", "Delete Proxies…");
 QCoreApplication::translate("kk::MenuLayouts", "Delete Render Cache…");
 QCoreApplication::translate("kk::MenuLayouts", "Deliver");
+QCoreApplication::translate("kk::MenuLayouts", "Detect Scene Cuts");
 QCoreApplication::translate("kk::MenuLayouts", "Discord Community");
 QCoreApplication::translate("kk::MenuLayouts", "Down a Track");
 QCoreApplication::translate("kk::MenuLayouts", "Duplicate");

@@ -23729,6 +23729,10 @@ Dateien mit %1 importieren oder hier ablegen.</translation>
 <context>
     <name>kk::MenuLayouts</name>
     <message>
+        <source>Detect Scene Cuts</source>
+        <translation>Szenenschnitte erkennen</translation>
+    </message>
+    <message>
         <source>Color Page</source>
         <translation>Farbe-Seite</translation>
     </message>

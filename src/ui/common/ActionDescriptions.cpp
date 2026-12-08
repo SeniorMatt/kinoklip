@@ -197,6 +197,10 @@ const Description kDescriptions[] = {
         QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Zooms the timeline out.")},
     {"timeline.zoom_fit",
         QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Zooms the timeline so all of it is visible.")},
+    {"timeline.detect_scene_cuts",
+        QT_TRANSLATE_NOOP("kk::ActionDescriptions",
+            "Splits the selected clips (or the clips on the Auto Select tracks) into their shots, "
+            "where the picture jumps.")},
     {"timeline.add_video_track",
         QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Adds a video track to the timeline.")},
     {"timeline.add_audio_track",

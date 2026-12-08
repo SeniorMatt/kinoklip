@@ -23748,6 +23748,10 @@ Import files with %1 or drop them here.</source>
 <context>
     <name>kk::MenuLayouts</name>
     <message>
+        <source>Detect Scene Cuts</source>
+        <translation>Знайти зміну сцен</translation>
+    </message>
+    <message>
         <source>Color Page</source>
         <translation>Сторінка Колір</translation>
     </message>

@@ -126,6 +126,7 @@ that every command has an entry and that no key is used twice.
 | Zoom In | `timeline.zoom_in` | `Ctrl+=` | sure |  |
 | Zoom Out | `timeline.zoom_out` | `Ctrl+-` | sure |  |
 | Zoom to Fit | `timeline.zoom_fit` | `Shift+Z` | sure |  |
+| Detect Scene Cuts | `timeline.detect_scene_cuts` | (none) | likely |  |
 | Add Video Track | `timeline.add_video_track` | (none) | likely |  |
 | Add Audio Track | `timeline.add_audio_track` | (none) | likely |  |
 | Add Subtitle Track | `timeline.add_subtitle_track` | (none) | likely | Timeline > Add Track > Subtitle Track in Resolve; no default key known |
