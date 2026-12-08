@@ -772,6 +772,53 @@ The program was probably closed by the system because the computer ran out of me
     </message>
 </context>
 <context>
+    <name>TextExpression</name>
+    <message>
+        <source>The formula is nested too deeply</source>
+        <translation>公式嵌套过深</translation>
+    </message>
+    <message>
+        <source>The formula is empty</source>
+        <translation>公式为空</translation>
+    </message>
+    <message>
+        <source>A piece between &quot;..&quot; is empty</source>
+        <translation>&quot;..&quot; 之间的部分为空</translation>
+    </message>
+    <message>
+        <source>A quoted text is not closed</source>
+        <translation>引号中的文本未闭合</translation>
+    </message>
+    <message>
+        <source>%1 takes %2 to %3 arguments</source>
+        <translation>%1 需要 %2 到 %3 个参数</translation>
+    </message>
+    <message>
+        <source>%1 needs a quoted format first, like &quot;%.1f&quot;</source>
+        <translation>%1 的第一个参数必须是带引号的格式，例如 &quot;%.1f&quot;</translation>
+    </message>
+    <message>
+        <source>The second argument of timer is &quot;down&quot; or &quot;up&quot;</source>
+        <translation>timer 的第二个参数是 &quot;down&quot; 或 &quot;up&quot;</translation>
+    </message>
+    <message>
+        <source>Unknown conversion in the format; use %d %f %e %g %x %s or %%</source>
+        <translation>格式中有未知的转换；请使用 %d %f %e %g %x %s 或 %%</translation>
+    </message>
+    <message>
+        <source>The format has %1 value(s) but %2 are given</source>
+        <translation>格式包含 %1 个值，但提供了 %2 个</translation>
+    </message>
+    <message>
+        <source>The formula is too long</source>
+        <translation>公式过长</translation>
+    </message>
+    <message>
+        <source>The formula is not valid</source>
+        <translation>公式无效</translation>
+    </message>
+</context>
+<context>
     <name>TimelineRepair</name>
     <message>
         <source>A clip was removed: %1.</source>
@@ -1152,6 +1199,10 @@ The program was probably closed by the system because the computer ran out of me
     <message>
         <source>Garbage Matte</source>
         <translation>垃圾遮罩</translation>
+    </message>
+    <message>
+        <source>Foreground</source>
+        <translation>前景</translation>
     </message>
     <message>
         <source>Solid Matte</source>
@@ -1910,6 +1961,10 @@ The program was probably closed by the system because the computer ran out of me
         <translation>更改项目帧率和分辨率</translation>
     </message>
     <message>
+        <source>Change Project Resolution</source>
+        <translation>更改项目分辨率</translation>
+    </message>
+    <message>
         <source>Change Project Frame Rate</source>
         <translation>更改项目帧率</translation>
     </message>
@@ -1920,6 +1975,14 @@ The program was probably closed by the system because the computer ran out of me
     <message>
         <source>Their pictures are %1 x %2, the project&apos;s %3 x %4.</source>
         <translation>它们的画面为 %1 x %2，项目为 %3 x %4。</translation>
+    </message>
+    <message>
+        <source>Change the project frame rate to %1 fps and the resolution to %2 to match them? Once a timeline has clips, its frame rate cannot change.</source>
+        <translation>要将项目帧率更改为 %1 fps、分辨率更改为 %2 来匹配吗？时间线一旦有片段，帧率就无法更改。</translation>
+    </message>
+    <message>
+        <source>Change the project resolution to %1 to match them?</source>
+        <translation>要将项目分辨率更改为 %1 来匹配吗？</translation>
     </message>
     <message>
         <source>Change the project frame rate to %1 fps to match them? Once a timeline has clips, its frame rate cannot change.</source>
@@ -3081,6 +3144,10 @@ The program was probably closed by the system because the computer ran out of me
         <translation>显示或隐藏查看器画面上的参考线。</translation>
     </message>
     <message>
+        <source>Draws the whole program like DaVinci Resolve 21: the Kinoklip widget style, colour scheme and icons with Resolve&apos;s page layouts. Off keeps your own style, colours and icons. Applies after a restart.</source>
+        <translation>让整个程序呈现 DaVinci Resolve 21 的外观：Kinoklip 控件样式、配色和图标，并采用 Resolve 的页面布局。关闭后保留你自己的样式、颜色和图标。重启后生效。</translation>
+    </message>
+    <message>
         <source>Locks the guides so they cannot be moved by accident.</source>
         <translation>锁定参考线，以免意外移动。</translation>
     </message>
@@ -3677,6 +3744,26 @@ The program was probably closed by the system because the computer ran out of me
         <translation>询问后移除没有任何时间线使用的媒体池片段。</translation>
     </message>
     <message>
+        <source>Shows or hides the page navigation (the bar at the bottom or the switcher in the menu bar) to give the pages more room; the page shortcuts keep working.</source>
+        <translation>显示或隐藏页面导航（底部栏或菜单栏中的切换器），为页面腾出更多空间；页面快捷键仍然有效。</translation>
+    </message>
+    <message>
+        <source>Shows an icon and the name for every page in the page bar.</source>
+        <translation>在页面栏中显示每个页面的图标和名称。</translation>
+    </message>
+    <message>
+        <source>Shows only the icons in the page bar, which makes the bar much shorter.</source>
+        <translation>页面栏中仅显示图标，使页面栏更紧凑。</translation>
+    </message>
+    <message>
+        <source>Puts the page buttons in a bar at the bottom of the window, as in DaVinci Resolve.</source>
+        <translation>将页面按钮放在窗口底部的栏中，与 DaVinci Resolve 相同。</translation>
+    </message>
+    <message>
+        <source>Puts a drop-down page switcher at the right end of the menu bar and removes the bar at the bottom, so the timeline gets the height. Not available with a global (desktop) menu bar.</source>
+        <translation>在菜单栏右端放置一个下拉页面切换器，并移除底部栏，把高度留给时间线。使用桌面全局菜单栏时不可用。</translation>
+    </message>
+    <message>
         <source>Makes the window fill the whole screen.</source>
         <translation>让窗口占满整个屏幕。</translation>
     </message>
@@ -3895,11 +3982,11 @@ The program was probably closed by the system because the computer ran out of me
     </message>
     <message>
         <source>Download the two MobileSAM files Magic Mask needs. They are only downloaded when you ask.</source>
-        <translation>下载 Magic Mask 所需的两个 MobileSAM 文件。只有在你要求时才会下载。</translation>
+        <translation>下载 Magic Mask 所需的两个 MobileSAM 文件。只有你确认后才会下载。</translation>
     </message>
     <message>
         <source>Outlines a person or object that you click on and follows it through the clip, with a model that runs on this computer (two files).</source>
-        <translation>勾勒出你点击的人物或物体，并用在此计算机上运行的模型在整个片段中跟随它（两个文件）。</translation>
+        <translation>勾勒出你点击的人物或物体，并用在本机运行的模型在整个片段中跟踪它（两个文件）。</translation>
     </message>
     <message>
         <source>Remove Magic Mask Models</source>
@@ -4065,6 +4152,30 @@ The program was probably closed by the system because the computer ran out of me
         <translation>要移除已下载的模型（%1）吗？在重新下载之前，依赖它的背景移除将无法使用。</translation>
     </message>
     <message>
+        <source>Download Magic Mask Models...</source>
+        <translation>下载 Magic Mask 模型...</translation>
+    </message>
+    <message>
+        <source>Download the two MobileSAM files Magic Mask needs. They are only downloaded when you ask.</source>
+        <translation>下载 Magic Mask 所需的两个 MobileSAM 文件。只有你确认后才会下载。</translation>
+    </message>
+    <message>
+        <source>Remove Magic Mask Models</source>
+        <translation>移除 Magic Mask 模型</translation>
+    </message>
+    <message>
+        <source>Delete the downloaded Magic Mask models to free their disk space.</source>
+        <translation>删除已下载的 Magic Mask 模型以释放磁盘空间。</translation>
+    </message>
+    <message>
+        <source>Remove Models</source>
+        <translation>移除模型</translation>
+    </message>
+    <message>
+        <source>Remove the downloaded Magic Mask models? Magic Mask stops working until they are downloaded again.</source>
+        <translation>移除已下载的 Magic Mask 模型？在重新下载之前，Magic Mask 将无法使用。</translation>
+    </message>
+    <message>
         <source>Clear Matte Cache</source>
         <translation>清除遮罩缓存</translation>
     </message>
@@ -4111,6 +4222,14 @@ The program was probably closed by the system because the computer ran out of me
     <message>
         <source>not installed</source>
         <translation>未安装</translation>
+    </message>
+    <message>
+        <source>AI tool: Magic Mask</source>
+        <translation>AI 工具：Magic Mask</translation>
+    </message>
+    <message>
+        <source>Outlines a person or object that you click on and follows it through the clip, with a model that runs on this computer (two files).</source>
+        <translation>勾勒出你点击的人物或物体，并用在本机运行的模型在整个片段中跟踪它（两个文件）。</translation>
     </message>
     <message>
         <source>Runtime:</source>
@@ -4422,6 +4541,24 @@ The program was probably closed by the system because the computer ran out of me
     <message>
         <source>Viewer</source>
         <translation>查看器</translation>
+    </message>
+</context>
+<context>
+    <name>kk::AudioToolRow</name>
+    <message>
+        <source>In point</source>
+        <translation>入点</translation>
+    </message>
+    <message>
+        <source>Out point</source>
+        <translation>出点</translation>
+    </message>
+</context>
+<context>
+    <name>kk::AudioTransportRow</name>
+    <message>
+        <source>Current timecode</source>
+        <translation>当前时间码</translation>
     </message>
 </context>
 <context>
@@ -10882,6 +11019,10 @@ Thank you for watching</source>
         <translation>B</translation>
     </message>
     <message>
+        <source>Edit</source>
+        <translation>编辑</translation>
+    </message>
+    <message>
         <source>Link</source>
         <translation>链接</translation>
     </message>
@@ -10891,23 +11032,31 @@ Thank you for watching</source>
     </message>
     <message>
         <source>Soft Clip</source>
-        <translation>软裁切</translation>
+        <translation>软切</translation>
     </message>
     <message>
         <source>Low</source>
-        <translation>下限</translation>
+        <translation>低</translation>
+    </message>
+    <message>
+        <source>L.S.</source>
+        <translation>低软切</translation>
+    </message>
+    <message>
+        <source>H.S.</source>
+        <translation>高软切</translation>
     </message>
     <message>
         <source>L.Soft</source>
-        <translation>下软</translation>
+        <translation>低软切</translation>
     </message>
     <message>
         <source>High</source>
-        <translation>上限</translation>
+        <translation>高</translation>
     </message>
     <message>
         <source>H.Soft</source>
-        <translation>上软</translation>
+        <translation>高软切</translation>
     </message>
     <message>
         <source>Curve Pick</source>
@@ -10919,7 +11068,7 @@ Thank you for watching</source>
     </message>
     <message>
         <source>Reset Soft Clip</source>
-        <translation>重置软裁切</translation>
+        <translation>重置软切</translation>
     </message>
 </context>
 <context>
@@ -11277,6 +11426,197 @@ Thank you for watching</source>
     <message>
         <source>, LUT</source>
         <translation>，LUT</translation>
+    </message>
+</context>
+<context>
+    <name>kk::ColorMagicMaskPanel</name>
+    <message>
+        <source>Optional AI: outlines a person or object with a model that runs on this computer (MobileSAM). Nothing is sent anywhere.</source>
+        <translation>可选 AI：用在本机运行的模型（MobileSAM）勾勒人物或物体。不会向外部发送任何数据。</translation>
+    </message>
+    <message>
+        <source>Add Point</source>
+        <translation>添加点</translation>
+    </message>
+    <message>
+        <source>Click on the person or object in the viewer</source>
+        <translation>在查看器中点击人物或物体</translation>
+    </message>
+    <message>
+        <source>Remove Point</source>
+        <translation>删除点</translation>
+    </message>
+    <message>
+        <source>Click on what the outline wrongly includes</source>
+        <translation>点击轮廓错误包含的区域</translation>
+    </message>
+    <message>
+        <source>Draw Box</source>
+        <translation>绘制方框</translation>
+    </message>
+    <message>
+        <source>Drag a box around the person or object in the viewer</source>
+        <translation>在查看器中拖出一个框，圈住人物或物体</translation>
+    </message>
+    <message>
+        <source>Track Reverse</source>
+        <translation>反向跟踪</translation>
+    </message>
+    <message>
+        <source>Follow the subject back to the start of the clip</source>
+        <translation>反向跟踪主体直到片段开头</translation>
+    </message>
+    <message>
+        <source>Track Forward</source>
+        <translation>正向跟踪</translation>
+    </message>
+    <message>
+        <source>Follow the subject to the end of the clip</source>
+        <translation>正向跟踪主体直到片段末尾</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>停止</translation>
+    </message>
+    <message>
+        <source>Clear Mask</source>
+        <translation>清除遮罩</translation>
+    </message>
+    <message>
+        <source>Remove the mask of the node</source>
+        <translation>移除该节点的遮罩</translation>
+    </message>
+    <message>
+        <source>Invert</source>
+        <translation>反转</translation>
+    </message>
+    <message>
+        <source>Limit the node to everything except the subject</source>
+        <translation>让节点只作用于主体以外的区域</translation>
+    </message>
+    <message>
+        <source>Edge Softness</source>
+        <translation>边缘柔和度</translation>
+    </message>
+    <message>
+        <source>Softens the edge of the mask</source>
+        <translation>柔化遮罩边缘</translation>
+    </message>
+    <message>
+        <source>Download Models...</source>
+        <translation>下载模型...</translation>
+    </message>
+    <message>
+        <source>Download the two MobileSAM model files (44 MB). Nothing is downloaded until you ask.</source>
+        <translation>下载两个 MobileSAM 模型文件（44 MB）。只有你确认后才会下载。</translation>
+    </message>
+    <message>
+        <source>Magic Mask Invert</source>
+        <translation>Magic Mask 反转</translation>
+    </message>
+    <message>
+        <source>Magic Mask Invert Off</source>
+        <translation>关闭 Magic Mask 反转</translation>
+    </message>
+    <message>
+        <source>Magic Mask Softness</source>
+        <translation>Magic Mask 柔和度</translation>
+    </message>
+    <message>
+        <source>Click on the person or object in the viewer, or drag a box around it.</source>
+        <translation>在查看器中点击人物或物体，或在其周围拖出一个框。</translation>
+    </message>
+    <message>
+        <source>This build of Kinoklip has no AI runtime (ONNX Runtime).</source>
+        <translation>此版本的 Kinoklip 没有 AI 运行时（ONNX Runtime）。</translation>
+    </message>
+    <message>
+        <source>The Magic Mask models are not installed.</source>
+        <translation>Magic Mask 模型未安装。</translation>
+    </message>
+    <message>
+        <source>The Magic Mask models are not installed. Use Download Models.</source>
+        <translation>Magic Mask 模型未安装。请使用“下载模型”。</translation>
+    </message>
+    <message>
+        <source>Clear Magic Mask</source>
+        <translation>清除 Magic Mask 遮罩</translation>
+    </message>
+    <message>
+        <source>Mask cleared.</source>
+        <translation>遮罩已清除。</translation>
+    </message>
+    <message>
+        <source>Drag a box around the subject.</source>
+        <translation>在主体周围拖出一个框。</translation>
+    </message>
+    <message>
+        <source>Click on the subject or drag a box around it first.</source>
+        <translation>请先点击主体，或在其周围拖出一个框。</translation>
+    </message>
+    <message>
+        <source>There is no clip to follow the subject in.</source>
+        <translation>没有可供跟踪主体的片段。</translation>
+    </message>
+    <message>
+        <source>Move the playhead onto the clip.</source>
+        <translation>将播放头移到片段上。</translation>
+    </message>
+    <message>
+        <source>The playhead is on the last frame; there is nothing to follow.</source>
+        <translation>播放头位于最后一帧；没有可跟踪的内容。</translation>
+    </message>
+    <message>
+        <source>The playhead is on the first frame; there is nothing to follow.</source>
+        <translation>播放头位于第一帧；没有可跟踪的内容。</translation>
+    </message>
+    <message>
+        <source>Outline the subject on this frame first (Add Point or Draw Box).</source>
+        <translation>请先在此帧上勾勒主体（添加点或绘制方框）。</translation>
+    </message>
+    <message>
+        <source>Cannot follow: there is no playback engine.</source>
+        <translation>无法跟踪：没有播放引擎。</translation>
+    </message>
+    <message>
+        <source>Magic Mask</source>
+        <translation>Magic Mask</translation>
+    </message>
+    <message>
+        <source>Cannot add a mask to this node.</source>
+        <translation>无法为此节点添加遮罩。</translation>
+    </message>
+    <message>
+        <source>Stopped.</source>
+        <translation>已停止。</translation>
+    </message>
+    <message>
+        <source>Outlining the subject...</source>
+        <translation>正在勾勒主体...</translation>
+    </message>
+    <message>
+        <source>Following forward...</source>
+        <translation>正在正向跟踪...</translation>
+    </message>
+    <message>
+        <source>Following in reverse...</source>
+        <translation>正在反向跟踪...</translation>
+    </message>
+    <message>
+        <source>The model found no subject there. Try another point or a box.</source>
+        <translation>模型没有在该处找到主体。请换个点，或改用方框。</translation>
+    </message>
+    <message numerus="yes">
+        <source>Mask made on %n frame(s).</source>
+        <translation>
+            <numerusform>已为 %n 帧生成遮罩。</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%1 Mask made on %n frame(s).</source>
+        <translation>
+            <numerusform>%1：已为 %n 帧生成遮罩。</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -11684,6 +12024,14 @@ Thank you for watching</source>
     <message>
         <source>Track a window so it follows the subject, or stabilize the clip.</source>
         <translation>跟踪窗口使其跟随主体，或稳定片段。</translation>
+    </message>
+    <message>
+        <source>Magic Mask</source>
+        <translation>Magic Mask</translation>
+    </message>
+    <message>
+        <source>Outline a person or object (Optional AI) and follow it through the clip; the mask limits the current node.</source>
+        <translation>勾勒人物或物体（可选 AI），并在整个片段中跟踪它；遮罩会限定当前节点的作用范围。</translation>
     </message>
     <message>
         <source>RGB Mixer</source>
@@ -12453,6 +12801,18 @@ Thank you for watching</source>
         <translation>重置节点的所有参数</translation>
     </message>
     <message>
+        <source>Lock the node: a locked node cannot be changed</source>
+        <translation>锁定节点：已锁定的节点无法更改</translation>
+    </message>
+    <message>
+        <source>Tools</source>
+        <translation>工具</translation>
+    </message>
+    <message>
+        <source>Modifiers</source>
+        <translation>修饰器</translation>
+    </message>
+    <message>
         <source>Select a node to see its parameters</source>
         <translation>选择节点以查看其参数</translation>
     </message>
@@ -12789,8 +13149,8 @@ Thank you for watching</source>
         <translation>让实例脱离：它保留一份设置副本，此后拥有自己的设置</translation>
     </message>
     <message>
-        <source>Makes the text a formula, like "Frame " .. time. In the field, a text that starts with = is a formula</source>
-        <translation>把文本变成公式，例如 "Frame " .. time。在输入框中，以 = 开头的文本就是公式</translation>
+        <source>Makes the text a formula, like &quot;Frame &quot; .. time. In the field, a text that starts with = is a formula</source>
+        <translation>把文本变成公式，例如 &quot;Frame &quot; .. time。在输入框中，以 = 开头的文本就是公式</translation>
     </message>
     <message>
         <source>Time Code</source>
@@ -12805,8 +13165,8 @@ Thank you for watching</source>
         <translation>文本计时器</translation>
     </message>
     <message>
-        <source>A countdown from 10 seconds; change the number or use "up" for a clock</source>
-        <translation>从 10 秒开始倒计时；可修改数字，或使用 "up" 变为计时钟</translation>
+        <source>A countdown from 10 seconds; change the number or use &quot;up&quot; for a clock</source>
+        <translation>从 10 秒开始倒计时；可修改数字，或使用 &quot;up&quot; 变为计时钟</translation>
     </message>
     <message>
         <source>Remove Expression</source>
@@ -12815,6 +13175,77 @@ Thank you for watching</source>
     <message>
         <source>Goes back to the text typed in the field</source>
         <translation>恢复为输入框中键入的文本</translation>
+    </message>
+</context>
+<context>
+    <name>kk::CompPointsBox</name>
+    <message>
+        <source>Points</source>
+        <translation>点</translation>
+    </message>
+    <message>
+        <source>The point to edit. Clicking a point in the viewer selects it here.</source>
+        <translation>要编辑的点。在查看器中点击某个点即可在此选中。</translation>
+    </message>
+    <message>
+        <source>Point</source>
+        <translation>点</translation>
+    </message>
+    <message>
+        <source> px</source>
+        <translation> px</translation>
+    </message>
+    <message>
+        <source>Horizontal position of the point, in pixels from the shape&apos;s centre</source>
+        <translation>点的水平位置（像素，相对于形状中心）</translation>
+    </message>
+    <message>
+        <source>Vertical position of the point, in pixels from the shape&apos;s centre (up is positive)</source>
+        <translation>点的垂直位置（像素，相对于形状中心；向上为正）</translation>
+    </message>
+    <message>
+        <source>X</source>
+        <translation>X</translation>
+    </message>
+    <message>
+        <source>Y</source>
+        <translation>Y</translation>
+    </message>
+    <message>
+        <source>Draw</source>
+        <translation>绘制</translation>
+    </message>
+    <message>
+        <source>Draw a new shape in the viewer: click to place points, click the first point (or press Enter) to close it, hold Shift to keep a side horizontal, vertical or at 45 degrees. This replaces the current shape and its shape keyframes.</source>
+        <translation>在查看器中绘制新形状：点击放置点，点击第一个点（或按 Enter）闭合；按住 Shift 可使边保持水平、垂直或 45°。此操作会替换当前形状及其形状关键帧。</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation>添加</translation>
+    </message>
+    <message>
+        <source>Add a point in the middle of the side after the selected point. You can also click a side in the viewer.</source>
+        <translation>在所选点之后的那条边的中点添加一个点。也可以在查看器中点击某条边。</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>删除</translation>
+    </message>
+    <message>
+        <source>Delete the selected point (a shape keeps at least three). In the viewer: select a point and press Delete.</source>
+        <translation>删除所选点（形状至少保留三个点）。在查看器中，选中一个点并按 Delete。</translation>
+    </message>
+    <message>
+        <source>Move Point</source>
+        <translation>移动点</translation>
+    </message>
+    <message>
+        <source>Add Point</source>
+        <translation>添加点</translation>
+    </message>
+    <message>
+        <source>Delete Point</source>
+        <translation>删除点</translation>
     </message>
 </context>
 <context>
@@ -12975,12 +13406,32 @@ Thank you for watching</source>
 <context>
     <name>kk::CompTransport</name>
     <message>
+        <source>First frame of the clip range</source>
+        <translation>片段范围的第一帧</translation>
+    </message>
+    <message>
+        <source>Last frame of the clip range</source>
+        <translation>片段范围的最后一帧</translation>
+    </message>
+    <message>
+        <source>Go to the first frame of the clip range</source>
+        <translation>转到片段范围的第一帧</translation>
+    </message>
+    <message>
+        <source>Play the clip range backwards</source>
+        <translation>倒放片段范围</translation>
+    </message>
+    <message>
         <source>Stop</source>
         <translation>停止</translation>
     </message>
     <message>
         <source>Play the clip range</source>
         <translation>播放片段范围</translation>
+    </message>
+    <message>
+        <source>Go to the last frame of the clip range</source>
+        <translation>转到片段范围的最后一帧</translation>
     </message>
     <message>
         <source>HiQ</source>
@@ -13027,6 +13478,10 @@ Thank you for watching</source>
         <translation>磁盘缓存：查看器把渲染的画面保存在缓存文件夹中，因此回退到某一帧或循环播放片段时可立即显示</translation>
     </message>
     <message>
+        <source>Viewer quality: HiQ, Motion Blur, Proxy, Auto Proxy, Cache</source>
+        <translation>查看器质量：HiQ、运动模糊、代理、自动代理、缓存</translation>
+    </message>
+    <message>
         <source>Audio on: the page plays the timeline&apos;s sound (click to turn the sound off on this page)</source>
         <translation>音频开：本页面播放时间线的声音（单击可在本页面关闭声音）</translation>
     </message>
@@ -13053,6 +13508,10 @@ Thank you for watching</source>
     <message>
         <source>At the end of the clip range: Loop, Ping-pong or play Once (click to change)</source>
         <translation>在片段范围末尾：循环、往复或单次播放（单击可更改）</translation>
+    </message>
+    <message>
+        <source>At the end of the clip range: Loop, Ping-pong or play Once (click to change). Now: %1</source>
+        <translation>片段范围结束时：循环、往复或单次播放（点击更改）。当前：%1</translation>
     </message>
 </context>
 <context>
@@ -13092,6 +13551,10 @@ Thank you for watching</source>
     <message>
         <source>Frame %1</source>
         <translation>帧 %1</translation>
+    </message>
+    <message>
+        <source>[Main]: %1x%2</source>
+        <translation>[主时间线]：%1x%2</translation>
     </message>
     <message>
         <source>Select a clip on the Edit page</source>
@@ -13250,6 +13713,18 @@ Thank you for watching</source>
         <translation>缩放到 100% (Ctrl+1)</translation>
     </message>
     <message>
+        <source>More viewer options</source>
+        <translation>更多查看器选项</translation>
+    </message>
+    <message>
+        <source>Buffer</source>
+        <translation>缓冲区</translation>
+    </message>
+    <message>
+        <source>Channels</source>
+        <translation>通道</translation>
+    </message>
+    <message>
         <source>Onion: %1</source>
         <translation>洋葱皮：%1</translation>
     </message>
@@ -13287,6 +13762,10 @@ Thank you for watching</source>
     <message>
         <source>Smooth Point</source>
         <translation>平滑点</translation>
+    </message>
+    <message>
+        <source>Draw Polygon</source>
+        <translation>绘制多边形</translation>
     </message>
     <message>
         <source>Add Point</source>
@@ -13334,6 +13813,14 @@ Thank you for watching</source>
     <message>
         <source>The node graph of the open clip: select, move, connect and edit nodes.</source>
         <translation>当前片段的节点图：选择、移动、连接和编辑节点。</translation>
+    </message>
+    <message>
+        <source>Nodes</source>
+        <translation>节点</translation>
+    </message>
+    <message>
+        <source>More node options</source>
+        <translation>更多节点选项</translation>
     </message>
     <message>
         <source>Save Macro as Title</source>
@@ -13744,6 +14231,14 @@ Thank you for watching</source>
         <translation>查看器下方的时间线概览，显示将要渲染的范围。</translation>
     </message>
     <message>
+        <source>Timeline</source>
+        <translation>时间线</translation>
+    </message>
+    <message>
+        <source>The timeline that will be rendered; click the ruler to choose the frame shown in the viewer.</source>
+        <translation>将要渲染的时间线；点击标尺可选择查看器中显示的帧。</translation>
+    </message>
+    <message>
         <source>Nothing to render: the timeline is empty.</source>
         <translation>没有可渲染的内容：时间线为空。</translation>
     </message>
@@ -13776,6 +14271,44 @@ Thank you for watching</source>
     <message>
         <source>The job is no longer in the render queue.</source>
         <translation>任务已不在渲染队列中。</translation>
+    </message>
+</context>
+<context>
+    <name>kk::DeliverTimelineBar</name>
+    <message>
+        <source>Zoom the timeline to fit</source>
+        <translation>缩放时间线以适合窗口</translation>
+    </message>
+    <message>
+        <source>Render</source>
+        <translation>渲染</translation>
+    </message>
+    <message>
+        <source>Zoom out</source>
+        <translation>缩小</translation>
+    </message>
+    <message>
+        <source>Timeline zoom</source>
+        <translation>时间线缩放</translation>
+    </message>
+    <message>
+        <source>Zoom in</source>
+        <translation>放大</translation>
+    </message>
+</context>
+<context>
+    <name>kk::DeliverViewerInfoRow</name>
+    <message>
+        <source>IN</source>
+        <translation>入点</translation>
+    </message>
+    <message>
+        <source>OUT</source>
+        <translation>出点</translation>
+    </message>
+    <message>
+        <source>DURATION</source>
+        <translation>时长</translation>
     </message>
 </context>
 <context>
@@ -19301,6 +19834,33 @@ Standard transition of this project</source>
     </message>
 </context>
 <context>
+    <name>kk::EmbeddedAudioPanel</name>
+    <message>
+        <source>Embedded Audio</source>
+        <translation>内嵌音频</translation>
+    </message>
+    <message>
+        <source>Meters and waveform of the audio inside the clip shown in the source viewer.</source>
+        <translation>源查看器中片段内音频的电平表和波形。</translation>
+    </message>
+    <message>
+        <source>Meters</source>
+        <translation>电平表</translation>
+    </message>
+    <message>
+        <source>Waveform</source>
+        <translation>波形</translation>
+    </message>
+    <message>
+        <source>Monitor</source>
+        <translation>监听</translation>
+    </message>
+    <message>
+        <source>The waveform appears while the clip plays.</source>
+        <translation>片段播放时会显示波形。</translation>
+    </message>
+</context>
+<context>
     <name>kk::EqCurveView</name>
     <message>
         <source>Drag a band to change its frequency and gain (Shift: fine). The wheel or Alt-drag changes its Q, double-click resets the band, arrow keys move it.</source>
@@ -22354,6 +22914,10 @@ You can also double-click the header, or drag the header out of the panel.</sour
         <translation>窗口无法保存项目（见其显示的消息）</translation>
     </message>
     <message>
+        <source>Not available with the desktop&apos;s global menu bar.</source>
+        <translation>使用桌面全局菜单栏时不可用。</translation>
+    </message>
+    <message>
         <source>Lists the projects opened lately, newest first; choosing one opens it.</source>
         <translation>列出最近打开的项目，最新的在前；选择其一即可打开。</translation>
     </message>
@@ -22574,6 +23138,58 @@ You can also double-click the header, or drag the header out of the panel.</sour
         <translation>浏览这台电脑上的文件夹，并把媒体文件添加到媒体池。</translation>
     </message>
     <message>
+        <source>Show or hide the folder list</source>
+        <translation>显示或隐藏文件夹列表</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>后退</translation>
+    </message>
+    <message>
+        <source>Forward</source>
+        <translation>前进</translation>
+    </message>
+    <message>
+        <source>Thumbnail size</source>
+        <translation>缩略图大小</translation>
+    </message>
+    <message>
+        <source>Sort by</source>
+        <translation>排序依据</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>名称</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>大小</translation>
+    </message>
+    <message>
+        <source>Date Modified</source>
+        <translation>修改日期</translation>
+    </message>
+    <message>
+        <source>Descending</source>
+        <translation>降序</translation>
+    </message>
+    <message>
+        <source>Thumbnail view</source>
+        <translation>缩略图视图</translation>
+    </message>
+    <message>
+        <source>List view</source>
+        <translation>列表视图</translation>
+    </message>
+    <message>
+        <source>Search</source>
+        <translation>搜索</translation>
+    </message>
+    <message>
+        <source>Media Storage options</source>
+        <translation>媒体存储选项</translation>
+    </message>
+    <message>
         <source>Home</source>
         <translation>主目录</translation>
     </message>
@@ -22706,11 +23322,11 @@ You can also double-click the header, or drag the header out of the panel.</sour
     </message>
     <message>
         <source>Change the project frame rate to %1 fps and the resolution to %2 to match them? Once a timeline has clips, its frame rate cannot change.</source>
-        <translation>将项目帧率更改为 %1 fps、分辨率更改为 %2 以匹配？时间线包含素材片段后，其帧率将无法更改。</translation>
+        <translation>要将项目帧率更改为 %1 fps、分辨率更改为 %2 来匹配吗？时间线一旦有片段，帧率就无法更改。</translation>
     </message>
     <message>
         <source>Change the project resolution to %1 to match them?</source>
-        <translation>将项目分辨率更改为 %1 以匹配？</translation>
+        <translation>要将项目分辨率更改为 %1 来匹配吗？</translation>
     </message>
 </context>
 <context>
@@ -23631,6 +24247,10 @@ Import files with %1 or drop them here.</source>
     <message>
         <source>Descending</source>
         <translation>降序</translation>
+    </message>
+    <message>
+        <source>Bins</source>
+        <translation>媒体夹</translation>
     </message>
     <message>
         <source>Nothing to paste: the clipboard has no files or picture.</source>
@@ -25813,6 +26433,38 @@ Import files with %1 or drop them here.</source>
         <translation>取消总线静音</translation>
     </message>
     <message>
+        <source>No Input</source>
+        <translation>无输入</translation>
+    </message>
+    <message>
+        <source>Input</source>
+        <translation>输入</translation>
+    </message>
+    <message>
+        <source>Voice</source>
+        <translation>人声</translation>
+    </message>
+    <message>
+        <source>Track FX</source>
+        <translation>轨道效果</translation>
+    </message>
+    <message>
+        <source>Effects</source>
+        <translation>效果</translation>
+    </message>
+    <message>
+        <source>Dynamics</source>
+        <translation>动态处理</translation>
+    </message>
+    <message>
+        <source>Bus Sends</source>
+        <translation>总线发送</translation>
+    </message>
+    <message>
+        <source>Pan</source>
+        <translation>声像</translation>
+    </message>
+    <message>
         <source>Aux</source>
         <translation>辅助</translation>
     </message>
@@ -25829,6 +26481,10 @@ Import files with %1 or drop them here.</source>
         <translation>输入：路由到此总线的轨道，以及发往它的发送</translation>
     </message>
     <message>
+        <source>%1. Double-click to rename; right-click for the channel format and delete</source>
+        <translation>%1。双击重命名；右键可设置声道格式或删除</translation>
+    </message>
+    <message>
         <source>Mono</source>
         <translation>单声道</translation>
     </message>
@@ -25843,6 +26499,10 @@ Import files with %1 or drop them here.</source>
     <message>
         <source>Input: the track&apos;s clips</source>
         <translation>输入：此轨道的片段</translation>
+    </message>
+    <message>
+        <source>%1. Double-click to rename; right-click for the channel format</source>
+        <translation>%1。双击重命名；右键可设置声道格式</translation>
     </message>
     <message>
         <source>Double-click to rename; right-click for the channel format</source>
@@ -25865,6 +26525,10 @@ Import files with %1 or drop them here.</source>
     <message>
         <source>none</source>
         <translation>无</translation>
+    </message>
+    <message>
+        <source>Input: the microphone the track records from while it is armed (R)</source>
+        <translation>输入：轨道启用录制（R）时用于录音的麦克风</translation>
     </message>
     <message>
         <source>Phase Invert</source>
@@ -28694,10 +29358,6 @@ Import files with %1 or drop them here.</source>
         <translation>遮罩控制</translation>
     </message>
     <message>
-        <source>Cleans up the alpha of a picture: blur, grow or shrink, thresholds, restore fringe, garbage and solid mattes</source>
-        <translation>清理画面的 Alpha：模糊、扩张或收缩、阈值、恢复边缘、垃圾遮罩和实心遮罩</translation>
-    </message>
-    <message>
         <source>Soft Glow</source>
         <translation>柔光晕</translation>
     </message>
@@ -29167,7 +29827,7 @@ Import files with %1 or drop them here.</source>
     </message>
     <message>
         <source>Cleans up the alpha of a picture: blur, grow or shrink, thresholds, restore fringe, garbage and solid mattes; Combine sets the alpha from a channel of the Foreground picture (a separate matte video)</source>
-        <translation>清理图像的 Alpha：模糊、扩张或收缩、阈值、恢复边缘、垃圾遮罩和实体遮罩；Combine 用前景图像（单独的遮罩视频）的某个通道设置 Alpha</translation>
+        <translation>清理图像的 Alpha：模糊、扩张或收缩、阈值、恢复边缘、垃圾遮罩和实体遮罩；合并会用前景图像（单独的遮罩视频）的某个通道设置 Alpha</translation>
     </message>
     <message>
         <source>Which channel of the Foreground picture becomes (or changes) the alpha of Input</source>
@@ -29434,6 +30094,13 @@ Import files with %1 or drop them here.</source>
     <message>
         <source>No way to find the media was given.</source>
         <translation>没有提供查找媒体的方式。</translation>
+    </message>
+</context>
+<context>
+    <name>kk::PageBar</name>
+    <message>
+        <source>Switch page</source>
+        <translation>切换页面</translation>
     </message>
 </context>
 <context>
@@ -30089,6 +30756,10 @@ Only enable plugins from people you trust.</source>
         <translation>自动调色：根据画面平衡节点一级调色的提升、伽马和增益（黑白点和偏色）</translation>
     </message>
     <message>
+        <source>Mid/Detail</source>
+        <translation>中间调/细节</translation>
+    </message>
+    <message>
         <source>Wheels</source>
         <translation>色轮</translation>
     </message>
@@ -30105,7 +30776,15 @@ Only enable plugins from people you trust.</source>
         <translation>增强</translation>
     </message>
     <message>
+        <source>Color Boost</source>
+        <translation>色彩增强</translation>
+    </message>
+    <message>
         <source>Shad</source>
+        <translation>阴影</translation>
+    </message>
+    <message>
+        <source>Shadows</source>
         <translation>阴影</translation>
     </message>
     <message>
@@ -30113,7 +30792,15 @@ Only enable plugins from people you trust.</source>
         <translation>高光</translation>
     </message>
     <message>
+        <source>Highlights</source>
+        <translation>高光</translation>
+    </message>
+    <message>
         <source>Sat</source>
+        <translation>饱和度</translation>
+    </message>
+    <message>
+        <source>Saturation</source>
         <translation>饱和度</translation>
     </message>
     <message>
@@ -32343,6 +33030,10 @@ The timelines that use the project settings are converted: clips, markers and ef
 <context>
     <name>kk::RenderJobCard</name>
     <message>
+        <source>Job %1</source>
+        <translation>任务 %1</translation>
+    </message>
+    <message>
         <source>Edit this job</source>
         <translation>编辑此任务</translation>
     </message>
@@ -32454,6 +33145,10 @@ The timelines that use the project settings are converted: clips, markers and ef
     <message>
         <source>Stop</source>
         <translation>停止</translation>
+    </message>
+    <message>
+        <source>No jobs in queue</source>
+        <translation>队列中没有任务</translation>
     </message>
     <message>
         <source>Clear Finished</source>
@@ -32794,6 +33489,18 @@ The timelines that use the project settings are converted: clips, markers and ef
         <translation>YUV 编解码器以视频电平（有限范围）写入，RGB 和 JPEG 以全电平写入。选择电平的功能将在后续版本中提供。</translation>
     </message>
     <message>
+        <source>Preset</source>
+        <translation>预设</translation>
+    </message>
+    <message>
+        <source>Choose a render preset</source>
+        <translation>选择渲染预设</translation>
+    </message>
+    <message>
+        <source>Estimated File Size</source>
+        <translation>预计文件大小</translation>
+    </message>
+    <message>
         <source>Auto</source>
         <translation>自动</translation>
     </message>
@@ -32864,6 +33571,10 @@ The timelines that use the project settings are converted: clips, markers and ef
     <message>
         <source>Keep transparency (ProRes 4444, PNG, TIFF, OpenEXR)</source>
         <translation>保留透明度（ProRes 4444、PNG、TIFF、OpenEXR）</translation>
+    </message>
+    <message>
+        <source>Advanced Settings</source>
+        <translation>高级设置</translation>
     </message>
     <message>
         <source>Export Audio</source>
@@ -33020,6 +33731,22 @@ The timelines that use the project settings are converted: clips, markers and ef
     <message>
         <source>Untitled</source>
         <translation>未命名</translation>
+    </message>
+    <message>
+        <source>Render Settings - %1</source>
+        <translation>渲染设置 - %1</translation>
+    </message>
+    <message>
+        <source>%1 GB</source>
+        <translation>%1 GB</translation>
+    </message>
+    <message>
+        <source>%1 MB</source>
+        <translation>%1 MB</translation>
+    </message>
+    <message>
+        <source>%1 KB</source>
+        <translation>%1 KB</translation>
     </message>
     <message>
         <source>Update Job</source>
@@ -33233,6 +33960,10 @@ The timelines that use the project settings are converted: clips, markers and ef
     <message>
         <source>Gain</source>
         <translation>增益</translation>
+    </message>
+    <message>
+        <source>Scopes</source>
+        <translation>示波器</translation>
     </message>
 </context>
 <context>
@@ -35268,6 +35999,30 @@ Restart Kinoklip to apply them.</source>
         <translation>重置界面布局 (&amp;R)</translation>
     </message>
     <message>
+        <source>Show Page &amp;Navigation</source>
+        <translation>显示页面导航(&amp;N)</translation>
+    </message>
+    <message>
+        <source>Page &amp;Bar</source>
+        <translation>页面栏(&amp;B)</translation>
+    </message>
+    <message>
+        <source>Show Icons and &amp;Labels</source>
+        <translation>显示图标和标签(&amp;L)</translation>
+    </message>
+    <message>
+        <source>Show &amp;Icons Only</source>
+        <translation>仅显示图标(&amp;I)</translation>
+    </message>
+    <message>
+        <source>Page Bar at the &amp;Bottom</source>
+        <translation>页面栏置于底部(&amp;B)</translation>
+    </message>
+    <message>
+        <source>Page Switcher in the &amp;Menu Bar</source>
+        <translation>菜单栏中的页面切换器(&amp;M)</translation>
+    </message>
+    <message>
         <source>&amp;Layout Presets</source>
         <translation>布局预设 (&amp;L)</translation>
     </message>
@@ -35290,6 +36045,10 @@ Restart Kinoklip to apply them.</source>
     <message>
         <source>&amp;Style</source>
         <translation>样式 (&amp;S)</translation>
+    </message>
+    <message>
+        <source>&amp;Resolve Look</source>
+        <translation>Resolve 外观(&amp;R)</translation>
     </message>
     <message>
         <source>&amp;Plugins…</source>
@@ -38716,6 +39475,14 @@ Open a multicam clip from the media pool or move the playhead over one.</source>
         <translation>删除所有形状关键帧；窗口保持播放头处的形状</translation>
     </message>
     <message>
+        <source>Transform</source>
+        <translation>变换</translation>
+    </message>
+    <message>
+        <source>Softness</source>
+        <translation>柔和度</translation>
+    </message>
+    <message>
         <source>inverted</source>
         <translation>已反转</translation>
     </message>
@@ -39619,6 +40386,25 @@ Open a multicam clip from the media pool or move the playhead over one.</source>
     </message>
 </context>
 <context>
+    <name>kk::magicmask</name>
+    <message>
+        <source>Optional AI for Magic Mask: looks at a picture so the subject you click on can be found. It runs on your computer; nothing is sent anywhere.</source>
+        <translation>用于 Magic Mask 的可选 AI：分析画面，以找到你点击的主体。它在本机运行；不会向外部发送任何数据。</translation>
+    </message>
+    <message>
+        <source>Optional AI for Magic Mask: turns your clicks into the outline of the subject.</source>
+        <translation>用于 Magic Mask 的可选 AI：根据你的点击生成主体轮廓。</translation>
+    </message>
+    <message>
+        <source>The model could not be loaded: %1</source>
+        <translation>无法加载模型：%1</translation>
+    </message>
+    <message>
+        <source>This build of Kinoklip has no AI runtime (ONNX Runtime).</source>
+        <translation>此版本的 Kinoklip 没有 AI 运行时（ONNX Runtime）。</translation>
+    </message>
+</context>
+<context>
     <name>kk::matting</name>
     <message>
         <source>The model could not be loaded: %1</source>
@@ -40254,6 +41040,60 @@ Open a multicam clip from the media pool or move the playhead over one.</source>
     </message>
 </context>
 <context>
+    <name>kk::textexpr::Program</name>
+    <message>
+        <source>The formula is empty</source>
+        <translation>公式为空</translation>
+    </message>
+    <message>
+        <source>The formula is too long</source>
+        <translation>公式过长</translation>
+    </message>
+    <message>
+        <source>The formula is not valid</source>
+        <translation>公式无效</translation>
+    </message>
+</context>
+<context>
+    <name>kk::textexpr::TextParser</name>
+    <message>
+        <source>The formula is nested too deeply</source>
+        <translation>公式嵌套层级过深</translation>
+    </message>
+    <message>
+        <source>The formula is empty</source>
+        <translation>公式为空</translation>
+    </message>
+    <message>
+        <source>A piece between &quot;..&quot; is empty</source>
+        <translation>&quot;..&quot; 之间的部分为空</translation>
+    </message>
+    <message>
+        <source>A quoted text is not closed</source>
+        <translation>引号中的文本未闭合</translation>
+    </message>
+    <message>
+        <source>%1 takes %2 to %3 arguments</source>
+        <translation>%1 需要 %2 到 %3 个参数</translation>
+    </message>
+    <message>
+        <source>%1 needs a quoted format first, like &quot;%.1f&quot;</source>
+        <translation>%1 的第一个参数必须是带引号的格式，例如 &quot;%.1f&quot;</translation>
+    </message>
+    <message>
+        <source>The second argument of timer is &quot;down&quot; or &quot;up&quot;</source>
+        <translation>timer 的第二个参数是 &quot;down&quot; 或 &quot;up&quot;</translation>
+    </message>
+    <message>
+        <source>Unknown conversion in the format; use %d %f %e %g %x %s or %%</source>
+        <translation>格式中有未知的转换；请使用 %d %f %e %g %x %s 或 %%</translation>
+    </message>
+    <message>
+        <source>The format has %1 value(s) but %2 are given</source>
+        <translation>格式包含 %1 个值，但提供了 %2 个</translation>
+    </message>
+</context>
+<context>
     <name>kk::theme</name>
     <message>
         <source>Kinoklip (Resolve look)</source>
@@ -40272,6 +41112,10 @@ Open a multicam clip from the media pool or move the playhead over one.</source>
         <translation>无法在此加载桌面风格“%1”（AppImage 只加载为其自带 Qt 构建的样式）。改用 Breeze 或 Fusion。</translation>
     </message>
     <message>
+        <source>The Resolve look is on and uses the Kinoklip style and colours. Turn it off to choose your own.</source>
+        <translation>已开启 Resolve 外观，使用 Kinoklip 样式和配色。关闭后可选择你自己的设置。</translation>
+    </message>
+    <message>
         <source>The colours of the whole window. Default (System) follows the desktop&apos;s colour scheme; the others are fixed colour schemes.</source>
         <translation>整个窗口的颜色。默认（系统）跟随桌面配色方案；其他为固定配色方案。</translation>
     </message>
@@ -40288,8 +41132,60 @@ Open a multicam clip from the media pool or move the playhead over one.</source>
         <translation>控件风格</translation>
     </message>
     <message>
+        <source>Icons and labels</source>
+        <translation>图标和标签</translation>
+    </message>
+    <message>
+        <source>Icons only</source>
+        <translation>仅图标</translation>
+    </message>
+    <message>
+        <source>Hidden</source>
+        <translation>隐藏</translation>
+    </message>
+    <message>
+        <source>What the page navigation shows. Icons only makes it much shorter; Hidden removes it (the page shortcuts and Workspace &gt; Switch to Page still work).</source>
+        <translation>页面导航显示的内容。仅图标可使其更紧凑；隐藏后不显示页面导航（页面快捷键和“工作区 &gt; 切换到页面”仍然有效）。</translation>
+    </message>
+    <message>
+        <source>Page navigation</source>
+        <translation>页面导航</translation>
+    </message>
+    <message>
+        <source>Bar at the bottom</source>
+        <translation>底部栏</translation>
+    </message>
+    <message>
+        <source>Menu bar (drop-down)</source>
+        <translation>菜单栏（下拉）</translation>
+    </message>
+    <message>
+        <source>Where the page switcher sits. The bar at the bottom is as in DaVinci Resolve; the menu bar puts a small drop-down at the right end of the menus and gives the timeline the height of the bar. Not available with a global (desktop) menu bar.</source>
+        <translation>页面切换器的位置。底部栏与 DaVinci Resolve 相同；菜单栏则在菜单右端放置一个小型下拉切换器，把底部栏的高度留给时间线。使用桌面全局菜单栏时不可用。</translation>
+    </message>
+    <message>
+        <source>Page switcher</source>
+        <translation>页面切换器</translation>
+    </message>
+    <message>
+        <source>Resolve look</source>
+        <translation>Resolve 外观</translation>
+    </message>
+    <message>
+        <source>Draws everything like DaVinci Resolve 21: the Kinoklip widget style, colour scheme and icons together with Resolve&apos;s page layouts and bar sizes. Off keeps your own widget style, colours and icons. Applies after a restart.</source>
+        <translation>让所有界面元素呈现 DaVinci Resolve 21 的外观：Kinoklip 控件样式、配色和图标，以及 Resolve 的页面布局和栏尺寸。关闭后保留你自己的控件样式、颜色和图标。重启后生效。</translation>
+    </message>
+    <message>
+        <source>The Resolve look uses the Kinoklip colour scheme, widget style and icons. Your own choices above come back when it is off.</source>
+        <translation>Resolve 外观使用 Kinoklip 配色、控件样式和图标。关闭后，上方自定义的选项会恢复。</translation>
+    </message>
+    <message>
         <source>Default (System)</source>
         <translation>默认（系统）</translation>
+    </message>
+    <message>
+        <source>Resolve Look</source>
+        <translation>Resolve 外观</translation>
     </message>
     <message>
         <source>Appearance</source>
@@ -40492,53 +41388,6 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>Text</source>
         <translation>文本</translation>
-    </message>
-</context>
-<context>
-    <name>TextExpression</name>
-    <message>
-        <source>The formula is nested too deeply</source>
-        <translation>公式嵌套过深</translation>
-    </message>
-    <message>
-        <source>The formula is empty</source>
-        <translation>公式为空</translation>
-    </message>
-    <message>
-        <source>A piece between ".." is empty</source>
-        <translation>".." 之间的部分为空</translation>
-    </message>
-    <message>
-        <source>A quoted text is not closed</source>
-        <translation>引号中的文本未闭合</translation>
-    </message>
-    <message>
-        <source>%1 takes %2 to %3 arguments</source>
-        <translation>%1 需要 %2 到 %3 个参数</translation>
-    </message>
-    <message>
-        <source>%1 needs a quoted format first, like "%.1f"</source>
-        <translation>%1 的第一个参数必须是带引号的格式，例如 "%.1f"</translation>
-    </message>
-    <message>
-        <source>The second argument of timer is "down" or "up"</source>
-        <translation>timer 的第二个参数是 "down" 或 "up"</translation>
-    </message>
-    <message>
-        <source>Unknown conversion in the format; use %d %f %e %g %x %s or %%</source>
-        <translation>格式中有未知的转换；请使用 %d %f %e %g %x %s 或 %%</translation>
-    </message>
-    <message>
-        <source>The format has %1 value(s) but %2 are given</source>
-        <translation>格式需要 %1 个值，但给出了 %2 个</translation>
-    </message>
-    <message>
-        <source>The formula is too long</source>
-        <translation>公式过长</translation>
-    </message>
-    <message>
-        <source>The formula is not valid</source>
-        <translation>公式无效</translation>
     </message>
 </context>
 </TS>
