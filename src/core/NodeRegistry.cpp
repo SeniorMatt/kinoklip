@@ -519,6 +519,7 @@ NodeRegistry::NodeRegistry()
             QStringLiteral("MediaIn"), C::InputOutput,
             tr("The clip's picture (or another media pool item) at the composition's frame"));
         add(d);
+        d.inputs = {maskPort()}; // Fusion: every tool has an Effect Mask; a wired mask cuts the picture out
     }
     {
         NodeDescriptor d = node(nodetypes::MediaOut, tr("MediaOut"), QStringLiteral("MO"),
@@ -560,6 +561,7 @@ NodeRegistry::NodeRegistry()
                 tr("Plays the clip again and again, with its held frames, instead of showing nothing after the end")),
             tip(boolean(k::Reverse, tr("Reverse"), false), tr("Plays the clip backwards"))};
         add(d);
+        d.inputs = {maskPort()};
     }
     {
         NodeDescriptor d = node(nodetypes::Saver, tr("Saver"), QStringLiteral("Svr"),
@@ -1042,7 +1044,8 @@ NodeRegistry::NodeRegistry()
             tr("Follows a point in the picture; Output None only tracks, Match Move moves the "
                "input with the track, Stabilize holds it steady"));
         d.inputs = {inputPort(),
-            port(nodeports::Source, tr("Tracking Source"), PortKind::Image, false, true)};
+            port(nodeports::Source, tr("Tracking Source"), PortKind::Image, false, true),
+            maskPort()};
         d.mainInput = nodeports::Input;
         d.params = centre();
         d.params += {number(nodekeys::PatternSize, tr("Pattern Size"), 8, 400, 48, 1, kPx),
@@ -1084,7 +1087,8 @@ NodeRegistry::NodeRegistry()
                "or moves with it (Unsteady) or is held steady (Steady)"));
         d.inputs = {inputPort(),
             port(nodeports::Source, tr("Tracking Source"), PortKind::Image, false, true),
-            port(nodeports::TrackMask, tr("Track Mask"), PortKind::Mask, false, true)};
+            port(nodeports::TrackMask, tr("Track Mask"), PortKind::Mask, false, true),
+            maskPort()};
         d.mainInput = nodeports::Input;
         // Default region: the middle half of the frame. Corner order: top-left, top-right,
         // bottom-right, bottom-left (names of the Inspector rows).

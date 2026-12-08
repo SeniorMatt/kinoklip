@@ -140,6 +140,24 @@ private slots:
         }
     }
 
+    // Issue 41: like every Fusion tool, MediaIn and the other image tools take an Effect Mask.
+    void imageToolsTakeAnEffectMask()
+    {
+        for (const QString& type : {nodetypes::MediaIn, nodetypes::Loader, nodetypes::Tracker,
+                 nodetypes::PlanarTracker}) {
+            const NodeDescriptor* d = NodeRegistry::instance().find(type);
+            QVERIFY2(d, qPrintable(type));
+            QVERIFY2(d->input(nodeports::Mask), qPrintable(type));
+            QCOMPARE(d->input(nodeports::Mask)->kind, PortKind::Mask);
+        }
+        // A mask can be wired straight into a MediaIn.
+        Composition c = co::defaultComposition();
+        const quint64 in = co::addNode(c, nodetypes::MediaIn, {});
+        const quint64 mask = co::addNode(c, nodetypes::RectangleMask, {});
+        QCOMPARE(co::connect(c, mask, 0, in, nodeports::Mask), co::ConnectError::None);
+        QVERIFY(co::evaluationOrder(c, in).contains(mask));
+    }
+
     // ---- CompOps ----
 
     void defaultCompositionPassesThrough()
