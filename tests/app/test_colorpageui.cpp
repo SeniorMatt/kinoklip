@@ -47,6 +47,9 @@
 #include <QAction>
 #include <QApplication>
 #include <QCheckBox>
+#include <QDragEnterEvent>
+#include <QDragMoveEvent>
+#include <QDropEvent>
 #include <QMimeData>
 #include <QToolButton>
 #include <QTreeWidget>
@@ -1466,10 +1469,22 @@ private slots:
         QMimeData mimeData;
         mimeData.setData(QLatin1String(mime::Effect), QByteArray("gaussian_blur"));
         QDropEvent drop(at, Qt::CopyAction, &mimeData, Qt::LeftButton, Qt::NoModifier);
+        // (Qt sends a drop only to the widget that accepted the drag's enter.)
+        QDragEnterEvent enter(at.toPoint(), Qt::CopyAction, &mimeData, Qt::LeftButton, Qt::NoModifier);
+        QCoreApplication::sendEvent(editor, &enter);
+        QVERIFY(enter.isAccepted());
+        QDragMoveEvent move(at.toPoint(), Qt::CopyAction, &mimeData, Qt::LeftButton, Qt::NoModifier);
+        QCoreApplication::sendEvent(editor, &move);
+        QVERIFY(move.isAccepted());
         QCoreApplication::sendEvent(editor, &drop);
         QCOMPARE(f.session()->currentNode()->effects.size(), qsizetype(2));
         // Remove: the section and the effect go.
-        panel->sections()[1]->findChildren<QToolButton*>().last()->click();
+        QToolButton* remove = nullptr;
+        for (QToolButton* b : panel->sections()[1]->findChildren<QToolButton*>())
+            if (b->toolTip() == QLatin1String("Remove effect"))
+                remove = b;
+        QVERIFY(remove);
+        remove->click();
         QCOMPARE(f.session()->currentNode()->effects.size(), qsizetype(1));
         QCOMPARE(panel->sections().size(), qsizetype(1));
     }
