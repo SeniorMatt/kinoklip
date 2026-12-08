@@ -325,19 +325,32 @@ QWidget* CompositingPage::buildToolBar()
         bar->layout()->setContentsMargins(
             metrics::kSpaceM, metrics::kSpaceXs, metrics::kSpaceM, metrics::kSpaceXs);
         bar->layout()->setSpacing(metrics::kSpaceXs);
-        for (const QString& type : compadapter::toolbarTypes()) {
-            const compadapter::NodeTypeInfo* info = compadapter::nodeType(type);
-            auto* b = new QToolButton(bar);
-            b->setObjectName(QStringLiteral("CompTool:") + type);
-            b->setText(info->name);
-            b->setToolTip(tr("Add %1 after the selected node").arg(info->name));
-            b->setAutoRaise(true);
-            b->setFocusPolicy(Qt::NoFocus);
-            connect(b, &QToolButton::clicked, this, [this, type] {
-                m_session->addNode(type);
-                m_editor->setFocus();
-            });
-            bar->addWidget(b);
+        // Icon buttons in groups, as in Fusion's tool strip (issue 29); the name is the tooltip.
+        bar->setIconSize(QSize(20, 20));
+        bar->setToolButtonStyle(Qt::ToolButtonIconOnly);
+        const QColor iconColor = bar->palette().color(QPalette::WindowText);
+        bool firstGroup = true;
+        for (const QStringList& group : toolGroups()) {
+            if (!firstGroup)
+                bar->addSeparator();
+            firstGroup = false;
+            for (const QString& type : group) {
+                const compadapter::NodeTypeInfo* info = compadapter::nodeType(type);
+                auto* b = new QToolButton(bar);
+                b->setObjectName(QStringLiteral("CompTool:") + type);
+                b->setText(info->name);
+                b->setIcon(icon(toolIconName(type), iconColor));
+                b->setIconSize(QSize(20, 20));
+                b->setToolButtonStyle(Qt::ToolButtonIconOnly);
+                b->setToolTip(tr("Add %1 after the selected node").arg(info->name));
+                b->setAutoRaise(true);
+                b->setFocusPolicy(Qt::NoFocus);
+                connect(b, &QToolButton::clicked, this, [this, type] {
+                    m_session->addNode(type);
+                    m_editor->setFocus();
+                });
+                bar->addWidget(b);
+            }
         }
         bar->addSeparator();
     } else {

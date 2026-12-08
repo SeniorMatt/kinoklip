@@ -15,6 +15,7 @@
 #include "ui/color/ColorKeyframes.h"
 #include "ui/color/ColorSizing.h"
 #include "ui/color/ColorLightbox.h"
+#include "ui/color/ColorEffectsPanel.h"
 #include "ui/color/ColorMagicMask.h"
 #include "ui/color/ColorTracker.h"
 #include "ui/color/ColorNodeEditor.h"
@@ -667,6 +668,10 @@ void ColorPage::buildPalettes()
     setPanelInfo(m_magicMask, tr("Magic Mask"),
         tr("Outline a person or object (Optional AI) and follow it through the clip; the mask "
            "limits the current node."));
+    m_effects = new ColorEffectsPanel(m_session);
+    setPanelInfo(m_effects, tr("Effects"),
+        tr("Video effects and OpenFX plugins for the current node; its windows and qualifier "
+           "limit them. Double-click one or drag it onto a node."));
     connect(m_magicMask, &ColorMagicMaskPanel::toolChanged, this, [this] { syncViewerPick(); });
     connect(m_magicMask, &ColorMagicMaskPanel::maskChanged, this, &ColorPage::refreshPictures);
     m_rgbMixer = new RgbMixerPanel(m_session);
@@ -693,12 +698,12 @@ void ColorPage::buildPalettes()
            "Dynamic keys change smoothly to the next one."));
     const QStringList names {tr("Primaries"), tr("Curves"), tr("Qualifier"), tr("Windows"),
         tr("LUTs"), tr("Blur"), tr("Tracker"), tr("RGB Mixer"), tr("AgX"), tr("Log"),
-        tr("Color Warper"), tr("HDR"), tr("Sizing"), tr("Keyframes"), tr("Magic Mask")};
+        tr("Color Warper"), tr("HDR"), tr("Sizing"), tr("Keyframes"), tr("Magic Mask"), tr("Effects")};
     const QList<ColorGlyph> glyphs {ColorGlyph::Primaries, ColorGlyph::Curves,
         ColorGlyph::Qualifier, ColorGlyph::Windows, ColorGlyph::Luts, ColorGlyph::Blur,
         ColorGlyph::Tracker, ColorGlyph::RgbMixer, ColorGlyph::Agx, ColorGlyph::Log,
         ColorGlyph::Warper, ColorGlyph::Hdr, ColorGlyph::Sizing, ColorGlyph::Keyframes,
-        ColorGlyph::MagicMask};
+        ColorGlyph::MagicMask, ColorGlyph::Blur}; // (the Effects palette has no glyph of its own yet)
     // Resolve's icon bar in two groups above their own panels: the wheel palettes (left) and the
     // secondary tools (centre); keyframes sit with the scopes (right, built by the constructor).
     const QList<QList<int>> groups {
@@ -706,14 +711,15 @@ void ColorPage::buildPalettes()
             int(Palette::Agx)},
         {int(Palette::Curves), int(Palette::Warper), int(Palette::Qualifier),
             int(Palette::Windows), int(Palette::Tracker), int(Palette::Blur),
-            int(Palette::Sizing), int(Palette::Luts), int(Palette::MagicMask)}};
+            int(Palette::Sizing), int(Palette::Luts), int(Palette::MagicMask), int(Palette::Effects)}};
     const QMap<int, QWidget*> widgets {{int(Palette::Primaries), m_primaries},
         {int(Palette::Curves), m_curves}, {int(Palette::Qualifier), m_qualifier},
         {int(Palette::Windows), m_windows}, {int(Palette::Luts), m_luts},
         {int(Palette::Blur), m_blur}, {int(Palette::Tracker), m_tracker},
         {int(Palette::RgbMixer), m_rgbMixer}, {int(Palette::Agx), m_agx},
         {int(Palette::Log), m_log}, {int(Palette::Warper), m_warper}, {int(Palette::Hdr), m_hdr},
-        {int(Palette::Sizing), m_sizing}, {int(Palette::MagicMask), m_magicMask}};
+        {int(Palette::Sizing), m_sizing}, {int(Palette::MagicMask), m_magicMask},
+        {int(Palette::Effects), m_effects}};
     PanelFrame* frames[2] {};
     for (int col = 0; col < 2; ++col) {
         auto* stack = new QStackedWidget;
@@ -807,7 +813,7 @@ ColorPage::Palette ColorPage::paletteOfColumn(int column) const
         Palette::Hdr, Palette::Agx};
     static const Palette kCentre[] {Palette::Curves, Palette::Warper, Palette::Qualifier,
         Palette::Windows, Palette::Tracker, Palette::Blur, Palette::Sizing, Palette::Luts,
-        Palette::MagicMask};
+        Palette::MagicMask, Palette::Effects};
     if (column == 2)
         return Palette::Keyframes;
     const int i = m_columnStack[column]->currentIndex();
@@ -868,6 +874,10 @@ void ColorPage::resetPalette(Palette p)
     case Palette::MagicMask:
         m_magicMask->resetAll();
         break;
+    case Palette::Effects:
+        if (const GradeNode* n = m_session->currentNode(); n && !n->effects.isEmpty())
+            m_session->setEffects(n->id, {}, tr("Remove Effects"));
+        break;
     }
 }
 
@@ -889,7 +899,7 @@ void ColorPage::showPalette(Palette palette)
             Palette::Hdr, Palette::Agx};
         static const QList<Palette> kCentre {Palette::Curves, Palette::Warper, Palette::Qualifier,
             Palette::Windows, Palette::Tracker, Palette::Blur, Palette::Sizing, Palette::Luts,
-        Palette::MagicMask};
+        Palette::MagicMask, Palette::Effects};
         const qsizetype left = kLeft.indexOf(palette);
         const int col = left >= 0 ? 0 : 1;
         m_columnStack[col]->setCurrentIndex(int(col == 0 ? left : kCentre.indexOf(palette)));
@@ -1568,9 +1578,9 @@ void ColorPage::restoreLayout(const QSettings& settings)
     m_rows->restoreState(settings.value(QStringLiteral("rows")).toByteArray());
     m_top->restoreState(settings.value(QStringLiteral("top")).toByteArray());
     m_bottom->restoreState(settings.value(QStringLiteral("bottom")).toByteArray());
-    showPalette(Palette(std::clamp(settings.value(QStringLiteral("paletteLeft"), 0).toInt(), 0, 13)));
-    showPalette(Palette(std::clamp(settings.value(QStringLiteral("paletteCentre"), 1).toInt(), 0, 13)));
-    showPalette(Palette(std::clamp(settings.value(QStringLiteral("palette"), 0).toInt(), 0, 13)));
+    showPalette(Palette(std::clamp(settings.value(QStringLiteral("paletteLeft"), 0).toInt(), 0, 15)));
+    showPalette(Palette(std::clamp(settings.value(QStringLiteral("paletteCentre"), 1).toInt(), 0, 15)));
+    showPalette(Palette(std::clamp(settings.value(QStringLiteral("palette"), 0).toInt(), 0, 15)));
     m_primaries->setBarsMode(settings.value(QStringLiteral("bars"), false).toBool());
     showRightPage(std::clamp(settings.value(QStringLiteral("rightTab"), 0).toInt(), 0, 2));
     for (const PanelId id : {PanelId::Gallery, PanelId::Nodes, PanelId::Clips,

@@ -63,8 +63,10 @@ QTransform transformMatrix(const ParamSet& p, double frame, QSizeF frameSize)
 QTransform trackerMatrix(const ParamSet& p, int64_t frame, QSizeF frameSize)
 {
     const int64_t ref = int64_t(std::llround(num(p, k::RefFrame, 0, 0.0)));
-    const bool stabilize
-        = p.staticValue(k::TrackMode, trackmodes::MatchMove).toString() == trackmodes::Stabilize;
+    const QString mode = p.staticValue(k::TrackMode, trackmodes::None).toString();
+    if (mode == trackmodes::None)
+        return QTransform(); // only tracking: the picture stays where it is
+    const bool stabilize = mode == trackmodes::Stabilize;
     const int patterns = std::clamp(int(int(std::lround(p.value(k::Patterns, 0, 1)))), 1, k::kMaxPatterns);
     if (patterns > 1) {
         // Several patterns: the best move / turn / scale of the group (Match Position / Rotation /

@@ -37,8 +37,8 @@ P2 high value, P3 later.
 | Dust Buster | Edit | Removes dust and scratches | done | | | | |
 | Patch Replacer | Edit | Replaces a patch from another area | done | | | | |
 | Automatic Dirt Removal | Edit | Temporal dirt removal | done | | | | |
-| ResolveFX-style effects on Color nodes | Color | Effects library entries applied to a node so windows and qualifiers limit them | missing (roadmap C41; asked on Discord) | our own EffectRegistry | | M | P1 (user request) |
-| OpenFX on Color nodes | Color | Third-party OpenFX in the Color page | partial: OpenFX host exists (spec 161), not on Color nodes | OpenFX API (BSD-3) | BSD-3-Clause | M (with the row above) | P1 |
+| ResolveFX-style effects on Color nodes | Color | Effects library entries applied to a node so windows and qualifiers limit them | done (Effects palette, spec 233; asked on Discord) | our own EffectRegistry | | M | P1 (user request) |
+| OpenFX on Color nodes | Color | Third-party OpenFX in the Color page | done: OpenFX host (spec 161) and the Effects palette puts them on Color nodes (spec 233) | OpenFX API (BSD-3) | BSD-3-Clause | M (with the row above) | P1 |
 | HDR grading and palettes | Color | HDR palette, HDR scopes, PQ / HLG | partial: HDR palette done (spec 147), HDR export tags done; HDR scope scales and a half-float render path open (roadmap) | | | M | P2 |
 | 10-bit, 4:2:2, H.265 decode | Media | Decode of professional formats | done (FFmpeg decode, VAAPI 10-bit work in roadmap) | FFmpeg | LGPL / GPL | | |
 | 10-bit, 4:2:2, H.265 encode | Deliver | Export HEVC 10-bit and 4:2:2, ProRes, AV1 | done (libx265, nvenc, vaapi, prores_ks; spec Deliver rows, roadmap HDR export) | FFmpeg, x265 | GPL-2.0+ | | |

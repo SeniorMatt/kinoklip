@@ -10,7 +10,7 @@ Resolve's documentation).
 - **likely**: believed correct, not verified against a running Resolve;
 - **unsure**: best guess; please correct in the keymap file (and here) if it differs.
 
-Counts: 417 commands; sure 107, likely 129, unsure 181.
+Counts: 418 commands; sure 107, likely 129, unsure 182.
 
 Mouse (EditBehaviour, Preferences > Editing): wheel scrolls the tracks vertically, Ctrl+wheel
 scrolls the timeline horizontally, Alt+wheel zooms the timeline (around the playhead by default;
@@ -44,6 +44,7 @@ that every command has an entry and that no key is used twice.
 | Export Metadata (clip metadata of the media pool to a CSV file) | `file.export_metadata` | (none) | likely | File > Export > Metadata in Resolve; no default key known |
 | Import Metadata (clip metadata of the media pool from a CSV file) | `file.import_metadata` | (none) | likely | File > Import > Metadata in Resolve; no default key known |
 | Save Layout as Preset | `settings.layout_save` | (none) | likely | Workspace > Layout Presets in Resolve; no default key known |
+| Import Layout Preset (a .kklayout file) | `settings.layout_import` | (none) | unsure | Kinoklip's own; Resolve's layout presets have no import command here, so no key |
 | Bounce Mix to Track | `timeline.bounce_mix` | (none) | likely | Timeline menu in Resolve; no default key known |
 | Bounce Selected Tracks | `timeline.bounce_tracks` | (none) | likely | Timeline menu in Resolve; no default key known |
 | Import Subtitle | `file.import_subtitle` | (none) | likely | File > Import > Subtitle in Resolve; no default key known |

@@ -574,6 +574,8 @@ GradeTrackSample GradeTrack::applied(int64_t frame) const
 bool GradeNode::isAnimated() const
 {
     return track.hasData() || magic.id != 0 || params.isAnimated()
+        || std::any_of(effects.cbegin(), effects.cend(),
+            [](const EffectInstance& e) { return e.params.isAnimated(); })
         || std::any_of(windows.cbegin(), windows.cend(),
             [](const GradeWindow& w) { return w.params.isAnimated() || !w.shapeKeys.isEmpty(); });
 }
@@ -581,6 +583,8 @@ bool GradeNode::isAnimated() const
 void GradeNode::shiftKeys(int64_t deltaFrames)
 {
     params.shiftKeys(deltaFrames);
+    for (EffectInstance& e : effects)
+        e.params.shiftKeys(deltaFrames);
     track.firstFrame += deltaFrames;
     for (GradeWindow& w : windows) {
         w.params.shiftKeys(deltaFrames);
@@ -890,6 +894,10 @@ bool isNodeIdentity(const GradeNode& node, int64_t localFrame)
         return true;
     if (!node.lutPath.isEmpty() || !node.curves.isIdentity() || !node.warp.isIdentity())
         return false;
+    for (const EffectInstance& e : node.effects) {
+        if (e.enabled)
+            return false; // an effect may change the picture (it is not asked here)
+    }
     for (const QString& key : gradekeys::allKeys()) {
         if (key == gradekeys::Pivot || key == gradekeys::LumMix || key == gradekeys::Mix
             || key == gradekeys::LogLowRange || key == gradekeys::LogHighRange
@@ -1337,6 +1345,7 @@ bool resetNode(ClipGrade& grade, quint64 id)
     n->track = GradeTrack {};
     n->magic = GradeMagicMask {};
     n->lutPath.clear();
+    n->effects.clear();
     n->lutInterpolation = LutInterpolation::Tetrahedral;
     return true;
 }

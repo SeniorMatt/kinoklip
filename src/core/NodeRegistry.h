@@ -101,6 +101,8 @@ struct NodeDescriptor
     QString description; ///< one-line tooltip
     /// Effect nodes: the effects library folder (effectgroups::); empty otherwise.
     QString group;
+    /// Effect nodes of plugins: the plugin's own folder inside @p group (EffectDescriptor::subgroup).
+    QString subgroup;
     /// Effect nodes: the EffectRegistry id ("gaussian_blur"); empty otherwise.
     QString effectId;
     QVector<NodePort> inputs; ///< in display order
@@ -788,6 +790,7 @@ inline const QString FourCorner = QStringLiteral("four"); ///< tl color, tr 2, b
 
 /// Tracker output modes (nodekeys::TrackMode values).
 namespace trackmodes {
+inline const QString None = QStringLiteral("none"); ///< Tracker: only tracks, the picture is left alone
 inline const QString MatchMove = QStringLiteral("matchMove"); ///< the input follows the track
 inline const QString Stabilize = QStringLiteral("stabilize"); ///< the input cancels the track
 /// Planar Tracker only: the input is pinned onto the tracked plane (its corners go to the

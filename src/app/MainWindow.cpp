@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // MainWindow implementation: window chrome, page switching, panel toggles, persistence.
 #include "app/MainWindow.h"
+#include "app/LayoutPresetFile.h"
+#include "platform/FileDialogs.h"
 #include "core/StartupTrace.h"
 
 #include "app/AppInfo.h"
@@ -74,7 +76,9 @@
 #include <QToolButton>
 #include <QInputDialog>
 #include <QLineEdit>
+#include <QFile>
 #include <QMessageBox>
+#include <QStatusBar>
 #include <QMouseEvent>
 #include <QPushButton>
 #include <QSettings>
@@ -894,6 +898,9 @@ void MainWindow::buildMenus()
                        "back as they were saved.")},
         {"menu:settings.layout_delete",
             QT_TR_NOOP("Lists the saved layouts; choosing one deletes it.")},
+        {"menu:settings.layout_export",
+            QT_TR_NOOP("Lists the saved layouts; choosing one writes it to a .kklayout file you "
+                       "can share or copy to another computer.")},
         {"menu:settings.scripts",
             QT_TR_NOOP("Lists the scripts of the enabled plugins; choosing one runs it and shows "
                        "its output.")},
@@ -908,7 +915,8 @@ void MainWindow::buildMenus()
         m_pluginHost->attachScriptsMenu(
             menuBar()->findChild<QMenu*>(QStringLiteral("menu:settings.scripts")));
     attachLayoutPresetMenus(menuBar()->findChild<QMenu*>(QStringLiteral("menu:settings.layout_load")),
-        menuBar()->findChild<QMenu*>(QStringLiteral("menu:settings.layout_delete")));
+        menuBar()->findChild<QMenu*>(QStringLiteral("menu:settings.layout_delete")),
+        menuBar()->findChild<QMenu*>(QStringLiteral("menu:settings.layout_export")));
     // File > Open Recent lists files, not registered commands: filled by ProjectController.
     if (auto* recent = menuBar()->findChild<QMenu*>(QStringLiteral("menu:file.recent")))
         m_projectController->attachRecentMenu(recent);
@@ -1025,6 +1033,8 @@ void MainWindow::connectAppActions()
         &MainWindow::resetUiLayout);
     connect(actions.action(QStringLiteral("settings.layout_save")), &QAction::triggered, this,
         &MainWindow::saveLayoutPresetAsked);
+    connect(actions.action(QStringLiteral("settings.layout_import")), &QAction::triggered, this,
+        &MainWindow::importLayoutPresetAsked);
 
     // ---- Undo / redo (through Project so they are refused mid-drag) ----
     QAction* undo = actions.action(QStringLiteral("edit.undo"));
@@ -1340,6 +1350,8 @@ bool MainWindow::saveLayoutPreset(const QString& name)
     settings.beginGroup(group);
     settings.setValue(QStringLiteral("name"), name.trimmed());
     settings.setValue(QStringLiteral("state"), saveState());
+    // The window's size and place (and whether it is maximised) belong to the layout.
+    settings.setValue(QStringLiteral("geometry"), saveGeometry());
     for (const PageEntry& entry : m_pages) {
         settings.beginGroup(pageSettingsGroup(entry.page->pageId(), m_builtLook));
         entry.page->saveLayout(settings);
@@ -1358,6 +1370,10 @@ bool MainWindow::loadLayoutPreset(const QString& name)
     if (!settings.contains(group + QStringLiteral("/name")))
         return false;
     settings.beginGroup(group);
+    // Presets saved before the size and place were kept have no geometry: the window stays.
+    if (const QByteArray geometry = settings.value(QStringLiteral("geometry")).toByteArray();
+        !geometry.isEmpty() && !isFullScreen())
+        restoreGeometry(geometry);
     restoreState(settings.value(QStringLiteral("state")).toByteArray());
     for (const PageEntry& entry : std::as_const(m_pages)) {
         settings.beginGroup(pageSettingsGroup(entry.page->pageId(), m_builtLook));
@@ -1380,6 +1396,85 @@ bool MainWindow::deleteLayoutPreset(const QString& name)
     return true;
 }
 
+bool MainWindow::exportLayoutPreset(const QString& name, const QString& path, QString* error)
+{
+    QSettings settings;
+    const QString group = layoutPresetGroup(name);
+    if (!settings.contains(group + QStringLiteral("/name"))) {
+        if (error)
+            *error = tr("There is no layout preset named “%1”.").arg(name);
+        return false;
+    }
+    layoutpreset::Preset preset;
+    preset.name = settings.value(group + QStringLiteral("/name")).toString();
+    settings.beginGroup(group);
+    for (const QString& key : settings.allKeys()) {
+        if (key != QLatin1String("name"))
+            preset.values.insert(key, settings.value(key));
+    }
+    settings.endGroup();
+    QFile file(path);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)
+        || file.write(layoutpreset::toFile(preset)) < 0) {
+        if (error)
+            *error = tr("The file could not be written: %1").arg(file.errorString());
+        return false;
+    }
+    return true;
+}
+
+QString MainWindow::importLayoutPreset(const QString& path, QString* error)
+{
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly)) {
+        if (error)
+            *error = tr("The file could not be read: %1").arg(file.errorString());
+        return {};
+    }
+    const QByteArray data = file.read(layoutpreset::kMaxFileBytes + 1);
+    const std::optional<layoutpreset::Preset> preset = layoutpreset::fromFile(data, error);
+    if (!preset)
+        return {};
+    QSettings settings;
+    const QString group = layoutPresetGroup(preset->name);
+    settings.remove(group);
+    settings.beginGroup(group);
+    settings.setValue(QStringLiteral("name"), preset->name);
+    for (auto it = preset->values.cbegin(); it != preset->values.cend(); ++it)
+        settings.setValue(it.key(), it.value());
+    settings.endGroup();
+    settings.sync();
+    return preset->name;
+}
+
+void MainWindow::exportLayoutPresetAsked(const QString& name)
+{
+    const QString path = platform::getSaveFileName(this, tr("Export Layout Preset"),
+        tr("Layout presets (*.%1)").arg(QLatin1String(layoutpreset::kFileSuffix)),
+        QStringLiteral("paths/lastLayoutDir"),
+        name + QLatin1Char('.') + QLatin1String(layoutpreset::kFileSuffix));
+    if (path.isEmpty())
+        return;
+    QString error;
+    if (!exportLayoutPreset(name, path, &error))
+        QMessageBox::warning(this, tr("Export Layout Preset"), error);
+}
+
+void MainWindow::importLayoutPresetAsked()
+{
+    const QString path = platform::getOpenFileName(this, tr("Import Layout Preset"),
+        tr("Layout presets (*.%1)").arg(QLatin1String(layoutpreset::kFileSuffix)),
+        QStringLiteral("paths/lastLayoutDir"));
+    if (path.isEmpty())
+        return;
+    QString error;
+    const QString name = importLayoutPreset(path, &error);
+    if (name.isEmpty())
+        QMessageBox::warning(this, tr("Import Layout Preset"), error);
+    else
+        statusBar()->showMessage(tr("Layout preset “%1” imported; choose it in Load Layout Preset.").arg(name), 6000);
+}
+
 void MainWindow::saveLayoutPresetAsked()
 {
     bool ok = false;
@@ -1396,10 +1491,10 @@ void MainWindow::saveLayoutPresetAsked()
     saveLayoutPreset(name);
 }
 
-void MainWindow::attachLayoutPresetMenus(QMenu* load, QMenu* remove)
+void MainWindow::attachLayoutPresetMenus(QMenu* load, QMenu* remove, QMenu* exportMenu)
 {
     // Rebuilt on every opening: reflects presets saved meanwhile.
-    auto fill = [this](QMenu* menu, bool removing) {
+    auto fill = [this](QMenu* menu, bool removing, bool exporting = false) {
         menu->clear();
         const QStringList names = layoutPresetNames();
         if (names.isEmpty()) {
@@ -1408,8 +1503,10 @@ void MainWindow::attachLayoutPresetMenus(QMenu* load, QMenu* remove)
         }
         for (const QString& name : names) {
             QAction* a = menu->addAction(name);
-            connect(a, &QAction::triggered, this, [this, name, removing] {
-                if (removing)
+            connect(a, &QAction::triggered, this, [this, name, removing, exporting] {
+                if (exporting)
+                    exportLayoutPresetAsked(name);
+                else if (removing)
                     deleteLayoutPreset(name);
                 else
                     loadLayoutPreset(name);
@@ -1420,6 +1517,8 @@ void MainWindow::attachLayoutPresetMenus(QMenu* load, QMenu* remove)
         connect(load, &QMenu::aboutToShow, this, [load, fill] { fill(load, false); });
     if (remove)
         connect(remove, &QMenu::aboutToShow, this, [remove, fill] { fill(remove, true); });
+    if (exportMenu)
+        connect(exportMenu, &QMenu::aboutToShow, this, [exportMenu, fill] { fill(exportMenu, false, true); });
 }
 
 void MainWindow::saveSettings() const

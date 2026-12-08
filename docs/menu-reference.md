@@ -1,4 +1,4 @@
-432 menu entries in 13 menus; 63 panels
+434 menu entries in 13 menus; 64 panels
 
 # Menu and panel reference
 
@@ -479,6 +479,8 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 | Layout Presets > Save Layout as Preset… |  | Keeps the panels and their sizes on every page under a name you choose; a preset with the same name is replaced. |
 | Layout Presets > Load Layout Preset |  | Lists the saved layouts; choosing one puts the panels of every page back as they were saved. |
 | Layout Presets > Delete Layout Preset |  | Lists the saved layouts; choosing one deletes it. |
+| Layout Presets > Export Layout Preset |  | Lists the saved layouts; choosing one writes it to a .kklayout file you can share or copy to another computer. |
+| Layout Presets > Import Layout Preset… |  | Reads a layout preset from a .kklayout file (made with Export Layout Preset, perhaps on another computer) and keeps it under its own name; choose it in Load Layout Preset. |
 | Color Theme |  | Lists the colour schemes found on this computer; choosing one changes the colours of the whole window. |
 | Style |  | Lists the widget styles found on this computer; choosing one changes how buttons and panels are drawn. |
 | Resolve Look (toggle) |  | Draws the whole program like DaVinci Resolve 21: the Kinoklip widget style, colour scheme and icons with Resolve's page layouts. Off keeps your own style, colours and icons. Applies after a restart. |
@@ -564,6 +566,7 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 | Clips | Every clip of the timeline as a thumbnail; click one to grade it. |
 | Color Warper | Drag pins on the Hue - Sat and Chroma - Luma grids to move colours smoothly. |
 | Curves | Curve adjustments of the current node. |
+| Effects | Video effects and OpenFX plugins for the current node; its windows and qualifier limit them. Double-click one or drag it onto a node. |
 | Gallery | The stills grabbed from graded clips, in albums (Stills, PowerGrade for every project, Memories A to Z); use one to compare in the viewer or copy its grade. |
 | HDR | Colour wheels and exposure for the Shadow, Light, Highlight and Specular zones of the picture, Global and a Black Offset. |
 | Key | The key output gain of the current node, qualifier invert and a small view of the key. |
@@ -605,7 +608,7 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 
 # Streamlined menu layout
 
-Preferences > UI Settings > Menu layout offers the menus above (Resolve, the default) or this arrangement (Streamlined): 432 commands in 15 tables (menus, page menus and the last table), no menu longer than 12 entries, grouped by task, with plain names. The commands, their keys and descriptions are the same in both. The page menu (Cut, Nodes or Grade) is shown on its page only; the tables below list all three. Commands that are on no menu are in the last table.
+Preferences > UI Settings > Menu layout offers the menus above (Resolve, the default) or this arrangement (Streamlined): 434 commands in 15 tables (menus, page menus and the last table), no menu longer than 12 entries, grouped by task, with plain names. The commands, their keys and descriptions are the same in both. The page menu (Cut, Nodes or Grade) is shown on its page only; the tables below list all three. Commands that are on no menu are in the last table.
 
 ## Streamlined Kinoklip
 
@@ -744,6 +747,8 @@ Preferences > UI Settings > Menu layout offers the menus above (Resolve, the def
 | Layout Presets > Save Layout as Preset… |  | Keeps the panels and their sizes on every page under a name you choose; a preset with the same name is replaced. |
 | Layout Presets > Load Layout Preset |  | Lists the saved layouts; choosing one puts the panels of every page back as they were saved. |
 | Layout Presets > Delete Layout Preset |  | Lists the saved layouts; choosing one deletes it. |
+| Layout Presets > Export Layout Preset |  | Lists the saved layouts; choosing one writes it to a .kklayout file you can share or copy to another computer. |
+| Layout Presets > Import Layout Preset… |  | Reads a layout preset from a .kklayout file (made with Export Layout Preset, perhaps on another computer) and keeps it under its own name; choose it in Load Layout Preset. |
 | Page Bar > Show Page Navigation (toggle) |  | Shows or hides the page navigation (the bar at the bottom or the switcher in the menu bar) to give the pages more room; the page shortcuts keep working. |
 | Page Bar > Icons and Labels (toggle) |  | Shows an icon and the name for every page in the page bar. |
 | Page Bar > Icons Only (toggle) |  | Shows only the icons in the page bar, which makes the bar much shorter. |

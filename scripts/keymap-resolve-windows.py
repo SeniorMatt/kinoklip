@@ -32,6 +32,7 @@ a("file.restore_archive", "Restore Project Archive (copy an archive folder back 
 a("file.export_metadata", "Export Metadata (clip metadata of the media pool to a CSV file)", [], L, "File > Export > Metadata in Resolve; no default key known")
 a("file.import_metadata", "Import Metadata (clip metadata of the media pool from a CSV file)", [], L, "File > Import > Metadata in Resolve; no default key known")
 a("settings.layout_save", "Save Layout as Preset", [], L, "Workspace > Layout Presets in Resolve; no default key known")
+a("settings.layout_import", "Import Layout Preset (a .kklayout file)", [], U, "Kinoklip's own; Resolve's layout presets have no import command here, so no key")
 a("timeline.bounce_mix", "Bounce Mix to Track", [], L, "Timeline menu in Resolve; no default key known")
 a("timeline.bounce_tracks", "Bounce Selected Tracks", [], L, "Timeline menu in Resolve; no default key known")
 a("file.import_subtitle", "Import Subtitle", [], L, "File > Import > Subtitle in Resolve; no default key known")

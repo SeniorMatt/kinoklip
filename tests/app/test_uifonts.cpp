@@ -125,6 +125,31 @@ private slots:
         }
     }
 
+    // Issue 33: the text size has its own factor, live, stored, and never touches monospace.
+    void sizeFactorScalesRoleFonts()
+    {
+        QCOMPARE(sizeFactor(), 1.0);
+        const double body = font(Role::Body, Choice::Resolve, QFont()).pointSizeF();
+        const double mono = font(Role::Mono, Choice::Resolve, QFont()).pointSizeF();
+        int changed = 0;
+        setChangedHandler([&changed] { ++changed; });
+        setSizeFactor(1.25);
+        QCOMPARE(changed, 1);
+        QCOMPARE(sizeFactor(), 1.25);
+        QCOMPARE(QSettings().value(QStringLiteral("ui/fontSizeFactor")).toDouble(), 1.25);
+        QVERIFY(qFuzzyCompare(font(Role::Body, Choice::Resolve, QFont()).pointSizeF(), body * 1.25));
+        QCOMPARE(font(Role::Mono, Choice::Resolve, QFont()).pointSizeF(), mono);
+        setSizeFactor(1.25); // no change, no call
+        QCOMPARE(changed, 1);
+        setSizeFactor(0.8);
+        QVERIFY(font(Role::Body, Choice::Resolve, QFont()).pointSizeF() < body);
+        setSizeFactor(100); // clamped
+        QCOMPARE(sizeFactor(), 2.0);
+        setSizeFactor(1.0);
+        setChangedHandler(nullptr);
+        QCOMPARE(font(Role::Body, Choice::Resolve, QFont()).pointSizeF(), body);
+    }
+
     void choiceIsStoredAndApplied()
     {
         QCOMPARE(choice(), Choice::Resolve); // default

@@ -4,6 +4,7 @@
 // composite). The GLSL mirrors core/GradeMath.cpp and render/GradeEval.cpp exactly.
 #pragma once
 
+#include "render/GlEffects.h"
 #include "render/GlKit.h"
 #include "render/GradeEval.h"
 
@@ -22,6 +23,12 @@ public:
     /// Compiles the programs and creates the table textures. @return false with a reason.
     bool initialize(GlKit& kit, QString* why);
     void destroy(GlKit& kit);
+    /// How node effects (PreparedGradeNode::effects) find their GPU implementation by type; the
+    /// renderer sets it. Without it the effects are skipped.
+    void setEffectLookup(std::function<GlEffect*(const QString&)> lookup)
+    {
+        m_effects = std::move(lookup);
+    }
 
     /// Applies @p grade to @p input (premultiplied RGBA16F; pixel (x, y) of the target is the
     /// pixel grid the grade was prepared for). Returns a new pooled target of the same size,
@@ -71,6 +78,13 @@ private:
     /// Uploads the polygon points of @p node's windows; fills @p ranges (start, count) per window.
     void uploadPoints(GlFunctions* gl, const PreparedGradeNode& node, std::vector<int>& ranges);
 
+    /// One node effect on @p current (a target holding the node's picture): the result, or an
+    /// empty handle when the effect is unknown or does nothing.
+    PooledTarget effectStage(GlKit& kit, const PreparedGrade& grade, const EffectInstance& effect,
+        const RenderTarget& current);
+
+    std::function<GlEffect*(const QString&)> m_effects;
+    QSet<QString> m_warnedEffects;
     GlProgram m_corrector;
     CorrectorUniforms m_u;
     GlProgram m_parallel;

@@ -56,6 +56,12 @@ void setChoice(Choice choice);
 /// Called after setChoice() changed the choice (Theme re-applies the application font and the
 /// style sheet; tests leave it unset).
 void setChangedHandler(std::function<void()> handler);
+/// The text size of the interface as a factor (0.8 .. 1.5, default 1; the "Interface font size"
+/// preference, issue 33): every role font is multiplied by it. Real monospace is not.
+[[nodiscard]] double sizeFactor();
+/// Stores the factor (clamped to 0.5 .. 2) and, when it changed, re-applies the fonts (the
+/// changed handler); the running widgets follow at once.
+void setSizeFactor(double factor);
 /// Overrides the choice for this run only ("resolve" / "system"; empty or unknown: none).
 void setSessionOverride(const QString& id);
 

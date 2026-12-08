@@ -4,6 +4,9 @@
 // render/CubeLut.cpp (node mixing, LUT sampling); test_graderender compares the two paths.
 #include "render/GlGrade.h"
 
+#include "render/RenderLog.h"
+
+#include <QSet>
 #include <QString>
 
 #include <algorithm>
@@ -1419,6 +1422,28 @@ void GlGrade::drawCorrector(GlKit& kit, const PreparedGradeNode& n, GLuint input
     gl->glActiveTexture(GL_TEXTURE0);
 }
 
+PooledTarget GlGrade::effectStage(GlKit& kit, const PreparedGrade& grade,
+    const EffectInstance& effect, const RenderTarget& current)
+{
+    GlEffect* gpu = m_effects ? m_effects(effect.type) : nullptr;
+    if (!gpu) {
+        if (!m_warnedEffects.contains(effect.type)) {
+            m_warnedEffects.insert(effect.type);
+            qCWarning(lcRender) << "grade: no GPU implementation for node effect" << effect.type;
+        }
+        return {};
+    }
+    if (gpu->isIdentity(effect.params, grade.frame))
+        return {};
+    EffectInput in;
+    in.layer = &current;
+    in.scale = grade.effectScale;
+    in.localFrame = grade.frame;
+    in.params = &effect.params;
+    in.fps = grade.fps;
+    return gpu->apply(kit, in);
+}
+
 PooledTarget GlGrade::blurStage(
     GlKit& kit, GLuint source, const BlurStage& stage, const QSize& size)
 {
@@ -1583,6 +1608,19 @@ PooledTarget GlGrade::apply(GlKit& kit, const RenderTarget& input, const Prepare
                     PooledTarget next = blurStage(kit, picture, stage, size);
                     current = std::move(next);
                     picture = current->texture;
+                }
+                // The node's video effects, in order, on the corrected picture.
+                for (const EffectInstance& effect : n.effects) {
+                    if (!current) {
+                        // The effect needs a target of its own to read: a plain copy.
+                        current = kit.acquire(size);
+                        kit.bindTarget(*current);
+                        drawCorrector(kit, n, in, 2);
+                    }
+                    if (PooledTarget next = effectStage(kit, grade, effect, *current)) {
+                        current = std::move(next);
+                        picture = current->texture;
+                    }
                 }
                 owned[i] = kit.acquire(size);
                 kit.bindTarget(*owned[i]);

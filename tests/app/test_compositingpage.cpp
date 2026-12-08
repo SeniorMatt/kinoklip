@@ -90,6 +90,7 @@
 #include <QStandardPaths>
 #include <QTest>
 #include <QToolBar>
+#include <QWheelEvent>
 #include <QTreeWidget>
 #include <QToolButton>
 #include <QUndoStack>
@@ -2932,6 +2933,41 @@ private slots:
         QCOMPARE(r->node(), quint64(0));
         QCOMPARE(f.session()->viewerNode(0), quint64(0));
         QVERIFY(v->headerText().contains(QStringLiteral("No Node")));
+    }
+
+    // Issue 38: the wheel zooms about the cursor and the middle button pans, as in the Edit
+    // page viewer.
+    void issue38_wheelZoomsAndMiddleDragPans()
+    {
+        Fixture f;
+        f.project.timeline()->setPlayhead(20);
+        f.showPage();
+        CompViewer* v = f.page()->viewer(0);
+        f.session()->setViewerNode(0, f.nodeNamed(QStringLiteral("MediaIn1")));
+        v->setZoom(0.0);
+        QWidget* w = v->surface()->widget();
+        QCOMPARE(v->surface()->picture().zoom(), 0.0);
+        const QPoint at(w->width() / 4, w->height() / 4);
+        QWheelEvent up(QPointF(at), QPointF(w->mapToGlobal(at)), {}, QPoint(0, 120),
+            Qt::NoButton, Qt::NoModifier, Qt::NoScrollPhase, false);
+        QVERIFY(QApplication::sendEvent(w, &up));
+        const double zoomed = v->surface()->picture().zoom();
+        QVERIFY2(zoomed > 0.0, "the wheel leaves Fit");
+        QVERIFY(v->zoomText() != QStringLiteral("Fit"));
+        QApplication::sendEvent(w, &up);
+        QApplication::sendEvent(w, &up);
+        QVERIFY(v->surface()->picture().zoom() > zoomed);
+        // The middle button drags the picture.
+        const QPointF panBefore = v->surface()->picture().pan();
+        QTest::mousePress(w, Qt::MiddleButton, Qt::NoModifier, QPoint(100, 100));
+        QMouseEvent move(QEvent::MouseMove, QPointF(80, 90), QPointF(w->mapToGlobal(QPoint(80, 90))),
+            Qt::NoButton, Qt::MiddleButton, Qt::NoModifier);
+        QApplication::sendEvent(w, &move);
+        QTest::mouseRelease(w, Qt::MiddleButton, Qt::NoModifier, QPoint(80, 90));
+        QVERIFY(v->surface()->picture().pan() != panBefore);
+        // Back to Fit through the header.
+        v->setZoom(0.0);
+        QCOMPARE(v->surface()->picture().zoom(), 0.0);
     }
 
     // The keys are viewer-local: with the focus in the node editor they do nothing, and the

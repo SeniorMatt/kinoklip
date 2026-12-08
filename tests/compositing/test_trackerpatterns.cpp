@@ -140,6 +140,7 @@ private slots:
         ParamSet p = NodeRegistry::instance().defaultParams(nodetypes::Tracker);
         QCOMPARE(int(std::lround(p.value(nodekeys::Patterns, 0, -1))), 1);
         // One pattern: translation only, as before.
+        p.setStatic(nodekeys::TrackMode, trackmodes::MatchMove); // the default only tracks
         p.animated(nodekeys::CenterX, 0.5).setKey(0, 0.5);
         p.animated(nodekeys::CenterX, 0.5).setKey(10, 0.6);
         const QTransform one = compmath::trackerMatrix(p, 10, kFrame);
@@ -149,6 +150,7 @@ private slots:
         // Two patterns: A stays at the middle, B at (0.6, 0.5) goes to a point twice as far and
         // 90 degrees round (counter-clockwise on the screen, so up).
         ParamSet q = NodeRegistry::instance().defaultParams(nodetypes::Tracker);
+        q.setStatic(nodekeys::TrackMode, trackmodes::MatchMove);
         q.setBase(nodekeys::Patterns, 2);
         q.setBase(nodekeys::patternKey(2, false), 0.5 + 32.0 / kW);
         q.setBase(nodekeys::patternKey(2, true), 0.5);

@@ -893,6 +893,7 @@ private slots:
         co::connect(c, tr, 0, c.mediaOutId, nodeports::Input);
         ParamSet& q = c.node(tr)->params;
         q.setBase(nodekeys::Patterns, 2);
+        q.setStatic(nodekeys::TrackMode, trackmodes::MatchMove);
         q.setBase(nodekeys::patternKey(2, false), 0.5 + 32.0 / kW);
         q.setBase(nodekeys::patternKey(2, true), 0.5);
         q.animated(nodekeys::patternKey(2, false), 0.6).setKey(0, 0.5 + 32.0 / kW);

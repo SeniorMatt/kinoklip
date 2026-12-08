@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // ParamRows implementation: the concrete row types and the factory.
+#include "ui/common/FontPicker.h"
 #include "ui/common/Icons.h"
 #include "ui/inspector/ParamRows.h"
 
@@ -20,7 +21,6 @@
 #include <QCoreApplication>
 #include <QEvent>
 #include <QFileInfo>
-#include <QFontComboBox>
 #include <QGridLayout>
 #include <QGuiApplication>
 #include <QHBoxLayout>
@@ -540,21 +540,12 @@ public:
         : ParamRow(ref, desc, host, parentWidget)
     {
         addCommonWidgets(grid, gridRow, parentWidget);
-        m_combo = new QFontComboBox(parentWidget);
-        m_combo->setEditable(false);
-        makeCompact(m_combo);
-        grid->addWidget(m_combo, gridRow, paramgrid::kEditor, 1, 2);
-        m_main = m_combo;
-        // A font installed while the program runs (render/FontReload.h): the combo's list
-        // follows by itself, the chosen family is selected again (it may be the new one).
-        connect(qGuiApp, &QGuiApplication::fontDatabaseChanged, this, [this] {
-            if (m_family.isEmpty())
-                return;
-            const QSignalBlocker block(m_combo);
-            m_combo->setCurrentFont(QFont(m_family));
-        });
-        connect(m_combo, &QComboBox::activated, this, [this] {
-            const QString family = m_combo->currentFont().family();
+        // A searchable list with every name in its own face (issue 25).
+        m_picker = new FontPicker(parentWidget);
+        grid->addWidget(m_picker, gridRow, paramgrid::kEditor, 1, 2);
+        m_main = m_picker;
+        connect(m_picker, &FontPicker::activated, this, [this](const QString& family) {
+            m_family = family;
             m_host.editClip(changeLabel(), m_ref.clipId,
                 [this, family](ClipData& clip) { paramaccess::setStatic(clip, m_ref, family); });
         });
@@ -563,16 +554,15 @@ public:
     void refresh(const ClipData& clip, int64_t localFrame, bool) override
     {
         const QString family = paramaccess::staticValue(clip, m_ref, m_desc).toString();
-        if (family != m_family) {
+        if (family != m_family || m_picker->family() != family) {
             m_family = family;
-            const QSignalBlocker block(m_combo);
-            m_combo->setCurrentFont(QFont(family));
+            m_picker->setFamily(family);
         }
         refreshReset(clip, localFrame);
     }
 
 private:
-    QFontComboBox* m_combo = nullptr;
+    FontPicker* m_picker = nullptr;
     QString m_family;
 };
 
