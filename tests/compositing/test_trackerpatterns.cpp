@@ -150,6 +150,7 @@ private slots:
         // Two patterns: A stays at the middle, B at (0.6, 0.5) goes to a point twice as far and
         // 90 degrees round (counter-clockwise on the screen, so up).
         ParamSet q = NodeRegistry::instance().defaultParams(nodetypes::Tracker);
+        q.setStatic(nodekeys::TrackMode, trackmodes::MatchMove);
         q.setBase(nodekeys::Patterns, 2);
         q.setBase(nodekeys::patternKey(2, false), 0.5 + 32.0 / kW);
         q.setBase(nodekeys::patternKey(2, true), 0.5);
