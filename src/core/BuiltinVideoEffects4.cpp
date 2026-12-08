@@ -200,6 +200,9 @@ void EffectRegistry::registerVideoEffects4()
             percent(k::Distance, tr("Spread"), 10, 300, 100),
             number(k::Softness, tr("Softness"), 0, 100, 12, 0.5, kPx),
             color(k::Color, tr("Tint"), QColor(0xff, 0xd8, 0xb0)),
+            percent(k::ColorVariation, tr("Color Variation"), 0, 100, 60),
+            percent(k::ReflectionFalloff, tr("Falloff"), 0, 200, 50),
+            number(k::Rotation, tr("Axis Rotation"), -360, 360, 0, 0.5, kDegrees),
             number(k::CenterX, tr("Center X"), -10000, 10000, 0, 1, kPx),
             number(k::CenterY, tr("Center Y"), -10000, 10000, 0, 1, kPx),
         }));
