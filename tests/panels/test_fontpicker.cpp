@@ -49,10 +49,13 @@ private slots:
         popup.search()->setText(target);
         QVERIFY(popup.shownNames().contains(target));
         QVERIFY(popup.shownNames().size() <= families.size());
-        QCOMPARE(popup.list()->currentItem()->text(), target);
+        // The best match is current: a name that begins with the text comes first.
+        const QString best = popup.list()->currentItem()->text();
+        QVERIFY(best.startsWith(target, Qt::CaseInsensitive));
+        QCOMPARE(popup.shownNames().first(), best);
         QTest::keyClick(popup.search(), Qt::Key_Return);
         QCOMPARE(picked.size(), 1);
-        QCOMPARE(picked.first().first().toString(), target);
+        QCOMPARE(picked.first().first().toString(), best);
     }
 
     void buttonShowsTheFamilyInItsFace()

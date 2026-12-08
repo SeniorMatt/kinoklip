@@ -9,6 +9,7 @@
 #include <QKeyEvent>
 #include <QLineEdit>
 #include <QListWidget>
+#include <QHash>
 #include <QSet>
 #include <QVBoxLayout>
 
@@ -90,6 +91,7 @@ FontPickerPopup::FontPickerPopup(
         QFont f = m_list->font();
         f.setFamily(family);
         item->setFont(f); // the name is its own preview
+        m_items.append(item);
         if (family == current)
             m_list->setCurrentItem(item);
     }
@@ -107,47 +109,49 @@ QStringList FontPickerPopup::shownNames() const
 {
     QStringList out;
     for (int i = 0; i < m_list->count(); ++i)
-        if (!m_list->item(i)->isHidden())
-            out << m_list->item(i)->text();
+        out << m_list->item(i)->text();
     return out;
 }
 
 void FontPickerPopup::applyFilter(const QString& text)
 {
     QStringList all;
-    for (int i = 0; i < m_list->count(); ++i)
-        all << m_list->item(i)->text();
+    for (const QListWidgetItem* item : std::as_const(m_items))
+        all << item->text();
+    // Names that begin with the text first, then the others that contain it (alphabetical in each).
     const QStringList shown = FontPicker::matching(all, text);
-    QListWidgetItem* first = nullptr;
-    // Order is kept (alphabetical); only the visibility changes, so rows keep their fonts.
-    const QSet<QString> set(shown.begin(), shown.end());
-    for (int i = 0; i < m_list->count(); ++i) {
-        QListWidgetItem* item = m_list->item(i);
-        const bool show = set.contains(item->text());
-        item->setHidden(!show);
-        if (show && !first)
-            first = item;
+    QHash<QString, QListWidgetItem*> byName;
+    for (QListWidgetItem* item : std::as_const(m_items))
+        byName.insert(item->text(), item);
+    const QString keep = m_list->currentItem() ? m_list->currentItem()->text() : QString();
+    while (m_list->count() > 0)
+        m_list->takeItem(0);
+    for (const QString& name : shown)
+        m_list->addItem(byName.value(name));
+    QListWidgetItem* best = m_list->count() > 0 ? m_list->item(0) : nullptr;
+    if (text.trimmed().isEmpty()) {
+        for (QListWidgetItem* item : std::as_const(m_items))
+            if (item->text() == keep)
+                best = item;
     }
-    if (first && !text.trimmed().isEmpty()) {
-        // The best match: the first name that begins with the text, else the first shown.
-        for (int i = 0; i < m_list->count(); ++i) {
-            QListWidgetItem* item = m_list->item(i);
-            if (!item->isHidden() && item->text().startsWith(text.trimmed(), Qt::CaseInsensitive)) {
-                first = item;
-                break;
-            }
-        }
+    m_list->setCurrentItem(best);
+    if (best)
+        m_list->scrollToItem(best, QAbstractItemView::PositionAtCenter);
+}
+
+FontPickerPopup::~FontPickerPopup()
+{
+    // Rows a search took out of the list belong to this popup alone.
+    for (QListWidgetItem* item : std::as_const(m_items)) {
+        if (!item->listWidget())
+            delete item;
     }
-    if (first)
-        m_list->setCurrentItem(first);
-    else
-        m_list->setCurrentItem(nullptr);
 }
 
 void FontPickerPopup::accept()
 {
     const QListWidgetItem* item = m_list->currentItem();
-    if (!item || item->isHidden())
+    if (!item)
         return;
     emit picked(item->text());
     close();

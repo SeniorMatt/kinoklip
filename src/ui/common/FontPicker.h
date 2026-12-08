@@ -4,10 +4,12 @@
 #pragma once
 
 #include <QFrame>
+#include <QList>
 #include <QStringList>
 #include <QToolButton>
 
 class QLineEdit;
+class QListWidgetItem;
 class QListWidget;
 
 namespace kk {
@@ -46,6 +48,7 @@ class FontPickerPopup : public QFrame
     Q_OBJECT
 public:
     FontPickerPopup(const QStringList& families, const QString& current, QWidget* parent = nullptr);
+    ~FontPickerPopup() override;
 
     [[nodiscard]] QLineEdit* search() const { return m_search; }
     [[nodiscard]] QListWidget* list() const { return m_list; }
@@ -60,6 +63,9 @@ protected:
 
 private:
     void applyFilter(const QString& text);
+    /// Every row in alphabetical order; the rows not in the list at the moment are still owned
+    /// here (a search takes them out and puts the matches back, best first).
+    QList<QListWidgetItem*> m_items;
     void accept();
 
     QLineEdit* m_search = nullptr;
