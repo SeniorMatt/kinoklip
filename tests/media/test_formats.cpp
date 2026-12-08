@@ -213,10 +213,12 @@ private slots:
                                 << needs;
         };
         for (const char* file : {"still.png", "still.jpg", "still.webp", "still.bmp", "still.gif",
-                 "still.tiff", "still.tga", "still.ico", "still.svg", "still.jxl", "still.exr",
+                 "still.tiff", "still.tga", "still.ico", "still.jxl", "still.exr",
                  "still.dpx", "still.psd", "still.qoi", "still.pcx", "still.sgi", "still.j2k"}) {
             still(file);
         }
+        // Vector art is drawn large (long edge 3840) so it stays sharp full-frame; same aspect.
+        still("still.svg", Quadrants::Upright, Needs::Nothing, 3840, 2880);
         still("still.avif", Quadrants::Upright, Needs::Heif);
         still("still.heic", Quadrants::CounterClockwise90, Needs::Heif, 192, 256);
         still("exif_rot90.jpg", Quadrants::Clockwise90, Needs::Nothing, 192, 256);
