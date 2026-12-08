@@ -146,6 +146,13 @@ public:
     bool loadLayoutPreset(const QString& name);
     /// Removes the saved layout @p name. False when there is none.
     static bool deleteLayoutPreset(const QString& name);
+    /// Writes the saved layout @p name to the .kklayout file @p path (to share it or move it to
+    /// another computer). False with @p error set when there is no such layout or the file
+    /// cannot be written.
+    static bool exportLayoutPreset(const QString& name, const QString& path, QString* error = nullptr);
+    /// Saves the layout in the .kklayout file @p path under its own name (replacing a layout of
+    /// that name). Returns the name, empty with @p error set when the file is not a layout preset.
+    static QString importLayoutPreset(const QString& path, QString* error = nullptr);
 
 protected:
     void closeEvent(QCloseEvent* event) override;
@@ -201,8 +208,12 @@ private:
     void resetUiLayout();
     /// Workspace > Layout Presets > Save Layout as Preset…: asks for a name, then saves.
     void saveLayoutPresetAsked();
-    /// Fills Workspace > Layout Presets > Load / Delete when they open.
-    void attachLayoutPresetMenus(QMenu* load, QMenu* remove);
+    /// Workspace > Layout Presets > Export Layout Preset > <name>: asks for the file.
+    void exportLayoutPresetAsked(const QString& name);
+    /// Workspace > Layout Presets > Import Layout Preset…: asks for the file.
+    void importLayoutPresetAsked();
+    /// Fills Workspace > Layout Presets > Load / Delete / Export when they open.
+    void attachLayoutPresetMenus(QMenu* load, QMenu* remove, QMenu* exportMenu);
     void saveSettings() const;
     void restoreSettings();
 

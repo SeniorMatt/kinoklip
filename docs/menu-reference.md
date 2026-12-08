@@ -479,6 +479,8 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 | Layout Presets > Save Layout as Preset… |  | Keeps the panels and their sizes on every page under a name you choose; a preset with the same name is replaced. |
 | Layout Presets > Load Layout Preset |  | Lists the saved layouts; choosing one puts the panels of every page back as they were saved. |
 | Layout Presets > Delete Layout Preset |  | Lists the saved layouts; choosing one deletes it. |
+| Layout Presets > Export Layout Preset |  | Lists the saved layouts; choosing one writes it to a .kklayout file you can share or copy to another computer. |
+| Layout Presets > Import Layout Preset… |  | Reads a layout preset from a .kklayout file (made with Export Layout Preset, perhaps on another computer) and keeps it under its own name; choose it in Load Layout Preset. |
 | Color Theme |  | Lists the colour schemes found on this computer; choosing one changes the colours of the whole window. |
 | Style |  | Lists the widget styles found on this computer; choosing one changes how buttons and panels are drawn. |
 | Resolve Look (toggle) |  | Draws the whole program like DaVinci Resolve 21: the Kinoklip widget style, colour scheme and icons with Resolve's page layouts. Off keeps your own style, colours and icons. Applies after a restart. |

@@ -35,6 +35,8 @@
 #include <QStandardPaths>
 #include <QTabBar>
 #include <QTabWidget>
+#include <QFile>
+#include <QTemporaryDir>
 #include <QTest>
 #include <QToolButton>
 #include <QUndoStack>
@@ -935,6 +937,53 @@ private slots:
         QVERIFY(!MainWindow::deleteLayoutPreset(QStringLiteral("Edit only")));
         QVERIFY(MainWindow::deleteLayoutPreset(QStringLiteral("Mix / été")));
         QVERIFY(MainWindow::layoutPresetNames().isEmpty());
+        f.window->close();
+        QSettings().clear();
+    }
+
+    /// Layout presets keep the window's size and place, and travel as .kklayout files.
+    void layoutPresetGeometryExportAndImport()
+    {
+        QSettings().clear();
+        Fixture f;
+        f.window->resize(1500, 900);
+        f.window->show();
+        QVERIFY(QTest::qWaitForWindowExposed(f.window.get()));
+        QVERIFY(f.window->saveLayoutPreset(QStringLiteral("Wide")));
+        QVERIFY(!QSettings().value(QStringLiteral("layoutPresets/Wide/geometry")).toByteArray().isEmpty());
+        // Loading it puts the window size back.
+        f.window->resize(1100, 700);
+        QVERIFY(f.window->loadLayoutPreset(QStringLiteral("Wide")));
+        QVERIFY2(f.window->width() >= 1400, qPrintable(QString::number(f.window->width())));
+        // Export, delete, import: the same preset is back and loads.
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QString path = dir.filePath(QStringLiteral("wide.kklayout"));
+        QString error;
+        QVERIFY2(MainWindow::exportLayoutPreset(QStringLiteral("Wide"), path, &error), qPrintable(error));
+        QVERIFY(!MainWindow::exportLayoutPreset(QStringLiteral("Missing"), path, &error));
+        QVERIFY(MainWindow::deleteLayoutPreset(QStringLiteral("Wide")));
+        QCOMPARE(MainWindow::importLayoutPreset(path, &error), QStringLiteral("Wide"));
+        QCOMPARE(MainWindow::layoutPresetNames(), QStringList {QStringLiteral("Wide")});
+        f.window->resize(1100, 700);
+        QVERIFY(f.window->loadLayoutPreset(QStringLiteral("Wide")));
+        QVERIFY(f.window->width() >= 1400);
+        // A file that is not a layout preset is refused and changes nothing.
+        QFile bad(dir.filePath(QStringLiteral("bad.kklayout")));
+        QVERIFY(bad.open(QIODevice::WriteOnly));
+        bad.write("{\"hello\": 1}");
+        bad.close();
+        QVERIFY(MainWindow::importLayoutPreset(bad.fileName(), &error).isEmpty());
+        QVERIFY(!error.isEmpty());
+        QCOMPARE(MainWindow::layoutPresetNames(), QStringList {QStringLiteral("Wide")});
+        // The Workspace menu lists the names in Export Layout Preset.
+        QMenu* exportMenu
+            = f.window->menuBar()->findChild<QMenu*>(QStringLiteral("menu:settings.layout_export"));
+        QVERIFY(exportMenu);
+        emit exportMenu->aboutToShow();
+        QCOMPARE(exportMenu->actions().size(), 1);
+        QCOMPARE(exportMenu->actions().first()->text(), QStringLiteral("Wide"));
+        QVERIFY(f.action("settings.layout_import"));
         f.window->close();
         QSettings().clear();
     }
