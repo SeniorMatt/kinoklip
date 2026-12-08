@@ -11,7 +11,7 @@
 <a href="https://ko-fi.com/seniormatthew">Support</a>
 </p>
 
-<a href="docs/images/readme/edit.png"><img src="docs/images/readme/edit.png" width="100%" alt="The Edit page of Kinoklip"></a>
+<p align="center"><img src="docs/images/readme/pages.gif" width="100%" alt="The pages of Kinoklip one after another: Media, Cut, Edit, Compositing, Color, Audio and Deliver"></p>
 
 Kinoklip is a video editor written in C++ with Qt 6 and FFmpeg. The pages, the layout and the
 shortcuts follow DaVinci Resolve, so if you know Resolve you already know how to use it. You can

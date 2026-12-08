@@ -4,9 +4,10 @@
 
 One picture per page (Media, Cut, Edit, Compositing, Color, Audio, Deliver), a few feature
 shots, themes.png (the Edit page in the Resolve look, Breeze Dark and Adwaita Dark, split by
-diagonals) and themes.gif (the same three, wiping from one to the next), taken from the real app
-in the Kinoklip look (Kinoklip widget style and colour scheme, the default) at 1920x1080, then
-scaled to 1600 px wide and stored as palette PNGs.
+diagonals), themes.gif (the same three, wiping from one to the next) and pages.gif (every page,
+wiping from one to the next), taken from the real app in the Kinoklip look (Kinoklip widget style
+and colour scheme, the default) at 1920x1080, then scaled to 1600 px wide and stored as palette
+PNGs.
 
 The footage is made from five CC0 photos of people doing creative work (scripts/readme-media,
 credited in attribution.md): each becomes a 1920x1080 25 fps clip with a slow zoom or pan, so
@@ -51,7 +52,7 @@ SHOTS = {
     "edit": ("clip:V3:title", "readme-edit.kkproj",
              {"KK_SCREENSHOT_SOURCE": "guitarist-stage.mp4"}),
     "compositing": ("compositing", "readme-compositing.kkproj",
-                    {"KK_SCREENSHOT_NODE": "Transform1"}),
+                    {"KK_SCREENSHOT_NODE": "ColorCurves1"}),
     "color": ("color:primaries", "readme-color.kkproj",
               {"KK_SCREENSHOT_SCOPE": "parade", "KK_SCREENSHOT_COLOR_NODE": "1",
                "KK_SCREENSHOT_COLOR_GRAB": "1", "KK_SCREENSHOT_SAVE": "1"}),
@@ -158,9 +159,12 @@ GIF_WIDTH = 1200     # px of themes.gif
 GIF_HOLD_MS = 2200   # how long each look stays still
 GIF_WIPE_FRAMES = 18  # frames of the diagonal wipe from one look to the next
 GIF_FRAME_MS = 40    # 25 frames a second during the wipe
+# pages.gif, the readme's first picture: every page in the order of the page bar
+PAGES = ("media", "cut", "edit", "compositing", "color", "audio", "deliver")
+PAGES_HOLD_MS = 1800
 
 
-def store_cycle(shots: list, out: Path) -> None:
+def store_cycle(shots: list, out: Path, hold_ms: int = GIF_HOLD_MS) -> None:
     """An endless GIF that holds each shot, then wipes to the next one along a moving diagonal
     (eased in and out, with the same grey line as themes.png). One palette for every frame, so
     the parts that don't move don't flicker."""
@@ -180,7 +184,7 @@ def store_cycle(shots: list, out: Path) -> None:
     for i, image in enumerate(images):
         nxt = images[(i + 1) % len(images)]
         frames.append(image)
-        durations.append(GIF_HOLD_MS)
+        durations.append(hold_ms)
         for f in range(1, GIF_WIPE_FRAMES + 1):
             t = f / (GIF_WIPE_FRAMES + 1)
             t = t * t * (3 - 2 * t)  # ease in and out
@@ -286,6 +290,8 @@ def main() -> None:
             guide.run_shot(app, target, projects / project, png, geo, env,
                            args=LOOK)
         store(png, OUT / f"{name}.png")
+    if not args.only:
+        store_cycle([raw / f"{name}.png" for name in PAGES], OUT / "pages.gif", PAGES_HOLD_MS)
     if not args.only or args.only == "themes":
         target, project, env = SHOTS["edit"]
         for name, (style, scheme, extra) in THEMES.items():
