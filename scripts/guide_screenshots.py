@@ -164,7 +164,14 @@ def build_projects(tests: Path, media: Path, projects: Path) -> None:
         env = clean_env(Path(home))
         env.update({"QT_QPA_PLATFORM": "offscreen", "KK_GUIDE_MEDIA": str(media),
                     "KK_GUIDE_DIR": str(projects)})
-        subprocess.run([str(binary)], env=env, check=True, stdout=subprocess.DEVNULL)
+        run = subprocess.run([str(binary)], env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                             text=True)
+        if run.returncode != 0:
+            # A failed check in one demo test still leaves the other projects; the shots that
+            # need a missing project fail on their own. Show what failed.
+            print("\n".join(line for line in run.stdout.splitlines()
+                            if line.startswith(("FAIL", "   Loc", "Totals", "QWARN", "QFATAL"))),
+                  file=sys.stderr)
 
 
 def run_shot(app: Path, target: str, project: Path, png: Path, geometry: Path,
