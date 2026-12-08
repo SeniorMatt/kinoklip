@@ -32,6 +32,10 @@ on:
         description: "Replace the files of the rolling dev pre-release with this build"
         type: boolean
         default: false
+      screenshots:
+        description: "Also take the readme screenshots (scripts/readme_screenshots.py) in the Resolve look; they are a workflow artifact"
+        type: boolean
+        default: false
       release:
         description: "Build the release package (Kinoklip-x86_64.AppImage, release update channel) instead of a dev one; never published here, scripts/publish_release.sh does that"
         type: boolean
@@ -181,6 +185,24 @@ jobs:
           # what the pack tests found (the numbers of the real plugin packs)
           QT_QPA_PLATFORM=offscreen ctest --test-dir "$KK_BUILD_DIR" -R '^(test_ofx|test_pluginrender)$' -V | grep -E "openfx-misc:|G.MIC-OFX|gl-transitions rendered|SKIP" || true
           QT_QPA_PLATFORM=offscreen ctest --test-dir "$KK_BUILD_DIR" $SEL -E "$SKIP" -j2 --output-on-failure
+
+      - name: Screenshots
+        if: ${{ inputs.screenshots }}
+        continue-on-error: true
+        run: |
+          apt-get install -y --no-install-recommends python3-pil
+          [ -x "$KK_BUILD_DIR/test_guidedemo" ] || cmake --build "$KK_BUILD_DIR" -j"$KK_JOBS" --target test_guidedemo
+          (cd "$KK_DIST_DIR" && ./$KK_IMG-x86_64.AppImage --appimage-extract >/dev/null)
+          python3 scripts/readme_screenshots.py --app "$KK_DIST_DIR/squashfs-root/AppRun" \
+            --tests "$KK_BUILD_DIR" --work "$RUNNER_TEMP/readme" --resolve-look
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ inputs.screenshots }}
+        with:
+          name: screenshots
+          path: docs/images/readme/*.png
+          if-no-files-found: warn
+          retention-days: 7
 
       - uses: actions/upload-artifact@v4
         if: ${{ always() }}

@@ -18,7 +18,7 @@ readme-color.kkproj) and `kinoklip --screenshot <target> <png> <project>`.
 
 Usage (from the repository root, after building the app and the tests into build/):
   scripts/readme_screenshots.py [--app dist/kinoklip-x86_64/AppRun] [--tests build] [--work build/readme]
-                                [--only <name>] [--keep] [--delay 30000]
+                                [--only <name>] [--keep] [--delay 30000] [--resolve-look]
 
 Runs under xvfb-run (1920x1080x24) with a clean environment and a temporary HOME, so the
 owner's settings and desktop are never touched. Needs ffmpeg, xvfb-run and Pillow.
@@ -260,6 +260,8 @@ def main() -> None:
     parser.add_argument("--app", default=str(ROOT / "build" / "kinoklip"))
     parser.add_argument("--tests", default=str(ROOT / "build"))
     parser.add_argument("--work", default=str(ROOT / "build" / "readme"))
+    parser.add_argument("--resolve-look", action="store_true",
+                        help="take the page shots with the Resolve look on (KK_RESOLVE_LOOK=1)")
     parser.add_argument("--only", help="one shot (" + ", ".join(list(SHOTS) + ["themes"]) + ")")
     parser.add_argument("--keep", action="store_true", help="reuse raw shots from --work")
     parser.add_argument("--delay", type=int, default=30000,
@@ -322,6 +324,8 @@ def main() -> None:
         png, geo = raw / f"{name}.png", raw / f"{name}.json"
         if not (args.keep and png.exists()):
             env = {k: v.format(library=library) for k, v in env.items()}
+            if args.resolve_look:
+                env["KK_RESOLVE_LOOK"] = "1"
             guide.run_shot(app, target, projects / project, png, geo, env,
                            args=LOOK)
         store(png, OUT / f"{name}.png")
