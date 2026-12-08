@@ -279,12 +279,65 @@ CommandResult layerDone(
     return CommandResult::success(data, message);
 }
 
+/// The effective parameters of layer @p id at clip-local frame @p local: every parameter of its
+/// descriptor by key, in the form title.layer_set takes (numbers, true / false, "#aarrggbb",
+/// text); with @p withKeys the keyframes of the animated ones.
+QJsonObject layerParamsJson(
+    const ClipData& clip, quint64 id, int64_t local, bool withKeys, QJsonObject* keyframes)
+{
+    QJsonObject out;
+    const EffectDescriptor* d = layerDescriptor(clip, id);
+    if (!d)
+        return out;
+    for (const ParamDescriptor& p : d->params) {
+        // (The first layer lives in the clip's own title parameters: resolveLayerParam() knows.)
+        ResolvedParam resolved;
+        if (resolveLayerParam(clip, id, p.key, resolved))
+            continue;
+        const ParamRef& ref = resolved.ref;
+        out.insert(p.key, paramValueJson(clip, ref, p, local));
+        if (withKeys && p.isScalar() && p.animatable) {
+            if (const AnimatedValue* a = paramaccess::animated(clip, ref); a && a->isAnimated()) {
+                QJsonArray keys;
+                for (const Keyframe& k : a->keys)
+                    keys.append(QJsonObject {{QStringLiteral("at"), qint64(clip.start + k.frame)},
+                        {QStringLiteral("value"), k.value},
+                        {QStringLiteral("interp"), interpToString(keyInterp(k))}});
+                keyframes->insert(p.key, keys);
+            }
+        }
+    }
+    return out;
+}
+
 CommandResult runLayerList(CommandContext& ctx, const CommandArgs& args)
 {
+    const TimelineData& data = ctx.project->timeline()->data();
     FoundClip found;
-    if (auto bad = titleClipOrFail(ctx.project->timeline()->data(), args, found, false))
+    if (auto bad = titleClipOrFail(data, args, found, false))
         return *bad;
-    const QJsonArray list = layersJson(*found.clip);
+    QJsonArray list = layersJson(*found.clip);
+    // `params`: the full effective parameters of every layer (issue 26), at `at` (default: the
+    // start of the clip), in the form title.layer_set takes; `keyframes` adds the animation.
+    const bool withKeys = args.boolean(QStringLiteral("keyframes"));
+    if (args.boolean(QStringLiteral("params")) || withKeys) {
+        std::optional<int64_t> at;
+        if (auto bad = readTime(args, QStringLiteral("at"), data.fps, at))
+            return *bad;
+        const int64_t local
+            = std::clamp<int64_t>(at.value_or(found.clip->start) - found.clip->start, 0,
+                std::max<int64_t>(0, found.clip->duration - 1));
+        for (int i = 0; i < list.size(); ++i) {
+            QJsonObject layer = list[i].toObject();
+            QJsonObject keyframes;
+            layer.insert(QStringLiteral("params"),
+                layerParamsJson(*found.clip, quint64(layer.value(QStringLiteral("layer")).toInteger()),
+                    local, withKeys, &keyframes));
+            if (withKeys)
+                layer.insert(QStringLiteral("keyframes"), keyframes);
+            list[i] = layer;
+        }
+    }
     return CommandResult::success({{QStringLiteral("layers"), list}},
         QStringLiteral("%1 layer(s) on clip %2, bottom to top")
             .arg(list.size())
@@ -477,8 +530,24 @@ void registerGeneratorCommands(CommandRegistry& registry)
         runTitleSet});
 
     registry.add({{QStringLiteral("title.layer_list"),
-                      QStringLiteral("List the layers of a title clip, bottom to top."),
-                      {kLayerClip}, ProjectUse::Read, true},
+                      QStringLiteral("List the layers of a title clip, bottom to top. With "
+                                     "`params` every layer also carries its full effective "
+                                     "parameters (font, size, colours, position, alignment, "
+                                     "outline, shadow, background, spacing ...) as key: value, "
+                                     "the form title.layer_set's `set` takes; `keyframes` adds "
+                                     "the keys of animated ones."),
+                      {kLayerClip,
+                          {QStringLiteral("params"), ParamType::Boolean,
+                              QStringLiteral("include each layer's effective parameters"), false,
+                              QStringLiteral("false"), {}},
+                          {QStringLiteral("keyframes"), ParamType::Boolean,
+                              QStringLiteral("include the keyframes of animated parameters (implies params)"),
+                              false, QStringLiteral("false"), {}},
+                          {QStringLiteral("at"), ParamType::Time,
+                              QStringLiteral("the time the values are read at (frames or timecode; "
+                                             "default: the start of the clip)"),
+                              false, {}, {}}},
+                      ProjectUse::Read, true},
         runLayerList});
     registry.add(
         {{QStringLiteral("title.layer_add"),

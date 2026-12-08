@@ -44,6 +44,9 @@ QJsonObject propertySchema(const ParamSpec& p)
         o.insert(key("type"), key("array"));
         o.insert(key("items"), QJsonObject {{key("type"), key("string")}});
         break;
+    case ParamType::Json:
+        // Any JSON value (an array of steps): no type restriction, the description says what.
+        break;
     }
     if (!p.choices.isEmpty())
         o.insert(key("enum"), QJsonArray::fromStringList(p.choices));

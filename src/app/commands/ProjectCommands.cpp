@@ -3,11 +3,15 @@
 #include "app/AppInfo.h"
 #include "app/commands/Command.h"
 #include "app/commands/CommandSupport.h"
+#include "core/EditOps.h"
 #include "core/Project.h"
+#include "core/SelectionModel.h"
 #include "core/Timeline.h"
+#include "ui/common/TimecodeFormat.h"
 #include "pack/ProjectArchive.h"
 
 #include <QCoreApplication>
+#include <QUndoStack>
 #include <QDir>
 #include <QFileInfo>
 
@@ -135,11 +139,49 @@ CommandResult runSessionInfo(CommandContext& ctx, const CommandArgs&)
     const Project& project = *ctx.project;
     const QString path = project.filePath();
     const QJsonValue pathValue = path.isEmpty() ? QJsonValue(QJsonValue::Null) : QJsonValue(path);
+    // Where the person is: the playhead, the selection and the undo history (issue 26), so a
+    // client need not parse the project file or poll the window for it.
+    const TimelineData& data = project.timeline()->data();
+    const int64_t playhead = project.timeline()->playhead();
+    QJsonObject state {{QStringLiteral("mode"), QStringLiteral("live")},
+        {QStringLiteral("project"), pathValue}, {QStringLiteral("name"), project.name()},
+        {QStringLiteral("unsaved"), project.isDirty()},
+        {QStringLiteral("activeTimeline"), qint64(project.activeTimelineUid())},
+        {QStringLiteral("activeTimelineName"), data.name},
+        {QStringLiteral("fps"), data.fps.toDouble()},
+        {QStringLiteral("playhead"),
+            QJsonObject {{QStringLiteral("frame"), qint64(playhead)},
+                {QStringLiteral("timecode"), timecode::format(playhead, data.fps)}}}};
+    if (ctx.selection) {
+        QJsonArray clips;
+        QJsonArray tracks;
+        for (const quint64 id : ctx.selection->clips()) {
+            const auto loc = editops::findClip(data, id);
+            const ClipData* clip = editops::clipById(data, id);
+            if (!loc || !clip)
+                continue;
+            const QString track = loc->track.type == TrackType::Subtitle
+                ? QStringLiteral("ST%1").arg(loc->track.index + 1)
+                : trackName(loc->track);
+            clips.append(QJsonObject {{QStringLiteral("id"), qint64(id)},
+                {QStringLiteral("name"), clip->name}, {QStringLiteral("track"), track},
+                {QStringLiteral("start"), qint64(clip->start)},
+                {QStringLiteral("end"), qint64(clip->end())}});
+            if (!tracks.contains(track))
+                tracks.append(track);
+        }
+        state.insert(QStringLiteral("selection"),
+            QJsonObject {{QStringLiteral("clips"), clips}, {QStringLiteral("tracks"), tracks},
+                {QStringLiteral("currentClip"), qint64(ctx.selection->currentClip())}});
+    }
+    if (const QUndoStack* stack = project.undoStack())
+        state.insert(QStringLiteral("undo"),
+            QJsonObject {{QStringLiteral("index"), stack->index()},
+                {QStringLiteral("count"), stack->count()},
+                {QStringLiteral("undoText"), stack->undoText()},
+                {QStringLiteral("redoText"), stack->redoText()}});
     return CommandResult::success(
-        {{QStringLiteral("mode"), QStringLiteral("live")}, {QStringLiteral("project"), pathValue},
-            {QStringLiteral("name"), project.name()},
-            {QStringLiteral("unsaved"), project.isDirty()},
-            {QStringLiteral("activeTimeline"), qint64(project.activeTimelineUid())}},
+        state,
         QStringLiteral("live mode: the open project \"%1\"%2. Edits appear in the window, one "
                        "undo step per call; project.save saves it.")
             .arg(project.name(),

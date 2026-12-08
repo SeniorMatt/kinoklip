@@ -11,6 +11,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QPair>
+#include <QJsonDocument>
 #include <QJsonValue>
 
 #include <cmath>
@@ -36,6 +37,8 @@ QString typeName(ParamType type)
         return QStringLiteral("time");
     case ParamType::StringList:
         return QStringLiteral("string-list");
+    case ParamType::Json:
+        return QStringLiteral("json");
     }
     return {};
 }
@@ -92,6 +95,20 @@ std::optional<QJsonValue> coerce(const ParamSpec& param, const QJsonValue& value
             return QJsonValue(QString::number(qint64(value.toDouble())));
         if (isString && !text.trimmed().isEmpty())
             return QJsonValue(text.trimmed());
+        break;
+    }
+    case ParamType::Json: {
+        if (value.isArray() || value.isObject())
+            return value;
+        if (isString) { // the command line: JSON text
+            QJsonParseError error;
+            const QJsonDocument doc = QJsonDocument::fromJson(text.toUtf8(), &error);
+            if (error.error == QJsonParseError::NoError && !doc.isNull())
+                return doc.isArray() ? QJsonValue(doc.array()) : QJsonValue(doc.object());
+            if (why)
+                *why = QStringLiteral("the text is not valid JSON: %1").arg(error.errorString());
+            return std::nullopt;
+        }
         break;
     }
     case ParamType::StringList: {
@@ -248,6 +265,8 @@ const CommandRegistry& CommandRegistry::builtin()
         registerSettingsCommands(r);
         registerLogCommands(r);
         registerPluginCommands(r);
+        registerSubtitleCommands(r);
+        registerSessionCommands(r);
         return r;
     }();
     return registry;
@@ -443,6 +462,46 @@ std::optional<CommandResult> checkLiveArguments(const CommandSpec& spec,
 
 } // namespace
 
+CommandResult CommandRegistry::runStep(
+    const QString& name, const QJsonObject& arguments, CommandContext& ctx) const
+{
+    const Command* command = find(name);
+    if (!command)
+        return CommandResult::failure(
+            QStringLiteral("unknown_command"), QStringLiteral("unknown command \"%1\"").arg(name));
+    const CommandSpec& spec = command->spec;
+    if (name == QLatin1String("batch.run"))
+        return CommandResult::failure(
+            QStringLiteral("bad_value"), QStringLiteral("a batch cannot hold another batch"));
+    if (spec.use == ProjectUse::Create || spec.background || !spec.liveUndoStep)
+        return CommandResult::failure(QStringLiteral("not_in_batch"),
+            QStringLiteral("\"%1\" cannot be a step of a batch; run it on its own").arg(name));
+    if (ctx.live && !spec.remoteAllowed)
+        return CommandResult::failure(QStringLiteral("not_allowed_remotely"),
+            QStringLiteral("\"%1\" can only be run by you").arg(name));
+    // The live parameter list: `project` is optional and `output` does not exist, so a step is
+    // the same in file mode and in the window.
+    QJsonObject typed;
+    if (auto bad = checkArguments(fullParams(spec, true), arguments, typed))
+        return *bad;
+    if (typed.contains(QStringLiteral("project")))
+        return CommandResult::failure(QStringLiteral("unknown_parameter"),
+            QStringLiteral("a step works on the batch's project: leave out `project`"));
+    if (!ctx.project && spec.use != ProjectUse::None)
+        return CommandResult::failure(
+            QStringLiteral("project_error"), QStringLiteral("there is no project"));
+    const quint64 originalTimeline = ctx.project ? ctx.project->activeTimelineUid() : 0;
+    if (spec.usesTimeline && typed.contains(QStringLiteral("timeline"))) {
+        if (auto bad
+            = selectTimeline(*ctx.project, typed.value(QStringLiteral("timeline")).toString()))
+            return *bad;
+    }
+    CommandResult result = command->run(ctx, CommandArgs(typed));
+    if (originalTimeline && !spec.timelineRequired)
+        ctx.project->setActiveTimeline(originalTimeline);
+    return result;
+}
+
 CommandResult CommandRegistry::executeLive(const QString& name, const QJsonObject& arguments,
     const LiveTarget& target, const ProgressFn& progress) const
 {
@@ -505,6 +564,7 @@ CommandResult CommandRegistry::runLive(const QString& name, const QJsonObject& a
     ctx.progress = progress;
     ctx.live = true;
     ctx.saveProject = target.save;
+    ctx.selection = target.selection;
     ctx.project = &project; // even for commands that need none (session.info reports it)
     ctx.projectPath = project.filePath();
     if (spec.use == ProjectUse::None)
