@@ -974,10 +974,6 @@ void CompViewer::buildToolBar()
         ext->setText(QStringLiteral("\u00bb"));
         ext->setToolTip(tr("More viewer options"));
         ext->setMinimumWidth(26);
-        QFont big = ext->font();
-        big.setBold(true);
-        big.setPointSizeF(std::max(10.0, big.pointSizeF() * 1.5));
-        ext->setFont(big);
     }
 }
 
