@@ -7392,6 +7392,94 @@ Thank you for watching</source>
 <context>
     <name>kk::BuiltinVideoEffects</name>
     <message>
+        <source>Large</source>
+        <translation>大</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <translation>中</translation>
+    </message>
+    <message>
+        <source>Small</source>
+        <translation>小</translation>
+    </message>
+    <message>
+        <source>Motion Range</source>
+        <translation>运动范围</translation>
+    </message>
+    <message>
+        <source>Towards Next Frame</source>
+        <translation>朝向下一帧</translation>
+    </message>
+    <message>
+        <source>From Previous Frame</source>
+        <translation>来自上一帧</translation>
+    </message>
+    <message>
+        <source>Both Directions</source>
+        <translation>双向</translation>
+    </message>
+    <message>
+        <source>Blur Direction</source>
+        <translation>模糊方向</translation>
+    </message>
+    <message>
+        <source>Replicate</source>
+        <translation>复制边缘</translation>
+    </message>
+    <message>
+        <source>Wrap Around</source>
+        <translation>环绕</translation>
+    </message>
+    <message>
+        <source>Reflect</source>
+        <translation>反射</translation>
+    </message>
+    <message>
+        <source>Black</source>
+        <translation>黑色</translation>
+    </message>
+    <message>
+        <source>Edge Behavior</source>
+        <translation>边缘处理</translation>
+    </message>
+    <message>
+        <source>Fine Adjustment</source>
+        <translation>微调</translation>
+    </message>
+    <message>
+        <source>Blue Distortion</source>
+        <translation>蓝色畸变</translation>
+    </message>
+    <message>
+        <source>Red Distortion</source>
+        <translation>红色畸变</translation>
+    </message>
+    <message>
+        <source>Gang</source>
+        <translation>联动</translation>
+    </message>
+    <message>
+        <source>Center Exclusion</source>
+        <translation>中心排除</translation>
+    </message>
+    <message>
+        <source>Anti-Clockwise</source>
+        <translation>逆时针</translation>
+    </message>
+    <message>
+        <source>Clockwise</source>
+        <translation>顺时针</translation>
+    </message>
+    <message>
+        <source>Symmetric</source>
+        <translation>对称</translation>
+    </message>
+    <message>
+        <source>Blur Symmetry</source>
+        <translation>模糊对称性</translation>
+    </message>
+    <message>
         <source>Axis Rotation</source>
         <translation>轴旋转</translation>
     </message>

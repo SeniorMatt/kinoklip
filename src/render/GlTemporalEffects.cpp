@@ -199,16 +199,25 @@ uniform sampler2D uBackward;
 uniform vec2 uInvFlow;   // 1 / flow size
 uniform float uShutter;  // exposure in frames
 uniform int uSamples;
+uniform int uDirection;  // 0 both, 1 from the previous frame, 2 towards the next frame
+uniform float uMaxFlow;  // longest motion considered, in flow pixels (0 = no limit)
+vec2 limited(vec2 v)
+{
+    float l = length(v);
+    return (uMaxFlow > 0.0 && l > uMaxFlow) ? v * (uMaxFlow / l) : v;
+}
 void main()
 {
     // Motion under one flow pixel is below what the search can tell from noise: ignored.
-    vec2 f = texture(uForward, vUv).rg;
-    vec2 b = texture(uBackward, vUv).rg;
+    vec2 f = limited(texture(uForward, vUv).rg);
+    vec2 b = limited(texture(uBackward, vUv).rg);
     f *= smoothstep(0.5, 1.0, length(f)) * uInvFlow;
     b *= smoothstep(0.5, 1.0, length(b)) * uInvFlow;
     vec4 sum = vec4(0.0);
     for (int i = 0; i < uSamples; ++i) {
-        float t = ((float(i) + 0.5) / float(uSamples) - 0.5) * uShutter;
+        float s = (float(i) + 0.5) / float(uSamples);
+        float t = uDirection == 1 ? -s * uShutter : uDirection == 2 ? s * uShutter
+                                                                    : (s - 0.5) * uShutter;
         vec2 offset = -(t > 0.0 ? f : b) * t;
         sum += texture(uTex, vUv + offset);
     }
@@ -233,6 +242,8 @@ public:
         m_invFlow = m_program.uniform(gl, "uInvFlow");
         m_shutter = m_program.uniform(gl, "uShutter");
         m_samples = m_program.uniform(gl, "uSamples");
+        m_direction = m_program.uniform(gl, "uDirection");
+        m_maxFlow = m_program.uniform(gl, "uMaxFlow");
         gl->glUseProgram(0);
         return true;
     }
@@ -266,6 +277,15 @@ public:
             float(std::clamp(val(p, k::ShutterAngle, in.localFrame, 180), 0.0, 720.0) / 360.0));
         gl->glUniform1i(
             m_samples, std::clamp(int(std::lround(val(p, k::Samples, in.localFrame, 12))), 2, 64));
+        const QString direction = p.statics.value(k::BlurDirection, fxchoice::Both).toString();
+        gl->glUniform1i(m_direction, direction == fxchoice::Previous ? 1
+                : direction == fxchoice::Next                        ? 2
+                                                                     : 0);
+        // Motion Range: the fastest motion (in flow pixels) that is blurred; Large is no limit.
+        const QString range = p.statics.value(k::MotionRange, fxchoice::RangeLarge).toString();
+        gl->glUniform1f(m_maxFlow, range == fxchoice::RangeSmall ? 4.f
+                : range == fxchoice::RangeMedium                 ? 12.f
+                                                                 : 0.f);
         kit.bindTexture(0, in.layer->texture);
         kit.bindTexture(1, forward->texture);
         kit.bindTexture(2, backward->texture);
@@ -276,7 +296,7 @@ public:
 private:
     GlRetime m_flow;
     GlProgram m_program;
-    GLint m_invFlow = -1, m_shutter = -1, m_samples = -1;
+    GLint m_invFlow = -1, m_shutter = -1, m_samples = -1, m_direction = -1, m_maxFlow = -1;
 };
 
 const GlEffectFactory kTable[] = {

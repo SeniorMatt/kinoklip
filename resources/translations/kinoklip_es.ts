@@ -7400,6 +7400,94 @@ Gracias por ver</translation>
 <context>
     <name>kk::BuiltinVideoEffects</name>
     <message>
+        <source>Large</source>
+        <translation>Grande</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <translation>Medio</translation>
+    </message>
+    <message>
+        <source>Small</source>
+        <translation>Pequeño</translation>
+    </message>
+    <message>
+        <source>Motion Range</source>
+        <translation>Rango de movimiento</translation>
+    </message>
+    <message>
+        <source>Towards Next Frame</source>
+        <translation>Hacia el siguiente fotograma</translation>
+    </message>
+    <message>
+        <source>From Previous Frame</source>
+        <translation>Desde el fotograma anterior</translation>
+    </message>
+    <message>
+        <source>Both Directions</source>
+        <translation>Ambas direcciones</translation>
+    </message>
+    <message>
+        <source>Blur Direction</source>
+        <translation>Dirección del desenfoque</translation>
+    </message>
+    <message>
+        <source>Replicate</source>
+        <translation>Replicar</translation>
+    </message>
+    <message>
+        <source>Wrap Around</source>
+        <translation>Envolver</translation>
+    </message>
+    <message>
+        <source>Reflect</source>
+        <translation>Reflejar</translation>
+    </message>
+    <message>
+        <source>Black</source>
+        <translation>Negro</translation>
+    </message>
+    <message>
+        <source>Edge Behavior</source>
+        <translation>Comportamiento del borde</translation>
+    </message>
+    <message>
+        <source>Fine Adjustment</source>
+        <translation>Ajuste fino</translation>
+    </message>
+    <message>
+        <source>Blue Distortion</source>
+        <translation>Distorsión del azul</translation>
+    </message>
+    <message>
+        <source>Red Distortion</source>
+        <translation>Distorsión del rojo</translation>
+    </message>
+    <message>
+        <source>Gang</source>
+        <translation>Enlazar</translation>
+    </message>
+    <message>
+        <source>Center Exclusion</source>
+        <translation>Exclusión del centro</translation>
+    </message>
+    <message>
+        <source>Anti-Clockwise</source>
+        <translation>En sentido antihorario</translation>
+    </message>
+    <message>
+        <source>Clockwise</source>
+        <translation>En sentido horario</translation>
+    </message>
+    <message>
+        <source>Symmetric</source>
+        <translation>Simétrico</translation>
+    </message>
+    <message>
+        <source>Blur Symmetry</source>
+        <translation>Simetría del desenfoque</translation>
+    </message>
+    <message>
         <source>Axis Rotation</source>
         <translation>Rotación del eje</translation>
     </message>

@@ -7408,6 +7408,94 @@ Thank you for watching</source>
 <context>
     <name>kk::BuiltinVideoEffects</name>
     <message>
+        <source>Large</source>
+        <translation>Великий</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <translation>Середній</translation>
+    </message>
+    <message>
+        <source>Small</source>
+        <translation>Малий</translation>
+    </message>
+    <message>
+        <source>Motion Range</source>
+        <translation>Діапазон руху</translation>
+    </message>
+    <message>
+        <source>Towards Next Frame</source>
+        <translation>До наступного кадру</translation>
+    </message>
+    <message>
+        <source>From Previous Frame</source>
+        <translation>Від попереднього кадру</translation>
+    </message>
+    <message>
+        <source>Both Directions</source>
+        <translation>Обидва напрямки</translation>
+    </message>
+    <message>
+        <source>Blur Direction</source>
+        <translation>Напрямок розмиття</translation>
+    </message>
+    <message>
+        <source>Replicate</source>
+        <translation>Повтор</translation>
+    </message>
+    <message>
+        <source>Wrap Around</source>
+        <translation>Закільцювання</translation>
+    </message>
+    <message>
+        <source>Reflect</source>
+        <translation>Відображення</translation>
+    </message>
+    <message>
+        <source>Black</source>
+        <translation>Чорний</translation>
+    </message>
+    <message>
+        <source>Edge Behavior</source>
+        <translation>Поведінка країв</translation>
+    </message>
+    <message>
+        <source>Fine Adjustment</source>
+        <translation>Точне налаштування</translation>
+    </message>
+    <message>
+        <source>Blue Distortion</source>
+        <translation>Спотворення синього</translation>
+    </message>
+    <message>
+        <source>Red Distortion</source>
+        <translation>Спотворення червоного</translation>
+    </message>
+    <message>
+        <source>Gang</source>
+        <translation>Зв’язати</translation>
+    </message>
+    <message>
+        <source>Center Exclusion</source>
+        <translation>Виключення центру</translation>
+    </message>
+    <message>
+        <source>Anti-Clockwise</source>
+        <translation>Проти годинникової стрілки</translation>
+    </message>
+    <message>
+        <source>Clockwise</source>
+        <translation>За годинниковою стрілкою</translation>
+    </message>
+    <message>
+        <source>Symmetric</source>
+        <translation>Симетрично</translation>
+    </message>
+    <message>
+        <source>Blur Symmetry</source>
+        <translation>Симетрія розмиття</translation>
+    </message>
+    <message>
         <source>Axis Rotation</source>
         <translation>Поворот осі</translation>
     </message>

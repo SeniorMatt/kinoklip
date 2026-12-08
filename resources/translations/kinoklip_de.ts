@@ -7400,6 +7400,94 @@ Danke fürs Zuschauen</translation>
 <context>
     <name>kk::BuiltinVideoEffects</name>
     <message>
+        <source>Large</source>
+        <translation>Groß</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <translation>Mittel</translation>
+    </message>
+    <message>
+        <source>Small</source>
+        <translation>Klein</translation>
+    </message>
+    <message>
+        <source>Motion Range</source>
+        <translation>Bewegungsbereich</translation>
+    </message>
+    <message>
+        <source>Towards Next Frame</source>
+        <translation>Zum nächsten Bild</translation>
+    </message>
+    <message>
+        <source>From Previous Frame</source>
+        <translation>Vom vorherigen Bild</translation>
+    </message>
+    <message>
+        <source>Both Directions</source>
+        <translation>Beide Richtungen</translation>
+    </message>
+    <message>
+        <source>Blur Direction</source>
+        <translation>Unschärferichtung</translation>
+    </message>
+    <message>
+        <source>Replicate</source>
+        <translation>Wiederholen</translation>
+    </message>
+    <message>
+        <source>Wrap Around</source>
+        <translation>Umlaufend</translation>
+    </message>
+    <message>
+        <source>Reflect</source>
+        <translation>Spiegeln</translation>
+    </message>
+    <message>
+        <source>Black</source>
+        <translation>Schwarz</translation>
+    </message>
+    <message>
+        <source>Edge Behavior</source>
+        <translation>Randverhalten</translation>
+    </message>
+    <message>
+        <source>Fine Adjustment</source>
+        <translation>Feineinstellung</translation>
+    </message>
+    <message>
+        <source>Blue Distortion</source>
+        <translation>Blau-Verzerrung</translation>
+    </message>
+    <message>
+        <source>Red Distortion</source>
+        <translation>Rot-Verzerrung</translation>
+    </message>
+    <message>
+        <source>Gang</source>
+        <translation>Koppeln</translation>
+    </message>
+    <message>
+        <source>Center Exclusion</source>
+        <translation>Mittenausschluss</translation>
+    </message>
+    <message>
+        <source>Anti-Clockwise</source>
+        <translation>Gegen den Uhrzeigersinn</translation>
+    </message>
+    <message>
+        <source>Clockwise</source>
+        <translation>Im Uhrzeigersinn</translation>
+    </message>
+    <message>
+        <source>Symmetric</source>
+        <translation>Symmetrisch</translation>
+    </message>
+    <message>
+        <source>Blur Symmetry</source>
+        <translation>Unschärfe-Symmetrie</translation>
+    </message>
+    <message>
         <source>Axis Rotation</source>
         <translation>Achsendrehung</translation>
     </message>

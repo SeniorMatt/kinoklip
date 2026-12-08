@@ -594,6 +594,26 @@ private slots:
             12);
         QVERIFY(grey(half, 138, 90) < grey(blur, 138, 90)); // a quarter frame: 2 px of reach
         QVERIFY(std::abs(grey(half, 143, 90) - bg) <= 2); // farther than the reach: untouched
+        // Blur Direction (Resolve's Motion Blur): both directions is the default; From Previous Frame
+        // streaks behind the moving square, Towards Next Frame ahead of it.
+        auto direction = [&](const QString& d) {
+            return footage(QStringLiteral("motion"),
+                {effect(t, fxid::TemporalMotionBlur, {{k::ShutterAngle, 360.0}, {k::Samples, 16.0}},
+                    {{k::BlurDirection, d}})},
+                12);
+        };
+        const QImage prev = direction(fxchoice::Previous), next = direction(fxchoice::Next);
+        qInfo("direction: previous ahead %d behind %d; next ahead %d behind %d", grey(prev, 138, 90),
+            grey(prev, 93, 90), grey(next, 138, 90), grey(next, 93, 90));
+        QVERIFY(maxDifference(direction(fxchoice::Both), blur) == 0); // the default
+        QVERIFY(maxDifference(prev, next) > 20);
+        QVERIFY(grey(prev, 93, 90) != grey(next, 93, 90) && grey(prev, 138, 90) != grey(next, 138, 90));
+        // Motion Range Small ignores the fast motion: less blur than Large.
+        const QImage small = footage(QStringLiteral("motion"),
+            {effect(t, fxid::TemporalMotionBlur, {{k::ShutterAngle, 360.0}, {k::Samples, 16.0}},
+                {{k::MotionRange, fxchoice::RangeSmall}})},
+            12);
+        QVERIFY(maxDifference(small, blur) > 5);
         // No motion, no blur: a picture that does not move is unchanged by any shutter.
         const QImage still = footage(QStringLiteral("flicker"), {}, 12);
         QVERIFY(maxDifference(

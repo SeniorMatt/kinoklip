@@ -87,6 +87,12 @@ void EffectRegistry::registerVideoEffects5()
         {
             number(k::ShutterAngle, tr("Shutter Angle"), 0, 720, 180, 1.0, QStringLiteral("°")),
             fixedInt(k::Samples, tr("Quality"), 4, 32, 12),
+            choice(k::BlurDirection, tr("Blur Direction"),
+                {c::Both, c::Previous, c::Next},
+                {tr("Both Directions"), tr("From Previous Frame"), tr("Towards Next Frame")},
+                c::Both),
+            choice(k::MotionRange, tr("Motion Range"), {c::RangeSmall, c::RangeMedium, c::RangeLarge},
+                {tr("Small"), tr("Medium"), tr("Large")}, c::RangeLarge),
         }));
 
     // ---- Revival ----
