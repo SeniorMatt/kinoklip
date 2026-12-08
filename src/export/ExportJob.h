@@ -96,6 +96,10 @@ public:
     /// Requests kept queued in the compositor (2-3 lets readback overlap rendering).
     static constexpr int kFramesInFlight = 3;
 
+    /// The log line of a finished render ("rendered 450 frames to x_%05d.png in ..."). The path
+    /// goes in as an argument of one multi-arg call so a "%05d" in it is not substituted.
+    [[nodiscard]] static QString summaryLine(const ExportResult& result, OutputKind kind);
+
     /// True if an export converts to YUV on the GPU for a compositor described as
     /// @p backendDescription (Compositor::backendDescription()). Software GL (llvmpipe, softpipe,
     /// swrast) converts on the CPU: its GPU path produced files that differed from the CPU path

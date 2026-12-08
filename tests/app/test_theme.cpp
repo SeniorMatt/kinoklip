@@ -18,6 +18,7 @@
 #include <QAction>
 #include <QApplication>
 #include <QProxyStyle>
+#include <QRegularExpression>
 #include <QComboBox>
 #include <QMenu>
 #include <QPushButton>
@@ -68,6 +69,15 @@ private slots:
         } else {
             QVERIFY(!theme::currentStyle().isEmpty()); // Breeze if installed, else Fusion
         }
+    }
+
+    void anEmptySchemePathIsNotOpened()
+    {
+        QTest::failOnWarning(QRegularExpression(QStringLiteral("No file name specified")));
+        theme::ColorSchemeFile file;
+        QVERIFY(!file.load(QString()));
+        ActionRegistry registry;
+        theme::registerActions(registry); // "Default (System)" has no scheme file
     }
 
     void schemesListed()
@@ -145,6 +155,10 @@ private slots:
         auto* styleCombo = dialog.findChild<QComboBox*>(QStringLiteral("WidgetStyleCombo"));
         QVERIFY(schemeCombo && styleCombo);
         QCOMPARE(schemeCombo->currentData().toString(), light->objectName());
+        // Every colour theme entry has a swatch icon (Default and Breeze Dark had none).
+        for (int i = 0; i < schemeCombo->count(); ++i)
+            QVERIFY2(!schemeCombo->itemIcon(i).availableSizes().isEmpty(),
+                qPrintable(schemeCombo->itemText(i)));
         schemeCombo->setCurrentIndex(schemeCombo->findData(dark->objectName()));
         const QString wantedStyle = theme::styleActionId(theme::availableStyles().first());
         styleCombo->setCurrentIndex(styleCombo->findData(wantedStyle));

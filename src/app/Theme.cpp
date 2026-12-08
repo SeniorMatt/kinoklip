@@ -1001,10 +1001,23 @@ void registerActions(ActionRegistry& registry)
             action->setIcon(model->data(index, KColorSchemeModel::IconRole).value<QIcon>());
         else if (file.load(bundledSchemes().value(scheme.id)))
             action->setIcon(schemeSwatch(file.palette()));
+        // Every entry gets a swatch: the manager gives none to "Default" and to some others.
+        if (action->icon().availableSizes().isEmpty()) {
+            const QString path = index.isValid()
+                ? index.data(KColorSchemeModel::PathRole).toString()
+                : QString();
+            if (!scheme.id.isEmpty()
+                && file.load(path.isEmpty() ? bundledSchemes().value(scheme.id) : path))
+                action->setIcon(schemeSwatch(file.palette()));
+            else
+                action->setIcon(schemeSwatch(s.systemPalette));
+        }
 #else
         ColorSchemeFile file;
         if (!scheme.id.isEmpty() && file.load(fallbackSchemes().value(scheme.id)))
             action->setIcon(schemeSwatch(file.palette()));
+        else
+            action->setIcon(schemeSwatch(s.systemPalette));
 #endif
         schemes->addAction(action);
         const QString id = scheme.id;

@@ -1095,8 +1095,8 @@ void KinoklipStyle::drawComplexControl(ComplexControl control, const QStyleOptio
                          : current ? bright
                                    : tk::mix(c.window, c.text,
                                          !enabled ? 0.4
-                                             : tk::resolveLook() ? (page ? 0.6 : 0.65)
-                                                                 : (page ? 0.42 : 0.9));
+                                             : tk::resolveLook() ? (page ? (c.dark ? 0.6 : 0.78) : 0.65)
+                                                                 : (page ? (c.dark ? 0.42 : 0.78) : 0.9));
         pal.setColor(QPalette::ButtonText, col);
         pal.setColor(QPalette::WindowText, col);
         copy.palette = pal;

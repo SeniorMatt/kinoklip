@@ -808,6 +808,34 @@ private slots:
         QSettings().clear();
     }
 
+    /// Spec 230.4: a window that starts small and is made larger keeps the default row
+    /// proportions (viewers and side columns about half the page), until the user drags the
+    /// handle between the rows; before, the whole extra height went to the timeline.
+    void spec230_4_defaultRowHeightsFollowTheWindowSize()
+    {
+        QSettings().clear();
+        Fixture f(false);
+        f.window->resize(1366, 768);
+        f.window->show();
+        QVERIFY(QTest::qWaitForWindowExposed(f.window.get()));
+        EditPage* edit = f.window->editPage();
+        auto* rows = edit->findChild<QSplitter*>(QString(), Qt::FindDirectChildrenOnly);
+        const auto share = [rows] {
+            return rows->sizes().first() / double(rows->sizes().first() + rows->sizes().last());
+        };
+        f.window->resize(1920, 1080);
+        QTRY_VERIFY(rows->height() > 900);
+        QTRY_VERIFY2(share() > 0.45 && share() < 0.55, qPrintable(QString::number(share())));
+        // A drag by the user ends the automatic proportions.
+        rows->setSizes({250, rows->height() - 250});
+        emit rows->splitterMoved(250, 1);
+        f.window->resize(1920, 1000);
+        QCoreApplication::processEvents();
+        QVERIFY2(share() < 0.35, qPrintable(QString::number(share())));
+        f.window->close();
+        QSettings().clear();
+    }
+
     /// Spec 24.25: Workspace > Reset UI Layout brings back the default panels and sizes, which
     /// follow window resizes again.
     void spec24_25_resetUiLayout()
