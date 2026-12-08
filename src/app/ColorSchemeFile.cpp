@@ -37,6 +37,8 @@ QColor parseRgb(const QString& value)
 
 bool ColorSchemeFile::load(const QString& path)
 {
+    if (path.isEmpty())
+        return false; // "Default (System)" has no file; QFile would warn about the empty name
     QFile file(path);
     if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
         return false;

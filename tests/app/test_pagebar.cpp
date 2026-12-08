@@ -103,6 +103,23 @@ private slots:
         QVERIFY(!f.switcher()->isVisible());
     }
 
+    void a_long_page_label_widens_its_button_instead_of_being_elided()
+    {
+        Fixture f;
+        QAction* cut = f.action("view.page_cut");
+        QVERIFY(cut);
+        const QString longText = QStringLiteral("Быстрый монтаж и ещё длиннее");
+        cut->setIconText(longText);
+        Fixture::settle();
+        QToolButton* button = nullptr;
+        for (QToolButton* b : f.window->pageBar()->findChildren<QToolButton*>())
+            if (b->defaultAction() == cut)
+                button = b;
+        QVERIFY(button);
+        QVERIFY2(button->width() >= button->fontMetrics().horizontalAdvance(longText),
+            qPrintable(QString::number(button->width())));
+    }
+
     void icons_only_makes_the_bar_shorter()
     {
         Fixture f;

@@ -209,18 +209,24 @@ ExportResult ExportJob::run(const ProgressCallback& progress)
     memguard::markRenderEnd();
     result.seconds = double(timer.nsecsElapsed()) / 1e9;
     if (result.ok) {
-        qCInfo(lcExport).noquote()
-            << QStringLiteral("rendered %1 frames to %2 in %3 s (%4 fps, %5)")
-                   .arg(result.frames)
-                   .arg(result.outputPath)
-                   .arg(result.seconds, 0, 'f', 2)
-                   .arg(result.averageFps(), 0, 'f', 1)
-                   .arg(result.videoEncoder.isEmpty() ? QStringLiteral("audio only")
-                                                      : result.videoEncoder);
+        qCInfo(lcExport).noquote() << summaryLine(result, m_settings.kind());
     } else if (!result.cancelled) {
         qCWarning(lcExport).noquote() << "render failed:" << result.error;
     }
     return result;
+}
+
+QString ExportJob::summaryLine(const ExportResult& result, OutputKind kind)
+{
+    QString what = result.videoEncoder;
+    if (what.isEmpty())
+        what = kind == OutputKind::Audio ? QStringLiteral("audio only")
+            : kind == OutputKind::Still  ? QStringLiteral("picture")
+                                         : QStringLiteral("no encoder");
+    return QStringLiteral("rendered %1 frames to %2 in %3 s (%4 fps, %5)")
+        .arg(QString::number(result.frames), result.outputPath,
+            QString::number(result.seconds, 'f', 2), QString::number(result.averageFps(), 'f', 1),
+            what);
 }
 
 ExportResult ExportJob::runStill()

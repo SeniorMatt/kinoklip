@@ -115,7 +115,7 @@ private:
     [[nodiscard]] QAction* singleViewerAction() const;
     /// Resolve's default row heights for the page's actual size (first show without a stored
     /// layout): viewers about half the height, the Mixer at its default width.
-    void applyDefaultHeights();
+    void applyDefaultHeights(bool mixerToo = true);
     /// Sets the top row to the default column widths for its current width (side columns
     /// scaled from 1920 px, the viewers share the rest).
     void applyDefaultWidths();
@@ -154,6 +154,7 @@ private:
     bool m_proportionsApplied = false; ///< the first show applied the defaults
     /// The top row still has the default column widths (no user drag, no stored layout of the
     /// current kLayoutVersion): resizes re-apply them.
+    bool m_defaultHeights = true; ///< row heights follow the default proportions (no stored layout, no drag)
     bool m_defaultWidths = true;
     /// The top row was laid out at least once: before that QSplitter::sizes() returns the
     /// children's unrelated initial widths, not the splitter's sizes.

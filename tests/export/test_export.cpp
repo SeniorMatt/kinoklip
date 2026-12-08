@@ -75,6 +75,25 @@ private Q_SLOTS:
 
     void cleanupTestCase() { m_compositor.reset(); }
 
+    void summaryLineNamesTheRealPatternAndKind()
+    {
+        ExportResult r;
+        r.frames = 450;
+        r.seconds = 20;
+        r.outputPath = QStringLiteral("/tmp/x_%05d.png");
+        r.videoEncoder = QStringLiteral("png");
+        const QString seq = ExportJob::summaryLine(r, OutputKind::ImageSequence);
+        QVERIFY2(seq.contains(QStringLiteral("/tmp/x_%05d.png in 20.00 s (22.5 fps, png)")),
+            qPrintable(seq));
+        ExportResult still;
+        still.frames = 1;
+        still.seconds = 1;
+        still.outputPath = QStringLiteral("a.png");
+        QVERIFY(ExportJob::summaryLine(still, OutputKind::Still).contains(QStringLiteral("picture")));
+        QVERIFY(!ExportJob::summaryLine(still, OutputKind::Still).contains(QStringLiteral("audio only")));
+        QVERIFY(ExportJob::summaryLine(still, OutputKind::Audio).contains(QStringLiteral("audio only")));
+    }
+
     void settingsJson()
     {
         ExportSettings s;

@@ -247,7 +247,7 @@ void PageBar::addPageAction(QAction* pageAction)
     m_pageButtons.append(button);
     m_pageActions.append(pageAction);
     // The switcher names the current page; rebuilt lists keep it in step.
-    connect(pageAction, &QAction::changed, this, [this] { updateSwitcher(); });
+    connect(pageAction, &QAction::changed, this, [this] { updateSwitcher(); applyLook(); });
     connect(pageAction, &QAction::toggled, this, [this] { updateSwitcher(); });
     if (m_switcher) {
         fillSwitcherMenu();
@@ -286,10 +286,14 @@ void PageBar::applyLook()
         const QString name = b->defaultAction() ? b->defaultAction()->iconText() : QString();
         if (b->defaultAction() && b->defaultAction()->toolTip().isEmpty())
             b->setToolTip(name);
-        b->setMinimumWidth(m_iconsOnly ? kIconsOnlyButtonWidth : kk ? style::pageButtonWidth() : kButtonMinWidth);
-        b->setMaximumWidth(m_iconsOnly ? kIconsOnlyButtonWidth : kk ? style::pageButtonWidth() : QWIDGETSIZE_MAX);
         // Labels under the icons are the 12 px body text, like R21 (cap height 9 px).
         b->setFont(kk ? uifonts::font(style::resolveLook() ? uifonts::Role::Body : uifonts::Role::Tiny, QFont()) : QFont());
+        // A longer translation ("Быстрый монтаж") widens its button instead of being elided.
+        int pageWidth = style::pageButtonWidth();
+        if (kk && !m_iconsOnly)
+            pageWidth = std::max(pageWidth, b->fontMetrics().horizontalAdvance(name) + 20);
+        b->setMinimumWidth(m_iconsOnly ? kIconsOnlyButtonWidth : kk ? pageWidth : kButtonMinWidth);
+        b->setMaximumWidth(m_iconsOnly ? kIconsOnlyButtonWidth : kk ? pageWidth : QWIDGETSIZE_MAX);
         if (kk) {
             b->setFixedHeight(barHeight - 1); // the bar's own top line
         } else {

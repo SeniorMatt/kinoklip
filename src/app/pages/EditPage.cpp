@@ -204,6 +204,11 @@ EditPage::EditPage(AppContext& ctx, QWidget* parent)
     m_main->addWidget(m_bottomRow);
     m_main->setStretchFactor(1, 1);
     m_main->setSizes({topRowHeight(), bottomRowHeight()});
+    // The window often starts small and is maximised right after the first show: the extra
+    // height went to the stretching timeline and left the viewers, the Effects library and the
+    // Inspector short. Until the user drags the handle the rows keep the default proportions.
+    connect(m_main, &QSplitter::splitterMoved, this, [this] { m_defaultHeights = false; });
+    m_main->installEventFilter(this);
     startuptrace::mark("EditPage: splitters");
 
     auto* layout = new QVBoxLayout(this);
@@ -535,14 +540,15 @@ void EditPage::applyDefaultWidths()
     m_topRow->setSizes(sizes);
 }
 
-void EditPage::applyDefaultHeights()
+void EditPage::applyDefaultHeights(bool mixerToo)
 {
     const int height = m_main->height();
     if (height <= 0)
         return;
     const int top = int(qint64(topRowHeight()) * height / (topRowHeight() + bottomRowHeight()));
     m_main->setSizes({top, height - top});
-    m_bottomRow->setSizes({m_bottomRow->width() - kMixerWidth, kMixerWidth});
+    if (mixerToo)
+        m_bottomRow->setSizes({m_bottomRow->width() - kMixerWidth, kMixerWidth});
 }
 
 void EditPage::setPanelVisible(PanelId id, bool visible)
@@ -786,6 +792,9 @@ bool EditPage::eventFilter(QObject* watched, QEvent* event)
     // then the row is laid out once per resize step, at the default widths (QSplitter's own
     // pass finds every child at its size already). Re-applying from EditPage::resizeEvent()
     // laid every panel of the row out twice per live-resize step (test_resizebench sweep).
+    if (watched == m_main && event->type() == QEvent::Resize && m_defaultHeights
+        && m_proportionsApplied && !m_heightsRestored)
+        applyDefaultHeights(false);
     if (watched == m_topRow && event->type() == QEvent::Resize) {
         if (m_defaultWidths && m_proportionsApplied)
             applyDefaultWidths();
@@ -865,6 +874,7 @@ void EditPage::restoreLayout(const QSettings& settings)
     const bool stored = settings.contains(QStringLiteral("main"));
     const int version = settings.value(QStringLiteral("layoutVersion"), 1).toInt();
     m_heightsRestored = stored && version >= kRowsLayoutVersion;
+    m_defaultHeights = !m_heightsRestored;
     // Column widths nobody dragged stay the proportional defaults after a restart too.
     m_defaultWidths = !(stored && version >= kLayoutVersion
         && settings.value(QStringLiteral("columnsDragged"), false).toBool());
@@ -910,6 +920,7 @@ void EditPage::resetLayout()
     updateColumns();
     m_sourceViewerShare = 0.5;
     m_defaultWidths = true;
+    m_defaultHeights = true;
     m_heightsRestored = false;
     m_proportionsApplied = false;
     if (isVisible()) {
