@@ -21,6 +21,7 @@
 #include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
+#include <QListWidget>
 #include <QMenu>
 #include <QSettings>
 #include <QSignalSpy>
@@ -564,6 +565,18 @@ private slots:
         QVERIFY2(finished[0][0].toInt() == 0, qPrintable(host.runner()->output()));
         QCOMPARE(project.timeline()->data().markers.size(), 2);
         QVERIFY(host.runner()->output().contains("Added 2 marker"));
+    }
+
+    // #36: a Plugins page opened while the registry has not loaded yet loads it and lists the plugins
+    void thePluginsPageLoadsTheRegistryItself()
+    {
+        PluginRegistry::instance().setDirectories(m_dir.filePath(QStringLiteral("bundled")), m_user); // forgets the loaded state
+        QVERIFY(!PluginRegistry::instance().isLoaded());
+        PluginsPage page;
+        QVERIFY(PluginRegistry::instance().isLoaded());
+        QVERIFY(!page.findChildren<QListWidget*>().isEmpty());
+        QCOMPARE(page.findChildren<QListWidget*>().first()->count(),
+            int(PluginRegistry::instance().plugins().size()));
     }
 
     void thePluginsPageListsAndExplains()
