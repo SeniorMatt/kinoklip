@@ -154,11 +154,23 @@ private slots:
         QVERIFY(!order.contains(bg));
     }
 
+    void defaultOutputOnlyTracks()
+    {
+        // Issue 34: a fresh Tracker must not move the picture; it only records the track.
+        ParamSet p = NodeRegistry::instance().defaultParams(nodetypes::Tracker);
+        QCOMPARE(p.staticValue(nodekeys::TrackMode).toString(), trackmodes::None);
+        p.setBase(nodekeys::RefFrame, 2);
+        p.animated(nodekeys::CenterX, 0.5).setKey(2, 0.25);
+        p.animated(nodekeys::CenterX, 0.5).setKey(12, 0.75);
+        QVERIFY(compmath::trackerMatrix(p, 12, QSizeF(kW, kH)).isIdentity());
+    }
+
     void matchMoveMatrix()
     {
         ParamSet p = NodeRegistry::instance().defaultParams(nodetypes::Tracker);
         QVERIFY(compmath::trackerMatrix(p, 5, QSizeF(kW, kH)).isIdentity()); // no track yet
         p.setBase(nodekeys::RefFrame, 2);
+        p.setStatic(nodekeys::TrackMode, trackmodes::MatchMove);
         p.animated(nodekeys::CenterX, 0.5).setKey(2, 0.25);
         p.animated(nodekeys::CenterY, 0.5).setKey(2, 0.5);
         p.animated(nodekeys::CenterX, 0.5).setKey(12, 0.25 + 40.0 / kW);
@@ -183,6 +195,7 @@ private slots:
         for (int f = 0; f <= 10; ++f)
             samples.push_back({f, 0.5 + 20.0 * f / 10 / kW, 0.5 - 18.0 * f / 10 / kH, 1.0});
         QVERIFY(storeTrack(*c.node(tracker), samples, 0));
+        c.node(tracker)->params.setStatic(nodekeys::TrackMode, trackmodes::MatchMove);
         QCOMPARE(c.node(tracker)->params.value(nodekeys::RefFrame, 0, -1), 0.0);
         const TimelineData tl = compTimeline(c);
         for (Compositor* comp : {m_gpu.get(), m_cpu.get()}) {

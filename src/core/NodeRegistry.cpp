@@ -1039,8 +1039,8 @@ NodeRegistry::NodeRegistry()
     {
         NodeDescriptor d = node(nodetypes::Tracker, tr("Tracker"), QStringLiteral("Trk"),
             QStringLiteral("Tracker"), C::Transform,
-            tr("Follows a point in the picture; the input moves with it (Match Move) or is "
-               "held steady (Stabilize)"));
+            tr("Follows a point in the picture; Output None only tracks, Match Move moves the "
+               "input with the track, Stabilize holds it steady"));
         d.inputs = {inputPort(),
             port(nodeports::Source, tr("Tracking Source"), PortKind::Image, false, true)};
         d.mainInput = nodeports::Input;
@@ -1048,8 +1048,8 @@ NodeRegistry::NodeRegistry()
         d.params += {number(nodekeys::PatternSize, tr("Pattern Size"), 8, 400, 48, 1, kPx),
             number(nodekeys::SearchSize, tr("Search Size"), 16, 1600, 160, 1, kPx),
             choice(nodekeys::TrackMode, tr("Output"),
-                {trackmodes::MatchMove, trackmodes::Stabilize}, {tr("Match Move"), tr("Stabilize")},
-                trackmodes::MatchMove),
+                {trackmodes::None, trackmodes::MatchMove, trackmodes::Stabilize},
+                {tr("None"), tr("Match Move"), tr("Stabilize")}, trackmodes::None),
             integer(nodekeys::RefFrame, tr("Reference Frame"), 0, 1000000, 0),
             integer(nodekeys::Patterns, tr("Patterns"), 1, nodekeys::kMaxPatterns, 1),
             integer(nodekeys::ActivePattern, tr("Active Pattern"), 1, nodekeys::kMaxPatterns, 1),

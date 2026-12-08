@@ -790,6 +790,7 @@ inline const QString FourCorner = QStringLiteral("four"); ///< tl color, tr 2, b
 namespace trackmodes {
 inline const QString MatchMove = QStringLiteral("matchMove"); ///< the input follows the track
 inline const QString Stabilize = QStringLiteral("stabilize"); ///< the input cancels the track
+inline const QString None = QStringLiteral("none"); ///< Tracker: only tracks, the picture is left alone
 /// Planar Tracker only: the input is pinned onto the tracked plane (its corners go to the
 /// tracked corners). MatchMove is "unsteady" there (the input moves, turns and scales with the
 /// plane), Stabilize is "steady" (it cancels that).
