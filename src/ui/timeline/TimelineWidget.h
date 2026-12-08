@@ -185,6 +185,10 @@ signals:
 public slots:
     /// View-only vertical zoom of all tracks (Shift+wheel in the Resolve wheel scheme).
     void setTrackHeightScale(double scale);
+    /// Hides every audio track (Timeline View Options > Hide Audio Tracks, #27); saved per
+    /// timeline with the view state.
+    void setAudioTracksHidden(bool hidden);
+    [[nodiscard]] bool audioTracksHidden() const { return m_layout.audioHidden(); }
     /// Timeline View Options (spec 12.11): what video clips show (filmstrip, head and tail
     /// frames, none) and whether audio clips draw waveforms. View only; repaints at once.
     void setClipThumbnails(ClipThumbnails mode);
@@ -259,6 +263,9 @@ protected:
 private:
     /// Applies the remembered zoom / scroll of timeline @p uid (fit when there is none).
     void restoreViewState(quint64 uid);
+    /// Stores zoom, scroll, divider and hidden audio of timeline @p uid (0 = the shown one) in
+    /// Project::viewState(); only for the view that keeps view state.
+    void saveViewState(quint64 uid = 0);
     // ---- Input state machine (TimelineInput.cpp) ----
     enum class DragMode {
         None,
@@ -273,6 +280,7 @@ private:
         Slip,
         Slide,
         ResizeTrack,
+        ResizeDivider, ///< the gap between the video and the audio rows (#37)
         Pan,
         TransitionEdge, ///< dragging an outer edge of a transition changes its length (13.9)
         RetimePoint, ///< a speed point / clip end handle of the retime controls (31.4)

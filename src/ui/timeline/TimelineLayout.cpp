@@ -56,8 +56,9 @@ void TimelineLayout::rebuild(const TimelineData& data)
         y += h;
     }
     m_videoHeight = y;
-    y += sectionGap();
-    for (int i = 0; i < int(data.audioTracks.size()); ++i) {
+    if (!m_audioHidden)
+        y += sectionGap();
+    for (int i = 0; i < int(data.audioTracks.size()) && !m_audioHidden; ++i) {
         const TrackData& t = data.audioTracks[size_t(i)];
         const int automation = m_automationHeights.value(t.id, 0);
         const int lane = m_laneHeights.value(t.id, 0) + automation;
@@ -149,8 +150,28 @@ int TimelineLayout::verticalOffset() const
     const int area = rowAreaHeight();
     if (m_rowsFromTop || m_contentHeight >= area)
         return 0;
-    // Put the divider at the vertical centre, as far as the rows allow.
-    return std::clamp(area / 2 - m_videoHeight, 0, area - m_contentHeight);
+    // Put the divider at the vertical centre (moved by the user: m_dividerShift), as far as the
+    // rows allow.
+    return std::clamp(area / 2 + m_dividerShift - m_videoHeight, 0, area - m_contentHeight);
+}
+
+void TimelineLayout::setDividerShift(int px)
+{
+    const int area = rowAreaHeight();
+    if (m_rowsFromTop || m_contentHeight >= area) {
+        m_dividerShift = px; // kept for when the rows fit again
+        return;
+    }
+    m_dividerShift = std::clamp(px, m_videoHeight - area / 2, area - m_contentHeight + m_videoHeight - area / 2);
+}
+
+void TimelineLayout::dragDivider(int dy, int shift0, int scroll0)
+{
+    if (m_rowsFromTop || m_contentHeight >= rowAreaHeight()) {
+        setScrollY(scroll0 - dy);
+        return;
+    }
+    setDividerShift(shift0 + dy);
 }
 
 int TimelineLayout::dividerY() const
@@ -371,6 +392,11 @@ TimelineHit TimelineLayout::hitTest(const TimelineData& data, QPointF pos) const
             hit.area = TimelineHit::Area::Ruler;
         return hit;
     }
+    if (!m_audioHidden && !m_rows.empty() && m_videoHeight > 0 && pos.y() >= dividerY() - 1
+        && pos.y() < dividerY() + sectionGap() + 1) {
+        hit.area = TimelineHit::Area::Divider;
+        return hit;
+    }
     hit.row = rowAtY(pos.y());
     if (hit.row < 0)
         return hit;
@@ -379,8 +405,12 @@ TimelineHit TimelineLayout::hitTest(const TimelineData& data, QPointF pos) const
 
     if (pos.x() < m_headerWidth) {
         const QRect r = rowRect(hit.row);
-        hit.area = pos.y() >= r.bottom() + 1 - kResizeGrabPx ? TimelineHit::Area::HeaderResize
-                                                             : TimelineHit::Area::Header;
+        // Video tracks stack upwards from the divider, so their free edge is the top one (the
+        // track grows upwards, like in Resolve); the other tracks resize at the bottom.
+        const bool onFreeEdge = row.ref.type == TrackType::Video
+            ? pos.y() < r.top() + kResizeGrabPx
+            : pos.y() >= r.bottom() + 1 - kResizeGrabPx;
+        hit.area = onFreeEdge ? TimelineHit::Area::HeaderResize : TimelineHit::Area::Header;
         if (hit.area == TimelineHit::Area::Header) {
             const QPoint p = pos.toPoint();
             if (headerButtonRect(hit.row, HeaderButton::Target).contains(p))

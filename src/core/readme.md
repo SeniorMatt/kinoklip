@@ -233,7 +233,7 @@ locked tracks are never changed by EditOps. Ids come from `TimelineData::allocat
   "timelines": [{ "uid", "compound"?, "useProjectSettings"?, "name", "fps", "width", "height",
                   "markIn", "markOut", "nextId", "markers": [...], "videoTracks": [...], "audioTracks": [...] }],
   "activeTimeline": uid, "tabs": [uid, ...],
-  "timelineViews": [{ "uid", "playhead", "pixelsPerFrame", "scrollX", "scrollY" }] }
+  "timelineViews": [{ "uid", "playhead", "pixelsPerFrame", "scrollX", "scrollY", "dividerShift", "audioHidden" }] }
 ```
 Nested clips: `"kind": "nested", "nestedUid"`. Retimed clips (version 5):
 `"retime": {"speed", "curve"?: ParamSet with "retimeFrame", "process"?, "pitchCorrection"}`;

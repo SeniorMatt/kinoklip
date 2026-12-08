@@ -64,6 +64,8 @@ struct TimelineViewState
     double pixelsPerFrame = 0.0; ///< horizontal zoom; 0 = not set yet (view default)
     int scrollX = 0; ///< horizontal scroll in px
     int scrollY = 0; ///< vertical scroll in px
+    int dividerShift = 0; ///< V/A divider distance from the view centre in px (#37)
+    bool audioHidden = false; ///< the audio tracks are hidden (Timeline View Options, #27)
 
     friend bool operator==(const TimelineViewState&, const TimelineViewState&) = default;
 };

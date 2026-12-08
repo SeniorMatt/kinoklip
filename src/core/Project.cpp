@@ -463,7 +463,9 @@ QJsonObject Project::toJson(const SaveSnapshot& snap, const QString& path)
             {QLatin1String("playhead"), qint64(v.playhead)},
             {QLatin1String("pixelsPerFrame"), v.view.pixelsPerFrame},
             {QLatin1String("scrollX"), v.view.scrollX},
-            {QLatin1String("scrollY"), v.view.scrollY}});
+            {QLatin1String("scrollY"), v.view.scrollY},
+            {QLatin1String("dividerShift"), v.view.dividerShift},
+            {QLatin1String("audioHidden"), v.view.audioHidden}});
     }
     root[QLatin1String("timelines")] = timelines;
     root[QLatin1String("activeTimeline")] = qint64(snap.activeUid);
@@ -591,6 +593,8 @@ bool Project::fromJson(const QJsonObject& storedRoot, int version, const QDir& p
             s.view.pixelsPerFrame = o.value(QLatin1String("pixelsPerFrame")).toDouble();
             s.view.scrollX = o.value(QLatin1String("scrollX")).toInt();
             s.view.scrollY = o.value(QLatin1String("scrollY")).toInt();
+            s.view.dividerShift = o.value(QLatin1String("dividerShift")).toInt();
+            s.view.audioHidden = o.value(QLatin1String("audioHidden")).toBool();
         }
     }
     const auto exists = [&timelineSlots](quint64 uid) {

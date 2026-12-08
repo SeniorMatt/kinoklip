@@ -123,9 +123,13 @@ void StackedTimelineView::setTimeline(quint64 uid)
 void StackedTimelineView::storeViewState()
 {
     if (m_uid && m_ctx.project->hasTimeline(m_uid))
-        m_ctx.project->setViewState(m_uid,
-            TimelineViewState {m_layout.pixelsPerFrame(), int(std::lround(m_layout.scrollX())),
-                m_layout.scrollY()});
+    {
+        TimelineViewState v = m_ctx.project->viewState(m_uid); // keeps the Edit page's divider etc.
+        v.pixelsPerFrame = m_layout.pixelsPerFrame();
+        v.scrollX = int(std::lround(m_layout.scrollX()));
+        v.scrollY = m_layout.scrollY();
+        m_ctx.project->setViewState(m_uid, v);
+    }
 }
 
 void StackedTimelineView::refresh()

@@ -605,9 +605,53 @@ private slots:
         View v;
         const TimelineLayout& L = v.w.layout();
         const QRect r = L.rowRect(L.rowOf(kV2));
-        const QPoint edge(100, r.bottom());
-        v.drag(edge, edge + QPoint(0, 30));
-        QCOMPARE(v.f.view().videoTracks[1].height, kDefaultVideoHeight + 30);
+        // #37: video tracks stack upwards from the divider, so their free edge is the top one and
+        // dragging it up makes the track taller (Resolve).
+        const QPoint edge(100, r.top());
+        v.drag(edge, edge - QPoint(0, 30));
+        QCOMPARE(v.f.view().videoTracks[1].height, defaultVideoHeight() + 30);
+        // The bottom edge of a video track is not a resize handle; an audio track resizes there.
+        const QRect r1 = L.rowRect(L.rowOf(kV1));
+        QCOMPARE(L.hitTest(v.f.view(), QPointF(100, r1.bottom() - 2)).area, TimelineHit::Area::Header);
+        const QRect ra = L.rowRect(L.rowOf(kA1));
+        const QPoint aEdge(100, ra.bottom());
+        v.drag(aEdge, aEdge + QPoint(0, 12));
+        QCOMPARE(v.f.view().audioTracks[0].height, defaultAudioHeight() + 12);
+    }
+
+    // #37: the gap between the video and the audio rows is a handle; it moves the divider and the
+    // position is part of the timeline's view state.
+    void dividerCanBeDraggedAndIsSaved()
+    {
+        View v;
+        const TimelineLayout& L = v.w.layout();
+        const int y0 = L.dividerY();
+        QVERIFY(L.maxScrollY() == 0); // the rows fit: the divider can move
+        const QPoint grab(100, y0 + 1);
+        QCOMPARE(L.hitTest(v.f.view(), QPointF(grab)).area, TimelineHit::Area::Divider);
+        v.drag(grab, grab - QPoint(0, 20));
+        QCOMPARE(L.dividerY(), y0 - 20);
+        QCOMPARE(v.f.project.viewState(v.f.project.activeTimelineUid()).dividerShift, -20);
+        // The cursor shape follows the hit (a mouse move over the gap)
+        QCOMPARE(L.hitTest(v.f.view(), QPointF(100, L.dividerY() + 1)).area,
+            TimelineHit::Area::Divider);
+    }
+
+    // #27: Hide Audio Tracks gives the room to the video tracks and is saved per timeline.
+    void audioTracksCanBeHidden()
+    {
+        View v;
+        const TimelineLayout& L = v.w.layout();
+        QVERIFY(L.rowOf(kA1) >= 0);
+        const int videoBottom = L.rowRect(L.rowOf(kV1)).bottom();
+        v.w.setAudioTracksHidden(true);
+        QCOMPARE(L.rowOf(kA1), -1);
+        QVERIFY(L.rowOf(kV1) >= 0);
+        QVERIFY(L.rowRect(L.rowOf(kV1)).bottom() >= videoBottom - 1);
+        QVERIFY(v.f.project.viewState(v.f.project.activeTimelineUid()).audioHidden);
+        v.w.setAudioTracksHidden(false);
+        QVERIFY(L.rowOf(kA1) >= 0);
+        QVERIFY(!v.f.project.viewState(v.f.project.activeTimelineUid()).audioHidden);
     }
 
     void dropMediaOverwritesAndCtrlInserts()
