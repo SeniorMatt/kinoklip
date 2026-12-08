@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Draws the 1.16 speed charts (light and dark SVG) from docs/benchmarks/2026-12-08.csv:
-docs/images/release/1.16/{old-vs-new,vs-resolve}-{light,dark}.svg"""
+docs/images/release/1.16/{old-vs-new,vs-resolve}-{light,dark}.svg, and the Resolve chart in the
+website's Breeze Dark colours: website/static/charts/vs-resolve.svg"""
 import csv, pathlib
 root = pathlib.Path(__file__).resolve().parent.parent
 rows = list(csv.DictReader(open(root / "docs/benchmarks/2026-12-08.csv")))
@@ -13,6 +14,9 @@ themes = {
     "dark": dict(bg="#0d1117", card="#3d444d", ink="#f0f6fc", muted="#9198a1", grid="#21262d",
                  new0="#4493f8", old="#3d444d", rv="#db6d28", pill="#3fb950", pillink="#3fb950",
                  dash="#3d444d"),
+    "site": dict(bg="#202326", card="#33383d", ink="#fcfcfc", muted="#b4bbc2", grid="#2a2e32",
+                 new0="#4493f8", old="#4d545b", rv="#db6d28", pill="#9ccc3c", pillink="#9ccc3c",
+                 dash="#4d545b"),
 }
 W, LEFT, PILLW, RIGHT = 980, 300, 118, 28
 BAR, GAP, ROWH, TOP = 18, 5, 76, 128
@@ -87,6 +91,14 @@ for name, t in themes.items():
             rv_items.append(dict(name=r["test"], detail=r["detail"],
                                  pill=f"{rv/new:.1f}× faster" if rv else "only Kinoklip",
                                  bars=[(new, t["new0"], True), (rv, t["rv"], False)]))
+    if name == "site":
+        site = root / "website/static/charts"
+        site.mkdir(parents=True, exist_ok=True)
+        (site / "vs-resolve.svg").write_text(chart(
+            t, "Kinoklip 1.16 vs DaVinci Resolve 21",
+            "Seconds to start the app or render each edit. Resolve 21 free on Linux, same laptop and files.",
+            [("Kinoklip 1.16", t["new0"]), ("DaVinci Resolve 21", t["rv"])], rv_items, 120, 20))
+        continue
     (out / f"old-vs-new-{name}.svg").write_text(chart(
         t, "Kinoklip 1.16 vs 1.15: up to 8× faster",
         "Seconds to start the app or render each edit. Same laptop (GTX 1650), same files, average of 2 runs.",

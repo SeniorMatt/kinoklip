@@ -503,3 +503,8 @@ pre code { background: none; border: 0; padding: 0; font-size: inherit; overflow
   .nav a { padding: 10px 9px; font-size: 14px; }
   .hdr-dl { padding: 8px 14px; }
 }
+
+/* Speed chart under "What Kinoklip does differently". */
+.chart { margin: 48px auto 0; max-width: 980px; }
+.chart img { display: block; width: 100%; height: auto; border-radius: 6px; }
+.chart figcaption { margin-top: 12px; color: var(--dim); font-size: .9rem; text-align: center; }
