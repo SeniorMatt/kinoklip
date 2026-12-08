@@ -2,6 +2,8 @@
 
 Raw data: [2026-12-07.csv](2026-12-07.csv). The readme chart is drawn from it by `scripts/bench_chart.py`.
 
+1.16 release charts: [2026-12-08.csv](2026-12-08.csv), Kinoklip 1.15.0 against 1.16 (`v115_s`, `new_s`, average of 2 runs on the same laptop and files) and the Resolve times from 2026-12-07. Drawn by `scripts/release_charts.py` into `docs/images/release/1.16/`.
+
 ## How it was measured (2026-12-07)
 
 - **PC:** Acer Nitro laptop, Intel i5-10300H (4 cores, 8 threads), NVIDIA GTX 1650 4 GB, Ubuntu, NVIDIA driver.

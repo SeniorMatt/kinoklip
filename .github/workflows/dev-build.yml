@@ -32,6 +32,10 @@ on:
         description: "Replace the files of the rolling dev pre-release with this build"
         type: boolean
         default: false
+      release:
+        description: "Build the release package (Kinoklip-x86_64.AppImage, release update channel) instead of a dev one; never published here, scripts/publish_release.sh does that"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -60,6 +64,7 @@ jobs:
       KK_BUILD_DIR: ${{ github.workspace }}/build-x86_64
       KK_DIST_DIR: ${{ github.workspace }}/dist/dev
       KK_JOBS: 4
+      KK_IMG: ${{ inputs.release && 'Kinoklip' || 'KinoklipDev' }}
       CMAKE_PREFIX_PATH: /opt/onnxruntime
     steps:
       - name: Install build tools and libraries
@@ -107,7 +112,9 @@ jobs:
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-          echo "KK_DEV_BUILD=$(git rev-parse --short=7 HEAD)" >> "$GITHUB_ENV"
+          if [ "${{ inputs.release }}" != true ]; then
+            echo "KK_DEV_BUILD=$(git rev-parse --short=7 HEAD)" >> "$GITHUB_ENV"
+          fi
 
       - name: Restore ccache
         uses: actions/cache/restore@v4
@@ -146,15 +153,15 @@ jobs:
           key: ccache-x86_64-${{ github.sha }}
 
       - name: Check the bundle
-        run: scripts/check_bundle.sh "$KK_DIST_DIR/KinoklipDev-x86_64.AppImage"
+        run: scripts/check_bundle.sh "$KK_DIST_DIR/$KK_IMG-x86_64.AppImage"
 
       - name: Smoke test
         run: |
           set -eu
           cd "$KK_DIST_DIR"
-          IMG=./KinoklipDev-x86_64.AppImage
+          IMG=./$KK_IMG-x86_64.AppImage
           $IMG --appimage-extract-and-run --version | tee version.txt
-          grep -q 'dev (' version.txt
+          if [ "${{ inputs.release }}" = true ]; then ! grep -q 'dev (' version.txt; else grep -q 'dev (' version.txt; fi
           $IMG --appimage-updateinformation
           xvfb-run -a -s '-screen 0 1920x1080x24' \
             $IMG --appimage-extract-and-run --screenshot edit "$PWD/smoke-edit.png"
@@ -178,10 +185,10 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: ${{ always() }}
         with:
-          name: KinoklipDev-x86_64
+          name: ${{ inputs.release && 'Kinoklip' || 'KinoklipDev' }}-x86_64
           path: |
-            dist/dev/KinoklipDev-x86_64.AppImage
-            dist/dev/KinoklipDev-x86_64.AppImage.zsync
+            dist/dev/${{ inputs.release && 'Kinoklip' || 'KinoklipDev' }}-x86_64.AppImage
+            dist/dev/${{ inputs.release && 'Kinoklip' || 'KinoklipDev' }}-x86_64.AppImage.zsync
             dist/dev/version.txt
             dist/dev/smoke-edit.png
           if-no-files-found: warn
@@ -189,7 +196,7 @@ jobs:
 
   publish:
     # Only with publish=true and green build and tests: the rolling dev pre-release gets this build.
-    if: ${{ inputs.publish }}
+    if: ${{ inputs.publish && !inputs.release }}
     needs: build
     runs-on: ubuntu-24.04
     permissions:

@@ -1,0 +1,11 @@
+id,test,detail,v115_s,new_s,resolve_s
+startup,Start the app,Launch to the first window,1.11,0.65,10.5
+edit_prores,1080p edit to ProRes HQ,"60 s, 12 shots, dissolves, titles",148.6,18.0,26
+edit_mp4,1080p edit to YouTube MP4,Same edit to H.264 MP4,18.3,11.4,
+p422_4k_prores,4K ProRes to ProRes HQ,30 s 4K ProRes 422 HQ edit,278.5,38.0,72.7
+dnxhqx_4k_prores,4K DNxHR HQX to ProRes HQ,30 s 4K DNxHR HQX edit,262.1,35.3,106
+p422_4k_dnxhr,4K ProRes to DNxHR HQ,30 s 4K ProRes 422 HQ edit,144.9,48.9,103
+p422_1080_dnxhr,1080p ProRes to DNxHR HQ,30 s 1080p ProRes 422 HQ edit,17.4,10.4,59
+p4444_1080_prores,1080p ProRes 4444 to ProRes HQ,30 s edit with alpha,77.4,28.2,
+h264_1080_prores,Phone H.264 to ProRes HQ,30 s 1080p H.264 edit,63.5,8.9,
+hevc_4k_mp4,4K HEVC to YouTube 4K MP4,30 s 10-bit 4K HEVC edit,39.1,13.7,
