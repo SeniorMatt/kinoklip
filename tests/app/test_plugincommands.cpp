@@ -10,6 +10,8 @@
 #include "core/Project.h"
 #include "core/SelectionModel.h"
 #include "core/Timeline.h"
+#include "plugins/AudioPluginRegistry.h"
+#include "plugins/OfxRegistry.h"
 #include "plugins/PluginRegistry.h"
 #include "ui/common/ActionRegistry.h"
 #include "ui/common/AppContext.h"
@@ -575,8 +577,12 @@ private slots:
         PluginsPage page;
         QVERIFY(PluginRegistry::instance().isLoaded());
         QVERIFY(!page.findChildren<QListWidget*>().isEmpty());
-        QCOMPARE(page.findChildren<QListWidget*>().first()->count(),
-            int(PluginRegistry::instance().plugins().size()));
+        // The list holds the plugins of all three registries (shader plugins, OpenFX bundles, LV2 /
+        // CLAP bundles): the machine may have the latter two (the CI container does).
+        const int expected = int(PluginRegistry::instance().plugins().size()
+            + plugins::OfxRegistry::instance().bundles().size()
+            + plugins::AudioPluginRegistry::instance().bundles().size());
+        QCOMPARE(page.findChildren<QListWidget*>().first()->count(), expected);
     }
 
     void thePluginsPageListsAndExplains()
