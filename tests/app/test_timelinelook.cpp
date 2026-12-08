@@ -19,6 +19,7 @@
 #include "ui/timeline/TimelineWidget.h"
 
 #include <QApplication>
+#include <QInputDialog>
 #include <QSettings>
 #include <QSignalSpy>
 #include <QStandardPaths>
@@ -224,6 +225,18 @@ private slots:
             QTest::mouseRelease(w->viewport(), Qt::LeftButton, {}, QPoint(100, w->layout().dividerY()));
             QTest::qWait(200);
             panel->grab().save(QStringLiteral("%1/%2-divider-up.png").arg(dir, c.name));
+            QInputDialog ask;
+            ask.setInputMode(QInputDialog::DoubleInput);
+            ask.setWindowTitle(QStringLiteral("Detect Scene Cuts"));
+            ask.setLabelText(QStringLiteral("Sensitivity (a lower number finds more cuts):"));
+            ask.setDoubleRange(0.05, 0.95);
+            ask.setDoubleDecimals(2);
+            ask.setDoubleValue(0.3);
+            ask.setDoubleStep(0.05);
+            ask.show();
+            QVERIFY(QTest::qWaitForWindowExposed(&ask));
+            ask.grab().save(QStringLiteral("%1/%2-scenecut-dialog.png").arg(dir, c.name));
+            ask.close();
             w->setAudioTracksHidden(true);
             QTest::qWait(200);
             panel->grab().save(QStringLiteral("%1/%2-audio-hidden.png").arg(dir, c.name));
