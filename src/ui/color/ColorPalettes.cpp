@@ -1597,9 +1597,7 @@ MotionEffectsPanel::MotionEffectsPanel(ColorSession* session, QWidget* parent)
     int row = 0;
     auto heading = [&](const QString& text) {
         auto* l = new QLabel(text, this);
-        QFont f = l->font();
-        f.setBold(true);
-        l->setFont(f);
+        l->setFont(uifonts::font(uifonts::Role::Emphasis, l->font()));
         grid->addWidget(l, row++, 0, 1, 2);
     };
     auto modeRow = [&](int which, const QString& name) {
