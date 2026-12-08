@@ -103,6 +103,8 @@ public:
     void setLocked(bool on);
     /// Empties the viewer (both buffers, lock off, no node).
     void clearViewer();
+    /// The text of the zoom box in the header (Fit, 50%, ... or the wheel's percentage).
+    [[nodiscard]] QString zoomText() const;
     /// 100 % zoom, picture centred (Ctrl+1).
     void zoomTo100();
     // ---- Onion Skin, Region of Interest, Rulers and Safe Area (spec 121) ----
@@ -159,6 +161,14 @@ protected:
 private:
     /// True when the node shown in this viewer outputs a 3D scene.
     [[nodiscard]] bool shows3D() const;
+    /// True for a node outside this viewer's picture parts the filter handles (picture, controls, region).
+    [[nodiscard]] bool isViewerPart(QObject* watched) const;
+    /// Sets zoom and pan together (wheel / middle drag), keeps header, overlays and render in step.
+    void applyView(double zoom, QPointF pan);
+    void zoomAt(double zoom, QPointF anchor);
+    void panBy(QPointF delta);
+    void syncZoomBox();
+    bool m_pan2D = false; ///< a middle-button pan of the picture is running
     Qt::MouseButton m_nav3D = Qt::NoButton; ///< the button of the running 3D view drag
     QPointF m_navPos; ///< its last global position
     void refresh();

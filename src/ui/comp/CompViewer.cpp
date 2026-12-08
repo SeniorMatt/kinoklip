@@ -388,14 +388,68 @@ QString CompViewer::headerText() const
 void CompViewer::setZoom(double zoom)
 {
     m_surface->setZoom(zoom);
-    for (int i = 0; i < m_zoom->count(); ++i) {
+    syncZoomBox();
+    m_controls->update();
+    m_guides->refresh();
+    updateOutputClient();
+}
+
+QString CompViewer::zoomText() const
+{
+    return m_zoom->currentText();
+}
+
+void CompViewer::syncZoomBox()
+{
+    const double zoom = m_surface->picture().zoom();
+    const QSignalBlocker block(m_zoom);
+    const int presets = int(std::size(kZooms));
+    for (int i = 0; i < presets; ++i) {
         if (qFuzzyCompare(m_zoom->itemData(i).toDouble() + 1, zoom + 1)) {
-            const QSignalBlocker block(m_zoom);
             m_zoom->setCurrentIndex(i);
+            while (m_zoom->count() > presets)
+                m_zoom->removeItem(presets);
+            return;
         }
     }
+    // Any other factor (mouse wheel): the header shows its percentage as an extra entry.
+    const QString text = QStringLiteral("%1%").arg(int(std::lround(zoom * 100.0)));
+    if (m_zoom->count() <= presets)
+        m_zoom->addItem(text, zoom);
+    else {
+        m_zoom->setItemText(presets, text);
+        m_zoom->setItemData(presets, zoom);
+    }
+    m_zoom->setCurrentIndex(presets);
+}
+
+void CompViewer::applyView(double zoom, QPointF pan)
+{
+    m_surface->setView(zoom, pan);
+    syncZoomBox();
     m_controls->update();
+    m_guides->refresh();
+    m_regionOverlay->update();
     updateOutputClient();
+}
+
+void CompViewer::zoomAt(double zoom, QPointF anchor)
+{
+    zoom = std::clamp(zoom, ViewerPicture::kMinZoom, ViewerPicture::kMaxZoom);
+    QWidget* w = m_surface->widget();
+    applyView(zoom,
+        m_surface->picture().panForZoomAbout(zoom, anchor, w->size(), w->devicePixelRatioF()));
+}
+
+void CompViewer::panBy(QPointF delta)
+{
+    const double zoom = m_surface->picture().zoom();
+    if (zoom <= 0.0)
+        return;
+    QWidget* w = m_surface->widget();
+    applyView(zoom,
+        m_surface->picture().clampPan(
+            m_surface->picture().pan() + delta, zoom, w->size(), w->devicePixelRatioF()));
 }
 
 void CompViewer::updateHeader()
@@ -460,6 +514,11 @@ bool CompViewer::shows3D() const
     return d && d->outputKind == PortKind::Scene3D;
 }
 
+bool CompViewer::isViewerPart(QObject* watched) const
+{
+    return watched == m_surface->widget() || watched == m_controls || watched == m_regionOverlay;
+}
+
 bool CompViewer::eventFilter(QObject* watched, QEvent* event)
 {
     namespace s3 = render::scene3d;
@@ -473,10 +532,21 @@ bool CompViewer::eventFilter(QObject* watched, QEvent* event)
             m_navPos = me->globalPosition();
             return true;
         }
+        if (me->button() == Qt::MiddleButton && !shows3D() && isViewerPart(watched)) {
+            // Like the Edit page viewer: the middle button pans the zoomed picture.
+            m_pan2D = true;
+            m_navPos = me->globalPosition();
+            return true;
+        }
         break;
     }
     case QEvent::MouseMove: {
         auto* me = static_cast<QMouseEvent*>(event);
+        if (m_pan2D) {
+            panBy(me->globalPosition() - m_navPos);
+            m_navPos = me->globalPosition();
+            return true;
+        }
         if (m_nav3D != Qt::NoButton) {
             const QPointF d = me->globalPosition() - m_navPos;
             m_navPos = me->globalPosition();
@@ -490,6 +560,10 @@ bool CompViewer::eventFilter(QObject* watched, QEvent* event)
         break;
     }
     case QEvent::MouseButtonRelease:
+        if (m_pan2D && static_cast<QMouseEvent*>(event)->button() == Qt::MiddleButton) {
+            m_pan2D = false;
+            return true;
+        }
         if (m_nav3D != Qt::NoButton) {
             m_nav3D = Qt::NoButton;
             refresh();
@@ -501,6 +575,16 @@ bool CompViewer::eventFilter(QObject* watched, QEvent* event)
         if (shows3D() && we->angleDelta().y() != 0) {
             s3::setViewerOrbit(s3::zoomed(s3::viewerOrbit(), we->angleDelta().y() / 120.0));
             requestRender();
+            return true;
+        }
+        if (!shows3D() && we->angleDelta().y() != 0 && isViewerPart(watched)) {
+            // The wheel zooms about the cursor, as in the Edit page viewer.
+            QWidget* surface = m_surface->widget();
+            const QPointF anchor = surface->mapFromGlobal(we->globalPosition());
+            zoomAt(m_surface->picture().effectiveZoom(
+                       surface->size(), surface->devicePixelRatioF())
+                    * std::pow(1.125, we->angleDelta().y() / 120.0),
+                anchor);
             return true;
         }
         break;
@@ -909,8 +993,7 @@ void CompViewer::clearViewer()
 
 void CompViewer::zoomTo100()
 {
-    setZoom(1.0);
-    m_surface->setView(1.0, QPointF());
+    applyView(1.0, QPointF());
 }
 
 QAction* CompViewer::toolAction(const QString& id) const
