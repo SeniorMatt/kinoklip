@@ -3895,3 +3895,14 @@ Resolve: right-click on the page bar offers Show Icons and Labels / Show Icons O
 | 231.5 | The Color page Windows panel shows every label whole ("Outside Softness") in every look and language: the label column takes the longest label, the Resolve look puts the two Softness boxes on their own rows. | Done (test_colorpageui windowsPanelLabelsAreNotCutOff) |
 | 231.6 | A mixer effect slot gives its name the full strip width on its own line; long names have a short slot name (Voice Iso, Leveler, Denoise, Width) and the full name in the tip. | Done (test_trackeffectsui longEffectNamesGetAShortSlotNameAndTheFullNameAsTip) |
 | 231.7 | Voice Isolation: the RNNoise model is part of the program (there is no model file that can be missing); the effect processes the sound at any Amount above 0, also on a plain tone (which RNNoise keeps, taking it for a voice). | Done (test_voiceisolation aPureToneIsProcessedNotBypassed) |
+
+## 232. Users' reports, December 2026 (GitHub issues 34, 38, 41, 29, 25, 33)
+
+| # | Behaviour | Status |
+| --- | --- | --- |
+| 232.1 | The Tracker's Output is None by default: it only records the track and the picture stays where it is; Match Move and Stabilize move it only when chosen (issue 34; the picture used to jump as soon as a track existed). Older projects keep the Output they saved. | Done (test_trackernode defaultOutputOnlyTracks) |
+| 232.2 | The Compositing viewers zoom with the mouse wheel about the cursor and pan with the middle button; the header zoom box shows the percentage (issue 38). | Done (test_compositingpage issue38_wheelZoomsAndMiddleDragPans) |
+| 232.3 | MediaIn, Loader, Tracker and Planar Tracker have an Effect Mask input like every other tool; a mask wired into MediaIn cuts the picture out (issue 41). | Done (test_composition imageToolsTakeAnEffectMask) |
+| 232.4 | The Compositing tool strip is icon buttons (name in the tip) in groups in every look, and the Effects and Plugins folders of the Add Node menu and the node library are grouped by subject (Blur, Color, ...; plugins by their own group) (issue 29). | Done (test_bughunt12 issue29_effectsMenuIsGrouped) |
+| 232.5 | The font fields of Text and titles open a searchable list: each family drawn in its own face, search narrows as you type, Up / Down / Enter pick (issue 25). | Done (test_fontpicker) |
+| 232.6 | Preferences > UI Settings: Interface scale also offers 75 % and 90 %; Interface font size (80 to 150 %) scales the text of every role at once, without a restart (issue 33). | Done (test_uifonts sizeFactorScalesRoleFonts, test_dialogs preferencesScaleAndFontSizeOptions) |

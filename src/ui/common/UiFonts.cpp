@@ -17,6 +17,7 @@
 #include <QSettings>
 
 #include <algorithm>
+#include <cmath>
 
 namespace kk::uifonts {
 
@@ -50,6 +51,8 @@ QFont resolveFont(double pt, QFont::Weight weight)
 
 QFont fontScaled(Role role, Choice which, const QFont& base, double scale)
 {
+    if (role != Role::Mono)
+        scale *= sizeFactor();
     QFont f = base;
     double pt = 0;
     bool bold = false;
@@ -161,6 +164,37 @@ std::function<void()>& changedHandler()
 void setChangedHandler(std::function<void()> handler)
 {
     changedHandler() = std::move(handler);
+}
+
+namespace {
+/// The cached size factor; -1 until it is first read from the settings.
+double& cachedSizeFactor()
+{
+    static double factor = -1;
+    return factor;
+}
+constexpr char kSizeFactorKey[] = "ui/fontSizeFactor";
+} // namespace
+
+double sizeFactor()
+{
+    double& cached = cachedSizeFactor();
+    if (cached < 0) {
+        bool ok = false;
+        const double v = QSettings().value(QLatin1String(kSizeFactorKey), 1.0).toDouble(&ok);
+        cached = ok ? std::clamp(v, 0.5, 2.0) : 1.0;
+    }
+    return cached;
+}
+
+void setSizeFactor(double factor)
+{
+    factor = std::clamp(factor, 0.5, 2.0);
+    const bool changed = std::abs(factor - sizeFactor()) > 1e-6;
+    QSettings().setValue(QLatin1String(kSizeFactorKey), factor);
+    cachedSizeFactor() = factor;
+    if (changed && changedHandler())
+        changedHandler()();
 }
 
 void setChoice(Choice wanted)
