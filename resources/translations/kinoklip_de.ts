@@ -7400,6 +7400,26 @@ Danke fürs Zuschauen</translation>
 <context>
     <name>kk::BuiltinVideoEffects</name>
     <message>
+        <source>Better</source>
+        <translation>Besser</translation>
+    </message>
+    <message>
+        <source>Faster</source>
+        <translation>Schneller</translation>
+    </message>
+    <message>
+        <source>Frames</source>
+        <translation>Bilder</translation>
+    </message>
+    <message>
+        <source>Averages the frame with the frames around it where they agree, so noise that changes from frame to frame fades and moving edges stay sharp</source>
+        <translation>Mittelt das Bild mit den Nachbarbildern, wo sie übereinstimmen: Rauschen, das sich von Bild zu Bild ändert, verschwindet, bewegte Kanten bleiben scharf</translation>
+    </message>
+    <message>
+        <source>Temporal Noise Reduction</source>
+        <translation>Zeitliche Rauschminderung</translation>
+    </message>
+    <message>
         <source>Large</source>
         <translation>Groß</translation>
     </message>

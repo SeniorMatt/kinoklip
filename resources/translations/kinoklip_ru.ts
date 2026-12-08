@@ -7408,6 +7408,26 @@ Thank you for watching</source>
 <context>
     <name>kk::BuiltinVideoEffects</name>
     <message>
+        <source>Better</source>
+        <translation>Лучше</translation>
+    </message>
+    <message>
+        <source>Faster</source>
+        <translation>Быстрее</translation>
+    </message>
+    <message>
+        <source>Frames</source>
+        <translation>Кадры</translation>
+    </message>
+    <message>
+        <source>Averages the frame with the frames around it where they agree, so noise that changes from frame to frame fades and moving edges stay sharp</source>
+        <translation>Усредняет кадр с соседними кадрами там, где они совпадают: шум, меняющийся от кадра к кадру, исчезает, а движущиеся края остаются чёткими</translation>
+    </message>
+    <message>
+        <source>Temporal Noise Reduction</source>
+        <translation>Временное шумоподавление</translation>
+    </message>
+    <message>
         <source>Large</source>
         <translation>Большой</translation>
     </message>

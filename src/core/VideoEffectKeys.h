@@ -187,6 +187,7 @@ inline const QString Highlights = QStringLiteral("highlights");
 inline const QString Streaks = QStringLiteral("streaks");
 inline const QString Ghosts = QStringLiteral("ghosts");
 // Resolve-style extra controls of Radial / Zoom Blur, Lens Distortion and Motion Blur (#43)
+inline const QString NrMode = QStringLiteral("nrMode");
 inline const QString Symmetry = QStringLiteral("symmetry");
 inline const QString CenterExclusion = QStringLiteral("centerExclusion");
 inline const QString Gang = QStringLiteral("gang");
@@ -245,6 +246,8 @@ inline const QString HazeColor = QStringLiteral("hazeColor");
 
 /// Values of the Choice parameters above.
 namespace fxchoice {
+inline const QString NrFaster = QStringLiteral("faster");
+inline const QString NrBetter = QStringLiteral("better");
 inline const QString Symmetric = QStringLiteral("symmetric");
 inline const QString Clockwise = QStringLiteral("clockwise");
 inline const QString AntiClockwise = QStringLiteral("anticlockwise");

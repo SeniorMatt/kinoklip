@@ -7392,6 +7392,26 @@ Thank you for watching</source>
 <context>
     <name>kk::BuiltinVideoEffects</name>
     <message>
+        <source>Better</source>
+        <translation>更好</translation>
+    </message>
+    <message>
+        <source>Faster</source>
+        <translation>更快</translation>
+    </message>
+    <message>
+        <source>Frames</source>
+        <translation>帧数</translation>
+    </message>
+    <message>
+        <source>Averages the frame with the frames around it where they agree, so noise that changes from frame to frame fades and moving edges stay sharp</source>
+        <translation>在相邻帧一致的位置与它们取平均：逐帧变化的噪点会消失，运动的边缘保持清晰</translation>
+    </message>
+    <message>
+        <source>Temporal Noise Reduction</source>
+        <translation>时间降噪</translation>
+    </message>
+    <message>
         <source>Large</source>
         <translation>大</translation>
     </message>

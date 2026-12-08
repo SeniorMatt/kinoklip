@@ -95,6 +95,16 @@ void EffectRegistry::registerVideoEffects5()
                 {tr("Small"), tr("Medium"), tr("Large")}, c::RangeLarge),
         }));
 
+    add(effect(fxid::TemporalNoiseReduction, tr("Temporal Noise Reduction"), g::Temporal,
+        tr("Averages the frame with the frames around it where they agree, so noise that changes "
+           "from frame to frame fades and moving edges stay sharp"),
+        {
+            fixedInt(k::Length, tr("Frames"), 1, 2, 1, kFrames),
+            percent(k::Threshold, tr("Threshold"), 0, 100, 40),
+            choice(k::NrMode, tr("Mode"), {c::NrFaster, c::NrBetter},
+                {tr("Faster"), tr("Better")}, c::NrFaster),
+        }));
+
     // ---- Revival ----
     add(effect(fxid::FrameReplacer, tr("Frame Replacer"), g::Revival,
         tr("Replaces a damaged frame with the frame before it, the frame after it or a mix of "

@@ -47,6 +47,7 @@ const Row kEffects[] = {
     {fxid::MotionTrails, effectgroups::Temporal, "Motion Trails"},
     {fxid::Smear, effectgroups::Temporal, "Smear"},
     {fxid::TemporalMotionBlur, effectgroups::Temporal, "Motion Blur"},
+    {fxid::TemporalNoiseReduction, effectgroups::Temporal, "Temporal Noise Reduction"},
     {fxid::FrameReplacer, effectgroups::Revival, "Frame Replacer"},
     {fxid::Deflicker, effectgroups::Revival, "Deflicker"},
     {fxid::DirtRemoval, effectgroups::Revival, "Automatic Dirt Removal"},
@@ -214,8 +215,18 @@ private slots:
                 QStringLiteral("[0]drawgrid=w=40:h=40:t=2:c=white@0.5,format=gbrp,"
                                "geq=r='r(X,Y)*(1+0.25*sin(N*1.3))':g='g(X,Y)':b='b(X,Y)',"
                                "format=yuv420p[out]"));
+        // Grey with noise that changes every frame, and the moving square with the same noise.
+        ok = ok
+            && makeFootage(QStringLiteral("noisy"),
+                {QStringLiteral("color=c=0x808080:s=320x180:r=25")},
+                QStringLiteral("[0]noise=alls=30:allf=t[out]"));
+        ok = ok
+            && makeFootage(QStringLiteral("noisymotion"),
+                {QStringLiteral("color=c=0x505050:s=320x180:r=25"),
+                    QStringLiteral("color=c=0x787878:s=40x40:r=25")},
+                QStringLiteral("[0][1]overlay=x='(n-1)*8':y=70,noise=alls=6:allf=t[out]"));
         auto map = std::make_shared<MediaPathMap>();
-        for (const char* name : {"motion", "dirt", "flicker", "tint"})
+        for (const char* name : {"motion", "dirt", "flicker", "tint", "noisy", "noisymotion"})
             map->insert(
                 QLatin1String(name), m_dir.filePath(QLatin1String(name) + QStringLiteral(".mkv")));
         QString why;
@@ -313,7 +324,7 @@ private slots:
         // Every effect that reads frames is known to the renderer's decode planning.
         for (const char* id :
             {fxid::MotionTrails, fxid::Smear, fxid::FrameReplacer, fxid::TemporalMotionBlur,
-                fxid::Deflicker, fxid::DirtRemoval, fxid::DustBuster, fxid::ColorStabilizer})
+                fxid::TemporalNoiseReduction, fxid::Deflicker, fxid::DirtRemoval, fxid::DustBuster, fxid::ColorStabilizer})
             QVERIFY2(timefx::isTimeEffect(QLatin1String(id)), id);
         QVERIFY(!timefx::isTimeEffect(QLatin1String(fxid::PatchReplacer)));
         // The window is bounded however much is stacked: at most kMaxClipFrames frames.
@@ -418,6 +429,7 @@ private slots:
             {fxid::Smear, {{k::Amount, 0.0}}},
             {fxid::FrameReplacer, {{k::Amount, 0.0}}},
             {fxid::TemporalMotionBlur, {{k::ShutterAngle, 0.0}}},
+            {fxid::TemporalNoiseReduction, {{k::Threshold, 0.0}}},
             {fxid::Deflicker, {{k::Strength, 0.0}}},
             {fxid::ColorStabilizer, {{k::Strength, 0.0}}},
             {fxid::DirtRemoval, {{k::Amount, 0.0}}},
@@ -621,6 +633,77 @@ private slots:
                         {effect(t, fxid::TemporalMotionBlur, {{k::ShutterAngle, 360.0}})}, 12),
                     still)
             <= 6); // a brightness flicker is not motion
+    }
+
+    // ---- Temporal Noise Reduction (Color page Motion Effects: temporal NR, Better / Faster) ----
+
+    void temporalNoiseReductionAveragesNoiseAway()
+    {
+        if (!gpuReady())
+            QSKIP("no OpenGL");
+        TimelineData t = emptyT();
+        auto read = [&](const char* id, int64_t f, Values values = {}, Statics statics = {}) {
+            const EffectInstance e = effect(t, id, values, statics);
+            std::vector<int64_t> out;
+            timefx::framesRead(QLatin1String(id), e.params, f, &out);
+            return out;
+        };
+        using V = std::vector<int64_t>;
+        auto deviation = [](const QImage& img) { // standard deviation of the grey in a flat patch
+            double sum = 0, sq = 0;
+            int n = 0;
+            for (int y = 40; y < 140; ++y)
+                for (int x = 40; x < 280; ++x, ++n) {
+                    const double g = qGray(img.pixel(x, y));
+                    sum += g;
+                    sq += g * g;
+                }
+            const double mean = sum / n;
+            return std::sqrt(std::max(0.0, sq / n - mean * mean));
+        };
+        const double plain = deviation(footage(QStringLiteral("noisy"), {}, 12));
+        const double faster = deviation(footage(QStringLiteral("noisy"),
+            {effect(t, fxid::TemporalNoiseReduction, {{k::Threshold, 100.0}})}, 12));
+        const double wide = deviation(footage(QStringLiteral("noisy"),
+            {effect(t, fxid::TemporalNoiseReduction, {{k::Threshold, 100.0}, {k::Length, 2.0}})}, 12));
+        const double better = deviation(footage(QStringLiteral("noisy"),
+            {effect(t, fxid::TemporalNoiseReduction, {{k::Threshold, 100.0}},
+                {{k::NrMode, fxchoice::NrBetter}})}, 12));
+        qInfo("temporal NR: noise %.2f -> faster %.2f, 2 frames %.2f, better %.2f", plain, faster,
+            wide, better);
+        QVERIFY(plain > 6.0);
+        QVERIFY(faster < 0.8 * plain); // three frames average: about 1 / sqrt(3)
+        QVERIFY(wide < faster);        // five frames
+        QVERIFY(better < 0.9 * plain);
+        // Threshold 0 is skipped: the picture is the clip's own.
+        QCOMPARE(maxDifference(footage(QStringLiteral("noisy"),
+                                   {effect(t, fxid::TemporalNoiseReduction, {{k::Threshold, 0.0}})}, 12),
+                     footage(QStringLiteral("noisy"), {}, 12)),
+            0);
+        // The neighbours read: previous and next (and two away with Frames 2).
+        QCOMPARE(read(fxid::TemporalNoiseReduction, 10), (V {9, 11}));
+        QCOMPARE(read(fxid::TemporalNoiseReduction, 10, {{k::Length, 2.0}}), (V {9, 11, 8, 12}));
+        QCOMPARE(read(fxid::TemporalNoiseReduction, 10, {{k::Threshold, 0.0}}), V {});
+    }
+
+    void temporalNoiseReductionBetterFollowsTheMotion()
+    {
+        if (!gpuReady())
+            QSKIP("no OpenGL");
+        TimelineData t = emptyT();
+        // Frame 12: the square covers x = 96..135, 8 px per frame. Compared in place (Faster) the
+        // neighbours' squares are mixed in as a ghost beside it; lined up along the motion
+        // (Better) they are averaged with the square itself.
+        auto run = [&](const QString& mode) {
+            return footage(QStringLiteral("noisymotion"),
+                {effect(t, fxid::TemporalNoiseReduction, {{k::Threshold, 100.0}}, {{k::NrMode, mode}})}, 12);
+        };
+        const QImage faster = run(fxchoice::NrFaster), better = run(fxchoice::NrBetter);
+        const QImage plain = footage(QStringLiteral("noisymotion"), {}, 12);
+        qInfo("ghost 3 px ahead of the square: plain %d faster %d better %d", grey(plain, 138, 90),
+            grey(faster, 138, 90), grey(better, 138, 90));
+        QVERIFY(grey(faster, 138, 90) > grey(plain, 138, 90) + 8); // a ghost of the next square
+        QVERIFY(grey(better, 138, 90) < grey(faster, 138, 90) - 5);
     }
 
     // ---- Deflicker ----

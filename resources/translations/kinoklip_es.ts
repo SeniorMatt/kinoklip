@@ -7400,6 +7400,26 @@ Gracias por ver</translation>
 <context>
     <name>kk::BuiltinVideoEffects</name>
     <message>
+        <source>Better</source>
+        <translation>Mejor</translation>
+    </message>
+    <message>
+        <source>Faster</source>
+        <translation>Más rápido</translation>
+    </message>
+    <message>
+        <source>Frames</source>
+        <translation>Fotogramas</translation>
+    </message>
+    <message>
+        <source>Averages the frame with the frames around it where they agree, so noise that changes from frame to frame fades and moving edges stay sharp</source>
+        <translation>Promedia el fotograma con los fotogramas cercanos donde coinciden: el ruido que cambia de un fotograma a otro desaparece y los bordes en movimiento siguen nítidos</translation>
+    </message>
+    <message>
+        <source>Temporal Noise Reduction</source>
+        <translation>Reducción de ruido temporal</translation>
+    </message>
+    <message>
         <source>Large</source>
         <translation>Grande</translation>
     </message>
