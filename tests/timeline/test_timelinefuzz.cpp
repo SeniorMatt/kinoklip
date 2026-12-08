@@ -265,6 +265,19 @@ TrackKey keyOf(TrackRef r)
     return {int(r.type), r.index};
 }
 
+/// Change Clip Speed leaves a clip that spans the edit point on the other tracks whole (spec 97.17,
+/// issue #42) instead of cutting it there: those tracks are not compared with the cut model.
+void excludeSpanning(
+    const TimelineData& before, int64_t point, int64_t shrink, QSet<TrackKey>& excluded)
+{
+    const int64_t low = point - std::max<int64_t>(0, shrink); // shortened: frames [low, point) go
+    for (TrackType type : {TrackType::Video, TrackType::Audio})
+        for (size_t i = 0; i < before.tracks(type).size(); ++i)
+            for (const ClipData& c : before.tracks(type)[i].clips)
+                if (c.start < point && c.end() > low)
+                    excluded.insert(keyOf(TrackRef {type, int(i)}));
+}
+
 /// Empty string when the property holds, else what broke.
 QString syncProblem(const TimelineData& before, const TimelineData& after, const TimeMap& map,
     const QSet<TrackKey>& excluded)
@@ -717,7 +730,13 @@ private slots:
                 retimeops::SpeedChange ch;
                 ch.speed = 0.5 + double(rng.bounded(30)) / 10.0;
                 ch.ripple = true;
+                const int64_t editPoint = c->end();
                 retimeops::changeClipSpeed(d, id, ch);
+                int64_t shrink = 0;
+                for (quint64 g : group)
+                    shrink = std::max(shrink,
+                        ops::clipById(before, g)->duration - ops::clipById(d, g)->duration);
+                excludeSpanning(before, editPoint, shrink, excluded);
                 // A partner on a locked track does not change; the first one that did decides.
                 for (quint64 g : group) {
                     const ClipData* o = ops::clipById(before, g);
@@ -986,6 +1005,13 @@ private slots:
             }
             if (which == 9 && pastedAt >= 0)
                 map = lengthenMap(pastedAt, pastedLength);
+            if (which == 8) {
+                int64_t shrink = 0;
+                for (quint64 g : group)
+                    shrink = std::max(shrink,
+                        ops::clipById(before, g)->duration - ops::clipById(after, g)->duration);
+                excludeSpanning(before, oldEnd, shrink, excluded);
+            }
             if (which >= 2 && which != 9 && which != 10 && which != 11) {
                 // The selected clip may sit on a locked track while its linked partner is trimmed.
                 for (quint64 g : group) {

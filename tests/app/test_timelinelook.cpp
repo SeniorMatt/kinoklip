@@ -196,6 +196,39 @@ private slots:
         }
         compare(windows, freshWindows, QStringLiteral("style change"));
     }
+
+    // Pictures for the review (KK_SHOT_DIR=dir): the divider moved up, and the audio tracks hidden,
+    // in the Resolve look and with the user's own style in a light and a dark scheme.
+    void viewOptionPictures()
+    {
+        if (!qEnvironmentVariableIsSet("KK_SHOT_DIR"))
+            QSKIP("set KK_SHOT_DIR to write the pictures");
+        const QString dir = qEnvironmentVariable("KK_SHOT_DIR");
+        struct Case { const char* name; bool resolve; const char* scheme; };
+        for (const Case c : {Case {"resolve", true, "Kinoklip"}, Case {"dark", false, "BreezeDark"},
+                 Case {"light", false, "BreezeLight"}}) {
+            theme::setResolveLook(c.resolve);
+            theme::setColorScheme(QString::fromLatin1(c.scheme));
+            theme::apply(*qApp);
+            Fixture f;
+            QVERIFY(QTest::qWaitForWindowExposed(f.window.get()));
+            snapshot(f);
+            TimelineWidget* w = f.timeline();
+            QWidget* panel = f.window->editPage()->timeline();
+            panel->setFixedSize(1450, 420);
+            w->setAudioTracksHidden(false);
+            QTest::qWait(200);
+            panel->grab().save(QStringLiteral("%1/%2-default.png").arg(dir, c.name));
+            QTest::mousePress(w->viewport(), Qt::LeftButton, {}, QPoint(100, w->layout().dividerY() + 1));
+            QTest::mouseMove(w->viewport(), QPoint(100, w->layout().dividerY() - 30));
+            QTest::mouseRelease(w->viewport(), Qt::LeftButton, {}, QPoint(100, w->layout().dividerY()));
+            QTest::qWait(200);
+            panel->grab().save(QStringLiteral("%1/%2-divider-up.png").arg(dir, c.name));
+            w->setAudioTracksHidden(true);
+            QTest::qWait(200);
+            panel->grab().save(QStringLiteral("%1/%2-audio-hidden.png").arg(dir, c.name));
+        }
+    }
 };
 
 QTEST_MAIN(TestTimelineLook)

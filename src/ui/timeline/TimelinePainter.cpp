@@ -301,7 +301,8 @@ void TimelinePainter::paintTrackArea(QPainter& p, const TimelinePaintInput& in)
 
     // Divider between video and audio.
     const int divider = L.dividerY();
-    paintDivider(p, QRect(m_headerWidth, divider, area.width(), sectionGap()));
+    if (!L.audioHidden()) // no gap without audio rows
+        paintDivider(p, QRect(m_headerWidth, divider, area.width(), sectionGap()));
 
     for (int row = 0; row < int(L.rows().size()); ++row) {
         const QRect r = L.rowRect(row);
@@ -1428,7 +1429,8 @@ void TimelinePainter::paintHeaders(QPainter& p, const TimelinePaintInput& in)
     p.setClipRect(QRect(0, rulerHeight(), m_headerWidth, view.height() - rulerHeight()));
     p.fillRect(QRect(0, rulerHeight(), m_headerWidth, view.height()),
         m_r21 ? m_window.darker(121) : m_window.darker(108));
-    paintDivider(p, QRect(0, L.dividerY(), m_headerWidth, sectionGap()));
+    if (!L.audioHidden())
+        paintDivider(p, QRect(0, L.dividerY(), m_headerWidth, sectionGap()));
 
     const QFontMetrics smallMetrics(m_smallFont);
     for (int row = 0; row < int(L.rows().size()); ++row) {
