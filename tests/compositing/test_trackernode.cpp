@@ -220,6 +220,7 @@ private slots:
         quint64 tracker = 0;
         Composition c = boxWithTracker(&tracker);
         QVERIFY(storeTrack(*c.node(tracker), {{0, 0.5, 0.5, 1}, {10, 0.5 + 0.5 / kW, 0.5, 1}}, 0));
+        c.node(tracker)->params.setStatic(nodekeys::TrackMode, trackmodes::MatchMove);
         const TimelineData tl = compTimeline(c);
         const QImage gpu = render(m_gpu.get(), tl, 10);
         const QImage cpu = render(m_cpu.get(), tl, 10);

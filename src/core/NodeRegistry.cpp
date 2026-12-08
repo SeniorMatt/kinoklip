@@ -1042,8 +1042,8 @@ NodeRegistry::NodeRegistry()
     {
         NodeDescriptor d = node(nodetypes::Tracker, tr("Tracker"), QStringLiteral("Trk"),
             QStringLiteral("Tracker"), C::Transform,
-            tr("Follows a point in the picture; Output None only tracks, Match Move moves the "
-               "input with the track, Stabilize holds it steady"));
+            tr("Follows a point in the picture; the input moves with it (Match Move) or is "
+               "held steady (Stabilize)"));
         d.inputs = {inputPort(),
             port(nodeports::Source, tr("Tracking Source"), PortKind::Image, false, true),
             maskPort()};
