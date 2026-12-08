@@ -7408,6 +7408,14 @@ Thank you for watching</source>
 <context>
     <name>kk::BuiltinVideoEffects</name>
     <message>
+        <source>Axis Rotation</source>
+        <translation>Поворот осі</translation>
+    </message>
+    <message>
+        <source>Color Variation</source>
+        <translation>Варіація кольору</translation>
+    </message>
+    <message>
         <source> X</source>
         <translation> X</translation>
     </message>
@@ -26389,6 +26397,22 @@ Import files with %1 or drop them here.</source>
 </context>
 <context>
     <name>kk::NodeRegistry</name>
+    <message>
+        <source>Enabled</source>
+        <translation>Увімкнено</translation>
+    </message>
+    <message>
+        <source>Layer %1</source>
+        <translation>Шар %1</translation>
+    </message>
+    <message>
+        <source>Stacks up to eight layers over the background, each with its own blend mode, opacity and transform</source>
+        <translation>Накладає до восьми шарів на тло, кожен зі своїм режимом накладання, непрозорістю та трансформацією</translation>
+    </message>
+    <message>
+        <source>MultiMerge</source>
+        <translation>MultiMerge</translation>
+    </message>
     <message>
         <source>Animation</source>
         <translation>Анімація</translation>

@@ -1007,6 +1007,29 @@ NodeRegistry::NodeRegistry()
         add(d);
     }
     {
+        NodeDescriptor d = node(nodetypes::MultiMerge, tr("MultiMerge"), QStringLiteral("MM"),
+            QStringLiteral("MultiMerge"), C::Composite,
+            tr("Stacks up to eight layers over the background, each with its own blend mode, "
+               "opacity and transform"));
+        d.inputs = {port(nodeports::Background, tr("Background"), PortKind::Image, true)};
+        for (int i = 1; i <= multimerge::kLayers; ++i)
+            d.inputs << port(multimerge::port(i), tr("Layer %1").arg(i), PortKind::Image, false);
+        d.mainInput = nodeports::Background;
+        for (int i = 1; i <= multimerge::kLayers; ++i) {
+            const QString layer = tr("Layer %1").arg(i) + QLatin1String(" ");
+            d.params += {boolean(multimerge::key(i, "on"), layer + tr("Enabled"), true),
+                choice(multimerge::key(i, "blend"), layer + tr("Apply Mode"), blendmodes::ids(),
+                    blendModeNames(), blendmodes::Normal),
+                number(multimerge::key(i, "opacity"), layer + tr("Blend"), 0, 1, 1, 0.01),
+                number(multimerge::key(i, "cx"), layer + tr("Center X"), -10, 10, 0.5, 0.001),
+                number(multimerge::key(i, "cy"), layer + tr("Center Y"), -10, 10, 0.5, 0.001),
+                number(multimerge::key(i, "size"), layer + tr("Size"), 0, 100, 1, 0.01),
+                number(multimerge::key(i, "angle"), layer + tr("Angle"), -3600, 3600, 0, 0.1,
+                    kDegrees)};
+        }
+        add(d);
+    }
+    {
         NodeDescriptor d = node(nodetypes::Dissolve, tr("Dissolve"), QStringLiteral("Dx"),
             QStringLiteral("Dissolve"), C::Composite,
             tr("Mixes between the background and the foreground"));

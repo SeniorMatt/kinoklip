@@ -7392,6 +7392,14 @@ Thank you for watching</source>
 <context>
     <name>kk::BuiltinVideoEffects</name>
     <message>
+        <source>Axis Rotation</source>
+        <translation>轴旋转</translation>
+    </message>
+    <message>
+        <source>Color Variation</source>
+        <translation>颜色变化</translation>
+    </message>
+    <message>
         <source>Rec.709 / sRGB</source>
         <translation>Rec.709 / sRGB</translation>
     </message>
@@ -26345,6 +26353,22 @@ Import files with %1 or drop them here.</source>
 </context>
 <context>
     <name>kk::NodeRegistry</name>
+    <message>
+        <source>Enabled</source>
+        <translation>已启用</translation>
+    </message>
+    <message>
+        <source>Layer %1</source>
+        <translation>图层 %1</translation>
+    </message>
+    <message>
+        <source>Stacks up to eight layers over the background, each with its own blend mode, opacity and transform</source>
+        <translation>在背景上叠加最多八个图层，每层有各自的混合模式、不透明度和变换</translation>
+    </message>
+    <message>
+        <source>MultiMerge</source>
+        <translation>多层合并</translation>
+    </message>
     <message>
         <source>Animation</source>
         <translation>动画</translation>

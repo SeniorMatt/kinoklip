@@ -7400,6 +7400,14 @@ Gracias por ver</translation>
 <context>
     <name>kk::BuiltinVideoEffects</name>
     <message>
+        <source>Axis Rotation</source>
+        <translation>Rotación del eje</translation>
+    </message>
+    <message>
+        <source>Color Variation</source>
+        <translation>Variación de color</translation>
+    </message>
+    <message>
         <source> X</source>
         <translation> X</translation>
     </message>
@@ -26367,6 +26375,22 @@ Importar archivos con %1 o soltarlos aquí.</translation>
 </context>
 <context>
     <name>kk::NodeRegistry</name>
+    <message>
+        <source>Enabled</source>
+        <translation>Activado</translation>
+    </message>
+    <message>
+        <source>Layer %1</source>
+        <translation>Capa %1</translation>
+    </message>
+    <message>
+        <source>Stacks up to eight layers over the background, each with its own blend mode, opacity and transform</source>
+        <translation>Apila hasta ocho capas sobre el fondo, cada una con su propio modo de fusión, opacidad y transformación</translation>
+    </message>
+    <message>
+        <source>MultiMerge</source>
+        <translation>MultiMerge</translation>
+    </message>
     <message>
         <source>Animation</source>
         <translation>Animación</translation>

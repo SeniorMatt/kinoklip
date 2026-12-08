@@ -283,7 +283,7 @@ when the owner asks for it.
 
 - [x] Audio: Bounce Mix to Track and Bounce Selected Tracks (Timeline menu): render the whole mix, or each selected track with its effects, into a new audio track as one clip (spec 176; command `track bounce`, so also the command line and the MCP server)
 - [x] Edit: Auto Align Clips (clip context menu): line up selected clips on different tracks by timecode or by matching their sound (user request, issue 16; spec 153; command `clip align`, so also the command line and the MCP server; guide line-up-clips-by-sound)
-- [ ] Compositing: a MultiMerge node: one node that stacks any number of inputs as layers, each with its own blend mode, opacity and transform, instead of a chain of Merge nodes (user request)
+- [x] Compositing: a MultiMerge node: one node that stacks any number of inputs as layers, each with its own blend mode, opacity and transform, instead of a chain of Merge nodes (user request)
 - [ ] Media: SVG import in the Media Pool: SVG files as resolution-independent stills, re-rendered at the project resolution and at any zoom; later, stroke-drawing animations and transitions from SVG paths (user request)
 - [ ] Titles: a font browser: a searchable list that shows each font's name in its own typeface with sample text, favourites, and filters (serif, sans, mono, script); used by the Text, Text+ and subtitle font pickers (user request)
 - [ ] Edit: Paste Mix to Current Track (Edit menu); its exact behaviour is read from public documentation first
