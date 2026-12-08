@@ -15,7 +15,6 @@
 namespace kk {
 
 namespace {
-constexpr int kPreviewPoints = 13;
 const QSize kPopupSize(300, 380);
 } // namespace
 
@@ -90,7 +89,6 @@ FontPickerPopup::FontPickerPopup(
         auto* item = new QListWidgetItem(family, m_list);
         QFont f = m_list->font();
         f.setFamily(family);
-        f.setPointSize(kPreviewPoints);
         item->setFont(f); // the name is its own preview
         if (family == current)
             m_list->setCurrentItem(item);

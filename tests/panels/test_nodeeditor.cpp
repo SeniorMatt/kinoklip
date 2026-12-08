@@ -172,7 +172,11 @@ private slots:
         QVERIFY(folder->childCount() >= 1);
         QCOMPARE(folder, panel.tree()->topLevelItem(
                              panel.tree()->topLevelItemCount() - 2)); // before Modifiers
-        QVERIFY(folder->child(0)->data(0, Qt::UserRole + 1).toString().startsWith(
+        // (a plugin that names a folder of its own shows its nodes one level down)
+        QTreeWidgetItem* first = folder->child(0);
+        while (first->childCount() > 0)
+            first = first->child(0);
+        QVERIFY(first->data(0, Qt::UserRole + 1).toString().startsWith(
             QStringLiteral("fx:plugin:")));
         // the search keeps working after a rebuild, and Select Node lists the same node
         panel.setFilter(QStringLiteral("invert"));
