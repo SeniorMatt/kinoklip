@@ -141,6 +141,7 @@ NodeEditor::NodeEditor(CompSession* session, ActionRegistry* actions, QWidget* p
         scheduleTilePictures();
     });
     connect(session, &CompSession::selectionChanged, this, qOverload<>(&QWidget::update));
+    connect(session, &CompSession::nodeAdded, this, [this](quint64 id) { ensureNodeVisible(id); });
     connect(session, &CompSession::viewersChanged, this, qOverload<>(&QWidget::update));
     connect(session, &CompSession::clipChanged, this, [this] {
         commitRename(false);
@@ -197,6 +198,32 @@ void NodeEditor::fitToView()
     const double zx = width() / (bounds.width() * unitPx());
     const double zy = height() / (bounds.height() * unitPx());
     setView(bounds.center(), std::min({zx, zy, 1.0}));
+}
+
+void NodeEditor::ensureNodeVisible(quint64 nodeId)
+{
+    if (!m_session || width() <= 0)
+        return;
+    const CompNode* n = m_session->composition().node(nodeId);
+    if (!n)
+        return;
+    const double scale = unitPx() * m_zoom;
+    const QRectF visible(
+        m_centre - QPointF(width(), height()) / (2 * scale), QSizeF(width(), height()) / scale);
+    const QRectF tile(n->position, QSizeF(kTileWidth, 1.0));
+    const QRectF inner = visible.adjusted(0.5, 0.5, -0.5, -0.5);
+    if (inner.contains(tile))
+        return;
+    QPointF centre = m_centre;
+    if (tile.left() < inner.left())
+        centre.rx() -= inner.left() - tile.left();
+    else if (tile.right() > inner.right())
+        centre.rx() += tile.right() - inner.right();
+    if (tile.top() < inner.top())
+        centre.ry() -= inner.top() - tile.top();
+    else if (tile.bottom() > inner.bottom())
+        centre.ry() += tile.bottom() - inner.bottom();
+    setView(centre, m_zoom);
 }
 
 QPointF NodeEditor::toGrid(QPointF widgetPos) const

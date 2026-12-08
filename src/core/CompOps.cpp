@@ -226,6 +226,26 @@ std::optional<CompNode> makeNode(Composition& comp, const QString& type, QPointF
     return n;
 }
 
+/// Moves @p want up in steps of kStepY until no node tile (3.4 x 1 units) overlaps it.
+QPointF freeSpot(const Composition& comp, QPointF want, double dir = -1.0)
+{
+    constexpr double kW = 3.6;
+    constexpr double kH = 1.1;
+    for (int guard = 0; guard < 200; ++guard) {
+        bool hit = false;
+        for (const CompNode& n : comp.nodes) {
+            if (std::abs(n.position.x() - want.x()) < kW && std::abs(n.position.y() - want.y()) < kH) {
+                hit = true;
+                break;
+            }
+        }
+        if (!hit)
+            break;
+        want.setY(want.y() + dir * kStepY);
+    }
+    return want;
+}
+
 quint64 addNode(Composition& comp, const QString& type, QPointF position)
 {
     std::optional<CompNode> n = makeNode(comp, type, position);
@@ -263,7 +283,7 @@ AddResult addNodeAfter(Composition& comp, const QString& type, quint64 selected)
                 y = n.position.y();
             }
         }
-        result.node = addNode(comp, type, QPointF(maxX + kStepX, y));
+        result.node = addNode(comp, type, freeSpot(comp, QPointF(maxX + kStepX, y), 1.0));
         return result;
     }
     const QPointF selPos = sel->position;
@@ -275,7 +295,7 @@ AddResult addNodeAfter(Composition& comp, const QString& type, quint64 selected)
     }();
     // `sel` may dangle from here on (nodes are appended).
     if (d->outputKind == PortKind::Mask) {
-        result.node = addNode(comp, type, selPos - QPointF(0, kStepY));
+        result.node = addNode(comp, type, freeSpot(comp, selPos - QPointF(0, kStepY)));
         if (selHasFreeMask)
             connect(comp, result.node, 0, selId, nodeports::Mask);
         return result;
@@ -284,14 +304,14 @@ AddResult addNodeAfter(Composition& comp, const QString& type, quint64 selected)
         && d->mainInput.isEmpty()) {
         // A particle or 3D source (pEmitter, Image Plane 3D, a camera) is not merged over a
         // picture: it sits below the node.
-        result.node = addNode(comp, type, selPos - QPointF(0, kStepY));
+        result.node = addNode(comp, type, freeSpot(comp, selPos - QPointF(0, kStepY)));
         return result;
     }
     if (d->isSource()) {
         // Background / Text / noise / another MediaIn: merged over the selected node.
         shiftDownstream(comp, selId, kStepX);
         result.merge = addNode(comp, nodetypes::Merge, selPos + QPointF(kStepX, 0));
-        result.node = addNode(comp, type, selPos + QPointF(kStepX, -kStepY));
+        result.node = addNode(comp, type, freeSpot(comp, selPos + QPointF(kStepX, -kStepY)));
         rewireConsumers(comp, selId, result.merge);
         if (kindsCompatible(outputKindOf(*comp.node(selId)), PortKind::Image))
             connect(comp, selId, 0, result.merge, nodeports::Background);

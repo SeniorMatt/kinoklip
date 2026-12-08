@@ -5,6 +5,7 @@
 #include "core/EffectRegistry.h"
 #include "core/Project.h"
 #include "core/Timeline.h"
+#include "core/AudioEffectKeys.h"
 #include "core/VoiceIsolation.h"
 #include "ui/audio/DynamicsWindow.h"
 #include "ui/audio/EqWindow.h"
@@ -27,6 +28,7 @@
 #include <QDragEnterEvent>
 #include <QDropEvent>
 #include <QMimeData>
+#include <QGridLayout>
 #include <QHBoxLayout>
 #include <QInputDialog>
 #include <QLabel>
@@ -1028,9 +1030,11 @@ void MixerStrip::rebuildSlots(const TimelineData& d)
         const quint64 id = fx.id;
         auto* row = new QWidget;
         row->setObjectName(QStringLiteral("FxSlot"));
-        auto* h = new QHBoxLayout(row);
+        // The strip is narrow: the name gets the full width on its own line, the bypass dot
+        // and the remove cross sit under it.
+        auto* h = new QGridLayout(row);
         h->setContentsMargins(0, 0, 0, 0);
-        h->setSpacing(1);
+        h->setSpacing(0);
         auto* bypass = new QToolButton;
         bypass->setObjectName(QStringLiteral("FxSlotBypass"));
         bypass->setText(QStringLiteral("●"));
@@ -1045,7 +1049,17 @@ void MixerStrip::rebuildSlots(const TimelineData& d)
         auto* label = new QLabel;
         label->setObjectName(QStringLiteral("FxSlotName"));
         label->setProperty("kkEffectId", qulonglong(id));
-        textfit::setElidedText(label, name,
+        // The slot is narrow: the long names get a short one here (the tip has the full name).
+        QString slotText = name;
+        if (fx.type == QLatin1String(afxid::VoiceIsolation))
+            slotText = tr("Voice Iso");
+        else if (fx.type == QLatin1String(afxid::LevelerFx))
+            slotText = tr("Leveler");
+        else if (fx.type == QLatin1String(afxid::NoiseReduction))
+            slotText = tr("Denoise");
+        else if (fx.type == QLatin1String(afxid::StereoWidth))
+            slotText = tr("Width");
+        textfit::setElidedText(label, slotText,
             tr("%1: double-click to open its controls in the Inspector").arg(name));
         if (!fx.enabled) { // bypassed: italic (a disabled label would take no double-click)
             QFont f = label->font();
@@ -1060,9 +1074,11 @@ void MixerStrip::rebuildSlots(const TimelineData& d)
         remove->setFocusPolicy(Qt::NoFocus);
         remove->setFixedWidth(style::resolveLook() ? 14 : 18);
         remove->setToolTip(tr("Remove %1 from this track").arg(name));
-        h->addWidget(bypass);
-        h->addWidget(label, 1);
-        h->addWidget(remove);
+        label->setAlignment(Qt::AlignCenter);
+        h->addWidget(label, 0, 0, 1, 3);
+        h->addWidget(bypass, 1, 0);
+        h->addWidget(remove, 1, 2);
+        h->setColumnStretch(1, 1);
         m_slotLayout->addWidget(row);
         connect(bypass, &QToolButton::clicked, this, [this, id](bool on) {
             emit selectRequested(m_target);

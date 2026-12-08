@@ -114,6 +114,8 @@ public:
     void zoomAt(QPointF anchor, double factor);
     /// Shows every node and note (Fit, Ctrl+F); zoom at most 1.
     void fitToView();
+    /// Pans (minimally) so the tile of @p nodeId is fully visible.
+    void ensureNodeVisible(quint64 nodeId);
     /// Widget pixel -> grid units.
     [[nodiscard]] QPointF toGrid(QPointF widgetPos) const;
     /// Grid units -> widget pixel.

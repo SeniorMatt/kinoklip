@@ -315,8 +315,10 @@ quint64 CompSession::addNode(const QString& type)
         added = compadapter::addNodeAfter(c, type, after);
         return added != 0;
     });
-    if (added)
+    if (added) {
         setSelection({added}, {}, added);
+        emit nodeAdded(added);
+    }
     return added;
 }
 
@@ -331,8 +333,10 @@ quint64 CompSession::addNodeAt(
             compadapter::insertIntoLink(c, added, linkTo, linkPort);
         return added != 0;
     });
-    if (added)
+    if (added) {
         setSelection({added}, {}, added);
+        emit nodeAdded(added);
+    }
     return added;
 }
 

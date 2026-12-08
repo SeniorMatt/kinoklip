@@ -40,6 +40,7 @@
 #include <QComboBox>
 #include <QDoubleSpinBox>
 #include <QLabel>
+#include <QLineEdit>
 #include <QMenu>
 #include <QMouseEvent>
 #include <QPushButton>
@@ -460,6 +461,29 @@ private slots:
         f.project.undo();
         QCOMPARE(f.data().audioTracks[0].mix.strip.eq, EqSettings {});
         QVERIFY(eq->isVisible());
+    }
+
+    void eqWindowHonoursUndoAndRedoShortcuts()
+    {
+        Fixture f;
+        f.showAudio();
+        EqWindow* eq = f.strip(MixTarget::track(f.a1()))->openEq();
+        eq->resize(700, 500);
+        QVERIFY(QTest::qWaitForWindowExposed(eq));
+        QVERIFY(QTest::qWaitForWindowActive(eq));
+        EqCurveView* curve = eq->curve();
+        const QPoint handle = curve->handlePosition(2).toPoint();
+        drag(curve, handle, handle + QPoint(30, -40));
+        QVERIFY(f.data().audioTracks[0].mix.strip.eq.bands[2].gainDb > 3.0);
+        // A number box has the focus after a drag (the owner's case): it must not keep the keys.
+        auto* box = eq->findChildren<QDoubleSpinBox*>().first();
+        QLineEdit* edit = box->findChild<QLineEdit*>();
+        edit->setFocus();
+        QVERIFY(edit->hasFocus());
+        QTest::keyClick(edit, Qt::Key_Z, Qt::ControlModifier);
+        QCOMPARE(f.data().audioTracks[0].mix.strip.eq, EqSettings {});
+        QTest::keyClick(edit, Qt::Key_Z, Qt::ControlModifier | Qt::ShiftModifier);
+        QVERIFY(f.data().audioTracks[0].mix.strip.eq.bands[2].gainDb > 3.0);
     }
 
     // ---- 37.x automation ----

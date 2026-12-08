@@ -142,7 +142,11 @@ public:
     [[nodiscard]] QListWidget* list() const { return m_list; }
     [[nodiscard]] ValueField* field(const QString& key) const;
 
+protected:
+    bool event(QEvent* e) override;
+
 private:
+    void fitLabels();
     void refresh();
 
     QPointer<ColorSession> m_session;

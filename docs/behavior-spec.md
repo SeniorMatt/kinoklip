@@ -3883,3 +3883,15 @@ Resolve: right-click on the page bar offers Show Icons and Labels / Show Icons O
 | 230.7 | Preferences > Color theme: every entry (Default, Breeze Dark and all others) has its swatch icon. | Done (test_theme every colour theme entry has a swatch) |
 | 230.8 | Bundled GL Transitions: Circle Iris, Circle Open and Flower Wipe are circular on 16:9 and other shapes (they use the `ratio` of the picture); the corners are still covered at the end. | Done (shaders in plugins/bundled/dev.kinoklip.gl-transitions) |
 | 230.9 | The Deliver page's Render Queue renders as fast as `kinoklip --render` for the same settings. | Not reproduced: test_renderqueueperf renders one project directly, through a RenderQueue, through the Deliver page and through the whole main window, and the rates are within 10 % of each other (about 36 to 41 fps on software GL) |
+
+## 231. Bug hunt A: small fixes (December 2026)
+
+| # | Behaviour | Status |
+| --- | --- | --- |
+| 231.1 | A node added from the Compositing toolbar, library or menu never lands on top of another node (mask, particle, source and first-node placements move to the nearest free row), and the node editor pans just enough to show the new node fully. | Done (test_nodeeditor addedNodesNeverOverlapAndStayInView) |
+| 231.2 | The Compositing viewer's tool row ends in a clearly visible "»" button when buttons do not fit; they are in its menu. | Done (checked in the Resolve look, Breeze Dark and Breeze Light) |
+| 231.3 | Ctrl+Z and Ctrl+Shift+Z (project undo / redo) work while the EQ window has focus, also from its number boxes when nothing was typed in them. | Done (test_audiopage eqWindowHonoursUndoAndRedoShortcuts) |
+| 231.4 | The Y / R / G / B boxes of the Color page HDR panel keep the width of their text ("0.00"); when the six columns do not fit, the panel scrolls sideways. | Done (test_colorpageui hdrPalette) |
+| 231.5 | The Color page Windows panel shows every label whole ("Outside Softness") in every look and language: the label column takes the longest label, the Resolve look puts the two Softness boxes on their own rows. | Done (test_colorpageui windowsPanelLabelsAreNotCutOff) |
+| 231.6 | A mixer effect slot gives its name the full strip width on its own line; long names have a short slot name (Voice Iso, Leveler, Denoise, Width) and the full name in the tip. | Done (test_trackeffectsui longEffectNamesGetAShortSlotNameAndTheFullNameAsTip) |
+| 231.7 | Voice Isolation: the RNNoise model is part of the program (there is no model file that can be missing); the effect processes the sound at any Amount above 0, also on a plain tone (which RNNoise keeps, taking it for a voice). | Done (test_voiceisolation aPureToneIsProcessedNotBypassed) |

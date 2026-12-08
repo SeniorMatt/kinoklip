@@ -50,6 +50,7 @@
 #include <QVBoxLayout>
 #include <QtConcurrent/QtConcurrentRun>
 
+#include <algorithm>
 #include <cmath>
 #include <functional>
 #include <future>
@@ -966,6 +967,14 @@ void CompViewer::buildToolBar()
     add("lock", tr("Lock"), tr("Lock the viewer on this node (Ctrl+L)"), true);
     add("clear", tr("Clear"), tr("Clear the viewers (~)"), false);
     add("zoom100", tr("100%"), tr("Zoom to 100% (Ctrl+1)"), false);
+    // The "»" button that holds what does not fit: a text button, so it shows in every look
+    // (the style's arrow icon is nearly invisible in some).
+    if (auto* ext = m_bar->findChild<QToolButton*>(QStringLiteral("qt_toolbar_ext_button"))) {
+        ext->setToolButtonStyle(Qt::ToolButtonTextOnly);
+        ext->setText(QStringLiteral("\u00bb"));
+        ext->setToolTip(tr("More viewer options"));
+        ext->setMinimumWidth(26);
+    }
 }
 
 void CompViewer::placeInfoLabel()

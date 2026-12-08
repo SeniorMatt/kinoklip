@@ -25637,6 +25637,22 @@ Import files with %1 or drop them here.</source>
 <context>
     <name>kk::MixerStrip</name>
     <message>
+        <source>Voice Iso</source>
+        <translation>人声</translation>
+    </message>
+    <message>
+        <source>Leveler</source>
+        <translation>电平器</translation>
+    </message>
+    <message>
+        <source>Denoise</source>
+        <translation>降噪</translation>
+    </message>
+    <message>
+        <source>Width</source>
+        <translation>宽度</translation>
+    </message>
+    <message>
         <source>Off</source>
         <translation>关</translation>
     </message>

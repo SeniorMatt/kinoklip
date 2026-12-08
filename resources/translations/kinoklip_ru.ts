@@ -25679,6 +25679,22 @@ Import files with %1 or drop them here.</source>
 <context>
     <name>kk::MixerStrip</name>
     <message>
+        <source>Voice Iso</source>
+        <translation>Голос</translation>
+    </message>
+    <message>
+        <source>Leveler</source>
+        <translation>Выравн.</translation>
+    </message>
+    <message>
+        <source>Denoise</source>
+        <translation>Шумодав</translation>
+    </message>
+    <message>
+        <source>Width</source>
+        <translation>Ширина</translation>
+    </message>
+    <message>
         <source>Off</source>
         <translation>Откл.</translation>
     </message>
