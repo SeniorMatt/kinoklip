@@ -146,7 +146,10 @@ def clean_env(home: Path) -> dict:
     env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": str(home),
            "XDG_CONFIG_HOME": str(home / "config"), "XDG_CACHE_HOME": str(home / "cache"),
            "XDG_DATA_HOME": str(home / "data"), "XDG_RUNTIME_DIR": str(home / "runtime"),
-           "LANG": "C.UTF-8", "KK_NO_AUDIO": "1"}
+           "LANG": "C.UTF-8", "KK_NO_AUDIO": "1",
+           # No session bus: without one Qt would start its own through X11 autolaunch, and the
+           # portals and gvfs it brings up keep mounts in the temporary home.
+           "DBUS_SESSION_BUS_ADDRESS": "disabled:"}
     for key in ("DISPLAY", "XAUTHORITY"):
         if key in os.environ:
             env[key] = os.environ[key]

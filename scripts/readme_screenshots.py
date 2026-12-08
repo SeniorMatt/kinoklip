@@ -3,9 +3,10 @@
 """Makes the screenshots of the readme's Screenshots section (docs/images/readme/).
 
 One picture per page (Media, Cut, Edit, Compositing, Color, Audio, Deliver), a few feature
-shots and themes.png (the Edit page in the Resolve look, Breeze Dark and Adwaita Dark, split by
-diagonals), taken from the real app in the Kinoklip look (Kinoklip widget style and colour
-scheme, the default) at 1920x1080, then scaled to 1600 px wide and stored as palette PNGs.
+shots, themes.png (the Edit page in the Resolve look, Breeze Dark and Adwaita Dark, split by
+diagonals) and themes.gif (the same three, wiping from one to the next), taken from the real app
+in the Kinoklip look (Kinoklip widget style and colour scheme, the default) at 1920x1080, then
+scaled to 1600 px wide and stored as palette PNGs.
 
 The footage is made from five CC0 photos of people doing creative work (scripts/readme-media,
 credited in attribution.md): each becomes a 1920x1080 25 fps clip with a slow zoom or pan, so
@@ -69,7 +70,7 @@ LOOK = ("--widget-style", "Kinoklip", "--color-scheme", "Kinoklip")
 # name: (widget style, colour scheme id, extra environment).
 THEMES = {"resolve": ("Kinoklip", "Kinoklip", {"KK_RESOLVE_LOOK": "1"}),
           "breeze-dark": ("Breeze", "BreezeDark", {}),
-          "adwaita-dark": ("Libadwaita", "LibadwaitaDark", {"ADWAITA_KEEP_APP_PALETTE": "1"})}
+          "adwaita-dark": ("Libadwaita", "LibadwaitaDark", {"ADWAITA_COLOR_SCHEME": "dark"})}
 SPLIT = (1 / 3, 2 / 3)  # where each dividing line crosses the middle of the picture (of the width)
 SLOPE = 0.08          # how far each line runs right at the top and left at the bottom (of the width)
 
@@ -151,6 +152,53 @@ def store_split(shots: list, out: Path) -> None:
     joined.save(out, optimize=True)
     print(f"  {out.relative_to(ROOT)}: {joined.width}x{joined.height}, "
           f"{out.stat().st_size // 1024} KB")
+
+
+GIF_WIDTH = 1200     # px of themes.gif
+GIF_HOLD_MS = 2200   # how long each look stays still
+GIF_WIPE_FRAMES = 18  # frames of the diagonal wipe from one look to the next
+GIF_FRAME_MS = 40    # 25 frames a second during the wipe
+
+
+def store_cycle(shots: list, out: Path) -> None:
+    """An endless GIF that holds each shot, then wipes to the next one along a moving diagonal
+    (eased in and out, with the same grey line as themes.png). One palette for every frame, so
+    the parts that don't move don't flicker."""
+    from PIL import ImageDraw
+    images = []
+    for p in shots:
+        image = Image.open(p).convert("RGB")
+        images.append(image.resize((GIF_WIDTH, round(image.height * GIF_WIDTH / image.width)),
+                                   Image.LANCZOS))
+    w, h = images[0].size
+    strip = Image.new("RGB", (w, h * len(images)))
+    for i, image in enumerate(images):
+        strip.paste(image, (0, i * h))
+    palette = strip.quantize(COLOURS, method=Image.Quantize.MEDIANCUT)
+    slope = SLOPE * w
+    frames, durations = [], []
+    for i, image in enumerate(images):
+        nxt = images[(i + 1) % len(images)]
+        frames.append(image)
+        durations.append(GIF_HOLD_MS)
+        for f in range(1, GIF_WIPE_FRAMES + 1):
+            t = f / (GIF_WIPE_FRAMES + 1)
+            t = t * t * (3 - 2 * t)  # ease in and out
+            # The line runs from fully left (top end at -slope) to fully right of the picture.
+            mid = -slope + t * (w + 2 * slope)
+            top, bottom = mid + slope, mid - slope
+            mask = Image.new("L", (w, h), 0)
+            ImageDraw.Draw(mask).polygon([(0, 0), (top, 0), (bottom, h), (0, h)], fill=255)
+            frame = Image.composite(nxt, image, mask)
+            ImageDraw.Draw(frame).line([(top, 0), (bottom, h)], fill=(128, 128, 128), width=3)
+            frames.append(frame)
+            durations.append(GIF_FRAME_MS)
+    frames = [f.quantize(palette=palette, dither=Image.Dither.NONE) for f in frames]
+    out.parent.mkdir(parents=True, exist_ok=True)
+    frames[0].save(out, save_all=True, append_images=frames[1:], duration=durations, loop=0,
+                   optimize=True, disposal=1)
+    print(f"  {out.relative_to(ROOT) if out.is_relative_to(ROOT) else out}: {w}x{h}, "
+          f"{len(frames)} frames, {out.stat().st_size // 1024} KB")
 
 
 def breeze_available(app: Path) -> bool:
@@ -246,6 +294,7 @@ def main() -> None:
                 guide.run_shot(app, target, projects / project, png, geo, {**env, **extra},
                                args=("--widget-style", style, "--color-scheme", scheme))
         store_split([raw / f"{name}.png" for name in THEMES], OUT / "themes.png")
+        store_cycle([raw / f"{name}.png" for name in THEMES], OUT / "themes.gif")
 
 if __name__ == "__main__":
     main()

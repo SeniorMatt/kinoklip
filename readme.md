@@ -15,7 +15,9 @@
 
 Kinoklip is a video editor written in C++ with Qt 6 and FFmpeg. The pages, the layout and the
 shortcuts follow DaVinci Resolve, so if you know Resolve you already know how to use it. You can
-switch the Resolve look off and use KDE Breeze instead.
+switch the Resolve look off and use KDE Breeze, Adwaita or any other Qt style instead.
+
+<p align="center"><img src="docs/images/readme/themes.gif" width="100%" alt="The Edit page of Kinoklip in the Resolve look, Breeze Dark and Adwaita Dark"></p>
 
 ## Why Kinoklip?
 
