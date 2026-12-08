@@ -2229,6 +2229,10 @@ The program was probably closed by the system because the computer ran out of me
 <context>
     <name>kk::ActionDescriptions</name>
     <message>
+        <source>Splits the selected clips (or the clips on the Auto Select tracks) into their shots, where the picture jumps.</source>
+        <translation>Разделяет выбранные клипы (или клипы на дорожках автовыбора) на кадры там, где картинка резко меняется.</translation>
+    </message>
+    <message>
         <source>Shows the version of Kinoklip, its licence and the libraries it uses.</source>
         <translation>Показывает версию Kinoklip, лицензию и используемые библиотеки.</translation>
     </message>
@@ -10913,6 +10917,42 @@ Thank you for watching</source>
 <context>
     <name>kk::ColorClipStrip</name>
     <message>
+        <source>Name:</source>
+        <translation>Имя:</translation>
+    </message>
+    <message>
+        <source>Rename Version</source>
+        <translation>Переименовать версию</translation>
+    </message>
+    <message>
+        <source>Delete Version</source>
+        <translation>Удалить версию</translation>
+    </message>
+    <message>
+        <source>Rename Version…</source>
+        <translation>Переименовать версию…</translation>
+    </message>
+    <message>
+        <source>A new version without a grade</source>
+        <translation>Новая версия без цветокоррекции</translation>
+    </message>
+    <message>
+        <source>A new version that starts as a copy of the grade in use</source>
+        <translation>Новая версия, которая начинается как копия используемой цветокоррекции</translation>
+    </message>
+    <message>
+        <source>Create Null Version</source>
+        <translation>Создать пустую версию</translation>
+    </message>
+    <message>
+        <source>Create New Version</source>
+        <translation>Создать новую версию</translation>
+    </message>
+    <message>
+        <source>Local Version</source>
+        <translation>Локальная версия</translation>
+    </message>
+    <message>
         <source>Click a clip to grade it; Ctrl / Shift click selects several; middle-click copies a clip&apos;s grade to the selected clips</source>
         <translation>Нажмите на клип для цветокоррекции; Ctrl/Shift + клик — выбор нескольких; средняя кнопка мыши — копирование цветокоррекции на выделенные клипы</translation>
     </message>
@@ -11642,6 +11682,14 @@ Thank you for watching</source>
 <context>
     <name>kk::ColorPage</name>
     <message>
+        <source>Temporal and spatial noise reduction and motion blur of the whole clip.</source>
+        <translation>Временное и пространственное шумоподавление и размытие движения для всего клипа.</translation>
+    </message>
+    <message>
+        <source>Motion Effects</source>
+        <translation>Эффекты движения</translation>
+    </message>
+    <message>
         <source>Color Wheels</source>
         <translation>Цветовые круги</translation>
     </message>
@@ -11938,6 +11986,26 @@ Thank you for watching</source>
 </context>
 <context>
     <name>kk::ColorSession</name>
+    <message>
+        <source>Delete Version</source>
+        <translation>Удалить версию</translation>
+    </message>
+    <message>
+        <source>Rename Version</source>
+        <translation>Переименовать версию</translation>
+    </message>
+    <message>
+        <source>Load Version</source>
+        <translation>Загрузить версию</translation>
+    </message>
+    <message>
+        <source>Create Null Version</source>
+        <translation>Создать пустую версию</translation>
+    </message>
+    <message>
+        <source>Create New Version</source>
+        <translation>Создать новую версию</translation>
+    </message>
     <message>
         <source>Create Compound Node</source>
         <translation>Создать составной нод</translation>
@@ -33880,6 +33948,10 @@ Restart Kinoklip to apply them.</source>
 <context>
     <name>kk::StandardActions</name>
     <message>
+        <source>Detect Scene &amp;Cuts…</source>
+        <translation>Найти &amp;смену сцен…</translation>
+    </message>
+    <message>
         <source>&amp;About %1</source>
         <translation>&amp;О программе %1</translation>
     </message>
@@ -35716,6 +35788,26 @@ Restart Kinoklip to apply them.</source>
 </context>
 <context>
     <name>kk::TimelineController</name>
+    <message>
+        <source>No scene cuts found</source>
+        <translation>Смена сцен не найдена</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Отмена</translation>
+    </message>
+    <message>
+        <source>Looking for scene cuts…</source>
+        <translation>Поиск смены сцен…</translation>
+    </message>
+    <message>
+        <source>Sensitivity (a lower number finds more cuts):</source>
+        <translation>Чувствительность (меньшее число находит больше смен):</translation>
+    </message>
+    <message>
+        <source>Detect Scene Cuts</source>
+        <translation>Найти смену сцен</translation>
+    </message>
     <message>
         <source>Delete</source>
         <translation>Удалить</translation>
@@ -40725,6 +40817,68 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>The formula is not valid</source>
         <translation>Формула недопустима</translation>
+    </message>
+</context>
+<context>
+    <name>kk::MotionEffectsPanel</name>
+    <message>
+        <source>Reset Motion Effects</source>
+        <translation>Сбросить эффекты движения</translation>
+    </message>
+    <message>
+        <source>Spatial Noise Reduction Mode</source>
+        <translation>Режим пространственного шумоподавления</translation>
+    </message>
+    <message>
+        <source>Temporal Noise Reduction Mode</source>
+        <translation>Режим временного шумоподавления</translation>
+    </message>
+    <message>
+        <source>Shutter Angle</source>
+        <translation>Угол затвора</translation>
+    </message>
+    <message>
+        <source>Motion Blur</source>
+        <translation>Размытие движения</translation>
+    </message>
+    <message>
+        <source>Radius</source>
+        <translation>Радиус</translation>
+    </message>
+    <message>
+        <source>Threshold</source>
+        <translation>Порог</translation>
+    </message>
+    <message>
+        <source>Better</source>
+        <translation>Лучше</translation>
+    </message>
+    <message>
+        <source>Faster</source>
+        <translation>Быстрее</translation>
+    </message>
+    <message>
+        <source>Mode</source>
+        <translation>Режим</translation>
+    </message>
+    <message>
+        <source>Frames</source>
+        <translation>Кадры</translation>
+    </message>
+    <message>
+        <source>Spatial Noise Reduction</source>
+        <translation>Пространственное шумоподавление</translation>
+    </message>
+    <message>
+        <source>Temporal Noise Reduction</source>
+        <translation>Временное шумоподавление</translation>
+    </message>
+</context>
+<context>
+    <name>kk::GradeVersions</name>
+    <message>
+        <source>Version %1</source>
+        <translation>Версия %1</translation>
     </message>
 </context>
 </TS>

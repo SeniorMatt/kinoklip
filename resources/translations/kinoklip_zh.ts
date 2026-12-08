@@ -2213,6 +2213,10 @@ The program was probably closed by the system because the computer ran out of me
 <context>
     <name>kk::ActionDescriptions</name>
     <message>
+        <source>Splits the selected clips (or the clips on the Auto Select tracks) into their shots, where the picture jumps.</source>
+        <translation>在画面跳变处把所选片段（或自动选择轨道上的片段）拆分成各个镜头。</translation>
+    </message>
+    <message>
         <source>Shows the version of Kinoklip, its licence and the libraries it uses.</source>
         <translation>显示 Kinoklip 的版本、许可证及其使用的库。</translation>
     </message>
@@ -10895,6 +10899,42 @@ Thank you for watching</source>
 <context>
     <name>kk::ColorClipStrip</name>
     <message>
+        <source>Name:</source>
+        <translation>名称：</translation>
+    </message>
+    <message>
+        <source>Rename Version</source>
+        <translation>重命名版本</translation>
+    </message>
+    <message>
+        <source>Delete Version</source>
+        <translation>删除版本</translation>
+    </message>
+    <message>
+        <source>Rename Version…</source>
+        <translation>重命名版本…</translation>
+    </message>
+    <message>
+        <source>A new version without a grade</source>
+        <translation>没有调色的新版本</translation>
+    </message>
+    <message>
+        <source>A new version that starts as a copy of the grade in use</source>
+        <translation>以当前使用的调色副本开始的新版本</translation>
+    </message>
+    <message>
+        <source>Create Null Version</source>
+        <translation>创建空白版本</translation>
+    </message>
+    <message>
+        <source>Create New Version</source>
+        <translation>创建新版本</translation>
+    </message>
+    <message>
+        <source>Local Version</source>
+        <translation>本地版本</translation>
+    </message>
+    <message>
         <source>Click a clip to grade it; Ctrl / Shift click selects several; middle-click copies a clip&apos;s grade to the selected clips</source>
         <translation>单击片段即可调色；Ctrl / Shift 单击可多选；中键单击会把该片段的调色复制到所选片段</translation>
     </message>
@@ -11618,6 +11658,14 @@ Thank you for watching</source>
 <context>
     <name>kk::ColorPage</name>
     <message>
+        <source>Temporal and spatial noise reduction and motion blur of the whole clip.</source>
+        <translation>整个片段的时间与空间降噪以及运动模糊。</translation>
+    </message>
+    <message>
+        <source>Motion Effects</source>
+        <translation>运动效果</translation>
+    </message>
+    <message>
         <source>Color Wheels</source>
         <translation>色轮</translation>
     </message>
@@ -11914,6 +11962,26 @@ Thank you for watching</source>
 </context>
 <context>
     <name>kk::ColorSession</name>
+    <message>
+        <source>Delete Version</source>
+        <translation>删除版本</translation>
+    </message>
+    <message>
+        <source>Rename Version</source>
+        <translation>重命名版本</translation>
+    </message>
+    <message>
+        <source>Load Version</source>
+        <translation>加载版本</translation>
+    </message>
+    <message>
+        <source>Create Null Version</source>
+        <translation>创建空白版本</translation>
+    </message>
+    <message>
+        <source>Create New Version</source>
+        <translation>创建新版本</translation>
+    </message>
     <message>
         <source>Create Compound Node</source>
         <translation>创建复合节点</translation>
@@ -33832,6 +33900,10 @@ Restart Kinoklip to apply them.</source>
 <context>
     <name>kk::StandardActions</name>
     <message>
+        <source>Detect Scene &amp;Cuts…</source>
+        <translation>检测场景切换(&amp;C)…</translation>
+    </message>
+    <message>
         <source>&amp;About %1</source>
         <translation>关于(&amp;A) %1</translation>
     </message>
@@ -35668,6 +35740,26 @@ Restart Kinoklip to apply them.</source>
 </context>
 <context>
     <name>kk::TimelineController</name>
+    <message>
+        <source>No scene cuts found</source>
+        <translation>未找到场景切换</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <source>Looking for scene cuts…</source>
+        <translation>正在查找场景切换…</translation>
+    </message>
+    <message>
+        <source>Sensitivity (a lower number finds more cuts):</source>
+        <translation>灵敏度（数值越小检测到的切点越多）：</translation>
+    </message>
+    <message>
+        <source>Detect Scene Cuts</source>
+        <translation>检测场景切换</translation>
+    </message>
     <message>
         <source>Delete</source>
         <translation>删除</translation>
@@ -40675,6 +40767,68 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>The formula is not valid</source>
         <translation>公式无效</translation>
+    </message>
+</context>
+<context>
+    <name>kk::MotionEffectsPanel</name>
+    <message>
+        <source>Reset Motion Effects</source>
+        <translation>重置运动效果</translation>
+    </message>
+    <message>
+        <source>Spatial Noise Reduction Mode</source>
+        <translation>空间降噪模式</translation>
+    </message>
+    <message>
+        <source>Temporal Noise Reduction Mode</source>
+        <translation>时间降噪模式</translation>
+    </message>
+    <message>
+        <source>Shutter Angle</source>
+        <translation>快门角度</translation>
+    </message>
+    <message>
+        <source>Motion Blur</source>
+        <translation>运动模糊</translation>
+    </message>
+    <message>
+        <source>Radius</source>
+        <translation>半径</translation>
+    </message>
+    <message>
+        <source>Threshold</source>
+        <translation>阈值</translation>
+    </message>
+    <message>
+        <source>Better</source>
+        <translation>更好</translation>
+    </message>
+    <message>
+        <source>Faster</source>
+        <translation>更快</translation>
+    </message>
+    <message>
+        <source>Mode</source>
+        <translation>模式</translation>
+    </message>
+    <message>
+        <source>Frames</source>
+        <translation>帧数</translation>
+    </message>
+    <message>
+        <source>Spatial Noise Reduction</source>
+        <translation>空间降噪</translation>
+    </message>
+    <message>
+        <source>Temporal Noise Reduction</source>
+        <translation>时间降噪</translation>
+    </message>
+</context>
+<context>
+    <name>kk::GradeVersions</name>
+    <message>
+        <source>Version %1</source>
+        <translation>版本 %1</translation>
     </message>
 </context>
 </TS>

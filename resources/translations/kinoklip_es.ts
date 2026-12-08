@@ -2221,6 +2221,10 @@ Probablemente el sistema cerró el programa porque el equipo se quedó sin memor
 <context>
     <name>kk::ActionDescriptions</name>
     <message>
+        <source>Splits the selected clips (or the clips on the Auto Select tracks) into their shots, where the picture jumps.</source>
+        <translation>Divide los clips seleccionados (o los de las pistas de selección automática) en sus planos, donde la imagen salta.</translation>
+    </message>
+    <message>
         <source>Shows the version of Kinoklip, its licence and the libraries it uses.</source>
         <translation>Muestra la versión de Kinoklip, su licencia y las bibliotecas que utiliza.</translation>
     </message>
@@ -10904,6 +10908,42 @@ Gracias por ver</translation>
 <context>
     <name>kk::ColorClipStrip</name>
     <message>
+        <source>Name:</source>
+        <translation>Nombre:</translation>
+    </message>
+    <message>
+        <source>Rename Version</source>
+        <translation>Renombrar versión</translation>
+    </message>
+    <message>
+        <source>Delete Version</source>
+        <translation>Eliminar versión</translation>
+    </message>
+    <message>
+        <source>Rename Version…</source>
+        <translation>Renombrar versión…</translation>
+    </message>
+    <message>
+        <source>A new version without a grade</source>
+        <translation>Una versión nueva sin corrección</translation>
+    </message>
+    <message>
+        <source>A new version that starts as a copy of the grade in use</source>
+        <translation>Una versión nueva que empieza como copia de la corrección en uso</translation>
+    </message>
+    <message>
+        <source>Create Null Version</source>
+        <translation>Crear versión vacía</translation>
+    </message>
+    <message>
+        <source>Create New Version</source>
+        <translation>Crear versión nueva</translation>
+    </message>
+    <message>
+        <source>Local Version</source>
+        <translation>Versión local</translation>
+    </message>
+    <message>
         <source>Click a clip to grade it; Ctrl / Shift click selects several; middle-click copies a clip&apos;s grade to the selected clips</source>
         <translation>Clic en un clip para corregirlo; Ctrl / Mayús + clic selecciona varios; clic central copia la corrección de un clip a los clips seleccionados</translation>
     </message>
@@ -11630,6 +11670,14 @@ Gracias por ver</translation>
 <context>
     <name>kk::ColorPage</name>
     <message>
+        <source>Temporal and spatial noise reduction and motion blur of the whole clip.</source>
+        <translation>Reducción de ruido temporal y espacial y desenfoque de movimiento de todo el clip.</translation>
+    </message>
+    <message>
+        <source>Motion Effects</source>
+        <translation>Efectos de movimiento</translation>
+    </message>
+    <message>
         <source>Color Wheels</source>
         <translation>Ruedas de color</translation>
     </message>
@@ -11926,6 +11974,26 @@ Gracias por ver</translation>
 </context>
 <context>
     <name>kk::ColorSession</name>
+    <message>
+        <source>Delete Version</source>
+        <translation>Eliminar versión</translation>
+    </message>
+    <message>
+        <source>Rename Version</source>
+        <translation>Renombrar versión</translation>
+    </message>
+    <message>
+        <source>Load Version</source>
+        <translation>Cargar versión</translation>
+    </message>
+    <message>
+        <source>Create Null Version</source>
+        <translation>Crear versión vacía</translation>
+    </message>
+    <message>
+        <source>Create New Version</source>
+        <translation>Crear versión nueva</translation>
+    </message>
     <message>
         <source>Create Compound Node</source>
         <translation>Crear nodo compuesto</translation>
@@ -33856,6 +33924,10 @@ Reiniciar Kinoklip para aplicarlos.</translation>
 <context>
     <name>kk::StandardActions</name>
     <message>
+        <source>Detect Scene &amp;Cuts…</source>
+        <translation>Detectar &amp;cortes de escena…</translation>
+    </message>
+    <message>
         <source>&amp;About %1</source>
         <translation>&amp;Acerca de %1</translation>
     </message>
@@ -35692,6 +35764,26 @@ Reiniciar Kinoklip para aplicarlos.</translation>
 </context>
 <context>
     <name>kk::TimelineController</name>
+    <message>
+        <source>No scene cuts found</source>
+        <translation>No se encontraron cortes de escena</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <source>Looking for scene cuts…</source>
+        <translation>Buscando cortes de escena…</translation>
+    </message>
+    <message>
+        <source>Sensitivity (a lower number finds more cuts):</source>
+        <translation>Sensibilidad (un número menor encuentra más cortes):</translation>
+    </message>
+    <message>
+        <source>Detect Scene Cuts</source>
+        <translation>Detectar cortes de escena</translation>
+    </message>
     <message>
         <source>Delete</source>
         <translation>Eliminar</translation>
@@ -40700,6 +40792,68 @@ Los clips, marcadores y efectos se mantienen en el mismo momento y los fotograma
     <message>
         <source>The formula is not valid</source>
         <translation>La fórmula no es válida</translation>
+    </message>
+</context>
+<context>
+    <name>kk::MotionEffectsPanel</name>
+    <message>
+        <source>Reset Motion Effects</source>
+        <translation>Restablecer efectos de movimiento</translation>
+    </message>
+    <message>
+        <source>Spatial Noise Reduction Mode</source>
+        <translation>Modo de reducción de ruido espacial</translation>
+    </message>
+    <message>
+        <source>Temporal Noise Reduction Mode</source>
+        <translation>Modo de reducción de ruido temporal</translation>
+    </message>
+    <message>
+        <source>Shutter Angle</source>
+        <translation>Ángulo del obturador</translation>
+    </message>
+    <message>
+        <source>Motion Blur</source>
+        <translation>Desenfoque de movimiento</translation>
+    </message>
+    <message>
+        <source>Radius</source>
+        <translation>Radio</translation>
+    </message>
+    <message>
+        <source>Threshold</source>
+        <translation>Umbral</translation>
+    </message>
+    <message>
+        <source>Better</source>
+        <translation>Mejor</translation>
+    </message>
+    <message>
+        <source>Faster</source>
+        <translation>Más rápido</translation>
+    </message>
+    <message>
+        <source>Mode</source>
+        <translation>Modo</translation>
+    </message>
+    <message>
+        <source>Frames</source>
+        <translation>Fotogramas</translation>
+    </message>
+    <message>
+        <source>Spatial Noise Reduction</source>
+        <translation>Reducción de ruido espacial</translation>
+    </message>
+    <message>
+        <source>Temporal Noise Reduction</source>
+        <translation>Reducción de ruido temporal</translation>
+    </message>
+</context>
+<context>
+    <name>kk::GradeVersions</name>
+    <message>
+        <source>Version %1</source>
+        <translation>Versión %1</translation>
     </message>
 </context>
 </TS>
