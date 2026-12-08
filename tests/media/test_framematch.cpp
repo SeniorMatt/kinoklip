@@ -38,6 +38,22 @@ private:
         return path;
     }
 
+    /// An AV1 clip (libsvtav1) of @p rate fps in the container of @p name; the lookups are the same
+    /// as for H.264, but the decoder (dav1d / libaom) may stamp its frames differently.
+    QString makeAv1Clip(const QString& name, const QString& rate, bool aom = false)
+    {
+        const QString path = m_dir.filePath(name);
+        QProcess ff;
+        ff.start(QStringLiteral("ffmpeg"),
+            {"-hide_banner", "-loglevel", "error", "-nostdin", "-y", "-f", "lavfi", "-i",
+                QStringLiteral("testsrc2=size=160x90:rate=%1").arg(rate), "-frames:v", "150",
+                "-c:v", aom ? "libaom-av1" : "libsvtav1", aom ? "-cpu-used" : "-preset", aom ? "8" : "12",
+                "-g", "30", "-pix_fmt", "yuv420p", path});
+        if (!ff.waitForFinished(60000) || ff.exitCode() != 0)
+            return {};
+        return path;
+    }
+
     /// Frame index of the picture whose start is @p ptsUs in a clip of @p fps.
     static int64_t indexOf(int64_t ptsUs, Rational fps)
     {
@@ -97,6 +113,34 @@ private slots:
         const QString f = makeClip(QStringLiteral("b.mkv"), QStringLiteral("60000/1001"));
         QVERIFY(!f.isEmpty());
         check(f, {60000, 1001});
+    }
+    void rate60_av1_matroska()
+    {
+        const QString f = makeAv1Clip(QStringLiteral("d.mkv"), QStringLiteral("60"));
+        if (f.isEmpty())
+            QSKIP("ffmpeg has no libsvtav1");
+        check(f, {60, 1});
+    }
+    void rate60_av1_webm()
+    {
+        const QString f = makeAv1Clip(QStringLiteral("d.webm"), QStringLiteral("60"));
+        if (f.isEmpty())
+            QSKIP("ffmpeg has no libsvtav1");
+        check(f, {60, 1});
+    }
+    void rate60_av1_mp4()
+    {
+        const QString f = makeAv1Clip(QStringLiteral("d.mp4"), QStringLiteral("60"));
+        if (f.isEmpty())
+            QSKIP("ffmpeg has no libsvtav1");
+        check(f, {60, 1});
+    }
+    void rate60_libaom_matroska()
+    {
+        const QString f = makeAv1Clip(QStringLiteral("e.mkv"), QStringLiteral("60"), true);
+        if (f.isEmpty())
+            QSKIP("ffmpeg has no libaom-av1");
+        check(f, {60, 1});
     }
     void rate25_mp4()
     {
