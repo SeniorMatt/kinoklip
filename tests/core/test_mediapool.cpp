@@ -8,6 +8,7 @@
 #include <QSignalSpy>
 #include <QFile>
 #include <QTemporaryDir>
+#include <QCollator>
 #include <QTest>
 
 using namespace kk;
@@ -154,6 +155,22 @@ private slots:
         sel.clear();
         QVERIFY(sel.isEmpty());
         QCOMPARE(spy.count(), 6);
+    }
+
+    // #29: inside a category the effects are alphabetical by name (case-insensitive), so the folders
+    // of the Effects Library and of the Add Effect menus list their items in order.
+    void effectsAreListedAlphabetically()
+    {
+        const EffectRegistry& reg = EffectRegistry::instance();
+        QCollator collator;
+        collator.setCaseSensitivity(Qt::CaseInsensitive);
+        for (EffectCategory category : {EffectCategory::VideoEffect, EffectCategory::AudioEffect,
+                 EffectCategory::Transition, EffectCategory::Title, EffectCategory::Generator}) {
+            const auto list = reg.byCategory(category);
+            for (qsizetype i = 1; i < list.size(); ++i)
+                QVERIFY2(collator.compare(list[i - 1]->name, list[i]->name) <= 0,
+                    qPrintable(list[i - 1]->name + QStringLiteral(" > ") + list[i]->name));
+        }
     }
 
     void effectCatalogueIsComplete()

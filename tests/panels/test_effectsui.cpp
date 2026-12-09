@@ -23,6 +23,7 @@
 #include <QMenu>
 #include <QMouseEvent>
 #include <QStandardPaths>
+#include <QCollator>
 #include <QTest>
 #include <QToolButton>
 #include <QTreeWidget>
@@ -126,10 +127,15 @@ private slots:
         QStringList keyers;
         for (int i = 0; i < key->childCount(); ++i)
             keyers.append(key->child(i)->text(0));
-        QCOMPARE(keyers,
-            QStringList({QStringLiteral("Chroma Key"), QStringLiteral("Luma Key"),
-                QStringLiteral("HSL Key"), QStringLiteral("Alpha Matte Shrink and Grow"),
-                QStringLiteral("3D Keyer"), QStringLiteral("Background Removal")}));
+        // The folder lists its effects alphabetically (user issue #29).
+        QStringList expectedKeyers {QStringLiteral("Chroma Key"), QStringLiteral("Luma Key"),
+            QStringLiteral("HSL Key"), QStringLiteral("Alpha Matte Shrink and Grow"),
+            QStringLiteral("3D Keyer"), QStringLiteral("Background Removal")};
+        QCollator collator;
+        collator.setCaseSensitivity(Qt::CaseInsensitive);
+        std::sort(expectedKeyers.begin(), expectedKeyers.end(),
+            [&collator](const QString& a, const QString& b) { return collator.compare(a, b) < 0; });
+        QCOMPARE(keyers, expectedKeyers);
         // Every video effect is listed exactly once; searching hides empty folders.
         const QStringList all = panel.visibleDescriptorIds();
         for (const EffectDescriptor* d :

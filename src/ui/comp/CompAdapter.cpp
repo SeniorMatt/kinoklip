@@ -13,6 +13,8 @@
 #include <QCoreApplication>
 #include <QHash>
 
+#include <QCollator>
+
 #include <algorithm>
 
 namespace kk::compadapter {
@@ -70,9 +72,18 @@ QVector<NodeTypeInfo> buildCatalogue()
     // Library order: by category (kCategoryOrder), registry order inside a category.
     QVector<NodeTypeInfo> all;
     const NodeRegistry& reg = NodeRegistry::instance();
-    for (NodeCategory c : kCategoryOrder)
-        for (const NodeDescriptor* d : reg.byCategory(c))
+    // Inside a folder the nodes are alphabetical by their translated name (case-insensitive).
+    QCollator collator;
+    collator.setCaseSensitivity(Qt::CaseInsensitive);
+    for (NodeCategory c : kCategoryOrder) {
+        QVector<const NodeDescriptor*> list = reg.byCategory(c);
+        std::stable_sort(list.begin(), list.end(),
+            [&collator](const NodeDescriptor* a, const NodeDescriptor* b) {
+                return collator.compare(a->name, b->name) < 0;
+            });
+        for (const NodeDescriptor* d : std::as_const(list))
             all.append(toInfo(*d));
+    }
     // The Plugins folder comes last.
     std::stable_partition(all.begin(), all.end(), [](const NodeTypeInfo& i) {
         return i.category != pluginsCategory();

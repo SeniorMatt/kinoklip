@@ -88,6 +88,7 @@
 #include <QSignalSpy>
 #include <QSplitter>
 #include <QStandardPaths>
+#include <QCollator>
 #include <QTest>
 #include <QToolBar>
 #include <QWheelEvent>
@@ -391,6 +392,23 @@ private slots:
             f.page()->inspector()->grab().save(QStringLiteral("%1/multimerge-%2.png").arg(dir, c.name));
             f.page()->nodeEditor()->grab().save(QStringLiteral("%1/multimerge-nodes-%2.png").arg(dir, c.name));
         }
+    }
+
+    // #29: the node library (Add Node menus) lists the nodes of a folder, and of a group inside it,
+    // alphabetically by name.
+    void addNodeMenuItemsAreAlphabetical()
+    {
+        QCollator collator;
+        collator.setCaseSensitivity(Qt::CaseInsensitive);
+        QHash<QString, QString> last; // "category|group" -> previous name
+        for (const compadapter::NodeTypeInfo& info : compadapter::nodeTypes()) {
+            const QString key = info.category + QLatin1Char('|') + info.group;
+            if (last.contains(key))
+                QVERIFY2(collator.compare(last[key], info.name) <= 0,
+                    qPrintable(key + QStringLiteral(": ") + last[key] + QStringLiteral(" > ") + info.name));
+            last[key] = info.name;
+        }
+        QVERIFY(!last.isEmpty());
     }
 
     void inspectorEditsAreUndoSteps()
