@@ -402,9 +402,13 @@ bool setTransitionAlignment(
 /// Puts a copy of @p transition at the head (@p head) or tail of clip @p clipId, replacing
 /// the one there. A tail that touches the next clip is stored as that clip's head (the cut's
 /// one transition); the length is shortened to fit the clips. Returns false (nothing changed)
-/// for an unknown clip, a locked track or an edge with no room.
-bool placeTransition(
-    TimelineData& data, quint64 clipId, bool head, const TransitionData& transition);
+/// for an unknown clip, a locked track or an edge with no room. With @p limitByHandles the length
+/// is also limited by the media the two clips have beyond the cut (Resolve: a transition plays both
+/// sides through its window, so each needs its handle; the outgoing clip's tail after the cut, the
+/// incoming clip's head before it) and the edge is refused where there is none; without, the
+/// missing frames repeat the clip's edge frame.
+bool placeTransition(TimelineData& data, quint64 clipId, bool head, const TransitionData& transition,
+    bool limitByHandles = false);
 /// Fits the transitions of the given clips to their (new) neighbours, e.g. after a paste:
 /// each is shortened to the longest that fits the clip lengths, dropped where nothing fits or
 /// where it hides behind the incoming clip's own transition at the same cut.

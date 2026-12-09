@@ -508,7 +508,7 @@ bool TimelineWidget::executeDrop(const DropPlan& plan)
                 TransitionData each = t;
                 each.duration = std::min(t.duration,
                     std::max<int64_t>(1, data.track(l->track)->clips[size_t(l->clipIndex)].duration));
-                if (ops::placeTransition(data, id, plan.pointerHead, each))
+                if (ops::placeTransition(data, id, plan.pointerHead, each, true))
                     ++placed;
             }
             if (placed == 0) {
@@ -520,9 +520,11 @@ bool TimelineWidget::executeDrop(const DropPlan& plan)
             return true;
         }
         // One transition per cut: placeTransition also clears a stale one on the left clip.
-        if (!ops::placeTransition(data, plan.clipId, plan.head, t)) {
+        if (!ops::placeTransition(data, plan.clipId, plan.head, t, true)) {
             project->cancelEdit();
-            emit m_controller->editRefused(tr("The transition does not fit at that edit."));
+            emit m_controller->editRefused(
+                tr("Not enough media for a transition at that edit: both clips need frames beyond "
+                   "the cut (handles). Trim the clips shorter, or use Ctrl+T to be asked."));
             return false;
         }
         project->endEdit();
