@@ -150,6 +150,10 @@ int TimelineLayout::verticalOffset() const
     const int area = rowAreaHeight();
     if (m_rowsFromTop || m_contentHeight >= area)
         return 0;
+    // Audio hidden (#27): no divider to centre; the video tracks stack up from the bottom of the
+    // view (V1 last), so the room of the audio tracks goes to the video side.
+    if (m_audioHidden)
+        return area - m_contentHeight;
     // Put the divider at the vertical centre (moved by the user: m_dividerShift), as far as the
     // rows allow.
     return std::clamp(area / 2 + m_dividerShift - m_videoHeight, 0, area - m_contentHeight);

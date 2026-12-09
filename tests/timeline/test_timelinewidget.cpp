@@ -649,6 +649,9 @@ private slots:
         QVERIFY(L.rowOf(kV1) >= 0);
         QVERIFY(L.rowRect(L.rowOf(kV1)).bottom() >= videoBottom - 1);
         QVERIFY(v.f.project.viewState(v.f.project.activeTimelineUid()).audioHidden);
+        // The audio space goes too: V1 sits at the bottom of the track area (user issue #27).
+        const int bottom = L.rowRect(L.rowOf(kV1)).bottom() + 1;
+        QVERIFY2(bottom == v.w.viewport()->height(), qPrintable(QString::number(bottom)));
         v.w.setAudioTracksHidden(false);
         QVERIFY(L.rowOf(kA1) >= 0);
         QVERIFY(!v.f.project.viewState(v.f.project.activeTimelineUid()).audioHidden);
