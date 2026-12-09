@@ -186,8 +186,8 @@ private slots:
             QLatin1String(groups::Cropping), QLatin1String(groups::Audio)};
         for (const QString& id : expected)
             QVERIFY2(reg.find(id), qPrintable(id));
-        // The 4 first transitions + 57 of version 1.2 (tests/render/test_transitions.cpp) + Fusion Composition + DCTL Transition.
-        QCOMPARE(reg.byCategory(EffectCategory::Transition).size(), 64); // + Luma Wipe (issue 44)
+        // The 4 first transitions + 57 of version 1.2 (tests/render/test_transitions.cpp) + Fusion Composition + DCTL Transition + Luma Wipe.
+        QCOMPARE(reg.byCategory(EffectCategory::Transition).size(), 64);
         // 8 v0.1 effects + 24 of the v4 batch 1 (tests/render/test_videoeffects.cpp) + 30 of
         // batch 2 (tests/render/test_videoeffects2.cpp) + 11 of version 1.2
         // (tests/render/test_effectsgap.cpp) + 17 of its second part
@@ -196,7 +196,7 @@ private slots:
         // tracking effects (Match Move, Surface Tracker, Warper; tests/render/test_trackers.cpp) + Background Removal
         // (tests/render/test_backgroundremoval.cpp) + 6 colour management effects
         // (tests/render/test_colormanagement.cpp).
-        QCOMPARE(reg.byCategory(EffectCategory::VideoEffect).size(), 118); // + Temporal Noise Reduction (test_effects5)
+        QCOMPARE(reg.byCategory(EffectCategory::VideoEffect).size(), 119); // + Temporal Noise Reduction (test_effects5) + Shadertoy (test_shadertoy)
 
         // Every descriptor is well-formed.
         for (const EffectDescriptor& d : reg.all()) {

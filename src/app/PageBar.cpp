@@ -14,7 +14,9 @@
 #include <functional>
 #include <QApplication>
 #include <QContextMenuEvent>
+#include <QShowEvent>
 #include <QMenu>
+#include <QMenuBar>
 #include <QLabel>
 #include <QPixmap>
 #include <QEvent>
@@ -40,24 +42,49 @@ class SwitcherButton final : public QToolButton
 {
 public:
     using QToolButton::QToolButton;
-    [[nodiscard]] QSize sizeHint() const override { return capped(QToolButton::sizeHint()); }
+    [[nodiscard]] QSize sizeHint() const override { return capped(wide(QToolButton::sizeHint())); }
     [[nodiscard]] QSize minimumSizeHint() const override
     {
-        return capped(QToolButton::minimumSizeHint());
+        return capped(wide(QToolButton::minimumSizeHint()));
     }
+    /// What the text of the current page needs, ignoring the width kept for the longest name.
+    [[nodiscard]] int ownWidth() const { return QToolButton::sizeHint().width(); }
+    /// QMenuBar places its corner widget from sizeHint() (not from the fixed width), so the hint
+    /// itself must be as wide as the longest page name: with the hint of "Edit" the wide button
+    /// was put at the right edge minus that narrow width and stuck out of the window (issue 23).
+    void setKeptWidth(int width)
+    {
+        m_keptWidth = width;
+        setFixedWidth(width);
+        updateGeometry();
+    }
+    [[nodiscard]] int keptWidth() const { return m_keptWidth; }
     /// Called (later) when the font or the style changed: the width the names need is another.
     std::function<void()> onMetricsChanged;
 
 protected:
+    void showEvent(QShowEvent* event) override
+    {
+        QToolButton::showEvent(event);
+        if (onMetricsChanged)
+            QTimer::singleShot(0, this, [this] { onMetricsChanged(); }); // final font and style are set
+    }
     void changeEvent(QEvent* event) override
     {
         QToolButton::changeEvent(event);
-        if ((event->type() == QEvent::FontChange || event->type() == QEvent::StyleChange)
+        if ((event->type() == QEvent::FontChange || event->type() == QEvent::StyleChange
+                || event->type() == QEvent::Polish || event->type() == QEvent::ApplicationFontChange)
             && onMetricsChanged)
             QTimer::singleShot(0, this, [this] { onMetricsChanged(); });
     }
 
 private:
+    int m_keptWidth = 0;
+    [[nodiscard]] QSize wide(QSize size) const
+    {
+        size.setWidth(std::max(size.width(), m_keptWidth));
+        return size;
+    }
     [[nodiscard]] QSize capped(QSize size) const
     {
         const int cap = property("kkMaxHeight").toInt();
@@ -211,15 +238,24 @@ void PageBar::updateSwitcher()
     // The button is as wide as the longest page name needs, whichever page it names: it sits in
     // the menu bar's corner, which laid it out once for the name it had then (restarted on Edit,
     // it kept the width of "Edit" and showed "C...g" for Compositing; issue 23).
+    auto* button = static_cast<SwitcherButton*>(m_switcher.data());
     int widest = 0;
     for (QAction* action : std::as_const(m_pageActions)) {
         m_switcher->setText(action->iconText());
-        widest = std::max(widest, m_switcher->sizeHint().width());
+        widest = std::max(widest, button->ownWidth());
     }
     m_switcher->setText(current->iconText());
-    widest = std::max(widest, m_switcher->sizeHint().width());
-    m_switcher->setFixedWidth(widest);
+    widest = std::max(widest, button->ownWidth());
+    const bool wider = button->keptWidth() != widest + 6;
+    button->setKeptWidth(widest + 6); // a little air beside the arrow
     m_switcher->updateGeometry();
+    // QMenuBar keeps the place it worked out for its corner widget until it is told again.
+    if (wider) {
+        if (auto* menuBar = qobject_cast<QMenuBar*>(m_switcher->parentWidget())) {
+            if (menuBar->cornerWidget(Qt::TopRightCorner) == m_switcher)
+                menuBar->setCornerWidget(m_switcher, Qt::TopRightCorner);
+        }
+    }
     // The menu bar places its corner widget when its own layout runs: ask it to run again.
     if (QWidget* parent = m_switcher->parentWidget()) {
         parent->updateGeometry();

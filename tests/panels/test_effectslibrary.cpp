@@ -98,7 +98,7 @@ private slots:
         QCOMPARE(names(3).size(), 4);
         QCOMPARE(names(4).size(), 2); // Resolve FX Transitions: Burn Away and DCTL Transition
         QCOMPARE(names(5).size(), 5);
-        QCOMPARE(names(6).size(), 9); // + Luma Wipe (issue 44)
+        QCOMPARE(names(6).size(), 9); // Wipe: ... + Luma Wipe
         panel.setFilterText(QStringLiteral("smooth"));
         QVERIFY(panel.visibleDescriptorIds().contains(QStringLiteral("smooth_cut")));
     }

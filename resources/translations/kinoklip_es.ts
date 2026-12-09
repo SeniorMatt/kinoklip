@@ -10407,6 +10407,50 @@ Gracias por ver</translation>
         <source>Custom (x, y)</source>
         <translation>Personalizado (x, y)</translation>
     </message>
+    <message>
+        <source>Mouse Pressed</source>
+        <translation>Ratón pulsado</translation>
+    </message>
+    <message>
+        <source>Mouse X</source>
+        <translation>Ratón X</translation>
+    </message>
+    <message>
+        <source>Mouse Y</source>
+        <translation>Ratón Y</translation>
+    </message>
+    <message>
+        <source>Pictures (*.png *.jpg *.jpeg *.bmp *.tif *.tiff *.webp *.exr);;All files (*)</source>
+        <translation>Imágenes (*.png *.jpg *.jpeg *.bmp *.tif *.tiff *.webp *.exr);;Todos los archivos (*)</translation>
+    </message>
+    <message>
+        <source>Runs a shader pasted from shadertoy.com on the clip (iChannel0) with Shadertoy's uniforms: iResolution, iTime, iMouse and three more pictures. Preview and export use the GPU</source>
+        <translation>Ejecuta en el clip (iChannel0) un shader pegado de shadertoy.com, con los uniforms de Shadertoy: iResolution, iTime, iMouse y tres imágenes más. La vista previa y la exportación usan la GPU</translation>
+    </message>
+    <message>
+        <source>Shader</source>
+        <translation>Shader</translation>
+    </message>
+    <message>
+        <source>Shadertoy</source>
+        <translation>Shadertoy</translation>
+    </message>
+    <message>
+        <source>The text of a Shadertoy "Image" shader: a mainImage function that may use iResolution, iTime, iTimeDelta, iFrame, iMouse, iDate, iChannel0 (the clip) and iChannel1 to iChannel3 (the pictures below)</source>
+        <translation>El texto de un shader «Image» de Shadertoy: una función mainImage que puede usar iResolution, iTime, iTimeDelta, iFrame, iMouse, iDate, iChannel0 (el clip) e iChannel1 a iChannel3 (las imágenes de abajo)</translation>
+    </message>
+    <message>
+        <source>Time Offset</source>
+        <translation>Desfase de tiempo</translation>
+    </message>
+    <message>
+        <source>Time Speed</source>
+        <translation>Velocidad del tiempo</translation>
+    </message>
+    <message>
+        <source>iChannel%1 Picture</source>
+        <translation>Imagen de iChannel%1</translation>
+    </message>
 </context>
 <context>
     <name>kk::ChangeSpeedDialog</name>

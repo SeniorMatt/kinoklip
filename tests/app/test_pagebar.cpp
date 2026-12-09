@@ -23,6 +23,9 @@
 #include <QSettings>
 #include <QSignalSpy>
 #include <QStandardPaths>
+#include <QStyle>
+#include <QStyleOptionToolButton>
+#include <QToolButton>
 #include <QTest>
 #include <QTimer>
 #include <QToolButton>
@@ -184,6 +187,62 @@ private slots:
                 qPrintable(QStringLiteral("%1: button %2 px, text %3 px")
                                .arg(name).arg(sw->width()).arg(metrics.horizontalAdvance(name))));
         }
+    }
+
+    // Issue 23 again (1.16.2): the menu bar placed the button from its size hint, which was the
+    // hint of the current page ("Edit") while the button itself was wider, so it stuck out of the
+    // window and "Compositing" was cut. Hint, width and position are the longest name's at every
+    // font size, on every page.
+    void switcher_hint_and_place_fit_the_longest_page_at_every_font_size()
+    {
+        Fixture f;
+        if (!f.window->menuBarSwitcherAvailable())
+            QSKIP("native menu bar");
+        f.window->resize(1366, 768);
+        f.window->show();
+        QVERIFY(QTest::qWaitForWindowExposed(f.window.get()));
+        f.trigger("view.page_edit");
+        f.trigger("view.page_bar_menu");
+        QToolButton* sw = f.switcher();
+        QVERIFY(sw->isVisible());
+        const QFont original = QApplication::font();
+        for (const int percent : {75, 90, 100, 125}) {
+            QFont font = original;
+            font.setPointSizeF(original.pointSizeF() * percent / 100.0);
+            QApplication::setFont(font);
+            Fixture::settle();
+            QTest::qWait(50);
+            for (const char* page : {"view.page_edit", "view.page_compositing", "view.page_edit"}) {
+                f.trigger(page);
+                Fixture::settle();
+                const QFontMetrics metrics(sw->font());
+                int longest = 0;
+                for (const char* other : {"view.page_media", "view.page_cut", "view.page_edit",
+                         "view.page_compositing", "view.page_color", "view.page_audio",
+                         "view.page_deliver"}) {
+                    if (QAction* a = f.action(other))
+                        longest = std::max(longest, metrics.horizontalAdvance(a->iconText()));
+                }
+                QStyleOptionToolButton opt;
+                opt.initFrom(sw);
+                opt.font = sw->font();
+                opt.fontMetrics = metrics;
+                opt.iconSize = sw->iconSize();
+                opt.toolButtonStyle = Qt::ToolButtonTextBesideIcon;
+                opt.features = QStyleOptionToolButton::HasMenu;
+                opt.text = QStringLiteral("Compositing");
+                const QSize needed = sw->style()->sizeFromContents(QStyle::CT_ToolButton, &opt,
+                    QSize(longest + sw->iconSize().width() + 4, metrics.height()), sw);
+                const QString label = QStringLiteral("%1 %2%% w=%3 geo=%4,%5 hint=%6 menubar=%7 kept=%8").arg(page).arg(percent).arg(sw->width()).arg(sw->geometry().x()).arg(sw->geometry().right()).arg(sw->sizeHint().width()).arg(f.window->menuBar()->width()).arg(sw->minimumWidth());
+                QTRY_VERIFY2(sw->width() >= needed.width(), qPrintable(label));
+                QVERIFY2(sw->sizeHint().width() >= needed.width(), qPrintable(label));
+                QVERIFY2(sw->minimumSizeHint().width() >= needed.width(), qPrintable(label));
+                // Placed by the menu bar inside the window, ending at its right edge.
+                QTRY_VERIFY2(sw->geometry().right() < f.window->menuBar()->width(), qPrintable(label));
+                QTRY_VERIFY2(sw->width() == sw->sizeHint().width(), qPrintable(label));
+            }
+        }
+        QApplication::setFont(original);
     }
 
     void menu_bar_switcher_replaces_the_bar()

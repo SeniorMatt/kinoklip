@@ -812,22 +812,23 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
         }
         if (!clip)
             clip = &track->clips.front();
-        if (tab == QLatin1String("transition"))
+        if (!tab.isEmpty())
             window.editPage()->setPanelVisible(PanelId::Inspector, true); // it follows only while shown
         ctx.selection->selectClip(clip->id);
-        if (auto* inspector = window.findChild<InspectorPanel*>()) {
+        if (auto* inspector = window.editPage()->findChild<InspectorPanel*>()) {
             const QHash<QString, int> tabs {{QStringLiteral("video"), InspectorPanel::VideoTab},
                 {QStringLiteral("audio"), InspectorPanel::AudioTab},
                 {QStringLiteral("effects"), InspectorPanel::EffectsTab},
                 {QStringLiteral("title"), InspectorPanel::TitleTab},
                 {QStringLiteral("transition"), InspectorPanel::TransitionTab}};
             if (tabs.contains(tab)) {
-                inspector->tabs()->setCurrentIndex(tabs.value(tab));
+                inspector->inspect(clip->id, InspectorPanel::Tab(tabs.value(tab)));
                 // The Inspector rebuilds for the selection and shows the Video tab again: ask once more
                 // when it has settled.
-                QTimer::singleShot(600, inspector, [inspector, index = tabs.value(tab)] {
-                    inspector->tabs()->setCurrentIndex(index);
-                });
+                for (const int ms : {500, 1200, 2000, 2600})
+                    QTimer::singleShot(ms, inspector, [inspector, id = clip->id, index = tabs.value(tab)] {
+                        inspector->inspect(id, InspectorPanel::Tab(index));
+                    });
             }
         }
         // KK_SCREENSHOT_SOURCE=<media item name> (readme): that item in the source viewer.

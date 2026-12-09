@@ -121,6 +121,7 @@ GPL build contains community filters under other licences. Copy `GMIC.ofx.bundle
 - On-screen controls (overlays) in the viewer; keyframe editing by the plugin; custom and
   parametric parameters; string-choice parameters.
 - OpenGL rendering and OpenCL / CUDA / Metal suites (everything runs on the CPU).
+  This is why the Shadertoy plugin of openfx-misc (Natron's Shadertoy, `net.sf.openfx.Shadertoy`) is not built (`-DBUILD_SHADERTOY=OFF`): it needs the host's OpenGL render suite. Shadertoy shaders run through the built-in Shadertoy effect instead (Effects library > Stylize, spec 241).
 - Tiled rendering; effects that read other frames (temporal clip access) get the current frame.
 - Windows and macOS binaries: the host loads Linux bundles (`Linux-x86-64`, `Linux-arm-64`).
 

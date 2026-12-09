@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // ParamRows implementation: the concrete row types and the factory.
+#include "ui/common/UiFonts.h"
 #include "ui/common/FontPicker.h"
 #include "ui/common/Icons.h"
 #include "ui/inspector/ParamRows.h"
@@ -51,6 +52,7 @@ constexpr int kSliderSteps = 1000; ///< slider resolution across the parameter r
 constexpr double kMaxSliderRange = 1000.0;
 constexpr int kTextEditIdleMs = 800; ///< typing pause that closes a title-text undo step
 constexpr int kTextEditLines = 3;
+constexpr int kCodeEditLines = 14; ///< a program text (ParamDescriptor::multiline)
 constexpr int kSwatchWidth = 44;
 constexpr int kSwatchHeight = 16;
 constexpr int kToolButtonSize = 18;
@@ -580,7 +582,14 @@ public:
         m_edit->setObjectName(QStringLiteral("text:") + desc.key); // tests, guide screenshots
         m_edit->setTabChangesFocus(true);
         const int lineHeight = m_edit->fontMetrics().lineSpacing();
-        m_edit->setFixedHeight(lineHeight * kTextEditLines + 12);
+        if (desc.multiline) {
+            m_edit->setFont(uifonts::font(uifonts::Role::Mono));
+            m_edit->setLineWrapMode(QPlainTextEdit::NoWrap);
+            m_edit->setTabChangesFocus(false);
+            m_edit->setFixedHeight(m_edit->fontMetrics().lineSpacing() * kCodeEditLines + 12);
+        } else {
+            m_edit->setFixedHeight(lineHeight * kTextEditLines + 12);
+        }
         m_edit->installEventFilter(this);
         grid->addWidget(m_edit, gridRow, paramgrid::kEditor, 1, 3);
         m_main = m_edit;
@@ -808,7 +817,7 @@ void ParamRow::addCommonWidgets(QGridLayout* grid, int gridRow, QWidget* parentW
     m_label->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
     m_label->setProperty(VimRowOps::kRowProperty, QVariant::fromValue<QObject*>(this));
     grid->addWidget(m_label, gridRow, paramgrid::kLabel,
-        m_desc.type == ParamType::String && m_desc.key == keys::Text
+        m_desc.type == ParamType::String && (m_desc.key == keys::Text || m_desc.multiline)
             ? Qt::AlignRight | Qt::AlignTop
             : Qt::AlignRight | Qt::AlignVCenter);
 
@@ -1122,7 +1131,7 @@ static ParamRow* createRow(const ParamRef& ref, const ParamDescriptor& desc, Par
         return new ChoiceRow(ref, desc, host, grid, gridRow, parentWidget);
     case ParamType::String:
         // Well-known string keys get specialised editors; everything else a line edit.
-        if (desc.key == keys::Text)
+        if (desc.key == keys::Text || desc.multiline)
             return new TextRow(ref, desc, host, grid, gridRow, parentWidget);
         if (desc.key == keys::Font)
             return new FontRow(ref, desc, host, grid, gridRow, parentWidget);

@@ -6,6 +6,7 @@
 #include "core/ColorSpaces.h"
 #include "core/EffectBuilders.h"
 #include "core/EffectRegistry.h"
+#include "core/ShadertoyShader.h"
 #include "core/VideoEffectKeys.h"
 
 #include <QCoreApplication>
@@ -181,6 +182,32 @@ void EffectRegistry::registerVideoEffects9()
             number(k::CmSatLimit, tr("Saturation Limit"), 101, 300, 120, 1, kPercent),
             percent(k::Amount, tr("Amount"), 0, 100, 100),
         }));
+
+    {
+        ParamDescriptor code = text(k::ShadertoyCode, tr("Shader"), shadertoy::defaultSource());
+        code.multiline = true;
+        code.tooltip = tr("The text of a Shadertoy \"Image\" shader: a mainImage function that "
+                          "may use iResolution, iTime, iTimeDelta, iFrame, iMouse, iDate, "
+                          "iChannel0 (the clip) and iChannel1 to iChannel3 (the pictures below)");
+        QVector<ParamDescriptor> params {code};
+        params << number(k::ShadertoyMouseX, tr("Mouse X"), 0, 100, 50, 0.5, kPercent)
+               << number(k::ShadertoyMouseY, tr("Mouse Y"), 0, 100, 50, 0.5, kPercent)
+               << boolean(k::ShadertoyMouseDown, tr("Mouse Pressed"), false);
+        ParamDescriptor speed = number(k::ShadertoySpeed, tr("Time Speed"), 0, 20, 1, 0.1);
+        speed.animatable = false;
+        ParamDescriptor offset = number(k::ShadertoyTimeOffset, tr("Time Offset"), -3600, 3600, 0, 0.1);
+        offset.animatable = false;
+        offset.unit = QStringLiteral("s");
+        params << speed << offset;
+        for (int i = 1; i <= 3; ++i)
+            params << file(k::shadertoyChannel(i), tr("iChannel%1 Picture").arg(i),
+                tr("Pictures (*.png *.jpg *.jpeg *.bmp *.tif *.tiff *.webp *.exr);;All files (*)"));
+        add(effect(fxid::Shadertoy, tr("Shadertoy"), g::Stylize,
+            tr("Runs a shader pasted from shadertoy.com on the clip (iChannel0) with Shadertoy's "
+               "uniforms: iResolution, iTime, iMouse and three more pictures. Preview and "
+               "export use the GPU"),
+            params));
+    }
 
     {
         QVector<ParamDescriptor> params;
