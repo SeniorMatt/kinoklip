@@ -773,6 +773,18 @@ Probablemente el sistema cerró el programa porque el equipo se quedó sin memor
         <source>Remove</source>
         <translation>Quitar</translation>
     </message>
+    <message>
+        <source>3D LUT</source>
+        <translation>LUT 3D</translation>
+    </message>
+    <message>
+        <source>This LUT could not be used, so nothing was changed.
+
+%1</source>
+        <translation>No se pudo usar esta LUT, así que no se cambió nada.
+
+%1</translation>
+    </message>
 </context>
 <context>
     <name>TimelineRepair</name>

@@ -11,12 +11,14 @@
 
 #include <QAction>
 #include <algorithm>
+#include <functional>
 #include <QApplication>
 #include <QContextMenuEvent>
 #include <QMenu>
 #include <QLabel>
 #include <QPixmap>
 #include <QEvent>
+#include <QTimer>
 #include <QHBoxLayout>
 #include <QToolButton>
 
@@ -42,6 +44,17 @@ public:
     [[nodiscard]] QSize minimumSizeHint() const override
     {
         return capped(QToolButton::minimumSizeHint());
+    }
+    /// Called (later) when the font or the style changed: the width the names need is another.
+    std::function<void()> onMetricsChanged;
+
+protected:
+    void changeEvent(QEvent* event) override
+    {
+        QToolButton::changeEvent(event);
+        if ((event->type() == QEvent::FontChange || event->type() == QEvent::StyleChange)
+            && onMetricsChanged)
+            QTimer::singleShot(0, this, [this] { onMetricsChanged(); });
     }
 
 private:
@@ -159,6 +172,7 @@ QToolButton* PageBar::switcherButton()
     m_switcherMenu = new QMenu(m_switcher);
     m_switcherMenu->setProperty("kkIconChecked", true); // keep the page icon, mark the current page
     m_switcher->setMenu(m_switcherMenu);
+    static_cast<SwitcherButton*>(m_switcher.data())->onMetricsChanged = [this] { updateSwitcher(); };
     fillSwitcherMenu();
     updateSwitcher();
     return m_switcher;
@@ -193,8 +207,24 @@ void PageBar::updateSwitcher()
     if (!current)
         return;
     m_switcher->setIcon(current->icon());
-    m_switcher->setText(current->iconText());
     m_switcher->setIconSize(QSize(14, 14));
+    // The button is as wide as the longest page name needs, whichever page it names: it sits in
+    // the menu bar's corner, which laid it out once for the name it had then (restarted on Edit,
+    // it kept the width of "Edit" and showed "C...g" for Compositing; issue 23).
+    int widest = 0;
+    for (QAction* action : std::as_const(m_pageActions)) {
+        m_switcher->setText(action->iconText());
+        widest = std::max(widest, m_switcher->sizeHint().width());
+    }
+    m_switcher->setText(current->iconText());
+    widest = std::max(widest, m_switcher->sizeHint().width());
+    m_switcher->setFixedWidth(widest);
+    m_switcher->updateGeometry();
+    // The menu bar places its corner widget when its own layout runs: ask it to run again.
+    if (QWidget* parent = m_switcher->parentWidget()) {
+        parent->updateGeometry();
+        QCoreApplication::postEvent(parent, new QEvent(QEvent::LayoutRequest));
+    }
 }
 
 void PageBar::addTrailingAction(QAction* action, const QString& iconName)
