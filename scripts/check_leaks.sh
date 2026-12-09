@@ -71,7 +71,7 @@ found=0
     found=1
     echo
     echo "--- $(basename "$f")"
-    grep -m1 "SUMMARY:" "$f"
+    grep -m1 "SUMMARY:" "$f" || head -n 15 "$f" # no sanitizer summary: show what the log holds
     awk '
       /^(Direct|Indirect) leak of/ { print $0; n=0; next }
       /^ *#[0-9]+ / && /(\/src\/|\/tests\/)/ && n<3 { sub(/^ */,""); print "    " $0; n++ }
