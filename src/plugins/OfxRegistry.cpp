@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // OfxRegistry — see OfxRegistry.h.
 #include "core/AppDir.h"
+#include "plugins/ProbeFailure.h"
 #include "plugins/OfxRegistry.h"
 #include "core/StartupTrace.h"
 #include "core/HelperProcess.h"
@@ -497,6 +498,8 @@ void OfxRegistry::loadCache()
         b.binaryMtime = o[QLatin1String("mtime")].toVariant().toLongLong();
         b.bad = o[QLatin1String("bad")].toBool();
         b.reason = o[QLatin1String("reason")].toString();
+        if (b.bad && isTransientProbeFailure(b.reason))
+            continue; // a cache of 1.16.0 / 1.16.1 remembered "probe program missing" as a bad plugin
         b.probed = QDateTime::fromString(o[QLatin1String("probed")].toString(), Qt::ISODate);
         b.info = ofx::BundleInfo::fromJson(o[QLatin1String("info")].toObject());
         if (!b.path.isEmpty())
@@ -510,7 +513,7 @@ void OfxRegistry::saveCache() const
         return; // nothing found, nothing to remember (and no cache folder made for it)
     QJsonArray arr;
     for (const OfxBundleEntry& b : m_bundles) {
-        if (b.probing)
+        if (b.probing || (b.bad && isTransientProbeFailure(b.reason)))
             continue;
         QJsonObject o;
         o[QLatin1String("path")] = b.path;

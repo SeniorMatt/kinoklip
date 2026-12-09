@@ -16,6 +16,9 @@
 #include <QPushButton>
 #include <QTextBrowser>
 #include <QFile>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QTemporaryDir>
@@ -470,6 +473,43 @@ private slots:
         reg.setProbeProgram(QStringLiteral(KK_OFX_PROBE_PATH));
         reg.retry(crashPath);
         QVERIFY(reg.bundle(crashPath)->reason.contains(QStringLiteral("crashed")));
+    }
+
+    // #36: a probe that could not run (the program missing or not startable: the launcher gave the
+    // wrong folder, the host glibc was too old) says nothing about the plugin. It must not stay on
+    // the persistent bad list, or the plugin stays hidden after the program is fixed.
+    void aProbeThatCouldNotRunIsNotRememberedAsABadPlugin()
+    {
+        OfxRegistry& reg = OfxRegistry::instance();
+        const QString cache = m_dir.filePath(QStringLiteral("cache-transient.json"));
+        QFile::remove(cache);
+        reg.setCacheFile(cache);
+        reg.setSearchDirs({m_dir.filePath(QStringLiteral("good"))});
+        const QString path = m_dir.filePath(QStringLiteral("good/KkTest.ofx.bundle"));
+        reg.setProbeProgram(QStringLiteral("/nonexistent/probe"));
+        reg.resetForTesting(); // a fresh start: nothing known in memory, no cache file
+        reg.setCacheFile(cache);
+        reg.setSearchDirs({m_dir.filePath(QStringLiteral("good"))});
+        reg.load();
+        QVERIFY(reg.bundle(path)->bad); // this run: not loaded
+        QVERIFY(reg.bundle(path)->reason.startsWith(QStringLiteral("the probe program")));
+        // The next start with a working probe finds it good (the failure was not saved).
+        reg.setProbeProgram(QStringLiteral(KK_OFX_PROBE_PATH));
+        reg.resetForTesting();
+        reg.load();
+        QVERIFY2(!reg.bundle(path)->bad, qPrintable(reg.bundle(path)->reason));
+        QVERIFY(reg.plugin(kGain));
+        // A cache written by 1.16.0 / 1.16.1 with the failure in it is not believed either.
+        QJsonObject entry {{"path", path}, {"binary", reg.bundle(path)->binary},
+            {"size", double(reg.bundle(path)->binarySize)}, {"mtime", double(reg.bundle(path)->binaryMtime)},
+            {"bad", true}, {"reason", QStringLiteral("the probe program /x/lib/kinoklip-ofx-probe is missing")}};
+        QFile f(cache);
+        QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        f.write(QJsonDocument(QJsonObject {{"version", 1}, {"bundles", QJsonArray {entry}}}).toJson());
+        f.close();
+        reg.resetForTesting();
+        reg.load();
+        QVERIFY2(!reg.bundle(path)->bad, qPrintable(reg.bundle(path)->reason));
     }
 
     void aCrashWhileTheEditorHadThePluginLoadedPutsItOnTheBadList()

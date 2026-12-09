@@ -187,7 +187,7 @@ private slots:
         for (const QString& id : expected)
             QVERIFY2(reg.find(id), qPrintable(id));
         // The 4 first transitions + 57 of version 1.2 (tests/render/test_transitions.cpp) + Fusion Composition + DCTL Transition.
-        QCOMPARE(reg.byCategory(EffectCategory::Transition).size(), 63);
+        QCOMPARE(reg.byCategory(EffectCategory::Transition).size(), 64); // + Luma Wipe (issue 44)
         // 8 v0.1 effects + 24 of the v4 batch 1 (tests/render/test_videoeffects.cpp) + 30 of
         // batch 2 (tests/render/test_videoeffects2.cpp) + 11 of version 1.2
         // (tests/render/test_effectsgap.cpp) + 17 of its second part
