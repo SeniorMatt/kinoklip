@@ -103,13 +103,14 @@ void TimeStretch::render(int64_t from, int frames, const Position& position, Sou
 int64_t TimeStretch::grainSource(
     int64_t k, const Position& position, SourceCache& cache, const SourceCache::Reader& read)
 {
-    if (m_lastGrain != kNoGrain && k == m_lastGrain)
-        return m_lastSource;
+    if (m_recentGrain[size_t(k & (kRecent - 1))] == k)
+        return m_recentSource[size_t(k & (kRecent - 1))];
     auto ideal = [&](int64_t grain) { return int64_t(std::llround(position(grain * kHop))); };
     const int64_t phase = k - floorDiv(k, kAnchorGrains) * kAnchorGrains;
     if (m_lastGrain != kNoGrain && k == m_lastGrain + 1 && phase != 0) {
         m_lastSource = align(ideal(k), m_lastSource + kHop, cache, read);
         m_lastGrain = k;
+        remember(k, m_lastSource);
         return m_lastSource;
     }
     // Restart the chain kWarmupGrains before the anchor grain, aligned to the unshifted grain
@@ -119,8 +120,11 @@ int64_t TimeStretch::grainSource(
     // seamless in practice.
     const int64_t first = k - phase - kWarmupGrains;
     int64_t source = align(ideal(first), ideal(first - 1) + kHop, cache, read);
-    for (int64_t j = first + 1; j <= k; ++j)
+    for (int64_t j = first + 1; j <= k; ++j) {
         source = align(ideal(j), source + kHop, cache, read);
+        if (j >= k - phase) // (the warm-up grains belong to the previous chain)
+            remember(j, source);
+    }
     m_lastGrain = k;
     m_lastSource = source;
     return source;

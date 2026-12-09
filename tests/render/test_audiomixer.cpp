@@ -297,6 +297,66 @@ private slots:
             QCOMPARE(out[size_t(i)], 0.0f);
     }
 
+    void pitchCorrectedSpeedIsClean()
+    {
+        // #49: a 440 Hz tone at 50 %, 150 % and 200 % with pitch correction, mixed in playback
+        // sized chunks: no silent gaps, no clicks, the pitch stays and the length is source / speed.
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        QVERIFY(writeTone(dir.filePath(QStringLiteral("t.wav")), 440.0, 0.5, 6));
+        auto map = std::make_shared<MediaPathMap>();
+        map->insert(QStringLiteral("tone"), dir.filePath(QStringLiteral("t.wav")));
+        for (const double speed : {0.5, 1.5, 2.0}) {
+            const QString what = QStringLiteral("speed %1: ").arg(speed);
+            TimelineData tl = emptyTimeline();
+            const int64_t frames = std::llround(100.0 / speed); // 4 s of source
+            ClipData c = mediaClip(tl, QStringLiteral("tone"), 3, frames, 1'000'000, 6'000'000);
+            c.speed = speed;
+            c.pitchCorrection = true;
+            addClip(tl, TrackType::Audio, 0, c);
+            AudioMixer mixer;
+            mixer.setMediaPaths(map);
+            const int64_t total = frames * 1920;
+            const int64_t off = 3 * 1920; // the clip starts off the 512-sample grain grid
+            std::vector<float> all(size_t(total + off + 4096) * 2, 0.0f);
+            for (int64_t pos = off; pos < off + total + 2048; pos += 1024)
+                mixer.mix(tl, pos, 1024, all.data() + size_t(pos) * 2);
+            const int64_t lo = off + 4096, hi = off + total - 4096;
+            // Sound all the way: every 50 ms window carries the tone's level (RMS 0.35).
+            for (int64_t w = lo; w + 2400 <= hi; w += 2400) {
+                double e = 0.0;
+                for (int64_t i = w; i < w + 2400; ++i)
+                    e += double(all[size_t(i) * 2]) * all[size_t(i) * 2];
+                QVERIFY2(std::sqrt(e / 2400.0) > 0.15, qPrintable(what + "silent gap at " + QString::number(w)));
+            }
+            // No clicks: the tone's own steepest step is 0.029.
+            float worst = 0.0f;
+            int64_t worstAt = 0;
+            for (int64_t i = lo + 1; i < hi; ++i) {
+                const float d = std::abs(all[size_t(i) * 2] - all[size_t(i - 1) * 2]);
+                if (d > worst) {
+                    worst = d;
+                    worstAt = i;
+                }
+            }
+            QVERIFY2(worst < 0.1f, qPrintable(what + "click " + QString::number(worst) + " at "
+                + QString::number(worstAt)));
+            // Pitch: rising zero crossings per second.
+            int crossings = 0;
+            for (int64_t i = lo + 1; i < hi; ++i)
+                crossings += all[size_t(i - 1) * 2] < 0.0f && all[size_t(i) * 2] >= 0.0f;
+            const double hz = crossings / (double(hi - lo) / 48000.0);
+            QVERIFY2(std::abs(hz - 440.0) < 22.0, qPrintable(what + "pitch " + QString::number(hz)));
+            // Length: sound until the clip's end, silence after.
+            double tail = 0.0;
+            for (int64_t i = off + total - 4096; i < off + total - 256; ++i)
+                tail += double(all[size_t(i) * 2]) * all[size_t(i) * 2];
+            QVERIFY2(std::sqrt(tail / 3840.0) > 0.2, qPrintable(what + "the clip's end is cut off"));
+            for (int64_t i = off + total + 2048; i < off + total + 4096; ++i)
+                QCOMPARE(all[size_t(i) * 2], 0.0f);
+        }
+    }
+
     void crossfadeUnderLinkedVideoTransition()
     {
         if (!m_skip.isEmpty())

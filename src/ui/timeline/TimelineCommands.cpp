@@ -545,7 +545,7 @@ bool TimelineController::setSelectionDuration(int64_t frames)
             for (quint64 g : std::as_const(group))
                 done.insert(g);
             // ripple: the other sync-locked tracks follow (spec 8.18, 97)
-            any |= ops::rippleTrimSynced(data, group, false, frames - c->duration) != 0;
+            any |= ops::rippleTrimSynced(data, group, false, frames - c->duration, false) != 0;
         }
         return any;
     });
