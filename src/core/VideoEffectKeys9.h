@@ -17,6 +17,7 @@ inline constexpr char ChromaticAdaptation[] = "chromatic_adaptation";
 inline constexpr char ColorCompressor[] = "color_compressor";
 inline constexpr char Dctl[] = "dctl";
 inline constexpr char DctlTransition[] = "dctl_transition";
+inline constexpr char Shadertoy[] = "shadertoy";
 } // namespace fxid
 
 namespace fxkeys {
@@ -54,6 +55,17 @@ inline const QString CmSatLimit = QStringLiteral("cmSatLimit");
 inline const QString DctlFile = QStringLiteral("dctlFile");
 /// "dctlP1" ... "dctlP8": the sliders, check boxes and combo boxes of the file (offsets from
 /// its defaults); "dctlC1", "dctlC2": its colour pickers.
+/// The Shadertoy effect (spec 242): the pasted shader, the pointer, the time and iChannel1-3.
+inline const QString ShadertoyCode = QStringLiteral("shadertoyCode");
+inline const QString ShadertoyMouseX = QStringLiteral("shadertoyMouseX");
+inline const QString ShadertoyMouseY = QStringLiteral("shadertoyMouseY");
+inline const QString ShadertoyMouseDown = QStringLiteral("shadertoyMouseDown");
+inline const QString ShadertoySpeed = QStringLiteral("shadertoySpeed");
+inline const QString ShadertoyTimeOffset = QStringLiteral("shadertoyTimeOffset");
+inline QString shadertoyChannel(int i) ///< 1 to 3
+{
+    return QStringLiteral("shadertoyChannel%1").arg(i);
+}
 inline QString dctlParam(int i)
 {
     return QStringLiteral("dctlP%1").arg(i);

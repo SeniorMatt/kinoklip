@@ -10399,6 +10399,50 @@ Thank you for watching</source>
         <source>Zoom Blur</source>
         <translation>缩放模糊</translation>
     </message>
+    <message>
+        <source>Mouse Pressed</source>
+        <translation>鼠标按下</translation>
+    </message>
+    <message>
+        <source>Mouse X</source>
+        <translation>鼠标 X</translation>
+    </message>
+    <message>
+        <source>Mouse Y</source>
+        <translation>鼠标 Y</translation>
+    </message>
+    <message>
+        <source>Pictures (*.png *.jpg *.jpeg *.bmp *.tif *.tiff *.webp *.exr);;All files (*)</source>
+        <translation>图片 (*.png *.jpg *.jpeg *.bmp *.tif *.tiff *.webp *.exr);;所有文件 (*)</translation>
+    </message>
+    <message>
+        <source>Runs a shader pasted from shadertoy.com on the clip (iChannel0) with Shadertoy's uniforms: iResolution, iTime, iMouse and three more pictures. Preview and export use the GPU</source>
+        <translation>在片段（iChannel0）上运行从 shadertoy.com 粘贴的着色器，使用 Shadertoy 的 uniform：iResolution、iTime、iMouse 和另外三张图片。预览和导出使用 GPU</translation>
+    </message>
+    <message>
+        <source>Shader</source>
+        <translation>着色器</translation>
+    </message>
+    <message>
+        <source>Shadertoy</source>
+        <translation>Shadertoy</translation>
+    </message>
+    <message>
+        <source>The text of a Shadertoy "Image" shader: a mainImage function that may use iResolution, iTime, iTimeDelta, iFrame, iMouse, iDate, iChannel0 (the clip) and iChannel1 to iChannel3 (the pictures below)</source>
+        <translation>Shadertoy“Image”着色器的文本：一个 mainImage 函数，可使用 iResolution、iTime、iTimeDelta、iFrame、iMouse、iDate、iChannel0（片段）以及 iChannel1 至 iChannel3（下方的图片）</translation>
+    </message>
+    <message>
+        <source>Time Offset</source>
+        <translation>时间偏移</translation>
+    </message>
+    <message>
+        <source>Time Speed</source>
+        <translation>时间速度</translation>
+    </message>
+    <message>
+        <source>iChannel%1 Picture</source>
+        <translation>iChannel%1 图片</translation>
+    </message>
 </context>
 <context>
     <name>kk::ChangeSpeedDialog</name>
