@@ -21267,6 +21267,10 @@ Drag one from the Effects library onto the clip, or add one here.</source>
         <translation>Стабілізацію скасовано. Кліп не змінено.</translation>
     </message>
     <message>
+        <source>%p%, %1 left</source>
+        <translation>%p%, залишилось %1</translation>
+    </message>
+    <message>
         <source>Stabilize failed: %1.</source>
         <translation>Не вдалося стабілізувати: %1.</translation>
     </message>

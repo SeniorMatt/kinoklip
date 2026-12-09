@@ -21253,6 +21253,10 @@ Arrastrar una desde la biblioteca de efectos al clip, o añadir una aquí.</tran
         <translation>Estabilización cancelada. El clip no ha cambiado.</translation>
     </message>
     <message>
+        <source>%p%, %1 left</source>
+        <translation>%p%, quedan %1</translation>
+    </message>
+    <message>
         <source>Stabilize failed: %1.</source>
         <translation>Falló la estabilización: %1.</translation>
     </message>

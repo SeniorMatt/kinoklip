@@ -21253,6 +21253,10 @@ Einen aus der Effekte-Bibliothek auf den Clip ziehen oder hier einen hinzufügen
         <translation>Stabilisierung abgebrochen. Der Clip ist unverändert.</translation>
     </message>
     <message>
+        <source>%p%, %1 left</source>
+        <translation>%p%, noch %1</translation>
+    </message>
+    <message>
         <source>Stabilize failed: %1.</source>
         <translation>Stabilisierung fehlgeschlagen: %1.</translation>
     </message>

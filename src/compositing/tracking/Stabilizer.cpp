@@ -5,8 +5,14 @@
 #include "compositing/tracking/Homography.h"
 #include "compositing/tracking/PlanarTracker.h"
 
+#include <QFuture>
+#include <QThread>
+#include <QThreadPool>
+#include <QtConcurrent/QtConcurrentRun>
+
 #include <algorithm>
 #include <cmath>
+#include <deque>
 
 namespace kk::tracking {
 
@@ -237,41 +243,76 @@ StabilizeOutcome stabilizeAnalyse(const StabilizeRequest& request, const GrayFra
     const int pc = stabilize::paramCount(request.mode);
     auto cancelled = [&] { return cancel && cancel->load(std::memory_order_relaxed); };
 
-    GrayImage previous = frameAt(request.firstFrame);
-    if (previous.isEmpty()) {
+    auto previous = std::make_shared<const GrayImage>(frameAt(request.firstFrame));
+    if (previous->isEmpty()) {
         outcome.error = QStringLiteral("the picture could not be read");
         return outcome;
     }
-    const double aspect = double(previous.height) / double(previous.width);
+    const double aspect = double(previous->height) / double(previous->width);
     std::vector<float> path(size_t(total) * size_t(pc), 0.0f);
     Mat3 camera; // identity: the first frame
     pathParams(request.mode, camera, &path[0]);
     if (progress)
         progress(1, total);
+
+    // The motion of a pair of frames does not depend on the others: the frames are decoded one
+    // after the other on this thread while a few workers measure the pairs already decoded (the
+    // measuring costs about 100 ms a pair, the decoding a few ms). The results are chained in
+    // frame order here, so the path is the same as with one thread.
+    QThreadPool pool;
+    pool.setMaxThreadCount(std::max(1, QThread::idealThreadCount() - 1));
+    pool.setThreadPriority(QThread::LowPriority);
+    const size_t window = size_t(pool.maxThreadCount()) + 2; // pairs in flight (and frames held)
+    std::deque<QFuture<FrameMotion>> pending;
+    const Mode mode = request.mode;
+    int consumed = 1; // the next path entry to fill
+    auto consume = [&] {
+        const FrameMotion motion = pending.front().result();
+        pending.pop_front();
+        ++outcome.pairs;
+        if (motion.ok)
+            camera = motion.m * camera;
+        else
+            ++outcome.lost;
+        float* out = &path[size_t(consumed) * size_t(pc)];
+        pathParams(mode, camera, out);
+        camera = modelMatrix(mode, out); // chain in the model (no drift off it)
+        ++consumed;
+        if (progress)
+            progress(consumed, total);
+    };
+    auto drain = [&] {
+        for (QFuture<FrameMotion>& f : pending)
+            f.waitForFinished();
+        pending.clear();
+    };
     for (int i = 1; i < total; ++i) {
         if (cancelled()) {
+            drain();
             outcome.cancelled = true;
             return outcome;
         }
-        GrayImage next = frameAt(request.firstFrame + i);
-        if (next.isEmpty()) {
+        auto next = std::make_shared<const GrayImage>(frameAt(request.firstFrame + i));
+        if (next->isEmpty()) {
+            drain();
             outcome.error = QStringLiteral("frame %1 of the source could not be read")
                                 .arg(request.firstFrame + i);
             return outcome;
         }
-        const FrameMotion motion = estimateFrameMotion(previous, next, request.mode);
-        ++outcome.pairs;
-        if (motion.ok) {
-            camera = motion.m * camera;
-        } else {
-            ++outcome.lost;
-        }
-        float* out = &path[size_t(i) * size_t(pc)];
-        pathParams(request.mode, camera, out);
-        camera = modelMatrix(request.mode, out); // chain in the model (no drift off it)
+        pending.push_back(QtConcurrent::run(&pool, [previous, next, mode] {
+            return estimateFrameMotion(*previous, *next, mode);
+        }));
         previous = std::move(next);
-        if (progress)
-            progress(i + 1, total);
+        while (pending.size() >= window)
+            consume();
+    }
+    while (!pending.empty()) {
+        if (cancelled()) {
+            drain();
+            outcome.cancelled = true;
+            return outcome;
+        }
+        consume();
     }
     outcome.data = std::make_shared<const stabilize::Data>(
         request.mode, request.fps, request.firstFrame, aspect, std::move(path));

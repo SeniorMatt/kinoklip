@@ -21299,6 +21299,10 @@ Drag one from the Effects library onto the clip, or add one here.</source>
         <translation>已取消稳定。片段未更改。</translation>
     </message>
     <message>
+        <source>%p%, %1 left</source>
+        <translation>%p%，剩余 %1</translation>
+    </message>
+    <message>
         <source>Stabilize failed: %1.</source>
         <translation>稳定失败：%1。</translation>
     </message>
