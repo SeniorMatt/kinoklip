@@ -10519,6 +10519,30 @@ Thank you for watching</source>
         <source>A colored border around the clip's shape (titles, keyed or scaled-down clips), round at any width; optional gradient colors and animated noise on its edge for fire-like looks</source>
         <translation>Кольорове обведення за формою кліпу (титри, кліпи після кеїнгу або зменшені), кругле за будь-якої ширини; за бажанням градієнт із кількох кольорів і анімований шум на краю для ефекту вогню</translation>
     </message>
+    <message>
+        <source>Mask</source>
+        <translation>Маска</translation>
+    </message>
+    <message>
+        <source>Cuts the picture with a shape (rectangle, ellipse, polygon, bezier); the effects below it in the stack only see what is left</source>
+        <translation>Вирізає зображення за формою (прямокутник, еліпс, багатокутник, крива Безьє); ефекти нижче в стеку бачать лише те, що залишилося</translation>
+    </message>
+    <message>
+        <source>Link Scale</source>
+        <translation>Зв&apos;язати масштаб</translation>
+    </message>
+    <message>
+        <source>Scale Y</source>
+        <translation>Масштаб Y</translation>
+    </message>
+    <message>
+        <source>Flip Horizontal</source>
+        <translation>Віддзеркалити горизонтально</translation>
+    </message>
+    <message>
+        <source>Flip Vertical</source>
+        <translation>Віддзеркалити вертикально</translation>
+    </message>
 </context>
 <context>
     <name>kk::ChangeSpeedDialog</name>
@@ -19553,6 +19577,18 @@ Thank you for watching</source>
         <source>Runs a DaVinci CTL file (.dctl) on the picture. The sliders of the file are the parameters below, in the order of the file, each as a change from the default set in the file</source>
         <translation>Виконує файл DaVinci CTL (.dctl) над зображенням. Повзунки файлу — це параметри нижче, у порядку файлу, кожен як зміна від значення за замовчуванням, заданого у файлі</translation>
     </message>
+    <message>
+        <source>Mask</source>
+        <translation>Маска</translation>
+    </message>
+    <message>
+        <source>Cuts the picture with a shape (rectangle, ellipse, polygon, bezier); the effects below it in the stack only see what is left</source>
+        <translation>Вирізає зображення за формою (прямокутник, еліпс, багатокутник, крива Безьє); ефекти нижче в стеку бачать лише те, що залишилося</translation>
+    </message>
+    <message>
+        <source>Link Scale</source>
+        <translation>Зв&apos;язати масштаб</translation>
+    </message>
 </context>
 <context>
     <name>kk::EffectsLibraryPanel</name>
@@ -21625,6 +21661,26 @@ Drag one from the Effects library onto the clip, or add one here.</source>
     <message>
         <source>Voice Isolation Amount</source>
         <translation>Кількість ізоляції голосу</translation>
+    </message>
+    <message>
+        <source>Change Mask Shape</source>
+        <translation>Змінити форму маски</translation>
+    </message>
+    <message>
+        <source>Move to Effects</source>
+        <translation>Перемістити до ефектів</translation>
+    </message>
+    <message>
+        <source>Make this section an effect of the clip&apos;s effect stack, so it can be ordered with the other effects</source>
+        <translation>Перетворює цей розділ на ефект у стеку ефектів кліпа, щоб його можна було впорядкувати разом з іншими ефектами</translation>
+    </message>
+    <message>
+        <source>Move %1 to Effects</source>
+        <translation>Перемістити «%1» до ефектів</translation>
+    </message>
+    <message>
+        <source>Masks</source>
+        <translation>Маски</translation>
     </message>
 </context>
 <context>
@@ -41232,6 +41288,17 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>Version %1</source>
         <translation>Версія %1</translation>
+    </message>
+</context>
+<context>
+    <name>kk::EffectOverlay</name>
+    <message>
+        <source>Edit Feathered Crop</source>
+        <translation>Змінити кадрування з розтушуванням</translation>
+    </message>
+    <message>
+        <source>Edit Transform Effect</source>
+        <translation>Змінити ефект «Трансформація»</translation>
     </message>
 </context>
 </TS>

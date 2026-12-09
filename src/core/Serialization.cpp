@@ -698,9 +698,12 @@ QJsonObject clipToJson(const ClipData& clip)
     if (!clip.effects.isEmpty()) {
         QJsonArray effects;
         for (const EffectInstance& fx : clip.effects) {
-            effects.append(QJsonObject {{QLatin1String("id"), qint64(fx.id)},
+            QJsonObject fo {{QLatin1String("id"), qint64(fx.id)},
                 {QLatin1String("type"), fx.type}, {QLatin1String("enabled"), fx.enabled},
-                {QLatin1String("params"), paramSetToJson(fx.params)}});
+                {QLatin1String("params"), paramSetToJson(fx.params)}};
+            if (fx.mask) // a Mask effect's shape (issue 48); absent for every other effect
+                fo[QLatin1String("mask")] = maskToJson(*fx.mask);
+            effects.append(fo);
         }
         o[QLatin1String("effects")] = effects;
     }
@@ -814,6 +817,10 @@ ClipData clipFromJson(const QJsonObject& o)
         fx.type = fo.value(QLatin1String("type")).toString();
         fx.enabled = fo.value(QLatin1String("enabled")).toBool(true);
         fx.params = paramSetFromJson(fo.value(QLatin1String("params")).toObject());
+        if (fo.contains(QLatin1String("mask"))) {
+            fx.mask = maskFromJson(fo.value(QLatin1String("mask")).toObject());
+            fx.mask->id = fx.id;
+        }
         c.effects.append(fx);
     }
     for (const QJsonValue& v : o.value(QLatin1String("masks")).toArray())

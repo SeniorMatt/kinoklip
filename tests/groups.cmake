@@ -22,7 +22,7 @@ set(KK_TESTS_FULL
   test_menureference test_container test_polish2shots test_pagespring test_e2eflow
   test_bughunt12 test_inapphelp test_audiopage test_analyzerui test_trackeffectsui test_loudnessui test_trackers test_schemecolors
   test_embeddedmedia test_cli test_voiceover test_pagecommands test_openurl test_audiosync
-  test_videodecoder test_polish4shots test_pointtracker test_mediamanagement test_commands
+  test_videodecoder test_polish4shots test_effectstackshots test_pointtracker test_mediamanagement test_commands
   test_pagebar test_pageswitchtiming test_adjustment test_inputlutui check_menu_reference test_pluginrender test_ofxrender
 )
 
@@ -49,7 +49,7 @@ set(KK_TESTS_QUICK
   test_glviewer test_grade test_gradekeyframes test_gradeexport test_graderender test_guidedemo test_guideoverlay
   test_guidesrender test_homography test_hwdecode test_hwencprobe test_inspector test_keyframedcpu
   test_keyframeeditor test_keyframeops test_keyframespanel test_keypresets test_largeproject
-  test_levellines test_levelops test_logexport test_welcome test_looks test_maskrender test_masks
+  test_levellines test_levelops test_logexport test_welcome test_looks test_maskrender test_masks test_effectorder test_movetoeffects test_effectstackui
   test_masksui test_mattefinesse test_mattemodel test_matteservice test_mcp test_mediacache test_mediahover
   test_medialinks test_mediaorganize test_mediapool test_mediapoolpanel test_membudget test_memoryguard
   test_memoryreport test_mergecontrols test_multimerge test_transitionplay test_mixerdata test_mixerdsp test_mixergraph

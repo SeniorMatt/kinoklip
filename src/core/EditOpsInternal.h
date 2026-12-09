@@ -45,8 +45,11 @@ inline void shiftClipKeys(ClipData& clip, int64_t deltaFrames)
     for (TitleLayer& layer : clip.titleLayers)
         layer.params.shiftKeys(deltaFrames);
     clip.retime.shiftKeys(deltaFrames); // speed points follow the content too
-    for (EffectInstance& fx : clip.effects)
+    for (EffectInstance& fx : clip.effects) {
         fx.params.shiftKeys(deltaFrames);
+        if (fx.mask) // a Mask effect's shape
+            fx.mask->shiftKeys(deltaFrames);
+    }
     for (MaskData& mask : clip.masks)
         mask.shiftKeys(deltaFrames);
     for (Marker& m : clip.markers) // clip markers follow the content like keyframes
@@ -91,7 +94,7 @@ inline bool idInUse(const TimelineData& data, quint64 id)
 inline void freshSubIds(TimelineData& data, ClipData& clip)
 {
     for (EffectInstance& fx : clip.effects)
-        fx.id = data.allocateId();
+        fx.setId(data.allocateId());
     for (MaskData& mask : clip.masks)
         mask.id = data.allocateId();
 }
@@ -232,7 +235,7 @@ inline void ensureId(TimelineData& data, ClipData& clip)
         clip.id = data.allocateId();
     for (EffectInstance& fx : clip.effects) {
         if (copy || fx.id == 0)
-            fx.id = data.allocateId();
+            fx.setId(data.allocateId());
     }
     for (MaskData& mask : clip.masks) {
         if (copy || mask.id == 0)

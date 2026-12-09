@@ -6,6 +6,7 @@
 #include "core/CompOps.h"
 #include "core/EditOps.h"
 #include "core/EffectRegistry.h"
+#include "core/VideoEffectKeys.h"
 #include "core/MediaUsage.h"
 #include "core/NodeRegistry.h"
 #include "core/Project.h"
@@ -122,7 +123,9 @@ private slots:
 
     void everyEffectIsANode()
     {
-        const auto effects = EffectRegistry::instance().byCategory(EffectCategory::VideoEffect);
+        auto effects = EffectRegistry::instance().byCategory(EffectCategory::VideoEffect);
+        // The Mask effect holds its own shape in the clip's stack; it is not a node.
+        effects.removeIf([](const EffectDescriptor* d) { return d->id == QLatin1String(fxid::Mask); });
         QVERIFY(effects.size() >= 60);
         const NodeRegistry& r = NodeRegistry::instance();
         QCOMPARE(r.byCategory(NodeCategory::Effect).size(), effects.size());

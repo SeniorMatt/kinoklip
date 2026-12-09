@@ -193,7 +193,7 @@ std::optional<QVector<quint64>> placeSynced(
             for (ClipData c : from.clips) {
                 c.id = data.allocateId();
                 for (EffectInstance& fx : c.effects) // ids are unique per timeline
-                    fx.id = data.allocateId();
+                    fx.setId(data.allocateId());
                 for (MaskData& mask : c.masks)
                     mask.id = data.allocateId();
                 c.start += std::max<int64_t>(0, frame);

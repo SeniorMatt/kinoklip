@@ -2,6 +2,7 @@
 #include "ui/color/ColorEffectsPanel.h"
 
 #include "core/EffectRegistry.h"
+#include "core/VideoEffectKeys.h"
 #include "ui/color/ColorSession.h"
 #include "ui/common/DragMime.h"
 #include "ui/common/Metrics.h"
@@ -114,7 +115,9 @@ void ColorEffectsPanel::fillLibrary(const QString& filter)
     const EffectRegistry& registry = EffectRegistry::instance();
     const QStringList words = filter.toLower().split(QLatin1Char(' '), Qt::SkipEmptyParts);
     m_library->clear();
-    const QVector<const EffectDescriptor*> effects = registry.byCategory(EffectCategory::VideoEffect);
+    QVector<const EffectDescriptor*> effects = registry.byCategory(EffectCategory::VideoEffect);
+    // The Mask effect belongs to a clip's stack (it carries its own shape), not to a node.
+    effects.removeIf([](const EffectDescriptor* d) { return d->id == QLatin1String(fxid::Mask); });
     QHash<QString, QTreeWidgetItem*> folders;
     for (const QString& group : registry.groups(EffectCategory::VideoEffect)) {
         auto* folder = new QTreeWidgetItem(m_library, {EffectRegistry::groupName(group)});

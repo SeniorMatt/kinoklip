@@ -8,6 +8,7 @@
 #include "plugins/AudioPluginRegistry.h"
 #include "plugins/PluginRegistry.h"
 #include "core/EditOps.h"
+#include "core/VideoEffectKeys.h"
 #include "core/MixerOps.h"
 #include "core/ParamKeys.h"
 #include "core/Project.h"
@@ -252,6 +253,8 @@ InspectorPanel::InspectorPanel(AppContext& ctx, QWidget* parent)
         connect(ctx.selection, &SelectionModel::colorPickerChanged, this,
             &InspectorPanel::refreshValues); // the eyedropper buttons' checked state
         connect(ctx.selection, &SelectionModel::activeMaskChanged, this,
+            &InspectorPanel::refreshValues);
+        connect(ctx.selection, &SelectionModel::activeEffectChanged, this,
             &InspectorPanel::refreshValues);
     }
 
@@ -604,6 +607,24 @@ void InspectorPanel::setActiveParam(const ParamRef& ref, const ParamDescriptor& 
 {
     m_activeRef = ref;
     m_activeDesc = desc;
+    // Touching a parameter of a Transform or Feathered Crop effect, or of a Mask effect's shape,
+    // selects it for editing in the viewer (GitHub issue 48).
+    if (!m_ctx.selection || ref.clipId != m_clipId)
+        return;
+    const ClipData* c = clip(ref.clipId);
+    const EffectInstance* fx = c ? paramaccess::effect(*c, ref.effectId) : nullptr;
+    if (!fx)
+        return;
+    if (ref.scope == ParamScope::Effect && hasViewerHandles(fx->type))
+        m_ctx.selection->setActiveEffect(fx->id);
+    else if (ref.scope == ParamScope::Mask && fx->mask)
+        m_ctx.selection->setActiveMask(fx->id);
+}
+
+bool InspectorPanel::hasViewerHandles(const QString& effectType)
+{
+    return effectType == QLatin1String(fxid::Transform)
+        || effectType == QLatin1String(fxid::FeatheredCrop);
 }
 
 void InspectorPanel::setColorPicking(const ParamRef& ref, bool on)
@@ -677,8 +698,11 @@ InspectorPanel::Structure InspectorPanel::computeStructure(quint64 clipId) const
     s.kind = c.kind;
     s.onVideoTrack = location->track.type == TrackType::Video;
     s.effectIds.reserve(c.effects.size());
-    for (const EffectInstance& fx : c.effects)
+    for (const EffectInstance& fx : c.effects) {
         s.effectIds.append(fx.id);
+        if (fx.mask) // the shape buttons and rows depend on the shape type
+            s.effectMasks.append((fx.id << 4) | quint64(fx.mask->shape));
+    }
     if (c.kind == ClipKind::Title) {
         s.titleOrder = titlelayers::order(c);
         for (const quint64 id : s.titleOrder)
@@ -762,11 +786,34 @@ void InspectorPanel::onTimelineChanged()
         return;
     const Structure structure = computeStructure(m_clipId);
     if (structure != m_structure) {
+        // A Mask effect that just came onto the clip is the one being edited: its handles show
+        // in the viewer (like a mask added in the Masks section).
+        quint64 newMask = 0;
+        quint64 newHandles = 0;
+        if (structure.clipId == m_structure.clipId) {
+            if (const ClipData* now = clip(structure.clipId)) {
+                for (const EffectInstance& fx : now->effects) {
+                    if (hasViewerHandles(fx.type) && !m_structure.effectIds.contains(fx.id))
+                        newHandles = fx.id;
+                }
+            }
+            for (const quint64 entry : structure.effectMasks) {
+                const bool known = std::any_of(m_structure.effectMasks.cbegin(),
+                    m_structure.effectMasks.cend(),
+                    [entry](quint64 old) { return (old >> 4) == (entry >> 4); });
+                if (!known)
+                    newMask = entry >> 4;
+            }
+        }
         m_clipId = structure.clipId;
         m_audioClipId = structure.audioClipId;
         m_structure = structure;
         rebuild();
         updateHeader();
+        if (newMask && m_ctx.selection)
+            m_ctx.selection->setActiveMask(newMask);
+        else if (newHandles && m_ctx.selection)
+            m_ctx.selection->setActiveEffect(newHandles);
     } else {
         refreshValues();
         updateHeader();
@@ -833,6 +880,13 @@ void InspectorPanel::addDescriptorGroup(
     for (const ParamDescriptor& p : desc.params)
         group->addParam(ParamRef {clipId, scope, effectId, p.key}, p, *this);
     addSectionKeyframeButton(group, desc, scope, clipId, effectId);
+    // Resolve keeps these two as fixed sections; "Move to Effects" turns one into an effect.
+    if (tab == VideoTab && scope == ParamScope::Transform && clipId == m_clipId) {
+        if (desc.id == QLatin1String(groups::Transform))
+            addMoveToEffects(group, movetoeffects::Section::Transform);
+        else if (desc.id == QLatin1String(groups::Cropping))
+            addMoveToEffects(group, movetoeffects::Section::Cropping);
+    }
     QToolButton* reset = group->addHeaderButton(InspectorGlyph::Reset, tr("Reset all"));
     connect(reset, &QToolButton::clicked, this, [this, group, clipId, name = desc.name] {
         QVector<std::pair<ParamRef, ParamDescriptor>> params;
@@ -1339,6 +1393,22 @@ void InspectorPanel::buildEffectSection(
             [this, clipId, effectId] { moveEffect(clipId, effectId, +1); });
         connect(remove, &QToolButton::clicked, this,
             [this, clipId, effectId] { removeEffect(clipId, effectId); });
+        if (hasViewerHandles(fx.type) && clipId == m_clipId) {
+            // Handles in the viewer, like the Inspector Transform and Cropping sections.
+            QToolButton* edit
+                = group->addHeaderButton(InspectorGlyph::EditOnScreen, tr("Edit in the viewer"));
+            edit->setObjectName(QStringLiteral("effect-edit:%1").arg(effectId));
+            edit->setCheckable(true);
+            connect(edit, &QToolButton::clicked, this, [this, effectId](bool on) {
+                if (m_ctx.selection)
+                    m_ctx.selection->setActiveEffect(on ? effectId : 0);
+            });
+            group->addHeaderRefresh([this, edit, effectId](const ClipData&) {
+                const bool active = m_ctx.selection && m_ctx.selection->activeEffect() == effectId;
+                if (edit->isChecked() != active)
+                    edit->setChecked(active);
+            });
+        }
 
         if (!d || d->unavailable) {
             // A plugin effect whose plugin is missing, disabled or broken: its settings stay in
@@ -1361,6 +1431,8 @@ void InspectorPanel::buildEffectSection(
         buildTrackingControls(group, fx, clipId);
         buildBackgroundRemovalControls(group, fx, clipId);
         buildNoiseReductionControls(group, fx, clipId);
+        if (fx.mask && clipId == m_clipId)
+            buildMaskEffectControls(group, c, fx);
     }
 }
 

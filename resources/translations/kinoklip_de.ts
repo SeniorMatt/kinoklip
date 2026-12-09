@@ -10511,6 +10511,30 @@ Danke fürs Zuschauen</translation>
         <source>A colored border around the clip's shape (titles, keyed or scaled-down clips), round at any width; optional gradient colors and animated noise on its edge for fire-like looks</source>
         <translation>Ein farbiger Rand um die Form des Clips (Titel, gekeyte oder verkleinerte Clips), bei jeder Breite rund; optional Verlaufsfarben und animiertes Rauschen am Rand für feuerähnliche Looks</translation>
     </message>
+    <message>
+        <source>Mask</source>
+        <translation>Maske</translation>
+    </message>
+    <message>
+        <source>Cuts the picture with a shape (rectangle, ellipse, polygon, bezier); the effects below it in the stack only see what is left</source>
+        <translation>Schneidet das Bild mit einer Form aus (Rechteck, Ellipse, Polygon, Bézier); die Effekte darunter im Stapel sehen nur den Rest</translation>
+    </message>
+    <message>
+        <source>Link Scale</source>
+        <translation>Skalierung verknüpfen</translation>
+    </message>
+    <message>
+        <source>Scale Y</source>
+        <translation>Skalierung Y</translation>
+    </message>
+    <message>
+        <source>Flip Horizontal</source>
+        <translation>Horizontal spiegeln</translation>
+    </message>
+    <message>
+        <source>Flip Vertical</source>
+        <translation>Vertikal spiegeln</translation>
+    </message>
 </context>
 <context>
     <name>kk::ChangeSpeedDialog</name>
@@ -19540,6 +19564,18 @@ Danke fürs Zuschauen</translation>
         <source>Runs a DaVinci CTL file (.dctl) on the picture. The sliders of the file are the parameters below, in the order of the file, each as a change from the default set in the file</source>
         <translation>Führt eine DaVinci-CTL-Datei (.dctl) auf dem Bild aus. Die Regler der Datei sind die Parameter unten, in der Reihenfolge der Datei, jeweils als Änderung gegenüber dem in der Datei gesetzten Standardwert</translation>
     </message>
+    <message>
+        <source>Mask</source>
+        <translation>Maske</translation>
+    </message>
+    <message>
+        <source>Cuts the picture with a shape (rectangle, ellipse, polygon, bezier); the effects below it in the stack only see what is left</source>
+        <translation>Schneidet das Bild mit einer Form aus (Rechteck, Ellipse, Polygon, Bézier); die Effekte darunter im Stapel sehen nur den Rest</translation>
+    </message>
+    <message>
+        <source>Link Scale</source>
+        <translation>Skalierung verknüpfen</translation>
+    </message>
 </context>
 <context>
     <name>kk::EffectsLibraryPanel</name>
@@ -21611,6 +21647,26 @@ Einen aus der Effekte-Bibliothek auf den Clip ziehen oder hier einen hinzufügen
     <message>
         <source>Voice Isolation Amount</source>
         <translation>Stärke der Stimmisolierung</translation>
+    </message>
+    <message>
+        <source>Change Mask Shape</source>
+        <translation>Maskenform ändern</translation>
+    </message>
+    <message>
+        <source>Move to Effects</source>
+        <translation>In Effekte verschieben</translation>
+    </message>
+    <message>
+        <source>Make this section an effect of the clip&apos;s effect stack, so it can be ordered with the other effects</source>
+        <translation>Macht diesen Abschnitt zu einem Effekt im Effektstapel des Clips, damit er mit den anderen Effekten angeordnet werden kann</translation>
+    </message>
+    <message>
+        <source>Move %1 to Effects</source>
+        <translation>%1 in Effekte verschieben</translation>
+    </message>
+    <message>
+        <source>Masks</source>
+        <translation>Masken</translation>
     </message>
 </context>
 <context>
@@ -41207,6 +41263,17 @@ Clips, Marker und Effekte bleiben zeitgleich und die Keyframes werden neu getakt
     <message>
         <source>Version %1</source>
         <translation>Version %1</translation>
+    </message>
+</context>
+<context>
+    <name>kk::EffectOverlay</name>
+    <message>
+        <source>Edit Feathered Crop</source>
+        <translation>Weiches Beschneiden bearbeiten</translation>
+    </message>
+    <message>
+        <source>Edit Transform Effect</source>
+        <translation>Transformationseffekt bearbeiten</translation>
     </message>
 </context>
 </TS>

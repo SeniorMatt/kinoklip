@@ -205,6 +205,7 @@ Beginner and intermediate tutorial workflows for Resolve's Color, Fairlight and 
 Done on main since 1.11.0:
 - [x] Platform: Flatpak repository on GitHub Pages with a stable and a nightly branch for x86_64 and aarch64, signed, updated by every release and every dev build (see [Installing Kinoklip](install.md))
 - [x] Interface: the optional Libadwaita (GNOME look) widget style is listed in Preferences when the separate style plugin is installed
+- [x] Edit: Mask, Crop and Transform as ordered effects: a Mask effect (rectangle, ellipse, polygon, bezier with feather, invert, opacity and viewer handles), viewer handles for the Transform and Feathered Crop effects, and "Move to Effects" in the Transform, Cropping and Masks sections, so the order against Blur, Stroke and the other effects is yours ([#48](https://github.com/SeniorMatt/kinoklip/issues/48); spec 243)
 
 Still to do:
 - [ ] Compositing: Magic Mask / Object Removal in the node graph (optional local open model); not started: Background Removal's matting code (`src/matting`) only makes a whole-picture foreground matte of a media file and has no point or stroke prompts and no inpainting, so it cannot be reused with modest effort

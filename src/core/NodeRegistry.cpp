@@ -5,6 +5,7 @@
 
 #include "core/CurveParam.h"
 #include "core/EffectBuilders.h"
+#include "core/VideoEffectKeys.h"
 
 #include <algorithm>
 
@@ -1760,6 +1761,8 @@ NodeRegistry::NodeRegistry()
     // ---- Every Edit page video effect as a node ----
     for (const EffectDescriptor* e :
         EffectRegistry::instance().byCategory(EffectCategory::VideoEffect)) {
+        if (e->id == QLatin1String(fxid::Mask))
+            continue; // a clip's mask in its effect stack (Edit page); Fusion has mask nodes
         NodeDescriptor d = node(effectNodeType(e->id), e->name, shortNameOf(e->name),
             nameBaseOf(e->name), C::Effect, e->description);
         d.group = e->group;

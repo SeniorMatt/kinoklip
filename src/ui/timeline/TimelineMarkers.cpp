@@ -260,12 +260,12 @@ bool TimelineController::pasteAttributes(const PasteAttributeSet& attributes)
             if (video && attributes.effects) {
                 c.effects = src->effects;
                 for (EffectInstance& fx : c.effects)
-                    fx.id = data.allocateId();
+                    fx.setId(data.allocateId());
             }
             if (!video && attributes.audioEffects) {
                 c.effects = src->effects;
                 for (EffectInstance& fx : c.effects)
-                    fx.id = data.allocateId();
+                    fx.setId(data.allocateId());
             }
             if (!video) {
                 for (const auto& [enabled, key] : {std::pair {attributes.volume, keys::VolumeDb},

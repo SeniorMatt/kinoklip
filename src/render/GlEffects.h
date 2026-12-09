@@ -6,6 +6,7 @@
 #pragma once
 
 #include "core/Animation.h"
+#include "core/Mask.h"
 #include "render/GlKit.h"
 
 #include <QSizeF>
@@ -55,6 +56,9 @@ struct EffectInput
     /// Background Removal's mattes (spec 78).
     QString mediaPath;
     bool waitForAi = false;
+    /// The shape of the Mask effect being applied (EffectInstance::mask); null for every other
+    /// effect and where the caller has no clip (Color page nodes, Compositing page).
+    const MaskData* mask = nullptr;
 };
 
 /// One video effect, implemented as one or more fragment-shader passes over the layer.
@@ -130,6 +134,8 @@ struct GlEffectFactory
 [[nodiscard]] std::span<const GlEffectFactory> dctlGlEffects(); ///< GlDctl.cpp
 [[nodiscard]] std::span<const GlEffectFactory> shadertoyGlEffects(); ///< GlShadertoy.cpp
 [[nodiscard]] std::span<const GlEffectFactory> extraGlEffects();
+/// The Mask effect (GitHub issue 48): GlMaskEffect.cpp.
+[[nodiscard]] std::span<const GlEffectFactory> maskGlEffects();
 /// 1.2 second part (spec 57): GlDetailEffects.cpp, GlDamageEffects.cpp, GlPaintEffects.cpp,
 /// GlOpticsEffects.cpp, GlUtilityEffects.cpp.
 [[nodiscard]] std::span<const GlEffectFactory> detailGlEffects();

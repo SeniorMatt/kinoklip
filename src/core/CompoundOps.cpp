@@ -349,7 +349,7 @@ std::optional<QVector<quint64>> decompose(TimelineData& parent, const QVector<qu
                 piece.id = out.allocateId();
                 piece.linkGroup = groups.map(out, piece.linkGroup);
                 for (EffectInstance& fx : piece.effects)
-                    fx.id = out.allocateId();
+                    fx.setId(out.allocateId());
                 restored.append(piece.id);
                 insertSorted(dst, std::move(piece));
             }

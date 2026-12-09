@@ -16,6 +16,7 @@
 #include "plugins/PluginRegistry.h"
 #include "core/VideoEffectKeys.h"
 #include "ui/common/AppContext.h"
+#include "ui/common/ClipGeometry.h"
 
 #include <QCoreApplication>
 
@@ -296,6 +297,19 @@ bool isPresetId(const QString& descriptorId)
         && plugins::PluginRegistry::instance().findPreset(descriptorId) != nullptr;
 }
 
+EffectInstance newClipEffect(
+    const Project& project, const ClipData& clip, const QString& descriptorId, quint64 id)
+{
+    EffectInstance fx = EffectRegistry::instance().createEffect(descriptorId, id);
+    if (fx.mask && !fx.mask->isPathShape()) {
+        const TimelineData& data = project.timeline()->data();
+        const QSizeF content = clipContentSize(&project, clip, QSizeF(data.width, data.height));
+        fx.mask->params.setBase(maskkeys::Width, std::max(1.0, content.width() * 0.5));
+        fx.mask->params.setBase(maskkeys::Height, std::max(1.0, content.height() * 0.5));
+    }
+    return fx;
+}
+
 int applyEffect(Project& project, const QVector<quint64>& clipIds, const QString& descriptorId)
 {
     if (isPresetId(descriptorId))
@@ -319,7 +333,7 @@ int applyEffect(Project& project, const QVector<quint64>& clipIds, const QString
     TimelineData& data = project.timeline()->mutableData();
     for (quint64 id : std::as_const(targets)) {
         if (ClipData* clip = editops::clipById(data, id))
-            clip->effects.append(registry.createEffect(descriptorId, data.allocateId()));
+            clip->effects.append(newClipEffect(project, *clip, descriptorId, data.allocateId()));
     }
     project.endEdit();
     return int(targets.size());

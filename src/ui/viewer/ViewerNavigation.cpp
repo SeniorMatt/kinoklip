@@ -5,6 +5,7 @@
 #include "ui/common/AppContext.h"
 #include "ui/viewer/ColorPickOverlay.h"
 #include "ui/viewer/GuideOverlay.h"
+#include "ui/viewer/EffectOverlay.h"
 #include "ui/viewer/MaskOverlay.h"
 #include "ui/viewer/MulticamOverlay.h"
 #include "ui/viewer/TransformOverlay.h"
@@ -177,6 +178,8 @@ void ViewerPanel::applyView(double zoom, QPointF pan)
         m_maskOverlay->refresh(); // handles follow the new picture rectangle
     if (m_transformOverlay)
         m_transformOverlay->refresh();
+    if (m_effectOverlay)
+        m_effectOverlay->refresh();
     if (m_colorPickOverlay)
         m_colorPickOverlay->update();
     if (m_multicamOverlay)

@@ -101,6 +101,12 @@ public:
     [[nodiscard]] quint64 activeMask() const { return m_activeMask; }
     /// Sets activeMask() (emits activeMaskChanged() when it changes).
     void setActiveMask(quint64 maskId);
+    /// The Transform or Feathered Crop effect being edited in the viewer (EffectInstance::id of
+    /// an effect of the current clip; 0 = none). Set by the Inspector's effect groups, which
+    /// show its handles; exclusive with activeMask() (a Mask effect's shape is a mask).
+    [[nodiscard]] quint64 activeEffect() const { return m_activeEffect; }
+    /// Sets activeEffect() (emits activeEffectChanged(); a non-zero id clears activeMask()).
+    void setActiveEffect(quint64 effectId);
 
     /// The parameter the timeline viewer's eyedropper writes (set by the Inspector's picker
     /// button, cleared after a pick or with Esc). Independent of the clip selection.
@@ -113,6 +119,8 @@ signals:
     void changed();
     /// activeMask() changed.
     void activeMaskChanged(quint64 maskId);
+    /// activeEffect() changed.
+    void activeEffectChanged(quint64 effectId);
     /// colorPicker() changed.
     void colorPickerChanged();
 
@@ -121,6 +129,7 @@ private:
     QVector<KeyframeRef> m_keyframes;
     std::optional<TransitionRef> m_transition;
     quint64 m_activeMask = 0;
+    quint64 m_activeEffect = 0;
     ColorPickTarget m_colorPicker;
 };
 
