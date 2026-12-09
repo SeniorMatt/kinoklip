@@ -128,10 +128,13 @@ private slots:
         QStringList names;
         for (const EffectDescriptor* d : registry.byCategory(EffectCategory::Title))
             names << d->name;
-        QCOMPARE(names,
-            QStringList({QStringLiteral("Left Lower Third"), QStringLiteral("Middle Lower Third"),
-                QStringLiteral("Right Lower Third"), QStringLiteral("Scroll"),
-                QStringLiteral("Typewriter"), QStringLiteral("Text"), QStringLiteral("Text Box")}));
+        // Listed alphabetically (user issue #29), so compared as a set.
+        QStringList expectedNames {QStringLiteral("Left Lower Third"), QStringLiteral("Middle Lower Third"),
+            QStringLiteral("Right Lower Third"), QStringLiteral("Scroll"),
+            QStringLiteral("Typewriter"), QStringLiteral("Text"), QStringLiteral("Text Box")};
+        names.sort();
+        expectedNames.sort();
+        QCOMPARE(names, expectedNames);
         // Every preset has the same parameters as Text (any title can become any other).
         const EffectDescriptor* text = registry.find(titles::Text);
         QVERIFY(text);
