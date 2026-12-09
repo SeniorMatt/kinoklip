@@ -215,9 +215,12 @@ QImage renderSvg(QIODevice* device, const QString& path)
     return image;
 }
 
-bool isSvgFormat(const QByteArray& format)
+/// SVG by the file name: QtSvg's renderer is linked in, whether or not Qt's SVG image plugin is
+/// installed (a build without it would hand the file to FFmpeg's librsvg at its own size).
+bool isSvgPath(const QString& path)
 {
-    return format == "svg" || format == "svgz";
+    const QString suffix = QFileInfo(path).suffix().toLower();
+    return suffix == QLatin1String("svg") || suffix == QLatin1String("svgz");
 }
 
 void raiseQtAllocationLimit()
@@ -239,10 +242,7 @@ bool readHeaderQt(const QString& path, ImageHeader& header)
     std::unique_ptr<QIODevice> device; // embedded media: the entry's bytes
     setImageReaderSource(reader, path, device);
     reader.setAutoTransform(true);
-    if (!reader.canRead()) {
-        return false;
-    }
-    if (isSvgFormat(reader.format())) {
+    if (isSvgPath(path)) {
         // Vector art: the size it will be drawn at (see svgRasterSize()), no pixels read.
         QSvgRenderer renderer;
         if (device)
@@ -252,10 +252,13 @@ bool readHeaderQt(const QString& path, ImageHeader& header)
             return false;
         header.valid = true;
         header.size = svgRasterSize(renderer.defaultSize());
-        header.format = QString::fromLatin1(reader.format());
+        header.format = QStringLiteral("svg");
         header.backend = ImageBackend::Qt;
         header.hasAlpha = true;
         return true;
+    }
+    if (!reader.canRead()) {
+        return false;
     }
     QSize size = reader.size();
     QImage::Format format = reader.imageFormat();
@@ -288,7 +291,7 @@ bool loadQt(const QString& path, LoadedImage& result)
     std::unique_ptr<QIODevice> device;
     setImageReaderSource(reader, path, device);
     reader.setAutoTransform(true); // EXIF orientation
-    if (reader.canRead() && isSvgFormat(reader.format())) {
+    if (isSvgPath(path)) {
         if (device)
             device->seek(0);
         QImage svg = renderSvg(device.get(), path);
