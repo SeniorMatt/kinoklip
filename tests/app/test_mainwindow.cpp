@@ -30,6 +30,7 @@
 #include <QHash>
 #include <QMenu>
 #include <QMenuBar>
+#include <QScreen>
 #include <QSettings>
 #include <QSplitter>
 #include <QStandardPaths>
@@ -946,15 +947,19 @@ private slots:
     {
         QSettings().clear();
         Fixture f;
-        f.window->resize(1500, 900);
+        // Sizes inside the screen: restoring a geometry clamps it to the screen (the CI screen is small).
+        const QSize avail = f.window->screen()->availableGeometry().size();
+        const int wide = qMin(1500, avail.width() - 40);
+        const int narrow = wide - 300;
+        f.window->resize(wide, qMin(900, avail.height() - 40));
         f.window->show();
         QVERIFY(QTest::qWaitForWindowExposed(f.window.get()));
         QVERIFY(f.window->saveLayoutPreset(QStringLiteral("Wide")));
         QVERIFY(!QSettings().value(QStringLiteral("layoutPresets/Wide/geometry")).toByteArray().isEmpty());
         // Loading it puts the window size back.
-        f.window->resize(1100, 700);
+        f.window->resize(narrow, 500);
         QVERIFY(f.window->loadLayoutPreset(QStringLiteral("Wide")));
-        QVERIFY2(f.window->width() >= 1400, qPrintable(QString::number(f.window->width())));
+        QVERIFY2(f.window->width() >= wide - 100, qPrintable(QString::number(f.window->width())));
         // Export, delete, import: the same preset is back and loads.
         QTemporaryDir dir;
         QVERIFY(dir.isValid());
@@ -965,9 +970,9 @@ private slots:
         QVERIFY(MainWindow::deleteLayoutPreset(QStringLiteral("Wide")));
         QCOMPARE(MainWindow::importLayoutPreset(path, &error), QStringLiteral("Wide"));
         QCOMPARE(MainWindow::layoutPresetNames(), QStringList {QStringLiteral("Wide")});
-        f.window->resize(1100, 700);
+        f.window->resize(narrow, 500);
         QVERIFY(f.window->loadLayoutPreset(QStringLiteral("Wide")));
-        QVERIFY(f.window->width() >= 1400);
+        QVERIFY(f.window->width() >= wide - 100);
         // A file that is not a layout preset is refused and changes nothing.
         QFile bad(dir.filePath(QStringLiteral("bad.kklayout")));
         QVERIFY(bad.open(QIODevice::WriteOnly));
