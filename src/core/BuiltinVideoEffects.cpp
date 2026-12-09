@@ -228,13 +228,31 @@ void EffectRegistry::registerVideoEffects()
             number(k::Amount, tr("Amount"), 0, 100, 100, 1, kPercent),
         }));
     add(effect(fxid::Stroke, tr("Stroke"), g::Stylize,
-        tr("A colored border around the clip's shape (titles, keyed or scaled-down clips)"),
+        tr("A colored border around the clip's shape (titles, keyed or scaled-down clips), round at any width; optional gradient colors and animated noise on its edge for fire-like looks"),
         {
             number(k::Width, tr("Width"), 0, 100, 4, 0.5, kPx),
             color(k::Color, tr("Color"), QColor(Qt::white)),
             choice(k::Position, tr("Position"), {fxchoice::Outside, fxchoice::Inside},
                 {tr("Outside"), tr("Inside")}, fxchoice::Outside),
             number(k::Opacity, tr("Opacity"), 0, 100, 100, 1, kPercent),
+            choice(k::StrokeColorMode, tr("Color Mode"),
+                {fxchoice::StrokeSolid, fxchoice::StrokeGradient}, {tr("Solid"), tr("Gradient")},
+                fxchoice::StrokeSolid),
+            choice(k::StrokeGradientDirection, tr("Gradient Direction"),
+                {fxchoice::StrokeAcross, fxchoice::StrokeAlong, fxchoice::StrokeLinear},
+                {tr("Across the width"), tr("Along the stroke"), tr("Linear")},
+                fxchoice::StrokeAcross),
+            number(k::StrokeGradientAngle, tr("Gradient Angle"), -180, 180, 90, 1, kDegrees),
+            number(k::StrokeGradientOffset, tr("Gradient Offset"), -200, 200, 0, 1, kPercent),
+            integer(k::StrokeStops, tr("Gradient Colors"), 2, 4, 3),
+            color(k::StrokeColor2, tr("Color 2"), QColor(255, 170, 0)),
+            color(k::StrokeColor3, tr("Color 3"), QColor(230, 40, 0)),
+            color(k::StrokeColor4, tr("Color 4"), QColor(60, 0, 0)),
+            number(k::StrokeNoiseAmount, tr("Noise Amount"), 0, 100, 0, 0.5, kPercent),
+            number(k::StrokeNoiseSize, tr("Noise Size"), 2, 500, 40, 1, kPx),
+            number(k::StrokeNoiseSpeed, tr("Noise Speed"), 0, 20, 1, 0.1),
+            integer(k::StrokeNoiseDetail, tr("Noise Detail"), 1, 4, 2),
+            integer(k::StrokeNoiseSeed, tr("Noise Seed"), 0, 1000, 0),
         }));
 
     // ---- Distort ----

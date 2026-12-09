@@ -74,9 +74,29 @@ inline QString dctlColor(int i)
 {
     return QStringLiteral("dctlC%1").arg(i);
 }
+// Stroke: colour mode, gradient and edge noise (issue 47)
+inline const QString StrokeColorMode = QStringLiteral("strokeColorMode");
+inline const QString StrokeGradientDirection = QStringLiteral("strokeGradientDirection");
+inline const QString StrokeGradientAngle = QStringLiteral("strokeGradientAngle");
+inline const QString StrokeGradientOffset = QStringLiteral("strokeGradientOffset");
+inline const QString StrokeStops = QStringLiteral("strokeStops");
+inline const QString StrokeColor2 = QStringLiteral("strokeColor2");
+inline const QString StrokeColor3 = QStringLiteral("strokeColor3");
+inline const QString StrokeColor4 = QStringLiteral("strokeColor4");
+inline const QString StrokeNoiseAmount = QStringLiteral("strokeNoiseAmount");
+inline const QString StrokeNoiseSize = QStringLiteral("strokeNoiseSize");
+inline const QString StrokeNoiseSpeed = QStringLiteral("strokeNoiseSpeed");
+inline const QString StrokeNoiseDetail = QStringLiteral("strokeNoiseDetail");
+inline const QString StrokeNoiseSeed = QStringLiteral("strokeNoiseSeed");
 } // namespace fxkeys
 
 namespace fxchoice {
+// Stroke colour mode and gradient direction
+inline const QString StrokeSolid = QStringLiteral("solid");
+inline const QString StrokeGradient = QStringLiteral("gradient");
+inline const QString StrokeAcross = QStringLiteral("across");
+inline const QString StrokeAlong = QStringLiteral("along");
+inline const QString StrokeLinear = QStringLiteral("linear");
 // Tone mapping
 inline const QString ToneNone = QStringLiteral("none");
 inline const QString ToneSimple = QStringLiteral("simple");

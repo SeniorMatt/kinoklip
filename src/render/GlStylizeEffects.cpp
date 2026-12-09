@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // GlStylizeEffects — Glow, Film Grain, Chromatic Aberration, Edge Detect, Emboss and Stroke
 // on the GPU. Costs: glow = 2 passes + a Gaussian blur (bounded, see GlKit); stroke = the
-// separable morphology (2 × width taps per pixel) + 1 pass; the others are one pass.
+// exact distance field (2 passes of up to width taps per pixel) + 1 pass; the others are one pass.
 #include "core/VideoEffectKeys.h"
 #include "render/GlEffectBase.h"
 
@@ -372,40 +372,208 @@ private:
 
 // ---- stroke ----
 
+// A round stroke from an exact Euclidean distance field (two separable passes, each window
+// bounded by the largest stroke radius), instead of the square structuring element the first
+// version used (it turned a circle into a rounded square, issue 47). Pass 1 finds, per row, the
+// nearest seed pixel left or right (dx); pass 2 searches the column for the best (dx, dy) and
+// stores (dx, dy, distance). The last pass draws the stroke: radius moved by edge noise, solid
+// or gradient colour.
+const char* const kStrokeRowFragment = R"(
+uniform sampler2D uTex;
+uniform vec2 uStep;   // one pixel along x
+uniform int uRadius;  // window, pixels
+uniform int uInside;  // 1: seeds are the transparent pixels
+void main()
+{
+    float found = 30000.0;
+    for (int i = 0; i <= uRadius; ++i) {
+        float ap = texture(uTex, vUv + uStep * float(i)).a;
+        float am = texture(uTex, vUv - uStep * float(i)).a;
+        // How much of the pixel belongs to the seed set; the pixel's coverage places the edge
+        // inside it, so the distance is sub-pixel and the stroke's edge is smooth.
+        float sp = uInside == 1 ? 1.0 - ap : ap;
+        float sm = uInside == 1 ? 1.0 - am : am;
+        if (sp >= 0.5 || sm >= 0.5) {
+            float dp = sp >= 0.5 ? max(float(i) + 0.5 - sp, 0.0) : 30000.0;
+            float dm = sm >= 0.5 ? max(float(i) + 0.5 - sm, 0.0) : 30000.0;
+            found = dp <= dm ? dp : -dm;
+            break;
+        }
+    }
+    fragColor = vec4(found, 0.0, 0.0, 0.0);
+}
+)";
+
+const char* const kStrokeColumnFragment = R"(
+uniform sampler2D uTex;   // pass 1
+uniform vec2 uStep;       // one pixel along y
+uniform int uRadius;
+void main()
+{
+    float best = 1.0e9;
+    float bdx = 30000.0;
+    float bdy = 0.0;
+    for (int j = 0; j <= uRadius; ++j) {
+        if (float(j * j) >= best)
+            break;
+        for (int s = 0; s < 2; ++s) {
+            if (j == 0 && s == 1)
+                break;
+            float dy = s == 0 ? float(j) : -float(j);
+            float dx = texture(uTex, vUv + uStep * dy).r;
+            float d2 = dx * dx + dy * dy;
+            if (d2 < best) {
+                best = d2;
+                bdx = dx;
+                bdy = dy;
+            }
+        }
+    }
+    fragColor = vec4(bdx, bdy, best >= 1.0e8 ? 30000.0 : sqrt(best), 0.0);
+}
+)";
+
+const char* const kStrokeFragment = R"(
+uniform sampler2D uTex;
+uniform sampler2D uSecond;   // (dx, dy, distance) to the nearest seed
+uniform vec4 uColor;         // straight colour, opacity in .a
+uniform int uInside;
+uniform float uRadius;       // stroke width, layer pixels
+uniform int uGradient;       // 0 solid, 1 gradient
+uniform int uDirection;      // 0 across, 1 along, 2 linear
+uniform vec3 uRamp[4];
+uniform int uStops;
+uniform float uOffset;
+uniform vec2 uLinear;        // direction (layer px, y down)
+uniform vec4 uBox;           // content centre xy, half extent xy (layer px)
+uniform float uNoiseAmount;  // 0..1
+uniform float uNoiseCell;
+uniform float uTime;         // seconds x speed
+uniform int uDetail;
+uniform float uSeed;
+
+float hash31(vec3 p)
+{
+    p = fract(p * 0.1031 + uSeed * 0.0137);
+    p += dot(p, p.zyx + 31.32);
+    return fract((p.x + p.y) * p.z);
+}
+float vnoise(vec3 p)
+{
+    vec3 i = floor(p);
+    vec3 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    float a = mix(mix(hash31(i), hash31(i + vec3(1, 0, 0)), f.x),
+        mix(hash31(i + vec3(0, 1, 0)), hash31(i + vec3(1, 1, 0)), f.x), f.y);
+    float b = mix(mix(hash31(i + vec3(0, 0, 1)), hash31(i + vec3(1, 0, 1)), f.x),
+        mix(hash31(i + vec3(0, 1, 1)), hash31(i + vec3(1, 1, 1)), f.x), f.y);
+    return mix(a, b, f.z);
+}
+// Fractal value noise in 0..1; the field rises with time (flames) and morphs.
+float edgeNoise(vec2 px)
+{
+    vec3 p = vec3(px / uNoiseCell, uTime * 0.5);
+    p.y += uTime;
+    float sum = 0.0, amp = 0.5, norm = 0.0;
+    for (int o = 0; o < 4; ++o) {
+        if (o >= uDetail)
+            break;
+        sum += amp * vnoise(p);
+        norm += amp;
+        p = p * 2.0 + vec3(17.0, 3.0, 5.0);
+        amp *= 0.5;
+    }
+    return sum / norm;
+}
+vec3 ramp(float t)
+{
+    float f = clamp(t, 0.0, 1.0) * float(uStops - 1);
+    int i = min(int(floor(f)), uStops - 2);
+    return mix(uRamp[i], uRamp[i + 1], f - float(i));
+}
+void main()
+{
+    vec4 s = texture(uTex, vUv);
+    vec4 q = texture(uSecond, vUv);
+    vec2 px = gl_FragCoord.xy;
+    float n = uNoiseAmount > 0.0 ? edgeNoise(px) : 0.5;
+    float r = max(uRadius * (1.0 + uNoiseAmount * (2.0 * n - 1.0)), 0.0);
+    float cov = clamp(r + 0.5 - q.b, 0.0, 1.0);
+    vec3 rgb = uColor.rgb;
+    if (uGradient == 1) {
+        float t;
+        if (uDirection == 0) {
+            t = q.b / max(r, 1.0e-3);
+        } else if (uDirection == 1) {
+            vec2 e = px + q.rg - uBox.xy;
+            float a = atan(e.y, e.x) / 6.2831853 + 0.5;
+            t = abs(2.0 * fract(a + uOffset) - 1.0);
+        } else {
+            t = 0.5 + dot(px - uBox.xy, uLinear) / max(2.0 * dot(uBox.zw, abs(uLinear)), 1.0);
+        }
+        if (uDirection != 1)
+            t += uOffset;
+        rgb = ramp(t);
+    }
+    float k = cov * uColor.a;
+    if (uInside == 1) {
+        float band = s.a * k;
+        fragColor = vec4(rgb * band, band) + s * (1.0 - band);
+    } else {
+        fragColor = s + vec4(rgb * k, k) * (1.0 - s.a);
+    }
+}
+)";
+
 class Stroke final : public PassEffect
 {
 public:
     bool initialize(GlKit& kit, QString* why) override
     {
-        if (!build(kit, "stroke", R"(
-uniform sampler2D uTex;
-uniform sampler2D uSecond; // dilated (outside) or eroded (inside) layer: alpha used
-uniform vec4 uColor;       // straight colour, opacity in .a
-uniform int uInside;
-void main()
-{
-    vec4 s = texture(uTex, vUv);
-    float m = texture(uSecond, vUv).a;
-    if (uInside == 1) {
-        float band = clamp(s.a - m, 0.0, 1.0) * uColor.a;
-        fragColor = vec4(uColor.rgb * band, band) + s * (1.0 - band);
-    } else {
-        float k = m * uColor.a;
-        fragColor = s + vec4(uColor.rgb * k, k) * (1.0 - s.a);
-    }
-}
-)",
-                why))
+        if (!build(kit, "stroke", kStrokeFragment, why))
             return false;
+        GlFunctions* gl = kit.gl();
+        if (!m_rows.build(gl, "stroke_rows", kStrokeRowFragment, why)
+            || !m_cols.build(gl, "stroke_cols", kStrokeColumnFragment, why))
+            return false;
+        for (GlProgram* pr : {&m_rows, &m_cols}) {
+            gl->glUseProgram(pr->id);
+            gl->glUniform1i(pr->uniform(gl, "uTex"), 0);
+        }
+        gl->glUseProgram(0);
+        m_rowStep = m_rows.uniform(gl, "uStep");
+        m_rowRadius = m_rows.uniform(gl, "uRadius");
+        m_rowInside = m_rows.uniform(gl, "uInside");
+        m_colStep = m_cols.uniform(gl, "uStep");
+        m_colRadius = m_cols.uniform(gl, "uRadius");
         m_color = uniform(kit, "uColor");
         m_inside = uniform(kit, "uInside");
+        m_radius = uniform(kit, "uRadius");
+        m_gradient = uniform(kit, "uGradient");
+        m_direction = uniform(kit, "uDirection");
+        m_ramp = uniform(kit, "uRamp");
+        m_stops = uniform(kit, "uStops");
+        m_offset = uniform(kit, "uOffset");
+        m_linear = uniform(kit, "uLinear");
+        m_box = uniform(kit, "uBox");
+        m_noiseAmount = uniform(kit, "uNoiseAmount");
+        m_noiseCell = uniform(kit, "uNoiseCell");
+        m_time = uniform(kit, "uTime");
+        m_detail = uniform(kit, "uDetail");
+        m_seed = uniform(kit, "uSeed");
         return true;
+    }
+    void destroy(GlKit& kit) override
+    {
+        PassEffect::destroy(kit);
+        m_rows.destroy(kit.gl());
+        m_cols.destroy(kit.gl());
     }
     double paddingPx(const ParamSet& p, int64_t f) const override
     {
-        // Outside: room for the stroke. Inside: one transparent pixel so the erosion sees the
-        // edge of a full-frame clip.
-        return inside(p) ? 1.0 : val(p, k::Width, f, 4) + 1.0;
+        // Outside: room for the stroke (and the noise pushing its edge out). Inside: one
+        // transparent pixel so the distance sees the edge of a full-frame clip.
+        return inside(p) ? 1.0 : maxRadius(p, f) + 1.0;
     }
     bool isIdentity(const ParamSet& p, int64_t f) const override
     {
@@ -414,17 +582,70 @@ void main()
     PooledTarget apply(GlKit& kit, const EffectInput& in) override
     {
         const ParamSet& p = *in.params;
+        const int64_t f = in.localFrame;
         const bool in_ = inside(p);
-        const double width = val(p, k::Width, in.localFrame, 4) * in.scale;
-        PooledTarget grown = kit.morphology(*in.layer, width, !in_);
-        if (!grown)
-            return {};
+        GlFunctions* gl = kit.gl();
+        const double width = val(p, k::Width, f, 4) * in.scale;
+        const int window = int(std::ceil(maxRadius(p, f) * in.scale)) + 1;
+        const QSize size = in.layer->size;
+
+        PooledTarget rows = kit.acquire(size);
+        kit.bindTarget(*rows);
+        kit.setBlendOver(false);
+        gl->glUseProgram(m_rows.id);
+        kit.setFullscreen(m_rows);
+        gl->glUniform2f(m_rowStep, 1.0f / float(size.width()), 0.0f);
+        gl->glUniform1i(m_rowRadius, window);
+        gl->glUniform1i(m_rowInside, in_ ? 1 : 0);
+        kit.bindTexture(0, in.layer->texture);
+        kit.drawQuad();
+
+        PooledTarget field = kit.acquire(size);
+        kit.bindTarget(*field);
+        kit.setBlendOver(false);
+        gl->glUseProgram(m_cols.id);
+        kit.setFullscreen(m_cols);
+        gl->glUniform2f(m_colStep, 0.0f, 1.0f / float(size.height()));
+        gl->glUniform1i(m_colRadius, window);
+        kit.bindTexture(0, rows->texture);
+        kit.drawQuad();
+
         const fxmath::Rgb c = colorParam(p, k::Color, {1.f, 1.f, 1.f});
         PooledTarget out = begin(kit, *in.layer);
-        kit.gl()->glUniform4f(m_color, c.r, c.g, c.b,
-            float(std::clamp(val(p, k::Opacity, in.localFrame, 100) / 100.0, 0.0, 1.0)));
-        kit.gl()->glUniform1i(m_inside, in_ ? 1 : 0);
-        draw(kit, *in.layer, grown->texture);
+        gl->glUniform4f(m_color, c.r, c.g, c.b,
+            float(std::clamp(val(p, k::Opacity, f, 100) / 100.0, 0.0, 1.0)));
+        gl->glUniform1i(m_inside, in_ ? 1 : 0);
+        gl->glUniform1f(m_radius, float(width));
+        const bool gradient
+            = choiceParam(p, k::StrokeColorMode, fxchoice::StrokeSolid) == fxchoice::StrokeGradient;
+        gl->glUniform1i(m_gradient, gradient ? 1 : 0);
+        const QString dir = choiceParam(p, k::StrokeGradientDirection, fxchoice::StrokeAcross);
+        gl->glUniform1i(m_direction,
+            dir == fxchoice::StrokeAlong ? 1 : dir == fxchoice::StrokeLinear ? 2 : 0);
+        const fxmath::Rgb ramp[4] = {c, colorParam(p, k::StrokeColor2, {1.f, 0.67f, 0.f}),
+            colorParam(p, k::StrokeColor3, {0.9f, 0.16f, 0.f}),
+            colorParam(p, k::StrokeColor4, {0.24f, 0.f, 0.f})};
+        float rampData[12];
+        for (int i = 0; i < 4; ++i) {
+            rampData[i * 3] = ramp[i].r;
+            rampData[i * 3 + 1] = ramp[i].g;
+            rampData[i * 3 + 2] = ramp[i].b;
+        }
+        gl->glUniform3fv(m_ramp, 4, rampData);
+        gl->glUniform1i(m_stops, std::clamp(int(val(p, k::StrokeStops, f, 3)), 2, 4));
+        gl->glUniform1f(m_offset, float(val(p, k::StrokeGradientOffset, f, 0) / 100.0));
+        const double a = val(p, k::StrokeGradientAngle, f, 90) * std::numbers::pi / 180.0;
+        gl->glUniform2f(m_linear, float(std::cos(a)), float(-std::sin(a)));
+        gl->glUniform4f(m_box, float(size.width() * 0.5), float(size.height() * 0.5),
+            float(size.width() * 0.5 - in.paddingPx), float(size.height() * 0.5 - in.paddingPx));
+        gl->glUniform1f(m_noiseAmount, float(noiseAmount(p, f)));
+        gl->glUniform1f(m_noiseCell,
+            float(std::max(1.0, val(p, k::StrokeNoiseSize, f, 40) * in.scale)));
+        gl->glUniform1f(m_time,
+            float(double(f) / std::max(1.0, in.fps) * val(p, k::StrokeNoiseSpeed, f, 1)));
+        gl->glUniform1i(m_detail, std::clamp(int(val(p, k::StrokeNoiseDetail, f, 2)), 1, 4));
+        gl->glUniform1f(m_seed, float(val(p, k::StrokeNoiseSeed, f, 0)));
+        draw(kit, *in.layer, field->texture);
         return out;
     }
 
@@ -433,7 +654,20 @@ private:
     {
         return choiceParam(p, k::Position, fxchoice::Outside) == fxchoice::Inside;
     }
-    GLint m_color = -1, m_inside = -1;
+    static double noiseAmount(const ParamSet& p, int64_t f)
+    {
+        return std::clamp(val(p, k::StrokeNoiseAmount, f, 0) / 100.0, 0.0, 1.0);
+    }
+    /// Largest radius the noise can give the stroke (timeline pixels).
+    static double maxRadius(const ParamSet& p, int64_t f)
+    {
+        return val(p, k::Width, f, 4) * (1.0 + noiseAmount(p, f));
+    }
+    GlProgram m_rows, m_cols;
+    GLint m_rowStep = -1, m_rowRadius = -1, m_rowInside = -1, m_colStep = -1, m_colRadius = -1;
+    GLint m_color = -1, m_inside = -1, m_radius = -1, m_gradient = -1, m_direction = -1,
+          m_ramp = -1, m_stops = -1, m_offset = -1, m_linear = -1, m_box = -1,
+          m_noiseAmount = -1, m_noiseCell = -1, m_time = -1, m_detail = -1, m_seed = -1;
 };
 
 const GlEffectFactory kStylizeTable[] = {

@@ -7744,10 +7744,6 @@ Thank you for watching</source>
         <translation>摄像机取景器：闪烁的录制点、走动的时间码、电池、变焦和存储卡读数、对焦框和角标</translation>
     </message>
     <message>
-        <source>A colored border around the clip&apos;s shape (titles, keyed or scaled-down clips)</source>
-        <translation>围绕片段形状的彩色边框（标题、键控片段或缩小后的片段）</translation>
-    </message>
-    <message>
         <source>A drawn lens flare: glow, streaks, a halo ring and ghosts along the lens axis</source>
         <translation>绘制的镜头光晕：辉光、光条、光环以及沿镜头轴线的鬼影</translation>
     </message>
@@ -10442,6 +10438,70 @@ Thank you for watching</source>
     <message>
         <source>iChannel%1 Picture</source>
         <translation>iChannel%1 图片</translation>
+    </message>
+    <message>
+        <source>Color Mode</source>
+        <translation>颜色模式</translation>
+    </message>
+    <message>
+        <source>Solid</source>
+        <translation>纯色</translation>
+    </message>
+    <message>
+        <source>Gradient</source>
+        <translation>渐变</translation>
+    </message>
+    <message>
+        <source>Gradient Direction</source>
+        <translation>渐变方向</translation>
+    </message>
+    <message>
+        <source>Across the width</source>
+        <translation>沿宽度方向</translation>
+    </message>
+    <message>
+        <source>Along the stroke</source>
+        <translation>沿描边方向</translation>
+    </message>
+    <message>
+        <source>Gradient Angle</source>
+        <translation>渐变角度</translation>
+    </message>
+    <message>
+        <source>Gradient Offset</source>
+        <translation>渐变偏移</translation>
+    </message>
+    <message>
+        <source>Gradient Colors</source>
+        <translation>渐变颜色数</translation>
+    </message>
+    <message>
+        <source>Color 4</source>
+        <translation>颜色 4</translation>
+    </message>
+    <message>
+        <source>Noise Amount</source>
+        <translation>噪点强度</translation>
+    </message>
+    <message>
+        <source>Noise Size</source>
+        <translation>噪点大小</translation>
+    </message>
+    <message>
+        <source>Noise Speed</source>
+        <translation>噪点速度</translation>
+    </message>
+    <message>
+        <source>Noise Detail</source>
+        <translation>噪点细节</translation>
+    </message>
+    <message>
+        <source>Noise Seed</source>
+        <translation>噪点种子</translation>
+    </message>
+    <message>
+        <source>A colored border around the clip's shape (titles, keyed or scaled-down clips), round at any width; optional gradient colors and animated noise on its edge for fire-like looks</source>
+        <translation>沿剪辑形状绘制的彩色边框（字幕、抠像或缩小的剪辑），任意宽度下都是圆角；可选渐变颜色和边缘上的动画噪点，做出火焰般的效果</translation>
     </message>
 </context>
 <context>

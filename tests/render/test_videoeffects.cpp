@@ -146,6 +146,44 @@ class TestVideoEffects : public QObject
 
     bool gpuReady() const { return m_gpu && m_gpu->isGpu(); }
 
+    struct StrokeScene
+    {
+        TimelineData tl;
+        QImage plain;
+        QVector<QPoint> shape; ///< pixels of the letter (grey > 128 without the stroke)
+    };
+
+    StrokeScene strokeScene()
+    {
+        StrokeScene sc;
+        sc.tl = emptyTimeline(320, 180);
+        addClip(sc.tl, TrackType::Video, 0, solidClip(sc.tl, Qt::black, 0, 10));
+        addClip(sc.tl, TrackType::Video, 1, titleClip(sc.tl, QStringLiteral("I"), 0, 10, 120));
+        sc.plain = render(*m_gpu, sc.tl);
+        for (int y = 0; y < sc.plain.height(); ++y)
+            for (int x = 0; x < sc.plain.width(); ++x)
+                if (qGray(sc.plain.pixel(x, y)) > 128)
+                    sc.shape.append(QPoint(x, y));
+        return sc;
+    }
+
+    QImage withStroke(const StrokeScene& sc, EffectInstance e, int64_t frame = 0)
+    {
+        TimelineData t = sc.tl;
+        t.videoTracks[1].clips[0].effects.append(e);
+        return render(*m_gpu, t, frame);
+    }
+
+    static double distanceToShape(const StrokeScene& sc, int x, int y)
+    {
+        double best = 1e9;
+        for (const QPoint& q : sc.shape)
+            best = std::min(best, std::hypot(double(q.x() - x), double(q.y() - y)));
+        return best;
+    }
+
+    static bool isRed(QRgb c) { return qRed(c) > 180 && qGreen(c) < 90 && qBlue(c) < 90; }
+
 private slots:
     void initTestCase()
     {
@@ -801,6 +839,166 @@ private slots:
         };
         QVERIFY(near(flatWith(effect(flat, fxid::Emboss)), 128, 128, 128, 255, 2));
         QVERIFY(near(flatWith(effect(flat, fxid::EdgeDetect)), 0, 0, 0, 255, 2));
+    }
+
+    // ---- Stroke: round at any width, gradient colours, edge noise (issue 47) ----
+
+    void strokeIsRoundNotSquare()
+    {
+        if (!gpuReady())
+            QSKIP("no OpenGL");
+        StrokeScene sc = strokeScene();
+        QVERIFY(sc.shape.size() > 200);
+        const double width = 12.0;
+        const QImage out = withStroke(
+            sc, effect(sc.tl, fxid::Stroke, {{k::Width, width}}, {{k::Color, QColor(Qt::red)}}));
+        int checked = 0;
+        for (int y = 0; y < out.height(); ++y) {
+            for (int x = 0; x < out.width(); ++x) {
+                const double d = distanceToShape(sc, x, y);
+                if (d >= 2.0 && d <= width - 1.0) {
+                    QVERIFY2(isRed(out.pixel(x, y)), qPrintable(QStringLiteral("inside %1,%2 d=%3")
+                        .arg(x).arg(y).arg(d)));
+                    ++checked;
+                } else if (d >= width + 1.5) {
+                    // A square dilation would colour the corners up to width * sqrt(2).
+                    QVERIFY2(!isRed(out.pixel(x, y)), qPrintable(QStringLiteral("outside %1,%2 d=%3")
+                        .arg(x).arg(y).arg(d)));
+                }
+            }
+        }
+        QVERIFY(checked > 500);
+    }
+
+    void strokeDefaultsKeepTheOldLook()
+    {
+        if (!gpuReady())
+            QSKIP("no OpenGL");
+        StrokeScene sc = strokeScene();
+        const QImage base = withStroke(sc,
+            effect(sc.tl, fxid::Stroke, {{k::Width, 8.0}}, {{k::Color, QColor(Qt::red)}}));
+        // The new controls do nothing while the mode is Solid and the noise amount is 0.
+        const QImage tuned = withStroke(sc,
+            effect(sc.tl, fxid::Stroke,
+                {{k::Width, 8.0}, {k::StrokeGradientAngle, 30.0}, {k::StrokeGradientOffset, 40.0},
+                    {k::StrokeStops, 4.0}, {k::StrokeNoiseSize, 7.0}, {k::StrokeNoiseSpeed, 9.0},
+                    {k::StrokeNoiseDetail, 4.0}, {k::StrokeNoiseSeed, 77.0}},
+                {{k::Color, QColor(Qt::red)}, {k::StrokeColor2, QColor(Qt::blue)},
+                    {k::StrokeGradientDirection, fxchoice::StrokeLinear}}));
+        QCOMPARE(tuned, base);
+        // A project saved before the options existed has none of the keys: same picture.
+        EffectInstance old
+            = effect(sc.tl, fxid::Stroke, {{k::Width, 8.0}}, {{k::Color, QColor(Qt::red)}});
+        for (const ParamDescriptor& d : EffectRegistry::instance().find(fxid::Stroke)->params) {
+            if (d.key.startsWith(QLatin1String("stroke"))) {
+                old.params.values.remove(d.key);
+                old.params.statics.remove(d.key);
+            }
+        }
+        QCOMPARE(withStroke(sc, old), base);
+    }
+
+    void strokeGradient()
+    {
+        if (!gpuReady())
+            QSKIP("no OpenGL");
+        StrokeScene sc = strokeScene();
+        int edge = -1;
+        for (int x = 319; x > 0 && edge < 0; --x)
+            if (qGray(sc.plain.pixel(x, 90)) > 128)
+                edge = x;
+        QVERIFY(edge > 160 && edge + 24 < 320);
+        auto gradient = [&](const QString& dir, double angle) {
+            return withStroke(sc,
+                effect(sc.tl, fxid::Stroke,
+                    {{k::Width, 20.0}, {k::StrokeStops, 2.0}, {k::StrokeGradientAngle, angle}},
+                    {{k::Color, QColor(Qt::red)}, {k::StrokeColor2, QColor(Qt::blue)},
+                        {k::StrokeColorMode, fxchoice::StrokeGradient},
+                        {k::StrokeGradientDirection, dir}}));
+        };
+        // Across the width: red at the picture, blue at the outer edge.
+        const QImage across = gradient(fxchoice::StrokeAcross, 90);
+        QVERIFY2(qRed(across.pixel(edge + 2, 90)) > 190 && qBlue(across.pixel(edge + 2, 90)) < 70,
+            describe(px(across, edge + 2, 90)));
+        QVERIFY2(qBlue(across.pixel(edge + 19, 90)) > 190 && qRed(across.pixel(edge + 19, 90)) < 70,
+            describe(px(across, edge + 19, 90)));
+        // Linear: the colour follows the position along the angle, not the distance.
+        const QImage linear = gradient(fxchoice::StrokeLinear, 0);
+        QVERIFY(linear != across);
+        QVERIFY(qBlue(linear.pixel(edge + 2, 90)) > qRed(linear.pixel(edge + 2, 90)));
+        // Along the stroke: the colour changes around the outline.
+        const QImage along = gradient(fxchoice::StrokeAlong, 90);
+        QVERIFY(along != across);
+        QVERIFY(along.pixel(edge + 5, 90) != along.pixel(sc.shape.first().x(), sc.shape.first().y() - 5));
+    }
+
+    void strokeNoise()
+    {
+        if (!gpuReady())
+            QSKIP("no OpenGL");
+        StrokeScene sc = strokeScene();
+        const double width = 10.0;
+        auto noisy = [&](double amount, double speed, int64_t frame) {
+            return withStroke(sc,
+                effect(sc.tl, fxid::Stroke,
+                    {{k::Width, width}, {k::StrokeNoiseAmount, amount},
+                        {k::StrokeNoiseSize, 12.0}, {k::StrokeNoiseSpeed, speed}},
+                    {{k::Color, QColor(Qt::red)}}),
+                frame);
+        };
+        const QImage flat = noisy(0, 1, 0);
+        const QImage rough = noisy(80, 1, 0);
+        QVERIFY(rough != flat);
+        // The edge may move out to width * (1 + amount) and no further.
+        int reached = 0;
+        for (int y = 0; y < rough.height(); ++y) {
+            for (int x = 0; x < rough.width(); ++x) {
+                const double d = distanceToShape(sc, x, y);
+                if (isRed(rough.pixel(x, y)))
+                    reached = std::max(reached, int(d));
+                if (d >= width * 1.8 + 1.5)
+                    QVERIFY(!isRed(rough.pixel(x, y)));
+            }
+        }
+        QVERIFY2(reached > int(width) + 1, qPrintable(QString::number(reached)));
+        // Animated over time; a speed of 0 holds still.
+        QVERIFY(noisy(80, 2, 6) != rough);
+        QCOMPARE(noisy(80, 0, 6), noisy(80, 0, 0));
+    }
+
+    void strokeOptionsRoundTrip()
+    {
+        Project project;
+        TimelineData& tl = project.timeline()->mutableData();
+        tl = emptyTimeline();
+        ClipData clip = solidClip(tl, Qt::green, 0, 50);
+        EffectInstance e = effect(tl, fxid::Stroke,
+            {{k::Width, 14.0}, {k::StrokeGradientAngle, 33.0}, {k::StrokeGradientOffset, 25.0},
+                {k::StrokeStops, 4.0}, {k::StrokeNoiseAmount, 55.0}, {k::StrokeNoiseSize, 21.0},
+                {k::StrokeNoiseSpeed, 2.5}, {k::StrokeNoiseDetail, 3.0}, {k::StrokeNoiseSeed, 9.0}},
+            {{k::StrokeColorMode, fxchoice::StrokeGradient},
+                {k::StrokeGradientDirection, fxchoice::StrokeAlong},
+                {k::StrokeColor2, QColor(1, 2, 3)}, {k::StrokeColor3, QColor(4, 5, 6)},
+                {k::StrokeColor4, QColor(7, 8, 9)}});
+        e.params.values[k::StrokeNoiseAmount].setKey(0, 10.0);
+        e.params.values[k::StrokeNoiseAmount].setKey(20, 90.0);
+        clip.effects.append(e);
+        addClip(tl, TrackType::Video, 0, clip);
+        project.timeline()->notifyChanged();
+        const QString path = m_dir.filePath(QStringLiteral("stroke.kinoklip"));
+        QString error;
+        QVERIFY2(project.save(path, &error), qPrintable(error));
+        Project loaded;
+        QVERIFY2(loaded.load(path, &error), qPrintable(error));
+        const EffectInstance& back = loaded.timeline()->data().videoTracks[0].clips[0].effects[0];
+        QCOMPARE(back.params.statics.value(k::StrokeColorMode).toString(), fxchoice::StrokeGradient);
+        QCOMPARE(back.params.statics.value(k::StrokeGradientDirection).toString(),
+            fxchoice::StrokeAlong);
+        QCOMPARE(back.params.statics.value(k::StrokeColor3).value<QColor>(), QColor(4, 5, 6));
+        for (const QString& key : e.params.values.keys())
+            QCOMPARE(back.params.value(key, 10, -1), e.params.value(key, 10, -1));
+        QVERIFY(back.params.values.value(k::StrokeNoiseAmount).isAnimated());
+        QCOMPARE(back.params.value(k::StrokeStops, 0, -1), 4.0);
     }
 
     void filmGrain()

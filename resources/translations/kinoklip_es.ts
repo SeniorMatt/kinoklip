@@ -7600,10 +7600,6 @@ Gracias por ver</translation>
         <translation>Un visor de videocámara: un punto de grabación parpadeante, un código de tiempo en marcha, lecturas de batería, zoom y tarjeta, un marco de enfoque y marcas de esquina</translation>
     </message>
     <message>
-        <source>A colored border around the clip&apos;s shape (titles, keyed or scaled-down clips)</source>
-        <translation>Un borde de color alrededor de la forma del clip (títulos, clips con clave o reducidos)</translation>
-    </message>
-    <message>
         <source>A drawn lens flare: glow, streaks, a halo ring and ghosts along the lens axis</source>
         <translation>Un destello de lente dibujado: brillo, rayos, un anillo de halo y reflejos a lo largo del eje de la lente</translation>
     </message>
@@ -10450,6 +10446,70 @@ Gracias por ver</translation>
     <message>
         <source>iChannel%1 Picture</source>
         <translation>Imagen de iChannel%1</translation>
+    </message>
+    <message>
+        <source>Color Mode</source>
+        <translation>Modo de color</translation>
+    </message>
+    <message>
+        <source>Solid</source>
+        <translation>Sólido</translation>
+    </message>
+    <message>
+        <source>Gradient</source>
+        <translation>Degradado</translation>
+    </message>
+    <message>
+        <source>Gradient Direction</source>
+        <translation>Dirección del degradado</translation>
+    </message>
+    <message>
+        <source>Across the width</source>
+        <translation>A lo ancho</translation>
+    </message>
+    <message>
+        <source>Along the stroke</source>
+        <translation>A lo largo del trazo</translation>
+    </message>
+    <message>
+        <source>Gradient Angle</source>
+        <translation>Ángulo del degradado</translation>
+    </message>
+    <message>
+        <source>Gradient Offset</source>
+        <translation>Desplazamiento del degradado</translation>
+    </message>
+    <message>
+        <source>Gradient Colors</source>
+        <translation>Colores del degradado</translation>
+    </message>
+    <message>
+        <source>Color 4</source>
+        <translation>Color 4</translation>
+    </message>
+    <message>
+        <source>Noise Amount</source>
+        <translation>Cantidad de ruido</translation>
+    </message>
+    <message>
+        <source>Noise Size</source>
+        <translation>Tamaño del ruido</translation>
+    </message>
+    <message>
+        <source>Noise Speed</source>
+        <translation>Velocidad del ruido</translation>
+    </message>
+    <message>
+        <source>Noise Detail</source>
+        <translation>Detalle del ruido</translation>
+    </message>
+    <message>
+        <source>Noise Seed</source>
+        <translation>Semilla del ruido</translation>
+    </message>
+    <message>
+        <source>A colored border around the clip's shape (titles, keyed or scaled-down clips), round at any width; optional gradient colors and animated noise on its edge for fire-like looks</source>
+        <translation>Un borde de color alrededor de la forma del clip (títulos, clips con clave o reducidos), redondo con cualquier grosor; opcionalmente colores en degradado y ruido animado en el borde para efectos de fuego</translation>
     </message>
 </context>
 <context>
