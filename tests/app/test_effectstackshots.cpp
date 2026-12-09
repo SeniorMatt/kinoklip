@@ -18,6 +18,7 @@
 #include "playback/PlaybackEngine.h"
 #include "ui/common/ActionRegistry.h"
 #include "ui/common/AppContext.h"
+#include "ui/common/Page.h"
 #include "ui/common/Resources.h"
 #include "ui/common/StandardActions.h"
 #include "ui/effects/EffectActions.h"
@@ -73,7 +74,7 @@ struct App
         wo.restoreLayout = false;
         wo.saveLayout = false;
         window = std::make_unique<MainWindow>(ctx, wo);
-        window->resize(1600, 900);
+        window->resize(1600, 1250);
         window->show();
         QVERIFY(QTest::qWaitForWindowExposed(window.get()));
     }
@@ -180,6 +181,8 @@ private slots:
         theme::apply(*qApp);
         App app;
         app.build();
+        app.page()->setPanelVisible(PanelId::Inspector, true);
+        app.settle(500);
         InspectorPanel* inspector = app.page()->inspector();
         QVERIFY(inspector);
 
@@ -188,6 +191,11 @@ private slots:
         inspector->inspect(app.clip, InspectorPanel::EffectsTab);
         const quint64 maskFx = app.project.timeline()->data().videoTracks[1].clips[0].effects[1].id;
         app.selection.setActiveMask(maskFx);
+        // Fold the neighbours so all three headers show with the Mask's rows open between them.
+        for (ParamGroupBox* g : inspector->groups()) {
+            if (g->title() == QStringLiteral("Transform") || g->title() == QStringLiteral("Gaussian Blur"))
+                g->setCollapsed(true);
+        }
         app.settle(900);
         QVERIFY(app.page()->timelineViewer()->maskOverlay()->isEditing());
         shot(app.window.get(), QStringLiteral("effect-stack-%1").arg(name));
@@ -204,7 +212,7 @@ private slots:
         app.settle(700);
         ParamGroupBox* section = nullptr;
         for (ParamGroupBox* g : inspector->groups()) {
-            if (g->title() == QStringLiteral("Transform"))
+            if (g->title() == QStringLiteral("Transform") && !g->headerMenuActions().isEmpty())
                 section = g;
         }
         QVERIFY(section);

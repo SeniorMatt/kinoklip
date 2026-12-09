@@ -253,7 +253,7 @@ private slots:
         drag(r.effects, corner, toWidget.map(QPointF(120, 45)));
         QCOMPARE(r.undoCount(), before + 2);
         QVERIFY(std::abs(r.effect(fxId).params.value(k::Right, 0) - 12.5) < 0.5);
-        QVERIFY(std::abs(r.effect(fxId).params.value(k::Bottom, 0) - 12.5) < 0.5);
+        QVERIFY(std::abs(r.effect(fxId).params.value(k::Bottom, 0) - 25.0) < 0.5); // 45 of 180 px
         // A disabled effect has no handles.
         r.f.project.beginEdit(QStringLiteral("Disable"));
         editops::clipById(r.f.project.timeline()->mutableData(), r.clipId)->effects[0].enabled = false;
