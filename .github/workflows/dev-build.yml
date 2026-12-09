@@ -22,7 +22,9 @@ on:
       tests:
         description: "Tests to run after building"
         type: choice
-        options: [none, quick, full]
+        # leaks: the release checks of docs/contributing.md that full leaves out: the soak tests
+        # (ctest -L soak) and LeakSanitizer (scripts/check_leaks.sh, its own build-asan build).
+        options: [none, quick, full, leaks]
         default: quick
       gmic:
         description: "Also build G'MIC-OFX for the pack test of test_ofx (slow: gmic.cpp takes a long time)"
@@ -53,7 +55,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 150
+    timeout-minutes: ${{ inputs.tests == 'leaks' && 330 || 150 }}
     container:
       image: debian:trixie
       env:
@@ -178,6 +180,12 @@ jobs:
           # tests/data holds only generated media (not in git); tests reach the sources through it ("tests/data/../..").
           mkdir -p tests/data/generated
           scripts/make_test_media.sh # some tests use the fixtures without a ctest fixture dependency
+          if [ "${{ inputs.tests }}" = leaks ]; then
+            QT_QPA_PLATFORM=offscreen ctest --test-dir "$KK_BUILD_DIR" -L soak --output-on-failure
+            rm -rf "$KK_BUILD_DIR/_CPack_Packages" # disk room for the sanitizer build
+            QT_QPA_PLATFORM=offscreen KK_JOBS="$KK_JOBS" scripts/check_leaks.sh "$GITHUB_WORKSPACE/build-asan"
+            exit 0
+          fi
           if [ "${{ inputs.tests }}" = full ]; then SEL="-LE release"; else SEL="-L quick"; fi
           # Skipped: expect the Arch build's KDE Frameworks / Breeze / FreeType (the colour-scheme list and
           # icon names of Debian's KF6 differ, title pixels and text widths differ, still-image backend order differs).
