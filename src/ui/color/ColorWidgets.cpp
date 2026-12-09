@@ -1010,6 +1010,8 @@ PrimariesPanel::PrimariesPanel(ColorSession* session, QWidget* parent, Kind kind
     }
     if (!r21)
         layout->addLayout(fieldsRow);
+    else
+        delete fieldsRow; // the Resolve look floats the wells under the discs instead
 
     // ---- Bottom adjustment row (Resolve look: 36 px, a hairline above) ----
     HairlineBar* bottomBar = nullptr;

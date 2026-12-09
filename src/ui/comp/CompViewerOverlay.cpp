@@ -30,6 +30,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <iterator>
 #include <numbers>
 
 namespace kk {
@@ -901,8 +902,10 @@ void CompViewerOverlay::mousePressEvent(QMouseEvent* event)
         return;
     }
     static const char* const labels[] = {"", QT_TR_NOOP("Move"), QT_TR_NOOP("Resize"),
-        QT_TR_NOOP("Resize"), QT_TR_NOOP("Resize"), QT_TR_NOOP("Rotate"), QT_TR_NOOP("Move Point"),
+        QT_TR_NOOP("Resize"), QT_TR_NOOP("Resize"), QT_TR_NOOP("Rotate"), QT_TR_NOOP("Move"), QT_TR_NOOP("Move Point"),
         QT_TR_NOOP("Move Tangent"), QT_TR_NOOP("Move Tangent"), QT_TR_NOOP("Select Point")};
+    // One label per Handle (None .. Segment); Pivot moves the pivot.
+    static_assert(std::size(labels) == size_t(Handle::Segment) + 1);
     m_drag = h;
     m_dragPoint = point;
     m_pressPos = event->position();
