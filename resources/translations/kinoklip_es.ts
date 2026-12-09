@@ -25817,6 +25817,10 @@ Importar archivos con %1 o soltarlos aquí.</translation>
         <source>Ripple Delete Silence…</source>
         <translation>Eliminar silencios con ondulación…</translation>
     </message>
+    <message>
+        <source>Ripple</source>
+        <translation>Ondulación</translation>
+    </message>
 </context>
 <context>
     <name>kk::MetadataPanel</name>

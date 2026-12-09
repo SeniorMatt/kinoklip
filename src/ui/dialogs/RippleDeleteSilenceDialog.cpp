@@ -159,6 +159,7 @@ RippleDeleteSilenceDialog::RippleDeleteSilenceDialog(
     m_poll->setInterval(kPollMs);
     connect(m_poll, &QTimer::timeout, this, &RippleDeleteSilenceDialog::pollProgress);
     m_poll->start();
+    setMinimumWidth(380);
     dialogsizing::fit(this);
 }
 

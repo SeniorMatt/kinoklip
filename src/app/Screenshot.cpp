@@ -43,6 +43,7 @@
 #include "ui/dialogs/ClipAttributesDialog.h"
 #include "ui/dialogs/KeyboardCustomizationDialog.h"
 #include "ui/dialogs/NormalizeAudioDialog.h"
+#include "ui/dialogs/RippleDeleteSilenceDialog.h"
 #include "ui/dialogs/PreferencesDialog.h"
 #include "ui/dialogs/ProjectSettingsDialog.h"
 #include "ui/dialogs/RelinkDialog.h"
@@ -996,6 +997,23 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
         d->adjustSize();
         dialog = std::move(d);
         delayMs = kDialogSettleDelayMs;
+    } else if (target == QLatin1String("ripple-silence")) {
+        // Edit > Ripple Delete Silence of every audio clip of the timeline (user guide).
+        QVector<quint64> ids;
+        for (const TrackData& track : ctx.project->timeline()->data().audioTracks) {
+            for (const ClipData& c : track.clips)
+                ids.append(c.id);
+        }
+        if (ids.isEmpty()) {
+            std::fprintf(stderr, "ripple-silence: needs a project with audio clips\n");
+            return 2;
+        }
+        ctx.selection->setClips(ids);
+        auto d = std::make_unique<RippleDeleteSilenceDialog>(
+            ctx.project, silenceTargets(*ctx.project, *ctx.selection), &window);
+        d->adjustSize();
+        dialog = std::move(d);
+        delayMs = kDialogSettleDelayMs * 2; // the audio is analysed on a worker first
     } else if (base == QLatin1String("media") && !section.isEmpty()) {
         // "media:<item name>" (readme): the Media page with that media item selected, so the
         // viewer shows it and the Metadata panel lists its properties; Media Storage shows
@@ -1527,7 +1545,7 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
     } else if (!isPage) {
         std::fprintf(stderr,
             "unknown screenshot target '%s' (use media[:<item>], cut[:tape|clip|strip], edit, "
-            "audio[:eq|dynamics], deliver, "
+            "audio[:eq|dynamics], deliver, ripple-silence, "
             "preferences[:section], "
             "project-settings[:section], keyboard, inspector, keyframes[:curves|narrow], "
             "keyframes-window, masks[:inspector|viewer], subtitles[:inspector], "

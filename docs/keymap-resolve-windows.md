@@ -10,7 +10,7 @@ Resolve's documentation).
 - **likely**: believed correct, not verified against a running Resolve;
 - **unsure**: best guess; please correct in the keymap file (and here) if it differs.
 
-Counts: 419 commands; sure 107, likely 130, unsure 182.
+Counts: 418 commands; sure 107, likely 129, unsure 182.
 
 Mouse (EditBehaviour, Preferences > Editing): wheel scrolls the tracks vertically, Ctrl+wheel
 scrolls the timeline horizontally, Alt+wheel zooms the timeline (around the playhead by default;
@@ -128,6 +128,7 @@ that every command has an entry and that no key is used twice.
 | Zoom In | `timeline.zoom_in` | `Ctrl+=` | sure |  |
 | Zoom Out | `timeline.zoom_out` | `Ctrl+-` | sure |  |
 | Zoom to Fit | `timeline.zoom_fit` | `Shift+Z` | sure |  |
+| Detect Scene Cuts | `timeline.detect_scene_cuts` | (none) | likely |  |
 | Add Video Track | `timeline.add_video_track` | (none) | likely |  |
 | Add Audio Track | `timeline.add_audio_track` | (none) | likely |  |
 | Add Subtitle Track | `timeline.add_subtitle_track` | (none) | likely | Timeline > Add Track > Subtitle Track in Resolve; no default key known |

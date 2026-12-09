@@ -25817,6 +25817,10 @@ Dateien mit %1 importieren oder hier ablegen.</translation>
         <source>Ripple Delete Silence…</source>
         <translation>Stille per Ripple löschen…</translation>
     </message>
+    <message>
+        <source>Ripple</source>
+        <translation>Ripple</translation>
+    </message>
 </context>
 <context>
     <name>kk::MetadataPanel</name>

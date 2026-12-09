@@ -25836,6 +25836,10 @@ Import files with %1 or drop them here.</source>
         <source>Ripple Delete Silence…</source>
         <translation>Видалити тишу зі зсувом…</translation>
     </message>
+    <message>
+        <source>Ripple</source>
+        <translation>Зі зсувом</translation>
+    </message>
 </context>
 <context>
     <name>kk::MetadataPanel</name>

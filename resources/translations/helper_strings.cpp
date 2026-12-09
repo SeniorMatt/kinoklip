@@ -1983,6 +1983,7 @@ QCoreApplication::translate("kk::MenuLayouts", "Retime Curve");
 QCoreApplication::translate("kk::MenuLayouts", "Reverse");
 QCoreApplication::translate("kk::MenuLayouts", "Right 1 Frame");
 QCoreApplication::translate("kk::MenuLayouts", "Right Several Frames");
+QCoreApplication::translate("kk::MenuLayouts", "Ripple");
 QCoreApplication::translate("kk::MenuLayouts", "Ripple Cut");
 QCoreApplication::translate("kk::MenuLayouts", "Ripple Delete");
 QCoreApplication::translate("kk::MenuLayouts", "Ripple Delete Silence…");
