@@ -2,6 +2,9 @@
 // EffectRegistry lookup functions. The built-in catalogue is in BuiltinEffects.cpp.
 #include "core/EffectRegistry.h"
 
+#include <QCollator>
+#include <algorithm>
+
 #include "core/TransitionPresets.h"
 
 #include <QCoreApplication>
@@ -115,6 +118,14 @@ QVector<const EffectDescriptor*> EffectRegistry::byCategory(EffectCategory categ
         if (d.category == category && !d.unavailable)
             result.append(&d);
     }
+    // Alphabetical by the translated name (case-insensitive, locale aware), so every menu and list
+    // that groups these by folder shows its items in order; the folders keep their own order.
+    QCollator collator;
+    collator.setCaseSensitivity(Qt::CaseInsensitive);
+    std::stable_sort(result.begin(), result.end(),
+        [&collator](const EffectDescriptor* a, const EffectDescriptor* b) {
+            return collator.compare(a->name, b->name) < 0;
+        });
     return result;
 }
 

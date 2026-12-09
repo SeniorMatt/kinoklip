@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // EncoderCatalog — encoder tables and hardware encoder detection.
+#include "core/AppDir.h"
 #include "export/EncoderCatalog.h"
 #include "core/HelperProcess.h"
 
@@ -447,7 +448,7 @@ ProbeResult probe(Cache& c, const HwRow& row, bool* cacheable)
         program = qEnvironmentVariable("KK_HWENC_PROBE");
     }
     if (program.isEmpty()) {
-        program = QCoreApplication::applicationDirPath() + QStringLiteral("/kinoklip-hwenc-probe");
+        program = appdir::path() + QStringLiteral("/kinoklip-hwenc-probe");
     }
     if (!QFileInfo(program).isExecutable()) {
         *cacheable = false;

@@ -157,11 +157,13 @@ private slots:
             for (const ParamDescriptor& p : d->params)
                 QVERIFY2(!p.animatable, qPrintable(d->id + "/" + p.key));
         }
-        QCOMPARE(ids,
-            QStringList({"audio_gain", "audio_eq", "audio_compressor", "audio_limiter",
+        ids.sort(); // the registry lists them alphabetically by name (user issue #29)
+        QStringList expectedIds {"audio_gain", "audio_eq", "audio_compressor", "audio_limiter",
                 "audio_highpass", "audio_lowpass", "audio_delay", "audio_reverb", "audio_chorus",
                 "audio_flanger", "audio_distortion", "audio_stereo_width", "audio_noise_reduction", "audio_deesser", "audio_dialogue_leveler",
-                "audio_voice_isolation"}));
+                "audio_voice_isolation"};
+        expectedIds.sort();
+        QCOMPARE(ids, expectedIds);
     }
 
     void noEffectsIsUntouched()

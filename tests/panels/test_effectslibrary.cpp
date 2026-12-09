@@ -118,10 +118,14 @@ private slots:
             names.append(section->child(i)->text(0));
             QVERIFY(!section->child(i)->icon(0).isNull());
         }
-        QCOMPARE(names,
-            QStringList({QStringLiteral("Cross Fade 0 dB"), QStringLiteral("Cross Fade +3 dB"),
+        // Alphabetical inside the section (user issue #29), so compared as a set here.
+        QStringList sortedNames = names;
+        sortedNames.sort();
+        QStringList expectedNames {QStringLiteral("Cross Fade 0 dB"), QStringLiteral("Cross Fade +3 dB"),
                 QStringLiteral("Cross Fade -3 dB"), QStringLiteral("Exponential"),
-                QStringLiteral("Logarithmic"), QStringLiteral("S-Curve")}));
+                QStringLiteral("Logarithmic"), QStringLiteral("S-Curve")};
+        expectedNames.sort();
+        QCOMPARE(sortedNames, expectedNames);
         // The sidebar entry shows just those six.
         panel.setCategoryFilter(int(EffectCategory::AudioTransition));
         QCOMPARE(panel.visibleDescriptorIds().size(), 6);

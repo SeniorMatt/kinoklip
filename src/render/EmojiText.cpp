@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // EmojiText — see EmojiText.h.
+#include "core/AppDir.h"
 #include "render/EmojiText.h"
 
 #include <QCoreApplication>
@@ -207,7 +208,7 @@ void registerBundledFont()
     QStringList candidates;
     if (const QByteArray env = qgetenv("KK_EMOJI_FONT"); !env.isEmpty())
         candidates << QString::fromLocal8Bit(env);
-    const QString app = QCoreApplication::applicationDirPath();
+    const QString app = appdir::path();
     candidates << QDir(app).filePath(QStringLiteral("../share/kinoklip/fonts/NotoColorEmoji.ttf"))
                << QDir(app).filePath(QStringLiteral("fonts/NotoColorEmoji.ttf"))
                << QStringLiteral("/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf")

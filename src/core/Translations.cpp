@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "core/AppDir.h"
 #include "core/Translations.h"
 
 #include <QCoreApplication>
@@ -114,7 +115,7 @@ void installLanguage(const QString& code)
     }
     // Qt's own strings: the Qt install's folder, then the AppImage's copy.
     const QStringList folders{QLibraryInfo::path(QLibraryInfo::TranslationsPath),
-        QCoreApplication::applicationDirPath() + QStringLiteral("/../share/kinoklip/translations")};
+        appdir::path() + QStringLiteral("/../share/kinoklip/translations")};
     auto qt = std::make_unique<QTranslator>();
     // Qt names its catalogues by locale (qtbase_zh_CN.qm), while ours use the language code
     // (kinoklip_zh.qm); try both before giving up on Qt's own strings.

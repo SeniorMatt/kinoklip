@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // OfxRegistry — see OfxRegistry.h.
+#include "core/AppDir.h"
 #include "plugins/OfxRegistry.h"
 #include "core/StartupTrace.h"
 #include "core/HelperProcess.h"
@@ -168,7 +169,7 @@ QStringList OfxRegistry::searchDirs() const
     if (!bundledEnv.isEmpty()) {
         dirs << QString::fromLocal8Bit(bundledEnv);
     } else {
-        const QString app = QCoreApplication::applicationDirPath();
+        const QString app = appdir::path();
         for (const QString& candidate :
             {app + QStringLiteral("/../share/kinoklip/ofx"), app + QStringLiteral("/ofx")}) {
             if (QFileInfo(candidate).isDir()) {
@@ -426,7 +427,7 @@ ofx::BundleInfo OfxRegistry::probe(const QString& bundlePath, QString* failure) 
     if (program.isEmpty())
         program = QString::fromLocal8Bit(qgetenv("KK_OFX_PROBE"));
     if (program.isEmpty())
-        program = QCoreApplication::applicationDirPath() + QStringLiteral("/kinoklip-ofx-probe");
+        program = appdir::path() + QStringLiteral("/kinoklip-ofx-probe");
     if (!QFileInfo(program).isExecutable()) {
         *failure = QStringLiteral("the probe program %1 is missing").arg(program);
         return none;
