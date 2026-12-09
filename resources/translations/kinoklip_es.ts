@@ -3768,6 +3768,10 @@ Probablemente el sistema cerró el programa porque el equipo se quedó sin memor
         <source>Reads a layout preset from a .kklayout file (made with Export Layout Preset, perhaps on another computer) and keeps it under its own name; choose it in Load Layout Preset.</source>
         <translation>Lee un preajuste de diseño de un archivo .kklayout (creado con Exportar preajuste de diseño, quizá en otro ordenador) y lo guarda con su propio nombre; elígelo en Cargar preajuste de diseño.</translation>
     </message>
+    <message>
+        <source>Finds the silent parts of the selected audio clips and cuts them out, together with the clips linked to them. Sets the threshold, the shortest silence, the padding kept around speech and the fades at the cuts; one undo step.</source>
+        <translation>Busca las partes silenciosas de los clips de audio seleccionados y las corta, junto con los clips vinculados. Se ajustan el umbral, el silencio más corto, el margen alrededor del habla y los fundidos en los cortes; un solo paso de deshacer.</translation>
+    </message>
 </context>
 <context>
     <name>kk::ActionRegistry</name>
@@ -14831,6 +14835,18 @@ Gracias por ver</translation>
         <source>Tracks</source>
         <translation>Pistas</translation>
     </message>
+    <message>
+        <source>Transitions without enough media use freeze frames</source>
+        <translation>Las transiciones sin suficiente material usan fotogramas congelados</translation>
+    </message>
+    <message>
+        <source>On: a transition may be longer than the media the clips have beyond the cut; the missing frames hold the outgoing clip's last frame and the incoming clip's first frame instead of showing the track below. Off: a new transition is shortened to the media the clips have.</source>
+        <translation>Activado: una transición puede ser más larga que el material que tienen los clips más allá del corte; los fotogramas que faltan mantienen el último fotograma del clip saliente y el primero del entrante en lugar de mostrar la pista de abajo. Desactivado: una transición nueva se acorta al material disponible.</translation>
+    </message>
+    <message>
+        <source>Transitions</source>
+        <translation>Transiciones</translation>
+    </message>
 </context>
 <context>
     <name>kk::EdlExport</name>
@@ -25797,6 +25813,14 @@ Importar archivos con %1 o soltarlos aquí.</translation>
         <source>Import Layout Preset…</source>
         <translation>Importar preajuste de diseño…</translation>
     </message>
+    <message>
+        <source>Ripple Delete Silence…</source>
+        <translation>Eliminar silencios con ondulación…</translation>
+    </message>
+    <message>
+        <source>Ripple</source>
+        <translation>Ondulación</translation>
+    </message>
 </context>
 <context>
     <name>kk::MetadataPanel</name>
@@ -35956,6 +35980,10 @@ Reiniciar Kinoklip para aplicarlos.</translation>
         <source>&amp;Import Layout Preset…</source>
         <translation>&amp;Importar preajuste de diseño…</translation>
     </message>
+    <message>
+        <source>Ripple Delete S&amp;ilence…</source>
+        <translation>Eliminar &amp;silencios con ondulación…</translation>
+    </message>
 </context>
 <context>
     <name>kk::StoragePage</name>
@@ -37580,6 +37608,10 @@ Trim the clips so the media covers the transition?</source>
     <message>
         <source>Based on Timecode</source>
         <translation>Según código de tiempo</translation>
+    </message>
+    <message>
+        <source>Ripple Delete Silence…</source>
+        <translation>Eliminar silencios con ondulación…</translation>
     </message>
 </context>
 <context>
@@ -41274,6 +41306,97 @@ Los clips, marcadores y efectos se mantienen en el mismo momento y los fotograma
     <message>
         <source>Edit Transform Effect</source>
         <translation>Editar efecto Transformar</translation>
+    </message>
+</context>
+<context>
+    <name>kk::RippleDeleteSilenceDialog</name>
+    <message>
+        <source>Ripple Delete Silence</source>
+        <translation>Eliminar silencios con ondulación</translation>
+    </message>
+    <message>
+        <source> dB</source>
+        <translation> dB</translation>
+    </message>
+    <message>
+        <source> ms</source>
+        <translation> ms</translation>
+    </message>
+    <message>
+        <source> frames</source>
+        <translation> fotogramas</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Ninguno</translation>
+    </message>
+    <message>
+        <source>Audio quieter than this counts as silence</source>
+        <translation>El audio más bajo que esto cuenta como silencio</translation>
+    </message>
+    <message>
+        <source>Silent parts shorter than this stay</source>
+        <translation>Los silencios más cortos se conservan</translation>
+    </message>
+    <message>
+        <source>Audio kept before the speech that follows a silent part</source>
+        <translation>Audio que se conserva antes del habla que sigue a un silencio</translation>
+    </message>
+    <message>
+        <source>Audio kept after the speech that comes before a silent part</source>
+        <translation>Audio que se conserva después del habla que precede a un silencio</translation>
+    </message>
+    <message>
+        <source>Audio fade out and fade in at every new cut</source>
+        <translation>Fundido de audio de salida y entrada en cada corte nuevo</translation>
+    </message>
+    <message>
+        <source>Threshold</source>
+        <translation>Umbral</translation>
+    </message>
+    <message>
+        <source>Minimum silence length</source>
+        <translation>Duración mínima del silencio</translation>
+    </message>
+    <message>
+        <source>Padding before</source>
+        <translation>Margen anterior</translation>
+    </message>
+    <message>
+        <source>Padding after</source>
+        <translation>Margen posterior</translation>
+    </message>
+    <message>
+        <source>Audio fade at cuts</source>
+        <translation>Fundido de audio en los cortes</translation>
+    </message>
+    <message>
+        <source>Analysing the audio…</source>
+        <translation>Analizando el audio…</translation>
+    </message>
+    <message>
+        <source>%n silent part</source>
+        <translation>%n parte silenciosa</translation>
+    </message>
+    <message>
+        <source>%n silent parts</source>
+        <translation>%n partes silenciosas</translation>
+    </message>
+    <message>
+        <source>, %1 s</source>
+        <translation>, %1 s</translation>
+    </message>
+    <message>
+        <source>%n clip skipped (speed change or no audio)</source>
+        <translation>%n clip omitido (cambio de velocidad o sin audio)</translation>
+    </message>
+    <message>
+        <source>%n clips skipped (speed change or no audio)</source>
+        <translation>%n clips omitidos (cambio de velocidad o sin audio)</translation>
+    </message>
+    <message>
+        <source>Select one or more audio clips in the timeline.</source>
+        <translation>Selecciona uno o más clips de audio en la línea de tiempo.</translation>
     </message>
 </context>
 </TS>

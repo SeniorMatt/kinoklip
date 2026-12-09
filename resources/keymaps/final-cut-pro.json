@@ -43,6 +43,7 @@
         "edit.delete": ["Shift+Backspace"],
         "edit.ripple_delete": ["Backspace", "Del"],
         "edit.delete_gaps": [],
+        "edit.ripple_delete_silence": [],
         "edit.select_all": ["Ctrl+A"],
         "edit.deselect_all": ["Ctrl+Shift+A"],
         "edit.select_forward": ["Y"],

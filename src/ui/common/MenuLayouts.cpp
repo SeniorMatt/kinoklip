@@ -120,7 +120,6 @@ Menu editMenu()
         A("edit.history_window", "History…"),
         S(),
         A("edit.cut"),
-        A("edit.ripple_cut", "Ripple Cut"),
         A("edit.copy"),
         A("edit.paste"),
         M("Paste Special", {
@@ -129,8 +128,12 @@ Menu editMenu()
         }),
         S(),
         A("edit.delete", "Delete"),
-        A("edit.ripple_delete", "Ripple Delete"),
-        A("edit.delete_gaps", "Close Gaps"),
+        M("Ripple", {
+            A("edit.ripple_cut", "Ripple Cut"),
+            A("edit.ripple_delete", "Ripple Delete"),
+            A("edit.ripple_delete_silence", "Ripple Delete Silence…"),
+            A("edit.delete_gaps", "Close Gaps"),
+        }),
         S(),
         M("Select", {
             A("edit.select_all", "All"),

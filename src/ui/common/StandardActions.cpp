@@ -101,6 +101,7 @@ const ActionSpec kActions[] = {
     {"edit", "edit.delete",           QT_TRANSLATE_NOOP("kk::StandardActions", "&Delete Selected")},
     {"edit", "edit.ripple_delete",    QT_TRANSLATE_NOOP("kk::StandardActions", "Ripple De&lete"), "ripple_delete"},
     {"edit", "edit.delete_gaps",      QT_TRANSLATE_NOOP("kk::StandardActions", "Delete &Gaps")},
+    {"edit", "edit.ripple_delete_silence", QT_TRANSLATE_NOOP("kk::StandardActions", "Ripple Delete S&ilence…")},
     {"edit", "-"},
     {"edit", "edit.select_all",       QT_TRANSLATE_NOOP("kk::StandardActions", "Select &All")},
     {"edit", "edit.deselect_all",     QT_TRANSLATE_NOOP("kk::StandardActions", "Deselect All")},

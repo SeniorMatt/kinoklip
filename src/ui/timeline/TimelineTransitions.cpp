@@ -154,7 +154,7 @@ bool TimelineController::addTransition(const QString& typeId)
 
     // Not enough media for the transition (spec 13.7): ask.
     HandleChoice choice = HandleChoice::AddAnyway;
-    if (missing > 0 && m_handlePrompt)
+    if (missing > 0 && m_handlePrompt && EditBehaviour::limitTransitionsByHandles())
         choice = m_handlePrompt(missing, canShorten);
     if (choice == HandleChoice::Cancel)
         return false;
@@ -258,7 +258,8 @@ bool TimelineController::pasteTransition()
     QVector<TransitionRef> placed;
     const bool changed = runEdit(project(), tr("Paste Transition"), [&](TimelineData& data) {
         for (const auto& [clipId, head] : std::as_const(todo)) {
-            if (ops::placeTransition(data, clipId, head, board, true))
+            if (ops::placeTransition(
+                    data, clipId, head, board, EditBehaviour::limitTransitionsByHandles()))
                 placed.append({clipId, head});
         }
         return !placed.isEmpty();

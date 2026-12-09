@@ -981,6 +981,17 @@ public:
                                      "their clips stay in step with the others when you ripple "
                                      "edit. Existing tracks keep their setting."));
         form->addRow(tr("Tracks"), m_syncLockNew);
+        // Off by default: a transition is limited by the clips' handles (issue 45).
+        m_transitionFreeze = new QCheckBox(tr("Transitions without enough media use freeze frames"));
+        m_transitionFreeze->setObjectName(QStringLiteral("TransitionFreezeFrames"));
+        m_transitionFreeze->setChecked(b.transitionFreezeFrames);
+        m_transitionFreeze->setToolTip(tr("On: a transition may be longer than the media the "
+                                          "clips have beyond the cut; the missing frames hold "
+                                          "the outgoing clip's last frame and the incoming "
+                                          "clip's first frame instead of showing the track "
+                                          "below. Off: a new transition is shortened to the "
+                                          "media the clips have."));
+        form->addRow(tr("Transitions"), m_transitionFreeze);
     }
 
     void apply() override
@@ -998,6 +1009,7 @@ public:
         s.setValue(QStringLiteral("edit/trimToolSlideInNameBar"), m_slideInName->isChecked());
         s.setValue(QStringLiteral("edit/twoUpProgramLook"), m_twoUpLook->isChecked());
         s.setValue(QStringLiteral("edit/syncLockNewTracks"), m_syncLockNew->isChecked());
+        s.setValue(QStringLiteral("edit/transitionFreezeFrames"), m_transitionFreeze->isChecked());
         EditBehaviour::setZoomAnchor(m_zoom->currentData().toString() == QLatin1String("mouse")
                 ? ZoomAnchor::Cursor
                 : ZoomAnchor::Playhead);
@@ -1019,6 +1031,7 @@ private:
     QCheckBox* m_rollAtCut = nullptr;
     QCheckBox* m_slideInName = nullptr;
     QCheckBox* m_syncLockNew = nullptr;
+    QCheckBox* m_transitionFreeze = nullptr;
 };
 
 // ---- User: Timeline and Media Pool ---------------------------------------------------

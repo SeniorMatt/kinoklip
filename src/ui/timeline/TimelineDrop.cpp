@@ -3,6 +3,7 @@
 // (MIME contract in ui/common/DragMime.h). planDrop() turns a MIME payload and a position into
 // a DropPlan; the same plan drives the ghost preview while dragging and the edit on drop, so
 // what the user sees is exactly what they get.
+#include "core/EditBehaviour.h"
 #include "core/EffectRegistry.h"
 #include "core/MacroFiles.h"
 #include "core/MediaPool.h"
@@ -508,7 +509,8 @@ bool TimelineWidget::executeDrop(const DropPlan& plan)
                 TransitionData each = t;
                 each.duration = std::min(t.duration,
                     std::max<int64_t>(1, data.track(l->track)->clips[size_t(l->clipIndex)].duration));
-                if (ops::placeTransition(data, id, plan.pointerHead, each, true))
+                if (ops::placeTransition(
+                        data, id, plan.pointerHead, each, EditBehaviour::limitTransitionsByHandles()))
                     ++placed;
             }
             if (placed == 0) {
@@ -520,7 +522,8 @@ bool TimelineWidget::executeDrop(const DropPlan& plan)
             return true;
         }
         // One transition per cut: placeTransition also clears a stale one on the left clip.
-        if (!ops::placeTransition(data, plan.clipId, plan.head, t, true)) {
+        if (!ops::placeTransition(
+                data, plan.clipId, plan.head, t, EditBehaviour::limitTransitionsByHandles())) {
             project->cancelEdit();
             emit m_controller->editRefused(
                 tr("Not enough media for a transition at that edit: both clips need frames beyond "

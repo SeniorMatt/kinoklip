@@ -3776,6 +3776,10 @@ The program was probably closed by the system because the computer ran out of me
         <source>Reads a layout preset from a .kklayout file (made with Export Layout Preset, perhaps on another computer) and keeps it under its own name; choose it in Load Layout Preset.</source>
         <translation>Читает пресет раскладки из файла .kklayout (созданного командой «Экспорт пресета раскладки», возможно на другом компьютере) и сохраняет его под собственным именем; выберите его в «Загрузить пресет раскладки».</translation>
     </message>
+    <message>
+        <source>Finds the silent parts of the selected audio clips and cuts them out, together with the clips linked to them. Sets the threshold, the shortest silence, the padding kept around speech and the fades at the cuts; one undo step.</source>
+        <translation>Находит участки тишины в выбранных звуковых клипах и вырезает их вместе со связанными клипами. Настраиваются порог, самая короткая тишина, отступ вокруг речи и затухания на разрезах; один шаг отмены.</translation>
+    </message>
 </context>
 <context>
     <name>kk::ActionRegistry</name>
@@ -14844,6 +14848,18 @@ Thank you for watching</source>
         <source>Tracks</source>
         <translation>Дорожки</translation>
     </message>
+    <message>
+        <source>Transitions without enough media use freeze frames</source>
+        <translation>Переходы без достаточного запаса материала используют стоп-кадры</translation>
+    </message>
+    <message>
+        <source>On: a transition may be longer than the media the clips have beyond the cut; the missing frames hold the outgoing clip's last frame and the incoming clip's first frame instead of showing the track below. Off: a new transition is shortened to the media the clips have.</source>
+        <translation>Вкл.: переход может быть длиннее запаса материала у клипов за монтажной склейкой; недостающие кадры держат последний кадр уходящего клипа и первый кадр входящего вместо дорожки ниже. Выкл.: новый переход укорачивается до имеющегося материала.</translation>
+    </message>
+    <message>
+        <source>Transitions</source>
+        <translation>Переходы</translation>
+    </message>
 </context>
 <context>
     <name>kk::EdlExport</name>
@@ -25816,6 +25832,14 @@ Import files with %1 or drop them here.</source>
         <source>Import Layout Preset…</source>
         <translation>Импорт пресета раскладки…</translation>
     </message>
+    <message>
+        <source>Ripple Delete Silence…</source>
+        <translation>Удалить тишину со сдвигом…</translation>
+    </message>
+    <message>
+        <source>Ripple</source>
+        <translation>Со сдвигом</translation>
+    </message>
 </context>
 <context>
     <name>kk::MetadataPanel</name>
@@ -35980,6 +36004,10 @@ Restart Kinoklip to apply them.</source>
         <source>&amp;Import Layout Preset…</source>
         <translation>&amp;Импорт пресета раскладки…</translation>
     </message>
+    <message>
+        <source>Ripple Delete S&amp;ilence…</source>
+        <translation>Удалить &amp;тишину со сдвигом…</translation>
+    </message>
 </context>
 <context>
     <name>kk::StoragePage</name>
@@ -37604,6 +37632,10 @@ Trim the clips so the media covers the transition?</source>
     <message>
         <source>Based on Timecode</source>
         <translation>По тайм-коду</translation>
+    </message>
+    <message>
+        <source>Ripple Delete Silence…</source>
+        <translation>Удалить тишину со сдвигом…</translation>
     </message>
 </context>
 <context>
@@ -41299,6 +41331,97 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>Edit Transform Effect</source>
         <translation>Изменить эффект «Трансформация»</translation>
+    </message>
+</context>
+<context>
+    <name>kk::RippleDeleteSilenceDialog</name>
+    <message>
+        <source>Ripple Delete Silence</source>
+        <translation>Удалить тишину со сдвигом</translation>
+    </message>
+    <message>
+        <source> dB</source>
+        <translation> дБ</translation>
+    </message>
+    <message>
+        <source> ms</source>
+        <translation> мс</translation>
+    </message>
+    <message>
+        <source> frames</source>
+        <translation> кадров</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Нет</translation>
+    </message>
+    <message>
+        <source>Audio quieter than this counts as silence</source>
+        <translation>Звук тише этого значения считается тишиной</translation>
+    </message>
+    <message>
+        <source>Silent parts shorter than this stay</source>
+        <translation>Более короткие участки тишины остаются</translation>
+    </message>
+    <message>
+        <source>Audio kept before the speech that follows a silent part</source>
+        <translation>Звук, который сохраняется перед речью после участка тишины</translation>
+    </message>
+    <message>
+        <source>Audio kept after the speech that comes before a silent part</source>
+        <translation>Звук, который сохраняется после речи перед участком тишины</translation>
+    </message>
+    <message>
+        <source>Audio fade out and fade in at every new cut</source>
+        <translation>Затухание и нарастание звука на каждом новом разрезе</translation>
+    </message>
+    <message>
+        <source>Threshold</source>
+        <translation>Порог</translation>
+    </message>
+    <message>
+        <source>Minimum silence length</source>
+        <translation>Минимальная длина тишины</translation>
+    </message>
+    <message>
+        <source>Padding before</source>
+        <translation>Отступ до</translation>
+    </message>
+    <message>
+        <source>Padding after</source>
+        <translation>Отступ после</translation>
+    </message>
+    <message>
+        <source>Audio fade at cuts</source>
+        <translation>Затухание звука на разрезах</translation>
+    </message>
+    <message>
+        <source>Analysing the audio…</source>
+        <translation>Анализ звука…</translation>
+    </message>
+    <message>
+        <source>%n silent part</source>
+        <translation>%n участок тишины</translation>
+    </message>
+    <message>
+        <source>%n silent parts</source>
+        <translation>%n участков тишины</translation>
+    </message>
+    <message>
+        <source>, %1 s</source>
+        <translation>, %1 с</translation>
+    </message>
+    <message>
+        <source>%n clip skipped (speed change or no audio)</source>
+        <translation>%n клип пропущен (изменение скорости или нет звука)</translation>
+    </message>
+    <message>
+        <source>%n clips skipped (speed change or no audio)</source>
+        <translation>%n клипов пропущено (изменение скорости или нет звука)</translation>
+    </message>
+    <message>
+        <source>Select one or more audio clips in the timeline.</source>
+        <translation>Выберите на таймлайне один или несколько звуковых клипов.</translation>
     </message>
 </context>
 </TS>

@@ -917,7 +917,7 @@ void TimelineWidget::updateTransitionCopy(QPointF pos)
             }
         }
         TimelineData& data = m_ctx.project->timeline()->mutableData();
-        if (ops::placeTransition(data, id, head, *slot, true))
+        if (ops::placeTransition(data, id, head, *slot, EditBehaviour::limitTransitionsByHandles()))
             m_drag.copyTarget = TransitionRef {id, head};
     }
     m_ctx.project->timeline()->notifyChanged();

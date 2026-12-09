@@ -7,6 +7,7 @@
 #include "export/AudioEncoder.h"
 #include "export/EdlExport.h"
 #include "export/EncoderCatalog.h"
+#include "export/ExportEstimate.h"
 #include "export/ExportLog.h"
 #include "export/MediaWriter.h"
 #include "export/SubtitleExport.h"
@@ -508,6 +509,11 @@ ExportResult ExportJob::runStreams(const ProgressCallback& progress)
 
     SpeedMeter meter;
     meter.start();
+    // Time left: weighs the frames still to render by what is on them (keys, effects, layers)
+    // and follows the recent speed, see export/ExportEstimate.h.
+    exportestimate::Estimator estimator(
+        s.hasVideo() ? exportestimate::frameCosts(tl, first, total)
+                     : std::vector<double>(size_t(total), 1.0));
     ExportProgress state;
     state.totalFrames = total;
     std::deque<std::future<RenderedFramePtr>> inFlight;
@@ -626,7 +632,10 @@ ExportResult ExportJob::runStreams(const ProgressCallback& progress)
             state.framesDone = done;
             state.elapsedSeconds = meter.elapsed();
             state.fps = meter.fps();
-            state.etaSeconds = state.fps > 0 ? double(total - done) / state.fps : -1.0;
+            estimator.update(done, state.elapsedSeconds);
+            state.etaSeconds = estimator.etaSeconds() >= 0.0
+                ? estimator.etaSeconds()
+                : (state.fps > 0 ? double(total - done) / state.fps : -1.0);
             progress(state);
         }
     }

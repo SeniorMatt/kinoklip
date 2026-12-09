@@ -1135,6 +1135,8 @@ void TimelineWidget::streamlinedClipMenu(QMenu& menu, const TimelineHit& hit)
         menu.addSeparator();
         add(menu, "edit.delete", tr("Delete"));
         add(menu, "edit.ripple_delete", tr("Ripple Delete"));
+        if (clip && (clip->kind == ClipKind::Media))
+            add(menu, "edit.ripple_delete_silence", tr("Ripple Delete Silence…"));
     }
 
     // The rest, in one submenu so the menu stays short; no submenu inside it holds a single
@@ -1389,6 +1391,8 @@ void TimelineWidget::contextMenuEvent(QContextMenuEvent* event)
         menu.addSeparator();
         addAction("edit.delete");
         addAction("edit.ripple_delete");
+        if (const ClipData* c = editops::clipById(data, id); c && c->kind == ClipKind::Media)
+            addAction("edit.ripple_delete_silence");
         break;
     }
     case TimelineHit::Area::Track: {

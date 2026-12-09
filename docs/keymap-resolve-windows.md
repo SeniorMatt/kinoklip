@@ -71,6 +71,7 @@ that every command has an entry and that no key is used twice.
 | Delete Selected (lift, leaves a gap) | `edit.delete` | `Backspace` | sure |  |
 | Ripple Delete | `edit.ripple_delete` | `Del` / `Shift+Backspace` | sure |  |
 | Delete Gaps | `edit.delete_gaps` | (none) | likely | menu command without a default key |
+| Ripple Delete Silence (cut the silent parts out of the selected audio clips and their linked clips) | `edit.ripple_delete_silence` | (none) | likely | Resolve 20 offers Ripple Delete Silence on the timeline clip menu; no default key known |
 | Select All | `edit.select_all` | `Ctrl+A` | sure |  |
 | Deselect All | `edit.deselect_all` | `Ctrl+Shift+A` | sure |  |
 | Select Clips Forward (auto-select tracks) | `edit.select_forward` | `Y` | unsure |  |

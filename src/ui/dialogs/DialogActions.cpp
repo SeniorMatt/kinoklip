@@ -11,6 +11,7 @@
 #include "ui/dialogs/NormalizeAudioDialog.h"
 #include "ui/dialogs/PreferencesDialog.h"
 #include "ui/dialogs/ProjectSettingsDialog.h"
+#include "ui/dialogs/RippleDeleteSilenceDialog.h"
 #include "ui/timeline/AutoAlignUi.h"
 
 #include <QAction>
@@ -62,6 +63,20 @@ void connectDialogActions(
                 return;
             }
             NormalizeAudioDialog dialog(ctx.project, clips, window);
+            dialog.exec();
+        });
+    // Edit > Ripple Delete Silence (issue 50): the selected audio clips and the audio of the
+    // selected video clips, each analysed on its own.
+    QObject::connect(actions.action(QStringLiteral("edit.ripple_delete_silence")),
+        &QAction::triggered, window, [&ctx, window] {
+            const QVector<quint64> clips
+                = ctx.selection ? silenceTargets(*ctx.project, *ctx.selection) : QVector<quint64>();
+            if (clips.isEmpty()) {
+                QMessageBox::information(window, RippleDeleteSilenceDialog::tr("Ripple Delete Silence"),
+                    RippleDeleteSilenceDialog::tr("Select one or more audio clips in the timeline."));
+                return;
+            }
+            RippleDeleteSilenceDialog dialog(ctx.project, clips, window);
             dialog.exec();
         });
     // Clip > Auto Align Clips (issue 16): the selected clips against the reference clip.

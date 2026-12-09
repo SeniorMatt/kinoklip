@@ -111,6 +111,8 @@ const Description kDescriptions[] = {
         QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Deletes the selection and closes the gap it leaves.")},
     {"edit.delete_gaps",
         QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Removes the gaps common to the auto-select tracks, keeping them in sync.")},
+    {"edit.ripple_delete_silence",
+        QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Finds the silent parts of the selected audio clips and cuts them out, together with the clips linked to them. Sets the threshold, the shortest silence, the padding kept around speech and the fades at the cuts; one undo step.")},
     {"edit.select_all",
         QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Selects every clip of the timeline.")},
     {"edit.deselect_all",

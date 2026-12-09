@@ -3760,6 +3760,10 @@ The program was probably closed by the system because the computer ran out of me
         <source>Reads a layout preset from a .kklayout file (made with Export Layout Preset, perhaps on another computer) and keeps it under its own name; choose it in Load Layout Preset.</source>
         <translation>从 .kklayout 文件读取布局预设（由“导出布局预设”生成，可能来自另一台电脑），并以其自身名称保存；请在“载入布局预设”中选择它。</translation>
     </message>
+    <message>
+        <source>Finds the silent parts of the selected audio clips and cuts them out, together with the clips linked to them. Sets the threshold, the shortest silence, the padding kept around speech and the fades at the cuts; one undo step.</source>
+        <translation>找出所选音频片段中的静音部分，并连同与之关联的片段一起剪掉。可设置阈值、最短静音、语音周围保留的留白以及切点处的淡变；作为一个撤销步骤。</translation>
+    </message>
 </context>
 <context>
     <name>kk::ActionRegistry</name>
@@ -14818,6 +14822,18 @@ Thank you for watching</source>
         <source>Tracks</source>
         <translation>轨道</translation>
     </message>
+    <message>
+        <source>Transitions without enough media use freeze frames</source>
+        <translation>素材不足的转场使用定格帧</translation>
+    </message>
+    <message>
+        <source>On: a transition may be longer than the media the clips have beyond the cut; the missing frames hold the outgoing clip's last frame and the incoming clip's first frame instead of showing the track below. Off: a new transition is shortened to the media the clips have.</source>
+        <translation>开启：转场可以比剪辑点两侧片段的余量更长；缺少的帧会保持前一片段的最后一帧和后一片段的第一帧，而不是露出下方轨道。关闭：新转场会缩短到片段现有的素材长度。</translation>
+    </message>
+    <message>
+        <source>Transitions</source>
+        <translation>转场</translation>
+    </message>
 </context>
 <context>
     <name>kk::EdlExport</name>
@@ -25778,6 +25794,14 @@ Import files with %1 or drop them here.</source>
         <source>Import Layout Preset…</source>
         <translation>导入布局预设…</translation>
     </message>
+    <message>
+        <source>Ripple Delete Silence…</source>
+        <translation>波纹删除静音…</translation>
+    </message>
+    <message>
+        <source>Ripple</source>
+        <translation>波纹</translation>
+    </message>
 </context>
 <context>
     <name>kk::MetadataPanel</name>
@@ -35932,6 +35956,10 @@ Restart Kinoklip to apply them.</source>
         <source>&amp;Import Layout Preset…</source>
         <translation>导入布局预设(&amp;I)…</translation>
     </message>
+    <message>
+        <source>Ripple Delete S&amp;ilence…</source>
+        <translation>波纹删除静音(&amp;I)…</translation>
+    </message>
 </context>
 <context>
     <name>kk::StoragePage</name>
@@ -37556,6 +37584,10 @@ Trim the clips so the media covers the transition?</source>
     <message>
         <source>Delete Marker</source>
         <translation>删除标记</translation>
+    </message>
+    <message>
+        <source>Ripple Delete Silence…</source>
+        <translation>波纹删除静音…</translation>
     </message>
 </context>
 <context>
@@ -41249,6 +41281,97 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>Edit Transform Effect</source>
         <translation>编辑变换效果</translation>
+    </message>
+</context>
+<context>
+    <name>kk::RippleDeleteSilenceDialog</name>
+    <message>
+        <source>Ripple Delete Silence</source>
+        <translation>波纹删除静音</translation>
+    </message>
+    <message>
+        <source> dB</source>
+        <translation> dB</translation>
+    </message>
+    <message>
+        <source> ms</source>
+        <translation> 毫秒</translation>
+    </message>
+    <message>
+        <source> frames</source>
+        <translation> 帧</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>无</translation>
+    </message>
+    <message>
+        <source>Audio quieter than this counts as silence</source>
+        <translation>低于此电平的音频视为静音</translation>
+    </message>
+    <message>
+        <source>Silent parts shorter than this stay</source>
+        <translation>短于此长度的静音段会保留</translation>
+    </message>
+    <message>
+        <source>Audio kept before the speech that follows a silent part</source>
+        <translation>在静音段之后的语音之前保留的音频</translation>
+    </message>
+    <message>
+        <source>Audio kept after the speech that comes before a silent part</source>
+        <translation>在静音段之前的语音之后保留的音频</translation>
+    </message>
+    <message>
+        <source>Audio fade out and fade in at every new cut</source>
+        <translation>每个新切点处的音频淡出和淡入</translation>
+    </message>
+    <message>
+        <source>Threshold</source>
+        <translation>阈值</translation>
+    </message>
+    <message>
+        <source>Minimum silence length</source>
+        <translation>最短静音长度</translation>
+    </message>
+    <message>
+        <source>Padding before</source>
+        <translation>前留白</translation>
+    </message>
+    <message>
+        <source>Padding after</source>
+        <translation>后留白</translation>
+    </message>
+    <message>
+        <source>Audio fade at cuts</source>
+        <translation>切点处的音频淡变</translation>
+    </message>
+    <message>
+        <source>Analysing the audio…</source>
+        <translation>正在分析音频…</translation>
+    </message>
+    <message>
+        <source>%n silent part</source>
+        <translation>%n 个静音段</translation>
+    </message>
+    <message>
+        <source>%n silent parts</source>
+        <translation>%n 个静音段</translation>
+    </message>
+    <message>
+        <source>, %1 s</source>
+        <translation>，%1 秒</translation>
+    </message>
+    <message>
+        <source>%n clip skipped (speed change or no audio)</source>
+        <translation>已跳过 %n 个片段（变速或无音频）</translation>
+    </message>
+    <message>
+        <source>%n clips skipped (speed change or no audio)</source>
+        <translation>已跳过 %n 个片段（变速或无音频）</translation>
+    </message>
+    <message>
+        <source>Select one or more audio clips in the timeline.</source>
+        <translation>请在时间线中选择一个或多个音频片段。</translation>
     </message>
 </context>
 </TS>
