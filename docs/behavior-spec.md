@@ -3944,3 +3944,11 @@ Resolve: right-click on the page bar offers Show Icons and Labels / Show Icons O
 | 235.5 | `batch.run` runs a list of {command, arguments} steps as one transaction: one undo step in the window, none of it kept when a step fails (the message names the step). Commands that save, select a timeline, render, create a project or are not allowed remotely cannot be steps. On a project file it saves once, or not at all. | Done (test_assistantapi batchIsOneUndoStepAndAllOrNothing, batchOnAProjectFileSavesOnceOrNotAtAll) |
 | 235.6 | `undo.info` lists the newest undo steps, the position and what undo / redo would do next; `undo.undo` and `undo.redo` step the window's history, with `expect` (the step's name) refusing when it is not the one the client means. File mode has no history. | Done (test_assistantapi batchIsOneUndoStepAndAllOrNothing) |
 | 235.7 | Not done: a change feed (a client still polls session.info), clip duplication and track delete / move over MCP. | Open |
+
+## 237. Camera LUT files, page switcher width (Discord report on 1.16.1, GitHub issue 23, December 2026)
+
+| # | Behaviour | Status |
+| --- | --- | --- |
+| 237.1 | .cube files from cameras and Windows tools read: UTF-8 with a byte order mark, UTF-16, CRLF and CR-only line ends, comments after the numbers of a row and after keywords, TITLE, lower-case keywords, DOMAIN_MIN / DOMAIN_MAX (also one number for all channels), 65 point tables, and a LUT_1D_SIZE shaper in front of a LUT_3D_SIZE table (folded into one 3D table). Before, a byte order mark or a trailing comment made the whole file unreadable and the LUT was skipped without a word. | Done (test_cubelut, test_graderender cases lut_camera_file, lut_65_points, lut_1d_and_3d) |
+| 237.2 | A LUT that cannot be read is reported: the Media Pool and Color clip strip 3D LUT menus and the Color page LUT browser show a message with the reason and change nothing. | Done (test_cubelut anUnreadableLutIsReportedNotSkippedSilently) |
+| 237.3 | The page switcher in the menu bar is always as wide as the longest page name, also after a restart on another page, and follows a font or style change. | Done (test_pagebar switcher_button_fits_every_page_name) |
