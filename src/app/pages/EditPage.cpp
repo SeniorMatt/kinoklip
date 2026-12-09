@@ -213,7 +213,12 @@ EditPage::EditPage(AppContext& ctx, QWidget* parent)
 
     auto* layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
-    layout->addWidget(m_main);
+    // The page's outermost row: the main splitter alone, or with the Effects library at its left
+    // for the full height of the page (updateColumns()).
+    m_outer = makeSplitter(Qt::Horizontal);
+    m_outer->addWidget(m_main);
+    m_outer->setStretchFactor(0, 1);
+    layout->addWidget(m_outer);
 
     m_panels = {
         {PanelId::MediaPool, m_mediaPool},
@@ -601,14 +606,42 @@ bool EditPage::findInMediaPool()
     return m_mediaPool->selectMedia(id);
 }
 
+bool EditPage::effectsFullHeight() const
+{
+    return m_effects->parentWidget() == m_outer;
+}
+
+void EditPage::placeEffects()
+{
+    // Like Resolve: with the Media Pool closed the Effects library takes the whole left side,
+    // beside the viewers and the timeline; with the Media Pool open it shares the upper left.
+    const bool wanted = !m_effects->isHidden() && m_mediaPool->isHidden();
+    if (wanted == effectsFullHeight())
+        return;
+    const bool hidden = m_effects->isHidden();
+    if (wanted) {
+        m_outer->insertWidget(0, m_effects);
+        m_outer->setStretchFactor(0, 0);
+        m_outer->setStretchFactor(1, 1);
+        const int total = std::max(m_outer->width(), 1920);
+        const int left = kLeftColumnWidth * total / kReferenceWidth;
+        m_outer->setSizes({left, total - left});
+    } else {
+        m_leftColumn->insertWidget(1, m_effects);
+    }
+    m_effects->setVisible(!hidden);
+}
+
 void EditPage::updateColumns()
 {
     // A column without visible panels would leave an empty strip: hide the column itself.
     auto anyVisible = [](std::initializer_list<QWidget*> panels) {
         return std::any_of(panels.begin(), panels.end(), [](QWidget* w) { return !w->isHidden(); });
     };
+    placeEffects();
     const bool keyframesDocked = !m_keyframesFloating && m_keyframesShown;
-    m_leftColumn->setVisible(keyframesDocked || anyVisible({m_mediaPool, m_effects, m_editIndex}));
+    m_leftColumn->setVisible(keyframesDocked || anyVisible({m_mediaPool, m_editIndex})
+        || (!effectsFullHeight() && !m_effects->isHidden()));
     m_rightColumn->setVisible(anyVisible({m_inspector, m_metadata}));
 }
 
@@ -839,6 +872,8 @@ void EditPage::saveLayout(QSettings& settings) const
 {
     settings.setValue(QStringLiteral("layoutVersion"), kLayoutVersion);
     settings.setValue(QStringLiteral("main"), m_main->saveState());
+    if (effectsFullHeight())
+        settings.setValue(QStringLiteral("effectsColumn"), m_outer->saveState());
     settings.setValue(QStringLiteral("topRow"), m_topRow->saveState());
     settings.setValue(QStringLiteral("columnsDragged"), !m_defaultWidths);
     settings.setValue(QStringLiteral("bottomRow"), m_bottomRow->saveState());
@@ -900,6 +935,8 @@ void EditPage::restoreLayout(const QSettings& settings)
             setPanelVisible(id, settings.value(key).toBool());
     }
     updateColumns();
+    if (effectsFullHeight() && settings.contains(QStringLiteral("effectsColumn")))
+        m_outer->restoreState(settings.value(QStringLiteral("effectsColumn")).toByteArray());
     setSingleViewer(settings.value(QStringLiteral("singleViewer"), false).toBool());
     m_keyframes->restoreState(settings, QStringLiteral("keyframes/"));
     if (settings.value(QStringLiteral("keyframes/floating"), false).toBool()) {

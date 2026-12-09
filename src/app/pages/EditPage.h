@@ -98,6 +98,9 @@ public:
     [[nodiscard]] MetadataPanel* metadata() const { return m_metadata; }
     [[nodiscard]] TimelinePanel* timeline() const { return m_timeline; }
     [[nodiscard]] KeyframesPanel* keyframes() const { return m_keyframes; }
+    /// True while the Effects library takes the whole left side of the page (Media Pool closed).
+    [[nodiscard]] bool effectsFullHeight() const;
+    [[nodiscard]] EffectsLibraryPanel* effectsPanel() const { return m_effects; }
 
 protected:
     void showEvent(QShowEvent* event) override;
@@ -106,6 +109,8 @@ protected:
 
 private:
     void updateColumns();
+    /// Moves the Effects library between the left column and the full-height slot (m_outer).
+    void placeEffects();
     /// Shows / hides the two viewers for the current mode.
     void updateViewers();
     /// Single mode: which viewer to show (source only once a clip is loaded).
@@ -144,6 +149,7 @@ private:
     bool m_singleViewer = false;
     bool m_singleShowsSource = false;
 
+    QSplitter* m_outer = nullptr; ///< [effects library, when full height |] main
     QSplitter* m_main = nullptr; ///< vertical: top row, Keyframes (docked), bottom row
     QSplitter* m_topRow = nullptr; ///< left column | source | timeline viewer | right column
     QSplitter* m_leftColumn = nullptr; ///< media pool / effects / edit index

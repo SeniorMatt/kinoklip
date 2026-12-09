@@ -426,6 +426,7 @@ when the owner asks for it.
 - [x] Interface: Menu layout option, Resolve or Streamlined (shorter menus grouped by task, a page menu, shorter context menus) (spec 82)
 - [x] Platform: single AppImage for x86_64 Linux on X11 and Wayland (release notes)
 - [x] Platform: privacy by design, no telemetry or automatic crash reports (privacy.md)
+- [x] Tracking: Stabilize measures the frame pairs on several threads (about 3 times faster, 1080p clips above real time) with a time left in the progress bar (spec 246, issue 53); Edit page: the Effects Library takes the full left side beside the timeline when the Media Pool is closed, like Resolve (spec 246)
 
 ## Studio parity (owner request 2026-12-05; table in [studio-parity.md](studio-parity.md))
 
