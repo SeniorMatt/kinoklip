@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // ParamRows implementation: the concrete row types and the factory.
+#include "ui/common/UiFonts.h"
 #include "ui/common/FontPicker.h"
 #include "ui/common/Icons.h"
 #include "ui/inspector/ParamRows.h"
@@ -32,7 +33,6 @@
 #include <QLineEdit>
 #include <QMenu>
 #include <QPainter>
-#include <QFontDatabase>
 #include <QPlainTextEdit>
 #include <QSignalBlocker>
 #include <QSlider>
@@ -583,9 +583,7 @@ public:
         m_edit->setTabChangesFocus(true);
         const int lineHeight = m_edit->fontMetrics().lineSpacing();
         if (desc.multiline) {
-            QFont mono = QFontDatabase::systemFont(QFontDatabase::FixedFont);
-            mono.setPointSizeF(m_edit->font().pointSizeF());
-            m_edit->setFont(mono);
+            m_edit->setFont(uifonts::font(uifonts::Role::Mono));
             m_edit->setLineWrapMode(QPlainTextEdit::NoWrap);
             m_edit->setTabChangesFocus(false);
             m_edit->setFixedHeight(m_edit->fontMetrics().lineSpacing() * kCodeEditLines + 12);
