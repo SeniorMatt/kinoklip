@@ -265,7 +265,7 @@ TrackKey keyOf(TrackRef r)
     return {int(r.type), r.index};
 }
 
-/// Change Clip Speed leaves a clip that spans the edit point on the other tracks whole (spec 97.17,
+/// Change Clip Speed and Change Clip Duration leave a clip that spans the edit point on the other tracks whole (spec 97.17,
 /// issue #42) instead of cutting it there: those tracks are not compared with the cut model.
 void excludeSpanning(
     const TimelineData& before, int64_t point, int64_t shrink, QSet<TrackKey>& excluded)
@@ -1005,7 +1005,7 @@ private slots:
             }
             if (which == 9 && pastedAt >= 0)
                 map = lengthenMap(pastedAt, pastedLength);
-            if (which == 8) {
+            if (which == 8 || which == 4 || which == 5) { // Change Clip Speed / Duration (spec 97.17, 244.4)
                 int64_t shrink = 0;
                 for (quint64 g : group)
                     shrink = std::max(shrink,
