@@ -7408,6 +7408,54 @@ Thank you for watching</source>
         <source>Zoom in on the first clip, zoom out to the next one</source>
         <translation>放大第一个片段，再缩小到下一个片段</translation>
     </message>
+    <message>
+        <source>A grayscale picture decides the order in which the next clip appears: dark parts first</source>
+        <translation>由灰度图决定下一个片段出现的顺序：先出现较暗的部分</translation>
+    </message>
+    <message>
+        <source>Bars</source>
+        <translation>条纹</translation>
+    </message>
+    <message>
+        <source>Clock</source>
+        <translation>时钟</translation>
+    </message>
+    <message>
+        <source>Diamond</source>
+        <translation>菱形</translation>
+    </message>
+    <message>
+        <source>Image</source>
+        <translation>图像</translation>
+    </message>
+    <message>
+        <source>Image File</source>
+        <translation>图像文件</translation>
+    </message>
+    <message>
+        <source>Invert</source>
+        <translation>反转</translation>
+    </message>
+    <message>
+        <source>Luma Wipe</source>
+        <translation>亮度擦除</translation>
+    </message>
+    <message>
+        <source>Noise</source>
+        <translation>噪点</translation>
+    </message>
+    <message>
+        <source>Pattern</source>
+        <translation>图案</translation>
+    </message>
+    <message>
+        <source>Pictures (*.png *.jpg *.jpeg *.bmp *.tif *.tiff *.webp *.svg);;All files (*)</source>
+        <translation>图片 (*.png *.jpg *.jpeg *.bmp *.tif *.tiff *.webp *.svg);;所有文件 (*)</translation>
+    </message>
+    <message>
+        <source>Radial</source>
+        <translation>径向</translation>
+    </message>
 </context>
 <context>
     <name>kk::BuiltinVideoEffects</name>

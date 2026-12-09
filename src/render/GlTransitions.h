@@ -68,6 +68,7 @@ void appendFusionTransitions(std::vector<GlTransitionFactory>& out); ///< GlFusi
 void appendFusionMotionTransitions(
     std::vector<GlTransitionFactory>& out); ///< GlFusionMotionTransitions.cpp
 
+void appendLumaTransition(std::vector<GlTransitionFactory>& out); ///< GlLumaTransition.cpp
 void appendDctlTransition(std::vector<GlTransitionFactory>& out); ///< GlDctl.cpp
 
 /// Unit vector (x right, y down) of a direction choice "left"/"right"/"up"/"down": the way the

@@ -7416,6 +7416,54 @@ Gracias por ver</translation>
         <source>Zoom in on the first clip, zoom out to the next one</source>
         <translation>Acercar el primer clip, alejar hacia el siguiente</translation>
     </message>
+    <message>
+        <source>A grayscale picture decides the order in which the next clip appears: dark parts first</source>
+        <translation>Una imagen en escala de grises decide el orden en que aparece el siguiente clip: primero las zonas oscuras</translation>
+    </message>
+    <message>
+        <source>Bars</source>
+        <translation>Barras</translation>
+    </message>
+    <message>
+        <source>Clock</source>
+        <translation>Reloj</translation>
+    </message>
+    <message>
+        <source>Diamond</source>
+        <translation>Rombo</translation>
+    </message>
+    <message>
+        <source>Image</source>
+        <translation>Imagen</translation>
+    </message>
+    <message>
+        <source>Image File</source>
+        <translation>Archivo de imagen</translation>
+    </message>
+    <message>
+        <source>Invert</source>
+        <translation>Invertir</translation>
+    </message>
+    <message>
+        <source>Luma Wipe</source>
+        <translation>Cortinilla de luma</translation>
+    </message>
+    <message>
+        <source>Noise</source>
+        <translation>Ruido</translation>
+    </message>
+    <message>
+        <source>Pattern</source>
+        <translation>Patrón</translation>
+    </message>
+    <message>
+        <source>Pictures (*.png *.jpg *.jpeg *.bmp *.tif *.tiff *.webp *.svg);;All files (*)</source>
+        <translation>Imágenes (*.png *.jpg *.jpeg *.bmp *.tif *.tiff *.webp *.svg);;Todos los archivos (*)</translation>
+    </message>
+    <message>
+        <source>Radial</source>
+        <translation>Radial</translation>
+    </message>
 </context>
 <context>
     <name>kk::BuiltinVideoEffects</name>

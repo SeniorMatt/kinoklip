@@ -80,6 +80,7 @@
 #include <QJsonObject>
 #include <QLineEdit>
 #include <QMenu>
+#include <QTabBar>
 #include <QMenuBar>
 #include <QPainter>
 #include <QPixmap>
@@ -450,6 +451,30 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
         const QRect subItem = settings->actionGeometry(sub->menuAction());
         sub->popup(settings->mapToGlobal(subItem.topRight()));
         menus = {settings, sub};
+    } else if (target == QLatin1String("transition-inspector")) {
+        // The first transition selected and the Inspector panel alone (its parameter rows).
+        std::optional<TransitionRef> ref;
+        for (const TrackData& track : ctx.project->timeline()->data().videoTracks) {
+            for (const ClipData& c : track.clips) {
+                if (!ref && (c.transitionIn || c.transitionOut))
+                    ref = TransitionRef {c.id, c.transitionIn.has_value()};
+            }
+        }
+        if (!ref) {
+            std::fprintf(stderr, "transition-inspector: needs a project with a video transition\n");
+            return 2;
+        }
+        // The Inspector shows the transitions of the selected clip (it follows only while visible).
+        if (EditPage* edit = window.editPage())
+            edit->setPanelVisible(PanelId::Inspector, true);
+        ctx.selection->selectClip(ref->clipId);
+        panel = window.findChild<InspectorPanel*>();
+        QTimer::singleShot(300, panel, [panel] {
+            for (QTabBar* bar : panel->findChildren<QTabBar*>())
+                for (int i = 0; i < bar->count(); ++i)
+                    if (bar->tabText(i) == QLatin1String("Transition"))
+                        bar->setCurrentIndex(i);
+        });
     } else if (target == QLatin1String("inspector")) {
         // Select the first video clip so the inspector shows its parameter rows.
         for (const TrackData& track : ctx.project->timeline()->data().videoTracks) {
@@ -549,8 +574,15 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
             std::fprintf(stderr, "transition: needs a project with a video transition\n");
             return 2;
         }
+        // KK_SCREENSHOT_INSPECTOR=1: the Inspector (it follows a selection only while shown)
+        // opens on the Transition tab and the playhead sits in the middle of the transition.
+        const bool inspectorShot = qEnvironmentVariableIntValue("KK_SCREENSHOT_INSPECTOR") != 0;
+        if (inspectorShot)
+            window.editPage()->setPanelVisible(PanelId::Inspector, true);
         timelinePanel->controller()->selectTransition(*ref);
         if (const auto range = editops::transitionWindow(data, ref->clipId, ref->head)) {
+            if (inspectorShot)
+                ctx.project->timeline()->setPlayhead((range->first + range->second) / 2);
             TimelineWidget* w = timelinePanel->timelineWidget();
             QTimer::singleShot(0, w, [w, range] {
                 w->setPixelsPerFrame(6.0, 0);
@@ -771,16 +803,32 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
             return 2;
         }
         const ClipData* clip = track->clipAt(ctx.project->timeline()->playhead());
+        if (tab == QLatin1String("transition")) {
+            // The first clip of the track with a transition (and the Inspector's Transition tab).
+            clip = nullptr;
+            for (const ClipData& c : track->clips)
+                if (!clip && (c.transitionIn || c.transitionOut))
+                    clip = &c;
+        }
         if (!clip)
             clip = &track->clips.front();
+        if (tab == QLatin1String("transition"))
+            window.editPage()->setPanelVisible(PanelId::Inspector, true); // it follows only while shown
         ctx.selection->selectClip(clip->id);
         if (auto* inspector = window.findChild<InspectorPanel*>()) {
             const QHash<QString, int> tabs {{QStringLiteral("video"), InspectorPanel::VideoTab},
                 {QStringLiteral("audio"), InspectorPanel::AudioTab},
                 {QStringLiteral("effects"), InspectorPanel::EffectsTab},
-                {QStringLiteral("title"), InspectorPanel::TitleTab}};
-            if (tabs.contains(tab))
+                {QStringLiteral("title"), InspectorPanel::TitleTab},
+                {QStringLiteral("transition"), InspectorPanel::TransitionTab}};
+            if (tabs.contains(tab)) {
                 inspector->tabs()->setCurrentIndex(tabs.value(tab));
+                // The Inspector rebuilds for the selection and shows the Video tab again: ask once more
+                // when it has settled.
+                QTimer::singleShot(600, inspector, [inspector, index = tabs.value(tab)] {
+                    inspector->tabs()->setCurrentIndex(index);
+                });
+            }
         }
         // KK_SCREENSHOT_SOURCE=<media item name> (readme): that item in the source viewer.
         const QString sourceName = qEnvironmentVariable("KK_SCREENSHOT_SOURCE");
