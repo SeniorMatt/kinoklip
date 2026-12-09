@@ -157,6 +157,7 @@ private slots:
         row("spiral_wipe", "wipe", edge);
         row("venetian_blind_wipe", "wipe", "repeat,angle," + edge);
         row("x_wipe", "wipe", edge);
+        row("luma_wipe", "wipe", "lumaPattern,lumaImage,softness,invert");
         const QString place = QStringLiteral("offsetX,offsetY");
         row("brightness_flash", "fusion_transitions", "brightness");
         row("zoom_in", "fusion_transitions", "zoom," + place);
@@ -282,6 +283,11 @@ private slots:
         row("spiral_wipe", "spiral_wipe");
         row("venetian_blind_wipe", "venetian_blind_wipe");
         row("x_wipe", "x_wipe");
+        row("luma_wipe", "luma_wipe");
+        row("luma_wipe clock", "luma_wipe", "lumaPattern", QStringLiteral("clock"));
+        row("luma_wipe noise", "luma_wipe", "lumaPattern", QStringLiteral("noise"));
+        row("luma_wipe soft", "luma_wipe", "softness", 80.0);
+        row("luma_wipe inverted", "luma_wipe", "invert", true);
         row("barn_door", "barn_door");
         row("barn_door horizontal", "barn_door", "preset", QStringLiteral("horizontal"));
         row("barn_door reverse", "barn_door", "reverse", true);

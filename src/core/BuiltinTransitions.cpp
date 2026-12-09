@@ -220,6 +220,23 @@ void EffectRegistry::registerTransitions()
         tr("Slats open one after another"),
         withEdgeSet({number(k::Repeat, tr("Repeat"), 1, 50, 8, 1),
             number(k::Angle, tr("Angle"), -360, 360, 90, 1, kDegrees)})));
+    // Luma Wipe (issue 44, like Kdenlive's Wipe / MLT "luma"): a grayscale picture decides the
+    // order the pixels switch. Behaviour and pixel code: src/render/LumaWipe.h.
+    {
+        ParamDescriptor softness = number(k::Softness, tr("Softness"), 0, 100, 20, 1, kPercent);
+        softness.animatable = false;
+        add(transition("luma_wipe", tr("Luma Wipe"), Wipe,
+            tr("A grayscale picture decides the order in which the next clip appears: dark parts "
+               "first"),
+            {choice(QStringLiteral("lumaPattern"), tr("Pattern"),
+                 {"radial", "clock", "diamond", "bars", "noise", "image"},
+                 {tr("Radial"), tr("Clock"), tr("Diamond"), tr("Bars"), tr("Noise"),
+                     tr("Image File")},
+                 QStringLiteral("radial")),
+                file(QStringLiteral("lumaImage"), tr("Image"),
+                    tr("Pictures (*.png *.jpg *.jpeg *.bmp *.tif *.tiff *.webp *.svg);;All files (*)")),
+                softness, boolean(k::Invert, tr("Invert"), false)}));
+    }
     add(transition("x_wipe", tr("X Wipe"), Wipe, tr("The next clip opens along the two diagonals"),
         withEdgeSet({})));
 

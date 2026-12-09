@@ -19,6 +19,7 @@
 #include "render/EffectMath.h"
 #include "render/Generators.h"
 #include "render/GradeEval.h"
+#include "render/LumaWipe.h"
 #include "render/RenderBackend.h"
 #include "render/RenderLog.h"
 #include "render/TimelineEval.h"
@@ -294,6 +295,10 @@ private:
             return;
         }
         const double t = span.progress(m_frame);
+        if (span.transition->type == QLatin1String(luma::kTransitionId)) {
+            painter.drawImage(0, 0, lumaWipe(span, t));
+            return;
+        }
         QImage temp(m_out, QImage::Format_ARGB32_Premultiplied);
         temp.fill(Qt::transparent);
         {
@@ -305,6 +310,45 @@ private:
                 drawClipPlus(p, *span.incoming, t);
         }
         painter.drawImage(0, 0, temp);
+    }
+
+    /// The luma (custom image) wipe: the outgoing and the incoming picture, mixed per pixel by the
+    /// grayscale mask (render/LumaWipe.h; the GLSL twin is GlLumaTransition.cpp).
+    QImage lumaWipe(const TransitionSpan& span, double t)
+    {
+        QImage a(m_out, QImage::Format_ARGB32_Premultiplied);
+        QImage b(m_out, QImage::Format_ARGB32_Premultiplied);
+        a.fill(Qt::transparent);
+        b.fill(Qt::transparent);
+        if (span.outgoing) {
+            QPainter p(&a);
+            drawClip(p, *span.outgoing, 1.0);
+        }
+        if (span.incoming) {
+            QPainter p(&b);
+            drawClip(p, *span.incoming, 1.0);
+        }
+        const ParamSet& params = span.transition->params;
+        const QImage mask = luma::maskFor(params.staticValue(luma::kPatternKey, QStringLiteral("radial")).toString(),
+                                params.staticValue(luma::kImageKey).toString())
+                                .scaled(m_out, Qt::IgnoreAspectRatio, Qt::SmoothTransformation)
+                                .convertToFormat(QImage::Format_Grayscale8);
+        const float softness = float(std::clamp(params.value(QStringLiteral("softness"), 0, 20.0), 0.0, 100.0) / 100.0);
+        const bool invert = params.staticValue(QStringLiteral("invert"), false).toBool();
+        QImage out(m_out, QImage::Format_ARGB32_Premultiplied);
+        for (int y = 0; y < out.height(); ++y) {
+            const QRgb* pa = reinterpret_cast<const QRgb*>(a.constScanLine(y));
+            const QRgb* pb = reinterpret_cast<const QRgb*>(b.constScanLine(y));
+            const uchar* pm = mask.constScanLine(y);
+            QRgb* po = reinterpret_cast<QRgb*>(out.scanLine(y));
+            for (int x = 0; x < out.width(); ++x) {
+                const float m = luma::mixAt(float(pm[x]) / 255.f, float(t), softness, invert);
+                auto lerp = [m](int u, int v) { return int(std::lround(float(u) + (float(v) - float(u)) * m)); };
+                po[x] = qRgba(lerp(qRed(pa[x]), qRed(pb[x])), lerp(qGreen(pa[x]), qGreen(pb[x])),
+                    lerp(qBlue(pa[x]), qBlue(pb[x])), lerp(qAlpha(pa[x]), qAlpha(pb[x])));
+            }
+        }
+        return out;
     }
 
     /// Node @p node (0 = MediaOut) of the graph of the Compositing page transition @p span at the

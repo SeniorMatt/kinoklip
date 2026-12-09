@@ -7424,6 +7424,54 @@ Thank you for watching</source>
         <source>Zoom in on the first clip, zoom out to the next one</source>
         <translation>Наближення першого кліпу, віддалення до наступного</translation>
     </message>
+    <message>
+        <source>A grayscale picture decides the order in which the next clip appears: dark parts first</source>
+        <translation>Зображення в відтінках сірого визначає порядок появи наступного кліпу: спершу темні ділянки</translation>
+    </message>
+    <message>
+        <source>Bars</source>
+        <translation>Смуги</translation>
+    </message>
+    <message>
+        <source>Clock</source>
+        <translation>Годинник</translation>
+    </message>
+    <message>
+        <source>Diamond</source>
+        <translation>Ромб</translation>
+    </message>
+    <message>
+        <source>Image</source>
+        <translation>Зображення</translation>
+    </message>
+    <message>
+        <source>Image File</source>
+        <translation>Файл зображення</translation>
+    </message>
+    <message>
+        <source>Invert</source>
+        <translation>Інвертувати</translation>
+    </message>
+    <message>
+        <source>Luma Wipe</source>
+        <translation>Люма-вайп</translation>
+    </message>
+    <message>
+        <source>Noise</source>
+        <translation>Шум</translation>
+    </message>
+    <message>
+        <source>Pattern</source>
+        <translation>Візерунок</translation>
+    </message>
+    <message>
+        <source>Pictures (*.png *.jpg *.jpeg *.bmp *.tif *.tiff *.webp *.svg);;All files (*)</source>
+        <translation>Зображення (*.png *.jpg *.jpeg *.bmp *.tif *.tiff *.webp *.svg);;Усі файли (*)</translation>
+    </message>
+    <message>
+        <source>Radial</source>
+        <translation>Радіальний</translation>
+    </message>
 </context>
 <context>
     <name>kk::BuiltinVideoEffects</name>
