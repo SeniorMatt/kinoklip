@@ -479,7 +479,7 @@ bool TimelineWidget::executeDrop(const DropPlan& plan)
         }
         const quint64 fxId = data.allocateId();
         ClipData& clip = data.track(loc->track)->clips[size_t(loc->clipIndex)];
-        clip.effects.append(EffectRegistry::instance().createEffect(plan.effectId, fxId));
+        clip.effects.append(effectactions::newClipEffect(*project, clip, plan.effectId, fxId));
         project->endEdit();
         m_ctx.selection->selectClip(plan.clipId);
         return true;

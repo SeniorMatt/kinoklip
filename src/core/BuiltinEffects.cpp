@@ -235,6 +235,7 @@ void EffectRegistry::registerBuiltins()
     registerVideoEffects7(); // 1.2 tracking effects: Match Move, Surface Tracker, Warper (spec 70)
     registerVideoEffects8(); // 1.4 Background Removal (AI tool, spec 78)
     registerVideoEffects9(); // colour management effects (spec 205)
+    registerVideoEffects10(); // the Mask effect (issue 48)
     registerAudioEffects(); // gain, EQ, dynamics, filters, delay, reverb
 
     // ---- Transitions (ClipData::transitionIn / transitionOut) ----

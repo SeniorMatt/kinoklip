@@ -78,6 +78,11 @@ int applyPresetAtEdge(Project& project, quint64 clipId, bool head, const QString
 /// e.g. unknown id or no fitting clip).
 int applyEffect(Project& project, const QVector<quint64>& clipIds, const QString& descriptorId);
 
+/// A new effect of @p descriptorId with id @p id for @p clip: the registry's default, and a Mask
+/// effect's rectangle sized to half of the clip's picture (like a mask added in the Inspector).
+[[nodiscard]] EffectInstance newClipEffect(
+    const Project& project, const ClipData& clip, const QString& descriptorId, quint64 id);
+
 /// Sets transition @p descriptorId on the head (@p atHead) or tail of clip @p clipId, with
 /// @p durationFrames (< 1 = default, always clamped to the clip length). Replaces an existing
 /// transition there but keeps its length when @p durationFrames < 1. One undo step.

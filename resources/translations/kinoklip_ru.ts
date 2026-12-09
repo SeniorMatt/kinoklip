@@ -10459,6 +10459,30 @@ Thank you for watching</source>
         <source>iChannel%1 Picture</source>
         <translation>Изображение iChannel%1</translation>
     </message>
+    <message>
+        <source>Mask</source>
+        <translation>Маска</translation>
+    </message>
+    <message>
+        <source>Cuts the picture with a shape (rectangle, ellipse, polygon, bezier); the effects below it in the stack only see what is left</source>
+        <translation>Вырезает изображение по форме (прямоугольник, эллипс, многоугольник, кривая Безье); эффекты ниже в стеке видят только то, что осталось</translation>
+    </message>
+    <message>
+        <source>Link Scale</source>
+        <translation>Связать масштаб</translation>
+    </message>
+    <message>
+        <source>Scale Y</source>
+        <translation>Масштаб Y</translation>
+    </message>
+    <message>
+        <source>Flip Horizontal</source>
+        <translation>Отразить по горизонтали</translation>
+    </message>
+    <message>
+        <source>Flip Vertical</source>
+        <translation>Отразить по вертикали</translation>
+    </message>
 </context>
 <context>
     <name>kk::ChangeSpeedDialog</name>
@@ -19493,6 +19517,18 @@ Thank you for watching</source>
         <source>Runs a DaVinci CTL file (.dctl) on the picture. The sliders of the file are the parameters below, in the order of the file, each as a change from the default set in the file</source>
         <translation>Выполняет файл DaVinci CTL (.dctl) над изображением. Ползунки файла — это параметры ниже, в порядке файла, каждый как изменение от значения по умолчанию, заданного в файле</translation>
     </message>
+    <message>
+        <source>Mask</source>
+        <translation>Маска</translation>
+    </message>
+    <message>
+        <source>Cuts the picture with a shape (rectangle, ellipse, polygon, bezier); the effects below it in the stack only see what is left</source>
+        <translation>Вырезает изображение по форме (прямоугольник, эллипс, многоугольник, кривая Безье); эффекты ниже в стеке видят только то, что осталось</translation>
+    </message>
+    <message>
+        <source>Link Scale</source>
+        <translation>Связать масштаб</translation>
+    </message>
 </context>
 <context>
     <name>kk::EffectsLibraryPanel</name>
@@ -21565,6 +21601,26 @@ Drag one from the Effects library onto the clip, or add one here.</source>
     <message>
         <source>Voice Isolation Amount</source>
         <translation>Количество изоляции голоса</translation>
+    </message>
+    <message>
+        <source>Change Mask Shape</source>
+        <translation>Изменить форму маски</translation>
+    </message>
+    <message>
+        <source>Move to Effects</source>
+        <translation>Переместить в эффекты</translation>
+    </message>
+    <message>
+        <source>Make this section an effect of the clip&apos;s effect stack, so it can be ordered with the other effects</source>
+        <translation>Превращает этот раздел в эффект в стеке эффектов клипа, чтобы его можно было упорядочить вместе с другими эффектами</translation>
+    </message>
+    <message>
+        <source>Move %1 to Effects</source>
+        <translation>Переместить «%1» в эффекты</translation>
+    </message>
+    <message>
+        <source>Masks</source>
+        <translation>Маски</translation>
     </message>
 </context>
 <context>
@@ -41172,6 +41228,17 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>Version %1</source>
         <translation>Версия %1</translation>
+    </message>
+</context>
+<context>
+    <name>kk::EffectOverlay</name>
+    <message>
+        <source>Edit Feathered Crop</source>
+        <translation>Изменить кадрирование с растушёвкой</translation>
+    </message>
+    <message>
+        <source>Edit Transform Effect</source>
+        <translation>Изменить эффект «Трансформация»</translation>
     </message>
 </context>
 </TS>

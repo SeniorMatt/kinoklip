@@ -10443,6 +10443,30 @@ Thank you for watching</source>
         <source>iChannel%1 Picture</source>
         <translation>iChannel%1 图片</translation>
     </message>
+    <message>
+        <source>Mask</source>
+        <translation>遮罩</translation>
+    </message>
+    <message>
+        <source>Cuts the picture with a shape (rectangle, ellipse, polygon, bezier); the effects below it in the stack only see what is left</source>
+        <translation>用形状（矩形、椭圆、多边形、贝塞尔）裁切画面；效果栈中位于其下方的效果只会看到剩余的部分</translation>
+    </message>
+    <message>
+        <source>Link Scale</source>
+        <translation>关联缩放</translation>
+    </message>
+    <message>
+        <source>Scale Y</source>
+        <translation>缩放 Y</translation>
+    </message>
+    <message>
+        <source>Flip Horizontal</source>
+        <translation>水平翻转</translation>
+    </message>
+    <message>
+        <source>Flip Vertical</source>
+        <translation>垂直翻转</translation>
+    </message>
 </context>
 <context>
     <name>kk::ChangeSpeedDialog</name>
@@ -19467,6 +19491,18 @@ Thank you for watching</source>
         <source>Resolve FX Transitions</source>
         <translation>Resolve FX 转场</translation>
     </message>
+    <message>
+        <source>Mask</source>
+        <translation>遮罩</translation>
+    </message>
+    <message>
+        <source>Cuts the picture with a shape (rectangle, ellipse, polygon, bezier); the effects below it in the stack only see what is left</source>
+        <translation>用形状（矩形、椭圆、多边形、贝塞尔）裁切画面；效果栈中位于其下方的效果只会看到剩余的部分</translation>
+    </message>
+    <message>
+        <source>Link Scale</source>
+        <translation>关联缩放</translation>
+    </message>
 </context>
 <context>
     <name>kk::EffectsLibraryPanel</name>
@@ -21537,6 +21573,26 @@ Drag one from the Effects library onto the clip, or add one here.</source>
     <message>
         <source>Voice Isolation Amount</source>
         <translation>人声分离数量</translation>
+    </message>
+    <message>
+        <source>Change Mask Shape</source>
+        <translation>更改遮罩形状</translation>
+    </message>
+    <message>
+        <source>Move to Effects</source>
+        <translation>移到效果</translation>
+    </message>
+    <message>
+        <source>Make this section an effect of the clip&apos;s effect stack, so it can be ordered with the other effects</source>
+        <translation>将此部分变为片段效果栈中的一个效果，以便与其他效果一起调整顺序</translation>
+    </message>
+    <message>
+        <source>Move %1 to Effects</source>
+        <translation>将%1移到效果</translation>
+    </message>
+    <message>
+        <source>Masks</source>
+        <translation>遮罩</translation>
     </message>
 </context>
 <context>
@@ -41122,6 +41178,17 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>Version %1</source>
         <translation>版本 %1</translation>
+    </message>
+</context>
+<context>
+    <name>kk::EffectOverlay</name>
+    <message>
+        <source>Edit Feathered Crop</source>
+        <translation>编辑羽化裁剪</translation>
+    </message>
+    <message>
+        <source>Edit Transform Effect</source>
+        <translation>编辑变换效果</translation>
     </message>
 </context>
 </TS>

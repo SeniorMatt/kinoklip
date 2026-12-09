@@ -171,8 +171,11 @@ bool repairTimeline(TimelineData& data, QStringList* log)
             claim(track.id);
             for (ClipData& c : track.clips) {
                 claim(c.id);
-                for (EffectInstance& fx : c.effects)
+                for (EffectInstance& fx : c.effects) {
                     claim(fx.id);
+                    if (fx.mask)
+                        fx.mask->id = fx.id;
+                }
                 for (MaskData& mask : c.masks)
                     claim(mask.id);
             }

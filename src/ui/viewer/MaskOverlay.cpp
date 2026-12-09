@@ -221,6 +221,25 @@ QToolButton* MaskOverlay::createModeButton(QAction* masksAction, QWidget* parent
 
 // ---- Geometry ----
 
+namespace {
+
+/// Every mask the overlay shows for @p clip: the clip's own masks (Inspector Masks section),
+/// then the shapes of its enabled Mask effects (GitHub issue 48), in stack order.
+QVector<const MaskData*> shownMasks(const ClipData& clip)
+{
+    QVector<const MaskData*> out;
+    out.reserve(clip.masks.size() + clip.effects.size());
+    for (const MaskData& m : clip.masks)
+        out.append(&m);
+    for (const EffectInstance& fx : clip.effects) {
+        if (fx.mask && fx.enabled)
+            out.append(&*fx.mask);
+    }
+    return out;
+}
+
+} // namespace
+
 std::optional<MaskOverlay::View> MaskOverlay::view() const
 {
     if (!m_ctx.selection)
@@ -251,9 +270,10 @@ std::optional<MaskOverlay::View> MaskOverlay::view() const
     if (!invertible)
         return std::nullopt;
     const quint64 active = m_ctx.selection->activeMask();
-    for (int i = 0; i < clip.masks.size(); ++i) {
-        if (clip.masks[i].id == active) {
-            v.mask = &clip.masks[i];
+    const QVector<const MaskData*> shown = shownMasks(clip);
+    for (int i = 0; i < shown.size(); ++i) {
+        if (shown[i]->id == active) {
+            v.mask = shown[i];
             v.maskIndex = i;
         }
     }
@@ -397,10 +417,11 @@ MaskOverlay::Hit MaskOverlay::hitTest(const View& v, QPointF pos) const
         if (v.toWidget.map(maskOutline(m, v.local)).contains(pos))
             return {Part::Body};
     }
-    for (int i = int(v.clip->masks.size()) - 1; i >= 0; --i) {
+    const QVector<const MaskData*> shown = shownMasks(*v.clip);
+    for (int i = int(shown.size()) - 1; i >= 0; --i) {
         if (i == v.maskIndex)
             continue;
-        if (v.toWidget.map(maskOutline(v.clip->masks[i], v.local)).contains(pos))
+        if (v.toWidget.map(maskOutline(*shown[i], v.local)).contains(pos))
             return {Part::OtherMask, i};
     }
     return {};
@@ -597,8 +618,9 @@ void MaskOverlay::paintEvent(QPaintEvent*)
     QPainter p(this);
     p.setRenderHint(QPainter::Antialiasing);
     p.setClipRect(m_surface->pictureRect().adjusted(-40, -40, 40, 40));
-    for (int i = 0; i < v->clip->masks.size(); ++i)
-        paintMask(p, *v, v->clip->masks[i], i == v->maskIndex);
+    const QVector<const MaskData*> shown = shownMasks(*v->clip);
+    for (int i = 0; i < shown.size(); ++i)
+        paintMask(p, *v, *shown[i], i == v->maskIndex);
     if (v->mask)
         paintHandles(p, *v);
 }
@@ -661,7 +683,7 @@ void MaskOverlay::mousePressEvent(QMouseEvent* event)
     const bool shift = event->modifiers() & Qt::ShiftModifier;
     switch (hit.part) {
     case Part::OtherMask:
-        setActiveMask(v->clip->masks[hit.index].id);
+        setActiveMask(shownMasks(*v->clip).value(hit.index)->id);
         return;
     case Part::None:
         m_selected.clear();
@@ -1087,8 +1109,12 @@ void MaskOverlay::closeDrawnPath()
     // Too few points to enclose anything: discard the mask.
     const quint64 maskId = v->mask->id;
     m_ctx.project->beginEdit(tr("Delete Mask"));
-    if (ClipData* c = editops::clipById(m_ctx.project->timeline()->mutableData(), m_clipId))
+    if (ClipData* c = editops::clipById(m_ctx.project->timeline()->mutableData(), m_clipId)) {
         c->masks.removeIf([maskId](const MaskData& m) { return m.id == maskId; });
+        // A Mask effect whose shape was never finished goes away with it.
+        c->effects.removeIf(
+            [maskId](const EffectInstance& fx) { return fx.id == maskId && fx.mask; });
+    }
     m_ctx.project->timeline()->notifyChanged();
     m_ctx.project->endEdit();
     setActiveMask(0);

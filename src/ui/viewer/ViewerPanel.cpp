@@ -24,6 +24,7 @@
 #include "ui/viewer/ColorPickOverlay.h"
 #include "ui/viewer/DynamicZoomOverlay.h"
 #include "ui/viewer/GuideOverlay.h"
+#include "ui/viewer/EffectOverlay.h"
 #include "ui/viewer/MaskOverlay.h"
 #include "ui/viewer/MulticamOverlay.h"
 #include "ui/viewer/PlaybackResolution.h"
@@ -240,6 +241,9 @@ ViewerPanel::ViewerPanel(Mode mode, AppContext& ctx, QWidget* parent)
         // On-screen mask controls: an additive child layer over the picture surface.
         m_maskOverlay = new MaskOverlay(m_ctx, m_surface);
         connect(m_maskOverlay, &MaskOverlay::pressed, this, [this] { activate(); });
+        // On-screen handles of the Transform and Feathered Crop effects (GitHub issue 48).
+        m_effectOverlay = new EffectOverlay(m_ctx, m_surface);
+        connect(m_effectOverlay, &EffectOverlay::pressed, this, [this] { activate(); });
         // On-screen Transform controls: drag the current clip (titles) in the viewer.
         m_transformOverlay = new TransformOverlay(m_ctx, m_surface);
         connect(m_transformOverlay, &TransformOverlay::pressed, this, [this] { activate(); });

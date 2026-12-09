@@ -300,6 +300,21 @@ PooledTarget GlMasks::apply(GlKit& kit, const RenderTarget& layer, const MaskLay
         if (m.isRenderable())
             m_masks.push_back(&m);
     }
+    return combine(kit, layer, g, localFrame);
+}
+
+PooledTarget GlMasks::applyOne(GlKit& kit, const RenderTarget& layer, const MaskLayerGeometry& g,
+    const MaskData& mask, int64_t localFrame)
+{
+    m_masks.clear();
+    if (mask.isRenderable())
+        m_masks.push_back(&mask);
+    return combine(kit, layer, g, localFrame);
+}
+
+PooledTarget GlMasks::combine(GlKit& kit, const RenderTarget& layer, const MaskLayerGeometry& g,
+    int64_t localFrame)
+{
     if (m_masks.empty())
         return {};
     GlFunctions* gl = kit.gl();

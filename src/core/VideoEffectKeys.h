@@ -77,6 +77,8 @@ inline constexpr char ContrastPop[] = "contrast_pop";
 inline constexpr char ChromaticAberrationFix[] = "chromatic_aberration_fix";
 inline constexpr char FalseColor[] = "false_color";
 inline constexpr char Dehaze[] = "dehaze";
+// GitHub issue 48 (BuiltinVideoEffects10.cpp): a mask as an ordered effect
+inline constexpr char Mask[] = "mask";
 } // namespace fxid
 
 /// Parameter keys. QStringLiteral keeps the renderer's per-frame lookups allocation-free.
@@ -231,6 +233,12 @@ inline const QString OffsetY = QStringLiteral("offsetY");
 inline const QString Mirror = QStringLiteral("mirror");
 // 1.2
 inline const QString Scale = QStringLiteral("scale"); ///< percent (transform) or px (noise)
+/// Transform effect, added with "Move to Effects" (issue 48): a separate vertical scale (percent)
+/// that counts while Link Scale is off, and the two flips. Absent in older projects = linked, no flips.
+inline const QString ScaleY = QStringLiteral("scaleY");
+inline const QString LinkScale = QStringLiteral("linkScale"); ///< static bool; default true
+inline const QString FlipH = QStringLiteral("flipH"); ///< static bool; default false
+inline const QString FlipV = QStringLiteral("flipV"); ///< static bool; default false
 inline const QString Detail = QStringLiteral("detail");
 inline const QString Contrast = QStringLiteral("contrast");
 inline const QString Evolution = QStringLiteral("evolution");

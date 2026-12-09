@@ -5,6 +5,7 @@
 
 #include "compositing/tracking/MaskTrackJob.h"
 #include "core/EffectRegistry.h"
+#include "core/MoveToEffects.h"
 #include "ui/common/PanelFrame.h"
 #include "ui/inspector/ParamEditHost.h"
 
@@ -139,6 +140,7 @@ private:
         QVector<quint64> effectIds; ///< in order
         QVector<quint64> audioEffectIds; ///< the linked audio clip's effects, in order
         QVector<quint64> maskIds; ///< in order (a mask's shape type never changes)
+        QVector<quint64> effectMasks; ///< Mask effects: id << 4 | shape type, in order
         QVector<quint64> titleOrder; ///< Title clips: layer ids bottom to top (0 = first layer)
         QStringList titleLayerLabels; ///< Title clips: name and visibility of each layer
         quint64 titleLayer = 0; ///< Title clips: the layer the controls edit
@@ -247,6 +249,21 @@ private:
     void moveTitleLayer(quint64 layerId, int delta);
     // ---- Masks section (InspectorMasks.cpp) ----
     void buildMasksSection(const ClipData& clip);
+    /// One mask's header buttons and rows (a clip mask's group, or the body of a Mask effect's
+    /// group: @p inEffect, where the effect's header has the enable toggle and the order arrows).
+    void buildMaskControls(
+        ParamGroupBox* group, const ClipData& clip, const MaskData& mask, int index, bool inEffect);
+    /// The body of a Mask effect's group: shape buttons and the mask's rows (GitHub issue 48).
+    void buildMaskEffectControls(ParamGroupBox* group, const ClipData& clip, const EffectInstance& fx);
+    void setMaskEffectShape(quint64 effectId, MaskShape shape);
+    /// "Move to Effects" of the Transform, Cropping or Masks section (one mask when @p maskId is
+    /// set): the section becomes effects of the stack in one undo step (core/MoveToEffects.h).
+    void moveSectionToEffects(movetoeffects::Section section, quint64 maskId = 0);
+    /// Adds the "Move to Effects" entry to the header menu of @p group (enabled while the section
+    /// holds something to move).
+    void addMoveToEffects(ParamGroupBox* group, movetoeffects::Section section, quint64 maskId = 0);
+    /// True for the effects the viewer draws handles for (Transform, Feathered Crop).
+    [[nodiscard]] static bool hasViewerHandles(const QString& effectType);
     void addMask(MaskShape shape);
     void moveMask(quint64 maskId, int delta);
     void removeMask(quint64 maskId);

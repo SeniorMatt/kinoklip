@@ -173,17 +173,18 @@ uniform vec2 uOrigin;    // content centre, px from the layer's top left
 uniform vec2 uOffset;    // position, px
 uniform vec2 uPivot;     // pivot from the content centre, px
 uniform vec2 uRotScale;  // cos / sin of the clockwise rotation (screen, y down)
-uniform vec2 uScaleOp;   // 1 / scale, opacity
+uniform vec3 uScaleOp;   // 1 / scale x, 1 / scale y (negative = flipped), opacity
 void main()
 {
     vec2 out_ = vUv * uSizePx - uOrigin;
-    // Inverse of: out = pivot + R * S * (src - pivot) + offset.
-    vec2 d = (out_ - uOffset - uPivot) * uScaleOp.x;
-    vec2 src = uPivot + vec2(uRotScale.x * d.x + uRotScale.y * d.y,
-                             -uRotScale.y * d.x + uRotScale.x * d.y);
+    // Inverse of: out = pivot + R * S * (src - pivot) + offset (S may differ per axis or flip).
+    vec2 d = out_ - uOffset - uPivot;
+    vec2 r = vec2(uRotScale.x * d.x + uRotScale.y * d.y,
+                  -uRotScale.y * d.x + uRotScale.x * d.y);
+    vec2 src = uPivot + r * uScaleOp.xy;
     vec2 uv = (src + uOrigin) / uSizePx;
     vec4 t = (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) ? vec4(0.0) : texture(uTex, uv);
-    fragColor = t * uScaleOp.y;
+    fragColor = t * uScaleOp.z;
 }
 )",
                 why))
@@ -198,8 +199,11 @@ void main()
     }
     bool isIdentity(const ParamSet& p, int64_t f) const override
     {
+        const bool linked = p.staticValue(k::LinkScale, true).toBool();
         return val(p, k::OffsetX, f, 0) == 0.0 && val(p, k::OffsetY, f, 0) == 0.0
-            && val(p, k::Scale, f, 100) == 100.0 && val(p, k::Rotation, f, 0) == 0.0
+            && val(p, k::Scale, f, 100) == 100.0
+            && (linked || val(p, k::ScaleY, f, 100) == 100.0) && val(p, k::Rotation, f, 0) == 0.0
+            && !p.staticValue(k::FlipH, false).toBool() && !p.staticValue(k::FlipV, false).toBool()
             && val(p, k::Opacity, f, 100) == 100.0;
     }
     PooledTarget apply(GlKit& kit, const EffectInput& in) override
@@ -217,7 +221,15 @@ void main()
         gl->glUniform2f(m_pivot, float(val(p, k::CenterX, in.localFrame, 0) * s),
             float(val(p, k::CenterY, in.localFrame, 0) * s));
         gl->glUniform2f(m_rot, float(std::cos(a)), float(std::sin(a)));
-        gl->glUniform2f(m_scale, float(100.0 / std::max(1.0, val(p, k::Scale, in.localFrame, 100))),
+        // Link Scale (the default, and every project from before it existed) uses Scale for both
+        // axes; the flips turn the factor negative.
+        const double sx = std::max(1.0, val(p, k::Scale, in.localFrame, 100));
+        const double sy = p.staticValue(k::LinkScale, true).toBool()
+            ? sx
+            : std::max(1.0, val(p, k::ScaleY, in.localFrame, 100));
+        const double flipX = p.staticValue(k::FlipH, false).toBool() ? -1.0 : 1.0;
+        const double flipY = p.staticValue(k::FlipV, false).toBool() ? -1.0 : 1.0;
+        gl->glUniform3f(m_scale, float(flipX * 100.0 / sx), float(flipY * 100.0 / sy),
             float(std::clamp(val(p, k::Opacity, in.localFrame, 100), 0.0, 100.0) / 100.0));
         draw(kit, *in.layer);
         return out;

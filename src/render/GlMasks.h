@@ -58,7 +58,14 @@ public:
     [[nodiscard]] PooledTarget apply(GlKit& kit, const RenderTarget& layer,
         const MaskLayerGeometry& geometry, const ClipData& clip, int64_t localFrame);
 
+    /// Same for one mask that is not in a clip's list: the Mask effect (core/EffectInstance.h).
+    [[nodiscard]] PooledTarget applyOne(GlKit& kit, const RenderTarget& layer,
+        const MaskLayerGeometry& geometry, const MaskData& mask, int64_t localFrame);
+
 private:
+    /// The combine passes over m_masks (already filtered to the renderable ones).
+    PooledTarget combine(GlKit& kit, const RenderTarget& layer, const MaskLayerGeometry& g,
+        int64_t localFrame);
     static constexpr int kChunk = 8; ///< masks per combine pass (uniform array size)
     static constexpr int kMaxPathsPerChunk = 4; ///< coverage samplers per combine pass
 

@@ -249,6 +249,7 @@ private:
     void registerVideoEffects7(); ///< 1.2 tracking: Match Move, Surface Tracker, Warper (spec 70)
     void registerVideoEffects8(); ///< 1.4 Background Removal (AI, spec 78)
     void registerVideoEffects9(); ///< colour management: CST, ACES, gamut, DCTL (spec 205)
+    void registerVideoEffects10(); ///< the Mask effect (GitHub issue 48)
     /// The clip audio effects (BuiltinAudioEffects.cpp).
     void registerAudioEffects();
 

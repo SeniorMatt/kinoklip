@@ -1486,6 +1486,7 @@ void GlRenderer::drawClip(
                 : 0.0;
             in.mediaPath = m_media ? m_media->value(clip.mediaId) : QString();
             in.waitForAi = m_waitForAi;
+            in.mask = m_activeInstances[i]->mask ? &*m_activeInstances[i]->mask : nullptr;
             PooledTarget next = m_activeEffects[i]->apply(*m_kit, in);
             if (next)
                 layer = std::move(next);
@@ -1560,6 +1561,7 @@ void GlRenderer::applyEffects(const LayerJob& job, int64_t at, size_t count, Poo
             : 0.0;
         in.mediaPath = m_media ? m_media->value(job.clip->mediaId) : QString();
         in.waitForAi = m_waitForAi;
+        in.mask = job.instances[i]->mask ? &*job.instances[i]->mask : nullptr;
         PooledTarget next = job.effects[i]->apply(*m_kit, in);
         if (next)
             layer = std::move(next);

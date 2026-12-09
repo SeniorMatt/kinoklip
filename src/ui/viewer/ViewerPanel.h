@@ -32,6 +32,7 @@ class PlaybackEngine;
 class ColorPickOverlay;
 class GuideOverlay;
 class ViewerRuler;
+class EffectOverlay;
 class MaskOverlay;
 class TransformOverlay;
 class DynamicZoomOverlay;
@@ -191,6 +192,8 @@ public:
     void setEditTileActions(const QStringList& actionIds);
     /// The on-screen Transform controls (nullptr in Source mode).
     [[nodiscard]] TransformOverlay* transformOverlay() const { return m_transformOverlay; }
+    [[nodiscard]] EffectOverlay* effectOverlay() const { return m_effectOverlay; }
+    [[nodiscard]] MaskOverlay* maskOverlay() const { return m_maskOverlay; }
     [[nodiscard]] DynamicZoomOverlay* dynamicZoomOverlay() const { return m_dynamicZoomOverlay; }
     /// The guides / safe areas / grid layer over the picture (both modes; spec 41).
     [[nodiscard]] GuideOverlay* guideOverlay() const { return m_guideOverlay; }
@@ -345,6 +348,7 @@ private:
     Timeline* m_boundTimeline = nullptr;
     QMetaObject::Connection m_tlChanged, m_tlPlayhead;
     ViewerSurface* m_surface = nullptr;
+    EffectOverlay* m_effectOverlay = nullptr; ///< Timeline mode: Transform / Feathered Crop effect handles
     MaskOverlay* m_maskOverlay = nullptr; ///< Timeline mode: on-screen mask controls
     ColorPickOverlay* m_colorPickOverlay = nullptr; ///< Timeline mode: colour eyedropper
     MulticamOverlay* m_multicamOverlay = nullptr; ///< Source mode: angle grid chrome

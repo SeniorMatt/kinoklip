@@ -6,6 +6,7 @@
 #include <algorithm>
 
 #include "core/TransitionPresets.h"
+#include "core/VideoEffectKeys.h"
 
 #include <QCoreApplication>
 #include <QFileInfo>
@@ -150,6 +151,8 @@ EffectInstance EffectRegistry::createEffect(const QString& id, quint64 instanceI
     fx.id = instanceId;
     fx.type = id;
     fx.params = defaultParams(id);
+    if (id == QLatin1String(fxid::Mask)) // a rectangle; the Inspector and the library resize it
+        fx.mask = makeMask(MaskShape::Rectangle, instanceId, QSizeF(640, 360));
     return fx;
 }
 

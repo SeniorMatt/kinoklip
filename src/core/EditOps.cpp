@@ -851,7 +851,7 @@ QVector<quint64> pasteClips(TimelineData& data, const Clipboard& clipboard, int6
         p.clip.start = frame + entry.clip.start;
         p.clip.linkGroup = remap.map(data, entry.clip.linkGroup);
         for (EffectInstance& fx : p.clip.effects)
-            fx.id = data.allocateId();
+            fx.setId(data.allocateId());
         for (MaskData& mask : p.clip.masks)
             mask.id = data.allocateId();
         placed.append(std::move(p));
@@ -1215,13 +1215,13 @@ void normalizeIds(TimelineData& data)
     forEachTrack(data, [&](TrackRef, TrackData& track) {
         for (EffectInstance& fx : track.mix.effects) {
             if (fx.id == 0 || seen.contains(fx.id))
-                fx.id = data.allocateId();
+                fx.setId(data.allocateId());
             seen.insert(fx.id);
         }
         for (ClipData& c : track.clips) {
             for (EffectInstance& fx : c.effects) {
                 if (fx.id == 0 || seen.contains(fx.id))
-                    fx.id = data.allocateId();
+                    fx.setId(data.allocateId());
                 seen.insert(fx.id);
             }
             for (MaskData& mask : c.masks) {

@@ -143,9 +143,13 @@ void EffectRegistry::registerVideoEffects3()
             center(k::OffsetX, tr("Position X")),
             center(k::OffsetY, tr("Position Y")),
             percent(k::Scale, tr("Scale"), 1, 1000, 100),
+            boolean(k::LinkScale, tr("Link Scale"), true),
+            percent(k::ScaleY, tr("Scale Y"), 1, 1000, 100),
             number(k::Rotation, tr("Rotation"), -3600, 3600, 0, 0.5, kDegrees),
             center(k::CenterX, tr("Pivot X")),
             center(k::CenterY, tr("Pivot Y")),
+            boolean(k::FlipH, tr("Flip Horizontal"), false),
+            boolean(k::FlipV, tr("Flip Vertical"), false),
             percent(k::Opacity, tr("Opacity"), 0, 100, 100),
         }));
 

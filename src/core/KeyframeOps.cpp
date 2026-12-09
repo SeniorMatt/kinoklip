@@ -63,6 +63,10 @@ auto resolveSet(Clip& clip, const QString& path, QString* key) -> decltype(&clip
             if (mask.id == id)
                 return &mask.params;
         }
+        for (auto& fx : clip.effects) { // the shape of a Mask effect (its id is the effect's)
+            if (fx.id == id && fx.mask)
+                return &fx.mask->params;
+        }
         return nullptr;
     }
     if (head == kGrade || head == kGradeWindow) {
@@ -191,8 +195,13 @@ void forEachValue(const ClipData& clip, F&& fn)
         visit(mask.params, maskPath(mask.id, QString()));
         fn(maskPath(mask.id, maskkeys::Shape), mask.path.timing);
     }
-    for (const EffectInstance& fx : clip.effects)
+    for (const EffectInstance& fx : clip.effects) {
         visit(fx.params, effectPath(fx.id, QString()));
+        if (fx.mask) {
+            visit(fx.mask->params, maskPath(fx.id, QString()));
+            fn(maskPath(fx.id, maskkeys::Shape), fx.mask->path.timing);
+        }
+    }
     for (const GradeNode& node : clip.grade.nodes) {
         visit(node.params, gradePath(node.id, QString()));
         for (const GradeWindow& w : node.windows)
@@ -215,6 +224,10 @@ auto resolveShape(Clip& clip, const QString& path) -> decltype(&clip.masks[0].pa
     for (auto& mask : clip.masks) {
         if (mask.id == id)
             return &mask.path;
+    }
+    for (auto& fx : clip.effects) {
+        if (fx.id == id && fx.mask)
+            return &fx.mask->path;
     }
     return nullptr;
 }
@@ -282,6 +295,10 @@ const MaskData* findMask(const ClipData& clip, quint64 maskId)
         if (m.id == maskId)
             return &m;
     }
+    for (const EffectInstance& fx : clip.effects) {
+        if (fx.id == maskId && fx.mask)
+            return &*fx.mask;
+    }
     return nullptr;
 }
 
@@ -290,6 +307,10 @@ MaskData* findMask(ClipData& clip, quint64 maskId)
     for (MaskData& m : clip.masks) {
         if (m.id == maskId)
             return &m;
+    }
+    for (EffectInstance& fx : clip.effects) {
+        if (fx.id == maskId && fx.mask)
+            return &*fx.mask;
     }
     return nullptr;
 }
@@ -389,6 +410,26 @@ QVector<AnimatedParam> animatedParams(const ClipData& clip)
             QString::fromLatin1(groups::Audio), reg.find(QString::fromLatin1(groups::Audio)), true);
     }
     for (const EffectInstance& fx : clip.effects) {
+        if (fx.mask && fx.mask->isAnimated()) {
+            // A Mask effect: its keys are the mask's (parameters and shape), under the effect's name.
+            const EffectDescriptor* maskDesc = reg.find(QLatin1String(kMaskDescriptorId));
+            const EffectDescriptor* fxDesc = reg.find(fx.type);
+            const QString groupName = fxDesc ? fxDesc->name : fx.type;
+            const QString groupId = QStringLiteral("fx:%1").arg(fx.id);
+            QVector<AnimatedParam> part;
+            QSet<QString> listed;
+            appendGroup(part, listed, fx.mask->params, maskPath(fx.id, QString()), groupId,
+                maskDesc, true);
+            if (fx.mask->path.isAnimated()) {
+                part.append({maskPath(fx.id, maskkeys::Shape), groupId, groupName,
+                    QCoreApplication::translate("kk::KeyframeOps", "Shape"), 0.0,
+                    double(std::max<qsizetype>(1, fx.mask->path.timing.keys.size() - 1))});
+            }
+            for (AnimatedParam& p : part) {
+                p.groupName = groupName;
+                out.append(p);
+            }
+        }
         if (!fx.params.isAnimated())
             continue;
         QSet<QString> listed;

@@ -92,10 +92,22 @@ void SelectionModel::selectTransition(const TransitionRef& ref)
 
 void SelectionModel::setActiveMask(quint64 maskId)
 {
+    if (maskId != 0)
+        setActiveEffect(0);
     if (m_activeMask == maskId)
         return;
     m_activeMask = maskId;
     emit activeMaskChanged(maskId);
+}
+
+void SelectionModel::setActiveEffect(quint64 effectId)
+{
+    if (effectId != 0)
+        setActiveMask(0);
+    if (m_activeEffect == effectId)
+        return;
+    m_activeEffect = effectId;
+    emit activeEffectChanged(effectId);
 }
 
 void SelectionModel::setColorPicker(const ColorPickTarget& target)
