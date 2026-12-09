@@ -117,6 +117,26 @@ private slots:
 
     // ---- Manifest ----
 
+    // #36: the AppImage launcher runs the binary through the bundled glibc's loader on a host with an
+    // older glibc (Ubuntu 22.04); QCoreApplication::applicationDirPath() is then the loader's
+    // folder and the bundled plugins were never found. The launcher's KINOKLIP_APPDIR gives the
+    // right place.
+    void bundledPluginsAreFoundThroughTheLauncherAppDir()
+    {
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+        QVERIFY(QDir().mkpath(root.filePath(QStringLiteral("usr/bin"))));
+        QVERIFY(QDir().mkpath(root.filePath(QStringLiteral("usr/share/kinoklip/plugins"))));
+        qunsetenv("KK_PLUGIN_BUNDLED_DIR");
+        qputenv("KINOKLIP_APPDIR", QFile::encodeName(root.path()));
+        PluginRegistry::instance().setDirectories({}, {}); // no override: look where the program is
+        const QString found = PluginRegistry::instance().bundledDir();
+        qunsetenv("KINOKLIP_APPDIR");
+        PluginRegistry::instance().setDirectories(m_bundled, m_user);
+        QCOMPARE(QDir::cleanPath(found),
+            QDir::cleanPath(root.filePath(QStringLiteral("usr/share/kinoklip/plugins"))));
+    }
+
     void validManifestParses()
     {
         const ParseResult r = parseManifest(manifestJson(QStringLiteral(

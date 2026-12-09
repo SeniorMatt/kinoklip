@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // AudioPluginRegistry — see AudioPluginRegistry.h.
+#include "core/AppDir.h"
 #include "plugins/AudioPluginRegistry.h"
 #include "core/StartupTrace.h"
 #include "core/HelperProcess.h"
@@ -137,7 +138,7 @@ QStringList AudioPluginRegistry::searchDirs(const QString& format) const
     if (!bundledEnv.isEmpty()) {
         dirs << QString::fromLocal8Bit(bundledEnv);
     } else {
-        const QString app = QCoreApplication::applicationDirPath();
+        const QString app = appdir::path();
         for (const QString& candidate :
             {app + QStringLiteral("/../share/kinoklip/") + name, app + QLatin1Char('/') + name}) {
             if (QFileInfo(candidate).isDir()) {
@@ -310,7 +311,7 @@ audioplug::BundleInfo AudioPluginRegistry::probe(const QString& format, const QS
     if (program.isEmpty())
         program = QString::fromLocal8Bit(qgetenv("KK_AUDIO_PROBE"));
     if (program.isEmpty())
-        program = QCoreApplication::applicationDirPath() + QStringLiteral("/kinoklip-audio-probe");
+        program = appdir::path() + QStringLiteral("/kinoklip-audio-probe");
     if (!QFileInfo(program).isExecutable()) {
         *failure = QStringLiteral("the probe program %1 is missing").arg(program);
         return none;

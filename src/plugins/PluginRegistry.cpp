@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // PluginRegistry — see PluginRegistry.h.
+#include "core/AppDir.h"
 #include "plugins/PluginRegistry.h"
 
 #include "core/EffectRegistry.h"
@@ -222,7 +223,7 @@ QString PluginRegistry::bundledDir() const
     const QByteArray env = qgetenv("KK_PLUGIN_BUNDLED_DIR");
     if (!env.isEmpty())
         return QString::fromLocal8Bit(env);
-    const QString app = QCoreApplication::applicationDirPath();
+    const QString app = appdir::path();
     QStringList candidates = {
         app + QStringLiteral("/../share/kinoklip/plugins"), app + QStringLiteral("/plugins")};
 #ifdef KK_PLUGIN_BUNDLED_SOURCE_DIR
@@ -240,7 +241,7 @@ QString PluginRegistry::examplesDir()
     const QByteArray env = qgetenv("KK_PLUGIN_EXAMPLES_DIR");
     if (!env.isEmpty())
         return QString::fromLocal8Bit(env);
-    const QString app = QCoreApplication::applicationDirPath();
+    const QString app = appdir::path();
     QStringList candidates = {app + QStringLiteral("/../share/kinoklip/plugin-examples"),
         app + QStringLiteral("/plugin-examples")};
 #ifdef KK_PLUGIN_EXAMPLES_SOURCE_DIR

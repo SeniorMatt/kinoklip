@@ -4,6 +4,7 @@
 // that reports latency is read after every block; atom ports get an empty sequence (no MIDI, no
 // patch messages, no plugin GUI). Features given to plugins: urid:map, urid:unmap, options (sample
 // rate and block lengths), bufsz:boundedBlockLength.
+#include "core/AppDir.h"
 #include "audioplug/Lv2Host.h"
 
 #include "audioplug/AudioPluginCore.h"
@@ -82,7 +83,7 @@ LilvWorld* world()
         // Where the LV2 specifications are: LV2_PATH, the copy that travels with the AppImage
         // (share/kinoklip/lv2-specs next to the program) and the usual folders.
         QStringList specDirs = QString::fromLocal8Bit(qgetenv("LV2_PATH")).split(QLatin1Char(':'), Qt::SkipEmptyParts);
-        specDirs << QCoreApplication::applicationDirPath() + QStringLiteral("/../share/kinoklip/lv2-specs")
+        specDirs << appdir::path() + QStringLiteral("/../share/kinoklip/lv2-specs")
                  << QDir::homePath() + QStringLiteral("/.lv2") << QStringLiteral("/usr/lib/lv2")
                  << QStringLiteral("/usr/local/lib/lv2") << QStringLiteral("/usr/lib64/lv2")
                  << QStringLiteral("/app/lib/lv2"); // the Flatpak
