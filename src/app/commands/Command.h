@@ -21,6 +21,7 @@
 namespace kk {
 
 class Project;
+class SelectionModel;
 
 namespace commands {
 
@@ -35,7 +36,10 @@ enum class ParamType {
     /// A time: a frame count (JSON number or "125") or a timecode "HH:MM:SS:FF"; a leading '-'
     /// makes it negative. Read with CommandArgs::time().
     Time,
-    StringList ///< a JSON array of strings; the command line repeats the option
+    StringList, ///< a JSON array of strings; the command line repeats the option
+    /// Any JSON value (an array of objects, an object); a string is parsed as JSON text (the
+    /// command line). Read with CommandArgs::values().
+    Json
 };
 
 /// One parameter of a command.
@@ -150,6 +154,8 @@ struct CommandContext
     bool live = false;
     /// Live mode only: the window's normal Save (project.save). Empty in file mode.
     std::function<bool(QString* error)> saveProject;
+    /// Live mode only: the window's clip selection (session.info reports it); may be null.
+    SelectionModel* selection = nullptr;
 };
 
 /// The open project of a window, for CommandRegistry::executeLive().
@@ -158,6 +164,8 @@ struct LiveTarget
     Project* project = nullptr; ///< the window's project (never null)
     /// The window's File > Save; sets the message and returns false on failure. May be empty.
     std::function<bool(QString* error)> save;
+    /// The window's clip selection, for session.info; may be null.
+    SelectionModel* selection = nullptr;
 };
 
 using CommandHandler = std::function<CommandResult(CommandContext&, const CommandArgs&)>;
@@ -209,6 +217,15 @@ public:
     [[nodiscard]] CommandResult executeLive(const QString& name, const QJsonObject& arguments,
         const LiveTarget& target, const ProgressFn& progress = {}) const;
 
+    /// Runs command @p name inside the call that @p ctx belongs to (a step of batch.run): the same
+    /// handler and argument checks as execute() / executeLive(), but on the already loaded or open
+    /// project, with no loading, saving or undo step of its own. Refused: commands that create a
+    /// project, run in the background, may not run inside an open edit (project.save,
+    /// timeline.select), cannot be run remotely in live mode, and batch.run itself. A `timeline`
+    /// argument addresses that timeline for this step only.
+    [[nodiscard]] CommandResult runStep(
+        const QString& name, const QJsonObject& arguments, CommandContext& ctx) const;
+
     /// Runs @p steps (command name and arguments) one after the other on the open project as ONE
     /// undo step named @p label (a preset): the first failure cancels all of them. "$last_effect"
     /// in the arguments of a step is the id of the effect an earlier step added.
@@ -252,6 +269,8 @@ void registerTrackCommands(CommandRegistry& registry);
 void registerSettingsCommands(CommandRegistry& registry);
 void registerLogCommands(CommandRegistry& registry);
 void registerPluginCommands(CommandRegistry& registry);
+void registerSubtitleCommands(CommandRegistry& registry);
+void registerSessionCommands(CommandRegistry& registry);
 
 } // namespace commands
 } // namespace kk

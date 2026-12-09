@@ -291,6 +291,7 @@ MainWindow::MainWindow(AppContext& ctx, const MainWindowOptions& options, QWidge
     // window's project, one undo step per call. Listens only while the preference is on.
     commands::LiveTarget target;
     target.project = ctx.project;
+    target.selection = ctx.selection;
     target.save = [this](QString* error) {
         if (m_projectController->save())
             return true;

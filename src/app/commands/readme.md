@@ -29,6 +29,8 @@ end, and a command never edits a timeline in a way the UI cannot: they call `edi
 | `ClipEffectCommands.cpp` | `effect.add`, `effect.stack`, `effect.set`, `effect.remove`, `effect.enable`: the effects of a clip, added with `effectactions::applyEffect()` (the Effects library's function) |
 | `GeneratorCommands.cpp` | `generator.add`, `title.add`, `title.set`, `title.layer_list/add/remove/move/set` (spec 68): generated and title clips, made and placed with `effectactions::makeGeneratorClip()` / `addGeneratorClip()` |
 | `KeyframeCommands.cpp` | `keyframe.set`, `keyframe.list`, `keyframe.delete` through `paramaccess` and `keyframeops` (the Inspector's code) |
+| `SubtitleCommands.cpp` | `subtitle.track_list`, `subtitle.cue_list`, `subtitle.cue_add`, `subtitle.cue_set`, `subtitle.cue_delete` (spec 235): the native subtitle tracks (ST1, ...) and their cues, which are `ClipKind::Subtitle` clips; times as frame, timecode and microseconds, overlaps refused |
+| `SessionCommands.cpp` | `batch.run` (steps run through `CommandRegistry::runStep()` inside the one call: one undo step in the window, all or nothing), `undo.info`, `undo.undo`, `undo.redo` (live mode; `expect` guards the step's name); `session.info` (in `ProjectCommands.cpp`) also reports the playhead, selection and undo position of the window (spec 235) |
 | `TrackCommands.cpp` | `track.list`, `track.add`, `track.set`, `track.bounce` (spec 176) |
 | `ParamSupport.h/.cpp` | `key=value` settings checked against a `ParamDescriptor` (range, choices, colour, file) and written through `paramaccess`; finding a clip parameter by key |
 | `ExportCommands.cpp` | `export.otio`, `export.edl`, `import.otio`, `render` (uses `export/RenderCommand.h` `renderProject()`) |

@@ -13,9 +13,13 @@
 #include <QHash>
 #include <QImageReader>
 #include <QMutex>
+#include <QPainter>
 #include <QPixelFormat>
+#include <QSvgRenderer>
 
+#include <algorithm>
 #include <array>
+#include <cmath>
 #include <atomic>
 #include <list>
 #include <memory>
@@ -170,6 +174,55 @@ QImage toPremultipliedArgb(QImage image)
 
 namespace {
 
+/// SVG pictures have no pixels of their own: they are drawn at this size on the long edge when
+/// the file's own size is smaller (a 100 x 50 logo still looks sharp full-frame on a 4K
+/// timeline), and left at their own size up to kSvgMaxEdge. The picture is fitted into the frame
+/// like any still, so only its aspect ratio decides how it sits.
+constexpr int kSvgTargetEdge = 3840;
+constexpr int kSvgMaxEdge = 8192;
+
+QSize svgRasterSize(QSize natural)
+{
+    if (!natural.isValid() || natural.isEmpty())
+        natural = QSize(1024, 1024); // an SVG with a viewBox only, or none
+    const int longEdge = std::max(natural.width(), natural.height());
+    const double scale = longEdge < kSvgTargetEdge ? double(kSvgTargetEdge) / longEdge
+        : longEdge > kSvgMaxEdge                   ? double(kSvgMaxEdge) / longEdge
+                                                   : 1.0;
+    return QSize(std::max(1, int(std::lround(natural.width() * scale))),
+        std::max(1, int(std::lround(natural.height() * scale))));
+}
+
+/// The SVG in @p reader's source drawn at svgRasterSize(); a null image when it cannot be read.
+QImage renderSvg(QIODevice* device, const QString& path)
+{
+    QSvgRenderer renderer;
+    bool ok = false;
+    if (device) {
+        ok = renderer.load(device->readAll());
+    } else {
+        ok = renderer.load(path); // (also gzip-compressed .svgz)
+    }
+    if (!ok || !renderer.isValid())
+        return {};
+    const QSize size = svgRasterSize(renderer.defaultSize());
+    QImage image(size, QImage::Format_ARGB32_Premultiplied);
+    image.fill(Qt::transparent);
+    QPainter painter(&image);
+    painter.setRenderHint(QPainter::Antialiasing);
+    renderer.render(&painter, QRectF(QPointF(0, 0), QSizeF(size)));
+    painter.end();
+    return image;
+}
+
+/// SVG by the file name: QtSvg's renderer is linked in, whether or not Qt's SVG image plugin is
+/// installed (a build without it would hand the file to FFmpeg's librsvg at its own size).
+bool isSvgPath(const QString& path)
+{
+    const QString suffix = QFileInfo(path).suffix().toLower();
+    return suffix == QLatin1String("svg") || suffix == QLatin1String("svgz");
+}
+
 void raiseQtAllocationLimit()
 {
     static std::once_flag once;
@@ -189,6 +242,21 @@ bool readHeaderQt(const QString& path, ImageHeader& header)
     std::unique_ptr<QIODevice> device; // embedded media: the entry's bytes
     setImageReaderSource(reader, path, device);
     reader.setAutoTransform(true);
+    if (isSvgPath(path)) {
+        // Vector art: the size it will be drawn at (see svgRasterSize()), no pixels read.
+        QSvgRenderer renderer;
+        if (device)
+            device->seek(0);
+        const bool ok = device ? renderer.load(device->readAll()) : renderer.load(path);
+        if (!ok || !renderer.isValid())
+            return false;
+        header.valid = true;
+        header.size = svgRasterSize(renderer.defaultSize());
+        header.format = QStringLiteral("svg");
+        header.backend = ImageBackend::Qt;
+        header.hasAlpha = true;
+        return true;
+    }
     if (!reader.canRead()) {
         return false;
     }
@@ -223,6 +291,19 @@ bool loadQt(const QString& path, LoadedImage& result)
     std::unique_ptr<QIODevice> device;
     setImageReaderSource(reader, path, device);
     reader.setAutoTransform(true); // EXIF orientation
+    if (isSvgPath(path)) {
+        if (device)
+            device->seek(0);
+        QImage svg = renderSvg(device.get(), path);
+        if (svg.isNull()) {
+            result.error = QStringLiteral("The SVG could not be drawn");
+            return false;
+        }
+        result.hasAlpha = true;
+        result.image = std::move(svg);
+        result.backend = ImageBackend::Qt;
+        return true;
+    }
     QImage image = reader.read();
     if (image.isNull()) {
         result.error = reader.errorString();
