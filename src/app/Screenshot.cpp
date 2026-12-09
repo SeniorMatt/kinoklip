@@ -574,8 +574,15 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
             std::fprintf(stderr, "transition: needs a project with a video transition\n");
             return 2;
         }
+        // KK_SCREENSHOT_INSPECTOR=1: the Inspector (it follows a selection only while shown)
+        // opens on the Transition tab and the playhead sits in the middle of the transition.
+        const bool inspectorShot = qEnvironmentVariableIntValue("KK_SCREENSHOT_INSPECTOR") != 0;
+        if (inspectorShot)
+            window.editPage()->setPanelVisible(PanelId::Inspector, true);
         timelinePanel->controller()->selectTransition(*ref);
         if (const auto range = editops::transitionWindow(data, ref->clipId, ref->head)) {
+            if (inspectorShot)
+                ctx.project->timeline()->setPlayhead((range->first + range->second) / 2);
             TimelineWidget* w = timelinePanel->timelineWidget();
             QTimer::singleShot(0, w, [w, range] {
                 w->setPixelsPerFrame(6.0, 0);
