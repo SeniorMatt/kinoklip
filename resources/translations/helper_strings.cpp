@@ -1985,6 +1985,7 @@ QCoreApplication::translate("kk::MenuLayouts", "Right 1 Frame");
 QCoreApplication::translate("kk::MenuLayouts", "Right Several Frames");
 QCoreApplication::translate("kk::MenuLayouts", "Ripple Cut");
 QCoreApplication::translate("kk::MenuLayouts", "Ripple Delete");
+QCoreApplication::translate("kk::MenuLayouts", "Ripple Delete Silence…");
 QCoreApplication::translate("kk::MenuLayouts", "Ripple End");
 QCoreApplication::translate("kk::MenuLayouts", "Ripple Overwrite");
 QCoreApplication::translate("kk::MenuLayouts", "Ripple Start");

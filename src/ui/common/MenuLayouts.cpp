@@ -131,6 +131,7 @@ Menu editMenu()
         A("edit.delete", "Delete"),
         A("edit.ripple_delete", "Ripple Delete"),
         A("edit.delete_gaps", "Close Gaps"),
+        A("edit.ripple_delete_silence", "Ripple Delete Silence…"),
         S(),
         M("Select", {
             A("edit.select_all", "All"),

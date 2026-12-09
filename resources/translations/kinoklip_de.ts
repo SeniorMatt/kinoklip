@@ -3768,6 +3768,10 @@ Das Programm wurde wahrscheinlich vom System beendet, weil der Arbeitsspeicher d
         <source>Reads a layout preset from a .kklayout file (made with Export Layout Preset, perhaps on another computer) and keeps it under its own name; choose it in Load Layout Preset.</source>
         <translation>Liest eine Layout-Vorgabe aus einer .kklayout-Datei (mit „Layout-Vorgabe exportieren“ erstellt, vielleicht auf einem anderen Computer) und behält sie unter ihrem eigenen Namen; wähle sie unter „Layout-Vorgabe laden“.</translation>
     </message>
+    <message>
+        <source>Finds the silent parts of the selected audio clips and cuts them out, together with the clips linked to them. Sets the threshold, the shortest silence, the padding kept around speech and the fades at the cuts; one undo step.</source>
+        <translation>Findet die stillen Stellen der gewählten Audio-Clips und schneidet sie samt den verknüpften Clips heraus. Einstellbar sind Schwellwert, kürzeste Stille, Puffer um die Sprache und Blenden an den Schnitten; ein Rückgängig-Schritt.</translation>
+    </message>
 </context>
 <context>
     <name>kk::ActionRegistry</name>
@@ -25797,6 +25801,10 @@ Dateien mit %1 importieren oder hier ablegen.</translation>
         <source>Import Layout Preset…</source>
         <translation>Layout-Vorgabe importieren …</translation>
     </message>
+    <message>
+        <source>Ripple Delete Silence…</source>
+        <translation>Stille per Ripple löschen…</translation>
+    </message>
 </context>
 <context>
     <name>kk::MetadataPanel</name>
@@ -35956,6 +35964,10 @@ Kinoklip neu starten, um sie anzuwenden.</translation>
         <source>&amp;Import Layout Preset…</source>
         <translation>Layout-Vorgabe &amp;importieren …</translation>
     </message>
+    <message>
+        <source>Ripple Delete S&amp;ilence…</source>
+        <translation>Stille per Ripple l&amp;öschen…</translation>
+    </message>
 </context>
 <context>
     <name>kk::StoragePage</name>
@@ -37580,6 +37592,10 @@ Die Clips trimmen, damit die Medien den Übergang abdecken?</translation>
     <message>
         <source>Based on Timecode</source>
         <translation>Basierend auf Timecode</translation>
+    </message>
+    <message>
+        <source>Ripple Delete Silence…</source>
+        <translation>Stille per Ripple löschen…</translation>
     </message>
 </context>
 <context>
@@ -41274,6 +41290,97 @@ Clips, Marker und Effekte bleiben zeitgleich und die Keyframes werden neu getakt
     <message>
         <source>Edit Transform Effect</source>
         <translation>Transformationseffekt bearbeiten</translation>
+    </message>
+</context>
+<context>
+    <name>kk::RippleDeleteSilenceDialog</name>
+    <message>
+        <source>Ripple Delete Silence</source>
+        <translation>Stille per Ripple löschen</translation>
+    </message>
+    <message>
+        <source> dB</source>
+        <translation> dB</translation>
+    </message>
+    <message>
+        <source> ms</source>
+        <translation> ms</translation>
+    </message>
+    <message>
+        <source> frames</source>
+        <translation> Bilder</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Keine</translation>
+    </message>
+    <message>
+        <source>Audio quieter than this counts as silence</source>
+        <translation>Audio, das leiser ist, gilt als Stille</translation>
+    </message>
+    <message>
+        <source>Silent parts shorter than this stay</source>
+        <translation>Kürzere stille Stellen bleiben erhalten</translation>
+    </message>
+    <message>
+        <source>Audio kept before the speech that follows a silent part</source>
+        <translation>Audio, das vor der Sprache nach einer stillen Stelle erhalten bleibt</translation>
+    </message>
+    <message>
+        <source>Audio kept after the speech that comes before a silent part</source>
+        <translation>Audio, das nach der Sprache vor einer stillen Stelle erhalten bleibt</translation>
+    </message>
+    <message>
+        <source>Audio fade out and fade in at every new cut</source>
+        <translation>Audio-Ausblendung und -Einblendung an jedem neuen Schnitt</translation>
+    </message>
+    <message>
+        <source>Threshold</source>
+        <translation>Schwellwert</translation>
+    </message>
+    <message>
+        <source>Minimum silence length</source>
+        <translation>Minimale Stillelänge</translation>
+    </message>
+    <message>
+        <source>Padding before</source>
+        <translation>Puffer davor</translation>
+    </message>
+    <message>
+        <source>Padding after</source>
+        <translation>Puffer danach</translation>
+    </message>
+    <message>
+        <source>Audio fade at cuts</source>
+        <translation>Audio-Blende an Schnitten</translation>
+    </message>
+    <message>
+        <source>Analysing the audio…</source>
+        <translation>Audio wird analysiert…</translation>
+    </message>
+    <message>
+        <source>%n silent part</source>
+        <translation>%n stille Stelle</translation>
+    </message>
+    <message>
+        <source>%n silent parts</source>
+        <translation>%n stille Stellen</translation>
+    </message>
+    <message>
+        <source>, %1 s</source>
+        <translation>, %1 s</translation>
+    </message>
+    <message>
+        <source>%n clip skipped (speed change or no audio)</source>
+        <translation>%n Clip übersprungen (Geschwindigkeitsänderung oder kein Audio)</translation>
+    </message>
+    <message>
+        <source>%n clips skipped (speed change or no audio)</source>
+        <translation>%n Clips übersprungen (Geschwindigkeitsänderung oder kein Audio)</translation>
+    </message>
+    <message>
+        <source>Select one or more audio clips in the timeline.</source>
+        <translation>Wählen Sie einen oder mehrere Audio-Clips in der Timeline aus.</translation>
     </message>
 </context>
 </TS>
