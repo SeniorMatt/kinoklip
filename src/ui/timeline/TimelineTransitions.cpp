@@ -258,7 +258,7 @@ bool TimelineController::pasteTransition()
     QVector<TransitionRef> placed;
     const bool changed = runEdit(project(), tr("Paste Transition"), [&](TimelineData& data) {
         for (const auto& [clipId, head] : std::as_const(todo)) {
-            if (ops::placeTransition(data, clipId, head, board))
+            if (ops::placeTransition(data, clipId, head, board, true))
                 placed.append({clipId, head});
         }
         return !placed.isEmpty();

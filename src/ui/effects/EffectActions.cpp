@@ -346,7 +346,7 @@ bool applyTransition(Project& project, quint64 clipId, const QString& descriptor
     // stores the cut's one transition there (a transitionOut on the left clip would not show).
     project.beginEdit(tr("Add %1").arg(desc->name));
     const bool placed = editops::placeTransition(project.timeline()->mutableData(), clipId,
-        atHead, registry.createTransition(descriptorId, frames));
+        atHead, registry.createTransition(descriptorId, frames), true);
     if (!placed) {
         project.cancelEdit();
         return false;

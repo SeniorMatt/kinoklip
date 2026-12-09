@@ -159,8 +159,8 @@ bool setTransitionAlignment(
     return true;
 }
 
-bool placeTransition(
-    TimelineData& data, quint64 clipId, bool head, const TransitionData& transition)
+bool placeTransition(TimelineData& data, quint64 clipId, bool head,
+    const TransitionData& transition, bool limitByHandles)
 {
     if (!head) {
         if (const quint64 next = cutNeighbour(data, clipId, false)) {
@@ -171,7 +171,8 @@ bool placeTransition(
     const auto loc = findClip(data, clipId);
     if (!loc || data.track(loc->track)->locked)
         return false;
-    const int64_t limit = maxTransitionDuration(data, clipId, head, transition.alignment, false);
+    const int64_t limit
+        = maxTransitionDuration(data, clipId, head, transition.alignment, limitByHandles);
     if (limit < 1)
         return false;
     const quint64 previous = head ? cutNeighbour(data, clipId, true) : 0;
