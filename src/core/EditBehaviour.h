@@ -74,13 +74,22 @@ struct EditBehaviour
     /// there, so a slip of the mouse on the ruler leaves it alone; dragging the head itself
     /// works either way (spec 48.1).
     bool rulerPressJumpsPlayhead = true;
+    /// Transitions without enough media (GitHub issue 52): on, a transition placed from the
+    /// library, a drop, a paste, the Ctrl+T default or a drag of its edge may be longer than the
+    /// media the two clips have beyond the cut; the missing frames hold the outgoing clip's last
+    /// and the incoming clip's first frame, instead of the lower track showing. Off (default,
+    /// issue 45): the length is limited by the handles. Rendering and playback hold the frame
+    /// either way (a transition already longer than its handles has always done so); the option
+    /// only decides how long a newly placed transition may be. The one global preference, not a
+    /// per-transition flag, like Resolve's other editing options.
+    bool transitionFreezeFrames = false;
 
     /// Values stored in QSettings (group "edit/": stillSeconds, generatorSeconds,
     /// transitionSeconds, multiFrameNudge, threePointEditing, rippleDeleteGapAtPlayhead,
     /// rippleDeleteClipAtPlayhead,
     /// selectToolRollsAtCut, trimToolSlideInNameBar, zoomAnchor
     /// ("playhead" / "mouse", shared with prefs::kZoomAnchor), wheelScheme ("resolve" / "classic"),
-    /// timelineTabs, twoUpProgramLook, rulerPressJumpsPlayhead); defaults where unset.
+    /// timelineTabs, twoUpProgramLook, rulerPressJumpsPlayhead, transitionFreezeFrames); defaults where unset.
     [[nodiscard]] static EditBehaviour fromSettings();
 
     /// @p seconds as a frame count at @p fps (at least 1 frame).
@@ -94,6 +103,10 @@ struct EditBehaviour
     static void setTimelineTabs(bool on);
     /// Stores rulerPressJumpsPlayhead ("edit/rulerPressJumpsPlayhead").
     static void setRulerPressJumpsPlayhead(bool on);
+
+    /// True when new transitions are limited by the clips' handles (transitionFreezeFrames off):
+    /// the value placeTransition() / maxTransitionDuration() take as limitByHandles.
+    [[nodiscard]] static bool limitTransitionsByHandles();
 
     /// Sync Lock of tracks added from now on (QSettings "edit/syncLockNewTracks", default on;
     /// spec 97.6). Existing tracks and loaded projects keep their own state.

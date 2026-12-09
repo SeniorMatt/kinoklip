@@ -14822,6 +14822,18 @@ Thank you for watching</source>
         <source>Tracks</source>
         <translation>轨道</translation>
     </message>
+    <message>
+        <source>Transitions without enough media use freeze frames</source>
+        <translation>素材不足的转场使用定格帧</translation>
+    </message>
+    <message>
+        <source>On: a transition may be longer than the media the clips have beyond the cut; the missing frames hold the outgoing clip's last frame and the incoming clip's first frame instead of showing the track below. Off: a new transition is shortened to the media the clips have.</source>
+        <translation>开启：转场可以比剪辑点两侧片段的余量更长；缺少的帧会保持前一片段的最后一帧和后一片段的第一帧，而不是露出下方轨道。关闭：新转场会缩短到片段现有的素材长度。</translation>
+    </message>
+    <message>
+        <source>Transitions</source>
+        <translation>转场</translation>
+    </message>
 </context>
 <context>
     <name>kk::EdlExport</name>

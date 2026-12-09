@@ -9,6 +9,11 @@
 
 namespace kk {
 
+bool EditBehaviour::limitTransitionsByHandles()
+{
+    return !QSettings().value(QStringLiteral("edit/transitionFreezeFrames"), false).toBool();
+}
+
 bool EditBehaviour::syncLockNewTracks()
 {
     return QSettings().value(QStringLiteral("edit/syncLockNewTracks"), true).toBool();
@@ -45,6 +50,7 @@ EditBehaviour EditBehaviour::fromSettings()
                                                       : WheelScheme::Resolve;
     b.twoUpProgramLook = flag("edit/twoUpProgramLook", b.twoUpProgramLook);
     b.rulerPressJumpsPlayhead = flag("edit/rulerPressJumpsPlayhead", b.rulerPressJumpsPlayhead);
+    b.transitionFreezeFrames = flag("edit/transitionFreezeFrames", b.transitionFreezeFrames);
     return b;
 }
 

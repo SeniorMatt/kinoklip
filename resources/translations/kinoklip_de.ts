@@ -14835,6 +14835,18 @@ Danke fürs Zuschauen</translation>
         <source>Tracks</source>
         <translation>Spuren</translation>
     </message>
+    <message>
+        <source>Transitions without enough media use freeze frames</source>
+        <translation>Übergänge ohne genug Material verwenden Standbilder</translation>
+    </message>
+    <message>
+        <source>On: a transition may be longer than the media the clips have beyond the cut; the missing frames hold the outgoing clip's last frame and the incoming clip's first frame instead of showing the track below. Off: a new transition is shortened to the media the clips have.</source>
+        <translation>An: Ein Übergang darf länger sein als das Material, das die Clips über den Schnitt hinaus haben; die fehlenden Bilder halten das letzte Bild des ausgehenden und das erste Bild des eingehenden Clips, statt die Spur darunter zu zeigen. Aus: Ein neuer Übergang wird auf das vorhandene Material gekürzt.</translation>
+    </message>
+    <message>
+        <source>Transitions</source>
+        <translation>Übergänge</translation>
+    </message>
 </context>
 <context>
     <name>kk::EdlExport</name>

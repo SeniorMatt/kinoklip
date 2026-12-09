@@ -14835,6 +14835,18 @@ Gracias por ver</translation>
         <source>Tracks</source>
         <translation>Pistas</translation>
     </message>
+    <message>
+        <source>Transitions without enough media use freeze frames</source>
+        <translation>Las transiciones sin suficiente material usan fotogramas congelados</translation>
+    </message>
+    <message>
+        <source>On: a transition may be longer than the media the clips have beyond the cut; the missing frames hold the outgoing clip's last frame and the incoming clip's first frame instead of showing the track below. Off: a new transition is shortened to the media the clips have.</source>
+        <translation>Activado: una transición puede ser más larga que el material que tienen los clips más allá del corte; los fotogramas que faltan mantienen el último fotograma del clip saliente y el primero del entrante en lugar de mostrar la pista de abajo. Desactivado: una transición nueva se acorta al material disponible.</translation>
+    </message>
+    <message>
+        <source>Transitions</source>
+        <translation>Transiciones</translation>
+    </message>
 </context>
 <context>
     <name>kk::EdlExport</name>

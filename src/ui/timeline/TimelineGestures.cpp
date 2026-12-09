@@ -4,6 +4,7 @@
 // ranged markers (Alt+drag a marker, drag a ranged marker's end; 18.11) and moving markers
 // (drag a flag; 18.14).
 // The drag lifecycle (start / update from the origin / finish) is the one of TimelineInput.cpp.
+#include "core/EditBehaviour.h"
 #include "core/EditOps.h"
 #include "core/Project.h"
 #include "core/Timeline.h"
@@ -161,7 +162,8 @@ void TimelineWidget::updateTransitionEdge(QPointF pos)
     // Media handles limit the length (no repeated frames), but never below the length the
     // transition already has.
     const int64_t handles
-        = ops::maxTransitionDuration(m_drag.origin, t.clipId, t.head, slot->alignment, true);
+        = ops::maxTransitionDuration(m_drag.origin, t.clipId, t.head, slot->alignment,
+            EditBehaviour::limitTransitionsByHandles());
     frames = std::clamp<int64_t>(frames, 1, std::max(handles, slot->duration));
     ops::setTransitionDuration(data, t.clipId, t.head, frames);
     m_ctx.project->timeline()->notifyChanged();

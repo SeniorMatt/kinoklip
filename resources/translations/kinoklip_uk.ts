@@ -14848,6 +14848,18 @@ Thank you for watching</source>
         <source>Tracks</source>
         <translation>Доріжки</translation>
     </message>
+    <message>
+        <source>Transitions without enough media use freeze frames</source>
+        <translation>Переходи без достатнього запасу матеріалу використовують стоп-кадри</translation>
+    </message>
+    <message>
+        <source>On: a transition may be longer than the media the clips have beyond the cut; the missing frames hold the outgoing clip's last frame and the incoming clip's first frame instead of showing the track below. Off: a new transition is shortened to the media the clips have.</source>
+        <translation>Увімк.: перехід може бути довшим за запас матеріалу у кліпів за монтажною склейкою; відсутні кадри тримають останній кадр вихідного кліпу та перший кадр вхідного замість доріжки нижче. Вимк.: новий перехід вкорочується до наявного матеріалу.</translation>
+    </message>
+    <message>
+        <source>Transitions</source>
+        <translation>Переходи</translation>
+    </message>
 </context>
 <context>
     <name>kk::EdlExport</name>
