@@ -100,6 +100,10 @@ public:
     [[nodiscard]] KeyframesPanel* keyframes() const { return m_keyframes; }
     /// True while the Effects library takes the whole left side of the page (Media Pool closed).
     [[nodiscard]] bool effectsFullHeight() const;
+    /// True while the whole left column (Media Pool, Effects, ...) has the full page height.
+    [[nodiscard]] bool leftColumnFullHeight() const;
+    /// The option "Full Height Left Column" (Effects options menu; saved with the layout).
+    void setLeftColumnFullHeight(bool full);
     [[nodiscard]] EffectsLibraryPanel* effectsPanel() const { return m_effects; }
 
 protected:
@@ -149,6 +153,8 @@ private:
     bool m_singleViewer = false;
     bool m_singleShowsSource = false;
 
+    bool m_leftFullHeight = false;
+    QAction* m_fullHeightAction = nullptr;
     QSplitter* m_outer = nullptr; ///< [effects library, when full height |] main
     QSplitter* m_main = nullptr; ///< vertical: top row, Keyframes (docked), bottom row
     QSplitter* m_topRow = nullptr; ///< left column | source | timeline viewer | right column

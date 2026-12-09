@@ -19640,6 +19640,14 @@ Danke fürs Zuschauen</translation>
         <translation>Live-Vorschau</translation>
     </message>
     <message>
+        <source>Full Height Left Column</source>
+        <translation>Ganze Höhe für linke Spalte</translation>
+    </message>
+    <message>
+        <source>Put the Media Pool and Effects column beside the viewers and the timeline, the whole height of the page</source>
+        <translation>Medienpool und Effektspalte neben Viewern und Timeline, über die ganze Höhe der Seite</translation>
+    </message>
+    <message>
         <source>Show the entry under the pointer applied to the frame in the timeline viewer</source>
         <translation>Den Eintrag unter dem Mauszeiger auf das Bild im Timeline-Viewer angewendet zeigen</translation>
     </message>

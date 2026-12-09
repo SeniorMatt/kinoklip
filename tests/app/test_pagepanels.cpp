@@ -18,6 +18,7 @@
 #include <QAction>
 #include <QApplication>
 #include <QMouseEvent>
+#include <QSettings>
 #include <QSplitter>
 #include <QTest>
 
@@ -261,6 +262,54 @@ private slots:
         QVERIFY(fx->isVisible());
         QVERIFY(fx->height() < page->height() * 3 / 4); // upper left again, not full height
         QCOMPARE(problems(page, f.window.get()), QString());
+    }
+
+    // Issue 55: the option puts the whole left column (Media Pool above Effects) beside the viewers
+    // and the timeline for the full height of the page; off again, it is above the timeline.
+    void leftColumnCanTakeTheFullHeight()
+    {
+        Fixture f;
+        QVERIFY(f.showPage("view.page_edit", 1920));
+        EditPage* page = f.window->editPage();
+        QWidget* fx = page->effectsPanel();
+        QWidget* pool = fx->parentWidget() ? page->findChild<QWidget*>(QStringLiteral("MediaPoolPanel")) : nullptr;
+        auto top = [&](QWidget* w) { return w->mapTo(page, QPoint(0, 0)).y(); };
+        auto left = [&](QWidget* w) { return w->mapTo(page, QPoint(0, 0)).x(); };
+        page->setPanelVisible(PanelId::MediaPool, true);
+        page->setPanelVisible(PanelId::Effects, true);
+        QCoreApplication::processEvents();
+        QVERIFY(!page->leftColumnFullHeight());
+        QWidget* column = fx->parentWidget();
+        QVERIFY(top(page->timeline()) > top(fx));
+        QVERIFY(left(page->timeline()) < 10); // the timeline starts at the page's left edge
+
+        page->setLeftColumnFullHeight(true);
+        QCoreApplication::processEvents();
+        QVERIFY(page->leftColumnFullHeight());
+        QVERIFY(fx->isVisible());
+        QVERIFY(!page->effectsFullHeight()); // the library is in the column, not alone
+        QVERIFY(top(column) <= 1);
+        QVERIFY(qAbs(column->height() - page->height()) <= 1);
+        QVERIFY(left(page->timeline()) >= left(column) + column->width());
+        QVERIFY(left(page->timelineViewer()) >= left(column) + column->width());
+        QVERIFY(fx->height() < column->height()); // Media Pool and Effects share the column
+        QVERIFY(top(fx) > column->mapTo(page, QPoint(0, 0)).y() + 50);
+        QCOMPARE(problems(page, f.window.get()), QString());
+        Q_UNUSED(pool);
+
+        // Saved with the layout.
+        QSettings settings(QStringLiteral("kk-test"), QStringLiteral("fullheight"));
+        settings.clear();
+        page->saveLayout(settings);
+        QVERIFY(settings.value(QStringLiteral("leftColumnFullHeight")).toBool());
+
+        page->setLeftColumnFullHeight(false);
+        QCoreApplication::processEvents();
+        QVERIFY(!page->leftColumnFullHeight());
+        QVERIFY(left(page->timeline()) < 10);
+        QVERIFY(top(page->timeline()) > top(fx));
+        QCOMPARE(problems(page, f.window.get()), QString());
+        settings.clear();
     }
 };
 

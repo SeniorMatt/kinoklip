@@ -19640,6 +19640,14 @@ Gracias por ver</translation>
         <translation>Vista previa en vivo</translation>
     </message>
     <message>
+        <source>Full Height Left Column</source>
+        <translation>Columna izquierda a toda la altura</translation>
+    </message>
+    <message>
+        <source>Put the Media Pool and Effects column beside the viewers and the timeline, the whole height of the page</source>
+        <translation>Pone la columna del Media Pool y Efectos junto a los visores y la línea de tiempo, con toda la altura de la página</translation>
+    </message>
+    <message>
         <source>Show the entry under the pointer applied to the frame in the timeline viewer</source>
         <translation>Mostrar la entrada bajo el puntero aplicada al fotograma en el visor de la línea de tiempo</translation>
     </message>

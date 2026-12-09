@@ -19627,6 +19627,14 @@ Thank you for watching</source>
         <translation>实时预览</translation>
     </message>
     <message>
+        <source>Full Height Left Column</source>
+        <translation>左侧栏占满高度</translation>
+    </message>
+    <message>
+        <source>Put the Media Pool and Effects column beside the viewers and the timeline, the whole height of the page</source>
+        <translation>将媒体池和效果栏放在查看器和时间线旁边，占满页面高度</translation>
+    </message>
+    <message>
         <source>Show the entry under the pointer applied to the frame in the timeline viewer</source>
         <translation>在时间线查看器中，把指针所指的条目应用到当前帧</translation>
     </message>

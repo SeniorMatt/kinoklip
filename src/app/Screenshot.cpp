@@ -564,6 +564,10 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
         // The Effects library alone on the left, the whole height of the page (spec 246).
         window.editPage()->setPanelVisible(PanelId::MediaPool, false);
         window.editPage()->setPanelVisible(PanelId::Effects, true);
+    } else if (target == QLatin1String("edit-left-full")) {
+        // Media Pool and Effects stacked in a left column of the page's whole height (issue 55).
+        window.editPage()->setPanelVisible(PanelId::Effects, true);
+        window.editPage()->setLeftColumnFullHeight(true);
     } else if (target == QLatin1String("transition")) {
         // The first transition on a video track, selected (spec 13.10), timeline zoomed to it.
         auto* timelinePanel = window.findChild<TimelinePanel*>();

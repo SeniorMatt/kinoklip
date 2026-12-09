@@ -72,6 +72,8 @@ public:
 
     /// The options menu's checkable "Live Preview" entry.
     [[nodiscard]] QAction* livePreviewAction() const { return m_livePreviewAction; }
+    /// The options menu's checkable "Full Height Left Column" entry (the page acts on it).
+    [[nodiscard]] QAction* fullHeightAction() const { return m_fullHeightAction; }
     /// True while Live Preview is on.
     [[nodiscard]] bool livePreviewEnabled() const;
     /// The pointer rests at @p viewportPos of the tree's viewport (the viewport's mouse moves
@@ -128,6 +130,7 @@ private:
     QTreeWidget* m_tree = nullptr;
     QTreeWidget* m_categories = nullptr; ///< Resolve's sidebar: Toolbox > categories, Audio FX
     int m_category = -1; ///< EffectCategory shown, -1 = all
+    QAction* m_fullHeightAction = nullptr; ///< options menu: Full Height Left Column
     QAction* m_livePreviewAction = nullptr; ///< options menu: Live Preview
     QString m_hoveredId; ///< entry a live preview was asked for (empty = none)
 };
