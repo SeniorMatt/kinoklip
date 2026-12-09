@@ -68,6 +68,8 @@ found=0
   echo "== Sanitizer reports (logs in $LOGS) =="
   for f in "$LOGS"/test_*; do
     [ -s "$f" ] || continue
+    # Only the "Suppressions used" table (known library leaks, scripts/lsan.supp): clean.
+    grep -qE "SUMMARY:|ERROR: |runtime error" "$f" || continue
     found=1
     echo
     echo "--- $(basename "$f")"
