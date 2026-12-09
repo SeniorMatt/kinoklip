@@ -718,8 +718,20 @@ QJsonObject clipToJson(const ClipData& clip)
         o[QLatin1String("markers")] = markersToJson(clip.markers);
     if (clip.composition)
         o[QLatin1String("composition")] = compositionToJson(*clip.composition);
-    if (!clip.grade.isEmpty()) // format 16; omitted when ungraded (older files identical)
+    if (!clip.grade.isEmpty() || !clip.grade.motion.isDefault()) // format 16; omitted when ungraded (older files identical)
         o[QLatin1String("grade")] = gradeToJson(clip.grade);
+    if (!clip.gradeVersions.isEmpty()) { // local grade versions; omitted for a clip with one
+        QJsonArray versions;
+        for (qsizetype i = 0; i < clip.gradeVersions.size(); ++i) {
+            const GradeVersion& v = clip.gradeVersions[i];
+            // The version in use is saved as the clip's grade, not twice.
+            versions.append(QJsonObject {{QLatin1String("name"), v.name},
+                {QLatin1String("grade"),
+                    i == clip.gradeVersion ? QJsonObject {} : gradeToJson(v.grade)}});
+        }
+        o[QLatin1String("gradeVersions")] = versions;
+        o[QLatin1String("gradeVersion")] = clip.gradeVersion;
+    }
     if (!clip.stabilization.isDefault()) // spec 58; omitted when never used (older files identical)
         o[QLatin1String("stabilization")] = stabilize::toJson(clip.stabilization);
     return o;
@@ -816,6 +828,17 @@ ClipData clipFromJson(const QJsonObject& o)
     // Format 16: Color page grade (absent = ungraded, what every older clip is).
     if (o.contains(QLatin1String("grade")))
         c.grade = gradeFromJson(o.value(QLatin1String("grade")).toObject());
+    for (const QJsonValue& v : o.value(QLatin1String("gradeVersions")).toArray()) {
+        const QJsonObject vo = v.toObject();
+        c.gradeVersions.append(
+            {vo.value(QLatin1String("name")).toString(),
+                gradeFromJson(vo.value(QLatin1String("grade")).toObject())});
+    }
+    if (!c.gradeVersions.isEmpty()) {
+        c.gradeVersion = std::clamp(
+            o.value(QLatin1String("gradeVersion")).toInt(0), 0, int(c.gradeVersions.size()) - 1);
+        c.gradeVersions[c.gradeVersion].grade = c.grade;
+    }
     if (o.contains(QLatin1String("stabilization")))
         c.stabilization = stabilize::fromJson(o.value(QLatin1String("stabilization")).toObject());
     return c;

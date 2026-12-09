@@ -289,6 +289,7 @@ Menu timelineMenu()
         S(),
         A("edit.split", "Split at Playhead"),
         A("edit.join", "Join Clips"),
+        A("timeline.detect_scene_cuts", "Detect Scene Cuts"),
         A("timeline.add_transition", "Add Transition"),
         A("timeline.add_subtitle", "Add Subtitle"),
         S(),

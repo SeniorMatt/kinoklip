@@ -33,7 +33,8 @@ enum class ColorGlyph {
     ClipMode, ///< one frame with a play triangle
     TimelineMode, ///< stacked bars
     PlayReverse, ///< the play triangle pointing left
-    MagicMask ///< head and shoulders inside a dashed outline
+    MagicMask, ///< head and shoulders inside a dashed outline
+    MotionEffects ///< a square with speed lines
 };
 
 /// Icon for @p glyph, painted from the application palette at paint time (follows colour scheme

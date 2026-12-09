@@ -2,6 +2,8 @@
 // Timeline QObject: change notification, snapshot caches and playhead.
 #include "core/Timeline.h"
 
+#include "core/GradeMotion.h"
+
 #include <algorithm>
 
 namespace kk {
@@ -58,11 +60,15 @@ std::shared_ptr<const TimelineData> Timeline::snapshot() const
     NestedTimelines nested;
     if (m_nestedResolver)
         nested = m_nestedResolver(m_data);
-    if (!nested.map || nested.map->isEmpty()) {
+    const bool motion = grademotion::anyMotion(*plain);
+    if ((!nested.map || nested.map->isEmpty()) && !motion) {
         m_snapshot = std::move(plain); // the common case: no nested clips, no second copy
     } else {
         auto copy = std::make_shared<TimelineData>(*plain);
         copy->nested = std::move(nested);
+        // The Color page's Motion Effects are drawn as effects in front of the clip's own.
+        if (motion)
+            grademotion::addMotionEffects(*copy);
         m_snapshot = std::move(copy);
     }
     return m_snapshot;

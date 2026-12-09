@@ -68,7 +68,7 @@ TimelineWidget::DropPlan TimelineWidget::planDrop(
     // counts as the nearer of the two. Ruler and headers never take drops.
     const auto& rows = m_layout.rows();
     const bool inTrackArea
-        = pos.x() >= m_layout.headerWidth() && pos.y() >= rulerHeight() && hit.area == TimelineHit::Area::None;
+        = pos.x() >= m_layout.headerWidth() && pos.y() >= rulerHeight() && (hit.area == TimelineHit::Area::None || hit.area == TimelineHit::Area::Divider);
     enum class Zone {
         Rows,
         Above,

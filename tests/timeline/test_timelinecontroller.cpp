@@ -6,6 +6,8 @@
 #include "ui/timeline/TimelineController.h"
 
 #include <QAction>
+#include <QProcess>
+#include <QTemporaryDir>
 #include <QTest>
 #include <QUndoStack>
 
@@ -117,6 +119,50 @@ private slots:
         QCOMPARE(layout(t.f.view(), kV2), QStringLiteral("0:70 70:30"));
         t.f.project.undo();
         QCOMPARE(layout(t.f.view(), kV2), QStringLiteral("0:100"));
+    }
+
+    // Scene Cut Detection: a clip of three shots (red, test pattern, blue; 1 s each, 25 fps) is split
+    // where the picture jumps; its start, length and source stay consistent.
+    void splitAtSceneCutsSplitsAClipIntoItsShots()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QString path = dir.filePath(QStringLiteral("shots.mp4"));
+        QProcess ff;
+        ff.start(QStringLiteral("ffmpeg"),
+            {"-hide_banner", "-loglevel", "error", "-nostdin", "-y", "-f", "lavfi", "-i",
+                "color=c=red:s=160x90:r=25:d=1", "-f", "lavfi", "-i", "testsrc2=s=160x90:r=25:d=1",
+                "-f", "lavfi", "-i", "color=c=blue:s=160x90:r=25:d=1", "-filter_complex",
+                "[0][1][2]concat=n=3:v=1:a=0", "-c:v", "libx264", "-g", "50", "-pix_fmt", "yuv420p",
+                path});
+        if (!ff.waitForFinished(60000) || ff.exitCode() != 0)
+            QSKIP("ffmpeg CLI cannot make the test clip");
+        Ctl t;
+        MediaItem item;
+        item.path = path;
+        item.name = QStringLiteral("shots.mp4");
+        item.info.valid = item.info.hasVideo = true;
+        item.info.durationUs = 3'000'000;
+        item.info.width = 160;
+        item.info.height = 90;
+        const QString id = t.f.project.mediaPool()->addItem(item);
+        ClipData clip = solidClip(10, 75);
+        clip.kind = ClipKind::Media;
+        clip.mediaId = id;
+        clip.sourceInUs = 0;
+        clip.sourceDurationUs = 3'000'000;
+        const quint64 clipId = t.put(kV1, clip);
+        QCOMPARE(t.c.splitAtSceneCuts({clipId}, 0.3), 2);
+        QCOMPARE(layout(t.f.view(), kV1), QStringLiteral("10:25 35:25 60:25"));
+        // The shots keep the right part of the source.
+        const auto& clips = t.f.view().track(kV1)->clips;
+        QCOMPARE(clips[1].sourceInUs, qint64(1'000'000));
+        QCOMPARE(clips[2].sourceInUs, qint64(2'000'000));
+        t.f.project.undo();
+        QCOMPARE(layout(t.f.view(), kV1), QStringLiteral("10:75")); // one undo step
+        // A clip that is not a media clip (a solid) is left alone.
+        const quint64 solid = t.put(kV2, solidClip(0, 50));
+        QCOMPARE(t.c.splitAtSceneCuts({solid}, 0.3), 0);
     }
 
     void deleteAndRippleDeleteWithLinks()

@@ -139,7 +139,8 @@ struct TimelineHit
         None, ///< outside everything (e.g. the top-left corner)
         Ruler,
         Header,
-        HeaderResize, ///< bottom edge of a header: resize the track
+        HeaderResize, ///< free edge of a header (video: top, others: bottom): resize the track
+        Divider, ///< the gap between the video and the audio rows: drag to move it (#37)
         Track, ///< empty part of a track row
         Clip
     };
@@ -266,6 +267,17 @@ public:
     [[nodiscard]] std::optional<ScrollAnchor> scrollAnchor() const;
     /// Scrolls so the anchor's track is where it was; nothing if it is gone.
     void restoreScrollAnchor(const ScrollAnchor& anchor);
+    /// Where the V/A divider sits when all rows fit: its distance from the view centre in px
+    /// (0 = centred; negative = higher). Saved per timeline (TimelineViewState::dividerShift).
+    /// Clamped to what the rows allow.
+    void setDividerShift(int px);
+    [[nodiscard]] int dividerShift() const { return m_dividerShift; }
+    /// Hides the audio rows (and the divider): more room for the video tracks (#27).
+    void setAudioHidden(bool on) { m_audioHidden = on; }
+    [[nodiscard]] bool audioHidden() const { return m_audioHidden; }
+    /// Moves the divider by @p dy px from where a drag started (@p shift0 = dividerShift() and
+    /// @p scroll0 = scrollY() then): shifts it while the rows fit, else scrolls.
+    void dragDivider(int dy, int shift0, int scroll0);
     /// Extra offset applied when the rows fit (centres the V/A divider), else 0 (always 0 with
     /// rowsFromTop()).
     [[nodiscard]] int verticalOffset() const;
@@ -329,6 +341,8 @@ private:
     double m_videoHeightScale = 1.0; ///< setVideoHeightScale()
     bool m_audioPageHeaders = false; ///< setAudioPageHeaders()
     bool m_rowsFromTop = false; ///< setRowsFromTop()
+    bool m_audioHidden = false; ///< setAudioHidden()
+    int m_dividerShift = 0; ///< setDividerShift()
     double m_scrollX = 0;
     int m_scrollY = 0;
     std::vector<TimelineRow> m_rows;

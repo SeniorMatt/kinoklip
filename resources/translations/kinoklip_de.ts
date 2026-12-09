@@ -2221,6 +2221,10 @@ Das Programm wurde wahrscheinlich vom System beendet, weil der Arbeitsspeicher d
 <context>
     <name>kk::ActionDescriptions</name>
     <message>
+        <source>Splits the selected clips (or the clips on the Auto Select tracks) into their shots, where the picture jumps.</source>
+        <translation>Teilt die ausgewählten Clips (oder die Clips der Auto-Select-Spuren) an den Bildsprüngen in ihre Einstellungen.</translation>
+    </message>
+    <message>
         <source>Shows the version of Kinoklip, its licence and the libraries it uses.</source>
         <translation>Zeigt die Version von Kinoklip, die Lizenz und die verwendeten Bibliotheken.</translation>
     </message>
@@ -7404,6 +7408,122 @@ Danke fürs Zuschauen</translation>
 <context>
     <name>kk::BuiltinVideoEffects</name>
     <message>
+        <source>Better</source>
+        <translation>Besser</translation>
+    </message>
+    <message>
+        <source>Faster</source>
+        <translation>Schneller</translation>
+    </message>
+    <message>
+        <source>Frames</source>
+        <translation>Bilder</translation>
+    </message>
+    <message>
+        <source>Averages the frame with the frames around it where they agree, so noise that changes from frame to frame fades and moving edges stay sharp</source>
+        <translation>Mittelt das Bild mit den Nachbarbildern, wo sie übereinstimmen: Rauschen, das sich von Bild zu Bild ändert, verschwindet, bewegte Kanten bleiben scharf</translation>
+    </message>
+    <message>
+        <source>Temporal Noise Reduction</source>
+        <translation>Zeitliche Rauschminderung</translation>
+    </message>
+    <message>
+        <source>Large</source>
+        <translation>Groß</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <translation>Mittel</translation>
+    </message>
+    <message>
+        <source>Small</source>
+        <translation>Klein</translation>
+    </message>
+    <message>
+        <source>Motion Range</source>
+        <translation>Bewegungsbereich</translation>
+    </message>
+    <message>
+        <source>Towards Next Frame</source>
+        <translation>Zum nächsten Bild</translation>
+    </message>
+    <message>
+        <source>From Previous Frame</source>
+        <translation>Vom vorherigen Bild</translation>
+    </message>
+    <message>
+        <source>Both Directions</source>
+        <translation>Beide Richtungen</translation>
+    </message>
+    <message>
+        <source>Blur Direction</source>
+        <translation>Unschärferichtung</translation>
+    </message>
+    <message>
+        <source>Replicate</source>
+        <translation>Wiederholen</translation>
+    </message>
+    <message>
+        <source>Wrap Around</source>
+        <translation>Umlaufend</translation>
+    </message>
+    <message>
+        <source>Reflect</source>
+        <translation>Spiegeln</translation>
+    </message>
+    <message>
+        <source>Black</source>
+        <translation>Schwarz</translation>
+    </message>
+    <message>
+        <source>Edge Behavior</source>
+        <translation>Randverhalten</translation>
+    </message>
+    <message>
+        <source>Fine Adjustment</source>
+        <translation>Feineinstellung</translation>
+    </message>
+    <message>
+        <source>Blue Distortion</source>
+        <translation>Blau-Verzerrung</translation>
+    </message>
+    <message>
+        <source>Red Distortion</source>
+        <translation>Rot-Verzerrung</translation>
+    </message>
+    <message>
+        <source>Gang</source>
+        <translation>Koppeln</translation>
+    </message>
+    <message>
+        <source>Center Exclusion</source>
+        <translation>Mittenausschluss</translation>
+    </message>
+    <message>
+        <source>Anti-Clockwise</source>
+        <translation>Gegen den Uhrzeigersinn</translation>
+    </message>
+    <message>
+        <source>Clockwise</source>
+        <translation>Im Uhrzeigersinn</translation>
+    </message>
+    <message>
+        <source>Symmetric</source>
+        <translation>Symmetrisch</translation>
+    </message>
+    <message>
+        <source>Blur Symmetry</source>
+        <translation>Unschärfe-Symmetrie</translation>
+    </message>
+    <message>
+        <source>Axis Rotation</source>
+        <translation>Achsendrehung</translation>
+    </message>
+    <message>
+        <source>Color Variation</source>
+        <translation>Farbvariation</translation>
+    </message>
+    <message>
         <source> X</source>
         <translation> X</translation>
     </message>
@@ -10792,6 +10912,42 @@ Danke fürs Zuschauen</translation>
 <context>
     <name>kk::ColorClipStrip</name>
     <message>
+        <source>Name:</source>
+        <translation>Name:</translation>
+    </message>
+    <message>
+        <source>Rename Version</source>
+        <translation>Version umbenennen</translation>
+    </message>
+    <message>
+        <source>Delete Version</source>
+        <translation>Version löschen</translation>
+    </message>
+    <message>
+        <source>Rename Version…</source>
+        <translation>Version umbenennen …</translation>
+    </message>
+    <message>
+        <source>A new version without a grade</source>
+        <translation>Eine neue Version ohne Farbkorrektur</translation>
+    </message>
+    <message>
+        <source>A new version that starts as a copy of the grade in use</source>
+        <translation>Eine neue Version, die als Kopie der verwendeten Farbkorrektur beginnt</translation>
+    </message>
+    <message>
+        <source>Create Null Version</source>
+        <translation>Leere Version erstellen</translation>
+    </message>
+    <message>
+        <source>Create New Version</source>
+        <translation>Neue Version erstellen</translation>
+    </message>
+    <message>
+        <source>Local Version</source>
+        <translation>Lokale Version</translation>
+    </message>
+    <message>
         <source>Click a clip to grade it; Ctrl / Shift click selects several; middle-click copies a clip&apos;s grade to the selected clips</source>
         <translation>Auf einen Clip klicken, um ihn zu korrigieren; Strg- / Umschalt-Klick wählt mehrere; Mittelklick kopiert die Farbkorrektur eines Clips auf die gewählten Clips</translation>
     </message>
@@ -11523,6 +11679,14 @@ Danke fürs Zuschauen</translation>
 <context>
     <name>kk::ColorPage</name>
     <message>
+        <source>Temporal and spatial noise reduction and motion blur of the whole clip.</source>
+        <translation>Zeitliche und räumliche Rauschminderung und Bewegungsunschärfe für den ganzen Clip.</translation>
+    </message>
+    <message>
+        <source>Motion Effects</source>
+        <translation>Bewegungseffekte</translation>
+    </message>
+    <message>
         <source>Color Wheels</source>
         <translation>Farbräder</translation>
     </message>
@@ -11831,6 +11995,26 @@ Danke fürs Zuschauen</translation>
 </context>
 <context>
     <name>kk::ColorSession</name>
+    <message>
+        <source>Delete Version</source>
+        <translation>Version löschen</translation>
+    </message>
+    <message>
+        <source>Rename Version</source>
+        <translation>Version umbenennen</translation>
+    </message>
+    <message>
+        <source>Load Version</source>
+        <translation>Version laden</translation>
+    </message>
+    <message>
+        <source>Create Null Version</source>
+        <translation>Leere Version erstellen</translation>
+    </message>
+    <message>
+        <source>Create New Version</source>
+        <translation>Neue Version erstellen</translation>
+    </message>
     <message>
         <source>Create Compound Node</source>
         <translation>Compound-Node erstellen</translation>
@@ -23786,6 +23970,10 @@ Dateien mit %1 importieren oder hier ablegen.</translation>
 <context>
     <name>kk::MenuLayouts</name>
     <message>
+        <source>Detect Scene Cuts</source>
+        <translation>Szenenschnitte erkennen</translation>
+    </message>
+    <message>
         <source>Color Page</source>
         <translation>Farbe-Seite</translation>
     </message>
@@ -26440,6 +26628,22 @@ Dateien mit %1 importieren oder hier ablegen.</translation>
 </context>
 <context>
     <name>kk::NodeRegistry</name>
+    <message>
+        <source>Enabled</source>
+        <translation>Aktiviert</translation>
+    </message>
+    <message>
+        <source>Layer %1</source>
+        <translation>Ebene %1</translation>
+    </message>
+    <message>
+        <source>Stacks up to eight layers over the background, each with its own blend mode, opacity and transform</source>
+        <translation>Stapelt bis zu acht Ebenen über dem Hintergrund, jede mit eigenem Mischmodus, eigener Deckkraft und eigener Transformation</translation>
+    </message>
+    <message>
+        <source>MultiMerge</source>
+        <translation>MultiMerge</translation>
+    </message>
     <message>
         <source>Animation</source>
         <translation>Animation</translation>
@@ -33793,6 +33997,10 @@ Kinoklip neu starten, um sie anzuwenden.</translation>
 <context>
     <name>kk::StandardActions</name>
     <message>
+        <source>Detect Scene &amp;Cuts…</source>
+        <translation>Szenenschnitte &amp;erkennen …</translation>
+    </message>
+    <message>
         <source>&amp;About %1</source>
         <translation>&amp;Über %1</translation>
     </message>
@@ -35637,6 +35845,26 @@ Kinoklip neu starten, um sie anzuwenden.</translation>
 </context>
 <context>
     <name>kk::TimelineController</name>
+    <message>
+        <source>No scene cuts found</source>
+        <translation>Keine Szenenschnitte gefunden</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
+    </message>
+    <message>
+        <source>Looking for scene cuts…</source>
+        <translation>Suche nach Szenenschnitten …</translation>
+    </message>
+    <message>
+        <source>Sensitivity (a lower number finds more cuts):</source>
+        <translation>Empfindlichkeit (ein kleinerer Wert findet mehr Schnitte):</translation>
+    </message>
+    <message>
+        <source>Detect Scene Cuts</source>
+        <translation>Szenenschnitte erkennen</translation>
+    </message>
     <message>
         <source>Delete</source>
         <translation>Löschen</translation>
@@ -40753,6 +40981,68 @@ Clips, Marker und Effekte bleiben zeitgleich und die Keyframes werden neu getakt
     <message>
         <source>The layout preset holds a value this version does not know.</source>
         <translation>Die Layout-Vorgabe enthält einen Wert, den diese Version nicht kennt.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::MotionEffectsPanel</name>
+    <message>
+        <source>Better</source>
+        <translation>Besser</translation>
+    </message>
+    <message>
+        <source>Faster</source>
+        <translation>Schneller</translation>
+    </message>
+    <message>
+        <source>Frames</source>
+        <translation>Bilder</translation>
+    </message>
+    <message>
+        <source>Temporal Noise Reduction</source>
+        <translation>Zeitliche Rauschminderung</translation>
+    </message>
+    <message>
+        <source>Reset Motion Effects</source>
+        <translation>Bewegungseffekte zurücksetzen</translation>
+    </message>
+    <message>
+        <source>Spatial Noise Reduction Mode</source>
+        <translation>Modus der räumlichen Rauschminderung</translation>
+    </message>
+    <message>
+        <source>Temporal Noise Reduction Mode</source>
+        <translation>Modus der zeitlichen Rauschminderung</translation>
+    </message>
+    <message>
+        <source>Shutter Angle</source>
+        <translation>Verschlusswinkel</translation>
+    </message>
+    <message>
+        <source>Motion Blur</source>
+        <translation>Bewegungsunschärfe</translation>
+    </message>
+    <message>
+        <source>Radius</source>
+        <translation>Radius</translation>
+    </message>
+    <message>
+        <source>Threshold</source>
+        <translation>Schwellwert</translation>
+    </message>
+    <message>
+        <source>Mode</source>
+        <translation>Modus</translation>
+    </message>
+    <message>
+        <source>Spatial Noise Reduction</source>
+        <translation>Räumliche Rauschminderung</translation>
+    </message>
+</context>
+<context>
+    <name>kk::GradeVersions</name>
+    <message>
+        <source>Version %1</source>
+        <translation>Version %1</translation>
     </message>
 </context>
 </TS>

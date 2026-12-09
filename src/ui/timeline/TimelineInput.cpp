@@ -148,6 +148,9 @@ void TimelineWidget::mousePressEvent(QMouseEvent* event)
     case TimelineHit::Area::HeaderResize:
         startDrag(DragMode::ResizeTrack);
         return;
+    case TimelineHit::Area::Divider:
+        startDrag(DragMode::ResizeDivider);
+        return;
     case TimelineHit::Area::None:
         // The empty space above and below the tracks: a click deselects, a drag draws the
         // rubber band like on an empty part of a track (spec 7.5).
@@ -337,7 +340,8 @@ void TimelineWidget::mouseMoveEvent(QMouseEvent* event)
     }
     updateDrag(pos);
     // Auto-scroll while dragging near the left/right edge.
-    const bool scrolls = m_drag.mode != DragMode::Pan && m_drag.mode != DragMode::ResizeTrack;
+    const bool scrolls = m_drag.mode != DragMode::Pan && m_drag.mode != DragMode::ResizeTrack
+        && m_drag.mode != DragMode::ResizeDivider;
     const bool nearEdge = pos.x() > viewport()->width() - kAutoScrollZonePx
         || (pos.x() < m_layout.headerWidth() + kAutoScrollZonePx && pos.x() > 0);
     if (scrolls && nearEdge) {
@@ -512,6 +516,10 @@ void TimelineWidget::startDrag(DragMode mode)
     case DragMode::Pan:
     case DragMode::None:
     case DragMode::Pending:
+        return;
+    case DragMode::ResizeDivider:
+        m_drag.originHeight = m_layout.dividerShift();
+        viewport()->setCursor(Qt::SizeVerCursor);
         return;
     case DragMode::ResizeTrack:
         m_drag.originHeight = TimelineLayout::trackHeight(*data.track(hit.track));
@@ -688,14 +696,28 @@ void TimelineWidget::updateDrag(QPointF pos)
         break;
     case DragMode::ResizeTrack: {
         // The stored height is unscaled; the drag distance is in scaled view pixels.
+        // Video tracks grow upwards from the divider: their free edge is the top one, so
+        // dragging it up makes the track taller.
+        const double dy = pos.y() - m_drag.pressPos.y();
+        const bool video = m_drag.hit.track.type == TrackType::Video;
         const int h = std::clamp(m_drag.originHeight
-                + int(std::lround((pos.y() - m_drag.pressPos.y()) / m_layout.heightScale())),
+                + int(std::lround((video ? -dy : dy) / m_layout.heightScale())),
             kMinTrackHeight, kMaxTrackHeight);
+        const int dividerBefore = m_layout.dividerY();
         if (TrackData* t = m_ctx.project->timeline()->mutableData().track(m_drag.hit.track))
             t->height = h;
         m_ctx.project->timeline()->notifyChanged();
+        // Rows that overflow the view: keep the divider where it was, so the tracks below the
+        // dragged edge do not run away from the pointer.
+        if (video && m_layout.maxScrollY() > 0)
+            verticalScrollBar()->setValue(
+                verticalScrollBar()->value() + m_layout.dividerY() - dividerBefore);
         break;
     }
+    case DragMode::ResizeDivider:
+        m_layout.dragDivider(int(pos.y() - m_drag.pressPos.y()), m_drag.originHeight, m_drag.scrollYAtPress);
+        updateScrollBars();
+        break;
     case DragMode::TransitionEdge:
         updateTransitionEdge(pos);
         break;
@@ -765,6 +787,10 @@ void TimelineWidget::finishDrag()
         m_ctx.selection->setClips(m_drag.resultIds);
     if (mode == DragMode::TransitionCopy && m_drag.copyTarget)
         m_controller->selectTransition(*m_drag.copyTarget);
+    if (mode == DragMode::ResizeDivider) {
+        saveViewState(); // the divider position belongs to the timeline view
+        viewport()->unsetCursor();
+    }
     if (mode == DragMode::Pan || mode == DragMode::MarkerDuration || mode == DragMode::MarkerMove
         || mode == DragMode::TransitionCopy)
         viewport()->unsetCursor();
@@ -1288,7 +1314,7 @@ void TimelineWidget::updateHover(QPointF pos)
     int bladeRow = -1;
     quint64 retimeClip = 0;
     const retimebar::Hit::Kind retimeKind = retimeHitAt(pos, &retimeClip).kind;
-    if (hit.area == TimelineHit::Area::HeaderResize) {
+    if (hit.area == TimelineHit::Area::HeaderResize || hit.area == TimelineHit::Area::Divider) {
         shape = Qt::SizeVerCursor;
     } else if (retimeKind == retimebar::Hit::Kind::PointTop
         || retimeKind == retimebar::Hit::Kind::PointBottom

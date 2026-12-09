@@ -15,6 +15,7 @@ inline constexpr char MotionTrails[] = "motion_trails";
 inline constexpr char Smear[] = "smear";
 inline constexpr char FrameReplacer[] = "frame_replacer";
 inline constexpr char TemporalMotionBlur[] = "motion_blur";
+inline constexpr char TemporalNoiseReduction[] = "temporal_noise_reduction";
 inline constexpr char Deflicker[] = "deflicker";
 inline constexpr char ColorStabilizer[] = "color_stabilizer";
 inline constexpr char DirtRemoval[] = "automatic_dirt_removal";

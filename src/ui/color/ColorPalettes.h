@@ -12,6 +12,7 @@
 #include <QPointer>
 #include <QWidget>
 
+#include <functional>
 #include <optional>
 
 class QButtonGroup;
@@ -256,6 +257,34 @@ private:
     QToolButton* m_links[2] {};
     QStackedWidget* m_stack = nullptr;
     QVector<std::pair<QString, ValueField*>> m_fields;
+    bool m_refreshing = false;
+};
+
+/// The Motion Effects palette (Resolve's Motion Effects): temporal noise reduction (Frames, Mode
+/// Faster / Better, Threshold), spatial noise reduction (Mode, Radius, Threshold) and Motion Blur
+/// (Shutter Angle). Unlike the node palettes it edits the clip's grade as a whole
+/// (ClipGrade::motion); every edit is one undo step, a scrub is one step.
+class MotionEffectsPanel : public QWidget
+{
+    Q_OBJECT
+public:
+    explicit MotionEffectsPanel(ColorSession* session, QWidget* parent = nullptr);
+
+    /// The value fields: "frames", "temporalThreshold", "radius", "spatialThreshold", "shutter".
+    [[nodiscard]] ValueField* field(const QString& name) const;
+    /// The Faster / Better choices of the temporal (0) and spatial (1) noise reduction.
+    [[nodiscard]] QComboBox* modeBox(int which) const { return m_mode[which]; }
+    /// Sets every Motion Effects value back to its default.
+    void resetAll();
+
+private:
+    void bind(ValueField* f, const QString& name, const QString& label);
+    void edit(const QString& label, const std::function<void(MotionEffects&)>& change);
+    void refresh();
+
+    QPointer<ColorSession> m_session;
+    QVector<std::pair<QString, ValueField*>> m_fields;
+    QComboBox* m_mode[2] {};
     bool m_refreshing = false;
 };
 

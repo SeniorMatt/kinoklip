@@ -132,6 +132,7 @@ inline const QString MediaIn = QStringLiteral("media_in");
 inline const QString MediaOut = QStringLiteral("media_out");
 inline const QString Group = QStringLiteral("group"); ///< Group / Macro (spec 120)
 inline const QString Merge = QStringLiteral("merge");
+inline const QString MultiMerge = QStringLiteral("multi_merge"); ///< many layers in one node
 inline const QString Dissolve = QStringLiteral("dissolve");
 inline const QString Transform = QStringLiteral("transform");
 inline const QString Crop = QStringLiteral("crop");
@@ -286,6 +287,18 @@ inline const QString Scene2 = QStringLiteral("scene2");
 inline const QString Scene3 = QStringLiteral("scene3");
 inline const QString Scene4 = QStringLiteral("scene4");
 } // namespace nodeports
+
+/// MultiMerge: one background and up to kLayers layers, each with its own blend mode, opacity and
+/// transform. Layer 1 is the lowest over the background. Ports "layer1".., parameters "l1_blend",
+/// "l1_opacity", "l1_cx", "l1_cy", "l1_size", "l1_angle", "l1_on".
+namespace multimerge {
+inline constexpr int kLayers = 8;
+[[nodiscard]] inline QString port(int layer) { return QStringLiteral("layer%1").arg(layer); }
+[[nodiscard]] inline QString key(int layer, const char* name)
+{
+    return QStringLiteral("l%1_%2").arg(layer).arg(QLatin1String(name));
+}
+} // namespace multimerge
 
 /// Parameter keys of the built-in nodes (see NodeDescriptor for the units).
 namespace nodekeys {

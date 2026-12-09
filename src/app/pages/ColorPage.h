@@ -37,6 +37,7 @@ class ColorViewerOverlay;
 class KeyPanel;
 class LutBrowser;
 class BlurPanel;
+class MotionEffectsPanel;
 class RgbMixerPanel;
 class AgxPanel;
 class WarperPanel;
@@ -93,7 +94,8 @@ public:
         Sizing,
         Keyframes,
         MagicMask, ///< Magic Mask (Optional AI, spec 226); last so the ids of the others stay
-        Effects ///< video effects and OpenFX plugins on the node (Effects Library)
+        Effects, ///< video effects and OpenFX plugins on the node (Effects Library)
+        MotionEffects ///< Motion Effects (temporal / spatial noise reduction, motion blur)
     };
 
     explicit ColorPage(AppContext& ctx, QWidget* parent = nullptr);
@@ -117,6 +119,7 @@ public:
     [[nodiscard]] WindowsPanel* windows() const { return m_windows; }
     [[nodiscard]] LutBrowser* luts() const { return m_luts; }
     [[nodiscard]] BlurPanel* blur() const { return m_blur; }
+    [[nodiscard]] MotionEffectsPanel* motionEffects() const { return m_motionEffects; }
     [[nodiscard]] RgbMixerPanel* rgbMixer() const { return m_rgbMixer; }
     [[nodiscard]] AgxPanel* agx() const { return m_agx; }
     [[nodiscard]] WarperPanel* warper() const { return m_warper; }
@@ -230,6 +233,7 @@ private:
     WindowsPanel* m_windows = nullptr;
     LutBrowser* m_luts = nullptr;
     BlurPanel* m_blur = nullptr;
+    MotionEffectsPanel* m_motionEffects = nullptr;
     RgbMixerPanel* m_rgbMixer = nullptr;
     AgxPanel* m_agx = nullptr;
     WarperPanel* m_warper = nullptr;

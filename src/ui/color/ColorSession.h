@@ -137,6 +137,18 @@ public:
     bool resetNode(quint64 id = 0);
     /// Removes the whole grade.
     bool resetGrade();
+
+    // ---- Local versions (clip thumbnail menu; core/GradeVersions.h) ----
+
+    /// The names of the local versions of clip @p clipId and the one in use.
+    [[nodiscard]] QStringList localVersions(quint64 clipId) const;
+    [[nodiscard]] int localVersion(quint64 clipId) const;
+    /// Create New Version (a copy of the grade in use) / Create Null Version (no grade); one undo
+    /// step each. Returns the new index, or -1.
+    int addLocalVersion(quint64 clipId, bool copyCurrent);
+    bool selectLocalVersion(quint64 clipId, int index);
+    bool renameLocalVersion(quint64 clipId, int index, const QString& name);
+    bool removeLocalVersion(quint64 clipId, int index);
     /// Sets parameter @p key of node @p nodeId (0: selected; a missing grade gets its first
     /// node) at the current frame. Inside a gesture several calls make one step.
     bool setParam(quint64 nodeId, const QString& key, double value, const QString& label);

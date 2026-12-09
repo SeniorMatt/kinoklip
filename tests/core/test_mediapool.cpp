@@ -179,7 +179,7 @@ private slots:
         // tracking effects (Match Move, Surface Tracker, Warper; tests/render/test_trackers.cpp) + Background Removal
         // (tests/render/test_backgroundremoval.cpp) + 6 colour management effects
         // (tests/render/test_colormanagement.cpp).
-        QCOMPARE(reg.byCategory(EffectCategory::VideoEffect).size(), 117);
+        QCOMPARE(reg.byCategory(EffectCategory::VideoEffect).size(), 118); // + Temporal Noise Reduction (test_effects5)
 
         // Every descriptor is well-formed.
         for (const EffectDescriptor& d : reg.all()) {

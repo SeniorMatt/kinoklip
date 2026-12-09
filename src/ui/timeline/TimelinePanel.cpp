@@ -613,6 +613,13 @@ void TimelinePanel::fillViewOptionsMenu(QMenu& menu)
         tr("Show Source Timecode"), this, [this](bool on) { setShowSourceTimecode(on); });
     tc->setCheckable(true);
     tc->setChecked(m_view->showSourceTimecode());
+    menu.addSection(tr("Tracks"));
+    QAction* hideAudio = menu.addAction(tr("Hide Audio Tracks"), this,
+        [this](bool on) { m_view->setAudioTracksHidden(on); });
+    hideAudio->setCheckable(true);
+    hideAudio->setChecked(m_view->audioTracksHidden());
+    hideAudio->setToolTip(tr("Gives the room of the audio tracks to the video tracks; saved with "
+                             "the timeline"));
     menu.addSeparator();
     m_view->addTrackHeightMenu(menu, TrackRef {TrackType::Video, 0}, true);
     if (m_ctx.actions && m_ctx.actions->contains(QStringLiteral("view.stacked_timelines")))

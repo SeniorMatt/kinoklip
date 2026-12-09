@@ -64,6 +64,7 @@ void EffectRegistry::registerVideoEffects()
 {
     namespace k = fxkeys;
     namespace g = effectgroups;
+    namespace c = fxchoice;
 
     // ---- Key ----
     ParamDescriptor keyColor = color(k::KeyColor, tr("Key Color"), kDefaultKeyColor);
@@ -176,6 +177,9 @@ void EffectRegistry::registerVideoEffects()
     add(effect(fxid::RadialBlur, tr("Radial Blur"), g::Blur, tr("Spin blur around a centre"),
         {
             number(k::Angle, tr("Angle"), 0, 180, 10, 0.1, kDegrees),
+            choice(k::Symmetry, tr("Blur Symmetry"),
+                {c::Symmetric, c::Clockwise, c::AntiClockwise},
+                {tr("Symmetric"), tr("Clockwise"), tr("Anti-Clockwise")}, c::Symmetric),
             center(k::CenterX, tr("Center X")),
             center(k::CenterY, tr("Center Y")),
             repeatEdges(),
@@ -183,7 +187,8 @@ void EffectRegistry::registerVideoEffects()
     add(effect(fxid::ZoomBlur, tr("Zoom Blur"), g::Blur,
         tr("Blur streaking out of a centre, like a fast zoom"),
         {
-            number(k::Amount, tr("Amount"), 0, 100, 20, 0.5, kPercent),
+            number(k::Amount, tr("Amount"), -100, 100, 20, 0.5, kPercent),
+            number(k::CenterExclusion, tr("Center Exclusion"), 0, 100, 0, 0.5, kPercent),
             center(k::CenterX, tr("Center X")),
             center(k::CenterY, tr("Center Y")),
             repeatEdges(),
@@ -237,7 +242,16 @@ void EffectRegistry::registerVideoEffects()
         tr("Barrel (positive) or pincushion (negative) distortion"),
         {
             number(k::Distortion, tr("Distortion"), -100, 100, 30, 0.5),
+            boolean(k::Gang, tr("Gang"), true),
+            number(k::RedDistortion, tr("Red Distortion"), -100, 100, 30, 0.5),
+            number(k::BlueDistortion, tr("Blue Distortion"), -100, 100, 30, 0.5),
+            boolean(k::FineAdjustment, tr("Fine Adjustment"), false),
             number(k::Zoom, tr("Zoom"), 50, 200, 100, 0.5, kPercent),
+            choice(k::EdgeBehavior, tr("Edge Behavior"),
+                {c::EdgeBlack, c::EdgeReflect, c::EdgeWrap, c::EdgeReplicate},
+                {tr("Black"), tr("Reflect"), tr("Wrap Around"), tr("Replicate")}, c::EdgeBlack),
+            center(k::CenterX, tr("Center X")),
+            center(k::CenterY, tr("Center Y")),
         }));
     add(effect(fxid::Ripple, tr("Ripple"), g::Distort, tr("Circular waves from a centre"),
         {

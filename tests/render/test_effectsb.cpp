@@ -968,6 +968,27 @@ private slots:
             {{k::Ghosts, 2.0}, {k::Threshold, 50.0}, {k::Softness, 4.0}, {k::Distance, 100.0}},
             {{k::Color, QColor(255, 255, 255)}});
         QVERIFY(qGray(two.pixel(120, 90)) > 20 && qGray(two.pixel(80, 90)) > 20);
+        // Axis Rotation turns the reflections around the lens centre: at 90 degrees the mirror image
+        // of the light (80 px right) moves to the vertical axis (user issue #43).
+        const QImage turned = lit({{k::Ghosts, 1.0}, {k::Threshold, 50.0}, {k::Softness, 4.0},
+                                      {k::Distance, 100.0}, {k::Rotation, 90.0}},
+            {{k::Color, QColor(255, 255, 255)}});
+        QVERIFY(qGray(turned.pixel(80, 90)) <= 2);
+        QVERIFY(std::max(qGray(turned.pixel(160, 10)), qGray(turned.pixel(160, 170))) > 40);
+        // Falloff: with two reflections a high falloff dims the farther ones.
+        const QImage flat = lit({{k::Ghosts, 2.0}, {k::Threshold, 50.0}, {k::Softness, 4.0},
+                                    {k::ReflectionFalloff, 0.0}},
+            {{k::Color, QColor(255, 255, 255)}});
+        const QImage steep = lit({{k::Ghosts, 2.0}, {k::Threshold, 50.0}, {k::Softness, 4.0},
+                                     {k::ReflectionFalloff, 200.0}},
+            {{k::Color, QColor(255, 255, 255)}});
+        QVERIFY(qGray(flat.pixel(80, 90)) > qGray(steep.pixel(80, 90)) + 10);
+        // Color Variation 0 keeps every reflection the tint colour (no rainbow shift).
+        const QImage plainTint = lit({{k::Ghosts, 1.0}, {k::Threshold, 50.0}, {k::Softness, 4.0},
+                                         {k::ColorVariation, 0.0}},
+            {{k::Color, QColor(255, 255, 255)}});
+        const QRgb pix = plainTint.pixel(80, 90);
+        QVERIFY(qAbs(qRed(pix) - qGreen(pix)) <= 3 && qAbs(qGreen(pix) - qBlue(pix)) <= 3);
         // A mid-grey frame holds no light: nothing is added at the defaults.
         const QColor midGrey(128, 128, 128);
         QVERIFY(maxDifference(windowWith({effect(t, fxid::LensReflections)}, 0, midGrey, midGrey),

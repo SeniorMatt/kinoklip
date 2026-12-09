@@ -432,6 +432,13 @@ public:
 public slots:
     // ---- Commands (each one undo step; no-ops when there is nothing to do) ----
     void splitAtPlayhead();
+    /// Scene Cut Detection: splits the selected media clips (else every video clip) into shots where
+    /// the picture jumps.
+    /// Asks for the sensitivity; returns the number of cuts made.
+    int detectSceneCuts();
+    /// The cut part of detectSceneCuts() for a sensitivity already chosen (no dialogs).
+    int splitAtSceneCuts(const QVector<quint64>& clipIds, double threshold,
+        const std::function<bool()>& stop = {}, const std::function<void(double)>& progress = {});
     /// Backspace (spec 10.1, 10.7): lifts the selected clips (gaps stay); a selected gap is
     /// closed; with no clip selected and in + out marks set, lifts the marked range on the
     /// auto-select tracks.

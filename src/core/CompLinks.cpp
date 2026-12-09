@@ -218,10 +218,79 @@ std::optional<ParamTarget> findReference(
     return std::nullopt;
 }
 
+void expandMultiMerge(Composition& comp)
+{
+    const QVector<quint64> ids = [&] {
+        QVector<quint64> v;
+        for (const CompNode& n : comp.nodes)
+            if (n.type == nodetypes::MultiMerge)
+                v << n.id;
+        return v;
+    }();
+    for (const quint64 id : ids) {
+        const CompNode multi = *comp.node(id);
+        // The layers that are connected and on, lowest first.
+        QVector<int> layers;
+        for (int i = 1; i <= multimerge::kLayers; ++i) {
+            const auto it = multi.inputs.constFind(multimerge::port(i));
+            const auto on = multi.params.statics.constFind(multimerge::key(i, "on"));
+            if (it != multi.inputs.cend() && it->isConnected()
+                && (on == multi.params.statics.cend() || on->toBool()))
+                layers << i;
+        }
+        // The Merge that takes layer @p i over the picture @p below.
+        const auto mergeOf = [&](CompNode& m, int i, NodeLink below) {
+            m.type = nodetypes::Merge;
+            m.inputs.clear();
+            m.inputs.insert(nodeports::Background, below);
+            m.inputs.insert(nodeports::Foreground, multi.inputs.value(multimerge::port(i)));
+            m.params = ParamSet {};
+            const auto copy = [&](const char* from, const QString& to) {
+                const auto v = multi.params.values.constFind(multimerge::key(i, from));
+                if (v != multi.params.values.cend())
+                    m.params.values.insert(to, *v);
+            };
+            copy("opacity", nodekeys::Opacity);
+            copy("cx", nodekeys::CenterX);
+            copy("cy", nodekeys::CenterY);
+            copy("size", nodekeys::Size);
+            copy("angle", nodekeys::Angle);
+            const auto mode = multi.params.statics.constFind(multimerge::key(i, "blend"));
+            if (mode != multi.params.statics.cend())
+                m.params.statics.insert(nodekeys::BlendMode, *mode);
+        };
+        const NodeLink background = multi.inputs.value(nodeports::Background);
+        if (layers.isEmpty()) { // just the background
+            CompNode* self = comp.node(id);
+            self->type = nodetypes::Merge;
+            self->inputs.clear();
+            self->inputs.insert(nodeports::Background, background);
+            self->params = ParamSet {};
+            continue;
+        }
+        NodeLink below = background;
+        for (int n = 0; n + 1 < layers.size(); ++n) {
+            CompNode step;
+            step.id = comp.allocateId();
+            step.type = nodetypes::Merge;
+            step.name = multi.name + QStringLiteral("_%1").arg(layers[n]);
+            step.group = multi.group;
+            mergeOf(step, layers[n], below);
+            below = NodeLink {step.id, 0};
+            comp.nodes.append(step);
+        }
+        CompNode* self = comp.node(id); // the last layer replaces the node itself (same id)
+        mergeOf(*self, layers.last(), below);
+    }
+}
+
 bool hasLinks(const Composition& comp)
 {
     if (compgroups::hasInstances(comp))
         return true;
+    for (const CompNode& n : comp.nodes)
+        if (n.type == nodetypes::MultiMerge)
+            return true; // expanded into Merge nodes for evaluation
     for (const CompNode& n : comp.nodes) {
         for (auto it = n.params.values.cbegin(); it != n.params.values.cend(); ++it) {
             for (const ParamModifier& m : it->modifiers) {
@@ -253,6 +322,7 @@ Composition resolved(const Composition& comp, double frame, double fps, double t
     }
     for (CompNode& n : out.nodes)
         r.resolveText(n); // after the numbers: a text formula only reads them
+    expandMultiMerge(out);
     return out;
 }
 

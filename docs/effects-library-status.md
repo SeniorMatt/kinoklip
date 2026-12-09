@@ -195,6 +195,7 @@ Every entry of the Effects library that DaVinci Resolve is known to have from it
 | Vignette | Stylize | Video effect | works |
 | Watercolor | Stylize | Video effect | works |
 | Motion Blur | Temporal | Video effect | works |
+| Temporal Noise Reduction | Temporal | Video effect | works |
 | Motion Trails | Temporal | Video effect | works |
 | Smear | Temporal | Video effect | works |
 | Stop Motion | Temporal | Video effect | works |

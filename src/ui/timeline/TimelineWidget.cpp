@@ -130,9 +130,7 @@ TimelineWidget::TimelineWidget(AppContext& ctx, TimelineController* controller, 
         if (m_drag.mode != DragMode::None)
             cancelDrag();
         if (m_options.keepsViewState)
-            m_ctx.project->setViewState(uid,
-                TimelineViewState {m_layout.pixelsPerFrame(), int(std::lround(m_layout.scrollX())),
-                    m_layout.scrollY()});
+            saveViewState(uid);
         m_ctx.selection->clear();
         m_keyframeLanes->reset();
         m_automationLanes->reset();
@@ -185,10 +183,41 @@ TimelineWidget::TimelineWidget(AppContext& ctx, TimelineController* controller, 
     syncAnimations(); // the first edit animates from the state at construction
 }
 
+void TimelineWidget::saveViewState(quint64 uid)
+{
+    if (!m_options.keepsViewState)
+        return;
+    if (uid == 0)
+        uid = m_ctx.project->activeTimelineUid();
+    if (uid == 0 || !m_ctx.project->hasTimeline(uid))
+        return;
+    TimelineViewState v = m_ctx.project->viewState(uid);
+    v.pixelsPerFrame = m_layout.pixelsPerFrame();
+    v.scrollX = int(std::lround(m_layout.scrollX()));
+    v.scrollY = m_layout.scrollY();
+    v.dividerShift = m_layout.dividerShift();
+    v.audioHidden = m_layout.audioHidden();
+    m_ctx.project->setViewState(uid, v);
+}
+
+void TimelineWidget::setAudioTracksHidden(bool hidden)
+{
+    if (m_layout.audioHidden() == hidden)
+        return;
+    m_layout.setAudioHidden(hidden);
+    m_layout.rebuild(m_ctx.project->timeline()->data());
+    updateScrollBars();
+    viewport()->update();
+    saveViewState();
+}
+
 void TimelineWidget::restoreViewState(quint64 uid)
 {
     m_beforeFit = {}; // another timeline: Shift+Z fits it first
     const TimelineViewState v = m_ctx.project->viewState(uid);
+    m_layout.setAudioHidden(v.audioHidden);
+    m_layout.rebuild(m_ctx.project->timeline()->data());
+    m_layout.setDividerShift(v.dividerShift);
     if (v.pixelsPerFrame <= 0.0) {
         // Never shown: fit, now or on the first show with a real width.
         m_fitOnFirstShow = true;
@@ -568,6 +597,24 @@ void TimelineWidget::wheelEvent(QWheelEvent* event)
                 h->value() - int(std::lround((angle.x() != 0 ? angle.x() : angle.y()) * timeStep)));
         } else {
             v->setValue(v->value() - angle.y() / 2);
+        }
+        event->accept();
+        return;
+    }
+    if (behaviour.wheelScheme == WheelScheme::Zoom) {
+        // The plain wheel zooms time; Alt scrolls the tracks (Qt may turn it into a horizontal
+        // delta: use whichever is set), Ctrl scrolls time.
+        if (mods & Qt::AltModifier) {
+            v->setValue(v->value() - anyDelta / 2);
+        } else if (mods & Qt::ShiftModifier) {
+            setTrackHeightScaleAt(
+                m_layout.heightScale()
+                    * std::pow(kWheelHeightPerDegree, std::clamp<double>(anyDelta, -kWheelMaxDelta, kWheelMaxDelta)),
+                event->position().y());
+        } else if (mods & Qt::ControlModifier) {
+            h->setValue(h->value() - int(std::lround(anyDelta * timeStep)));
+        } else {
+            wheelZoom();
         }
         event->accept();
         return;
@@ -1402,6 +1449,7 @@ void TimelineWidget::contextMenuEvent(QContextMenuEvent* event)
         addAction("mark.clear_both");
         break;
     }
+    case TimelineHit::Area::Divider:
     case TimelineHit::Area::None:
         return;
     }

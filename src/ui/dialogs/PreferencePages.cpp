@@ -921,11 +921,16 @@ public:
         m_wheel->addItem(tr("Resolve (Alt zooms, Ctrl scrolls time, Shift track height)"),
             int(WheelScheme::Resolve));
         m_wheel->addItem(tr("Classic (Ctrl zooms, Shift scrolls time)"), int(WheelScheme::Classic));
+        m_wheel->addItem(
+            tr("Zoom (wheel zooms, Ctrl scrolls time, Alt scrolls tracks)"), int(WheelScheme::Zoom));
         m_wheel->setCurrentIndex(m_wheel->findData(int(b.wheelScheme)));
         m_wheel->setToolTip(tr("Which keys change what the mouse wheel does in the timeline."));
         itemTip(m_wheel, 0, tr("As in DaVinci Resolve: Alt zooms, Ctrl scrolls in time, Shift "
                                "changes the track height."));
         itemTip(m_wheel, 1, tr("Ctrl zooms and Shift scrolls in time, as in most editors."));
+        itemTip(m_wheel, 2,
+            tr("The wheel alone zooms the timeline; Ctrl scrolls in time, Alt scrolls the tracks, "
+               "Shift changes the track height."));
         form->addRow(tr("Mouse wheel"), m_wheel);
 
         m_threePoint = new QCheckBox(tr("Use timeline in and out points for source edits"));

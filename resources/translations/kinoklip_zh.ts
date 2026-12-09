@@ -2213,6 +2213,10 @@ The program was probably closed by the system because the computer ran out of me
 <context>
     <name>kk::ActionDescriptions</name>
     <message>
+        <source>Splits the selected clips (or the clips on the Auto Select tracks) into their shots, where the picture jumps.</source>
+        <translation>在画面跳变处把所选片段（或自动选择轨道上的片段）拆分成各个镜头。</translation>
+    </message>
+    <message>
         <source>Shows the version of Kinoklip, its licence and the libraries it uses.</source>
         <translation>显示 Kinoklip 的版本、许可证及其使用的库。</translation>
     </message>
@@ -7396,6 +7400,122 @@ Thank you for watching</source>
 <context>
     <name>kk::BuiltinVideoEffects</name>
     <message>
+        <source>Better</source>
+        <translation>更好</translation>
+    </message>
+    <message>
+        <source>Faster</source>
+        <translation>更快</translation>
+    </message>
+    <message>
+        <source>Frames</source>
+        <translation>帧数</translation>
+    </message>
+    <message>
+        <source>Averages the frame with the frames around it where they agree, so noise that changes from frame to frame fades and moving edges stay sharp</source>
+        <translation>在相邻帧一致的位置与它们取平均：逐帧变化的噪点会消失，运动的边缘保持清晰</translation>
+    </message>
+    <message>
+        <source>Temporal Noise Reduction</source>
+        <translation>时间降噪</translation>
+    </message>
+    <message>
+        <source>Large</source>
+        <translation>大</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <translation>中</translation>
+    </message>
+    <message>
+        <source>Small</source>
+        <translation>小</translation>
+    </message>
+    <message>
+        <source>Motion Range</source>
+        <translation>运动范围</translation>
+    </message>
+    <message>
+        <source>Towards Next Frame</source>
+        <translation>朝向下一帧</translation>
+    </message>
+    <message>
+        <source>From Previous Frame</source>
+        <translation>来自上一帧</translation>
+    </message>
+    <message>
+        <source>Both Directions</source>
+        <translation>双向</translation>
+    </message>
+    <message>
+        <source>Blur Direction</source>
+        <translation>模糊方向</translation>
+    </message>
+    <message>
+        <source>Replicate</source>
+        <translation>复制边缘</translation>
+    </message>
+    <message>
+        <source>Wrap Around</source>
+        <translation>环绕</translation>
+    </message>
+    <message>
+        <source>Reflect</source>
+        <translation>反射</translation>
+    </message>
+    <message>
+        <source>Black</source>
+        <translation>黑色</translation>
+    </message>
+    <message>
+        <source>Edge Behavior</source>
+        <translation>边缘处理</translation>
+    </message>
+    <message>
+        <source>Fine Adjustment</source>
+        <translation>微调</translation>
+    </message>
+    <message>
+        <source>Blue Distortion</source>
+        <translation>蓝色畸变</translation>
+    </message>
+    <message>
+        <source>Red Distortion</source>
+        <translation>红色畸变</translation>
+    </message>
+    <message>
+        <source>Gang</source>
+        <translation>联动</translation>
+    </message>
+    <message>
+        <source>Center Exclusion</source>
+        <translation>中心排除</translation>
+    </message>
+    <message>
+        <source>Anti-Clockwise</source>
+        <translation>逆时针</translation>
+    </message>
+    <message>
+        <source>Clockwise</source>
+        <translation>顺时针</translation>
+    </message>
+    <message>
+        <source>Symmetric</source>
+        <translation>对称</translation>
+    </message>
+    <message>
+        <source>Blur Symmetry</source>
+        <translation>模糊对称性</translation>
+    </message>
+    <message>
+        <source>Axis Rotation</source>
+        <translation>轴旋转</translation>
+    </message>
+    <message>
+        <source>Color Variation</source>
+        <translation>颜色变化</translation>
+    </message>
+    <message>
         <source>Rec.709 / sRGB</source>
         <translation>Rec.709 / sRGB</translation>
     </message>
@@ -10783,6 +10903,42 @@ Thank you for watching</source>
 <context>
     <name>kk::ColorClipStrip</name>
     <message>
+        <source>Name:</source>
+        <translation>名称：</translation>
+    </message>
+    <message>
+        <source>Rename Version</source>
+        <translation>重命名版本</translation>
+    </message>
+    <message>
+        <source>Delete Version</source>
+        <translation>删除版本</translation>
+    </message>
+    <message>
+        <source>Rename Version…</source>
+        <translation>重命名版本…</translation>
+    </message>
+    <message>
+        <source>A new version without a grade</source>
+        <translation>没有调色的新版本</translation>
+    </message>
+    <message>
+        <source>A new version that starts as a copy of the grade in use</source>
+        <translation>以当前使用的调色副本开始的新版本</translation>
+    </message>
+    <message>
+        <source>Create Null Version</source>
+        <translation>创建空白版本</translation>
+    </message>
+    <message>
+        <source>Create New Version</source>
+        <translation>创建新版本</translation>
+    </message>
+    <message>
+        <source>Local Version</source>
+        <translation>本地版本</translation>
+    </message>
+    <message>
         <source>Click a clip to grade it; Ctrl / Shift click selects several; middle-click copies a clip&apos;s grade to the selected clips</source>
         <translation>单击片段即可调色；Ctrl / Shift 单击可多选；中键单击会把该片段的调色复制到所选片段</translation>
     </message>
@@ -11511,6 +11667,14 @@ Thank you for watching</source>
 <context>
     <name>kk::ColorPage</name>
     <message>
+        <source>Temporal and spatial noise reduction and motion blur of the whole clip.</source>
+        <translation>整个片段的时间与空间降噪以及运动模糊。</translation>
+    </message>
+    <message>
+        <source>Motion Effects</source>
+        <translation>运动效果</translation>
+    </message>
+    <message>
         <source>Color Wheels</source>
         <translation>色轮</translation>
     </message>
@@ -11819,6 +11983,26 @@ Thank you for watching</source>
 </context>
 <context>
     <name>kk::ColorSession</name>
+    <message>
+        <source>Delete Version</source>
+        <translation>删除版本</translation>
+    </message>
+    <message>
+        <source>Rename Version</source>
+        <translation>重命名版本</translation>
+    </message>
+    <message>
+        <source>Load Version</source>
+        <translation>加载版本</translation>
+    </message>
+    <message>
+        <source>Create Null Version</source>
+        <translation>创建空白版本</translation>
+    </message>
+    <message>
+        <source>Create New Version</source>
+        <translation>创建新版本</translation>
+    </message>
     <message>
         <source>Create Compound Node</source>
         <translation>创建复合节点</translation>
@@ -23767,6 +23951,10 @@ Import files with %1 or drop them here.</source>
 <context>
     <name>kk::MenuLayouts</name>
     <message>
+        <source>Detect Scene Cuts</source>
+        <translation>检测场景切换</translation>
+    </message>
+    <message>
         <source>Color Page</source>
         <translation>调色页面</translation>
     </message>
@@ -26418,6 +26606,22 @@ Import files with %1 or drop them here.</source>
 </context>
 <context>
     <name>kk::NodeRegistry</name>
+    <message>
+        <source>Enabled</source>
+        <translation>已启用</translation>
+    </message>
+    <message>
+        <source>Layer %1</source>
+        <translation>图层 %1</translation>
+    </message>
+    <message>
+        <source>Stacks up to eight layers over the background, each with its own blend mode, opacity and transform</source>
+        <translation>在背景上叠加最多八个图层，每层有各自的混合模式、不透明度和变换</translation>
+    </message>
+    <message>
+        <source>MultiMerge</source>
+        <translation>多层合并</translation>
+    </message>
     <message>
         <source>Animation</source>
         <translation>动画</translation>
@@ -33769,6 +33973,10 @@ Restart Kinoklip to apply them.</source>
 <context>
     <name>kk::StandardActions</name>
     <message>
+        <source>Detect Scene &amp;Cuts…</source>
+        <translation>检测场景切换(&amp;C)…</translation>
+    </message>
+    <message>
         <source>&amp;About %1</source>
         <translation>关于(&amp;A) %1</translation>
     </message>
@@ -35613,6 +35821,26 @@ Restart Kinoklip to apply them.</source>
 </context>
 <context>
     <name>kk::TimelineController</name>
+    <message>
+        <source>No scene cuts found</source>
+        <translation>未找到场景切换</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <source>Looking for scene cuts…</source>
+        <translation>正在查找场景切换…</translation>
+    </message>
+    <message>
+        <source>Sensitivity (a lower number finds more cuts):</source>
+        <translation>灵敏度（数值越小检测到的切点越多）：</translation>
+    </message>
+    <message>
+        <source>Detect Scene Cuts</source>
+        <translation>检测场景切换</translation>
+    </message>
     <message>
         <source>Delete</source>
         <translation>删除</translation>
@@ -40728,6 +40956,68 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>The layout preset holds a value this version does not know.</source>
         <translation>该布局预设包含此版本不认识的值。</translation>
+    </message>
+</context>
+<context>
+    <name>kk::MotionEffectsPanel</name>
+    <message>
+        <source>Better</source>
+        <translation>更好</translation>
+    </message>
+    <message>
+        <source>Faster</source>
+        <translation>更快</translation>
+    </message>
+    <message>
+        <source>Frames</source>
+        <translation>帧数</translation>
+    </message>
+    <message>
+        <source>Temporal Noise Reduction</source>
+        <translation>时间降噪</translation>
+    </message>
+    <message>
+        <source>Reset Motion Effects</source>
+        <translation>重置运动效果</translation>
+    </message>
+    <message>
+        <source>Spatial Noise Reduction Mode</source>
+        <translation>空间降噪模式</translation>
+    </message>
+    <message>
+        <source>Temporal Noise Reduction Mode</source>
+        <translation>时间降噪模式</translation>
+    </message>
+    <message>
+        <source>Shutter Angle</source>
+        <translation>快门角度</translation>
+    </message>
+    <message>
+        <source>Motion Blur</source>
+        <translation>运动模糊</translation>
+    </message>
+    <message>
+        <source>Radius</source>
+        <translation>半径</translation>
+    </message>
+    <message>
+        <source>Threshold</source>
+        <translation>阈值</translation>
+    </message>
+    <message>
+        <source>Mode</source>
+        <translation>模式</translation>
+    </message>
+    <message>
+        <source>Spatial Noise Reduction</source>
+        <translation>空间降噪</translation>
+    </message>
+</context>
+<context>
+    <name>kk::GradeVersions</name>
+    <message>
+        <source>Version %1</source>
+        <translation>版本 %1</translation>
     </message>
 </context>
 </TS>

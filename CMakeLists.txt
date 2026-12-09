@@ -288,7 +288,7 @@ install(FILES docs/plugins/plugin.schema.json DESTINATION share/kinoklip)
 
 # ---- Tests: every tests/**/test_*.cpp becomes its own executable ----
 enable_testing()
-set(KK_TESTS_CLASSIC_LOOK test_theme test_themeswitch test_resolvelook test_welcome test_looklive test_otherstyles test_schemecolors)
+set(KK_TESTS_CLASSIC_LOOK test_theme test_themeswitch test_resolvelook test_welcome test_looklive test_timelinelook test_otherstyles test_schemecolors)
 find_program(KK_DBUS_RUN_SESSION dbus-run-session)
 file(GLOB_RECURSE KK_TESTS CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/tests/test_*.cpp)
 foreach(test_src ${KK_TESTS})

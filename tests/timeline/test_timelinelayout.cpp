@@ -238,6 +238,9 @@ private slots:
         QCOMPARE(h.area, TimelineHit::Area::Header);
         QCOMPARE(h.track, (TrackRef {TrackType::Audio, 0}));
         QCOMPARE(L.hitTest(d, {100, double(r.bottom())}).area, TimelineHit::Area::HeaderResize);
+        // Video tracks resize at their top edge (they grow upwards from the divider, #37).
+        const QRect vr = L.rowRect(L.rowOf(TrackRef {TrackType::Video, 1}));
+        QCOMPARE(L.hitTest(d, {100, double(vr.top())}).area, TimelineHit::Area::HeaderResize);
         for (HeaderButton b : {HeaderButton::Target, HeaderButton::Lock, HeaderButton::SyncLock,
                  HeaderButton::Mute, HeaderButton::Solo}) {
             const QRect br = L.headerButtonRect(row, b);

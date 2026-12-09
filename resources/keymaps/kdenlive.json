@@ -89,6 +89,7 @@
         "timeline.zoom_in": ["Ctrl+="],
         "timeline.zoom_out": ["Ctrl+-"],
         "timeline.zoom_fit": ["Ctrl+0", "Shift+Z"],
+        "timeline.detect_scene_cuts": [],
         "timeline.add_video_track": [],
         "timeline.add_audio_track": [],
         "timeline.add_subtitle_track": [],

@@ -2,6 +2,8 @@
 // ColorSession — the open grade and the Color page commands.
 #include "ui/color/ColorSession.h"
 
+#include "core/GradeVersions.h"
+
 #include "core/EditOps.h"
 #include "core/EffectRegistry.h"
 #include "core/GradeMath.h"
@@ -331,6 +333,55 @@ bool ColorSession::ungroupNode(quint64 id)
         return false;
     selectNode(inner);
     return true;
+}
+
+QStringList ColorSession::localVersions(quint64 clipId) const
+{
+    const ClipData* c = editops::clipById(m_ctx.project->timeline()->data(), clipId);
+    return c ? gradeversions::names(*c) : QStringList {};
+}
+
+int ColorSession::localVersion(quint64 clipId) const
+{
+    const ClipData* c = editops::clipById(m_ctx.project->timeline()->data(), clipId);
+    return c ? gradeversions::current(*c) : 0;
+}
+
+int ColorSession::addLocalVersion(quint64 clipId, bool copyCurrent)
+{
+    int index = -1;
+    const bool ok = m_ctx.project->editClipLocal(m_ctx.project->activeTimelineUid(), clipId,
+        copyCurrent ? tr("Create New Version") : tr("Create Null Version"), [&](ClipData& c) {
+            index = gradeversions::add(c, copyCurrent);
+            return true;
+        });
+    if (ok && clipId == m_clipId)
+        reload();
+    return ok ? index : -1;
+}
+
+bool ColorSession::selectLocalVersion(quint64 clipId, int index)
+{
+    const bool ok = m_ctx.project->editClipLocal(m_ctx.project->activeTimelineUid(), clipId,
+        tr("Load Version"), [&](ClipData& c) { return gradeversions::select(c, index); });
+    if (ok && clipId == m_clipId)
+        reload();
+    return ok;
+}
+
+bool ColorSession::renameLocalVersion(quint64 clipId, int index, const QString& name)
+{
+    return m_ctx.project->editClipLocal(m_ctx.project->activeTimelineUid(), clipId,
+        tr("Rename Version"), [&](ClipData& c) { return gradeversions::rename(c, index, name); });
+}
+
+bool ColorSession::removeLocalVersion(quint64 clipId, int index)
+{
+    const bool ok = m_ctx.project->editClipLocal(m_ctx.project->activeTimelineUid(), clipId,
+        tr("Delete Version"), [&](ClipData& c) { return gradeversions::remove(c, index); });
+    if (ok && clipId == m_clipId)
+        reload();
+    return ok;
 }
 
 bool ColorSession::commit(const ClipGrade& grade, const QString& label)

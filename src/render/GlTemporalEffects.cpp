@@ -199,16 +199,25 @@ uniform sampler2D uBackward;
 uniform vec2 uInvFlow;   // 1 / flow size
 uniform float uShutter;  // exposure in frames
 uniform int uSamples;
+uniform int uDirection;  // 0 both, 1 from the previous frame, 2 towards the next frame
+uniform float uMaxFlow;  // longest motion considered, in flow pixels (0 = no limit)
+vec2 limited(vec2 v)
+{
+    float l = length(v);
+    return (uMaxFlow > 0.0 && l > uMaxFlow) ? v * (uMaxFlow / l) : v;
+}
 void main()
 {
     // Motion under one flow pixel is below what the search can tell from noise: ignored.
-    vec2 f = texture(uForward, vUv).rg;
-    vec2 b = texture(uBackward, vUv).rg;
+    vec2 f = limited(texture(uForward, vUv).rg);
+    vec2 b = limited(texture(uBackward, vUv).rg);
     f *= smoothstep(0.5, 1.0, length(f)) * uInvFlow;
     b *= smoothstep(0.5, 1.0, length(b)) * uInvFlow;
     vec4 sum = vec4(0.0);
     for (int i = 0; i < uSamples; ++i) {
-        float t = ((float(i) + 0.5) / float(uSamples) - 0.5) * uShutter;
+        float s = (float(i) + 0.5) / float(uSamples);
+        float t = uDirection == 1 ? -s * uShutter : uDirection == 2 ? s * uShutter
+                                                                    : (s - 0.5) * uShutter;
         vec2 offset = -(t > 0.0 ? f : b) * t;
         sum += texture(uTex, vUv + offset);
     }
@@ -233,6 +242,8 @@ public:
         m_invFlow = m_program.uniform(gl, "uInvFlow");
         m_shutter = m_program.uniform(gl, "uShutter");
         m_samples = m_program.uniform(gl, "uSamples");
+        m_direction = m_program.uniform(gl, "uDirection");
+        m_maxFlow = m_program.uniform(gl, "uMaxFlow");
         gl->glUseProgram(0);
         return true;
     }
@@ -266,6 +277,15 @@ public:
             float(std::clamp(val(p, k::ShutterAngle, in.localFrame, 180), 0.0, 720.0) / 360.0));
         gl->glUniform1i(
             m_samples, std::clamp(int(std::lround(val(p, k::Samples, in.localFrame, 12))), 2, 64));
+        const QString direction = p.statics.value(k::BlurDirection, fxchoice::Both).toString();
+        gl->glUniform1i(m_direction, direction == fxchoice::Previous ? 1
+                : direction == fxchoice::Next                        ? 2
+                                                                     : 0);
+        // Motion Range: the fastest motion (in flow pixels) that is blurred; Large is no limit.
+        const QString range = p.statics.value(k::MotionRange, fxchoice::RangeLarge).toString();
+        gl->glUniform1f(m_maxFlow, range == fxchoice::RangeSmall ? 4.f
+                : range == fxchoice::RangeMedium                 ? 12.f
+                                                                 : 0.f);
         kit.bindTexture(0, in.layer->texture);
         kit.bindTexture(1, forward->texture);
         kit.bindTexture(2, backward->texture);
@@ -276,7 +296,132 @@ public:
 private:
     GlRetime m_flow;
     GlProgram m_program;
-    GLint m_invFlow = -1, m_shutter = -1, m_samples = -1;
+    GLint m_invFlow = -1, m_shutter = -1, m_samples = -1, m_direction = -1, m_maxFlow = -1;
+};
+
+// ---- temporal_noise_reduction ----
+
+// Averages the pixel with the same pixel of the neighbouring frames wherever they agree with it
+// (weight exp(-d^2 / 2 sigma^2) per neighbour): noise changes from frame to frame and averages
+// out, a real change (a moving edge) differs a lot and gets no weight. Mode Better first lines
+// the neighbours up along the optical flow (GlRetime), so moving detail averages with itself
+// instead of with what is behind it; Faster skips the flow and compares in place.
+const char* const kTemporalNr = R"(
+uniform sampler2D uTex;
+uniform sampler2D uN0;       // previous frame
+uniform sampler2D uN1;       // next frame
+uniform sampler2D uN2;       // two frames back
+uniform sampler2D uN3;       // two frames ahead
+uniform sampler2D uForward;
+uniform sampler2D uBackward;
+uniform vec2 uInvFlow;
+uniform int uCount;          // neighbours given: 2 or 4
+uniform int uAlign;          // 1 = follow the flow
+uniform float uRange;        // 1 / (2 sigma^2)
+vec2 flowOf(sampler2D s)
+{
+    vec2 v = texture(s, vUv).rg;
+    return v * smoothstep(0.5, 1.0, length(v)) * uInvFlow;
+}
+void add(vec4 centre, sampler2D tex, vec2 shift, inout vec4 sum, inout float wsum)
+{
+    vec4 c = texture(tex, vUv + shift);
+    vec4 d = c - centre;
+    float w = exp(-dot(d, d) * uRange);
+    sum += c * w;
+    wsum += w;
+}
+void main()
+{
+    vec4 centre = texture(uTex, vUv);
+    vec2 f = uAlign == 1 ? flowOf(uForward) : vec2(0.0);
+    vec2 b = uAlign == 1 ? flowOf(uBackward) : vec2(0.0);
+    vec4 sum = centre;
+    float wsum = 1.0;
+    add(centre, uN0, -b, sum, wsum);
+    add(centre, uN1, f, sum, wsum);
+    if (uCount > 2) {
+        add(centre, uN2, -2.0 * b, sum, wsum);
+        add(centre, uN3, 2.0 * f, sum, wsum);
+    }
+    fragColor = sum / wsum;
+}
+)";
+
+class TemporalNoiseReduction final : public GlEffect
+{
+public:
+    bool initialize(GlKit& kit, QString* why) override
+    {
+        if (!m_flow.initialize(kit, why))
+            return false;
+        GlFunctions* gl = kit.gl();
+        if (!m_program.build(gl, "temporal_noise_reduction", kTemporalNr, why))
+            return false;
+        gl->glUseProgram(m_program.id);
+        const char* samplers[] = {"uTex", "uN0", "uN1", "uN2", "uN3", "uForward", "uBackward"};
+        for (int i = 0; i < 7; ++i)
+            gl->glUniform1i(m_program.uniform(gl, samplers[i]), i);
+        m_invFlow = m_program.uniform(gl, "uInvFlow");
+        m_count = m_program.uniform(gl, "uCount");
+        m_align = m_program.uniform(gl, "uAlign");
+        m_range = m_program.uniform(gl, "uRange");
+        gl->glUseProgram(0);
+        return true;
+    }
+    void destroy(GlKit& kit) override
+    {
+        m_flow.destroy(kit);
+        m_program.destroy(kit.gl());
+    }
+    bool isIdentity(const ParamSet& p, int64_t f) const override
+    {
+        return val(p, k::Threshold, f, 40) <= 0.0;
+    }
+    PooledTarget apply(GlKit& kit, const EffectInput& in) override
+    {
+        const std::vector<int64_t> frames = framesOf(fxid::TemporalNoiseReduction, in);
+        if (frames.size() != 2 && frames.size() != 4)
+            return {};
+        FrameFetch fetch(in, frames); // previous, next, then two back, two ahead
+        const ParamSet& p = *in.params;
+        const bool better
+            = p.statics.value(k::NrMode, fxchoice::NrFaster).toString() == fxchoice::NrBetter;
+        PooledTarget forward, backward;
+        if (better) {
+            forward = m_flow.estimateFlow(kit, *in.layer, *fetch.at(1), 0.f);
+            backward = m_flow.estimateFlow(kit, *fetch.at(0), *in.layer, 1.f);
+        }
+        GlFunctions* gl = kit.gl();
+        PooledTarget out = kit.acquire(in.layer->size, in.layer->format);
+        kit.bindTarget(*out);
+        kit.setBlendOver(false);
+        gl->glUseProgram(m_program.id);
+        kit.setFullscreen(m_program);
+        const double threshold = std::clamp(val(p, k::Threshold, in.localFrame, 40) / 100.0, 0.0, 1.0);
+        // Threshold 100 % treats colour differences up to ~0.3 as noise.
+        const double sigma = 0.02 + 0.28 * threshold;
+        gl->glUniform1f(m_range, float(1.0 / (2.0 * sigma * sigma)));
+        gl->glUniform1i(m_count, int(frames.size()));
+        gl->glUniform1i(m_align, better ? 1 : 0);
+        const RenderTarget* flowSize = better ? forward.get() : in.layer;
+        gl->glUniform2f(m_invFlow, 1.0f / float(flowSize->size.width()),
+            1.0f / float(flowSize->size.height()));
+        kit.bindTexture(0, in.layer->texture);
+        for (int i = 0; i < 4; ++i) {
+            // unused slots (a window of one frame) read the nearest neighbour, never sampled
+            kit.bindTexture(1 + i, fetch.at(size_t(i) < fetch.size() ? size_t(i) : size_t(i % 2))->texture);
+        }
+        kit.bindTexture(5, better ? forward->texture : in.layer->texture);
+        kit.bindTexture(6, better ? backward->texture : in.layer->texture);
+        kit.drawQuad();
+        return out;
+    }
+
+private:
+    GlRetime m_flow;
+    GlProgram m_program;
+    GLint m_invFlow = -1, m_count = -1, m_align = -1, m_range = -1;
 };
 
 const GlEffectFactory kTable[] = {
@@ -284,6 +429,7 @@ const GlEffectFactory kTable[] = {
     {fxid::Smear, &make<Smear>},
     {fxid::FrameReplacer, &make<FrameReplacer>},
     {fxid::TemporalMotionBlur, &make<TemporalMotionBlur>},
+    {fxid::TemporalNoiseReduction, &make<TemporalNoiseReduction>},
 };
 
 } // namespace

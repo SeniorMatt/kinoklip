@@ -22,7 +22,10 @@ enum class WheelScheme {
     Resolve,
     /// Kinoklip 0.1: wheel scrolls the tracks (time when they fit), Shift+wheel scrolls time,
     /// Ctrl+wheel zooms
-    Classic
+    Classic,
+    /// Wheel zooms time (user issue #39), Ctrl+wheel scrolls time, Alt+wheel scrolls the
+    /// tracks, Shift+wheel changes the track height
+    Zoom
 };
 
 /// Convention-dependent editing behaviour (docs/archive/plan.md 5.9 rule 5). The defaults follow the

@@ -38,19 +38,50 @@ uniform sampler2D uTex;
 uniform vec2 uCentre;   // uv
 uniform vec2 uSize;     // layer px
 uniform float uNorm;    // content half diagonal, px
-uniform float uK;       // r^2 coefficient (positive = barrel)
+uniform vec3 uK;        // r^2 coefficient per channel (positive = barrel)
+uniform int uSplit;     // 1 = the channels have their own coefficient
 uniform float uInvZoom;
+uniform int uEdge;      // 0 black (transparent), 1 reflect, 2 wrap around, 3 replicate
 uniform vec4 uContent;  // content rectangle in uv (x0, y0, x1, y1)
+vec2 source(float k, vec2 p, float r2)
+{
+    return uCentre + p * (1.0 + k * r2) * uInvZoom / uSize;
+}
+// uv inside the content rectangle by the edge rule; w = 0 where the picture is missing (black)
+vec2 edge(vec2 uv, out float w)
+{
+    w = 1.0;
+    vec2 lo = uContent.xy, hi = uContent.zw, span = hi - lo;
+    if (uEdge == 0) {
+        if (any(lessThan(uv, lo)) || any(greaterThan(uv, hi)))
+            w = 0.0;
+        return uv;
+    }
+    if (uEdge == 1) {
+        vec2 q = mod(uv - lo, 2.0 * span);
+        q = mix(q, 2.0 * span - q, step(span, q));
+        return lo + q;
+    }
+    if (uEdge == 2)
+        return lo + mod(uv - lo, span);
+    return clamp(uv, lo, hi);
+}
 void main()
 {
     vec2 p = (vUv - uCentre) * uSize;
     float r2 = dot(p, p) / (uNorm * uNorm);
-    vec2 uv = uCentre + p * (1.0 + uK * r2) * uInvZoom / uSize;
-    // Outside the picture is transparent (corners of a barrel distortion).
-    if (any(lessThan(uv, uContent.xy)) || any(greaterThan(uv, uContent.zw)))
-        fragColor = vec4(0.0);
-    else
-        fragColor = texture(uTex, uv);
+    float w;
+    if (uSplit == 0) {
+        vec2 uv = edge(source(uK.g, p, r2), w);
+        fragColor = w > 0.0 ? texture(uTex, uv) : vec4(0.0);
+        return;
+    }
+    // Chromatic aberration: each channel is read where its own distortion puts it.
+    float wr, wg, wb;
+    vec4 r = texture(uTex, edge(source(uK.r, p, r2), wr));
+    vec4 g = texture(uTex, edge(source(uK.g, p, r2), wg));
+    vec4 b = texture(uTex, edge(source(uK.b, p, r2), wb));
+    fragColor = vec4(r.r * wr, g.g * wg, b.b * wb, max(max(r.a * wr, g.a * wg), b.a * wb));
 }
 )",
                 why))
@@ -59,36 +90,56 @@ void main()
         m_size = uniform(kit, "uSize");
         m_norm = uniform(kit, "uNorm");
         m_k = uniform(kit, "uK");
+        m_split = uniform(kit, "uSplit");
         m_invZoom = uniform(kit, "uInvZoom");
+        m_edge = uniform(kit, "uEdge");
         m_content = uniform(kit, "uContent");
         return true;
     }
     bool isIdentity(const ParamSet& p, int64_t f) const override
     {
-        return val(p, k::Distortion, f, 30) == 0.0 && val(p, k::Zoom, f, 100) == 100.0;
+        const double d = val(p, k::Distortion, f, 30);
+        const bool gang = p.statics.value(k::Gang, true).toBool();
+        const bool flat = gang
+            || (val(p, k::RedDistortion, f, 30) == 0.0 && val(p, k::BlueDistortion, f, 30) == 0.0);
+        return d == 0.0 && flat && val(p, k::Zoom, f, 100) == 100.0;
     }
     PooledTarget apply(GlKit& kit, const EffectInput& in) override
     {
         const LayerGeometry g = layerGeometry(in);
         float u = 0, v = 0;
-        g.centre(in, 0, 0, &u, &v);
+        g.centre(in, val(*in.params, k::CenterX, in.localFrame, 0),
+            val(*in.params, k::CenterY, in.localFrame, 0), &u, &v);
         const double norm = 0.5 * std::hypot((g.x1 - g.x0) * g.width, (g.y1 - g.y0) * g.height);
         PooledTarget out = begin(kit, *in.layer);
         GlFunctions* gl = kit.gl();
         gl->glUniform2f(m_centre, u, v);
         gl->glUniform2f(m_size, g.width, g.height);
         gl->glUniform1f(m_norm, float(std::max(1.0, norm)));
-        // Distortion ±100 → ±0.5 relative displacement at the corners.
-        gl->glUniform1f(m_k, float(val(*in.params, k::Distortion, in.localFrame, 30) / 200.0));
+        // Distortion ±100 → ±0.5 relative displacement at the corners (Fine Adjustment: a tenth).
+        const ParamSet& p = *in.params;
+        const double scale = p.statics.value(k::FineAdjustment, false).toBool() ? 0.1 : 1.0;
+        const double green = val(p, k::Distortion, in.localFrame, 30) * scale;
+        const bool gang = p.statics.value(k::Gang, true).toBool();
+        const double red = gang ? green : val(p, k::RedDistortion, in.localFrame, 30) * scale;
+        const double blue = gang ? green : val(p, k::BlueDistortion, in.localFrame, 30) * scale;
+        gl->glUniform3f(m_k, float(red / 200.0), float(green / 200.0), float(blue / 200.0));
+        gl->glUniform1i(m_split, gang ? 0 : 1);
         gl->glUniform1f(
-            m_invZoom, float(100.0 / std::max(1.0, val(*in.params, k::Zoom, in.localFrame, 100))));
+            m_invZoom, float(100.0 / std::max(1.0, val(p, k::Zoom, in.localFrame, 100))));
+        const QString edge = p.statics.value(k::EdgeBehavior, fxchoice::EdgeBlack).toString();
+        gl->glUniform1i(m_edge, edge == fxchoice::EdgeReflect ? 1
+                : edge == fxchoice::EdgeWrap                  ? 2
+                : edge == fxchoice::EdgeReplicate             ? 3
+                                                              : 0);
         gl->glUniform4f(m_content, g.x0, g.y0, g.x1, g.y1);
         draw(kit, *in.layer);
         return out;
     }
 
 private:
-    GLint m_centre = -1, m_size = -1, m_norm = -1, m_k = -1, m_invZoom = -1, m_content = -1;
+    GLint m_centre = -1, m_size = -1, m_norm = -1, m_k = -1, m_split = -1, m_invZoom = -1,
+          m_edge = -1, m_content = -1;
 };
 
 // ---- ripple / wave: one displacement shader ----

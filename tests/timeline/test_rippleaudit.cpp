@@ -312,6 +312,28 @@ private slots:
         QVERIFY(r.c.setSelectionSpeed(2.0));
         r.verify(-20, QStringLiteral("Change Clip Speed"));
     }
+    void changeClipSpeedNeverSplitsClipsOfOtherTracks()
+    {
+        // #42: V2 holds a clip (30..90) that spans the end of B (80); speeding B up or slowing it
+        // down moves the clips after it but must not cut that clip or the sentinel clips.
+        for (const double speed : {2.0, 0.5}) {
+            Rig r;
+            const qsizetype v2Before = r.f.view().track(kV2)->clips.size();
+            const qsizetype a2Before = r.f.view().track(kA2)->clips.size();
+            r.select({r.b});
+            QVERIFY(r.c.setSelectionSpeed(speed));
+            const QString what = QStringLiteral("speed %1").arg(speed);
+            QVERIFY(r.shiftOfD() != 0);
+            QVERIFY2(r.f.view().track(kV2)->clips.size() == v2Before, qPrintable(what + ": V2 split"));
+            QVERIFY2(r.f.view().track(kA2)->clips.size() == a2Before, qPrintable(what + ": A2 split"));
+            const ClipData& spanning = r.f.view().track(kV2)->clips.front();
+            QVERIFY2(spanning.start == 30 && spanning.duration == 60,
+                qPrintable(what + ": the spanning clip of V2 changed"));
+            QVERIFY2(r.sentinel(kV2) == kSentinel + r.shiftOfD(), qPrintable(what + ": V2 later clip"));
+            QString why;
+            QVERIFY2(ops::checkInvariants(r.f.view(), &why), qPrintable(what + ": " + why));
+        }
+    }
     void pasteInsert()
     {
         Rig r;

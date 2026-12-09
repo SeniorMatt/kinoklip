@@ -408,8 +408,8 @@ int64_t trimTail(TimelineData& data, quint64 clipId, int64_t delta, bool ripple)
     return applied;
 }
 
-void rippleSyncApply(
-    TimelineData& data, const QVector<quint64>& trimmedIds, int64_t point, int64_t change)
+void rippleSyncApply(TimelineData& data, const QVector<quint64>& trimmedIds, int64_t point,
+    int64_t change, bool splitSpanning)
 {
     if (change == 0)
         return;
@@ -422,6 +422,30 @@ void rippleSyncApply(
     forEachTrack(data, [&](TrackRef ref, TrackData& track) {
         if (skip.contains(ref) || !accept(ref, track))
             return;
+        if (!splitSpanning) {
+            // Nothing is cut or removed: the clips from the point on move, a clip that spans the
+            // point stays whole. Moving left stops where the first moving clip meets the end of
+            // the clip before it.
+            int64_t shift = change;
+            if (change < 0) {
+                int64_t prevEnd = 0;
+                int64_t firstStart = -1;
+                for (const ClipData& c : track.clips) {
+                    if (c.start >= point) {
+                        if (firstStart < 0 || c.start < firstStart)
+                            firstStart = c.start;
+                    } else {
+                        prevEnd = std::max(prevEnd, c.end());
+                    }
+                }
+                if (firstStart >= 0)
+                    shift = std::max(change, -(firstStart - prevEnd));
+            }
+            for (ClipData& c : track.clips)
+                if (c.start >= point)
+                    c.start += shift;
+            return;
+        }
         if (change > 0) {
             // Lengthened: cut the clip that spans the point, then open a gap of that length.
             for (size_t i = 0; i < track.clips.size(); ++i) {

@@ -1,4 +1,4 @@
-434 menu entries in 13 menus; 64 panels
+435 menu entries in 13 menus; 65 panels
 
 # Menu and panel reference
 
@@ -191,6 +191,7 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 
 | Entry | Shortcut (default Resolve keymap) | What it does |
 |---|---|---|
+| Detect Scene Cuts… |  | Splits the selected clips (or the clips on the Auto Select tracks) into their shots, where the picture jumps. |
 | Split Clip at Playhead | Ctrl+\ | Cuts the clip under the playhead in two (all auto-select tracks when nothing is selected). |
 | Join Clips | Alt+\ | Joins the selected edit point or touching clips that continue each other back into one clip. |
 | Add Default Transition | Ctrl+T | Adds the project's standard transition (Project Settings; Set as Standard Transition in the Effects library) at the selected edit point or the clip edge nearest the playhead. |
@@ -574,6 +575,7 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 | Log | Log wheels of the current node: Shadow, Midtone, Highlight and Offset with the Low and High Range of the zones. |
 | LUTs | Browser of .cube look-up tables; apply one to the current node. |
 | Magic Mask | Outline a person or object (Optional AI) and follow it through the clip; the mask limits the current node. |
+| Motion Effects | Temporal and spatial noise reduction and motion blur of the whole clip. |
 | Nodes | The node graph of the grade of the current clip. |
 | Primaries | Primary colour correction of the current node. |
 | Qualifier | Selects part of the picture by hue, saturation and luminance for the current node. |
@@ -608,7 +610,7 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 
 # Streamlined menu layout
 
-Preferences > UI Settings > Menu layout offers the menus above (Resolve, the default) or this arrangement (Streamlined): 434 commands in 15 tables (menus, page menus and the last table), no menu longer than 12 entries, grouped by task, with plain names. The commands, their keys and descriptions are the same in both. The page menu (Cut, Nodes or Grade) is shown on its page only; the tables below list all three. Commands that are on no menu are in the last table.
+Preferences > UI Settings > Menu layout offers the menus above (Resolve, the default) or this arrangement (Streamlined): 435 commands in 15 tables (menus, page menus and the last table), no menu longer than 12 entries, grouped by task, with plain names. The commands, their keys and descriptions are the same in both. The page menu (Cut, Nodes or Grade) is shown on its page only; the tables below list all three. Commands that are on no menu are in the last table.
 
 ## Streamlined Kinoklip
 
@@ -773,6 +775,7 @@ Preferences > UI Settings > Menu layout offers the menus above (Resolve, the def
 | Add to Timeline > Ripple Overwrite | Shift+F10 | Replaces the in-to-out range of the timeline with the source and shifts later clips by the difference in length. |
 | Split at Playhead | Ctrl+\ | Cuts the clip under the playhead in two (all auto-select tracks when nothing is selected). |
 | Join Clips | Alt+\ | Joins the selected edit point or touching clips that continue each other back into one clip. |
+| Detect Scene Cuts |  | Splits the selected clips (or the clips on the Auto Select tracks) into their shots, where the picture jumps. |
 | Add Transition | Ctrl+T | Adds the project's standard transition (Project Settings; Set as Standard Transition in the Effects library) at the selected edit point or the clip edge nearest the playhead. |
 | Add Subtitle |  | Adds a 3-second caption at the playhead on the subtitle track. |
 | Snapping (toggle) | N | Makes clips and the playhead snap to edit points, markers and the playhead while dragging. |

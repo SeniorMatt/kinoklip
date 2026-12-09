@@ -5,7 +5,11 @@
 #include "core/CompoundOps.h"
 #include "core/EditBehaviour.h"
 #include "core/EffectRegistry.h"
+#include <QInputDialog>
+#include <QProgressDialog>
 #include "core/MediaPool.h"
+#include "media/SceneDetect.h"
+#include "core/Retime.h"
 #include "core/OutputBlanking.h"
 #include "core/Preferences.h"
 #include "core/Project.h"
@@ -553,6 +557,86 @@ void TimelineController::splitAtPlayhead()
             return !ops::splitClips(data, selected, frame).isEmpty();
         return !ops::splitAt(data, frame, ops::autoSelectTracks()).isEmpty();
     });
+}
+
+int TimelineController::splitAtSceneCuts(const QVector<quint64>& clipIds, double threshold,
+    const std::function<bool()>& stop, const std::function<void(double)>& progress)
+{
+    const TimelineData& view = timeline()->data();
+    // The cut frames per clip, found before the edit (the search reads the media files).
+    struct Found
+    {
+        quint64 id;
+        QVector<int64_t> frames;
+    };
+    QVector<Found> found;
+    for (const quint64 id : clipIds) {
+        const ClipData* c = ops::clipById(view, id);
+        const auto loc = ops::findClip(view, id);
+        if (!c || !loc || loc->track.type != TrackType::Video || c->kind != ClipKind::Media
+            || retime::hasCurve(*c) || !(c->speed > 0.0))
+            continue; // reverse, freeze and retimed clips are not searched
+        const MediaItem* item = project()->mediaPool()->item(c->mediaId);
+        if (!item || item->isTimeline())
+            continue;
+        const double usPerFrame = 1e6 * view.fps.den / view.fps.num;
+        const int64_t inUs = c->sourceInUs;
+        const int64_t outUs = inUs + int64_t(double(c->duration) * usPerFrame * c->speed);
+        Found f {id, {}};
+        for (const int64_t us : media::scenedetect::detectCuts(
+                 item->path, inUs, outUs, threshold, stop, progress)) {
+            const int64_t frame
+                = c->start + int64_t(std::llround(double(us - inUs) / (usPerFrame * c->speed)));
+            if (frame > c->start && frame < c->start + c->duration)
+                f.frames << frame;
+        }
+        if (!f.frames.isEmpty())
+            found << f;
+    }
+    int cuts = 0;
+    runEdit(project(), tr("Detect Scene Cuts"), [&](TimelineData& data) {
+        for (Found& f : found) {
+            // From the end: the clip keeps its id as the first part, so every cut finds it.
+            std::sort(f.frames.begin(), f.frames.end(), std::greater<int64_t>());
+            for (const int64_t frame : std::as_const(f.frames)) {
+                if (!ops::splitClips(data, {f.id}, frame).isEmpty())
+                    ++cuts;
+            }
+        }
+        return cuts > 0;
+    });
+    return cuts;
+}
+
+int TimelineController::detectSceneCuts()
+{
+    QVector<quint64> ids = effectiveSelection();
+    if (ids.isEmpty()) {
+        for (const TrackData& t : timeline()->data().videoTracks)
+            for (const ClipData& c : t.clips)
+                ids << c.id;
+    }
+    QWidget* parent = QApplication::activeWindow();
+    bool ok = false;
+    const double threshold = QInputDialog::getDouble(parent, tr("Detect Scene Cuts"),
+        tr("Sensitivity (a lower number finds more cuts):"), media::scenedetect::kDefaultThreshold,
+        0.05, 0.95, 2, &ok, Qt::WindowFlags(), 0.05);
+    if (!ok)
+        return 0;
+    QProgressDialog progress(tr("Looking for scene cuts…"), tr("Cancel"), 0, 100, parent);
+    progress.setWindowModality(Qt::WindowModal);
+    progress.setMinimumDuration(500);
+    const int cuts = splitAtSceneCuts(
+        ids, threshold,
+        [&] {
+            QCoreApplication::processEvents();
+            return progress.wasCanceled();
+        },
+        [&](double p) { progress.setValue(int(p * 100)); });
+    progress.close();
+    if (cuts == 0 && !progress.wasCanceled())
+        emit editRefused(tr("No scene cuts found"));
+    return cuts;
 }
 
 void TimelineController::closeGapAt(TrackRef ref, int64_t frame)
@@ -1483,6 +1567,7 @@ void TimelineController::connectActions()
             [this, n] { toggleAutoSelectByNumber(TrackType::Audio, n); });
     }
     on("edit.split", &TimelineController::splitAtPlayhead);
+    on("timeline.detect_scene_cuts", [this] { detectSceneCuts(); });
     onTimeline("edit.delete", &TimelineController::deleteSelection);
     on("edit.ripple_delete", &TimelineController::rippleDeleteSelection);
     onTimeline("edit.cut", &TimelineController::cut);

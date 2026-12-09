@@ -716,6 +716,23 @@ struct GradeNode
 /// Largest number of inputs a mixer uses.
 inline constexpr int kMaxMixerInputs = 8;
 
+/// The Color page's Motion Effects palette (Resolve: temporal and spatial Noise Reduction with
+/// Better / Faster modes, and Motion Blur). Part of the clip's grade; rendered as effects in front
+/// of the clip's own effects (core/GradeMotion.h). The defaults change nothing.
+struct MotionEffects
+{
+    int temporalFrames = 0; ///< neighbours each side: 0 = temporal noise reduction off, 1, 2
+    bool temporalBetter = false; ///< Better: neighbours are lined up along the motion; Faster: in place
+    double temporalThreshold = 40.0; ///< 0..100: how big a difference still counts as noise
+    double spatialThreshold = 0.0; ///< 0..100: spatial noise reduction strength, 0 = off
+    double spatialRadius = 2.0; ///< 1..4 px
+    bool spatialBetter = false; ///< Better: two passes
+    double blurShutter = 0.0; ///< Motion Blur shutter angle in degrees (0 = off, 360 = a full frame)
+
+    [[nodiscard]] bool isDefault() const { return *this == MotionEffects {}; }
+    friend bool operator==(const MotionEffects&, const MotionEffects&) = default;
+};
+
 /// A grade (of a clip or of a timeline). Empty (no nodes) = ungraded: renders exactly as
 /// before. Graph: every node names its inputs; `output` is the node whose result leaves the
 /// grade (0 with nodes present = disconnected, the picture passes ungraded). Nodes the output
@@ -725,6 +742,8 @@ struct ClipGrade
 {
     QVector<GradeNode> nodes;
     quint64 output = 0;
+    /// Motion Effects palette settings (clip grades; the timeline grade ignores them).
+    MotionEffects motion;
 
     [[nodiscard]] bool isEmpty() const { return nodes.isEmpty(); }
     /// A fresh node / window id (largest id in use + 1).

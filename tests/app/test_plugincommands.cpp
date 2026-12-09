@@ -10,6 +10,8 @@
 #include "core/Project.h"
 #include "core/SelectionModel.h"
 #include "core/Timeline.h"
+#include "plugins/AudioPluginRegistry.h"
+#include "plugins/OfxRegistry.h"
 #include "plugins/PluginRegistry.h"
 #include "ui/common/ActionRegistry.h"
 #include "ui/common/AppContext.h"
@@ -21,6 +23,7 @@
 #include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
+#include <QListWidget>
 #include <QMenu>
 #include <QSettings>
 #include <QSignalSpy>
@@ -564,6 +567,22 @@ private slots:
         QVERIFY2(finished[0][0].toInt() == 0, qPrintable(host.runner()->output()));
         QCOMPARE(project.timeline()->data().markers.size(), 2);
         QVERIFY(host.runner()->output().contains("Added 2 marker"));
+    }
+
+    // #36: a Plugins page opened while the registry has not loaded yet loads it and lists the plugins
+    void thePluginsPageLoadsTheRegistryItself()
+    {
+        PluginRegistry::instance().setDirectories(m_dir.filePath(QStringLiteral("bundled")), m_user); // forgets the loaded state
+        QVERIFY(!PluginRegistry::instance().isLoaded());
+        PluginsPage page;
+        QVERIFY(PluginRegistry::instance().isLoaded());
+        QVERIFY(!page.findChildren<QListWidget*>().isEmpty());
+        // The list holds the plugins of all three registries (shader plugins, OpenFX bundles, LV2 /
+        // CLAP bundles): the machine may have the latter two (the CI container does).
+        const int expected = int(PluginRegistry::instance().plugins().size()
+            + plugins::OfxRegistry::instance().bundles().size()
+            + plugins::AudioPluginRegistry::instance().bundles().size());
+        QCOMPARE(page.findChildren<QListWidget*>().first()->count(), expected);
     }
 
     void thePluginsPageListsAndExplains()

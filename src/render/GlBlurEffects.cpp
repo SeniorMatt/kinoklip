@@ -57,12 +57,14 @@ uniform sampler2D uTex;
 uniform int uKind;        // 0 = line, 1 = arc (spin), 2 = ray (zoom)
 uniform int uTaps;
 uniform vec2 uSpan;       // line: whole path in uv (centred on the pixel)
-uniform float uAngle;     // arc: whole angle in radians (centred)
+uniform float uAngle;     // arc: whole angle in radians (negative = clockwise)
+uniform float uBias;      // arc: -0.5 = centred on the pixel, 0 = one-sided
 uniform float uLogScale;  // ray: log of the smallest scale (one-sided towards the centre)
 uniform vec2 uCentre;     // arc / ray centre in uv
 uniform vec2 uSize;       // layer size in pixels (keeps arcs round)
 uniform int uClamp;       // 1 = Repeat Edge Pixels: samples stay inside the content
 uniform vec4 uRect;       // content rectangle (uv), half a texel inside
+uniform float uExcl;      // ray: radius (layer px) inside which the blur fades out
 vec4 at(vec2 uv) { return texture(uTex, uClamp == 1 ? clamp(uv, uRect.xy, uRect.zw) : uv); }
 void main()
 {
@@ -74,12 +76,13 @@ void main()
         if (uKind == 0) {
             uv = vUv + uSpan * (t - 0.5);
         } else if (uKind == 1) {
-            float a = uAngle * (t - 0.5);
+            float a = uAngle * (t + uBias);
             float c = cos(a);
             float s = sin(a);
             uv = uCentre + vec2(c * p.x - s * p.y, s * p.x + c * p.y) / uSize;
         } else {
-            uv = uCentre + p * exp(uLogScale * t) / uSize;
+            float w = uExcl > 0.0 ? smoothstep(uExcl, uExcl * 1.5 + 1.0, length(p)) : 1.0;
+            uv = uCentre + p * exp(uLogScale * t * w) / uSize;
         }
         sum += at(uv);
     }
@@ -100,6 +103,8 @@ public:
         m_taps = uniform(kit, "uTaps");
         m_span = uniform(kit, "uSpan");
         m_angle = uniform(kit, "uAngle");
+        m_bias = uniform(kit, "uBias");
+        m_excl = uniform(kit, "uExcl");
         m_logScale = uniform(kit, "uLogScale");
         m_centre = uniform(kit, "uCentre");
         m_size = uniform(kit, "uSize");
@@ -163,6 +168,7 @@ protected:
         return std::hypot(dx, dy);
     }
 
+    GLint m_bias = -1, m_excl = -1;
     GLint m_kind = -1, m_taps = -1, m_span = -1, m_angle = -1, m_logScale = -1, m_centre = -1,
           m_size = -1, m_clamp = -1, m_rect = -1;
 };
@@ -222,7 +228,12 @@ protected:
         float u = 0, v = 0;
         centre(in, &u, &v);
         kit.gl()->glUniform1i(m_kind, 1);
-        kit.gl()->glUniform1f(m_angle, float(angle(in) * fraction));
+        // Symmetric: the arc is centred on the pixel; one-sided: it starts at the pixel and goes
+        // clockwise (negative angle on screen: y is down) or anti-clockwise.
+        const QString side = in.params->statics.value(k::Symmetry, fxchoice::Symmetric).toString();
+        const double sign = side == fxchoice::Clockwise ? -1.0 : 1.0;
+        kit.gl()->glUniform1f(m_bias, side == fxchoice::Symmetric ? -0.5f : 0.f);
+        kit.gl()->glUniform1f(m_angle, float(sign * angle(in) * fraction));
         kit.gl()->glUniform2f(m_centre, u, v);
     }
 
@@ -243,7 +254,7 @@ class ZoomBlur final : public PathBlur
 public:
     bool isIdentity(const ParamSet& p, int64_t f) const override
     {
-        return p.value(k::Amount, f, 20.0) <= 0.0;
+        return p.value(k::Amount, f, 20.0) == 0.0;
     }
 
 protected:
@@ -251,13 +262,13 @@ protected:
     {
         float u = 0, v = 0;
         centre(in, &u, &v);
-        return amount(in) * maxRadiusPx(in, u, v);
+        return std::abs(amount(in)) * maxRadiusPx(in, u, v);
     }
     double extentPx(const ParamSet& p, int64_t f, QSizeF content) const override
     {
         // A pixel at distance r averages towards the centre down to r (1 - amount): the
         // streaks reach r = R / (1 - amount); capped at R (the layer at most doubles).
-        const double a = std::clamp(p.value(k::Amount, f, 20.0) / 100.0, 0.0, kMaxZoomAmount);
+        const double a = std::clamp(std::abs(p.value(k::Amount, f, 20.0)) / 100.0, 0.0, kMaxZoomAmount);
         const double radius
             = std::hypot(0.5 * content.width() + std::abs(p.value(k::CenterX, f, 0.0)),
                 0.5 * content.height() + std::abs(p.value(k::CenterY, f, 0.0)));
@@ -268,15 +279,22 @@ protected:
         float u = 0, v = 0;
         centre(in, &u, &v);
         kit.gl()->glUniform1i(m_kind, 2);
-        kit.gl()->glUniform1f(m_logScale, float(std::log(1.0 - amount(in)) * fraction));
+        // A positive amount streaks towards the centre (the image shrinks), a negative one
+        // streaks outwards (it grows).
+        const double a = amount(in);
+        const double log = a >= 0.0 ? std::log(1.0 - a) : -std::log(1.0 + a);
+        kit.gl()->glUniform1f(m_logScale, float(log * fraction));
+        const double exclusion
+            = std::clamp(in.params->value(k::CenterExclusion, in.localFrame, 0.0) / 100.0, 0.0, 1.0);
+        kit.gl()->glUniform1f(m_excl, float(exclusion * maxRadiusPx(in, u, v)));
         kit.gl()->glUniform2f(m_centre, u, v);
     }
 
 private:
     static double amount(const EffectInput& in)
     {
-        return std::clamp(
-            in.params->value(k::Amount, in.localFrame, 20.0) / 100.0, 0.0, kMaxZoomAmount);
+        return std::clamp(in.params->value(k::Amount, in.localFrame, 20.0) / 100.0,
+            -kMaxZoomAmount, kMaxZoomAmount);
     }
     static void centre(const EffectInput& in, float* u, float* v)
     {

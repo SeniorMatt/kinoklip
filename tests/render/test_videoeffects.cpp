@@ -669,6 +669,84 @@ private slots:
         QCOMPARE(with(effect(tl, fxid::ZoomBlur, {{k::Amount, 0.0}})), plain);
     }
 
+    // #43: the controls Resolve's manual lists for Radial Blur (Blur Symmetry), Zoom Blur (bi-directional
+    // Zoom Amount, Center Exclusion) and Lens Distortion (per-channel distortion with Gang, Edge
+    // Behavior, Position, Fine Adjustment).
+    void resolveStyleBlurAndLensControls()
+    {
+        if (!gpuReady())
+            QSKIP("no OpenGL");
+        TimelineData tl = emptyTimeline(320, 180);
+        addClip(tl, TrackType::Video, 0, titleClip(tl, QStringLiteral("I"), 0, 10, 120));
+        auto with = [&](EffectInstance e) {
+            TimelineData t = tl;
+            t.videoTracks[0].clips[0].effects.append(e);
+            return render(*m_gpu, t);
+        };
+        const QImage plain = render(*m_gpu, tl);
+        auto diff = [](const QImage& a, const QImage& b) {
+            int worst = 0;
+            for (int y = 0; y < a.height(); ++y)
+                for (int x = 0; x < a.width(); ++x)
+                    worst = std::max(worst, std::abs(qGray(a.pixel(x, y)) - qGray(b.pixel(x, y))));
+            return worst;
+        };
+        // Radial Blur: the symmetric arc is the default; a one-sided arc goes one way only.
+        const QImage sym = with(effect(tl, fxid::RadialBlur, {{k::Angle, 40.0}, {k::CenterX, -60.0}}));
+        const QImage cw = with(effect(tl, fxid::RadialBlur, {{k::Angle, 40.0}, {k::CenterX, -60.0}},
+            {{k::Symmetry, fxchoice::Clockwise}}));
+        const QImage acw = with(effect(tl, fxid::RadialBlur, {{k::Angle, 40.0}, {k::CenterX, -60.0}},
+            {{k::Symmetry, fxchoice::AntiClockwise}}));
+        QVERIFY(diff(cw, acw) > 20); // opposite directions
+        QVERIFY(diff(cw, sym) > 10 && diff(acw, sym) > 10);
+        QVERIFY(diff(sym, plain) > 20);
+        // Zoom Blur: a negative amount streaks outwards (another picture than the positive one);
+        // Center Exclusion of 100 % keeps the whole picture sharp.
+        const QImage zin = with(effect(tl, fxid::ZoomBlur, {{k::Amount, 30.0}}));
+        const QImage zout = with(effect(tl, fxid::ZoomBlur, {{k::Amount, -30.0}}));
+        QVERIFY(diff(zin, plain) > 20 && diff(zout, plain) > 20 && diff(zin, zout) > 10);
+        const QImage kept = with(effect(tl, fxid::ZoomBlur, {{k::Amount, 30.0}, {k::CenterExclusion, 100.0}}));
+        QVERIFY2(diff(kept, plain) <= 3, QByteArray::number(diff(kept, plain)));
+        // Lens Distortion: with Gang off the channels bend differently (colour fringes on a
+        // white letter); ganged they stay grey. Fine Adjustment makes the same slider a tenth.
+        const QImage ganged = with(effect(tl, fxid::LensDistortion, {{k::Distortion, 60.0}}));
+        auto fringe = [](const QImage& img) {
+            int worst = 0;
+            for (int y = 0; y < img.height(); ++y)
+                for (int x = 0; x < img.width(); ++x)
+                    worst = std::max(worst, std::abs(qRed(img.pixel(x, y)) - qBlue(img.pixel(x, y))));
+            return worst;
+        };
+        QVERIFY(fringe(ganged) <= 2);
+        const QImage split = with(effect(tl, fxid::LensDistortion,
+            {{k::Distortion, 0.0}, {k::RedDistortion, 60.0}, {k::BlueDistortion, -60.0}},
+            {{k::Gang, false}}));
+        QVERIFY2(fringe(split) > 60, QByteArray::number(fringe(split)));
+        const QImage fine = with(effect(tl, fxid::LensDistortion, {{k::Distortion, 100.0}},
+            {{k::FineAdjustment, true}}));
+        QVERIFY(diff(fine, plain) < diff(ganged, plain));
+        // Edge Behavior: a barrel distortion leaves the corners without picture (Black); Replicate
+        // continues the edge pixels instead; Position moves the centre of the distortion.
+        TimelineData solid = emptyTimeline(160, 90);
+        addClip(solid, TrackType::Video, 0, solidClip(solid, QColor(0, 0, 220), 0, 10));
+        addClip(solid, TrackType::Video, 1, solidClip(solid, QColor(240, 240, 0), 0, 10));
+        auto onTop = [&](EffectInstance e) {
+            TimelineData t = solid;
+            t.videoTracks[1].clips[0].effects.append(e);
+            return render(*m_gpu, t);
+        };
+        const QImage black = onTop(effect(solid, fxid::LensDistortion, {{k::Distortion, 100.0}}));
+        QVERIFY(near(px(black, 1, 1), 0, 0, 220, 255, 3));
+        for (const QString& mode : {fxchoice::EdgeReplicate, fxchoice::EdgeReflect, fxchoice::EdgeWrap}) {
+            const QImage filled = onTop(effect(
+                solid, fxid::LensDistortion, {{k::Distortion, 100.0}}, {{k::EdgeBehavior, mode}}));
+            QVERIFY2(near(px(filled, 1, 1), 240, 240, 0, 255, 3), qPrintable(mode));
+        }
+        const QImage moved = onTop(effect(solid, fxid::LensDistortion,
+            {{k::Distortion, 100.0}, {k::CenterX, 60.0}}));
+        QVERIFY(moved != black);
+    }
+
     void lightAndStylize()
     {
         if (!gpuReady())

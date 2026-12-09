@@ -39,10 +39,10 @@ EditBehaviour EditBehaviour::fromSettings()
     b.zoomAnchor = s.value(QStringLiteral("edit/zoomAnchor")).toString() == QLatin1String("playhead")
         ? ZoomAnchor::Playhead
         : ZoomAnchor::Cursor;
-    b.wheelScheme
-        = s.value(QStringLiteral("edit/wheelScheme")).toString() == QLatin1String("classic")
-        ? WheelScheme::Classic
-        : WheelScheme::Resolve;
+    const QString wheel = s.value(QStringLiteral("edit/wheelScheme")).toString();
+    b.wheelScheme = wheel == QLatin1String("classic") ? WheelScheme::Classic
+        : wheel == QLatin1String("zoom")              ? WheelScheme::Zoom
+                                                      : WheelScheme::Resolve;
     b.twoUpProgramLook = flag("edit/twoUpProgramLook", b.twoUpProgramLook);
     b.rulerPressJumpsPlayhead = flag("edit/rulerPressJumpsPlayhead", b.rulerPressJumpsPlayhead);
     return b;
@@ -68,7 +68,9 @@ void EditBehaviour::setZoomAnchor(ZoomAnchor anchor)
 void EditBehaviour::setWheelScheme(WheelScheme scheme)
 {
     QSettings().setValue(QStringLiteral("edit/wheelScheme"),
-        scheme == WheelScheme::Classic ? QStringLiteral("classic") : QStringLiteral("resolve"));
+        scheme == WheelScheme::Classic ? QStringLiteral("classic")
+            : scheme == WheelScheme::Zoom ? QStringLiteral("zoom")
+                                          : QStringLiteral("resolve"));
 }
 
 void EditBehaviour::setTimelineTabs(bool on)

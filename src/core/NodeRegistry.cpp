@@ -1010,6 +1010,31 @@ NodeRegistry::NodeRegistry()
         add(d);
     }
     {
+        NodeDescriptor d = node(nodetypes::MultiMerge, tr("MultiMerge"), QStringLiteral("MM"),
+            QStringLiteral("MultiMerge"), C::Composite,
+            tr("Stacks up to eight layers over the background, each with its own blend mode, "
+               "opacity and transform"));
+        d.inputs = {port(nodeports::Background, tr("Background"), PortKind::Image, true)};
+        for (int i = 1; i <= multimerge::kLayers; ++i)
+            d.inputs << port(multimerge::port(i), tr("Layer %1").arg(i), PortKind::Image, false);
+        d.mainInput = nodeports::Background;
+        for (int i = 1; i <= multimerge::kLayers; ++i) {
+            const QString section = tr("Layer %1").arg(i); // one collapsible section per layer
+            QVector<ParamDescriptor> layerParams {boolean(multimerge::key(i, "on"), tr("Enabled"), true),
+                choice(multimerge::key(i, "blend"), tr("Apply Mode"), blendmodes::ids(),
+                    blendModeNames(), blendmodes::Normal),
+                number(multimerge::key(i, "opacity"), tr("Blend"), 0, 1, 1, 0.01),
+                number(multimerge::key(i, "cx"), tr("Center X"), -10, 10, 0.5, 0.001),
+                number(multimerge::key(i, "cy"), tr("Center Y"), -10, 10, 0.5, 0.001),
+                number(multimerge::key(i, "size"), tr("Size"), 0, 100, 1, 0.01),
+                number(multimerge::key(i, "angle"), tr("Angle"), -3600, 3600, 0, 0.1, kDegrees)};
+            for (ParamDescriptor& p : layerParams)
+                p.section = section;
+            d.params += layerParams;
+        }
+        add(d);
+    }
+    {
         NodeDescriptor d = node(nodetypes::Dissolve, tr("Dissolve"), QStringLiteral("Dx"),
             QStringLiteral("Dissolve"), C::Composite,
             tr("Mixes between the background and the foreground"));

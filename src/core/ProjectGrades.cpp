@@ -76,6 +76,38 @@ int Project::setClipGrades(quint64 timelineUid, const QVector<quint64>& clipIds,
     return int(changing.size());
 }
 
+bool Project::editClipLocal(quint64 timelineUid, quint64 clipId, const QString& label,
+    const std::function<bool(ClipData&)>& change)
+{
+    const auto source = timelineData(timelineUid);
+    if (!source)
+        return false;
+    const auto locate = [&](TimelineData& data) -> ClipData* {
+        const auto loc = editops::findClip(data, clipId);
+        TrackData* track = loc ? data.track(loc->track) : nullptr;
+        return track && !track->locked ? &track->clips[size_t(loc->clipIndex)] : nullptr;
+    };
+    // Try on a copy first: no undo step for a change that does nothing.
+    TimelineData probe = *source;
+    ClipData* probed = locate(probe);
+    if (!probed || !change(*probed))
+        return false;
+    if (timelineUid == m_activeUid) {
+        beginEdit(label);
+        if (ClipData* c = locate(m_timeline->mutableData()))
+            change(*c);
+        endEdit();
+        notifyLiveGrade();
+        return true;
+    }
+    auto copy = std::make_shared<TimelineData>(*source);
+    change(*locate(*copy));
+    beginEdit(label);
+    replaceTimeline(timelineUid, std::move(copy));
+    endEdit();
+    return true;
+}
+
 ClipGrade Project::clipGrade(quint64 timelineUid, quint64 clipId) const
 {
     const auto data = timelineData(timelineUid);
