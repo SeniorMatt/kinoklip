@@ -7608,10 +7608,6 @@ Thank you for watching</source>
         <translation>Видошукач відеокамери: блимаючий індикатор запису, поточний таймкод, показники акумулятора, зуму й картки, рамка фокуса та кутові позначки</translation>
     </message>
     <message>
-        <source>A colored border around the clip&apos;s shape (titles, keyed or scaled-down clips)</source>
-        <translation>Кольорова рамка навколо форми кліпу (титри, кліпи з ключем або зменшені)</translation>
-    </message>
-    <message>
         <source>A drawn lens flare: glow, streaks, a halo ring and ghosts along the lens axis</source>
         <translation>Намальований відблиск об’єктива: сяйво, промені, кільце гало та привиди вздовж осі об’єктива</translation>
     </message>
@@ -10458,6 +10454,70 @@ Thank you for watching</source>
     <message>
         <source>iChannel%1 Picture</source>
         <translation>Зображення iChannel%1</translation>
+    </message>
+    <message>
+        <source>Color Mode</source>
+        <translation>Режим кольору</translation>
+    </message>
+    <message>
+        <source>Solid</source>
+        <translation>Суцільний</translation>
+    </message>
+    <message>
+        <source>Gradient</source>
+        <translation>Градієнт</translation>
+    </message>
+    <message>
+        <source>Gradient Direction</source>
+        <translation>Напрямок градієнта</translation>
+    </message>
+    <message>
+        <source>Across the width</source>
+        <translation>Впоперек ширини</translation>
+    </message>
+    <message>
+        <source>Along the stroke</source>
+        <translation>Уздовж обведення</translation>
+    </message>
+    <message>
+        <source>Gradient Angle</source>
+        <translation>Кут градієнта</translation>
+    </message>
+    <message>
+        <source>Gradient Offset</source>
+        <translation>Зсув градієнта</translation>
+    </message>
+    <message>
+        <source>Gradient Colors</source>
+        <translation>Кольори градієнта</translation>
+    </message>
+    <message>
+        <source>Color 4</source>
+        <translation>Колір 4</translation>
+    </message>
+    <message>
+        <source>Noise Amount</source>
+        <translation>Величина шуму</translation>
+    </message>
+    <message>
+        <source>Noise Size</source>
+        <translation>Розмір шуму</translation>
+    </message>
+    <message>
+        <source>Noise Speed</source>
+        <translation>Швидкість шуму</translation>
+    </message>
+    <message>
+        <source>Noise Detail</source>
+        <translation>Деталізація шуму</translation>
+    </message>
+    <message>
+        <source>Noise Seed</source>
+        <translation>Зерно шуму</translation>
+    </message>
+    <message>
+        <source>A colored border around the clip's shape (titles, keyed or scaled-down clips), round at any width; optional gradient colors and animated noise on its edge for fire-like looks</source>
+        <translation>Кольорове обведення за формою кліпу (титри, кліпи після кеїнгу або зменшені), кругле за будь-якої ширини; за бажанням градієнт із кількох кольорів і анімований шум на краю для ефекту вогню</translation>
     </message>
 </context>
 <context>

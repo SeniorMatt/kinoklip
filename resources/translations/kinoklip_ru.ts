@@ -7608,10 +7608,6 @@ Thank you for watching</source>
         <translation>Видоискатель видеокамеры: мигающая точка записи, бегущий тайм-код, показания батареи, зума и карты памяти, рамка фокусировки и угловые метки</translation>
     </message>
     <message>
-        <source>A colored border around the clip&apos;s shape (titles, keyed or scaled-down clips)</source>
-        <translation>Цветная граница вокруг формы клипа (титры, клипы с хромакеем или уменьшенным масштабом)</translation>
-    </message>
-    <message>
         <source>A drawn lens flare: glow, streaks, a halo ring and ghosts along the lens axis</source>
         <translation>Рисованный блик объектива: свечение, лучи, кольцо ореола и паразитные блики вдоль оси объектива</translation>
     </message>
@@ -10458,6 +10454,70 @@ Thank you for watching</source>
     <message>
         <source>iChannel%1 Picture</source>
         <translation>Изображение iChannel%1</translation>
+    </message>
+    <message>
+        <source>Color Mode</source>
+        <translation>Режим цвета</translation>
+    </message>
+    <message>
+        <source>Solid</source>
+        <translation>Сплошной</translation>
+    </message>
+    <message>
+        <source>Gradient</source>
+        <translation>Градиент</translation>
+    </message>
+    <message>
+        <source>Gradient Direction</source>
+        <translation>Направление градиента</translation>
+    </message>
+    <message>
+        <source>Across the width</source>
+        <translation>Поперёк ширины</translation>
+    </message>
+    <message>
+        <source>Along the stroke</source>
+        <translation>Вдоль обводки</translation>
+    </message>
+    <message>
+        <source>Gradient Angle</source>
+        <translation>Угол градиента</translation>
+    </message>
+    <message>
+        <source>Gradient Offset</source>
+        <translation>Смещение градиента</translation>
+    </message>
+    <message>
+        <source>Gradient Colors</source>
+        <translation>Цвета градиента</translation>
+    </message>
+    <message>
+        <source>Color 4</source>
+        <translation>Цвет 4</translation>
+    </message>
+    <message>
+        <source>Noise Amount</source>
+        <translation>Величина шума</translation>
+    </message>
+    <message>
+        <source>Noise Size</source>
+        <translation>Размер шума</translation>
+    </message>
+    <message>
+        <source>Noise Speed</source>
+        <translation>Скорость шума</translation>
+    </message>
+    <message>
+        <source>Noise Detail</source>
+        <translation>Детализация шума</translation>
+    </message>
+    <message>
+        <source>Noise Seed</source>
+        <translation>Зерно шума</translation>
+    </message>
+    <message>
+        <source>A colored border around the clip's shape (titles, keyed or scaled-down clips), round at any width; optional gradient colors and animated noise on its edge for fire-like looks</source>
+        <translation>Цветная обводка по форме клипа (титры, клипы после кеинга или уменьшенные), круглая при любой ширине; по желанию градиент из нескольких цветов и анимированный шум на краю для эффекта огня</translation>
     </message>
 </context>
 <context>

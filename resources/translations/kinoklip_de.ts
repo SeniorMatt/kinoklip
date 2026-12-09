@@ -7600,10 +7600,6 @@ Danke fürs Zuschauen</translation>
         <translation>Ein Camcorder-Sucher: ein blinkender Aufnahmepunkt, ein laufender Timecode, Anzeigen für Akku, Zoom und Karte, ein Fokusrahmen und Eckmarken</translation>
     </message>
     <message>
-        <source>A colored border around the clip&apos;s shape (titles, keyed or scaled-down clips)</source>
-        <translation>Ein farbiger Rand um die Form des Clips (Titel, gekeyte oder verkleinerte Clips)</translation>
-    </message>
-    <message>
         <source>A drawn lens flare: glow, streaks, a halo ring and ghosts along the lens axis</source>
         <translation>Ein gezeichneter Lens Flare: Glow, Streifen, ein Halo-Ring und Geisterbilder entlang der Linsenachse</translation>
     </message>
@@ -10450,6 +10446,70 @@ Danke fürs Zuschauen</translation>
     <message>
         <source>iChannel%1 Picture</source>
         <translation>Bild für iChannel%1</translation>
+    </message>
+    <message>
+        <source>Color Mode</source>
+        <translation>Farbmodus</translation>
+    </message>
+    <message>
+        <source>Solid</source>
+        <translation>Einfarbig</translation>
+    </message>
+    <message>
+        <source>Gradient</source>
+        <translation>Verlauf</translation>
+    </message>
+    <message>
+        <source>Gradient Direction</source>
+        <translation>Verlaufsrichtung</translation>
+    </message>
+    <message>
+        <source>Across the width</source>
+        <translation>Quer zur Breite</translation>
+    </message>
+    <message>
+        <source>Along the stroke</source>
+        <translation>Entlang der Kontur</translation>
+    </message>
+    <message>
+        <source>Gradient Angle</source>
+        <translation>Verlaufswinkel</translation>
+    </message>
+    <message>
+        <source>Gradient Offset</source>
+        <translation>Verlaufsversatz</translation>
+    </message>
+    <message>
+        <source>Gradient Colors</source>
+        <translation>Verlaufsfarben</translation>
+    </message>
+    <message>
+        <source>Color 4</source>
+        <translation>Farbe 4</translation>
+    </message>
+    <message>
+        <source>Noise Amount</source>
+        <translation>Rauschmenge</translation>
+    </message>
+    <message>
+        <source>Noise Size</source>
+        <translation>Rauschgröße</translation>
+    </message>
+    <message>
+        <source>Noise Speed</source>
+        <translation>Rauschgeschwindigkeit</translation>
+    </message>
+    <message>
+        <source>Noise Detail</source>
+        <translation>Rauschdetail</translation>
+    </message>
+    <message>
+        <source>Noise Seed</source>
+        <translation>Rausch-Startwert</translation>
+    </message>
+    <message>
+        <source>A colored border around the clip's shape (titles, keyed or scaled-down clips), round at any width; optional gradient colors and animated noise on its edge for fire-like looks</source>
+        <translation>Ein farbiger Rand um die Form des Clips (Titel, gekeyte oder verkleinerte Clips), bei jeder Breite rund; optional Verlaufsfarben und animiertes Rauschen am Rand für feuerähnliche Looks</translation>
     </message>
 </context>
 <context>
