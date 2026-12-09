@@ -776,6 +776,18 @@ The program was probably closed by the system because the computer ran out of me
         <source>Remove</source>
         <translation>Видалити</translation>
     </message>
+    <message>
+        <source>3D LUT</source>
+        <translation>3D LUT</translation>
+    </message>
+    <message>
+        <source>This LUT could not be used, so nothing was changed.
+
+%1</source>
+        <translation>Цю LUT не вдалося використати, нічого не змінено.
+
+%1</translation>
+    </message>
 </context>
 <context>
     <name>TimelineRepair</name>

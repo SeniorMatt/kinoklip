@@ -85,6 +85,32 @@ QByteArray cube3d(int n)
     return text;
 }
 
+/// How cameras and grading tools on Windows write a 3D table: a byte order mark, CRLF line ends,
+/// comments, a TITLE and the DOMAIN lines (Discord report on 1.16.1).
+QByteArray cubeCamera(int n)
+{
+    QByteArray text = cube3d(n);
+    text.replace("TITLE \"look\"\n", "");
+    text.replace("\n", " # row\r\n");
+    return "\xEF\xBB\xBF# camera LUT\r\nTITLE \"look\"\r\nDOMAIN_MIN 0.0 0.0 0.0\r\nDOMAIN_MAX 1.0 1.0 1.0\r\n"
+        + text;
+}
+
+/// A 1D shaper (squares the input) in front of a 3D table.
+QByteArray cubeBoth(int n3d)
+{
+    QByteArray text = "LUT_1D_SIZE 5\n";
+    QByteArray shaper;
+    for (int i = 0; i < 5; ++i) {
+        const double v = double(i) / 4;
+        const QByteArray s = QByteArray::number(v * v, 'f', 6);
+        shaper += s + ' ' + s + ' ' + s + '\n';
+    }
+    QByteArray table = cube3d(n3d);
+    table.replace("TITLE \"look\"\n", "");
+    return text + table.left(table.indexOf('\n') + 1) + shaper + table.mid(table.indexOf('\n') + 1);
+}
+
 QByteArray cube1d(int n)
 {
     QByteArray text = "LUT_1D_SIZE " + QByteArray::number(n) + "\n";
@@ -105,7 +131,7 @@ class TestGradeRender : public QObject
     std::unique_ptr<Compositor> m_gpu;
     std::unique_ptr<Compositor> m_cpu;
     QTemporaryDir m_dir;
-    QString m_lut3d, m_lut1d;
+    QString m_lut3d, m_lut1d, m_lutCamera, m_lut65, m_lutBoth;
 
     bool gpuReady() const { return m_gpu && m_gpu->isGpu(); }
 
@@ -523,6 +549,14 @@ class TestGradeRender : public QObject
             out.append({QStringLiteral("lut3d_trilinear"), g});
             g.nodes[0].lutPath = m_lut1d;
             out.append({QStringLiteral("lut1d"), g});
+            // Camera LUT files (Discord, 1.16.1): BOM + CRLF + comments, a 65 point table, a 1D
+            // shaper in front of a 3D table.
+            g.nodes[0].lutPath = m_lutCamera;
+            out.append({QStringLiteral("lut_camera_file"), g});
+            g.nodes[0].lutPath = m_lut65;
+            out.append({QStringLiteral("lut_65_points"), g});
+            g.nodes[0].lutPath = m_lutBoth;
+            out.append({QStringLiteral("lut_1d_and_3d"), g});
         }
         {
             // Serial: a warm node, then a cooling node at half mix; a bypassed node at the end.
@@ -688,8 +722,13 @@ private slots:
         m_cpu->setMediaPaths(media);
         m_lut3d = m_dir.filePath(QStringLiteral("look.cube"));
         m_lut1d = m_dir.filePath(QStringLiteral("curve1d.cube"));
+        m_lutCamera = m_dir.filePath(QStringLiteral("camera.cube"));
+        m_lut65 = m_dir.filePath(QStringLiteral("look65.cube"));
+        m_lutBoth = m_dir.filePath(QStringLiteral("both.cube"));
         for (const auto& [file, text] :
-            {std::pair {m_lut3d, cube3d(9)}, std::pair {m_lut1d, cube1d(32)}}) {
+            {std::pair {m_lut3d, cube3d(9)}, std::pair {m_lut1d, cube1d(32)},
+                std::pair {m_lutCamera, cubeCamera(17)}, std::pair {m_lut65, cube3d(65)},
+                std::pair {m_lutBoth, cubeBoth(9)}}) {
             QFile f(file);
             QVERIFY(f.open(QIODevice::WriteOnly));
             f.write(text);

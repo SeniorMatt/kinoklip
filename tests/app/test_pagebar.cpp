@@ -24,6 +24,7 @@
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTest>
+#include <QTimer>
 #include <QToolButton>
 
 #include <memory>
@@ -156,6 +157,33 @@ private slots:
         f.trigger("view.show_page_navigation"); // on again
         QVERIFY(f.window->pageBar()->isVisible());
         QCOMPARE(f.pageHeight(), pageBefore);
+    }
+
+    // Issue 23: the switcher button in the menu bar shows the whole name of every page. After a
+    // restart on Edit it kept the width of "Edit" and showed "C...g" for Compositing.
+    void switcher_button_fits_every_page_name()
+    {
+        Fixture f;
+        if (!f.window->menuBarSwitcherAvailable())
+            QSKIP("native menu bar");
+        f.window->resize(1366, 768);
+        f.window->show();
+        QVERIFY(QTest::qWaitForWindowExposed(f.window.get()));
+        f.trigger("view.page_edit");
+        f.trigger("view.page_bar_menu");
+        QToolButton* sw = f.switcher();
+        QVERIFY(sw->isVisible());
+        const QFontMetrics metrics(sw->font());
+        for (const char* page : {"view.page_edit", "view.page_compositing", "view.page_cut",
+                 "view.page_color", "view.page_media", "view.page_deliver", "view.page_edit"}) {
+            f.trigger(page);
+            const QString name = f.action(page)->iconText();
+            QCOMPARE(sw->text(), name);
+            // The button is laid out at least as wide as its text needs (its icon and arrow come on top).
+            QTRY_VERIFY2(sw->width() >= metrics.horizontalAdvance(name) + sw->iconSize().width(),
+                qPrintable(QStringLiteral("%1: button %2 px, text %3 px")
+                               .arg(name).arg(sw->width()).arg(metrics.horizontalAdvance(name))));
+        }
     }
 
     void menu_bar_switcher_replaces_the_bar()

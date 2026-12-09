@@ -1469,7 +1469,6 @@ QCoreApplication::translate("kk::CubeLut", "%1 table rows, expected %2");
 QCoreApplication::translate("kk::CubeLut", "%1: %2");
 QCoreApplication::translate("kk::CubeLut", "LUT file not found: %1");
 QCoreApplication::translate("kk::CubeLut", "LUT file too large: %1");
-QCoreApplication::translate("kk::CubeLut", "both a 1D and a 3D size");
 QCoreApplication::translate("kk::CubeLut", "empty domain");
 QCoreApplication::translate("kk::CubeLut", "line %1: expected three numbers");
 QCoreApplication::translate("kk::CubeLut", "line %1: keyword after the table rows");

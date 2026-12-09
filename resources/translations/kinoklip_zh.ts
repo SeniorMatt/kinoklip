@@ -770,6 +770,18 @@ The program was probably closed by the system because the computer ran out of me
         <source>/%1  [%2/%3]</source>
         <translation>/%1  [%2/%3]</translation>
     </message>
+    <message>
+        <source>3D LUT</source>
+        <translation>3D LUT</translation>
+    </message>
+    <message>
+        <source>This LUT could not be used, so nothing was changed.
+
+%1</source>
+        <translation>无法使用此 LUT，未做任何更改。
+
+%1</translation>
+    </message>
 </context>
 <context>
     <name>TimelineRepair</name>

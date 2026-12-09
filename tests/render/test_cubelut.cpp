@@ -1,0 +1,210 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// .cube files as cameras and grading tools write them (Discord report on 1.16.1: a DJI camera LUT
+// did nothing when applied as 3D LUT or on the Color page): byte order marks, CRLF and CR line
+// ends, comments after the numbers, TITLE, DOMAIN_MIN / DOMAIN_MAX, 65 point tables, and a 1D
+// shaper in front of a 3D table. The table must read, evaluate, and change a picture.
+#include "core/Grade.h"
+#include "render/CubeLut.h"
+#include "render/GradeEval.h"
+#include "ui/common/InputLutMenu.h"
+
+#include <QFile>
+#include <QImage>
+#include <QTemporaryDir>
+#include <QTest>
+
+#include <cmath>
+
+using namespace kk;
+using namespace kk::render;
+
+namespace {
+
+/// A 3D look: red and blue swapped, green lifted (so every channel of the answer differs).
+QByteArray body3d(int n, const char* eol = "\n", const char* comment = "")
+{
+    QByteArray text;
+    for (int b = 0; b < n; ++b)
+        for (int g = 0; g < n; ++g)
+            for (int r = 0; r < n; ++r) {
+                const double R = double(r) / (n - 1), G = double(g) / (n - 1), B = double(b) / (n - 1);
+                text += QByteArray::number(B, 'f', 6) + ' ' + QByteArray::number(std::pow(G, 0.7), 'f', 6)
+                    + ' ' + QByteArray::number(R, 'f', 6) + comment + eol;
+            }
+    return text;
+}
+
+QString writeFile(const QTemporaryDir& dir, const QString& name, const QByteArray& data)
+{
+    const QString path = dir.filePath(name);
+    QFile f(path);
+    if (!f.open(QIODevice::WriteOnly))
+        return {};
+    f.write(data);
+    return path;
+}
+
+} // namespace
+
+class TestCubeLut : public QObject
+{
+    Q_OBJECT
+
+    /// The look read from @p text must swap red and blue at (0.8, 0.5, 0.2).
+    void expectLook(const QByteArray& text, const char* what)
+    {
+        CubeLut lut;
+        QString error;
+        QVERIFY2(lut.parse(text, &error), qPrintable(QStringLiteral("%1: %2").arg(QLatin1String(what), error)));
+        QVERIFY2(lut.is3d(), what);
+        float rgb[3] = {0.8f, 0.5f, 0.2f};
+        lut.applyTetrahedral(rgb);
+        QVERIFY2(std::abs(rgb[0] - 0.2f) < 0.02f, what);
+        QVERIFY2(std::abs(rgb[1] - std::pow(0.5f, 0.7f)) < 0.03f, what);
+        QVERIFY2(std::abs(rgb[2] - 0.8f) < 0.02f, what);
+    }
+
+private slots:
+    void plainFile()
+    {
+        expectLook("TITLE \"DJI D-Log M to Rec.709\"\nLUT_3D_SIZE 17\nDOMAIN_MIN 0.0 0.0 0.0\n"
+                   "DOMAIN_MAX 1.0 1.0 1.0\n"
+                + body3d(17),
+            "plain");
+        CubeLut lut;
+        QVERIFY(lut.parse("TITLE \"x y\"\nLUT_3D_SIZE 2\n" + body3d(2), nullptr));
+        QCOMPARE(lut.title(), QStringLiteral("x y"));
+    }
+
+    void windowsLineEnds()
+    {
+        expectLook("# made on Windows\r\nTITLE \"look\"\r\nLUT_3D_SIZE 17\r\nDOMAIN_MIN 0 0 0\r\n"
+                   "DOMAIN_MAX 1 1 1\r\n"
+                + body3d(17, "\r\n"),
+            "CRLF");
+        expectLook("TITLE look\rLUT_3D_SIZE 17\r" + body3d(17, "\r"), "CR only");
+    }
+
+    void byteOrderMarks()
+    {
+        const QByteArray text = "TITLE \"look\"\nLUT_3D_SIZE 17\n" + body3d(17);
+        expectLook("\xEF\xBB\xBF" + text, "UTF-8 BOM");
+        // UTF-16 with a BOM (some Windows tools)
+        QByteArray wide("\xFF\xFE", 2);
+        for (const char c : text) {
+            wide.append(c);
+            wide.append('\0');
+        }
+        expectLook(wide, "UTF-16 LE");
+    }
+
+    void commentsAndKeywords()
+    {
+        expectLook("# DJI Osmo Pocket 4P\n# D-Log M to Rec.709\nTITLE \"look\" # name\nLUT_3D_SIZE 17 # points\n"
+                   "LUT_3D_INPUT_RANGE 0.0 1.0\nLUT_IN_VIDEO_RANGE\n\n"
+                + body3d(17, "\n", "   # row comment"),
+            "comments");
+        expectLook("lut_3d_size 17\n" + body3d(17), "lower case keyword");
+        expectLook("LUT_3D_SIZE\t17\n" + body3d(17), "tab");
+    }
+
+    void table65AndDomain()
+    {
+        expectLook("LUT_3D_SIZE 65\n" + body3d(65), "65 points");
+        // A table over another domain: DOMAIN 0..2 maps the input 1.6 / 1.0 / 0.4 to the look.
+        QByteArray text = "LUT_3D_SIZE 17\nDOMAIN_MIN 0 0 0\nDOMAIN_MAX 2 2 2\n" + body3d(17);
+        CubeLut lut;
+        QString error;
+        QVERIFY2(lut.parse(text, &error), qPrintable(error));
+        float rgb[3] = {1.6f, 1.0f, 0.4f};
+        lut.applyTetrahedral(rgb);
+        QVERIFY(std::abs(rgb[0] - 0.2f) < 0.02f && std::abs(rgb[2] - 0.8f) < 0.02f);
+        // One number for the domain of all channels.
+        QVERIFY(lut.parse("LUT_3D_SIZE 2\nDOMAIN_MIN 0\nDOMAIN_MAX 1\n" + body3d(2), &error));
+    }
+
+    void oneDimensionalAndBoth()
+    {
+        QByteArray one = "LUT_1D_SIZE 4\n0 0 0\n0.2 0.2 0.2\n0.6 0.6 0.6\n1 1 1\n";
+        CubeLut lut;
+        QString error;
+        QVERIFY2(lut.parse(one, &error), qPrintable(error));
+        QVERIFY(!lut.is3d());
+        float rgb[3] = {0.5f, 0.5f, 0.5f};
+        lut.apply(rgb);
+        QVERIFY(std::abs(rgb[0] - 0.4f) < 0.01f);
+        // A 1D shaper (here: squares the input) in front of a 3D table that swaps red and blue.
+        QByteArray both = "LUT_1D_SIZE 5\nLUT_3D_SIZE 17\n";
+        for (int i = 0; i < 5; ++i) {
+            const double v = double(i) / 4;
+            const QByteArray s = QByteArray::number(v * v, 'f', 6);
+            both += s + ' ' + s + ' ' + s + '\n';
+        }
+        both += body3d(17);
+        QVERIFY2(lut.parse(both, &error), qPrintable(error));
+        QVERIFY(lut.is3d());
+        float c[3] = {0.8f, 0.8f, 0.4f};
+        lut.applyTetrahedral(c);
+        // shaped input (0.64, 0.64, 0.16) through the swap: red <- blue, blue <- red
+        QVERIFY2(std::abs(c[0] - 0.16f) < 0.03f, qPrintable(QString::number(c[0])));
+        QVERIFY2(std::abs(c[2] - 0.64f) < 0.03f, qPrintable(QString::number(c[2])));
+    }
+
+    void brokenFilesAreRefusedWithAReason()
+    {
+        CubeLut lut;
+        QString error;
+        QVERIFY(!lut.parse("LUT_3D_SIZE 2\n0 0 0\n", &error));
+        QVERIFY(error.contains(QStringLiteral("rows")));
+        QVERIFY(!lut.parse("0 0 0\n", &error));
+        QVERIFY(!lut.parse("LUT_3D_SIZE 2\n" + body3d(2) + "0 0 0\n", &error));
+        QVERIFY(!lut.parse("LUT_3D_SIZE 2\nabc def ghi\n", &error));
+        QVERIFY(!lut.parse("", &error));
+    }
+
+    void anUnreadableLutIsReportedNotSkippedSilently()
+    {
+        // The menus ask inputlut::check() before they apply a LUT (with a null parent it only answers).
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QString good = writeFile(dir, QStringLiteral("good.cube"), "LUT_3D_SIZE 2\n" + body3d(2));
+        const QString broken = writeFile(dir, QStringLiteral("broken.cube"), "LUT_3D_SIZE 3\n0 0 0\n");
+        QVERIFY(inputlut::check(QString(), nullptr));
+        QVERIFY(inputlut::check(good, nullptr));
+        QVERIFY(!inputlut::check(broken, nullptr));
+        QVERIFY(!inputlut::check(dir.filePath(QStringLiteral("missing.cube")), nullptr));
+    }
+
+    void everyVariantChangesAPicture()
+    {
+        // The whole way a file takes: loadCubeLut() of a file, a Color node LUT and the input LUT
+        // of a clip, on the pixels (the GPU twin is in test_graderender).
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QByteArray text = "TITLE \"look\"\nLUT_3D_SIZE 17\nDOMAIN_MIN 0.0 0.0 0.0\nDOMAIN_MAX 1.0 1.0 1.0\n" + body3d(17);
+        const QHash<QString, QByteArray> files {{"plain.cube", text},
+            {"bom.cube", "\xEF\xBB\xBF" + text}, {"crlf.cube", QByteArray(text).replace("\n", "\r\n")}};
+        for (auto it = files.cbegin(); it != files.cend(); ++it) {
+            const QString path = writeFile(dir, it.key(), it.value());
+            QString error;
+            QVERIFY2(loadCubeLut(path, &error), qPrintable(it.key() + ": " + error));
+            QImage image(8, 8, QImage::Format_ARGB32_Premultiplied);
+            image.fill(QColor(204, 128, 51)); // the colour of the look test above
+            ClipAttributes attributes;
+            attributes.inputLut = path;
+            QImage viaInput = image;
+            applyInputLut(attributes, viaInput);
+            QVERIFY2(viaInput.pixelColor(3, 3).red() < 90, qPrintable(it.key() + " input LUT"));
+            QVERIFY2(viaInput.pixelColor(3, 3).blue() > 180, qPrintable(it.key() + " input LUT"));
+            ClipGrade grade;
+            const quint64 node = gradeops::initialize(grade);
+            grade.node(node)->lutPath = path;
+            QImage viaNode = image;
+            applyGrade(grade, 0, viaNode);
+            QVERIFY2(viaNode.pixelColor(3, 3).red() < 90, qPrintable(it.key() + " node LUT"));
+        }
+    }
+};
+
+QTEST_MAIN(TestCubeLut)
+#include "test_cubelut.moc"

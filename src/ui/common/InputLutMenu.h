@@ -14,6 +14,11 @@ class QWidget;
 
 namespace kk::inputlut {
 
+/// True if the .cube file @p path can be read. Otherwise tells the person why in a message box
+/// (a LUT that cannot be read used to be skipped silently: the picture simply did not change) and
+/// returns false; an empty path (None) is always fine. Never shows a box when @p parent is null.
+bool check(const QString& path, QWidget* parent);
+
 /// Fills @p menu: "None" (checked when @p current is empty), the library (the entry of
 /// @p current checked; a file outside the library gets its own checked entry) and "Browse…".
 /// @p pick gets the chosen path (empty = None) when the user picks an entry.

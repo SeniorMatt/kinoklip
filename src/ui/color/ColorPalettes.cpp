@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // ColorPalettes — Qualifier, Windows, LUTs and Key palettes.
 #include "ui/color/ColorPalettes.h"
+#include "ui/common/InputLutMenu.h"
 
 #include "core/GradeMath.h"
 #include "ui/color/ColorFrameSource.h"
@@ -1161,7 +1162,7 @@ LutBrowser::LutBrowser(ColorSession* session, QWidget* parent)
     connect(loadFile, &QToolButton::clicked, this, [this] {
         const QString file = QFileDialog::getOpenFileName(
             this, tr("Load LUT"), defaultFolder(), tr("LUT files (*.cube)"));
-        if (!file.isEmpty() && m_session)
+        if (!file.isEmpty() && m_session && inputlut::check(file, this))
             m_session->setLut(0, file);
     });
     connect(refreshButton, &QToolButton::clicked, this, &LutBrowser::rescan);
@@ -1258,7 +1259,7 @@ void LutBrowser::applyFilter()
 void LutBrowser::applyItem(QTreeWidgetItem* item)
 {
     const QString path = item ? item->data(0, Qt::UserRole).toString() : QString();
-    if (!path.isEmpty() && m_session)
+    if (!path.isEmpty() && m_session && inputlut::check(path, this))
         m_session->setLut(0, path);
 }
 

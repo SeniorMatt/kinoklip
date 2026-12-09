@@ -773,6 +773,18 @@ Das Programm wurde wahrscheinlich vom System beendet, weil der Arbeitsspeicher d
         <source>Remove</source>
         <translation>Entfernen</translation>
     </message>
+    <message>
+        <source>3D LUT</source>
+        <translation>3D-LUT</translation>
+    </message>
+    <message>
+        <source>This LUT could not be used, so nothing was changed.
+
+%1</source>
+        <translation>Diese LUT konnte nicht verwendet werden, es wurde nichts geändert.
+
+%1</translation>
+    </message>
 </context>
 <context>
     <name>TimelineRepair</name>
