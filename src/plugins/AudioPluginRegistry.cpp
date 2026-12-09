@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // AudioPluginRegistry — see AudioPluginRegistry.h.
 #include "core/AppDir.h"
+#include "plugins/ProbeFailure.h"
 #include "plugins/AudioPluginRegistry.h"
 #include "core/StartupTrace.h"
 #include "core/HelperProcess.h"
@@ -381,6 +382,8 @@ void AudioPluginRegistry::loadCache()
         b.stampMtime = o[QLatin1String("mtime")].toVariant().toLongLong();
         b.bad = o[QLatin1String("bad")].toBool();
         b.reason = o[QLatin1String("reason")].toString();
+        if (b.bad && isTransientProbeFailure(b.reason))
+            continue; // a cache of 1.16.0 / 1.16.1 remembered "probe program missing" as a bad plugin
         b.probed = QDateTime::fromString(o[QLatin1String("probed")].toString(), Qt::ISODate);
         b.info = audioplug::BundleInfo::fromJson(o[QLatin1String("info")].toObject());
         if (!b.path.isEmpty())
@@ -394,7 +397,7 @@ void AudioPluginRegistry::saveCache() const
         return;
     QJsonArray arr;
     for (const AudioBundleEntry& b : m_bundles) {
-        if (b.probing)
+        if (b.probing || (b.bad && isTransientProbeFailure(b.reason)))
             continue;
         QJsonObject o;
         o[QLatin1String("path")] = b.path;
