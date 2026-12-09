@@ -7,10 +7,15 @@
 #include "ui/color/ColorNodeOps.h"
 #include "ui/color/ColorSession.h"
 #include "ui/common/ActionRegistry.h"
+#include "ui/common/DragMime.h"
 #include "ui/common/UiFonts.h"
 
 #include <QAction>
 #include <QContextMenuEvent>
+#include <QDragEnterEvent>
+#include <QDragMoveEvent>
+#include <QDropEvent>
+#include <QMimeData>
 #include <QInputDialog>
 #include <QKeyEvent>
 #include <QMenu>
@@ -66,6 +71,7 @@ ColorNodeEditor::ColorNodeEditor(ColorSession* session, ActionRegistry* actions,
     setObjectName(QStringLiteral("ColorNodeEditor"));
     new ColorNodeOps(this, session, actions); // the keys of Vim mode (spec 83)
     setMouseTracking(true);
+    setAcceptDrops(true);
     setFocusPolicy(Qt::ClickFocus);
     setMinimumSize(160, 120);
     if (m_session) {
@@ -476,6 +482,8 @@ void ColorNodeEditor::paintTile(
             marks << tr("W", "window marker");
         if (!n.lutPath.isEmpty())
             marks << tr("LUT");
+        if (!n.effects.isEmpty())
+            marks << tr("FX", "video effects marker");
         if (!marks.isEmpty())
             p.drawText(label, Qt::AlignRight | Qt::AlignVCenter, marks.join(QLatin1Char(' ')));
         const QRectF thumb = QRectF(r.left() + 6 * m_zoom, r.top() + kLabelHeight * m_zoom,
@@ -1158,6 +1166,52 @@ void ColorNodeEditor::contextMenuEvent(QContextMenuEvent* event)
     QMenu* menu = buildContextMenu(event->pos(), this);
     menu->setAttribute(Qt::WA_DeleteOnClose);
     menu->popup(event->globalPos());
+}
+
+namespace {
+/// True if @p mimeData carries an effect of the library and @p pos (widget) is over a node
+/// that can take it.
+bool dropsOnNode(const ColorNodeEditor& editor, const QMimeData* mimeData, QPointF pos,
+    const ColorSession* session, quint64* node)
+{
+    if (!mimeData || !mimeData->hasFormat(QLatin1String(mime::Effect)))
+        return false;
+    const ColorNodeEditor::Hit hit = editor.hitTest(pos);
+    if (hit.kind != ColorNodeEditor::Hit::Kind::Tile)
+        return false;
+    const GradeNode* n = session ? session->grade().node(hit.node) : nullptr;
+    if (!n || n->isMixer())
+        return false;
+    *node = n->id;
+    return true;
+}
+} // namespace
+
+void ColorNodeEditor::dragEnterEvent(QDragEnterEvent* event)
+{
+    if (event->mimeData()->hasFormat(QLatin1String(mime::Effect)))
+        event->acceptProposedAction();
+}
+
+void ColorNodeEditor::dragMoveEvent(QDragMoveEvent* event)
+{
+    quint64 node = 0;
+    if (dropsOnNode(*this, event->mimeData(), event->position(), m_session, &node))
+        event->acceptProposedAction();
+    else
+        event->ignore();
+}
+
+void ColorNodeEditor::dropEvent(QDropEvent* event)
+{
+    quint64 node = 0;
+    if (!dropsOnNode(*this, event->mimeData(), event->position(), m_session, &node))
+        return;
+    const QString type = QString::fromUtf8(event->mimeData()->data(QLatin1String(mime::Effect)));
+    if (m_session->addEffect(node, type)) {
+        event->acceptProposedAction();
+        setFocus();
+    }
 }
 
 } // namespace kk

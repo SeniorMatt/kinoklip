@@ -394,6 +394,7 @@ void NodeRegistry::registerEffectNode(const EffectDescriptor& e)
     NodeDescriptor d = node(effectNodeType(e.id), e.name, shortNameOf(e.name), nameBaseOf(e.name),
         NodeCategory::Effect, e.description);
     d.group = e.group;
+    d.subgroup = e.subgroup;
     d.effectId = e.id;
     d.inputs = {inputPort(), maskPort()};
     d.mainInput = nodeports::Input;
@@ -518,6 +519,7 @@ NodeRegistry::NodeRegistry()
         NodeDescriptor d = node(nodetypes::MediaIn, tr("MediaIn"), QStringLiteral("MI"),
             QStringLiteral("MediaIn"), C::InputOutput,
             tr("The clip's picture (or another media pool item) at the composition's frame"));
+        d.inputs = {maskPort()}; // Fusion: every tool has an Effect Mask; a wired mask cuts the picture out
         add(d);
     }
     {
@@ -559,6 +561,7 @@ NodeRegistry::NodeRegistry()
             tip(boolean(k::Loop, tr("Loop"), false),
                 tr("Plays the clip again and again, with its held frames, instead of showing nothing after the end")),
             tip(boolean(k::Reverse, tr("Reverse"), false), tr("Plays the clip backwards"))};
+        d.inputs = {maskPort()};
         add(d);
     }
     {
@@ -1067,14 +1070,15 @@ NodeRegistry::NodeRegistry()
             tr("Follows a point in the picture; the input moves with it (Match Move) or is "
                "held steady (Stabilize)"));
         d.inputs = {inputPort(),
-            port(nodeports::Source, tr("Tracking Source"), PortKind::Image, false, true)};
+            port(nodeports::Source, tr("Tracking Source"), PortKind::Image, false, true),
+            maskPort()};
         d.mainInput = nodeports::Input;
         d.params = centre();
         d.params += {number(nodekeys::PatternSize, tr("Pattern Size"), 8, 400, 48, 1, kPx),
             number(nodekeys::SearchSize, tr("Search Size"), 16, 1600, 160, 1, kPx),
             choice(nodekeys::TrackMode, tr("Output"),
-                {trackmodes::MatchMove, trackmodes::Stabilize}, {tr("Match Move"), tr("Stabilize")},
-                trackmodes::MatchMove),
+                {trackmodes::None, trackmodes::MatchMove, trackmodes::Stabilize},
+                {tr("None"), tr("Match Move"), tr("Stabilize")}, trackmodes::None),
             integer(nodekeys::RefFrame, tr("Reference Frame"), 0, 1000000, 0),
             integer(nodekeys::Patterns, tr("Patterns"), 1, nodekeys::kMaxPatterns, 1),
             integer(nodekeys::ActivePattern, tr("Active Pattern"), 1, nodekeys::kMaxPatterns, 1),
@@ -1109,7 +1113,8 @@ NodeRegistry::NodeRegistry()
                "or moves with it (Unsteady) or is held steady (Steady)"));
         d.inputs = {inputPort(),
             port(nodeports::Source, tr("Tracking Source"), PortKind::Image, false, true),
-            port(nodeports::TrackMask, tr("Track Mask"), PortKind::Mask, false, true)};
+            port(nodeports::TrackMask, tr("Track Mask"), PortKind::Mask, false, true),
+            maskPort()};
         d.mainInput = nodeports::Input;
         // Default region: the middle half of the frame. Corner order: top-left, top-right,
         // bottom-right, bottom-left (names of the Inspector rows).
@@ -1758,6 +1763,7 @@ NodeRegistry::NodeRegistry()
         NodeDescriptor d = node(effectNodeType(e->id), e->name, shortNameOf(e->name),
             nameBaseOf(e->name), C::Effect, e->description);
         d.group = e->group;
+        d.subgroup = e->subgroup;
         d.effectId = e->id;
         d.inputs = {inputPort(), maskPort()};
         d.mainInput = nodeports::Input;

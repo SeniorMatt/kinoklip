@@ -411,6 +411,14 @@ QJsonObject gradeToJson(const ClipGrade& grade)
                     {QLatin1String("enabled"), n.magic.enabled},
                     {QLatin1String("invert"), n.magic.invert},
                     {QLatin1String("softness"), n.magic.softness}};
+        if (!n.effects.isEmpty()) {
+            QJsonArray effects;
+            for (const EffectInstance& fx : n.effects)
+                effects.append(QJsonObject {{QLatin1String("id"), qint64(fx.id)},
+                    {QLatin1String("type"), fx.type}, {QLatin1String("enabled"), fx.enabled},
+                    {QLatin1String("params"), paramSetToJson(fx.params)}});
+            o[QLatin1String("effects")] = effects;
+        }
         if (!n.lutPath.isEmpty())
             o[QLatin1String("lut")] = n.lutPath;
         if (n.lutInterpolation == LutInterpolation::Trilinear)
@@ -459,6 +467,16 @@ ClipGrade gradeFromJson(const QJsonObject& json)
             n.magic.enabled = m.value(QLatin1String("enabled")).toBool(true);
             n.magic.invert = m.value(QLatin1String("invert")).toBool(false);
             n.magic.softness = std::clamp(m.value(QLatin1String("softness")).toDouble(0.0), 0.0, 100.0);
+        }
+        for (const QJsonValue& e : o.value(QLatin1String("effects")).toArray()) {
+            const QJsonObject fo = e.toObject();
+            EffectInstance fx;
+            fx.id = quint64(fo.value(QLatin1String("id")).toInteger());
+            fx.type = fo.value(QLatin1String("type")).toString();
+            fx.enabled = fo.value(QLatin1String("enabled")).toBool(true);
+            fx.params = paramSetFromJson(fo.value(QLatin1String("params")).toObject());
+            if (!fx.type.isEmpty())
+                n.effects.append(fx);
         }
         n.lutPath = o.value(QLatin1String("lut")).toString();
         n.lutInterpolation

@@ -119,6 +119,9 @@ struct EffectDescriptor
     /// Effects library folder of a video effect (one of effectgroups::, e.g. "key"); empty =
     /// directly in its category section.
     QString group;
+    /// A finer folder inside @p group, as the plugin itself names it (the OpenFX plugin group
+    /// "Filter", "Color", ...); empty for built-ins. The Compositing page's menus use it.
+    QString subgroup;
     QVector<ParamDescriptor> params;
     /// Id of the plugin (plugins/PluginRegistry.h) that provides the entry; empty for built-ins.
     QString plugin;

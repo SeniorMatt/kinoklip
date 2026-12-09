@@ -671,6 +671,18 @@ public:
                     "font: the font the desktop is set to. The change applies at once; text "
                     "drawn into titles and exports is not affected."));
 
+        // Issue 33: the text alone larger or smaller, without scaling the whole window.
+        m_fontSize = new QComboBox;
+        m_fontSize->setObjectName(QStringLiteral("InterfaceFontSize"));
+        for (const int percent : {80, 90, 100, 110, 125, 150})
+            m_fontSize->addItem(QStringLiteral("%1%").arg(percent), percent / 100.0);
+        m_fontSize->setCurrentIndex(std::max(
+            0, m_fontSize->findData(std::round(uifonts::sizeFactor() * 100) / 100.0)));
+        m_fontSize->setToolTip(tr("The size of the text in menus, panels, the timeline and the "
+                                  "timecodes, without changing the rest of the window (use "
+                                  "Interface scale for that). A change applies at once."));
+        form->addRow(tr("Interface font size"), m_fontSize);
+
         // v2.2: small tweens of timeline edits (src/ui/common/UiAnimation.h).
         m_animate = new QCheckBox(tr("Animate timeline edits"));
         m_animate->setObjectName(QStringLiteral("AnimateTimelineEdits"));
@@ -736,6 +748,7 @@ public:
         menulayout::setLayout(menulayout::layoutFromId(m_menuLayout->currentData().toString()));
         if (m_interfaceFont->currentData().toString() != uifonts::choiceId(uifonts::choice()))
             uifonts::setChoice(uifonts::choiceFromId(m_interfaceFont->currentData().toString()));
+        uifonts::setSizeFactor(m_fontSize->currentData().toDouble());
         prefs::setAnimationsEnabled(m_animate->isChecked());
         prefs::setAnimationSpeed(m_speed->value() * kSpeedStep);
         prefs::setRenderNotificationsEnabled(m_renderNotify->isChecked());
@@ -750,6 +763,7 @@ private:
     QComboBox* m_language = nullptr;
     QComboBox* m_menuLayout = nullptr;
     QComboBox* m_interfaceFont = nullptr;
+    QComboBox* m_fontSize = nullptr;
     QCheckBox* m_animate = nullptr;
     QSlider* m_speed = nullptr;
     QCheckBox* m_renderNotify = nullptr;
@@ -1322,7 +1336,8 @@ QString hwAccelDisplayName(prefs::HwAccel mode)
 
 QStringList uiScaleFactors()
 {
-    return {QStringLiteral("1"), QStringLiteral("1.25"), QStringLiteral("1.5"),
+    return {QStringLiteral("0.75"), QStringLiteral("0.9"), QStringLiteral("1"),
+        QStringLiteral("1.25"), QStringLiteral("1.5"),
         QStringLiteral("1.75"), QStringLiteral("2")};
 }
 

@@ -3752,6 +3752,10 @@ Probablemente el sistema cerró el programa porque el equipo se quedó sin memor
         <source>Color page: shows the LUTs palette, the browser of look-up tables, in the palette area.</source>
         <translation>Página Color: muestra la paleta LUTs, el explorador de tablas de consulta, en el área de paletas.</translation>
     </message>
+    <message>
+        <source>Reads a layout preset from a .kklayout file (made with Export Layout Preset, perhaps on another computer) and keeps it under its own name; choose it in Load Layout Preset.</source>
+        <translation>Lee un preajuste de diseño de un archivo .kklayout (creado con Exportar preajuste de diseño, quizá en otro ordenador) y lo guarda con su propio nombre; elígelo en Cargar preajuste de diseño.</translation>
+    </message>
 </context>
 <context>
     <name>kk::ActionRegistry</name>
@@ -11666,6 +11670,11 @@ Gracias por ver</translation>
         <source>Fit to View</source>
         <translation>Ajustar a la vista</translation>
     </message>
+    <message>
+        <source>FX</source>
+        <comment>video effects marker</comment>
+        <translation>FX</translation>
+    </message>
 </context>
 <context>
     <name>kk::ColorPage</name>
@@ -11953,6 +11962,18 @@ Gracias por ver</translation>
         <source>The keyframes of the grade&apos;s nodes and of the Sizing values; Static keys hold, Dynamic keys change smoothly to the next one.</source>
         <translation>Los fotogramas clave de los nodos de la corrección y de los valores de tamaño; los estáticos mantienen el valor, los dinámicos cambian gradualmente hasta el siguiente.</translation>
     </message>
+    <message>
+        <source>Effects</source>
+        <translation>Efectos</translation>
+    </message>
+    <message>
+        <source>Video effects and OpenFX plugins for the current node; its windows and qualifier limit them. Double-click one or drag it onto a node.</source>
+        <translation>Efectos de vídeo y plugins OpenFX para el nodo actual; sus ventanas y su calificador los limitan. Haz doble clic en uno o arrástralo a un nodo.</translation>
+    </message>
+    <message>
+        <source>Remove Effects</source>
+        <translation>Quitar efectos</translation>
+    </message>
 </context>
 <context>
     <name>kk::ColorPickOverlay</name>
@@ -12181,6 +12202,10 @@ Gracias por ver</translation>
     <message>
         <source>Reset Sizing</source>
         <translation>Restablecer tamaño</translation>
+    </message>
+    <message>
+        <source>Add %1</source>
+        <translation>Añadir %1</translation>
     </message>
 </context>
 <context>
@@ -21561,6 +21586,14 @@ Arrastrar una desde la biblioteca de efectos al clip, o añadir una aquí.</tran
         <source>Notifications</source>
         <translation>Notificaciones</translation>
     </message>
+    <message>
+        <source>The size of the text in menus, panels, the timeline and the timecodes, without changing the rest of the window (use Interface scale for that). A change applies at once.</source>
+        <translation>El tamaño del texto en menús, paneles, la línea de tiempo y los códigos de tiempo, sin cambiar el resto de la ventana (para eso está la escala de la interfaz). Un cambio se aplica al instante.</translation>
+    </message>
+    <message>
+        <source>Interface font size</source>
+        <translation>Tamaño de fuente de la interfaz</translation>
+    </message>
 </context>
 <context>
     <name>kk::KeyPanel</name>
@@ -22633,6 +22666,38 @@ También se puede hacer doble clic en el encabezado o arrastrarlo fuera del pane
     <message>
         <source>No Layout Presets</source>
         <translation>Sin preajustes de diseño</translation>
+    </message>
+    <message>
+        <source>Lists the saved layouts; choosing one writes it to a .kklayout file you can share or copy to another computer.</source>
+        <translation>Muestra los diseños guardados; al elegir uno se escribe en un archivo .kklayout que puedes compartir o copiar a otro ordenador.</translation>
+    </message>
+    <message>
+        <source>There is no layout preset named “%1”.</source>
+        <translation>No hay ningún preajuste de diseño llamado «%1».</translation>
+    </message>
+    <message>
+        <source>The file could not be written: %1</source>
+        <translation>No se pudo escribir el archivo: %1</translation>
+    </message>
+    <message>
+        <source>The file could not be read: %1</source>
+        <translation>No se pudo leer el archivo: %1</translation>
+    </message>
+    <message>
+        <source>Export Layout Preset</source>
+        <translation>Exportar preajuste de diseño</translation>
+    </message>
+    <message>
+        <source>Layout presets (*.%1)</source>
+        <translation>Preajustes de diseño (*.%1)</translation>
+    </message>
+    <message>
+        <source>Import Layout Preset</source>
+        <translation>Importar preajuste de diseño</translation>
+    </message>
+    <message>
+        <source>Layout preset “%1” imported; choose it in Load Layout Preset.</source>
+        <translation>Preajuste de diseño «%1» importado; elígelo en Cargar preajuste de diseño.</translation>
     </message>
 </context>
 <context>
@@ -25503,6 +25568,14 @@ Importar archivos con %1 o soltarlos aquí.</translation>
     <message>
         <source>Switcher in the Menu Bar</source>
         <translation>Selector en la barra de menús</translation>
+    </message>
+    <message>
+        <source>Export Layout Preset</source>
+        <translation>Exportar preajuste de diseño</translation>
+    </message>
+    <message>
+        <source>Import Layout Preset…</source>
+        <translation>Importar preajuste de diseño…</translation>
     </message>
 </context>
 <context>
@@ -35655,6 +35728,14 @@ Reiniciar Kinoklip para aplicarlos.</translation>
         <source>LUTs</source>
         <translation>LUTs</translation>
     </message>
+    <message>
+        <source>&amp;Export Layout Preset</source>
+        <translation>&amp;Exportar preajuste de diseño</translation>
+    </message>
+    <message>
+        <source>&amp;Import Layout Preset…</source>
+        <translation>&amp;Importar preajuste de diseño…</translation>
+    </message>
 </context>
 <context>
     <name>kk::StoragePage</name>
@@ -40795,7 +40876,131 @@ Los clips, marcadores y efectos se mantienen en el mismo momento y los fotograma
     </message>
 </context>
 <context>
+    <name>kk::ColorEffectsPanel</name>
+    <message>
+        <source>Search effects</source>
+        <translation>Buscar efectos</translation>
+    </message>
+    <message>
+        <source>Video effects and OpenFX plugins. Double-click one, or drag it onto a node, to put it on that node; the node's windows and qualifier limit it.</source>
+        <translation>Efectos de vídeo y plugins OpenFX. Haz doble clic en uno, o arrástralo a un nodo, para ponerlo en ese nodo; las ventanas y el calificador del nodo lo limitan.</translation>
+    </message>
+    <message>
+        <source>Add to Node</source>
+        <translation>Añadir al nodo</translation>
+    </message>
+    <message>
+        <source>Put the selected effect on the selected node</source>
+        <translation>Pone el efecto seleccionado en el nodo seleccionado</translation>
+    </message>
+    <message>
+        <source>Select a node to give it effects.</source>
+        <translation>Selecciona un nodo para darle efectos.</translation>
+    </message>
+    <message>
+        <source>No effects on this node.</source>
+        <translation>Este nodo no tiene efectos.</translation>
+    </message>
+    <message>
+        <source>Effects on node %1</source>
+        <translation>Efectos del nodo %1</translation>
+    </message>
+    <message>
+        <source>Enable Effect</source>
+        <translation>Activar efecto</translation>
+    </message>
+    <message>
+        <source>Disable Effect</source>
+        <translation>Desactivar efecto</translation>
+    </message>
+    <message>
+        <source>Move up</source>
+        <translation>Subir</translation>
+    </message>
+    <message>
+        <source>Move down</source>
+        <translation>Bajar</translation>
+    </message>
+    <message>
+        <source>Remove effect</source>
+        <translation>Quitar efecto</translation>
+    </message>
+    <message>
+        <source>Move Effect</source>
+        <translation>Mover efecto</translation>
+    </message>
+    <message>
+        <source>Remove Effect</source>
+        <translation>Quitar efecto</translation>
+    </message>
+    <message>
+        <source>Edit Effect</source>
+        <translation>Editar efecto</translation>
+    </message>
+</context>
+<context>
+    <name>kk::FontPicker</name>
+    <message>
+        <source>Click to search the installed fonts</source>
+        <translation>Haz clic para buscar entre las fuentes instaladas</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>Predeterminado</translation>
+    </message>
+</context>
+<context>
+    <name>kk::FontPickerPopup</name>
+    <message>
+        <source>Search fonts</source>
+        <translation>Buscar fuentes</translation>
+    </message>
+</context>
+<context>
+    <name>kk::layoutpreset</name>
+    <message>
+        <source>The file is too large for a layout preset.</source>
+        <translation>El archivo es demasiado grande para un preajuste de diseño.</translation>
+    </message>
+    <message>
+        <source>This is not a layout preset file.</source>
+        <translation>Este no es un archivo de preajuste de diseño.</translation>
+    </message>
+    <message>
+        <source>This layout preset was saved by a newer version of Kinoklip.</source>
+        <translation>Este preajuste de diseño lo guardó una versión más reciente de Kinoklip.</translation>
+    </message>
+    <message>
+        <source>The layout preset has no usable name.</source>
+        <translation>El preajuste de diseño no tiene un nombre válido.</translation>
+    </message>
+    <message>
+        <source>The layout preset holds too many values.</source>
+        <translation>El preajuste de diseño contiene demasiados valores.</translation>
+    </message>
+    <message>
+        <source>The layout preset holds a value this version does not know.</source>
+        <translation>El preajuste de diseño contiene un valor que esta versión no conoce.</translation>
+    </message>
+</context>
+<context>
     <name>kk::MotionEffectsPanel</name>
+    <message>
+        <source>Better</source>
+        <translation>Mejor</translation>
+    </message>
+    <message>
+        <source>Faster</source>
+        <translation>Más rápido</translation>
+    </message>
+    <message>
+        <source>Frames</source>
+        <translation>Fotogramas</translation>
+    </message>
+    <message>
+        <source>Temporal Noise Reduction</source>
+        <translation>Reducción de ruido temporal</translation>
+    </message>
     <message>
         <source>Reset Motion Effects</source>
         <translation>Restablecer efectos de movimiento</translation>
@@ -40825,28 +41030,12 @@ Los clips, marcadores y efectos se mantienen en el mismo momento y los fotograma
         <translation>Umbral</translation>
     </message>
     <message>
-        <source>Better</source>
-        <translation>Mejor</translation>
-    </message>
-    <message>
-        <source>Faster</source>
-        <translation>Más rápido</translation>
-    </message>
-    <message>
         <source>Mode</source>
         <translation>Modo</translation>
     </message>
     <message>
-        <source>Frames</source>
-        <translation>Fotogramas</translation>
-    </message>
-    <message>
         <source>Spatial Noise Reduction</source>
         <translation>Reducción de ruido espacial</translation>
-    </message>
-    <message>
-        <source>Temporal Noise Reduction</source>
-        <translation>Reducción de ruido temporal</translation>
     </message>
 </context>
 <context>

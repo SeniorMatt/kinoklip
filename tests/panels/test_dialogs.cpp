@@ -10,6 +10,7 @@
 #include "ui/common/SettingsPages.h"
 #include "ui/dialogs/KeyboardCustomizationDialog.h"
 #include "core/Translations.h"
+#include "ui/common/UiFonts.h"
 #include "ui/dialogs/PreferencesDialog.h"
 #include "ui/dialogs/ProjectSettingsDialog.h"
 
@@ -391,6 +392,27 @@ private slots:
             QStringLiteral("de"));
         // The explanations are hover text, not notes under the rows.
         QVERIFY(!dialog.findChild<QComboBox*>(QStringLiteral("MenuLayout"))->toolTip().isEmpty());
+        QSettings().clear();
+    }
+
+    // Issue 33: interface scale reaches 75 % and 90 %, and the text size has its own box.
+    void preferencesScaleAndFontSizeOptions()
+    {
+        QSettings().clear();
+        PreferencesDialog dialog(nullptr);
+        auto* scale = dialog.findChild<QComboBox*>(QStringLiteral("UiScale"));
+        QVERIFY(scale);
+        QVERIFY(scale->findData(QStringLiteral("0.75")) >= 0);
+        QVERIFY(scale->findData(QStringLiteral("0.9")) >= 0);
+        QVERIFY(scale->findData(QStringLiteral("1.5")) >= 0);
+        auto* size = dialog.findChild<QComboBox*>(QStringLiteral("InterfaceFontSize"));
+        QVERIFY(size);
+        QCOMPARE(size->currentData().toDouble(), 1.0);
+        QVERIFY(size->count() >= 5);
+        size->setCurrentIndex(size->findData(1.25));
+        dialog.apply();
+        QCOMPARE(uifonts::sizeFactor(), 1.25);
+        uifonts::setSizeFactor(1.0);
         QSettings().clear();
     }
 

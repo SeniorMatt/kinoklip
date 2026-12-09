@@ -6,6 +6,8 @@
 #include "app/pages/ColorPage.h"
 #include "app/pages/CompositingPage.h"
 #include "app/pages/EditPage.h"
+#include "core/NodeRegistry.h"
+#include "core/EffectRegistry.h"
 #include "core/EditOps.h"
 #include "core/MediaPool.h"
 #include "core/MixerOps.h"
@@ -493,6 +495,38 @@ private slots:
         QVERIFY(add);
         QVERIFY(!add->actions().isEmpty());
         QCOMPARE(add->actions().first(), f.action("comp.select_node"));
+    }
+
+    /// Issue 29: the Effects folder of the Add Node menu is grouped by subject (Blur, Color, ...),
+    /// not one flat list of every effect.
+    void issue29_effectsMenuIsGrouped()
+    {
+        Fixture f;
+        f.window->resize(1366, 768);
+        f.window->show();
+        QVERIFY(QTest::qWaitForWindowExposed(f.window.get()));
+        f.action("view.page_compositing")->trigger();
+        NodeEditor* editor = f.window->compositingPage()->nodeEditor();
+        std::unique_ptr<QMenu> menu(editor->buildContextMenu(QPointF(5, 5), editor));
+        QMenu* add = menu->findChild<QMenu*>(QStringLiteral("AddNodeMenu"));
+        QVERIFY(add);
+        QMenu* effects = nullptr;
+        for (QAction* a : add->actions())
+            if (a->menu() && a->text() == NodeRegistry::categoryName(NodeCategory::Effect))
+                effects = a->menu();
+        QVERIFY(effects);
+        QStringList folders;
+        int leaves = 0;
+        for (QAction* a : effects->actions()) {
+            if (a->menu())
+                folders << a->text();
+            else if (!a->isSeparator())
+                ++leaves;
+        }
+        QVERIFY2(folders.contains(EffectRegistry::groupName(QStringLiteral("blur"))),
+            qPrintable(folders.join(QLatin1Char(','))));
+        QVERIFY(folders.size() >= 4);
+        QVERIFY2(leaves < 10, "the built-in effects are all in a folder");
     }
 
     /// Spec 89.14: the Cut page tool bar folds into a "»" menu (a small minimum width), the

@@ -5,6 +5,7 @@
 
 #include "magicmask/MagicMaskStore.h"
 #include "magicmask/MaskPropagation.h"
+#include "render/EffectMath.h"
 #include "render/RenderLog.h"
 
 #include <QSet>
@@ -62,6 +63,7 @@ float magicKey(const PreparedGradeNode& n, float px, float py)
 PreparedGrade prepareGrade(const ClipGrade& grade, int64_t frame, const PictureGeometry& geometry)
 {
     PreparedGrade out;
+    out.frame = frame;
     const std::vector<int> order = gradeops::evaluationOrderWithAlpha(grade);
     if (order.empty())
         return out;
@@ -149,7 +151,11 @@ PreparedGrade prepareGrade(const ClipGrade& grade, int64_t frame, const PictureG
                     && (!p.primariesIdentity || p.mixes || p.agxOn || p.hdrOn || p.curves
                         || p.softClips || p.warp || p.lut);
                 p.blur = BlurValues::at(n, frame, geometry.height);
-                p.blurs = p.mix > 0.0f && p.blur.active();
+                for (const EffectInstance& e : n.effects) {
+                    if (e.enabled && !e.type.isEmpty())
+                        p.effects.push_back(e);
+                }
+                p.blurs = p.mix > 0.0f && (p.blur.active() || !p.effects.empty());
                 p.qualifier = n.qualifier;
                 p.windows = evaluateWindows(n, frame, geometry);
                 if (n.magic.active()) {
@@ -629,6 +635,40 @@ void applyGradeBlurred(const PreparedGrade& g, QImage& image)
             });
             for (const BlurStage& stage : n.blur.stages)
                 applyBlurStage(stage, graded, alpha, w, h);
+            // The node's effects: the pointwise ones run here; the others need the GPU.
+            for (const EffectInstance& effect : n.effects) {
+                if (!fxmath::isPointEffect(effect.type)) {
+                    qCWarning(lcRender) << "grade: node effect" << effect.type
+                                        << "needs the GPU renderer";
+                    continue;
+                }
+                QImage picture(w, h, QImage::Format_ARGB32_Premultiplied);
+                for (int y = 0; y < h; ++y) {
+                    auto* line = reinterpret_cast<QRgb*>(picture.scanLine(y));
+                    for (int x = 0; x < w; ++x) {
+                        const size_t p = size_t(y) * size_t(w) + size_t(x);
+                        const auto q = [&](float v) {
+                            return int(std::lround(std::clamp(v, 0.0f, 1.0f) * alpha[p] * 255.0f));
+                        };
+                        line[x] = qRgba(q(graded[p * 3]), q(graded[p * 3 + 1]), q(graded[p * 3 + 2]),
+                            int(std::lround(alpha[p] * 255.0f)));
+                    }
+                }
+                fxmath::applyPointEffect(effect.type, effect.params, g.frame, picture, g.fps);
+                for (int y = 0; y < h; ++y) {
+                    const auto* line = reinterpret_cast<const QRgb*>(picture.constScanLine(y));
+                    for (int x = 0; x < w; ++x) {
+                        const size_t p = size_t(y) * size_t(w) + size_t(x);
+                        const int a = qAlpha(line[x]);
+                        if (a == 0)
+                            continue;
+                        const float inv = 1.0f / float(a);
+                        graded[p * 3] = float(qRed(line[x])) * inv;
+                        graded[p * 3 + 1] = float(qGreen(line[x])) * inv;
+                        graded[p * 3 + 2] = float(qBlue(line[x])) * inv;
+                    }
+                }
+            }
             forRowBands(w, h, [&](int y0, int y1) {
                 for (size_t p = size_t(y0) * size_t(w); p < size_t(y1) * size_t(w); ++p) {
                     const float* in = inputColour(n.inputs[0], p);

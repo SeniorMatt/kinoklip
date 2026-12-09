@@ -3752,6 +3752,10 @@ Das Programm wurde wahrscheinlich vom System beendet, weil der Arbeitsspeicher d
         <source>Color page: shows the LUTs palette, the browser of look-up tables, in the palette area.</source>
         <translation>Farbseite: zeigt die LUT-Palette, den Browser der Lookup-Tabellen, im Palettenbereich.</translation>
     </message>
+    <message>
+        <source>Reads a layout preset from a .kklayout file (made with Export Layout Preset, perhaps on another computer) and keeps it under its own name; choose it in Load Layout Preset.</source>
+        <translation>Liest eine Layout-Vorgabe aus einer .kklayout-Datei (mit „Layout-Vorgabe exportieren“ erstellt, vielleicht auf einem anderen Computer) und behält sie unter ihrem eigenen Namen; wähle sie unter „Layout-Vorgabe laden“.</translation>
+    </message>
 </context>
 <context>
     <name>kk::ActionRegistry</name>
@@ -11666,6 +11670,11 @@ Danke fürs Zuschauen</translation>
         <source>Fit to View</source>
         <translation>An Ansicht anpassen</translation>
     </message>
+    <message>
+        <source>FX</source>
+        <comment>video effects marker</comment>
+        <translation>FX</translation>
+    </message>
 </context>
 <context>
     <name>kk::ColorPage</name>
@@ -11953,6 +11962,18 @@ Danke fürs Zuschauen</translation>
         <source>The keyframes of the grade&apos;s nodes and of the Sizing values; Static keys hold, Dynamic keys change smoothly to the next one.</source>
         <translation>Die Keyframes der Knoten der Korrektur und der Größenwerte; statische Keyframes halten den Wert, dynamische ändern ihn fließend bis zum nächsten.</translation>
     </message>
+    <message>
+        <source>Effects</source>
+        <translation>Effekte</translation>
+    </message>
+    <message>
+        <source>Video effects and OpenFX plugins for the current node; its windows and qualifier limit them. Double-click one or drag it onto a node.</source>
+        <translation>Videoeffekte und OpenFX-Plugins für den aktuellen Knoten; seine Fenster und sein Qualifier begrenzen sie. Doppelklicke einen oder ziehe ihn auf einen Knoten.</translation>
+    </message>
+    <message>
+        <source>Remove Effects</source>
+        <translation>Effekte entfernen</translation>
+    </message>
 </context>
 <context>
     <name>kk::ColorPickOverlay</name>
@@ -12181,6 +12202,10 @@ Danke fürs Zuschauen</translation>
     <message>
         <source>Reset Sizing</source>
         <translation>Größe zurücksetzen</translation>
+    </message>
+    <message>
+        <source>Add %1</source>
+        <translation>%1 hinzufügen</translation>
     </message>
 </context>
 <context>
@@ -21561,6 +21586,14 @@ Einen aus der Effekte-Bibliothek auf den Clip ziehen oder hier einen hinzufügen
         <source>Notifications</source>
         <translation>Benachrichtigungen</translation>
     </message>
+    <message>
+        <source>The size of the text in menus, panels, the timeline and the timecodes, without changing the rest of the window (use Interface scale for that). A change applies at once.</source>
+        <translation>Die Größe des Textes in Menüs, Bedienfeldern, der Timeline und den Timecodes, ohne den Rest des Fensters zu ändern (dafür gibt es die Oberflächenskalierung). Eine Änderung wirkt sofort.</translation>
+    </message>
+    <message>
+        <source>Interface font size</source>
+        <translation>Schriftgröße der Oberfläche</translation>
+    </message>
 </context>
 <context>
     <name>kk::KeyPanel</name>
@@ -22633,6 +22666,38 @@ Auch ein Doppelklick auf die Kopfzeile oder Herausziehen der Kopfzeile aus dem P
     <message>
         <source>No Layout Presets</source>
         <translation>Keine Layout-Vorgaben</translation>
+    </message>
+    <message>
+        <source>Lists the saved layouts; choosing one writes it to a .kklayout file you can share or copy to another computer.</source>
+        <translation>Listet die gespeicherten Layouts auf; die Auswahl schreibt eines in eine .kklayout-Datei, die du weitergeben oder auf einen anderen Computer kopieren kannst.</translation>
+    </message>
+    <message>
+        <source>There is no layout preset named “%1”.</source>
+        <translation>Es gibt keine Layout-Vorgabe namens „%1“.</translation>
+    </message>
+    <message>
+        <source>The file could not be written: %1</source>
+        <translation>Die Datei konnte nicht geschrieben werden: %1</translation>
+    </message>
+    <message>
+        <source>The file could not be read: %1</source>
+        <translation>Die Datei konnte nicht gelesen werden: %1</translation>
+    </message>
+    <message>
+        <source>Export Layout Preset</source>
+        <translation>Layout-Vorgabe exportieren</translation>
+    </message>
+    <message>
+        <source>Layout presets (*.%1)</source>
+        <translation>Layout-Vorgaben (*.%1)</translation>
+    </message>
+    <message>
+        <source>Import Layout Preset</source>
+        <translation>Layout-Vorgabe importieren</translation>
+    </message>
+    <message>
+        <source>Layout preset “%1” imported; choose it in Load Layout Preset.</source>
+        <translation>Layout-Vorgabe „%1“ importiert; wähle sie unter „Layout-Vorgabe laden“.</translation>
     </message>
 </context>
 <context>
@@ -25503,6 +25568,14 @@ Dateien mit %1 importieren oder hier ablegen.</translation>
     <message>
         <source>Switcher in the Menu Bar</source>
         <translation>Umschalter in der Menüleiste</translation>
+    </message>
+    <message>
+        <source>Export Layout Preset</source>
+        <translation>Layout-Vorgabe exportieren</translation>
+    </message>
+    <message>
+        <source>Import Layout Preset…</source>
+        <translation>Layout-Vorgabe importieren …</translation>
     </message>
 </context>
 <context>
@@ -35655,6 +35728,14 @@ Kinoklip neu starten, um sie anzuwenden.</translation>
         <source>LUTs</source>
         <translation>LUTs</translation>
     </message>
+    <message>
+        <source>&amp;Export Layout Preset</source>
+        <translation>Layout-Vorgabe &amp;exportieren</translation>
+    </message>
+    <message>
+        <source>&amp;Import Layout Preset…</source>
+        <translation>Layout-Vorgabe &amp;importieren …</translation>
+    </message>
 </context>
 <context>
     <name>kk::StoragePage</name>
@@ -40795,7 +40876,131 @@ Clips, Marker und Effekte bleiben zeitgleich und die Keyframes werden neu getakt
     </message>
 </context>
 <context>
+    <name>kk::ColorEffectsPanel</name>
+    <message>
+        <source>Search effects</source>
+        <translation>Effekte suchen</translation>
+    </message>
+    <message>
+        <source>Video effects and OpenFX plugins. Double-click one, or drag it onto a node, to put it on that node; the node's windows and qualifier limit it.</source>
+        <translation>Videoeffekte und OpenFX-Plugins. Doppelklicke einen oder ziehe ihn auf einen Knoten, um ihn auf diesen Knoten zu legen; die Fenster und der Qualifier des Knotens begrenzen ihn.</translation>
+    </message>
+    <message>
+        <source>Add to Node</source>
+        <translation>Zum Knoten hinzufügen</translation>
+    </message>
+    <message>
+        <source>Put the selected effect on the selected node</source>
+        <translation>Legt den gewählten Effekt auf den gewählten Knoten</translation>
+    </message>
+    <message>
+        <source>Select a node to give it effects.</source>
+        <translation>Wähle einen Knoten, um ihm Effekte zu geben.</translation>
+    </message>
+    <message>
+        <source>No effects on this node.</source>
+        <translation>Keine Effekte auf diesem Knoten.</translation>
+    </message>
+    <message>
+        <source>Effects on node %1</source>
+        <translation>Effekte auf Knoten %1</translation>
+    </message>
+    <message>
+        <source>Enable Effect</source>
+        <translation>Effekt einschalten</translation>
+    </message>
+    <message>
+        <source>Disable Effect</source>
+        <translation>Effekt ausschalten</translation>
+    </message>
+    <message>
+        <source>Move up</source>
+        <translation>Nach oben</translation>
+    </message>
+    <message>
+        <source>Move down</source>
+        <translation>Nach unten</translation>
+    </message>
+    <message>
+        <source>Remove effect</source>
+        <translation>Effekt entfernen</translation>
+    </message>
+    <message>
+        <source>Move Effect</source>
+        <translation>Effekt verschieben</translation>
+    </message>
+    <message>
+        <source>Remove Effect</source>
+        <translation>Effekt entfernen</translation>
+    </message>
+    <message>
+        <source>Edit Effect</source>
+        <translation>Effekt bearbeiten</translation>
+    </message>
+</context>
+<context>
+    <name>kk::FontPicker</name>
+    <message>
+        <source>Click to search the installed fonts</source>
+        <translation>Klicken, um die installierten Schriften zu durchsuchen</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>Standard</translation>
+    </message>
+</context>
+<context>
+    <name>kk::FontPickerPopup</name>
+    <message>
+        <source>Search fonts</source>
+        <translation>Schriften suchen</translation>
+    </message>
+</context>
+<context>
+    <name>kk::layoutpreset</name>
+    <message>
+        <source>The file is too large for a layout preset.</source>
+        <translation>Die Datei ist zu groß für eine Layout-Vorgabe.</translation>
+    </message>
+    <message>
+        <source>This is not a layout preset file.</source>
+        <translation>Das ist keine Layout-Vorgabe-Datei.</translation>
+    </message>
+    <message>
+        <source>This layout preset was saved by a newer version of Kinoklip.</source>
+        <translation>Diese Layout-Vorgabe wurde von einer neueren Version von Kinoklip gespeichert.</translation>
+    </message>
+    <message>
+        <source>The layout preset has no usable name.</source>
+        <translation>Die Layout-Vorgabe hat keinen brauchbaren Namen.</translation>
+    </message>
+    <message>
+        <source>The layout preset holds too many values.</source>
+        <translation>Die Layout-Vorgabe enthält zu viele Werte.</translation>
+    </message>
+    <message>
+        <source>The layout preset holds a value this version does not know.</source>
+        <translation>Die Layout-Vorgabe enthält einen Wert, den diese Version nicht kennt.</translation>
+    </message>
+</context>
+<context>
     <name>kk::MotionEffectsPanel</name>
+    <message>
+        <source>Better</source>
+        <translation>Besser</translation>
+    </message>
+    <message>
+        <source>Faster</source>
+        <translation>Schneller</translation>
+    </message>
+    <message>
+        <source>Frames</source>
+        <translation>Bilder</translation>
+    </message>
+    <message>
+        <source>Temporal Noise Reduction</source>
+        <translation>Zeitliche Rauschminderung</translation>
+    </message>
     <message>
         <source>Reset Motion Effects</source>
         <translation>Bewegungseffekte zurücksetzen</translation>
@@ -40825,28 +41030,12 @@ Clips, Marker und Effekte bleiben zeitgleich und die Keyframes werden neu getakt
         <translation>Schwellwert</translation>
     </message>
     <message>
-        <source>Better</source>
-        <translation>Besser</translation>
-    </message>
-    <message>
-        <source>Faster</source>
-        <translation>Schneller</translation>
-    </message>
-    <message>
         <source>Mode</source>
         <translation>Modus</translation>
     </message>
     <message>
-        <source>Frames</source>
-        <translation>Bilder</translation>
-    </message>
-    <message>
         <source>Spatial Noise Reduction</source>
         <translation>Räumliche Rauschminderung</translation>
-    </message>
-    <message>
-        <source>Temporal Noise Reduction</source>
-        <translation>Zeitliche Rauschminderung</translation>
     </message>
 </context>
 <context>

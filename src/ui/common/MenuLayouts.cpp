@@ -248,6 +248,9 @@ Menu viewMenu()
             A("settings.layout_save", "Save Layout as Preset…"),
             C("settings.layout_load", "Load Layout Preset"),
             C("settings.layout_delete", "Delete Layout Preset"),
+            S(),
+            C("settings.layout_export", "Export Layout Preset"),
+            A("settings.layout_import", "Import Layout Preset…"),
         }),
         S(),
         M("Page Bar", {

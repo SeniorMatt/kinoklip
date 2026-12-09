@@ -216,7 +216,7 @@ Still to do:
 - [x] Color: Motion Effects palette: temporal and spatial Noise Reduction with Better / Faster modes (spec 234.1)
 - [x] Color: Magic Mask palette: draw a stroke on a person or object and it follows (local open model, optional) (spec 226)
 - [ ] Color: Color Match palette: Shot Match to another clip, and a colour chart
-- [ ] Color: Effects library on the Color page: drop video effects and OpenFX plugins onto Color nodes (requested on Discord)
+- [x] Color: Effects library on the Color page: drop video effects and OpenFX plugins onto Color nodes (requested on Discord; spec 233)
 - [x] Color: Generate 3D LUT (CUBE) from a grade, in the clip strip's context menu with 17, 33 and 65 point cubes (spec 146; windows, qualifiers and blur are not part of a LUT)
 - [x] Color: node types Outside, Key Mixer, Splitter / Combiner and Compound Node, typed node labels, and an Alpha Output node with key input and output ports
 - [x] Color: Gallery albums, Memories A to Z, Power Grade albums, Import Still and Export Still (image and our own grade file; Resolve DRX is not read; spec 151)
@@ -293,7 +293,7 @@ when the owner asks for it.
 - [ ] Project: archive only the media the timelines use; restore into the Project Manager's library (spec 175.6)
 - [x] Media: metadata import and export (File > Import / Export): clip metadata of the Media Pool to and from a CSV file (spec 166)
 - [x] Interface: named layouts (Workspace > Layout Presets > Save Layout as Preset / Load / Delete): keep the panels and sizes of every page under a name (spec 167)
-- [ ] Interface: layout presets: window size and position, and export / import of a preset file
+- [x] Interface: layout presets: window size and position, and export / import of a preset file (.kklayout; spec 233)
 - [x] Interface: translations: a language choice in Preferences and translation files that volunteers can fill in (spec 100; de, es, ru, uk, zero unfinished; test_translations)
 - [x] Deliver: lossless FFV1 video (Matroska, QuickTime; preset Lossless FFV1 + FLAC) and MP3 audio as export formats (spec 165)
 - [x] Platform: `kinoklip --graphics-check`: draws a test picture with the graphics card, reads it back, says whether video decodes on the card and why not, and prints a report for bug reports (spec 177)
@@ -431,7 +431,7 @@ Everything Resolve Studio adds over the free Resolve, free in Kinoklip. AI items
 - [ ] Edit: text-based editing: cut the timeline by editing the transcript
 - [ ] Titles: animated subtitles (word by word highlight from word timestamps)
 - [x] Color: Motion Effects palette: temporal and spatial Noise Reduction (Better / Faster), see the Color line above (user request on the roadmap)
-- [ ] Color: effects and OpenFX plugins on Color nodes (user request)
+- [x] Color: effects and OpenFX plugins on Color nodes (user request; spec 233)
 - [ ] Interface: pop-out panels for several monitors (user request)
 - [ ] Edit: Speed Warp: frame interpolation with a local RIFE model for retime (optional AI; Optical Flow exists)
 - [ ] Edit: Super Scale: Real-ESRGAN upscaling 2x to 4x (optional AI)

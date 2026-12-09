@@ -5,6 +5,7 @@
 #include "core/GradeVersions.h"
 
 #include "core/EditOps.h"
+#include "core/EffectRegistry.h"
 #include "core/GradeMath.h"
 #include "core/GradeGallery.h"
 #include "core/GradeKeyframes.h"
@@ -815,6 +816,42 @@ bool ColorSession::setLut(quint64 nodeId, const QString& path)
     if (ok && m_selected != node)
         selectNode(node);
     return ok;
+}
+
+quint64 ColorSession::addEffect(quint64 nodeId, const QString& effectType)
+{
+    const EffectDescriptor* desc = EffectRegistry::instance().find(effectType);
+    if (!hasGrade() || !desc || desc->category != EffectCategory::VideoEffect)
+        return 0;
+    quint64 node = 0;
+    ClipGrade g = editableGrade(nodeId, &node);
+    GradeNode* n = g.node(node);
+    if (!n || n->isMixer())
+        return 0;
+    quint64 id = 1;
+    for (const EffectInstance& e : n->effects)
+        id = std::max(id, e.id + 1);
+    n->effects.append(EffectRegistry::instance().createEffect(effectType, id));
+    const EffectDescriptor* d = EffectRegistry::instance().find(effectType);
+    if (!commit(g, tr("Add %1").arg(d ? d->name : effectType)))
+        return 0;
+    if (m_selected != node)
+        selectNode(node);
+    return id;
+}
+
+bool ColorSession::setEffects(
+    quint64 nodeId, const QVector<EffectInstance>& effects, const QString& label)
+{
+    if (!hasGrade())
+        return false;
+    quint64 node = 0;
+    ClipGrade g = editableGrade(nodeId, &node);
+    GradeNode* n = g.node(node);
+    if (!n || n->isMixer() || n->effects == effects)
+        return false;
+    n->effects = effects;
+    return commit(g, label);
 }
 
 namespace {

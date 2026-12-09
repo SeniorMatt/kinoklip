@@ -3760,6 +3760,10 @@ The program was probably closed by the system because the computer ran out of me
         <source>Color page: shows the LUTs palette, the browser of look-up tables, in the palette area.</source>
         <translation>Сторінка кольору: показує палітру LUT, огляд таблиць відповідності, в області палітр.</translation>
     </message>
+    <message>
+        <source>Reads a layout preset from a .kklayout file (made with Export Layout Preset, perhaps on another computer) and keeps it under its own name; choose it in Load Layout Preset.</source>
+        <translation>Читає пресет розкладки з файлу .kklayout (створеного командою «Експорт пресета розкладки», можливо на іншому комп’ютері) і зберігає його під власною назвою; виберіть його в «Завантажити пресет розкладки».</translation>
+    </message>
 </context>
 <context>
     <name>kk::ActionRegistry</name>
@@ -11678,6 +11682,11 @@ Thank you for watching</source>
         <source>Fit to View</source>
         <translation>Вмістити у вікно</translation>
     </message>
+    <message>
+        <source>FX</source>
+        <comment>video effects marker</comment>
+        <translation>FX</translation>
+    </message>
 </context>
 <context>
     <name>kk::ColorPage</name>
@@ -11965,6 +11974,18 @@ Thank you for watching</source>
         <source>The keyframes of the grade&apos;s nodes and of the Sizing values; Static keys hold, Dynamic keys change smoothly to the next one.</source>
         <translation>Ключові кадри вузлів корекції та значень розміру; статичні ключі утримують значення, динамічні плавно змінюють його до наступного.</translation>
     </message>
+    <message>
+        <source>Effects</source>
+        <translation>Ефекти</translation>
+    </message>
+    <message>
+        <source>Video effects and OpenFX plugins for the current node; its windows and qualifier limit them. Double-click one or drag it onto a node.</source>
+        <translation>Відеоефекти та плагіни OpenFX для поточного вузла; вікна та кваліфікатор вузла обмежують їх. Двічі клацніть ефект або перетягніть його на вузол.</translation>
+    </message>
+    <message>
+        <source>Remove Effects</source>
+        <translation>Видалити ефекти</translation>
+    </message>
 </context>
 <context>
     <name>kk::ColorPickOverlay</name>
@@ -12193,6 +12214,10 @@ Thank you for watching</source>
     <message>
         <source>Reset Sizing</source>
         <translation>Скинути розмір</translation>
+    </message>
+    <message>
+        <source>Add %1</source>
+        <translation>Додати %1</translation>
     </message>
 </context>
 <context>
@@ -21575,6 +21600,14 @@ Drag one from the Effects library onto the clip, or add one here.</source>
         <source>Notifications</source>
         <translation>Сповіщення</translation>
     </message>
+    <message>
+        <source>The size of the text in menus, panels, the timeline and the timecodes, without changing the rest of the window (use Interface scale for that). A change applies at once.</source>
+        <translation>Розмір тексту в меню, панелях, часовій шкалі та таймкодах без зміни решти вікна (для цього є масштаб інтерфейсу). Зміна застосовується одразу.</translation>
+    </message>
+    <message>
+        <source>Interface font size</source>
+        <translation>Розмір шрифту інтерфейсу</translation>
+    </message>
 </context>
 <context>
     <name>kk::KeyPanel</name>
@@ -22650,6 +22683,38 @@ You can also double-click the header, or drag the header out of the panel.</sour
     <message>
         <source>No Layout Presets</source>
         <translation>Немає пресетів розкладки</translation>
+    </message>
+    <message>
+        <source>Lists the saved layouts; choosing one writes it to a .kklayout file you can share or copy to another computer.</source>
+        <translation>Показує збережені розкладки; вибрана записується у файл .kklayout, яким можна поділитися або перенести на інший комп’ютер.</translation>
+    </message>
+    <message>
+        <source>There is no layout preset named “%1”.</source>
+        <translation>Немає пресета розкладки з назвою «%1».</translation>
+    </message>
+    <message>
+        <source>The file could not be written: %1</source>
+        <translation>Не вдалося записати файл: %1</translation>
+    </message>
+    <message>
+        <source>The file could not be read: %1</source>
+        <translation>Не вдалося прочитати файл: %1</translation>
+    </message>
+    <message>
+        <source>Export Layout Preset</source>
+        <translation>Експорт пресета розкладки</translation>
+    </message>
+    <message>
+        <source>Layout presets (*.%1)</source>
+        <translation>Пресети розкладки (*.%1)</translation>
+    </message>
+    <message>
+        <source>Import Layout Preset</source>
+        <translation>Імпорт пресета розкладки</translation>
+    </message>
+    <message>
+        <source>Layout preset “%1” imported; choose it in Load Layout Preset.</source>
+        <translation>Пресет розкладки «%1» імпортовано; виберіть його в «Завантажити пресет розкладки».</translation>
     </message>
 </context>
 <context>
@@ -25522,6 +25587,14 @@ Import files with %1 or drop them here.</source>
     <message>
         <source>Switcher in the Menu Bar</source>
         <translation>Перемикач у рядку меню</translation>
+    </message>
+    <message>
+        <source>Export Layout Preset</source>
+        <translation>Експорт пресета розкладки</translation>
+    </message>
+    <message>
+        <source>Import Layout Preset…</source>
+        <translation>Імпорт пресета розкладки…</translation>
     </message>
 </context>
 <context>
@@ -35679,6 +35752,14 @@ Restart Kinoklip to apply them.</source>
         <source>LUTs</source>
         <translation>Таблиці LUT</translation>
     </message>
+    <message>
+        <source>&amp;Export Layout Preset</source>
+        <translation>&amp;Експорт пресета розкладки</translation>
+    </message>
+    <message>
+        <source>&amp;Import Layout Preset…</source>
+        <translation>&amp;Імпорт пресета розкладки…</translation>
+    </message>
 </context>
 <context>
     <name>kk::StoragePage</name>
@@ -40820,7 +40901,131 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     </message>
 </context>
 <context>
+    <name>kk::ColorEffectsPanel</name>
+    <message>
+        <source>Search effects</source>
+        <translation>Пошук ефектів</translation>
+    </message>
+    <message>
+        <source>Video effects and OpenFX plugins. Double-click one, or drag it onto a node, to put it on that node; the node's windows and qualifier limit it.</source>
+        <translation>Відеоефекти та плагіни OpenFX. Двічі клацніть ефект або перетягніть його на вузол, щоб застосувати до цього вузла; вікна та кваліфікатор вузла обмежують його.</translation>
+    </message>
+    <message>
+        <source>Add to Node</source>
+        <translation>Додати до вузла</translation>
+    </message>
+    <message>
+        <source>Put the selected effect on the selected node</source>
+        <translation>Застосовує вибраний ефект до вибраного вузла</translation>
+    </message>
+    <message>
+        <source>Select a node to give it effects.</source>
+        <translation>Виберіть вузол, щоб додати йому ефекти.</translation>
+    </message>
+    <message>
+        <source>No effects on this node.</source>
+        <translation>На цьому вузлі немає ефектів.</translation>
+    </message>
+    <message>
+        <source>Effects on node %1</source>
+        <translation>Ефекти вузла %1</translation>
+    </message>
+    <message>
+        <source>Enable Effect</source>
+        <translation>Увімкнути ефект</translation>
+    </message>
+    <message>
+        <source>Disable Effect</source>
+        <translation>Вимкнути ефект</translation>
+    </message>
+    <message>
+        <source>Move up</source>
+        <translation>Перемістити вгору</translation>
+    </message>
+    <message>
+        <source>Move down</source>
+        <translation>Перемістити вниз</translation>
+    </message>
+    <message>
+        <source>Remove effect</source>
+        <translation>Видалити ефект</translation>
+    </message>
+    <message>
+        <source>Move Effect</source>
+        <translation>Перемістити ефект</translation>
+    </message>
+    <message>
+        <source>Remove Effect</source>
+        <translation>Видалити ефект</translation>
+    </message>
+    <message>
+        <source>Edit Effect</source>
+        <translation>Змінити ефект</translation>
+    </message>
+</context>
+<context>
+    <name>kk::FontPicker</name>
+    <message>
+        <source>Click to search the installed fonts</source>
+        <translation>Клацніть, щоб шукати серед встановлених шрифтів</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>За замовчуванням</translation>
+    </message>
+</context>
+<context>
+    <name>kk::FontPickerPopup</name>
+    <message>
+        <source>Search fonts</source>
+        <translation>Пошук шрифтів</translation>
+    </message>
+</context>
+<context>
+    <name>kk::layoutpreset</name>
+    <message>
+        <source>The file is too large for a layout preset.</source>
+        <translation>Файл завеликий для пресета розкладки.</translation>
+    </message>
+    <message>
+        <source>This is not a layout preset file.</source>
+        <translation>Це не файл пресета розкладки.</translation>
+    </message>
+    <message>
+        <source>This layout preset was saved by a newer version of Kinoklip.</source>
+        <translation>Цей пресет розкладки збережено новішою версією Kinoklip.</translation>
+    </message>
+    <message>
+        <source>The layout preset has no usable name.</source>
+        <translation>У пресета розкладки немає придатної назви.</translation>
+    </message>
+    <message>
+        <source>The layout preset holds too many values.</source>
+        <translation>Пресет розкладки містить забагато значень.</translation>
+    </message>
+    <message>
+        <source>The layout preset holds a value this version does not know.</source>
+        <translation>Пресет розкладки містить значення, невідоме цій версії.</translation>
+    </message>
+</context>
+<context>
     <name>kk::MotionEffectsPanel</name>
+    <message>
+        <source>Better</source>
+        <translation>Краще</translation>
+    </message>
+    <message>
+        <source>Faster</source>
+        <translation>Швидше</translation>
+    </message>
+    <message>
+        <source>Frames</source>
+        <translation>Кадри</translation>
+    </message>
+    <message>
+        <source>Temporal Noise Reduction</source>
+        <translation>Часове шумозаглушення</translation>
+    </message>
     <message>
         <source>Reset Motion Effects</source>
         <translation>Скинути ефекти руху</translation>
@@ -40850,28 +41055,12 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
         <translation>Поріг</translation>
     </message>
     <message>
-        <source>Better</source>
-        <translation>Краще</translation>
-    </message>
-    <message>
-        <source>Faster</source>
-        <translation>Швидше</translation>
-    </message>
-    <message>
         <source>Mode</source>
         <translation>Режим</translation>
     </message>
     <message>
-        <source>Frames</source>
-        <translation>Кадри</translation>
-    </message>
-    <message>
         <source>Spatial Noise Reduction</source>
         <translation>Просторове шумозаглушення</translation>
-    </message>
-    <message>
-        <source>Temporal Noise Reduction</source>
-        <translation>Часове шумозаглушення</translation>
     </message>
 </context>
 <context>

@@ -44,6 +44,7 @@ struct NodeTypeInfo
     QString type; ///< CompNode::type ("merge", "fx:gaussian_blur", ...)
     QString name; ///< translated display name ("Merge")
     QString category; ///< translated library folder ("Composite", "Effects", ...)
+    QString group; ///< translated sub-folder inside the category ("Blur", "Filter"), or empty
     QString baseName; ///< prefix of new node names ("Merge" -> Merge1, Merge2)
     QVector<PortInfo> inputs;
     int outputCount = 1; ///< 0 for MediaOut
@@ -71,6 +72,9 @@ void refreshCatalogue();
 [[nodiscard]] QString pluginsCategory();
 /// Library folders in display order.
 [[nodiscard]] QStringList categories();
+/// Sub-folders of library folder @p category (the Effects and Plugins folders are grouped by
+/// subject), sorted by name; empty when the folder is flat.
+[[nodiscard]] QStringList groupsOf(const QString& category);
 /// The node types of the node editor's tool bar, in order (Background, Text, Merge, ...).
 [[nodiscard]] QStringList toolbarTypes();
 

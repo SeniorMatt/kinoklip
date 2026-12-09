@@ -783,6 +783,8 @@ const Description kDescriptions[] = {
         QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Puts the panels of every page back to their default places and sizes.")},
     {"settings.layout_save",
         QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Keeps the panels and their sizes on every page under a name you choose; a preset with the same name is replaced.")},
+    {"settings.layout_import",
+        QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Reads a layout preset from a .kklayout file (made with Export Layout Preset, perhaps on another computer) and keeps it under its own name; choose it in Load Layout Preset.")},
     {"help.guide_context",
         QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Opens the guide page about the panel or page under the pointer.")},
     {"help.guide",

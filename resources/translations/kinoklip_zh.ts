@@ -3744,6 +3744,10 @@ The program was probably closed by the system because the computer ran out of me
         <source>Color page: shows the LUTs palette, the browser of look-up tables, in the palette area.</source>
         <translation>调色页面：在调色板区域显示 LUT 面板，即查找表浏览器。</translation>
     </message>
+    <message>
+        <source>Reads a layout preset from a .kklayout file (made with Export Layout Preset, perhaps on another computer) and keeps it under its own name; choose it in Load Layout Preset.</source>
+        <translation>从 .kklayout 文件读取布局预设（由“导出布局预设”生成，可能来自另一台电脑），并以其自身名称保存；请在“载入布局预设”中选择它。</translation>
+    </message>
 </context>
 <context>
     <name>kk::ActionRegistry</name>
@@ -11654,6 +11658,11 @@ Thank you for watching</source>
         <source>Fit to View</source>
         <translation>适配视图</translation>
     </message>
+    <message>
+        <source>FX</source>
+        <comment>video effects marker</comment>
+        <translation>FX</translation>
+    </message>
 </context>
 <context>
     <name>kk::ColorPage</name>
@@ -11941,6 +11950,18 @@ Thank you for watching</source>
         <source>grades bypassed</source>
         <translation>调色已旁路</translation>
     </message>
+    <message>
+        <source>Effects</source>
+        <translation>效果</translation>
+    </message>
+    <message>
+        <source>Video effects and OpenFX plugins for the current node; its windows and qualifier limit them. Double-click one or drag it onto a node.</source>
+        <translation>当前节点的视频效果和 OpenFX 插件；节点的窗口和限定器会限制其作用范围。双击某个效果，或将其拖到节点上。</translation>
+    </message>
+    <message>
+        <source>Remove Effects</source>
+        <translation>移除效果</translation>
+    </message>
 </context>
 <context>
     <name>kk::ColorPickOverlay</name>
@@ -12169,6 +12190,10 @@ Thank you for watching</source>
     <message>
         <source>Reset Sizing</source>
         <translation>重置尺寸</translation>
+    </message>
+    <message>
+        <source>Add %1</source>
+        <translation>添加 %1</translation>
     </message>
 </context>
 <context>
@@ -21547,6 +21572,14 @@ Drag one from the Effects library onto the clip, or add one here.</source>
         <source>Notifications</source>
         <translation>通知</translation>
     </message>
+    <message>
+        <source>The size of the text in menus, panels, the timeline and the timecodes, without changing the rest of the window (use Interface scale for that). A change applies at once.</source>
+        <translation>菜单、面板、时间线和时间码中的文字大小，不改变窗口的其余部分（后者请使用“界面缩放”）。更改立即生效。</translation>
+    </message>
+    <message>
+        <source>Interface font size</source>
+        <translation>界面字体大小</translation>
+    </message>
 </context>
 <context>
     <name>kk::KeyPanel</name>
@@ -22616,6 +22649,38 @@ You can also double-click the header, or drag the header out of the panel.</sour
     <message>
         <source>No Layout Presets</source>
         <translation>没有布局预设</translation>
+    </message>
+    <message>
+        <source>Lists the saved layouts; choosing one writes it to a .kklayout file you can share or copy to another computer.</source>
+        <translation>列出已保存的布局；选择其中一个会将其写入 .kklayout 文件，可分享或复制到另一台电脑。</translation>
+    </message>
+    <message>
+        <source>There is no layout preset named “%1”.</source>
+        <translation>没有名为“%1”的布局预设。</translation>
+    </message>
+    <message>
+        <source>The file could not be written: %1</source>
+        <translation>无法写入文件：%1</translation>
+    </message>
+    <message>
+        <source>The file could not be read: %1</source>
+        <translation>无法读取文件：%1</translation>
+    </message>
+    <message>
+        <source>Export Layout Preset</source>
+        <translation>导出布局预设</translation>
+    </message>
+    <message>
+        <source>Layout presets (*.%1)</source>
+        <translation>布局预设 (*.%1)</translation>
+    </message>
+    <message>
+        <source>Import Layout Preset</source>
+        <translation>导入布局预设</translation>
+    </message>
+    <message>
+        <source>Layout preset “%1” imported; choose it in Load Layout Preset.</source>
+        <translation>已导入布局预设“%1”；请在“载入布局预设”中选择它。</translation>
     </message>
 </context>
 <context>
@@ -25484,6 +25549,14 @@ Import files with %1 or drop them here.</source>
     <message>
         <source>Switcher in the Menu Bar</source>
         <translation>菜单栏中的切换器</translation>
+    </message>
+    <message>
+        <source>Export Layout Preset</source>
+        <translation>导出布局预设</translation>
+    </message>
+    <message>
+        <source>Import Layout Preset…</source>
+        <translation>导入布局预设…</translation>
     </message>
 </context>
 <context>
@@ -35631,6 +35704,14 @@ Restart Kinoklip to apply them.</source>
         <source>LUTs</source>
         <translation>LUT</translation>
     </message>
+    <message>
+        <source>&amp;Export Layout Preset</source>
+        <translation>导出布局预设(&amp;E)</translation>
+    </message>
+    <message>
+        <source>&amp;Import Layout Preset…</source>
+        <translation>导入布局预设(&amp;I)…</translation>
+    </message>
 </context>
 <context>
     <name>kk::StoragePage</name>
@@ -40770,7 +40851,131 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     </message>
 </context>
 <context>
+    <name>kk::ColorEffectsPanel</name>
+    <message>
+        <source>Search effects</source>
+        <translation>搜索效果</translation>
+    </message>
+    <message>
+        <source>Video effects and OpenFX plugins. Double-click one, or drag it onto a node, to put it on that node; the node's windows and qualifier limit it.</source>
+        <translation>视频效果和 OpenFX 插件。双击某个效果，或将其拖到节点上，即可应用到该节点；节点的窗口和限定器会限制其作用范围。</translation>
+    </message>
+    <message>
+        <source>Add to Node</source>
+        <translation>添加到节点</translation>
+    </message>
+    <message>
+        <source>Put the selected effect on the selected node</source>
+        <translation>将所选效果应用到所选节点</translation>
+    </message>
+    <message>
+        <source>Select a node to give it effects.</source>
+        <translation>选择一个节点以为其添加效果。</translation>
+    </message>
+    <message>
+        <source>No effects on this node.</source>
+        <translation>此节点没有效果。</translation>
+    </message>
+    <message>
+        <source>Effects on node %1</source>
+        <translation>节点 %1 的效果</translation>
+    </message>
+    <message>
+        <source>Enable Effect</source>
+        <translation>启用效果</translation>
+    </message>
+    <message>
+        <source>Disable Effect</source>
+        <translation>停用效果</translation>
+    </message>
+    <message>
+        <source>Move up</source>
+        <translation>上移</translation>
+    </message>
+    <message>
+        <source>Move down</source>
+        <translation>下移</translation>
+    </message>
+    <message>
+        <source>Remove effect</source>
+        <translation>移除效果</translation>
+    </message>
+    <message>
+        <source>Move Effect</source>
+        <translation>移动效果</translation>
+    </message>
+    <message>
+        <source>Remove Effect</source>
+        <translation>移除效果</translation>
+    </message>
+    <message>
+        <source>Edit Effect</source>
+        <translation>编辑效果</translation>
+    </message>
+</context>
+<context>
+    <name>kk::FontPicker</name>
+    <message>
+        <source>Click to search the installed fonts</source>
+        <translation>点击以搜索已安装的字体</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>默认</translation>
+    </message>
+</context>
+<context>
+    <name>kk::FontPickerPopup</name>
+    <message>
+        <source>Search fonts</source>
+        <translation>搜索字体</translation>
+    </message>
+</context>
+<context>
+    <name>kk::layoutpreset</name>
+    <message>
+        <source>The file is too large for a layout preset.</source>
+        <translation>该文件对布局预设来说过大。</translation>
+    </message>
+    <message>
+        <source>This is not a layout preset file.</source>
+        <translation>这不是布局预设文件。</translation>
+    </message>
+    <message>
+        <source>This layout preset was saved by a newer version of Kinoklip.</source>
+        <translation>此布局预设由较新版本的 Kinoklip 保存。</translation>
+    </message>
+    <message>
+        <source>The layout preset has no usable name.</source>
+        <translation>该布局预设没有可用的名称。</translation>
+    </message>
+    <message>
+        <source>The layout preset holds too many values.</source>
+        <translation>该布局预设包含的值过多。</translation>
+    </message>
+    <message>
+        <source>The layout preset holds a value this version does not know.</source>
+        <translation>该布局预设包含此版本不认识的值。</translation>
+    </message>
+</context>
+<context>
     <name>kk::MotionEffectsPanel</name>
+    <message>
+        <source>Better</source>
+        <translation>更好</translation>
+    </message>
+    <message>
+        <source>Faster</source>
+        <translation>更快</translation>
+    </message>
+    <message>
+        <source>Frames</source>
+        <translation>帧数</translation>
+    </message>
+    <message>
+        <source>Temporal Noise Reduction</source>
+        <translation>时间降噪</translation>
+    </message>
     <message>
         <source>Reset Motion Effects</source>
         <translation>重置运动效果</translation>
@@ -40800,28 +41005,12 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
         <translation>阈值</translation>
     </message>
     <message>
-        <source>Better</source>
-        <translation>更好</translation>
-    </message>
-    <message>
-        <source>Faster</source>
-        <translation>更快</translation>
-    </message>
-    <message>
         <source>Mode</source>
         <translation>模式</translation>
     </message>
     <message>
-        <source>Frames</source>
-        <translation>帧数</translation>
-    </message>
-    <message>
         <source>Spatial Noise Reduction</source>
         <translation>空间降噪</translation>
-    </message>
-    <message>
-        <source>Temporal Noise Reduction</source>
-        <translation>时间降噪</translation>
     </message>
 </context>
 <context>

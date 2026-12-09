@@ -10,6 +10,10 @@
 #include "app/WelcomeDialog.h"
 #include "app/pages/ColorPage.h"
 #include "app/pages/CompositingPage.h"
+#include "core/NodeRegistry.h"
+#include "ui/common/FontPicker.h"
+#include "ui/comp/NodeEditor.h"
+#include "ui/comp/CompSession.h"
 #include "app/pages/CutPage.h"
 #include "app/pages/EditPage.h"
 #include "app/pages/MediaPage.h"
@@ -819,7 +823,11 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
             }
             popupAnchor
                 = QRect(window.mapFromGlobal(found->mapToGlobal(QPoint(0, 0))), found->size());
-            if (auto* button = qobject_cast<QToolButton*>(found); button && button->menu()) {
+            if (auto* picker = qobject_cast<FontPicker*>(found)) {
+                // The font browser (issue 25): its popup is a child window of the picker.
+                picker->openPopup();
+                popups = {picker->findChild<FontPickerPopup*>()};
+            } else if (auto* button = qobject_cast<QToolButton*>(found); button && button->menu()) {
                 QMenu* menu = button->menu();
                 menu->popup(button->mapToGlobal(button->rect().bottomLeft()));
                 popups = {menu};
@@ -837,6 +845,65 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
             } else if (auto* combo = qobject_cast<QComboBox*>(found)) {
                 combo->showPopup();
                 popups = {combo->view()->window()};
+            }
+        };
+    } else if (base == QLatin1String("comp-fontpicker")) {
+        // "comp-fontpicker" (issue 25): the Text node of the open composition selected and the
+        // font browser of its Inspector open (KK_SCREENSHOT_SEARCH=<text> typed in its search).
+        window.setCurrentPage(QStringLiteral("compositing"));
+        CompositingPage* comp = window.compositingPage();
+        for (const CompNode& node : comp->session()->composition().nodes) {
+            if (node.type == nodetypes::Text)
+                comp->session()->setSelection({node.id}, {}, node.id);
+        }
+        for (int i = 0; i < 40; ++i)
+            QCoreApplication::processEvents();
+        openPopup = [&window, &popups, &popupAnchor] {
+            for (FontPicker* picker : window.findChildren<FontPicker*>()) {
+                if (!picker->isVisibleTo(&window))
+                    continue;
+                popupAnchor = QRect(
+                    window.mapFromGlobal(picker->mapToGlobal(QPoint(0, 0))), picker->size());
+                picker->openPopup();
+                if (auto* popup = picker->findChild<FontPickerPopup*>()) {
+                    if (const QString text = qEnvironmentVariable("KK_SCREENSHOT_SEARCH"); !text.isEmpty())
+                        popup->search()->setText(text);
+                    popups = {popup};
+                }
+                return;
+            }
+            std::fprintf(stderr, "comp-fontpicker: no font field\n");
+        };
+    } else if (base == QLatin1String("comp-addmenu")) {
+        // "comp-addmenu[:<folder name>]" (issue 29): the Compositing page's Add Node menu with its
+        // Effects folder (or the folder named) open; a development aid for checking the grouping.
+        window.setCurrentPage(QStringLiteral("compositing"));
+        for (int i = 0; i < 20; ++i)
+            QCoreApplication::processEvents();
+        CompositingPage* comp = window.compositingPage();
+        const QString folderName = section.isEmpty() ? NodeRegistry::categoryName(NodeCategory::Effect) : section;
+        openPopup = [&window, &popups, comp, folderName] {
+            QMenu* context = comp->nodeEditor()->buildContextMenu(QPointF(60, 60), &window);
+            QMenu* add = context->findChild<QMenu*>(QStringLiteral("AddNodeMenu"));
+            if (!add)
+                return;
+            add->popup(window.mapToGlobal(QPoint(window.width() / 2 - 300, window.height() / 2 - 250)));
+            popups = {add};
+            for (QAction* a : add->actions()) {
+                if (a->menu() && a->text() == folderName) {
+                    add->setActiveAction(a);
+                    a->menu()->popup(add->mapToGlobal(add->actionGeometry(a).topRight()));
+                    popups.append(a->menu());
+                    // The first sub-folder, open too.
+                    for (QAction* b : a->menu()->actions()) {
+                        if (b->menu()) {
+                            a->menu()->setActiveAction(b);
+                            b->menu()->popup(a->menu()->mapToGlobal(a->menu()->actionGeometry(b).topRight()));
+                            popups.append(b->menu());
+                            break;
+                        }
+                    }
+                }
             }
         };
     } else if (base == QLatin1String("menu")) {
@@ -1133,7 +1200,8 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
             QStringLiteral("qualifier"), QStringLiteral("windows"), QStringLiteral("luts"),
             QStringLiteral("blur"), QStringLiteral("tracker"), QStringLiteral("rgbmixer"),
             QStringLiteral("agx"), QStringLiteral("log"), QStringLiteral("warper"),
-            QStringLiteral("hdr"), QStringLiteral("sizing"), QStringLiteral("keyframes")};
+            QStringLiteral("hdr"), QStringLiteral("sizing"), QStringLiteral("keyframes"),
+            QStringLiteral("magicmask"), QStringLiteral("effects")};
         if (const int p = int(palettes.indexOf(section)); p >= 0)
             color->showPalette(ColorPage::Palette(p));
         if (section == QLatin1String("key")) {
@@ -1157,6 +1225,13 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
             if (!clips.isEmpty()) {
                 session->gradeClip(clips.front());
                 session->setSelectedClips(clips);
+            }
+            // KK_SCREENSHOT_COLOR_EFFECT=<effect id[,id]>: those video effects on the node (the
+            // Effects palette).
+            for (const QString& fx : qEnvironmentVariable("KK_SCREENSHOT_COLOR_EFFECT")
+                                         .split(QLatin1Char(','), Qt::SkipEmptyParts)) {
+                if (session->hasGrade())
+                    session->addEffect(0, fx);
             }
             // KK_SCREENSHOT_COLOR_NODETYPES=<outside|keymixer|splitter|compound|alpha|all|
             // compound-open>: a demo graph of those node types in the node editor.
