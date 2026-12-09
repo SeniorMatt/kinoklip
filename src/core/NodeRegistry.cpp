@@ -1036,6 +1036,63 @@ NodeRegistry::NodeRegistry()
         add(d);
     }
     {
+        namespace dk = nodekeys;
+        NodeDescriptor d = node(nodetypes::Duplicate, tr("Duplicate"), QStringLiteral("Dup"),
+            QStringLiteral("Duplicate"), C::Transform,
+            tr("Makes copies of the foreground over the background, each moved, scaled and turned a "
+               "little more than the one before"));
+        d.inputs = {port(nodeports::Background, tr("Background"), PortKind::Image, false),
+            port(nodeports::Foreground, tr("Foreground"), PortKind::Image, true)};
+        d.mainInput = nodeports::Foreground;
+        ParamDescriptor copies = integer(dk::DupCopies, tr("Copies"), 1, dk::kDupMaxCopies, 3);
+        copies.animatable = false;
+        d.params = {tip(copies, tr("How many copies of the foreground are drawn")),
+            tip(boolean(dk::DupFirstAtZero, tr("First Copy at Zero"), true),
+                tr("On, the first copy stays where the foreground is and the next ones are moved; off, every copy is moved, the first one by one step")),
+            tip(number(dk::DupTimeOffset, tr("Time Offset"), -1000, 1000, 0, 1),
+                tr("Frames each copy is later (positive) or earlier (negative) than the one before; needs a moving foreground")),
+            tip(choice(k::BlendMode, tr("Apply Mode"), blendmodes::ids(), blendModeNames(),
+                    blendmodes::Normal),
+                tr("How each copy mixes with what is below it, as in Merge")),
+            choice(k::Operation, tr("Operator"), mergeops::ids(),
+                {tr("Over"), tr("In"), tr("Held Out"), tr("Atop"), tr("XOr")}, mergeops::Over),
+            tip(number(k::Opacity, tr("Blend"), 0, 1, 1, 0.01),
+                tr("Each copy is this much as opaque as the one before, so below 1 the copies fade out")),
+            number(k::SubAdd, tr("Subtractive / Additive"), 0, 1, 0, 0.01),
+            number(k::BurnIn, tr("Burn In"), 0, 1, 0, 0.01)};
+        d.params += {tip(number(k::CenterX, tr("Center X"), -10, 10, 0.5, 0.001),
+                         tr("Where the next copy lands: the distance from the middle (0.5) is the step between two copies")),
+            tip(number(k::CenterY, tr("Center Y"), -10, 10, 0.5, 0.001),
+                tr("Where the next copy lands: the distance from the middle (0.5) is the step between two copies")),
+            number(k::PivotX, tr("Pivot X"), -10, 10, 0.5, 0.001),
+            number(k::PivotY, tr("Pivot Y"), -10, 10, 0.5, 0.001),
+            tip(number(k::Size, tr("Size"), 0, 100, 1, 0.01),
+                tr("Each copy is this many times the size of the one before")),
+            tip(angle(), tr("Each copy is turned by this much more than the one before")),
+            tip(boolean(k::FlipH, tr("Flip Horizontal"), false), tr("Every second copy is flipped")),
+            tip(boolean(k::FlipV, tr("Flip Vertical"), false), tr("Every second copy is flipped"))};
+        for (ParamDescriptor& p : d.params)
+            p.section = tr("Controls");
+        const QString jitter = tr("Jitter");
+        QVector<ParamDescriptor> jit {
+            integer(dk::DupSeed, tr("Random Seed"), 0, 1000000, 1),
+            number(dk::DupJitterCx, tr("Center X"), 0, 10, 0, 0.001),
+            number(dk::DupJitterCy, tr("Center Y"), 0, 10, 0, 0.001),
+            number(dk::DupJitterPx, tr("Pivot X"), 0, 10, 0, 0.001),
+            number(dk::DupJitterPy, tr("Pivot Y"), 0, 10, 0, 0.001),
+            number(dk::DupJitterSize, tr("Size"), 0, 10, 0, 0.01),
+            number(dk::DupJitterAngle, tr("Angle"), 0, 3600, 0, 0.1, kDegrees),
+            number(dk::DupJitterGain, tr("Gain"), 0, 1, 0, 0.01)};
+        jit[0].animatable = false;
+        jit[0].tooltip = tr("Another number gives another random placement of the copies; the same number always gives the same one");
+        for (ParamDescriptor& p : jit) {
+            p.section = jitter;
+            d.params += p;
+        }
+        d.controls = ViewerControls::Transform;
+        add(d);
+    }
+    {
         NodeDescriptor d = node(nodetypes::Dissolve, tr("Dissolve"), QStringLiteral("Dx"),
             QStringLiteral("Dissolve"), C::Composite,
             tr("Mixes between the background and the foreground"));

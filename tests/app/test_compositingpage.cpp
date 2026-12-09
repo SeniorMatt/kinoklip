@@ -394,6 +394,60 @@ private slots:
         }
     }
 
+    // Pictures for the review (KK_SHOT_DIR=dir): a Duplicate node drawing a spiral of copies, its
+    // node graph, viewer and Inspector in three looks (issue 54).
+    void duplicateNodePictures()
+    {
+        if (!qEnvironmentVariableIsSet("KK_SHOT_DIR"))
+            QSKIP("set KK_SHOT_DIR to write the pictures");
+        const QString dir = qEnvironmentVariable("KK_SHOT_DIR");
+        struct Case { const char* name; bool resolve; const char* scheme; };
+        for (const Case c : {Case {"resolve", true, "Kinoklip"}, Case {"dark", false, "BreezeDark"},
+                 Case {"light", false, "BreezeLight"}}) {
+            theme::setResolveLook(c.resolve);
+            theme::setColorScheme(QString::fromLatin1(c.scheme));
+            theme::apply(*qApp);
+            Fixture f(true, true);
+            Composition comp = compadapter::defaultComposition();
+            const quint64 in = [&] {
+                for (const CompNode& n : comp.nodes)
+                    if (n.type == nodetypes::MediaIn)
+                        return n.id;
+                return quint64(0);
+            }();
+            const quint64 bg = compops::addNode(comp, nodetypes::Background, QPointF(0, 3));
+            comp.node(bg)->params.setStatic(nodekeys::Color, QColor(255, 170, 0));
+            const quint64 xf = compops::addNode(comp, nodetypes::Transform, QPointF(2, 3));
+            comp.node(xf)->params.setBase(nodekeys::Size, 0.12);
+            comp.node(xf)->params.setBase(nodekeys::CenterX, 0.75);
+            const quint64 dup = compops::addNode(comp, nodetypes::Duplicate, QPointF(4, 1));
+            ParamSet& p = comp.node(dup)->params;
+            p.setBase(nodekeys::DupCopies, 24);
+            p.setBase(nodekeys::Angle, 15);
+            p.setBase(nodekeys::Size, 0.94);
+            p.setBase(nodekeys::Opacity, 0.97);
+            p.setBase(nodekeys::DupJitterAngle, 3);
+            p.setBase(nodekeys::DupSeed, 5);
+            compops::connect(comp, bg, 0, xf, nodeports::Input);
+            compops::connect(comp, in, 0, dup, nodeports::Background);
+            compops::connect(comp, xf, 0, dup, nodeports::Foreground);
+            compops::connect(comp, dup, 0, comp.mediaOutId, nodeports::Input);
+            QVERIFY(f.project.setClipComposition(f.project.activeTimelineUid(), f.clipId, comp,
+                QStringLiteral("Composition")));
+            f.project.timeline()->setPlayhead(20);
+            f.showPage();
+            f.session()->setViewerNode(0, dup);
+            f.session()->setSelection({dup});
+            QCoreApplication::processEvents();
+            QTest::qWait(1500);
+            f.page()->inspector()->grab().save(QStringLiteral("%1/duplicate-inspector-%2.png").arg(dir, c.name));
+            f.page()->nodeEditor()->grab().save(QStringLiteral("%1/duplicate-nodes-%2.png").arg(dir, c.name));
+            CompViewer* viewer = f.page()->viewer(0);
+            viewer->surface()->widget()->grab().save(QStringLiteral("%1/duplicate-viewer-%2.png").arg(dir, c.name));
+            f.window->grab().save(QStringLiteral("%1/duplicate-page-%2.png").arg(dir, c.name));
+        }
+    }
+
     // #29: the node library (Add Node menus) lists the nodes of a folder, and of a group inside it,
     // alphabetically by name.
     void addNodeMenuItemsAreAlphabetical()
