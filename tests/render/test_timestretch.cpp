@@ -124,6 +124,33 @@ private slots:
         QVERIFY(!out.empty());
     }
 
+    void sequentialCallsNeverSeekBackInTheSource()
+    {
+        // #49: playback mixes 1024-sample blocks that start at odd offsets from the grain grid.
+        // Each block starts a grain or two before the one the previous block ended with; that
+        // must not restart the grain chain, which re-aligns up to 76 grains and reads the source
+        // far back (a decoder seek per block: scratches, then silence, in real time).
+        for (const double speed : {0.5, 1.5, 2.0}) {
+            TimeStretch stretch;
+            SourceCache cache;
+            int64_t reads = 0, backward = 0, lastFirst = INT64_MIN;
+            const auto sine = sineReader(440.0);
+            const SourceCache::Reader read = [&](int64_t first, float* out, int count) {
+                ++reads;
+                if (first < lastFirst)
+                    ++backward;
+                lastFirst = first;
+                sine(first, out, count);
+            };
+            const TimeStretch::Position pos = [speed](int64_t o) { return double(o) * speed; };
+            std::vector<float> out(2048);
+            for (int64_t from = 300; from < 300 + 40 * 1024; from += 1024)
+                stretch.render(from, 1024, pos, cache, read, out.data());
+            QVERIFY2(backward == 0, qPrintable(QStringLiteral("speed %1: %2 backward reads of %3")
+                                                   .arg(speed).arg(backward).arg(reads)));
+        }
+    }
+
     void randomAccessIsDeterministic()
     {
         const auto read = sineReader(330.0);
@@ -132,6 +159,8 @@ private slots:
         QCOMPARE(chunks, whole);
         // Starting in the middle (a seek) gives the same samples.
         const std::vector<float> late = render(0.6, 20000, 20000, read, 1024);
+        const std::vector<float> odd = render(2.0, 0, 60000, read, 1000);
+        QCOMPARE(odd, render(2.0, 0, 60000, read));
         for (int i = 0; i < 20000; ++i)
             QCOMPARE(late[size_t(2 * i)], whole[size_t(2 * (20000 + i))]);
     }

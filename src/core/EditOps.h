@@ -155,7 +155,9 @@ void rippleSyncApply(TimelineData& data, const QVector<quint64>& trimmedIds, int
 /// Ripple-trims the head (@p head) or tail of the first clip of @p ids by @p delta, the other
 /// clips of @p ids (linked edges) by the same applied amount, and shifts the other sync-locked
 /// tracks along (rippleSyncApply). Returns the applied delta.
-int64_t rippleTrimSynced(TimelineData& data, const QVector<quint64>& ids, bool head, int64_t delta);
+/// With @p splitSpanning false (Change Clip Duration, spec 244) the other tracks only move, nothing is cut.
+int64_t rippleTrimSynced(TimelineData& data, const QVector<quint64>& ids, bool head, int64_t delta,
+    bool splitSpanning = true);
 // ---- Trimming several edit points at once (spec 104) ----
 
 /// One clip edge to trim: the head (in point) or the tail (out point) of clip @p clipId.

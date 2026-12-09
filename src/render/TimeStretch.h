@@ -3,6 +3,7 @@
 // deterministic random access, plus SourceCache, the forward-reading sample cache it reads from.
 #pragma once
 
+#include <array>
 #include <cstdint>
 #include <functional>
 #include <vector>
@@ -26,8 +27,8 @@ public:
     /// Forgets everything (the clip's media changed).
     void clear();
 
-    /// History kept before the newest request (frames): covers the WSOLA look-back.
-    static constexpr int kHistoryFrames = 16384;
+    /// History kept before the newest request (frames): covers the WSOLA look-back (a chain restart reads kWarmupGrains grains back, at any speed up to ~10x).
+    static constexpr int kHistoryFrames = 65536;
 
 private:
     std::vector<float> m_buffer; ///< interleaved, frames [m_start, m_start + m_frames)
@@ -74,7 +75,11 @@ public:
     void render(int64_t from, int frames, const Position& position, SourceCache& cache,
         const SourceCache::Reader& read, float* out);
     /// Forgets the grain chain (the curve or the clip changed).
-    void invalidate() { m_lastGrain = kNoGrain; }
+    void invalidate()
+    {
+        m_lastGrain = kNoGrain;
+        m_recentGrain.fill(kNoGrain);
+    }
 
 private:
     static constexpr int64_t kNoGrain = INT64_MIN;
@@ -89,6 +94,17 @@ private:
     std::vector<float> m_mono; ///< scratch for the search (mono)
     int64_t m_lastGrain = kNoGrain;
     int64_t m_lastSource = 0;
+    /// The last kRecent grains' sources by grain number: a render call starts one or two grains
+    /// before the one the previous call ended with (windows overlap), which must not look like a
+    /// seek (a chain restart reads source far back, and re-aligns up to 76 grains, every call).
+    static constexpr int kRecent = 4;
+    std::array<int64_t, kRecent> m_recentGrain = {kNoGrain, kNoGrain, kNoGrain, kNoGrain};
+    std::array<int64_t, kRecent> m_recentSource = {};
+    void remember(int64_t k, int64_t source)
+    {
+        m_recentGrain[size_t(k & (kRecent - 1))] = k;
+        m_recentSource[size_t(k & (kRecent - 1))] = source;
+    }
 };
 
 } // namespace kk::render

@@ -469,8 +469,8 @@ void rippleSyncApply(TimelineData& data, const QVector<quint64>& trimmedIds, int
     });
 }
 
-int64_t rippleTrimSynced(
-    TimelineData& data, const QVector<quint64>& allIds, bool head, int64_t delta)
+int64_t rippleTrimSynced(TimelineData& data, const QVector<quint64>& allIds, bool head,
+    int64_t delta, bool splitSpanning)
 {
     // A clip on a locked track does not trim; it must not stop its linked partners either.
     QVector<quint64> ids;
@@ -497,7 +497,7 @@ int64_t rippleTrimSynced(
     for (int i = 1; i < ids.size(); ++i)
         trim(ids[i], applied);
     const int64_t point = head ? (applied > 0 ? oldStart + applied : oldStart) : oldEnd;
-    rippleSyncApply(data, ids, point, head ? -applied : applied);
+    rippleSyncApply(data, ids, point, head ? -applied : applied, splitSpanning);
     return applied;
 }
 

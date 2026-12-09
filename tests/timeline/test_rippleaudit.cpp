@@ -334,6 +334,28 @@ private slots:
             QVERIFY2(ops::checkInvariants(r.f.view(), &why), qPrintable(what + ": " + why));
         }
     }
+    void changeClipDurationNeverSplitsClipsOfOtherTracks()
+    {
+        // #42 again: Change Clip Duration on B (40..80) behaves like Change Clip Speed. V2 holds a
+        // clip (30..90) spanning B's end; it stays whole, later clips move.
+        for (const int64_t frames : {int64_t(60), int64_t(20)}) {
+            Rig r;
+            const qsizetype v2Before = r.f.view().track(kV2)->clips.size();
+            const qsizetype a2Before = r.f.view().track(kA2)->clips.size();
+            r.select({r.b});
+            QVERIFY(r.c.setSelectionDuration(frames));
+            const QString what = QStringLiteral("duration %1").arg(frames);
+            QVERIFY(r.shiftOfD() != 0);
+            QVERIFY2(r.f.view().track(kV2)->clips.size() == v2Before, qPrintable(what + ": V2 split"));
+            QVERIFY2(r.f.view().track(kA2)->clips.size() == a2Before, qPrintable(what + ": A2 split"));
+            const ClipData& spanning = r.f.view().track(kV2)->clips.front();
+            QVERIFY2(spanning.start == 30 && spanning.duration == 60,
+                qPrintable(what + ": the spanning clip of V2 changed"));
+            QVERIFY2(r.sentinel(kV2) == kSentinel + r.shiftOfD(), qPrintable(what + ": V2 later clip"));
+            QString why;
+            QVERIFY2(ops::checkInvariants(r.f.view(), &why), qPrintable(what + ": " + why));
+        }
+    }
     void pasteInsert()
     {
         Rig r;
