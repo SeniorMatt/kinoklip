@@ -2,6 +2,7 @@
 #include "ui/common/InputLutMenu.h"
 
 #include "platform/FileDialogs.h"
+#include "render/CubeLut.h"
 #include "ui/color/ColorPalettes.h"
 
 #include <QAction>
@@ -10,6 +11,7 @@
 #include <QFileInfo>
 #include <QHash>
 #include <QMenu>
+#include <QMessageBox>
 
 namespace kk::inputlut {
 
@@ -23,6 +25,19 @@ QString lutName(const QString& path)
 
 } // namespace
 
+bool check(const QString& path, QWidget* parent)
+{
+    if (path.isEmpty())
+        return true;
+    QString why;
+    if (render::loadCubeLut(path, &why))
+        return true;
+    if (parent)
+        QMessageBox::warning(parent, QObject::tr("3D LUT"),
+            QObject::tr("This LUT could not be used, so nothing was changed.\n\n%1").arg(why));
+    return false;
+}
+
 void populate(QMenu* menu, const QString& current, QWidget* dialogParent,
     std::function<void(const QString& path)> pick)
 {
@@ -34,7 +49,10 @@ void populate(QMenu* menu, const QString& current, QWidget* dialogParent,
         a->setData(path);
         if (!path.isEmpty())
             a->setToolTip(path);
-        QObject::connect(a, &QAction::triggered, menu, [pick, path] { pick(path); });
+        QObject::connect(a, &QAction::triggered, menu, [pick, path, dialogParent] {
+            if (check(path, dialogParent))
+                pick(path);
+        });
         return a;
     };
     addEntry(menu, QObject::tr("None"), QString());
@@ -82,7 +100,7 @@ void populate(QMenu* menu, const QString& current, QWidget* dialogParent,
         const QString file = platform::getOpenFileName(dialogParent, QObject::tr("Load LUT"),
             QObject::tr("LUT files (*.cube)"), QStringLiteral("color/inputLutDir"),
             LutBrowser::defaultFolder());
-        if (!file.isEmpty())
+        if (!file.isEmpty() && check(file, dialogParent))
             pick(file);
     });
 }

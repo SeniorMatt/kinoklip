@@ -57,7 +57,33 @@ int parseFloats(const QByteArray& line, float* out, int max)
 
 } // namespace
 
-bool CubeLut::parse(const QByteArray& text, QString* error)
+namespace {
+
+/// The text of a .cube file as UTF-8 without a byte order mark: camera and grading tools on
+/// Windows write UTF-8 with a BOM or UTF-16, and a BOM in front of the first keyword used to
+/// make the whole file unreadable.
+QByteArray plainText(const QByteArray& bytes)
+{
+    if (bytes.startsWith("\xEF\xBB\xBF"))
+        return bytes.mid(3);
+    if (bytes.size() >= 2 && ((uchar(bytes[0]) == 0xFF && uchar(bytes[1]) == 0xFE)
+            || (uchar(bytes[0]) == 0xFE && uchar(bytes[1]) == 0xFF))) {
+        const bool little = uchar(bytes[0]) == 0xFF;
+        QByteArray out;
+        out.reserve(bytes.size() / 2);
+        for (qsizetype i = 2; i + 1 < bytes.size(); i += 2) {
+            const uchar lo = uchar(bytes[little ? i : i + 1]);
+            const uchar hi = uchar(bytes[little ? i + 1 : i]);
+            out.append(hi == 0 ? char(lo) : '?'); // the table is ASCII; a title may not be
+        }
+        return out;
+    }
+    return bytes;
+}
+
+} // namespace
+
+bool CubeLut::parse(const QByteArray& rawText, QString* error)
 {
     auto fail = [&](const QString& why) {
         if (error)
@@ -68,21 +94,37 @@ bool CubeLut::parse(const QByteArray& text, QString* error)
     };
     m_data.clear();
     m_size1d = m_size3d = 0;
-    qsizetype expected = -1;
+    const QByteArray text = plainText(rawText);
+    QVector<float> rows; // every table row: the 1D shaper first when there is one, then the 3D table
+    qsizetype expected1 = 0, expected3 = 0;
     int lineNumber = 0;
-    for (QByteArray line : text.split('\n')) {
+    // Lines end with LF, CRLF or (old Mac files) CR alone.
+    qsizetype from = 0;
+    while (from <= text.size()) {
+        qsizetype to = from;
+        while (to < text.size() && text[to] != '\n' && text[to] != '\r')
+            ++to;
+        QByteArray line = text.mid(from, to - from);
+        from = to + 1;
+        if (to < text.size() && text[to] == '\r' && from < text.size() && text[from] == '\n')
+            ++from;
         ++lineNumber;
+        // A comment runs to the end of the line, also after the numbers of a row.
+        if (const qsizetype hash = line.indexOf('#'); hash >= 0)
+            line.truncate(hash);
         line = line.trimmed();
-        if (line.isEmpty() || line.startsWith('#'))
+        if (line.isEmpty())
             continue;
         const char first = line[0];
         if ((first >= 'A' && first <= 'Z') || (first >= 'a' && first <= 'z')) {
             // A keyword line (only before the data rows).
-            if (!m_data.isEmpty())
+            if (!rows.isEmpty())
                 return fail(tr("line %1: keyword after the table rows").arg(lineNumber));
-            const qsizetype space = line.indexOf(' ');
-            const QByteArray key = space < 0 ? line : line.left(space);
-            const QByteArray rest = space < 0 ? QByteArray() : line.mid(space + 1).trimmed();
+            qsizetype space = 0;
+            while (space < line.size() && line[space] != ' ' && line[space] != '\t')
+                ++space;
+            const QByteArray key = line.left(space).toUpper();
+            const QByteArray rest = line.mid(space).trimmed();
             if (key == "TITLE") {
                 m_title = QString::fromUtf8(rest).remove(QLatin1Char('"'));
             } else if (key == "LUT_1D_SIZE" || key == "LUT_3D_SIZE") {
@@ -92,37 +134,91 @@ bool CubeLut::parse(const QByteArray& text, QString* error)
                 if (!ok || n < 2 || n > (is3d ? kMax3dSize : kMax1dSize))
                     return fail(tr("line %1: unsupported table size").arg(lineNumber));
                 (is3d ? m_size3d : m_size1d) = n;
-                expected = is3d ? qsizetype(n) * n * n : n;
+                (is3d ? expected3 : expected1) = is3d ? qsizetype(n) * n * n : n;
             } else if (key == "DOMAIN_MIN" || key == "DOMAIN_MAX") {
-                if (parseFloats(rest, key == "DOMAIN_MIN" ? m_min : m_max, 3) != 3)
+                float* target = key == "DOMAIN_MIN" ? m_min : m_max;
+                float v[3];
+                const int count = parseFloats(rest, v, 3);
+                if (count == 3)
+                    std::copy(v, v + 3, target);
+                else if (count == 1) // one number for all three channels
+                    std::fill(target, target + 3, v[0]);
+                else
                     return fail(tr("line %1: malformed domain").arg(lineNumber));
             }
-            // Other keywords (LUT_IN_VIDEO_RANGE, ...) are ignored.
+            // Other keywords (LUT_IN_VIDEO_RANGE, LUT_3D_INPUT_RANGE ...) are ignored.
             continue;
         }
-        if (expected < 0)
+        if (expected1 + expected3 == 0)
             return fail(tr("line %1: table row before the table size").arg(lineNumber));
         float rgb[3];
         if (parseFloats(line, rgb, 3) != 3)
             return fail(tr("line %1: expected three numbers").arg(lineNumber));
-        if (m_data.isEmpty())
-            m_data.reserve(expected * 3);
-        if (m_data.size() >= expected * 3)
+        if (rows.size() >= (expected1 + expected3) * 3)
             return fail(tr("line %1: more rows than the table size").arg(lineNumber));
-        m_data.append(rgb[0]);
-        m_data.append(rgb[1]);
-        m_data.append(rgb[2]);
+        rows.append(rgb[0]);
+        rows.append(rgb[1]);
+        rows.append(rgb[2]);
     }
-    if (expected < 0)
+    if (expected1 + expected3 == 0)
         return fail(tr("no LUT_1D_SIZE or LUT_3D_SIZE"));
-    if (m_size1d > 0 && m_size3d > 0)
-        return fail(tr("both a 1D and a 3D size"));
-    if (m_data.size() != expected * 3)
-        return fail(tr("%1 table rows, expected %2").arg(m_data.size() / 3).arg(expected));
+    if (rows.size() != (expected1 + expected3) * 3)
+        return fail(tr("%1 table rows, expected %2").arg(rows.size() / 3).arg(expected1 + expected3));
     for (int i = 0; i < 3; ++i) {
         if (!(m_max[i] > m_min[i]))
             return fail(tr("empty domain"));
     }
+    if (expected1 > 0 && expected3 > 0) {
+        // A 1D shaper in front of a 3D table (some camera and grading tools write both): the
+        // shaper is folded into a 3D table of its own, sampled at every grid point (a finer grid
+        // than the file's, because a shaper is a curve).
+        const int n = std::clamp(std::max(m_size3d, 65), 2, kMax3dSize);
+        const float* shaper = rows.constData();
+        const float* table = shaper + expected1 * 3;
+        const int n1 = m_size1d, n3 = m_size3d;
+        auto shape = [&](float v, int c) {
+            const float u = std::clamp((v - m_min[c]) / (m_max[c] - m_min[c]), 0.f, 1.f) * float(n1 - 1);
+            const int i0 = std::min(int(u), n1 - 2);
+            const float f = u - float(i0);
+            return shaper[i0 * 3 + c] * (1.f - f) + shaper[(i0 + 1) * 3 + c] * f;
+        };
+        auto look = [&](const float* g, int c) { // trilinear in the 3D table (domain 0..1)
+            float t[3], f[3];
+            int i0[3];
+            for (int k = 0; k < 3; ++k) {
+                t[k] = std::clamp(g[k], 0.f, 1.f) * float(n3 - 1);
+                i0[k] = std::min(int(t[k]), n3 - 2);
+                f[k] = t[k] - float(i0[k]);
+            }
+            float acc = 0.f;
+            for (int corner = 0; corner < 8; ++corner) {
+                const int dr = corner & 1, dg = (corner >> 1) & 1, db = (corner >> 2) & 1;
+                const float w = (dr ? f[0] : 1.f - f[0]) * (dg ? f[1] : 1.f - f[1])
+                    * (db ? f[2] : 1.f - f[2]);
+                acc += w
+                    * table[((size_t(i0[2] + db) * n3 + size_t(i0[1] + dg)) * n3 + size_t(i0[0] + dr)) * 3
+                        + size_t(c)];
+            }
+            return acc;
+        };
+        m_data.resize(qsizetype(n) * n * n * 3);
+        for (int b = 0; b < n; ++b)
+            for (int g = 0; g < n; ++g)
+                for (int r = 0; r < n; ++r) {
+                    // The grid point in the file's domain, through the shaper, into the table.
+                    const float in[3] = {m_min[0] + (m_max[0] - m_min[0]) * float(r) / float(n - 1),
+                        m_min[1] + (m_max[1] - m_min[1]) * float(g) / float(n - 1),
+                        m_min[2] + (m_max[2] - m_min[2]) * float(b) / float(n - 1)};
+                    const float shaped[3] = {shape(in[0], 0), shape(in[1], 1), shape(in[2], 2)};
+                    float* out = &m_data[((qsizetype(b) * n + g) * n + r) * 3];
+                    for (int c = 0; c < 3; ++c)
+                        out[c] = look(shaped, c);
+                }
+        m_size3d = n;
+        m_size1d = 0;
+        return true;
+    }
+    m_data = rows;
     return true;
 }
 

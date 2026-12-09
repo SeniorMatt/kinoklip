@@ -28,7 +28,7 @@ set(KK_TESTS_FULL
 
 # Fast pure-logic and UI tests.
 set(KK_TESTS_QUICK
-  test_fontpicker test_layoutpresetfile test_svgimport test_assistantapi
+  test_fontpicker test_layoutpresetfile test_svgimport test_assistantapi test_cubelut
   test_colorspaces test_plugins test_plugincommands test_ofx test_audioplug test_mediametadatacsv test_lutpaths test_firstpaint test_lutpacking test_projectarchive test_audiobounce test_graphicscheck
   test_magicmask test_magicmaskstore test_gallery test_autoalign test_textmesh3d test_inputlut test_clipattrsperclip test_metadatafull test_relinkfuzzy check_issue_forms check_status check_vim_docs check_translations test_actionregistry test_aimodeldialog
   test_animation test_audioclipeffects test_audioclipeffectsui test_trackeffects test_noisereduction test_noisereductionui test_audiodecoder test_audiomixer
