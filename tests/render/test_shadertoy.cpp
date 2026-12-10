@@ -83,7 +83,7 @@ private slots:
                  "iSampleRate", "iChannel0", "iChannel3", "iChannelResolution", "iChannelTime"})
             QVERIFY2(glsl.contains(QLatin1String(name)), name);
         QVERIFY(glsl.contains(QLatin1String("void main()")));
-        QVERIFY(glsl.indexOf(QLatin1String("uniform")) < glsl.indexOf(code));
+        QVERIFY(glsl.indexOf(QLatin1String("uniform")) < glsl.indexOf(QLatin1String("void mainImage")));
     }
 
     void iResolutionAndFragCoord()
