@@ -383,6 +383,19 @@ const ParamDescriptor* NodeDescriptor::param(const QString& key) const
     return nullptr;
 }
 
+namespace {
+
+/// The Shadertoy node's optional inputs for iChannel1 to iChannel3 (before the mask input).
+void addShadertoyPorts(NodeDescriptor& d)
+{
+    if (d.effectId != QLatin1String(fxid::Shadertoy))
+        return;
+    for (int i = 1; i <= 3; ++i)
+        d.inputs.insert(i, port(nodeports::iChannel(i), QStringLiteral("iChannel%1").arg(i), PortKind::Image, false));
+}
+
+} // namespace
+
 const NodeRegistry& NodeRegistry::instance()
 {
     static NodeRegistry registry;
@@ -398,6 +411,7 @@ void NodeRegistry::registerEffectNode(const EffectDescriptor& e)
     d.subgroup = e.subgroup;
     d.effectId = e.id;
     d.inputs = {inputPort(), maskPort()};
+    addShadertoyPorts(d);
     d.mainInput = nodeports::Input;
     d.params = e.params;
     if (const auto it = self.m_index.constFind(d.id); it != self.m_index.constEnd())
@@ -1830,6 +1844,7 @@ NodeRegistry::NodeRegistry()
         d.subgroup = e->subgroup;
         d.effectId = e->id;
         d.inputs = {inputPort(), maskPort()};
+        addShadertoyPorts(d);
         d.mainInput = nodeports::Input;
         d.params = e->params;
         add(d);

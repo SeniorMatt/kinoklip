@@ -10539,6 +10539,78 @@ Danke fürs Zuschauen</translation>
         <source>Flip Vertical</source>
         <translation>Vertikal spiegeln</translation>
     </message>
+    <message>
+        <source>A picture file or a still of the media pool for iChannel%1; empty is black. On the Compositing page a picture connected to the iChannel%1 input of the node is used instead</source>
+        <translation>Eine Bilddatei oder ein Standbild aus dem Medienpool für iChannel%1; leer ist schwarz. Auf der Compositing-Seite wird stattdessen ein Bild genutzt, das am Eingang iChannel%1 des Nodes angeschlossen ist</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>Standard</translation>
+    </message>
+    <message>
+        <source>Picture 1</source>
+        <translation>Bild 1</translation>
+    </message>
+    <message>
+        <source>Picture 2</source>
+        <translation>Bild 2</translation>
+    </message>
+    <message>
+        <source>Picture 3</source>
+        <translation>Bild 3</translation>
+    </message>
+    <message>
+        <source>Buffer A</source>
+        <translation>Buffer A</translation>
+    </message>
+    <message>
+        <source>Buffer B</source>
+        <translation>Buffer B</translation>
+    </message>
+    <message>
+        <source>Buffer C</source>
+        <translation>Buffer C</translation>
+    </message>
+    <message>
+        <source>Buffer D</source>
+        <translation>Buffer D</translation>
+    </message>
+    <message>
+        <source>Buffer %1</source>
+        <translation>Buffer %1</translation>
+    </message>
+    <message>
+        <source>Common</source>
+        <translation>Common</translation>
+    </message>
+    <message>
+        <source>Common and Buffers</source>
+        <translation>Common und Buffer</translation>
+    </message>
+    <message>
+        <source>The text of the Common tab: code added in front of every pass</source>
+        <translation>Der Text des Common-Tabs: Code, der jedem Durchgang vorangestellt wird</translation>
+    </message>
+    <message>
+        <source>The text of a Buffer tab: a mainImage function drawn into a float picture of the layer's size, every frame, before the Image. Empty: the buffer is not used. A buffer that reads itself or a later buffer sees the previous frame (feedback)</source>
+        <translation>Der Text eines Buffer-Tabs: eine mainImage-Funktion, die in jedem Frame vor dem Image in ein Float-Bild in der Größe der Ebene zeichnet. Leer: der Buffer wird nicht genutzt. Ein Buffer, der sich selbst oder einen späteren Buffer liest, sieht den vorherigen Frame (Feedback)</translation>
+    </message>
+    <message>
+        <source>Image</source>
+        <translation>Image</translation>
+    </message>
+    <message>
+        <source>%1 iChannel%2</source>
+        <translation>%1 iChannel%2</translation>
+    </message>
+    <message>
+        <source>Channel Sources</source>
+        <translation>Kanalquellen</translation>
+    </message>
+    <message>
+        <source>What this channel of the pass reads. Default: the clip and the pictures for the Image, nothing for a buffer</source>
+        <translation>Was dieser Kanal des Durchgangs liest. Standard: der Clip und die Bilder für das Image, nichts für einen Buffer</translation>
+    </message>
 </context>
 <context>
     <name>kk::ChangeSpeedDialog</name>
@@ -20431,6 +20503,22 @@ Standardübergang dieses Projekts</translation>
     <message>
         <source>Missing: %1</source>
         <translation>Fehlt: %1</translation>
+    </message>
+    <message>
+        <source>Media Pool</source>
+        <translation>Medienpool</translation>
+    </message>
+    <message>
+        <source>Use a still picture of the media pool</source>
+        <translation>Ein Standbild aus dem Medienpool verwenden</translation>
+    </message>
+    <message>
+        <source>No still pictures in the media pool</source>
+        <translation>Keine Standbilder im Medienpool</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Keine</translation>
     </message>
 </context>
 <context>

@@ -16,6 +16,10 @@
 #include <QTime>
 
 #include <algorithm>
+#include <memory>
+#include <string>
+#include <utility>
+#include <vector>
 
 namespace kk::render {
 
@@ -32,20 +36,39 @@ struct Channel
     QSize size {1, 1};
 };
 
-class ShadertoyEffect final : public PassEffect
+/// One compiled Shadertoy (the text of all its tabs and bindings is the key) with the buffers it
+/// keeps from frame to frame. Two effects with identical text share one (documented limit).
+struct Compiled
+{
+    QString key;
+    shadertoy::Plan plan;
+    GlProgram program[5]; ///< Buffer A to D, Image
+    bool ok = false;
+    PooledTarget cur[4]; ///< the buffers of the last frame drawn
+    PooledTarget prev[4]; ///< the buffers of the frame before
+    int64_t lastFrame = -1;
+    QSize bufferSize;
+    uint64_t used = 0;
+};
+
+class ShadertoyEffect final : public GlEffect
 {
 public:
     bool initialize(GlKit&, QString*) override { return true; } // built when the text is known
 
     void destroy(GlKit& kit) override
     {
-        PassEffect::destroy(kit);
+        for (auto& c : m_cache)
+            release(kit, *c);
+        m_cache.clear();
         for (Channel& c : m_channels) {
             if (c.texture)
                 kit.gl()->glDeleteTextures(1, &c.texture);
             c = {};
         }
     }
+
+    bool wantsChannels() const override { return true; }
 
     bool isIdentity(const ParamSet& p, int64_t) const override
     {
@@ -56,31 +79,175 @@ public:
     {
         GlFunctions* gl = kit.gl();
         const ParamSet& p = *in.params;
-        const QString code = p.staticValue(k::ShadertoyCode).toString();
-        if (!m_ready || code != m_code) {
-            m_program.destroy(gl);
-            m_ready = false;
-            m_code = code;
-            QString why;
-            const QByteArray source = shadertoy::compose(code).toUtf8();
-            if (build(kit, "shadertoy", source.constData(), &why)) {
-                m_ready = true;
-                m_error.clear();
-                gl->glUseProgram(m_program.id);
-                for (int i = 0; i < 4; ++i)
-                    gl->glUniform1i(
-                        uniform(kit, ("iChannel" + std::to_string(i)).c_str()), i);
-                gl->glUseProgram(0);
-            } else if (why != m_error) {
-                m_error = why;
-                qWarning("Shadertoy: %s", qPrintable(why));
-            }
-        }
-        if (!m_ready)
+        Compiled* c = compiled(kit, p);
+        if (!c || !c->ok)
             return {};
 
         for (int i = 1; i <= 3; ++i)
             upload(gl, i, p.staticValue(k::shadertoyChannel(i)).toString());
+
+        const QSize size = in.layer->size;
+        const int64_t frame = in.localFrame;
+        bool anyBuffer = false;
+        for (int i = 0; i < 4; ++i)
+            anyBuffer = anyBuffer || c->plan.used[i];
+        if (anyBuffer && !(c->lastFrame == frame && c->bufferSize == size && c->cur[firstUsed(*c)]))
+            drawBuffers(kit, in, *c, frame);
+
+        PooledTarget out = kit.acquire(size, in.layer->format);
+        drawPass(kit, in, *c, 4, *out);
+        return out;
+    }
+
+private:
+    static int firstUsed(const Compiled& c)
+    {
+        for (int i = 0; i < 4; ++i) {
+            if (c.plan.used[i])
+                return i;
+        }
+        return 0;
+    }
+
+    static void release(GlKit& kit, Compiled& c)
+    {
+        for (GlProgram& pr : c.program)
+            pr.destroy(kit.gl());
+        for (int i = 0; i < 4; ++i) {
+            c.cur[i] = {};
+            c.prev[i] = {};
+        }
+    }
+
+    /// The compiled shader of the parameters (built on first use, the least recently used of more
+    /// than six is dropped).
+    Compiled* compiled(GlKit& kit, const ParamSet& p)
+    {
+        GlFunctions* gl = kit.gl();
+        QStringList buffers, bindings;
+        for (int i = 0; i < 4; ++i)
+            buffers << p.staticValue(k::shadertoyBuffer(i)).toString();
+        for (int pass = 0; pass < 5; ++pass) {
+            for (int ch = 0; ch < 4; ++ch)
+                bindings << p.staticValue(k::shadertoyBinding(pass, ch)).toString();
+        }
+        const QString image = p.staticValue(k::ShadertoyCode).toString();
+        const QString common = p.staticValue(k::ShadertoyCommon).toString();
+        const QString key = image + QChar(0x1f) + common + QChar(0x1f) + buffers.join(QChar(0x1e))
+            + QChar(0x1f) + bindings.join(QChar(','));
+        ++m_clock;
+        for (auto& c : m_cache) {
+            if (c->key == key) {
+                c->used = m_clock;
+                return c.get();
+            }
+        }
+        if (m_cache.size() >= 6) {
+            size_t oldest = 0;
+            for (size_t i = 1; i < m_cache.size(); ++i) {
+                if (m_cache[i]->used < m_cache[oldest]->used)
+                    oldest = i;
+            }
+            release(kit, *m_cache[oldest]);
+            m_cache.erase(m_cache.begin() + std::ptrdiff_t(oldest));
+        }
+        auto c = std::make_unique<Compiled>();
+        c->key = key;
+        c->used = m_clock;
+        c->plan = shadertoy::makePlan(image, common, buffers, bindings);
+        QString why = c->plan.error;
+        c->ok = why.isEmpty();
+        for (int pass = 0; pass < 5 && c->ok; ++pass) {
+            if (!c->plan.used[pass])
+                continue;
+            const QByteArray source
+                = shadertoy::composePass(c->plan.common, c->plan.code[pass], pass == 4).toUtf8();
+            if (!c->program[pass].build(gl, pass == 4 ? "shadertoy" : "shadertoy buffer",
+                    source.constData(), &why)) {
+                c->ok = false;
+                break;
+            }
+            gl->glUseProgram(c->program[pass].id);
+            for (int i = 0; i < 4; ++i)
+                gl->glUniform1i(c->program[pass].uniform(gl, ("iChannel" + std::to_string(i)).c_str()), i);
+            gl->glUseProgram(0);
+        }
+        if (!c->ok) {
+            qWarning("Shadertoy: %s", qPrintable(why));
+            for (GlProgram& pr : c->program)
+                pr.destroy(gl);
+        }
+        m_cache.push_back(std::move(c));
+        return m_cache.back().get();
+    }
+
+    /// The texture and size iChannel@p ch of pass @p pass reads.
+    std::pair<GLuint, QSize> sourceOf(GlKit& kit, const EffectInput& in, const Compiled& c, int pass, int ch) const
+    {
+        const shadertoy::Source s = c.plan.source[pass][ch];
+        using S = shadertoy::Source;
+        const std::pair<GLuint, QSize> nothing {kit.transparentTexture(), QSize(1, 1)};
+        if (s == S::Clip)
+            return {in.layer->texture, in.layer->size};
+        if (s == S::Picture1 || s == S::Picture2 || s == S::Picture3) {
+            const int i = int(s) - int(S::Picture1);
+            if (in.channels[i])
+                return {in.channels[i]->texture, in.channels[i]->size};
+            return {m_channels[i].texture ? m_channels[i].texture : kit.transparentTexture(),
+                m_channels[i].size};
+        }
+        if (s >= S::BufferA) {
+            const int j = int(s) - int(S::BufferA);
+            if (!c.plan.used[j])
+                return nothing;
+            // A buffer that comes earlier is read as drawn in this frame, itself and later ones as
+            // of the frame before; the Image reads them all as drawn now.
+            const PooledTarget& t = pass == 4 || j < pass ? c.cur[j] : c.prev[j];
+            if (t)
+                return {t->texture, t->size};
+        }
+        return nothing;
+    }
+
+    void drawBuffers(GlKit& kit, const EffectInput& in, Compiled& c, int64_t frame)
+    {
+        const QSize size = in.layer->size;
+        const bool continues = c.lastFrame >= 0 && frame == c.lastFrame + 1 && c.bufferSize == size
+            && c.cur[firstUsed(c)];
+        for (int i = 0; i < 4; ++i) {
+            if (!c.plan.used[i]) {
+                c.cur[i] = {};
+                c.prev[i] = {};
+                continue;
+            }
+            if (continues) {
+                c.prev[i] = std::move(c.cur[i]);
+            } else {
+                // A jump (or the first frame): the buffers start empty, like Shadertoy's first frame.
+                c.prev[i] = kit.acquire(size, in.layer->format);
+                kit.bindTarget(*c.prev[i]);
+                kit.clearTransparent();
+            }
+            c.cur[i] = kit.acquire(size, in.layer->format);
+        }
+        c.lastFrame = frame;
+        c.bufferSize = size;
+        for (int i = 0; i < 4; ++i) {
+            if (c.plan.used[i])
+                drawPass(kit, in, c, i, *c.cur[i]);
+        }
+    }
+
+    void drawPass(GlKit& kit, const EffectInput& in, const Compiled& c, int pass, const RenderTarget& target)
+    {
+        GlFunctions* gl = kit.gl();
+        const GlProgram& program = c.program[pass];
+        kit.bindTarget(target);
+        kit.setBlendOver(false);
+        gl->glUseProgram(program.id);
+        kit.setFullscreen(program);
+        const ParamSet& p = *in.params;
+        const auto at = [&](const char* name) { return program.uniform(gl, name); };
 
         const float width = float(in.layer->size.width());
         const float height = float(in.layer->size.height());
@@ -90,34 +257,31 @@ public:
         const float mx = float(p.value(k::ShadertoyMouseX, in.localFrame, 50.0) / 100.0 * width);
         const float my = float(p.value(k::ShadertoyMouseY, in.localFrame, 50.0) / 100.0 * height);
         const bool down = fxmath::boolParam(p, k::ShadertoyMouseDown, false);
-
-        PooledTarget out = begin(kit, *in.layer);
-        gl->glUniform3f(uniform(kit, "iResolution"), width, height, 1.f);
-        gl->glUniform1f(uniform(kit, "iTime"), float(seconds));
-        gl->glUniform1f(uniform(kit, "iTimeDelta"), float(1.0 / std::max(1.0, in.fps)));
-        gl->glUniform1i(uniform(kit, "iFrame"), int(in.localFrame));
+        gl->glUniform3f(at("iResolution"), width, height, 1.f);
+        gl->glUniform1f(at("iTime"), float(seconds));
+        gl->glUniform1f(at("iTimeDelta"), float(1.0 / std::max(1.0, in.fps)));
+        gl->glUniform1i(at("iFrame"), int(in.localFrame));
         // Shadertoy: xy the pointer, zw the click position (negative while not pressed).
-        gl->glUniform4f(uniform(kit, "iMouse"), mx, my, down ? mx : -mx, down ? my : -my);
+        gl->glUniform4f(at("iMouse"), mx, my, down ? mx : -mx, down ? my : -my);
         const QDate date = QDate::currentDate();
-        gl->glUniform4f(uniform(kit, "iDate"), float(date.year()), float(date.month() - 1),
+        gl->glUniform4f(at("iDate"), float(date.year()), float(date.month() - 1),
             float(date.day()), float(QTime(0, 0).secsTo(QTime::currentTime())));
-        gl->glUniform1f(uniform(kit, "iSampleRate"), 44100.f);
+        gl->glUniform1f(at("iSampleRate"), 44100.f);
+        gl->glUniform1f(at("iFrameRate"), float(std::max(1.0, in.fps)));
         const float times[4] = {0.f, 0.f, 0.f, 0.f};
-        gl->glUniform1fv(uniform(kit, "iChannelTime"), 4, times);
-        float sizes[12] = {width, height, 1.f};
-        for (int i = 1; i <= 3; ++i) {
-            sizes[i * 3] = float(m_channels[i - 1].size.width());
-            sizes[i * 3 + 1] = float(m_channels[i - 1].size.height());
-            sizes[i * 3 + 2] = 1.f;
+        gl->glUniform1fv(at("iChannelTime"), 4, times);
+        float sizes[12] = {};
+        for (int ch = 0; ch < 4; ++ch) {
+            const auto [texture, size] = sourceOf(kit, in, c, pass, ch);
+            sizes[ch * 3] = float(size.width());
+            sizes[ch * 3 + 1] = float(size.height());
+            sizes[ch * 3 + 2] = 1.f;
+            kit.bindTexture(ch, texture);
         }
-        gl->glUniform3fv(uniform(kit, "iChannelResolution"), 4, sizes);
-        for (int i = 1; i <= 3; ++i)
-            kit.bindTexture(i, m_channels[i - 1].texture);
-        draw(kit, *in.layer);
-        return out;
+        gl->glUniform3fv(at("iChannelResolution"), 4, sizes);
+        kit.drawQuad();
     }
 
-private:
     /// Puts the picture of @p path (or one black pixel) into iChannel@p unit.
     void upload(GlFunctions* gl, int unit, const QString& path)
     {
@@ -156,9 +320,8 @@ private:
     }
 
     Channel m_channels[3];
-    QString m_code;
-    QString m_error;
-    bool m_ready = false;
+    std::vector<std::unique_ptr<Compiled>> m_cache;
+    uint64_t m_clock = 0;
 };
 
 const GlEffectFactory kTable[] = {

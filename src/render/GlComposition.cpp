@@ -1266,6 +1266,10 @@ PooledTarget GlComposition::effectNode(GlKit& kit, const CompEval& ev, const Com
     in.localFrame = ev.compFrame;
     in.params = &n.params;
     in.fps = ev.fps;
+    if (effect->wantsChannels()) {
+        for (int i = 1; i <= 3; ++i)
+            in.channels[i - 1] = targetOf(inputOwner(n, nodeports::iChannel(i)));
+    }
     // Time effects (Echo, Strobe) get no history inside a composition: they show the
     // current frame (documented gap).
     return effect->apply(kit, in);
