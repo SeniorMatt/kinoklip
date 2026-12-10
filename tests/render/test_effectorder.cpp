@@ -100,6 +100,43 @@ private slots:
         QCOMPARE(alpha(render(tl), 280, 90), 255);
     }
 
+    /// Issue 48: Mask effects next to each other combine by their modes (two Add masks show both
+    /// shapes, Subtract cuts the second out, Intersect keeps the overlap); a Mask effect after
+    /// another effect still masks what that left.
+    void maskEffectsCombine()
+    {
+        if (!m_gpu->isGpu())
+            QSKIP("no OpenGL");
+        const auto box = [](TimelineData& tl, double cx, MaskMode mode) {
+            EffectInstance e = fx(tl, fxid::Mask);
+            e.mask = makeMask(MaskShape::Rectangle, e.id, QSizeF(100, 100));
+            e.mask->params.setBase(maskkeys::PosX, cx);
+            e.mask->mode = mode;
+            return e;
+        };
+        // Left box x 60..160 (cx -50), right box x 110..210 (cx 0 -> 110..210); overlap 110..160.
+        const auto build = [&](MaskMode second) {
+            TimelineData tl = redTimeline();
+            theClip(tl).effects.append(box(tl, -50, MaskMode::Add));
+            theClip(tl).effects.append(box(tl, 0, second));
+            return render(tl);
+        };
+        QImage add = build(MaskMode::Add);
+        QCOMPARE(alpha(add, 80, 90), 255); // only the first shape
+        QCOMPARE(alpha(add, 135, 90), 255); // both
+        QCOMPARE(alpha(add, 190, 90), 255); // only the second shape
+        QCOMPARE(alpha(add, 20, 90), 0);
+        QCOMPARE(alpha(add, 280, 90), 0);
+        QImage sub = build(MaskMode::Subtract);
+        QCOMPARE(alpha(sub, 80, 90), 255);
+        QCOMPARE(alpha(sub, 135, 90), 0);
+        QCOMPARE(alpha(sub, 190, 90), 0);
+        QImage inter = build(MaskMode::Intersect);
+        QCOMPARE(alpha(inter, 80, 90), 0);
+        QCOMPARE(alpha(inter, 135, 90), 255);
+        QCOMPARE(alpha(inter, 190, 90), 0);
+    }
+
     /// Transform then Mask is not Mask then Transform, and swapping the two in the stack (the
     /// Inspector's up / down arrows, QVector::move) swaps the results.
     void transformAndMaskOrder()

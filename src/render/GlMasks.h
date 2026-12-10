@@ -62,6 +62,11 @@ public:
     [[nodiscard]] PooledTarget applyOne(GlKit& kit, const RenderTarget& layer,
         const MaskLayerGeometry& geometry, const MaskData& mask, int64_t localFrame);
 
+    /// Same for a list of masks combined by their modes (a run of Mask effects, issue 48).
+    [[nodiscard]] PooledTarget applyList(GlKit& kit, const RenderTarget& layer,
+        const MaskLayerGeometry& geometry, const std::vector<const MaskData*>& masks,
+        int64_t localFrame);
+
 private:
     /// The combine passes over m_masks (already filtered to the renderable ones).
     PooledTarget combine(GlKit& kit, const RenderTarget& layer, const MaskLayerGeometry& g,

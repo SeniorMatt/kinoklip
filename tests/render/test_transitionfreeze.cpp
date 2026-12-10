@@ -90,8 +90,8 @@ private slots:
         QVERIFY(qGray(late.pixel(160, 90)) > 0x30 + 5); // the held last frame of A, 1 - 5/11 faded
     }
 
-    // Placement: off (default) the handles limit a new transition and refuse it where there are
-    // none; on, the whole length the clips allow is placed (1 s centred = 25 frames at 25 fps).
+    // Placement: off (default) the handles limit a new transition, but where there are none (or
+    // under half of the length asked for) it is still added with its full length; on, the whole length the clips allow is placed (1 s centred = 25 frames at 25 fps).
     void placementFollowsThePreference()
     {
         QSettings().remove(QStringLiteral("edit/transitionFreezeFrames"));
@@ -129,7 +129,7 @@ private slots:
             const ClipData* clip = editops::clipById(f.view(), right);
             return ok && clip->transitionIn ? clip->transitionIn->duration : int64_t(0);
         };
-        QCOMPARE(place(false), int64_t(0)); // no handles: refused, exactly as with issue 45
+        QCOMPARE(place(false), int64_t(25)); // no handles: still added, edge frames hold (issue 45 follow-up)
         QCOMPARE(place(true), int64_t(25)); // 1 s centred, 12 frames before and 13 after the cut
         QSettings().remove(QStringLiteral("edit/transitionFreezeFrames"));
     }
@@ -144,14 +144,14 @@ private slots:
         ClipData b = mediaClip(tl, QStringLiteral("motion"), 20, 20, 4 * 40000, 40 * 40000); // 4 before
         addClip(tl, TrackType::Video, 0, a);
         addClip(tl, TrackType::Video, 0, b);
-        const TransitionData t = EffectRegistry::instance().createTransition(QStringLiteral("cross_dissolve"), 20);
+        const TransitionData t = EffectRegistry::instance().createTransition(QStringLiteral("cross_dissolve"), 14);
         TimelineData limited = tl;
         QVERIFY(editops::placeTransition(limited, b.id, true, t, EditBehaviour::limitTransitionsByHandles()));
         QCOMPARE(editops::clipById(limited, b.id)->transitionIn->duration, int64_t(8)); // 2 x 4
         QSettings().setValue(QStringLiteral("edit/transitionFreezeFrames"), true);
         TimelineData frozen = tl;
         QVERIFY(editops::placeTransition(frozen, b.id, true, t, EditBehaviour::limitTransitionsByHandles()));
-        QCOMPARE(editops::clipById(frozen, b.id)->transitionIn->duration, int64_t(20));
+        QCOMPARE(editops::clipById(frozen, b.id)->transitionIn->duration, int64_t(14));
         QSettings().remove(QStringLiteral("edit/transitionFreezeFrames"));
     }
 };

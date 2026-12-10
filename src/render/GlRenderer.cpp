@@ -459,6 +459,25 @@ void GlRenderer::finishPending(bool keepNewest)
 
 // ---- Decoding ----
 
+namespace {
+
+/// The Mask effects standing next to each other from index @p first (below @p count), the
+/// instances' masks in stack order into @p run; returns the index of the last one (issue 48).
+template<typename Instances>
+size_t collectMaskRun(
+    const Instances& instances, size_t first, size_t count, std::vector<const MaskData*>& run)
+{
+    run.clear();
+    size_t last = first;
+    for (size_t j = first; j < count && instances[j]->mask; ++j) {
+        run.push_back(&*instances[j]->mask);
+        last = j;
+    }
+    return last;
+}
+
+} // namespace
+
 void GlRenderer::queueDecode(const ClipData* clip, int64_t frame, int64_t nextFrame,
     const TimelineData& tl, const NestedTimelines& nested, const MediaPathMap* media, int depth)
 {
@@ -1487,9 +1506,16 @@ void GlRenderer::drawClip(
             in.mediaPath = m_media ? m_media->value(clip.mediaId) : QString();
             in.waitForAi = m_waitForAi;
             in.mask = m_activeInstances[i]->mask ? &*m_activeInstances[i]->mask : nullptr;
+            std::vector<const MaskData*> maskRun;
+            size_t consumed = i;
+            if (in.mask) {
+                consumed = collectMaskRun(m_activeInstances, i, m_activeEffects.size(), maskRun);
+                in.maskRun = &maskRun;
+            }
             PooledTarget next = m_activeEffects[i]->apply(*m_kit, in);
             if (next)
                 layer = std::move(next);
+            i = consumed;
         }
     }
     if (graded) {
@@ -1562,9 +1588,16 @@ void GlRenderer::applyEffects(const LayerJob& job, int64_t at, size_t count, Poo
         in.mediaPath = m_media ? m_media->value(job.clip->mediaId) : QString();
         in.waitForAi = m_waitForAi;
         in.mask = job.instances[i]->mask ? &*job.instances[i]->mask : nullptr;
+        std::vector<const MaskData*> maskRun;
+        size_t consumed = i;
+        if (in.mask) {
+            consumed = collectMaskRun(job.instances, i, count, maskRun);
+            in.maskRun = &maskRun;
+        }
         PooledTarget next = job.effects[i]->apply(*m_kit, in);
         if (next)
             layer = std::move(next);
+        i = consumed;
     }
 }
 

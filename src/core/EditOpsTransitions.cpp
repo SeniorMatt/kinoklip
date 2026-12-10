@@ -171,8 +171,16 @@ bool placeTransition(TimelineData& data, quint64 clipId, bool head,
     const auto loc = findClip(data, clipId);
     if (!loc || data.track(loc->track)->locked)
         return false;
-    const int64_t limit
-        = maxTransitionDuration(data, clipId, head, transition.alignment, limitByHandles);
+    int64_t limit = maxTransitionDuration(data, clipId, head, transition.alignment, limitByHandles);
+    if (limitByHandles) {
+        // Resolve shortens a transition to the media the clips have beyond the cut, but a sliver
+        // of a transition (or none, clips cut at the end of their media) helps nobody: when the
+        // handles give less than half of the length asked for, the transition keeps its length
+        // and the frames beyond the media hold the clips' edge frames (issue 45).
+        const int64_t wanted = std::max<int64_t>(1, transition.duration);
+        if (limit < 1 || limit < (wanted + 1) / 2)
+            limit = maxTransitionDuration(data, clipId, head, transition.alignment, false);
+    }
     if (limit < 1)
         return false;
     const quint64 previous = head ? cutNeighbour(data, clipId, true) : 0;

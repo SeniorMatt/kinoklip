@@ -312,6 +312,17 @@ PooledTarget GlMasks::applyOne(GlKit& kit, const RenderTarget& layer, const Mask
     return combine(kit, layer, g, localFrame);
 }
 
+PooledTarget GlMasks::applyList(GlKit& kit, const RenderTarget& layer, const MaskLayerGeometry& g,
+    const std::vector<const MaskData*>& masks, int64_t localFrame)
+{
+    m_masks.clear();
+    for (const MaskData* m : masks) {
+        if (m && m->isRenderable())
+            m_masks.push_back(m);
+    }
+    return combine(kit, layer, g, localFrame);
+}
+
 PooledTarget GlMasks::combine(GlKit& kit, const RenderTarget& layer, const MaskLayerGeometry& g,
     int64_t localFrame)
 {
