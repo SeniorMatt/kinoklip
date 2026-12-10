@@ -8,6 +8,7 @@
 // others are skipped (one warning per effect id); masks are applied as hard-edged clip paths
 // (maskMatte()).
 #include "core/CompLinks.h"
+#include "core/EditBehaviour.h"
 #include "core/CompOps.h"
 #include "core/OutputBlanking.h"
 #include "core/Sizing.h"
@@ -286,6 +287,16 @@ private:
         return image;
     }
 
+    /// The side of a transition to draw: nullptr where the clip has no media at this frame and
+    /// the freeze preference is off (the track below shows then, issue 52); else @p clip.
+    const ClipData* transitionSide(const ClipData* clip) const
+    {
+        if (!clip || EditBehaviour::transitionFreezeFramesLive()
+            || transitionSideHasMedia(*clip, m_frame, m_timeline->fps))
+            return clip;
+        return nullptr;
+    }
+
     /// Dissolve approximation of every transition: temp = A·(1 − t) + B·t (CompositionMode_Plus
     /// adds premultiplied values), then temp over the output.
     void drawTransition(QPainter& painter, const TransitionSpan& span)
@@ -303,11 +314,11 @@ private:
         temp.fill(Qt::transparent);
         {
             QPainter p(&temp);
-            if (span.outgoing)
-                drawClip(p, *span.outgoing, 1.0 - t);
+            if (const ClipData* out = transitionSide(span.outgoing))
+                drawClip(p, *out, 1.0 - t);
             p.setCompositionMode(QPainter::CompositionMode_Plus);
-            if (span.incoming)
-                drawClipPlus(p, *span.incoming, t);
+            if (const ClipData* in = transitionSide(span.incoming))
+                drawClipPlus(p, *in, t);
         }
         painter.drawImage(0, 0, temp);
     }
@@ -320,13 +331,13 @@ private:
         QImage b(m_out, QImage::Format_ARGB32_Premultiplied);
         a.fill(Qt::transparent);
         b.fill(Qt::transparent);
-        if (span.outgoing) {
+        if (const ClipData* out = transitionSide(span.outgoing)) {
             QPainter p(&a);
-            drawClip(p, *span.outgoing, 1.0);
+            drawClip(p, *out, 1.0);
         }
-        if (span.incoming) {
+        if (const ClipData* in = transitionSide(span.incoming)) {
             QPainter p(&b);
-            drawClip(p, *span.incoming, 1.0);
+            drawClip(p, *in, 1.0);
         }
         const ParamSet& params = span.transition->params;
         const QImage mask = luma::maskFor(params.staticValue(luma::kPatternKey, QStringLiteral("radial")).toString(),
@@ -364,8 +375,8 @@ private:
             }
             return layer;
         };
-        const QImage a = side(span.outgoing);
-        const QImage b = side(span.incoming);
+        const QImage a = side(transitionSide(span.outgoing));
+        const QImage b = side(transitionSide(span.incoming));
         Composition fallback;
         const Composition* comp = nullptr;
         if (span.transition->composition) {

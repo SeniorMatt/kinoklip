@@ -1056,7 +1056,7 @@ void GlRenderer::drawTransitionSides(
 {
     // Past the media's end (or before its start) a side holds its edge frame with the freeze
     // preference on; off, it is left out and the track below shows (#52). Lengths never change.
-    const bool hold = !EditBehaviour::limitTransitionsByHandles();
+    const bool hold = EditBehaviour::transitionFreezeFramesLive();
     const auto drawn = [&](const ClipData* clip) {
         return clip && clip->enabled
             && (hold || transitionSideHasMedia(*clip, fc.frame, fc.timeline->fps));
