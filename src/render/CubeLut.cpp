@@ -144,7 +144,7 @@ bool CubeLut::parse(const QByteArray& rawText, QString* error)
                 // The Adobe spelling of the domain: "min max" for all channels.
                 float v[2];
                 if (parseFloats(rest, v, 2) != 2)
-                    return fail(tr("line %1: malformed input range").arg(lineNumber));
+                    return fail(tr("line %1: malformed domain").arg(lineNumber));
                 std::fill(m_min, m_min + 3, v[0]);
                 std::fill(m_max, m_max + 3, v[1]);
             } else if (key == "DOMAIN_MIN" || key == "DOMAIN_MAX") {
