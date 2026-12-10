@@ -15001,8 +15001,20 @@ Thank you for watching</source>
         <translation>Переходи без достатнього запасу матеріалу використовують стоп-кадри</translation>
     </message>
     <message>
-        <source>On: a transition may be longer than the media the clips have beyond the cut; the missing frames hold the outgoing clip's last frame and the incoming clip's first frame instead of showing the track below. Off: a new transition is shortened to the media the clips have.</source>
-        <translation>Увімк.: перехід може бути довшим за запас матеріалу у кліпів за монтажною склейкою; відсутні кадри тримають останній кадр вихідного кліпу та перший кадр вхідного замість доріжки нижче. Вимк.: новий перехід вкорочується до наявного матеріалу.</translation>
+        <source>Ask before trimming clips for a transition</source>
+        <translation>Питати перед підрізанням кліпів для переходу</translation>
+    </message>
+    <message>
+        <source>Existing transitions keep their length. Where a clip has no media left, on holds its first or last frame; off shows the track below.</source>
+        <translation>Наявні переходи зберігають довжину. Там, де в кліпу не лишилося матеріалу, «увімк.» утримує його перший або останній кадр, «вимк.» показує доріжку нижче.</translation>
+    </message>
+    <message>
+        <source>Off: clips with too little media beyond the cut are trimmed without asking when you add a transition.</source>
+        <translation>Вимк.: кліпи, що мають замало матеріалу за стиком, підрізаються без питання під час додавання переходу.</translation>
+    </message>
+    <message>
+        <source>On: a transition may be longer than the media the clips have beyond the cut; the missing frames hold the outgoing clip's last frame and the incoming clip's first frame instead of showing the track below. Off: the clips are trimmed to make room, so both play through the transition.</source>
+        <translation>Увімк.: перехід може бути довшим за матеріал, який кліпи мають за монтажним стиком; кадри, яких бракує, утримують останній кадр вихідного кліпу й перший кадр вхідного замість того, щоб показувати доріжку нижче. Вимк.: кліпи підрізаються, щоб звільнити місце, і обидва відтворюються під час переходу.</translation>
     </message>
     <message>
         <source>Transitions</source>
@@ -36981,22 +36993,6 @@ Restart Kinoklip to apply them.</source>
 <context>
     <name>kk::TimelineDialogs</name>
     <message>
-        <source>There is not enough media to create the transition: %n frame is missing.
-
-Trim the clips so the media covers the transition?</source>
-        <translation>Недостатньо медіа для створення переходу: бракує кадрів: %n.
-
-Підрізати кліпи, щоб медіа покривало перехід?</translation>
-    </message>
-    <message>
-        <source>There is not enough media to create the transition: %n frames are missing.
-
-Trim the clips so the media covers the transition?</source>
-        <translation>Недостатньо медіа для створення переходу: бракує кадрів: %n.
-
-Підрізати кліпи, щоб медіа покривало перехід?</translation>
-    </message>
-    <message>
         <source>Apply</source>
         <translation>Застосувати</translation>
     </message>
@@ -37049,10 +37045,6 @@ Trim the clips so the media covers the transition?</source>
         <translation>Вставити атрибути</translation>
     </message>
     <message>
-        <source>Shorten Transition</source>
-        <translation>Скоротити перехід</translation>
-    </message>
-    <message>
         <source>Speed Change</source>
         <translation>Зміна швидкості</translation>
     </message>
@@ -37067,6 +37059,14 @@ Trim the clips so the media covers the transition?</source>
     <message>
         <source>Trim Clips</source>
         <translation>Підрізати кліпи</translation>
+    </message>
+    <message>
+        <source>Insufficient handles to apply transition. Some clips will be trimmed to create a transition of the requested length.</source>
+        <translation>Недостатньо запасу (handles) для застосування переходу. Деякі кліпи буде підрізано, щоб створити перехід потрібної довжини.</translation>
+    </message>
+    <message>
+        <source>Don't ask again</source>
+        <translation>Більше не питати</translation>
     </message>
     <message>
         <source>Video Attributes</source>
@@ -41278,8 +41278,12 @@ Open a multicam clip from the media pool or move the playhead over one.</source>
         <translation>Підрізати кліпи</translation>
     </message>
     <message>
-        <source>Shorten Transition</source>
-        <translation>Скоротити перехід</translation>
+        <source>Insufficient handles to apply transition. Some clips will be trimmed to create a transition of the requested length.</source>
+        <translation>Недостатньо запасу (handles) для застосування переходу. Деякі кліпи буде підрізано, щоб створити перехід потрібної довжини.</translation>
+    </message>
+    <message>
+        <source>Don't ask again</source>
+        <translation>Більше не питати</translation>
     </message>
     <message>
         <source>Clip Marker</source>

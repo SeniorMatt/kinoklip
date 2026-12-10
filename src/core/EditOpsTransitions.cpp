@@ -52,6 +52,25 @@ int64_t beforeCut(int64_t d, TransitionAlignment alignment)
     return t.framesBeforeCut();
 }
 
+/// Ripple-trims clip @p clipId (and, with @p linked, linked clips whose same edge is on the
+/// same frame) by @p delta frames at its head or tail; the sync-locked tracks follow.
+void rippleTrimLinked(TimelineData& data, quint64 clipId, bool head, int64_t delta, bool linked)
+{
+    const ClipData* clip = clipById(data, clipId);
+    if (!clip || delta == 0)
+        return;
+    const int64_t edge = head ? clip->start : clip->end();
+    QVector<quint64> ids {clipId};
+    if (linked) {
+        for (quint64 id : linkedClips(data, clipId)) {
+            const ClipData* other = clipById(data, id);
+            if (id != clipId && other && (head ? other->start : other->end()) == edge)
+                ids.append(id);
+        }
+    }
+    rippleTrimSynced(data, ids, head, delta);
+}
+
 } // namespace
 
 quint64 cutNeighbour(const TimelineData& data, quint64 clipId, bool head)
@@ -190,6 +209,63 @@ bool placeTransition(TimelineData& data, quint64 clipId, bool head,
     slot->duration = std::clamp<int64_t>(slot->duration, 1, limit);
     if (ClipData* left = previous ? clipById(data, previous) : nullptr)
         left->transitionOut.reset(); // one transition per cut
+    return true;
+}
+
+bool transitionNeedsTrim(const TimelineData& data, quint64 clipId, bool head,
+    const TransitionData& transition)
+{
+    if (!head) {
+        clipId = cutNeighbour(data, clipId, false); // a tail with no next clip is a fade
+        if (!clipId)
+            return false;
+    }
+    const ClipData* clip = clipById(data, clipId);
+    const quint64 outId = cutNeighbour(data, clipId, true);
+    if (!clip || !outId)
+        return false;
+    const ClipData* out = clipById(data, outId);
+    if (clip->transitionIn || out->transitionOut)
+        return false; // replacing a transition keeps its length (old projects stay as they are)
+    const int64_t d = std::min(std::max<int64_t>(1, transition.duration),
+        maxTransitionDuration(data, clipId, true, transition.alignment, false));
+    return d >= 1 && transitionShortfall(data, clipId, true, d, transition.alignment).any();
+}
+
+bool trimForTransition(TimelineData& data, quint64 clipId, bool head, bool linked)
+{
+    if (!head) {
+        const quint64 next = cutNeighbour(data, clipId, false);
+        if (!next)
+            return false;
+        clipId = next;
+    }
+    const ClipData* in = clipById(data, clipId);
+    const quint64 outId = cutNeighbour(data, clipId, true);
+    if (!in || !in->transitionIn || !outId)
+        return false;
+    const int64_t a = clipById(data, outId)->duration;
+    const int64_t b = in->duration;
+    const TransitionData t = *in->transitionIn;
+    // The longest length (down from the one asked for) whose trims still leave the window's
+    // own frames in both clips: trimming the outgoing tail by x also takes x frames from the
+    // frames before the cut.
+    int64_t chosen = 0;
+    HandleShortfall s;
+    for (int64_t d = std::max<int64_t>(1, t.duration); d >= 1 && !chosen; --d) {
+        const HandleShortfall c = transitionShortfall(data, clipId, true, d, t.alignment);
+        const int64_t before = beforeCut(d, t.alignment);
+        if (a - c.outgoing >= std::max<int64_t>(1, before)
+            && b - c.incoming >= std::max<int64_t>(1, d - before)) {
+            chosen = d;
+            s = c;
+        }
+    }
+    if (!chosen || (!s.any() && chosen == t.duration))
+        return false;
+    rippleTrimLinked(data, outId, false, -s.outgoing, linked);
+    rippleTrimLinked(data, clipId, true, s.incoming, linked);
+    clipById(data, clipId)->transitionIn->duration = chosen;
     return true;
 }
 

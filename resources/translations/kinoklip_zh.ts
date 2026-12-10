@@ -14975,8 +14975,20 @@ Thank you for watching</source>
         <translation>素材不足的转场使用定格帧</translation>
     </message>
     <message>
-        <source>On: a transition may be longer than the media the clips have beyond the cut; the missing frames hold the outgoing clip's last frame and the incoming clip's first frame instead of showing the track below. Off: a new transition is shortened to the media the clips have.</source>
-        <translation>开启：转场可以比剪辑点两侧片段的余量更长；缺少的帧会保持前一片段的最后一帧和后一片段的第一帧，而不是露出下方轨道。关闭：新转场会缩短到片段现有的素材长度。</translation>
+        <source>Ask before trimming clips for a transition</source>
+        <translation>为转场修剪剪辑前询问</translation>
+    </message>
+    <message>
+        <source>Existing transitions keep their length. Where a clip has no media left, on holds its first or last frame; off shows the track below.</source>
+        <translation>现有转场保持其长度。当剪辑没有剩余素材时,开启会保持其第一帧或最后一帧;关闭则显示下方轨道。</translation>
+    </message>
+    <message>
+        <source>Off: clips with too little media beyond the cut are trimmed without asking when you add a transition.</source>
+        <translation>关闭:添加转场时,剪切点之外素材过少的剪辑将不经询问直接修剪。</translation>
+    </message>
+    <message>
+        <source>On: a transition may be longer than the media the clips have beyond the cut; the missing frames hold the outgoing clip's last frame and the incoming clip's first frame instead of showing the track below. Off: the clips are trimmed to make room, so both play through the transition.</source>
+        <translation>开启:转场可以比剪辑在剪切点之外拥有的素材更长;缺少的帧会保持出点剪辑的最后一帧和入点剪辑的第一帧,而不是显示下方轨道。关闭:修剪剪辑以腾出空间,使两个剪辑都在转场期间播放。</translation>
     </message>
     <message>
         <source>Transitions</source>
@@ -36933,22 +36945,6 @@ Restart Kinoklip to apply them.</source>
 <context>
     <name>kk::TimelineDialogs</name>
     <message>
-        <source>There is not enough media to create the transition: %n frame is missing.
-
-Trim the clips so the media covers the transition?</source>
-        <translation>素材不足以创建转场：缺少 %n 帧。
-
-是否修剪片段，让素材覆盖该转场？</translation>
-    </message>
-    <message>
-        <source>There is not enough media to create the transition: %n frames are missing.
-
-Trim the clips so the media covers the transition?</source>
-        <translation>素材不足以创建转场：缺少 %n 帧。
-
-是否修剪片段，让素材覆盖该转场？</translation>
-    </message>
-    <message>
         <source>Apply</source>
         <translation>应用</translation>
     </message>
@@ -37001,10 +36997,6 @@ Trim the clips so the media covers the transition?</source>
         <translation>粘贴属性</translation>
     </message>
     <message>
-        <source>Shorten Transition</source>
-        <translation>缩短转场</translation>
-    </message>
-    <message>
         <source>Speed Change</source>
         <translation>变速</translation>
     </message>
@@ -37019,6 +37011,14 @@ Trim the clips so the media covers the transition?</source>
     <message>
         <source>Trim Clips</source>
         <translation>修剪片段</translation>
+    </message>
+    <message>
+        <source>Insufficient handles to apply transition. Some clips will be trimmed to create a transition of the requested length.</source>
+        <translation>余量不足,无法应用转场。部分剪辑将被修剪,以创建所需长度的转场。</translation>
+    </message>
+    <message>
+        <source>Don't ask again</source>
+        <translation>不再询问</translation>
     </message>
     <message>
         <source>Video Attributes</source>
@@ -41228,8 +41228,12 @@ Open a multicam clip from the media pool or move the playhead over one.</source>
         <translation>修剪片段</translation>
     </message>
     <message>
-        <source>Shorten Transition</source>
-        <translation>缩短转场</translation>
+        <source>Insufficient handles to apply transition. Some clips will be trimmed to create a transition of the requested length.</source>
+        <translation>余量不足,无法应用转场。部分剪辑将被修剪,以创建所需长度的转场。</translation>
+    </message>
+    <message>
+        <source>Don't ask again</source>
+        <translation>不再询问</translation>
     </message>
     <message>
         <source>Clip Marker</source>

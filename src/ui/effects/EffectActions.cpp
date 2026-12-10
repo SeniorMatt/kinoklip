@@ -5,6 +5,7 @@
 #include "core/AudioTransitions.h"
 #include "core/CompOps.h"
 #include "core/EditBehaviour.h"
+#include "core/TransitionTrim.h"
 #include "core/EditOps.h"
 #include "core/Generators.h"
 #include "core/Mask.h"
@@ -358,14 +359,24 @@ bool applyTransition(Project& project, quint64 clipId, const QString& descriptor
 
     // The tail of a clip touching its right neighbour is that neighbour's head: placeTransition
     // stores the cut's one transition there (a transitionOut on the left clip would not show).
+    // Not enough media beyond the cut: Resolve's "Insufficient handles" question (Trim Clips /
+    // Cancel), or hold frames with the freeze preference (#45, spec 257).
+    const TransitionData made = registry.createTransition(descriptorId, frames);
+    const HandleChoice choice = transitiontrim::choose(
+        editops::transitionNeedsTrim(project.timeline()->data(), clipId, atHead, made));
+    if (choice == HandleChoice::Cancel)
+        return false;
     project.beginEdit(tr("Add %1").arg(desc->name));
-    const bool placed = editops::placeTransition(project.timeline()->mutableData(), clipId,
-        atHead, registry.createTransition(descriptorId, frames),
-        EditBehaviour::limitTransitionsByHandles());
+    TimelineData& data = project.timeline()->mutableData();
+    const bool trim = choice == HandleChoice::TrimClips
+        && editops::transitionNeedsTrim(data, clipId, atHead, made);
+    const bool placed = editops::placeTransition(data, clipId, atHead, made);
     if (!placed) {
         project.cancelEdit();
         return false;
     }
+    if (trim)
+        editops::trimForTransition(data, clipId, atHead);
     project.endEdit();
     return true;
 }

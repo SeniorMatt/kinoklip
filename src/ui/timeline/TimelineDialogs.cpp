@@ -9,6 +9,7 @@
 #include "ui/common/TimecodeFormat.h"
 #include "ui/dialogs/ProjectSettingsDialog.h"
 
+#include <QAbstractButton>
 #include <QCheckBox>
 #include <QComboBox>
 #include <QCoreApplication>
@@ -24,8 +25,11 @@
 #include <QPixmap>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QSettings>
 #include <QSpinBox>
 #include <QVBoxLayout>
+
+#include <memory>
 
 namespace kk::timelinedialogs {
 
@@ -54,29 +58,37 @@ QList<std::pair<QString, QColor>> markerColors()
     return list;
 }
 
-HandleChoice askHandles(QWidget* parent, int64_t missingFrames, bool canShorten)
+QMessageBox* makeHandlesBox(QWidget* parent)
 {
-    QMessageBox box(QMessageBox::Question, tr("Insufficient Handles"),
-        plural(missingFrames,
-            QCoreApplication::translate("kk::TimelineDialogs",
-                "There is not enough media to create the transition: %n frame is missing.\n\n"
-                "Trim the clips so the media covers the transition?"),
-            QCoreApplication::translate("kk::TimelineDialogs",
-                "There is not enough media to create the transition: %n frames are missing.\n\n"
-                "Trim the clips so the media covers the transition?")),
+    // Resolve's text and buttons (#45); the check box is its "default in preferences".
+    auto* box = new QMessageBox(QMessageBox::Question, tr("Insufficient Handles"),
+        tr("Insufficient handles to apply transition. Some clips will be trimmed to create a "
+           "transition of the requested length."),
         QMessageBox::NoButton, parent);
-    QPushButton* trim = box.addButton(tr("Trim Clips"), QMessageBox::AcceptRole);
-    QPushButton* shorten
-        = canShorten ? box.addButton(tr("Shorten Transition"), QMessageBox::ActionRole) : nullptr;
-    QPushButton* cancel = box.addButton(QMessageBox::Cancel);
-    box.setDefaultButton(trim);
-    box.exec();
-    if (box.clickedButton() == trim)
-        return HandleChoice::TrimClips;
-    if (shorten && box.clickedButton() == shorten)
-        return HandleChoice::Shorten;
-    Q_UNUSED(cancel);
-    return HandleChoice::Cancel;
+    box->setObjectName(QStringLiteral("InsufficientHandlesDialog"));
+    QPushButton* trim = box->addButton(tr("Trim Clips"), QMessageBox::AcceptRole);
+    box->addButton(QMessageBox::Cancel);
+    auto* again = new QCheckBox(tr("Don't ask again"));
+    again->setObjectName(QStringLiteral("DontAskAgain"));
+    box->setCheckBox(again);
+    box->setDefaultButton(trim);
+    return box;
+}
+
+HandleChoice askHandles(QWidget* parent)
+{
+    const std::unique_ptr<QMessageBox> box(makeHandlesBox(parent));
+    box->exec();
+    QPushButton* trim = nullptr;
+    for (QAbstractButton* b : box->buttons()) {
+        if (box->buttonRole(b) == QMessageBox::AcceptRole)
+            trim = qobject_cast<QPushButton*>(b);
+    }
+    if (box->clickedButton() != trim)
+        return HandleChoice::Cancel;
+    if (box->checkBox()->isChecked())
+        QSettings().setValue(QStringLiteral("edit/transitionTrimAsk"), false);
+    return HandleChoice::TrimClips;
 }
 
 bool editMarker(QWidget* parent, Marker& marker, bool clipMarker, Rational fps)

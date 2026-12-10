@@ -5,6 +5,7 @@
 // what the user sees is exactly what they get.
 #include "core/EditBehaviour.h"
 #include "core/EffectRegistry.h"
+#include "core/TransitionTrim.h"
 #include "core/MacroFiles.h"
 #include "core/MediaPool.h"
 #include "core/Project.h"
@@ -491,11 +492,9 @@ bool TimelineWidget::executeDrop(const DropPlan& plan)
         return true;
     }
     case DropPlan::Kind::Transition: {
-        project->beginEdit(tr("Add Transition"));
-        TimelineData& data = project->timeline()->mutableData();
-        const auto loc = ops::findClip(data, plan.clipId);
-        if (!loc || data.track(loc->track)->locked) {
-            project->cancelEdit();
+        const TimelineData& current = project->timeline()->data();
+        const auto loc0 = ops::findClip(current, plan.clipId);
+        if (!loc0 || current.track(loc0->track)->locked) {
             emit m_controller->editRefused(tr("The track is locked."));
             return false;
         }
@@ -504,35 +503,52 @@ bool TimelineWidget::executeDrop(const DropPlan& plan)
         // Dropped on a selected clip (several selected): the dragged side (head or tail, as
         // under the pointer) of every selected clip on the same kind of track (owner request
         // 1.8.1).
+        struct Target
+        {
+            quint64 id;
+            bool head;
+            TransitionData transition;
+        };
+        QVector<Target> targets;
         const QVector<quint64> selected = m_controller->effectiveSelection();
-        if (selected.size() > 1 && selected.contains(plan.hitClipId)) {
-            int placed = 0;
+        const bool several = selected.size() > 1 && selected.contains(plan.hitClipId);
+        if (several) {
             for (quint64 id : selected) {
-                const auto l = ops::findClip(data, id);
-                if (!l || l->track.type != loc->track.type || data.track(l->track)->locked)
+                const auto l = ops::findClip(current, id);
+                if (!l || l->track.type != loc0->track.type || current.track(l->track)->locked)
                     continue;
                 TransitionData each = t;
                 each.duration = std::min(t.duration,
-                    std::max<int64_t>(1, data.track(l->track)->clips[size_t(l->clipIndex)].duration));
-                if (ops::placeTransition(
-                        data, id, plan.pointerHead, each, EditBehaviour::limitTransitionsByHandles()))
-                    ++placed;
+                    std::max<int64_t>(
+                        1, current.track(l->track)->clips[size_t(l->clipIndex)].duration));
+                targets.append({id, plan.pointerHead, each});
             }
-            if (placed == 0) {
-                project->cancelEdit();
-                emit m_controller->editRefused(tr("The transition does not fit at that edit."));
-                return false;
-            }
-            project->endEdit();
-            return true;
+        } else {
+            targets.append({plan.clipId, plan.head, t});
         }
-        // One transition per cut: placeTransition also clears a stale one on the left clip.
-        if (!ops::placeTransition(
-                data, plan.clipId, plan.head, t, EditBehaviour::limitTransitionsByHandles())) {
+        // Not enough media beyond the cut: ask once for all edits (Trim Clips / Cancel, #45).
+        bool anyMissing = false;
+        for (const Target& g : std::as_const(targets))
+            anyMissing |= ops::transitionNeedsTrim(current, g.id, g.head, g.transition);
+        const HandleChoice choice = transitiontrim::choose(anyMissing);
+        if (choice == HandleChoice::Cancel)
+            return false;
+        project->beginEdit(tr("Add Transition"));
+        TimelineData& data = project->timeline()->mutableData();
+        int placed = 0;
+        for (const Target& g : std::as_const(targets)) {
+            const bool trim = choice == HandleChoice::TrimClips
+                && ops::transitionNeedsTrim(data, g.id, g.head, g.transition);
+            // One transition per cut: placeTransition also clears a stale one on the left clip.
+            if (ops::placeTransition(data, g.id, g.head, g.transition)) {
+                if (trim)
+                    ops::trimForTransition(data, g.id, g.head, m_controller->linkedSelection());
+                ++placed;
+            }
+        }
+        if (placed == 0) {
             project->cancelEdit();
-            emit m_controller->editRefused(
-                tr("Not enough media for a transition at that edit: both clips need frames beyond "
-                   "the cut (handles). Trim the clips shorter, or use Ctrl+T to be asked."));
+            emit m_controller->editRefused(tr("The transition does not fit at that edit."));
             return false;
         }
         project->endEdit();

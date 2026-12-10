@@ -14,6 +14,7 @@
 #include "core/Project.h"
 #include "core/SelectionModel.h"
 #include "core/Timeline.h"
+#include "core/TransitionTrim.h"
 #include "ui/audio/VoiceOverController.h"
 #include "ui/audio/VoiceOverMenu.h"
 #include "ui/common/AppContext.h"
@@ -761,6 +762,25 @@ void TimelineWidget::finishDrag()
         QToolTip::hideText();
     const DragMode mode = m_drag.mode;
     const bool edited = m_drag.editOpen;
+    if (m_drag.editOpen && mode == DragMode::TransitionCopy && m_drag.copyTarget) {
+        // The copy was placed at full length while dragging; with too little media beyond the
+        // cut the user is asked now (Trim Clips / Cancel, #45).
+        TimelineData& data = m_ctx.project->timeline()->mutableData();
+        const ClipData* placed = ops::clipById(data, m_drag.copyTarget->clipId);
+        if (placed && placed->transitionIn
+            && ops::transitionNeedsTrim(
+                m_drag.origin, m_drag.copyTarget->clipId, true, *placed->transitionIn)) {
+            const HandleChoice choice = transitiontrim::choose(true);
+            if (choice == HandleChoice::Cancel) {
+                m_drag.editOpen = false;
+                m_drag.copyTarget.reset();
+                m_ctx.project->cancelEdit();
+            } else if (choice == HandleChoice::TrimClips) {
+                ops::trimForTransition(
+                    data, m_drag.copyTarget->clipId, true, m_controller->linkedSelection());
+            }
+        }
+    }
     if (m_drag.editOpen) {
         m_drag.editOpen = false;
         m_ctx.project->endEdit();
@@ -917,7 +937,7 @@ void TimelineWidget::updateTransitionCopy(QPointF pos)
             }
         }
         TimelineData& data = m_ctx.project->timeline()->mutableData();
-        if (ops::placeTransition(data, id, head, *slot, EditBehaviour::limitTransitionsByHandles()))
+        if (ops::placeTransition(data, id, head, *slot))
             m_drag.copyTarget = TransitionRef {id, head};
     }
     m_ctx.project->timeline()->notifyChanged();

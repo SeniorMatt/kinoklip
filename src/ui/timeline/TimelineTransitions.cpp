@@ -20,30 +20,6 @@ namespace kk {
 namespace ops = editops;
 using timelineedit::runEdit;
 
-namespace {
-
-/// Ripple-trims clip @p clipId (and, with @p linked, linked clips whose same edge is on the
-/// same frame) by @p delta frames at its head or tail.
-void rippleTrimWithLinks(TimelineData& data, quint64 clipId, bool head, int64_t delta, bool linked)
-{
-    const ClipData* clip = ops::clipById(data, clipId);
-    if (!clip || delta == 0)
-        return;
-    const int64_t edge = head ? clip->start : clip->end();
-    QVector<quint64> ids {clipId};
-    if (linked) {
-        for (quint64 id : ops::linkedClips(data, clipId)) {
-            const ClipData* other = ops::clipById(data, id);
-            if (id != clipId && other && (head ? other->start : other->end()) == edge)
-                ids.append(id);
-        }
-    }
-    // The other sync-locked tracks follow (spec 8.18, 97).
-    ops::rippleTrimSynced(data, ids, head, delta);
-}
-
-} // namespace
-
 bool TimelineController::addTransition(const QString& typeId)
 {
     const TimelineData& d = timeline()->data();
@@ -111,13 +87,12 @@ bool TimelineController::addTransition(const QString& typeId)
         bool head;
         int64_t frames;
         TrackType type; ///< picks the default transition: Cross Dissolve / Cross Fade +3 dB
-        ops::HandleShortfall shortfall;
+        bool needsTrim;
     };
     QVector<Edge> todo;
     QVector<std::pair<quint64, bool>> retype; ///< existing transitions to change to typeId
     const int64_t standard = project()->standardTransitionFrames();
-    int64_t missing = 0;
-    bool canShorten = false;
+    bool anyMissing = false;
     for (auto [clipId, head] : std::as_const(edges)) {
         if (!head) {
             if (const quint64 next = ops::cutNeighbour(d, clipId, false)) {
@@ -142,20 +117,17 @@ bool TimelineController::addTransition(const QString& typeId)
             ops::maxTransitionDuration(d, clipId, head, TransitionAlignment::Centre, false));
         if (frames < 1)
             continue;
-        const ops::HandleShortfall s
-            = ops::transitionShortfall(d, clipId, head, frames, TransitionAlignment::Centre);
-        missing = std::max(missing, s.outgoing + s.incoming);
-        canShorten |= s.any()
-            && ops::maxTransitionDuration(d, clipId, head, TransitionAlignment::Centre, true) >= 1;
-        todo.append({clipId, head, frames, loc->track.type, s});
+        TransitionData probe;
+        probe.duration = frames;
+        const bool needsTrim = ops::transitionNeedsTrim(d, clipId, head, probe);
+        anyMissing |= needsTrim;
+        todo.append({clipId, head, frames, loc->track.type, needsTrim});
     }
     if (todo.isEmpty() && retype.isEmpty())
         return false;
 
-    // Not enough media for the transition (spec 13.7): ask.
-    HandleChoice choice = HandleChoice::AddAnyway;
-    if (missing > 0 && m_handlePrompt && EditBehaviour::limitTransitionsByHandles())
-        choice = m_handlePrompt(missing, canShorten);
+    // Not enough media for the transition (spec 13.7, 257): ask once for all edits.
+    const HandleChoice choice = transitiontrim::choose(anyMissing);
     if (choice == HandleChoice::Cancel)
         return false;
 
@@ -172,20 +144,6 @@ bool TimelineController::addTransition(const QString& typeId)
             changed = true;
         }
         for (Edge e : std::as_const(todo)) {
-            if (choice == HandleChoice::TrimClips && e.shortfall.any()) {
-                // Shorten the outgoing tail and the incoming head (rippling, so the cut stays
-                // closed) until the media covers the transition.
-                if (const quint64 out = ops::cutNeighbour(data, e.clip, true))
-                    rippleTrimWithLinks(data, out, false, -e.shortfall.outgoing, m_linked);
-                rippleTrimWithLinks(data, e.clip, true, e.shortfall.incoming, m_linked);
-                e.frames = std::min(e.frames,
-                    ops::maxTransitionDuration(
-                        data, e.clip, e.head, TransitionAlignment::Centre, false));
-            } else if (choice == HandleChoice::Shorten && e.shortfall.any()) {
-                e.frames = std::min(e.frames,
-                    ops::maxTransitionDuration(
-                        data, e.clip, e.head, TransitionAlignment::Centre, true));
-            }
             if (e.frames < 1)
                 continue;
             ClipData* clip = ops::clipById(data, e.clip);
@@ -194,6 +152,8 @@ bool TimelineController::addTransition(const QString& typeId)
             slot = EffectRegistry::instance().createTransition(
                 typeId.isEmpty() ? effectactions::defaultTransitionId(*project(), e.type) : typeId,
                 e.frames);
+            if (choice == HandleChoice::TrimClips && e.needsTrim)
+                ops::trimForTransition(data, e.clip, e.head, m_linked);
             changed = true;
         }
         return changed;
@@ -255,12 +215,22 @@ bool TimelineController::pasteTransition()
     if (todo.isEmpty())
         return false;
     const TransitionData board = m_transitionBoard->transition;
+    bool anyMissing = false;
+    for (const auto& [clipId, head] : std::as_const(todo))
+        anyMissing |= ops::transitionNeedsTrim(d, clipId, head, board);
+    const HandleChoice choice = transitiontrim::choose(anyMissing);
+    if (choice == HandleChoice::Cancel)
+        return false;
     QVector<TransitionRef> placed;
     const bool changed = runEdit(project(), tr("Paste Transition"), [&](TimelineData& data) {
         for (const auto& [clipId, head] : std::as_const(todo)) {
-            if (ops::placeTransition(
-                    data, clipId, head, board, EditBehaviour::limitTransitionsByHandles()))
+            const bool trim = choice == HandleChoice::TrimClips
+                && ops::transitionNeedsTrim(data, clipId, head, board);
+            if (ops::placeTransition(data, clipId, head, board)) {
+                if (trim)
+                    ops::trimForTransition(data, clipId, head, m_linked);
                 placed.append({clipId, head});
+            }
         }
         return !placed.isEmpty();
     });

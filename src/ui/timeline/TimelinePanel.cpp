@@ -75,8 +75,8 @@ TimelinePanel::TimelinePanel(AppContext& ctx, QWidget* parent)
     m_controller = new TimelineController(ctx, this);
     m_controller->connectActions();
     // The commands' questions are modal dialogs owned by this panel (tests set their own).
-    m_controller->setHandlePrompt([this](int64_t missing, bool canShorten) {
-        return timelinedialogs::askHandles(this, missing, canShorten);
+    m_controller->setHandlePrompt([this] {
+        return timelinedialogs::askHandles(this);
     });
     m_controller->setMarkerEditor([this](Marker& marker, bool clipMarker) {
         return timelinedialogs::editMarker(

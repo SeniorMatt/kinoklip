@@ -94,6 +94,12 @@ struct TrackFrame
 /// (>= 0 and < sourceDurationUs when that is known). Frames outside the clip (transition
 /// handles) extrapolate and therefore freeze on the first/last frame when there is no media.
 [[nodiscard]] int64_t clampedSourceTimeUs(const ClipData& clip, int64_t frame, Rational fps);
+/// False for a media clip whose source has no frame at timeline @p frame (a transition window
+/// reaching past the media's end or before its start; media of unknown length counts as long
+/// enough). With the preference "Transitions without enough media use freeze frames" off the
+/// renderer then draws nothing for that side, so the track below shows (#52); on, the edge frame
+/// is held. The preference is read live: a transition keeps its length either way.
+[[nodiscard]] bool transitionSideHasMedia(const ClipData& clip, int64_t frame, Rational fps);
 
 /// Largest size with the aspect ratio of @p source fitting into @p frame ("scale to fit":
 /// what a media clip occupies at zoom 1). Empty source → @p frame.

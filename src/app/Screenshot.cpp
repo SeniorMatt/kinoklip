@@ -18,6 +18,7 @@
 #include "app/pages/EditPage.h"
 #include "app/pages/MediaPage.h"
 #include "core/EditOps.h"
+#include "core/EffectRegistry.h"
 #include "core/KeyframeOps.h"
 #include "core/LevelOps.h"
 #include "core/MediaPool.h"
@@ -63,11 +64,13 @@
 #include "ui/timeline/ChangeSpeedDialog.h"
 #include "ui/timeline/KeyframeLanes.h"
 #include "ui/timeline/TimelineController.h"
+#include "ui/timeline/TimelineDialogs.h"
 #include "ui/timeline/TimelinePanel.h"
 #include "ui/timeline/TimelineWidget.h"
 #include "ui/viewer/GuideOverlay.h"
 #include "ui/viewer/ViewerPanel.h"
 
+#include <QMessageBox>
 #include <QAbstractButton>
 #include <QAbstractItemView>
 #include <QAction>
@@ -1161,6 +1164,51 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
         d->adjustSize();
         dialog = std::move(d);
         delayMs = kDialogSettleDelayMs;
+    } else if (target == QLatin1String("handles-dialog")) {
+        // Resolve's "Insufficient handles" question for a transition (#45).
+        auto* box = timelinedialogs::makeHandlesBox(&window);
+        box->adjustSize();
+        dialog.reset(box);
+        delayMs = kDialogSettleDelayMs;
+    } else if (base == QLatin1String("transition-trim")) {
+        // "transition-trim:before|after" (#45): three clips without media beyond their cuts,
+        // then (after) a default transition added at both cuts with Trim Clips.
+        auto* timelinePanel = window.findChild<TimelinePanel*>();
+        Project* project = ctx.project;
+        project->beginEdit(QStringLiteral("Demo"));
+        TimelineData& d = project->timeline()->mutableData();
+        for (auto& track : d.videoTracks)
+            track.clips.clear();
+        for (auto& track : d.audioTracks)
+            track.clips.clear();
+        const int64_t length = int64_t(d.fps.num) * 4 / std::max<int64_t>(1, d.fps.den);
+        const QStringList names {QStringLiteral("Beach"), QStringLiteral("Street"),
+            QStringLiteral("Harbour")};
+        QVector<quint64> ids;
+        for (int i = 0; i < names.size(); ++i) {
+            ClipData c;
+            c.kind = ClipKind::Media;
+            c.name = names[i];
+            c.start = i * length;
+            c.duration = length;
+            c.sourceDurationUs = length * 1'000'000 * d.fps.den / std::max<int64_t>(1, d.fps.num);
+            ids.append(editops::overwriteClip(d, {TrackType::Video, 0}, c));
+        }
+        if (section == QLatin1String("after")) {
+            for (int i = 1; i < ids.size(); ++i) {
+                TransitionData t = EffectRegistry::instance().createTransition(
+                    QStringLiteral("cross_dissolve"), project->standardTransitionFrames());
+                editops::placeTransition(d, ids[i], true, t);
+                editops::trimForTransition(d, ids[i], true);
+            }
+        }
+        project->endEdit();
+        project->undoStack()->setClean();
+        if (timelinePanel) {
+            TimelineWidget* w = timelinePanel->timelineWidget();
+            QTimer::singleShot(0, w, [w] { w->zoomToFit(); });
+        }
+        panel = timelinePanel;
     } else if (target == QLatin1String("timeline")) {
         // The timeline panel alone, zoomed to fit (user guide).
         auto* timelinePanel = window.findChild<TimelinePanel*>();

@@ -107,6 +107,13 @@ struct EditBehaviour
     /// True when new transitions are limited by the clips' handles (transitionFreezeFrames off):
     /// the value placeTransition() / maxTransitionDuration() take as limitByHandles.
     [[nodiscard]] static bool limitTransitionsByHandles();
+    /// The freeze-frame preference itself, read live by the renderers (issue 52): on, a transition
+    /// side without media holds its edge frame; off, the track below shows.
+    [[nodiscard]] static bool transitionFreezeFramesLive() { return !limitTransitionsByHandles(); }
+
+    /// Whether the "Insufficient handles" question is asked (QSettings "edit/transitionTrimAsk",
+    /// default on; "Don't ask again" in the dialog turns it off and the clips are then trimmed).
+    [[nodiscard]] static bool askBeforeTrimmingForTransition();
 
     /// Sync Lock of tracks added from now on (QSettings "edit/syncLockNewTracks", default on;
     /// spec 97.6). Existing tracks and loaded projects keep their own state.

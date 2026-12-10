@@ -989,9 +989,26 @@ public:
                                           "clips have beyond the cut; the missing frames hold "
                                           "the outgoing clip's last frame and the incoming "
                                           "clip's first frame instead of showing the track "
-                                          "below. Off: a new transition is shortened to the "
-                                          "media the clips have."));
+                                          "below. Off: the clips are trimmed to make room, "
+                                          "so both play through the transition."));
         form->addRow(tr("Transitions"), m_transitionFreeze);
+        // Switching it changes how transitions made with the other setting play: they keep their
+        // length, the frames beyond the media hold (on) or the track below shows (off). Said once
+        // when the box is first toggled (#52).
+        auto* freezeNotice = new QLabel(
+            tr("Existing transitions keep their length. Where a clip has no media left, on holds "
+               "its first or last frame; off shows the track below."));
+        freezeNotice->setObjectName(QStringLiteral("TransitionFreezeNotice"));
+        freezeNotice->setWordWrap(true);
+        freezeNotice->hide();
+        form->addRow(QString(), freezeNotice);
+        connect(m_transitionFreeze, &QCheckBox::toggled, freezeNotice, &QLabel::show);
+        m_transitionTrimAsk = new QCheckBox(tr("Ask before trimming clips for a transition"));
+        m_transitionTrimAsk->setObjectName(QStringLiteral("TransitionTrimAsk"));
+        m_transitionTrimAsk->setChecked(EditBehaviour::askBeforeTrimmingForTransition());
+        m_transitionTrimAsk->setToolTip(tr("Off: clips with too little media beyond the cut are "
+                                           "trimmed without asking when you add a transition."));
+        form->addRow(QString(), m_transitionTrimAsk);
     }
 
     void apply() override
@@ -1010,6 +1027,7 @@ public:
         s.setValue(QStringLiteral("edit/twoUpProgramLook"), m_twoUpLook->isChecked());
         s.setValue(QStringLiteral("edit/syncLockNewTracks"), m_syncLockNew->isChecked());
         s.setValue(QStringLiteral("edit/transitionFreezeFrames"), m_transitionFreeze->isChecked());
+        s.setValue(QStringLiteral("edit/transitionTrimAsk"), m_transitionTrimAsk->isChecked());
         EditBehaviour::setZoomAnchor(m_zoom->currentData().toString() == QLatin1String("mouse")
                 ? ZoomAnchor::Cursor
                 : ZoomAnchor::Playhead);
@@ -1032,6 +1050,7 @@ private:
     QCheckBox* m_slideInName = nullptr;
     QCheckBox* m_syncLockNew = nullptr;
     QCheckBox* m_transitionFreeze = nullptr;
+    QCheckBox* m_transitionTrimAsk = nullptr;
 };
 
 // ---- User: Timeline and Media Pool ---------------------------------------------------

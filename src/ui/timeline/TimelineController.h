@@ -7,6 +7,7 @@
 #include "core/Multicam.h"
 #include "core/RetimeOps.h"
 #include "core/SelectionModel.h"
+#include "core/TransitionTrim.h"
 #include "core/TimelineData.h"
 
 #include <QObject>
@@ -64,14 +65,6 @@ struct GapSelection
     friend bool operator==(const GapSelection&, const GapSelection&) = default;
 };
 
-/// Answer to the "not enough media handles" question when adding a transition (spec 13.7).
-enum class HandleChoice {
-    Cancel, ///< add nothing
-    TrimClips, ///< ripple-trim the clips at the cut so the media covers the transition
-    Shorten, ///< make the transition as long as the handles allow
-    AddAnyway ///< add it at full length; missing frames repeat the edge frame
-};
-
 /// Attribute groups for paste attributes (Alt+V, spec 16.4).
 struct PasteAttributeSet
 {
@@ -110,6 +103,7 @@ class TimelineController : public QObject
 public:
     /// Creates the controller for the project/selection in @p ctx (kept by reference).
     explicit TimelineController(AppContext& ctx, QObject* parent = nullptr);
+    ~TimelineController() override;
 
     [[nodiscard]] AppContext& context() const { return m_ctx; }
     [[nodiscard]] Project* project() const;
@@ -211,11 +205,12 @@ public:
     using MatchFrameHandler = std::function<void(
         const QString& mediaId, int64_t sourceUs, int64_t inUs, int64_t outUs)>;
     void setMatchFrameHandler(MatchFrameHandler handler) { m_matchFrame = std::move(handler); }
-    /// Asks what to do when a new transition lacks @p missingFrames frames of media handles;
-    /// @p canShorten tells whether a shorter transition fits. Without a prompt (tests) the
-    /// transition is added anyway (HandleChoice::AddAnyway).
-    using HandlePrompt = std::function<HandleChoice(int64_t missingFrames, bool canShorten)>;
-    void setHandlePrompt(HandlePrompt prompt) { m_handlePrompt = std::move(prompt); }
+    /// Asks what to do when a new transition lacks media beyond the cut (Resolve's
+    /// "Insufficient handles" dialog: Trim Clips or Cancel; spec 257). Shared by every way of
+    /// adding a transition (core/TransitionTrim.h). Without a prompt (scripts, tests) the
+    /// transition is added and the missing frames hold (HandleChoice::AddAnyway).
+    using HandlePrompt = std::function<HandleChoice()>;
+    void setHandlePrompt(HandlePrompt prompt);
     /// Marker editor (spec 18.5): edits @p marker in place (name, colour, note) and returns
     /// true on OK. @p clipMarker tells whether it belongs to a clip. Wired by the panel.
     using MarkerEditor = std::function<bool(Marker& marker, bool clipMarker)>;
@@ -757,7 +752,6 @@ private:
     SourceEditHandler m_sourceEditHandler;
     std::function<bool()> m_alwaysRipple;
     MatchFrameHandler m_matchFrame;
-    HandlePrompt m_handlePrompt;
     MarkerEditor m_markerEditor;
     PasteAttributesPrompt m_pastePrompt;
     std::function<bool()> m_playing;

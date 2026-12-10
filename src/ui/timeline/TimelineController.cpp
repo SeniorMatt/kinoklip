@@ -70,6 +70,16 @@ QString TimelineController::targetBin() const
     return m_binProvider ? m_binProvider() : QString();
 }
 
+TimelineController::~TimelineController()
+{
+    transitiontrim::clearPrompt(this);
+}
+
+void TimelineController::setHandlePrompt(HandlePrompt prompt)
+{
+    transitiontrim::setPrompt(this, std::move(prompt));
+}
+
 TimelineController::TimelineController(AppContext& ctx, QObject* parent)
     : QObject(parent)
     , m_ctx(ctx)

@@ -14,6 +14,8 @@
 //     the layer is then drawn through the transform with opacity.
 #include "render/GlRenderer.h"
 
+#include "core/EditBehaviour.h"
+
 #include "core/CompLinks.h"
 #include "core/CompOps.h"
 #include "core/OutputBlanking.h"
@@ -1052,13 +1054,20 @@ void GlRenderer::drawTrack(
 void GlRenderer::drawTransitionSides(
     const TransitionSpan& span, const FrameContext& fc, PooledTarget& a, PooledTarget& b)
 {
-    if (span.outgoing && span.outgoing->enabled) {
+    // Past the media's end (or before its start) a side holds its edge frame with the freeze
+    // preference on; off, it is left out and the track below shows (#52). Lengths never change.
+    const bool hold = EditBehaviour::transitionFreezeFramesLive();
+    const auto drawn = [&](const ClipData* clip) {
+        return clip && clip->enabled
+            && (hold || transitionSideHasMedia(*clip, fc.frame, fc.timeline->fps));
+    };
+    if (drawn(span.outgoing)) {
         a = m_kit->acquire(fc.outSize);
         m_kit->bindTarget(*a);
         m_kit->clearTransparent();
         drawClip(*span.outgoing, fc, *a);
     }
-    if (span.incoming && span.incoming->enabled) {
+    if (drawn(span.incoming)) {
         b = m_kit->acquire(fc.outSize);
         m_kit->bindTarget(*b);
         m_kit->clearTransparent();
