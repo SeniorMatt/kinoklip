@@ -64,6 +64,12 @@ QByteArray assEvent(const QString& text, int readOrder)
     return QStringLiteral("%1,0,Default,,0,0,0,,%2").arg(readOrder).arg(body).toUtf8();
 }
 
+/// Dialogue event body of a caption whose text already is ASS (karaoke tags, \N line breaks).
+QByteArray assTaggedEvent(const QString& assText, int readOrder)
+{
+    return QStringLiteral("%1,0,Default,,0,0,0,,%2").arg(readOrder).arg(assText).toUtf8();
+}
+
 } // namespace
 
 // ---- Settings ----
@@ -216,6 +222,7 @@ struct SubtitleEncoder::Impl
     CodecContextPtr context;
     std::vector<uint8_t> buffer; ///< encode target, reused for every cue
     int readOrder = 0;
+    bool ass = false; ///< the "ass" encoder: karaoke tags of the cue are kept
 };
 
 SubtitleEncoder::SubtitleEncoder()
@@ -253,6 +260,7 @@ bool SubtitleEncoder::open(
         m_impl->context.reset();
         return false;
     }
+    m_impl->ass = codec == QLatin1String("ass");
     m_impl->buffer.resize(kMaxSubtitlePacket);
     return true;
 }
@@ -279,7 +287,11 @@ bool SubtitleEncoder::encode(
     sub.rects = static_cast<AVSubtitleRect**>(av_mallocz(sizeof(AVSubtitleRect*)));
     sub.rects[0] = static_cast<AVSubtitleRect*>(av_mallocz(sizeof(AVSubtitleRect)));
     sub.rects[0]->type = SUBTITLE_ASS;
-    sub.rects[0]->ass = av_strdup(assEvent(cue.text, m_impl->readOrder++).constData());
+    sub.rects[0]->ass = av_strdup(
+        (m_impl->ass && !cue.assText.isEmpty()
+                ? assTaggedEvent(cue.assText, m_impl->readOrder++)
+                : assEvent(cue.text, m_impl->readOrder++))
+            .constData());
     const int size
         = avcodec_encode_subtitle(ctx, m_impl->buffer.data(), int(m_impl->buffer.size()), &sub);
     avsubtitle_free(&sub);

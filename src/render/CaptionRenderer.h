@@ -28,6 +28,23 @@ struct CaptionPlacement
 [[nodiscard]] TitleStyle resolveCaptionStyle(const ClipData& caption, const TrackData* track,
     int64_t localFrame, QSize canvas, double scale, CaptionPlacement* placement);
 
+/// One frame of a caption: the picture to draw and the plain look it is placed by.
+struct CaptionFrame
+{
+    /// What is drawn now. For an animated style a stack of layers (the words shown, the
+    /// highlighted word, a box, ...); for style None the plain caption.
+    TitleStyle style;
+    /// The caption at rest (its chunk's whole text, no animation): captionOffset() places
+    /// THIS block, so an animation moves around the spot the plain caption would take.
+    TitleStyle rest;
+};
+
+/// resolveCaptionStyle() plus the animated style of the caption (spec section 258): the same
+/// call for the viewer, export and burn-in, so all three draw the same pixels. @p fps turns the
+/// caption-local frame into the time that picks the word and the chunk.
+[[nodiscard]] CaptionFrame resolveCaptionFrame(const ClipData& caption, const TrackData* track,
+    int64_t localFrame, Rational fps, QSize canvas, double scale, CaptionPlacement* placement);
+
 /// Offset (output px) that moves a rasterised caption block @p rect (TitleImage::rect, centred
 /// in the canvas) to its place. @p align is TitleStyle::align.
 [[nodiscard]] QPointF captionOffset(

@@ -24,9 +24,11 @@
 #include "core/Multicam.h"
 #include "core/Preferences.h"
 #include "core/Project.h"
+#include "core/CaptionAnimation.h"
 #include "core/Retime.h"
 #include "core/RetimeOps.h"
 #include "core/SelectionModel.h"
+#include "core/Subtitles.h"
 #include "core/Timeline.h"
 #include "playback/PlaybackEngine.h"
 #include "projects/ProjectLibrary.h"
@@ -700,6 +702,39 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
     } else if (base == QLatin1String("subtitles")) {
         // The caption of ST1 under the playhead (or its first caption) selected, the Inspector
         // on its Captions tab. "subtitles:inspector" saves only the Inspector.
+        // KK_SCREENSHOT_CAPTION_STYLE=<style id> (animated caption styles, spec 258): a project
+        // without captions gets a subtitle track with that style and a caption of eleven
+        // words over a plain picture; KK_SCREENSHOT_CAPTION_FRAME=<n> puts the playhead n
+        // frames into the caption (default 20 of its 75).
+        if (const QString styleId = qEnvironmentVariable("KK_SCREENSHOT_CAPTION_STYLE");
+            !styleId.isEmpty()) {
+            Timeline* tl = ctx.project->timeline();
+            TimelineData& d = tl->mutableData();
+            if (d.subtitleTracks.empty()) {
+                TrackData st = subtitles::makeSubtitleTrack();
+                st.id = d.allocateId();
+                d.subtitleTracks.push_back(st);
+                ClipData caption = subtitles::makeCaption(
+                    QStringLiteral("Animated captions follow every word you say"), 0, 75);
+                caption.id = d.allocateId();
+                d.subtitleTracks.front().clips.push_back(caption);
+            }
+            d.subtitleTracks.front().subtitleStyle.setStatic(subtitles::AnimStyle, styleId);
+            if (d.videoTracks.empty() || d.videoTracks.front().clips.empty()) {
+                if (d.videoTracks.empty())
+                    editops::addTrack(d, TrackType::Video);
+                ClipData solid;
+                solid.id = d.allocateId();
+                solid.kind = ClipKind::Solid;
+                solid.solidColor = QColor(0x2b, 0x3a, 0x55);
+                solid.duration = 90;
+                d.videoTracks.front().clips.push_back(solid);
+            }
+            tl->setPlayhead(qEnvironmentVariableIsSet("KK_SCREENSHOT_CAPTION_FRAME")
+                    ? qEnvironmentVariableIntValue("KK_SCREENSHOT_CAPTION_FRAME")
+                    : 20);
+            tl->notifyChanged();
+        }
         const TimelineData& data = ctx.project->timeline()->data();
         if (data.subtitleTracks.empty() || data.subtitleTracks.front().clips.empty()) {
             std::fprintf(stderr, "subtitles: needs a project with captions on ST1\n");
@@ -712,6 +747,8 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
             caption = &st.clips.front();
             ctx.project->timeline()->setPlayhead(caption->start);
         }
+        // The Inspector follows a selection only while it is shown.
+        window.editPage()->setPanelVisible(PanelId::Inspector, true);
         ctx.selection->selectClip(caption->id);
         auto* inspector = window.findChild<InspectorPanel*>();
         if (inspector)

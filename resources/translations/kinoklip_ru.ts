@@ -6665,6 +6665,82 @@ Thank you for watching</source>
         <source>perceptual quantizer, narrow range code values</source>
         <translation>перцептивный квантователь, ограниченный диапазон значений</translation>
     </message>
+    <message>
+        <source>Animated caption style: highlights, pops and fills that follow the words</source>
+        <translation>Анимированный стиль субтитров: подсветка, появление и заливка, следующие за словами</translation>
+    </message>
+    <message>
+        <source>Animation</source>
+        <translation>Анимация</translation>
+    </message>
+    <message>
+        <source>Bounce</source>
+        <translation>Подпрыгивание</translation>
+    </message>
+    <message>
+        <source>Ease In</source>
+        <translation>Плавное начало</translation>
+    </message>
+    <message>
+        <source>Ease In Out</source>
+        <translation>Плавное начало и конец</translation>
+    </message>
+    <message>
+        <source>Ease Out</source>
+        <translation>Плавное окончание</translation>
+    </message>
+    <message>
+        <source>Fade Up</source>
+        <translation>Появление снизу</translation>
+    </message>
+    <message>
+        <source>Highlight Box</source>
+        <translation>Рамка подсветки</translation>
+    </message>
+    <message>
+        <source>Highlight Color</source>
+        <translation>Цвет подсветки</translation>
+    </message>
+    <message>
+        <source>Karaoke Fill</source>
+        <translation>Караоке-заливка</translation>
+    </message>
+    <message>
+        <source>Linear</source>
+        <translation>Линейно</translation>
+    </message>
+    <message>
+        <source>Max Lines</source>
+        <translation>Макс. строк</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Нет</translation>
+    </message>
+    <message>
+        <source>Pop In</source>
+        <translation>Всплытие</translation>
+    </message>
+    <message>
+        <source>Scale Amount</source>
+        <translation>Величина масштаба</translation>
+    </message>
+    <message>
+        <source>Timing Ease</source>
+        <translation>Плавность времени</translation>
+    </message>
+    <message>
+        <source>Word Highlight</source>
+        <translation>Подсветка слова</translation>
+    </message>
+    <message>
+        <source>Word by Word</source>
+        <translation>По слову</translation>
+    </message>
+    <message>
+        <source>Words per Line</source>
+        <translation>Слов в строке</translation>
+    </message>
 </context>
 <context>
     <name>kk::BuiltinTransitions</name>
@@ -19677,6 +19753,74 @@ Thank you for watching</source>
         <source>Link Scale</source>
         <translation>Связать масштаб</translation>
     </message>
+    <message>
+        <source>Animation</source>
+        <translation>Анимация</translation>
+    </message>
+    <message>
+        <source>Animated caption style: highlights, pops and fills that follow the words</source>
+        <translation>Анимированный стиль субтитров: подсветка, появление и заливка, следующие за словами</translation>
+    </message>
+    <message>
+        <source>Word Highlight</source>
+        <translation>Подсветка слова</translation>
+    </message>
+    <message>
+        <source>Word by Word</source>
+        <translation>По слову</translation>
+    </message>
+    <message>
+        <source>Pop In</source>
+        <translation>Всплытие</translation>
+    </message>
+    <message>
+        <source>Bounce</source>
+        <translation>Подпрыгивание</translation>
+    </message>
+    <message>
+        <source>Fade Up</source>
+        <translation>Появление снизу</translation>
+    </message>
+    <message>
+        <source>Karaoke Fill</source>
+        <translation>Караоке-заливка</translation>
+    </message>
+    <message>
+        <source>Highlight Color</source>
+        <translation>Цвет подсветки</translation>
+    </message>
+    <message>
+        <source>Highlight Box</source>
+        <translation>Рамка подсветки</translation>
+    </message>
+    <message>
+        <source>Scale Amount</source>
+        <translation>Величина масштаба</translation>
+    </message>
+    <message>
+        <source>Timing Ease</source>
+        <translation>Плавность времени</translation>
+    </message>
+    <message>
+        <source>Ease In</source>
+        <translation>Плавное начало</translation>
+    </message>
+    <message>
+        <source>Ease Out</source>
+        <translation>Плавное окончание</translation>
+    </message>
+    <message>
+        <source>Ease In Out</source>
+        <translation>Плавное начало и конец</translation>
+    </message>
+    <message>
+        <source>Words per Line</source>
+        <translation>Слов в строке</translation>
+    </message>
+    <message>
+        <source>Max Lines</source>
+        <translation>Макс. строк</translation>
+    </message>
 </context>
 <context>
     <name>kk::EffectsLibraryPanel</name>
@@ -21797,6 +21941,14 @@ Drag one from the Effects library onto the clip, or add one here.</source>
     <message>
         <source>Masks</source>
         <translation>Маски</translation>
+    </message>
+    <message>
+        <source>Caption Animation</source>
+        <translation>Анимация субтитра</translation>
+    </message>
+    <message>
+        <source>Track Animation (%1)</source>
+        <translation>Анимация дорожки (%1)</translation>
     </message>
 </context>
 <context>

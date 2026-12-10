@@ -119,6 +119,8 @@ size_t qHash(const TitleStyle& s, size_t seed)
     seed = hash(seed, s.lineSpacing);
     seed = hash(seed, s.writeOnStart);
     seed = hash(seed, s.writeOnEnd);
+    for (const double r : s.lineReveal)
+        seed = hash(seed, r);
     seed = hash(seed, s.outlineWidth);
     seed = hash(seed, s.bgOpacity);
     seed = hash(seed, s.posX);
@@ -364,7 +366,8 @@ TitleImage renderText(const TitleStyle& s)
     // Write On: hidden characters are left out but the line keeps its width and alignment, so
     // the visible ones stay where they will be once the whole text is shown.
     const QBitArray shown = writeOnVisible(s.text, s.writeOnStart, s.writeOnEnd);
-    const bool partial = shown.count(false) > 0;
+    const bool revealing = !s.lineReveal.empty();
+    const bool partial = shown.count(false) > 0 || revealing;
     const auto addRun = [&](const QString& text, double x, double baseline) {
         path.addPath(textDecorations(emojiMetrics, x, baseline, emojiMetrics.horizontalAdvance(text),
             s.underline, s.strikethrough));
@@ -399,6 +402,14 @@ TitleImage renderText(const TitleStyle& s)
             linePath.addText(block.left() + x, baseline, font, lines[i]);
             linePath.addPath(textDecorations(emojiMetrics, block.left() + x, baseline, w,
                 s.underline, s.strikethrough));
+            if (i < int(s.lineReveal.size()) && s.lineReveal[size_t(i)] < 1.0) {
+                // Karaoke fill: only the left part of the line, by width.
+                QPainterPath keep;
+                const double reach = w * std::clamp(s.lineReveal[size_t(i)], 0.0, 1.0);
+                keep.addRect(QRectF(block.left() + x - pixelSize, baseline - fm.ascent() - fm.height(),
+                    reach + pixelSize, fm.height() * 3));
+                linePath = linePath.intersected(keep);
+            }
             const QPainterPath cut = visibleClip(lines[i], font, shown, lineOffset,
                 block.left() + x, baseline - fm.ascent() - fm.height(), fm.height() * 3);
             path.addPath(linePath.intersected(cut));
