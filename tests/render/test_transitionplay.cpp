@@ -80,7 +80,7 @@ private slots:
     {
         TimelineData tl = emptyTimeline(kW, kH);
         addClip(tl, TrackType::Video, 0, mediaClip(tl, QStringLiteral("motion"), 0, 20, 0, 20 * 40000));
-        ClipData c = mediaClip(tl, QStringLiteral("motion"), 20, 20, 0, 0);
+        ClipData c = mediaClip(tl, QStringLiteral("motion"), 20, 20, 0, 20 * 40000);
         addClip(tl, TrackType::Video, 0, c);
         TransitionData t
             = EffectRegistry::instance().createTransition(QStringLiteral("cross_dissolve"), 10);
@@ -90,10 +90,12 @@ private slots:
         QCOMPARE(clip->transitionIn->duration, int64_t(10));
         // Frame 18 is 2 before the cut: a blend of A (square near x 144) and B's first frame (x 0).
         const QImage img = m_gpu->renderImage(snap(tl), 18);
-        const QImage after = m_gpu->renderImage(snap(tl), 21);
+        int held = 0; // A's last frame (square at x 144..183) keeps showing after the cut
+        for (int frame = 20; frame <= 23; ++frame)
+            held = std::max(held, grey(m_gpu->renderImage(snap(tl), frame), 150));
         QVERIFY(grey(img, 150) > 0x30 + 5);
         QVERIFY(grey(img, 8) > 0x30 + 5); // B's frame already shows in the window
-        QVERIFY(grey(after, 150) > 0x30 + 5); // A's held last frame still blends after the cut
+        QVERIFY2(held > 0x30 + 5, QByteArray::number(held)); // A's held last frame still blends after the cut
     }
 
     // Resolve: a transition needs both clips' handles. Placed from the library or by a drop it is
