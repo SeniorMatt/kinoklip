@@ -28591,8 +28591,8 @@ Import files with %1 or drop them here.</source>
         <translation>跟踪器</translation>
     </message>
     <message>
-        <source>Follows a point in the picture; the input moves with it (Match Move) or is held steady (Stabilize)</source>
-        <translation>跟踪画面中的一个点；输入随之移动（匹配移动）或保持稳定（稳定化）</translation>
+        <source>Follows a point in the picture; the input moves with it (Match Move) or is held steady (Stabilize). A picture on Foreground is merged over the input and follows the track instead</source>
+        <translation>跟踪画面中的一个点；输入随之移动（匹配移动）或保持稳定（稳定化）。前景输入的图像会合成到输入之上,并改为跟随跟踪</translation>
     </message>
     <message>
         <source>Tracking Source</source>

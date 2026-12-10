@@ -131,7 +131,9 @@ private:
     PooledTarget blurredResample(GlKit& kit, const CompEval& ev, GLuint texture,
         const compmath::MotionBlurSamples& mb, const compmath::Resampling& rs,
         const std::function<QTransform(double)>& matrixAt);
-    PooledTarget merge(GlKit& kit, const CompEval& ev, const CompNode& n, int bg, int fg, int mask);
+    /// @p fgOverride: a Tracker's foreground matrix (spec 263) instead of the Merge node's own.
+    PooledTarget merge(GlKit& kit, const CompEval& ev, const CompNode& n, int bg, int fg, int mask,
+        const QTransform* fgOverride = nullptr);
     PooledTarget transformNode(GlKit& kit, const CompEval& ev, const CompNode& n, int input);
     PooledTarget rectNode(GlKit& kit, const CompEval& ev, const CompNode& n, int input);
     /// Loader: the clip frame (CompLoader) uploaded into a new target.

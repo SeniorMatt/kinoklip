@@ -1141,10 +1141,11 @@ NodeRegistry::NodeRegistry()
         NodeDescriptor d = node(nodetypes::Tracker, tr("Tracker"), QStringLiteral("Trk"),
             QStringLiteral("Tracker"), C::Transform,
             tr("Follows a point in the picture; the input moves with it (Match Move) or is "
-               "held steady (Stabilize)"));
+               "held steady (Stabilize). A picture on Foreground is merged over the input and "
+               "follows the track instead"));
         d.inputs = {inputPort(),
             port(nodeports::Source, tr("Tracking Source"), PortKind::Image, false, true),
-            maskPort()};
+            maskPort(), matteForegroundPort()};
         d.mainInput = nodeports::Input;
         d.params = centre();
         d.params += {number(nodekeys::PatternSize, tr("Pattern Size"), 8, 400, 48, 1, kPx),

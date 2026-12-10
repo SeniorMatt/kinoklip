@@ -27403,8 +27403,8 @@ Import files with %1 or drop them here.</source>
         <translation>Трекер</translation>
     </message>
     <message>
-        <source>Follows a point in the picture; the input moves with it (Match Move) or is held steady (Stabilize)</source>
-        <translation>Слідує за точкою на зображенні; вхід рухається разом із нею (Match Move) або утримується нерухомо (Stabilize)</translation>
+        <source>Follows a point in the picture; the input moves with it (Match Move) or is held steady (Stabilize). A picture on Foreground is merged over the input and follows the track instead</source>
+        <translation>Слідує за точкою на зображенні; вхід рухається разом із нею (Match Move) або утримується нерухомо (Stabilize). Зображення на вході Foreground накладається поверх входу і замість нього слідує за треком</translation>
     </message>
     <message>
         <source>Tracking Source</source>

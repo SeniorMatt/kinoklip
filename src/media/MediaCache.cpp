@@ -290,7 +290,10 @@ std::shared_ptr<const WaveformData> MediaCache::waveform(const QString& path)
         return *hit;
     }
     const QString key = QLatin1String("w|") + path;
-    if (m_cancelled || m_failed.contains(key) || m_inFlight.contains(key)) {
+    if (m_inFlight.contains(key)) {
+        return m_partialWaveforms.value(path); // null until the first part is done
+    }
+    if (m_cancelled || m_failed.contains(key)) {
         return nullptr;
     }
     m_inFlight.insert(key);
@@ -671,7 +674,16 @@ void MediaCache::runWaveformJob(const QString& requested)
         }
         if (!data) {
             QString error;
-            data = computeWaveform(path, &m_cancelled, &error, audioTrack);
+            const auto onPart = [this, requested](std::shared_ptr<const WaveformData> part) {
+                {
+                    const QMutexLocker lock(&m_mutex);
+                    m_partialWaveforms.insert(requested, std::move(part));
+                }
+                QMetaObject::invokeMethod(
+                    this, [this, requested] { if (!m_cancelled) emit waveformReady(requested); },
+                    Qt::QueuedConnection);
+            };
+            data = computeWaveform(path, &m_cancelled, &error, audioTrack, onPart);
             if (!data) {
                 qCDebug(lcMedia) << "no waveform for" << path << ":" << error;
             } else if (!file.isEmpty() && QDir().mkpath(directory)) {
@@ -692,11 +704,14 @@ void MediaCache::finishWaveform(
         const QMutexLocker lock(&m_mutex);
         const QString key = QLatin1String("w|") + path;
         m_inFlight.remove(key);
+        m_partialWaveforms.remove(path);
         if (!data) {
             m_failed.insert(key);
             return;
         }
-        const int costKb = int(data->memoryBytes() / 1024) + 1;
+        // QCache refuses (and deletes) an object dearer than its whole budget, which left a
+        // long file without any waveform: keep it, alone if need be.
+        const int costKb = std::min(int(data->memoryBytes() / 1024) + 1, int(m_waveforms.maxCost()));
         m_waveforms.insert(path, new std::shared_ptr<const WaveformData>(data), costKb);
     }
     if (m_cancelled) {
