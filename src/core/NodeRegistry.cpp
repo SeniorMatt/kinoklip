@@ -1000,7 +1000,8 @@ NodeRegistry::NodeRegistry()
         d.params += centre();
         d.params += {number(k::PivotX, tr("Pivot X"), -10, 10, 0.5, 0.001),
             number(k::PivotY, tr("Pivot Y"), -10, 10, 0.5, 0.001),
-            number(k::Size, tr("Size"), 0, 100, 1, 0.01), angle(),
+            number(k::Size, tr("Size"), 0, 100, 1, 0.01),
+            number(k::Aspect, tr("Aspect"), 0.01, 100, 1, 0.01), angle(),
             boolean(k::FlipH, tr("Flip Horizontal"), false),
             boolean(k::FlipV, tr("Flip Vertical"), false),
             boolean(k::InvertTransform, tr("Invert Transform"), false), edgesParam(),

@@ -413,6 +413,38 @@ private slots:
         QCOMPARE(f.project.undoStack()->undoText(), QStringLiteral("Ripple Trim"));
     }
 
+    void trimToPlayheadRipplesOnTheCutPageOnly()
+    {
+        Fixture f;
+        f.showCut();
+        QVERIFY(f.cut()->editor()->run(CutEdit::Append, f.whole({0, 1}))); // 0:50 50:75
+        const QString a0 = layout(f.data(), TrackType::Audio, 0);
+        f.selection.clear();
+        f.project.timeline()->setPlayhead(70);
+        const int steps = f.project.undoStack()->count();
+        f.action("trim.trim_start")->trigger();
+        // Ripple: the clip now starts where it began; no gap, audio follows.
+        QCOMPARE(layout(f.data(), TrackType::Video, 0), QStringLiteral("0:50 50:55"));
+        QCOMPARE(layout(f.data(), TrackType::Audio, 0), QStringLiteral("0:50 50:55"));
+        QCOMPARE(f.project.undoStack()->count(), steps + 1);
+        f.project.undoStack()->undo();
+        QCOMPARE(layout(f.data(), TrackType::Video, 0), QStringLiteral("0:50 50:75"));
+        QCOMPARE(layout(f.data(), TrackType::Audio, 0), a0);
+        // Trim end: the later clip moves up, linked audio too.
+        f.project.timeline()->setPlayhead(20);
+        f.action("trim.trim_end")->trigger();
+        QCOMPARE(layout(f.data(), TrackType::Video, 0), QStringLiteral("0:20 20:75"));
+        QCOMPARE(layout(f.data(), TrackType::Audio, 0), QStringLiteral("0:20 20:75"));
+        QCOMPARE(f.project.undoStack()->count(), steps + 1);
+        f.project.undoStack()->undo();
+        // The Edit page keeps its gap.
+        f.action("view.page_edit")->trigger();
+        QCoreApplication::processEvents();
+        f.project.timeline()->setPlayhead(70);
+        f.action("trim.trim_start")->trigger();
+        QCOMPARE(layout(f.data(), TrackType::Video, 0), QStringLiteral("0:50 70:55"));
+    }
+
     void movePastTheTopTrackCreatesATrack()
     {
         Fixture f;

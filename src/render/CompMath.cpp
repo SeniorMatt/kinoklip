@@ -174,6 +174,7 @@ QTransform mergeForegroundMatrix(const ParamSet& p, double frame, QSizeF frameSi
     const QPointF pivot
         = toFrame(num(p, k::PivotX, frame, 0.5), num(p, k::PivotY, frame, 0.5), frameSize);
     const double size = num(p, k::Size, frame, 1.0);
+    const double aspect = num(p, k::Aspect, frame, 1.0); // width relative to height (Fusion)
     const double angle = num(p, k::Angle, frame, 0.0);
     const double fx = p.staticValue(k::FlipH, false).toBool() ? -1.0 : 1.0;
     const double fy = p.staticValue(k::FlipV, false).toBool() ? -1.0 : 1.0;
@@ -186,7 +187,7 @@ QTransform mergeForegroundMatrix(const ParamSet& p, double frame, QSizeF frameSi
             / frameSize.height();
         m = translate(-mid) * QTransform::fromScale(sx, sy) * translate(mid);
     }
-    m = m * translate(-pivot) * QTransform::fromScale(size * fx, size * fy)
+    m = m * translate(-pivot) * QTransform::fromScale(size * aspect * fx, size * fy)
         * QTransform().rotate(-angle) * translate(centre);
     if (p.staticValue(k::InvertTransform, false).toBool()) {
         bool ok = false;

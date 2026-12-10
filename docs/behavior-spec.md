@@ -4118,3 +4118,11 @@ The Inspector's Transform, Cropping and Masks sections stay as they are (Resolve
 | 251.3 | Refused with a reason naming the line: a table row before the size, a row that does not have three numbers, a keyword after the rows, a wrong number of rows, a size out of range, an empty domain, a malformed domain or input range. Other keywords (`LUT_IN_VIDEO_RANGE` ...) are ignored. | Done (test_cubelut) |
 | 251.4 | A LUT that cannot be used is never skipped silently where the user picks it: the Media page LUT menu and the Color page LUT browser and node show "This LUT could not be used, so nothing was changed." with the reason, and keep the previous setting. | Done (test_cubelut) |
 | 251.5 | A non-identity LUT visibly changes the picture both as the clip's input LUT (Media page, shown whatever the grade bypass says) and as a Color page node LUT, on the CPU and on the GPU, for every accepted variant of 251.2. | Done (test_cubelut, test_graderender) |
+
+## 253. Cut page ripple trims (#62) and Merge Aspect (#60)
+
+| # | Behaviour | Status |
+| --- | --- | --- |
+| 253.1 | On the Cut page, Trim Start to Playhead (Shift+[) and Trim End to Playhead (Shift+]) ripple like Resolve's Cut page: the gap closes and the later clips move up, linked audio and the sync-locked tracks included (the same path as the ripple versions, ops::rippleSyncApply), as one undo step. The Edit page keeps trimming without closing the gap. | Done (test_cutpage trimToPlayheadRipplesOnTheCutPageOnly) |
+| 253.2 | The other Cut page trims already ripple: the trim tool and dragging a clip edge in the lower timeline (rippleEdgeTrims). Nothing else needed a change. | Done (edgeDragRipplesInTheLowerTimeline) |
+| 253.3 | The Merge node has Aspect in its foreground transform, next to Size, as in Fusion: it stretches the foreground horizontally relative to vertically (scale x = Size * Aspect, scale y = Size), range 0.01 to 100, default 1, keyframable. Projects saved without it load with Aspect 1. Both renderers draw the same. | Done (test_mergecontrols mergeAspectStretchesTheForegroundSideways) |

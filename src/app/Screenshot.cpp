@@ -1233,6 +1233,15 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
             ctx.selection->clear();
         }
         ctx.project->timeline()->setPlayhead(ctx.project->timeline()->data().duration() / 2);
+        // KK_SCREENSHOT_CUT_TRIM=start|end: Trim Start / End to Playhead (Shift+[ / Shift+]).
+        if (const QString trim = qEnvironmentVariable("KK_SCREENSHOT_CUT_TRIM"); !trim.isEmpty()) {
+            if (ctx.actions) {
+                if (QAction* a = ctx.actions->action(trim == QLatin1String("end")
+                            ? QStringLiteral("trim.trim_end")
+                            : QStringLiteral("trim.trim_start")))
+                    a->trigger();
+            }
+        }
         ctx.project->undoStack()->setClean(); // demo edits: closing must not ask
         if (section == QLatin1String("tape")) {
             cut->viewer()->setMode(CutViewer::Mode::SourceTape);

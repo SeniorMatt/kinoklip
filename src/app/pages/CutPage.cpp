@@ -167,6 +167,7 @@ CutPage::CutPage(AppContext& ctx, TimelineController* controller, QWidget* paren
     connect(m_editor, &CutEditor::editRefused, m_toolBar, &CutToolBar::showMessage);
     connect(m_controller, &TimelineController::editRefused, m_toolBar, &CutToolBar::showMessage);
     connect(m_editor, &CutEditor::edited, m_toolBar, [this] { m_toolBar->showMessage({}); });
+    m_controller->setAlwaysRippleQuery([this] { return isVisible(); });
     // F9 / Shift+F10 / F12 / Shift+F12 run the Cut page versions while this page is shown.
     m_controller->setSourceEditHandler(
         [this](SourceEditMode mode) { return isVisible() && m_editor->handleSourceEdit(mode); });

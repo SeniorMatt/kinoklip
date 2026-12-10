@@ -429,6 +429,32 @@ private slots:
         QCOMPARE(light[0], cb[0]);
     }
 
+    void mergeAspectStretchesTheForegroundSideways()
+    {
+        quint64 merge = 0;
+        Composition c = colorMerge(QColor(Qt::white), &merge);
+        CompNode* node = c.node(merge);
+        const ParamDescriptor* d = NodeRegistry::instance().find(nodetypes::Merge)->param(nodekeys::Aspect);
+        QVERIFY(d && d->isScalar() && d->animatable);
+        QCOMPARE(d->def, 1.0);
+        node->params.setBase(nodekeys::Size, 0.5);
+        // No Aspect stored (an old project): 1, the picture covers x 80..240, y 45..135.
+        both(c, [](const QImage& img, const char* who) {
+            QVERIFY2(near(px(img, 160, 90), 255, 255, 255, 255, 2), who);
+            QVERIFY2(near(px(img, 40, 90), 255, 0, 0, 255, 2), who);
+        });
+        node->params.setBase(nodekeys::Aspect, 2.0);
+        // Twice as wide, same height: x 0..320, y 45..135.
+        both(c, [](const QImage& img, const char* who) {
+            QVERIFY2(near(px(img, 40, 90), 255, 255, 255, 255, 2), who);
+            QVERIFY2(near(px(img, 300, 90), 255, 255, 255, 255, 2), who);
+            QVERIFY2(near(px(img, 160, 20), 255, 0, 0, 255, 2), who);
+        });
+        node->params.animated(nodekeys::Aspect, 1.0).setKey(0, 1.0);
+        node->params.animated(nodekeys::Aspect, 1.0).setKey(20, 2.0);
+        QVERIFY(std::abs(compmath::mergeForegroundMatrix(node->params, 10, QSizeF(kW, kH)).m11() - 0.75) < 0.01);
+    }
+
     void newControlsAreKeyframeable()
     {
         quint64 merge = 0;
