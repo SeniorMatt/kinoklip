@@ -17,7 +17,7 @@ body:
     attributes:
       label: Kinoklip version
       description: Shown in the app's About box (first menu > About Kinoklip).
-      placeholder: "1.16.4, or dev (95a008e)"
+      placeholder: "1.16.5, or dev (95a008e)"
     validations:
       required: true
   - type: textarea
