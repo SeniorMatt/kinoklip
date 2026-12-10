@@ -21,15 +21,16 @@ using namespace kk::render;
 namespace {
 
 /// A 3D look: red and blue swapped, green lifted (so every channel of the answer differs).
-QByteArray body3d(int n, const char* eol = "\n", const char* comment = "")
+QByteArray body3d(int n, const char* eol = "\n", const char* comment = "", char format = 'f',
+    const char* sep = " ")
 {
     QByteArray text;
     for (int b = 0; b < n; ++b)
         for (int g = 0; g < n; ++g)
             for (int r = 0; r < n; ++r) {
                 const double R = double(r) / (n - 1), G = double(g) / (n - 1), B = double(b) / (n - 1);
-                text += QByteArray::number(B, 'f', 6) + ' ' + QByteArray::number(std::pow(G, 0.7), 'f', 6)
-                    + ' ' + QByteArray::number(R, 'f', 6) + comment + eol;
+                text += QByteArray::number(B, format, 6) + sep + QByteArray::number(std::pow(G, 0.7), format, 6)
+                    + sep + QByteArray::number(R, format, 6) + comment + eol;
             }
     return text;
 }
@@ -123,6 +124,35 @@ private slots:
         QVERIFY(lut.parse("LUT_3D_SIZE 2\nDOMAIN_MIN 0\nDOMAIN_MAX 1\n" + body3d(2), &error));
     }
 
+    void moreCameraVariants()
+    {
+        // Scientific notation, tabs and padding spaces, signs, a TITLE without quotes or with other
+        // letters, trailing blanks, a Ctrl-Z or NUL padding at the end (issue 61).
+        expectLook("LUT_3D_SIZE 17\n" + body3d(17, "\n", "", 'e'), "scientific e");
+        expectLook("LUT_3D_SIZE 17\n" + body3d(17, "\n", "", 'E'), "scientific E");
+        expectLook("LUT_3D_SIZE 17\n" + body3d(17, "\n", "", 'f', "\t"), "tab separated rows");
+        expectLook("  LUT_3D_SIZE   17  \n\n \t \n" + body3d(17, "  \n", "", 'f', "    "), "padding");
+        expectLook("TITLE DJI \xD0\x9E\xD1\x81\xD0\xBC\xD0\xBE: D-Log M\nLUT_3D_SIZE 17\n" + body3d(17), "title");
+        expectLook("LUT_3D_SIZE 33\n" + body3d(33), "33 points");
+        expectLook("LUT_3D_SIZE 17\n" + body3d(17) + "\x1a", "Ctrl-Z at the end");
+        expectLook("LUT_3D_SIZE 17\n" + body3d(17) + QByteArray(4, '\0'), "NUL padding");
+        expectLook("LUT_3D_SIZE 17\n" + body3d(17).chopped(1), "no line end after the last row");
+        CubeLut lut;
+        QString error;
+        // A table whose domain is not 0..1 (log camera files; negative start, per channel).
+        QVERIFY2(lut.parse("LUT_3D_SIZE 17\nDOMAIN_MIN -0.5 0 0\nDOMAIN_MAX 1.5 2 4\n" + body3d(17), &error),
+            qPrintable(error));
+        QCOMPARE(lut.domainMin()[0], -0.5f);
+        QCOMPARE(lut.domainMax()[2], 4.0f);
+        float rgb[3] = {0.5f, 1.0f, 3.2f}; // (0.5, 0.5, 0.8) of the domain
+        lut.applyTetrahedral(rgb);
+        QVERIFY(std::abs(rgb[0] - 0.8f) < 0.03f && std::abs(rgb[2] - 0.5f) < 0.03f);
+        // The Adobe spelling of the domain.
+        QVERIFY2(lut.parse("LUT_3D_SIZE 17\nLUT_3D_INPUT_RANGE 0.0 2.0\n" + body3d(17), &error), qPrintable(error));
+        QCOMPARE(lut.domainMax()[1], 2.0f);
+        QVERIFY(!lut.parse("LUT_3D_SIZE 2\nLUT_3D_INPUT_RANGE 0.0\n" + body3d(2), &error));
+    }
+
     void oneDimensionalAndBoth()
     {
         QByteArray one = "LUT_1D_SIZE 4\n0 0 0\n0.2 0.2 0.2\n0.6 0.6 0.6\n1 1 1\n";
@@ -183,7 +213,11 @@ private slots:
         QVERIFY(dir.isValid());
         const QByteArray text = "TITLE \"look\"\nLUT_3D_SIZE 17\nDOMAIN_MIN 0.0 0.0 0.0\nDOMAIN_MAX 1.0 1.0 1.0\n" + body3d(17);
         const QHash<QString, QByteArray> files {{"plain.cube", text},
-            {"bom.cube", "\xEF\xBB\xBF" + text}, {"crlf.cube", QByteArray(text).replace("\n", "\r\n")}};
+            {"bom.cube", "\xEF\xBB\xBF" + text}, {"crlf.cube", QByteArray(text).replace("\n", "\r\n")},
+            {"scientific.cube", "LUT_3D_SIZE 17\n" + body3d(17, "\n", "", 'e')},
+            {"tabs.cube", "LUT_3D_SIZE 17\n" + body3d(17, "\n", "", 'f', "\t")},
+            {"size33.cube", "LUT_3D_SIZE 33\n" + body3d(33)},
+            {"padded.cube", text + QByteArray(2, '\0')}};
         for (auto it = files.cbegin(); it != files.cend(); ++it) {
             const QString path = writeFile(dir, it.key(), it.value());
             QString error;
