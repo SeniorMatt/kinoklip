@@ -747,6 +747,8 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
             caption = &st.clips.front();
             ctx.project->timeline()->setPlayhead(caption->start);
         }
+        // The Inspector follows a selection only while it is shown.
+        window.editPage()->setPanelVisible(PanelId::Inspector, true);
         ctx.selection->selectClip(caption->id);
         auto* inspector = window.findChild<InspectorPanel*>();
         if (inspector)
