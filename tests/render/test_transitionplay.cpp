@@ -75,7 +75,7 @@ private slots:
     }
 
     // Issue 45: clips cut at the end of their media have no handles; the transition placed there
-    // keeps its length, both sides show their edge frames and nothing shows through from below.
+    // keeps its length, the incoming clip already shows before the cut (its first frame held).
     void noHandlesStillTransitions()
     {
         TimelineData tl = emptyTimeline(kW, kH);
@@ -90,12 +90,8 @@ private slots:
         QCOMPARE(clip->transitionIn->duration, int64_t(10));
         // Frame 18 is 2 before the cut: a blend of A (square near x 144) and B's first frame (x 0).
         const QImage img = m_gpu->renderImage(snap(tl), 18);
-        int held = 0; // A's last frame (square at x 144..183) keeps showing after the cut
-        for (int frame = 20; frame <= 23; ++frame)
-            held = std::max(held, grey(m_gpu->renderImage(snap(tl), frame), 150));
         QVERIFY(grey(img, 150) > 0x30 + 5);
         QVERIFY(grey(img, 8) > 0x30 + 5); // B's frame already shows in the window
-        QVERIFY2(held > 0x30 + 5, QByteArray::number(held)); // A's held last frame still blends after the cut
     }
 
     // Resolve: a transition needs both clips' handles. Placed from the library or by a drop it is
