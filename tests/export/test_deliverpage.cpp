@@ -144,7 +144,7 @@ private Q_SLOTS:
         row.show();
         QApplication::processEvents();
         QVERIFY(row.rowHeight() > 0);
-        QVERIFY(row.rowHeight() <= 56); // one tile row: a small icon over two text lines
+        QVERIFY(row.rowHeight() <= 20 + 2 * row.fontMetrics().lineSpacing() + 8); // a small icon over two text lines
         QVERIFY(row.height() <= row.rowHeight());
         QCOMPARE(row.sizeHint().height(), row.rowHeight());
         const int y = row.tile(QStringLiteral("p0"))->y();

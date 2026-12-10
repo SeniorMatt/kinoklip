@@ -22,7 +22,7 @@ namespace kk {
 
 namespace {
 constexpr int kTileWidth = 84; ///< px; compact: "YouTube 1080p" wraps onto two lines
-constexpr int kTileIconSize = 22;
+constexpr int kTileIconSize = 20;
 constexpr int kTextLines = 2;
 constexpr char kIdProperty[] = "kkPresetId";
 
@@ -153,7 +153,7 @@ void RenderPresetRow::addPreset(const QString& id, const QString& name, const QI
     tile->setFixedWidth(kTileWidth);
     // Every tile reserves two text lines, so the row height never depends on the names.
     const int height
-        = kTileIconSize + kTextLines * tile->fontMetrics().lineSpacing() + 3 * metrics::kSpaceS;
+        = kTileIconSize + kTextLines * tile->fontMetrics().lineSpacing() + 2 * metrics::kSpaceS;
     tile->setFixedHeight(height);
     m_scroll->setFixedHeight(height);
     m_rowHeight = height;
