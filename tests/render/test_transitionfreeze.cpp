@@ -77,6 +77,7 @@ private slots:
     // the incoming clip and its first frame.
     void bothSidesHoldTheirEdgeFrame()
     {
+        QSettings().setValue(QStringLiteral("edit/transitionFreezeFrames"), true);
         const TimelineData tl = timeline(10); // window [15, 25) around the cut at 20
         for (const int frame : {15, 17, 19, 20, 22, 24}) {
             const QImage img = m_gpu->renderImage(snap(tl), frame);
@@ -88,6 +89,27 @@ private slots:
         // source frame 19 (square at x 144..183), the incoming one its frame 4 (x 24..63).
         const QImage late = m_gpu->renderImage(snap(tl), 24);
         QVERIFY(qGray(late.pixel(160, 90)) > 0x30 + 5); // the held last frame of A, 1 - 5/11 faded
+        QSettings().remove(QStringLiteral("edit/transitionFreezeFrames"));
+    }
+
+    // GitHub issue 52 (second round): the preference is read live. A transition made longer than
+    // its media keeps its length when the preference is off, but the side without media is then
+    // left out and the track below (red) shows instead of the held edge frame.
+    void offShowsTheTrackBelowAndKeepsTheLength()
+    {
+        const TimelineData tl = timeline(10); // window [15, 25) around the cut at 20, no handles
+        QSettings().setValue(QStringLiteral("edit/transitionFreezeFrames"), true);
+        const QImage held = m_gpu->renderImage(snap(tl), 18); // B has no frames before the cut
+        QVERIFY(px(held, 300, 20).r < 0x50);
+        QSettings().setValue(QStringLiteral("edit/transitionFreezeFrames"), false);
+        const QImage off = m_gpu->renderImage(snap(tl), 18);
+        const Px p = px(off, 300, 20);
+        QVERIFY2(p.r > 0x60 && p.g < 0x50, qPrintable(QStringLiteral("%1,%2,%3").arg(p.r).arg(p.g).arg(p.b)));
+        QCOMPARE(tl.videoTracks[1].clips[1].transitionIn->duration, int64_t(10)); // length kept
+        QSettings().setValue(QStringLiteral("edit/transitionFreezeFrames"), true);
+        const QImage back = m_gpu->renderImage(snap(tl), 18); // switching back restores it
+        QVERIFY(px(back, 300, 20).r < 0x50);
+        QSettings().remove(QStringLiteral("edit/transitionFreezeFrames"));
     }
 
     // Issue 45, fourth round: with the clips trimmed for the transition (Resolve's Trim Clips)

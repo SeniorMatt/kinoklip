@@ -14929,6 +14929,10 @@ Thank you for watching</source>
         <translation>Спрашивать перед подрезкой клипов для перехода</translation>
     </message>
     <message>
+        <source>Existing transitions keep their length. Where a clip has no media left, on holds its first or last frame; off shows the track below.</source>
+        <translation>Существующие переходы сохраняют длину. Там, где у клипа не осталось материала, «вкл.» удерживает его первый или последний кадр, «выкл.» показывает дорожку ниже.</translation>
+    </message>
+    <message>
         <source>Off: clips with too little media beyond the cut are trimmed without asking when you add a transition.</source>
         <translation>Выкл.: клипы, у которых за склейкой слишком мало материала, подрезаются без вопроса при добавлении перехода.</translation>
     </message>

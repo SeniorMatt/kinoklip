@@ -14903,6 +14903,10 @@ Thank you for watching</source>
         <translation>为转场修剪剪辑前询问</translation>
     </message>
     <message>
+        <source>Existing transitions keep their length. Where a clip has no media left, on holds its first or last frame; off shows the track below.</source>
+        <translation>现有转场保持其长度。当剪辑没有剩余素材时,开启会保持其第一帧或最后一帧;关闭则显示下方轨道。</translation>
+    </message>
+    <message>
         <source>Off: clips with too little media beyond the cut are trimmed without asking when you add a transition.</source>
         <translation>关闭:添加转场时,剪切点之外素材过少的剪辑将不经询问直接修剪。</translation>
     </message>

@@ -150,6 +150,14 @@ int64_t clampedSourceTimeUs(const ClipData& clip, int64_t frame, Rational fps)
     return std::max<int64_t>(0, t);
 }
 
+bool transitionSideHasMedia(const ClipData& clip, int64_t frame, Rational fps)
+{
+    if (clip.kind != ClipKind::Media || clip.sourceDurationUs <= 0)
+        return true;
+    const int64_t t = clip.sourceTimeUsAt(frame, fps);
+    return t >= 0 && t < clip.sourceDurationUs;
+}
+
 QSizeF fitSize(QSizeF source, QSizeF frame)
 {
     if (source.width() <= 0 || source.height() <= 0)

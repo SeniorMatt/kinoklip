@@ -7,6 +7,7 @@
 #include "render/Compositor.h"
 
 #include <QProcess>
+#include <QSettings>
 #include <QTemporaryDir>
 
 using namespace kk;
@@ -78,6 +79,7 @@ private slots:
     // keeps its length, the incoming clip already shows before the cut (its first frame held).
     void noHandlesStillTransitions()
     {
+        QSettings().setValue(QStringLiteral("edit/transitionFreezeFrames"), true); // held frames
         TimelineData tl = emptyTimeline(kW, kH);
         addClip(tl, TrackType::Video, 0, mediaClip(tl, QStringLiteral("motion"), 0, 20, 0, 20 * 40000));
         ClipData c = mediaClip(tl, QStringLiteral("motion"), 20, 20, 0, 20 * 40000);
@@ -92,6 +94,7 @@ private slots:
         const QImage img = m_gpu->renderImage(snap(tl), 18);
         QVERIFY(grey(img, 150) > 0x30 + 5);
         QVERIFY(grey(img, 8) > 0x30 + 5); // B's frame already shows in the window
+        QSettings().remove(QStringLiteral("edit/transitionFreezeFrames"));
     }
 
     // Resolve: a transition needs both clips' handles. Placed from the library or by a drop it is

@@ -7,9 +7,13 @@
 #include "TimelineTestUtils.h"
 #include "core/EditBehaviour.h"
 #include "core/EffectRegistry.h"
+#include "ui/common/SettingsPages.h"
+#include "ui/dialogs/PreferencesDialog.h"
 #include "ui/effects/EffectActions.h"
 
 #include <QAction>
+#include <QCheckBox>
+#include <QLabel>
 #include <QSettings>
 #include <QTest>
 #include <QUndoStack>
@@ -196,6 +200,33 @@ private slots:
         QCOMPARE(t.undoCount(), before + 1);
         t.f.project.undoStack()->undo();
         QCOMPARE(layout(t.f.view(), kV1), QStringLiteral("0:40 40:40 80:40"));
+    }
+
+    // Switching the freeze preference tells the user once (the box's notice appears) and writes
+    // the setting; no transition is touched.
+    void preferenceTogglesShowANotice()
+    {
+        SettingsPageRegistry registry;
+        registerStandardSettingsPages(registry, nullptr);
+        QWidget parent;
+        SettingsPage* page = nullptr;
+        for (const SettingsPageInfo& info : registry.pages()) {
+            if (info.id == QLatin1String("editing"))
+                page = info.create(&parent);
+        }
+        QVERIFY(page);
+        auto* freeze = page->findChild<QCheckBox*>(QStringLiteral("TransitionFreezeFrames"));
+        auto* notice = page->findChild<QLabel*>(QStringLiteral("TransitionFreezeNotice"));
+        auto* ask = page->findChild<QCheckBox*>(QStringLiteral("TransitionTrimAsk"));
+        QVERIFY(freeze && notice && ask);
+        QVERIFY(notice->isHidden());
+        QVERIFY(ask->isChecked()); // asks by default
+        freeze->setChecked(true);
+        QVERIFY(!notice->isHidden());
+        ask->setChecked(false);
+        page->apply();
+        QVERIFY(EditBehaviour::fromSettings().transitionFreezeFrames);
+        QVERIFY(!EditBehaviour::askBeforeTrimmingForTransition());
     }
 
     // Linked audio follows the trims like any ripple trim.

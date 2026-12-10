@@ -14916,6 +14916,10 @@ Gracias por ver</translation>
         <translation>Preguntar antes de recortar clips para una transición</translation>
     </message>
     <message>
+        <source>Existing transitions keep their length. Where a clip has no media left, on holds its first or last frame; off shows the track below.</source>
+        <translation>Las transiciones existentes mantienen su duración. Donde a un clip no le queda material, activado mantiene su primer o último fotograma; desactivado muestra la pista de abajo.</translation>
+    </message>
+    <message>
         <source>Off: clips with too little media beyond the cut are trimmed without asking when you add a transition.</source>
         <translation>Desactivado: los clips con poco material más allá del corte se recortan sin preguntar al añadir una transición.</translation>
     </message>

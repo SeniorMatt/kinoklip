@@ -14916,6 +14916,10 @@ Danke fürs Zuschauen</translation>
         <translation>Vor dem Trimmen von Clips für einen Übergang fragen</translation>
     </message>
     <message>
+        <source>Existing transitions keep their length. Where a clip has no media left, on holds its first or last frame; off shows the track below.</source>
+        <translation>Vorhandene Übergänge behalten ihre Länge. Wo einem Clip das Material ausgeht, hält „An“ sein erstes oder letztes Bild; „Aus“ zeigt die Spur darunter.</translation>
+    </message>
+    <message>
         <source>Off: clips with too little media beyond the cut are trimmed without asking when you add a transition.</source>
         <translation>Aus: Clips mit zu wenig Material über den Schnitt hinaus werden beim Hinzufügen eines Übergangs ohne Nachfrage getrimmt.</translation>
     </message>
