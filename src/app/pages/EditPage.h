@@ -154,6 +154,7 @@ private:
     bool m_singleShowsSource = false;
 
     bool m_leftFullHeight = false;
+    QList<int> m_columnSizesBeforeEffectsOut; // left column sizes while Effects is full height
     QAction* m_fullHeightAction = nullptr;
     QSplitter* m_outer = nullptr; ///< [effects library, when full height |] main
     QSplitter* m_main = nullptr; ///< vertical: top row, Keyframes (docked), bottom row

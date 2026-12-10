@@ -87,6 +87,13 @@ QSplitter* topRowOf(EditPage* page)
     return nullptr;
 }
 
+/// The Edit page's row splitter (top row above the timeline row); it sits inside the page's
+/// outer splitter, which also carries a full-height left column (issue 55).
+QSplitter* rowsOf(EditPage* page)
+{
+    return qobject_cast<QSplitter*>(topRowOf(page)->parentWidget());
+}
+
 /// True if all Inspector tabs (Video, Audio, Effects, Title, Transition) fit without the tab
 /// bar's scroll arrows.
 bool inspectorTabsFit(EditPage* page)
@@ -536,7 +543,7 @@ private slots:
         const auto splitters = [](MainWindow* window) {
             EditPage* edit = window->editPage();
             return QList<QSplitter*> {topRowOf(edit),
-                edit->findChild<QSplitter*>(QString(), Qt::FindDirectChildrenOnly),
+                rowsOf(edit),
                 qobject_cast<QSplitter*>(edit->mediaPool()->parentWidget()),
                 qobject_cast<QSplitter*>(edit->inspector()->parentWidget()),
                 qobject_cast<QSplitter*>(edit->timeline()->parentWidget()),
@@ -822,7 +829,7 @@ private slots:
         f.window->show();
         QVERIFY(QTest::qWaitForWindowExposed(f.window.get()));
         EditPage* edit = f.window->editPage();
-        auto* rows = edit->findChild<QSplitter*>(QString(), Qt::FindDirectChildrenOnly);
+        auto* rows = rowsOf(edit);
         const auto share = [rows] {
             return rows->sizes().first() / double(rows->sizes().first() + rows->sizes().last());
         };
@@ -852,7 +859,7 @@ private slots:
         QSplitter* row = topRowOf(edit);
         QTRY_VERIFY(row->width() > 1800);
         const QList<int> defaults = row->sizes();
-        auto* rows = edit->findChild<QSplitter*>(QString(), Qt::FindDirectChildrenOnly);
+        auto* rows = rowsOf(edit);
         const QList<int> defaultHeights = rows->sizes();
         for (const char* id : {"view.toggle_effects", "view.toggle_mixer", "view.single_viewer"})
             f.action(id)->trigger();
