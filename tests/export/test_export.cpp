@@ -840,6 +840,49 @@ private Q_SLOTS:
         QVERIFY(!reordered);
     }
 
+    /// #59 (spec 252.3): a reversed audio clip exports backwards. A rising ramp (0.8 * i / 3 s)
+    /// read at -100 % from 2.5 s falls from 0.667 by 0.267 per second in the exported WAV, also
+    /// with pitch correction on.
+    void reversedAudioExports()
+    {
+        if (!m_skip.isEmpty()) {
+            QSKIP(qPrintable(m_skip));
+        }
+        const QString wav = m_dir.filePath(QStringLiteral("ramp59.wav"));
+        QVERIFY(writeWav(wav, 48000 * 3, [](int i) { return 0.8 * double(i) / 144000.0; }));
+        for (const bool pitch : {false, true}) {
+            Project project;
+            const ImportResult imported = project.importMedia({wav});
+            QCOMPARE(imported.importedIds.size(), 1);
+            project.beginEdit(QStringLiteral("reverse"));
+            TimelineData& tl = project.timeline()->mutableData();
+            tl.fps = {25, 1};
+            ClipData c = mediaClip(tl, imported.importedIds[0], 0, 50, 2'500'000, 3'000'000);
+            c.speed = -1.0;
+            c.pitchCorrection = pitch;
+            addClip(tl, TrackType::Audio, 0, c);
+            project.endEdit();
+            ExportSettings s;
+            QVERIFY(ExportPresets().apply(QStringLiteral("audio_wav"), s));
+            s.outputPath = m_dir.filePath(QStringLiteral("rev59_%1.wav").arg(pitch));
+            ExportJob job(s, project.timeline()->snapshot(),
+                makeMediaPathMap(project.mediaPool()->state()));
+            job.setCompositor(m_compositor.get());
+            const ExportResult result = job.run();
+            QVERIFY2(result.ok, qPrintable(result.error));
+            media::AudioDecoder audio;
+            QVERIFY(audio.open(result.outputPath));
+            std::vector<float> out(size_t(48000 * 2) * 2);
+            audio.read(0, out.data(), 48000 * 2);
+            for (const int i : {4000, 12000, 24000, 40000, 60000, 80000, 95000}) {
+                const double expect = 0.8 * (120000.0 - double(i)) / 144000.0;
+                QVERIFY2(std::abs(double(out[size_t(i) * 2]) - expect) < 0.01,
+                    qPrintable(QStringLiteral("pitch %1 at %2: %3 vs %4")
+                                   .arg(pitch).arg(i).arg(out[size_t(i) * 2]).arg(expect)));
+            }
+        }
+    }
+
     void renderQueue()
     {
         if (!m_skip.isEmpty()) {

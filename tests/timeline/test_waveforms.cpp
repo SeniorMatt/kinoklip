@@ -3,6 +3,7 @@
 // (never normalised per clip), per-pixel-column peaks / RMS from the multi-resolution summary
 // at every zoom level, following the clip volume (constant and keyed); cache format version.
 #include "TimelineTestUtils.h"
+#include "app/Theme.h"
 #include "core/MediaPool.h"
 #include "media/MediaCache.h"
 #include "media/WaveformData.h"
@@ -263,6 +264,47 @@ private slots:
         const double expected50 = 0.501 * dbToGain(vol.valueAtTime(50));
         QVERIFY2(std::abs(h50 - expected50) < 0.05,
             qPrintable(QStringLiteral("%1 vs %2").arg(h50).arg(expected50)));
+    }
+
+    /// #59 (spec 252.4): a reversed clip shows its waveform backwards: the file's loud half
+    /// (first 2 s) is on the right, the quiet half on the left; also at -200 %.
+    void reversedClipShowsReversedWaveform()
+    {
+        View v(m_halves, m_halvesWave);
+        const QImage forward = v.grab();
+        QVERIFY(v.heightAt(forward, 25) > 0.5);
+        QVERIFY(v.heightAt(forward, 75) < 0.08);
+
+        v.f.project.beginEdit(QStringLiteral("reverse"));
+        ClipData* c = editops::clipById(v.f.data(), v.clip);
+        c->speed = -1.0;
+        c->sourceInUs = 3'960'000; // the last frame of the 4 s file shows first
+        v.f.project.endEdit();
+        const QImage img = v.grab();
+        if (const QString dir = qEnvironmentVariable("KK_SCREENSHOT_DIR"); !dir.isEmpty())
+            for (const auto& look : {std::pair {true, "Kinoklip"}, std::pair {false, "BreezeDark"},
+                     std::pair {false, "BreezeLight"}}) {
+                theme::setResolveLook(look.first);
+                theme::setColorScheme(QString::fromLatin1(look.second));
+                theme::apply(*qApp);
+                v.grab().save(QDir(dir).filePath(
+                    QStringLiteral("reversed_%1.png").arg(QString::fromLatin1(look.second))));
+            }
+        const double left = v.heightAt(img, 25);
+        const double right = v.heightAt(img, 75);
+        QVERIFY2(left < 0.08, qPrintable(QStringLiteral("left %1").arg(left)));
+        QVERIFY2(std::abs(right - dbToGain(-3)) < 0.06, qPrintable(QStringLiteral("right %1").arg(right)));
+
+        // -200 %: the source time at frame f is 3.96 s - f * 0.08 s: quiet until frame 24,
+        // then the loud part.
+        v.f.project.beginEdit(QStringLiteral("double"));
+        c = editops::clipById(v.f.data(), v.clip);
+        c->speed = -2.0;
+        c->sourceInUs = 3'960'000;
+        v.f.project.endEdit();
+        const QImage fast = v.grab();
+        QVERIFY(v.heightAt(fast, 10) < 0.08);
+        QVERIFY(std::abs(v.heightAt(fast, 40) - dbToGain(-3)) < 0.06);
     }
 
     /// Zoomed out (many blocks per pixel column) the halves keep their heights: no saturation.

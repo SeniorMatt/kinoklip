@@ -30,7 +30,7 @@ constexpr double kTolerance = 1.0 / 16384.0;
 const QString kRamp = QStringLiteral("ramp");
 
 /// Writes a 48 kHz mono 16-bit WAV of a sine at @p hz, amplitude @p amp, @p seconds long.
-bool writeTone(const QString& path, double hz, double amp, int seconds)
+bool writeTone(const QString& path, double hz, double amp, int seconds, double sweepHzPerSecond = 0.0)
 {
     const quint32 frames = quint32(48000 * seconds);
     QByteArray bytes;
@@ -55,7 +55,9 @@ bool writeTone(const QString& path, double hz, double amp, int seconds)
     bytes.append("data");
     u32(frames * 2);
     for (quint32 n = 0; n < frames; ++n) {
-        const double v = amp * std::sin(2.0 * std::numbers::pi * hz * n / 48000.0);
+        const double t = double(n) / 48000.0;
+        const double v
+            = amp * std::sin(2.0 * std::numbers::pi * (hz * t + 0.5 * sweepHzPerSecond * t * t));
         u16(quint16(qint16(std::lround(v * 32767.0))));
     }
     QFile f(path);
@@ -261,11 +263,11 @@ private slots:
             QVERIFY(std::abs(out[size_t(2 * i)] - g * ramp(2 * (100 + i))) < kTolerance);
     }
 
-    void freezeAndReverseAreMuted()
+    void freezeIsMuted()
     {
         if (!m_skip.isEmpty())
             QSKIP(qPrintable(m_skip));
-        for (const double speed : {0.0, -1.0}) {
+        for (const double speed : {0.0}) {
             TimelineData tl = oneClip(0, 50, 1'000'000, 0.0);
             tl.audioTracks[0].clips[0].speed = speed;
             AudioMixer mixer;
@@ -275,6 +277,145 @@ private slots:
             for (float v : out)
                 QCOMPARE(v, 0.0f);
         }
+    }
+
+    /// The rising sweep of reversedSweep(): 200 Hz + 300 Hz/s, amplitude 0.5, 6 s.
+    static double sweep(double sample)
+    {
+        const double t = sample / 48000.0;
+        return 0.5 * std::sin(2.0 * std::numbers::pi * (200.0 * t + 0.5 * 300.0 * t * t));
+    }
+
+    /// #59 (spec 252.1): a clip at a negative speed plays the source backwards. -100 % without
+    /// pitch correction is the exact time reversal; so is the pitch-corrected one (100 % speed
+    /// needs no stretching); in playback sized chunks, no clicks at the chunk borders.
+    void reversedAudioPlaysBackwards()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        QVERIFY(writeTone(dir.filePath(QStringLiteral("s.wav")), 200.0, 0.5, 6, 300.0));
+        auto map = std::make_shared<MediaPathMap>();
+        map->insert(QStringLiteral("sweep"), dir.filePath(QStringLiteral("s.wav")));
+        for (const bool pitch : {false, true}) {
+            TimelineData tl = emptyTimeline();
+            // 2 s of the file, shown backwards from 4 s.
+            ClipData c = mediaClip(tl, QStringLiteral("sweep"), 5, 50, 4'000'000, 6'000'000);
+            c.speed = -1.0;
+            c.pitchCorrection = pitch;
+            addClip(tl, TrackType::Audio, 0, c);
+            AudioMixer mixer;
+            mixer.setMediaPaths(map);
+            const int64_t off = 5 * 1920, total = 50 * 1920;
+            std::vector<float> all(size_t(off + total + 4096) * 2, 0.0f);
+            for (int64_t pos = off; pos < off + total; pos += 1024)
+                mixer.mix(tl, pos, int(std::min<int64_t>(1024, off + total - pos)),
+                    all.data() + size_t(pos) * 2);
+            double worst = 0.0, energy = 0.0;
+            float step = 0.0f;
+            for (int64_t i = 2048; i < total - 2048; ++i) {
+                const double expect = sweep(192000.0 - double(i));
+                worst = std::max(worst, std::abs(double(all[size_t(off + i) * 2]) - expect));
+                energy += expect * expect;
+                step = std::max(step, std::abs(all[size_t(off + i) * 2] - all[size_t(off + i - 1) * 2]));
+            }
+            QVERIFY2(worst < 0.01, qPrintable(QStringLiteral("pitch %1: max deviation from the reversed sweep %2").arg(pitch).arg(worst)));
+            QVERIFY(energy > 1000.0); // the reference itself is not silent
+            QVERIFY2(step < 0.12f, qPrintable(QStringLiteral("pitch %1: click %2").arg(pitch).arg(step)));
+            // Reversed: the sweep falls. Compare the pitch of the first and last 0.25 s.
+            auto hz = [&](int64_t from) {
+                int crossings = 0;
+                for (int64_t i = from + 1; i < from + 12000; ++i)
+                    crossings += all[size_t(off + i - 1) * 2] < 0.0f && all[size_t(off + i) * 2] >= 0.0f;
+                return crossings / 0.25;
+            };
+            QVERIFY(hz(0) > hz(total - 12100) + 100.0);
+        }
+    }
+
+    /// #59 (spec 252.2): reversed at -50 % and -200 %, resampled and pitch corrected, in
+    /// playback sized chunks: sound all the way, no clicks, the length is source / speed, and
+    /// the resampled one is the sweep read backwards at that speed.
+    void reversedAtOtherSpeeds()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        QVERIFY(writeTone(dir.filePath(QStringLiteral("s.wav")), 200.0, 0.5, 6, 300.0));
+        auto map = std::make_shared<MediaPathMap>();
+        map->insert(QStringLiteral("sweep"), dir.filePath(QStringLiteral("s.wav")));
+        for (const double speed : {-0.5, -2.0}) {
+            for (const bool pitch : {false, true}) {
+                const QString what = QStringLiteral("speed %1 pitch %2: ").arg(speed).arg(pitch);
+                TimelineData tl = emptyTimeline();
+                const int64_t frames = std::llround(75.0 / std::abs(speed)); // 3 s of source
+                ClipData c = mediaClip(tl, QStringLiteral("sweep"), 5, frames, 4'500'000, 6'000'000);
+                c.speed = speed;
+                c.pitchCorrection = pitch;
+                addClip(tl, TrackType::Audio, 0, c);
+                AudioMixer mixer;
+                mixer.setMediaPaths(map);
+                const int64_t off = 5 * 1920, total = frames * 1920;
+                std::vector<float> all(size_t(off + total + 4096) * 2, 0.0f);
+                for (int64_t pos = off; pos < off + total + 2048; pos += 1024)
+                    mixer.mix(tl, pos, 1024, all.data() + size_t(pos) * 2);
+                const int64_t lo = 4096, hi = total - 4096;
+                for (int64_t w = lo; w + 2400 <= hi; w += 2400) {
+                    double e = 0.0;
+                    for (int64_t i = w; i < w + 2400; ++i)
+                        e += double(all[size_t(off + i) * 2]) * all[size_t(off + i) * 2];
+                    QVERIFY2(std::sqrt(e / 2400.0) > 0.15, qPrintable(what + "silent gap at " + QString::number(w)));
+                }
+                float step = 0.0f;
+                for (int64_t i = lo + 1; i < hi; ++i)
+                    step = std::max(step, std::abs(all[size_t(off + i) * 2] - all[size_t(off + i - 1) * 2]));
+                // Steepest step of the source itself at its top (2.4 kHz at 48 kHz): 0.16; at
+                // -200 % the resampled one is twice as steep.
+                QVERIFY2(step < (pitch ? 0.2f : 0.4f), qPrintable(what + "click " + QString::number(step)));
+                for (int64_t i = off + total + 2048; i < off + total + 4096; ++i)
+                    QCOMPARE(all[size_t(i) * 2], 0.0f);
+                if (!pitch) { // the exact resampling: output i = source (4.5 s - i * |speed|)
+                    double worst = 0.0;
+                    for (int64_t i = lo; i < hi; ++i)
+                        worst = std::max(worst, std::abs(double(all[size_t(off + i) * 2])
+                                - sweep(216000.0 + double(i) * speed)));
+                    QVERIFY2(worst < 0.02, qPrintable(what + "deviation " + QString::number(worst)));
+                } else { // the sweep read backwards keeps its pitch: starts high, ends low
+                    auto hz = [&](int64_t from) {
+                        int crossings = 0;
+                        for (int64_t i = from + 1; i < from + 12000; ++i)
+                            crossings += all[size_t(off + i - 1) * 2] < 0.0f
+                                && all[size_t(off + i) * 2] >= 0.0f;
+                        return crossings / 0.25;
+                    };
+                    QVERIFY2(hz(lo) > hz(hi - 12100) + 100.0, qPrintable(what + "pitch does not fall"));
+                }
+            }
+        }
+    }
+
+    /// #59: reversed audio is silent only where the speed is about zero (a freeze part of a
+    /// curve); the part after a bounce plays.
+    void reversedPartOfACurve()
+    {
+        TimelineData tl = oneClip(0, 50, 2'000'000, 0.0);
+        ClipData& c = tl.audioTracks[0].clips[0];
+        c.pitchCorrection = false;
+        AnimatedValue& r = c.retime.animated(keys::RetimeFrame, 0.0);
+        r.setKey(0, 0.0, Interp::Linear);
+        r.setKey(25, 25.0, Interp::Linear); // 100 % forward, then
+        r.setKey(50, 0.0, Interp::Linear); // reversed back to the start
+        AudioMixer mixer;
+        mixer.setMediaPaths(paths());
+        std::vector<float> out(2 * 1024);
+        mixer.mix(tl, 60000, 1024, out.data()); // inside the reversed half (bounce at 48000)
+        double e = 0.0;
+        for (int i = 0; i < 1024; ++i)
+            e += double(out[size_t(2 * i)]) * out[size_t(2 * i)];
+        QVERIFY(e / 1024.0 > 0.05);
+        // Time reversal about the bounce at 1 s: sample 48000 + j plays what 48000 - j played (out[i] is j = 12000 + i).
+        std::vector<float> fwd(2 * 1024);
+        mixer.mix(tl, 36000 - 1023, 1024, fwd.data());
+        for (int i = 100; i < 900; ++i)
+            QVERIFY(std::abs(out[size_t(2 * i)] - fwd[size_t(2 * (1023 - i))]) < 0.01);
     }
 
     void pitchCorrectedClipKeepsLength()

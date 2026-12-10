@@ -30,8 +30,8 @@ constexpr double kMaxHandleSeconds = 60.0;
 constexpr qint64 kRetryFailedMs = 5000;
 /// Deepest nesting mixed (guards against damaged data only; see compound::canNest()).
 constexpr int kMaxNestingDepth = 16;
-/// Retimed audio below this speed (freeze, reverse, near-stops of a ramp) is muted, as in
-/// Resolve: there is no meaningful sound to play.
+/// Retimed audio below this speed (in either direction: freeze, near-stops of a ramp) is
+/// muted, as in Resolve: there is no meaningful sound to play. Reverse plays backwards.
 constexpr double kMinAudibleSpeed = 0.02;
 /// Resampled (no pitch correction) reads of more source frames than this per call are muted
 /// (beyond ~1000 % the material is noise anyway; bounds the scratch buffer).
@@ -84,6 +84,11 @@ struct AudioMixer::Decoder
     /// retime state in `stamp` (start, source in, speed, curve).
     render::SourceCache cache;
     render::TimeStretch stretch;
+    /// Reversed parts of a pitch-corrected clip: the same stretch over the time-mirrored
+    /// source (frame m = source frame -m - 1), so grains read forward and play backwards.
+    render::SourceCache revCache;
+    render::TimeStretch revStretch;
+    int lastDirection = 0; ///< +1 / -1: direction of the last retimed block, 0 = none yet
     ClipData stamp;
     bool stamped = false;
     /// The clip's audio effect stack (ClipData::effects) with its filter / delay memory, and
@@ -168,8 +173,10 @@ AudioMixer::Decoder* AudioMixer::decoderFor(const ClipData& clip, const NestedTi
             slot->nested->setIdleCloseMs(m_idleCloseMs);
         }
         slot->nested->m_media = m_media;
-        if (slot->nestedTimeline != n) // edited (new snapshot): cached samples are stale
+        if (slot->nestedTimeline != n) { // edited (new snapshot): cached samples are stale
             slot->cache.clear();
+            slot->revCache.clear();
+        }
         slot->nestedTimeline = n;
         slot->lastUsedMs = m_clock.elapsed();
         return slot.get();
@@ -186,6 +193,7 @@ AudioMixer::Decoder* AudioMixer::decoderFor(const ClipData& clip, const NestedTi
     if (d.path != path || d.audioStream != clip.audioStream) { // new clip, relinked, or other track
         d.decoder.reset();
         d.cache.clear();
+        d.revCache.clear();
         d.failedAtMs = -1;
         d.path = path;
         d.audioStream = clip.audioStream;
@@ -433,6 +441,7 @@ const float* AudioMixer::retimedSource(Decoder& d, const NestedTimelines& nested
         d.stamp.retime = clip.retime;
         d.stamped = true;
         d.stretch.invalidate();
+        d.revStretch.invalidate();
     }
     // Source sample (fractional) at timeline sample s: sourceIn + R-offset in samples.
     const double framesPerSample = double(fps.num) / (double(kSampleRate) * fps.den);
@@ -446,12 +455,42 @@ const float* AudioMixer::retimedSource(Decoder& d, const NestedTimelines& nested
         = [this, &d, &nested](
               int64_t first, float* dst, int count) { readSource(d, nested, first, dst, count); };
 
-    if (clip.pitchCorrection) {
+    // Direction of this block (reversed parts of a curve change it at their speed points).
+    const double midSpeed = retime::speedAt(clip, double(from + n / 2 - clipStart) * framesPerSample);
+    const int direction = midSpeed < 0.0 ? -1 : 1;
+    if (direction != d.lastDirection) {
+        d.stretch.invalidate();
+        d.revStretch.invalidate();
+        d.lastDirection = direction;
+    }
+
+    if (clip.pitchCorrection && direction > 0) {
         // WSOLA: grains on a grid anchored at the clip start, so every render of a range
         // gives the same samples.
         d.stretch.render(
             from - clipStart, n, [&](int64_t outSample) { return sourceAt(clipStart + outSample); },
             d.cache, reader, out);
+        return out;
+    }
+    if (clip.pitchCorrection) {
+        // Reversed: the same WSOLA over the mirrored source. Mirrored frame m is source frame
+        // -m - 1, so a grain read forward there is a backwards read of the source, and the
+        // (falling) source positions rise in the mirror.
+        const render::SourceCache::Reader mirror
+            = [this, &d, &nested](int64_t first, float* dst, int count) {
+                  if (m_mirrorRaw.size() < size_t(count) * kChannels)
+                      m_mirrorRaw.resize(size_t(count) * kChannels);
+                  readSource(d, nested, -first - count, m_mirrorRaw.data(), count);
+                  for (int i = 0; i < count; ++i) {
+                      const float* from = m_mirrorRaw.data() + size_t(count - 1 - i) * kChannels;
+                      dst[size_t(i) * kChannels] = from[0];
+                      dst[size_t(i) * kChannels + 1] = from[1];
+                  }
+              };
+        d.revStretch.render(
+            from - clipStart, n,
+            [&](int64_t outSample) { return -sourceAt(clipStart + outSample) - 1.0; }, d.revCache,
+            mirror, out);
         return out;
     }
 
@@ -473,7 +512,10 @@ const float* AudioMixer::retimedSource(Decoder& d, const NestedTimelines& nested
         std::fill(out, out + size_t(n) * kChannels, 0.0f);
         return out;
     }
-    const float* s = d.cache.fetch(first, int(count), reader);
+    // A reversed block reads backwards: read some source behind it too, so the next blocks
+    // are served from the cache instead of each making the decoder seek.
+    const int behind = direction < 0 ? 32768 : 0;
+    const float* s = d.cache.fetch(first, int(count), reader, behind);
     for (int i = 0; i < n; ++i) {
         const int e = i / kCurveStep;
         const int segStart = e * kCurveStep;
@@ -504,7 +546,10 @@ bool AudioMixer::mixClip(const TimelineData& tl, const NestedTimelines& nested,
         if (!(d->decoder->channelMapping().channelFormat == clip.attributes.channelFormat
                 && d->decoder->channelMapping().left == clip.attributes.left
                 && d->decoder->channelMapping().right == clip.attributes.right))
+        {
             d->cache.clear(); // cached source samples used the old routing
+            d->revCache.clear();
+        }
         d->decoder->setChannelMapping(clip.attributes);
     }
     const int n = int(to - from);
@@ -655,9 +700,9 @@ bool AudioMixer::mixClip(const TimelineData& tl, const NestedTimelines& nested,
         if (tail.active() && sample >= tail.start && sample < tail.end)
             g *= audiotransitions::gainOut(
                 tail.curve, double(sample - tail.start) / double(tail.end - tail.start));
-        // Freeze / reverse: silent (ramped over one block like any gain change).
+        // Freeze (and near-stops): silent (ramped over one block like any gain change).
         if (retimed
-            && retime::speedAt(clip, double(sample - clipStart) * framesPerSample)
+            && std::abs(retime::speedAt(clip, double(sample - clipStart) * framesPerSample))
                 < kMinAudibleSpeed)
             g = 0.0;
         return float(g);
