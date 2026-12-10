@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // OfxRegistry — see OfxRegistry.h.
 #include "core/AppDir.h"
+#include "core/MainThread.h"
 #include "plugins/ProbeFailure.h"
 #include "plugins/OfxRegistry.h"
 #include "core/StartupTrace.h"
@@ -137,6 +138,7 @@ struct OfxRegistry::Job
 
 OfxRegistry::OfxRegistry()
 {
+    adoptMainThread(this);
     m_pool.setMaxThreadCount(3);
     m_pool.setExpiryTimeout(2000);
 }

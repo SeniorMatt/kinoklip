@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // AudioPluginRegistry — see AudioPluginRegistry.h.
 #include "core/AppDir.h"
+#include "core/MainThread.h"
 #include "plugins/ProbeFailure.h"
 #include "plugins/AudioPluginRegistry.h"
 #include "core/StartupTrace.h"
@@ -99,6 +100,7 @@ struct AudioPluginRegistry::Job
 
 AudioPluginRegistry::AudioPluginRegistry()
 {
+    adoptMainThread(this);
     m_pool.setMaxThreadCount(3);
     m_pool.setExpiryTimeout(2000);
 }
