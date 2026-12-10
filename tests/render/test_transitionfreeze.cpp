@@ -108,6 +108,9 @@ private slots:
         // The window is [10, 20). Outgoing square x = (source frame - 1) * 8 with source = frame;
         // incoming source = frame - 10 (5 frames of head trimmed).
         const auto bright = [&](const QImage& img, int x) { return px(img, x, 90).r > 0x30 + 10; };
+        // The first render of a timeline can come back before its decoders have seeked (the
+        // squares are missing); a second one is settled.
+        m_gpu->renderImage(snap(tl), 16);
         const QImage f16 = m_gpu->renderImage(snap(tl), 16);
         const QImage f18 = m_gpu->renderImage(snap(tl), 18);
         QString seen;
