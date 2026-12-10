@@ -287,6 +287,11 @@ inline const QString Scene1 = QStringLiteral("scene1");
 inline const QString Scene2 = QStringLiteral("scene2");
 inline const QString Scene3 = QStringLiteral("scene3");
 inline const QString Scene4 = QStringLiteral("scene4");
+/// Shadertoy node (spec 254): the pictures of iChannel1 to iChannel3 ("ichannel1" ..).
+[[nodiscard]] inline QString iChannel(int i)
+{
+    return QStringLiteral("ichannel%1").arg(i);
+}
 } // namespace nodeports
 
 /// MultiMerge: one background and up to kLayers layers, each with its own blend mode, opacity and

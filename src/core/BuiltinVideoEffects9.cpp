@@ -199,9 +199,46 @@ void EffectRegistry::registerVideoEffects9()
         offset.animatable = false;
         offset.unit = QStringLiteral("s");
         params << speed << offset;
-        for (int i = 1; i <= 3; ++i)
-            params << file(k::shadertoyChannel(i), tr("iChannel%1 Picture").arg(i),
+        for (int i = 1; i <= 3; ++i) {
+            ParamDescriptor pic = file(k::shadertoyChannel(i), tr("iChannel%1 Picture").arg(i),
                 tr("Pictures (*.png *.jpg *.jpeg *.bmp *.tif *.tiff *.webp *.exr);;All files (*)"));
+            pic.mediaPoolPicker = true;
+            pic.tooltip = tr("A picture file or a still of the media pool for iChannel%1; empty "
+                             "is black. On the Compositing page a picture connected to the "
+                             "iChannel%1 input of the node is used instead").arg(i);
+            params << pic;
+        }
+        // Common code and the buffer tabs (spec 254).
+        const QStringList sourceLabels {tr("Default"), tr("None"), tr("Clip"), tr("Picture 1"),
+            tr("Picture 2"), tr("Picture 3"), tr("Buffer A"), tr("Buffer B"), tr("Buffer C"),
+            tr("Buffer D")};
+        ParamDescriptor common = text(k::ShadertoyCommon, tr("Common"), QString());
+        common.multiline = true;
+        common.section = tr("Common and Buffers");
+        common.tooltip = tr("The text of the Common tab: code added in front of every pass");
+        params << common;
+        for (int pass = 0; pass < 4; ++pass) {
+            ParamDescriptor buffer = text(k::shadertoyBuffer(pass), tr("Buffer %1").arg(QChar(u'A' + pass)), QString());
+            buffer.multiline = true;
+            buffer.section = tr("Common and Buffers");
+            buffer.tooltip = tr("The text of a Buffer tab: a mainImage function drawn into a float "
+                                "picture of the layer's size, every frame, before the Image. "
+                                "Empty: the buffer is not used. A buffer that reads itself or a "
+                                "later buffer sees the previous frame (feedback)");
+            params << buffer;
+        }
+        for (int pass = 0; pass < 5; ++pass) {
+            for (int ch = 0; ch < 4; ++ch) {
+                const QString passName = pass == 4 ? tr("Image") : tr("Buffer %1").arg(QChar(u'A' + pass));
+                ParamDescriptor bind = choice(k::shadertoyBinding(pass, ch),
+                    tr("%1 iChannel%2").arg(passName).arg(ch), shadertoy::sourceIds(), sourceLabels,
+                    QStringLiteral("default"));
+                bind.section = tr("Channel Sources");
+                bind.tooltip = tr("What this channel of the pass reads. Default: the clip and the "
+                                  "pictures for the Image, nothing for a buffer");
+                params << bind;
+            }
+        }
         add(effect(fxid::Shadertoy, tr("Shadertoy"), g::Stylize,
             tr("Runs a shader pasted from shadertoy.com on the clip (iChannel0) with Shadertoy's "
                "uniforms: iResolution, iTime, iMouse and three more pictures. Preview and "

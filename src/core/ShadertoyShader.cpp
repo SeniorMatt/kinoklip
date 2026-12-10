@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "core/ShadertoyShader.h"
 
+#include <QHash>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QRegularExpression>
 
 namespace kk::shadertoy {
@@ -36,6 +40,16 @@ vec4 kkTexelFetch(sampler2D s, ivec2 p, int lod) { return texelFetch(s, ivec2(p.
 #define iGlobalDelta iTimeDelta
 #define iGlobalFrame iFrame
 const vec2 iChannelOffset[4] = vec2[4](vec2(0.0), vec2(0.0), vec2(0.0), vec2(0.0));
+)";
+
+const char kBufferMain[] = R"(
+void main()
+{
+    vec4 shaderColor = vec4(0.0);
+    vec2 fragCoord = vec2(vUv.x, 1.0 - vUv.y) * iResolution.xy;
+    mainImage(shaderColor, fragCoord);
+    fragColor = shaderColor;
+}
 )";
 
 const char kMain[] = R"(
@@ -86,9 +100,138 @@ QString sanitize(const QString& source)
     return out;
 }
 
+QString composePass(const QString& common, const QString& code, bool image)
+{
+    return QString::fromLatin1(kPrelude) + sanitize(common) + QLatin1Char('\n') + sanitize(code)
+        + QString::fromLatin1(image ? kMain : kBufferMain);
+}
+
 QString compose(const QString& source)
 {
-    return QString::fromLatin1(kPrelude) + sanitize(source) + QString::fromLatin1(kMain);
+    return composePass(QString(), source, true);
+}
+
+QStringList sourceIds()
+{
+    return {QStringLiteral("default"), QStringLiteral("none"), QStringLiteral("clip"),
+        QStringLiteral("picture1"), QStringLiteral("picture2"), QStringLiteral("picture3"),
+        QStringLiteral("bufferA"), QStringLiteral("bufferB"), QStringLiteral("bufferC"),
+        QStringLiteral("bufferD")};
+}
+
+Source sourceFromId(const QString& id)
+{
+    const int i = sourceIds().indexOf(id);
+    return i < 0 ? Source::Default : Source(i);
+}
+
+namespace {
+
+Source resolved(Source s, int pass, int channel)
+{
+    if (s != Source::Default)
+        return s;
+    if (pass != 4)
+        return Source::None;
+    return channel == 0 ? Source::Clip : Source(int(Source::Picture1) + channel - 1);
+}
+
+/// "Buffer A" .. "Buffer D" (or "A" .. "D") to 0 .. 3, else -1.
+int bufferIndex(const QString& name)
+{
+    const QString n = name.trimmed();
+    if (n.size() == 8 && n.startsWith(QLatin1String("Buffer "), Qt::CaseInsensitive))
+    {
+        const int i = int(n.at(7).toUpper().unicode()) - int(u'A');
+        return i >= 0 && i < 4 ? i : -1;
+    }
+    return -1;
+}
+
+} // namespace
+
+Plan makePlan(const QString& image, const QString& common, const QStringList& buffers,
+    const QStringList& bindings)
+{
+    Plan plan;
+    plan.common = common;
+    plan.code[4] = image;
+    for (int i = 0; i < 4; ++i) {
+        plan.code[i] = i < buffers.size() ? buffers[i] : QString();
+        plan.used[i] = !plan.code[i].trimmed().isEmpty();
+    }
+    for (int pass = 0; pass < 5; ++pass) {
+        for (int ch = 0; ch < 4; ++ch) {
+            const int at = pass * 4 + ch;
+            plan.source[pass][ch] = Source::Default;
+            if (at < bindings.size())
+                plan.source[pass][ch] = sourceFromId(bindings[at]);
+        }
+    }
+    if (image.trimmed().startsWith(QLatin1Char('{'))) {
+        QJsonParseError err;
+        const QJsonDocument doc = QJsonDocument::fromJson(image.trimmed().toUtf8(), &err);
+        QJsonObject root = doc.object();
+        if (root.contains(QStringLiteral("Shader")))
+            root = root.value(QStringLiteral("Shader")).toObject();
+        const QJsonArray passes = root.value(QStringLiteral("renderpass")).toArray();
+        if (err.error != QJsonParseError::NoError || passes.isEmpty()) {
+            plan.error = QStringLiteral("not a Shadertoy export");
+            plan.code[4].clear();
+            return plan;
+        }
+        // Output ids of the buffers, to resolve the inputs of type "buffer".
+        QHash<int, int> bufferOfOutput;
+        for (const QJsonValue& v : passes) {
+            const QJsonObject o = v.toObject();
+            const int b = bufferIndex(o.value(QStringLiteral("name")).toString());
+            const QJsonArray outs = o.value(QStringLiteral("outputs")).toArray();
+            if (b >= 0 && !outs.isEmpty())
+                bufferOfOutput.insert(outs.first().toObject().value(QStringLiteral("id")).toInt(), b);
+        }
+        plan.common.clear();
+        for (int i = 0; i < 5; ++i) {
+            plan.code[i].clear();
+            plan.used[i] = false;
+            for (int ch = 0; ch < 4; ++ch)
+                plan.source[i][ch] = Source::Default;
+        }
+        for (const QJsonValue& v : passes) {
+            const QJsonObject o = v.toObject();
+            const QString type = o.value(QStringLiteral("type")).toString();
+            const QString name = o.value(QStringLiteral("name")).toString();
+            const QString code = o.value(QStringLiteral("code")).toString();
+            int pass = -1;
+            if (type == QLatin1String("common")) {
+                plan.common = code;
+                continue;
+            }
+            if (type == QLatin1String("image"))
+                pass = 4;
+            else if (type == QLatin1String("buffer"))
+                pass = bufferIndex(name);
+            if (pass < 0)
+                continue; // sound, cubemap: not supported
+            plan.code[pass] = code;
+            plan.used[pass] = pass == 4 || !code.trimmed().isEmpty();
+            for (const QJsonValue& iv : o.value(QStringLiteral("inputs")).toArray()) {
+                const QJsonObject in = iv.toObject();
+                const int ch = in.value(QStringLiteral("channel")).toInt(-1);
+                if (ch < 0 || ch > 3)
+                    continue;
+                if (in.value(QStringLiteral("ctype")).toString() == QLatin1String("buffer")) {
+                    const int b = bufferOfOutput.value(in.value(QStringLiteral("id")).toInt(), -1);
+                    if (b >= 0)
+                        plan.source[pass][ch] = Source(int(Source::BufferA) + b);
+                }
+            }
+        }
+    }
+    for (int pass = 0; pass < 5; ++pass) {
+        for (int ch = 0; ch < 4; ++ch)
+            plan.source[pass][ch] = resolved(plan.source[pass][ch], pass, ch);
+    }
+    return plan;
 }
 
 } // namespace kk::shadertoy

@@ -10531,6 +10531,78 @@ Thank you for watching</source>
         <source>Flip Vertical</source>
         <translation>垂直翻转</translation>
     </message>
+    <message>
+        <source>A picture file or a still of the media pool for iChannel%1; empty is black. On the Compositing page a picture connected to the iChannel%1 input of the node is used instead</source>
+        <translation>iChannel%1 使用的图片文件或媒体池中的静态图片;留空为黑色。在合成页面,连接到节点 iChannel%1 输入的图像会优先使用</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>默认</translation>
+    </message>
+    <message>
+        <source>Picture 1</source>
+        <translation>图片 1</translation>
+    </message>
+    <message>
+        <source>Picture 2</source>
+        <translation>图片 2</translation>
+    </message>
+    <message>
+        <source>Picture 3</source>
+        <translation>图片 3</translation>
+    </message>
+    <message>
+        <source>Buffer A</source>
+        <translation>缓冲 A</translation>
+    </message>
+    <message>
+        <source>Buffer B</source>
+        <translation>缓冲 B</translation>
+    </message>
+    <message>
+        <source>Buffer C</source>
+        <translation>缓冲 C</translation>
+    </message>
+    <message>
+        <source>Buffer D</source>
+        <translation>缓冲 D</translation>
+    </message>
+    <message>
+        <source>Buffer %1</source>
+        <translation>缓冲 %1</translation>
+    </message>
+    <message>
+        <source>Common</source>
+        <translation>公共代码</translation>
+    </message>
+    <message>
+        <source>Common and Buffers</source>
+        <translation>公共代码与缓冲</translation>
+    </message>
+    <message>
+        <source>The text of the Common tab: code added in front of every pass</source>
+        <translation>Common 标签的文本:添加在每个渲染通道之前的代码</translation>
+    </message>
+    <message>
+        <source>The text of a Buffer tab: a mainImage function drawn into a float picture of the layer's size, every frame, before the Image. Empty: the buffer is not used. A buffer that reads itself or a later buffer sees the previous frame (feedback)</source>
+        <translation>Buffer 标签的文本:一个 mainImage 函数,每帧在 Image 之前绘制到与图层同尺寸的浮点图像中。留空:不使用该缓冲。读取自身或后面缓冲的缓冲看到的是上一帧(反馈)</translation>
+    </message>
+    <message>
+        <source>Image</source>
+        <translation>Image</translation>
+    </message>
+    <message>
+        <source>%1 iChannel%2</source>
+        <translation>%1 iChannel%2</translation>
+    </message>
+    <message>
+        <source>Channel Sources</source>
+        <translation>通道来源</translation>
+    </message>
+    <message>
+        <source>What this channel of the pass reads. Default: the clip and the pictures for the Image, nothing for a buffer</source>
+        <translation>此通道读取的内容。默认:Image 为片段和图片,缓冲为空</translation>
+    </message>
 </context>
 <context>
     <name>kk::ChangeSpeedDialog</name>
@@ -20418,6 +20490,22 @@ Standard transition of this project</source>
     <message>
         <source>Missing: %1</source>
         <translation>缺失：%1</translation>
+    </message>
+    <message>
+        <source>Media Pool</source>
+        <translation>媒体池</translation>
+    </message>
+    <message>
+        <source>Use a still picture of the media pool</source>
+        <translation>使用媒体池中的静态图片</translation>
+    </message>
+    <message>
+        <source>No still pictures in the media pool</source>
+        <translation>媒体池中没有静态图片</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>无</translation>
     </message>
 </context>
 <context>

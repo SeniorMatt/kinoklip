@@ -5,6 +5,7 @@
 #pragma once
 
 #include <QString>
+#include <QStringList>
 
 namespace kk::shadertoy {
 
@@ -13,6 +14,35 @@ namespace kk::shadertoy {
 
 /// @p source without the lines the host supplies (#version, #extension, uniforms declared again).
 [[nodiscard]] QString sanitize(const QString& source);
+
+/// What one iChannel of one pass reads.
+enum class Source { Default, None, Clip, Picture1, Picture2, Picture3, BufferA, BufferB, BufferC, BufferD };
+
+/// Stored choice values of Source, in order (the Inspector's combo box).
+[[nodiscard]] QStringList sourceIds();
+[[nodiscard]] Source sourceFromId(const QString& id);
+
+/// The passes of a Shadertoy: Buffer A to D (index 0 to 3) and the Image (index 4).
+struct Plan
+{
+    QString common;
+    QString code[5];
+    bool used[5] = {false, false, false, false, true}; ///< a buffer is run when it has code
+    Source source[5][4] = {}; ///< resolved: never Default
+    QString error; ///< a Shadertoy export that could not be read
+};
+
+/// The plan of the Image text @p image (a pasted export or a plain Image shader), the Common text,
+/// the four Buffer texts and the 20 binding ids (pass-major, as shadertoyBinding()). A text that
+/// starts with `{` is a Shadertoy JSON export (the "renderpass" list of its "Shader" object): its
+/// Common, Buffer and Image code and its buffer inputs replace the other texts. Default sources
+/// become the clip and the pictures for the Image pass, nothing for a buffer.
+[[nodiscard]] Plan makePlan(const QString& image, const QString& common,
+    const QStringList& buffers, const QStringList& bindings);
+
+/// Fragment shader of one pass: @p common and @p code with the prelude. A buffer pass writes
+/// mainImage's colour as it is; the Image pass writes it as the layer (alpha from the shader).
+[[nodiscard]] QString composePass(const QString& common, const QString& code, bool image);
 
 /// Fragment shader (without the version line and the host's in / out declarations) for the
 /// pasted @p source: Shadertoy's uniforms (iResolution, iTime, iTimeDelta, iFrame, iMouse, iDate,

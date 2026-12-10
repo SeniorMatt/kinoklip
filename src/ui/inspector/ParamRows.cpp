@@ -31,6 +31,7 @@
 #include <memory>
 
 #include <QLineEdit>
+#include <QAction>
 #include <QMenu>
 #include <QPainter>
 #include <QPlainTextEdit>
@@ -761,6 +762,37 @@ public:
         m_browse->setText(tr("Browse…"));
         m_browse->setToolTip(tr("Choose the file"));
         layout->addWidget(m_name, 1);
+        if (desc.mediaPoolPicker) {
+            m_pool = new QToolButton(box);
+            m_pool->setObjectName(QStringLiteral("mediaPool:") + desc.key);
+            m_pool->setText(tr("Media Pool"));
+            m_pool->setToolTip(tr("Use a still picture of the media pool"));
+            m_pool->setPopupMode(QToolButton::InstantPopup);
+            auto* menu = new QMenu(m_pool);
+            m_pool->setMenu(menu);
+            connect(menu, &QMenu::aboutToShow, this, [this, menu] {
+                menu->clear();
+                const auto pictures = m_host.mediaPoolPictures();
+                for (const auto& [name, path] : pictures) {
+                    QAction* a = menu->addAction(name);
+                    connect(a, &QAction::triggered, this, [this, path = path] {
+                        m_host.editClip(changeLabel(), m_ref.clipId, [this, path](ClipData& clip) {
+                            paramaccess::setStatic(clip, m_ref, path);
+                        });
+                    });
+                }
+                if (pictures.isEmpty())
+                    menu->addAction(tr("No still pictures in the media pool"))->setEnabled(false);
+                menu->addSeparator();
+                QAction* none = menu->addAction(tr("None"));
+                connect(none, &QAction::triggered, this, [this] {
+                    m_host.editClip(changeLabel(), m_ref.clipId, [this](ClipData& clip) {
+                        paramaccess::setStatic(clip, m_ref, QString());
+                    });
+                });
+            });
+            layout->addWidget(m_pool);
+        }
         layout->addWidget(m_browse);
         grid->addWidget(box, gridRow, paramgrid::kEditor, 1, 3);
         m_main = m_browse;
@@ -795,6 +827,7 @@ public:
 private:
     QLineEdit* m_name = nullptr;
     QToolButton* m_browse = nullptr;
+    QToolButton* m_pool = nullptr;
     QString m_path;
 };
 

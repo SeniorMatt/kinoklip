@@ -65,6 +65,9 @@ struct EffectInput
     /// combine by their own modes (add, subtract, intersect, difference), in stack order, like the
     /// masks of the Inspector. Null or empty: @ref mask alone.
     const std::vector<const MaskData*>* maskRun = nullptr;
+    /// Pictures connected to extra inputs of the effect's node (the Shadertoy node's iChannel1 to
+    /// iChannel3, spec 254); null where nothing is connected and on the Edit page.
+    const RenderTarget* channels[3] = {nullptr, nullptr, nullptr};
 };
 
 /// One video effect, implemented as one or more fragment-shader passes over the layer.
@@ -92,6 +95,8 @@ public:
         Q_UNUSED(contentPx);
         return paddingPx(params, localFrame);
     }
+    /// True if the effect reads EffectInput::channels (the node then fills them).
+    [[nodiscard]] virtual bool wantsChannels() const { return false; }
     /// True if the effect leaves the picture unchanged with these parameters (skipped).
     [[nodiscard]] virtual bool isIdentity(const ParamSet& params, int64_t localFrame) const
     {

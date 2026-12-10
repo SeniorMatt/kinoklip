@@ -4,6 +4,7 @@
 // harmless.
 #include "RenderTestUtil.h"
 #include "core/EffectRegistry.h"
+#include "core/CompOps.h"
 #include "core/Generators.h"
 #include "core/NodeRegistry.h"
 #include "core/Serialization.h"
@@ -17,6 +18,7 @@ using namespace kk;
 using namespace kk::test;
 using namespace kk::render;
 namespace k = fxkeys;
+namespace co = kk::compops;
 
 class TestShadertoy : public QObject
 {
@@ -196,6 +198,102 @@ private slots:
         QCOMPARE(glsl.count(QLatin1String("uniform float iTime;")), 1);
         QVERIFY(glsl.contains(QLatin1String("iFrameRate")));
         QVERIFY(glsl.contains(QLatin1String("texture2D")));
+    }
+
+    void theNodeHasOptionalInputsForIChannel1To3()
+    {
+        const NodeDescriptor* d = NodeRegistry::instance().find(NodeRegistry::effectNodeType(QLatin1String(fxid::Shadertoy)));
+        QVERIFY(d);
+        for (int i = 1; i <= 3; ++i) {
+            const NodePort* port = d->input(nodeports::iChannel(i));
+            QVERIFY2(port, "iChannel input");
+            QVERIFY(!port->required);
+            QCOMPARE(port->label, QStringLiteral("iChannel%1").arg(i));
+        }
+        QVERIFY(d->input(nodeports::Input) && d->input(nodeports::Mask));
+        // Other effect nodes keep their two inputs.
+        const NodeDescriptor* blur = NodeRegistry::instance().find(NodeRegistry::effectNodeType(QStringLiteral("gaussian_blur")));
+        QVERIFY(blur && !blur->input(nodeports::iChannel(1)));
+    }
+
+    void aConnectedImageShowsUpInIChannel1()
+    {
+        if (!gpuReady())
+            QSKIP("no OpenGL");
+        Composition c = co::defaultComposition();
+        quint64 in = 0;
+        for (const CompNode& n : c.nodes)
+            in = n.type == nodetypes::MediaIn ? n.id : in;
+        const quint64 st = co::addNode(c, NodeRegistry::effectNodeType(QLatin1String(fxid::Shadertoy)), {});
+        const quint64 bg = co::addNode(c, nodetypes::Background, {});
+        QVERIFY(st && bg);
+        c.node(bg)->params.setStatic(nodekeys::Color, QColor(0, 0, 255));
+        c.node(st)->params.setStatic(k::ShadertoyCode, QStringLiteral(
+            "void mainImage(out vec4 f, in vec2 p){ f = texture(iChannel1, p / iResolution.xy)"
+            " + vec4(texture(iChannel0, p / iResolution.xy).r * 0.0); f.a = 1.0; }"));
+        QCOMPARE(co::connect(c, in, 0, st, nodeports::Input), co::ConnectError::None);
+        QCOMPARE(co::connect(c, bg, 0, st, nodeports::iChannel(1)), co::ConnectError::None);
+        QCOMPARE(co::connect(c, st, 0, c.mediaOutId, nodeports::Input), co::ConnectError::None);
+        TimelineData tl = emptyTimeline(64, 36);
+        ClipData clip = solidClip(tl, QColor(255, 0, 0), 0, 30);
+        clip.composition = c;
+        addClip(tl, TrackType::Video, 0, clip);
+        const Px p = px(m_gpu->renderImage(snap(tl), 0), 32, 18);
+        QVERIFY2(p.b > 200 && p.r < 40, "the Background connected to iChannel1 is what the shader reads");
+    }
+
+    void aBufferIsDrawnBeforeTheImageAndRead()
+    {
+        if (!gpuReady())
+            QSKIP("no OpenGL");
+        const QImage img = run(QColor(200, 200, 200),
+            QStringLiteral("void mainImage(out vec4 f, in vec2 p){ f = texture(iChannel0, p / iResolution.xy); }"), 0, {},
+            {{k::shadertoyBuffer(0), QStringLiteral("void mainImage(out vec4 f, in vec2 p){ f = vec4(0.25, 0.5, 0.0, 1.0); }")},
+                {k::shadertoyBinding(4, 0), QStringLiteral("bufferA")}});
+        const Px p = px(img, 32, 18);
+        QVERIFY2(std::abs(p.r - 64) <= 4 && std::abs(p.g - 128) <= 4 && p.b < 6,
+            qPrintable(QStringLiteral("%1 %2 %3").arg(p.r).arg(p.g).arg(p.b)));
+    }
+
+    void aBufferThatReadsItselfSeesThePreviousFrame()
+    {
+        if (!gpuReady())
+            QSKIP("no OpenGL");
+        const QString image = QStringLiteral("void mainImage(out vec4 f, in vec2 p){ f = texture(iChannel0, p / iResolution.xy); f.a = 1.0; }");
+        const QVariantMap statics {
+            {k::shadertoyBuffer(0), QStringLiteral("void mainImage(out vec4 f, in vec2 p){ f = texture(iChannel0, p / iResolution.xy) + vec4(0.1, 0.0, 0.0, 1.0); }")},
+            {k::shadertoyBinding(0, 0), QStringLiteral("bufferA")}, {k::shadertoyBinding(4, 0), QStringLiteral("bufferA")}};
+        const Px f0 = px(run(Qt::black, image, 0, {}, statics), 32, 18);
+        const Px f1 = px(run(Qt::black, image, 1, {}, statics), 32, 18);
+        const Px f2 = px(run(Qt::black, image, 2, {}, statics), 32, 18);
+        const Px f2again = px(run(Qt::black, image, 2, {}, statics), 32, 18);
+        QVERIFY2(std::abs(f0.r - 26) <= 5, qPrintable(QString::number(f0.r)));
+        QVERIFY2(std::abs(f1.r - 51) <= 6, qPrintable(QString::number(f1.r)));
+        QVERIFY2(std::abs(f2.r - 77) <= 7, qPrintable(QString::number(f2.r)));
+        QVERIFY2(std::abs(f2again.r - f2.r) <= 1, "drawing a frame again does not feed back again");
+    }
+
+    void aPastedExportFillsTheTabs()
+    {
+        const QString json = QStringLiteral(
+            R"({"Shader":{"renderpass":[
+              {"inputs":[],"outputs":[],"code":"float k = 1.0;","name":"Common","description":"","type":"common"},
+              {"inputs":[{"id":257,"channel":0,"ctype":"buffer"}],"outputs":[{"id":257,"channel":0}],"code":"void mainImage(out vec4 f, in vec2 p){ f = vec4(k); }","name":"Buffer A","type":"buffer"},
+              {"inputs":[{"id":257,"channel":1,"ctype":"buffer"},{"id":9,"channel":2,"ctype":"texture"}],"outputs":[],"code":"void mainImage(out vec4 f, in vec2 p){ f = texture(iChannel1, p); }","name":"Image","type":"image"}]}})");
+        const shadertoy::Plan plan = shadertoy::makePlan(json, QString(), {}, {});
+        QVERIFY(plan.error.isEmpty());
+        QVERIFY(plan.common.contains(QLatin1String("float k")));
+        QVERIFY(plan.used[0] && !plan.used[1] && plan.used[4]);
+        QVERIFY(plan.code[4].contains(QLatin1String("iChannel1")));
+        using S = shadertoy::Source;
+        QCOMPARE(int(plan.source[0][0]), int(S::BufferA)); // feedback
+        QCOMPARE(int(plan.source[4][1]), int(S::BufferA));
+        QCOMPARE(int(plan.source[4][0]), int(S::Clip)); // not in the export: the default
+        QCOMPARE(int(plan.source[4][2]), int(S::Picture2)); // a texture: the picture of that channel
+        QCOMPARE(int(plan.source[0][1]), int(S::None));
+        QVERIFY(!shadertoy::makePlan(QStringLiteral("{ not json"), QString(), {}, {}).error.isEmpty());
+        // The Common code is in front of every pass.
+        QVERIFY(shadertoy::composePass(plan.common, plan.code[0], false).contains(QLatin1String("float k = 1.0;")));
     }
 
     void theDefaultShaderRuns()

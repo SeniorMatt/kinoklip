@@ -10539,6 +10539,78 @@ Gracias por ver</translation>
         <source>Flip Vertical</source>
         <translation>Voltear verticalmente</translation>
     </message>
+    <message>
+        <source>A picture file or a still of the media pool for iChannel%1; empty is black. On the Compositing page a picture connected to the iChannel%1 input of the node is used instead</source>
+        <translation>Un archivo de imagen o una imagen fija del banco de medios para iChannel%1; vacío es negro. En la página Composición se usa en su lugar una imagen conectada a la entrada iChannel%1 del nodo</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>Predeterminado</translation>
+    </message>
+    <message>
+        <source>Picture 1</source>
+        <translation>Imagen 1</translation>
+    </message>
+    <message>
+        <source>Picture 2</source>
+        <translation>Imagen 2</translation>
+    </message>
+    <message>
+        <source>Picture 3</source>
+        <translation>Imagen 3</translation>
+    </message>
+    <message>
+        <source>Buffer A</source>
+        <translation>Buffer A</translation>
+    </message>
+    <message>
+        <source>Buffer B</source>
+        <translation>Buffer B</translation>
+    </message>
+    <message>
+        <source>Buffer C</source>
+        <translation>Buffer C</translation>
+    </message>
+    <message>
+        <source>Buffer D</source>
+        <translation>Buffer D</translation>
+    </message>
+    <message>
+        <source>Buffer %1</source>
+        <translation>Buffer %1</translation>
+    </message>
+    <message>
+        <source>Common</source>
+        <translation>Común</translation>
+    </message>
+    <message>
+        <source>Common and Buffers</source>
+        <translation>Común y Buffers</translation>
+    </message>
+    <message>
+        <source>The text of the Common tab: code added in front of every pass</source>
+        <translation>El texto de la pestaña Common: código añadido delante de cada pasada</translation>
+    </message>
+    <message>
+        <source>The text of a Buffer tab: a mainImage function drawn into a float picture of the layer's size, every frame, before the Image. Empty: the buffer is not used. A buffer that reads itself or a later buffer sees the previous frame (feedback)</source>
+        <translation>El texto de una pestaña Buffer: una función mainImage que dibuja en cada fotograma, antes de la Image, en una imagen float del tamaño de la capa. Vacío: el buffer no se usa. Un buffer que se lee a sí mismo o a uno posterior ve el fotograma anterior (retroalimentación)</translation>
+    </message>
+    <message>
+        <source>Image</source>
+        <translation>Image</translation>
+    </message>
+    <message>
+        <source>%1 iChannel%2</source>
+        <translation>%1 iChannel%2</translation>
+    </message>
+    <message>
+        <source>Channel Sources</source>
+        <translation>Fuentes de canales</translation>
+    </message>
+    <message>
+        <source>What this channel of the pass reads. Default: the clip and the pictures for the Image, nothing for a buffer</source>
+        <translation>Lo que lee este canal de la pasada. Predeterminado: el clip y las imágenes para la Image, nada para un buffer</translation>
+    </message>
 </context>
 <context>
     <name>kk::ChangeSpeedDialog</name>
@@ -20431,6 +20503,22 @@ Transición estándar de este proyecto</translation>
     <message>
         <source>Missing: %1</source>
         <translation>Falta: %1</translation>
+    </message>
+    <message>
+        <source>Media Pool</source>
+        <translation>Banco de medios</translation>
+    </message>
+    <message>
+        <source>Use a still picture of the media pool</source>
+        <translation>Usar una imagen fija del banco de medios</translation>
+    </message>
+    <message>
+        <source>No still pictures in the media pool</source>
+        <translation>No hay imágenes fijas en el banco de medios</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Ninguno</translation>
     </message>
 </context>
 <context>

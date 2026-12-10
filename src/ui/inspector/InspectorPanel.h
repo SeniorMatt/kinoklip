@@ -165,6 +165,7 @@ private:
     [[nodiscard]] QColor pickColor(const QColor& initial, const QString& title) override;
     [[nodiscard]] QString pickFile(
         const QString& current, const QString& title, const QString& filter) override;
+    [[nodiscard]] QList<std::pair<QString, QString>> mediaPoolPictures() const override;
     void setColorPicking(const ParamRef& ref, bool on) override;
     [[nodiscard]] bool isColorPicking(const ParamRef& ref) const override;
     [[nodiscard]] bool isMixed(const ParamRef& ref, const ParamDescriptor& desc) const override;

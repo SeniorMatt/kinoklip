@@ -10547,6 +10547,78 @@ Thank you for watching</source>
         <source>Flip Vertical</source>
         <translation>Отразить по вертикали</translation>
     </message>
+    <message>
+        <source>A picture file or a still of the media pool for iChannel%1; empty is black. On the Compositing page a picture connected to the iChannel%1 input of the node is used instead</source>
+        <translation>Файл изображения или кадр из медиапула для iChannel%1; пусто значит чёрный. На странице Композитинг вместо него берётся картинка, подключённая ко входу iChannel%1 ноды</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>По умолчанию</translation>
+    </message>
+    <message>
+        <source>Picture 1</source>
+        <translation>Картинка 1</translation>
+    </message>
+    <message>
+        <source>Picture 2</source>
+        <translation>Картинка 2</translation>
+    </message>
+    <message>
+        <source>Picture 3</source>
+        <translation>Картинка 3</translation>
+    </message>
+    <message>
+        <source>Buffer A</source>
+        <translation>Буфер A</translation>
+    </message>
+    <message>
+        <source>Buffer B</source>
+        <translation>Буфер B</translation>
+    </message>
+    <message>
+        <source>Buffer C</source>
+        <translation>Буфер C</translation>
+    </message>
+    <message>
+        <source>Buffer D</source>
+        <translation>Буфер D</translation>
+    </message>
+    <message>
+        <source>Buffer %1</source>
+        <translation>Буфер %1</translation>
+    </message>
+    <message>
+        <source>Common</source>
+        <translation>Общий код</translation>
+    </message>
+    <message>
+        <source>Common and Buffers</source>
+        <translation>Общий код и буферы</translation>
+    </message>
+    <message>
+        <source>The text of the Common tab: code added in front of every pass</source>
+        <translation>Текст вкладки Common: код, добавляемый перед каждым проходом</translation>
+    </message>
+    <message>
+        <source>The text of a Buffer tab: a mainImage function drawn into a float picture of the layer's size, every frame, before the Image. Empty: the buffer is not used. A buffer that reads itself or a later buffer sees the previous frame (feedback)</source>
+        <translation>Текст вкладки Buffer: функция mainImage, которая на каждом кадре перед Image рисуется в float-картинку размера слоя. Пусто: буфер не используется. Буфер, читающий себя или более поздний буфер, видит предыдущий кадр (обратная связь)</translation>
+    </message>
+    <message>
+        <source>Image</source>
+        <translation>Image</translation>
+    </message>
+    <message>
+        <source>%1 iChannel%2</source>
+        <translation>%1 iChannel%2</translation>
+    </message>
+    <message>
+        <source>Channel Sources</source>
+        <translation>Источники каналов</translation>
+    </message>
+    <message>
+        <source>What this channel of the pass reads. Default: the clip and the pictures for the Image, nothing for a buffer</source>
+        <translation>Что читает этот канал прохода. По умолчанию: клип и картинки для Image, ничего для буфера</translation>
+    </message>
 </context>
 <context>
     <name>kk::ChangeSpeedDialog</name>
@@ -20444,6 +20516,22 @@ Standard transition of this project</source>
     <message>
         <source>Missing: %1</source>
         <translation>Отсутствует: %1</translation>
+    </message>
+    <message>
+        <source>Media Pool</source>
+        <translation>Медиапул</translation>
+    </message>
+    <message>
+        <source>Use a still picture of the media pool</source>
+        <translation>Использовать кадр из медиапула</translation>
+    </message>
+    <message>
+        <source>No still pictures in the media pool</source>
+        <translation>В медиапуле нет статичных картинок</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Нет</translation>
     </message>
 </context>
 <context>

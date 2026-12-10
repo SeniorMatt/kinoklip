@@ -113,6 +113,8 @@ public:
     [[nodiscard]] QString pickFile(
         const QString& current, const QString& title, const QString& filter) override;
 
+    [[nodiscard]] QList<std::pair<QString, QString>> mediaPoolPictures() const override;
+
     /// Id of the stand-in clip the rows address.
     static constexpr quint64 kProxyClipId = 1;
 

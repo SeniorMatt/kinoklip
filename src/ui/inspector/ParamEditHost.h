@@ -7,6 +7,9 @@
 
 #include <cstdint>
 #include <functional>
+#include <utility>
+#include <QList>
+#include <QString>
 
 class QColor;
 class QMenu;
@@ -106,6 +109,9 @@ public:
         (void)filter;
         return {};
     }
+    /// The still pictures of the media pool as (name, file path), for the Media Pool menu of the
+    /// File rows whose descriptor has mediaPoolPicker. Default: none.
+    [[nodiscard]] virtual QList<std::pair<QString, QString>> mediaPoolPictures() const { return {}; }
 };
 
 } // namespace kk

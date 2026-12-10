@@ -10547,6 +10547,78 @@ Thank you for watching</source>
         <source>Flip Vertical</source>
         <translation>Віддзеркалити вертикально</translation>
     </message>
+    <message>
+        <source>A picture file or a still of the media pool for iChannel%1; empty is black. On the Compositing page a picture connected to the iChannel%1 input of the node is used instead</source>
+        <translation>Файл зображення або кадр з медіапулу для iChannel%1; порожньо означає чорний. На сторінці Композитинг замість нього береться картинка, підключена до входу iChannel%1 ноди</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>За замовчуванням</translation>
+    </message>
+    <message>
+        <source>Picture 1</source>
+        <translation>Картинка 1</translation>
+    </message>
+    <message>
+        <source>Picture 2</source>
+        <translation>Картинка 2</translation>
+    </message>
+    <message>
+        <source>Picture 3</source>
+        <translation>Картинка 3</translation>
+    </message>
+    <message>
+        <source>Buffer A</source>
+        <translation>Буфер A</translation>
+    </message>
+    <message>
+        <source>Buffer B</source>
+        <translation>Буфер B</translation>
+    </message>
+    <message>
+        <source>Buffer C</source>
+        <translation>Буфер C</translation>
+    </message>
+    <message>
+        <source>Buffer D</source>
+        <translation>Буфер D</translation>
+    </message>
+    <message>
+        <source>Buffer %1</source>
+        <translation>Буфер %1</translation>
+    </message>
+    <message>
+        <source>Common</source>
+        <translation>Загальний код</translation>
+    </message>
+    <message>
+        <source>Common and Buffers</source>
+        <translation>Загальний код і буфери</translation>
+    </message>
+    <message>
+        <source>The text of the Common tab: code added in front of every pass</source>
+        <translation>Текст вкладки Common: код, що додається перед кожним проходом</translation>
+    </message>
+    <message>
+        <source>The text of a Buffer tab: a mainImage function drawn into a float picture of the layer's size, every frame, before the Image. Empty: the buffer is not used. A buffer that reads itself or a later buffer sees the previous frame (feedback)</source>
+        <translation>Текст вкладки Buffer: функція mainImage, яка на кожному кадрі перед Image малюється у float-картинку розміру шару. Порожньо: буфер не використовується. Буфер, що читає себе або пізніший буфер, бачить попередній кадр (зворотний зв'язок)</translation>
+    </message>
+    <message>
+        <source>Image</source>
+        <translation>Image</translation>
+    </message>
+    <message>
+        <source>%1 iChannel%2</source>
+        <translation>%1 iChannel%2</translation>
+    </message>
+    <message>
+        <source>Channel Sources</source>
+        <translation>Джерела каналів</translation>
+    </message>
+    <message>
+        <source>What this channel of the pass reads. Default: the clip and the pictures for the Image, nothing for a buffer</source>
+        <translation>Що читає цей канал проходу. За замовчуванням: кліп і картинки для Image, нічого для буфера</translation>
+    </message>
 </context>
 <context>
     <name>kk::ChangeSpeedDialog</name>
@@ -20444,6 +20516,22 @@ Standard transition of this project</source>
     <message>
         <source>Missing: %1</source>
         <translation>Бракує: %1</translation>
+    </message>
+    <message>
+        <source>Media Pool</source>
+        <translation>Медіапул</translation>
+    </message>
+    <message>
+        <source>Use a still picture of the media pool</source>
+        <translation>Використати кадр з медіапулу</translation>
+    </message>
+    <message>
+        <source>No still pictures in the media pool</source>
+        <translation>У медіапулі немає статичних картинок</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Немає</translation>
     </message>
 </context>
 <context>

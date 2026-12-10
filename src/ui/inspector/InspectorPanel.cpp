@@ -652,6 +652,18 @@ QColor InspectorPanel::pickColor(const QColor& initial, const QString& title)
     return QColorDialog::getColor(initial, this, title);
 }
 
+QList<std::pair<QString, QString>> InspectorPanel::mediaPoolPictures() const
+{
+    QList<std::pair<QString, QString>> out;
+    if (!m_ctx.project || !m_ctx.project->mediaPool())
+        return out;
+    for (const MediaItem& item : m_ctx.project->mediaPool()->items()) {
+        if (item.kind == MediaItemKind::File && item.info.isStillImage && !item.path.isEmpty())
+            out.append({item.name, item.path});
+    }
+    return out;
+}
+
 QString InspectorPanel::pickFile(
     const QString& current, const QString& title, const QString& filter)
 {

@@ -66,6 +66,17 @@ inline QString shadertoyChannel(int i) ///< 1 to 3
 {
     return QStringLiteral("shadertoyChannel%1").arg(i);
 }
+/// Shadertoy tabs (spec 254): Common code and Buffer A to D (pass 0 to 3).
+inline const QString ShadertoyCommon = QStringLiteral("shadertoyCommon");
+inline QString shadertoyBuffer(int pass) ///< 0 to 3 = Buffer A to D
+{
+    return QStringLiteral("shadertoyBuffer%1").arg(QChar(u'A' + pass));
+}
+/// What iChannel@p channel (0 to 3) of a pass reads: pass 0 to 3 = Buffer A to D, 4 = Image.
+inline QString shadertoyBinding(int pass, int channel)
+{
+    return QStringLiteral("shadertoyBind%1%2").arg(pass == 4 ? QChar(u'I') : QChar(u'A' + pass)).arg(channel);
+}
 inline QString dctlParam(int i)
 {
     return QStringLiteral("dctlP%1").arg(i);
