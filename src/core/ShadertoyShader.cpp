@@ -45,7 +45,8 @@ const vec2 iChannelOffset[4] = vec2[4](vec2(0.0), vec2(0.0), vec2(0.0), vec2(0.0
 const char kBufferMain[] = R"(
 void main()
 {
-    vec4 shaderColor = vec4(0.0);
+    // Opaque to start with: most shaders only write the colour and never the alpha.
+    vec4 shaderColor = vec4(0.0, 0.0, 0.0, 1.0);
     vec2 fragCoord = vec2(vUv.x, 1.0 - vUv.y) * iResolution.xy;
     mainImage(shaderColor, fragCoord);
     fragColor = shaderColor;
@@ -55,7 +56,8 @@ void main()
 const char kMain[] = R"(
 void main()
 {
-    vec4 shaderColor = vec4(0.0);
+    // Opaque to start with: most shaders only write the colour and never the alpha.
+    vec4 shaderColor = vec4(0.0, 0.0, 0.0, 1.0);
     vec2 fragCoord = vec2(vUv.x, 1.0 - vUv.y) * iResolution.xy;
     mainImage(shaderColor, fragCoord);
     // The alpha of the result is the shader's own (as in Natron's Shadertoy plugin, openfx-misc):
