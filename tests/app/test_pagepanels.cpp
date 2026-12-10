@@ -5,6 +5,7 @@
 #include "app/MainWindow.h"
 #include "app/pages/AudioPage.h"
 #include "app/pages/EditPage.h"
+#include "ui/editindex/EditIndexPanel.h"
 #include "ui/effects/EffectsLibraryPanel.h"
 #include "ui/timeline/TimelinePanel.h"
 #include "ui/viewer/ViewerPanel.h"
@@ -216,9 +217,10 @@ private slots:
         QVERIFY(qAbs(outer->widget(2)->width() - resized) <= 2);
     }
 
-    // Spec 246: Media Pool closed + Effects open: the library takes the whole left side, beside
-    // the viewers and the timeline (like Resolve); with the Media Pool open it is in the upper left.
-    void effectsLibraryFillsTheLeftSideWithoutTheMediaPool()
+    // Spec 262 (issue 69): where the left panels sit depends on the full-height toggle only, never
+    // on whether the Media Pool is open. Off (the default): above the timeline, even with the
+    // Media Pool closed and Effects alone.
+    void effectsAloneSitsAboveTheTimelineWhenTheToggleIsOff()
     {
         Fixture f;
         QVERIFY(f.showPage("view.page_edit", 1920));
@@ -226,42 +228,137 @@ private slots:
         QWidget* fx = page->effectsPanel();
         auto top = [&](QWidget* w) { return w->mapTo(page, QPoint(0, 0)).y(); };
         auto left = [&](QWidget* w) { return w->mapTo(page, QPoint(0, 0)).x(); };
-
-        page->setPanelVisible(PanelId::MediaPool, true);
-        page->setPanelVisible(PanelId::Effects, true);
-        QCoreApplication::processEvents();
-        QVERIFY(!page->effectsFullHeight());
-        const int shared = fx->height();
-        QVERIFY(shared < page->height() * 3 / 4); // shares the upper left with the Media Pool
-        QVERIFY(top(page->timeline()) > top(fx) + fx->height() - 4); // the timeline is below it
-        QCOMPARE(problems(page, f.window.get()), QString());
+        QVERIFY(!page->leftColumnFullHeight());
 
         page->setPanelVisible(PanelId::MediaPool, false);
-        QCoreApplication::processEvents();
-        QVERIFY(page->effectsFullHeight());
-        QVERIFY(fx->isVisible());
-        QVERIFY(top(fx) <= 1);
-        QVERIFY(qAbs(fx->height() - page->height()) <= 1); // the whole height of the page
-        QVERIFY(fx->width() > 200);
-        QVERIFY(left(page->timeline()) >= left(fx) + fx->width()); // timeline beside it
-        QVERIFY(left(page->timelineViewer()) >= left(fx) + fx->width()); // and the viewers
-        QVERIFY(top(page->timeline()) + page->timeline()->height() >= page->height() - 2);
-        QCOMPARE(problems(page, f.window.get()), QString());
-
-        // Hiding it frees the column; showing the Media Pool again puts it back in the upper left.
-        page->setPanelVisible(PanelId::Effects, false);
-        QCoreApplication::processEvents();
-        QVERIFY(!fx->isVisible());
-        QCOMPARE(left(page->timeline()), 0);
         page->setPanelVisible(PanelId::Effects, true);
         QCoreApplication::processEvents();
-        QVERIFY(page->effectsFullHeight());
+        QVERIFY(fx->isVisible());
+        QVERIFY(fx->height() < page->height() * 3 / 4); // not the whole height
+        QVERIFY(top(page->timeline()) >= top(fx) + fx->height() - 4); // the timeline is below it
+        QVERIFY(left(page->timeline()) < 10); // and starts at the page's left edge
+        QCOMPARE(problems(page, f.window.get()), QString());
+
+        // Edit Index opens beside Effects, above the timeline.
+        page->setPanelVisible(PanelId::EditIndex, true);
+        QCoreApplication::processEvents();
+        QVERIFY(page->editIndex()->isVisible());
+        QVERIFY(top(page->timeline()) >= top(page->editIndex()) + page->editIndex()->height() - 4);
+        QVERIFY(left(page->timeline()) < 10);
+        QCOMPARE(problems(page, f.window.get()), QString());
+
+        // Opening the Media Pool changes nothing about the placement.
+        const int before = fx->height();
         page->setPanelVisible(PanelId::MediaPool, true);
         QCoreApplication::processEvents();
-        QVERIFY(!page->effectsFullHeight());
-        QVERIFY(fx->isVisible());
-        QVERIFY(fx->height() < page->height() * 3 / 4); // upper left again, not full height
+        QVERIFY(left(page->timeline()) < 10);
+        QVERIFY(top(page->timeline()) >= top(fx) + fx->height() - 4);
+        Q_UNUSED(before);
         QCOMPARE(problems(page, f.window.get()), QString());
+    }
+
+    // On: Effects alone (Media Pool closed) takes the full height with the viewers and the timeline
+    // beside it, and Edit Index opens inside that column, not beside it.
+    void effectsAloneTakesTheFullHeightWhenTheToggleIsOn()
+    {
+        Fixture f;
+        QVERIFY(f.showPage("view.page_edit", 1920));
+        EditPage* page = f.window->editPage();
+        QWidget* fx = page->effectsPanel();
+        auto top = [&](QWidget* w) { return w->mapTo(page, QPoint(0, 0)).y(); };
+        auto left = [&](QWidget* w) { return w->mapTo(page, QPoint(0, 0)).x(); };
+        page->setPanelVisible(PanelId::MediaPool, false);
+        page->setPanelVisible(PanelId::Effects, true);
+        page->setLeftColumnFullHeight(true);
+        QCoreApplication::processEvents();
+        QWidget* column = fx->parentWidget();
+        QVERIFY(fx->isVisible());
+        QVERIFY(top(column) <= 1);
+        QVERIFY(qAbs(column->height() - page->height()) <= 1);
+        QVERIFY(qAbs(fx->height() - page->height()) <= 1); // alone in the column
+        QVERIFY(left(page->timeline()) >= left(column) + column->width());
+        QVERIFY(left(page->timelineViewer()) >= left(column) + column->width());
+        QCOMPARE(problems(page, f.window.get()), QString());
+
+        // Edit Index and Keyframes open inside the column, which keeps the full height.
+        page->setPanelVisible(PanelId::EditIndex, true);
+        QCoreApplication::processEvents();
+        QCOMPARE(page->editIndex()->parentWidget(), column);
+        QVERIFY(page->editIndex()->isVisible());
+        QVERIFY(top(page->editIndex()) >= top(fx) + fx->height() - 4 || top(fx) >= top(page->editIndex()) + page->editIndex()->height() - 4);
+        QVERIFY(qAbs(column->height() - page->height()) <= 1);
+        QVERIFY(left(page->timeline()) >= left(column) + column->width());
+        QCOMPARE(problems(page, f.window.get()), QString());
+
+        // Opening the Media Pool puts it into the same column.
+        page->setPanelVisible(PanelId::MediaPool, true);
+        QCoreApplication::processEvents();
+        QVERIFY(page->leftColumnFullHeight());
+        QVERIFY(qAbs(column->height() - page->height()) <= 1);
+        QCOMPARE(problems(page, f.window.get()), QString());
+
+        // Everything closed: the column frees its space; open again, it is full height again.
+        page->setPanelVisible(PanelId::MediaPool, false);
+        page->setPanelVisible(PanelId::Effects, false);
+        page->setPanelVisible(PanelId::EditIndex, false);
+        QCoreApplication::processEvents();
+        QVERIFY(left(page->timeline()) < 10);
+        page->setPanelVisible(PanelId::Effects, true);
+        QCoreApplication::processEvents();
+        QVERIFY(qAbs(fx->height() - page->height()) <= 1);
+        QVERIFY(left(page->timeline()) > 100);
+    }
+
+    // The toolbar button left of the Media Pool button is the toggle: it is checked with the
+    // state, switching it moves the column, and the Effects options menu entry follows.
+    void toggleButtonDrivesTheColumn()
+    {
+        Fixture f;
+        QVERIFY(f.showPage("view.page_edit", 1920));
+        EditPage* page = f.window->editPage();
+        QAction* toggle = f.window->context().actions->action(QStringLiteral("view.left_column_full_height"));
+        QVERIFY(toggle);
+        QVERIFY(toggle->isCheckable());
+        QVERIFY(!toggle->isChecked());
+        page->setPanelVisible(PanelId::Effects, true);
+        toggle->trigger();
+        QCoreApplication::processEvents();
+        QVERIFY(page->leftColumnFullHeight());
+        QVERIFY(toggle->isChecked());
+        QVERIFY(page->effectsPanel()->fullHeightAction()->isChecked());
+        page->effectsPanel()->fullHeightAction()->trigger();
+        QCoreApplication::processEvents();
+        QVERIFY(!page->leftColumnFullHeight());
+        QVERIFY(!toggle->isChecked());
+        // Reset UI Layout turns it off.
+        toggle->trigger();
+        QVERIFY(page->leftColumnFullHeight());
+        page->resetLayout();
+        QVERIFY(!page->leftColumnFullHeight());
+    }
+
+    // The state is saved with the layout and restored.
+    void toggleIsSavedWithTheLayout()
+    {
+        QSettings settings(QStringLiteral("kk-test"), QStringLiteral("fullheight2"));
+        settings.clear();
+        {
+            Fixture f;
+            QVERIFY(f.showPage("view.page_edit", 1920));
+            EditPage* page = f.window->editPage();
+            page->setLeftColumnFullHeight(true);
+            page->saveLayout(settings);
+        }
+        QVERIFY(settings.value(QStringLiteral("leftColumnFullHeight")).toBool());
+        {
+            Fixture f;
+            QVERIFY(f.showPage("view.page_edit", 1920));
+            EditPage* page = f.window->editPage();
+            QVERIFY(!page->leftColumnFullHeight());
+            page->restoreLayout(settings);
+            QVERIFY(page->leftColumnFullHeight());
+        }
+        settings.clear();
     }
 
     // Issue 55: the option puts the whole left column (Media Pool above Effects) beside the viewers
@@ -287,7 +384,6 @@ private slots:
         QCoreApplication::processEvents();
         QVERIFY(page->leftColumnFullHeight());
         QVERIFY(fx->isVisible());
-        QVERIFY(!page->effectsFullHeight()); // the library is in the column, not alone
         QVERIFY(top(column) <= 1);
         QVERIFY(qAbs(column->height() - page->height()) <= 1);
         QVERIFY(left(page->timeline()) >= left(column) + column->width());

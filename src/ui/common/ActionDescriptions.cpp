@@ -411,6 +411,8 @@ const Description kDescriptions[] = {
         QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Switches to the Deliver page.")},
     {"view.toggle_media_pool",
         QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Shows or hides the Media Pool panel.")},
+    {"view.left_column_full_height",
+        QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Gives the left column (Media Pool, Effects, Edit Index, Keyframes) the full height of the Edit page, or only the height above the timeline.")},
     {"view.toggle_effects",
         QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Shows or hides the Effects library panel.")},
     {"view.toggle_edit_index",

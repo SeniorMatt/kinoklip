@@ -2233,6 +2233,10 @@ Das Programm wurde wahrscheinlich vom System beendet, weil der Arbeitsspeicher d
 <context>
     <name>kk::ActionDescriptions</name>
     <message>
+        <source>Gives the left column (Media Pool, Effects, Edit Index, Keyframes) the full height of the Edit page, or only the height above the timeline.</source>
+        <translation>Gibt der linken Spalte (Medienpool, Effekte, Schnittliste, Keyframes) die volle Höhe der Schnittseite oder nur die Höhe über der Timeline.</translation>
+    </message>
+    <message>
         <source>Splits the selected clips (or the clips on the Auto Select tracks) into their shots, where the picture jumps.</source>
         <translation>Teilt die ausgewählten Clips (oder die Clips der Auto-Select-Spuren) an den Bildsprüngen in ihre Einstellungen.</translation>
     </message>
@@ -34600,6 +34604,10 @@ Kinoklip neu starten, um sie anzuwenden.</translation>
 </context>
 <context>
     <name>kk::StandardActions</name>
+    <message>
+        <source>Full Height Left Column</source>
+        <translation>Ganze Höhe für linke Spalte</translation>
+    </message>
     <message>
         <source>Detect Scene &amp;Cuts…</source>
         <translation>Szenenschnitte &amp;erkennen …</translation>
