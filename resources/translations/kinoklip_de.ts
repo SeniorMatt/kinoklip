@@ -27165,8 +27165,12 @@ Dateien mit %1 importieren oder hier ablegen.</translation>
         <translation>Planar Tracker</translation>
     </message>
     <message>
-        <source>Follows a flat surface (four corners); the input is pinned onto it (Corner Pin) or moves with it (Unsteady) or is held steady (Steady)</source>
-        <translation>Folgt einer ebenen Fläche (vier Ecken); der Eingang wird darauf gepinnt (Corner Pin) oder bewegt sich mit (Unsteady) oder wird ruhig gehalten (Steady)</translation>
+        <source>Follows a flat surface (four corners). Track (default) leaves the picture alone; Corner Pin pins the input onto the surface, Unsteady moves it with the surface, Steady holds the surface still</source>
+        <translation>Folgt einer ebenen Fläche (vier Ecken). Tracking (Standard) lässt das Bild unverändert; Corner Pin pinnt den Eingang auf die Fläche, Unsteady bewegt ihn mit der Fläche, Steady hält die Fläche ruhig</translation>
+    </message>
+    <message>
+        <source>Track</source>
+        <translation>Tracking</translation>
     </message>
     <message>
         <source>Top Left</source>

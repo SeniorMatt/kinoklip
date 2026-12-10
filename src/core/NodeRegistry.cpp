@@ -1167,8 +1167,9 @@ NodeRegistry::NodeRegistry()
     {
         NodeDescriptor d = node(nodetypes::PlanarTracker, tr("Planar Tracker"),
             QStringLiteral("PTrk"), QStringLiteral("PlanarTracker"), C::Transform,
-            tr("Follows a flat surface (four corners); the input is pinned onto it (Corner Pin) "
-               "or moves with it (Unsteady) or is held steady (Steady)"));
+            tr("Follows a flat surface (four corners). Track (default) leaves the picture alone; "
+               "Corner Pin pins the input onto the surface, Unsteady moves it with the surface, "
+               "Steady holds the surface still"));
         d.inputs = {inputPort(),
             port(nodeports::Source, tr("Tracking Source"), PortKind::Image, false, true),
             port(nodeports::TrackMask, tr("Track Mask"), PortKind::Mask, false, true),
@@ -1190,9 +1191,11 @@ NodeRegistry::NodeRegistry()
         d.params += {number(nodekeys::PatternSize, tr("Pattern Size"), 8, 400, 21, 1, kPx),
             number(nodekeys::SearchSize, tr("Search Size"), 4, 400, 48, 1, kPx),
             choice(nodekeys::TrackMode, tr("Output"),
-                {trackmodes::CornerPin, trackmodes::MatchMove, trackmodes::Stabilize},
-                {tr("Corner Pin"), tr("Unsteady (Match Move)"), tr("Steady (Stabilize)")},
-                trackmodes::CornerPin),
+                {trackmodes::Track, trackmodes::CornerPin, trackmodes::MatchMove,
+                    trackmodes::Stabilize},
+                {tr("Track"), tr("Corner Pin"), tr("Unsteady (Match Move)"),
+                    tr("Steady (Stabilize)")},
+                trackmodes::Track),
             integer(nodekeys::RefFrame, tr("Reference Frame"), 0, 1000000, 0)};
         for (const QString& key :
             {nodekeys::PatternSize, nodekeys::SearchSize, nodekeys::RefFrame}) {

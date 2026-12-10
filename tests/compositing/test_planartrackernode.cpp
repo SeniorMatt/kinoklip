@@ -75,12 +75,13 @@ TrackSample sampleOf(int64_t frame, const std::array<QPointF, 4>& px)
 }
 
 /// A white background, then a Planar Tracker (corner pin) on it, then MediaOut.
-Composition whiteWithPlanar(quint64* planar)
+Composition whiteWithPlanar(quint64* planar, const QString& mode = trackmodes::CornerPin)
 {
     Composition c = co::defaultComposition();
     const co::AddResult bg = co::addNodeAfter(c, nodetypes::Background, mediaIn(c));
     c.node(bg.node)->params.setStatic(nodekeys::Color, QColor(255, 255, 255));
     *planar = co::addNodeAfter(c, nodetypes::PlanarTracker, bg.node).node;
+    c.node(*planar)->params.setStatic(nodekeys::TrackMode, mode);
     return c;
 }
 
@@ -161,7 +162,7 @@ private slots:
         QCOMPARE(p.value(nodekeys::planarCorner(0, true), 0, -1), 0.75);
         QCOMPARE(p.value(nodekeys::planarCorner(2, false), 0, -1), 0.75);
         QCOMPARE(p.value(nodekeys::planarCorner(2, true), 0, -1), 0.25);
-        QCOMPARE(p.staticValue(nodekeys::TrackMode).toString(), trackmodes::CornerPin);
+        QCOMPARE(p.staticValue(nodekeys::TrackMode).toString(), trackmodes::Track);
         // Evaluation does not pull the tracking source.
         quint64 planar = 0;
         Composition c = whiteWithPlanar(&planar);
@@ -170,11 +171,62 @@ private slots:
         QVERIFY(!co::evaluationOrder(c, c.mediaOutId).contains(other));
     }
 
+    void theDefaultModeIsTrackAndPassesTheImageThrough()
+    {
+        const ParamSet p = NodeRegistry::instance().defaultParams(nodetypes::PlanarTracker);
+        QCOMPARE(p.staticValue(nodekeys::TrackMode).toString(), trackmodes::Track);
+        QVERIFY(compmath::planarPassesThrough(p));
+        QVERIFY(compmath::planarMatrix(p, 0, QSizeF(kW, kH)).isIdentity());
+        // A tracked region that moves does not warp the picture in Track mode.
+        quint64 planar = 0;
+        Composition c = whiteWithPlanar(&planar, trackmodes::Track);
+        const std::array<QPointF, 4> a {
+            QPointF(60, 40), QPointF(160, 40), QPointF(160, 120), QPointF(60, 120)};
+        std::array<QPointF, 4> b = a;
+        for (QPointF& q : b)
+            q += QPointF(100, 30);
+        QVERIFY(storeTrack(*c.node(planar), {sampleOf(0, a), sampleOf(10, b)}, 0));
+        const TimelineData tl = compTimeline(c);
+        for (Compositor* comp : {m_gpu.get(), m_cpu.get()}) {
+            for (const int f : {0, 5, 10}) {
+                const QImage img = render(comp, tl, f);
+                for (const QPoint pt : {QPoint(2, 2), QPoint(kW - 3, 2), QPoint(kW / 2, kH / 2),
+                         QPoint(2, kH - 3), QPoint(kW - 3, kH - 3)})
+                    QVERIFY(qRed(img.pixel(pt)) > 250);
+            }
+        }
+    }
+
+    void steadyAndUnsteadyMoveTheImageByTheTrack()
+    {
+        for (const bool steady : {true, false}) {
+            quint64 planar = 0;
+            Composition c = whiteWithPlanar(
+                &planar, steady ? trackmodes::Stabilize : trackmodes::MatchMove);
+            const std::array<QPointF, 4> a {
+                QPointF(60, 40), QPointF(160, 40), QPointF(160, 120), QPointF(60, 120)};
+            std::array<QPointF, 4> b = a;
+            for (QPointF& q : b)
+                q += QPointF(100, 30);
+            QVERIFY(storeTrack(*c.node(planar), {sampleOf(0, a), sampleOf(10, b)}, 0));
+            const TimelineData tl = compTimeline(c);
+            for (Compositor* comp : {m_gpu.get(), m_cpu.get()}) {
+                const QImage img = render(comp, tl, 10);
+                // The white frame moves by (+100, +30) (unsteady) or (-100, -30) (steady).
+                const QPoint inside = steady ? QPoint(100, 60) : QPoint(250, 150);
+                const QPoint outside = steady ? QPoint(kW - 20, kH - 10) : QPoint(20, 10);
+                QVERIFY(qRed(img.pixel(inside)) > 240);
+                QVERIFY(qRed(img.pixel(outside)) < 20);
+            }
+        }
+    }
+
     void cornerPinMapsTheFrameOntoTheCorners()
     {
         ParamSet p = NodeRegistry::instance().defaultParams(nodetypes::PlanarTracker);
+        p.setStatic(nodekeys::TrackMode, trackmodes::CornerPin);
         const QSizeF size(kW, kH);
-        // The untouched default: the frame goes to its middle half.
+        // The untouched default region: the frame goes to its middle half.
         QTransform m = compmath::planarMatrix(p, 0, size);
         QVERIFY(close(m.map(QPointF(0, 0)), QPointF(kW * 0.25, kH * 0.25), 1e-6));
         QVERIFY(close(m.map(QPointF(kW, kH)), QPointF(kW * 0.75, kH * 0.75), 1e-6));

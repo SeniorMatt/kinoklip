@@ -28407,8 +28407,12 @@ Import files with %1 or drop them here.</source>
         <translation>平面跟踪器</translation>
     </message>
     <message>
-        <source>Follows a flat surface (four corners); the input is pinned onto it (Corner Pin) or moves with it (Unsteady) or is held steady (Steady)</source>
-        <translation>跟踪一个平面（四个角）；输入被钉在其上（四角定位）、随之移动（跟随）或保持稳定（稳定）</translation>
+        <source>Follows a flat surface (four corners). Track (default) leaves the picture alone; Corner Pin pins the input onto the surface, Unsteady moves it with the surface, Steady holds the surface still</source>
+        <translation>跟踪一个平面（四个角）。“跟踪”（默认）不改变画面；Corner Pin 把输入贴到平面上，Unsteady 让输入随平面运动，Steady 让平面保持不动</translation>
+    </message>
+    <message>
+        <source>Track</source>
+        <translation>跟踪</translation>
     </message>
     <message>
         <source>Track Mask</source>

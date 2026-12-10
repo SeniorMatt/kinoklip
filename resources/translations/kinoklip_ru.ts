@@ -27187,8 +27187,12 @@ Import files with %1 or drop them here.</source>
         <translation>Планарный трекер</translation>
     </message>
     <message>
-        <source>Follows a flat surface (four corners); the input is pinned onto it (Corner Pin) or moves with it (Unsteady) or is held steady (Steady)</source>
-        <translation>Отслеживает плоскую поверхность (четыре угла); вход привязывается к ней (Corner Pin), перемещается с ней (Unsteady) или стабилизируется (Steady)</translation>
+        <source>Follows a flat surface (four corners). Track (default) leaves the picture alone; Corner Pin pins the input onto the surface, Unsteady moves it with the surface, Steady holds the surface still</source>
+        <translation>Следит за плоской поверхностью (четыре угла). Трекинг (по умолчанию) не меняет картинку; Corner Pin приклеивает вход к поверхности, Unsteady двигает его вместе с поверхностью, Steady удерживает поверхность на месте</translation>
+    </message>
+    <message>
+        <source>Track</source>
+        <translation>Трекинг</translation>
     </message>
     <message>
         <source>Top Left</source>

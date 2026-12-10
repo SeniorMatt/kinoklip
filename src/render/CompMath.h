@@ -40,8 +40,12 @@ namespace kk::render::compmath {
 [[nodiscard]] std::array<QPointF, 4> planarCorners(
     const ParamSet& p, int64_t frame, QSizeF frameSize);
 
+/// True when the Planar Tracker is in Track mode (the default): its output is its input,
+/// untouched; it only follows the region.
+[[nodiscard]] bool planarPassesThrough(const ParamSet& p);
+
 /// Planar Tracker node: maps a timeline pixel of the input to the output at @p frame.
-/// Corner Pin: the input frame's corners go to the tracked corners (a perspective map).
+/// Track: identity. Corner Pin: the input frame's corners go to the tracked corners (a perspective map).
 /// Unsteady (Match Move): the move, turn and scale (a similarity, best fit to the four corners)
 /// the plane made from the Reference Frame to @p frame; Steady (Stabilize): the opposite. The
 /// last two are what other nodes can follow. Identity without a usable region.
