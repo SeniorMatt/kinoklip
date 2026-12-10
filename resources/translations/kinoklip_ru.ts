@@ -29790,6 +29790,70 @@ Import files with %1 or drop them here.</source>
         <source>Or</source>
         <translation>Или</translation>
     </message>
+    <message>
+        <source>Makes copies of the foreground over the background, each moved, scaled and turned a little more than the one before</source>
+        <translation>Накладывает копии переднего плана на фон, каждая смещена, масштабирована и повёрнута чуть больше предыдущей</translation>
+    </message>
+    <message>
+        <source>Copies</source>
+        <translation>Копии</translation>
+    </message>
+    <message>
+        <source>How many copies of the foreground are drawn</source>
+        <translation>Сколько копий переднего плана рисуется</translation>
+    </message>
+    <message>
+        <source>First Copy at Zero</source>
+        <translation>Первая копия на месте</translation>
+    </message>
+    <message>
+        <source>On, the first copy stays where the foreground is and the next ones are moved; off, every copy is moved, the first one by one step</source>
+        <translation>Вкл.: первая копия остаётся на месте переднего плана, следующие смещаются; выкл.: смещаются все копии, первая на один шаг</translation>
+    </message>
+    <message>
+        <source>Time Offset</source>
+        <translation>Смещение по времени</translation>
+    </message>
+    <message>
+        <source>Frames each copy is later (positive) or earlier (negative) than the one before; needs a moving foreground</source>
+        <translation>На сколько кадров каждая копия позже (плюс) или раньше (минус) предыдущей; нужен движущийся передний план</translation>
+    </message>
+    <message>
+        <source>How each copy mixes with what is below it, as in Merge</source>
+        <translation>Как каждая копия смешивается с тем, что под ней, как в Merge</translation>
+    </message>
+    <message>
+        <source>Each copy is this much as opaque as the one before, so below 1 the copies fade out</source>
+        <translation>Непрозрачность каждой копии относительно предыдущей; при значении ниже 1 копии затухают</translation>
+    </message>
+    <message>
+        <source>Where the next copy lands: the distance from the middle (0.5) is the step between two copies</source>
+        <translation>Куда ляжет следующая копия: расстояние от середины (0,5) — шаг между двумя копиями</translation>
+    </message>
+    <message>
+        <source>Each copy is this many times the size of the one before</source>
+        <translation>Каждая копия во столько раз больше предыдущей</translation>
+    </message>
+    <message>
+        <source>Each copy is turned by this much more than the one before</source>
+        <translation>Каждая копия повёрнута на столько же больше предыдущей</translation>
+    </message>
+    <message>
+        <source>Every second copy is flipped</source>
+        <translation>Каждая вторая копия отражается</translation>
+    </message>
+    <message>
+        <source>Jitter</source>
+        <translation>Разброс</translation>
+    </message>
+    <message>
+        <source>Another number gives another random placement of the copies; the same number always gives the same one</source>
+        <translation>Другое число — другое случайное расположение копий; одно и то же число всегда даёт одно и то же</translation>
+    </message>
+    <message>
+        <source>Controls</source>
+        <translation>Параметры</translation>
+    </message>
 </context>
 <context>
     <name>kk::NormalizeAudioDialog</name>

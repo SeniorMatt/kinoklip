@@ -29768,6 +29768,70 @@ Importar archivos con %1 o soltarlos aquí.</translation>
         <source>Or</source>
         <translation>O</translation>
     </message>
+    <message>
+        <source>Makes copies of the foreground over the background, each moved, scaled and turned a little more than the one before</source>
+        <translation>Pone copias del primer plano sobre el fondo, cada una un poco más movida, escalada y girada que la anterior</translation>
+    </message>
+    <message>
+        <source>Copies</source>
+        <translation>Copias</translation>
+    </message>
+    <message>
+        <source>How many copies of the foreground are drawn</source>
+        <translation>Cuántas copias del primer plano se dibujan</translation>
+    </message>
+    <message>
+        <source>First Copy at Zero</source>
+        <translation>Primera copia en cero</translation>
+    </message>
+    <message>
+        <source>On, the first copy stays where the foreground is and the next ones are moved; off, every copy is moved, the first one by one step</source>
+        <translation>Activado: la primera copia queda donde está el primer plano y las siguientes se mueven; desactivado: todas se mueven, la primera un paso</translation>
+    </message>
+    <message>
+        <source>Time Offset</source>
+        <translation>Desfase de tiempo</translation>
+    </message>
+    <message>
+        <source>Frames each copy is later (positive) or earlier (negative) than the one before; needs a moving foreground</source>
+        <translation>Fotogramas que cada copia va después (positivo) o antes (negativo) que la anterior; necesita un primer plano en movimiento</translation>
+    </message>
+    <message>
+        <source>How each copy mixes with what is below it, as in Merge</source>
+        <translation>Cómo se mezcla cada copia con lo que hay debajo, como en Merge</translation>
+    </message>
+    <message>
+        <source>Each copy is this much as opaque as the one before, so below 1 the copies fade out</source>
+        <translation>Cada copia es así de opaca respecto a la anterior; por debajo de 1 las copias se desvanecen</translation>
+    </message>
+    <message>
+        <source>Where the next copy lands: the distance from the middle (0.5) is the step between two copies</source>
+        <translation>Dónde cae la siguiente copia: la distancia al centro (0,5) es el paso entre dos copias</translation>
+    </message>
+    <message>
+        <source>Each copy is this many times the size of the one before</source>
+        <translation>Cada copia es tantas veces el tamaño de la anterior</translation>
+    </message>
+    <message>
+        <source>Each copy is turned by this much more than the one before</source>
+        <translation>Cada copia está girada tanto más que la anterior</translation>
+    </message>
+    <message>
+        <source>Every second copy is flipped</source>
+        <translation>Cada segunda copia se voltea</translation>
+    </message>
+    <message>
+        <source>Jitter</source>
+        <translation>Variación aleatoria</translation>
+    </message>
+    <message>
+        <source>Another number gives another random placement of the copies; the same number always gives the same one</source>
+        <translation>Otro número da otra colocación aleatoria de las copias; el mismo número da siempre la misma</translation>
+    </message>
+    <message>
+        <source>Controls</source>
+        <translation>Controles</translation>
+    </message>
 </context>
 <context>
     <name>kk::NormalizeAudioDialog</name>

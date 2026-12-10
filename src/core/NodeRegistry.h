@@ -134,6 +134,7 @@ inline const QString Group = QStringLiteral("group"); ///< Group / Macro (spec 1
 inline const QString Merge = QStringLiteral("merge");
 inline const QString MultiMerge = QStringLiteral("multi_merge"); ///< many layers in one node
 inline const QString Dissolve = QStringLiteral("dissolve");
+inline const QString Duplicate = QStringLiteral("duplicate"); ///< N copies of the foreground, each offset from the last
 inline const QString Transform = QStringLiteral("transform");
 inline const QString Crop = QStringLiteral("crop");
 inline const QString Resize = QStringLiteral("resize");
@@ -688,6 +689,20 @@ inline const QString MotionBlurQuality = QStringLiteral("ccMbQuality"); ///< 1..
 inline const QString ShutterAngle = QStringLiteral("ccMbShutter"); ///< degrees, default 100
 inline const QString CenterBias = QStringLiteral("ccMbBias"); ///< -1..1, default 0
 inline const QString SampleSpread = QStringLiteral("ccMbSpread"); ///< 0..2, default 1
+// Duplicate (GitHub issue 54): copies, time offset and the Jitter tab. The per-copy step uses the
+// Merge keys (Center = where copy 1 lands, Size, Angle, Pivot, Blend are applied once per copy).
+inline const QString DupCopies = QStringLiteral("dupCopies"); ///< 1..kMaxCopies
+inline const QString DupFirstAtZero = QStringLiteral("dupFirstAtZero"); ///< bool: copy 1 is not offset
+inline const QString DupTimeOffset = QStringLiteral("dupTimeOffset"); ///< frames each copy is later
+inline const QString DupJitterCx = QStringLiteral("dupJitterCx");
+inline const QString DupJitterCy = QStringLiteral("dupJitterCy");
+inline const QString DupJitterPx = QStringLiteral("dupJitterPx");
+inline const QString DupJitterPy = QStringLiteral("dupJitterPy");
+inline const QString DupJitterSize = QStringLiteral("dupJitterSize");
+inline const QString DupJitterAngle = QStringLiteral("dupJitterAngle");
+inline const QString DupJitterGain = QStringLiteral("dupJitterGain");
+inline const QString DupSeed = QStringLiteral("dupSeed"); ///< integer: the random numbers of the jitter
+inline constexpr int kDupMaxCopies = 100;
 } // namespace nodekeys
 
 /// Paint Mode of a mask node (nodekeys::PaintMode): how the mask joins the mask plugged into it.

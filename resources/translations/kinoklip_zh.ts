@@ -29746,6 +29746,70 @@ Import files with %1 or drop them here.</source>
         <source>Or</source>
         <translation>或</translation>
     </message>
+    <message>
+        <source>Makes copies of the foreground over the background, each moved, scaled and turned a little more than the one before</source>
+        <translation>在背景上叠加前景的多个副本,每个副本比上一个再移动、缩放和旋转一点</translation>
+    </message>
+    <message>
+        <source>Copies</source>
+        <translation>副本数</translation>
+    </message>
+    <message>
+        <source>How many copies of the foreground are drawn</source>
+        <translation>绘制前景的副本数量</translation>
+    </message>
+    <message>
+        <source>First Copy at Zero</source>
+        <translation>首个副本在原位</translation>
+    </message>
+    <message>
+        <source>On, the first copy stays where the foreground is and the next ones are moved; off, every copy is moved, the first one by one step</source>
+        <translation>开:第一个副本留在前景原位,后面的副本移动;关:所有副本都移动,第一个移动一步</translation>
+    </message>
+    <message>
+        <source>Time Offset</source>
+        <translation>时间偏移</translation>
+    </message>
+    <message>
+        <source>Frames each copy is later (positive) or earlier (negative) than the one before; needs a moving foreground</source>
+        <translation>每个副本比上一个晚(正数)或早(负数)的帧数;前景需要是运动的</translation>
+    </message>
+    <message>
+        <source>How each copy mixes with what is below it, as in Merge</source>
+        <translation>每个副本如何与下方内容混合,与合并节点相同</translation>
+    </message>
+    <message>
+        <source>Each copy is this much as opaque as the one before, so below 1 the copies fade out</source>
+        <translation>每个副本的不透明度是上一个的这个倍数,低于 1 时副本逐渐淡出</translation>
+    </message>
+    <message>
+        <source>Where the next copy lands: the distance from the middle (0.5) is the step between two copies</source>
+        <translation>下一个副本的位置:与中心(0.5)的距离就是两个副本之间的步长</translation>
+    </message>
+    <message>
+        <source>Each copy is this many times the size of the one before</source>
+        <translation>每个副本是上一个大小的这个倍数</translation>
+    </message>
+    <message>
+        <source>Each copy is turned by this much more than the one before</source>
+        <translation>每个副本比上一个多旋转这么多</translation>
+    </message>
+    <message>
+        <source>Every second copy is flipped</source>
+        <translation>每隔一个副本翻转一次</translation>
+    </message>
+    <message>
+        <source>Jitter</source>
+        <translation>随机抖动</translation>
+    </message>
+    <message>
+        <source>Another number gives another random placement of the copies; the same number always gives the same one</source>
+        <translation>不同的数字得到不同的随机排布;相同的数字总是得到相同的排布</translation>
+    </message>
+    <message>
+        <source>Controls</source>
+        <translation>控制</translation>
+    </message>
 </context>
 <context>
     <name>kk::NormalizeAudioDialog</name>

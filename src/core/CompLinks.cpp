@@ -11,6 +11,7 @@
 #include <QSet>
 
 #include <algorithm>
+#include <cmath>
 #include <functional>
 
 namespace kk::complinks {
@@ -284,12 +285,159 @@ void expandMultiMerge(Composition& comp)
     }
 }
 
+namespace {
+
+/// A repeatable random number in [-1, 1] for copy @p copy, jitter channel @p channel and @p seed
+/// (splitmix64, so the same seed always gives the same placement on every machine).
+double dupRandom(int seed, int copy, int channel)
+{
+    quint64 z = quint64(seed) * 0x9E3779B97F4A7C15ull + quint64(copy) * 0xBF58476D1CE4E5B9ull
+        + quint64(channel + 1) * 0x94D049BB133111EBull;
+    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
+    z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
+    z ^= z >> 31;
+    return double(z >> 11) / double(1ull << 53) * 2.0 - 1.0;
+}
+
+} // namespace
+
+void expandDuplicate(Composition& comp)
+{
+    namespace k = nodekeys;
+    QVector<quint64> ids;
+    for (const CompNode& n : comp.nodes)
+        if (n.type == nodetypes::Duplicate)
+            ids << n.id;
+    for (const quint64 id : ids) {
+        const CompNode dup = *comp.node(id);
+        const ParamSet& P = dup.params;
+        const NodeLink fg = dup.inputs.value(nodeports::Foreground);
+        const NodeLink background = dup.inputs.value(nodeports::Background);
+        if (!fg.isConnected()) { // nothing to copy: the background passes through
+            CompNode* self = comp.node(id);
+            self->type = nodetypes::Merge;
+            self->inputs.clear();
+            self->inputs.insert(nodeports::Background, background);
+            self->params = ParamSet {};
+            continue;
+        }
+        const int copies = std::clamp(int(std::lround(P.value(k::DupCopies, 0, 3.0))), 1,
+            k::kDupMaxCopies);
+        const bool firstAtZero = P.staticValue(k::DupFirstAtZero, true).toBool();
+        const int seed = int(std::lround(P.value(k::DupSeed, 0, 1.0)));
+        // The keyframeable value built from @p keys: sampled at every key frame of those
+        // parameters (linear between), or a plain value when none is animated.
+        const auto build = [&](const QStringList& keys, const std::function<double(int64_t)>& fn) {
+            QSet<int64_t> frames;
+            for (const QString& key : keys) {
+                const auto it = P.values.constFind(key);
+                if (it != P.values.cend())
+                    for (const Keyframe& kf : it->keys)
+                        frames.insert(kf.frame);
+            }
+            AnimatedValue v(fn(0));
+            QList<int64_t> sorted = frames.values();
+            std::sort(sorted.begin(), sorted.end());
+            for (const int64_t f : sorted)
+                v.setKey(f, fn(f), Interp::Linear);
+            return v;
+        };
+        NodeLink below = background;
+        for (int c = 0; c < copies; ++c) {
+            const int steps = firstAtZero ? c : c + 1;
+            NodeLink source = fg;
+            const auto delay = P.values.constFind(k::DupTimeOffset);
+            if (delay != P.values.cend() && (delay->isAnimated() || delay->base != 0.0)
+                && steps != 0) {
+                CompNode t;
+                t.id = comp.allocateId();
+                t.type = nodetypes::TimeSpeed;
+                t.name = dup.name + QStringLiteral("_t%1").arg(c + 1);
+                t.group = dup.group;
+                t.inputs.insert(nodeports::Input, fg);
+                t.params.values.insert(k::TimeDelay,
+                    build({k::DupTimeOffset}, [&](int64_t f) {
+                        return steps * P.value(k::DupTimeOffset, f, 0.0);
+                    }));
+                t.params.setBase(k::TimeSpeedKey, 1.0);
+                comp.nodes.append(t);
+                source = NodeLink {t.id, 0};
+            }
+            CompNode step;
+            CompNode* m = &step;
+            if (c + 1 == copies) {
+                m = comp.node(id); // the last copy replaces the node itself (same id)
+            } else {
+                step.id = comp.allocateId();
+                step.name = dup.name + QStringLiteral("_%1").arg(c + 1);
+                step.group = dup.group;
+            }
+            m->type = nodetypes::Merge;
+            m->inputs.clear();
+            m->params = ParamSet {};
+            m->inputs.insert(nodeports::Background, below);
+            m->inputs.insert(nodeports::Foreground, source);
+            const auto r = [&](int channel) { return dupRandom(seed, c, channel); };
+            const auto at = [&](const QString& key, int64_t f, double def) {
+                return P.value(key, f, def);
+            };
+            const auto put = [&](const QString& key, const QStringList& keys,
+                                 const std::function<double(int64_t)>& fn) {
+                m->params.values.insert(key, build(keys, fn));
+            };
+            put(k::CenterX, {k::CenterX, k::DupJitterCx}, [&](int64_t f) {
+                return 0.5 + steps * (at(k::CenterX, f, 0.5) - 0.5) + at(k::DupJitterCx, f, 0) * r(0);
+            });
+            put(k::CenterY, {k::CenterY, k::DupJitterCy}, [&](int64_t f) {
+                return 0.5 + steps * (at(k::CenterY, f, 0.5) - 0.5) + at(k::DupJitterCy, f, 0) * r(1);
+            });
+            put(k::PivotX, {k::PivotX, k::DupJitterPx}, [&](int64_t f) {
+                return at(k::PivotX, f, 0.5) + at(k::DupJitterPx, f, 0) * r(2);
+            });
+            put(k::PivotY, {k::PivotY, k::DupJitterPy}, [&](int64_t f) {
+                return at(k::PivotY, f, 0.5) + at(k::DupJitterPy, f, 0) * r(3);
+            });
+            put(k::Size, {k::Size, k::DupJitterSize}, [&](int64_t f) {
+                return std::max(0.0, std::pow(at(k::Size, f, 1.0), steps)
+                                         * (1.0 + at(k::DupJitterSize, f, 0) * r(4)));
+            });
+            put(k::Angle, {k::Angle, k::DupJitterAngle}, [&](int64_t f) {
+                return steps * at(k::Angle, f, 0.0) + at(k::DupJitterAngle, f, 0) * r(5);
+            });
+            put(k::Opacity, {k::Opacity, k::DupJitterGain}, [&](int64_t f) {
+                return std::clamp(std::pow(at(k::Opacity, f, 1.0), steps)
+                        * (1.0 + at(k::DupJitterGain, f, 0) * std::min(0.0, r(6))),
+                    0.0, 1.0);
+            });
+            for (const QString& key : {k::SubAdd, k::BurnIn}) {
+                const auto v = P.values.constFind(key);
+                if (v != P.values.cend())
+                    m->params.values.insert(key, *v);
+            }
+            for (const QString& key : {k::BlendMode, k::Operation}) {
+                const auto v = P.statics.constFind(key);
+                if (v != P.statics.cend())
+                    m->params.statics.insert(key, *v);
+            }
+            const bool odd = steps % 2 != 0;
+            if (odd && P.staticValue(k::FlipH, false).toBool())
+                m->params.statics.insert(k::FlipH, true);
+            if (odd && P.staticValue(k::FlipV, false).toBool())
+                m->params.statics.insert(k::FlipV, true);
+            if (c + 1 < copies) {
+                below = NodeLink {step.id, 0};
+                comp.nodes.append(step);
+            }
+        }
+    }
+}
+
 bool hasLinks(const Composition& comp)
 {
     if (compgroups::hasInstances(comp))
         return true;
     for (const CompNode& n : comp.nodes)
-        if (n.type == nodetypes::MultiMerge)
+        if (n.type == nodetypes::MultiMerge || n.type == nodetypes::Duplicate)
             return true; // expanded into Merge nodes for evaluation
     for (const CompNode& n : comp.nodes) {
         for (auto it = n.params.values.cbegin(); it != n.params.values.cend(); ++it) {
@@ -323,6 +471,7 @@ Composition resolved(const Composition& comp, double frame, double fps, double t
     for (CompNode& n : out.nodes)
         r.resolveText(n); // after the numbers: a text formula only reads them
     expandMultiMerge(out);
+    expandDuplicate(out);
     return out;
 }
 
