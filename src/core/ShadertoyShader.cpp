@@ -99,6 +99,10 @@ QString sanitize(const QString& source)
         QRegularExpression::MultilineOption);
     QString out = source;
     out.replace(kStrip, QString());
+    // `out vec4` leaves the colour undefined on entry; `inout` hands over the opaque start value
+    // of main() (a shader that writes only the colour keeps alpha 1, as on shadertoy.com).
+    static const QRegularExpression kOut(QStringLiteral("\\bmainImage\\s*\\(\\s*out\\s+vec4\\b"));
+    out.replace(kOut, QStringLiteral("mainImage(inout vec4"));
     return out;
 }
 
