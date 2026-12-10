@@ -74,6 +74,28 @@ private slots:
         QVERIFY(grey(img, 120) > 0x30 + 15); // the incoming clip started early and keeps moving
     }
 
+    // Issue 45: clips cut at the end of their media have no handles; the transition placed there
+    // keeps its length, both sides show their edge frames and nothing shows through from below.
+    void noHandlesStillTransitions()
+    {
+        TimelineData tl = emptyTimeline(kW, kH);
+        addClip(tl, TrackType::Video, 0, mediaClip(tl, QStringLiteral("motion"), 0, 20, 0, 20 * 40000));
+        ClipData c = mediaClip(tl, QStringLiteral("motion"), 20, 20, 0, 0);
+        addClip(tl, TrackType::Video, 0, c);
+        TransitionData t
+            = EffectRegistry::instance().createTransition(QStringLiteral("cross_dissolve"), 10);
+        QVERIFY(editops::placeTransition(tl, c.id, true, t, true));
+        const ClipData* clip = editops::clipById(tl, c.id);
+        QVERIFY(clip->transitionIn);
+        QCOMPARE(clip->transitionIn->duration, int64_t(10));
+        // Frame 18 is 2 before the cut: a blend of A (square near x 144) and B's first frame (x 0).
+        const QImage img = m_gpu->renderImage(snap(tl), 18);
+        const QImage after = m_gpu->renderImage(snap(tl), 24);
+        QVERIFY(grey(img, 150) > 0x30 + 5);
+        QVERIFY(grey(img, 8) > 0x30 + 5); // B's frame already shows in the window
+        QVERIFY(grey(after, 150) > 0x30 + 5); // A's held last frame still blends after the cut
+    }
+
     // Resolve: a transition needs both clips' handles. Placed from the library or by a drop it is
     // limited by them (and refused where there are none) instead of freezing a clip's edge frame.
     void placementIsLimitedByTheHandles()
@@ -95,15 +117,16 @@ private slots:
             return ok ? clip->transitionIn->duration : int64_t(0);
         };
         using A = TransitionAlignment;
-        QCOMPARE(place(0, 0, A::Centre, 10), 0); // no handles at all: refused
-        QCOMPARE(place(0, 0, A::StartOnCut, 10), 0);
-        QCOMPARE(place(0, 0, A::EndOnCut, 10), 0);
+        QCOMPARE(place(0, 0, A::Centre, 10), 10); // no handles at all: added with freeze frames (issue 45)
+        QCOMPARE(place(0, 0, A::StartOnCut, 10), 10);
+        QCOMPARE(place(0, 0, A::EndOnCut, 10), 10);
         QCOMPARE(place(10, 10, A::Centre, 10), 10); // both have enough: as asked
         QCOMPARE(place(3, 10, A::Centre, 10), 6); // the outgoing tail after the cut: 2 x 3
         QCOMPARE(place(10, 4, A::Centre, 10), 9); // the incoming head before the cut: 2 x 4 + 1
-        QCOMPARE(place(3, 0, A::StartOnCut, 10), 3); // starts on the cut: needs the tail only
-        QCOMPARE(place(0, 4, A::EndOnCut, 10), 4); // ends on the cut: needs the head only
-        QCOMPARE(place(0, 4, A::StartOnCut, 10), 0);
+        QCOMPARE(place(6, 0, A::StartOnCut, 10), 6); // starts on the cut: needs the tail only
+        QCOMPARE(place(0, 5, A::EndOnCut, 10), 5); // ends on the cut: needs the head only
+        QCOMPARE(place(3, 0, A::StartOnCut, 10), 10); // under half of it: kept, edge frames hold
+        QCOMPARE(place(0, 4, A::StartOnCut, 10), 10);
     }
 };
 

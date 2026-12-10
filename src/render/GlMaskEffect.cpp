@@ -29,6 +29,8 @@ public:
             QSizeF((in.layer->size.width() - 2.0 * in.paddingPx) / scale,
                 (in.layer->size.height() - 2.0 * in.paddingPx) / scale),
             scale, in.paddingPx};
+        if (in.maskRun && in.maskRun->size() > 1)
+            return m_masks.applyList(kit, *in.layer, geometry, *in.maskRun, in.localFrame);
         return m_masks.applyOne(kit, *in.layer, geometry, *in.mask, in.localFrame);
     }
 

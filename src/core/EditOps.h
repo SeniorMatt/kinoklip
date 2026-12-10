@@ -407,8 +407,9 @@ bool setTransitionAlignment(
 /// for an unknown clip, a locked track or an edge with no room. With @p limitByHandles the length
 /// is also limited by the media the two clips have beyond the cut (Resolve: a transition plays both
 /// sides through its window, so each needs its handle; the outgoing clip's tail after the cut, the
-/// incoming clip's head before it) and the edge is refused where there is none; without, the
-/// missing frames repeat the clip's edge frame.
+/// incoming clip's head before it); when the handles allow less than half of the length asked for
+/// (none, for clips cut at the end of their media) the length is kept and the missing frames repeat
+/// the clip's edge frame, as without @p limitByHandles.
 bool placeTransition(TimelineData& data, quint64 clipId, bool head, const TransitionData& transition,
     bool limitByHandles = false);
 /// Fits the transitions of the given clips to their (new) neighbours, e.g. after a paste:

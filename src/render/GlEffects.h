@@ -15,6 +15,7 @@
 #include <cstdint>
 #include <memory>
 #include <span>
+#include <vector>
 
 namespace kk::render {
 
@@ -59,6 +60,11 @@ struct EffectInput
     /// The shape of the Mask effect being applied (EffectInstance::mask); null for every other
     /// effect and where the caller has no clip (Color page nodes, Compositing page).
     const MaskData* mask = nullptr;
+    /// Mask effects that stand next to each other in the stack form one run (GitHub issue 48):
+    /// the renderer gives the whole run to the first of them and skips the others; the masks
+    /// combine by their own modes (add, subtract, intersect, difference), in stack order, like the
+    /// masks of the Inspector. Null or empty: @ref mask alone.
+    const std::vector<const MaskData*>* maskRun = nullptr;
 };
 
 /// One video effect, implemented as one or more fragment-shader passes over the layer.
