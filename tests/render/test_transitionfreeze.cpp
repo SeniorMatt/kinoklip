@@ -105,21 +105,20 @@ private slots:
         QVERIFY(editops::trimForTransition(tl, b.id, true));
         QCOMPARE(tl.videoTracks[0].clips[0].duration, int64_t(15));
         QCOMPARE(tl.videoTracks[0].clips[1].start, int64_t(15));
-        // The window is [10, 20). Outgoing square x = (source frame - 1) * 8 with source = frame;
-        // incoming source = frame - 10 (5 frames of head trimmed).
+        // The window is [10, 20). Outgoing source = frame; incoming source = frame - 10 (its head
+        // lost 5 frames).
         const auto bright = [&](const QImage& img, int x) { return px(img, x, 90).r > 0x30 + 10; };
-        // The first render of a timeline can come back before its decoders have seeked (the
-        // squares are missing); a second one is settled.
-        m_gpu->renderImage(snap(tl), 16);
         const QImage f16 = m_gpu->renderImage(snap(tl), 16);
         const QImage f18 = m_gpu->renderImage(snap(tl), 18);
+        // The footage's square sits at x = 8 * source frame (40 wide): outgoing frame 16 -> 128..167,
+        // frame 18 -> 144..183; incoming source 6 -> 48..87, source 8 -> 64..103.
         QString seen;
-        for (const int x : {45, 90, 125, 170})
+        for (const int x : {50, 95, 135, 175})
             seen += QStringLiteral(" x%1: %2 -> %3;").arg(x).arg(px(f16, x, 90).r).arg(px(f18, x, 90).r);
-        QVERIFY2(bright(f16, 125) && !bright(f18, 125), qPrintable(seen)); // outgoing moved on (x 120..159 -> 136..175)
-        QVERIFY2(!bright(f16, 170) && bright(f18, 170), qPrintable(seen));
-        QVERIFY2(bright(f16, 45) && !bright(f18, 45), qPrintable(seen)); // incoming moved on (x 40..79 -> 56..95)
-        QVERIFY2(!bright(f16, 90) && bright(f18, 90), qPrintable(seen));
+        QVERIFY2(bright(f16, 135) && !bright(f18, 135), qPrintable(seen)); // outgoing moved on
+        QVERIFY2(!bright(f16, 175) && bright(f18, 175), qPrintable(seen));
+        QVERIFY2(bright(f16, 50) && !bright(f18, 50), qPrintable(seen)); // incoming moved on
+        QVERIFY2(!bright(f16, 95) && bright(f18, 95), qPrintable(seen));
     }
 
     // Placement: off (default) the handles limit a new transition, but where there are none (or
