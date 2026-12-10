@@ -809,7 +809,8 @@ void TimelinePainter::paintRetime(QPainter& p, const TimelinePaintInput& in, con
 namespace {
 /// Columns per waveform request on retimed clips (the curve is treated as straight inside).
 constexpr int kRetimeChunkPx = 16;
-/// Below this speed retimed audio is muted (AudioMixer's kMinAudibleSpeed).
+/// Below this speed, in either direction, retimed audio is muted (AudioMixer's
+/// kMinAudibleSpeed).
 constexpr double kMinAudibleSpeed = 0.02;
 } // namespace
 
@@ -836,8 +837,8 @@ void TimelinePainter::paintWaveform(QPainter& p, const TimelinePaintInput& in, c
                 columns, m_peaks.data(), m_rms.data());
         } else if (item || clip.kind == ClipKind::Nested) {
             // Retimed: the waveform follows the retime curve in chunks of kRetimeChunkPx
-            // columns (each a straight piece of the curve); freeze and reverse pieces are drawn
-            // silent, as the mixer plays them.
+            // columns (each a straight piece of the curve); freeze pieces are drawn silent, as the
+            // mixer plays them, and reversed pieces show the source's waveform backwards.
             m_peaks.assign(size_t(columns), 0.0f);
             m_rms.assign(size_t(columns), 0.0f);
             const QString path = clipPreviewPath(clip, item);
@@ -850,9 +851,19 @@ void TimelinePainter::paintWaveform(QPainter& p, const TimelinePaintInput& in, c
                 const double us1 = double(retime::sourceTimeUs(clip, f1, fps));
                 const double perColumn = (us1 - us0) / n;
                 const double speed = perColumn * L.pixelsPerFrame() / retime::frameUs(fps);
-                if (speed < kMinAudibleSpeed)
+                if (std::abs(speed) < kMinAudibleSpeed)
                     continue; // muted
-                ok = m_waveforms(path, us0, perColumn, n, m_peaks.data() + c0, m_rms.data() + c0);
+                if (speed > 0) {
+                    ok = m_waveforms(
+                        path, us0, perColumn, n, m_peaks.data() + c0, m_rms.data() + c0);
+                } else {
+                    // Reversed: the columns cover the source from us1 up to us0; the first
+                    // column on screen is the last of them.
+                    ok = m_waveforms(
+                        path, us1, -perColumn, n, m_peaks.data() + c0, m_rms.data() + c0);
+                    std::reverse(m_peaks.data() + c0, m_peaks.data() + c0 + n);
+                    std::reverse(m_rms.data() + c0, m_rms.data() + c0 + n);
+                }
             }
         }
     }

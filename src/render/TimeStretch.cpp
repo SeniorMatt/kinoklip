@@ -26,7 +26,7 @@ int64_t floorDiv(int64_t a, int64_t b)
 
 // ---- SourceCache ----
 
-const float* SourceCache::fetch(int64_t first, int count, const Reader& read)
+const float* SourceCache::fetch(int64_t first, int count, const Reader& read, int readBehind)
 {
     const int64_t end = first + count;
     const int64_t cacheEnd = m_start + m_frames;
@@ -51,11 +51,15 @@ const float* SourceCache::fetch(int64_t first, int count, const Reader& read)
         return m_buffer.data() + size_t(first - m_start) * kChannels;
     }
     // Before the cache or far ahead: start over (the decoder seeks once).
-    m_buffer.resize(size_t(count) * kChannels);
-    read(first, m_buffer.data(), count);
-    m_start = first;
-    m_frames = count;
-    return m_buffer.data();
+    const int64_t start = readBehind > 0
+        ? std::max<int64_t>(first - readBehind, std::min<int64_t>(first, 0))
+        : first;
+    const int64_t total = end - start;
+    m_buffer.resize(size_t(total) * kChannels);
+    read(start, m_buffer.data(), int(total));
+    m_start = start;
+    m_frames = total;
+    return m_buffer.data() + size_t(first - start) * kChannels;
 }
 
 void SourceCache::clear()

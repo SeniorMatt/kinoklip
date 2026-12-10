@@ -32,8 +32,8 @@ namespace kk {
 /// * source position from clip start / sourceInUs and the retime curve or constant speed
 ///   (core/Retime.h). Retimed clips with ClipData::pitchCorrection are time stretched
 ///   (render/TimeStretch.h, WSOLA: tempo follows the curve, pitch stays); without it they are
-///   resampled along the curve (pitch follows the speed). Freeze and reverse parts (speed
-///   below 2 %) are muted;
+///   resampled along the curve (pitch follows the speed). Freeze parts (speed
+///   below 2 %, either direction) are muted; reversed parts play the source backwards;
 /// * clip audio effects (ClipData::effects of an audio clip, render/AudioClipEffects.h): the
 ///   clip's source samples run through the enabled effects in list order, before volume, pan,
 ///   fades and transitions, so everything after sees the processed sound;
@@ -179,6 +179,7 @@ private:
     std::unordered_map<quint64, std::unique_ptr<Decoder>> m_decoders; ///< by clip id
     std::vector<float> m_source; ///< decoded source samples (scratch)
     std::vector<float> m_resampled; ///< speed-adjusted samples (scratch)
+    std::vector<float> m_mirrorRaw; ///< scratch of the mirrored source read (reversed audio)
     std::vector<float> m_pitchF; ///< m_pitchZ low-passed (pitch up above an octave)
     std::vector<float> m_pitchZ; ///< a pitched clip's time-stretched source (scratch)
     std::vector<float> m_primeBuffer; ///< latency priming samples of a clip's effects (scratch)

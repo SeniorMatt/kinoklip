@@ -23,7 +23,10 @@ public:
     using Reader = std::function<void(int64_t first, float* out, int count)>;
 
     /// Pointer to frames [@p first, @p first + @p count), valid until the next fetch().
-    const float* fetch(int64_t first, int count, const Reader& read);
+    /// @p readBehind: when the cache has to start over, also read this many frames before
+    /// @p first, so a reader going backwards (reversed clip) is served from the cache for a
+    /// while instead of making the decoder seek on every call.
+    const float* fetch(int64_t first, int count, const Reader& read, int readBehind = 0);
     /// Forgets everything (the clip's media changed).
     void clear();
 
