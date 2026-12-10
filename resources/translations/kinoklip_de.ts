@@ -38201,6 +38201,18 @@ Einen Multicam-Clip aus dem Medienpool öffnen oder den Abspielkopf über einen 
         <source>Audio only</source>
         <translation>Nur Audio</translation>
     </message>
+    <message>
+        <source>Drag the video of the marked range to the timeline</source>
+        <translation>Den Videoteil des markierten Bereichs auf die Timeline ziehen</translation>
+    </message>
+    <message>
+        <source>Drag the audio of the marked range to the timeline</source>
+        <translation>Den Audioteil des markierten Bereichs auf die Timeline ziehen</translation>
+    </message>
+    <message>
+        <source>Show Audio Waveform on Video Clips</source>
+        <translation>Audio-Wellenform auf Videoclips anzeigen</translation>
+    </message>
 </context>
 <context>
     <name>kk::ViewerRegion</name>

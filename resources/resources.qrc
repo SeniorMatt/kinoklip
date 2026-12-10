@@ -28,6 +28,7 @@
         <file>icons/kinoklip/dynamic_trim.svg</file>
         <file>icons/kinoklip/export.svg</file>
         <file>icons/kinoklip/film.svg</file>
+        <file>icons/kinoklip/waveform.svg</file>
         <file>icons/kinoklip/flag.svg</file>
         <file>icons/kinoklip/folder.svg</file>
         <file>icons/kinoklip/fullscreen.svg</file>
@@ -178,6 +179,7 @@
         <file>icons/audio.svg</file>
         <file>icons/blade.svg</file>
         <file>icons/film.svg</file>
+        <file>icons/waveform.svg</file>
         <file>icons/folder.svg</file>
         <file>icons/smart_bin.svg</file>
         <file>icons/power_bin.svg</file>

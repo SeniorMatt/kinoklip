@@ -18,10 +18,14 @@
 #include "ui/common/ActionRegistry.h"
 #include "ui/common/AppContext.h"
 #include "ui/common/Resources.h"
+#include "ui/common/SchemeColors.h"
+#include "ui/common/DragMime.h"
 #include "ui/common/StandardActions.h"
 #include "ui/mediapool/MediaPoolPanel.h"
 #include "ui/viewer/PlaybackResolution.h"
+#include "ui/viewer/ClipWaveformView.h"
 #include "ui/viewer/ScrubBar.h"
+#include "ui/viewer/SourceDragHandle.h"
 #include "ui/viewer/TransformOverlay.h"
 #include "ui/viewer/ViewerPanel.h"
 #include "ui/viewer/ViewerSurface.h"
@@ -32,16 +36,22 @@
 #include <QComboBox>
 #include <QElapsedTimer>
 #include <QHBoxLayout>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QLabel>
+#include <QMimeData>
+#include <QMouseEvent>
 #include <QMainWindow>
 #include <QMenu>
 #include <QSettings>
+#include <QSignalSpy>
 #include <QStackedWidget>
 #include <QStandardPaths>
 #include <QSurfaceFormat>
 #include <QTest>
 #include <QUndoStack>
 
+#include <cstdlib>
 #include <memory>
 
 using namespace kk;
@@ -314,6 +324,147 @@ private Q_SLOTS:
         // Removing the item from the pool unloads it.
         f.project.mediaPool()->removeItem(id);
         QVERIFY(viewer.sourceMedia().isEmpty());
+    }
+
+    /// GitHub issue 57: two grips in the Clip Monitor's transport row drag only the video or only
+    /// the audio of the marked range; a clip without a part has no grip for it.
+    void clipMonitorDragGrips()
+    {
+        QString why;
+        if (!test::ensureFixtures(&why)) {
+            QSKIP(qPrintable(why));
+        }
+        Fixture f;
+        const QString av
+            = f.project.importMedia({test::fixture("h264_25fps.mp4")}).importedIds.value(0);
+        const QString wav = f.project.importMedia({test::fixture("formats/audio.wav")}).importedIds.value(0);
+        QVERIFY(!av.isEmpty() && !wav.isEmpty());
+        QMainWindow window;
+        auto* panel = new ViewerPanel(ViewerPanel::Mode::Source, f.ctx);
+        window.addActions(f.actions.actions());
+        window.setCentralWidget(panel);
+        window.resize(900, 480);
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        QVERIFY(!panel->dragHandle(ViewerPanel::SourcePart::Video)->isVisible()); // nothing loaded
+        QVERIFY(!panel->sourceMime(ViewerPanel::SourcePart::Both));
+
+        panel->setSourceMedia(av);
+        SourceDragHandle* video = panel->dragHandle(ViewerPanel::SourcePart::Video);
+        SourceDragHandle* audio = panel->dragHandle(ViewerPanel::SourcePart::Audio);
+        QVERIFY(video->isVisible() && audio->isVisible());
+        QVERIFY(QTest::qWaitFor([&] { return panel->engine() && panel->engine()->duration() > 0; }, 5000));
+        panel->surface()->widget()->setFocus();
+        panel->engine()->seek(25);
+        QTest::keyClick(panel->surface()->widget(), Qt::Key_I);
+        panel->engine()->seek(74);
+        QTest::keyClick(panel->surface()->widget(), Qt::Key_O);
+        const auto range = panel->sourceSelection();
+        QVERIFY(range);
+        const auto json = [](QMimeData* data) {
+            if (!data)
+                return QJsonObject(); // no payload: the checks below fail
+            const QJsonObject o = QJsonDocument::fromJson(data->data(QLatin1String(mime::SourceRange))).object();
+            delete data;
+            return o;
+        };
+        const QJsonObject both = json(panel->sourceMime(ViewerPanel::SourcePart::Both));
+        QVERIFY(!both.isEmpty() && !both.contains(QLatin1String("parts"))); // the whole-clip drag is unchanged
+        for (const auto part : {ViewerPanel::SourcePart::Video, ViewerPanel::SourcePart::Audio}) {
+            const QJsonObject o = json(panel->sourceMime(part));
+            QVERIFY(!o.isEmpty());
+            QCOMPARE(o.value(QLatin1String("parts")).toString(),
+                part == ViewerPanel::SourcePart::Video ? QStringLiteral("video") : QStringLiteral("audio"));
+            QCOMPARE(o.value(QLatin1String("mediaId")).toString(), av);
+            QCOMPARE(int64_t(o.value(QLatin1String("inUs")).toDouble()), range->inUs); // the marks
+            QCOMPARE(int64_t(o.value(QLatin1String("outUs")).toDouble()), range->outUs);
+        }
+        // Pulling a grip asks for the drag (a plain click does not).
+        QSignalSpy spy(audio, &SourceDragHandle::dragRequested);
+        QTest::mouseClick(audio, Qt::LeftButton);
+        QCOMPARE(spy.count(), 0);
+        QTest::mousePress(audio, Qt::LeftButton, {}, QPoint(4, 4));
+        QMouseEvent move(QEvent::MouseMove, QPointF(40, 4), QPointF(40, 4), Qt::NoButton, Qt::LeftButton, {});
+        QCoreApplication::sendEvent(audio, &move);
+        QCOMPARE(spy.count(), 1);
+        QTest::mouseRelease(audio, Qt::LeftButton, {}, QPoint(40, 4));
+
+        // An audio-only clip has no video grip; a clip without audio has no audio grip.
+        panel->setSourceMedia(wav);
+        QVERIFY(!video->isVisible() && audio->isVisible());
+        QVERIFY(!panel->sourceMime(ViewerPanel::SourcePart::Video));
+        QVERIFY(panel->sourceMime(ViewerPanel::SourcePart::Audio));
+        panel->setSourceMedia(QString());
+        QVERIFY(!video->isVisible() && !audio->isVisible());
+    }
+
+    /// GitHub issue 58: an audio-only clip shows its waveform (one lane per channel) over the
+    /// viewer with the marks; it zooms with the scrub bar; clips with a picture show it only
+    /// when the viewer option is on.
+    void audioClipShowsWaveform()
+    {
+        QString why;
+        if (!test::ensureFixtures(&why)) {
+            QSKIP(qPrintable(why));
+        }
+        Fixture f;
+        const QString av
+            = f.project.importMedia({test::fixture("h264_25fps.mp4")}).importedIds.value(0);
+        const QString wav = f.project.importMedia({test::fixture("formats/audio.wav")}).importedIds.value(0);
+        QVERIFY(!av.isEmpty() && !wav.isEmpty());
+        QMainWindow window;
+        auto* panel = new ViewerPanel(ViewerPanel::Mode::Source, f.ctx);
+        window.addActions(f.actions.actions());
+        window.setCentralWidget(panel);
+        window.resize(900, 480);
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        ClipWaveformView* wave = panel->waveformView();
+        QVERIFY(wave);
+        QVERIFY(!wave->isVisible());
+
+        panel->setSourceMedia(wav);
+        QVERIFY(wave->isVisible());
+        QCOMPARE(wave->laneCount(), 2); // stereo: two lanes
+        QVERIFY2(QTest::qWaitFor([&] { return wave->hasWaveform(); }, 15000), "waveform never computed");
+        panel->surface()->widget()->setFocus();
+        panel->engine()->seek(10);
+        QTest::keyClick(panel->surface()->widget(), Qt::Key_I);
+        QCOMPARE(panel->sourceSelection()->inUs, int64_t(400'000)); // the mark the view draws
+        QTest::qWait(50);
+        // Pixel check: the waveform colour fills both lanes (top and bottom half).
+        const QColor lane = schemeColors().audioClip.lighter(120);
+        const auto count = [&](int y0, int y1) {
+            const QImage image = wave->grab().toImage().convertToFormat(QImage::Format_RGB32);
+            int n = 0;
+            for (int y = y0; y < y1; ++y)
+                for (int x = 0; x < image.width(); ++x)
+                    n += std::abs(qRed(image.pixel(x, y)) - lane.red()) <= 2
+                        && std::abs(qGreen(image.pixel(x, y)) - lane.green()) <= 2
+                        && std::abs(qBlue(image.pixel(x, y)) - lane.blue()) <= 2;
+            return n;
+        };
+        const int h = wave->height();
+        QVERIFY2(count(0, h / 2) > 50, "left lane is empty");
+        QVERIFY2(count(h / 2, h) > 50, "right lane is empty");
+
+        // Zooming the scrub bar zooms the waveform.
+        auto* scrub = panel->findChild<ScrubBar*>();
+        QVERIFY(scrub && scrub->duration() > 40);
+        scrub->setViewRange(10, 20);
+        QCOMPARE(wave->viewFirst(), int64_t(10));
+        QCOMPARE(wave->viewFrames(), int64_t(20));
+        scrub->setViewRange(0, 0);
+        QCOMPARE(wave->viewFrames(), int64_t(0));
+
+        // A clip with a picture: no waveform unless the option is on (off by default).
+        panel->setSourceMedia(av);
+        QVERIFY(!ViewerPanel::waveformOnVideo());
+        QVERIFY(!wave->isVisible());
+        ViewerPanel::setWaveformOnVideo(true);
+        QVERIFY(wave->isVisible() && wave->overlay());
+        ViewerPanel::setWaveformOnVideo(false);
+        QVERIFY(!wave->isVisible());
     }
 
     void transportFollowsActiveViewer()

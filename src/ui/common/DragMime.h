@@ -10,7 +10,9 @@ namespace kk::mime {
 inline constexpr char MediaItems[] = "application/x-kinoklip-media-ids";
 
 /// A ranged source clip dragged from the source viewer.
-/// Payload: UTF-8 JSON {"mediaId": str, "inUs": int64, "outUs": int64} (out exclusive).
+/// Payload: UTF-8 JSON {"mediaId": str, "inUs": int64, "outUs": int64} (out exclusive), plus
+/// optionally "parts": "video" or "audio" (the Clip Monitor's drag grips: only that part of the
+/// range is dropped; absent = video and audio).
 inline constexpr char SourceRange[] = "application/x-kinoklip-source-range";
 
 /// An effect, transition or generator from the effects library.

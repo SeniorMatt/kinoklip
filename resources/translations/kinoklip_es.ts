@@ -38201,6 +38201,18 @@ Abrir un clip multicámara del panel de medios o mover el cabezal de reproducci�
         <source>Audio only</source>
         <translation>Solo audio</translation>
     </message>
+    <message>
+        <source>Drag the video of the marked range to the timeline</source>
+        <translation>Arrastrar el vídeo del rango marcado a la línea de tiempo</translation>
+    </message>
+    <message>
+        <source>Drag the audio of the marked range to the timeline</source>
+        <translation>Arrastrar el audio del rango marcado a la línea de tiempo</translation>
+    </message>
+    <message>
+        <source>Show Audio Waveform on Video Clips</source>
+        <translation>Mostrar la forma de onda del audio en los clips de vídeo</translation>
+    </message>
 </context>
 <context>
     <name>kk::ViewerRegion</name>

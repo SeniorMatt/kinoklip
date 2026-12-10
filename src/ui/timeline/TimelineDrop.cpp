@@ -167,6 +167,8 @@ TimelineWidget::DropPlan TimelineWidget::planDrop(
         const MediaItem* item = nullptr;
         int64_t inUs = 0;
         int64_t outUs = 0;
+        bool video = true; ///< place the video part (false: the audio-only grip of the Clip Monitor)
+        bool audio = true; ///< place the audio part (false: the video-only grip)
     };
     QVector<Source> sources;
     const MediaPool* pool = m_ctx.project->mediaPool();
@@ -186,9 +188,11 @@ TimelineWidget::DropPlan TimelineWidget::planDrop(
     } else if (mime->hasFormat(QLatin1String(mime::SourceRange))) {
         const QJsonObject o
             = QJsonDocument::fromJson(mime->data(QLatin1String(mime::SourceRange))).object();
+        const QString parts = o.value(QLatin1String("parts")).toString();
         sources.append({pool->item(o.value(QLatin1String("mediaId")).toString()),
             int64_t(o.value(QLatin1String("inUs")).toDouble()),
-            int64_t(o.value(QLatin1String("outUs")).toDouble())});
+            int64_t(o.value(QLatin1String("outUs")).toDouble()), parts != QLatin1String("audio"),
+            parts != QLatin1String("video")});
     } else if (mime->hasFormat(QLatin1String(mime::MediaItems))) {
         const QString text = QString::fromUtf8(mime->data(QLatin1String(mime::MediaItems)));
         for (const QString& id : text.split(QLatin1Char('\n'), Qt::SkipEmptyParts))
@@ -225,9 +229,10 @@ TimelineWidget::DropPlan TimelineWidget::planDrop(
             }
             // makeMediaClips() only knows existing tracks: ask for track 0 of a type that will be
             // created and move the clip to the new index afterwards.
+            // (a grip of the Clip Monitor drops only one part: track -1 makes none of the other)
             QVector<ops::PlacedClip> group = m_controller->makeMediaClips(*item, s.inUs, s.outUs,
-                videoTrack >= nv ? std::min(0, nv - 1) : videoTrack,
-                audioTrack >= na ? std::min(0, na - 1) : audioTrack);
+                !s.video ? -1 : videoTrack >= nv ? std::min(0, nv - 1) : videoTrack,
+                !s.audio ? -1 : audioTrack >= na ? std::min(0, na - 1) : audioTrack);
             // (a file with several audio tracks has clips on the tracks above the first)
             const int firstAudio = audioTrack >= na ? std::min(0, na - 1) : audioTrack;
             for (ops::PlacedClip& p : group) {

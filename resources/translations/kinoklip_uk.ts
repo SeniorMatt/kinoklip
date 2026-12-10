@@ -38225,6 +38225,18 @@ Open a multicam clip from the media pool or move the playhead over one.</source>
         <source>Audio only</source>
         <translation>Лише аудіо</translation>
     </message>
+    <message>
+        <source>Drag the video of the marked range to the timeline</source>
+        <translation>Перетягнути на таймлайн лише відео позначеного діапазону</translation>
+    </message>
+    <message>
+        <source>Drag the audio of the marked range to the timeline</source>
+        <translation>Перетягнути на таймлайн лише звук позначеного діапазону</translation>
+    </message>
+    <message>
+        <source>Show Audio Waveform on Video Clips</source>
+        <translation>Показувати звукову хвилю на відеокліпах</translation>
+    </message>
 </context>
 <context>
     <name>kk::ViewerRegion</name>
