@@ -110,10 +110,13 @@ private slots:
         const auto bright = [&](const QImage& img, int x) { return px(img, x, 90).r > 0x30 + 10; };
         const QImage f16 = m_gpu->renderImage(snap(tl), 16);
         const QImage f18 = m_gpu->renderImage(snap(tl), 18);
-        QVERIFY(bright(f16, 125) && !bright(f18, 125)); // outgoing moved on (x 120..159 -> 136..175)
-        QVERIFY(!bright(f16, 170) && bright(f18, 170));
-        QVERIFY(bright(f16, 45) && !bright(f18, 45)); // incoming moved on (x 40..79 -> 56..95)
-        QVERIFY(!bright(f16, 90) && bright(f18, 90));
+        QString seen;
+        for (const int x : {45, 90, 125, 170})
+            seen += QStringLiteral(" x%1: %2 -> %3;").arg(x).arg(px(f16, x, 90).r).arg(px(f18, x, 90).r);
+        QVERIFY2(bright(f16, 125) && !bright(f18, 125), qPrintable(seen)); // outgoing moved on (x 120..159 -> 136..175)
+        QVERIFY2(!bright(f16, 170) && bright(f18, 170), qPrintable(seen));
+        QVERIFY2(bright(f16, 45) && !bright(f18, 45), qPrintable(seen)); // incoming moved on (x 40..79 -> 56..95)
+        QVERIFY2(!bright(f16, 90) && bright(f18, 90), qPrintable(seen));
     }
 
     // Placement: off (default) the handles limit a new transition, but where there are none (or
