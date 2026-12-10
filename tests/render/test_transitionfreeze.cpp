@@ -105,7 +105,12 @@ private slots:
         QSettings().setValue(QStringLiteral("edit/transitionFreezeFrames"), false);
         const QImage off = m_gpu->renderImage(snap(tl), 18);
         const Px p = px(off, 300, 20);
-        QVERIFY2(p.r > 0x60 && p.g < 0x50, qPrintable(QStringLiteral("%1,%2,%3").arg(p.r).arg(p.g).arg(p.b)));
+        const QImage off22 = m_gpu->renderImage(snap(tl), 22); // A has no frames after the cut
+        const Px q = px(off22, 300, 20);
+        const QString seen = QStringLiteral("limit=%1 f18=%2,%3,%4 f22=%5,%6,%7")
+                                 .arg(EditBehaviour::limitTransitionsByHandles()).arg(p.r).arg(p.g).arg(p.b)
+                                 .arg(q.r).arg(q.g).arg(q.b);
+        QVERIFY2(p.r > 0x60 && p.g < 0x50, qPrintable(seen));
         QCOMPARE(tl.videoTracks[1].clips[1].transitionIn->duration, int64_t(10)); // length kept
         QSettings().setValue(QStringLiteral("edit/transitionFreezeFrames"), true);
         const QImage back = m_gpu->renderImage(snap(tl), 17); // switching back restores it
