@@ -78,7 +78,7 @@ private slots:
     {
         const QString code = QStringLiteral("void mainImage(out vec4 f, in vec2 p){ f = vec4(0.0); }");
         const QString glsl = shadertoy::compose(code);
-        QVERIFY(glsl.contains(code));
+        QVERIFY(glsl.contains(QStringLiteral("void mainImage(inout vec4 f, in vec2 p){ f = vec4(0.0); }")));
         for (const char* name : {"iResolution", "iTime", "iTimeDelta", "iFrame", "iMouse", "iDate",
                  "iSampleRate", "iChannel0", "iChannel3", "iChannelResolution", "iChannelTime"})
             QVERIFY2(glsl.contains(QLatin1String(name)), name);
