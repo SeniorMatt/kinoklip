@@ -154,6 +154,50 @@ private slots:
         QVERIFY(std::abs(q.r - 90) <= 2);
     }
 
+    void theAlphaOfTheShaderIsTheAlphaOfTheResult()
+    {
+        if (!gpuReady())
+            QSKIP("no OpenGL");
+        // Alpha 0 shows the clip below (black) instead of the red; alpha 0.5 (premultiplied) half.
+        const QColor below(0, 0, 0);
+        const Px gone = px(run(QColor(200, 200, 200),
+            QStringLiteral("void mainImage(out vec4 f, in vec2 p){ f = vec4(1.0, 0.0, 0.0, 0.0); }")), 32, 18);
+        QVERIFY2(gone.r < 10 && gone.g < 10, "alpha 0 leaves nothing of the shader");
+        const Px half = px(run(QColor(200, 200, 200),
+            QStringLiteral("void mainImage(out vec4 f, in vec2 p){ f = vec4(0.5, 0.0, 0.0, 0.5); }")), 32, 18);
+        QVERIFY2(std::abs(half.r - 127) <= 6, qPrintable(QString::number(half.r)));
+        // The disintegrate shape of issue 46: `fragColor *= 0.0` on the outside.
+        const Px cut = px(run(QColor(200, 200, 200), QStringLiteral(
+            "void mainImage(out vec4 f, in vec2 p){ vec2 uv = p / iResolution.xy; if (uv.x > 0.5) { f *= 0.0; return; }"
+            " f = texture(iChannel0, uv); }")), 60, 18);
+        QVERIFY2(cut.r < 10, "the right half is transparent");
+        Q_UNUSED(below);
+    }
+
+    void commonShadertoyCodeCompiles()
+    {
+        if (!gpuReady())
+            QSKIP("no OpenGL");
+        const QString code = QStringLiteral(
+            "#version 300 es\n#extension GL_OES_standard_derivatives : enable\nprecision highp float;\n"
+            "uniform vec3 iResolution;\nuniform float iTime;\nconst vec2 iChannelOffset[4] = vec2[4](vec2(0.),vec2(0.),vec2(0.),vec2(0.));\n"
+            "#define K 0.5\n"
+            "void mainImage(out vec4 f, in vec2 p){ float t = iGlobalTime / 3; if (t < 0 || t > 1) t = 0;"
+            " vec2 uv = p / iChannelResolution[0].xy; f = vec4(texture2D(iChannel0, uv).rgb * 0.0 + vec3(K, iFrameRate / 100.0, float(iFrame)), 1.0); }");
+        const Px p = px(run(QColor(100, 100, 100), code), 32, 18);
+        QVERIFY2(std::abs(p.r - 127) <= 4, qPrintable(QString::number(p.r)));
+        QVERIFY2(p.g > 40, "iFrameRate is set (25 / 100)");
+    }
+
+    void composeDropsWhatTheHostSupplies()
+    {
+        const QString glsl = shadertoy::compose(QStringLiteral("#version 300 es\nuniform float iTime;\nvoid mainImage(out vec4 f, in vec2 p){ f = vec4(0.0); }"));
+        QVERIFY(!glsl.contains(QLatin1String("#version")));
+        QCOMPARE(glsl.count(QLatin1String("uniform float iTime;")), 1);
+        QVERIFY(glsl.contains(QLatin1String("iFrameRate")));
+        QVERIFY(glsl.contains(QLatin1String("texture2D")));
+    }
+
     void theDefaultShaderRuns()
     {
         if (!gpuReady())

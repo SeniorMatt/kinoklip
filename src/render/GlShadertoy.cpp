@@ -102,9 +102,10 @@ public:
         gl->glUniform4f(uniform(kit, "iDate"), float(date.year()), float(date.month() - 1),
             float(date.day()), float(QTime(0, 0).secsTo(QTime::currentTime())));
         gl->glUniform1f(uniform(kit, "iSampleRate"), 44100.f);
+        gl->glUniform1f(uniform(kit, "iFrameRate"), float(std::max(1.0, in.fps)));
         const float times[4] = {0.f, 0.f, 0.f, 0.f};
         gl->glUniform1fv(uniform(kit, "iChannelTime"), 4, times);
-        float sizes[12] = {width, height, 1.f};
+        float sizes[12] = {width, height, 1.f}; // iChannel0 is the layer
         for (int i = 1; i <= 3; ++i) {
             sizes[i * 3] = float(m_channels[i - 1].size.width());
             sizes[i * 3 + 1] = float(m_channels[i - 1].size.height());

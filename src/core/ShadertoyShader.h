@@ -11,6 +11,9 @@ namespace kk::shadertoy {
 /// The shader shown in a new Shadertoy effect.
 [[nodiscard]] QString defaultSource();
 
+/// @p source without the lines the host supplies (#version, #extension, uniforms declared again).
+[[nodiscard]] QString sanitize(const QString& source);
+
 /// Fragment shader (without the version line and the host's in / out declarations) for the
 /// pasted @p source: Shadertoy's uniforms (iResolution, iTime, iTimeDelta, iFrame, iMouse, iDate,
 /// iSampleRate, iChannel0-3, iChannelResolution, iChannelTime), texture functions with
