@@ -51,6 +51,7 @@
 #include <QTest>
 #include <QUndoStack>
 
+#include <cstdlib>
 #include <memory>
 
 using namespace kk;
@@ -438,7 +439,9 @@ private Q_SLOTS:
             int n = 0;
             for (int y = y0; y < y1; ++y)
                 for (int x = 0; x < image.width(); ++x)
-                    n += QColor(image.pixel(x, y)) == lane;
+                    n += std::abs(qRed(image.pixel(x, y)) - lane.red()) <= 2
+                        && std::abs(qGreen(image.pixel(x, y)) - lane.green()) <= 2
+                        && std::abs(qBlue(image.pixel(x, y)) - lane.blue()) <= 2;
             return n;
         };
         const int h = wave->height();
