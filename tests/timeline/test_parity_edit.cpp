@@ -583,18 +583,15 @@ private slots:
         const quint64 a = t.put(kV1, mediaClip(0, 40, 160));
         const quint64 b = t.put(kV1, mediaClip(40, 40, 50));
         t.c.setSelectedEdit({a, b});
-        int64_t asked = -1;
-        bool shortenOffered = true;
+        int asked = 0;
         HandleChoice answer = HandleChoice::Cancel;
-        t.c.setHandlePrompt([&](int64_t missing, bool canShorten) {
-            asked = missing;
-            shortenOffered = canShorten;
+        t.c.setHandlePrompt([&] {
+            ++asked;
             return answer;
         });
         const int before = t.undoCount();
         t.action("timeline.add_transition")->trigger();
-        QCOMPARE(asked, int64_t(13)); // 13 of 25 frames lie after the cut
-        QVERIFY(!shortenOffered); // no handle at all: nothing shorter fits either
+        QCOMPARE(asked, 1);
         QCOMPARE(t.undoCount(), before); // cancelled
         answer = HandleChoice::TrimClips;
         t.action("timeline.add_transition")->trigger();
@@ -603,20 +600,6 @@ private slots:
             !ops::transitionShortfall(t.f.view(), b, true, 25, TransitionAlignment::Centre).any());
         QCOMPARE(ops::clipById(t.f.view(), b)->transitionIn->duration, int64_t(25));
         QCOMPARE(t.undoCount(), before + 1);
-
-        // Shorten: a has 5 frames of tail handle, so a centred transition can be 10 frames.
-        Ctl u;
-        const quint64 c = u.put(kV1, mediaClip(0, 40, 155));
-        const quint64 e = u.put(kV1, mediaClip(40, 40, 50));
-        u.c.setSelectedEdit({c, e});
-        u.c.setHandlePrompt([&](int64_t, bool canShorten) {
-            shortenOffered = canShorten;
-            return HandleChoice::Shorten;
-        });
-        u.action("timeline.add_transition")->trigger();
-        QVERIFY(shortenOffered);
-        QCOMPARE(ops::clipById(u.f.view(), e)->transitionIn->duration, int64_t(10));
-        QCOMPARE(layout(u.f.view(), kV1), QStringLiteral("0:40 40:40"));
     }
 
     void spec13_9_dragTransitionEdge()

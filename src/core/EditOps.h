@@ -412,6 +412,17 @@ bool setTransitionAlignment(
 /// the clip's edge frame, as without @p limitByHandles.
 bool placeTransition(TimelineData& data, quint64 clipId, bool head, const TransitionData& transition,
     bool limitByHandles = false);
+/// True when adding @p transition at that edge (the cut's right-hand clip for a tail that touches
+/// the next clip) would need media the clips do not have beyond the cut and the cut has no
+/// transition yet (a replacement keeps the length it has).
+[[nodiscard]] bool transitionNeedsTrim(const TimelineData& data, quint64 clipId, bool head,
+    const TransitionData& transition);
+/// Makes room for the transition at that edge the way Resolve's "Trim Clips" does (#45): the
+/// outgoing clip's tail and the incoming clip's head are ripple-trimmed by the missing amounts,
+/// so both clips have real media for the overlap and the timeline gets shorter (later clips,
+/// linked clips with @p linked and sync-locked tracks follow). The transition is shortened only
+/// when the clips are too short to give the trims. Returns whether anything changed.
+bool trimForTransition(TimelineData& data, quint64 clipId, bool head, bool linked = true);
 /// Fits the transitions of the given clips to their (new) neighbours, e.g. after a paste:
 /// each is shortened to the longest that fits the clip lengths, dropped where nothing fits or
 /// where it hides behind the incoming clip's own transition at the same cut.

@@ -90,6 +90,32 @@ private slots:
         QVERIFY(qGray(late.pixel(160, 90)) > 0x30 + 5); // the held last frame of A, 1 - 5/11 faded
     }
 
+    // Issue 45, fourth round: with the clips trimmed for the transition (Resolve's Trim Clips)
+    // both clips really play through it: the squares of both move between two transition frames
+    // instead of one side holding its edge frame.
+    void trimmedClipsPlayBothThroughTheTransition()
+    {
+        TimelineData tl = emptyTimeline(kW, kH);
+        ClipData a = mediaClip(tl, QStringLiteral("motion"), 0, 20, 0, 20 * 40000);
+        ClipData b = mediaClip(tl, QStringLiteral("motion"), 20, 20, 0, 20 * 40000);
+        addClip(tl, TrackType::Video, 0, a);
+        addClip(tl, TrackType::Video, 0, b);
+        TransitionData t = EffectRegistry::instance().createTransition(QStringLiteral("cross_dissolve"), 10);
+        QVERIFY(editops::placeTransition(tl, b.id, true, t));
+        QVERIFY(editops::trimForTransition(tl, b.id, true));
+        QCOMPARE(tl.videoTracks[0].clips[0].duration, int64_t(15));
+        QCOMPARE(tl.videoTracks[0].clips[1].start, int64_t(15));
+        // The window is [10, 20). Outgoing square x = (source frame - 1) * 8 with source = frame;
+        // incoming source = frame - 10 (5 frames of head trimmed).
+        const auto bright = [&](const QImage& img, int x) { return px(img, x, 90).r > 0x30 + 10; };
+        const QImage f16 = m_gpu->renderImage(snap(tl), 16);
+        const QImage f18 = m_gpu->renderImage(snap(tl), 18);
+        QVERIFY(bright(f16, 125) && !bright(f18, 125)); // outgoing moved on (x 120..159 -> 136..175)
+        QVERIFY(!bright(f16, 170) && bright(f18, 170));
+        QVERIFY(bright(f16, 45) && !bright(f18, 45)); // incoming moved on (x 40..79 -> 56..95)
+        QVERIFY(!bright(f16, 90) && bright(f18, 90));
+    }
+
     // Placement: off (default) the handles limit a new transition, but where there are none (or
     // under half of the length asked for) it is still added with its full length; on, the whole length the clips allow is placed (1 s centred = 25 frames at 25 fps).
     void placementFollowsThePreference()

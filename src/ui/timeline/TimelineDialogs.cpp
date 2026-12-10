@@ -24,6 +24,7 @@
 #include <QPixmap>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QSettings>
 #include <QSpinBox>
 #include <QVBoxLayout>
 
@@ -54,29 +55,25 @@ QList<std::pair<QString, QColor>> markerColors()
     return list;
 }
 
-HandleChoice askHandles(QWidget* parent, int64_t missingFrames, bool canShorten)
+HandleChoice askHandles(QWidget* parent)
 {
+    // Resolve's text and buttons (#45); the check box is its "default in preferences".
     QMessageBox box(QMessageBox::Question, tr("Insufficient Handles"),
-        plural(missingFrames,
-            QCoreApplication::translate("kk::TimelineDialogs",
-                "There is not enough media to create the transition: %n frame is missing.\n\n"
-                "Trim the clips so the media covers the transition?"),
-            QCoreApplication::translate("kk::TimelineDialogs",
-                "There is not enough media to create the transition: %n frames are missing.\n\n"
-                "Trim the clips so the media covers the transition?")),
+        tr("Insufficient handles to apply transition. Some clips will be trimmed to create a "
+           "transition of the requested length."),
         QMessageBox::NoButton, parent);
+    box.setObjectName(QStringLiteral("InsufficientHandlesDialog"));
     QPushButton* trim = box.addButton(tr("Trim Clips"), QMessageBox::AcceptRole);
-    QPushButton* shorten
-        = canShorten ? box.addButton(tr("Shorten Transition"), QMessageBox::ActionRole) : nullptr;
-    QPushButton* cancel = box.addButton(QMessageBox::Cancel);
+    box.addButton(QMessageBox::Cancel);
+    auto* again = new QCheckBox(tr("Don't ask again"));
+    box.setCheckBox(again);
     box.setDefaultButton(trim);
     box.exec();
-    if (box.clickedButton() == trim)
-        return HandleChoice::TrimClips;
-    if (shorten && box.clickedButton() == shorten)
-        return HandleChoice::Shorten;
-    Q_UNUSED(cancel);
-    return HandleChoice::Cancel;
+    if (box.clickedButton() != trim)
+        return HandleChoice::Cancel;
+    if (again->isChecked())
+        QSettings().setValue(QStringLiteral("edit/transitionTrimAsk"), false);
+    return HandleChoice::TrimClips;
 }
 
 bool editMarker(QWidget* parent, Marker& marker, bool clipMarker, Rational fps)

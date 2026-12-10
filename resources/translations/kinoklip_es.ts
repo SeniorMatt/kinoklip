@@ -14912,8 +14912,16 @@ Gracias por ver</translation>
         <translation>Las transiciones sin suficiente material usan fotogramas congelados</translation>
     </message>
     <message>
-        <source>On: a transition may be longer than the media the clips have beyond the cut; the missing frames hold the outgoing clip's last frame and the incoming clip's first frame instead of showing the track below. Off: a new transition is shortened to the media the clips have.</source>
-        <translation>Activado: una transición puede ser más larga que el material que tienen los clips más allá del corte; los fotogramas que faltan mantienen el último fotograma del clip saliente y el primero del entrante en lugar de mostrar la pista de abajo. Desactivado: una transición nueva se acorta al material disponible.</translation>
+        <source>Ask before trimming clips for a transition</source>
+        <translation>Preguntar antes de recortar clips para una transición</translation>
+    </message>
+    <message>
+        <source>Off: clips with too little media beyond the cut are trimmed without asking when you add a transition.</source>
+        <translation>Desactivado: los clips con poco material más allá del corte se recortan sin preguntar al añadir una transición.</translation>
+    </message>
+    <message>
+        <source>On: a transition may be longer than the media the clips have beyond the cut; the missing frames hold the outgoing clip's last frame and the incoming clip's first frame instead of showing the track below. Off: the clips are trimmed to make room, so both play through the transition.</source>
+        <translation>Activado: una transición puede ser más larga que el material que los clips tienen más allá del corte; los fotogramas que faltan mantienen el último fotograma del clip saliente y el primero del entrante en lugar de mostrar la pista de abajo. Desactivado: los clips se recortan para hacer sitio, de modo que ambos se reproducen durante la transición.</translation>
     </message>
     <message>
         <source>Transitions</source>
@@ -36805,22 +36813,6 @@ Reiniciar Kinoklip para aplicarlos.</translation>
 <context>
     <name>kk::TimelineDialogs</name>
     <message>
-        <source>There is not enough media to create the transition: %n frame is missing.
-
-Trim the clips so the media covers the transition?</source>
-        <translation>No hay suficientes medios para crear la transición: falta %n fotograma.
-
-¿Recortar los clips para que los medios cubran la transición?</translation>
-    </message>
-    <message>
-        <source>There is not enough media to create the transition: %n frames are missing.
-
-Trim the clips so the media covers the transition?</source>
-        <translation>No hay suficientes medios para crear la transición: faltan %n fotogramas.
-
-¿Recortar los clips para que los medios cubran la transición?</translation>
-    </message>
-    <message>
         <source>Apply</source>
         <translation>Aplicar</translation>
     </message>
@@ -36873,10 +36865,6 @@ Trim the clips so the media covers the transition?</source>
         <translation>Pegar atributos</translation>
     </message>
     <message>
-        <source>Shorten Transition</source>
-        <translation>Acortar transición</translation>
-    </message>
-    <message>
         <source>Speed Change</source>
         <translation>Cambio de velocidad</translation>
     </message>
@@ -36891,6 +36879,14 @@ Trim the clips so the media covers the transition?</source>
     <message>
         <source>Trim Clips</source>
         <translation>Recortar clips</translation>
+    </message>
+    <message>
+        <source>Insufficient handles to apply transition. Some clips will be trimmed to create a transition of the requested length.</source>
+        <translation>No hay suficientes márgenes para aplicar la transición. Algunos clips se recortarán para crear una transición de la duración solicitada.</translation>
+    </message>
+    <message>
+        <source>Don't ask again</source>
+        <translation>No volver a preguntar</translation>
     </message>
     <message>
         <source>Video Attributes</source>
@@ -41101,8 +41097,12 @@ Abrir un clip multicámara del panel de medios o mover el cabezal de reproducci�
         <translation>Recortar clips</translation>
     </message>
     <message>
-        <source>Shorten Transition</source>
-        <translation>Acortar transición</translation>
+        <source>Insufficient handles to apply transition. Some clips will be trimmed to create a transition of the requested length.</source>
+        <translation>No hay suficientes márgenes para aplicar la transición. Algunos clips se recortarán para crear una transición de la duración solicitada.</translation>
+    </message>
+    <message>
+        <source>Don't ask again</source>
+        <translation>No volver a preguntar</translation>
     </message>
     <message>
         <source>Clip Marker</source>

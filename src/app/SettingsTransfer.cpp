@@ -113,7 +113,8 @@ const QVector<Rule>& rules()
                  "edit/rippleDeleteClipAtPlayhead", "edit/selectToolRollsAtCut",
                  "edit/trimToolSlideInNameBar", "edit/twoUpProgramLook", "edit/timelineTabs",
                  "edit/rulerPressJumpsPlayhead", "edit/trimToPlayheadRipples",
-                 "edit/syncLockNewTracks", "edit/transitionFreezeFrames"})
+                 "edit/syncLockNewTracks", "edit/transitionFreezeFrames",
+                 "edit/transitionTrimAsk"})
             add(k, Kind::Bool);
         add("timeline/thumbnails", Kind::Choice, 0, 0, {"filmstrip", "headtail", "none"});
         add("timeline/waveforms", Kind::Bool);

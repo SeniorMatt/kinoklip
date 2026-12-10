@@ -108,6 +108,10 @@ struct EditBehaviour
     /// the value placeTransition() / maxTransitionDuration() take as limitByHandles.
     [[nodiscard]] static bool limitTransitionsByHandles();
 
+    /// Whether the "Insufficient handles" question is asked (QSettings "edit/transitionTrimAsk",
+    /// default on; "Don't ask again" in the dialog turns it off and the clips are then trimmed).
+    [[nodiscard]] static bool askBeforeTrimmingForTransition();
+
     /// Sync Lock of tracks added from now on (QSettings "edit/syncLockNewTracks", default on;
     /// spec 97.6). Existing tracks and loaded projects keep their own state.
     [[nodiscard]] static bool syncLockNewTracks();

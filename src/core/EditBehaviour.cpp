@@ -14,6 +14,11 @@ bool EditBehaviour::limitTransitionsByHandles()
     return !QSettings().value(QStringLiteral("edit/transitionFreezeFrames"), false).toBool();
 }
 
+bool EditBehaviour::askBeforeTrimmingForTransition()
+{
+    return QSettings().value(QStringLiteral("edit/transitionTrimAsk"), true).toBool();
+}
+
 bool EditBehaviour::syncLockNewTracks()
 {
     return QSettings().value(QStringLiteral("edit/syncLockNewTracks"), true).toBool();

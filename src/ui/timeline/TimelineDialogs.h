@@ -24,9 +24,9 @@ namespace kk::timelinedialogs {
 /// The marker colours offered by the marker editor (name, colour), the usual NLE palette.
 [[nodiscard]] QList<std::pair<QString, QColor>> markerColors();
 
-/// "Not enough media for the transition": Trim Clips / Shorten Transition (if @p canShorten)
-/// / Cancel. @p missingFrames is shown in the message.
-[[nodiscard]] HandleChoice askHandles(QWidget* parent, int64_t missingFrames, bool canShorten);
+/// Resolve's "Insufficient handles to apply transition" question: Trim Clips / Cancel, with a
+/// "Don't ask again" check box (stored as "edit/transitionTrimAsk" when Trim Clips is chosen).
+[[nodiscard]] HandleChoice askHandles(QWidget* parent);
 
 /// Marker editor: name, colour, duration (a timecode in @p fps; spec 18.11) and note of
 /// @p marker. Returns true on OK (marker updated; an invalid or zero duration keeps the old

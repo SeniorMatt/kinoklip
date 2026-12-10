@@ -14912,8 +14912,16 @@ Danke fürs Zuschauen</translation>
         <translation>Übergänge ohne genug Material verwenden Standbilder</translation>
     </message>
     <message>
-        <source>On: a transition may be longer than the media the clips have beyond the cut; the missing frames hold the outgoing clip's last frame and the incoming clip's first frame instead of showing the track below. Off: a new transition is shortened to the media the clips have.</source>
-        <translation>An: Ein Übergang darf länger sein als das Material, das die Clips über den Schnitt hinaus haben; die fehlenden Bilder halten das letzte Bild des ausgehenden und das erste Bild des eingehenden Clips, statt die Spur darunter zu zeigen. Aus: Ein neuer Übergang wird auf das vorhandene Material gekürzt.</translation>
+        <source>Ask before trimming clips for a transition</source>
+        <translation>Vor dem Trimmen von Clips für einen Übergang fragen</translation>
+    </message>
+    <message>
+        <source>Off: clips with too little media beyond the cut are trimmed without asking when you add a transition.</source>
+        <translation>Aus: Clips mit zu wenig Material über den Schnitt hinaus werden beim Hinzufügen eines Übergangs ohne Nachfrage getrimmt.</translation>
+    </message>
+    <message>
+        <source>On: a transition may be longer than the media the clips have beyond the cut; the missing frames hold the outgoing clip's last frame and the incoming clip's first frame instead of showing the track below. Off: the clips are trimmed to make room, so both play through the transition.</source>
+        <translation>An: Ein Übergang darf länger sein als das Material, das die Clips über den Schnitt hinaus haben; die fehlenden Bilder halten das letzte Bild des ausgehenden und das erste Bild des eingehenden Clips, statt die Spur darunter zu zeigen. Aus: Die Clips werden getrimmt, um Platz zu schaffen, sodass beide durch den Übergang hindurch abgespielt werden.</translation>
     </message>
     <message>
         <source>Transitions</source>
@@ -36805,22 +36813,6 @@ Kinoklip neu starten, um sie anzuwenden.</translation>
 <context>
     <name>kk::TimelineDialogs</name>
     <message>
-        <source>There is not enough media to create the transition: %n frame is missing.
-
-Trim the clips so the media covers the transition?</source>
-        <translation>Es gibt nicht genug Medien, um den Übergang zu erstellen: %n Frame fehlt.
-
-Die Clips trimmen, damit die Medien den Übergang abdecken?</translation>
-    </message>
-    <message>
-        <source>There is not enough media to create the transition: %n frames are missing.
-
-Trim the clips so the media covers the transition?</source>
-        <translation>Es gibt nicht genug Medien, um den Übergang zu erstellen: %n Frames fehlen.
-
-Die Clips trimmen, damit die Medien den Übergang abdecken?</translation>
-    </message>
-    <message>
         <source>Apply</source>
         <translation>Anwenden</translation>
     </message>
@@ -36873,10 +36865,6 @@ Die Clips trimmen, damit die Medien den Übergang abdecken?</translation>
         <translation>Attribute einfügen</translation>
     </message>
     <message>
-        <source>Shorten Transition</source>
-        <translation>Übergang verkürzen</translation>
-    </message>
-    <message>
         <source>Speed Change</source>
         <translation>Geschwindigkeitsänderung</translation>
     </message>
@@ -36891,6 +36879,14 @@ Die Clips trimmen, damit die Medien den Übergang abdecken?</translation>
     <message>
         <source>Trim Clips</source>
         <translation>Clips trimmen</translation>
+    </message>
+    <message>
+        <source>Insufficient handles to apply transition. Some clips will be trimmed to create a transition of the requested length.</source>
+        <translation>Unzureichende Handles, um den Übergang anzuwenden. Einige Clips werden getrimmt, um einen Übergang in der gewünschten Länge zu erstellen.</translation>
+    </message>
+    <message>
+        <source>Don't ask again</source>
+        <translation>Nicht mehr fragen</translation>
     </message>
     <message>
         <source>Video Attributes</source>
@@ -41101,8 +41097,12 @@ Einen Multicam-Clip aus dem Medienpool öffnen oder den Abspielkopf über einen 
         <translation>Clips trimmen</translation>
     </message>
     <message>
-        <source>Shorten Transition</source>
-        <translation>Übergang verkürzen</translation>
+        <source>Insufficient handles to apply transition. Some clips will be trimmed to create a transition of the requested length.</source>
+        <translation>Unzureichende Handles, um den Übergang anzuwenden. Einige Clips werden getrimmt, um einen Übergang in der gewünschten Länge zu erstellen.</translation>
+    </message>
+    <message>
+        <source>Don't ask again</source>
+        <translation>Nicht mehr fragen</translation>
     </message>
     <message>
         <source>Clip Marker</source>
