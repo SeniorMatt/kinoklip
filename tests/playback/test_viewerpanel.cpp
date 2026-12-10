@@ -336,7 +336,7 @@ private Q_SLOTS:
         Fixture f;
         const QString av
             = f.project.importMedia({test::fixture("h264_25fps.mp4")}).importedIds.value(0);
-        const QString wav = f.project.importMedia({test::fixture("audio.wav")}).importedIds.value(0);
+        const QString wav = f.project.importMedia({test::fixture("formats/audio.wav")}).importedIds.value(0);
         QVERIFY(!av.isEmpty() && !wav.isEmpty());
         QMainWindow window;
         auto* panel = new ViewerPanel(ViewerPanel::Mode::Source, f.ctx);
@@ -409,7 +409,7 @@ private Q_SLOTS:
         Fixture f;
         const QString av
             = f.project.importMedia({test::fixture("h264_25fps.mp4")}).importedIds.value(0);
-        const QString wav = f.project.importMedia({test::fixture("audio.wav")}).importedIds.value(0);
+        const QString wav = f.project.importMedia({test::fixture("formats/audio.wav")}).importedIds.value(0);
         QVERIFY(!av.isEmpty() && !wav.isEmpty());
         QMainWindow window;
         auto* panel = new ViewerPanel(ViewerPanel::Mode::Source, f.ctx);
@@ -426,8 +426,10 @@ private Q_SLOTS:
         QVERIFY(wave->isVisible());
         QCOMPARE(wave->laneCount(), 2); // stereo: two lanes
         QVERIFY2(QTest::qWaitFor([&] { return wave->hasWaveform(); }, 15000), "waveform never computed");
+        panel->surface()->widget()->setFocus();
         panel->engine()->seek(10);
         QTest::keyClick(panel->surface()->widget(), Qt::Key_I);
+        QCOMPARE(panel->sourceSelection()->inUs, int64_t(400'000)); // the mark the view draws
         QTest::qWait(50);
         // Pixel check: the waveform colour fills both lanes (top and bottom half).
         const QColor lane = schemeColors().audioClip.lighter(120);
