@@ -4186,3 +4186,17 @@ The Inspector's Transform, Cropping and Masks sections stay as they are (Resolve
 | 257.8 | After the trims both clips show moving frames inside the transition (outgoing source frames past its new end, incoming ones before its new start), none held. | Done (test_transitionfreeze) |
 | 257.9 | Rendering reads the freeze preference live (issue 52, second round): a transition keeps its length whatever the setting. With it off, the side of a transition that has no media at that frame (a window reaching past the clip's media end or before its start, e.g. a long transition made with the preference on) is left out and the track below shows through (`transitionSideHasMedia`); with it on, the edge frame is held. Switching the preference back restores the held look; no transition is shortened. | Done (test_transitionfreeze offShowsTheTrackBelowAndKeepsTheLength) |
 | 257.10 | Preferences > User > Editing: the first time "Transitions without enough media use freeze frames" is toggled in the dialog, a short note appears under it saying that existing transitions keep their length and what each setting does. | Done (test_transitiontrim preferenceTogglesShowANotice) |
+
+## 259. Shadertoy regression in 1.16.7 (#46)
+
+| # | Behaviour | Status |
+| --- | --- | --- |
+| 259.1 | The report: shaders that worked in 1.16.6 (for example shadertoy.com/view/sc2yDK) showed the clip instead of the shader in 1.16.7. Cause: 1.16.7 took the alpha of the result from the shader, and the wrapper handed `mainImage` an output that started at alpha 0, so a shader that writes only `fragColor.rgb` (the usual case) came out fully transparent. Now the output starts at alpha 1 (opaque, as on shadertoy.com); a shader that writes its own alpha, or multiplies the whole colour by 0, still decides the alpha (the disintegrate shape of the same issue). Implemented by declaring the first parameter of `mainImage` `inout` instead of `out` (an `out` parameter is undefined on entry). | Done (test_shadertoy shadersThatNeverWriteTheAlphaStayOpaque, theAlphaOfTheShaderIsTheAlphaOfTheResult) |
+| 259.2 | Single-pass patterns that must keep compiling: `#define` lines, helper functions named like the new names (`iFrameRateScale`, `iDateText`), own `uniform` lines for iFrameRate / iDate (dropped, the host supplies them), `texture2D`, `iGlobalTime`. | Done (test_shadertoy commonShadertoyCodeCompiles, shadersThatNeverWriteTheAlphaStayOpaque) |
+
+## 260. Repaint artifacts on Fedora 45 / KDE Plasma 6.8 (#66)
+
+| # | Behaviour | Status |
+| --- | --- | --- |
+| 260.1 | The report: stale rows and fragments in the Effects Library tree while scrolling or expanding, smeared Media Pool tiles, a second stale playhead line on the timeline. Cause: Qt scrolls and moves opaque widgets by copying old pixels inside the backing store; on Wayland and with a fractional device pixel ratio the copy lands on the wrong device pixels. Fix: after QApplication exists, a Wayland session or any screen with a fractional ratio sets QT_NO_FAST_SCROLL and QT_NO_FAST_MOVE, so scrolling and moving a widget repaint the area instead of copying it. KK_FAST_SCROLL=1 keeps the copies, 0 forces the repaint. Integer scales on X11 are unchanged. | Done (test_scrollcopyguard) |
+| 260.2 | A scrolled or expanded tree and a scrolled icon list look the same as a fresh repaint of that state. | Done (test_scrollcopyguard; not reproduced on the offscreen platform, so this guards regressions only) |

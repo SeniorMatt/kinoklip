@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Application entry point: graphics setup, application objects, command-line modes, main window.
+#include "ui/common/ScrollCopyGuard.h"
+#include <QScreen>
 #include "app/AppInfo.h"
 #include "core/StartupTrace.h"
 #include "app/CliRunner.h"
@@ -388,6 +390,13 @@ int main(int argc, char** argv)
         : std::make_unique<QApplication>(argc, argv);
     QApplication& app = *appOwner;
     kk::startuptrace::mark("QApplication created");
+    {
+        // Issue 66: no pixel copies when scrolling on Wayland or with fractional scaling.
+        QList<double> ratios;
+        for (const QScreen* screen : QGuiApplication::screens())
+            ratios.append(screen->devicePixelRatio());
+        kk::scrollcopy::apply(QGuiApplication::platformName(), ratios);
+    }
     chooseOpenGLApi(); // needs a platform: after QApplication, before any viewer or compositor
     kk::liveresize::adjustSwapInterval(); // needs the platform name: after QApplication
     setApplicationIdentity();

@@ -78,12 +78,12 @@ private slots:
     {
         const QString code = QStringLiteral("void mainImage(out vec4 f, in vec2 p){ f = vec4(0.0); }");
         const QString glsl = shadertoy::compose(code);
-        QVERIFY(glsl.contains(code));
+        QVERIFY(glsl.contains(QStringLiteral("void mainImage(inout vec4 f, in vec2 p){ f = vec4(0.0); }")));
         for (const char* name : {"iResolution", "iTime", "iTimeDelta", "iFrame", "iMouse", "iDate",
                  "iSampleRate", "iChannel0", "iChannel3", "iChannelResolution", "iChannelTime"})
             QVERIFY2(glsl.contains(QLatin1String(name)), name);
         QVERIFY(glsl.contains(QLatin1String("void main()")));
-        QVERIFY(glsl.indexOf(QLatin1String("uniform")) < glsl.indexOf(code));
+        QVERIFY(glsl.indexOf(QLatin1String("uniform")) < glsl.indexOf(QLatin1String("void mainImage")));
     }
 
     void iResolutionAndFragCoord()
@@ -154,6 +154,28 @@ private slots:
         // An empty text as well.
         const Px q = px(run(QColor(90, 160, 220), QString()), 32, 18);
         QVERIFY(std::abs(q.r - 90) <= 2);
+    }
+
+    void shadersThatNeverWriteTheAlphaStayOpaque()
+    {
+        if (!gpuReady())
+            QSKIP("no OpenGL");
+        // Issue 46, 1.16.7: the result started at alpha 0, so every shader that writes only the
+        // colour (the usual case) vanished. Each pattern below worked in 1.16.6.
+        const QStringList patterns {
+            "void mainImage(out vec4 O, vec2 I){ O.rgb = vec3(0.8, 0.2, 0.1); }",
+            "#define T iTime\n#define PI 3.1415926\nmat2 rot(float a){ return mat2(cos(a), -sin(a), sin(a), cos(a)); }\n"
+            "void mainImage(out vec4 O, vec2 I){ vec2 uv = (I * 2.0 - iResolution.xy) / iResolution.y; O.rgb = vec3(0.8, 0.2, 0.1);"
+            " O.rgb *= 0.5 + 0.5 * cos(T + uv.x + PI); O.rgb += 0.4; }",
+            "void mainImage(out vec4 O, vec2 I){ O = vec4(0.0); O.rgb += vec3(0.8, 0.2, 0.1); O.a = 1.0; }",
+            "float iFrameRateScale(float x){ return x; }\nvec4 iDateText(vec2 p){ return vec4(p, 0.0, 1.0); }\n"
+            "void mainImage(out vec4 O, vec2 I){ O.rgb = vec3(0.8, 0.2, 0.1) * iFrameRateScale(1.0); }",
+            "uniform float iFrameRate;\nuniform vec4 iDate;\nvoid mainImage(out vec4 O, vec2 I){ O.rgb = vec3(0.8, 0.2, 0.1); }",
+            "void mainImage(out vec4 O, vec2 I){ O = vec4(0.8, 0.2, 0.1, 1.0); }"};
+        for (const QString& code : patterns) {
+            const Px p = px(run(QColor(30, 30, 30), code), 32, 18);
+            QVERIFY2(p.r > 40, qPrintable(code));
+        }
     }
 
     void theAlphaOfTheShaderIsTheAlphaOfTheResult()

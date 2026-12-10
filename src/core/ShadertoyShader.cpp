@@ -45,7 +45,8 @@ const vec2 iChannelOffset[4] = vec2[4](vec2(0.0), vec2(0.0), vec2(0.0), vec2(0.0
 const char kBufferMain[] = R"(
 void main()
 {
-    vec4 shaderColor = vec4(0.0);
+    // Opaque to start with: most shaders only write the colour and never the alpha.
+    vec4 shaderColor = vec4(0.0, 0.0, 0.0, 1.0);
     vec2 fragCoord = vec2(vUv.x, 1.0 - vUv.y) * iResolution.xy;
     mainImage(shaderColor, fragCoord);
     fragColor = shaderColor;
@@ -55,7 +56,8 @@ void main()
 const char kMain[] = R"(
 void main()
 {
-    vec4 shaderColor = vec4(0.0);
+    // Opaque to start with: most shaders only write the colour and never the alpha.
+    vec4 shaderColor = vec4(0.0, 0.0, 0.0, 1.0);
     vec2 fragCoord = vec2(vUv.x, 1.0 - vUv.y) * iResolution.xy;
     mainImage(shaderColor, fragCoord);
     // The alpha of the result is the shader's own (as in Natron's Shadertoy plugin, openfx-misc):
@@ -97,6 +99,10 @@ QString sanitize(const QString& source)
         QRegularExpression::MultilineOption);
     QString out = source;
     out.replace(kStrip, QString());
+    // `out vec4` leaves the colour undefined on entry; `inout` hands over the opaque start value
+    // of main() (a shader that writes only the colour keeps alpha 1, as on shadertoy.com).
+    static const QRegularExpression kOut(QStringLiteral("\\bmainImage\\s*\\(\\s*out\\s+vec4\\b"));
+    out.replace(kOut, QStringLiteral("mainImage(inout vec4"));
     return out;
 }
 
