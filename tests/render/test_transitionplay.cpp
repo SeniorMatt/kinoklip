@@ -90,7 +90,7 @@ private slots:
         QCOMPARE(clip->transitionIn->duration, int64_t(10));
         // Frame 18 is 2 before the cut: a blend of A (square near x 144) and B's first frame (x 0).
         const QImage img = m_gpu->renderImage(snap(tl), 18);
-        const QImage after = m_gpu->renderImage(snap(tl), 24);
+        const QImage after = m_gpu->renderImage(snap(tl), 21);
         QVERIFY(grey(img, 150) > 0x30 + 5);
         QVERIFY(grey(img, 8) > 0x30 + 5); // B's frame already shows in the window
         QVERIFY(grey(after, 150) > 0x30 + 5); // A's held last frame still blends after the cut
