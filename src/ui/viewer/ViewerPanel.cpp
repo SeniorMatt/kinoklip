@@ -814,7 +814,8 @@ void ViewerPanel::setSourceMedia(const QString& mediaId)
     } else if (item) {
         ensurePlayer();
         m_player->setMedia(item);
-        m_surface->setOverlayText(item->info.hasVideo ? QString() : tr("Audio only"));
+        // The Clip Monitor draws the waveform of an audio clip instead of a caption (issue 58).
+        m_surface->setOverlayText(item->info.hasVideo || m_waveform ? QString() : tr("Audio only"));
         if (!item->info.hasVideo) {
             m_surface->clear(QString());
         }
