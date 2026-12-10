@@ -825,6 +825,9 @@ inline const QString Stabilize = QStringLiteral("stabilize"); ///< the input can
 /// tracked corners). MatchMove is "unsteady" there (the input moves, turns and scales with the
 /// plane), Stabilize is "steady" (it cancels that).
 inline const QString CornerPin = QStringLiteral("cornerPin");
+/// Planar Tracker only, and its default (as in Fusion's Operation Mode "Track"): the input
+/// passes through unchanged; the node only shows and tracks the region.
+inline const QString Track = QStringLiteral("track");
 } // namespace trackmodes
 
 /// Layout Type of the Text node.

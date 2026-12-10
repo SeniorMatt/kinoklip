@@ -127,10 +127,17 @@ std::array<QPointF, 4> planarCorners(const ParamSet& p, int64_t frame, QSizeF fr
     return q;
 }
 
+bool planarPassesThrough(const ParamSet& p)
+{
+    return p.staticValue(k::TrackMode, trackmodes::Track).toString() == trackmodes::Track;
+}
+
 QTransform planarMatrix(const ParamSet& p, int64_t frame, QSizeF frameSize)
 {
     const std::array<QPointF, 4> now = planarCorners(p, frame, frameSize);
-    const QString mode = p.staticValue(k::TrackMode, trackmodes::CornerPin).toString();
+    const QString mode = p.staticValue(k::TrackMode, trackmodes::Track).toString();
+    if (mode == trackmodes::Track)
+        return QTransform(); // Track: the picture is not warped, only the region is followed
     if (mode == trackmodes::CornerPin) {
         QPolygonF from, to;
         from << QPointF(0, 0) << QPointF(frameSize.width(), 0)

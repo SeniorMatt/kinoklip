@@ -132,6 +132,28 @@ private slots:
         }
     }
 
+    void staysWithinAFewPixelsOverSixtyFramesOfVideoLikePictures()
+    {
+        // 60 frames of a plane that drifts, turns, grows and tilts in small steps, the way a
+        // clip does: pictures quantised to 8 bits with sensor noise, so the matches are never
+        // exact. The error must not grow with the frame count (no drift).
+        auto video = [](int n) {
+            GrayImage img = frame(n * 0.2, 0.012);
+            for (float& v : img.data)
+                v = std::round(std::clamp(v, 0.0f, 1.0f) * 255.0f) / 255.0f;
+            return img;
+        };
+        PlanarTracker tracker;
+        QVERIFY(tracker.reset(video(0), startQuad()));
+        double worst = 0;
+        for (int n = 1; n <= 60; ++n) {
+            const PlanarResult r = tracker.track(video(n));
+            QVERIFY2(r.ok, qPrintable(QStringLiteral("lost at frame %1").arg(n)));
+            worst = std::max(worst, worstCorner(r.corners, truth(n * 0.2)));
+            QVERIFY2(worst < 2.0, qPrintable(QStringLiteral("frame %1: %2 px").arg(n).arg(worst)));
+        }
+    }
+
     void followsBackwardsToo()
     {
         // The same movement played in reverse: start on the last frame, walk to the first.
