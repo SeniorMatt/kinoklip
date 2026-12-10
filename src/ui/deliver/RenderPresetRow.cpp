@@ -6,7 +6,11 @@
 
 #include <QButtonGroup>
 #include <QFontMetrics>
+#include <QAction>
+#include <QApplication>
 #include <QHBoxLayout>
+#include <QMenu>
+#include <QWheelEvent>
 #include <QScrollArea>
 #include <QScrollBar>
 #include <QTextLayout>
@@ -17,8 +21,8 @@
 namespace kk {
 
 namespace {
-constexpr int kTileWidth = 96; ///< px; fits "YouTube 1080p" / "Vimeo 1080p" on one line
-constexpr int kTileIconSize = 28;
+constexpr int kTileWidth = 84; ///< px; compact: "YouTube 1080p" wraps onto two lines
+constexpr int kTileIconSize = 20;
 constexpr int kTextLines = 2;
 constexpr char kIdProperty[] = "kkPresetId";
 
@@ -80,6 +84,7 @@ RenderPresetRow::RenderPresetRow(QWidget* parent)
     m_scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     m_scroll->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     m_scroll->viewport()->setAutoFillBackground(false);
+    m_scroll->viewport()->installEventFilter(this); // wheel scrolls sideways
     m_strip->setAutoFillBackground(false);
 
     m_left = arrowButton(Qt::LeftArrow, tr("Previous presets"));
@@ -98,6 +103,20 @@ RenderPresetRow::RenderPresetRow(QWidget* parent)
     layout->addWidget(m_scroll, 1);
     layout->addWidget(m_right);
 
+    m_dropDown = new QToolButton;
+    m_dropDown->setObjectName(QStringLiteral("PresetDropDown"));
+    m_dropDown->setArrowType(Qt::DownArrow);
+    m_dropDown->setAutoRaise(true);
+    m_dropDown->setFocusPolicy(Qt::NoFocus);
+    m_dropDown->setToolTip(tr("All presets"));
+    m_dropDown->setPopupMode(QToolButton::InstantPopup);
+    m_dropDown->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Expanding);
+    m_menu = new QMenu(m_dropDown);
+    m_menu->setObjectName(QStringLiteral("PresetDropDownMenu"));
+    m_dropDown->setMenu(m_menu);
+    connect(m_menu, &QMenu::aboutToShow, this, [this] { populateMenu(nullptr); });
+    layout->addWidget(m_dropDown);
+
     connect(m_group, &QButtonGroup::buttonClicked, this, [this](QAbstractButton* button) {
         emit presetClicked(button->property(kIdProperty).toString());
     });
@@ -106,15 +125,19 @@ RenderPresetRow::RenderPresetRow(QWidget* parent)
 
 void RenderPresetRow::clear()
 {
+    m_entries.clear();
+    m_menu->clear();
     for (QAbstractButton* button : m_group->buttons()) {
         m_group->removeButton(button);
         delete button;
     }
 }
 
-void RenderPresetRow::addPreset(
-    const QString& id, const QString& name, const QIcon& icon, const QString& toolTip)
+void RenderPresetRow::addPreset(const QString& id, const QString& name, const QIcon& icon,
+    const QString& toolTip, const QString& group)
 {
+    m_entries.append({id, name, toolTip, group, icon});
+    populateMenu(nullptr);
     auto* tile = new QToolButton(m_strip);
     tile->setObjectName(QStringLiteral("PresetTile_") + id);
     tile->setProperty(kIdProperty, id);
@@ -130,11 +153,39 @@ void RenderPresetRow::addPreset(
     tile->setFixedWidth(kTileWidth);
     // Every tile reserves two text lines, so the row height never depends on the names.
     const int height
-        = kTileIconSize + kTextLines * tile->fontMetrics().lineSpacing() + 3 * metrics::kSpaceS;
+        = kTileIconSize + kTextLines * tile->fontMetrics().lineSpacing() + 2 * metrics::kSpaceS;
     tile->setFixedHeight(height);
     m_scroll->setFixedHeight(height);
+    m_rowHeight = height;
     m_group->addButton(tile);
     m_stripLayout->insertWidget(m_stripLayout->count() - 1, tile);
+}
+
+void RenderPresetRow::populateMenu(QMenu* menu)
+{
+    if (!menu)
+        menu = m_menu; // (called with null after each added preset to keep the drop-down current)
+    menu->clear();
+    QString group;
+    bool first = true;
+    for (const Entry& entry : std::as_const(m_entries)) {
+        if (first || entry.group != group) {
+            group = entry.group;
+            if (!group.isEmpty())
+                menu->addSection(group);
+            else if (!first)
+                menu->addSeparator();
+            first = false;
+        }
+        QAction* action = menu->addAction(entry.icon, entry.name);
+        action->setToolTip(entry.toolTip);
+        action->setCheckable(true);
+        action->setChecked(entry.id == current());
+        connect(action, &QAction::triggered, this, [this, id = entry.id] {
+            setCurrent(id);
+            emit presetClicked(id);
+        });
+    }
 }
 
 void RenderPresetRow::setCurrent(const QString& id)
@@ -150,6 +201,21 @@ void RenderPresetRow::setCurrent(const QString& id)
     }
     match->setChecked(true);
     m_scroll->ensureWidgetVisible(match, 0, 0);
+}
+
+bool RenderPresetRow::eventFilter(QObject* watched, QEvent* event)
+{
+    if (watched == m_scroll->viewport() && event->type() == QEvent::Wheel) {
+        auto* wheel = static_cast<QWheelEvent*>(event);
+        const QPoint delta = wheel->angleDelta();
+        QScrollBar* bar = m_scroll->horizontalScrollBar();
+        if (bar->maximum() > 0 && (delta.y() != 0 || delta.x() != 0)) {
+            const int amount = delta.x() != 0 ? delta.x() : delta.y();
+            bar->setValue(bar->value() - amount * kTileWidth / 120 / 2);
+            return true;
+        }
+    }
+    return QWidget::eventFilter(watched, event);
 }
 
 QString RenderPresetRow::current() const

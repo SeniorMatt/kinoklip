@@ -33105,6 +33105,10 @@ Las líneas de tiempo que usan los ajustes del proyecto se convierten: los clips
         <source>More presets</source>
         <translation>Más preajustes</translation>
     </message>
+    <message>
+        <source>All presets</source>
+        <translation>Todos los ajustes preestablecidos</translation>
+    </message>
 </context>
 <context>
     <name>kk::RenderQueue</name>
@@ -33832,6 +33836,30 @@ Las líneas de tiempo que usan los ajustes del proyecto se convierten: los clips
     <message>
         <source> (not for HDR)</source>
         <translation> (no para HDR)</translation>
+    </message>
+    <message>
+        <source>Web</source>
+        <translation>Web</translation>
+    </message>
+    <message>
+        <source>Master</source>
+        <translation>Máster</translation>
+    </message>
+    <message>
+        <source>Images</source>
+        <translation>Imágenes</translation>
+    </message>
+    <message>
+        <source>User Presets</source>
+        <translation>Ajustes del usuario</translation>
+    </message>
+    <message>
+        <source>Presets</source>
+        <translation>Ajustes preestablecidos</translation>
+    </message>
+    <message>
+        <source>Audio Only</source>
+        <translation>Solo audio</translation>
     </message>
 </context>
 <context>

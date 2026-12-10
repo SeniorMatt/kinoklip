@@ -33082,6 +33082,10 @@ The timelines that use the project settings are converted: clips, markers and ef
         <source>More presets</source>
         <translation>更多预设</translation>
     </message>
+    <message>
+        <source>All presets</source>
+        <translation>所有预设</translation>
+    </message>
 </context>
 <context>
     <name>kk::RenderQueue</name>
@@ -33809,6 +33813,30 @@ The timelines that use the project settings are converted: clips, markers and ef
     <message>
         <source>Delete the preset &quot;%1&quot;?</source>
         <translation>删除预设“%1”？</translation>
+    </message>
+    <message>
+        <source>Web</source>
+        <translation>网络</translation>
+    </message>
+    <message>
+        <source>Master</source>
+        <translation>母版</translation>
+    </message>
+    <message>
+        <source>Images</source>
+        <translation>图像</translation>
+    </message>
+    <message>
+        <source>User Presets</source>
+        <translation>用户预设</translation>
+    </message>
+    <message>
+        <source>Presets</source>
+        <translation>预设</translation>
+    </message>
+    <message>
+        <source>Audio Only</source>
+        <translation>仅音频</translation>
     </message>
 </context>
 <context>

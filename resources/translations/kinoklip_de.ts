@@ -33105,6 +33105,10 @@ Die Timelines, die die Projekteinstellungen verwenden, werden umgerechnet: Clips
         <source>More presets</source>
         <translation>Weitere Voreinstellungen</translation>
     </message>
+    <message>
+        <source>All presets</source>
+        <translation>Alle Voreinstellungen</translation>
+    </message>
 </context>
 <context>
     <name>kk::RenderQueue</name>
@@ -33832,6 +33836,30 @@ Die Timelines, die die Projekteinstellungen verwenden, werden umgerechnet: Clips
     <message>
         <source> (not for HDR)</source>
         <translation> (nicht für HDR)</translation>
+    </message>
+    <message>
+        <source>Web</source>
+        <translation>Web</translation>
+    </message>
+    <message>
+        <source>Master</source>
+        <translation>Master</translation>
+    </message>
+    <message>
+        <source>Images</source>
+        <translation>Bilder</translation>
+    </message>
+    <message>
+        <source>User Presets</source>
+        <translation>Eigene Voreinstellungen</translation>
+    </message>
+    <message>
+        <source>Presets</source>
+        <translation>Voreinstellungen</translation>
+    </message>
+    <message>
+        <source>Audio Only</source>
+        <translation>Nur Audio</translation>
     </message>
 </context>
 <context>
