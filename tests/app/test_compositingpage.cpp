@@ -394,6 +394,33 @@ private slots:
         }
     }
 
+    // Pictures for the review (KK_SHOT_DIR=dir): the Merge Inspector with Aspect in three looks (#60).
+    void mergeAspectInspectorPictures()
+    {
+        if (!qEnvironmentVariableIsSet("KK_SHOT_DIR"))
+            QSKIP("set KK_SHOT_DIR to write the pictures");
+        const QString dir = qEnvironmentVariable("KK_SHOT_DIR");
+        struct Case { const char* name; bool resolve; const char* scheme; };
+        for (const Case c : {Case {"resolve", true, "Kinoklip"}, Case {"dark", false, "BreezeDark"},
+                 Case {"light", false, "BreezeLight"}}) {
+            theme::setResolveLook(c.resolve);
+            theme::setColorScheme(QString::fromLatin1(c.scheme));
+            theme::apply(*qApp);
+            Fixture f;
+            f.project.timeline()->setPlayhead(20);
+            f.showPage();
+            f.session()->setSelection({f.nodeNamed(QStringLiteral("MediaIn1"))});
+            const quint64 m = f.session()->addNode(nodetypes::Merge);
+            QVERIFY(m != 0);
+            QCOMPARE(f.page()->inspector()->shownNode(), m);
+            const ParamDescriptor* aspect = NodeRegistry::instance().find(nodetypes::Merge)->param(nodekeys::Aspect);
+            QVERIFY(aspect);
+            QCoreApplication::processEvents();
+            QTest::qWait(300);
+            f.page()->inspector()->grab().save(QStringLiteral("%1/merge-aspect-%2.png").arg(dir, c.name));
+        }
+    }
+
     // Pictures for the review (KK_SHOT_DIR=dir): a Duplicate node drawing a spiral of copies, its
     // node graph, viewer and Inspector in three looks (issue 54).
     void duplicateNodePictures()

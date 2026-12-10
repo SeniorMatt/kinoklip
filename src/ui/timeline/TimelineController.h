@@ -197,6 +197,9 @@ public:
     /// Page-specific handling of the source edit commands (F9, F10, ... Shift+F12): asked
     /// first by sourceEdit(); returns true when it took @p mode (the Cut page's smart edits
     /// while that page is shown), false to let the controller do its normal edit. Null = none.
+    /// Asks whether the shown page always ripples (the Cut page): Trim Start / End to Playhead
+    /// then ripple like the ripple versions (spec 253).
+    void setAlwaysRippleQuery(std::function<bool()> query) { m_alwaysRipple = std::move(query); }
     using SourceEditHandler = std::function<bool(SourceEditMode mode)>;
     void setSourceEditHandler(SourceEditHandler handler)
     {
@@ -752,6 +755,7 @@ private:
     std::optional<GapSelection> m_selectedGap;
     std::function<std::optional<SourceSelection>()> m_sourceProvider;
     SourceEditHandler m_sourceEditHandler;
+    std::function<bool()> m_alwaysRipple;
     MatchFrameHandler m_matchFrame;
     HandlePrompt m_handlePrompt;
     MarkerEditor m_markerEditor;

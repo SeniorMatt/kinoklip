@@ -4108,3 +4108,11 @@ The Inspector's Transform, Cropping and Masks sections stay as they are (Resolve
 | 252.2 | Reverse works at other speeds (-50 %, -200 %), resampled (pitch follows the speed) and with Pitch Correction (the time stretch runs over the time-mirrored source, so the pitch stays and the sweep falls), and for a reversed part of a retime curve (it is the time mirror of the forward part). Reading backwards fetches the source in chunks behind the block, so the decoder does not seek on every block. | Done (reversedAtOtherSpeeds, reversedPartOfACurve) |
 | 252.3 | Playback (play, scrub, J/K/L varispeed) and export use the same mixer, so exported audio is reversed too. | Done (test_export reversedAudioExports) |
 | 252.4 | The timeline waveform of a reversed clip (or reversed part of a curve) shows the reversed shape, drawn from the source range read backwards; freeze parts stay flat. | Done (test_waveforms reversedClipShowsReversedWaveform) |
+
+## 253. Cut page ripple trims (#62) and Merge Aspect (#60)
+
+| # | Behaviour | Status |
+| --- | --- | --- |
+| 253.1 | On the Cut page, Trim Start to Playhead (Shift+[) and Trim End to Playhead (Shift+]) ripple like Resolve's Cut page: the gap closes and the later clips move up, linked audio and the sync-locked tracks included (the same path as the ripple versions, ops::rippleSyncApply), as one undo step. The Edit page keeps trimming without closing the gap. | Done (test_cutpage trimToPlayheadRipplesOnTheCutPageOnly) |
+| 253.2 | The other Cut page trims already ripple: the trim tool and dragging a clip edge in the lower timeline (rippleEdgeTrims). Nothing else needed a change. | Done (edgeDragRipplesInTheLowerTimeline) |
+| 253.3 | The Merge node has Aspect in its foreground transform, next to Size, as in Fusion: it stretches the foreground horizontally relative to vertically (scale x = Size * Aspect, scale y = Size), range 0.01 to 100, default 1, keyframable. Projects saved without it load with Aspect 1. Both renderers draw the same. | Done (test_mergecontrols mergeAspectStretchesTheForegroundSideways) |

@@ -991,12 +991,12 @@ void TimelineController::trimToPlayhead(bool head, bool ripple)
 
 void TimelineController::trimStartToPlayhead()
 {
-    trimToPlayhead(true, false);
+    trimToPlayhead(true, m_alwaysRipple && m_alwaysRipple());
 }
 
 void TimelineController::trimEndToPlayhead()
 {
-    trimToPlayhead(false, false);
+    trimToPlayhead(false, m_alwaysRipple && m_alwaysRipple());
 }
 
 void TimelineController::rippleTrimStartToPlayhead()
