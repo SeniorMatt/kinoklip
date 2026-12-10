@@ -99,7 +99,8 @@ private slots:
     {
         const TimelineData tl = timeline(10); // window [15, 25) around the cut at 20, no handles
         QSettings().setValue(QStringLiteral("edit/transitionFreezeFrames"), true);
-        const QImage held = m_gpu->renderImage(snap(tl), 18); // B has no frames before the cut
+        // (a different frame each time: the compositor keeps what it rendered for a frame)
+        const QImage held = m_gpu->renderImage(snap(tl), 19); // B has no frames before the cut
         QVERIFY(px(held, 300, 20).r < 0x50);
         QSettings().setValue(QStringLiteral("edit/transitionFreezeFrames"), false);
         const QImage off = m_gpu->renderImage(snap(tl), 18);
@@ -107,7 +108,7 @@ private slots:
         QVERIFY2(p.r > 0x60 && p.g < 0x50, qPrintable(QStringLiteral("%1,%2,%3").arg(p.r).arg(p.g).arg(p.b)));
         QCOMPARE(tl.videoTracks[1].clips[1].transitionIn->duration, int64_t(10)); // length kept
         QSettings().setValue(QStringLiteral("edit/transitionFreezeFrames"), true);
-        const QImage back = m_gpu->renderImage(snap(tl), 18); // switching back restores it
+        const QImage back = m_gpu->renderImage(snap(tl), 17); // switching back restores it
         QVERIFY(px(back, 300, 20).r < 0x50);
         QSettings().remove(QStringLiteral("edit/transitionFreezeFrames"));
     }
