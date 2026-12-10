@@ -58,6 +58,10 @@ class CompViewer : public PanelFrame
 {
     Q_OBJECT
 public:
+    /// How many pictures the viewer has shown so far (the 3D camera latency test counts them).
+    [[nodiscard]] int framesShown() const { return m_framesShown; }
+    /// The picture shown last (null before the first).
+    [[nodiscard]] RenderedFramePtr lastShown() const { return m_lastShown; }
     /// Creates viewer @p index (0 left, 1 right) of @p session.
     CompViewer(int index, AppContext& ctx, CompSession* session, QWidget* parent = nullptr);
     ~CompViewer() override;
@@ -179,6 +183,9 @@ private:
     [[nodiscard]] bool rendersNodes() const;
     /// Queues PlaybackEngine::renderCompositionNode() for the node at the comp frame.
     void requestRender();
+    /// The 3D orbit camera changed: draw the node again at once (spec 261).
+    void redrawForCamera();
+    void showPicture(const RenderedFramePtr& frame);
     [[nodiscard]] bool followsEngine() const;
     void updateEngineView();
     void onRendered();
@@ -228,6 +235,8 @@ private:
     bool m_empty = false; ///< Clear Viewers: shows nothing until a node is assigned
     bool m_capturing = false; ///< guard while B takes the session's node
     bool m_inFlight = false;
+    RenderedFramePtr m_lastShown;
+    int m_framesShown = 0; ///< pictures handed to the surface (tests count them)
     bool m_renderAgain = false;
     bool m_onion = false;
     int m_onionFrames = 1;
