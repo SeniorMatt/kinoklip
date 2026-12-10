@@ -560,6 +560,14 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
     } else if (target == QLatin1String("edit-single") || target == QLatin1String("edit-dual")) {
         // The viewer mode button in the viewer headers (spec 24.4).
         window.editPage()->setSingleViewer(target == QLatin1String("edit-single"));
+    } else if (target == QLatin1String("edit-effects-column")) {
+        // The Effects library alone on the left, the whole height of the page (spec 246).
+        window.editPage()->setPanelVisible(PanelId::MediaPool, false);
+        window.editPage()->setPanelVisible(PanelId::Effects, true);
+    } else if (target == QLatin1String("edit-left-full")) {
+        // Media Pool and Effects stacked in a left column of the page's whole height (issue 55).
+        window.editPage()->setPanelVisible(PanelId::Effects, true);
+        window.editPage()->setLeftColumnFullHeight(true);
     } else if (target == QLatin1String("transition")) {
         // The first transition on a video track, selected (spec 13.10), timeline zoomed to it.
         auto* timelinePanel = window.findChild<TimelinePanel*>();

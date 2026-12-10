@@ -19653,6 +19653,14 @@ Thank you for watching</source>
         <translation>Живий перегляд</translation>
     </message>
     <message>
+        <source>Full Height Left Column</source>
+        <translation>Ліва колонка на всю висоту</translation>
+    </message>
+    <message>
+        <source>Put the Media Pool and Effects column beside the viewers and the timeline, the whole height of the page</source>
+        <translation>Колонка медіатеки та ефектів поруч із вікнами перегляду й таймлайном, на всю висоту сторінки</translation>
+    </message>
+    <message>
         <source>Show the entry under the pointer applied to the frame in the timeline viewer</source>
         <translation>Показувати запис під вказівником, застосований до кадру у вікні перегляду таймлайну</translation>
     </message>
@@ -21265,6 +21273,10 @@ Drag one from the Effects library onto the clip, or add one here.</source>
     <message>
         <source>Stabilization cancelled. The clip is unchanged.</source>
         <translation>Стабілізацію скасовано. Кліп не змінено.</translation>
+    </message>
+    <message>
+        <source>%p%, %1 left</source>
+        <translation>%p%, залишилось %1</translation>
     </message>
     <message>
         <source>Stabilize failed: %1.</source>

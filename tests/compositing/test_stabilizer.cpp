@@ -8,6 +8,7 @@
 
 #include <QGuiApplication>
 #include <QTest>
+#include <QThread>
 
 #include <atomic>
 #include <cmath>
@@ -230,7 +231,8 @@ private slots:
             &cancel);
         QVERIFY(out.cancelled);
         QVERIFY(!out.data);
-        QVERIFY(asked <= 5);
+        // The pairs already read ahead for the workers are the only extra frames.
+        QVERIFY(asked <= 3 + QThread::idealThreadCount() + 4);
     }
 
     // A frame that cannot be read ends the run with a message; a pair that cannot be related is

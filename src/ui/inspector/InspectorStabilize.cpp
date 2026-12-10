@@ -237,6 +237,12 @@ void InspectorPanel::buildStabilizationSection(const ClipData& c)
     connect(m_stabilizer, &tracking::StabilizeRunner::progress, group, [this, progress](int, int) {
         progress->setMaximum(std::max(1, m_stabilizer->total()));
         progress->setValue(m_stabilizer->done());
+        const int left = int(std::lround(m_stabilizer->secondsLeft()));
+        progress->setFormat(left < 0 ? QStringLiteral("%p%")
+                                     : tr("%p%, %1 left")
+                                           .arg(QStringLiteral("%1:%2")
+                                                    .arg(left / 60)
+                                                    .arg(left % 60, 2, 10, QLatin1Char('0'))));
     });
 
     QToolButton* reset = group->addHeaderButton(InspectorGlyph::Reset, tr("Reset all"));

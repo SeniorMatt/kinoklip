@@ -8,6 +8,7 @@
 #include "compositing/tracking/Stabilizer.h"
 
 #include <QFutureWatcher>
+#include <QElapsedTimer>
 #include <QObject>
 #include <QString>
 
@@ -64,6 +65,9 @@ public:
     [[nodiscard]] quint64 clipId() const { return m_clipId; }
     [[nodiscard]] int done() const { return m_done; }
     [[nodiscard]] int total() const { return m_total; }
+    /// Seconds the run still needs (from its speed so far); -1 while it is not running or has
+    /// measured fewer than 4 frames.
+    [[nodiscard]] double secondsLeft() const;
     /// The latest run's result (valid from finished() on).
     [[nodiscard]] const StabilizeOutcome& outcome() const { return m_outcome; }
 
@@ -79,6 +83,7 @@ private:
     quint64 m_clipId = 0;
     int m_done = 0;
     int m_total = 0;
+    QElapsedTimer m_clock;
     bool m_running = false;
 };
 

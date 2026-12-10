@@ -109,6 +109,7 @@ bool StabilizeRunner::start(quint64 clipId, StabilizeJob job)
     m_cancel = false;
     m_clipId = clipId;
     m_done = 0;
+    m_clock.restart();
     m_total = int(job.request.lastFrame - job.request.firstFrame + 1);
     m_outcome = {};
     auto report = [this](int done, int total) {
@@ -124,6 +125,14 @@ bool StabilizeRunner::start(quint64 clipId, StabilizeJob job)
     m_watcher.setFuture(QtConcurrent::run(
         [job = std::move(job), report, this] { return runStabilizeJob(job, report, &m_cancel); }));
     return true;
+}
+
+double StabilizeRunner::secondsLeft() const
+{
+    if (!m_running || m_done < 4 || m_total <= m_done)
+        return m_running && m_done >= 4 ? 0.0 : -1.0;
+    // The first frame costs nothing (it is only read): speed is frames after it per second.
+    return m_clock.elapsed() / 1000.0 * double(m_total - m_done) / double(m_done - 1);
 }
 
 void StabilizeRunner::cancel()

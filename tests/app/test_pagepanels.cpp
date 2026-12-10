@@ -4,6 +4,10 @@
 // restores its width, and dragging a splitter handle afterwards still resizes the panels.
 #include "app/MainWindow.h"
 #include "app/pages/AudioPage.h"
+#include "app/pages/EditPage.h"
+#include "ui/effects/EffectsLibraryPanel.h"
+#include "ui/timeline/TimelinePanel.h"
+#include "ui/viewer/ViewerPanel.h"
 #include "core/Project.h"
 #include "core/SelectionModel.h"
 #include "ui/common/ActionRegistry.h"
@@ -14,6 +18,7 @@
 #include <QAction>
 #include <QApplication>
 #include <QMouseEvent>
+#include <QSettings>
 #include <QSplitter>
 #include <QTest>
 
@@ -209,6 +214,102 @@ private slots:
         page->setPanelVisible(PanelId::Inspector, true);
         QCoreApplication::processEvents();
         QVERIFY(qAbs(outer->widget(2)->width() - resized) <= 2);
+    }
+
+    // Spec 246: Media Pool closed + Effects open: the library takes the whole left side, beside
+    // the viewers and the timeline (like Resolve); with the Media Pool open it is in the upper left.
+    void effectsLibraryFillsTheLeftSideWithoutTheMediaPool()
+    {
+        Fixture f;
+        QVERIFY(f.showPage("view.page_edit", 1920));
+        EditPage* page = f.window->editPage();
+        QWidget* fx = page->effectsPanel();
+        auto top = [&](QWidget* w) { return w->mapTo(page, QPoint(0, 0)).y(); };
+        auto left = [&](QWidget* w) { return w->mapTo(page, QPoint(0, 0)).x(); };
+
+        page->setPanelVisible(PanelId::MediaPool, true);
+        page->setPanelVisible(PanelId::Effects, true);
+        QCoreApplication::processEvents();
+        QVERIFY(!page->effectsFullHeight());
+        const int shared = fx->height();
+        QVERIFY(shared < page->height() * 3 / 4); // shares the upper left with the Media Pool
+        QVERIFY(top(page->timeline()) > top(fx) + fx->height() - 4); // the timeline is below it
+        QCOMPARE(problems(page, f.window.get()), QString());
+
+        page->setPanelVisible(PanelId::MediaPool, false);
+        QCoreApplication::processEvents();
+        QVERIFY(page->effectsFullHeight());
+        QVERIFY(fx->isVisible());
+        QVERIFY(top(fx) <= 1);
+        QVERIFY(qAbs(fx->height() - page->height()) <= 1); // the whole height of the page
+        QVERIFY(fx->width() > 200);
+        QVERIFY(left(page->timeline()) >= left(fx) + fx->width()); // timeline beside it
+        QVERIFY(left(page->timelineViewer()) >= left(fx) + fx->width()); // and the viewers
+        QVERIFY(top(page->timeline()) + page->timeline()->height() >= page->height() - 2);
+        QCOMPARE(problems(page, f.window.get()), QString());
+
+        // Hiding it frees the column; showing the Media Pool again puts it back in the upper left.
+        page->setPanelVisible(PanelId::Effects, false);
+        QCoreApplication::processEvents();
+        QVERIFY(!fx->isVisible());
+        QCOMPARE(left(page->timeline()), 0);
+        page->setPanelVisible(PanelId::Effects, true);
+        QCoreApplication::processEvents();
+        QVERIFY(page->effectsFullHeight());
+        page->setPanelVisible(PanelId::MediaPool, true);
+        QCoreApplication::processEvents();
+        QVERIFY(!page->effectsFullHeight());
+        QVERIFY(fx->isVisible());
+        QVERIFY(fx->height() < page->height() * 3 / 4); // upper left again, not full height
+        QCOMPARE(problems(page, f.window.get()), QString());
+    }
+
+    // Issue 55: the option puts the whole left column (Media Pool above Effects) beside the viewers
+    // and the timeline for the full height of the page; off again, it is above the timeline.
+    void leftColumnCanTakeTheFullHeight()
+    {
+        Fixture f;
+        QVERIFY(f.showPage("view.page_edit", 1920));
+        EditPage* page = f.window->editPage();
+        QWidget* fx = page->effectsPanel();
+        QWidget* pool = fx->parentWidget() ? page->findChild<QWidget*>(QStringLiteral("MediaPoolPanel")) : nullptr;
+        auto top = [&](QWidget* w) { return w->mapTo(page, QPoint(0, 0)).y(); };
+        auto left = [&](QWidget* w) { return w->mapTo(page, QPoint(0, 0)).x(); };
+        page->setPanelVisible(PanelId::MediaPool, true);
+        page->setPanelVisible(PanelId::Effects, true);
+        QCoreApplication::processEvents();
+        QVERIFY(!page->leftColumnFullHeight());
+        QWidget* column = fx->parentWidget();
+        QVERIFY(top(page->timeline()) > top(fx));
+        QVERIFY(left(page->timeline()) < 10); // the timeline starts at the page's left edge
+
+        page->setLeftColumnFullHeight(true);
+        QCoreApplication::processEvents();
+        QVERIFY(page->leftColumnFullHeight());
+        QVERIFY(fx->isVisible());
+        QVERIFY(!page->effectsFullHeight()); // the library is in the column, not alone
+        QVERIFY(top(column) <= 1);
+        QVERIFY(qAbs(column->height() - page->height()) <= 1);
+        QVERIFY(left(page->timeline()) >= left(column) + column->width());
+        QVERIFY(left(page->timelineViewer()) >= left(column) + column->width());
+        QVERIFY(fx->height() < column->height()); // Media Pool and Effects share the column
+        QVERIFY(top(fx) > column->mapTo(page, QPoint(0, 0)).y() + 50);
+        QCOMPARE(problems(page, f.window.get()), QString());
+        Q_UNUSED(pool);
+
+        // Saved with the layout.
+        QSettings settings(QStringLiteral("kk-test"), QStringLiteral("fullheight"));
+        settings.clear();
+        page->saveLayout(settings);
+        QVERIFY(settings.value(QStringLiteral("leftColumnFullHeight")).toBool());
+
+        page->setLeftColumnFullHeight(false);
+        QCoreApplication::processEvents();
+        QVERIFY(!page->leftColumnFullHeight());
+        QVERIFY(left(page->timeline()) < 10);
+        QVERIFY(top(page->timeline()) > top(fx));
+        QCOMPARE(problems(page, f.window.get()), QString());
+        settings.clear();
     }
 };
 

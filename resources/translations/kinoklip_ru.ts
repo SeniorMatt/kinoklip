@@ -19653,6 +19653,14 @@ Thank you for watching</source>
         <translation>Динамический предпросмотр</translation>
     </message>
     <message>
+        <source>Full Height Left Column</source>
+        <translation>Левая колонка на всю высоту</translation>
+    </message>
+    <message>
+        <source>Put the Media Pool and Effects column beside the viewers and the timeline, the whole height of the page</source>
+        <translation>Колонка медиатеки и эффектов рядом с окнами просмотра и таймлайном, на всю высоту страницы</translation>
+    </message>
+    <message>
         <source>Show the entry under the pointer applied to the frame in the timeline viewer</source>
         <translation>Показывать элемент под курсором примененным к кадру в окне просмотра таймлайна</translation>
     </message>
@@ -21265,6 +21273,10 @@ Drag one from the Effects library onto the clip, or add one here.</source>
     <message>
         <source>Stabilization cancelled. The clip is unchanged.</source>
         <translation>Стабилизация отменена. Клип не изменен.</translation>
+    </message>
+    <message>
+        <source>%p%, %1 left</source>
+        <translation>%p%, осталось %1</translation>
     </message>
     <message>
         <source>Stabilize failed: %1.</source>

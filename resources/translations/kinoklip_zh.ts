@@ -19627,6 +19627,14 @@ Thank you for watching</source>
         <translation>实时预览</translation>
     </message>
     <message>
+        <source>Full Height Left Column</source>
+        <translation>左侧栏占满高度</translation>
+    </message>
+    <message>
+        <source>Put the Media Pool and Effects column beside the viewers and the timeline, the whole height of the page</source>
+        <translation>将媒体池和效果栏放在查看器和时间线旁边，占满页面高度</translation>
+    </message>
+    <message>
         <source>Show the entry under the pointer applied to the frame in the timeline viewer</source>
         <translation>在时间线查看器中，把指针所指的条目应用到当前帧</translation>
     </message>
@@ -21297,6 +21305,10 @@ Drag one from the Effects library onto the clip, or add one here.</source>
     <message>
         <source>Stabilization cancelled. The clip is unchanged.</source>
         <translation>已取消稳定。片段未更改。</translation>
+    </message>
+    <message>
+        <source>%p%, %1 left</source>
+        <translation>%p%，剩余 %1</translation>
     </message>
     <message>
         <source>Stabilize failed: %1.</source>

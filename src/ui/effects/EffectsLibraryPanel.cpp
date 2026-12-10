@@ -423,6 +423,11 @@ EffectsLibraryPanel::EffectsLibraryPanel(AppContext& ctx, QWidget* parent)
         if (!on)
             endHover();
     });
+    m_fullHeightAction = optionsMenu->addAction(tr("Full Height Left Column"));
+    m_fullHeightAction->setObjectName(QStringLiteral("EffectsFullHeight"));
+    m_fullHeightAction->setCheckable(true);
+    m_fullHeightAction->setToolTip(tr("Put the Media Pool and Effects column beside the viewers "
+                                      "and the timeline, the whole height of the page"));
     options->setMenu(optionsMenu);
     addTitleBarWidget(options);
 

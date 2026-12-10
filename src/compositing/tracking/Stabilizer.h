@@ -6,7 +6,7 @@
 // scale, or the homography itself). The pair motions are chained into the camera path. Standard
 // methods (the same idea as FFmpeg's vidstab and Blender's 2D stabilization, which also chain
 // frame-to-frame estimates); written for Kinoklip, no code taken from other projects.
-// Pure maths on grey images: no widgets, no threads of its own, no project types.
+// Pure maths on grey images: no widgets, no project types. stabilizeAnalyse() measures the frame pairs on a few worker threads of its own.
 #pragma once
 
 #include "compositing/tracking/PointTracker.h"
