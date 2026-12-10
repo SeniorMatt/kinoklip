@@ -33128,6 +33128,10 @@ The timelines that use the project settings are converted: clips, markers and ef
         <source>More presets</source>
         <translation>Другие пресеты</translation>
     </message>
+    <message>
+        <source>All presets</source>
+        <translation>Все пресеты</translation>
+    </message>
 </context>
 <context>
     <name>kk::RenderQueue</name>
@@ -33855,6 +33859,30 @@ The timelines that use the project settings are converted: clips, markers and ef
     <message>
         <source> (not for HDR)</source>
         <translation> (не для HDR)</translation>
+    </message>
+    <message>
+        <source>Web</source>
+        <translation>Веб</translation>
+    </message>
+    <message>
+        <source>Master</source>
+        <translation>Мастер</translation>
+    </message>
+    <message>
+        <source>Images</source>
+        <translation>Изображения</translation>
+    </message>
+    <message>
+        <source>User Presets</source>
+        <translation>Пользовательские пресеты</translation>
+    </message>
+    <message>
+        <source>Presets</source>
+        <translation>Пресеты</translation>
+    </message>
+    <message>
+        <source>Audio Only</source>
+        <translation>Только аудио</translation>
     </message>
 </context>
 <context>

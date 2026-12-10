@@ -120,6 +120,21 @@ QString categoryIcon(const QString& category)
     return QStringLiteral("film");
 }
 
+QString categoryTitle(const QString& category)
+{
+    if (category == QLatin1String("Web"))
+        return QCoreApplication::translate("kk::RenderSettingsPanel", "Web");
+    if (category == QLatin1String("Master"))
+        return QCoreApplication::translate("kk::RenderSettingsPanel", "Master");
+    if (category == QLatin1String("Audio"))
+        return QCoreApplication::translate("kk::RenderSettingsPanel", "Audio Only");
+    if (category == QLatin1String("Images"))
+        return QCoreApplication::translate("kk::RenderSettingsPanel", "Images");
+    if (category == QLatin1String("User"))
+        return QCoreApplication::translate("kk::RenderSettingsPanel", "User Presets");
+    return category;
+}
+
 void selectData(QComboBox* combo, const QVariant& data)
 {
     const int index = combo->findData(data);
@@ -375,6 +390,10 @@ RenderSettingsPanel::RenderSettingsPanel(AppContext& ctx, ExportPresets* presets
     presetMenuButton->setAutoRaise(true);
     presetMenuButton->setFocusPolicy(Qt::NoFocus);
     auto* menu = new QMenu(presetMenuButton);
+    auto* listMenu = menu->addMenu(tr("Presets"));
+    listMenu->setObjectName(QStringLiteral("RenderPresetListMenu"));
+    connect(listMenu, &QMenu::aboutToShow, this, [this, listMenu] { m_presetRow->populateMenu(listMenu); });
+    menu->addSeparator();
     menu->addAction(tr("Save as New Preset…"), this, &RenderSettingsPanel::savePreset);
     menu->addAction(tr("Delete Selected User Preset"), this, &RenderSettingsPanel::deletePreset);
     presetMenuButton->setMenu(menu);
@@ -1076,7 +1095,8 @@ void RenderSettingsPanel::rebuildPresetRow()
         m_presetMenu->clear();
     QString category;
     for (const ExportPreset& p : m_presets->all()) {
-        m_presetRow->addPreset(p.id, p.name, icon(categoryIcon(p.category)), p.description);
+        m_presetRow->addPreset(p.id, p.name, icon(categoryIcon(p.category)), p.description,
+            categoryTitle(p.category));
         if (!m_presetMenu)
             continue;
         if (p.category != category && !category.isEmpty())

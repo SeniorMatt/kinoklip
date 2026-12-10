@@ -11,6 +11,7 @@
 #include "ui/common/Resources.h"
 #include "export/EncoderCatalog.h"
 #include "ui/deliver/DeliverPage.h"
+#include "ui/deliver/RenderPresetRow.h"
 #include "ui/deliver/RenderQueuePanel.h"
 #include "ui/deliver/RenderSettingsPanel.h"
 
@@ -21,12 +22,14 @@
 #include <QFileInfo>
 #include <QFile>
 #include <QLineEdit>
+#include <QMenu>
 #include <QPushButton>
 #include <QRadioButton>
 #include <QSettings>
 #include <QSignalSpy>
 #include <QSpinBox>
 #include <QStandardPaths>
+#include <QToolButton>
 #include <QTemporaryDir>
 
 using namespace kk;
@@ -128,6 +131,94 @@ private Q_SLOTS:
 
     /// The Resolve-style form: every option reaches ExportSettings, file naming options
     /// persist, unsupported options are disabled with a reason.
+    /// #63: the presets are ONE row of compact tiles (never wrapping, whatever the number of
+    /// presets or the panel width), and the drop-down lists every preset by group.
+    void presetRowIsOneTileRow()
+    {
+        RenderPresetRow row;
+        for (int i = 0; i < 30; ++i) {
+            row.addPreset(QStringLiteral("p%1").arg(i), QStringLiteral("Preset number %1").arg(i),
+                QIcon(), QString(), i < 15 ? QStringLiteral("Web") : QStringLiteral("Master"));
+        }
+        row.resize(335, row.sizeHint().height()); // the Deliver panel at 1366x768
+        row.show();
+        QApplication::processEvents();
+        QVERIFY(row.rowHeight() > 0);
+        QVERIFY(row.rowHeight() <= 56); // one tile row: a small icon over two text lines
+        QVERIFY(row.height() <= row.rowHeight());
+        QCOMPARE(row.sizeHint().height(), row.rowHeight());
+        const int y = row.tile(QStringLiteral("p0"))->y();
+        for (int i = 1; i < 30; ++i)
+            QCOMPARE(row.tile(QStringLiteral("p%1").arg(i))->y(), y);
+
+        // The drop-down lists all of them under their group headings.
+        QMenu* menu = row.dropDownMenu();
+        QVERIFY(menu);
+        int entries = 0;
+        int headings = 0;
+        for (QAction* action : menu->actions()) {
+            if (action->isSeparator())
+                ++headings;
+            else
+                ++entries;
+        }
+        QCOMPARE(entries, 30);
+        QCOMPARE(headings, 2);
+
+        // Choosing from it selects the preset, and the tile row scrolls to it.
+        QSignalSpy clicked(&row, &RenderPresetRow::presetClicked);
+        QAction* pick = nullptr;
+        for (QAction* action : menu->actions()) {
+            if (action->text() == QStringLiteral("Preset number 27"))
+                pick = action;
+        }
+        QVERIFY(pick);
+        pick->trigger();
+        QCOMPARE(clicked.size(), 1);
+        QCOMPARE(clicked.at(0).at(0).toString(), QStringLiteral("p27"));
+        QCOMPARE(row.current(), QStringLiteral("p27"));
+        QVERIFY(row.tile(QStringLiteral("p27"))->isChecked());
+    }
+
+    /// #63: in the panel, the drop-down and the "..." menu's Presets submenu apply the preset.
+    void presetDropDownAppliesThePreset()
+    {
+        PanelFixture fx;
+        QSettings().remove(QStringLiteral("deliver"));
+        ExportPresets presets;
+        auto* panel = new RenderSettingsPanel(fx.ctx, &presets);
+        std::unique_ptr<QWidget> owner(panel);
+        panel->resize(335, 640);
+        panel->show();
+        QApplication::processEvents();
+        auto* row = panel->findChild<RenderPresetRow*>();
+        QVERIFY(row);
+        QMenu* menu = row->dropDownMenu();
+        QAction* pick = nullptr;
+        for (QAction* action : menu->actions()) {
+            if (action->text() == presets.all().last().name)
+                pick = action;
+        }
+        QVERIFY(pick);
+        pick->trigger();
+        QCOMPARE(panel->currentPresetId(), presets.all().last().id);
+        QCOMPARE(row->current(), presets.all().last().id);
+        if (row->isVisible()) // the classic look shows the row: it is one tile row high
+            QVERIFY(row->height() <= row->rowHeight());
+
+        auto* list = panel->findChild<QMenu*>(QStringLiteral("RenderPresetListMenu"));
+        QVERIFY(list);
+        emit list->aboutToShow();
+        QAction* first = nullptr;
+        for (QAction* action : list->actions()) {
+            if (!action->isSeparator() && !first)
+                first = action;
+        }
+        QVERIFY(first);
+        first->trigger();
+        QCOMPARE(panel->currentPresetId(), presets.all().first().id);
+    }
+
     void renderSettingsForm()
     {
         PanelFixture fx;
