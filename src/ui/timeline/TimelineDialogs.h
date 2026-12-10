@@ -13,6 +13,7 @@
 #include <optional>
 #include <utility>
 
+class QMessageBox;
 class QWidget;
 
 namespace kk {
@@ -27,6 +28,8 @@ namespace kk::timelinedialogs {
 /// Resolve's "Insufficient handles to apply transition" question: Trim Clips / Cancel, with a
 /// "Don't ask again" check box (stored as "edit/transitionTrimAsk" when Trim Clips is chosen).
 [[nodiscard]] HandleChoice askHandles(QWidget* parent);
+/// The question's dialog itself (not shown; the caller owns it), for askHandles() and screenshots.
+[[nodiscard]] QMessageBox* makeHandlesBox(QWidget* parent);
 
 /// Marker editor: name, colour, duration (a timecode in @p fps; spec 18.11) and note of
 /// @p marker. Returns true on OK (marker updated; an invalid or zero duration keeps the old

@@ -9,6 +9,7 @@
 #include "ui/common/TimecodeFormat.h"
 #include "ui/dialogs/ProjectSettingsDialog.h"
 
+#include <QAbstractButton>
 #include <QCheckBox>
 #include <QComboBox>
 #include <QCoreApplication>
@@ -27,6 +28,8 @@
 #include <QSettings>
 #include <QSpinBox>
 #include <QVBoxLayout>
+
+#include <memory>
 
 namespace kk::timelinedialogs {
 
@@ -55,23 +58,35 @@ QList<std::pair<QString, QColor>> markerColors()
     return list;
 }
 
-HandleChoice askHandles(QWidget* parent)
+QMessageBox* makeHandlesBox(QWidget* parent)
 {
     // Resolve's text and buttons (#45); the check box is its "default in preferences".
-    QMessageBox box(QMessageBox::Question, tr("Insufficient Handles"),
+    auto* box = new QMessageBox(QMessageBox::Question, tr("Insufficient Handles"),
         tr("Insufficient handles to apply transition. Some clips will be trimmed to create a "
            "transition of the requested length."),
         QMessageBox::NoButton, parent);
-    box.setObjectName(QStringLiteral("InsufficientHandlesDialog"));
-    QPushButton* trim = box.addButton(tr("Trim Clips"), QMessageBox::AcceptRole);
-    box.addButton(QMessageBox::Cancel);
+    box->setObjectName(QStringLiteral("InsufficientHandlesDialog"));
+    QPushButton* trim = box->addButton(tr("Trim Clips"), QMessageBox::AcceptRole);
+    box->addButton(QMessageBox::Cancel);
     auto* again = new QCheckBox(tr("Don't ask again"));
-    box.setCheckBox(again);
-    box.setDefaultButton(trim);
-    box.exec();
-    if (box.clickedButton() != trim)
+    again->setObjectName(QStringLiteral("DontAskAgain"));
+    box->setCheckBox(again);
+    box->setDefaultButton(trim);
+    return box;
+}
+
+HandleChoice askHandles(QWidget* parent)
+{
+    const std::unique_ptr<QMessageBox> box(makeHandlesBox(parent));
+    box->exec();
+    QPushButton* trim = nullptr;
+    for (QAbstractButton* b : box->buttons()) {
+        if (box->buttonRole(b) == QMessageBox::AcceptRole)
+            trim = qobject_cast<QPushButton*>(b);
+    }
+    if (box->clickedButton() != trim)
         return HandleChoice::Cancel;
-    if (again->isChecked())
+    if (box->checkBox()->isChecked())
         QSettings().setValue(QStringLiteral("edit/transitionTrimAsk"), false);
     return HandleChoice::TrimClips;
 }
