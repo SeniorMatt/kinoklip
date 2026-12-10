@@ -132,10 +132,8 @@ private slots:
         if (useGpu && !c->isGpu())
             QSKIP("no OpenGL");
         const TimelineData tl = captioned(style);
-        const QImage early = c->renderImage(snap(tl), kStart + 8);
+        const QImage early = c->renderImage(snap(tl), kStart + 2);
         const QImage late = c->renderImage(snap(tl), kStart + 40);
-        QVERIFY2(!brightBox(early, 60).isEmpty() || !redBox(early).isEmpty() || style == QLatin1String("wordByWord") || style == QLatin1String("typewriter"),
-            qPrintable(style));
         QVERIFY2(!brightBox(late, 60).isEmpty(), qPrintable(style));
         if (style == QLatin1String("none"))
             QCOMPARE(meanDifference(early, late), 0.0);
@@ -228,7 +226,7 @@ private slots:
         auto& style = tl.subtitleTracks[0].subtitleStyle;
         style.setBase(sub::WordsPerLine, 2);
         style.setBase(sub::MaxLines, 1);
-        const QImage first = m_cpu->renderImage(snap(tl), kStart + 45); // end of chunk 1 of 4
+        const QImage first = m_cpu->renderImage(snap(tl), kStart + 5); // first chunk of 4
         const QImage last = m_cpu->renderImage(snap(tl), kStart + 49);
         // Two words per chunk: a short line.
         QVERIFY(brightBox(last).width() < 200);

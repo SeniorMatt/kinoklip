@@ -32,7 +32,7 @@ private slots:
     void unusableTimesFallBackToTheSpread()
     {
         // Wrong count and going backwards are both ignored.
-        for (const QString& bad : {QStringLiteral("0-100 100-200"), QStringLiteral("0-100 50-200 200-300")}) {
+        for (const QString& bad : {QStringLiteral("0-100 100-200"), QStringLiteral("0-100 150-200 100-300")}) {
             const auto words = sub::wordTimings(QStringLiteral("a bb ccc"), bad, 600'000);
             QCOMPARE(words.size(), 3);
             QCOMPARE(words[0].startUs, int64_t(0));
