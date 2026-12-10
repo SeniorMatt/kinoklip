@@ -224,6 +224,55 @@ private slots:
         QCOMPARE(v.clipCount(kA2), 1); // same index pairing
     }
 
+    /// The Clip Monitor's grips (GitHub issue 57): "parts" drops only the video or only the audio
+    /// of the marked range, with the usual track targeting, insert modifier and range.
+    void sourceRangeGripsDropOnePart()
+    {
+        const auto rangeMime = [](const QString& id, const char* parts) {
+            QJsonObject json;
+            json.insert(QStringLiteral("mediaId"), id);
+            json.insert(QStringLiteral("inUs"), 400'000.0); // frames 10..30
+            json.insert(QStringLiteral("outUs"), 1'200'000.0);
+            if (parts)
+                json.insert(QStringLiteral("parts"), QLatin1String(parts));
+            auto mime = std::make_unique<QMimeData>();
+            mime->setData(QLatin1String(mime::SourceRange),
+                QJsonDocument(json).toJson(QJsonDocument::Compact));
+            return mime;
+        };
+        {
+            View v; // video grip: V2 only, no audio clip
+            const auto mime = rangeMime(v.mediaId, "video");
+            QVERIFY(sendDrag(v.vp(), mime.get(), v.at(5, kV2)).drop);
+            QCOMPARE(v.clipCount(kV2), 1);
+            QCOMPARE(v.clipCount(kA1), 0);
+            QCOMPARE(v.clipCount(kA2), 0);
+            const ClipData& c = v.f.view().videoTracks[1].clips[0];
+            QCOMPARE(c.duration, int64_t(20));
+            QCOMPARE(c.start, int64_t(5));
+            QCOMPARE(c.sourceInUs, int64_t(400'000));
+        }
+        {
+            View v; // audio grip: A2 only, no video clip
+            const auto mime = rangeMime(v.mediaId, "audio");
+            QVERIFY(sendDrag(v.vp(), mime.get(), v.at(5, kA2)).drop);
+            QCOMPARE(v.clipCount(kA2), 1);
+            QCOMPARE(v.clipCount(kV1), 0);
+            QCOMPARE(v.clipCount(kV2), 0);
+            const ClipData& c = v.f.view().audioTracks[1].clips[0];
+            QCOMPARE(c.duration, int64_t(20));
+            QCOMPARE(c.start, int64_t(5));
+            QCOMPARE(c.sourceInUs, int64_t(400'000));
+        }
+        {
+            View v; // no "parts": both, as before
+            const auto mime = rangeMime(v.mediaId, nullptr);
+            QVERIFY(sendDrag(v.vp(), mime.get(), v.at(5, kV1)).drop);
+            QCOMPARE(v.clipCount(kV1), 1);
+            QCOMPARE(v.clipCount(kA1), 1);
+        }
+    }
+
     void emptySpaceAboveCreatesVideoTrack()
     {
         View v;

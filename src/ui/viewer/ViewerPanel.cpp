@@ -21,6 +21,7 @@
 #include "ui/common/PanelInfo.h"
 #include "ui/common/SchemeColors.h"
 #include "ui/common/TimecodeFormat.h"
+#include "ui/viewer/ClipWaveformView.h"
 #include "ui/viewer/ColorPickOverlay.h"
 #include "ui/viewer/DynamicZoomOverlay.h"
 #include "ui/viewer/GuideOverlay.h"
@@ -30,6 +31,7 @@
 #include "ui/viewer/PlaybackResolution.h"
 #include "ui/viewer/RecordOverlay.h"
 #include "ui/viewer/ScrubBar.h"
+#include "ui/viewer/SourceDragHandle.h"
 #include "ui/viewer/TransformOverlay.h"
 #include "ui/viewer/ViewerOverlaySettings.h"
 #include "ui/viewer/ViewerRuler.h"
@@ -50,6 +52,7 @@
 #include <QLabel>
 #include <QMimeData>
 #include <QPainter>
+#include <QSettings>
 #include <QTimer>
 #include <QToolButton>
 #include <QVBoxLayout>
@@ -263,6 +266,14 @@ ViewerPanel::ViewerPanel(Mode mode, AppContext& ctx, QWidget* parent)
     setupOfflineNotice();
     setupGuides(grid);
     setupNavigation();
+    if (m_mode == Mode::Source) {
+        // The Clip Monitor's waveform (GitHub issue 58): a child of the picture like the
+        // guides, below the other overlays, never taking the mouse.
+        m_waveform = new ClipWaveformView(m_surface->widget());
+        m_waveform->setGeometry(m_surface->widget()->rect());
+        m_waveform->lower();
+        m_waveform->hide();
+    }
 
     m_scrub = new ScrubBar(m_body);
     // While playing, scrubbing keeps playing from where the mouse leaves the playhead, like the
@@ -275,6 +286,8 @@ ViewerPanel::ViewerPanel(Mode mode, AppContext& ctx, QWidget* parent)
             m_boundTimeline->setPlayhead(frame);
         }
     });
+    if (m_waveform)
+        connect(m_scrub, &ScrubBar::viewChanged, m_waveform, &ClipWaveformView::setViewRange);
     layout->addWidget(m_scrub);
 
     m_transport = new QWidget(m_body);
@@ -425,6 +438,31 @@ ViewerPanel::ViewerPanel(Mode mode, AppContext& ctx, QWidget* parent)
         mark("mark.in", &SourcePlayer::markInAtPosition));
     addButton(bar, QStringLiteral("mark.out"), icon(QStringLiteral("mark_out")), tr("Mark Out"),
         mark("mark.out", &SourcePlayer::markOutAtPosition));
+    if (m_mode == Mode::Source) {
+        // Resolve's two drag grips at the right end of the Clip Monitor's transport row: the
+        // film strip drags only the video of the marked range, the waveform only the audio
+        // (GitHub issue 57). Shown by updateSourceAids() while the clip has that part.
+        bar->addSpacing(metrics::kSpaceM);
+        const auto makeHandle = [this, bar](const QString& name, const QString& iconName,
+                                    const QString& tip, SourcePart part) {
+            auto* handle = new SourceDragHandle;
+            handle->setObjectName(name);
+            handle->setIconSize(QSize(transportIconSize(), transportIconSize()));
+            handle->setIcon(icon(iconName));
+            handle->setToolTip(tip);
+            handle->hide();
+            connect(handle, &SourceDragHandle::dragRequested, this, [this, part] {
+                activate();
+                startSourceDrag(part);
+            });
+            bar->addWidget(handle);
+            return handle;
+        };
+        m_dragVideo = makeHandle(QStringLiteral("ViewerDragVideo"), QStringLiteral("film"),
+            tr("Drag the video of the marked range to the timeline"), SourcePart::Video);
+        m_dragAudio = makeHandle(QStringLiteral("ViewerDragAudio"), QStringLiteral("waveform"),
+            tr("Drag the audio of the marked range to the timeline"), SourcePart::Audio);
+    }
     m_rateLabel = new QLabel;
     m_rateLabel->setObjectName(QStringLiteral("ViewerRate"));
     m_rateLabel->setMinimumWidth(40);
@@ -595,6 +633,10 @@ void ViewerPanel::onTimelineChanged()
         m_multicamOverlay->refresh();
     m_scrub->setDuration(d.duration());
     m_scrub->setMarks(d.markIn, d.markOut);
+    if (m_waveform) {
+        m_waveform->setTimeline(d.duration(), d.fps);
+        m_waveform->setMarks(d.markIn, d.markOut);
+    }
     updateMarksLabel();
     updateTitle();
     onPositionChanged(m_engine ? m_engine->position() : m_boundTimeline->playhead());
@@ -628,6 +670,8 @@ void ViewerPanel::onPositionChanged(int64_t frame)
             m_bigTimecode->setText(m_timecode->text());
     }
     m_scrub->setPosition(frame);
+    if (m_waveform)
+        m_waveform->setPosition(frame);
     updateOfflineNotice();
 }
 
@@ -784,6 +828,7 @@ void ViewerPanel::setSourceMedia(const QString& mediaId)
     updateTitle();
     updateMarksLabel();
     updateGuideFrame();
+    updateSourceAids();
     Q_EMIT sourceMediaChanged(m_sourceMediaId);
 }
 
@@ -809,6 +854,7 @@ void ViewerPanel::setSourceContent(const MediaItem& item, TimelineData content)
     updateTitle();
     updateMarksLabel();
     updateGuideFrame();
+    updateSourceAids();
 }
 
 void ViewerPanel::setMulticamAllowed(bool allowed)
@@ -1054,6 +1100,8 @@ bool ViewerPanel::eventFilter(QObject* watched, QEvent* event)
     case QEvent::Resize:
         if (m_offlineNotice && m_offlineNotice->isVisible())
             m_offlineNotice->resize(m_surface->widget()->size());
+        if (m_waveform)
+            m_waveform->setGeometry(m_surface->widget()->rect());
         // First size: at once (the first picture must come at the right size). Later sizes:
         // coalesced, see kResizeSettleMs.
         if (m_outputSized && m_resizeSettle->interval() > 0)
@@ -1093,30 +1141,113 @@ bool ViewerPanel::eventFilter(QObject* watched, QEvent* event)
     return PanelFrame::eventFilter(watched, event);
 }
 
-void ViewerPanel::startSourceDrag()
+namespace {
+const char* const kWaveformOnVideoKey = "viewer/waveformOnVideo";
+} // namespace
+
+bool ViewerPanel::waveformOnVideo()
+{
+    return QSettings().value(QLatin1String(kWaveformOnVideoKey), false).toBool();
+}
+
+void ViewerPanel::setWaveformOnVideo(bool on)
+{
+    if (on == waveformOnVideo())
+        return;
+    QSettings().setValue(QLatin1String(kWaveformOnVideoKey), on);
+    for (ViewerPanel* viewer : registry())
+        viewer->updateSourceAids();
+}
+
+QMimeData* ViewerPanel::sourceMime(SourcePart part) const
 {
     const std::optional<SourceRange> range = sourceSelection();
-    if (!range || m_customContent) {
-        return; // a source tape range is not one media item
+    if (!range || m_customContent || m_multicam || !m_player)
+        return nullptr; // a source tape range is not one media item
+    const MediaItem& item = m_player->media();
+    if (part != SourcePart::Both) {
+        // The grips only exist for the parts the clip has (a still has no audio).
+        const bool has = part == SourcePart::Video ? item.info.hasVideo
+                                                   : item.info.hasAudio && !item.info.isStillImage;
+        if (!has || item.kind != MediaItemKind::File)
+            return nullptr;
     }
     // Payload contract: ui/common/DragMime.h (mime::SourceRange).
     QJsonObject json;
     json.insert(QStringLiteral("mediaId"), range->mediaId);
     json.insert(QStringLiteral("inUs"), double(range->inUs));
     json.insert(QStringLiteral("outUs"), double(range->outUs));
+    if (part != SourcePart::Both)
+        json.insert(QStringLiteral("parts"),
+            part == SourcePart::Video ? QStringLiteral("video") : QStringLiteral("audio"));
     auto* data = new QMimeData;
     data->setData(
         QLatin1String(mime::SourceRange), QJsonDocument(json).toJson(QJsonDocument::Compact));
+    return data;
+}
+
+SourceDragHandle* ViewerPanel::dragHandle(SourcePart part) const
+{
+    return part == SourcePart::Video ? m_dragVideo : part == SourcePart::Audio ? m_dragAudio : nullptr;
+}
+
+void ViewerPanel::updateSourceAids()
+{
+    if (m_mode != Mode::Source)
+        return;
+    const bool loaded = m_player && m_player->hasMedia() && !m_customContent && !m_multicam;
+    const MediaItem* item = loaded ? &m_player->media() : nullptr;
+    const bool file = item && item->kind == MediaItemKind::File;
+    const bool video = file && item->info.hasVideo;
+    const bool audio = file && item->info.hasAudio && !item->info.isStillImage;
+    if (m_dragVideo)
+        m_dragVideo->setVisible(video);
+    if (m_dragAudio)
+        m_dragAudio->setVisible(audio);
+    if (!m_waveform)
+        return;
+    // Audio-only clips show their waveform across the viewer; clips with a picture only when
+    // the option is on (translucent over the picture).
+    const bool show = audio && (!video || waveformOnVideo());
+    if (show) {
+        QVector<int> channels;
+        for (const media::AudioStreamInfo& s : item->info.audioStreams)
+            channels.append(s.channels);
+        if (channels.isEmpty())
+            channels.append(item->info.audioChannels);
+        m_waveform->setSource(item->path, channels);
+        m_waveform->setOverlay(video);
+        if (m_boundTimeline) {
+            m_waveform->setTimeline(m_boundTimeline->data().duration(), m_boundTimeline->data().fps);
+            m_waveform->setMarks(m_boundTimeline->data().markIn, m_boundTimeline->data().markOut);
+        }
+        m_waveform->setViewRange(m_scrub->viewFirst(), m_scrub->viewFrames());
+    } else {
+        m_waveform->setSource(QString(), {});
+    }
+    m_waveform->setVisible(show);
+}
+
+void ViewerPanel::startSourceDrag(SourcePart part)
+{
+    QMimeData* data = sourceMime(part);
+    if (!data)
+        return;
     auto* drag = new QDrag(this);
     drag->setMimeData(data);
-    // The drag shows the picture, not the guides drawn over it (spec 41.12).
-    const bool suppressed = GuideOverlay::isSuppressed();
-    GuideOverlay::setSuppressed(true);
-    const QPixmap picture = m_surface->widget()->grab(
-        m_surface->pictureRect().intersected(m_surface->widget()->rect()));
-    GuideOverlay::setSuppressed(suppressed);
-    if (!picture.isNull()) {
-        drag->setPixmap(picture.scaledToWidth(kDragPixmapWidth, Qt::SmoothTransformation));
+    if (part == SourcePart::Audio) {
+        // Audio only: the picture would be misleading, show the grip's icon.
+        drag->setPixmap(m_dragAudio->icon().pixmap(QSize(32, 32)));
+    } else {
+        // The drag shows the picture, not the guides drawn over it (spec 41.12).
+        const bool suppressed = GuideOverlay::isSuppressed();
+        GuideOverlay::setSuppressed(true);
+        const QPixmap picture = m_surface->widget()->grab(
+            m_surface->pictureRect().intersected(m_surface->widget()->rect()));
+        GuideOverlay::setSuppressed(suppressed);
+        if (!picture.isNull()) {
+            drag->setPixmap(picture.scaledToWidth(kDragPixmapWidth, Qt::SmoothTransformation));
+        }
     }
     execCopyDrag(drag, "source viewer");
 }

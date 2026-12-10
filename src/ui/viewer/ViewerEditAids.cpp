@@ -109,6 +109,15 @@ QMenu* ViewerPanel::buildContextMenu(QWidget* parent)
     for (const char* id : {"view.show_rulers", "view.grid_show"})
         if (m_ctx.actions->contains(QLatin1String(id)))
             menu->addAction(m_ctx.actions->action(QLatin1String(id)));
+    if (m_mode == Mode::Source) {
+        // Resolve's "show audio waveform" option of the source viewer (GitHub issue 58): off by
+        // default; audio-only clips always show theirs.
+        QAction* waveform = menu->addAction(tr("Show Audio Waveform on Video Clips"));
+        waveform->setObjectName(QStringLiteral("ViewerShowWaveform"));
+        waveform->setCheckable(true);
+        waveform->setChecked(waveformOnVideo());
+        connect(waveform, &QAction::toggled, waveform, [](bool on) { setWaveformOnVideo(on); });
+    }
     const std::pair<const char*, QString> subs[]
         = {{"view.guides", tr("Guides")}, {"view.safe_area", tr("Safe Area")}};
     for (const auto& [category, title] : subs) {

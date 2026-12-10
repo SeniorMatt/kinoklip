@@ -20,6 +20,7 @@ class QGridLayout;
 class QKeyEvent;
 class QHBoxLayout;
 class QLabel;
+class QMimeData;
 class QMenu;
 class QMouseEvent;
 class QTimer;
@@ -41,6 +42,8 @@ class EditOverlay;
 class TrimTwoUpView;
 struct TrimPreview;
 class ScrubBar;
+class ClipWaveformView;
+class SourceDragHandle;
 class Timeline;
 class ViewerSurface;
 
@@ -202,6 +205,25 @@ public:
     [[nodiscard]] ViewerRuler* leftRuler() const { return m_rulerLeft; }
     /// Timeline mode: the eyedropper overlay (null in Source mode).
     [[nodiscard]] ColorPickOverlay* colorPickOverlay() const { return m_colorPickOverlay; }
+    /// What a Clip Monitor drag carries (GitHub issue 57): everything (the picture), or only the
+    /// video / only the audio of the marked range (the two grips under the viewer).
+    enum class SourcePart {
+        Both,
+        Video,
+        Audio
+    };
+    /// Source mode: the mime::SourceRange payload of the marked range for @p part; the caller
+    /// owns it. nullptr without a draggable clip (nothing loaded, a source tape, multicam) or
+    /// when the clip has no such part (no audio for Audio).
+    [[nodiscard]] QMimeData* sourceMime(SourcePart part) const;
+    /// Source mode: the grip for Video or Audio (hidden while the clip has no such part).
+    [[nodiscard]] SourceDragHandle* dragHandle(SourcePart part) const;
+    /// Source mode: the waveform layer over the picture (shown for audio-only clips, and for
+    /// clips with video when waveformOnVideo() is on).
+    [[nodiscard]] ClipWaveformView* waveformView() const { return m_waveform; }
+    /// Option "Show Audio Waveform on Video Clips" (viewer menu; off by default, per user).
+    [[nodiscard]] static bool waveformOnVideo();
+    static void setWaveformOnVideo(bool on);
     /// The viewer's context menu (right-click on the picture): play, marks, markers, match
     /// frame and the viewer modes, all registry commands. Owned by @p parent.
     [[nodiscard]] QMenu* buildContextMenu(QWidget* parent);
@@ -301,7 +323,9 @@ private:
     void updateTitle();
     void updateMarksLabel();
     void fitMarksLabel();
-    void startSourceDrag();
+    void startSourceDrag(SourcePart part = SourcePart::Both);
+    /// Source mode: shows or hides the drag grips and the waveform for the loaded clip.
+    void updateSourceAids();
     bool handleSourceKey(const QString& actionId);
     [[nodiscard]] QString matchSourceKey(const QKeyEvent* key) const;
     [[nodiscard]] Timeline* boundTimeline() const { return m_boundTimeline; }
@@ -377,6 +401,9 @@ private:
     MulticamShown m_mc;
     QWidget* m_body = nullptr;
     ScrubBar* m_scrub = nullptr;
+    ClipWaveformView* m_waveform = nullptr; ///< Source mode, over the picture
+    SourceDragHandle* m_dragVideo = nullptr; ///< Source mode, in the transport row
+    SourceDragHandle* m_dragAudio = nullptr;
     bool m_toolRowMerged = false;
     int m_toolRowTitleHeight = 0;
     bool m_cutLook = false; ///< setCutPageLook()

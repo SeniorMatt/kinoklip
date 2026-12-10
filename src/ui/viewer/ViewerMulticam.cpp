@@ -146,6 +146,7 @@ void ViewerPanel::setMulticamMode(bool on)
         leaveMulticamContent();
     }
     updateTitle();
+    updateSourceAids();
 }
 
 void ViewerPanel::setMulticamColumns(int columns)

@@ -22,7 +22,9 @@ Owned by the playback agent. Widgets on top of `src/playback` (engine, source pl
 | `ViewerNavigation.cpp` | ViewerPanel part: zoom and pan (spec 41.19 - 41.25): mouse wheel zooms about the cursor (12.5 % a notch, 10 % - 1600 %), middle drag or Space + left drag pans, Shift+Z with focus in the viewer / header Fit / middle double-click fit; the header shows a custom percentage; an application event filter (`ViewerNavigationFilter`) sees the input before the overlays over the picture. Zoom maths (`panForZoomAbout()`, `clampPan()`) are in `ViewerPicture` |
 | `ViewerOffline.cpp` | ViewerPanel part: the "Media Offline" notice when the clip shown has no file (`MediaPool::isOffline()`, spec 24.8) |
 | `TrimTwoUpView.h` | Timeline mode: the two-up trim view (spec 8.15, 8.19): exact source frames from `MediaCache::frame()` (default), or with Preferences > Editing "Trim view shows effects and transforms" each clip alone rendered by the program compositor (`setProgramSource()`, `Pictures::Program`, GPU only); one request in flight per side; `ViewerPanel::setTrimPreview()` |
-| `ScrubBar.h` | jog/scrub strip: duration, in/out band with brackets, playhead; drag to scrub, wheel = one frame |
+| `ScrubBar.h` | jog/scrub strip: duration, in/out band with brackets, playhead; drag to scrub, wheel = one frame, Ctrl+wheel zoom, Shift+wheel pan, double click = whole clip (spec 255.6) |
+| `ClipWaveformView.h` | Source viewer: waveform lanes of the loaded clip over the picture (audio-only clips, or the option for video clips), with playhead and marks, following the scrub bar's zoom (spec 255.4) |
+| `SourceDragHandle.h` | the film-strip / waveform grips of the Clip Monitor's transport row: drag only the video or only the audio of the marked range (spec 255.1) |
 | `RecordOverlay.h` | the voice-over count-in numbers and the REC mark over the picture (a child of the surface; passes mouse events through) |
 | `ViewerTransport.h` | routes the playback-owned global actions to the **active** viewer, J/K/L hold detection, full-screen viewer |
 

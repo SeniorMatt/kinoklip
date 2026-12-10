@@ -14,7 +14,8 @@ namespace kk {
 /// Draws the whole duration as a track, the marked in/out range as a tinted band with
 /// brackets at its ends, and the playhead as a vertical line with a small head. Pressing and
 /// dragging emits scrubbed() with the frame under the pointer (the engine coalesces renders, so
-/// emitting on every mouse move is fine); the wheel steps one frame per notch.
+/// emitting on every mouse move is fine); the wheel steps one frame per notch. Ctrl+wheel zooms
+/// around the pointer, Shift+wheel moves the zoomed part, a double click shows the whole clip.
 ///
 /// Thread-safety: GUI thread only.
 class ScrubBar : public QWidget
@@ -33,6 +34,13 @@ public:
     void setMarks(int64_t in, int64_t out);
     [[nodiscard]] int64_t markIn() const { return m_in; }
     [[nodiscard]] int64_t markOut() const { return m_out; }
+    /// Zoom: the bar shows frames [first, first + frames) of the duration (frames <= 0 or at
+    /// least the duration = the whole clip). The Clip Monitor's waveform follows it.
+    void setViewRange(int64_t first, int64_t frames);
+    /// First frame shown / number of frames shown (the whole duration when not zoomed).
+    [[nodiscard]] int64_t viewFirst() const { return m_viewFirst; }
+    [[nodiscard]] int64_t viewFrames() const { return m_viewFrames > 0 ? m_viewFrames : m_duration; }
+    [[nodiscard]] bool isZoomed() const { return m_viewFrames > 0 && m_viewFrames < m_duration; }
     /// Frame at widget x coordinate @p x (clamped to [0, duration - 1]).
     [[nodiscard]] int64_t frameAt(int x) const;
     /// Widget x coordinate of the left edge of @p frame.
@@ -46,6 +54,8 @@ Q_SIGNALS:
     /// Scrubbing started / ended (mouse press / release).
     void scrubStarted();
     void scrubFinished();
+    /// The zoom or the part shown changed (setViewRange(), Ctrl+wheel, Shift+wheel).
+    void viewChanged(int64_t first, int64_t frames);
 
 protected:
     void paintEvent(QPaintEvent* event) override;
@@ -53,6 +63,7 @@ protected:
     void mouseMoveEvent(QMouseEvent* event) override;
     void mouseReleaseEvent(QMouseEvent* event) override;
     void wheelEvent(QWheelEvent* event) override;
+    void mouseDoubleClickEvent(QMouseEvent* event) override;
 
 private:
     [[nodiscard]] QRect trackRect() const;
@@ -61,6 +72,9 @@ private:
     int64_t m_position = 0;
     int64_t m_in = -1;
     int64_t m_out = -1;
+    void keepPlayheadInView();
+    int64_t m_viewFirst = 0;
+    int64_t m_viewFrames = 0; ///< 0 = the whole duration
     bool m_dragging = false;
 };
 

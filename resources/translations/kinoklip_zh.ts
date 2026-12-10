@@ -38089,6 +38089,18 @@ Open a multicam clip from the media pool or move the playhead over one.</source>
         <source>Audio only</source>
         <translation>仅音频</translation>
     </message>
+    <message>
+        <source>Drag the video of the marked range to the timeline</source>
+        <translation>仅将标记范围的视频拖到时间线</translation>
+    </message>
+    <message>
+        <source>Drag the audio of the marked range to the timeline</source>
+        <translation>仅将标记范围的音频拖到时间线</translation>
+    </message>
+    <message>
+        <source>Show Audio Waveform on Video Clips</source>
+        <translation>在视频片段上显示音频波形</translation>
+    </message>
 </context>
 <context>
     <name>kk::ViewerRegion</name>
