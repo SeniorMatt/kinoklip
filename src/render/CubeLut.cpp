@@ -62,8 +62,13 @@ namespace {
 /// The text of a .cube file as UTF-8 without a byte order mark: camera and grading tools on
 /// Windows write UTF-8 with a BOM or UTF-16, and a BOM in front of the first keyword used to
 /// make the whole file unreadable.
-QByteArray plainText(const QByteArray& bytes)
+QByteArray plainText(const QByteArray& rawBytes)
 {
+    // Some Windows tools end the file with a Ctrl-Z mark or pad it with NUL bytes.
+    QByteArray bytes = rawBytes;
+    const bool wide = bytes.size() >= 2 && (uchar(bytes[0]) == 0xFF || uchar(bytes[0]) == 0xFE);
+    while (!wide && !bytes.isEmpty() && (bytes.back() == '\x1a' || bytes.back() == '\0'))
+        bytes.chop(1);
     if (bytes.startsWith("\xEF\xBB\xBF"))
         return bytes.mid(3);
     if (bytes.size() >= 2 && ((uchar(bytes[0]) == 0xFF && uchar(bytes[1]) == 0xFE)
@@ -135,6 +140,13 @@ bool CubeLut::parse(const QByteArray& rawText, QString* error)
                     return fail(tr("line %1: unsupported table size").arg(lineNumber));
                 (is3d ? m_size3d : m_size1d) = n;
                 (is3d ? expected3 : expected1) = is3d ? qsizetype(n) * n * n : n;
+            } else if (key == "LUT_1D_INPUT_RANGE" || key == "LUT_3D_INPUT_RANGE") {
+                // The Adobe spelling of the domain: "min max" for all channels.
+                float v[2];
+                if (parseFloats(rest, v, 2) != 2)
+                    return fail(tr("line %1: malformed input range").arg(lineNumber));
+                std::fill(m_min, m_min + 3, v[0]);
+                std::fill(m_max, m_max + 3, v[1]);
             } else if (key == "DOMAIN_MIN" || key == "DOMAIN_MAX") {
                 float* target = key == "DOMAIN_MIN" ? m_min : m_max;
                 float v[3];
