@@ -2,6 +2,7 @@
 // The built-in v0.1 catalogue: clip property groups, video effects, transitions, generators.
 // To add an effect: append a descriptor here, then implement it in src/render keyed by its id.
 #include "core/AudioTransitions.h"
+#include "core/CaptionAnimation.h"
 #include "core/DynamicZoom.h"
 #include "core/EffectBuilders.h"
 #include "core/EffectRegistry.h"
@@ -311,6 +312,26 @@ void EffectRegistry::registerBuiltins()
             fixedNumber(number(
                 st::MarginH, tr("Horizontal Margin"), 0, 50, st::kDefaultMarginH, 0.5, kPercent)),
             fixedNumber(number(keys::LineSpacing, tr("Line Spacing"), 50, 300, 100, 1, kPercent))},
+        QStringLiteral("title")));
+    add(descriptor(st::AnimGroup, tr("Animation"), C::ClipProperties,
+        tr("Animated caption style: highlights, pops and fills that follow the words"),
+        {choice(st::AnimStyle, tr("Style"), st::captionAnimIds(),
+             {tr("None"), tr("Word Highlight"), tr("Word by Word"), tr("Pop In"), tr("Typewriter"),
+                 tr("Bounce"), tr("Fade Up"), tr("Karaoke Fill")},
+             QStringLiteral("none")),
+            color(st::AnimColor, tr("Highlight Color"), st::kDefaultHighlight),
+            boolean(st::AnimBox, tr("Highlight Box"), false),
+            fixedNumber(number(st::AnimScale, tr("Scale Amount"), 50, 300, st::kDefaultAnimScale, 1,
+                kPercent)),
+            choice(st::AnimEase, tr("Timing Ease"),
+                {QStringLiteral("linear"), QStringLiteral("easeIn"), QStringLiteral("easeOut"),
+                    QStringLiteral("easeInOut")},
+                {tr("Linear"), tr("Ease In"), tr("Ease Out"), tr("Ease In Out")},
+                QStringLiteral("easeOut")),
+            fixedNumber(number(st::WordsPerLine, tr("Words per Line"), 0, 30,
+                st::kDefaultWordsPerLine, 1, QString())),
+            fixedNumber(number(st::MaxLines, tr("Max Lines"), 1, 6, st::kDefaultMaxLines, 1,
+                QString()))},
         QStringLiteral("title")));
 
     // ---- Effects (library section "Effects") ----

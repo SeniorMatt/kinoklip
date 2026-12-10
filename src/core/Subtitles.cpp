@@ -2,6 +2,7 @@
 // Subtitles — SRT / WebVTT reader and writer, caption style defaults, cue <-> clip conversion.
 #include "core/Subtitles.h"
 
+#include "core/CaptionAnimation.h"
 #include "core/ParamKeys.h"
 #include "media/MediaSource.h"
 #include "pack/EmbeddedMedia.h"
@@ -451,7 +452,15 @@ QVector<SubtitleCue> cuesFromTrack(
         const QString text = captionText(c).trimmed();
         if (text.isEmpty())
             continue;
-        cues.append({framesToUs(s - rangeStart, fps), framesToUs(e - rangeStart, fps), text});
+        SubtitleCue cue {framesToUs(s - rangeStart, fps), framesToUs(e - rangeStart, fps), text, {}};
+        // The karaoke text is timed from the caption's start: a caption cut at the start of the
+        // range has no word times that fit.
+        if (s == c.start) {
+            const QColor base = styleStatic(c, &track, keys::Color).value<QColor>();
+            cue.assText = assKaraokeText(c, &track, text, framesToUs(e - s, fps),
+                base.isValid() ? base : QColor(Qt::white));
+        }
+        cues.append(cue);
     }
     return cues;
 }

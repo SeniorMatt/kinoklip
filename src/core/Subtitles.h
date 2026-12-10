@@ -20,6 +20,10 @@ struct SubtitleCue
     int64_t startUs = 0;
     int64_t endUs = 0;
     QString text;
+    /// ASS dialogue text with karaoke tags when the caption has an animated style that has
+    /// them (Karaoke Fill, Word Highlight); empty otherwise. Only the "ass" subtitle stream
+    /// uses it: SRT, WebVTT and the other embedded formats stay plain.
+    QString assText;
 
     friend bool operator==(const SubtitleCue&, const SubtitleCue&) = default;
 };

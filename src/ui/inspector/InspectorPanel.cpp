@@ -14,6 +14,7 @@
 #include "core/Project.h"
 #include "core/Retime.h"
 #include "core/SelectionModel.h"
+#include "core/CaptionAnimation.h"
 #include "core/Subtitles.h"
 #include "core/Timeline.h"
 #include "core/TitleLayers.h"
@@ -1146,6 +1147,11 @@ void InspectorPanel::buildCaptionsTab(const ClipData& c)
         EffectDescriptor own = *style;
         own.name = tr("Caption Style");
         addDescriptorGroup(TitleTab, own, ParamScope::Title, m_clipId);
+        if (const EffectDescriptor* anim = registry.find(subtitles::AnimGroup)) {
+            EffectDescriptor ownAnim = *anim;
+            ownAnim.name = tr("Caption Animation");
+            addDescriptorGroup(TitleTab, ownAnim, ParamScope::Title, m_clipId);
+        }
     }
     const auto loc = editops::findClip(m_ctx.project->timeline()->data(), m_clipId);
     if (!loc)
@@ -1154,6 +1160,11 @@ void InspectorPanel::buildCaptionsTab(const ClipData& c)
     EffectDescriptor trackStyle = *style;
     trackStyle.name = tr("Track Style (%1)").arg(trackDisplayName(*track, loc->track.index));
     addDescriptorGroup(TitleTab, trackStyle, ParamScope::Title, trackStyleClipId(track->id));
+    if (const EffectDescriptor* anim = registry.find(subtitles::AnimGroup)) {
+        EffectDescriptor trackAnim = *anim;
+        trackAnim.name = tr("Track Animation (%1)").arg(trackDisplayName(*track, loc->track.index));
+        addDescriptorGroup(TitleTab, trackAnim, ParamScope::Title, trackStyleClipId(track->id));
+    }
 }
 
 void InspectorPanel::buildEffectsTab(const ClipData& c)

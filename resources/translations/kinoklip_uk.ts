@@ -6665,6 +6665,82 @@ Thank you for watching</source>
         <source>perceptual quantizer, narrow range code values</source>
         <translation>perceptual quantizer, кодові значення вузького діапазону</translation>
     </message>
+    <message>
+        <source>Animated caption style: highlights, pops and fills that follow the words</source>
+        <translation>Анімований стиль субтитрів: підсвічування, поява та заливка, що йдуть за словами</translation>
+    </message>
+    <message>
+        <source>Animation</source>
+        <translation>Анімація</translation>
+    </message>
+    <message>
+        <source>Bounce</source>
+        <translation>Підстрибування</translation>
+    </message>
+    <message>
+        <source>Ease In</source>
+        <translation>Плавний початок</translation>
+    </message>
+    <message>
+        <source>Ease In Out</source>
+        <translation>Плавний початок і кінець</translation>
+    </message>
+    <message>
+        <source>Ease Out</source>
+        <translation>Плавне завершення</translation>
+    </message>
+    <message>
+        <source>Fade Up</source>
+        <translation>Поява знизу</translation>
+    </message>
+    <message>
+        <source>Highlight Box</source>
+        <translation>Рамка підсвічування</translation>
+    </message>
+    <message>
+        <source>Highlight Color</source>
+        <translation>Колір підсвічування</translation>
+    </message>
+    <message>
+        <source>Karaoke Fill</source>
+        <translation>Караоке-заливка</translation>
+    </message>
+    <message>
+        <source>Linear</source>
+        <translation>Лінійно</translation>
+    </message>
+    <message>
+        <source>Max Lines</source>
+        <translation>Макс. рядків</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Немає</translation>
+    </message>
+    <message>
+        <source>Pop In</source>
+        <translation>Виринання</translation>
+    </message>
+    <message>
+        <source>Scale Amount</source>
+        <translation>Величина масштабу</translation>
+    </message>
+    <message>
+        <source>Timing Ease</source>
+        <translation>Плавність часу</translation>
+    </message>
+    <message>
+        <source>Word Highlight</source>
+        <translation>Підсвічування слова</translation>
+    </message>
+    <message>
+        <source>Word by Word</source>
+        <translation>По слову</translation>
+    </message>
+    <message>
+        <source>Words per Line</source>
+        <translation>Слів у рядку</translation>
+    </message>
 </context>
 <context>
     <name>kk::BuiltinTransitions</name>
@@ -19677,6 +19753,74 @@ Thank you for watching</source>
         <source>Link Scale</source>
         <translation>Зв&apos;язати масштаб</translation>
     </message>
+    <message>
+        <source>Animation</source>
+        <translation>Анімація</translation>
+    </message>
+    <message>
+        <source>Animated caption style: highlights, pops and fills that follow the words</source>
+        <translation>Анімований стиль субтитрів: підсвічування, поява та заливка, що йдуть за словами</translation>
+    </message>
+    <message>
+        <source>Word Highlight</source>
+        <translation>Підсвічування слова</translation>
+    </message>
+    <message>
+        <source>Word by Word</source>
+        <translation>По слову</translation>
+    </message>
+    <message>
+        <source>Pop In</source>
+        <translation>Виринання</translation>
+    </message>
+    <message>
+        <source>Bounce</source>
+        <translation>Підстрибування</translation>
+    </message>
+    <message>
+        <source>Fade Up</source>
+        <translation>Поява знизу</translation>
+    </message>
+    <message>
+        <source>Karaoke Fill</source>
+        <translation>Караоке-заливка</translation>
+    </message>
+    <message>
+        <source>Highlight Color</source>
+        <translation>Колір підсвічування</translation>
+    </message>
+    <message>
+        <source>Highlight Box</source>
+        <translation>Рамка підсвічування</translation>
+    </message>
+    <message>
+        <source>Scale Amount</source>
+        <translation>Величина масштабу</translation>
+    </message>
+    <message>
+        <source>Timing Ease</source>
+        <translation>Плавність часу</translation>
+    </message>
+    <message>
+        <source>Ease In</source>
+        <translation>Плавний початок</translation>
+    </message>
+    <message>
+        <source>Ease Out</source>
+        <translation>Плавне завершення</translation>
+    </message>
+    <message>
+        <source>Ease In Out</source>
+        <translation>Плавний початок і кінець</translation>
+    </message>
+    <message>
+        <source>Words per Line</source>
+        <translation>Слів у рядку</translation>
+    </message>
+    <message>
+        <source>Max Lines</source>
+        <translation>Макс. рядків</translation>
+    </message>
 </context>
 <context>
     <name>kk::EffectsLibraryPanel</name>
@@ -21797,6 +21941,14 @@ Drag one from the Effects library onto the clip, or add one here.</source>
     <message>
         <source>Masks</source>
         <translation>Маски</translation>
+    </message>
+    <message>
+        <source>Caption Animation</source>
+        <translation>Анімація субтитра</translation>
+    </message>
+    <message>
+        <source>Track Animation (%1)</source>
+        <translation>Анімація доріжки (%1)</translation>
     </message>
 </context>
 <context>

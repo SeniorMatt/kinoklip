@@ -6649,6 +6649,82 @@ Thank you for watching</source>
         <source>perceptual quantizer, narrow range code values</source>
         <translation>感知量化器，窄范围码值</translation>
     </message>
+    <message>
+        <source>Animated caption style: highlights, pops and fills that follow the words</source>
+        <translation>动画字幕样式：跟随单词的高亮、弹出和填充</translation>
+    </message>
+    <message>
+        <source>Animation</source>
+        <translation>动画</translation>
+    </message>
+    <message>
+        <source>Bounce</source>
+        <translation>弹跳</translation>
+    </message>
+    <message>
+        <source>Ease In</source>
+        <translation>缓入</translation>
+    </message>
+    <message>
+        <source>Ease In Out</source>
+        <translation>缓入缓出</translation>
+    </message>
+    <message>
+        <source>Ease Out</source>
+        <translation>缓出</translation>
+    </message>
+    <message>
+        <source>Fade Up</source>
+        <translation>淡入上升</translation>
+    </message>
+    <message>
+        <source>Highlight Box</source>
+        <translation>高亮框</translation>
+    </message>
+    <message>
+        <source>Highlight Color</source>
+        <translation>高亮颜色</translation>
+    </message>
+    <message>
+        <source>Karaoke Fill</source>
+        <translation>卡拉OK填充</translation>
+    </message>
+    <message>
+        <source>Linear</source>
+        <translation>线性</translation>
+    </message>
+    <message>
+        <source>Max Lines</source>
+        <translation>最大行数</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>无</translation>
+    </message>
+    <message>
+        <source>Pop In</source>
+        <translation>弹出</translation>
+    </message>
+    <message>
+        <source>Scale Amount</source>
+        <translation>缩放量</translation>
+    </message>
+    <message>
+        <source>Timing Ease</source>
+        <translation>时间缓动</translation>
+    </message>
+    <message>
+        <source>Word Highlight</source>
+        <translation>单词高亮</translation>
+    </message>
+    <message>
+        <source>Word by Word</source>
+        <translation>逐词显示</translation>
+    </message>
+    <message>
+        <source>Words per Line</source>
+        <translation>每行单词数</translation>
+    </message>
 </context>
 <context>
     <name>kk::BuiltinTransitions</name>
@@ -19651,6 +19727,74 @@ Thank you for watching</source>
         <source>Link Scale</source>
         <translation>关联缩放</translation>
     </message>
+    <message>
+        <source>Animation</source>
+        <translation>动画</translation>
+    </message>
+    <message>
+        <source>Animated caption style: highlights, pops and fills that follow the words</source>
+        <translation>动画字幕样式：跟随单词的高亮、弹出和填充</translation>
+    </message>
+    <message>
+        <source>Word Highlight</source>
+        <translation>单词高亮</translation>
+    </message>
+    <message>
+        <source>Word by Word</source>
+        <translation>逐词显示</translation>
+    </message>
+    <message>
+        <source>Pop In</source>
+        <translation>弹出</translation>
+    </message>
+    <message>
+        <source>Bounce</source>
+        <translation>弹跳</translation>
+    </message>
+    <message>
+        <source>Fade Up</source>
+        <translation>淡入上升</translation>
+    </message>
+    <message>
+        <source>Karaoke Fill</source>
+        <translation>卡拉OK填充</translation>
+    </message>
+    <message>
+        <source>Highlight Color</source>
+        <translation>高亮颜色</translation>
+    </message>
+    <message>
+        <source>Highlight Box</source>
+        <translation>高亮框</translation>
+    </message>
+    <message>
+        <source>Scale Amount</source>
+        <translation>缩放量</translation>
+    </message>
+    <message>
+        <source>Timing Ease</source>
+        <translation>时间缓动</translation>
+    </message>
+    <message>
+        <source>Ease In</source>
+        <translation>缓入</translation>
+    </message>
+    <message>
+        <source>Ease Out</source>
+        <translation>缓出</translation>
+    </message>
+    <message>
+        <source>Ease In Out</source>
+        <translation>缓入缓出</translation>
+    </message>
+    <message>
+        <source>Words per Line</source>
+        <translation>每行单词数</translation>
+    </message>
+    <message>
+        <source>Max Lines</source>
+        <translation>最大行数</translation>
+    </message>
 </context>
 <context>
     <name>kk::EffectsLibraryPanel</name>
@@ -21769,6 +21913,14 @@ Drag one from the Effects library onto the clip, or add one here.</source>
     <message>
         <source>Masks</source>
         <translation>遮罩</translation>
+    </message>
+    <message>
+        <source>Caption Animation</source>
+        <translation>字幕动画</translation>
+    </message>
+    <message>
+        <source>Track Animation (%1)</source>
+        <translation>轨道动画 (%1)</translation>
     </message>
 </context>
 <context>

@@ -819,13 +819,15 @@ private:
             if (!caption)
                 continue;
             CaptionPlacement placement;
-            const TitleStyle style = resolveCaptionStyle(
-                *caption, &track, caption->localFrame(frame), image.size(), scale, &placement);
-            const TitleImage text = renderTitle(style);
+            const CaptionFrame look = resolveCaptionFrame(*caption, &track,
+                caption->localFrame(frame), tl.fps, image.size(), scale, &placement);
+            const TitleImage text = renderTitle(look.style);
             if (text.image.isNull())
                 continue;
-            painter.drawImage(text.rect.translated(
-                                  captionOffset(text.rect, image.size(), style.align, placement)),
+            // An animated caption moves around the place its plain block would take.
+            const QRectF at = look.style == look.rest ? text.rect : renderTitle(look.rest).rect;
+            painter.drawImage(
+                text.rect.translated(captionOffset(at, image.size(), look.style.align, placement)),
                 text.image);
         }
     }

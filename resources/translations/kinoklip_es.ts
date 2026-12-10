@@ -6657,6 +6657,82 @@ Gracias por ver</translation>
         <source>perceptual quantizer, narrow range code values</source>
         <translation>perceptual quantizer, valores de código de rango estrecho</translation>
     </message>
+    <message>
+        <source>Animated caption style: highlights, pops and fills that follow the words</source>
+        <translation>Estilo de subtítulo animado: resaltados, apariciones y rellenos que siguen las palabras</translation>
+    </message>
+    <message>
+        <source>Animation</source>
+        <translation>Animación</translation>
+    </message>
+    <message>
+        <source>Bounce</source>
+        <translation>Rebote</translation>
+    </message>
+    <message>
+        <source>Ease In</source>
+        <translation>Entrada suave</translation>
+    </message>
+    <message>
+        <source>Ease In Out</source>
+        <translation>Entrada y salida suaves</translation>
+    </message>
+    <message>
+        <source>Ease Out</source>
+        <translation>Salida suave</translation>
+    </message>
+    <message>
+        <source>Fade Up</source>
+        <translation>Aparecer subiendo</translation>
+    </message>
+    <message>
+        <source>Highlight Box</source>
+        <translation>Recuadro de resaltado</translation>
+    </message>
+    <message>
+        <source>Highlight Color</source>
+        <translation>Color de resaltado</translation>
+    </message>
+    <message>
+        <source>Karaoke Fill</source>
+        <translation>Relleno de karaoke</translation>
+    </message>
+    <message>
+        <source>Linear</source>
+        <translation>Lineal</translation>
+    </message>
+    <message>
+        <source>Max Lines</source>
+        <translation>Líneas máximas</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Ninguno</translation>
+    </message>
+    <message>
+        <source>Pop In</source>
+        <translation>Aparición con rebote</translation>
+    </message>
+    <message>
+        <source>Scale Amount</source>
+        <translation>Cantidad de escala</translation>
+    </message>
+    <message>
+        <source>Timing Ease</source>
+        <translation>Suavizado de tiempo</translation>
+    </message>
+    <message>
+        <source>Word Highlight</source>
+        <translation>Resaltar palabra</translation>
+    </message>
+    <message>
+        <source>Word by Word</source>
+        <translation>Palabra por palabra</translation>
+    </message>
+    <message>
+        <source>Words per Line</source>
+        <translation>Palabras por línea</translation>
+    </message>
 </context>
 <context>
     <name>kk::BuiltinTransitions</name>
@@ -19664,6 +19740,74 @@ Gracias por ver</translation>
         <source>Link Scale</source>
         <translation>Vincular escala</translation>
     </message>
+    <message>
+        <source>Animation</source>
+        <translation>Animación</translation>
+    </message>
+    <message>
+        <source>Animated caption style: highlights, pops and fills that follow the words</source>
+        <translation>Estilo de subtítulo animado: resaltados, apariciones y rellenos que siguen las palabras</translation>
+    </message>
+    <message>
+        <source>Word Highlight</source>
+        <translation>Resaltar palabra</translation>
+    </message>
+    <message>
+        <source>Word by Word</source>
+        <translation>Palabra por palabra</translation>
+    </message>
+    <message>
+        <source>Pop In</source>
+        <translation>Aparición con rebote</translation>
+    </message>
+    <message>
+        <source>Bounce</source>
+        <translation>Rebote</translation>
+    </message>
+    <message>
+        <source>Fade Up</source>
+        <translation>Aparecer subiendo</translation>
+    </message>
+    <message>
+        <source>Karaoke Fill</source>
+        <translation>Relleno de karaoke</translation>
+    </message>
+    <message>
+        <source>Highlight Color</source>
+        <translation>Color de resaltado</translation>
+    </message>
+    <message>
+        <source>Highlight Box</source>
+        <translation>Recuadro de resaltado</translation>
+    </message>
+    <message>
+        <source>Scale Amount</source>
+        <translation>Cantidad de escala</translation>
+    </message>
+    <message>
+        <source>Timing Ease</source>
+        <translation>Suavizado de tiempo</translation>
+    </message>
+    <message>
+        <source>Ease In</source>
+        <translation>Entrada suave</translation>
+    </message>
+    <message>
+        <source>Ease Out</source>
+        <translation>Salida suave</translation>
+    </message>
+    <message>
+        <source>Ease In Out</source>
+        <translation>Entrada y salida suaves</translation>
+    </message>
+    <message>
+        <source>Words per Line</source>
+        <translation>Palabras por línea</translation>
+    </message>
+    <message>
+        <source>Max Lines</source>
+        <translation>Líneas máximas</translation>
+    </message>
 </context>
 <context>
     <name>kk::EffectsLibraryPanel</name>
@@ -21783,6 +21927,14 @@ Arrastrar una desde la biblioteca de efectos al clip, o añadir una aquí.</tran
     <message>
         <source>Masks</source>
         <translation>Máscaras</translation>
+    </message>
+    <message>
+        <source>Caption Animation</source>
+        <translation>Animación del subtítulo</translation>
+    </message>
+    <message>
+        <source>Track Animation (%1)</source>
+        <translation>Animación de la pista (%1)</translation>
     </message>
 </context>
 <context>

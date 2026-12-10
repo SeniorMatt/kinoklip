@@ -1814,16 +1814,25 @@ void GlRenderer::drawSubtitles(const FrameContext& fc, const RenderTarget& targe
         if (!caption)
             continue;
         CaptionPlacement placement;
-        const TitleStyle style = resolveCaptionStyle(
-            *caption, &track, caption->localFrame(fc.frame), fc.outSize, scale, &placement);
-        const TitleTexture* t = titleTexture(style);
+        const CaptionFrame look = resolveCaptionFrame(*caption, &track,
+            caption->localFrame(fc.frame), fc.timeline->fps, fc.outSize, scale, &placement);
+        const TitleTexture* t = titleTexture(look.style);
         if (!t)
             continue;
+        // (a second lookup may move the hash's entries: keep what is needed of this one)
+        const GLuint texture = t->texture;
+        const QRectF shown = t->rect;
+        // An animated caption moves around the place its plain block would take.
+        QRectF restRect = shown;
+        if (!(look.style == look.rest)) {
+            if (const TitleTexture* r = titleTexture(look.rest))
+                restRect = r->rect;
+        }
         const QRectF rect
-            = t->rect.translated(captionOffset(t->rect, fc.outSize, style.align, placement));
+            = shown.translated(captionOffset(restRect, fc.outSize, look.style.align, placement));
         m_kit->bindTarget(target);
         m_kit->setBlendOver(true);
-        m_kit->blit(t->texture, GlKit::quadToNdc(rect, fc.outSize));
+        m_kit->blit(texture, GlKit::quadToNdc(rect, fc.outSize));
     }
 }
 

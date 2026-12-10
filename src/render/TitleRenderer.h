@@ -115,6 +115,10 @@ struct TitleStyle
     double lineSpacing = 100; ///< percent of the font's natural line spacing
     double writeOnStart = 0; ///< Write On: fraction of the characters hidden at the start
     double writeOnEnd = 1; ///< Write On: characters after this fraction are hidden
+    /// Karaoke fill (animated captions): per line, the fraction of the line's width, counted
+    /// from its left end, that is drawn; the rest of the line is cut off (empty = everything).
+    /// Lines without emoji only.
+    std::vector<double> lineReveal;
     double outlineWidth = 0; ///< px at timeline resolution, drawn outside the glyphs
     double bgOpacity = 60; ///< percent
     double posX = 0.5; ///< anchor point of the text block, 0..1 of the canvas from the left
