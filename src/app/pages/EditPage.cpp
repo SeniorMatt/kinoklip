@@ -659,12 +659,17 @@ void EditPage::placeEffects()
         return;
     const bool hidden = m_effects->isHidden();
     if (wanted) {
+        m_columnSizesBeforeEffectsOut = m_leftColumn->sizes();
         m_outer->insertWidget(0, m_effects);
         m_outer->setStretchFactor(0, 0);
         m_outer->setStretchFactor(1, 1);
         m_outer->setSizes({leftWidth, total - leftWidth});
     } else {
         m_leftColumn->insertWidget(1, m_effects);
+        // The user's heights in the column survive the round trip through the outer splitter.
+        if (m_columnSizesBeforeEffectsOut.size() == m_leftColumn->count())
+            m_leftColumn->setSizes(m_columnSizesBeforeEffectsOut);
+        m_columnSizesBeforeEffectsOut.clear();
     }
     m_effects->setVisible(!hidden);
 }
