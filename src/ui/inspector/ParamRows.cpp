@@ -1062,6 +1062,16 @@ void ParamRow::addCommonWidgets(QGridLayout* grid, int gridRow, QWidget* parentW
             ? Qt::AlignRight | Qt::AlignTop
             : Qt::AlignRight | Qt::AlignVCenter);
 
+    if (m_host.supportsPresets(m_ref)) {
+        // Quiet, the size of the reset button, just left of it (GitHub issue 74).
+        m_preset = makeToolButton(parentWidget, InspectorGlyph::Preset,
+            tr("Presets for %1: save the value and keys, or apply a saved one").arg(m_desc.label));
+        m_preset->setObjectName(QStringLiteral("PresetButton"));
+        m_preset->setProperty("presetKey", m_desc.key);
+        grid->addWidget(m_preset, gridRow, paramgrid::kPreset);
+        connect(m_preset, &QToolButton::clicked, this,
+            [this] { m_host.showPresetMenu(m_ref, m_desc, m_preset); });
+    }
     m_reset = makeToolButton(parentWidget, InspectorGlyph::Reset, tr("Reset to default"));
     grid->addWidget(m_reset, gridRow, paramgrid::kReset);
     connect(m_reset, &QToolButton::clicked, this, [this] {
@@ -1168,6 +1178,8 @@ void ParamRow::jump(bool forward)
 QList<QWidget*> ParamRow::vimWidgets() const
 {
     QList<QWidget*> widgets {m_label, m_reset};
+    if (m_preset)
+        widgets.append(m_preset);
     if (m_main)
         widgets.append(m_main);
     widgets.append(m_extra);

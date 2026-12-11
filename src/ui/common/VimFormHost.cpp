@@ -120,6 +120,9 @@ QList<QList<VimFormHost::Item>> VimFormHost::lines() const
             items.append(makeItem(w, ops, box));
     }
     for (QWidget* w : all) {
+        // Preset buttons of a tab and of the clip are an extra, not rows (ui/inspector).
+        if (w->property("vimSkip").toBool())
+            continue;
         if (!isControl(w) || owned.contains(w) || !w->isVisibleTo(m_root) || !w->isEnabled())
             continue;
         bool skip = false;

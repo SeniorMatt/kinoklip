@@ -191,7 +191,16 @@ InspectorPanel::InspectorPanel(AppContext& ctx, QWidget* parent)
     m_clipName->setObjectName(QStringLiteral("InspectorClipName"));
     m_clipInfo = new QLabel;
     m_clipInfo->setObjectName(QStringLiteral("InspectorClipInfo"));
-    headerLayout->addWidget(m_clipName);
+    auto* nameRow = new QHBoxLayout;
+    nameRow->setContentsMargins(0, 0, 0, 0);
+    nameRow->addWidget(m_clipName, 1);
+    // The whole-clip preset button (level 4 of GitHub issue 74): all tabs at once.
+    m_clipPreset = makePresetButton(header, PresetScope {inspectorpresets::Level::Clip, {}, -1, -1},
+        tr("Clip presets: save every Inspector tab of this clip, or apply a saved clip preset"));
+    m_clipPreset->setObjectName(QStringLiteral("ClipPresetButton"));
+    m_clipPreset->hide();
+    nameRow->addWidget(m_clipPreset);
+    headerLayout->addLayout(nameRow);
     headerLayout->addWidget(m_clipInfo);
     layout->addWidget(header);
 
@@ -868,6 +877,8 @@ void InspectorPanel::clearTabs()
         group->hide();
     m_groups.clear();
     m_groupClip.clear();
+    m_groupMeta.clear();
+    m_tabPreset.clear();
     for (QScrollArea* scroll : std::as_const(m_tabScroll)) {
         if (QWidget* old = scroll->takeWidget()) {
             old->hide();
@@ -901,6 +912,9 @@ ParamGroupBox* InspectorPanel::addGroup(
     tabLayout(tab)->addWidget(group);
     m_groups.append(group);
     m_groupClip.append(clipId);
+    GroupMeta meta;
+    meta.tab = tab;
+    m_groupMeta.append(meta);
     return group;
 }
 
@@ -908,6 +922,9 @@ void InspectorPanel::addDescriptorGroup(
     Tab tab, const EffectDescriptor& desc, ParamScope scope, quint64 clipId, quint64 effectId)
 {
     ParamGroupBox* group = addGroup(tab, desc.id, desc.name, clipId);
+    m_groupMeta.last().descriptorId = desc.id;
+    m_groupMeta.last().scope = scope;
+    m_groupMeta.last().effectId = effectId;
     attachHelp(group, desc.id, desc.name);
     if (desc.id == QLatin1String(groups::AudioEq)) {
         // The graphical editor sits above the number rows (which stay).
@@ -925,6 +942,7 @@ void InspectorPanel::addDescriptorGroup(
         else if (desc.id == QLatin1String(groups::Cropping))
             addMoveToEffects(group, movetoeffects::Section::Cropping);
     }
+    addGroupPresetButton(int(m_groups.size()) - 1);
     QToolButton* reset = group->addHeaderButton(InspectorGlyph::Reset, tr("Reset all"));
     connect(reset, &QToolButton::clicked, this, [this, group, clipId, name = desc.name] {
         QVector<std::pair<ParamRef, ParamDescriptor>> params;
@@ -1134,6 +1152,7 @@ void InspectorPanel::rebuild()
     }
     for (int tab = 0; tab < kTabCount; ++tab)
         tabLayout(Tab(tab))->addStretch(1);
+    addTabPresetButtons();
 
     refreshValues();
     // Restore the scroll positions once the new pages have a size.
@@ -1414,6 +1433,9 @@ void InspectorPanel::buildEffectSection(
         const QString key = QStringLiteral("fx:%1").arg(fx.id);
         ParamGroupBox* group = addGroup(EffectsTab, key, d ? d->name : fx.type, clipId);
         const quint64 effectId = fx.id;
+        m_groupMeta.last().scope = ParamScope::Effect;
+        m_groupMeta.last().effectId = effectId;
+        m_groupMeta.last().descriptorId = fx.type;
 
         QCheckBox* enable = group->addEnableToggle();
         attachHelp(group, fx.type, d ? d->name : fx.type);
@@ -1430,6 +1452,8 @@ void InspectorPanel::buildEffectSection(
             if (enable->isChecked() != on)
                 enable->setChecked(on);
         });
+        if (!isTrackFxId(clipId))
+            addGroupPresetButton(int(m_groups.size()) - 1);
         QToolButton* up = group->addHeaderButton(InspectorGlyph::MoveUp, tr("Move up"));
         QToolButton* down = group->addHeaderButton(InspectorGlyph::MoveDown, tr("Move down"));
         QToolButton* remove = group->addHeaderButton(InspectorGlyph::Remove, tr("Remove effect"));
@@ -1574,8 +1598,11 @@ void InspectorPanel::addTransitionGroup(const ClipData& c, bool atHead)
     ParamGroupBox* group = addGroup(TransitionTab,
         atHead ? QStringLiteral("transition.in") : QStringLiteral("transition.out"),
         atHead ? tr("Transition In") : tr("Transition Out"), clipId);
+    m_groupMeta.last().scope = scope;
+    m_groupMeta.last().descriptorId = QStringLiteral("transition");
     if (const EffectDescriptor* d = registry.find(t.type))
         attachHelp(group, d->id, d->name);
+    addGroupPresetButton(int(m_groups.size()) - 1);
     QToolButton* remove = group->addHeaderButton(InspectorGlyph::Remove, tr("Remove transition"));
     connect(remove, &QToolButton::clicked, this, [this, clipId, atHead] {
         effectactions::removeTransition(*m_ctx.project, clipId, atHead);

@@ -22234,6 +22234,58 @@ Drag one from the Effects library onto the clip, or add one here.</source>
         <source>Track Animation (%1)</source>
         <translation>轨道动画 (%1)</translation>
     </message>
+    <message>
+        <source>Clip presets: save every Inspector tab of this clip, or apply a saved clip preset</source>
+        <translation>片段预设：保存此片段所有检查器标签页，或应用已保存的片段预设</translation>
+    </message>
+    <message>
+        <source>Presets for %1: save its values and keys, or apply a saved set</source>
+        <translation>%1 的预设：保存其数值和关键帧，或应用已保存的预设</translation>
+    </message>
+    <message>
+        <source>%1 tab presets: save everything on this tab, or apply a saved set</source>
+        <translation>%1 标签页预设：保存此标签页的全部内容，或应用已保存的预设</translation>
+    </message>
+    <message>
+        <source>Clip</source>
+        <translation>片段</translation>
+    </message>
+    <message>
+        <source>Nothing to save here</source>
+        <translation>此处没有可保存的内容</translation>
+    </message>
+    <message>
+        <source>Save as new preset…</source>
+        <translation>另存为新预设…</translation>
+    </message>
+    <message>
+        <source>Save Preset</source>
+        <translation>保存预设</translation>
+    </message>
+    <message>
+        <source>Preset name:</source>
+        <translation>预设名称：</translation>
+    </message>
+    <message>
+        <source>No saved presets yet</source>
+        <translation>还没有已保存的预设</translation>
+    </message>
+    <message>
+        <source>Saved preset “%1”.</source>
+        <translation>已保存预设“%1”。</translation>
+    </message>
+    <message>
+        <source>Apply Preset %1</source>
+        <translation>应用预设 %1</translation>
+    </message>
+    <message>
+        <source>Preset “%1” applied; %2</source>
+        <translation>已应用预设“%1”；%2</translation>
+    </message>
+    <message>
+        <source>Applied preset “%1”.</source>
+        <translation>已应用预设“%1”。</translation>
+    </message>
 </context>
 <context>
     <name>kk::InterfaceBar</name>
@@ -30756,6 +30808,10 @@ Import files with %1 or drop them here.</source>
         <source>Import Shadertoy</source>
         <translation>导入 Shadertoy</translation>
     </message>
+    <message>
+        <source>Presets for %1: save the value and keys, or apply a saved one</source>
+        <translation>%1 的预设：保存数值和关键帧，或应用已保存的预设</translation>
+    </message>
 </context>
 <context>
     <name>kk::PlaybackPage</name>
@@ -31328,6 +31384,77 @@ Only enable plugins from people you trust.</source>
     <message>
         <source>Restart Kinoklip to apply: %1.</source>
         <translation>重启 Kinoklip 以应用：%1。</translation>
+    </message>
+</context>
+<context>
+    <name>kk::PresetsPage</name>
+    <message>
+        <source>Presets save the values and keyframes of one Inspector setting, a category, a tab or a whole clip. Change a preset here and its clips can follow.</source>
+        <translation>预设保存检查器中某项设置、某个类别、某个标签页或整个片段的数值和关键帧。在此修改预设后，相关片段可以随之更新。</translation>
+    </message>
+    <message>
+        <source>Preset name</source>
+        <translation>预设名称</translation>
+    </message>
+    <message>
+        <source>Frame</source>
+        <translation>帧</translation>
+    </message>
+    <message>
+        <source>Keyframed values show and change at this frame, counted from the start of the clip</source>
+        <translation>关键帧参数在此帧显示和修改，从片段开头算起</translation>
+    </message>
+    <message>
+        <source>Update Clips…</source>
+        <translation>更新片段…</translation>
+    </message>
+    <message>
+        <source>Apply this preset again to every clip that uses it</source>
+        <translation>将此预设重新应用到所有使用它的片段</translation>
+    </message>
+    <message>
+        <source>Delete Preset</source>
+        <translation>删除预设</translation>
+    </message>
+    <message>
+        <source>Removes the preset. Clips that used it keep their values.</source>
+        <translation>删除预设。使用过它的片段保留其数值。</translation>
+    </message>
+    <message>
+        <source>No presets yet. Use the preset button next to a setting, a section, a tab or the clip name in the Inspector to save one.</source>
+        <translation>还没有预设。使用检查器中设置、分区、标签页或片段名称旁的预设按钮来保存。</translation>
+    </message>
+    <message numerus="yes">
+        <source>%1 preset. Used by %n clip(s) of this project.</source>
+        <translation>
+            <numerusform>%1预设。此项目中有 %n 个片段使用。</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Not available in this installation.</source>
+        <translation>此安装中不可用。</translation>
+    </message>
+    <message numerus="yes">
+        <source>Update the %n clip(s) that use the preset “%1”?</source>
+        <translation>
+            <numerusform>更新使用预设“%1”的 %n 个片段吗？</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Delete the preset “%1”? Clips that used it keep their values.</source>
+        <translation>删除预设“%1”吗？使用过它的片段保留其数值。</translation>
+    </message>
+    <message>
+        <source>Duration</source>
+        <translation>时长</translation>
+    </message>
+    <message>
+        <source>fr</source>
+        <translation>帧</translation>
+    </message>
+    <message>
+        <source>Presets</source>
+        <translation>预设</translation>
     </message>
 </context>
 <context>
@@ -40951,6 +41078,68 @@ Open a multicam clip from the media pool or move the playhead over one.</source>
     </message>
 </context>
 <context>
+    <name>kk::inspectorpresets</name>
+    <message>
+        <source>Setting</source>
+        <translation>设置</translation>
+    </message>
+    <message>
+        <source>Category</source>
+        <translation>类别</translation>
+    </message>
+    <message>
+        <source>Tab</source>
+        <translation>标签页</translation>
+    </message>
+    <message>
+        <source>Clip</source>
+        <translation>片段</translation>
+    </message>
+    <message>
+        <source>%1 is not installed and was skipped.</source>
+        <translation>未安装 %1，已跳过。</translation>
+    </message>
+    <message>
+        <source>The clip has no transition at its start; Transition In was skipped.</source>
+        <translation>片段开头没有转场，已跳过入场转场。</translation>
+    </message>
+    <message>
+        <source>The clip has no transition at its end; Transition Out was skipped.</source>
+        <translation>片段结尾没有转场，已跳过出场转场。</translation>
+    </message>
+    <message>
+        <source>The transition %1 does not fit this clip and was skipped.</source>
+        <translation>转场“%1”不适用于此片段，已跳过。</translation>
+    </message>
+    <message>
+        <source>The clip has no %1; its setting was skipped.</source>
+        <translation>片段没有“%1”，已跳过其设置。</translation>
+    </message>
+    <message>
+        <source>The clip has no matching transition; its setting was skipped.</source>
+        <translation>片段没有匹配的转场，已跳过其设置。</translation>
+    </message>
+    <message>
+        <source>Transition In</source>
+        <translation>入场转场</translation>
+    </message>
+    <message>
+        <source>Transition Out</source>
+        <translation>出场转场</translation>
+    </message>
+    <message>
+        <source>Preset</source>
+        <translation>预设</translation>
+    </message>
+</context>
+<context>
+    <name>kk::inspectorpresets::Store</name>
+    <message>
+        <source>Preset</source>
+        <translation>预设</translation>
+    </message>
+</context>
+<context>
     <name>kk::keyframeops</name>
     <message>
         <source>Color %1</source>
@@ -42271,6 +42460,13 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>Switch panel</source>
         <translation>切换面板</translation>
+    </message>
+</context>
+<context>
+    <name>main</name>
+    <message>
+        <source>Update Preset Clips</source>
+        <translation>更新预设片段</translation>
     </message>
 </context>
 </TS>
