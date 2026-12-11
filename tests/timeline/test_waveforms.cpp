@@ -398,7 +398,8 @@ private slots:
             [&](std::shared_ptr<const WaveformData> part) {
                 QVERIFY(part->levels.size() > 1);
                 sizes.append(part->size());
-            });
+            },
+            20);
         QVERIFY(whole);
         QVERIFY2(sizes.size() >= 1, "no part delivered");
         for (int i = 1; i < sizes.size(); ++i)

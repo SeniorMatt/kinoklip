@@ -26,9 +26,6 @@ constexpr int kPeaksPerRead = 100;
 constexpr quint32 kWaveformMagic = 0x43575746;
 constexpr quint32 kWaveformVersion = 2;
 
-/// Minimum time between two partial results handed to a WaveformProgress callback.
-constexpr qint64 kProgressIntervalMs = 700;
-
 /// Each summary level merges this many blocks of the level below.
 constexpr int kLevelFactor = 4;
 
@@ -156,7 +153,7 @@ int waveformPeaksPerSecond(int64_t lengthSamples)
 
 std::shared_ptr<WaveformData> computeWaveform(const QString& path,
     const std::atomic<bool>* cancel, QString* error, int audioTrack,
-    const WaveformProgress& progress)
+    const WaveformProgress& progress, int progressIntervalMs)
 {
     AudioDecoder decoder;
     if (!decoder.open(path, error, audioTrack)) {
@@ -208,7 +205,7 @@ std::shared_ptr<WaveformData> computeWaveform(const QString& path,
             data->rmsR[k] = toStored(float(std::sqrt(sumR / kSamplesPerPeak)));
         }
         const int done = first + count;
-        if (progress && done < peakCount && sinceProgress.elapsed() >= kProgressIntervalMs) {
+        if (progress && done < peakCount && sinceProgress.elapsed() >= progressIntervalMs) {
             sinceProgress.restart();
             auto part = std::make_shared<WaveformData>();
             part->peaksPerSecond = peaksPerSecond;

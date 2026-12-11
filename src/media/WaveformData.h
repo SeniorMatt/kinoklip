@@ -76,7 +76,7 @@ inline constexpr int kMaxWaveformBlocks = 1000000;
 int waveformPeaksPerSecond(int64_t lengthSamples);
 
 /// Called by computeWaveform() with the part computed so far (blocks from media time 0, levels
-/// built, immutable): about every 700 ms, so a long file can be drawn while it is analysed.
+/// built, immutable): about every @p progressIntervalMs (default 700 ms), so a long file can be drawn while it is analysed.
 using WaveformProgress = std::function<void(std::shared_ptr<const WaveformData>)>;
 
 /// Decodes the whole audio stream of `path` and computes its waveform. Slow (decodes the
@@ -86,7 +86,7 @@ using WaveformProgress = std::function<void(std::shared_ptr<const WaveformData>)
 /// @param audioTrack the file's audio track to measure (AudioDecoder::open()); -1 = primary.
 std::shared_ptr<WaveformData> computeWaveform(const QString& path,
     const std::atomic<bool>* cancel = nullptr, QString* error = nullptr, int audioTrack = -1,
-    const WaveformProgress& progress = {});
+    const WaveformProgress& progress = {}, int progressIntervalMs = 700);
 
 /// The "path" a waveform request uses for audio track @p audioTrack of @p path (MediaCache::
 /// waveform() and the timeline's WaveformProvider): @p path itself for the primary stream
