@@ -13649,6 +13649,10 @@ Danke fürs Zuschauen</translation>
         <source>Goes back to the text typed in the field</source>
         <translation>Kehrt zum im Feld eingegebenen Text zurück</translation>
     </message>
+    <message>
+        <source>Position (Center X and Y)</source>
+        <translation>Position (Mitte X und Y)</translation>
+    </message>
 </context>
 <context>
     <name>kk::CompSession</name>

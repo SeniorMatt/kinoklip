@@ -13637,6 +13637,10 @@ Thank you for watching</source>
         <source>Goes back to the text typed in the field</source>
         <translation>恢复为输入框中键入的文本</translation>
     </message>
+    <message>
+        <source>Position (Center X and Y)</source>
+        <translation>位置（中心 X 和 Y）</translation>
+    </message>
 </context>
 <context>
     <name>kk::CompSession</name>

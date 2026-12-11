@@ -2,6 +2,7 @@
 // CompInspector: parameter modifiers (spec 119): the right-click menu of a number row (Modify
 // With, Connect To, Publish, Remove), formulas typed into value fields, and the Modifiers
 // sections that show the controls of every modifier of the node.
+#include "compositing/tracking/TrackLink.h"
 #include "core/CompGroups.h"
 #include "core/CompLinks.h"
 #include "core/Expression.h"
@@ -283,6 +284,27 @@ void CompInspector::fillParamMenu(const ParamRef& ref, const ParamDescriptor& de
             if (!sub)
                 sub = connectMenu->addMenu(other.name);
             connectAction(sub, p.label, other.id, p.key);
+        }
+        // Fusion's "Tracker1 > Offset position": a Center X or Y also offers both axes at once
+        // (this parameter and its partner follow the other node's Center X and Y together).
+        if (sub && !partner.isEmpty() && other.id != id && tracking::isTrackSource(other)
+            && (key == nodekeys::CenterX || key == nodekeys::CenterY)) {
+            QAction* a = sub->addAction(tr("Position (Center X and Y)"));
+            a->setObjectName(QStringLiteral("connect:position"));
+            const quint64 otherId = other.id;
+            connect(a, &QAction::triggered, this, [this, id, otherId] {
+                complinks::LinkError error = complinks::LinkError::None;
+                m_session->edit(tr("Connect To"), [&](Composition& c) {
+                    for (const QString& k : {nodekeys::CenterX, nodekeys::CenterY}) {
+                        error = complinks::connectParam(c, id, k, {otherId, k});
+                        if (error != complinks::LinkError::None)
+                            return false;
+                    }
+                    return true;
+                });
+                if (error != complinks::LinkError::None)
+                    say(linkProblem(error));
+            });
         }
     }
     if (connectMenu->isEmpty())

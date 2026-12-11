@@ -483,6 +483,13 @@ ConnectError connect(Composition& comp, quint64 from, int output, quint64 to, co
     if (dependsOn(comp, from, to))
         return ConnectError::Cycle;
     dst->inputs.insert(port, NodeLink {from, output});
+    // A picture linked to a Tracker's Foreground is there to follow the track (Fusion's
+    // Match Move): a Tracker still on its default Output (None) switches to Match Move, so the
+    // link does something at once. The Output can be set back afterwards.
+    if (dst->type == nodetypes::Tracker && port == nodeports::Foreground
+        && dst->params.staticValue(nodekeys::TrackMode, trackmodes::None).toString()
+            == trackmodes::None)
+        dst->params.setStatic(nodekeys::TrackMode, trackmodes::MatchMove);
     return ConnectError::None;
 }
 

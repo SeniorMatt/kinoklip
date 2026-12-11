@@ -116,6 +116,14 @@ void configureOpenGL()
     format.setSwapInterval(1); // vsync on X11 (no tearing); 0 on Wayland, see LiveResize.h
     QSurfaceFormat::setDefaultFormat(format);
     QCoreApplication::setAttribute(Qt::AA_ShareOpenGLContexts);
+    // Issue 66: with OpenGL widgets in the window Qt composes the window from textures, and
+    // on Wayland (fractional scale) the pixel-copying shortcuts for scrolling a list and
+    // moving a child widget (the playhead line) left stale rows, icon trails and doubled
+    // text. Both switch to plain repaints, which cannot leave anything behind.
+    if (!qEnvironmentVariableIsSet("QT_NO_FAST_SCROLL"))
+        qputenv("QT_NO_FAST_SCROLL", "1");
+    if (!qEnvironmentVariableIsSet("QT_NO_FAST_MOVE"))
+        qputenv("QT_NO_FAST_MOVE", "1");
     // Zero-copy hardware decoding (VAAPI -> EGL DMA-BUF) needs an EGL context. Wayland always
     // has one; on X11 Qt uses GLX unless asked: KINOKLIP_X11_EGL=1 asks for EGL (tester switch
     // for 4K hardware decoding on X11 sessions; the session log says whether it worked).
