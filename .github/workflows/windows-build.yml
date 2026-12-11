@@ -114,6 +114,22 @@ jobs:
             ls -l "$GITHUB_WORKSPACE/NotoColorEmoji.ttf"
           fi
 
+      - name: Mesa software OpenGL (llvmpipe)
+        # the runner has no GPU. MSYS2's Mesa has no usable software renderer ("GDI Generic"): pal1000/mesa-dist-win
+        # (Mesa, MIT) is what the Qt and Mesa projects test with. Used for the tests and screenshots only, never shipped.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/mesa-dl" "$GITHUB_WORKSPACE/mesa" && cd "$GITHUB_WORKSPACE/mesa-dl"
+          if gh release download 26.3.1 -R pal1000/mesa-dist-win -p 'mesa3d-26.3.1-release-msvc.7z' --clobber; then
+            7z x -y mesa3d-26.3.1-release-msvc.7z x64/opengl32.dll x64/libgallium_wgl.dll x64/libglapi.dll > /dev/null
+            cp x64/*.dll ../mesa/
+          else
+            cp "$MSYSTEM_PREFIX/bin/opengl32.dll" "$MSYSTEM_PREFIX/bin/libgallium_wgl.dll" ../mesa/
+          fi
+          ls -l ../mesa
+          echo "KK_MESA_DIR=$(cygpath -m "$GITHUB_WORKSPACE/mesa")" >> "$GITHUB_ENV"
+
       - name: Commit
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
@@ -230,7 +246,7 @@ jobs:
           ls "$bin/libheif" "$bin/imageformats" "$bin/tls" "$bin/multimedia" 2>&1 | head -40 || true
           pacman -Ql mingw-w64-ucrt-x86_64-libheif | grep -i "dll\|plugin" | head -12 || true
           # Mesa's software OpenGL next to the program (the runner has no GPU); removed again before the uninstall
-          cp "$MSYSTEM_PREFIX/bin/opengl32.dll" "$MSYSTEM_PREFIX/bin/libgallium_wgl.dll" "$bin/" || true
+          cp "$KK_MESA_DIR"/*.dll "$bin/" || true
           mkdir -p "$GITHUB_WORKSPACE/dist/windows"
           for page in edit color; do
             timeout 300 "$bin/kinoklip.exe" --screenshot $page "$GITHUB_WORKSPACE/dist/windows/smoke-$page.png" > "$RUNNER_TEMP/shot-$page.txt" 2>&1
@@ -238,7 +254,7 @@ jobs:
             tail -n 15 "$RUNNER_TEMP/shot-$page.txt" | cut -c1-300
             ls -l "$GITHUB_WORKSPACE/dist/windows/smoke-$page.png" || true
           done
-          rm -f "$bin/opengl32.dll" "$bin/libgallium_wgl.dll"
+          for f in "$KK_MESA_DIR"/*.dll; do rm -f "$bin/$(basename "$f")"; done
 
       - name: Uninstall
         if: ${{ !cancelled() && inputs.focus == '' }}
@@ -259,7 +275,7 @@ jobs:
           mkdir -p tests/data/generated
           scripts/make_test_media.sh || true
           # software OpenGL 3.3 (Mesa llvmpipe) next to the test programs: the runner has no GPU
-          for f in opengl32.dll libgallium_wgl.dll; do [ -f "$MSYSTEM_PREFIX/bin/$f" ] && cp "$MSYSTEM_PREFIX/bin/$f" "$KK_BUILD_DIR/" || true; done
+          cp "$KK_MESA_DIR"/*.dll "$KK_BUILD_DIR/" || true
           cp "$KK_ORT_DIR"/*.dll "$KK_BUILD_DIR/"
           export GALLIUM_DRIVER=llvmpipe
           # msys2's bash and tools first: the Windows folder has a WSL "bash.exe" that tests would find
