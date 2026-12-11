@@ -19,11 +19,17 @@ on:
         options: [none, quick]
         default: quick
 
+  workflow_call:
+    inputs:
+      tests:
+        type: string
+        default: quick
+
 permissions:
   contents: read
 
 concurrency:
-  group: windows-build-${{ github.ref }}
+  group: windows-build-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
@@ -40,7 +46,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.ref || github.ref }}
+          ref: ${{ inputs.ref || github.sha }}
           fetch-depth: 1
 
       - uses: msys2/setup-msys2@v2

@@ -30,6 +30,10 @@ on:
         description: "Also build G'MIC-OFX for the pack test of test_ofx (slow: gmic.cpp takes a long time)"
         type: boolean
         default: false
+      windows_only:
+        description: "TEMPORARY (branch windows): run only windows-build.yml, which can not be dispatched before it is on main"
+        type: boolean
+        default: false
       publish:
         description: "Replace the files of the rolling dev pre-release with this build"
         type: boolean
@@ -53,7 +57,13 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  windows:
+    if: ${{ inputs.windows_only }}
+    uses: ./.github/workflows/windows-build.yml
+    with:
+      tests: ${{ inputs.tests == 'none' && 'none' || 'quick' }}
   build:
+    if: ${{ !inputs.windows_only }}
     runs-on: ubuntu-24.04
     timeout-minutes: ${{ inputs.tests == 'leaks' && 330 || 150 }}
     container:
