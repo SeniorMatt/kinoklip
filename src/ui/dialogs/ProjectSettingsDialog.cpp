@@ -431,6 +431,7 @@ bool ProjectSettingsDialog::saveAsPreset(const QString& name)
     preset.name = name.simplified();
     preset.settings = settings();
     preset.cache = cacheSettings();
+    preset.storage = storageName();
     if (preset.name.isEmpty() || !projectpresets::save(preset)) {
         setPresetStatus(tr("The preset could not be saved."), true);
         return false;
@@ -484,6 +485,8 @@ bool ProjectSettingsDialog::loadPreset(const QString& name)
     }
     m_project->setSettings(wanted);
     m_project->setCacheSettings(preset->cache);
+    if (!preset->storage.isEmpty())
+        m_storage->setCurrentIndex(preset->storage == QLatin1String("single") ? 1 : 0);
     setSettings(m_project->settings());
     setCacheSettings(m_project->cacheSettings());
     refreshPresets();
@@ -519,6 +522,7 @@ bool ProjectSettingsDialog::exportPreset(const QString& name, const QString& pat
         preset->name = m_project->name();
         preset->settings = settings();
         preset->cache = cacheSettings();
+        preset->storage = storageName();
     } else {
         preset = projectpresets::load(name);
     }
@@ -540,10 +544,13 @@ bool ProjectSettingsDialog::saveAsUserDefault()
     preset.name = QStringLiteral("User Default");
     preset.settings = settings();
     preset.cache = cacheSettings();
+    preset.storage = storageName();
     if (!projectpresets::setUserDefault(preset)) {
         setPresetStatus(tr("The default config could not be saved."), true);
         return false;
     }
+    // New projects are created with this storage (Linked / Single File).
+    NewProjectDialog::rememberKind(NewProjectDialog::kindIdForStorage(m_storage->currentData().toBool()));
     setPresetStatus(tr("New projects now start with these settings (%1 at %2 fps).")
                         .arg(sizeText(preset.settings.width, preset.settings.height),
                             fpsLabel(preset.settings.fps)));
@@ -1054,6 +1061,11 @@ bool ProjectSettingsDialog::storageIsSingle() const
         break;
     }
     return currentStorageIsSingle();
+}
+
+QString ProjectSettingsDialog::storageName() const
+{
+    return m_storage->currentData().toBool() ? QStringLiteral("single") : QStringLiteral("linked");
 }
 
 bool ProjectSettingsDialog::currentStorageIsSingle() const

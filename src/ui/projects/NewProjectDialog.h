@@ -27,6 +27,8 @@ public:
     /// The kind New Project offers first: the remembered choice if this build can create it,
     /// else Single file if it can, else Linked.
     [[nodiscard]] static QString preferredKindId();
+    /// ProjectKind::id of the Single File (@p single) or Linked kind.
+    [[nodiscard]] static QString kindIdForStorage(bool single);
     /// Remembers @p kindId as the last choice.
     static void rememberKind(const QString& kindId);
 

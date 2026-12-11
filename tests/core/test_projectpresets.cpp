@@ -15,6 +15,7 @@
 #include "ui/common/MediaImport.h"
 #include "ui/dialogs/ProjectSettingsDialog.h"
 
+#include <QComboBox>
 #include <QFile>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -276,6 +277,80 @@ private slots:
         QCOMPARE(again.settings().height, 1080);
         QCOMPARE(again.settings().fps, (Rational {24, 1}));
         QVERIFY(dialog.resetFactoryDefault()); // nothing to remove is fine
+    }
+
+    void everyProjectSettingRoundTrips()
+    {
+        // #65: the user default config keeps every Project Settings field. Each field is set
+        // to a non-default value; a field the file forgets would come back as its default.
+        pp::Preset p = pp::factoryDefault();
+        p.name = QStringLiteral("All");
+        ProjectSettings& s = p.settings;
+        s.width = 3840;
+        s.height = 2160;
+        s.fps = Rational {30000, 1001};
+        s.retimeProcess = RetimeProcess::OpticalFlow;
+        s.timelineStart = 12345;
+        s.stdVideoTransition = QStringLiteral("dip");
+        s.stdAudioTransition = QStringLiteral("xfade");
+        s.stdTransitionFrames = 17;
+        s.toneMap.agx = true;
+        s.toneMap.look = AgxLook::Golden;
+        MediaCacheSettings& c = p.cache;
+        c.proxyResolution = ProxyResolution::Quarter;
+        c.proxyFormat = QStringLiteral("dnxhr_sq");
+        c.optimizedResolution = ProxyResolution::Half;
+        c.optimizedFormat = QStringLiteral("prores");
+        c.renderCacheFormat = QStringLiteral("prores");
+        c.backgroundCache = false;
+        c.backgroundCacheDelaySec = 33;
+        c.userCacheTransitions = true;
+        c.userCacheComposites = true;
+        c.proxyHandling = ProxyHandling::Disabled;
+        c.useOptimizedMedia = false;
+        c.renderCacheMode = RenderCacheMode::Smart;
+        p.storage = QStringLiteral("linked");
+        QVERIFY(pp::setUserDefault(p));
+        const auto back = pp::userDefault();
+        QVERIFY(back);
+        QCOMPARE(back->settings.width, 3840);
+        QCOMPARE(back->settings.height, 2160);
+        QVERIFY(back->settings == s || back->settings.name != s.name);
+        ProjectSettings expected = s;
+        expected.name = back->settings.name;
+        QVERIFY(back->settings == expected);
+        QVERIFY(back->cache == c);
+        QCOMPARE(back->storage, QStringLiteral("linked"));
+        // And the same values after the factory defaults differ in every field.
+        const pp::Preset f = pp::factoryDefault();
+        QVERIFY(f.settings != expected || f.settings.name != expected.name);
+        QVERIFY(!(f.cache == c));
+        QVERIFY(f.storage != p.storage);
+    }
+
+    void dialogSavesProjectStorage()
+    {
+        Project project;
+        ProjectSettingsDialog dialog(&project);
+        auto* storage = dialog.findChild<QComboBox*>(QStringLiteral("ProjectStorage"));
+        QVERIFY(storage);
+        for (const bool single : {true, false}) {
+            storage->setCurrentIndex(single ? 1 : 0);
+            QVERIFY(dialog.saveAsUserDefault());
+            const auto saved = pp::userDefault();
+            QVERIFY(saved);
+            QCOMPARE(saved->storage, single ? QStringLiteral("single") : QStringLiteral("linked"));
+            // A named preset keeps it too, and loading it restores the combo.
+            QVERIFY(dialog.saveAsPreset(QStringLiteral("Stored")));
+            storage->setCurrentIndex(single ? 0 : 1);
+            QVERIFY(dialog.loadPreset(QStringLiteral("Stored")));
+            QCOMPARE(storage->currentIndex(), single ? 1 : 0);
+        }
+        // A file without the key (older versions) reads as "not stored".
+        QJsonObject json = pp::toJson(pp::factoryDefault());
+        QVERIFY(!json.value(QStringLiteral("settings")).toObject().contains(QStringLiteral("storage")));
+        const auto old = pp::fromJson(json);
+        QVERIFY(old && old->storage.isEmpty());
     }
 
     void dialogPresetPage()
