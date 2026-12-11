@@ -1128,13 +1128,8 @@ void PrimariesPanel::applyFit(int level)
     const bool wasFitting = m_fitting;
     m_fitting = true;
     setFont(QFont()); // the inherited font: the starting point of every step
-    if (level >= 2) {
-        QFont f = font();
-        if (f.pointSizeF() > 0) {
-            f.setPointSizeF(std::max(6.0, f.pointSizeF() - 0.75 * (level - 1)));
-            setFont(f);
-        }
-    }
+    if (level >= 2)
+        setFont(uifonts::smaller(font(), 0.75 * (level - 1), 6.0));
     const QFontMetrics fm(font());
     // The widest text of each field plus the field's own padding (ValueField: 6 px a side).
     constexpr int kPad = 12;
