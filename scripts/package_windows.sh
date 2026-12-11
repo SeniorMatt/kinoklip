@@ -38,6 +38,7 @@ for d in imageformats iconengines tls platforms styles multimedia generic networ
 done
 
 # libheif decodes HEIC/AVIF through runtime plugins (first, so their DLLs are collected too)
+find "$PREFIX" \( -iname '*heif*.dll' -o -iname '*de265*.dll' -o -iname '*aom*.dll' -o -iname '*dav1d*.dll' \) 2>/dev/null | head -12 || true
 if [ -d "$PREFIX/lib/libheif" ]; then
     mkdir -p "$DIR/bin/libheif"
     cp -r "$PREFIX/lib/libheif/." "$DIR/bin/libheif/"

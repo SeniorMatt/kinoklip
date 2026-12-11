@@ -224,18 +224,19 @@ jobs:
         env:
           QT_QPA_PLATFORM: windows
           GALLIUM_DRIVER: llvmpipe
-          MESA_GL_VERSION_OVERRIDE: "3.3"
-          MESA_GLSL_VERSION_OVERRIDE: "330"
           KK_SCREENSHOT_SIZE: 1600x900
         run: |
           bin="$(cygpath -u "$LOCALAPPDATA")/Programs/Kinoklip/bin"
-          ls "$bin/libheif" "$bin/imageformats" "$bin/tls" "$bin/multimedia" 2>&1 | head -40
+          ls "$bin/libheif" "$bin/imageformats" "$bin/tls" "$bin/multimedia" 2>&1 | head -40 || true
+          pacman -Ql mingw-w64-ucrt-x86_64-libheif | grep -i "dll\|plugin" | head -12 || true
           # Mesa's software OpenGL next to the program (the runner has no GPU); removed again before the uninstall
           cp "$MSYSTEM_PREFIX/bin/opengl32.dll" "$MSYSTEM_PREFIX/bin/libgallium_wgl.dll" "$bin/" || true
           mkdir -p "$GITHUB_WORKSPACE/dist/windows"
           for page in edit color; do
-            "$bin/kinoklip.exe" --screenshot $page "$GITHUB_WORKSPACE/dist/windows/smoke-$page.png" 2>&1 | head -20
-            ls -l "$GITHUB_WORKSPACE/dist/windows/smoke-$page.png"
+            timeout 300 "$bin/kinoklip.exe" --screenshot $page "$GITHUB_WORKSPACE/dist/windows/smoke-$page.png" > "$RUNNER_TEMP/shot-$page.txt" 2>&1
+            echo "$page: exit code $?"
+            tail -n 15 "$RUNNER_TEMP/shot-$page.txt" | cut -c1-300
+            ls -l "$GITHUB_WORKSPACE/dist/windows/smoke-$page.png" || true
           done
           rm -f "$bin/opengl32.dll" "$bin/libgallium_wgl.dll"
 
@@ -260,7 +261,7 @@ jobs:
           # software OpenGL 3.3 (Mesa llvmpipe) next to the test programs: the runner has no GPU
           for f in opengl32.dll libgallium_wgl.dll; do [ -f "$MSYSTEM_PREFIX/bin/$f" ] && cp "$MSYSTEM_PREFIX/bin/$f" "$KK_BUILD_DIR/" || true; done
           cp "$KK_ORT_DIR"/*.dll "$KK_BUILD_DIR/"
-          export GALLIUM_DRIVER=llvmpipe MESA_GL_VERSION_OVERRIDE=3.3 MESA_GLSL_VERSION_OVERRIDE=330
+          export GALLIUM_DRIVER=llvmpipe
           # msys2's bash and tools first: the Windows folder has a WSL "bash.exe" that tests would find
           # (and MSYS2's mingw Python before MSYS's own: the plug-in script runner starts python3)
           export PATH="$MSYSTEM_PREFIX/bin:/usr/bin:$PATH"
@@ -281,8 +282,6 @@ jobs:
         if: ${{ !cancelled() && inputs.tests != 'none' && inputs.focus == '' }}
         env:
           GALLIUM_DRIVER: llvmpipe
-          MESA_GL_VERSION_OVERRIDE: "3.3"
-          MESA_GLSL_VERSION_OVERRIDE: "330"
         run: |
           export PATH="$MSYSTEM_PREFIX/bin:/usr/bin:$PATH"
           cd "$KK_BUILD_DIR"
