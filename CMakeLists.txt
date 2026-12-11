@@ -510,7 +510,7 @@ set(KK_TESTS_WINDOWS_PENDING
   test_childprocessenv test_graphicscheck test_logexport test_plugincommands test_projectmanager test_session
   test_settingstransfer test_translations test_mediametadatacsv test_deliverpage test_folderscan test_effectsui
   test_folderimport test_inspector test_guideoverlay test_monitorcontrols test_registrythread test_projectlibrary
-  test_clipattributes test_comprender test_titlelayers test_transitionplay test_transitiontrim)
+  test_clipattributes test_comprender test_titlelayers test_transitionplay test_transitiontrim test_plugins)
 get_property(KK_ALL_TESTS DIRECTORY PROPERTY TESTS)
 foreach(t ${KK_ALL_TESTS})
   set(KK_GROUP ungrouped)

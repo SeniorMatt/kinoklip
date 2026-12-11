@@ -11,6 +11,10 @@
 namespace kktest {
 
 #ifdef Q_OS_WIN
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
 inline bool copyTree(const QString& from, const QString& to)
 {
     if (QFileInfo(from).isDir()) {
@@ -30,6 +34,13 @@ inline bool copyTree(const QString& from, const QString& to)
 inline bool linkOrCopy(const QString& target, const QString& linkPath)
 {
 #ifdef Q_OS_WIN
+    // A real symbolic link when the account may make one (an administrator, or Developer Mode), so a plug-in
+    // DLL reached through it is the same module as through its own path; otherwise a copy.
+    const std::wstring to = QDir::toNativeSeparators(QFileInfo(target).absoluteFilePath()).toStdWString();
+    const std::wstring from = QDir::toNativeSeparators(QFileInfo(linkPath).absoluteFilePath()).toStdWString();
+    const DWORD dir = QFileInfo(target).isDir() ? SYMBOLIC_LINK_FLAG_DIRECTORY : 0;
+    if (CreateSymbolicLinkW(from.c_str(), to.c_str(), dir | 0x2 /* ALLOW_UNPRIVILEGED_CREATE */))
+        return true;
     return copyTree(target, linkPath);
 #else
     return QFile::link(target, linkPath);

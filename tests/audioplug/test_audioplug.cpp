@@ -532,6 +532,9 @@ private slots:
 
     void probesRunInParallel()
     {
+#ifdef Q_OS_WIN
+        QSKIP("the slow probe is a POSIX shell script (sleep 1); a Windows version is phase 2");
+#endif
         // six "plugins" whose probe takes a second: three at a time need about two seconds, one by one six
         AudioPluginRegistry& reg = AudioPluginRegistry::instance();
         reg.waitForScan();
