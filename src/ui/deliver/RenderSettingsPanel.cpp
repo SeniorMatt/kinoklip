@@ -684,6 +684,10 @@ QWidget* RenderSettingsPanel::buildVideoTab()
              EncoderBackend::Vaapi, EncoderBackend::Qsv}) {
         m_encoder->addItem(encoderBackendName(b), int(b));
     }
+#ifdef Q_OS_WIN
+    for (EncoderBackend b : {EncoderBackend::Amf, EncoderBackend::Mf})
+        m_encoder->addItem(encoderBackendName(b), int(b));
+#endif
     m_encoder->setToolTip(
         tr("Hardware encoders are tested when the first render starts, or when you press "
            "Test Hardware Encoders. If the chosen one fails, the render falls back to the "
