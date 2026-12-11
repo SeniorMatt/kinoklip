@@ -66,6 +66,13 @@ def main():
             if os.path.isfile(unix):
                 shutil.copy(unix, os.path.join(bin_dir, base))
                 copied.add(base.lower())
+    # The compiler runtime: always shipped (every C++ DLL and the programs need it)
+    for name in ("libstdc++-6.dll", "libgcc_s_seh-1.dll", "libwinpthread-1.dll"):
+        src = os.path.join(prefix, "bin", name)
+        if os.path.isfile(src) and name.lower() not in copied:
+            shutil.copy(src, os.path.join(bin_dir, name))
+            copied.add(name.lower())
+            print(f"added {name} (ntldd did not list it)")
     # check with a clean PATH
     win = os.environ.get("SystemRoot") or os.environ.get("SYSTEMROOT") or r"C:\Windows"
     bin_win = subprocess.run(["cygpath", "-w", bin_dir], capture_output=True, text=True).stdout.strip()
@@ -73,7 +80,11 @@ def main():
     clean["PATH"] = ";".join([bin_win, win + r"\System32", win])
     bad = {}
     for root in roots(bin_dir):
-        _, missing = ntldd(root, clean)
+        found, missing = ntldd(root, clean)
+        for f in found:
+            low = f.lower().replace("\\", "/")
+            if not low.startswith(bin_win.lower().replace("\\", "/")) and "/windows/" not in low:
+                print(f"OUTSIDE {f} (for {os.path.basename(root)})")
         for m in missing:
             # ntldd also lists odd Windows delay-load names (AzureAttest*.dll, wtdccm.dll) for every Qt DLL;
             # an MSYS2 DLL is "lib*", "Qt6*" or lives in the prefix.

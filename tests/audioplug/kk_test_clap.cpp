@@ -4,6 +4,11 @@
 //   plain          org.kinoklip.test.gain   a stereo gain
 //   KK_CLAP_CRASH  org.kinoklip.test.crash  aborts in its init
 //   KK_CLAP_DELAY  org.kinoklip.test.delay  a 32 frame delay that reports its latency
+#ifdef _WIN32
+#define KK_TEST_EXPORT __declspec(dllexport)
+#else
+#define KK_TEST_EXPORT __attribute__((visibility("default")))
+#endif
 #include <clap/clap.h>
 
 #include <algorithm>
@@ -209,5 +214,5 @@ const void* entryGetFactory(const char* id)
 
 } // namespace
 
-extern "C" __attribute__((visibility("default"))) const clap_plugin_entry_t clap_entry = {
+extern "C" KK_TEST_EXPORT const clap_plugin_entry_t clap_entry = {
     CLAP_VERSION_INIT, entryInit, entryDeinit, entryGetFactory};
