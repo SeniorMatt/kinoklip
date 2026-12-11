@@ -2225,6 +2225,10 @@ The program was probably closed by the system because the computer ran out of me
 <context>
     <name>kk::ActionDescriptions</name>
     <message>
+        <source>Gives the left column (Media Pool, Effects, Edit Index, Keyframes) the full height of the Edit page, or only the height above the timeline.</source>
+        <translation>让左侧栏（媒体池、效果、剪辑索引、关键帧）占满剪辑页面的整个高度，或只占时间线上方的高度。</translation>
+    </message>
+    <message>
         <source>Splits the selected clips (or the clips on the Auto Select tracks) into their shots, where the picture jumps.</source>
         <translation>在画面跳变处把所选片段（或自动选择轨道上的片段）拆分成各个镜头。</translation>
     </message>
@@ -34576,6 +34580,10 @@ Restart Kinoklip to apply them.</source>
 </context>
 <context>
     <name>kk::StandardActions</name>
+    <message>
+        <source>Full Height Left Column</source>
+        <translation>左侧栏占满高度</translation>
+    </message>
     <message>
         <source>Detect Scene &amp;Cuts…</source>
         <translation>检测场景切换(&amp;C)…</translation>

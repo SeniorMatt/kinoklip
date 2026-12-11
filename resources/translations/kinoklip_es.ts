@@ -2233,6 +2233,10 @@ Probablemente el sistema cerró el programa porque el equipo se quedó sin memor
 <context>
     <name>kk::ActionDescriptions</name>
     <message>
+        <source>Gives the left column (Media Pool, Effects, Edit Index, Keyframes) the full height of the Edit page, or only the height above the timeline.</source>
+        <translation>Da a la columna izquierda (Medios, Efectos, Índice de edición, Fotogramas clave) toda la altura de la página Edición o solo la altura sobre la línea de tiempo.</translation>
+    </message>
+    <message>
         <source>Splits the selected clips (or the clips on the Auto Select tracks) into their shots, where the picture jumps.</source>
         <translation>Divide los clips seleccionados (o los de las pistas de selección automática) en sus planos, donde la imagen salta.</translation>
     </message>
@@ -34600,6 +34604,10 @@ Reiniciar Kinoklip para aplicarlos.</translation>
 </context>
 <context>
     <name>kk::StandardActions</name>
+    <message>
+        <source>Full Height Left Column</source>
+        <translation>Columna izquierda a toda la altura</translation>
+    </message>
     <message>
         <source>Detect Scene &amp;Cuts…</source>
         <translation>Detectar &amp;cortes de escena…</translation>

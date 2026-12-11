@@ -221,6 +221,7 @@
         "view.toggle_metadata": [],
         "view.toggle_inspector": [],
         "view.single_viewer": [],
+        "view.left_column_full_height": [],
         "view.toggle_source_timeline": ["Y"],
         "view.fullscreen_viewer": ["Ctrl+F"],
         "view.viewer_zoom_fit": [],

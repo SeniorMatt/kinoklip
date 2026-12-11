@@ -81,6 +81,8 @@ public:
     [[nodiscard]] QWidget* keyframesWindow() const { return m_keyframesWindow; }
 
 signals:
+    /// The full-height left column toggle changed (the main window syncs its toolbar button).
+    void leftColumnFullHeightChanged(bool full);
     /// Single viewer mode was switched on or off (the main window syncs its menu entry).
     void singleViewerChanged(bool single);
     /// "Open in Compositing Page" on a transition of the timeline (see
@@ -98,11 +100,10 @@ public:
     [[nodiscard]] MetadataPanel* metadata() const { return m_metadata; }
     [[nodiscard]] TimelinePanel* timeline() const { return m_timeline; }
     [[nodiscard]] KeyframesPanel* keyframes() const { return m_keyframes; }
-    /// True while the Effects library takes the whole left side of the page (Media Pool closed).
-    [[nodiscard]] bool effectsFullHeight() const;
     /// True while the whole left column (Media Pool, Effects, ...) has the full page height.
     [[nodiscard]] bool leftColumnFullHeight() const;
-    /// The option "Full Height Left Column" (Effects options menu; saved with the layout).
+    /// The toggle left of the Media Pool button (also in the Effects options menu): the whole left
+    /// column takes the page's full height. Saved with the layout (spec 262).
     void setLeftColumnFullHeight(bool full);
     [[nodiscard]] EffectsLibraryPanel* effectsPanel() const { return m_effects; }
 
@@ -154,7 +155,6 @@ private:
     bool m_singleShowsSource = false;
 
     bool m_leftFullHeight = false;
-    QList<int> m_columnSizesBeforeEffectsOut; // left column sizes while Effects is full height
     QAction* m_fullHeightAction = nullptr;
     QSplitter* m_outer = nullptr; ///< [effects library, when full height |] main
     QSplitter* m_main = nullptr; ///< vertical: top row, Keyframes (docked), bottom row

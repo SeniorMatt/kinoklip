@@ -2241,6 +2241,10 @@ The program was probably closed by the system because the computer ran out of me
 <context>
     <name>kk::ActionDescriptions</name>
     <message>
+        <source>Gives the left column (Media Pool, Effects, Edit Index, Keyframes) the full height of the Edit page, or only the height above the timeline.</source>
+        <translation>Задаёт левой колонке (медиапул, эффекты, индекс монтажа, ключевые кадры) полную высоту страницы монтажа или только высоту над таймлайном.</translation>
+    </message>
+    <message>
         <source>Splits the selected clips (or the clips on the Auto Select tracks) into their shots, where the picture jumps.</source>
         <translation>Разделяет выбранные клипы (или клипы на дорожках автовыбора) на кадры там, где картинка резко меняется.</translation>
     </message>
@@ -34624,6 +34628,10 @@ Restart Kinoklip to apply them.</source>
 </context>
 <context>
     <name>kk::StandardActions</name>
+    <message>
+        <source>Full Height Left Column</source>
+        <translation>Левая колонка на всю высоту</translation>
+    </message>
     <message>
         <source>Detect Scene &amp;Cuts…</source>
         <translation>Найти &amp;смену сцен…</translation>

@@ -554,7 +554,7 @@ bool CompViewer::eventFilter(QObject* watched, QEvent* event)
             s3::setViewerOrbit(m_nav3D == Qt::MiddleButton
                     ? s3::panned(o, d.x(), d.y(), m_surface->pictureRect().width())
                     : s3::orbited(o, d.x(), d.y()));
-            requestRender();
+            redrawForCamera();
             return true;
         }
         break;
@@ -574,7 +574,7 @@ bool CompViewer::eventFilter(QObject* watched, QEvent* event)
         auto* we = static_cast<QWheelEvent*>(event);
         if (shows3D() && we->angleDelta().y() != 0) {
             s3::setViewerOrbit(s3::zoomed(s3::viewerOrbit(), we->angleDelta().y() / 120.0));
-            requestRender();
+            redrawForCamera();
             return true;
         }
         if (!shows3D() && we->angleDelta().y() != 0 && isViewerPart(watched)) {
@@ -598,6 +598,26 @@ bool CompViewer::eventFilter(QObject* watched, QEvent* event)
 bool CompViewer::rendersNodes() const
 {
     return m_engine && m_engine->compositor() && m_session && m_session->isStored();
+}
+
+void CompViewer::showPicture(const RenderedFramePtr& frame)
+{
+    m_surface->setRenderedFrame(frame);
+    m_lastShown = frame;
+    ++m_framesShown;
+}
+
+void CompViewer::redrawForCamera()
+{
+    // Spec 261: the orbit camera is read by the renderer, so the picture has to be drawn again
+    // now. When the program engine renders this viewer's node (the usual case) it is asked for
+    // the playhead frame again; requestRender() does nothing then, which left the old camera on
+    // screen until the playhead moved (issue #67).
+    if (followsEngine()) {
+        m_engine->redrawStill();
+        return;
+    }
+    requestRender();
 }
 
 void CompViewer::requestRender()
@@ -737,8 +757,9 @@ void CompViewer::onRendered()
 {
     m_inFlight = false;
     const RenderedFramePtr frame = m_watcher->result();
-    if (frame && frame->ok && rendersNodes() && node())
-        m_surface->setRenderedFrame(frame);
+    if (frame && frame->ok && rendersNodes() && node()) {
+        showPicture(frame);
+    }
     if (m_renderAgain)
         requestRender();
 }
@@ -1270,8 +1291,9 @@ void CompViewer::keyPressEvent(QKeyEvent* e)
 void CompViewer::showFrame(const RenderedFramePtr& frame)
 {
     if (followsEngine()) {
-        if (isVisible() && node() && frame && frame->ok)
-            m_surface->setRenderedFrame(frame);
+        if (isVisible() && node() && frame && frame->ok) {
+            showPicture(frame);
+        }
         return;
     }
     if (rendersNodes()) {

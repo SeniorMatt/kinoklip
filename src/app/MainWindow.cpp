@@ -109,6 +109,7 @@ struct PanelToggle
     bool leftSide;
     bool takesDrops; ///< the panel accepts dropped files / clips: a drag over its button opens it
 };
+constexpr char kFullHeightAction[] = "view.left_column_full_height";
 constexpr PanelToggle kPanelToggles[] = {
     {"view.toggle_media_pool", PanelId::MediaPool, true, true},
     {"view.toggle_effects", PanelId::Effects, true, false},
@@ -606,6 +607,8 @@ void MainWindow::connectPageSignals()
     QAction* singleViewer = m_ctx.actions->action(QStringLiteral("view.single_viewer"));
     // The page also leaves / enters the mode itself (viewer header button, restored layout).
     connect(m_editPage, &EditPage::singleViewerChanged, singleViewer, &QAction::setChecked);
+    connect(m_editPage, &EditPage::leftColumnFullHeightChanged,
+        m_ctx.actions->action(QLatin1String(kFullHeightAction)), &QAction::setChecked);
     // ---- Compositing page: a transition of the timeline opened as a node graph (spec 128) ----
     connect(m_editPage, &EditPage::openTransitionInCompositingRequested, m_buildScope,
         [this](quint64 clipId, bool head) {
@@ -999,6 +1002,8 @@ void MainWindow::buildInterfaceBar()
         if (r21 && toggle.panel == PanelId::Gallery)
             add(toggle); // Resolve 21 puts the Gallery before the Media Pool
     }
+    // Edit page: the full / half height switch of the left column, left of the Media Pool (spec 262).
+    m_interfaceBar->addLeftAction(m_ctx.actions->action(QLatin1String(kFullHeightAction)));
     for (const PanelToggle& toggle : kPanelToggles) {
         // Resolve's Color page bar has no Scopes button: the panel stays in View > Panels.
         if (r21 && toggle.panel == PanelId::Scopes)
@@ -1082,6 +1087,8 @@ void MainWindow::connectAppActions()
     QAction* singleViewer = actions.action(QStringLiteral("view.single_viewer"));
     connect(singleViewer, &QAction::triggered, this,
         [this](bool on) { m_editPage->setSingleViewer(on); });
+    connect(actions.action(QLatin1String(kFullHeightAction)), &QAction::triggered, this,
+        [this](bool on) { m_editPage->setLeftColumnFullHeight(on); });
 
     // ---- Compositing page: Clip > Open in Compositing Page (the selected clip) ----
     connect(actions.action(QStringLiteral("clip.open_in_compositing")), &QAction::triggered, this,
@@ -1225,6 +1232,10 @@ void MainWindow::syncPanelToggles()
             m_interfaceBar->setActionShown(
                 m_ctx.actions->action(QLatin1String(id)), page && page == m_colorPage);
     }
+    QAction* fullHeight = m_ctx.actions->action(QLatin1String(kFullHeightAction));
+    fullHeight->setEnabled(page == m_editPage);
+    fullHeight->setChecked(m_editPage->leftColumnFullHeight());
+    m_interfaceBar->setActionShown(fullHeight, page == m_editPage);
     QAction* singleViewer = m_ctx.actions->action(QStringLiteral("view.single_viewer"));
     singleViewer->setEnabled(page == m_editPage);
     singleViewer->setChecked(m_editPage->isSingleViewer());

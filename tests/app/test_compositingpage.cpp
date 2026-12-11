@@ -25,6 +25,7 @@
 #include "core/SelectionModel.h"
 #include "core/Timeline.h"
 #include "playback/PlaybackEngine.h"
+#include "render/CompScene3D.h"
 #include "render/RenderTypes.h"
 #include "ui/common/ActionRegistry.h"
 #include "ui/common/AppContext.h"
@@ -3182,6 +3183,44 @@ private slots:
         t->play();
         QTRY_VERIFY_WITH_TIMEOUT(f.playback->rate() < 0.0, 5000);
         t->stop();
+    }
+
+    // Issue #67 (spec 261): dragging the 3D camera shows the new camera in the very next picture
+    // the viewer shows, not only when the playhead moves. Counted in pictures, not in time.
+    void spec261_cameraDragShowsInTheNextPicture()
+    {
+        Fixture f(true, true);
+        f.project.timeline()->setPlayhead(20);
+        f.showPage();
+        const quint64 shape = f.session()->addNode(nodetypes::Shape3D);
+        f.session()->setViewerNode(0, shape);
+        f.session()->setSelection({shape});
+        CompViewer* v = f.page()->viewer(0);
+        QVERIFY(f.session()->isStored());
+        QTRY_VERIFY_WITH_TIMEOUT(v->framesShown() > 0 && v->lastShown(), 10000);
+        QTest::qWait(300); // let the pictures in flight arrive
+        const auto saved = render::scene3d::viewerOrbit();
+        QWidget* surface = v->surface()->widget();
+        const auto mouse = [&](QEvent::Type type, QPointF p, Qt::MouseButton b, Qt::MouseButtons bs) {
+            QMouseEvent e(type, p, surface->mapToGlobal(p), b, bs, Qt::NoModifier);
+            QCoreApplication::sendEvent(surface, &e);
+        };
+        const QPointF start = QPointF(surface->width() / 2.0, surface->height() / 2.0);
+        mouse(QEvent::MouseButtonPress, start, Qt::LeftButton, Qt::LeftButton);
+        for (int step = 1; step <= 3; ++step) {
+            const int before = v->framesShown();
+            const RenderedFramePtr old = v->lastShown();
+            mouse(QEvent::MouseMove, start + QPointF(40.0 * step, 10.0 * step), Qt::NoButton,
+                Qt::LeftButton);
+            // The next picture shown, whatever the time it takes, is the new camera.
+            QTRY_VERIFY_WITH_TIMEOUT(v->framesShown() > before, 10000);
+            const RenderedFramePtr now = v->lastShown();
+            QVERIFY(now && now != old);
+            if (!old->image.isNull() && !now->image.isNull())
+                QVERIFY2(old->image != now->image, "the picture still shows the old camera");
+        }
+        mouse(QEvent::MouseButtonRelease, start, Qt::LeftButton, Qt::NoButton);
+        render::scene3d::setViewerOrbit(saved);
     }
 
     // ---- issue #7 (spec 99) ----

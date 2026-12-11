@@ -164,6 +164,7 @@ Menu viewMenu()
         }),
         M("Panels", {
             A("view.toggle_media_pool"),
+            A("view.left_column_full_height"),
             A("view.toggle_effects"),
             A("view.toggle_inspector"),
             A("view.toggle_metadata"),
