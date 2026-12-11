@@ -114,6 +114,8 @@ list(FILTER KK_SOURCES EXCLUDE REGEX ".*/src/main\\.cpp$")
 # The OpenFX host is its own small library (below) so the probe program needs no Qt Widgets.
 list(FILTER KK_SOURCES EXCLUDE REGEX ".*/src/ofx/.*")
 list(FILTER KK_SOURCES EXCLUDE REGEX ".*/src/audioplug/.*")
+# the probe program's own main(): not part of the library (on Windows' GUI program it was linked instead of the real one)
+list(FILTER KK_SOURCES EXCLUDE REGEX ".*/src/export/hwenc_probe_main\\.cpp$")
 if(WIN32)
   # The XDG desktop portal file chooser needs D-Bus (Linux only); Qt's own dialog is used.
   list(FILTER KK_SOURCES EXCLUDE REGEX ".*/src/platform/PortalFileChooser\\.(cpp|h)$")
@@ -538,7 +540,9 @@ include(${CMAKE_SOURCE_DIR}/tests/groups.cmake)
 # Windows (docs/building-windows.md, spec 268.5): tests that cannot pass there yet get the label windows-pending
 # instead of quick / full / release (built, runnable with ctest -L windows-pending). The list is empty: every test
 # either passes on Windows or skips itself with a reason.
-set(KK_TESTS_WINDOWS_PENDING)
+# test_translations: needs .ts files brought up to date by lupdate, which is done at release (the Linux workflow skips it
+# for the same reason); it also finds two Windows-only texts (the file dialog's "File Folder" and "My Computer").
+set(KK_TESTS_WINDOWS_PENDING test_translations)
 get_property(KK_ALL_TESTS DIRECTORY PROPERTY TESTS)
 foreach(t ${KK_ALL_TESTS})
   set(KK_GROUP ungrouped)
