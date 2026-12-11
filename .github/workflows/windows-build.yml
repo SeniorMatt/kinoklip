@@ -94,7 +94,7 @@ jobs:
       - name: Build
         run: |
           ccache -z
-          cmake --build "$KK_BUILD_DIR" -j4
+          cmake --build "$KK_BUILD_DIR" -j4 -- -k 0
           ccache -s | head -8
 
       - name: Save ccache
