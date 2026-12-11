@@ -17,6 +17,7 @@
 #include <QColor>
 #include <QHash>
 #include <QString>
+#include <QStringList>
 #include <QVector>
 
 #include <cstdint>
@@ -200,6 +201,11 @@ struct ClipData
     /// every project saved before this existed).
     int audioStream = -1;
     quint64 linkGroup = 0; ///< V+A clips from the same source share a non-zero group id
+
+    /// Ids of the Inspector presets (ui/inspector/InspectorPresets.h) applied to this clip, so
+    /// Preferences > Presets can find the clips to update after a preset was edited. Empty in
+    /// projects from before presets existed.
+    QStringList presetIds;
 
     ParamSet transform; ///< keys::PosX ... keys::CropB, statics keys::FlipH/FlipV/ZoomLinked
     ParamSet audio; ///< keys::VolumeDb, keys::Pan

@@ -13,6 +13,7 @@
 
 class QColor;
 class QMenu;
+class QWidget;
 class QString;
 
 namespace kk {
@@ -96,6 +97,20 @@ public:
     {
         (void)ref;
         return {};
+    }
+    /// True if the host offers Inspector presets (inspector/InspectorPresets.h) for @p ref: its
+    /// row then has a preset button left of the reset button. Default: no.
+    [[nodiscard]] virtual bool supportsPresets(const ParamRef& ref) const
+    {
+        (void)ref;
+        return false;
+    }
+    /// The preset button of row @p ref was clicked: shows the preset popup below @p anchor.
+    virtual void showPresetMenu(const ParamRef& ref, const ParamDescriptor& desc, QWidget* anchor)
+    {
+        (void)ref;
+        (void)desc;
+        (void)anchor;
     }
     /// Asks the user for a colour (modal). Returns an invalid colour if cancelled.
     [[nodiscard]] virtual QColor pickColor(const QColor& initial, const QString& title) = 0;

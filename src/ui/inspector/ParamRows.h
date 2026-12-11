@@ -25,8 +25,9 @@ inline constexpr int kLabel = 0; ///< right-aligned parameter name
 inline constexpr int kEditor = 1; ///< value field / checkbox / combo / swatch / text
 inline constexpr int kSlider = 2; ///< optional slider (number rows); others span into it
 inline constexpr int kKeyframe = 3; ///< prev / diamond / next (animatable number rows)
-inline constexpr int kReset = 4; ///< reset-to-default button
-inline constexpr int kColumnCount = 5;
+inline constexpr int kPreset = 4; ///< preset popup button (hosts with presets)
+inline constexpr int kReset = 5; ///< reset-to-default button
+inline constexpr int kColumnCount = 6;
 } // namespace paramgrid
 
 /// Editor of one parameter. Created once per structure (clip, effect list) and then only
@@ -53,6 +54,8 @@ public:
     /// right now includes it as a finished step. Default: nothing open.
     virtual void finishPendingEdit() { }
 
+    /// The preset button left of the reset button (null when the host has no presets).
+    [[nodiscard]] QToolButton* presetButton() const { return m_preset; }
     /// Address of the parameter.
     [[nodiscard]] const ParamRef& ref() const { return m_ref; }
     /// Descriptor of the parameter (a copy, so synthetic descriptors work too).
@@ -101,6 +104,7 @@ protected:
     ParamEditHost& m_host;
     QLabel* m_label = nullptr;
     QToolButton* m_reset = nullptr;
+    QToolButton* m_preset = nullptr; ///< the preset button, if the host offers presets
     QWidget* m_main = nullptr; ///< the editor widget the keyboard works on (ValueField, combo, ...)
     QList<QWidget*> m_extra; ///< more widgets of the row (the keyframe buttons)
     bool m_resetEnabled = true; ///< cached so refresh() only touches the button on change

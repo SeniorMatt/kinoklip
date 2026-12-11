@@ -83,6 +83,14 @@ QPainterPath glyphPath(InspectorGlyph glyph)
         path.cubicTo(15, 6, 12, 13, 8, 12);
         path.cubicTo(6, 11.5, 7, 9, 9, 9.5);
         break;
+    case InspectorGlyph::Preset:
+        // Three slider tracks with a knob each: a saved set of values.
+        for (const auto& [y, x] : {std::pair {4.5, 10.5}, std::pair {8.0, 5.5}, std::pair {11.5, 9.0}}) {
+            path.moveTo(2.5, y);
+            path.lineTo(13.5, y);
+            path.addEllipse(QPointF(x, y), 1.5, 1.5);
+        }
+        break;
     case InspectorGlyph::EditOnScreen:
         path.moveTo(3, 13);
         path.lineTo(4, 9.5);
