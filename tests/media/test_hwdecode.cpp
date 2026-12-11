@@ -331,9 +331,11 @@ private Q_SLOTS:
         } else {
             QVERIFY(cuda.error != QStringLiteral("no NVIDIA driver"));
         }
+#ifndef Q_OS_WIN // Windows has no /dev/dri; Quick Sync is found through its runtime DLL
         if (!QFile::exists(QStringLiteral("/dev/dri"))) {
             QVERIFY(!qsvRuntimePresent());
         }
+#endif
     }
 
     void exportOrderTriesNvdecFirst()
@@ -345,8 +347,10 @@ private Q_SLOTS:
         // Same backends, only the order changes; an explicit choice and Off are not touched.
         for (HwAccelMode mode : playback)
             QVERIFY(exporting.contains(mode));
+#ifndef Q_OS_WIN // VAAPI is Linux only: no candidate for it on Windows
         QCOMPARE(detail::hwCandidates(HwAccelMode::Vaapi, true),
             QList<HwAccelMode> {HwAccelMode::Vaapi});
+#endif
         QVERIFY(detail::hwCandidates(HwAccelMode::Off, true).isEmpty());
     }
 

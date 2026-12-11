@@ -26,6 +26,9 @@
 #include <cerrno>
 #include <csignal>
 #endif
+#ifdef Q_OS_WIN
+#include <windows.h> // after the Qt headers (it breaks QUuid when first)
+#endif
 
 namespace kk {
 
@@ -46,6 +49,15 @@ bool otherProcessAlive(qint64 pid)
 #ifdef Q_OS_UNIX
     // Signal 0 only checks for existence; EPERM means it exists but belongs to someone else.
     return ::kill(pid_t(pid), 0) == 0 || errno == EPERM;
+#elif defined(Q_OS_WIN)
+    // A process that still runs has no exit code yet; one we may not open (a system process) exists too.
+    HANDLE h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, DWORD(pid));
+    if (!h)
+        return GetLastError() == ERROR_ACCESS_DENIED;
+    DWORD code = 0;
+    const bool running = GetExitCodeProcess(h, &code) && code == STILL_ACTIVE;
+    CloseHandle(h);
+    return running;
 #else
     return false;
 #endif

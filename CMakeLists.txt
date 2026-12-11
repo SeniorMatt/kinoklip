@@ -114,6 +114,8 @@ list(FILTER KK_SOURCES EXCLUDE REGEX ".*/src/main\\.cpp$")
 # The OpenFX host is its own small library (below) so the probe program needs no Qt Widgets.
 list(FILTER KK_SOURCES EXCLUDE REGEX ".*/src/ofx/.*")
 list(FILTER KK_SOURCES EXCLUDE REGEX ".*/src/audioplug/.*")
+# the probe program's own main(): not part of the library (on Windows' GUI program it was linked instead of the real one)
+list(FILTER KK_SOURCES EXCLUDE REGEX ".*/src/export/hwenc_probe_main\\.cpp$")
 if(WIN32)
   # The XDG desktop portal file chooser needs D-Bus (Linux only); Qt's own dialog is used.
   list(FILTER KK_SOURCES EXCLUDE REGEX ".*/src/platform/PortalFileChooser\\.(cpp|h)$")
@@ -220,6 +222,10 @@ if(KK_ORT_INCLUDE AND KK_ORT_LIBRARY)
   target_include_directories(kinoklip_core PRIVATE ${KK_ORT_INCLUDE})
   target_link_libraries(kinoklip_core PUBLIC ${KK_ORT_LIBRARY})
   target_compile_definitions(kinoklip_core PUBLIC KK_HAVE_ONNXRUNTIME=1)
+  if(WIN32)
+    # onnxruntime_c_api.h spells its calling convention _stdcall, which MinGW only knows without -std=c++20 strict
+    target_compile_definitions(kinoklip_core PRIVATE _stdcall=__stdcall)
+  endif()
 endif()
 if(LIBRAW_FOUND)
   target_link_libraries(kinoklip_core PUBLIC PkgConfig::LIBRAW)
@@ -297,10 +303,24 @@ if(TARGET Qt6::lupdate AND Python3_Interpreter_FOUND)
 endif()
 
 # ---- Application ----
-add_executable(${APP_ID} src/main.cpp)
+set(KK_APP_SOURCES src/main.cpp)
+if(WIN32)
+  # Icon and version information of kinoklip.exe (resources/icons/app -> packaging/windows/kinoklip.ico).
+  # RC is enabled here, after the project() call, so Linux configures do not need a resource compiler.
+  enable_language(RC)
+  string(REPLACE "." "," KK_RC_VERSION "${PROJECT_VERSION}.0")
+  set(KK_RC_VERSION_STRING "${PROJECT_VERSION}")
+  configure_file(${CMAKE_SOURCE_DIR}/packaging/windows/kinoklip.rc.in ${CMAKE_BINARY_DIR}/kinoklip.rc @ONLY)
+  list(APPEND KK_APP_SOURCES ${CMAKE_BINARY_DIR}/kinoklip.rc)
+endif()
+add_executable(${APP_ID} ${KK_APP_SOURCES})
 target_link_libraries(${APP_ID} PRIVATE kinoklip_core)
-# Windows: a console program for now, so `kinoklip --version`, `kinoklip mcp` and the command line work
-# (phase 2: a GUI subsystem build that attaches to the parent console).
+# Windows: a GUI-subsystem program (no console window from the Start menu); main() attaches to the parent
+# console when started from a terminal, so `kinoklip --version`, `kinoklip mcp` and the command line work
+# (src/platform/WindowsStartup.cpp).
+if(WIN32)
+  set_target_properties(${APP_ID} PROPERTIES WIN32_EXECUTABLE ON)
+endif()
 set_target_properties(${APP_ID} PROPERTIES MACOSX_BUNDLE ON)
 install(TARGETS ${APP_ID} RUNTIME DESTINATION bin BUNDLE DESTINATION .)
 # Example plugins and the plugin manifest schema (docs/plugins); bundled plugins go to
@@ -310,6 +330,7 @@ install(DIRECTORY plugins/bundled/ DESTINATION share/kinoklip/plugins)
 install(FILES docs/plugins/plugin.schema.json DESTINATION share/kinoklip)
 
 # ---- Tests: every tests/**/test_*.cpp becomes its own executable ----
+option(KK_TEST_SOFTWARE_GL "Windows: the OpenGL tests use Mesa's opengl32sw.dll next to the tests (CI runners without a GPU)" OFF)
 enable_testing()
 set(KK_TESTS_CLASSIC_LOOK test_effectstackshots test_theme test_themeswitch test_resolvelook test_welcome test_looklive test_timelinelook test_otherstyles test_schemecolors)
 find_program(KK_DBUS_RUN_SESSION dbus-run-session)
@@ -326,6 +347,16 @@ foreach(test_src ${KK_TESTS})
     set(KK_TEST_LAUNCH ${CMAKE_SOURCE_DIR}/scripts/lsan_run.sh ${test_name})
   endif()
   add_executable(${test_name} ${test_src})
+  # Tests that use the compositor / an OpenGL context: label "gl" (Windows CI runs them again on the real
+  # "windows" platform with Mesa's software OpenGL, see .github/workflows/windows-build.yml)
+  file(READ ${test_src} KK_TEST_TEXT)
+  if(KK_TEST_TEXT MATCHES "Compositor|QOpenGL|GlContext")
+    list(APPEND KK_GL_TESTS ${test_name})
+  endif()
+  if(WIN32)
+    # QSettings as an ini file in %APPDATA% like the program (the tests clear their own organisation's file)
+    target_sources(${test_name} PRIVATE ${CMAKE_SOURCE_DIR}/tests/tools/win_ini_settings.cpp)
+  endif()
   target_link_libraries(${test_name} PRIVATE kinoklip_core Qt6::Test)
   target_compile_definitions(${test_name} PRIVATE KK_TEST_DATA_DIR="${CMAKE_SOURCE_DIR}/tests/data")
   if(test_name MATCHES "^test_(filedialogs|rendernotify|openurl)$" AND KK_DBUS_RUN_SESSION)
@@ -342,6 +373,14 @@ foreach(test_src ${KK_TESTS})
   # sizes, so they run with it on; the tests listed in KK_TESTS_CLASSIC_LOOK check the stored
   # style, colour scheme and icons (the look off) and test_resolvelook switches it itself.
   set(KK_TEST_ENV "QT_QPA_PLATFORM=offscreen")
+  if(WIN32 AND (test_name IN_LIST KK_GL_TESTS OR test_name MATCHES "^test_(plugincommands)$"))
+    # needs a real OpenGL context, which Qt's offscreen platform has not on Windows: the "windows" platform, and on the
+    # CI runner (no GPU) Mesa's llvmpipe as opengl32sw.dll next to the tests (QT_OPENGL=software loads that file)
+    set(KK_TEST_ENV "QT_QPA_PLATFORM=windows")
+    if(KK_TEST_SOFTWARE_GL)
+      list(APPEND KK_TEST_ENV "QT_OPENGL=software")
+    endif()
+  endif()
   if(NOT test_name IN_LIST KK_TESTS_CLASSIC_LOOK)
     list(APPEND KK_TEST_ENV "KK_RESOLVE_LOOK=1")
   endif()
@@ -503,16 +542,12 @@ endif()
 # docs/building.md "Test groups"). A test in no list gets the label "ungrouped" and
 # check_test_groups fails.
 include(${CMAKE_SOURCE_DIR}/tests/groups.cmake)
-# Windows (docs/building-windows.md, spec 268.5): tests that still assume Linux (a POSIX shell, /home/..., XDG trash,
-# pid 1, absolute paths like /luts/x, symbolic links, lupdate), that write settings without an organization name,
-# or (test_compcolor) pass alone but fail in the whole quick run.
-# They are built and can be run (ctest -L windows-pending) but are not part of the quick group there.
-set(KK_TESTS_WINDOWS_PENDING
-  test_childprocessenv test_graphicscheck test_logexport test_plugincommands test_projectmanager test_session
-  test_settingstransfer test_translations test_mediametadatacsv test_deliverpage test_folderscan test_effectsui
-  test_folderimport test_inspector test_guideoverlay test_monitorcontrols test_registrythread test_projectlibrary
-  test_clipattributes test_comprender test_titlelayers test_transitionplay test_transitiontrim test_plugins
-  test_compcolor)
+# Windows (docs/building-windows.md, spec 268.5): tests that cannot pass there yet get the label windows-pending
+# instead of quick / full / release (built, runnable with ctest -L windows-pending). The list is empty: every test
+# either passes on Windows or skips itself with a reason.
+# test_translations: needs .ts files brought up to date by lupdate, which is done at release (the Linux workflow skips it
+# for the same reason); it also finds two Windows-only texts (the file dialog's "File Folder" and "My Computer").
+set(KK_TESTS_WINDOWS_PENDING test_translations)
 get_property(KK_ALL_TESTS DIRECTORY PROPERTY TESTS)
 foreach(t ${KK_ALL_TESTS})
   set(KK_GROUP ungrouped)
@@ -528,6 +563,9 @@ foreach(t ${KK_ALL_TESTS})
   endif()
   if(t STREQUAL "test_memorysoak")
     set(KK_GROUP "${KK_GROUP};soak")
+  endif()
+  if(t IN_LIST KK_GL_TESTS)
+    set(KK_GROUP "${KK_GROUP};gl")
   endif()
   set_tests_properties(${t} PROPERTIES LABELS "${KK_GROUP}")
 endforeach()

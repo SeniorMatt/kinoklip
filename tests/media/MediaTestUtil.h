@@ -38,7 +38,9 @@ inline bool ensureFixtures(QString* why)
         = QDir::cleanPath(QStringLiteral(KK_TEST_DATA_DIR "/../../scripts/make_test_media.sh"));
     QProcess process;
     process.setProcessChannelMode(QProcess::ForwardedChannels);
-    process.start(QStringLiteral("bash"), {script, fixtureDir()});
+    // The first bash on PATH: on Windows the system folder's bash.exe (WSL) would be found before the MSYS2 one
+    const QString bash = QStandardPaths::findExecutable(QStringLiteral("bash"));
+    process.start(bash.isEmpty() ? QStringLiteral("bash") : bash, {script, fixtureDir()});
     if (!process.waitForFinished(5 * 60 * 1000) || process.exitStatus() != QProcess::NormalExit
         || process.exitCode() != 0) {
         *why = QStringLiteral("make_test_media.sh failed (exit code %1)").arg(process.exitCode());

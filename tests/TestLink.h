@@ -52,4 +52,18 @@ inline bool linkOrCopy(const QString& target, const QString& linkPath)
 #endif
 }
 
+/// A real symbolic link or false (no copy fallback: for loops, where a copy would recurse). Windows needs an
+/// administrator or Developer Mode for it; tests QSKIP when it fails.
+inline bool symlinkOnly(const QString& target, const QString& linkPath)
+{
+#ifdef Q_OS_WIN
+    const std::wstring to = QDir::toNativeSeparators(QFileInfo(target).absoluteFilePath()).toStdWString();
+    const std::wstring from = QDir::toNativeSeparators(QFileInfo(linkPath).absoluteFilePath()).toStdWString();
+    const unsigned long dir = QFileInfo(target).isDir() ? 0x1UL : 0UL;
+    return CreateSymbolicLinkW(from.c_str(), to.c_str(), dir | 0x2UL);
+#else
+    return QFile::link(target, linkPath);
+#endif
+}
+
 } // namespace kktest

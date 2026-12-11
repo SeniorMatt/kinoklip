@@ -58,7 +58,19 @@ ScriptRunner::~ScriptRunner()
 
 QString ScriptRunner::pythonProgram()
 {
+#ifdef Q_OS_WIN
+    // python.org's installer (and MSYS2's package) name the program python.exe; python3.exe may be missing, or
+    // be the Microsoft Store stub in ...\WindowsApps that only opens the Store.
+    for (const char* name : {"python3", "python"}) {
+        const QString found = QStandardPaths::findExecutable(QString::fromLatin1(name));
+        if (!found.isEmpty() && !found.contains(QLatin1String("/WindowsApps/"), Qt::CaseInsensitive)
+            && !found.contains(QLatin1String("\\WindowsApps\\"), Qt::CaseInsensitive))
+            return found;
+    }
+    return {};
+#else
     return QStandardPaths::findExecutable(QStringLiteral("python3"));
+#endif
 }
 
 QStringList ScriptRunner::launchArguments(const QString& sdkDir, const QString& scriptFile)

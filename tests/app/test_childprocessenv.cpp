@@ -40,12 +40,26 @@ private slots:
         // A real child sees exactly that.
         QProcess sh;
         platform::prepareChildProcess(sh);
+#ifdef Q_OS_WIN
+        sh.start(QStringLiteral("cmd.exe"), {QStringLiteral("/c"), QStringLiteral("set")});
+        QVERIFY(sh.waitForFinished(5000));
+        const QList<QByteArray> lines = sh.readAllStandardOutput().split('\n');
+        bool sawXdg = false;
+        for (const QByteArray& raw : lines) {
+            const QByteArray line = raw.trimmed();
+            QVERIFY(!line.startsWith("LD_LIBRARY_PATH="));
+            if (line == "XDG_DATA_DIRS=/usr/local/share:/usr/share")
+                sawXdg = true;
+        }
+        QVERIFY(sawXdg);
+#else
         sh.start(QStringLiteral("/bin/sh"),
             {QStringLiteral("-c"),
                 QStringLiteral("echo \"${LD_LIBRARY_PATH-unset}|$XDG_DATA_DIRS\"")});
         QVERIFY(sh.waitForFinished(5000));
         QCOMPARE(
             sh.readAllStandardOutput().trimmed(), QByteArray("unset|/usr/local/share:/usr/share"));
+#endif
 
         // The scoped variant changes our own environment only temporarily.
         {

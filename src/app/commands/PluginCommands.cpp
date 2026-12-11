@@ -636,6 +636,7 @@ CommandResult runCopyBuiltin(CommandContext&, const CommandArgs& args)
         if (!in.open(QIODevice::ReadOnly))
             continue;
         QString text = QString::fromUtf8(in.readAll());
+        text.replace(QStringLiteral("\r\n"), QStringLiteral("\n")); // a Windows checkout has CRLF; the patterns below need LF
         if (f.fileName() == QLatin1String("plugin.json")) {
             text.replace(QRegularExpression(QStringLiteral("^  \"id\": \".*\",$"),
                              QRegularExpression::MultilineOption),

@@ -39,7 +39,11 @@ private slots:
     {
         QTemporaryDir dir;
         QVERIFY(dir.isValid());
+#ifdef Q_OS_WIN
+        const QString bundle = dir.filePath(QStringLiteral("plugins/a.ofx.bundle/Contents/Win64"));
+#else
         const QString bundle = dir.filePath(QStringLiteral("plugins/a.ofx.bundle/Contents/Linux-x86-64"));
+#endif
         QVERIFY(QDir().mkpath(bundle));
         QFile binary(bundle + QStringLiteral("/a.ofx"));
         QVERIFY(binary.open(QIODevice::WriteOnly));
@@ -49,7 +53,11 @@ private slots:
         OfxRegistry& reg = OfxRegistry::instance();
         reg.setSearchDirs({dir.filePath(QStringLiteral("plugins"))});
         reg.setCacheFile(dir.filePath(QStringLiteral("cache.json")));
+#ifdef Q_OS_WIN
+        reg.setProbeProgram(QStringLiteral("hostname.exe")); // starts, writes nothing useful: a failed probe
+#else
         reg.setProbeProgram(QStringLiteral("/bin/true")); // starts, writes nothing: a failed probe
+#endif
         QSignalSpy finished(&reg, &OfxRegistry::scanFinished);
         reg.reloadAsync(false);
         // The finishing call is queued to the registry's thread: it only arrives if that is this one.

@@ -322,8 +322,10 @@ private slots:
         answerNextMessageBox(QStringLiteral("Yes"));
         QTest::keyClick(view, Qt::Key_Delete);
         QVERIFY(!QFileInfo::exists(gamma));
+#ifndef Q_OS_WIN // Windows: the Recycle Bin, not the freedesktop trash folder
         QVERIFY(QFileInfo::exists(
             qEnvironmentVariable("XDG_DATA_HOME") + QStringLiteral("/Trash/files/Gamma.kkproj")));
+#endif
         QVERIFY(m_window->model()->rowOf(gamma) < 0);
     }
 

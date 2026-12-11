@@ -205,9 +205,14 @@ private slots:
         QVERIFY(f.setFileTime(
             QDateTime::currentDateTime().addSecs(-3600), QFileDevice::FileModificationTime));
         f.close();
-        // Written by a process that is still running (pid 1): left alone.
+        // Written by a process that is still running (pid 1; Windows: 4, the System process): left alone.
+#ifdef Q_OS_WIN
+        constexpr int kOtherRunningPid = 4;
+#else
+        constexpr int kOtherRunningPid = 1;
+#endif
         const QString foreign = write(QStringLiteral("foreign.kkproj"),
-            {{QStringLiteral("documentPath"), QString()}, {QStringLiteral("pid"), 1}});
+            {{QStringLiteral("documentPath"), QString()}, {QStringLiteral("pid"), kOtherRunningPid}});
         // 0.1.0-alpha.1 autosave without the info object: ignored.
         const QString legacy = write(QStringLiteral("legacy.kkproj"), {});
         QVERIFY(AutosaveController::findRecoverable().isEmpty());

@@ -46,7 +46,12 @@ bool isMediaFile(const MediaItem& item)
 
 QString cleanDirectory(const QString& dir)
 {
+#ifdef Q_OS_WIN
+    // "/m/day1" and "C:/m/day1" name the same folder: a path without a drive belongs to the current drive
+    return QDir::cleanPath(QFileInfo(dir).absoluteFilePath());
+#else
     return QDir::cleanPath(dir);
+#endif
 }
 
 bool yes(const QString& text)

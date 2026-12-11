@@ -649,7 +649,15 @@ private Q_SLOTS:
             QSKIP(qPrintable(m_skip));
         }
         ExportSettings s;
+#ifdef Q_OS_WIN
+        // a folder that cannot be made because a file is in its place
+        QFile blocker(m_dir.filePath(QStringLiteral("blocker")));
+        QVERIFY(blocker.open(QIODevice::WriteOnly));
+        blocker.close();
+        s.outputPath = m_dir.filePath(QStringLiteral("blocker/out.mp4"));
+#else
         s.outputPath = QStringLiteral("/proc/kinoklip-cannot-write/out.mp4");
+#endif
         const ExportResult r = render(s);
         QVERIFY(!r.ok);
         QVERIFY(!r.cancelled);

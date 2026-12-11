@@ -198,7 +198,12 @@ private slots:
         ok("plugin.copy_builtin",
             {{"builtin", "invert"}, {"id", "me.my-invert"}, {"name", "My Invert"}});
         const auto* p = PluginRegistry::instance().find(QStringLiteral("me.my-invert"));
-        QVERIFY(p && p->valid);
+        QString why = p ? QString() : QStringLiteral("plugin not found");
+        if (p) {
+            for (const auto& problem : p->problems)
+                why += problem.text() + QLatin1Char(';');
+        }
+        QVERIFY2(p && p->valid, qPrintable(why));
         QCOMPARE(p->manifest.name, QString("My Invert"));
         QVERIFY(EffectRegistry::instance().find(QStringLiteral("plugin:me.my-invert/invert")));
         QVERIFY(

@@ -276,7 +276,8 @@ rm -f "$FMT/.err"
 
 # 11. Broken files: random bytes with a video extension, and a truncated MP4 (header intact,
 #     media data cut off at 40 %).
-head -c 65536 /dev/urandom > "$OUT/corrupt.mp4"
+# (text, not random bytes: random ones sometimes pass for a TGA image or an MP3 stream, which made the tests flaky)
+yes "this is not a video file, only text that repeats" | head -c 65536 > "$OUT/corrupt.mp4" || true
 size=$(stat -c %s "$OUT/h264_25fps.mp4")
 head -c $((size * 4 / 10)) "$OUT/h264_25fps.mp4" > "$OUT/truncated.mp4"
 : > "$OUT/empty.mov"

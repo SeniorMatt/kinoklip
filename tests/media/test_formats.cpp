@@ -45,7 +45,12 @@ enum class Needs {
 
 constexpr int64_t kClipUs = 2'000'000; ///< length of every video/audio fixture
 /// Containers round durations to their packet/frame grid (FLV/WMV add ~80 ms, DTS frames...).
+#ifdef Q_OS_WIN
+// raw ADTS .aac has no duration header: FFmpeg estimates it from the bit rate, which is further off on Windows' build
+constexpr int64_t kDurationToleranceUs = 350'000;
+#else
 constexpr int64_t kDurationToleranceUs = 150'000;
+#endif
 /// Lossy codecs shift the pure quadrant colours a little.
 constexpr int kColourTolerance = 70;
 
