@@ -1767,6 +1767,13 @@ void InspectorPanel::refreshValues()
 void InspectorPanel::updateHeader()
 {
     const ClipData* c = clip(m_clipId);
+    // A selected audio transition shows its audio clip (#79), as Resolve names the audio clip.
+    bool audioTransitionShown = false;
+    if (c && m_structure.transitionClipId != 0 && m_structure.transitionClipId != m_clipId)
+        if (const ClipData* a = clip(m_structure.transitionClipId)) {
+            c = a;
+            audioTransitionShown = true;
+        }
     if (!c && m_trackId) {
         if (const TrackData* t = mixerops::audioTrack(m_ctx.project->timeline()->data(), m_trackId)) {
             m_clipName->parentWidget()->setVisible(true);
@@ -1790,7 +1797,7 @@ void InspectorPanel::updateHeader()
     QString info;
     switch (c->kind) {
     case ClipKind::Media:
-        info = m_structure.onVideoTrack ? tr("Video clip") : tr("Audio clip");
+        info = m_structure.onVideoTrack && !audioTransitionShown ? tr("Video clip") : tr("Audio clip");
         break;
     case ClipKind::Title:
         info = tr("Title");
