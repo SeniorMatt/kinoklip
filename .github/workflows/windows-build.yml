@@ -154,14 +154,13 @@ jobs:
             for t in $(sed 's/^[0-9]*://' "$KK_BUILD_DIR/Testing/Temporary/LastTestsFailed.log"); do
               case "$t" in check_*) continue;; esac
               echo "=== $t"
-              (cd "$KK_BUILD_DIR" && KK_RESOLVE_LOOK=1 timeout 120 "./$t.exe" 2>&1 | grep -v "^PASS\|^QDEBUG\|^Totals\|^\*\*\*\*\*\*\*\*\*" | head -30) || true
+              (cd "$KK_BUILD_DIR" && KK_RESOLVE_LOOK=1 timeout 120 "./$t.exe" > "$RUNNER_TEMP/t.out" 2>&1; echo "exit code $?"; tr -d '\000' < "$RUNNER_TEMP/t.out" | grep -a -v "^PASS\|^QDEBUG\|^Totals\|^\*\*\*\*\*\*\*\*\*" | head -c 2500) || true
             done
           fi
 
       - name: Screenshot of the Edit page (llvmpipe)
         if: ${{ !cancelled() }}
         continue-on-error: true
-        shell: pwsh
         env:
           QT_QPA_PLATFORM: windows
           GALLIUM_DRIVER: llvmpipe
@@ -169,12 +168,12 @@ jobs:
           MESA_GLSL_VERSION_OVERRIDE: "330"
           KK_SCREENSHOT_SIZE: 1600x900
         run: |
-          $bin = "dist\windows\Kinoklip-windows-x86_64\bin"
-          Get-ChildItem "$env:MSYS2_ROOT" -ErrorAction SilentlyContinue | Out-Null
-          $msys = "C:\msys64\ucrt64\bin"
-          foreach ($f in "opengl32.dll","libgallium_wgl.dll") { if (Test-Path "$msys\$f") { Copy-Item "$msys\$f" $bin } }
-          & "$bin\kinoklip.exe" --screenshot edit "$PWD\dist\windows\smoke-edit.png"
-          Get-Item dist\windows\smoke-edit.png | Select-Object Length
+          bin="$GITHUB_WORKSPACE/dist/windows/Kinoklip-windows-x86_64/bin"
+          # Mesa's software OpenGL next to the program (the runner has no GPU); not part of the package
+          cp "$MSYSTEM_PREFIX/bin/opengl32.dll" "$MSYSTEM_PREFIX/bin/libgallium_wgl.dll" "$bin/" || true
+          "$bin/kinoklip.exe" --screenshot edit "$GITHUB_WORKSPACE/dist/windows/smoke-edit.png"
+          ls -l "$GITHUB_WORKSPACE/dist/windows/smoke-edit.png"
+          rm -f "$bin/opengl32.dll" "$bin/libgallium_wgl.dll"
 
       - uses: actions/upload-artifact@v4
         if: ${{ always() }}

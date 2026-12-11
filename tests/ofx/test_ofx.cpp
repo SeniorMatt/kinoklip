@@ -60,7 +60,9 @@ T plugSymbol(const char* name)
 #ifdef Q_OS_WIN
     // QLibrary on a loaded DLL shares the module: the plug-in's counters are the same
     static QLibrary lib(ofx::bundleBinary(bundleOf(QStringLiteral("KkTest"))));
-    return lib.load() ? reinterpret_cast<T>(lib.resolve(name)) : nullptr;
+    if (!lib.load() || !lib.resolve(name))
+        qWarning("plugSymbol(%s): %s (%s)", name, qPrintable(lib.errorString()), qPrintable(lib.fileName()));
+    return lib.isLoaded() ? reinterpret_cast<T>(lib.resolve(name)) : nullptr;
 #else
     void* h = dlopen(ofx::bundleBinary(bundleOf(QStringLiteral("KkTest"))).toLocal8Bit().constData(),
         RTLD_NOW | RTLD_NOLOAD);

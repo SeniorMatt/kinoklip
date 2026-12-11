@@ -81,10 +81,6 @@ def main():
     bad = {}
     for root in roots(bin_dir):
         found, missing = ntldd(root, clean)
-        for f in found:
-            low = f.lower().replace("\\", "/")
-            if not low.startswith(bin_win.lower().replace("\\", "/")) and "/windows/" not in low:
-                print(f"OUTSIDE {f} (for {os.path.basename(root)})")
         for m in missing:
             # ntldd also lists odd Windows delay-load names (AzureAttest*.dll, wtdccm.dll) for every Qt DLL;
             # an MSYS2 DLL is "lib*", "Qt6*" or lives in the prefix.
