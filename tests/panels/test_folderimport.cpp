@@ -4,6 +4,7 @@
 // clip, one undo step, cancel, duplicates, a symlink loop, a folder dropped on the Media Pool,
 // the storage browser's folder commands and File > Import Media Folder through its action.
 #include "../TestLink.h"
+#include "app/Theme.h"
 #include "PanelTestUtils.h"
 #include "core/MediaPool.h"
 #include "ui/common/FolderImport.h"
@@ -18,7 +19,9 @@
 #include <QFile>
 #include <QImage>
 #include <QListView>
+#include <QMenu>
 #include <QMessageBox>
+#include <QToolButton>
 #include <QMimeData>
 #include <QProgressDialog>
 #include <QSettings>
@@ -347,6 +350,117 @@ private slots:
         QVERIFY(shoot);
         QVERIFY(findBin(*f.project.mediaPool(), QStringLiteral("Day1"), shoot->id));
         QVERIFY(summary);
+    }
+
+    /// Issue 81: the thumbnail view selects the first column only; that selection enables
+    /// "Add to Media Pool" too (a visible title bar button), and adds, double-clicks and drags
+    /// work as in the list view.
+    void thumbnailViewAddsToTheMediaPool()
+    {
+        QFile::remove(path(QStringLiteral("Shoot/broken.mp4")));
+        PanelFixture f;
+        MediaBrowserPanel browser(f.ctx);
+        browser.resize(900, 500);
+        browser.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&browser));
+        browser.showFolder(m_shoot);
+        auto* thumbs = browser.findChild<QListView*>(QStringLiteral("ClipBrowserThumbnails"));
+        auto* button = browser.findChild<QToolButton*>(QStringLiteral("ClipBrowserAdd"));
+        QVERIFY(thumbs && button);
+        QVERIFY(thumbs->isVisible()); // the thumbnail view is the default
+        QTRY_VERIFY(thumbs->model()->rowCount(thumbs->rootIndex()) >= 3);
+        QVERIFY(button->isVisible());
+        QVERIFY(!button->isEnabled());
+        // Select two files the way the icon view does: the first column only.
+        QItemSelectionModel* selection = thumbs->selectionModel();
+        selection->select(thumbs->model()->index(0, 0, thumbs->rootIndex()),
+            QItemSelectionModel::Select);
+        selection->select(thumbs->model()->index(1, 0, thumbs->rootIndex()),
+            QItemSelectionModel::Select);
+        QVERIFY(button->isEnabled());
+        QCOMPARE(browser.selectedFiles().size(), 2);
+        // The title bar button adds them.
+        QTest::mouseClick(button, Qt::LeftButton);
+        QCOMPARE(fileItems(*f.project.mediaPool()), 2);
+        // The right-click menu has the action too.
+        QTimer::singleShot(100, qApp, [] {
+            auto* menu = qobject_cast<QMenu*>(QApplication::activePopupWidget());
+            if (menu)
+                menu->close();
+        });
+        thumbs->customContextMenuRequested(thumbs->visualRect(thumbs->model()->index(0, 0, thumbs->rootIndex())).center());
+        // Double-click adds the (third) selected file.
+        selection->clearSelection();
+        const QModelIndex third = thumbs->model()->index(2, 0, thumbs->rootIndex());
+        selection->select(third, QItemSelectionModel::Select);
+        QTimer::singleShot(0, qApp, [] {
+            if (auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget()))
+                box->accept();
+        });
+        emit thumbs->doubleClicked(third);
+        QCOMPARE(fileItems(*f.project.mediaPool()), 3);
+        // Dragging: the view starts a drag of the selected files, and the Media Pool takes them.
+        QVERIFY(thumbs->dragDropMode() == QAbstractItemView::DragOnly);
+        selection->clearSelection();
+        selection->select(thumbs->model()->index(0, 0, thumbs->rootIndex()),
+            QItemSelectionModel::Select);
+        const std::unique_ptr<QMimeData> mime(thumbs->model()->mimeData(selection->selectedIndexes()));
+        QVERIFY(mime && mime->hasUrls());
+        PanelFixture g;
+        MediaPoolPanel pool(g.ctx);
+        pool.resize(600, 400);
+        pool.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&pool));
+        auto* grid = pool.findChild<QListView*>();
+        QVERIFY(grid);
+        const QPoint pos = grid->viewport()->mapTo(&pool, grid->viewport()->rect().center());
+        QDragEnterEvent enter(DragPos(pos), Qt::CopyAction, mime.get(), Qt::LeftButton, {});
+        QCoreApplication::sendEvent(&pool, &enter);
+        QVERIFY(enter.isAccepted());
+        QDropEvent drop(DragPos(pos), Qt::CopyAction, mime.get(), Qt::LeftButton, {});
+        drop.setAccepted(false);
+        QCoreApplication::sendEvent(&pool, &drop);
+        QVERIFY(drop.isAccepted());
+        QTRY_COMPARE(fileItems(*g.project.mediaPool()), 1);
+    }
+
+    // Pictures for the review (KK_SCREENSHOT_DIR=dir): the thumbnail view with two files
+    // selected, in the Resolve look, Breeze Dark and Breeze Light.
+    void screenshots()
+    {
+        const QString dir = qEnvironmentVariable("KK_SCREENSHOT_DIR");
+        if (dir.isEmpty())
+            QSKIP("KK_SCREENSHOT_DIR is not set");
+        QDir().mkpath(dir);
+        struct Case
+        {
+            const char* name;
+            bool resolve;
+            const char* scheme;
+        };
+        for (const Case c : {Case {"resolve", true, "Kinoklip"}, Case {"dark", false, "BreezeDark"},
+                 Case {"light", false, "BreezeLight"}}) {
+            theme::setResolveLook(c.resolve);
+            theme::setColorScheme(QString::fromLatin1(c.scheme));
+            theme::apply(*qApp);
+            PanelFixture f;
+            MediaBrowserPanel browser(f.ctx);
+            browser.resize(900, 420);
+            browser.show();
+            QVERIFY(QTest::qWaitForWindowExposed(&browser));
+            browser.showFolder(m_shoot);
+            auto* thumbs = browser.findChild<QListView*>(QStringLiteral("ClipBrowserThumbnails"));
+            QVERIFY(thumbs);
+            QTRY_VERIFY(thumbs->model()->rowCount(thumbs->rootIndex()) >= 3);
+            thumbs->selectionModel()->select(thumbs->model()->index(0, 0, thumbs->rootIndex()),
+                QItemSelectionModel::Select);
+            thumbs->selectionModel()->select(thumbs->model()->index(1, 0, thumbs->rootIndex()),
+                QItemSelectionModel::Select);
+            QTest::qWait(300);
+            QVERIFY(browser.grab().save(
+                dir + QStringLiteral("/thumbnails-") + QString::fromLatin1(c.name)
+                + QStringLiteral(".png")));
+        }
     }
 
     void optionsHandlerAndTakeFolders()
