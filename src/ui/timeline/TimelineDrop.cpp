@@ -552,8 +552,16 @@ bool TimelineWidget::executeDrop(const DropPlan& plan)
                 }
                 const ClipData* c = ops::clipById(data, id);
                 if (c && (head ? c->transitionIn : c->transitionOut).has_value()) {
-                    if (ops::retypeTransition(data, id, head, plan.effectId))
+                    if (ops::retypeTransition(data, id, head, plan.effectId)) {
                         ++placed;
+                        // One transition per cut: a stale one on the left clip goes.
+                        if (head) {
+                            if (const quint64 left = ops::cutNeighbour(data, id, true)) {
+                                if (ClipData* l = ops::clipById(data, left))
+                                    l->transitionOut.reset();
+                            }
+                        }
+                    }
                     continue;
                 }
             }
