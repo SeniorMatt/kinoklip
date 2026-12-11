@@ -127,6 +127,8 @@ jobs:
           else
             cp "$MSYSTEM_PREFIX/bin/opengl32.dll" "$MSYSTEM_PREFIX/bin/libgallium_wgl.dll" ../mesa/
           fi
+          # Qt loads opengl32.dll from the system folder only; QT_OPENGL=software makes it load opengl32sw.dll from the program's folder
+          cp ../mesa/opengl32.dll ../mesa/opengl32sw.dll
           ls -l ../mesa
           echo "KK_MESA_DIR=$(cygpath -m "$GITHUB_WORKSPACE/mesa")" >> "$GITHUB_ENV"
 
@@ -240,6 +242,7 @@ jobs:
         env:
           QT_QPA_PLATFORM: windows
           GALLIUM_DRIVER: llvmpipe
+          QT_OPENGL: software
           KK_SCREENSHOT_SIZE: 1600x900
         run: |
           bin="$(cygpath -u "$LOCALAPPDATA")/Programs/Kinoklip/bin"
@@ -304,11 +307,9 @@ jobs:
           # what OpenGL the windows platform gets from Mesa here
           ls -l opengl32.dll libgallium_wgl.dll || true
           ntldd -R kinoklip.exe | grep -i "opengl32\|gallium" || true
-          for variant in "QT_OPENGL=desktop" "QT_OPENGL=desktop LP_NUM_THREADS=0" "QT_OPENGL=desktop MESA_GL_VERSION_OVERRIDE=3.3 MESA_GLSL_VERSION_OVERRIDE=330"; do
-            echo "--- graphics check with $variant"
-            env QT_QPA_PLATFORM=windows $variant QT_LOGGING_RULES="qt.qpa.gl=true;qt.qpa.windows=false" timeout 120 ./kinoklip.exe --graphics-check 2>&1 | sed -n '/^OpenGL/,/^Hardware/p' | head -24 | cut -c1-250 || true
-          done
-          export QT_OPENGL=desktop
+          echo "--- graphics check"
+          env QT_QPA_PLATFORM=windows QT_OPENGL=software timeout 120 ./kinoklip.exe --graphics-check 2>&1 | sed -n '/^OpenGL/,/^Hardware/p' | head -24 | cut -c1-250 || true
+          export QT_OPENGL=software
           if [ -n "${{ inputs.focus }}" ]; then echo "${{ inputs.focus }}" | tr ' ' '\n' > "$RUNNER_TEMP/gl-tests.txt"
           else ctest -N -L quick -L gl | sed -n 's/^ *Test *#[0-9]*: //p' > "$RUNNER_TEMP/gl-tests.txt"; fi
           wc -l < "$RUNNER_TEMP/gl-tests.txt"
