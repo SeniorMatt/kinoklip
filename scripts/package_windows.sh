@@ -37,24 +37,14 @@ for d in imageformats iconengines tls platforms styles multimedia generic networ
     fi
 done
 
-# Every MSYS2 DLL the programs and the Qt plugins need (ntldd lists them recursively)
-collect() {
-    ntldd -R "$1" 2>/dev/null | awk '{print $3}' | tr '\\' '/' | grep -i "^$(cygpath -m "$PREFIX")\|^/ucrt64\|^[a-zA-Z]:/.*ucrt64" || true
-}
-for pass in 1 2 3; do
-    for f in "$DIR"/bin/*.exe "$DIR"/bin/*.dll $(find "$DIR/bin" -mindepth 2 -name '*.dll'); do
-        for dll in $(collect "$f"); do
-            u=$(cygpath -u "$dll" 2>/dev/null || echo "$dll")
-            [ -f "$u" ] && cp -n "$u" "$DIR/bin/"
-        done
-    done
-done
-
-# libheif decodes HEIC/AVIF through runtime plugins
+# libheif decodes HEIC/AVIF through runtime plugins (first, so their DLLs are collected too)
 if [ -d "$PREFIX/lib/libheif" ]; then
     mkdir -p "$DIR/bin/libheif"
     cp -r "$PREFIX/lib/libheif/." "$DIR/bin/libheif/"
 fi
+
+# Every MSYS2 DLL the programs and the plugins need, then a check with a clean PATH
+python3 "$ROOT/scripts/windows_collect_dlls.py" "$DIR/bin" "$PREFIX" || COLLECT_FAILED=1
 
 # Software OpenGL (Mesa llvmpipe) as a fallback for PCs without a usable GL driver is NOT bundled: Windows
 # drivers provide opengl32.dll. (The CI runner copies it next to its test programs only.)
@@ -78,3 +68,4 @@ fi
 du -sh "$DIR"
 (cd "$OUT" && 7z a -tzip -mx=5 "$NAME.zip" "$NAME" >/dev/null 2>&1 || zip -qr "$NAME.zip" "$NAME")
 ls -l "$OUT/$NAME.zip"
+[ -z "${COLLECT_FAILED:-}" ] || { echo "package_windows: DLLs are missing (see above)"; exit 1; }
