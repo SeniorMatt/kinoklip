@@ -252,6 +252,7 @@ private:
     void registerVideoEffects8(); ///< 1.4 Background Removal (AI, spec 78)
     void registerVideoEffects9(); ///< colour management: CST, ACES, gamut, DCTL (spec 205)
     void registerVideoEffects10(); ///< the Mask effect (GitHub issue 48)
+    void registerVideoEffects11(); ///< Shader FX: Anamorphic Flare, Lens Water Drops (issue 51)
     /// The clip audio effects (BuiltinAudioEffects.cpp).
     void registerAudioEffects();
 

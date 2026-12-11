@@ -34,6 +34,9 @@ inline const QString Window = QStringLiteral("window");
 inline const QString YcbcrRamp = QStringLiteral("ycbcr_ramp");
 inline const QString NoiseGradient = QStringLiteral("noise_gradient");
 inline const QString Grid = QStringLiteral("grid");
+/// Spec 271 (issue 51): Perlin, simplex, Worley and value noise with fractal octaves, in colour,
+/// grey or as an alpha matte.
+inline const QString NoiseTexture = QStringLiteral("noise_texture");
 /// Effects library > Effects: creates a ClipKind::Adjustment clip (no parameters of its own).
 inline const QString AdjustmentClip = QStringLiteral("adjustment_clip");
 /// Effects library > Effects: an adjustment clip that comes with a Gaussian Blur and a
@@ -109,5 +112,12 @@ inline const QString MajorEvery = QStringLiteral("majorEvery"); ///< every n-th 
 inline const QString MajorWidth = QStringLiteral("majorWidth"); ///< major line width, px
 /// grid: percent opacity of the background colour (0 = see-through, for use as an overlay)
 inline const QString BackgroundOpacity = QStringLiteral("backgroundOpacity");
+
+// Keys of the Noise Texture generator (spec 271).
+inline const QString NoiseType = QStringLiteral("noiseType"); ///< value | perlin | simplex | worley
+inline const QString Roughness = QStringLiteral("roughness"); ///< percent, weight of each octave
+inline const QString EvolveSpeed = QStringLiteral("evolveSpeed"); ///< time-axis units per second
+inline const QString Output = QStringLiteral("output"); ///< color | ramp | gray | alpha
+inline const QString Invert = QStringLiteral("invert"); ///< bool
 
 } // namespace kk::generators

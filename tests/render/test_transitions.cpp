@@ -174,6 +174,11 @@ private slots:
         row("warp", "fusion_transitions", "strength," + place);
         row("drop_warp", "fusion_transitions", "strength," + place);
         row("tunnel_of_light", "fusion_transitions", "glow,size," + place);
+        row("lens_flare_wipe", "resolve_fx_transitions",
+            "angle,strength,size,softness,offsetY,color");
+        row("ripple_dissolve", "resolve_fx_transitions", "strength,count,softness," + place);
+        row("light_leak", "resolve_fx_transitions", "angle,strength,size,color");
+        row("data_glitch", "resolve_fx_transitions", "strength,count");
         const QString curve = QStringLiteral("curve,power");
         for (const char* way : {"left", "right", "up", "down"}) {
             row(qPrintable(QStringLiteral("slide_%1").arg(QLatin1String(way))),
@@ -318,6 +323,17 @@ private slots:
         row("tunnel_of_light", "tunnel_of_light");
         row("burn_away", "burn_away");
         row("burn_away angled", "burn_away", "angle", 135.0);
+        row("lens_flare_wipe", "lens_flare_wipe");
+        row("lens_flare_wipe angled", "lens_flare_wipe", "angle", 90.0);
+        row("lens_flare_wipe soft", "lens_flare_wipe", "softness", 90.0);
+        row("ripple_dissolve", "ripple_dissolve");
+        row("ripple_dissolve offset", "ripple_dissolve", "offsetX", 30.0);
+        row("ripple_dissolve many", "ripple_dissolve", "count", 14.0);
+        row("light_leak", "light_leak");
+        row("light_leak angled", "light_leak", "angle", 200.0);
+        row("light_leak strong", "light_leak", "strength", 200.0);
+        row("data_glitch", "data_glitch");
+        row("data_glitch strips", "data_glitch", "count", 60.0);
         row("slide_left", "slide_left");
         row("slide_right easing", "slide_right", "curve", QStringLiteral("easing"));
         row("slide_up custom", "slide_up", "curve", QStringLiteral("custom"));
@@ -399,7 +415,7 @@ private slots:
             {"cross_iris", "diamond_iris", "eye_iris", "oval_iris", "heart_shape", "star_shape",
                 "arrow_iris", "box_shape", "spiral_wipe", "x_wipe", "clock_wipe", "radial_wipe",
                 "venetian_blind_wipe", "band_wipe", "center_wipe", "circles", "noise_dissolve",
-                "burn_away", "drop_warp", "slice_push", "slide_left", "pan_up", "fall_and_bounce",
+                "burn_away", "lens_flare_wipe", "ripple_dissolve", "light_leak", "data_glitch", "drop_warp", "slice_push", "slide_left", "pan_up", "fall_and_bounce",
                 "film_strip", "foreground_wipe", "paint_on", "round_and_down"}) {
             TransitionData t = makeTransition(QString::fromLatin1(id), {}, {});
             t.duration = 60; // window [20, 81): frame 78 is at progress 0.95

@@ -6745,6 +6745,78 @@ Thank you for watching</source>
         <source>Words per Line</source>
         <translation>Слов в строке</translation>
     </message>
+    <message>
+        <source>Alpha (Matte)</source>
+        <translation>Альфа (маска)</translation>
+    </message>
+    <message>
+        <source>Color Ramp</source>
+        <translation>Цветовая шкала</translation>
+    </message>
+    <message>
+        <source>Evolve Speed</source>
+        <translation>Скорость изменения</translation>
+    </message>
+    <message>
+        <source>Grey (Matte)</source>
+        <translation>Серый (маска)</translation>
+    </message>
+    <message>
+        <source>High Color</source>
+        <translation>Светлый цвет</translation>
+    </message>
+    <message>
+        <source>Low Color</source>
+        <translation>Тёмный цвет</translation>
+    </message>
+    <message>
+        <source>Middle Color</source>
+        <translation>Средний цвет</translation>
+    </message>
+    <message>
+        <source>Noise Texture</source>
+        <translation>Текстура шума</translation>
+    </message>
+    <message>
+        <source>Noise Type</source>
+        <translation>Тип шума</translation>
+    </message>
+    <message>
+        <source>Octaves</source>
+        <translation>Октавы</translation>
+    </message>
+    <message>
+        <source>Output</source>
+        <translation>Вывод</translation>
+    </message>
+    <message>
+        <source>Perlin</source>
+        <translation>Перлин</translation>
+    </message>
+    <message>
+        <source>Perlin, simplex, Worley or value noise with layered detail, as colors, grey or an alpha matte; it drifts on its own and Evolution animates it further</source>
+        <translation>Шум Перлина, симплекс, Ворлея или значений с несколькими слоями детализации: цветом, серым или как альфа-маска; он меняется сам, а «Изменение» анимирует его дальше</translation>
+    </message>
+    <message>
+        <source>Roughness</source>
+        <translation>Шероховатость</translation>
+    </message>
+    <message>
+        <source>Simplex</source>
+        <translation>Симплекс</translation>
+    </message>
+    <message>
+        <source>Two Colors</source>
+        <translation>Два цвета</translation>
+    </message>
+    <message>
+        <source>Value</source>
+        <translation>Значения</translation>
+    </message>
+    <message>
+        <source>Worley (Cells)</source>
+        <translation>Ворлей (ячейки)</translation>
+    </message>
 </context>
 <context>
     <name>kk::BuiltinTransitions</name>
@@ -7555,6 +7627,78 @@ Thank you for watching</source>
     <message>
         <source>Radial</source>
         <translation>Радиальный</translation>
+    </message>
+    <message>
+        <source>A lens flare runs across the frame and uncovers the next clip behind it</source>
+        <translation>Блик объектива проходит по кадру и открывает за собой следующий клип</translation>
+    </message>
+    <message>
+        <source>Data Glitch</source>
+        <translation>Сбой данных</translation>
+    </message>
+    <message>
+        <source>Flare Brightness</source>
+        <translation>Яркость блика</translation>
+    </message>
+    <message>
+        <source>Flare Color</source>
+        <translation>Цвет блика</translation>
+    </message>
+    <message>
+        <source>Flare Offset</source>
+        <translation>Смещение блика</translation>
+    </message>
+    <message>
+        <source>Flare Size</source>
+        <translation>Размер блика</translation>
+    </message>
+    <message>
+        <source>Intensity</source>
+        <translation>Интенсивность</translation>
+    </message>
+    <message>
+        <source>Leak Color</source>
+        <translation>Цвет засветки</translation>
+    </message>
+    <message>
+        <source>Lens Flare Wipe</source>
+        <translation>Шторка с бликом объектива</translation>
+    </message>
+    <message>
+        <source>Light Leak</source>
+        <translation>Засветка плёнки</translation>
+    </message>
+    <message>
+        <source>Ripple Dissolve</source>
+        <translation>Волновое растворение</translation>
+    </message>
+    <message>
+        <source>Ripple Strength</source>
+        <translation>Сила волн</translation>
+    </message>
+    <message>
+        <source>Ripples</source>
+        <translation>Волны</translation>
+    </message>
+    <message>
+        <source>Scale</source>
+        <translation>Масштаб</translation>
+    </message>
+    <message>
+        <source>Strips</source>
+        <translation>Полосы</translation>
+    </message>
+    <message>
+        <source>Strips and blocks of the picture jump and split into colors while the clips swap</source>
+        <translation>Полосы и блоки изображения прыгают и расщепляются на цвета, пока клипы сменяют друг друга</translation>
+    </message>
+    <message>
+        <source>The next clip spreads from a point as ripples that bend both pictures</source>
+        <translation>Следующий клип расходится от точки волнами, которые искажают оба изображения</translation>
+    </message>
+    <message>
+        <source>Warm light leaks in over the cut and fades away, like film struck by daylight</source>
+        <translation>Тёплый свет засвечивает стык и угасает, как на плёнке, на которую попал дневной свет</translation>
     </message>
 </context>
 <context>
@@ -10698,6 +10842,42 @@ Thank you for watching</source>
     <message>
         <source>What this channel of the pass reads. Default: the clip and the pictures for the Image, nothing for a buffer</source>
         <translation>Что читает этот канал прохода. По умолчанию: клип и картинки для Image, ничего для буфера</translation>
+    </message>
+    <message>
+        <source>Anamorphic Flare</source>
+        <translation>Анаморфный блик</translation>
+    </message>
+    <message>
+        <source>Blur Behind</source>
+        <translation>Размытие вокруг</translation>
+    </message>
+    <message>
+        <source>Lens Water Drops</source>
+        <translation>Капли воды на объективе</translation>
+    </message>
+    <message>
+        <source>Long horizontal blue streaks from the bright lights, like an anamorphic lens</source>
+        <translation>Длинные горизонтальные синие полосы от ярких источников света, как у анаморфного объектива</translation>
+    </message>
+    <message>
+        <source>Refraction</source>
+        <translation>Преломление</translation>
+    </message>
+    <message>
+        <source>Size Variation</source>
+        <translation>Разброс размеров</translation>
+    </message>
+    <message>
+        <source>Slide Down</source>
+        <translation>Стекание вниз</translation>
+    </message>
+    <message>
+        <source>Slide Speed</source>
+        <translation>Скорость стекания</translation>
+    </message>
+    <message>
+        <source>Water drops on the lens: each one shows the picture upside down, the picture around them is out of focus, and they can run down the glass</source>
+        <translation>Капли воды на объективе: каждая показывает картинку вверх ногами, изображение вокруг размыто, а капли могут стекать по стеклу</translation>
     </message>
 </context>
 <context>

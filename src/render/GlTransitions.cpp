@@ -197,6 +197,7 @@ const std::vector<GlTransitionFactory>& builtinGlTransitions()
         appendMotionTransitions(t);
         appendFusionTransitions(t);
         appendFusionMotionTransitions(t);
+        appendShaderFxTransitions(t);
         appendLumaTransition(t);
         appendDctlTransition(t);
         return t;

@@ -422,7 +422,7 @@ std::span<const GlEffectFactory> builtinGlEffects()
                  lookGlEffects(), warpGlEffects(), timeGlEffects(), extraColorGlEffects(), colorManagementGlEffects(), dctlGlEffects(), shadertoyGlEffects(),
                  extraGlEffects(), detailGlEffects(), damageGlEffects(), paintGlEffects(),
                  opticsGlEffects(), utilityGlEffects(), temporalGlEffects(),
-                 repairGlEffects(), templateLookGlEffects(), meshGlEffects(), backgroundRemovalGlEffects(), maskGlEffects()})
+                 repairGlEffects(), templateLookGlEffects(), meshGlEffects(), backgroundRemovalGlEffects(), maskGlEffects(), shaderFxGlEffects()})
             rows.insert(rows.end(), table.begin(), table.end());
         return rows;
     }();

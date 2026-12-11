@@ -6729,6 +6729,78 @@ Thank you for watching</source>
         <source>Words per Line</source>
         <translation>每行单词数</translation>
     </message>
+    <message>
+        <source>Alpha (Matte)</source>
+        <translation>Alpha（遮罩）</translation>
+    </message>
+    <message>
+        <source>Color Ramp</source>
+        <translation>色彩渐变</translation>
+    </message>
+    <message>
+        <source>Evolve Speed</source>
+        <translation>演变速度</translation>
+    </message>
+    <message>
+        <source>Grey (Matte)</source>
+        <translation>灰度（遮罩）</translation>
+    </message>
+    <message>
+        <source>High Color</source>
+        <translation>高值颜色</translation>
+    </message>
+    <message>
+        <source>Low Color</source>
+        <translation>低值颜色</translation>
+    </message>
+    <message>
+        <source>Middle Color</source>
+        <translation>中间颜色</translation>
+    </message>
+    <message>
+        <source>Noise Texture</source>
+        <translation>噪声纹理</translation>
+    </message>
+    <message>
+        <source>Noise Type</source>
+        <translation>噪声类型</translation>
+    </message>
+    <message>
+        <source>Octaves</source>
+        <translation>倍频</translation>
+    </message>
+    <message>
+        <source>Output</source>
+        <translation>输出</translation>
+    </message>
+    <message>
+        <source>Perlin</source>
+        <translation>Perlin</translation>
+    </message>
+    <message>
+        <source>Perlin, simplex, Worley or value noise with layered detail, as colors, grey or an alpha matte; it drifts on its own and Evolution animates it further</source>
+        <translation>Perlin、Simplex、Worley 或数值噪声，带多层细节，可输出为彩色、灰度或 Alpha 遮罩；它会自行变化，“演变”可进一步制作动画</translation>
+    </message>
+    <message>
+        <source>Roughness</source>
+        <translation>粗糙度</translation>
+    </message>
+    <message>
+        <source>Simplex</source>
+        <translation>Simplex</translation>
+    </message>
+    <message>
+        <source>Two Colors</source>
+        <translation>双色</translation>
+    </message>
+    <message>
+        <source>Value</source>
+        <translation>数值</translation>
+    </message>
+    <message>
+        <source>Worley (Cells)</source>
+        <translation>Worley（细胞）</translation>
+    </message>
 </context>
 <context>
     <name>kk::BuiltinTransitions</name>
@@ -7539,6 +7611,78 @@ Thank you for watching</source>
     <message>
         <source>Radial</source>
         <translation>径向</translation>
+    </message>
+    <message>
+        <source>A lens flare runs across the frame and uncovers the next clip behind it</source>
+        <translation>镜头光斑划过画面，在其身后显露下一个片段</translation>
+    </message>
+    <message>
+        <source>Data Glitch</source>
+        <translation>数据故障</translation>
+    </message>
+    <message>
+        <source>Flare Brightness</source>
+        <translation>光斑亮度</translation>
+    </message>
+    <message>
+        <source>Flare Color</source>
+        <translation>光斑颜色</translation>
+    </message>
+    <message>
+        <source>Flare Offset</source>
+        <translation>光斑偏移</translation>
+    </message>
+    <message>
+        <source>Flare Size</source>
+        <translation>光斑大小</translation>
+    </message>
+    <message>
+        <source>Intensity</source>
+        <translation>强度</translation>
+    </message>
+    <message>
+        <source>Leak Color</source>
+        <translation>漏光颜色</translation>
+    </message>
+    <message>
+        <source>Lens Flare Wipe</source>
+        <translation>镜头光斑擦除</translation>
+    </message>
+    <message>
+        <source>Light Leak</source>
+        <translation>漏光</translation>
+    </message>
+    <message>
+        <source>Ripple Dissolve</source>
+        <translation>涟漪溶解</translation>
+    </message>
+    <message>
+        <source>Ripple Strength</source>
+        <translation>涟漪强度</translation>
+    </message>
+    <message>
+        <source>Ripples</source>
+        <translation>涟漪数</translation>
+    </message>
+    <message>
+        <source>Scale</source>
+        <translation>缩放</translation>
+    </message>
+    <message>
+        <source>Strips</source>
+        <translation>条带</translation>
+    </message>
+    <message>
+        <source>Strips and blocks of the picture jump and split into colors while the clips swap</source>
+        <translation>画面的条带和色块跳动并分离成不同颜色，同时两个片段切换</translation>
+    </message>
+    <message>
+        <source>The next clip spreads from a point as ripples that bend both pictures</source>
+        <translation>下一个片段从一点以涟漪形式扩散，并使两幅画面产生扭曲</translation>
+    </message>
+    <message>
+        <source>Warm light leaks in over the cut and fades away, like film struck by daylight</source>
+        <translation>暖色光线漏过剪辑点后逐渐消退，如同胶片被日光照射</translation>
     </message>
 </context>
 <context>
@@ -10682,6 +10826,42 @@ Thank you for watching</source>
     <message>
         <source>What this channel of the pass reads. Default: the clip and the pictures for the Image, nothing for a buffer</source>
         <translation>此通道读取的内容。默认:Image 为片段和图片,缓冲为空</translation>
+    </message>
+    <message>
+        <source>Anamorphic Flare</source>
+        <translation>变形镜头光芒</translation>
+    </message>
+    <message>
+        <source>Blur Behind</source>
+        <translation>背景模糊</translation>
+    </message>
+    <message>
+        <source>Lens Water Drops</source>
+        <translation>镜头水滴</translation>
+    </message>
+    <message>
+        <source>Long horizontal blue streaks from the bright lights, like an anamorphic lens</source>
+        <translation>明亮光源拉出长长的水平蓝色光带，如同变形镜头</translation>
+    </message>
+    <message>
+        <source>Refraction</source>
+        <translation>折射</translation>
+    </message>
+    <message>
+        <source>Size Variation</source>
+        <translation>大小变化</translation>
+    </message>
+    <message>
+        <source>Slide Down</source>
+        <translation>向下滑落</translation>
+    </message>
+    <message>
+        <source>Slide Speed</source>
+        <translation>滑落速度</translation>
+    </message>
+    <message>
+        <source>Water drops on the lens: each one shows the picture upside down, the picture around them is out of focus, and they can run down the glass</source>
+        <translation>镜头上的水滴：每颗水滴都显示倒置的画面，周围的画面失焦，水滴还可以顺着玻璃滑落</translation>
     </message>
 </context>
 <context>

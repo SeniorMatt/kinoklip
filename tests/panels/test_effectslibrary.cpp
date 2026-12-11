@@ -54,7 +54,7 @@ private slots:
         QCOMPARE(dissolves,
             QStringList({QStringLiteral("additive_dissolve"), QStringLiteral("blur_dissolve"),
                 QStringLiteral("cross_dissolve"), QStringLiteral("noise_dissolve"),
-                QStringLiteral("non_additive_dissolve")}));
+                QStringLiteral("non_additive_dissolve"), QStringLiteral("ripple_dissolve")}));
         panel.setFilterText(QStringLiteral("nothing-matches"));
         QVERIFY(panel.visibleDescriptorIds().isEmpty());
         panel.setFilterText({});
@@ -96,7 +96,7 @@ private slots:
         QCOMPARE(names(1).size(), 29); // Fusion Transitions: 15 + 13 added in 54.9 + Fusion Composition
         QCOMPARE(names(2).size(), 9);
         QCOMPARE(names(3).size(), 4);
-        QCOMPARE(names(4).size(), 2); // Resolve FX Transitions: Burn Away and DCTL Transition
+        QCOMPARE(names(4).size(), 6); // Resolve FX Transitions: Burn Away, DCTL Transition, + 4 Shader FX (spec 271)
         QCOMPARE(names(5).size(), 5);
         QCOMPARE(names(6).size(), 9); // Wipe: ... + Luma Wipe
         panel.setFilterText(QStringLiteral("smooth"));

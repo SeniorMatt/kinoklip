@@ -68,6 +68,8 @@ void appendFusionTransitions(std::vector<GlTransitionFactory>& out); ///< GlFusi
 void appendFusionMotionTransitions(
     std::vector<GlTransitionFactory>& out); ///< GlFusionMotionTransitions.cpp
 
+void appendShaderFxTransitions(
+    std::vector<GlTransitionFactory>& out); ///< GlShaderFxTransitions.cpp (issue 51)
 void appendLumaTransition(std::vector<GlTransitionFactory>& out); ///< GlLumaTransition.cpp
 void appendDctlTransition(std::vector<GlTransitionFactory>& out); ///< GlDctl.cpp
 

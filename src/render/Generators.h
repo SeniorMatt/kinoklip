@@ -41,6 +41,7 @@ struct GeneratorFrame
         YCbCr, ///< 1.2: YCbCr ramp
         NoiseGradient, ///< 1.2
         Grid, ///< 1.2
+        NoiseTexture, ///< spec 271: value / Perlin / simplex / Worley noise
         Bt2111 ///< 1.2: ITU-R BT.2111 HDR colour bars (variant in `bt2111`)
     };
     Kind kind = Kind::Unknown;
@@ -73,6 +74,13 @@ struct GeneratorFrame
     int noiseOctaves = 4;
     double noiseContrast = 2.0; ///< factor
     double noiseEvolution = 0; ///< position on the noise gradient's time axis
+    // ---- Noise Texture (spec 271): uses noiseScale / noiseOctaves / noiseContrast /
+    // noiseEvolution / seed above; colours [0] low, [1] high, [2] middle (premultiplied).
+    int ntType = 1; ///< noisetex::Type
+    int ntOutput = 1; ///< 0 two colours, 1 colour ramp (through the middle colour), 2 grey, 3 alpha
+    double ntGain = 0.5; ///< weight of each further octave
+    double ntBrightness = 0; ///< added to the noise value (-1 .. 1)
+    bool ntInvert = false;
     int gridColumns = 16, gridRows = 9;
     double lineWidth = 2, majorWidth = 4; ///< grid, px
     int majorEvery = 4;
