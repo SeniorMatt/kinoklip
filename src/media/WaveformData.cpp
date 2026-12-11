@@ -5,6 +5,7 @@
 #include "media/AudioDecoder.h"
 
 #include <QDataStream>
+#include <QElapsedTimer>
 #include <QFile>
 #include <QSaveFile>
 
@@ -138,24 +139,40 @@ qint64 WaveformData::memoryBytes() const
     return bytes;
 }
 
-std::shared_ptr<WaveformData> computeWaveform(
-    const QString& path, const std::atomic<bool>* cancel, QString* error, int audioTrack)
+int waveformPeaksPerSecond(int64_t lengthSamples)
+{
+    constexpr int kSteps[] = {kWaveformPeaksPerSecond, 100, 50, 25, 10, 5, 2, 1};
+    for (const int pps : kSteps) {
+        const int64_t blocks = (lengthSamples + AudioDecoder::kSampleRate / pps - 1)
+            / (AudioDecoder::kSampleRate / pps);
+        if (blocks <= kMaxWaveformBlocks)
+            return pps;
+    }
+    return 1;
+}
+
+std::shared_ptr<WaveformData> computeWaveform(const QString& path,
+    const std::atomic<bool>* cancel, QString* error, int audioTrack,
+    const WaveformProgress& progress, int progressIntervalMs)
 {
     AudioDecoder decoder;
     if (!decoder.open(path, error, audioTrack)) {
         return nullptr;
     }
-    constexpr int kSamplesPerPeak = AudioDecoder::kSampleRate / kWaveformPeaksPerSecond;
     const int64_t length = decoder.lengthSamples();
+    const int peaksPerSecond = waveformPeaksPerSecond(length);
+    const int kSamplesPerPeak = AudioDecoder::kSampleRate / peaksPerSecond;
     const int peakCount = int((length + kSamplesPerPeak - 1) / kSamplesPerPeak);
 
     auto data = std::make_shared<WaveformData>();
-    data->peaksPerSecond = kWaveformPeaksPerSecond;
+    data->peaksPerSecond = peaksPerSecond;
     for (QVector<qint16>* v :
         {&data->minL, &data->maxL, &data->minR, &data->maxR, &data->rmsL, &data->rmsR})
         v->resize(peakCount);
 
     std::vector<float> block(size_t(kSamplesPerPeak) * kPeaksPerRead * AudioDecoder::kChannels);
+    QElapsedTimer sinceProgress;
+    sinceProgress.start();
     for (int first = 0; first < peakCount; first += kPeaksPerRead) {
         if (cancel && cancel->load(std::memory_order_relaxed)) {
             if (error) {
@@ -186,6 +203,20 @@ std::shared_ptr<WaveformData> computeWaveform(
             data->maxR[k] = toStored(maxR);
             data->rmsL[k] = toStored(float(std::sqrt(sumL / kSamplesPerPeak)));
             data->rmsR[k] = toStored(float(std::sqrt(sumR / kSamplesPerPeak)));
+        }
+        const int done = first + count;
+        if (progress && done < peakCount && sinceProgress.elapsed() >= progressIntervalMs) {
+            sinceProgress.restart();
+            auto part = std::make_shared<WaveformData>();
+            part->peaksPerSecond = peaksPerSecond;
+            part->minL = data->minL.first(done);
+            part->maxL = data->maxL.first(done);
+            part->minR = data->minR.first(done);
+            part->maxR = data->maxR.first(done);
+            part->rmsL = data->rmsL.first(done);
+            part->rmsR = data->rmsR.first(done);
+            part->buildLevels();
+            progress(part);
         }
     }
     data->buildLevels();

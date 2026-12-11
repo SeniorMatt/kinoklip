@@ -27385,8 +27385,8 @@ Importar archivos con %1 o soltarlos aquí.</translation>
         <translation>Tracker</translation>
     </message>
     <message>
-        <source>Follows a point in the picture; the input moves with it (Match Move) or is held steady (Stabilize)</source>
-        <translation>Sigue un punto de la imagen; la entrada se mueve con él (Match Move) o se mantiene fija (Estabilizar)</translation>
+        <source>Follows a point in the picture; the input moves with it (Match Move) or is held steady (Stabilize). A picture on Foreground is merged over the input and follows the track instead</source>
+        <translation>Sigue un punto de la imagen; la entrada se mueve con él (Match Move) o se mantiene fija (Estabilizar). Una imagen en Primer plano se fusiona sobre la entrada y sigue el seguimiento en su lugar</translation>
     </message>
     <message>
         <source>Tracking Source</source>

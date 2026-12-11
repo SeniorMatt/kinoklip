@@ -319,6 +319,8 @@ private:
         const bool commonPass = common && (cp.needsPass() || (!mask.isNull() && cp.maskInverted));
         const QImage nodeMask = commonPass ? QImage() : mask;
         const QImage in = main.isEmpty() ? QImage() : input(n, main, depth);
+        const QImage trackerFg = n.type == nodetypes::Tracker && d->input(nodeports::Foreground)
+            ? input(n, nodeports::Foreground, depth) : QImage();
         QImage out;
         bool maskDone = false;
         if (n.type == nodetypes::MediaIn) {
@@ -343,6 +345,13 @@ private:
             out = in; // writes only when the composition is rendered to files (CompSaverRun)
         } else if (n.type == nodetypes::Merge) {
             out = merge(n, in, input(n, nodeports::Foreground, depth), nodeMask);
+            maskDone = true;
+        } else if (n.type == nodetypes::Tracker && !trackerFg.isNull()) {
+            // Foreground connected (spec 263): the Input is the background and stays where it
+            // is; the Foreground follows the track (Match Move), moves against it (Stabilize)
+            // or stays (None), and is merged over the background.
+            const QTransform track = compmath::trackerMatrix(n.params, f, m_ev.frame);
+            out = merge(n, in, trackerFg, nodeMask, &track);
             maskDone = true;
         } else if (n.type == nodetypes::Dissolve) {
             out = mixImages(in, input(n, nodeports::Foreground, depth), nodeMask,
@@ -600,16 +609,23 @@ private:
         return out;
     }
 
-    QImage merge(const CompNode& n, const QImage& bg, const QImage& fg, const QImage& mask)
+    /// Foreground over background. @p fgOverride (a Tracker's Foreground, spec 263) replaces the
+    /// Merge node's own foreground transform.
+    QImage merge(const CompNode& n, const QImage& bg, const QImage& fg, const QImage& mask,
+        const QTransform* fgOverride = nullptr)
     {
         if (fg.isNull())
             return bg;
         const QSize size = m_ev.size;
         const int64_t f = m_ev.compFrame;
-        const QTransform fgMatrix = compmath::mergeForegroundMatrix(n.params, f, m_ev.frame);
-        const compmath::Resampling rs = compmath::resampling(n.params);
+        const QTransform fgMatrix
+            = fgOverride ? *fgOverride : compmath::mergeForegroundMatrix(n.params, f, m_ev.frame);
+        const compmath::Resampling rs
+            = fgOverride ? compmath::Resampling() : compmath::resampling(n.params);
         QImage moved = blank(size);
-        const compmath::MotionBlurSamples mb = compmath::motionBlurSamples(n, double(f));
+        const compmath::MotionBlurSamples mb = fgOverride
+            ? compmath::MotionBlurSamples()
+            : compmath::motionBlurSamples(n, double(f));
         if (!mb.empty()) {
             std::vector<QImage> shots;
             for (double o : mb.offsets)

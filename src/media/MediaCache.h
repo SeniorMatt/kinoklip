@@ -85,6 +85,8 @@ public:
     QImage posterFrame(const QString& path, int height);
 
     /// Waveform of the file's audio (peaks and RMS, WaveformData::peaksPerSecond = 200).
+    /// A long file is delivered in parts: while the job runs this returns what is computed so far
+    /// (shorter than the media; waveformReady() follows with every longer part).
     /// @return the cached data, or nullptr → waveformReady(path) follows (unless the file has
     /// no audio, in which case it stays nullptr).
     std::shared_ptr<const WaveformData> waveform(const QString& path);
@@ -207,6 +209,8 @@ private:
     QCache<QString, QImage> m_images;
     QCache<QString, std::shared_ptr<const WaveformData>> m_waveforms;
     QSet<QString> m_inFlight;
+    /// Waveforms still being computed: the part done so far (drawn until the job ends), m_mutex.
+    QHash<QString, std::shared_ptr<const WaveformData>> m_partialWaveforms;
     QHash<QString, QString> m_approximate; ///< memory-cache key -> path of approximate tiles
     QSet<QString> m_failed;
     QString m_cacheDirectory;

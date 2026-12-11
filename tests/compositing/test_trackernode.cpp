@@ -4,6 +4,7 @@
 // backends), the TrackerRunner on a real composition rendered by the compositor, and the
 // project-file round trip of the track data.
 #include "../render/RenderTestUtil.h"
+#include "compositing/tracking/TrackLink.h"
 #include "compositing/tracking/TrackStore.h"
 #include "compositing/tracking/TrackerRunner.h"
 #include "core/CompOps.h"
@@ -86,6 +87,37 @@ Composition movingNoise(double dx, double dy, quint64* mover, quint64* tracker)
     *mover = xf;
     *tracker = t;
     return c;
+}
+
+/// Issue 71: the clip (MediaIn, black) goes to the Tracker's Input, a white 20 x 20 logo at
+/// (90..110, 90..110) timeline px through a Transform goes to its Foreground.
+Composition logoOnTracker(quint64* tracker, quint64* transform)
+{
+    Composition c = co::defaultComposition();
+    const co::AddResult t = co::addNodeAfter(c, nodetypes::Tracker, mediaIn(c));
+    *tracker = t.node;
+    const quint64 bg = co::addNode(c, nodetypes::Background, {});
+    c.node(bg)->params.setStatic(nodekeys::Color, QColor(255, 255, 255));
+    const quint64 crop = co::addNode(c, nodetypes::Crop, {});
+    CompNode* cn = c.node(crop);
+    cn->params.setBase(nodekeys::Left, 90);
+    cn->params.setBase(nodekeys::Right, kW - 110);
+    cn->params.setBase(nodekeys::Top, 90);
+    cn->params.setBase(nodekeys::Bottom, kH - 110);
+    co::connect(c, bg, 0, crop, nodeports::Input);
+    *transform = co::addNode(c, nodetypes::Transform, {});
+    co::connect(c, crop, 0, *transform, nodeports::Input);
+    co::connect(c, *transform, 0, t.node, nodeports::Foreground);
+    return c;
+}
+
+/// The tracked point moves 2 px right and 1.8 px down per frame (v is bottom-up).
+std::vector<TrackSample> logoTrack()
+{
+    std::vector<TrackSample> samples;
+    for (int f = 0; f <= 10; ++f)
+        samples.push_back({f, 0.5 + 2.0 * f / kW, 0.5 - 1.8 * f / kH, 1.0});
+    return samples;
 }
 
 /// Centre of the white pixels (alpha-weighted) in @p img, or (-1, -1).
@@ -228,6 +260,74 @@ private slots:
         const int g = qRed(gpu.pixel(90, 100)), k = qRed(cpu.pixel(90, 100));
         QVERIFY2(g > 90 && g < 170, qPrintable(QStringLiteral("gpu edge %1").arg(g)));
         QVERIFY2(std::abs(g - k) <= 16, qPrintable(QStringLiteral("gpu %1 cpu %2").arg(g).arg(k)));
+    }
+
+    /// Issue 71: a logo (image -> Transform) on the Tracker's Foreground follows the track over
+    /// the clip on the Input, and the Transform's own offset stays on top of the track.
+    void foregroundLogoFollowsTheTrack()
+    {
+        quint64 tracker = 0, xf = 0;
+        Composition c = logoOnTracker(&tracker, &xf);
+        QVERIFY(storeTrack(*c.node(tracker), logoTrack(), 0));
+        c.node(tracker)->params.setStatic(nodekeys::TrackMode, trackmodes::MatchMove);
+        // The Transform puts the logo 30 px right and 20 px down of where it was made.
+        c.node(xf)->params.setBase(nodekeys::CenterX, 0.5 + 30.0 / kW);
+        c.node(xf)->params.setBase(nodekeys::CenterY, 0.5 - 20.0 / kH);
+        const TimelineData tl = compTimeline(c);
+        for (Compositor* comp : {m_gpu.get(), m_cpu.get()}) {
+            for (const int f : {0, 5, 10}) {
+                const QPointF at = whiteCentre(render(comp, tl, f));
+                const QPointF want(99.5 + 30 + 2.0 * f, 99.5 + 20 + 1.8 * f);
+                QVERIFY2(std::abs(at.x() - want.x()) < 1 && std::abs(at.y() - want.y()) < 1,
+                    qPrintable(QStringLiteral("frame %1 logo at %2,%3, wanted %4,%5")
+                                   .arg(f).arg(at.x()).arg(at.y()).arg(want.x()).arg(want.y())));
+            }
+        }
+    }
+
+    /// Output None leaves the logo where the Transform put it; Stabilize moves it the other way;
+    /// without a Foreground the node behaves as before; the clip is never moved.
+    void foregroundOutputModes()
+    {
+        quint64 tracker = 0, xf = 0;
+        Composition c = logoOnTracker(&tracker, &xf);
+        QVERIFY(storeTrack(*c.node(tracker), logoTrack(), 0));
+        for (Compositor* comp : {m_gpu.get(), m_cpu.get()}) {
+            c.node(tracker)->params.setStatic(nodekeys::TrackMode, trackmodes::None);
+            QPointF at = whiteCentre(render(comp, compTimeline(c), 10));
+            QVERIFY2(std::abs(at.x() - 99.5) < 1 && std::abs(at.y() - 99.5) < 1,
+                qPrintable(QStringLiteral("none: %1,%2").arg(at.x()).arg(at.y())));
+            c.node(tracker)->params.setStatic(nodekeys::TrackMode, trackmodes::Stabilize);
+            at = whiteCentre(render(comp, compTimeline(c), 10));
+            QVERIFY2(std::abs(at.x() - 79.5) < 1 && std::abs(at.y() - 81.5) < 1,
+                qPrintable(QStringLiteral("stabilize: %1,%2").arg(at.x()).arg(at.y())));
+        }
+        c.node(tracker)->params.setStatic(nodekeys::TrackMode, trackmodes::MatchMove);
+        c.node(tracker)->inputs.remove(nodeports::Foreground);
+        const QImage plain = render(m_cpu.get(), compTimeline(c), 5);
+        QCOMPARE(whiteCentre(plain), QPointF(-1, -1)); // only the black clip is left
+    }
+
+    /// Connect to Tracker (Follow Track) on the Transform's centre: the logo follows the track
+    /// with the Transform's own place kept, with the Tracker's Output left on None.
+    void followTrackOnTheTransformCentre()
+    {
+        quint64 tracker = 0, xf = 0;
+        Composition c = logoOnTracker(&tracker, &xf);
+        QVERIFY(storeTrack(*c.node(tracker), logoTrack(), 0));
+        c.node(xf)->params.setBase(nodekeys::CenterX, 0.5 + 30.0 / kW);
+        c.node(xf)->params.setBase(nodekeys::CenterY, 0.5 - 20.0 / kH);
+        QVERIFY(linkToTrack(*c.node(xf), *c.node(tracker), 0));
+        const TimelineData tl = compTimeline(c);
+        for (Compositor* comp : {m_gpu.get(), m_cpu.get()}) {
+            for (const int f : {0, 5, 10}) {
+                const QPointF at = whiteCentre(render(comp, tl, f));
+                const QPointF want(99.5 + 30 + 2.0 * f, 99.5 + 20 + 1.8 * f);
+                QVERIFY2(std::abs(at.x() - want.x()) < 1.5 && std::abs(at.y() - want.y()) < 1.5,
+                    qPrintable(QStringLiteral("frame %1 logo at %2,%3, wanted %4,%5")
+                                   .arg(f).arg(at.x()).arg(at.y()).arg(want.x()).arg(want.y())));
+            }
+        }
     }
 
     void stabilizeCancelsTheTrack()

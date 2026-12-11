@@ -360,6 +360,54 @@ private slots:
         QVERIFY(reread);
         QCOMPARE(reread->maxL, rebuilt->maxL);
     }
+    /// Long media (#72): a 5-hour file (864 million sample frames) gets coarser blocks, so one
+    /// waveform stays small, and the block count fits an int.
+    void fiveHourClipStaysBounded()
+    {
+        constexpr int64_t kFiveHours = int64_t(5) * 3600 * 48000;
+        QCOMPARE(waveformPeaksPerSecond(10 * 60 * 48000), kWaveformPeaksPerSecond);
+        const int pps = waveformPeaksPerSecond(kFiveHours);
+        QCOMPARE(pps, 50);
+        QCOMPARE(48000 % pps, 0);
+        const int64_t blocks = kFiveHours / (48000 / pps);
+        QVERIFY(blocks <= kMaxWaveformBlocks);
+        WaveformData w; // same sizes as a real one: all vectors + levels
+        w.peaksPerSecond = pps;
+        for (QVector<qint16>* v : {&w.minL, &w.maxL, &w.minR, &w.maxR, &w.rmsL, &w.rmsR})
+            v->fill(1000, int(blocks));
+        w.buildLevels();
+        QVERIFY2(w.memoryBytes() < 40 * 1024 * 1024, qPrintable(QString::number(w.memoryBytes())));
+        // Anywhere in the 5 hours answers, also the last block.
+        QVERIFY(w.range(4.99 * 3600e6, 5.0 * 3600e6).peak > 0.0f);
+        QVERIFY(w.range(0, 5.0 * 3600e6).peak > 0.0f);
+        // Even 24 hours stay within the block budget.
+        QVERIFY(int64_t(24) * 3600 * 48000 / (48000 / waveformPeaksPerSecond(int64_t(24) * 3600 * 48000))
+            <= kMaxWaveformBlocks);
+    }
+
+    /// A longer file is reported in growing parts while it is analysed (#72), the last one is
+    /// the whole waveform.
+    void partsArriveWhileComputing()
+    {
+        const QString path = m_dir.filePath(QStringLiteral("long.wav"));
+        QVERIFY(runFfmpeg({QStringLiteral("-f"), QStringLiteral("lavfi"), QStringLiteral("-i"),
+            QStringLiteral("sine=frequency=300:sample_rate=8000:duration=1500"),
+            QStringLiteral("-ac"), QStringLiteral("1"), path}));
+        QVector<int> sizes;
+        const auto whole = computeWaveform(path, nullptr, nullptr, -1,
+            [&](std::shared_ptr<const WaveformData> part) {
+                QVERIFY(part->levels.size() > 1);
+                sizes.append(part->size());
+            },
+            20);
+        QVERIFY(whole);
+        QVERIFY2(sizes.size() >= 1, "no part delivered");
+        for (int i = 1; i < sizes.size(); ++i)
+            QVERIFY(sizes[i] > sizes[i - 1]);
+        QVERIFY(sizes.last() < whole->size());
+        QVERIFY(qAbs(whole->size() - 1500 * whole->peaksPerSecond) <= 4);
+        QFile::remove(path);
+    }
 };
 
 QTEST_MAIN(TestWaveforms)

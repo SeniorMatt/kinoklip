@@ -2375,7 +2375,7 @@ QCoreApplication::translate("kk::NodeRegistry", "Follower Offset Y");
 QCoreApplication::translate("kk::NodeRegistry", "Follower Opacity");
 QCoreApplication::translate("kk::NodeRegistry", "Follower Size");
 QCoreApplication::translate("kk::NodeRegistry", "Follows a flat surface (four corners). Track (default) leaves the picture alone; Corner Pin pins the input onto the surface, Unsteady moves it with the surface, Steady holds the surface still");
-QCoreApplication::translate("kk::NodeRegistry", "Follows a point in the picture; the input moves with it (Match Move) or is held steady (Stabilize)");
+QCoreApplication::translate("kk::NodeRegistry", "Follows a point in the picture; the input moves with it (Match Move) or is held steady (Stabilize). A picture on Foreground is merged over the input and follows the track instead");
 QCoreApplication::translate("kk::NodeRegistry", "Font");
 QCoreApplication::translate("kk::NodeRegistry", "Foreground");
 QCoreApplication::translate("kk::NodeRegistry", "Foreground Blur");

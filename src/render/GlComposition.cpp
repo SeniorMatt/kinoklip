@@ -568,6 +568,12 @@ void GlComposition::evalNode(GlKit& kit, const CompEval& ev, int index)
         const int fg = inputOwner(n, nodeports::Foreground);
         out = merge(kit, ev, n, mainOwner, fg, commonPass ? -1 : maskOwner);
         handledMask = true;
+    } else if (n.type == nodetypes::Tracker && inputOwner(n, nodeports::Foreground) >= 0) {
+        // Foreground connected (spec 263): see CpuComposition.
+        const QTransform track = compmath::trackerMatrix(n.params, ev.compFrame, ev.frame);
+        out = merge(kit, ev, n, mainOwner, inputOwner(n, nodeports::Foreground),
+            commonPass ? -1 : maskOwner, &track);
+        handledMask = true;
     } else if (n.type == nodetypes::Dissolve) {
         const int fg = inputOwner(n, nodeports::Foreground);
         const float t = float(std::clamp(n.params.value(k::Mix, ev.compFrame, 0.0), 0.0, 1.0));
@@ -715,21 +721,24 @@ PooledTarget GlComposition::blurredResample(GlKit& kit, const CompEval& ev, GLui
     return acc;
 }
 
-PooledTarget GlComposition::merge(
-    GlKit& kit, const CompEval& ev, const CompNode& n, int bg, int fg, int mask)
+PooledTarget GlComposition::merge(GlKit& kit, const CompEval& ev, const CompNode& n, int bg,
+    int fg, int mask, const QTransform* fgOverride)
 {
     if (fg < 0)
         return {}; // nothing to put over the background: pass it through
     const ParamSet& p = n.params;
     // Output uv -> foreground uv: the inverse of foreground uv -> output uv.
     const QTransform toUv = QTransform::fromScale(1.0 / ev.frame.width(), 1.0 / ev.frame.height());
-    const QTransform fgMatrix = compmath::mergeForegroundMatrix(p, ev.compFrame, ev.frame);
-    const compmath::Resampling rs = compmath::resampling(p);
+    const QTransform fgMatrix
+        = fgOverride ? *fgOverride : compmath::mergeForegroundMatrix(p, ev.compFrame, ev.frame);
+    const compmath::Resampling rs = fgOverride ? compmath::Resampling() : compmath::resampling(p);
     bool invertible = false;
     QTransform outToFg;
     GLuint fgTexture = textureOf(kit, fg);
     PooledTarget resampled; // the foreground already in output space (Edges / Filter Method)
-    const compmath::MotionBlurSamples mb = compmath::motionBlurSamples(n, double(ev.compFrame));
+    const compmath::MotionBlurSamples mb = fgOverride
+        ? compmath::MotionBlurSamples()
+        : compmath::motionBlurSamples(n, double(ev.compFrame));
     if (!mb.empty()) {
         resampled = blurredResample(kit, ev, fgTexture, mb, rs,
             [&](double t) { return compmath::mergeForegroundMatrix(p, t, ev.frame); });

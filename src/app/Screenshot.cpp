@@ -10,6 +10,9 @@
 #include "app/WelcomeDialog.h"
 #include "app/pages/ColorPage.h"
 #include "app/pages/CompositingPage.h"
+#include "compositing/tracking/TrackStore.h"
+#include "compositing/tracking/TrackerRunner.h"
+#include "core/CompOps.h"
 #include "core/NodeRegistry.h"
 #include "ui/common/FontPicker.h"
 #include "ui/comp/NodeEditor.h"
@@ -360,8 +363,82 @@ ViewerPanel* timelineViewer()
 
 } // namespace
 
+namespace {
+
+/// KK_SCREENSHOT_DEMO=tracker-logo | long-audio with KK_SCREENSHOT_MEDIA=<file> (issues 71 / 72):
+/// builds the demo project in the empty one the window has. tracker-logo: a clip (a red square
+/// moving right and a little down, 640 x 360, 3 s) with a Tracker whose track follows the
+/// square and a "LOGO" text through a Transform on its Foreground (Match Move).
+/// long-audio: the audio file alone on the first audio track, the timeline zoomed to fit.
+void buildScreenshotDemo(AppContext& ctx)
+{
+    const QString kind = qEnvironmentVariable("KK_SCREENSHOT_DEMO");
+    const QString media = qEnvironmentVariable("KK_SCREENSHOT_MEDIA");
+    if (kind.isEmpty() || media.isEmpty())
+        return;
+    Project& project = *ctx.project;
+    const ImportResult imported = project.importMedia({media});
+    if (imported.importedIds.isEmpty()) {
+        std::fprintf(stderr, "demo: cannot import %s\n", qPrintable(media));
+        return;
+    }
+    const MediaItem* item = project.mediaPool()->item(imported.importedIds.first());
+    if (!item)
+        return;
+    const double fps = 24;
+    const int64_t frames = std::max<int64_t>(1, int64_t(item->info.durationUs * fps / 1e6));
+    project.beginEdit(QStringLiteral("Demo"));
+    TimelineData& d = project.timeline()->mutableData();
+    ClipData c;
+    c.kind = ClipKind::Media;
+    c.mediaId = item->id;
+    c.name = item->name;
+    c.start = 0;
+    c.duration = frames;
+    c.sourceDurationUs = item->info.durationUs;
+    QVector<editops::PlacedClip> placed;
+    if (kind == QLatin1String("tracker-logo") && item->info.hasVideo)
+        placed.append({TrackRef {TrackType::Video, 0}, c});
+    else if (item->info.hasAudio)
+        placed.append({TrackRef {TrackType::Audio, 0}, c});
+    const QVector<quint64> ids = editops::overwriteClips(d, placed);
+    if (kind == QLatin1String("tracker-logo") && !ids.isEmpty()) {
+        Composition comp = compops::defaultComposition();
+        quint64 mediaIn = 0;
+        for (const CompNode& n : comp.nodes) {
+            if (n.type == nodetypes::MediaIn)
+                mediaIn = n.id;
+        }
+        const compops::AddResult tracker = compops::addNodeAfter(comp, nodetypes::Tracker, mediaIn);
+        const quint64 text = compops::addNode(comp, nodetypes::Text, {});
+        comp.node(text)->params.setStatic(nodekeys::Text, QStringLiteral("LOGO"));
+        comp.node(text)->params.setBase(nodekeys::FontSize, 110);
+        comp.node(text)->params.setStatic(nodekeys::Bold, true);
+        const quint64 xf = compops::addNode(comp, nodetypes::Transform, {});
+        compops::connect(comp, text, 0, xf, nodeports::Input);
+        compops::connect(comp, xf, 0, tracker.node, nodeports::Foreground);
+        // The square's centre: x = 120 + 100 t, y = 170 + 20 t of 640 x 360 (t in seconds).
+        std::vector<tracking::TrackSample> samples;
+        for (int f = 0; f <= 72; ++f) {
+            const double t = f / fps;
+            samples.push_back({f, (120 + 100 * t) / 640.0, 1.0 - (170 + 20 * t) / 360.0, 1.0});
+        }
+        comp.node(xf)->params.setBase(nodekeys::CenterX, samples.front().u);
+        comp.node(xf)->params.setBase(nodekeys::CenterY, samples.front().v);
+        CompNode* tn = comp.node(tracker.node);
+        tracking::storeTrack(*tn, samples, 0);
+        tn->params.setStatic(nodekeys::TrackMode, trackmodes::MatchMove);
+        if (ClipData* clip = editops::clipById(d, ids.first()))
+            clip->composition = comp;
+    }
+    project.endEdit();
+}
+
+} // namespace
+
 int runScreenshot(MainWindow& window, const QString& target, const QString& pngPath)
 {
+    buildScreenshotDemo(window.context());
     const bool isPage = window.setCurrentPage(target);
     std::unique_ptr<QWidget> dialog;
     QWidget* panel = nullptr; // panel targets: only this widget is saved
