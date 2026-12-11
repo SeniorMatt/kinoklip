@@ -20623,6 +20623,14 @@ Standardübergang dieses Projekts</translation>
         <translation>Intel Quick Sync</translation>
     </message>
     <message>
+        <source>AMD AMF</source>
+        <translation>AMD AMF</translation>
+    </message>
+    <message>
+        <source>Windows Media Foundation</source>
+        <translation>Windows Media Foundation</translation>
+    </message>
+    <message>
         <source>NVIDIA NVENC</source>
         <translation>NVIDIA NVENC</translation>
     </message>

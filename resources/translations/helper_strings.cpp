@@ -1639,6 +1639,7 @@ QCoreApplication::translate("kk::ExportSettings", "%1 cannot carry Rec.2020, PQ 
 QCoreApplication::translate("kk::ExportSettings", "%1 cannot contain %2 audio.");
 QCoreApplication::translate("kk::ExportSettings", "%1 cannot contain %2 video.");
 QCoreApplication::translate("kk::ExportSettings", "%1 does not support %2 Hz.");
+QCoreApplication::translate("kk::ExportSettings", "AMD AMF");
 QCoreApplication::translate("kk::ExportSettings", "Auto (hardware if available)");
 QCoreApplication::translate("kk::ExportSettings", "Intel Quick Sync");
 QCoreApplication::translate("kk::ExportSettings", "Invalid output resolution %1x%2.");
@@ -1655,6 +1656,7 @@ QCoreApplication::translate("kk::ExportSettings", "Unknown audio codec \"%1\".")
 QCoreApplication::translate("kk::ExportSettings", "Unknown output format \"%1\".");
 QCoreApplication::translate("kk::ExportSettings", "Unknown video codec \"%1\".");
 QCoreApplication::translate("kk::ExportSettings", "VAAPI (Intel/AMD)");
+QCoreApplication::translate("kk::ExportSettings", "Windows Media Foundation");
 QCoreApplication::translate("kk::FolderImport", "%1: %2");
 QCoreApplication::translate("kk::FolderImport", "%1: cannot read the folder");
 QCoreApplication::translate("kk::FolderImport", "%n file already in the media pool was skipped.");
