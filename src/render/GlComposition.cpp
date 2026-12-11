@@ -1274,7 +1274,9 @@ PooledTarget GlComposition::effectNode(GlKit& kit, const CompEval& ev, const Com
     in.scale = ev.scale;
     in.localFrame = ev.compFrame;
     in.params = &n.params;
-    in.instance = (quint64(1) << 63) | n.id;
+    // Node ids repeat from one composition to the next: the owning clip keeps their state apart
+    // (a Shadertoy node's buffers, #46).
+    in.instance = (quint64(1) << 63) | ((ev.owner & 0x3fffffff) << 32) | (quint64(n.id) & 0xffffffff);
     in.fps = ev.fps;
     if (effect->wantsChannels()) {
         for (int i = 1; i <= 3; ++i)

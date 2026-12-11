@@ -54,6 +54,13 @@ the lists. If the shader needs the clip, choose **Clip** on the channel that rea
 A buffer that reads itself or a later buffer sees the frame before; one that reads an earlier
 buffer sees it as drawn in the same frame. The Image sees every buffer as drawn in its frame.
 
+## Starting another shader
+
+The tabs of the last shader stay when you paste a new one into **Image**, and **Default** on
+iChannel0 of the Image reads Buffer A when it has code, so the old buffer shows in the new
+picture. Press **New Shader** under the tabs first: it empties every tab and sets every channel
+back to Default.
+
 ## What works
 
 - `mainImage`, `iResolution`, `iTime`, `iTimeDelta`, `iFrame`, `iMouse` (the Mouse X, Mouse Y and
@@ -69,9 +76,9 @@ buffer sees it as drawn in the same frame. The Image sees every buffer as drawn 
 - Buffers are 32-bit float pictures the size of the layer (the clip). A buffer is drawn for
   every frame, in order, so playing from the start of the clip gives the same result as
   Shadertoy. When you jump to another frame, the buffers are replayed from the start of the
-  clip if it is at most 48 frames away; farther away they start fresh at that frame and
-  `iFrame` counts from 0 there (so the shader's start-up code runs). Exports play in order, so
-  they match.
+  clip if it is at most 150 frames away; a jump forward of up to 150 frames carries on from the
+  buffers as they are; anything else starts fresh at that frame and `iFrame` counts from 0
+  there (so the shader's start-up code runs). Exports play in order, so they match.
 - Every effect has its own buffers: two clips with the same shader never share them, and changing
   the code of an effect starts its buffers again.
 - A shader that does not compile leaves the picture as it was; the reason is written to the log.

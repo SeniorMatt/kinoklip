@@ -406,6 +406,65 @@ private slots:
         QVERIFY2(r.g < 6, qPrintable(QStringLiteral("the second shader's green is left: %1").arg(r.g)));
     }
 
+    // #46: two different multi-buffer shaders one after the other in one session, with pixel
+    // checks; neither shows anything of the other.
+    void twoMultiBufferShadersInARow()
+    {
+        if (!gpuReady())
+            QSKIP("no OpenGL");
+        const QString read0 = QStringLiteral("void mainImage(out vec4 f, in vec2 p){ f = texture(iChannel0, p / iResolution.xy); f.a = 1.0; }");
+        // Shader one: Buffer A fades towards red by half every frame (it reads itself).
+        const QVariantMap one {
+            {k::shadertoyBuffer(0), QStringLiteral("void mainImage(out vec4 f, in vec2 p){ f = mix(texture(iChannel0, p / iResolution.xy), vec4(1.0, 0.0, 0.0, 1.0), 0.5); }")},
+            {k::shadertoyBinding(4, 0), QStringLiteral("bufferA")}};
+        // Shader two: Buffer A is plain green, Buffer B fades towards A the same way, the Image
+        // shows B (iChannel0 of B is itself, iChannel1 is A).
+        const QVariantMap two {
+            {k::shadertoyBuffer(0), QStringLiteral("void mainImage(out vec4 f, in vec2 p){ f = vec4(0.0, 1.0, 0.0, 1.0); }")},
+            {k::shadertoyBuffer(1), QStringLiteral("void mainImage(out vec4 f, in vec2 p){ vec2 uv = p / iResolution.xy; f = mix(texture(iChannel0, uv), texture(iChannel1, uv), 0.5); f.a = 1.0; }")},
+            {k::shadertoyBinding(1, 0), QStringLiteral("bufferB")}, {k::shadertoyBinding(1, 1), QStringLiteral("bufferA")},
+            {k::shadertoyBinding(4, 0), QStringLiteral("bufferB")}};
+        for (int f = 0; f < 6; ++f)
+            run(Qt::black, read0, f, {}, one);
+        const Px a = px(run(Qt::black, read0, 6, {}, one), 32, 18);
+        QVERIFY2(a.r > 245 && a.g < 6 && a.b < 6, qPrintable(QStringLiteral("shader one: %1,%2,%3").arg(a.r).arg(a.g).arg(a.b)));
+        for (int f = 0; f < 5; ++f)
+            run(Qt::black, read0, f, {}, two);
+        const Px b = px(run(Qt::black, read0, 5, {}, two), 32, 18);
+        QVERIFY2(b.g > 245 && b.r < 6 && b.b < 6, qPrintable(QStringLiteral("shader two: %1,%2,%3").arg(b.r).arg(b.g).arg(b.b)));
+        // And shader one again, from its start: no green from the other one.
+        const Px c = px(run(Qt::black, read0, 1, {}, one), 32, 18);
+        QVERIFY2(c.g < 6 && c.r > 150 && c.r < 220, qPrintable(QStringLiteral("shader one again: %1,%2,%3").arg(c.r).arg(c.g).arg(c.b)));
+    }
+
+    // #46: a jump a little forward carries on from the buffers' state (a shader that grows
+    // from frame to frame is as far along as if it had played), instead of starting afresh.
+    void aShortJumpForwardKeepsTheFeedback()
+    {
+        if (!gpuReady())
+            QSKIP("no OpenGL");
+        const QVariantMap statics {
+            {k::shadertoyBuffer(0), QStringLiteral("void mainImage(out vec4 f, in vec2 p){ f = texture(iChannel0, p / iResolution.xy) + vec4(0.005, 0.0, 0.0, 0.0); f.a = 1.0; }")},
+            {k::shadertoyBinding(4, 0), QStringLiteral("bufferA")}};
+        const QString image = QStringLiteral("void mainImage(out vec4 f, in vec2 p){ f = texture(iChannel0, p / iResolution.xy); f.a = 1.0; }");
+        run(Qt::black, image, 0, {}, statics);
+        const Px p = px(run(Qt::black, image, 100, {}, statics), 32, 18);
+        QVERIFY2(std::abs(p.r - 129) <= 8, qPrintable(QString::number(p.r))); // 101 steps of 0.005
+    }
+
+    // #46: a shader whose #defines use short names the host also uses still compiles.
+    void definesDoNotReachTheHostCode()
+    {
+        if (!gpuReady())
+            QSKIP("no OpenGL");
+        const QString code = QStringLiteral(
+            "#define alpha 0.25\n#define shaderColor O\n#define fragCoord U\n#define vUv uv\n"
+            "#define R iResolution.xy\n#define clamp(a, b, c) a\n"
+            "void mainImage(out vec4 O, in vec2 U){ O = vec4(0.0, 0.8, 0.0, 1.0); }");
+        const Px p = px(run(Qt::black, code), 32, 18);
+        QVERIFY2(p.g > 180, qPrintable(QString::number(p.g)));
+    }
+
     void twoClipsWithTheSameShaderKeepTheirOwnBuffers()
     {
         if (!gpuReady())

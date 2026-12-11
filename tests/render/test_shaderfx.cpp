@@ -356,6 +356,26 @@ private slots:
 
     // ---- Anamorphic Flare ----
 
+    // Ghosts: copies of a bright point mirrored through the middle of the picture (#46 / #51).
+    void anamorphicGhostsMirrorTheLights()
+    {
+        if (!gpuReady())
+            QSKIP("no OpenGL");
+        const EffectInstance off = fxOf(fxid::AnamorphicFlare, {{k::Threshold, 60.0}, {k::Ghosts, 0.0}});
+        const EffectInstance on = fxOf(fxid::AnamorphicFlare, {{k::Threshold, 60.0}, {k::Ghosts, 100.0}});
+        const QImage a = lightWith(&off, QStringLiteral("light2"));
+        const QImage b = lightWith(&on, QStringLiteral("light2"));
+        // The light is at (120, 100); mirrored through the middle (320, 180) it shows at
+        // about (520, 260), far from its own streak (y = 100).
+        const Px without = px(a, 520, 260), with = px(b, 520, 260);
+        qInfo("ghost at (520,260): off %s, on %s", describe(without).constData(), describe(with).constData());
+        QVERIFY2(with.b > without.b + 15, describe(with));
+        QVERIFY(without.b < 10);
+        // Registered with a default that shows them, a code default of none (older projects).
+        const EffectDescriptor* d = EffectRegistry::instance().find(QLatin1String(fxid::AnamorphicFlare));
+        QVERIFY(d && d->param(k::Ghosts) && d->param(k::Ghosts)->def > 0);
+    }
+
     void anamorphicStreaksRunSideways()
     {
         if (!gpuReady())

@@ -1751,6 +1751,7 @@ const RenderTarget* GlRenderer::compositionTarget(const ClipData& clip, int64_t 
     CompHost host(this, clip, fc, zoom, size, scale);
     CompEval ev;
     ev.comp = hasLinks ? &linked : &comp;
+    ev.owner = clip.id;
     ev.compFrame = compFrame;
     ev.frame = QSizeF(fc.timeline->width, fc.timeline->height);
     ev.size = size;
