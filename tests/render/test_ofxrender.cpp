@@ -3,6 +3,7 @@
 // plugin as premultiplied float RGBA, comes back into the compositor, keyframes move the result
 // frame by frame, a missing plugin renders as bypass, and the preview rig draws the same as the
 // real compositor. Skips without OpenGL.
+#include "../TestLink.h"
 #include "RenderTestUtil.h"
 #include "core/EffectRegistry.h"
 #include "plugins/OfxRegistry.h"
@@ -71,7 +72,7 @@ private slots:
         QVERIFY(m_dir.isValid());
         const QString dir = m_dir.filePath(QStringLiteral("ofx"));
         QDir().mkpath(dir);
-        QVERIFY(QFile::link(QStringLiteral(KK_OFX_TEST_DIR "/KkTest.ofx.bundle"),
+        QVERIFY(kktest::linkOrCopy(QStringLiteral(KK_OFX_TEST_DIR "/KkTest.ofx.bundle"),
             dir + QStringLiteral("/KkTest.ofx.bundle")));
         OfxRegistry& reg = OfxRegistry::instance();
         reg.setProbeProgram(QStringLiteral(KK_OFX_PROBE_PATH));

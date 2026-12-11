@@ -26,6 +26,7 @@
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTemporaryDir>
+#include "../TestLink.h"
 #include <QTest>
 #include <QTextBrowser>
 
@@ -714,7 +715,7 @@ private slots:
         reg.setProbeTimeoutMs(120000);
         const QString root = m_dir.filePath(QStringLiteral("pack-") + QFileInfo(path).fileName());
         QDir().mkpath(root);
-        QVERIFY(QFile::link(path, root + QLatin1Char('/') + QFileInfo(path).fileName()));
+        QVERIFY(kktest::linkOrCopy(path, root + QLatin1Char('/') + QFileInfo(path).fileName()));
         reg.setSearchDirs(kLv2, format == kLv2 ? QStringList {root} : QStringList {});
         reg.setSearchDirs(kClap, format == kClap ? QStringList {root} : QStringList {});
         const QString cache = m_dir.filePath(QStringLiteral("cache-pack-") + QFileInfo(path).fileName() + QStringLiteral(".json"));

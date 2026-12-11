@@ -22,6 +22,7 @@
 #include <QSettings>
 #include <QStandardPaths>
 #include <QTemporaryDir>
+#include "../TestLink.h"
 #include <QTest>
 #include <QThread>
 
@@ -50,7 +51,7 @@ void linkBundles(const QString& dir, const QStringList& names)
     QDir(dir).removeRecursively();
     QDir().mkpath(dir);
     for (const QString& n : names)
-        QVERIFY(QFile::link(bundleOf(n), dir + QLatin1Char('/') + n + QStringLiteral(".ofx.bundle")));
+        QVERIFY(kktest::linkOrCopy(bundleOf(n), dir + QLatin1Char('/') + n + QStringLiteral(".ofx.bundle")));
 }
 
 template<typename T>
