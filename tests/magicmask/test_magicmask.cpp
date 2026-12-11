@@ -293,6 +293,49 @@ private slots:
             QStringLiteral("/nonexistent/a.onnx"), QStringLiteral("/nonexistent/b.onnx"), &why));
         QVERIFY(!why.isEmpty());
     }
+
+    // #80: the guided filter may move the outline but leaves no halo or hole away from it.
+    void refinedMaskStaysInTheBandOfTheModelsMask()
+    {
+        QImage model(80, 60, QImage::Format_Grayscale8);
+        model.fill(0);
+        for (int y = 20; y < 40; ++y)
+            for (int x = 30; x < 50; ++x)
+                model.scanLine(y)[x] = 255;
+        QImage refined = model;
+        refined.scanLine(2)[2] = 90;      // a streak far from the subject
+        refined.scanLine(30)[40] = 10;    // a hole deep inside
+        refined.scanLine(20)[29] = 128;   // the outline moved by a pixel: allowed
+        refined.scanLine(30)[51] = 200;   // within the band: allowed
+        const QImage out = keepWithinBand(refined, model, 4);
+        QCOMPARE(int(out.scanLine(2)[2]), 0);
+        QCOMPARE(int(out.scanLine(30)[40]), 255);
+        QCOMPARE(int(out.scanLine(20)[29]), 128);
+        QCOMPARE(int(out.scanLine(30)[51]), 200);
+        QVERIFY(keepWithinBand(refined, model, 0).constScanLine(2)[2] == 90); // no radius: as it is
+    }
+
+    // The SAM hint of a non-square picture sits in the top left at the model's scale (the real
+    // model showed a ghost of the subject, stretched and shifted, on every frame after the first).
+    void samHintKeepsTheAspectOfThePicture()
+    {
+        QImage prior(1024, 576, QImage::Format_Grayscale8); // 16:9: the model's picture is 1024 x 576
+        prior.fill(0);
+        for (int y = 0; y < 576; ++y)
+            for (int x = 0; x < 512; ++x) // the left half
+                prior.scanLine(y)[x] = 255;
+        float has = -1;
+        const std::vector<float> hint = samMaskHint(prior, 1024, 576, &has);
+        QCOMPARE(has, 1.0f);
+        QCOMPARE(hint.size(), size_t(kSamHint) * kSamHint);
+        QVERIFY(hint[size_t(100) * kSamHint + 60] > 0);  // inside the left half
+        QVERIFY(hint[size_t(100) * kSamHint + 200] < 0); // right half of the picture
+        QVERIFY(hint[size_t(200) * kSamHint + 60] < 0);  // below the picture: padding
+        float none = -1;
+        const std::vector<float> empty = samMaskHint(QImage(), 1024, 576, &none);
+        QCOMPARE(none, 0.0f);
+        QCOMPARE(empty[0], 0.0f);
+    }
 };
 
 QTEST_MAIN(TestMagicMask)
