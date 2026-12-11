@@ -11,7 +11,7 @@ body:
     id: version
     attributes:
       label: Kinoklip version
-      placeholder: "1.16.8, or dev (95a008e)"
+      placeholder: "1.16.9, or dev (95a008e)"
     validations:
       required: false
   - type: textarea
