@@ -219,6 +219,22 @@ QSizeF displaySize(int codedWidth, int codedHeight, Rational sar, int rotation)
     return (rotation == 90 || rotation == 270) ? s.transposed() : s;
 }
 
+int clipCompositeMode(const ClipData* clip)
+{
+    if (!clip || clip->kind == ClipKind::Adjustment)
+        return 0;
+    const QVariant mode = clip->transform.staticValue(keys::CompositeMode);
+    return mode.isValid() ? blendmodes::index(mode.toString()) : 0;
+}
+
+bool transitionSplitsModes(const TrackFrame& tf)
+{
+    if (!tf.transition || !tf.transition->outgoing || !tf.transition->incoming
+        || tf.transition->transition->type == kCompositionTransition)
+        return false;
+    return clipCompositeMode(tf.transition->outgoing) != clipCompositeMode(tf.transition->incoming);
+}
+
 int compositeModeIndex(const TrackFrame& tf, int64_t frame)
 {
     const ClipData* clip = tf.single;

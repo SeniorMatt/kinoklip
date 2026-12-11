@@ -84,6 +84,15 @@ struct TrackFrame
 /// the fade handles (videoFadeFactor()). Shared by the GPU and CPU renderers.
 [[nodiscard]] double clipOpacity(const ClipData& clip, int64_t localFrame);
 
+/// Blend mode index of one clip (0 = Normal; Adjustment clips and nullptr give 0).
+[[nodiscard]] int clipCompositeMode(const ClipData* clip);
+
+/// True for a transition whose two clips have different composite modes (issue #76): the
+/// renderers then draw each clip's share of the transition on its own, blended with its own
+/// mode, instead of one mixed layer with the mode of the dominant clip. Transitions built on
+/// the Compositing page keep the single layer.
+[[nodiscard]] bool transitionSplitsModes(const TrackFrame& tf);
+
 /// Blend mode index (blendmodes::index(); 0 = Normal) with which track frame @p tf combines
 /// with the tracks below (Inspector > Composite > Composite Mode, spec 24.19): the clip's, or
 /// in a transition the clip that dominates at @p frame (the outgoing one in the first half).
