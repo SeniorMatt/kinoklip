@@ -436,7 +436,7 @@ ofx::BundleInfo OfxRegistry::probe(const QString& bundlePath, QString* failure) 
     if (program.isEmpty())
         program = QString::fromLocal8Bit(qgetenv("KK_OFX_PROBE"));
     if (program.isEmpty())
-        program = appdir::path() + QStringLiteral("/kinoklip-ofx-probe");
+        program = appdir::helperProgram(QStringLiteral("kinoklip-ofx-probe"));
     if (!QFileInfo(program).isExecutable()) {
         *failure = QStringLiteral("the probe program %1 is missing").arg(program);
         return none;

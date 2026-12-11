@@ -456,7 +456,7 @@ ProbeResult probe(Cache& c, const HwRow& row, bool* cacheable)
         program = qEnvironmentVariable("KK_HWENC_PROBE");
     }
     if (program.isEmpty()) {
-        program = appdir::path() + QStringLiteral("/kinoklip-hwenc-probe");
+        program = appdir::helperProgram(QStringLiteral("kinoklip-hwenc-probe"));
     }
     if (!QFileInfo(program).isExecutable()) {
         *cacheable = false;

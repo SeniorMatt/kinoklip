@@ -323,7 +323,7 @@ audioplug::BundleInfo AudioPluginRegistry::probe(const QString& format, const QS
     if (program.isEmpty())
         program = QString::fromLocal8Bit(qgetenv("KK_AUDIO_PROBE"));
     if (program.isEmpty())
-        program = appdir::path() + QStringLiteral("/kinoklip-audio-probe");
+        program = appdir::helperProgram(QStringLiteral("kinoklip-audio-probe"));
     if (!QFileInfo(program).isExecutable()) {
         *failure = QStringLiteral("the probe program %1 is missing").arg(program);
         return none;
