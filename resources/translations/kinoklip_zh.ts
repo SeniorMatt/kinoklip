@@ -42214,8 +42214,16 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
         <translation>音频转场</translation>
     </message>
     <message>
-        <source>Audio fade/transition length</source>
-        <translation>音频淡变/转场长度</translation>
+        <source>Audio Transition length</source>
+        <translation>音频转场长度</translation>
+    </message>
+    <message>
+        <source>Use normal clip speed as basis</source>
+        <translation>以片段正常速度为基准</translation>
+    </message>
+    <message>
+        <source>Off: the minimum length and the padding count in timeline time, so a sped-up clip's silences are shorter. On: they count in the clip's own, normal speed</source>
+        <translation>关闭:最短长度和留白按时间线时间计算,因此加速片段中的静音更短。开启:按片段的正常速度计算</translation>
     </message>
     <message>
         <source>%n clip skipped (no audio)</source>

@@ -42264,8 +42264,16 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
         <translation>Аудиопереход</translation>
     </message>
     <message>
-        <source>Audio fade/transition length</source>
-        <translation>Длина затухания/аудиоперехода</translation>
+        <source>Audio Transition length</source>
+        <translation>Длина аудиоперехода</translation>
+    </message>
+    <message>
+        <source>Use normal clip speed as basis</source>
+        <translation>Использовать обычную скорость клипа как основу</translation>
+    </message>
+    <message>
+        <source>Off: the minimum length and the padding count in timeline time, so a sped-up clip's silences are shorter. On: they count in the clip's own, normal speed</source>
+        <translation>Выкл.: минимальная длина и отступы считаются во времени таймлайна, поэтому паузы ускоренного клипа короче. Вкл.: они считаются в обычной скорости клипа</translation>
     </message>
     <message>
         <source>%n clip skipped (no audio)</source>

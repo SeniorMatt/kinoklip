@@ -420,6 +420,11 @@ bool setTransitionAlignment(
 /// the clip's edge frame, as without @p limitByHandles.
 bool placeTransition(TimelineData& data, quint64 clipId, bool head, const TransitionData& transition,
     bool limitByHandles = false);
+/// Changes the type of the transition stored at that edge to @p typeId (an EffectRegistry
+/// transition id), keeping its length and alignment; the settings are the new type's own.
+/// False when there is no transition there, the type is unknown or the track is locked. The
+/// Effects library's double-click and a drop on a transition both use it.
+bool retypeTransition(TimelineData& data, quint64 clipId, bool head, const QString& typeId);
 /// True when adding @p transition at that edge (the cut's right-hand clip for a tail that touches
 /// the next clip) would need media the clips do not have beyond the cut and the cut has no
 /// transition yet (a replacement keeps the length it has).

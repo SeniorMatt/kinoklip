@@ -15,6 +15,7 @@
 #include "render/RenderTypes.h"
 #include "render/AudioNormalize.h"
 
+#include <QByteArray>
 #include <QString>
 #include <QVector>
 
@@ -28,6 +29,8 @@
 
 namespace kk::silencecut {
 
+constexpr double kBlockSec = 0.01; ///< level resolution: one RMS value per 10 ms
+
 /// What counts as silence and what is kept around the speech.
 struct Params
 {
@@ -40,9 +43,12 @@ struct Params
     /// Audio transition put on every cut inside a clip (an EffectRegistry id of category
     /// AudioTransition); empty = a plain fade out / in of fadeFrames on the two pieces.
     QString audioTransition;
+    /// A retimed media clip (speed, reverse, retime curve): true measures the silences in the
+    /// media's own time (normal clip speed) and maps them through the speed, so the minimum
+    /// length and the padding are source time; false (the default) measures them in timeline
+    /// time, so a 1 s silence at 200 % counts as 0.5 s. No effect on clips at normal speed.
+    bool useSourceSpeed = false;
 };
-
-constexpr double kBlockSec = 0.01; ///< level resolution: one RMS value per 10 ms
 
 /// Levels of one clip's source range: RMS in dBFS of every 10 ms block (both channels), -200 for
 /// digital silence.
@@ -52,6 +58,7 @@ struct Levels
     /// True: the blocks follow the timeline (a compound clip's mix: its own speed is already in
     /// them, block 0 = the clip's first frame); false: they follow the media's source time.
     bool timelineTime = false;
+    double blockSec = kBlockSec; ///< seconds per entry of db
     QString error;
     std::vector<float> db;
 };
@@ -64,11 +71,25 @@ struct Levels
 
 /// The levels of the mixed-down audio of clip @p clipId (a compound clip, a nested timeline) of
 /// @p snapshot (a Timeline::snapshot(), so it knows the nested timelines): the real mixer plays
-/// the clip alone over its timeline frames, in timeline time (Levels::timelineTime). Runs on any
-/// thread; @p cancel and @p progress work as in analyse().
+/// the clip alone over its timeline frames, in timeline time (Levels::timelineTime). The range is
+/// split into pieces mixed in parallel (each with a short pre-roll), and the result is cached by
+/// the content of the clip, its nested timelines and the media paths, never by the settings, so
+/// the same clip is answered instantly the next time. Runs on any thread; @p cancel and
+/// @p progress work as in analyse().
 [[nodiscard]] Levels analyseMix(const TimelineData& snapshot, quint64 clipId,
     std::shared_ptr<const MediaPathMap> media, const std::atomic<bool>* cancel = nullptr,
     const std::function<void(double)>& progress = {});
+
+/// True when analyseMix() of this clip would be answered from its cache (same nested content,
+/// speed and media), i.e. opening the dialog again is instant.
+[[nodiscard]] bool mixIsCached(const TimelineData& snapshot, quint64 clipId,
+    const std::shared_ptr<const MediaPathMap>& media);
+/// What analyseMix() of this clip depends on (a hash of the clip, its nested timelines and the
+/// media paths; empty when the clip does not exist). Equal signatures: the same levels.
+[[nodiscard]] QByteArray mixSignature(const TimelineData& snapshot, quint64 clipId,
+    const std::shared_ptr<const MediaPathMap>& media);
+/// Empties the mix cache (tests).
+void clearMixCache();
 
 /// The silent stretches of @p levels that the cuts remove, as [start, end) seconds from the start
 /// of the analysed range: stretches at least minSilenceSec long, shortened by the padding on
