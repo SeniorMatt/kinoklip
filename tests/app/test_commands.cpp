@@ -712,6 +712,19 @@ private slots:
         bad("transition.set", {{"clip", 9999}, {"edge", "head"}, {"duration", 5}}, "unknown_clip");
     }
 
+    // The commands write plain project files: a .kinoklip name would hold JSON, not a package.
+    void singleFileNameIsRefused()
+    {
+        const CommandResult r = call("project.new", {{"project", path("x.kinoklip")}});
+        QVERIFY(!r.ok);
+        QCOMPARE(r.errorCode, QString("bad_value"));
+        QVERIFY(!QFileInfo::exists(path("x.kinoklip")));
+        makeProject();
+        const CommandResult r2 = call("project.save", {{"project", m_project}, {"output", path("y.kinoklip")}});
+        QVERIFY(!r2.ok);
+        QVERIFY(!QFileInfo::exists(path("y.kinoklip")));
+    }
+
     // #45: with Overlap transitions on, the command keeps the overlap equal to the length.
     void transitionSetFollowsTheOverlap()
     {

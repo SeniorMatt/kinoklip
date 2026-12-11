@@ -404,6 +404,14 @@ CommandResult CommandRegistry::execute(
         }
     }
 
+    // A single-file project is a ZIP with the media inside; the commands only write plain project
+    // files, so a .kinoklip name would hold JSON that cannot be opened again.
+    if ((spec.use == ProjectUse::Modify || spec.use == ProjectUse::Create) && !savePath.isEmpty()
+        && QFileInfo(savePath).suffix().compare(QLatin1String("kinoklip"), Qt::CaseInsensitive) == 0)
+        return CommandResult::failure(QStringLiteral("bad_value"),
+            QStringLiteral("%1: the commands write ordinary .kkproj files; make a single-file "
+                           "project with File > Save As in the window.")
+                .arg(savePath));
     CommandResult result = command->run(ctx, CommandArgs(typed));
     // `--timeline` only addresses a timeline for this call; timeline.select is what changes
     // the project's active timeline.
