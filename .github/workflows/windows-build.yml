@@ -302,6 +302,8 @@ jobs:
           export PATH="$MSYSTEM_PREFIX/bin:/usr/bin:$PATH"
           cd "$KK_BUILD_DIR"
           # what OpenGL the windows platform gets from Mesa here
+          ls -l opengl32.dll libgallium_wgl.dll || true
+          ntldd -R kinoklip.exe | grep -i "opengl32\|gallium" || true
           for variant in "QT_OPENGL=desktop" "QT_OPENGL=desktop LP_NUM_THREADS=0" "QT_OPENGL=desktop MESA_GL_VERSION_OVERRIDE=3.3 MESA_GLSL_VERSION_OVERRIDE=330"; do
             echo "--- graphics check with $variant"
             env QT_QPA_PLATFORM=windows $variant QT_LOGGING_RULES="qt.qpa.gl=true;qt.qpa.windows=false" timeout 120 ./kinoklip.exe --graphics-check 2>&1 | sed -n '/^OpenGL/,/^Hardware/p' | head -24 | cut -c1-250 || true
