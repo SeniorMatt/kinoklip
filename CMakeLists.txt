@@ -330,6 +330,7 @@ install(DIRECTORY plugins/bundled/ DESTINATION share/kinoklip/plugins)
 install(FILES docs/plugins/plugin.schema.json DESTINATION share/kinoklip)
 
 # ---- Tests: every tests/**/test_*.cpp becomes its own executable ----
+option(KK_TEST_SOFTWARE_GL "Windows: the OpenGL tests use Mesa's opengl32sw.dll next to the tests (CI runners without a GPU)" OFF)
 enable_testing()
 set(KK_TESTS_CLASSIC_LOOK test_effectstackshots test_theme test_themeswitch test_resolvelook test_welcome test_looklive test_timelinelook test_otherstyles test_schemecolors)
 find_program(KK_DBUS_RUN_SESSION dbus-run-session)
@@ -372,9 +373,13 @@ foreach(test_src ${KK_TESTS})
   # sizes, so they run with it on; the tests listed in KK_TESTS_CLASSIC_LOOK check the stored
   # style, colour scheme and icons (the look off) and test_resolvelook switches it itself.
   set(KK_TEST_ENV "QT_QPA_PLATFORM=offscreen")
-  if(WIN32 AND test_name MATCHES "^test_(plugincommands)$")
-    # needs a real OpenGL context (shader compile checks), which Qt's offscreen platform has not on Windows
-    set(KK_TEST_ENV "QT_QPA_PLATFORM=windows" "QT_OPENGL=software") # Mesa as opengl32sw.dll next to the tests (CI)
+  if(WIN32 AND (test_name IN_LIST KK_GL_TESTS OR test_name MATCHES "^test_(plugincommands)$"))
+    # needs a real OpenGL context, which Qt's offscreen platform has not on Windows: the "windows" platform, and on the
+    # CI runner (no GPU) Mesa's llvmpipe as opengl32sw.dll next to the tests (QT_OPENGL=software loads that file)
+    set(KK_TEST_ENV "QT_QPA_PLATFORM=windows")
+    if(KK_TEST_SOFTWARE_GL)
+      list(APPEND KK_TEST_ENV "QT_OPENGL=software")
+    endif()
   endif()
   if(NOT test_name IN_LIST KK_TESTS_CLASSIC_LOOK)
     list(APPEND KK_TEST_ENV "KK_RESOLVE_LOOK=1")

@@ -147,7 +147,7 @@ jobs:
       - name: Configure
         run: |
           cmake -S . -B "$KK_BUILD_DIR" -G Ninja -DCMAKE_BUILD_TYPE=Release \
-            -DKK_USE_KF6=OFF \
+            -DKK_USE_KF6=OFF -DKK_TEST_SOFTWARE_GL=ON \
             -DKK_ORT_INCLUDE="$KK_ORT_INCLUDE" -DKK_ORT_LIBRARY="$KK_ORT_DIR/onnxruntime.dll" -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
 
       - name: Build
