@@ -59,14 +59,29 @@ void main()
 const char* const kFlareCombine = R"(
 uniform sampler2D uTex;
 uniform sampler2D uSecond; // the streaks
+uniform sampler2D uThird;  // the bright points the streaks grow from
 uniform vec3 uTint;        // tint x intensity
 uniform float uIntensity;
+uniform float uGhosts;     // 0 = none
 void main()
 {
     vec4 s = texture(uTex, vUv);
     float l = pow(luma(texture(uSecond, vUv).rgb), 1.35);
     // Blue body, white-hot where the streak is strongest.
     vec3 g = max(uTint * l + vec3(0.55 * l * l) * uIntensity, vec3(0.0));
+    // Ghosts: faint copies of the bright points mirrored through the middle of the picture at
+    // three scales, each a little bluer or warmer than the last (the reflections between the
+    // elements of an anamorphic lens).
+    if (uGhosts > 0.0) {
+        vec2 d = vUv - vec2(0.5);
+        vec3 acc = vec3(0.0);
+        for (int i = 0; i < 3; ++i) {
+            float f = 0.45 + 0.55 * float(i);
+            vec3 hue = mix(uTint / max(uIntensity, 1e-3), vec3(1.0, 0.75, 0.5), 0.35 * float(i));
+            acc += texture(uThird, vec2(0.5) - d * f).rgb * hue / (1.0 + float(i));
+        }
+        g += acc * uGhosts * uIntensity * 0.6;
+    }
     float a = s.a + (1.0 - s.a) * clamp(max(g.r, max(g.g, g.b)), 0.0, 1.0);
     fragColor = vec4(min(s.rgb + g, vec3(a)), a);
 }
@@ -89,6 +104,7 @@ public:
         m_decay = m_streak.uniform(gl, "uDecay");
         m_tint = m_combine.uniform(gl, "uTint");
         m_intensity = m_combine.uniform(gl, "uIntensity");
+        m_ghosts = m_combine.uniform(gl, "uGhosts");
         gl->glUseProgram(m_bright.id);
         gl->glUniform1i(m_bright.uniform(gl, "uTex"), 0);
         gl->glUseProgram(m_streak.id);
@@ -96,6 +112,7 @@ public:
         gl->glUseProgram(m_combine.id);
         gl->glUniform1i(m_combine.uniform(gl, "uTex"), 0);
         gl->glUniform1i(m_combine.uniform(gl, "uSecond"), 1);
+        gl->glUniform1i(m_combine.uniform(gl, "uThird"), 2);
         gl->glUseProgram(0);
         return true;
     }
@@ -133,6 +150,22 @@ public:
                 streak = std::move(soft);
         }
 
+        // The bright points stay for the ghosts; the streaks grow from a copy.
+        const double ghosts = std::clamp(p.value(k::Ghosts, f, 0) / 100.0, 0.0, 2.0);
+        PooledTarget points;
+        if (ghosts > 0.0) {
+            points = std::move(streak);
+            streak = kit.acquire(half, in.layer->format);
+            kit.bindTarget(*streak);
+            kit.setBlendOver(false);
+            gl->glUseProgram(m_streak.id);
+            kit.setFullscreen(m_streak);
+            gl->glUniform2f(m_step, 0.f, 0.f); // zero stride: a plain copy
+            gl->glUniform1f(m_decay, 1.f);
+            kit.bindTexture(0, points->texture);
+            kit.drawQuad();
+        }
+
         // Exponential length in half-resolution pixels.
         const double length = std::max(0.5, p.value(k::Length, f, 600) * in.scale * 0.5);
         gl->glUseProgram(m_streak.id);
@@ -159,7 +192,9 @@ public:
         gl->glUniform3f(m_tint, tint.r * intensity, tint.g * intensity, tint.b * intensity);
         gl->glUniform1f(m_intensity, intensity);
         kit.bindTexture(0, in.layer->texture);
+        gl->glUniform1f(m_ghosts, float(ghosts));
         kit.bindTexture(1, streak->texture);
+        kit.bindTexture(2, points ? points->texture : streak->texture);
         kit.drawQuad();
         gl->glActiveTexture(GL_TEXTURE0);
         return out;
@@ -167,7 +202,7 @@ public:
 
 private:
     GlProgram m_bright, m_streak, m_combine;
-    GLint m_threshold = -1, m_step = -1, m_decay = -1, m_tint = -1, m_intensity = -1;
+    GLint m_threshold = -1, m_step = -1, m_decay = -1, m_tint = -1, m_intensity = -1, m_ghosts = -1;
 };
 
 std::unique_ptr<GlEffect> makeAnamorphic()

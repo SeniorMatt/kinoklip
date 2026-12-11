@@ -110,8 +110,11 @@ QString sanitize(const QString& source)
 
 QString composePass(const QString& common, const QString& code, bool image)
 {
-    return QString::fromLatin1(kPrelude) + sanitize(common) + QLatin1Char('\n') + sanitize(code)
-        + QString::fromLatin1(image ? kMain : kBufferMain);
+    // main() comes before the shader's own text, with mainImage declared ahead: a shader's
+    // #define of a short name (R, A, alpha, ...) then cannot reach the host's code (#46).
+    return QString::fromLatin1(kPrelude) + QLatin1String("void mainImage(inout vec4, in vec2);\n")
+        + QString::fromLatin1(image ? kMain : kBufferMain) + sanitize(common) + QLatin1Char('\n')
+        + sanitize(code);
 }
 
 QString compose(const QString& source)

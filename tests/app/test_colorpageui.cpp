@@ -2625,6 +2625,29 @@ private slots:
         QVERIFY(mm->isRunning());
         QTRY_VERIFY_WITH_TIMEOUT(!mm->isRunning(), 30000);
         QCOMPARE(f.steps(), steps + 1); // "Magic Mask": the node got its mask
+
+        // The click stays drawn in the viewer as a green ring (#80), at every picture size.
+        {
+            ColorViewerOverlay* overlay = page->overlay();
+            const auto marks = mm->promptsForViewer();
+            QCOMPARE(marks.size(), 1);
+            QVERIFY(marks[0].positive);
+            for (const QSize size : {QSize(1500, 900), QSize(1000, 640)}) {
+                f.window->resize(size);
+                QCoreApplication::processEvents();
+                const QPointF at = overlay->markPos({marks[0].pos, true, QRectF()});
+                QVERIFY(overlay->pictureRect().contains(at));
+                const QImage shot = overlay->grab().toImage().convertToFormat(QImage::Format_ARGB32);
+                int green = 0;
+                for (int dy = -7; dy <= 7; ++dy)
+                    for (int dx = -7; dx <= 7; ++dx) {
+                        const QColor c = shot.pixelColor(QPoint(int(at.x()) + dx, int(at.y()) + dy));
+                        green += c.alpha() > 200 && c.green() > 180 && c.red() < 120;
+                    }
+                QVERIFY2(green > 40, qPrintable(QStringLiteral("ring pixels %1 at %2,%3 size %4")
+                                                    .arg(green).arg(at.x()).arg(at.y()).arg(size.width())));
+            }
+        }
         const quint64 clip = f.clips[0];
         const GradeMagicMask magic = f.grade(clip).node(f.session()->selectedNode())->magic;
         QVERIFY(magic.id != 0);

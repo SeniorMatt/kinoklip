@@ -47,6 +47,7 @@ struct CompEval
 {
     const Composition* comp = nullptr;
     int64_t compFrame = 0; ///< clip-local frame (keyframes)
+    quint64 owner = 0; ///< the clip that holds the composition (0 = none): keeps node state apart
     QSizeF frame; ///< timeline size (node units)
     QSize size; ///< target pixels (frame × scale)
     double scale = 1.0; ///< target pixels per timeline pixel

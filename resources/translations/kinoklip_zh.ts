@@ -10871,6 +10871,10 @@ Thank you for watching</source>
         <source>Runs a shader pasted from shadertoy.com on the clip (iChannel0) with Shadertoy's uniforms: iResolution, iTime, iMouse and three more pictures. Buffer A to D and Common tabs work too. Preview and export use the GPU</source>
         <translation>在片段（iChannel0）上运行从 shadertoy.com 粘贴的着色器，使用 Shadertoy 的 uniform：iResolution、iTime、iMouse 以及另外三张图片。Buffer A 到 D 和 Common 标签页同样可用。预览和导出使用 GPU</translation>
     </message>
+    <message>
+        <source>Long horizontal blue streaks and faint ghosts from the bright lights, like an anamorphic lens</source>
+        <translation>来自明亮光源的水平蓝色长条纹和淡淡的重影，如同变形镜头</translation>
+    </message>
 </context>
 <context>
     <name>kk::ChangeSpeedDialog</name>
@@ -20099,6 +20103,10 @@ Thank you for watching</source>
         <source>Max Lines</source>
         <translation>最大行数</translation>
     </message>
+    <message>
+        <source>Long horizontal blue streaks and faint ghosts from the bright lights, like an anamorphic lens</source>
+        <translation>来自明亮光源的水平蓝色长条纹和淡淡的重影，如同变形镜头</translation>
+    </message>
 </context>
 <context>
     <name>kk::EffectsLibraryPanel</name>
@@ -22455,6 +22463,50 @@ Drag one from the Effects library onto the clip, or add one here.</source>
     <message>
         <source>Motion</source>
         <translation>动效</translation>
+    </message>
+    <message>
+        <source>Last used page</source>
+        <translation>上次使用的页面</translation>
+    </message>
+    <message>
+        <source>Media</source>
+        <translation>媒体页面</translation>
+    </message>
+    <message>
+        <source>Cut</source>
+        <translation>剪切页面</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation>编辑页面</translation>
+    </message>
+    <message>
+        <source>Compositing</source>
+        <translation>合成页面</translation>
+    </message>
+    <message>
+        <source>Color</source>
+        <translation>颜色</translation>
+    </message>
+    <message>
+        <source>Audio</source>
+        <translation>音频</translation>
+    </message>
+    <message>
+        <source>Deliver</source>
+        <translation>交付页面</translation>
+    </message>
+    <message>
+        <source>A project opens on the page it was last on, as in DaVinci Resolve. The page is saved with the project.</source>
+        <translation>项目会在上次离开时所在的页面打开，与 DaVinci Resolve 相同。该页面随项目一起保存。</translation>
+    </message>
+    <message>
+        <source>The page a project shows when it is opened. Last used page goes back to where you left the project; a page name always opens on that page.</source>
+        <translation>打开项目时显示的页面。“上次使用的页面”会回到您离开项目时的位置；选择页面名称则始终打开该页面。</translation>
+    </message>
+    <message>
+        <source>Open projects on</source>
+        <translation>打开项目时进入</translation>
     </message>
 </context>
 <context>
@@ -30807,6 +30859,18 @@ Import files with %1 or drop them here.</source>
     <message>
         <source>Import Shadertoy</source>
         <translation>导入 Shadertoy</translation>
+    </message>
+    <message>
+        <source>New Shader</source>
+        <translation>新建着色器</translation>
+    </message>
+    <message>
+        <source>Empty every tab and set every channel back to Default, ready for another shader.</source>
+        <translation>清空所有标签页，并将所有通道恢复为默认，以便使用另一个着色器。</translation>
+    </message>
+    <message>
+        <source>New Shadertoy</source>
+        <translation>新建 Shadertoy</translation>
     </message>
     <message>
         <source>Presets for %1: save the value and keys, or apply a saved one</source>

@@ -37,6 +37,7 @@
 #include <QMenu>
 #include <QPainter>
 #include <QPlainTextEdit>
+#include <QPushButton>
 #include <QSignalBlocker>
 #include <QSlider>
 #include <QTabWidget>
@@ -714,6 +715,28 @@ public:
         hint->setWordWrap(true);
         hint->setEnabled(false);
         layout->addWidget(hint);
+        // Starting another shader: the Common and Buffer tabs of the last one (and what the
+        // Image reads on iChannel0) would still be there, and show up in the new picture.
+        auto* clear = new QPushButton(st("New Shader"), box);
+        clear->setObjectName(QStringLiteral("ShadertoyNew"));
+        clear->setToolTip(st("Empty every tab and set every channel back to Default, ready for "
+                             "another shader."));
+        connect(clear, &QPushButton::clicked, this, [this] {
+            finishTyping();
+            m_host.editClip(st("New Shadertoy"), m_ref.clipId, [this](ClipData& clip) {
+                const auto set = [&](const QString& key, const QString& value) {
+                    paramaccess::setStatic(clip, refFor(key), value);
+                };
+                set(fxkeys::ShadertoyCode, shadertoy::defaultSource());
+                set(fxkeys::ShadertoyCommon, QString());
+                for (int p = 0; p < 4; ++p)
+                    set(fxkeys::shadertoyBuffer(p), QString());
+                for (int p = 0; p < 5; ++p)
+                    for (int ch = 0; ch < 4; ++ch)
+                        set(fxkeys::shadertoyBinding(p, ch), QStringLiteral("default"));
+            });
+        });
+        layout->addWidget(clear, 0, Qt::AlignLeft);
         grid->addWidget(box, gridRow, 0, 1, paramgrid::kColumnCount);
         m_main = m_tabs;
         m_idle.setSingleShot(true);

@@ -32,7 +32,7 @@ namespace kk {
 
 namespace {
 
-constexpr int kAnalysisWidth = 960; ///< widest picture the model sees
+constexpr int kAnalysisWidth = 1024; ///< widest picture the model sees (its encoder takes 1024)
 
 QToolButton* toolButton(const QString& text, QWidget* parent, bool checkable = false)
 {
@@ -229,6 +229,19 @@ int ColorMagicMaskPanel::promptCount() const
     return int(m_points.size()) + (m_boxFraction.isNull() ? 0 : 1);
 }
 
+QVector<ColorMagicMaskPanel::PromptView> ColorMagicMaskPanel::promptsForViewer() const
+{
+    QVector<PromptView> out;
+    const int64_t frame = m_session ? m_session->gradeFrame() : -1;
+    if (frame != m_promptFrame)
+        return out;
+    for (const PromptFraction& p : m_points)
+        out.push_back({p.pos, p.positive, QRectF()});
+    if (!m_boxFraction.isNull())
+        out.push_back({QPointF(), true, m_boxFraction});
+    return out;
+}
+
 void ColorMagicMaskPanel::refresh()
 {
     m_refreshing = true;
@@ -286,6 +299,7 @@ void ColorMagicMaskPanel::clearPrompts()
     m_points.clear();
     m_boxFraction = QRectF();
     m_promptFrame = -1;
+    emit maskChanged();
 }
 
 void ColorMagicMaskPanel::clearMask()
@@ -312,6 +326,7 @@ bool ColorMagicMaskPanel::addPrompt(const QRectF& frameRect)
     if (frame != m_promptFrame)
         clearPrompts();
     m_promptFrame = frame;
+    emit maskChanged(); // the viewer draws the new mark at once
     switch (tool()) {
     case Tool::AddPoint:
         m_points.push_back({frameRect.center(), true});
@@ -497,6 +512,9 @@ bool ColorMagicMaskPanel::start(magicmask::Direction direction, int firstFrameOr
             o.startFrame = startFrame;
             o.firstFrame = rangeFirst;
             o.lastFrame = rangeLast;
+            // The guided filter snaps the model's outline to the edges of the picture (#80).
+            o.refineRadius = magicmask::kRefineRadiusFor(std::max(size.width(), size.height()));
+            o.refineEps = magicmask::kRefineEps;
             o.onMask = [&](int frame, const QImage& mask) {
                 magicmask::MagicMaskStore::instance().put(id, frame, mask);
                 ++made;

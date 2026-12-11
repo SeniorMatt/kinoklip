@@ -677,6 +677,16 @@ void ColorPage::buildPalettes()
            "limit them. Double-click one or drag it onto a node."));
     connect(m_magicMask, &ColorMagicMaskPanel::toolChanged, this, [this] { syncViewerPick(); });
     connect(m_magicMask, &ColorMagicMaskPanel::maskChanged, this, &ColorPage::refreshPictures);
+    connect(m_magicMask, &ColorMagicMaskPanel::maskChanged, m_overlay,
+        qOverload<>(&QWidget::update));
+    m_overlay->setPromptProvider([this] {
+        QVector<ColorViewerOverlay::PromptMark> marks;
+        if (m_magicMask && currentPalette() == Palette::MagicMask) {
+            for (const auto& p : m_magicMask->promptsForViewer())
+                marks.push_back({p.pos, p.positive, p.box});
+        }
+        return marks;
+    });
     m_rgbMixer = new RgbMixerPanel(m_session);
     setPanelInfo(m_rgbMixer, tr("RGB Mixer"),
         tr("Mix the red, green and blue channels of the current node, or make it monochrome."));

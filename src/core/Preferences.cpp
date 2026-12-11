@@ -297,6 +297,25 @@ void setCompactPanelHeaders(bool on)
     QSettings().setValue(QLatin1String(kCompactPanelHeaders), on);
 }
 
+QStringList startPageIds()
+{
+    return {QStringLiteral("media"), QStringLiteral("cut"), QStringLiteral("edit"),
+        QStringLiteral("compositing"), QStringLiteral("color"), QStringLiteral("audio"),
+        QStringLiteral("deliver")};
+}
+
+QString startPage()
+{
+    const QString v = QSettings().value(QLatin1String(kStartPage), QStringLiteral("last")).toString();
+    return startPageIds().contains(v) ? v : QStringLiteral("last");
+}
+
+void setStartPage(const QString& page)
+{
+    QSettings().setValue(QLatin1String(kStartPage),
+        startPageIds().contains(page) ? page : QStringLiteral("last"));
+}
+
 bool renderNotificationsEnabled()
 {
     return QSettings().value(QLatin1String(kRenderNotifications), true).toBool();

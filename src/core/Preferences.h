@@ -92,6 +92,10 @@ inline constexpr char kTimelineSourceTimecode[] = "timeline/sourceTimecode";
 /// Edit Index column chooser (spec 18.10): QStringList of the hidden column keys
 /// (EditIndexModel::columnKey()), one value per mode: this prefix + "/edits" or "/markers".
 inline constexpr char kEditIndexHiddenColumns[] = "editIndex/hiddenColumns";
+/// string: the page a project opens on (Preferences > UI Settings > "Open projects on", issue
+/// 78): "last" (default; Resolve: the page the project was last on, saved with the project) or
+/// one of media, cut, edit, compositing, color, audio, deliver.
+inline constexpr char kStartPage[] = "ui/startPage";
 /// bool: a desktop notification when the render queue finishes (Preferences > UI Settings >
 /// "Show a system notification when renders finish"); default true (spec 45.5).
 inline constexpr char kRenderNotifications[] = "deliver/notifyWhenFinished";
@@ -221,6 +225,12 @@ void setAnimationSpeed(double factor);
 [[nodiscard]] bool compactPanelHeaders();
 /// Stores kCompactPanelHeaders.
 void setCompactPanelHeaders(bool on);
+/// kStartPage: "last" or a page id (anything else reads as "last").
+[[nodiscard]] QString startPage();
+/// The page ids startPage() accepts besides "last", in the bar's order.
+[[nodiscard]] QStringList startPageIds();
+/// Stores kStartPage.
+void setStartPage(const QString& page);
 /// True if finished renders show a system notification (kRenderNotifications, default true).
 [[nodiscard]] bool renderNotificationsEnabled();
 /// Stores kRenderNotifications.

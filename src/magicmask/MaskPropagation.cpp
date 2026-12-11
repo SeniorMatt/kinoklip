@@ -173,7 +173,7 @@ QMap<int, QImage> propagate(MaskSegmenter& segmenter, const FrameSource& frames,
             }
         }
         if (o.refineRadius > 0)
-            m = matting::refineMatte(m, picture, o.refineRadius, 0.001f);
+            m = matting::refineMatte(m, picture, o.refineRadius, o.refineEps);
         if (coverage(m) < o.minCoverage)
             break;
         result.insert(f, m);

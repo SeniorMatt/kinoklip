@@ -114,6 +114,18 @@ QRectF ColorViewerOverlay::pictureRect() const
     return QRectF(m_surface->pictureRect());
 }
 
+void ColorViewerOverlay::setPromptProvider(std::function<QVector<PromptMark>()> provider)
+{
+    m_promptProvider = std::move(provider);
+    update();
+}
+
+QPointF ColorViewerOverlay::markPos(const PromptMark& mark) const
+{
+    const QRectF pic = pictureRect();
+    return QPointF(pic.left() + mark.pos.x() * pic.width(), pic.top() + mark.pos.y() * pic.height());
+}
+
 std::optional<QTransform> ColorViewerOverlay::pictureToWidget(QSizeF* pictureSize) const
 {
     if (!m_session || !m_session->hasGrade())
@@ -566,6 +578,35 @@ void ColorViewerOverlay::paintEvent(QPaintEvent*)
         if (const GradeNode* n = m_session->currentNode()) {
             for (const GradeWindow& w : n->windows)
                 paintWindow(p, shown(w), w.id == m_session->selectedWindow());
+        }
+    }
+    if (m_promptProvider && !pic.isEmpty()) {
+        for (const PromptMark& mark : m_promptProvider()) {
+            if (!mark.box.isNull()) {
+                const QRectF r(pic.left() + mark.box.left() * pic.width(),
+                    pic.top() + mark.box.top() * pic.height(), mark.box.width() * pic.width(),
+                    mark.box.height() * pic.height());
+                p.setBrush(Qt::NoBrush);
+                p.setPen(QPen(QColor(0, 0, 0, 160), 3));
+                p.drawRect(r);
+                p.setPen(QPen(QColor(120, 255, 120), 1.5, Qt::DashLine));
+                p.drawRect(r);
+                continue;
+            }
+            // A ring in a light colour with a dark outline, so it shows on any picture; the size
+            // is in screen pixels, whatever the zoom.
+            const QPointF c = markPos(mark);
+            const QColor fill = mark.positive ? QColor(60, 220, 90) : QColor(235, 60, 60);
+            p.setPen(QPen(QColor(0, 0, 0, 200), 4));
+            p.setBrush(Qt::NoBrush);
+            p.drawEllipse(c, 8, 8);
+            p.setPen(QPen(Qt::white, 2));
+            p.setBrush(fill);
+            p.drawEllipse(c, 7, 7);
+            p.setPen(QPen(Qt::white, 2));
+            p.drawLine(QPointF(c.x() - 4, c.y()), QPointF(c.x() + 4, c.y()));
+            if (mark.positive)
+                p.drawLine(QPointF(c.x(), c.y() - 4), QPointF(c.x(), c.y() + 4));
         }
     }
     if (m_picking) {

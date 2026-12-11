@@ -640,6 +640,23 @@ public:
                                   "the computer's language. A change applies after a restart."));
         form->addRow(tr("Language"), m_language);
 
+        // Issue 78 (spec 282): the page a project opens on.
+        m_startPage = new QComboBox;
+        m_startPage->setObjectName(QStringLiteral("StartPage"));
+        m_startPage->addItem(tr("Last used page"), QStringLiteral("last"));
+        const std::pair<const char*, QString> startPages[] = {{"media", tr("Media")},
+            {"cut", tr("Cut")}, {"edit", tr("Edit")}, {"compositing", tr("Compositing")},
+            {"color", tr("Color")}, {"audio", tr("Audio")}, {"deliver", tr("Deliver")}};
+        for (const auto& [id, name] : startPages)
+            m_startPage->addItem(name, QLatin1String(id));
+        m_startPage->setCurrentIndex(std::max(0, m_startPage->findData(prefs::startPage())));
+        itemTip(m_startPage, 0, tr("A project opens on the page it was last on, as in DaVinci "
+                                   "Resolve. The page is saved with the project."));
+        m_startPage->setToolTip(tr("The page a project shows when it is opened. Last used page "
+                                   "goes back to where you left the project; a page name always "
+                                   "opens on that page."));
+        form->addRow(tr("Open projects on"), m_startPage);
+
         // Our own (Resolve has one arrangement): shorter menus grouped by task (spec 82).
         m_menuLayout = new QComboBox;
         m_menuLayout->setObjectName(QStringLiteral("MenuLayout"));
@@ -769,6 +786,7 @@ public:
         QSettings().setValue(QLatin1String(i18n::kLanguageKey), language);
         if (language != previous)
             PreferencesDialog::restartNeededFor(tr("Language"));
+        prefs::setStartPage(m_startPage->currentData().toString());
         menulayout::setLayout(menulayout::layoutFromId(m_menuLayout->currentData().toString()));
         if (m_interfaceFont->currentData().toString() != uifonts::choiceId(uifonts::choice()))
             uifonts::setChoice(uifonts::choiceFromId(m_interfaceFont->currentData().toString()));
@@ -789,6 +807,7 @@ private:
     static constexpr int kMaxSpeedStep = 8; ///< 2x
     QComboBox* m_scale = nullptr;
     QComboBox* m_language = nullptr;
+    QComboBox* m_startPage = nullptr;
     QComboBox* m_menuLayout = nullptr;
     QComboBox* m_interfaceFont = nullptr;
     QComboBox* m_fontSize = nullptr;

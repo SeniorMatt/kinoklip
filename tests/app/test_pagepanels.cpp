@@ -13,6 +13,7 @@
 #include "ui/mediapool/MetadataPanel.h"
 #include "ui/timeline/TimelinePanel.h"
 #include "ui/viewer/ViewerPanel.h"
+#include "core/Preferences.h"
 #include "core/Project.h"
 #include "core/SelectionModel.h"
 #include "ui/common/ActionRegistry.h"
@@ -20,9 +21,12 @@
 #include "ui/common/Page.h"
 #include "ui/common/PanelFrame.h"
 #include "ui/common/StandardActions.h"
+#include "ui/dialogs/PreferencesDialog.h"
 
 #include <QAction>
 #include <QApplication>
+#include <QComboBox>
+#include <QDir>
 #include <QLineEdit>
 #include <QMenu>
 #include <QMouseEvent>
@@ -593,6 +597,16 @@ private slots:
         const auto button = [](PanelFrame* panel) {
             return panel->findChild<QToolButton*>(QStringLiteral("PanelFullHeightButton"));
         };
+        // #69: with the interface toolbar shown its switches do the work; no panel repeats them.
+        QVERIFY(f.window->interfaceToolbarShown());
+        for (PanelFrame* panel : std::initializer_list<PanelFrame*>{page->mediaPool(), page->effectsPanel(),
+                 page->editIndex(), page->keyframes(), page->inspector(), page->metadata(),
+                 page->mixerFrame()})
+            QVERIFY(!button(panel));
+        // Hidden toolbar: the title bars are the only way to the switches.
+        f.window->setInterfaceToolbarShown(false);
+        QCoreApplication::processEvents();
+        QVERIFY(button(page->mixerFrame()) && button(page->editIndex()));
         QToolButton* left = button(page->mediaPool());
         QToolButton* right = button(page->inspector());
         QVERIFY(left && right && left->isVisibleTo(page->mediaPool()) && right->isVisibleTo(page->inspector()));
@@ -626,6 +640,87 @@ private slots:
         QCoreApplication::processEvents();
         QVERIFY(page->rightColumnFullHeight());
         settings.clear();
+    }
+
+    // Issue 78: a project opens on the page it was last on (saved with it), or on the page chosen
+    // in Preferences > UI Settings > Open projects on.
+    void projectOpensOnTheChosenPage()
+    {
+        const QString before = QSettings().value(QLatin1String(prefs::kStartPage)).toString();
+        QSettings().remove(QLatin1String(prefs::kStartPage));
+        Fixture f;
+        QVERIFY(f.showPage("view.page_edit", 1600));
+        QCOMPARE(prefs::startPage(), QStringLiteral("last")); // the default
+        QCOMPARE(f.window->currentPageId(), QStringLiteral("edit"));
+        // The last page is kept with the project and saved in its file.
+        f.actions.action(QStringLiteral("view.page_color"))->trigger();
+        QCOMPARE(f.project.lastPage(), QStringLiteral("color"));
+        const QByteArray json = f.project.documentJson(QString());
+        f.actions.action(QStringLiteral("view.page_edit"))->trigger();
+        QCOMPARE(f.project.lastPage(), QStringLiteral("edit"));
+        QVERIFY(f.project.loadDocument(json, QString(), nullptr));
+        QCOMPARE(f.window->currentPageId(), QStringLiteral("color")); // opened where it was left
+        QVERIFY(!f.project.isDirty());
+        // A fixed page wins over the saved one.
+        prefs::setStartPage(QStringLiteral("audio"));
+        QVERIFY(f.project.loadDocument(json, QString(), nullptr));
+        QCOMPARE(f.window->currentPageId(), QStringLiteral("audio"));
+        prefs::setStartPage(QStringLiteral("nonsense"));
+        QCOMPARE(prefs::startPage(), QStringLiteral("last"));
+        if (before.isEmpty())
+            QSettings().remove(QLatin1String(prefs::kStartPage));
+        else
+            QSettings().setValue(QLatin1String(prefs::kStartPage), before);
+    }
+
+    // Issue 78: the Preferences row stores the choice.
+    void startPageRowInPreferences()
+    {
+        const QString before = QSettings().value(QLatin1String(prefs::kStartPage)).toString();
+        QSettings().remove(QLatin1String(prefs::kStartPage));
+        PreferencesDialog dialog(nullptr);
+        QVERIFY(dialog.showSection(QStringLiteral("ui")));
+        auto* box = dialog.findChild<QComboBox*>(QStringLiteral("StartPage"));
+        QVERIFY(box);
+        QCOMPARE(box->count(), 8);
+        QCOMPARE(box->currentData().toString(), QStringLiteral("last")); // the default
+        box->setCurrentIndex(box->findData(QStringLiteral("color")));
+        dialog.apply();
+        QCOMPARE(prefs::startPage(), QStringLiteral("color"));
+        if (const QByteArray dir = qgetenv("KK_SCREENSHOT_DIR"); !dir.isEmpty()) {
+            QDir().mkpath(QString::fromLocal8Bit(dir));
+            dialog.resize(900, 700);
+            dialog.show();
+            QCoreApplication::processEvents();
+            dialog.grab().save(QString::fromLocal8Bit(dir) + QStringLiteral("/preferences-start-page.png"));
+        }
+        if (before.isEmpty())
+            QSettings().remove(QLatin1String(prefs::kStartPage));
+        else
+            QSettings().setValue(QLatin1String(prefs::kStartPage), before);
+    }
+
+    // #69: with the right column at full height the Mixer opens inside it, like the Inspector,
+    // and goes back beside the timeline when the column is no longer full height.
+    void mixerOpensInTheFullHeightRightColumn()
+    {
+        Fixture f;
+        QVERIFY(f.showPage("view.page_edit", 1920));
+        EditPage* page = f.window->editPage();
+        page->setPanelVisible(PanelId::Inspector, true);
+        page->setRightColumnFullHeight(true);
+        QCoreApplication::processEvents();
+        QVERIFY(!page->mixerInRightColumn());
+        page->setPanelVisible(PanelId::Mixer, true);
+        QCoreApplication::processEvents();
+        QVERIFY(page->mixerInRightColumn());
+        QVERIFY(page->isPanelVisible(PanelId::Inspector) && page->isPanelVisible(PanelId::Mixer));
+        page->setRightColumnFullHeight(false);
+        QCoreApplication::processEvents();
+        QVERIFY(!page->mixerInRightColumn() && page->isPanelVisible(PanelId::Mixer));
+        // An open Mixer follows the column in when it turns full height.
+        page->setRightColumnFullHeight(true);
+        QVERIFY(page->mixerInRightColumn());
     }
 
     // Workspace > Show Interface Toolbar hides the bar at the top; the choice is saved with the

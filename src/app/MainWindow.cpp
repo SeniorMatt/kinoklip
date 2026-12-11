@@ -273,6 +273,7 @@ MainWindow::MainWindow(AppContext& ctx, const MainWindowOptions& options, QWidge
     connect(ctx.project, &Project::dirtyChanged, this, &MainWindow::updateTitle);
     connect(ctx.project, &Project::activeTimelineChanged, this, &MainWindow::updateTitle);
     connect(ctx.project, &Project::projectReset, this, &MainWindow::updateTitle);
+    connect(ctx.project, &Project::projectReset, this, &MainWindow::applyStartPage);
     connect(ctx.project->timeline(), &Timeline::changed, this, &MainWindow::updateTitle);
     connect(
         m_projectController, &ProjectController::storageChanged, this, &MainWindow::updateTitle);
@@ -287,6 +288,7 @@ MainWindow::MainWindow(AppContext& ctx, const MainWindowOptions& options, QWidge
         setCurrentPage(QStringLiteral("edit"));
     if (currentPageId().isEmpty() || m_stack->currentWidget() == nullptr)
         setCurrentPage(QStringLiteral("edit"));
+    applyStartPage(); // a project given on the command line is open already
     startuptrace::mark("MainWindow: restoreSettings done");
     if (m_options.autosave) {
         m_autosave = new AutosaveController(ctx.project, this);
@@ -757,6 +759,20 @@ void MainWindow::addPage(Page* page, const QString& actionId)
     });
 }
 
+void MainWindow::applyStartPage()
+{
+    // Issue 78: a project opens on the page chosen in Preferences, or on the page it was last on.
+    const QString chosen = prefs::startPage();
+    const QString page = chosen == QLatin1String("last") ? m_ctx.project->lastPage() : chosen;
+    if (page.isEmpty() || page == currentPageId())
+        return;
+    const QString remembered = m_ctx.project->lastPage();
+    m_applyingStartPage = true;
+    setCurrentPage(page);
+    m_applyingStartPage = false;
+    m_ctx.project->setLastPage(chosen == QLatin1String("last") ? remembered : page);
+}
+
 bool MainWindow::setCurrentPage(const QString& pageId)
 {
     buildPage(pageId);
@@ -772,6 +788,8 @@ bool MainWindow::setCurrentPage(const QString& pageId)
         m_stack->setCurrentWidget(entry.page);
         entry.action->setChecked(true);
         syncPanelToggles();
+        if (m_ctx.project && !m_applyingStartPage)
+            m_ctx.project->setLastPage(pageId); // saved with the project (issue 78)
         return true;
     }
     return false;
@@ -1361,6 +1379,8 @@ void MainWindow::setInterfaceToolbarShown(bool shown)
         const QSignalBlocker block(a);
         a->setChecked(shown);
     }
+    if (m_editPage)
+        m_editPage->syncTitleFullHeightButtons();
     if (m_layoutSaveTimer)
         m_layoutSaveTimer->start();
 }

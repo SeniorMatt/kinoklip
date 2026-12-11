@@ -4388,3 +4388,38 @@ The Inspector's Transform, Cropping and Masks sections stay as they are (Resolve
 | 277.9 | **Preferences > User > Presets** lists every preset (clip level first, then tab, category, setting; name and level). Selecting one shows the Inspector's own rows (`ParamGroupBox`, `ParamRow`, so ranges, keyframe diamonds, choices, colours and curves behave as in the Inspector) for its values, on a stand-in clip; a "Frame" box chooses the clip-local frame at which keyframed values are shown and changed. A change is stored in the preset at once (one step per gesture). The name box renames. Then the page asks "Update the n clip(s) that use the preset?" when the selection moves to another preset, when Preferences are saved (Save), or from the "Update Clips..." button (always available while a clip uses it); Yes applies the edited preset to every clip of the open timeline that carries its id, in one undo step "Update Preset Clips". Cancel leaves the preset edited and the clips alone (the button is still there). Only the open timeline is updated: other timelines of the project are shared copies and are not touched. | Done (test_inspectorpresets presetsPageEditsPresetAndUpdatesClips, presetsPageEditsKeyframesAndEffects) |
 | 277.10 | **Delete Preset** (with a question) removes the preset only: no clip is changed, no undo step, and the ids stay in the clips' `presetIds` (they match nothing). | Done (test_inspectorpresets deletingAPresetLeavesTheClips) |
 | 277.11 | Taken from: Kdenlive's effect presets (GPL; a saved set of an effect's values and keyframes, listed in the effect's own preset menu, with keyframes kept relative to the clip), and DaVinci Resolve's Inspector (a small control next to the Reset button of a section for its Presets, which saves the section's values and keyframes; nothing for the Effects or Transition tabs there: those are the new part). Kinoklip's existing transition presets (spec 128.10) keep their place in the Effects library; they save a graph, these save Inspector values. | Done |
+## 278. Audio transitions on the Inspector's Transition tab (#79)
+
+| # | Behaviour | Status |
+| --- | --- | --- |
+| 278.1 | Selecting an audio transition on the timeline shows it on Inspector > Transition: its Type (the audio crossfades), Alignment, Duration and the type's parameters, all editable, even when the linked video clip holds a transition at the same cut. Before, the Inspector folded the audio clip into its linked video clip and showed the video clip's transition (or nothing). Selecting the video transition shows the video one as before. | Fixed (test_inspector spec277_audioTransitionShowsOnTransitionTab) |
+
+## 279. Magic Mask: visible clicks, softer and edge-refined outlines (#80)
+
+| # | Behaviour | Status |
+| --- | --- | --- |
+| 279.1 | The clicks of Add Point (green ring with a plus), Remove Point (red ring) and the box of Draw Box (dashed green) stay drawn over the viewer for the playhead frame while the Magic Mask palette is open, at the same pixel size at every viewer size. | Done (test_colorpageui magicMaskPalette: ring pixels at two window sizes) |
+| 279.2 | Edge precision (the follow-up report: "cropping is not very precise"): the model sees up to 1024 px (its own encoder size, was 960); its logits become a soft coverage (a steep sigmoid) instead of a 0 / 255 staircase; and every mask is refined with the guided filter against the picture (radius 8 px at 1024, smoothness 0.0001), so the outline follows the subject's edge. Measured on a disc whose model outline is 3 px off and blocky: IoU 0.954 before, 0.9996 after. The real MobileSAM models could not be run in the build sandbox (no ONNX Runtime): the refinement and the viewer marks are tested with a stand-in model. | Done (test_magicmask edgeRefinementRaisesIou) |
+
+## 280. Full Height switches: only in the title bars while the interface toolbar is hidden; Mixer in the full height column (#69)
+
+| # | Behaviour | Status |
+| --- | --- | --- |
+| 280.1 | The Media Pool, Effects, Edit Index, Keyframes, Inspector, Metadata and Mixer title bars no longer repeat the Full Height switch while the interface toolbar is shown (it has the same two switches). With the toolbar hidden (Workspace > Show Interface Toolbar off) they are back, since they are then the only way to reach them. The Inspector's title bar is left with nothing added, so a button of the preset feature (#74) can go there. | Done (test_pagepanels fullHeightSwitchIsInTheTitleBars) |
+| 280.2 | With the right column at full height the Mixer opens inside it, under the Inspector and Metadata like those; an open Mixer moves in when the column turns full height and back beside the timeline when it is turned off again. | Done (test_pagepanels mixerOpensInTheFullHeightRightColumn) |
+
+## 281. Shadertoy: buffers after a jump, per-clip node state, New Shader; Anamorphic Flare ghosts (#46, #51)
+
+| # | Behaviour | Status |
+| --- | --- | --- |
+| 281.1 | Third report on #46: shaders with Buffer tabs looked wrong when scrubbing, and a new shader showed the old one. A jump forward of up to 150 frames now carries the buffers on from where they are (before: a fresh start unless within 48 frames of the clip start, so a feedback shader showed its first frames); jumping back to a frame within 150 of the start replays from the start. | Done (test_shadertoy aShortJumpForwardKeepsTheFeedback) |
+| 281.2 | main() of a pass is placed before the shader's text with mainImage declared ahead, so a shader's `#define` of a short name can no longer change the host's code. | Done (test_shadertoy definesDoNotReachTheHostCode) |
+| 281.3 | A Shadertoy node's state (programs, buffers, iFrame) is keyed by the clip that holds the composition as well as the node id, so two clips whose compositions reuse a node id never share buffers. Changing a shader's text still starts that instance afresh. Two multi-buffer shaders in a row in one session show nothing of each other. | Done (test_shadertoy twoMultiBufferShadersInARow, twoShadersInOneSessionDoNotAffectEachOther) |
+| 281.4 | The Shadertoy editor has a New Shader button: it empties Image, Common and Buffer A to D and sets every channel to Default, because the tabs and the Default of iChannel0 (Buffer A when it has code) of the last shader otherwise show in the new picture. | Done (test_effectsui shadertoyTabs) |
+| 281.5 | (#51) Anamorphic Flare gets a Ghosts parameter (0 to 200 %, new effects 40 %, projects without it 0): faint copies of the bright points mirrored through the middle of the picture at three scales, going from the Tint to a warm white. Threshold, Length (streak length), Tint and Intensity were there. Written from the maths, no third-party shader code. | Done (test_shaderfx anamorphicGhostsMirrorTheLights) |
+
+## 282. The page a project opens on (#78)
+
+| # | Behaviour | Status |
+| --- | --- | --- |
+| 282.1 | Preferences > User > UI Settings > Open projects on: Last used page (default; as in Resolve) or Media, Cut, Edit, Compositing, Color, Audio, Deliver. The project remembers the page it was left on (`lastPage` in the project file; changing page does not mark it modified), and opening, or creating, a project switches to the page the setting names (Last used with no remembered page keeps the current one). A fixed page is used for every project and also at startup. | Done (test_pagepanels projectOpensOnTheChosenPage) |

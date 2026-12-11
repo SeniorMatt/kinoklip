@@ -32,12 +32,13 @@ void EffectRegistry::registerVideoEffects11()
         add(std::move(d));
     };
     fx(fxid::AnamorphicFlare, tr("Anamorphic Flare"), g::Light,
-        tr("Long horizontal blue streaks from the bright lights, like an anamorphic lens"),
+        tr("Long horizontal blue streaks and faint ghosts from the bright lights, like an anamorphic lens"),
         {
             number(k::Threshold, tr("Threshold"), 0, 100, 90, 0.5, percent),
             number(k::Length, tr("Length"), 10, 4000, 600, 1, px),
             number(k::Thickness, tr("Thickness"), 0, 80, 4, 0.5, px),
             number(k::Intensity, tr("Intensity"), 0, 500, 70, 0.5, percent),
+            number(k::Ghosts, tr("Ghosts"), 0, 200, 40, 0.5, percent),
             color(k::Color, tr("Tint"), QColor(0x4a, 0x8c, 0xff)),
         });
     fx(fxid::LensWaterDrops, tr("Lens Water Drops"), g::Distort,

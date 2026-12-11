@@ -20,6 +20,7 @@
 #include <QApplication>
 #include <QComboBox>
 #include <QPlainTextEdit>
+#include <QPushButton>
 #include <QTabWidget>
 #include <QLineEdit>
 #include <QFontMetrics>
@@ -476,6 +477,16 @@ private slots:
         QVERIFY(effect().params.staticValue(fxkeys::ShadertoyCode).toString().contains(QStringLiteral("iChannel0")));
         QCOMPARE(effect().params.staticValue(fxkeys::shadertoyBinding(4, 0)).toString(), QStringLiteral("bufferB"));
         QCOMPARE(effect().params.staticValue(fxkeys::shadertoyBinding(1, 0)).toString(), QStringLiteral("bufferB"));
+        // #46: New Shader empties the other tabs and sets the channels back to Default.
+        auto* fresh = inspector.findChild<QPushButton*>(QStringLiteral("ShadertoyNew"));
+        QVERIFY(fresh);
+        saveScreenshot(inspector, QStringLiteral("shadertoy_new_shader"));
+        fresh->click();
+        QCoreApplication::processEvents();
+        QVERIFY(effect().params.staticValue(fxkeys::shadertoyBuffer(1)).toString().isEmpty());
+        QVERIFY(effect().params.staticValue(fxkeys::ShadertoyCommon).toString().isEmpty());
+        QCOMPARE(effect().params.staticValue(fxkeys::shadertoyBinding(4, 0)).toString(), QStringLiteral("default"));
+        QVERIFY(effect().params.staticValue(fxkeys::ShadertoyCode).toString().contains(QStringLiteral("mainImage")));
     }
 
     // Spec 40.21: Curves rows show a curve graph; dragging bends the curve in one undo step.

@@ -10879,6 +10879,10 @@ Danke fürs Zuschauen</translation>
         <source>Runs a shader pasted from shadertoy.com on the clip (iChannel0) with Shadertoy's uniforms: iResolution, iTime, iMouse and three more pictures. Buffer A to D and Common tabs work too. Preview and export use the GPU</source>
         <translation>Führt einen von shadertoy.com eingefügten Shader auf dem Clip (iChannel0) aus, mit den Uniforms von Shadertoy: iResolution, iTime, iMouse und drei weiteren Bildern. Die Tabs Buffer A bis D und Common funktionieren ebenfalls. Vorschau und Export nutzen die GPU</translation>
     </message>
+    <message>
+        <source>Long horizontal blue streaks and faint ghosts from the bright lights, like an anamorphic lens</source>
+        <translation>Lange waagerechte blaue Streifen und schwache Geisterbilder von den hellen Lichtern, wie bei einem anamorphotischen Objektiv</translation>
+    </message>
 </context>
 <context>
     <name>kk::ChangeSpeedDialog</name>
@@ -20112,6 +20116,10 @@ Danke fürs Zuschauen</translation>
         <source>Max Lines</source>
         <translation>Max. Zeilen</translation>
     </message>
+    <message>
+        <source>Long horizontal blue streaks and faint ghosts from the bright lights, like an anamorphic lens</source>
+        <translation>Lange waagerechte blaue Streifen und schwache Geisterbilder von den hellen Lichtern, wie bei einem anamorphotischen Objektiv</translation>
+    </message>
 </context>
 <context>
     <name>kk::EffectsLibraryPanel</name>
@@ -22469,6 +22477,50 @@ Einen aus der Effekte-Bibliothek auf den Clip ziehen oder hier einen hinzufügen
     <message>
         <source>Motion</source>
         <translation>Bewegung</translation>
+    </message>
+    <message>
+        <source>Last used page</source>
+        <translation>Zuletzt verwendete Seite</translation>
+    </message>
+    <message>
+        <source>Media</source>
+        <translation>Medien</translation>
+    </message>
+    <message>
+        <source>Cut</source>
+        <translation>Schnitt</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation>Edit</translation>
+    </message>
+    <message>
+        <source>Compositing</source>
+        <translation>Compositing</translation>
+    </message>
+    <message>
+        <source>Color</source>
+        <translation>Farbe</translation>
+    </message>
+    <message>
+        <source>Audio</source>
+        <translation>Audio</translation>
+    </message>
+    <message>
+        <source>Deliver</source>
+        <translation>Ausgabe</translation>
+    </message>
+    <message>
+        <source>A project opens on the page it was last on, as in DaVinci Resolve. The page is saved with the project.</source>
+        <translation>Ein Projekt öffnet sich auf der Seite, auf der es zuletzt war, wie in DaVinci Resolve. Die Seite wird im Projekt gespeichert.</translation>
+    </message>
+    <message>
+        <source>The page a project shows when it is opened. Last used page goes back to where you left the project; a page name always opens on that page.</source>
+        <translation>Die Seite, die ein Projekt beim Öffnen zeigt. „Zuletzt verwendete Seite“ geht dorthin zurück, wo Sie das Projekt verlassen haben; ein Seitenname öffnet immer diese Seite.</translation>
+    </message>
+    <message>
+        <source>Open projects on</source>
+        <translation>Projekte öffnen mit</translation>
     </message>
 </context>
 <context>
@@ -30830,6 +30882,18 @@ Dateien mit %1 importieren oder hier ablegen.</translation>
     <message>
         <source>Import Shadertoy</source>
         <translation>Shadertoy importieren</translation>
+    </message>
+    <message>
+        <source>New Shader</source>
+        <translation>Neuer Shader</translation>
+    </message>
+    <message>
+        <source>Empty every tab and set every channel back to Default, ready for another shader.</source>
+        <translation>Alle Tabs leeren und alle Kanäle auf Standard zurücksetzen, bereit für einen anderen Shader.</translation>
+    </message>
+    <message>
+        <source>New Shadertoy</source>
+        <translation>Neuer Shadertoy</translation>
     </message>
     <message>
         <source>Presets for %1: save the value and keys, or apply a saved one</source>

@@ -179,6 +179,7 @@ private:
         QVector<quint64> titleOrder; ///< Title clips: layer ids bottom to top (0 = first layer)
         QStringList titleLayerLabels; ///< Title clips: name and visibility of each layer
         quint64 titleLayer = 0; ///< Title clips: the layer the controls edit
+        quint64 transitionClipId = 0; ///< the clip the Transition tab shows (clipId, or its audio part)
         QString transitionIn; ///< type, empty = none
         QString transitionOut;
         quint64 subtitleTrackId = 0; ///< Subtitle clips: TrackData::id of their track
@@ -242,10 +243,10 @@ private:
     /// @p heading titles it when a linked pair shows two stacks.
     void buildEffectSection(
         const ClipData& clip, quint64 clipId, EffectCategory category, const QString& heading);
-    void buildTransitionTab(const ClipData& clip);
+    void buildTransitionTab(const ClipData& clip, quint64 clipId);
     /// Type of the track holding clip @p clipId (Video if it is not found).
     [[nodiscard]] TrackType trackTypeOfClip(quint64 clipId) const;
-    void addTransitionGroup(const ClipData& clip, bool atHead);
+    void addTransitionGroup(const ClipData& clip, quint64 clipId, bool atHead);
     void moveEffect(quint64 clipId, quint64 effectId, int delta);
     void removeEffect(quint64 clipId, quint64 effectId);
     /// Adds audio effect @p descriptorId to the end of track @p trackId's slots (one undo step).
@@ -352,6 +353,7 @@ private:
 
     quint64 m_clipId = 0;
     quint64 m_audioClipId = 0;
+    quint64 m_pinTransitionClip = 0; ///< selected transition's clip when it is a pair's audio part
     quint64 m_titleLayer = 0; ///< the title layer being edited (0 = the first layer)
     Structure m_structure;
     /// Stand-in clip for the style of a subtitle track (virtual clip id, see

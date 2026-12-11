@@ -96,6 +96,7 @@ signals:
 
 public:
     // Panel accessors for modules that wire behaviour (playback, timeline, panels agents).
+    [[nodiscard]] PanelFrame* mixerFrame() const { return m_mixer; }
     [[nodiscard]] MediaPoolPanel* mediaPool() const { return m_mediaPool; }
     [[nodiscard]] EffectsLibraryPanel* effectsLibrary() const { return m_effects; }
     [[nodiscard]] EditIndexPanel* editIndex() const { return m_editIndex; }
@@ -119,6 +120,9 @@ public:
     /// instead of beside the timeline.
     [[nodiscard]] bool mixerInRightColumn() const;
     /// The Full Height buttons of the panel title bars (left and right column), for tests.
+    /// Shows the Full Height buttons in the panel title bars only while the interface toolbar is
+    /// hidden (it has the same switches); call after that toolbar is shown or hidden.
+    void syncTitleFullHeightButtons();
     [[nodiscard]] QAction* leftTitleFullHeightAction() const { return m_leftTitleAction; }
     [[nodiscard]] QAction* rightTitleFullHeightAction() const { return m_rightTitleAction; }
 
@@ -140,6 +144,7 @@ protected:
 private:
     void updateColumns();
     void setupPanelSwitchers();
+    bool m_mixerAutoPlaced = false; ///< the Mixer went into the full height right column by itself
     QSplitter* columnOf(PanelId id) const;
     void applyColumnOrder(QSplitter* column, const QStringList& order);
     /// Moves the left and right column between the top row and the full-height slots of m_outer.

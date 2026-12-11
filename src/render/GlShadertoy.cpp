@@ -223,15 +223,17 @@ private:
 
     /// Frames up to this one are replayed from the first when the playhead jumps, so a feedback
     /// shader reaches the state it would have after playing from the start.
-    static constexpr int64_t kReplayFrames = 48;
+    static constexpr int64_t kReplayFrames = 150;
 
     void drawBuffers(GlKit& kit, const EffectInput& in, Compiled& c, int64_t frame)
     {
         const QSize size = in.layer->size;
-        const bool continues = c.lastFrame >= 0 && frame == c.lastFrame + 1 && c.bufferSize == size
-            && c.cur[firstUsed(c)];
-        if (continues) {
-            stepBuffers(kit, in, c, frame, false);
+        // Playing on, or jumping a little forward: the buffers go on from where they are.
+        const bool sameSize = c.bufferSize == size && c.cur[firstUsed(c)];
+        if (c.lastFrame >= 0 && sameSize && frame > c.lastFrame
+            && frame - c.lastFrame <= kReplayFrames) {
+            for (int64_t f = c.lastFrame + 1; f <= frame; ++f)
+                stepBuffers(kit, in, c, f, false);
             return;
         }
         // A jump (or the first frame): the buffers start empty, like Shadertoy's first frame, and
