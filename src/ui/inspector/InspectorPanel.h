@@ -7,6 +7,7 @@
 #include "core/EffectRegistry.h"
 #include "core/MoveToEffects.h"
 #include "ui/common/PanelFrame.h"
+#include "ui/inspector/InspectorPresets.h"
 #include "ui/inspector/ParamEditHost.h"
 
 #include <QHash>
@@ -18,6 +19,7 @@
 #include <optional>
 
 class QLabel;
+class QMenu;
 class QScrollArea;
 class QTabWidget;
 class QToolButton;
@@ -115,6 +117,39 @@ public:
     /// Title clips: edits layer @p layerId in the Title tab (0 = the first layer).
     void selectTitleLayer(quint64 layerId);
     [[nodiscard]] quint64 selectedTitleLayer() const { return m_titleLayer; }
+    // ---- Presets (GitHub issue 74, InspectorPresets.h) ----
+
+    /// What a preset button stands for: one parameter (Setting: @p ref), one section (Category:
+    /// index into groups()), one tab (Tab) or the whole clip (Clip).
+    struct PresetScope
+    {
+        inspectorpresets::Level level = inspectorpresets::Level::Setting;
+        ParamRef ref;
+        int group = -1;
+        int tab = -1;
+    };
+    /// The popup of a preset button: "Save as new preset..." and one entry per saved preset of
+    /// that kind (empty menu when the scope is not available). The caller deletes it.
+    [[nodiscard]] QMenu* presetMenu(const PresetScope& scope);
+    /// Saves the current values (and keys) of @p scope as a new global preset. Returns its id,
+    /// empty when there is nothing to save.
+    QString saveAsPreset(const PresetScope& scope, const QString& name);
+    /// Applies preset @p presetId to the shown clip and the other selected clips in one undo
+    /// step. False when nothing changed. A missing effect is skipped; presetMessage() says so.
+    bool applyPreset(const QString& presetId, const PresetScope& scope);
+    /// Replaces the name dialog of "Save as new preset..." (tests); returns an empty string to
+    /// cancel. Arguments: dialog title, suggested name.
+    void setPresetNamePrompt(std::function<QString(const QString&, const QString&)> prompt)
+    {
+        m_presetNamePrompt = std::move(prompt);
+    }
+    /// The last line shown in the status bar about presets (applied, skipped effects).
+    [[nodiscard]] QString presetMessage() const { return m_presetMessage; }
+    /// The preset button of tab @p tab (null when it has none).
+    [[nodiscard]] QToolButton* tabPresetButton(int tab) const;
+    /// The preset button of the whole clip (null when no clip is shown).
+    [[nodiscard]] QToolButton* clipPresetButton() const { return m_clipPreset; }
+
     /// Toggles a keyframe on the parameter the user touched last (Add Keyframe shortcut).
     void toggleKeyframeOnActiveParam();
     /// Moves the playhead to the previous / next keyframe of any parameter of the shown clips.
@@ -170,6 +205,8 @@ private:
     void setColorPicking(const ParamRef& ref, bool on) override;
     [[nodiscard]] bool isColorPicking(const ParamRef& ref) const override;
     [[nodiscard]] bool isMixed(const ParamRef& ref, const ParamDescriptor& desc) const override;
+    [[nodiscard]] bool supportsPresets(const ParamRef& ref) const override;
+    void showPresetMenu(const ParamRef& ref, const ParamDescriptor& desc, QWidget* anchor) override;
     /// The selected clips an edit of @p clipId also changes (MultiClipEdit.h).
     [[nodiscard]] QVector<quint64> editPeers(quint64 clipId) const;
 
@@ -269,6 +306,37 @@ private:
     void addMask(MaskShape shape);
     void moveMask(quint64 maskId, int delta);
     void removeMask(quint64 maskId);
+
+    // ---- Presets (InspectorPresetsUi.cpp) ----
+    /// What group i of m_groups is, for the Category preset button.
+    struct GroupMeta
+    {
+        Tab tab = VideoTab;
+        QString descriptorId; ///< EffectRegistry id of a built-in section; empty = none
+        ParamScope scope = ParamScope::Transform;
+        quint64 effectId = 0; ///< Effect scope: the instance
+    };
+    /// The preset a button of @p scope would save (empty preset when unavailable).
+    struct PresetRequest
+    {
+        inspectorpresets::Preset preset;
+        QString what; ///< "Zoom X", "Transform", "Video tab", "Clip"
+        int effectOrdinal = -1;
+    };
+    [[nodiscard]] PresetRequest presetRequest(const PresetScope& scope) const;
+    /// A small preset button for @p scope (object name "PresetButton"); clicking opens the popup.
+    QToolButton* makePresetButton(QWidget* parent, const PresetScope& scope, const QString& tip);
+    /// The Category button in the header of group @p index (left of the other header buttons).
+    void addGroupPresetButton(int index);
+    /// The Tab buttons at the top of the tabs and the Clip button in the header (rebuild()).
+    void addTabPresetButtons();
+    /// Shows @p text in the status bar and keeps it in presetMessage().
+    void showPresetMessage(const QString& text);
+    QVector<GroupMeta> m_groupMeta; ///< parallel to m_groups
+    QVector<QPointer<QToolButton>> m_tabPreset; ///< one per Tab (null = none)
+    QToolButton* m_clipPreset = nullptr;
+    std::function<QString(const QString&, const QString&)> m_presetNamePrompt;
+    QString m_presetMessage;
 
     // ---- Refreshing ----
     void refreshValues();

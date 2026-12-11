@@ -21,7 +21,8 @@ enum class InspectorGlyph {
     MaskPolygon, ///< a pentagon with corner dots
     MaskBezier, ///< a curve with one tangent handle
     MaskFreehand, ///< a loose closed scribble
-    EditOnScreen ///< a pen nib (show the mask's on-screen controls)
+    EditOnScreen, ///< a pen nib (show the mask's on-screen controls)
+    Preset ///< three slider lines (the preset popup)
 };
 
 /// Icon for @p glyph tinted with the application palette's WindowText colour (disabled mode

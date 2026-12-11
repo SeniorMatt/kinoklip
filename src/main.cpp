@@ -47,6 +47,8 @@
 #include "ui/common/StandardActions.h"
 #include "ui/dialogs/AiModelDialog.h"
 #include "ui/dialogs/PluginsPage.h"
+#include "ui/dialogs/PresetsPage.h"
+#include "ui/inspector/InspectorPresets.h"
 #include "ui/dialogs/PreferencesDialog.h"
 
 #include <QApplication>
@@ -480,6 +482,24 @@ int main(int argc, char** argv)
     kk::registerAiModelsPage(settingsPages); // Preferences > AI Models (Background Removal)
     kk::startuptrace::mark("actions + settings pages registered");
     kk::registerPluginsPage(settingsPages); // Preferences > Plugins
+    kk::registerPresetsPage(settingsPages); // Preferences > Presets (Inspector presets)
+    // The Presets page counts and updates the clips of the open project that use a preset.
+    kk::inspectorpresets::setClipHooks(
+        {[&project](const QString& id) {
+             return int(kk::inspectorpresets::clipsUsing(project.timeline()->data(), id).size());
+         },
+            [&project](const kk::inspectorpresets::Preset& preset) {
+                project.beginEdit(QCoreApplication::translate("main", "Update Preset Clips"));
+                const int n
+                    = kk::inspectorpresets::updateClipsUsing(preset, project.timeline()->mutableData());
+                if (n > 0) {
+                    project.endEdit();
+                    project.timeline()->notifyChanged();
+                } else {
+                    project.cancelEdit();
+                }
+                return n;
+            }});
     // Program playback: owns the compositor (render thread + GL context) shared by every
     // viewer, follows the project's timeline and media pool.
     kk::startuptrace::mark("settings pages done");

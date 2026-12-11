@@ -640,7 +640,7 @@ public:
                                   "the computer's language. A change applies after a restart."));
         form->addRow(tr("Language"), m_language);
 
-        // Issue 78 (spec 281): the page a project opens on.
+        // Issue 78 (spec 282): the page a project opens on.
         m_startPage = new QComboBox;
         m_startPage->setObjectName(QStringLiteral("StartPage"));
         m_startPage->addItem(tr("Last used page"), QStringLiteral("last"));

@@ -18,6 +18,8 @@ Edits the parameters of the selected clip. Owned by the panels agent.
 | `InspectorTitleLayers.cpp` | the Title tab's Layers group (part of `InspectorPanel`): the layer list (tick = shown, double-click renames), Text / Shape / Duplicate / Move / Delete buttons; the controls below edit the selected layer (`ParamScope::TitleLayer`) |
 | `ParamAccess.h` | `ParamRef` (clip, scope, effect id, key) and the read/write functions that map a descriptor parameter onto `ClipData` |
 | `ParamEditHost.h` | the interface rows use to read clips and make undoable edits (`isMixed()`: the selected clips differ) |
+| `InspectorPresets.h` | Inspector presets (spec 275, #74): a preset at four levels (setting, category, tab, clip) with values and keys, the global store (QSettings), `Builder` (save), `apply()` / `applyToClips()` (one preset onto clip items), the stand-in clip the Presets page edits |
+| `InspectorPresetsUi.cpp` | the preset buttons and popups of `InspectorPanel` (row, section header, tab, clip), `saveAsPreset()`, `applyPreset()` (part of `InspectorPanel`) |
 | `MultiClipEdit.h` | multi-clip editing (spec 24.1): the peers of the shown clip, effect matching by type and position, copying a change onto the peers (`InspectorPanel::modifyClip()` calls it inside the open edit) |
 | `ValueField.h` | draggable numeric field (drag to scrub, Shift fine, Ctrl coarse, double-click to type) |
 | `KeyframeButton.h` | keyframe diamond (outlined = animated, filled = key at playhead) + prev/next arrows |

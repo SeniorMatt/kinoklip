@@ -22256,6 +22256,58 @@ Einen aus der Effekte-Bibliothek auf den Clip ziehen oder hier einen hinzufügen
         <source>Track Animation (%1)</source>
         <translation>Spur-Animation (%1)</translation>
     </message>
+    <message>
+        <source>Clip presets: save every Inspector tab of this clip, or apply a saved clip preset</source>
+        <translation>Clip-Presets: alle Inspector-Tabs dieses Clips speichern oder ein gespeichertes Clip-Preset anwenden</translation>
+    </message>
+    <message>
+        <source>Presets for %1: save its values and keys, or apply a saved set</source>
+        <translation>Presets für %1: Werte und Keyframes speichern oder einen gespeicherten Satz anwenden</translation>
+    </message>
+    <message>
+        <source>%1 tab presets: save everything on this tab, or apply a saved set</source>
+        <translation>Presets der Tab „%1“: alles auf diesem Tab speichern oder einen gespeicherten Satz anwenden</translation>
+    </message>
+    <message>
+        <source>Clip</source>
+        <translation>Clip</translation>
+    </message>
+    <message>
+        <source>Nothing to save here</source>
+        <translation>Hier gibt es nichts zu speichern</translation>
+    </message>
+    <message>
+        <source>Save as new preset…</source>
+        <translation>Als neues Preset speichern …</translation>
+    </message>
+    <message>
+        <source>Save Preset</source>
+        <translation>Preset speichern</translation>
+    </message>
+    <message>
+        <source>Preset name:</source>
+        <translation>Name des Presets:</translation>
+    </message>
+    <message>
+        <source>No saved presets yet</source>
+        <translation>Noch keine gespeicherten Presets</translation>
+    </message>
+    <message>
+        <source>Saved preset “%1”.</source>
+        <translation>Preset „%1“ gespeichert.</translation>
+    </message>
+    <message>
+        <source>Apply Preset %1</source>
+        <translation>Preset %1 anwenden</translation>
+    </message>
+    <message>
+        <source>Preset “%1” applied; %2</source>
+        <translation>Preset „%1“ angewendet; %2</translation>
+    </message>
+    <message>
+        <source>Applied preset “%1”.</source>
+        <translation>Preset „%1“ angewendet.</translation>
+    </message>
 </context>
 <context>
     <name>kk::InterfaceBar</name>
@@ -30843,6 +30895,10 @@ Dateien mit %1 importieren oder hier ablegen.</translation>
         <source>New Shadertoy</source>
         <translation>Neuer Shadertoy</translation>
     </message>
+    <message>
+        <source>Presets for %1: save the value and keys, or apply a saved one</source>
+        <translation>Presets für %1: Wert und Keyframes speichern oder ein gespeichertes anwenden</translation>
+    </message>
 </context>
 <context>
     <name>kk::PlaybackPage</name>
@@ -31415,6 +31471,79 @@ Aktivieren Sie nur Plugins von Personen, denen Sie vertrauen.</translation>
     <message>
         <source>Restart Kinoklip to apply: %1.</source>
         <translation>Starten Sie Kinoklip neu, um Folgendes anzuwenden: %1.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::PresetsPage</name>
+    <message>
+        <source>Presets save the values and keyframes of one Inspector setting, a category, a tab or a whole clip. Change a preset here and its clips can follow.</source>
+        <translation>Presets speichern Werte und Keyframes einer Inspector-Einstellung, einer Kategorie, eines Tabs oder eines ganzen Clips. Ändere hier ein Preset, dann können die Clips folgen.</translation>
+    </message>
+    <message>
+        <source>Preset name</source>
+        <translation>Name des Presets</translation>
+    </message>
+    <message>
+        <source>Frame</source>
+        <translation>Bild</translation>
+    </message>
+    <message>
+        <source>Keyframed values show and change at this frame, counted from the start of the clip</source>
+        <translation>Animierte Werte werden bei diesem Bild gezeigt und geändert, gezählt ab Clip-Anfang</translation>
+    </message>
+    <message>
+        <source>Update Clips…</source>
+        <translation>Clips aktualisieren …</translation>
+    </message>
+    <message>
+        <source>Apply this preset again to every clip that uses it</source>
+        <translation>Dieses Preset erneut auf jeden Clip anwenden, der es verwendet</translation>
+    </message>
+    <message>
+        <source>Delete Preset</source>
+        <translation>Preset löschen</translation>
+    </message>
+    <message>
+        <source>Removes the preset. Clips that used it keep their values.</source>
+        <translation>Entfernt das Preset. Clips, die es verwendet haben, behalten ihre Werte.</translation>
+    </message>
+    <message>
+        <source>No presets yet. Use the preset button next to a setting, a section, a tab or the clip name in the Inspector to save one.</source>
+        <translation>Noch keine Presets. Speichere eines mit der Preset-Schaltfläche neben einer Einstellung, einem Abschnitt, einem Tab oder dem Clip-Namen im Inspector.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%1 preset. Used by %n clip(s) of this project.</source>
+        <translation>
+            <numerusform>%1-Preset. Wird von %n Clip dieses Projekts verwendet.</numerusform>
+            <numerusform>%1-Preset. Wird von %n Clips dieses Projekts verwendet.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Not available in this installation.</source>
+        <translation>In dieser Installation nicht verfügbar.</translation>
+    </message>
+    <message numerus="yes">
+        <source>Update the %n clip(s) that use the preset “%1”?</source>
+        <translation>
+            <numerusform>Den %n Clip aktualisieren, der das Preset „%1“ verwendet?</numerusform>
+            <numerusform>Die %n Clips aktualisieren, die das Preset „%1“ verwenden?</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Delete the preset “%1”? Clips that used it keep their values.</source>
+        <translation>Das Preset „%1“ löschen? Clips, die es verwendet haben, behalten ihre Werte.</translation>
+    </message>
+    <message>
+        <source>Duration</source>
+        <translation>Dauer</translation>
+    </message>
+    <message>
+        <source>fr</source>
+        <translation>Bild</translation>
+    </message>
+    <message>
+        <source>Presets</source>
+        <translation>Presets</translation>
     </message>
 </context>
 <context>
@@ -41040,6 +41169,68 @@ Einen Multicam-Clip aus dem Medienpool öffnen oder den Abspielkopf über einen 
     </message>
 </context>
 <context>
+    <name>kk::inspectorpresets</name>
+    <message>
+        <source>Setting</source>
+        <translation>Einstellung</translation>
+    </message>
+    <message>
+        <source>Category</source>
+        <translation>Kategorie</translation>
+    </message>
+    <message>
+        <source>Tab</source>
+        <translation>Tab</translation>
+    </message>
+    <message>
+        <source>Clip</source>
+        <translation>Clip</translation>
+    </message>
+    <message>
+        <source>%1 is not installed and was skipped.</source>
+        <translation>%1 ist nicht installiert und wurde übersprungen.</translation>
+    </message>
+    <message>
+        <source>The clip has no transition at its start; Transition In was skipped.</source>
+        <translation>Der Clip hat am Anfang keinen Übergang; Übergang ein wurde übersprungen.</translation>
+    </message>
+    <message>
+        <source>The clip has no transition at its end; Transition Out was skipped.</source>
+        <translation>Der Clip hat am Ende keinen Übergang; Übergang aus wurde übersprungen.</translation>
+    </message>
+    <message>
+        <source>The transition %1 does not fit this clip and was skipped.</source>
+        <translation>Der Übergang „%1“ passt nicht zu diesem Clip und wurde übersprungen.</translation>
+    </message>
+    <message>
+        <source>The clip has no %1; its setting was skipped.</source>
+        <translation>Der Clip hat kein „%1“; die Einstellung wurde übersprungen.</translation>
+    </message>
+    <message>
+        <source>The clip has no matching transition; its setting was skipped.</source>
+        <translation>Der Clip hat keinen passenden Übergang; die Einstellung wurde übersprungen.</translation>
+    </message>
+    <message>
+        <source>Transition In</source>
+        <translation>Übergang ein</translation>
+    </message>
+    <message>
+        <source>Transition Out</source>
+        <translation>Übergang aus</translation>
+    </message>
+    <message>
+        <source>Preset</source>
+        <translation>Preset</translation>
+    </message>
+</context>
+<context>
+    <name>kk::inspectorpresets::Store</name>
+    <message>
+        <source>Preset</source>
+        <translation>Preset</translation>
+    </message>
+</context>
+<context>
     <name>kk::keyframeops</name>
     <message>
         <source>Color %1</source>
@@ -42360,6 +42551,13 @@ Clips, Marker und Effekte bleiben zeitgleich und die Keyframes werden neu getakt
     <message>
         <source>Switch panel</source>
         <translation>Panel wechseln</translation>
+    </message>
+</context>
+<context>
+    <name>main</name>
+    <message>
+        <source>Update Preset Clips</source>
+        <translation>Preset-Clips aktualisieren</translation>
     </message>
 </context>
 </TS>
