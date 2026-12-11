@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // MainWindow implementation: window chrome, page switching, panel toggles, persistence.
 #include "app/MainWindow.h"
+#include "ui/common/Icons.h"
 #include "app/LayoutPresetFile.h"
 #include "platform/FileDialogs.h"
 #include "core/StartupTrace.h"
@@ -1019,6 +1020,20 @@ void MainWindow::buildInterfaceBar()
     }
     // Edit page: the full / half height switch of the right column, right of the Inspector.
     m_interfaceBar->addRightAction(m_ctx.actions->action(QLatin1String(kRightFullHeightAction)));
+    // Like Resolve: icon only, the icon shows the state (full height / condensed) (issue 69).
+    for (const auto& [id, name] : {std::pair {kFullHeightAction, "left_column"},
+             std::pair {kRightFullHeightAction, "right_column"}}) {
+        QAction* a = m_ctx.actions->action(QLatin1String(id));
+        const QString base = QLatin1String(name);
+        const auto update = [a, base](bool full) {
+            a->setIcon(kk::icon(base + (full ? QStringLiteral("_full") : QStringLiteral("_half"))));
+            a->setToolTip(full ? MainWindow::tr("Full Height: the column spans the page, click for the condensed look")
+                               : MainWindow::tr("Condensed: the column sits above the timeline, click for full height"));
+        };
+        update(a->isChecked());
+        connect(a, &QAction::toggled, a, update);
+        m_interfaceBar->setActionIconOnly(a);
+    }
 }
 
 void MainWindow::connectAppActions()

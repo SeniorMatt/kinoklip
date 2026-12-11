@@ -26,6 +26,8 @@ public:
     void addRightAction(QAction* action);
     /// Makes the button of @p action spring-loaded (SpringLoad): a drag resting on it for
     /// kSpringLoadDelayMs opens the panel when it is closed; an open panel is left alone.
+    /// The button of @p action shows only its icon (the tooltip names it).
+    void setActionIconOnly(QAction* action);
     void enableSpringLoad(QAction* action);
     /// Sets the centred title (project name).
     void setTitle(const QString& title);

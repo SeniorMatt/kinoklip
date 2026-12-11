@@ -79,6 +79,8 @@
         <file>icons/kinoklip/panel_media_pool.svg</file>
         <file>icons/kinoklip/left_column_full.svg</file>
         <file>icons/kinoklip/right_column_full.svg</file>
+        <file>icons/kinoklip/left_column_half.svg</file>
+        <file>icons/kinoklip/right_column_half.svg</file>
         <file>icons/kinoklip/panel_metadata.svg</file>
         <file>icons/kinoklip/panel_mixer.svg</file>
         <file>icons/kinoklip/pause.svg</file>
@@ -235,6 +237,8 @@
         <file>icons/panel_media_pool.svg</file>
         <file>icons/left_column_full.svg</file>
         <file>icons/right_column_full.svg</file>
+        <file>icons/left_column_half.svg</file>
+        <file>icons/right_column_half.svg</file>
         <file>icons/panel_nodes.svg</file>
         <file>icons/panel_metadata.svg</file>
         <file>icons/panel_mixer.svg</file>
