@@ -5,8 +5,8 @@ GitHub Actions does the same on every run of `.github/workflows/windows-build.ym
 (`gh workflow run windows-build.yml --ref <branch> -f tests=quick`); the portable zip is the workflow artifact
 `Kinoklip-windows-x86_64`.
 
-Every test passes on Windows or skips itself with a reason (`KK_TESTS_WINDOWS_PENDING` in `CMakeLists.txt` is empty;
-a test that cannot pass yet goes there and gets the label `windows-pending`).
+Every quick test passes on Windows except `test_translations` (label `windows-pending`, `KK_TESTS_WINDOWS_PENDING` in
+`CMakeLists.txt`; it needs lupdate-fresh `.ts` files, which the Linux workflow does not have either).
 
 The workflow takes about 50 minutes cold. `-f focus="test_ofx test_session"` builds and runs only those tests (about
 10 minutes, no package). `-f release=true` on a tag also uploads the zip and the installer to that tag's GitHub
@@ -45,8 +45,9 @@ cmake --build build-win -j4
 
 ```sh
 mkdir -p tests/data/generated && scripts/make_test_media.sh
-# software OpenGL 3.3 (Mesa llvmpipe) next to the test programs (no GPU needed)
-cp /ucrt64/bin/opengl32.dll /ucrt64/bin/libgallium_wgl.dll build-win/
+# software OpenGL (no GPU needed): Mesa's llvmpipe from https://github.com/pal1000/mesa-dist-win (release-msvc, x64/),
+# opengl32.dll copied as opengl32sw.dll next to the test programs, libgallium_wgl.dll as it is;
+# configure with -DKK_TEST_SOFTWARE_GL=ON. (On a PC with a GPU leave that option off: the tests use the driver.)
 # MSYS2's bash must come before the Windows folder's WSL bash.exe
 export PATH="/ucrt64/bin:/usr/bin:$PATH"
 GALLIUM_DRIVER=llvmpipe ctest --test-dir build-win -L quick -j2 --output-on-failure
@@ -61,7 +62,7 @@ scripts/package_windows.sh build-win dist/windows
 ```
 
 makes `dist/windows/Kinoklip-windows-x86_64/` (`bin/kinoklip.exe` with its DLLs and Qt plugins from
-`windeployqt6`, libheif's decoder plug-ins in `bin/libheif` (found through `LIBHEIF_PLUGIN_PATH`, set at start),
+`windeployqt6`, libheif's decoder plug-ins in `bin/libheif` when libheif has plug-in DLLs (MSYS2's has none: found through `LIBHEIF_PLUGIN_PATH`, set at start),
 `onnxruntime.dll`, `share/kinoklip/...` with the Noto Color Emoji font) and the zip next to it. Start
 `bin\kinoklip.exe`. The installer is made from that folder with Inno Setup:
 
