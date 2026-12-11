@@ -76,8 +76,14 @@ void connectDialogActions(
                     RippleDeleteSilenceDialog::tr("Select one or more audio clips in the timeline."));
                 return;
             }
-            RippleDeleteSilenceDialog dialog(ctx.project, clips, window);
-            dialog.exec();
+            // Not modal: the timeline stays usable (scroll, zoom, edit) while the red preview
+            // shows. One dialog at a time; a new one replaces the old.
+            delete window->findChild<RippleDeleteSilenceDialog*>(QString(), Qt::FindDirectChildrenOnly);
+            auto* dialog = new RippleDeleteSilenceDialog(ctx.project, clips, window);
+            dialog->setAttribute(Qt::WA_DeleteOnClose);
+            dialog->setWindowFlag(Qt::Tool, true);
+            dialog->show();
+            dialog->raise();
         });
     // Clip > Auto Align Clips (issue 16): the selected clips against the reference clip.
     for (const auto& [id, method] : {std::pair {"clip.auto_align_waveform", autoalign::Method::Waveform},

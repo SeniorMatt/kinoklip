@@ -42239,8 +42239,16 @@ Clips, Marker und Effekte bleiben zeitgleich und die Keyframes werden neu getakt
         <translation>Audioübergang</translation>
     </message>
     <message>
-        <source>Audio fade/transition length</source>
-        <translation>Länge der Audio-Blende/des Audioübergangs</translation>
+        <source>Audio Transition length</source>
+        <translation>Länge des Audioübergangs</translation>
+    </message>
+    <message>
+        <source>Use normal clip speed as basis</source>
+        <translation>Normale Clip-Geschwindigkeit als Basis verwenden</translation>
+    </message>
+    <message>
+        <source>Off: the minimum length and the padding count in timeline time, so a sped-up clip's silences are shorter. On: they count in the clip's own, normal speed</source>
+        <translation>Aus: Mindestlänge und Puffer zählen in Timeline-Zeit, daher sind die stillen Stellen eines beschleunigten Clips kürzer. Ein: Sie zählen in der normalen Geschwindigkeit des Clips</translation>
     </message>
     <message>
         <source>%n clip skipped (no audio)</source>

@@ -9,12 +9,15 @@
 
 #include <QDialog>
 #include <QFuture>
+#include <QList>
+#include <QByteArray>
 #include <QVector>
 
 #include <atomic>
 #include <memory>
 #include <vector>
 
+class QCheckBox;
 class QComboBox;
 class QDialogButtonBox;
 class QDoubleSpinBox;
@@ -34,7 +37,11 @@ class SelectionModel;
 [[nodiscard]] QVector<quint64> silenceTargets(
     const Project& project, const SelectionModel& selection);
 
-/// Ripple Delete Silence dialog. Opening it starts the analysis on a worker thread (every clip on
+/// Ripple Delete Silence dialog. It is not modal: the timeline can be scrolled, zoomed and edited
+/// while it is open (the red areas follow the settings live). A change of the timeline that
+/// touches what was analysed (a clip moved the source, retimed, replaced, removed, a compound
+/// clip's content edited) starts the analysis again and the button waits for it; any other change
+/// only plans the cuts again. Opening it starts the analysis on a worker thread (every clip on
 /// its own, a progress bar follows it); the settings can be changed at any time and the count
 /// ("12 silent parts, 34.2 s") follows them as soon as the levels are in. OK applies all cuts in
 /// one undo step "Ripple Delete Silence"; Cancel stops the worker and leaves the timeline alone.
@@ -57,6 +64,9 @@ public:
     void waitForAnalysis();
     /// The cuts the current settings make (empty before the analysis finished).
     [[nodiscard]] const std::vector<silencecut::Plan>& plans() const { return m_plans; }
+    /// How many times the audio was analysed (the dialog analyses again after an edit that
+    /// changes what the levels come from).
+    [[nodiscard]] int analysisRuns() const { return m_runs; }
     /// The count line ("12 silent parts, 34.2 s").
     [[nodiscard]] QString previewText() const;
     /// The silent areas that will be cut, per clip (also shown red on the timeline views of the
@@ -69,6 +79,10 @@ public slots:
     void reject() override;
 
 private:
+    void startAnalysis();
+    void timelineChanged();
+    /// What the analysis of every clip depends on (see silencecut::mixSignature()).
+    [[nodiscard]] QList<QByteArray> signatures() const;
     void pollProgress();
     void finishAnalysis();
     void refresh();
@@ -83,7 +97,12 @@ private:
     QSpinBox* m_padBefore = nullptr;
     QSpinBox* m_padAfter = nullptr;
     QComboBox* m_transition = nullptr; ///< Audio Transition (first entry: a plain fade)
-    QSpinBox* m_fade = nullptr; ///< Audio fade/transition length in frames
+    QSpinBox* m_fade = nullptr; ///< Audio Transition length in frames
+    QCheckBox* m_sourceSpeed = nullptr; ///< Use normal clip speed as basis
+    QTimer* m_changeTimer = nullptr; ///< debounces timeline changes
+    QList<QByteArray> m_signatures; ///< signatures() of the running / finished analysis
+    bool m_applied = false;
+    int m_runs = 0;
     silencecut::Highlight m_highlight;
     QLabel* m_preview = nullptr;
     QProgressBar* m_progress = nullptr;

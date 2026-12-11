@@ -1251,6 +1251,14 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
             return 2;
         }
         ctx.selection->setClips(ids);
+        // KK_SCREENSHOT_ZOOM=<pixels per frame> and KK_SCREENSHOT_SCROLL=<frame>: the timeline
+        // zoomed and scrolled under the dialog (it does not block the timeline).
+        for (TimelineWidget* view : window.findChildren<TimelineWidget*>()) {
+            if (qEnvironmentVariableIsSet("KK_SCREENSHOT_ZOOM"))
+                view->setPixelsPerFrame(qEnvironmentVariable("KK_SCREENSHOT_ZOOM").toDouble(), 0);
+            if (qEnvironmentVariableIsSet("KK_SCREENSHOT_SCROLL"))
+                view->scrollToFrame(qEnvironmentVariable("KK_SCREENSHOT_SCROLL").toLongLong());
+        }
         auto silenceDialog = std::make_unique<RippleDeleteSilenceDialog>(
             ctx.project, silenceTargets(*ctx.project, *ctx.selection), &window);
         silenceDialog->setWindowFlag(Qt::Tool, true);

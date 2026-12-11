@@ -8,12 +8,23 @@
 #include "core/AudioTransitions.h"
 #include "core/EffectRegistry.h"
 #include "core/MediaPool.h"
+#include "render/AudioMixer.h"
 #include "render/SilenceCut.h"
 #include "ui/dialogs/RippleDeleteSilenceDialog.h"
 #include "ui/timeline/TimelineController.h"
 #include "ui/timeline/TimelineWidget.h"
 
+#include <QCheckBox>
 #include <QComboBox>
+#include <QContextMenuEvent>
+#include <QFileInfo>
+#include <QMenu>
+#include <QScrollBar>
+#include <QSettings>
+#include <QTimer>
+#include <QWheelEvent>
+#include <QElapsedTimer>
+#include <QProcess>
 #include <QLabel>
 #include <QSpinBox>
 #include <QImage>
@@ -105,7 +116,9 @@ private slots:
             ClipData& a = r.f.data().audioTracks[0].clips[0];
             a.speed = 2.0; // 25 frames = 2 s of source: 62 frames show 4.96 s
             a.duration = 62;
-            const auto plan = planFor(r, r.audioA, "a.wav");
+            silencecut::Params basis;
+            basis.useSourceSpeed = true; // the minimum length and the padding in source time
+            const auto plan = planFor(r, r.audioA, "a.wav", basis);
             QVERIFY2(plan.skipReason.isEmpty(), qPrintable(plan.skipReason));
             QCOMPARE(plan.cuts, (Cuts {{14, 30}, {45, 48}}));
         }
@@ -114,7 +127,9 @@ private slots:
             ClipData& a = r.f.data().audioTracks[0].clips[0];
             a.speed = 0.5; // 250 frames show the 5 s
             a.duration = 250;
-            const auto plan = planFor(r, r.audioA, "a.wav");
+            silencecut::Params basis;
+            basis.useSourceSpeed = true;
+            const auto plan = planFor(r, r.audioA, "a.wav", basis);
             QVERIFY2(plan.skipReason.isEmpty(), qPrintable(plan.skipReason));
             QCOMPARE(plan.cuts, (Cuts {{55, 120}, {180, 195}}));
         }
@@ -130,6 +145,7 @@ private slots:
         }
         silencecut::Params p;
         p.minSilenceSec = 0.4;
+        p.useSourceSpeed = true;
         const auto plans = std::vector {planFor(r, r.audioA, "a.wav", p)};
         QCOMPARE(silencecut::apply(r.f.data(), plans, p), 2);
         for (const TrackRef ref : {TrackRef {TrackType::Audio, 0}, TrackRef {TrackType::Video, 0}}) {
@@ -148,7 +164,9 @@ private slots:
         a.speed = -1.0;
         a.sourceInUs = 5'000'000; // plays 5 s backwards
         a.duration = 125;
-        const auto plan = planFor(r, r.audioA, "a.wav");
+        silencecut::Params basis;
+        basis.useSourceSpeed = true;
+        const auto plan = planFor(r, r.audioA, "a.wav", basis);
         QVERIFY2(plan.skipReason.isEmpty(), qPrintable(plan.skipReason));
         // Mirrored silences: 2.6 - 3.9 s and 1.1 - 1.4 s of the playing time.
         QVERIFY(!plan.cuts.empty());
@@ -437,6 +455,337 @@ private slots:
         QCOMPARE(r.f.view().videoTracks[0].end(), 125 - 39);
     }
 
+    void benchmarkCompoundAnalysis()
+    {
+        // Manual timing (KK_SILENCE_BENCH=1): a compound clip of several minutes against the
+        // media clip it is made of.
+        if (qEnvironmentVariableIsEmpty("KK_SILENCE_BENCH"))
+            QSKIP("set KK_SILENCE_BENCH=1 to time the analysis");
+        const int minutes = qEnvironmentVariableIntValue("KK_SILENCE_BENCH");
+        const double seconds = 60.0 * minutes;
+        const QString wav = path("long.wav");
+        QVERIFY(writeWav(wav, int(seconds * kRate), [](int i) {
+            const double t = double(i) / kRate;
+            if (std::fmod(t, 7.0) > 4.5)
+                return 0.0;
+            return 0.4 * std::sin(2.0 * std::numbers::pi * 440.0 * i / kRate);
+        }));
+        // Real recordings are compressed: the benchmark uses an AAC file when ffmpeg is there.
+        QString file = wav;
+        if (QProcess::execute(QStringLiteral("ffmpeg"), {QStringLiteral("-y"), QStringLiteral("-loglevel"),
+                QStringLiteral("error"), QStringLiteral("-i"), wav, QStringLiteral("-c:a"),
+                QStringLiteral("aac"), QStringLiteral("-b:a"), QStringLiteral("128k"),
+                path("long.m4a")}) == 0)
+            file = path("long.m4a");
+        TimelineFixture f;
+        MediaItem item;
+        item.path = file;
+        item.name = QStringLiteral("long");
+        item.info.valid = item.info.hasAudio = true;
+        item.info.durationUs = int64_t(seconds * 1e6);
+        const QString id = f.project.mediaPool()->addItem(item);
+        const int64_t frames = int64_t(seconds * 25);
+        ClipData c;
+        c.kind = ClipKind::Media;
+        c.mediaId = id;
+        c.name = item.name;
+        c.duration = frames;
+        c.sourceDurationUs = item.info.durationUs;
+        f.project.beginEdit(QStringLiteral("setup"));
+        const quint64 a = ops::overwriteClip(f.data(), {TrackType::Audio, 0}, c);
+        const quint64 v = ops::overwriteClip(f.data(), {TrackType::Video, 0}, c);
+        ops::linkClips(f.data(), {a, v});
+        f.project.endEdit();
+        QElapsedTimer clock;
+        audionorm::Source src;
+        src.path = file;
+        src.endUs = item.info.durationUs;
+        clock.start();
+        const auto media = silencecut::analyse(src);
+        const qint64 mediaMs = clock.elapsed();
+        QString error;
+        QVERIFY(f.project.createCompoundClip({a, v}, QStringLiteral("Compound"), {}, &error) != 0);
+        const ClipData& inst = f.view().audioTracks[0].clips[0];
+        const auto snapshot = f.project.timeline()->snapshot();
+        const auto paths = makeMediaPathMap(f.project.mediaPool()->state());
+        clock.restart();
+        const auto first = silencecut::analyseMix(*snapshot, inst.id, paths);
+        const qint64 firstMs = clock.elapsed();
+        clock.restart();
+        const auto second = silencecut::analyseMix(*snapshot, inst.id, paths);
+        const qint64 secondMs = clock.elapsed();
+        QVERIFY(media.valid && first.valid && second.valid);
+        qInfo().noquote() << QStringLiteral("BENCH %1 min: media clip %2 ms, compound first %3 ms, "
+                                            "compound again %4 ms")
+                                 .arg(minutes).arg(mediaMs).arg(firstMs).arg(secondMs);
+    }
+
+    void speedBasisCheckboxCountsTimelineOrSourceTime()
+    {
+        // Issue 50: a 1.5 s silence of the source (1.0 - 2.5 s of a.wav) lasts 0.75 s on the
+        // timeline at 200 %. The thresholds count timeline time unless "Use normal clip speed as
+        // basis" is on. Frame f shows the source [0.08 f, 0.08 f + 0.08] s: the silence fills
+        // frames 13 to 30 (0.72 s), the short one (3.5 - 4.0 s) frames 44 to 49 (0.24 s).
+        Rig r;
+        ClipData& a = r.f.data().audioTracks[0].clips[0];
+        a.speed = 2.0;
+        a.duration = 62;
+        silencecut::Params p;
+        p.minSilenceSec = 0.6; // below the source silence (1.5 s), above the timeline one
+        p.padBeforeSec = p.padAfterSec = 0.0;
+        QCOMPARE(planFor(r, r.audioA, "a.wav", p).cuts, (Cuts {{13, 31}})); // 0.72 s >= 0.6 s
+        p.minSilenceSec = 0.8; // the clip's silence is 0.72 s on the timeline: stays
+        QCOMPARE(planFor(r, r.audioA, "a.wav", p).cuts, (Cuts {}));
+        p.useSourceSpeed = true; // 1.5 s of the source: cut, as before
+        QCOMPARE(planFor(r, r.audioA, "a.wav", p).cuts, (Cuts {{13, 31}}));
+        // The padding counts in timeline time too: 0.1 s = 2.5 frames on each side.
+        p.useSourceSpeed = false;
+        p.minSilenceSec = 0.4;
+        p.padBeforeSec = p.padAfterSec = 0.1;
+        QCOMPARE(planFor(r, r.audioA, "a.wav", p).cuts, (Cuts {{16, 28}}));
+        // At 50 % the silences are twice as long: the 0.5 s one passes a 0.8 s minimum.
+        a.speed = 0.5;
+        a.duration = 250;
+        p.minSilenceSec = 0.8;
+        p.padBeforeSec = p.padAfterSec = 0.0;
+        QCOMPARE(planFor(r, r.audioA, "a.wav", p).cuts, (Cuts {{50, 125}, {175, 200}}));
+        // Normal speed is the same either way.
+        a.speed = 1.0;
+        a.duration = 125;
+        p.minSilenceSec = 0.4;
+        const auto off = planFor(r, r.audioA, "a.wav", p).cuts;
+        p.useSourceSpeed = true;
+        QCOMPARE(planFor(r, r.audioA, "a.wav", p).cuts, off);
+    }
+
+    void speedBasisCheckboxInTheDialog()
+    {
+        Rig r;
+        for (const TrackRef ref : {TrackRef {TrackType::Audio, 0}, TrackRef {TrackType::Video, 0}}) {
+            ClipData& c = r.f.data().track(ref)->clips[0];
+            c.speed = 2.0;
+            c.duration = 62;
+        }
+        QSettings().clear();
+        RippleDeleteSilenceDialog dialog(&r.f.project, {r.audioA});
+        dialog.show();
+        dialog.waitForAnalysis();
+        auto* box = dialog.findChild<QCheckBox*>(QStringLiteral("SilenceSourceSpeed"));
+        QVERIFY(box);
+        QCOMPARE(box->text(), QStringLiteral("Use normal clip speed as basis"));
+        QVERIFY(!box->isChecked()); // off by default
+        silencecut::Params p;
+        p.minSilenceSec = 0.8;
+        p.padBeforeSec = p.padAfterSec = 0.0;
+        dialog.setParams(p);
+        QCOMPARE(silencecut::count(dialog.plans()), 0);
+        QVERIFY(dialog.previewText().startsWith(QStringLiteral("0 silent parts")));
+        box->setChecked(true); // the normal-speed basis: the 1.3 s silence is long enough
+        QCOMPARE(dialog.plans()[0].cuts, (Cuts {{13, 31}}));
+        QVERIFY(dialog.params().useSourceSpeed);
+        QCOMPARE(dialog.applyCuts(), 1);
+        QVERIFY(QSettings().value(QStringLiteral("rippleDeleteSilence/useSourceSpeed")).toBool());
+        // Remembered: the next dialog starts with it on.
+        TimelineFixture other;
+        RippleDeleteSilenceDialog again(&other.project, {});
+        QVERIFY(again.findChild<QCheckBox*>(QStringLiteral("SilenceSourceSpeed"))->isChecked());
+        QSettings().clear();
+    }
+
+    void compoundCutsAreTheSameAsTheSequentialMix()
+    {
+        // The compound analysis mixes pieces of 30 s in parallel; the cuts, across the piece
+        // borders at 30 s and 60 s too, are the ones a single sequential mix gives.
+        QVERIFY(writeGappy(path("long70.wav"), 70.0, {{10.0, 11.5}, {29.5, 30.9}, {59.2, 61.0}}));
+        silencecut::clearMixCache();
+        Compound c;
+        makeCompound(c, path("long70.wav"), 70.0);
+        const auto snapshot = c.f.project.timeline()->snapshot();
+        const auto paths = makeMediaPathMap(c.f.project.mediaPool()->state());
+        const silencecut::Levels fast = silencecut::analyseMix(*snapshot, c.clip, paths);
+        const silencecut::Levels reference = sequentialMix(*snapshot, c.clip, paths);
+        QVERIFY(fast.valid && reference.valid);
+        QCOMPARE(fast.db.size(), reference.db.size());
+        silencecut::Params p;
+        p.minSilenceSec = 0.4;
+        const auto a = silencecut::planClip(c.f.view(), c.clip, fast, p).cuts;
+        const auto b = silencecut::planClip(c.f.view(), c.clip, reference, p).cuts;
+        QCOMPARE(int(a.size()), 3);
+        QCOMPARE(a.size(), b.size());
+        for (size_t i = 0; i < a.size(); ++i) {
+            QVERIFY2(std::abs(a[i].first - b[i].first) <= 1 && std::abs(a[i].second - b[i].second) <= 1,
+                qPrintable(QStringLiteral("cut %1").arg(i)));
+        }
+        // 29.5 - 30.9 s straddles the border: 29.6 - 30.8 s with the padding.
+        QVERIFY(std::abs(a[1].first - 740) <= 1 && std::abs(a[1].second - 770) <= 1);
+    }
+
+    void aSecondAnalysisOfACompoundClipComesFromTheCache()
+    {
+        QVERIFY(writeGappy(path("long70.wav"), 70.0, {{10.0, 11.5}, {29.5, 30.9}, {59.2, 61.0}}));
+        silencecut::clearMixCache();
+        Compound c;
+        makeCompound(c, path("long70.wav"), 70.0);
+        const auto snapshot = c.f.project.timeline()->snapshot();
+        const auto paths = makeMediaPathMap(c.f.project.mediaPool()->state());
+        QVERIFY(!silencecut::mixIsCached(*snapshot, c.clip, paths));
+        QElapsedTimer clock;
+        clock.start();
+        const auto first = silencecut::analyseMix(*snapshot, c.clip, paths);
+        const qint64 firstMs = clock.elapsed();
+        QVERIFY(first.valid);
+        QVERIFY(silencecut::mixIsCached(*snapshot, c.clip, paths));
+        clock.restart();
+        const auto second = silencecut::analyseMix(*snapshot, c.clip, paths);
+        const qint64 secondMs = clock.elapsed();
+        QCOMPARE(second.db, first.db);
+        QVERIFY2(secondMs < 50 && secondMs * 4 <= std::max<qint64>(firstMs, 20),
+            qPrintable(QStringLiteral("first %1 ms, second %2 ms").arg(firstMs).arg(secondMs)));
+        // The dialog opened again on the same clip is ready at once.
+        clock.restart();
+        RippleDeleteSilenceDialog dialog(&c.f.project, {c.clip});
+        dialog.show();
+        dialog.waitForAnalysis();
+        QVERIFY2(clock.elapsed() < 500, qPrintable(QString::number(clock.elapsed())));
+        QVERIFY(!dialog.previewText().isEmpty() && !dialog.isAnalysing());
+        // Editing what the clip plays makes a new analysis necessary.
+        c.f.project.beginEdit(QStringLiteral("edit"));
+        c.f.data().audioTracks[0].clips[0].speed = 2.0;
+        c.f.project.endEdit();
+        const auto after = c.f.project.timeline()->snapshot();
+        QVERIFY(!silencecut::mixIsCached(*after, c.clip, paths));
+    }
+
+    void theCompoundClipHasTheRippleDeleteSilenceEntryInItsMenu()
+    {
+        for (const bool compound : {false, true}) {
+            TimelineFixture f;
+            TimelineController controller(f.ctx);
+            TimelineWidget w(f.ctx, &controller);
+            controller.connectActions();
+            w.setThumbnailProvider({});
+            w.setWaveformProvider({});
+            w.resize(1200, 500);
+            w.show();
+            QVERIFY(QTest::qWaitForWindowExposed(&w));
+            w.setPixelsPerFrame(10.0, 0);
+            w.scrollToFrame(0);
+            quint64 audio = 0;
+            {
+                MediaItem item;
+                item.path = path("a.wav");
+                item.name = QStringLiteral("a");
+                item.info.valid = item.info.hasAudio = true;
+                item.info.durationUs = 5'000'000;
+                const QString id = f.project.mediaPool()->addItem(item);
+                ClipData c;
+                c.kind = ClipKind::Media;
+                c.mediaId = id;
+                c.name = item.name;
+                c.duration = 125;
+                c.sourceDurationUs = 5'000'000;
+                f.project.beginEdit(QStringLiteral("setup"));
+                audio = ops::overwriteClip(f.data(), {TrackType::Audio, 0}, c);
+                f.project.endEdit();
+            }
+            if (compound) {
+                QString error;
+                QVERIFY(f.project.createCompoundClip({audio}, QStringLiteral("Compound"), {}, &error) != 0);
+                QCOMPARE(int(f.view().audioTracks[0].clips[0].kind), int(ClipKind::Nested));
+            }
+            const TimelineLayout& L = w.layout();
+            const QRect row = L.rowRect(L.rowOf({TrackType::Audio, 0}));
+            const QPoint pos(int(L.frameToX(30)), row.center().y());
+            QStringList texts;
+            QTimer::singleShot(0, [&texts] {
+                if (auto* menu = qobject_cast<QMenu*>(QApplication::activePopupWidget())) {
+                    for (QAction* a : menu->actions())
+                        texts.append(a->text().remove(QLatin1Char('&')));
+                    menu->close();
+                }
+            });
+            QContextMenuEvent event(QContextMenuEvent::Mouse, pos, w.viewport()->mapToGlobal(pos));
+            QCoreApplication::sendEvent(w.viewport(), &event);
+            QVERIFY2(texts.contains(QStringLiteral("Ripple Delete Silence…")),
+                qPrintable(QStringLiteral("compound=%1: %2").arg(compound).arg(texts.join('|'))));
+        }
+    }
+
+    void theDialogDoesNotBlockTheTimeline()
+    {
+        // Issue 50: the timeline stays usable (scroll, zoom) while the dialog is open.
+        Rig r;
+        TimelineController controller(r.f.ctx);
+        QWidget host;
+        auto* view = new TimelineWidget(r.f.ctx, &controller, &host);
+        view->setThumbnailProvider({});
+        view->setWaveformProvider({});
+        host.resize(1300, 400);
+        view->resize(1300, 400);
+        host.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&host));
+        view->setPixelsPerFrame(40.0, 0); // 5000 px of clip: scrollable
+        view->scrollToFrame(0);
+        RippleDeleteSilenceDialog dialog(&r.f.project, {r.audioA}, &host);
+        dialog.show();
+        dialog.waitForAnalysis();
+        QVERIFY(dialog.isVisible());
+        QVERIFY(!dialog.isModal());
+        QCOMPARE(int(dialog.windowModality()), int(Qt::NonModal));
+        QCOMPARE(int(QApplication::activeModalWidget() == &dialog), 0);
+        const int scroll0 = view->horizontalScrollBar()->value();
+        const double zoom0 = view->pixelsPerFrame();
+        const auto wheel = [&](Qt::KeyboardModifiers mods) {
+            QWheelEvent e(QPointF(600, 100), view->viewport()->mapToGlobal(QPointF(600, 100)), {},
+                QPoint(0, -120), Qt::NoButton, mods, Qt::NoScrollPhase, false);
+            QApplication::sendEvent(view->viewport(), &e);
+        };
+        wheel(Qt::ControlModifier);
+        wheel(Qt::ControlModifier);
+        wheel(Qt::AltModifier);
+        wheel(Qt::NoModifier);
+        QVERIFY(view->horizontalScrollBar()->value() != scroll0 || view->pixelsPerFrame() != zoom0);
+        // The red preview stays live while the timeline is used.
+        QVERIFY(!dialog.highlight().isEmpty());
+        view->horizontalScrollBar()->setValue(900);
+        silencecut::Params p;
+        p.minSilenceSec = 1.0;
+        dialog.setParams(p);
+        QCOMPARE(view->silenceHighlight().value(r.audioA), (Cuts {{28, 60}}));
+    }
+
+    void editingTheTimelineWhileTheDialogIsOpenPlansAgain()
+    {
+        Rig r;
+        RippleDeleteSilenceDialog dialog(&r.f.project, {r.audioA});
+        dialog.show();
+        dialog.waitForAnalysis();
+        silencecut::Params p;
+        p.minSilenceSec = 0.4;
+        dialog.setParams(p);
+        QCOMPARE(dialog.plans()[0].cuts, (Cuts {{28, 60}, {90, 97}}));
+        const int runs = dialog.analysisRuns();
+        // The clip moves right: the same levels, the cuts follow (no new analysis).
+        r.f.project.beginEdit(QStringLiteral("move"));
+        r.f.data().audioTracks[0].clips[0].start = 10;
+        r.f.project.endEdit();
+        QTRY_COMPARE(dialog.plans()[0].cuts, (Cuts {{38, 70}, {100, 107}}));
+        QCOMPARE(dialog.analysisRuns(), runs);
+        // The clip is trimmed: what was analysed changed, so the audio is analysed again.
+        r.f.project.beginEdit(QStringLiteral("trim"));
+        r.f.data().audioTracks[0].clips[0].duration = 60;
+        r.f.project.endEdit();
+        QTRY_COMPARE(dialog.analysisRuns(), runs + 1);
+        dialog.waitForAnalysis();
+        QCOMPARE(dialog.plans()[0].cuts, (Cuts {{38, 70}}));
+        // An edit followed at once by the button does not use the old cuts.
+        r.f.project.beginEdit(QStringLiteral("trim"));
+        r.f.data().audioTracks[0].clips[0].duration = 40;
+        r.f.project.endEdit();
+        QCOMPARE(dialog.applyCuts(), 1);
+        QCOMPARE(r.f.view().audioTracks[0].end(), 10 + 28);
+    }
+
     void cancelLeavesTheTimeline()
     {
         Rig r;
@@ -493,6 +842,72 @@ private:
             return a;
         }
     };
+
+    /// A compound clip (audio + linked video of @p file, @p seconds long) in a fresh timeline.
+    struct Compound
+    {
+        TimelineFixture f;
+        quint64 clip = 0; ///< the Nested audio clip
+    };
+    void makeCompound(Compound& c, const QString& file, double seconds) const
+    {
+        MediaItem item;
+        item.path = file;
+        item.name = QFileInfo(file).baseName();
+        item.info.valid = item.info.hasAudio = true;
+        item.info.durationUs = int64_t(seconds * 1e6);
+        const QString id = c.f.project.mediaPool()->addItem(item);
+        ClipData m;
+        m.kind = ClipKind::Media;
+        m.mediaId = id;
+        m.name = item.name;
+        m.duration = int64_t(seconds * 25);
+        m.sourceDurationUs = item.info.durationUs;
+        c.f.project.beginEdit(QStringLiteral("setup"));
+        const quint64 a = ops::overwriteClip(c.f.data(), {TrackType::Audio, 0}, m);
+        const quint64 v = ops::overwriteClip(c.f.data(), {TrackType::Video, 0}, m);
+        ops::linkClips(c.f.data(), {a, v});
+        c.f.project.endEdit();
+        QString error;
+        if (c.f.project.createCompoundClip({a, v}, QStringLiteral("Compound"), {}, &error) != 0)
+            c.clip = c.f.view().audioTracks[0].clips[0].id;
+    }
+
+    /// The levels of compound clip @p clip played through one mixer from its first frame to its
+    /// last, in one go (what analyseMix() did before it mixed in pieces).
+    static silencecut::Levels sequentialMix(const TimelineData& snapshot, quint64 clip,
+        const std::shared_ptr<const MediaPathMap>& paths)
+    {
+        silencecut::Levels out;
+        out.timelineTime = true;
+        const auto loc = ops::findClip(snapshot, clip);
+        TimelineData only = snapshot;
+        ClipData c = snapshot.track(loc->track)->clips[size_t(loc->clipIndex)];
+        only.videoTracks.clear();
+        only.subtitleTracks.clear();
+        TrackData track = *snapshot.track(loc->track);
+        track.clips = {c};
+        only.audioTracks = {track};
+        const int64_t first = framesToSamples48k(c.start, snapshot.fps);
+        const int64_t total = framesToSamples48k(c.end(), snapshot.fps) - first;
+        AudioMixer mixer;
+        mixer.setMediaPaths(paths);
+        std::vector<float> buf(24000 * 2);
+        for (int64_t at = 0; at < total; at += 24000) {
+            const int n = int(std::min<int64_t>(24000, total - at));
+            mixer.mix(only, first + at, n, buf.data());
+            for (int i = 0; i < n; i += 480) {
+                double sum = 0.0;
+                const int k = std::min(480, n - i);
+                for (int s = 0; s < k * 2; ++s)
+                    sum += double(buf[size_t(i) * 2 + size_t(s)]) * buf[size_t(i) * 2 + size_t(s)];
+                const double ms = sum / (k * 2);
+                out.db.push_back(ms > 1e-20 ? float(10.0 * std::log10(ms)) : -200.0f);
+            }
+        }
+        out.valid = true;
+        return out;
+    }
 
     silencecut::Plan planFor(Rig& r, quint64 clip, const char* file, silencecut::Params p = {}) const
     {

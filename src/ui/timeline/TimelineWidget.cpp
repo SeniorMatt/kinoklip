@@ -1145,7 +1145,7 @@ void TimelineWidget::streamlinedClipMenu(QMenu& menu, const TimelineHit& hit)
         menu.addSeparator();
         add(menu, "edit.delete", tr("Delete"));
         add(menu, "edit.ripple_delete", tr("Ripple Delete"));
-        if (clip && (clip->kind == ClipKind::Media))
+        if (clip && (clip->kind == ClipKind::Media || clip->kind == ClipKind::Nested))
             add(menu, "edit.ripple_delete_silence", tr("Ripple Delete Silence…"));
     }
 
@@ -1401,7 +1401,8 @@ void TimelineWidget::contextMenuEvent(QContextMenuEvent* event)
         menu.addSeparator();
         addAction("edit.delete");
         addAction("edit.ripple_delete");
-        if (const ClipData* c = editops::clipById(data, id); c && c->kind == ClipKind::Media)
+        if (const ClipData* c = editops::clipById(data, id);
+            c && (c->kind == ClipKind::Media || c->kind == ClipKind::Nested))
             addAction("edit.ripple_delete_silence");
         break;
     }

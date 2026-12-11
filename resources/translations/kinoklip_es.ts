@@ -42239,8 +42239,16 @@ Los clips, marcadores y efectos se mantienen en el mismo momento y los fotograma
         <translation>Transición de audio</translation>
     </message>
     <message>
-        <source>Audio fade/transition length</source>
-        <translation>Duración del fundido/transición de audio</translation>
+        <source>Audio Transition length</source>
+        <translation>Duración de la transición de audio</translation>
+    </message>
+    <message>
+        <source>Use normal clip speed as basis</source>
+        <translation>Usar la velocidad normal del clip como base</translation>
+    </message>
+    <message>
+        <source>Off: the minimum length and the padding count in timeline time, so a sped-up clip's silences are shorter. On: they count in the clip's own, normal speed</source>
+        <translation>Desactivado: la duración mínima y el margen cuentan en tiempo de la línea de tiempo, así que los silencios de un clip acelerado son más cortos. Activado: cuentan a la velocidad normal del clip</translation>
     </message>
     <message>
         <source>%n clip skipped (no audio)</source>
