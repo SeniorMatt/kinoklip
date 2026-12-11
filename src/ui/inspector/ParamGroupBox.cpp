@@ -2,6 +2,7 @@
 // ParamGroupBox implementation.
 #include "ui/inspector/ParamGroupBox.h"
 
+#include "ui/common/SmoothMotion.h"
 #include "ui/common/StyleTokens.h"
 #include "ui/inspector/ParamRows.h"
 
@@ -13,7 +14,10 @@
 #include <QLabel>
 #include <QMouseEvent>
 #include <QToolButton>
+#include <QVariantAnimation>
 #include <QVBoxLayout>
+
+#include <algorithm>
 
 namespace kk {
 
@@ -47,7 +51,7 @@ ParamGroupBox::ParamGroupBox(const QString& title, QWidget* parent)
     m_chevron->setFocusPolicy(Qt::NoFocus);
     m_chevron->setToolTip(tr("Collapse or expand this section"));
     connect(m_chevron, &QToolButton::clicked, this, [this] {
-        setCollapsed(!m_collapsed);
+        setCollapsed(!m_collapsed, true);
         emit collapsedChanged(m_collapsed);
     });
     m_title = new QLabel(title, m_header);
@@ -158,10 +162,44 @@ QList<QAction*> ParamGroupBox::headerMenuActions() const
     return m_header->actions();
 }
 
-void ParamGroupBox::setCollapsed(bool collapsed)
+bool ParamGroupBox::isAnimating() const
 {
+    return m_slide && m_slide->state() == QAbstractAnimation::Running;
+}
+
+void ParamGroupBox::setCollapsed(bool collapsed, bool animate)
+{
+    const bool wasCollapsed = m_collapsed;
+    if (m_slide)
+        m_slide->stop(); // a new toggle takes over from a running slide
     m_collapsed = collapsed;
-    m_body->setVisible(!collapsed);
+    const int ms = smoothmotion::duration(150);
+    if (animate && ms > 0 && isVisible() && collapsed != wasCollapsed) {
+        // Slide the body between its natural height and 0; it is only really hidden at the end.
+        const int natural = std::max(m_body->isVisible() ? m_body->height()
+                                                         : m_body->sizeHint().height(),
+            m_body->sizeHint().height());
+        const int from = m_body->isVisible() ? m_body->height() : 0;
+        if (!m_slide) {
+            m_slide = new QVariantAnimation(this);
+            m_slide->setEasingCurve(QEasingCurve::OutCubic);
+            connect(m_slide, &QVariantAnimation::valueChanged, this,
+                [this](const QVariant& v) { m_body->setMaximumHeight(v.toInt()); });
+            connect(m_slide, &QVariantAnimation::finished, this, [this] {
+                m_body->setMaximumHeight(QWIDGETSIZE_MAX);
+                m_body->setVisible(!m_collapsed);
+            });
+        }
+        m_body->setVisible(true);
+        m_slide->setDuration(ms);
+        m_slide->setStartValue(from);
+        m_slide->setEndValue(collapsed ? 0 : natural);
+        m_body->setMaximumHeight(from);
+        m_slide->start();
+    } else {
+        m_body->setMaximumHeight(QWIDGETSIZE_MAX);
+        m_body->setVisible(!collapsed);
+    }
     m_chevron->setIcon(
         inspectorGlyph(collapsed ? InspectorGlyph::Collapsed : InspectorGlyph::Expanded));
 }
@@ -179,7 +217,7 @@ bool ParamGroupBox::vimFold(int mode)
     const bool collapse = mode == 0 ? !m_collapsed : mode < 0;
     if (collapse == m_collapsed)
         return true;
-    setCollapsed(collapse);
+    setCollapsed(collapse, true);
     emit collapsedChanged(m_collapsed);
     return true;
 }
@@ -216,7 +254,7 @@ bool ParamGroupBox::eventFilter(QObject* watched, QEvent* event)
     // A click anywhere on the header background toggles the group, like the chevron.
     if (watched == m_header && event->type() == QEvent::MouseButtonPress
         && static_cast<QMouseEvent*>(event)->button() == Qt::LeftButton) {
-        setCollapsed(!m_collapsed);
+        setCollapsed(!m_collapsed, true);
         emit collapsedChanged(m_collapsed);
         return true;
     }

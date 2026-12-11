@@ -4,6 +4,8 @@
 // source and output ends, picture links (green) and key links (blue) dragged between ports.
 #pragma once
 
+#include "ui/common/SmoothMotion.h"
+
 #include "core/Grade.h"
 
 #include <QHash>
@@ -133,6 +135,7 @@ protected:
     void dropEvent(QDropEvent* event) override;
 
 private:
+    smoothmotion::SmoothZoom* m_wheelZoom = nullptr; ///< eased wheel zoom (Smooth motion)
     enum class Drag {
         None,
         Pending,

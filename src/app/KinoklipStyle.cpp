@@ -3,6 +3,7 @@
 #include "app/KinoklipStyle.h"
 
 #include "ui/common/StyleTokens.h"
+#include "ui/common/SmoothMotion.h"
 
 #include <QAbstractButton>
 #include <QAbstractItemView>
@@ -194,6 +195,8 @@ void KinoklipStyle::polish(QWidget* widget)
         || qobject_cast<QSlider*>(widget) || qobject_cast<QTabBar*>(widget)
         || qobject_cast<QHeaderView*>(widget))
         widget->setAttribute(Qt::WA_Hover, true);
+    if (qobject_cast<QAbstractButton*>(widget))
+        smoothmotion::attachHoverFade(widget); // Smooth motion: hover plates fade (spec 270)
 }
 
 void KinoklipStyle::unpolish(QWidget* widget)
@@ -466,13 +469,15 @@ void KinoklipStyle::drawPrimitive(PrimitiveElement element, const QStyleOption* 
         const bool toolFace = qobject_cast<const QToolButton*>(widget) != nullptr; // framed tool buttons keep the plate
         QColor fill = toolFace ? c.button : QColor(Qt::transparent);
         QColor line = c.border;
+        // Smooth motion: the hover look fades in and out (1 without motion or while hovered fully).
+        const double fade = smoothmotion::hoverLevel(widget, hover);
         if (toolFace) {
             if (on(o, State_On))
                 fill = c.accent;
             else if (pressed)
                 fill = c.buttonPressed;
-            else if (hover)
-                fill = c.buttonHover;
+            else if (hover || fade > 0.0)
+                fill = tk::mix(c.button, c.buttonHover, fade);
             if (!enabled)
                 fill = withAlpha(fill, 140);
         } else if (on(o, State_On)) {
@@ -487,8 +492,8 @@ void KinoklipStyle::drawPrimitive(PrimitiveElement element, const QStyleOption* 
             if (pressed) {
                 fill = QColor(23, 24, 26);
                 line = QColor(255, 255, 255);
-            } else if (hover && !isDefault) {
-                line = QColor(171, 171, 171);
+            } else if ((hover || fade > 0.0) && !isDefault) {
+                line = tk::mix(line, QColor(171, 171, 171), fade);
             }
         } else if (pressed) {
             fill = c.field;
@@ -517,12 +522,19 @@ void KinoklipStyle::drawPrimitive(PrimitiveElement element, const QStyleOption* 
         const bool frameless = glyphButton(widget) || flag(widget, "kkTab");
         if (frameless && !flag(widget, "kkTab"))
             return; // a bare glyph: the tint shows the state
-        if (!(hover || pressed || (on(o, State_On) && !frameless)))
+        const double fade = smoothmotion::hoverLevel(widget, hover);
+        if (!(hover || fade > 0.0 || pressed || (on(o, State_On) && !frameless)))
             return;
         p->save();
         p->setRenderHint(QPainter::Antialiasing);
         p->setPen(Qt::NoPen);
-        p->setBrush(pressed || on(o, State_On) ? c.toolPressed : c.toolHover);
+        if (pressed || on(o, State_On)) {
+            p->setBrush(c.toolPressed);
+        } else {
+            QColor plate = c.toolHover;
+            plate.setAlphaF(plate.alphaF() * fade); // fades in and out
+            p->setBrush(plate);
+        }
         p->drawRoundedRect(QRectF(o->rect), tk::kRadius, tk::kRadius);
         p->restore();
         return;

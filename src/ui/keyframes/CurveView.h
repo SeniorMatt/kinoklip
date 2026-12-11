@@ -3,6 +3,8 @@
 // handles. The inline curve lane and the Keyframes panel's curve editor are both this view.
 #pragma once
 
+#include "ui/common/SmoothMotion.h"
+
 #include "core/KeyframeOps.h"
 #include "ui/keyframes/KeyframeViewBase.h"
 
@@ -129,6 +131,7 @@ protected:
     void wheelEvent(QWheelEvent* event) override;
 
 private:
+    smoothmotion::SmoothZoom* m_wheelZoom = nullptr; ///< eased wheel zoom (Smooth motion)
     struct Range
     {
         double lo = 0.0;

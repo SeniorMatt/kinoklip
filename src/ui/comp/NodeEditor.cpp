@@ -848,7 +848,11 @@ void NodeEditor::wheelEvent(QWheelEvent* event)
     const int delta = event->angleDelta().y();
     if (delta == 0)
         return;
-    zoomAt(event->position(), std::pow(kWheelZoomStep, delta / 120.0));
+    const double factor = std::pow(kWheelZoomStep, delta / 120.0);
+    if (!m_wheelZoom)
+        m_wheelZoom = new smoothmotion::SmoothZoom(
+            this, [this](QPointF anchor, double f) { zoomAt(anchor, f); });
+    m_wheelZoom->zoomBy(event->position(), factor); // eased; ends where an instant zoom ends
     event->accept();
 }
 

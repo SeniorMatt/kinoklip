@@ -1,5 +1,7 @@
 #include "ui/common/SmoothWheelScroller.h"
 
+#include "ui/common/SmoothMotion.h"
+
 #include <QAbstractItemModel>
 #include <QAbstractItemView>
 #include <QAbstractScrollArea>
@@ -64,7 +66,8 @@ int SmoothWheelScroller::animationDuration()
 {
     if (g_duration >= 0)
         return g_duration;
-    return QGuiApplication::platformName() == QLatin1String("offscreen") ? 0 : kDefaultDurationMs;
+    // Off with the "Smooth motion" preference, reduced motion and on the offscreen platform.
+    return kk::smoothmotion::duration(kDefaultDurationMs);
 }
 
 bool SmoothWheelScroller::isAnimating() const
@@ -95,6 +98,9 @@ bool SmoothWheelScroller::handleWheel(const QWheelEvent* event)
     if (pixels.y() == 0 && angle.y() == 0)
         return false; // horizontal
     QScrollBar* bar = m_area->verticalScrollBar();
+    // Nothing to scroll: the wheel goes on to the parent (a scroll area around this one).
+    if (bar->maximum() <= bar->minimum())
+        return false;
     if (pixels.y() != 0) {
         // Touchpad: follow the fingers exactly, no animation.
         stop();

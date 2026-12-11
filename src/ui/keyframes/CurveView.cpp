@@ -888,7 +888,10 @@ void CurveView::wheelEvent(QWheelEvent* event)
     if ((event->modifiers() & zoomMods) == zoomMods) {
         const int delta
             = event->angleDelta().y() != 0 ? event->angleDelta().y() : event->angleDelta().x();
-        zoomValue(std::pow(kWheelZoomPerStep, delta / 120.0), event->position().y());
+        if (!m_wheelZoom)
+            m_wheelZoom = new smoothmotion::SmoothZoom(
+                this, [this](QPointF anchor, double f) { zoomValue(f, anchor.y()); });
+        m_wheelZoom->zoomBy(event->position(), std::pow(kWheelZoomPerStep, delta / 120.0));
         event->accept();
         return;
     }

@@ -22184,6 +22184,18 @@ Drag one from the Effects library onto the clip, or add one here.</source>
         <source>Panels</source>
         <translation>面板</translation>
     </message>
+    <message>
+        <source>Smooth motion</source>
+        <translation>平滑动效</translation>
+    </message>
+    <message>
+        <source>Scrolling and zooming with the wheel ease in and out, Inspector sections slide open and shut, buttons fade when the pointer touches them and panels fade in. Turn it off for an interface that moves at once. Off as well when the desktop asks for reduced motion or KK_REDUCED_MOTION=1 is set.</source>
+        <translation>鼠标滚轮的滚动和缩放会平滑缓动，检查器分组会滑动展开和收起，按钮在指针经过时渐变高亮，面板会淡入。关闭后界面会立即响应。当桌面要求减少动效或设置了 KK_REDUCED_MOTION=1 时也会关闭。</translation>
+    </message>
+    <message>
+        <source>Motion</source>
+        <translation>动效</translation>
+    </message>
 </context>
 <context>
     <name>kk::KeyPanel</name>

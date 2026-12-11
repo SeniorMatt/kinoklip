@@ -3,6 +3,8 @@
 // pan / zoom, selection, moving, connecting and the node editor keys.
 #pragma once
 
+#include "ui/common/SmoothMotion.h"
+
 #include "ui/comp/CompAdapter.h"
 
 #include "render/RenderTypes.h"
@@ -210,6 +212,7 @@ protected:
     void focusOutEvent(QFocusEvent* event) override;
 
 private:
+    smoothmotion::SmoothZoom* m_wheelZoom = nullptr; ///< eased wheel zoom (Smooth motion)
     enum class Drag {
         None,
         Pending, ///< pressed on a tile / note, not moved far enough yet

@@ -1005,12 +1005,15 @@ void ColorNodeEditor::wheelEvent(QWheelEvent* event)
     const double steps = event->angleDelta().y() / 120.0;
     if (steps == 0.0)
         return;
-    const QPointF anchor = event->position();
-    const QPointF before = toEditor(anchor);
-    m_zoom = std::clamp(m_zoom * std::pow(1.15, steps), kMinZoom, kMaxZoom);
-    m_origin = before - anchor / m_zoom;
-    m_viewSet = true;
-    update();
+    if (!m_wheelZoom)
+        m_wheelZoom = new smoothmotion::SmoothZoom(this, [this](QPointF anchor, double factor) {
+            const QPointF before = toEditor(anchor);
+            m_zoom = std::clamp(m_zoom * factor, kMinZoom, kMaxZoom);
+            m_origin = before - anchor / m_zoom;
+            m_viewSet = true;
+            update();
+        });
+    m_wheelZoom->zoomBy(event->position(), std::pow(1.15, steps));
     event->accept();
 }
 

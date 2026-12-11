@@ -22198,6 +22198,18 @@ Arrastrar una desde la biblioteca de efectos al clip, o añadir una aquí.</tran
         <source>Panels</source>
         <translation>Paneles</translation>
     </message>
+    <message>
+        <source>Smooth motion</source>
+        <translation>Movimiento suave</translation>
+    </message>
+    <message>
+        <source>Scrolling and zooming with the wheel ease in and out, Inspector sections slide open and shut, buttons fade when the pointer touches them and panels fade in. Turn it off for an interface that moves at once. Off as well when the desktop asks for reduced motion or KK_REDUCED_MOTION=1 is set.</source>
+        <translation>El desplazamiento y el zoom con la rueda se suavizan, las secciones del Inspector se abren y se cierran deslizándose, los botones se iluminan gradualmente al pasar el puntero y los paneles aparecen con un fundido. Desactívalo para una interfaz que se mueve al instante. También se desactiva si el escritorio pide menos movimiento o si KK_REDUCED_MOTION=1 está definido.</translation>
+    </message>
+    <message>
+        <source>Motion</source>
+        <translation>Movimiento</translation>
+    </message>
 </context>
 <context>
     <name>kk::KeyPanel</name>
