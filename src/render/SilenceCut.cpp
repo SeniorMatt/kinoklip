@@ -360,7 +360,8 @@ Highlight highlightOf(const TimelineData& data, const std::vector<Plan>& plans)
         if (plan.cuts.empty())
             continue;
         QVector<quint64> ids = ops::linkedClips(data, plan.clip);
-        ids.prepend(plan.clip);
+        if (!ids.contains(plan.clip))
+            ids.prepend(plan.clip);
         for (const quint64 id : std::as_const(ids)) {
             auto& list = out[id];
             list.insert(list.end(), plan.cuts.begin(), plan.cuts.end());
