@@ -35,6 +35,12 @@ inline bool linkOrCopy(const QString& target, const QString& linkPath)
 #ifdef Q_OS_WIN
     // A real symbolic link when the account may make one (an administrator, or Developer Mode), so a plug-in
     // DLL reached through it is the same module as through its own path; otherwise a copy.
+    // an earlier link or copy of the same name goes first (rmdir takes a directory link away without
+    // touching what it points to; QDir::removeRecursively would not on Windows)
+    if (QFileInfo(linkPath).isSymLink() || QFileInfo::exists(linkPath)) {
+        if (!QDir().rmdir(linkPath))
+            QDir(linkPath).removeRecursively();
+    }
     const std::wstring to = QDir::toNativeSeparators(QFileInfo(target).absoluteFilePath()).toStdWString();
     const std::wstring from = QDir::toNativeSeparators(QFileInfo(linkPath).absoluteFilePath()).toStdWString();
     const unsigned long dir = QFileInfo(target).isDir() ? 0x1UL /* DIRECTORY */ : 0UL;
