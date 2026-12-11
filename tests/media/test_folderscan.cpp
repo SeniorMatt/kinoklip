@@ -2,6 +2,7 @@
 // test_folderscan — media::scanMediaFolder() of File > Import Media Folder (spec 33.25 - 33.27):
 // natural order, hidden / junk / unsupported files skipped, subfolders on and off, numbered
 // stills folded into one image sequence, symlink loops, cancel.
+#include "../TestLink.h"
 #include "media/FolderScan.h"
 #include "media/ImageSequence.h"
 
@@ -138,13 +139,14 @@ private slots:
         QTemporaryDir dir;
         touch(dir.filePath(QStringLiteral("a/clip.mp4")));
         // a/back -> the scanned folder itself, a/self -> a: both loops.
-        QVERIFY(QFile::link(dir.path(), dir.filePath(QStringLiteral("a/back"))));
-        QVERIFY(
-            QFile::link(dir.filePath(QStringLiteral("a")), dir.filePath(QStringLiteral("a/self"))));
+        if (!kktest::symlinkOnly(dir.path(), dir.filePath(QStringLiteral("a/back"))))
+            QSKIP("cannot make symbolic links here");
+        QVERIFY(kktest::symlinkOnly(
+            dir.filePath(QStringLiteral("a")), dir.filePath(QStringLiteral("a/self"))));
         // A link to a folder seen nowhere else is followed.
         QTemporaryDir outside;
         touch(outside.filePath(QStringLiteral("linked.mp4")));
-        QVERIFY(QFile::link(outside.path(), dir.filePath(QStringLiteral("elsewhere"))));
+        QVERIFY(kktest::symlinkOnly(outside.path(), dir.filePath(QStringLiteral("elsewhere"))));
         const FolderScanResult r = scanMediaFolder(dir.path());
         QVERIFY(r.ok);
         QCOMPARE(r.root.totalFiles(), 2);

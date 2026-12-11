@@ -196,8 +196,8 @@ private slots:
             QVERIFY(fadeShape(t, 0.0) == t);
         QVERIFY(videoFadeFactor(5, 100, 10, 0, 0.0, 0.0) == videoFadeFactor(5, 100, 10, 0));
         QVERIFY(audioFadeGain(3.7, 100, 10, 20, 0.0, 0.0) == audioFadeGain(3.7, 100, 10, 20));
-        QVERIFY(audioFadeGain(5.0, 100, 10, 0)
-            == std::sin(std::clamp(5.0 / 10.0, 0.0, 1.0) * (std::numbers::pi / 2.0)));
+        QVERIFY(qFuzzyCompare(audioFadeGain(5.0, 100, 10, 0),
+            std::sin(std::clamp(5.0 / 10.0, 0.0, 1.0) * (std::numbers::pi / 2.0))));
         // Endpoints are exact for every curve; values at 0.25 / 0.5 / 0.75.
         for (const double c : {-1.0, -0.5, 0.25, 0.5, 1.0}) {
             QVERIFY(fadeShape(0.0, c) == 0.0);

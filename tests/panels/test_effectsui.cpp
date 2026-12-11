@@ -27,6 +27,7 @@
 #include <QMouseEvent>
 #include <QStandardPaths>
 #include <QCollator>
+#include <QDir>
 #include <QTest>
 #include <QToolButton>
 #include <QTreeWidget>
@@ -39,6 +40,12 @@ using namespace kk;
 using namespace kk::test;
 
 namespace {
+
+/// An absolute path that does not exist ("/luts/look.cube", on Windows "C:/luts/look.cube")
+QString lutPath()
+{
+    return QDir::rootPath() + QStringLiteral("luts/look.cube");
+}
 
 const TrackRef kV1 {TrackType::Video, 0};
 
@@ -524,7 +531,7 @@ private slots:
         QString askedFilter;
         inspector.setFilePicker([&](const QString&, const QString&, const QString& filter) {
             askedFilter = filter;
-            return QStringLiteral("/luts/look.cube");
+            return lutPath(); // an absolute path on every system
         });
         p.f.selection.clear();
         p.f.selection.selectClip(p.clipId);
@@ -537,7 +544,7 @@ private slots:
         QVERIFY(askedFilter.contains(QLatin1String("*.cube")));
         QCOMPARE(p.undoCount(), before + 1);
         QCOMPARE(p.f.clip(p.clipId)->effects.last().params.staticValue(fxkeys::LutFile).toString(),
-            QStringLiteral("/luts/look.cube"));
+            lutPath());
         QCoreApplication::processEvents();
         QCOMPARE(name->text(), QStringLiteral("look.cube"));
         QVERIFY(name->font().italic()); // the file does not exist

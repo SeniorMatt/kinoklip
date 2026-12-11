@@ -81,10 +81,16 @@ private slots:
     void reportHasEverySection()
     {
         const Report report = run();
-        for (const char* text : {"Kinoklip graphics check", "Platform plugin:", "OpenGL",
-                 "Hardware video decoding", "GPU render nodes:", "VAAPI", "CUDA", "Vulkan",
-                 "Verdict:"})
+        // VAAPI is a Linux interface; Windows lists the backends it has (D3D11VA, ...) in the same place
+        const char* const sections[] = {"Kinoklip graphics check", "Platform plugin:", "OpenGL",
+            "Hardware video decoding", "GPU render nodes:",
+#ifndef Q_OS_WIN
+            "VAAPI",
+#endif
+            "CUDA", "Vulkan", "Verdict:"};
+        for (const char* text : sections) {
             QVERIFY2(report.text.contains(QLatin1String(text)), text);
+        }
         // The verdict follows the findings.
         QCOMPARE(report.ok, report.glContext && report.pictureCorrect);
         // Any working OpenGL, software llvmpipe included, draws the test picture correctly: a drawn

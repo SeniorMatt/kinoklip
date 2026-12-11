@@ -527,16 +527,10 @@ endif()
 # docs/building.md "Test groups"). A test in no list gets the label "ungrouped" and
 # check_test_groups fails.
 include(${CMAKE_SOURCE_DIR}/tests/groups.cmake)
-# Windows (docs/building-windows.md, spec 268.5): tests that still assume Linux (a POSIX shell, /home/..., XDG trash,
-# pid 1, absolute paths like /luts/x, symbolic links, lupdate), that write settings without an organization name,
-# or (test_compcolor) pass alone but fail in the whole quick run.
-# They are built and can be run (ctest -L windows-pending) but are not part of the quick group there.
-set(KK_TESTS_WINDOWS_PENDING
-  test_childprocessenv test_graphicscheck test_logexport test_plugincommands test_projectmanager test_session
-  test_settingstransfer test_translations test_mediametadatacsv test_deliverpage test_folderscan test_effectsui
-  test_folderimport test_inspector test_guideoverlay test_monitorcontrols test_registrythread test_projectlibrary
-  test_clipattributes test_comprender test_titlelayers test_transitionplay test_transitiontrim test_plugins
-  test_compcolor)
+# Windows (docs/building-windows.md, spec 268.5): tests that cannot pass there yet get the label windows-pending
+# instead of quick / full / release (built, runnable with ctest -L windows-pending). The list is empty: every test
+# either passes on Windows or skips itself with a reason.
+set(KK_TESTS_WINDOWS_PENDING)
 get_property(KK_ALL_TESTS DIRECTORY PROPERTY TESTS)
 foreach(t ${KK_ALL_TESTS})
   set(KK_GROUP ungrouped)

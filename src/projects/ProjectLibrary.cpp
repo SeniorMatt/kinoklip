@@ -161,6 +161,8 @@ QVector<ProjectEntry> ProjectLibrary::list(const QString& folder) const
     while (it.hasNext()) {
         it.next();
         const QFileInfo info = it.fileInfo();
+        if (info.fileName().startsWith(QLatin1Char('.')))
+            continue; // hidden (on Windows the dot is no hidden attribute, so the iterator keeps them)
         ProjectEntry e;
         e.path = dir + QLatin1Char('/') + info.fileName();
         e.modifiedMs = info.lastModified().toMSecsSinceEpoch();

@@ -262,7 +262,11 @@ jobs:
           cp "$KK_ORT_DIR"/*.dll "$KK_BUILD_DIR/"
           export GALLIUM_DRIVER=llvmpipe MESA_GL_VERSION_OVERRIDE=3.3 MESA_GLSL_VERSION_OVERRIDE=330
           # msys2's bash and tools first: the Windows folder has a WSL "bash.exe" that tests would find
-          export PATH="/usr/bin:$PATH"
+          # (and MSYS2's mingw Python before MSYS's own: the plug-in script runner starts python3)
+          export PATH="$MSYSTEM_PREFIX/bin:/usr/bin:$PATH"
+          # test_translations compares the texts the program asks for with the .ts files: bring them up to date
+          # first (the Linux workflow skips that test, the .ts files are brought up to date at release)
+          cmake --build "$KK_BUILD_DIR" --target update_translations || true
           if [ -n "${{ inputs.focus }}" ]; then SEL="-R ^($(echo ${{ inputs.focus }} | tr ' ' '|'))$"; else SEL="-L quick"; fi
           ctest --test-dir "$KK_BUILD_DIR" $SEL -j2 --output-on-failure --timeout 300 --repeat until-pass:2 || echo "TESTS_FAILED=1" >> "$GITHUB_ENV"
           # ctest shows nothing of a failed Windows test's output: run each failed one again directly
@@ -270,7 +274,7 @@ jobs:
             for t in $(sed 's/^[0-9]*://' "$KK_BUILD_DIR/Testing/Temporary/LastTestsFailed.log"); do
               case "$t" in check_*) continue;; esac
               echo "=== $t"
-              (cd "$KK_BUILD_DIR" && KK_RESOLVE_LOOK=1 timeout 120 "./$t.exe" -o "$RUNNER_TEMP/t.txt,txt" > "$RUNNER_TEMP/t.out" 2>&1; echo "exit code $?"; tr -d '\000' < "$RUNNER_TEMP/t.out" | head -c 600; grep -a -A4 "^FAIL\|^XPASS\|QFATAL" "$RUNNER_TEMP/t.txt" | head -c 1800) || true
+              (cd "$KK_BUILD_DIR" && KK_RESOLVE_LOOK=1 timeout 120 "./$t.exe" -o "$RUNNER_TEMP/t.txt,txt" > "$RUNNER_TEMP/t.out" 2>&1; echo "exit code $?"; tr -d '\000' < "$RUNNER_TEMP/t.out" | head -c 600; grep -a -A12 "^FAIL\|^XPASS\|QFATAL" "$RUNNER_TEMP/t.txt" | head -c 4000) || true
             done
           fi
 
@@ -283,7 +287,7 @@ jobs:
           MESA_GL_VERSION_OVERRIDE: "3.3"
           MESA_GLSL_VERSION_OVERRIDE: "330"
         run: |
-          export PATH="/usr/bin:$PATH"
+          export PATH="$MSYSTEM_PREFIX/bin:/usr/bin:$PATH"
           cd "$KK_BUILD_DIR"
           ctest -N -L quick -L gl | sed -n 's/^ *Test *#[0-9]*: //p' > "$RUNNER_TEMP/gl-tests.txt"
           wc -l < "$RUNNER_TEMP/gl-tests.txt"

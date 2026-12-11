@@ -3,6 +3,7 @@
 // subfolders off, skipped files and the failure list, natural order, an image sequence as one
 // clip, one undo step, cancel, duplicates, a symlink loop, a folder dropped on the Media Pool,
 // the storage browser's folder commands and File > Import Media Folder through its action.
+#include "../TestLink.h"
 #include "PanelTestUtils.h"
 #include "core/MediaPool.h"
 #include "ui/common/FolderImport.h"
@@ -295,7 +296,8 @@ private slots:
     void symlinkLoopDoesNotHang()
     {
         PanelFixture f;
-        QVERIFY(QFile::link(m_shoot, path(QStringLiteral("Shoot/Day1/loop"))));
+        if (!kktest::symlinkOnly(m_shoot, path(QStringLiteral("Shoot/Day1/loop"))))
+            QSKIP("cannot make symbolic links here");
         const FolderImportResult r = importMediaFolders(f.ctx, {m_shoot}, {}, nullptr);
         QCOMPARE(r.importedIds.size(), 5);
         QCOMPARE(r.skippedLinks, 1);
