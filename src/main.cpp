@@ -384,9 +384,11 @@ int main(int argc, char** argv)
         qputenv("XDG_DATA_HOME", isolatedSettings->path().toLocal8Bit());
         qputenv("XDG_CACHE_HOME", isolatedSettings->path().toLocal8Bit());
     }
+#ifndef Q_OS_WIN // Windows always has its window system: the check runs on the real platform there
     if (wantsGraphicsCheck(argc, argv) && qEnvironmentVariableIsEmpty("DISPLAY")
         && qEnvironmentVariableIsEmpty("WAYLAND_DISPLAY"))
         qputenv("QT_QPA_PLATFORM", "offscreen");
+#endif
     applyUiScale();
     configureOpenGL();
     kk::theme::initBeforeApplication(); // bundled Breeze icons; must precede QApplication
