@@ -411,10 +411,13 @@ private slots:
         // Two pictures: Red from Image 2.
         const quint64 second = colorSource(c, QColor(10, 220, 30), false);
         co::connect(c, second, 0, n, nodeports::Image2);
-        p.setStatic(nodekeys::CustomAlpha, QStringLiteral("a1"));
-        p.setStatic(nodekeys::CustomRed, QStringLiteral("g2"));
-        p.setStatic(nodekeys::CustomGreen, QStringLiteral("r2 + b2"));
-        p.setStatic(nodekeys::CustomBlue, QStringLiteral("a2 * 0.5"));
+        // Adding a node can move the node list: take the parameters again (an old reference
+        // would point into freed memory).
+        ParamSet& q = c.node(n)->params;
+        q.setStatic(nodekeys::CustomAlpha, QStringLiteral("a1"));
+        q.setStatic(nodekeys::CustomRed, QStringLiteral("g2"));
+        q.setStatic(nodekeys::CustomGreen, QStringLiteral("r2 + b2"));
+        q.setStatic(nodekeys::CustomBlue, QStringLiteral("a2 * 0.5"));
         int which = 0;
         for (const QImage& img : nodeImages(compTimeline(c), n))
             QVERIFY2(near(px(img, 160, 90), 220, 40, 128, 255, 2),

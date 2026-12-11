@@ -435,6 +435,8 @@ void TimelinePanel::askClipSpeed()
 
 void TimelinePanel::syncZoomSlider()
 {
+    if (!m_zoomSlider)
+        return;
     const double range
         = std::log(timelinemetrics::kMaxPixelsPerFrame / timelinemetrics::kMinPixelsPerFrame);
     const double t
@@ -498,7 +500,7 @@ bool TimelinePanel::eventFilter(QObject* watched, QEvent* event)
             return true;
         }
     }
-    if (event->type() == QEvent::Paint && watched == m_view->viewport())
+    if (event->type() == QEvent::Paint && m_zoomSlider && watched == m_view->viewport())
         syncZoomSlider();
     return PanelFrame::eventFilter(watched, event);
 }

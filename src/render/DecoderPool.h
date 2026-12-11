@@ -94,6 +94,9 @@ public:
         std::atomic<bool> stop {false};
         std::shared_ptr<const std::atomic<bool>> cancelled;
         qint64 dueMs = 0; ///< pool clock
+        /// The frame is decoded; the worker only has to finish (a hit then counts as ready even
+        /// if the worker's future is not set yet).
+        std::atomic<bool> prepared {false};
         [[nodiscard]] bool stale() const
         {
             return stop.load(std::memory_order_relaxed)
