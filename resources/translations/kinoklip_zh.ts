@@ -22084,6 +22084,18 @@ Drag one from the Effects library onto the clip, or add one here.</source>
         <source>Interface font size</source>
         <translation>界面字体大小</translation>
     </message>
+    <message>
+        <source>Compact panel headers</source>
+        <translation>紧凑的面板标题</translation>
+    </message>
+    <message>
+        <source>Panels with a toolbar row of their own (the Media Pool) show their title in that row instead of a row of their own, which saves height. It applies while the panel is wide enough for both, so that every control stays reachable; a narrower panel keeps two rows.</source>
+        <translation>有自己工具栏行的面板（媒体池）会把标题显示在该行中，而不是单独一行，从而节省高度。只有面板足够宽、能同时容纳两者时才会生效，以保证所有控件仍可使用；较窄的面板会保留两行。</translation>
+    </message>
+    <message>
+        <source>Panels</source>
+        <translation>面板</translation>
+    </message>
 </context>
 <context>
     <name>kk::KeyPanel</name>
@@ -41744,6 +41756,17 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>Select one or more audio clips in the timeline.</source>
         <translation>请在时间线中选择一个或多个音频片段。</translation>
+    </message>
+</context>
+<context>
+    <name>kk::PanelFrame</name>
+    <message>
+        <source>Switch the panel shown here</source>
+        <translation>切换此处显示的面板</translation>
+    </message>
+    <message>
+        <source>Switch panel</source>
+        <translation>切换面板</translation>
     </message>
 </context>
 </TS>

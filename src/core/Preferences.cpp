@@ -260,6 +260,16 @@ void setAnimationsEnabled(bool on)
     QSettings().setValue(QLatin1String(kAnimations), on);
 }
 
+bool compactPanelHeaders()
+{
+    return QSettings().value(QLatin1String(kCompactPanelHeaders), false).toBool();
+}
+
+void setCompactPanelHeaders(bool on)
+{
+    QSettings().setValue(QLatin1String(kCompactPanelHeaders), on);
+}
+
 bool renderNotificationsEnabled()
 {
     return QSettings().value(QLatin1String(kRenderNotifications), true).toBool();

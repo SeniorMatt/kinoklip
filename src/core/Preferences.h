@@ -65,6 +65,8 @@ inline constexpr char kImportTarget[] = "mediaPool/importTarget";
 /// bool: small tweened animations of timeline edits, the playhead and the snap indicator
 /// (Preferences > UI Settings > "Animate timeline edits"); default true (v2.2).
 inline constexpr char kAnimations[] = "ui/animations";
+/// Compact panel headers: a panel's title shares its toolbar row (default off, spec 267).
+inline constexpr char kCompactPanelHeaders[] = "ui/compactPanelHeaders";
 /// double: speed factor of those animations (0.5 = twice as long .. 2 = half as long);
 /// default 1.
 inline constexpr char kAnimationSpeed[] = "ui/animationSpeed";
@@ -197,6 +199,10 @@ void setAnimationsEnabled(bool on);
 [[nodiscard]] double animationSpeed();
 /// Stores kAnimationSpeed (clamped to [0.5, 2]).
 void setAnimationSpeed(double factor);
+/// True if panels merge their title into their toolbar row (kCompactPanelHeaders, default false).
+[[nodiscard]] bool compactPanelHeaders();
+/// Stores kCompactPanelHeaders.
+void setCompactPanelHeaders(bool on);
 /// True if finished renders show a system notification (kRenderNotifications, default true).
 [[nodiscard]] bool renderNotificationsEnabled();
 /// Stores kRenderNotifications.

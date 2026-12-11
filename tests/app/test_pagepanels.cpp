@@ -7,6 +7,8 @@
 #include "app/pages/EditPage.h"
 #include "ui/editindex/EditIndexPanel.h"
 #include "ui/effects/EffectsLibraryPanel.h"
+#include "ui/inspector/InspectorPanel.h"
+#include "ui/mediapool/MediaPoolPanel.h"
 #include "ui/timeline/TimelinePanel.h"
 #include "ui/viewer/ViewerPanel.h"
 #include "core/Project.h"
@@ -14,11 +16,15 @@
 #include "ui/common/ActionRegistry.h"
 #include "ui/common/AppContext.h"
 #include "ui/common/Page.h"
+#include "ui/common/PanelFrame.h"
 #include "ui/common/StandardActions.h"
 
 #include <QAction>
 #include <QApplication>
+#include <QLineEdit>
+#include <QMenu>
 #include <QMouseEvent>
+#include <QToolButton>
 #include <QSettings>
 #include <QSplitter>
 #include <QTest>
@@ -335,6 +341,163 @@ private slots:
         QVERIFY(page->leftColumnFullHeight());
         page->resetLayout();
         QVERIFY(!page->leftColumnFullHeight());
+    }
+
+    // ---- Spec 267: panel switching through the title (issue 40) ----
+
+    // The title's menu lists the panels of the slot; a pick shows the chosen one in the place of
+    // the old one and closes the old one, and the interface bar toggles follow.
+    void titleDropDownSwitchesThePanelInPlace()
+    {
+        Fixture f;
+        QVERIFY(f.showPage("view.page_edit", 1920));
+        EditPage* page = f.window->editPage();
+        page->setPanelVisible(PanelId::MediaPool, true);
+        page->setPanelVisible(PanelId::Effects, false);
+        QCoreApplication::processEvents();
+        PanelFrame* pool = page->mediaPool();
+        QVERIFY(pool->hasTitleSwitcher());
+        QVERIFY(pool->titleSwitchButton());
+        QMenu* menu = pool->openTitleMenu();
+        QVERIFY(menu);
+        QStringList names;
+        for (QAction* a : menu->actions())
+            names << a->text();
+        QVERIFY2(names.contains(QStringLiteral("Effects")) && names.contains(QStringLiteral("Edit Index")),
+            qPrintable(names.join(',')));
+        QAction* current = menu->findChild<QAction*>(QStringLiteral("Switch_mediaPool"));
+        QVERIFY(current && current->isChecked());
+        const int top = page->mediaPool()->mapTo(page, QPoint()).y();
+        const int height = page->mediaPool()->height();
+        menu->findChild<QAction*>(QStringLiteral("Switch_effects"))->trigger();
+        QCoreApplication::processEvents();
+        QVERIFY(page->isPanelVisible(PanelId::Effects));
+        QVERIFY(!page->isPanelVisible(PanelId::MediaPool));
+        QCOMPARE(page->effectsPanel()->mapTo(page, QPoint()).y(), top);
+        QVERIFY(qAbs(page->effectsPanel()->height() - height) <= 2);
+        // The toolbar toggles agree with the page.
+        QVERIFY(f.actions.action(QStringLiteral("view.toggle_effects"))->isChecked());
+        QVERIFY(!f.actions.action(QStringLiteral("view.toggle_media_pool"))->isChecked());
+        // And back, through Effects' own title; the toolbar toggle is the other way in.
+        page->effectsPanel()->openTitleMenu()->findChild<QAction*>(QStringLiteral("Switch_mediaPool"))->trigger();
+        QCoreApplication::processEvents();
+        QVERIFY(page->isPanelVisible(PanelId::MediaPool) && !page->isPanelVisible(PanelId::Effects));
+        QVERIFY(f.actions.action(QStringLiteral("view.toggle_media_pool"))->isChecked());
+        f.actions.action(QStringLiteral("view.toggle_edit_index"))->trigger(); // still works
+        QCoreApplication::processEvents();
+        QVERIFY(page->isPanelVisible(PanelId::EditIndex));
+        // The right column has its own group.
+        page->setPanelVisible(PanelId::Inspector, true);
+        QVERIFY(page->inspector()->openTitleMenu()->findChild<QAction*>(QStringLiteral("Switch_metadata")));
+        QVERIFY(page->switchPanel(PanelId::Inspector, PanelId::Metadata));
+        QVERIFY(page->isPanelVisible(PanelId::Metadata) && !page->isPanelVisible(PanelId::Inspector));
+        QVERIFY(!page->switchPanel(PanelId::Metadata, PanelId::MediaPool)); // other column
+    }
+
+    // With the other panel already open the two trade places and the old one closes.
+    void switchingToAnOpenPanelTakesItsSlot()
+    {
+        Fixture f;
+        QVERIFY(f.showPage("view.page_edit", 1920));
+        EditPage* page = f.window->editPage();
+        page->setPanelVisible(PanelId::MediaPool, true);
+        page->setPanelVisible(PanelId::EditIndex, true);
+        QCoreApplication::processEvents();
+        QVERIFY(page->mediaPool()->y() < page->editIndex()->mapTo(page->mediaPool()->parentWidget(), QPoint()).y());
+        QVERIFY(page->switchPanel(PanelId::MediaPool, PanelId::EditIndex));
+        QCoreApplication::processEvents();
+        QVERIFY(page->isPanelVisible(PanelId::EditIndex) && !page->isPanelVisible(PanelId::MediaPool));
+        QCOMPARE(page->columnOrder(true).first(), QStringLiteral("editIndex"));
+    }
+
+    // Which panel is in each slot is saved with the layout and restored; Reset UI Layout undoes it.
+    void switchedPanelsAreSavedWithTheLayout()
+    {
+        QSettings settings(QStringLiteral("kk-test"), QStringLiteral("slots267"));
+        settings.clear();
+        {
+            Fixture f;
+            QVERIFY(f.showPage("view.page_edit", 1920));
+            EditPage* page = f.window->editPage();
+            page->setPanelVisible(PanelId::MediaPool, true);
+            QVERIFY(page->switchPanel(PanelId::MediaPool, PanelId::Effects));
+            QVERIFY(page->switchPanel(PanelId::Effects, PanelId::EditIndex));
+            page->saveLayout(settings);
+            QCOMPARE(page->columnOrder(true).first(), QStringLiteral("editIndex"));
+        }
+        QVERIFY(settings.value(QStringLiteral("slots/left")).toStringList().first()
+            == QStringLiteral("editIndex"));
+        {
+            Fixture f;
+            QVERIFY(f.showPage("view.page_edit", 1920));
+            EditPage* page = f.window->editPage();
+            QCOMPARE(page->columnOrder(true).first(), QStringLiteral("mediaPool"));
+            page->restoreLayout(settings);
+            QCOMPARE(page->columnOrder(true).first(), QStringLiteral("editIndex"));
+            QVERIFY(page->isPanelVisible(PanelId::EditIndex));
+            QVERIFY(!page->isPanelVisible(PanelId::MediaPool));
+            page->resetLayout();
+            QCOMPARE(page->columnOrder(true).first(), QStringLiteral("mediaPool"));
+        }
+        settings.clear();
+    }
+
+    // Compact headers: the Media Pool's toolbar row moves into the title bar when the panel is wide
+    // enough for both; every control stays visible, inside the panel and at least its minimum
+    // size, and turning it off puts the row back. A narrower panel keeps its two rows.
+    void compactHeadersKeepEveryControlReachable()
+    {
+        Fixture f;
+        QVERIFY(f.showPage("view.page_edit", 3000));
+        EditPage* page = f.window->editPage();
+        page->setPanelVisible(PanelId::MediaPool, true);
+        PanelFrame* pool = page->mediaPool();
+        const bool before = PanelFrame::compactHeaders();
+        PanelFrame::setCompactHeaders(false, false);
+        QCoreApplication::processEvents();
+        auto controls = [&] {
+            QList<QWidget*> out;
+            for (QWidget* w : pool->findChildren<QWidget*>())
+                if ((qobject_cast<QToolButton*>(w) || qobject_cast<QLineEdit*>(w)) && w->isVisibleTo(pool)
+                    && w->width() > 0)
+                    out << w;
+            return out;
+        };
+        const int bodyOff = pool->contentWidget()->mapTo(pool, QPoint()).y();
+        const int controlsOff = int(controls().size());
+        QVERIFY(controlsOff > 0);
+        QVERIFY(!pool->headerMerged());
+        PanelFrame::setCompactHeaders(true, false);
+        QCoreApplication::processEvents();
+        if (!pool->headerMerged()) { // a look without a separate toolbar row has nothing to merge
+            PanelFrame::setCompactHeaders(before, false);
+            QSKIP("no toolbar row in this look");
+        }
+        QVERIFY(pool->contentWidget()->mapTo(pool, QPoint()).y() < bodyOff);
+        QCOMPARE(int(controls().size()), controlsOff);
+        for (QWidget* w : controls()) {
+            const QRect r(w->mapTo(pool, QPoint()), w->size());
+            QVERIFY2(pool->rect().contains(r), qPrintable(w->objectName() + w->metaObject()->className()));
+            QVERIFY2(w->width() >= std::min(w->minimumSizeHint().width(), 16), qPrintable(w->objectName()));
+        }
+        QVERIFY(pool->hasTitleSwitcher() && pool->titleSwitchButton()->isVisibleTo(pool));
+        // Narrow again: too little room for both, the two rows come back at once.
+        f.window->resize(1100, 1000);
+        QCoreApplication::processEvents();
+        page->setLeftColumnFullHeight(false);
+        QList<int> sizes = page->findChild<QSplitter*>()->sizes();
+        Q_UNUSED(sizes);
+        pool->resize(260, pool->height());
+        QCoreApplication::processEvents();
+        if (pool->width() < 400) {
+            QVERIFY(!pool->headerMerged());
+            QCOMPARE(int(controls().size()), controlsOff);
+        }
+        PanelFrame::setCompactHeaders(false, false);
+        f.window->resize(3000, 1000);
+        QCoreApplication::processEvents();
+        QVERIFY(!pool->headerMerged());
+        PanelFrame::setCompactHeaders(before, false);
     }
 
     // The state is saved with the layout and restored.

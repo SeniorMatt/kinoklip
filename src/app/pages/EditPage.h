@@ -4,9 +4,12 @@
 
 #include "ui/common/Page.h"
 
+#include <QList>
 #include <QMap>
+#include <QStringList>
 
 class QAction;
+class QMenu;
 class QSplitter;
 class QToolButton;
 
@@ -107,6 +110,16 @@ public:
     void setLeftColumnFullHeight(bool full);
     [[nodiscard]] EffectsLibraryPanel* effectsPanel() const { return m_effects; }
 
+    /// Panel switching through the title (issue 40, spec 267): @p to takes the place of @p from
+    /// (same slot of its column, same size) and @p from closes; when @p to is already open the two
+    /// swap places. Both must be in the same group (Media Pool, Effects, Edit Index in the left
+    /// column; Inspector, Metadata in the right one). The interface bar toggles follow.
+    bool switchPanel(PanelId from, PanelId to);
+    /// The panels of a title drop-down group (empty for panels without one).
+    [[nodiscard]] static QList<PanelId> switchGroup(PanelId id);
+    /// The panel ids of the left (true) or right column, top to bottom, as saved with the layout.
+    [[nodiscard]] QStringList columnOrder(bool left) const;
+
 protected:
     void showEvent(QShowEvent* event) override;
     void hideEvent(QHideEvent* event) override;
@@ -114,6 +127,9 @@ protected:
 
 private:
     void updateColumns();
+    void setupPanelSwitchers();
+    QSplitter* columnOf(PanelId id) const;
+    void applyColumnOrder(QSplitter* column, const QStringList& order);
     /// Moves the Effects library between the left column and the full-height slot (m_outer).
     void placeEffects();
     /// Shows / hides the two viewers for the current mode.
@@ -163,6 +179,8 @@ private:
     QSplitter* m_rightColumn = nullptr; ///< inspector / metadata
     QSplitter* m_bottomRow = nullptr; ///< timeline | mixer
     QMap<PanelId, QWidget*> m_panels;
+    QStringList m_defaultLeftOrder; ///< column orders as built, for Reset UI Layout
+    QStringList m_defaultRightOrder;
     bool m_heightsRestored = false; ///< restoreLayout() found stored row heights
     bool m_proportionsApplied = false; ///< the first show applied the defaults
     /// The top row still has the default column widths (no user drag, no stored layout of the

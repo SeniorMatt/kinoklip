@@ -40,6 +40,7 @@
 #include <QApplication>
 #include <QCloseEvent>
 #include <QCursor>
+#include <QMenu>
 #include <QGuiApplication>
 #include <QMainWindow>
 #include <QResizeEvent>
@@ -239,6 +240,7 @@ EditPage::EditPage(AppContext& ctx, QWidget* parent)
         m_panels.value(id)->hide();
     updateColumns();
     startuptrace::mark("EditPage: updateColumns");
+    setupPanelSwitchers();
 
     // The metadata panel follows the media pool selection (one item or batch editing).
     m_metadata->attach(m_mediaPool);
@@ -613,6 +615,117 @@ bool EditPage::findInMediaPool()
     return m_mediaPool->selectMedia(id);
 }
 
+QList<PanelId> EditPage::switchGroup(PanelId id)
+{
+    switch (id) {
+    case PanelId::MediaPool:
+    case PanelId::Effects:
+    case PanelId::EditIndex:
+        return {PanelId::MediaPool, PanelId::Effects, PanelId::EditIndex};
+    case PanelId::Inspector:
+    case PanelId::Metadata:
+        return {PanelId::Inspector, PanelId::Metadata};
+    default:
+        return {};
+    }
+}
+
+QSplitter* EditPage::columnOf(PanelId id) const
+{
+    switch (id) {
+    case PanelId::MediaPool:
+    case PanelId::Effects:
+    case PanelId::EditIndex:
+        return m_leftColumn;
+    case PanelId::Inspector:
+    case PanelId::Metadata:
+        return m_rightColumn;
+    default:
+        return nullptr;
+    }
+}
+
+QStringList EditPage::columnOrder(bool left) const
+{
+    const QSplitter* column = left ? m_leftColumn : m_rightColumn;
+    QStringList order;
+    for (int i = 0; i < column->count(); ++i)
+        for (auto it = m_panels.cbegin(); it != m_panels.cend(); ++it)
+            if (it.value() == column->widget(i))
+                order << panelIdToString(it.key());
+    return order;
+}
+
+void EditPage::setupPanelSwitchers()
+{
+    m_defaultLeftOrder = columnOrder(true);
+    m_defaultRightOrder = columnOrder(false);
+    // Every panel of a group gets the title drop-down listing the group; the checked entry is the
+    // panel itself, and a pick puts the chosen one in its place.
+    for (auto it = m_panels.cbegin(); it != m_panels.cend(); ++it) {
+        const PanelId self = it.key();
+        const QList<PanelId> group = switchGroup(self);
+        auto* frame = qobject_cast<PanelFrame*>(it.value());
+        if (group.isEmpty() || !frame)
+            continue;
+        frame->setTitleSwitcher([this, self, group](QMenu* menu) {
+            for (PanelId id : group) {
+                const auto* other = qobject_cast<const PanelFrame*>(m_panels.value(id));
+                QAction* action = menu->addAction(other ? other->title() : panelIdToString(id));
+                action->setObjectName(QStringLiteral("Switch_") + panelIdToString(id));
+                action->setCheckable(true);
+                action->setChecked(id == self);
+                connect(action, &QAction::triggered, this, [this, self, id] { switchPanel(self, id); });
+            }
+        });
+    }
+}
+
+void EditPage::applyColumnOrder(QSplitter* column, const QStringList& order)
+{
+    // The stored order first (unknown names are skipped), then whatever it did not mention.
+    QList<QWidget*> widgets;
+    for (const QString& name : order)
+        for (auto it = m_panels.cbegin(); it != m_panels.cend(); ++it)
+            if (panelIdToString(it.key()) == name && column->indexOf(it.value()) >= 0
+                && !widgets.contains(it.value()))
+                widgets << it.value();
+    for (int i = 0; i < column->count(); ++i)
+        if (!widgets.contains(column->widget(i)))
+            widgets << column->widget(i);
+    for (int i = 0; i < widgets.size(); ++i)
+        if (column->indexOf(widgets[i]) != i)
+            column->insertWidget(i, widgets[i]);
+}
+
+bool EditPage::switchPanel(PanelId from, PanelId to)
+{
+    QSplitter* column = columnOf(from);
+    if (from == to || !column || columnOf(to) != column)
+        return false;
+    QWidget* fromWidget = m_panels.value(from);
+    QWidget* toWidget = m_panels.value(to);
+    const int fromIndex = column->indexOf(fromWidget);
+    const int toIndex = column->indexOf(toWidget);
+    if (fromIndex < 0 || toIndex < 0)
+        return false;
+    // The two swap places; the slot keeps its size, so the new panel is as tall (or wide) as the
+    // old one was. Then @p to opens and @p from closes (the interface bar toggles follow).
+    const QList<int> sizes = column->sizes();
+    QList<QWidget*> widgets;
+    for (int i = 0; i < column->count(); ++i)
+        widgets << column->widget(i);
+    widgets.swapItemsAt(fromIndex, toIndex);
+    for (int i = 0; i < widgets.size(); ++i)
+        if (column->indexOf(widgets[i]) != i)
+            column->insertWidget(i, widgets[i]);
+    setPanelVisible(to, true);
+    setPanelVisible(from, false);
+    if (sizes.size() == column->count() && m_topRowLaidOut)
+        column->setSizes(sizes);
+    return true;
+}
+
 bool EditPage::leftColumnFullHeight() const
 {
     return m_leftColumn->parentWidget() == m_outer;
@@ -899,6 +1012,9 @@ void EditPage::saveLayout(QSettings& settings) const
     settings.setValue(QStringLiteral("topRow"), m_topRow->saveState());
     settings.setValue(QStringLiteral("columnsDragged"), !m_defaultWidths);
     settings.setValue(QStringLiteral("bottomRow"), m_bottomRow->saveState());
+    // Which panel sits in which slot of the two columns (title drop-downs, spec 267).
+    settings.setValue(QStringLiteral("slots/left"), columnOrder(true));
+    settings.setValue(QStringLiteral("slots/right"), columnOrder(false));
     settings.setValue(QStringLiteral("leftColumn"), m_leftColumn->saveState());
     settings.setValue(QStringLiteral("rightColumn"), m_rightColumn->saveState());
     settings.setValue(QStringLiteral("singleViewer"), isSingleViewer());
@@ -935,6 +1051,11 @@ void EditPage::restoreLayout(const QSettings& settings)
     // Column widths nobody dragged stay the proportional defaults after a restart too.
     m_defaultWidths = !(stored && version >= kLayoutVersion
         && settings.value(QStringLiteral("columnsDragged"), false).toBool());
+    // The panel order first: the stored column states belong to it.
+    if (settings.contains(QStringLiteral("slots/left")))
+        applyColumnOrder(m_leftColumn, settings.value(QStringLiteral("slots/left")).toStringList());
+    if (settings.contains(QStringLiteral("slots/right")))
+        applyColumnOrder(m_rightColumn, settings.value(QStringLiteral("slots/right")).toStringList());
     if (m_heightsRestored) {
         m_main->restoreState(settings.value(QStringLiteral("main")).toByteArray());
         m_leftColumn->restoreState(settings.value(QStringLiteral("leftColumn")).toByteArray());
@@ -977,6 +1098,8 @@ void EditPage::resetLayout()
     setKeyframesFloating(false);
     setSingleViewer(false);
     setLeftColumnFullHeight(false);
+    applyColumnOrder(m_leftColumn, m_defaultLeftOrder); // before the splitters get their sizes
+    applyColumnOrder(m_rightColumn, m_defaultRightOrder);
     Page::resetLayout(); // splitters and panels as built
     updateColumns();
     m_sourceViewerShare = 0.5;

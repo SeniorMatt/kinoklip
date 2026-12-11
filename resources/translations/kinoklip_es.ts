@@ -22098,6 +22098,18 @@ Arrastrar una desde la biblioteca de efectos al clip, o añadir una aquí.</tran
         <source>Interface font size</source>
         <translation>Tamaño de fuente de la interfaz</translation>
     </message>
+    <message>
+        <source>Compact panel headers</source>
+        <translation>Encabezados de panel compactos</translation>
+    </message>
+    <message>
+        <source>Panels with a toolbar row of their own (the Media Pool) show their title in that row instead of a row of their own, which saves height. It applies while the panel is wide enough for both, so that every control stays reachable; a narrower panel keeps two rows.</source>
+        <translation>Los paneles con una barra de herramientas propia (el Panel de medios) muestran su título en esa barra en lugar de en una fila aparte, lo que ahorra altura. Se aplica mientras el panel sea lo bastante ancho para ambos, de modo que todos los controles sigan accesibles; un panel más estrecho mantiene dos filas.</translation>
+    </message>
+    <message>
+        <source>Panels</source>
+        <translation>Paneles</translation>
+    </message>
 </context>
 <context>
     <name>kk::KeyPanel</name>
@@ -41769,6 +41781,17 @@ Los clips, marcadores y efectos se mantienen en el mismo momento y los fotograma
     <message>
         <source>Select one or more audio clips in the timeline.</source>
         <translation>Selecciona uno o más clips de audio en la línea de tiempo.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::PanelFrame</name>
+    <message>
+        <source>Switch the panel shown here</source>
+        <translation>Cambiar el panel que se muestra aquí</translation>
+    </message>
+    <message>
+        <source>Switch panel</source>
+        <translation>Cambiar de panel</translation>
     </message>
 </context>
 </TS>

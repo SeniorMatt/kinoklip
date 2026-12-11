@@ -5,12 +5,15 @@
 #include <QFrame>
 #include <QString>
 
+#include <functional>
+
 class QAction;
 class QGridLayout;
 class QHBoxLayout;
 class QLabel;
 class QSettings;
 class QLineEdit;
+class QMenu;
 class QToolButton;
 
 namespace kk {
@@ -26,6 +29,7 @@ class PanelFrame : public QFrame
 public:
     /// Creates a panel titled @p title.
     explicit PanelFrame(const QString& title, QWidget* parent = nullptr);
+    ~PanelFrame() override;
 
     /// Panel title shown in the title bar.
     [[nodiscard]] QString title() const;
@@ -85,6 +89,28 @@ public:
     /// Restores what saveSplitterSizes() wrote (missing keys keep the built sizes).
     void restoreSplitterSizes(const QSettings& settings, const QString& prefix);
 
+    /// Makes the title a drop-down (issue 40, spec 267): a click on the title or its arrow opens a
+    /// menu that @p fill builds (called each time it opens), to switch which panel is shown in
+    /// this panel's place. An empty function removes the drop-down.
+    void setTitleSwitcher(std::function<void(QMenu*)> fill);
+    [[nodiscard]] bool hasTitleSwitcher() const { return static_cast<bool>(m_switcherFill); }
+    /// Builds the title menu and shows it under the title; returns it (owned by the panel).
+    QMenu* openTitleMenu();
+    /// The small arrow next to the title, or nullptr without a switcher.
+    [[nodiscard]] QToolButton* titleSwitchButton() const { return m_switchButton; }
+
+    /// Compact panel headers (Preferences > UI Settings): panels with a toolbar row of their own
+    /// (the Media Pool's) show it in the title bar instead, so the two rows become one, as long as
+    /// the panel is wide enough for both (narrower, it keeps two rows and nothing is squeezed).
+    /// Applies to every panel at once and is remembered (unless @p remember is false: screenshots).
+    static void setCompactHeaders(bool on, bool remember = true);
+    [[nodiscard]] static bool compactHeaders();
+    /// A page look that places the tool row's widget itself calls this first: the widget goes back
+    /// to the tool row (if merged) and compact headers no longer move it.
+    void detachToolRowContent();
+    /// True while this panel shows its toolbar row merged into the title bar.
+    [[nodiscard]] bool headerMerged() const { return m_merged; }
+
     /// Draws (or removes) the accent frame that shows which panel has the focus while Vim mode
     /// is on (spec section 83). A transparent overlay: layout and painting of the panel stay.
     void setVimFocusFrame(bool on);
@@ -96,9 +122,17 @@ public:
 protected:
     void resizeEvent(QResizeEvent* event) override;
     void changeEvent(QEvent* event) override;
+    bool eventFilter(QObject* watched, QEvent* event) override;
 
 private:
     void applyTitleHeight();
+    void applyCompactHeader();
+    [[nodiscard]] bool headerFits() const;
+    QWidget* m_toolRowContent = nullptr; ///< setToolRowContent()'s widget
+    bool m_merged = false;
+    std::function<void(QMenu*)> m_switcherFill;
+    QToolButton* m_switchButton = nullptr;
+    QMenu* m_titleMenu = nullptr;
     QWidget* m_focusRing = nullptr;
     int m_titleHeightOverride = 0;
     QWidget* m_titleBar = nullptr;

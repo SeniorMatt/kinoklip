@@ -7,12 +7,16 @@
 #include "ui/common/UiFonts.h"
 #include "ui/common/StyleTokens.h"
 
+#include "core/Preferences.h"
+
 #include <QAction>
 #include <QEvent>
 #include <QGridLayout>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
+#include <QMenu>
+#include <QMouseEvent>
 #include <QPainter>
 #include <QSettings>
 #include <QSplitter>
@@ -24,13 +28,151 @@ namespace kk {
 namespace {
 constexpr int kTitleBarHeight = metrics::kPanelTitleHeight;
 constexpr int kTitleIconSize = metrics::kToolIconSize;
+
+QList<PanelFrame*>& livePanels()
+{
+    static QList<PanelFrame*> panels;
+    return panels;
+}
+/// -1 = not read from the preferences yet.
+int g_compact = -1;
 } // namespace
+
+PanelFrame::~PanelFrame()
+{
+    livePanels().removeOne(this);
+}
+
+bool PanelFrame::compactHeaders()
+{
+    if (g_compact < 0)
+        g_compact = prefs::compactPanelHeaders() ? 1 : 0;
+    return g_compact == 1;
+}
+
+void PanelFrame::setCompactHeaders(bool on, bool remember)
+{
+    g_compact = on ? 1 : 0;
+    if (remember)
+        prefs::setCompactPanelHeaders(on);
+    for (PanelFrame* panel : livePanels())
+        panel->applyCompactHeader();
+}
+
+void PanelFrame::applyCompactHeader()
+{
+    QWidget* content = m_toolRowContent;
+    if (!content || !m_toolRow)
+        return;
+    // Merged only while the toolbar's smallest size still fits next to the title and the title
+    // bar's own buttons; a narrower panel keeps its two rows so no control is squeezed out.
+    const bool want = compactHeaders() && headerFits();
+    if (want == m_merged)
+        return;
+    if (want) {
+        // A page look that already moved the toolbar into the title bar keeps its own layout.
+        if (content->parentWidget() != m_toolRow)
+            return;
+        m_toolRowLayout->removeWidget(content);
+        content->setParent(m_titleBar);
+        m_toolsLayout->insertWidget(0, content, 10);
+        content->show();
+        m_titleGrid->setColumnStretch(0, 0);
+        m_titleGrid->setColumnStretch(2, 1);
+        m_toolRow->hide();
+        m_merged = true;
+    } else {
+        m_merged = false;
+        m_toolsLayout->removeWidget(content);
+        content->setParent(m_toolRow);
+        m_toolRowLayout->insertWidget(0, content, 1);
+        content->show();
+        m_titleGrid->setColumnStretch(0, 1);
+        m_titleGrid->setColumnStretch(2, 1);
+        m_toolRow->setVisible(m_titleBar->isVisibleTo(this) && !m_toolRowHidden);
+    }
+}
+
+bool PanelFrame::headerFits() const
+{
+    const QWidget* content = m_toolRowContent;
+    if (!content)
+        return false;
+    const int spacing = m_toolsLayout->spacing();
+    int others = m_toolsLayout->sizeHint().width();
+    if (m_merged)
+        others -= content->sizeHint().width() + spacing;
+    const QMargins margins = m_titleGrid->contentsMargins();
+    const int need = margins.left() + margins.right() + 2 * m_titleGrid->horizontalSpacing()
+        + m_leadingLayout->sizeHint().width() + others + content->minimumSizeHint().width();
+    return width() >= need;
+}
+
+void PanelFrame::detachToolRowContent()
+{
+    if (m_merged) {
+        const int compact = g_compact;
+        g_compact = 0;
+        applyCompactHeader();
+        g_compact = compact;
+    }
+    m_toolRowContent = nullptr;
+}
+
+void PanelFrame::setTitleSwitcher(std::function<void(QMenu*)> fill)
+{
+    m_switcherFill = std::move(fill);
+    if (m_switcherFill && !m_switchButton) {
+        m_switchButton = new QToolButton(m_titleBar);
+        m_switchButton->setObjectName(QStringLiteral("PanelTitleSwitch"));
+        m_switchButton->setArrowType(Qt::DownArrow);
+        m_switchButton->setAutoRaise(true);
+        m_switchButton->setFocusPolicy(Qt::NoFocus);
+        m_switchButton->setFixedSize(16, 16);
+        m_switchButton->setToolTip(tr("Switch the panel shown here"));
+        m_switchButton->setAccessibleName(tr("Switch panel"));
+        connect(m_switchButton, &QToolButton::clicked, this, [this] { openTitleMenu(); });
+        const int titleIndex = m_leadingLayout->indexOf(m_titleLabel);
+        m_leadingLayout->insertWidget(titleIndex >= 0 ? titleIndex + 1 : m_leadingLayout->count() - 1,
+            m_switchButton);
+        m_titleLabel->installEventFilter(this);
+    }
+    if (m_switchButton)
+        m_switchButton->setVisible(bool(m_switcherFill));
+    m_titleLabel->setCursor(m_switcherFill ? Qt::PointingHandCursor : Qt::ArrowCursor);
+    m_titleLabel->setToolTip(m_switcherFill ? tr("Switch the panel shown here") : QString());
+}
+
+QMenu* PanelFrame::openTitleMenu()
+{
+    if (!m_switcherFill)
+        return nullptr;
+    if (!m_titleMenu) {
+        m_titleMenu = new QMenu(this);
+        m_titleMenu->setObjectName(QStringLiteral("PanelTitleMenu"));
+    }
+    m_titleMenu->clear();
+    m_switcherFill(m_titleMenu);
+    m_titleMenu->popup(m_titleLabel->mapToGlobal(QPoint(0, m_titleLabel->height())));
+    return m_titleMenu;
+}
+
+bool PanelFrame::eventFilter(QObject* watched, QEvent* event)
+{
+    if (watched == m_titleLabel && event->type() == QEvent::MouseButtonPress && m_switcherFill
+        && static_cast<QMouseEvent*>(event)->button() == Qt::LeftButton) {
+        openTitleMenu();
+        return true;
+    }
+    return QFrame::eventFilter(watched, event);
+}
 
 PanelFrame::PanelFrame(const QString& title, QWidget* parent)
     : QFrame(parent)
 {
     setObjectName(QStringLiteral("PanelFrame"));
     setAutoFillBackground(true); // the palette's window colour (was a style sheet rule)
+    livePanels().append(this);
 
     m_titleBar = new ChromeBar(ChromeBar::Fill::PanelTitle, ChromeBar::BottomLine, this);
     m_titleBar->setObjectName(QStringLiteral("PanelTitleBar"));
@@ -207,6 +349,8 @@ void PanelFrame::setVimFocusFrame(bool on)
 void PanelFrame::resizeEvent(QResizeEvent* event)
 {
     QFrame::resizeEvent(event);
+    if (m_toolRowContent && compactHeaders())
+        applyCompactHeader();
     if (m_focusRing && m_focusRing->isVisible()) {
         m_focusRing->setGeometry(rect());
         m_focusRing->raise();
@@ -217,14 +361,14 @@ void PanelFrame::setTitleBarVisible(bool visible)
 {
     m_titleBar->setVisible(visible);
     if (m_toolRow)
-        m_toolRow->setVisible(visible && !m_toolRowHidden);
+        m_toolRow->setVisible(visible && !m_toolRowHidden && !m_merged);
 }
 
 void PanelFrame::setToolRowVisible(bool visible)
 {
     m_toolRowHidden = !visible;
     if (m_toolRow)
-        m_toolRow->setVisible(visible && m_titleBar->isVisibleTo(this));
+        m_toolRow->setVisible(visible && m_titleBar->isVisibleTo(this) && !m_merged);
 }
 
 void PanelFrame::setToolRowContent(QWidget* widget)
@@ -236,6 +380,8 @@ void PanelFrame::setToolRowContent(QWidget* widget)
     m_toolRowLayout->insertWidget(0, widget, 1);
     // The trailing stretch of addToolRowWidget() would take half of the row.
     delete m_toolRowLayout->takeAt(m_toolRowLayout->count() - 1);
+    m_toolRowContent = widget;
+    applyCompactHeader();
 }
 
 void PanelFrame::addToolRowWidget(QWidget* widget, bool right)
@@ -249,7 +395,7 @@ void PanelFrame::addToolRowWidget(QWidget* widget, bool right)
         m_toolRowLayout->setSpacing(metrics::kSpaceS);
         m_toolRowLayout->addStretch(1);
         static_cast<QVBoxLayout*>(layout())->insertWidget(0, m_toolRow);
-        m_toolRow->setVisible(m_titleBar->isVisibleTo(this) && !m_toolRowHidden);
+        m_toolRow->setVisible(m_titleBar->isVisibleTo(this) && !m_toolRowHidden && !m_merged);
     }
     widget->setParent(m_toolRow);
     // Left widgets go before the stretch, right widgets after it.
