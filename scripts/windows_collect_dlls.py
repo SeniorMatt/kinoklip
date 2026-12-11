@@ -75,7 +75,10 @@ def main():
     for root in roots(bin_dir):
         _, missing = ntldd(root, clean)
         for m in missing:
-            if not m.lower().startswith(SYSTEM_OK):
+            # ntldd also lists odd Windows delay-load names (AzureAttest*.dll, wtdccm.dll) for every Qt DLL;
+            # an MSYS2 DLL is "lib*", "Qt6*" or lives in the prefix.
+            real = m.lower().startswith(("lib", "qt6")) or os.path.exists(os.path.join(prefix, "bin", m))
+            if real and not m.lower().startswith(SYSTEM_OK):
                 bad.setdefault(m, []).append(os.path.basename(root))
     for m, who in sorted(bad.items()):
         print(f"MISSING {m} (needed by {', '.join(sorted(set(who))[:4])})")

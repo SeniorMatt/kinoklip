@@ -67,7 +67,7 @@ jobs:
       - name: Optional packages and versions
         run: |
           # not every package exists for every MSYS2 snapshot: take what is there
-          for p in qt6-multimedia-ffmpeg qt6-5compat qt6-shadertools onnxruntime lilv lv2 python-pillow; do
+          for p in qt6-multimedia-ffmpeg lilv lv2; do
             pacman -S --noconfirm --needed mingw-w64-ucrt-x86_64-$p 2>&1 | tail -1 || echo "no package $p"
           done
           gcc --version | head -1; cmake --version | head -1; qmake6 --version || true
@@ -89,7 +89,7 @@ jobs:
       - name: Configure
         run: |
           cmake -S . -B "$KK_BUILD_DIR" -G Ninja -DCMAKE_BUILD_TYPE=Release \
-            -DKK_USE_KF6=OFF -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
+            -DKK_USE_KF6=OFF -DKK_WITH_ONNXRUNTIME=OFF -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
 
       - name: Build
         run: |
@@ -105,9 +105,11 @@ jobs:
           key: ccache-windows-${{ github.sha }}
 
       - name: Package
+        if: ${{ !cancelled() }}
         run: scripts/package_windows.sh "$GITHUB_WORKSPACE/$KK_BUILD_DIR" "$GITHUB_WORKSPACE/dist/windows"
 
       - name: Smoke test (the packaged program, from the plain Windows shell)
+        if: ${{ !cancelled() }}
         shell: pwsh
         run: |
           $exe = "dist\windows\Kinoklip-windows-x86_64\bin\kinoklip.exe"
@@ -115,7 +117,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "kinoklip --version failed: $LASTEXITCODE" }
 
       - name: Tests
-        if: ${{ inputs.tests != 'none' }}
+        if: ${{ !cancelled() && inputs.tests != 'none' }}
         env:
           QT_QPA_PLATFORM: offscreen
         run: |
@@ -127,6 +129,7 @@ jobs:
           ctest --test-dir "$KK_BUILD_DIR" -L quick -j2 --output-on-failure --timeout 300 || echo "TESTS_FAILED=1" >> "$GITHUB_ENV"
 
       - name: Screenshot of the Edit page (llvmpipe)
+        if: ${{ !cancelled() }}
         continue-on-error: true
         shell: pwsh
         env:
