@@ -10,6 +10,12 @@
 #ifdef __GLIBC__
 #include <malloc.h>
 #endif
+#ifdef Q_OS_WIN
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#endif
 
 namespace kk::membudget {
 
@@ -44,9 +50,16 @@ int64_t totalRamBytes()
 {
     static const int64_t total = [] {
         int64_t ram = 0;
+#ifdef Q_OS_WIN
+        MEMORYSTATUSEX status {};
+        status.dwLength = sizeof(status);
+        if (GlobalMemoryStatusEx(&status))
+            ram = int64_t(status.ullTotalPhys);
+#else
         QFile f(QStringLiteral("/proc/meminfo"));
         if (f.open(QIODevice::ReadOnly))
             ram = std::max<int64_t>(0, totalFromMeminfo(f.readAll()));
+#endif
         if (const int64_t cg = cgroupLimit(); cg > 0 && (ram == 0 || cg < ram))
             ram = cg;
         return ram;

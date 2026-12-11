@@ -9,6 +9,12 @@
 #include <chrono>
 #include <signal.h>
 #include <thread>
+#ifdef Q_OS_WIN
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#endif
 
 namespace kk::memguard {
 
@@ -27,10 +33,16 @@ int64_t availableBytesFromMeminfo(const QByteArray& meminfo)
 
 int64_t availableBytes()
 {
+#ifdef Q_OS_WIN
+    MEMORYSTATUSEX status {};
+    status.dwLength = sizeof(status);
+    return GlobalMemoryStatusEx(&status) ? int64_t(status.ullAvailPhys) : -1;
+#else
     QFile file(QStringLiteral("/proc/meminfo"));
     if (!file.open(QIODevice::ReadOnly))
         return -1;
     return availableBytesFromMeminfo(file.readAll());
+#endif
 }
 
 bool shouldPause(int64_t available, bool paused)
