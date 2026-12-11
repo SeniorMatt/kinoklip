@@ -12,6 +12,7 @@
 
 class QButtonGroup;
 class QCheckBox;
+class QAction;
 class QComboBox;
 class QDoubleSpinBox;
 class QFormLayout;
@@ -75,6 +76,10 @@ public:
     void applyPreset(const QString& id);
     /// Id of the preset last applied (empty after a manual change).
     [[nodiscard]] QString currentPresetId() const { return m_presetId; }
+    /// Classic look: the presets as Resolve's tile row (true) or a labelled drop-down (false,
+    /// the default; QSettings "deliver/presetStyle" = "dropdown" / "tiles", #63).
+    [[nodiscard]] bool presetsAsTiles() const;
+    void setPresetsAsTiles(bool tiles);
 
     /// Detected hardware encoders: annotates the Encoder combo ("not available" entries).
     void setHardwareStatus(const QList<HwEncoderStatus>& status);
@@ -116,6 +121,7 @@ private:
     void buildClassicPresetRow(QVBoxLayout* layout);
     void buildResolvePresetBand(QVBoxLayout* layout);
     void rebuildPresetRow();
+    void setCurrentPreset(const QString& id); ///< the tile row and the drop-down follow
     void setPresetName(const QString& name);
     void updateSizeEstimate();
     void refresh(); ///< settings() → normalise → setSettings()
@@ -139,6 +145,12 @@ private:
     bool m_hwTesting = false;
 
     RenderPresetRow* m_presetRow = nullptr;
+    QWidget* m_presetStyleBox = nullptr;
+    QWidget* m_presetComboBox = nullptr; ///< "Preset:" label and combo (classic, drop-down style)
+    QComboBox* m_presetCombo = nullptr;
+    QMenu* m_styleMenu = nullptr;
+    QAction* m_styleTiles = nullptr;
+    QAction* m_styleDropDown = nullptr;
     QLabel* m_presetName = nullptr;
     QLineEdit* m_fileName = nullptr;
     QLineEdit* m_location = nullptr;

@@ -15266,6 +15266,14 @@ Thank you for watching</source>
         <source>Transitions</source>
         <translation>转场</translation>
     </message>
+    <message>
+        <source>Overlap transitions (ripple following clips)</source>
+        <translation>重叠转场（后续片段随之移动）</translation>
+    </message>
+    <message>
+        <source>On: the length of a transition is an overlap of the two clips. Making it longer pulls the second clip and everything after it to the left, making it shorter pushes them to the right, while you drag the edge or change the duration in the Inspector. Off: the length changes only the transition, as in DaVinci Resolve.</source>
+        <translation>开启：转场长度即两个片段的重叠。拖动边缘或在检查器中修改时长时，加长会把第二个片段及其后所有内容向左拉，缩短则向右推。关闭：长度只改变转场本身，与 DaVinci Resolve 相同。</translation>
+    </message>
 </context>
 <context>
     <name>kk::EdlExport</name>
@@ -34393,6 +34401,26 @@ The timelines that use the project settings are converted: clips, markers and ef
     <message>
         <source>Audio Only</source>
         <translation>仅音频</translation>
+    </message>
+    <message>
+        <source>Preset:</source>
+        <translation>预设：</translation>
+    </message>
+    <message>
+        <source>Choose a render preset. Right-click to show the presets as tiles.</source>
+        <translation>选择渲染预设。右键可将预设显示为平铺。</translation>
+    </message>
+    <message>
+        <source>Render Presets As</source>
+        <translation>预设显示方式</translation>
+    </message>
+    <message>
+        <source>Drop-down</source>
+        <translation>下拉列表</translation>
+    </message>
+    <message>
+        <source>Tiles</source>
+        <translation>平铺</translation>
     </message>
 </context>
 <context>

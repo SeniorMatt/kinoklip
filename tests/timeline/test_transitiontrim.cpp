@@ -37,6 +37,7 @@ void resetPrefs()
     QSettings s;
     s.remove(QStringLiteral("edit/transitionFreezeFrames"));
     s.remove(QStringLiteral("edit/transitionTrimAsk"));
+    s.remove(QStringLiteral("edit/overlapTransitions"));
 }
 
 TransitionData dissolve(int64_t frames, TransitionAlignment alignment = TransitionAlignment::Centre)
@@ -52,7 +53,13 @@ class TestTransitionTrim : public QObject
 {
     Q_OBJECT
 private slots:
-    void init() { resetPrefs(); }
+    // Most tests here are about the question itself, so they switch it on (it is off by default
+    // since 1.16.9, spec 273.1).
+    void init()
+    {
+        resetPrefs();
+        QSettings().setValue(QStringLiteral("edit/transitionTrimAsk"), true);
+    }
     void cleanup() { resetPrefs(); }
 
     // No handles: both clips lose half of the transition each and the timeline gets shorter by
@@ -220,13 +227,98 @@ private slots:
         auto* ask = page->findChild<QCheckBox*>(QStringLiteral("TransitionTrimAsk"));
         QVERIFY(freeze && notice && ask);
         QVERIFY(notice->isHidden());
-        QVERIFY(ask->isChecked()); // asks by default
+        QVERIFY(ask->isChecked()); // as set by init()
         freeze->setChecked(true);
         QVERIFY(!notice->isHidden());
         ask->setChecked(false);
         page->apply();
         QVERIFY(EditBehaviour::fromSettings().transitionFreezeFrames);
         QVERIFY(!EditBehaviour::askBeforeTrimmingForTransition());
+    }
+
+    // Spec 273.1: untouched settings do not ask; the clips are trimmed at once.
+    void defaultIsNoDialog()
+    {
+        QSettings().remove(QStringLiteral("edit/transitionTrimAsk"));
+        QVERIFY(!EditBehaviour::askBeforeTrimmingForTransition());
+        Ctl t;
+        t.put(kV1, bareClip(0, 40));
+        const quint64 b = t.put(kV1, bareClip(40, 40));
+        int asked = 0;
+        t.c.setHandlePrompt([&] {
+            ++asked;
+            return HandleChoice::Cancel;
+        });
+        QVERIFY(effectactions::applyTransition(
+            t.f.project, b, QStringLiteral("cross_dissolve"), true, 10));
+        QCOMPARE(asked, 0);
+        QCOMPARE(layout(t.f.view(), kV1), QStringLiteral("0:35 35:35"));
+        // The question stays available as a preference.
+        QSettings().setValue(QStringLiteral("edit/transitionTrimAsk"), true);
+        QVERIFY(EditBehaviour::askBeforeTrimmingForTransition());
+    }
+
+    // Spec 273.2: overlap transitions. Longer pulls the later clips left by exactly the change,
+    // shorter pushes them back; linked audio stays in step; one undo step restores it all.
+    void overlapModeRipplesLaterClips()
+    {
+        QSettings().setValue(QStringLiteral("edit/overlapTransitions"), true);
+        Ctl t;
+        const quint64 va = t.put(kV1, bareClip(0, 40));
+        const quint64 vb = t.put(kV1, bareClip(40, 40));
+        t.put(kV1, bareClip(80, 40));
+        const quint64 aa = t.put(kA1, bareClip(0, 40));
+        const quint64 ab = t.put(kA1, bareClip(40, 40));
+        t.put(kA1, bareClip(80, 40));
+        t.link({va, aa});
+        t.link({vb, ab});
+        QVERIFY(ops::placeTransition(t.f.data(), vb, true, dissolve(10), false));
+        QCOMPARE(layout(t.f.view(), kV1), QStringLiteral("0:40 40:40 80:40"));
+        const int before = t.undoCount();
+        QVERIFY(t.c.setTransitionDuration(vb, true, 20)); // +10
+        QCOMPARE(ops::clipById(t.f.view(), vb)->transitionIn->duration, int64_t(20));
+        QCOMPARE(layout(t.f.view(), kV1), QStringLiteral("0:35 35:35 70:40"));
+        QCOMPARE(layout(t.f.view(), kA1), QStringLiteral("0:35 35:35 70:40"));
+        QCOMPARE(t.undoCount(), before + 1);
+        QVERIFY(t.c.setTransitionDuration(vb, true, 14)); // -6
+        QCOMPARE(layout(t.f.view(), kV1), QStringLiteral("0:38 38:38 76:40"));
+        QCOMPARE(layout(t.f.view(), kA1), QStringLiteral("0:38 38:38 76:40"));
+        t.f.project.undoStack()->undo();
+        QCOMPARE(layout(t.f.view(), kV1), QStringLiteral("0:35 35:35 70:40"));
+        t.f.project.undoStack()->undo();
+        QCOMPARE(layout(t.f.view(), kV1), QStringLiteral("0:40 40:40 80:40"));
+        QCOMPARE(layout(t.f.view(), kA1), QStringLiteral("0:40 40:40 80:40"));
+        QCOMPARE(ops::clipById(t.f.view(), vb)->transitionIn->duration, int64_t(10));
+        QCOMPARE(ops::clipById(t.f.view(), vb)->sourceInUs, int64_t(0));
+    }
+
+    // Spec 273.2: with the option off (Resolve) the length moves no clip.
+    void overlapOffLeavesTheTrackAlone()
+    {
+        Ctl t;
+        t.put(kV1, bareClip(0, 40));
+        const quint64 vb = t.put(kV1, bareClip(40, 40));
+        t.put(kV1, bareClip(80, 40));
+        QVERIFY(ops::placeTransition(t.f.data(), vb, true, dissolve(10), false));
+        QVERIFY(t.c.setTransitionDuration(vb, true, 20));
+        QCOMPARE(ops::clipById(t.f.view(), vb)->transitionIn->duration, int64_t(20));
+        QCOMPARE(layout(t.f.view(), kV1), QStringLiteral("0:40 40:40 80:40"));
+    }
+
+    // Spec 273.2: the alignment decides which clip gives the frames; the total change is the same.
+    void overlapFollowsTheAlignment()
+    {
+        for (const TransitionAlignment a :
+            {TransitionAlignment::StartOnCut, TransitionAlignment::EndOnCut}) {
+            Ctl t;
+            t.put(kV1, bareClip(0, 40));
+            const quint64 vb = t.put(kV1, bareClip(40, 40));
+            const quint64 vc = t.put(kV1, bareClip(80, 40));
+            QVERIFY(ops::placeTransition(t.f.data(), vb, true, dissolve(10, a), false));
+            QCOMPARE(ops::setTransitionDurationOverlap(t.f.data(), vb, true, 16, true), int64_t(16));
+            QCOMPARE(ops::clipById(t.f.view(), vc)->start, int64_t(74));
+            QCOMPARE(ops::clipById(t.f.view(), vb)->transitionIn->duration, int64_t(16));
+        }
     }
 
     // Linked audio follows the trims like any ripple trim.

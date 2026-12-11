@@ -15279,6 +15279,14 @@ Gracias por ver</translation>
         <source>Transitions</source>
         <translation>Transiciones</translation>
     </message>
+    <message>
+        <source>Overlap transitions (ripple following clips)</source>
+        <translation>Superponer transiciones (desplazar los clips siguientes)</translation>
+    </message>
+    <message>
+        <source>On: the length of a transition is an overlap of the two clips. Making it longer pulls the second clip and everything after it to the left, making it shorter pushes them to the right, while you drag the edge or change the duration in the Inspector. Off: the length changes only the transition, as in DaVinci Resolve.</source>
+        <translation>Activado: la duración de una transición es un solapamiento de los dos clips. Alargarla tira del segundo clip y de todo lo que sigue hacia la izquierda, acortarla los empuja hacia la derecha, al arrastrar el borde o al cambiar la duración en el Inspector. Desactivado: la duración solo cambia la transición, como en DaVinci Resolve.</translation>
+    </message>
 </context>
 <context>
     <name>kk::EdlExport</name>
@@ -34416,6 +34424,26 @@ Las líneas de tiempo que usan los ajustes del proyecto se convierten: los clips
     <message>
         <source>Audio Only</source>
         <translation>Solo audio</translation>
+    </message>
+    <message>
+        <source>Preset:</source>
+        <translation>Preajuste:</translation>
+    </message>
+    <message>
+        <source>Choose a render preset. Right-click to show the presets as tiles.</source>
+        <translation>Elige un preajuste de renderizado. Clic derecho para mostrarlos como mosaicos.</translation>
+    </message>
+    <message>
+        <source>Render Presets As</source>
+        <translation>Mostrar preajustes como</translation>
+    </message>
+    <message>
+        <source>Drop-down</source>
+        <translation>Lista desplegable</translation>
+    </message>
+    <message>
+        <source>Tiles</source>
+        <translation>Mosaicos</translation>
     </message>
 </context>
 <context>

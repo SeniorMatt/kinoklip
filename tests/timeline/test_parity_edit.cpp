@@ -578,6 +578,7 @@ private slots:
 
     void spec13_7_insufficientHandlesPrompt()
     {
+        QSettings().setValue(QStringLiteral("edit/transitionTrimAsk"), true); // off by default (273.1)
         Ctl t;
         // a shows the last 40 frames of its 200-frame source: no tail handle.
         const quint64 a = t.put(kV1, mediaClip(0, 40, 160));

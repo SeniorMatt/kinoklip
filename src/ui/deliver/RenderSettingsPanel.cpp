@@ -20,6 +20,7 @@
 #include <QAbstractSpinBox>
 #include <QApplication>
 #include <QAction>
+#include <QActionGroup>
 #include <QButtonGroup>
 #include <QCheckBox>
 #include <QComboBox>
@@ -299,16 +300,61 @@ int RenderSettingsPanel::qualityValue(const QString& codecId, QualityLevel level
 
 void RenderSettingsPanel::buildClassicPresetRow(QVBoxLayout* layout)
 {
-    // Resolve: tiles across the top, the preset name under them.
+    // Either a labelled drop-down (the default, #63) or Resolve's tiles across the top; the
+    // preference "deliver/presetStyle" and the right-click menu choose.
     m_presetRow = new RenderPresetRow;
     connect(m_presetRow, &RenderPresetRow::presetClicked, this, &RenderSettingsPanel::applyPreset);
     auto* presetBox = new QWidget;
     presetBox->setObjectName(QStringLiteral("RenderPresetBox"));
+    m_presetStyleBox = presetBox;
     auto* presetLayout = new QVBoxLayout(presetBox);
     presetLayout->setContentsMargins(
         metrics::kSpaceS, metrics::kSpaceS, metrics::kSpaceS, metrics::kSpaceS);
     presetLayout->setSpacing(metrics::kSpaceS);
+
+    m_presetComboBox = new QWidget;
+    m_presetComboBox->setObjectName(QStringLiteral("RenderPresetComboBox"));
+    auto* comboLayout = new QHBoxLayout(m_presetComboBox);
+    comboLayout->setContentsMargins(0, 0, 0, 0);
+    auto* comboLabel = new QLabel(tr("Preset:"));
+    m_presetCombo = new QComboBox;
+    m_presetCombo->setObjectName(QStringLiteral("RenderPresetCombo"));
+    m_presetCombo->setModel(new QStandardItemModel(m_presetCombo));
+    m_presetCombo->setPlaceholderText(tr("Custom Export"));
+    m_presetCombo->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    m_presetCombo->setMinimumContentsLength(12);
+    m_presetCombo->setToolTip(tr("Choose a render preset. Right-click to show the presets as tiles."));
+    comboLabel->setBuddy(m_presetCombo);
+    comboLayout->addWidget(comboLabel);
+    comboLayout->addWidget(m_presetCombo, 1);
+    connect(m_presetCombo, &QComboBox::activated, this, [this](int index) {
+        const QString id = m_presetCombo->itemData(index).toString();
+        if (!id.isEmpty())
+            applyPreset(id);
+    });
+    presetLayout->addWidget(m_presetComboBox);
     presetLayout->addWidget(m_presetRow);
+
+    // Right-click on the preset area: Render Presets As > Tiles / Drop-down.
+    m_styleMenu = new QMenu(this);
+    m_styleMenu->setObjectName(QStringLiteral("RenderPresetStyleMenu"));
+    auto* group = new QActionGroup(m_styleMenu);
+    m_styleDropDown = m_styleMenu->addAction(tr("Drop-down"));
+    m_styleTiles = m_styleMenu->addAction(tr("Tiles"));
+    for (QAction* a : {m_styleDropDown, m_styleTiles}) {
+        a->setCheckable(true);
+        group->addAction(a);
+    }
+    m_styleDropDown->setObjectName(QStringLiteral("RenderPresetsAsDropDown"));
+    m_styleTiles->setObjectName(QStringLiteral("RenderPresetsAsTiles"));
+    connect(m_styleDropDown, &QAction::triggered, this, [this] { setPresetsAsTiles(false); });
+    connect(m_styleTiles, &QAction::triggered, this, [this] { setPresetsAsTiles(true); });
+    for (QWidget* w : {presetBox, static_cast<QWidget*>(m_presetCombo)}) {
+        w->setContextMenuPolicy(Qt::CustomContextMenu);
+        connect(w, &QWidget::customContextMenuRequested, this,
+            [this, w](const QPoint& pos) { m_styleMenu->popup(w->mapToGlobal(pos)); });
+    }
+    setPresetsAsTiles(presetsAsTiles());
     layout->addWidget(presetBox);
 }
 
@@ -390,6 +436,15 @@ RenderSettingsPanel::RenderSettingsPanel(AppContext& ctx, ExportPresets* presets
     presetMenuButton->setAutoRaise(true);
     presetMenuButton->setFocusPolicy(Qt::NoFocus);
     auto* menu = new QMenu(presetMenuButton);
+    if (m_styleMenu) {
+        auto* asMenu = menu->addMenu(tr("Render Presets As"));
+        asMenu->setObjectName(QStringLiteral("RenderPresetStyleSubMenu"));
+        connect(asMenu, &QMenu::aboutToShow, this, [this, asMenu] {
+            asMenu->clear();
+            asMenu->addAction(m_styleDropDown);
+            asMenu->addAction(m_styleTiles);
+        });
+    }
     auto* listMenu = menu->addMenu(tr("Presets"));
     listMenu->setObjectName(QStringLiteral("RenderPresetListMenu"));
     connect(listMenu, &QMenu::aboutToShow, this, [this, listMenu] { m_presetRow->populateMenu(listMenu); });
@@ -522,7 +577,7 @@ RenderSettingsPanel::RenderSettingsPanel(AppContext& ctx, ExportPresets* presets
     start.video.height = 0;
     setSettings(start);
     m_presetId.clear();
-    m_presetRow->setCurrent(QString());
+    setCurrentPreset(QString());
     setPresetName(tr("Custom Export"));
 }
 
@@ -1095,12 +1150,30 @@ void RenderSettingsPanel::updateFileName()
 void RenderSettingsPanel::rebuildPresetRow()
 {
     m_presetRow->clear();
+    if (m_presetCombo)
+        m_presetCombo->clear();
+    QString comboGroup;
     if (m_presetMenu)
         m_presetMenu->clear();
     QString category;
     for (const ExportPreset& p : m_presets->all()) {
         m_presetRow->addPreset(p.id, p.name, icon(categoryIcon(p.category)), p.description,
             categoryTitle(p.category));
+        if (m_presetCombo) {
+            // The classic drop-down: a heading per group (not selectable), then its presets.
+            auto* model = qobject_cast<QStandardItemModel*>(m_presetCombo->model());
+            if (model && p.category != comboGroup) {
+                comboGroup = p.category;
+                auto* heading = new QStandardItem(categoryTitle(p.category));
+                heading->setFlags(Qt::NoItemFlags);
+                QFont bold = heading->font();
+                bold.setBold(true);
+                heading->setFont(bold);
+                model->appendRow(heading);
+            }
+            m_presetCombo->addItem(icon(categoryIcon(p.category)), p.name, p.id);
+            m_presetCombo->setItemData(m_presetCombo->count() - 1, p.description, Qt::ToolTipRole);
+        }
         if (!m_presetMenu)
             continue;
         if (p.category != category && !category.isEmpty())
@@ -1110,7 +1183,36 @@ void RenderSettingsPanel::rebuildPresetRow()
         action->setToolTip(p.description);
         connect(action, &QAction::triggered, this, [this, id = p.id] { applyPreset(id); });
     }
-    m_presetRow->setCurrent(m_presetId);
+    setCurrentPreset(m_presetId);
+}
+
+void RenderSettingsPanel::setCurrentPreset(const QString& id)
+{
+    m_presetRow->setCurrent(id);
+    if (!m_presetCombo)
+        return;
+    const int index = id.isEmpty() ? -1 : m_presetCombo->findData(id);
+    m_presetCombo->setCurrentIndex(index); // -1 shows the placeholder "Custom Export"
+}
+
+bool RenderSettingsPanel::presetsAsTiles() const
+{
+    return QSettings().value(QStringLiteral("deliver/presetStyle")).toString()
+        == QLatin1String("tiles");
+}
+
+void RenderSettingsPanel::setPresetsAsTiles(bool tiles)
+{
+    QSettings().setValue(
+        QStringLiteral("deliver/presetStyle"), tiles ? QStringLiteral("tiles") : QStringLiteral("dropdown"));
+    if (m_presetStyleBox) {
+        m_presetRow->setVisible(tiles);
+        m_presetComboBox->setVisible(!tiles);
+    }
+    if (m_styleTiles)
+        m_styleTiles->setChecked(tiles);
+    if (m_styleDropDown)
+        m_styleDropDown->setChecked(!tiles);
 }
 
 void RenderSettingsPanel::setPresetName(const QString& name)
@@ -1416,7 +1518,7 @@ void RenderSettingsPanel::refresh()
     if (m_updating)
         return;
     m_presetId.clear(); // a manual change: no preset matches any more
-    m_presetRow->setCurrent(QString());
+    setCurrentPreset(QString());
     setPresetName(tr("Custom Export"));
     ExportSettings next = settings();
     // Colour space and gamma stay consistent: choosing Rec.709 while the gamma is PQ / HLG goes
@@ -1611,7 +1713,7 @@ void RenderSettingsPanel::applyPreset(const QString& id)
         return;
     setSettings(s);
     m_presetId = id;
-    m_presetRow->setCurrent(id);
+    setCurrentPreset(id);
     const ExportPreset* preset = m_presets->find(id);
     setPresetName(preset ? preset->name : QString());
     Q_EMIT settingsChanged();

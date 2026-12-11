@@ -15279,6 +15279,14 @@ Danke fürs Zuschauen</translation>
         <source>Transitions</source>
         <translation>Übergänge</translation>
     </message>
+    <message>
+        <source>Overlap transitions (ripple following clips)</source>
+        <translation>Überblendungen überlappen (folgende Clips verschieben)</translation>
+    </message>
+    <message>
+        <source>On: the length of a transition is an overlap of the two clips. Making it longer pulls the second clip and everything after it to the left, making it shorter pushes them to the right, while you drag the edge or change the duration in the Inspector. Off: the length changes only the transition, as in DaVinci Resolve.</source>
+        <translation>An: Die Länge eines Übergangs ist die Überlappung der beiden Clips. Ein längerer Übergang zieht den zweiten Clip und alles danach nach links, ein kürzerer schiebt sie nach rechts, beim Ziehen der Kante und beim Ändern der Dauer im Inspektor. Aus: Die Länge ändert nur den Übergang, wie in DaVinci Resolve.</translation>
+    </message>
 </context>
 <context>
     <name>kk::EdlExport</name>
@@ -34416,6 +34424,26 @@ Die Timelines, die die Projekteinstellungen verwenden, werden umgerechnet: Clips
     <message>
         <source>Audio Only</source>
         <translation>Nur Audio</translation>
+    </message>
+    <message>
+        <source>Preset:</source>
+        <translation>Preset:</translation>
+    </message>
+    <message>
+        <source>Choose a render preset. Right-click to show the presets as tiles.</source>
+        <translation>Ein Render-Preset wählen. Rechtsklick zeigt die Presets als Kacheln.</translation>
+    </message>
+    <message>
+        <source>Render Presets As</source>
+        <translation>Render-Presets als</translation>
+    </message>
+    <message>
+        <source>Drop-down</source>
+        <translation>Dropdown</translation>
+    </message>
+    <message>
+        <source>Tiles</source>
+        <translation>Kacheln</translation>
     </message>
 </context>
 <context>

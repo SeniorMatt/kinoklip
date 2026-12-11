@@ -111,8 +111,13 @@ struct EditBehaviour
     /// side without media holds its edge frame; off, the track below shows.
     [[nodiscard]] static bool transitionFreezeFramesLive() { return !limitTransitionsByHandles(); }
 
+    /// Overlap transitions (QSettings "edit/overlapTransitions", default off; #45, spec 273): the
+    /// length of a transition is an overlap of the two clips, so changing it ripples the clips
+    /// that follow. Off is Resolve's behaviour (the length does not move any clip).
+    [[nodiscard]] static bool overlapTransitions();
+
     /// Whether the "Insufficient handles" question is asked (QSettings "edit/transitionTrimAsk",
-    /// default on; "Don't ask again" in the dialog turns it off and the clips are then trimmed).
+    /// default off since 1.16.9 (spec 273), the clips are then trimmed without asking; "Don't ask again" in the dialog turns it off and the clips are then trimmed).
     [[nodiscard]] static bool askBeforeTrimmingForTransition();
 
     /// Sync Lock of tracks added from now on (QSettings "edit/syncLockNewTracks", default on;

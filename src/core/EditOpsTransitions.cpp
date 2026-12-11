@@ -161,6 +161,54 @@ int64_t setTransitionDuration(TimelineData& data, quint64 clipId, bool head, int
     return slot->duration;
 }
 
+int64_t setTransitionDurationOverlap(
+    TimelineData& data, quint64 clipId, bool head, int64_t frames, bool linked)
+{
+    const EdgeClips e = edgeClips(data, clipId, head);
+    if (!e.clip || !e.outgoing || !e.incoming)
+        return setTransitionDuration(data, clipId, head, frames); // a fade: nothing to ripple
+    const std::optional<TransitionData>& slot = head ? e.clip->transitionIn : e.clip->transitionOut;
+    if (!slot || e.track->locked)
+        return 0;
+    const int64_t current = std::max<int64_t>(1, slot->duration);
+    const TransitionAlignment alignment = slot->alignment;
+    const int64_t outId = e.outgoing->id;
+    const int64_t inId = e.incoming->id;
+    const int64_t outLen = e.outgoing->duration;
+    const int64_t inLen = e.incoming->duration;
+    const int64_t tailRoom = maxTailExtension(*e.outgoing, data.fps);
+    const int64_t headRoom = maxHeadExtension(*e.incoming, data.fps);
+    const int64_t limit
+        = std::max<int64_t>(1, maxTransitionDuration(data, clipId, head, alignment, false));
+    // The overlap is the media both clips give to the window: its frames after the cut come
+    // off the outgoing tail, those before the cut off the incoming head, so a longer
+    // transition shortens the clips and the track closes up by the difference.
+    const auto feasible = [&](int64_t d) {
+        const int64_t before = beforeCut(d, alignment);
+        const int64_t after = d - before;
+        const int64_t da = after - (current - beforeCut(current, alignment));
+        const int64_t db = before - beforeCut(current, alignment);
+        return outLen - da >= std::max<int64_t>(1, before)
+            && inLen - db >= std::max<int64_t>(1, after) && -da <= tailRoom && -db <= headRoom;
+    };
+    int64_t target = std::clamp<int64_t>(frames, 1, limit);
+    const int64_t step = target > current ? -1 : 1;
+    while (target != current && !feasible(target))
+        target += step;
+    const int64_t da = (target - beforeCut(target, alignment))
+        - (current - beforeCut(current, alignment));
+    const int64_t db = beforeCut(target, alignment) - beforeCut(current, alignment);
+    rippleTrimLinked(data, quint64(outId), false, -da, linked);
+    rippleTrimLinked(data, quint64(inId), true, db, linked);
+    ClipData* clip = clipById(data, clipId);
+    if (clip) {
+        std::optional<TransitionData>& now = head ? clip->transitionIn : clip->transitionOut;
+        if (now)
+            now->duration = target;
+    }
+    return target;
+}
+
 bool setTransitionAlignment(
     TimelineData& data, quint64 clipId, bool head, TransitionAlignment alignment)
 {
