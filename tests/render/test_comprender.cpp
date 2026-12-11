@@ -230,7 +230,7 @@ private slots:
         const QImage img = gpu(compTimeline(c));
         // Left half blurred (much less detail), right half untouched.
         QVERIFY2(detail(img, 10, 150, 20, 160) < 0.5 * detail(sharp, 10, 150, 20, 160),
-            qPrintable(QStringLiteral("blurred %1, sharp %2, size %3x%4")
+            qPrintable(QStringLiteral("backend ") + m_gpu->backendDescription() + QStringLiteral(" blurred %1, sharp %2, size %3x%4")
                            .arg(detail(img, 10, 150, 20, 160))
                            .arg(detail(sharp, 10, 150, 20, 160))
                            .arg(img.width())
@@ -558,7 +558,10 @@ private slots:
         QVERIFY2(near(px(node(bg)->image, 10, 10), 0, 0, 255, 255, 1),
             describe(px(node(bg)->image, 10, 10)));
         QVERIFY2(near(px(node(mediaIn(c))->image, 10, 10), 255, 0, 0, 255, 1),
-            describe(px(node(mediaIn(c))->image, 10, 10)));
+            qPrintable(describe(px(node(mediaIn(c))->image, 10, 10)) + QStringLiteral(" backend ")
+                + m_gpu->backendDescription() + QStringLiteral(" ids ") + QString::number(mediaIn(c))
+                + QLatin1Char('/') + QString::number(bg) + QStringLiteral(" size ")
+                + QString::number(node(mediaIn(c))->image.width())));
         QVERIFY(near(px(node(0)->image, 10, 10), 0, 0, 255, 255, 1)); // 0 = MediaOut
         // Half quality: half the size; unknown node / clip: transparent.
         const RenderedFramePtr half
