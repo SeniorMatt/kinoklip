@@ -11,10 +11,9 @@
 namespace kktest {
 
 #ifdef Q_OS_WIN
-#ifndef NOMINMAX
-#define NOMINMAX
-#endif
-#include <windows.h>
+// windows.h is left out on purpose: it breaks QUuid when it comes before the Qt headers of a test.
+extern "C" __declspec(dllimport) unsigned char __stdcall CreateSymbolicLinkW(
+    const wchar_t* link, const wchar_t* target, unsigned long flags);
 inline bool copyTree(const QString& from, const QString& to)
 {
     if (QFileInfo(from).isDir()) {
@@ -38,8 +37,8 @@ inline bool linkOrCopy(const QString& target, const QString& linkPath)
     // DLL reached through it is the same module as through its own path; otherwise a copy.
     const std::wstring to = QDir::toNativeSeparators(QFileInfo(target).absoluteFilePath()).toStdWString();
     const std::wstring from = QDir::toNativeSeparators(QFileInfo(linkPath).absoluteFilePath()).toStdWString();
-    const DWORD dir = QFileInfo(target).isDir() ? SYMBOLIC_LINK_FLAG_DIRECTORY : 0;
-    if (CreateSymbolicLinkW(from.c_str(), to.c_str(), dir | 0x2 /* ALLOW_UNPRIVILEGED_CREATE */))
+    const unsigned long dir = QFileInfo(target).isDir() ? 0x1UL /* DIRECTORY */ : 0UL;
+    if (CreateSymbolicLinkW(from.c_str(), to.c_str(), dir | 0x2UL /* ALLOW_UNPRIVILEGED_CREATE */))
         return true;
     return copyTree(target, linkPath);
 #else
