@@ -377,7 +377,7 @@ int InspectorPanel::selectedItemCount() const
 void InspectorPanel::inspect(quint64 clipId, Tab tab)
 {
     showClip(clipId);
-    if (m_clipId == clipId && clipId != 0)
+    if ((m_clipId == clipId || m_structure.transitionClipId == clipId) && clipId != 0)
         m_tabs->setCurrentIndex(tab);
 }
 
@@ -754,8 +754,22 @@ InspectorPanel::Structure InspectorPanel::computeStructure(quint64 clipId) const
     s.maskIds.reserve(c.masks.size());
     for (const MaskData& m : c.masks)
         s.maskIds.append(m.id);
-    s.transitionIn = c.transitionIn ? c.transitionIn->type : QString();
-    s.transitionOut = c.transitionOut ? c.transitionOut->type : QString();
+    s.transitionClipId = clipId;
+    const ClipData* transitionClip = &c;
+    if (m_pinTransitionClip != 0 && m_pinTransitionClip != clipId) {
+        for (quint64 linked : editops::linkedClips(data, clipId)) {
+            if (linked != m_pinTransitionClip)
+                continue;
+            if (const ClipData* a = editops::clipById(data, linked)) {
+                s.transitionClipId = linked;
+                transitionClip = a;
+            }
+            break;
+        }
+    }
+    s.transitionIn = transitionClip->transitionIn ? transitionClip->transitionIn->type : QString();
+    s.transitionOut
+        = transitionClip->transitionOut ? transitionClip->transitionOut->type : QString();
     if (c.kind == ClipKind::Subtitle) {
         s.subtitleTrackId = data.track(location->track)->id;
         s.ownStyle = subtitles::hasOwnStyle(c);
@@ -808,9 +822,13 @@ void InspectorPanel::onSelectionChanged()
         return;
     // A selected transition shows its clip on the Transition tab (spec 13.10).
     if (const auto t = m_ctx.selection->transition()) {
+        // An audio transition belongs to the audio part of a linked pair, which the panel
+        // otherwise folds into its video clip: the tab shows that audio clip's transitions (#79).
+        m_pinTransitionClip = t->clipId;
         inspect(t->clipId, TransitionTab);
         return;
     }
+    m_pinTransitionClip = 0;
     const quint64 current = m_ctx.selection->currentClip();
     showClip(current);
     if (current != m_lastCurrent && m_clipId != 0)
@@ -1129,8 +1147,9 @@ void InspectorPanel::rebuild()
         }
         if (c->kind == ClipKind::Subtitle)
             addPlaceholder(TransitionTab, tr("Subtitle clips have no transitions."));
-        else
-            buildTransitionTab(*c);
+        else if (const ClipData* tc = clip(m_structure.transitionClipId ? m_structure.transitionClipId
+                                                                         : m_clipId))
+            buildTransitionTab(*tc, tc == c ? m_clipId : m_structure.transitionClipId);
     }
     for (int tab = 0; tab < kTabCount; ++tab)
         tabLayout(Tab(tab))->addStretch(1);
@@ -1525,7 +1544,7 @@ TrackType InspectorPanel::trackTypeOfClip(quint64 clipId) const
     return loc ? loc->track.type : TrackType::Video;
 }
 
-void InspectorPanel::buildTransitionTab(const ClipData& c)
+void InspectorPanel::buildTransitionTab(const ClipData& c, quint64 clipId)
 {
     if (!c.transitionIn && !c.transitionOut) {
         addPlaceholder(TransitionTab,
@@ -1533,15 +1552,14 @@ void InspectorPanel::buildTransitionTab(const ClipData& c)
                "clip, or add one here."));
     }
     if (c.transitionIn)
-        addTransitionGroup(c, true);
+        addTransitionGroup(c, clipId, true);
     if (c.transitionOut)
-        addTransitionGroup(c, false);
+        addTransitionGroup(c, clipId, false);
 
     // Buttons for the missing ends.
     auto* bar = new QWidget;
     auto* layout = new QHBoxLayout(bar);
     layout->setContentsMargins(8, 6, 8, 6);
-    const quint64 clipId = m_clipId;
     const QString defaultId
         = effectactions::defaultTransitionId(*m_ctx.project, trackTypeOfClip(clipId));
     if (!c.transitionIn) {
@@ -1565,12 +1583,11 @@ void InspectorPanel::buildTransitionTab(const ClipData& c)
         delete bar;
 }
 
-void InspectorPanel::addTransitionGroup(const ClipData& c, bool atHead)
+void InspectorPanel::addTransitionGroup(const ClipData& c, quint64 clipId, bool atHead)
 {
     const EffectRegistry& registry = EffectRegistry::instance();
     const TransitionData& t = atHead ? *c.transitionIn : *c.transitionOut;
     const ParamScope scope = atHead ? ParamScope::TransitionIn : ParamScope::TransitionOut;
-    const quint64 clipId = m_clipId;
     ParamGroupBox* group = addGroup(TransitionTab,
         atHead ? QStringLiteral("transition.in") : QStringLiteral("transition.out"),
         atHead ? tr("Transition In") : tr("Transition Out"), clipId);

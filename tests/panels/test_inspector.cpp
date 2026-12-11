@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // InspectorPanel: generic editors from descriptors, keyframe toggling, scrub undo grouping,
 // cheap playhead refreshes, effects list editing, linked audio clips.
+#include "core/AudioTransitions.h"
 #include "PanelTestUtils.h"
 #include "app/Theme.h"
 #include "core/Animation.h"
@@ -631,6 +632,41 @@ private slots:
         panel.tabs()->setCurrentIndex(InspectorPanel::EffectsTab);
         f.selection.setClips({v, a});
         QCOMPARE(panel.tabs()->currentIndex(), int(InspectorPanel::EffectsTab));
+    }
+
+    void spec277_audioTransitionShowsOnTransitionTab()
+    {
+        // #79: the audio part of a linked pair has its own transition; selecting it shows the
+        // audio transition, even when the video clip holds a transition at the same cut.
+        PanelFixture f;
+        const quint64 v = f.addClip(kV1, 0, 100);
+        const quint64 a = f.addClip(kA1, 0, 100);
+        f.project.beginEdit(QStringLiteral("link"));
+        editops::linkClips(f.project.timeline()->mutableData(), {v, a});
+        f.project.endEdit();
+        effectactions::applyTransition(f.project, v, QStringLiteral("wipe"), true);
+        effectactions::applyTransition(
+            f.project, a, QString::fromLatin1(audiotransitions::kCrossFade0dB), true);
+        InspectorPanel panel(f.ctx);
+        f.selection.selectTransition({a, true});
+        QCOMPARE(panel.tabs()->currentIndex(), int(InspectorPanel::TransitionTab));
+        auto* type = panel.findChild<QComboBox*>(QStringLiteral("TransitionType"));
+        QVERIFY(type);
+        QCOMPARE(type->currentData().toString(), QString::fromLatin1(audiotransitions::kCrossFade0dB));
+        QVERIFY(type->findData(QString::fromLatin1(audiotransitions::kSCurve)) >= 0);
+        QVERIFY(type->findData(QStringLiteral("wipe")) < 0);
+        // The duration edits the audio clip's transition, not the video one.
+        auto* duration = panel.findChild<ValueField*>(QStringLiteral("value:@duration"));
+        QVERIFY(duration);
+        const int64_t videoLength = f.clip(v)->transitionIn->duration;
+        drag(duration, 10, {12, 14, 20, 30, 40});
+        QVERIFY(f.clip(a)->transitionIn->duration != 25);
+        QCOMPARE(f.clip(v)->transitionIn->duration, videoLength);
+        // The video transition is still what its own selection shows.
+        f.selection.selectTransition({v, true});
+        type = panel.findChild<QComboBox*>(QStringLiteral("TransitionType"));
+        QVERIFY(type);
+        QCOMPARE(type->currentData().toString(), QStringLiteral("wipe"));
     }
 
     void spec13_10_selectedTransitionShowsTransitionTab()
