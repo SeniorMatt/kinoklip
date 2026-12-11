@@ -24,10 +24,12 @@ enum class EncoderBackend {
     Software, ///< libx264 / libx265 / libsvtav1 / libvpx-vp9
     Nvenc, ///< NVIDIA NVENC
     Vaapi, ///< VAAPI on an Intel/AMD render node
-    Qsv ///< Intel Quick Sync (oneVPL / libmfx)
+    Qsv, ///< Intel Quick Sync (oneVPL / libmfx)
+    Amf, ///< AMD AMF (Windows)
+    Mf ///< Windows Media Foundation hardware transforms (h264_mf, hevc_mf)
 };
 
-/// Stable id of a backend ("auto", "software", "nvenc", "vaapi", "qsv").
+/// Stable id of a backend ("auto", "software", "nvenc", "vaapi", "qsv", "amf", "mf").
 [[nodiscard]] QString encoderBackendId(EncoderBackend backend);
 /// Parses encoderBackendId(); unknown → Auto.
 [[nodiscard]] EncoderBackend encoderBackendFromId(const QString& id);

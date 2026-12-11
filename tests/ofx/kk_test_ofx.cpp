@@ -3,6 +3,11 @@
 // one parameter of several kinds. Written against the OFX C API only, like any third-party plugin.
 // Built three times: the plain plugin, one that aborts while loading (KK_OFX_CRASH) and one that
 // never returns from loading (KK_OFX_HANG).
+#ifdef _WIN32
+#define KK_TEST_EXPORT __declspec(dllexport)
+#else
+#define KK_TEST_EXPORT __attribute__((visibility("default")))
+#endif
 #include "ofxCore.h"
 #include "ofxImageEffect.h"
 #include "ofxMultiThread.h"
@@ -443,39 +448,39 @@ OfxPlugin g_plugin = {kOfxImageEffectPluginApi, 1, "org.kinoklip.test.Gain", 1, 
 
 extern "C" {
 
-__attribute__((visibility("default"))) int OfxGetNumberOfPlugins(void)
+KK_TEST_EXPORT int OfxGetNumberOfPlugins(void)
 {
     return 1;
 }
 
-__attribute__((visibility("default"))) OfxPlugin* OfxGetPlugin(int nth)
+KK_TEST_EXPORT OfxPlugin* OfxGetPlugin(int nth)
 {
     return nth == 0 ? &g_plugin : nullptr;
 }
 
-__attribute__((visibility("default"))) int kkTestThreadsUsed()
+KK_TEST_EXPORT int kkTestThreadsUsed()
 {
     std::lock_guard<std::mutex> lock(g_statsMutex);
     return int(g_threads.size());
 }
-__attribute__((visibility("default"))) int kkTestRenderCount()
+KK_TEST_EXPORT int kkTestRenderCount()
 {
     return g_renders.load();
 }
-__attribute__((visibility("default"))) int kkTestIdentityCount()
+KK_TEST_EXPORT int kkTestIdentityCount()
 {
     return g_identity.load();
 }
-__attribute__((visibility("default"))) int kkTestChangedCount()
+KK_TEST_EXPORT int kkTestChangedCount()
 {
     return g_changed.load();
 }
-__attribute__((visibility("default"))) double kkTestLastScale()
+KK_TEST_EXPORT double kkTestLastScale()
 {
     std::lock_guard<std::mutex> lock(g_statsMutex);
     return g_lastScale;
 }
-__attribute__((visibility("default"))) int kkTestLastWidth()
+KK_TEST_EXPORT int kkTestLastWidth()
 {
     std::lock_guard<std::mutex> lock(g_statsMutex);
     return g_lastWidth;

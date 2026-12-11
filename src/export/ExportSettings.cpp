@@ -67,6 +67,10 @@ QString encoderBackendId(EncoderBackend backend)
         return QStringLiteral("vaapi");
     case EncoderBackend::Qsv:
         return QStringLiteral("qsv");
+    case EncoderBackend::Amf:
+        return QStringLiteral("amf");
+    case EncoderBackend::Mf:
+        return QStringLiteral("mf");
     case EncoderBackend::Auto:
         break;
     }
@@ -76,7 +80,7 @@ QString encoderBackendId(EncoderBackend backend)
 EncoderBackend encoderBackendFromId(const QString& id)
 {
     for (EncoderBackend b : {EncoderBackend::Software, EncoderBackend::Nvenc, EncoderBackend::Vaapi,
-             EncoderBackend::Qsv}) {
+             EncoderBackend::Qsv, EncoderBackend::Amf, EncoderBackend::Mf}) {
         if (encoderBackendId(b) == id) {
             return b;
         }
@@ -95,6 +99,10 @@ QString encoderBackendName(EncoderBackend backend)
         return tr("VAAPI (Intel/AMD)");
     case EncoderBackend::Qsv:
         return tr("Intel Quick Sync");
+    case EncoderBackend::Amf:
+        return tr("AMD AMF");
+    case EncoderBackend::Mf:
+        return tr("Windows Media Foundation");
     case EncoderBackend::Auto:
         break;
     }

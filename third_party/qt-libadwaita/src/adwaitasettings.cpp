@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "adwaitasettings.h"
 
+#ifndef KK_NO_DBUS
 #include <QDBusArgument>
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QDBusReply>
+#endif
 #include <QDebug>
 #include <QCoreApplication>
 #include <QDir>
@@ -52,12 +54,18 @@ AdwaitaSettings::AdwaitaSettings()
         && !QCoreApplication::applicationFilePath().contains(QLatin1String("xdg-desktop-portal")))
         load();
     if (applyKde()) watchKde();
+#ifndef KK_NO_DBUS
     QDBusConnection::sessionBus().connect(kPortal, kPath, kIface, "SettingChanged", this,
                                           SLOT(onSettingChanged(QString, QString, QDBusVariant)));
+#endif
 }
 
 QVariant AdwaitaSettings::readOne(const QString &ns, const QString &key)
 {
+#ifdef KK_NO_DBUS
+    Q_UNUSED(ns) Q_UNUSED(key)
+    return {};
+#else
     QDBusConnection bus = QDBusConnection::sessionBus();
     if (!bus.isConnected())
         return {};
@@ -79,6 +87,7 @@ QVariant AdwaitaSettings::readOne(const QString &ns, const QString &key)
         return v;
     }
     return {};
+#endif
 }
 
 void AdwaitaSettings::load()
@@ -179,6 +188,9 @@ void AdwaitaSettings::apply(const QString &ns, const QString &key, const QVarian
     } else if (ns == kAppearance && key == "contrast" && !m_envContrast && !m_kdeScheme) {
         m_highContrast = value.toUInt() == 1;
     } else if (ns == kAppearance && key == "accent-color" && !m_envAccent) {
+#ifdef KK_NO_DBUS
+        return;
+#else
         if (!value.canConvert<QDBusArgument>()) return;
         const QDBusArgument arg = value.value<QDBusArgument>();
         double r = -1, g = -1, b = -1;
@@ -192,11 +204,13 @@ void AdwaitaSettings::apply(const QString &ns, const QString &key, const QVarian
             if (d < best) { best = d; pick = c; }
         }
         m_accent = pick;
+#endif
     } else if (key == "enable-animations" && !m_envAnim) {
         m_animations = value.toBool();
     }
 }
 
+#ifndef KK_NO_DBUS
 void AdwaitaSettings::onSettingChanged(const QString &ns, const QString &key, const QDBusVariant &value)
 {
     if (ns != kAppearance && ns != "org.gnome.desktop.interface") return;
@@ -205,3 +219,4 @@ void AdwaitaSettings::onSettingChanged(const QString &ns, const QString &key, co
     if (d != m_dark || h != m_highContrast || a != m_animations || ac != m_accent)
         Q_EMIT changed();
 }
+#endif

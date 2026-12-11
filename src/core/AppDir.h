@@ -28,4 +28,15 @@ namespace kk::appdir {
     return QCoreApplication::applicationDirPath();
 }
 
+/// The full path of one of Kinoklip's helper programs next to the executable (kinoklip-ofx-probe,
+/// kinoklip-audio-probe, kinoklip-hwenc-probe); on Windows with the .exe suffix.
+[[nodiscard]] inline QString helperProgram(const QString& name)
+{
+#ifdef Q_OS_WIN
+    return path() + QLatin1Char('/') + name + QStringLiteral(".exe");
+#else
+    return path() + QLatin1Char('/') + name;
+#endif
+}
+
 } // namespace kk::appdir

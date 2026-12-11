@@ -1,0 +1,223 @@
+name: Windows build
+
+# Builds Kinoklip for Windows (x86_64) with MSYS2 UCRT64 on GitHub's free runners, optionally runs the
+# tests and packages a portable zip (workflow artifact only: no release yet). Preview, see
+# docs/building-windows.md.
+#
+#   gh workflow run windows-build.yml --ref <branch> -f tests=quick
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Branch, tag or commit to build (empty = the branch the workflow runs on)"
+        required: false
+        default: ""
+      tests:
+        description: "Tests to run after building"
+        type: choice
+        options: [none, quick]
+        default: quick
+      focus:
+        description: "Only build and run these tests (a space separated list such as 'test_ofx test_session'); no package"
+        required: false
+        default: ""
+
+  workflow_call:
+    inputs:
+      tests:
+        type: string
+        default: quick
+      focus:
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-build-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 330
+    env:
+      CCACHE_DIR: ${{ github.workspace }}\.ccache
+      CCACHE_MAXSIZE: 1G
+      KK_BUILD_DIR: build-win
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+          fetch-depth: 1
+
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          path-type: inherit
+          install: >-
+            git zip unzip p7zip python
+            mingw-w64-ucrt-x86_64-toolchain mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-ccache mingw-w64-ucrt-x86_64-pkgconf mingw-w64-ucrt-x86_64-ntldd
+            mingw-w64-ucrt-x86_64-qt6-base mingw-w64-ucrt-x86_64-qt6-svg mingw-w64-ucrt-x86_64-qt6-multimedia
+            mingw-w64-ucrt-x86_64-qt6-tools mingw-w64-ucrt-x86_64-qt6-translations
+            mingw-w64-ucrt-x86_64-qt6-imageformats
+            mingw-w64-ucrt-x86_64-ffmpeg mingw-w64-ucrt-x86_64-libheif mingw-w64-ucrt-x86_64-libraw
+            mingw-w64-ucrt-x86_64-mesa
+
+      - name: Optional packages and versions
+        run: |
+          # not every package exists for every MSYS2 snapshot: take what is there
+          for p in qt6-multimedia-ffmpeg lilv lv2; do
+            pacman -S --noconfirm --needed mingw-w64-ucrt-x86_64-$p 2>&1 | tail -1 || echo "no package $p"
+          done
+          gcc --version | head -1; cmake --version | head -1; qmake6 --version || true
+          pkg-config --modversion libavcodec libheif libraw_r || true
+          pacman -Ql mingw-w64-ucrt-x86_64-mesa | grep -i "\.dll$" || true
+
+      - name: Commit
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          echo "KK_DEV_BUILD=$(git rev-parse --short=7 HEAD)" >> "$GITHUB_ENV"
+
+      - name: Restore ccache
+        uses: actions/cache/restore@v4
+        with:
+          path: .ccache
+          key: ccache-windows-${{ github.sha }}
+          restore-keys: ccache-windows-
+
+      - name: Configure
+        run: |
+          cmake -S . -B "$KK_BUILD_DIR" -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DKK_USE_KF6=OFF -DKK_WITH_ONNXRUNTIME=OFF -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
+
+      - name: Build
+        run: |
+          ccache -z
+          if [ -n "${{ inputs.focus }}" ]; then
+            cmake --build "$KK_BUILD_DIR" -j4 --target ${{ inputs.focus }} kinoklip kinoklip-ofx-probe kinoklip-audio-probe kinoklip-hwenc-probe
+          else
+            cmake --build "$KK_BUILD_DIR" -j4 -- -k 0
+          fi
+          ccache -s | head -8
+
+      - name: Save ccache
+        if: ${{ always() }}
+        uses: actions/cache/save@v4
+        with:
+          path: .ccache
+          key: ccache-windows-${{ github.sha }}
+
+      - name: Package
+        if: ${{ !cancelled() && inputs.focus == '' }}
+        run: scripts/package_windows.sh "$GITHUB_WORKSPACE/$KK_BUILD_DIR" "$GITHUB_WORKSPACE/dist/windows"
+
+      - name: Import check of the package
+        if: ${{ !cancelled() && inputs.focus == '' }}
+        continue-on-error: true
+        run: python3 scripts/windows_check_imports.py "$GITHUB_WORKSPACE/dist/windows/Kinoklip-windows-x86_64/bin" | tail -40
+
+      - name: Load check of the package DLLs
+        if: ${{ !cancelled() && inputs.focus == '' }}
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $bin = (Resolve-Path "dist\windows\Kinoklip-windows-x86_64\bin").Path
+          $sig = '[DllImport("kernel32", SetLastError=true, CharSet=CharSet.Unicode)] public static extern IntPtr LoadLibraryW(string f); [DllImport("kernel32", SetLastError=true, CharSet=CharSet.Unicode)] public static extern bool SetDllDirectoryW(string f);'
+          Add-Type -MemberDefinition $sig -Name K -Namespace W
+          [W.K]::SetDllDirectoryW($bin) | Out-Null
+          foreach ($d in Get-ChildItem $bin -Recurse -Filter *.dll) {
+            $h = [W.K]::LoadLibraryW($d.FullName)
+            if ($h -eq [IntPtr]::Zero) { "FAILED $($d.FullName.Substring($bin.Length)): error $([Runtime.InteropServices.Marshal]::GetLastWin32Error())" }
+          }
+          foreach ($e in "kinoklip-ofx-probe","kinoklip-audio-probe","kinoklip-hwenc-probe") {
+            & "$bin\$e.exe" 2>&1 | Out-Null; "$e exit code $LASTEXITCODE"
+          }
+
+      - name: Smoke test (the packaged program, from the plain Windows shell)
+        if: ${{ !cancelled() && inputs.focus == '' }}
+        shell: pwsh
+        run: |
+          $exe = "dist\windows\Kinoklip-windows-x86_64\bin\kinoklip.exe"
+          & $exe --version | Tee-Object -FilePath dist\windows\version.txt
+          if ($LASTEXITCODE -ne 0) { throw "kinoklip --version failed: $LASTEXITCODE" }
+
+      - name: Tests
+        if: ${{ !cancelled() && inputs.tests != 'none' }}
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          mkdir -p tests/data/generated
+          scripts/make_test_media.sh || true
+          # software OpenGL 3.3 (Mesa llvmpipe) next to the test programs: the runner has no GPU
+          for f in opengl32.dll libgallium_wgl.dll; do [ -f "$MSYSTEM_PREFIX/bin/$f" ] && cp "$MSYSTEM_PREFIX/bin/$f" "$KK_BUILD_DIR/" || true; done
+          export GALLIUM_DRIVER=llvmpipe MESA_GL_VERSION_OVERRIDE=3.3 MESA_GLSL_VERSION_OVERRIDE=330
+          # msys2's bash and tools first: the Windows folder has a WSL "bash.exe" that tests would find
+          export PATH="/usr/bin:$PATH"
+          if [ -n "${{ inputs.focus }}" ]; then SEL="-R ^($(echo ${{ inputs.focus }} | tr ' ' '|'))$"; else SEL="-L quick"; fi
+          ctest --test-dir "$KK_BUILD_DIR" $SEL -j2 --output-on-failure --timeout 300 --repeat until-pass:2 || echo "TESTS_FAILED=1" >> "$GITHUB_ENV"
+          # ctest shows nothing of a failed Windows test's output: run each failed one again directly
+          if [ -f "$KK_BUILD_DIR/Testing/Temporary/LastTestsFailed.log" ]; then
+            for t in $(sed 's/^[0-9]*://' "$KK_BUILD_DIR/Testing/Temporary/LastTestsFailed.log"); do
+              case "$t" in check_*) continue;; esac
+              echo "=== $t"
+              (cd "$KK_BUILD_DIR" && KK_RESOLVE_LOOK=1 timeout 120 "./$t.exe" -o "$RUNNER_TEMP/t.txt,txt" > "$RUNNER_TEMP/t.out" 2>&1; echo "exit code $?"; tr -d '\000' < "$RUNNER_TEMP/t.out" | head -c 600; grep -a -A4 "^FAIL\|^XPASS\|QFATAL" "$RUNNER_TEMP/t.txt" | head -c 1800) || true
+            done
+          fi
+
+      - name: Plug-in probe diagnostics
+        if: ${{ !cancelled() && inputs.focus != '' }}
+        continue-on-error: true
+        run: |
+          cd "$KK_BUILD_DIR"
+          ls -R ofx-test | head -20
+          objdump -p ofx-test/KkTest.ofx.bundle/Contents/Win64/KkTest.ofx | grep -i "ofx\|kkTest" | head -12
+          ./kinoklip-ofx-probe ofx-test/KkTest.ofx.bundle "$RUNNER_TEMP/p.json"; echo "probe exit $?"; head -c 600 "$RUNNER_TEMP/p.json"
+
+      - name: Screenshot of the Edit page (llvmpipe)
+        if: ${{ !cancelled() && inputs.focus == '' }}
+        continue-on-error: true
+        env:
+          QT_QPA_PLATFORM: windows
+          GALLIUM_DRIVER: llvmpipe
+          MESA_GL_VERSION_OVERRIDE: "3.3"
+          MESA_GLSL_VERSION_OVERRIDE: "330"
+          KK_SCREENSHOT_SIZE: 1600x900
+        run: |
+          bin="$GITHUB_WORKSPACE/dist/windows/Kinoklip-windows-x86_64/bin"
+          # Mesa's software OpenGL next to the program (the runner has no GPU); not part of the package
+          cp "$MSYSTEM_PREFIX/bin/opengl32.dll" "$MSYSTEM_PREFIX/bin/libgallium_wgl.dll" "$bin/" || true
+          "$bin/kinoklip.exe" --screenshot edit "$GITHUB_WORKSPACE/dist/windows/smoke-edit.png"
+          ls -l "$GITHUB_WORKSPACE/dist/windows/smoke-edit.png"
+          rm -f "$bin/opengl32.dll" "$bin/libgallium_wgl.dll"
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: Kinoklip-windows-x86_64
+          path: dist/windows/Kinoklip-windows-x86_64.zip
+          if-no-files-found: warn
+          retention-days: 14
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: Kinoklip-windows-smoke
+          path: |
+            dist/windows/smoke-edit.png
+            dist/windows/version.txt
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Test result
+        if: ${{ env.TESTS_FAILED == '1' }}
+        run: |
+          echo "some tests failed"
+          exit 1

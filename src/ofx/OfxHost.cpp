@@ -31,6 +31,8 @@
 #include <cstring>
 #ifndef _WIN32
 #include <dlfcn.h>
+#else
+#include <QLibrary>
 #endif
 #include <map>
 #include <mutex>
@@ -989,7 +991,18 @@ Binary* loadBinary(const QString& path, QString* error)
         return nullptr;
     };
 #ifdef _WIN32
-    return fail(QStringLiteral("OpenFX plugins are only loaded on Linux so far"));
+    // Windows: Contents/Win64/<name>.ofx is a plain DLL; the library stays loaded for the whole run.
+    auto* lib = new QLibrary(path);
+    if (!lib->load()) {
+        const QString why = lib->errorString();
+        delete lib;
+        return fail(QStringLiteral("cannot load the binary: %1").arg(why));
+    }
+    bin->dl = lib;
+    using GetNumber = int (*)(void);
+    using GetPlugin = OfxPlugin* (*)(int);
+    auto getNumber = reinterpret_cast<GetNumber>(lib->resolve("OfxGetNumberOfPlugins"));
+    auto getPlugin = reinterpret_cast<GetPlugin>(lib->resolve("OfxGetPlugin"));
 #else
     bin->dl = dlopen(path.toLocal8Bit().constData(), RTLD_NOW | RTLD_LOCAL);
     if (!bin->dl) {
@@ -1000,6 +1013,7 @@ Binary* loadBinary(const QString& path, QString* error)
     using GetPlugin = OfxPlugin* (*)(int);
     auto getNumber = reinterpret_cast<GetNumber>(dlsym(bin->dl, "OfxGetNumberOfPlugins"));
     auto getPlugin = reinterpret_cast<GetPlugin>(dlsym(bin->dl, "OfxGetPlugin"));
+#endif
     if (!getNumber || !getPlugin)
         return fail(QStringLiteral("not an OpenFX binary (OfxGetNumberOfPlugins / OfxGetPlugin missing)"));
     const int n = getNumber();
@@ -1010,7 +1024,6 @@ Binary* loadBinary(const QString& path, QString* error)
             continue; // another kind of plugin, or one this host does not know
         bin->plugins.push_back(p);
     }
-#endif
     bin->loadedOk.assign(bin->plugins.size(), false);
     for (size_t k = 0; k < bin->plugins.size(); ++k) {
         OfxPlugin* p = bin->plugins[k];

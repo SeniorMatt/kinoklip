@@ -26,6 +26,7 @@
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTemporaryDir>
+#include "../TestLink.h"
 #include <QTest>
 #include <QTextBrowser>
 
@@ -531,6 +532,9 @@ private slots:
 
     void probesRunInParallel()
     {
+#ifdef Q_OS_WIN
+        QSKIP("the slow probe is a POSIX shell script (sleep 1); a Windows version is phase 2");
+#endif
         // six "plugins" whose probe takes a second: three at a time need about two seconds, one by one six
         AudioPluginRegistry& reg = AudioPluginRegistry::instance();
         reg.waitForScan();
@@ -714,7 +718,7 @@ private slots:
         reg.setProbeTimeoutMs(120000);
         const QString root = m_dir.filePath(QStringLiteral("pack-") + QFileInfo(path).fileName());
         QDir().mkpath(root);
-        QVERIFY(QFile::link(path, root + QLatin1Char('/') + QFileInfo(path).fileName()));
+        QVERIFY(kktest::linkOrCopy(path, root + QLatin1Char('/') + QFileInfo(path).fileName()));
         reg.setSearchDirs(kLv2, format == kLv2 ? QStringList {root} : QStringList {});
         reg.setSearchDirs(kClap, format == kClap ? QStringList {root} : QStringList {});
         const QString cache = m_dir.filePath(QStringLiteral("cache-pack-") + QFileInfo(path).fileName() + QStringLiteral(".json"));

@@ -22,10 +22,15 @@
 #include <QSettings>
 #include <QStandardPaths>
 #include <QTemporaryDir>
+#include "../TestLink.h"
 #include <QTest>
 #include <QThread>
 
+#ifdef Q_OS_WIN
+#include <QLibrary>
+#else
 #include <dlfcn.h>
+#endif
 #include <future>
 
 using namespace kk;
@@ -46,16 +51,24 @@ void linkBundles(const QString& dir, const QStringList& names)
     QDir(dir).removeRecursively();
     QDir().mkpath(dir);
     for (const QString& n : names)
-        QVERIFY(QFile::link(bundleOf(n), dir + QLatin1Char('/') + n + QStringLiteral(".ofx.bundle")));
+        QVERIFY(kktest::linkOrCopy(bundleOf(n), dir + QLatin1Char('/') + n + QStringLiteral(".ofx.bundle")));
 }
 
 template<typename T>
 T plugSymbol(const char* name)
 {
     // the test plugin is loaded already (RTLD_NOLOAD): its own counters
+#ifdef Q_OS_WIN
+    // QLibrary on a loaded DLL shares the module: the plug-in's counters are the same
+    static QLibrary lib(ofx::bundleBinary(bundleOf(QStringLiteral("KkTest"))));
+    if (!lib.load() || !lib.resolve(name))
+        qWarning("plugSymbol(%s): %s (%s)", name, qPrintable(lib.errorString()), qPrintable(lib.fileName()));
+    return lib.isLoaded() ? reinterpret_cast<T>(lib.resolve(name)) : nullptr;
+#else
     void* h = dlopen(ofx::bundleBinary(bundleOf(QStringLiteral("KkTest"))).toLocal8Bit().constData(),
         RTLD_NOW | RTLD_NOLOAD);
     return h ? reinterpret_cast<T>(dlsym(h, name)) : nullptr;
+#endif
 }
 
 ofx::ParamValue number(double v)

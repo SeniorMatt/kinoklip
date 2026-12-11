@@ -123,6 +123,9 @@ bool GlDmaBuf::probe(QOpenGLContext* context, QString* why)
     if (!context) {
         return fail(QStringLiteral("no GL context"));
     }
+#ifdef Q_OS_WIN
+    return fail(QStringLiteral("DMA-BUF import is Linux only"));
+#else
     const auto* egl = context->nativeInterface<QNativeInterface::QEGLContext>();
     if (!egl || !egl->display()) {
         return fail(
@@ -159,6 +162,7 @@ bool GlDmaBuf::probe(QOpenGLContext* context, QString* why)
     m_modifiers = hasExtension(extensions, "EGL_EXT_image_dma_buf_import_modifiers");
     m_usable = true;
     return true;
+#endif
 }
 
 bool GlDmaBuf::import(GlKit& kit, PlaneTextures& t, const media::VideoFrame& frame, QString* why)

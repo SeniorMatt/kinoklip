@@ -183,9 +183,15 @@ QStringList OfxRegistry::searchDirs() const
     }
     dirs << userDir();
     for (const QString& p : QString::fromLocal8Bit(qgetenv("OFX_PLUGIN_PATH"))
-                                .split(QLatin1Char(':'), Qt::SkipEmptyParts))
+                                .split(QDir::listSeparator(), Qt::SkipEmptyParts))
         dirs << p;
+#ifdef Q_OS_WIN
+    // The OpenFX standard place on Windows: %CommonProgramFiles%\OFX\Plugins
+    if (const QString common = qEnvironmentVariable("CommonProgramFiles"); !common.isEmpty())
+        dirs << QDir::fromNativeSeparators(common) + QStringLiteral("/OFX/Plugins");
+#else
     dirs << QDir::homePath() + QStringLiteral("/.OFX/Plugins") << QStringLiteral("/usr/OFX/Plugins");
+#endif
     dirs.removeDuplicates();
     return dirs;
 }
@@ -430,7 +436,7 @@ ofx::BundleInfo OfxRegistry::probe(const QString& bundlePath, QString* failure) 
     if (program.isEmpty())
         program = QString::fromLocal8Bit(qgetenv("KK_OFX_PROBE"));
     if (program.isEmpty())
-        program = appdir::path() + QStringLiteral("/kinoklip-ofx-probe");
+        program = appdir::helperProgram(QStringLiteral("kinoklip-ofx-probe"));
     if (!QFileInfo(program).isExecutable()) {
         *failure = QStringLiteral("the probe program %1 is missing").arg(program);
         return none;
@@ -690,7 +696,7 @@ OfxRegistry::Jobs OfxRegistry::discover(bool retryBad, const QString& onlyBundle
                 return QStringLiteral("user");
             if (dir.contains(QLatin1String("share/kinoklip/ofx")) || dir == bundledMarker)
                 return QStringLiteral("bundled");
-            if (dir == QLatin1String("/usr/OFX/Plugins"))
+            if (dir == QLatin1String("/usr/OFX/Plugins") || dir.endsWith(QLatin1String("/OFX/Plugins")))
                 return QStringLiteral("system");
             return QStringLiteral("other");
         }();

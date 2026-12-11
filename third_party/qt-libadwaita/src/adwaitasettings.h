@@ -2,7 +2,9 @@
 #pragma once
 #include <QColor>
 #include <QObject>
+#ifndef KK_NO_DBUS
 #include <QDBusVariant>
+#endif
 
 // Reads the GNOME appearance settings from xdg-desktop-portal and follows changes live.
 // Env overrides (testing): ADWAITA_COLOR_SCHEME=light|dark, ADWAITA_ACCENT=blue|...|#rrggbb,
@@ -24,8 +26,10 @@ public:
 Q_SIGNALS:
     void changed();
 
+#ifndef KK_NO_DBUS
 private Q_SLOTS:
     void onSettingChanged(const QString &ns, const QString &key, const QDBusVariant &value);
+#endif
 
 private:
     AdwaitaSettings();

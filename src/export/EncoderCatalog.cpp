@@ -61,6 +61,14 @@ constexpr HwRow kHardware[] = {
     {"av1", "av1_qsv", EncoderBackend::Qsv},
     {"vp9", "vp9_vaapi", EncoderBackend::Vaapi},
     {"vp9", "vp9_qsv", EncoderBackend::Qsv},
+#ifdef Q_OS_WIN
+    // Windows: AMD AMF and the Media Foundation hardware transforms (FFmpeg's *_amf and *_mf)
+    {"h264", "h264_amf", EncoderBackend::Amf},
+    {"hevc", "hevc_amf", EncoderBackend::Amf},
+    {"av1", "av1_amf", EncoderBackend::Amf},
+    {"h264", "h264_mf", EncoderBackend::Mf},
+    {"hevc", "hevc_mf", EncoderBackend::Mf},
+#endif
 };
 
 /// Software encoders per codec, best first.
@@ -448,7 +456,7 @@ ProbeResult probe(Cache& c, const HwRow& row, bool* cacheable)
         program = qEnvironmentVariable("KK_HWENC_PROBE");
     }
     if (program.isEmpty()) {
-        program = appdir::path() + QStringLiteral("/kinoklip-hwenc-probe");
+        program = appdir::helperProgram(QStringLiteral("kinoklip-hwenc-probe"));
     }
     if (!QFileInfo(program).isExecutable()) {
         *cacheable = false;
@@ -555,6 +563,10 @@ const char* backendLabel(EncoderBackend backend)
         return "VAAPI";
     case EncoderBackend::Qsv:
         return "QSV";
+    case EncoderBackend::Amf:
+        return "AMF";
+    case EncoderBackend::Mf:
+        return "MF";
     default:
         return "?";
     }
@@ -574,8 +586,11 @@ void logSummary(const QString& scope)
             return; // said already (the full summary covers every codec)
         }
         c.summarised.insert(scope);
-        for (EncoderBackend backend :
-            {EncoderBackend::Vaapi, EncoderBackend::Nvenc, EncoderBackend::Qsv}) {
+        QList<EncoderBackend> order {EncoderBackend::Vaapi, EncoderBackend::Nvenc, EncoderBackend::Qsv};
+#ifdef Q_OS_WIN
+        order << EncoderBackend::Amf << EncoderBackend::Mf;
+#endif
+        for (EncoderBackend backend : order) {
             QStringList codecs;
             QString where;
             QStringList why; ///< "codec: reason" of every codec that failed

@@ -24,6 +24,9 @@ inline bool enabled()
 // time spent loading libraries and in static constructors before main() shows up here.
 inline double sinceProcessStartMs()
 {
+#ifdef Q_OS_WIN
+    return -1; // no /proc on Windows
+#else
     QFile f(QStringLiteral("/proc/self/stat"));
     if (!f.open(QIODevice::ReadOnly))
         return -1;
@@ -36,6 +39,7 @@ inline double sinceProcessStartMs()
     clock_gettime(CLOCK_BOOTTIME, &now);
     const double nowSeconds = double(now.tv_sec) + double(now.tv_nsec) / 1e9;
     return (nowSeconds - startTicks / double(sysconf(_SC_CLK_TCK))) * 1000.0;
+#endif
 }
 
 inline void mark(const char* label)

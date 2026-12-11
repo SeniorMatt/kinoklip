@@ -73,7 +73,8 @@ std::vector<AVPixelFormat> preferredFormats(const VideoEncoderConfig& c)
     const QString& codec = c.settings.codec;
     // TODO(1.13 HDR): NVENC / VAAPI / QSV 10-bit (P010) for HDR renders; today ExportJob only
     // offers software encoders when the file is Rec.2020 / PQ / HLG.
-    if (c.backend == EncoderBackend::Vaapi || c.backend == EncoderBackend::Qsv) {
+    if (c.backend == EncoderBackend::Vaapi || c.backend == EncoderBackend::Qsv
+        || c.backend == EncoderBackend::Amf || c.backend == EncoderBackend::Mf) {
         return {AV_PIX_FMT_NV12};
     }
     if (c.settings.wideGamut() && codecCarriesHdr(codec) && codec != QLatin1String("prores")) {
@@ -232,6 +233,17 @@ void configureEncoder(AVCodecContext* ctx, AVDictionary** opts, const VideoEncod
         if (s.fastDecode && name.startsWith(QLatin1String("h264"))) {
             setOpt(opts, "coder", QByteArray("cavlc"));
         }
+        if (name.startsWith(QLatin1String("hevc"))) {
+            ctx->codec_tag = MKTAG('h', 'v', 'c', '1');
+        }
+    } else if (name.endsWith(QLatin1String("_amf"))) {
+        static const char* amfQuality[] = {"speed", "balanced", "quality"};
+        setOpt(opts, "quality", amfQuality[speed]);
+        if (name.startsWith(QLatin1String("hevc"))) {
+            ctx->codec_tag = MKTAG('h', 'v', 'c', '1');
+        }
+    } else if (name.endsWith(QLatin1String("_mf"))) {
+        setOpt(opts, "hw_encoding", 1); // fail the probe instead of using Microsoft's software encoder
         if (name.startsWith(QLatin1String("hevc"))) {
             ctx->codec_tag = MKTAG('h', 'v', 'c', '1');
         }

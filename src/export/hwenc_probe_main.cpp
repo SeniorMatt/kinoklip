@@ -13,7 +13,11 @@
 
 #include <cstdio>
 #include <cstdlib>
+#ifdef _WIN32
+#include <windows.h>
+#else
 #include <unistd.h>
+#endif
 
 int main(int argc, char** argv)
 {
@@ -27,7 +31,11 @@ int main(int argc, char** argv)
         std::abort();
     if (test == "hang") {
         for (;;)
+#ifdef _WIN32
+            Sleep(1000);
+#else
             ::pause();
+#endif
     }
     if (test == "exit")
         return 7;

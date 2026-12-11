@@ -2,9 +2,11 @@
 // DroppedFiles implementation: uri-list parsing and the document portal's RetrieveFiles call.
 #include "platform/DroppedFiles.h"
 
+#ifndef KK_NO_DBUS
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QDBusReply>
+#endif
 #include <QLoggingCategory>
 #include <QMimeData>
 #include <QRegularExpression>
@@ -33,6 +35,10 @@ namespace {
 /// Asks org.freedesktop.portal.Documents (FileTransfer interface) for the files of @p key.
 QStringList retrievePortalFiles(const QByteArray& key)
 {
+#ifdef KK_NO_DBUS
+    Q_UNUSED(key)
+    return {};
+#else
     QDBusConnection bus = QDBusConnection::sessionBus();
     if (!bus.isConnected() || key.isEmpty())
         return {};
@@ -51,6 +57,7 @@ QStringList retrievePortalFiles(const QByteArray& key)
         return {};
     }
     return reply.value();
+#endif
 }
 
 } // namespace

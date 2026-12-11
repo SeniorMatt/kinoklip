@@ -17,7 +17,11 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#ifdef _WIN32
+#include <QLibrary>
+#else
 #include <dlfcn.h>
+#endif
 
 namespace kk::audioplug::clap {
 
@@ -93,12 +97,22 @@ Library& openLibrary(const QString& path)
         return *it;
     Library lib;
     const QByteArray file = path.toLocal8Bit();
+#ifdef _WIN32
+    auto* qlib = new QLibrary(path); // stays loaded for the whole run
+    if (!qlib->load()) {
+        lib.error = QStringLiteral("cannot load the file: %1").arg(qlib->errorString());
+        delete qlib;
+    } else {
+        lib.handle = qlib;
+        lib.entry = reinterpret_cast<const clap_plugin_entry_t*>(qlib->resolve("clap_entry"));
+#else
     lib.handle = dlopen(file.constData(), RTLD_NOW | RTLD_LOCAL);
     if (!lib.handle) {
         const char* e = dlerror();
         lib.error = QStringLiteral("cannot load the file: %1").arg(QString::fromLocal8Bit(e ? e : "unknown error"));
     } else {
         lib.entry = static_cast<const clap_plugin_entry_t*>(dlsym(lib.handle, "clap_entry"));
+#endif
         if (!lib.entry) {
             lib.error = QStringLiteral("the file has no clap_entry (not a CLAP plugin)");
         } else if (!clap_version_is_compatible(lib.entry->clap_version)) {
