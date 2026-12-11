@@ -34,6 +34,7 @@
 #include "ui/common/Resources.h"
 #include "ui/common/SaveMediaCopy.h"
 #include "ui/common/StandardActions.h"
+#include "ui/dialogs/ProjectSettingsDialog.h"
 #include "ui/mediapool/MediaPoolModel.h"
 #include "ui/mediapool/MediaPoolPanel.h"
 #include "ui/projects/ProjectManagerWindow.h"
@@ -45,6 +46,7 @@
 #include <QAction>
 #include <QApplication>
 #include <QCheckBox>
+#include <QComboBox>
 #include <QDialog>
 #include <QDir>
 #include <QFile>
@@ -733,6 +735,86 @@ private slots:
         const QString media = firstFile(app.project).path;
         QVERIFY2(media.startsWith(path(QStringLiteral("d/media/"))), qPrintable(media));
         QVERIFY(!QFileInfo::exists(path(QStringLiteral("d/Story copy.kkproj")))); // unpack's own
+    }
+
+    void projectStorageConvertsOnTheNextSave()
+    {
+        // Issue 65: Project Settings > Project storage (Linked / Single File) per project. The
+        // choice waits for the next save, which writes the other kind next to the old file
+        // (temporary name, then renamed into place) and keeps working in it.
+        App app;
+        const QString linked = path(QStringLiteral("s/Story.kkproj"));
+        QDir().mkpath(QFileInfo(linked).absolutePath());
+        test::ProjectSpec spec;
+        spec.mediaFile = copyMedia(QStringLiteral("s/clip.mp4"));
+        QVERIFY(test::writeProject(linked, spec));
+        QVERIFY(app.controller()->openFile(linked, false));
+        QVERIFY(!app.controller()->isSingleFile());
+        const auto setStorage = [&](int index) {
+            ProjectSettingsDialog dialog(&app.project);
+            auto* box = dialog.findChild<QComboBox*>(QStringLiteral("ProjectStorage"));
+            QVERIFY(box);
+            box->setCurrentIndex(index);
+            dialog.apply();
+        };
+        const auto leftovers = [&] {
+            QStringList out;
+            for (const QFileInfo& f : QDir(path(QStringLiteral("s")))
+                     .entryInfoList(QDir::Files | QDir::Hidden | QDir::NoDotAndDotDot)) {
+                if (f.fileName().contains(QLatin1String(".part"))
+                    || f.fileName().contains(QLatin1String(".pack-")))
+                    out.append(f.fileName());
+            }
+            return out;
+        };
+        // Linked -> Single File: nothing is written until the save.
+        {
+            ProjectSettingsDialog dialog(&app.project);
+            QCOMPARE(dialog.findChild<QComboBox*>(QStringLiteral("ProjectStorage"))->currentIndex(), 0);
+        }
+        setStorage(1);
+        QCOMPARE(app.project.storageRequest(), Project::StorageRequest::SingleFile);
+        QVERIFY(app.project.isDirty());
+        const QString single = path(QStringLiteral("s/Story.kinoklip"));
+        QVERIFY(!QFileInfo::exists(single));
+        QVERIFY(app.controller()->save());
+        closeNotices();
+        QCOMPARE(app.project.filePath(), single);
+        QVERIFY(app.controller()->isSingleFile());
+        QVERIFY(app.project.storageRequest() == Project::StorageRequest::None);
+        QVERIFY(!app.project.isDirty());
+        QVERIFY(firstFile(app.project).path.startsWith(single + QLatin1Char('/')));
+        QVERIFY(QFileInfo::exists(linked)); // the old file stays
+        QVERIFY2(leftovers().isEmpty(), qPrintable(leftovers().join(QLatin1Char(','))));
+        // The dialog now shows Single File; picking it again requests nothing.
+        {
+            ProjectSettingsDialog dialog(&app.project);
+            QCOMPARE(dialog.findChild<QComboBox*>(QStringLiteral("ProjectStorage"))->currentIndex(), 1);
+            dialog.apply();
+            QCOMPARE(app.project.storageRequest(), Project::StorageRequest::None);
+        }
+        // Single File -> Linked while the old linked file is still there: refused, nothing lost.
+        setStorage(0);
+        QCOMPARE(app.project.storageRequest(), Project::StorageRequest::Linked);
+        QTimer::singleShot(0, qApp, [] {
+            if (QWidget* w = QApplication::activeModalWidget())
+                w->close();
+        });
+        QVERIFY(!app.controller()->save());
+        QVERIFY(app.controller()->isSingleFile());
+        QCOMPARE(app.project.filePath(), single);
+        QCOMPARE(app.project.storageRequest(), Project::StorageRequest::Linked); // still pending
+        // With the old file out of the way the save converts back and unpacks the media.
+        QVERIFY(QFile::remove(linked));
+        QVERIFY(app.controller()->save());
+        closeNotices();
+        QCOMPARE(app.project.filePath(), linked);
+        QVERIFY(!app.controller()->isSingleFile());
+        QVERIFY(app.project.storageRequest() == Project::StorageRequest::None);
+        QVERIFY(QFileInfo::exists(single)); // the single file stays too
+        QVERIFY2(firstFile(app.project).path.startsWith(path(QStringLiteral("s/media/"))),
+            qPrintable(firstFile(app.project).path));
+        QVERIFY2(leftovers().isEmpty(), qPrintable(leftovers().join(QLatin1Char(','))));
     }
 
     void recoveryOfASingleFileProject()

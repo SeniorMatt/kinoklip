@@ -826,13 +826,16 @@ public:
         connect(reset, &QPushButton::clicked, m_library, &QLineEdit::clear);
         m_startup = new QComboBox;
         m_startup->setObjectName(QStringLiteral("StartupAction"));
-        m_startup->addItem(tr("Show the Project Manager"), true);
-        m_startup->addItem(tr("Reopen the last project"), false);
+        m_startup->addItem(tr("Show the Project Manager"), int(prefs::StartupAction::ProjectManager));
+        m_startup->addItem(tr("Reopen the last project"), int(prefs::StartupAction::LastProject));
+        m_startup->addItem(tr("Start New Project"), int(prefs::StartupAction::NewProject));
         itemTip(m_startup, 0, tr("Start with the Project Manager, where you pick a project."));
         itemTip(m_startup, 1, tr("Start by opening the project you worked on last."));
-        m_startup->setCurrentIndex(prefs::startupShowsProjectManager() ? 0 : 1);
+        itemTip(m_startup, 2, tr("Start with a new, empty untitled project."));
+        m_startup->setCurrentIndex(m_startup->findData(int(prefs::startupAction())));
         m_startup->setToolTip(tr("What Kinoklip does when it starts: show the Project Manager "
-                                 "to pick a project, or open the project you worked on last."));
+                                 "to pick a project, open the project you worked on last, or "
+                                 "start a new project."));
         form->addRow(tr("At start-up"), m_startup);
     }
 
@@ -840,7 +843,7 @@ public:
     {
         prefs::setAutosaveMinutes(m_autosave->value());
         prefs::setProjectLibraryDirectory(QDir::fromNativeSeparators(m_library->text().trimmed()));
-        prefs::setStartupShowsProjectManager(m_startup->currentData().toBool());
+        prefs::setStartupAction(prefs::StartupAction(m_startup->currentData().toInt()));
     }
 
 private:

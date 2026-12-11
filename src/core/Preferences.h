@@ -139,9 +139,19 @@ void setAutosaveMinutes(int minutes);
 [[nodiscard]] QString projectLibraryDirectory();
 /// Stores the project library folder ("" = the default).
 void setProjectLibraryDirectory(const QString& dir);
-/// True (default) if start-up shows the Project Manager, false to reopen the last project.
+/// What start-up does (Preferences > Project Save and Load > At start-up).
+enum class StartupAction {
+    ProjectManager, ///< show the Project Manager (default)
+    LastProject, ///< reopen the last project
+    NewProject, ///< start with a fresh untitled project
+};
+/// The stored start-up choice (see kStartupAction).
+[[nodiscard]] StartupAction startupAction();
+/// Stores the start-up choice.
+void setStartupAction(StartupAction action);
+/// True (default) if start-up shows the Project Manager.
 [[nodiscard]] bool startupShowsProjectManager();
-/// Stores the start-up choice (see kStartupAction).
+/// Stores the start-up choice: true = the Project Manager, false = reopen the last project.
 void setStartupShowsProjectManager(bool show);
 
 /// Still image cache budget in MiB (default 256, scaled down on machines under 8 GB; at least 16).

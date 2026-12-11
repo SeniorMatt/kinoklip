@@ -5,10 +5,18 @@
 // the fades at the new cuts, the dialog (count, one undo step, cancel) and the undo.
 #include "../export/ExportTestUtil.h"
 #include "../timeline/TimelineTestUtils.h"
+#include "core/AudioTransitions.h"
+#include "core/EffectRegistry.h"
 #include "core/MediaPool.h"
 #include "render/SilenceCut.h"
 #include "ui/dialogs/RippleDeleteSilenceDialog.h"
+#include "ui/timeline/TimelineController.h"
+#include "ui/timeline/TimelineWidget.h"
 
+#include <QComboBox>
+#include <QLabel>
+#include <QSpinBox>
+#include <QImage>
 #include <QTemporaryDir>
 #include <QTest>
 #include <QUndoStack>
@@ -83,9 +91,68 @@ private slots:
         const auto plan = planFor(r, r.audioA, "a.wav");
         QCOMPARE(plan.cuts, (Cuts {{28, 60}, {90, 97}}));
         QCOMPARE(int(plan.frames()), 39);
-        // A speed change cannot be cut.
-        r.f.data().audioTracks[0].clips[0].speed = 2.0;
-        QVERIFY(!silencecut::planClip(r.f.view(), r.audioA, analyseFile("a.wav"), {}).skipReason.isEmpty());
+        // A clip without audio levels cannot be cut.
+        QVERIFY(!silencecut::planClip(r.f.view(), r.audioA, silencecut::Levels {}, {}).skipReason.isEmpty());
+    }
+
+    void spedUpAndSlowedClipsMapSourceTimeThroughTheSpeed()
+    {
+        // Issue 50: Ripple Delete Silence works on retimed clips. The silences are in source
+        // time (1.1 - 2.4 s and 3.6 - 3.9 s of a.wav); a frame is cut when all the source audio
+        // it shows is silent.
+        {
+            Rig r;
+            ClipData& a = r.f.data().audioTracks[0].clips[0];
+            a.speed = 2.0; // 25 frames = 2 s of source: 62 frames show 4.96 s
+            a.duration = 62;
+            const auto plan = planFor(r, r.audioA, "a.wav");
+            QVERIFY2(plan.skipReason.isEmpty(), qPrintable(plan.skipReason));
+            QCOMPARE(plan.cuts, (Cuts {{14, 30}, {45, 48}}));
+        }
+        {
+            Rig r;
+            ClipData& a = r.f.data().audioTracks[0].clips[0];
+            a.speed = 0.5; // 250 frames show the 5 s
+            a.duration = 250;
+            const auto plan = planFor(r, r.audioA, "a.wav");
+            QVERIFY2(plan.skipReason.isEmpty(), qPrintable(plan.skipReason));
+            QCOMPARE(plan.cuts, (Cuts {{55, 120}, {180, 195}}));
+        }
+    }
+
+    void cutsASpedUpClipAndItsLinkedVideo()
+    {
+        Rig r;
+        for (const TrackRef ref : {TrackRef {TrackType::Audio, 0}, TrackRef {TrackType::Video, 0}}) {
+            ClipData& c = r.f.data().track(ref)->clips[0];
+            c.speed = 2.0;
+            c.duration = 62;
+        }
+        silencecut::Params p;
+        p.minSilenceSec = 0.4;
+        const auto plans = std::vector {planFor(r, r.audioA, "a.wav", p)};
+        QCOMPARE(silencecut::apply(r.f.data(), plans, p), 2);
+        for (const TrackRef ref : {TrackRef {TrackType::Audio, 0}, TrackRef {TrackType::Video, 0}}) {
+            const TrackData& t = *r.f.view().track(ref);
+            QCOMPARE(int(t.clips.size()), 3);
+            QCOMPARE(t.end(), 62 - 16 - 3);
+            QCOMPARE(t.clips[1].sourceInUs, 2'400'000); // the speech after the first silence
+            QCOMPARE(t.clips[1].speed, 2.0);
+        }
+    }
+
+    void reverseClipsAreCutToo()
+    {
+        Rig r;
+        ClipData& a = r.f.data().audioTracks[0].clips[0];
+        a.speed = -1.0;
+        a.sourceInUs = 5'000'000; // plays 5 s backwards
+        a.duration = 125;
+        const auto plan = planFor(r, r.audioA, "a.wav");
+        QVERIFY2(plan.skipReason.isEmpty(), qPrintable(plan.skipReason));
+        // Mirrored silences: 2.6 - 3.9 s and 1.1 - 1.4 s of the playing time.
+        QVERIFY(!plan.cuts.empty());
+        QCOMPARE(int(plan.frames()), 39);
     }
 
     void cutsAudioAndLinkedVideo()
@@ -137,6 +204,30 @@ private slots:
             QCOMPARE(v.fadeInFrames, 0);
             QCOMPARE(v.fadeOutFrames, 0);
         }
+    }
+
+    void anAudioTransitionIsPlacedAtEveryCut()
+    {
+        // Issue 50: "Audio Transition" and "Audio fade/transition length" replace the fade.
+        Rig r;
+        silencecut::Params p;
+        p.minSilenceSec = 0.4;
+        p.fadeFrames = 3;
+        p.audioTransition = QString::fromLatin1(audiotransitions::kExponential);
+        const auto plans = std::vector {planFor(r, r.audioA, "a.wav", p)};
+        QCOMPARE(silencecut::apply(r.f.data(), plans, p), 2);
+        const auto& a = r.f.view().audioTracks[0].clips;
+        QCOMPARE(int(a.size()), 3);
+        QVERIFY(!a[0].transitionIn && !a[0].transitionOut);
+        for (const size_t i : {size_t(1), size_t(2)}) {
+            QVERIFY2(a[i].transitionIn.has_value(), "a transition on the cut");
+            QCOMPARE(a[i].transitionIn->type, QString::fromLatin1(audiotransitions::kExponential));
+            QVERIFY(a[i].transitionIn->duration >= 1 && a[i].transitionIn->duration <= 3);
+            QCOMPARE(a[i].fadeInFrames, 0); // a transition, not a fade
+        }
+        QCOMPARE(a[0].fadeOutFrames, 0);
+        for (const ClipData& v : r.f.view().videoTracks[0].clips)
+            QVERIFY(!v.transitionIn && !v.transitionOut); // the video stays as it is
     }
 
     void twoClipsInSeries()
@@ -200,6 +291,150 @@ private slots:
         QCOMPARE(dialog.applyCuts(), 1);
         QCOMPARE(r.f.project.undoStack()->count(), steps + 1);
         QCOMPARE(r.f.view().audioTracks[0].end(), 125 - 32);
+    }
+
+    void dialogOffersTheAudioTransitionsAndAThreeFrameLength()
+    {
+        Rig r;
+        QSettings().remove(QStringLiteral("rippleDeleteSilence"));
+        RippleDeleteSilenceDialog dialog(&r.f.project, {r.audioA});
+        auto* transition = dialog.findChild<QComboBox*>(QStringLiteral("SilenceTransition"));
+        QVERIFY(transition);
+        // A plain fade first, then every audio transition of the effects library.
+        const auto audio
+            = EffectRegistry::instance().byCategory(EffectCategory::AudioTransition);
+        QVERIFY(audio.size() >= 6);
+        QCOMPARE(transition->count(), int(audio.size()) + 1);
+        QCOMPARE(transition->itemText(0), QStringLiteral("Fade"));
+        for (size_t i = 0; i < audio.size(); ++i) {
+            QCOMPARE(transition->itemData(int(i) + 1).toString(), audio[i]->id);
+            QCOMPARE(transition->itemText(int(i) + 1), audio[i]->name);
+        }
+        QCOMPARE(dialog.params().fadeFrames, 3); // the default length
+        QCOMPARE(dialog.params().audioTransition, audiotransitions::defaultId());
+        QCOMPARE(dialog.findChild<QSpinBox*>(QStringLiteral("SilenceFade"))->suffix(), QStringLiteral(" frames"));
+        silencecut::Params p = dialog.params();
+        p.audioTransition = QString::fromLatin1(audiotransitions::kSCurve);
+        p.fadeFrames = 5;
+        dialog.setParams(p);
+        QCOMPARE(dialog.params().audioTransition, QString::fromLatin1(audiotransitions::kSCurve));
+        QCOMPARE(dialog.params().fadeFrames, 5);
+        p.audioTransition.clear();
+        dialog.setParams(p);
+        QCOMPARE(transition->currentIndex(), 0);
+        dialog.reject();
+    }
+
+    void dialogCutsWithTheChosenTransition()
+    {
+        Rig r;
+        RippleDeleteSilenceDialog dialog(&r.f.project, {r.audioA});
+        dialog.show();
+        dialog.waitForAnalysis();
+        silencecut::Params p;
+        p.minSilenceSec = 0.4;
+        p.fadeFrames = 3;
+        p.audioTransition = QString::fromLatin1(audiotransitions::kCrossFade0dB);
+        dialog.setParams(p);
+        QCOMPARE(dialog.applyCuts(), 2);
+        const auto& a = r.f.view().audioTracks[0].clips;
+        QVERIFY(a[1].transitionIn.has_value());
+        QCOMPARE(a[1].transitionIn->type, QString::fromLatin1(audiotransitions::kCrossFade0dB));
+    }
+
+    void silentAreasAreRedOnTheTimelineWhileTheDialogIsOpen()
+    {
+        // Issue 50: the silent areas that will be cut, in red on the selected clips (and the
+        // clips linked to them), live while the settings change.
+        Rig r;
+        TimelineController controller(r.f.ctx);
+        QWidget host;
+        auto* view = new TimelineWidget(r.f.ctx, &controller, &host);
+        view->setThumbnailProvider({});
+        view->setWaveformProvider({});
+        host.resize(1300, 400);
+        view->resize(1300, 400);
+        host.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&host));
+        view->setPixelsPerFrame(8.0, 0);
+        view->scrollToFrame(0);
+        const auto redPixels = [&] {
+            const QImage img = view->viewport()->grab().toImage();
+            int n = 0;
+            for (int y = 0; y < img.height(); ++y) {
+                for (int x = 0; x < img.width(); ++x) {
+                    const QColor c = img.pixelColor(x, y);
+                    if (c.red() > 120 && c.red() > c.green() + 50 && c.red() > c.blue() + 40)
+                        ++n;
+                }
+            }
+            return n;
+        };
+        const int before = redPixels();
+        QVERIFY(view->silenceHighlight().isEmpty());
+        {
+            RippleDeleteSilenceDialog dialog(&r.f.project, {r.audioA}, &host);
+            dialog.show();
+            dialog.waitForAnalysis();
+            silencecut::Params p;
+            p.minSilenceSec = 0.4;
+            dialog.setParams(p);
+            // The audio clip and its linked video clip show the same two ranges.
+            QCOMPARE(view->silenceHighlight().size(), 2);
+            QCOMPARE(view->silenceHighlight().value(r.audioA), (Cuts {{28, 60}, {90, 97}}));
+            QCOMPARE(view->silenceHighlight().value(r.videoA), (Cuts {{28, 60}, {90, 97}}));
+            QCOMPARE(dialog.highlight(), view->silenceHighlight());
+            const int shown = redPixels();
+            QVERIFY2(shown > before + 1000, qPrintable(QString::number(shown - before)));
+            // A higher minimum length drops the short one, live.
+            p.minSilenceSec = 1.0;
+            dialog.setParams(p);
+            QCOMPARE(view->silenceHighlight().value(r.audioA), (Cuts {{28, 60}}));
+            QVERIFY(redPixels() < shown);
+            // Cancel: the timeline is as before, and the red is gone.
+            dialog.reject();
+        }
+        QVERIFY(view->silenceHighlight().isEmpty());
+        QCOMPARE(redPixels(), before);
+    }
+
+    void silenceCutsTheMixedDownAudioOfACompoundClip()
+    {
+        // Issue 50: Ripple Delete Silence works on compound clips (their mixed-down audio).
+        Rig r;
+        QString error;
+        const quint64 uid = r.f.project.createCompoundClip({r.audioA, r.videoA},
+            QStringLiteral("Compound"), {}, &error);
+        QVERIFY2(uid != 0, qPrintable(error));
+        // The compound clip is a Nested clip on the audio track, linked to the video one.
+        const ClipData& inst = r.f.view().audioTracks[0].clips[0];
+        QCOMPARE(int(inst.kind), int(ClipKind::Nested));
+        r.f.selection.setClips({inst.id});
+        const QVector<quint64> targets = silenceTargets(r.f.project, r.f.selection);
+        QCOMPARE(targets.size(), 1);
+        // Its levels come from the real mixer over the clip's frames.
+        const auto snapshot = r.f.project.timeline()->snapshot();
+        const silencecut::Levels levels = silencecut::analyseMix(*snapshot, inst.id,
+            makeMediaPathMap(r.f.project.mediaPool()->state()));
+        QVERIFY2(levels.valid, qPrintable(levels.error));
+        QVERIFY(levels.timelineTime);
+        QVERIFY(std::abs(int(levels.db.size()) - 500) <= 1);
+        QVERIFY(levels.db[100] < -60.0f); // 1 - 2.5 s of a.wav is silent
+        QVERIFY(levels.db[20] > -20.0f); // tone
+        silencecut::Params p;
+        p.minSilenceSec = 0.4;
+        const auto plan = silencecut::planClip(r.f.view(), inst.id, levels, p);
+        QVERIFY2(plan.skipReason.isEmpty(), qPrintable(plan.skipReason));
+        QCOMPARE(plan.cuts, (Cuts {{28, 60}, {90, 97}}));
+        // The dialog does the same and cuts the instance and its linked video instance.
+        RippleDeleteSilenceDialog dialog(&r.f.project, targets);
+        dialog.show();
+        dialog.waitForAnalysis();
+        dialog.setParams(p);
+        QCOMPARE(dialog.previewText(), QStringLiteral("2 silent parts, 1.6 s"));
+        QCOMPARE(dialog.applyCuts(), 2);
+        QCOMPARE(r.f.view().audioTracks[0].end(), 125 - 39);
+        QCOMPARE(r.f.view().videoTracks[0].end(), 125 - 39);
     }
 
     void cancelLeavesTheTimeline()

@@ -39,7 +39,8 @@ namespace kk {
 /// - General Options: standard video / audio transition and their duration (frames; what
 ///   Ctrl+T adds; Project::standardTransitionId()), project name, starting timecode of new
 ///   timelines (spec 25.12), autosave interval (the user preference `project/autosaveMinutes`,
-///   shared with Preferences > Project Save and Load).
+///   shared with Preferences > Project Save and Load), project storage (Linked or Single
+///   File: Project::storageRequest(), converted by the next save; spec 265).
 /// - Render Cache: render cache / optimized media placeholders.
 /// Settings the engine cannot change yet are shown disabled with a tooltip saying why.
 class ProjectSettingsDialog : public QDialog
@@ -115,6 +116,10 @@ private:
     void addSection(const QString& id, const QString& title, QWidget* page);
 
     void updateWarning();
+    /// Storage shown: the pending request, else the kind of the project file.
+    [[nodiscard]] bool storageIsSingle() const;
+    /// The kind of the project file now (never-saved: the kind New Project creates).
+    [[nodiscard]] bool currentStorageIsSingle() const;
     [[nodiscard]] bool followersHaveClips() const;
     [[nodiscard]] bool confirmFrameRateChange();
 
@@ -130,6 +135,7 @@ private:
     QComboBox* m_toneMap = nullptr; ///< Color Management > Output tone mapping
     QComboBox* m_agxLook = nullptr; ///< Color Management > AgX look
     QSpinBox* m_autosave = nullptr;
+    QComboBox* m_storage = nullptr; ///< General Options > project storage (Linked / Single File)
     QLineEdit* m_timelineStart = nullptr; ///< General Options > starting timecode
     QComboBox* m_stdVideo = nullptr; ///< General Options > standard video transition
     QComboBox* m_stdAudio = nullptr; ///< General Options > standard audio transition

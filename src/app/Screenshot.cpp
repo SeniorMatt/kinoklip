@@ -443,6 +443,7 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
     std::unique_ptr<QWidget> dialog;
     QWidget* panel = nullptr; // panel targets: only this widget is saved
     QWidget* toolWindow = nullptr; // a floating editor composited into the window grab
+    std::unique_ptr<QWidget> toolOwner; // owns toolWindow when it is a dialog made here
     QList<QMenu*> menus;
     QList<QWidget*> popups; // "popup:" targets: open lists and menus of widgets
     QRect popupAnchor; // the widget a "popup:" target opened
@@ -1143,6 +1144,31 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
         d->adjustSize();
         dialog = std::move(d);
         delayMs = kDialogSettleDelayMs * 2; // the audio is analysed on a worker first
+    } else if (target == QLatin1String("ripple-silence-timeline")) {
+        // Spec 266: the Edit page with the dialog beside the timeline and the silent areas in
+        // red on the clips (KK_SCREENSHOT_DEMO=long-audio KK_SCREENSHOT_MEDIA=<a recording with
+        // pauses>; the dialog's settings stay as they are, so the red follows its threshold).
+        window.setCurrentPage(QStringLiteral("edit"));
+        QVector<quint64> ids;
+        for (const TrackData& track : ctx.project->timeline()->data().audioTracks) {
+            for (const ClipData& c : track.clips)
+                ids.append(c.id);
+        }
+        if (ids.isEmpty()) {
+            std::fprintf(stderr, "ripple-silence-timeline: needs a project with audio clips\n");
+            return 2;
+        }
+        ctx.selection->setClips(ids);
+        auto silenceDialog = std::make_unique<RippleDeleteSilenceDialog>(
+            ctx.project, silenceTargets(*ctx.project, *ctx.selection), &window);
+        silenceDialog->setWindowFlag(Qt::Tool, true);
+        silenceDialog->adjustSize();
+        silenceDialog->move(window.mapToGlobal(QPoint(window.width() - silenceDialog->width() - 24, 70)));
+        silenceDialog->show();
+        silenceDialog->waitForAnalysis();
+        toolWindow = silenceDialog.get();
+        toolOwner = std::move(silenceDialog);
+        delayMs = kDialogSettleDelayMs;
     } else if (base == QLatin1String("media") && !section.isEmpty()) {
         // "media:<item name>" (readme): the Media page with that media item selected, so the
         // viewer shows it and the Metadata panel lists its properties; Media Storage shows
@@ -1728,7 +1754,7 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
     } else if (!isPage) {
         std::fprintf(stderr,
             "unknown screenshot target '%s' (use media[:<item>], cut[:tape|clip|strip], edit, "
-            "audio[:eq|dynamics], deliver, ripple-silence, "
+            "audio[:eq|dynamics], deliver, ripple-silence, ripple-silence-timeline, "
             "preferences[:section], "
             "project-settings[:section], keyboard, inspector, keyframes[:curves|narrow], "
             "keyframes-window, masks[:inspector|viewer], subtitles[:inspector], "
@@ -1743,6 +1769,14 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
             "menu:<category>[:<submenu>], normalize-audio)\n",
             qPrintable(target));
         return 2;
+    }
+    // KK_SCREENSHOT_COMBO=<object name>=<index>,... sets combo boxes of the dialog before the grab
+    // (a combo's list is a popup the dialog grab cannot show: the choice shown is the picture).
+    if (dialog && qEnvironmentVariableIsSet("KK_SCREENSHOT_COMBO")) {
+        for (const QString& item : qEnvironmentVariable("KK_SCREENSHOT_COMBO").split(QLatin1Char(','))) {
+            if (auto* combo = dialog->findChild<QComboBox*>(item.section(QLatin1Char('='), 0, 0)))
+                combo->setCurrentIndex(item.section(QLatin1Char('='), 1).toInt());
+        }
     }
     if (dialog)
         dialog->show();

@@ -31552,6 +31552,22 @@ Geschätzte Größe nach dem Verkleinern: %3</translation>
         <source>The project archive could not be restored: %1</source>
         <translation>Das Projektarchiv konnte nicht wiederhergestellt werden: %1</translation>
     </message>
+    <message>
+        <source>%1 already exists. Move or rename it, then save again to change how the project is stored.</source>
+        <translation>%1 existiert bereits. Verschieben oder benennen Sie die Datei um und speichern Sie dann erneut, um die Speicherung des Projekts zu ändern.</translation>
+    </message>
+    <message>
+        <source>The project is now a single file: %1
+The previous project file %2 was left in place.</source>
+        <translation>Das Projekt ist jetzt eine Einzeldatei: %1
+Die bisherige Projektdatei %2 wurde nicht angetastet.</translation>
+    </message>
+    <message>
+        <source>The project now links its media: %1
+The previous project file %2 was left in place.</source>
+        <translation>Das Projekt verknüpft seine Medien jetzt: %1
+Die bisherige Projektdatei %2 wurde nicht angetastet.</translation>
+    </message>
 </context>
 <context>
     <name>kk::ProjectKinds</name>
@@ -32104,12 +32120,20 @@ Geschätzte Größe nach dem Verkleinern: %3</translation>
         <translation>Starten, indem das zuletzt bearbeitete Projekt geöffnet wird.</translation>
     </message>
     <message>
-        <source>What Kinoklip does when it starts: show the Project Manager to pick a project, or open the project you worked on last.</source>
-        <translation>Was Kinoklip beim Start tut: den Projektmanager zur Projektauswahl zeigen oder das zuletzt bearbeitete Projekt öffnen.</translation>
-    </message>
-    <message>
         <source>At start-up</source>
         <translation>Beim Start</translation>
+    </message>
+    <message>
+        <source>Start New Project</source>
+        <translation>Neues Projekt starten</translation>
+    </message>
+    <message>
+        <source>Start with a new, empty untitled project.</source>
+        <translation>Mit einem neuen, leeren, unbenannten Projekt starten.</translation>
+    </message>
+    <message>
+        <source>What Kinoklip does when it starts: show the Project Manager to pick a project, open the project you worked on last, or start a new project.</source>
+        <translation>Was Kinoklip beim Start tut: den Projektmanager zur Projektauswahl zeigen, das zuletzt bearbeitete Projekt öffnen oder ein neues Projekt beginnen.</translation>
     </message>
 </context>
 <context>
@@ -32777,6 +32801,30 @@ Die Timelines, die die Projekteinstellungen verwenden, werden umgerechnet: Clips
     <message>
         <source>Project Settings</source>
         <translation>Projekteinstellungen</translation>
+    </message>
+    <message>
+        <source>Linked</source>
+        <translation>Verknüpft</translation>
+    </message>
+    <message>
+        <source>Single File</source>
+        <translation>Einzeldatei</translation>
+    </message>
+    <message>
+        <source>Project storage</source>
+        <translation>Projektspeicherung</translation>
+    </message>
+    <message>
+        <source>The project file only refers to the media by path. The media stay where they are.</source>
+        <translation>Die Projektdatei verweist nur über den Pfad auf die Medien. Die Medien bleiben, wo sie sind.</translation>
+    </message>
+    <message>
+        <source>The media are packed into the project file, so it can be moved or shared as one file.</source>
+        <translation>Die Medien werden in die Projektdatei gepackt, sodass sie als eine Datei verschoben oder weitergegeben werden kann.</translation>
+    </message>
+    <message>
+        <source>How this project is stored. Changing it converts the project the next time you save: the new file is written next to the old one, which stays in place.</source>
+        <translation>Wie dieses Projekt gespeichert wird. Eine Änderung wandelt das Projekt beim nächsten Speichern um: Die neue Datei wird neben der alten geschrieben, die an ihrem Platz bleibt.</translation>
     </message>
 </context>
 <context>
@@ -41719,10 +41767,6 @@ Clips, Marker und Effekte bleiben zeitgleich und die Keyframes werden neu getakt
         <translation>Audio, das nach der Sprache vor einer stillen Stelle erhalten bleibt</translation>
     </message>
     <message>
-        <source>Audio fade out and fade in at every new cut</source>
-        <translation>Audio-Ausblendung und -Einblendung an jedem neuen Schnitt</translation>
-    </message>
-    <message>
         <source>Threshold</source>
         <translation>Schwellwert</translation>
     </message>
@@ -41737,10 +41781,6 @@ Clips, Marker und Effekte bleiben zeitgleich und die Keyframes werden neu getakt
     <message>
         <source>Padding after</source>
         <translation>Puffer danach</translation>
-    </message>
-    <message>
-        <source>Audio fade at cuts</source>
-        <translation>Audio-Blende an Schnitten</translation>
     </message>
     <message>
         <source>Analysing the audio…</source>
@@ -41759,16 +41799,36 @@ Clips, Marker und Effekte bleiben zeitgleich und die Keyframes werden neu getakt
         <translation>, %1 s</translation>
     </message>
     <message>
-        <source>%n clip skipped (speed change or no audio)</source>
-        <translation>%n Clip übersprungen (Geschwindigkeitsänderung oder kein Audio)</translation>
-    </message>
-    <message>
-        <source>%n clips skipped (speed change or no audio)</source>
-        <translation>%n Clips übersprungen (Geschwindigkeitsänderung oder kein Audio)</translation>
-    </message>
-    <message>
         <source>Select one or more audio clips in the timeline.</source>
         <translation>Wählen Sie einen oder mehrere Audio-Clips in der Timeline aus.</translation>
+    </message>
+    <message>
+        <source>Fade</source>
+        <translation>Blende</translation>
+    </message>
+    <message>
+        <source>The audio transition put on every new cut, or a plain fade</source>
+        <translation>Der Audioübergang an jedem neuen Schnitt oder eine einfache Blende</translation>
+    </message>
+    <message>
+        <source>Length of the audio transition or fade at every new cut, in frames</source>
+        <translation>Länge des Audioübergangs oder der Blende an jedem neuen Schnitt, in Bildern</translation>
+    </message>
+    <message>
+        <source>Audio Transition</source>
+        <translation>Audioübergang</translation>
+    </message>
+    <message>
+        <source>Audio fade/transition length</source>
+        <translation>Länge der Audio-Blende/des Audioübergangs</translation>
+    </message>
+    <message>
+        <source>%n clip skipped (no audio)</source>
+        <translation>%n Clip übersprungen (kein Audio)</translation>
+    </message>
+    <message>
+        <source>%n clips skipped (no audio)</source>
+        <translation>%n Clips übersprungen (kein Audio)</translation>
     </message>
 </context>
 </TS>

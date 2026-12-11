@@ -100,6 +100,10 @@ struct VimPaint
     TrackRef trackTo;
 };
 
+/// Frame ranges drawn red over clips, per clip id (Ripple Delete Silence: the silent areas that
+/// will be cut).
+using SilenceHighlight = QHash<quint64, std::vector<std::pair<int64_t, int64_t>>>;
+
 struct TimelinePaintInput
 {
     const TimelineData* data = nullptr;
@@ -156,6 +160,8 @@ struct TimelinePaintInput
     bool sourceTimecode = false;
     /// Vim mode: the cursor track and the VISUAL selection.
     VimPaint vim;
+    /// Silent areas shown red over the clips while Ripple Delete Silence is open; may be null.
+    const SilenceHighlight* silence = nullptr;
 };
 
 /// Draws the timeline. Keeps per-widget caches (elided clip names, icon pixmaps, waveform and
