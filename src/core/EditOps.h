@@ -395,6 +395,14 @@ struct HandleShortfall
 /// Sets the length of the existing transition at that edge (clamped to [1, the clip-length
 /// limit]). Returns the new length, or 0 if there is no transition or the track is locked.
 int64_t setTransitionDuration(TimelineData& data, quint64 clipId, bool head, int64_t frames);
+/// Overlap model (#45, spec 273): sets the length of the transition at a cut and ripples the
+/// track: the extra frames after the cut come off the outgoing clip's tail, those before the cut
+/// off the incoming clip's head (given back when shortened), so every later clip moves left by
+/// the change in length (right when shortened). With @p linked the linked clips trim the same
+/// way and sync-locked tracks follow. Limited by the clips' length and media. A fade has no
+/// cut and is set as setTransitionDuration() does. Returns the new length (0: none / locked).
+int64_t setTransitionDurationOverlap(
+    TimelineData& data, quint64 clipId, bool head, int64_t frames, bool linked);
 /// Changes the alignment of the transition at that edge (shortened if it no longer fits the
 /// clips). Returns whether anything changed.
 bool setTransitionAlignment(

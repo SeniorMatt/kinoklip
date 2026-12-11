@@ -1369,7 +1369,9 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
         box->adjustSize();
         dialog.reset(box);
         delayMs = kDialogSettleDelayMs;
-    } else if (base == QLatin1String("transition-trim")) {
+    } else if (base == QLatin1String("transition-trim") || base == QLatin1String("overlap-transition")) {
+        // "overlap-transition:before|after" (#45, spec 273): the same clips with a transition at
+        // both cuts; after, each is made 16 frames longer in overlap mode and the track closes up.
         // "transition-trim:before|after" (#45): three clips without media beyond their cuts,
         // then (after) a default transition added at both cuts with Trim Clips.
         auto* timelinePanel = window.findChild<TimelinePanel*>();
@@ -1393,7 +1395,16 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
             c.sourceDurationUs = length * 1'000'000 * d.fps.den / std::max<int64_t>(1, d.fps.num);
             ids.append(editops::overwriteClip(d, {TrackType::Video, 0}, c));
         }
-        if (section == QLatin1String("after")) {
+        if (base == QLatin1String("overlap-transition")) {
+            for (int i = 1; i < ids.size(); ++i) {
+                TransitionData t = EffectRegistry::instance().createTransition(
+                    QStringLiteral("cross_dissolve"), 8);
+                editops::placeTransition(d, ids[i], true, t, false);
+            }
+            if (section == QLatin1String("after"))
+                for (int i = 1; i < ids.size(); ++i)
+                    editops::setTransitionDurationOverlap(d, ids[i], true, 24, true);
+        } else if (section == QLatin1String("after")) {
             for (int i = 1; i < ids.size(); ++i) {
                 TransitionData t = EffectRegistry::instance().createTransition(
                     QStringLiteral("cross_dissolve"), project->standardTransitionFrames());

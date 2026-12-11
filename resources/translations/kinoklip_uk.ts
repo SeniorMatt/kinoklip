@@ -15300,6 +15300,14 @@ Thank you for watching</source>
         <source>Transitions</source>
         <translation>Переходи</translation>
     </message>
+    <message>
+        <source>Overlap transitions (ripple following clips)</source>
+        <translation>Переходи з накладанням (зсувати наступні кліпи)</translation>
+    </message>
+    <message>
+        <source>On: the length of a transition is an overlap of the two clips. Making it longer pulls the second clip and everything after it to the left, making it shorter pushes them to the right, while you drag the edge or change the duration in the Inspector. Off: the length changes only the transition, as in DaVinci Resolve.</source>
+        <translation>Увімкнено: довжина переходу - це накладання двох кліпів. Подовження зсуває другий кліп і все після нього вліво, скорочення зсуває вправо - під час перетягування краю та зміни тривалості в інспекторі. Вимкнено: довжина змінює лише перехід, як у DaVinci Resolve.</translation>
+    </message>
 </context>
 <context>
     <name>kk::EdlExport</name>
@@ -34483,6 +34491,26 @@ The timelines that use the project settings are converted: clips, markers and ef
     <message>
         <source>Audio Only</source>
         <translation>Лише аудіо</translation>
+    </message>
+    <message>
+        <source>Preset:</source>
+        <translation>Пресет:</translation>
+    </message>
+    <message>
+        <source>Choose a render preset. Right-click to show the presets as tiles.</source>
+        <translation>Виберіть пресет рендерингу. Правий клік показує пресети плитками.</translation>
+    </message>
+    <message>
+        <source>Render Presets As</source>
+        <translation>Показувати пресети як</translation>
+    </message>
+    <message>
+        <source>Drop-down</source>
+        <translation>Випадаючий список</translation>
+    </message>
+    <message>
+        <source>Tiles</source>
+        <translation>Плитки</translation>
     </message>
 </context>
 <context>

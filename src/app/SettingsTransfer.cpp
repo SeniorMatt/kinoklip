@@ -114,8 +114,9 @@ const QVector<Rule>& rules()
                  "edit/trimToolSlideInNameBar", "edit/twoUpProgramLook", "edit/timelineTabs",
                  "edit/rulerPressJumpsPlayhead", "edit/trimToPlayheadRipples",
                  "edit/syncLockNewTracks", "edit/transitionFreezeFrames",
-                 "edit/transitionTrimAsk"})
+                 "edit/transitionTrimAsk", "edit/overlapTransitions"})
             add(k, Kind::Bool);
+        add("deliver/presetStyle", Kind::Choice, 0, 0, {"dropdown", "tiles"});
         add("timeline/thumbnails", Kind::Choice, 0, 0, {"filmstrip", "headtail", "none"});
         add("timeline/waveforms", Kind::Bool);
         add("timeline/sourceTimecode", Kind::Bool);

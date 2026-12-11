@@ -219,6 +219,61 @@ private Q_SLOTS:
         QCOMPARE(panel->currentPresetId(), presets.all().first().id);
     }
 
+    // #63, spec 256.4: the classic look shows a labelled "Preset:" drop-down instead of the
+    // tile row by default; the tiles stay a choice.
+    void presetsAreADropDownByDefault()
+    {
+        PanelFixture fx;
+        QSettings().remove(QStringLiteral("deliver"));
+        ExportPresets presets;
+        auto* panel = new RenderSettingsPanel(fx.ctx, &presets);
+        std::unique_ptr<QWidget> owner(panel);
+        panel->resize(335, 640);
+        panel->show();
+        QApplication::processEvents();
+        auto* combo = panel->findChild<QComboBox*>(QStringLiteral("RenderPresetCombo"));
+        if (!combo) // the Resolve look has its own Preset button and list
+            QSKIP("the Resolve look keeps its Preset button");
+        QVERIFY(!panel->presetsAsTiles());
+        auto* row = panel->findChild<RenderPresetRow*>();
+        QVERIFY(row && !row->isVisible());
+        QVERIFY(combo->isVisible());
+        // Every preset is listed, grouped under headings that cannot be chosen.
+        int presetsListed = 0, headings = 0;
+        for (int i = 0; i < combo->count(); ++i) {
+            if (combo->itemData(i).toString().isEmpty())
+                ++headings;
+            else
+                ++presetsListed;
+        }
+        QCOMPARE(presetsListed, int(presets.all().size()));
+        QVERIFY(headings >= 2);
+        // Choosing applies the preset and the combo shows it.
+        const ExportPreset& pick = presets.all().last();
+        const int index = combo->findData(pick.id);
+        QVERIFY(index >= 0);
+        combo->setCurrentIndex(index);
+        emit combo->activated(index);
+        QCOMPARE(panel->currentPresetId(), pick.id);
+        QCOMPARE(combo->currentData().toString(), pick.id);
+        // Applying from the Presets submenu moves the combo too.
+        const ExportPreset& first = presets.all().first();
+        panel->applyPreset(first.id);
+        QCOMPARE(combo->currentData().toString(), first.id);
+        // Tiles come back by choice and the choice is stored.
+        panel->setPresetsAsTiles(true);
+        QApplication::processEvents();
+        QVERIFY(row->isVisible());
+        QVERIFY(!combo->isVisible());
+        QCOMPARE(QSettings().value(QStringLiteral("deliver/presetStyle")).toString(),
+            QStringLiteral("tiles"));
+        owner.reset();
+        auto* again = new RenderSettingsPanel(fx.ctx, &presets);
+        std::unique_ptr<QWidget> owner2(again);
+        QVERIFY(again->presetsAsTiles());
+        QSettings().remove(QStringLiteral("deliver"));
+    }
+
     void renderSettingsForm()
     {
         PanelFixture fx;

@@ -1042,6 +1042,17 @@ public:
         m_transitionTrimAsk->setToolTip(tr("Off: clips with too little media beyond the cut are "
                                            "trimmed without asking when you add a transition."));
         form->addRow(QString(), m_transitionTrimAsk);
+        m_overlapTransitions = new QCheckBox(tr("Overlap transitions (ripple following clips)"));
+        m_overlapTransitions->setObjectName(QStringLiteral("OverlapTransitions"));
+        m_overlapTransitions->setChecked(EditBehaviour::overlapTransitions());
+        m_overlapTransitions->setToolTip(tr("On: the length of a transition is an overlap of the "
+                                            "two clips. Making it longer pulls the second clip and "
+                                            "everything after it to the left, making it shorter "
+                                            "pushes them to the right, while you drag the edge or "
+                                            "change the duration in the Inspector. Off: the "
+                                            "length changes only the transition, as in DaVinci "
+                                            "Resolve."));
+        form->addRow(QString(), m_overlapTransitions);
     }
 
     void apply() override
@@ -1061,6 +1072,7 @@ public:
         s.setValue(QStringLiteral("edit/syncLockNewTracks"), m_syncLockNew->isChecked());
         s.setValue(QStringLiteral("edit/transitionFreezeFrames"), m_transitionFreeze->isChecked());
         s.setValue(QStringLiteral("edit/transitionTrimAsk"), m_transitionTrimAsk->isChecked());
+        s.setValue(QStringLiteral("edit/overlapTransitions"), m_overlapTransitions->isChecked());
         EditBehaviour::setZoomAnchor(m_zoom->currentData().toString() == QLatin1String("mouse")
                 ? ZoomAnchor::Cursor
                 : ZoomAnchor::Playhead);
@@ -1084,6 +1096,7 @@ private:
     QCheckBox* m_syncLockNew = nullptr;
     QCheckBox* m_transitionFreeze = nullptr;
     QCheckBox* m_transitionTrimAsk = nullptr;
+    QCheckBox* m_overlapTransitions = nullptr;
 };
 
 // ---- User: Timeline and Media Pool ---------------------------------------------------

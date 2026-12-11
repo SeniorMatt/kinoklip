@@ -16,7 +16,12 @@ bool EditBehaviour::limitTransitionsByHandles()
 
 bool EditBehaviour::askBeforeTrimmingForTransition()
 {
-    return QSettings().value(QStringLiteral("edit/transitionTrimAsk"), true).toBool();
+    return QSettings().value(QStringLiteral("edit/transitionTrimAsk"), false).toBool();
+}
+
+bool EditBehaviour::overlapTransitions()
+{
+    return QSettings().value(QStringLiteral("edit/overlapTransitions"), false).toBool();
 }
 
 bool EditBehaviour::syncLockNewTracks()

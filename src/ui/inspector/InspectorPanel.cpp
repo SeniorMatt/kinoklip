@@ -7,6 +7,7 @@
 #include "core/AudioTransitions.h"
 #include "plugins/AudioPluginRegistry.h"
 #include "plugins/PluginRegistry.h"
+#include "core/EditBehaviour.h"
 #include "core/EditOps.h"
 #include "core/VideoEffectKeys.h"
 #include "core/MixerOps.h"
@@ -518,7 +519,31 @@ void InspectorPanel::modifyClip(quint64 clipId, const std::function<void(ClipDat
         const QVector<quint64> peers = editPeers(clipId);
         const std::optional<ClipData> before
             = peers.isEmpty() ? std::nullopt : std::optional<ClipData>(*c);
+        const std::optional<int64_t> durIn
+            = c->transitionIn ? std::optional<int64_t>(c->transitionIn->duration) : std::nullopt;
+        const std::optional<int64_t> durOut
+            = c->transitionOut ? std::optional<int64_t>(c->transitionOut->duration) : std::nullopt;
         mutate(*c);
+        if (EditBehaviour::overlapTransitions()) {
+            // Overlap transitions (spec 273): a new length goes through the ripple, not into
+            // the transition alone; the Inspector's own value is put back first.
+            for (const bool head : {true, false}) {
+                std::optional<TransitionData>& slot = head ? c->transitionIn : c->transitionOut;
+                const std::optional<int64_t>& was = head ? durIn : durOut;
+                if (!slot || !was || slot->duration == *was)
+                    continue;
+                const int64_t wanted = slot->duration;
+                slot->duration = *was;
+                editops::setTransitionDurationOverlap(data, clipId, head, wanted, true);
+                c = editops::clipById(data, clipId);
+                if (!c)
+                    break;
+            }
+            if (!c) {
+                timeline->notifyChanged();
+                return;
+            }
+        }
         if (before) {
             const ClipData after = *c; // peers live in the same track vectors: copy first
             for (quint64 id : peers)
