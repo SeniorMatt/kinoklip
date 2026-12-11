@@ -239,7 +239,49 @@ bool ProjectController::saveContainer(QString* error)
         return false;
     pack::invalidateIndexCache(path);
     m_ctx.project->markSaved(path);
+    // Media nothing refers to any more (deleted from the Media Pool) does not stay in the file:
+    // the file is rewritten without it (issue 73). A failure here keeps the saved file as it is.
+    if (!m_package->unusedMedia().isEmpty())
+        dropUnusedMedia();
     return true;
+}
+
+void ProjectController::dropUnusedMedia()
+{
+    const QString path = m_package->path();
+    // Every reader of the file lets go before it is replaced (Windows cannot rename over an
+    // open file); decoders open the new file afterwards.
+    if (m_ctx.playback)
+        m_ctx.playback->stop();
+    QStringList embedded;
+    const QString prefix = path + QLatin1Char('/');
+    for (const MediaItem& m : m_ctx.project->mediaPool()->state().items) {
+        if (m.path.startsWith(prefix))
+            embedded.append(m.path);
+    }
+    media::MediaCache& cache = media::MediaCache::instance();
+    for (const QString& p : std::as_const(embedded))
+        cache.invalidate(p);
+    cache.clearMemoryCache();
+    m_package.reset(); // the lock stays: nobody else writes meanwhile
+    pack::CompactResult result;
+    runWithProgress(m_window, tr("Save Project"),
+        tr("Removing unused media from %1…").arg(QFileInfo(path).fileName()),
+        [&](const TaskProgress&) { result = pack::compactProject(path); });
+    pack::invalidateIndexCache(path);
+    QString error;
+    m_package = pack::ProjectPackage::open(path, true, &error);
+    if (!m_package) {
+        releaseContainer();
+        m_readOnly = true;
+        updatePackageActions();
+        QMessageBox::critical(m_window, tr("Save Project"),
+            tr("The project file could not be opened again: %1").arg(error));
+        return;
+    }
+    for (const QString& p : std::as_const(embedded))
+        cache.invalidate(p);
+    m_ctx.project->mediaPool()->recheckOffline();
 }
 
 void ProjectController::releasePackage()

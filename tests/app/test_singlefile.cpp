@@ -582,6 +582,39 @@ private slots:
         deleteThroughTheMenu(app);
     }
 
+    void saveDropsDeletedMedia()
+    {
+        // Issue 73: media deleted from the pool does not stay in the single file project.
+        App app;
+        const QString file = newSingleFile(app, QStringLiteral("Trim"));
+        const QStringList ids = importMediaWithFeedback(app.ctx,
+            {copyMedia(QStringLiteral("m/keep.mp4")), copyMedia(QStringLiteral("m/drop.jpg"), "still.jpg")},
+            app.window.get());
+        QCOMPARE(ids.size(), 2);
+        app.append(ids.front()); // on the timeline: never dropped
+        app.trigger("file.save");
+        const qint64 before = QFileInfo(file).size();
+        QCOMPARE(app.controller()->package()->media().size(), qsizetype(2));
+        app.project.beginEdit(QStringLiteral("remove"));
+        app.project.mediaPool()->removeItem(ids.back());
+        app.project.endEdit();
+        app.trigger("file.save");
+        QVERIFY(app.controller()->package());
+        QCOMPARE(app.controller()->package()->media().size(), qsizetype(1));
+        QVERIFY(app.controller()->package()->unusedMedia().isEmpty());
+        QVERIFY(QFileInfo(file).size() < before);
+        // Another save with the clip still on the timeline keeps it, and it decodes.
+        app.trigger("file.save");
+        QCOMPARE(app.controller()->package()->media().size(), qsizetype(1));
+        const MediaItem kept = firstFile(app.project);
+        QVERIFY(!app.project.mediaPool()->isOffline(kept.id));
+        QVERIFY(!test::decodeAt(kept.path, 400'000).isNull());
+        // The file on disk really lacks the dropped entry.
+        const auto reopened = pack::ProjectPackage::open(file, false, nullptr);
+        QVERIFY(reopened);
+        QCOMPARE(reopened->media().size(), qsizetype(1));
+    }
+
     void packCompactVerifyUnpackThroughTheFileMenu()
     {
         App app;
@@ -615,14 +648,15 @@ private slots:
         QVERIFY(clip.path.startsWith(packed + QLatin1Char('/')));
 
         // An unused file and old saves: Compact shows the sizes and removes them.
-        const QStringList extra = importMediaWithFeedback(
-            app.ctx, {copyMedia(QStringLiteral("trip/extra.jpg"), "still.jpg")}, app.window.get());
-        QCOMPARE(extra.size(), 1);
-        app.trigger("file.save");
-        app.project.beginEdit(QStringLiteral("remove"));
-        app.project.mediaPool()->removeItem(extra.front());
-        app.project.endEdit();
-        app.trigger("file.save");
+        // (Saving drops media the pool no longer has by itself, issue 73, so the file is added
+        // to the container behind the pool's back.)
+        QVector<pack::ProjectPackage::Added> extra;
+        QString addError;
+        QCOMPARE(app.controller()->package()->addMedia(
+                     {copyMedia(QStringLiteral("trip/extra.jpg"), "still.jpg")}, &extra, {},
+                     &addError),
+            pack::Status::Ok);
+        QCOMPARE(extra.size(), qsizetype(1));
         QCOMPARE(int(app.controller()->package()->unusedMedia().size()), 1);
         const qint64 before = QFileInfo(packed).size();
         answerNextMessageBox(QStringLiteral("Cancel")); // the question: nothing happens
