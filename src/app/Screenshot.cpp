@@ -443,6 +443,7 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
     std::unique_ptr<QWidget> dialog;
     QWidget* panel = nullptr; // panel targets: only this widget is saved
     QWidget* toolWindow = nullptr; // a floating editor composited into the window grab
+    std::unique_ptr<QWidget> toolOwner; // owns toolWindow when it is a dialog made here
     QList<QMenu*> menus;
     QList<QWidget*> popups; // "popup:" targets: open lists and menus of widgets
     QRect popupAnchor; // the widget a "popup:" target opened
@@ -1158,8 +1159,7 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
             return 2;
         }
         ctx.selection->setClips(ids);
-        static std::unique_ptr<RippleDeleteSilenceDialog> silenceDialog;
-        silenceDialog = std::make_unique<RippleDeleteSilenceDialog>(
+        auto silenceDialog = std::make_unique<RippleDeleteSilenceDialog>(
             ctx.project, silenceTargets(*ctx.project, *ctx.selection), &window);
         silenceDialog->setWindowFlag(Qt::Tool, true);
         silenceDialog->adjustSize();
@@ -1167,6 +1167,7 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
         silenceDialog->show();
         silenceDialog->waitForAnalysis();
         toolWindow = silenceDialog.get();
+        toolOwner = std::move(silenceDialog);
         delayMs = kDialogSettleDelayMs;
     } else if (base == QLatin1String("media") && !section.isEmpty()) {
         // "media:<item name>" (readme): the Media page with that media item selected, so the
