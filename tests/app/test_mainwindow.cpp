@@ -264,6 +264,8 @@ private slots:
         QVERIFY(window.setCurrentPage(QStringLiteral("color")));
         switchTo(false, QStringLiteral("BreezeLight"), "breeze-light-color-page", QStringLiteral("color"));
         theme::setResolveLook(true);
+        // The look switches stored the Color page and the layouts: the later tests start fresh.
+        QSettings().clear();
     }
 
     void panelTogglesFollowPage()
