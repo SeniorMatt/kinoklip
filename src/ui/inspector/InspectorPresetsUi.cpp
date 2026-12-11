@@ -68,6 +68,7 @@ QToolButton* InspectorPanel::makePresetButton(
     button->setFixedSize(20, 20);
     button->setToolTip(tip);
     button->setFocusPolicy(Qt::NoFocus);
+    button->setProperty("vimSkip", true); // tab and clip buttons are no rows of the Vim form
     connect(button, &QToolButton::clicked, this, [this, button, scope] {
         QMenu* menu = presetMenu(scope);
         menu->exec(button->mapToGlobal(QPoint(0, button->height())));

@@ -1178,6 +1178,8 @@ void ParamRow::jump(bool forward)
 QList<QWidget*> ParamRow::vimWidgets() const
 {
     QList<QWidget*> widgets {m_label, m_reset};
+    if (m_preset)
+        widgets.append(m_preset);
     if (m_main)
         widgets.append(m_main);
     widgets.append(m_extra);
