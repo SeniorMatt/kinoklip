@@ -187,7 +187,7 @@ private slots:
         for (const QString& id : expected)
             QVERIFY2(reg.find(id), qPrintable(id));
         // The 4 first transitions + 57 of version 1.2 (tests/render/test_transitions.cpp) + Fusion Composition + DCTL Transition + Luma Wipe.
-        QCOMPARE(reg.byCategory(EffectCategory::Transition).size(), 64);
+        QCOMPARE(reg.byCategory(EffectCategory::Transition).size(), 68); // + 4 Shader FX transitions (spec 271)
         // 8 v0.1 effects + 24 of the v4 batch 1 (tests/render/test_videoeffects.cpp) + 30 of
         // batch 2 (tests/render/test_videoeffects2.cpp) + 11 of version 1.2
         // (tests/render/test_effectsgap.cpp) + 17 of its second part
@@ -196,7 +196,7 @@ private slots:
         // tracking effects (Match Move, Surface Tracker, Warper; tests/render/test_trackers.cpp) + Background Removal
         // (tests/render/test_backgroundremoval.cpp) + 6 colour management effects
         // (tests/render/test_colormanagement.cpp).
-        QCOMPARE(reg.byCategory(EffectCategory::VideoEffect).size(), 120); // + the Mask effect (issue 48, test_effectorder) + Temporal Noise Reduction (test_effects5) + Shadertoy (test_shadertoy)
+        QCOMPARE(reg.byCategory(EffectCategory::VideoEffect).size(), 122); // + Anamorphic Flare and Lens Water Drops (spec 271) + the Mask effect (issue 48, test_effectorder) + Temporal Noise Reduction (test_effects5) + Shadertoy (test_shadertoy)
 
         // Every descriptor is well-formed.
         for (const EffectDescriptor& d : reg.all()) {
