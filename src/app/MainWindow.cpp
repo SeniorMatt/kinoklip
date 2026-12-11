@@ -1361,6 +1361,8 @@ void MainWindow::setInterfaceToolbarShown(bool shown)
         const QSignalBlocker block(a);
         a->setChecked(shown);
     }
+    if (m_editPage)
+        m_editPage->syncTitleFullHeightButtons();
     if (m_layoutSaveTimer)
         m_layoutSaveTimer->start();
 }

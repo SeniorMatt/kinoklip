@@ -585,6 +585,11 @@ void EditPage::setPanelVisible(PanelId id, bool visible)
     if (!panel || panel->isHidden() == !visible)
         return;
     panel->setVisible(visible);
+    // With the right column at full height the Mixer opens inside it, like the Inspector (#69).
+    if (id == PanelId::Mixer && visible && m_rightFullHeight && !mixerInRightColumn()) {
+        placeMixer(true);
+        m_mixerAutoPlaced = true;
+    }
     // A Mixer that was switched into the right column goes back beside the timeline when it
     // closes, so the Mixer button of the interface bar opens it there again.
     if (id == PanelId::Mixer && !visible && mixerInRightColumn())
@@ -697,8 +702,6 @@ void EditPage::setupPanelSwitchers()
             if (m_ctx.actions->contains(id)) {
                 QAction* action = m_ctx.actions->action(id);
                 (left ? m_leftTitleAction : m_rightTitleAction) = action;
-                QToolButton* button = frame->addTitleBarAction(action);
-                button->setObjectName(QStringLiteral("PanelFullHeightButton"));
             }
         }
         frame->setTitleSwitcher([this, self, group](QMenu* menu) {
@@ -711,6 +714,33 @@ void EditPage::setupPanelSwitchers()
                 connect(action, &QAction::triggered, this, [this, self, id] { switchPanel(self, id); });
             }
         });
+    }
+    syncTitleFullHeightButtons();
+}
+
+void EditPage::syncTitleFullHeightButtons()
+{
+    // The interface toolbar has the Full Height switches (left of Media Pool, right of Mixer), so
+    // the title bars repeat them only while that toolbar is hidden: then they are the only way
+    // to reach them (#69).
+    QAction* bar = m_ctx.actions && m_ctx.actions->contains(QStringLiteral("view.show_interface_toolbar"))
+        ? m_ctx.actions->action(QStringLiteral("view.show_interface_toolbar"))
+        : nullptr;
+    const bool wanted = !(bar && bar->isChecked());
+    for (auto it = m_panels.cbegin(); it != m_panels.cend(); ++it) {
+        auto* frame = qobject_cast<PanelFrame*>(it.value());
+        QAction* action = columnOf(it.key()) == m_leftColumn ? m_leftTitleAction : m_rightTitleAction;
+        if (!frame || !action || switchGroup(it.key()).isEmpty())
+            continue;
+        const auto buttons = frame->titleBar()->findChildren<QToolButton*>(
+            QStringLiteral("PanelFullHeightButton"), Qt::FindDirectChildrenOnly);
+        if (wanted && buttons.isEmpty()) {
+            QToolButton* button = frame->addTitleBarAction(action);
+            button->setObjectName(QStringLiteral("PanelFullHeightButton"));
+        } else if (!wanted) {
+            for (QToolButton* b : buttons)
+                b->deleteLater();
+        }
     }
 }
 
@@ -797,6 +827,15 @@ void EditPage::setRightColumnFullHeight(bool full)
     if (full == m_rightFullHeight)
         return;
     m_rightFullHeight = full;
+    // An open Mixer follows the column in and, if it was brought in by this switch, back out.
+    if (full && !m_mixer->isHidden() && !mixerInRightColumn()) {
+        placeMixer(true);
+        m_mixerAutoPlaced = true;
+    } else if (!full && m_mixerAutoPlaced && mixerInRightColumn()) {
+        placeMixer(false);
+    }
+    if (!full)
+        m_mixerAutoPlaced = false;
     Q_EMIT rightColumnFullHeightChanged(full);
     if (m_rightTitleAction && m_rightTitleAction->isChecked() != full)
         m_rightTitleAction->setChecked(full);

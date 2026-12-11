@@ -593,6 +593,16 @@ private slots:
         const auto button = [](PanelFrame* panel) {
             return panel->findChild<QToolButton*>(QStringLiteral("PanelFullHeightButton"));
         };
+        // #69: with the interface toolbar shown its switches do the work; no panel repeats them.
+        QVERIFY(f.window->interfaceToolbarShown());
+        for (PanelFrame* panel : std::initializer_list<PanelFrame*>{page->mediaPool(), page->effectsPanel(),
+                 page->editIndex(), page->keyframes(), page->inspector(), page->metadata(),
+                 page->mixerFrame()})
+            QVERIFY(!button(panel));
+        // Hidden toolbar: the title bars are the only way to the switches.
+        f.window->setInterfaceToolbarShown(false);
+        QCoreApplication::processEvents();
+        QVERIFY(button(page->mixerFrame()) && button(page->editIndex()));
         QToolButton* left = button(page->mediaPool());
         QToolButton* right = button(page->inspector());
         QVERIFY(left && right && left->isVisibleTo(page->mediaPool()) && right->isVisibleTo(page->inspector()));
@@ -626,6 +636,29 @@ private slots:
         QCoreApplication::processEvents();
         QVERIFY(page->rightColumnFullHeight());
         settings.clear();
+    }
+
+    // #69: with the right column at full height the Mixer opens inside it, like the Inspector,
+    // and goes back beside the timeline when the column is no longer full height.
+    void mixerOpensInTheFullHeightRightColumn()
+    {
+        Fixture f;
+        QVERIFY(f.showPage("view.page_edit", 1920));
+        EditPage* page = f.window->editPage();
+        page->setPanelVisible(PanelId::Inspector, true);
+        page->setRightColumnFullHeight(true);
+        QCoreApplication::processEvents();
+        QVERIFY(!page->mixerInRightColumn());
+        page->setPanelVisible(PanelId::Mixer, true);
+        QCoreApplication::processEvents();
+        QVERIFY(page->mixerInRightColumn());
+        QVERIFY(page->isPanelVisible(PanelId::Inspector) && page->isPanelVisible(PanelId::Mixer));
+        page->setRightColumnFullHeight(false);
+        QCoreApplication::processEvents();
+        QVERIFY(!page->mixerInRightColumn() && page->isPanelVisible(PanelId::Mixer));
+        // An open Mixer follows the column in when it turns full height.
+        page->setRightColumnFullHeight(true);
+        QVERIFY(page->mixerInRightColumn());
     }
 
     // Workspace > Show Interface Toolbar hides the bar at the top; the choice is saved with the
