@@ -5,6 +5,9 @@ GitHub Actions does the same on every run of `.github/workflows/windows-build.ym
 (`gh workflow run windows-build.yml --ref <branch> -f tests=quick`); the portable zip is the workflow artifact
 `Kinoklip-windows-x86_64`.
 
+Tests that still assume Linux are labelled `windows-pending` (list: `KK_TESTS_WINDOWS_PENDING` in `CMakeLists.txt`);
+run them with `ctest -L windows-pending`.
+
 ## Packages
 
 In an "MSYS2 UCRT64" shell:
