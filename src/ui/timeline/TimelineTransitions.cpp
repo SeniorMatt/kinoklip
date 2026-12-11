@@ -145,7 +145,10 @@ bool TimelineController::addTransition(const QString& typeId)
             slot = EffectRegistry::instance().createTransition(
                 typeId.isEmpty() ? effectactions::defaultTransitionId(*project(), e.type) : typeId,
                 e.frames);
-            if (choice == HandleChoice::TrimClips && e.needsTrim)
+            if (EditBehaviour::overlapTransitions())
+                ops::overlapAfterPlace(
+                    data, e.clip, e.head, 0, TransitionAlignment::Centre, m_linked);
+            else if (choice == HandleChoice::TrimClips && e.needsTrim)
                 ops::trimForTransition(data, e.clip, e.head, m_linked);
             changed = true;
         }
@@ -219,7 +222,7 @@ bool TimelineController::pasteTransition()
         for (const auto& [clipId, head] : std::as_const(todo)) {
             const bool trim = choice == HandleChoice::TrimClips
                 && ops::transitionNeedsTrim(data, clipId, head, board);
-            if (ops::placeTransition(data, clipId, head, board)) {
+            if (ops::placeTransitionOverlap(data, clipId, head, board, m_linked)) {
                 if (trim)
                     ops::trimForTransition(data, clipId, head, m_linked);
                 placed.append({clipId, head});
@@ -273,11 +276,9 @@ bool TimelineController::deleteTransition(const TransitionRef& ref)
         ClipData* clip = ops::clipById(data, ref.clipId);
         if (!clip || !track || track->locked)
             return false;
-        auto& slot = ref.head ? clip->transitionIn : clip->transitionOut;
-        if (!slot)
+        if (!(ref.head ? clip->transitionIn : clip->transitionOut))
             return false;
-        slot.reset();
-        return true;
+        return ops::removeTransitionOverlap(data, ref.clipId, ref.head, m_linked);
     });
     if (changed && m_ctx.selection->transition() == ref)
         m_ctx.selection->clear();

@@ -403,6 +403,21 @@ int64_t setTransitionDuration(TimelineData& data, quint64 clipId, bool head, int
 /// cut and is set as setTransitionDuration() does. Returns the new length (0: none / locked).
 int64_t setTransitionDurationOverlap(
     TimelineData& data, quint64 clipId, bool head, int64_t frames, bool linked);
+/// After a transition was stored at that edge (by placeTransition() or by hand) in overlap mode:
+/// ripples the track from the overlap it had (@p previousDuration, 0 = none) to the one its
+/// length and alignment now ask for, so the overlap equals the window. Clips too short for it
+/// keep the transition without an overlap.
+void overlapAfterPlace(TimelineData& data, quint64 clipId, bool head, int64_t previousDuration,
+    TransitionAlignment previousAlignment, bool linked);
+/// placeTransition() for the editor: with "Overlap transitions" on the placed transition's
+/// window also ripples the track (overlapAfterPlace(); a replaced transition counts as the
+/// previous overlap) and needs no handles; off, it is placeTransition().
+bool placeTransitionOverlap(TimelineData& data, quint64 clipId, bool head,
+    const TransitionData& transition, bool linked);
+/// Removes the transition at that edge; with "Overlap transitions" on the frames of its overlap
+/// go back to the clips (as far as their media allows) and later clips ripple back. Returns
+/// false when there is none or the track is locked.
+bool removeTransitionOverlap(TimelineData& data, quint64 clipId, bool head, bool linked);
 /// Changes the alignment of the transition at that edge (shortened if it no longer fits the
 /// clips). Returns whether anything changed.
 bool setTransitionAlignment(
