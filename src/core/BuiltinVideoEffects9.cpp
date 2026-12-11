@@ -186,9 +186,9 @@ void EffectRegistry::registerVideoEffects9()
     {
         ParamDescriptor code = text(k::ShadertoyCode, tr("Shader"), shadertoy::defaultSource());
         code.multiline = true;
-        code.tooltip = tr("The text of a Shadertoy \"Image\" shader: a mainImage function that "
-                          "may use iResolution, iTime, iTimeDelta, iFrame, iMouse, iDate, "
-                          "iChannel0 (the clip) and iChannel1 to iChannel3 (the pictures below)");
+        code.tooltip = tr("The tabs of a Shadertoy: Image, Common and Buffer A to D, each with the "
+                          "source of its iChannel0 to iChannel3. Paste the text of a tab into it, "
+                          "or a whole Shadertoy JSON export into the Image tab to fill every tab");
         QVector<ParamDescriptor> params {code};
         params << number(k::ShadertoyMouseX, tr("Mouse X"), 0, 100, 50, 0.5, kPercent)
                << number(k::ShadertoyMouseY, tr("Mouse Y"), 0, 100, 50, 0.5, kPercent)
@@ -214,13 +214,13 @@ void EffectRegistry::registerVideoEffects9()
             tr("Buffer D")};
         ParamDescriptor common = text(k::ShadertoyCommon, tr("Common"), QString());
         common.multiline = true;
-        common.section = tr("Common and Buffers");
+        common.hidden = true; // edited in the tabs of the Shader row
         common.tooltip = tr("The text of the Common tab: code added in front of every pass");
         params << common;
         for (int pass = 0; pass < 4; ++pass) {
             ParamDescriptor buffer = text(k::shadertoyBuffer(pass), tr("Buffer %1").arg(QChar(u'A' + pass)), QString());
             buffer.multiline = true;
-            buffer.section = tr("Common and Buffers");
+            buffer.hidden = true; // edited in the tabs of the Shader row
             buffer.tooltip = tr("The text of a Buffer tab: a mainImage function drawn into a float "
                                 "picture of the layer's size, every frame, before the Image. "
                                 "Empty: the buffer is not used. A buffer that reads itself or a "
@@ -233,7 +233,7 @@ void EffectRegistry::registerVideoEffects9()
                 ParamDescriptor bind = choice(k::shadertoyBinding(pass, ch),
                     tr("%1 iChannel%2").arg(passName).arg(ch), shadertoy::sourceIds(), sourceLabels,
                     QStringLiteral("default"));
-                bind.section = tr("Channel Sources");
+                bind.hidden = true; // chosen in the tabs of the Shader row
                 bind.tooltip = tr("What this channel of the pass reads. Default: the clip and the "
                                   "pictures for the Image, nothing for a buffer");
                 params << bind;
@@ -241,8 +241,8 @@ void EffectRegistry::registerVideoEffects9()
         }
         add(effect(fxid::Shadertoy, tr("Shadertoy"), g::Stylize,
             tr("Runs a shader pasted from shadertoy.com on the clip (iChannel0) with Shadertoy's "
-               "uniforms: iResolution, iTime, iMouse and three more pictures. Preview and "
-               "export use the GPU"),
+               "uniforms: iResolution, iTime, iMouse and three more pictures. Buffer A to D and "
+               "Common tabs work too. Preview and export use the GPU"),
             params));
     }
 

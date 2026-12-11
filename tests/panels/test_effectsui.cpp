@@ -18,6 +18,9 @@
 #include "ui/viewer/ViewerSurface.h"
 
 #include <QApplication>
+#include <QComboBox>
+#include <QPlainTextEdit>
+#include <QTabWidget>
 #include <QLineEdit>
 #include <QFontMetrics>
 #include <QMenu>
@@ -415,6 +418,57 @@ private slots:
             = p.f.clip(p.clipId)->effects.last().params.values.value(fxkeys::Hue);
         QVERIFY(after.hasKeyAt(30));
         QVERIFY(std::abs(after.valueAt(30) - QColor(40, 100, 220).hslHueF() * 360.0) < 0.5);
+    }
+
+    // Issue 46: the Shadertoy effect's Shader row has tabs (Image, Common, Buffer A to D), each
+    // with its channel sources; pasting an export into Image fills every tab.
+    void shadertoyTabs()
+    {
+        PickFixture p;
+        QVERIFY(effectactions::applyEffect(p.f.project, {p.clipId}, QLatin1String(fxid::Shadertoy)));
+        InspectorPanel inspector(p.f.ctx);
+        inspector.resize(420, 1600);
+        inspector.show();
+        p.f.selection.clear();
+        p.f.selection.selectClip(p.clipId);
+        QCoreApplication::processEvents();
+        auto* tabs = inspector.findChild<QTabWidget*>(QStringLiteral("ShadertoyTabs"));
+        QVERIFY(tabs);
+        QCOMPARE(tabs->count(), 6);
+        QVERIFY(tabs->tabText(0).startsWith(QStringLiteral("Image")));
+        QVERIFY(tabs->tabText(1).startsWith(QStringLiteral("Common")));
+        QVERIFY(tabs->tabText(2).startsWith(QStringLiteral("Buffer A")));
+        QVERIFY(tabs->tabText(5).startsWith(QStringLiteral("Buffer D")));
+        const auto effect = [&]() -> const EffectInstance& { return p.f.clip(p.clipId)->effects.last(); };
+        // Typing in a buffer tab, and choosing a channel source.
+        auto* bufferA = inspector.findChild<QPlainTextEdit*>(QStringLiteral("text:shadertoyBufferA"));
+        QVERIFY(bufferA);
+        bufferA->setPlainText(QStringLiteral("void mainImage(out vec4 f, in vec2 p){ f = vec4(1.0); }"));
+        QVERIFY(effect().params.staticValue(fxkeys::shadertoyBuffer(0)).toString().contains(QStringLiteral("vec4(1.0)")));
+        auto* combo = inspector.findChild<QComboBox*>(QStringLiteral("choice:") + fxkeys::shadertoyBinding(4, 1));
+        QVERIFY(combo);
+        const int at = combo->findData(QStringLiteral("bufferA"));
+        QVERIFY(at >= 0);
+        combo->setCurrentIndex(at);
+        emit combo->activated(at);
+        QCOMPARE(effect().params.staticValue(fxkeys::shadertoyBinding(4, 1)).toString(), QStringLiteral("bufferA"));
+        QCoreApplication::processEvents();
+        QVERIFY(tabs->tabText(2).contains(QStringLiteral("•"))); // a tab with code is marked
+        // A pasted export is split into the tabs.
+        auto* image = inspector.findChild<QPlainTextEdit*>(QStringLiteral("text:") + fxkeys::ShadertoyCode);
+        QVERIFY(image);
+        image->setPlainText(QStringLiteral(
+            R"({"Shader":{"renderpass":[
+              {"inputs":[],"outputs":[],"code":"float k = 1.0;","name":"Common","type":"common"},
+              {"inputs":[{"id":5,"channel":0,"ctype":"buffer"}],"outputs":[{"id":5,"channel":0}],"code":"void mainImage(out vec4 f, in vec2 p){ f = vec4(k); }","name":"Buffer B","type":"buffer"},
+              {"inputs":[{"id":5,"channel":0,"ctype":"buffer"}],"outputs":[],"code":"void mainImage(out vec4 f, in vec2 p){ f = texture(iChannel0, p); }","name":"Image","type":"image"}]}})"));
+        QTest::qWait(1200);
+        QCOMPARE(effect().params.staticValue(fxkeys::ShadertoyCommon).toString(), QStringLiteral("float k = 1.0;"));
+        QVERIFY(effect().params.staticValue(fxkeys::shadertoyBuffer(1)).toString().contains(QStringLiteral("vec4(k)")));
+        QVERIFY(effect().params.staticValue(fxkeys::shadertoyBuffer(0)).toString().isEmpty()); // replaced
+        QVERIFY(effect().params.staticValue(fxkeys::ShadertoyCode).toString().contains(QStringLiteral("iChannel0")));
+        QCOMPARE(effect().params.staticValue(fxkeys::shadertoyBinding(4, 0)).toString(), QStringLiteral("bufferB"));
+        QCOMPARE(effect().params.staticValue(fxkeys::shadertoyBinding(1, 0)).toString(), QStringLiteral("bufferB"));
     }
 
     // Spec 40.21: Curves rows show a curve graph; dragging bends the curve in one undo step.

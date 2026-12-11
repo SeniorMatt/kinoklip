@@ -36,10 +36,12 @@ struct Channel
     QSize size {1, 1};
 };
 
-/// One compiled Shadertoy (the text of all its tabs and bindings is the key) with the buffers it
-/// keeps from frame to frame. Two effects with identical text share one (documented limit).
+/// One compiled Shadertoy of one effect instance (the text of all its tabs and bindings is the
+/// key) with the buffers it keeps from frame to frame. Every instance has its own, so two clips
+/// with the same shader never feed each other, and a change of the text drops the old one.
 struct Compiled
 {
+    quint64 instance = 0;
     QString key;
     shadertoy::Plan plan;
     GlProgram program[5]; ///< Buffer A to D, Image
@@ -47,6 +49,7 @@ struct Compiled
     PooledTarget cur[4]; ///< the buffers of the last frame drawn
     PooledTarget prev[4]; ///< the buffers of the frame before
     int64_t lastFrame = -1;
+    int64_t startFrame = 0; ///< the frame the buffers were last reset at: iFrame 0
     QSize bufferSize;
     uint64_t used = 0;
 };
@@ -79,7 +82,7 @@ public:
     {
         GlFunctions* gl = kit.gl();
         const ParamSet& p = *in.params;
-        Compiled* c = compiled(kit, p);
+        Compiled* c = compiled(kit, p, in.instance);
         if (!c || !c->ok)
             return {};
 
@@ -95,7 +98,7 @@ public:
             drawBuffers(kit, in, *c, frame);
 
         PooledTarget out = kit.acquire(size, in.layer->format);
-        drawPass(kit, in, *c, 4, *out);
+        drawPass(kit, in, *c, 4, *out, frame);
         return out;
     }
 
@@ -120,8 +123,8 @@ private:
     }
 
     /// The compiled shader of the parameters (built on first use, the least recently used of more
-    /// than six is dropped).
-    Compiled* compiled(GlKit& kit, const ParamSet& p)
+    /// than sixteen is dropped).
+    Compiled* compiled(GlKit& kit, const ParamSet& p, quint64 instance)
     {
         GlFunctions* gl = kit.gl();
         QStringList buffers, bindings;
@@ -137,12 +140,20 @@ private:
             + QChar(0x1f) + bindings.join(QChar(','));
         ++m_clock;
         for (auto& c : m_cache) {
-            if (c->key == key) {
+            if (c->instance == instance && c->key == key) {
                 c->used = m_clock;
                 return c.get();
             }
         }
-        if (m_cache.size() >= 6) {
+        // The text of this instance changed: what it kept (programs, buffers) is of no use any
+        // more, and must never show in the new shader.
+        for (size_t i = m_cache.size(); i-- > 0;) {
+            if (m_cache[i]->instance == instance) {
+                release(kit, *m_cache[i]);
+                m_cache.erase(m_cache.begin() + std::ptrdiff_t(i));
+            }
+        }
+        if (m_cache.size() >= 16) {
             size_t oldest = 0;
             for (size_t i = 1; i < m_cache.size(); ++i) {
                 if (m_cache[i]->used < m_cache[oldest]->used)
@@ -152,6 +163,7 @@ private:
             m_cache.erase(m_cache.begin() + std::ptrdiff_t(oldest));
         }
         auto c = std::make_unique<Compiled>();
+        c->instance = instance;
         c->key = key;
         c->used = m_clock;
         c->plan = shadertoy::makePlan(image, common, buffers, bindings);
@@ -209,36 +221,56 @@ private:
         return nothing;
     }
 
+    /// Frames up to this one are replayed from the first when the playhead jumps, so a feedback
+    /// shader reaches the state it would have after playing from the start.
+    static constexpr int64_t kReplayFrames = 48;
+
     void drawBuffers(GlKit& kit, const EffectInput& in, Compiled& c, int64_t frame)
     {
         const QSize size = in.layer->size;
         const bool continues = c.lastFrame >= 0 && frame == c.lastFrame + 1 && c.bufferSize == size
             && c.cur[firstUsed(c)];
+        if (continues) {
+            stepBuffers(kit, in, c, frame, false);
+            return;
+        }
+        // A jump (or the first frame): the buffers start empty, like Shadertoy's first frame, and
+        // iFrame counts from there, so the shader's own start-up code (`if (iFrame == 0)`) runs.
+        const int64_t from = frame >= 0 && frame <= kReplayFrames ? 0 : frame;
+        c.startFrame = from;
+        c.bufferSize = size;
+        for (int64_t f = from; f <= frame; ++f)
+            stepBuffers(kit, in, c, f, f == from);
+    }
+
+    /// Draws every buffer of frame @p frame; @p first starts them empty.
+    void stepBuffers(GlKit& kit, const EffectInput& in, Compiled& c, int64_t frame, bool first)
+    {
+        const QSize size = in.layer->size;
         for (int i = 0; i < 4; ++i) {
             if (!c.plan.used[i]) {
                 c.cur[i] = {};
                 c.prev[i] = {};
                 continue;
             }
-            if (continues) {
-                c.prev[i] = std::move(c.cur[i]);
-            } else {
-                // A jump (or the first frame): the buffers start empty, like Shadertoy's first frame.
-                c.prev[i] = kit.acquire(size, in.layer->format);
+            if (first) {
+                c.prev[i] = kit.acquire(size, GL_RGBA32F);
                 kit.bindTarget(*c.prev[i]);
                 kit.clearTransparent();
+            } else {
+                c.prev[i] = std::move(c.cur[i]);
             }
-            c.cur[i] = kit.acquire(size, in.layer->format);
+            c.cur[i] = kit.acquire(size, GL_RGBA32F);
         }
         c.lastFrame = frame;
-        c.bufferSize = size;
         for (int i = 0; i < 4; ++i) {
             if (c.plan.used[i])
-                drawPass(kit, in, c, i, *c.cur[i]);
+                drawPass(kit, in, c, i, *c.cur[i], frame);
         }
     }
 
-    void drawPass(GlKit& kit, const EffectInput& in, const Compiled& c, int pass, const RenderTarget& target)
+    void drawPass(GlKit& kit, const EffectInput& in, const Compiled& c, int pass,
+        const RenderTarget& target, int64_t frame)
     {
         GlFunctions* gl = kit.gl();
         const GlProgram& program = c.program[pass];
@@ -249,18 +281,22 @@ private:
         const ParamSet& p = *in.params;
         const auto at = [&](const char* name) { return program.uniform(gl, name); };
 
+        bool anyBuffer = false;
+        for (int i = 0; i < 4; ++i)
+            anyBuffer = anyBuffer || c.plan.used[i];
         const float width = float(in.layer->size.width());
         const float height = float(in.layer->size.height());
-        const double speed = p.value(k::ShadertoySpeed, in.localFrame, 1.0);
-        const double offset = p.value(k::ShadertoyTimeOffset, in.localFrame, 0.0);
-        const double seconds = double(in.localFrame) / std::max(1.0, in.fps) * speed + offset;
-        const float mx = float(p.value(k::ShadertoyMouseX, in.localFrame, 50.0) / 100.0 * width);
-        const float my = float(p.value(k::ShadertoyMouseY, in.localFrame, 50.0) / 100.0 * height);
+        const double speed = p.value(k::ShadertoySpeed, frame, 1.0);
+        const double offset = p.value(k::ShadertoyTimeOffset, frame, 0.0);
+        const double seconds = double(frame) / std::max(1.0, in.fps) * speed + offset;
+        const float mx = float(p.value(k::ShadertoyMouseX, frame, 50.0) / 100.0 * width);
+        const float my = float(p.value(k::ShadertoyMouseY, frame, 50.0) / 100.0 * height);
         const bool down = fxmath::boolParam(p, k::ShadertoyMouseDown, false);
         gl->glUniform3f(at("iResolution"), width, height, 1.f);
         gl->glUniform1f(at("iTime"), float(seconds));
         gl->glUniform1f(at("iTimeDelta"), float(1.0 / std::max(1.0, in.fps)));
-        gl->glUniform1i(at("iFrame"), int(in.localFrame));
+        // With buffers iFrame counts from the last reset of the buffers (0 on the first frame).
+        gl->glUniform1i(at("iFrame"), int(anyBuffer ? frame - c.startFrame : frame));
         // Shadertoy: xy the pointer, zw the click position (negative while not pressed).
         gl->glUniform4f(at("iMouse"), mx, my, down ? mx : -mx, down ? my : -my);
         const QDate date = QDate::currentDate();

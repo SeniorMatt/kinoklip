@@ -1507,6 +1507,7 @@ void GlRenderer::drawClip(
             in.scale = layerScale;
             in.localFrame = local;
             in.params = &m_activeInstances[i]->params;
+            in.instance = (quint64(clip.id) << 32) ^ m_activeInstances[i]->id;
             in.paddingPx = padPx;
             in.fps = fc.timeline->fps.isValid() ? fc.timeline->fps.toDouble() : 25.0;
             in.sourceSeconds = fc.timeline->fps.isValid()
@@ -1588,6 +1589,7 @@ void GlRenderer::applyEffects(const LayerJob& job, int64_t at, size_t count, Poo
         in.scale = job.scale;
         in.localFrame = at;
         in.params = &job.instances[i]->params;
+        in.instance = (quint64(job.clip->id) << 32) ^ job.instances[i]->id;
         in.paddingPx = job.padPx;
         in.fps = job.fc->timeline->fps.isValid() ? job.fc->timeline->fps.toDouble() : 25.0;
         in.history = &history;

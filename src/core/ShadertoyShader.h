@@ -22,6 +22,22 @@ enum class Source { Default, None, Clip, Picture1, Picture2, Picture3, BufferA, 
 [[nodiscard]] QStringList sourceIds();
 [[nodiscard]] Source sourceFromId(const QString& id);
 
+/// The tabs of a Shadertoy as the Inspector shows them: Common, Buffer A to D and Image, and the
+/// binding ids of the 20 channels (pass-major, "default" where the export names no buffer).
+struct Tabs
+{
+    QString common;
+    QString buffers[4];
+    QString image;
+    QString binding[5][4];
+};
+
+/// Reads a Shadertoy JSON export (the text that starts with `{`: a "Shader" object or its
+/// "renderpass" list) into its tabs. False, with @p error set when given, if @p text is not an
+/// export. Inputs of type buffer become buffer bindings; textures, videos and the like stay
+/// "default" (the picture channels of the effect).
+[[nodiscard]] bool importExport(const QString& text, Tabs* tabs, QString* error = nullptr);
+
 /// The passes of a Shadertoy: Buffer A to D (index 0 to 3) and the Image (index 4).
 struct Plan
 {
@@ -29,6 +45,7 @@ struct Plan
     QString code[5];
     bool used[5] = {false, false, false, false, true}; ///< a buffer is run when it has code
     Source source[5][4] = {}; ///< resolved: never Default
+    bool fromExport = false; ///< the Image text was a Shadertoy export
     QString error; ///< a Shadertoy export that could not be read
 };
 

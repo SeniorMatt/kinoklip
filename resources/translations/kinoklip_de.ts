@@ -10504,20 +10504,12 @@ Danke fürs Zuschauen</translation>
         <translation>Bilder (*.png *.jpg *.jpeg *.bmp *.tif *.tiff *.webp *.exr);;Alle Dateien (*)</translation>
     </message>
     <message>
-        <source>Runs a shader pasted from shadertoy.com on the clip (iChannel0) with Shadertoy's uniforms: iResolution, iTime, iMouse and three more pictures. Preview and export use the GPU</source>
-        <translation>Führt einen von shadertoy.com eingefügten Shader auf dem Clip (iChannel0) aus, mit den Uniforms von Shadertoy: iResolution, iTime, iMouse und drei weiteren Bildern. Vorschau und Export nutzen die GPU</translation>
-    </message>
-    <message>
         <source>Shader</source>
         <translation>Shader</translation>
     </message>
     <message>
         <source>Shadertoy</source>
         <translation>Shadertoy</translation>
-    </message>
-    <message>
-        <source>The text of a Shadertoy "Image" shader: a mainImage function that may use iResolution, iTime, iTimeDelta, iFrame, iMouse, iDate, iChannel0 (the clip) and iChannel1 to iChannel3 (the pictures below)</source>
-        <translation>Der Text eines Shadertoy-„Image“-Shaders: eine mainImage-Funktion, die iResolution, iTime, iTimeDelta, iFrame, iMouse, iDate, iChannel0 (der Clip) und iChannel1 bis iChannel3 (die Bilder unten) nutzen darf</translation>
     </message>
     <message>
         <source>Time Offset</source>
@@ -10690,6 +10682,14 @@ Danke fürs Zuschauen</translation>
     <message>
         <source>What this channel of the pass reads. Default: the clip and the pictures for the Image, nothing for a buffer</source>
         <translation>Was dieser Kanal des Durchgangs liest. Standard: der Clip und die Bilder für das Image, nichts für einen Buffer</translation>
+    </message>
+    <message>
+        <source>The tabs of a Shadertoy: Image, Common and Buffer A to D, each with the source of its iChannel0 to iChannel3. Paste the text of a tab into it, or a whole Shadertoy JSON export into the Image tab to fill every tab</source>
+        <translation>Die Tabs eines Shadertoy: Image, Common und Buffer A bis D, jeweils mit der Quelle ihrer Kanäle iChannel0 bis iChannel3. Fügen Sie den Text eines Tabs in den gleichnamigen Tab ein, oder einen ganzen Shadertoy-JSON-Export in den Tab Image, um alle Tabs zu füllen</translation>
+    </message>
+    <message>
+        <source>Runs a shader pasted from shadertoy.com on the clip (iChannel0) with Shadertoy's uniforms: iResolution, iTime, iMouse and three more pictures. Buffer A to D and Common tabs work too. Preview and export use the GPU</source>
+        <translation>Führt einen von shadertoy.com eingefügten Shader auf dem Clip (iChannel0) aus, mit den Uniforms von Shadertoy: iResolution, iTime, iMouse und drei weiteren Bildern. Die Tabs Buffer A bis D und Common funktionieren ebenfalls. Vorschau und Export nutzen die GPU</translation>
     </message>
 </context>
 <context>
@@ -30515,6 +30515,38 @@ Dateien mit %1 importieren oder hier ablegen.</translation>
     <message>
         <source>Change Keyframe Interpolation</source>
         <translation>Keyframe-Interpolation ändern</translation>
+    </message>
+    <message>
+        <source>Image</source>
+        <translation>Image</translation>
+    </message>
+    <message>
+        <source>Common</source>
+        <translation>Common</translation>
+    </message>
+    <message>
+        <source>Buffer %1</source>
+        <translation>Buffer %1</translation>
+    </message>
+    <message>
+        <source>iChannel%1</source>
+        <translation>iChannel%1</translation>
+    </message>
+    <message>
+        <source>Paste a tab's code into the tab of the same name, or a whole Shadertoy JSON export into Image to fill every tab.</source>
+        <translation>Fügen Sie den Code eines Tabs in den gleichnamigen Tab ein, oder einen ganzen Shadertoy-JSON-Export in Image, um alle Tabs zu füllen.</translation>
+    </message>
+    <message>
+        <source>Change Shadertoy Code</source>
+        <translation>Shadertoy-Code ändern</translation>
+    </message>
+    <message>
+        <source>Change Shadertoy Channel</source>
+        <translation>Shadertoy-Kanal ändern</translation>
+    </message>
+    <message>
+        <source>Import Shadertoy</source>
+        <translation>Shadertoy importieren</translation>
     </message>
 </context>
 <context>

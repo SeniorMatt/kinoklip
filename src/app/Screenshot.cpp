@@ -23,6 +23,7 @@
 #include "app/pages/MediaPage.h"
 #include "core/EditOps.h"
 #include "core/EffectRegistry.h"
+#include "core/VideoEffectKeys.h"
 #include "core/KeyframeOps.h"
 #include "core/LevelOps.h"
 #include "core/MediaPool.h"
@@ -408,7 +409,7 @@ void buildScreenshotDemo(AppContext& ctx)
     c.duration = frames;
     c.sourceDurationUs = item->info.durationUs;
     QVector<editops::PlacedClip> placed;
-    if (kind == QLatin1String("tracker-logo") && item->info.hasVideo)
+    if ((kind == QLatin1String("tracker-logo") || kind == QLatin1String("shadertoy")) && item->info.hasVideo)
         placed.append({TrackRef {TrackType::Video, 0}, c});
     else if (item->info.hasAudio)
         placed.append({TrackRef {TrackType::Audio, 0}, c});
@@ -462,6 +463,24 @@ void buildScreenshotDemo(AppContext& ctx)
         }
         if (ClipData* clip = editops::clipById(d, ids.first()))
             clip->composition = comp;
+    }
+    if (kind == QLatin1String("shadertoy") && !ids.isEmpty()) {
+        // A trail shader: Buffer A keeps the clip's brightest pixels fading out; the Image shows it.
+        EffectInstance e = EffectRegistry::instance().createEffect(
+            QLatin1String(fxid::Shadertoy), d.allocateId());
+        e.params.setStatic(fxkeys::ShadertoyCode,
+            QStringLiteral("void mainImage(out vec4 fragColor, in vec2 fragCoord)\n{\n"
+                           "    vec2 uv = fragCoord / iResolution.xy;\n"
+                           "    fragColor = texture(iChannel0, uv);\n}\n"));
+        e.params.setStatic(fxkeys::shadertoyBuffer(0),
+            QStringLiteral("void mainImage(out vec4 fragColor, in vec2 fragCoord)\n{\n"
+                           "    vec2 uv = fragCoord / iResolution.xy;\n"
+                           "    vec4 now = texture(iChannel1, uv);\n"
+                           "    vec4 old = texture(iChannel0, uv) * 0.96;\n"
+                           "    fragColor = max(now, old);\n}\n"));
+        e.params.setStatic(fxkeys::shadertoyBinding(0, 1), QStringLiteral("clip"));
+        if (ClipData* clip = editops::clipById(d, ids.first()))
+            clip->effects.append(e);
     }
     project.endEdit();
 }
@@ -593,6 +612,8 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
                         bar->setCurrentIndex(i);
         });
     } else if (target == QLatin1String("inspector")) {
+        if (qEnvironmentVariable("KK_SCREENSHOT_DEMO") == QLatin1String("shadertoy"))
+            window.editPage()->setPanelVisible(PanelId::Inspector, true); // it follows only while shown
         // Select the first video clip so the inspector shows its parameter rows.
         for (const TrackData& track : ctx.project->timeline()->data().videoTracks) {
             if (!track.clips.empty()) {
@@ -601,6 +622,18 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
             }
         }
         panel = window.findChild<InspectorPanel*>();
+        if (qEnvironmentVariable("KK_SCREENSHOT_DEMO") == QLatin1String("shadertoy") && panel) {
+            // The demo edit settles first; then the clip is selected again and the Effects tab shown.
+            delayMs = 1500;
+            QTimer::singleShot(700, panel, [panel = window.findChild<InspectorPanel*>(), c = &ctx] {
+                for (const TrackData& track : c->project->timeline()->data().videoTracks)
+                    if (!track.clips.empty()) {
+                        c->selection->selectClip(track.clips.front().id);
+                        panel->inspect(track.clips.front().id, InspectorPanel::EffectsTab);
+                        break;
+                    }
+            });
+        }
     } else if (base == QLatin1String("keyframes") || target == QLatin1String("keyframes-window")) {
         // Keyframe editor + curve editor of the first animated video clip, a few keys selected.
         auto* timelinePanel = window.findChild<TimelinePanel*>();

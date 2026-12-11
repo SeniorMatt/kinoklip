@@ -1440,6 +1440,7 @@ PooledTarget GlGrade::effectStage(GlKit& kit, const PreparedGrade& grade,
     in.scale = grade.effectScale;
     in.localFrame = grade.frame;
     in.params = &effect.params;
+    in.instance = (quint64(1) << 62) | effect.id;
     in.fps = grade.fps;
     return gpu->apply(kit, in);
 }

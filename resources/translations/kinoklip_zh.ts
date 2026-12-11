@@ -10496,20 +10496,12 @@ Thank you for watching</source>
         <translation>图片 (*.png *.jpg *.jpeg *.bmp *.tif *.tiff *.webp *.exr);;所有文件 (*)</translation>
     </message>
     <message>
-        <source>Runs a shader pasted from shadertoy.com on the clip (iChannel0) with Shadertoy's uniforms: iResolution, iTime, iMouse and three more pictures. Preview and export use the GPU</source>
-        <translation>在片段（iChannel0）上运行从 shadertoy.com 粘贴的着色器，使用 Shadertoy 的 uniform：iResolution、iTime、iMouse 和另外三张图片。预览和导出使用 GPU</translation>
-    </message>
-    <message>
         <source>Shader</source>
         <translation>着色器</translation>
     </message>
     <message>
         <source>Shadertoy</source>
         <translation>Shadertoy</translation>
-    </message>
-    <message>
-        <source>The text of a Shadertoy "Image" shader: a mainImage function that may use iResolution, iTime, iTimeDelta, iFrame, iMouse, iDate, iChannel0 (the clip) and iChannel1 to iChannel3 (the pictures below)</source>
-        <translation>Shadertoy“Image”着色器的文本：一个 mainImage 函数，可使用 iResolution、iTime、iTimeDelta、iFrame、iMouse、iDate、iChannel0（片段）以及 iChannel1 至 iChannel3（下方的图片）</translation>
     </message>
     <message>
         <source>Time Offset</source>
@@ -10682,6 +10674,14 @@ Thank you for watching</source>
     <message>
         <source>What this channel of the pass reads. Default: the clip and the pictures for the Image, nothing for a buffer</source>
         <translation>此通道读取的内容。默认:Image 为片段和图片,缓冲为空</translation>
+    </message>
+    <message>
+        <source>The tabs of a Shadertoy: Image, Common and Buffer A to D, each with the source of its iChannel0 to iChannel3. Paste the text of a tab into it, or a whole Shadertoy JSON export into the Image tab to fill every tab</source>
+        <translation>Shadertoy 的标签页：Image、Common 以及 Buffer A 到 D，每个标签页都有其 iChannel0 到 iChannel3 的来源。把某个标签页的代码粘贴到同名标签页，或把完整的 Shadertoy JSON 导出粘贴到 Image 标签页以填充所有标签页</translation>
+    </message>
+    <message>
+        <source>Runs a shader pasted from shadertoy.com on the clip (iChannel0) with Shadertoy's uniforms: iResolution, iTime, iMouse and three more pictures. Buffer A to D and Common tabs work too. Preview and export use the GPU</source>
+        <translation>在片段（iChannel0）上运行从 shadertoy.com 粘贴的着色器，使用 Shadertoy 的 uniform：iResolution、iTime、iMouse 以及另外三张图片。Buffer A 到 D 和 Common 标签页同样可用。预览和导出使用 GPU</translation>
     </message>
 </context>
 <context>
@@ -30492,6 +30492,38 @@ Import files with %1 or drop them here.</source>
     <message>
         <source>Change Keyframe Interpolation</source>
         <translation>更改关键帧插值</translation>
+    </message>
+    <message>
+        <source>Image</source>
+        <translation>Image</translation>
+    </message>
+    <message>
+        <source>Common</source>
+        <translation>Common</translation>
+    </message>
+    <message>
+        <source>Buffer %1</source>
+        <translation>Buffer %1</translation>
+    </message>
+    <message>
+        <source>iChannel%1</source>
+        <translation>iChannel%1</translation>
+    </message>
+    <message>
+        <source>Paste a tab's code into the tab of the same name, or a whole Shadertoy JSON export into Image to fill every tab.</source>
+        <translation>把某个标签页的代码粘贴到同名标签页，或把完整的 Shadertoy JSON 导出粘贴到 Image 以填充所有标签页。</translation>
+    </message>
+    <message>
+        <source>Change Shadertoy Code</source>
+        <translation>更改 Shadertoy 代码</translation>
+    </message>
+    <message>
+        <source>Change Shadertoy Channel</source>
+        <translation>更改 Shadertoy 通道</translation>
+    </message>
+    <message>
+        <source>Import Shadertoy</source>
+        <translation>导入 Shadertoy</translation>
     </message>
 </context>
 <context>

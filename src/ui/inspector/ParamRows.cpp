@@ -7,6 +7,8 @@
 
 #include "core/Animation.h"
 #include "core/CurveParam.h"
+#include "core/EffectRegistry.h"
+#include "core/ShadertoyShader.h"
 #include "core/ParamKeys.h"
 #include "core/VideoEffectKeys.h"
 #include "ui/common/SchemeColors.h"
@@ -37,6 +39,8 @@
 #include <QPlainTextEdit>
 #include <QSignalBlocker>
 #include <QSlider>
+#include <QTabWidget>
+#include <QVBoxLayout>
 #include <QTextCursor>
 #include <QTimer>
 #include <QToolButton>
@@ -672,6 +676,210 @@ private:
     bool m_formulaPending = false; ///< the text starts with "=" and was not applied yet
 };
 
+// ---- Shadertoy: the tabs Image, Common and Buffer A to D with the sources of their channels ----
+
+/// Text of the Shadertoy row, in the context of the base class (a row type has no tr() of its own).
+QString st(const char* text)
+{
+    return QCoreApplication::translate("kk::ParamRow", text);
+}
+
+class ShadertoyRow final : public ParamRow
+{
+public:
+    ShadertoyRow(const ParamRef& ref, const ParamDescriptor& desc, ParamEditHost& host,
+        QGridLayout* grid, int gridRow, QWidget* parentWidget)
+        : ParamRow(ref, desc, host, parentWidget)
+    {
+        m_effect = EffectRegistry::instance().find(QLatin1String(fxid::Shadertoy));
+        auto* box = new QWidget(parentWidget);
+        box->setObjectName(QStringLiteral("ShadertoyEditor"));
+        auto* layout = new QVBoxLayout(box);
+        layout->setContentsMargins(0, 0, 0, 0);
+        layout->setSpacing(4);
+        m_tabs = new QTabWidget(box);
+        m_tabs->setObjectName(QStringLiteral("ShadertoyTabs"));
+        m_tabs->setDocumentMode(true);
+        layout->addWidget(m_tabs);
+        // The tab pasted into most often leads.
+        addTab(4, st("Image"));
+        addTab(-1, st("Common"));
+        for (int i = 0; i < 4; ++i)
+            addTab(i, st("Buffer %1").arg(QChar(u'A' + i)));
+        auto* hint = new QLabel(
+            st("Paste a tab's code into the tab of the same name, or a whole Shadertoy JSON "
+               "export into Image to fill every tab."),
+            box);
+        hint->setObjectName(QStringLiteral("ShadertoyHint"));
+        hint->setWordWrap(true);
+        hint->setEnabled(false);
+        layout->addWidget(hint);
+        grid->addWidget(box, gridRow, 0, 1, paramgrid::kColumnCount);
+        m_main = m_tabs;
+        m_idle.setSingleShot(true);
+        m_idle.setInterval(kTextEditIdleMs);
+        connect(&m_idle, &QTimer::timeout, this, [this] { finishTyping(); });
+    }
+
+    ~ShadertoyRow() override { finishTyping(); }
+
+    void finishPendingEdit() override { finishTyping(); }
+
+    void refresh(const ClipData& clip, int64_t, bool) override
+    {
+        for (Tab& t : m_pages) {
+            const ParamRef ref = refFor(t.key);
+            const ParamDescriptor* d = m_effect ? m_effect->param(t.key) : nullptr;
+            if (!d)
+                continue;
+            const QString text = paramaccess::staticValue(clip, ref, *d).toString();
+            if (!m_typing && t.edit->toPlainText() != text) {
+                m_refreshing = true;
+                t.edit->setPlainText(text);
+                m_refreshing = false;
+            }
+            const QString name = t.title + (text.trimmed().isEmpty() ? QString() : QStringLiteral(" •"));
+            if (m_tabs->tabText(t.index) != name)
+                m_tabs->setTabText(t.index, name);
+            for (int ch = 0; ch < 4 && t.pass >= 0; ++ch) {
+                const QString bkey = fxkeys::shadertoyBinding(t.pass, ch);
+                const ParamDescriptor* bd = m_effect->param(bkey);
+                if (!bd)
+                    continue;
+                const int at = bd->choices.indexOf(paramaccess::staticValue(clip, refFor(bkey), *bd).toString());
+                if (t.combo[ch]->currentIndex() != at)
+                    t.combo[ch]->setCurrentIndex(at);
+            }
+        }
+    }
+
+protected:
+    bool eventFilter(QObject* watched, QEvent* event) override
+    {
+        if (event->type() == QEvent::FocusOut && qobject_cast<QPlainTextEdit*>(watched))
+            finishTyping();
+        return ParamRow::eventFilter(watched, event);
+    }
+
+private:
+    struct Tab
+    {
+        int pass = 0; ///< 0 to 3 = Buffer A to D, 4 = Image, -1 = Common
+        int index = 0;
+        QString key;
+        QString title;
+        QPlainTextEdit* edit = nullptr;
+        QComboBox* combo[4] = {};
+    };
+
+    [[nodiscard]] ParamRef refFor(const QString& key) const
+    {
+        ParamRef r = m_ref;
+        r.key = key;
+        return r;
+    }
+
+    void addTab(int pass, const QString& title)
+    {
+        Tab t;
+        t.pass = pass;
+        t.title = title;
+        t.key = pass < 0 ? fxkeys::ShadertoyCommon : pass == 4 ? fxkeys::ShadertoyCode : fxkeys::shadertoyBuffer(pass);
+        auto* page = new QWidget;
+        auto* v = new QVBoxLayout(page);
+        v->setContentsMargins(0, 4, 0, 0);
+        v->setSpacing(4);
+        t.edit = new QPlainTextEdit(page);
+        t.edit->setObjectName(QStringLiteral("text:") + t.key);
+        t.edit->setFont(uifonts::font(uifonts::Role::Mono));
+        t.edit->setLineWrapMode(QPlainTextEdit::NoWrap);
+        t.edit->setTabChangesFocus(false);
+        t.edit->setFixedHeight(t.edit->fontMetrics().lineSpacing() * kCodeEditLines + 12);
+        t.edit->installEventFilter(this);
+        v->addWidget(t.edit);
+        const QString key = t.key;
+        connect(t.edit, &QPlainTextEdit::textChanged, this, [this, key, edit = t.edit] {
+            if (m_refreshing)
+                return;
+            const QString text = edit->toPlainText();
+            if (!m_typing) {
+                m_host.beginParamEdit(st("Change Shadertoy Code"));
+                m_typing = true;
+            }
+            const ParamRef ref = refFor(key);
+            m_host.modifyClip(m_ref.clipId, [ref, text](ClipData& clip) { paramaccess::setStatic(clip, ref, text); });
+            m_idle.start();
+        });
+        if (pass >= 0) {
+            auto* channels = new QGridLayout;
+            channels->setContentsMargins(0, 0, 0, 0);
+            channels->setHorizontalSpacing(6);
+            channels->setVerticalSpacing(3);
+            for (int ch = 0; ch < 4; ++ch) {
+                const QString bkey = fxkeys::shadertoyBinding(pass, ch);
+                const ParamDescriptor* bd = m_effect ? m_effect->param(bkey) : nullptr;
+                auto* label = new QLabel(st("iChannel%1").arg(ch), page);
+                auto* combo = new QComboBox(page);
+                combo->setObjectName(QStringLiteral("choice:") + bkey);
+                makeCompact(combo);
+                if (bd) {
+                    for (int i = 0; i < bd->choices.size(); ++i)
+                        combo->addItem(i < bd->choiceLabels.size() ? bd->choiceLabels[i] : bd->choices[i], bd->choices[i]);
+                    combo->setToolTip(bd->tooltip);
+                    label->setToolTip(bd->tooltip);
+                }
+                channels->addWidget(label, ch / 2, (ch % 2) * 2, Qt::AlignRight | Qt::AlignVCenter);
+                channels->addWidget(combo, ch / 2, (ch % 2) * 2 + 1);
+                connect(combo, &QComboBox::activated, this, [this, bkey, combo](int index) {
+                    const QString value = combo->itemData(index).toString();
+                    const ParamRef ref = refFor(bkey);
+                    m_host.editClip(st("Change Shadertoy Channel"), m_ref.clipId,
+                        [ref, value](ClipData& clip) { paramaccess::setStatic(clip, ref, value); });
+                });
+                t.combo[ch] = combo;
+            }
+            channels->setColumnStretch(1, 1);
+            channels->setColumnStretch(3, 1);
+            v->addLayout(channels);
+        }
+        t.index = m_tabs->addTab(page, title);
+        m_pages.append(t);
+    }
+
+    void finishTyping()
+    {
+        m_idle.stop();
+        if (!m_typing)
+            return;
+        m_typing = false;
+        m_host.endParamEdit();
+        // A whole Shadertoy export in the Image tab: split it into the tabs.
+        shadertoy::Tabs tabs;
+        const QString image = m_pages.isEmpty() ? QString() : m_pages.first().edit->toPlainText();
+        if (!image.trimmed().startsWith(QLatin1Char('{')) || !shadertoy::importExport(image, &tabs))
+            return;
+        m_host.editClip(st("Import Shadertoy"), m_ref.clipId, [this, tabs](ClipData& clip) {
+            const auto set = [&](const QString& key, const QString& value) {
+                paramaccess::setStatic(clip, refFor(key), value);
+            };
+            set(fxkeys::ShadertoyCode, tabs.image);
+            set(fxkeys::ShadertoyCommon, tabs.common);
+            for (int p = 0; p < 4; ++p)
+                set(fxkeys::shadertoyBuffer(p), tabs.buffers[p]);
+            for (int p = 0; p < 5; ++p)
+                for (int ch = 0; ch < 4; ++ch)
+                    set(fxkeys::shadertoyBinding(p, ch), tabs.binding[p][ch]);
+        });
+    }
+
+    const EffectDescriptor* m_effect = nullptr;
+    QTabWidget* m_tabs = nullptr;
+    QList<Tab> m_pages;
+    QTimer m_idle;
+    bool m_typing = false;
+    bool m_refreshing = false;
+};
+
 // ---- Curve: the tone-curve graph (Curves effect) ----
 
 class CurveRow final : public ParamRow
@@ -1164,6 +1372,8 @@ static ParamRow* createRow(const ParamRef& ref, const ParamDescriptor& desc, Par
         return new ChoiceRow(ref, desc, host, grid, gridRow, parentWidget);
     case ParamType::String:
         // Well-known string keys get specialised editors; everything else a line edit.
+        if (desc.key == fxkeys::ShadertoyCode)
+            return new ShadertoyRow(ref, desc, host, grid, gridRow, parentWidget);
         if (desc.key == keys::Text || desc.multiline)
             return new TextRow(ref, desc, host, grid, gridRow, parentWidget);
         if (desc.key == keys::Font)

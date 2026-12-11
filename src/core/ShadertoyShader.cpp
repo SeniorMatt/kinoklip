@@ -30,9 +30,11 @@ uniform vec3 iChannelResolution[4];
 vec4 kkTexture(sampler2D s, vec2 uv) { return texture(s, vec2(uv.x, 1.0 - uv.y)); }
 vec4 kkTexture(sampler2D s, vec2 uv, float bias) { return texture(s, vec2(uv.x, 1.0 - uv.y), bias); }
 vec4 kkTextureLod(sampler2D s, vec2 uv, float lod) { return textureLod(s, vec2(uv.x, 1.0 - uv.y), lod); }
+vec4 kkTextureGrad(sampler2D s, vec2 uv, vec2 dx, vec2 dy) { return textureGrad(s, vec2(uv.x, 1.0 - uv.y), vec2(dx.x, -dx.y), vec2(dy.x, -dy.y)); }
 vec4 kkTexelFetch(sampler2D s, ivec2 p, int lod) { return texelFetch(s, ivec2(p.x, textureSize(s, lod).y - 1 - p.y), lod); }
 #define texture kkTexture
 #define textureLod kkTextureLod
+#define textureGrad kkTextureGrad
 #define texelFetch kkTexelFetch
 #define texture2D kkTexture
 #define texture2DLod kkTextureLod
@@ -133,13 +135,25 @@ Source sourceFromId(const QString& id)
 
 namespace {
 
-Source resolved(Source s, int pass, int channel)
+/// Default of a channel that nothing was chosen for. The Image reads the first buffer that has
+/// code on iChannel0 (the usual wiring), else the clip there; iChannel1-3 are the pictures. A buffer
+/// reads itself on iChannel0 (feedback) unless the text came from an export, which names every
+/// input; the other channels of a buffer are empty.
+Source resolved(Source s, int pass, int channel, const bool used[5], bool fromExport)
 {
     if (s != Source::Default)
         return s;
-    if (pass != 4)
-        return Source::None;
-    return channel == 0 ? Source::Clip : Source(int(Source::Picture1) + channel - 1);
+    if (pass != 4) {
+        return channel == 0 && !fromExport ? Source(int(Source::BufferA) + pass) : Source::None;
+    }
+    if (channel == 0) {
+        for (int i = 0; i < 4; ++i) {
+            if (used[i] && !fromExport)
+                return Source(int(Source::BufferA) + i);
+        }
+        return Source::Clip;
+    }
+    return Source(int(Source::Picture1) + channel - 1);
 }
 
 /// "Buffer A" .. "Buffer D" (or "A" .. "D") to 0 .. 3, else -1.
@@ -156,16 +170,82 @@ int bufferIndex(const QString& name)
 
 } // namespace
 
+bool importExport(const QString& text, Tabs* tabs, QString* error)
+{
+    QJsonParseError err;
+    const QJsonDocument doc = QJsonDocument::fromJson(text.trimmed().toUtf8(), &err);
+    QJsonObject root = doc.object();
+    // The export of the page is {"ver":..,"info":..,"renderpass":[..]}; the API answer wraps it
+    // in "Shader", and a list of shaders in an array.
+    if (doc.isArray() && !doc.array().isEmpty())
+        root = doc.array().first().toObject();
+    if (root.contains(QStringLiteral("Shader")))
+        root = root.value(QStringLiteral("Shader")).toObject();
+    const QJsonArray passes = root.value(QStringLiteral("renderpass")).toArray();
+    if (err.error != QJsonParseError::NoError || passes.isEmpty()) {
+        if (error)
+            *error = QStringLiteral("not a Shadertoy export");
+        return false;
+    }
+    Tabs t;
+    for (int p = 0; p < 5; ++p)
+        for (int ch = 0; ch < 4; ++ch)
+            t.binding[p][ch] = QStringLiteral("default");
+    // Output ids of the buffers, to resolve the inputs of type "buffer".
+    QHash<int, int> bufferOfOutput;
+    for (const QJsonValue& v : passes) {
+        const QJsonObject o = v.toObject();
+        const int b = bufferIndex(o.value(QStringLiteral("name")).toString());
+        const QJsonArray outs = o.value(QStringLiteral("outputs")).toArray();
+        if (b >= 0 && !outs.isEmpty())
+            bufferOfOutput.insert(outs.first().toObject().value(QStringLiteral("id")).toInt(), b);
+    }
+    for (const QJsonValue& v : passes) {
+        const QJsonObject o = v.toObject();
+        const QString type = o.value(QStringLiteral("type")).toString();
+        const QString code = o.value(QStringLiteral("code")).toString();
+        int pass = -1;
+        if (type == QLatin1String("common")) {
+            t.common = code;
+            continue;
+        }
+        if (type == QLatin1String("image"))
+            pass = 4;
+        else if (type == QLatin1String("buffer"))
+            pass = bufferIndex(o.value(QStringLiteral("name")).toString());
+        if (pass < 0)
+            continue; // sound, cubemap: not supported
+        (pass == 4 ? t.image : t.buffers[pass]) = code;
+        for (const QJsonValue& iv : o.value(QStringLiteral("inputs")).toArray()) {
+            const QJsonObject in = iv.toObject();
+            const int ch = in.value(QStringLiteral("channel")).toInt(-1);
+            if (ch < 0 || ch > 3)
+                continue;
+            const QString ctype = in.value(QStringLiteral("ctype")).toString();
+            if (ctype == QLatin1String("buffer")) {
+                const int b = bufferOfOutput.value(in.value(QStringLiteral("id")).toInt(), -1);
+                if (b >= 0)
+                    t.binding[pass][ch] = sourceIds().at(int(Source::BufferA) + b);
+            } else if (pass != 4 || ch != 0) {
+                // A texture, video, cube map or the like: Shadertoy's own pictures are not
+                // available here, so it reads the picture channel; a buffer has none.
+                t.binding[pass][ch] = pass == 4 ? sourceIds().at(int(Source::Picture1) + ch - 1)
+                                                : QStringLiteral("none");
+            }
+        }
+    }
+    *tabs = t;
+    return true;
+}
+
 Plan makePlan(const QString& image, const QString& common, const QStringList& buffers,
     const QStringList& bindings)
 {
     Plan plan;
     plan.common = common;
     plan.code[4] = image;
-    for (int i = 0; i < 4; ++i) {
+    for (int i = 0; i < 4; ++i)
         plan.code[i] = i < buffers.size() ? buffers[i] : QString();
-        plan.used[i] = !plan.code[i].trimmed().isEmpty();
-    }
     for (int pass = 0; pass < 5; ++pass) {
         for (int ch = 0; ch < 4; ++ch) {
             const int at = pass * 4 + ch;
@@ -175,67 +255,26 @@ Plan makePlan(const QString& image, const QString& common, const QStringList& bu
         }
     }
     if (image.trimmed().startsWith(QLatin1Char('{'))) {
-        QJsonParseError err;
-        const QJsonDocument doc = QJsonDocument::fromJson(image.trimmed().toUtf8(), &err);
-        QJsonObject root = doc.object();
-        if (root.contains(QStringLiteral("Shader")))
-            root = root.value(QStringLiteral("Shader")).toObject();
-        const QJsonArray passes = root.value(QStringLiteral("renderpass")).toArray();
-        if (err.error != QJsonParseError::NoError || passes.isEmpty()) {
-            plan.error = QStringLiteral("not a Shadertoy export");
+        Tabs tabs;
+        if (!importExport(image, &tabs, &plan.error)) {
             plan.code[4].clear();
             return plan;
         }
-        // Output ids of the buffers, to resolve the inputs of type "buffer".
-        QHash<int, int> bufferOfOutput;
-        for (const QJsonValue& v : passes) {
-            const QJsonObject o = v.toObject();
-            const int b = bufferIndex(o.value(QStringLiteral("name")).toString());
-            const QJsonArray outs = o.value(QStringLiteral("outputs")).toArray();
-            if (b >= 0 && !outs.isEmpty())
-                bufferOfOutput.insert(outs.first().toObject().value(QStringLiteral("id")).toInt(), b);
-        }
-        plan.common.clear();
-        for (int i = 0; i < 5; ++i) {
-            plan.code[i].clear();
-            plan.used[i] = false;
+        plan.fromExport = true;
+        plan.common = tabs.common;
+        for (int i = 0; i < 4; ++i)
+            plan.code[i] = tabs.buffers[i];
+        plan.code[4] = tabs.image;
+        for (int pass = 0; pass < 5; ++pass)
             for (int ch = 0; ch < 4; ++ch)
-                plan.source[i][ch] = Source::Default;
-        }
-        for (const QJsonValue& v : passes) {
-            const QJsonObject o = v.toObject();
-            const QString type = o.value(QStringLiteral("type")).toString();
-            const QString name = o.value(QStringLiteral("name")).toString();
-            const QString code = o.value(QStringLiteral("code")).toString();
-            int pass = -1;
-            if (type == QLatin1String("common")) {
-                plan.common = code;
-                continue;
-            }
-            if (type == QLatin1String("image"))
-                pass = 4;
-            else if (type == QLatin1String("buffer"))
-                pass = bufferIndex(name);
-            if (pass < 0)
-                continue; // sound, cubemap: not supported
-            plan.code[pass] = code;
-            plan.used[pass] = pass == 4 || !code.trimmed().isEmpty();
-            for (const QJsonValue& iv : o.value(QStringLiteral("inputs")).toArray()) {
-                const QJsonObject in = iv.toObject();
-                const int ch = in.value(QStringLiteral("channel")).toInt(-1);
-                if (ch < 0 || ch > 3)
-                    continue;
-                if (in.value(QStringLiteral("ctype")).toString() == QLatin1String("buffer")) {
-                    const int b = bufferOfOutput.value(in.value(QStringLiteral("id")).toInt(), -1);
-                    if (b >= 0)
-                        plan.source[pass][ch] = Source(int(Source::BufferA) + b);
-                }
-            }
-        }
+                plan.source[pass][ch] = sourceFromId(tabs.binding[pass][ch]);
     }
+    for (int i = 0; i < 4; ++i)
+        plan.used[i] = !plan.code[i].trimmed().isEmpty();
+    plan.used[4] = true;
     for (int pass = 0; pass < 5; ++pass) {
         for (int ch = 0; ch < 4; ++ch)
-            plan.source[pass][ch] = resolved(plan.source[pass][ch], pass, ch);
+            plan.source[pass][ch] = resolved(plan.source[pass][ch], pass, ch, plan.used, plan.fromExport);
     }
     return plan;
 }

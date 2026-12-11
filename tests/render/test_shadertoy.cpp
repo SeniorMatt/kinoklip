@@ -33,8 +33,8 @@ class TestShadertoy : public QObject
         const QVariantMap& values = {}, const QVariantMap& statics = {})
     {
         TimelineData tl = emptyTimeline(64, 36);
-        addClip(tl, TrackType::Video, 0, solidClip(tl, Qt::black, 0, 30));
-        ClipData fg = solidClip(tl, colour, 0, 30);
+        addClip(tl, TrackType::Video, 0, solidClip(tl, Qt::black, 0, 500));
+        ClipData fg = solidClip(tl, colour, 0, 500);
         EffectInstance e = EffectRegistry::instance().createEffect(QLatin1String(fxid::Shadertoy), 77);
         e.params.setStatic(k::ShadertoyCode, code);
         for (auto it = values.cbegin(); it != values.cend(); ++it)
@@ -316,6 +316,127 @@ private slots:
         QVERIFY(!shadertoy::makePlan(QStringLiteral("{ not json"), QString(), {}, {}).error.isEmpty());
         // The Common code is in front of every pass.
         QVERIFY(shadertoy::composePass(plan.common, plan.code[0], false).contains(QLatin1String("float k = 1.0;")));
+    }
+
+
+    void aBufferStartsItsOwnFrameCountWhereTheBuffersStart()
+    {
+        if (!gpuReady())
+            QSKIP("no OpenGL");
+        // A feedback shader with start-up code (`iFrame == 0`), shown straight at frame 3 (a jump
+        // of the playhead): the buffers are replayed from the first frame, so it is 0.2 + 3 * 0.1.
+        const QString image = QStringLiteral("void mainImage(out vec4 f, in vec2 p){ f = texture(iChannel0, p / iResolution.xy); f.a = 1.0; }");
+        const QVariantMap statics {
+            {k::shadertoyBuffer(0), QStringLiteral(
+                 "void mainImage(out vec4 f, in vec2 p){ if (iFrame == 0) { f = vec4(0.2, 0.0, 0.0, 1.0); return; }"
+                 " f = texture(iChannel0, p / iResolution.xy) + vec4(0.1, 0.0, 0.0, 0.0); }")},
+            {k::shadertoyBinding(0, 0), QStringLiteral("bufferA")}, {k::shadertoyBinding(4, 0), QStringLiteral("bufferA")}};
+        const Px p = px(run(Qt::black, image, 3, {}, statics), 32, 18);
+        QVERIFY2(std::abs(p.r - 128) <= 8, qPrintable(QString::number(p.r)));
+        // Far from the start the shader starts afresh there (iFrame counts from the jump).
+        const Px far = px(run(Qt::black, image, 400, {}, statics), 32, 18);
+        QVERIFY2(std::abs(far.r - 51) <= 8, qPrintable(QString::number(far.r)));
+    }
+
+    void tabsWithoutBindingsReadTheBuffers()
+    {
+        if (!gpuReady())
+            QSKIP("no OpenGL");
+        // Pasted tab by tab, with no channel chosen: the Image reads Buffer A on iChannel0 and
+        // Buffer A reads itself.
+        const QVariantMap statics {
+            {k::shadertoyBuffer(0), QStringLiteral(
+                 "void mainImage(out vec4 f, in vec2 p){ f = texture(iChannel0, p / iResolution.xy) + vec4(0.0, 0.1, 0.0, 0.0); f.a = 1.0; }")}};
+        const QString image = QStringLiteral("void mainImage(out vec4 f, in vec2 p){ f = texture(iChannel0, p / iResolution.xy); f.a = 1.0; }");
+        const Px p = px(run(Qt::black, image, 2, {}, statics), 32, 18);
+        QVERIFY2(std::abs(p.g - 77) <= 8, qPrintable(QString::number(p.g))); // 3 * 0.1
+    }
+
+    void aBufferReadsAnotherBuffer()
+    {
+        if (!gpuReady())
+            QSKIP("no OpenGL");
+        // B counts up (reads itself); A copies B (a later buffer: B of the frame before); the
+        // Image shows A. At frame 2: B = 0.3, A shows B of frame 1 = 0.2.
+        const QVariantMap statics {
+            {k::shadertoyBuffer(0), QStringLiteral("void mainImage(out vec4 f, in vec2 p){ f = texture(iChannel0, p / iResolution.xy); f.a = 1.0; }")},
+            {k::shadertoyBuffer(1), QStringLiteral("void mainImage(out vec4 f, in vec2 p){ f = texture(iChannel0, p / iResolution.xy) + vec4(0.1, 0.0, 0.0, 0.0); f.a = 1.0; }")},
+            {k::shadertoyBinding(0, 0), QStringLiteral("bufferB")}, {k::shadertoyBinding(4, 0), QStringLiteral("bufferA")}};
+        const QString image = QStringLiteral("void mainImage(out vec4 f, in vec2 p){ f = texture(iChannel0, p / iResolution.xy); f.a = 1.0; }");
+        const Px p = px(run(Qt::black, image, 2, {}, statics), 32, 18);
+        QVERIFY2(std::abs(p.r - 51) <= 8, qPrintable(QString::number(p.r)));
+    }
+
+    void anExportedShaderRunsFromTheImageTab()
+    {
+        if (!gpuReady())
+            QSKIP("no OpenGL");
+        const QString json = QStringLiteral(
+            R"({"Shader":{"renderpass":[
+              {"inputs":[{"id":10,"channel":0,"ctype":"buffer"}],"outputs":[{"id":10,"channel":0}],"code":"void mainImage(out vec4 f, in vec2 p){ f = texture(iChannel0, p / iResolution.xy) + vec4(0.1, 0.0, 0.0, 0.0); f.a = 1.0; }","name":"Buffer A","type":"buffer"},
+              {"inputs":[{"id":10,"channel":0,"ctype":"buffer"}],"outputs":[],"code":"void mainImage(out vec4 f, in vec2 p){ f = texture(iChannel0, p / iResolution.xy); f.a = 1.0; }","name":"Image","type":"image"}]}})");
+        const Px p = px(run(Qt::black, json, 1), 32, 18);
+        QVERIFY2(std::abs(p.r - 51) <= 8, qPrintable(QString::number(p.r)));
+        shadertoy::Tabs tabs;
+        QVERIFY(shadertoy::importExport(json, &tabs));
+        QVERIFY(tabs.buffers[0].contains(QLatin1String("0.1")));
+        QCOMPARE(tabs.binding[4][0], QStringLiteral("bufferA"));
+        QVERIFY(!shadertoy::importExport(QStringLiteral("{}"), &tabs));
+    }
+
+    void twoShadersInOneSessionDoNotAffectEachOther()
+    {
+        if (!gpuReady())
+            QSKIP("no OpenGL");
+        const QString image = QStringLiteral("void mainImage(out vec4 f, in vec2 p){ f = texture(iChannel0, p / iResolution.xy); f.a = 1.0; }");
+        const auto stat = [](const QString& buffer) {
+            return QVariantMap {{k::shadertoyBuffer(0), buffer},
+                {k::shadertoyBinding(0, 0), QStringLiteral("bufferA")}, {k::shadertoyBinding(4, 0), QStringLiteral("bufferA")}};
+        };
+        const QString red = QStringLiteral("void mainImage(out vec4 f, in vec2 p){ f = texture(iChannel0, p / iResolution.xy) + vec4(0.1, 0.0, 0.0, 0.0); f.a = 1.0; }");
+        const QString green = QStringLiteral("void mainImage(out vec4 f, in vec2 p){ f = texture(iChannel0, p / iResolution.xy) + vec4(0.0, 0.1, 0.0, 0.0); f.a = 1.0; }");
+        // Shader one runs for three frames, then shader two takes its place: it starts clean.
+        for (int f = 0; f < 4; ++f)
+            run(Qt::black, image, f, {}, stat(red));
+        const Px g = px(run(Qt::black, image, 4, {}, stat(green)), 32, 18);
+        QVERIFY2(g.r < 6, qPrintable(QStringLiteral("the first shader's red is left: %1").arg(g.r)));
+        QVERIFY2(std::abs(g.g - 128) <= 8, qPrintable(QString::number(g.g)));
+        // Back to the first one: nothing of the second.
+        const Px r = px(run(Qt::black, image, 5, {}, stat(red)), 32, 18);
+        QVERIFY2(r.g < 6, qPrintable(QStringLiteral("the second shader's green is left: %1").arg(r.g)));
+    }
+
+    void twoClipsWithTheSameShaderKeepTheirOwnBuffers()
+    {
+        if (!gpuReady())
+            QSKIP("no OpenGL");
+        // The buffer copies the clip (iChannel0 = Clip); the Image shows its half. Same text on
+        // two clips: the left half is the red clip, the right half the blue one.
+        const auto make = [](bool left) {
+            QVariantMap m {{k::shadertoyBinding(0, 0), QStringLiteral("clip")}, {k::shadertoyBinding(4, 0), QStringLiteral("bufferA")}};
+            m.insert(k::shadertoyBuffer(0), QStringLiteral("void mainImage(out vec4 f, in vec2 p){ f = texture(iChannel0, p / iResolution.xy); }"));
+            m.insert(k::ShadertoyCode, QString::fromLatin1(left
+                    ? "void mainImage(out vec4 f, in vec2 p){ vec2 uv = p / iResolution.xy; f = texture(iChannel0, uv); if (uv.x > 0.5) f = vec4(0.0); }"
+                    : "void mainImage(out vec4 f, in vec2 p){ vec2 uv = p / iResolution.xy; f = texture(iChannel0, uv); if (uv.x < 0.5) f = vec4(0.0); }"));
+            return m;
+        };
+        TimelineData tl = emptyTimeline(64, 36);
+        addClip(tl, TrackType::Video, 0, solidClip(tl, Qt::black, 0, 30));
+        const auto clipWith = [&](const QColor& colour, bool left) {
+            ClipData c = solidClip(tl, colour, 0, 30);
+            EffectInstance e = EffectRegistry::instance().createEffect(QLatin1String(fxid::Shadertoy), left ? 11 : 12);
+            const QVariantMap m = make(left);
+            for (auto it = m.cbegin(); it != m.cend(); ++it)
+                e.params.setStatic(it.key(), it.value());
+            c.effects.append(e);
+            return c;
+        };
+        addClip(tl, TrackType::Video, 1, clipWith(QColor(255, 0, 0), true));
+        addClip(tl, TrackType::Video, 2, clipWith(QColor(0, 0, 255), false));
+        const QImage img = m_gpu->renderImage(snap(tl), 0);
+        const Px l = px(img, 8, 18), r = px(img, 56, 18);
+        QVERIFY2(l.r > 200 && l.b < 60, "left half: the red clip");
+        QVERIFY2(r.b > 200 && r.r < 60, "right half: the blue clip");
     }
 
     void theDefaultShaderRuns()

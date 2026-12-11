@@ -1274,6 +1274,7 @@ PooledTarget GlComposition::effectNode(GlKit& kit, const CompEval& ev, const Com
     in.scale = ev.scale;
     in.localFrame = ev.compFrame;
     in.params = &n.params;
+    in.instance = (quint64(1) << 63) | n.id;
     in.fps = ev.fps;
     if (effect->wantsChannels()) {
         for (int i = 1; i <= 3; ++i)

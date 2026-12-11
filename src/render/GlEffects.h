@@ -68,6 +68,10 @@ struct EffectInput
     /// Pictures connected to extra inputs of the effect's node (the Shadertoy node's iChannel1 to
     /// iChannel3, spec 254); null where nothing is connected and on the Edit page.
     const RenderTarget* channels[3] = {nullptr, nullptr, nullptr};
+    /// Which effect instance this is (clip id and effect id mixed; a node id on the Compositing
+    /// page), 0 where unknown: effects that keep pictures from frame to frame (Shadertoy buffers)
+    /// keep them per instance.
+    quint64 instance = 0;
 };
 
 /// One video effect, implemented as one or more fragment-shader passes over the layer.

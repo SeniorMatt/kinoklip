@@ -1491,6 +1491,26 @@
       "contexts": [
         "panel:color_magic_mask"
       ]
+    },
+    {
+      "id": "use-shadertoy-shaders",
+      "title": "Use Shadertoy shaders",
+      "file": "use-shadertoy-shaders.md",
+      "summary": "Run a shader from shadertoy.com on a clip: paste one tab, each tab or the JSON export, choose the iChannel sources, and know the limits.",
+      "keywords": [
+        "shadertoy",
+        "shader",
+        "glsl",
+        "buffer",
+        "buffer a",
+        "common",
+        "ichannel",
+        "feedback",
+        "mainimage"
+      ],
+      "contexts": [
+        "effect:shadertoy"
+      ]
     }
   ]
 }
