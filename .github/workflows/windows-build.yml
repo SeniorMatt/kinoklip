@@ -154,7 +154,7 @@ jobs:
             for t in $(sed 's/^[0-9]*://' "$KK_BUILD_DIR/Testing/Temporary/LastTestsFailed.log"); do
               case "$t" in check_*) continue;; esac
               echo "=== $t"
-              (cd "$KK_BUILD_DIR" && KK_RESOLVE_LOOK=1 timeout 120 "./$t.exe" > "$RUNNER_TEMP/t.out" 2>&1; echo "exit code $?"; tr -d '\000' < "$RUNNER_TEMP/t.out" | grep -a -v "^PASS\|^QDEBUG\|^Totals\|^\*\*\*\*\*\*\*\*\*" | head -c 2500) || true
+              (cd "$KK_BUILD_DIR" && KK_RESOLVE_LOOK=1 timeout 120 "./$t.exe" > "$RUNNER_TEMP/t.out" 2>&1; echo "exit code $? lines $(wc -l < "$RUNNER_TEMP/t.out")"; tr -d '\000' < "$RUNNER_TEMP/t.out" | head -c 700; tr -d '\000' < "$RUNNER_TEMP/t.out" | grep -a -A4 "^FAIL\|^XPASS\|QFATAL" | head -c 1500) || true
             done
           fi
 
