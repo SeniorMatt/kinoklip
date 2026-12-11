@@ -4,11 +4,15 @@
 // when the subject leaves, cancel, the model catalogue and the download host rules.
 #include "magicmask/MagicMaskModels.h"
 #include "magicmask/MaskPropagation.h"
+#include "matting/MatteMath.h"
 
 #include <QPainter>
+#include <cmath>
 #include <QTest>
 
 using namespace kk::magicmask;
+using kk::magicmask::kRefineEps;
+using kk::magicmask::kRefineRadius;
 
 namespace {
 
@@ -242,6 +246,44 @@ private slots:
             !kk::matting::isAllowedDownloadUrl(QUrl(QStringLiteral("http://huggingface.co/x"))));
         QVERIFY(!kk::matting::isAllowedDownloadUrl(
             QUrl(QStringLiteral("https://huggingface.co.evil.example/x"))));
+    }
+
+    // #80: the guided-filter refinement moves a sloppy outline onto the edge of the subject. The
+    // known shape is a disc; the stand-in model answers with a wobbling, blocky copy of it.
+    void edgeRefinementRaisesIou()
+    {
+        const int w = 512, h = 288;
+        QImage picture(w, h, QImage::Format_RGB888);
+        picture.fill(QColor(90, 90, 90));
+        QImage truthMask(w, h, QImage::Format_Grayscale8);
+        truthMask.fill(0);
+        QImage sloppy(w, h, QImage::Format_Grayscale8);
+        sloppy.fill(0);
+        const QPointF c(256, 144);
+        for (int y = 0; y < h; ++y)
+            for (int x = 0; x < w; ++x) {
+                const double dx = x + 0.5 - c.x(), dy = y + 0.5 - c.y();
+                const double r = std::hypot(dx, dy);
+                if (r < 80.0)
+                    picture.setPixelColor(x, y, QColor(220, 20, 20));
+                truthMask.scanLine(y)[x] = r < 80.0 ? 255 : 0;
+                // 4 px blocks and a 3 px wobble: what a low-resolution model output looks like.
+                const double bx = (x / 4) * 4 + 2 - c.x(), by = (y / 4) * 4 + 2 - c.y();
+                const double wobble = 3.0 * std::sin(6.0 * std::atan2(by, bx));
+                sloppy.scanLine(y)[x] = std::hypot(bx, by) < 80.0 + wobble ? 255 : 0;
+            }
+        const double before = maskIou(truthMask, sloppy);
+        const QImage refined = kk::matting::refineMatte(sloppy, picture, kRefineRadius, kRefineEps);
+        const double after = maskIou(truthMask, refined);
+        qInfo("Magic Mask edge IoU: model output %.4f, refined %.4f", before, after);
+        QVERIFY(before < 0.99);
+        QVERIFY(after > before);
+        QVERIFY(after > 0.99);
+        // The refined edge is soft (partial coverage on the edge pixels), not a staircase.
+        int partial = 0;
+        for (int x = 0; x < w; ++x)
+            partial += refined.scanLine(144)[x] > 8 && refined.scanLine(144)[x] < 247;
+        QVERIFY(partial >= 1);
     }
 
     void samFailsCleanlyWithoutAFile()

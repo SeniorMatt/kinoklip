@@ -76,6 +76,15 @@ public:
     /// Forgets the prompts of the playhead frame (not the mask).
     void clearPrompts();
     [[nodiscard]] QString status() const { return statusText(); }
+    /// A click or box held for the playhead frame, in fractions of the program frame (the
+    /// viewer draws them); empty when the playhead is on another frame.
+    struct PromptView
+    {
+        QPointF pos;
+        bool positive = true;
+        QRectF box;
+    };
+    [[nodiscard]] QVector<PromptView> promptsForViewer() const;
     /// Number of prompts held for the playhead frame.
     [[nodiscard]] int promptCount() const;
     /// Sets the controls back (Reset of the palette): same as Clear.

@@ -4,6 +4,7 @@
 // wipe against a gallery still.
 #pragma once
 
+#include <functional>
 #include "core/Grade.h"
 
 #include <QImage>
@@ -97,6 +98,20 @@ public:
     /// The viewer's picture rectangle (widget pixels).
     [[nodiscard]] QRectF pictureRect() const;
 
+    /// A Magic Mask click or box, in fractions of the program frame (#80).
+    struct PromptMark
+    {
+        QPointF pos; ///< the click; unused for a box
+        bool positive = true;
+        QRectF box; ///< non-null: a box prompt
+    };
+    /// Where the overlay asks for the Magic Mask marks to draw (green = on the subject, red =
+    /// not the subject, a dashed box); asked on every paint, so it follows the playhead.
+    void setPromptProvider(std::function<QVector<PromptMark>()> provider);
+    /// Widget position of a mark (nullopt without a picture); the marks keep their pixel size at
+    /// every viewer zoom.
+    [[nodiscard]] QPointF markPos(const PromptMark& mark) const;
+
 Q_SIGNALS:
     /// The eyedropper picked @p frameRect (fractions of the program frame; zero size = a point).
     void pickRequested(const QRectF& frameRect);
@@ -125,6 +140,7 @@ private:
     bool m_windowControls = false;
     bool m_pick = false;
     QImage m_highlight;
+    std::function<QVector<PromptMark>()> m_promptProvider;
     QImage m_wipe;
     double m_wipePos = 0.5;
 

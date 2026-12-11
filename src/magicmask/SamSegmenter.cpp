@@ -13,6 +13,7 @@
 #include <QThread>
 
 #include <algorithm>
+#include <cmath>
 
 #ifdef KK_HAVE_ONNXRUNTIME
 #include <array>
@@ -29,6 +30,14 @@ namespace {
 constexpr int kEdge = 1024; ///< long side the encoder expects
 constexpr int kHint = 256; ///< side of the mask hint
 constexpr float kHintLogit = 8.0f; ///< hint strength: +-8 logits for set / unset pixels
+
+/// Alpha of a decoder logit: SAM's own threshold is 0 (alpha 0.5); the logit is turned into a
+/// coverage through a steep sigmoid, so the edge pixels keep their partial coverage instead of
+/// the 0 / 255 staircase (#80).
+uchar softEdge(float logit)
+{
+    return uchar(std::lround(255.0f / (1.0f + std::exp(-logit * 1.6f))));
+}
 
 Ort::Env& environment()
 {
@@ -163,7 +172,7 @@ public:
                 uchar* row = result.scanLine(y);
                 const float* src = logits + size_t(y) * m_width;
                 for (int x = 0; x < m_width; ++x)
-                    row[x] = src[x] > 0.0f ? 255 : 0; // SAM's own threshold
+                    row[x] = softEdge(src[x]);
             }
             return result;
         } catch (const std::exception&) {

@@ -11,6 +11,7 @@
 #include <QImage>
 #include <QMap>
 
+#include <algorithm>
 #include <cstdint>
 #include <functional>
 
@@ -35,6 +36,13 @@ enum class Direction {
     Backward
 };
 
+/// Magic Mask's edge refinement (guided filter): about 8 px at the 1024 px the model sees, and a
+/// small smoothness so the outline follows the picture's edges. On a disc whose outline was off
+/// by 3 px and blocky the IoU went from 0.954 to 0.999 (tests/magicmask).
+inline constexpr float kRefineEps = 0.0001f;
+[[nodiscard]] inline int kRefineRadiusFor(int edge) { return std::clamp(edge / 128, 4, 12); }
+inline constexpr int kRefineRadius = 8;
+
 struct PropagateOptions
 {
     int startFrame = 0; ///< the frame the prompts belong to
@@ -43,6 +51,7 @@ struct PropagateOptions
     double minCoverage = 0.0005; ///< a mask smaller than this ends the track (subject left)
     /// Edge refinement after the model (guided filter, MatteMath.h); 0 = off.
     int refineRadius = 0;
+    float refineEps = 0.001f; ///< smoothness of that filter
     /// Called with every finished mask (before the next frame is started); optional.
     std::function<void(int frame, const QImage& mask)> onMask;
 };
