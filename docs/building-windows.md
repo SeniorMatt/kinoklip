@@ -46,6 +46,6 @@ makes `dist/windows/Kinoklip-windows-x86_64/` (`bin/kinoklip.exe` with its DLLs 
 
 ## What is left out on Windows
 
-See spec section 268 in [behavior-spec.md](behavior-spec.md): FUSE and the AppImage update channel, VA-API,
+See spec section 268 in [behavior-spec.md](behavior-spec.md): FUSE and the AppImage update channel (zsync), VA-API,
 D-Bus (portals, notifications), Wayland, LV2, KDE Frameworks. File dialogs are Qt's native Windows dialogs;
 OpenFX and CLAP plugins load from the standard Windows folders.
