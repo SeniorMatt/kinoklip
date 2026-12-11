@@ -539,6 +539,24 @@ bool TimelineWidget::executeDrop(const DropPlan& plan)
         for (const Target& g : std::as_const(targets)) {
             const bool trim = choice == HandleChoice::TrimClips
                 && ops::transitionNeedsTrim(data, g.id, g.head, g.transition);
+            // Dropped on a cut that already has a transition: only its type changes (length,
+            // alignment kept, like "Add to Selected Edit Point").
+            {
+                quint64 id = g.id;
+                bool head = g.head;
+                if (!head) {
+                    if (const quint64 next = ops::cutNeighbour(data, id, false)) {
+                        id = next;
+                        head = true;
+                    }
+                }
+                const ClipData* c = ops::clipById(data, id);
+                if (c && (head ? c->transitionIn : c->transitionOut).has_value()) {
+                    if (ops::retypeTransition(data, id, head, plan.effectId))
+                        ++placed;
+                    continue;
+                }
+            }
             // One transition per cut: placeTransition also clears a stale one on the left clip.
             if (ops::placeTransition(data, g.id, g.head, g.transition)) {
                 if (trim)

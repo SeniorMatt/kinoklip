@@ -3,6 +3,7 @@
 // (declared in EditOps.h, spec 13.5 / 13.7 / 13.9).
 #include "core/EditOps.h"
 #include "core/EditOpsInternal.h"
+#include "core/EffectRegistry.h"
 
 #include <algorithm>
 
@@ -223,6 +224,22 @@ bool setTransitionAlignment(
         return false;
     slot->alignment = alignment;
     slot->duration = std::min(slot->duration, limit);
+    return true;
+}
+
+bool retypeTransition(TimelineData& data, quint64 clipId, bool head, const QString& typeId)
+{
+    const auto loc = findClip(data, clipId);
+    if (!loc || data.track(loc->track)->locked)
+        return false;
+    ClipData* clip = clipById(data, clipId);
+    std::optional<TransitionData>& slot = head ? clip->transitionIn : clip->transitionOut;
+    if (!slot || !EffectRegistry::instance().find(typeId))
+        return false;
+    TransitionData made = EffectRegistry::instance().createTransition(typeId, slot->duration);
+    made.duration = slot->duration;
+    made.alignment = slot->alignment;
+    slot = made;
     return true;
 }
 

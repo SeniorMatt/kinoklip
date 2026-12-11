@@ -4,6 +4,7 @@
 // Every test asserts the resulting TimelineData and the undo behaviour.
 #include "TimelineTestUtils.h"
 #include "core/EditBehaviour.h"
+#include "core/EffectRegistry.h"
 #include "core/MediaPool.h"
 #include "ui/common/DragMime.h"
 #include "ui/timeline/TimelineController.h"
@@ -710,6 +711,53 @@ private slots:
         QVERIFY(drop(v.vp(), &title, v.at(10, kV2)));
         QCOMPARE(layout(v.f.view(), kV2), QStringLiteral("10:125"));
         QCOMPARE(v.f.view().videoTracks[1].clips[0].kind, ClipKind::Title);
+    }
+
+    void dropOnAnExistingTransitionOnlyChangesItsType_data()
+    {
+        QTest::addColumn<bool>("audio");
+        QTest::addColumn<QString>("oldType");
+        QTest::addColumn<QString>("newType");
+        QTest::newRow("video") << false << QStringLiteral("cross_dissolve") << QStringLiteral("dip_to_color");
+        QTest::newRow("audio") << true << QStringLiteral("audio_crossfade_0db")
+                               << QStringLiteral("audio_crossfade_3db");
+    }
+
+    /// Issue 75: a drop on a cut that has a transition changes the type only; the length and the
+    /// alignment stay (as with "Add to Selected Edit Point"); undo brings the old one back.
+    void dropOnAnExistingTransitionOnlyChangesItsType()
+    {
+        QFETCH(bool, audio);
+        QFETCH(QString, oldType);
+        QFETCH(QString, newType);
+        View v;
+        const TrackRef track = audio ? kA1 : kV1;
+        const quint64 left = v.put(track, solidClip(0, 100));
+        const quint64 right = v.put(track, solidClip(100, 100));
+        v.c.setSnapping(false);
+        TransitionData old = EffectRegistry::instance().createTransition(oldType, 60);
+        old.alignment = TransitionAlignment::StartOnCut;
+        v.f.project.beginEdit(QStringLiteral("setup"));
+        QVERIFY(ops::placeTransition(v.f.data(), right, true, old));
+        v.f.project.endEdit();
+        const TransitionData before = *ops::clipById(v.f.view(), right)->transitionIn;
+        QCOMPARE(before.duration, int64_t(60));
+        QMimeData mime;
+        mime.setData(QLatin1String(mime::Effect), newType.toUtf8());
+        // On the head half of the right clip and on the tail half of the left clip (the same cut).
+        for (const double frame : {105.0, 95.0}) {
+            const int undo = v.f.project.undoStack()->index();
+            QVERIFY(drop(v.vp(), &mime, v.at(frame, track)));
+            const auto& now = ops::clipById(v.f.view(), right)->transitionIn;
+            QVERIFY(now);
+            QCOMPARE(now->type, newType);
+            QCOMPARE(now->duration, before.duration);
+            QCOMPARE(now->alignment, before.alignment);
+            QVERIFY(!ops::clipById(v.f.view(), left)->transitionOut);
+            QCOMPARE(v.f.project.undoStack()->index(), undo + 1);
+            v.f.project.undoStack()->undo();
+            QCOMPARE(ops::clipById(v.f.view(), right)->transitionIn, std::optional<TransitionData>(before));
+        }
     }
 
     void spec13_14_dropAudioTransitionOnAudioCut()

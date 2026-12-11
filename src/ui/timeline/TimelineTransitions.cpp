@@ -134,14 +134,7 @@ bool TimelineController::addTransition(const QString& typeId)
     return runEdit(project(), tr("Add Transition"), [&](TimelineData& data) {
         bool changed = false;
         for (const auto& [clipId, head] : std::as_const(retype)) {
-            ClipData* clip = ops::clipById(data, clipId);
-            std::optional<TransitionData>& slot = head ? clip->transitionIn : clip->transitionOut;
-            TransitionData made
-                = EffectRegistry::instance().createTransition(typeId, slot->duration);
-            made.duration = slot->duration;
-            made.alignment = slot->alignment;
-            slot = made;
-            changed = true;
+            changed |= ops::retypeTransition(data, clipId, head, typeId);
         }
         for (Edge e : std::as_const(todo)) {
             if (e.frames < 1)
