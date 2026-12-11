@@ -653,6 +653,8 @@ private slots:
         auto* type = panel.findChild<QComboBox*>(QStringLiteral("TransitionType"));
         QVERIFY(type);
         QCOMPARE(type->currentData().toString(), QString::fromLatin1(audiotransitions::kCrossFade0dB));
+        panel.resize(420, 700);
+        saveScreenshot(panel, QStringLiteral("inspector_audio_transition"));
         QVERIFY(type->findData(QString::fromLatin1(audiotransitions::kSCurve)) >= 0);
         QVERIFY(type->findData(QStringLiteral("wipe")) < 0);
         // The duration edits the audio clip's transition, not the video one.

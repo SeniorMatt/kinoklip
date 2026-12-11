@@ -21,9 +21,12 @@
 #include "ui/common/Page.h"
 #include "ui/common/PanelFrame.h"
 #include "ui/common/StandardActions.h"
+#include "ui/dialogs/PreferencesDialog.h"
 
 #include <QAction>
 #include <QApplication>
+#include <QComboBox>
+#include <QDir>
 #include <QLineEdit>
 #include <QMenu>
 #include <QMouseEvent>
@@ -664,6 +667,33 @@ private slots:
         QCOMPARE(f.window->currentPageId(), QStringLiteral("audio"));
         prefs::setStartPage(QStringLiteral("nonsense"));
         QCOMPARE(prefs::startPage(), QStringLiteral("last"));
+        if (before.isEmpty())
+            QSettings().remove(QLatin1String(prefs::kStartPage));
+        else
+            QSettings().setValue(QLatin1String(prefs::kStartPage), before);
+    }
+
+    // Issue 78: the Preferences row stores the choice.
+    void startPageRowInPreferences()
+    {
+        const QString before = QSettings().value(QLatin1String(prefs::kStartPage)).toString();
+        QSettings().remove(QLatin1String(prefs::kStartPage));
+        PreferencesDialog dialog(nullptr);
+        QVERIFY(dialog.showSection(QStringLiteral("ui")));
+        auto* box = dialog.findChild<QComboBox*>(QStringLiteral("StartPage"));
+        QVERIFY(box);
+        QCOMPARE(box->count(), 8);
+        QCOMPARE(box->currentData().toString(), QStringLiteral("last")); // the default
+        box->setCurrentIndex(box->findData(QStringLiteral("color")));
+        dialog.apply();
+        QCOMPARE(prefs::startPage(), QStringLiteral("color"));
+        if (const QByteArray dir = qgetenv("KK_SCREENSHOT_DIR"); !dir.isEmpty()) {
+            QDir().mkpath(QString::fromLocal8Bit(dir));
+            dialog.resize(900, 700);
+            dialog.show();
+            QCoreApplication::processEvents();
+            dialog.grab().save(QString::fromLocal8Bit(dir) + QStringLiteral("/preferences-start-page.png"));
+        }
         if (before.isEmpty())
             QSettings().remove(QLatin1String(prefs::kStartPage));
         else

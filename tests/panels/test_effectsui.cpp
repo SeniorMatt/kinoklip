@@ -480,6 +480,7 @@ private slots:
         // #46: New Shader empties the other tabs and sets the channels back to Default.
         auto* fresh = inspector.findChild<QPushButton*>(QStringLiteral("ShadertoyNew"));
         QVERIFY(fresh);
+        saveScreenshot(inspector, QStringLiteral("shadertoy_new_shader"));
         fresh->click();
         QCoreApplication::processEvents();
         QVERIFY(effect().params.staticValue(fxkeys::shadertoyBuffer(1)).toString().isEmpty());
