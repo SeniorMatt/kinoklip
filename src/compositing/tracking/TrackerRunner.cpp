@@ -107,7 +107,7 @@ void TrackerRunner::launchStep()
             step.reason = QObject::tr("The picture could not be rendered.");
             return step;
         }
-        const GrayImage gray = grayFromImage(rendered->image);
+        const GrayImage gray = preprocessedImage(rendered->image, run->job.preprocess);
         const double w = gray.width, h = gray.height;
         if (run->job.planar) {
             GrayImage mask;

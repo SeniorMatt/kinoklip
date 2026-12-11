@@ -64,6 +64,38 @@ NodePort solidPort()
     return port(nodeports::SolidMatte, tr("Solid Matte"), PortKind::Mask, false);
 }
 
+/// The Pre-process section of the Tracker and Planar Tracker (spec 269): what the matcher sees.
+/// Every value is static (the tracking reads one setting for the whole run) and the defaults
+/// leave the picture alone.
+QVector<ParamDescriptor> preprocessParams()
+{
+    namespace k = nodekeys;
+    QVector<ParamDescriptor> out {
+        choice(k::PpChannel, tr("Channel"), {QStringLiteral("luma"), QStringLiteral("red"),
+                   QStringLiteral("green"), QStringLiteral("blue")},
+            {tr("Luma"), tr("Red"), tr("Green"), tr("Blue")}, QStringLiteral("luma")),
+        boolean(k::PpNormalize, tr("Normalize"), false),
+        number(k::PpBlack, tr("Black Point"), 0, 1, 0, 0.005),
+        number(k::PpWhite, tr("White Point"), 0, 1, 1, 0.005),
+        number(k::PpGamma, tr("Gamma"), 0.1, 5, 1, 0.01),
+        boolean(k::PpThreshold, tr("Black and White"), false),
+        number(k::PpThresholdLevel, tr("Threshold"), 0, 1, 0.5, 0.005),
+        boolean(k::PpInvert, tr("Invert"), false),
+        number(k::PpBlur, tr("Blur"), 0, 20, 0, 0.1, kPx),
+        boolean(k::PpShow, tr("Show Pre-processed"), false)};
+    const QString section = tr("Pre-process");
+    for (ParamDescriptor& p : out) {
+        p.section = section;
+        p.animatable = false;
+    }
+    out[0].tooltip = tr("The colour channel the tracker matches on");
+    out[1].tooltip = tr("Subtracts the local brightness and divides by the local contrast, so "
+                        "lighting changes and shadows do not pull the track");
+    out[5].tooltip = tr("Match on a black and white picture: values at or above Threshold are white");
+    out[9].tooltip = tr("The viewer shows the picture the tracker sees; the output is unchanged");
+    return out;
+}
+
 ParamDescriptor viewModeParam()
 {
     return choice(nodekeys::ViewMode, tr("View Mode"),
@@ -1159,6 +1191,7 @@ NodeRegistry::NodeRegistry()
             boolean(nodekeys::TrackPosition, tr("Match Position"), true),
             boolean(nodekeys::TrackRotation, tr("Match Rotation"), true),
             boolean(nodekeys::TrackScale, tr("Match Scale"), true)};
+        d.params += preprocessParams();
         // Patterns 2 to 4: positions kept as hidden keyframes (the viewer drags them).
         static constexpr double kStartX[4] = {0.5, 0.6, 0.5, 0.6}, kStartY[4] = {0.5, 0.5, 0.6, 0.6};
         for (int n = 2; n <= nodekeys::kMaxPatterns; ++n) {
@@ -1213,6 +1246,7 @@ NodeRegistry::NodeRegistry()
                     tr("Steady (Stabilize)")},
                 trackmodes::Track),
             integer(nodekeys::RefFrame, tr("Reference Frame"), 0, 1000000, 0)};
+        d.params += preprocessParams();
         for (const QString& key :
             {nodekeys::PatternSize, nodekeys::SearchSize, nodekeys::RefFrame}) {
             for (ParamDescriptor& p : d.params) {

@@ -100,6 +100,9 @@ public:
     void setChannel(viewerfx::Channel channel);
     [[nodiscard]] bool checkerShown() const { return m_checker; }
     void setChecker(bool on);
+    /// Show Pre-processed: the picture as the Tracker sees it (spec 269).
+    [[nodiscard]] bool preprocessedShown() const { return m_showPre; }
+    void setShowPreprocessed(bool on);
     [[nodiscard]] bool controlsShown() const { return m_controlsShown; }
     void setControlsShown(bool on);
     [[nodiscard]] bool locked() const { return m_locked != 0; }
@@ -205,6 +208,7 @@ private:
     [[nodiscard]] QByteArray cacheContent() const;
     /// True when the picture needs the CPU image path (channel, checker, split).
     [[nodiscard]] bool needsFx() const;
+    [[nodiscard]] bool showsPreprocessedNode() const;
     [[nodiscard]] quint64 shownNode() const;
 
     AppContext& m_ctx;
@@ -230,6 +234,7 @@ private:
     double m_splitAngle = 90.0;
     viewerfx::Channel m_channel = viewerfx::Channel::Color;
     bool m_checker = false;
+    bool m_showPre = false;
     bool m_controlsShown = true;
     quint64 m_seen = 0; ///< the session's node for this viewer at the last change
     bool m_empty = false; ///< Clear Viewers: shows nothing until a node is assigned

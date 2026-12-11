@@ -2089,6 +2089,14 @@ private slots:
         QCOMPARE(v->onionFrames(), 1);
         v->toolAction(QStringLiteral("onion"))->trigger();
         QVERIFY(!v->onionShown());
+        // Show Pre-processed (spec 269.5): a viewer switch next to Checker and Onion Skin.
+        QAction* pre = v->toolAction(QStringLiteral("preprocessed"));
+        QVERIFY(pre && !pre->toolTip().isEmpty() && pre->isCheckable());
+        QVERIFY(!v->preprocessedShown());
+        pre->trigger();
+        QVERIFY(v->preprocessedShown() && pre->isChecked());
+        pre->trigger();
+        QVERIFY(!v->preprocessedShown());
         // Region of Interest: the overlay draws and edits the region.
         ViewerRegion* roi = v->regionOverlay();
         QVERIFY(roi && !roi->isVisible() && !roi->isSet());

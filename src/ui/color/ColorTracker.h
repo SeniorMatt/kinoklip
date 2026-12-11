@@ -9,6 +9,7 @@
 // its Mode, Zoom, Smooth and Strength.
 #pragma once
 
+#include "compositing/tracking/Preprocess.h"
 #include "compositing/tracking/TrackerRunner.h"
 #include "compositing/tracking/WindowTrack.h"
 
@@ -103,6 +104,11 @@ public:
     [[nodiscard]] ValueField* stabilizerStrength() const { return m_strength; }
     [[nodiscard]] QToolButton* stabilizeButton() const { return m_stabilize; }
     [[nodiscard]] QToolButton* stabilizerReset() const { return m_stabReset; }
+    /// What the matcher sees (the Pre-process section of the palette, spec 269); saved per user.
+    [[nodiscard]] const tracking::Preprocess& preprocess() const { return m_pre; }
+    void setPreprocess(const tracking::Preprocess& pre);
+    [[nodiscard]] QToolButton* preprocessToggle() const { return m_preToggle; }
+    [[nodiscard]] QWidget* preprocessBox() const { return m_preBox; }
     /// Sets every tracker option and the stabilization of the selected node / clip back.
     void resetAll();
 
@@ -131,6 +137,18 @@ private:
     QCheckBox* m_zoom = nullptr;
     QCheckBox* m_rotate = nullptr;
     QCheckBox* m_perspective = nullptr;
+    tracking::Preprocess m_pre;
+    QToolButton* m_preToggle = nullptr;
+    QWidget* m_preBox = nullptr;
+    QComboBox* m_preChannel = nullptr;
+    QCheckBox* m_preNormalize = nullptr;
+    ValueField* m_preBlack = nullptr;
+    ValueField* m_preWhite = nullptr;
+    ValueField* m_preGamma = nullptr;
+    QCheckBox* m_preThreshold = nullptr;
+    ValueField* m_preLevel = nullptr;
+    QCheckBox* m_preInvert = nullptr;
+    ValueField* m_preBlur = nullptr;
     QToolButton* m_clipMode = nullptr;
     QToolButton* m_frameMode = nullptr;
     QToolButton* m_forward = nullptr;

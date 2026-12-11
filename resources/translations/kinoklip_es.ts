@@ -12841,6 +12841,86 @@ Gracias por ver</translation>
         <source>Reset Tracker</source>
         <translation>Restablecer tracker</translation>
     </message>
+    <message>
+        <source>Pre-process</source>
+        <translation>Preprocesado</translation>
+    </message>
+    <message>
+        <source>Channel, Normalize, levels, black and white, invert and blur of the picture the tracker matches on</source>
+        <translation>Canal, normalizar, niveles, blanco y negro, invertir y desenfoque de la imagen sobre la que sigue el rastreador</translation>
+    </message>
+    <message>
+        <source>Channel</source>
+        <translation>Canal</translation>
+    </message>
+    <message>
+        <source>Luma</source>
+        <translation>Luma</translation>
+    </message>
+    <message>
+        <source>Red</source>
+        <translation>Rojo</translation>
+    </message>
+    <message>
+        <source>Green</source>
+        <translation>Verde</translation>
+    </message>
+    <message>
+        <source>Blue</source>
+        <translation>Azul</translation>
+    </message>
+    <message>
+        <source>Normalize</source>
+        <translation>Normalizar</translation>
+    </message>
+    <message>
+        <source>Subtracts the local brightness and divides by the local contrast, so lighting changes do not pull the track</source>
+        <translation>Resta el brillo local y divide por el contraste local, para que los cambios de luz no desvíen el seguimiento</translation>
+    </message>
+    <message>
+        <source>Black Point</source>
+        <translation>Punto negro</translation>
+    </message>
+    <message>
+        <source>This value becomes black</source>
+        <translation>Este valor se vuelve negro</translation>
+    </message>
+    <message>
+        <source>White Point</source>
+        <translation>Punto blanco</translation>
+    </message>
+    <message>
+        <source>This value becomes white</source>
+        <translation>Este valor se vuelve blanco</translation>
+    </message>
+    <message>
+        <source>Gamma</source>
+        <translation>Gamma</translation>
+    </message>
+    <message>
+        <source>Above 1 brightens the mid tones</source>
+        <translation>Por encima de 1 aclara los medios tonos</translation>
+    </message>
+    <message>
+        <source>Black and White</source>
+        <translation>Blanco y negro</translation>
+    </message>
+    <message>
+        <source>Values at or above this are white</source>
+        <translation>Los valores iguales o superiores a este son blancos</translation>
+    </message>
+    <message>
+        <source>Invert</source>
+        <translation>Invertir</translation>
+    </message>
+    <message>
+        <source>Blur</source>
+        <translation>Desenfoque</translation>
+    </message>
+    <message>
+        <source>Gaussian blur in pixels, to calm noise</source>
+        <translation>Desenfoque gaussiano en píxeles, para calmar el ruido</translation>
+    </message>
 </context>
 <context>
     <name>kk::ColorViewerOverlay</name>
@@ -13817,6 +13897,14 @@ Gracias por ver</translation>
     <message>
         <source>Onion: %1</source>
         <translation>Cebolla: %1</translation>
+    </message>
+    <message>
+        <source>Pre-processed</source>
+        <translation>Preprocesado</translation>
+    </message>
+    <message>
+        <source>Show the picture as the Tracker sees it (its Pre-process settings); the output is not changed</source>
+        <translation>Muestra la imagen como la ve el rastreador (sus ajustes de preprocesado); la salida no cambia</translation>
     </message>
 </context>
 <context>
@@ -30103,6 +30191,46 @@ Importar archivos con %1 o soltarlos aquí.</translation>
     <message>
         <source>Controls</source>
         <translation>Controles</translation>
+    </message>
+    <message>
+        <source>Pre-process</source>
+        <translation>Preprocesado</translation>
+    </message>
+    <message>
+        <source>Black Point</source>
+        <translation>Punto negro</translation>
+    </message>
+    <message>
+        <source>White Point</source>
+        <translation>Punto blanco</translation>
+    </message>
+    <message>
+        <source>Normalize</source>
+        <translation>Normalizar</translation>
+    </message>
+    <message>
+        <source>Black and White</source>
+        <translation>Blanco y negro</translation>
+    </message>
+    <message>
+        <source>Show Pre-processed</source>
+        <translation>Mostrar preprocesado</translation>
+    </message>
+    <message>
+        <source>Match on a black and white picture: values at or above Threshold are white</source>
+        <translation>Seguir sobre una imagen en blanco y negro: los valores iguales o superiores al umbral son blancos</translation>
+    </message>
+    <message>
+        <source>Subtracts the local brightness and divides by the local contrast, so lighting changes and shadows do not pull the track</source>
+        <translation>Resta el brillo local y divide por el contraste local, para que los cambios de luz y las sombras no desvíen el seguimiento</translation>
+    </message>
+    <message>
+        <source>The colour channel the tracker matches on</source>
+        <translation>El canal de color sobre el que sigue el rastreador</translation>
+    </message>
+    <message>
+        <source>The viewer shows the picture the tracker sees; the output is unchanged</source>
+        <translation>El visor muestra la imagen que ve el rastreador; la salida no cambia</translation>
     </message>
 </context>
 <context>

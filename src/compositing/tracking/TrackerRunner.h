@@ -9,6 +9,7 @@
 #include "compositing/tracking/MeshTracker.h"
 #include "compositing/tracking/PlanarTracker.h"
 #include "compositing/tracking/PointTracker.h"
+#include "compositing/tracking/Preprocess.h"
 #include "render/RenderTypes.h"
 
 #include <QFutureWatcher>
@@ -66,6 +67,9 @@ struct TrackJob
     double patternFraction = 0.05;
     double searchFraction = 0.15;
     double minCorrelation = 0.6;
+    /// What the matcher sees (channel, Normalize, levels, threshold, invert, blur; spec 269). The
+    /// default leaves the picture alone, so a job without it tracks as before.
+    Preprocess preprocess;
     /// The picture of a comp frame. Called on the thread that calls start(); the returned
     /// future may be waited on from any thread. A frame that is not ok ends the run (Failed).
     std::function<std::future<RenderedFramePtr>(int64_t frame)> source;

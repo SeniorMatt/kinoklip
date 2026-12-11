@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // CompViewer implementation: header, surface, guides, node drops and the picture source.
 #include "ui/comp/CompViewer.h"
+#include "compositing/tracking/Preprocess.h"
 
 #include "core/MediaPool.h"
 #include "core/Project.h"
@@ -28,6 +29,7 @@
 #include "ui/viewer/ViewerRuler.h"
 #include "ui/viewer/ViewerSurface.h"
 
+#include <optional>
 #include <QAction>
 #include <QActionGroup>
 #include <QComboBox>
@@ -704,6 +706,24 @@ void CompViewer::requestRender()
     m_cacheMisses = misses;
     const viewerfx::Channel channel = m_channel;
     const bool checker = m_checker;
+    // Show Pre-processed: the picture as the tracker sees it (the viewer's switch, or the
+    // tracker node's own "Show Pre-processed"). The first Tracker / Planar Tracker of the
+    // composition is used when the viewed node is none.
+    std::optional<tracking::Preprocess> seen;
+    if (fx) {
+        const CompNode* tracker = comp.node(node());
+        if (!tracker || (tracker->type != nodetypes::Tracker && tracker->type != nodetypes::PlanarTracker)) {
+            tracker = nullptr;
+            for (const CompNode& c : comp.nodes) {
+                if (c.type == nodetypes::Tracker || c.type == nodetypes::PlanarTracker) {
+                    tracker = &c;
+                    break;
+                }
+            }
+        }
+        if (tracker && (m_showPre || tracker->params.staticValue(nodekeys::PpShow, false).toBool()))
+            seen = tracking::preprocessFromParams(tracker->params);
+    }
     const QPointF pos = m_splitPos;
     const double angle = m_splitAngle;
     const QRectF region = m_roi ? m_regionOverlay->region() : QRectF(0, 0, 1, 1);
@@ -740,6 +760,8 @@ void CompViewer::requestRender()
             }
             image = viewerfx::onionSkin(image, b, a);
         }
+        if (seen)
+            image = tracking::showPreprocessed(image, *seen);
         image = viewerfx::showChannel(image, channel);
         image = viewerfx::applyRegion(image, region);
         if (checker)
@@ -768,7 +790,7 @@ bool CompViewer::needsFx() const
 {
     // Anything that changes the picture the engine would show makes the viewer render it itself.
     const CompViewOptionsData& o = CompViewOptions::instance().options();
-    return m_channel != viewerfx::Channel::Color || m_checker || m_split || m_onion || m_roi
+    return m_channel != viewerfx::Channel::Color || m_checker || m_showPre || showsPreprocessedNode() || m_split || m_onion || m_roi
         || o.proxy || o.autoProxy || !o.highQuality || !o.motionBlur || o.diskCache;
 }
 
@@ -907,6 +929,25 @@ void CompViewer::setChecker(bool on)
     m_checker = on;
     syncToolBar();
     refresh();
+}
+
+void CompViewer::setShowPreprocessed(bool on)
+{
+    if (on == m_showPre)
+        return;
+    m_showPre = on;
+    syncToolBar();
+    refresh();
+}
+
+bool CompViewer::showsPreprocessedNode() const
+{
+    for (const CompNode& c : m_session->composition().nodes) {
+        if ((c.type == nodetypes::Tracker || c.type == nodetypes::PlanarTracker)
+            && c.params.staticValue(nodekeys::PpShow, false).toBool())
+            return true;
+    }
+    return false;
 }
 
 void CompViewer::setOnion(bool on)
@@ -1055,6 +1096,10 @@ void CompViewer::buildToolBar()
     add("alpha", tr("Alpha"), tr("Show alpha (A)"), true);
     m_bar->addSeparator();
     add("checker", tr("Checker"), tr("Checker under the picture"), true);
+    add("preprocessed", tr("Pre-processed"),
+        tr("Show the picture as the Tracker sees it (its Pre-process settings); the output is "
+           "not changed"),
+        true);
     add("onion", tr("Onion Skin"),
         tr("Onion Skin (O): the frames before the current one in blue and the frames after it in "
            "orange, laid faintly over the picture"),
@@ -1141,7 +1186,8 @@ void CompViewer::buildHeaderMenus()
     more->setAutoRaise(true);
     more->setFocusPolicy(Qt::NoFocus);
     auto* menu = new QMenu(more);
-    for (const QString& id : {QStringLiteral("checker"), QStringLiteral("onion"),
+    for (const QString& id : {QStringLiteral("checker"), QStringLiteral("preprocessed"),
+             QStringLiteral("onion"),
              QStringLiteral("onionframes"), QStringLiteral("roi"), QStringLiteral("rulers"),
              QStringLiteral("safe"), QStringLiteral("controls"), QStringLiteral("lock"),
              QStringLiteral("clear"), QStringLiteral("zoom100")}) {
@@ -1178,6 +1224,7 @@ void CompViewer::syncToolBar()
     mark("alpha", m_channel == viewerfx::Channel::Alpha);
     mark("checker", m_checker);
     mark("onion", m_onion);
+    mark("preprocessed", m_showPre);
     mark("roi", m_roi);
     mark("rulers", rulersShown());
     mark("safe", safeAreaShown());
@@ -1212,6 +1259,8 @@ void CompViewer::runTool(const QString& id)
         setChannel(m_channel == Channel::Alpha ? Channel::Color : Channel::Alpha);
     } else if (id == QLatin1String("checker")) {
         setChecker(!m_checker);
+    } else if (id == QLatin1String("preprocessed")) {
+        setShowPreprocessed(!m_showPre);
     } else if (id == QLatin1String("onion")) {
         setOnion(!m_onion);
     } else if (id == QLatin1String("onionframes")) {
