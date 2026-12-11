@@ -14,6 +14,7 @@
 #include "compositing/tracking/TrackerRunner.h"
 #include "core/CompOps.h"
 #include "core/NodeRegistry.h"
+#include "ui/common/PanelFrame.h"
 #include "ui/common/FontPicker.h"
 #include "ui/comp/NodeEditor.h"
 #include "ui/comp/CompSession.h"
@@ -53,6 +54,7 @@
 #include "ui/dialogs/PreferencesDialog.h"
 #include "ui/dialogs/ProjectSettingsDialog.h"
 #include "ui/dialogs/RelinkDialog.h"
+#include "ui/editindex/EditIndexPanel.h"
 #include "ui/effects/EffectsLibraryPanel.h"
 #include "ui/inspector/InspectorPanel.h"
 #include "ui/inspector/ParamGroupBox.h"
@@ -153,6 +155,15 @@ QPixmap grabWithMenus(QWidget& window, const QList<QMenu*>& menus)
         painter.drawPixmap(menuRect(window, menu).topLeft(), menu->grab());
     painter.end();
     return shot.copy(menuShotArea(window, menus));
+}
+
+/// The whole window with one open menu painted on top.
+QPixmap grabWithMenuOver(QWidget& window, QMenu* menu)
+{
+    QPixmap shot = window.grab();
+    QPainter painter(&shot);
+    painter.drawPixmap(menuRect(window, menu).topLeft(), menu->grab());
+    return shot;
 }
 
 /// Window grab with open popup widgets (combo box lists, tool button menus) painted on top,
@@ -445,6 +456,7 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
     QWidget* toolWindow = nullptr; // a floating editor composited into the window grab
     std::unique_ptr<QWidget> toolOwner; // owns toolWindow when it is a dialog made here
     QList<QMenu*> menus;
+    QMenu* titleMenu = nullptr; // edit-left: a panel's title drop-down, painted over the whole window
     QList<QWidget*> popups; // "popup:" targets: open lists and menus of widgets
     QRect popupAnchor; // the widget a "popup:" target opened
     std::function<void()> openPopup; // "popup:" targets: opens them just before the grab
@@ -655,6 +667,16 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
         edit->setPanelVisible(PanelId::EditIndex, open.contains(QLatin1String("editindex")));
         edit->setPanelVisible(PanelId::Keyframes, open.contains(QLatin1String("keyframes")));
         edit->setLeftColumnFullHeight(qEnvironmentVariable("KK_SCREENSHOT_LEFT") == QLatin1String("full"));
+        // Spec 267: KK_SCREENSHOT_COMPACT=1 shows compact panel headers (not remembered);
+        // KK_SCREENSHOT_TITLE_MENU=mediapool|effects|editindex opens that panel's title drop-down.
+        PanelFrame::setCompactHeaders(qEnvironmentVariableIntValue("KK_SCREENSHOT_COMPACT") != 0, false);
+        const QString menuOf = qEnvironmentVariable("KK_SCREENSHOT_TITLE_MENU");
+        if (!menuOf.isEmpty()) {
+            PanelFrame* owner = menuOf == QLatin1String("effects") ? static_cast<PanelFrame*>(edit->effectsLibrary())
+                : menuOf == QLatin1String("editindex")             ? static_cast<PanelFrame*>(edit->editIndex())
+                                                                   : static_cast<PanelFrame*>(edit->mediaPool());
+            openPopup = [owner, &titleMenu] { titleMenu = owner->openTitleMenu(); };
+        }
     } else if (target == QLatin1String("transition")) {
         // The first transition on a video track, selected (spec 13.10), timeline zoomed to it.
         auto* timelinePanel = window.findChild<TimelinePanel*>();
@@ -1807,6 +1829,7 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
             && !writeMenuGeometry(window, menus, geometryPath))
             std::fprintf(stderr, "cannot write %s\n", qPrintable(geometryPath));
         const QPixmap pixmap = dialog ? dialog->grab()
+            : titleMenu               ? grabWithMenuOver(window, titleMenu)
             : toolWindow              ? grabWithToolWindow(window, toolWindow)
             : panel                   ? panel->grab()
             : !popups.isEmpty()       ? grabWithPopups(window, popups, popupAnchor)

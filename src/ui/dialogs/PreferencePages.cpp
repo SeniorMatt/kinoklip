@@ -16,6 +16,7 @@
 #include "ui/common/ActionRegistry.h"
 #include "ui/common/MenuLayouts.h"
 #include "ui/common/Metrics.h"
+#include "ui/common/PanelFrame.h"
 #include "ui/common/SettingsPages.h"
 #include "ui/common/UiAnimation.h"
 #include "ui/common/UiFonts.h"
@@ -683,6 +684,17 @@ public:
                                   "Interface scale for that). A change applies at once."));
         form->addRow(tr("Interface font size"), m_fontSize);
 
+        // Issue 40 (spec 267): the panel's title shares its toolbar row, one row less.
+        m_compactHeaders = new QCheckBox(tr("Compact panel headers"));
+        m_compactHeaders->setObjectName(QStringLiteral("CompactPanelHeaders"));
+        m_compactHeaders->setChecked(PanelFrame::compactHeaders());
+        m_compactHeaders->setToolTip(tr("Panels with a toolbar row of their own (the Media Pool) "
+                                        "show their title in that row instead of a row of their "
+                                        "own, which saves height. It applies while the panel is "
+                                        "wide enough for both, so that every control stays "
+                                        "reachable; a narrower panel keeps two rows."));
+        form->addRow(tr("Panels"), m_compactHeaders);
+
         // v2.2: small tweens of timeline edits (src/ui/common/UiAnimation.h).
         m_animate = new QCheckBox(tr("Animate timeline edits"));
         m_animate->setObjectName(QStringLiteral("AnimateTimelineEdits"));
@@ -749,6 +761,8 @@ public:
         if (m_interfaceFont->currentData().toString() != uifonts::choiceId(uifonts::choice()))
             uifonts::setChoice(uifonts::choiceFromId(m_interfaceFont->currentData().toString()));
         uifonts::setSizeFactor(m_fontSize->currentData().toDouble());
+        if (m_compactHeaders->isChecked() != PanelFrame::compactHeaders())
+            PanelFrame::setCompactHeaders(m_compactHeaders->isChecked());
         prefs::setAnimationsEnabled(m_animate->isChecked());
         prefs::setAnimationSpeed(m_speed->value() * kSpeedStep);
         prefs::setRenderNotificationsEnabled(m_renderNotify->isChecked());
@@ -764,6 +778,7 @@ private:
     QComboBox* m_menuLayout = nullptr;
     QComboBox* m_interfaceFont = nullptr;
     QComboBox* m_fontSize = nullptr;
+    QCheckBox* m_compactHeaders = nullptr;
     QCheckBox* m_animate = nullptr;
     QSlider* m_speed = nullptr;
     QCheckBox* m_renderNotify = nullptr;

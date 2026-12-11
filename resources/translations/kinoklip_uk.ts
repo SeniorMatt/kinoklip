@@ -22112,6 +22112,18 @@ Drag one from the Effects library onto the clip, or add one here.</source>
         <source>Interface font size</source>
         <translation>Розмір шрифту інтерфейсу</translation>
     </message>
+    <message>
+        <source>Compact panel headers</source>
+        <translation>Компактні заголовки панелей</translation>
+    </message>
+    <message>
+        <source>Panels with a toolbar row of their own (the Media Pool) show their title in that row instead of a row of their own, which saves height. It applies while the panel is wide enough for both, so that every control stays reachable; a narrower panel keeps two rows.</source>
+        <translation>Панелі з власним рядком інструментів (медіапул) показують заголовок у цьому рядку, а не в окремому, що заощаджує висоту. Це діє, доки панель достатньо широка для обох, щоб усі елементи керування залишалися доступними; вужча панель зберігає два рядки.</translation>
+    </message>
+    <message>
+        <source>Panels</source>
+        <translation>Панелі</translation>
+    </message>
 </context>
 <context>
     <name>kk::KeyPanel</name>
@@ -41854,6 +41866,17 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>%n clips skipped (no audio)</source>
         <translation>%n кліпів пропущено (немає звуку)</translation>
+    </message>
+</context>
+<context>
+    <name>kk::PanelFrame</name>
+    <message>
+        <source>Switch the panel shown here</source>
+        <translation>Змінити показану тут панель</translation>
+    </message>
+    <message>
+        <source>Switch panel</source>
+        <translation>Змінити панель</translation>
     </message>
 </context>
 </TS>

@@ -22098,6 +22098,18 @@ Einen aus der Effekte-Bibliothek auf den Clip ziehen oder hier einen hinzufügen
         <source>Interface font size</source>
         <translation>Schriftgröße der Oberfläche</translation>
     </message>
+    <message>
+        <source>Compact panel headers</source>
+        <translation>Kompakte Panelköpfe</translation>
+    </message>
+    <message>
+        <source>Panels with a toolbar row of their own (the Media Pool) show their title in that row instead of a row of their own, which saves height. It applies while the panel is wide enough for both, so that every control stays reachable; a narrower panel keeps two rows.</source>
+        <translation>Panels mit einer eigenen Werkzeugleiste (der Medienpool) zeigen ihren Titel in dieser Leiste statt in einer eigenen Zeile. Das spart Höhe. Es gilt, solange das Panel für beides breit genug ist, damit alle Bedienelemente erreichbar bleiben; ein schmaleres Panel behält zwei Zeilen.</translation>
+    </message>
+    <message>
+        <source>Panels</source>
+        <translation>Panels</translation>
+    </message>
 </context>
 <context>
     <name>kk::KeyPanel</name>
@@ -41829,6 +41841,17 @@ Clips, Marker und Effekte bleiben zeitgleich und die Keyframes werden neu getakt
     <message>
         <source>%n clips skipped (no audio)</source>
         <translation>%n Clips übersprungen (kein Audio)</translation>
+    </message>
+</context>
+<context>
+    <name>kk::PanelFrame</name>
+    <message>
+        <source>Switch the panel shown here</source>
+        <translation>Das hier gezeigte Panel wechseln</translation>
+    </message>
+    <message>
+        <source>Switch panel</source>
+        <translation>Panel wechseln</translation>
     </message>
 </context>
 </TS>

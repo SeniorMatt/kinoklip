@@ -809,6 +809,7 @@ void MediaPoolPanel::setMediaPageLook(bool on)
         groupLayout->addStretch(1);
         group->setFixedWidth(255);
         addTitleBarLeadingWidget(group);
+        detachToolRowContent(); // compact headers (spec 267) must not hold the toolbar
         m_toolbar->layout()->setContentsMargins(0, 0, 0, 0);
         m_toolbar->setMaximumHeight(22);
         titleBarToolsLayout()->insertWidget(1, m_toolbar, 1);
