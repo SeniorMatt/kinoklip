@@ -26411,6 +26411,25 @@ Dateien mit %1 importieren oder hier ablegen.</translation>
     </message>
 </context>
 <context>
+    <name>kk::MenuSearchBox</name>
+    <message>
+        <source>Search menus…</source>
+        <translation>Menüs durchsuchen…</translation>
+    </message>
+    <message>
+        <source>Search menus</source>
+        <translation>Menüs durchsuchen</translation>
+    </message>
+    <message>
+        <source>Menu search results</source>
+        <translation>Suchergebnisse in den Menüs</translation>
+    </message>
+    <message>
+        <source>No matching menu items</source>
+        <translation>Keine passenden Menüeinträge</translation>
+    </message>
+</context>
+<context>
     <name>kk::MetadataPanel</name>
     <message>
         <source>Metadata</source>
@@ -31411,6 +31430,11 @@ Aktivieren Sie nur Plugins von Personen, denen Sie vertrauen.</translation>
     <message>
         <source>Reset Primaries</source>
         <translation>Primaries zurücksetzen</translation>
+    </message>
+    <message>
+        <source>A</source>
+        <comment>short for Auto</comment>
+        <translation>A</translation>
     </message>
 </context>
 <context>

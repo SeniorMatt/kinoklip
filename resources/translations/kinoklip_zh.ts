@@ -26392,6 +26392,25 @@ Import files with %1 or drop them here.</source>
     </message>
 </context>
 <context>
+    <name>kk::MenuSearchBox</name>
+    <message>
+        <source>Search menus…</source>
+        <translation>搜索菜单…</translation>
+    </message>
+    <message>
+        <source>Search menus</source>
+        <translation>搜索菜单</translation>
+    </message>
+    <message>
+        <source>Menu search results</source>
+        <translation>菜单搜索结果</translation>
+    </message>
+    <message>
+        <source>No matching menu items</source>
+        <translation>没有匹配的菜单项</translation>
+    </message>
+</context>
+<context>
     <name>kk::MetadataPanel</name>
     <message>
         <source>Metadata</source>
@@ -31388,6 +31407,11 @@ Only enable plugins from people you trust.</source>
     <message>
         <source>Reset Primaries</source>
         <translation>重置一级调色</translation>
+    </message>
+    <message>
+        <source>A</source>
+        <comment>short for Auto</comment>
+        <translation>自</translation>
     </message>
 </context>
 <context>

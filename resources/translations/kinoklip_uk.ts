@@ -26430,6 +26430,25 @@ Import files with %1 or drop them here.</source>
     </message>
 </context>
 <context>
+    <name>kk::MenuSearchBox</name>
+    <message>
+        <source>Search menus…</source>
+        <translation>Пошук у меню…</translation>
+    </message>
+    <message>
+        <source>Search menus</source>
+        <translation>Пошук у меню</translation>
+    </message>
+    <message>
+        <source>Menu search results</source>
+        <translation>Результати пошуку в меню</translation>
+    </message>
+    <message>
+        <source>No matching menu items</source>
+        <translation>Немає відповідних пунктів меню</translation>
+    </message>
+</context>
+<context>
     <name>kk::MetadataPanel</name>
     <message>
         <source>Metadata</source>
@@ -31434,6 +31453,11 @@ Only enable plugins from people you trust.</source>
     <message>
         <source>Reset Primaries</source>
         <translation>Скинути первинну</translation>
+    </message>
+    <message>
+        <source>A</source>
+        <comment>short for Auto</comment>
+        <translation>А</translation>
     </message>
 </context>
 <context>
