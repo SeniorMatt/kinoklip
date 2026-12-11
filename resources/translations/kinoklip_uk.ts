@@ -10887,6 +10887,10 @@ Thank you for watching</source>
         <source>Runs a shader pasted from shadertoy.com on the clip (iChannel0) with Shadertoy's uniforms: iResolution, iTime, iMouse and three more pictures. Buffer A to D and Common tabs work too. Preview and export use the GPU</source>
         <translation>Запускає на кліпі (iChannel0) шейдер, вставлений із shadertoy.com, з uniform-змінними Shadertoy: iResolution, iTime, iMouse і трьома додатковими картинками. Вкладки Buffer A–D і Common теж працюють. Перегляд і експорт використовують GPU</translation>
     </message>
+    <message>
+        <source>Long horizontal blue streaks and faint ghosts from the bright lights, like an anamorphic lens</source>
+        <translation>Довгі горизонтальні сині смуги та слабкі привиди від яскравих джерел світла, як в анаморфного об’єктива</translation>
+    </message>
 </context>
 <context>
     <name>kk::ChangeSpeedDialog</name>
@@ -20125,6 +20129,10 @@ Thank you for watching</source>
         <source>Max Lines</source>
         <translation>Макс. рядків</translation>
     </message>
+    <message>
+        <source>Long horizontal blue streaks and faint ghosts from the bright lights, like an anamorphic lens</source>
+        <translation>Довгі горизонтальні сині смуги та слабкі привиди від яскравих джерел світла, як в анаморфного об’єктива</translation>
+    </message>
 </context>
 <context>
     <name>kk::EffectsLibraryPanel</name>
@@ -22431,6 +22439,50 @@ Drag one from the Effects library onto the clip, or add one here.</source>
     <message>
         <source>Motion</source>
         <translation>Рух</translation>
+    </message>
+    <message>
+        <source>Last used page</source>
+        <translation>Остання використана сторінка</translation>
+    </message>
+    <message>
+        <source>Media</source>
+        <translation>Медіа</translation>
+    </message>
+    <message>
+        <source>Cut</source>
+        <translation>Швидкий монтаж</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation>Монтаж</translation>
+    </message>
+    <message>
+        <source>Compositing</source>
+        <translation>Композитинг</translation>
+    </message>
+    <message>
+        <source>Color</source>
+        <translation>Колір</translation>
+    </message>
+    <message>
+        <source>Audio</source>
+        <translation>Аудіо</translation>
+    </message>
+    <message>
+        <source>Deliver</source>
+        <translation>Виведення</translation>
+    </message>
+    <message>
+        <source>A project opens on the page it was last on, as in DaVinci Resolve. The page is saved with the project.</source>
+        <translation>Проєкт відкривається на сторінці, на якій він був востаннє, як у DaVinci Resolve. Сторінка зберігається разом із проєктом.</translation>
+    </message>
+    <message>
+        <source>The page a project shows when it is opened. Last used page goes back to where you left the project; a page name always opens on that page.</source>
+        <translation>Сторінка, яку показує проєкт під час відкриття. «Остання використана сторінка» повертає туди, де ви зупинилися; назва сторінки завжди відкриває саме її.</translation>
+    </message>
+    <message>
+        <source>Open projects on</source>
+        <translation>Відкривати проєкти на</translation>
     </message>
 </context>
 <context>
@@ -30801,6 +30853,18 @@ Import files with %1 or drop them here.</source>
     <message>
         <source>Import Shadertoy</source>
         <translation>Імпортувати Shadertoy</translation>
+    </message>
+    <message>
+        <source>New Shader</source>
+        <translation>Новий шейдер</translation>
+    </message>
+    <message>
+        <source>Empty every tab and set every channel back to Default, ready for another shader.</source>
+        <translation>Очистити всі вкладки й повернути всі канали до «Типово», щоб підготуватися до іншого шейдера.</translation>
+    </message>
+    <message>
+        <source>New Shadertoy</source>
+        <translation>Новий Shadertoy</translation>
     </message>
 </context>
 <context>

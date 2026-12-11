@@ -182,6 +182,9 @@ private:
 
     /// Makes the page @p pageId (no-op if built or unknown); its button is in the bar already.
     void buildPage(const QString& pageId);
+    /// Switches to the page the open project should show (Preferences > Open projects on).
+    void applyStartPage();
+    bool m_applyingStartPage = false;
     /// Constructs the page object (and sets its member); the caller adds it with addPage().
     Page* createPage(const QString& pageId);
 

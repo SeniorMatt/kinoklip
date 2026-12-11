@@ -10887,6 +10887,10 @@ Thank you for watching</source>
         <source>Runs a shader pasted from shadertoy.com on the clip (iChannel0) with Shadertoy's uniforms: iResolution, iTime, iMouse and three more pictures. Buffer A to D and Common tabs work too. Preview and export use the GPU</source>
         <translation>Запускает на клипе (iChannel0) шейдер, вставленный с shadertoy.com, с uniform-переменными Shadertoy: iResolution, iTime, iMouse и тремя дополнительными картинками. Вкладки Buffer A–D и Common тоже работают. Просмотр и экспорт используют GPU</translation>
     </message>
+    <message>
+        <source>Long horizontal blue streaks and faint ghosts from the bright lights, like an anamorphic lens</source>
+        <translation>Длинные горизонтальные синие полосы и слабые призраки от ярких источников света, как у анаморфного объектива</translation>
+    </message>
 </context>
 <context>
     <name>kk::ChangeSpeedDialog</name>
@@ -20125,6 +20129,10 @@ Thank you for watching</source>
         <source>Max Lines</source>
         <translation>Макс. строк</translation>
     </message>
+    <message>
+        <source>Long horizontal blue streaks and faint ghosts from the bright lights, like an anamorphic lens</source>
+        <translation>Длинные горизонтальные синие полосы и слабые призраки от ярких источников света, как у анаморфного объектива</translation>
+    </message>
 </context>
 <context>
     <name>kk::EffectsLibraryPanel</name>
@@ -22431,6 +22439,50 @@ Drag one from the Effects library onto the clip, or add one here.</source>
     <message>
         <source>Motion</source>
         <translation>Движение</translation>
+    </message>
+    <message>
+        <source>Last used page</source>
+        <translation>Последняя использованная страница</translation>
+    </message>
+    <message>
+        <source>Media</source>
+        <translation>Медиа</translation>
+    </message>
+    <message>
+        <source>Cut</source>
+        <translation>Быстрый монтаж</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation>Монтаж</translation>
+    </message>
+    <message>
+        <source>Compositing</source>
+        <translation>Композитинг</translation>
+    </message>
+    <message>
+        <source>Color</source>
+        <translation>Цвет</translation>
+    </message>
+    <message>
+        <source>Audio</source>
+        <translation>Звук</translation>
+    </message>
+    <message>
+        <source>Deliver</source>
+        <translation>Вывод</translation>
+    </message>
+    <message>
+        <source>A project opens on the page it was last on, as in DaVinci Resolve. The page is saved with the project.</source>
+        <translation>Проект открывается на странице, на которой он был в последний раз, как в DaVinci Resolve. Страница сохраняется вместе с проектом.</translation>
+    </message>
+    <message>
+        <source>The page a project shows when it is opened. Last used page goes back to where you left the project; a page name always opens on that page.</source>
+        <translation>Страница, которую показывает проект при открытии. «Последняя использованная страница» возвращает туда, где вы остановились; название страницы всегда открывает именно её.</translation>
+    </message>
+    <message>
+        <source>Open projects on</source>
+        <translation>Открывать проекты на</translation>
     </message>
 </context>
 <context>
@@ -30801,6 +30853,18 @@ Import files with %1 or drop them here.</source>
     <message>
         <source>Import Shadertoy</source>
         <translation>Импортировать Shadertoy</translation>
+    </message>
+    <message>
+        <source>New Shader</source>
+        <translation>Новый шейдер</translation>
+    </message>
+    <message>
+        <source>Empty every tab and set every channel back to Default, ready for another shader.</source>
+        <translation>Очистить все вкладки и вернуть все каналы в «По умолчанию», чтобы подготовиться к другому шейдеру.</translation>
+    </message>
+    <message>
+        <source>New Shadertoy</source>
+        <translation>Новый Shadertoy</translation>
     </message>
 </context>
 <context>

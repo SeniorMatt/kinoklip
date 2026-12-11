@@ -4372,3 +4372,39 @@ The Inspector's Transform, Cropping and Masks sections stay as they are (Resolve
 | # | Behaviour | Status |
 | --- | --- | --- |
 | 275.1 | Third report on #45 (1.16.9): with Overlap transitions on, applying a transition moved the second clip left but changing the length later did not move it again. Now the overlap at the cut always equals the transition's length, whichever way it is applied or changed: adding a transition (the Effects panel, Ctrl+T, a drop, a paste, the copy drag, the MCP command) ripples from no overlap to its length (the incoming clip and everything after move left by the length, linked clips and sync-locked tracks follow); changing the length (Inspector, edge drag, menu) or the alignment ripples by the difference; dropping a type on an existing transition keeps length and overlap (spec 273 / #75); Delete Transition gives the frames back as far as the clips' media allows and later clips move right; undo and redo restore each step. In this mode no handles are needed (the overlap gives the window its frames), so no Insufficient Handles question and no Trim Clips. Off: unchanged (Resolve). | Done (test_transitiontrim overlapAlwaysEqualsTheLength, overlapSurvivesRetypeAndAlignment, overlapOffApplyAndDeleteMoveNothing) |
+
+## 277. Audio transitions on the Inspector's Transition tab (#79)
+
+| # | Behaviour | Status |
+| --- | --- | --- |
+| 277.1 | Selecting an audio transition on the timeline shows it on Inspector > Transition: its Type (the audio crossfades), Alignment, Duration and the type's parameters, all editable, even when the linked video clip holds a transition at the same cut. Before, the Inspector folded the audio clip into its linked video clip and showed the video clip's transition (or nothing). Selecting the video transition shows the video one as before. | Fixed (test_inspector spec277_audioTransitionShowsOnTransitionTab) |
+
+## 278. Magic Mask: visible clicks, softer and edge-refined outlines (#80)
+
+| # | Behaviour | Status |
+| --- | --- | --- |
+| 278.1 | The clicks of Add Point (green ring with a plus), Remove Point (red ring) and the box of Draw Box (dashed green) stay drawn over the viewer for the playhead frame while the Magic Mask palette is open, at the same pixel size at every viewer size. | Done (test_colorpageui magicMaskPalette: ring pixels at two window sizes) |
+| 278.2 | Edge precision (the follow-up report: "cropping is not very precise"): the model sees up to 1024 px (its own encoder size, was 960); its logits become a soft coverage (a steep sigmoid) instead of a 0 / 255 staircase; and every mask is refined with the guided filter against the picture (radius 8 px at 1024, smoothness 0.0001), so the outline follows the subject's edge. Measured on a disc whose model outline is 3 px off and blocky: IoU 0.954 before, 0.9996 after. The real MobileSAM models could not be run in the build sandbox (no ONNX Runtime): the refinement and the viewer marks are tested with a stand-in model. | Done (test_magicmask edgeRefinementRaisesIou) |
+
+## 279. Full Height switches: only in the title bars while the interface toolbar is hidden; Mixer in the full height column (#69)
+
+| # | Behaviour | Status |
+| --- | --- | --- |
+| 279.1 | The Media Pool, Effects, Edit Index, Keyframes, Inspector, Metadata and Mixer title bars no longer repeat the Full Height switch while the interface toolbar is shown (it has the same two switches). With the toolbar hidden (Workspace > Show Interface Toolbar off) they are back, since they are then the only way to reach them. The Inspector's title bar is left with nothing added, so a button of the preset feature (#74) can go there. | Done (test_pagepanels fullHeightSwitchIsInTheTitleBars) |
+| 279.2 | With the right column at full height the Mixer opens inside it, under the Inspector and Metadata like those; an open Mixer moves in when the column turns full height and back beside the timeline when it is turned off again. | Done (test_pagepanels mixerOpensInTheFullHeightRightColumn) |
+
+## 280. Shadertoy: buffers after a jump, per-clip node state, New Shader; Anamorphic Flare ghosts (#46, #51)
+
+| # | Behaviour | Status |
+| --- | --- | --- |
+| 280.1 | Third report on #46: shaders with Buffer tabs looked wrong when scrubbing, and a new shader showed the old one. A jump forward of up to 150 frames now carries the buffers on from where they are (before: a fresh start unless within 48 frames of the clip start, so a feedback shader showed its first frames); jumping back to a frame within 150 of the start replays from the start. | Done (test_shadertoy aShortJumpForwardKeepsTheFeedback) |
+| 280.2 | main() of a pass is placed before the shader's text with mainImage declared ahead, so a shader's `#define` of a short name can no longer change the host's code. | Done (test_shadertoy definesDoNotReachTheHostCode) |
+| 280.3 | A Shadertoy node's state (programs, buffers, iFrame) is keyed by the clip that holds the composition as well as the node id, so two clips whose compositions reuse a node id never share buffers. Changing a shader's text still starts that instance afresh. Two multi-buffer shaders in a row in one session show nothing of each other. | Done (test_shadertoy twoMultiBufferShadersInARow, twoShadersInOneSessionDoNotAffectEachOther) |
+| 280.4 | The Shadertoy editor has a New Shader button: it empties Image, Common and Buffer A to D and sets every channel to Default, because the tabs and the Default of iChannel0 (Buffer A when it has code) of the last shader otherwise show in the new picture. | Done (test_effectsui shadertoyTabs) |
+| 280.5 | (#51) Anamorphic Flare gets a Ghosts parameter (0 to 200 %, new effects 40 %, projects without it 0): faint copies of the bright points mirrored through the middle of the picture at three scales, going from the Tint to a warm white. Threshold, Length (streak length), Tint and Intensity were there. Written from the maths, no third-party shader code. | Done (test_shaderfx anamorphicGhostsMirrorTheLights) |
+
+## 281. The page a project opens on (#78)
+
+| # | Behaviour | Status |
+| --- | --- | --- |
+| 281.1 | Preferences > User > UI Settings > Open projects on: Last used page (default; as in Resolve) or Media, Cut, Edit, Compositing, Color, Audio, Deliver. The project remembers the page it was left on (`lastPage` in the project file; changing page does not mark it modified), and opening, or creating, a project switches to the page the setting names (Last used with no remembered page keeps the current one). A fixed page is used for every project and also at startup. | Done (test_pagepanels projectOpensOnTheChosenPage) |

@@ -13,6 +13,7 @@
 #include "ui/mediapool/MetadataPanel.h"
 #include "ui/timeline/TimelinePanel.h"
 #include "ui/viewer/ViewerPanel.h"
+#include "core/Preferences.h"
 #include "core/Project.h"
 #include "core/SelectionModel.h"
 #include "ui/common/ActionRegistry.h"
@@ -636,6 +637,37 @@ private slots:
         QCoreApplication::processEvents();
         QVERIFY(page->rightColumnFullHeight());
         settings.clear();
+    }
+
+    // Issue 78: a project opens on the page it was last on (saved with it), or on the page chosen
+    // in Preferences > UI Settings > Open projects on.
+    void projectOpensOnTheChosenPage()
+    {
+        const QString before = QSettings().value(QLatin1String(prefs::kStartPage)).toString();
+        QSettings().remove(QLatin1String(prefs::kStartPage));
+        Fixture f;
+        QVERIFY(f.showPage("view.page_edit", 1600));
+        QCOMPARE(prefs::startPage(), QStringLiteral("last")); // the default
+        QCOMPARE(f.window->currentPageId(), QStringLiteral("edit"));
+        // The last page is kept with the project and saved in its file.
+        f.actions.action(QStringLiteral("view.page_color"))->trigger();
+        QCOMPARE(f.project.lastPage(), QStringLiteral("color"));
+        const QByteArray json = f.project.documentJson(QString());
+        f.actions.action(QStringLiteral("view.page_edit"))->trigger();
+        QCOMPARE(f.project.lastPage(), QStringLiteral("edit"));
+        QVERIFY(f.project.loadDocument(json, QString(), nullptr));
+        QCOMPARE(f.window->currentPageId(), QStringLiteral("color")); // opened where it was left
+        QVERIFY(!f.project.isDirty());
+        // A fixed page wins over the saved one.
+        prefs::setStartPage(QStringLiteral("audio"));
+        QVERIFY(f.project.loadDocument(json, QString(), nullptr));
+        QCOMPARE(f.window->currentPageId(), QStringLiteral("audio"));
+        prefs::setStartPage(QStringLiteral("nonsense"));
+        QCOMPARE(prefs::startPage(), QStringLiteral("last"));
+        if (before.isEmpty())
+            QSettings().remove(QLatin1String(prefs::kStartPage));
+        else
+            QSettings().setValue(QLatin1String(prefs::kStartPage), before);
     }
 
     // #69: with the right column at full height the Mixer opens inside it, like the Inspector,

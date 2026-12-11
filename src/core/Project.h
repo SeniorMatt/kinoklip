@@ -346,6 +346,11 @@ public:
     /// Remembers the view settings of bin @p binKey (a default state forgets them).
     void setBinViewState(const QString& binKey, const BinViewState& state);
 
+    /// The page the project was last on ("edit", "color", ...; empty = never set), saved with the
+    /// project so it opens there again (issue 78). Setting it does not mark the project modified.
+    [[nodiscard]] QString lastPage() const { return m_lastPage; }
+    void setLastPage(const QString& pageId) { m_lastPage = pageId; }
+
     // ---- Compositing page (ProjectCompositions.cpp) ----
 
     /// Replaces the composition of clip @p clipId in timeline @p timelineUid (the active one
@@ -498,6 +503,7 @@ public:
         QJsonObject galleryExtra; ///< GradeGallery::extraToJson() (empty = no albums, memories)
         QJsonObject cacheSettings;
         QHash<QString, BinViewState> binViews;
+        QString lastPage;
     };
     /// The current state as a SaveSnapshot (GUI thread).
     [[nodiscard]] SaveSnapshot captureSave() const;
@@ -605,6 +611,7 @@ private:
     quint64 m_activeUid = 0;
     QVector<quint64> m_tabs;
     QHash<QString, BinViewState> m_binViews; ///< media pool bin key -> view settings
+    QString m_lastPage; ///< lastPage()
     quint64 m_nextTimelineUid = 1;
     Format m_format;
     QUndoStack* m_undoStack = nullptr;

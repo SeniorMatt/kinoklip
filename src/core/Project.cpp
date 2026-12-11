@@ -389,6 +389,7 @@ void Project::newProject()
     }
     m_cacheSettings = userDefault ? userDefault->cache : MediaCacheSettings {};
     m_binViews.clear();
+    m_lastPage.clear();
     TimelineData first = makeDefaultTimeline(tr("Timeline 1"), fps, width, height);
     first.retimeProcess = m_format.retimeProcess;
     first.toneMap = m_format.toneMap;
@@ -429,6 +430,7 @@ Project::SaveSnapshot Project::captureSave() const
     snap.galleryExtra = m_gallery->extraToJson();
     snap.cacheSettings = m_cacheSettings.toJson();
     snap.binViews = m_binViews;
+    snap.lastPage = m_lastPage;
     return snap;
 }
 
@@ -490,6 +492,8 @@ QJsonObject Project::toJson(const SaveSnapshot& snap, const QString& path)
     if (!snap.galleryExtra.isEmpty()) // optional key (albums, memories): no format bump
         root[QLatin1String("galleryExtra")] = snap.galleryExtra;
     root[QLatin1String("cacheSettings")] = snap.cacheSettings;
+    if (!snap.lastPage.isEmpty()) // optional key: no format bump
+        root[QLatin1String("lastPage")] = snap.lastPage;
     if (!snap.binViews.isEmpty()) {
         QJsonArray binViews;
         // Sorted keys: saving the same project twice writes the same file.
@@ -643,6 +647,7 @@ bool Project::fromJson(const QJsonObject& storedRoot, int version, const QDir& p
         }
     }
     m_mediaPool->setState(std::move(pool));
+    m_lastPage = root.value(QLatin1String("lastPage")).toString();
     m_binViews.clear();
     for (const QJsonValue& v : root.value(QLatin1String("binViews")).toArray()) {
         const QJsonObject o = v.toObject();

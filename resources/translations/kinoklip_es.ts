@@ -10879,6 +10879,10 @@ Gracias por ver</translation>
         <source>Runs a shader pasted from shadertoy.com on the clip (iChannel0) with Shadertoy's uniforms: iResolution, iTime, iMouse and three more pictures. Buffer A to D and Common tabs work too. Preview and export use the GPU</source>
         <translation>Ejecuta sobre el clip (iChannel0) un shader pegado de shadertoy.com con los uniforms de Shadertoy: iResolution, iTime, iMouse y tres imágenes más. Las pestañas Buffer A a D y Common también funcionan. La vista previa y la exportación usan la GPU</translation>
     </message>
+    <message>
+        <source>Long horizontal blue streaks and faint ghosts from the bright lights, like an anamorphic lens</source>
+        <translation>Largas franjas azules horizontales y reflejos tenues de las luces brillantes, como en una lente anamórfica</translation>
+    </message>
 </context>
 <context>
     <name>kk::ChangeSpeedDialog</name>
@@ -20112,6 +20116,10 @@ Gracias por ver</translation>
         <source>Max Lines</source>
         <translation>Líneas máximas</translation>
     </message>
+    <message>
+        <source>Long horizontal blue streaks and faint ghosts from the bright lights, like an anamorphic lens</source>
+        <translation>Largas franjas azules horizontales y reflejos tenues de las luces brillantes, como en una lente anamórfica</translation>
+    </message>
 </context>
 <context>
     <name>kk::EffectsLibraryPanel</name>
@@ -22417,6 +22425,50 @@ Arrastrar una desde la biblioteca de efectos al clip, o añadir una aquí.</tran
     <message>
         <source>Motion</source>
         <translation>Movimiento</translation>
+    </message>
+    <message>
+        <source>Last used page</source>
+        <translation>Última página usada</translation>
+    </message>
+    <message>
+        <source>Media</source>
+        <translation>Medios</translation>
+    </message>
+    <message>
+        <source>Cut</source>
+        <translation>Corte</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation>Edición</translation>
+    </message>
+    <message>
+        <source>Compositing</source>
+        <translation>Composición</translation>
+    </message>
+    <message>
+        <source>Color</source>
+        <translation>Color</translation>
+    </message>
+    <message>
+        <source>Audio</source>
+        <translation>Audio</translation>
+    </message>
+    <message>
+        <source>Deliver</source>
+        <translation>Entrega</translation>
+    </message>
+    <message>
+        <source>A project opens on the page it was last on, as in DaVinci Resolve. The page is saved with the project.</source>
+        <translation>Un proyecto se abre en la página en la que estuvo por última vez, como en DaVinci Resolve. La página se guarda con el proyecto.</translation>
+    </message>
+    <message>
+        <source>The page a project shows when it is opened. Last used page goes back to where you left the project; a page name always opens on that page.</source>
+        <translation>La página que muestra un proyecto al abrirse. «Última página usada» vuelve a donde dejó el proyecto; el nombre de una página siempre abre esa página.</translation>
+    </message>
+    <message>
+        <source>Open projects on</source>
+        <translation>Abrir los proyectos en</translation>
     </message>
 </context>
 <context>
@@ -30778,6 +30830,18 @@ Importar archivos con %1 o soltarlos aquí.</translation>
     <message>
         <source>Import Shadertoy</source>
         <translation>Importar Shadertoy</translation>
+    </message>
+    <message>
+        <source>New Shader</source>
+        <translation>Nuevo shader</translation>
+    </message>
+    <message>
+        <source>Empty every tab and set every channel back to Default, ready for another shader.</source>
+        <translation>Vacía todas las pestañas y devuelve todos los canales a Predeterminado, listo para otro shader.</translation>
+    </message>
+    <message>
+        <source>New Shadertoy</source>
+        <translation>Nuevo Shadertoy</translation>
     </message>
 </context>
 <context>
