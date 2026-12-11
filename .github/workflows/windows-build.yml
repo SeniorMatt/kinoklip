@@ -301,7 +301,7 @@ jobs:
           xargs -a "$RUNNER_TEMP/gl-tests.txt" -P 2 -I{} bash -c 'run_one {}' | sort | tee "$RUNNER_TEMP/gl-result.txt"
           grep -c '^FAIL' "$RUNNER_TEMP/gl-result.txt" || true
           for t in $(sed -n 's/^FAIL *//p' "$RUNNER_TEMP/gl-result.txt" | head -12); do
-            echo "=== $t"; tr -d '\000' < "$RUNNER_TEMP/gl-$t.out" | grep -a "FAIL\|QFATAL\|Loc:" | head -6
+            echo "=== $t"; tr -d '\000' < "$RUNNER_TEMP/gl-$t.out" | grep -av "^PASS\|^QDEBUG\|^QINFO" | head -12
           done
           if grep -q '^FAIL' "$RUNNER_TEMP/gl-result.txt"; then echo "TESTS_FAILED=1" >> "$GITHUB_ENV"; fi
 
