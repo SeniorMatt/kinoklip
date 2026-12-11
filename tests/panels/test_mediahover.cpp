@@ -170,6 +170,37 @@ private slots:
         QTRY_COMPARE(f.picture(), before);
     }
 
+    /// Issue 66: a hovered still keeps its own aspect ratio (fit, letterboxed) in the viewer
+    /// while a 16:9 clip is loaded; leaving gives the clip's shape back.
+    void hoveredStillKeepsItsAspect()
+    {
+        QString why;
+        if (!kk::test::ensureFixtures(&why))
+            QSKIP(qPrintable(why));
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        QImage png(400, 300, QImage::Format_ARGB32);
+        png.fill(QColor(200, 30, 30));
+        const QString path = dir.filePath(QStringLiteral("logo43.png"));
+        QVERIFY(png.save(path));
+        Hover f;
+        const QString logo = f.project.importMedia({path}).importedIds.value(0);
+        QVERIFY(!logo.isEmpty());
+        f.viewer->setSourceMedia(f.video);
+        QVERIFY(f.viewer->engine());
+        f.viewer->engine()->seek(10);
+        QTest::qWait(200);
+        const QRect clipRect = f.viewer->surface()->pictureRect();
+        QVERIFY(std::abs(double(clipRect.width()) / clipRect.height() - 16.0 / 9.0) < 0.03);
+        f.pool->hoverAt(f.grid(), f.posterPoint(logo, 0.5));
+        QTRY_VERIFY(f.viewer->showsTemporaryFrame());
+        const QRect hovered = f.viewer->surface()->pictureRect();
+        QVERIFY2(std::abs(double(hovered.width()) / hovered.height() - 4.0 / 3.0) < 0.03,
+            qPrintable(QStringLiteral("hovered picture %1 x %2").arg(hovered.width()).arg(hovered.height())));
+        f.pool->endHover();
+        QCOMPARE(f.viewer->surface()->pictureRect(), clipRect);
+    }
+
     void positionMapsToTheClipTime()
     {
         QString why;

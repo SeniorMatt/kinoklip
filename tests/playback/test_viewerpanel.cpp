@@ -48,6 +48,8 @@
 #include <QStackedWidget>
 #include <QStandardPaths>
 #include <QSurfaceFormat>
+#include <QPainter>
+#include <QTemporaryDir>
 #include <QTest>
 #include <QUndoStack>
 
@@ -324,6 +326,73 @@ private Q_SLOTS:
         // Removing the item from the pool unloads it.
         f.project.mediaPool()->removeItem(id);
         QVERIFY(viewer.sourceMedia().isEmpty());
+    }
+
+    /// Issue 66: a still opened in the Clip Monitor keeps its own aspect ratio (fit, letterboxed)
+    /// in a 16:9 project: a 4:3 picture with a white square in the middle shows a square.
+    void sourceViewerKeepsTheAspectOfAStill_data()
+    {
+        QTest::addColumn<int>("w");
+        QTest::addColumn<int>("h");
+        QTest::addColumn<bool>("alpha");
+        QTest::newRow("400x300 rgb") << 400 << 300 << false;
+        QTest::newRow("400x300 rgba") << 400 << 300 << true;
+        QTest::newRow("1200x900 rgba") << 1200 << 900 << true;
+        QTest::newRow("2400x1800 rgba") << 2400 << 1800 << true;
+        QTest::newRow("900x1200 rgba portrait") << 900 << 1200 << true;
+        QTest::newRow("5000x3750 rgb") << 5000 << 3750 << false;
+    }
+
+    void sourceViewerKeepsTheAspectOfAStill()
+    {
+        QFETCH(int, w);
+        QFETCH(int, h);
+        QFETCH(bool, alpha);
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        QImage png(w, h, alpha ? QImage::Format_ARGB32 : QImage::Format_RGB32);
+        png.fill(alpha ? QColor(0, 0, 0, 0) : QColor(0, 0, 160));
+        {
+            QPainter p(&png);
+            p.fillRect(QRect(w * 3 / 8, h / 2 - w / 8, w / 4, w / 4), Qt::white); // a square
+        }
+        const QString path = dir.filePath(QStringLiteral("logo.png"));
+        QVERIFY(png.save(path));
+        Fixture f;
+        f.solidTimeline(); // 16:9 project
+        const QString id = f.project.importMedia({path}).importedIds.value(0);
+        QVERIFY(!id.isEmpty());
+        QMainWindow window;
+        auto* panel = new ViewerPanel(ViewerPanel::Mode::Source, f.ctx);
+        window.setCentralWidget(panel);
+        window.resize(900, 600);
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        panel->setSourceMedia(id);
+        QWidget* surface = panel->surface()->widget();
+        const auto whiteBox = [&](QRect* box) {
+            const QImage img = surface->grab().toImage();
+            int x0 = img.width(), y0 = img.height(), x1 = -1, y1 = -1;
+            for (int y = 0; y < img.height(); ++y)
+                for (int x = 0; x < img.width(); ++x)
+                    if (qRed(img.pixel(x, y)) > 200 && qGreen(img.pixel(x, y)) > 200
+                        && qBlue(img.pixel(x, y)) > 200) {
+                        x0 = std::min(x0, x); y0 = std::min(y0, y);
+                        x1 = std::max(x1, x); y1 = std::max(y1, y);
+                    }
+            if (x1 < 0)
+                return false;
+            *box = QRect(QPoint(x0, y0), QPoint(x1, y1));
+            return true;
+        };
+        QRect box;
+        QVERIFY(QTest::qWaitFor([&] { return whiteBox(&box) && box.width() > 20; }, 5000));
+        QVERIFY2(std::abs(box.width() - box.height()) <= 3,
+            qPrintable(QStringLiteral("white square shows as %1 x %2")
+                           .arg(box.width()).arg(box.height())));
+        const QRect pic = panel->surface()->pictureRect();
+        QVERIFY2(std::abs(double(pic.width()) / pic.height() - double(w) / h) < 0.02,
+            qPrintable(QStringLiteral("picture %1 x %2").arg(pic.width()).arg(pic.height())));
     }
 
     /// GitHub issue 57: two grips in the Clip Monitor's transport row drag only the video or only

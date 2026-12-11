@@ -13661,6 +13661,10 @@ Thank you for watching</source>
         <source>Goes back to the text typed in the field</source>
         <translation>Повертає текст, введений у полі</translation>
     </message>
+    <message>
+        <source>Position (Center X and Y)</source>
+        <translation>Позиція (Центр X і Y)</translation>
+    </message>
 </context>
 <context>
     <name>kk::CompSession</name>

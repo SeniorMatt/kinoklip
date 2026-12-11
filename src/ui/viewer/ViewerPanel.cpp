@@ -785,6 +785,11 @@ void ViewerPanel::showTemporaryFrame(const RenderedFramePtr& frame)
         return;
     }
     m_temporaryFrame = frame;
+    // A picture of another shape than the loaded clip (a logo hovered in the Media Pool while a
+    // 16:9 clip is loaded) keeps its own aspect, fitted and letterboxed (issue 66), instead of
+    // being stretched to the clip's frame.
+    if (!frame->size.isEmpty())
+        m_surface->setAspect(frame->size);
     m_surface->setRenderedFrame(frame);
 }
 
@@ -794,6 +799,10 @@ void ViewerPanel::clearTemporaryFrame()
         return;
     }
     m_temporaryFrame.reset();
+    if (m_boundTimeline) {
+        const TimelineData& d = m_boundTimeline->data();
+        m_surface->setAspect(QSize(d.width, d.height));
+    }
     if (m_engine) {
         if (RenderedFramePtr current = m_engine->currentFrame()) {
             m_surface->setRenderedFrame(current);

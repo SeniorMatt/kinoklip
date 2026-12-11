@@ -700,6 +700,81 @@ private slots:
         QVERIFY(!f.node(out)->inputs.value(nodeports::Input).isConnected());
     }
 
+    void issue71_logoDroppedOnTrackerTileGoesToForeground()
+    {
+        // The reporter's steps: a Tracker after the clip, a picture through a Transform, the
+        // Transform dragged onto the Tracker. The picture must land on Foreground (not on the
+        // tracking source or the mask) and the Tracker must then move it (Match Move).
+        Fixture f;
+        const quint64 in = f.nodeNamed(QStringLiteral("MediaIn1"));
+        f.session->setSelection({in});
+        const quint64 tracker = f.session->addNode(QString(nodetypes::Tracker));
+        QVERIFY(tracker);
+        QCOMPARE(f.node(tracker)->inputs.value(nodeports::Input).nodeId, in);
+        const quint64 logo = f.session->addNodeAt(nodetypes::Background, QPointF(0, 4));
+        f.session->setSelection({logo});
+        const quint64 xf = f.session->addNode(QString(nodetypes::Transform));
+        QVERIFY(logo && xf);
+        f.drag(f.editor->outputPos(*f.node(xf)), f.centreOf(tracker));
+        QVERIFY(!f.node(tracker)->inputs.value(nodeports::Source).isConnected());
+        QVERIFY(!f.node(tracker)->inputs.value(nodeports::Mask).isConnected());
+        QCOMPARE(f.node(tracker)->inputs.value(nodeports::Foreground).nodeId, xf);
+        QCOMPARE(f.node(tracker)->inputs.value(nodeports::Input).nodeId, in);
+        QCOMPARE(f.node(tracker)->params.staticValue(nodekeys::TrackMode).toString(),
+            trackmodes::MatchMove);
+    }
+
+    void issue71_logoDraggedToTrackerForegroundPort()
+    {
+        Fixture f;
+        const quint64 in = f.nodeNamed(QStringLiteral("MediaIn1"));
+        f.session->setSelection({in});
+        const quint64 tracker = f.session->addNode(QString(nodetypes::Tracker));
+        const quint64 xf = f.session->addNodeAt(nodetypes::Transform, QPointF(0, 4));
+        f.drag(f.editor->outputPos(*f.node(xf)),
+            f.editor->inputPos(*f.node(tracker), nodeports::Foreground));
+        QCOMPARE(f.node(tracker)->inputs.value(nodeports::Foreground).nodeId, xf);
+        QCOMPARE(f.node(tracker)->params.staticValue(nodekeys::TrackMode).toString(),
+            trackmodes::MatchMove);
+    }
+
+    void issue66_tilePaintStaysInsideItsBounds()
+    {
+        // Nothing of a tile (outline, selection ring, stripe, glow) is drawn far from its
+        // rectangle, selected or not: a paint outside the area the editor repaints is what
+        // leaves a line behind after the tile moves.
+        Fixture f;
+        const quint64 camera = f.session->addNodeAt(nodetypes::Background, QPointF(1, 3));
+        QVERIFY(camera);
+        for (const bool selected : {false, true}) {
+            f.session->setSelection(selected ? QVector<quint64> {camera} : QVector<quint64> {});
+            const QImage with = f.editor->grab().toImage();
+            QVERIFY(f.session->edit(QStringLiteral("Hide"), [&](Composition& g) {
+                g.node(camera)->position += QPointF(0, 100); // far below the view
+                return true;
+            }));
+            const QImage without = f.editor->grab().toImage();
+            QVERIFY(f.session->edit(QStringLiteral("Back"), [&](Composition& g) {
+                g.node(camera)->position -= QPointF(0, 100);
+                return true;
+            }));
+            const double dpr = with.devicePixelRatio();
+            const QRect allowed
+                = f.editor->tileRect(*f.node(camera)).toAlignedRect().adjusted(-16, -16, 16, 16);
+            QCOMPARE(with.size(), without.size());
+            for (int y = 0; y < with.height(); ++y) {
+                for (int x = 0; x < with.width(); ++x) {
+                    if (with.pixel(x, y) == without.pixel(x, y))
+                        continue;
+                    QVERIFY2(allowed.contains(QPoint(int(x / dpr), int(y / dpr))),
+                        qPrintable(QStringLiteral("pixel %1,%2 changed outside %3,%4 %5x%6")
+                                       .arg(x).arg(y).arg(allowed.x()).arg(allowed.y())
+                                       .arg(allowed.width()).arg(allowed.height())));
+                }
+            }
+        }
+    }
+
     void twoHundredNodesPaintFast()
     {
         Fixture f;

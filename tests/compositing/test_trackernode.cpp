@@ -7,6 +7,7 @@
 #include "compositing/tracking/TrackLink.h"
 #include "compositing/tracking/TrackStore.h"
 #include "compositing/tracking/TrackerRunner.h"
+#include "core/CompLinks.h"
 #include "core/CompOps.h"
 #include "core/NodeRegistry.h"
 #include "core/Serialization.h"
@@ -318,6 +319,9 @@ private slots:
         c.node(xf)->params.setBase(nodekeys::CenterX, 0.5 + 30.0 / kW);
         c.node(xf)->params.setBase(nodekeys::CenterY, 0.5 - 20.0 / kH);
         QVERIFY(linkToTrack(*c.node(xf), *c.node(tracker), 0));
+        // Connecting the Foreground switched the Tracker to Match Move; the Transform follows
+        // the track by itself here, so the Tracker's own Output is set back to None.
+        c.node(tracker)->params.setStatic(nodekeys::TrackMode, trackmodes::None);
         const TimelineData tl = compTimeline(c);
         for (Compositor* comp : {m_gpu.get(), m_cpu.get()}) {
             for (const int f : {0, 5, 10}) {
@@ -326,6 +330,97 @@ private slots:
                 QVERIFY2(std::abs(at.x() - want.x()) < 1.5 && std::abs(at.y() - want.y()) < 1.5,
                     qPrintable(QStringLiteral("frame %1 logo at %2,%3, wanted %4,%5")
                                    .arg(f).arg(at.x()).arg(at.y()).arg(want.x()).arg(want.y())));
+            }
+        }
+    }
+
+    /// Issue 71 (a): the graph the node editor builds (picture -> Transform -> Foreground of a
+    /// Tracker) moves with the track at once: connecting the Foreground switched the Output to
+    /// Match Move, nothing else has to be set.
+    void foregroundConnectedMovesWithoutChangingOutput()
+    {
+        quint64 tracker = 0, xf = 0;
+        Composition c = logoOnTracker(&tracker, &xf);
+        QCOMPARE(c.node(tracker)->params.staticValue(nodekeys::TrackMode).toString(),
+            trackmodes::MatchMove);
+        QVERIFY(storeTrack(*c.node(tracker), logoTrack(), 0));
+        const TimelineData tl = compTimeline(c);
+        for (Compositor* comp : {m_gpu.get(), m_cpu.get()}) {
+            for (const int f : {0, 4, 10}) {
+                const QPointF at = whiteCentre(render(comp, tl, f));
+                QVERIFY2(std::abs(at.x() - (99.5 + 2.0 * f)) < 1
+                        && std::abs(at.y() - (99.5 + 1.8 * f)) < 1,
+                    qPrintable(QStringLiteral("frame %1 logo at %2,%3").arg(f).arg(at.x()).arg(at.y())));
+            }
+        }
+        // A Tracker the user already set to Stabilize keeps its choice when a picture is linked.
+        Composition d = logoOnTracker(&tracker, &xf);
+        d.node(tracker)->params.setStatic(nodekeys::TrackMode, trackmodes::Stabilize);
+        co::connect(d, xf, 0, tracker, nodeports::Foreground);
+        QCOMPARE(d.node(tracker)->params.staticValue(nodekeys::TrackMode).toString(),
+            trackmodes::Stabilize);
+    }
+
+    /// Issue 71 (b): Connect To on a Merge's Center, to the Tracker's Center X / Y (the
+    /// "Position" entry connects both): the picture on the Merge follows the track.
+    void mergeCentreConnectedToTheTracker()
+    {
+        quint64 tracker = 0, xf = 0;
+        Composition c = logoOnTracker(&tracker, &xf);
+        c.node(tracker)->inputs.remove(nodeports::Foreground);
+        c.node(tracker)->params.setStatic(nodekeys::TrackMode, trackmodes::None);
+        QVERIFY(storeTrack(*c.node(tracker), logoTrack(), 0));
+        const co::AddResult m = co::addNodeAfter(c, nodetypes::Merge, tracker);
+        QVERIFY(m.node);
+        co::connect(c, xf, 0, m.node, nodeports::Foreground);
+        QCOMPARE(complinks::connectParam(c, m.node, nodekeys::CenterX, {tracker, nodekeys::CenterX}),
+            complinks::LinkError::None);
+        QCOMPARE(complinks::connectParam(c, m.node, nodekeys::CenterY, {tracker, nodekeys::CenterY}),
+            complinks::LinkError::None);
+        const TimelineData tl = compTimeline(c);
+        for (Compositor* comp : {m_gpu.get(), m_cpu.get()}) {
+            // The track starts at the frame centre (160, 90) and moves (2, 1.8) per frame; the
+            // Merge puts the picture's frame centre on it, the logo sits (-60.5, 9.5) from there.
+            for (const int f : {0, 5, 10}) {
+                const QPointF at = whiteCentre(render(comp, tl, f));
+                QVERIFY2(std::abs(at.x() - (99.5 + 2.0 * f)) < 1.5
+                        && std::abs(at.y() - (99.5 + 1.8 * f)) < 1.5,
+                    qPrintable(QStringLiteral("frame %1 logo at %2,%3").arg(f).arg(at.x()).arg(at.y())));
+            }
+        }
+    }
+
+    /// Issue 71 (c): a Merge fed with the Tracker's output (the clip moved by Match Move) keeps
+    /// the tracker's work: the white box on the Tracker's input moves, the green picture on
+    /// the Merge's foreground stays.
+    void mergeOfTheTrackerOutput()
+    {
+        quint64 tracker = 0;
+        Composition c = boxWithTracker(&tracker);
+        c.node(tracker)->params.setStatic(nodekeys::TrackMode, trackmodes::MatchMove);
+        QVERIFY(storeTrack(*c.node(tracker), logoTrack(), 0));
+        const co::AddResult m = co::addNodeAfter(c, nodetypes::Merge, tracker);
+        QVERIFY(m.node);
+        const quint64 green = co::addNode(c, nodetypes::Background, {});
+        c.node(green)->params.setStatic(nodekeys::Color, QColor(0, 255, 0));
+        const quint64 corner = co::addNode(c, nodetypes::Crop, {}); // a 20 x 20 patch, top left
+        CompNode* cn = c.node(corner);
+        cn->params.setBase(nodekeys::Left, 0);
+        cn->params.setBase(nodekeys::Right, kW - 20);
+        cn->params.setBase(nodekeys::Top, 0);
+        cn->params.setBase(nodekeys::Bottom, kH - 20);
+        co::connect(c, green, 0, corner, nodeports::Input);
+        co::connect(c, corner, 0, m.node, nodeports::Foreground);
+        const TimelineData tl = compTimeline(c);
+        for (Compositor* comp : {m_gpu.get(), m_cpu.get()}) {
+            for (const int f : {0, 10}) {
+                const QImage img = render(comp, tl, f);
+                const QPointF at = whiteCentre(img);
+                QVERIFY2(std::abs(at.x() - (99.5 + 2.0 * f)) < 1
+                        && std::abs(at.y() - (99.5 + 1.8 * f)) < 1,
+                    qPrintable(QStringLiteral("frame %1 box at %2,%3").arg(f).arg(at.x()).arg(at.y())));
+                QCOMPARE(qGreen(img.pixel(5, 5)), 255); // the merged picture did not move
+                QCOMPARE(qRed(img.pixel(5, 5)), 0);
             }
         }
     }

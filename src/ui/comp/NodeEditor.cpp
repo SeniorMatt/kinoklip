@@ -129,7 +129,9 @@ NodeEditor::NodeEditor(CompSession* session, ActionRegistry* actions, QWidget* p
     setFocusPolicy(Qt::StrongFocus);
     setMouseTracking(true);
     setAcceptDrops(true);
-    setAttribute(Qt::WA_OpaquePaintEvent);
+    // No WA_OpaquePaintEvent (issue 66): Qt clears the dirty area itself before paintEvent(), so
+    // a partial repaint (rounded differently at 125 % on Wayland) can never keep old tile or
+    // link pixels, whatever the paint code draws.
     setMinimumSize(200, 120);
     m_thumbTimer.setSingleShot(true);
     m_thumbTimer.setInterval(kThumbIntervalMs);
@@ -901,8 +903,15 @@ void NodeEditor::finishConnect(QPointF pos)
         const QString main = info->mainInput();
         if (!main.isEmpty() && !n->inputs.value(main).isConnected())
             return main;
+        // A picture dropped on a tile whose main input is taken goes to its Foreground (a
+        // Tracker's picture that follows the track, spec 263) before any other free input; the
+        // tracking source and the masks are only taken by a drop on their own port.
         for (const compadapter::PortInfo& p : info->inputs)
-            if (!n->inputs.value(p.id).isConnected())
+            if (p.id == nodeports::Foreground && !n->inputs.value(p.id).isConnected())
+                return p.id;
+        for (const compadapter::PortInfo& p : info->inputs)
+            if (p.kind != PortKind::Mask && !n->inputs.value(p.id).isConnected()
+                && !(n->type == nodetypes::Tracker && p.id == nodeports::Source))
                 return p.id;
         return main.isEmpty() ? info->inputs.first().id : main;
     };
