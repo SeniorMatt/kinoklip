@@ -292,6 +292,92 @@ private slots:
         QCOMPARE(ops::clipById(t.f.view(), vb)->sourceInUs, int64_t(0));
     }
 
+    // Spec 275 (#45, malnaanah): in overlap mode applying a transition already overlaps the clips
+    // by its length, a later length change moves the second clip again, delete and undo are exact,
+    // so the overlap always equals the length.
+    void overlapAlwaysEqualsTheLength()
+    {
+        QSettings().setValue(QStringLiteral("edit/overlapTransitions"), true);
+        Ctl t;
+        t.put(kV1, bareClip(0, 40));
+        const quint64 vb = t.put(kV1, bareClip(40, 40));
+        const quint64 vc = t.put(kV1, bareClip(80, 40));
+        const quint64 aa = t.put(kA1, bareClip(0, 40));
+        const quint64 ab = t.put(kA1, bareClip(40, 40));
+        t.put(kA1, bareClip(80, 40));
+        t.link({vb, ab});
+        Q_UNUSED(aa)
+        t.c.setHandlePrompt([] { return HandleChoice::Cancel; }); // never asked in overlap mode
+        const int u0 = t.undoCount();
+        QVERIFY(effectactions::applyTransition(
+            t.f.project, vb, QStringLiteral("cross_dissolve"), true, 10));
+        QCOMPARE(t.undoCount(), u0 + 1);
+        QCOMPARE(layout(t.f.view(), kV1), QStringLiteral("0:35 35:35 70:40"));
+        QCOMPARE(layout(t.f.view(), kA1), QStringLiteral("0:35 35:35 70:40"));
+        // Longer: the second clip and everything after move left by the change.
+        QVERIFY(t.c.setTransitionDuration(vb, true, 20));
+        QCOMPARE(layout(t.f.view(), kV1), QStringLiteral("0:30 30:30 60:40"));
+        QCOMPARE(ops::clipById(t.f.view(), vc)->start, int64_t(60));
+        // Shorter: they move back right.
+        QVERIFY(t.c.setTransitionDuration(vb, true, 4));
+        QCOMPARE(layout(t.f.view(), kV1), QStringLiteral("0:38 38:38 76:40"));
+        // Undo / redo of each step.
+        t.f.project.undoStack()->undo();
+        QCOMPARE(layout(t.f.view(), kV1), QStringLiteral("0:30 30:30 60:40"));
+        t.f.project.undoStack()->redo();
+        QCOMPARE(layout(t.f.view(), kV1), QStringLiteral("0:38 38:38 76:40"));
+        // Delete gives the overlap back: the cut is as before the transition.
+        QVERIFY(t.c.deleteTransition(TransitionRef {vb, true}));
+        QVERIFY(!ops::clipById(t.f.view(), vb)->transitionIn);
+        QCOMPARE(layout(t.f.view(), kV1), QStringLiteral("0:40 40:40 80:40"));
+        QCOMPARE(ops::clipById(t.f.view(), vb)->sourceInUs, int64_t(0));
+        t.f.project.undoStack()->undo();
+        QCOMPARE(layout(t.f.view(), kV1), QStringLiteral("0:38 38:38 76:40"));
+        QVERIFY(ops::clipById(t.f.view(), vb)->transitionIn);
+        // Everything undone returns to the start.
+        while (t.undoCount() > u0 && t.f.project.undoStack()->index() > u0)
+            t.f.project.undoStack()->undo();
+        QCOMPARE(layout(t.f.view(), kV1), QStringLiteral("0:40 40:40 80:40"));
+        QVERIFY(!ops::clipById(t.f.view(), vb)->transitionIn);
+    }
+
+    // Spec 275: dropping a transition on an existing one keeps its length, so no new ripple; a
+    // changed alignment keeps the overlap equal to the length.
+    void overlapSurvivesRetypeAndAlignment()
+    {
+        QSettings().setValue(QStringLiteral("edit/overlapTransitions"), true);
+        Ctl t;
+        t.put(kV1, bareClip(0, 40));
+        const quint64 vb = t.put(kV1, bareClip(40, 40));
+        t.put(kV1, bareClip(80, 40));
+        QVERIFY(effectactions::applyTransition(
+            t.f.project, vb, QStringLiteral("cross_dissolve"), true, 10));
+        QCOMPARE(layout(t.f.view(), kV1), QStringLiteral("0:35 35:35 70:40"));
+        QVERIFY(ops::retypeTransition(t.f.data(), vb, true, QStringLiteral("cross_dissolve")));
+        QCOMPARE(layout(t.f.view(), kV1), QStringLiteral("0:35 35:35 70:40"));
+        QVERIFY(ops::placeTransitionOverlap(
+            t.f.data(), vb, true, dissolve(10), true)); // same length again: nothing moves
+        QCOMPARE(layout(t.f.view(), kV1), QStringLiteral("0:35 35:35 70:40"));
+        QVERIFY(ops::setTransitionAlignment(
+            t.f.data(), vb, true, TransitionAlignment::StartOnCut));
+        QCOMPARE(ops::clipById(t.f.view(), vb)->start, int64_t(30)); // all 10 off the tail
+        QCOMPARE(layout(t.f.view(), kV1), QStringLiteral("0:30 30:40 70:40"));
+    }
+
+    // Spec 275: with the option off nothing of this applies.
+    void overlapOffApplyAndDeleteMoveNothing()
+    {
+        Ctl t;
+        t.put(kV1, bareClip(0, 40));
+        const quint64 vb = t.put(kV1, bareClip(40, 40));
+        t.put(kV1, bareClip(80, 40));
+        QSettings().setValue(QStringLiteral("edit/transitionTrimAsk"), false);
+        QVERIFY(ops::placeTransitionOverlap(t.f.data(), vb, true, dissolve(10), true));
+        QCOMPARE(layout(t.f.view(), kV1), QStringLiteral("0:40 40:40 80:40"));
+        QVERIFY(t.c.deleteTransition(TransitionRef {vb, true}));
+        QCOMPARE(layout(t.f.view(), kV1), QStringLiteral("0:40 40:40 80:40"));
+    }
+
     // Spec 273.2: with the option off (Resolve) the length moves no clip.
     void overlapOffLeavesTheTrackAlone()
     {

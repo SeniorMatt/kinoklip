@@ -902,6 +902,28 @@ PooledTarget GlRenderer::compositeTimeline(const FrameContext& fc)
             drawAdjustment(frames[i], fc, accumulator);
             continue;
         }
+        if (transitionSplitsModes(frames[i])) {
+            // Issue #76: each clip's share of the transition with its own composite mode.
+            for (int side = 0; side < 2; ++side) {
+                TrackFrame half = frames[i];
+                const ClipData* own = side == 0 ? half.transition->outgoing : half.transition->incoming;
+                (side == 0 ? half.transition->incoming : half.transition->outgoing) = nullptr;
+                const int sideMode = clipCompositeMode(own);
+                if (sideMode == 0) {
+                    drawTrack(half, fc, *accumulator);
+                    continue;
+                }
+                PooledTarget layer = m_kit->acquire(fc.outSize);
+                m_kit->bindTarget(*layer);
+                m_kit->clearTransparent();
+                drawTrack(half, fc, *layer);
+                PooledTarget blended = m_kit->acquire(fc.outSize);
+                m_kit->bindTarget(*blended);
+                m_comp.blendLayers(*m_kit, accumulator->texture, layer->texture, sideMode);
+                accumulator = std::move(blended);
+            }
+            continue;
+        }
         const int mode = compositeModeIndex(frames[i], fc.frame);
         if (mode == 0) {
             drawTrack(frames[i], fc, *accumulator);

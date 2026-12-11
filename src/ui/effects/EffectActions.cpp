@@ -370,7 +370,7 @@ bool applyTransition(Project& project, quint64 clipId, const QString& descriptor
     TimelineData& data = project.timeline()->mutableData();
     const bool trim = choice == HandleChoice::TrimClips
         && editops::transitionNeedsTrim(data, clipId, atHead, made);
-    const bool placed = editops::placeTransition(data, clipId, atHead, made);
+    const bool placed = editops::placeTransitionOverlap(data, clipId, atHead, made, true);
     if (!placed) {
         project.cancelEdit();
         return false;
@@ -387,8 +387,7 @@ bool removeTransition(Project& project, quint64 clipId, bool atHead)
     if (!existing || !(atHead ? existing->transitionIn : existing->transitionOut))
         return false;
     project.beginEdit(tr("Remove Transition"));
-    ClipData* clip = editops::clipById(project.timeline()->mutableData(), clipId);
-    (atHead ? clip->transitionIn : clip->transitionOut).reset();
+    editops::removeTransitionOverlap(project.timeline()->mutableData(), clipId, atHead, true);
     project.endEdit();
     return true;
 }

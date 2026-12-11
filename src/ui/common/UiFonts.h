@@ -107,4 +107,8 @@ void apply(QApplication& app);
 /// itself would freeze its palette).
 void bindLabel(QWidget* label, Role role);
 
+/// @p base made @p points smaller, not below @p floorPoints (unchanged when its size is not in
+/// points). For a panel that has to fit its rows into a narrow column (Color page Primaries).
+[[nodiscard]] QFont smaller(const QFont& base, double points, double floorPoints);
+
 } // namespace kk::uifonts

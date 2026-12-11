@@ -247,6 +247,25 @@ private:
                     m_below = image.copy();
                     painter.begin(&image);
                 }
+                if (transitionSplitsModes(tf)) {
+                    // Issue #76: each clip's share of the transition with its own mode.
+                    painter.end();
+                    for (int side = 0; side < 2; ++side) {
+                        TrackFrame half = tf;
+                        const ClipData* own
+                            = side == 0 ? half.transition->outgoing : half.transition->incoming;
+                        (side == 0 ? half.transition->incoming : half.transition->outgoing) = nullptr;
+                        QImage layer(out, QImage::Format_ARGB32_Premultiplied);
+                        layer.fill(Qt::transparent);
+                        {
+                            QPainter lp(&layer);
+                            drawTransition(lp, *half.transition);
+                        }
+                        blendLayerInto(image, layer, clipCompositeMode(own));
+                    }
+                    painter.begin(&image);
+                    continue;
+                }
                 if (const int mode = compositeModeIndex(tf, frame);
                     mode != 0 && !showsAdjustment(tf)) {
                     // Composite mode (spec 24.19): the track into a layer of its own, then

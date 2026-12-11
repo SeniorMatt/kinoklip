@@ -44,6 +44,7 @@
 #include "ui/common/ListKeyGuard.h"
 #include "ui/common/MediaManagement.h"
 #include "ui/common/MenuLayouts.h"
+#include "ui/common/MenuSearch.h"
 #include "ui/common/PanelSearchFocus.h"
 #include "ui/common/ResizeProfiler.h"
 #include "ui/common/ShortcutFallback.h"
@@ -877,6 +878,8 @@ void MainWindow::buildMenus()
             fillMenu(menu, category);
         }
     }
+    // Help starts with a search over every menu (issue #77).
+    MenuSearchBox::install(menuBar()->findChild<QMenu*>(QStringLiteral("menu:help")), menuBar());
     if (!menuBar()->findChild<QObject*>(QStringLiteral("MenuBarGrabGuard"))) {
         auto* guard = new MenuBarGrabGuard(menuBar());
         guard->setObjectName(QStringLiteral("MenuBarGrabGuard"));

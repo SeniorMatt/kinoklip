@@ -2,6 +2,7 @@
 // EditOps: transition windows, length / alignment changes and media-handle checks
 // (declared in EditOps.h, spec 13.5 / 13.7 / 13.9).
 #include "core/EditOps.h"
+#include "core/EditBehaviour.h"
 #include "core/EditOpsInternal.h"
 #include "core/EffectRegistry.h"
 
@@ -162,6 +163,55 @@ int64_t setTransitionDuration(TimelineData& data, quint64 clipId, bool head, int
     return slot->duration;
 }
 
+namespace {
+
+/// Overlap model: ripples the track from the transition (fromDuration, fromAlignment) to
+/// (wantDuration, wantAlignment) at the cut of @p clipId's edge, the clips giving or taking back
+/// the frames of the window. Takes the nearest feasible length between the two (stepping towards
+/// the old one) and returns it; nothing moves when that is the old one.
+int64_t rippleOverlap(TimelineData& data, quint64 clipId, bool head, int64_t fromDuration,
+    TransitionAlignment fromAlignment, int64_t wantDuration, TransitionAlignment wantAlignment,
+    bool linked)
+{
+    const EdgeClips e = edgeClips(data, clipId, head);
+    if (!e.clip || !e.outgoing || !e.incoming)
+        return fromDuration;
+    const int64_t outId = e.outgoing->id;
+    const int64_t inId = e.incoming->id;
+    const int64_t outLen = e.outgoing->duration;
+    const int64_t inLen = e.incoming->duration;
+    const int64_t tailRoom = maxTailExtension(*e.outgoing, data.fps);
+    const int64_t headRoom = maxHeadExtension(*e.incoming, data.fps);
+    const int64_t fromBefore = fromDuration > 0 ? beforeCut(fromDuration, fromAlignment) : 0;
+    const int64_t fromAfter = fromDuration > 0 ? fromDuration - fromBefore : 0;
+    // The overlap is the media both clips give to the window: its frames after the cut come
+    // off the outgoing tail, those before the cut off the incoming head, so a longer
+    // transition shortens the clips and the track closes up by the difference.
+    const auto feasible = [&](int64_t d) {
+        const int64_t before = d > 0 ? beforeCut(d, wantAlignment) : 0;
+        const int64_t after = d - before;
+        const int64_t da = after - fromAfter;
+        const int64_t db = before - fromBefore;
+        return outLen - da >= std::max<int64_t>(d > 0 ? 1 : 0, before)
+            && inLen - db >= std::max<int64_t>(d > 0 ? 1 : 0, after) && -da <= tailRoom
+            && -db <= headRoom;
+    };
+    int64_t target = std::max<int64_t>(0, wantDuration);
+    const int64_t step = target > fromDuration ? -1 : 1;
+    while (target != fromDuration && !feasible(target))
+        target += step;
+    const int64_t before = target > 0 ? beforeCut(target, wantAlignment) : 0;
+    const int64_t da = (target - before) - fromAfter;
+    const int64_t db = before - fromBefore;
+    if (da)
+        rippleTrimLinked(data, quint64(outId), false, -da, linked);
+    if (db)
+        rippleTrimLinked(data, quint64(inId), true, db, linked);
+    return target;
+}
+
+} // namespace
+
 int64_t setTransitionDurationOverlap(
     TimelineData& data, quint64 clipId, bool head, int64_t frames, bool linked)
 {
@@ -173,41 +223,90 @@ int64_t setTransitionDurationOverlap(
         return 0;
     const int64_t current = std::max<int64_t>(1, slot->duration);
     const TransitionAlignment alignment = slot->alignment;
-    const int64_t outId = e.outgoing->id;
-    const int64_t inId = e.incoming->id;
-    const int64_t outLen = e.outgoing->duration;
-    const int64_t inLen = e.incoming->duration;
-    const int64_t tailRoom = maxTailExtension(*e.outgoing, data.fps);
-    const int64_t headRoom = maxHeadExtension(*e.incoming, data.fps);
     const int64_t limit
         = std::max<int64_t>(1, maxTransitionDuration(data, clipId, head, alignment, false));
-    // The overlap is the media both clips give to the window: its frames after the cut come
-    // off the outgoing tail, those before the cut off the incoming head, so a longer
-    // transition shortens the clips and the track closes up by the difference.
-    const auto feasible = [&](int64_t d) {
-        const int64_t before = beforeCut(d, alignment);
-        const int64_t after = d - before;
-        const int64_t da = after - (current - beforeCut(current, alignment));
-        const int64_t db = before - beforeCut(current, alignment);
-        return outLen - da >= std::max<int64_t>(1, before)
-            && inLen - db >= std::max<int64_t>(1, after) && -da <= tailRoom && -db <= headRoom;
-    };
-    int64_t target = std::clamp<int64_t>(frames, 1, limit);
-    const int64_t step = target > current ? -1 : 1;
-    while (target != current && !feasible(target))
-        target += step;
-    const int64_t da = (target - beforeCut(target, alignment))
-        - (current - beforeCut(current, alignment));
-    const int64_t db = beforeCut(target, alignment) - beforeCut(current, alignment);
-    rippleTrimLinked(data, quint64(outId), false, -da, linked);
-    rippleTrimLinked(data, quint64(inId), true, db, linked);
-    ClipData* clip = clipById(data, clipId);
-    if (clip) {
+    const int64_t wanted = std::clamp<int64_t>(frames, 1, limit);
+    const int64_t target
+        = std::max<int64_t>(1, rippleOverlap(data, clipId, head, current, alignment, wanted, alignment, linked));
+    if (ClipData* clip = clipById(data, clipId)) {
         std::optional<TransitionData>& now = head ? clip->transitionIn : clip->transitionOut;
         if (now)
             now->duration = target;
     }
     return target;
+}
+
+void overlapAfterPlace(TimelineData& data, quint64 clipId, bool head, int64_t previousDuration,
+    TransitionAlignment previousAlignment, bool linked)
+{
+    const EdgeClips e = edgeClips(data, clipId, head);
+    if (!e.clip || !e.outgoing || !e.incoming || e.track->locked)
+        return;
+    const std::optional<TransitionData>& slot = head ? e.clip->transitionIn : e.clip->transitionOut;
+    if (!slot)
+        return;
+    const int64_t wanted = slot->duration;
+    const TransitionAlignment alignment = slot->alignment;
+    const int64_t done = rippleOverlap(data, clipId, head, std::max<int64_t>(0, previousDuration),
+        previousAlignment, wanted, alignment, linked);
+    // Nothing fits (clips too short): the transition keeps its length without an overlap.
+    if (done < 1)
+        return;
+    if (ClipData* clip = clipById(data, clipId)) {
+        std::optional<TransitionData>& now = head ? clip->transitionIn : clip->transitionOut;
+        if (now)
+            now->duration = done;
+    }
+}
+
+bool placeTransitionOverlap(TimelineData& data, quint64 clipId, bool head,
+    const TransitionData& transition, bool linked)
+{
+    if (!EditBehaviour::overlapTransitions())
+        return placeTransition(data, clipId, head, transition);
+    if (!head) {
+        if (const quint64 next = cutNeighbour(data, clipId, false)) {
+            clipId = next;
+            head = true;
+        }
+    }
+    // The overlap a transition already at this cut has (the incoming clip's own wins).
+    int64_t previous = 0;
+    TransitionAlignment previousAlignment = TransitionAlignment::Centre;
+    if (const ClipData* in = clipById(data, clipId)) {
+        const ClipData* left = head ? clipById(data, cutNeighbour(data, clipId, true)) : nullptr;
+        if (head && in->transitionIn) {
+            previous = in->transitionIn->duration;
+            previousAlignment = in->transitionIn->alignment;
+        } else if (left && left->transitionOut) {
+            previous = left->transitionOut->duration;
+            previousAlignment = left->transitionOut->alignment;
+        }
+    }
+    if (!placeTransition(data, clipId, head, transition, false))
+        return false;
+    overlapAfterPlace(data, clipId, head, previous, previousAlignment, linked);
+    return true;
+}
+
+bool removeTransitionOverlap(TimelineData& data, quint64 clipId, bool head, bool linked)
+{
+    const auto loc = findClip(data, clipId);
+    if (!loc || data.track(loc->track)->locked)
+        return false;
+    ClipData* clip = clipById(data, clipId);
+    std::optional<TransitionData>& slot = head ? clip->transitionIn : clip->transitionOut;
+    if (!slot)
+        return false;
+    if (EditBehaviour::overlapTransitions()) {
+        // The frames the overlap took come back as far as the clips' media allows.
+        const int64_t duration = slot->duration;
+        const TransitionAlignment alignment = slot->alignment;
+        rippleOverlap(data, clipId, head, duration, alignment, 0, alignment, linked);
+        clip = clipById(data, clipId);
+    }
+    (head ? clip->transitionIn : clip->transitionOut).reset();
+    return true;
 }
 
 bool setTransitionAlignment(
@@ -222,8 +321,12 @@ bool setTransitionAlignment(
     std::optional<TransitionData>& slot = head ? clip.transitionIn : clip.transitionOut;
     if (!slot || slot->alignment == alignment)
         return false;
+    const int64_t oldDuration = slot->duration;
+    const TransitionAlignment oldAlignment = slot->alignment;
     slot->alignment = alignment;
     slot->duration = std::min(slot->duration, limit);
+    if (EditBehaviour::overlapTransitions())
+        overlapAfterPlace(data, clipId, head, oldDuration, oldAlignment, true);
     return true;
 }
 
@@ -285,6 +388,8 @@ bool transitionNeedsTrim(const TimelineData& data, quint64 clipId, bool head,
         if (!clipId)
             return false;
     }
+    if (EditBehaviour::overlapTransitions())
+        return false; // the overlap gives the window its frames (spec 275)
     const ClipData* clip = clipById(data, clipId);
     const quint64 outId = cutNeighbour(data, clipId, true);
     if (!clip || !outId)
@@ -299,6 +404,8 @@ bool transitionNeedsTrim(const TimelineData& data, quint64 clipId, bool head,
 
 bool trimForTransition(TimelineData& data, quint64 clipId, bool head, bool linked)
 {
+    if (EditBehaviour::overlapTransitions())
+        return false; // overlap mode: placeTransitionOverlap() ripples instead
     if (!head) {
         const quint64 next = cutNeighbour(data, clipId, false);
         if (!next)

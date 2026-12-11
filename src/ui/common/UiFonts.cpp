@@ -379,6 +379,14 @@ void restyle(const Bound& b)
 }
 } // namespace
 
+QFont smaller(const QFont& base, double points, double floorPoints)
+{
+    QFont f = base;
+    if (f.pointSizeF() > 0)
+        f.setPointSizeF(std::max(floorPoints, f.pointSizeF() - points));
+    return f;
+}
+
 void bindLabel(QWidget* label, Role role)
 {
     bound().removeIf([](const Bound& b) { return b.widget.isNull(); });

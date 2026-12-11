@@ -87,7 +87,7 @@ public:
     void walkMenu(const QMenu* menu, const QString& tableTitle, const QString& prefix, Table& table)
     {
         for (const QAction* action : menu->actions()) {
-            if (action->isSeparator())
+            if (action->isSeparator() || action->property("kkMenuSearch").toBool())
                 continue;
             if (const QMenu* sub = action->menu()) {
                 const QString name = prefix + plain(action->text());

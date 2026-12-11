@@ -49,7 +49,7 @@ CommandResult runAdd(CommandContext& ctx, const CommandArgs& args)
             "track_locked", QStringLiteral("track %1 is locked").arg(trackName(found.track)));
 
     const bool placed = timelineedit::runEdit(&project, QStringLiteral("Add Transition"),
-        [&](TimelineData& data) { return ops::placeTransition(data, id, head, transition); });
+        [&](TimelineData& data) { return ops::placeTransitionOverlap(data, id, head, transition, true); });
     if (!placed)
         return fail("edit_refused", QStringLiteral("the transition does not fit at that edge"));
     return CommandResult::success({{QStringLiteral("clip"),

@@ -52,6 +52,41 @@ Px reference(const QString& mode, double opacity)
     return {q(o[0]), q(o[1]), q(o[2]), q(o[3])};
 }
 
+/// Issue #76: V1 an orange Solid; V2 clip A (0..50) and clip B (50..100) with a centred
+/// 20-frame dissolve at the cut (window 40..60); @p modeA / @p modeB are their composite modes.
+TimelineData transitionOverBelow(const QString& modeA, const QString& modeB)
+{
+    TimelineData tl = emptyTimeline(kW, kH);
+    addClip(tl, TrackType::Video, 0, solidClip(tl, kBelow, 0, 100));
+    ClipData a = solidClip(tl, kAbove, 0, 50);
+    ClipData b = solidClip(tl, QColor(30, 60, 220), 50, 50);
+    a.transform.setStatic(keys::CompositeMode, modeA);
+    b.transform.setStatic(keys::CompositeMode, modeB);
+    b.transitionIn = TransitionData {QStringLiteral("cross_dissolve"), 20, {}};
+    addClip(tl, TrackType::Video, 1, a);
+    addClip(tl, TrackType::Video, 1, b);
+    return tl;
+}
+
+/// Each clip's share (colour * weight, alpha = weight) blended with its own mode, A first.
+Px transitionReference(const QString& modeA, const QString& modeB, double t)
+{
+    float acc[4] = {kBelow.redF(), kBelow.greenF(), kBelow.blueF(), 1.0f};
+    const QColor colours[2] = {kAbove, QColor(30, 60, 220)};
+    const QString modes[2] = {modeA, modeB};
+    const double weights[2] = {1.0 - t, t};
+    for (int i = 0; i < 2; ++i) {
+        const float w = float(weights[i]);
+        const float s[4] = {float(colours[i].redF()) * w, float(colours[i].greenF()) * w,
+            float(colours[i].blueF()) * w, w};
+        float o[4];
+        compmath::blendPremultiplied(blendmodes::index(modes[i]), acc, s, o);
+        std::copy(o, o + 4, acc);
+    }
+    const auto q = [](float v) { return int(std::lround(std::clamp(v, 0.0f, 1.0f) * 255.0f)); };
+    return {q(acc[0]), q(acc[1]), q(acc[2]), q(acc[3])};
+}
+
 } // namespace
 
 class TestCompositeMode : public QObject
@@ -108,6 +143,33 @@ private slots:
         const TimelineData normal = twoTracks(blendmodes::Normal, 60.0);
         QCOMPARE(m_gpu->renderImage(snap(absent), 0), m_gpu->renderImage(snap(normal), 0));
         QCOMPARE(m_cpu->renderImage(snap(absent), 0), m_cpu->renderImage(snap(normal), 0));
+    }
+
+    // Issue #76: during a transition each clip keeps its own composite mode for the whole
+    // window, also in the half where the other clip dominates (left clip Multiply, right clip
+    // Normal and the other way round), before, at and after the halfway point.
+    void issue76_transitionKeepsEachClipsMode()
+    {
+        const QString mul = blendmodes::Multiply;
+        const QString normal = blendmodes::Normal;
+        for (const bool left : {true, false}) {
+            const QString modeA = left ? mul : normal;
+            const QString modeB = left ? normal : mul;
+            const TimelineData tl = transitionOverBelow(modeA, modeB);
+            for (const int frame : {42, 50, 58}) {
+                const double t = (frame - 40 + 1) / 21.0;
+                const Px want = transitionReference(modeA, modeB, t);
+                const QByteArray what
+                    = (QStringLiteral("%1 frame %2").arg(left ? "left" : "right").arg(frame))
+                          .toUtf8();
+                const QImage g = m_gpu->renderImage(snap(tl), frame);
+                const QImage c = m_cpu->renderImage(snap(tl), frame);
+                QVERIFY2(near(px(g, 160, 90), want.r, want.g, want.b, 255, 4),
+                    what + " gpu " + describe(px(g, 160, 90)) + " want " + describe(want));
+                QVERIFY2(near(px(c, 160, 90), want.r, want.g, want.b, 255, 4),
+                    what + " cpu " + describe(px(c, 160, 90)) + " want " + describe(want));
+            }
+        }
     }
 
     // Multiply over a transparent area (nothing below) shows the clip itself.
