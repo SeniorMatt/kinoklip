@@ -277,6 +277,16 @@ void setAnimationsEnabled(bool on)
     QSettings().setValue(QLatin1String(kAnimations), on);
 }
 
+bool smoothMotionEnabled()
+{
+    return QSettings().value(QLatin1String(kSmoothMotion), true).toBool();
+}
+
+void setSmoothMotionEnabled(bool on)
+{
+    QSettings().setValue(QLatin1String(kSmoothMotion), on);
+}
+
 bool compactPanelHeaders()
 {
     return QSettings().value(QLatin1String(kCompactPanelHeaders), false).toBool();

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Application entry point: graphics setup, application objects, command-line modes, main window.
+#include "ui/common/SmoothMotion.h"
 #include "ui/common/ScrollCopyGuard.h"
 #include <QScreen>
 #include "app/AppInfo.h"
@@ -448,6 +449,7 @@ int main(int argc, char** argv)
     kk::uifonts::setSessionOverride(options.interfaceFont);
     kk::theme::setSessionOverrides(options.style, options.colorScheme);
     kk::theme::apply(app);
+    kk::smoothmotion::install(app);
     kk::startuptrace::mark("theme applied");
 
     // Application-wide objects, handed to every widget through AppContext (no singletons).

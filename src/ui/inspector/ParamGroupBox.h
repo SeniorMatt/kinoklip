@@ -17,6 +17,7 @@ class QGridLayout;
 class QHBoxLayout;
 class QLabel;
 class QToolButton;
+class QVariantAnimation;
 
 namespace kk {
 
@@ -60,8 +61,12 @@ public:
 
     /// True if the body is hidden.
     [[nodiscard]] bool isCollapsed() const { return m_collapsed; }
-    /// Shows or hides the body.
-    void setCollapsed(bool collapsed);
+    /// Shows or hides the body. With @p animate (a click on the header, Vim's fold) and Smooth
+    /// motion on, the body slides open or shut in about 150 ms; the end state is the same as
+    /// without (spec 270.3).
+    void setCollapsed(bool collapsed, bool animate = false);
+    /// True while the body slides.
+    [[nodiscard]] bool isAnimating() const;
 
     /// Called by refresh() before the rows, for header state (e.g. the enable checkbox).
     void setHeaderRefresh(std::function<void(const ClipData&)> refresh)
@@ -110,6 +115,7 @@ private:
     QToolButton* m_downButton = nullptr;
     QLabel* m_title = nullptr;
     QWidget* m_body = nullptr;
+    QVariantAnimation* m_slide = nullptr;
     QGridLayout* m_grid = nullptr;
     QVector<ParamRow*> m_rows;
     std::function<void(const ClipData&)> m_headerRefresh;

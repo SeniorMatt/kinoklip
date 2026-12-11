@@ -18,6 +18,7 @@
 #include "ui/common/Metrics.h"
 #include "ui/common/PanelFrame.h"
 #include "ui/common/SettingsPages.h"
+#include "ui/common/SmoothMotion.h"
 #include "ui/common/UiAnimation.h"
 #include "ui/common/UiFonts.h"
 #include "ui/common/VimOptions.h"
@@ -695,6 +696,17 @@ public:
                                         "reachable; a narrower panel keeps two rows."));
         form->addRow(tr("Panels"), m_compactHeaders);
 
+        // Issue 68 (spec 270): light, eased motion in the whole interface.
+        m_smooth = new QCheckBox(tr("Smooth motion"));
+        m_smooth->setObjectName(QStringLiteral("SmoothMotion"));
+        m_smooth->setChecked(prefs::smoothMotionEnabled());
+        m_smooth->setToolTip(tr("Scrolling and zooming with the wheel ease in and out, Inspector "
+                                "sections slide open and shut, buttons fade when the pointer "
+                                "touches them and panels fade in. Turn it off for an interface "
+                                "that moves at once. Off as well when the desktop asks for "
+                                "reduced motion or KK_REDUCED_MOTION=1 is set."));
+        form->addRow(tr("Motion"), m_smooth);
+
         // v2.2: small tweens of timeline edits (src/ui/common/UiAnimation.h).
         m_animate = new QCheckBox(tr("Animate timeline edits"));
         m_animate->setObjectName(QStringLiteral("AnimateTimelineEdits"));
@@ -763,6 +775,8 @@ public:
         uifonts::setSizeFactor(m_fontSize->currentData().toDouble());
         if (m_compactHeaders->isChecked() != PanelFrame::compactHeaders())
             PanelFrame::setCompactHeaders(m_compactHeaders->isChecked());
+        prefs::setSmoothMotionEnabled(m_smooth->isChecked());
+        smoothmotion::reload(); // live
         prefs::setAnimationsEnabled(m_animate->isChecked());
         prefs::setAnimationSpeed(m_speed->value() * kSpeedStep);
         prefs::setRenderNotificationsEnabled(m_renderNotify->isChecked());
@@ -779,6 +793,7 @@ private:
     QComboBox* m_interfaceFont = nullptr;
     QComboBox* m_fontSize = nullptr;
     QCheckBox* m_compactHeaders = nullptr;
+    QCheckBox* m_smooth = nullptr;
     QCheckBox* m_animate = nullptr;
     QSlider* m_speed = nullptr;
     QCheckBox* m_renderNotify = nullptr;
@@ -1412,6 +1427,7 @@ void applyRuntimePreferences(PlaybackEngine* playback)
 {
     applyHwAccelPreference();
     uianim::reload();
+    smoothmotion::reload();
     media::ImageLoader::setCacheLimitBytes(int64_t(prefs::stillCacheMiB()) * kBytesPerMiB);
     const QString cacheDir = prefs::cacheDirectory();
     media::MediaCache::instance().setCacheDirectory(

@@ -22212,6 +22212,18 @@ Drag one from the Effects library onto the clip, or add one here.</source>
         <source>Panels</source>
         <translation>Панелі</translation>
     </message>
+    <message>
+        <source>Smooth motion</source>
+        <translation>Плавний рух</translation>
+    </message>
+    <message>
+        <source>Scrolling and zooming with the wheel ease in and out, Inspector sections slide open and shut, buttons fade when the pointer touches them and panels fade in. Turn it off for an interface that moves at once. Off as well when the desktop asks for reduced motion or KK_REDUCED_MOTION=1 is set.</source>
+        <translation>Прокручування й масштабування колесом миші відбуваються плавно, розділи Інспектора плавно розгортаються й згортаються, кнопки плавно підсвічуються при наведенні, а панелі плавно з'являються. Вимкніть, щоб інтерфейс реагував миттєво. Також вимкнено, якщо стільниця просить зменшити анімацію або задано KK_REDUCED_MOTION=1.</translation>
+    </message>
+    <message>
+        <source>Motion</source>
+        <translation>Рух</translation>
+    </message>
 </context>
 <context>
     <name>kk::KeyPanel</name>

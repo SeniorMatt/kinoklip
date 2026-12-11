@@ -65,6 +65,10 @@ inline constexpr char kImportTarget[] = "mediaPool/importTarget";
 /// bool: small tweened animations of timeline edits, the playhead and the snap indicator
 /// (Preferences > UI Settings > "Animate timeline edits"); default true (v2.2).
 inline constexpr char kAnimations[] = "ui/animations";
+/// bool: smooth motion of the interface (eased wheel scrolling and zoom, Inspector groups that
+/// slide shut, hover fades, panels that fade in); Preferences > UI Settings > "Smooth motion",
+/// default true (issue 68, spec 270).
+inline constexpr char kSmoothMotion[] = "ui/smoothMotion";
 /// Compact panel headers: a panel's title shares its toolbar row (default off, spec 267).
 inline constexpr char kCompactPanelHeaders[] = "ui/compactPanelHeaders";
 /// double: speed factor of those animations (0.5 = twice as long .. 2 = half as long);
@@ -205,6 +209,10 @@ void setImportIntoMasterBin(bool master);
 [[nodiscard]] bool animationsEnabled();
 /// Stores kAnimations.
 void setAnimationsEnabled(bool on);
+/// True if the interface's smooth motion is on (kSmoothMotion, default true).
+[[nodiscard]] bool smoothMotionEnabled();
+/// Stores kSmoothMotion.
+void setSmoothMotionEnabled(bool on);
 /// Animation speed factor (kAnimationSpeed), clamped to [0.5, 2], default 1.
 [[nodiscard]] double animationSpeed();
 /// Stores kAnimationSpeed (clamped to [0.5, 2]).

@@ -27,7 +27,7 @@ public:
         QAbstractScrollArea* area, std::function<int()> rowHeight, double rowsPerNotch);
 
     /// Length of the ease-out animation in ms; 0 jumps at once. Negative (default) = 130 ms,
-    /// or 0 on the offscreen platform.
+    /// or 0 with the "Smooth motion" preference off, reduced motion, or on the offscreen platform.
     static void setAnimationDuration(int ms);
     static int animationDuration();
 
