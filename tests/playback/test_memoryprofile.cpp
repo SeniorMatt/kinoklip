@@ -42,7 +42,9 @@
 #include <QTest>
 #include <QUndoStack>
 
+#ifndef _WIN32
 #include <malloc.h>
+#endif
 
 using namespace kk;
 
@@ -284,7 +286,9 @@ private Q_SLOTS:
         media::MediaCache::instance().clearMemoryCache();
         settle(300);
         row(QStringLiteral("caches cleared"), compositor->resourceStats());
+#ifndef _WIN32
         ::malloc_trim(0);
+#endif
         row(QStringLiteral("malloc_trim"), compositor->resourceStats());
 
         const QString text = table.join(QLatin1Char('\n'));
