@@ -145,6 +145,9 @@ public:
     /// Bytes held by the tile cache and by the waveform cache (memory profile, tests).
     [[nodiscard]] int64_t cachedImageBytes();
     [[nodiscard]] int64_t cachedWaveformBytes();
+    /// Soft memory budget of finished waveforms (tests). Waveforms asked for within the last
+    /// few seconds are kept even above it, so long clips on the timeline never evict each other.
+    void setWaveformBudgetKb(int kb, int keepMs = 20000);
     /// Number of parked jobs (tests).
     [[nodiscard]] int deferredJobCount() const;
     /// Number of image jobs asked for and not yet delivered (queued, parked or running; tests).
@@ -200,6 +203,7 @@ private:
     void finishImage(const ImageRequest& request, const QImage& image);
     void dropApproximateImages();
     void runWaveformJob(const QString& path);
+    void trimWaveforms(); ///< m_mutex held: drops the least recent waveforms that nobody asked for lately
     void finishWaveform(const QString& path, const std::shared_ptr<const WaveformData>& data);
     std::unique_ptr<VideoDecoder> acquireDecoder(const QString& path, bool softwareOnly = false);
     void releaseDecoder(const QString& path, std::unique_ptr<VideoDecoder> decoder);
@@ -207,7 +211,10 @@ private:
 
     mutable QMutex m_mutex; ///< guards everything below except the pools / decoder list
     QCache<QString, QImage> m_images;
-    QCache<QString, std::shared_ptr<const WaveformData>> m_waveforms;
+    QCache<QString, std::shared_ptr<const WaveformData>> m_waveforms; ///< trimmed by trimWaveforms()
+    QHash<QString, qint64> m_waveformUsed; ///< waveform key -> last request (ms), m_mutex
+    qint64 m_waveformBudgetKb = 0;
+    qint64 m_waveformKeepMs = 20000;
     QSet<QString> m_inFlight;
     /// Waveforms still being computed: the part done so far (drawn until the job ends), m_mutex.
     QHash<QString, std::shared_ptr<const WaveformData>> m_partialWaveforms;

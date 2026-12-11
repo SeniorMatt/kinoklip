@@ -277,6 +277,38 @@ private slots:
         QCOMPARE(reloaded->levels.size(), data->levels.size());
     }
 
+    void waveformsInUseNeverEvictEachOther()
+    {
+        // Long clips overflowed the waveform budget; each finished one evicted another and the
+        // timeline flickered between clips as they reloaded in turn (#72).
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        QStringList paths;
+        for (int i = 0; i < 3; ++i) {
+            const QString copy = dir.filePath(QStringLiteral("clip%1.mp4").arg(i));
+            QVERIFY(QFile::copy(test::fixture("h264_25fps.mp4"), copy));
+            paths << copy;
+        }
+        m_cache->setWaveformBudgetKb(1, 60000); // far below one waveform
+        QSignalSpy spy(m_cache, &MediaCache::waveformReady);
+        for (const QString& p : paths)
+            m_cache->waveform(p);
+        QTRY_VERIFY_WITH_TIMEOUT(
+            m_cache->waveform(paths[0]) && m_cache->waveform(paths[1]) && m_cache->waveform(paths[2]),
+            kWaitMs);
+        QTest::qWait(300);
+        const int signals_ = spy.count();
+        for (int round = 0; round < 5; ++round) {
+            for (const QString& p : paths)
+                QVERIFY2(m_cache->waveform(p), "a waveform in use was evicted");
+            QTest::qWait(50);
+        }
+        QCOMPARE(spy.count(), signals_); // nothing was recomputed
+        // Unused ones are dropped again once the budget is exceeded and nobody asks.
+        m_cache->setWaveformBudgetKb(1, 0);
+        QCOMPARE(m_cache->cachedWaveformBytes(), int64_t(0));
+    }
+
     void failuresAreRememberedAndQuiet()
     {
         QSignalSpy thumbSpy(m_cache, &MediaCache::thumbnailReady);
