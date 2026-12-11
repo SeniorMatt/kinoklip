@@ -4,6 +4,7 @@
 // The GPU path (GlGenerators.cpp) evaluates the same formulas in GLSL; keep the two in step
 // (tests/render/test_generators.cpp compares them).
 #include "render/Generators.h"
+#include "render/NoiseTexture.h"
 
 #include "core/EffectRegistry.h"
 #include "core/Generators.h"
@@ -155,6 +156,25 @@ std::array<float, 4> patternAt(const GeneratorFrame& gf, double x, double y, QSi
         const float t = std::clamp(float((n - 0.5f) * gf.noiseContrast + 0.5f), 0.f, 1.f);
         return mix4(gf.colors[0], gf.colors[1], t);
     }
+    case GeneratorFrame::Kind::NoiseTexture: {
+        float n = noisetex::fractal(noisetex::Type(gf.ntType), float(x), float(y),
+            float(gf.noiseScale), gf.noiseOctaves, float(gf.ntGain), float(gf.noiseEvolution),
+            gf.seed);
+        n = std::clamp(float((n - 0.5f) * gf.noiseContrast + 0.5f + gf.ntBrightness), 0.f, 1.f);
+        if (gf.ntInvert)
+            n = 1.f - n;
+        switch (gf.ntOutput) {
+        case 0:
+            return mix4(gf.colors[0], gf.colors[1], n);
+        case 1:
+            return n < 0.5f ? mix4(gf.colors[0], gf.colors[2], n * 2.0)
+                            : mix4(gf.colors[2], gf.colors[1], n * 2.0 - 1.0);
+        case 2:
+            return {n, n, n, 1.f};
+        default: // alpha: the high colour, solid where the noise is high
+            return {gf.colors[1][0] * n, gf.colors[1][1] * n, gf.colors[1][2] * n, n};
+        }
+    }
     case GeneratorFrame::Kind::Window: {
         const double px = x - frame.width() / 2 - gf.centerX;
         const double py = y - frame.height() / 2 - gf.centerY;
@@ -295,6 +315,31 @@ GeneratorFrame resolveGenerator(
         gf.noiseOctaves = std::clamp(int(std::lround(numberParam(clip, g::Detail, local))), 1, 8);
         gf.noiseContrast = std::max(0.0, numberParam(clip, g::Contrast, local) / 100.0);
         gf.noiseEvolution = numberParam(clip, g::Evolution, local);
+        gf.seed = uint32_t(std::lround(numberParam(clip, g::Seed, local)));
+    } else if (id == g::NoiseTexture) {
+        gf.kind = K::NoiseTexture;
+        const QString type = staticParam(clip, g::NoiseType).toString();
+        gf.ntType = int(type == QLatin1String(noisetex::kPerlin)    ? noisetex::Type::Perlin
+                : type == QLatin1String(noisetex::kSimplex)         ? noisetex::Type::Simplex
+                : type == QLatin1String(noisetex::kWorley)          ? noisetex::Type::Worley
+                                                                    : noisetex::Type::Value);
+        const QString output = staticParam(clip, g::Output).toString();
+        gf.ntOutput = output == QLatin1String("color") ? 0
+            : output == QLatin1String("gray")          ? 2
+            : output == QLatin1String("alpha")         ? 3
+                                                       : 1;
+        gf.ntInvert = staticParam(clip, g::Invert).toBool();
+        gf.colors[0] = premultiplied(colorParam(clip, g::Color1));
+        gf.colors[1] = premultiplied(colorParam(clip, g::Color2));
+        gf.colors[2] = premultiplied(colorParam(clip, g::Color3));
+        gf.noiseScale = std::max(1.0, numberParam(clip, g::Scale, local));
+        gf.noiseOctaves = std::clamp(int(std::lround(numberParam(clip, g::Detail, local))), 1, 8);
+        gf.noiseContrast = std::max(0.0, numberParam(clip, g::Contrast, local) / 100.0);
+        gf.ntGain = std::clamp(numberParam(clip, g::Roughness, local) / 100.0, 0.0, 1.0);
+        gf.ntBrightness = std::clamp(numberParam(clip, g::Brightness, local) / 100.0, -1.0, 1.0);
+        gf.noiseEvolution = numberParam(clip, g::Evolution, local)
+            + numberParam(clip, g::EvolveSpeed, local) * double(std::max<int64_t>(0, local))
+                / std::max(1.0, fps.toDouble());
         gf.seed = uint32_t(std::lround(numberParam(clip, g::Seed, local)));
     } else if (id == g::Grid) {
         gf.kind = K::Grid;

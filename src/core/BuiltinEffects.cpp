@@ -237,6 +237,7 @@ void EffectRegistry::registerBuiltins()
     registerVideoEffects8(); // 1.4 Background Removal (AI tool, spec 78)
     registerVideoEffects9(); // colour management effects (spec 205)
     registerVideoEffects10(); // the Mask effect (issue 48)
+    registerVideoEffects11(); // Shader FX (issue 51)
     registerAudioEffects(); // gain, EQ, dynamics, filters, delay, reverb
 
     // ---- Transitions (ClipData::transitionIn / transitionOut) ----
@@ -634,6 +635,32 @@ void EffectRegistry::registerGenerators()
             fixed(integer(g::Detail, tr("Detail"), 1, 8, 4)),
             number(g::Contrast, tr("Contrast"), 0, 500, 200, 1, kPercent),
             number(g::Evolution, tr("Evolution"), -10000, 10000, 0, 0.05, QString()),
+            fixed(integer(g::Seed, tr("Seed"), 0, 99999, 1))},
+        storage));
+    add(descriptor(g::NoiseTexture, tr("Noise Texture"), C::Generator,
+        tr("Perlin, simplex, Worley or value noise with layered detail, as colors, grey or an "
+           "alpha matte; it drifts on its own and Evolution animates it further"),
+        {choice(g::NoiseType, tr("Noise Type"),
+             {QStringLiteral("perlin"), QStringLiteral("simplex"), QStringLiteral("worley"),
+                 QStringLiteral("value")},
+             {tr("Perlin"), tr("Simplex"), tr("Worley (Cells)"), tr("Value")},
+             QStringLiteral("perlin")),
+            choice(g::Output, tr("Output"),
+                {QStringLiteral("ramp"), QStringLiteral("color"), QStringLiteral("gray"),
+                    QStringLiteral("alpha")},
+                {tr("Color Ramp"), tr("Two Colors"), tr("Grey (Matte)"), tr("Alpha (Matte)")},
+                QStringLiteral("ramp")),
+            color(g::Color1, tr("Low Color"), QColor(0x0a, 0x12, 0x30)),
+            color(g::Color3, tr("Middle Color"), QColor(0x3f, 0x7f, 0xd8)),
+            color(g::Color2, tr("High Color"), QColor(0xff, 0xd6, 0xa0)),
+            number(g::Scale, tr("Scale"), 4, 4000, 360, 1, kPx),
+            fixed(integer(g::Detail, tr("Octaves"), 1, 8, 5)),
+            number(g::Roughness, tr("Roughness"), 0, 100, 50, 1, kPercent),
+            number(g::Contrast, tr("Contrast"), 0, 500, 160, 1, kPercent),
+            number(g::Brightness, tr("Brightness"), -100, 100, 0, 1, kPercent),
+            number(g::Evolution, tr("Evolution"), -10000, 10000, 0, 0.05, QString()),
+            number(g::EvolveSpeed, tr("Evolve Speed"), -50, 50, 0.15, 0.01, QStringLiteral("/s")),
+            boolean(g::Invert, tr("Invert"), false),
             fixed(integer(g::Seed, tr("Seed"), 0, 99999, 1))},
         storage));
     add(descriptor(g::Grid, tr("Grid"), C::Generator,

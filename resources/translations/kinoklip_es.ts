@@ -6737,6 +6737,78 @@ Gracias por ver</translation>
         <source>Words per Line</source>
         <translation>Palabras por línea</translation>
     </message>
+    <message>
+        <source>Alpha (Matte)</source>
+        <translation>Alfa (matte)</translation>
+    </message>
+    <message>
+        <source>Color Ramp</source>
+        <translation>Rampa de color</translation>
+    </message>
+    <message>
+        <source>Evolve Speed</source>
+        <translation>Velocidad de evolución</translation>
+    </message>
+    <message>
+        <source>Grey (Matte)</source>
+        <translation>Gris (matte)</translation>
+    </message>
+    <message>
+        <source>High Color</source>
+        <translation>Color alto</translation>
+    </message>
+    <message>
+        <source>Low Color</source>
+        <translation>Color bajo</translation>
+    </message>
+    <message>
+        <source>Middle Color</source>
+        <translation>Color medio</translation>
+    </message>
+    <message>
+        <source>Noise Texture</source>
+        <translation>Textura de ruido</translation>
+    </message>
+    <message>
+        <source>Noise Type</source>
+        <translation>Tipo de ruido</translation>
+    </message>
+    <message>
+        <source>Octaves</source>
+        <translation>Octavas</translation>
+    </message>
+    <message>
+        <source>Output</source>
+        <translation>Salida</translation>
+    </message>
+    <message>
+        <source>Perlin</source>
+        <translation>Perlin</translation>
+    </message>
+    <message>
+        <source>Perlin, simplex, Worley or value noise with layered detail, as colors, grey or an alpha matte; it drifts on its own and Evolution animates it further</source>
+        <translation>Ruido Perlin, simplex, Worley o de valor con detalle en capas, en colores, gris o como matte alfa; evoluciona solo y Evolución lo anima aún más</translation>
+    </message>
+    <message>
+        <source>Roughness</source>
+        <translation>Rugosidad</translation>
+    </message>
+    <message>
+        <source>Simplex</source>
+        <translation>Simplex</translation>
+    </message>
+    <message>
+        <source>Two Colors</source>
+        <translation>Dos colores</translation>
+    </message>
+    <message>
+        <source>Value</source>
+        <translation>Valor</translation>
+    </message>
+    <message>
+        <source>Worley (Cells)</source>
+        <translation>Worley (celdas)</translation>
+    </message>
 </context>
 <context>
     <name>kk::BuiltinTransitions</name>
@@ -7547,6 +7619,78 @@ Gracias por ver</translation>
     <message>
         <source>Radial</source>
         <translation>Radial</translation>
+    </message>
+    <message>
+        <source>A lens flare runs across the frame and uncovers the next clip behind it</source>
+        <translation>Un destello de lente cruza el cuadro y descubre el siguiente clip tras él</translation>
+    </message>
+    <message>
+        <source>Data Glitch</source>
+        <translation>Glitch de datos</translation>
+    </message>
+    <message>
+        <source>Flare Brightness</source>
+        <translation>Brillo del destello</translation>
+    </message>
+    <message>
+        <source>Flare Color</source>
+        <translation>Color del destello</translation>
+    </message>
+    <message>
+        <source>Flare Offset</source>
+        <translation>Desplazamiento del destello</translation>
+    </message>
+    <message>
+        <source>Flare Size</source>
+        <translation>Tamaño del destello</translation>
+    </message>
+    <message>
+        <source>Intensity</source>
+        <translation>Intensidad</translation>
+    </message>
+    <message>
+        <source>Leak Color</source>
+        <translation>Color de la fuga</translation>
+    </message>
+    <message>
+        <source>Lens Flare Wipe</source>
+        <translation>Cortinilla con destello de lente</translation>
+    </message>
+    <message>
+        <source>Light Leak</source>
+        <translation>Fuga de luz</translation>
+    </message>
+    <message>
+        <source>Ripple Dissolve</source>
+        <translation>Disolución con ondas</translation>
+    </message>
+    <message>
+        <source>Ripple Strength</source>
+        <translation>Fuerza de las ondas</translation>
+    </message>
+    <message>
+        <source>Ripples</source>
+        <translation>Ondas</translation>
+    </message>
+    <message>
+        <source>Scale</source>
+        <translation>Escala</translation>
+    </message>
+    <message>
+        <source>Strips</source>
+        <translation>Franjas</translation>
+    </message>
+    <message>
+        <source>Strips and blocks of the picture jump and split into colors while the clips swap</source>
+        <translation>Franjas y bloques de la imagen saltan y se separan en colores mientras cambian los clips</translation>
+    </message>
+    <message>
+        <source>The next clip spreads from a point as ripples that bend both pictures</source>
+        <translation>El siguiente clip se extiende desde un punto como ondas que deforman ambas imágenes</translation>
+    </message>
+    <message>
+        <source>Warm light leaks in over the cut and fades away, like film struck by daylight</source>
+        <translation>Una luz cálida se filtra sobre el corte y se desvanece, como una película velada por la luz del día</translation>
     </message>
 </context>
 <context>
@@ -10690,6 +10834,42 @@ Gracias por ver</translation>
     <message>
         <source>What this channel of the pass reads. Default: the clip and the pictures for the Image, nothing for a buffer</source>
         <translation>Lo que lee este canal de la pasada. Predeterminado: el clip y las imágenes para la Image, nada para un buffer</translation>
+    </message>
+    <message>
+        <source>Anamorphic Flare</source>
+        <translation>Destello anamórfico</translation>
+    </message>
+    <message>
+        <source>Blur Behind</source>
+        <translation>Desenfoque detrás</translation>
+    </message>
+    <message>
+        <source>Lens Water Drops</source>
+        <translation>Gotas de agua en la lente</translation>
+    </message>
+    <message>
+        <source>Long horizontal blue streaks from the bright lights, like an anamorphic lens</source>
+        <translation>Largas franjas azules horizontales desde las luces brillantes, como en una lente anamórfica</translation>
+    </message>
+    <message>
+        <source>Refraction</source>
+        <translation>Refracción</translation>
+    </message>
+    <message>
+        <source>Size Variation</source>
+        <translation>Variación de tamaño</translation>
+    </message>
+    <message>
+        <source>Slide Down</source>
+        <translation>Deslizar hacia abajo</translation>
+    </message>
+    <message>
+        <source>Slide Speed</source>
+        <translation>Velocidad de deslizamiento</translation>
+    </message>
+    <message>
+        <source>Water drops on the lens: each one shows the picture upside down, the picture around them is out of focus, and they can run down the glass</source>
+        <translation>Gotas de agua en la lente: cada una muestra la imagen al revés, la imagen a su alrededor está desenfocada y pueden resbalar por el cristal</translation>
     </message>
 </context>
 <context>

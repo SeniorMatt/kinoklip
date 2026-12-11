@@ -202,6 +202,7 @@ void EffectRegistry::registerVideoEffects4()
             color(k::Color, tr("Tint"), QColor(0xff, 0xd8, 0xb0)),
             percent(k::ColorVariation, tr("Color Variation"), 0, 100, 60),
             percent(k::ReflectionFalloff, tr("Falloff"), 0, 200, 50),
+            percent(k::Aberration, tr("Chromatic Aberration"), 0, 100, 25),
             number(k::Rotation, tr("Axis Rotation"), -360, 360, 0, 0.5, kDegrees),
             number(k::CenterX, tr("Center X"), -10000, 10000, 0, 1, kPx),
             number(k::CenterY, tr("Center Y"), -10000, 10000, 0, 1, kPx),

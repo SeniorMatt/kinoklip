@@ -3,6 +3,7 @@
 // formulas (and the noise hash / bar table) are kept identical so GPU, CPU fallback and tests
 // agree; tests/render/test_generators.cpp checks them against each other.
 #include "render/GlGenerators.h"
+#include "render/NoiseTexture.h"
 
 #include "render/TestPatterns.h"
 
@@ -28,6 +29,7 @@ constexpr int kModeYcbcr = 9;
 constexpr int kModeNoiseGradient = 10;
 constexpr int kModeGrid = 11;
 constexpr int kModeBt2111 = 12;
+constexpr int kModeNoiseTexture = 13;
 
 const char* const kFragment = R"(
 uniform int uMode;
@@ -54,6 +56,9 @@ uniform vec2 uWinMisc;    // window: ellipse (0 / 1), softness (px)
 uniform vec4 uNg;         // noise gradient: scale px, octaves, contrast factor, evolution
 uniform vec4 uGrid;       // grid: cell width, cell height, line width, major every
 uniform float uGridMajor; // grid: major line width
+uniform vec4 uNt;         // noise texture: scale px, octaves, contrast factor, evolution
+uniform vec4 uNt2;        // noise texture: type, gain, brightness, invert
+uniform int uNtOut;       // noise texture: 0 two colours, 1 ramp, 2 grey, 3 alpha
 
 vec3 rgb8(uint c) { return vec3(float((c >> 16) & 255u), float((c >> 8) & 255u), float(c & 255u)) / 255.0; }
 
@@ -225,6 +230,19 @@ void main()
         o = mix(uColors[0], uColors[1], cover);
     } else if (uMode == 12) {
         o = vec4(bt2111(vQuad), 1.0);
+    } else if (uMode == 13) {
+        float n = noiseTexture(int(uNt2.x), p, uNt.x, int(uNt.y), uNt2.y, uNt.w, uSeed);
+        n = clamp((n - 0.5) * uNt.z + 0.5 + uNt2.z, 0.0, 1.0);
+        if (uNt2.w > 0.5)
+            n = 1.0 - n;
+        if (uNtOut == 0)
+            o = mix(uColors[0], uColors[1], n);
+        else if (uNtOut == 1)
+            o = n < 0.5 ? mix(uColors[0], uColors[2], n * 2.0) : mix(uColors[2], uColors[1], n * 2.0 - 1.0);
+        else if (uNtOut == 2)
+            o = vec4(vec3(n), 1.0);
+        else
+            o = vec4(uColors[1].rgb * n, n);
     }
     fragColor = o;
 }
@@ -256,6 +274,8 @@ int modeOf(GeneratorFrame::Kind kind)
         return kModeNoiseGradient;
     case K::Grid:
         return kModeGrid;
+    case K::NoiseTexture:
+        return kModeNoiseTexture;
     case K::Bt2111:
         return kModeBt2111;
     case K::Unknown:
@@ -270,7 +290,7 @@ int modeOf(GeneratorFrame::Kind kind)
 bool GlGenerators::initialize(GlKit& kit, QString* why)
 {
     GlFunctions* gl = kit.gl();
-    const std::string source = std::string(testpattern::kGlslNoise) + kFragment;
+    const std::string source = std::string(testpattern::kGlslNoise) + noisetex::kGlslNoiseTexture + kFragment;
     if (!m_program.build(gl, "generators", source.c_str(), why))
         return false;
     m_mode = m_program.uniform(gl, "uMode");
@@ -296,6 +316,9 @@ bool GlGenerators::initialize(GlKit& kit, QString* why)
     m_ng = m_program.uniform(gl, "uNg");
     m_grid = m_program.uniform(gl, "uGrid");
     m_gridLine = m_program.uniform(gl, "uGridMajor");
+    m_nt = m_program.uniform(gl, "uNt");
+    m_nt2 = m_program.uniform(gl, "uNt2");
+    m_ntOut = m_program.uniform(gl, "uNtOut");
     return true;
 }
 
@@ -356,6 +379,11 @@ void GlGenerators::drawPattern(GlKit& kit, const GeneratorFrame& g, QSizeF frame
     gl->glUniform4f(m_grid, float(frameSize.width() / g.gridColumns),
         float(frameSize.height() / g.gridRows), float(g.lineWidth), float(g.majorEvery));
     gl->glUniform1f(m_gridLine, float(g.majorWidth));
+    gl->glUniform4f(m_nt, float(g.noiseScale), float(g.noiseOctaves), float(g.noiseContrast),
+        float(g.noiseEvolution));
+    gl->glUniform4f(m_nt2, float(g.ntType), float(g.ntGain), float(g.ntBrightness),
+        g.ntInvert ? 1.f : 0.f);
+    gl->glUniform1i(m_ntOut, g.ntOutput);
     kit.drawQuad();
 }
 

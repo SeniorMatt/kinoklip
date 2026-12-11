@@ -331,3 +331,4 @@ inline const QString Rainbow = QStringLiteral("rainbow");
 #include "core/VideoEffectKeys7.h"
 #include "core/VideoEffectKeys8.h"
 #include "core/VideoEffectKeys9.h"
+#include "core/VideoEffectKeys10.h"

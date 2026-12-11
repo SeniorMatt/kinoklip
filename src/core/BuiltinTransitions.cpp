@@ -312,6 +312,31 @@ void EffectRegistry::registerTransitions()
             number(k::Size, tr("Glow Size"), 1, 100, 20, 1, kPercent)}
             + centre()));
 
+    // ---- Shader FX transitions (issue 51, spec 271) ----
+    add(transition("lens_flare_wipe", tr("Lens Flare Wipe"), ResolveFxTransitions,
+        tr("A lens flare runs across the frame and uncovers the next clip behind it"),
+        {number(k::Angle, tr("Angle"), -360, 360, 0, 1, kDegrees),
+            number(k::Strength, tr("Flare Brightness"), 0, 300, 100, 1, kPercent),
+            number(k::Size, tr("Flare Size"), 10, 300, 100, 1, kPercent),
+            number(k::Softness, tr("Softness"), 0, 100, 20, 1, kPercent),
+            number(k::OffsetY, tr("Flare Offset"), -50, 50, 0, 1, kPercent),
+            color(k::Color, tr("Flare Color"), QColor(255, 220, 170))}));
+    add(transition("ripple_dissolve", tr("Ripple Dissolve"), ResolveFxTransitions,
+        tr("The next clip spreads from a point as ripples that bend both pictures"),
+        Params {number(k::Strength, tr("Ripple Strength"), 0, 100, 60, 1, kPercent),
+            number(k::Count, tr("Ripples"), 1, 30, 6, 1),
+            number(k::Softness, tr("Softness"), 0, 100, 40, 1, kPercent)}
+            + centre()));
+    add(transition("light_leak", tr("Light Leak"), ResolveFxTransitions,
+        tr("Warm light leaks in over the cut and fades away, like film struck by daylight"),
+        {number(k::Angle, tr("Angle"), -360, 360, 20, 1, kDegrees),
+            number(k::Strength, tr("Intensity"), 0, 200, 100, 1, kPercent),
+            number(k::Size, tr("Scale"), 10, 400, 100, 1, kPercent),
+            color(k::Color, tr("Leak Color"), QColor(255, 140, 50))}));
+    add(transition("data_glitch", tr("Data Glitch"), ResolveFxTransitions,
+        tr("Strips and blocks of the picture jump and split into colors while the clips swap"),
+        {strength(70), number(k::Count, tr("Strips"), 4, 80, 18, 1)}));
+
     // The rest of the Fusion folder: slides, pans and the shape / motion ones.
     const auto curveParams = [] {
         return Params {choice(k::Curve, tr("Curve"), {"linear", "easing", "custom"},

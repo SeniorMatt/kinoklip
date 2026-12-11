@@ -145,6 +145,8 @@ struct GlEffectFactory
 [[nodiscard]] std::span<const GlEffectFactory> dctlGlEffects(); ///< GlDctl.cpp
 [[nodiscard]] std::span<const GlEffectFactory> shadertoyGlEffects(); ///< GlShadertoy.cpp
 [[nodiscard]] std::span<const GlEffectFactory> extraGlEffects();
+/// Shader FX (GitHub issue 51): GlShaderFxEffects.cpp (Anamorphic Flare, Lens Water Drops).
+[[nodiscard]] std::span<const GlEffectFactory> shaderFxGlEffects();
 /// The Mask effect (GitHub issue 48): GlMaskEffect.cpp.
 [[nodiscard]] std::span<const GlEffectFactory> maskGlEffects();
 /// 1.2 second part (spec 57): GlDetailEffects.cpp, GlDamageEffects.cpp, GlPaintEffects.cpp,
