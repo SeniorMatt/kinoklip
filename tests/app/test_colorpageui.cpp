@@ -20,6 +20,7 @@
 #include "render/GradeEval.h"
 #include "ui/color/ColorBrowsers.h"
 #include "magicmask/MagicMaskModels.h"
+#include "playback/PlaybackEngine.h"
 #include "magicmask/MagicMaskStore.h"
 #include "ui/color/ColorFrameSource.h"
 #include "ui/color/ColorMagicMask.h"
@@ -89,11 +90,20 @@ struct Fixture
     SelectionModel selection;
     ActionRegistry actions;
     AppContext ctx;
+    std::unique_ptr<PlaybackEngine> playback; ///< only with withEngine (real frames)
     std::unique_ptr<MainWindow> window;
     QVector<quint64> clips;
 
-    explicit Fixture(int clipCount = 3)
+    explicit Fixture(int clipCount = 3, bool withEngine = false)
     {
+        if (withEngine) {
+            PlaybackEngine::Options options;
+            options.noAudio = true;
+            playback = std::make_unique<PlaybackEngine>(std::move(options));
+            playback->setMediaPool(project.mediaPool());
+            playback->setTimeline(project.timeline());
+            ctx.playback = playback.get();
+        }
         actions.loadDefaultKeymap();
         registerStandardActions(actions);
         project.setPowerGradeFile(powerDir.filePath(QStringLiteral("powergrades.json")));
@@ -2704,6 +2714,75 @@ private slots:
         mm->clearButton()->click();
         QCOMPARE(f.grade(clip).node(f.session()->selectedNode())->magic.id, quint64(0));
         QVERIFY(!store.get(magic.id, 0));
+        magicmask::MagicMaskStore::instance().setRoot(QString());
+    }
+    /// Magic Mask with the REAL MobileSAM models on a real clip, through the real window
+    /// (KK_MM_PROJECT=<project with a media clip>, KK_MM_OUT=<folder for screenshots>, optional
+    /// KK_MM_CLICK=x,y as fractions of the picture). Skipped without both models and the project.
+    void magicMaskRealModel()
+    {
+        const QString projectPath = qEnvironmentVariable("KK_MM_PROJECT");
+        if (!projectPath.isEmpty()) { // the app's own model folder
+            // The test run is in QStandardPaths test mode: point at the folder the app downloaded to.
+            matting::setModelsDirectoryForTests(qEnvironmentVariable("KK_MM_MODELS"));
+        }
+        if (projectPath.isEmpty() || !magicmask::modelsInstalled())
+            QSKIP("needs KK_MM_PROJECT and the installed MobileSAM models");
+        QTemporaryDir cache;
+        magicmask::MagicMaskStore::instance().setRoot(cache.path());
+        const QString out = qEnvironmentVariable("KK_MM_OUT");
+        QDir().mkpath(out);
+        Fixture f(0, true);
+        QVERIFY(f.project.load(projectPath));
+        f.showPage(QSize(1500, 1000));
+        ColorPage* page = f.page();
+        auto* tab = page->findChild<QToolButton*>(QStringLiteral("ColorPaletteTab_14"));
+        QVERIFY(tab);
+        tab->click();
+        ColorMagicMaskPanel* mm = page->magicMask();
+        QVERIFY(mm && mm->isVisible());
+        QVERIFY(mm->addButton()->isEnabled());
+        f.project.timeline()->setPlayhead(0);
+        QCoreApplication::processEvents();
+        QTest::qWait(1500); // the first picture
+        const QStringList click = qEnvironmentVariable("KK_MM_CLICK", QStringLiteral("0.47,0.378")).split(',');
+        mm->addButton()->click();
+        QVERIFY2(mm->addPrompt(QRectF(click[0].toDouble(), click[1].toDouble(), 0, 0)), qPrintable(mm->status()));
+        QTRY_VERIFY_WITH_TIMEOUT(!mm->isRunning(), 120000);
+        QTest::qWait(500);
+        f.window->grab().save(out + QStringLiteral("/1-click.png"));
+        qInfo("status after click: %s", qPrintable(mm->status()));
+        const quint64 clip = f.session()->stripClips().value(0);
+        const GradeMagicMask magic = f.grade(clip).node(f.session()->selectedNode())->magic;
+        QVERIFY(magic.id != 0);
+        auto& store = magicmask::MagicMaskStore::instance();
+        QVERIFY(store.has(magic.id, 0));
+        const auto m0 = store.get(magic.id, 0);
+        QVERIFY(m0 && magicmask::coverage(*m0) > 0.02);
+        qInfo("coverage after one click: %.4f", magicmask::coverage(*m0));
+        // A second, negative click on the background and a box around the whole bird.
+        mm->clearPrompts();
+        mm->boxButton()->click();
+        QVERIFY(mm->addPrompt(QRectF(0.12, 0.17, 0.80, 0.36)));
+        QTRY_VERIFY_WITH_TIMEOUT(!mm->isRunning(), 120000);
+        QTest::qWait(500);
+        f.window->grab().save(out + QStringLiteral("/2-box.png"));
+        qInfo("coverage after the box: %.4f", magicmask::coverage(*store.get(magic.id, 0)));
+        // Follow forward.
+        mm->forwardButton()->click();
+        QTRY_VERIFY_WITH_TIMEOUT(!mm->isRunning(), 400000);
+        int64_t first = 0, last = 0;
+        QVERIFY(store.range(magic.id, &first, &last));
+        qInfo("followed frames %lld to %lld; status: %s", (long long)first, (long long)last, qPrintable(mm->status()));
+        for (int64_t fr : {int64_t(10), int64_t(25), last}) {
+            f.project.timeline()->setPlayhead(fr);
+            QCoreApplication::processEvents();
+            QTest::qWait(800);
+            f.window->grab().save(out + QStringLiteral("/3-follow-%1.png").arg(fr));
+            if (const auto m = store.get(magic.id, fr))
+                qInfo("frame %lld coverage %.4f", (long long)fr, magicmask::coverage(*m));
+        }
+        QVERIFY(last >= 20);
         magicmask::MagicMaskStore::instance().setRoot(QString());
     }
 };
