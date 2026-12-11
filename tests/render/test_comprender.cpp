@@ -558,7 +558,7 @@ private slots:
         QVERIFY2(near(px(node(bg)->image, 10, 10), 0, 0, 255, 255, 1),
             describe(px(node(bg)->image, 10, 10)));
         QVERIFY2(near(px(node(mediaIn(c))->image, 10, 10), 255, 0, 0, 255, 1),
-            qPrintable(describe(px(node(mediaIn(c))->image, 10, 10)) + QStringLiteral(" backend ")
+            qPrintable(QString::fromLatin1(describe(px(node(mediaIn(c))->image, 10, 10))) + QStringLiteral(" backend ")
                 + m_gpu->backendDescription() + QStringLiteral(" ids ") + QString::number(mediaIn(c))
                 + QLatin1Char('/') + QString::number(bg) + QStringLiteral(" size ")
                 + QString::number(node(mediaIn(c))->image.width())));
