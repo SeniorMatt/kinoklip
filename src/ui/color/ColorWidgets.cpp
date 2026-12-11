@@ -788,11 +788,12 @@ PrimariesPanel::PrimariesPanel(ColorSession* session, QWidget* parent, Kind kind
         f->setToolTip(gk::label(*s.key));
         if (r21) {
             auto* cell = new UnderlinedField(f, s.stops, 46, this);
+            m_cells.append({cell, f, 46});
             row->addWidget(name, 0, Qt::AlignVCenter);
             row->addSpacing(5);
             row->addWidget(cell, 0, Qt::AlignVCenter);
         } else {
-            f->setFixedWidth(std::max(52, f->sizeHint().width()));
+            m_topFields.append({f, s.min, s.max, s.decimals}); // width: applyFit()
             row->addWidget(name);
             row->addSpacing(4);
             row->addWidget(f);
@@ -989,6 +990,7 @@ PrimariesPanel::PrimariesPanel(ColorSession* session, QWidget* parent, Kind kind
                                                                             : QColor(255, 255, 255);
                 const int fw = threeFields ? 46 : 34;
                 auto* cell = new UnderlinedField(f, {{0, bar}, {1, bar}}, fw, box);
+                m_stripCells[size_t(std::find(wheelSet.begin(), wheelSet.end(), w) - wheelSet.begin())].append({cell, f, fw});
                 grid->addWidget(cell);
                 if (threeFields && c == 3)
                     cell->hide();
@@ -996,7 +998,7 @@ PrimariesPanel::PrimariesPanel(ColorSession* session, QWidget* parent, Kind kind
                 QPalette pal = f->palette();
                 pal.setColor(QPalette::Link, channelColour(c)); // ValueField draws its value in Link
                 f->setPalette(pal);
-                f->setMinimumWidth(valueFieldMinWidth(f));
+                m_wheelFields.append(f); // minimum width: applyFit()
                 grid->addWidget(f, 1);
             }
             bindField(f, key);
@@ -1062,6 +1064,7 @@ PrimariesPanel::PrimariesPanel(ColorSession* session, QWidget* parent, Kind kind
         }
         layout->addLayout(bottom);
     }
+    applyFit(0);
 
     if (m_session) {
         connect(m_session, &ColorSession::gradeChanged, this, &PrimariesPanel::refresh);
@@ -1090,40 +1093,178 @@ void PrimariesPanel::placeFields()
     for (QWidget* box : m_fieldRows) {
         if (!box)
             continue;
+        // The wells keep their size while the column has room; narrower columns shrink them.
+        const auto& strip = m_stripCells[size_t(i)];
+        int visible = 0;
+        double natural = 0;
+        for (const Cell& c : strip) {
+            if (c.cell->isHidden())
+                continue;
+            natural += c.natural;
+            ++visible;
+        }
+        if (visible > 0) {
+            const int spacing = i == 3 ? 5 : 4;
+            natural += spacing * (visible - 1);
+            const double scale = std::min(1.0, (colW - 2) / natural);
+            int total = spacing * (visible - 1);
+            for (const Cell& c : strip) {
+                if (c.cell->isHidden())
+                    continue;
+                const int w = std::max(16, int(std::floor(c.natural * scale)));
+                setCellWidth(c, w);
+                total += w;
+            }
+            box->setFixedWidth(total);
+        }
         box->move(int(stack.left() + i * colW + (colW - box->width()) / 2), int(y));
         box->raise();
         ++i;
     }
 }
 
+void PrimariesPanel::applyFit(int level)
+{
+    const bool wasFitting = m_fitting;
+    m_fitting = true;
+    setFont(QFont()); // the inherited font: the starting point of every step
+    if (level >= 2) {
+        QFont f = font();
+        if (f.pointSizeF() > 0) {
+            f.setPointSizeF(std::max(6.0, f.pointSizeF() - 0.75 * (level - 1)));
+            setFont(f);
+        }
+    }
+    const QFontMetrics fm(font());
+    // The widest text of each field plus the field's own padding (ValueField: 6 px a side).
+    constexpr int kPad = 12;
+    for (const TopField& t : std::as_const(m_topFields)) {
+        const int text = std::max(
+            fm.horizontalAdvance(QString::number(t.min, 'f', t.decimals)),
+            fm.horizontalAdvance(QString::number(t.max, 'f', t.decimals)));
+        t.field->setFixedWidth(level == 0 ? std::max(52, text + kPad) : text + kPad);
+    }
+    for (const Cell& c : std::as_const(m_cells)) {
+        // Normal: 46 px. On the ladder: the widest text (-0.000) and a small margin.
+        setCellWidth(c, level == 0 ? c.natural
+                                   : std::min(c.natural, fm.horizontalAdvance(QStringLiteral("-0.000")) + 6));
+    }
+    // Deep in the ladder only a non-negative value is guaranteed to fit.
+    const int wheelField
+        = fm.horizontalAdvance(level >= 6 ? QStringLiteral("0.00") : QStringLiteral("-0.00")) + kPad;
+    for (ValueField* f : std::as_const(m_wheelFields))
+        f->setMinimumWidth(wheelField);
+    if (m_autoButton && !m_panelLayout)
+        m_autoButton->setText(level >= 1 ? tr("A", "short for Auto") : tr("Auto"));
+    chooseLabelNames(level);
+    if (QLayout* l = layout()) {
+        l->invalidate();
+        l->activate();
+    }
+    m_fitLevel = level;
+    m_fitting = wasFitting;
+}
+
+void PrimariesPanel::setCellWidth(const Cell& c, int width)
+{
+    if (c.field->width() == width && c.cell->width() == width)
+        return;
+    c.field->setFixedSize(width, 20);
+    c.cell->setFixedSize(width, 25);
+}
+
+bool PrimariesPanel::fitsWidth() const
+{
+    if (layout() && layout()->minimumSize().width() > width())
+        return false;
+    if (m_panelLayout) {
+        // The wells under the wheels are as wide as their column lets them be: "-0.00" must fit.
+        const QFontMetrics fm(font());
+        const double colW = double(width()) / 4;
+        for (const auto& strip : m_stripCells) {
+            double natural = 0;
+            int shown = 0;
+            for (const Cell& c : strip) {
+                if (c.cell->isHidden())
+                    continue;
+                natural += c.natural + 4;
+                ++shown;
+            }
+            if (!shown)
+                continue;
+            const double scale = std::min(1.0, (colW - 2) / std::max(1.0, natural));
+            if (fm.horizontalAdvance(QStringLiteral("-0.00")) + 4 > strip.last().natural * scale)
+                return false;
+        }
+    }
+    return true;
+}
+
+void PrimariesPanel::fitToWidth()
+{
+    if (m_fitting || !layout())
+        return;
+    m_fitting = true;
+    constexpr int kLastLevel = 10;
+    int level = 0;
+    for (; level <= kLastLevel; ++level) {
+        applyFit(level);
+        if (fitsWidth())
+            break;
+    }
+    m_giveUpWidth = -1;
+    if (level > kLastLevel) {
+        applyFit(kLastLevel); // does not fit even so: take the smallest, and do not try again
+        m_giveUpWidth = width();
+    }
+    m_fitWidth = width();
+    m_fitting = false;
+}
+
 void PrimariesPanel::resizeEvent(QResizeEvent* event)
 {
     QWidget::resizeEvent(event);
+    if (width() != m_fitWidth)
+        fitToWidth();
     if (!m_panelLayout)
         return;
     placeFields();
-    // Full names while the bottom row has room for them, the short ones when it has not.
+}
+
+void PrimariesPanel::chooseLabelNames(int level)
+{
+    if (!m_panelLayout)
+        return;
+    // Bottom row: full names while it has room for them, the short ones when it has not. Top
+    // row: the short names (Mid/Detail -> MD) from the first step of the fit ladder.
     int need = 12 + 24;
-    int fields = 0;
     for (const auto& l : std::as_const(m_labels)) {
-        if (l.bottom) {
+        if (l.bottom)
             need += l.label->fontMetrics().horizontalAdvance(l.full) + 5 + 46 + 6;
-            ++fields;
-        }
     }
     const bool full = width() >= need;
     for (const auto& l : std::as_const(m_labels))
-        l.label->setText(!l.bottom || full ? l.full : l.shortText);
+        l.label->setText(l.bottom ? (full ? l.full : l.shortText) : (level >= 1 ? l.shortText : l.full));
 }
 
 void PrimariesPanel::showEvent(QShowEvent* event)
 {
     QWidget::showEvent(event);
+    fitToWidth();
     placeFields();
 }
 
 bool PrimariesPanel::event(QEvent* event)
 {
+    if (event->type() == QEvent::FontChange && !m_fitting && isVisible())
+        QMetaObject::invokeMethod(this, [this] { fitToWidth(); }, Qt::QueuedConnection);
+    // The style's polish or a text change can move the rows' minimum after the last fit.
+    if (event->type() == QEvent::LayoutRequest && !m_fitting && isVisible()) {
+        QMetaObject::invokeMethod(this, [this] {
+            if (!m_fitting && width() != m_giveUpWidth && !fitsWidth())
+                fitToWidth();
+        }, Qt::QueuedConnection);
+    }
     if (m_panelLayout && event->type() == QEvent::LayoutRequest)
         QMetaObject::invokeMethod(this, [this] { placeFields(); }, Qt::QueuedConnection);
     return QWidget::event(event);

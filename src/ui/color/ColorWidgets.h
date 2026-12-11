@@ -209,6 +209,35 @@ private:
     /// Binds @p field to @p key: drags are one undo step, typed values one each.
     void bindField(ValueField* field, const QString& key);
     void resetWheel(gradekeys::Wheel w);
+    /// Sizes the fields from the real font metrics and, while the rows are wider than the panel,
+    /// takes one step down a ladder (shorter Auto text, then a smaller font) until they fit, so
+    /// text never overlaps on a font with wider glyphs (Windows hinting) or a larger font size.
+    void fitToWidth();
+    void applyFit(int level);
+    void chooseLabelNames(int level);
+    [[nodiscard]] bool fitsWidth() const;
+    struct TopField
+    {
+        ValueField* field;
+        double min, max;
+        int decimals;
+    };
+    QVector<TopField> m_topFields;          ///< classic top row: width from the widest text
+    QVector<ValueField*> m_wheelFields;     ///< classic Y R G B fields under the wheels
+    /// A well of the Resolve look: its widget (well + gradient bar) and the field in it.
+    struct Cell
+    {
+        QWidget* cell;
+        ValueField* field;
+        int natural; ///< width at the normal sizes
+    };
+    QVector<Cell> m_cells;                  ///< the label + well rows above and below the wheels
+    std::array<QVector<Cell>, gradekeys::kWheelCount> m_stripCells; ///< the Y R G B wells under a wheel
+    static void setCellWidth(const Cell& c, int width);
+    int m_fitLevel = 0;
+    int m_fitWidth = -1;
+    int m_giveUpWidth = -1; ///< a width the whole ladder could not fit
+    bool m_fitting = false;
     struct NamedLabel
     {
         QLabel* label;
@@ -229,6 +258,10 @@ private:
     QToolButton* m_barsButton = nullptr;
     QVector<std::pair<QString, ValueField*>> m_fields;
     bool m_refreshing = false;
+
+public:
+    /// The step of the fit ladder in use (0 = the normal sizes); for tests.
+    [[nodiscard]] int fitLevel() const { return m_fitLevel; }
 };
 
 /// The HDR palette: the Black Offset, Global, Shadow, Light, Highlight and Specular wheels (the
