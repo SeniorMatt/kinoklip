@@ -286,7 +286,11 @@ jobs:
           export PATH="$MSYSTEM_PREFIX/bin:/usr/bin:$PATH"
           cd "$KK_BUILD_DIR"
           # what OpenGL the windows platform gets from Mesa here
-          QT_QPA_PLATFORM=windows timeout 120 ./kinoklip.exe --graphics-check 2>&1 | head -40 | cut -c1-200 || true
+          for variant in "QT_OPENGL=desktop" "QT_OPENGL=desktop MESA_GL_VERSION_OVERRIDE=4.5 MESA_GLSL_VERSION_OVERRIDE=450" "QT_OPENGL=desktop MESA_GL_VERSION_OVERRIDE=3.3 MESA_GLSL_VERSION_OVERRIDE=330" "QT_OPENGL=software"; do
+            echo "--- graphics check with $variant"
+            env QT_QPA_PLATFORM=windows $variant QT_LOGGING_RULES="qt.qpa.gl=true;qt.qpa.windows=false" timeout 120 ./kinoklip.exe --graphics-check 2>&1 | grep -a "OpenGL\|context\|Renderer\|renderer\|Verdict\|qt.qpa" | head -12 | cut -c1-220 || true
+          done
+          export QT_OPENGL=desktop
           if [ -n "${{ inputs.focus }}" ]; then echo "${{ inputs.focus }}" | tr ' ' '\n' > "$RUNNER_TEMP/gl-tests.txt"
           else ctest -N -L quick -L gl | sed -n 's/^ *Test *#[0-9]*: //p' > "$RUNNER_TEMP/gl-tests.txt"; fi
           wc -l < "$RUNNER_TEMP/gl-tests.txt"
