@@ -1,4 +1,4 @@
-436 menu entries in 13 menus; 65 panels
+437 menu entries in 13 menus; 65 panels
 
 # Menu and panel reference
 
@@ -370,6 +370,7 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 | Switch to Page > Audio Page (choice) | Shift+7 | Switches to the Audio page. |
 | Switch to Page > Deliver Page (choice) | Shift+8 | Switches to the Deliver page. |
 | Show Panel in Workspace > Media Pool (toggle) |  | Shows or hides the Media Pool panel. |
+| Show Panel in Workspace > Full Height Left Column (toggle) |  | Gives the left column (Media Pool, Effects, Edit Index, Keyframes) the full height of the Edit page, or only the height above the timeline. |
 | Show Panel in Workspace > Effects (toggle) |  | Shows or hides the Effects library panel. |
 | Show Panel in Workspace > Edit Index (toggle) |  | Shows or hides the Edit Index panel. |
 | Show Panel in Workspace > Keyframes (toggle) |  | Shows or hides the Keyframes panel. |
@@ -611,7 +612,7 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 
 # Streamlined menu layout
 
-Preferences > UI Settings > Menu layout offers the menus above (Resolve, the default) or this arrangement (Streamlined): 436 commands in 15 tables (menus, page menus and the last table), no menu longer than 12 entries, grouped by task, with plain names. The commands, their keys and descriptions are the same in both. The page menu (Cut, Nodes or Grade) is shown on its page only; the tables below list all three. Commands that are on no menu are in the last table.
+Preferences > UI Settings > Menu layout offers the menus above (Resolve, the default) or this arrangement (Streamlined): 437 commands in 15 tables (menus, page menus and the last table), no menu longer than 12 entries, grouped by task, with plain names. The commands, their keys and descriptions are the same in both. The page menu (Cut, Nodes or Grade) is shown on its page only; the tables below list all three. Commands that are on no menu are in the last table.
 
 ## Streamlined Kinoklip
 
@@ -695,6 +696,7 @@ Preferences > UI Settings > Menu layout offers the menus above (Resolve, the def
 | Go to Page > Audio (choice) | Shift+7 | Switches to the Audio page. |
 | Go to Page > Deliver (choice) | Shift+8 | Switches to the Deliver page. |
 | Panels > Media Pool (toggle) |  | Shows or hides the Media Pool panel. |
+| Panels > Full Height Left Column (toggle) |  | Gives the left column (Media Pool, Effects, Edit Index, Keyframes) the full height of the Edit page, or only the height above the timeline. |
 | Panels > Effects (toggle) |  | Shows or hides the Effects library panel. |
 | Panels > Inspector (toggle) |  | Shows or hides the Inspector panel. |
 | Panels > Metadata (toggle) |  | Shows or hides the Metadata panel. |
