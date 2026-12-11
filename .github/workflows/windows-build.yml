@@ -1,10 +1,13 @@
 name: Windows build
 
 # Builds Kinoklip for Windows (x86_64) with MSYS2 UCRT64 on GitHub's free runners, optionally runs the
-# tests and packages a portable zip (workflow artifact only: no release yet). Preview, see
-# docs/building-windows.md.
+# tests, packages a portable zip (Kinoklip-windows-x86_64.zip) and an Inno Setup installer
+# (Kinoklip-windows-x86_64-setup.exe), installs it silently and takes screenshots from the installed copy.
+# Preview, see docs/building-windows.md.
 #
 #   gh workflow run windows-build.yml --ref <branch> -f tests=quick
+#   gh workflow run windows-build.yml --ref v1.17.0 -f tests=none -f release=true
+#                                     also upload both files to the GitHub release of that tag (if it exists)
 
 on:
   workflow_dispatch:
@@ -22,6 +25,10 @@ on:
         description: "Only build and run these tests (a space separated list such as 'test_ofx test_session'); no package"
         required: false
         default: ""
+      release:
+        description: "Upload the zip and the installer to the GitHub release of the tag this runs on (if that release exists)"
+        type: boolean
+        default: false
 
   workflow_call:
     inputs:
@@ -31,6 +38,9 @@ on:
       focus:
         type: string
         default: ""
+      release:
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -81,6 +91,29 @@ jobs:
           pkg-config --modversion libavcodec libheif libraw_r || true
           pacman -Ql mingw-w64-ucrt-x86_64-mesa | grep -i "\.dll$" || true
 
+      - name: ONNX Runtime and the emoji font
+        run: |
+          # ONNX Runtime (Background Removal): Microsoft's release (MIT, CPU), the same pinned 1.22.0 NuGet package
+          # the Linux workflow uses (the GitHub release files went away with the microsoft/onnxruntime repository).
+          ORT=1.22.0
+          ORT_SHA256=d571e63a2329baacb713f441e65ad75284de354db6e1ac435fe4bebbb417986a
+          mkdir -p "$GITHUB_WORKSPACE/ort-dl" && cd "$GITHUB_WORKSPACE/ort-dl"
+          curl -fsSL --retry 3 -o ort.nupkg "https://api.nuget.org/v3-flatcontainer/microsoft.ml.onnxruntime/$ORT/microsoft.ml.onnxruntime.$ORT.nupkg"
+          echo "$ORT_SHA256  ort.nupkg" | sha256sum -c -
+          unzip -q ort.nupkg -d x
+          mkdir -p ../ort/include ../ort/dll
+          cp x/build/native/include/*.h ../ort/include/
+          cp x/runtimes/win-x64/native/*.dll ../ort/dll/
+          cp x/LICENSE x/ThirdPartyNotices.txt ../ort/dll/
+          ls -l ../ort/dll
+          echo "KK_ORT_DIR=$(cygpath -m "$GITHUB_WORKSPACE/ort/dll")" >> "$GITHUB_ENV"
+          echo "KK_ORT_INCLUDE=$(cygpath -m "$GITHUB_WORKSPACE/ort/include")" >> "$GITHUB_ENV"
+          # Noto Color Emoji (SIL OFL 1.1) for titles and captions
+          if curl -fsSL --retry 3 -o "$GITHUB_WORKSPACE/NotoColorEmoji.ttf" https://github.com/googlefonts/noto-emoji/raw/main/fonts/NotoColorEmoji.ttf; then
+            echo "KK_EMOJI_FONT=$(cygpath -m "$GITHUB_WORKSPACE/NotoColorEmoji.ttf")" >> "$GITHUB_ENV"
+            ls -l "$GITHUB_WORKSPACE/NotoColorEmoji.ttf"
+          fi
+
       - name: Commit
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
@@ -96,7 +129,8 @@ jobs:
       - name: Configure
         run: |
           cmake -S . -B "$KK_BUILD_DIR" -G Ninja -DCMAKE_BUILD_TYPE=Release \
-            -DKK_USE_KF6=OFF -DKK_WITH_ONNXRUNTIME=OFF -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
+            -DKK_USE_KF6=OFF \
+            -DKK_ORT_INCLUDE="$KK_ORT_INCLUDE" -DKK_ORT_LIBRARY="$KK_ORT_DIR/onnxruntime.dll" -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
 
       - name: Build
         run: |
@@ -118,6 +152,19 @@ jobs:
       - name: Package
         if: ${{ !cancelled() && inputs.focus == '' }}
         run: scripts/package_windows.sh "$GITHUB_WORKSPACE/$KK_BUILD_DIR" "$GITHUB_WORKSPACE/dist/windows"
+
+      - name: Installer (Inno Setup)
+        if: ${{ !cancelled() && inputs.focus == '' }}
+        shell: pwsh
+        run: |
+          $ver = (Select-String -Path CMakeLists.txt -Pattern 'project\(\$\{APP_NAME\} VERSION ([0-9.]+)').Matches[0].Groups[1].Value
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress; }
+          $src = (Resolve-Path "dist\windows\Kinoklip-windows-x86_64").Path
+          $out = (Resolve-Path "dist\windows").Path
+          & $iscc "/DAppVersion=$ver" "/DSourceDir=$src" "/DOutputDir=$out" packaging\windows\kinoklip.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed: $LASTEXITCODE" }
+          Get-Item "dist\windows\Kinoklip-windows-x86_64-setup.exe" | Select-Object Name, Length
 
       - name: Import check of the package
         if: ${{ !cancelled() && inputs.focus == '' }}
@@ -146,8 +193,62 @@ jobs:
         shell: pwsh
         run: |
           $exe = "dist\windows\Kinoklip-windows-x86_64\bin\kinoklip.exe"
-          & $exe --version | Tee-Object -FilePath dist\windows\version.txt
-          if ($LASTEXITCODE -ne 0) { throw "kinoklip --version failed: $LASTEXITCODE" }
+          # a GUI program: piping waits for it and collects what it prints
+          $text = & $exe --version | Out-String
+          $text | Tee-Object -FilePath dist\windows\version.txt
+          if ($LASTEXITCODE -ne 0 -or $text.Trim() -eq "") { throw "kinoklip --version failed: $LASTEXITCODE '$text'" }
+          & $exe --help | Select-Object -First 3
+
+      - name: Install silently, kinoklip --version from the installed copy
+        if: ${{ !cancelled() && inputs.focus == '' }}
+        shell: pwsh
+        run: |
+          $setup = (Resolve-Path "dist\windows\Kinoklip-windows-x86_64-setup.exe").Path
+          $p = Start-Process -FilePath $setup -ArgumentList "/VERYSILENT","/CURRENTUSER","/SUPPRESSMSGBOXES","/NORESTART","/NOICONS","/LOG=$env:RUNNER_TEMP\setup.log" -Wait -PassThru
+          "setup exit code $($p.ExitCode)"
+          if ($p.ExitCode -ne 0) { Get-Content "$env:RUNNER_TEMP\setup.log" -Tail 30; throw "installer failed" }
+          $dir = "$env:LOCALAPPDATA\Programs\Kinoklip"
+          Get-ChildItem $dir | Select-Object -First 12 Name
+          $text = & "$dir\bin\kinoklip.exe" --version | Out-String
+          $text
+          if ($LASTEXITCODE -ne 0 -or $text.Trim() -eq "") { throw "installed kinoklip --version failed" }
+          # the Start menu entry and the file association
+          Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Kinoklip.lnk"
+          Get-ItemProperty "HKCU:\Software\Classes\.kkproj" | Select-Object -ExpandProperty "(default)"
+          # Secure downloads (the AI model): the TLS plug-in of the installed copy
+          & "$dir\bin\kinoklip.exe" --check-tls | Out-String
+
+      - name: Screenshots of the installed copy (Edit and Color pages, llvmpipe)
+        if: ${{ !cancelled() && inputs.focus == '' }}
+        continue-on-error: true
+        env:
+          QT_QPA_PLATFORM: windows
+          GALLIUM_DRIVER: llvmpipe
+          MESA_GL_VERSION_OVERRIDE: "3.3"
+          MESA_GLSL_VERSION_OVERRIDE: "330"
+          KK_SCREENSHOT_SIZE: 1600x900
+        run: |
+          bin="$(cygpath -u "$LOCALAPPDATA")/Programs/Kinoklip/bin"
+          ls "$bin/libheif" "$bin/imageformats" "$bin/tls" "$bin/multimedia" 2>&1 | head -40
+          # Mesa's software OpenGL next to the program (the runner has no GPU); removed again before the uninstall
+          cp "$MSYSTEM_PREFIX/bin/opengl32.dll" "$MSYSTEM_PREFIX/bin/libgallium_wgl.dll" "$bin/" || true
+          mkdir -p "$GITHUB_WORKSPACE/dist/windows"
+          for page in edit color; do
+            "$bin/kinoklip.exe" --screenshot $page "$GITHUB_WORKSPACE/dist/windows/smoke-$page.png" 2>&1 | head -20
+            ls -l "$GITHUB_WORKSPACE/dist/windows/smoke-$page.png"
+          done
+          rm -f "$bin/opengl32.dll" "$bin/libgallium_wgl.dll"
+
+      - name: Uninstall
+        if: ${{ !cancelled() && inputs.focus == '' }}
+        shell: pwsh
+        run: |
+          $dir = "$env:LOCALAPPDATA\Programs\Kinoklip"
+          $p = Start-Process -FilePath "$dir\unins000.exe" -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART" -Wait -PassThru
+          "uninstall exit code $($p.ExitCode)"
+          Start-Sleep -Seconds 3
+          if (Test-Path "$dir\bin\kinoklip.exe") { throw "kinoklip.exe is still there after the uninstall" }
+          "uninstalled"
 
       - name: Tests
         if: ${{ !cancelled() && inputs.tests != 'none' }}
@@ -158,6 +259,7 @@ jobs:
           scripts/make_test_media.sh || true
           # software OpenGL 3.3 (Mesa llvmpipe) next to the test programs: the runner has no GPU
           for f in opengl32.dll libgallium_wgl.dll; do [ -f "$MSYSTEM_PREFIX/bin/$f" ] && cp "$MSYSTEM_PREFIX/bin/$f" "$KK_BUILD_DIR/" || true; done
+          cp "$KK_ORT_DIR"/*.dll "$KK_BUILD_DIR/"
           export GALLIUM_DRIVER=llvmpipe MESA_GL_VERSION_OVERRIDE=3.3 MESA_GLSL_VERSION_OVERRIDE=330
           # msys2's bash and tools first: the Windows folder has a WSL "bash.exe" that tests would find
           export PATH="/usr/bin:$PATH"
@@ -172,6 +274,33 @@ jobs:
             done
           fi
 
+      - name: OpenGL tests on the Windows platform (Mesa llvmpipe)
+        # the tests that use the compositor or an OpenGL context (ctest label gl), again with
+        # QT_QPA_PLATFORM=windows (a real window system) instead of offscreen, on Mesa's software OpenGL
+        if: ${{ !cancelled() && inputs.tests != 'none' && inputs.focus == '' }}
+        env:
+          GALLIUM_DRIVER: llvmpipe
+          MESA_GL_VERSION_OVERRIDE: "3.3"
+          MESA_GLSL_VERSION_OVERRIDE: "330"
+        run: |
+          export PATH="/usr/bin:$PATH"
+          cd "$KK_BUILD_DIR"
+          ctest -N -L quick -L gl | sed -n 's/^ *Test *#[0-9]*: //p' > "$RUNNER_TEMP/gl-tests.txt"
+          wc -l < "$RUNNER_TEMP/gl-tests.txt"
+          run_one() {
+            t=$1
+            if QT_QPA_PLATFORM=windows KK_RESOLVE_LOOK=1 timeout 300 "./$t.exe" > "$RUNNER_TEMP/gl-$t.out" 2>&1; then echo "ok   $t"
+            else echo "FAIL $t"; fi
+          }
+          export -f run_one
+          export RUNNER_TEMP
+          xargs -a "$RUNNER_TEMP/gl-tests.txt" -P 2 -I{} bash -c 'run_one {}' | sort | tee "$RUNNER_TEMP/gl-result.txt"
+          grep -c '^FAIL' "$RUNNER_TEMP/gl-result.txt" || true
+          for t in $(sed -n 's/^FAIL *//p' "$RUNNER_TEMP/gl-result.txt" | head -12); do
+            echo "=== $t"; tr -d '\000' < "$RUNNER_TEMP/gl-$t.out" | grep -a "FAIL\|QFATAL\|Loc:" | head -6
+          done
+          if grep -q '^FAIL' "$RUNNER_TEMP/gl-result.txt"; then echo "TESTS_FAILED=1" >> "$GITHUB_ENV"; fi
+
       - name: Plug-in probe diagnostics
         if: ${{ !cancelled() && inputs.focus != '' }}
         continue-on-error: true
@@ -180,23 +309,6 @@ jobs:
           ls -R ofx-test | head -20
           objdump -p ofx-test/KkTest.ofx.bundle/Contents/Win64/KkTest.ofx | grep -i "ofx\|kkTest" | head -12
           ./kinoklip-ofx-probe ofx-test/KkTest.ofx.bundle "$RUNNER_TEMP/p.json"; echo "probe exit $?"; head -c 600 "$RUNNER_TEMP/p.json"
-
-      - name: Screenshot of the Edit page (llvmpipe)
-        if: ${{ !cancelled() && inputs.focus == '' }}
-        continue-on-error: true
-        env:
-          QT_QPA_PLATFORM: windows
-          GALLIUM_DRIVER: llvmpipe
-          MESA_GL_VERSION_OVERRIDE: "3.3"
-          MESA_GLSL_VERSION_OVERRIDE: "330"
-          KK_SCREENSHOT_SIZE: 1600x900
-        run: |
-          bin="$GITHUB_WORKSPACE/dist/windows/Kinoklip-windows-x86_64/bin"
-          # Mesa's software OpenGL next to the program (the runner has no GPU); not part of the package
-          cp "$MSYSTEM_PREFIX/bin/opengl32.dll" "$MSYSTEM_PREFIX/bin/libgallium_wgl.dll" "$bin/" || true
-          "$bin/kinoklip.exe" --screenshot edit "$GITHUB_WORKSPACE/dist/windows/smoke-edit.png"
-          ls -l "$GITHUB_WORKSPACE/dist/windows/smoke-edit.png"
-          rm -f "$bin/opengl32.dll" "$bin/libgallium_wgl.dll"
 
       - uses: actions/upload-artifact@v4
         if: ${{ always() }}
@@ -209,9 +321,18 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: ${{ always() }}
         with:
+          name: Kinoklip-windows-x86_64-setup
+          path: dist/windows/Kinoklip-windows-x86_64-setup.exe
+          if-no-files-found: warn
+          retention-days: 14
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
           name: Kinoklip-windows-smoke
           path: |
             dist/windows/smoke-edit.png
+            dist/windows/smoke-color.png
             dist/windows/version.txt
           if-no-files-found: warn
           retention-days: 14
@@ -221,3 +342,31 @@ jobs:
         run: |
           echo "some tests failed"
           exit 1
+
+  upload:
+    # release=true on a tag: both files go to the GitHub release of that tag, if it exists (nothing is created here)
+    if: ${{ inputs.release && github.ref_type == 'tag' }}
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Kinoklip-windows-x86_64
+          path: out
+      - uses: actions/download-artifact@v4
+        with:
+          name: Kinoklip-windows-x86_64-setup
+          path: out
+      - name: Upload to the release
+        run: |
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            echo "::notice::no GitHub release for $TAG yet: the files stay workflow artifacts"
+            exit 0
+          fi
+          gh release upload "$TAG" --clobber out/Kinoklip-windows-x86_64.zip out/Kinoklip-windows-x86_64-setup.exe

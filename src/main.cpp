@@ -59,6 +59,7 @@
 #include <QProcess>
 #include <QStandardPaths>
 #include <QSettings>
+#include "platform/WindowsStartup.h"
 #include <QSslSocket>
 #include <QSurfaceFormat>
 #include <QTemporaryDir>
@@ -345,6 +346,9 @@ bool wantsCommandLine(int argc, char** argv, QStringList* arguments)
 
 int main(int argc, char** argv)
 {
+    kk::winstartup::attachParentConsole(); // Windows: a GUI program that still prints in a terminal
+    kk::winstartup::useIniSettings(); // Windows: %APPDATA%\kinoklip\Kinoklip.ini, not the registry
+    kk::winstartup::setLibheifPluginPath();
     // First of all: keep this session's messages for Help > Export Log File (in memory only;
     // stderr is unchanged because the previous handler still gets every message).
     kk::sessionlog::installMessageHandler();

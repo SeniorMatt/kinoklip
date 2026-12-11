@@ -98,6 +98,7 @@
 #include <QPixmap>
 #include <QPushButton>
 #include <QScreen>
+#include <QCoreApplication>
 #include <QTabWidget>
 #include <QTimer>
 #include <QToolButton>
@@ -510,6 +511,19 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
         size = QSize(wh[0].toInt(), wh[1].toInt());
     window.resize(size);
     window.show();
+#ifdef Q_OS_WIN
+    // Windows keeps a top-level window within the screen: on a smaller (CI) screen the window opens smaller
+    // than KK_SCREENSHOT_SIZE. The widget tree is then laid out without a native window of its own.
+    QCoreApplication::processEvents();
+    if (window.size() != size) {
+        std::fprintf(stderr, "screenshot: the window opened at %dx%d, not %dx%d: drawing it off screen\n",
+            window.width(), window.height(), size.width(), size.height());
+        window.hide();
+        window.setAttribute(Qt::WA_DontShowOnScreen, true);
+        window.resize(size);
+        window.show();
+    }
+#endif
 
     AppContext& ctx = window.context();
     int delayMs = kSettleDelayMs;

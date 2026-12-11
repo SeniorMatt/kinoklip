@@ -43,11 +43,30 @@ if [ -d "$PREFIX/lib/libheif" ]; then
     cp -r "$PREFIX/lib/libheif/." "$DIR/bin/libheif/"
 fi
 
+# ONNX Runtime (Background Removal): Microsoft's DLLs (MIT) from KK_ORT_DIR, laid out by the workflow
+if [ -n "${KK_ORT_DIR:-}" ] && [ -d "$KK_ORT_DIR" ]; then
+    cp "$KK_ORT_DIR"/*.dll "$DIR/bin/"
+    cp "$KK_ORT_DIR/LICENSE" "$DIR/licence-onnxruntime.txt" 2>/dev/null || true
+    cp "$KK_ORT_DIR/ThirdPartyNotices.txt" "$DIR/third-party-onnxruntime.txt" 2>/dev/null || true
+else
+    log "no KK_ORT_DIR: Background Removal reports itself unavailable"
+fi
+
 # Every MSYS2 DLL the programs and the plugins need, then a check with a clean PATH
 python3 "$ROOT/scripts/windows_collect_dlls.py" "$DIR/bin" "$PREFIX" || COLLECT_FAILED=1
 
 # Software OpenGL (Mesa llvmpipe) as a fallback for PCs without a usable GL driver is NOT bundled: Windows
 # drivers provide opengl32.dll. (The CI runner copies it next to its test programs only.)
+
+# Colour emoji for titles and captions (Noto Color Emoji, SIL OFL 1.1): KK_EMOJI_FONT, else a font package
+mkdir -p "$DIR/share/kinoklip/fonts"
+EMOJI=${KK_EMOJI_FONT:-}
+[ -n "$EMOJI" ] || EMOJI=$(find "$PREFIX/share/fonts" -iname 'NotoColorEmoji*.ttf' 2>/dev/null | head -n1)
+if [ -n "$EMOJI" ] && [ -f "$EMOJI" ]; then
+    cp "$EMOJI" "$DIR/share/kinoklip/fonts/NotoColorEmoji.ttf"
+else
+    log "WARNING: no Noto Color Emoji font (Windows' Segoe UI Emoji is used)"
+fi
 
 # Kinoklip's own data
 mkdir -p "$DIR/share/kinoklip/plugins"
@@ -64,6 +83,9 @@ if [ -n "${KK_DEV_BUILD:-}" ]; then
     mkdir -p "$DIR/share/kinoklip"
     echo "$KK_DEV_BUILD" > "$DIR/share/kinoklip/dev-build"
 fi
+
+# Everything the installer (packaging/windows/kinoklip.iss) adds besides the package
+cp "$ROOT/packaging/windows/kinoklip.ico" "$OUT/"
 
 du -sh "$DIR"
 (cd "$OUT" && 7z a -tzip -mx=5 "$NAME.zip" "$NAME" >/dev/null 2>&1 || zip -qr "$NAME.zip" "$NAME")

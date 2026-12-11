@@ -297,10 +297,24 @@ if(TARGET Qt6::lupdate AND Python3_Interpreter_FOUND)
 endif()
 
 # ---- Application ----
-add_executable(${APP_ID} src/main.cpp)
+set(KK_APP_SOURCES src/main.cpp)
+if(WIN32)
+  # Icon and version information of kinoklip.exe (resources/icons/app -> packaging/windows/kinoklip.ico).
+  # RC is enabled here, after the project() call, so Linux configures do not need a resource compiler.
+  enable_language(RC)
+  string(REPLACE "." "," KK_RC_VERSION "${PROJECT_VERSION}.0")
+  set(KK_RC_VERSION_STRING "${PROJECT_VERSION}")
+  configure_file(${CMAKE_SOURCE_DIR}/packaging/windows/kinoklip.rc.in ${CMAKE_BINARY_DIR}/kinoklip.rc @ONLY)
+  list(APPEND KK_APP_SOURCES ${CMAKE_BINARY_DIR}/kinoklip.rc)
+endif()
+add_executable(${APP_ID} ${KK_APP_SOURCES})
 target_link_libraries(${APP_ID} PRIVATE kinoklip_core)
-# Windows: a console program for now, so `kinoklip --version`, `kinoklip mcp` and the command line work
-# (phase 2: a GUI subsystem build that attaches to the parent console).
+# Windows: a GUI-subsystem program (no console window from the Start menu); main() attaches to the parent
+# console when started from a terminal, so `kinoklip --version`, `kinoklip mcp` and the command line work
+# (src/platform/WindowsStartup.cpp).
+if(WIN32)
+  set_target_properties(${APP_ID} PROPERTIES WIN32_EXECUTABLE ON)
+endif()
 set_target_properties(${APP_ID} PROPERTIES MACOSX_BUNDLE ON)
 install(TARGETS ${APP_ID} RUNTIME DESTINATION bin BUNDLE DESTINATION .)
 # Example plugins and the plugin manifest schema (docs/plugins); bundled plugins go to
@@ -326,6 +340,16 @@ foreach(test_src ${KK_TESTS})
     set(KK_TEST_LAUNCH ${CMAKE_SOURCE_DIR}/scripts/lsan_run.sh ${test_name})
   endif()
   add_executable(${test_name} ${test_src})
+  # Tests that use the compositor / an OpenGL context: label "gl" (Windows CI runs them again on the real
+  # "windows" platform with Mesa's software OpenGL, see .github/workflows/windows-build.yml)
+  file(READ ${test_src} KK_TEST_TEXT)
+  if(KK_TEST_TEXT MATCHES "Compositor|QOpenGL|GlContext")
+    list(APPEND KK_GL_TESTS ${test_name})
+  endif()
+  if(WIN32)
+    # QSettings as an ini file in %APPDATA% like the program (the tests clear their own organisation's file)
+    target_sources(${test_name} PRIVATE ${CMAKE_SOURCE_DIR}/tests/tools/win_ini_settings.cpp)
+  endif()
   target_link_libraries(${test_name} PRIVATE kinoklip_core Qt6::Test)
   target_compile_definitions(${test_name} PRIVATE KK_TEST_DATA_DIR="${CMAKE_SOURCE_DIR}/tests/data")
   if(test_name MATCHES "^test_(filedialogs|rendernotify|openurl)$" AND KK_DBUS_RUN_SESSION)
@@ -528,6 +552,9 @@ foreach(t ${KK_ALL_TESTS})
   endif()
   if(t STREQUAL "test_memorysoak")
     set(KK_GROUP "${KK_GROUP};soak")
+  endif()
+  if(t IN_LIST KK_GL_TESTS)
+    set(KK_GROUP "${KK_GROUP};gl")
   endif()
   set_tests_properties(${t} PROPERTIES LABELS "${KK_GROUP}")
 endforeach()

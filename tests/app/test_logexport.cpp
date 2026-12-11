@@ -96,6 +96,7 @@ private slots:
     void homeFolderIsShortened()
     {
         qputenv("HOME", "/home/anna");
+        qputenv("USERPROFILE", "/home/anna"); // Windows: QDir::homePath() reads this
         qputenv("USER", "anna");
         QCOMPARE(
             logexport::shorten(QStringLiteral("seek failed in /home/anna/Videos/a b.mp4 at 3")),
@@ -115,6 +116,7 @@ private slots:
     void fileHasTheSectionsTheDialogNames()
     {
         qputenv("HOME", "/home/anna");
+        qputenv("USERPROFILE", "/home/anna"); // Windows: QDir::homePath() reads this
         qputenv("USER", "anna");
         logexport::Session session;
         session.elapsedMilliseconds = 3'725'000;
