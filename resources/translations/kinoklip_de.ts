@@ -12841,6 +12841,86 @@ Danke fürs Zuschauen</translation>
         <source>Reset Tracker</source>
         <translation>Tracker zurücksetzen</translation>
     </message>
+    <message>
+        <source>Pre-process</source>
+        <translation>Vorverarbeitung</translation>
+    </message>
+    <message>
+        <source>Channel, Normalize, levels, black and white, invert and blur of the picture the tracker matches on</source>
+        <translation>Kanal, Normalisieren, Pegel, Schwarzweiß, Invertieren und Weichzeichnen des Bildes, auf dem das Tracking abgleicht</translation>
+    </message>
+    <message>
+        <source>Channel</source>
+        <translation>Kanal</translation>
+    </message>
+    <message>
+        <source>Luma</source>
+        <translation>Luma</translation>
+    </message>
+    <message>
+        <source>Red</source>
+        <translation>Rot</translation>
+    </message>
+    <message>
+        <source>Green</source>
+        <translation>Grün</translation>
+    </message>
+    <message>
+        <source>Blue</source>
+        <translation>Blau</translation>
+    </message>
+    <message>
+        <source>Normalize</source>
+        <translation>Normalisieren</translation>
+    </message>
+    <message>
+        <source>Subtracts the local brightness and divides by the local contrast, so lighting changes do not pull the track</source>
+        <translation>Zieht die lokale Helligkeit ab und teilt durch den lokalen Kontrast, damit Lichtwechsel das Tracking nicht ablenken</translation>
+    </message>
+    <message>
+        <source>Black Point</source>
+        <translation>Schwarzpunkt</translation>
+    </message>
+    <message>
+        <source>This value becomes black</source>
+        <translation>Dieser Wert wird schwarz</translation>
+    </message>
+    <message>
+        <source>White Point</source>
+        <translation>Weißpunkt</translation>
+    </message>
+    <message>
+        <source>This value becomes white</source>
+        <translation>Dieser Wert wird weiß</translation>
+    </message>
+    <message>
+        <source>Gamma</source>
+        <translation>Gamma</translation>
+    </message>
+    <message>
+        <source>Above 1 brightens the mid tones</source>
+        <translation>Über 1 werden die Mitteltöne heller</translation>
+    </message>
+    <message>
+        <source>Black and White</source>
+        <translation>Schwarzweiß</translation>
+    </message>
+    <message>
+        <source>Values at or above this are white</source>
+        <translation>Werte ab hier sind weiß</translation>
+    </message>
+    <message>
+        <source>Invert</source>
+        <translation>Invertieren</translation>
+    </message>
+    <message>
+        <source>Blur</source>
+        <translation>Weichzeichnen</translation>
+    </message>
+    <message>
+        <source>Gaussian blur in pixels, to calm noise</source>
+        <translation>Gaußscher Weichzeichner in Pixeln, um Rauschen zu beruhigen</translation>
+    </message>
 </context>
 <context>
     <name>kk::ColorViewerOverlay</name>
@@ -13817,6 +13897,14 @@ Danke fürs Zuschauen</translation>
     <message>
         <source>Onion: %1</source>
         <translation>Onion: %1</translation>
+    </message>
+    <message>
+        <source>Pre-processed</source>
+        <translation>Vorverarbeitet</translation>
+    </message>
+    <message>
+        <source>Show the picture as the Tracker sees it (its Pre-process settings); the output is not changed</source>
+        <translation>Das Bild so zeigen, wie der Tracker es sieht (seine Vorverarbeitung); die Ausgabe bleibt unverändert</translation>
     </message>
 </context>
 <context>
@@ -30103,6 +30191,46 @@ Dateien mit %1 importieren oder hier ablegen.</translation>
     <message>
         <source>Controls</source>
         <translation>Steuerung</translation>
+    </message>
+    <message>
+        <source>Pre-process</source>
+        <translation>Vorverarbeitung</translation>
+    </message>
+    <message>
+        <source>Black Point</source>
+        <translation>Schwarzpunkt</translation>
+    </message>
+    <message>
+        <source>White Point</source>
+        <translation>Weißpunkt</translation>
+    </message>
+    <message>
+        <source>Normalize</source>
+        <translation>Normalisieren</translation>
+    </message>
+    <message>
+        <source>Black and White</source>
+        <translation>Schwarzweiß</translation>
+    </message>
+    <message>
+        <source>Show Pre-processed</source>
+        <translation>Vorverarbeitetes anzeigen</translation>
+    </message>
+    <message>
+        <source>Match on a black and white picture: values at or above Threshold are white</source>
+        <translation>Auf einem Schwarzweißbild abgleichen: Werte ab dem Schwellenwert werden weiß</translation>
+    </message>
+    <message>
+        <source>Subtracts the local brightness and divides by the local contrast, so lighting changes and shadows do not pull the track</source>
+        <translation>Zieht die lokale Helligkeit ab und teilt durch den lokalen Kontrast, damit Lichtwechsel und Schatten das Tracking nicht ablenken</translation>
+    </message>
+    <message>
+        <source>The colour channel the tracker matches on</source>
+        <translation>Der Farbkanal, auf dem das Tracking abgleicht</translation>
+    </message>
+    <message>
+        <source>The viewer shows the picture the tracker sees; the output is unchanged</source>
+        <translation>Der Viewer zeigt das Bild, das der Tracker sieht; die Ausgabe bleibt unverändert</translation>
     </message>
 </context>
 <context>

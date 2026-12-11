@@ -10,6 +10,7 @@ Pure maths for the Compositing page's Tracker node; no widgets, no threads, no p
   position on bicubic samples for sub-pixel accuracy. Invariant to brightness and contrast
   changes. The pattern is kept from the start frame and re-taken from the current frame when the
   match gets weak (`refreshBelow`); a match below `minCorrelation` is a loss.
+- **Preprocess** (spec 269): what the trackers see: channel, blur, Normalize (local contrast normalisation), levels, threshold, invert; defaults leave the grey picture as it was. `TrackJob::preprocess` feeds it to every tracker job.
 - **GrayImage** / `grayFromImage()`: the grey picture it works on.
 - **PatchMatch.h**: the matching steps of the PointTracker (exhaustive correlation search,
   Gauss-Newton refinement) shared with the PlanarTracker.

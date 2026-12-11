@@ -362,6 +362,18 @@ inline QString patternKey(int n, bool y)
         return y ? QStringLiteral("centerY") : QStringLiteral("centerX");
     return QStringLiteral("pattern%1%2").arg(n).arg(y ? QLatin1Char('Y') : QLatin1Char('X'));
 }
+// Tracker / Planar Tracker "Pre-process" section (spec 269): what the matcher sees. All static;
+// the defaults leave the picture alone.
+inline const QString PpChannel = QStringLiteral("ppChannel"); ///< choice: luma / red / green / blue
+inline const QString PpNormalize = QStringLiteral("ppNormalize"); ///< bool: local contrast normalisation
+inline const QString PpBlack = QStringLiteral("ppBlack"); ///< levels: black point 0 .. 1
+inline const QString PpWhite = QStringLiteral("ppWhite"); ///< levels: white point 0 .. 1
+inline const QString PpGamma = QStringLiteral("ppGamma"); ///< levels: gamma
+inline const QString PpThreshold = QStringLiteral("ppThreshold"); ///< bool: black and white
+inline const QString PpThresholdLevel = QStringLiteral("ppThresholdLevel"); ///< 0 .. 1
+inline const QString PpInvert = QStringLiteral("ppInvert"); ///< bool
+inline const QString PpBlur = QStringLiteral("ppBlur"); ///< px: Gaussian sigma
+inline const QString PpShow = QStringLiteral("ppShow"); ///< bool: the viewer shows the pre-processed picture
 // Planar Tracker: the region's corners, normalised like CenterX / CenterY (y from the bottom),
 // keyframed by the tracking. Also uses PatternSize, SearchSize, TrackMode and RefFrame.
 inline constexpr int kPlanarCorners = 4;

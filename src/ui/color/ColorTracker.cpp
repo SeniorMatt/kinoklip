@@ -21,6 +21,7 @@
 #include <QLabel>
 #include <QPainter>
 #include <QProgressBar>
+#include <QSettings>
 #include <QStackedWidget>
 #include <QToolButton>
 #include <QVBoxLayout>
@@ -173,6 +174,109 @@ ColorTrackerPanel::ColorTrackerPanel(
         tr("Width and height follow the subject on their own (track again after switching on)"));
     boxes->addStretch(1);
     wl->addLayout(boxes);
+
+    // Pre-process (spec 269): what the matcher sees. Hidden until opened; saved per user.
+    m_preToggle = toolButton(tr("Pre-process"), window, true);
+    m_preToggle->setObjectName(QStringLiteral("TrackerPreprocessToggle"));
+    m_preToggle->setToolTip(tr("Channel, Normalize, levels, black and white, invert and blur of "
+                               "the picture the tracker matches on"));
+    wl->addWidget(m_preToggle, 0, Qt::AlignLeft);
+    m_preBox = new QWidget(window);
+    m_preBox->setObjectName(QStringLiteral("TrackerPreprocess"));
+    auto* pg = new QGridLayout(m_preBox);
+    pg->setContentsMargins(0, 0, 0, 0);
+    pg->setHorizontalSpacing(8);
+    pg->setVerticalSpacing(3);
+    auto field = [&](const QString& name, double lo, double hi, double step, int decimals,
+                     const QString& tip) {
+        auto* f = new ValueField(m_preBox);
+        f->setObjectName(name);
+        f->setRange(lo, hi);
+        f->setStep(step);
+        f->setDecimals(decimals);
+        f->setToolTip(tip);
+        return f;
+    };
+    pg->addWidget(new QLabel(tr("Channel"), m_preBox), 0, 0);
+    m_preChannel = new QComboBox(m_preBox);
+    m_preChannel->setObjectName(QStringLiteral("TrackerPreChannel"));
+    for (const auto& c : {std::pair{tr("Luma"), tracking::TrackChannel::Luma},
+             std::pair{tr("Red"), tracking::TrackChannel::Red},
+             std::pair{tr("Green"), tracking::TrackChannel::Green},
+             std::pair{tr("Blue"), tracking::TrackChannel::Blue}})
+        m_preChannel->addItem(c.first, int(c.second));
+    pg->addWidget(m_preChannel, 0, 1);
+    m_preNormalize = new QCheckBox(tr("Normalize"), m_preBox);
+    m_preNormalize->setObjectName(QStringLiteral("TrackerPreNormalize"));
+    m_preNormalize->setToolTip(tr("Subtracts the local brightness and divides by the local "
+                                  "contrast, so lighting changes do not pull the track"));
+    pg->addWidget(m_preNormalize, 0, 2);
+    pg->addWidget(new QLabel(tr("Black Point"), m_preBox), 1, 0);
+    m_preBlack = field(QStringLiteral("TrackerPreBlack"), 0, 1, 0.005, 3, tr("This value becomes black"));
+    pg->addWidget(m_preBlack, 1, 1);
+    pg->addWidget(new QLabel(tr("White Point"), m_preBox), 2, 0);
+    m_preWhite = field(QStringLiteral("TrackerPreWhite"), 0, 1, 0.005, 3, tr("This value becomes white"));
+    pg->addWidget(m_preWhite, 2, 1);
+    pg->addWidget(new QLabel(tr("Gamma"), m_preBox), 3, 0);
+    m_preGamma = field(QStringLiteral("TrackerPreGamma"), 0.1, 5, 0.01, 2, tr("Above 1 brightens the mid tones"));
+    pg->addWidget(m_preGamma, 3, 1);
+    m_preThreshold = new QCheckBox(tr("Black and White"), m_preBox);
+    m_preThreshold->setObjectName(QStringLiteral("TrackerPreThreshold"));
+    pg->addWidget(m_preThreshold, 4, 0);
+    m_preLevel = field(QStringLiteral("TrackerPreLevel"), 0, 1, 0.005, 3, tr("Values at or above this are white"));
+    pg->addWidget(m_preLevel, 4, 1);
+    m_preInvert = new QCheckBox(tr("Invert"), m_preBox);
+    m_preInvert->setObjectName(QStringLiteral("TrackerPreInvert"));
+    pg->addWidget(m_preInvert, 4, 2);
+    pg->addWidget(new QLabel(tr("Blur"), m_preBox), 5, 0);
+    m_preBlur = field(QStringLiteral("TrackerPreBlur"), 0, 20, 0.1, 1, tr("Gaussian blur in pixels, to calm noise"));
+    pg->addWidget(m_preBlur, 5, 1);
+    pg->setColumnStretch(3, 1);
+    wl->addWidget(m_preBox);
+    m_preBox->setVisible(false);
+    connect(m_preToggle, &QToolButton::toggled, m_preBox, &QWidget::setVisible);
+    {
+        const QSettings st;
+        tracking::Preprocess saved;
+        saved.channel = tracking::channelFromId(st.value(QStringLiteral("tracker/pre/channel")).toString());
+        saved.normalize = st.value(QStringLiteral("tracker/pre/normalize"), false).toBool();
+        saved.blackPoint = st.value(QStringLiteral("tracker/pre/black"), 0.0).toDouble();
+        saved.whitePoint = st.value(QStringLiteral("tracker/pre/white"), 1.0).toDouble();
+        saved.gamma = st.value(QStringLiteral("tracker/pre/gamma"), 1.0).toDouble();
+        saved.threshold = st.value(QStringLiteral("tracker/pre/threshold"), false).toBool();
+        saved.thresholdLevel = st.value(QStringLiteral("tracker/pre/level"), 0.5).toDouble();
+        saved.invert = st.value(QStringLiteral("tracker/pre/invert"), false).toBool();
+        saved.blur = st.value(QStringLiteral("tracker/pre/blur"), 0.0).toDouble();
+        setPreprocess(saved);
+    }
+    auto changed = [this] {
+        tracking::Preprocess p;
+        p.channel = tracking::TrackChannel(m_preChannel->currentData().toInt());
+        p.normalize = m_preNormalize->isChecked();
+        p.blackPoint = m_preBlack->value();
+        p.whitePoint = m_preWhite->value();
+        p.gamma = m_preGamma->value();
+        p.threshold = m_preThreshold->isChecked();
+        p.thresholdLevel = m_preLevel->value();
+        p.invert = m_preInvert->isChecked();
+        p.blur = m_preBlur->value();
+        m_pre = p;
+        QSettings st;
+        st.setValue(QStringLiteral("tracker/pre/channel"), tracking::channelId(p.channel));
+        st.setValue(QStringLiteral("tracker/pre/normalize"), p.normalize);
+        st.setValue(QStringLiteral("tracker/pre/black"), p.blackPoint);
+        st.setValue(QStringLiteral("tracker/pre/white"), p.whitePoint);
+        st.setValue(QStringLiteral("tracker/pre/gamma"), p.gamma);
+        st.setValue(QStringLiteral("tracker/pre/threshold"), p.threshold);
+        st.setValue(QStringLiteral("tracker/pre/level"), p.thresholdLevel);
+        st.setValue(QStringLiteral("tracker/pre/invert"), p.invert);
+        st.setValue(QStringLiteral("tracker/pre/blur"), p.blur);
+    };
+    connect(m_preChannel, &QComboBox::activated, this, changed);
+    for (QCheckBox* b : {m_preNormalize, m_preThreshold, m_preInvert})
+        connect(b, &QCheckBox::clicked, this, changed);
+    for (ValueField* f : {m_preBlack, m_preWhite, m_preGamma, m_preLevel, m_preBlur})
+        connect(f, &ValueField::valueCommitted, this, changed);
 
     auto* row = new QHBoxLayout;
     auto* kind = new QButtonGroup(this);
@@ -433,6 +537,7 @@ bool ColorTrackerPanel::trackFromPlayhead(bool forward)
     const double scale = std::min(1.0, double(kAnalysisWidth) / std::max(1, data.width));
     const QSize size(std::max(16, int(data.width * scale)), std::max(16, int(data.height * scale)));
     tracking::TrackJob job = plan->job;
+    job.preprocess = m_pre;
     PlaybackEngine* engine = m_engine;
     const FrameSource override = m_override;
     const auto grades = m_session->target() == ColorSession::Target::Timeline
@@ -455,6 +560,20 @@ bool ColorTrackerPanel::trackFromPlayhead(bool forward)
     setStatus(forward ? tr("Tracking forward...") : tr("Tracking in reverse..."));
     refresh();
     return true;
+}
+
+void ColorTrackerPanel::setPreprocess(const tracking::Preprocess& pre)
+{
+    m_pre = pre;
+    m_preChannel->setCurrentIndex(std::max(0, m_preChannel->findData(int(pre.channel))));
+    m_preNormalize->setChecked(pre.normalize);
+    m_preBlack->setValue(pre.blackPoint);
+    m_preWhite->setValue(pre.whitePoint);
+    m_preGamma->setValue(pre.gamma);
+    m_preThreshold->setChecked(pre.threshold);
+    m_preLevel->setValue(pre.thresholdLevel);
+    m_preInvert->setChecked(pre.invert);
+    m_preBlur->setValue(pre.blur);
 }
 
 void ColorTrackerPanel::onFinished(tracking::TrackOutcome outcome, const QString& reason)

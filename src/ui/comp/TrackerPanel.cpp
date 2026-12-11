@@ -205,6 +205,7 @@ bool TrackerPanel::track(bool forward)
                 = n->params.value(nodekeys::planarCorner(i, true), start, 0.5);
         }
     }
+    job.preprocess = tracking::preprocessFromParams(n->params);
     job.patternFraction = n->params.value(nodekeys::PatternSize, 0, 48.0) / frame.width();
     job.searchFraction = n->params.value(nodekeys::SearchSize, 0, 160.0) / frame.width();
     // Analysis size: the timeline resolution, at most 960 wide (the engine may lower it further).

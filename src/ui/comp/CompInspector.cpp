@@ -247,9 +247,18 @@ void CompInspector::rebuild()
                 // Parameters with a section go into collapsible groups of their own, in order
                 // of first appearance (issue 22); the first section is the main group.
                 QStringList sectionOrder;
+                bool first = true;
                 for (const ParamDescriptor& desc : descs) {
                     if (desc.hidden)
                         continue;
+                    if (first && desc.section.isEmpty()
+                        && (n->type == nodetypes::Tracker || n->type == nodetypes::PlanarTracker)) {
+                        // Plain parameters first: they stay in the main group and every named
+                        // section after them gets a group of its own (Tracker: Pre-process).
+                        sectionOrder.append(QString());
+                        m_sections.append(m_group);
+                    }
+                    first = false;
                     ParamGroupBox* box = m_group;
                     if (!desc.section.isEmpty()) {
                         int at = int(sectionOrder.indexOf(desc.section));

@@ -439,6 +439,27 @@ void buildScreenshotDemo(AppContext& ctx)
         CompNode* tn = comp.node(tracker.node);
         tracking::storeTrack(*tn, samples, 0);
         tn->params.setStatic(nodekeys::TrackMode, trackmodes::MatchMove);
+        // KK_SCREENSHOT_PP=normalize,bw,invert,show,red,blur,levels (spec 269): Pre-process settings.
+        const QStringList pp = qEnvironmentVariable("KK_SCREENSHOT_PP").split(QLatin1Char(','), Qt::SkipEmptyParts);
+        if (pp.contains(QLatin1String("normalize")))
+            tn->params.setStatic(nodekeys::PpNormalize, true);
+        if (pp.contains(QLatin1String("bw"))) {
+            tn->params.setStatic(nodekeys::PpThreshold, true);
+            tn->params.setBase(nodekeys::PpThresholdLevel, 0.5);
+        }
+        if (pp.contains(QLatin1String("invert")))
+            tn->params.setStatic(nodekeys::PpInvert, true);
+        if (pp.contains(QLatin1String("show")))
+            tn->params.setStatic(nodekeys::PpShow, true);
+        if (pp.contains(QLatin1String("red")))
+            tn->params.setStatic(nodekeys::PpChannel, QStringLiteral("red"));
+        if (pp.contains(QLatin1String("blur")))
+            tn->params.setBase(nodekeys::PpBlur, 1.5);
+        if (pp.contains(QLatin1String("levels"))) {
+            tn->params.setBase(nodekeys::PpBlack, 0.2);
+            tn->params.setBase(nodekeys::PpWhite, 0.8);
+            tn->params.setBase(nodekeys::PpGamma, 1.2);
+        }
         if (ClipData* clip = editops::clipById(d, ids.first()))
             clip->composition = comp;
     }

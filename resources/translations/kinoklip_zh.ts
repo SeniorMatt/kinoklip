@@ -12829,6 +12829,86 @@ Thank you for watching</source>
         <source>Reset Tracker</source>
         <translation>重置跟踪器</translation>
     </message>
+    <message>
+        <source>Pre-process</source>
+        <translation>预处理</translation>
+    </message>
+    <message>
+        <source>Channel, Normalize, levels, black and white, invert and blur of the picture the tracker matches on</source>
+        <translation>跟踪器所匹配画面的通道、归一化、色阶、黑白、反转和模糊</translation>
+    </message>
+    <message>
+        <source>Channel</source>
+        <translation>通道</translation>
+    </message>
+    <message>
+        <source>Luma</source>
+        <translation>亮度</translation>
+    </message>
+    <message>
+        <source>Red</source>
+        <translation>红</translation>
+    </message>
+    <message>
+        <source>Green</source>
+        <translation>绿</translation>
+    </message>
+    <message>
+        <source>Blue</source>
+        <translation>蓝</translation>
+    </message>
+    <message>
+        <source>Normalize</source>
+        <translation>归一化</translation>
+    </message>
+    <message>
+        <source>Subtracts the local brightness and divides by the local contrast, so lighting changes do not pull the track</source>
+        <translation>减去局部亮度并除以局部对比度，使光线变化不会干扰跟踪</translation>
+    </message>
+    <message>
+        <source>Black Point</source>
+        <translation>黑点</translation>
+    </message>
+    <message>
+        <source>This value becomes black</source>
+        <translation>此值变为黑色</translation>
+    </message>
+    <message>
+        <source>White Point</source>
+        <translation>白点</translation>
+    </message>
+    <message>
+        <source>This value becomes white</source>
+        <translation>此值变为白色</translation>
+    </message>
+    <message>
+        <source>Gamma</source>
+        <translation>伽马</translation>
+    </message>
+    <message>
+        <source>Above 1 brightens the mid tones</source>
+        <translation>大于 1 会提亮中间调</translation>
+    </message>
+    <message>
+        <source>Black and White</source>
+        <translation>黑白</translation>
+    </message>
+    <message>
+        <source>Values at or above this are white</source>
+        <translation>不低于此值的值为白色</translation>
+    </message>
+    <message>
+        <source>Invert</source>
+        <translation>反转</translation>
+    </message>
+    <message>
+        <source>Blur</source>
+        <translation>模糊</translation>
+    </message>
+    <message>
+        <source>Gaussian blur in pixels, to calm noise</source>
+        <translation>以像素为单位的高斯模糊，用于抑制噪点</translation>
+    </message>
 </context>
 <context>
     <name>kk::ColorViewerOverlay</name>
@@ -13805,6 +13885,14 @@ Thank you for watching</source>
     <message>
         <source>Onion: %1</source>
         <translation>洋葱皮：%1</translation>
+    </message>
+    <message>
+        <source>Pre-processed</source>
+        <translation>预处理</translation>
+    </message>
+    <message>
+        <source>Show the picture as the Tracker sees it (its Pre-process settings); the output is not changed</source>
+        <translation>按跟踪器看到的样子显示画面（使用其预处理设置）；输出不变</translation>
     </message>
 </context>
 <context>
@@ -30081,6 +30169,46 @@ Import files with %1 or drop them here.</source>
     <message>
         <source>Controls</source>
         <translation>控制</translation>
+    </message>
+    <message>
+        <source>Pre-process</source>
+        <translation>预处理</translation>
+    </message>
+    <message>
+        <source>Black Point</source>
+        <translation>黑点</translation>
+    </message>
+    <message>
+        <source>White Point</source>
+        <translation>白点</translation>
+    </message>
+    <message>
+        <source>Normalize</source>
+        <translation>归一化</translation>
+    </message>
+    <message>
+        <source>Black and White</source>
+        <translation>黑白</translation>
+    </message>
+    <message>
+        <source>Show Pre-processed</source>
+        <translation>显示预处理画面</translation>
+    </message>
+    <message>
+        <source>Match on a black and white picture: values at or above Threshold are white</source>
+        <translation>在黑白画面上匹配：不低于阈值的值为白色</translation>
+    </message>
+    <message>
+        <source>Subtracts the local brightness and divides by the local contrast, so lighting changes and shadows do not pull the track</source>
+        <translation>减去局部亮度并除以局部对比度，使光线变化和阴影不会干扰跟踪</translation>
+    </message>
+    <message>
+        <source>The colour channel the tracker matches on</source>
+        <translation>跟踪器用于匹配的颜色通道</translation>
+    </message>
+    <message>
+        <source>The viewer shows the picture the tracker sees; the output is unchanged</source>
+        <translation>查看器显示跟踪器看到的画面；输出不变</translation>
     </message>
 </context>
 <context>

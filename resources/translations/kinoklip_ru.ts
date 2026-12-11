@@ -12853,6 +12853,86 @@ Thank you for watching</source>
         <source>Reset Tracker</source>
         <translation>Сбросить трекер</translation>
     </message>
+    <message>
+        <source>Pre-process</source>
+        <translation>Предобработка</translation>
+    </message>
+    <message>
+        <source>Channel, Normalize, levels, black and white, invert and blur of the picture the tracker matches on</source>
+        <translation>Канал, нормализация, уровни, чёрно-белый режим, инверсия и размытие изображения, по которому трекер ищет совпадения</translation>
+    </message>
+    <message>
+        <source>Channel</source>
+        <translation>Канал</translation>
+    </message>
+    <message>
+        <source>Luma</source>
+        <translation>Яркость</translation>
+    </message>
+    <message>
+        <source>Red</source>
+        <translation>Красный</translation>
+    </message>
+    <message>
+        <source>Green</source>
+        <translation>Зелёный</translation>
+    </message>
+    <message>
+        <source>Blue</source>
+        <translation>Синий</translation>
+    </message>
+    <message>
+        <source>Normalize</source>
+        <translation>Нормализовать</translation>
+    </message>
+    <message>
+        <source>Subtracts the local brightness and divides by the local contrast, so lighting changes do not pull the track</source>
+        <translation>Вычитает локальную яркость и делит на локальный контраст, чтобы смена освещения не сбивала трекинг</translation>
+    </message>
+    <message>
+        <source>Black Point</source>
+        <translation>Точка чёрного</translation>
+    </message>
+    <message>
+        <source>This value becomes black</source>
+        <translation>Это значение становится чёрным</translation>
+    </message>
+    <message>
+        <source>White Point</source>
+        <translation>Точка белого</translation>
+    </message>
+    <message>
+        <source>This value becomes white</source>
+        <translation>Это значение становится белым</translation>
+    </message>
+    <message>
+        <source>Gamma</source>
+        <translation>Гамма</translation>
+    </message>
+    <message>
+        <source>Above 1 brightens the mid tones</source>
+        <translation>Больше 1 осветляет средние тона</translation>
+    </message>
+    <message>
+        <source>Black and White</source>
+        <translation>Чёрно-белый</translation>
+    </message>
+    <message>
+        <source>Values at or above this are white</source>
+        <translation>Значения не ниже этого становятся белыми</translation>
+    </message>
+    <message>
+        <source>Invert</source>
+        <translation>Инвертировать</translation>
+    </message>
+    <message>
+        <source>Blur</source>
+        <translation>Размытие</translation>
+    </message>
+    <message>
+        <source>Gaussian blur in pixels, to calm noise</source>
+        <translation>Размытие по Гауссу в пикселях, чтобы подавить шум</translation>
+    </message>
 </context>
 <context>
     <name>kk::ColorViewerOverlay</name>
@@ -13829,6 +13909,14 @@ Thank you for watching</source>
     <message>
         <source>Onion: %1</source>
         <translation>Калька: %1</translation>
+    </message>
+    <message>
+        <source>Pre-processed</source>
+        <translation>Предобработка</translation>
+    </message>
+    <message>
+        <source>Show the picture as the Tracker sees it (its Pre-process settings); the output is not changed</source>
+        <translation>Показать изображение так, как его видит трекер (его настройки предобработки); выход не меняется</translation>
     </message>
 </context>
 <context>
@@ -30125,6 +30213,46 @@ Import files with %1 or drop them here.</source>
     <message>
         <source>Controls</source>
         <translation>Параметры</translation>
+    </message>
+    <message>
+        <source>Pre-process</source>
+        <translation>Предобработка</translation>
+    </message>
+    <message>
+        <source>Black Point</source>
+        <translation>Точка чёрного</translation>
+    </message>
+    <message>
+        <source>White Point</source>
+        <translation>Точка белого</translation>
+    </message>
+    <message>
+        <source>Normalize</source>
+        <translation>Нормализовать</translation>
+    </message>
+    <message>
+        <source>Black and White</source>
+        <translation>Чёрно-белый</translation>
+    </message>
+    <message>
+        <source>Show Pre-processed</source>
+        <translation>Показать предобработанное</translation>
+    </message>
+    <message>
+        <source>Match on a black and white picture: values at or above Threshold are white</source>
+        <translation>Сопоставление по чёрно-белому изображению: значения не ниже порога становятся белыми</translation>
+    </message>
+    <message>
+        <source>Subtracts the local brightness and divides by the local contrast, so lighting changes and shadows do not pull the track</source>
+        <translation>Вычитает локальную яркость и делит на локальный контраст, чтобы смена освещения и тени не сбивали трекинг</translation>
+    </message>
+    <message>
+        <source>The colour channel the tracker matches on</source>
+        <translation>Цветовой канал, по которому трекер ищет совпадения</translation>
+    </message>
+    <message>
+        <source>The viewer shows the picture the tracker sees; the output is unchanged</source>
+        <translation>Просмотр показывает изображение, которое видит трекер; выход не меняется</translation>
     </message>
 </context>
 <context>
