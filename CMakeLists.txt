@@ -370,6 +370,10 @@ foreach(test_src ${KK_TESTS})
   # sizes, so they run with it on; the tests listed in KK_TESTS_CLASSIC_LOOK check the stored
   # style, colour scheme and icons (the look off) and test_resolvelook switches it itself.
   set(KK_TEST_ENV "QT_QPA_PLATFORM=offscreen")
+  if(WIN32 AND test_name MATCHES "^test_(plugincommands)$")
+    # needs a real OpenGL context (shader compile checks), which Qt's offscreen platform has not on Windows
+    set(KK_TEST_ENV "QT_QPA_PLATFORM=windows")
+  endif()
   if(NOT test_name IN_LIST KK_TESTS_CLASSIC_LOOK)
     list(APPEND KK_TEST_ENV "KK_RESOLVE_LOOK=1")
   endif()

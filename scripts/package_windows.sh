@@ -61,7 +61,7 @@ python3 "$ROOT/scripts/windows_collect_dlls.py" "$DIR/bin" "$PREFIX" || COLLECT_
 # Colour emoji for titles and captions (Noto Color Emoji, SIL OFL 1.1): KK_EMOJI_FONT, else a font package
 mkdir -p "$DIR/share/kinoklip/fonts"
 EMOJI=${KK_EMOJI_FONT:-}
-[ -n "$EMOJI" ] || EMOJI=$(find "$PREFIX/share/fonts" -iname 'NotoColorEmoji*.ttf' 2>/dev/null | head -n1)
+[ -n "$EMOJI" ] || EMOJI=$(find "$PREFIX/share/fonts" -iname 'NotoColorEmoji*.ttf' 2>/dev/null | head -n1 || true)
 if [ -n "$EMOJI" ] && [ -f "$EMOJI" ]; then
     cp "$EMOJI" "$DIR/share/kinoklip/fonts/NotoColorEmoji.ttf"
 else

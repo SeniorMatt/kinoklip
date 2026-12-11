@@ -27,6 +27,7 @@
 #include <QSettings>
 #include <QStandardPaths>
 #include <QTemporaryDir>
+#include <QDir>
 #include <QTest>
 #include <QTimer>
 
@@ -91,33 +92,52 @@ private slots:
         theme::apply(*qApp);
     }
 
+public:
+    // A home folder to hide: /home/anna and user anna on Linux; Windows has its own (QDir::homePath() ignores HOME).
+    static QString fakeHome()
+    {
+#ifdef Q_OS_WIN
+        qputenv("USER", fakeUser().toLocal8Bit());
+        return QDir::homePath();
+#else
+        qputenv("HOME", "/home/anna");
+        qputenv("USER", "anna");
+        return QStringLiteral("/home/anna");
+#endif
+    }
+    static QString fakeUser()
+    {
+#ifdef Q_OS_WIN
+        return QDir::homePath().section(QLatin1Char('/'), -1);
+#else
+        return QStringLiteral("anna");
+#endif
+    }
+
+private slots:
     // 64.5: paths under the home folder become ~/..., a longer folder name is left alone, the
     // user name and computer name are removed.
     void homeFolderIsShortened()
     {
-        qputenv("HOME", "/home/anna");
-        qputenv("USERPROFILE", "/home/anna"); // Windows: QDir::homePath() reads this
-        qputenv("USER", "anna");
+        const QString home = fakeHome();
         QCOMPARE(
-            logexport::shorten(QStringLiteral("seek failed in /home/anna/Videos/a b.mp4 at 3")),
+            logexport::shorten(QStringLiteral("seek failed in %1/Videos/a b.mp4 at 3").arg(home)),
             QStringLiteral("seek failed in ~/Videos/a b.mp4 at 3"));
-        QCOMPARE(logexport::shorten(QStringLiteral("/home/anna")), QStringLiteral("~"));
-        QCOMPARE(logexport::shorten(QStringLiteral("(/home/anna/x)")), QStringLiteral("(~/x)"));
-        QCOMPARE(logexport::shorten(QStringLiteral("/home/annabel/x")),
-            QStringLiteral("/home/annabel/x"));
-        QCOMPARE(logexport::shorten(QStringLiteral("/run/media/anna/disk/x.mov")),
+        QCOMPARE(logexport::shorten(home), QStringLiteral("~"));
+        QCOMPARE(logexport::shorten(QStringLiteral("(%1/x)").arg(home)), QStringLiteral("(~/x)"));
+        QCOMPARE(logexport::shorten(home + QStringLiteral("bel/x")),
+            home + QStringLiteral("bel/x"));
+        QCOMPARE(logexport::shorten(QStringLiteral("/run/media/%1/disk/x.mov").arg(fakeUser())),
             QStringLiteral("/run/media/<removed>/disk/x.mov"));
-        QVERIFY(!logexport::shorten(QStringLiteral("/home/anna/anna/anna.mp4"))
-                .contains(QStringLiteral("/home/anna")));
+        QVERIFY(!logexport::shorten(QStringLiteral("%1/anna/anna.mp4").arg(home))
+                .contains(home));
     }
 
     // 64.5: the file has the sections the dialog names, in that order, with the right lines in
     // each, the dropped-lines note, and no home folder.
     void fileHasTheSectionsTheDialogNames()
     {
-        qputenv("HOME", "/home/anna");
-        qputenv("USERPROFILE", "/home/anna"); // Windows: QDir::homePath() reads this
-        qputenv("USER", "anna");
+        const QString home = fakeHome();
         logexport::Session session;
         session.elapsedMilliseconds = 3'725'000;
         session.dropped = 42;
@@ -129,7 +149,7 @@ private slots:
             entry(1500, QtInfoMsg, "kk.playback",
                 QStringLiteral("stats: 25.0 fps (of 25.00), 0 dropped")),
             entry(2500, QtWarningMsg, "kk.media",
-                QStringLiteral("seek failed in /home/anna/Videos/clip.mp4 averror")),
+                QStringLiteral("seek failed in %1/Videos/clip.mp4 averror").arg(home)),
             entry(2600, QtInfoMsg, "kk.core", QStringLiteral("something else happened")),
             entry(2700, QtCriticalMsg, "default", QStringLiteral("two\nlines")),
         };
@@ -168,7 +188,7 @@ private slots:
         QVERIFY(section(3).contains(QStringLiteral("error default: two\n    lines")));
         QVERIFY(section(4).contains(QStringLiteral("something else happened")));
         QVERIFY(!section(4).contains(QStringLiteral("stats:")));
-        QVERIFY(!text.contains(QStringLiteral("/home/anna")));
+        QVERIFY(!text.contains(home));
         QVERIFY(text.contains(QStringLiteral("[    0.010] info kk.media: decoding clip.mp4")));
     }
 

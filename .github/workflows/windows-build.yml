@@ -76,7 +76,7 @@ jobs:
             mingw-w64-ucrt-x86_64-toolchain mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja
             mingw-w64-ucrt-x86_64-ccache mingw-w64-ucrt-x86_64-pkgconf mingw-w64-ucrt-x86_64-ntldd
             mingw-w64-ucrt-x86_64-qt6-base mingw-w64-ucrt-x86_64-qt6-svg mingw-w64-ucrt-x86_64-qt6-multimedia
-            mingw-w64-ucrt-x86_64-qt6-tools mingw-w64-ucrt-x86_64-qt6-translations
+            mingw-w64-ucrt-x86_64-qt6-tools mingw-w64-ucrt-x86_64-qt6-declarative mingw-w64-ucrt-x86_64-qt6-translations
             mingw-w64-ucrt-x86_64-qt6-imageformats
             mingw-w64-ucrt-x86_64-ffmpeg mingw-w64-ucrt-x86_64-libheif mingw-w64-ucrt-x86_64-libraw
             mingw-w64-ucrt-x86_64-mesa
@@ -109,7 +109,7 @@ jobs:
           echo "KK_ORT_DIR=$(cygpath -m "$GITHUB_WORKSPACE/ort/dll")" >> "$GITHUB_ENV"
           echo "KK_ORT_INCLUDE=$(cygpath -m "$GITHUB_WORKSPACE/ort/include")" >> "$GITHUB_ENV"
           # Noto Color Emoji (SIL OFL 1.1) for titles and captions
-          if curl -fsSL --retry 3 -o "$GITHUB_WORKSPACE/NotoColorEmoji.ttf" https://github.com/googlefonts/noto-emoji/raw/main/fonts/NotoColorEmoji.ttf; then
+          if curl -fsSL --retry 3 -o "$GITHUB_WORKSPACE/NotoColorEmoji.ttf" https://github.com/googlefonts/noto-emoji/raw/v2.047/fonts/NotoColorEmoji.ttf; then
             echo "KK_EMOJI_FONT=$(cygpath -m "$GITHUB_WORKSPACE/NotoColorEmoji.ttf")" >> "$GITHUB_ENV"
             ls -l "$GITHUB_WORKSPACE/NotoColorEmoji.ttf"
           fi
@@ -293,15 +293,18 @@ jobs:
           wc -l < "$RUNNER_TEMP/gl-tests.txt"
           run_one() {
             t=$1
-            if QT_QPA_PLATFORM=windows KK_RESOLVE_LOOK=1 timeout 300 "./$t.exe" > "$RUNNER_TEMP/gl-$t.out" 2>&1; then echo "ok   $t"
-            else echo "FAIL $t"; fi
+            QT_QPA_PLATFORM=windows KK_RESOLVE_LOOK=1 timeout 300 "./$t.exe" -o "$RUNNER_TEMP/gl-$t.txt,txt" > "$RUNNER_TEMP/gl-$t.out" 2>&1
+            code=$?
+            if [ $code -eq 0 ]; then echo "ok   $t"; else echo "FAIL $t (exit code $code)"; fi
           }
           export -f run_one
           export RUNNER_TEMP
           xargs -a "$RUNNER_TEMP/gl-tests.txt" -P 2 -I{} bash -c 'run_one {}' | sort | tee "$RUNNER_TEMP/gl-result.txt"
           grep -c '^FAIL' "$RUNNER_TEMP/gl-result.txt" || true
-          for t in $(sed -n 's/^FAIL *//p' "$RUNNER_TEMP/gl-result.txt" | head -12); do
-            echo "=== $t"; tr -d '\000' < "$RUNNER_TEMP/gl-$t.out" | grep -av "^PASS\|^QDEBUG\|^QINFO" | head -12
+          for t in $(sed -n 's/^FAIL \([a-z0-9_]*\).*/\1/p' "$RUNNER_TEMP/gl-result.txt" | head -12); do
+            echo "=== $t"
+            grep -a -A6 "^FAIL\|^XPASS\|QFATAL" "$RUNNER_TEMP/gl-$t.txt" 2>/dev/null | head -c 1500 || true
+            tr -d '\000' < "$RUNNER_TEMP/gl-$t.out" | tail -n 6 | cut -c1-300 || true
           done
           if grep -q '^FAIL' "$RUNNER_TEMP/gl-result.txt"; then echo "TESTS_FAILED=1" >> "$GITHUB_ENV"; fi
 
