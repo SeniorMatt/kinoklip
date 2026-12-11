@@ -31529,6 +31529,22 @@ Estimated size after compacting: %3</source>
         <source>The project archive could not be restored: %1</source>
         <translation>无法恢复项目归档：%1</translation>
     </message>
+    <message>
+        <source>%1 already exists. Move or rename it, then save again to change how the project is stored.</source>
+        <translation>%1 已存在。请移动或重命名它，然后再次保存，以更改项目的存储方式。</translation>
+    </message>
+    <message>
+        <source>The project is now a single file: %1
+The previous project file %2 was left in place.</source>
+        <translation>项目现在是单个文件：%1
+原来的项目文件 %2 保持原样。</translation>
+    </message>
+    <message>
+        <source>The project now links its media: %1
+The previous project file %2 was left in place.</source>
+        <translation>项目现在链接其媒体：%1
+原来的项目文件 %2 保持原样。</translation>
+    </message>
 </context>
 <context>
     <name>kk::ProjectKinds</name>
@@ -32081,12 +32097,20 @@ Estimated size after compacting: %3</source>
         <translation>启动时打开上次工作的项目。</translation>
     </message>
     <message>
-        <source>What Kinoklip does when it starts: show the Project Manager to pick a project, or open the project you worked on last.</source>
-        <translation>Kinoklip 启动时的行为：显示项目管理器以选择项目，或打开上次工作的项目。</translation>
-    </message>
-    <message>
         <source>At start-up</source>
         <translation>启动时</translation>
+    </message>
+    <message>
+        <source>Start New Project</source>
+        <translation>开始新项目</translation>
+    </message>
+    <message>
+        <source>Start with a new, empty untitled project.</source>
+        <translation>以一个新的空白未命名项目启动。</translation>
+    </message>
+    <message>
+        <source>What Kinoklip does when it starts: show the Project Manager to pick a project, open the project you worked on last, or start a new project.</source>
+        <translation>Kinoklip 启动时的行为：显示项目管理器以选择项目、打开上次工作的项目，或开始一个新项目。</translation>
     </message>
 </context>
 <context>
@@ -32754,6 +32778,30 @@ The timelines that use the project settings are converted: clips, markers and ef
     <message>
         <source>Project Settings</source>
         <translation>项目设置</translation>
+    </message>
+    <message>
+        <source>Linked</source>
+        <translation>链接</translation>
+    </message>
+    <message>
+        <source>Single File</source>
+        <translation>单文件</translation>
+    </message>
+    <message>
+        <source>Project storage</source>
+        <translation>项目存储方式</translation>
+    </message>
+    <message>
+        <source>The project file only refers to the media by path. The media stay where they are.</source>
+        <translation>项目文件只按路径引用媒体，媒体仍留在原处。</translation>
+    </message>
+    <message>
+        <source>The media are packed into the project file, so it can be moved or shared as one file.</source>
+        <translation>媒体会打包进项目文件，因此可以作为一个文件移动或分享。</translation>
+    </message>
+    <message>
+        <source>How this project is stored. Changing it converts the project the next time you save: the new file is written next to the old one, which stays in place.</source>
+        <translation>此项目的存储方式。更改后将在下次保存时转换项目：新文件写在旧文件旁边，旧文件保持原样。</translation>
     </message>
 </context>
 <context>
@@ -41694,10 +41742,6 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
         <translation>在静音段之前的语音之后保留的音频</translation>
     </message>
     <message>
-        <source>Audio fade out and fade in at every new cut</source>
-        <translation>每个新切点处的音频淡出和淡入</translation>
-    </message>
-    <message>
         <source>Threshold</source>
         <translation>阈值</translation>
     </message>
@@ -41712,10 +41756,6 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>Padding after</source>
         <translation>后留白</translation>
-    </message>
-    <message>
-        <source>Audio fade at cuts</source>
-        <translation>切点处的音频淡变</translation>
     </message>
     <message>
         <source>Analysing the audio…</source>
@@ -41734,16 +41774,36 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
         <translation>，%1 秒</translation>
     </message>
     <message>
-        <source>%n clip skipped (speed change or no audio)</source>
-        <translation>已跳过 %n 个片段（变速或无音频）</translation>
-    </message>
-    <message>
-        <source>%n clips skipped (speed change or no audio)</source>
-        <translation>已跳过 %n 个片段（变速或无音频）</translation>
-    </message>
-    <message>
         <source>Select one or more audio clips in the timeline.</source>
         <translation>请在时间线中选择一个或多个音频片段。</translation>
+    </message>
+    <message>
+        <source>Fade</source>
+        <translation>淡变</translation>
+    </message>
+    <message>
+        <source>The audio transition put on every new cut, or a plain fade</source>
+        <translation>放在每个新切点上的音频转场，或简单淡变</translation>
+    </message>
+    <message>
+        <source>Length of the audio transition or fade at every new cut, in frames</source>
+        <translation>每个新切点处音频转场或淡变的长度（帧）</translation>
+    </message>
+    <message>
+        <source>Audio Transition</source>
+        <translation>音频转场</translation>
+    </message>
+    <message>
+        <source>Audio fade/transition length</source>
+        <translation>音频淡变/转场长度</translation>
+    </message>
+    <message>
+        <source>%n clip skipped (no audio)</source>
+        <translation>已跳过 %n 个片段（无音频）</translation>
+    </message>
+    <message>
+        <source>%n clips skipped (no audio)</source>
+        <translation>已跳过 %n 个片段（无音频）</translation>
     </message>
 </context>
 </TS>

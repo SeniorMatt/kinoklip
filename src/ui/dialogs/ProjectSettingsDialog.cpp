@@ -7,6 +7,8 @@
 #include "core/Project.h"
 #include "core/ProjectPresets.h"
 #include "export/ProxyMedia.h"
+#include "pack/EmbeddedMedia.h"
+#include "pack/ProjectPackage.h"
 #include "platform/FileDialogs.h"
 #include "ui/common/DialogSizing.h"
 #include "ui/common/FormTips.h"
@@ -15,6 +17,7 @@
 #include "ui/common/TextFit.h"
 #include "ui/common/TimecodeFormat.h"
 #include "ui/common/UiFonts.h"
+#include "ui/projects/NewProjectDialog.h"
 
 #include <QCheckBox>
 #include <QComboBox>
@@ -740,6 +743,23 @@ QWidget* ProjectSettingsDialog::buildGeneral()
     m_autosave->setToolTip(tr("Applies to every project (also in Preferences > User > Project "
                               "Save and Load)."));
     form->addRow(tr("Autosave every"), m_autosave);
+    // Per project: how the project file keeps its media. The kind follows the file; a change is
+    // carried out by the next save (ProjectController::convertStorage), which converts it.
+    m_storage = new QComboBox;
+    m_storage->setObjectName(QStringLiteral("ProjectStorage"));
+    m_storage->addItem(tr("Linked"), false);
+    m_storage->addItem(tr("Single File"), true);
+    m_storage->setItemData(0,
+        tr("The project file only refers to the media by path. The media stay where they are."),
+        Qt::ToolTipRole);
+    m_storage->setItemData(1,
+        tr("The media are packed into the project file, so it can be moved or shared as one file."),
+        Qt::ToolTipRole);
+    m_storage->setCurrentIndex(storageIsSingle() ? 1 : 0);
+    m_storage->setToolTip(tr("How this project is stored. Changing it converts the project the "
+                             "next time you save: the new file is written next to the old one, "
+                             "which stays in place."));
+    form->addRow(tr("Project storage"), m_storage);
 
     // The transitions Ctrl+T and "Add Default Transition" add in this project.
     auto* page = new QWidget;
@@ -1023,8 +1043,32 @@ bool ProjectSettingsDialog::confirmFrameRateChange()
         == QMessageBox::Yes;
 }
 
+bool ProjectSettingsDialog::storageIsSingle() const
+{
+    switch (m_project->storageRequest()) {
+    case Project::StorageRequest::Linked:
+        return false;
+    case Project::StorageRequest::SingleFile:
+        return true;
+    case Project::StorageRequest::None:
+        break;
+    }
+    return currentStorageIsSingle();
+}
+
+bool ProjectSettingsDialog::currentStorageIsSingle() const
+{
+    const QString path = m_project->filePath();
+    return path.isEmpty() ? NewProjectDialog::preferredKindId() == QLatin1String(pack::kContainerSuffix)
+                          : pack::isContainerFile(path);
+}
+
 void ProjectSettingsDialog::apply()
 {
+    const bool wantSingle = m_storage->currentData().toBool();
+    m_project->setStorageRequest(wantSingle == currentStorageIsSingle()
+            ? Project::StorageRequest::None
+            : (wantSingle ? Project::StorageRequest::SingleFile : Project::StorageRequest::Linked));
     ProjectSettings wanted = settings();
     if (wanted.fps != m_project->settings().fps && followersHaveClips()) {
         // Convert the content and change the settings as one undo step.

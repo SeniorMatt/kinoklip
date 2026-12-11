@@ -294,6 +294,54 @@ private slots:
         QCOMPARE(changed.count(), 1);
     }
 
+    void startupChoicesIncludeStartNewProject()
+    {
+        // Issue 65: Preferences > Project Save and Load > At start-up also starts a new project.
+        PanelFixture f;
+        QSettings().remove(QStringLiteral("project/startupAction"));
+        PreferencesDialog dialog(nullptr);
+        QVERIFY(dialog.showSection(QStringLiteral("project")));
+        auto* startup = dialog.findChild<QComboBox*>(QStringLiteral("StartupAction"));
+        QVERIFY(startup);
+        QCOMPARE(startup->count(), 3);
+        QCOMPARE(startup->itemText(0), QStringLiteral("Show the Project Manager"));
+        QCOMPARE(startup->itemText(1), QStringLiteral("Reopen the last project"));
+        QCOMPARE(startup->itemText(2), QStringLiteral("Start New Project"));
+        QCOMPARE(startup->currentIndex(), 0); // the default
+        startup->setCurrentIndex(2);
+        dialog.apply();
+        QCOMPARE(prefs::startupAction(), prefs::StartupAction::NewProject);
+        QVERIFY(!prefs::startupShowsProjectManager());
+        PreferencesDialog again(nullptr); // reopened: the choice is shown
+        again.showSection(QStringLiteral("project"));
+        QCOMPARE(again.findChild<QComboBox*>(QStringLiteral("StartupAction"))->currentIndex(), 2);
+        QSettings().remove(QStringLiteral("project/startupAction"));
+    }
+
+    void projectSettingsOffersLinkedOrSingleFile()
+    {
+        // Issue 65: General Options > Project storage; the choice is a pending request that
+        // the next save carries out (tests/app/test_singlefile.cpp).
+        PanelFixture f;
+        ProjectSettingsDialog dialog(&f.project);
+        auto* storage = dialog.findChild<QComboBox*>(QStringLiteral("ProjectStorage"));
+        QVERIFY(storage);
+        QCOMPARE(storage->count(), 2);
+        QCOMPARE(storage->itemText(0), QStringLiteral("Linked"));
+        QCOMPARE(storage->itemText(1), QStringLiteral("Single File"));
+        const bool before = storage->currentData().toBool(); // a new project: New Project's kind
+        dialog.apply();
+        QCOMPARE(f.project.storageRequest(), Project::StorageRequest::None); // unchanged
+        storage->setCurrentIndex(before ? 0 : 1);
+        dialog.apply();
+        QCOMPARE(f.project.storageRequest(),
+            before ? Project::StorageRequest::Linked : Project::StorageRequest::SingleFile);
+        QVERIFY(f.project.isDirty());
+        storage->setCurrentIndex(before ? 1 : 0); // back to the project's own kind: withdrawn
+        dialog.apply();
+        QCOMPARE(f.project.storageRequest(), Project::StorageRequest::None);
+    }
+
     void preferencesAreStored()
     {
         PanelFixture f;

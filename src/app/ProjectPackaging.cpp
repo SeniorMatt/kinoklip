@@ -512,6 +512,38 @@ bool ProjectController::saveAsLinked(const QString& kkprojTarget)
     return true;
 }
 
+bool ProjectController::convertStorage(bool single)
+{
+    const QString current = m_ctx.project->filePath();
+    if (current.isEmpty() || single == isSingleFile())
+        return false;
+    const QFileInfo info(current);
+    const QString suffix
+        = single ? QLatin1String(pack::kContainerSuffix) : QLatin1String(appinfo::projectExtension);
+    const QString target = info.absolutePath() + QLatin1Char('/') + info.completeBaseName()
+        + QLatin1Char('.') + suffix;
+    if (QFileInfo::exists(target)) {
+        QMessageBox::warning(m_window, tr("Save Project"),
+            tr("%1 already exists. Move or rename it, then save again to change how the project "
+               "is stored.")
+                .arg(native(target)));
+        return false;
+    }
+    const bool ok = single ? saveAsSingleFile(target) : saveAsLinked(target);
+    if (!ok)
+        return false; // the request stays: the next save tries again
+    m_ctx.project->setStorageRequest(Project::StorageRequest::None);
+    addRecentProject(target);
+    notify(m_window, tr("Save Project"),
+        single ? tr("The project is now a single file: %1\nThe previous project file %2 was left "
+                    "in place.")
+                     .arg(native(target), native(current))
+               : tr("The project now links its media: %1\nThe previous project file %2 was left "
+                    "in place.")
+                     .arg(native(target), native(current)));
+    return true;
+}
+
 // ---- File menu: Pack, Unpack, Compact, Verify ----
 
 void ProjectController::packProject()

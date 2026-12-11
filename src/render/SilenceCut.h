@@ -3,19 +3,26 @@
 // cuts them out of the timeline, together with the clips linked to them.
 //
 // Three steps, so a dialog can analyse once and then change the settings with a live count:
-//   1. analyse()      decodes the clip's source range into short level blocks (slow, worker thread)
-//   2. planClip()     turns the levels and the settings into cut ranges in timeline frames
-//   3. apply()        removes the ranges (ripple), right to left, and sets the fades
+//   1. analyse()      decodes the clip's source range into short level blocks (slow, worker thread);
+//                     analyseMix() does the same for a compound clip's mixed-down audio
+//   2. planClip()     turns the levels and the settings into cut ranges in timeline frames; the
+//                     silences of a media clip's source are mapped through its speed / retime curve
+//   3. apply()        removes the ranges (ripple), right to left, and puts the audio transition
+//                     (or a fade) on every new cut
 #pragma once
 
 #include "core/TimelineData.h"
+#include "render/RenderTypes.h"
 #include "render/AudioNormalize.h"
 
 #include <QString>
 #include <QVector>
 
+#include <QHash>
+
 #include <atomic>
 #include <functional>
+#include <memory>
 #include <utility>
 #include <vector>
 
@@ -28,7 +35,11 @@ struct Params
     double minSilenceSec = 0.5; ///< shorter silent stretches are left alone
     double padBeforeSec = 0.1; ///< audio kept before speech (at the end of a silent stretch)
     double padAfterSec = 0.1; ///< audio kept after speech (at the start of a silent stretch)
-    int fadeFrames = 0; ///< audio fade out / in at each new cut, in frames (0 = none)
+    /// Length of the audio transition (or fade) at each new cut, in frames (0 = none).
+    int fadeFrames = 0;
+    /// Audio transition put on every cut inside a clip (an EffectRegistry id of category
+    /// AudioTransition); empty = a plain fade out / in of fadeFrames on the two pieces.
+    QString audioTransition;
 };
 
 constexpr double kBlockSec = 0.01; ///< level resolution: one RMS value per 10 ms
@@ -38,6 +49,9 @@ constexpr double kBlockSec = 0.01; ///< level resolution: one RMS value per 10 m
 struct Levels
 {
     bool valid = false; ///< false: unreadable file, no audio, or cancelled
+    /// True: the blocks follow the timeline (a compound clip's mix: its own speed is already in
+    /// them, block 0 = the clip's first frame); false: they follow the media's source time.
+    bool timelineTime = false;
     QString error;
     std::vector<float> db;
 };
@@ -47,6 +61,14 @@ struct Levels
 /// fraction done.
 [[nodiscard]] Levels analyse(const audionorm::Source& source,
     const std::atomic<bool>* cancel = nullptr, const std::function<void(double)>& progress = {});
+
+/// The levels of the mixed-down audio of clip @p clipId (a compound clip, a nested timeline) of
+/// @p snapshot (a Timeline::snapshot(), so it knows the nested timelines): the real mixer plays
+/// the clip alone over its timeline frames, in timeline time (Levels::timelineTime). Runs on any
+/// thread; @p cancel and @p progress work as in analyse().
+[[nodiscard]] Levels analyseMix(const TimelineData& snapshot, quint64 clipId,
+    std::shared_ptr<const MediaPathMap> media, const std::atomic<bool>* cancel = nullptr,
+    const std::function<void(double)>& progress = {});
 
 /// The silent stretches of @p levels that the cuts remove, as [start, end) seconds from the start
 /// of the analysed range: stretches at least minSilenceSec long, shortened by the padding on
@@ -64,21 +86,29 @@ struct Plan
 };
 
 /// Cut ranges of clip @p clipId for @p levels (analysed from audionorm::Source of the clip, see
-/// sourceOf()). Clips with a speed change or a retime curve are skipped: their silences would
-/// not line up with the frames.
+/// sourceOf(), or analyseMix() for a nested clip). A media clip's silences are in source time:
+/// they are mapped to timeline frames through its speed, reverse and retime curve, and a frame
+/// is cut only when all the source audio it shows is silent.
 [[nodiscard]] Plan planClip(
     const TimelineData& data, quint64 clipId, const Levels& levels, const Params& params);
 
-/// The source range of a media audio clip for analyse() (empty path when the clip is unusable).
+/// The source range of a media audio clip for analyse() (empty path when the clip is unusable);
+/// covers everything a retime curve shows of the clip.
 [[nodiscard]] audionorm::Source sourceOf(
     const TimelineData& data, const QString& path, const ClipData& clip);
 
 /// Removes the cuts of every plan and returns how many cuts were made. Plans are applied from
 /// the right to the left, so every position stays valid; a plan's cuts go through its clip, the
 /// clips linked to it and every other sync-locked track that no other plan's clips use, so
-/// several selected clips never cut each other's tracks. Audio clips next to a new cut get
-/// fadeFrames of fade out / in.
+/// several selected clips never cut each other's tracks. A cut inside an audio clip gets the
+/// audio transition of @p params (its length: fadeFrames); with no transition chosen, or where a
+/// cut only trims a clip's edge, the audio clips next to the cut fade out / in over fadeFrames.
 int apply(TimelineData& data, const std::vector<Plan>& plans, const Params& params);
+
+/// The red areas the timeline shows for @p plans: for every plan's clip, and the clips linked to
+/// it, the frame ranges that will be cut.
+using Highlight = QHash<quint64, std::vector<std::pair<int64_t, int64_t>>>;
+[[nodiscard]] Highlight highlightOf(const TimelineData& data, const std::vector<Plan>& plans);
 
 /// Total length of all cuts of @p plans in seconds at @p fps.
 [[nodiscard]] double seconds(const std::vector<Plan>& plans, Rational fps);

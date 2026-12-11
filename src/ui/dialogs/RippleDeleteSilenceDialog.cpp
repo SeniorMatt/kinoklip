@@ -2,7 +2,9 @@
 // RippleDeleteSilenceDialog implementation.
 #include "ui/dialogs/RippleDeleteSilenceDialog.h"
 
+#include "core/AudioTransitions.h"
 #include "core/EditOps.h"
+#include "core/EffectRegistry.h"
 #include "core/MediaPool.h"
 #include "core/Plural.h"
 #include "core/Project.h"
@@ -10,8 +12,10 @@
 #include "core/Timeline.h"
 #include "ui/common/DialogSizing.h"
 #include "ui/dialogs/NormalizeAudioDialog.h"
+#include "ui/timeline/TimelineWidget.h"
 
 #include <QCoreApplication>
+#include <QComboBox>
 #include <QDialogButtonBox>
 #include <QDoubleSpinBox>
 #include <QFormLayout>
@@ -39,12 +43,31 @@ constexpr int kPollMs = 50;
 QVector<quint64> silenceTargets(const Project& project, const SelectionModel& selection)
 {
     const TimelineData& d = project.timeline()->data();
+    QVector<quint64> ids;
+    // Audio clips of media or of compound / nested timelines (a selected video clip brings its
+    // linked audio).
+    const auto consider = [&](quint64 id) {
+        const auto loc = ops::findClip(d, id);
+        if (!loc || loc->track.type != TrackType::Audio || d.track(loc->track)->locked)
+            return;
+        const ClipData& c = d.track(loc->track)->clips[size_t(loc->clipIndex)];
+        if ((c.kind == ClipKind::Media || c.kind == ClipKind::Nested) && !ids.contains(id))
+            ids.append(id);
+    };
+    for (const quint64 id : selection.clips()) {
+        consider(id);
+        for (const quint64 linked : ops::linkedClips(d, id))
+            consider(linked);
+    }
+    std::sort(ids.begin(), ids.end(), [&d](quint64 a, quint64 b) {
+        const ClipData* ca = ops::clipById(d, a);
+        const ClipData* cb = ops::clipById(d, b);
+        return ca->start != cb->start ? ca->start < cb->start : a < b;
+    });
     QVector<quint64> out;
     QSet<quint64> groups;
-    for (const quint64 id : normalizeTargets(project, selection)) {
+    for (const quint64 id : std::as_const(ids)) {
         const ClipData* c = ops::clipById(d, id);
-        if (!c)
-            continue;
         if (c->linkGroup != 0 && groups.contains(c->linkGroup))
             continue; // the other half of a linked pair: it follows the first one's cuts
         if (c->linkGroup != 0)
@@ -89,20 +112,31 @@ RippleDeleteSilenceDialog::RippleDeleteSilenceDialog(
         tr("Audio kept before the speech that follows a silent part"));
     m_padAfter = millis("SilencePadAfter", QStringLiteral("padAfter"), 100,
         tr("Audio kept after the speech that comes before a silent part"));
+    m_transition = new QComboBox;
+    m_transition->setObjectName(QStringLiteral("SilenceTransition"));
+    m_transition->addItem(tr("Fade"), QString());
+    for (const EffectDescriptor* desc :
+        EffectRegistry::instance().byCategory(EffectCategory::AudioTransition))
+        m_transition->addItem(desc->name, desc->id);
+    const int transitionIndex = m_transition->findData(
+        settings.value(QStringLiteral("transition"), audiotransitions::defaultId()).toString());
+    m_transition->setCurrentIndex(transitionIndex >= 0 ? transitionIndex : 0);
+    m_transition->setToolTip(tr("The audio transition put on every new cut, or a plain fade"));
     m_fade = new QSpinBox;
     m_fade->setObjectName(QStringLiteral("SilenceFade"));
     m_fade->setRange(0, 60);
     m_fade->setSuffix(tr(" frames"));
     m_fade->setSpecialValueText(tr("None"));
-    m_fade->setValue(settings.value(QStringLiteral("fade"), 0).toInt());
-    m_fade->setToolTip(tr("Audio fade out and fade in at every new cut"));
+    m_fade->setValue(settings.value(QStringLiteral("transitionFrames"), 3).toInt());
+    m_fade->setToolTip(tr("Length of the audio transition or fade at every new cut, in frames"));
 
     auto* form = new QFormLayout;
     form->addRow(tr("Threshold"), m_threshold);
     form->addRow(tr("Minimum silence length"), m_minSilence);
     form->addRow(tr("Padding before"), m_padBefore);
     form->addRow(tr("Padding after"), m_padAfter);
-    form->addRow(tr("Audio fade at cuts"), m_fade);
+    form->addRow(tr("Audio Transition"), m_transition);
+    form->addRow(tr("Audio fade/transition length"), m_fade);
 
     m_preview = new QLabel;
     m_preview->setObjectName(QStringLiteral("SilencePreview"));
@@ -130,28 +164,47 @@ RippleDeleteSilenceDialog::RippleDeleteSilenceDialog(
         connect(box, &QDoubleSpinBox::valueChanged, this, [this] { refresh(); });
     for (QSpinBox* box : {m_minSilence, m_padBefore, m_padAfter, m_fade})
         connect(box, &QSpinBox::valueChanged, this, [this] { refresh(); });
+    connect(m_transition, &QComboBox::currentIndexChanged, this, [this] { refresh(); });
+    // The red areas on the timeline go away with the dialog.
+    connect(this, &QDialog::finished, this, [this] { showHighlight({}); });
 
-    // The sources are copied now: the worker never touches the project.
+    // The sources are copied now: the worker never touches the project. A compound or nested
+    // clip is analysed through the mixer on a snapshot (its mixed-down audio).
     const TimelineData& d = project->timeline()->data();
     std::vector<audionorm::Source> sources;
+    std::vector<bool> nested;
+    bool anyNested = false;
     for (const quint64 id : std::as_const(m_clips)) {
         audionorm::Source s;
-        if (const ClipData* c = ops::clipById(d, id)) {
+        const ClipData* c = ops::clipById(d, id);
+        if (c && c->kind == ClipKind::Media) {
             const MediaItem* item = project->mediaPool()->item(c->mediaId);
             s = silencecut::sourceOf(d, item ? item->path : QString(), *c);
         }
         sources.push_back(s);
+        nested.push_back(c && c->kind == ClipKind::Nested);
+        anyNested = anyNested || nested.back();
     }
+    std::shared_ptr<const TimelineData> snapshot;
+    std::shared_ptr<const MediaPathMap> media;
+    if (anyNested) {
+        snapshot = project->timeline()->snapshot();
+        media = makeMediaPathMap(project->mediaPool()->state());
+    }
+    const QVector<quint64> clips = m_clips;
     m_preview->setText(tr("Analysing the audio…"));
     m_shared = std::make_shared<Shared>();
-    m_future = QtConcurrent::run([sources, shared = m_shared] {
+    m_future = QtConcurrent::run([sources, nested, clips, snapshot, media, shared = m_shared] {
         std::vector<silencecut::Levels> out;
         const double count = double(std::max<size_t>(1, sources.size()));
         for (size_t i = 0; i < sources.size(); ++i) {
             if (shared->cancel)
                 break;
-            out.push_back(silencecut::analyse(sources[i], &shared->cancel,
-                [&](double f) { shared->permille = int(1000.0 * (double(i) + f) / count); }));
+            const auto progress
+                = [&](double f) { shared->permille = int(1000.0 * (double(i) + f) / count); };
+            out.push_back(nested[i]
+                    ? silencecut::analyseMix(*snapshot, clips[qsizetype(i)], media, &shared->cancel, progress)
+                    : silencecut::analyse(sources[i], &shared->cancel, progress));
         }
         return out;
     });
@@ -165,6 +218,7 @@ RippleDeleteSilenceDialog::RippleDeleteSilenceDialog(
 
 RippleDeleteSilenceDialog::~RippleDeleteSilenceDialog()
 {
+    showHighlight({});
     if (m_shared)
         m_shared->cancel = true;
     if (m_future.isValid())
@@ -179,6 +233,7 @@ silencecut::Params RippleDeleteSilenceDialog::params() const
     p.padBeforeSec = m_padBefore->value() / 1000.0;
     p.padAfterSec = m_padAfter->value() / 1000.0;
     p.fadeFrames = m_fade->value();
+    p.audioTransition = m_transition->currentData().toString();
     return p;
 }
 
@@ -189,6 +244,8 @@ void RippleDeleteSilenceDialog::setParams(const silencecut::Params& p)
     m_padBefore->setValue(int(p.padBeforeSec * 1000.0 + 0.5));
     m_padAfter->setValue(int(p.padAfterSec * 1000.0 + 0.5));
     m_fade->setValue(p.fadeFrames);
+    const int index = m_transition->findData(p.audioTransition);
+    m_transition->setCurrentIndex(index >= 0 ? index : 0);
 }
 
 bool RippleDeleteSilenceDialog::isAnalysing() const
@@ -248,10 +305,27 @@ void RippleDeleteSilenceDialog::refresh()
     QString text = plural(n, tr("%n silent part"), tr("%n silent parts"))
         + tr(", %1 s").arg(silencecut::seconds(m_plans, d.fps), 0, 'f', 1);
     if (skipped > 0)
-        text += QLatin1Char('\n') + plural(skipped, tr("%n clip skipped (speed change or no audio)"),
-                      tr("%n clips skipped (speed change or no audio)"));
+        text += QLatin1Char('\n') + plural(skipped, tr("%n clip skipped (no audio)"),
+                      tr("%n clips skipped (no audio)"));
     m_preview->setText(text);
     m_buttons->button(QDialogButtonBox::Ok)->setEnabled(n > 0);
+    showHighlight(silencecut::highlightOf(d, m_plans));
+}
+
+const silencecut::Highlight& RippleDeleteSilenceDialog::highlight() const
+{
+    return m_highlight;
+}
+
+void RippleDeleteSilenceDialog::showHighlight(const silencecut::Highlight& highlight)
+{
+    m_highlight = highlight;
+    // Every timeline view of the window (Edit, Cut, Audio pages) shows the silent areas red.
+    QWidget* top = parentWidget() ? parentWidget()->window() : nullptr;
+    if (!top)
+        return;
+    for (TimelineWidget* timeline : top->findChildren<TimelineWidget*>())
+        timeline->setSilenceHighlight(highlight);
 }
 
 int RippleDeleteSilenceDialog::applyCuts()
@@ -265,7 +339,8 @@ int RippleDeleteSilenceDialog::applyCuts()
     settings.setValue(QStringLiteral("minLength"), m_minSilence->value());
     settings.setValue(QStringLiteral("padBefore"), m_padBefore->value());
     settings.setValue(QStringLiteral("padAfter"), m_padAfter->value());
-    settings.setValue(QStringLiteral("fade"), p.fadeFrames);
+    settings.setValue(QStringLiteral("transitionFrames"), p.fadeFrames);
+    settings.setValue(QStringLiteral("transition"), p.audioTransition);
     if (silencecut::count(m_plans) == 0)
         return 0;
     m_project->beginEdit(tr("Ripple Delete Silence"));

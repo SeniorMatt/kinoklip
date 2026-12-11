@@ -126,6 +126,12 @@ public:
     /// `<target folder>/media/...`); the linked project becomes the open project.
     bool saveAsLinked(const QString& kkprojTarget);
 
+    /// Project Settings > Project storage: converts the saved project to a single-file project
+    /// (@p single) or a linked one, next to the old file, which stays untouched. The new file
+    /// is written under a temporary name and renamed into place only when complete, so a
+    /// failure leaves the old project as it was (and the request pending). True on success.
+    bool convertStorage(bool single);
+
 public slots:
     /// File > Project Manager (Shift+1), and at start-up: shows the Project Manager over the
     /// window (window-modal, never blocking the caller). Opening a project there closes it.

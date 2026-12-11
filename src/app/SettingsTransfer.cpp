@@ -85,7 +85,7 @@ const QVector<Rule>& rules()
         add("ui/scaleFactor", Kind::Text, 0, 16);
         add("ui/focusSearchOnPanelKey", Kind::Bool);
         add("project/autosaveMinutes", Kind::Int, 0, 120);
-        add("project/startupAction", Kind::Choice, 0, 0, {"manager", "last"});
+        add("project/startupAction", Kind::Choice, 0, 0, {"manager", "last", "new"});
         add("system/stillCacheMiB", Kind::Int, 16, 65536);
         add("system/renderBackend", Kind::Choice, 0, 0, {"auto", "cpu"});
         add("system/renderCacheLimitGiB", Kind::Int, 1, 100000);

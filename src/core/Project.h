@@ -155,6 +155,16 @@ public:
     /// True if there are unsaved changes.
     [[nodiscard]] bool isDirty() const;
 
+    /// How the project file stores media: referenced by path (Linked) or packed into the file
+    /// (Single File). Per project: it follows the file kind, and a request from Project Settings
+    /// is carried out by the next save (ProjectController::save), which converts the project.
+    enum class StorageRequest { None, Linked, SingleFile };
+    /// The storage kind the next save must convert to (None = keep the current kind).
+    [[nodiscard]] StorageRequest storageRequest() const { return m_storageRequest; }
+    /// Asks for @p request on the next save (marks the project modified); None withdraws it.
+    /// Cleared by new, load and every save.
+    void setStorageRequest(StorageRequest request);
+
     /// Resets to an empty project with default settings and V1/V2/A1/A2 tracks.
     void newProject();
     /// Writes the project to @p path (JSON, see core/readme.md) and makes it the current file.
@@ -500,6 +510,8 @@ public:
 signals:
     /// The modified state changed.
     void dirtyChanged(bool dirty);
+    /// storageRequest() changed.
+    void storageRequestChanged();
     /// The project name changed.
     void nameChanged(const QString& name);
     /// A save is about to start (ProjectController): views close the undo groups they keep
@@ -599,6 +611,7 @@ private:
     QString m_name;
     QString m_filePath;
     QStringList m_loadRepairs; ///< what the last load repaired (see loadRepaired())
+    StorageRequest m_storageRequest = StorageRequest::None;
     bool m_settingsDirty = false; ///< non-undoable changes (rename) since the last save
     bool m_lastDirty = false;
 

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // RippleDeleteSilenceDialog — Edit > Ripple Delete Silence (issue 50): threshold, minimum silence
-// length, padding, fades and a live count of the silent parts; cuts them out of the selected
-// audio clips and the clips linked to them as one undo step.
+// length, padding, audio transition and its length, a live count of the silent parts and the
+// silent areas in red on the timeline; cuts them out of the selected audio clips (media, speed
+// changed, compound) and the clips linked to them as one undo step.
 #pragma once
 
 #include "render/SilenceCut.h"
@@ -14,6 +15,7 @@
 #include <memory>
 #include <vector>
 
+class QComboBox;
 class QDialogButtonBox;
 class QDoubleSpinBox;
 class QLabel;
@@ -57,6 +59,9 @@ public:
     [[nodiscard]] const std::vector<silencecut::Plan>& plans() const { return m_plans; }
     /// The count line ("12 silent parts, 34.2 s").
     [[nodiscard]] QString previewText() const;
+    /// The silent areas that will be cut, per clip (also shown red on the timeline views of the
+    /// window while the dialog is open; empty before the analysis finished).
+    [[nodiscard]] const silencecut::Highlight& highlight() const;
     /// The OK button: makes the cuts. @return the number of cuts.
     int applyCuts();
 
@@ -67,6 +72,7 @@ private:
     void pollProgress();
     void finishAnalysis();
     void refresh();
+    void showHighlight(const silencecut::Highlight& highlight);
 
     Project* m_project;
     QVector<quint64> m_clips;
@@ -76,7 +82,9 @@ private:
     QSpinBox* m_minSilence = nullptr;
     QSpinBox* m_padBefore = nullptr;
     QSpinBox* m_padAfter = nullptr;
-    QSpinBox* m_fade = nullptr;
+    QComboBox* m_transition = nullptr; ///< Audio Transition (first entry: a plain fade)
+    QSpinBox* m_fade = nullptr; ///< Audio fade/transition length in frames
+    silencecut::Highlight m_highlight;
     QLabel* m_preview = nullptr;
     QProgressBar* m_progress = nullptr;
     QDialogButtonBox* m_buttons = nullptr;

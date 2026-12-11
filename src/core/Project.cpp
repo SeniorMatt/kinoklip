@@ -319,6 +319,15 @@ bool Project::isDirty() const
     return m_settingsDirty || !m_undoStack->isClean();
 }
 
+void Project::setStorageRequest(StorageRequest request)
+{
+    if (request == m_storageRequest)
+        return;
+    m_storageRequest = request;
+    setSettingsDirty(m_settingsDirty || request != StorageRequest::None);
+    emit storageRequestChanged();
+}
+
 void Project::setFilePath(const QString& path)
 {
     if (path == m_filePath)
@@ -390,6 +399,7 @@ void Project::newProject()
         {first.uid, std::make_shared<const TimelineData>(std::move(first)), 0, {}});
     resetTimelines(std::move(timelineSlots), 1, {1});
     setFilePath({});
+    m_storageRequest = StorageRequest::None;
     m_settingsDirty = false;
     emitDirtyIfChanged();
     emit nameChanged(m_name);
@@ -679,6 +689,7 @@ void Project::markSaved(const QString& path)
 {
     setFilePath(QFileInfo(path).absoluteFilePath());
     m_undoStack->setClean();
+    m_storageRequest = StorageRequest::None;
     m_settingsDirty = false;
     emitDirtyIfChanged();
 }
@@ -788,6 +799,7 @@ bool Project::loadBytes(
         return fail(tr("%1: %2").arg(path, loadError));
     startuptrace::mark("load: fromJson done");
     setFilePath(QFileInfo(path).absoluteFilePath());
+    m_storageRequest = StorageRequest::None;
     m_settingsDirty = false;
     emitDirtyIfChanged();
     emit nameChanged(m_name);

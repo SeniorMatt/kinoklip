@@ -107,15 +107,32 @@ void setProjectLibraryDirectory(const QString& dir)
         QSettings().setValue(QLatin1String(kProjectLibraryDirectory), dir);
 }
 
+StartupAction startupAction()
+{
+    const QString value = QSettings().value(QLatin1String(kStartupAction)).toString();
+    if (value == QLatin1String("last"))
+        return StartupAction::LastProject;
+    if (value == QLatin1String("new"))
+        return StartupAction::NewProject;
+    return StartupAction::ProjectManager;
+}
+
+void setStartupAction(StartupAction action)
+{
+    const char* value = action == StartupAction::LastProject ? "last"
+        : action == StartupAction::NewProject                ? "new"
+                                                             : "manager";
+    QSettings().setValue(QLatin1String(kStartupAction), QLatin1String(value));
+}
+
 bool startupShowsProjectManager()
 {
-    return QSettings().value(QLatin1String(kStartupAction)).toString() != QLatin1String("last");
+    return startupAction() == StartupAction::ProjectManager;
 }
 
 void setStartupShowsProjectManager(bool show)
 {
-    QSettings().setValue(
-        QLatin1String(kStartupAction), show ? QStringLiteral("manager") : QStringLiteral("last"));
+    setStartupAction(show ? StartupAction::ProjectManager : StartupAction::LastProject);
 }
 
 int stillCacheMiB()

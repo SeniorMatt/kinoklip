@@ -664,6 +664,20 @@ void TimelinePainter::paintClip(QPainter& p, const TimelinePaintInput& in, int r
 
     if (!clip.enabled)
         p.fillRect(visible, withAlpha(sc().shadow, 150));
+    if (in.silence) {
+        // Ripple Delete Silence: the silent areas that will be cut, red over the clip.
+        const auto it = in.silence->constFind(clip.id);
+        if (it != in.silence->constEnd()) {
+            for (const auto& [from, to] : it.value()) {
+                const double x0 = std::max(L.frameToX(double(from)) + animDx, visLeft);
+                const double x1 = std::min(L.frameToX(double(to)) + animDx, visRight);
+                if (x1 <= x0)
+                    continue;
+                p.fillRect(QRectF(x0, r.top(), x1 - x0, r.height()), withAlpha(sc().negative, 150));
+                p.fillRect(QRectF(x0, r.top(), x1 - x0, 2), sc().negative);
+            }
+        }
+    }
     if (selected) {
         p.setPen(QPen(sc().selection, 2));
         p.drawRect(QRectF(r.left() + 1, r.top() + 1, r.width() - 2, r.height() - 2));

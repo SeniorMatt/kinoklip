@@ -197,6 +197,10 @@ public slots:
     [[nodiscard]] bool showWaveforms() const { return m_showWaveforms; }
     /// Media clips show their source in timecode after the name (spec 12.14; off by default).
     void setShowSourceTimecode(bool on);
+    /// The silent areas Ripple Delete Silence will cut, per clip id, drawn red over the clips
+    /// (empty = none). View only; repaints at once.
+    void setSilenceHighlight(const SilenceHighlight& highlight);
+    [[nodiscard]] const SilenceHighlight& silenceHighlight() const { return m_silence; }
     [[nodiscard]] bool showSourceTimecode() const { return m_showSourceTimecode; }
     /// Adds the Track Height submenu (Small / Medium / Large, spec 12.10) for track @p ref, or
     /// for every track with @p allTracks (the Timeline View Options menu).
@@ -540,6 +544,7 @@ private:
     QPointer<QMenu> m_retimeMenu; ///< open speed / speed point menu
     NestedPreview* m_nestedPreview = nullptr; ///< child QObject: compound clip previews
     TimelineOverlay m_overlay;
+    SilenceHighlight m_silence;
     DroppedFileProbe* m_fileProbe = nullptr; ///< child: probes of dragged-in files (lazy)
     QStringList m_dragFiles; ///< paths of the file drag over the timeline (empty: none)
     QPointF m_dragPos; ///< last DragMove position of that drag (re-planned after a probe)

@@ -578,7 +578,9 @@ int main(int argc, char** argv)
             projects->openFile(options.projectFile, false); // offers that project's autosave
         } else if (projects->offerRecovery()) {
             // restored: that project is open
-        } else if (!kk::prefs::startupShowsProjectManager()) {
+        } else if (kk::prefs::startupAction() == kk::prefs::StartupAction::NewProject) {
+            // the window already holds a fresh untitled project
+        } else if (kk::prefs::startupAction() == kk::prefs::StartupAction::LastProject) {
             projects->openLastProject();
         } else if (QGuiApplication::platformName() != QLatin1String("offscreen")) {
             if (welcome) {

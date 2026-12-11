@@ -195,6 +195,14 @@ bool ProjectController::save()
     if (m_ctx.project->filePath().isEmpty())
         return saveAs();
     QString error;
+    // Project Settings asked for the other storage kind: this save converts the project.
+    if (m_ctx.project->storageRequest() != Project::StorageRequest::None) {
+        const bool wantSingle
+            = m_ctx.project->storageRequest() == Project::StorageRequest::SingleFile;
+        if (wantSingle != isSingleFile())
+            return convertStorage(wantSingle);
+        m_ctx.project->setStorageRequest(Project::StorageRequest::None); // already that kind
+    }
     if (pack::isContainerFile(m_ctx.project->filePath())) {
         if (!m_package || m_readOnly) {
             QMessageBox::information(m_window, tr("Save Project"),
@@ -220,9 +228,11 @@ bool ProjectController::saveAs()
     Q_EMIT m_ctx.project->aboutToSave();
     // A never-saved project offers the kind New Project would create; otherwise its own kind.
     const QString current = m_ctx.project->filePath();
-    const bool single = current.isEmpty()
+    bool single = current.isEmpty()
         ? NewProjectDialog::preferredKindId() == QLatin1String(pack::kContainerSuffix)
         : pack::isContainerFile(current);
+    if (m_ctx.project->storageRequest() != Project::StorageRequest::None)
+        single = m_ctx.project->storageRequest() == Project::StorageRequest::SingleFile;
     const QString suffix
         = single ? QLatin1String(pack::kContainerSuffix) : QLatin1String(appinfo::projectExtension);
     QString path = platform::getSaveFileName(m_window, tr("Save Project As"), saveFilter(single),

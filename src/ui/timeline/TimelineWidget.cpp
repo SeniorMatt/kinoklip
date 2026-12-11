@@ -443,6 +443,8 @@ void TimelineWidget::paintEvent(QPaintEvent*)
     in.thumbnails = m_thumbMode;
     in.waveforms = m_showWaveforms;
     in.sourceTimecode = m_showSourceTimecode;
+    if (!m_silence.isEmpty())
+        in.silence = &m_silence;
     if (uianim::enabled()) {
         m_anim.observeSnap(m_overlay.snapFrame);
         m_anim.observeEditPoint(in.editTailClip, in.editHeadClip);
@@ -474,6 +476,14 @@ void TimelineWidget::setShowSourceTimecode(bool on)
     if (m_showSourceTimecode == on)
         return;
     m_showSourceTimecode = on;
+    viewport()->update();
+}
+
+void TimelineWidget::setSilenceHighlight(const SilenceHighlight& highlight)
+{
+    if (m_silence == highlight)
+        return;
+    m_silence = highlight;
     viewport()->update();
 }
 

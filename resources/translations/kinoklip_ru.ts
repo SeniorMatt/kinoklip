@@ -31575,6 +31575,22 @@ Estimated size after compacting: %3</source>
         <source>The project archive could not be restored: %1</source>
         <translation>Не удалось восстановить архив проекта: %1</translation>
     </message>
+    <message>
+        <source>%1 already exists. Move or rename it, then save again to change how the project is stored.</source>
+        <translation>%1 уже существует. Переместите или переименуйте его и сохраните снова, чтобы изменить способ хранения проекта.</translation>
+    </message>
+    <message>
+        <source>The project is now a single file: %1
+The previous project file %2 was left in place.</source>
+        <translation>Теперь проект — один файл: %1
+Прежний файл проекта %2 оставлен на месте.</translation>
+    </message>
+    <message>
+        <source>The project now links its media: %1
+The previous project file %2 was left in place.</source>
+        <translation>Теперь проект ссылается на свои медиафайлы: %1
+Прежний файл проекта %2 оставлен на месте.</translation>
+    </message>
 </context>
 <context>
     <name>kk::ProjectKinds</name>
@@ -32127,12 +32143,20 @@ Estimated size after compacting: %3</source>
         <translation>Начинать с открытия проекта, над которым вы работали последним.</translation>
     </message>
     <message>
-        <source>What Kinoklip does when it starts: show the Project Manager to pick a project, or open the project you worked on last.</source>
-        <translation>Что делает Kinoklip при запуске: показывает менеджер проектов для выбора проекта или открывает проект, над которым вы работали последним.</translation>
-    </message>
-    <message>
         <source>At start-up</source>
         <translation>При запуске</translation>
+    </message>
+    <message>
+        <source>Start New Project</source>
+        <translation>Начать новый проект</translation>
+    </message>
+    <message>
+        <source>Start with a new, empty untitled project.</source>
+        <translation>Начать с нового пустого проекта без названия.</translation>
+    </message>
+    <message>
+        <source>What Kinoklip does when it starts: show the Project Manager to pick a project, open the project you worked on last, or start a new project.</source>
+        <translation>Что делает Kinoklip при запуске: показывает менеджер проектов для выбора проекта, открывает проект, над которым вы работали последним, или начинает новый проект.</translation>
     </message>
 </context>
 <context>
@@ -32800,6 +32824,30 @@ The timelines that use the project settings are converted: clips, markers and ef
     <message>
         <source>Project Settings</source>
         <translation>Настройки проекта</translation>
+    </message>
+    <message>
+        <source>Linked</source>
+        <translation>Связанный</translation>
+    </message>
+    <message>
+        <source>Single File</source>
+        <translation>Один файл</translation>
+    </message>
+    <message>
+        <source>Project storage</source>
+        <translation>Хранение проекта</translation>
+    </message>
+    <message>
+        <source>The project file only refers to the media by path. The media stay where they are.</source>
+        <translation>Файл проекта лишь ссылается на медиа по пути. Медиафайлы остаются на своих местах.</translation>
+    </message>
+    <message>
+        <source>The media are packed into the project file, so it can be moved or shared as one file.</source>
+        <translation>Медиа упаковываются в файл проекта, поэтому его можно переносить и передавать как один файл.</translation>
+    </message>
+    <message>
+        <source>How this project is stored. Changing it converts the project the next time you save: the new file is written next to the old one, which stays in place.</source>
+        <translation>Как хранится этот проект. Изменение преобразует проект при следующем сохранении: новый файл записывается рядом со старым, который остаётся на месте.</translation>
     </message>
 </context>
 <context>
@@ -41744,10 +41792,6 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
         <translation>Звук, который сохраняется после речи перед участком тишины</translation>
     </message>
     <message>
-        <source>Audio fade out and fade in at every new cut</source>
-        <translation>Затухание и нарастание звука на каждом новом разрезе</translation>
-    </message>
-    <message>
         <source>Threshold</source>
         <translation>Порог</translation>
     </message>
@@ -41762,10 +41806,6 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>Padding after</source>
         <translation>Отступ после</translation>
-    </message>
-    <message>
-        <source>Audio fade at cuts</source>
-        <translation>Затухание звука на разрезах</translation>
     </message>
     <message>
         <source>Analysing the audio…</source>
@@ -41784,16 +41824,36 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
         <translation>, %1 с</translation>
     </message>
     <message>
-        <source>%n clip skipped (speed change or no audio)</source>
-        <translation>%n клип пропущен (изменение скорости или нет звука)</translation>
-    </message>
-    <message>
-        <source>%n clips skipped (speed change or no audio)</source>
-        <translation>%n клипов пропущено (изменение скорости или нет звука)</translation>
-    </message>
-    <message>
         <source>Select one or more audio clips in the timeline.</source>
         <translation>Выберите на таймлайне один или несколько звуковых клипов.</translation>
+    </message>
+    <message>
+        <source>Fade</source>
+        <translation>Затухание</translation>
+    </message>
+    <message>
+        <source>The audio transition put on every new cut, or a plain fade</source>
+        <translation>Аудиопереход на каждом новом разрезе или простое затухание</translation>
+    </message>
+    <message>
+        <source>Length of the audio transition or fade at every new cut, in frames</source>
+        <translation>Длина аудиоперехода или затухания на каждом новом разрезе, в кадрах</translation>
+    </message>
+    <message>
+        <source>Audio Transition</source>
+        <translation>Аудиопереход</translation>
+    </message>
+    <message>
+        <source>Audio fade/transition length</source>
+        <translation>Длина затухания/аудиоперехода</translation>
+    </message>
+    <message>
+        <source>%n clip skipped (no audio)</source>
+        <translation>%n клип пропущен (нет звука)</translation>
+    </message>
+    <message>
+        <source>%n clips skipped (no audio)</source>
+        <translation>%n клипов пропущено (нет звука)</translation>
     </message>
 </context>
 </TS>

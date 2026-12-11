@@ -80,6 +80,14 @@ private slots:
         prefs::setStartupShowsProjectManager(false);
         QVERIFY(!prefs::startupShowsProjectManager());
         prefs::setStartupShowsProjectManager(true);
+        // Issue 65: a third choice, a new untitled project.
+        QCOMPARE(prefs::startupAction(), prefs::StartupAction::ProjectManager);
+        prefs::setStartupAction(prefs::StartupAction::NewProject);
+        QCOMPARE(prefs::startupAction(), prefs::StartupAction::NewProject);
+        QVERIFY(!prefs::startupShowsProjectManager());
+        prefs::setStartupAction(prefs::StartupAction::LastProject);
+        QCOMPARE(prefs::startupAction(), prefs::StartupAction::LastProject);
+        prefs::setStartupAction(prefs::StartupAction::ProjectManager);
     }
 
     void listsFoldersAndProjectsOnly()
