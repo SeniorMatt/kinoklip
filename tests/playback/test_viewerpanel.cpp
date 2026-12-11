@@ -347,7 +347,7 @@ private Q_SLOTS:
         window.show();
         QVERIFY(QTest::qWaitForWindowExposed(&window));
         QVERIFY(!panel->dragHandle(ViewerPanel::SourcePart::Video)->isVisible()); // nothing loaded
-        QVERIFY(!panel->sourceMime(ViewerPanel::SourcePart::Both));
+        QVERIFY(!std::unique_ptr<QMimeData>(panel->sourceMime(ViewerPanel::SourcePart::Both)));
 
         panel->setSourceMedia(av);
         SourceDragHandle* video = panel->dragHandle(ViewerPanel::SourcePart::Video);
@@ -392,8 +392,8 @@ private Q_SLOTS:
         // An audio-only clip has no video grip; a clip without audio has no audio grip.
         panel->setSourceMedia(wav);
         QVERIFY(!video->isVisible() && audio->isVisible());
-        QVERIFY(!panel->sourceMime(ViewerPanel::SourcePart::Video));
-        QVERIFY(panel->sourceMime(ViewerPanel::SourcePart::Audio));
+        QVERIFY(!std::unique_ptr<QMimeData>(panel->sourceMime(ViewerPanel::SourcePart::Video)));
+        QVERIFY(std::unique_ptr<QMimeData>(panel->sourceMime(ViewerPanel::SourcePart::Audio)));
         panel->setSourceMedia(QString());
         QVERIFY(!video->isVisible() && !audio->isVisible());
     }
