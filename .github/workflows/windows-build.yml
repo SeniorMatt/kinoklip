@@ -113,6 +113,23 @@ jobs:
         continue-on-error: true
         run: python3 scripts/windows_check_imports.py "$GITHUB_WORKSPACE/dist/windows/Kinoklip-windows-x86_64/bin" | tail -40
 
+      - name: Load check of the package DLLs
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $bin = (Resolve-Path "dist\windows\Kinoklip-windows-x86_64\bin").Path
+          $sig = '[DllImport("kernel32", SetLastError=true, CharSet=CharSet.Unicode)] public static extern IntPtr LoadLibraryW(string f); [DllImport("kernel32", SetLastError=true, CharSet=CharSet.Unicode)] public static extern bool SetDllDirectoryW(string f);'
+          Add-Type -MemberDefinition $sig -Name K -Namespace W
+          [W.K]::SetDllDirectoryW($bin) | Out-Null
+          foreach ($d in Get-ChildItem $bin -Recurse -Filter *.dll) {
+            $h = [W.K]::LoadLibraryW($d.FullName)
+            if ($h -eq [IntPtr]::Zero) { "FAILED $($d.FullName.Substring($bin.Length)): error $([Runtime.InteropServices.Marshal]::GetLastWin32Error())" }
+          }
+          foreach ($e in "kinoklip-ofx-probe","kinoklip-audio-probe","kinoklip-hwenc-probe") {
+            & "$bin\$e.exe" 2>&1 | Out-Null; "$e exit code $LASTEXITCODE"
+          }
+
       - name: Smoke test (the packaged program, from the plain Windows shell)
         if: ${{ !cancelled() }}
         shell: pwsh
@@ -137,7 +154,7 @@ jobs:
             for t in $(sed 's/^[0-9]*://' "$KK_BUILD_DIR/Testing/Temporary/LastTestsFailed.log"); do
               case "$t" in check_*) continue;; esac
               echo "=== $t"
-              (cd "$KK_BUILD_DIR" && KK_RESOLVE_LOOK=1 timeout 120 "./$t.exe" 2>&1 | grep -v "^PASS\|^QDEBUG\|^Totals\|^\*\*\*\*\*\*\*\*\*" | head -30)
+              (cd "$KK_BUILD_DIR" && KK_RESOLVE_LOOK=1 timeout 120 "./$t.exe" 2>&1 | grep -v "^PASS\|^QDEBUG\|^Totals\|^\*\*\*\*\*\*\*\*\*" | head -30) || true
             done
           fi
 
