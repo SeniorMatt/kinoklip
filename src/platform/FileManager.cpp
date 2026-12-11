@@ -2,6 +2,21 @@
 // FileManager implementation: FileManager1.ShowItems with an open-the-folder fallback.
 #include "platform/FileManager.h"
 
+#ifdef KK_NO_DBUS
+#include <QFileInfo>
+#include <QProcess>
+#include <QDir>
+
+namespace kk::platform {
+void showInFileManager(const QString& path)
+{
+    // Explorer selects the file: explorer.exe /select,"C:\path\file"
+    const QString native = QDir::toNativeSeparators(QFileInfo(path).absoluteFilePath());
+    QProcess::startDetached(QStringLiteral("explorer.exe"), {QStringLiteral("/select,") + native});
+}
+} // namespace kk::platform
+
+#else
 #include "platform/OpenUrl.h"
 
 #include <QDBusConnection>
@@ -51,3 +66,4 @@ void showInFileManager(const QString& path)
 }
 
 } // namespace kk::platform
+#endif // KK_NO_DBUS

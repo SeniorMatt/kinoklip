@@ -2,6 +2,16 @@
 // DesktopNotifications implementation.
 #include "platform/DesktopNotifications.h"
 
+#ifdef KK_NO_DBUS
+// Windows: no D-Bus notification services; the render-finished message goes without one.
+namespace kk::platform {
+std::unique_ptr<Notifier> createDesktopNotifier(QObject*)
+{
+    return nullptr;
+}
+} // namespace kk::platform
+
+#else
 #include "app/AppInfo.h"
 
 #include <QDBusConnectionInterface>
@@ -255,3 +265,4 @@ std::unique_ptr<Notifier> createDesktopNotifier(QObject* parent)
 }
 
 } // namespace kk::platform
+#endif // KK_NO_DBUS

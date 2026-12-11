@@ -152,12 +152,21 @@ QStringList AudioPluginRegistry::searchDirs(const QString& format) const
     }
     dirs << userDir(format);
     for (const QString& p : QString::fromLocal8Bit(qgetenv(lv2 ? "LV2_PATH" : "CLAP_PATH"))
-                                .split(QLatin1Char(':'), Qt::SkipEmptyParts))
+                                .split(QDir::listSeparator(), Qt::SkipEmptyParts))
         dirs << p;
+#ifdef Q_OS_WIN
+    // %COMMONPROGRAMFILES%\CLAP and \LV2, %LOCALAPPDATA%\Programs\Common\CLAP and \LV2 (the plugin standards)
+    const QString clapLv2 = lv2 ? QStringLiteral("LV2") : QStringLiteral("CLAP");
+    if (const QString common = qEnvironmentVariable("CommonProgramFiles"); !common.isEmpty())
+        dirs << QDir::fromNativeSeparators(common) + QLatin1Char('/') + clapLv2;
+    if (const QString local = qEnvironmentVariable("LOCALAPPDATA"); !local.isEmpty())
+        dirs << QDir::fromNativeSeparators(local) + QStringLiteral("/Programs/Common/") + clapLv2;
+#else
     dirs << QDir::homePath() + QLatin1Char('/') + (lv2 ? QStringLiteral(".lv2") : QStringLiteral(".clap"));
     dirs << QStringLiteral("/usr/local/lib/") + name << QStringLiteral("/usr/lib/") + name;
     if (lv2)
         dirs << QStringLiteral("/usr/lib64/lv2");
+#endif
     dirs.removeDuplicates();
     return dirs;
 }
@@ -520,7 +529,7 @@ AudioPluginRegistry::Jobs AudioPluginRegistry::discover(bool retryBad, const QSt
                     return QStringLiteral("user");
                 if (dir.contains(QLatin1String("share/kinoklip/")) || dir == QString::fromLocal8Bit(bundledEnv))
                     return QStringLiteral("bundled");
-                if (dir.startsWith(QLatin1String("/usr/")))
+                if (dir.startsWith(QLatin1String("/usr/")) || dir.contains(QLatin1String("/Common")))
                     return QStringLiteral("system");
                 return QStringLiteral("other");
             }();

@@ -39,14 +39,19 @@ if(KK_SANITIZE)
   add_compile_definitions(KK_SANITIZED=1) # timing tests skip their speed asserts (about 3x slower)
 endif()
 
-find_package(Qt6 6.4 REQUIRED COMPONENTS Core Gui Widgets Multimedia Svg SvgWidgets OpenGL OpenGLWidgets Concurrent DBus Network Test)
+find_package(Qt6 6.4 REQUIRED COMPONENTS Core Gui Widgets Multimedia Svg SvgWidgets OpenGL OpenGLWidgets Concurrent Network Test)
+# D-Bus (portals, notifications, the Libadwaita style's colour scheme) is Linux only: the Windows build
+# (docs/building-windows.md) has no session bus.
+if(NOT WIN32)
+  find_package(Qt6 6.4 REQUIRED COMPONENTS DBus)
+endif()
 
 # Qt's private QDesktopUnixServices (Qt >= 6.9) exports our window for the XDG desktop portal
 # ("wayland:<handle>"), so the native file dialog is attached to the Kinoklip window
 # (src/platform/PortalFileChooser.cpp). Optional: without it the dialog still works, unparented
 # on Wayland.
 set(KK_HAVE_PORTAL_WINDOW_ID OFF)
-if(Qt6_VERSION VERSION_GREATER_EQUAL 6.9)
+if(Qt6_VERSION VERSION_GREATER_EQUAL 6.9 AND NOT WIN32)
   find_package(Qt6 QUIET COMPONENTS GuiPrivate)
   if(TARGET Qt6::GuiPrivate)
     set(KK_HAVE_PORTAL_WINDOW_ID ON)
@@ -69,7 +74,7 @@ if(KK_USE_KF6)
 endif()
 message(STATUS "KDE Frameworks 6 (Breeze colour schemes + icons): ${KK_HAVE_KF6}")
 
-# FFmpeg: pkg-config on Linux/macOS. (Windows later: FFMPEG_ROOT + find_library.)
+# FFmpeg: pkg-config (Linux; Windows through MSYS2's pkgconf, docs/building-windows.md).
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(FFMPEG REQUIRED IMPORTED_TARGET
   libavformat libavcodec libavutil libswscale libswresample libavfilter)
@@ -88,7 +93,7 @@ endif()
 # sratom, zix and the LV2 headers (all ISC / MIT-style). Without lilv the Plugins page says LV2 is not
 # available in this build; CLAP (vendored MIT headers) needs nothing.
 option(KK_WITH_LV2 "Host LV2 audio effect plugins through lilv (if found)" ON)
-if(KK_WITH_LV2)
+if(KK_WITH_LV2 AND NOT WIN32) # Windows: CLAP only for now
   pkg_check_modules(LILV IMPORTED_TARGET lilv-0 lv2)
 endif()
 message(STATUS "LV2 hosting (lilv): ${LILV_FOUND} ${LILV_VERSION}")
@@ -109,6 +114,10 @@ list(FILTER KK_SOURCES EXCLUDE REGEX ".*/src/main\\.cpp$")
 # The OpenFX host is its own small library (below) so the probe program needs no Qt Widgets.
 list(FILTER KK_SOURCES EXCLUDE REGEX ".*/src/ofx/.*")
 list(FILTER KK_SOURCES EXCLUDE REGEX ".*/src/audioplug/.*")
+if(WIN32)
+  # The XDG desktop portal file chooser needs D-Bus (Linux only); Qt's own dialog is used.
+  list(FILTER KK_SOURCES EXCLUDE REGEX ".*/src/platform/PortalFileChooser\\.(cpp|h)$")
+endif()
 
 add_library(kinoklip_core STATIC ${KK_SOURCES})
 
@@ -116,7 +125,7 @@ add_library(kinoklip_core STATIC ${KK_SOURCES})
 add_library(kk_ofx STATIC src/ofx/OfxHost.cpp src/ofx/OfxInfo.cpp src/ofx/OfxHost.h)
 target_include_directories(kk_ofx PUBLIC ${CMAKE_SOURCE_DIR}/src
   PRIVATE ${CMAKE_SOURCE_DIR}/third_party/openfx/include)
-target_link_libraries(kk_ofx PUBLIC Qt6::Core ${CMAKE_DL_LIBS})
+target_link_libraries(kk_ofx PUBLIC Qt6::Core ${CMAKE_DL_LIBS}) # Windows loads through QLibrary
 set_target_properties(kk_ofx PROPERTIES POSITION_INDEPENDENT_CODE ON)
 target_link_libraries(kinoklip_core PUBLIC kk_ofx)
 # kinoklip-ofx-probe: loads one OpenFX bundle in a process of its own (bad-plugin detection).
@@ -172,7 +181,12 @@ add_library(kk_adwaita STATIC ${KK_ADWAITA_SOURCES}
 set_target_properties(kk_adwaita PROPERTIES AUTOMOC ON AUTORCC ON POSITION_INDEPENDENT_CODE ON)
 target_include_directories(kk_adwaita PUBLIC ${CMAKE_SOURCE_DIR}/third_party/qt-libadwaita/src)
 target_compile_options(kk_adwaita PRIVATE -w)
-target_link_libraries(kk_adwaita PUBLIC Qt6::Widgets Qt6::DBus)
+target_link_libraries(kk_adwaita PUBLIC Qt6::Widgets)
+if(NOT WIN32)
+  target_link_libraries(kk_adwaita PUBLIC Qt6::DBus)
+else()
+  target_compile_definitions(kk_adwaita PUBLIC KK_NO_DBUS=1)
+endif()
 target_link_libraries(kinoklip_core PUBLIC kk_adwaita)
 target_compile_definitions(kinoklip_core PUBLIC
   KK_APP_NAME="${APP_NAME}" KK_APP_ID="${APP_ID}" KK_APP_VERSION="${PROJECT_VERSION}"
@@ -182,7 +196,14 @@ target_compile_definitions(kinoklip_core PRIVATE KK_PLUGIN_EXAMPLES_SOURCE_DIR="
   KK_PLUGIN_BUNDLED_SOURCE_DIR="${CMAKE_SOURCE_DIR}/plugins/bundled")
 target_link_libraries(kinoklip_core PUBLIC
   Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Multimedia Qt6::Svg Qt6::SvgWidgets
-  Qt6::OpenGL Qt6::OpenGLWidgets Qt6::Concurrent Qt6::DBus Qt6::Network PkgConfig::FFMPEG)
+  Qt6::OpenGL Qt6::OpenGLWidgets Qt6::Concurrent Qt6::Network PkgConfig::FFMPEG)
+if(NOT WIN32)
+  target_link_libraries(kinoklip_core PUBLIC Qt6::DBus)
+else()
+  # Windows: no D-Bus, VA-API, Wayland, portal file chooser or zsync updates (docs/building-windows.md).
+  target_compile_definitions(kinoklip_core PUBLIC KK_NO_DBUS=1)
+  target_link_libraries(kinoklip_core PUBLIC ws2_32 psapi)
+endif()
 if(KK_HAVE_PORTAL_WINDOW_ID)
   target_link_libraries(kinoklip_core PRIVATE Qt6::GuiPrivate)
   target_compile_definitions(kinoklip_core PRIVATE KK_HAVE_PORTAL_WINDOW_ID)
@@ -278,7 +299,9 @@ endif()
 # ---- Application ----
 add_executable(${APP_ID} src/main.cpp)
 target_link_libraries(${APP_ID} PRIVATE kinoklip_core)
-set_target_properties(${APP_ID} PROPERTIES WIN32_EXECUTABLE ON MACOSX_BUNDLE ON)
+# Windows: a console program for now, so `kinoklip --version`, `kinoklip mcp` and the command line work
+# (phase 2: a GUI subsystem build that attaches to the parent console).
+set_target_properties(${APP_ID} PROPERTIES MACOSX_BUNDLE ON)
 install(TARGETS ${APP_ID} RUNTIME DESTINATION bin BUNDLE DESTINATION .)
 # Example plugins and the plugin manifest schema (docs/plugins); bundled plugins go to
 # share/kinoklip/plugins.
@@ -291,6 +314,10 @@ enable_testing()
 set(KK_TESTS_CLASSIC_LOOK test_effectstackshots test_theme test_themeswitch test_resolvelook test_welcome test_looklive test_timelinelook test_otherstyles test_schemecolors)
 find_program(KK_DBUS_RUN_SESSION dbus-run-session)
 file(GLOB_RECURSE KK_TESTS CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/tests/test_*.cpp)
+if(WIN32)
+  # Tests of the Linux-only parts: the portal file chooser, D-Bus notifications and OpenURI, Wayland.
+  list(FILTER KK_TESTS EXCLUDE REGEX ".*/test_(filedialogs|rendernotify|openurl|wayland)\\.cpp$")
+endif()
 foreach(test_src ${KK_TESTS})
   get_filename_component(test_name ${test_src} NAME_WE)
   # Sanitizer builds: scripts/lsan_run.sh gives each test its own sanitizer log file.
@@ -323,7 +350,9 @@ endforeach()
 
 # Test OpenFX plugins (tests/ofx/kk_test_ofx.cpp): the plain plugin, one that aborts while loading and one that
 # hangs while loading, each as a bundle in <build>/ofx-test (what tests/ofx/test_ofx.cpp and test_ofxrender.cpp scan).
-if(CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm64")
+if(WIN32)
+  set(KK_OFX_ARCH "Win64")
+elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm64")
   set(KK_OFX_ARCH "Linux-arm-64")
 else()
   set(KK_OFX_ARCH "Linux-x86-64")

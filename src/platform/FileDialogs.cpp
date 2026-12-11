@@ -2,7 +2,9 @@
 // FileDialogs implementation: portal first, QFileDialog as the fallback.
 #include "platform/FileDialogs.h"
 
+#ifndef KK_NO_DBUS
 #include "platform/PortalFileChooser.h"
+#endif
 
 #include <QDir>
 #include <QFileDialog>
@@ -20,10 +22,19 @@ namespace {
 
 Q_LOGGING_CATEGORY(lcFileDialogs, "kinoklip.filedialogs", QtInfoMsg)
 
+#ifdef KK_NO_DBUS
+// Windows: no portal; Qt's own dialog (the native Windows one) is the only backend.
+namespace portal {
+inline constexpr uint kDirectoryVersion = 3;
+inline bool isDocumentPortalPath(const QString&) { return false; }
+} // namespace portal
+#endif
+
 constexpr char kOverrideVar[] = "KINOKLIP_FILE_DIALOG";
 /// Test hook: talk to this D-Bus name instead of org.freedesktop.portal.Desktop.
 constexpr char kServiceVar[] = "KINOKLIP_PORTAL_SERVICE";
 
+#ifndef KK_NO_DBUS
 QString portalService()
 {
     const QString s = qEnvironmentVariable(kServiceVar);
@@ -43,6 +54,7 @@ uint portalVersion()
     }
     return *cached;
 }
+#endif
 
 QStringList runQtDialog(QWidget* parent, const FileDialogRequest& r, const QString& startDir)
 {
@@ -91,6 +103,9 @@ FileDialogBackend chooseFileDialogBackend(
         return FileDialogBackend::Qt;
     if (portalVersion == 0)
         return FileDialogBackend::Qt;
+#ifdef KK_NO_DBUS
+    return FileDialogBackend::Qt;
+#endif
     if (mode == FileDialogRequest::Mode::Directory && portalVersion < portal::kDirectoryVersion)
         return FileDialogBackend::Qt;
     return FileDialogBackend::Portal;
@@ -101,7 +116,11 @@ FileDialogBackend currentFileDialogBackend(FileDialogRequest::Mode mode)
     const QString override = qEnvironmentVariable(kOverrideVar);
     if (override.trimmed().compare(QLatin1String("qt"), Qt::CaseInsensitive) == 0)
         return FileDialogBackend::Qt; // no need to touch the bus
+#ifdef KK_NO_DBUS
+    return FileDialogBackend::Qt;
+#else
     return chooseFileDialogBackend(override, portalVersion(), mode);
+#endif
 }
 
 QString startDirectory(const FileDialogRequest& request)
@@ -136,6 +155,7 @@ QStringList runFileDialog(QWidget* parent, const FileDialogRequest& request)
     const QString startDir = startDirectory(request);
     QStringList paths;
     bool done = false;
+#ifndef KK_NO_DBUS
     if (currentFileDialogBackend(request.mode) == FileDialogBackend::Portal) {
         QWindow* window = parent && parent->window() ? parent->window()->windowHandle() : nullptr;
         const portal::FileChooser chooser(QDBusConnection::sessionBus(), portalService());
@@ -149,6 +169,7 @@ QStringList runFileDialog(QWidget* parent, const FileDialogRequest& request)
                 << "portal file dialog failed, using Qt's dialog:" << result.error;
         }
     }
+#endif
     // "portal" = portal only: a failed portal call does not open Qt's dialog instead.
     const bool portalOnly = qEnvironmentVariable(kOverrideVar)
                                 .trimmed()

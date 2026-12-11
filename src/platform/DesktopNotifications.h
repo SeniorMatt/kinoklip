@@ -3,7 +3,9 @@
 // notification service, or the XDG portal's Notification interface inside a sandbox.
 #pragma once
 
+#ifndef KK_NO_DBUS
 #include <QDBusConnection>
+#endif
 #include <QHash>
 #include <QList>
 #include <QObject>
@@ -45,6 +47,7 @@ public:
     [[nodiscard]] virtual bool supportsActions() = 0;
 };
 
+#ifndef KK_NO_DBUS
 namespace notifications {
 
 inline constexpr char kService[] = "org.freedesktop.Notifications";
@@ -137,6 +140,8 @@ private:
 /// The notifier for this desktop (chooseBackend() with the environment), or nullptr when
 /// notifications are off. Offscreen / minimal platform runs (tests, screenshots) get nullptr
 /// so they never reach the user's real desktop.
+#endif // KK_NO_DBUS
+
 [[nodiscard]] std::unique_ptr<Notifier> createDesktopNotifier(QObject* parent = nullptr);
 
 } // namespace kk::platform

@@ -2,6 +2,41 @@
 // OpenUrl implementation.
 #include "platform/OpenUrl.h"
 
+#ifdef KK_NO_DBUS
+#include <QDesktopServices>
+#include <QGuiApplication>
+#include <QUrl>
+
+namespace kk::platform {
+
+QString urlOpenerName(UrlOpener opener)
+{
+    return opener == UrlOpener::QtServices ? QStringLiteral("qt") : QStringLiteral("none");
+}
+
+QStringList urlOpenerOrder()
+{
+    return {QStringLiteral("qt")};
+}
+
+UrlOpener openUrlWith(const QUrl& url)
+{
+    if (!url.isValid() || url.isEmpty())
+        return UrlOpener::None;
+    const QString platform = QGuiApplication::platformName();
+    if (platform == QLatin1String("offscreen") || platform == QLatin1String("minimal"))
+        return UrlOpener::None;
+    return QDesktopServices::openUrl(url) ? UrlOpener::QtServices : UrlOpener::None;
+}
+
+bool openUrl(const QUrl& url)
+{
+    return openUrlWith(url) != UrlOpener::None;
+}
+
+} // namespace kk::platform
+
+#else
 #include "platform/ChildProcessEnv.h"
 #include "platform/PortalFileChooser.h"
 
@@ -303,3 +338,4 @@ bool openUrl(const QUrl& url)
 } // namespace kk::platform
 
 #include "OpenUrl.moc"
+#endif // KK_NO_DBUS
