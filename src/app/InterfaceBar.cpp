@@ -130,6 +130,12 @@ void InterfaceBar::addButton(QHBoxLayout* layout, QAction* action)
     m_buttons.insert(action, button);
 }
 
+void InterfaceBar::setActionIconOnly(QAction* action)
+{
+    if (auto* button = qobject_cast<QToolButton*>(m_buttons.value(action)))
+        button->setToolButtonStyle(Qt::ToolButtonIconOnly);
+}
+
 void InterfaceBar::setActionShown(QAction* action, bool shown)
 {
     if (QWidget* button = m_buttons.value(action))

@@ -182,6 +182,8 @@ private:
     bool attachContainer(const QString& path, QString* error);
     /// Writes the current state into the open container.
     bool saveContainer(QString* error);
+    /// Rewrites the open single-file project without the media its document no longer uses.
+    void dropUnusedMedia();
     /// Releases the container and its lock (a linked or new project is open now).
     void releaseContainer();
     /// Enables the File menu's single-file commands for the open project's kind.
