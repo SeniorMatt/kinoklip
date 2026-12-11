@@ -3784,6 +3784,14 @@ The program was probably closed by the system because the computer ran out of me
         <source>Finds the silent parts of the selected audio clips and cuts them out, together with the clips linked to them. Sets the threshold, the shortest silence, the padding kept around speech and the fades at the cuts; one undo step.</source>
         <translation>Знаходить ділянки тиші у вибраних звукових кліпах і вирізає їх разом зі зв'язаними кліпами. Налаштовуються поріг, найкоротша тиша, відступ навколо мови та згасання на розрізах; один крок скасування.</translation>
     </message>
+    <message>
+        <source>Gives the right column (Inspector, Metadata, Mixer) the full height of the Edit page, or only the height above the timeline.</source>
+        <translation>Дає правій колонці (Інспектор, Метадані, Мікшер) всю висоту сторінки монтажу або лише висоту над таймлайном.</translation>
+    </message>
+    <message>
+        <source>Shows or hides the toolbar at the top of the window (the panel buttons and the project name) to give the pages more room; the panels can still be switched through their titles. Saved with the layout.</source>
+        <translation>Показує або ховає панель у верхній частині вікна (кнопки панелей і назву проєкту), щоб дати сторінкам більше місця; панелі, як і раніше, перемикаються через їхні заголовки. Зберігається разом із розкладкою.</translation>
+    </message>
 </context>
 <context>
     <name>kk::ActionRegistry</name>
@@ -26220,6 +26228,10 @@ Import files with %1 or drop them here.</source>
         <source>Ripple</source>
         <translation>Зі зсувом</translation>
     </message>
+    <message>
+        <source>Show Interface Toolbar</source>
+        <translation>Показувати верхню панель</translation>
+    </message>
 </context>
 <context>
     <name>kk::MetadataPanel</name>
@@ -36607,6 +36619,14 @@ Restart Kinoklip to apply them.</source>
     <message>
         <source>Ripple Delete S&amp;ilence…</source>
         <translation>Видалити &amp;тишу зі зсувом…</translation>
+    </message>
+    <message>
+        <source>Full Height Right Column</source>
+        <translation>Права колонка на всю висоту</translation>
+    </message>
+    <message>
+        <source>Show Interface &amp;Toolbar</source>
+        <translation>Показувати &amp;верхню панель</translation>
     </message>
 </context>
 <context>

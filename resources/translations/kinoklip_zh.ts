@@ -3768,6 +3768,14 @@ The program was probably closed by the system because the computer ran out of me
         <source>Finds the silent parts of the selected audio clips and cuts them out, together with the clips linked to them. Sets the threshold, the shortest silence, the padding kept around speech and the fades at the cuts; one undo step.</source>
         <translation>找出所选音频片段中的静音部分，并连同与之关联的片段一起剪掉。可设置阈值、最短静音、语音周围保留的留白以及切点处的淡变；作为一个撤销步骤。</translation>
     </message>
+    <message>
+        <source>Gives the right column (Inspector, Metadata, Mixer) the full height of the Edit page, or only the height above the timeline.</source>
+        <translation>让右栏（检查器、元数据、混音器）占据编辑页面的全部高度，或只占时间线以上的高度。</translation>
+    </message>
+    <message>
+        <source>Shows or hides the toolbar at the top of the window (the panel buttons and the project name) to give the pages more room; the panels can still be switched through their titles. Saved with the layout.</source>
+        <translation>显示或隐藏窗口顶部的工具栏（面板按钮和项目名称），为页面腾出更多空间；仍可通过面板标题切换面板。随布局一起保存。</translation>
+    </message>
 </context>
 <context>
     <name>kk::ActionRegistry</name>
@@ -26182,6 +26190,10 @@ Import files with %1 or drop them here.</source>
         <source>Ripple</source>
         <translation>波纹</translation>
     </message>
+    <message>
+        <source>Show Interface Toolbar</source>
+        <translation>显示界面工具栏</translation>
+    </message>
 </context>
 <context>
     <name>kk::MetadataPanel</name>
@@ -36559,6 +36571,14 @@ Restart Kinoklip to apply them.</source>
     <message>
         <source>Ripple Delete S&amp;ilence…</source>
         <translation>波纹删除静音(&amp;I)…</translation>
+    </message>
+    <message>
+        <source>Full Height Right Column</source>
+        <translation>右栏全高</translation>
+    </message>
+    <message>
+        <source>Show Interface &amp;Toolbar</source>
+        <translation>显示界面工具栏(&amp;T)</translation>
     </message>
 </context>
 <context>

@@ -350,6 +350,8 @@ private:
     void fitZoomSlider();
     void rebuildBins();
     void applyPageLook();
+    void ensureSearchButton();
+    void collapseForCompactHeader(int level);
     void showBinKey(const QString& key);
     void applyBinView();
     void storeBinView();
@@ -413,7 +415,10 @@ private:
     QSplitter* m_splitter = nullptr;
     bool m_pageLook = false; ///< setMediaPageLook()
     bool m_cutLook = false; ///< setCutPageLook()
-    QToolButton* m_searchButton = nullptr; ///< the collapsed search of the Cut look
+    QToolButton* m_searchButton = nullptr; ///< the collapsed search of the Cut look and compact headers
+    bool m_compactSecondary = false; ///< compact header level 2: buttons moved into the options menu
+    QList<QAction*> m_compactMenuActions;
+    bool m_searchCollapsible = false; ///< the field hides when it is empty and loses the focus
     QLabel* m_crumb = nullptr; ///< Media page: bin name above the clips
     QToolButton* m_importButton = nullptr; ///< title bar: import
     QToolButton* m_newBinButton = nullptr; ///< title bar: new bin

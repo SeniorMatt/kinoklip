@@ -2044,6 +2044,7 @@ QCoreApplication::translate("kk::MenuLayouts", "Set Pre-Ping-Pong");
 QCoreApplication::translate("kk::MenuLayouts", "Set Pre-Relative");
 QCoreApplication::translate("kk::MenuLayouts", "Set Relative");
 QCoreApplication::translate("kk::MenuLayouts", "Show");
+QCoreApplication::translate("kk::MenuLayouts", "Show Interface Toolbar");
 QCoreApplication::translate("kk::MenuLayouts", "Show Page Navigation");
 QCoreApplication::translate("kk::MenuLayouts", "Show Source Clip");
 QCoreApplication::translate("kk::MenuLayouts", "Show Source Tape");

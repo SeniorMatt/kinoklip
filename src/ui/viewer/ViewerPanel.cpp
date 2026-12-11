@@ -214,6 +214,31 @@ ViewerPanel::ViewerPanel(Mode mode, AppContext& ctx, QWidget* parent)
         addTitleBarWidget(m_qualityBox);
     }
 
+    if (style::resolveLook()) {
+        // Compact panel headers (Preferences > UI Settings): the zoom and the quality move into the
+        // title bar next to the name and the timecode while the viewer is wide enough for them.
+        setCompactMerger(
+            [this](bool merge) {
+                if (m_toolRowMerged)
+                    return; // the Cut page look keeps them in the title bar for good
+                if (merge) {
+                    addTitleBarLeadingWidget(m_zoomBox);
+                    titleBarToolsLayout()->insertWidget(1, m_qualityBox);
+                    titleBarToolsLayout()->insertWidget(1, m_proxyLabel);
+                } else {
+                    addToolRowWidget(m_zoomBox);
+                    addToolRowWidget(m_proxyLabel, true);
+                    addToolRowWidget(m_qualityBox, true);
+                }
+                m_zoomBox->show();
+                m_qualityBox->show();
+            },
+            [this] {
+                const int gap = titleBarToolsLayout()->spacing();
+                return m_zoomBox->sizeHint().width() + m_qualityBox->sizeHint().width()
+                    + (m_proxyLabel->isVisibleTo(this) ? m_proxyLabel->sizeHint().width() : 0) + 3 * gap;
+            });
+    }
     m_timecode = new QLabel(timecode::format(0, Rational {}));
     m_timecode->setObjectName(QStringLiteral("TimecodeLabel"));
     uifonts::bindLabel(m_timecode, uifonts::Role::ViewerTimecode);

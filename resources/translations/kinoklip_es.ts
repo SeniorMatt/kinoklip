@@ -3776,6 +3776,14 @@ Probablemente el sistema cerró el programa porque el equipo se quedó sin memor
         <source>Finds the silent parts of the selected audio clips and cuts them out, together with the clips linked to them. Sets the threshold, the shortest silence, the padding kept around speech and the fades at the cuts; one undo step.</source>
         <translation>Busca las partes silenciosas de los clips de audio seleccionados y las corta, junto con los clips vinculados. Se ajustan el umbral, el silencio más corto, el margen alrededor del habla y los fundidos en los cortes; un solo paso de deshacer.</translation>
     </message>
+    <message>
+        <source>Gives the right column (Inspector, Metadata, Mixer) the full height of the Edit page, or only the height above the timeline.</source>
+        <translation>Da a la columna derecha (Inspector, Metadatos, Mezclador) la altura completa de la página Edición, o solo la altura sobre la línea de tiempo.</translation>
+    </message>
+    <message>
+        <source>Shows or hides the toolbar at the top of the window (the panel buttons and the project name) to give the pages more room; the panels can still be switched through their titles. Saved with the layout.</source>
+        <translation>Muestra u oculta la barra de la parte superior de la ventana (los botones de paneles y el nombre del proyecto) para dar más espacio a las páginas; los paneles se siguen cambiando desde sus títulos. Se guarda con el diseño.</translation>
+    </message>
 </context>
 <context>
     <name>kk::ActionRegistry</name>
@@ -26201,6 +26209,10 @@ Importar archivos con %1 o soltarlos aquí.</translation>
         <source>Ripple</source>
         <translation>Ondulación</translation>
     </message>
+    <message>
+        <source>Show Interface Toolbar</source>
+        <translation>Mostrar la barra de herramientas de la interfaz</translation>
+    </message>
 </context>
 <context>
     <name>kk::MetadataPanel</name>
@@ -36583,6 +36595,14 @@ Reiniciar Kinoklip para aplicarlos.</translation>
     <message>
         <source>Ripple Delete S&amp;ilence…</source>
         <translation>Eliminar &amp;silencios con ondulación…</translation>
+    </message>
+    <message>
+        <source>Full Height Right Column</source>
+        <translation>Columna derecha a altura completa</translation>
+    </message>
+    <message>
+        <source>Show Interface &amp;Toolbar</source>
+        <translation>Mostrar la barra de &amp;herramientas de la interfaz</translation>
     </message>
 </context>
 <context>

@@ -325,6 +325,7 @@ const ActionSpec kActions[] = {
     {"view.pages", "view.page_deliver",     QT_TRANSLATE_NOOP("kk::StandardActions", "&Deliver Page"), "page_deliver", true},
     {"view.panels", "view.toggle_media_pool", QT_TRANSLATE_NOOP("kk::StandardActions", "Media Pool"), "panel_media_pool", true},
     {"view.panels", "view.left_column_full_height", QT_TRANSLATE_NOOP("kk::StandardActions", "Full Height Left Column"), "left_column_full", true},
+    {"view.panels", "view.right_column_full_height", QT_TRANSLATE_NOOP("kk::StandardActions", "Full Height Right Column"), "right_column_full", true},
     {"view.panels", "view.toggle_effects",   QT_TRANSLATE_NOOP("kk::StandardActions", "Effects"), "panel_effects", true},
     {"view.panels", "view.toggle_edit_index", QT_TRANSLATE_NOOP("kk::StandardActions", "Edit Index"), "panel_edit_index", true},
     {"view.panels", "view.toggle_keyframes", QT_TRANSLATE_NOOP("kk::StandardActions", "Keyframes"), "panel_keyframes", true},
@@ -546,6 +547,7 @@ const ActionSpec kActions[] = {
     // Resolve's Workspace > Layout Presets: the panels and sizes of every page under a name.
     // Resolve: Workspace > Show Page Navigation (the page bar at the bottom); the submenu is ours:
     // the bar's contents (Resolve has them in the bar's right-click menu) and where it sits.
+    {"settings", "view.show_interface_toolbar", QT_TRANSLATE_NOOP("kk::StandardActions", "Show Interface &Toolbar"), "", true},
     {"settings", "view.show_page_navigation", QT_TRANSLATE_NOOP("kk::StandardActions", "Show Page &Navigation"), "", true},
     {"settings", ">settings.page_bar", QT_TRANSLATE_NOOP("kk::StandardActions", "Page &Bar")},
     {"settings.page_bar", "view.page_bar_labels", QT_TRANSLATE_NOOP("kk::StandardActions", "Show Icons and &Labels"), "", true},

@@ -721,12 +721,28 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
         edit->setPanelVisible(PanelId::EditIndex, open.contains(QLatin1String("editindex")));
         edit->setPanelVisible(PanelId::Keyframes, open.contains(QLatin1String("keyframes")));
         edit->setLeftColumnFullHeight(qEnvironmentVariable("KK_SCREENSHOT_LEFT") == QLatin1String("full"));
+        // Spec 272: KK_SCREENSHOT_RIGHT=full (the right column at full height), KK_SCREENSHOT_MIXER_RIGHT=1
+        // (Inspector opened, then the Mixer switched into the right column), KK_SCREENSHOT_NO_TOOLBAR=1
+        // (Workspace > Show Interface Toolbar off).
+        if (qEnvironmentVariableIntValue("KK_SCREENSHOT_MIXER_RIGHT") != 0) {
+            edit->setPanelVisible(PanelId::Inspector, true);
+            edit->switchPanel(PanelId::Inspector, PanelId::Mixer);
+        } else if (qEnvironmentVariable("KK_SCREENSHOT_RIGHT") == QLatin1String("full")) {
+            edit->setPanelVisible(PanelId::Inspector, true);
+        }
+        edit->setRightColumnFullHeight(qEnvironmentVariable("KK_SCREENSHOT_RIGHT") == QLatin1String("full"));
+        if (qEnvironmentVariableIntValue("KK_SCREENSHOT_NO_TOOLBAR") != 0)
+            window.setInterfaceToolbarShown(false);
         // Spec 267: KK_SCREENSHOT_COMPACT=1 shows compact panel headers (not remembered);
         // KK_SCREENSHOT_TITLE_MENU=mediapool|effects|editindex opens that panel's title drop-down.
-        PanelFrame::setCompactHeaders(qEnvironmentVariableIntValue("KK_SCREENSHOT_COMPACT") != 0, false);
+        const bool compactShot = qEnvironmentVariableIntValue("KK_SCREENSHOT_COMPACT") != 0;
+        PanelFrame::setCompactHeaders(compactShot, false);
+        // The window settles to its final size after this: arrange the headers again then.
+        QTimer::singleShot(250, &window, [compactShot] { PanelFrame::setCompactHeaders(compactShot, false); });
         const QString menuOf = qEnvironmentVariable("KK_SCREENSHOT_TITLE_MENU");
         if (!menuOf.isEmpty()) {
-            PanelFrame* owner = menuOf == QLatin1String("effects") ? static_cast<PanelFrame*>(edit->effectsLibrary())
+            PanelFrame* owner = menuOf == QLatin1String("inspector") ? static_cast<PanelFrame*>(edit->inspector())
+                : menuOf == QLatin1String("effects") ? static_cast<PanelFrame*>(edit->effectsLibrary())
                 : menuOf == QLatin1String("editindex")             ? static_cast<PanelFrame*>(edit->editIndex())
                                                                    : static_cast<PanelFrame*>(edit->mediaPool());
             openPopup = [owner, &titleMenu] { titleMenu = owner->openTitleMenu(); };

@@ -10,6 +10,7 @@
 #include "core/Preferences.h"
 
 #include <QAction>
+#include <QBoxLayout>
 #include <QEvent>
 #include <QGridLayout>
 #include <QHBoxLayout>
@@ -20,6 +21,7 @@
 #include <QPainter>
 #include <QSettings>
 #include <QSplitter>
+#include <QTimer>
 #include <QToolButton>
 #include <QVBoxLayout>
 
@@ -59,38 +61,105 @@ void PanelFrame::setCompactHeaders(bool on, bool remember)
         panel->applyCompactHeader();
 }
 
+void PanelFrame::applyMergerHeader()
+{
+    if (!m_toolRow)
+        return;
+    // The title bar's own width with the row's widgets next to the title (the centred title and
+    // both sides) must fit; else the row keeps its own line.
+    const QMargins margins = m_titleGrid->contentsMargins();
+    const int need = margins.left() + margins.right() + 2 * m_titleGrid->horizontalSpacing()
+        + m_titleBar->layout()->minimumSize().width() + (m_merged ? 0 : m_compactExtraWidth());
+    const bool want = compactHeaders() && m_titleBar->isVisibleTo(this) && width() >= need;
+    if (want == m_merged)
+        return;
+    m_merged = want;
+    m_compactMerge(want);
+    m_toolRow->setVisible(!want && m_titleBar->isVisibleTo(this) && !m_toolRowHidden);
+}
+
 void PanelFrame::applyCompactHeader()
 {
+    if (m_compactMerge) {
+        applyMergerHeader();
+        return;
+    }
     QWidget* content = m_toolRowContent;
-    if (!content || !m_toolRow)
+    if (!content || (!m_toolRow && !m_bodyToolbarLayout))
         return;
     // Merged only while the toolbar's smallest size still fits next to the title and the title
     // bar's own buttons; a narrower panel keeps its two rows so no control is squeezed out.
-    const bool want = compactHeaders() && headerFits();
+    // The toolbar is made smaller first where the panel knows how (search field to an icon).
+    bool want = false;
+    bool retry = false;
+    if (m_compactCollapse && !compactHeaders()) {
+        m_compactCollapse(0);
+    } else if (m_compactCollapse && !m_merged) {
+        // Smaller step by step until the toolbar fits next to the title; too narrow even then:
+        // two rows, everything as it was.
+        for (int level = 1; level <= m_compactLevels && !want; ++level) {
+            m_compactCollapse(level);
+            want = headerFits();
+            m_mergedLevel = level;
+            m_mergedWidth = width();
+        }
+        if (!want)
+            m_compactCollapse(0);
+    } else if (m_compactCollapse && m_merged && compactHeaders() && m_mergedLevel > 1
+        && width() >= m_mergedWidth + 60) {
+        // Much roomier than when it was merged with its secondary buttons moved away: put the
+        // header together again from the first step.
+        m_compactCollapse(0);
+        m_merged = true; // so that the code below takes the toolbar back out of the title bar
+        want = false;
+        retry = true;
+    } else {
+        want = compactHeaders() && headerFits();
+        // No longer fits: the header comes apart and is put together again from the first step
+        // (a lighter or no collapse, whatever fits the new width).
+        retry = m_merged && !want && m_compactCollapse && compactHeaders();
+    }
     if (want == m_merged)
         return;
     if (want) {
         // A page look that already moved the toolbar into the title bar keeps its own layout.
-        if (content->parentWidget() != m_toolRow)
+        if (m_toolRow ? content->parentWidget() != m_toolRow : content->parentWidget() == m_titleBar)
             return;
-        m_toolRowLayout->removeWidget(content);
+        if (m_toolRow)
+            m_toolRowLayout->removeWidget(content);
+        else
+            m_bodyToolbarLayout->removeWidget(content);
         content->setParent(m_titleBar);
         m_toolsLayout->insertWidget(0, content, 10);
+        if (m_bodyToolbarLayout) {
+            m_bodyMargins = content->layout()->contentsMargins();
+            content->layout()->setContentsMargins(0, 0, 0, 0);
+        }
         content->show();
         m_titleGrid->setColumnStretch(0, 0);
         m_titleGrid->setColumnStretch(2, 1);
-        m_toolRow->hide();
+        if (m_toolRow)
+            m_toolRow->hide();
         m_merged = true;
     } else {
         m_merged = false;
         m_toolsLayout->removeWidget(content);
-        content->setParent(m_toolRow);
-        m_toolRowLayout->insertWidget(0, content, 1);
+        if (m_toolRow) {
+            content->setParent(m_toolRow);
+            m_toolRowLayout->insertWidget(0, content, 1);
+        } else {
+            content->setParent(m_bodyToolbarLayout->parentWidget());
+            m_bodyToolbarLayout->insertWidget(0, content);
+            content->layout()->setContentsMargins(m_bodyMargins);
+        }
         content->show();
         m_titleGrid->setColumnStretch(0, 1);
         m_titleGrid->setColumnStretch(2, 1);
-        m_toolRow->setVisible(m_titleBar->isVisibleTo(this) && !m_toolRowHidden);
+        if (m_toolRow)
+            m_toolRow->setVisible(m_titleBar->isVisibleTo(this) && !m_toolRowHidden);
     }
+    if (retry)
+        applyCompactHeader();
 }
 
 bool PanelFrame::headerFits() const
@@ -98,6 +167,11 @@ bool PanelFrame::headerFits() const
     const QWidget* content = m_toolRowContent;
     if (!content)
         return false;
+    // The collapse step just changed what is visible: measure the layouts afresh.
+    m_toolsLayout->invalidate();
+    m_leadingLayout->invalidate();
+    if (content->layout())
+        content->layout()->invalidate();
     const int spacing = m_toolsLayout->spacing();
     int others = m_toolsLayout->sizeHint().width();
     if (m_merged)
@@ -106,6 +180,13 @@ bool PanelFrame::headerFits() const
     const int need = margins.left() + margins.right() + 2 * m_titleGrid->horizontalSpacing()
         + m_leadingLayout->sizeHint().width() + others + content->minimumSizeHint().width();
     return width() >= need;
+}
+
+void PanelFrame::setBodyToolbar(QWidget* toolbar, QBoxLayout* bodyLayout)
+{
+    m_toolRowContent = toolbar;
+    m_bodyToolbarLayout = bodyLayout;
+    applyCompactHeader();
 }
 
 void PanelFrame::detachToolRowContent()
@@ -346,10 +427,19 @@ void PanelFrame::setVimFocusFrame(bool on)
     }
 }
 
+void PanelFrame::showEvent(QShowEvent* event)
+{
+    QFrame::showEvent(event);
+    // A panel shown after the window was laid out (a switched-in panel) gets its header
+    // arranged for its real width, whatever resize events it did or did not get while hidden.
+    if ((m_toolRowContent || m_compactMerge) && compactHeaders())
+        QTimer::singleShot(0, this, [this] { applyCompactHeader(); });
+}
+
 void PanelFrame::resizeEvent(QResizeEvent* event)
 {
     QFrame::resizeEvent(event);
-    if (m_toolRowContent && compactHeaders())
+    if ((m_toolRowContent || m_compactMerge) && compactHeaders())
         applyCompactHeader();
     if (m_focusRing && m_focusRing->isVisible()) {
         m_focusRing->setGeometry(rect());

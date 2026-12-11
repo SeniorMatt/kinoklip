@@ -3776,6 +3776,14 @@ Das Programm wurde wahrscheinlich vom System beendet, weil der Arbeitsspeicher d
         <source>Finds the silent parts of the selected audio clips and cuts them out, together with the clips linked to them. Sets the threshold, the shortest silence, the padding kept around speech and the fades at the cuts; one undo step.</source>
         <translation>Findet die stillen Stellen der gewählten Audio-Clips und schneidet sie samt den verknüpften Clips heraus. Einstellbar sind Schwellwert, kürzeste Stille, Puffer um die Sprache und Blenden an den Schnitten; ein Rückgängig-Schritt.</translation>
     </message>
+    <message>
+        <source>Gives the right column (Inspector, Metadata, Mixer) the full height of the Edit page, or only the height above the timeline.</source>
+        <translation>Gibt der rechten Spalte (Inspektor, Metadaten, Mixer) die volle Höhe der Bearbeitungsseite oder nur die Höhe über der Timeline.</translation>
+    </message>
+    <message>
+        <source>Shows or hides the toolbar at the top of the window (the panel buttons and the project name) to give the pages more room; the panels can still be switched through their titles. Saved with the layout.</source>
+        <translation>Zeigt oder verbirgt die Leiste oben im Fenster (die Panel-Schaltflächen und den Projektnamen), um den Seiten mehr Platz zu geben; die Panels lassen sich weiterhin über ihre Titel umschalten. Wird mit dem Layout gespeichert.</translation>
+    </message>
 </context>
 <context>
     <name>kk::ActionRegistry</name>
@@ -26201,6 +26209,10 @@ Dateien mit %1 importieren oder hier ablegen.</translation>
         <source>Ripple</source>
         <translation>Ripple</translation>
     </message>
+    <message>
+        <source>Show Interface Toolbar</source>
+        <translation>Oberleiste anzeigen</translation>
+    </message>
 </context>
 <context>
     <name>kk::MetadataPanel</name>
@@ -36583,6 +36595,14 @@ Kinoklip neu starten, um sie anzuwenden.</translation>
     <message>
         <source>Ripple Delete S&amp;ilence…</source>
         <translation>Stille per Ripple l&amp;öschen…</translation>
+    </message>
+    <message>
+        <source>Full Height Right Column</source>
+        <translation>Rechte Spalte in voller Höhe</translation>
+    </message>
+    <message>
+        <source>Show Interface &amp;Toolbar</source>
+        <translation>&amp;Oberleiste anzeigen</translation>
     </message>
 </context>
 <context>

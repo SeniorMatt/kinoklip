@@ -144,6 +144,10 @@ public:
     bool saveLayoutPreset(const QString& name);
     /// Applies the saved layout @p name to every page. False when there is none.
     bool loadLayoutPreset(const QString& name);
+    /// Workspace > Show Interface Toolbar: shows or hides the bar at the top of the window; saved
+    /// with the layout (spec 272).
+    void setInterfaceToolbarShown(bool shown);
+    [[nodiscard]] bool interfaceToolbarShown() const { return m_interfaceToolbarShown; }
     /// Removes the saved layout @p name. False when there is none.
     static bool deleteLayoutPreset(const QString& name);
     /// Writes the saved layout @p name to the .kklayout file @p path (to share it or move it to
@@ -220,6 +224,7 @@ private:
     AppContext& m_ctx;
     MainWindowOptions m_options;
     InterfaceBar* m_interfaceBar = nullptr;
+    bool m_interfaceToolbarShown = true;
     QStackedWidget* m_stack = nullptr;
     PageBar* m_pageBar = nullptr;
     QActionGroup* m_pageActions = nullptr;
