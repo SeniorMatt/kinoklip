@@ -279,13 +279,16 @@ jobs:
       - name: OpenGL tests on the Windows platform (Mesa llvmpipe)
         # the tests that use the compositor or an OpenGL context (ctest label gl), again with
         # QT_QPA_PLATFORM=windows (a real window system) instead of offscreen, on Mesa's software OpenGL
-        if: ${{ !cancelled() && inputs.tests != 'none' && inputs.focus == '' }}
+        if: ${{ !cancelled() && inputs.tests != 'none' }}
         env:
           GALLIUM_DRIVER: llvmpipe
         run: |
           export PATH="$MSYSTEM_PREFIX/bin:/usr/bin:$PATH"
           cd "$KK_BUILD_DIR"
-          ctest -N -L quick -L gl | sed -n 's/^ *Test *#[0-9]*: //p' > "$RUNNER_TEMP/gl-tests.txt"
+          # what OpenGL the windows platform gets from Mesa here
+          QT_QPA_PLATFORM=windows timeout 120 ./kinoklip.exe --graphics-check 2>&1 | head -40 | cut -c1-200 || true
+          if [ -n "${{ inputs.focus }}" ]; then echo "${{ inputs.focus }}" | tr ' ' '\n' > "$RUNNER_TEMP/gl-tests.txt"
+          else ctest -N -L quick -L gl | sed -n 's/^ *Test *#[0-9]*: //p' > "$RUNNER_TEMP/gl-tests.txt"; fi
           wc -l < "$RUNNER_TEMP/gl-tests.txt"
           run_one() {
             t=$1
