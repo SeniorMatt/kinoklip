@@ -110,6 +110,9 @@ struct PanelToggle
     bool takesDrops; ///< the panel accepts dropped files / clips: a drag over its button opens it
 };
 constexpr char kFullHeightAction[] = "view.left_column_full_height";
+constexpr char kRightFullHeightAction[] = "view.right_column_full_height";
+constexpr char kInterfaceToolbarAction[] = "view.show_interface_toolbar";
+constexpr char kInterfaceToolbarKey[] = "interfaceToolbar"; ///< in the layout (settings group, presets)
 constexpr PanelToggle kPanelToggles[] = {
     {"view.toggle_media_pool", PanelId::MediaPool, true, true},
     {"view.toggle_effects", PanelId::Effects, true, false},
@@ -609,6 +612,8 @@ void MainWindow::connectPageSignals()
     connect(m_editPage, &EditPage::singleViewerChanged, singleViewer, &QAction::setChecked);
     connect(m_editPage, &EditPage::leftColumnFullHeightChanged,
         m_ctx.actions->action(QLatin1String(kFullHeightAction)), &QAction::setChecked);
+    connect(m_editPage, &EditPage::rightColumnFullHeightChanged,
+        m_ctx.actions->action(QLatin1String(kRightFullHeightAction)), &QAction::setChecked);
     // ---- Compositing page: a transition of the timeline opened as a node graph (spec 128) ----
     connect(m_editPage, &EditPage::openTransitionInCompositingRequested, m_buildScope,
         [this](quint64 clipId, bool head) {
@@ -1012,6 +1017,8 @@ void MainWindow::buildInterfaceBar()
             continue;
         add(toggle);
     }
+    // Edit page: the full / half height switch of the right column, right of the Inspector.
+    m_interfaceBar->addRightAction(m_ctx.actions->action(QLatin1String(kRightFullHeightAction)));
 }
 
 void MainWindow::connectAppActions()
@@ -1089,6 +1096,10 @@ void MainWindow::connectAppActions()
         [this](bool on) { m_editPage->setSingleViewer(on); });
     connect(actions.action(QLatin1String(kFullHeightAction)), &QAction::triggered, this,
         [this](bool on) { m_editPage->setLeftColumnFullHeight(on); });
+    connect(actions.action(QLatin1String(kRightFullHeightAction)), &QAction::triggered, this,
+        [this](bool on) { m_editPage->setRightColumnFullHeight(on); });
+    connect(actions.action(QLatin1String(kInterfaceToolbarAction)), &QAction::triggered, this,
+        [this](bool on) { setInterfaceToolbarShown(on); });
 
     // ---- Compositing page: Clip > Open in Compositing Page (the selected clip) ----
     connect(actions.action(QStringLiteral("clip.open_in_compositing")), &QAction::triggered, this,
@@ -1236,6 +1247,10 @@ void MainWindow::syncPanelToggles()
     fullHeight->setEnabled(page == m_editPage);
     fullHeight->setChecked(m_editPage->leftColumnFullHeight());
     m_interfaceBar->setActionShown(fullHeight, page == m_editPage);
+    QAction* rightFullHeight = m_ctx.actions->action(QLatin1String(kRightFullHeightAction));
+    rightFullHeight->setEnabled(page == m_editPage);
+    rightFullHeight->setChecked(m_editPage->rightColumnFullHeight());
+    m_interfaceBar->setActionShown(rightFullHeight, page == m_editPage);
     QAction* singleViewer = m_ctx.actions->action(QStringLiteral("view.single_viewer"));
     singleViewer->setEnabled(page == m_editPage);
     singleViewer->setChecked(m_editPage->isSingleViewer());
@@ -1319,8 +1334,22 @@ void MainWindow::changeEvent(QEvent* event)
         m_ctx.actions->action(QStringLiteral("view.fullscreen"))->setChecked(isFullScreen());
 }
 
+void MainWindow::setInterfaceToolbarShown(bool shown)
+{
+    m_interfaceToolbarShown = shown;
+    if (m_interfaceBar)
+        m_interfaceBar->setVisible(shown);
+    if (QAction* a = m_ctx.actions ? m_ctx.actions->action(QLatin1String(kInterfaceToolbarAction)) : nullptr) {
+        const QSignalBlocker block(a);
+        a->setChecked(shown);
+    }
+    if (m_layoutSaveTimer)
+        m_layoutSaveTimer->start();
+}
+
 void MainWindow::resetUiLayout()
 {
+    setInterfaceToolbarShown(true);
     buildRemainingPages();
     for (const PageEntry& entry : std::as_const(m_pages))
         entry.page->resetLayout();
@@ -1364,6 +1393,7 @@ bool MainWindow::saveLayoutPreset(const QString& name)
     settings.setValue(QStringLiteral("state"), saveState());
     // The window's size and place (and whether it is maximised) belong to the layout.
     settings.setValue(QStringLiteral("geometry"), saveGeometry());
+    settings.setValue(QLatin1String(kInterfaceToolbarKey), m_interfaceToolbarShown);
     for (const PageEntry& entry : m_pages) {
         settings.beginGroup(pageSettingsGroup(entry.page->pageId(), m_builtLook));
         entry.page->saveLayout(settings);
@@ -1387,6 +1417,7 @@ bool MainWindow::loadLayoutPreset(const QString& name)
         !geometry.isEmpty() && !isFullScreen())
         restoreGeometry(geometry);
     restoreState(settings.value(QStringLiteral("state")).toByteArray());
+    setInterfaceToolbarShown(settings.value(QLatin1String(kInterfaceToolbarKey), true).toBool());
     for (const PageEntry& entry : std::as_const(m_pages)) {
         settings.beginGroup(pageSettingsGroup(entry.page->pageId(), m_builtLook));
         entry.page->restoreLayout(settings);
@@ -1539,6 +1570,7 @@ void MainWindow::saveSettings() const
     settings.setValue(QLatin1String(kGeometryKey), saveGeometry());
     settings.setValue(QLatin1String(kStateKey), saveState());
     settings.setValue(QLatin1String(kPageKey), currentPageId());
+    settings.setValue(QLatin1String(kInterfaceToolbarKey), m_interfaceToolbarShown);
     for (const PageEntry& entry : m_pages) {
         settings.beginGroup(pageSettingsGroup(entry.page->pageId(), m_builtLook));
         entry.page->saveLayout(settings);
@@ -1551,6 +1583,7 @@ void MainWindow::restoreSettings()
     QSettings settings;
     m_geometryRestored = restoreGeometry(settings.value(QLatin1String(kGeometryKey)).toByteArray());
     restoreState(settings.value(QLatin1String(kStateKey)).toByteArray());
+    setInterfaceToolbarShown(settings.value(QLatin1String(kInterfaceToolbarKey), true).toBool());
     for (const PageEntry& entry : std::as_const(m_pages)) {
         settings.beginGroup(pageSettingsGroup(entry.page->pageId(), m_builtLook));
         entry.page->restoreLayout(settings);

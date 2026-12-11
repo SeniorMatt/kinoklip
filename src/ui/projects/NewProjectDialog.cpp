@@ -112,6 +112,11 @@ QString NewProjectDialog::preferredKindId()
     return kindIdFor(ProjectStorage::Linked);
 }
 
+QString NewProjectDialog::kindIdForStorage(bool single)
+{
+    return kindIdFor(single ? ProjectStorage::SingleFile : ProjectStorage::Linked);
+}
+
 void NewProjectDialog::rememberKind(const QString& kindId)
 {
     QSettings().setValue(QLatin1String(kKindKey), kindId);

@@ -18,6 +18,7 @@
 #include <QThread>
 
 #include <algorithm>
+#include <limits>
 #include <cstdlib>
 #include <vector>
 
@@ -30,6 +31,11 @@
 namespace kk::media {
 
 namespace {
+
+qint64 nowMs()
+{
+    return QDateTime::currentMSecsSinceEpoch();
+}
 
 /// Memory budgets of the LRU caches, in KiB (QCache cost unit used below).
 /// Full size on a machine with 8 GB or more; smaller machines get less (core/MemoryBudget.h).
@@ -136,7 +142,8 @@ MediaCache& MediaCache::instance()
 MediaCache::MediaCache(QObject* parent)
     : QObject(parent)
     , m_images(int(membudget::scaledBytes(kImageMemoryBudgetKb, kMinImageMemoryBudgetKb)))
-    , m_waveforms(int(membudget::scaledBytes(kWaveformMemoryBudgetKb, kMinWaveformMemoryBudgetKb)))
+    , m_waveforms(std::numeric_limits<int>::max())
+    , m_waveformBudgetKb(int(membudget::scaledBytes(kWaveformMemoryBudgetKb, kMinWaveformMemoryBudgetKb)))
     , m_cacheDirectory(
           QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + QLatin1String("/media"))
 {
@@ -286,6 +293,7 @@ std::shared_ptr<const WaveformData> MediaCache::waveform(const QString& path)
         return nullptr;
     }
     QMutexLocker lock(&m_mutex);
+    m_waveformUsed.insert(path, nowMs());
     if (const auto* hit = m_waveforms.object(path)) {
         return *hit;
     }
@@ -321,6 +329,7 @@ void MediaCache::clearMemoryCache()
         m_images.clear();
         m_approximate.clear();
         m_waveforms.clear();
+        m_waveformUsed.clear();
         m_failed.clear();
     }
     const std::lock_guard lock(m_decoderMutex);
@@ -345,6 +354,7 @@ void MediaCache::invalidate(const QString& path)
             }
         }
         m_waveforms.remove(path);
+        m_waveformUsed.remove(path);
         const QString trackPrefix = path + QChar(0x1f);
         for (const QString& key : m_waveforms.keys()) {
             if (key.startsWith(trackPrefix))
@@ -677,7 +687,10 @@ void MediaCache::runWaveformJob(const QString& requested)
             const auto onPart = [this, requested](std::shared_ptr<const WaveformData> part) {
                 {
                     const QMutexLocker lock(&m_mutex);
-                    m_partialWaveforms.insert(requested, std::move(part));
+                    // A drawn waveform never shrinks: keep the fuller one.
+                    const auto old = m_partialWaveforms.value(requested);
+                    if (!old || part->size() >= old->size())
+                        m_partialWaveforms.insert(requested, std::move(part));
                 }
                 QMetaObject::invokeMethod(
                     this, [this, requested] { if (!m_cancelled) emit waveformReady(requested); },
@@ -697,6 +710,37 @@ void MediaCache::runWaveformJob(const QString& requested)
         Qt::QueuedConnection);
 }
 
+void MediaCache::setWaveformBudgetKb(int kb, int keepMs)
+{
+    const QMutexLocker lock(&m_mutex);
+    m_waveformBudgetKb = kb;
+    m_waveformKeepMs = keepMs;
+    trimWaveforms();
+}
+
+void MediaCache::trimWaveforms()
+{
+    // Waveforms of long clips are 25 MB each: three on the timeline overflowed the old hard
+    // budget, every finished one evicted another, and the timeline flickered between clips as
+    // each was reloaded in turn. Only waveforms nobody asked for lately are dropped now.
+    const qint64 now = nowMs();
+    while (m_waveforms.totalCost() > m_waveformBudgetKb) {
+        QString oldest;
+        qint64 oldestUsed = std::numeric_limits<qint64>::max();
+        for (const QString& key : m_waveforms.keys()) {
+            const qint64 used = m_waveformUsed.value(key, 0);
+            if (used < oldestUsed) {
+                oldestUsed = used;
+                oldest = key;
+            }
+        }
+        if (oldest.isEmpty() || now - oldestUsed < m_waveformKeepMs)
+            break;
+        m_waveforms.remove(oldest);
+        m_waveformUsed.remove(oldest);
+    }
+}
+
 void MediaCache::finishWaveform(
     const QString& path, const std::shared_ptr<const WaveformData>& data)
 {
@@ -711,8 +755,10 @@ void MediaCache::finishWaveform(
         }
         // QCache refuses (and deletes) an object dearer than its whole budget, which left a
         // long file without any waveform: keep it, alone if need be.
-        const int costKb = std::min(int(data->memoryBytes() / 1024) + 1, int(m_waveforms.maxCost()));
-        m_waveforms.insert(path, new std::shared_ptr<const WaveformData>(data), costKb);
+        m_waveformUsed.insert(path, nowMs());
+        m_waveforms.insert(
+            path, new std::shared_ptr<const WaveformData>(data), int(data->memoryBytes() / 1024) + 1);
+        trimWaveforms();
     }
     if (m_cancelled) {
         return; // finished after shutdown(): cached, but no signal (see finishImage())

@@ -3768,6 +3768,14 @@ The program was probably closed by the system because the computer ran out of me
         <source>Finds the silent parts of the selected audio clips and cuts them out, together with the clips linked to them. Sets the threshold, the shortest silence, the padding kept around speech and the fades at the cuts; one undo step.</source>
         <translation>找出所选音频片段中的静音部分，并连同与之关联的片段一起剪掉。可设置阈值、最短静音、语音周围保留的留白以及切点处的淡变；作为一个撤销步骤。</translation>
     </message>
+    <message>
+        <source>Gives the right column (Inspector, Metadata, Mixer) the full height of the Edit page, or only the height above the timeline.</source>
+        <translation>让右栏（检查器、元数据、混音器）占据编辑页面的全部高度，或只占时间线以上的高度。</translation>
+    </message>
+    <message>
+        <source>Shows or hides the toolbar at the top of the window (the panel buttons and the project name) to give the pages more room; the panels can still be switched through their titles. Saved with the layout.</source>
+        <translation>显示或隐藏窗口顶部的工具栏（面板按钮和项目名称），为页面腾出更多空间；仍可通过面板标题切换面板。随布局一起保存。</translation>
+    </message>
 </context>
 <context>
     <name>kk::ActionRegistry</name>
@@ -10640,20 +10648,12 @@ Thank you for watching</source>
         <translation>图片 (*.png *.jpg *.jpeg *.bmp *.tif *.tiff *.webp *.exr);;所有文件 (*)</translation>
     </message>
     <message>
-        <source>Runs a shader pasted from shadertoy.com on the clip (iChannel0) with Shadertoy's uniforms: iResolution, iTime, iMouse and three more pictures. Preview and export use the GPU</source>
-        <translation>在片段（iChannel0）上运行从 shadertoy.com 粘贴的着色器，使用 Shadertoy 的 uniform：iResolution、iTime、iMouse 和另外三张图片。预览和导出使用 GPU</translation>
-    </message>
-    <message>
         <source>Shader</source>
         <translation>着色器</translation>
     </message>
     <message>
         <source>Shadertoy</source>
         <translation>Shadertoy</translation>
-    </message>
-    <message>
-        <source>The text of a Shadertoy "Image" shader: a mainImage function that may use iResolution, iTime, iTimeDelta, iFrame, iMouse, iDate, iChannel0 (the clip) and iChannel1 to iChannel3 (the pictures below)</source>
-        <translation>Shadertoy“Image”着色器的文本：一个 mainImage 函数，可使用 iResolution、iTime、iTimeDelta、iFrame、iMouse、iDate、iChannel0（片段）以及 iChannel1 至 iChannel3（下方的图片）</translation>
     </message>
     <message>
         <source>Time Offset</source>
@@ -10862,6 +10862,14 @@ Thank you for watching</source>
     <message>
         <source>Water drops on the lens: each one shows the picture upside down, the picture around them is out of focus, and they can run down the glass</source>
         <translation>镜头上的水滴：每颗水滴都显示倒置的画面，周围的画面失焦，水滴还可以顺着玻璃滑落</translation>
+    </message>
+    <message>
+        <source>The tabs of a Shadertoy: Image, Common and Buffer A to D, each with the source of its iChannel0 to iChannel3. Paste the text of a tab into it, or a whole Shadertoy JSON export into the Image tab to fill every tab</source>
+        <translation>Shadertoy 的标签页：Image、Common 以及 Buffer A 到 D，每个标签页都有其 iChannel0 到 iChannel3 的来源。把某个标签页的代码粘贴到同名标签页，或把完整的 Shadertoy JSON 导出粘贴到 Image 标签页以填充所有标签页</translation>
+    </message>
+    <message>
+        <source>Runs a shader pasted from shadertoy.com on the clip (iChannel0) with Shadertoy's uniforms: iResolution, iTime, iMouse and three more pictures. Buffer A to D and Common tabs work too. Preview and export use the GPU</source>
+        <translation>在片段（iChannel0）上运行从 shadertoy.com 粘贴的着色器，使用 Shadertoy 的 uniform：iResolution、iTime、iMouse 以及另外三张图片。Buffer A 到 D 和 Common 标签页同样可用。预览和导出使用 GPU</translation>
     </message>
 </context>
 <context>
@@ -26370,6 +26378,10 @@ Import files with %1 or drop them here.</source>
         <source>Ripple</source>
         <translation>波纹</translation>
     </message>
+    <message>
+        <source>Show Interface Toolbar</source>
+        <translation>显示界面工具栏</translation>
+    </message>
 </context>
 <context>
     <name>kk::MetadataPanel</name>
@@ -30680,6 +30692,38 @@ Import files with %1 or drop them here.</source>
     <message>
         <source>Change Keyframe Interpolation</source>
         <translation>更改关键帧插值</translation>
+    </message>
+    <message>
+        <source>Image</source>
+        <translation>Image</translation>
+    </message>
+    <message>
+        <source>Common</source>
+        <translation>Common</translation>
+    </message>
+    <message>
+        <source>Buffer %1</source>
+        <translation>Buffer %1</translation>
+    </message>
+    <message>
+        <source>iChannel%1</source>
+        <translation>iChannel%1</translation>
+    </message>
+    <message>
+        <source>Paste a tab's code into the tab of the same name, or a whole Shadertoy JSON export into Image to fill every tab.</source>
+        <translation>把某个标签页的代码粘贴到同名标签页，或把完整的 Shadertoy JSON 导出粘贴到 Image 以填充所有标签页。</translation>
+    </message>
+    <message>
+        <source>Change Shadertoy Code</source>
+        <translation>更改 Shadertoy 代码</translation>
+    </message>
+    <message>
+        <source>Change Shadertoy Channel</source>
+        <translation>更改 Shadertoy 通道</translation>
+    </message>
+    <message>
+        <source>Import Shadertoy</source>
+        <translation>导入 Shadertoy</translation>
     </message>
 </context>
 <context>
@@ -36715,6 +36759,14 @@ Restart Kinoklip to apply them.</source>
     <message>
         <source>Ripple Delete S&amp;ilence…</source>
         <translation>波纹删除静音(&amp;I)…</translation>
+    </message>
+    <message>
+        <source>Full Height Right Column</source>
+        <translation>右栏全高</translation>
+    </message>
+    <message>
+        <source>Show Interface &amp;Toolbar</source>
+        <translation>显示界面工具栏(&amp;T)</translation>
     </message>
 </context>
 <context>

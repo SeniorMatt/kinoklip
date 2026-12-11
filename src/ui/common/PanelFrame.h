@@ -3,12 +3,14 @@
 #pragma once
 
 #include <QFrame>
+#include <QMargins>
 #include <QString>
 
 #include <functional>
 
 class QAction;
 class QGridLayout;
+class QBoxLayout;
 class QHBoxLayout;
 class QLabel;
 class QSettings;
@@ -105,9 +107,32 @@ public:
     /// Applies to every panel at once and is remembered (unless @p remember is false: screenshots).
     static void setCompactHeaders(bool on, bool remember = true);
     [[nodiscard]] static bool compactHeaders();
+    /// Looks without a separate tool row above the title bar (the Breeze styles) keep the toolbar
+    /// at the top of the panel body, in @p bodyLayout; compact headers move it into the title bar
+    /// from there and back.
+    void setBodyToolbar(QWidget* toolbar, QBoxLayout* bodyLayout);
     /// A page look that places the tool row's widget itself calls this first: the widget goes back
     /// to the tool row (if merged) and compact headers no longer move it.
     void detachToolRowContent();
+    /// A panel whose toolbar is too wide for the title row calls this with @p collapse: with compact
+    /// headers on, the toolbar is first made smaller through collapse(true) (the Media Pool turns its
+    /// search field into an icon that expands) and merged when it then fits; collapse(false) puts it
+    /// back when the toolbar stays in its own row or compact headers are off.
+    /// With @p levels > 1 the callback gets 1 (smaller toolbar), then 2 (also moves its secondary
+    /// buttons into a menu) until the toolbar fits; 0 undoes it.
+    void setCompactCollapse(std::function<void(int)> collapse, int levels = 1)
+    {
+        m_compactCollapse = std::move(collapse);
+        m_compactLevels = levels;
+    }
+    /// A panel whose tool row was filled with addToolRowWidget() (the viewers' zoom and quality)
+    /// says how its widgets move: merge(true) puts them into the title bar, merge(false) back into
+    /// the tool row; @p extraWidth is the width they take next to the title (their size hints).
+    void setCompactMerger(std::function<void(bool)> merge, std::function<int()> extraWidth)
+    {
+        m_compactMerge = std::move(merge);
+        m_compactExtraWidth = std::move(extraWidth);
+    }
     /// True while this panel shows its toolbar row merged into the title bar.
     [[nodiscard]] bool headerMerged() const { return m_merged; }
 
@@ -121,6 +146,7 @@ public:
 
 protected:
     void resizeEvent(QResizeEvent* event) override;
+    void showEvent(QShowEvent* event) override;
     void changeEvent(QEvent* event) override;
     bool eventFilter(QObject* watched, QEvent* event) override;
 
@@ -128,7 +154,16 @@ private:
     void applyTitleHeight();
     void applyCompactHeader();
     [[nodiscard]] bool headerFits() const;
+    void applyMergerHeader();
+    std::function<void(int)> m_compactCollapse;
+    int m_compactLevels = 1;
+    int m_mergedLevel = 0; ///< the collapse step the merged header uses
+    int m_mergedWidth = 0; ///< the panel width it was merged at
+    std::function<void(bool)> m_compactMerge;
+    std::function<int()> m_compactExtraWidth;
     QWidget* m_toolRowContent = nullptr; ///< setToolRowContent()'s widget
+    QMargins m_bodyMargins; ///< the toolbar's own margins while it sits in the title bar
+    QBoxLayout* m_bodyToolbarLayout = nullptr; ///< setBodyToolbar(): where the toolbar lives unmerged
     bool m_merged = false;
     std::function<void(QMenu*)> m_switcherFill;
     QToolButton* m_switchButton = nullptr;

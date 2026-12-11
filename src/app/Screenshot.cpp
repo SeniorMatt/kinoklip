@@ -23,6 +23,7 @@
 #include "app/pages/MediaPage.h"
 #include "core/EditOps.h"
 #include "core/EffectRegistry.h"
+#include "core/VideoEffectKeys.h"
 #include "core/KeyframeOps.h"
 #include "core/LevelOps.h"
 #include "core/MediaPool.h"
@@ -408,7 +409,7 @@ void buildScreenshotDemo(AppContext& ctx)
     c.duration = frames;
     c.sourceDurationUs = item->info.durationUs;
     QVector<editops::PlacedClip> placed;
-    if (kind == QLatin1String("tracker-logo") && item->info.hasVideo)
+    if ((kind == QLatin1String("tracker-logo") || kind == QLatin1String("shadertoy")) && item->info.hasVideo)
         placed.append({TrackRef {TrackType::Video, 0}, c});
     else if (item->info.hasAudio)
         placed.append({TrackRef {TrackType::Audio, 0}, c});
@@ -462,6 +463,24 @@ void buildScreenshotDemo(AppContext& ctx)
         }
         if (ClipData* clip = editops::clipById(d, ids.first()))
             clip->composition = comp;
+    }
+    if (kind == QLatin1String("shadertoy") && !ids.isEmpty()) {
+        // A trail shader: Buffer A keeps the clip's brightest pixels fading out; the Image shows it.
+        EffectInstance e = EffectRegistry::instance().createEffect(
+            QLatin1String(fxid::Shadertoy), d.allocateId());
+        e.params.setStatic(fxkeys::ShadertoyCode,
+            QStringLiteral("void mainImage(out vec4 fragColor, in vec2 fragCoord)\n{\n"
+                           "    vec2 uv = fragCoord / iResolution.xy;\n"
+                           "    fragColor = texture(iChannel0, uv);\n}\n"));
+        e.params.setStatic(fxkeys::shadertoyBuffer(0),
+            QStringLiteral("void mainImage(out vec4 fragColor, in vec2 fragCoord)\n{\n"
+                           "    vec2 uv = fragCoord / iResolution.xy;\n"
+                           "    vec4 now = texture(iChannel1, uv);\n"
+                           "    vec4 old = texture(iChannel0, uv) * 0.96;\n"
+                           "    fragColor = max(now, old);\n}\n"));
+        e.params.setStatic(fxkeys::shadertoyBinding(0, 1), QStringLiteral("clip"));
+        if (ClipData* clip = editops::clipById(d, ids.first()))
+            clip->effects.append(e);
     }
     project.endEdit();
 }
@@ -593,6 +612,8 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
                         bar->setCurrentIndex(i);
         });
     } else if (target == QLatin1String("inspector")) {
+        if (qEnvironmentVariable("KK_SCREENSHOT_DEMO") == QLatin1String("shadertoy"))
+            window.editPage()->setPanelVisible(PanelId::Inspector, true); // it follows only while shown
         // Select the first video clip so the inspector shows its parameter rows.
         for (const TrackData& track : ctx.project->timeline()->data().videoTracks) {
             if (!track.clips.empty()) {
@@ -601,6 +622,18 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
             }
         }
         panel = window.findChild<InspectorPanel*>();
+        if (qEnvironmentVariable("KK_SCREENSHOT_DEMO") == QLatin1String("shadertoy") && panel) {
+            // The demo edit settles first; then the clip is selected again and the Effects tab shown.
+            delayMs = 1500;
+            QTimer::singleShot(700, panel, [panel = window.findChild<InspectorPanel*>(), c = &ctx] {
+                for (const TrackData& track : c->project->timeline()->data().videoTracks)
+                    if (!track.clips.empty()) {
+                        c->selection->selectClip(track.clips.front().id);
+                        panel->inspect(track.clips.front().id, InspectorPanel::EffectsTab);
+                        break;
+                    }
+            });
+        }
     } else if (base == QLatin1String("keyframes") || target == QLatin1String("keyframes-window")) {
         // Keyframe editor + curve editor of the first animated video clip, a few keys selected.
         auto* timelinePanel = window.findChild<TimelinePanel*>();
@@ -688,12 +721,28 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
         edit->setPanelVisible(PanelId::EditIndex, open.contains(QLatin1String("editindex")));
         edit->setPanelVisible(PanelId::Keyframes, open.contains(QLatin1String("keyframes")));
         edit->setLeftColumnFullHeight(qEnvironmentVariable("KK_SCREENSHOT_LEFT") == QLatin1String("full"));
+        // Spec 272: KK_SCREENSHOT_RIGHT=full (the right column at full height), KK_SCREENSHOT_MIXER_RIGHT=1
+        // (Inspector opened, then the Mixer switched into the right column), KK_SCREENSHOT_NO_TOOLBAR=1
+        // (Workspace > Show Interface Toolbar off).
+        if (qEnvironmentVariableIntValue("KK_SCREENSHOT_MIXER_RIGHT") != 0) {
+            edit->setPanelVisible(PanelId::Inspector, true);
+            edit->switchPanel(PanelId::Inspector, PanelId::Mixer);
+        } else if (qEnvironmentVariable("KK_SCREENSHOT_RIGHT") == QLatin1String("full")) {
+            edit->setPanelVisible(PanelId::Inspector, true);
+        }
+        edit->setRightColumnFullHeight(qEnvironmentVariable("KK_SCREENSHOT_RIGHT") == QLatin1String("full"));
+        if (qEnvironmentVariableIntValue("KK_SCREENSHOT_NO_TOOLBAR") != 0)
+            window.setInterfaceToolbarShown(false);
         // Spec 267: KK_SCREENSHOT_COMPACT=1 shows compact panel headers (not remembered);
         // KK_SCREENSHOT_TITLE_MENU=mediapool|effects|editindex opens that panel's title drop-down.
-        PanelFrame::setCompactHeaders(qEnvironmentVariableIntValue("KK_SCREENSHOT_COMPACT") != 0, false);
+        const bool compactShot = qEnvironmentVariableIntValue("KK_SCREENSHOT_COMPACT") != 0;
+        PanelFrame::setCompactHeaders(compactShot, false);
+        // The window settles to its final size after this: arrange the headers again then.
+        QTimer::singleShot(250, &window, [compactShot] { PanelFrame::setCompactHeaders(compactShot, false); });
         const QString menuOf = qEnvironmentVariable("KK_SCREENSHOT_TITLE_MENU");
         if (!menuOf.isEmpty()) {
-            PanelFrame* owner = menuOf == QLatin1String("effects") ? static_cast<PanelFrame*>(edit->effectsLibrary())
+            PanelFrame* owner = menuOf == QLatin1String("inspector") ? static_cast<PanelFrame*>(edit->inspector())
+                : menuOf == QLatin1String("effects") ? static_cast<PanelFrame*>(edit->effectsLibrary())
                 : menuOf == QLatin1String("editindex")             ? static_cast<PanelFrame*>(edit->editIndex())
                                                                    : static_cast<PanelFrame*>(edit->mediaPool());
             openPopup = [owner, &titleMenu] { titleMenu = owner->openTitleMenu(); };

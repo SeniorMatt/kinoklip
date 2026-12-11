@@ -3776,6 +3776,14 @@ Das Programm wurde wahrscheinlich vom System beendet, weil der Arbeitsspeicher d
         <source>Finds the silent parts of the selected audio clips and cuts them out, together with the clips linked to them. Sets the threshold, the shortest silence, the padding kept around speech and the fades at the cuts; one undo step.</source>
         <translation>Findet die stillen Stellen der gewählten Audio-Clips und schneidet sie samt den verknüpften Clips heraus. Einstellbar sind Schwellwert, kürzeste Stille, Puffer um die Sprache und Blenden an den Schnitten; ein Rückgängig-Schritt.</translation>
     </message>
+    <message>
+        <source>Gives the right column (Inspector, Metadata, Mixer) the full height of the Edit page, or only the height above the timeline.</source>
+        <translation>Gibt der rechten Spalte (Inspektor, Metadaten, Mixer) die volle Höhe der Bearbeitungsseite oder nur die Höhe über der Timeline.</translation>
+    </message>
+    <message>
+        <source>Shows or hides the toolbar at the top of the window (the panel buttons and the project name) to give the pages more room; the panels can still be switched through their titles. Saved with the layout.</source>
+        <translation>Zeigt oder verbirgt die Leiste oben im Fenster (die Panel-Schaltflächen und den Projektnamen), um den Seiten mehr Platz zu geben; die Panels lassen sich weiterhin über ihre Titel umschalten. Wird mit dem Layout gespeichert.</translation>
+    </message>
 </context>
 <context>
     <name>kk::ActionRegistry</name>
@@ -10648,20 +10656,12 @@ Danke fürs Zuschauen</translation>
         <translation>Bilder (*.png *.jpg *.jpeg *.bmp *.tif *.tiff *.webp *.exr);;Alle Dateien (*)</translation>
     </message>
     <message>
-        <source>Runs a shader pasted from shadertoy.com on the clip (iChannel0) with Shadertoy's uniforms: iResolution, iTime, iMouse and three more pictures. Preview and export use the GPU</source>
-        <translation>Führt einen von shadertoy.com eingefügten Shader auf dem Clip (iChannel0) aus, mit den Uniforms von Shadertoy: iResolution, iTime, iMouse und drei weiteren Bildern. Vorschau und Export nutzen die GPU</translation>
-    </message>
-    <message>
         <source>Shader</source>
         <translation>Shader</translation>
     </message>
     <message>
         <source>Shadertoy</source>
         <translation>Shadertoy</translation>
-    </message>
-    <message>
-        <source>The text of a Shadertoy "Image" shader: a mainImage function that may use iResolution, iTime, iTimeDelta, iFrame, iMouse, iDate, iChannel0 (the clip) and iChannel1 to iChannel3 (the pictures below)</source>
-        <translation>Der Text eines Shadertoy-„Image“-Shaders: eine mainImage-Funktion, die iResolution, iTime, iTimeDelta, iFrame, iMouse, iDate, iChannel0 (der Clip) und iChannel1 bis iChannel3 (die Bilder unten) nutzen darf</translation>
     </message>
     <message>
         <source>Time Offset</source>
@@ -10870,6 +10870,14 @@ Danke fürs Zuschauen</translation>
     <message>
         <source>Water drops on the lens: each one shows the picture upside down, the picture around them is out of focus, and they can run down the glass</source>
         <translation>Wassertropfen auf der Linse: Jeder zeigt das Bild auf dem Kopf, das Bild um sie herum ist unscharf, und sie können am Glas herunterlaufen</translation>
+    </message>
+    <message>
+        <source>The tabs of a Shadertoy: Image, Common and Buffer A to D, each with the source of its iChannel0 to iChannel3. Paste the text of a tab into it, or a whole Shadertoy JSON export into the Image tab to fill every tab</source>
+        <translation>Die Tabs eines Shadertoy: Image, Common und Buffer A bis D, jeweils mit der Quelle ihrer Kanäle iChannel0 bis iChannel3. Fügen Sie den Text eines Tabs in den gleichnamigen Tab ein, oder einen ganzen Shadertoy-JSON-Export in den Tab Image, um alle Tabs zu füllen</translation>
+    </message>
+    <message>
+        <source>Runs a shader pasted from shadertoy.com on the clip (iChannel0) with Shadertoy's uniforms: iResolution, iTime, iMouse and three more pictures. Buffer A to D and Common tabs work too. Preview and export use the GPU</source>
+        <translation>Führt einen von shadertoy.com eingefügten Shader auf dem Clip (iChannel0) aus, mit den Uniforms von Shadertoy: iResolution, iTime, iMouse und drei weiteren Bildern. Die Tabs Buffer A bis D und Common funktionieren ebenfalls. Vorschau und Export nutzen die GPU</translation>
     </message>
 </context>
 <context>
@@ -26389,6 +26397,10 @@ Dateien mit %1 importieren oder hier ablegen.</translation>
         <source>Ripple</source>
         <translation>Ripple</translation>
     </message>
+    <message>
+        <source>Show Interface Toolbar</source>
+        <translation>Oberleiste anzeigen</translation>
+    </message>
 </context>
 <context>
     <name>kk::MetadataPanel</name>
@@ -30703,6 +30715,38 @@ Dateien mit %1 importieren oder hier ablegen.</translation>
     <message>
         <source>Change Keyframe Interpolation</source>
         <translation>Keyframe-Interpolation ändern</translation>
+    </message>
+    <message>
+        <source>Image</source>
+        <translation>Image</translation>
+    </message>
+    <message>
+        <source>Common</source>
+        <translation>Common</translation>
+    </message>
+    <message>
+        <source>Buffer %1</source>
+        <translation>Buffer %1</translation>
+    </message>
+    <message>
+        <source>iChannel%1</source>
+        <translation>iChannel%1</translation>
+    </message>
+    <message>
+        <source>Paste a tab's code into the tab of the same name, or a whole Shadertoy JSON export into Image to fill every tab.</source>
+        <translation>Fügen Sie den Code eines Tabs in den gleichnamigen Tab ein, oder einen ganzen Shadertoy-JSON-Export in Image, um alle Tabs zu füllen.</translation>
+    </message>
+    <message>
+        <source>Change Shadertoy Code</source>
+        <translation>Shadertoy-Code ändern</translation>
+    </message>
+    <message>
+        <source>Change Shadertoy Channel</source>
+        <translation>Shadertoy-Kanal ändern</translation>
+    </message>
+    <message>
+        <source>Import Shadertoy</source>
+        <translation>Shadertoy importieren</translation>
     </message>
 </context>
 <context>
@@ -36739,6 +36783,14 @@ Kinoklip neu starten, um sie anzuwenden.</translation>
     <message>
         <source>Ripple Delete S&amp;ilence…</source>
         <translation>Stille per Ripple l&amp;öschen…</translation>
+    </message>
+    <message>
+        <source>Full Height Right Column</source>
+        <translation>Rechte Spalte in voller Höhe</translation>
+    </message>
+    <message>
+        <source>Show Interface &amp;Toolbar</source>
+        <translation>&amp;Oberleiste anzeigen</translation>
     </message>
 </context>
 <context>

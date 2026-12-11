@@ -120,6 +120,9 @@ private:
     [[nodiscard]] bool storageIsSingle() const;
     /// The kind of the project file now (never-saved: the kind New Project creates).
     [[nodiscard]] bool currentStorageIsSingle() const;
+    /// The storage entered, as stored in presets: "single" or "linked".
+    [[nodiscard]] QString storageName() const;
+
     [[nodiscard]] bool followersHaveClips() const;
     [[nodiscard]] bool confirmFrameRateChange();
 

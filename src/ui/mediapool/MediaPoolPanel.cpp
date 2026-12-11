@@ -209,6 +209,43 @@ MediaPoolPanel::MediaPoolPanel(AppContext& ctx, QWidget* parent)
             endHover();
     });
     options->setMenu(optionsMenu);
+    // Compact panel headers at narrow widths: what left the title bar is here instead.
+    connect(optionsMenu, &QMenu::aboutToShow, this, [this, optionsMenu] {
+        for (QAction* a : std::as_const(m_compactMenuActions)) {
+            optionsMenu->removeAction(a);
+            a->deleteLater();
+        }
+        m_compactMenuActions.clear();
+        if (!m_compactSecondary)
+            return;
+        m_compactMenuActions << optionsMenu->addSeparator();
+        for (QToolButton* b : {m_importButton, m_newBinButton}) {
+            if (b && b->defaultAction()) {
+                QAction* a = optionsMenu->addAction(b->defaultAction()->icon(), b->defaultAction()->text());
+                connect(a, &QAction::triggered, b->defaultAction(), &QAction::trigger);
+                m_compactMenuActions << a;
+            }
+        }
+        if (m_binsButton) {
+            QAction* a = optionsMenu->addAction(m_binsButton->toolTip());
+            a->setCheckable(true);
+            a->setChecked(m_binsButton->isChecked());
+            connect(a, &QAction::triggered, this, &MediaPoolPanel::setBinsVisible);
+            m_compactMenuActions << a;
+        }
+        if (m_colorButton && m_colorButton->menu())
+            m_compactMenuActions << optionsMenu->addMenu(m_colorButton->menu());
+        for (QToolButton* b : titleBar()->findChildren<QToolButton*>(QStringLiteral("PanelFullHeightButton"))) {
+            if (QAction* full = b->defaultAction()) {
+                QAction* a = optionsMenu->addAction(full->text());
+                a->setCheckable(true);
+                a->setChecked(full->isChecked());
+                connect(a, &QAction::triggered, full, &QAction::trigger);
+                m_compactMenuActions << a;
+            }
+            break;
+        }
+    });
     addTitleBarWidget(options);
 
     // ---- Body ----
@@ -218,11 +255,14 @@ MediaPoolPanel::MediaPoolPanel(AppContext& ctx, QWidget* parent)
     layout->setSpacing(0);
     auto* toolbar = new QWidget;
     buildToolbar(toolbar);
+    setCompactCollapse([this](int level) { collapseForCompactHeader(level); }, 2);
     // R21: the tool bar is its own 23 px row above the panel's title row.
     if (style::resolveLook())
         setToolRowContent(toolbar);
-    else
+    else {
         layout->addWidget(toolbar);
+        setBodyToolbar(toolbar, layout); // compact panel headers move it into the title bar
+    }
 
     m_bins = new BinList;
     m_bins->setObjectName(QStringLiteral("MediaPoolBins"));
@@ -904,28 +944,80 @@ void MediaPoolPanel::setCutPageLook(bool on)
     setTitleHeightOverride(30);
     // The search field would be squeezed in the 960 px header: a search button stands in for
     // it and the field takes its place while it has text or the focus.
-    if (m_search && m_toolbar && !m_searchButton) {
-        auto* box = qobject_cast<QBoxLayout*>(m_toolbar->layout());
-        const int at = box ? box->indexOf(m_search) : -1;
-        if (at >= 0) {
-            m_searchButton = new QToolButton(m_toolbar);
-            m_searchButton->setObjectName(QStringLiteral("MediaPoolSearchButton"));
-            m_searchButton->setIcon(icon(QStringLiteral("search")));
-            m_searchButton->setToolTip(tr("Search media"));
-            m_searchButton->setAutoRaise(true);
-            box->insertWidget(at, m_searchButton);
-            m_search->setMinimumWidth(150);
+    ensureSearchButton();
+    if (m_searchButton) {
+        m_searchCollapsible = true;
+        m_search->setMinimumWidth(150);
+        m_search->hide();
+        m_searchButton->show();
+    }
+}
+
+void MediaPoolPanel::ensureSearchButton()
+{
+    if (!m_search || !m_toolbar || m_searchButton)
+        return;
+    auto* box = qobject_cast<QBoxLayout*>(m_toolbar->layout());
+    const int at = box ? box->indexOf(m_search) : -1;
+    if (at < 0)
+        return;
+    m_searchButton = new QToolButton(m_toolbar);
+    m_searchButton->setObjectName(QStringLiteral("MediaPoolSearchButton"));
+    m_searchButton->setIcon(icon(QStringLiteral("search")));
+    m_searchButton->setToolTip(tr("Search media"));
+    m_searchButton->setAutoRaise(true);
+    box->insertWidget(at, m_searchButton);
+    m_searchButton->hide(); // shown while the field is hidden (the relay below)
+    connect(m_searchButton, &QToolButton::clicked, this, [this] {
+        m_search->show();
+        m_search->setFocus();
+    });
+    connect(m_search, &QLineEdit::editingFinished, this, [this] {
+        if (m_searchCollapsible && m_search->text().isEmpty())
             m_search->hide();
-            connect(m_searchButton, &QToolButton::clicked, this, [this] {
-                m_search->show();
-                m_search->setFocus();
-            });
-            connect(m_search, &QLineEdit::editingFinished, this, [this] {
-                if (m_search->text().isEmpty())
-                    m_search->hide();
-            });
-            new VisibilityRelay(m_search, [this](bool shown) { m_searchButton->setVisible(!shown); });
-        }
+    });
+    new VisibilityRelay(m_search, [this](bool shown) { m_searchButton->setVisible(!shown && m_searchCollapsible); });
+}
+
+void MediaPoolPanel::collapseForCompactHeader(int level)
+{
+    // Compact panel headers (spec 267, 272). Level 1: the search field becomes an icon that
+    // expands, so the toolbar is much narrower. Level 2 (narrow panels, e.g. the left column of a
+    // 1366 px window): Import, New Bin, the bin list switch, the full height switch and the colour filter move into
+    // the "..." menu and the toolbar loses its margins, so the whole toolbar fits next to the
+    // title. The Cut look keeps its own collapsed search and its own title row.
+    if (!m_search || !m_toolbar || m_pageLook)
+        return;
+    if (level <= 0 && !m_searchButton)
+        return; // never collapsed: nothing to put back
+    ensureSearchButton();
+    if (!m_searchButton)
+        return;
+    const bool collapse = level >= 1;
+    m_searchCollapsible = collapse;
+    m_search->setMinimumWidth(collapse ? 150 : 0); // the expanded field of a collapsed search
+    if (collapse) {
+        if (!m_search->isHidden() && !m_search->hasFocus() && m_search->text().isEmpty())
+            m_search->hide();
+        m_searchButton->setVisible(m_search->isHidden());
+        // A search with text keeps its field (the filter must stay visible).
+    } else {
+        m_search->show();
+        m_searchButton->hide();
+    }
+    const bool secondary = level >= 2;
+    if (secondary == m_compactSecondary)
+        return;
+    m_compactSecondary = secondary;
+    for (QToolButton* b : {m_importButton, m_newBinButton, m_colorButton, m_binsButton})
+        if (b)
+            b->setVisible(!secondary);
+    for (QToolButton* b : titleBar()->findChildren<QToolButton*>(QStringLiteral("PanelFullHeightButton")))
+        b->setVisible(!secondary);
+    if (QLayout* box = m_toolbar->layout()) {
+        box->setContentsMargins(secondary ? 2 : 6, box->contentsMargins().top(), secondary ? 2 : 6,
+            box->contentsMargins().bottom());
+        box->setSpacing(secondary ? 2 : 4);
     }
 }
 

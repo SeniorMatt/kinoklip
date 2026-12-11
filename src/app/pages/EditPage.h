@@ -86,6 +86,8 @@ public:
 signals:
     /// The full-height left column toggle changed (the main window syncs its toolbar button).
     void leftColumnFullHeightChanged(bool full);
+    /// The same for the right column (Inspector, Metadata, Mixer).
+    void rightColumnFullHeightChanged(bool full);
     /// Single viewer mode was switched on or off (the main window syncs its menu entry).
     void singleViewerChanged(bool single);
     /// "Open in Compositing Page" on a transition of the timeline (see
@@ -109,6 +111,16 @@ public:
     /// column takes the page's full height. Saved with the layout (spec 262).
     void setLeftColumnFullHeight(bool full);
     [[nodiscard]] EffectsLibraryPanel* effectsPanel() const { return m_effects; }
+    /// The same for the right column: Inspector, Metadata and the Mixer (when it was switched in)
+    /// take the page's full height at the right of the viewers and the timeline (spec 272).
+    [[nodiscard]] bool rightColumnFullHeight() const;
+    void setRightColumnFullHeight(bool full);
+    /// True while the Mixer sits in the right column (switched in through a title drop-down)
+    /// instead of beside the timeline.
+    [[nodiscard]] bool mixerInRightColumn() const;
+    /// The Full Height buttons of the panel title bars (left and right column), for tests.
+    [[nodiscard]] QAction* leftTitleFullHeightAction() const { return m_leftTitleAction; }
+    [[nodiscard]] QAction* rightTitleFullHeightAction() const { return m_rightTitleAction; }
 
     /// Panel switching through the title (issue 40, spec 267): @p to takes the place of @p from
     /// (same slot of its column, same size) and @p from closes; when @p to is already open the two
@@ -130,8 +142,10 @@ private:
     void setupPanelSwitchers();
     QSplitter* columnOf(PanelId id) const;
     void applyColumnOrder(QSplitter* column, const QStringList& order);
-    /// Moves the Effects library between the left column and the full-height slot (m_outer).
-    void placeEffects();
+    /// Moves the left and right column between the top row and the full-height slots of m_outer.
+    void placeColumns();
+    /// Moves the Mixer between the bottom row (beside the timeline) and the right column.
+    void placeMixer(bool inRightColumn);
     /// Shows / hides the two viewers for the current mode.
     void updateViewers();
     /// Single mode: which viewer to show (source only once a clip is loaded).
@@ -171,8 +185,12 @@ private:
     bool m_singleShowsSource = false;
 
     bool m_leftFullHeight = false;
+    bool m_rightFullHeight = false;
+    bool m_mixerNeedsWidth = false; ///< the Mixer returned to the bottom row: set its width when it shows
     QAction* m_fullHeightAction = nullptr;
-    QSplitter* m_outer = nullptr; ///< [effects library, when full height |] main
+    QAction* m_leftTitleAction = nullptr; ///< Full Height button in the left panels' title bars
+    QAction* m_rightTitleAction = nullptr; ///< ... and the right panels'
+    QSplitter* m_outer = nullptr; ///< [left column, when full height |] main [| right column, ditto]
     QSplitter* m_main = nullptr; ///< vertical: top row, Keyframes (docked), bottom row
     QSplitter* m_topRow = nullptr; ///< left column | source | timeline viewer | right column
     QSplitter* m_leftColumn = nullptr; ///< media pool / effects / edit index

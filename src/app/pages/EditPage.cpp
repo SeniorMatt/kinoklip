@@ -73,6 +73,9 @@ constexpr int kRightColumnWidth = 480; ///< inspector / metadata column
 /// Keyframes panel in the main splitter, version 3 (up to 1.1.4) stored squeezed side columns
 /// after a start in single viewer mode (updateViewers() before the first layout).
 constexpr int kLayoutVersion = 5; ///< 5: the Inspector starts closed (Resolve's default)
+/// Version of the panel arrangement (title drop-downs, panel slots, full-height columns; spec 272).
+/// A layout without it comes from before those existed: restoreLayout() migrates it.
+constexpr int kPanelUiVersion = 2;
 constexpr int kRowsLayoutVersion = 3; ///< oldest version whose row heights are still used
 // Row heights at 1920x1080. With the Resolve look: R21's viewers and media pool (56 to 544) and
 // timeline (545 to 1031); otherwise the older 474 / 506.
@@ -530,8 +533,11 @@ void EditPage::applyDefaultWidths()
     // Room for two viewers at their minimum width, in single mode too: the side columns have
     // the same width in both viewer modes (spec 24.23).
     const bool leftInRow = m_topRow->indexOf(m_leftColumn) >= 0; // not when full height
+    const bool rightInRow = m_topRow->indexOf(m_rightColumn) >= 0;
     if (!leftInRow)
         left = 0;
+    if (!rightInRow)
+        right = 0;
     const int sides
         = (m_leftColumn->isHidden() ? 0 : left) + (m_rightColumn->isHidden() ? 0 : right);
     const int excess = sides + kTwoViewersMinWidth - width;
@@ -550,7 +556,8 @@ void EditPage::applyDefaultWidths()
         sizes[m_topRow->indexOf(m_leftColumn)] = left;
     sizes[m_topRow->indexOf(m_sourceViewer)] = sourceWidth;
     sizes[m_topRow->indexOf(m_timelineViewer)] = programWidth;
-    sizes[m_topRow->indexOf(m_rightColumn)] = right;
+    if (rightInRow)
+        sizes[m_topRow->indexOf(m_rightColumn)] = right;
     m_topRow->setSizes(sizes);
 }
 
@@ -561,7 +568,7 @@ void EditPage::applyDefaultHeights(bool mixerToo)
         return;
     const int top = int(qint64(topRowHeight()) * height / (topRowHeight() + bottomRowHeight()));
     m_main->setSizes({top, height - top});
-    if (mixerToo)
+    if (mixerToo && !mixerInRightColumn())
         m_bottomRow->setSizes({m_bottomRow->width() - kMixerWidth, kMixerWidth});
 }
 
@@ -578,7 +585,16 @@ void EditPage::setPanelVisible(PanelId id, bool visible)
     if (!panel || panel->isHidden() == !visible)
         return;
     panel->setVisible(visible);
+    // A Mixer that was switched into the right column goes back beside the timeline when it
+    // closes, so the Mixer button of the interface bar opens it there again.
+    if (id == PanelId::Mixer && !visible && mixerInRightColumn())
+        placeMixer(false);
     updateColumns();
+    if (id == PanelId::Mixer && visible && !mixerInRightColumn() && m_mixerNeedsWidth
+        && m_bottomRow->width() > kMixerWidth) {
+        m_mixerNeedsWidth = false; // it came back from the right column: the default width again
+        m_bottomRow->setSizes({m_bottomRow->width() - kMixerWidth, kMixerWidth});
+    }
     emit panelVisibilityChanged(id, visible);
 }
 
@@ -621,10 +637,12 @@ QList<PanelId> EditPage::switchGroup(PanelId id)
     case PanelId::MediaPool:
     case PanelId::Effects:
     case PanelId::EditIndex:
-        return {PanelId::MediaPool, PanelId::Effects, PanelId::EditIndex};
+    case PanelId::Keyframes:
+        return {PanelId::MediaPool, PanelId::Effects, PanelId::EditIndex, PanelId::Keyframes};
     case PanelId::Inspector:
     case PanelId::Metadata:
-        return {PanelId::Inspector, PanelId::Metadata};
+    case PanelId::Mixer:
+        return {PanelId::Inspector, PanelId::Metadata, PanelId::Mixer};
     default:
         return {};
     }
@@ -636,9 +654,11 @@ QSplitter* EditPage::columnOf(PanelId id) const
     case PanelId::MediaPool:
     case PanelId::Effects:
     case PanelId::EditIndex:
+    case PanelId::Keyframes:
         return m_leftColumn;
     case PanelId::Inspector:
     case PanelId::Metadata:
+    case PanelId::Mixer:
         return m_rightColumn;
     default:
         return nullptr;
@@ -668,6 +688,19 @@ void EditPage::setupPanelSwitchers()
         auto* frame = qobject_cast<PanelFrame*>(it.value());
         if (group.isEmpty() || !frame)
             continue;
+        // The Full Height switch of the column, in the title bar (the registered actions, so the
+        // Workspace menu, the interface bar and every title bar show the same state).
+        if (m_ctx.actions) {
+            const bool left = columnOf(self) == m_leftColumn;
+            const QString id = QLatin1String(
+                left ? "view.left_column_full_height" : "view.right_column_full_height");
+            if (m_ctx.actions->contains(id)) {
+                QAction* action = m_ctx.actions->action(id);
+                (left ? m_leftTitleAction : m_rightTitleAction) = action;
+                QToolButton* button = frame->addTitleBarAction(action);
+                button->setObjectName(QStringLiteral("PanelFullHeightButton"));
+            }
+        }
         frame->setTitleSwitcher([this, self, group](QMenu* menu) {
             for (PanelId id : group) {
                 const auto* other = qobject_cast<const PanelFrame*>(m_panels.value(id));
@@ -703,6 +736,11 @@ bool EditPage::switchPanel(PanelId from, PanelId to)
     QSplitter* column = columnOf(from);
     if (from == to || !column || columnOf(to) != column)
         return false;
+    // The Keyframes panel docks first when it floats; the Mixer comes from beside the timeline.
+    if (to == PanelId::Keyframes && m_keyframesFloating)
+        setKeyframesFloating(false);
+    if (to == PanelId::Mixer && !mixerInRightColumn())
+        placeMixer(true);
     QWidget* fromWidget = m_panels.value(from);
     QWidget* toWidget = m_panels.value(to);
     const int fromIndex = column->indexOf(fromWidget);
@@ -731,6 +769,16 @@ bool EditPage::leftColumnFullHeight() const
     return m_leftColumn->parentWidget() == m_outer;
 }
 
+bool EditPage::rightColumnFullHeight() const
+{
+    return m_rightColumn->parentWidget() == m_outer;
+}
+
+bool EditPage::mixerInRightColumn() const
+{
+    return m_mixer->parentWidget() == m_rightColumn;
+}
+
 void EditPage::setLeftColumnFullHeight(bool full)
 {
     if (full == m_leftFullHeight)
@@ -739,31 +787,80 @@ void EditPage::setLeftColumnFullHeight(bool full)
     Q_EMIT leftColumnFullHeightChanged(full);
     if (m_fullHeightAction && m_fullHeightAction->isChecked() != full)
         m_fullHeightAction->setChecked(full);
+    if (m_leftTitleAction && m_leftTitleAction->isChecked() != full)
+        m_leftTitleAction->setChecked(full);
     updateColumns();
 }
 
-void EditPage::placeEffects()
+void EditPage::setRightColumnFullHeight(bool full)
+{
+    if (full == m_rightFullHeight)
+        return;
+    m_rightFullHeight = full;
+    Q_EMIT rightColumnFullHeightChanged(full);
+    if (m_rightTitleAction && m_rightTitleAction->isChecked() != full)
+        m_rightTitleAction->setChecked(full);
+    updateColumns();
+}
+
+void EditPage::placeMixer(bool inRightColumn)
+{
+    if (inRightColumn == mixerInRightColumn())
+        return;
+    if (inRightColumn) {
+        m_rightColumn->addWidget(m_mixer);
+    } else {
+        m_bottomRow->insertWidget(1, m_mixer);
+        m_mixerNeedsWidth = true;
+    }
+}
+
+void EditPage::placeColumns()
 {
     // Like Resolve (issues 55, 69, spec 262): the left column (Media Pool, Effects, Edit Index,
     // Keyframes) takes the whole height of the page, beside the viewers and the timeline, when the
     // toggle left of the Media Pool button is on; whichever of its panels are open then sit in it.
     // Off, the column is in the top row, above the timeline. Nothing else decides, in particular
-    // not whether the Media Pool is open.
+    // not whether the Media Pool is open. The right column (Inspector, Metadata, Mixer) does the
+    // same on the right (issue 40, spec 272).
     const int total = std::max(m_outer->width(), 1920);
     const int leftWidth = kLeftColumnWidth * total / kReferenceWidth;
+    const int rightWidth = kRightColumnWidth * total / kReferenceWidth;
+    bool moved = false;
     if (m_leftFullHeight != leftColumnFullHeight()) {
+        moved = true;
         if (m_leftFullHeight) {
             m_outer->insertWidget(0, m_leftColumn);
-            m_outer->setStretchFactor(0, 0);
-            m_outer->setStretchFactor(1, 1);
-            m_outer->setSizes({leftWidth, total - leftWidth});
+            m_outer->setStretchFactor(m_outer->indexOf(m_leftColumn), 0);
         } else {
             m_topRow->insertWidget(0, m_leftColumn);
-            if (m_defaultWidths && m_topRowLaidOut)
-                applyDefaultWidths();
         }
         m_leftColumn->show();
     }
+    if (m_rightFullHeight != rightColumnFullHeight()) {
+        moved = true;
+        if (m_rightFullHeight) {
+            m_outer->addWidget(m_rightColumn);
+            m_outer->setStretchFactor(m_outer->indexOf(m_rightColumn), 0);
+        } else {
+            m_topRow->addWidget(m_rightColumn);
+        }
+        m_rightColumn->show();
+    }
+    if (!moved)
+        return;
+    m_outer->setStretchFactor(m_outer->indexOf(m_main), 1);
+    QList<int> sizes(m_outer->count(), 0);
+    int rest = total;
+    for (int i = 0; i < m_outer->count(); ++i) {
+        QWidget* w = m_outer->widget(i);
+        sizes[i] = w == m_leftColumn ? leftWidth : w == m_rightColumn ? rightWidth : 0;
+        rest -= sizes[i];
+    }
+    sizes[m_outer->indexOf(m_main)] = rest;
+    m_outer->setSizes(sizes);
+    if (m_defaultWidths && m_topRowLaidOut)
+        applyDefaultWidths();
 }
 
 void EditPage::updateColumns()
@@ -772,11 +869,12 @@ void EditPage::updateColumns()
     auto anyVisible = [](std::initializer_list<QWidget*> panels) {
         return std::any_of(panels.begin(), panels.end(), [](QWidget* w) { return !w->isHidden(); });
     };
-    placeEffects();
+    placeColumns();
     const bool keyframesDocked = !m_keyframesFloating && m_keyframesShown;
     m_leftColumn->setVisible(keyframesDocked || anyVisible({m_mediaPool, m_editIndex})
         || !m_effects->isHidden());
-    m_rightColumn->setVisible(anyVisible({m_inspector, m_metadata}));
+    m_rightColumn->setVisible(anyVisible({m_inspector, m_metadata})
+        || (mixerInRightColumn() && !m_mixer->isHidden()));
 }
 
 // ---- Keyframes panel ----
@@ -1005,9 +1103,11 @@ bool EditPage::isSingleViewer() const
 void EditPage::saveLayout(QSettings& settings) const
 {
     settings.setValue(QStringLiteral("layoutVersion"), kLayoutVersion);
+    settings.setValue(QStringLiteral("panelUiVersion"), kPanelUiVersion);
     settings.setValue(QStringLiteral("main"), m_main->saveState());
     settings.setValue(QStringLiteral("leftColumnFullHeight"), m_leftFullHeight);
-    if (leftColumnFullHeight())
+    settings.setValue(QStringLiteral("rightColumnFullHeight"), m_rightFullHeight);
+    if (leftColumnFullHeight() || rightColumnFullHeight())
         settings.setValue(QStringLiteral("effectsColumn"), m_outer->saveState());
     settings.setValue(QStringLiteral("topRow"), m_topRow->saveState());
     settings.setValue(QStringLiteral("columnsDragged"), !m_defaultWidths);
@@ -1051,6 +1151,19 @@ void EditPage::restoreLayout(const QSettings& settings)
     // Column widths nobody dragged stay the proportional defaults after a restart too.
     m_defaultWidths = !(stored && version >= kLayoutVersion
         && settings.value(QStringLiteral("columnsDragged"), false).toBool());
+    // A layout from before the panel title drop-downs (no panelUiVersion, spec 272): its column
+    // splitter states and dragged widths belong to the old arrangement and are not used, so the
+    // columns start at their default proportions with the new panels in their slots. Everything
+    // else of the layout (which panels are open, the timeline rows, single viewer, Keyframes) and
+    // every other setting is kept; the next save writes the new version.
+    const bool legacyPanels = stored && settings.value(QStringLiteral("panelUiVersion"), 0).toInt() < kPanelUiVersion;
+    if (legacyPanels)
+        m_defaultWidths = true;
+    // The Mixer sits in the right column when it was switched in there; before the slot order.
+    if (!legacyPanels
+        && settings.value(QStringLiteral("slots/right")).toStringList().contains(panelIdToString(PanelId::Mixer))
+        && settings.value(QStringLiteral("visible/") + panelIdToString(PanelId::Mixer), false).toBool())
+        placeMixer(true);
     // The panel order first: the stored column states belong to it.
     if (settings.contains(QStringLiteral("slots/left")))
         applyColumnOrder(m_leftColumn, settings.value(QStringLiteral("slots/left")).toStringList());
@@ -1058,12 +1171,14 @@ void EditPage::restoreLayout(const QSettings& settings)
         applyColumnOrder(m_rightColumn, settings.value(QStringLiteral("slots/right")).toStringList());
     if (m_heightsRestored) {
         m_main->restoreState(settings.value(QStringLiteral("main")).toByteArray());
-        m_leftColumn->restoreState(settings.value(QStringLiteral("leftColumn")).toByteArray());
+        if (!legacyPanels)
+            m_leftColumn->restoreState(settings.value(QStringLiteral("leftColumn")).toByteArray());
     }
     if (!m_defaultWidths)
         m_topRow->restoreState(settings.value(QStringLiteral("topRow")).toByteArray());
     m_bottomRow->restoreState(settings.value(QStringLiteral("bottomRow")).toByteArray());
-    m_rightColumn->restoreState(settings.value(QStringLiteral("rightColumn")).toByteArray());
+    if (!legacyPanels)
+        m_rightColumn->restoreState(settings.value(QStringLiteral("rightColumn")).toByteArray());
     m_sourceViewerShare = std::clamp(
         settings.value(QStringLiteral("sourceViewerShare"), 0.5).toDouble(), 0.05, 0.95);
     m_mediaPool->restoreSplitterSizes(settings, QStringLiteral("mediaPoolPanel/"));
@@ -1078,8 +1193,10 @@ void EditPage::restoreLayout(const QSettings& settings)
             setPanelVisible(id, settings.value(key).toBool());
     }
     setLeftColumnFullHeight(settings.value(QStringLiteral("leftColumnFullHeight"), false).toBool());
+    setRightColumnFullHeight(settings.value(QStringLiteral("rightColumnFullHeight"), false).toBool());
     updateColumns();
-    if (leftColumnFullHeight() && settings.contains(QStringLiteral("effectsColumn")))
+    if ((leftColumnFullHeight() || rightColumnFullHeight()) && !legacyPanels
+        && settings.contains(QStringLiteral("effectsColumn")))
         m_outer->restoreState(settings.value(QStringLiteral("effectsColumn")).toByteArray());
     setSingleViewer(settings.value(QStringLiteral("singleViewer"), false).toBool());
     m_keyframes->restoreState(settings, QStringLiteral("keyframes/"));
@@ -1098,6 +1215,8 @@ void EditPage::resetLayout()
     setKeyframesFloating(false);
     setSingleViewer(false);
     setLeftColumnFullHeight(false);
+    setRightColumnFullHeight(false);
+    placeMixer(false);
     applyColumnOrder(m_leftColumn, m_defaultLeftOrder); // before the splitters get their sizes
     applyColumnOrder(m_rightColumn, m_defaultRightOrder);
     Page::resetLayout(); // splitters and panels as built

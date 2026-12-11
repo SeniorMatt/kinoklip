@@ -3784,6 +3784,14 @@ The program was probably closed by the system because the computer ran out of me
         <source>Finds the silent parts of the selected audio clips and cuts them out, together with the clips linked to them. Sets the threshold, the shortest silence, the padding kept around speech and the fades at the cuts; one undo step.</source>
         <translation>Находит участки тишины в выбранных звуковых клипах и вырезает их вместе со связанными клипами. Настраиваются порог, самая короткая тишина, отступ вокруг речи и затухания на разрезах; один шаг отмены.</translation>
     </message>
+    <message>
+        <source>Gives the right column (Inspector, Metadata, Mixer) the full height of the Edit page, or only the height above the timeline.</source>
+        <translation>Даёт правой колонке (Инспектор, Метаданные, Микшер) всю высоту страницы монтажа или только высоту над таймлайном.</translation>
+    </message>
+    <message>
+        <source>Shows or hides the toolbar at the top of the window (the panel buttons and the project name) to give the pages more room; the panels can still be switched through their titles. Saved with the layout.</source>
+        <translation>Показывает или скрывает панель в верхней части окна (кнопки панелей и название проекта), чтобы дать страницам больше места; панели по-прежнему переключаются через их заголовки. Сохраняется вместе с раскладкой.</translation>
+    </message>
 </context>
 <context>
     <name>kk::ActionRegistry</name>
@@ -10656,20 +10664,12 @@ Thank you for watching</source>
         <translation>Изображения (*.png *.jpg *.jpeg *.bmp *.tif *.tiff *.webp *.exr);;Все файлы (*)</translation>
     </message>
     <message>
-        <source>Runs a shader pasted from shadertoy.com on the clip (iChannel0) with Shadertoy's uniforms: iResolution, iTime, iMouse and three more pictures. Preview and export use the GPU</source>
-        <translation>Запускает на клипе (iChannel0) шейдер, вставленный с shadertoy.com, с uniform-переменными Shadertoy: iResolution, iTime, iMouse и тремя дополнительными изображениями. Просмотр и экспорт используют GPU</translation>
-    </message>
-    <message>
         <source>Shader</source>
         <translation>Шейдер</translation>
     </message>
     <message>
         <source>Shadertoy</source>
         <translation>Shadertoy</translation>
-    </message>
-    <message>
-        <source>The text of a Shadertoy "Image" shader: a mainImage function that may use iResolution, iTime, iTimeDelta, iFrame, iMouse, iDate, iChannel0 (the clip) and iChannel1 to iChannel3 (the pictures below)</source>
-        <translation>Текст шейдера «Image» с Shadertoy: функция mainImage, которая может использовать iResolution, iTime, iTimeDelta, iFrame, iMouse, iDate, iChannel0 (клип) и iChannel1–iChannel3 (изображения ниже)</translation>
     </message>
     <message>
         <source>Time Offset</source>
@@ -10878,6 +10878,14 @@ Thank you for watching</source>
     <message>
         <source>Water drops on the lens: each one shows the picture upside down, the picture around them is out of focus, and they can run down the glass</source>
         <translation>Капли воды на объективе: каждая показывает картинку вверх ногами, изображение вокруг размыто, а капли могут стекать по стеклу</translation>
+    </message>
+    <message>
+        <source>The tabs of a Shadertoy: Image, Common and Buffer A to D, each with the source of its iChannel0 to iChannel3. Paste the text of a tab into it, or a whole Shadertoy JSON export into the Image tab to fill every tab</source>
+        <translation>Вкладки Shadertoy: Image, Common и Buffer A–D, у каждой источники её каналов iChannel0–iChannel3. Вставьте текст вкладки в вкладку с тем же именем или весь JSON-экспорт Shadertoy во вкладку Image, чтобы заполнить все вкладки</translation>
+    </message>
+    <message>
+        <source>Runs a shader pasted from shadertoy.com on the clip (iChannel0) with Shadertoy's uniforms: iResolution, iTime, iMouse and three more pictures. Buffer A to D and Common tabs work too. Preview and export use the GPU</source>
+        <translation>Запускает на клипе (iChannel0) шейдер, вставленный с shadertoy.com, с uniform-переменными Shadertoy: iResolution, iTime, iMouse и тремя дополнительными картинками. Вкладки Buffer A–D и Common тоже работают. Просмотр и экспорт используют GPU</translation>
     </message>
 </context>
 <context>
@@ -26408,6 +26416,10 @@ Import files with %1 or drop them here.</source>
         <source>Ripple</source>
         <translation>Со сдвигом</translation>
     </message>
+    <message>
+        <source>Show Interface Toolbar</source>
+        <translation>Показывать верхнюю панель</translation>
+    </message>
 </context>
 <context>
     <name>kk::MetadataPanel</name>
@@ -30726,6 +30738,38 @@ Import files with %1 or drop them here.</source>
     <message>
         <source>Change Keyframe Interpolation</source>
         <translation>Изменить интерполяцию ключевых кадров</translation>
+    </message>
+    <message>
+        <source>Image</source>
+        <translation>Image</translation>
+    </message>
+    <message>
+        <source>Common</source>
+        <translation>Common</translation>
+    </message>
+    <message>
+        <source>Buffer %1</source>
+        <translation>Buffer %1</translation>
+    </message>
+    <message>
+        <source>iChannel%1</source>
+        <translation>iChannel%1</translation>
+    </message>
+    <message>
+        <source>Paste a tab's code into the tab of the same name, or a whole Shadertoy JSON export into Image to fill every tab.</source>
+        <translation>Вставьте код вкладки в вкладку с тем же именем или весь JSON-экспорт Shadertoy в Image, чтобы заполнить все вкладки.</translation>
+    </message>
+    <message>
+        <source>Change Shadertoy Code</source>
+        <translation>Изменить код Shadertoy</translation>
+    </message>
+    <message>
+        <source>Change Shadertoy Channel</source>
+        <translation>Изменить канал Shadertoy</translation>
+    </message>
+    <message>
+        <source>Import Shadertoy</source>
+        <translation>Импортировать Shadertoy</translation>
     </message>
 </context>
 <context>
@@ -36763,6 +36807,14 @@ Restart Kinoklip to apply them.</source>
     <message>
         <source>Ripple Delete S&amp;ilence…</source>
         <translation>Удалить &amp;тишину со сдвигом…</translation>
+    </message>
+    <message>
+        <source>Full Height Right Column</source>
+        <translation>Правая колонка на всю высоту</translation>
+    </message>
+    <message>
+        <source>Show Interface &amp;Toolbar</source>
+        <translation>Показывать &amp;верхнюю панель</translation>
     </message>
 </context>
 <context>

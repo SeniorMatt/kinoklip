@@ -22,6 +22,9 @@ struct Preset
     QString name;
     ProjectSettings settings;
     MediaCacheSettings cache;
+    /// Project storage (General Options): "single", "linked", or empty = not stored. New
+    /// projects of a user default config that sets it are created with that storage.
+    QString storage;
 };
 
 /// One line of the Presets list.
