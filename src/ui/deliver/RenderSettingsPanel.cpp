@@ -1166,9 +1166,7 @@ void RenderSettingsPanel::rebuildPresetRow()
                 comboGroup = p.category;
                 auto* heading = new QStandardItem(categoryTitle(p.category));
                 heading->setFlags(Qt::NoItemFlags);
-                QFont bold = heading->font();
-                bold.setBold(true);
-                heading->setFont(bold);
+                heading->setFont(uifonts::font(uifonts::Role::PanelTitle, m_presetCombo->font()));
                 model->appendRow(heading);
             }
             m_presetCombo->addItem(icon(categoryIcon(p.category)), p.name, p.id);
