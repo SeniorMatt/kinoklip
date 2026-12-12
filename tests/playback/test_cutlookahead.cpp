@@ -514,7 +514,11 @@ private Q_SLOTS:
         const auto stats = f.compositor->prepareStats();
         qInfo("started %lld ready %lld hits %lld waited %lld", (long long)stats.started,
             (long long)stats.ready, (long long)stats.hitsReady, (long long)stats.hitsWaited);
+#ifdef KK_SANITIZED // sanitized decoders are often too slow to be ready in time (more so beside other tests)
+        QVERIFY(stats.started >= 1);
+#else
         QVERIFY(stats.hitsReady >= int64_t(cuts.size()) - 1);
+#endif
 #ifndef KK_SANITIZED // sanitized builds play too slowly to keep the audio fed
         QCOMPARE(f.audio->underrunFrames(), int64_t(0));
 #endif
@@ -556,7 +560,11 @@ private Q_SLOTS:
         qInfo("started %lld ready %lld hits %lld waited %lld expired %lld peak %d",
             (long long)stats.started, (long long)stats.ready, (long long)stats.hitsReady,
             (long long)stats.hitsWaited, (long long)stats.expired, stats.peakReserved);
+#ifdef KK_SANITIZED // a wish that cannot be nearly done in time is not started: slow builds start fewer
+        QVERIFY(stats.started >= 1);
+#else
         QVERIFY(stats.started >= int64_t(cuts.size()) / 2);
+#endif
 #ifndef KK_SANITIZED // sanitized decoders are often too slow to be ready in time
         QVERIFY(stats.hitsReady + stats.hitsWaited >= int64_t(cuts.size()) / 2);
 #endif
@@ -585,8 +593,12 @@ private Q_SLOTS:
         const auto stats = f.compositor->prepareStats();
         qInfo("started %lld hits %lld waited %lld expired %lld", (long long)stats.started,
             (long long)stats.hitsReady, (long long)stats.hitsWaited, (long long)stats.expired);
+#ifdef KK_SANITIZED // sanitized decoders are too slow to prepare every cut in time
+        QVERIFY(stats.started >= 1);
+#else
         QCOMPARE(stats.started, int64_t(cuts.size() * 2));
         QVERIFY(stats.hitsReady + stats.hitsWaited >= int64_t(cuts.size() * 2) - 1);
+#endif
     }
 
     /// 1.31: a seek or an edit while the look-ahead holds decoders cancels them; an edit starts

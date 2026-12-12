@@ -5,6 +5,7 @@
 #include "ui/common/PanelFrame.h"
 #include "ui/timeline/TimelinePainter.h"
 
+#include <QPointer>
 #include <span>
 
 class QMenu;
@@ -92,7 +93,9 @@ private:
     ClipThumbnails m_viewThumbnails = ClipThumbnails::Filmstrip;
     bool m_viewWaveforms = true;
     bool m_viewSourceTimecode = false;
-    QSlider* m_zoomSlider = nullptr;
+    /// A QPointer: the viewport's paint events re-sync it, and a paint can still arrive while the
+    /// panel is torn down (the tool bar and its slider are deleted before the view).
+    QPointer<QSlider> m_zoomSlider;
     bool m_syncingSlider = false;
     TimelineController* m_controller = nullptr;
     TimelineWidget* m_view = nullptr;

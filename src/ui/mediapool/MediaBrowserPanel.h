@@ -5,6 +5,7 @@
 
 #include "ui/common/PanelFrame.h"
 
+#include <QModelIndexList>
 #include <QStringList>
 
 class QAction;
@@ -57,6 +58,8 @@ public:
     void navigateHistory(int direction);
     /// Absolute paths of the selected files.
     [[nodiscard]] QStringList selectedFiles() const;
+    /// The selected rows (first column), whichever view made the selection.
+    [[nodiscard]] QModelIndexList selectedRows() const;
     /// Imports the selected files into the media pool (the import target bin,
     /// importTargetBin()). Returns the new media ids.
     QStringList addSelectedToMediaPool();
