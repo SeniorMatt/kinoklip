@@ -4,6 +4,7 @@
 
 #include "core/ClipColors.h"
 #include "ui/common/SchemeColors.h"
+#include "ui/common/StyleTokens.h"
 #include "ui/mediapool/MediaPoolModel.h"
 #include "ui/common/UiFonts.h"
 
@@ -192,9 +193,13 @@ void MediaPoolDelegate::paint(
     p->setRenderHint(QPainter::Antialiasing);
 
     // Tile background (only when selected / hovered: keeps the grid calm).
+    // The accent of the application: the view's own Highlight is a dim panel colour in the
+    // Resolve look (a faint tint on a tile), so there a light frame and fill stand out, as on the
+    // Media Storage thumbnails.
+    const QColor accent = style::resolveLook() ? QColor(0xe6, 0xe6, 0xee) : pal.color(QPalette::Highlight);
     if (selected || hover) {
-        QColor bg = selected ? pal.color(QPalette::Highlight) : pal.color(QPalette::WindowText);
-        bg.setAlphaF(selected ? 0.25f : 0.06f);
+        QColor bg = selected ? accent : pal.color(QPalette::WindowText);
+        bg.setAlphaF(selected ? (style::resolveLook() ? 0.18f : 0.25f) : 0.06f);
         p->setPen(Qt::NoPen);
         p->setBrush(bg);
         p->drawRoundedRect(QRectF(tile).adjusted(1, 1, -1, -1), 4, 4);
@@ -323,7 +328,7 @@ void MediaPoolDelegate::paint(
 
     // Selection outline around the poster.
     if (selected) {
-        p->setPen(QPen(pal.color(QPalette::Highlight), 2));
+        p->setPen(QPen(accent, 2));
         p->setBrush(Qt::NoBrush);
         p->drawRect(QRectF(posterRect).adjusted(-1, -1, 1, 1));
     }

@@ -3245,6 +3245,10 @@ Das Programm wurde wahrscheinlich vom System beendet, weil der Arbeitsspeicher d
         <translation>Spielt eine kurze Strecke vor und nach dem Abspielkopf ab und kehrt dann zu ihm zurück.</translation>
     </message>
     <message>
+        <source>Plays forward to the end of the range, then backwards to its start, and so on.</source>
+        <translation>Spielt vorwärts bis zum Ende des Bereichs, dann rückwärts bis zu seinem Anfang, und so weiter.</translation>
+    </message>
+    <message>
         <source>Plays and shows the picture at full resolution.</source>
         <translation>Spielt ab und zeigt das Bild in voller Auflösung.</translation>
     </message>
@@ -25954,6 +25958,10 @@ Dateien mit %1 importieren oder hier ablegen.</translation>
         <translation>Um das aktuelle Bild abspielen</translation>
     </message>
     <message>
+        <source>Ping Pong</source>
+        <translation>Ping-Pong</translation>
+    </message>
+    <message>
         <source>Play In to Out</source>
         <translation>In bis Out abspielen</translation>
     </message>
@@ -36420,6 +36428,10 @@ Kinoklip neu starten, um sie anzuwenden.</translation>
     <message>
         <source>&amp;Loop Playback</source>
         <translation>&amp;Schleifenwiedergabe</translation>
+    </message>
+    <message>
+        <source>&amp;Ping Pong Playback</source>
+        <translation>&amp;Ping-Pong-Wiedergabe</translation>
     </message>
     <message>
         <source>Play &amp;In to Out</source>

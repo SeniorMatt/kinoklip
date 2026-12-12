@@ -408,6 +408,7 @@ const ActionSpec kActions[] = {
     {"playback", "transport.next_marker",     QT_TRANSLATE_NOOP("kk::StandardActions", "Next Marker")},
     {"playback", "-"},
     {"playback", "transport.loop",            QT_TRANSLATE_NOOP("kk::StandardActions", "&Loop Playback"), "loop", true},
+    {"playback", "transport.ping_pong",       QT_TRANSLATE_NOOP("kk::StandardActions", "&Ping Pong Playback"), "loop", true},
     {"playback", "transport.play_in_out",     QT_TRANSLATE_NOOP("kk::StandardActions", "Play &In to Out")},
     {"playback", "transport.play_around",     QT_TRANSLATE_NOOP("kk::StandardActions", "Play &Around Current Frame")},
     {"playback", "-"},
@@ -664,6 +665,19 @@ void registerStandardActions(ActionRegistry& registry)
     vimMode->setChecked(vimopts::enabled());
     QObject::connect(vimMode, &QAction::toggled, vimMode, [](bool on) { vimopts::setEnabled(on); });
 
+    // Loop and Ping Pong are two modes of one setting: at most one is on (both off plays once).
+    {
+        QAction* loop = registry.action(QStringLiteral("transport.loop"));
+        QAction* pingPong = registry.action(QStringLiteral("transport.ping_pong"));
+        QObject::connect(loop, &QAction::toggled, pingPong, [pingPong](bool on) {
+            if (on)
+                pingPong->setChecked(false);
+        });
+        QObject::connect(pingPong, &QAction::toggled, loop, [loop](bool on) {
+            if (on)
+                loop->setChecked(false);
+        });
+    }
     auto* tools = new QActionGroup(&registry);
     for (const char* id : {"tool.select", "tool.trim", "tool.blade"})
         tools->addAction(registry.action(QLatin1String(id)));

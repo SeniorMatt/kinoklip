@@ -2165,7 +2165,7 @@ private slots:
         auto* satLum = page->findChild<QAbstractButton*>(
             QStringLiteral("CurveMode_") + QString::number(int(GradeCurve::SatLum)));
         QVERIFY(satLum);
-        QCOMPARE(satLum->text(), QStringLiteral("Sat vs Lum"));
+        QCOMPARE(satLum->toolTip(), QStringLiteral("Sat vs Lum"));
         satLum->click();
         QCOMPARE(panel->editor()->curve(), GradeCurve::SatLum);
         panel->editor()->resize(300, 240);

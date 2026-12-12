@@ -280,6 +280,7 @@
         "transport.prev_marker": ["Ctrl+Left"],
         "transport.next_marker": ["Ctrl+Right"],
         "transport.loop": ["Q"],
+        "transport.ping_pong": [],
         "transport.play_in_out": ["Alt+/"],
         "transport.play_around": ["/"],
         "playback.resolution_full": [],

@@ -455,6 +455,13 @@ ViewerPanel::ViewerPanel(Mode mode, AppContext& ctx, QWidget* parent)
             }
         });
     }
+    if (QAction* pingPong = act("transport.ping_pong")) {
+        connect(pingPong, &QAction::toggled, this, [this](bool on) {
+            if (engine()) {
+                engine()->setPingPong(on);
+            }
+        });
+    }
     addButton(bar, QStringLiteral("transport.play_in_out"),
         bracketed(icon(QStringLiteral("play")), QStringLiteral("viewer-play-in-out")),
         tr("Play In to Out"), onEngine(&PlaybackEngine::playInToOut));
@@ -617,6 +624,9 @@ void ViewerPanel::bindEngine(PlaybackEngine* e)
     e->setQualityMode(PlaybackResolution::instance().mode());
     if (m_ctx.actions && m_ctx.actions->contains(QStringLiteral("transport.loop"))) {
         e->setLoop(m_ctx.actions->action(QStringLiteral("transport.loop"))->isChecked());
+    }
+    if (m_ctx.actions && m_ctx.actions->contains(QStringLiteral("transport.ping_pong"))) {
+        e->setPingPong(m_ctx.actions->action(QStringLiteral("transport.ping_pong"))->isChecked());
     }
     if (RenderedFramePtr current = e->currentFrame()) {
         m_surface->setRenderedFrame(current);

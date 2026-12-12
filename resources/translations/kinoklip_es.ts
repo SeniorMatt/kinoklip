@@ -3245,6 +3245,10 @@ Probablemente el sistema cerró el programa porque el equipo se quedó sin memor
         <translation>Reproduce un breve tramo antes y después del cabezal de reproducción y vuelve a él.</translation>
     </message>
     <message>
+        <source>Plays forward to the end of the range, then backwards to its start, and so on.</source>
+        <translation>Reproduce hacia delante hasta el final del rango, luego hacia atrás hasta su inicio, y así sucesivamente.</translation>
+    </message>
+    <message>
         <source>Plays and shows the picture at full resolution.</source>
         <translation>Reproduce y muestra la imagen a resolución completa.</translation>
     </message>
@@ -25954,6 +25958,10 @@ Importar archivos con %1 o soltarlos aquí.</translation>
         <translation>Reproducir alrededor del fotograma actual</translation>
     </message>
     <message>
+        <source>Ping Pong</source>
+        <translation>Ping-pong</translation>
+    </message>
+    <message>
         <source>Play In to Out</source>
         <translation>Reproducir de entrada a salida</translation>
     </message>
@@ -36420,6 +36428,10 @@ Reiniciar Kinoklip para aplicarlos.</translation>
     <message>
         <source>&amp;Loop Playback</source>
         <translation>Reproducción en &amp;bucle</translation>
+    </message>
+    <message>
+        <source>&amp;Ping Pong Playback</source>
+        <translation>Reproducción &amp;ping-pong</translation>
     </message>
     <message>
         <source>Play &amp;In to Out</source>

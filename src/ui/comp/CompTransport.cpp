@@ -5,6 +5,7 @@
 #include "core/Project.h"
 #include "core/Timeline.h"
 #include "playback/PlaybackEngine.h"
+#include "ui/common/ActionRegistry.h"
 #include "ui/common/AppContext.h"
 #include "ui/common/Icons.h"
 #include "ui/common/Metrics.h"
@@ -372,7 +373,14 @@ CompTransport::CompTransport(AppContext& ctx, CompSession* session, QWidget* par
     }
     middle->addWidget(m_loopButton);
     connect(m_loopButton, &QToolButton::clicked, this, &CompTransport::cycleLoopMode);
-    setLoopMode(CompLoopMode::Loop);
+    syncLoopMode();
+    if (m_ctx.actions) {
+        for (const char* id : {"transport.loop", "transport.ping_pong"}) {
+            if (m_ctx.actions->contains(QLatin1String(id)))
+                connect(m_ctx.actions->action(QLatin1String(id)), &QAction::toggled, this,
+                    &CompTransport::syncLoopMode);
+        }
+    }
     QFrame* qualityPopup = nullptr;
     if (!r21) {
         m_ruler = new CompTimeRuler(session, this);
@@ -485,16 +493,20 @@ CompTransport::CompTransport(AppContext& ctx, CompSession* session, QWidget* par
         ctx.project->timeline(), &Timeline::playheadChanged, this, &CompTransport::updatePosition);
     connect(session, &CompSession::clipChanged, this, &CompTransport::updatePosition);
     connect(session, &CompSession::clipChanged, this, &CompTransport::applyAudio);
+    connect(session, &CompSession::clipChanged, this, &CompTransport::applyLoopRange);
     if (ctx.playback) {
         connect(
             ctx.playback, &PlaybackEngine::positionChanged, this, &CompTransport::onEnginePosition);
         connect(ctx.playback, &PlaybackEngine::rateChanged, this, [this](double rate) {
-            if (rate == 0.0)
-                m_playing = false;
             m_play->setIcon(icon(rate != 0.0 ? QStringLiteral("pause") : QStringLiteral("play")));
         });
     }
     updatePosition();
+}
+
+bool CompTransport::isPlaying() const
+{
+    return m_ctx.playback && m_ctx.playback->isPlaying();
 }
 
 void CompTransport::setAudioOn(bool on)
@@ -529,22 +541,38 @@ void CompTransport::applyAudio()
         engine->clearCompositionAudio(this);
 }
 
+void CompTransport::applyLoopRange()
+{
+    PlaybackEngine* engine = m_ctx.playback;
+    if (!engine)
+        return;
+    const ClipData* c = isVisible() && m_session ? m_session->clip() : nullptr;
+    if (c)
+        engine->setLoopRange(this, c->start, c->start + c->duration);
+    else
+        engine->clearLoopRange(this);
+}
+
 void CompTransport::showEvent(QShowEvent* event)
 {
     QWidget::showEvent(event);
     applyAudio();
+    applyLoopRange();
 }
 
 void CompTransport::hideEvent(QHideEvent* event)
 {
     QWidget::hideEvent(event);
     applyAudio();
+    applyLoopRange();
 }
 
 CompTransport::~CompTransport()
 {
-    if (m_ctx.playback)
+    if (m_ctx.playback) {
         m_ctx.playback->clearCompositionAudio(this);
+        m_ctx.playback->clearLoopRange(this);
+    }
 }
 
 QString CompTransport::positionText() const
@@ -590,7 +618,6 @@ void CompTransport::play()
     Timeline* tl = m_ctx.project->timeline();
     if (tl->playhead() < c->start || tl->playhead() >= c->start + c->duration - 1)
         tl->setPlayhead(c->start);
-    m_playing = true;
     if (engine)
         engine->play();
 }
@@ -608,19 +635,55 @@ void CompTransport::playReverse()
     Timeline* tl = m_ctx.project->timeline();
     if (tl->playhead() <= c->start || tl->playhead() > c->start + c->duration - 1)
         tl->setPlayhead(c->start + c->duration - 1);
-    m_playing = true;
     engine->setRate(-1.0);
 }
 
 void CompTransport::stop()
 {
-    m_playing = false;
     if (m_ctx.playback)
         m_ctx.playback->pause();
 }
 
 void CompTransport::setLoopMode(CompLoopMode mode)
 {
+    // The shared actions are the state (the Playback menu, the viewers' Loop buttons and the
+    // Color page see it too); the engine is told directly as well, for a window without them.
+    const bool loop = mode == CompLoopMode::Loop;
+    const bool pingPong = mode == CompLoopMode::PingPong;
+    if (m_ctx.actions && m_ctx.actions->contains(QStringLiteral("transport.loop"))
+        && m_ctx.actions->contains(QStringLiteral("transport.ping_pong"))) {
+        QAction* loopAction = m_ctx.actions->action(QStringLiteral("transport.loop"));
+        QAction* pingPongAction = m_ctx.actions->action(QStringLiteral("transport.ping_pong"));
+        // Off first: switching one on switches the other off through the actions.
+        if (!loop)
+            loopAction->setChecked(false);
+        if (!pingPong)
+            pingPongAction->setChecked(false);
+        loopAction->setChecked(loop);
+        pingPongAction->setChecked(pingPong);
+    }
+    if (PlaybackEngine* engine = m_ctx.playback) {
+        engine->setLoop(loop);
+        engine->setPingPong(pingPong);
+    }
+    syncLoopMode();
+}
+
+void CompTransport::syncLoopMode()
+{
+    CompLoopMode mode = CompLoopMode::Once;
+    if (m_ctx.actions && m_ctx.actions->contains(QStringLiteral("transport.loop"))) {
+        if (m_ctx.actions->action(QStringLiteral("transport.loop"))->isChecked())
+            mode = CompLoopMode::Loop;
+        else if (m_ctx.actions->action(QStringLiteral("transport.ping_pong"))->isChecked())
+            mode = CompLoopMode::PingPong;
+    } else if (m_ctx.playback) {
+        mode = m_ctx.playback->pingPong() ? CompLoopMode::PingPong
+            : m_ctx.playback->loop()      ? CompLoopMode::Loop
+                                          : CompLoopMode::Once;
+    } else {
+        mode = m_loop;
+    }
     m_loop = mode;
     static const char* const kText[] = {
         QT_TR_NOOP("Loop"), QT_TR_NOOP("Ping-pong"), QT_TR_NOOP("Once")};
@@ -637,59 +700,35 @@ void CompTransport::setLoopMode(CompLoopMode mode)
                                 "(click to change). Now: %1")
                                  .arg(tr(kText[int(mode)])));
     }
-    // Ping-pong runs the engine backwards: going back to Loop / Once plays forward again.
-    PlaybackEngine* engine = m_ctx.playback;
-    if (mode != CompLoopMode::PingPong && m_playing && engine && engine->rate() < 0.0)
-        engine->setRate(1.0);
 }
 
 void CompTransport::cycleLoopMode()
 {
-    setLoopMode(CompLoopMode((int(m_loop) + 1) % 3));
+    // Loop -> Ping-pong -> Once -> Loop
+    static const CompLoopMode kNext[] = {
+        CompLoopMode::PingPong, CompLoopMode::Once, CompLoopMode::Loop};
+    setLoopMode(kNext[int(m_loop)]);
 }
 
 void CompTransport::onEnginePosition(int64_t frame)
 {
-    if (!m_playing || !m_session)
+    // Loop and Ping-pong are the engine's (setLoopRange()); only Once stops at the clip's end.
+    PlaybackEngine* engine = m_ctx.playback;
+    if (m_loop != CompLoopMode::Once || !m_session || !engine || !engine->isPlaying()
+        || !isVisible())
         return;
     const ClipData* c = m_session->clip();
     if (!c)
         return;
-    // The clip range is the composition's render range.
     const int64_t last = c->start + c->duration - 1;
-    PlaybackEngine* engine = m_ctx.playback;
-    switch (m_loop) {
-    case CompLoopMode::Loop:
-        if (engine->rate() < 0.0) { // backwards: round to the last frame
-            if (frame <= c->start || frame > last)
-                engine->seek(last);
-            break;
-        }
-        // At the last frame, not past it: a clip that ends the timeline never plays past its
-        // end (the engine stops there), so waiting for a later frame never wrapped (issue #7).
-        if (frame >= last || frame < c->start)
-            engine->seek(c->start);
-        break;
-    case CompLoopMode::PingPong:
-        if (engine->rate() > 0.0 && frame >= last) {
-            engine->setRate(-1.0);
-        } else if (engine->rate() < 0.0 && frame <= c->start) {
-            engine->setRate(1.0);
-        }
-        break;
-    case CompLoopMode::Once:
-        if (engine->rate() < 0.0) {
-            if (frame <= c->start) {
-                stop();
-                engine->seek(c->start);
-            }
-            break;
-        }
-        if (frame >= last) {
+    if (engine->rate() < 0.0) {
+        if (frame <= c->start) {
             stop();
-            engine->seek(last);
+            engine->seek(c->start);
         }
-        break;
+    } else if (frame >= last && frame >= c->start) {
+        stop();
+        engine->seek(last);
     }
 }
 

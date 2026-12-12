@@ -507,12 +507,17 @@ void PlaybackEngine::range(int64_t* start, int64_t* end) const
     if (m_customRange) {
         *start = m_customStart;
         *end = std::min(m_customEnd, *end); // an edit may have shortened the timeline
-    } else if (m_loop && m_snapshot) {
-        if (m_snapshot->markIn >= 0) {
-            *start = m_snapshot->markIn;
-        }
-        if (m_snapshot->markOut > *start) {
-            *end = m_snapshot->markOut;
+    } else if ((m_loop || m_pingPong) && m_snapshot) {
+        if (m_snapshot->markIn >= 0 || m_snapshot->markOut > 0) {
+            if (m_snapshot->markIn >= 0) {
+                *start = m_snapshot->markIn;
+            }
+            if (m_snapshot->markOut > *start) {
+                *end = m_snapshot->markOut;
+            }
+        } else if (m_loopRangeOwner && m_loopRangeEnd > m_loopRangeStart) {
+            *start = std::clamp<int64_t>(m_loopRangeStart, 0, *end);
+            *end = std::min(m_loopRangeEnd, *end);
         }
     }
     if (*end <= *start) {
@@ -522,7 +527,7 @@ void PlaybackEngine::range(int64_t* start, int64_t* end) const
 
 bool PlaybackEngine::loopActive() const
 {
-    return m_loop;
+    return m_loop || m_pingPong;
 }
 
 int64_t PlaybackEngine::clampFrame(int64_t frame) const
@@ -918,6 +923,7 @@ void PlaybackEngine::stop()
 
 void PlaybackEngine::setRate(double rate)
 {
+    m_pingReversed = false; // the user takes the direction over
     setRateInternal(std::clamp(rate, -ShuttleControl::kMaxRate, ShuttleControl::kMaxRate));
 }
 
@@ -994,6 +1000,46 @@ void PlaybackEngine::setLoop(bool loop)
     if (isPlaying()) {
         startMotion(m_rate, double(m_position)); // re-capture the range (and re-anchor audio)
     }
+}
+
+void PlaybackEngine::setPingPong(bool pingPong)
+{
+    if (pingPong == m_pingPong) {
+        return;
+    }
+    m_pingPong = pingPong;
+    Q_EMIT pingPongChanged(m_pingPong);
+    if (!pingPong && m_pingReversed && m_rate < 0.0) {
+        m_pingReversed = false;
+        setRateInternal(-m_rate); // plays forward again (restarts the motion on the new range)
+    } else if (isPlaying()) {
+        startMotion(m_rate, double(m_position));
+    }
+    m_pingReversed = m_pingReversed && pingPong;
+}
+
+void PlaybackEngine::setLoopRange(const void* owner, int64_t start, int64_t end)
+{
+    if (end <= start) {
+        clearLoopRange(owner);
+        return;
+    }
+    if (m_loopRangeOwner == owner && m_loopRangeStart == start && m_loopRangeEnd == end) {
+        return;
+    }
+    m_loopRangeOwner = owner;
+    m_loopRangeStart = start;
+    m_loopRangeEnd = end;
+    followRange();
+}
+
+void PlaybackEngine::clearLoopRange(const void* owner)
+{
+    if (!owner || m_loopRangeOwner != owner) {
+        return;
+    }
+    m_loopRangeOwner = nullptr;
+    followRange();
 }
 
 void PlaybackEngine::playInToOut()
@@ -1096,12 +1142,12 @@ void PlaybackEngine::startMotion(double rate, double fromFrame)
     m_hasShownKey = false;
     m_lag.reset();
 
-    m_rangeLoop = m_loop;
+    m_rangeLoop = m_loop && !m_pingPong;
     range(&m_rangeStart, &m_rangeEnd);
     // The position may be a wrapped loop position: work on frames from here on.
     double start = std::floor(fromFrame);
     const bool outside = start < double(m_rangeStart) || start >= double(m_rangeEnd);
-    if (m_rangeLoop && outside) {
+    if ((m_rangeLoop || m_pingPong) && outside) {
         start = rate > 0 ? double(m_rangeStart) : double(m_rangeEnd - 1);
     } else if (!m_rangeLoop && rate > 0 && start >= double(m_rangeEnd - 1)
         && m_behaviour.restartAtEnd && !m_resuming) {
@@ -1767,6 +1813,14 @@ void PlaybackEngine::onTick()
         logStats(now);
     }
 
+    if (finished && m_pingPong && m_returnTo < 0) {
+        // Ping-pong: the end of the range turns playback round (both ends alike).
+        m_pingReversed = dir > 0;
+        const bool reversed = m_pingReversed;
+        setRateInternal(-m_rate);
+        m_pingReversed = reversed;
+        return;
+    }
     if (finished) {
         const int64_t back = m_returnTo;
         m_returnTo = -1;

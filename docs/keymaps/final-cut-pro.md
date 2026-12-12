@@ -112,6 +112,7 @@ the JSON file and this page and stops when a key is used twice in one scope);
 | Previous Marker | `transport.prev_marker` | `Meta+;` | sure | Control+; |
 | Next Marker | `transport.next_marker` | `Meta+'` | sure | Control+' |
 | Loop | `transport.loop` | `Ctrl+L` | sure |  |
+| Ping Pong Playback | `transport.ping_pong` | (none) |  |  |
 | Play In to Out | `transport.play_in_out` | `/` | sure | Play Selection |
 | Play Around Current Frame | `transport.play_around` | `Shift+/` | sure | Play Around (Shift+?) |
 | New Bin | `mediapool.new_bin` | `Ctrl+Shift+N` | likely | New Folder |

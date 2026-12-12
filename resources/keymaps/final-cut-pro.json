@@ -280,6 +280,7 @@
         "transport.prev_marker": ["Meta+;"],
         "transport.next_marker": ["Meta+'"],
         "transport.loop": ["Ctrl+L"],
+        "transport.ping_pong": [],
         "transport.play_in_out": ["/"],
         "transport.play_around": ["Shift+/"],
         "playback.resolution_full": [],

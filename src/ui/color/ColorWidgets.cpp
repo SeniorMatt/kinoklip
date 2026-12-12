@@ -1857,6 +1857,13 @@ ColorCurvesPanel::ColorCurvesPanel(ColorSession* session, QWidget* parent)
     for (const auto& [curve, text] : modes) {
         QToolButton* b = modeButton(text, barParent);
         b->setObjectName(QStringLiteral("CurveMode_") + QString::number(int(curve)));
+        b->setToolTip(text);
+        m_modeNames.append(text);
+        m_modeIds.append(int(curve));
+        static const QStringList kShort {QStringLiteral("Custom"), QStringLiteral("H-H"),
+            QStringLiteral("H-S"), QStringLiteral("H-L"), QStringLiteral("L-S"),
+            QStringLiteral("S-S"), QStringLiteral("S-L")};
+        m_modeShort.append(kShort.value(m_modeNames.size() - 1));
         m_modes->addButton(b, int(curve));
         bar->addWidget(b);
     }
@@ -2127,6 +2134,42 @@ void ColorCurvesPanel::resetCurve()
                 {gk::SoftClipHighSoft, gk::defaultValue(gk::SoftClipHighSoft)}},
             tr("Reset Soft Clip"));
     }
+}
+
+void ColorCurvesPanel::fitModeNames()
+{
+    if (m_modeNames.isEmpty())
+        return;
+    // What the full names need (a text-only tab button: its text and padding).
+    int need = 0;
+    const QFontMetrics fm(m_modes->buttons().value(0) ? m_modes->buttons().value(0)->font() : font());
+    for (const QString& full : std::as_const(m_modeNames))
+        need += fm.horizontalAdvance(full) + 16;
+    need += m_pick->sizeHint().width() + 8;
+    int available = width() - 12; // the compact layout: the bar spans the panel
+    if (m_modeBar) {
+        // Resolve look: the bar sits in the page's palette header line, beside the title and Reset.
+        QWidget* header = m_modeBar->parentWidget();
+        if (!header || header == this || !header->layout())
+            return;
+        available = header->width() - (header->layout()->sizeHint().width() - m_modeBar->sizeHint().width());
+    }
+    const bool shortNames = available < need;
+    if (shortNames == m_shortModeNames)
+        return;
+    m_shortModeNames = shortNames;
+    // Abbreviations like the mode icons' letters; the full (translated) name is the tooltip.
+    for (int i = 0; i < int(m_modeNames.size()); ++i) {
+        if (QAbstractButton* b = m_modes->button(m_modeIds.value(i)))
+            b->setText(shortNames ? m_modeShort.value(i) : m_modeNames.value(i));
+    }
+}
+
+void ColorCurvesPanel::resizeEvent(QResizeEvent* event)
+{
+    QWidget::resizeEvent(event);
+    if (!m_modeBar)
+        fitModeNames();
 }
 
 void ColorCurvesPanel::updateButtons()

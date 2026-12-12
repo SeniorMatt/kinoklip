@@ -3168,16 +3168,25 @@ private slots:
         f.project.timeline()->setPlayhead(20);
         f.showPage();
         CompTransport* t = f.page()->transport();
-        QCOMPARE(t->loopMode(), CompLoopMode::Loop);
+        // The mode is the shared Playback setting: both off at the start is Once.
+        QCOMPARE(t->loopMode(), CompLoopMode::Once);
         auto* button = t->findChild<QToolButton*>(QStringLiteral("CompLoop"));
         QVERIFY(button);
         button->click();
+        QCOMPARE(t->loopMode(), CompLoopMode::Loop);
+        QVERIFY(f.action("transport.loop")->isChecked());
+        button->click();
         QCOMPARE(t->loopMode(), CompLoopMode::PingPong);
         QCOMPARE(button->text(), QStringLiteral("Ping-pong"));
+        QVERIFY(f.action("transport.ping_pong")->isChecked());
+        QVERIFY(!f.action("transport.loop")->isChecked());
         button->click();
         QCOMPARE(t->loopMode(), CompLoopMode::Once);
-        button->click();
+        QVERIFY(!f.action("transport.ping_pong")->isChecked());
+        // The Playback menu's action changes the button too.
+        f.action("transport.loop")->setChecked(true);
         QCOMPARE(t->loopMode(), CompLoopMode::Loop);
+        QVERIFY(f.playback->loop());
         // Once: playing from the last frame stops at it.
         t->setLoopMode(CompLoopMode::Once);
         f.project.timeline()->setPlayhead(58);
@@ -3240,7 +3249,7 @@ private slots:
         f.project.timeline()->setPlayhead(20);
         f.showPage();
         CompTransport* t = f.page()->transport();
-        QCOMPARE(t->loopMode(), CompLoopMode::Loop);
+        t->setLoopMode(CompLoopMode::Loop);
         f.project.timeline()->setPlayhead(54);
         t->play();
         QTRY_VERIFY_WITH_TIMEOUT(f.project.timeline()->playhead() < 40, 5000);
@@ -3248,6 +3257,29 @@ private slots:
         QTest::qWait(300);
         QVERIFY(f.playback->isPlaying());
         t->stop();
+    }
+
+    // Issue 80: Loop and Ping-pong work for any way of playing (the Space key plays the engine
+    // directly), wrap at the clip's end, and a change during playback takes effect at once.
+    void spec80_loopAndPingPongOnTheCompositingPage()
+    {
+        Fixture f(true, true);
+        f.project.timeline()->setPlayhead(54);
+        f.showPage();
+        CompTransport* t = f.page()->transport();
+        QVector<double> rates;
+        connect(f.playback.get(), &PlaybackEngine::rateChanged, this,
+            [&](double r) { rates.push_back(r); });
+        f.playback->play(); // not the page's Play button
+        QTest::qWait(50);
+        t->setLoopMode(CompLoopMode::Loop); // while playing
+        QTRY_VERIFY_WITH_TIMEOUT(f.project.timeline()->playhead() < 40, 5000);
+        QVERIFY(f.playback->isPlaying());
+        t->setLoopMode(CompLoopMode::PingPong); // while playing
+        QTRY_VERIFY_WITH_TIMEOUT(f.playback->rate() < 0.0, 8000);
+        QTRY_VERIFY_WITH_TIMEOUT(f.playback->rate() > 0.0, 8000);
+        QVERIFY(f.project.timeline()->playhead() >= 10);
+        f.playback->pause();
     }
 
     void spec99_viewerIsServedByTheProgramEngine()

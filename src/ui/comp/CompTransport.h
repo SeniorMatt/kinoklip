@@ -67,13 +67,14 @@ public:
     /// Pauses.
     void stop();
     /// Loop (back to the first frame), Ping-pong (reverse at both ends) or Once (stop at the
-    /// last frame).
+    /// last frame). Shared with the Playback menu: Loop and Ping Pong are the "transport.loop"
+    /// and "transport.ping_pong" actions, Once is both off; the engine plays the clip range.
     [[nodiscard]] CompLoopMode loopMode() const { return m_loop; }
     void setLoopMode(CompLoopMode mode);
     /// Loop -> Ping-pong -> Once -> Loop (the button).
     void cycleLoopMode();
     /// True while the transport plays the clip range.
-    [[nodiscard]] bool isPlaying() const { return m_playing; }
+    [[nodiscard]] bool isPlaying() const;
     /// The Audio button (Resolve's Fusion page toolbar): sound on or off while the Compositing
     /// page plays (settings key compositing/audio, default on). The Edit page is not affected.
     [[nodiscard]] bool audioOn() const { return m_audioOn; }
@@ -88,6 +89,10 @@ private:
     void updatePosition();
     /// Tells the engine which clip's sound the page plays (only while the page is shown).
     void applyAudio();
+    /// Gives the engine the clip range to loop / ping-pong in (only while the page is shown).
+    void applyLoopRange();
+    /// Shows the mode the shared actions are in.
+    void syncLoopMode();
     void onEnginePosition(int64_t frame);
 
     AppContext& m_ctx;
@@ -98,12 +103,11 @@ private:
     QToolButton* m_audioButton = nullptr;
     bool m_audioOn = true;
     QToolButton* m_loopButton = nullptr;
-    CompLoopMode m_loop = CompLoopMode::Loop;
+    CompLoopMode m_loop = CompLoopMode::Once;
     QLabel* m_position = nullptr; ///< hidden: the full "Frame n / timecode" text
     QLabel* m_frameField = nullptr;
     QLabel* m_startField = nullptr;
     QLabel* m_endField = nullptr;
-    bool m_playing = false;
 };
 
 } // namespace kk

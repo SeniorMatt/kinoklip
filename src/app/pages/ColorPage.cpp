@@ -433,6 +433,7 @@ ColorPage::ColorPage(AppContext& ctx, QWidget* parent)
     });
     connect(ctx.project->timeline(), &Timeline::playheadChanged, this, &ColorPage::updateTimecode);
     connect(m_session, &ColorSession::clipChanged, this, &ColorPage::updateHeader);
+    connect(m_session, &ColorSession::clipChanged, this, &ColorPage::applyLoopRange);
     connect(m_session, &ColorSession::gradeChanged, this, &ColorPage::updateHeader);
     connect(m_session, &ColorSession::bypassAllChanged, this, &ColorPage::updateHeader);
     connect(m_session, &ColorSession::gradeChanged, m_pictureTimer, qOverload<>(&QTimer::start));
@@ -1412,6 +1413,8 @@ bool ColorPage::eventFilter(QObject* watched, QEvent* event)
 {
     if (event->type() == QEvent::Resize && (watched == m_leftFrame || watched == m_centreFrame))
         syncPaletteBar();
+    if (event->type() == QEvent::Resize && watched == m_centreFrame && m_curves)
+        QTimer::singleShot(0, m_curves, [c = m_curves] { c->fitModeNames(); }); // after the layout
     // The page claims the keys of its commands while focus is on it (scope widget:color_page):
     // ShortcutOverride keeps the window shortcuts from taking them, the key press triggers.
     // A text field keeps its own keys (Ctrl+C copies text there, Backspace deletes).
@@ -1445,11 +1448,25 @@ void ColorPage::updateOutputClient()
         m_surface->canDrawTextures());
 }
 
+void ColorPage::applyLoopRange()
+{
+    if (!m_ctx.playback)
+        return;
+    const ClipData* c = isVisible() && m_session && m_session->clipId()
+        ? editops::clipById(m_ctx.project->timeline()->data(), m_session->clipId())
+        : nullptr;
+    if (c)
+        m_ctx.playback->setLoopRange(this, c->start, c->start + c->duration);
+    else
+        m_ctx.playback->clearLoopRange(this);
+}
+
 void ColorPage::showEvent(QShowEvent* event)
 {
     Page::showEvent(event);
     if (event->spontaneous())
         return;
+    applyLoopRange();
     if (m_ctx.actions) {
         for (const QString& id : commandIds(*m_ctx.actions))
             m_ctx.actions->action(id)->setEnabled(true);
@@ -1510,6 +1527,8 @@ void ColorPage::hideEvent(QHideEvent* event)
     Page::hideEvent(event);
     if (event->spontaneous())
         return; // minimised: keep the state
+    if (m_ctx.playback)
+        m_ctx.playback->clearLoopRange(this);
     if (m_ctx.actions) {
         for (const QString& id : commandIds(*m_ctx.actions))
             m_ctx.actions->action(id)->setEnabled(false);

@@ -195,6 +195,7 @@ shares with a Premiere Pro command was removed, see the note).
 | Play Reverse | `transport.play_reverse` | `Shift+Space` |  |
 | Record Voice-Over (count-in, then record the armed audio track while the timeline plays) | `transport.record` | `Ctrl+Alt+R` |  |
 | Loop | `transport.loop` | `Ctrl+/` |  |
+| Ping Pong Playback | `transport.ping_pong` | (none) |  |  |
 | Video Scopes (floating window: waveform, parade, vectorscope, histogram) | `view.video_scopes` | `Ctrl+Shift+W` |  |
 | Find in Media Pool (timeline clip) | `timeline.find_in_media_pool` | `Alt+F` |  |
 | Cut / Switch to Multicam Angle 1 | `multicam.angle_1` | `1` |  |

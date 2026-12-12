@@ -318,6 +318,7 @@ public:
     /// Length of the timeline in frames (0 if none).
     [[nodiscard]] int64_t duration() const;
     [[nodiscard]] bool loop() const { return m_loop; }
+    [[nodiscard]] bool pingPong() const { return m_pingPong; }
     /// Transport conventions (restart at end, pre/post-roll).
     void setBehaviour(const PlaybackBehaviour& behaviour) { m_behaviour = behaviour; }
     [[nodiscard]] const PlaybackBehaviour& behaviour() const { return m_behaviour; }
@@ -419,6 +420,13 @@ public Q_SLOTS:
     void seek(int64_t frame);
     /// Turns looping on/off.
     void setLoop(bool loop);
+    /// Turns ping-pong on/off: at the end of the range playback turns round and plays backwards,
+    /// at its start forwards again. It wins over loop; the range is the same as the loop's.
+    void setPingPong(bool pingPong);
+    /// The range a loop / ping-pong plays when no in/out marks are set (the clip a Color or
+    /// Compositing page shows). @p owner identifies the page; an empty range clears it.
+    void setLoopRange(const void* owner, int64_t start, int64_t end);
+    void clearLoopRange(const void* owner);
     /// Plays from the in mark to the out mark (whole timeline if unmarked).
     void playInToOut();
     /// Plays from pre-roll before to post-roll after the current frame once, then returns to
@@ -442,6 +450,7 @@ Q_SIGNALS:
     void stateChanged(PlaybackEngine::State state);
     void rateChanged(double rate);
     void loopChanged(bool loop);
+    void pingPongChanged(bool pingPong);
     /// The quality used for rendering changed (Auto mode switching, or the setting).
     void qualityChanged(Quality quality);
     /// proxiesInUse() changed (viewer "Proxy" indicator).
@@ -538,6 +547,11 @@ private:
     double m_rate = 0.0;
     int64_t m_position = 0;
     bool m_loop = false;
+    bool m_pingPong = false;
+    bool m_pingReversed = false; ///< the engine turned the rate round at the end of the range
+    const void* m_loopRangeOwner = nullptr;
+    int64_t m_loopRangeStart = 0;
+    int64_t m_loopRangeEnd = 0;
     bool m_customRange = false; ///< playing m_customStart..m_customEnd once (in-out / around)
     int64_t m_customStart = 0;
     int64_t m_customEnd = 0;

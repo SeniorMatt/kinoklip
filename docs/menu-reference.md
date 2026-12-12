@@ -1,4 +1,4 @@
-439 menu entries in 13 menus; 65 panels
+440 menu entries in 13 menus; 65 panels
 
 # Menu and panel reference
 
@@ -445,6 +445,7 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 | Previous Marker | Shift+Up | Moves the playhead to the previous marker. |
 | Next Marker | Shift+Down | Moves the playhead to the next marker. |
 | Loop Playback (toggle) | Ctrl+/ | Repeats playback instead of stopping at the end of the timeline. |
+| Ping Pong Playback (toggle) |  | Plays forward to the end of the range, then backwards to its start, and so on. |
 | Play In to Out | Alt+/ | Plays from the in point to the out point. |
 | Play Around Current Frame | / | Plays a short stretch before and after the playhead and returns to it. |
 | Playback Resolution > Full Resolution (choice) |  | Play every frame at full resolution; frames are skipped if the computer cannot keep up. |
@@ -614,7 +615,7 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 
 # Streamlined menu layout
 
-Preferences > UI Settings > Menu layout offers the menus above (Resolve, the default) or this arrangement (Streamlined): 439 commands in 15 tables (menus, page menus and the last table), no menu longer than 12 entries, grouped by task, with plain names. The commands, their keys and descriptions are the same in both. The page menu (Cut, Nodes or Grade) is shown on its page only; the tables below list all three. Commands that are on no menu are in the last table.
+Preferences > UI Settings > Menu layout offers the menus above (Resolve, the default) or this arrangement (Streamlined): 440 commands in 15 tables (menus, page menus and the last table), no menu longer than 12 entries, grouped by task, with plain names. The commands, their keys and descriptions are the same in both. The page menu (Cut, Nodes or Grade) is shown on its page only; the tables below list all three. Commands that are on no menu are in the last table.
 
 ## Streamlined Kinoklip
 
@@ -947,6 +948,7 @@ Preferences > UI Settings > Menu layout offers the menus above (Resolve, the def
 | Shuttle > Shuttle Reverse | J | Plays backwards; each further press doubles the speed. |
 | Shuttle > Shuttle Forward | L | Plays forwards; each further press doubles the speed. |
 | Loop (toggle) | Ctrl+/ | Repeats playback instead of stopping at the end of the timeline. |
+| Ping Pong (toggle) |  | Plays forward to the end of the range, then backwards to its start, and so on. |
 | Play In to Out | Alt+/ | Plays from the in point to the out point. |
 | Play Around Current Frame | / | Plays a short stretch before and after the playhead and returns to it. |
 | Go To > Start | Home | Moves the playhead to the start of the timeline. |

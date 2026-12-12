@@ -65,6 +65,7 @@ the JSON file and this page and stops when a key is used twice in one scope);
 | Previous Marker | `transport.prev_marker` | `Ctrl+Left` | likely | previous marker or region edge in Vegas |
 | Next Marker | `transport.next_marker` | `Ctrl+Right` | likely |  |
 | Loop | `transport.loop` | `Q` | sure | Vegas toggles loop playback with Q |
+| Ping Pong Playback | `transport.ping_pong` | (none) |  |  |
 
 ## Unbound: the key does something else in Vegas Pro
 
