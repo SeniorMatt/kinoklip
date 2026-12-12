@@ -3261,6 +3261,10 @@ The program was probably closed by the system because the computer ran out of me
         <translation>播放播放头前后的一小段，然后回到播放头。</translation>
     </message>
     <message>
+        <source>Plays forward to the end of the range, then backwards to its start, and so on.</source>
+        <translation>向前播放到范围结尾，然后向后播放到范围开头，如此往复。</translation>
+    </message>
+    <message>
         <source>Plays and shows the picture at full resolution.</source>
         <translation>以全分辨率播放并显示画面。</translation>
     </message>
@@ -25947,6 +25951,10 @@ Import files with %1 or drop them here.</source>
         <translation>播放当前帧附近</translation>
     </message>
     <message>
+        <source>Ping Pong</source>
+        <translation>乒乓</translation>
+    </message>
+    <message>
         <source>Play In to Out</source>
         <translation>播放入点到出点</translation>
     </message>
@@ -36414,6 +36422,10 @@ Restart Kinoklip to apply them.</source>
     <message>
         <source>&amp;Loop Playback</source>
         <translation>循环播放 (&amp;L)</translation>
+    </message>
+    <message>
+        <source>&amp;Ping Pong Playback</source>
+        <translation>乒乓播放 (&amp;P)</translation>
     </message>
     <message>
         <source>Play &amp;In to Out</source>

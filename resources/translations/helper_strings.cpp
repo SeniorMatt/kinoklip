@@ -2026,6 +2026,7 @@ QCoreApplication::translate("kk::MenuLayouts", "Paste Attributes…");
 QCoreApplication::translate("kk::MenuLayouts", "Paste Grade");
 QCoreApplication::translate("kk::MenuLayouts", "Paste Insert");
 QCoreApplication::translate("kk::MenuLayouts", "Paste Special");
+QCoreApplication::translate("kk::MenuLayouts", "Ping Pong");
 QCoreApplication::translate("kk::MenuLayouts", "Place on Top");
 QCoreApplication::translate("kk::MenuLayouts", "Play / Pause");
 QCoreApplication::translate("kk::MenuLayouts", "Play Around Current Frame");

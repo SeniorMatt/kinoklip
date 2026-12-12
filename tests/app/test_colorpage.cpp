@@ -385,6 +385,60 @@ private slots:
         QCOMPARE(f.session()->target(), ColorSession::Target::Clip);
     }
 
+    // Issue 80: Loop and Ping Pong (Playback menu, shared by every page) play the clip the Color
+    // page shows, wrap at its end / turn round, and Loop switched on while playing works at once.
+    void loopAndPingPongPlayTheClipOfTheColorPage()
+    {
+        Fixture f(true);
+        f.showPage();
+        const TimelineData& data = f.project.timeline()->data();
+        const ClipData* blue = editops::clipById(data, f.second);
+        QVERIFY(blue);
+        const int64_t first = blue->start;
+        const int64_t last = blue->start + blue->duration - 1;
+        f.project.timeline()->setPlayhead(last - 3);
+        QCOMPARE(f.session()->clipId(), f.second);
+        QVector<int64_t> seen;
+        QVector<double> rates;
+        QObject::connect(f.playback.get(), &PlaybackEngine::positionChanged, f.window.get(),
+            [&](int64_t p) { seen.push_back(p); });
+        QObject::connect(f.playback.get(), &PlaybackEngine::rateChanged, f.window.get(),
+            [&](double r) { rates.push_back(r); });
+        // Loop is switched on while the clip plays.
+        f.playback->play();
+        QTest::qWait(50);
+        f.action("transport.loop")->setChecked(true);
+        QVERIFY(f.playback->loop());
+        QTRY_VERIFY_WITH_TIMEOUT(
+            [&] {
+                for (int i = 1; i < seen.size(); ++i)
+                    if (seen[i] < seen[i - 1])
+                        return true;
+                return false;
+            }(),
+            5000);
+        QVERIFY(f.playback->isPlaying());
+        for (int i = 0; i < seen.size(); ++i)
+            if (i > 0)
+                QVERIFY2(seen[i] >= first && seen[i] <= last, qPrintable(QString::number(seen[i])));
+        // Ping Pong replaces Loop (one setting), turns round at the end.
+        f.action("transport.ping_pong")->setChecked(true);
+        QVERIFY(!f.action("transport.loop")->isChecked());
+        QVERIFY(f.playback->pingPong());
+        QVERIFY(!f.playback->loop());
+        QTRY_VERIFY_WITH_TIMEOUT(f.playback->rate() < 0.0, 8000);
+        QTRY_VERIFY_WITH_TIMEOUT(f.playback->rate() > 0.0, 8000);
+        f.playback->pause();
+        const int64_t p = f.project.timeline()->playhead();
+        QVERIFY(p >= first && p <= last);
+        // Both off: plays on over the end of the clip (it is not looped any more).
+        f.action("transport.ping_pong")->setChecked(false);
+        f.project.timeline()->setPlayhead(last - 1);
+        f.playback->play();
+        QTRY_VERIFY_WITH_TIMEOUT(f.project.timeline()->playhead() >= last, 3000);
+        f.playback->pause();
+    }
+
     void galleryAndScopesWithEngine()
     {
         Fixture f(true);

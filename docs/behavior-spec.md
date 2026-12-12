@@ -4423,3 +4423,13 @@ The Inspector's Transform, Cropping and Masks sections stay as they are (Resolve
 | # | Behaviour | Status |
 | --- | --- | --- |
 | 282.1 | Preferences > User > UI Settings > Open projects on: Last used page (default; as in Resolve) or Media, Cut, Edit, Compositing, Color, Audio, Deliver. The project remembers the page it was left on (`lastPage` in the project file; changing page does not mark it modified), and opening, or creating, a project switches to the page the setting names (Last used with no remembered page keeps the current one). A fixed page is used for every project and also at startup. | Done (test_pagepanels projectOpensOnTheChosenPage) |
+
+## 283. Loop and Ping Pong playback on every page (#80)
+
+| # | Behaviour | Status |
+| --- | --- | --- |
+| 283.1 | Playback > Ping Pong is a second playback mode next to Loop. Loop and Ping Pong are one setting (at most one is on; both off plays once). The state is shared by every page and every viewer, and the Compositing page's Loop button (Loop, Ping-pong, Once) shows and changes the same setting. | Done (test_compositingpage spec90_loopModeHasThreeStates) |
+| 283.2 | Ping Pong plays forward to the end of the range, then backwards to its start, and so on. The range is the in/out marks if set, otherwise the timeline; on the Color and Compositing pages, otherwise the clip the page shows. Loop wraps in the same range. | Done (test_playbackengine pingPongTurnsRoundAtBothEnds, loopRangeOfAPageIsTheClipWhenNothingIsMarked; test_colorpage loopAndPingPongPlayTheClipOfTheColorPage) |
+| 283.3 | Changing the mode while playing takes effect at once (Loop or Ping Pong switched on wraps or turns round at the end of the range; Ping Pong switched off while it plays backwards plays forward again). | Done (test_playbackengine pingPongSwitchedOnWhilePlayingTakesEffectAtOnce, loopSwitchedOnWhilePlayingWrapsInsteadOfStopping) |
+| 283.4 | On the Compositing page Loop and Ping-pong work however playback was started (Space, the menu, the page's Play button); before, only the page's own Play button looped. Once still stops at the clip's last frame. | Done (test_compositingpage spec80_loopAndPingPongOnTheCompositingPage) |
+| 283.5 | The Media Pool's thumbnails in the Resolve look show a selection as a clear light frame with a soft fill (as the Media Storage thumbnails do), not a faint tint. | Done (checked in screenshots) |

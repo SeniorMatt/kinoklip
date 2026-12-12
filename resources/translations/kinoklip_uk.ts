@@ -3253,6 +3253,10 @@ The program was probably closed by the system because the computer ran out of me
         <translation>Відтворює короткий відрізок до та після вказівника відтворення й повертається до нього.</translation>
     </message>
     <message>
+        <source>Plays forward to the end of the range, then backwards to its start, and so on.</source>
+        <translation>Відтворює вперед до кінця діапазону, потім назад до його початку і так далі.</translation>
+    </message>
+    <message>
         <source>Plays and shows the picture at full resolution.</source>
         <translation>Відтворює та показує зображення в повній роздільній здатності.</translation>
     </message>
@@ -25973,6 +25977,10 @@ Import files with %1 or drop them here.</source>
         <translation>Відтворити навколо поточного кадру</translation>
     </message>
     <message>
+        <source>Ping Pong</source>
+        <translation>Пінг-понг</translation>
+    </message>
+    <message>
         <source>Play In to Out</source>
         <translation>Відтворити від входу до виходу</translation>
     </message>
@@ -36446,6 +36454,10 @@ Restart Kinoklip to apply them.</source>
     <message>
         <source>&amp;Loop Playback</source>
         <translation>&amp;Циклічне відтворення</translation>
+    </message>
+    <message>
+        <source>&amp;Ping Pong Playback</source>
+        <translation>&amp;Відтворення «пінг-понг»</translation>
     </message>
     <message>
         <source>Play &amp;In to Out</source>

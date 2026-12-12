@@ -194,6 +194,8 @@ private:
     void connectActions();
     void updateOutputClient();
     void updateHeader();
+    /// Loop and Ping Pong play the shown clip while the page is up.
+    void applyLoopRange();
     void updateTimecode();
     void updateWipe();
     /// Keeps the Split buttons and the split / lightbox actions in step with their state.

@@ -549,6 +549,8 @@ const Description kDescriptions[] = {
         QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Moves the playhead to the next marker.")},
     {"transport.loop",
         QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Repeats playback instead of stopping at the end of the timeline.")},
+    {"transport.ping_pong",
+        QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Plays forward to the end of the range, then backwards to its start, and so on.")},
     {"transport.play_in_out",
         QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Plays from the in point to the out point.")},
     {"transport.play_around",

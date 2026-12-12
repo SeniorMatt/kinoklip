@@ -543,6 +543,7 @@ Menu playbackMenu()
         }),
         S(),
         A("transport.loop", "Loop"),
+        A("transport.ping_pong", "Ping Pong"),
         A("transport.play_in_out", "Play In to Out"),
         A("transport.play_around", "Play Around Current Frame"),
         S(),

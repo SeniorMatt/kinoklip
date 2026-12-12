@@ -208,6 +208,126 @@ private Q_SLOTS:
         QVERIFY2(wraps >= 2, qPrintable(QString::number(wraps)));
     }
 
+    // ---- Issue 80: Loop and Ping Pong play the range, and a change takes effect at once ----
+
+    void pingPongTurnsRoundAtBothEnds()
+    {
+        Timeline tl;
+        TimelineData d = solidTimeline(200);
+        d.markIn = 20;
+        d.markOut = 26; // 6 frames
+        tl.setData(d);
+        tl.setPlayhead(22);
+        auto e = makeEngine();
+        e->setTimeline(&tl);
+        QSignalSpy changed(e.get(), &PlaybackEngine::pingPongChanged);
+        e->setPingPong(true);
+        QCOMPARE(changed.count(), 1);
+        QVector<int64_t> seen;
+        QVector<double> rates;
+        connect(
+            e.get(), &PlaybackEngine::positionChanged, this, [&](int64_t f) { seen.push_back(f); });
+        connect(e.get(), &PlaybackEngine::rateChanged, this, [&](double r) { rates.push_back(r); });
+        e->play();
+        QVERIFY(waitFor([&] { return rates.size() >= 4; }, 4000)); // forward, back, forward, back
+        QVERIFY(e->isPlaying());
+        e->pause();
+        QCOMPARE(rates[0], 1.0);
+        QCOMPARE(rates[1], -1.0);
+        QCOMPARE(rates[2], 1.0);
+        QCOMPARE(rates[3], -1.0);
+        for (const int64_t f : seen)
+            QVERIFY2(f >= 20 && f < 26, qPrintable(QString::number(f)));
+        // It reached both ends.
+        QVERIFY(seen.contains(25));
+        QVERIFY(seen.contains(20));
+    }
+
+    void pingPongSwitchedOnWhilePlayingTakesEffectAtOnce()
+    {
+        Timeline tl;
+        TimelineData d = solidTimeline(200);
+        d.markIn = 20;
+        d.markOut = 30;
+        tl.setData(d);
+        tl.setPlayhead(21);
+        auto e = makeEngine();
+        e->setTimeline(&tl);
+        e->setLoop(true);
+        e->play();
+        QTest::qWait(100);
+        QVERIFY(e->isPlaying());
+        e->setLoop(false);
+        e->setPingPong(true); // while playing
+        QVERIFY(waitFor([&] { return e->rate() < 0.0; }, 3000));
+        QVERIFY(e->position() >= 20 && e->position() < 30);
+        // Off while it plays backwards: it plays forward again.
+        e->setPingPong(false);
+        QCOMPARE(e->rate(), 1.0);
+        e->pause();
+    }
+
+    void loopSwitchedOnWhilePlayingWrapsInsteadOfStopping()
+    {
+        Timeline tl;
+        TimelineData d = solidTimeline(200);
+        d.markIn = 20;
+        d.markOut = 26;
+        tl.setData(d);
+        tl.setPlayhead(21);
+        auto e = makeEngine();
+        e->setTimeline(&tl);
+        e->play();
+        QTest::qWait(60);
+        e->setLoop(true); // while playing: the range is the marks from now on
+        QVector<int64_t> seen;
+        connect(
+            e.get(), &PlaybackEngine::positionChanged, this, [&](int64_t f) { seen.push_back(f); });
+        QTest::qWait(700);
+        QVERIFY(e->isPlaying());
+        e->pause();
+        int wraps = 0;
+        for (int i = 1; i < seen.size(); ++i)
+            wraps += seen[i] < seen[i - 1] ? 1 : 0;
+        QVERIFY2(wraps >= 2, qPrintable(QString::number(wraps)));
+        for (const int64_t f : seen)
+            QVERIFY2(f >= 20 && f < 26, qPrintable(QString::number(f)));
+    }
+
+    void loopRangeOfAPageIsTheClipWhenNothingIsMarked()
+    {
+        Timeline tl;
+        tl.setData(solidTimeline(300));
+        tl.setPlayhead(60);
+        auto e = makeEngine();
+        e->setTimeline(&tl);
+        int owner = 0;
+        e->setLoopRange(&owner, 50, 56); // the clip the page shows
+        e->setLoop(true);
+        QVector<int64_t> seen;
+        connect(
+            e.get(), &PlaybackEngine::positionChanged, this, [&](int64_t f) { seen.push_back(f); });
+        e->play();
+        QTest::qWait(800);
+        QVERIFY(e->isPlaying());
+        e->pause();
+        QVERIFY(!seen.isEmpty());
+        int wraps = 0;
+        for (int i = 0; i < seen.size(); ++i) {
+            QVERIFY2(seen[i] >= 50 && seen[i] < 56, qPrintable(QString::number(seen[i])));
+            wraps += i > 0 && seen[i] < seen[i - 1] ? 1 : 0;
+        }
+        QVERIFY2(wraps >= 2, qPrintable(QString::number(wraps)));
+        // Marks win over the page's clip; without the page, the timeline plays.
+        e->clearLoopRange(&owner);
+        e->setLoop(false);
+        tl.setPlayhead(100);
+        e->play();
+        QTest::qWait(300);
+        QVERIFY(e->position() > 100);
+        e->pause();
+    }
+
     void playInToOutStopsAtOut()
     {
         Timeline tl;
