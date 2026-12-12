@@ -371,6 +371,15 @@ MediaBrowserPanel::MediaBrowserPanel(AppContext& ctx, QWidget* parent)
     moreMenu->addAction(icon(QStringLiteral("folder")), tr("File System"), this,
         [this] { setRootPath(QDir::rootPath()); });
     more->setMenu(moreMenu);
+    // The same action as a visible button, so adding clips does not hide in the "..." menu.
+    auto* addButton = new QToolButton;
+    addButton->setObjectName(QStringLiteral("ClipBrowserAdd"));
+    addButton->setDefaultAction(m_add);
+    addButton->setToolButtonStyle(Qt::ToolButtonIconOnly);
+    addButton->setAutoRaise(true);
+    addButton->setFocusPolicy(Qt::NoFocus);
+    addButton->setFixedSize(26, 22);
+    addTitleBarWidget(addButton);
     addTitleBarWidget(more);
 
     auto* content = new QWidget;
@@ -412,6 +421,8 @@ MediaBrowserPanel::MediaBrowserPanel(AppContext& ctx, QWidget* parent)
     m_list->setSortingEnabled(true);
     m_list->sortByColumn(0, Qt::AscendingOrder);
     m_list->setContextMenuPolicy(Qt::CustomContextMenu);
+    m_list->setDragEnabled(true); // drag the files into the Media Pool
+    m_list->setDragDropMode(QAbstractItemView::DragOnly);
     m_list->setItemDelegate(new RowDelegate(m_list));
     m_list->hideColumn(kTypeColumn);
     m_list->header()->resizeSection(0, kNameColumnWidth);
@@ -433,6 +444,8 @@ MediaBrowserPanel::MediaBrowserPanel(AppContext& ctx, QWidget* parent)
     m_thumbs->setSelectionMode(QAbstractItemView::ExtendedSelection);
     m_thumbs->setContextMenuPolicy(Qt::CustomContextMenu);
     m_thumbs->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    m_thumbs->setDragEnabled(true); // drag the files into the Media Pool
+    m_thumbs->setDragDropMode(QAbstractItemView::DragOnly);
     m_thumbs->setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
     new SmoothWheelScroller(
         m_thumbs, [this] { return std::max(1, m_thumbs->gridSize().height()); }, 0.4);
@@ -642,10 +655,22 @@ bool MediaBrowserPanel::eventFilter(QObject* watched, QEvent* event)
     return PanelFrame::eventFilter(watched, event);
 }
 
+QModelIndexList MediaBrowserPanel::selectedRows() const
+{
+    // Not QItemSelectionModel::selectedRows(): that needs every column of a row selected, which
+    // only the list view does; the thumbnail view selects the first column only.
+    QModelIndexList rows;
+    for (const QModelIndex& index : m_list->selectionModel()->selectedIndexes()) {
+        if (index.column() == 0)
+            rows.append(index);
+    }
+    return rows;
+}
+
 QStringList MediaBrowserPanel::selectedFiles() const
 {
     QStringList paths;
-    for (const QModelIndex& proxyIndex : m_list->selectionModel()->selectedRows(0)) {
+    for (const QModelIndex& proxyIndex : selectedRows()) {
         const QModelIndex index = m_filesProxy->mapToSource(proxyIndex);
         if (!m_files->isDir(index))
             paths.append(m_files->filePath(index));
@@ -668,7 +693,7 @@ QStringList MediaBrowserPanel::addFolderToMediaPool(const QString& path, bool wi
 
 void MediaBrowserPanel::updateButton()
 {
-    const int count = int(m_list->selectionModel()->selectedRows(0).size());
+    const int count = int(selectedRows().size());
     m_add->setEnabled(count > 0);
     m_add->setText(
         count > 1 ? tr("Add %1 Files to Media Pool").arg(count) : tr("Add to Media Pool"));

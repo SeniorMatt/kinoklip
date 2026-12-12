@@ -129,8 +129,9 @@ DecoderPool::Entry* DecoderPool::acquire(const QString& path, int64_t timeUs)
         // A prepared decoder. Waiting here (not later) keeps "open" true for the caller.
         const bool wanted = chosen == forward;
         if (wanted) {
-            (workerRunning(*chosen) ? m_stats.hitsWaited : m_stats.hitsReady)
-                .fetch_add(1, std::memory_order_relaxed);
+            const bool waits = workerRunning(*chosen)
+                && !chosen->reservation->prepared.load(std::memory_order_acquire);
+            (waits ? m_stats.hitsWaited : m_stats.hitsReady).fetch_add(1, std::memory_order_relaxed);
             // Reservations due before this one: their frames were skipped, they will not come.
             const qint64 dueMs = chosen->reservation->dueMs;
             for (auto& e : m_entries) {
@@ -405,6 +406,7 @@ void DecoderPool::startPreparation(const Wish& wish, qint64 now)
             if (!stop() && (reuse || openDecoder(*decoder, path, &error, gate, exportDecode)) && !stop()
                 && decoder->prepareFrame(
                     timeUs, stop, s_readAheadFrames.load(std::memory_order_relaxed))) {
+                reservation->prepared.store(true, std::memory_order_release);
                 stats->ready.fetch_add(1, std::memory_order_relaxed);
                 stats->lastCostMs.store(int(timer.elapsed()), std::memory_order_relaxed);
             }
