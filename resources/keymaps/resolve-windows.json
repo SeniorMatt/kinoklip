@@ -280,6 +280,7 @@
         "transport.prev_marker": ["Shift+Up"],
         "transport.next_marker": ["Shift+Down"],
         "transport.loop": ["Ctrl+/"],
+        "transport.ping_pong": [],
         "transport.play_in_out": ["Alt+/"],
         "transport.play_around": ["/"],
         "playback.resolution_full": [],

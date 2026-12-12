@@ -190,6 +190,7 @@ shares with a Media Composer command was removed, see the note).
 | Previous Marker | `transport.prev_marker` | `Shift+Up` |  |
 | Next Marker | `transport.next_marker` | `Shift+Down` |  |
 | Loop | `transport.loop` | `Ctrl+/` |  |
+| Ping Pong Playback | `transport.ping_pong` | (none) |  |  |
 | Play In to Out | `transport.play_in_out` | `Alt+/` |  |
 | Video Scopes (floating window: waveform, parade, vectorscope, histogram) | `view.video_scopes` | `Ctrl+Shift+W` |  |
 | Find in Media Pool (timeline clip) | `timeline.find_in_media_pool` | `Alt+F` |  |

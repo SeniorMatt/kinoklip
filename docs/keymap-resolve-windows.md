@@ -333,6 +333,7 @@ that every command has an entry and that no key is used twice.
 | Previous Marker | `transport.prev_marker` | `Shift+Up` | sure |  |
 | Next Marker | `transport.next_marker` | `Shift+Down` | sure |  |
 | Loop | `transport.loop` | `Ctrl+/` | sure |  |
+| Ping Pong Playback | `transport.ping_pong` | (none) | unsure | Kinoklip's own second playback mode; no key |
 | Play In to Out | `transport.play_in_out` | `Alt+/` | sure |  |
 | Play Around Current Frame | `transport.play_around` | `/` | sure |  |
 | Timeline Proxy Resolution: Full | `playback.resolution_full` | (none) | sure | menu command without a default key |

@@ -189,6 +189,7 @@ shares with a Shotcut command was removed, see the note).
 | Previous Marker | `transport.prev_marker` | `Shift+Up` |  |
 | Next Marker | `transport.next_marker` | `Shift+Down` |  |
 | Loop | `transport.loop` | `Ctrl+/` |  |
+| Ping Pong Playback | `transport.ping_pong` | (none) |  |  |
 | Play In to Out | `transport.play_in_out` | `Alt+/` |  |
 | Play Around Current Frame | `transport.play_around` | `/` |  |
 | New Bin | `mediapool.new_bin` | `Ctrl+Shift+N` |  |

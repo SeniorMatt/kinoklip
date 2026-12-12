@@ -191,6 +191,7 @@ shares with a Kdenlive command was removed, see the note).
 | Previous Marker | `transport.prev_marker` | `Shift+Up` |  |
 | Next Marker | `transport.next_marker` | `Shift+Down` |  |
 | Loop | `transport.loop` | `Ctrl+/` |  |
+| Ping Pong Playback | `transport.ping_pong` | (none) |  |  |
 | Play Around Current Frame | `transport.play_around` | `/` |  |
 | New Bin | `mediapool.new_bin` | `Ctrl+Shift+N` |  |
 | Video Scopes (floating window: waveform, parade, vectorscope, histogram) | `view.video_scopes` | `Ctrl+Shift+W` |  |
