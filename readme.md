@@ -21,9 +21,11 @@ switch the Resolve look off and use KDE Breeze, Adwaita or any other Qt style in
 
 ## Why Kinoklip?
 
-On Windows or macOS, use Resolve. Kinoklip isn't available there, and Resolve is the more complete
-editor, made by people paid to work on it full time. Its free version is excellent, and buying
-Studio supports the people who made the workflow Kinoklip copies.
+Kinoklip runs on Linux and Windows. There is no macOS version planned: Mac users already have
+plenty of good editors, from Resolve and Final Cut Pro to iMovie, so the work goes where it helps more.
+If Resolve already runs well for you, it is the more complete editor, made by people paid to work on
+it full time. Its free version is excellent, and buying Studio supports the people who made the
+workflow Kinoklip copies.
 
 On Linux, Resolve runs, but only on a few distributions, mostly on NVIDIA, and its free version
 has no H.264 or H.265. Kinoklip:
@@ -48,6 +50,12 @@ Flatpak:
 flatpak remote-add --user --if-not-exists kinoklip https://seniormatt.github.io/kinoklip-flatpak/kinoklip.flatpakrepo
 flatpak install --user kinoklip org.kinoklip.Kinoklip
 ```
+
+Windows (preview): download `Kinoklip-windows-x86_64-setup.exe` from the
+[latest release](https://github.com/SeniorMatt/kinoklip/releases/latest) and run it. It installs
+for your user only, with no administrator rights. The installer is not signed yet, so Windows
+SmartScreen may warn about it: choose **More info**, then **Run anyway**. Prefer no installer?
+Unpack `Kinoklip-windows-x86_64.zip` anywhere and start `bin\kinoklip.exe`.
 
 Nix: `nix run github:SeniorMatt/kinoklip`. Arch, NixOS, building from source and the
 [dev build](docs/install.md#dev-builds-help-with-testing) for testing the next version:

@@ -331,8 +331,8 @@ when the owner asks for it.
 
 ## Long-term
 
-- [ ] Platform: Windows build, after the first stable (non-beta) release ([#4](https://github.com/SeniorMatt/kinoklip/issues/4)) (KDE Craft provides Qt, KF6 and Breeze there); the code already keeps platform code in `src/platform/`
-- [ ] Platform: distro packages (Arch PKGBUILD / AUR, .deb, .rpm), Windows installer
+- [x] Platform: Windows build ([#4](https://github.com/SeniorMatt/kinoklip/issues/4)): MSYS2 UCRT64 build on CI with tests, Inno Setup installer (per user, no admin) and a portable zip, attached to each release from 1.17 (spec 268). Open: code signing, tests on real GPUs (D3D11VA decoding, GPU rendering)
+- [ ] Platform: distro packages (Arch PKGBUILD / AUR, .deb, .rpm)
 - [ ] Interface: interface profiles beyond the default (a Plasma profile)
 - [ ] Project: project website presenting Kinoklip as a free alternative to DaVinci Resolve: features, screenshots, downloads, roadmap, docs. It names Resolve only for comparison, uses no Blackmagic logos or screenshots, and claims only what the shipped build does
 - [ ] Project: version 1.0.0, released only when the owner decides; until then every build is an alpha or beta
@@ -465,6 +465,6 @@ Everything Resolve Studio adds over the free Resolve, free in Kinoklip. AI items
 
 - In-app update check or automatic updates: Kinoklip sends nothing and fetches nothing by itself; new versions are on the releases page (owner decision)
 - Final Cut Pro 7 / Premiere XML import and export (owner decision)
-- macOS version (OpenGL is frozen there, a port would need a Metal renderer, signing and a Mac to test on)
+- macOS version: Mac users already have plenty of editors (Resolve, Final Cut Pro, iMovie); also OpenGL is frozen there, so a port would need a Metal renderer, signing and a Mac to test on (owner, 2026-12-12)
 - AAF and FCPXML interchange (owner, 2026-11-11): OpenTimelineIO already moves timelines to Resolve, and its adapters can convert to both; brought back if a user asks.
 - Importing Resolve project files: they are undocumented and could only be read by analysing them (clean room). Moving work over stays possible through open formats (EDL today; see AAF and FCPXML under Later)
