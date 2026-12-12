@@ -35,7 +35,9 @@
 #include <QSettings>
 #include <QSignalSpy>
 #include <QStandardPaths>
+#include <QRegularExpression>
 #include <QTest>
+#include <QToolButton>
 #include <QUndoStack>
 
 #include <memory>
@@ -437,6 +439,33 @@ private slots:
         f.playback->play();
         QTRY_VERIFY_WITH_TIMEOUT(f.project.timeline()->playhead() >= last, 3000);
         f.playback->pause();
+    }
+
+    // Curves palette at 1366 x 768: the mode names do not fit, so they turn into short ones (the
+    // full name stays in the tooltip) instead of running together.
+    void curveModeNamesFitASmallWindow()
+    {
+        Fixture f(false);
+        f.window->resize(1366, 768);
+        f.window->show();
+        QVERIFY(QTest::qWaitForWindowExposed(f.window.get()));
+        f.action("view.page_color")->trigger();
+        f.page()->showPalette(ColorPage::Palette::Curves);
+        QToolButton* hue = nullptr;
+        for (auto* b : f.page()->findChildren<QToolButton*>(QRegularExpression(QStringLiteral("^CurveMode_"))))
+            if (b->toolTip() == QStringLiteral("Hue vs Hue"))
+                hue = b;
+        QVERIFY(hue);
+        QTRY_COMPARE(hue->text(), QStringLiteral("H-H"));
+        QCOMPARE(hue->toolTip(), QStringLiteral("Hue vs Hue"));
+        // Every name fits its button.
+        QTRY_VERIFY([&] {
+            for (auto* b : f.page()->findChildren<QToolButton*>(
+                     QRegularExpression(QStringLiteral("^CurveMode_"))))
+                if (b->isVisible() && b->fontMetrics().horizontalAdvance(b->text()) > b->width())
+                    return false;
+            return true;
+        }());
     }
 
     void galleryAndScopesWithEngine()

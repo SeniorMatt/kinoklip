@@ -1413,6 +1413,8 @@ bool ColorPage::eventFilter(QObject* watched, QEvent* event)
 {
     if (event->type() == QEvent::Resize && (watched == m_leftFrame || watched == m_centreFrame))
         syncPaletteBar();
+    if (event->type() == QEvent::Resize && watched == m_centreFrame && m_curves)
+        QTimer::singleShot(0, m_curves, [c = m_curves] { c->fitModeNames(); }); // after the layout
     // The page claims the keys of its commands while focus is on it (scope widget:color_page):
     // ShortcutOverride keeps the window shortcuts from taking them, the key press triggers.
     // A text field keeps its own keys (Ctrl+C copies text there, Backspace deletes).

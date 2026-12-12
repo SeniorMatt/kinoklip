@@ -367,10 +367,24 @@ Q_SIGNALS:
     /// The shown curve mode changed (the palette header names it).
     void modeChanged();
 
+protected:
+    void resizeEvent(QResizeEvent* event) override;
+
 private:
     void updateButtons();
     void refreshSoftClip();
 
+public:
+    /// Resolve look: the mode names turn into short ones (H-H, H-S, ...) when the header line
+    /// the bar sits in is too narrow for the full names (the full name stays in the tooltip).
+    void fitModeNames();
+
+private:
+
+    QStringList m_modeNames; ///< full names, in button order
+    QStringList m_modeShort;
+    QList<int> m_modeIds;
+    bool m_shortModeNames = false;
     QPointer<ColorSession> m_session;
     GradeCurveEditor* m_editor = nullptr;
     QButtonGroup* m_modes = nullptr;
