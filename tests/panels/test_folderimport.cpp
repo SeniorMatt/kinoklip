@@ -460,6 +460,23 @@ private slots:
             QVERIFY(browser.grab().save(
                 dir + QStringLiteral("/thumbnails-") + QString::fromLatin1(c.name)
                 + QStringLiteral(".png")));
+            // The Media Pool's tiles with two selected (their labels must read on the fill too).
+            PanelFixture g;
+            g.project.importMedia({m_shoot + QStringLiteral("/clip2.mp4"),
+                m_shoot + QStringLiteral("/clip10.mp4"), m_shoot + QStringLiteral("/clip1.mp3")});
+            MediaPoolPanel pool(g.ctx);
+            pool.resize(700, 360);
+            pool.show();
+            QVERIFY(QTest::qWaitForWindowExposed(&pool));
+            auto* grid = pool.findChild<QListView*>();
+            QVERIFY(grid);
+            QTRY_VERIFY(grid->model()->rowCount(grid->rootIndex()) >= 3);
+            for (int row : {0, 1})
+                grid->selectionModel()->select(grid->model()->index(row, 0, grid->rootIndex()),
+                    QItemSelectionModel::Select);
+            QTest::qWait(500);
+            QVERIFY(pool.grab().save(dir + QStringLiteral("/mediapool-")
+                + QString::fromLatin1(c.name) + QStringLiteral(".png")));
         }
     }
 

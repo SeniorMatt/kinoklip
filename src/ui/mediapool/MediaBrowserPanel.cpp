@@ -172,6 +172,20 @@ public:
         const bool selected = option.state & QStyle::State_Selected;
         const QPalette& pal = option.palette;
         p->save();
+        // The accent of the application: the view's own palette is dimmed in the Resolve look
+        // (its Highlight is a darker panel colour, fine for rows, invisible on a tile).
+        // The Resolve look's own Highlight is a grey-violet: a light frame stands out on the dark panel.
+        const QColor accent = style::resolveLook() ? QColor(0xe6, 0xe6, 0xee)
+                                                   : QApplication::palette().color(QPalette::Highlight);
+        if (selected) {
+            // Like the Media Pool's tiles: a soft fill over the whole cell, the frame below.
+            QColor bg = accent;
+            bg.setAlphaF(style::resolveLook() ? 0.18f : 0.25f);
+            p->setRenderHint(QPainter::Antialiasing);
+            p->setPen(Qt::NoPen);
+            p->setBrush(bg);
+            p->drawRoundedRect(QRectF(cell).adjusted(1, 1, -1, -1), 4, 4);
+        }
         p->fillRect(poster, QColor(Qt::black));
         // The 2 px frame is part of the 112 x 63 px tile; the picture sits inside it.
         const QRect inner = poster.adjusted(2, 2, -2, -2);
@@ -197,13 +211,14 @@ public:
         if (m_inPool && m_inPool(path))
             frame = style::resolveLook() ? QColor(0xfa, 0x5b, 0x4a) : schemeColors().negative;
         if (selected)
-            frame = pal.color(QPalette::Highlight);
+            frame = accent;
         p->setPen(QPen(frame, 2, Qt::SolidLine, Qt::SquareCap, Qt::MiterJoin));
         p->setBrush(Qt::NoBrush);
         p->drawRoundedRect(QRectF(poster).adjusted(1, 1, -1, -1), 2, 2);
         // Name.
         p->setFont(uifonts::font(uifonts::Role::Small));
-        p->setPen(selected ? pal.color(QPalette::HighlightedText) : pal.color(QPalette::Text));
+        // The label is on the soft fill, not on the solid highlight: the normal text colour reads on it.
+        p->setPen(pal.color(QPalette::Text));
         const QRect nameRect(cell.left() + 2, poster.bottom() + 8, cell.width() - 4, 18);
         const QString name = p->fontMetrics().elidedText(
             index.data(Qt::DisplayRole).toString(), Qt::ElideMiddle, nameRect.width());

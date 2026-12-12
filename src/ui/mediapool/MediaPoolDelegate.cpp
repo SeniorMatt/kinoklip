@@ -342,7 +342,7 @@ void MediaPoolDelegate::paint(
     p->setPen(offline ? sc.negative
             : clipColor.isValid()
             ? sc.textOn(clipColor)
-            : pal.color(selected ? QPalette::HighlightedText : QPalette::Text));
+            : pal.color(QPalette::Text)); // over the soft selection fill, not the solid highlight
     p->drawText(nameRect, Qt::AlignHCenter | Qt::AlignVCenter, name);
     p->restore();
 }
