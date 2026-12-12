@@ -544,6 +544,28 @@ private slots:
         QVERIFY(again && *again == before);
     }
 
+    // A real restart: KK_PRESET_CFG=<config home> saves a clip preset into that settings file and
+    // leaves it there; the real program started with XDG_CONFIG_HOME=<it> lists it (Preferences >
+    // Presets) and the Inspector applies it. Skipped without the variable.
+    void savesAPresetForARealRestart()
+    {
+        const QString cfg = qEnvironmentVariable("KK_PRESET_CFG");
+        if (cfg.isEmpty())
+            QSKIP("KK_PRESET_CFG is not set");
+        QSettings::setPath(QSettings::NativeFormat, QSettings::UserScope, cfg);
+        QCoreApplication::setOrganizationName(QStringLiteral("kinoklip"));
+        QCoreApplication::setApplicationName(QStringLiteral("Kinoklip"));
+        ip::Store::instance().reload();
+        PanelFixture f;
+        const quint64 a = f.addClip(kV1, 0, 100);
+        edit(f, a, [](ClipData& c) { c.transform.animated(keys::PosX, 0).setKey(12, 70); });
+        InspectorPanel panel(f.ctx);
+        f.selection.selectClip(a);
+        const QString id = saveAs(panel, clipScope(), "Restart Kept");
+        QVERIFY(ip::Store::instance().find(id));
+        QSettings().sync();
+    }
+
     void presetsPageEditsPresetAndUpdatesClips()
     {
         PanelFixture f;

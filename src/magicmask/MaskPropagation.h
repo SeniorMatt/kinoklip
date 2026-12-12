@@ -14,6 +14,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <functional>
+#include <vector>
 
 namespace kk::magicmask {
 
@@ -42,6 +43,24 @@ enum class Direction {
 inline constexpr float kRefineEps = 0.0001f;
 [[nodiscard]] inline int kRefineRadiusFor(int edge) { return std::clamp(edge / 128, 4, 12); }
 inline constexpr int kRefineRadius = 8;
+
+inline constexpr int kSamEdge = 1024; ///< long side of the picture the SAM encoder sees
+inline constexpr int kSamHint = 256; ///< side of SAM's mask hint (the 1024 square, a quarter)
+inline constexpr float kSamHintLogit = 8.0f; ///< hint strength: +-8 logits for set / unset pixels
+
+/// The mask hint SAM's decoder takes (kSamHint squared logits) for the neighbour's mask @p prior
+/// of a @p width x @p height picture. The model's input is the picture scaled to a long side of
+/// kSamEdge and padded at the right and bottom to a square, so the prior goes into the top left
+/// of the hint at the same scale (it is not stretched over the whole square); the padding is
+/// "not the subject". @p hasHint tells whether @p prior was used (false: a null prior, all zeros).
+[[nodiscard]] std::vector<float> samMaskHint(
+    const QImage& prior, int width, int height, float* hasHint);
+
+/// Keeps a refined mask inside what the model said: every pixel of @p refined is limited to the
+/// lowest and highest value of @p original within @p radius pixels. The guided filter then can
+/// only move the outline (a band of @p radius px around the model's edge); it cannot leave a
+/// faint halo or streaks in the flat picture far from the subject, nor punch holes in it.
+[[nodiscard]] QImage keepWithinBand(const QImage& refined, const QImage& original, int radius);
 
 struct PropagateOptions
 {

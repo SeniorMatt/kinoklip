@@ -8,6 +8,7 @@
 // names and shapes were checked against the files. The encoder runs once per frame, the decoder
 // per prompt set.
 #include "magicmask/MaskSegmenter.h"
+#include "magicmask/MaskPropagation.h"
 
 #include <QCoreApplication>
 #include <QThread>
@@ -27,9 +28,7 @@ namespace kk::magicmask {
 
 namespace {
 
-constexpr int kEdge = 1024; ///< long side the encoder expects
-constexpr int kHint = 256; ///< side of the mask hint
-constexpr float kHintLogit = 8.0f; ///< hint strength: +-8 logits for set / unset pixels
+constexpr int kEdge = kSamEdge; ///< long side the encoder expects
 
 /// Alpha of a decoder logit: SAM's own threshold is 0 (alpha 0.5); the logit is turned into a
 /// coverage through a steep sigmoid, so the edge pixels keep their partial coverage instead of
@@ -127,23 +126,14 @@ public:
             } else {
                 add(0, 0, -1.0f); // the padding point SAM expects when there is no box
             }
-            std::vector<float> hint(size_t(kHint) * kHint, 0.0f);
             float hasHint = 0.0f;
-            if (!prior.isNull() && prior.format() == QImage::Format_Grayscale8) {
-                const QImage s
-                    = prior.scaled(kHint, kHint, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
-                for (int y = 0; y < kHint; ++y)
-                    for (int x = 0; x < kHint; ++x)
-                        hint[size_t(y) * kHint + x]
-                            = (s.constScanLine(y)[x] / 255.0f - 0.5f) * 2.0f * kHintLogit;
-                hasHint = 1.0f;
-            }
+            std::vector<float> hint = samMaskHint(prior, m_width, m_height, &hasHint);
             const int64_t n = int64_t(labels.size());
             Ort::MemoryInfo mem = Ort::MemoryInfo::CreateCpu(OrtArenaAllocator, OrtMemTypeDefault);
             const std::array<int64_t, 4> embShape {1, 256, 64, 64};
             const std::array<int64_t, 3> coordShape {1, n, 2};
             const std::array<int64_t, 2> labelShape {1, n};
-            const std::array<int64_t, 4> hintShape {1, 1, kHint, kHint};
+            const std::array<int64_t, 4> hintShape {1, 1, kSamHint, kSamHint};
             const std::array<int64_t, 1> oneShape {1};
             const std::array<int64_t, 1> sizeShape {2};
             std::array<float, 2> imageSize {float(m_height), float(m_width)};

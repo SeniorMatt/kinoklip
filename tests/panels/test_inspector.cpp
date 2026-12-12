@@ -655,6 +655,10 @@ private slots:
         QCOMPARE(type->currentData().toString(), QString::fromLatin1(audiotransitions::kCrossFade0dB));
         panel.resize(420, 700);
         saveScreenshot(panel, QStringLiteral("inspector_audio_transition"));
+        // The header names the audio clip, not "Video clip".
+        auto* info = panel.findChild<QLabel*>(QStringLiteral("InspectorClipInfo"));
+        QVERIFY(info);
+        QCOMPARE(info->text(), QStringLiteral("Audio clip"));
         QVERIFY(type->findData(QString::fromLatin1(audiotransitions::kSCurve)) >= 0);
         QVERIFY(type->findData(QStringLiteral("wipe")) < 0);
         // The duration edits the audio clip's transition, not the video one.
@@ -669,6 +673,7 @@ private slots:
         type = panel.findChild<QComboBox*>(QStringLiteral("TransitionType"));
         QVERIFY(type);
         QCOMPARE(type->currentData().toString(), QStringLiteral("wipe"));
+        QCOMPARE(info->text(), QStringLiteral("Video clip"));
     }
 
     void spec13_10_selectedTransitionShowsTransitionTab()

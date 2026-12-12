@@ -16,6 +16,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QTemporaryDir>
+#include <QSettings>
 #include <QTest>
 
 using namespace kk;
@@ -709,6 +710,43 @@ private slots:
         QVERIFY(!load()->timeline()->data().videoTracks[0].clips[1].transitionIn.has_value());
         bad("transition.remove", {{"clip", second}, {"edge", "head"}}, "no_transition");
         bad("transition.set", {{"clip", 9999}, {"edge", "head"}, {"duration", 5}}, "unknown_clip");
+    }
+
+    // The commands write plain project files: a .kinoklip name would hold JSON, not a package.
+    void singleFileNameIsRefused()
+    {
+        const CommandResult r = call("project.new", {{"project", path("x.kinoklip")}});
+        QVERIFY(!r.ok);
+        QCOMPARE(r.errorCode, QString("bad_value"));
+        QVERIFY(!QFileInfo::exists(path("x.kinoklip")));
+        makeProject();
+        const CommandResult r2 = call("project.save", {{"project", m_project}, {"output", path("y.kinoklip")}});
+        QVERIFY(!r2.ok);
+        QVERIFY(!QFileInfo::exists(path("y.kinoklip")));
+    }
+
+    // #45: with Overlap transitions on, the command keeps the overlap equal to the length.
+    void transitionSetFollowsTheOverlap()
+    {
+        QSettings().setValue(QStringLiteral("edit/overlapTransitions"), true);
+        makeProject();
+        ok("clip.add",
+            {{"media", videoId()}, {"source-in", "00:00:01:00"}, {"source-out", "00:00:05:00"}});
+        ok("clip.add",
+            {{"media", videoId()}, {"source-in", "00:00:01:00"}, {"source-out", "00:00:05:00"}});
+        const qint64 second = clips("V1").last().toObject()["id"].toInteger();
+        const auto secondStart = [&] {
+            const auto& c = load()->timeline()->data().videoTracks[0].clips[1];
+            return c.start + c.duration; // the end moves left by the overlap
+        };
+        const int64_t base = secondStart();
+        ok("transition.add", {{"clip", second}, {"edge", "head"}, {"duration", 12}});
+        QCOMPARE(secondStart(), base - 12);
+        ok("transition.set", {{"clip", second}, {"edge", "head"}, {"duration", 20}});
+        QCOMPARE(secondStart(), base - 20);
+        ok("transition.set", {{"clip", second}, {"edge", "head"}, {"duration", 6}});
+        QCOMPARE(secondStart(), base - 6);
+        QSettings().remove(QStringLiteral("edit/overlapTransitions"));
     }
 
     void generatorsAndTitles()

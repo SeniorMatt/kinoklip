@@ -71,7 +71,7 @@ void MediaPoolStripDelegate::paint(
     const QString name = index.data(Qt::DisplayRole).toString();
     const QString duration = index.data(MediaPoolModel::DurationTextRole).toString();
     p->setFont(option.font);
-    p->setPen(selected ? sc.highlightText : sc.text);
+    p->setPen(sc.text); // the selection is a translucent fill: the normal text reads on it
     p->drawText(nameRect, Qt::AlignLeft | Qt::AlignVCenter,
         option.fontMetrics.elidedText(name, Qt::ElideRight, nameRect.width() * 2 / 3));
     p->setPen(sc.textDim);

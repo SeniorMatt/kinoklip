@@ -135,6 +135,65 @@ QImage softenedMask(const QImage& mask, double softness)
         .convertToFormat(QImage::Format_Grayscale8);
 }
 
+std::vector<float> samMaskHint(const QImage& prior, int width, int height, float* hasHint)
+{
+    std::vector<float> hint(size_t(kSamHint) * kSamHint, -kSamHintLogit);
+    if (hasHint)
+        *hasHint = 0.0f;
+    if (prior.isNull() || prior.format() != QImage::Format_Grayscale8 || width < 1 || height < 1)
+        return std::vector<float>(size_t(kSamHint) * kSamHint, 0.0f);
+    const double toHint = double(kSamHint) / std::max(width, height);
+    const int hw = std::clamp(int(width * toHint + 0.5), 1, kSamHint);
+    const int hh = std::clamp(int(height * toHint + 0.5), 1, kSamHint);
+    const QImage s = prior.scaled(hw, hh, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+    for (int y = 0; y < hh; ++y)
+        for (int x = 0; x < hw; ++x)
+            hint[size_t(y) * kSamHint + x] = (s.constScanLine(y)[x] / 255.0f - 0.5f) * 2.0f * kSamHintLogit;
+    if (hasHint)
+        *hasHint = 1.0f;
+    return hint;
+}
+
+QImage keepWithinBand(const QImage& refined, const QImage& original, int radius)
+{
+    if (refined.isNull() || refined.size() != original.size() || radius < 1
+        || refined.format() != QImage::Format_Grayscale8
+        || original.format() != QImage::Format_Grayscale8)
+        return refined;
+    const int w = refined.width(), h = refined.height();
+    // Running minimum and maximum of the original over (2r+1) x (2r+1), rows then columns.
+    std::vector<uchar> lo(size_t(w) * h), hi(size_t(w) * h), tlo(size_t(w) * h), thi(size_t(w) * h);
+    for (int y = 0; y < h; ++y) {
+        const uchar* s = original.constScanLine(y);
+        for (int x = 0; x < w; ++x) {
+            const int a = std::max(0, x - radius), b = std::min(w - 1, x + radius);
+            const auto [mn, mx] = std::minmax_element(s + a, s + b + 1);
+            tlo[size_t(y) * w + x] = *mn;
+            thi[size_t(y) * w + x] = *mx;
+        }
+    }
+    for (int x = 0; x < w; ++x) {
+        for (int y = 0; y < h; ++y) {
+            const int a = std::max(0, y - radius), b = std::min(h - 1, y + radius);
+            uchar mn = 255, mx = 0;
+            for (int k = a; k <= b; ++k) {
+                mn = std::min(mn, tlo[size_t(k) * w + x]);
+                mx = std::max(mx, thi[size_t(k) * w + x]);
+            }
+            lo[size_t(y) * w + x] = mn;
+            hi[size_t(y) * w + x] = mx;
+        }
+    }
+    QImage out(w, h, QImage::Format_Grayscale8);
+    for (int y = 0; y < h; ++y) {
+        const uchar* r = refined.constScanLine(y);
+        uchar* d = out.scanLine(y);
+        for (int x = 0; x < w; ++x)
+            d[x] = std::clamp(r[x], lo[size_t(y) * w + x], hi[size_t(y) * w + x]);
+    }
+    return out;
+}
+
 QMap<int, QImage> propagate(MaskSegmenter& segmenter, const FrameSource& frames,
     const PromptSet& prompts, Direction direction, const PropagateOptions& o,
     const ProgressFn& progress)
@@ -173,7 +232,12 @@ QMap<int, QImage> propagate(MaskSegmenter& segmenter, const FrameSource& frames,
             }
         }
         if (o.refineRadius > 0)
-            m = matting::refineMatte(m, picture, o.refineRadius, o.refineEps);
+        {
+            const QImage model = m.convertToFormat(QImage::Format_Grayscale8);
+            m = keepWithinBand(
+                matting::refineMatte(model, picture, o.refineRadius, o.refineEps), model,
+                o.refineRadius);
+        }
         if (coverage(m) < o.minCoverage)
             break;
         result.insert(f, m);
