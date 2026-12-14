@@ -276,8 +276,17 @@ ImportResult MediaPool::importFiles(const QStringList& paths, const QString& bin
 
 QString MediaPool::addItem(MediaItem item)
 {
+    if ((item.id.isEmpty() || indexOfItem(item.id) >= 0) && !item.isTimeline()
+        && !item.path.isEmpty()) {
+        // The same file comes back after it was deleted: take its old id, so the clips that
+        // still point at it are linked again.
+        const auto old = m_removedIds.constFind(item.path);
+        if (old != m_removedIds.cend() && indexOfItem(old.value()) < 0)
+            item.id = old.value();
+    }
     if (item.id.isEmpty() || indexOfItem(item.id) >= 0)
         item.id = newId();
+    m_removedIds.remove(item.path);
     if (item.name.isEmpty())
         item.name = QFileInfo(item.path).fileName();
     if (!item.binId.isEmpty() && !bin(item.binId))
@@ -303,6 +312,8 @@ bool MediaPool::removeItem(const QString& id)
     if (i < 0)
         return false;
     m_offline.remove(id);
+    if (!m_state.items[i].isTimeline() && !m_state.items[i].path.isEmpty())
+        m_removedIds.insert(m_state.items[i].path, id);
     m_state.items.remove(i);
     invalidateIndex();
     emit itemRemoved(id);
