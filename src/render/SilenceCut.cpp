@@ -208,6 +208,7 @@ Levels analyse(const audionorm::Source& source, const std::atomic<bool>* cancel,
         if (progress)
             progress(double(b + n) / double(std::max<int64_t>(1, blocks)));
     }
+    out.originUs = source.startUs;
     out.valid = true;
     return out;
 }
@@ -399,6 +400,23 @@ Plan planClip(
         plan.skipReason = QStringLiteral("no mix");
         return plan;
     }
+    if (clip->kind == ClipKind::Media && !levels.timelineTime && levels.originUs >= 0) {
+        // The levels may cover more than the clip shows now (it was cut or retimed after the
+        // analysis): plan from the part it shows, as a fresh analysis would.
+        const auto [lo, hi] = sourceRangeUs(data, *clip);
+        const double perBlockUs = kBlockSec * 1e6;
+        const auto total = int64_t(levels.db.size());
+        const int64_t first = std::clamp<int64_t>(
+            int64_t(std::llround(double(lo - levels.originUs) / perBlockUs)), 0, total);
+        const int64_t count
+            = std::clamp<int64_t>(int64_t(std::ceil(double(hi - lo) / perBlockUs)), 0, total - first);
+        if (first > 0 || count < total) {
+            Levels part = levels;
+            part.originUs = lo;
+            part.db.assign(levels.db.begin() + first, levels.db.begin() + first + count);
+            return planClip(data, clipId, part, params);
+        }
+    }
     const double frameSec = 1.0 / data.fps.toDouble();
     const bool retimed = clip->kind == ClipKind::Media && !levels.timelineTime
         && retime::isRetimed(*clip);
@@ -410,7 +428,8 @@ Plan planClip(
         perFrame.timelineTime = true;
         perFrame.blockSec = frameSec;
         perFrame.db.reserve(size_t(clip->duration));
-        const double baseUs = double(sourceRangeUs(data, *clip).first);
+        const double baseUs = levels.originUs >= 0 ? double(levels.originUs)
+                                              : double(sourceRangeUs(data, *clip).first);
         const int64_t blocks = int64_t(levels.db.size());
         int64_t previousUs = clip->sourceTimeUsAt(clip->start, data.fps);
         for (int64_t f = clip->start; f < clip->end(); ++f) {
@@ -445,7 +464,8 @@ Plan planClip(
     // (several frames' worth when sped up, backwards when reversed); it is cut when all of that
     // lies inside one silence. At speed 1 this is the frames inside the silence.
     constexpr double kEps = 3e-6;
-    const double baseUs = double(sourceRangeUs(data, *clip).first);
+    const double baseUs = levels.originUs >= 0 ? double(levels.originUs)
+                                              : double(sourceRangeUs(data, *clip).first);
     int64_t runStart = -1;
     const auto flush = [&](int64_t endFrame) {
         if (runStart >= 0 && endFrame > runStart)

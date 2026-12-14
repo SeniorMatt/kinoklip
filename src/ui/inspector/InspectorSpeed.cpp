@@ -8,6 +8,7 @@
 #include "core/MediaPool.h"
 #include "core/ParamKeys.h"
 #include "core/Project.h"
+#include "core/Retime.h"
 #include "core/RetimeOps.h"
 #include "core/Timeline.h"
 #include "ui/common/AppContext.h"
@@ -162,6 +163,41 @@ void InspectorPanel::buildSpeedSections(const ClipData& c)
     auto* pitch = new QCheckBox(tr("Pitch Correction"));
     pitch->setObjectName(QStringLiteral("SpeedPitch"));
     speed->addWidgetRow(QString(), pitch);
+    // Loop: past the end of the media the clip starts again (issue 91). Not for stills.
+    auto* loop = new QCheckBox(tr("Loop"));
+    loop->setObjectName(QStringLiteral("ClipLoop"));
+    loop->setToolTip(
+        tr("Repeat the clip's media when it is longer than the media, so it can be extended."));
+    loop->setEnabled(c.kind == ClipKind::Media && c.sourceDurationUs > 0);
+    speed->addWidgetRow(QString(), loop);
+    connect(loop, &QCheckBox::clicked, this, [this, clipId](bool on) {
+        Project* project = m_ctx.project;
+        project->beginEdit(tr("Loop Clip"));
+        project->markEditKeepsPlaying();
+        TimelineData& data = project->timeline()->mutableData();
+        QVector<quint64> ids {clipId};
+        ids += editPeers(clipId);
+        bool any = false;
+        for (const quint64 id : std::as_const(ids)) {
+            ClipData* target = editops::clipById(data, id);
+            if (!target || target->kind != ClipKind::Media || target->sourceDurationUs <= 0
+                || target->loop == on)
+                continue;
+            target->loop = on;
+            any = true;
+            if (!on && !retime::isRetimed(*target) && target->speed > 0) {
+                // Without the loop the clip cannot show more than the media holds.
+                const double perFrame = retime::frameUs(data.fps) * target->speed;
+                const auto available = int64_t(
+                    std::floor(double(target->sourceDurationUs - target->sourceInUs) / perFrame + 1e-6));
+                target->duration = std::clamp<int64_t>(available, 1, target->duration);
+            }
+        }
+        if (any)
+            project->endEdit();
+        else
+            project->cancelEdit();
+    });
 
     connect(ripple, &QCheckBox::toggled, this, [this](bool on) { m_speedRipple = on; });
     connect(direction, &QComboBox::activated, this, [this, clipId](int index) {
@@ -209,7 +245,7 @@ void InspectorPanel::buildSpeedSections(const ClipData& c)
         else
             project->cancelEdit();
     });
-    speed->setHeaderRefresh([direction, freeze, percent, perSecond, duration, pitch, sourceFps,
+    speed->setHeaderRefresh([direction, freeze, percent, perSecond, duration, pitch, loop, sourceFps,
                                 fps](const ClipData& cd) {
         const rops::SpeedState s = rops::speedState(cd);
         if (direction->currentIndex() != (s.reverse ? 1 : 0)) {
@@ -229,6 +265,8 @@ void InspectorPanel::buildSpeedSections(const ClipData& c)
             w->setEnabled(!s.freeze);
         if (pitch->isChecked() != cd.pitchCorrection)
             pitch->setChecked(cd.pitchCorrection);
+        if (loop->isChecked() != cd.loop)
+            loop->setChecked(cd.loop);
     });
 
     // ---- Stabilization (between Speed Change and Retime and Scaling, like Resolve) ----

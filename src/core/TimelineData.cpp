@@ -20,7 +20,12 @@ int64_t ClipData::framesToSourceUs(int64_t frames, Rational fps) const
 
 int64_t ClipData::sourceTimeUsAt(int64_t frame, Rational fps) const
 {
-    return retime::sourceTimeUs(*this, double(frame - start), fps);
+    const int64_t us = retime::sourceTimeUs(*this, double(frame - start), fps);
+    if (loop && sourceDurationUs > 0) {
+        const int64_t wrapped = us % sourceDurationUs;
+        return wrapped < 0 ? wrapped + sourceDurationUs : wrapped;
+    }
+    return us;
 }
 
 const TimelineData* NestedTimelines::findClip(const ClipData& clip) const

@@ -211,7 +211,9 @@ QList<QByteArray> RippleDeleteSilenceDialog::signatures() const
         if (c && c->kind == ClipKind::Media) {
             const MediaItem* item = m_project->mediaPool()->item(c->mediaId);
             const audionorm::Source s = silencecut::sourceOf(d, item ? item->path : QString(), *c);
-            sig = QStringLiteral("%1|%2|%3|%4|").arg(s.path).arg(s.startUs).arg(s.endUs).arg(s.audioStream).toUtf8()
+            // The shown range is not part of it: a clip cut, moved or retimed within the
+            // analysed audio keeps its levels (analysedRangeCovers()).
+            sig = QStringLiteral("%1|%2|").arg(s.path).arg(s.audioStream).toUtf8()
                 + QJsonDocument(serialization::attributesToJson(s.attributes)).toJson(QJsonDocument::Compact);
         } else if (c && c->kind == ClipKind::Nested) {
             if (!snapshot) {
@@ -223,6 +225,32 @@ QList<QByteArray> RippleDeleteSilenceDialog::signatures() const
         out.append(sig);
     }
     return out;
+}
+
+std::vector<std::pair<int64_t, int64_t>> RippleDeleteSilenceDialog::shownRanges() const
+{
+    const TimelineData& d = m_project->timeline()->data();
+    std::vector<std::pair<int64_t, int64_t>> out;
+    for (const quint64 id : std::as_const(m_clips)) {
+        const ClipData* c = ops::clipById(d, id);
+        if (c && c->kind == ClipKind::Media) {
+            const audionorm::Source s = silencecut::sourceOf(d, QString(), *c);
+            out.emplace_back(s.startUs, s.endUs);
+        } else {
+            out.emplace_back(0, 0); // compound clips: the signature covers everything
+        }
+    }
+    return out;
+}
+
+bool RippleDeleteSilenceDialog::analysedRangeCovers() const
+{
+    const auto now = shownRanges();
+    for (size_t i = 0; i < now.size() && i < m_ranges.size(); ++i) {
+        if (now[i].first < m_ranges[i].first || now[i].second > m_ranges[i].second)
+            return false;
+    }
+    return now.size() == m_ranges.size();
 }
 
 void RippleDeleteSilenceDialog::startAnalysis()
@@ -251,6 +279,7 @@ void RippleDeleteSilenceDialog::startAnalysis()
         media = makeMediaPathMap(m_project->mediaPool()->state());
     }
     m_signatures = signatures();
+    m_ranges = shownRanges();
     ++m_runs;
     const QVector<quint64> clips = m_clips;
     m_plans.clear();
@@ -281,7 +310,7 @@ void RippleDeleteSilenceDialog::timelineChanged()
 {
     if (m_applied)
         return;
-    if (signatures() == m_signatures) {
+    if (signatures() == m_signatures && analysedRangeCovers()) {
         if (!m_future.isValid())
             refresh(); // only positions changed: plan again, the levels still hold
         return;

@@ -195,6 +195,10 @@ struct ClipData
     /// Audio of a clip that is not at 100 % keeps its pitch (time stretch) instead of being
     /// resampled (pitch follows the speed).
     bool pitchCorrection = true;
+    /// Media clips (not stills): past the end of the media the clip starts again from the first
+    /// frame, so it can be trimmed longer than the media (GIFs, short loops). The shown source
+    /// time and the audio read it modulo sourceDurationUs.
+    bool loop = false;
     bool enabled = true;
     /// Audio clips of media with several audio tracks: the track (0-based among the file's
     /// audio streams) this clip plays. -1 = the file's primary stream (single-stream files and

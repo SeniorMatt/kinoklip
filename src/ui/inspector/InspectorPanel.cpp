@@ -801,6 +801,17 @@ InspectorPanel::Structure InspectorPanel::computeStructure(quint64 clipId) const
                 s.audioEffectIds.append(fx.id);
         }
     }
+    // The Transition tab also shows the linked partner: the audio clip of a video clip and the
+    // video clip of an audio clip, as two sections (#79).
+    const quint64 partner
+        = s.transitionClipId != clipId ? clipId : (s.audioClipId != clipId ? s.audioClipId : 0);
+    if (partner != 0 && partner != s.transitionClipId) {
+        if (const ClipData* pc = editops::clipById(data, partner)) {
+            s.partnerClipId = partner;
+            s.partnerIn = pc->transitionIn ? pc->transitionIn->type : QString();
+            s.partnerOut = pc->transitionOut ? pc->transitionOut->type : QString();
+        }
+    }
     return s;
 }
 
@@ -1166,8 +1177,20 @@ void InspectorPanel::rebuild()
         if (c->kind == ClipKind::Subtitle)
             addPlaceholder(TransitionTab, tr("Subtitle clips have no transitions."));
         else if (const ClipData* tc = clip(m_structure.transitionClipId ? m_structure.transitionClipId
-                                                                         : m_clipId))
-            buildTransitionTab(*tc, tc == c ? m_clipId : m_structure.transitionClipId);
+                                                                         : m_clipId)) {
+            const quint64 mainId = tc == c ? m_clipId : m_structure.transitionClipId;
+            const ClipData* pc = clip(m_structure.partnerClipId);
+            if (!pc) {
+                buildTransitionTab(*tc, mainId);
+            } else {
+                // Video Transition section first, then Audio Transition.
+                const bool mainIsVideo = trackTypeOfClip(mainId) == TrackType::Video;
+                buildTransitionTab(mainIsVideo ? *tc : *pc, mainIsVideo ? mainId : m_structure.partnerClipId,
+                    tr("Video Transition"));
+                buildTransitionTab(mainIsVideo ? *pc : *tc, mainIsVideo ? m_structure.partnerClipId : mainId,
+                    tr("Audio Transition"));
+            }
+        }
     }
     for (int tab = 0; tab < kTabCount; ++tab)
         tabLayout(Tab(tab))->addStretch(1);
@@ -1568,9 +1591,18 @@ TrackType InspectorPanel::trackTypeOfClip(quint64 clipId) const
     return loc ? loc->track.type : TrackType::Video;
 }
 
-void InspectorPanel::buildTransitionTab(const ClipData& c, quint64 clipId)
+void InspectorPanel::buildTransitionTab(const ClipData& c, quint64 clipId, const QString& section)
 {
-    if (!c.transitionIn && !c.transitionOut) {
+    if (!section.isEmpty()) {
+        auto* heading = new QLabel(section);
+        heading->setObjectName(QStringLiteral("TransitionSection"));
+        QFont f = heading->font();
+        f.setBold(true);
+        heading->setFont(f);
+        heading->setContentsMargins(8, 6, 8, 2);
+        tabLayout(TransitionTab)->addWidget(heading);
+    }
+    if (!c.transitionIn && !c.transitionOut && section.isEmpty()) {
         addPlaceholder(TransitionTab,
             tr("No transitions on this clip.\nDrag one from the Effects library onto the "
                "clip, or add one here."));
@@ -1612,8 +1644,9 @@ void InspectorPanel::addTransitionGroup(const ClipData& c, quint64 clipId, bool 
     const EffectRegistry& registry = EffectRegistry::instance();
     const TransitionData& t = atHead ? *c.transitionIn : *c.transitionOut;
     const ParamScope scope = atHead ? ParamScope::TransitionIn : ParamScope::TransitionOut;
+    const bool audioClip = trackTypeOfClip(clipId) == TrackType::Audio;
     ParamGroupBox* group = addGroup(TransitionTab,
-        atHead ? QStringLiteral("transition.in") : QStringLiteral("transition.out"),
+        QStringLiteral("transition.%1%2").arg(audioClip ? "audio." : "", atHead ? "in" : "out"),
         atHead ? tr("Transition In") : tr("Transition Out"), clipId);
     m_groupMeta.last().scope = scope;
     m_groupMeta.last().descriptorId = QStringLiteral("transition");

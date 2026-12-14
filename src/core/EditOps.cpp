@@ -337,7 +337,7 @@ int64_t maxHeadExtension(const ClipData& clip, Rational fps)
 
 int64_t maxTailExtension(const ClipData& clip, Rational fps)
 {
-    if (!isBounded(clip))
+    if (!isBounded(clip) || clip.loop) // a looping clip repeats the media: no end
         return kUnbounded;
     if (!isPlainForward(clip))
         return retime::validRun(clip, clip.duration, +1, fps, kUnbounded);

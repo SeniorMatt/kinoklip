@@ -355,7 +355,7 @@ bool resetClip(TimelineData& data, quint64 clipId)
                 = std::max<int64_t>(0, retime::shownSourceRange(clip, 0, clip.duration, fps).minUs);
         clip.retime.values.remove(keys::RetimeFrame);
         clip.speed = 1.0;
-        if (clip.sourceDurationUs > 0 && fps.isValid()) {
+        if (clip.sourceDurationUs > 0 && fps.isValid() && !clip.loop) {
             const int64_t available = int64_t(
                 std::floor(double(clip.sourceDurationUs - clip.sourceInUs) / retime::frameUs(fps)));
             newDuration = std::clamp<int64_t>(available, 1, newDuration);
@@ -502,7 +502,7 @@ bool changeClipSpeed(TimelineData& data, quint64 clipId, const SpeedChange& chan
             int64_t frames = change.ripple ? std::max<int64_t>(1, std::llround(span / magnitude))
                                            : clip.duration;
             const int64_t low = std::max<int64_t>(0, shown.minUs);
-            if (clip.sourceDurationUs > 0 && fu > 0
+            if (clip.sourceDurationUs > 0 && fu > 0 && !clip.loop
                 && (clip.kind == ClipKind::Media || clip.kind == ClipKind::Nested)) {
                 const auto available = int64_t(
                     std::floor(double(clip.sourceDurationUs - low) / (fu * magnitude) + 1e-6));

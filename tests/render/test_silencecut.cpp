@@ -771,13 +771,13 @@ private slots:
         r.f.project.endEdit();
         QTRY_COMPARE(dialog.plans()[0].cuts, (Cuts {{38, 70}, {100, 107}}));
         QCOMPARE(dialog.analysisRuns(), runs);
-        // The clip is trimmed: what was analysed changed, so the audio is analysed again.
+        // The clip is trimmed: it shows only audio that was analysed, so the levels are cut
+        // down to it and no new analysis runs (#50).
         r.f.project.beginEdit(QStringLiteral("trim"));
         r.f.data().audioTracks[0].clips[0].duration = 60;
         r.f.project.endEdit();
-        QTRY_COMPARE(dialog.analysisRuns(), runs + 1);
-        dialog.waitForAnalysis();
-        QCOMPARE(dialog.plans()[0].cuts, (Cuts {{38, 70}}));
+        QTRY_COMPARE(dialog.plans()[0].cuts, (Cuts {{38, 70}}));
+        QCOMPARE(dialog.analysisRuns(), runs);
         // An edit followed at once by the button does not use the old cuts.
         r.f.project.beginEdit(QStringLiteral("trim"));
         r.f.data().audioTracks[0].clips[0].duration = 40;

@@ -636,8 +636,8 @@ private slots:
 
     void spec277_audioTransitionShowsOnTransitionTab()
     {
-        // #79: the audio part of a linked pair has its own transition; selecting it shows the
-        // audio transition, even when the video clip holds a transition at the same cut.
+        // #79: the audio part of a linked pair has its own transition; the Transition tab shows
+        // a Video Transition and an Audio Transition section, whichever part is selected.
         PanelFixture f;
         const quint64 v = f.addClip(kV1, 0, 100);
         const quint64 a = f.addClip(kA1, 0, 100);
@@ -648,11 +648,26 @@ private slots:
         effectactions::applyTransition(
             f.project, a, QString::fromLatin1(audiotransitions::kCrossFade0dB), true);
         InspectorPanel panel(f.ctx);
+        const QString crossFade = QString::fromLatin1(audiotransitions::kCrossFade0dB);
+        // Selecting only the video clip shows both sections (video first).
+        f.selection.selectClip(v);
+        panel.tabs()->setCurrentIndex(InspectorPanel::TransitionTab);
+        auto types = panel.findChildren<QComboBox*>(QStringLiteral("TransitionType"));
+        QCOMPARE(types.size(), 2);
+        QCOMPARE(types[0]->currentData().toString(), QStringLiteral("wipe"));
+        QCOMPARE(types[1]->currentData().toString(), crossFade);
+        // ... and so does selecting only the audio clip.
+        f.selection.selectClip(a);
+        panel.tabs()->setCurrentIndex(InspectorPanel::TransitionTab);
+        QCOMPARE(panel.findChildren<QComboBox*>(QStringLiteral("TransitionType")).size(), 2);
+        QCOMPARE(panel.findChildren<QLabel*>(QStringLiteral("TransitionSection")).size(), 2);
+
         f.selection.selectTransition({a, true});
         QCOMPARE(panel.tabs()->currentIndex(), int(InspectorPanel::TransitionTab));
-        auto* type = panel.findChild<QComboBox*>(QStringLiteral("TransitionType"));
-        QVERIFY(type);
-        QCOMPARE(type->currentData().toString(), QString::fromLatin1(audiotransitions::kCrossFade0dB));
+        types = panel.findChildren<QComboBox*>(QStringLiteral("TransitionType"));
+        QCOMPARE(types.size(), 2);
+        auto* type = types[1];
+        QCOMPARE(type->currentData().toString(), crossFade);
         panel.resize(420, 700);
         saveScreenshot(panel, QStringLiteral("inspector_audio_transition"));
         // The header names the audio clip, not "Video clip".
@@ -662,18 +677,39 @@ private slots:
         QVERIFY(type->findData(QString::fromLatin1(audiotransitions::kSCurve)) >= 0);
         QVERIFY(type->findData(QStringLiteral("wipe")) < 0);
         // The duration edits the audio clip's transition, not the video one.
-        auto* duration = panel.findChild<ValueField*>(QStringLiteral("value:@duration"));
-        QVERIFY(duration);
+        auto durations = panel.findChildren<ValueField*>(QStringLiteral("value:@duration"));
+        QCOMPARE(durations.size(), 2);
+        auto* duration = durations[1];
         const int64_t videoLength = f.clip(v)->transitionIn->duration;
         drag(duration, 10, {12, 14, 20, 30, 40});
         QVERIFY(f.clip(a)->transitionIn->duration != 25);
         QCOMPARE(f.clip(v)->transitionIn->duration, videoLength);
         // The video transition is still what its own selection shows.
         f.selection.selectTransition({v, true});
-        type = panel.findChild<QComboBox*>(QStringLiteral("TransitionType"));
-        QVERIFY(type);
-        QCOMPARE(type->currentData().toString(), QStringLiteral("wipe"));
+        types = panel.findChildren<QComboBox*>(QStringLiteral("TransitionType"));
+        QCOMPARE(types.size(), 2);
+        QCOMPARE(types[0]->currentData().toString(), QStringLiteral("wipe"));
         QCOMPARE(info->text(), QStringLiteral("Video clip"));
+    }
+
+    void loopCheckboxLoopsTheClipAndUndoes()
+    {
+        // #91: the Video tab's Loop checkbox sets ClipData::loop, one undo step.
+        PanelFixture f;
+        const quint64 v = f.addClip(kV1, 0, 50);
+        f.project.beginEdit(QStringLiteral("media length"));
+        f.project.timeline()->mutableData().videoTracks[0].clips[0].sourceDurationUs = 4'000'000;
+        f.project.endEdit();
+        InspectorPanel panel(f.ctx);
+        f.selection.selectClip(v);
+        auto* loop = panel.findChild<QCheckBox*>(QStringLiteral("ClipLoop"));
+        QVERIFY(loop);
+        QVERIFY(loop->isEnabled());
+        QVERIFY(!f.clip(v)->loop);
+        loop->click();
+        QVERIFY(f.clip(v)->loop);
+        f.project.undoStack()->undo();
+        QVERIFY(!f.clip(v)->loop);
     }
 
     void spec13_10_selectedTransitionShowsTransitionTab()
