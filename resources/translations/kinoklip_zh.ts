@@ -3935,11 +3935,11 @@ The program was probably closed by the system because the computer ran out of me
     </message>
     <message>
         <source>Download the two MobileSAM files Magic Mask needs. They are only downloaded when you ask.</source>
-        <translation>下载 Magic Mask 所需的两个 MobileSAM 文件。只有在你要求时才会下载。</translation>
+        <translation>下载 Magic Mask 所需的两个 MobileSAM 文件。只有你确认后才会下载。</translation>
     </message>
     <message>
         <source>Outlines a person or object that you click on and follows it through the clip, with a model that runs on this computer (two files).</source>
-        <translation>勾勒出你点击的人物或物体，并用在此计算机上运行的模型在整个片段中跟随它（两个文件）。</translation>
+        <translation>勾勒出你点击的人物或物体，并用在本机运行的模型在整个片段中跟踪它（两个文件）。</translation>
     </message>
     <message>
         <source>Remove Magic Mask Models</source>
@@ -11591,23 +11591,23 @@ Thank you for watching</source>
     </message>
     <message>
         <source>Soft Clip</source>
-        <translation>软裁切</translation>
+        <translation>软切</translation>
     </message>
     <message>
         <source>Low</source>
-        <translation>下限</translation>
+        <translation>低</translation>
     </message>
     <message>
         <source>L.Soft</source>
-        <translation>下软</translation>
+        <translation>低软切</translation>
     </message>
     <message>
         <source>High</source>
-        <translation>上限</translation>
+        <translation>高</translation>
     </message>
     <message>
         <source>H.Soft</source>
-        <translation>上软</translation>
+        <translation>高软切</translation>
     </message>
     <message>
         <source>Curve Pick</source>
@@ -11619,7 +11619,7 @@ Thank you for watching</source>
     </message>
     <message>
         <source>Reset Soft Clip</source>
-        <translation>重置软裁切</translation>
+        <translation>重置软切</translation>
     </message>
 </context>
 <context>
@@ -23887,11 +23887,11 @@ You can also double-click the header, or drag the header out of the panel.</sour
     </message>
     <message>
         <source>Change the project frame rate to %1 fps and the resolution to %2 to match them? Once a timeline has clips, its frame rate cannot change.</source>
-        <translation>将项目帧率更改为 %1 fps、分辨率更改为 %2 以匹配？时间线包含素材片段后，其帧率将无法更改。</translation>
+        <translation>要将项目帧率更改为 %1 fps、分辨率更改为 %2 来匹配吗？时间线一旦有片段，帧率就无法更改。</translation>
     </message>
     <message>
         <source>Change the project resolution to %1 to match them?</source>
-        <translation>将项目分辨率更改为 %1 以匹配？</translation>
+        <translation>要将项目分辨率更改为 %1 来匹配吗？</translation>
     </message>
 </context>
 <context>
@@ -30415,7 +30415,7 @@ Import files with %1 or drop them here.</source>
     </message>
     <message>
         <source>Cleans up the alpha of a picture: blur, grow or shrink, thresholds, restore fringe, garbage and solid mattes; Combine sets the alpha from a channel of the Foreground picture (a separate matte video)</source>
-        <translation>清理图像的 Alpha：模糊、扩张或收缩、阈值、恢复边缘、垃圾遮罩和实体遮罩；Combine 用前景图像（单独的遮罩视频）的某个通道设置 Alpha</translation>
+        <translation>清理图像的 Alpha：模糊、扩张或收缩、阈值、恢复边缘、垃圾遮罩和实体遮罩；合并会用前景图像（单独的遮罩视频）的某个通道设置 Alpha</translation>
     </message>
     <message>
         <source>Which channel of the Foreground picture becomes (or changes) the alpha of Input</source>
@@ -42224,7 +42224,7 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     </message>
     <message>
         <source>The format has %1 value(s) but %2 are given</source>
-        <translation>格式需要 %1 个值，但给出了 %2 个</translation>
+        <translation>格式包含 %1 个值，但提供了 %2 个</translation>
     </message>
     <message>
         <source>The formula is too long</source>
