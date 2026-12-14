@@ -635,6 +635,8 @@ QJsonObject clipToJson(const ClipData& clip)
         r[QLatin1String("pitchCorrection")] = clip.pitchCorrection;
         o[QLatin1String("retime")] = r;
     }
+    if (clip.loop)
+        o[QLatin1String("loop")] = true;
     o[QLatin1String("enabled")] = clip.enabled;
     if (clip.linkGroup != 0)
         o[QLatin1String("linkGroup")] = qint64(clip.linkGroup);
@@ -769,6 +771,7 @@ ClipData clipFromJson(const QJsonObject& o)
         c.speed = o.value(QLatin1String("speed")).toDouble(1.0);
         c.pitchCorrection = c.speed == 1.0;
     }
+    c.loop = o.value(QLatin1String("loop")).toBool(false);
     c.enabled = o.value(QLatin1String("enabled")).toBool(true);
     c.linkGroup = quint64(o.value(QLatin1String("linkGroup")).toInteger());
     c.audioStream = o.value(QLatin1String("audioStream")).toInt(-1);

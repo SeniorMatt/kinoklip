@@ -152,7 +152,7 @@ int64_t clampedSourceTimeUs(const ClipData& clip, int64_t frame, Rational fps)
 
 bool transitionSideHasMedia(const ClipData& clip, int64_t frame, Rational fps)
 {
-    if (clip.kind != ClipKind::Media || clip.sourceDurationUs <= 0)
+    if (clip.kind != ClipKind::Media || clip.sourceDurationUs <= 0 || clip.loop)
         return true;
     const int64_t t = clip.sourceTimeUsAt(frame, fps);
     return t >= 0 && t < clip.sourceDurationUs;

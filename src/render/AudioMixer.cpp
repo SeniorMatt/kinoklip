@@ -78,6 +78,7 @@ struct AudioMixer::Decoder
     const TimelineData* nestedTimeline = nullptr;
     QString path;
     int audioStream = -1; ///< the clip's audio track the decoder was opened on
+    int64_t loopSamples = 0; ///< looping clip: the media's length in samples, else 0
     qint64 lastUsedMs = 0;
     qint64 failedAtMs = -1;
     /// Retimed clips: recently read source samples and the time stretch state, valid for the
@@ -190,6 +191,14 @@ AudioMixer::Decoder* AudioMixer::decoderFor(const ClipData& clip, const NestedTi
         slot = std::make_unique<Decoder>();
     Decoder& d = *slot;
     d.lastUsedMs = now;
+    const int64_t loopSamples = clip.loop && clip.sourceDurationUs > 0
+        ? std::max<int64_t>(1, std::llround(double(clip.sourceDurationUs) * kSampleRate / 1e6))
+        : 0;
+    if (d.loopSamples != loopSamples) { // cached samples were read the other way
+        d.loopSamples = loopSamples;
+        d.cache.clear();
+        d.revCache.clear();
+    }
     if (d.path != path || d.audioStream != clip.audioStream) { // new clip, relinked, or other track
         d.decoder.reset();
         d.cache.clear();
@@ -272,6 +281,20 @@ void AudioMixer::readSource(
         if (n > 0 && d.nestedTimeline->fps.isValid())
             d.nested->mixTimeline(*d.nestedTimeline, nested, from, n, out);
         d.nested->collectIdle();
+        return;
+    }
+    if (d.loopSamples > 0) {
+        // A looping clip: the media repeats, so read it modulo its length.
+        while (count > 0) {
+            int64_t at = first % d.loopSamples;
+            if (at < 0)
+                at += d.loopSamples;
+            const int n = int(std::min<int64_t>(count, d.loopSamples - at));
+            d.decoder->read(at, out, n);
+            first += n;
+            out += size_t(n) * kChannels;
+            count -= n;
+        }
         return;
     }
     d.decoder->read(first, out, count);

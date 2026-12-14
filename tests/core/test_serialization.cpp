@@ -127,6 +127,15 @@ private slots:
             QCOMPARE(serialization::clipFromJson(serialization::clipToJson(c)), c);
     }
 
+    void loopFlagRoundTrip()
+    {
+        ClipData c = richTimeline().videoTracks[0].clips[0];
+        QVERIFY(!c.loop);
+        QVERIFY(!serialization::clipToJson(c).contains(QLatin1String("loop")));
+        c.loop = true;
+        QVERIFY(serialization::clipFromJson(serialization::clipToJson(c)).loop);
+    }
+
     void variantRoundTrip()
     {
         const QVariantList values {true, 42, 2.5, QStringLiteral("text"), QColor(1, 2, 3, 4)};

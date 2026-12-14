@@ -375,6 +375,28 @@ private slots:
         QCOMPARE(ops::maxTailExtension(*ops::clipById(d, a), d.fps), 0);
     }
 
+    void loopClipTrimsPastTheMediaAndRepeatsIt()
+    {
+        // #91: a looping clip can be trimmed beyond the media and shows the media again.
+        TimelineData d = timeline();
+        ClipData c = mediaClip(0, 10, 85, 100);
+        c.loop = true;
+        const quint64 a = ops::overwriteClip(d, kV1, c);
+        QCOMPARE(ops::trimTail(d, a, 50, false), 50);
+        const ClipData* clip = ops::clipById(d, a);
+        QCOMPARE(clip->duration, 60);
+        // The media has 15 frames left after the in point: frame 15 of the clip is the media's
+        // first frame again (within a frame of 0).
+        QVERIFY(clip->sourceTimeUsAt(clip->start + 15, d.fps) < 100'000);
+        QVERIFY(clip->sourceTimeUsAt(clip->start + 59, d.fps) < clip->sourceDurationUs);
+        QVERIFY(clip->sourceTimeUsAt(clip->start + 15, d.fps) < clip->sourceInUs);
+        // Off again: back to the media's length.
+        ClipData plain = *clip;
+        plain.loop = false;
+        QCOMPARE(ops::maxTailExtension(plain, d.fps), 0);
+        QVERIFY(ops::maxTailExtension(*clip, d.fps) > 1'000'000);
+    }
+
     void trimTailRipple()
     {
         TimelineData d = timeline();

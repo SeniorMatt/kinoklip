@@ -50,7 +50,8 @@ inline bool applyClipSpeed(
         return false;
     int64_t frames
         = std::max<int64_t>(1, int64_t(std::llround(double(c->duration) * c->speed / speed)));
-    if ((c->kind == ClipKind::Media || c->kind == ClipKind::Nested) && c->sourceDurationUs > 0) {
+    if ((c->kind == ClipKind::Media || c->kind == ClipKind::Nested) && c->sourceDurationUs > 0
+        && !c->loop) {
         const double usPerFrame = 1e6 * data.fps.den / data.fps.num * speed;
         const auto available = int64_t(double(c->sourceDurationUs - c->sourceInUs) / usPerFrame);
         frames = std::clamp<int64_t>(available, 1, frames);
