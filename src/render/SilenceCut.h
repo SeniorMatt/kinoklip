@@ -59,6 +59,10 @@ struct Levels
     /// them, block 0 = the clip's first frame); false: they follow the media's source time.
     bool timelineTime = false;
     double blockSec = kBlockSec; ///< seconds per entry of db
+    /// Source time (microseconds) of block 0 when the blocks follow the media's source time
+    /// (analyse()); -1: the start of the clip's own source range. With it a plan stays right
+    /// when the clip is cut, moved or retimed afterwards, as long as it shows analysed audio.
+    int64_t originUs = -1;
     QString error;
     std::vector<float> db;
 };

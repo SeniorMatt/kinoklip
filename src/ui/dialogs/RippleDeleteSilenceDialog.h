@@ -15,6 +15,7 @@
 
 #include <atomic>
 #include <memory>
+#include <utility>
 #include <vector>
 
 class QCheckBox;
@@ -83,6 +84,10 @@ private:
     void timelineChanged();
     /// What the analysis of every clip depends on (see silencecut::mixSignature()).
     [[nodiscard]] QList<QByteArray> signatures() const;
+    /// The source range every clip shows now (microseconds; 0, 0 for a compound clip).
+    [[nodiscard]] std::vector<std::pair<int64_t, int64_t>> shownRanges() const;
+    /// True when every clip still shows only audio that the running / finished analysis covers.
+    [[nodiscard]] bool analysedRangeCovers() const;
     void pollProgress();
     void finishAnalysis();
     void refresh();
@@ -101,6 +106,7 @@ private:
     QCheckBox* m_sourceSpeed = nullptr; ///< Use normal clip speed as basis
     QTimer* m_changeTimer = nullptr; ///< debounces timeline changes
     QList<QByteArray> m_signatures; ///< signatures() of the running / finished analysis
+    std::vector<std::pair<int64_t, int64_t>> m_ranges; ///< shownRanges() when it started
     bool m_applied = false;
     int m_runs = 0;
     silencecut::Highlight m_highlight;
