@@ -182,6 +182,9 @@ private:
         quint64 transitionClipId = 0; ///< the clip the Transition tab shows (clipId, or its audio part)
         QString transitionIn; ///< type, empty = none
         QString transitionOut;
+        quint64 partnerClipId = 0; ///< the linked video or audio clip whose transitions share the tab (#79)
+        QString partnerIn;
+        QString partnerOut;
         quint64 subtitleTrackId = 0; ///< Subtitle clips: TrackData::id of their track
         bool ownStyle = false; ///< Subtitle clips: subtitles::OwnStyle
 
@@ -243,7 +246,7 @@ private:
     /// @p heading titles it when a linked pair shows two stacks.
     void buildEffectSection(
         const ClipData& clip, quint64 clipId, EffectCategory category, const QString& heading);
-    void buildTransitionTab(const ClipData& clip, quint64 clipId);
+    void buildTransitionTab(const ClipData& clip, quint64 clipId, const QString& section = {});
     /// Type of the track holding clip @p clipId (Video if it is not found).
     [[nodiscard]] TrackType trackTypeOfClip(quint64 clipId) const;
     void addTransitionGroup(const ClipData& clip, quint64 clipId, bool atHead);
