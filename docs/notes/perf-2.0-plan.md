@@ -1,0 +1,33 @@
+# Perf push for 2.0.0 (owner 2026-12-14): budget at most 10 % of a weekly limit, less is better
+
+- No subagent fan-out, no critique agents. Manager works alone; `oc` (free) for mechanical edits, `ask` for log/profile triage.
+- Effort medium (high only for one hard profiling step). Short turns, trimmed output.
+- Tools already here: `kinoklip --render proj out --preset id`, `--render-frame`, `build/test_playbackperf`
+  (KK_PERF_MEDIA from scripts/make_perf_media.sh), tests/tools/kk_makeproject.cpp for test projects.
+1. Baseline (one script, 3 runs each, quiet PC): render H.264/HEVC/ProRes, playback fps+drops, reverse, 2x/0.5x speed,
+   text, one color node chain, one Fusion comp, audio FX. Floor = ffmpeg alone (decode/NVENC) on the same files.
+2. perf-profile the 3 biggest gaps vs floor; fix the top 3-5 hotspots total.
+3. One self-critique round: re-measure, check output frames identical, quick test suite + leak check. Fix, repeat once if needed.
+4. Release 2.0.0 with a per-area table: measured vs floor; "limit proven" only where within ~10 % of the floor.
+Areas not reached inside the budget are listed as "not measured", never claimed.
+
+## Intel iGPU too (owner, 2026-12-14)
+Every measurement and fix also runs on the Intel UHD iGPU (native Mesa iris via DRI_PRIME=pci-0000_00_02_0),
+because the owner's ThinkPad T14 Gen 2 has an Intel iGPU. A fix that helps NVIDIA but slows Intel is not taken.
+Script: scripts/bench_perf.sh nv|intel [runs].
+
+## Paused 2026-12-15 (owner: "stop the performance thing for now")
+Where it stands, so a later session can pick it up:
+- Bench: scripts/bench_perf.sh nv|intel; projects from scripts/make_bench_projects.py (build-perf/bench, 10 s each),
+  plus fx_blur/fx_sharpen/fx_glow (one effect each). Build the kinoklip-hwenc-probe target too, or Auto falls back
+  to libx264 (that was a bench artifact, not a product bug). Per-frame stage averages: KINOKLIP_EXPORT_TRACE=1.
+- Run renders with QT_QPA_PLATFORM=wayland: offscreen has no EGL zero-copy and gives misleading numbers.
+- NVIDIA: all projects play at full fps; plain 1080p render 5.0 s (h264_nvenc), H.265 4.7 s (hevc_nvenc);
+  ffmpeg floor 2.6 s. ProRes already beats the prores_ks floor.
+- Intel (Wayland): plain 1080p render 8.8 s (h264_vaapi), floor 4.9 s. Bottleneck: GL "out" stage 10 ms/frame
+  (readback/YUV fence); decode 0.2, wait 0.3. Next idea: async PBO readback or VAAPI surface export from GL.
+- Intel offscreen: hw decode + download (8 ms) is slower than software decode; only matters without EGL.
+- Intel effects project drops frames in playback (41-44 fps of 60, ~30 ms/frame GPU). Ideas: Glow threshold +
+  downsample in one half-res pass; let gaussianBlur return the low-res result so combine passes skip the
+  full-res upsample. Measure fx_* first; keep NVIDIA unchanged.
+- Not started: reverse/color/fusion on Intel, hevc4k, critique rounds, 2.0.0 release.
