@@ -371,6 +371,16 @@ TimelineWidget::DropPlan TimelineWidget::planDrop(
             plan.previewFrom = c->end() - d;
         }
         plan.previewTo = plan.previewFrom + d;
+        // Over an existing transition only its type changes, so the preview outlines that
+        // transition's own span (same geometry as the painter), not the default length.
+        if (const auto& old = head ? c->transitionIn : c->transitionOut; old) {
+            if (head) {
+                plan.previewFrom = touching ? c->start - old->framesBeforeCut() : c->start;
+            } else {
+                plan.previewFrom = c->end() - old->duration;
+            }
+            plan.previewTo = plan.previewFrom + old->duration;
+        }
         plan.previewRow = m_layout.rowOf(loc->track);
         return plan;
     }
