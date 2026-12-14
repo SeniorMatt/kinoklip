@@ -44,6 +44,16 @@ private slots:
         QCOMPARE(changed.count(), 3);
     }
 
+    void reimportedFileKeepsItsOldId()
+    {
+        MediaPool pool;
+        const QString id = pool.addItem(item(QStringLiteral("/x/Beach.mp4")));
+        QVERIFY(pool.removeItem(id));
+        QCOMPARE(pool.addItem(item(QStringLiteral("/x/Beach.mp4"))), id);
+        // A different file gets a fresh id.
+        QVERIFY(pool.addItem(item(QStringLiteral("/x/Other.mp4"))) != id);
+    }
+
     void duplicateIdsAreReplaced()
     {
         MediaPool pool;

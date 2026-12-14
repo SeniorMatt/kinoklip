@@ -286,7 +286,17 @@ private:
                 }
                 if (tf.single && tf.single->kind == ClipKind::Adjustment) {
                     // Replace the footprint with the processed picture (see GlRenderer).
-                    drawClip(painter, *tf.single, 1.0, Blend::Erase);
+                    const int64_t adjLocal = tf.single->localFrame(frame);
+                    if (tf.single->enabled && movesPicture(*tf.single, adjLocal)) {
+                        // The tracks below move as one picture: outside it is empty (#93).
+                        painter.save();
+                        painter.setOpacity(clipOpacity(*tf.single, adjLocal));
+                        painter.setCompositionMode(QPainter::CompositionMode_DestinationOut);
+                        painter.fillRect(QRect(QPoint(0, 0), image.size()), Qt::white);
+                        painter.restore();
+                    } else {
+                        drawClip(painter, *tf.single, 1.0, Blend::Erase);
+                    }
                     drawClip(painter, *tf.single, 1.0, Blend::Add);
                 } else if (tf.single)
                     drawClip(painter, *tf.single, 1.0);

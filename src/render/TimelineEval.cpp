@@ -283,6 +283,15 @@ bool hasIdentityFootprint(const ClipData& clip, int64_t localFrame, bool dynamic
         clip.masks.cbegin(), clip.masks.cend(), [](const MaskData& m) { return m.isRenderable(); });
 }
 
+bool movesPicture(const ClipData& clip, int64_t localFrame)
+{
+    const ParamSet& p = clip.transform;
+    return p.value(keys::PosX, localFrame) != 0.0 || p.value(keys::PosY, localFrame) != 0.0
+        || p.value(keys::ZoomX, localFrame) != 1.0 || p.value(keys::ZoomY, localFrame) != 1.0
+        || p.value(keys::Rotation, localFrame) != 0.0 || p.staticValue(keys::FlipH).toBool()
+        || p.staticValue(keys::FlipV).toBool();
+}
+
 bool sameNestedTimelines(const NestedTimelines& a, const NestedTimelines& b)
 {
     // NestedTimelines::operator== is always true (derived data must not make timelines

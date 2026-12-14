@@ -232,6 +232,25 @@ private slots:
         QVERIFY2(off < 0.02, qPrintable(QString::number(off)));
     }
 
+    /// A shrunk adjustment clip shows the tracks below as one smaller picture; outside it the
+    /// original clips do not show again (issue #93).
+    void shrunkPictureLeavesOutsideEmpty_data() { backendRows(); }
+    void shrunkPictureLeavesOutsideEmpty()
+    {
+        Compositor* c = backend();
+        if (!c)
+            QSKIP("no OpenGL");
+        TimelineData tl = scene();
+        ClipData adj = adjustmentClip(tl, 0, 100);
+        adj.transform.setBase(keys::ZoomX, 0.5);
+        adj.transform.setBase(keys::ZoomY, 0.5);
+        addClip(tl, TrackType::Video, 2, adj);
+        const QImage img = c->renderImage(snap(tl), 5);
+        QCOMPARE(qAlpha(img.pixel(300, 170)), 0);
+        QCOMPARE(qAlpha(img.pixel(10, 10)), 0);
+        QVERIFY2(near(px(img, 190, 90), 200, 40, 30, 255, 3), describe(px(img, 190, 90)));
+    }
+
     /// Opacity mixes processed and unprocessed picture; a mask limits the effect.
     void opacityAndMask()
     {

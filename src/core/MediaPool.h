@@ -194,6 +194,7 @@ private:
 
     MediaPoolState m_state;
     quint64 m_revision = 0;
+    QHash<QString, QString> m_removedIds; ///< path -> id of deleted items (re-import relinks)
     QSet<QString> m_offline; ///< recheckOffline(): file items whose path is missing
     // id -> position in m_state.items, rebuilt lazily after structural changes: item() is
     // called per painted timeline clip and per media pool row, so it must not be a scan.
