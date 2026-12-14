@@ -1031,7 +1031,18 @@ void GlRenderer::drawTrack(
         if (tf.single->kind == ClipKind::Adjustment && fc.below) {
             // Inside its footprint the processed picture REPLACES the tracks below (mixed by
             // opacity), outside it they stay untouched: erase the footprint, then add.
-            drawClip(*tf.single, fc, accumulator, ClipBlend::Erase);
+            const int64_t local = tf.single->localFrame(fc.frame);
+            if (tf.single->enabled && movesPicture(*tf.single, local)) {
+                // The tracks below are one picture that gets moved / scaled: what lies outside
+                // it is empty, not the original clips again (issue #93).
+                const float a = float(clipOpacity(*tf.single, local));
+                const float c[4] = {a, a, a, a};
+                applyBlend(ClipBlend::Erase);
+                m_kit->fill(kFullscreenNdc, c);
+                applyBlend(ClipBlend::Over);
+            } else {
+                drawClip(*tf.single, fc, accumulator, ClipBlend::Erase);
+            }
             drawClip(*tf.single, fc, accumulator, ClipBlend::Add);
             return;
         }

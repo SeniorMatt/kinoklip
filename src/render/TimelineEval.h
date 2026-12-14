@@ -142,6 +142,11 @@ struct TrackFrame
 [[nodiscard]] bool hasIdentityFootprint(
     const ClipData& clip, int64_t localFrame, bool dynamicZoom = true);
 
+/// True if the transform of @p clip at @p localFrame moves, scales, rotates or flips the picture
+/// (crop, masks and opacity do not count). An adjustment clip like that shows the tracks below
+/// as ONE picture that is transformed, so what lies outside it is empty (Resolve, issue #93).
+[[nodiscard]] bool movesPicture(const ClipData& clip, int64_t localFrame);
+
 /// Largest |zoom| of @p clip at @p localFrame, Dynamic Zoom included (used to choose the
 /// layer resolution).
 [[nodiscard]] double maxZoom(const ClipData& clip, int64_t localFrame, bool dynamicZoom = true);
