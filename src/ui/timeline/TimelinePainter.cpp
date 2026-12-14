@@ -440,7 +440,9 @@ void TimelinePainter::paintClip(QPainter& p, const TimelinePaintInput& in, int r
         p.fillRect(QRectF(visLeft, content.bottom() - 1, visible.width(), 1), base.darker(145));
 
     // Offline media (the file was moved or deleted): a red body saying so, like Resolve.
-    const bool offline = poolItem && in.mediaPool->isOffline(clip.mediaId);
+    // A clip whose pool item was deleted is offline too.
+    const bool offline = in.mediaPool && !clip.mediaId.isEmpty()
+        && (poolItem ? in.mediaPool->isOffline(clip.mediaId) : clip.kind == ClipKind::Media);
     if (offline) {
         p.fillRect(content, sc().negative.darker(160));
         if (content.height() >= 12 && visible.width() > 60) {
