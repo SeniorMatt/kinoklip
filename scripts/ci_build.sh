@@ -6,14 +6,19 @@
 # waits, downloads into build-ci/<shortsha>/ ($B/kinoklip, $B/test_projectperf, $B/bench -> build-perf/bench)
 # and prints that directory. Use it as KK_BUILD=<dir> for scripts/bench_perf.sh.
 # KK_CI_EXCLUDE="paths" builds those paths as in HEAD.
+# KK_CI_BASE=<commit> builds that commit's sources with HEAD's workflow. KK_CI_BRANCH=<name> uses that branch instead of perf-ci
+# (separate branches build in parallel; one branch queues, e.g. next to a 5 h leaks run).
 # KK_CI_HEAD=1 builds exactly HEAD plus the workflow file (no working-tree changes).
 set -eu
+BRANCH=${KK_CI_BRANCH:-perf-ci}
 TESTS=${1:-quick}; PERF=${2:-1}
 cd "$(dirname "$0")/.."; ROOT=$PWD
 GH() { if command -v gh >/dev/null; then gh "$@"; else distrobox enter dev -- gh "$@"; fi; }
 TMPI=$(mktemp -u "${TMPDIR:-/tmp}/kk-ci-index.XXXXXX"); trap 'rm -f "$TMPI"' EXIT
 export GIT_INDEX_FILE=$TMPI
-git read-tree HEAD
+if [ -n "${KK_CI_BASE:-}" ]; then   # build another commit's sources with HEAD's workflow (e.g. a before/after bench base)
+  git read-tree "$KK_CI_BASE"; git rm -rq --cached .github; git read-tree --prefix=.github/ HEAD:.github; KK_CI_HEAD=1
+else git read-tree HEAD; fi
 git add -A -- .github
 [ -n "${KK_CI_HEAD:-}" ] || for d in src tests scripts cmake resources CMakeLists.txt .github; do [ -e "$d" ] && git add -A -- "$d"; done
 [ -z "${KK_CI_EXCLUDE:-}" ] || git reset -q HEAD -- $KK_CI_EXCLUDE   # paths to build as in HEAD, e.g. "src/render/GlGrade.cpp src/render/GlGrade.h"
@@ -22,13 +27,13 @@ COMMIT=$(git -c user.name="Senior Matthew" -c user.email="ci@localhost" commit-t
 unset GIT_INDEX_FILE
 SHORT=$(echo "$COMMIT" | cut -c1-7)
 echo "snapshot $SHORT (working copy on $(git rev-parse --short HEAD))" >&2
-git push -q --force origin "$COMMIT:refs/heads/perf-ci"
+git push -q --force origin "$COMMIT:refs/heads/$BRANCH"
 T0=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-GH workflow run dev-build.yml --ref perf-ci -f ref="$COMMIT" -f tests="$TESTS" -f only="${KK_CI_ONLY:-}" -f perf="$([ "$PERF" = 0 ] && echo false || echo true)" >/dev/null
+GH workflow run dev-build.yml --ref $BRANCH -f ref="$COMMIT" -f tests="$TESTS" -f only="${KK_CI_ONLY:-}" -f perf="$([ "$PERF" = 0 ] && echo false || echo true)" >/dev/null
 RUN=
 for i in $(seq 30); do
   sleep 4
-  RUN=$(GH run list --workflow dev-build.yml --branch perf-ci --event workflow_dispatch --limit 5 --json databaseId,createdAt \
+  RUN=$(GH run list --workflow dev-build.yml --branch $BRANCH --event workflow_dispatch --limit 5 --json databaseId,createdAt \
         -q "[.[]|select(.createdAt>=\"$T0\")]|sort_by(.createdAt)|last|.databaseId // empty") || true
   [ -n "$RUN" ] && break
 done
