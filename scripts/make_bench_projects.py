@@ -55,6 +55,16 @@ def probe_info(path):
     }
 
 
+def ensure_prores():
+    """10 s ProRes 422 HQ 1080p60 made from the screen clip (ProRes playback/export source)."""
+    path = os.path.join(MEDIA_DIR, "prores_1080p60.mov")
+    if not os.path.isfile(path):
+        run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-nostdin", "-y", "-t", "10",
+             "-i", os.path.join(MEDIA_DIR, "screen_1080p60.mp4"), "-c:v", "prores_ks",
+             "-profile:v", "3", "-pix_fmt", "yuv422p10le", "-an", path])
+    return path
+
+
 def ensure_sine():
     path = os.path.join(MEDIA_DIR, SINE)
     if not os.path.isfile(path):
@@ -262,7 +272,18 @@ def main():
     hevc_name = os.path.basename(hevc)
     sine_name = os.path.basename(sine)
 
+    prores = ensure_prores()
+    prores_info = probe_info(prores)
+    prores_item = media_item("media-prores", prores, out_dir)
+    prores_name = os.path.basename(prores)
+
     scenarios = []
+
+    # prores: ProRes 422 HQ 1080p60 clip, played and re-exported.
+    clips = [media_clip(15, "media-prores", prores_name, 0, 600, prores_info["durationUs"])]
+    scenarios.append(("prores", project(
+        "bench prores", 1920, 1080, 60, [prores_item],
+        [track(1, "V1", clips)], [])))
 
     # plain: four cuts of the screen clip on V1.
     clips = [
