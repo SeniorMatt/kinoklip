@@ -33,3 +33,4 @@ Where it stands, so a later session can pick it up:
   full-res upsample. Measure fx_* first; keep NVIDIA unchanged.
 - Not started: reverse/color/fusion on Intel, hevc4k, critique rounds, 2.0.0 release.
 - Fix 1 (2026-12-15): sharpen fused vertical blur+combine (2 passes not 3), glow bright pass fused with half-res downsample (no full-res intermediate). Intel 600 frames: sharpen 10.2 -> 9.2 s, glow 11.4 -> 10.2 s, effects 17.9 -> 15.4 s; NVIDIA unchanged (~2.8 s, noise). Frames: glow identical, sharpen 73 dB PSNR. Plain gaussian_blur unchanged (sigma 4 stays full-res to stay exact).
+- Fix 2 (2026-12-15): gaussianBlur halves the resolution above sigma 2.5 (was 6; exact 2x2 prefilter, as in mpv/Blender-style pyramid blurs). Intel 600 frames: fx_blur 8.6 -> 7.0 s, fusion 10.1 -> 8.6 s, effects 14.0 -> 11.5 s; NVIDIA 2.1-2.6 -> 2.07-2.26 s. PSNR vs before 57-64 dB.

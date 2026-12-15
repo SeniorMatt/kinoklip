@@ -639,7 +639,7 @@ PooledTarget GlKit::gaussianBlur(const RenderTarget& src, double sigmaPx)
     PooledTarget scaled;
     const RenderTarget* level = &src;
     double sigma = sigmaPx;
-    while (sigma > kMaxDirectSigma && level->size.width() > 8 && level->size.height() > 8) {
+    while (sigma > kHalveAboveSigma && level->size.width() > 8 && level->size.height() > 8) {
         const QSize half((level->size.width() + 1) / 2, (level->size.height() + 1) / 2);
         scaled = resample(*level, half);
         level = scaled.get();
@@ -659,7 +659,7 @@ PooledTarget GlKit::gaussianBlurFromHalf(const RenderTarget& half, double halfSi
     PooledTarget scaled;
     const RenderTarget* level = &half;
     double sigma = halfSigma;
-    while (sigma > kMaxDirectSigma && level->size.width() > 8 && level->size.height() > 8) {
+    while (sigma > kHalveAboveSigma && level->size.width() > 8 && level->size.height() > 8) {
         const QSize next((level->size.width() + 1) / 2, (level->size.height() + 1) / 2);
         scaled = resample(*level, next);
         level = scaled.get();

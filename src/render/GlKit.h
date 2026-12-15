@@ -273,6 +273,9 @@ public:
 private:
     /// Above this sigma the blur runs on a downscaled copy.
     static constexpr double kMaxDirectSigma = 6.0;
+    /// gaussianBlur() halves the resolution while sigma exceeds this: below it the two passes
+    /// are texture-fetch bound on full-size RGBA16F (an iGPU runs sigma 4 at 20 ms per 1080p).
+    static constexpr double kHalveAboveSigma = 2.5;
     /// Uniform array size of the blur shader (centre tap + pairs of linear-filtered taps).
     static constexpr int kMaxBlurTaps = 16;
 
