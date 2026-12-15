@@ -494,7 +494,7 @@ void GlOutput::finishYuv(Pending& p, const void* data)
 void GlOutput::finishPending(bool keepNewest)
 {
     GlFunctions* gl = m_kit.gl();
-    while (m_pending.size() > (keepNewest ? 1u : 0u)) {
+    while (m_pending.size() > (keepNewest ? 2u : 0u)) {
         Pending p = std::move(m_pending.front());
         m_pending.pop_front();
         QElapsedTimer wait;

@@ -24,6 +24,7 @@ Where it stands, so a later session can pick it up:
 - Run renders with QT_QPA_PLATFORM=wayland: offscreen has no EGL zero-copy and gives misleading numbers.
 - NVIDIA: all projects play at full fps; plain 1080p render 5.0 s (h264_nvenc), H.265 4.7 s (hevc_nvenc);
   ffmpeg floor 2.6 s. ProRes already beats the prores_ks floor.
+- 2026-12-15: GlOutput keeps 2 PBO readbacks in flight: Intel plain 1080p 8.8 -> 6.6 s, NVIDIA 5.1 -> 4.7 s. NVIDIA H.265 bench now ~10-11 s with or without it (was 4.7 s): check encoder choice.
 - Intel (Wayland): plain 1080p render 8.8 s (h264_vaapi), floor 4.9 s. Bottleneck: GL "out" stage 10 ms/frame
   (readback/YUV fence); decode 0.2, wait 0.3. Next idea: async PBO readback or VAAPI surface export from GL.
 - Intel offscreen: hw decode + download (8 ms) is slower than software decode; only matters without EGL.
