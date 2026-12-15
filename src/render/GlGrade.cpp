@@ -1330,6 +1330,9 @@ void GlGrade::destroy(GlKit& kit)
     for (auto& v : m_variants)
         v.second.program.destroy(gl);
     m_variants.clear();
+    for (auto& v : m_chains)
+        v.second.program.destroy(gl);
+    m_chains.clear();
     m_parallel.destroy(gl);
     m_layer.destroy(gl);
     m_keyMix.destroy(gl);

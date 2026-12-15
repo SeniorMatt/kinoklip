@@ -628,7 +628,7 @@ void GlKit::kernelPass(const RenderTarget& src, const RenderTarget& dst, const d
     drawQuad();
 }
 
-PooledTarget GlKit::gaussianBlur(const RenderTarget& src, double sigmaPx)
+PooledTarget GlKit::gaussianBlur(const RenderTarget& src, double sigmaPx, bool conservative)
 {
     constexpr double kNegligibleSigma = 0.25;
     if (sigmaPx < kNegligibleSigma)
@@ -639,7 +639,8 @@ PooledTarget GlKit::gaussianBlur(const RenderTarget& src, double sigmaPx)
     PooledTarget scaled;
     const RenderTarget* level = &src;
     double sigma = sigmaPx;
-    while (sigma > kHalveAboveSigma && level->size.width() > 8 && level->size.height() > 8) {
+    const double halveAbove = conservative ? kMaxDirectSigma : kHalveAboveSigma;
+    while (sigma > halveAbove && level->size.width() > 8 && level->size.height() > 8) {
         const QSize half((level->size.width() + 1) / 2, (level->size.height() + 1) / 2);
         scaled = resample(*level, half);
         level = scaled.get();

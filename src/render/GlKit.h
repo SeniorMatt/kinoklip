@@ -233,7 +233,9 @@ public:
     /// Large sigmas are blurred on a 2^k downscaled copy (sigma ≤ kMaxDirectSigma there) and
     /// scaled back, so the cost is bounded (~13 bilinear taps per pass) for any radius.
     /// Edges clamp. @return a new target of src's size; empty handle when sigma is negligible.
-    [[nodiscard]] PooledTarget gaussianBlur(const RenderTarget& src, double sigmaPx);
+    /// @param conservative halve only above kMaxDirectSigma (the compositing filters, whose CPU
+    ///        reference blurs at full resolution); false halves above kHalveAboveSigma, faster.
+    [[nodiscard]] PooledTarget gaussianBlur(const RenderTarget& src, double sigmaPx, bool conservative = false);
 
     /// Same as gaussianBlur() when the caller already produced the first 2x2-averaged level
     /// (@p half, size ceil(full/2)) itself, e.g. fused with a bright pass. @p halfSigma is

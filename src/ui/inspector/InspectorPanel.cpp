@@ -1596,9 +1596,7 @@ void InspectorPanel::buildTransitionTab(const ClipData& c, quint64 clipId, const
     if (!section.isEmpty()) {
         auto* heading = new QLabel(section);
         heading->setObjectName(QStringLiteral("TransitionSection"));
-        QFont f = heading->font();
-        f.setBold(true);
-        heading->setFont(f);
+        heading->setFont(kk::uifonts::font(kk::uifonts::Role::Emphasis, heading->font()));
         heading->setContentsMargins(8, 6, 8, 2);
         tabLayout(TransitionTab)->addWidget(heading);
     }

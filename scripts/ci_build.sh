@@ -24,7 +24,7 @@ SHORT=$(echo "$COMMIT" | cut -c1-7)
 echo "snapshot $SHORT (working copy on $(git rev-parse --short HEAD))" >&2
 git push -q --force origin "$COMMIT:refs/heads/perf-ci"
 T0=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-GH workflow run dev-build.yml --ref perf-ci -f ref="$COMMIT" -f tests="$TESTS" -f perf="$([ "$PERF" = 0 ] && echo false || echo true)" >/dev/null
+GH workflow run dev-build.yml --ref perf-ci -f ref="$COMMIT" -f tests="$TESTS" -f only="${KK_CI_ONLY:-}" -f perf="$([ "$PERF" = 0 ] && echo false || echo true)" >/dev/null
 RUN=
 for i in $(seq 30); do
   sleep 4

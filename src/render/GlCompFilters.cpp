@@ -159,7 +159,7 @@ PooledTarget GlCompFilters::blur(GlKit& kit, const RenderTarget& src, int kind, 
     using namespace compmath;
     if (kind == GaussianBlur) {
         return anisotropic(kit, src, sizeX * 0.5, sizeY * 0.5,
-            [&](const RenderTarget& t, double sigma) { return kit.gaussianBlur(t, sigma); });
+            [&](const RenderTarget& t, double sigma) { return kit.gaussianBlur(t, sigma, true); });
     }
     int n = 1;
     if (kind == BartlettBlur)
