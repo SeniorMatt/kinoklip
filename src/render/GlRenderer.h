@@ -151,7 +151,7 @@ private:
     void decodeQueued();
     /// Decodes @p d (worker thread): its frame, and for Frame Blend / Optical Flow the next
     /// source frame when the source time lies between two frames.
-    static void decodeOne(DecodedClip& d, bool playback);
+    static void decodeOne(DecodedClip& d, bool playback, bool exportAhead);
     /// Starts decoding the next frame of every clip that plays forward (worker threads).
     void startDecodeAhead();
     const DecodedClip* decoded(const ClipData* clip, int64_t timeUs) const;

@@ -157,6 +157,7 @@ void VideoDecoder::Impl::startAhead(int64_t target, size_t limit, bool initial)
     if (!ahead.dec) {
         ahead.dec = std::make_unique<VideoDecoder>();
         ahead.dec->setThreadCount(threadCount);
+        ahead.dec->setExportDecode(exportDecode);
         if (hwOverride) {
             ahead.dec->setHwAccel(*hwOverride);
         }
@@ -348,7 +349,15 @@ std::shared_ptr<const VideoFrame> VideoDecoder::Impl::reverseFrame(int64_t ts)
     if (auto hit = reverseAtRounded(ts)) {
         return hit;
     }
-    if (ahead.running && !rev.empty() && ts < rev.front().ts) {
+    if (reverseExact && ahead.running && !rev.empty() && ts < rev.front().ts) {
+        // An export: the helper is decoding the stretch this frame is in. Wait for it (the
+        // exact frame is needed); what is left of the walk when it fails is decoded below.
+        mergeAhead(true);
+        if (auto hit = reverseAtRounded(ts)) {
+            return hit;
+        }
+    }
+    if (ahead.running && !reverseExact && !rev.empty() && ts < rev.front().ts) {
         return rev.front().video;
     }
     if (reverseAhead && rev.empty() && !skipNonReference) {
@@ -428,8 +437,8 @@ void VideoDecoder::prefetchReverse(int /*budgetMs*/)
     // Called after every reverse frame (the renderer's decode-ahead); it only hands work to the
     // helper thread and takes its finished stretch, so it returns at once.
     Impl& d = *m_impl;
-    if (!d.reverseAhead) {
-        return; // an export: exact frames, decoded on the calling thread
+    if (!d.reverseAhead && !d.reverseExact) {
+        return;
     }
     d.mergeAhead(false);
     d.kickAhead();
@@ -438,6 +447,11 @@ void VideoDecoder::prefetchReverse(int /*budgetMs*/)
 void VideoDecoder::setReverseAhead(bool on)
 {
     m_impl->reverseAhead = on;
+}
+
+void VideoDecoder::setReverseExact(bool on)
+{
+    m_impl->reverseExact = on;
 }
 
 void VideoDecoder::releaseReverseCache()

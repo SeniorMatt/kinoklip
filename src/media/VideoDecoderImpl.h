@@ -137,6 +137,9 @@ struct VideoDecoder::Impl
     /// thread may decode, the first request of a walk included, and the frame shown meanwhile may
     /// be the nearest cached one. Never set for an export.
     bool reverseAhead = false;
+    /// An export going backwards (VideoDecoder::setReverseExact()): the helper decodes ahead,
+    /// but a request that needs its stretch waits for it and every frame is exact.
+    bool reverseExact = false;
     int64_t lastStepTs = 0; ///< the previous backward step between two requests
     bool strideBlocked = false;
     /// Reverse decode-ahead: a second decoder of the same file on its own thread decodes the

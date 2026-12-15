@@ -154,6 +154,10 @@ public:
     /// thread, the first stretch of a walk too, and until a stretch is ready the frame returned
     /// may be the nearest cached one (or the current one) instead of the exact one.
     void setReverseAhead(bool on);
+    /// An export going backwards: the same helper thread decodes the stretch below the cache
+    /// while the frames of the current one are rendered, but every frame returned is the exact
+    /// one (a request that needs the stretch waits for it).
+    void setReverseExact(bool on);
     /// Frees the reverse cache (playback stopped, the decoder idles).
     void releaseReverseCache();
     /// Frames the reverse cache holds (tests, statistics).
