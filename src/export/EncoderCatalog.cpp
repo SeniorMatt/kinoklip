@@ -12,6 +12,7 @@
 
 #include <QCoreApplication>
 #include <QCryptographicHash>
+#include <QDateTime>
 #include <QDir>
 #include <QElapsedTimer>
 #include <QFile>
@@ -97,7 +98,15 @@ struct ProbeResult
     AVBufferRef* device = nullptr; ///< VAAPI device (kept for the process lifetime)
     bool lowPower = false;
     QString driver; ///< VAAPI driver ("iHD 24.1.0") for the summary line
+    qint64 probedAt = 0; ///< seconds since the epoch of the disk entry (0 = unknown / old format)
 };
+
+/// A negative answer is only trusted this long: a GPU that was asleep, a driver that was still
+/// loading or a container that got its device later must not switch Auto to software for good
+/// (the way mature tools do it: Chromium re-runs its GPU/driver bug-list checks on every driver
+/// change, Firefox blocklists with expiry; here the key covers changes, the TTL covers the rest).
+constexpr qint64 kNegativeTtlSecs = 6 * 3600;
+constexpr qint64 kFaultTtlSecs = 3600; ///< a crash or hang is re-tested sooner
 
 /// Process-wide cache. Devices are never released (drivers must not be torn down during
 /// static destruction; see media's HwDeviceManager for the same reasoning).
@@ -113,6 +122,7 @@ struct Cache
     QString cacheFile; ///< empty: <cache dir>/hwenc-probe.json
     bool diskLoaded = false;
     int probeRuns = 0;
+    qint64 vaapiFaultAt = 0;
     QString vaapiFault; ///< set once a VAAPI test crashed or hung: why the other ones are skipped
 };
 
@@ -314,7 +324,8 @@ QJsonObject statusToJson(const ProbeResult& r)
     return {{QLatin1String("available"), r.status.available},
         {QLatin1String("device"), r.status.device}, {QLatin1String("lowPower"), r.lowPower},
         {QLatin1String("driver"), r.driver}, {QLatin1String("error"), r.status.error},
-        {QLatin1String("probeFailed"), r.status.probeFailed}};
+        {QLatin1String("probeFailed"), r.status.probeFailed},
+        {QLatin1String("at"), QString::number(r.probedAt)}};
 }
 
 ProbeResult statusFromJson(const HwRow& row, const QJsonObject& o)
@@ -331,6 +342,7 @@ ProbeResult statusFromJson(const HwRow& row, const QJsonObject& o)
     r.status.lowPower = r.lowPower;
     r.driver = o[QLatin1String("driver")].toString();
     r.status.driver = r.driver;
+    r.probedAt = o[QLatin1String("at")].toString().toLongLong();
     return r;
 }
 
@@ -365,7 +377,28 @@ QString computeDriverKey()
                          QFileInfo(base + QStringLiteral("/driver")).symLinkTarget());
     }
     parts << sysfsText(QStringLiteral("/proc/driver/nvidia/version")).left(120);
+    // What quickAnswer() looks at, and the NVIDIA user-space libraries NVENC loads.
+    parts << QStringLiteral("nvidiactl=%1 nvidia=%2 qsv=%3")
+                 .arg(media::nvidiaDriverPresent())
+                 .arg(QFileInfo::exists(QStringLiteral("/dev/nvidia0")))
+                 .arg(media::qsvRuntimePresent());
+    for (const QString& dir : {QStringLiteral("/usr/lib64"), QStringLiteral("/usr/lib"),
+             QStringLiteral("/usr/lib/x86_64-linux-gnu"), QStringLiteral("/usr/lib/nvidia")}) {
+        for (const QFileInfo& file : QDir(dir).entryInfoList(
+                 {QStringLiteral("libnvidia-encode.so*"), QStringLiteral("libcuda.so*")})) {
+            parts << QStringLiteral("%1 %2 %3")
+                         .arg(file.canonicalFilePath())
+                         .arg(file.size())
+                         .arg(file.lastModified().toSecsSinceEpoch());
+        }
+    }
 #endif
+    // The environment steers which GPU and driver FFmpeg opens.
+    for (const char* name : {"DRI_PRIME", "LIBVA_DRIVER_NAME", "LIBVA_DRIVERS_PATH",
+             "__NV_PRIME_RENDER_OFFLOAD", "__VK_LAYER_NV_optimus", "CUDA_VISIBLE_DEVICES",
+             "NVIDIA_VISIBLE_DEVICES", "ONEVPL_SEARCH_PATH", "MFX_HOME", "KINOKLIP_VAAPI_DEVICE"}) {
+        parts << QStringLiteral("%1=%2").arg(QLatin1String(name), qEnvironmentVariable(name));
+    }
     // Mesa / Intel media driver updates replace these files.
     QStringList dirs;
     if (const QString path = qEnvironmentVariable("LIBVA_DRIVERS_PATH"); !path.isEmpty()) {
@@ -405,10 +438,21 @@ void loadDiskCache(Cache& c)
     for (const HwRow& row : kHardware) {
         const QString name = QString::fromLatin1(row.encoder);
         if (results.contains(name) && !c.results.contains(name)) {
-            c.results.insert(name, statusFromJson(row, results[name].toObject()));
+            const ProbeResult r = statusFromJson(row, results[name].toObject());
+            const qint64 age = QDateTime::currentSecsSinceEpoch() - r.probedAt;
+            const qint64 ttl = r.status.probeFailed ? kFaultTtlSecs : kNegativeTtlSecs;
+            if (!r.status.available && (r.probedAt <= 0 || age < 0 || age > ttl)) {
+                continue; // stale negative: test again
+            }
+            c.results.insert(name, r);
         }
     }
-    c.vaapiFault = root[QLatin1String("vaapiFault")].toString();
+    const qint64 faultAt = root[QLatin1String("vaapiFaultAt")].toString().toLongLong();
+    const qint64 faultAge = QDateTime::currentSecsSinceEpoch() - faultAt;
+    if (faultAt > 0 && faultAge >= 0 && faultAge <= kFaultTtlSecs) {
+        c.vaapiFault = root[QLatin1String("vaapiFault")].toString();
+        c.vaapiFaultAt = faultAt;
+    }
 }
 
 void saveDiskCache(Cache& c)
@@ -426,7 +470,9 @@ void saveDiskCache(Cache& c)
     if (f.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
         f.write(QJsonDocument(QJsonObject {{QLatin1String("key"), computeDriverKey()},
                                    {QLatin1String("results"), results},
-                                   {QLatin1String("vaapiFault"), c.vaapiFault}})
+                                   {QLatin1String("vaapiFault"), c.vaapiFault},
+                                   {QLatin1String("vaapiFaultAt"),
+                                       QString::number(c.vaapiFaultAt)}})
                     .toJson(QJsonDocument::Compact));
     }
 }
@@ -509,6 +555,7 @@ ProbeResult probe(Cache& c, const HwRow& row, bool* cacheable)
         // the GPU for everybody).
         c.vaapiFault = QStringLiteral("not tested: the VAAPI driver failed while testing %1 (%2)")
                            .arg(name, result.status.error);
+        c.vaapiFaultAt = QDateTime::currentSecsSinceEpoch();
     }
     qCDebug(lcExport).noquote() << "hardware encoder" << name
                                 << (result.status.available ? QStringLiteral("available")
@@ -548,6 +595,7 @@ ProbeResult cachedProbe(const HwRow& row)
     bool cacheable = true;
     ProbeResult result = probe(c, row, &cacheable);
     if (cacheable) {
+        result.probedAt = QDateTime::currentSecsSinceEpoch();
         c.results.insert(key, result);
         saveDiskCache(c);
     }

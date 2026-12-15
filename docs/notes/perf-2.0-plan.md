@@ -45,3 +45,4 @@ Then: 2.0 issue queue in docs/notes/2.0-issues.md.
 ## Round 2 verification (2026-12-16)
 - Leaks CI run of HEAD (70365878, same sources as 79eaab5c): https://github.com/SeniorMatt/kinoklip/actions/runs/49615782514 (branch perf-leaks, ~5.5 h; result not yet read).
 - scripts/ci_build.sh: KK_CI_BRANCH=<name> (parallel builds on separate branches), KK_CI_BASE=<commit> (old sources, HEAD's workflow).
+- hwenc probe cache (round 2 fix 1): key now includes env (DRI_PRIME, LIBVA_*, CUDA/NVIDIA_VISIBLE_DEVICES...), /dev/nvidia*, libnvidia-encode/libcuda stats; negative results expire (6 h, crash/hang 1 h, old format at once); same idea as Chromium's re-check on driver change; probing stays lazy in the export/Deliver worker thread. CI quick suite green.
