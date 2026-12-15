@@ -41,3 +41,7 @@ Where it stands, so a later session can pick it up:
 Kept: readback depth, effects fusion, blur threshold (effects only; comp blur back to sigma 6 for CPU parity), colour shader variants + fused chains, reverse GOP prefetch. Builds/tests only via scripts/ci_build.sh (owner: never build locally).
 Open for round 2: re-bench Fusion after 651885e5 (comp blur revert may undo some of 10.1->8.6 s); leaks CI run (~5.5 h) not done; no-GPU path; first-use shader compile hitch; per-variant grade test; reverse frame pool (sys time ~3 s Intel); glow/sharpen/bloom passes; Intel effects playback fps; hwenc probe cache key ignores environment (Auto falls back to x264/x265).
 Then: 2.0 issue queue in docs/notes/2.0-issues.md.
+
+## Round 2 verification (2026-12-16)
+- Leaks CI run of HEAD (70365878, same sources as 79eaab5c): https://github.com/SeniorMatt/kinoklip/actions/runs/49615782514 (branch perf-leaks, ~5.5 h; result not yet read).
+- scripts/ci_build.sh: KK_CI_BRANCH=<name> (parallel builds on separate branches), KK_CI_BASE=<commit> (old sources, HEAD's workflow).
