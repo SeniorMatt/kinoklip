@@ -17,7 +17,7 @@ GH() { if command -v gh >/dev/null; then gh "$@"; else distrobox enter dev -- gh
 TMPI=$(mktemp -u "${TMPDIR:-/tmp}/kk-ci-index.XXXXXX"); trap 'rm -f "$TMPI"' EXIT
 export GIT_INDEX_FILE=$TMPI
 if [ -n "${KK_CI_BASE:-}" ]; then   # build another commit's sources with HEAD's workflow (e.g. a before/after bench base)
-  git read-tree "$KK_CI_BASE"; git rm -rq --cached .github; git read-tree --prefix=.github/ HEAD:.github; KK_CI_HEAD=1
+  git read-tree "$KK_CI_BASE"; git rm -rqf --cached .github; git read-tree --prefix=.github/ HEAD:.github; KK_CI_HEAD=1
 else git read-tree HEAD; fi
 git add -A -- .github
 [ -n "${KK_CI_HEAD:-}" ] || for d in src tests scripts cmake resources CMakeLists.txt .github; do [ -e "$d" ] && git add -A -- "$d"; done
