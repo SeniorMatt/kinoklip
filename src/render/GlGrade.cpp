@@ -10,6 +10,7 @@
 #include <QString>
 
 #include <algorithm>
+#include <cstring>
 #include <string>
 
 namespace kk::render {
@@ -30,6 +31,33 @@ constexpr int kUnitKeyIn = 7;
 constexpr int kUnitMagic = 8; // Magic Mask matte (spec 226)
 
 const std::string kCorrectorSource = std::string(R"(
+#ifndef KK_CORRECTS
+#define KK_CORRECTS (uCorrects != 0)
+#endif
+#ifndef KK_PRIM
+#define KK_PRIM (uPrimaries != 0)
+#endif
+#ifndef KK_MIXER
+#define KK_MIXER (uMixer != 0)
+#endif
+#ifndef KK_HDR
+#define KK_HDR (uHdr != 0)
+#endif
+#ifndef KK_CURVES
+#define KK_CURVES (uCurveMask != 0)
+#endif
+#ifndef KK_SOFT
+#define KK_SOFT (uSoftClipOn != 0)
+#endif
+#ifndef KK_WARP
+#define KK_WARP (uWarpOn != 0)
+#endif
+#ifndef KK_LUT
+#define KK_LUT (uLutMode != 0)
+#endif
+#ifndef KK_AGX
+#define KK_AGX (uAgx != 0)
+#endif
 uniform sampler2D uInput;
 uniform sampler2D uCurves;
 uniform sampler3D uLut3d;
@@ -49,34 +77,13 @@ uniform int uMode;        // 0 = graded picture, 1 = the key (alpha for a Layer 
                           // 3 = the raw qualifier matte
 uniform int uCorrects;
 uniform int uPrimaries;
-uniform vec4 uLift, uGamma, uGain, uOffset;
-uniform float uContrast, uPivot, uSaturation, uTemperature, uTint, uLumMix;
-uniform mat3 uHue;
-uniform int uSoftClipOn;
-uniform vec4 uSoftClip;   // low, low soft, high, high soft
-uniform int uLogOn;       // Log palette: 1 when any wheel is off neutral
-uniform vec4 uLogS, uLogM, uLogH, uLogO;   // Shadow, Midtone, Highlight, Offset wheels (rgb, master)
-uniform vec2 uLogRange;   // low, high boundary
-uniform vec2 uShadHi;     // Shad, Hi (fractions)
-uniform float uBoost;     // Color Boost (fraction)
-uniform int uMixer;       // RGB Mixer: 0 off, else bit 0 on, bit 1 Monochrome, bit 2 Preserve Luminance
-uniform mat3 uMixM;       // row-major on the CPU (out = M * in)
-uniform vec3 uMixGrey;
 uniform int uHdr;         // HDR palette: 0 off, 1 on
 uniform vec3 uHdrStops[5]; // Global, Shadow, Light, Highlight, Specular: exposure + tint (stops)
 uniform float uHdrSat[5];
 uniform vec3 uHdrEdge;    // Range of Shadow, Light, Highlight (stops from mid grey)
 uniform vec3 uHdrFall;    // Falloff of the same (stops)
 uniform vec3 uHdrBlack;   // Black Offset (linear light)
-uniform int uWarpOn;      // Color Warper: bit 0 Hue - Sat mesh, bit 1 Chroma - Luma mesh
-uniform ivec4 uWarpSize;  // Hue - Sat columns, rows; Chroma - Luma columns, rows
 uniform int uAgx;         // AgX: 0 off, 1 on
-uniform int uAgxIn, uAgxLook, uAgxOut;
-uniform float uAgxExp;    // stops
-uniform int uCurveMask;
-uniform int uLutMode;     // 0 none, 1 1D, 2 3D trilinear, 3 3D tetrahedral
-uniform float uLutN;
-uniform vec3 uLutMin, uLutMax;
 uniform int uKeyed;
 uniform float uMix;
 uniform int uQual, uQualInvert, uQualUse;   // use: 1 hue, 2 sat, 4 lum, 8 red, 16 green, 32 blue
@@ -629,31 +636,52 @@ float windowsMatte(vec2 p)
 vec3 correct(vec3 c)
 {
     vec3 g = c;
-    if (uCorrects != 0) {
-        if (uPrimaries != 0)
+    if (KK_CORRECTS) {
+        if (KK_PRIM)
             g = primaries(g);
-        if (uMixer != 0)
+        if (KK_MIXER)
             g = mixer(g);
-        if (uHdr != 0)
+        if (KK_HDR)
             g = hdr(g);
-        if (uCurveMask != 0)
+        if (KK_CURVES)
             g = curves(g);
-        if (uSoftClipOn != 0)
+        if (KK_SOFT)
             g = softClip(g);
-        if (uWarpOn != 0)
+        if (KK_WARP)
             g = warp(g);
-        if (uLutMode != 0)
+        if (KK_LUT)
             g = lut(g);
-        if (uAgx != 0)
+        if (KK_AGX)
             g = agx(g);
     }
     return g;
 }
 
+#ifdef KK_CHAIN
+vec3 correctChain(vec3 g);
+#endif
+
 void main()
 {
     vec4 src = texelFetch(uInput, ivec2(gl_FragCoord.xy), 0);
     vec3 c = src.a > 0.0 ? src.rgb / src.a : vec3(0.0);
+#ifdef KK_CHAIN
+    // A run of plain corrector nodes in one pass (one divide by alpha, no fp16 round trips).
+    fragColor = vec4(correctChain(c) * src.a, src.a);
+    return;
+#endif
+#ifdef KK_LITE
+    // Plain corrector node (no key, matte, qualifier or windows): modes 0 and 2 only.
+    vec3 g = c;
+    if (uMode == 2) {
+        fragColor = vec4(correct(c) * src.a, src.a);
+        return;
+    }
+    if (uMix > 0.0)
+        g = correct(c);
+    fragColor = vec4((c + (g - c) * uMix) * src.a, src.a);
+    return;
+#endif
     if (uMode == 2) {
         // The node's colour corrections on the whole picture (a blur follows, the key mixes).
         fragColor = vec4(correct(c) * src.a, src.a);
@@ -968,13 +996,225 @@ GLuint makeTexture(GlFunctions* gl, GLenum target)
     return tex;
 }
 
+struct StageUniform
+{
+    const char* type;
+    const char* name;
+};
+constexpr StageUniform kStageUniforms[] = {
+    {"vec4", "uLift"},
+    {"vec4", "uGamma"},
+    {"vec4", "uGain"},
+    {"vec4", "uOffset"},
+    {"float", "uContrast"},
+    {"float", "uPivot"},
+    {"float", "uSaturation"},
+    {"float", "uTemperature"},
+    {"float", "uTint"},
+    {"float", "uLumMix"},
+    {"mat3", "uHue"},
+    {"int", "uSoftClipOn"},
+    {"vec4", "uSoftClip"},
+    {"int", "uLogOn"},
+    {"vec4", "uLogS"},
+    {"vec4", "uLogM"},
+    {"vec4", "uLogH"},
+    {"vec4", "uLogO"},
+    {"vec2", "uLogRange"},
+    {"vec2", "uShadHi"},
+    {"float", "uBoost"},
+    {"int", "uMixer"},
+    {"mat3", "uMixM"},
+    {"vec3", "uMixGrey"},
+    {"int", "uWarpOn"},
+    {"ivec4", "uWarpSize"},
+    {"int", "uAgxIn"},
+    {"int", "uAgxLook"},
+    {"int", "uAgxOut"},
+    {"float", "uAgxExp"},
+    {"int", "uCurveMask"},
+    {"int", "uLutMode"},
+    {"float", "uLutN"},
+    {"vec3", "uLutMin"},
+    {"vec3", "uLutMax"},
+};
+
+bool isStageUniform(const char* name)
+{
+    for (const StageUniform& u : kStageUniforms)
+        if (std::strcmp(u.name, name) == 0)
+            return true;
+    return false;
+}
+
+/// Declarations of the per-node corrector uniforms. A fused chain of N nodes holds one array
+/// per uniform, read through the global gStage (macros keep the shader body unchanged).
+std::string stageDeclarations(int stages)
+{
+    std::string s;
+    if (stages > 1)
+        s += "int gStage = 0;\n";
+    for (const StageUniform& u : kStageUniforms) {
+        if (stages > 1) {
+            s += std::string("uniform ") + u.type + " " + u.name + "A[" + std::to_string(stages)
+                + "];\n#define " + u.name + " " + u.name + "A[gStage]\n";
+        } else {
+            s += std::string("uniform ") + u.type + " " + u.name + ";\n";
+        }
+    }
+    return s;
+}
+
+/// Which corrector features a node uses: bit 0 plain program, then one bit per feature.
+int stageKey(const PreparedGradeNode& n)
+{
+    return 1 | (n.corrects ? 2 : 0) | (n.primariesIdentity ? 0 : 4) | (n.mixes ? 8 : 0)
+        | (n.hdrOn ? 16 : 0) | ((n.curves && n.curves->mask()) ? 32 : 0) | (n.softClips ? 64 : 0)
+        | ((n.warp && (n.warp->hs || n.warp->cl)) ? 128 : 0) | (n.lut ? 256 : 0)
+        | (n.agxOn ? 512 : 0);
+}
+
+/// A node that only changes the colours of its whole picture: no key, matte, blur or effects.
+bool chainable(const PreparedGradeNode& n)
+{
+    return n.type == GradeNodeType::Corrector && !n.bypassed && n.corrects && !n.keyed
+        && n.keyIn < 0 && !n.blurs && n.effects.empty() && !n.finesses && !n.magic && !n.hdrOn
+        && n.mix == 1.0f && n.inputs.size() == 1;
+}
+
+constexpr size_t kMaxChain = 4; // nodes fused into one pass
+
+/// The GLSL body of correctChain(): each stage's enabled corrections in correct()'s order.
+std::string chainSource(const std::vector<int>& keys)
+{
+    std::string s = "vec3 correctChain(vec3 g)\n{\n";
+    for (size_t k = 0; k < keys.size(); ++k) {
+        const int key = keys[k];
+        s += "    gStage = " + std::to_string(k) + ";\n";
+        if (key & 4)
+            s += "    g = primaries(g);\n";
+        if (key & 8)
+            s += "    g = mixer(g);\n";
+        if (key & 32)
+            s += "    g = curves(g);\n";
+        if (key & 64)
+            s += "    g = softClip(g);\n";
+        if (key & 128)
+            s += "    g = warp(g);\n";
+        if (key & 256)
+            s += "    g = lut(g);\n";
+        if (key & 512)
+            s += "    g = agx(g);\n";
+    }
+    return s + "    return g;\n}\n";
+}
+
+const std::string kFullCorrectorSource = stageDeclarations(1) + kCorrectorSource;
+
 } // namespace
+
+void GlGrade::lookupCorrector(
+    GlFunctions* gl, GlProgram& prog, std::vector<CorrectorUniforms>& all, int stages)
+{
+    all.assign(size_t(std::max(1, stages)), CorrectorUniforms{});
+    for (int stage = 0; stage < int(all.size()); ++stage) {
+        CorrectorUniforms& U = all[size_t(stage)];
+        auto u = [&](const char* name) {
+            if (stages > 1 && isStageUniform(name))
+                return prog.uniform(gl, (std::string(name) + "A[" + std::to_string(stage) + "]").c_str());
+            return prog.uniform(gl, name);
+        };
+        U.mode = u("uMode");
+        U.corrects = u("uCorrects");
+        U.primaries = u("uPrimaries");
+        U.lift = u("uLift");
+        U.gamma = u("uGamma");
+        U.gain = u("uGain");
+        U.offset = u("uOffset");
+        U.contrast = u("uContrast");
+        U.pivot = u("uPivot");
+        U.saturation = u("uSaturation");
+        U.temperature = u("uTemperature");
+        U.tint = u("uTint");
+        U.lumMix = u("uLumMix");
+        U.hue = u("uHue");
+        U.softClipOn = u("uSoftClipOn");
+        U.softClip = u("uSoftClip");
+        U.logOn = u("uLogOn");
+        U.logS = u("uLogS");
+        U.logM = u("uLogM");
+        U.logH = u("uLogH");
+        U.logO = u("uLogO");
+        U.logRange = u("uLogRange");
+        U.shadHi = u("uShadHi");
+        U.boost = u("uBoost");
+        U.mixer = u("uMixer");
+        U.mixM = u("uMixM");
+        U.mixGrey = u("uMixGrey");
+        U.hdr = u("uHdr");
+        U.hdrStops = u("uHdrStops");
+        U.hdrSat = u("uHdrSat");
+        U.hdrEdge = u("uHdrEdge");
+        U.hdrFall = u("uHdrFall");
+        U.hdrBlack = u("uHdrBlack");
+        U.warpOn = u("uWarpOn");
+        U.warpSize = u("uWarpSize");
+        U.agx = u("uAgx");
+        U.agxIn = u("uAgxIn");
+        U.agxLook = u("uAgxLook");
+        U.agxOut = u("uAgxOut");
+        U.agxExp = u("uAgxExp");
+        U.curveMask = u("uCurveMask");
+        U.lutMode = u("uLutMode");
+        U.lutN = u("uLutN");
+        U.lutMin = u("uLutMin");
+        U.lutMax = u("uLutMax");
+        U.keyed = u("uKeyed");
+        U.mix = u("uMix");
+        U.qual = u("uQual");
+        U.qualInvert = u("uQualInvert");
+        U.qualUse = u("uQualUse");
+        U.qualHue = u("uQualHue");
+        U.qualSat = u("uQualSat");
+        U.qualLum = u("uQualLum");
+        U.qualMode = u("uQualMode");
+        U.qualR = u("uQualR");
+        U.qualG = u("uQualG");
+        U.qualB = u("uQualB");
+        U.q3Count = u("uQ3Count");
+        U.q3 = u("uQ3");
+        U.q3Range = u("uQ3Range");
+        U.useMatte = u("uUseMatte");
+        U.useKeyIn = u("uUseKeyIn");
+        U.keyInInvert = u("uKeyInInvert");
+        U.useMagic = u("uUseMagic");
+        U.magicInvert = u("uMagicInvert");
+        U.magicRect = u("uMagicRect");
+        U.winCount = u("uWinCount");
+        U.winShape = u("uWinShape");
+        U.winInvert = u("uWinInvert");
+        U.winOpacity = u("uWinOpacity");
+        U.winGeom = u("uWinGeom");
+        U.winRotSoft = u("uWinRotSoft");
+        U.winPoints = u("uWinPoints");
+        gl->glUseProgram(prog.id);
+        gl->glUniform1i(u("uInput"), kUnitInput);
+        gl->glUniform1i(u("uCurves"), kUnitCurves);
+        gl->glUniform1i(u("uLut3d"), kUnitLut3d);
+        gl->glUniform1i(u("uLut1d"), kUnitLut1d);
+        gl->glUniform1i(u("uPoints"), kUnitPoints);
+        gl->glUniform1i(u("uMatte"), kUnitMatte);
+        gl->glUniform1i(u("uWarp"), kUnitWarp);
+        gl->glUniform1i(u("uKeyIn"), kUnitKeyIn);
+        gl->glUniform1i(u("uMagic"), kUnitMagic);
+    }
+}
 
 bool GlGrade::initialize(GlKit& kit, QString* why)
 {
     GlFunctions* gl = kit.gl();
     QString log;
-    if (!m_corrector.build(gl, "grade_corrector", kCorrectorSource.c_str(), &log)
+    if (!m_corrector.build(gl, "grade_corrector", kFullCorrectorSource.c_str(), &log)
         || !m_parallel.build(gl, "grade_parallel", kParallelSource, &log)
         || !m_layer.build(gl, "grade_layer", kLayerSource, &log)
         || !m_keyMix.build(gl, "grade_keymix", kKeyMixSource, &log)
@@ -991,90 +1231,11 @@ bool GlGrade::initialize(GlKit& kit, QString* why)
         *why = log;
         return false;
     }
-    auto u = [&](const char* name) { return m_corrector.uniform(gl, name); };
-    m_u.mode = u("uMode");
-    m_u.corrects = u("uCorrects");
-    m_u.primaries = u("uPrimaries");
-    m_u.lift = u("uLift");
-    m_u.gamma = u("uGamma");
-    m_u.gain = u("uGain");
-    m_u.offset = u("uOffset");
-    m_u.contrast = u("uContrast");
-    m_u.pivot = u("uPivot");
-    m_u.saturation = u("uSaturation");
-    m_u.temperature = u("uTemperature");
-    m_u.tint = u("uTint");
-    m_u.lumMix = u("uLumMix");
-    m_u.hue = u("uHue");
-    m_u.softClipOn = u("uSoftClipOn");
-    m_u.softClip = u("uSoftClip");
-    m_u.logOn = u("uLogOn");
-    m_u.logS = u("uLogS");
-    m_u.logM = u("uLogM");
-    m_u.logH = u("uLogH");
-    m_u.logO = u("uLogO");
-    m_u.logRange = u("uLogRange");
-    m_u.shadHi = u("uShadHi");
-    m_u.boost = u("uBoost");
-    m_u.mixer = u("uMixer");
-    m_u.mixM = u("uMixM");
-    m_u.mixGrey = u("uMixGrey");
-    m_u.hdr = u("uHdr");
-    m_u.hdrStops = u("uHdrStops");
-    m_u.hdrSat = u("uHdrSat");
-    m_u.hdrEdge = u("uHdrEdge");
-    m_u.hdrFall = u("uHdrFall");
-    m_u.hdrBlack = u("uHdrBlack");
-    m_u.warpOn = u("uWarpOn");
-    m_u.warpSize = u("uWarpSize");
-    m_u.agx = u("uAgx");
-    m_u.agxIn = u("uAgxIn");
-    m_u.agxLook = u("uAgxLook");
-    m_u.agxOut = u("uAgxOut");
-    m_u.agxExp = u("uAgxExp");
-    m_u.curveMask = u("uCurveMask");
-    m_u.lutMode = u("uLutMode");
-    m_u.lutN = u("uLutN");
-    m_u.lutMin = u("uLutMin");
-    m_u.lutMax = u("uLutMax");
-    m_u.keyed = u("uKeyed");
-    m_u.mix = u("uMix");
-    m_u.qual = u("uQual");
-    m_u.qualInvert = u("uQualInvert");
-    m_u.qualUse = u("uQualUse");
-    m_u.qualHue = u("uQualHue");
-    m_u.qualSat = u("uQualSat");
-    m_u.qualLum = u("uQualLum");
-    m_u.qualMode = u("uQualMode");
-    m_u.qualR = u("uQualR");
-    m_u.qualG = u("uQualG");
-    m_u.qualB = u("uQualB");
-    m_u.q3Count = u("uQ3Count");
-    m_u.q3 = u("uQ3");
-    m_u.q3Range = u("uQ3Range");
-    m_u.useMatte = u("uUseMatte");
-    m_u.useKeyIn = u("uUseKeyIn");
-    m_u.keyInInvert = u("uKeyInInvert");
-    m_u.useMagic = u("uUseMagic");
-    m_u.magicInvert = u("uMagicInvert");
-    m_u.magicRect = u("uMagicRect");
-    m_u.winCount = u("uWinCount");
-    m_u.winShape = u("uWinShape");
-    m_u.winInvert = u("uWinInvert");
-    m_u.winOpacity = u("uWinOpacity");
-    m_u.winGeom = u("uWinGeom");
-    m_u.winRotSoft = u("uWinRotSoft");
-    m_u.winPoints = u("uWinPoints");
-    gl->glUseProgram(m_corrector.id);
-    gl->glUniform1i(u("uInput"), kUnitInput);
-    gl->glUniform1i(u("uCurves"), kUnitCurves);
-    gl->glUniform1i(u("uLut3d"), kUnitLut3d);
-    gl->glUniform1i(u("uLut1d"), kUnitLut1d);
-    gl->glUniform1i(u("uPoints"), kUnitPoints);
-    gl->glUniform1i(u("uMatte"), kUnitMatte);
-    gl->glUniform1i(u("uWarp"), kUnitWarp);
-    gl->glUniform1i(u("uKeyIn"), kUnitKeyIn);
-    gl->glUniform1i(u("uMagic"), kUnitMagic);
+    {
+        std::vector<CorrectorUniforms> all;
+        lookupCorrector(gl, m_corrector, all, 1);
+        m_u = all[0];
+    }
 
     m_parallelCount = m_parallel.uniform(gl, "uCount");
     gl->glUseProgram(m_parallel.id);
@@ -1166,6 +1327,9 @@ void GlGrade::destroy(GlKit& kit)
 {
     GlFunctions* gl = kit.gl();
     m_corrector.destroy(gl);
+    for (auto& v : m_variants)
+        v.second.program.destroy(gl);
+    m_variants.clear();
     m_parallel.destroy(gl);
     m_layer.destroy(gl);
     m_keyMix.destroy(gl);
@@ -1268,11 +1432,125 @@ void GlGrade::uploadPoints(GlFunctions* gl, const PreparedGradeNode& node, std::
     gl->glBindTexture(GL_TEXTURE_2D, 0);
 }
 
+void GlGrade::setStageUniforms(
+    GlFunctions* gl, const PreparedGradeNode& n, const CorrectorUniforms& U)
+{
+    const PrimaryValues& p = n.primaries;
+    gl->glUniform1i(U.corrects, n.corrects ? 1 : 0);
+    gl->glUniform1i(U.primaries, n.primariesIdentity ? 0 : 1);
+    gl->glUniform4f(U.lift, p.lift[0], p.lift[1], p.lift[2], p.lift[3]);
+    gl->glUniform4f(U.gamma, p.gamma[0], p.gamma[1], p.gamma[2], p.gamma[3]);
+    gl->glUniform4f(U.gain, p.gain[0], p.gain[1], p.gain[2], p.gain[3]);
+    gl->glUniform4f(U.offset, p.offset[0], p.offset[1], p.offset[2], p.offset[3]);
+    gl->glUniform1f(U.contrast, p.contrast);
+    gl->glUniform1f(U.pivot, p.pivot);
+    gl->glUniform1f(U.saturation, p.saturation);
+    gl->glUniform1f(U.temperature, p.temperature);
+    gl->glUniform1f(U.tint, p.tint);
+    gl->glUniform1f(U.lumMix, p.lumMix);
+    gl->glUniformMatrix3fv(U.hue, 1, GL_TRUE, p.hueMatrix); // row-major on the CPU
+    gl->glUniform1i(U.softClipOn, n.softClips ? 1 : 0);
+    gl->glUniform4f(U.softClip, n.softClip.low, n.softClip.lowSoft, n.softClip.high,
+        n.softClip.highSoft);
+    gl->glUniform1i(U.logOn, p.logActive() ? 1 : 0);
+    gl->glUniform4f(U.logS, p.logShadow[0], p.logShadow[1], p.logShadow[2], p.logShadow[3]);
+    gl->glUniform4f(U.logM, p.logMid[0], p.logMid[1], p.logMid[2], p.logMid[3]);
+    gl->glUniform4f(U.logH, p.logHigh[0], p.logHigh[1], p.logHigh[2], p.logHigh[3]);
+    gl->glUniform4f(U.logO, p.logOffset[0], p.logOffset[1], p.logOffset[2], p.logOffset[3]);
+    gl->glUniform2f(U.logRange, p.logLowRange, p.logHighRange);
+    gl->glUniform2f(U.shadHi, p.shadows, p.highlights);
+    gl->glUniform1f(U.boost, p.colorBoost);
+    gl->glUniform1i(U.mixer,
+        n.mixes ? (1 | (n.mixer.mono ? 2 : 0) | (n.mixer.preserveLum ? 4 : 0)) : 0);
+    gl->glUniformMatrix3fv(U.mixM, 1, GL_TRUE, n.mixer.m); // row-major on the CPU
+    gl->glUniform3f(U.mixGrey, n.mixer.grey[0], n.mixer.grey[1], n.mixer.grey[2]);
+    gl->glUniform1i(U.hdr, n.hdrOn ? 1 : 0);
+    if (n.hdrOn) {
+        gl->glUniform3fv(U.hdrStops, kHdrZones, &n.hdr.stops[0][0]);
+        gl->glUniform1fv(U.hdrSat, kHdrZones, n.hdr.sat);
+        gl->glUniform3fv(U.hdrEdge, 1, n.hdr.edge);
+        gl->glUniform3fv(U.hdrFall, 1, n.hdr.falloff);
+        gl->glUniform3fv(U.hdrBlack, 1, n.hdr.black);
+    }
+    gl->glUniform1i(U.warpOn, n.warp ? (n.warp->hs ? 1 : 0) | (n.warp->cl ? 2 : 0) : 0);
+    if (n.warp)
+        gl->glUniform4i(U.warpSize, n.warp->hsCols, n.warp->hsRows, n.warp->clCols,
+            n.warp->clRows);
+    gl->glUniform1i(U.agx, n.agxOn ? 1 : 0);
+    gl->glUniform1i(U.agxIn, int(n.agx.input));
+    gl->glUniform1i(U.agxLook, int(n.agx.look));
+    gl->glUniform1i(U.agxOut, int(n.agx.output));
+    gl->glUniform1f(U.agxExp, n.agx.exposure);
+    gl->glUniform1i(U.curveMask, n.curves ? n.curves->mask() : 0);
+    int lutMode = 0;
+    if (n.lut)
+        lutMode = !n.lut->is3d() ? 1 : (n.tetrahedral ? 3 : 2);
+    gl->glUniform1i(U.lutMode, lutMode);
+    if (n.lut) {
+        gl->glUniform1f(U.lutN, float(n.lut->size()));
+        const float* mn = n.lut->domainMin();
+        const float* mx = n.lut->domainMax();
+        gl->glUniform3f(U.lutMin, mn[0], mn[1], mn[2]);
+        gl->glUniform3f(U.lutMax, mx[0], mx[1], mx[2]);
+    }
+}
+
+bool GlGrade::drawChain(
+    GlKit& kit, const std::vector<const PreparedGradeNode*>& nodes, GLuint input)
+{
+    GlFunctions* gl = kit.gl();
+    std::vector<int> keys;
+    for (const PreparedGradeNode* n : nodes)
+        keys.push_back(stageKey(*n));
+    CorrectorVariant& v = m_chains[keys];
+    if (v.failed)
+        return false;
+    if (!v.program.id) {
+        const std::string src = stageDeclarations(int(nodes.size())) + "#define KK_CHAIN 1\n"
+            + kCorrectorSource + chainSource(keys);
+        QString log;
+        if (!v.program.build(gl, "grade_corrector_chain", src.c_str(), &log)) {
+            qCWarning(lcRender) << "grade: corrector chain failed:" << log;
+            v.failed = true;
+            v.program.id = 0;
+            return false;
+        }
+        lookupCorrector(gl, v.program, v.u, int(nodes.size()));
+    }
+    for (const PreparedGradeNode* n : nodes) {
+        if (n->curves)
+            uploadCurves(gl, *n->curves);
+        if (n->warp)
+            uploadWarp(gl, *n->warp);
+        if (n->lut)
+            uploadLut(gl, n->lut);
+    }
+    gl->glUseProgram(v.program.id);
+    kit.setFullscreen(v.program);
+    for (size_t k = 0; k < nodes.size(); ++k)
+        setStageUniforms(gl, *nodes[k], v.u[k]);
+    kit.bindTexture(kUnitInput, input);
+    kit.bindTexture(kUnitCurves, m_curveTex);
+    gl->glActiveTexture(GL_TEXTURE0 + kUnitLut3d);
+    gl->glBindTexture(GL_TEXTURE_3D, m_lut3d);
+    kit.bindTexture(kUnitLut1d, m_lut1d);
+    kit.bindTexture(kUnitPoints, m_pointsTex);
+    kit.bindTexture(kUnitWarp, m_warpTex);
+    kit.bindTexture(kUnitMatte, input);
+    kit.bindTexture(kUnitKeyIn, input);
+    kit.bindTexture(kUnitMagic, input);
+    kit.setBlendOver(false);
+    kit.drawQuad();
+    gl->glActiveTexture(GL_TEXTURE0 + kUnitLut3d);
+    gl->glBindTexture(GL_TEXTURE_3D, 0);
+    gl->glActiveTexture(GL_TEXTURE0);
+    return true;
+}
+
 void GlGrade::drawCorrector(GlKit& kit, const PreparedGradeNode& n, GLuint input, int mode,
     GLuint matte, GLuint keyIn)
 {
     GlFunctions* gl = kit.gl();
-    const PrimaryValues& p = n.primaries;
     std::vector<int> ranges;
     uploadPoints(gl, n, ranges);
     if (n.curves && (mode == 0 || mode == 2))
@@ -1283,78 +1561,55 @@ void GlGrade::drawCorrector(GlKit& kit, const PreparedGradeNode& n, GLuint input
         uploadLut(gl, n.lut);
     if (n.magic && (mode == 0 || mode == 1))
         uploadMagic(gl, n.magic);
-    gl->glUseProgram(m_corrector.id);
-    kit.setFullscreen(m_corrector);
-    gl->glUniform1i(m_u.mode, mode);
-    gl->glUniform1i(m_u.corrects, n.corrects ? 1 : 0);
-    gl->glUniform1i(m_u.primaries, n.primariesIdentity ? 0 : 1);
-    gl->glUniform4f(m_u.lift, p.lift[0], p.lift[1], p.lift[2], p.lift[3]);
-    gl->glUniform4f(m_u.gamma, p.gamma[0], p.gamma[1], p.gamma[2], p.gamma[3]);
-    gl->glUniform4f(m_u.gain, p.gain[0], p.gain[1], p.gain[2], p.gain[3]);
-    gl->glUniform4f(m_u.offset, p.offset[0], p.offset[1], p.offset[2], p.offset[3]);
-    gl->glUniform1f(m_u.contrast, p.contrast);
-    gl->glUniform1f(m_u.pivot, p.pivot);
-    gl->glUniform1f(m_u.saturation, p.saturation);
-    gl->glUniform1f(m_u.temperature, p.temperature);
-    gl->glUniform1f(m_u.tint, p.tint);
-    gl->glUniform1f(m_u.lumMix, p.lumMix);
-    gl->glUniformMatrix3fv(m_u.hue, 1, GL_TRUE, p.hueMatrix); // row-major on the CPU
-    gl->glUniform1i(m_u.softClipOn, n.softClips ? 1 : 0);
-    gl->glUniform4f(m_u.softClip, n.softClip.low, n.softClip.lowSoft, n.softClip.high,
-        n.softClip.highSoft);
-    gl->glUniform1i(m_u.logOn, p.logActive() ? 1 : 0);
-    gl->glUniform4f(m_u.logS, p.logShadow[0], p.logShadow[1], p.logShadow[2], p.logShadow[3]);
-    gl->glUniform4f(m_u.logM, p.logMid[0], p.logMid[1], p.logMid[2], p.logMid[3]);
-    gl->glUniform4f(m_u.logH, p.logHigh[0], p.logHigh[1], p.logHigh[2], p.logHigh[3]);
-    gl->glUniform4f(m_u.logO, p.logOffset[0], p.logOffset[1], p.logOffset[2], p.logOffset[3]);
-    gl->glUniform2f(m_u.logRange, p.logLowRange, p.logHighRange);
-    gl->glUniform2f(m_u.shadHi, p.shadows, p.highlights);
-    gl->glUniform1f(m_u.boost, p.colorBoost);
-    gl->glUniform1i(m_u.mixer,
-        n.mixes ? (1 | (n.mixer.mono ? 2 : 0) | (n.mixer.preserveLum ? 4 : 0)) : 0);
-    gl->glUniformMatrix3fv(m_u.mixM, 1, GL_TRUE, n.mixer.m); // row-major on the CPU
-    gl->glUniform3f(m_u.mixGrey, n.mixer.grey[0], n.mixer.grey[1], n.mixer.grey[2]);
-    gl->glUniform1i(m_u.hdr, n.hdrOn ? 1 : 0);
-    if (n.hdrOn) {
-        gl->glUniform3fv(m_u.hdrStops, kHdrZones, &n.hdr.stops[0][0]);
-        gl->glUniform1fv(m_u.hdrSat, kHdrZones, n.hdr.sat);
-        gl->glUniform3fv(m_u.hdrEdge, 1, n.hdr.edge);
-        gl->glUniform3fv(m_u.hdrFall, 1, n.hdr.falloff);
-        gl->glUniform3fv(m_u.hdrBlack, 1, n.hdr.black);
+    // A plain node (no key, matte or magic mask; colour modes only) gets a program that holds
+    // just the features it uses, as the tiny per-effect programs in mpv/libplacebo do: the
+    // monolithic shader costs registers and occupancy on the Intel iGPU even with branches off.
+    const bool lite = (mode == 0 || mode == 2) && !n.keyed && !matte && !keyIn && !n.magic;
+    GlProgram* program = &m_corrector;
+    const CorrectorUniforms* uniforms = &m_u;
+    if (lite) {
+        const int key = stageKey(n);
+        CorrectorVariant& v = m_variants[key];
+        if (!v.failed && !v.program.id) {
+            auto flag = [&](const char* name, bool on) {
+                return std::string("#define ") + name + (on ? " true\n" : " false\n");
+            };
+            const std::string src = stageDeclarations(1) + "#define KK_LITE 1\n" + flag("KK_CORRECTS", key & 2)
+                + flag("KK_PRIM", key & 4) + flag("KK_MIXER", key & 8) + flag("KK_HDR", key & 16)
+                + flag("KK_CURVES", key & 32) + flag("KK_SOFT", key & 64)
+                + flag("KK_WARP", key & 128) + flag("KK_LUT", key & 256)
+                + flag("KK_AGX", key & 512) + kCorrectorSource;
+            QString log;
+            if (v.program.build(gl, "grade_corrector_lite", src.c_str(), &log)) {
+                lookupCorrector(gl, v.program, v.u, 1);
+            } else {
+                qCWarning(lcRender) << "grade: corrector variant failed:" << log;
+                v.failed = true;
+                v.program.id = 0;
+            }
+        }
+        if (v.program.id) {
+            program = &v.program;
+            uniforms = &v.u[0];
+        }
     }
-    gl->glUniform1i(m_u.warpOn, n.warp ? (n.warp->hs ? 1 : 0) | (n.warp->cl ? 2 : 0) : 0);
-    if (n.warp)
-        gl->glUniform4i(m_u.warpSize, n.warp->hsCols, n.warp->hsRows, n.warp->clCols,
-            n.warp->clRows);
-    gl->glUniform1i(m_u.agx, n.agxOn ? 1 : 0);
-    gl->glUniform1i(m_u.agxIn, int(n.agx.input));
-    gl->glUniform1i(m_u.agxLook, int(n.agx.look));
-    gl->glUniform1i(m_u.agxOut, int(n.agx.output));
-    gl->glUniform1f(m_u.agxExp, n.agx.exposure);
-    gl->glUniform1i(m_u.curveMask, n.curves ? n.curves->mask() : 0);
-    int lutMode = 0;
-    if (n.lut)
-        lutMode = !n.lut->is3d() ? 1 : (n.tetrahedral ? 3 : 2);
-    gl->glUniform1i(m_u.lutMode, lutMode);
-    if (n.lut) {
-        gl->glUniform1f(m_u.lutN, float(n.lut->size()));
-        const float* mn = n.lut->domainMin();
-        const float* mx = n.lut->domainMax();
-        gl->glUniform3f(m_u.lutMin, mn[0], mn[1], mn[2]);
-        gl->glUniform3f(m_u.lutMax, mx[0], mx[1], mx[2]);
-    }
-    gl->glUniform1i(m_u.keyed, n.keyed ? 1 : 0);
-    gl->glUniform1f(m_u.mix, n.mix);
+    const CorrectorUniforms& U = *uniforms;
+    gl->glUseProgram(program->id);
+    kit.setFullscreen(*program);
+    gl->glUniform1i(U.mode, mode);
+    setStageUniforms(gl, n, U);
+    gl->glUniform1i(U.keyed, n.keyed ? 1 : 0);
+    gl->glUniform1f(U.mix, n.mix);
     const GradeQualifier& q = n.qualifier;
-    gl->glUniform1i(m_u.qual, q.enabled ? 1 : 0);
-    gl->glUniform1i(m_u.qualInvert, q.invert ? 1 : 0);
-    gl->glUniform1i(m_u.qualUse,
+    gl->glUniform1i(U.qual, q.enabled ? 1 : 0);
+    gl->glUniform1i(U.qualInvert, q.invert ? 1 : 0);
+    gl->glUniform1i(U.qualUse,
         (q.useHue ? 1 : 0) | (q.useSat ? 2 : 0) | (q.useLum ? 4 : 0) | (q.useRed ? 8 : 0)
             | (q.useGreen ? 16 : 0) | (q.useBlue ? 32 : 0));
-    gl->glUniform1i(m_u.qualMode, int(q.mode));
-    gl->glUniform3f(m_u.qualR, float(q.redLow), float(q.redHigh), float(q.redSoft));
-    gl->glUniform3f(m_u.qualG, float(q.greenLow), float(q.greenHigh), float(q.greenSoft));
-    gl->glUniform3f(m_u.qualB, float(q.blueLow), float(q.blueHigh), float(q.blueSoft));
+    gl->glUniform1i(U.qualMode, int(q.mode));
+    gl->glUniform3f(U.qualR, float(q.redLow), float(q.redHigh), float(q.redSoft));
+    gl->glUniform3f(U.qualG, float(q.greenLow), float(q.greenHigh), float(q.greenSoft));
+    gl->glUniform3f(U.qualB, float(q.blueLow), float(q.blueHigh), float(q.blueSoft));
     {
         const int colours = std::min(int(q.colors.size()), kMaxQualifierColors);
         float packed[kMaxQualifierColors * 4] = {};
@@ -1363,15 +1618,15 @@ void GlGrade::drawCorrector(GlKit& kit, const PreparedGradeNode& n, GLuint input
             const float v[4] = {c.r, c.g, c.b, c.subtract ? 1.0f : 0.0f};
             std::copy(v, v + 4, packed + i * 4);
         }
-        gl->glUniform1i(m_u.q3Count, colours);
+        gl->glUniform1i(U.q3Count, colours);
         if (colours > 0)
-            gl->glUniform4fv(m_u.q3, colours, packed);
-        gl->glUniform2f(m_u.q3Range, float(q.colorRange), float(q.colorSoft));
+            gl->glUniform4fv(U.q3, colours, packed);
+        gl->glUniform2f(U.q3Range, float(q.colorRange), float(q.colorSoft));
     }
-    gl->glUniform1i(m_u.useMatte, matte ? 1 : 0);
-    gl->glUniform3f(m_u.qualHue, float(q.hueCenter), float(q.hueWidth) * 0.5f, float(q.hueSoft));
-    gl->glUniform3f(m_u.qualSat, float(q.satLow), float(q.satHigh), float(q.satSoft));
-    gl->glUniform3f(m_u.qualLum, float(q.lumLow), float(q.lumHigh), float(q.lumSoft));
+    gl->glUniform1i(U.useMatte, matte ? 1 : 0);
+    gl->glUniform3f(U.qualHue, float(q.hueCenter), float(q.hueWidth) * 0.5f, float(q.hueSoft));
+    gl->glUniform3f(U.qualSat, float(q.satLow), float(q.satHigh), float(q.satSoft));
+    gl->glUniform3f(U.qualLum, float(q.lumLow), float(q.lumHigh), float(q.lumSoft));
     const int count = std::min(int(n.windows.size()), kMaxGradeWindows);
     int shape[kMaxGradeWindows] = {}, invert[kMaxGradeWindows] = {};
     float opacity[kMaxGradeWindows] = {};
@@ -1389,14 +1644,14 @@ void GlGrade::drawCorrector(GlKit& kit, const PreparedGradeNode& n, GLuint input
         points[i * 2] = ranges[size_t(i) * 2];
         points[i * 2 + 1] = ranges[size_t(i) * 2 + 1];
     }
-    gl->glUniform1i(m_u.winCount, count);
+    gl->glUniform1i(U.winCount, count);
     if (count > 0) {
-        gl->glUniform1iv(m_u.winShape, count, shape);
-        gl->glUniform1iv(m_u.winInvert, count, invert);
-        gl->glUniform1fv(m_u.winOpacity, count, opacity);
-        gl->glUniform4fv(m_u.winGeom, count, geom);
-        gl->glUniform4fv(m_u.winRotSoft, count, rotSoft);
-        gl->glUniform2iv(m_u.winPoints, count, points);
+        gl->glUniform1iv(U.winShape, count, shape);
+        gl->glUniform1iv(U.winInvert, count, invert);
+        gl->glUniform1fv(U.winOpacity, count, opacity);
+        gl->glUniform4fv(U.winGeom, count, geom);
+        gl->glUniform4fv(U.winRotSoft, count, rotSoft);
+        gl->glUniform2iv(U.winPoints, count, points);
     }
     kit.bindTexture(kUnitInput, input);
     kit.bindTexture(kUnitCurves, m_curveTex);
@@ -1406,13 +1661,13 @@ void GlGrade::drawCorrector(GlKit& kit, const PreparedGradeNode& n, GLuint input
     kit.bindTexture(kUnitPoints, m_pointsTex);
     kit.bindTexture(kUnitWarp, m_warpTex);
     kit.bindTexture(kUnitMatte, matte ? matte : input);
-    gl->glUniform1i(m_u.useKeyIn, keyIn ? 1 : 0);
-    gl->glUniform1i(m_u.keyInInvert, n.keyInInvert ? 1 : 0);
+    gl->glUniform1i(U.useKeyIn, keyIn ? 1 : 0);
+    gl->glUniform1i(U.keyInInvert, n.keyInInvert ? 1 : 0);
     kit.bindTexture(kUnitKeyIn, keyIn ? keyIn : input);
     const bool magic = n.magic && (mode == 0 || mode == 1);
-    gl->glUniform1i(m_u.useMagic, magic ? 1 : 0);
-    gl->glUniform1i(m_u.magicInvert, n.magicInvert ? 1 : 0);
-    gl->glUniform4f(m_u.magicRect, float(n.magicRect[0]), float(n.magicRect[1]),
+    gl->glUniform1i(U.useMagic, magic ? 1 : 0);
+    gl->glUniform1i(U.magicInvert, n.magicInvert ? 1 : 0);
+    gl->glUniform4f(U.magicRect, float(n.magicRect[0]), float(n.magicRect[1]),
         float(n.magicRect[2]), float(n.magicRect[3]));
     kit.bindTexture(kUnitMagic, magic ? m_magicTex : input);
     kit.setBlendOver(false);
@@ -1571,6 +1826,20 @@ PooledTarget GlGrade::apply(GlKit& kit, const RenderTarget& input, const Prepare
         return constKeys[size_t(index)]->texture;
     };
 
+    // How many nodes read each node (and the grade's outputs): only a node read once can be
+    // fused into the node that reads it.
+    std::vector<int> readers(count, 0);
+    for (const PreparedGradeNode& m : grade.nodes) {
+        for (const int from : m.inputs)
+            if (from >= 0)
+                ++readers[size_t(from)];
+        if (m.keyIn >= 0)
+            ++readers[size_t(m.keyIn)];
+    }
+    for (const int from : {grade.output, grade.alpha})
+        if (from >= 0)
+            ++readers[size_t(from)];
+
     for (size_t i = 0; i < count; ++i) {
         const PreparedGradeNode& n = grade.nodes[i];
         switch (n.type) {
@@ -1580,6 +1849,38 @@ PooledTarget GlGrade::apply(GlKit& kit, const RenderTarget& input, const Prepare
             if (n.bypassed) {
                 constAlpha[i] = 0.0f;
                 break;
+            }
+            if (chainable(n)) {
+                // A run of plain nodes, each read only by the next: one pass for the run (as
+                // mpv/libplacebo chain colour operations in one shader). One texture per kind.
+                std::vector<const PreparedGradeNode*> run{&n};
+                int curves = n.curves ? 1 : 0, luts = n.lut ? 1 : 0, warps = n.warp ? 1 : 0;
+                while (run.size() < kMaxChain && i + run.size() < count) {
+                    const size_t last = i + run.size() - 1;
+                    const PreparedGradeNode& m = grade.nodes[last + 1];
+                    if (!chainable(m) || m.inputs[0] != int(last) || readers[last] != 1
+                        || constAlpha[last] != 1.0f)
+                        break;
+                    if (curves + (m.curves ? 1 : 0) > 1 || luts + (m.lut ? 1 : 0) > 1
+                        || warps + (m.warp ? 1 : 0) > 1)
+                        break;
+                    curves += m.curves ? 1 : 0;
+                    luts += m.lut ? 1 : 0;
+                    warps += m.warp ? 1 : 0;
+                    run.push_back(&m);
+                }
+                if (run.size() >= 2) {
+                    PooledTarget fused = kit.acquire(size);
+                    kit.bindTarget(*fused);
+                    if (drawChain(kit, run, in)) {
+                        const size_t lastIndex = i + run.size() - 1;
+                        for (size_t r = i; r <= lastIndex; ++r)
+                            texture[r] = fused->texture;
+                        owned[lastIndex] = std::move(fused);
+                        i = lastIndex;
+                        break;
+                    }
+                }
             }
             constAlpha[i] = n.mix;
             PooledTarget matte; // the qualifier matte after Matte Finesse

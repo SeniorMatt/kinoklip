@@ -8,6 +8,7 @@
 #include "render/GlKit.h"
 #include "render/GradeEval.h"
 
+#include <map>
 #include <memory>
 #include <vector>
 
@@ -87,6 +88,21 @@ private:
     QSet<QString> m_warnedEffects;
     GlProgram m_corrector;
     CorrectorUniforms m_u;
+    struct CorrectorVariant
+    {
+        GlProgram program;
+        std::vector<CorrectorUniforms> u;
+        bool failed = false;
+    };
+    /// Specialised corrector programs for plain nodes, keyed by the active features.
+    std::map<int, CorrectorVariant> m_variants;
+    static void lookupCorrector(
+        GlFunctions* gl, GlProgram& prog, std::vector<CorrectorUniforms>& all, int stages);
+    static void setStageUniforms(
+        GlFunctions* gl, const PreparedGradeNode& n, const CorrectorUniforms& U);
+    /// One pass for a run of plain consecutive corrector nodes (see canFuse in GlGrade.cpp).
+    [[nodiscard]] bool drawChain(GlKit& kit, const std::vector<const PreparedGradeNode*>& nodes, GLuint input);
+    std::map<std::vector<int>, CorrectorVariant> m_chains;
     GlProgram m_parallel;
     GLint m_parallelCount = -1;
     GlProgram m_layer;
