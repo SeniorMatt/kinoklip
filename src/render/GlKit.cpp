@@ -628,7 +628,8 @@ void GlKit::kernelPass(const RenderTarget& src, const RenderTarget& dst, const d
     drawQuad();
 }
 
-PooledTarget GlKit::gaussianBlur(const RenderTarget& src, double sigmaPx, bool conservative)
+PooledTarget GlKit::gaussianBlur(
+    const RenderTarget& src, double sigmaPx, bool conservative, bool keepLowRes)
 {
     constexpr double kNegligibleSigma = 0.25;
     if (sigmaPx < kNegligibleSigma)
@@ -650,7 +651,7 @@ PooledTarget GlKit::gaussianBlur(const RenderTarget& src, double sigmaPx, bool c
     blurPass(*level, *horizontal, sigma, true);
     PooledTarget vertical = acquire(level->size, src.format);
     blurPass(*horizontal, *vertical, sigma, false);
-    if (level == &src)
+    if (level == &src || keepLowRes)
         return vertical;
     return resample(*vertical, src.size); // blurred, so bilinear upsampling is invisible
 }
@@ -670,6 +671,8 @@ PooledTarget GlKit::gaussianBlurFromHalf(const RenderTarget& half, double halfSi
     blurPass(*level, *horizontal, sigma, true);
     PooledTarget vertical = acquire(level->size, half.format);
     blurPass(*horizontal, *vertical, sigma, false);
+    if (!fullSize.isValid())
+        return vertical;
     return resample(*vertical, fullSize);
 }
 
