@@ -46,6 +46,35 @@ void main()
                     .c_str(),
                 why))
             return false;
+        // Same bright pass at half size: averages the 4 thresholded texels of each 2x2 block,
+        // exactly what bright pass + 2x2 box downsample give, in one pass and without the
+        // full-size intermediate (the downsample-while-filtering trick of Blender's glare and
+        // Kdenlive/MLT's glow, which also threshold at reduced size).
+        if (!m_brightHalf.build(gl, "glow_bright_half",
+                (std::string(kGlslCommon) + R"(
+uniform sampler2D uTex;
+uniform float uThreshold;
+uniform vec2 uHalfTexel; // half a source texel in uv
+vec4 bright(vec2 uv)
+{
+    vec4 t = texture(uTex, uv);
+    return t * smoothstep(uThreshold - 0.1, uThreshold + 0.1, luma(straight(t)));
+}
+void main()
+{
+    vec2 h = uHalfTexel;
+    fragColor = 0.25 * (bright(vUv + vec2(-h.x, -h.y)) + bright(vUv + vec2(h.x, -h.y))
+                        + bright(vUv + vec2(-h.x, h.y)) + bright(vUv + vec2(h.x, h.y)));
+}
+)")
+                    .c_str(),
+                why))
+            return false;
+        m_thresholdHalf = m_brightHalf.uniform(gl, "uThreshold");
+        m_halfTexel = m_brightHalf.uniform(gl, "uHalfTexel");
+        gl->glUseProgram(m_brightHalf.id);
+        gl->glUniform1i(m_brightHalf.uniform(gl, "uTex"), 0);
+        gl->glUseProgram(0);
         // Combine: add the tinted, blurred light; outside the clip's alpha it adds coverage.
         if (!m_combine.build(gl, "glow_combine", R"(
 uniform sampler2D uTex;
@@ -74,6 +103,7 @@ void main()
     void destroy(GlKit& kit) override
     {
         m_bright.destroy(kit.gl());
+        m_brightHalf.destroy(kit.gl());
         m_combine.destroy(kit.gl());
     }
     double paddingPx(const ParamSet& p, int64_t f) const override
@@ -88,16 +118,34 @@ void main()
     {
         const ParamSet& p = *in.params;
         GlFunctions* gl = kit.gl();
-        PooledTarget bright = kit.acquire(in.layer->size, in.layer->format);
-        kit.bindTarget(*bright);
-        kit.setBlendOver(false);
-        gl->glUseProgram(m_bright.id);
-        kit.setFullscreen(m_bright);
-        gl->glUniform1f(m_threshold, float(val(p, k::Threshold, in.localFrame, 70) / 100.0));
-        kit.bindTexture(0, in.layer->texture);
-        kit.drawQuad();
+        const float threshold = float(val(p, k::Threshold, in.localFrame, 70) / 100.0);
         const double sigma = val(p, k::Radius, in.localFrame, 20) * in.scale * kSigmaPerRadius;
-        PooledTarget blurred = kit.gaussianBlur(*bright, sigma);
+        PooledTarget bright, blurred;
+        if (!GlKit::blursDirect(sigma) && in.layer->size.width() > 16
+            && in.layer->size.height() > 16) {
+            const QSize full = in.layer->size;
+            bright = kit.acquire(QSize((full.width() + 1) / 2, (full.height() + 1) / 2),
+                in.layer->format);
+            kit.bindTarget(*bright);
+            kit.setBlendOver(false);
+            gl->glUseProgram(m_brightHalf.id);
+            kit.setFullscreen(m_brightHalf);
+            gl->glUniform1f(m_thresholdHalf, threshold);
+            gl->glUniform2f(m_halfTexel, 0.5f / float(full.width()), 0.5f / float(full.height()));
+            kit.bindTexture(0, in.layer->texture);
+            kit.drawQuad();
+            blurred = kit.gaussianBlurFromHalf(*bright, sigma * 0.5, full);
+        } else {
+            bright = kit.acquire(in.layer->size, in.layer->format);
+            kit.bindTarget(*bright);
+            kit.setBlendOver(false);
+            gl->glUseProgram(m_bright.id);
+            kit.setFullscreen(m_bright);
+            gl->glUniform1f(m_threshold, threshold);
+            kit.bindTexture(0, in.layer->texture);
+            kit.drawQuad();
+            blurred = kit.gaussianBlur(*bright, sigma);
+        }
         const RenderTarget& light = blurred ? *blurred : *bright;
 
         const fxmath::Rgb tint = colorParam(p, k::Color, {1.f, 1.f, 1.f});
@@ -116,8 +164,8 @@ void main()
     }
 
 private:
-    GlProgram m_bright, m_combine;
-    GLint m_threshold = -1, m_tint = -1;
+    GlProgram m_bright, m_brightHalf, m_combine;
+    GLint m_threshold = -1, m_tint = -1, m_thresholdHalf = -1, m_halfTexel = -1;
 };
 
 // ---- film_grain ----

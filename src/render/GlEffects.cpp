@@ -175,7 +175,46 @@ void main()
                 why))
             return false;
         m_amount = uniform(kit, "uAmount");
+        // Fused pass: vertical blur of the horizontally blurred copy + the unsharp combine, so
+        // a direct (small sigma) sharpen takes 2 passes instead of 3 (same idea as mpv's
+        // fused scaler/blur shader chains and ffmpeg's unsharp filter, which does both in one).
+        GlFunctions* gl = kit.gl();
+        if (!m_fused.build(gl, "sharpen_fused", R"(
+uniform sampler2D uTex;
+uniform sampler2D uSecond; // horizontally blurred copy
+uniform float uAmount;
+uniform float uStepY;
+uniform int uTaps;
+uniform float uWeight[16];
+uniform float uOffset[16];
+void main()
+{
+    vec4 s = texture(uTex, vUv);
+    vec4 b = texture(uSecond, vUv) * uWeight[0];
+    for (int i = 1; i < uTaps; ++i) {
+        vec2 o = vec2(0.0, uStepY * uOffset[i]);
+        b += (texture(uSecond, vUv + o) + texture(uSecond, vUv - o)) * uWeight[i];
+    }
+    fragColor = vec4(clamp(s.rgb + uAmount * (s.rgb - b.rgb), 0.0, s.a), s.a);
+}
+)",
+                why))
+            return false;
+        m_fAmount = m_fused.uniform(gl, "uAmount");
+        m_fStep = m_fused.uniform(gl, "uStepY");
+        m_fTaps = m_fused.uniform(gl, "uTaps");
+        m_fWeight = m_fused.uniform(gl, "uWeight");
+        m_fOffset = m_fused.uniform(gl, "uOffset");
+        gl->glUseProgram(m_fused.id);
+        gl->glUniform1i(m_fused.uniform(gl, "uTex"), 0);
+        gl->glUniform1i(m_fused.uniform(gl, "uSecond"), 1);
+        gl->glUseProgram(0);
         return true;
+    }
+    void destroy(GlKit& kit) override
+    {
+        PassEffect::destroy(kit);
+        m_fused.destroy(kit.gl());
     }
     bool isIdentity(const ParamSet& p, int64_t f) const override
     {
@@ -184,8 +223,29 @@ void main()
     PooledTarget apply(GlKit& kit, const EffectInput& in) override
     {
         const double radius = in.params->value(kRadius, in.localFrame, 1.0) * in.scale;
-        PooledTarget blurred
-            = kit.gaussianBlur(*in.layer, std::max(radius, kMinRadiusPx) * kSigmaPerRadius);
+        const double sigma = std::max(radius, kMinRadiusPx) * kSigmaPerRadius;
+        const float amount
+            = float(in.params->value(kAmount, in.localFrame, 50.0) / 100.0 * 2.0);
+        if (GlKit::blursDirect(sigma) && sigma >= 0.25) {
+            GlFunctions* gl = kit.gl();
+            PooledTarget h = kit.blurHorizontal(*in.layer, sigma);
+            const GlKit::BlurTaps t = GlKit::gaussianTaps(sigma);
+            PooledTarget out = kit.acquire(in.layer->size, in.layer->format);
+            kit.bindTarget(*out);
+            kit.setBlendOver(false);
+            gl->glUseProgram(m_fused.id);
+            kit.setFullscreen(m_fused);
+            gl->glUniform1f(m_fAmount, amount);
+            gl->glUniform1f(m_fStep, 1.0f / float(in.layer->size.height()));
+            gl->glUniform1i(m_fTaps, t.taps);
+            gl->glUniform1fv(m_fWeight, 16, t.weights);
+            gl->glUniform1fv(m_fOffset, 16, t.offsets);
+            kit.bindTexture(0, in.layer->texture);
+            kit.bindTexture(1, h->texture);
+            kit.drawQuad();
+            return out;
+        }
+        PooledTarget blurred = kit.gaussianBlur(*in.layer, sigma);
         if (!blurred)
             return {};
         PooledTarget out = begin(kit, *in.layer);
@@ -198,6 +258,8 @@ void main()
 
 private:
     GLint m_amount = -1;
+    GlProgram m_fused;
+    GLint m_fAmount = -1, m_fStep = -1, m_fTaps = -1, m_fWeight = -1, m_fOffset = -1;
 };
 
 // ---- mirror (flip the layer) ----

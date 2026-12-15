@@ -235,6 +235,27 @@ public:
     /// Edges clamp. @return a new target of src's size; empty handle when sigma is negligible.
     [[nodiscard]] PooledTarget gaussianBlur(const RenderTarget& src, double sigmaPx);
 
+    /// Same as gaussianBlur() when the caller already produced the first 2x2-averaged level
+    /// (@p half, size ceil(full/2)) itself, e.g. fused with a bright pass. @p halfSigma is
+    /// the sigma in half-size pixels. The result has @p fullSize.
+    [[nodiscard]] PooledTarget gaussianBlurFromHalf(
+        const RenderTarget& half, double halfSigma, QSize fullSize);
+
+    /// True when sigma blurs at src's own size (no downscaled copy).
+    [[nodiscard]] static bool blursDirect(double sigmaPx) { return sigmaPx <= kMaxDirectSigma; }
+
+    /// Linear-sampled taps of the Gaussian pass (centre + tap pairs), as the blur shader uses.
+    struct BlurTaps
+    {
+        int taps = 1;
+        float weights[16] = {};
+        float offsets[16] = {};
+    };
+    [[nodiscard]] static BlurTaps gaussianTaps(double sigma);
+    /// Horizontal half of a direct blur (sigma <= kMaxDirectSigma): lets a caller fuse the
+    /// vertical pass with its own combine shader (see gaussianTaps()).
+    [[nodiscard]] PooledTarget blurHorizontal(const RenderTarget& src, double sigma);
+
     /// Separable box blur of @p src: every texel within @p radiusPx (target pixels; the
     /// fraction weights the outermost texel) counts equally. Large radii run on a downscaled
     /// copy like gaussianBlur(). @return a new target; empty handle when the radius is
@@ -263,6 +284,7 @@ private:
     /// normalised here), using linear-sampled tap pairs.
     void kernelPass(const RenderTarget& src, const RenderTarget& dst, const double* raw, int radius,
         bool horizontal);
+    static BlurTaps kernelTaps(const double* raw, int radius);
 
     GlFunctions* m_gl;
     TargetPool m_targets;

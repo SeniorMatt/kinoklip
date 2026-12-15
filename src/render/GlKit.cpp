@@ -567,29 +567,52 @@ void GlKit::blurPass(
     kernelPass(src, dst, raw, radius, horizontal);
 }
 
-void GlKit::kernelPass(const RenderTarget& src, const RenderTarget& dst, const double* raw,
-    int radius, bool horizontal)
+GlKit::BlurTaps GlKit::kernelTaps(const double* raw, int radius)
 {
     // Normalise the symmetric kernel raw[0..radius], then merge neighbour pairs (i, i+1) into
     // one bilinear tap at their weighted centre.
-    float weights[kMaxBlurTaps] = {};
-    float offsets[kMaxBlurTaps] = {};
+    BlurTaps t;
     radius = std::min(radius, 2 * (kMaxBlurTaps - 1));
     double sum = 0;
     for (int i = 0; i <= radius; ++i)
         sum += i == 0 ? raw[i] : 2.0 * raw[i];
-    weights[0] = float(raw[0] / sum);
-    int taps = 1;
+    t.weights[0] = float(raw[0] / sum);
     for (int i = 1; i <= radius; i += 2) {
         const double w1 = raw[i];
         const double w2 = i + 1 <= radius ? raw[i + 1] : 0.0;
         const double w = w1 + w2;
         if (w <= 0.0)
             continue;
-        weights[taps] = float(w / sum);
-        offsets[taps] = float((i * w1 + (i + 1) * w2) / w);
-        ++taps;
+        t.weights[t.taps] = float(w / sum);
+        t.offsets[t.taps] = float((i * w1 + (i + 1) * w2) / w);
+        ++t.taps;
     }
+    return t;
+}
+
+GlKit::BlurTaps GlKit::gaussianTaps(double sigma)
+{
+    double raw[2 * kMaxBlurTaps + 2] = {};
+    const int radius = std::min(int(std::ceil(3.0 * sigma)), 2 * (kMaxBlurTaps - 1));
+    for (int i = 0; i <= radius; ++i)
+        raw[i] = std::exp(-0.5 * i * i / (sigma * sigma));
+    return kernelTaps(raw, radius);
+}
+
+PooledTarget GlKit::blurHorizontal(const RenderTarget& src, double sigma)
+{
+    PooledTarget out = acquire(src.size, src.format);
+    blurPass(src, *out, sigma, true);
+    return out;
+}
+
+void GlKit::kernelPass(const RenderTarget& src, const RenderTarget& dst, const double* raw,
+    int radius, bool horizontal)
+{
+    const BlurTaps t = kernelTaps(raw, radius);
+    const int taps = t.taps;
+    const float* weights = t.weights;
+    const float* offsets = t.offsets;
 
     bindTarget(dst);
     setBlendOver(false);
@@ -629,6 +652,24 @@ PooledTarget GlKit::gaussianBlur(const RenderTarget& src, double sigmaPx)
     if (level == &src)
         return vertical;
     return resample(*vertical, src.size); // blurred, so bilinear upsampling is invisible
+}
+
+PooledTarget GlKit::gaussianBlurFromHalf(const RenderTarget& half, double halfSigma, QSize fullSize)
+{
+    PooledTarget scaled;
+    const RenderTarget* level = &half;
+    double sigma = halfSigma;
+    while (sigma > kMaxDirectSigma && level->size.width() > 8 && level->size.height() > 8) {
+        const QSize next((level->size.width() + 1) / 2, (level->size.height() + 1) / 2);
+        scaled = resample(*level, next);
+        level = scaled.get();
+        sigma *= 0.5;
+    }
+    PooledTarget horizontal = acquire(level->size, half.format);
+    blurPass(*level, *horizontal, sigma, true);
+    PooledTarget vertical = acquire(level->size, half.format);
+    blurPass(*horizontal, *vertical, sigma, false);
+    return resample(*vertical, fullSize);
 }
 
 PooledTarget GlKit::boxBlur(const RenderTarget& src, double radiusPx)
