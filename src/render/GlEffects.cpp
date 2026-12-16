@@ -245,7 +245,7 @@ void main()
             kit.drawQuad();
             return out;
         }
-        PooledTarget blurred = kit.gaussianBlur(*in.layer, sigma, false, true);
+        PooledTarget blurred = kit.gaussianBlur(*in.layer, sigma);
         if (!blurred)
             return {};
         PooledTarget out = begin(kit, *in.layer);

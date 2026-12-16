@@ -44,26 +44,6 @@ void main()
 }
 )";
 
-/// Bright pass at half size: the mean of the 4 thresholded texels of each 2x2 block, i.e.
-/// bright pass + exact 2x2 box downsample in one pass (as Glow, Blender's glare and MLT's glow).
-const char* const kBrightHalfFragment = R"(
-uniform sampler2D uTex;
-uniform vec2 uThreshold; // threshold, knee (> 0)
-uniform vec2 uHalfTexel; // half a source texel in uv
-vec4 bright(vec2 uv)
-{
-    vec4 t = texture(uTex, uv);
-    return t * smoothstep(uThreshold.x - uThreshold.y, uThreshold.x + uThreshold.y,
-                          luma(straight(t)));
-}
-void main()
-{
-    vec2 h = uHalfTexel;
-    fragColor = 0.25 * (bright(vUv + vec2(-h.x, -h.y)) + bright(vUv + vec2(h.x, -h.y))
-                        + bright(vUv + vec2(-h.x, h.y)) + bright(vUv + vec2(h.x, h.y)));
-}
-)";
-
 /// Additive combine: uSecond / uThird / uFourth (light layers, weights uWeights) tinted by
 /// uTint, saturation uSaturation; uMode 1 = halation (the light is kept off the bright core
 /// in uFourth).
@@ -125,14 +105,8 @@ public:
         const std::string combine = std::string(kGlslCommon) + kCombineFragment;
         if (!m_bright.build(gl, "light_bright", bright.c_str(), why)
             || !m_combine.build(gl, "light_combine", combine.c_str(), why)
-            || !m_rays.build(gl, "light_rays", kRaysFragment, why)
-            || !m_brightHalf.build(gl, "light_bright_half",
-                (std::string(kGlslCommon) + kBrightHalfFragment).c_str(), why))
+            || !m_rays.build(gl, "light_rays", kRaysFragment, why))
             return false;
-        m_thresholdHalf = m_brightHalf.uniform(gl, "uThreshold");
-        m_halfTexel = m_brightHalf.uniform(gl, "uHalfTexel");
-        gl->glUseProgram(m_brightHalf.id);
-        gl->glUniform1i(m_brightHalf.uniform(gl, "uTex"), 0);
         m_threshold = m_bright.uniform(gl, "uThreshold");
         m_weights = m_combine.uniform(gl, "uWeights");
         m_tint = m_combine.uniform(gl, "uTint");
@@ -158,7 +132,6 @@ public:
         m_bright.destroy(kit.gl());
         m_combine.destroy(kit.gl());
         m_rays.destroy(kit.gl());
-        m_brightHalf.destroy(kit.gl());
     }
 
 protected:
@@ -178,24 +151,6 @@ protected:
     {
         PooledTarget out = beginPass(kit, m_bright, src);
         kit.gl()->glUniform2f(m_threshold, float(threshold), float(std::max(knee, 1e-3)));
-        kit.drawQuad();
-        return out;
-    }
-
-    /// Bright pass and 2x2 downsample in one pass: a target of ceil(size / 2).
-    PooledTarget brightPassHalf(
-        GlKit& kit, const RenderTarget& src, double threshold, double knee)
-    {
-        const QSize full = src.size;
-        PooledTarget out = kit.acquire(QSize((full.width() + 1) / 2, (full.height() + 1) / 2),
-            src.format);
-        kit.bindTarget(*out);
-        kit.setBlendOver(false);
-        kit.gl()->glUseProgram(m_brightHalf.id);
-        kit.setFullscreen(m_brightHalf);
-        kit.bindTexture(0, src.texture);
-        kit.gl()->glUniform2f(m_thresholdHalf, float(threshold), float(std::max(knee, 1e-3)));
-        kit.gl()->glUniform2f(m_halfTexel, 0.5f / float(full.width()), 0.5f / float(full.height()));
         kit.drawQuad();
         return out;
     }
@@ -243,8 +198,7 @@ protected:
         return pass(src, 1.0);
     }
 
-    GlProgram m_bright, m_brightHalf, m_combine, m_rays;
-    GLint m_thresholdHalf = -1, m_halfTexel = -1;
+    GlProgram m_bright, m_combine, m_rays;
     GLint m_threshold = -1, m_weights = -1, m_tint = -1, m_saturation = -1, m_mode = -1,
           m_rayCentre = -1, m_rayLogScale = -1, m_rayTaps = -1;
 };
@@ -302,25 +256,12 @@ public:
     {
         const ParamSet& p = *in.params;
         const int64_t f = in.localFrame;
-        const double threshold = val(p, k::Threshold, f, 60) / 100.0;
+        PooledTarget bright = brightPass(kit, *in.layer, val(p, k::Threshold, f, 60) / 100.0, 0.2);
         const double sigma = val(p, k::Radius, f, 30) * in.scale * kSigmaPerRadius;
-        PooledTarget bright, a, b, c;
         // Three octaves: tight, medium and wide light (a smooth, long-tailed falloff).
-        if (GlKit::halvesAt(sigma * 0.5) && in.layer->size.width() > 16
-            && in.layer->size.height() > 16) {
-            // All three blurs run below half size anyway: threshold + downsample once, blur
-            // from that level and let the combine sample the low-res results by uv.
-            bright = brightPassHalf(kit, *in.layer, threshold, 0.2);
-            const QSize none;
-            a = kit.gaussianBlurFromHalf(*bright, sigma * 0.25, none);
-            b = kit.gaussianBlurFromHalf(*bright, sigma * 0.5, none);
-            c = kit.gaussianBlurFromHalf(*bright, sigma, none);
-        } else {
-            bright = brightPass(kit, *in.layer, threshold, 0.2);
-            a = kit.gaussianBlur(*bright, sigma * 0.5);
-            b = kit.gaussianBlur(*bright, sigma);
-            c = kit.gaussianBlur(*bright, sigma * 2.0);
-        }
+        PooledTarget a = kit.gaussianBlur(*bright, sigma * 0.5);
+        PooledTarget b = kit.gaussianBlur(*bright, sigma);
+        PooledTarget c = kit.gaussianBlur(*bright, sigma * 2.0);
         const RenderTarget& la = a ? *a : *bright;
         const RenderTarget& lb = b ? *b : la;
         const RenderTarget& lc = c ? *c : lb;

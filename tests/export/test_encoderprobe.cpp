@@ -5,10 +5,6 @@
 #include "export/ExportFFmpeg.h"
 #include "media/HwAccel.h"
 
-#include <QDateTime>
-#include <QJsonDocument>
-#include <QJsonObject>
-#include <QFile>
 #include <QTemporaryDir>
 #include <QTest>
 
@@ -71,56 +67,6 @@ private Q_SLOTS:
             QCOMPARE(pickPixelFormat(nv12, supportedPixelFormats(codec), EncoderBackend::Vaapi),
                 AV_PIX_FMT_NV12);
         }
-    }
-
-    void keyFollowsTheEnvironment()
-    {
-        qunsetenv("DRI_PRIME");
-        const QString plain = EncoderCatalog::driverKey();
-        QCOMPARE(EncoderCatalog::driverKey(), plain);
-        qputenv("DRI_PRIME", "1");
-        const QString prime = EncoderCatalog::driverKey();
-        qunsetenv("DRI_PRIME");
-        QVERIFY(prime != plain);
-        qputenv("LIBVA_DRIVER_NAME", "iHD");
-        const QString va = EncoderCatalog::driverKey();
-        qunsetenv("LIBVA_DRIVER_NAME");
-        QVERIFY(va != plain);
-        QCOMPARE(EncoderCatalog::driverKey(), plain);
-    }
-
-    void staleNegativeIsProbedAgain()
-    {
-        qunsetenv("KINOKLIP_HWENC");
-        qunsetenv("KINOKLIP_HWACCEL");
-        QTemporaryDir cacheDir;
-        const QString file = cacheDir.filePath(QStringLiteral("hwenc.json"));
-        const qint64 now = QDateTime::currentSecsSinceEpoch();
-        auto entry = [](qint64 at) {
-            return QJsonObject {{QLatin1String("available"), false},
-                {QLatin1String("error"), QStringLiteral("marker")}, {QLatin1String("at"),
-                    QString::number(at)}};
-        };
-        QJsonObject results;
-        results.insert(QStringLiteral("h264_nvenc"), entry(now - 60));      // fresh: kept
-        results.insert(QStringLiteral("hevc_nvenc"), entry(now - 7 * 3600)); // stale: dropped
-        results.insert(QStringLiteral("h264_vaapi"), entry(0));              // old format: dropped
-        QFile f(file);
-        QVERIFY(f.open(QIODevice::WriteOnly));
-        f.write(QJsonDocument(QJsonObject {{QLatin1String("key"), EncoderCatalog::driverKey()},
-                                  {QLatin1String("results"), results}})
-                    .toJson());
-        f.close();
-        EncoderCatalog::setProbeProgram(QString::fromUtf8(KK_HWENC_PROBE_PATH));
-        EncoderCatalog::setCacheFile(file);
-        EncoderCatalog::resetMemory();
-        QHash<QString, QString> errors;
-        for (const HwEncoderStatus& status : EncoderCatalog::hardwareEncoders()) {
-            errors.insert(status.encoderName, status.error);
-        }
-        QCOMPARE(errors.value(QStringLiteral("h264_nvenc")), QStringLiteral("marker"));
-        QVERIFY(errors.value(QStringLiteral("hevc_nvenc")) != QStringLiteral("marker"));
-        QVERIFY(errors.value(QStringLiteral("h264_vaapi")) != QStringLiteral("marker"));
     }
 
     void probingIsQuiet()

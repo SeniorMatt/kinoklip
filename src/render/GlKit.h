@@ -235,22 +235,13 @@ public:
     /// Edges clamp. @return a new target of src's size; empty handle when sigma is negligible.
     /// @param conservative halve only above kMaxDirectSigma (the compositing filters, whose CPU
     ///        reference blurs at full resolution); false halves above kHalveAboveSigma, faster.
-    [[nodiscard]] PooledTarget gaussianBlur(const RenderTarget& src, double sigmaPx, bool conservative = false,
-        bool keepLowRes = false);
-
-    /// @param keepLowRes return the blurred downscaled level as is (no upsample pass) when the
-    ///        resolution was halved; the caller must sample it by uv (linear filter), which
-    ///        gives the same picture as the upsampled copy.
+    [[nodiscard]] PooledTarget gaussianBlur(const RenderTarget& src, double sigmaPx, bool conservative = false);
 
     /// Same as gaussianBlur() when the caller already produced the first 2x2-averaged level
     /// (@p half, size ceil(full/2)) itself, e.g. fused with a bright pass. @p halfSigma is
-    /// the sigma in half-size pixels. The result has @p fullSize; an invalid
-    /// (default) @p fullSize returns the blurred low-res level as is (sample it by uv).
+    /// the sigma in half-size pixels. The result has @p fullSize.
     [[nodiscard]] PooledTarget gaussianBlurFromHalf(
         const RenderTarget& half, double halfSigma, QSize fullSize);
-
-    /// True when gaussianBlur() halves the resolution for @p sigmaPx (non-conservative).
-    [[nodiscard]] static bool halvesAt(double sigmaPx) { return sigmaPx > kHalveAboveSigma; }
 
     /// True when sigma blurs at src's own size (no downscaled copy).
     [[nodiscard]] static bool blursDirect(double sigmaPx) { return sigmaPx <= kMaxDirectSigma; }

@@ -134,7 +134,7 @@ void main()
             gl->glUniform2f(m_halfTexel, 0.5f / float(full.width()), 0.5f / float(full.height()));
             kit.bindTexture(0, in.layer->texture);
             kit.drawQuad();
-            blurred = kit.gaussianBlurFromHalf(*bright, sigma * 0.5, QSize()); // sampled by uv
+            blurred = kit.gaussianBlurFromHalf(*bright, sigma * 0.5, full);
         } else {
             bright = kit.acquire(in.layer->size, in.layer->format);
             kit.bindTarget(*bright);
