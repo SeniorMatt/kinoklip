@@ -20,4 +20,4 @@ Round 2: hwenc probe cache keyed on environment/NVIDIA libs, stale negatives exp
 Limit, honestly:
 - At the limit (evidence): ProRes (beats floor), 4K HEVC (+11-19 %, decode-bound), NVIDIA every case (+14 % or less, startup/pipeline fill), audio (0.3 s startup), playback (all at source rate).
 - Not proven at the limit: Intel plain +33 % (needs zero-copy GL->encoder, gain unknown); Intel color/fusion/effects +120-180 % (GPU pass/bandwidth bound on iGPU, est. 1-2 s each from more fusion and 8-bit earlier); reverse +63-100 % (3.5 s sys time unprofiled; profile first).
-- Not yet verified: leaks/soak on round-2 sources (run dispatched, branch perf-leaks2); no-GPU frame compare of round-2 shaders.
+- Leaks/soak on round-2 sources: clean (run 49697616566). Not done: no-GPU frame compare of round-2 shaders.
