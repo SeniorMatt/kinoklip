@@ -9,6 +9,7 @@
 #include "app/FirstPaint.h"
 #include "app/CommandLine.h"
 #include "app/GraphicsCheck.h"
+#include "app/GpuCrashGuard.h"
 #include "app/MainWindow.h"
 #include "app/MenuReference.h"
 #include "app/ProjectController.h"
@@ -341,6 +342,7 @@ int runCommandLine(int argc, char** argv, const QStringList& arguments)
                 return code;
         }
     }
+    kk::gpuguard::installBeforeApplication(); // issue #95: software renderer after a driver crash
     configureOpenGL();
     QGuiApplication app(argc, argv);
     setApplicationIdentity();
@@ -409,6 +411,7 @@ int main(int argc, char** argv)
         qputenv("QT_QPA_PLATFORM", "offscreen");
 #endif
     applyUiScale();
+    kk::gpuguard::installBeforeApplication(); // issue #95: software renderer after a driver crash
     configureOpenGL();
     kk::theme::initBeforeApplication(); // bundled Breeze icons; must precede QApplication
     std::unique_ptr<QApplication> appOwner = kk::startuptrace::enabled()
@@ -603,6 +606,7 @@ int main(int argc, char** argv)
     window.showRestored();
     kk::startuptrace::mark("window shown (show() returned)");
     QTimer::singleShot(0, &window, [] { kk::startuptrace::mark("event loop idle (first iteration)"); });
+    QTimer::singleShot(0, &window, [&window] { kk::gpuguard::noticeAfterApplication(&window); });
     // The project given on the command line (openFile() first offers its autosave if a crash
     // left one), otherwise crash recovery of any project. Without either, the Project Manager (or,
     // by preference, the last project). Offscreen runs (CI, scripted checks) never get the Project
