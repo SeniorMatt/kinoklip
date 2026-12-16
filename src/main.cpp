@@ -73,6 +73,15 @@
 #include <functional>
 #include <memory>
 
+#ifdef _WIN32
+// Ask hybrid-GPU laptops (NVIDIA Optimus, AMD PowerXpress) to run Kinoklip on the discrete GPU.
+// Some integrated-GPU OpenGL drivers crash on our pipeline (issue #95).
+extern "C" {
+__declspec(dllexport) unsigned long NvOptimusEnablement = 1;
+__declspec(dllexport) int AmdPowerXpressRequestHighPerformance = 1;
+}
+#endif
+
 namespace {
 
 /// With KK_STARTUP_TRACE=1: an application that reports every event handler that takes 8 ms or
