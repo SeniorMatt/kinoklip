@@ -631,6 +631,9 @@ public slots:
     /// playback run.
     void setDynamicTrim(bool on);
     [[nodiscard]] bool dynamicTrim() const { return m_dynamicTrim; }
+    /// The Cut page shares this controller but has no Dynamic Trim: while it is shown, playback
+    /// never moves the selection, whatever the Edit page's mode (Discord report, 1.17.2).
+    void setDynamicTrimSuspended(bool suspended);
     /// Playback stopped: closes a dynamic-trim run (one undo step). Connected to the program
     /// engine's rate changes.
     void playbackStopped() { endDynamicRun(); }
@@ -765,6 +768,7 @@ private:
     std::function<QStringList()> m_mediaSelectionProvider;
     QSet<quint64> m_retimeShown; ///< clips showing their speed bar (view state)
     bool m_dynamicTrim = false;
+    bool m_dynamicSuspended = false;
     bool m_dynamicOpen = false; ///< an undoable dynamic-trim run is in progress
     quint64 m_slideClip = 0; ///< see setSlideClip()
     int64_t m_dynamicLast = 0; ///< playhead at the last dynamic-trim step

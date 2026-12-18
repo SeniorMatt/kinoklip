@@ -307,6 +307,7 @@ void CutPage::showEvent(QShowEvent* event)
 {
     Page::showEvent(event);
     setCutActionsEnabled(true);
+    m_controller->setDynamicTrimSuspended(true);
     applyDefaultZoom();
     m_lower->centreOnPlayhead();
     syncOverviewRange();
@@ -321,6 +322,7 @@ void CutPage::hideEvent(QHideEvent* event)
         return; // minimised: keep the state
     m_review->stop();
     setCutActionsEnabled(false);
+    m_controller->setDynamicTrimSuspended(false);
 }
 
 bool CutPage::eventFilter(QObject* watched, QEvent* event)

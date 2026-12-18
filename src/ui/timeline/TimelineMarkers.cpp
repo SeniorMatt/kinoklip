@@ -324,6 +324,13 @@ void TimelineController::setDynamicTrim(bool on)
     emit stateChanged();
 }
 
+void TimelineController::setDynamicTrimSuspended(bool suspended)
+{
+    if (suspended)
+        endDynamicRun();
+    m_dynamicSuspended = suspended;
+}
+
 bool TimelineController::isPlaying() const
 {
     if (m_playing)
@@ -340,7 +347,7 @@ void TimelineController::onPlayheadMoved(int64_t frame)
         ? effectiveSelection()
         : QVector<quint64> {};
     const bool active
-        = m_dynamicTrim && (!m_selectedEdit.isEmpty() || !clips.isEmpty()) && isPlaying();
+        = m_dynamicTrim && !m_dynamicSuspended && (!m_selectedEdit.isEmpty() || !clips.isEmpty()) && isPlaying();
     if (!active) {
         endDynamicRun();
         return;

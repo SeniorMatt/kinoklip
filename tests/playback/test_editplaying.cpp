@@ -868,6 +868,22 @@ private Q_SLOTS:
         r.engine->stop();
     }
 
+    /// The Cut page suspends Dynamic Trim: playing never moves the selection there.
+    void dynamicTrimSuspendedOnTheCutPageMovesNothing()
+    {
+        Rig r;
+        r.c.setSelectedEdit({r.red, r.green});
+        r.c.setDynamicTrim(true);
+        r.c.setDynamicTrimSuspended(true);
+        const int undoBefore = r.f.project.undoStack()->index();
+        QVERIFY(r.playFrom(100));
+        QTRY_VERIFY_WITH_TIMEOUT(r.engine->position() > 104, 3000);
+        r.engine->stop();
+        QCOMPARE(r.f.project.undoStack()->index(), undoBefore);
+        r.c.setDynamicTrimSuspended(false);
+        r.c.setDynamicTrim(false);
+    }
+
     void spec48_8_preferenceIsStoredAndDefaultsToKeepPlaying()
     {
         QSettings s;
