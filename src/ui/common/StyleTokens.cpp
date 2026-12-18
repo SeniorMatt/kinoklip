@@ -107,7 +107,7 @@ bool resolveLook()
     static const bool initial = [] {
         if (qEnvironmentVariableIsSet("KK_RESOLVE_LOOK"))
             return qEnvironmentVariableIntValue("KK_RESOLVE_LOOK") != 0;
-        return QSettings().value(QLatin1String(prefs::kResolveLook), false).toBool();
+        return QSettings().value(QLatin1String(prefs::kResolveLook), true).toBool(); // on by default since 2.0
     }();
     return initial;
 }

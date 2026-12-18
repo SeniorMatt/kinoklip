@@ -369,9 +369,9 @@ foreach(test_src ${KK_TESTS})
   if(KK_SANITIZE)
     set(KK_TEST_TIMEOUT 3600) # a test property overrides ctest --timeout; sanitized runs are slower
   endif()
-  # The Resolve look (Settings > Look) is off by default, but most UI tests measure the Resolve 21
+  # The Resolve look (Settings > Look) is on by default, and most UI tests measure the Resolve 21
   # sizes, so they run with it on; the tests listed in KK_TESTS_CLASSIC_LOOK check the stored
-  # style, colour scheme and icons (the look off) and test_resolvelook switches it itself.
+  # style, colour scheme and icons, so they run with it off, and test_resolvelook switches it itself.
   set(KK_TEST_ENV "QT_QPA_PLATFORM=offscreen")
   if(WIN32 AND (test_name IN_LIST KK_GL_TESTS OR test_name MATCHES "^test_(plugincommands)$"))
     # needs a real OpenGL context, which Qt's offscreen platform has not on Windows: the "windows" platform, and on the
@@ -381,7 +381,9 @@ foreach(test_src ${KK_TESTS})
       list(APPEND KK_TEST_ENV "QT_OPENGL=software")
     endif()
   endif()
-  if(NOT test_name IN_LIST KK_TESTS_CLASSIC_LOOK)
+  if(test_name IN_LIST KK_TESTS_CLASSIC_LOOK)
+    list(APPEND KK_TEST_ENV "KK_RESOLVE_LOOK=0")
+  else()
     list(APPEND KK_TEST_ENV "KK_RESOLVE_LOOK=1")
   endif()
   set_tests_properties(${test_name} PROPERTIES ENVIRONMENT "${KK_TEST_ENV}" TIMEOUT ${KK_TEST_TIMEOUT})
