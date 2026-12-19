@@ -1,4 +1,4 @@
-440 menu entries in 13 menus; 65 panels
+440 menu entries in 13 menus; 66 panels
 
 # Menu and panel reference
 
@@ -517,6 +517,7 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 
 | Panel | What it is |
 |---|---|
+| Embedded Audio | Meters and waveform of the audio inside the clip shown in the source viewer. |
 | Media Pool | The project's media in bins (Master, smart bins, power bins), as posters or a list, with search and colour filter; clips are dragged from here to the timeline. |
 | Media Storage | Browses the folders of this computer and adds media files to the media pool. |
 | Metadata | Shows the details of the selected media and lets you edit its shot, scene and notes fields. |
@@ -609,8 +610,8 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 | Panel | What it is |
 |---|---|
 | Render Queue | One card for each render job with its progress; Render All, Stop and Clear Finished. |
-| Render Range | The timeline overview under the viewer, showing the range that will be rendered. |
 | Render Settings | Preset, file name and location, video, audio and file options and render range of the export; Add to Render Queue is here. |
+| Timeline | The timeline that will be rendered; click the ruler to choose the frame shown in the viewer. |
 | Timeline Viewer | Shows the picture of the timeline at the playhead, with transport controls. |
 
 # Streamlined menu layout
