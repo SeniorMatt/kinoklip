@@ -16,7 +16,7 @@
 - 01:35 Phase 1 started: agents 'foundation' (core model + app shell) and 'media' (FFmpeg engine) running in parallel.
 - 01:36 Downloading AppImage tools (linuxdeploy/appimagetool) was blocked by the safety filter (external executables). Asked user; fallback = own self-extracting single-file launcher.
 - 01:40 User: agents at medium effort from now on, keep usage lean. Scheduled auto-resume at 03:22 + hourly heartbeat.
-- 01:36 Command logging hook added: every Bash command / file write by me and all agents → ~/cutwise/logs/commands.log (watch live: tail -f ~/cutwise/logs/commands.log).
+- 01:36 Command logging hook added: every Bash command / file write by me and all agents → /mnt/Data/Matthew/Workshop/Projects/Kinoklip/Source/logs/commands.log (watch live: tail -f /mnt/Data/Matthew/Workshop/Projects/Kinoklip/Source/logs/commands.log).
 - 01:45 User: performance first (readability via comments), GPU acceleration on all vendors. PLAN + CODING_STYLE updated; running agents notified (media: hw decode NVDEC/VAAPI/Vulkan + raw YUV frames; foundation: GL 3.3 context, cheap hot paths). gh CLI installed for GitHub repo.
 - 01:45 Target machine noted: T14s Gen 2 (i5-1145G7, Iris Xe, KDE Linux/Wayland) → VAAPI primary; media agent informed.
 - 02:06 Heartbeat: foundation 3 commits (core model, app shell, tests+READMEs) — finishing; media 1 commit (probe + frame-exact video + sample-exact audio decoders), working on hw decode/cache. Repo name still being chosen with user.
@@ -212,7 +212,7 @@
 ## Handoff 2026-11-09
 - Published: 1.1.6-beta.1 (Fedora fix, issue 1 closed; reporter never confirmed). Main pushed, clean.
 - On main, unreleased: distrofit (nearly all libs bundled as fallbacks, start-failure dialog, scripts/check_distros.sh), readme "Why use Kinoklip over Resolve?", docs/agent-guide.md + opencode.json, docs/recovery.md.
-- Open branch `searchbox` (~/cutwise-wt/searchbox): min-width fix breaks test_mainwindow (sideColumnsKeepDefaultShare, spec24_23_oldLayoutResetOnce). Better: hide/shrink the thumbnail slider when narrow. Not merged.
+- Open branch `searchbox` (/mnt/Data/Matthew/Workshop/Projects/Kinoklip/Screenshots and Sheets/wt/searchbox): min-width fix breaks test_mainwindow (sideColumnsKeepDefaultShare, spec24_23_oldLayoutResetOnce). Better: hide/shrink the thumbnail slider when narrow. Not merged.
 - Next-version list: docs/agent-guide.md "Planned for the next version" (plus issue 2). Nothing started.
 - Pending owner decisions: rewrite history to drop Claude lines (needs explicit go, force-push).
 - Rules: no Claude lines in commits; no Claude note on replies either; releases only on the owner's go; manager at medium effort, delegate per ~/.claude/CLAUDE.md ladder.

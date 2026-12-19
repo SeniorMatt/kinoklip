@@ -49,7 +49,7 @@ rows about your area), docs/clean-room.md.
    ```sh
    git worktree add -b <name> ../cutwise-wt/<name> main
    mkdir -p ../cutwise-wt/<name>/tests/data
-   ln -s ~/cutwise/tests/data/generated ../cutwise-wt/<name>/tests/data/generated
+   ln -s /mnt/Data/Matthew/Workshop/Projects/Kinoklip/Source/tests/data/generated ../cutwise-wt/<name>/tests/data/generated
    ```
 2. Read the code you will change and its tests before editing. Find the existing way of doing
    something and reuse it; do not add a second mechanism.

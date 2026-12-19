@@ -14,7 +14,7 @@ for v0.1 (a disabled "Color" page tab is reserved for later).
 
 ## 1. Goals for the morning (definition of done)
 
-1. `~/cutwise/dist/Kinoklip-x86_64.AppImage` — double-click runnable on KDE Plasma / any modern
+1. `/mnt/Data/Matthew/Workshop/Projects/Kinoklip/Source/dist/Kinoklip-x86_64.AppImage` — double-click runnable on KDE Plasma / any modern
    x86_64 Linux (glibc ≥ 2.39, e.g. KDE Linux, KDE neon 24.04, Fedora 40+, Arch). Copy on `~/Desktop`.
 2. You can: create a project → import clips → cut them on a multi-track timeline → animate
    transform/opacity/volume with keyframes → add simple effects, transitions and text titles →
@@ -359,8 +359,8 @@ fixes gaps. Default target: a Resolve user should find every small detail behave
 
 ## 6. Execution plan (agents, git branches)
 
-Repo: `~/cutwise` (git). Integration branch `main` must **always build**. Each agent works in its
-own `git worktree` (`~/cutwise-wt/<name>`, branch `<name>`), owns a set of directories, commits
+Repo: `/mnt/Data/Matthew/Workshop/Projects/Kinoklip/Source` (git). Integration branch `main` must **always build**. Each agent works in its
+own `git worktree` (`/mnt/Data/Matthew/Workshop/Projects/Kinoklip/Screenshots and Sheets/wt/<name>`, branch `<name>`), owns a set of directories, commits
 there, and I (orchestrator) merge. Max **4 agents at a time** to stay inside the Max-plan
 usage window (resets 15:00). An AppImage is produced after every phase so there is always
 something runnable even if the budget runs out.

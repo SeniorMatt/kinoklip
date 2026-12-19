@@ -2,7 +2,7 @@
 // Contact sheets of the 1.2 generators and effects (spec 56): every new generator, and every
 // new effect on a test picture, as labelled PNG sheets for looking at. Writes into the folder
 // named by KK_EFFECT_SHEETS (never into the repository) and skips when that is not set, or
-// without OpenGL. Run: KK_EFFECT_SHEETS=~/cutwise-effect-sheets ./test_effectsheets
+// without OpenGL. Run: KK_EFFECT_SHEETS=/mnt/Data/Matthew/Workshop/Projects/Kinoklip/Screenshots and Sheets/effect-sheets ./test_effectsheets
 #include "RenderTestUtil.h"
 #include "core/EffectRegistry.h"
 #include "core/Generators.h"

@@ -563,81 +563,138 @@ private slots:
         saveAndCheck(project, QStringLiteral("readme-edit.kkproj"));
     }
 
-    /// The readme's Compositing page: filmmaker-camera (MediaIn1) brightened by a Color Corrector,
-    /// a white frame (a Background masked by a Rectangle) and the painter (MediaIn2)
-    /// scaled down by a Transform merged over it as a picture-in-picture, a Text node on top;
-    /// the left viewer shows the graded background, the right one the result.
+    /// The readme's Compositing page: a title shot on guitarist-stage (MediaIn1). A Color
+    /// Corrector crushes the blacks and a Color Curves pass gives it an S curve and a teal
+    /// shadow tint; a black Background masked by an inverted, soft Ellipse is the vignette. The
+    /// title is two Text nodes (a wide-tracked "NIGHT SESSIONS" and a small line under it)
+    /// merged and given a Soft Glow; a few dim dust specks (pEmitter, pTurbulence, pRender) are
+    /// added over it all, and a Letterbox makes the 2.39:1 bars. The left viewer shows the
+    /// graded, vignetted plate (Merge1), the right one the result; Text1 is selected (the
+    /// Screenshot tool does that).
     void readmeCompositingProject()
     {
         Project project;
-        if (!importAll(project, {"filmmaker-camera.mp4", "painter-easel.mp4"}))
-            QSKIP("KK_GUIDE_MEDIA has no filmmaker-camera.mp4 / painter-easel.mp4");
+        if (!importAll(project, {"guitarist-stage.mp4"}))
+            QSKIP("KK_GUIDE_MEDIA has no guitarist-stage.mp4");
         project.beginEdit(QStringLiteral("Demo"));
         TimelineData& d = project.timeline()->mutableData();
         withGuideTracks(d);
         d.name = QStringLiteral("Studio Stories");
         const int64_t fps = 24; // a new project's frame rate
         const quint64 id
-            = place(d, *itemNamed(project, QStringLiteral("filmmaker-camera")), 0, 10 * fps, 0, -1);
+            = place(d, *itemNamed(project, QStringLiteral("guitarist-stage")), 0, 10 * fps, 0, -1);
         ClipData* c = editops::clipById(d, id);
         QVERIFY(c);
-        constexpr double sx = 4.5; // the node editor's spacing (CompOps.cpp kStepX, kStepY)
-        constexpr double sy = 1.5;
+        constexpr double sx = 4.2; // about the node editor's spacing (CompOps.cpp kStepX, kStepY)
+        constexpr double sy = 1.4;
         Composition comp = compops::defaultComposition();
         const quint64 in1 = comp.nodes.front().id;
+        auto add = [&](const QString& type, double col, double row) {
+            return compops::addNode(comp, type, QPointF(col * sx, row * sy));
+        };
         comp.node(in1)->position = QPointF(0, 0);
-        const quint64 cc = compops::addNode(comp, nodetypes::ColorCorrector, QPointF(sx, 0));
-        const quint64 rect = compops::addNode(comp, nodetypes::RectangleMask, QPointF(0, -sy));
-        const quint64 frame = compops::addNode(comp, nodetypes::Background, QPointF(sx, -sy));
-        const quint64 in2 = compops::addNode(comp, nodetypes::MediaIn, QPointF(0, -2 * sy));
-        const quint64 xf = compops::addNode(comp, nodetypes::Transform, QPointF(2 * sx, -2 * sy));
-        const quint64 merge1 = compops::addNode(comp, nodetypes::Merge, QPointF(2 * sx, 0));
-        const quint64 merge2 = compops::addNode(comp, nodetypes::Merge, QPointF(3 * sx, 0));
-        const quint64 text = compops::addNode(comp, nodetypes::Text, QPointF(4 * sx, -sy));
-        const quint64 merge3 = compops::addNode(comp, nodetypes::Merge, QPointF(4 * sx, 0));
-        QVERIFY(cc && rect && frame && in2 && xf && merge1 && merge2 && text && merge3);
-        comp.node(in2)->mediaId = itemNamed(project, QStringLiteral("painter-easel"))->id;
-        comp.node(comp.mediaOutId)->position = QPointF(5 * sx, 0);
+        // The plate: graded, then the vignette over it.
+        const quint64 cc = add(nodetypes::ColorCorrector, 1, 0);
+        const quint64 curves = add(nodetypes::ColorCurves, 2, 0);
+        const quint64 ellipse = add(nodetypes::EllipseMask, 1, -1.2);
+        const quint64 black = add(nodetypes::Background, 2, -1.2);
+        const quint64 vignette = add(nodetypes::Merge, 3, 0);
+        // The title: two lines, merged, glowing, over the plate.
+        const quint64 title = add(nodetypes::Text, 1, 1.2);
+        const quint64 sub = add(nodetypes::Text, 1, 2.3);
+        const quint64 lines = add(nodetypes::Merge, 2, 1.75);
+        const quint64 glow = add(nodetypes::SoftGlow, 3, 1.75);
+        const quint64 over = add(nodetypes::Merge, 4, 0);
+        // Dust in the light, added over it all, then the bars.
+        const quint64 emitter = add(nodetypes::PEmitter, 3, -1.2);
+        const quint64 turb = add(nodetypes::PTurbulence, 4, -1.2);
+        const quint64 prender = add(nodetypes::PRender, 5, -1.2);
+        const quint64 dust = add(nodetypes::Merge, 5, 0);
+        const quint64 bars = add(nodetypes::Letterbox, 6, 0);
+        QVERIFY(cc && curves && ellipse && black && vignette && title && sub && lines && glow
+            && over && emitter && turb && prender && dust && bars);
+        comp.node(comp.mediaOutId)->position = QPointF(7 * sx, 0);
         const struct
         {
             quint64 from, to;
             QString port;
-        } links[] = {{in1, cc, nodeports::Input}, {cc, merge1, nodeports::Background},
-            {rect, frame, nodeports::Mask}, {frame, merge1, nodeports::Foreground},
-            {in2, xf, nodeports::Input}, {merge1, merge2, nodeports::Background},
-            {xf, merge2, nodeports::Foreground}, {merge2, merge3, nodeports::Background},
-            {text, merge3, nodeports::Foreground}, {merge3, comp.mediaOutId, nodeports::Input}};
+        } links[] = {{in1, cc, nodeports::Input}, {cc, curves, nodeports::Input},
+            {curves, vignette, nodeports::Background}, {ellipse, black, nodeports::Mask},
+            {black, vignette, nodeports::Foreground}, {title, lines, nodeports::Background},
+            {sub, lines, nodeports::Foreground}, {lines, glow, nodeports::Input},
+            {vignette, over, nodeports::Background}, {glow, over, nodeports::Foreground},
+            {emitter, turb, nodeports::Input}, {turb, prender, nodeports::Input},
+            {over, dust, nodeports::Background}, {prender, dust, nodeports::Foreground},
+            {dust, bars, nodeports::Input}, {bars, comp.mediaOutId, nodeports::Input}};
         for (const auto& link : links)
             QVERIFY(compops::connect(comp, link.from, 0, link.to, link.port)
                 == compops::ConnectError::None);
-        // The picture-in-picture: a third of the frame, upper right, in a white frame.
-        constexpr double pipX = 0.78;
-        constexpr double pipY = 0.62;
-        constexpr double pipSize = 0.34;
-        ParamSet& x = comp.node(xf)->params;
-        x.setBase(nodekeys::CenterX, pipX);
-        x.setBase(nodekeys::CenterY, pipY);
-        x.setBase(nodekeys::Size, pipSize);
-        ParamSet& r = comp.node(rect)->params;
-        r.setBase(nodekeys::CenterX, pipX);
-        r.setBase(nodekeys::CenterY, pipY);
-        r.setBase(nodekeys::Width, pipSize + 16.0 / 1920);
-        r.setBase(nodekeys::Height, pipSize + 16.0 / 1080);
-        comp.node(frame)->params.setStatic(nodekeys::Color, QColor(Qt::white));
+        // The grade: crushed blacks, a little less colour, an S curve, teal in the shadows.
         ParamSet& g = comp.node(cc)->params;
-        g.setBase(nodekeys::Gain, 1.08);
-        g.setBase(nodekeys::Gamma, 1.06);
-        g.setBase(nodekeys::Saturation, 1.2);
-        CompNode* t = comp.node(text);
-        t->params.setStatic(nodekeys::Text, QStringLiteral("On Set"));
-        t->params.setBase(nodekeys::FontSize, 110);
-        t->params.setStatic(nodekeys::Bold, true);
-        t->params.setBase(nodekeys::OutlineWidth, 3);
-        t->params.setBase(nodekeys::CenterX, 0.36);
-        t->params.setBase(nodekeys::CenterY, 0.87);
-        compops::setViewerNodes(comp, cc, 0);
-        comp.viewCentre = QPointF(2.5 * sx, -sy);
-        comp.viewZoom = 1.45;
+        g.setBase(nodekeys::InBlack, 0.05);
+        g.setBase(nodekeys::Gain, 0.96);
+        g.setBase(nodekeys::Saturation, 0.88);
+        ParamSet& cv = comp.node(curves)->params;
+        cv.setStatic(nodekeys::CurveLuma, QStringLiteral("0,0 0.25,0.19 0.75,0.8 1,1"));
+        cv.setStatic(nodekeys::CurveRed, QStringLiteral("0,0 0.3,0.26 1,1"));
+        cv.setStatic(nodekeys::CurveGreen, QStringLiteral("0,0.02 0.5,0.5 1,0.98"));
+        cv.setStatic(nodekeys::CurveBlue, QStringLiteral("0,0.03 0.5,0.52 1,0.94"));
+        // The vignette: a black layer everywhere but a wide, very soft ellipse.
+        ParamSet& e = comp.node(ellipse)->params;
+        e.setBase(nodekeys::CenterX, 0.5);
+        e.setBase(nodekeys::CenterY, 0.5);
+        e.setBase(nodekeys::Width, 1.0);
+        e.setBase(nodekeys::Height, 0.8);
+        e.setBase(nodekeys::SoftEdge, 0.45);
+        e.setStatic(nodekeys::Invert, true);
+        comp.node(black)->params.setStatic(nodekeys::Color, QColor(Qt::black));
+        comp.node(vignette)->params.setBase(nodekeys::Opacity, 0.75);
+        // The title, in the dark space right of the player's head.
+        ParamSet& t = comp.node(title)->params;
+        t.setStatic(nodekeys::Text, QStringLiteral("NIGHT SESSIONS"));
+        t.setBase(nodekeys::FontSize, 60);
+        t.setStatic(nodekeys::Color, QColor(238, 242, 247));
+        t.setBase(nodekeys::TextTracking, 45);
+        t.setBase(nodekeys::CenterX, 0.775);
+        t.setBase(nodekeys::CenterY, 0.72);
+        ParamSet& s = comp.node(sub)->params;
+        s.setStatic(nodekeys::Text, QStringLiteral("VOL. 3"));
+        s.setBase(nodekeys::FontSize, 26);
+        s.setStatic(nodekeys::Color, QColor(150, 190, 220));
+        s.setBase(nodekeys::TextTracking, 90);
+        s.setBase(nodekeys::CenterX, 0.775);
+        s.setBase(nodekeys::CenterY, 0.65);
+        ParamSet& gl = comp.node(glow)->params;
+        gl.setBase(nodekeys::GlowThreshold, 0.5);
+        gl.setBase(nodekeys::Gain, 0.35);
+        gl.setBase(nodekeys::GlowSize, 22);
+        // A few small, dim specks drifting up in the blue light.
+        ParamSet& p = comp.node(emitter)->params;
+        p.setStatic(nodekeys::PRegion, particleregions::Rectangle);
+        p.setBase(nodekeys::CenterX, 0.68);
+        p.setBase(nodekeys::CenterY, 0.45);
+        p.setBase(nodekeys::Width, 0.7);
+        p.setBase(nodekeys::Height, 0.4);
+        p.setBase(nodekeys::PNumber, 0.8);
+        p.setBase(nodekeys::PLife, 170);
+        p.setBase(nodekeys::PLifeVar, 50);
+        p.setBase(nodekeys::PVelocity, 0.0006);
+        p.setBase(nodekeys::PVelocityVar, 0.0004);
+        p.setBase(nodekeys::Angle, 80);
+        p.setBase(nodekeys::PAngleVar, 30);
+        p.setStatic(nodekeys::Color, QColor(200, 222, 255));
+        p.setStatic(nodekeys::PColorEnd, QColor(200, 222, 255));
+        p.setBase(nodekeys::PSize, 0.0045);
+        p.setBase(nodekeys::PSizeEnd, 0.0035);
+        p.setBase(nodekeys::PSizeVar, 0.7);
+        p.setBase(nodekeys::POpacity, 0.55);
+        p.setBase(nodekeys::POpacityEnd, 0.0);
+        comp.node(turb)->params.setBase(nodekeys::PStrength, 0.0004);
+        comp.node(dust)->params.setStatic(nodekeys::BlendMode, blendmodes::Add);
+        comp.node(bars)->params.setBase(nodekeys::TargetAspect, 2.39);
+        compops::setViewerNodes(comp, vignette, 0);
+        comp.viewCentre = QPointF(3.5 * sx, 0.55 * sy);
+        comp.viewZoom = 1.0;
         c->composition = comp;
         project.endEdit();
         project.timeline()->setPlayhead(5 * fps);
