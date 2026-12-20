@@ -30,6 +30,7 @@
 #include <QPointer>
 #include <QSettings>
 #include <QSplitter>
+#include <QTimer>
 #include <QVBoxLayout>
 #include <QtConcurrent/QtConcurrentRun>
 
@@ -149,6 +150,10 @@ DeliverPage::DeliverPage(AppContext& ctx, TimelineController* controller, QWidge
         buildResolveLayout(ctx, controller);
     else
         buildClassicLayout(ctx);
+    for (QSplitter* splitter : {m_outer, m_topRow, m_main}) {
+        if (splitter)
+            connect(splitter, &QSplitter::splitterMoved, this, [this] { m_layoutRestored = true; });
+    }
 
     connect(m_settingsPanel, &RenderSettingsPanel::testHardwareRequested, this,
         &DeliverPage::detectHardware);
@@ -425,7 +430,7 @@ void DeliverPage::updateRange()
 void DeliverPage::showEvent(QShowEvent* event)
 {
     Page::showEvent(event);
-    if (!m_layoutRestored && !m_proportionsApplied)
+    if (!m_layoutRestored)
         applyDefaultWidths();
     m_viewer->setPosition(
         m_ctx.project->timeline()->playhead(), m_ctx.project->timeline()->data().fps);
@@ -437,6 +442,18 @@ void DeliverPage::showEvent(QShowEvent* event)
         m_settingsPanel->setHardwareStatus(cached);
 }
 
+void DeliverPage::resizeEvent(QResizeEvent* event)
+{
+    Page::resizeEvent(event);
+    // The default proportions hold at every window size until a handle is dragged (the window
+    // is often maximised only after the first show). Queued: after the splitters' own layout.
+    if (!m_layoutRestored && isVisible())
+        QTimer::singleShot(0, this, [this] {
+            if (!m_layoutRestored)
+                applyDefaultWidths();
+        });
+}
+
 void DeliverPage::applyDefaultWidths()
 {
     if (!m_r21) {
@@ -445,7 +462,6 @@ void DeliverPage::applyDefaultWidths()
             return;
         // QSplitter alone gives the whole size difference to the viewer; keep Resolve's
         // proportions instead (render settings and queue about a quarter each).
-        m_proportionsApplied = true;
         const int total = kClassicSettingsWidth + kClassicViewerWidth + kQueueWidth;
         const int settings = std::max(m_settingsPanel->minimumSizeHint().width(),
             int(qint64(kClassicSettingsWidth) * width / total));
@@ -458,7 +474,6 @@ void DeliverPage::applyDefaultWidths()
         return;
     // QSplitter alone gives the whole size difference to the viewer; keep Resolve's
     // proportions instead (render settings about a quarter, the queue a fifth of the rest).
-    m_proportionsApplied = true;
     const int total = kSettingsWidth + kViewerWidth + kQueueWidth;
     const int settings = std::max(m_settingsPanel->minimumSizeHint().width(),
         int(qint64(kSettingsWidth - 1) * width / total));
@@ -482,7 +497,6 @@ void DeliverPage::resetLayout()
 {
     Page::resetLayout();
     m_layoutRestored = false;
-    m_proportionsApplied = false;
     if (isVisible())
         applyDefaultWidths();
 }
@@ -563,6 +577,7 @@ void DeliverPage::pollPreview()
 
 void DeliverPage::saveLayout(QSettings& settings) const
 {
+    settings.setValue(QStringLiteral("defaultSizes"), !m_layoutRestored);
     if (!m_r21) {
         // Another set of columns than the Resolve look: its own keys.
         settings.setValue(QStringLiteral("classicTopRow"), m_topRow->saveState());
@@ -577,7 +592,8 @@ void DeliverPage::saveLayout(QSettings& settings) const
 void DeliverPage::restoreLayout(const QSettings& settings)
 {
     if (!m_r21) {
-        m_layoutRestored = settings.contains(QStringLiteral("classicTopRow"));
+        m_layoutRestored = settings.contains(QStringLiteral("classicTopRow"))
+            && !settings.value(QStringLiteral("defaultSizes"), false).toBool();
         if (!m_layoutRestored)
             return;
         m_topRow->restoreState(settings.value(QStringLiteral("classicTopRow")).toByteArray());
@@ -585,7 +601,8 @@ void DeliverPage::restoreLayout(const QSettings& settings)
         return;
     }
     // Layouts saved before the page was rearranged (no "outer") have another set of columns.
-    m_layoutRestored = settings.contains(QStringLiteral("outer"));
+    m_layoutRestored = settings.contains(QStringLiteral("outer"))
+        && !settings.value(QStringLiteral("defaultSizes"), false).toBool();
     if (!m_layoutRestored)
         return;
     m_outer->restoreState(settings.value(QStringLiteral("outer")).toByteArray());

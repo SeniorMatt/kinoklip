@@ -179,9 +179,9 @@ CompositingPage::CompositingPage(AppContext& ctx, QWidget* parent)
     m_centre->addWidget(m_nodeRow);
     m_centre->setStretchFactor(1, 1);
     if (style::resolveLook())
-        m_centre->setSizes({kViewersHeight, kNodeAreaHeight});
+        setDefaultSizes(m_centre, {kViewersHeight, kNodeAreaHeight}, 1);
     else
-        m_centre->setSizes({kOldViewersHeight, kOldNodeAreaHeight});
+        setDefaultSizes(m_centre, {kOldViewersHeight, kOldNodeAreaHeight}, 1);
 
     m_library = new NodeLibraryPanel(m_session);
     m_mediaPool = new MediaPoolPanel(ctx);
@@ -200,9 +200,9 @@ CompositingPage::CompositingPage(AppContext& ctx, QWidget* parent)
     m_columns->addWidget(m_inspector);
     m_columns->setStretchFactor(1, 1);
     if (style::resolveLook())
-        m_columns->setSizes({kLibraryWidth, kCentreWidth, kInspectorWidth});
+        setDefaultSizes(m_columns, {kLibraryWidth, kCentreWidth, kInspectorWidth}, 1);
     else
-        m_columns->setSizes({kLibraryWidth, kOldCentreWidth, kOldInspectorWidth});
+        setDefaultSizes(m_columns, {kLibraryWidth, kOldCentreWidth, kOldInspectorWidth}, 1);
     // Toggles (interface bar "Media Pool" / "Effects"), off by default.
     m_mediaPool->hide();
     m_library->hide();
@@ -713,6 +713,7 @@ void CompositingPage::updateNodeRow()
                 {total * weights[0] / sum, total * weights[1] / sum, total * weights[2] / sum});
         if (curves) {
             const int h = m_centre->height();
+            endDefaultSizes(m_centre);
             m_centre->setSizes({h * 2 / 5, h * 3 / 5});
         }
     });
@@ -746,8 +747,8 @@ bool CompositingPage::isPanelVisible(PanelId id) const
 void CompositingPage::saveLayout(QSettings& settings) const
 {
     settings.setValue(QStringLiteral("layoutVersion"), layoutVersion());
-    settings.setValue(QStringLiteral("columns"), m_columns->saveState());
-    settings.setValue(QStringLiteral("centre"), m_centre->saveState());
+    saveSplitter(settings, QStringLiteral("columns"), m_columns);
+    saveSplitter(settings, QStringLiteral("centre"), m_centre);
     settings.setValue(QStringLiteral("nodeRow"), m_nodeRow->saveState());
     settings.setValue(QStringLiteral("viewers"), m_viewers->saveState());
     settings.setValue(QStringLiteral("leftColumn"), m_leftColumn->saveState());
@@ -760,8 +761,8 @@ void CompositingPage::saveLayout(QSettings& settings) const
 void CompositingPage::restoreLayout(const QSettings& settings)
 {
     if (settings.value(QStringLiteral("layoutVersion"), 0).toInt() == layoutVersion()) {
-        m_columns->restoreState(settings.value(QStringLiteral("columns")).toByteArray());
-        m_centre->restoreState(settings.value(QStringLiteral("centre")).toByteArray());
+        restoreSplitter(settings, QStringLiteral("columns"), m_columns);
+        restoreSplitter(settings, QStringLiteral("centre"), m_centre);
         m_nodeRow->restoreState(settings.value(QStringLiteral("nodeRow")).toByteArray());
         m_viewers->restoreState(settings.value(QStringLiteral("viewers")).toByteArray());
         m_leftColumn->restoreState(settings.value(QStringLiteral("leftColumn")).toByteArray());

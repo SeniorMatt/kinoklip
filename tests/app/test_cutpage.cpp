@@ -33,8 +33,10 @@
 
 #include <QAction>
 #include <QApplication>
+#include <QMouseEvent>
 #include <QSettings>
 #include <QSignalSpy>
+#include <QSplitter>
 #include <QStandardPaths>
 #include <QTest>
 #include <QToolButton>
@@ -150,6 +152,46 @@ private slots:
         QVERIFY(!f.action("view.toggle_inspector")->isEnabled());
         f.action("view.toggle_media_pool")->trigger();
         QVERIFY(!f.cut()->isPanelVisible(PanelId::MediaPool));
+    }
+
+    /// First launch on a small screen, or a window maximised after the first show: the default
+    /// proportions hold, until a handle is dragged.
+    void defaultProportionsHoldUntilDragged()
+    {
+        Fixture f;
+        f.showCut();
+        auto* pool = f.cut()->findChild<QWidget*>(QStringLiteral("CutMediaPool"));
+        QVERIFY(pool);
+        QSplitter* row = nullptr;
+        for (QWidget* w = pool->parentWidget(); w && !row; w = w->parentWidget())
+            row = qobject_cast<QSplitter*>(w);
+        QVERIFY(row);
+        QCOMPARE(row->orientation(), Qt::Horizontal);
+        const auto share = [row] { return double(row->sizes().at(0)) / row->width(); };
+        f.window->resize(1920, 1000);
+        QCoreApplication::processEvents();
+        const double wide = share();
+        f.window->resize(1280, 700);
+        QCoreApplication::processEvents();
+        QVERIFY2(std::abs(share() - wide) < 0.02, qPrintable(QString::number(share())));
+
+        // A dragged handle ends the proportional defaults.
+        QSplitterHandle* handle = row->handle(1);
+        const QPointF from = QRectF(handle->rect()).center();
+        const QPointF to = from + QPointF(-120, 0);
+        const QPointF globalFrom = handle->mapToGlobal(from), globalTo = handle->mapToGlobal(to);
+        QMouseEvent press(QEvent::MouseButtonPress, from, globalFrom, Qt::LeftButton, Qt::LeftButton, {});
+        QCoreApplication::sendEvent(handle, &press);
+        QMouseEvent move(QEvent::MouseMove, to, globalTo, Qt::NoButton, Qt::LeftButton, {});
+        QCoreApplication::sendEvent(handle, &move);
+        QMouseEvent release(QEvent::MouseButtonRelease, from, globalTo, Qt::LeftButton, Qt::NoButton, {});
+        QCoreApplication::sendEvent(handle, &release);
+        QCoreApplication::processEvents();
+        const int dragged = row->sizes().at(0);
+        QVERIFY2(dragged < int(wide * row->width()) - 60, qPrintable(QString::number(dragged)));
+        f.window->resize(1920, 1000);
+        QCoreApplication::processEvents();
+        QCOMPARE(row->sizes().at(0), dragged);
     }
 
     void cutActionsOnlyOnTheCutPage()

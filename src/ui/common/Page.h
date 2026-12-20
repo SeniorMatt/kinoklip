@@ -112,6 +112,20 @@ public:
     /// defaults depend on their size extend it.
     virtual void resetLayout();
 
+protected:
+    /// Gives @p splitter the sizes @p reference, designed for a 1920x1080 window, and keeps
+    /// their proportions in a smaller one: every panel shrinks, not only the one that
+    /// stretches. A larger window gives the extra room to the panel @p stretch. This ends
+    /// once the user drags a handle or restoreSplitter() brings sizes back.
+    void setDefaultSizes(QSplitter* splitter, const QList<int>& reference, int stretch);
+    /// The page gave @p splitter other sizes itself: they stay as they are from now on.
+    static void endDefaultSizes(QSplitter* splitter);
+    /// Saves the sizes of @p splitter, and whether they are only the defaults.
+    static void saveSplitter(QSettings& settings, const QString& key, const QSplitter* splitter);
+    /// Restores what saveSplitter() wrote; sizes nobody dragged stay the proportional
+    /// defaults, so another window size, screen or scale starts with a fitting layout.
+    static void restoreSplitter(const QSettings& settings, const QString& key, QSplitter* splitter);
+
 signals:
     /// A panel was shown or hidden (by the toolbar or by the page itself).
     void panelVisibilityChanged(kk::PanelId id, bool visible);

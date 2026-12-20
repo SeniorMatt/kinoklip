@@ -39,6 +39,7 @@
 #include <QPushButton>
 #include <QRadioButton>
 #include <QScrollArea>
+#include <QScrollBar>
 #include <QSettings>
 #include <QSpinBox>
 #include <QStandardItemModel>
@@ -248,10 +249,33 @@ void addLine(QFormLayout* form, QList<QWidget*>& lines)
     form->addRow(line);
 }
 
+/// There is no horizontal scroll bar, so the area asks for the full width of its page: with a
+/// large interface font the fields were cut off at the right.
+class FormScrollArea : public QScrollArea
+{
+public:
+    QSize minimumSizeHint() const override
+    {
+        QSize hint = QScrollArea::minimumSizeHint();
+        if (widget())
+            hint.setWidth(widget()->minimumSizeHint().width()
+                + verticalScrollBar()->sizeHint().width() + 2 * frameWidth());
+        return hint;
+    }
+
+protected:
+    bool eventFilter(QObject* watched, QEvent* event) override
+    {
+        if (watched == widget() && event->type() == QEvent::LayoutRequest)
+            updateGeometry();
+        return QScrollArea::eventFilter(watched, event);
+    }
+};
+
 /// Tab pages scroll vertically on small screens (1366x768) instead of squeezing rows.
 QWidget* scrollable(QWidget* page)
 {
-    auto* scroll = new QScrollArea;
+    auto* scroll = new FormScrollArea;
     scroll->setWidget(page);
     scroll->setWidgetResizable(true);
     scroll->setFrameShape(QFrame::NoFrame);

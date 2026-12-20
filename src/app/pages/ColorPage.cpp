@@ -414,6 +414,11 @@ ColorPage::ColorPage(AppContext& ctx, QWidget* parent)
     m_rows->setStretchFactor(2, 4);
     m_rows->setCollapsible(0, false);
     m_rows->setCollapsible(2, false);
+    // The default proportions hold at every window size until a handle is dragged (the window
+    // is often maximised only after the first show).
+    for (QSplitter* splitter : {static_cast<QSplitter*>(m_rows), static_cast<QSplitter*>(m_top),
+             static_cast<QSplitter*>(m_bottom)})
+        connect(splitter, &QSplitter::splitterMoved, this, [this] { m_defaultSizes = false; });
     auto* layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
     layout->addWidget(m_rows);
@@ -1500,7 +1505,6 @@ void ColorPage::applyDefaultSizes()
 {
     // Resolve 21's proportions, measured on its Color page: gallery 31.8 %, viewer 36.2 % and
     // nodes 32 % of the width; the palette bar and panels 35.5 % of the height.
-    m_defaultSizes = false;
     const int w = std::max(800, width());
     const int side = std::clamp(w * 318 / 1000, 170, 700);
     const int nodes = std::clamp(w * 320 / 1000, 260, 700);
@@ -1518,6 +1522,8 @@ void ColorPage::resetLayout()
 {
     Page::resetLayout();
     m_defaultSizes = true;
+    if (isVisible())
+        applyDefaultSizes();
     if (isVisible())
         applyDefaultSizes();
 }
@@ -1547,6 +1553,12 @@ void ColorPage::resizeEvent(QResizeEvent* event)
 {
     Page::resizeEvent(event);
     updateOutputClient();
+    // After the splitters have their new size: applyDefaultSizes() shares out this page's size.
+    if (m_defaultSizes && isVisible())
+        QTimer::singleShot(0, this, [this] {
+            if (m_defaultSizes)
+                applyDefaultSizes();
+        });
 }
 
 // ---- Panels ----
@@ -1594,6 +1606,7 @@ bool ColorPage::isPanelVisible(PanelId id) const
 void ColorPage::saveLayout(QSettings& settings) const
 {
     settings.setValue(QStringLiteral("layoutVersion"), kLayoutVersion);
+    settings.setValue(QStringLiteral("defaultSizes"), m_defaultSizes);
     settings.setValue(QStringLiteral("rows"), m_rows->saveState());
     settings.setValue(QStringLiteral("top"), m_top->saveState());
     settings.setValue(QStringLiteral("bottom"), m_bottom->saveState());
@@ -1611,7 +1624,8 @@ void ColorPage::restoreLayout(const QSettings& settings)
 {
     if (settings.value(QStringLiteral("layoutVersion"), 0).toInt() != kLayoutVersion)
         return;
-    m_defaultSizes = false;
+    // Sizes nobody dragged stay the proportional defaults, also in a window of another size.
+    m_defaultSizes = settings.value(QStringLiteral("defaultSizes"), false).toBool();
     m_rows->restoreState(settings.value(QStringLiteral("rows")).toByteArray());
     m_top->restoreState(settings.value(QStringLiteral("top")).toByteArray());
     m_bottom->restoreState(settings.value(QStringLiteral("bottom")).toByteArray());

@@ -134,11 +134,11 @@ CutPage::CutPage(AppContext& ctx, TimelineController* controller, QWidget* paren
     }
     m_topRow->addWidget(m_viewer);
     m_topRow->setStretchFactor(1, 1);
-    m_topRow->setSizes({size.pool, size.viewer});
+    setDefaultSizes(m_topRow, {size.pool, size.viewer}, 1);
     m_timelines->setStretchFactor(1, 1);
-    m_timelines->setSizes({size.overview, size.lower});
+    setDefaultSizes(m_timelines, {size.overview, size.lower}, 1);
     m_main->setStretchFactor(0, 1);
-    m_main->setSizes({size.topRow, size.timelines});
+    setDefaultSizes(m_main, {size.topRow, size.timelines}, 0);
 
     auto* layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
@@ -352,9 +352,9 @@ bool CutPage::isPanelVisible(PanelId id) const
 
 void CutPage::saveLayout(QSettings& settings) const
 {
-    settings.setValue(QStringLiteral("main"), m_main->saveState());
-    settings.setValue(QStringLiteral("topRow"), m_topRow->saveState());
-    settings.setValue(QStringLiteral("timelines"), m_timelines->saveState());
+    saveSplitter(settings, QStringLiteral("main"), m_main);
+    saveSplitter(settings, QStringLiteral("topRow"), m_topRow);
+    saveSplitter(settings, QStringLiteral("timelines"), m_timelines);
     m_mediaPool->saveSplitterSizes(settings, QStringLiteral("mediaPoolPanel/"));
     settings.setValue(QStringLiteral("viewerMode"), int(m_viewer->mode()));
     settings.setValue(QStringLiteral("visible/mediaPool"), isPanelVisible(PanelId::MediaPool));
@@ -362,9 +362,9 @@ void CutPage::saveLayout(QSettings& settings) const
 
 void CutPage::restoreLayout(const QSettings& settings)
 {
-    m_main->restoreState(settings.value(QStringLiteral("main")).toByteArray());
-    m_topRow->restoreState(settings.value(QStringLiteral("topRow")).toByteArray());
-    m_timelines->restoreState(settings.value(QStringLiteral("timelines")).toByteArray());
+    restoreSplitter(settings, QStringLiteral("main"), m_main);
+    restoreSplitter(settings, QStringLiteral("topRow"), m_topRow);
+    restoreSplitter(settings, QStringLiteral("timelines"), m_timelines);
     m_mediaPool->restoreSplitterSizes(settings, QStringLiteral("mediaPoolPanel/"));
     const int mode
         = settings.value(QStringLiteral("viewerMode"), int(CutViewer::Mode::Timeline)).toInt();

@@ -1657,9 +1657,22 @@ void TimelinePainter::paintHeaders(QPainter& p, const TimelinePaintInput& in)
             p.setFont(nameFont);
             p.setPen(m_text);
             const QFontMetrics boldMetrics(nameFont);
-            p.drawText(QPointF(nr.left(), nr.center().y() + boldMetrics.ascent() / 2.0 - 1),
-                boldMetrics.elidedText(name, Qt::ElideRight, nr.width()));
             const bool audioPageHdr = L.audioPageHeaders() && ref.type == TrackType::Audio;
+            // Audio channel layout ("2.0" = stereo): at the right of the patch row, or of the
+            // name line when the buttons reach that far.
+            const QString layout = video || subtitle || audioPageHdr ? QString()
+                : track.mix.mono                                     ? QStringLiteral("1.0")
+                                                                     : QStringLiteral("2.0");
+            const int layoutWidth = layout.isEmpty() ? 0 : smallMetrics.horizontalAdvance(layout);
+            int buttonsRight = 0;
+            for (HeaderButton b : L.buttonsFor(ref.type))
+                buttonsRight = std::max(buttonsRight, L.headerButtonRect(row, b).right());
+            const bool layoutOnNameLine = buttonsRight + 4 > m_headerWidth - 8 - layoutWidth;
+            const int nameWidth = layoutWidth > 0 && layoutOnNameLine
+                ? std::min(nr.width(), m_headerWidth - 8 - layoutWidth - 6 - nr.left())
+                : nr.width();
+            p.drawText(QPointF(nr.left(), nr.center().y() + boldMetrics.ascent() / 2.0 - 1),
+                boldMetrics.elidedText(name, Qt::ElideRight, nameWidth));
             if (r.height() - L.rows()[size_t(row)].laneHeight >= kClipCountMinHeight
                 && !audioPageHdr) {
                 // The clip count under the name, dim.
@@ -1670,12 +1683,11 @@ void TimelinePainter::paintHeaders(QPainter& p, const TimelinePaintInput& in)
                     : qtr("%1 Clips").arg(track.clips.size());
                 p.drawText(QPointF(nr.left(), nr.bottom() + m_fontAscent - 2), count);
             }
-            if (!video && !subtitle && !audioPageHdr) {
-                // Audio channel layout at the right of the patch row ("2.0" = stereo).
+            if (!layout.isEmpty()) {
                 p.setFont(m_smallFont);
                 p.setPen(m_textDim);
-                const QString layout = track.mix.mono ? QStringLiteral("1.0") : QStringLiteral("2.0");
-                p.drawText(QRect(0, patch.top(), m_headerWidth - 8, patch.height()),
+                const QRect line = layoutOnNameLine ? nr : patch;
+                p.drawText(QRect(0, line.top(), m_headerWidth - 8, line.height()),
                     Qt::AlignVCenter | Qt::AlignRight, layout);
             }
         } else if (nameRoom > 10) {

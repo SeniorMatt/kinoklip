@@ -294,6 +294,24 @@ private slots:
         TimelineLayout S = layoutFor(d, 1.0);
         QVERIFY(!S.nameBelowButtons(S.rowOf(TrackRef {TrackType::Video, 0})));
     }
+
+    // The Cut page's low audio rows and narrow header: no button on the patch or past the edge.
+    void lowRowsKeepButtonsClearOfThePatch()
+    {
+        TimelineData d = timeline();
+        d.audioTracks[0].height = kMinTrackHeight;
+        TimelineLayout L = layoutFor(d, 1.0);
+        L.setHeaderWidth(233);
+        const TrackRef ref {TrackType::Audio, 0};
+        const int row = L.rowOf(ref);
+        QVERIFY(!L.nameBelowButtons(row));
+        const QRect patch = L.headerButtonRect(row, HeaderButton::Target);
+        for (HeaderButton b : L.buttonsFor(ref.type)) {
+            const QRect br = L.headerButtonRect(row, b);
+            QVERIFY(br.left() > patch.right());
+            QVERIFY(br.right() < 233);
+        }
+    }
 };
 
 QTEST_GUILESS_MAIN(TestTimelineLayout)

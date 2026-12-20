@@ -138,7 +138,7 @@ AudioPage::AudioPage(AppContext& ctx, TimelineController* controller, QWidget* p
         m_topRow->addWidget(m_viewerDock);
         m_topRow->setStretchFactor(0, 1);
         m_topRow->setStretchFactor(1, 1);
-        m_topRow->setSizes({kMetersWidth, kAnalyzerWidth, kViewerWidth});
+        setDefaultSizes(m_topRow, {kMetersWidth, kAnalyzerWidth, kViewerWidth}, 0);
 
         // Left: the tool row (in / out timecodes, tools) above the timeline; right: the mixer
         // under an empty strip as tall as the tool row's icons.
@@ -166,7 +166,7 @@ AudioPage::AudioPage(AppContext& ctx, TimelineController* controller, QWidget* p
         m_bottomRow->addWidget(timelineColumn);
         m_bottomRow->addWidget(m_mixerColumn);
         m_bottomRow->setStretchFactor(0, 1);
-        m_bottomRow->setSizes({kTimelineWidth, kMixerWidth});
+        setDefaultSizes(m_bottomRow, {kTimelineWidth, kMixerWidth}, 0);
 
         m_main->addWidget(m_topRow);
         // The transport row (timecode, transport, Automation modes) spans the timeline and mixer.
@@ -189,12 +189,12 @@ AudioPage::AudioPage(AppContext& ctx, TimelineController* controller, QWidget* p
         m_topRow->addWidget(m_analyzer);
         m_topRow->setStretchFactor(1, 1);
         m_topRow->setStretchFactor(2, 1);
-        m_topRow->setSizes({kClassicViewerWidth, kClassicMetersWidth, kClassicAnalyzerWidth});
+        setDefaultSizes(m_topRow, {kClassicViewerWidth, kClassicMetersWidth, kClassicAnalyzerWidth}, 2);
 
         m_bottomRow->addWidget(m_timeline);
         m_bottomRow->addWidget(m_mixer);
         m_bottomRow->setStretchFactor(0, 1);
-        m_bottomRow->setSizes({kClassicTimelineWidth, kClassicMixerWidth});
+        setDefaultSizes(m_bottomRow, {kClassicTimelineWidth, kClassicMixerWidth}, 0);
 
         m_main->addWidget(m_topRow);
         // The Automation toolbar sits above the timeline and the mixer.
@@ -368,8 +368,8 @@ void AudioPage::saveLayout(QSettings& settings) const
 {
     settings.setValue(QStringLiteral("outer"), m_outer->saveState());
     settings.setValue(QStringLiteral("main"), m_main->saveState());
-    settings.setValue(QStringLiteral("topRow"), m_topRow->saveState());
-    settings.setValue(QStringLiteral("bottomRow"), m_bottomRow->saveState());
+    saveSplitter(settings, QStringLiteral("topRow"), m_topRow);
+    saveSplitter(settings, QStringLiteral("bottomRow"), m_bottomRow);
     for (PanelId id : {PanelId::Mixer, PanelId::Effects, PanelId::Inspector})
         settings.setValue(QStringLiteral("visible/") + panelIdToString(id), isPanelVisible(id));
 }
@@ -378,8 +378,8 @@ void AudioPage::restoreLayout(const QSettings& settings)
 {
     m_outer->restoreState(settings.value(QStringLiteral("outer")).toByteArray());
     m_main->restoreState(settings.value(QStringLiteral("main")).toByteArray());
-    m_topRow->restoreState(settings.value(QStringLiteral("topRow")).toByteArray());
-    m_bottomRow->restoreState(settings.value(QStringLiteral("bottomRow")).toByteArray());
+    restoreSplitter(settings, QStringLiteral("topRow"), m_topRow);
+    restoreSplitter(settings, QStringLiteral("bottomRow"), m_bottomRow);
     // Splitter states carry visibility too; the explicit flags win.
     for (PanelId id : {PanelId::Mixer, PanelId::Effects, PanelId::Inspector}) {
         const QString key = QStringLiteral("visible/") + panelIdToString(id);

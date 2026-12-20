@@ -85,6 +85,7 @@ Q_SIGNALS:
 
 protected:
     void showEvent(QShowEvent* event) override;
+    void resizeEvent(QResizeEvent* event) override;
 
 private:
     /// Resolve's column proportions for the row's current width (first show without a stored
@@ -148,8 +149,7 @@ private:
     ExportSettings m_settingsBeforeEdit; ///< restored by cancelEdit()
     /// Advanced Settings "use proxy / optimized media" of each job, for editJob().
     QHash<quint64, QPair<bool, bool>> m_jobMediaChoice;
-    bool m_layoutRestored = false; ///< restoreLayout() found a stored splitter state
-    bool m_proportionsApplied = false;
+    bool m_layoutRestored = false; ///< the user's own splitter sizes, dragged or restored
 };
 
 } // namespace kk

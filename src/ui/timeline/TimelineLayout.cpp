@@ -295,14 +295,20 @@ QRect TimelineLayout::headerButtonRect(int row, HeaderButton button) const
     if (twoLineHeader(row))
         y += headerButtonSize() + kHeaderLineGap;
     const auto& buttons = buttonsFor(type);
-    if (nameBelowButtons(row)) {
+    // Rows too low for a name line keep that arrangement with the Resolve look: its patch sits
+    // further right, so buttons placed from the right edge ran into it (Cut page audio tracks).
+    const bool audioPageRow = m_audioPageHeaders && type == TrackType::Audio;
+    if (nameBelowButtons(row) || (r21() && !audioPageRow)) {
         // Resolve's arrangement: the buttons follow the patch from the left, in the reverse of
         // the list order (the list runs from the right edge), the name has the line below.
         int left = headerPatchX() + headerPatchW() + (r21() ? 4 : 8);
+        // A narrow header (Cut page) moves the buttons closer together instead of cutting them.
+        const int step = std::min(headerButtonSize() + kHeaderButtonGap,
+            (m_headerWidth - 2 - left) / std::max(1, int(buttons.size())));
         for (auto it = buttons.rbegin(); it != buttons.rend(); ++it) {
             if (*it == button)
-                return QRect(left, y, headerButtonSize(), headerButtonSize());
-            left += headerButtonSize() + kHeaderButtonGap;
+                return QRect(left, y, std::min(headerButtonSize(), step), headerButtonSize());
+            left += step;
         }
         return {};
     }

@@ -38,14 +38,14 @@ MediaPage::MediaPage(AppContext& ctx, QWidget* parent)
         m_topRow->addWidget(m_viewer);
         m_topRow->addWidget(m_metadata);
         m_topRow->setStretchFactor(1, 1);
-        m_topRow->setSizes({420, 1080, 420});
+        setDefaultSizes(m_topRow, {420, 1080, 420}, 1);
 
         m_main = new PanelSplitter(Qt::Vertical);
         m_main->setChildrenCollapsible(false);
         m_main->addWidget(m_topRow);
         m_main->addWidget(m_mediaPool);
         m_main->setStretchFactor(0, 1);
-        m_main->setSizes({600, 360});
+        setDefaultSizes(m_main, {600, 360}, 0);
         auto* layout = new QVBoxLayout(this);
         layout->setContentsMargins(0, 0, 0, 0);
         layout->addWidget(m_main);
@@ -102,27 +102,27 @@ void MediaPage::buildResolveLayout()
     m_topRow->addWidget(m_browser);
     m_topRow->addWidget(m_viewer);
     m_topRow->setStretchFactor(1, 1);
-    m_topRow->setSizes({750, 750});
+    setDefaultSizes(m_topRow, {750, 750}, 1);
 
     m_main = new PanelSplitter(Qt::Vertical);
     m_main->setChildrenCollapsible(false);
     m_main->addWidget(m_topRow);
     m_main->addWidget(m_mediaPool);
     m_main->setStretchFactor(0, 1);
-    m_main->setSizes({489, 487});
+    setDefaultSizes(m_main, {489, 487}, 0);
 
     m_right = new PanelSplitter(Qt::Vertical);
     m_right->setChildrenCollapsible(false);
     m_right->addWidget(m_audio);
     m_right->addWidget(m_metadata);
-    m_right->setSizes({489, 487});
+    setDefaultSizes(m_right, {489, 487}, 1);
 
     m_columns = new PanelSplitter(Qt::Horizontal);
     m_columns->setChildrenCollapsible(false);
     m_columns->addWidget(m_main);
     m_columns->addWidget(m_right);
     m_columns->setStretchFactor(0, 1);
-    m_columns->setSizes({1500, 420});
+    setDefaultSizes(m_columns, {1500, 420}, 0);
 
     auto* layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
@@ -164,13 +164,13 @@ bool MediaPage::isPanelVisible(PanelId id) const
 void MediaPage::saveLayout(QSettings& settings) const
 {
     if (m_columns) { // the Resolve look arrangement keeps its own keys
-        settings.setValue(QStringLiteral("leftTop"), m_topRow->saveState());
-        settings.setValue(QStringLiteral("leftColumn"), m_main->saveState());
-        settings.setValue(QStringLiteral("rightColumn"), m_right->saveState());
-        settings.setValue(QStringLiteral("columns"), m_columns->saveState());
+        saveSplitter(settings, QStringLiteral("leftTop"), m_topRow);
+        saveSplitter(settings, QStringLiteral("leftColumn"), m_main);
+        saveSplitter(settings, QStringLiteral("rightColumn"), m_right);
+        saveSplitter(settings, QStringLiteral("columns"), m_columns);
     } else {
-        settings.setValue(QStringLiteral("topRow"), m_topRow->saveState());
-        settings.setValue(QStringLiteral("main"), m_main->saveState());
+        saveSplitter(settings, QStringLiteral("topRow"), m_topRow);
+        saveSplitter(settings, QStringLiteral("main"), m_main);
     }
     m_browser->saveSplitterSizes(settings, QStringLiteral("browserPanel/"));
     m_mediaPool->saveSplitterSizes(settings, QStringLiteral("mediaPoolPanel/"));
@@ -181,13 +181,13 @@ void MediaPage::saveLayout(QSettings& settings) const
 void MediaPage::restoreLayout(const QSettings& settings)
 {
     if (m_columns) {
-        m_topRow->restoreState(settings.value(QStringLiteral("leftTop")).toByteArray());
-        m_main->restoreState(settings.value(QStringLiteral("leftColumn")).toByteArray());
-        m_right->restoreState(settings.value(QStringLiteral("rightColumn")).toByteArray());
-        m_columns->restoreState(settings.value(QStringLiteral("columns")).toByteArray());
+        restoreSplitter(settings, QStringLiteral("leftTop"), m_topRow);
+        restoreSplitter(settings, QStringLiteral("leftColumn"), m_main);
+        restoreSplitter(settings, QStringLiteral("rightColumn"), m_right);
+        restoreSplitter(settings, QStringLiteral("columns"), m_columns);
     } else {
-        m_topRow->restoreState(settings.value(QStringLiteral("topRow")).toByteArray());
-        m_main->restoreState(settings.value(QStringLiteral("main")).toByteArray());
+        restoreSplitter(settings, QStringLiteral("topRow"), m_topRow);
+        restoreSplitter(settings, QStringLiteral("main"), m_main);
     }
     m_browser->restoreSplitterSizes(settings, QStringLiteral("browserPanel/"));
     m_mediaPool->restoreSplitterSizes(settings, QStringLiteral("mediaPoolPanel/"));
