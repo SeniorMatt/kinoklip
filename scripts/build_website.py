@@ -42,8 +42,8 @@ GROUPS = [
                  "line-up-clips-by-sound", "change-the-frame-rate-of-a-timeline"]),
     ("Titles and subtitles", ["add-a-title", "add-layers-to-a-title", "type-text-on-with-write-on",
                               "emoji-in-titles-and-captions", "add-subtitles"]),
-    ("Color", ["change-the-colour-of-one-object", "use-a-lut", "use-agx"]),
-    ("Compositing and effects", ["compositing-page", "remove-a-green-screen", "remove-a-background",
+    ("Color", ["color-page-in-detail", "change-the-colour-of-one-object", "use-a-lut", "use-agx"]),
+    ("Compositing and effects", ["compositing-page", "compositing-page-in-detail", "remove-a-green-screen", "remove-a-background",
                                  "follow-a-person-with-magic-mask", "hide-part-of-the-picture",
                                  "track-and-warp-a-picture", "camera-and-screen-looks",
                                  "sharpen-repair-and-damage-effects", "effects-that-use-other-frames",
@@ -56,7 +56,7 @@ GROUPS = [
     ("Keyboard", ["use-the-shortcuts-of-your-old-editor", "vim-quick-start", "vim-cheat-sheet", "edit-with-vim-keys"]),
     ("Other programs", ["move-a-timeline-to-another-editor", "install-and-write-plugins",
                         "control-kinoklip-from-the-command-line", "control-kinoklip-from-an-ai-assistant"]),
-    ("Problems and settings", ["smooth-playback", "send-a-log-file-with-a-bug-report",
+    ("Problems and settings", ["change-the-interface", "relink-missing-files", "smooth-playback", "send-a-log-file-with-a-bug-report",
                                "move-your-settings-to-another-computer"]),
 ]
 # Pages that moved keep an address that sends the reader on: {old path: new path}. "guide/readme" is the

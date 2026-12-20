@@ -316,3 +316,16 @@ Three controls change that on this page only:
   page or the export.
 
 Both settings are saved with the clip's composition and can be undone.
+
+## The Text node
+
+**Layout** chooses how it is placed. **Frame** wraps it inside a box (Frame
+Width and Height, with Justify and Vertical Justify), **Circle** sets it around a circle (Circle Radius, and Circle
+Angle for where it starts), and **Path** lets it run along a curve that you draw in the viewer: drag the points,
+drag a handle to bend the curve, double-click a point to make it smooth or sharp, double-click the curve to add a
+point, and press **Delete** to remove the selected point. **Position on Path** slides the text along the curve (give
+it keyframes and the text travels). **Tracking**, **Line Spacing** and **Kerning** (a list of numbers, one for each
+character) change the spacing. **Element 2** to **Element 4** add more fills or outlines behind the text, with
+their own colour, opacity and offset. The **Follower** values (Offset, Size, Angle, Opacity) move every character;
+give one of them keyframes and set **Follower Delay**, and the animation runs through the letters one after
+another. **Write On Start** and **Write On End** show only part of the text.

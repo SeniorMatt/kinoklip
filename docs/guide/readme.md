@@ -6,8 +6,6 @@ uses the same keyboard shortcuts, so most Resolve tutorials for the Edit page al
 This guide starts with the basics and then shows, step by step, how to do the things people
 ask about most.
 
-Kinoklip is still a beta version: save often and keep a copy of your original files.
-
 ## Help inside Kinoklip
 
 Press **F1** in Kinoklip to open the article about what you are working on (for example the
@@ -68,6 +66,8 @@ Also early: [Add a title](add-a-title.md) and [Transitions between clips](transi
 - [Automate volume over time](automate-volume-over-time.md)
 - [Record a voice-over](record-a-voice-over.md)
 - [Put text over a clip on the Compositing page](compositing-page.md)
+- [The Compositing page in detail](compositing-page-in-detail.md)
+- [The Color page in detail](color-page-in-detail.md)
 - [Change the colour of one object](change-the-colour-of-one-object.md)
 - [Use a LUT](use-a-lut.md)
 - [Use AgX to tame bright highlights](use-agx.md)
@@ -75,6 +75,8 @@ Also early: [Add a title](add-a-title.md) and [Transitions between clips](transi
   Premiere Pro, Final Cut Pro, Avid, Kdenlive, Shotcut)
 - [Vim mode: quick start](vim-quick-start.md) (new to Vim mode? start here)
 - [Vim for Kinoklip](edit-with-vim-keys.md) (Vim mode: Vim and Neovim keys everywhere, with any keyboard profile) and its [cheat sheet](vim-cheat-sheet.md)
+- [Change how Kinoklip looks](change-the-interface.md)
+- [Relink files that moved or were renamed](relink-missing-files.md)
 - [Move your settings to another computer](move-your-settings-to-another-computer.md)
 - [Send a log file with a bug report](send-a-log-file-with-a-bug-report.md)
 - [Track a moving thing and warp the picture](track-and-warp-a-picture.md)
