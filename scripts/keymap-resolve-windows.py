@@ -36,6 +36,7 @@ a("settings.layout_import", "Import Layout Preset (a .kklayout file)", [], U, "K
 a("timeline.bounce_mix", "Bounce Mix to Track", [], L, "Timeline menu in Resolve; no default key known")
 a("timeline.bounce_tracks", "Bounce Selected Tracks", [], L, "Timeline menu in Resolve; no default key known")
 a("file.import_subtitle", "Import Subtitle", [], L, "File > Import > Subtitle in Resolve; no default key known")
+a("file.quick_export", "Quick Export", [], L, "File > Quick Export in Resolve; no default key known")
 a("file.export_edl", "Export Timeline as EDL (CMX3600: V, A, A2, dissolves, M2 speed)", [], L, "File > Export > Timeline in Resolve (EDL among the formats); no default key known")
 a("file.export_otio", "Export Timeline as OpenTimelineIO (.otio)", [], L, "File > Export > Timeline in Resolve (OTIO among the formats); no default key known")
 a("file.export_markers_edl", "Export Timeline Markers to EDL", [], L, "Resolve exports timeline markers to an EDL from its menus; no default key known")

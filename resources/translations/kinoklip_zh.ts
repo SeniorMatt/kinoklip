@@ -24883,6 +24883,10 @@ Import files with %1 or drop them here.</source>
 <context>
     <name>kk::MenuLayouts</name>
     <message>
+        <source>Quick Export…</source>
+        <translation>快速导出…</translation>
+    </message>
+    <message>
         <source>Detect Scene Cuts</source>
         <translation>检测场景切换</translation>
     </message>

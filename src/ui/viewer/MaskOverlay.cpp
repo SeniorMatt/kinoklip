@@ -12,6 +12,7 @@
 #include "render/TimelineEval.h"
 #include "ui/common/ActionRegistry.h"
 #include "ui/common/AppContext.h"
+#include "ui/common/Icons.h"
 #include "ui/common/SchemeColors.h"
 #include "ui/viewer/ViewerSurface.h"
 
@@ -193,8 +194,22 @@ QToolButton* MaskOverlay::createModeButton(QAction* masksAction, QWidget* parent
             if (action->isChecked())
                 text = name;
         }
-        off->setChecked(text == tr("Off"));
-        button->setText(text);
+        const bool isOff = text == tr("Off");
+        off->setChecked(isOff);
+        // Off shows an icon (tooltip and accessible name say what it is); a mode shows its name.
+        if (isOff) {
+            button->setToolButtonStyle(Qt::ToolButtonIconOnly);
+            button->setIcon(icon(QStringLiteral("onscreen_off")));
+            button->setText({});
+            button->setToolTip(tr("On-screen controls: Off"));
+            button->setAccessibleName(tr("On-screen controls: Off"));
+        } else {
+            button->setToolButtonStyle(Qt::ToolButtonTextOnly);
+            button->setIcon(QIcon());
+            button->setText(text);
+            button->setToolTip(tr("On-screen controls: %1").arg(text));
+            button->setAccessibleName(tr("On-screen controls: %1").arg(text));
+        }
     };
     connect(off, &QAction::triggered, button, [modes, sync] {
         for (const auto& [action, name] : modes)

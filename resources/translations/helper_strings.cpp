@@ -2046,6 +2046,7 @@ QCoreApplication::translate("kk::MenuLayouts", "Project Tools");
 QCoreApplication::translate("kk::MenuLayouts", "Proxies and Optimized Media");
 QCoreApplication::translate("kk::MenuLayouts", "Quality");
 QCoreApplication::translate("kk::MenuLayouts", "Quarter");
+QCoreApplication::translate("kk::MenuLayouts", "Quick Export…");
 QCoreApplication::translate("kk::MenuLayouts", "Record Voice-Over…");
 QCoreApplication::translate("kk::MenuLayouts", "Rectangle");
 QCoreApplication::translate("kk::MenuLayouts", "Remove Loop");

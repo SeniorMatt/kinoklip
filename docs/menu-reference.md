@@ -1,4 +1,4 @@
-440 menu entries in 13 menus; 66 panels
+441 menu entries in 13 menus; 66 panels
 
 # Menu and panel reference
 
@@ -40,6 +40,7 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 | Import > Timeline… |  | Reads a timeline from an OpenTimelineIO file into the project as a new timeline. |
 | Import > Subtitle… |  | Adds a SubRip (.srt) or WebVTT (.vtt) subtitle file to the media pool. |
 | Import > Metadata To Media Pool… |  | Reads a CSV file and sets the description, comments, keywords, scene, shot, take, camera, angle, good take, rating, clip color and flags of the media pool clips with the same file name. |
+| Export > Quick Export… |  | Renders the timeline with a preset to a file name and folder you choose, without opening the Deliver page. |
 | Export > Timeline as EDL… |  | Writes the timeline as an edit decision list (EDL) file. |
 | Export > Timeline as OpenTimelineIO (.otio)… |  | Writes the timeline as an OpenTimelineIO file for other editors. |
 | Export > Timeline Markers to EDL… |  | Writes the timeline markers to an EDL file. |
@@ -642,6 +643,7 @@ Preferences > UI Settings > Menu layout offers the menus above (Resolve, the def
 | Import > Timeline… |  | Reads a timeline from an OpenTimelineIO file into the project as a new timeline. |
 | Import > Subtitles… |  | Adds a SubRip (.srt) or WebVTT (.vtt) subtitle file to the media pool. |
 | Import > Metadata To Media Pool… |  | Reads a CSV file and sets the description, comments, keywords, scene, shot, take, camera, angle, good take, rating, clip color and flags of the media pool clips with the same file name. |
+| Export > Quick Export… |  | Renders the timeline with a preset to a file name and folder you choose, without opening the Deliver page. |
 | Export > Timeline as EDL… |  | Writes the timeline as an edit decision list (EDL) file. |
 | Export > Timeline as OpenTimelineIO… |  | Writes the timeline as an OpenTimelineIO file for other editors. |
 | Export > Markers as EDL… |  | Writes the timeline markers to an EDL file. |

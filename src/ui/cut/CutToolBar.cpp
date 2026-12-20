@@ -95,6 +95,9 @@ CutToolBar::CutToolBar(AppContext& ctx, QWidget* parent)
         if (QToolButton* b = addActionButton(e.id, e.withText))
             right->addWidget(b);
     }
+    // Quick Export (File > Export > Quick Export): render the timeline with a preset.
+    if (QToolButton* quick = addActionButton("file.quick_export", !r21))
+        right->addWidget(quick);
     // The quick dissolve button: Add Default Transition (a cross dissolve at the edit nearest
     // to the playhead) with a dissolve icon; a plain button so the action keeps its own icon.
     if (m_ctx.actions && m_ctx.actions->contains(QStringLiteral("timeline.add_transition"))) {

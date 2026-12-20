@@ -25,6 +25,7 @@
         "timeline.bounce_mix": [],
         "timeline.bounce_tracks": [],
         "file.import_subtitle": [],
+        "file.quick_export": [],
         "file.export_edl": [],
         "file.export_otio": [],
         "file.export_markers_edl": [],

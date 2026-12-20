@@ -74,6 +74,7 @@ const ActionSpec kActions[] = {
     // pool selection); Resolve offers them in the media pool context menu.
     // File > Export: the timeline as an edit decision list, its markers as EDL / CSV.
     {"file", ">file.export",          QT_TRANSLATE_NOOP("kk::StandardActions", "E&xport")},
+    {"file.export", "file.quick_export", QT_TRANSLATE_NOOP("kk::StandardActions", "&Quick Export…"), "export"},
     {"file.export", "file.export_edl", QT_TRANSLATE_NOOP("kk::StandardActions", "Timeline as &EDL…")},
     {"file.export", "file.export_otio", QT_TRANSLATE_NOOP("kk::StandardActions", "Timeline as &OpenTimelineIO (.otio)…")},
     {"file.export", "file.export_markers_edl", QT_TRANSLATE_NOOP("kk::StandardActions", "Timeline &Markers to EDL…")},
