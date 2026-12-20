@@ -16,9 +16,10 @@ class SettingsPageRegistry;
 
 namespace kk::theme {
 
-/// Id of the default colour scheme (KDE file base name): Breeze Dark (owner, 1.6), compiled
-/// into the app (resources/color-schemes/BreezeDark.colors), so it exists in every build.
-inline constexpr char kDefaultColorScheme[] = "BreezeDark";
+/// Id of the default colour scheme (KDE file base name): the Kinoklip scheme, also with the
+/// Resolve look off (owner, 0.18; Breeze Dark before), compiled into the app, so it exists in
+/// every build.
+inline constexpr char kDefaultColorScheme[] = "Kinoklip";
 /// Used when the default scheme cannot be found (then the style's own palette).
 inline constexpr char kFallbackColorScheme[] = "Kinoklip";
 /// Default widget style: our own "Kinoklip" (KinoklipStyle, not a QStyleFactory key). A stored
