@@ -70,8 +70,8 @@ LOOK = ("--widget-style", "Kinoklip", "--color-scheme", "Kinoklip")
 # Dark (the built-in Libadwaita style), joined along diagonals, left to right.
 # name: (widget style, colour scheme id, extra environment).
 THEMES = {"resolve": ("Kinoklip", "Kinoklip", {"KK_RESOLVE_LOOK": "1"}),
-          "breeze-dark": ("Breeze", "BreezeDark", {}),
-          "adwaita-dark": ("Libadwaita", "LibadwaitaDark", {"ADWAITA_COLOR_SCHEME": "dark"})}
+          "breeze-dark": ("Breeze", "BreezeDark", {"KK_RESOLVE_LOOK": "0"}),
+          "adwaita-dark": ("Libadwaita", "LibadwaitaDark", {"ADWAITA_COLOR_SCHEME": "dark", "KK_RESOLVE_LOOK": "0"})}
 SPLIT = (1 / 3, 2 / 3)  # where each dividing line crosses the middle of the picture (of the width)
 SLOPE = 0.08          # how far each line runs right at the top and left at the bottom (of the width)
 
