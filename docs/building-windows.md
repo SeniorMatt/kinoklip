@@ -67,7 +67,7 @@ makes `dist/windows/Kinoklip-windows-x86_64/` (`bin/kinoklip.exe` with its DLLs 
 `bin\kinoklip.exe`. The installer is made from that folder with Inno Setup:
 
 ```sh
-ISCC.exe /DAppVersion=1.17.0 /DSourceDir=dist\windows\Kinoklip-windows-x86_64 /DOutputDir=dist\windows packaging\windows\kinoklip.iss
+ISCC.exe /DAppVersion=X.Y.Z /DSourceDir=dist\windows\Kinoklip-windows-x86_64 /DOutputDir=dist\windows packaging\windows\kinoklip.iss
 ```
 
 ## The program on Windows
