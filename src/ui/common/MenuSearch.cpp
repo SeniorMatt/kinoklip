@@ -174,8 +174,8 @@ MenuSearchBox::MenuSearchBox(QMenuBar* bar, QMenu* host, QWidget* parent)
     m_list->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     m_list->setTextElideMode(Qt::ElideMiddle);
     m_list->setAccessibleName(tr("Menu search results"));
-    const int rowHeight = m_list->fontMetrics().height() + 8;
-    m_list->setFixedHeight(rowHeight * kVisibleRows);
+    // Collapsed until there is something to list (issue #77); refill() sizes it to the rows.
+    m_list->hide();
     layout->addWidget(m_edit);
     layout->addWidget(m_list);
     setMinimumWidth(std::max(300, m_edit->fontMetrics().horizontalAdvance(QLatin1Char('x')) * 40));
@@ -215,6 +215,24 @@ void MenuSearchBox::refill()
         none->setFlags(Qt::NoItemFlags);
     } else if (!m_hits.isEmpty()) {
         m_list->setCurrentRow(0);
+    }
+    // Show the list only when it has rows, as tall as they need (up to kVisibleRows).
+    const int rows = std::min<int>(m_list->count(), kVisibleRows);
+    const bool wasHidden = m_list->isHidden();
+    if (rows == 0) {
+        m_list->hide();
+    } else {
+        const int rowHeight = m_list->fontMetrics().height() + 8;
+        m_list->setFixedHeight(rowHeight * rows + 2 * m_list->frameWidth());
+        m_list->show();
+    }
+    if (wasHidden != m_list->isHidden() || rows > 0) {
+        // The popup menu must follow the new height of its widget.
+        updateGeometry();
+        if (m_host && m_host->isVisible()) {
+            QEvent relayout(QEvent::LayoutRequest);
+            QCoreApplication::sendEvent(m_host, &relayout);
+        }
     }
 }
 
