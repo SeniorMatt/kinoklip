@@ -1,7 +1,6 @@
 # Sharpen, repair, damage and paint effects
 
-This page lists the second group of effects added to the effects library for version 1.2. They
-sit in the folders named below (**Toolbox > Effects**). Put one on a clip, or on an adjustment
+These effects sit in the folders named below (**Toolbox > Effects**). Put one on a clip, or on an adjustment
 clip to act on every track below it, and change its settings in the **Inspector**. Anything that
 looks random (dirt, tape noise) is the same on every playback and every export of the same frame;
 the **Seed** setting picks another pattern.

@@ -17,8 +17,6 @@
         "project manager",
         "new project",
         "pages",
-        "welcome",
-        "menu layout",
         "single file",
         "linked"
       ],
@@ -30,6 +28,24 @@
         "action:file.project_manager",
         "action:file.new"
       ]
+    },
+    {
+      "id": "change-the-interface",
+      "title": "Change how Kinoklip looks",
+      "file": "change-the-interface.md",
+      "summary": "Resize and reset panels, a smaller page bar, the menu layout and the font.",
+      "keywords": [
+        "layout",
+        "reset layout",
+        "menu layout",
+        "streamlined",
+        "font",
+        "page bar",
+        "small screen",
+        "welcome",
+        "panels"
+      ],
+      "contexts": []
     },
     {
       "id": "install-kinoklip",
@@ -72,6 +88,21 @@
         "panel:media_pool",
         "action:file.import_media"
       ]
+    },
+    {
+      "id": "relink-missing-files",
+      "title": "Relink files that moved or were renamed",
+      "file": "relink-missing-files.md",
+      "summary": "Find the files of offline clips again, also when their names changed.",
+      "keywords": [
+        "relink",
+        "offline",
+        "missing",
+        "moved",
+        "renamed",
+        "media offline"
+      ],
+      "contexts": []
     },
     {
       "id": "cut-and-arrange-clips",
@@ -137,6 +168,22 @@
         "effect:title_lower_third_right",
         "effect:title_scroll",
         "effect:title_text_box"
+      ]
+    },
+    {
+      "id": "type-text-on-with-write-on",
+      "title": "Type text on with Write On",
+      "file": "type-text-on-with-write-on.md",
+      "summary": "Make a title appear letter by letter, with the Typewriter title or with keyframes.",
+      "keywords": [
+        "write on",
+        "typewriter",
+        "animate text",
+        "letter by letter",
+        "text animation"
+      ],
+      "contexts": [
+        "effect:title_typewriter"
       ]
     },
     {
@@ -826,6 +873,28 @@
       ]
     },
     {
+      "id": "compositing-page-in-detail",
+      "title": "The Compositing page in detail",
+      "file": "compositing-page-in-detail.md",
+      "summary": "Node editor, viewers, masks, keyers, modifiers, 3D, particles, paint and sound.",
+      "keywords": [
+        "nodes",
+        "node editor",
+        "mask",
+        "keyer",
+        "particles",
+        "3d",
+        "camera",
+        "paint",
+        "expression",
+        "modifier",
+        "macro",
+        "group",
+        "spline"
+      ],
+      "contexts": []
+    },
+    {
       "id": "colour-correct-a-clip",
       "title": "Colour correct a clip",
       "file": "colour-correct-a-clip.md",
@@ -886,6 +955,27 @@
         "action:color.copy_grade",
         "action:color.paste_grade"
       ]
+    },
+    {
+      "id": "color-page-in-detail",
+      "title": "The Color page in detail",
+      "file": "color-page-in-detail.md",
+      "summary": "More Primaries fields, curves, scopes, stills, memories, Split Screen and Lightbox.",
+      "keywords": [
+        "curves",
+        "scopes",
+        "vectorscope",
+        "histogram",
+        "gallery",
+        "still",
+        "powergrade",
+        "memories",
+        "split screen",
+        "lightbox",
+        "output blanking",
+        "log wheels"
+      ],
+      "contexts": []
     },
     {
       "id": "change-the-colour-of-one-object",

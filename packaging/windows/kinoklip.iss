@@ -1,5 +1,5 @@
 ; Inno Setup script of the Windows installer (built by .github/workflows/windows-build.yml):
-;   ISCC.exe /DAppVersion=1.16.8 /DSourceDir=dist\windows\Kinoklip-windows-x86_64 /DOutputDir=dist\windows kinoklip.iss
+;   ISCC.exe /DAppVersion=X.Y.Z /DSourceDir=dist\windows\Kinoklip-windows-x86_64 /DOutputDir=dist\windows kinoklip.iss
 ; Installs for the current user only (no administrator rights), adds a Start menu entry, opens .kkproj and
 ; .kinoklip files with Kinoklip and brings its own uninstaller.
 

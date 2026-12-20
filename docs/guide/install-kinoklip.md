@@ -16,7 +16,7 @@ no installer and no account. This page is about the AppImage; the Flatpak is und
 
 The first window is the **Project Manager**, where you make your first project; the next article,
 [Getting started](getting-started.md), takes it from there. The first time, a welcome window also
-asks a few short questions; see [Getting started](getting-started.md#the-welcome-window).
+asks a few short questions; see [Getting started](getting-started.md).
 
 ## If it does not start
 
@@ -33,6 +33,6 @@ The Flatpak (stable and nightly, with its two commands), Nix, the dev build for 
 from source are described in [Installing Kinoklip](../install.md). Kinoklip does not check for updates by itself; Gear Lever
 updates the AppImage and Flatpak updates the Flatpak when you ask them to.
 
-Kinoklip is still a beta version: save often and keep a copy of your original files.
+Save your projects often, and keep a copy of your original files.
 
 Next: [Getting started](getting-started.md).

@@ -27,18 +27,16 @@ cp packaging/aur/kinoklip-bin/PKGBUILD aur-kinoklip-bin/
 cd aur-kinoklip-bin
 makepkg --printsrcinfo > .SRCINFO
 git add PKGBUILD .SRCINFO
-git commit -m "kinoklip-bin 1.9.0"
+git commit -m "kinoklip-bin X.Y.Z"
 git push
 ```
 
 ## Update on each release
 
-1. Download the release checksums: `gh release download vX.Y.Z -p SHA256SUMS.txt`.
-2. In `PKGBUILD` set `pkgver=X.Y.Z`, `pkgrel=1`, and put the two checksums of
-   `Kinoklip-x86_64.AppImage` and `Kinoklip-aarch64.AppImage` into `sha256sums_x86_64` and
-   `sha256sums_aarch64`.
-3. Test with `makepkg -f`, regenerate `.SRCINFO` with `makepkg --printsrcinfo > .SRCINFO`.
-4. Copy `PKGBUILD` and `.SRCINFO` into the AUR clone, commit and push. Keep a copy of both in this
+1. Run `scripts/bump_version.py --packages` in this repository. It writes the newest version and
+   its checksums into `PKGBUILD`, `.SRCINFO` and the Nix package.
+2. Test with `makepkg -f`.
+3. Copy `PKGBUILD` and `.SRCINFO` into the AUR clone, commit and push. Keep a copy of both in this
    folder so the repository stays the source of truth.
 
-The Nix flake has the same version and checksums in `packaging/nix/appimage.nix`.
+`epoch=1` is there because the numbers went down from 1.17 to 0.18: pacman sees the update only with it.

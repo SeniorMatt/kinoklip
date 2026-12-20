@@ -42,8 +42,8 @@ adds the repository and installs Kinoklip in one go. How the repository is built
 The next version, built from the newest code before it is tested. It has the features that are not
 released yet and may have new bugs, so keep backups of your projects. It installs next to the normal
 Kinoklip as "Kinoklip Dev" with this red icon, and the two share their settings. Open it with Gear
-Lever to get each new dev build in one click; the version shows the build, for example
-`1.9.0-faea4fd`. The [dev release page](https://github.com/SeniorMatt/kinoklip/releases/tag/dev) lists
+Lever to get each new dev build in one click; its version ends
+with the code of the build. The [dev release page](https://github.com/SeniorMatt/kinoklip/releases/tag/dev) lists
 what is new.
 
 **Nightly Flatpak:** the same newest code as a Flatpak branch, for x86_64 and ARM64. It is a separate

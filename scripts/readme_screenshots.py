@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Makes the screenshots of the readme's Screenshots section (docs/images/readme/).
+"""Makes the screenshots of the readme and the website (docs/images/readme/) and of the user
+guide (docs/guide/images/).
 
 One picture per page (Media, Cut, Edit, Compositing, Color, Audio, Deliver), a few feature
 shots, themes.png (the Edit page in the Resolve look, Breeze Dark and Adwaita Dark, split by
-diagonals), themes.gif (the same three, wiping from one to the next) and pages.gif (every page,
-wiping from one to the next), taken from the real app in the Kinoklip look (Kinoklip widget style
+diagonals), taken from the real app in the Kinoklip look (Kinoklip widget style
 and colour scheme, the default) at 1920x1080, then scaled to 1600 px wide and stored as palette
 PNGs.
 
-The footage is made from five CC0 photos of people doing creative work (scripts/readme-media,
-credited in attribution.md): each becomes a 1920x1080 25 fps clip with a slow zoom or pan, so
-timeline thumbnails differ along the clip; filmmaker-camera.mp4 also carries a speech-like
-sound track.
+The footage is made from nine photos of GUADEC 2017, a Linux conference (scripts/readme-media,
+CC BY-SA 2.0, credited in attribution.md): each becomes a 1920x1080 25 fps clip with a slow
+zoom or pan, so timeline thumbnails differ along the clip; lecture-hall.mp4 also carries a
+speech-like sound track.
 Reuses the user guide's tools (scripts/guide_screenshots.py): its generated music, the demo
 projects of tests/timeline/test_guidedemo.cpp (readme-edit, readme-compositing and
 readme-color.kkproj) and `kinoklip --screenshot <target> <png> <project>`.
@@ -47,12 +47,12 @@ MEDIA_LINK = Path("/tmp/kinoklip-demo/Videos/Shoot")
 
 # name: (target, project, extra environment). The names are the files in docs/images/readme.
 SHOTS = {
-    "media": ("media:filmmaker-camera.mp4", "readme-edit.kkproj", {}),
+    "media": ("media:lecture-hall.mp4", "readme-edit.kkproj", {}),
     "cut": ("cut", "readme-edit.kkproj", {}),
     "edit": ("clip:V3:title", "readme-edit.kkproj",
-             {"KK_SCREENSHOT_SOURCE": "guitarist-stage.mp4"}),
+             {"KK_SCREENSHOT_SOURCE": "sticker-table.mp4"}),
     "compositing": ("compositing", "readme-compositing.kkproj",
-                    {"KK_SCREENSHOT_NODE": "ColorCurves1"}),
+                    {"KK_SCREENSHOT_NODE": "Text3D1"}),
     "color": ("color:primaries", "readme-color.kkproj",
               {"KK_SCREENSHOT_SCOPE": "parade", "KK_SCREENSHOT_COLOR_NODE": "1",
                "KK_SCREENSHOT_COLOR_GRAB": "1", "KK_SCREENSHOT_SAVE": "1"}),
@@ -82,11 +82,15 @@ PHOTOS = ROOT / "scripts" / "readme-media"
 # band in the photo); x and y place the zoomed window from 0 (left / top) to 1 (right / bottom)
 # of that band, the last number from 0 (top) to 1 (bottom) of the photo.
 CLIPS = {
-    "filmmaker-camera.mp4": ("filmmaker-camera.jpg", 36, (1.0, 1.12), (0.6, 0.8), (0.3, 0.3), 0.5),
-    "painter-easel.mp4": ("painter-easel.jpg", 20, (1.15, 1.0), (0.7, 0.5), (0.3, 0.4), 0.3),
-    "guitarist-stage.mp4": ("guitarist-stage.jpg", 15, (1.0, 1.3), (0.5, 0.5), (0.1, 0.3), 0.1),
-    "pianist-recital.mp4": ("pianist-recital.jpg", 15, (1.0, 1.3), (0.7, 0.8), (0.4, 0.4), 0.35),
-    "band-studio.mp4": ("band-studio.jpg", 12, (1.35, 1.0), (0.85, 0.7), (0.5, 0.5), 0.5),
+    "arch-bridge.mp4": ("arch-bridge.jpg", 10, (1.0, 1.1), (0.5, 0.5), (0.3, 0.3), 0.6),
+    "venue-exterior.mp4": ("venue-exterior.jpg", 10, (1.12, 1.0), (0.3, 0.6), (0.4, 0.4), 0.6),
+    "venue-entrance.mp4": ("venue-entrance.jpg", 10, (1.0, 1.2), (0.5, 0.5), (0.7, 0.7), 0.8),
+    "lecture-hall.mp4": ("lecture-hall.jpg", 30, (1.0, 1.12), (0.4, 0.5), (0.5, 0.6), 0.8),
+    "info-desk.mp4": ("info-desk.jpg", 10, (1.15, 1.15), (0.1, 0.9), (0.6, 0.6), 0.7),
+    "sticker-table.mp4": ("sticker-table.jpg", 10, (1.25, 1.25), (0.1, 0.9), (0.3, 0.5), 0.4),
+    "photographer.mp4": ("photographer.jpg", 10, (1.0, 1.15), (0.8, 0.8), (0.4, 0.4), 0.3),
+    "wooden-steps.mp4": ("wooden-steps.jpg", 10, (1.2, 1.0), (0.5, 0.5), (0.4, 0.4), 0.2),
+    "group-photo.mp4": ("group-photo.jpg", 12, (1.25, 1.0), (0.5, 0.5), (0.6, 0.6), 0.7),
 }
 
 
@@ -100,7 +104,7 @@ def speech(seconds: int) -> str:
 
 def make_clips(media: Path) -> None:
     """The demo clips: each photo cropped to 16:9 and slowly zoomed or panned (zoompan on a
-    2x frame, so the motion stays smooth); filmmaker-camera.mp4 gets the speech-like sound."""
+    2x frame, so the motion stays smooth); lecture-hall.mp4 gets the speech-like sound."""
     for name, (photo, seconds, zoom, xs, ys, band) in CLIPS.items():
         out = media / name
         if out.exists():
@@ -113,7 +117,7 @@ def make_clips(media: Path) -> None:
         vf = (f"crop=iw:iw*9/16:0:(ih-iw*9/16)*{band},scale=3840:2160,"
               f"zoompan=z='{z}':x='{x}':y='{y}':d=1:s=1920x1080:fps=25,format=yuv420p")
         cmd = guide.FF + ["-loop", "1", "-framerate", "25", "-i", str(PHOTOS / photo)]
-        if name == "filmmaker-camera.mp4":
+        if name == "lecture-hall.mp4":
             cmd += ["-f", "lavfi", "-i", speech(seconds)] + guide.AAC
         cmd += ["-vf", vf] + guide.X264 + ["-r", "25", "-t", str(seconds), str(out)]
         subprocess.run(cmd, check=True)
@@ -153,58 +157,6 @@ def store_split(shots: list, out: Path) -> None:
     joined.save(out, optimize=True)
     print(f"  {out.relative_to(ROOT)}: {joined.width}x{joined.height}, "
           f"{out.stat().st_size // 1024} KB")
-
-
-GIF_WIDTH = 1200     # px of themes.gif
-GIF_HOLD_MS = 2200   # how long each look stays still
-GIF_WIPE_FRAMES = 18  # frames of the diagonal wipe from one look to the next
-GIF_FRAME_MS = 40    # 25 frames a second during the wipe
-# pages.gif, the readme's first picture: every page in the order of the page bar
-PAGES = ("media", "cut", "edit", "compositing", "color", "audio", "deliver")
-PAGES_HOLD_MS = 1800
-
-
-def store_cycle(shots: list, out: Path, hold_ms: int = GIF_HOLD_MS, line: bool = True) -> None:
-    """An endless GIF that holds each shot, then wipes to the next one along a moving diagonal
-    (eased in and out, with the same grey line as themes.png). One palette for every frame, so
-    the parts that don't move don't flicker."""
-    from PIL import ImageDraw
-    images = []
-    for p in shots:
-        image = Image.open(p).convert("RGB")
-        images.append(image.resize((GIF_WIDTH, round(image.height * GIF_WIDTH / image.width)),
-                                   Image.LANCZOS))
-    w, h = images[0].size
-    strip = Image.new("RGB", (w, h * len(images)))
-    for i, image in enumerate(images):
-        strip.paste(image, (0, i * h))
-    palette = strip.quantize(COLOURS, method=Image.Quantize.MEDIANCUT)
-    slope = SLOPE * w
-    frames, durations = [], []
-    for i, image in enumerate(images):
-        nxt = images[(i + 1) % len(images)]
-        frames.append(image)
-        durations.append(hold_ms)
-        for f in range(1, GIF_WIPE_FRAMES + 1):
-            t = f / (GIF_WIPE_FRAMES + 1)
-            t = t * t * (3 - 2 * t)  # ease in and out
-            # The line runs from fully left (top end at -slope) to fully right of the picture.
-            mid = -slope + t * (w + 2 * slope)
-            top, bottom = mid + slope, mid - slope
-            mask = Image.new("L", (w, h), 0)
-            ImageDraw.Draw(mask).polygon([(0, 0), (top, 0), (bottom, h), (0, h)], fill=255)
-            frame = Image.composite(nxt, image, mask)
-            if line:
-                ImageDraw.Draw(frame).line([(top, 0), (bottom, h)], fill=(128, 128, 128),
-                                           width=3)
-            frames.append(frame)
-            durations.append(GIF_FRAME_MS)
-    frames = [f.quantize(palette=palette, dither=Image.Dither.NONE) for f in frames]
-    out.parent.mkdir(parents=True, exist_ok=True)
-    frames[0].save(out, save_all=True, append_images=frames[1:], duration=durations, loop=0,
-                   optimize=True, disposal=1)
-    print(f"  {out.relative_to(ROOT) if out.is_relative_to(ROOT) else out}: {w}x{h}, "
-          f"{len(frames)} frames, {out.stat().st_size // 1024} KB")
 
 
 def breeze_available(app: Path) -> bool:
@@ -268,10 +220,10 @@ def main() -> None:
     if library.exists():
         shutil.rmtree(library)
     library.mkdir(parents=True)
-    for name, file, seconds in (("Behind the Camera", "readme-edit", None),
-                                ("Studio Stories", "readme-edit", 20),
-                                ("Piano Recital", "readme-color", 15),
-                                ("Live Session", "readme-color", 19)):
+    for name, file, seconds in (("Conference Film", "readme-edit", 2),
+                                ("Opening Title", "readme-color", 10),
+                                ("Sticker Table", "readme-color", 18),
+                                ("Venue Tour", "readme-color", 14)):
         project = json.loads((projects / f"{file}.kkproj").read_text())
         project["project"]["name"] = name
         if seconds is not None:
@@ -292,9 +244,6 @@ def main() -> None:
             guide.run_shot(app, target, projects / project, png, geo, env,
                            args=LOOK)
         store(png, OUT / f"{name}.png")
-    if not args.only:
-        store_cycle([raw / f"{name}.png" for name in PAGES], OUT / "pages.gif", PAGES_HOLD_MS,
-                    line=False)
     if not args.only or args.only == "themes":
         target, project, env = SHOTS["edit"]
         for name, (style, scheme, extra) in THEMES.items():
@@ -303,7 +252,24 @@ def main() -> None:
                 guide.run_shot(app, target, projects / project, png, geo, {**env, **extra},
                                args=("--widget-style", style, "--color-scheme", scheme))
         store_split([raw / f"{name}.png" for name in THEMES], OUT / "themes.png")
-        store_cycle([raw / f"{name}.png" for name in THEMES], OUT / "themes.gif")
+    # The user guide's pictures, of the same film and in the same look, with their marks.
+    for article, shots in guide.SHOTS.items():
+        for shot in shots:
+            if args.only and args.only not in ("guide", article):
+                continue
+            key = f"{article}-{shot['name']}"
+            if not (guide.OUT / article / f"{shot['name']}.png").exists():
+                continue  # no longer in the guide
+            png, geo = raw / f"{key}.png", raw / f"{key}.json"
+            if not (args.keep and png.exists() and geo.exists()):
+                env = dict(shot.get("env", {}))
+                if args.resolve_look:
+                    env["KK_RESOLVE_LOOK"] = "1"
+                project = ("readme-color" if article.startswith("colour") else "readme-edit")
+                guide.run_shot(app, shot["target"], projects / f"{project}.kkproj", png, geo, env,
+                               args=LOOK)
+            guide.annotate(png, geo, shot, guide.OUT / article / f"{shot['name']}.png")
+
 
 if __name__ == "__main__":
     main()
