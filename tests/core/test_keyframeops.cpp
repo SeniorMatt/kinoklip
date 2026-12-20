@@ -105,9 +105,10 @@ private slots:
         const auto all = easing::builtinPresets();
         QVERIFY(all.size() >= 15);
         QSet<QString> ids;
-        for (const auto& p : all)
+        for (const auto& p : all) {
             QVERIFY(!ids.contains(p.id));
             ids.insert(p.id);
+        }
         auto find = [&](const QString& id) {
             for (const auto& p : all) {
                 if (p.id == id)
