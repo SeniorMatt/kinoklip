@@ -339,8 +339,9 @@ ViewerPanel::ViewerPanel(Mode mode, AppContext& ctx, QWidget* parent)
             = m_ctx.actions && m_ctx.actions->contains(QStringLiteral("view.onscreen_dynamic_zoom"))
             ? m_ctx.actions->action(QStringLiteral("view.onscreen_dynamic_zoom"))
             : nullptr;
-        bar->addWidget(
-            MaskOverlay::createModeButton(masks, m_transport, transform, crop, dynamicZoom));
+        m_onScreenButton
+            = MaskOverlay::createModeButton(masks, m_transport, transform, crop, dynamicZoom);
+        bar->addWidget(m_onScreenButton);
     }
     m_marksLabel = new QLabel;
     m_marksLabel->setObjectName(QStringLiteral("ViewerMarks"));
@@ -786,19 +787,54 @@ void ViewerPanel::updateMarksLabel()
 
 void ViewerPanel::fitMarksLabel()
 {
-    // The marks and duration are secondary: on a narrow viewer (two viewers side by side on a
-    // 1366 px screen) they are hidden whole instead of being squeezed to a few letters. The
-    // layout's minimum width tells whether they fit.
+    // On a narrow viewer (two viewers side by side on a 1366 px screen) the buttons first move
+    // closer together, then whole items give way instead of being squeezed over each other: the
+    // marks and duration, then Shrink View, then the on-screen controls menu.
     if (!m_marksLabel || !m_transport || !m_transport->layout())
         return;
-    const QLayout* bar = m_transport->layout();
-    // The label counts for 1 px in the minimum (set where it is made), so that it never
-    // changes the viewer's minimum width: its own hint is added here, shown or not.
-    int needed = bar->minimumSize().width() + m_marksLabel->sizeHint().width();
-    needed += m_marksLabel->isHidden() ? bar->spacing() : -m_marksLabel->minimumWidth();
-    const bool fits = m_transport->width() >= needed;
-    if (m_marksLabel->isHidden() == fits)
-        m_marksLabel->setVisible(fits);
+    QLayout* bar = m_transport->layout();
+    const int width = m_transport->width();
+    const auto roomOf = [](const QWidget* w) {
+        return std::max(w->minimumWidth(), w->minimumSizeHint().width());
+    };
+    // The minimum width without the items that can give way, at a given spacing.
+    const auto baseWidth = [&](int spacing) {
+        bar->setSpacing(spacing);
+        int base = bar->minimumSize().width();
+        for (const QToolButton* w : {m_onScreenButton, m_shrinkButton}) {
+            if (w && !w->isHidden())
+                base -= roomOf(w) + spacing;
+        }
+        // The label counts for 1 px in the minimum (set where it is made), so that it never
+        // changes the viewer's minimum width.
+        if (!m_marksLabel->isHidden())
+            base -= m_marksLabel->minimumWidth() + spacing;
+        return base;
+    };
+    int spacing = style::resolveLook() ? 10 : metrics::kSpaceXs;
+    int used = baseWidth(spacing);
+    const int buttons = (m_onScreenButton ? roomOf(m_onScreenButton) + spacing : 0)
+        + (m_shrinkButton ? roomOf(m_shrinkButton) + spacing : 0);
+    if (used + buttons > width && spacing > metrics::kSpaceXs) {
+        spacing = metrics::kSpaceXs;
+        used = baseWidth(spacing);
+    }
+    const auto place = [&](QWidget* w, int room, bool allowed) {
+        if (!w)
+            return;
+        const bool fits = allowed && used + room + spacing <= width;
+        if (w->isHidden() == fits)
+            w->setVisible(fits);
+        if (fits)
+            used += room + spacing;
+    };
+    if (m_onScreenButton)
+        place(m_onScreenButton, roomOf(m_onScreenButton), true);
+    if (m_shrinkButton)
+        place(m_shrinkButton, roomOf(m_shrinkButton), true);
+    // With the large timecode (setToolRowInTitle) the marks are in the In/Out row instead.
+    place(m_marksLabel, m_marksLabel->sizeHint().width(),
+        !m_bigTimecode || m_bigTimecode->isHidden());
 }
 
 // ---- Public API ----
@@ -997,16 +1033,20 @@ void ViewerPanel::setDeliverPageLook(bool on)
         m_bigTimecode = new QLabel(m_timecode->text());
         m_bigTimecode->setObjectName(QStringLiteral("ViewerBigTimecode"));
         m_bigTimecode->setToolTip(tr("Current timecode"));
-        m_bigTimecode->setMinimumWidth(110);
         m_bigTimecode->setContentsMargins(metrics::kSpaceM, 0, metrics::kSpaceL, 0);
         uifonts::bindLabel(m_bigTimecode, uifonts::Role::Title);
         QPalette pal = m_bigTimecode->palette();
         pal.setColor(QPalette::WindowText, schemeColors().text.lighter(135));
         m_bigTimecode->setPalette(pal);
+        // Wide enough for every time: the digits of the interface font differ in width.
+        m_bigTimecode->setMinimumWidth(std::max(110,
+            m_bigTimecode->fontMetrics().horizontalAdvance(QStringLiteral("00:00:00:00"))
+                + metrics::kSpaceM + metrics::kSpaceL));
         static_cast<QHBoxLayout*>(m_transport->layout())->insertWidget(0, m_bigTimecode);
     }
     if (m_bigTimecode)
         m_bigTimecode->setVisible(on);
+    fitMarksLabel();
 }
 
 void ViewerPanel::setHeaderRow(QWidget* row)

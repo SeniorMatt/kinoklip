@@ -38,7 +38,8 @@ MediaPage::MediaPage(AppContext& ctx, QWidget* parent)
         m_topRow->addWidget(m_viewer);
         m_topRow->addWidget(m_metadata);
         m_topRow->setStretchFactor(1, 1);
-        setDefaultSizes(m_topRow, {420, 1080, 420}, 1);
+        // The browser's title row needs about 390 px on a 1366 px wide screen.
+        setDefaultSizes(m_topRow, {560, 940, 420}, 1);
 
         m_main = new PanelSplitter(Qt::Vertical);
         m_main->setChildrenCollapsible(false);
