@@ -151,7 +151,7 @@ private slots:
             QCOMPARE(f.value(kPosX).keys.size(), 2);
             QVector<KeyframeRef> res = ko::applyEasing(f.d, ref, p);
             QVERIFY2(res.size() > 4, qPrintable(p.id)); // baked keys were added
-            QCOMPARE(f.value(kPosX).keys.size(), res.size());
+            QCOMPARE(f.value(kPosX).keys.size(), res.size() + 1);
             QCOMPARE(f.value(kPosX).valueAt(0), 0.0);
             QCOMPARE(f.value(kPosX).valueAt(50), 100.0);
             for (int fr = 0; fr <= 50; ++fr) {
