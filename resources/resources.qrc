@@ -32,6 +32,7 @@
         <file>icons/kinoklip/flag.svg</file>
         <file>icons/kinoklip/folder.svg</file>
         <file>icons/kinoklip/fullscreen.svg</file>
+        <file>icons/kinoklip/shrink_view.svg</file>
         <file>icons/kinoklip/go_end.svg</file>
         <file>icons/kinoklip/go_start.svg</file>
         <file>icons/kinoklip/grid_view.svg</file>
@@ -190,6 +191,7 @@
         <file>icons/render_presets.svg</file>
         <file>icons/flag.svg</file>
         <file>icons/fullscreen.svg</file>
+        <file>icons/shrink_view.svg</file>
         <file>icons/go_end.svg</file>
         <file>icons/go_start.svg</file>
         <file>icons/grid_view.svg</file>

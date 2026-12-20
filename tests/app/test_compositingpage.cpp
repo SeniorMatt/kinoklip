@@ -3162,6 +3162,31 @@ private slots:
         }
     }
 
+    void viewerMenuIsIconsInEveryLook()
+    {
+        // Issue #84: the viewer's switches are icon buttons with menus in the header (in the
+        // Resolve look and in the others), never a row of words; each has a tooltip and a name.
+        Fixture f;
+        f.window->resize(1366, 768);
+        f.window->show();
+        QVERIFY(QTest::qWaitForWindowExposed(f.window.get()));
+        f.action("view.page_compositing")->trigger();
+        QCoreApplication::processEvents();
+        for (int i = 0; i < 2; ++i) {
+            CompViewer* v = f.page()->viewer(i);
+            QVERIFY(!v->toolBar()->isVisible());
+            for (const char* name : {"CompViewerBufferMenu", "CompViewerChannelMenu", "CompViewerMore"}) {
+                auto* b = v->titleBar()->findChild<QToolButton*>(QLatin1String(name));
+                QVERIFY2(b, name);
+                QVERIFY2(b->isVisible(), name);
+                QVERIFY2(!b->icon().isNull(), name);
+                QVERIFY2(!b->toolTip().isEmpty(), name);
+                QVERIFY2(!b->accessibleName().isEmpty(), name);
+                QVERIFY2(b->menu() && !b->menu()->actions().isEmpty(), name);
+            }
+        }
+    }
+
     void spec90_loopModeHasThreeStates()
     {
         Fixture f(true, true);

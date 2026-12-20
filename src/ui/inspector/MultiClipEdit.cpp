@@ -156,6 +156,26 @@ bool propagate(const ClipData& before, const ClipData& after, ClipData& peer)
     changed = copyChanged(before.audio, after.audio, peer.audio) || changed;
     if (!sameKind(peer, after))
         return changed;
+    // Stabilization settings (#96): each field the edit changed, onto peers that still differ.
+    // The measured path stays per clip (a peer shows "Stabilize again" until it is analysed).
+    {
+        const stabilize::Settings& b = before.stabilization.settings;
+        const stabilize::Settings& a = after.stabilization.settings;
+        stabilize::Settings& p = peer.stabilization.settings;
+        const auto copy = [&changed](auto& dst, const auto& was, const auto& now) {
+            if (was != now && dst != now) {
+                dst = now;
+                changed = true;
+            }
+        };
+        copy(p.enabled, b.enabled, a.enabled);
+        copy(p.mode, b.mode, a.mode);
+        copy(p.cameraLock, b.cameraLock, a.cameraLock);
+        copy(p.zoom, b.zoom, a.zoom);
+        copy(p.croppingRatio, b.croppingRatio, a.croppingRatio);
+        copy(p.smooth, b.smooth, a.smooth);
+        copy(p.strength, b.strength, a.strength);
+    }
     {
         if (after.kind == ClipKind::Subtitle) {
             // Typing a caption's words changes that caption only (spec 28.19); its style

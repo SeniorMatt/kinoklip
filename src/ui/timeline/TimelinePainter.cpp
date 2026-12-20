@@ -1578,13 +1578,27 @@ void TimelinePainter::paintHeaders(QPainter& p, const TimelinePaintInput& in)
                 p.setBrush(Qt::NoBrush);
                 p.setRenderHint(QPainter::Antialiasing, false);
             }
-            const QColor glyph = active ? m_text : mixColors(m_window, m_text, 0.42);
+            const QColor glyph = active ? m_text : mixColors(m_window, m_text, 0.30);
             if (icon && !icon->isNull()) {
                 const double dpr = icon->devicePixelRatio();
                 const QSizeF s = QSizeF(icon->size()) / dpr;
+                const bool faded = b == HeaderButton::Lock && !on;
+                if (b == HeaderButton::Lock && on) {
+                    // Locked: a small plate in the locked colour behind the padlock.
+                    p.setRenderHint(QPainter::Antialiasing, true);
+                    p.setPen(Qt::NoPen);
+                    p.setBrush(sc().locked);
+                    p.drawRoundedRect(QRectF(br).adjusted(2.5, 2.5, -2.5, -2.5), 3.0, 3.0);
+                    p.setBrush(Qt::NoBrush);
+                    p.setRenderHint(QPainter::Antialiasing, false);
+                }
+                const double oldOpacity = p.opacity();
+                if (faded)
+                    p.setOpacity(oldOpacity * 0.4);
                 p.drawPixmap(QPointF(br.center().x() - s.width() / 2 + 0.5,
                                  br.center().y() - s.height() / 2 + 0.5),
                     *icon);
+                p.setOpacity(oldOpacity);
             }
             if (b == HeaderButton::Arm) {
                 p.setFont(m_boldFont);
@@ -1621,6 +1635,16 @@ void TimelinePainter::paintHeaders(QPainter& p, const TimelinePaintInput& in)
                 paintFilmGlyph(p, br, glyph);
             if (b == HeaderButton::AutoSelect)
                 paintAutoSelectGlyph(p, br, glyph);
+            if (painted && !active) {
+                // Off: a diagonal strike through the glyph, with a gap in the picture.
+                p.setRenderHint(QPainter::Antialiasing, true);
+                const QPointF c = QRectF(br).center();
+                p.setPen(QPen(m_window, 3.5, Qt::SolidLine, Qt::RoundCap));
+                p.drawLine(c + QPointF(-6, 6), c + QPointF(6, -6));
+                p.setPen(QPen(glyph, 1.5, Qt::SolidLine, Qt::RoundCap));
+                p.drawLine(c + QPointF(-6, 6), c + QPointF(6, -6));
+                p.setRenderHint(QPainter::Antialiasing, false);
+            }
             if (b == HeaderButton::Automation) {
                 // Painted glyph: a curve with a point on it.
                 p.setRenderHint(QPainter::Antialiasing, true);

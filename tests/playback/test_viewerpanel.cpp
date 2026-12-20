@@ -51,6 +51,9 @@
 #include <QPainter>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QToolButton>
+
+#include <cmath>
 #include <QUndoStack>
 
 #include <cstdlib>
@@ -218,6 +221,40 @@ private Q_SLOTS:
         viewer.setZoomFactor(4.0);
         const double zoomedMs = paintMs();
         qInfo("4K raster paint: Fit %.1f ms, 400 %% %.1f ms", fitMs, zoomedMs);
+    }
+
+    void shrinkViewButton()
+    {
+        Fixture f;
+        f.solidTimeline();
+        ViewerPanel viewer(ViewerPanel::Mode::Timeline, f.ctx);
+        viewer.resize(900, 600);
+        viewer.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&viewer));
+        auto* button = viewer.findChild<QToolButton*>(QStringLiteral("ViewerShrinkView"));
+        QVERIFY(button);
+        QVERIFY(button->isCheckable());
+        QVERIFY(!button->toolTip().isEmpty());
+        QVERIFY(!button->accessibleName().isEmpty());
+        QVERIFY(!button->icon().isNull());
+        viewer.zoomToFit();
+        const int fitWidth = viewer.surface()->pictureRect().width();
+        button->click();
+        QVERIFY(button->isChecked());
+        QVERIFY(viewer.shrinkView());
+        QVERIFY(viewer.surface()->pictureRect().width() < fitWidth * 0.8);
+        QVERIFY(viewer.surface()->pictureRect().width() > fitWidth * 0.6);
+        // Another zoom ends the mode and unchecks the button.
+        viewer.setZoom(ViewerPanel::Zoom::Percent50);
+        QVERIFY(!viewer.shrinkView());
+        QVERIFY(!button->isChecked());
+        // Clicking again from a zoomed state shrinks relative to Fit; clicking off returns to Fit.
+        button->click();
+        QVERIFY(viewer.shrinkView());
+        QVERIFY(std::abs(viewer.surface()->pictureRect().width() - fitWidth * 0.7) < 3.0);
+        button->click();
+        QVERIFY(!viewer.shrinkView());
+        QCOMPARE(viewer.zoomFactor(), 0.0);
     }
 
     void zoomModes()

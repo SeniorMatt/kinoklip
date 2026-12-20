@@ -495,6 +495,20 @@ ViewerPanel::ViewerPanel(Mode mode, AppContext& ctx, QWidget* parent)
         m_dragAudio = makeHandle(QStringLiteral("ViewerDragAudio"), QStringLiteral("waveform"),
             tr("Drag the audio of the marked range to the timeline"), SourcePart::Audio);
     }
+    // Shrink View: a toggle at the right end of the transport row (an icon, so it needs little room).
+    bar->addSpacing(metrics::kSpaceM);
+    m_shrinkButton = new QToolButton;
+    m_shrinkButton->setObjectName(QStringLiteral("ViewerShrinkView"));
+    m_shrinkButton->setAutoRaise(true);
+    m_shrinkButton->setCheckable(true);
+    m_shrinkButton->setFocusPolicy(Qt::NoFocus);
+    m_shrinkButton->setIconSize(QSize(transportIconSize(), transportIconSize()));
+    m_shrinkButton->setIcon(icon(QStringLiteral("shrink_view")));
+    m_shrinkButton->setToolTip(tr("Shrink View: show the picture smaller, with room around the "
+                                  "frame for on-screen controls"));
+    m_shrinkButton->setAccessibleName(tr("Shrink View"));
+    connect(m_shrinkButton, &QToolButton::clicked, this, [this](bool on) { setShrinkView(on); });
+    bar->addWidget(m_shrinkButton);
     m_rateLabel = new QLabel;
     m_rateLabel->setObjectName(QStringLiteral("ViewerRate"));
     m_rateLabel->setMinimumWidth(40);

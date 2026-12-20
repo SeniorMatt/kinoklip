@@ -131,6 +131,24 @@ private slots:
         initResources();
     }
 
+    void resultsAreCollapsedUntilThereAreRows()
+    {
+        SmallBar f;
+        QVERIFY(f.box->results()->isHidden());
+        f.box->setQuery(QStringLiteral("retime"));
+        QVERIFY(!f.box->results()->isHidden());
+        QCOMPARE(f.box->results()->count(), 3);
+        // A query without a hit shows the one "no matching" row.
+        f.box->setQuery(QStringLiteral("zzzqq"));
+        QVERIFY(!f.box->results()->isHidden());
+        // Fewer rows than the maximum: the list is shorter than with a full page.
+        f.box->setQuery(QStringLiteral("retime"));
+        const int shortHeight = f.box->results()->height();
+        f.box->setQuery(QString());
+        QVERIFY(f.box->results()->isHidden());
+        QVERIFY(shortHeight > 0);
+    }
+
     void findsItemsWithTheirPath()
     {
         SmallBar f;
