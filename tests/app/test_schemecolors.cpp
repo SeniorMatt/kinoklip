@@ -145,17 +145,17 @@ private slots:
         theme::apply(*qApp);
     }
 
-    void defaultSchemeIsBreezeDark()
+    void defaultSchemeIsKinoklip()
     {
-        QCOMPARE(QLatin1String(theme::kDefaultColorScheme), QLatin1String("BreezeDark"));
+        QCOMPARE(QLatin1String(theme::kDefaultColorScheme), QLatin1String("Kinoklip"));
         // No stored choice: the default scheme is active, in this build mode (KF6 or not).
         QVERIFY(!QSettings().contains(QLatin1String(prefs::kColorScheme)));
-        QCOMPARE(theme::currentColorScheme(), QStringLiteral("BreezeDark"));
+        QCOMPARE(theme::currentColorScheme(), QStringLiteral("Kinoklip"));
         int listed = 0;
         for (const theme::ColorSchemeInfo& s : theme::availableColorSchemes())
-            listed += s.id == QLatin1String("BreezeDark") ? 1 : 0;
+            listed += s.id == QLatin1String("Kinoklip") ? 1 : 0;
         QCOMPARE(listed, 1);
-        const ColorSchemeFile dflt = schemeFile(QStringLiteral("BreezeDark"));
+        const ColorSchemeFile dflt = schemeFile(QStringLiteral("Kinoklip"));
         QCOMPARE(QApplication::palette().color(QPalette::Window),
             dflt.color(QStringLiteral("Window"), QStringLiteral("BackgroundNormal")));
     }
@@ -167,7 +167,7 @@ private slots:
         QCOMPARE(theme::currentColorScheme(), QStringLiteral("BreezeLight"));
         QSettings().remove(QLatin1String(prefs::kColorScheme));
         theme::apply(*qApp);
-        QCOMPARE(theme::currentColorScheme(), QStringLiteral("BreezeDark"));
+        QCOMPARE(theme::currentColorScheme(), QStringLiteral("Kinoklip"));
     }
 
     void helperFollowsSchemeRoles()
