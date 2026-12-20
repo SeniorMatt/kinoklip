@@ -2771,6 +2771,7 @@ private slots:
             f.page()->setPanelVisible(PanelId::Inspector, false);
             auto* split = f.page()->findChild<QSplitter*>(QStringLiteral("CompCentreSplitter"));
             split->setSizes({300, 600});
+            emit split->splitterMoved(300, 1); // as dragged: default sizes follow the window instead
             QSettings s;
             s.beginGroup(QStringLiteral("pages/compositing"));
             f.page()->saveLayout(s);
