@@ -331,7 +331,7 @@ The **3D** folder of the Nodes library builds a small 3D scene and turns it into
 4. Add **Ambient**, **Directional**, **Point** or **Spot** lights to shade the objects. Without any light, every surface shows its own colour.
 5. A **Renderer3D** draws the scene as a normal picture the size of the composition. Connect it to a Merge or to MediaOut. **Lighting** switches the lights off, **Shading** adds a shiny highlight (Blinn-Phong), **Anti-Aliasing** smooths edges.
 
-Show a scene node (anything but the Renderer3D) in a viewer to see it from outside: drag to orbit, middle-drag to pan, turn the wheel to zoom. The grid is the ground. This view does not change the Renderer3D picture. 3D lines only connect to 3D inputs; Renderer3D is the way back to pictures. Text is flat for now.
+Show a scene node (anything but the Renderer3D) in a viewer to see it from outside: drag to orbit, middle-drag to pan, turn the wheel to zoom. The grid is the ground. This view does not change the Renderer3D picture. 3D lines only connect to 3D inputs; Renderer3D is the way back to pictures. For solid letters, raise the extrusion depth of the Text3D node.
 
 ## Paint
 
