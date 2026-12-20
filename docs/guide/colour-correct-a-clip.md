@@ -1,7 +1,7 @@
 # Colour correct a clip
 
-A shot that came out too dark, too blue or too yellow can be fixed on the **Color** page (new
-in Kinoklip 1.1.0 Beta). This article shows the basics: making a clip brighter or darker,
+A shot that came out too dark, too blue or too yellow can be fixed on the **Color** page.
+This article shows the basics: making a clip brighter or darker,
 taking out a colour cast, checking the result on the waveform, comparing with the original
 and giving other clips the same correction.
 

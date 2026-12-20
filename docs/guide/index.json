@@ -140,6 +140,22 @@
       ]
     },
     {
+      "id": "type-text-on-with-write-on",
+      "title": "Type text on with Write On",
+      "file": "type-text-on-with-write-on.md",
+      "summary": "Make a title appear letter by letter, with the Typewriter title or with keyframes.",
+      "keywords": [
+        "write on",
+        "typewriter",
+        "animate text",
+        "letter by letter",
+        "text animation"
+      ],
+      "contexts": [
+        "effect:title_typewriter"
+      ]
+    },
+    {
       "id": "export-for-youtube",
       "title": "Export a video for YouTube",
       "file": "export-for-youtube.md",

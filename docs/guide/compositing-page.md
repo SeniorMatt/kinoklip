@@ -1,6 +1,6 @@
 # Put text over a clip on the Compositing page
 
-The **Compositing** page (new in Kinoklip 1.0.0 Beta) builds the picture of one clip from
+The **Compositing** page builds the picture of one clip from
 **nodes**: small boxes that each do one thing (show the clip, write a text, blur, key out green,
 combine two pictures) and that are joined by lines. It is the place for effects that need
 several layers inside one clip. As a first step, you will put a text over a clip.
