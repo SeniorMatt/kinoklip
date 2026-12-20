@@ -601,6 +601,31 @@ private slots:
         QCOMPARE(layout(v.f.view(), kA1), QString());
     }
 
+    void headerToggleStatesAreClearlyDifferent()
+    {
+        // #85: on and off must differ by more than a slight tint of the glyph.
+        View v;
+        const TimelineLayout& L = v.w.layout();
+        const int row = L.rowOf(kA1);
+        auto shot = [&](HeaderButton b) {
+            return v.vp()->grab(L.headerButtonRect(row, b)).toImage();
+        };
+        auto differing = [](const QImage& a, const QImage& b) {
+            int n = 0;
+            for (int y = 0; y < a.height(); ++y)
+                for (int x = 0; x < a.width(); ++x)
+                    if (a.pixel(x, y) != b.pixel(x, y))
+                        ++n;
+            return n;
+        };
+        for (HeaderButton b : {HeaderButton::Lock, HeaderButton::SyncLock, HeaderButton::AutoSelect}) {
+            const QImage before = shot(b);
+            QTest::mouseClick(v.vp(), Qt::LeftButton, {}, L.headerButtonRect(row, b).center());
+            const QImage after = shot(b);
+            QVERIFY2(differing(before, after) > 20, "on and off look nearly the same");
+        }
+    }
+
     void resizeTrackByDraggingHeaderEdge()
     {
         View v;

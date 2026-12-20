@@ -4446,3 +4446,9 @@ The Inspector's Transform, Cropping and Masks sections stay as they are (Resolve
 | # | Behaviour | Status |
 |---|---|---|
 | 285.1 | In every look (not only Resolve's) the Compositing viewer's switches are icon buttons in its header: Buffer (A, B, A|B), Channels (colour, red, green, blue, alpha) and "..." (checker, pre-processed, onion skin, ROI, rulers, safe area, controls, lock, clear, 100 %), each with a tooltip and an accessible name. The old row of words under the header is gone, which gives the picture the space. | Done (test_compositingpage viewerMenuIsIconsInEveryLook) |
+
+## 286. Track header on/off states (#85)
+
+1. A painted header toggle (enable, auto select, sync lock) that is off is drawn dimmer and with a diagonal strike through the glyph; on is the plain bright glyph.
+2. The padlock is faded while the track is unlocked and full strength on a small plate in the locked colour while locked.
+3. Holds in the Resolve look and in Breeze Light and Dark.
