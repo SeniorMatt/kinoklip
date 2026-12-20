@@ -24902,6 +24902,10 @@ Dateien mit %1 importieren oder hier ablegen.</translation>
 <context>
     <name>kk::MenuLayouts</name>
     <message>
+        <source>Quick Export…</source>
+        <translation>Schnellexport…</translation>
+    </message>
+    <message>
         <source>Detect Scene Cuts</source>
         <translation>Szenenschnitte erkennen</translation>
     </message>
