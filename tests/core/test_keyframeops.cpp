@@ -106,7 +106,8 @@ private slots:
         QVERIFY(all.size() >= 15);
         QSet<QString> ids;
         for (const auto& p : all)
-            QVERIFY(ids.insert(p.id).second);
+            QVERIFY(!ids.contains(p.id));
+            ids.insert(p.id);
         auto find = [&](const QString& id) {
             for (const auto& p : all) {
                 if (p.id == id)
