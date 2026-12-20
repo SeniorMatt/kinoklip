@@ -155,6 +155,17 @@ enum class HandleSide {
     In,
     Out
 };
+/// True if key @p index of @p value has an editable handle on the side @p out: a segment exists
+/// there (no hold / Step In) and the handle is not Linear (what the curve editor draws).
+[[nodiscard]] bool handleShown(const AnimatedValue& value, qsizetype index, bool out);
+/// Moves the @p side handle tips of the keys @p refs together (curve editor, several selected
+/// handles dragged at once): each tip moves by @p deltaFrames in time and by @p deltaValues[i] in
+/// value (one entry per ref, in the value units of its own parameter; the missing ones count as
+/// 0), starting from the handles as they are in @p origin (callers restore the drag origin
+/// first, like every curve drag). Keys without a shown handle on that side are skipped.
+/// @p keepSmooth as in setHandle(). Returns the number of handles moved.
+int moveHandles(TimelineData& data, const TimelineData& origin, const QVector<KeyframeRef>& refs,
+    HandleSide side, double deltaFrames, const QVector<double>& deltaValues, bool keepSmooth);
 /// Sets handle @p side of the key @p ref to the Free geometry (@p dtFrames > 0, @p dv). When
 /// @p keepSmooth is set and the key's other handle is not Linear, that handle is made Free too
 /// and turned to stay collinear (keeping its length), so the curve stays smooth through the

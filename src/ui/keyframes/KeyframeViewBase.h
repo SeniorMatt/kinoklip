@@ -9,6 +9,8 @@
 #include "core/TimelineData.h"
 
 #include <QVector>
+
+#include <optional>
 #include <QWidget>
 
 #include <cstdint>
@@ -182,6 +184,11 @@ protected:
     /// clips and, during a drag, editops::snapCandidates() plus the other keys of the shown
     /// clips (spec 15.24).
     [[nodiscard]] int64_t snapFrame(int64_t frame) const;
+    /// The snap target within the snap distance of @p frame (timeline frame), or nullopt if
+    /// nothing is near or snapping is off (same targets as snapFrame()).
+    [[nodiscard]] std::optional<int64_t> snapTarget(int64_t frame) const;
+    /// True if the snapping toggle is on.
+    [[nodiscard]] bool snappingEnabled() const;
     /// Moves the playhead to timeline frame @p frame.
     void jumpToFrame(int64_t frame);
 

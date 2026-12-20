@@ -228,10 +228,20 @@ void KeyframeViewBase::endDragEdit(bool commit)
 
 int64_t KeyframeViewBase::snapFrame(int64_t frame) const
 {
-    if (!m_snapping || !m_snapping())
-        return frame;
+    return snapTarget(frame).value_or(frame);
+}
+
+bool KeyframeViewBase::snappingEnabled() const
+{
+    return m_snapping && m_snapping();
+}
+
+std::optional<int64_t> KeyframeViewBase::snapTarget(int64_t frame) const
+{
+    if (!snappingEnabled())
+        return std::nullopt;
     const double tolerance = editops::kSnapDistancePx / std::max(1e-6, pixelsPerFrame());
-    int64_t best = frame;
+    std::optional<int64_t> best;
     double bestDistance = tolerance;
     auto consider = [&](int64_t f) {
         const double d = std::abs(double(f - frame));

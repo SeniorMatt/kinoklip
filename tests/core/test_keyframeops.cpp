@@ -210,6 +210,53 @@ private slots:
         QVERIFY(!easing::fromJson(QJsonObject {{"id", "user:2"}}).has_value());
     }
 
+    // Curve editor: several selected handles move together (spec 15.26, #99 / #103).
+    void spec15_26_moveHandlesTogether()
+    {
+        Fixture f;
+        AnimatedValue& pos = f.clip().transform.animated(keys::PosX, 0);
+        pos.setKey(30, 40.0);
+        for (Keyframe& k : pos.keys) {
+            k.in = KeyHandle::withMode(KeyHandle::Mode::Ease);
+            k.out = KeyHandle::withMode(KeyHandle::Mode::Ease);
+        }
+        QVERIFY(ko::handleShown(pos, 0, true));
+        QVERIFY(!ko::handleShown(pos, 0, false)); // no segment before the first key
+        QVERIFY(!ko::handleShown(pos, 2, true)); // none after the last
+        pos.keys[1].out = KeyHandle::withMode(KeyHandle::Mode::Linear);
+        QVERIFY(!ko::handleShown(pos, 1, true)); // Linear sides have no handle
+        pos.keys[1].out = KeyHandle::withMode(KeyHandle::Mode::Ease);
+
+        const TimelineData origin = f.d;
+        const auto h0a = f.value(kPosX).outHandle(0);
+        const auto h0b = f.value(kPosX).outHandle(1);
+        const QVector<KeyframeRef> refs {{f.id, kPosX, 0}, {f.id, kPosX, 30}, {f.id, kPosX, 50}};
+        // Out side: the last key has none, the other two move by the same amount.
+        f.d = origin;
+        const int n = ko::moveHandles(f.d, origin, refs, ko::HandleSide::Out, 2.0, {5.0, 7.0, 9.0}, false);
+        QCOMPARE(n, 2);
+        const auto a = f.value(kPosX).outHandle(0);
+        const auto b = f.value(kPosX).outHandle(1);
+        QVERIFY(qAbs(a.first - (h0a.first + 2.0)) < 1e-9);
+        QVERIFY(qAbs(a.second - (h0a.second + 5.0)) < 1e-9);
+        QVERIFY(qAbs(b.first - (h0b.first + 2.0)) < 1e-9);
+        QVERIFY(qAbs(b.second - (h0b.second + 7.0)) < 1e-9);
+        QCOMPARE(f.value(kPosX).keys[0].out.mode, KeyHandle::Mode::Free);
+        // Repeating from the origin gives the same result (a drag restores the origin each move).
+        f.d = origin;
+        ko::moveHandles(f.d, origin, refs, ko::HandleSide::Out, 2.0, {5.0, 7.0, 9.0}, false);
+        QCOMPARE(f.value(kPosX).outHandle(0), a);
+        // In side: moving the tip right shortens the handle.
+        f.d = origin;
+        const auto i1 = f.value(kPosX).inHandle(1);
+        QCOMPARE(ko::moveHandles(f.d, origin, refs, ko::HandleSide::In, 1.0, {0.0, 0.0, 0.0}, false), 2);
+        QVERIFY(qAbs(f.value(kPosX).inHandle(1).first - (i1.first - 1.0)) < 1e-9);
+        // A zero value delta of both tips keeps the curve flat at a Free-flat key.
+        f.d = origin;
+        ko::moveHandles(f.d, origin, refs, ko::HandleSide::Out, 0.0, {0.0}, false);
+        QVERIFY(qAbs(f.value(kPosX).outHandle(0).second) < 1e-9);
+    }
+
     void spec15_9_keysInRangeCompNodes()
     {
         Fixture f;

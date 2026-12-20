@@ -849,6 +849,38 @@ bool setHandle(TimelineData& data, const KeyframeRef& ref, HandleSide side, doub
     return true;
 }
 
+bool handleShown(const AnimatedValue& v, qsizetype i, bool out)
+{
+    if (i < 0 || i >= v.keys.size())
+        return false;
+    if (out && (i + 1 >= v.keys.size() || v.keys[i].hold || v.keys[i + 1].stepIn))
+        return false;
+    if (!out && (i == 0 || v.keys[i - 1].hold || v.keys[i].stepIn))
+        return false;
+    return (out ? v.keys[i].out.mode : v.keys[i].in.mode) != KeyHandle::Mode::Linear;
+}
+
+int moveHandles(TimelineData& data, const TimelineData& origin, const QVector<KeyframeRef>& refs,
+    HandleSide side, double deltaFrames, const QVector<double>& deltaValues, bool keepSmooth)
+{
+    const bool out = side == HandleSide::Out;
+    const double sign = out ? 1.0 : -1.0; // the in handle's dt / dv count towards the key
+    int n = 0;
+    for (qsizetype r = 0; r < refs.size(); ++r) {
+        const ClipData* clip = editops::clipById(origin, refs[r].clipId);
+        const AnimatedValue* value = clip ? findValue(*clip, refs[r].paramPath) : nullptr;
+        const qsizetype idx = value ? value->indexOf(refs[r].frame) : -1;
+        if (idx < 0 || !handleShown(*value, idx, out) || isShapePath(refs[r].paramPath))
+            continue;
+        const auto h = out ? value->outHandle(idx) : value->inHandle(idx);
+        const double dv = r < deltaValues.size() ? deltaValues[r] : 0.0;
+        if (setHandle(data, refs[r], side, h.first + sign * deltaFrames, h.second + sign * dv,
+                keepSmooth))
+            ++n;
+    }
+    return n;
+}
+
 KeyClipboard copyKeys(const TimelineData& data, const QVector<KeyframeRef>& refs)
 {
     KeyClipboard board;
