@@ -19,6 +19,7 @@
 #include <QCursor>
 #include <QKeyEvent>
 #include <QTimer>
+#include <QToolButton>
 #include <QWheelEvent>
 
 #include <cmath>
