@@ -4434,3 +4434,9 @@ The Inspector's Transform, Cropping and Masks sections stay as they are (Resolve
 | 283.4 | On the Compositing page Loop and Ping-pong work however playback was started (Space, the menu, the page's Play button); before, only the page's own Play button looped. Once still stops at the clip's last frame. | Done (test_compositingpage spec80_loopAndPingPongOnTheCompositingPage) |
 | 283.5 | The Media Pool's thumbnails in the Resolve look show a selection as a clear light frame with a soft fill (as the Media Storage thumbnails do), not a faint tint. | Done (checked in screenshots, test_folderimport screenshots) |
 | 283.6 | The Color page's Curves mode names (Hue vs Hue, Hue vs Sat, ...) no longer run together in a narrow window (1366 x 768): when the full names do not fit the bar they turn into H-H, H-S, H-L, L-S, S-S, S-L (Custom stays), with the full name in the tooltip. | Done (test_colorpage curveModeNamesFitASmallWindow) |
+
+## 284. Shrink View in the viewers (#94)
+
+| # | Behaviour | Status |
+|---|---|---|
+| 284.1 | Every viewer has a Shrink View toggle (an icon with a tooltip, at the right end of the transport row). On, the picture is shown at 70 % of its fitted size, centred, so the handles of the on-screen controls and the area around the frame stay within reach (vertical video, transforms that leave the frame). Off returns to Fit. Choosing any other zoom (the zoom box, the wheel, Fit) switches it off again. | Done (test_viewerpanel shrinkViewButton) |

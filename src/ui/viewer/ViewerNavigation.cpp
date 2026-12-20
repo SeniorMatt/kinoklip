@@ -167,10 +167,40 @@ void ViewerPanel::zoomToFit()
     applyView(0.0, {});
 }
 
+namespace {
+/// Shrink View shows the picture at this fraction of the fitted size (issue #94).
+constexpr double kShrinkViewFactor = 0.7;
+} // namespace
+
+bool ViewerPanel::shrinkView() const
+{
+    return m_shrinkZoom > 0.0;
+}
+
+void ViewerPanel::setShrinkView(bool on)
+{
+    if (on == shrinkView())
+        return;
+    if (!on) {
+        m_shrinkZoom = 0.0;
+        zoomToFit();
+        return;
+    }
+    zoomToFit(); // the fitted factor is the reference, whatever the zoom was
+    const double zoom = std::clamp(
+        effectiveZoom() * kShrinkViewFactor, ViewerPicture::kMinZoom, ViewerPicture::kMaxZoom);
+    applyView(zoom, {});
+    m_shrinkZoom = zoomFactor();
+    updateZoomBox();
+}
+
 void ViewerPanel::applyView(double zoom, QPointF pan)
 {
     const QRect before = m_surface->pictureRect();
     m_surface->setView(zoom, pan);
+    // A zoom other than the one Shrink View chose (preset, wheel, Fit) ends the mode.
+    if (m_shrinkZoom > 0.0 && std::abs(zoomFactor() - m_shrinkZoom) > 1e-9)
+        m_shrinkZoom = 0.0;
     updateZoomBox();
     if (m_surface->pictureRect() == before)
         return;
@@ -199,6 +229,10 @@ void ViewerPanel::applyView(double zoom, QPointF pan)
 
 void ViewerPanel::updateZoomBox()
 {
+    if (m_shrinkButton) {
+        const QSignalBlocker blockShrink(m_shrinkButton);
+        m_shrinkButton->setChecked(m_shrinkZoom > 0.0);
+    }
     const Zoom z = zoom();
     const QSignalBlocker block(m_zoomBox);
     const int custom = int(Zoom::Custom);
