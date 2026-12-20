@@ -142,12 +142,11 @@ private slots:
 
     void spec15_26_easingBaked()
     {
-        Fixture f;
-        const QVector<KeyframeRef> ref {{f.id, kPosX, 0}};
         for (const auto& p : easing::builtinPresets()) {
             if (!p.baked())
                 continue;
-            ko::applyEasing(f.d, ref, easing::builtinPresets().first()); // reset to linear
+            Fixture f;
+            const QVector<KeyframeRef> ref {{f.id, kPosX, 0}};
             QCOMPARE(f.value(kPosX).keys.size(), 2);
             QVector<KeyframeRef> res = ko::applyEasing(f.d, ref, p);
             QVERIFY2(res.size() > 4, qPrintable(p.id)); // baked keys were added
@@ -161,11 +160,11 @@ private slots:
         }
         // Bounce Out never goes beyond the end value, Elastic Out does.
         auto peak = [&](const QString& id) {
+            Fixture f;
+            const QVector<KeyframeRef> ref {{f.id, kPosX, 0}};
             for (const auto& p : easing::builtinPresets()) {
-                if (p.id == id) {
-                    ko::applyEasing(f.d, ref, easing::builtinPresets().first());
+                if (p.id == id)
                     ko::applyEasing(f.d, ref, p);
-                }
             }
             double top = 0;
             for (int fr = 0; fr <= 50; ++fr)
