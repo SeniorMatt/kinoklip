@@ -842,6 +842,28 @@
       ]
     },
     {
+      "id": "compositing-page-in-detail",
+      "title": "The Compositing page in detail",
+      "file": "compositing-page-in-detail.md",
+      "summary": "Node editor, viewers, masks, keyers, modifiers, 3D, particles, paint and sound.",
+      "keywords": [
+        "nodes",
+        "node editor",
+        "mask",
+        "keyer",
+        "particles",
+        "3d",
+        "camera",
+        "paint",
+        "expression",
+        "modifier",
+        "macro",
+        "group",
+        "spline"
+      ],
+      "contexts": []
+    },
+    {
       "id": "colour-correct-a-clip",
       "title": "Colour correct a clip",
       "file": "colour-correct-a-clip.md",
