@@ -248,7 +248,9 @@ jobs:
         if: ${{ inputs.screenshots }}
         with:
           name: screenshots
-          path: docs/images/readme/*.png
+          path: |
+            docs/images/readme/*.png
+            docs/guide/images/**/*.png
           if-no-files-found: warn
           retention-days: 7
 
