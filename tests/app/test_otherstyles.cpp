@@ -114,7 +114,7 @@ private slots:
         theme::setResolveLook(false);
         QVERIFY(!style::kinoklipActive());
         QCOMPARE(theme::currentStyle(), QStringLiteral("Fusion"));
-        QCOMPARE(theme::currentColorScheme(), QLatin1String(theme::kDefaultColorScheme));
+        QCOMPARE(theme::currentColorScheme(), QStringLiteral("BreezeDark"));
     }
 };
 
