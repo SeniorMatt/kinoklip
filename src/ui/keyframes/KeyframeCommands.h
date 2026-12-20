@@ -5,9 +5,12 @@
 #pragma once
 
 #include "core/Animation.h"
+#include "core/Easing.h"
 #include "core/SelectionModel.h"
 
 #include <QVector>
+
+#include <optional>
 
 namespace kk {
 
@@ -37,6 +40,12 @@ bool flattenSelected(AppContext& ctx);
 [[nodiscard]] QVector<KeyframeRef> easingTargets(AppContext& ctx);
 /// Applies preset @p interp to easingTargets() in one undo step ("Keyframe Ease In", ...).
 bool easeTargets(AppContext& ctx, Interp interp);
+/// Applies easing library preset @p preset (core/Easing.h) to the segments of easingTargets()
+/// in one undo step ("Apply Keyframe Easing"); keys a baked preset adds join the selection.
+bool applyEasingPreset(AppContext& ctx, const easing::Preset& preset);
+/// The curve of the first target segment of easingTargets() as a user preset shape (for
+/// "Save as preset"), or nullopt if no target leaves a segment that is not flat or stepped.
+[[nodiscard]] std::optional<easing::Preset> captureEasing(AppContext& ctx);
 /// Connects the registry's easing commands (clip.keyframe_linear, clip.keyframe_ease_in,
 /// clip.keyframe_ease_out, clip.keyframe_ease_in_out) to easeTargets(), once per registry
 /// however many editors call it.

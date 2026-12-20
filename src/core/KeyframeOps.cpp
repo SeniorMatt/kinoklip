@@ -915,4 +915,54 @@ QVector<KeyframeRef> pasteKeys(
     return out;
 }
 
+QVector<KeyframeRef> applyEasing(
+    TimelineData& data, const QVector<KeyframeRef>& refs, const easing::Preset& preset)
+{
+    QVector<KeyframeRef> out = refs;
+    for (const auto& [id, framesIn] : groupByParam(refs)) {
+        ClipData* clip = editops::clipById(data, id.first);
+        AnimatedValue* value = clip ? findValue(*clip, id.second) : nullptr;
+        if (!value || isShapePath(id.second))
+            continue;
+        QVector<int64_t> frames = framesIn;
+        std::sort(frames.begin(), frames.end());
+        frames.erase(std::unique(frames.begin(), frames.end()), frames.end());
+        // The segments, as (start frame, end frame) pairs, before any key is inserted.
+        QVector<std::pair<int64_t, int64_t>> segments;
+        if (frames.size() >= 2) {
+            for (qsizetype i = 0; i + 1 < frames.size(); ++i)
+                segments.append({frames[i], frames[i + 1]});
+        } else if (const qsizetype idx = value->indexOf(frames.first());
+                   idx >= 0 && idx + 1 < value->keys.size()) {
+            segments.append({frames.first(), value->keys[idx + 1].frame});
+        }
+        for (const auto& [from, to] : segments) {
+            // Selected keys need not be neighbours: ease every segment in between.
+            QVector<int64_t> starts;
+            for (const Keyframe& k : std::as_const(value->keys)) {
+                if (k.frame >= from && k.frame < to)
+                    starts.append(k.frame);
+            }
+            for (int64_t start : starts) {
+                const qsizetype idx = value->indexOf(start);
+                QVector<int64_t> added;
+                if (idx >= 0 && easing::applyToSegment(*value, idx, preset, &added)) {
+                    for (int64_t f : added)
+                        out.append({id.first, id.second, f});
+                }
+            }
+        }
+    }
+    return out;
+}
+
+std::optional<easing::Preset> segmentEasing(const TimelineData& data, const KeyframeRef& ref)
+{
+    const ClipData* clip = editops::clipById(data, ref.clipId);
+    const AnimatedValue* value = clip ? findValue(*clip, ref.paramPath) : nullptr;
+    if (!value || isShapePath(ref.paramPath))
+        return std::nullopt;
+    return easing::fromSegment(*value, value->indexOf(ref.frame));
+}
+
 } // namespace kk::keyframeops

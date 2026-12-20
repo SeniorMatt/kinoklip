@@ -3,10 +3,13 @@
 // the timeline keyframe editor and the curve editor (docs/behavior-spec.md section 15).
 #include "CoreTestUtils.h"
 #include "core/EditOps.h"
+#include "core/Easing.h"
 #include "core/EffectRegistry.h"
 #include "core/KeyframeOps.h"
 #include "core/ParamKeys.h"
 
+#include <QJsonObject>
+#include <QSet>
 #include <QTest>
 
 using namespace kk;
@@ -95,6 +98,118 @@ private slots:
     }
 
     // Rubber-band selection finds the keys of Compositing node parameters too (#99).
+    // Easing library (spec 15.26): bezier presets only set the two Free handles of the segment.
+    void spec15_26_easingBezier()
+    {
+        Fixture f;
+        const auto all = easing::builtinPresets();
+        QVERIFY(all.size() >= 15);
+        QSet<QString> ids;
+        for (const auto& p : all)
+            QVERIFY(ids.insert(p.id).second);
+        auto find = [&](const QString& id) {
+            for (const auto& p : all) {
+                if (p.id == id)
+                    return p;
+            }
+            return easing::Preset {};
+        };
+        const QVector<KeyframeRef> ref {{f.id, kPosX, 0}};
+        const easing::Preset inOut = find(QStringLiteral("builtin:inout"));
+        const auto after = ko::applyEasing(f.d, ref, inOut);
+        QCOMPARE(after.size(), 1); // no keys added: older files / evaluators are unaffected
+        QCOMPARE(f.value(kPosX).keys.size(), 2);
+        QVERIFY(f.value(kPosX).valueAt(10) < 20.0);
+        QVERIFY(f.value(kPosX).valueAt(40) > 80.0);
+        QVERIFY(qAbs(f.value(kPosX).valueAt(25) - 50.0) < 1.0);
+        QCOMPARE(f.value(kPosX).valueAt(50), 100.0);
+        // The thumbnail curve and the evaluated curve agree.
+        for (int fr : {5, 12, 25, 38, 45})
+            QVERIFY(qAbs(f.value(kPosX).valueAt(fr) - 100.0 * easing::value(inOut, fr / 50.0)) < 1.5);
+        // Back Out overshoots the end value.
+        ko::applyEasing(f.d, ref, find(QStringLiteral("builtin:back-out")));
+        double top = 0;
+        for (int fr = 0; fr <= 50; ++fr)
+            top = qMax(top, f.value(kPosX).valueAt(fr));
+        QVERIFY(top > 101.0);
+        QCOMPARE(f.value(kPosX).valueAt(50), 100.0);
+        // Linear straightens it again.
+        ko::applyEasing(f.d, ref, find(QStringLiteral("builtin:linear")));
+        QVERIFY(qAbs(f.value(kPosX).valueAt(10) - 20.0) < 1e-6);
+    }
+
+    void spec15_26_easingBaked()
+    {
+        Fixture f;
+        const QVector<KeyframeRef> ref {{f.id, kPosX, 0}};
+        for (const auto& p : easing::builtinPresets()) {
+            if (!p.baked())
+                continue;
+            ko::applyEasing(f.d, ref, easing::builtinPresets().first()); // reset to linear
+            QCOMPARE(f.value(kPosX).keys.size(), 2);
+            QVector<KeyframeRef> res = ko::applyEasing(f.d, ref, p);
+            QVERIFY2(res.size() > 4, qPrintable(p.id)); // baked keys were added
+            QCOMPARE(f.value(kPosX).keys.size(), res.size());
+            QCOMPARE(f.value(kPosX).valueAt(0), 0.0);
+            QCOMPARE(f.value(kPosX).valueAt(50), 100.0);
+            for (int fr = 0; fr <= 50; ++fr) {
+                QVERIFY2(qAbs(f.value(kPosX).valueAt(fr) - 100.0 * easing::value(p, fr / 50.0)) < 6.0,
+                    qPrintable(QStringLiteral("%1 at %2").arg(p.id).arg(fr)));
+            }
+        }
+        // Bounce Out never goes beyond the end value, Elastic Out does.
+        auto peak = [&](const QString& id) {
+            for (const auto& p : easing::builtinPresets()) {
+                if (p.id == id) {
+                    ko::applyEasing(f.d, ref, easing::builtinPresets().first());
+                    ko::applyEasing(f.d, ref, p);
+                }
+            }
+            double top = 0;
+            for (int fr = 0; fr <= 50; ++fr)
+                top = qMax(top, f.value(kPosX).valueAt(fr));
+            return top;
+        };
+        QVERIFY(peak(QStringLiteral("builtin:bounce-out")) < 100.5);
+        QVERIFY(peak(QStringLiteral("builtin:elastic-out")) > 105.0);
+    }
+
+    void spec15_26_easingSegmentsAndUserPreset()
+    {
+        Fixture f;
+        // Three keys selected: both segments are eased, one undo-able call, no key added.
+        f.clip().transform.animated(keys::PosX, 0).setKey(30, 10.0);
+        const QVector<KeyframeRef> refs {{f.id, kPosX, 0}, {f.id, kPosX, 30}, {f.id, kPosX, 50}};
+        easing::Preset out;
+        for (const auto& p : easing::builtinPresets()) {
+            if (p.id == QLatin1String("builtin:out"))
+                out = p;
+        }
+        ko::applyEasing(f.d, refs, out);
+        QCOMPARE(f.value(kPosX).keys.size(), 3);
+        QVERIFY(f.value(kPosX).valueAt(5) > 5.0 * 10.0 / 30.0); // faster than linear at the start
+        QVERIFY(f.value(kPosX).valueAt(35) > 10.0 + 90.0 * 5.0 / 20.0);
+        // A single key eases its outgoing segment only.
+        Fixture g;
+        g.clip().transform.animated(keys::PosX, 0).setKey(30, 10.0);
+        ko::applyEasing(g.d, {{g.id, kPosX, 30}}, out);
+        QVERIFY(g.value(kPosX).valueAt(35) > 10.0 + 90.0 * 5.0 / 20.0);
+        // The segment shape comes back as a preset (Save as preset).
+        const auto shape = ko::segmentEasing(f.d, {f.id, kPosX, 30});
+        QVERIFY(shape.has_value());
+        QVERIFY(qAbs(shape->x1 - out.x1) < 1e-6 && qAbs(shape->y1 - out.y1) < 1e-6);
+        QVERIFY(qAbs(shape->x2 - out.x2) < 1e-6 && qAbs(shape->y2 - out.y2) < 1e-6);
+        // JSON round trip of a user preset; broken entries are refused.
+        easing::Preset user = *shape;
+        user.id = QStringLiteral("user:1");
+        user.name = QStringLiteral("Mine");
+        user.builtin = false;
+        const auto back = easing::fromJson(easing::toJson(user));
+        QVERIFY(back.has_value());
+        QCOMPARE(*back, user);
+        QVERIFY(!easing::fromJson(QJsonObject {{"id", "user:2"}}).has_value());
+    }
+
     void spec15_9_keysInRangeCompNodes()
     {
         Fixture f;

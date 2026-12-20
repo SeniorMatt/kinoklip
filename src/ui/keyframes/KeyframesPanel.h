@@ -123,6 +123,7 @@ public:
     [[nodiscard]] QToolButton* fitSelectionButton() const { return m_fitSelectionButton; }
     /// The Loop button (default action: Set Loop; menu: every extrapolation mode).
     [[nodiscard]] QToolButton* loopButton() const { return m_loopButton; }
+    [[nodiscard]] QToolButton* easingButton() const { return m_easingButton; }
     [[nodiscard]] QToolButton* reverseButton() const { return m_reverseButton; }
     [[nodiscard]] QToolButton* stretchButton() const { return m_stretchButton; }
     [[nodiscard]] QToolButton* selectedNodesButton() const { return m_selOnlyButton; }
@@ -192,6 +193,7 @@ private:
     QToolButton* m_fitSelectionButton = nullptr;
     QToolButton* m_showAllButton = nullptr;
     QToolButton* m_loopButton = nullptr;
+    QToolButton* m_easingButton = nullptr;
     QToolButton* m_reverseButton = nullptr;
     QToolButton* m_stretchButton = nullptr;
     QToolButton* m_stepInButton = nullptr;
