@@ -849,12 +849,20 @@ private:
     /// Imports @p names from KK_GUIDE_MEDIA; false if one is missing.
     static bool importAll(Project& project, std::initializer_list<const char*> names)
     {
+        QStringList list;
+        for (const char* name : names)
+            list << QString::fromLatin1(name);
+        return importAll(project, list);
+    }
+
+    static bool importAll(Project& project, const QStringList& names)
+    {
         const QString dir = mediaDir();
         if (dir.isEmpty())
             return false;
         QStringList paths;
-        for (const char* name : names) {
-            const QString path = QDir(dir).filePath(QLatin1String(name));
+        for (const QString& name : names) {
+            const QString path = QDir(dir).filePath(name);
             if (!QFileInfo::exists(path))
                 return false;
             paths << path;
