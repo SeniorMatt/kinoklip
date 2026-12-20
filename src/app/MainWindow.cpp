@@ -50,6 +50,7 @@
 #include "ui/common/ShortcutFallback.h"
 #include "ui/common/StandardActions.h"
 #include "ui/deliver/DeliverPage.h"
+#include "ui/deliver/QuickExport.h"
 #include "ui/dialogs/DialogActions.h"
 #include "ui/dialogs/PreferencesDialog.h"
 #include "ui/help/Guide.h"
@@ -230,6 +231,7 @@ MainWindow::MainWindow(AppContext& ctx, const MainWindowOptions& options, QWidge
             });
     }
     connectTimelineExportActions(ctx, this); // File > Export (EDL, OTIO, marker lists)
+    connectQuickExport(ctx, this, [this] { return deliverPage()->renderQueue(); }); // File > Export > Quick Export
     connectMediaMetadataActions(ctx, this); // File > Import / Export > Metadata (CSV)
     connectTimelineImportActions(ctx, this); // File > Import > Timeline (OTIO)
     // Panel sizes are stored shortly after a splitter drag, so a crash does not lose them.

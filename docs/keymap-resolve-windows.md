@@ -48,6 +48,7 @@ that every command has an entry and that no key is used twice.
 | Bounce Mix to Track | `timeline.bounce_mix` | (none) | likely | Timeline menu in Resolve; no default key known |
 | Bounce Selected Tracks | `timeline.bounce_tracks` | (none) | likely | Timeline menu in Resolve; no default key known |
 | Import Subtitle | `file.import_subtitle` | (none) | likely | File > Import > Subtitle in Resolve; no default key known |
+| Quick Export | `file.quick_export` | (none) | likely | File > Quick Export in Resolve; no default key known |
 | Export Timeline as EDL (CMX3600: V, A, A2, dissolves, M2 speed) | `file.export_edl` | (none) | likely | File > Export > Timeline in Resolve (EDL among the formats); no default key known |
 | Export Timeline as OpenTimelineIO (.otio) | `file.export_otio` | (none) | likely | File > Export > Timeline in Resolve (OTIO among the formats); no default key known |
 | Export Timeline Markers to EDL | `file.export_markers_edl` | (none) | likely | Resolve exports timeline markers to an EDL from its menus; no default key known |

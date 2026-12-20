@@ -76,6 +76,8 @@ const Description kDescriptions[] = {
         QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Reads a CSV file and sets the description, comments, keywords, scene, shot, take, camera, angle, good take, rating, clip color and flags of the media pool clips with the same file name.")},
     {"file.export_metadata",
         QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Writes the metadata of every media pool clip to a CSV file that opens in a spreadsheet.")},
+    {"file.quick_export",
+        QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Renders the timeline with a preset to a file name and folder you choose, without opening the Deliver page.")},
     {"file.export_edl",
         QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Writes the timeline as an edit decision list (EDL) file.")},
     {"file.export_otio",
