@@ -209,8 +209,7 @@ CompViewer::CompViewer(int index, AppContext& ctx, CompSession* session, QWidget
         m_zoom->addItem(tr(label), zoom);
     m_zoom->setFocusPolicy(Qt::NoFocus);
     addTitleBarLeadingWidget(m_zoom);
-    if (r21)
-        addTitleBarLeadingWidget(headerSeparator());
+    addTitleBarLeadingWidget(headerSeparator());
     connect(m_zoom, &QComboBox::currentIndexChanged, this,
         [this] { setZoom(m_zoom->currentData().toDouble()); });
     m_frameLabel = new QLabel(this);
@@ -225,8 +224,9 @@ CompViewer::CompViewer(int index, AppContext& ctx, CompSession* session, QWidget
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(0);
     buildToolBar();
-    if (r21)
-        m_bar->hide(); // its actions live in the header menus (buildHeaderMenus)
+    // Its actions live in the header menus in every look (buildHeaderMenus; issue #84: icons
+    // instead of a row of words, to save space).
+    m_bar->hide();
     layout->addWidget(m_bar);
     m_surface = ViewerSurface::create(body);
     // The picture with the optional rulers along its top and left edges (outside the picture).
@@ -239,12 +239,10 @@ CompViewer::CompViewer(int index, AppContext& ctx, CompSession* session, QWidget
     grid->setColumnStretch(1, 1);
     layout->addWidget(area, 1);
     setContentWidget(body);
-    if (r21) {
-        buildHeaderMenus();
-        m_info->setParent(area);
-        area->installEventFilter(this);
-        m_info->show();
-    }
+    buildHeaderMenus();
+    m_info->setParent(area);
+    area->installEventFilter(this);
+    m_info->show();
     const TimelineData& data = ctx.project->timeline()->data();
     m_surface->setAspect(QSize(data.width, data.height));
     m_guides = new GuideOverlay(ctx, m_surface, true);
@@ -1158,6 +1156,7 @@ void CompViewer::buildHeaderMenus()
         b->setObjectName(objectName);
         b->setIcon(icon(QLatin1String(iconName)));
         b->setToolTip(tip);
+        b->setAccessibleName(tip);
         b->setPopupMode(QToolButton::InstantPopup);
         b->setAutoRaise(true);
         b->setFocusPolicy(Qt::NoFocus);
@@ -1182,6 +1181,7 @@ void CompViewer::buildHeaderMenus()
     more->setObjectName(QStringLiteral("CompViewerMore"));
     more->setIcon(icon(QStringLiteral("viewer_more")));
     more->setToolTip(tr("More viewer options"));
+    more->setAccessibleName(tr("More viewer options"));
     more->setPopupMode(QToolButton::InstantPopup);
     more->setAutoRaise(true);
     more->setFocusPolicy(Qt::NoFocus);

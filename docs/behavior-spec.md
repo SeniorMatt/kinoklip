@@ -4440,3 +4440,9 @@ The Inspector's Transform, Cropping and Masks sections stay as they are (Resolve
 | # | Behaviour | Status |
 |---|---|---|
 | 284.1 | Every viewer has a Shrink View toggle (an icon with a tooltip, at the right end of the transport row). On, the picture is shown at 70 % of its fitted size, centred, so the handles of the on-screen controls and the area around the frame stay within reach (vertical video, transforms that leave the frame). Off returns to Fit. Choosing any other zoom (the zoom box, the wheel, Fit) switches it off again. | Done (test_viewerpanel shrinkViewButton) |
+
+## 285. Compositing viewer header as icons (#84)
+
+| # | Behaviour | Status |
+|---|---|---|
+| 285.1 | In every look (not only Resolve's) the Compositing viewer's switches are icon buttons in its header: Buffer (A, B, A|B), Channels (colour, red, green, blue, alpha) and "..." (checker, pre-processed, onion skin, ROI, rulers, safe area, controls, lock, clear, 100 %), each with a tooltip and an accessible name. The old row of words under the header is gone, which gives the picture the space. | Done (test_compositingpage viewerMenuIsIconsInEveryLook) |
