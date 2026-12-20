@@ -517,6 +517,25 @@ private slots:
         QCOMPARE(zoomOf(locked), 1.0);
     }
 
+    /// #96: Stabilization settings changed in the Inspector reach every selected clip.
+    void multiClipStabilizationSettings()
+    {
+        PanelFixture f;
+        const quint64 a = f.addClip(kV1, 0, 50);
+        const quint64 b = f.addClip(kV1, 60, 50);
+        const TimelineData& d = f.project.timeline()->data();
+        ClipData before = *editops::clipById(d, a);
+        ClipData after = before;
+        after.stabilization.settings.enabled = true;
+        after.stabilization.settings.strength = 0.5;
+        ClipData peer = *editops::clipById(d, b);
+        peer.stabilization.settings.smooth = 0.9; // not touched by the edit: stays
+        QVERIFY(multiclip::propagate(before, after, peer));
+        QVERIFY(peer.stabilization.settings.enabled);
+        QCOMPARE(peer.stabilization.settings.strength, 0.5);
+        QCOMPARE(peer.stabilization.settings.smooth, 0.9);
+    }
+
     /// Transform, Cropping and Composite reach every selected video clip whatever its kind
     /// (owner report); sets of one kind (a solid's colour, effects) stay with that kind.
     void spec24_1_multiClipAnyKind()
