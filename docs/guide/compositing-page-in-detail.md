@@ -319,7 +319,7 @@ Both settings are saved with the clip's composition and can be undone.
 
 ## The Text node
 
-**Layout** chooses how it is placed. **Frame** wraps it inside a box (Frame
+The Inspector of a **Text** node has more ways to set the text. **Layout** chooses how it is placed. **Frame** wraps it inside a box (Frame
 Width and Height, with Justify and Vertical Justify), **Circle** sets it around a circle (Circle Radius, and Circle
 Angle for where it starts), and **Path** lets it run along a curve that you draw in the viewer: drag the points,
 drag a handle to bend the curve, double-click a point to make it smooth or sharp, double-click the curve to add a
