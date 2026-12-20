@@ -34,7 +34,8 @@ git push
 ## Update on each release
 
 1. Download the release checksums: `gh release download vX.Y.Z -p SHA256SUMS.txt`.
-2. In `PKGBUILD` set `pkgver=X.Y.Z`, `pkgrel=1`, and put the two checksums of
+2. In `PKGBUILD` set `pkgver=X.Y.Z`, `pkgrel=1`, `epoch=1` from 0.18.0 on (the numbers went
+   down from 1.17, and pacman only sees the update with an epoch), and put the two checksums of
    `Kinoklip-x86_64.AppImage` and `Kinoklip-aarch64.AppImage` into `sha256sums_x86_64` and
    `sha256sums_aarch64`.
 3. Test with `makepkg -f`, regenerate `.SRCINFO` with `makepkg --printsrcinfo > .SRCINFO`.

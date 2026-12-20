@@ -414,7 +414,9 @@ def semver_key(name):
     a, b, c, tag, num = m.groups()
     pre = 0 if tag else 1  # a pre-release sorts below its final release
     tagrank = {"alpha": 0, "beta": 1}.get(tag or "", 2)
-    return (int(a), int(b), int(c), pre, tagrank, int(num or 0))
+    # 0.18.0 follows 1.17.x: the numbers went back below 1.0 there.
+    era = 1 if int(a) >= 1 else 2 if int(b) >= 18 else 0
+    return (era, int(a), int(b), int(c), pre, tagrank, int(num or 0))
 
 
 def release_list():
