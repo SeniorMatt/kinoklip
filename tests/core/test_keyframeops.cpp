@@ -94,6 +94,25 @@ private slots:
         QCOMPARE(ko::keysInRange(f.clip(), 10, 60, {kPosX}).size(), 1);
     }
 
+    // Rubber-band selection finds the keys of Compositing node parameters too (#99).
+    void spec15_9_keysInRangeCompNodes()
+    {
+        Fixture f;
+        Composition comp;
+        CompNode node;
+        node.id = comp.allocateId();
+        node.type = QStringLiteral("blur");
+        node.params.animated(QStringLiteral("size"), 0).setKey(5, 1.0);
+        node.params.animated(QStringLiteral("size"), 0).setKey(30, 2.0);
+        const QString path = ko::nodePath(node.id, QStringLiteral("size"));
+        comp.nodes.append(node);
+        f.clip().composition = comp;
+        QCOMPARE(ko::keysInRange(f.clip(), 0, 10, {path}).size(), 1);
+        QCOMPARE(ko::keysInRange(f.clip(), 0, 40, {path}).size(), 2);
+        QCOMPARE(ko::keysInRange(f.clip(), 0, 10, {kPosX}).size(), 1);
+        QCOMPARE(ko::keysInRange(f.clip(), 0, 60).size(), 6); // 4 of the fixture + 2 node keys
+    }
+
     // Moving keys together; collisions replace the unmoved key.
     void spec15_9_moveKeys()
     {

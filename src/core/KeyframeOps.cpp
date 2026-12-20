@@ -580,6 +580,21 @@ QVector<KeyframeRef> keysInRange(
                 refs.append({clip.id, path, k.frame});
         }
     });
+    // Compositing node parameters ("node/<id>/<key>"): the dope sheet of the Compositing page
+    // box-selects them too (they are not part of forEachValue, so clip-wide commands stay).
+    if (clip.composition) {
+        for (const CompNode& node : clip.composition->nodes) {
+            for (auto it = node.params.values.cbegin(); it != node.params.values.cend(); ++it) {
+                const QString path = nodePath(node.id, it.key());
+                if (!paths.isEmpty() && !paths.contains(path))
+                    continue;
+                for (const Keyframe& k : it->keys) {
+                    if (k.frame >= fromFrame && k.frame <= toFrame)
+                        refs.append({clip.id, path, k.frame});
+                }
+            }
+        }
+    }
     return refs;
 }
 
