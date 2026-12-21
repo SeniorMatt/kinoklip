@@ -83,7 +83,10 @@ bool AudioEncoder::open(
     if (m_channels == 6) {
         if (info->maxChannels < 6)
             return fail(QStringLiteral("%1 cannot carry 5.1").arg(info->name));
-        const AVChannelLayout surround = AV_CHANNEL_LAYOUT_5POINT1;
+        // "5.1" (the back variant) is what files and players mean by 5.1, and every encoder here takes
+        // it. AV_CHANNEL_LAYOUT_5POINT1 is "5.1(side)": Opus refuses it and AAC files end up with an
+        // unknown layout. The order (L R C LFE Ls Rs) is the same.
+        const AVChannelLayout surround = AV_CHANNEL_LAYOUT_5POINT1_BACK;
         av_channel_layout_copy(&ctx->ch_layout, &surround);
     } else {
         av_channel_layout_default(&ctx->ch_layout, 2);
@@ -109,7 +112,7 @@ bool AudioEncoder::open(
     av_channel_layout_default(&stereo, m_channels);
     if (m_channels == 6) {
         av_channel_layout_uninit(&stereo);
-        const AVChannelLayout surround = AV_CHANNEL_LAYOUT_5POINT1;
+        const AVChannelLayout surround = AV_CHANNEL_LAYOUT_5POINT1_BACK;
         av_channel_layout_copy(&stereo, &surround);
     }
     SwrContext* swr = nullptr;

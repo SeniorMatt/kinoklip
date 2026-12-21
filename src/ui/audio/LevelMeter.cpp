@@ -14,7 +14,7 @@ namespace kk {
 namespace {
 constexpr int kBarWidth = 6;
 constexpr int kBarGap = 2;
-constexpr int kSurroundBarWidth = 12; ///< wide enough for the channel names
+constexpr int kSurroundBarWidth = 16; ///< wide enough for "LFE" under its bar
 constexpr int kScaleWidth = 22;
 constexpr int kMinHeight = 60;
 constexpr int kLabelHeight = 12; ///< 5.1 channel names under the bars
