@@ -10,7 +10,7 @@ Resolve's documentation).
 - **likely**: believed correct, not verified against a running Resolve;
 - **unsure**: best guess; please correct in the keymap file (and here) if it differs.
 
-Counts: 430 commands; sure 107, likely 135, unsure 188.
+Counts: 441 commands; sure 107, likely 135, unsure 199.
 
 Mouse (EditBehaviour, Preferences > Editing): wheel scrolls the tracks vertically, Ctrl+wheel
 scrolls the timeline horizontally, Alt+wheel zooms the timeline (around the playhead by default;
@@ -133,6 +133,7 @@ that every command has an entry and that no key is used twice.
 | Zoom In | `timeline.zoom_in` | `Ctrl+=` | sure |  |
 | Zoom Out | `timeline.zoom_out` | `Ctrl+-` | sure |  |
 | Zoom to Fit | `timeline.zoom_fit` | `Shift+Z` | sure |  |
+| Detect Scene Cuts… | `timeline.detect_scene_cuts` | (none) | unsure |  |
 | Add Video Track | `timeline.add_video_track` | (none) | likely |  |
 | Add Audio Track | `timeline.add_audio_track` | (none) | likely |  |
 | Add Subtitle Track | `timeline.add_subtitle_track` | (none) | likely | Timeline > Add Track > Subtitle Track in Resolve; no default key known |
@@ -278,6 +279,7 @@ that every command has an entry and that no key is used twice.
 | Keyframes panel (keyframe editor window) | `view.toggle_keyframes` | (none) | unsure | Kinoklip's large keyframe editor; no default key is known, none assigned. |
 | Keyframes Panel: Toggle Keyframe / Curve | `view.keyframes_panel_toggle_view` | (none) | unsure | Third-party guides name a Toggle Keyframe/Curve command in Resolve's Keyboard Customization, with no default key; none assigned. |
 | Gallery panel (Color page stills) | `view.toggle_gallery` | (none) | unsure | Color page interface bar toggle; no default key known, none assigned |
+| LUTs | `view.show_luts` | (none) | unsure |  |
 | Clips panel (Color page thumbnail strip) | `view.toggle_clips` | (none) | unsure | Color page interface bar toggle; no default key known, none assigned |
 | Timeline panel (Color page mini timeline) | `view.toggle_color_timeline` | (none) | unsure | Color page interface bar toggle; no default key known, none assigned |
 | Scopes panel (Color page scopes) | `view.toggle_scopes` | (none) | unsure | Color page interface bar toggle (Resolve docks the scopes in a Color page palette); no default key known |
@@ -286,6 +288,8 @@ that every command has an entry and that no key is used twice.
 | Metadata panel | `view.toggle_metadata` | (none) | likely |  |
 | Inspector panel | `view.toggle_inspector` | (none) | likely |  |
 | Single Viewer Mode | `view.single_viewer` | (none) | unsure |  |
+| Full Height Left Column | `view.left_column_full_height` | (none) | unsure |  |
+| Full Height Right Column | `view.right_column_full_height` | (none) | unsure |  |
 | Toggle Source / Timeline Viewer | `view.toggle_source_timeline` | `Q` | sure |  |
 | Viewer Full Screen | `view.fullscreen_viewer` | `Ctrl+F` | likely |  |
 | Viewer Zoom to Fit (the viewer under the pointer, else the one with focus, else all) | `view.viewer_zoom_fit` | `Z` | unsure | owner request on 0.4.1; Shift+Z (Zoom to Fit) also fits a viewer that has focus. |
@@ -295,6 +299,13 @@ that every command has an entry and that no key is used twice.
 | On-Screen Dynamic Zoom Controls (viewer on-screen controls: Dynamic Zoom) | `view.onscreen_dynamic_zoom` | (none) | unsure | Resolve picks the viewer overlay from the on-screen controls menu; no default key is known, none assigned. |
 | Full Screen Window | `view.fullscreen` | `Ctrl+Shift+F` | unsure |  |
 | Reset UI Layout (Workspace menu: the default panels and sizes of every page) | `view.reset_ui_layout` | (none) | unsure | no default key is known, none assigned. |
+| Resolve Look | `view.resolve_look` | (none) | unsure |  |
+| Show Interface Toolbar | `view.show_interface_toolbar` | (none) | unsure |  |
+| Show Page Navigation | `view.show_page_navigation` | (none) | unsure |  |
+| Show Icons and Labels | `view.page_bar_labels` | (none) | unsure |  |
+| Show Icons Only | `view.page_bar_icons` | (none) | unsure |  |
+| Page Bar at the Bottom | `view.page_bar_bottom` | (none) | unsure |  |
+| Page Switcher in the Menu Bar | `view.page_bar_menu` | (none) | unsure |  |
 | Plugins... (Workspace menu: opens Preferences > Plugins) | `settings.plugins` | (none) | unsure | Kinoklip's own; Resolve has no such command; no default key |
 | Show Rulers (pixel rulers along the viewer's top and left edges) | `view.show_rulers` | (none) | unsure | viewer overlay; no default key is known, none assigned. |
 | Show Guides (viewer guide lines, never rendered) | `view.guides_show` | (none) | unsure | viewer overlay; no default key is known, none assigned. |
