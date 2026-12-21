@@ -14,6 +14,7 @@
 
 class QComboBox;
 class QLabel;
+class QPushButton;
 class QToolButton;
 class QVBoxLayout;
 
@@ -27,6 +28,7 @@ class MeterModel;
 class MixerController;
 class PanKnob;
 class SendsWindow;
+class SurroundPanWindow;
 
 /// A vertical channel strip for a track or a bus (top to bottom, Resolve's order): input,
 /// EQ and Dynamics buttons (lit when on; a click opens the small editor window), bus
@@ -84,6 +86,9 @@ public:
     EqWindow* openEq();
     DynamicsWindow* openDynamics();
     SendsWindow* openSends();
+    /// Opens (or raises) the 5.1 panner of a track strip; nullptr for a bus.
+    SurroundPanWindow* openSurroundPan();
+    [[nodiscard]] QPushButton* surroundPanButton() const { return m_surroundPan; }
     /// Phase Invert: sets the left / right channel (one undo step).
     void setInvert(bool left, bool right);
 
@@ -148,6 +153,7 @@ private:
     QToolButton* m_invert = nullptr;
     QToolButton* m_voice = nullptr; ///< Voice Isolation (tracks only, spec 141)
     PanKnob* m_pan = nullptr;
+    QPushButton* m_surroundPan = nullptr;
     QComboBox* m_automation = nullptr;
     QToolButton* m_addEffect = nullptr;
     QVBoxLayout* m_slotLayout = nullptr;
@@ -169,6 +175,7 @@ private:
     QPointer<EqWindow> m_eqWindow;
     QPointer<DynamicsWindow> m_dynamicsWindow;
     QPointer<SendsWindow> m_sendsWindow;
+    QPointer<SurroundPanWindow> m_surroundPanWindow;
 };
 
 } // namespace kk
