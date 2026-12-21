@@ -4,6 +4,7 @@
 // a JSON form (presets, render queue persistence).
 #pragma once
 
+#include "core/Surround.h"
 #include "export/ExportFormats.h"
 #include "export/SubtitleExport.h"
 #include "render/LoudnessStandards.h"
@@ -144,8 +145,15 @@ struct AudioExportSettings
     /// true peak would pass the target's ceiling the output is limited. Off by default.
     bool normalize = false;
     loudness::Target normalizeTarget; ///< the standard (or custom numbers) to reach
+    /// Deliver > Audio > Channels: 0 = follow the timeline's main bus (5.1 timeline = six
+    /// channels when the codec can carry them), 2 = always the stereo downmix.
+    int channels = 0;
 
     friend bool operator==(const AudioExportSettings&, const AudioExportSettings&) = default;
+
+    /// The channel count of the file: 6 only for a 5.1 main bus, a codec that can carry six
+    /// channels and no stereo override; otherwise 2.
+    [[nodiscard]] int effectiveChannels(BusFormat format) const;
 };
 
 /// How the files of "Individual clips" are named (Deliver > Render: Individual clips).

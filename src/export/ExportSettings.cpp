@@ -317,6 +317,7 @@ void ExportSettings::normalize()
         }
     }
     audio.normalizeTarget = loudness::clamped(audio.normalizeTarget);
+    audio.channels = audio.channels == 2 ? 2 : 0;
     if (!outputPath.isEmpty()) {
         outputPath = withContainerExtension(outputPath, container);
     }
@@ -417,6 +418,8 @@ QJsonObject ExportSettings::toJson() const
     a[QStringLiteral("bitrateKbps")] = audio.bitrateKbps;
     a[QStringLiteral("sampleRate")] = audio.sampleRate;
     a[QStringLiteral("bitDepth")] = audio.bitDepth;
+    if (audio.channels != 0)
+        a[QStringLiteral("channels")] = audio.channels;
     if (audio.normalize) {
         a[QStringLiteral("normalize")] = true;
         a[QStringLiteral("normalizeTarget")] = loudness::targetToString(audio.normalizeTarget);
@@ -503,6 +506,7 @@ ExportSettings ExportSettings::fromJson(const QJsonObject& o, const ExportSettin
     s.audio.bitrateKbps = int(num(a, "bitrateKbps", s.audio.bitrateKbps));
     s.audio.sampleRate = int(num(a, "sampleRate", s.audio.sampleRate));
     s.audio.bitDepth = int(num(a, "bitDepth", s.audio.bitDepth));
+    s.audio.channels = int(num(a, "channels", s.audio.channels)) == 2 ? 2 : 0;
     s.audio.normalize = boolean(a, "normalize", s.audio.normalize);
     s.audio.normalizeTarget
         = loudness::targetFromString(str(a, "normalizeTarget", {}), s.audio.normalizeTarget);
@@ -551,6 +555,12 @@ QString withContainerExtension(const QString& path, const QString& containerId)
         = !suffix.isEmpty() && suffix.size() <= 5 && !fi.fileName().startsWith(QLatin1Char('.'));
     const QString base = hasExtension ? path.left(path.size() - suffix.size() - 1) : path;
     return base + QLatin1Char('.') + info->extension;
+}
+
+int AudioExportSettings::effectiveChannels(BusFormat format) const
+{
+    const AudioCodecInfo* info = findAudioCodec(codec);
+    return channels == 0 && format == BusFormat::Surround51 && info && info->maxChannels >= 6 ? 6 : 2;
 }
 
 } // namespace kk

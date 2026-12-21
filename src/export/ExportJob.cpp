@@ -384,9 +384,13 @@ ExportResult ExportJob::runStreams(const ProgressCallback& progress)
 
     // A 5.1 master bus is rendered as six channels (L R C LFE Ls Rs) when the codec can carry
     // them; otherwise (MP3, ...) AudioMixer::mix() gives the ITU stereo downmix.
-    const AudioCodecInfo* audioInfo = findAudioCodec(s.audio.codec);
-    const int exportChannels
-        = tl.mixer.format == BusFormat::Surround51 && audioInfo && audioInfo->maxChannels >= 6 ? 6 : 2;
+    const int exportChannels = s.audio.effectiveChannels(tl.mixer.format);
+    if (exportChannels == 6 && normalizeLimit) {
+        // The peak limiter works on two channels only: a 5.1 file gets the gain without it.
+        result.audioNotice = tr("Normalize audio: the peak limiter does not work on 5.1 files, so "
+                                "the peaks may pass the ceiling.");
+        qWarning().noquote() << result.audioNotice;
+    }
     AudioEncoder audio;
     int audioStream = -1;
     if (s.hasAudio()) {

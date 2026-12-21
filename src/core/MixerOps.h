@@ -70,6 +70,8 @@ bool setOutputBus(TimelineData& data, int busId);
 bool setTrackRoute(TimelineData& data, quint64 trackId, int busId, bool on);
 /// Sets the channel format of track @p trackId. Returns whether anything changed.
 bool setTrackMono(TimelineData& data, quint64 trackId, bool mono);
+/// The track's place in the 5.1 room (x -1..1, y front +1 .. rear -1, LFE send 0..1); clamped.
+bool setTrackSurround(TimelineData& data, quint64 trackId, const SurroundPan& pan);
 /// Sets the automation mode of track @p trackId. Returns whether anything changed.
 bool setAutomationMode(TimelineData& data, quint64 trackId, AutomationMode mode);
 
