@@ -2,7 +2,7 @@
 # Build the working tree on GitHub Actions (never locally) and fetch the bench binaries.
 #   scripts/ci_build.sh [tests=quick|none|full|leaks] [perf=1|0]
 # Snapshots tracked + new files of src tests scripts cmake resources CMakeLists.txt .github on top of HEAD
-# (own temporary index, the real one is untouched), force-pushes it to branch perf-ci, dispatches linux-build.yml,
+# (own temporary index, the real one is untouched), force-pushes it to branch perf-ci, dispatches dev-build.yml,
 # waits, downloads into build-ci/<shortsha>/ ($B/kinoklip, $B/test_projectperf, $B/bench -> build-perf/bench)
 # and prints that directory. Use it as KK_BUILD=<dir> for scripts/bench_perf.sh.
 # KK_CI_EXCLUDE="paths" builds those paths as in HEAD.
@@ -29,11 +29,11 @@ SHORT=$(echo "$COMMIT" | cut -c1-7)
 echo "snapshot $SHORT (working copy on $(git rev-parse --short HEAD))" >&2
 git push -q --force origin "$COMMIT:refs/heads/$BRANCH"
 T0=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-GH workflow run linux-build.yml --ref $BRANCH -f ref="$COMMIT" -f tests="$TESTS" -f only="${KK_CI_ONLY:-}" -f perf="$([ "$PERF" = 0 ] && echo false || echo true)" >/dev/null
+GH workflow run dev-build.yml --ref $BRANCH -f ref="$COMMIT" -f tests="$TESTS" -f only="${KK_CI_ONLY:-}" -f perf="$([ "$PERF" = 0 ] && echo false || echo true)" >/dev/null
 RUN=
 for i in $(seq 30); do
   sleep 4
-  RUN=$(GH run list --workflow linux-build.yml --branch $BRANCH --event workflow_dispatch --limit 5 --json databaseId,createdAt \
+  RUN=$(GH run list --workflow dev-build.yml --branch $BRANCH --event workflow_dispatch --limit 5 --json databaseId,createdAt \
         -q "[.[]|select(.createdAt>=\"$T0\")]|sort_by(.createdAt)|last|.databaseId // empty") || true
   [ -n "$RUN" ] && break
 done
