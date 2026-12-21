@@ -1,6 +1,6 @@
 # Download
 
-The current version is {{version}}. The [release notes](../releases/) say what changed.
+The current version is {{version}}. The [release notes](releases.md) say what changed.
 
 | System | File |
 |---|---|
@@ -23,7 +23,7 @@ An AppImage is one file that holds the whole program.
    chmod +x Kinoklip-x86_64.AppImage
    ```
 
-3. Start Kinoklip. The Project Manager opens first; [Getting started](../guide/getting-started/) continues from there.
+3. Start Kinoklip. The Project Manager opens first; [Getting started](guide/getting-started.md) continues from there.
 
 If nothing happens, your system may be missing FUSE. Install the `fuse3` package, or start the file like this:
 

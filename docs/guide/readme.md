@@ -73,7 +73,7 @@ Also early: [Add a title](add-a-title.md) and [Transitions between clips](transi
 - [Use AgX to tame bright highlights](use-agx.md)
 - [Use the shortcuts of your old editor](use-the-shortcuts-of-your-old-editor.md) (Vegas Pro,
   Premiere Pro, Final Cut Pro, Avid, Kdenlive, Shotcut)
-- [Vim mode: quick start](vim-quick-start.md) (new to Vim mode? start here)
+- [Start with Vim keys](vim-quick-start.md)
 - [Vim for Kinoklip](edit-with-vim-keys.md) (Vim mode: Vim and Neovim keys everywhere, with any keyboard profile) and its [cheat sheet](vim-cheat-sheet.md)
 - [Change how Kinoklip looks](change-the-interface.md)
 - [Relink files that moved or were renamed](relink-missing-files.md)

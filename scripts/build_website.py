@@ -1,15 +1,11 @@
 #!/usr/bin/env python3
-"""Build the Kinoklip website (static, for GitHub Pages under /kinoklip/).
+"""Build the website (GitHub Pages) with Sphinx, the tool behind the Kdenlive, Krita and Blender manuals.
 
-Uses only the Python standard library and the `markdown` module.
+The articles are the files of docs/guide, the site's own pages are in website/pages. This script copies
+them to _site_src, points their links at the right places, adds the contents pages and runs Sphinx.
 
-    python3 scripts/build_website.py              # writes _site/
-    python3 scripts/build_website.py --out dir    # another output directory
-    python3 scripts/build_website.py --check      # build, then check every link, image and tag
-    python3 -m http.server -d _site               # look at it
-
-Every link is relative, so the site works under any base path. Only 404.html needs an
-absolute base (--base, default /kinoklip/).
+    pip install -r website/requirements.txt
+    python3 scripts/build_website.py [--check] [--out _site]
 """
 import argparse
 import html
@@ -17,13 +13,9 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 from html.parser import HTMLParser
-
-try:
-    import markdown
-except ImportError:
-    sys.exit("The 'markdown' module is missing: pip install markdown")
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(REPO, "website")
@@ -31,6 +23,7 @@ GUIDE = os.path.join(REPO, "docs", "guide")
 RELEASES = os.path.join(REPO, "docs", "releases")
 SHOTS = os.path.join(REPO, "docs", "images", "readme")  # the readme's screenshots, also used on the site
 GITHUB = "https://github.com/SeniorMatt/kinoklip"
+SITE_URL = "https://seniormatt.github.io/kinoklip/"
 
 # The guide's contents, in reading order. An article that is not listed ends up under "More", with a warning.
 START = ["install-kinoklip", "getting-started", "import-your-clips", "cut-and-arrange-clips", "colour-correct-a-clip",
@@ -64,8 +57,15 @@ GROUPS = [
 REDIRECTS = {"guide/readme": "guide/", "features": ""}
 # The screenshots the site's own pages use (from docs/images/readme).
 SITE_SHOTS = ["edit.png"]
-
-VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr", "path", "circle", "rect", "line", "stop"}
+# The site's own pages: {page: (file in website/pages, description)}
+PAGES = {
+    "index": ("home", "Kinoklip is a free, open source video editor for Linux with the layout and shortcuts of DaVinci Resolve."),
+    "download": ("download", "Download Kinoklip for Linux (AppImage, Flatpak) or Windows, and what your computer needs."),
+    "about": ("about", "Who makes Kinoklip, privacy, and picture credits."),
+    "report-a-bug": ("report", "How to report a Kinoklip bug."),
+}
+VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr", "path",
+        "circle", "rect", "line", "stop", "polyline", "polygon", "ellipse"}
 
 
 def read(path):
@@ -79,333 +79,127 @@ def write(path, text):
         f.write(text)
 
 
-# ---------------------------------------------------------------- templates
-
-def version_info():
-    m = re.search(r"project\([^)]*VERSION\s+(\d+)\.(\d+)\.(\d+)", read(os.path.join(REPO, "CMakeLists.txt")))
+def version():
+    m = re.search(r"project\([^)]*VERSION\s+(\d+\.\d+\.\d+)", read(os.path.join(REPO, "CMakeLists.txt")))
     if not m:
         sys.exit("No VERSION in CMakeLists.txt")
-    a, b, c = m.groups()
-    full = "%s.%s.%s" % (a, b, c)
-    short = "%s.%s" % (a, b) if c == "0" else full
-    return full, short
+    return m.group(1)
 
 
-class Site:
-    def __init__(self, out, base):
-        self.out = out
-        self.base = base
-        self.version, self.version_short = version_info()
-        self.sidebar = None  # set by build_guide(): function(root, rel) -> html
-        self.partials = {}
-        pdir = os.path.join(SRC, "partials")
-        for name in os.listdir(pdir):
-            self.partials[os.path.splitext(name)[0]] = read(os.path.join(pdir, name)).rstrip("\n")
-        self.layout = read(os.path.join(SRC, "layout.html"))
-
-    def expand(self, text, depth=0):
-        def sub(m):
-            name = m.group(1)
-            if name not in self.partials:
-                sys.exit("Unknown partial: " + name)
-            return self.expand(self.partials[name], depth + 1) if depth < 5 else ""
-        return re.sub(r"\{\{>\s*([\w-]+)\s*\}\}", sub, text)
-
-    def fill(self, text, ctx):
-        text = self.expand(text)
-
-        def sub(m):
-            if m.group(1) not in ctx:
-                sys.exit("Unknown placeholder: " + m.group(0))
-            return ctx[m.group(1)]
-        return re.sub(r"\{\{(\w+)\}\}", sub, text)
-
-    def md_page(self, rel, name, title, description, nav=None):
-        """A page written in Markdown (website/pages/<name>.md). Its links are written as seen from one folder down."""
-        text = read(os.path.join(SRC, "pages", name + ".md"))
-        text = text.replace("{{dl}}", GITHUB + "/releases/latest/download")
-        content = render_md(text)[0]
-        if "/" not in rel:
-            content = content.replace('href="../', 'href="')
-        self.page(rel, title, description, content, nav=nav, body_is_template=True)
-
-    def page(self, rel, title, description, body, nav=None, root=None, body_is_template=False, extra=None):
-        """Write one page. rel is the output path like 'features/index.html'."""
-        depth = rel.count("/")
-        root = root if root is not None else "../" * depth
-        ctx = {"root": root, "version": self.version, "version_short": self.version_short}
-        for k in ("guide", "download", "releases"):
-            ctx["cur_" + k] = ' aria-current="page"' if nav == k else ""
-        ctx.update(extra or {})
-        if body_is_template:
-            body = self.fill(body, ctx)
-        header = self.fill(self.partials["header"], ctx)
-        footer = self.fill(self.partials["footer"], ctx)
-        sidebar = self.sidebar(root, rel) if self.sidebar else ""
-        page = self.layout
-        for k, v in (("title", html.escape(title)), ("description", html.escape(description, quote=True)), ("root", root),
-                     ("header", header), ("sidebar", sidebar), ("footer", footer)):
-            page = page.replace("{{%s}}" % k, v)
-        page = page.replace("{{body}}", body)
-        write(os.path.join(self.out, rel), page)
+def meta(description):
+    return "---\nmyst:\n  html_meta:\n    description: %s\n---\n" % json.dumps(description, ensure_ascii=False)
 
 
-# ---------------------------------------------------------------- markdown
-
-def gh_slug(value, sep="-"):
-    value = re.sub(r"<[^>]+>", "", value).lower().strip()
-    value = re.sub(r"[^\w\- ]", "", value, flags=re.UNICODE)
-    return value.replace(" ", sep)
+def toctree(entries, caption="", hidden=False):
+    return "```{toctree}\n%s%s:maxdepth: 1\n\n%s\n```\n" % (
+        ":caption: %s\n" % caption if caption else "", ":hidden:\n" if hidden else "", "\n".join(entries))
 
 
-LIST_RE = re.compile(r"^(\s*)([-*+]|\d+[.)])\s+")
+def slug(name):
+    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
 
 
-def normalize_md(text):
-    """GitHub accepts 2 and 3 space list indents and lists right after a paragraph; Python-Markdown wants 4 and a blank line."""
-    lines = text.split("\n")
-    out = []
-    stack = [0]
-    fence = None  # (old_indent, new_indent)
-    prev = ""
-    for line in lines:
-        stripped = line.strip()
-        indent = len(line) - len(line.lstrip(" "))
-        if fence is not None:
-            if stripped.startswith("```"):
-                out.append(" " * fence[1] + stripped)
-                fence = None
-            else:
-                out.append(" " * fence[1] + line[min(indent, fence[0]):] if stripped else "")
-            prev = line
-            continue
-        if not stripped:
-            out.append("")
-            prev = ""
-            continue
-        while stack[-1] > indent:
-            stack.pop()
-        if indent > stack[-1]:
-            stack.append(indent)
-        new = 4 * (len(stack) - 1) + (indent - stack[-1])
-        if indent == 0:
-            stack = [0]
-        is_list = bool(LIST_RE.match(line))
-        is_table = stripped.startswith("|")
-        if prev.strip() and (is_list or is_table) and not LIST_RE.match(prev) and not prev.lstrip().startswith("|") \
-                and (len(prev) - len(prev.lstrip(" "))) == 0 and indent == 0 and out and out[-1] != "":
-            out.append("")
-        if is_list and prev.strip() and (len(prev) - len(prev.lstrip(" "))) > indent and out and out[-1] != "":
-            out.append("")
-        if stripped.startswith("```"):
-            fence = (indent, new)
-            out.append(" " * new + stripped)
-        else:
-            out.append(" " * new + line.lstrip(" "))
-        prev = line
-    return "\n".join(out)
+# ---------------------------------------------------------------- links
 
+class Links:
+    """Points the links of a Markdown file at the site: articles stay links to files, other repo files go to GitHub."""
 
-def render_md(text):
-    md = markdown.Markdown(extensions=["tables", "fenced_code", "toc", "sane_lists", "attr_list"],
-                           extension_configs={"toc": {"slugify": gh_slug, "permalink": False}})
-    out = md.convert(normalize_md(text))
-    toc = []
-    for t in md.toc_tokens:
-        if t["level"] == 1:
-            for c in t["children"]:
-                toc.append((c["id"], c["name"], c["level"]))
-            continue
-        toc.append((t["id"], t["name"], t["level"]))
-        for c in t.get("children", []):
-            if c["level"] == 3:
-                toc.append((c["id"], c["name"], c["level"]))
-    md.reset()
-    return out, toc
+    def __init__(self, src_dir, root, articles, warnings):
+        self.src_dir, self.root, self.articles, self.warnings = src_dir, root, articles, warnings
 
-
-class LinkFixer:
-    """Rewrites links in rendered markdown: guide articles to site pages, images to copied files, other repo files to GitHub."""
-
-    def __init__(self, src_dir, root, article_files, warnings):
-        self.src_dir = src_dir
-        self.root = root
-        self.article_files = article_files  # abs path -> id
-        self.warnings = warnings
-
-    def fix(self, target, is_img):
+    def fix(self, target):
         if re.match(r"^([a-z][a-z0-9+.-]*:|#|//)", target, re.I):
             return target
         path, _, frag = target.partition("#")
         frag = "#" + frag if frag else ""
-        if not path:
-            return target
-        full = os.path.normpath(os.path.join(self.src_dir, html.unescape(path)))
-        if full in self.article_files:
-            return "%sguide/%s/%s" % (self.root, self.article_files[full], frag)
+        full = os.path.normpath(os.path.join(self.src_dir, path))
+        if full in self.articles:
+            return "%sguide/%s.md%s" % (self.root, self.articles[full], frag)
         if full == os.path.join(GUIDE, "readme.md"):
-            return "%sguide/%s" % (self.root, frag)
-        gi = os.path.join(GUIDE, "images") + os.sep
-        if is_img and full.startswith(gi):
-            return "%sguide/images/%s" % (self.root, os.path.relpath(full, gi))
-        rel = os.path.relpath(full, REPO)
-        if rel.startswith(".."):
-            self.warnings.append("link leaves the repo: " + target)
-            return target
-        if not os.path.exists(full):
-            self.warnings.append("missing repo file: %s (from %s)" % (rel, self.src_dir))
-        kind = "tree" if os.path.isdir(full) else "blob"
-        return "%s/%s/main/%s%s" % (GITHUB, kind, rel.replace(os.sep, "/"), frag)
+            return "%sguide/index.md%s" % (self.root, frag)
+        images = os.path.join(GUIDE, "images") + os.sep
+        if full.startswith(images):
+            return "%sguide/images/%s" % (self.root, os.path.relpath(full, images))
+        rel = os.path.relpath(full, REPO).replace(os.sep, "/")
+        if rel.startswith("..") or not os.path.exists(full):
+            self.warnings.append("missing file: %s (linked from %s)" % (target, os.path.relpath(self.src_dir, REPO)))
+        return "%s/%s/main/%s%s" % (GITHUB, "tree" if os.path.isdir(full) else "blob", rel, frag)
 
-    def apply(self, htmltext):
-        def sub(m):
-            attr, q, val = m.group(1), m.group(2), m.group(3)
-            return '%s=%s%s%s' % (attr, q, self.fix(val, attr == "src"), q)
-        return re.sub(r'\b(href|src)=(["\'])(.*?)\2', sub, htmltext)
-
-
-# ---------------------------------------------------------------- guide
-
-def plain_text(htmltext):
-    t = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", htmltext, flags=re.S)
-    t = re.sub(r"<[^>]+>", " ", t)
-    return re.sub(r"\s+", " ", html.unescape(t)).strip()
-
-
-def build_guide(site, warnings):
-    index = json.loads(read(os.path.join(GUIDE, "index.json")))
-    articles = index["articles"]
-    # An article that is not in index.json yet still gets a page (title and summary taken from the file).
-    known = {a["file"] for a in articles}
-    for f in sorted(os.listdir(GUIDE)):
-        if f.endswith(".md") and f not in known and f not in ("readme.md", "topics.md"):
-            text = read(os.path.join(GUIDE, f))
-            title = re.match(r"\s*# (.+)", text)
-            para = re.search(r"^(?!#)(\S.*(?:\n\S.*)*)", text.split("\n", 1)[1].lstrip(), re.M)
-            summary = re.sub(r"\s+", " ", para.group(1)).split(". ")[0].rstrip(".") + "." if para else ""
-            summary = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", summary).replace("**", "")
-            articles.append({"id": f[:-3], "title": title.group(1) if title else f[:-3], "file": f, "summary": summary, "keywords": []})
-            warnings.append("%s is not in index.json; using its first paragraph as summary" % f)
-    by_id = {a["id"]: a for a in articles}
-    article_files = {os.path.join(GUIDE, a["file"]): a["id"] for a in articles}
-    groups = []
-    seen = set()
-    for name, ids in GROUPS:
-        for i in ids:
-            if i not in by_id:
-                warnings.append("guide group names unknown article: " + i)
-        ids = [i for i in ids if i in by_id]
-        groups.append((name, ids))
-        seen.update(ids)
-    rest = [a["id"] for a in articles if a["id"] not in seen]
-    if rest:
-        groups.append(("More", rest))
-    start = [i for i in START if i in by_id]
-
-    shutil.copytree(os.path.join(GUIDE, "images"), os.path.join(site.out, "guide", "images"), dirs_exist_ok=True)
-
-    # the page of every article, rendered first so the search index can use the text
-    pages = {}
-    for aid, a in by_id.items():
-        src = read(os.path.join(GUIDE, a["file"]))
-        src = re.sub(r"\A\s*# .*\n", "", src, count=1)
-        fixer = LinkFixer(GUIDE, "../../", article_files, warnings)
-        content, toc = render_md(src)
-        pages[aid] = (fixer.apply(content), toc)
-
-    # search index
-    data = []
-    for aid, a in by_id.items():
-        content, toc = pages[aid]
-        data.append({"id": aid, "title": a["title"], "summary": a["summary"], "keywords": a.get("keywords", []),
-                     "headings": [{"t": re.sub(r"<[^>]+>", "", n), "a": i} for i, n, lv in toc],
-                     "text": plain_text(content)})
-    write(os.path.join(site.out, "guide", "search.json"), json.dumps(data, ensure_ascii=False, separators=(",", ":")))
-
-    def sidebar(root, rel):
-        current = rel.split("/")[1] if rel.startswith("guide/") and rel.count("/") == 2 else ""
-        out = ['<aside class="side"><details open><summary>Contents</summary><nav aria-label="Contents">']
-        for name, ids in groups:
-            opened = " open" if current in ids or (not current and ids is groups[0][1]) else ""
-            out.append("<details%s><summary>%s</summary>" % (opened, html.escape(name)))
-            for i in ids:
-                cur = ' aria-current="page"' if i == current else ""
-                out.append('<a href="%sguide/%s/"%s>%s</a>' % (root, i, cur, html.escape(by_id[i]["title"])))
-            out.append("</details>")
-        out.append('<a href="%s/blob/main/docs/keymap-resolve-windows.md">All shortcuts</a>' % GITHUB)
-        out.append('<a href="%s/blob/main/docs/menu-reference.md">All menus</a>' % GITHUB)
-        out.append('<a href="%sreport-a-bug/">Report a bug</a>' % root)
-        out.append("</nav></details></aside>")
+    def apply(self, text):
+        out, fence = [], False
+        for line in text.split("\n"):
+            if line.lstrip().startswith("```"):
+                fence = not fence
+            elif not fence:
+                line = re.sub(r"(\]\()([^)\s]+)", lambda m: m.group(1) + self.fix(m.group(2)), line)
+                line = re.sub(r"\b(href|src|srcset)=\"([^\"]+)\"", lambda m: '%s="%s"' % (m.group(1), self.fix(m.group(2))), line)
+            out.append(line)
         return "\n".join(out)
-    site.sidebar = sidebar
 
-    # the guide's front page: the six first steps with a line each, then every article by subject
-    steps = "\n".join('<li><a href="%s/">%s</a>. %s</li>' % (i, html.escape(by_id[i]["title"]), html.escape(by_id[i]["summary"]))
-                      for i in start)
-    lists = "\n".join('<section><h3>%s</h3><ul>\n%s\n</ul></section>' % (
-        html.escape(name), "\n".join('<li><a href="%s/">%s</a></li>' % (i, html.escape(by_id[i]["title"])) for i in ids))
-        for name, ids in groups[1:])
-    body = """<h1>Guide</h1>
-<p>Each article explains one job, step by step. Kinoklip has the layout and the shortcuts of DaVinci Resolve, so tutorials for Resolve's Edit page mostly work here too.</p>
-<h2 id="start-here">Start here</h2>
-<p>Read in this order, these six articles take you from the download to a finished video.</p>
-<ol>
+
+# ---------------------------------------------------------------- pages
+
+def stage_guide(stage, warnings):
+    index = json.loads(read(os.path.join(GUIDE, "index.json")))
+    by_id = {a["id"]: a for a in index["articles"]}
+    for f in sorted(os.listdir(GUIDE)):
+        if f.endswith(".md") and f not in ("readme.md", "topics.md") and f not in {a["file"] for a in by_id.values()}:
+            sys.exit("docs/guide/%s is not in docs/guide/index.json" % f)
+    articles = {os.path.join(GUIDE, a["file"]): i for i, a in by_id.items()}
+    listed = [i for _, ids in GROUPS for i in ids]
+    for i in listed:
+        if i not in by_id:
+            sys.exit("GROUPS names an unknown article: " + i)
+    groups = [(name, ids) for name, ids in GROUPS]
+    rest = [i for i in by_id if i not in listed]
+    if rest:
+        warnings.append("not in GROUPS, listed under More: " + ", ".join(rest))
+        groups.append(("More", rest))
+
+    shutil.copytree(os.path.join(GUIDE, "images"), os.path.join(stage, "guide", "images"))
+    links = Links(GUIDE, "../", articles, warnings)
+    for i, a in by_id.items():
+        write(os.path.join(stage, "guide", i + ".md"), meta(a["summary"]) + links.apply(read(os.path.join(GUIDE, a["file"]))))
+
+    topics = []
+    for name, ids in groups:
+        lines = "\n".join("- [%s](../guide/%s.md). %s" % (by_id[i]["title"], i, by_id[i]["summary"]) for i in ids)
+        if ids is groups[0][1]:
+            lines = re.sub(r"^- ", "1. ", lines, flags=re.M)
+            lines = "Read in this order, these articles take you from the download to a finished video.\n\n" + lines
+        write(os.path.join(stage, "topics", slug(name) + ".md"), meta("Kinoklip guide: %s." % name)
+              + "# %s\n\n%s\n\n%s" % (name, lines, toctree(["../guide/" + i for i in ids], hidden=True)))
+        topics.append("topics/" + slug(name))
+
+    lists = "\n\n".join("## [%s](../topics/%s.md)\n\n%s" % (
+        name, slug(name), "\n".join("- [%s](%s.md)" % (by_id[i]["title"], i) for i in ids)) for name, ids in groups)
+    write(os.path.join(stage, "guide", "index.md"), meta("How to use Kinoklip: every article of the guide, by subject.")
+          + """# All articles
+
+Each article explains one job, step by step. Kinoklip has the layout and the shortcuts of DaVinci Resolve, so tutorials for Resolve's Edit page mostly work here too.
+
 %s
-</ol>
-<h2 id="by-subject">By subject</h2>
-<div class="columns">
-%s
-</div>
-<h2 id="reference">Reference</h2>
-<ul>
-<li><a href="%s/blob/main/docs/keymap-resolve-windows.md">Keyboard shortcuts</a>, and the <a href="%s/blob/main/docs/keymaps/readme.md">presets of other editors</a></li>
-<li><a href="%s/blob/main/docs/menu-reference.md">Every menu entry</a></li>
-<li><a href="%s/blob/main/docs/effects-library-status.md">Every effect</a></li>
-</ul>""" % (steps, lists, GITHUB, GITHUB, GITHUB, GITHUB)
-    site.page("guide/index.html", "Guide - Kinoklip", "How to use Kinoklip: from install to export, and articles by subject.", body, nav="guide")
 
-    for aid, a in by_id.items():
-        content, toc = pages[aid]
-        pager = ""
-        if aid in start:
-            n = start.index(aid)
-            links = []
-            if n > 0:
-                links.append('<a href="../%s/">Previous: %s</a>' % (start[n - 1], html.escape(by_id[start[n - 1]]["title"])))
-            if n + 1 < len(start):
-                links.append('<a href="../%s/">Next: %s</a>' % (start[n + 1], html.escape(by_id[start[n + 1]]["title"])))
-            pager = '<nav class="pager" aria-label="Previous and next article">%s</nav>' % "".join(links)
-        heads = [(i, nme) for i, nme, lv in toc if lv == 2]
-        contents = ""
-        if len(heads) >= 3:
-            contents = '<nav class="contents" aria-label="On this page"><b>On this page</b><ol>%s</ol></nav>' % "".join(
-                '<li><a href="#%s">%s</a></li>' % (i, re.sub(r"<[^>]+>", "", nme)) for i, nme in heads)
-        # As in most wikis: the introduction first, then the contents, then the sections.
-        cut = content.find("<h2")
-        content = content[:cut] + contents + content[cut:] if contents and cut >= 0 else contents + content
-        body = """<h1>%s</h1>
-%s
-%s
-<p class="edit">Found a mistake? <a href="%s/edit/main/docs/guide/%s">Edit this article</a>.</p>""" % (
-            html.escape(a["title"]), content, pager, GITHUB, a["file"])
-        site.page("guide/%s/index.html" % aid, "%s - Kinoklip guide" % a["title"], a["summary"], body, nav="guide")
+## Reference
 
-    for old, new in REDIRECTS.items():
-        target = "../" * (old.count("/") + 1) + new
-        site.page(old + "/index.html", "Moved - Kinoklip", "This page has moved.",
-                  '<h1>This page has moved</h1>\n<p>It is now <a href="%s">here</a>.</p>' % target)
-        redirect_head(site, old + "/index.html", target)
-    return by_id
+- [Keyboard shortcuts](%s/blob/main/docs/keymap-resolve-windows.md), and the [presets of other editors](%s/blob/main/docs/keymaps/readme.md)
+- [Every menu entry](%s/blob/main/docs/menu-reference.md)
+- [Every effect](%s/blob/main/docs/effects-library-status.md)
+""" % (lists, GITHUB, GITHUB, GITHUB, GITHUB))
+    return articles, topics
 
 
-def redirect_head(site, rel, target):
-    path = os.path.join(site.out, rel)
-    text = read(path)
-    text = text.replace("<title>", '<meta http-equiv="refresh" content="0; url=%s">\n<link rel="canonical" href="%s">\n<title>' % (target, target), 1)
-    write(path, text)
+def stage_pages(stage, topics):
+    for page, (name, description) in PAGES.items():
+        text = read(os.path.join(SRC, "pages", name + ".md"))
+        text = text.replace("{{version}}", version()).replace("{{dl}}", GITHUB + "/releases/latest/download")
+        if page == "index":
+            text += "\n" + toctree(["guide/index"] + topics, "Guide", True)
+            text += "\n" + toctree(["download", "releases", "report-a-bug", "about", "GitHub <%s>" % GITHUB], "Kinoklip", True)
+        write(os.path.join(stage, page + ".md"), meta(description) + text)
+    write(os.path.join(stage, "404.md"), "---\norphan: true\n---\n# Page not found\n\n"
+          "It may have moved. Use the search, or go to the [guide](guide/index.md).\n")
 
-
-# ---------------------------------------------------------------- releases
 
 def semver_key(name):
     m = re.match(r"v(\d+)\.(\d+)\.(\d+)(?:-([a-z]+)\.(\d+))?$", name)
@@ -430,63 +224,60 @@ def release_list():
     return items
 
 
-def build_releases(site, article_files, warnings):
+def stage_releases(stage, articles, warnings):
     items = release_list()
+    links = Links(RELEASES, "", articles, warnings)
     parts, older = [], []
-    for n, (key, base, path) in enumerate(items):
-        text = read(path)
-        fixer = LinkFixer(RELEASES, "../", article_files, warnings)
-        content = fixer.apply(render_md(text)[0])
-        content = re.sub(r'(</?h)([345])\b', lambda m: m.group(1) + str(min(int(m.group(2)) + 1, 6)), content)
-        content = re.sub(r' id="[^"]*"', "", content)
-        if n < 5:
-            parts.append('<h2 id="%s">%s</h2>\n%s' % (base, html.escape(base[1:]), content))
-        else:
-            older.append('<li id="%s"><a href="%s/releases/tag/%s">%s</a></li>' % (base, GITHUB, base, html.escape(base[1:])))
-    body = """<h1>Release notes</h1>
-<p>What changed, newest first. To install a version, go to <a href="../download/">Download</a>.</p>
-%s
-<h2 id="older">Older versions</h2>
-<ul class="columns">
-%s
-</ul>""" % ("\n".join(parts), "\n".join(older))
-    site.page("releases/index.html", "Release notes - Kinoklip", "What changed in each Kinoklip release.", body, nav="releases")
-    return items
+    for n, (_, base, path) in enumerate(items):
+        if n >= 5:
+            older.append('- <a id="%s"></a>[%s](%s/releases/tag/%s)' % (base, base[1:], GITHUB, base))
+            continue
+        text = re.sub(r"\A\s*# .*\n", "", links.apply(read(path)))
+        # The notes' own headings go below the version's heading, whatever level a file starts at.
+        levels = sorted({len(m) for m in re.findall(r"^(#{2,6}) ", text, re.M)})
+        text = re.sub(r"^(#{2,6}) ", lambda m: "#" * (3 + levels.index(len(m.group(1)))) + " ", text, flags=re.M)
+        parts.append('<a id="%s"></a>\n\n## %s\n\n%s' % (base, base[1:], text.strip()))
+    write(os.path.join(stage, "releases.md"), meta("What changed in each Kinoklip release.")
+          + "# Release notes\n\nWhat changed, newest first. To install a version, go to [Download](download.md).\n\n"
+          + "\n\n".join(parts) + "\n\n## Older versions\n\n" + "\n".join(older) + "\n")
+    return len(items)
 
 
 # ---------------------------------------------------------------- build
 
 def build(out, base):
     warnings = []
-    if os.path.exists(out):
-        shutil.rmtree(out)
-    os.makedirs(out)
-    site = Site(out, base)
-    for d in ("css", "js", "static"):
-        shutil.copytree(os.path.join(SRC, d), os.path.join(out, d))
-    shots = os.path.join(out, "static", "shots")
-    os.makedirs(shots)
+    stage = out.rstrip("/") + "_src"
+    for d in (stage, out):
+        shutil.rmtree(d, ignore_errors=True)
+    os.makedirs(stage)
+    shutil.copy(os.path.join(SRC, "conf.py"), stage)
+    shutil.copytree(os.path.join(SRC, "_static"), os.path.join(stage, "_static"))
     for f in SITE_SHOTS:
-        shutil.copy(os.path.join(SHOTS, f), os.path.join(shots, f))
-    write(os.path.join(out, ".nojekyll"), "")
-
-    by_id = build_guide(site, warnings)
-    article_files = {os.path.join(GUIDE, a["file"]): a["id"] for a in by_id.values()}
-    items = build_releases(site, article_files, warnings)
-
-    site.md_page("index.html", "home", "Kinoklip, a free video editor for Linux",
-                 "Kinoklip is a free, open source video editor for Linux with the layout and shortcuts of DaVinci Resolve.")
-    site.md_page("download/index.html", "download", "Download Kinoklip",
-                 "Download Kinoklip for Linux (AppImage, Flatpak) or Windows, and what your computer needs.", nav="download")
-    site.md_page("about/index.html", "about", "About Kinoklip", "Who makes Kinoklip, privacy, and picture credits.")
-    site.md_page("report-a-bug/index.html", "report", "Report a bug - Kinoklip", "How to report a Kinoklip bug.")
-    notfound = """<h1>Page not found</h1>
-<p>It may have moved. Search above, or go to the <a href="{{root}}guide/">guide</a>.</p>"""
-    site.page("404.html", "Page not found - Kinoklip", "Page not found.", notfound, root=base, body_is_template=True)
-
+        os.makedirs(os.path.join(stage, "_static", "shots"), exist_ok=True)
+        shutil.copy(os.path.join(SHOTS, f), os.path.join(stage, "_static", "shots", f))
+    articles, topics = stage_guide(stage, warnings)
+    releases = stage_releases(stage, articles, warnings)
+    stage_pages(stage, topics)
     for w in sorted(set(warnings)):
         print("warning:", w)
-    print("Built %s (Kinoklip %s): %d guide articles, %d releases" % (out, site.version, len(by_id), len(items)))
+
+    subprocess.run([sys.executable, "-m", "sphinx", "-q", "-W", "--keep-going", "-b", "dirhtml", stage, out],
+                   check=True, env={**os.environ, "KK_SITE_VERSION": version()})
+
+    # GitHub Pages shows 404.html at any depth, so its links have to start at the root.
+    lost = read(os.path.join(out, "404", "index.html")).replace('"../', '"' + base)
+    shutil.rmtree(os.path.join(out, "404"))
+    write(os.path.join(out, "404.html"), lost)
+    for old, new in REDIRECTS.items():
+        target = "../" * (old.count("/") + 1) + new
+        write(os.path.join(out, old, "index.html"), '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>Moved</title>'
+              '<meta http-equiv="refresh" content="0; url=%s"><link rel="canonical" href="%s"></head>'
+              '<body><p>This page is now <a href="%s">here</a>.</p></body></html>\n' % (target, SITE_URL + new, target))
+    write(os.path.join(out, ".nojekyll"), "")
+    shutil.rmtree(os.path.join(out, ".doctrees"), ignore_errors=True)
+    shutil.rmtree(stage)
+    print("Built %s (Kinoklip %s): %d articles, %d releases" % (out, version(), len(articles), releases))
     return warnings
 
 
@@ -558,7 +349,7 @@ def check(out, base):
                     print("%s:%d: absolute link %s" % (rel, line, link))
                     bad += 1
                     continue
-                path = link[len(base):].partition("#")[0]
+                path = re.split(r"[?#]", link[len(base):])[0]
                 target = os.path.join(out, path)
             elif not path:
                 target = p
@@ -583,8 +374,8 @@ def main():
     ap.add_argument("--base", default="/kinoklip/", help="absolute base path, used only by 404.html")
     ap.add_argument("--check", action="store_true", help="check links, images, anchors and tags after the build")
     args = ap.parse_args()
-    build(args.out, args.base)
-    if args.check and check(args.out, args.base):
+    warnings = build(args.out, args.base)
+    if args.check and (check(args.out, args.base) or warnings):
         sys.exit(1)
 
 
