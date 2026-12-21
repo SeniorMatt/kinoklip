@@ -26,11 +26,15 @@ public:
     AudioEncoder& operator=(const AudioEncoder&) = delete;
 
     /// Opens the encoder for @p settings. @p globalHeader: the muxer wants extradata.
-    [[nodiscard]] bool open(const AudioExportSettings& settings, bool globalHeader, QString* error);
+    /// @p channels: 2 (stereo, the mixer's normal output) or 6 (5.1: input and output are
+    /// L R C LFE Ls Rs, FFmpeg layout "5.1"; the codec must carry six channels, see
+    /// AudioCodecInfo::maxChannels).
+    [[nodiscard]] bool open(const AudioExportSettings& settings, bool globalHeader, QString* error,
+        int channels = 2);
     /// The opened codec context, or nullptr.
     [[nodiscard]] AVCodecContext* context() const { return m_ctx.get(); }
 
-    /// Encodes @p frames stereo sample frames at 48 kHz (2·frames floats).
+    /// Encodes @p frames sample frames at 48 kHz (channels()·frames interleaved floats).
     [[nodiscard]] bool encode(
         const float* interleaved48k, int frames, const PacketSink& sink, QString* error);
     /// Flushes the resampler, pads the last frame and drains the encoder.
@@ -49,6 +53,7 @@ private:
     AudioFifoPtr m_fifo;
     FramePtr m_frame;
     PacketPtr m_packet;
+    int m_channels = 2;
     int m_frameSize = 1024; ///< samples per encoder frame
     int64_t m_nextPts = 0;
     uint8_t** m_convBuffer = nullptr; ///< swr output (codec format), grown on demand

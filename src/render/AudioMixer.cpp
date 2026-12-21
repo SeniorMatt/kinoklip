@@ -239,10 +239,51 @@ void AudioMixer::collectIdle()
         [&](const auto& entry) { return now - entry.second->lastUsedMs > m_idleCloseMs; });
 }
 
+void AudioMixer::mix6(const TimelineData& tl, int64_t startSample48k, int frames, float* out)
+{
+    if (frames <= 0)
+        return;
+    const size_t total = size_t(frames) * 6;
+    std::fill(out, out + total, 0.0f);
+    if (m_levels)
+        m_levels->clear();
+    if (!tl.fps.isValid())
+        return;
+    if (m_stereoScratch.size() < size_t(frames) * kChannels)
+        m_stereoScratch.resize(size_t(frames) * kChannels);
+    std::fill_n(m_stereoScratch.data(), size_t(frames) * kChannels, 0.0f);
+    m_surroundOut = out;
+    mixTimeline(tl, tl.nested, startSample48k, frames, m_stereoScratch.data());
+    m_surroundOut = nullptr;
+    float peaks[6] = {};
+    for (size_t i = 0; i < total; ++i) {
+        out[i] = softClip(out[i]);
+        peaks[i % 6] = std::max(peaks[i % 6], std::abs(out[i]));
+    }
+    if (m_levels) {
+        m_levels->surround = true;
+        std::copy_n(peaks, 6, m_levels->outputSurround);
+        // The stereo meter pair shows the monitor downmix.
+        m_levels->output[0] = std::min(1.0f, peaks[kSurL] + 0.7071f * (peaks[kSurC] + peaks[kSurLs]));
+        m_levels->output[1] = std::min(1.0f, peaks[kSurR] + 0.7071f * (peaks[kSurC] + peaks[kSurRs]));
+    }
+    collectIdle();
+}
+
 void AudioMixer::mix(const TimelineData& tl, int64_t startSample48k, int frames, float* out)
 {
     if (frames <= 0)
         return;
+    if (tl.mixer.format == BusFormat::Surround51) {
+        // Monitoring / stereo export of a 5.1 project: ITU downmix of the 5.1 mix.
+        if (m_surroundMix.size() < size_t(frames) * 6)
+            m_surroundMix.resize(size_t(frames) * 6);
+        mix6(tl, startSample48k, frames, m_surroundMix.data());
+        surround::downmixToStereo(m_surroundMix.data(), out, frames);
+        for (int i = 0; i < frames * kChannels; ++i)
+            out[i] = softClip(out[i]);
+        return;
+    }
     std::fill(out, out + size_t(frames) * kChannels, 0.0f);
     if (m_levels)
         m_levels->clear();

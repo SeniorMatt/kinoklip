@@ -52,11 +52,12 @@ struct VideoCodecInfo
 /// One audio codec.
 struct AudioCodecInfo
 {
-    QString id; ///< "aac", "opus", "flac", "mp3", "pcm_s16le", "pcm_s24le", "pcm_f32le"
+    QString id; ///< "aac", "ac3", "opus", "flac", "mp3", "pcm_s16le", "pcm_s24le", "pcm_f32le"
     QString name; ///< UI name
     QString encoder; ///< libavcodec encoder name
     bool lossless = false; ///< no bitrate control
     QList<int> sampleRates; ///< allowed rates in Hz, first = default
+    int maxChannels = 2; ///< 6 = can carry a 5.1 master bus
 };
 
 /// All containers in UI order.

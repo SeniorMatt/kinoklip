@@ -29,6 +29,11 @@ struct AudioMixer::Channel
     std::vector<float> keyOut;
     /// Glide state of the strip's sends, one per destination bus (spec 137).
     std::vector<dsp::SendGainState> sends;
+    /// 5.1 panner (AudioMixer::mix6): gains reached by the last block (left / right input side
+    /// x six outputs; the LFE row holds the send), and the two-stage LFE low-pass memory.
+    float surroundGain[2][6] = {};
+    float lfeLp[2] = {0.0f, 0.0f};
+    bool surroundFresh = true; ///< next block takes its target without gliding
     qint64 lastUsedMs = 0; ///< for collectIdle() (deleted tracks / buses)
 };
 

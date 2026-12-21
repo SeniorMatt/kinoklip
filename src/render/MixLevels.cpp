@@ -35,6 +35,11 @@ void MixLevels::merge(const MixLevels& other)
     mergeList(buses, other.buses);
     output[0] = std::max(output[0], other.output[0]);
     output[1] = std::max(output[1], other.output[1]);
+    if (other.surround) {
+        surround = true;
+        for (int i = 0; i < 6; ++i)
+            outputSurround[i] = std::max(outputSurround[i], other.outputSurround[i]);
+    }
 }
 
 } // namespace kk

@@ -382,10 +382,15 @@ ExportResult ExportJob::runStreams(const ProgressCallback& progress)
         writer.setStreamMetadata(
             videoStream, "timecode", edl::timecode(first + tl.startTimecode, tl.fps));
 
+    // A 5.1 master bus is rendered as six channels (L R C LFE Ls Rs) when the codec can carry
+    // them; otherwise (MP3, ...) AudioMixer::mix() gives the ITU stereo downmix.
+    const AudioCodecInfo* audioInfo = findAudioCodec(s.audio.codec);
+    const int exportChannels
+        = tl.mixer.format == BusFormat::Surround51 && audioInfo && audioInfo->maxChannels >= 6 ? 6 : 2;
     AudioEncoder audio;
     int audioStream = -1;
     if (s.hasAudio()) {
-        if (!audio.open(s.audio, writer.needsGlobalHeader(), &error)) {
+        if (!audio.open(s.audio, writer.needsGlobalHeader(), &error, exportChannels)) {
             result.error = tr("Cannot start the audio encoder: %1").arg(error);
             return result;
         }
@@ -477,7 +482,7 @@ ExportResult ExportJob::runStreams(const ProgressCallback& progress)
     // frames; the first ones are dropped and the last ones come out of silence at the end.
     dsp::TruePeakLimiter limiter(normalizeLimit ? limitCeilingDb : 0.0);
     int limiterSkip = normalizeLimit ? limiter.latency() : 0;
-    std::vector<float> mixBuffer(size_t(kMixBlock) * AudioMixer::kChannels);
+    std::vector<float> mixBuffer(size_t(kMixBlock) * size_t(exportChannels));
     const int64_t audioBase = framesToSamples48k(first, tl.fps);
     int64_t audioDone = 0; ///< 48 kHz sample frames mixed so far (relative to audioBase)
     // Mixes and encodes the audio up to (exclusive) range-relative timeline frame @p frameEnd.
@@ -485,14 +490,17 @@ ExportResult ExportJob::runStreams(const ProgressCallback& progress)
         const int64_t target = framesToSamples48k(first + frameEnd, tl.fps) - audioBase;
         while (audioDone < target) {
             const int n = int(std::min<int64_t>(kMixBlock, target - audioDone));
-            mixer.mix(tl, audioBase + audioDone, n, mixBuffer.data());
+            if (exportChannels == 6)
+                mixer.mix6(tl, audioBase + audioDone, n, mixBuffer.data());
+            else
+                mixer.mix(tl, audioBase + audioDone, n, mixBuffer.data());
             if (normalizeGain != 1.0) {
-                for (int i = 0; i < n * AudioMixer::kChannels; ++i)
+                for (int i = 0; i < n * exportChannels; ++i)
                     mixBuffer[size_t(i)] *= float(normalizeGain);
             }
             const float* encodeFrom = mixBuffer.data();
             int encodeFrames = n;
-            if (normalizeLimit) {
+            if (normalizeLimit && exportChannels == 2) { // the limiter is stereo (5.1: phase 2)
                 limiter.process(mixBuffer.data(), mixBuffer.data(), n);
                 const int skip = std::min(limiterSkip, n);
                 limiterSkip -= skip;
@@ -644,7 +652,7 @@ ExportResult ExportJob::runStreams(const ProgressCallback& progress)
         return failWith(
             writeError.isEmpty() ? tr("Video encoding failed: %1").arg(error) : writeError, false);
     }
-    if (s.hasAudio() && normalizeLimit) {
+    if (s.hasAudio() && normalizeLimit && exportChannels == 2) {
         // The audio the limiter still holds.
         std::vector<float> tail(size_t(limiter.latency()) * AudioMixer::kChannels, 0.0f);
         limiter.process(tail.data(), tail.data(), limiter.latency());

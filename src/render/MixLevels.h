@@ -57,7 +57,11 @@ struct MixLevels
 {
     LevelList<kMaxMeteredTracks> tracks;
     LevelList<kMaxMeteredBuses> buses;
-    float output[2] = {0.0f, 0.0f}; ///< linear peak of what the mixer returned
+    float output[2] = {0.0f, 0.0f}; ///< linear peak of what the mixer returned (stereo monitor)
+    /// 5.1 master bus: peaks of the six channels L R C LFE Ls Rs before the monitor downmix;
+    /// `surround` is false while the bus is stereo.
+    bool surround = false;
+    float outputSurround[6] = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
 
     /// Clears for the next block.
     void clear()
@@ -65,6 +69,9 @@ struct MixLevels
         tracks.clear();
         buses.clear();
         output[0] = output[1] = 0.0f;
+        surround = false;
+        for (float& p : outputSurround)
+            p = 0.0f;
     }
     /// Merges @p other in (the larger peak per entry; entries missing here are added).
     void merge(const MixLevels& other);
