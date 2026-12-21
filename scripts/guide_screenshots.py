@@ -383,7 +383,7 @@ DELIVER = [W(name="PresetTile_youtube_1080p"), W(name="RenderFileName"),
 
 SHOTS = {
     "getting-started": [
-        dict(name="4-edit-page", target="edit", project="edit.kkproj",
+        dict(name="4-edit-page", target="clip:V3:title", project="edit.kkproj",
              marks=[("num", W(**{"class": "kk::MediaPoolPanel"}), 1, "c"),
                     ("num", W(name="TimelineViewer"), 2, "c"),
                     ("num", W(**{"class": "kk::InspectorPanel"}), 3, "c"),
@@ -404,7 +404,7 @@ SHOTS = {
         dict(name="1-deliver-page", target="deliver:inout", project="edit.kkproj",
              env={"KK_SCREENSHOT_FRAME": "250"},
              marks=[("num", W(action="view.page_deliver"), 1, "tr"),
-                    ("num", W(name="PresetTile_youtube_1080p"), 2, "tr"),
+                    ("num", W(name="RenderPresetCombo"), 2, "r"),
                     ("num", W(name="RenderFileName"), 3, "r"),
                     ("box", W(name="RenderLocation"))]),
     ],
@@ -418,7 +418,8 @@ SHOTS = {
                     ("num", W(name="ColorPalettes"), 6, "c"),
                     ("num", W(**{"class": "kk::ScopesPanel"}), 7, "c")]),
         dict(name="2-primaries", target="color:primaries", project="color-graded.kkproj",
-             crop=[W(name="ColorPalettes")], margin=0, width=1000,
+             crop=[W(name="Primaries_temperature"), W(name="ColorWheel_Lift"),
+                   W(name="ColorWheel_Offset")], margin=16, width=1000,
              marks=[("num", W(name="ColorWheel_Lift", fx=(0.38, 0.62), fy=(0, 0.09)), 1, "r"),
                     ("num", W(name="ColorWheel_Gamma", fx=(0.33, 0.67), fy=(0, 0.09)), 2, "r"),
                     ("num", W(name="ColorWheel_Gain", fx=(0.38, 0.62), fy=(0, 0.09)), 3, "r"),
