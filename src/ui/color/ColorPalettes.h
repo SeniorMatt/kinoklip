@@ -19,6 +19,7 @@ class QButtonGroup;
 class QCheckBox;
 class QComboBox;
 class QLabel;
+class QSlider;
 class QLineEdit;
 class QListWidget;
 class QStackedWidget;
@@ -257,6 +258,7 @@ private:
     QToolButton* m_links[2] {};
     QStackedWidget* m_stack = nullptr;
     QVector<std::pair<QString, ValueField*>> m_fields;
+    QVector<std::pair<QString, QSlider*>> m_sliders; ///< Resolve-style slider next to each field
     bool m_refreshing = false;
 };
 

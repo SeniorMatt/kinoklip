@@ -25,6 +25,7 @@
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QLabel>
+#include <QSlider>
 #include <QKeyEvent>
 #include <QLineEdit>
 #include <QListWidget>
@@ -1440,6 +1441,28 @@ BlurPanel::BlurPanel(ColorSession* session, QWidget* parent)
             f->setObjectName(QStringLiteral("Blur_") + *s.key);
             grid->addWidget(f, row, 1);
             bindField(f, *s.key);
+            // Resolve shows a slider for every blur, sharpen and mist value (owner 0.18).
+            auto* slider = new QSlider(Qt::Horizontal, page);
+            slider->setObjectName(QStringLiteral("BlurSlider_") + *s.key);
+            slider->setRange(0, 1000);
+            slider->setFocusPolicy(Qt::NoFocus);
+            const QString key = *s.key;
+            connect(slider, &QSlider::sliderPressed, this, [this, key] {
+                if (m_session)
+                    m_session->beginGesture(gradekeys::label(key));
+            });
+            connect(slider, &QSlider::valueChanged, this, [this, key, f](int v) {
+                if (m_refreshing)
+                    return;
+                f->setValue(v / 1000.0);
+                setValueOf(key, v / 1000.0);
+            });
+            connect(slider, &QSlider::sliderReleased, this, [this] {
+                if (m_session)
+                    m_session->endGesture();
+            });
+            grid->addWidget(slider, row, 3);
+            m_sliders.append({key, slider});
             if (radiusRow && row == 0) {
                 m_links[mode] = toolButton(tr("Link"), page, true);
                 m_links[mode]->setObjectName(QStringLiteral("BlurLink_") + QString::number(mode));
@@ -1551,6 +1574,11 @@ void BlurPanel::refresh()
     for (const auto& [key, f] : std::as_const(m_fields)) {
         if (!f->isScrubbing())
             f->setValue(n ? n->value(key, frame) : gradekeys::defaultValue(key));
+    }
+    for (const auto& [key, s] : std::as_const(m_sliders)) {
+        if (!s->isSliderDown())
+            s->setValue(int(std::lround(
+                (n ? n->value(key, frame) : gradekeys::defaultValue(key)) * 1000.0)));
     }
     m_refreshing = false;
 }
