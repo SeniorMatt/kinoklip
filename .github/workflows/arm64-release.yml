@@ -1,8 +1,8 @@
 name: ARM64 release
 
 # Builds Kinoklip-aarch64.AppImage on GitHub's free ARM runners. Only the release ARM64 file is
-# built here; x86_64 releases are made on the maintainer's machine, dev builds on GitHub
-# (dev-build.yml).
+# built here (and, with nightly=true, the nightly one for .github/workflows/nightly.yml);
+# x86_64 releases are made on the maintainer's machine, x86_64 nightlies on GitHub (linux-build.yml).
 #
 #   gh workflow run arm64-release.yml -f tag=v1.8.3     build that tag, upload to its release
 #   gh workflow run arm64-release.yml --ref <branch>    test run: workflow artifact only
@@ -28,12 +28,31 @@ on:
         description: "Also build everything and run ctest -L quick"
         type: boolean
         default: false
+      nightly:
+        description: "Build KinoklipNightly-aarch64.AppImage (nightly update channel) for the daily nightly; artifact only"
+        type: boolean
+        default: false
+
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        default: ""
+      ref:
+        type: string
+        default: ""
+      run_tests:
+        type: boolean
+        default: false
+      nightly:
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: arm64-release-${{ inputs.tag || github.ref }}
+  group: arm64-release-${{ inputs.tag || github.ref }}-${{ github.run_id }}
   cancel-in-progress: false
 
 jobs:
@@ -51,6 +70,7 @@ jobs:
       CMAKE_C_COMPILER_LAUNCHER: ccache
       KK_BUILD_DIR: ${{ github.workspace }}/build-arm64
       KK_JOBS: 4
+      KK_IMG: ${{ inputs.nightly && 'KinoklipNightly' || 'Kinoklip' }}
       CMAKE_PREFIX_PATH: /opt/onnxruntime
     steps:
       - name: Install build tools and libraries
@@ -92,6 +112,12 @@ jobs:
           ref: ${{ inputs.ref || inputs.tag || github.ref }}
           fetch-depth: 1
 
+      - name: Nightly marker
+        if: ${{ inputs.nightly }}
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          echo "KK_NIGHTLY_BUILD=$(git rev-parse --short=7 HEAD)" >> "$GITHUB_ENV"
+
       - name: Restore ccache
         uses: actions/cache/restore@v4
         with:
@@ -121,11 +147,11 @@ jobs:
         run: |
           set -eu
           cd dist
-          ./Kinoklip-aarch64.AppImage --appimage-extract-and-run --version | tee version.txt
+          ./$KK_IMG-aarch64.AppImage --appimage-extract-and-run --version | tee version.txt
           grep -q '[0-9]' version.txt
-          ./Kinoklip-aarch64.AppImage --appimage-updateinformation
+          ./$KK_IMG-aarch64.AppImage --appimage-updateinformation
           xvfb-run -a -s '-screen 0 1920x1080x24' \
-            ./Kinoklip-aarch64.AppImage --appimage-extract-and-run --screenshot edit "$PWD/smoke-edit.png"
+            ./$KK_IMG-aarch64.AppImage --appimage-extract-and-run --screenshot edit "$PWD/smoke-edit.png"
           file smoke-edit.png | grep -q 'PNG image data, 1920 x 1080'
           ls -l smoke-edit.png
 
@@ -144,16 +170,16 @@ jobs:
       - name: Checksum
         run: |
           cd dist
-          sha256sum Kinoklip-aarch64.AppImage | tee Kinoklip-aarch64.sha256
-          ls -l Kinoklip-aarch64.AppImage Kinoklip-aarch64.AppImage.zsync
+          sha256sum $KK_IMG-aarch64.AppImage | tee $KK_IMG-aarch64.sha256
+          ls -l $KK_IMG-aarch64.AppImage $KK_IMG-aarch64.AppImage.zsync
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Kinoklip-aarch64
+          name: ${{ inputs.nightly && 'KinoklipNightly' || 'Kinoklip' }}-aarch64
           path: |
-            dist/Kinoklip-aarch64.AppImage
-            dist/Kinoklip-aarch64.AppImage.zsync
-            dist/Kinoklip-aarch64.sha256
+            dist/${{ inputs.nightly && 'KinoklipNightly' || 'Kinoklip' }}-aarch64.AppImage
+            dist/${{ inputs.nightly && 'KinoklipNightly' || 'Kinoklip' }}-aarch64.AppImage.zsync
+            dist/${{ inputs.nightly && 'KinoklipNightly' || 'Kinoklip' }}-aarch64.sha256
             dist/version.txt
             dist/smoke-edit.png
           if-no-files-found: error
@@ -161,7 +187,7 @@ jobs:
 
   upload:
     # Only with a tag: adds the ARM64 files to that release. Never touches the x86_64 assets.
-    if: ${{ inputs.tag != '' }}
+    if: ${{ inputs.tag != '' && !inputs.nightly }}
     needs: build
     runs-on: ubuntu-24.04-arm
     permissions:

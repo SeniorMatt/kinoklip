@@ -5,7 +5,6 @@
 # Before it: scripts/test.sh release (quiet machine), scripts/check_leaks.sh and `ctest -L soak` pass (docs/contributing.md, "Memory leaks").
 # Afterwards it starts the ARM64 build (.github/workflows/arm64-release.yml, GitHub's ARM runner),
 # which adds Kinoklip-aarch64.AppImage(.zsync) to the release; it needs the workflow on main.
-# It also moves the rolling dev pre-release up to this release when dev is older.
 # Needs: gh (logged in), dist/Kinoklip-x86_64.AppImage(.zsync), dist/SHA256SUMS.txt and
 # docs/releases/<tag>.md.
 set -eu
@@ -42,17 +41,7 @@ gh workflow run arm64-release.yml --ref main -f tag="$tag" ||
 gh workflow run flatpak.yml --ref main -f ref="$tag" -f branch=stable ||
     echo "Could not start the Flatpak build; run: gh workflow run flatpak.yml --ref main -f ref=$tag -f branch=stable" >&2
 
-# Dev channel: "dev" always means the newest build. When the dev build is older than this release
-# (its commit is an ancestor of the tag), it is rebuilt from the tag; when dev already has newer
-# commits it is left alone. Not an error if it cannot be started.
-git fetch -q origin "+refs/tags/dev:refs/tags/dev" 2>/dev/null || true
-if ! git rev-parse -q --verify refs/tags/dev >/dev/null \
-    || { [ "$(git rev-list -n1 dev)" != "$(git rev-list -n1 "$tag")" ] \
-         && git merge-base --is-ancestor dev "$tag"; }; then
-    gh workflow run dev-build.yml --ref main -f ref="$tag" -f tests=none -f publish=true ||
-        echo "Could not start the dev build; run: gh workflow run dev-build.yml --ref main -f ref=$tag -f tests=none -f publish=true" >&2
-else
-    echo "Dev build is the same as or newer than $tag; left as it is."
-fi
+# The nightly channel needs nothing here: .github/workflows/nightly.yml builds main every day, and a
+# release commit on main is picked up by the next run.
 
 echo "Published $title: https://github.com/SeniorMatt/kinoklip/releases/tag/$tag"

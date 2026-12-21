@@ -33,18 +33,19 @@ flatpak run org.kinoklip.Kinoklip
 The one-click file [org.kinoklip.Kinoklip.flatpakref](https://seniormatt.github.io/kinoklip-flatpak/org.kinoklip.Kinoklip.flatpakref)
 adds the repository and installs Kinoklip in one go. How the repository is built: [Flatpak](../packaging/linux/readme.md#flatpak).
 
-## Dev builds (help with testing)
+## Nightly builds (help with testing)
 
-<p align="center"><img src="../resources/icons/app/kinoklip-dev-128.png" width="96" alt="Kinoklip Dev"></p>
+<p align="center"><img src="../resources/icons/app/kinoklip-nightly-128.png" width="96" alt="Kinoklip Nightly"></p>
 
-<p align="center"><a href="https://github.com/SeniorMatt/kinoklip/releases/download/dev/KinoklipDev-x86_64.AppImage"><b>Download Kinoklip Dev</b></a></p>
+<p align="center"><a href="https://github.com/SeniorMatt/kinoklip/releases/download/nightly/KinoklipNightly-x86_64.AppImage"><b>Download Kinoklip Nightly</b></a></p>
 
-The next version, built from the newest code before it is tested. It has the features that are not
-released yet and may have new bugs, so keep backups of your projects. It installs next to the normal
-Kinoklip as "Kinoklip Dev" with this red icon, and the two share their settings. Open it with Gear
-Lever to get each new dev build in one click; its version ends
-with the code of the build. The [dev release page](https://github.com/SeniorMatt/kinoklip/releases/tag/dev) lists
-what is new.
+The next version, built every day from the newest code on `main` (only when something changed) and published
+only after the full test group passed. It has the features that are not
+released yet and may still have bugs, so keep backups of your projects. It installs next to the normal
+Kinoklip as "Kinoklip Nightly" with this red icon, and the two share their settings. Open it with Gear
+Lever to get each new nightly build in one click; its version ends
+with the code of the build. The [nightly release page](https://github.com/SeniorMatt/kinoklip/releases/tag/nightly) lists
+what is new. The same release has the Linux ARM64 AppImage and, for Windows, `KinoklipNightly-windows-x86_64.zip` and `-setup.exe`. Help > Check for Updates (off until you open it) finds new nightlies; on Windows it installs them.
 
 **Nightly Flatpak:** the same newest code as a Flatpak branch, for x86_64 and ARM64. It is a separate
 repository, so it sits next to the stable one:

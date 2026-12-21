@@ -536,6 +536,7 @@ that every command has an entry and that no key is used twice.
 | Guide (search the user guide's articles) | `help.guide` | (none) | unsure | Kinoklip's in-app help; no default key |
 | Getting Started (the guide's first article) | `help.getting_started` | (none) | unsure | Kinoklip's in-app help; no default key |
 | Welcome (opens the first-start window that sets the choices Kinoklip offers beyond Resolve) | `help.welcome` | (none) | unsure | Kinoklip's own; Resolve has no such command; no default key |
+| Check for Updates (opt-in; nothing is sent before you open it) | `help.checkupdates` | (none) | unsure | Kinoklip's own; Resolve has no such command; no default key |
 | Report a Bug or Inconsistency (opens GitHub's report form, system info only if you choose) | `help.report_bug` | (none) | unsure | Kinoklip's own; Resolve has no such command; no default key |
 | Export Log File (saves the session's messages, decoders and playback statistics as a text file for a bug report) | `help.export_log` | (none) | unsure | Kinoklip's own; Resolve has no such command; no default key |
 | Join the Community on Discord (opens the invite in the browser) | `help.community` | (none) | unsure | Kinoklip's own; Resolve has no such command; no default key |

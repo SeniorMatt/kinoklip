@@ -200,16 +200,16 @@ if [ -n "$IMAGE" ]; then
     upd="$("$IMAGE" --appimage-updateinformation 2>/dev/null || true)"
     echo "update information: ${upd:-none}"
     case "$(basename "$IMAGE")" in
-    KinoklipDev-*) # a dev build (scripts/dev_build.sh) updates only from the dev channel
+    KinoklipNightly-*) # a nightly build (scripts/nightly_build.sh) updates only from the nightly channel
         case "$upd" in
-        gh-releases-zsync\|*\|KinoklipDev-*) ;;
-        *) appdir_fail "a dev AppImage must update from the dev channel (KinoklipDev-*)" ;;
+        gh-releases-zsync\|*\|KinoklipNightly-*) ;;
+        *) appdir_fail "a nightly AppImage must update from the nightly channel (KinoklipNightly-*)" ;;
         esac
         [ -f "$IMAGE.zsync" ] || appdir_fail "no $(basename "$IMAGE").zsync next to the AppImage"
         ;;
     *)
         case "$upd" in
-        *KinoklipDev-*) appdir_fail "a release AppImage must not update from the dev channel" ;;
+        *KinoklipNightly-*) appdir_fail "a release AppImage must not update from the nightly channel" ;;
         gh-releases-zsync\|*) ;;
         *) appdir_fail "no gh-releases-zsync update information embedded" ;;
         esac

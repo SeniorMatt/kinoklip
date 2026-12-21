@@ -3729,6 +3729,10 @@ The program was probably closed by the system because the computer ran out of me
         <translation>打开欢迎窗口：其中会询问菜单布局、按键、时间线行为以及其他与 DaVinci Resolve 不同的选项等几个问题。</translation>
     </message>
     <message>
+        <source>Checks for a newer Kinoklip version. Nothing is sent over the network until you open this window; the automatic check is off by default.</source>
+        <translation>查找更新版本的 Kinoklip。在你打开此窗口之前不会通过网络发送任何内容;自动检查默认关闭。</translation>
+    </message>
+    <message>
         <source>Shows what a bug report would contain and opens the report form on GitHub.</source>
         <translation>显示缺陷报告将包含的内容，并打开 GitHub 上的报告表单。</translation>
     </message>
@@ -26487,6 +26491,10 @@ Import files with %1 or drop them here.</source>
         <translation>欢迎…</translation>
     </message>
     <message>
+        <source>Check for Updates…</source>
+        <translation>检查更新…</translation>
+    </message>
+    <message>
         <source>Widget Style</source>
         <translation>控件样式</translation>
     </message>
@@ -37018,6 +37026,10 @@ Restart Kinoklip to apply them.</source>
     <message>
         <source>&amp;Welcome…</source>
         <translation>欢迎… (&amp;W)</translation>
+    </message>
+    <message>
+        <source>Check for &amp;Updates…</source>
+        <translation>检查更新(&amp;U)…</translation>
     </message>
     <message>
         <source>&amp;Report a Bug or Inconsistency…</source>

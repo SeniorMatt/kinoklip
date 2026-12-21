@@ -47,7 +47,7 @@ flatpak remote-add --user --if-not-exists kinoklip https://seniormatt.github.io/
 flatpak install --user kinoklip org.kinoklip.Kinoklip
 ```
 
-[docs/install.md](docs/install.md) covers Arch, NixOS and the dev builds. To compile it yourself, see
+[docs/install.md](docs/install.md) covers Arch, NixOS and the nightly builds. To compile it yourself, see
 [docs/building.md](docs/building.md).
 
 ## Speed
@@ -63,7 +63,7 @@ The [benchmarks](docs/benchmarks/readme.md) page has the files, the raw data and
 ## Status
 
 <!-- status:start -->
-![Status: 81.10% of the roadmap items are done, 97.28% of the effects library works](docs/images/status.svg)
+![Status: 81.15% of the roadmap items are done, 97.28% of the effects library works](docs/images/status.svg)
 
 Green is done, grey is still to do. Details: [roadmap](docs/roadmap.md) and [effects library](docs/effects-library-status.md).
 <!-- status:end -->
