@@ -797,7 +797,6 @@ private slots:
         ModelRig r;
         r.type(QStringLiteral("i"));
         QCOMPARE(r.m.mode(), VimMachine::Mode::Normal); // c fills the gap with the media picker
-        r.key(Qt::Key_Escape);
         r.host.log.clear();
         r.type(QStringLiteral(":/"));
         QCOMPARE(r.host.log, (QStringList {QStringLiteral("colon"), QStringLiteral("search")}));
@@ -1017,7 +1016,6 @@ private slots:
         QCOMPARE(r.layout(Rig::kV1), QStringLiteral("0:10 40:40 80:40"));
         QCOMPARE(r.m.mode(), VimMachine::Mode::Normal); // c fills the gap with the media picker
         QCOMPARE(r.steps(), 1);
-        r.key(Qt::Key_Escape);
         QCOMPARE(r.m.mode(), VimMachine::Mode::Normal);
         // X lifts a clip: a gap stays; d closes it
         r.undo();
