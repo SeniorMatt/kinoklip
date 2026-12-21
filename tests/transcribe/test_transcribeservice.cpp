@@ -253,6 +253,37 @@ private slots:
         QVERIFY(!res.error.isEmpty());
     }
 
+    void soloAndMuteDoNotOverrideTheTrackChoice()
+    {
+        Fixture f;
+        f.placeAudio(2.0);
+        f.project.beginEdit(QStringLiteral("Track"));
+        editops::addTrack(f.project.timeline()->mutableData(), TrackType::Audio);
+        f.project.timeline()->mutableData().audioTracks[0].solo = true;
+        f.project.timeline()->mutableData().audioTracks[1].muted = true;
+        f.project.endEdit();
+        const TimelineData onlyA2 = onlyAudioTracks(f.project.timeline()->data(), QSet<int> {1});
+        QVERIFY(!onlyA2.audioTracks[0].solo);
+        QVERIFY(!onlyA2.audioTracks[1].muted);
+        // All tracks: the mix is left as the user set it.
+        const TimelineData all = onlyAudioTracks(f.project.timeline()->data(), QSet<int> {});
+        QVERIFY(all.audioTracks[0].solo && all.audioTracks[1].muted);
+    }
+
+    void soundTagsAreNotSubtitles()
+    {
+        Transcript tr;
+        for (const char* t : {"[Music]", "(applause)", "\u266a \u266a", "Hello there", "(he said) hi"}) {
+            Segment s;
+            s.text = QString::fromUtf8(t);
+            tr.segments.append(s);
+        }
+        dropNonSpeech(&tr);
+        QCOMPARE(tr.segments.size(), 2);
+        QCOMPARE(tr.segments[0].text, QStringLiteral("Hello there"));
+        QCOMPARE(tr.segments[1].text, QStringLiteral("(he said) hi"));
+    }
+
     void silenceAndEmptyTimelinesAreReported()
     {
         Fixture f;

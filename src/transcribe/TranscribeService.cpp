@@ -16,10 +16,47 @@ TimelineData onlyAudioTracks(const TimelineData& timeline, const QSet<int>& keep
     TimelineData copy = timeline;
     if (keep.isEmpty())
         return copy;
-    for (size_t i = 0; i < copy.audioTracks.size(); ++i)
-        if (!keep.contains(int(i)))
-            copy.audioTracks[i].clips.clear();
+    for (size_t i = 0; i < copy.audioTracks.size(); ++i) {
+        TrackData& t = copy.audioTracks[i];
+        // The choice in the dialog decides what is heard: a solo on another track must not silence
+        // a chosen one, and a chosen track is heard even if its mute is on.
+        t.solo = false;
+        if (keep.contains(int(i)))
+            t.muted = false;
+        else
+            t.clips.clear();
+    }
     return copy;
+}
+
+namespace {
+
+/// True for text that is only a sound tag such as "[Music]", "(applause)" or "♪ ... ♪".
+bool isSoundTag(const QString& text)
+{
+    const QString t = text.trimmed();
+    if (t.isEmpty())
+        return true;
+    const QChar f = t.front(), l = t.back();
+    if ((f == QLatin1Char('[') && l == QLatin1Char(']')) || (f == QLatin1Char('(') && l == QLatin1Char(')'))
+        || (f == QLatin1Char('*') && l == QLatin1Char('*') && t.size() > 2))
+        return true;
+    // Only music notes and filler marks.
+    for (const QChar c : t)
+        if (!QStringLiteral("♪♫ -*").contains(c))
+            return false;
+    return true;
+}
+
+} // namespace
+
+void dropNonSpeech(Transcript* transcript)
+{
+    QVector<Segment> kept;
+    for (const Segment& s : std::as_const(transcript->segments))
+        if (!isSoundTag(s.text))
+            kept.append(s);
+    transcript->segments = kept;
 }
 
 Result runRequest(const Request& request, const std::atomic<bool>* cancel,
@@ -56,6 +93,7 @@ Result runRequest(const Request& request, const std::atomic<bool>* cancel,
         result.transcript = Transcript();
         return result;
     }
+    dropNonSpeech(&result.transcript);
     result.ok = true;
     report(1.0);
     return result;

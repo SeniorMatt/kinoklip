@@ -208,6 +208,48 @@ private slots:
         QVERIFY(pairs[2].second > pairs[1].second);
     }
 
+    void chineseTextHasNoSpacesAndHalfTheCharacters()
+    {
+        // One long "word" like the engine gives for Chinese: 30 characters, 60 columns.
+        QString text;
+        for (int i = 0; i < 30; ++i)
+            text += QChar(0x4e00 + i);
+        LayoutOptions opt;
+        opt.maxLines = 2;
+        const QVector<Cue> cues = segmentTranscript(speech({text}), opt);
+        QVERIFY(!cues.isEmpty());
+        QString all;
+        for (const Cue& c : cues) {
+            QVERIFY2(!c.text.contains(QLatin1Char(' ')), qPrintable(c.text));
+            for (const QString& line : c.text.split(QLatin1Char('\n')))
+                QVERIFY2(line.size() * 2 <= opt.maxCharsPerLine, qPrintable(line));
+            all += c.text;
+        }
+        QCOMPARE(all.remove(QLatin1Char('\n')), text);
+    }
+
+    void longWordIsNeverCutInsideASurrogatePair()
+    {
+        QString text;
+        for (int i = 0; i < 20; ++i)
+            text += QStringLiteral("\U0001F600"); // 2 UTF-16 units each
+        LayoutOptions opt;
+        opt.maxCharsPerLine = 5; // odd: a cut by UTF-16 units would fall inside a pair
+        opt.maxLines = 1;
+        const QVector<Cue> cues = segmentTranscript(speech({text}), opt);
+        QString all;
+        for (const Cue& c : cues) {
+            for (int i = 0; i < c.text.size(); ++i) {
+                if (c.text[i].isHighSurrogate())
+                    QVERIFY(i + 1 < c.text.size() && c.text[i + 1].isLowSurrogate());
+                if (c.text[i].isLowSurrogate())
+                    QVERIFY(i > 0 && c.text[i - 1].isHighSurrogate());
+            }
+            all += c.text;
+        }
+        QCOMPARE(all.remove(QLatin1Char('\n')), text);
+    }
+
     void subtitleCuesMatchTheCues()
     {
         const QVector<Cue> cues = segmentTranscript(speech({"Hello", "world"}), {});

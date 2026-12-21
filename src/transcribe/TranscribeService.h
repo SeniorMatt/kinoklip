@@ -42,6 +42,10 @@ struct Result
     const std::function<void(double)>& progress);
 
 /// A copy of @p timeline in which only the audio tracks in @p keep make sound (empty = all).
+/// Removes the segments that are only a sound tag ("[Music]", "(applause)", "♪"): the engine
+/// writes these for music and noise, they are not speech.
+void dropNonSpeech(Transcript* transcript);
+
 [[nodiscard]] TimelineData onlyAudioTracks(const TimelineData& timeline, const QSet<int>& keep);
 
 class TranscribeService : public QObject

@@ -50,6 +50,71 @@ QVector<Word> spreadWords(const Segment& s)
     return out;
 }
 
+/// Characters shown two columns wide (Chinese, Japanese, Korean): they have no spaces between
+/// words and fill twice the width of a Latin letter.
+bool isWide(char32_t c)
+{
+    return (c >= 0x1100 && c <= 0x115F) || (c >= 0x2E80 && c <= 0xA4CF) || (c >= 0xAC00 && c <= 0xD7A3)
+        || (c >= 0xF900 && c <= 0xFAFF) || (c >= 0xFE30 && c <= 0xFE4F) || (c >= 0xFF00 && c <= 0xFF60)
+        || (c >= 0xFFE0 && c <= 0xFFE6) || (c >= 0x20000 && c <= 0x3FFFD);
+}
+
+/// Length of the code point at @p i in UTF-16 units (2 for a surrogate pair) and its value.
+int codePointAt(const QString& s, int i, char32_t* value)
+{
+    const QChar c = s[i];
+    if (c.isHighSurrogate() && i + 1 < s.size() && s[i + 1].isLowSurrogate()) {
+        *value = QChar::surrogateToUcs4(c, s[i + 1]);
+        return 2;
+    }
+    *value = c.unicode();
+    return 1;
+}
+
+/// Width in columns: 1 per character, 2 for wide ones.
+int columns(const QString& s)
+{
+    int n = 0;
+    for (int i = 0; i < s.size();) {
+        char32_t cp;
+        i += codePointAt(s, i, &cp);
+        n += isWide(cp) ? 2 : 1;
+    }
+    return n;
+}
+
+bool endsWide(const QString& s)
+{
+    if (s.isEmpty())
+        return false;
+    int i = int(s.size()) - 1;
+    if (s[i].isLowSurrogate() && i > 0 && s[i - 1].isHighSurrogate())
+        --i;
+    char32_t cp;
+    codePointAt(s, i, &cp);
+    return isWide(cp);
+}
+
+bool startsWide(const QString& s)
+{
+    char32_t cp = 0;
+    if (!s.isEmpty())
+        codePointAt(s, 0, &cp);
+    return isWide(cp);
+}
+
+/// Joins the words of a line: a space between words, none between two wide characters.
+QString joinLine(const QStringList& words)
+{
+    QString out;
+    for (const QString& w : words) {
+        if (!out.isEmpty() && !(endsWide(out) && startsWide(w)))
+            out += QLatin1Char(' ');
+        out += w;
+    }
+    return out;
+}
+
 /// Cuts a word longer than @p limit characters into pieces (texts without spaces).
 void addWord(QVector<FlatWord>& out, const Word& w, int segment, int limit)
 {
@@ -57,16 +122,31 @@ void addWord(QVector<FlatWord>& out, const Word& w, int segment, int limit)
     if (text.isEmpty())
         return;
     const int64_t end = std::max(w.endUs, w.startUs);
-    if (text.size() <= limit) {
+    if (columns(text) <= limit) {
         out.append({text, w.startUs, end, segment});
         return;
     }
-    const int pieces = (int(text.size()) + limit - 1) / limit;
+    // Cut after whole characters (never inside a surrogate pair), each piece at most @p limit columns.
+    QStringList parts;
+    int from = 0, width = 0;
+    for (int i = 0; i < text.size();) {
+        char32_t cp;
+        const int len = codePointAt(text, i, &cp);
+        const int cw = isWide(cp) ? 2 : 1;
+        if (width + cw > limit) {
+            parts << text.mid(from, i - from);
+            from = i;
+            width = 0;
+        }
+        width += cw;
+        i += len;
+    }
+    parts << text.mid(from);
+    const int pieces = int(parts.size());
     for (int i = 0; i < pieces; ++i) {
-        const int from = i * limit;
         const int64_t a = w.startUs + (end - w.startUs) * i / pieces;
         const int64_t b = w.startUs + (end - w.startUs) * (i + 1) / pieces;
-        out.append({text.mid(from, limit), a, b, segment});
+        out.append({parts[i], a, b, segment});
     }
 }
 
@@ -90,7 +170,7 @@ Cue finish(const Builder& b)
     Cue cue;
     QStringList lines;
     for (const QStringList& l : b.lines)
-        lines << l.join(QLatin1Char(' '));
+        lines << joinLine(l);
     cue.text = lines.join(QLatin1Char('\n'));
     cue.startUs = b.words.first().startUs;
     cue.endUs = std::max(b.words.last().endUs, cue.startUs + 1000);
@@ -133,17 +213,17 @@ QVector<Cue> segmentTranscript(const Transcript& transcript, const LayoutOptions
         }
         if (b.empty()) {
             b.lines.append({w.text});
-            b.lineLength = int(w.text.size());
-        } else if (b.lineLength + 1 + w.text.size() <= limit) {
+            b.lineLength = columns(w.text);
+        } else if (b.lineLength + 1 + columns(w.text) <= limit) {
             b.lines.last().append(w.text);
-            b.lineLength += 1 + int(w.text.size());
+            b.lineLength += 1 + columns(w.text);
         } else if (b.lines.size() < maxLines) {
             b.lines.append({w.text});
-            b.lineLength = int(w.text.size());
+            b.lineLength = columns(w.text);
         } else {
             flush();
             b.lines.append({w.text});
-            b.lineLength = int(w.text.size());
+            b.lineLength = columns(w.text);
         }
         b.words.append(w);
         if (endsSentence(w.text))

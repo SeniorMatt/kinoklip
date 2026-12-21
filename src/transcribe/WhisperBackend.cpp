@@ -50,6 +50,8 @@ public:
         p.translate = false;
         p.token_timestamps = true;
         p.no_context = true;
+        p.suppress_nst = true; // no "[Music]" style tags
+        p.no_speech_thold = 0.6f;
         p.print_progress = false;
         p.print_realtime = false;
         p.print_timestamps = false;
