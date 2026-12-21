@@ -107,6 +107,7 @@ class TestSurroundExport : public QObject
         addClip(tl, TrackType::Audio, 0,
             mediaClip(tl, imported.importedIds[0], 0, 50, 0, 2'000'000));
         tl.audioTracks[0].mix.surround = pan;
+        tl.audioTracks[0].mix.mono = true; // a mono track sits on one point of the room
         tl.mixer.format = format;
         project.endEdit();
 
