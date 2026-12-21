@@ -1,4 +1,4 @@
-441 menu entries in 13 menus; 66 panels
+442 menu entries in 13 menus; 66 panels
 
 # Menu and panel reference
 
