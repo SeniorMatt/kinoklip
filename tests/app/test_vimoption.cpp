@@ -378,17 +378,17 @@ private slots:
 
     // ---- INSERT mode ----
 
-    void iEntersInsertAndTheShortcutsComeBack()
+    void ctrlBackslashPassesTheShortcutsOn()
     {
         Fixture f;
         int markIn = 0;
         connect(f.actions.action(QStringLiteral("mark.in")), &QAction::triggered, this,
             [&] { ++markIn; });
-        f.type(QStringLiteral("i"));
-        QCOMPARE(markIn, 0); // NORMAL: the key is the layer's (it entered INSERT)
-        QCOMPARE(f.line()->modeText(), QStringLiteral("INSERT"));
-        QVERIFY(f.vim()->machine().mode() == VimMachine::Mode::Insert);
-        // INSERT: the preset's own key (Resolve: I = Mark In) works.
+        f.key(Qt::Key_Backslash, Qt::ControlModifier);
+        QCOMPARE(markIn, 0);
+        QCOMPARE(f.line()->modeText(), QStringLiteral("PASS"));
+        QVERIFY(f.vim()->machine().mode() == VimMachine::Mode::Pass);
+        // PASS: the preset's own key (Resolve: I = Mark In) works.
         f.type(QStringLiteral("i"));
         QCOMPARE(markIn, 1);
         // The layer's keys do nothing in INSERT.
@@ -399,19 +399,21 @@ private slots:
         // Esc goes back; Space plays/pauses only in INSERT is checked by the action firing.
         f.key(Qt::Key_Escape);
         QCOMPARE(f.line()->modeText(), QStringLiteral("NORMAL"));
-        f.type(QStringLiteral("i"));
-        QCOMPARE(f.line()->modeText(), QStringLiteral("INSERT"));
+        f.key(Qt::Key_Backslash, Qt::ControlModifier);
+        QCOMPARE(f.line()->modeText(), QStringLiteral("PASS"));
         QCOMPARE(markIn, 1);
         f.key(Qt::Key_BracketLeft, Qt::ControlModifier); // Ctrl+[ is Esc
         QCOMPARE(f.line()->modeText(), QStringLiteral("NORMAL"));
-        f.type(QStringLiteral("a"));
-        QCOMPARE(f.line()->modeText(), QStringLiteral("INSERT"));
+        f.key(Qt::Key_Backslash, Qt::ControlModifier);
+        QCOMPARE(f.line()->modeText(), QStringLiteral("PASS"));
+        f.key(Qt::Key_Backslash, Qt::ControlModifier); // Ctrl+\ leaves it too
+        QCOMPARE(f.line()->modeText(), QStringLiteral("NORMAL"));
     }
 
-    void insertDoesNotSurviveTurningTheOptionOff()
+    void passDoesNotSurviveTurningTheOptionOff()
     {
         Fixture f;
-        f.type(QStringLiteral("i"));
+        f.key(Qt::Key_Backslash, Qt::ControlModifier);
         optionAction(f.actions)->setChecked(false);
         optionAction(f.actions)->setChecked(true);
         QCOMPARE(f.line()->modeText(), QStringLiteral("NORMAL"));

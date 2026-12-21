@@ -70,7 +70,7 @@ set(KK_TESTS_QUICK
   test_titlelayersui test_trackernode test_transformcontrols test_transitions
   test_transitionselect test_translations test_trimtwoup test_undosnapshots test_varispeed
   test_videoeffects test_videoeffects2 test_viewerguides test_viewerpanel test_viewmenu
-  test_vimforms test_vimgrammar test_vimkeyframes test_vimkeymap test_vimkeystab test_vimmacros
+  test_vimedit test_vimforms test_vimgrammar test_vimkeyframes test_vimkeymap test_vimkeystab test_vimmacros
   test_vimnodes test_vimtransitions test_waveforms test_wayland test_windowtrack test_writeon
   test_kinoklipstyle test_widgetstates test_outputblanking test_colorviewer
   test_clonetool test_trimeditor test_projectlibraries

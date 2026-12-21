@@ -46,6 +46,16 @@ public:
     [[nodiscard]] QString clipName(quint64 id) const override;
     bool searchFor(const QString& pattern, bool forward) override { return search(pattern, forward); }
 
+    bool editBegin(VimEditWhere where) override;
+    int64_t editMove(int64_t frames) override;
+    bool editJump(VimEditJump jump) override;
+    void editCycle(bool forward) override;
+    void editReturn() override;
+    void editPlay() override;
+    [[nodiscard]] QString editStatus() const override;
+    VimEditRecord editEnd() override;
+    bool editReplay(const VimEditRecord& record) override;
+    bool openTrack(bool below) override;
     void beginUndoGroup() override;
     void endUndoGroup() override;
     bool operate(const VimOperation& operation) override;
@@ -97,6 +107,24 @@ private:
     QMap<QChar, editops::Clipboard> m_registers;
     QString m_pattern;
     int m_undoDepth = 0;
+
+    /// One INSERT session: the clip, the side, the kind (0 ripple, 1 roll, 2 slip, 3 slide).
+    struct EditSession
+    {
+        bool active = false;
+        quint64 clipId = 0;
+        bool tail = false;
+        int kind = 0;
+        int track = 0; ///< display index
+        int64_t applied = 0; ///< net frames with the current kind
+        int64_t position = 0; ///< where the edit point is
+        int64_t startPlayhead = 0;
+        int recKind = 0; ///< the last kind that changed something, for `.`
+        int64_t recFrames = 0;
+    };
+    [[nodiscard]] bool kindFits(int kind) const;
+    void followEdit();
+    EditSession m_edit;
 };
 
 } // namespace kk

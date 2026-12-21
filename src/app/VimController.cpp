@@ -280,13 +280,17 @@ void VimController::updateModeLine()
         key = QStringLiteral("VISUAL");
     else if (mode == VimMachine::Mode::Insert)
         key = QStringLiteral("INSERT");
+    else if (mode == VimMachine::Mode::Pass)
+        key = QStringLiteral("PASS");
     else if (mode == VimMachine::Mode::Command)
         key = QStringLiteral("COMMAND");
     m_modeLine->setMode(
         mode == VimMachine::Mode::Visual ? m_input->machine().displayName()
                                          : VimMachine::modeName(mode),
         key);
-    m_modeLine->setPending(m_input->machine().pending());
+    const QString editing = mode == VimMachine::Mode::Insert ? m_input->machine().editStatus()
+                                                              : QString();
+    m_modeLine->setPending(editing.isEmpty() ? m_input->machine().pending() : editing);
     const QChar recording = m_input->machine().recordingRegister();
     m_modeLine->setRecording(recording.isNull() ? QString() : tr("recording @%1").arg(recording));
     QString panel;

@@ -49,6 +49,7 @@ the timeline, and `o l h - a r` open, go up, add a bin and rename.
 | `<C-w>=` | NORMAL | bring the zoomed panels back and reset the layout | `vim:win_reset` |
 | `<C-w>c` | NORMAL | hide the focused panel | `vim:win_close` |
 | `u` | NORMAL | undo (count: that many steps) | `action:edit.undo` |
+| `<C-\>` | NORMAL | PASS: the keyboard profile's shortcuts work (Ctrl+\ or Esc comes back) | `vim:pass_mode` |
 | `<C-r>` | NORMAL and VISUAL | redo | `action:edit.redo` |
 | `gj` | NORMAL | shuttle reverse (J) | `action:transport.shuttle_reverse` |
 | `gk` | NORMAL | shuttle stop (K) | `action:transport.shuttle_stop` |
@@ -140,8 +141,13 @@ the timeline, and `o l h - a r` open, go up, add a bin and rename.
 | `zf` | NORMAL and VISUAL | zoom to fit | `action:timeline.zoom_fit` |
 | `u` | NORMAL | undo (count: that many steps) | `action:edit.undo` |
 | `M` | NORMAL | add a marker at the playhead | `action:mark.add_marker` |
-| `i` | NORMAL | INSERT: the keyboard profile's shortcuts work (Esc comes back) | `vim:insert_mode` |
-| `a` | NORMAL | INSERT: the keyboard profile's shortcuts work (Esc comes back) | `vim:insert_mode` |
+| `i` | NORMAL | INSERT: edit the head of the clip under the cursor (h l H L w b j k, Tab changes the kind, Esc) | `vim:insert_head` |
+| `I` | NORMAL | INSERT: edit the head of the first clip of the track | `vim:insert_line_head` |
+| `A` | NORMAL | INSERT: edit the tail of the last clip of the track | `vim:insert_line_tail` |
+| `o` | NORMAL | new empty track below the cursor track, cursor on it | `vim:open_below` |
+| `O` | NORMAL | new empty track above the cursor track, cursor on it | `vim:open_above` |
+| `<CR>` | NORMAL | play / pause | `action:transport.play_pause` |
+| `a` | NORMAL | INSERT: edit the tail of the clip under the cursor | `vim:insert_tail` |
 | `]t` | NORMAL | select the next transition and put the playhead on its edit point | `vim:transition_next` |
 | `[t` | NORMAL | select the previous transition | `vim:transition_prev` |
 
@@ -149,6 +155,7 @@ the timeline, and `o l h - a r` open, go up, add a bin and rename.
 
 | Keys | Mode | What it does | Runs |
 |---|---|---|---|
+| `<CR>` | NORMAL | play / pause | `action:transport.play_pause` |
 | `zf` | NORMAL and VISUAL | fit the viewer image to its window | `action:view.viewer_zoom_fit` |
 | `gf` | NORMAL | full-screen viewer | `action:view.fullscreen_viewer` |
 

@@ -218,6 +218,245 @@ QString VimTimelineHost::clipName(quint64 id) const
     return clip ? clip->name : QString();
 }
 
+// ---- INSERT: editing the clip under the cursor ----
+
+namespace {
+
+const ClipData* neighbourAt(const TrackData& t, int64_t frame, bool startsAt)
+{
+    for (const ClipData& c : t.clips) {
+        if (startsAt ? c.start == frame : c.end() == frame)
+            return &c;
+    }
+    return nullptr;
+}
+
+} // namespace
+
+bool VimTimelineHost::editBegin(VimEditWhere where)
+{
+    if (m_edit.active || trackCount() == 0)
+        return false;
+    const int track = cursorTrack();
+    const TrackData* t = data().track(trackAt(track));
+    if (!t || t->locked || t->clips.empty())
+        return false;
+    const ClipData* clip = nullptr;
+    bool tail = where == VimEditWhere::Tail || where == VimEditWhere::LineTail;
+    if (where == VimEditWhere::LineHead)
+        clip = &t->clips.front();
+    else if (where == VimEditWhere::LineTail)
+        clip = &t->clips.back();
+    else
+        clip = t->clipAt(playhead());
+    if (!clip)
+        return false;
+    m_edit = {};
+    m_edit.active = true;
+    m_edit.clipId = clip->id;
+    m_edit.tail = tail;
+    m_edit.track = track;
+    m_edit.startPlayhead = playhead();
+    m_edit.position = tail ? clip->end() : clip->start;
+    beginUndoGroup();
+    followEdit();
+    return true;
+}
+
+void VimTimelineHost::followEdit()
+{
+    setPlayhead(m_edit.position);
+}
+
+bool VimTimelineHost::kindFits(int kind) const
+{
+    if (kind != 1)
+        return true;
+    const ClipData* c = ops::clipById(data(), m_edit.clipId);
+    const TrackData* t = data().track(trackAt(m_edit.track));
+    if (!c || !t)
+        return false;
+    return m_edit.tail ? neighbourAt(*t, c->end(), true) != nullptr
+                       : neighbourAt(*t, c->start, false) != nullptr;
+}
+
+int64_t VimTimelineHost::editMove(int64_t frames)
+{
+    if (!m_edit.active || frames == 0)
+        return 0;
+    int64_t applied = 0;
+    const quint64 id = m_edit.clipId;
+    const int kind = m_edit.kind;
+    const bool tail = m_edit.tail;
+    timelineedit::runEdit(m_ctx.project, QObject::tr("Vim edit"), [&](TimelineData& d) {
+        const ClipData* c = ops::clipById(d, id);
+        if (!c)
+            return false;
+        if (kind == 0) {
+            applied = tail ? ops::trimTail(d, id, frames, true) : ops::trimHead(d, id, frames, true);
+        } else if (kind == 1) {
+            const TrackData* t = d.track(trackAt(m_edit.track));
+            const ClipData* other = t ? neighbourAt(*t, tail ? c->end() : c->start, tail) : nullptr;
+            if (other)
+                applied = tail ? ops::rollEdit(d, id, other->id, frames)
+                               : ops::rollEdit(d, other->id, id, frames);
+        } else if (kind == 2) {
+            applied = -ops::slipClip(d, id, -frames);
+        } else {
+            applied = ops::slideClip(d, id, frames);
+        }
+        return applied != 0;
+    });
+    if (applied == 0)
+        return 0;
+    m_edit.applied += applied;
+    m_edit.recKind = kind;
+    m_edit.recFrames = m_edit.applied;
+    if (kind == 0 && !tail) {
+        m_edit.position += applied; // a ripple keeps the head in place: follow the cut
+    } else if (kind != 2) {
+        if (const ClipData* c = ops::clipById(data(), id))
+            m_edit.position = tail ? c->end() : c->start;
+    }
+    m_ctx.project->timeline()->notifyChanged();
+    followEdit();
+    return applied;
+}
+
+bool VimTimelineHost::editJump(VimEditJump jump)
+{
+    if (!m_edit.active)
+        return false;
+    if (jump == VimEditJump::NextPoint || jump == VimEditJump::PrevPoint) {
+        const bool forward = jump == VimEditJump::NextPoint;
+        std::vector<int64_t> points;
+        for (const TrackType type : {TrackType::Video, TrackType::Audio}) {
+            for (const TrackData& t : data().tracks(type)) {
+                for (const ClipData& c : t.clips) {
+                    points.push_back(c.start);
+                    points.push_back(c.end());
+                }
+            }
+        }
+        for (const Marker& m : data().markers)
+            points.push_back(m.frame);
+        std::sort(points.begin(), points.end());
+        int64_t target = -1;
+        if (forward) {
+            const auto it = std::upper_bound(points.begin(), points.end(), m_edit.position);
+            if (it != points.end())
+                target = *it;
+        } else {
+            const auto it = std::lower_bound(points.begin(), points.end(), m_edit.position);
+            if (it != points.begin())
+                target = *std::prev(it);
+        }
+        return target >= 0 && editMove(target - m_edit.position) != 0;
+    }
+    const TrackData* t = data().track(trackAt(m_edit.track));
+    if (!t)
+        return false;
+    const bool forward = jump == VimEditJump::NextEdit;
+    for (size_t i = 0; i < t->clips.size(); ++i) {
+        if (t->clips[i].id != m_edit.clipId)
+            continue;
+        const int64_t j = int64_t(i) + (forward ? 1 : -1);
+        if (j < 0 || j >= int64_t(t->clips.size()))
+            return false;
+        const ClipData& c = t->clips[size_t(j)];
+        m_edit.clipId = c.id;
+        m_edit.applied = 0;
+        m_edit.position = m_edit.tail ? c.end() : c.start;
+        if (!kindFits(m_edit.kind))
+            m_edit.kind = 0;
+        followEdit();
+        return true;
+    }
+    return false;
+}
+
+void VimTimelineHost::editCycle(bool forward)
+{
+    if (!m_edit.active)
+        return;
+    int kind = m_edit.kind;
+    for (int i = 0; i < 4; ++i) {
+        kind = (kind + (forward ? 1 : 3)) % 4;
+        if (kindFits(kind))
+            break;
+    }
+    if (kind != m_edit.kind) {
+        m_edit.kind = kind;
+        m_edit.applied = 0;
+    }
+}
+
+void VimTimelineHost::editReturn()
+{
+    if (m_edit.active)
+        editMove(m_edit.startPlayhead - m_edit.position);
+}
+
+void VimTimelineHost::editPlay()
+{
+    if (m_edit.active)
+        trigger(QStringLiteral("transport.play_around"));
+}
+
+QString VimTimelineHost::editStatus() const
+{
+    if (!m_edit.active)
+        return {};
+    static const char* names[] = {"ripple", "roll", "slip", "slide"};
+    const QString amount = m_edit.applied > 0 ? QStringLiteral("+%1").arg(m_edit.applied)
+                                              : QString::number(m_edit.applied);
+    return QStringLiteral("%1 %2 %3")
+        .arg(QLatin1String(names[m_edit.kind]),
+            m_edit.tail ? QStringLiteral("tail") : QStringLiteral("head"), amount);
+}
+
+VimEditRecord VimTimelineHost::editEnd()
+{
+    VimEditRecord record;
+    if (!m_edit.active)
+        return record;
+    record.valid = m_edit.recFrames != 0;
+    record.tail = m_edit.tail;
+    record.kind = m_edit.recKind;
+    record.frames = m_edit.recFrames;
+    m_edit.active = false;
+    endUndoGroup();
+    return record;
+}
+
+bool VimTimelineHost::editReplay(const VimEditRecord& record)
+{
+    if (!editBegin(record.tail ? VimEditWhere::Tail : VimEditWhere::Head))
+        return false;
+    m_edit.kind = kindFits(record.kind) ? record.kind : 0;
+    const int64_t applied = editMove(record.frames);
+    editEnd();
+    return applied != 0;
+}
+
+bool VimTimelineHost::openTrack(bool below)
+{
+    if (m_edit.active || trackCount() == 0)
+        return false;
+    const TrackRef ref = trackAt(cursorTrack());
+    int index = ref.index;
+    if (ref.type == TrackType::Video)
+        index += below ? 0 : 1; // video tracks are numbered upwards, shown top to bottom
+    else
+        index += below ? 1 : 0;
+    m_controller->addTrack(ref.type, index);
+    const int shown = indexOf({ref.type, index});
+    if (shown < 0)
+        return false;
+    setCursorTrack(shown);
+    return true;
+}
+
 // ---- Operations ----
 
 void VimTimelineHost::beginUndoGroup()

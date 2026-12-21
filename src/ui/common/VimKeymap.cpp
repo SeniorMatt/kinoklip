@@ -56,7 +56,10 @@ const QStringList kBuiltins {// motions (VimGrammar.h) and marks
     QStringLiteral("visual_other_end"), QStringLiteral("visual_reselect"),
     QStringLiteral("visual_paste"),
     // modes and lines
-    QStringLiteral("insert_mode"), QStringLiteral("command_line"), QStringLiteral("search"),
+    QStringLiteral("insert_mode"), QStringLiteral("pass_mode"), QStringLiteral("insert_head"),
+    QStringLiteral("insert_tail"), QStringLiteral("insert_line_head"),
+    QStringLiteral("insert_line_tail"), QStringLiteral("open_below"), QStringLiteral("open_above"),
+    QStringLiteral("command_line"), QStringLiteral("search"),
     QStringLiteral("search_next"), QStringLiteral("search_prev"), QStringLiteral("search_back"),
     QStringLiteral("search_word"), QStringLiteral("search_word_back"),
     // find a clip by the first letter of its name; macros
@@ -65,7 +68,7 @@ const QStringList kBuiltins {// motions (VimGrammar.h) and marks
     QStringLiteral("macro_record"), QStringLiteral("macro_play"), QStringLiteral("macro_repeat"),
     QStringLiteral("macro_ex"),
     // pickers (VimPicker.h) and the command history
-    QStringLiteral("picker_media"), QStringLiteral("picker_commands"),
+    QStringLiteral("picker_media"), QStringLiteral("picker_place"), QStringLiteral("picker_commands"),
     QStringLiteral("picker_effects"), QStringLiteral("picker_timelines"),
     QStringLiteral("picker_markers"), QStringLiteral("picker_bins"), QStringLiteral("picker_help"),
     QStringLiteral("picker_keymaps"), QStringLiteral("picker_history"),

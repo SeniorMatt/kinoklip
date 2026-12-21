@@ -79,15 +79,16 @@ bool VimController::openPicker(const QString& kind)
     QString title;
     const auto say = [this](const QString& text, bool ok = true) { showResult(text, ok); };
 
-    if (kind == QLatin1String("media")) {
-        title = tr("Find media");
+    if (kind == QLatin1String("media") || kind == QLatin1String("place")) {
+        const bool place = kind == QLatin1String("place");
+        title = place ? tr("Fill the gap with") : tr("Find media");
         const MediaPool& pool = *project->mediaPool();
         for (const MediaItem& item : pool.items()) {
             if (item.isTimeline())
                 continue;
             items.append({item.name, binPath(pool, item.binId), item.id, {}});
         }
-        chosen = [this, say](const VimPickItem& item, bool) {
+        chosen = [this, say, place](const VimPickItem& item, bool) {
             MediaPoolPanel* panel = mediaPoolOf(m_window);
             if (!panel) {
                 say(tr("No Media Pool here"), false);
@@ -97,7 +98,10 @@ bool VimController::openPicker(const QString& kind)
                 panel->setCurrentBin(media->binId);
             panel->setSelectedMediaIds({item.id});
             emit panel->openInSourceViewer(item.id);
-            say(tr("%1 in the Source viewer").arg(item.text));
+            if (place && m_host->trigger(QStringLiteral("edit.overwrite")))
+                say(tr("%1 placed at the cursor").arg(item.text));
+            else
+                say(tr("%1 in the Source viewer").arg(item.text));
         };
     } else if (kind == QLatin1String("commands")) {
         title = tr("Find command");
