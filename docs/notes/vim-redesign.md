@@ -8,7 +8,8 @@ profiles are not touched.
 
 ## What is wrong today (resources/vim/default.json, spec 83)
 
-- No key trims, rolls, slips or slides. A cut cannot be refined without leaving Vim mode.
+- `db` and `D` cut a clip back to the cursor, but no key makes a clip longer, rolls, slips or slides. A
+  cut cannot be refined without leaving Vim mode.
 - No keys for fades, speed, volume, opacity, position, titles, adjustment clips or export.
 - INSERT means "Vim is off, the old profile works". A Neovim user expects INSERT to change content.
 - `i` and `a` do the same thing. `o` and `O` do nothing in NORMAL on the timeline.

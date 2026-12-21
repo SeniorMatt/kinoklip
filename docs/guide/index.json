@@ -1317,15 +1317,13 @@
     },
     {
       "id": "vim-quick-start",
-      "title": "Vim mode: quick start",
+      "title": "Start with Vim keys",
       "file": "vim-quick-start.md",
-      "summary": "A short step-by-step lesson for beginners: turn Vim mode on, read the mode line, move, edit, select, the Space menu, the Inspector, panels and the command line.",
+      "summary": "For Vim and Neovim users: how clips and tracks map to words and lines, and the keys for a first cut.",
       "keywords": [
         "vim",
         "quick start",
         "tutorial",
-        "beginner",
-        "lesson",
         "neovim",
         "keyboard"
       ],

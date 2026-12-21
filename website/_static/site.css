@@ -1,0 +1,13 @@
+/* Small additions to the Furo theme. */
+.sidebar-logo { image-rendering: pixelated; width: 72px; }
+article h1 { font-size: 2rem; }
+article img { height: auto; }
+aside.info { float: right; width: 19rem; margin: .25rem 0 1rem 1.5rem; padding: .75rem; font-size: .875rem;
+  background: var(--color-background-secondary); border: 1px solid var(--color-background-border); }
+aside.info img { display: block; margin: 0 auto .5rem; image-rendering: pixelated; }
+aside.info th { text-align: left; vertical-align: top; padding: .2rem .75rem .2rem 0; font-weight: 600; white-space: nowrap; }
+aside.info td { padding: .2rem 0; }
+figure { margin: 1.25rem 0; }
+figcaption { font-size: .875rem; color: var(--color-foreground-secondary); }
+@media (max-width: 46em) { aside.info { float: none; width: auto; margin: 0 0 1rem; } }
+article table.docutils { margin-left: 0; margin-right: auto; }
