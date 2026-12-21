@@ -137,22 +137,20 @@ private slots:
         QVERIFY2(run(pcm, true, &t, &err), qPrintable(err));
         const auto w = words(t);
         qInfo() << "words:" << w.size();
-        double first = -1, second = -1;
-        for (const auto& x : w) {
-            if (x.first.contains(QStringLiteral("country"))) {
-                if (first < 0)
-                    first = x.second;
-                else
-                    second = x.second;
-            }
-        }
-        QVERIFY2(first >= 0 && second >= 0, "the word 'country' must be heard in both parts");
-        QVERIFY2(first < clipSec, qPrintable(QString::number(first)));
+        // jfk.wav says "country" twice: the clip's two hits come first, the repeat's two come after the gap
+        std::vector<double> hits;
+        for (const auto& x : w)
+            if (x.first.contains(QStringLiteral("country")))
+                hits.push_back(x.second);
+        QVERIFY2(hits.size() >= 4, qPrintable(QStringLiteral("'country' heard %1 times, want 4").arg(hits.size())));
         const double secondPart = clipSec + gapSec;
-        // the second sentence sits at the same place inside its part, after the silence
-        QVERIFY2(second > secondPart && second < secondPart + clipSec, qPrintable(QString::number(second)));
-        QVERIFY2(qAbs((second - secondPart) - first) < 1.5,
-            qPrintable(QStringLiteral("%1 vs %2").arg(second - secondPart).arg(first)));
+        QVERIFY2(hits[0] < clipSec, qPrintable(QString::number(hits[0])));
+        // the repeated sentence sits at the same place inside its part, after the silence
+        QVERIFY2(hits[2] > secondPart && hits[2] < secondPart + clipSec, qPrintable(QString::number(hits[2])));
+        QVERIFY2(qAbs((hits[2] - secondPart) - hits[0]) < 1.5,
+            qPrintable(QStringLiteral("%1 vs %2").arg(hits[2] - secondPart).arg(hits[0])));
+        QVERIFY2(qAbs((hits[3] - secondPart) - hits[1]) < 1.5,
+            qPrintable(QStringLiteral("%1 vs %2").arg(hits[3] - secondPart).arg(hits[1])));
         // nothing is placed in the long silence
         for (const Segment& s : t.segments) {
             const double a = double(s.startUs) / 1e6, b = double(s.endUs) / 1e6;
