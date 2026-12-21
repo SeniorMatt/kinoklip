@@ -20694,6 +20694,10 @@ Standard transition of this project</source>
 <context>
     <name>kk::ExportJob</name>
     <message>
+        <source>Normalize audio: the peak limiter does not work on 5.1 files, so the peaks may pass the ceiling.</source>
+        <translation>Нормалізація звуку: піковий лімітер не працює з файлами 5.1, тому піки можуть перевищити стелю.</translation>
+    </message>
+    <message>
         <source>No timeline to render.</source>
         <translation>Немає таймлайну для рендеру.</translation>
     </message>
@@ -26983,6 +26987,18 @@ Import files with %1 or drop them here.</source>
 <context>
     <name>kk::MixerStrip</name>
     <message>
+        <source>Bus strips work on stereo only: this bus is not applied to a 5.1 main bus</source>
+        <translation>Шини працюють лише в стерео: ця шина не застосовується до головної шини 5.1</translation>
+    </message>
+    <message>
+        <source>5.1 Pan: place this track in the surround room, with an LFE send</source>
+        <translation>Панорама 5.1: розмістити доріжку в об'ємній кімнаті, з посилом на LFE</translation>
+    </message>
+    <message>
+        <source>5.1 Pan</source>
+        <translation>Панорама 5.1</translation>
+    </message>
+    <message>
         <source>Voice Iso</source>
         <translation>Голос</translation>
     </message>
@@ -31753,6 +31769,10 @@ Only enable plugins from people you trust.</source>
 <context>
     <name>kk::Project</name>
     <message>
+        <source>Main Bus Format</source>
+        <translation>Формат головної шини</translation>
+    </message>
+    <message>
         <source>Stills</source>
         <translation>Кадри</translation>
     </message>
@@ -34147,6 +34167,30 @@ The timelines that use the project settings are converted: clips, markers and ef
 </context>
 <context>
     <name>kk::RenderSettingsPanel</name>
+    <message>
+        <source>The timeline's main bus is stereo (Timeline Settings)</source>
+        <translation>Головна шина таймлайна стерео (Налаштування таймлайна)</translation>
+    </message>
+    <message>
+        <source>This format cannot carry 5.1: the file is the stereo downmix</source>
+        <translation>Цей формат не підтримує 5.1: файл буде стереоміксом</translation>
+    </message>
+    <message>
+        <source>A 5.1 timeline is rendered as six channels (L R C LFE Ls Rs) with a codec that can carry them, or as a stereo downmix</source>
+        <translation>Таймлайн 5.1 рендериться в шість каналів (L R C LFE Ls Rs) кодеком, який їх підтримує, або в стереомікс</translation>
+    </message>
+    <message>
+        <source>Stereo (downmix)</source>
+        <translation>Стерео (мікс)</translation>
+    </message>
+    <message>
+        <source>5.1 Surround</source>
+        <translation>Об'ємний звук 5.1</translation>
+    </message>
+    <message>
+        <source>A 5.1 file is not peak limited, and the loudness is measured on the stereo downmix. Check the peaks, or choose Stereo for a limited downmix.</source>
+        <translation>Файл 5.1 не обмежується за піками, а гучність вимірюється за стереоміксом. Перевірте піки або виберіть «Стерео» для обмеженого міксу.</translation>
+    </message>
     <message>
         <source>Add to Render Queue</source>
         <translation>Додати до черги рендеру</translation>
@@ -42167,6 +42211,18 @@ Open a multicam clip from the media pool or move the playhead over one.</source>
 <context>
     <name>kk::timelinedialogs</name>
     <message>
+        <source>In 5.1 the tracks are panned in a room and the file has six channels (L R C LFE Ls Rs). Bus strips, the master fader and effects on the main bus work on stereo only.</source>
+        <translation>У 5.1 доріжки розміщуються в кімнаті, а файл має шість каналів (L R C LFE Ls Rs). Шини, майстер-фейдер та ефекти на головній шині працюють лише в стерео.</translation>
+    </message>
+    <message>
+        <source>Audio main bus format</source>
+        <translation>Формат головної аудіошини</translation>
+    </message>
+    <message>
+        <source>5.1 Surround</source>
+        <translation>Об'ємний звук 5.1</translation>
+    </message>
+    <message>
         <source>Insufficient Handles</source>
         <translation>Недостатній запас</translation>
     </message>
@@ -42721,6 +42777,60 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>Update Preset Clips</source>
         <translation>Оновити кліпи пресету</translation>
+    </message>
+</context>
+<context>
+    <name>kk::SurroundPanWindow</name>
+    <message>
+        <source>5.1 Pan - %1</source>
+        <translation>Панорама 5.1 - %1</translation>
+    </message>
+    <message>
+        <source>Surround Pan</source>
+        <translation>Об'ємна панорама</translation>
+    </message>
+    <message>
+        <source>Front centre, no LFE send</source>
+        <translation>Центр спереду, без посилу на LFE</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>Скинути</translation>
+    </message>
+    <message>
+        <source>How much of this track goes to the LFE (subwoofer) channel</source>
+        <translation>Скільки сигналу доріжки йде на канал LFE (сабвуфер)</translation>
+    </message>
+    <message>
+        <source>LFE send</source>
+        <translation>Посил на LFE</translation>
+    </message>
+    <message>
+        <source>-100 is the rear wall, +100 the front wall</source>
+        <translation>-100 - задня стіна, +100 - передня</translation>
+    </message>
+    <message>
+        <source>Back - Front</source>
+        <translation>Тил - Фронт</translation>
+    </message>
+    <message>
+        <source>-100 is the left speaker, +100 the right speaker</source>
+        <translation>-100 - ліва колонка, +100 - права</translation>
+    </message>
+    <message>
+        <source>Left - Right</source>
+        <translation>Ліво - Право</translation>
+    </message>
+    <message>
+        <source>5.1 Pan</source>
+        <translation>Панорама 5.1</translation>
+    </message>
+</context>
+<context>
+    <name>kk::SurroundRoom</name>
+    <message>
+        <source>Drag the dot to place the sound in the room. Double-click to centre it.</source>
+        <translation>Перетягніть точку, щоб розмістити звук у кімнаті. Подвійний клік - у центр.</translation>
     </message>
 </context>
 </TS>

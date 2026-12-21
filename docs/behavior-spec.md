@@ -4467,3 +4467,14 @@ The Inspector's Transform, Cropping and Masks sections stay as they are (Resolve
 | 287.3 | Mark > Delete All Markers removes every timeline marker in one undo step; with no markers nothing is recorded. | done (resolvefns) |
 | 287.4 | Clip > Retime > Reset Clip Speed sets the selected clips back to 100 %, forward, without speed points. | done (resolvefns) |
 | 287.5 | Timeline > Lock All Tracks / Unlock All Tracks sets the lock of every track in one undo step. | done (resolvefns) |
+
+## 288. 5.1 surround (#100)
+
+| # | Behaviour | Status |
+|---|---|---|
+| 288.1 | Timeline Settings has "Audio main bus format": Stereo or 5.1 Surround, one undo step (Main Bus Format). Stereo projects sound and export exactly as before. | done (surroundexport) |
+| 288.2 | Every audio track strip has a 5.1 Pan button in a 5.1 timeline. It opens a room with L C R on the front wall and Ls Rs on the rear wall; dragging the dot, or typing Left - Right, Back - Front and LFE send, sets the pan. One drag or one typed value is one undo step; the pan is saved with the project. | done (surround) |
+| 288.3 | The master meter shows six bars labelled L R C LFE Ls Rs in a 5.1 timeline. | done (surround) |
+| 288.4 | Bus strips, the master fader and effects on the main bus work on stereo only: in 5.1 the bus strips are disabled with a tooltip, and Timeline Settings says so. | done |
+| 288.5 | Deliver offers 5.1 Surround or Stereo (downmix) when the timeline is 5.1 and the container has a codec for six channels, and lists only such codecs for 5.1. Otherwise the file is the stereo downmix and the panel says so. | done (surroundexport) |
+| 288.6 | A 5.1 file has the 5.1 channel layout and a sound panned to one speaker lands in that channel only. The True Peak limiter does not work on 6 channels, and the loudness is measured on the stereo downmix; Deliver and the export say so. | done (surroundexport) |

@@ -20681,6 +20681,10 @@ Standardübergang dieses Projekts</translation>
 <context>
     <name>kk::ExportJob</name>
     <message>
+        <source>Normalize audio: the peak limiter does not work on 5.1 files, so the peaks may pass the ceiling.</source>
+        <translation>Audio normalisieren: Der Spitzenbegrenzer arbeitet nicht bei 5.1-Dateien, die Spitzen können die Obergrenze überschreiten.</translation>
+    </message>
+    <message>
         <source>No timeline to render.</source>
         <translation>Keine Timeline zum Rendern.</translation>
     </message>
@@ -26962,6 +26966,18 @@ Dateien mit %1 importieren oder hier ablegen.</translation>
 <context>
     <name>kk::MixerStrip</name>
     <message>
+        <source>Bus strips work on stereo only: this bus is not applied to a 5.1 main bus</source>
+        <translation>Bus-Kanalzüge arbeiten nur in Stereo: dieser Bus wird nicht auf einen 5.1-Hauptbus angewendet</translation>
+    </message>
+    <message>
+        <source>5.1 Pan: place this track in the surround room, with an LFE send</source>
+        <translation>5.1-Panorama: Spur im Surround-Raum platzieren, mit LFE-Weg</translation>
+    </message>
+    <message>
+        <source>5.1 Pan</source>
+        <translation>5.1-Panorama</translation>
+    </message>
+    <message>
         <source>Voice Iso</source>
         <translation>Stimme</translation>
     </message>
@@ -31728,6 +31744,10 @@ Aktivieren Sie nur Plugins von Personen, denen Sie vertrauen.</translation>
 <context>
     <name>kk::Project</name>
     <message>
+        <source>Main Bus Format</source>
+        <translation>Hauptbus-Format</translation>
+    </message>
+    <message>
         <source>Stills</source>
         <translation>Standbilder</translation>
     </message>
@@ -34122,6 +34142,30 @@ Die Timelines, die die Projekteinstellungen verwenden, werden umgerechnet: Clips
 </context>
 <context>
     <name>kk::RenderSettingsPanel</name>
+    <message>
+        <source>The timeline's main bus is stereo (Timeline Settings)</source>
+        <translation>Der Hauptbus der Timeline ist Stereo (Timeline-Einstellungen)</translation>
+    </message>
+    <message>
+        <source>This format cannot carry 5.1: the file is the stereo downmix</source>
+        <translation>Dieses Format kann kein 5.1 enthalten: Die Datei ist der Stereo-Downmix</translation>
+    </message>
+    <message>
+        <source>A 5.1 timeline is rendered as six channels (L R C LFE Ls Rs) with a codec that can carry them, or as a stereo downmix</source>
+        <translation>Eine 5.1-Timeline wird als sechs Kanäle (L R C LFE Ls Rs) mit einem passenden Codec oder als Stereo-Downmix gerendert</translation>
+    </message>
+    <message>
+        <source>Stereo (downmix)</source>
+        <translation>Stereo (Downmix)</translation>
+    </message>
+    <message>
+        <source>5.1 Surround</source>
+        <translation>5.1-Surround</translation>
+    </message>
+    <message>
+        <source>A 5.1 file is not peak limited, and the loudness is measured on the stereo downmix. Check the peaks, or choose Stereo for a limited downmix.</source>
+        <translation>Eine 5.1-Datei wird nicht spitzenbegrenzt, und die Lautheit wird am Stereo-Downmix gemessen. Prüfen Sie die Spitzen oder wählen Sie Stereo für einen begrenzten Downmix.</translation>
+    </message>
     <message>
         <source>Add to Render Queue</source>
         <translation>Zur Render-Warteschlange hinzufügen</translation>
@@ -42140,6 +42184,18 @@ Einen Multicam-Clip aus dem Medienpool öffnen oder den Abspielkopf über einen 
 <context>
     <name>kk::timelinedialogs</name>
     <message>
+        <source>In 5.1 the tracks are panned in a room and the file has six channels (L R C LFE Ls Rs). Bus strips, the master fader and effects on the main bus work on stereo only.</source>
+        <translation>In 5.1 werden die Spuren in einem Raum verteilt, und die Datei hat sechs Kanäle (L R C LFE Ls Rs). Bus-Kanalzüge, der Master-Fader und Effekte auf dem Hauptbus arbeiten nur in Stereo.</translation>
+    </message>
+    <message>
+        <source>Audio main bus format</source>
+        <translation>Format des Audio-Hauptbus</translation>
+    </message>
+    <message>
+        <source>5.1 Surround</source>
+        <translation>5.1-Surround</translation>
+    </message>
+    <message>
         <source>Insufficient Handles</source>
         <translation>Unzureichende Handles</translation>
     </message>
@@ -42694,6 +42750,60 @@ Clips, Marker und Effekte bleiben zeitgleich und die Keyframes werden neu getakt
     <message>
         <source>Update Preset Clips</source>
         <translation>Preset-Clips aktualisieren</translation>
+    </message>
+</context>
+<context>
+    <name>kk::SurroundPanWindow</name>
+    <message>
+        <source>5.1 Pan - %1</source>
+        <translation>5.1-Panorama - %1</translation>
+    </message>
+    <message>
+        <source>Surround Pan</source>
+        <translation>Surround-Panorama</translation>
+    </message>
+    <message>
+        <source>Front centre, no LFE send</source>
+        <translation>Vorne Mitte, kein LFE-Weg</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>Zurücksetzen</translation>
+    </message>
+    <message>
+        <source>How much of this track goes to the LFE (subwoofer) channel</source>
+        <translation>Wie viel dieser Spur an den LFE-Kanal (Subwoofer) geht</translation>
+    </message>
+    <message>
+        <source>LFE send</source>
+        <translation>LFE-Weg</translation>
+    </message>
+    <message>
+        <source>-100 is the rear wall, +100 the front wall</source>
+        <translation>-100 ist die hintere, +100 die vordere Wand</translation>
+    </message>
+    <message>
+        <source>Back - Front</source>
+        <translation>Hinten - Vorne</translation>
+    </message>
+    <message>
+        <source>-100 is the left speaker, +100 the right speaker</source>
+        <translation>-100 ist der linke, +100 der rechte Lautsprecher</translation>
+    </message>
+    <message>
+        <source>Left - Right</source>
+        <translation>Links - Rechts</translation>
+    </message>
+    <message>
+        <source>5.1 Pan</source>
+        <translation>5.1-Panorama</translation>
+    </message>
+</context>
+<context>
+    <name>kk::SurroundRoom</name>
+    <message>
+        <source>Drag the dot to place the sound in the room. Double-click to centre it.</source>
+        <translation>Ziehen Sie den Punkt, um den Klang im Raum zu platzieren. Doppelklick zentriert ihn.</translation>
     </message>
 </context>
 </TS>

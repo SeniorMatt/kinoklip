@@ -1673,6 +1673,7 @@ QCoreApplication::translate("kk::ExportJob", "No encoder for %1 is available.");
 QCoreApplication::translate("kk::ExportJob", "No renderer available.");
 QCoreApplication::translate("kk::ExportJob", "No timeline to render.");
 QCoreApplication::translate("kk::ExportJob", "Normalize audio: reaching %1 LUFS needs heavy limiting (up to %2 dB off the peaks).");
+QCoreApplication::translate("kk::ExportJob", "Normalize audio: the peak limiter does not work on 5.1 files, so the peaks may pass the ceiling.");
 QCoreApplication::translate("kk::ExportJob", "Normalize audio: the target of %1 LUFS cannot be reached under the %2 dBTP ceiling; the mix reaches %3 LUFS.");
 QCoreApplication::translate("kk::ExportJob", "Nothing to render: the render range is empty.");
 QCoreApplication::translate("kk::ExportJob", "Rendering frame %1 failed.");

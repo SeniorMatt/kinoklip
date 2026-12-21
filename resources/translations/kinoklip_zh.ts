@@ -20668,6 +20668,10 @@ Standard transition of this project</source>
 <context>
     <name>kk::ExportJob</name>
     <message>
+        <source>Normalize audio: the peak limiter does not work on 5.1 files, so the peaks may pass the ceiling.</source>
+        <translation>音频标准化:峰值限制器不适用于 5.1 文件,峰值可能超过上限。</translation>
+    </message>
+    <message>
         <source>No timeline to render.</source>
         <translation>没有可渲染的时间线。</translation>
     </message>
@@ -26941,6 +26945,18 @@ Import files with %1 or drop them here.</source>
 <context>
     <name>kk::MixerStrip</name>
     <message>
+        <source>Bus strips work on stereo only: this bus is not applied to a 5.1 main bus</source>
+        <translation>总线通道条仅支持立体声:此总线不会应用于 5.1 主总线</translation>
+    </message>
+    <message>
+        <source>5.1 Pan: place this track in the surround room, with an LFE send</source>
+        <translation>5.1 声像:在环绕声空间中放置此轨道,并设置 LFE 发送</translation>
+    </message>
+    <message>
+        <source>5.1 Pan</source>
+        <translation>5.1 声像</translation>
+    </message>
+    <message>
         <source>Voice Iso</source>
         <translation>人声</translation>
     </message>
@@ -31703,6 +31719,10 @@ Only enable plugins from people you trust.</source>
 <context>
     <name>kk::Project</name>
     <message>
+        <source>Main Bus Format</source>
+        <translation>主总线格式</translation>
+    </message>
+    <message>
         <source>Stills</source>
         <translation>静帧</translation>
     </message>
@@ -34097,6 +34117,30 @@ The timelines that use the project settings are converted: clips, markers and ef
 </context>
 <context>
     <name>kk::RenderSettingsPanel</name>
+    <message>
+        <source>The timeline's main bus is stereo (Timeline Settings)</source>
+        <translation>时间线主总线为立体声(时间线设置)</translation>
+    </message>
+    <message>
+        <source>This format cannot carry 5.1: the file is the stereo downmix</source>
+        <translation>此格式不支持 5.1:文件为立体声下混</translation>
+    </message>
+    <message>
+        <source>A 5.1 timeline is rendered as six channels (L R C LFE Ls Rs) with a codec that can carry them, or as a stereo downmix</source>
+        <translation>5.1 时间线可渲染为六个声道(L R C LFE Ls Rs,需要支持的编解码器),或渲染为立体声下混</translation>
+    </message>
+    <message>
+        <source>Stereo (downmix)</source>
+        <translation>立体声(下混)</translation>
+    </message>
+    <message>
+        <source>5.1 Surround</source>
+        <translation>5.1 环绕声</translation>
+    </message>
+    <message>
+        <source>A 5.1 file is not peak limited, and the loudness is measured on the stereo downmix. Check the peaks, or choose Stereo for a limited downmix.</source>
+        <translation>5.1 文件不做峰值限制,响度按立体声下混测量。请检查峰值,或选择立体声以获得带限制的下混。</translation>
+    </message>
     <message>
         <source>Add to Render Queue</source>
         <translation>添加到渲染队列</translation>
@@ -42113,6 +42157,18 @@ Open a multicam clip from the media pool or move the playhead over one.</source>
 <context>
     <name>kk::timelinedialogs</name>
     <message>
+        <source>In 5.1 the tracks are panned in a room and the file has six channels (L R C LFE Ls Rs). Bus strips, the master fader and effects on the main bus work on stereo only.</source>
+        <translation>5.1 中轨道在空间内声像定位,文件有六个声道(L R C LFE Ls Rs)。总线通道条、主推子和主总线上的效果仅支持立体声。</translation>
+    </message>
+    <message>
+        <source>Audio main bus format</source>
+        <translation>音频主总线格式</translation>
+    </message>
+    <message>
+        <source>5.1 Surround</source>
+        <translation>5.1 环绕声</translation>
+    </message>
+    <message>
         <source>Insufficient Handles</source>
         <translation>余量不足</translation>
     </message>
@@ -42667,6 +42723,60 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>Update Preset Clips</source>
         <translation>更新预设片段</translation>
+    </message>
+</context>
+<context>
+    <name>kk::SurroundPanWindow</name>
+    <message>
+        <source>5.1 Pan - %1</source>
+        <translation>5.1 声像 - %1</translation>
+    </message>
+    <message>
+        <source>Surround Pan</source>
+        <translation>环绕声像</translation>
+    </message>
+    <message>
+        <source>Front centre, no LFE send</source>
+        <translation>正前方中央,无 LFE 发送</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>重置</translation>
+    </message>
+    <message>
+        <source>How much of this track goes to the LFE (subwoofer) channel</source>
+        <translation>此轨道有多少送到 LFE(低音炮)声道</translation>
+    </message>
+    <message>
+        <source>LFE send</source>
+        <translation>LFE 发送</translation>
+    </message>
+    <message>
+        <source>-100 is the rear wall, +100 the front wall</source>
+        <translation>-100 为后墙,+100 为前墙</translation>
+    </message>
+    <message>
+        <source>Back - Front</source>
+        <translation>后 - 前</translation>
+    </message>
+    <message>
+        <source>-100 is the left speaker, +100 the right speaker</source>
+        <translation>-100 为左扬声器,+100 为右扬声器</translation>
+    </message>
+    <message>
+        <source>Left - Right</source>
+        <translation>左 - 右</translation>
+    </message>
+    <message>
+        <source>5.1 Pan</source>
+        <translation>5.1 声像</translation>
+    </message>
+</context>
+<context>
+    <name>kk::SurroundRoom</name>
+    <message>
+        <source>Drag the dot to place the sound in the room. Double-click to centre it.</source>
+        <translation>拖动圆点可在空间中放置声音。双击可居中。</translation>
     </message>
 </context>
 </TS>
