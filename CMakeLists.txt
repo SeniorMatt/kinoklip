@@ -508,6 +508,10 @@ endif()
 # The GitHub issue forms (.github/ISSUE_TEMPLATE) and the field ids Help > Report a Bug fills.
 find_package(Python3 QUIET COMPONENTS Interpreter)
 if(Python3_Interpreter_FOUND)
+  # One version everywhere (issue forms, release notes): scripts/bump_version.py sets it.
+  add_test(NAME check_version
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/scripts/bump_version.py --check)
+  set_tests_properties(check_version PROPERTIES LABELS quick)
   add_test(NAME check_issue_forms
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/scripts/check_issue_forms.py)
   # Every text a translate() helper forwards must be in the .ts files, and none unfinished

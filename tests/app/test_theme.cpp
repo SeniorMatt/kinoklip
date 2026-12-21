@@ -50,8 +50,8 @@ private slots:
 
     void defaultsAreBreezeAndKinoklip()
     {
-        // The default colour scheme is Breeze Dark (since 1.6), in both build modes.
-        QCOMPARE(theme::currentColorScheme(), QStringLiteral("BreezeDark"));
+        // The default colour scheme is the Kinoklip one (since 0.18), in both build modes.
+        QCOMPARE(theme::currentColorScheme(), QStringLiteral("Kinoklip"));
         QVERIFY(theme::isDark());
         if (theme::haveKdeFrameworks()) {
             // The container build ships the real Breeze style: it must be found and used.

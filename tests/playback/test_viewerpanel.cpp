@@ -53,6 +53,7 @@
 #include <QTest>
 #include <QToolButton>
 
+#include <algorithm>
 #include <cmath>
 #include <QUndoStack>
 
@@ -221,6 +222,41 @@ private Q_SLOTS:
         viewer.setZoomFactor(4.0);
         const double zoomedMs = paintMs();
         qInfo("4K raster paint: Fit %.1f ms, 400 %% %.1f ms", fitMs, zoomedMs);
+    }
+
+    /// A narrow viewer (small or scaled screen) hides whole items, it never draws them over
+    /// each other.
+    void narrowTransportKeepsItemsApart()
+    {
+        Fixture f;
+        f.solidTimeline();
+        ViewerPanel viewer(ViewerPanel::Mode::Timeline, f.ctx);
+        viewer.resize(1000, 600);
+        viewer.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&viewer));
+        auto* transport = viewer.findChild<QWidget*>(QStringLiteral("ViewerTransport"));
+        auto* shrink = viewer.findChild<QToolButton*>(QStringLiteral("ViewerShrinkView"));
+        QVERIFY(transport && shrink);
+        QVERIFY(shrink->isVisible());
+        for (const bool bigTimecode : {false, true}) {
+            if (bigTimecode)
+                viewer.mergeToolRowIntoTitle(24);
+            for (const int width : {1000, 620, 520, 460}) {
+                viewer.resize(width, 600);
+                QCoreApplication::processEvents();
+                QList<QWidget*> items;
+                for (QWidget* w : transport->findChildren<QWidget*>(Qt::FindDirectChildrenOnly)) {
+                    if (w->isVisible())
+                        items << w;
+                }
+                std::sort(items.begin(), items.end(),
+                    [](const QWidget* a, const QWidget* b) { return a->x() < b->x(); });
+                for (int i = 1; i < items.size(); ++i)
+                    QVERIFY2(items[i - 1]->geometry().right() < items[i]->x(),
+                        qPrintable(QStringLiteral("%1 px: %2 over %3").arg(width)
+                                .arg(items[i - 1]->objectName(), items[i]->objectName())));
+            }
+        }
     }
 
     void shrinkViewButton()

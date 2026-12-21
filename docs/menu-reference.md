@@ -1,4 +1,4 @@
-440 menu entries in 13 menus; 66 panels
+442 menu entries in 13 menus; 66 panels
 
 # Menu and panel reference
 
@@ -40,6 +40,7 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 | Import > Timeline… |  | Reads a timeline from an OpenTimelineIO file into the project as a new timeline. |
 | Import > Subtitle… |  | Adds a SubRip (.srt) or WebVTT (.vtt) subtitle file to the media pool. |
 | Import > Metadata To Media Pool… |  | Reads a CSV file and sets the description, comments, keywords, scene, shot, take, camera, angle, good take, rating, clip color and flags of the media pool clips with the same file name. |
+| Export > Quick Export… |  | Renders the timeline with a preset to a file name and folder you choose, without opening the Deliver page. |
 | Export > Timeline as EDL… |  | Writes the timeline as an edit decision list (EDL) file. |
 | Export > Timeline as OpenTimelineIO (.otio)… |  | Writes the timeline as an OpenTimelineIO file for other editors. |
 | Export > Timeline Markers to EDL… |  | Writes the timeline markers to an EDL file. |
@@ -503,6 +504,7 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 | Welcome… |  | Opens the welcome window: a few questions about the menu layout, keys, timeline behaviour and other choices that differ from DaVinci Resolve. |
 | Report a Bug or Inconsistency… |  | Shows what a bug report would contain and opens the report form on GitHub. |
 | Join the Community on Discord |  | Opens the Kinoklip community on Discord in the web browser. |
+| Support Kinoklip on Ko-fi |  | Opens the Kinoklip page on Ko-fi, where you can support the project, in the web browser. |
 | Export Log File… |  | Saves what Kinoklip did in this session (system facts, decoder for each file, playback statistics, warnings) as a text file to attach to a bug report. |
 
 ## Keyboard-only commands
@@ -616,7 +618,7 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 
 # Streamlined menu layout
 
-Preferences > UI Settings > Menu layout offers the menus above (Resolve, the default) or this arrangement (Streamlined): 440 commands in 15 tables (menus, page menus and the last table), no menu longer than 12 entries, grouped by task, with plain names. The commands, their keys and descriptions are the same in both. The page menu (Cut, Nodes or Grade) is shown on its page only; the tables below list all three. Commands that are on no menu are in the last table.
+Preferences > UI Settings > Menu layout offers the menus above (Resolve, the default) or this arrangement (Streamlined): 442 commands in 15 tables (menus, page menus and the last table), no menu longer than 12 entries, grouped by task, with plain names. The commands, their keys and descriptions are the same in both. The page menu (Cut, Nodes or Grade) is shown on its page only; the tables below list all three. Commands that are on no menu are in the last table.
 
 ## Streamlined Kinoklip
 
@@ -642,6 +644,7 @@ Preferences > UI Settings > Menu layout offers the menus above (Resolve, the def
 | Import > Timeline… |  | Reads a timeline from an OpenTimelineIO file into the project as a new timeline. |
 | Import > Subtitles… |  | Adds a SubRip (.srt) or WebVTT (.vtt) subtitle file to the media pool. |
 | Import > Metadata To Media Pool… |  | Reads a CSV file and sets the description, comments, keywords, scene, shot, take, camera, angle, good take, rating, clip color and flags of the media pool clips with the same file name. |
+| Export > Quick Export… |  | Renders the timeline with a preset to a file name and folder you choose, without opening the Deliver page. |
 | Export > Timeline as EDL… |  | Writes the timeline as an edit decision list (EDL) file. |
 | Export > Timeline as OpenTimelineIO… |  | Writes the timeline as an OpenTimelineIO file for other editors. |
 | Export > Markers as EDL… |  | Writes the timeline markers to an EDL file. |
@@ -999,6 +1002,7 @@ Preferences > UI Settings > Menu layout offers the menus above (Resolve, the def
 | Welcome… |  | Opens the welcome window: a few questions about the menu layout, keys, timeline behaviour and other choices that differ from DaVinci Resolve. |
 | Report a Bug… |  | Shows what a bug report would contain and opens the report form on GitHub. |
 | Discord Community |  | Opens the Kinoklip community on Discord in the web browser. |
+| Support on Ko-fi |  | Opens the Kinoklip page on Ko-fi, where you can support the project, in the web browser. |
 | Export Log File… |  | Saves what Kinoklip did in this session (system facts, decoder for each file, playback statistics, warnings) as a text file to attach to a bug report. |
 
 ## Streamlined Cut (Cut page)

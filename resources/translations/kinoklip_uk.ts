@@ -24921,6 +24921,14 @@ Import files with %1 or drop them here.</source>
 <context>
     <name>kk::MenuLayouts</name>
     <message>
+        <source>Support on Ko-fi</source>
+        <translation>Підтримати на Ko-fi</translation>
+    </message>
+    <message>
+        <source>Quick Export…</source>
+        <translation>Швидкий експорт…</translation>
+    </message>
+    <message>
         <source>Detect Scene Cuts</source>
         <translation>Знайти зміну сцен</translation>
     </message>

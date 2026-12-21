@@ -1,6 +1,6 @@
 # Effects that use the frames around a frame
 
-This page lists the effects of version 1.2 that look at the frames before and after the one being
+This page lists the effects that look at the frames before and after the one being
 shown: trails and smears, a camera-style motion blur, and the repair effects for dust, flicker and
 colors that drift. They sit in the effects library (**Toolbox > Effects**) in the folders named
 below. Put one on a clip and change its settings in the **Inspector**.

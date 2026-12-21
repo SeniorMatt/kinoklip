@@ -420,6 +420,7 @@ private:
     QLabel* m_rateLabel = nullptr;
     QLabel* m_marksLabel = nullptr;
     QComboBox* m_zoomBox = nullptr;
+    QToolButton* m_onScreenButton = nullptr; ///< on-screen controls menu (timeline viewer)
     QToolButton* m_shrinkButton = nullptr; ///< Shrink View toggle in the transport row
     double m_shrinkZoom = 0.0;             ///< the zoom factor Shrink View set (0: off)
     QComboBox* m_qualityBox = nullptr;

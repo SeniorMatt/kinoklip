@@ -33,6 +33,8 @@
 #include <QTemporaryDir>
 #include <QTest>
 
+#include <cmath>
+
 using namespace kk;
 using namespace kk::test;
 
@@ -78,6 +80,32 @@ void withGuideTracks(TimelineData& d)
         editops::addTrack(d, TrackType::Video);
     while (d.audioTracks.size() < 2)
         editops::addTrack(d, TrackType::Audio);
+}
+
+/// The clips of the readme's film (scripts/readme_screenshots.py makes them).
+QStringList conferenceClips()
+{
+    return {QStringLiteral("arch-bridge.mp4"), QStringLiteral("venue-exterior.mp4"),
+        QStringLiteral("venue-entrance.mp4"), QStringLiteral("lecture-hall.mp4"),
+        QStringLiteral("info-desk.mp4"), QStringLiteral("sticker-table.mp4"),
+        QStringLiteral("photographer.mp4"), QStringLiteral("wooden-steps.mp4"),
+        QStringLiteral("group-photo.mp4")};
+}
+
+/// The film's look: cool shadows, warm highlights and a little more contrast.
+ClipGrade filmLook()
+{
+    namespace gk = gradekeys;
+    ClipGrade g;
+    ParamSet& p = g.node(gradeops::initialize(g))->params;
+    p.setBase(gk::LiftR, -0.015);
+    p.setBase(gk::LiftB, 0.015);
+    p.setBase(gk::GainR, 1.06);
+    p.setBase(gk::GainB, 0.94);
+    p.setBase(gk::GainY, 1.06);
+    p.setBase(gk::Contrast, 1.12);
+    p.setBase(gk::Saturation, 1.12);
+    return g;
 }
 
 } // namespace
@@ -484,105 +512,124 @@ private slots:
         saveAndCheck(project, file);
     }
 
-    /// The readme's Edit (also Media, Cut, Audio and Deliver) project: filmmaker-camera (with a
-    /// speech-like sound) cut with cross dissolves on V1 / A1, B-roll of other creatives on V2, a lower
-    /// third and an end title on V3, music with fades on A2 (scripts/readme_screenshots.py
-    /// makes the clips from CC0 photos).
+    /// The readme's Edit (also Media, Cut, Audio and Deliver) project: a 36 s film about a Linux
+    /// conference. V1 tells the story, V2 holds the cutaways, V3 the titles; the talk's sound
+    /// (speech-like) is on A1 and music with fades on A2. Every picture has the same film look.
+    /// scripts/readme_screenshots.py makes the clips from photos of GUADEC 2017.
     void readmeEditProject()
     {
         Project project;
-        if (!importAll(project,
-                {"filmmaker-camera.mp4", "painter-easel.mp4", "guitarist-stage.mp4",
-                    "pianist-recital.mp4", "band-studio.mp4", "music.wav"}))
+        if (!importAll(project, conferenceClips() << QStringLiteral("music.wav")))
             QSKIP("KK_GUIDE_MEDIA has no demo clips (scripts/readme_screenshots.py makes them)");
         project.beginEdit(QStringLiteral("Demo"));
         TimelineData& d = project.timeline()->mutableData();
-        d.name = QStringLiteral("Behind the Camera");
+        d.name = QStringLiteral("Aftermovie");
         while (d.videoTracks.size() < 3)
             editops::addTrack(d, TrackType::Video);
         withGuideTracks(d);
-        d.videoTracks[0].name = QStringLiteral("Interview");
-        d.videoTracks[1].name = QStringLiteral("B-Roll");
+        d.videoTracks[0].name = QStringLiteral("Story");
+        d.videoTracks[1].name = QStringLiteral("Cutaways");
         d.videoTracks[2].name = QStringLiteral("Titles");
-        d.audioTracks[0].name = QStringLiteral("Narration");
+        d.audioTracks[0].name = QStringLiteral("Talk");
         d.audioTracks[1].name = QStringLiteral("Music");
-        const int64_t fps = 24; // a new project's frame rate
-        // A clip from second @p srcSec of @p item, at second @p start for @p length seconds.
-        auto at = [&](const QString& name, int64_t start, int64_t length, int64_t srcSec,
-                      int vTrack, int aTrack) {
-            const quint64 id
-                = place(d, *itemNamed(project, name), start * fps, length * fps, vTrack, aTrack);
+        const double fps = 24; // a new project's frame rate
+        auto frames = [&](double seconds) { return int64_t(std::llround(seconds * fps)); };
+        QVector<quint64> pictures;
+        // A clip from second @p source of @p name, at second @p start for @p length seconds.
+        auto at = [&](const char* name, double start, double length, double source, int vTrack,
+                      int aTrack) {
+            const quint64 id = place(d, *itemNamed(project, QLatin1String(name)), frames(start),
+                frames(length), vTrack, aTrack);
             for (const quint64 part : editops::withLinkedClips(d, {id})) {
                 if (ClipData* c = editops::clipById(d, part))
-                    c->sourceInUs = srcSec * 1000000;
+                    c->sourceInUs = int64_t(source * 1e6);
             }
+            if (vTrack >= 0)
+                pictures.append(id);
             return id;
         };
-        // V1 / A1: the filmmaker, the painter, the filmmaker again.
-        at(QStringLiteral("filmmaker-camera"), 0, 18, 0, 0, 0);
-        const quint64 painter = at(QStringLiteral("painter-easel"), 18, 4, 6, 0, -1);
-        const quint64 back = at(QStringLiteral("filmmaker-camera"), 22, 8, 20, 0, 0);
-        for (const quint64 id : {painter, back}) {
+        at("arch-bridge", 0, 4.5, 1, 0, -1);
+        at("venue-exterior", 4.5, 3, 1, 0, -1);
+        const quint64 entrance = at("venue-entrance", 7.5, 2.5, 1, 0, -1);
+        at("lecture-hall", 10, 8.5, 2, 0, 0);
+        at("wooden-steps", 18.5, 3, 1, 0, -1);
+        at("lecture-hall", 21.5, 5.5, 13, 0, 0);
+        const quint64 group = at("group-photo", 27, 9, 0.5, 0, -1);
+        for (const quint64 id : {entrance, group}) {
             ClipData* c = editops::clipById(d, id);
             QVERIFY(c);
-            c->transitionIn = EffectRegistry::instance().createTransition(
-                QStringLiteral("cross_dissolve"), fps);
+            c->transitionIn
+                = EffectRegistry::instance().createTransition(QStringLiteral("cross_dissolve"), 18);
         }
-        // V2: B-roll (musicians) over the filmmaker (picture only).
-        at(QStringLiteral("guitarist-stage"), 7, 4, 3, 1, -1);
-        at(QStringLiteral("pianist-recital"), 12, 3, 4, 1, -1);
-        // V3: a left lower third over the first shot and an end title.
+        at("info-desk", 8.75, 2.25, 1, 1, -1);
+        at("sticker-table", 14, 2.5, 1, 1, -1);
+        at("photographer", 16.5, 2.75, 1, 1, -1);
+        at("sticker-table", 23.5, 2, 5, 1, -1);
         auto title = [&](const QString& preset, const QString& name, const QString& text,
-                         int64_t start, int64_t length) {
+                         double start, double length, double size, double tracking) {
             ClipData c;
             c.kind = ClipKind::Title;
             c.generator = preset;
             c.title = EffectRegistry::instance().defaultParams(preset);
             c.title.setStatic(keys::Text, text);
+            c.title.setStatic(keys::Font, QStringLiteral("Open Sans"));
+            c.title.setStatic(keys::Bold, true);
+            c.title.setBase(keys::Size, size);
+            c.title.setBase(keys::Tracking, tracking);
             c.name = name;
-            c.start = start * fps;
-            c.duration = length * fps;
+            c.start = frames(start);
+            c.duration = frames(length);
+            c.fadeInFrames = c.fadeOutFrames = 10;
             editops::overwriteClip(d, TrackRef {TrackType::Video, 2}, c);
         };
-        title(titles::LeftLowerThird, QStringLiteral("Left Lower Third"),
-            QStringLiteral("Behind the Camera\nA Creative Day"), 1, 5);
-        title(titles::Text, QStringLiteral("Text"), QStringLiteral("Thanks for watching"), 26, 4);
-        // A2: music under the whole piece, faded in and out, a little lower.
-        ClipData* m = editops::clipById(d, at(QStringLiteral("music"), 0, 30, 0, -1, 1));
+        title(titles::Text, QStringLiteral("Opening title"), QStringLiteral("MANCHESTER"), 0.75, 3.25,
+            120, 30);
+        title(titles::LeftLowerThird, QStringLiteral("Lower third"),
+            QStringLiteral("Day one\nOpening talks"), 10.75, 3, 44, 2);
+        title(titles::Text, QStringLiteral("End title"), QStringLiteral("SEE YOU NEXT YEAR"), 31, 4.5,
+            96, 25);
+        ClipData* m = editops::clipById(d, at("music", 0, 36, 0, -1, 1));
         QVERIFY(m);
-        m->fadeInFrames = 2 * fps;
-        m->fadeOutFrames = 3 * fps;
-        m->audio.setBase(keys::VolumeDb, -10);
+        m->fadeInFrames = frames(1);
+        m->fadeOutFrames = frames(4);
+        // The music makes room for the talk and comes back for the ending.
+        AnimatedValue& volume = m->audio.animated(keys::VolumeDb, -6);
+        const QVector<QPair<double, double>> points {
+            {9.25, -6}, {10.25, -18}, {26, -18}, {27.25, -5}};
+        for (const auto& [second, db] : points)
+            volume.setKey(frames(second), db);
         d.videoTracks[0].height = 70;
         d.audioTracks[0].height = 70;
         d.audioTracks[1].height = 70;
-        d.markers.append(Marker {18 * fps, QStringLiteral("Painter"), QColor(0x4c, 0x9b, 0xe8)});
+        d.markers.append(Marker {frames(10), QStringLiteral("Talks"), QColor(0x4c, 0x9b, 0xe8)});
+        d.markers.append(Marker {frames(27), QStringLiteral("Ending"), QColor(0x5b, 0xb9, 0x74)});
         project.endEdit();
-        project.timeline()->setPlayhead(int64_t(3.5 * double(fps)));
-        project.setName(QStringLiteral("Behind the Camera"));
+        for (const quint64 id : std::as_const(pictures)) {
+            QVERIFY(project.setClipGrade(
+                project.activeTimelineUid(), id, filmLook(), QStringLiteral("Film look")));
+        }
+        project.timeline()->setPlayhead(frames(12.5));
+        project.setName(QStringLiteral("Conference Film"));
         saveAndCheck(project, QStringLiteral("readme-edit.kkproj"));
     }
 
-    /// The readme's Compositing page: a title shot on guitarist-stage (MediaIn1). A Color
-    /// Corrector crushes the blacks and a Color Curves pass gives it an S curve and a teal
-    /// shadow tint; a black Background masked by an inverted, soft Ellipse is the vignette. The
-    /// title is two Text nodes (a wide-tracked "NIGHT SESSIONS" and a small line under it)
-    /// merged and given a Soft Glow; a few dim dust specks (pEmitter, pTurbulence, pRender) are
-    /// added over it all, and a Letterbox makes the 2.39:1 bars. The left viewer shows the
-    /// graded, vignetted plate (Merge1), the right one the result; Text1 is selected (the
-    /// Screenshot tool does that).
+    /// The readme's Compositing page: the film's opening title as solid 3D letters in front of the
+    /// bridge (MediaIn1). The picture is graded by a Color Corrector and Color Curves. Text3D, an
+    /// Ambient and a Directional Light and a moving Camera3D meet in Merge3D; Renderer3D draws
+    /// the scene over the picture, and a Letterbox makes the 2.39:1 bars. The left viewer shows the
+    /// 3D scene from outside, the right one the result.
     void readmeCompositingProject()
     {
         Project project;
-        if (!importAll(project, {"guitarist-stage.mp4"}))
-            QSKIP("KK_GUIDE_MEDIA has no guitarist-stage.mp4");
+        if (!importAll(project, {"arch-bridge.mp4"}))
+            QSKIP("KK_GUIDE_MEDIA has no arch-bridge.mp4");
         project.beginEdit(QStringLiteral("Demo"));
         TimelineData& d = project.timeline()->mutableData();
         withGuideTracks(d);
-        d.name = QStringLiteral("Studio Stories");
+        d.name = QStringLiteral("Opening Title");
         const int64_t fps = 24; // a new project's frame rate
         const quint64 id
-            = place(d, *itemNamed(project, QStringLiteral("guitarist-stage")), 0, 10 * fps, 0, -1);
+            = place(d, *itemNamed(project, QStringLiteral("arch-bridge")), 0, 8 * fps, 0, -1);
         ClipData* c = editops::clipById(d, id);
         QVERIFY(c);
         constexpr double sx = 4.2; // about the node editor's spacing (CompOps.cpp kStepX, kStepY)
@@ -593,164 +640,118 @@ private slots:
             return compops::addNode(comp, type, QPointF(col * sx, row * sy));
         };
         comp.node(in1)->position = QPointF(0, 0);
-        // The plate: graded, then the vignette over it.
         const quint64 cc = add(nodetypes::ColorCorrector, 1, 0);
         const quint64 curves = add(nodetypes::ColorCurves, 2, 0);
-        const quint64 ellipse = add(nodetypes::EllipseMask, 1, -1.2);
-        const quint64 black = add(nodetypes::Background, 2, -1.2);
-        const quint64 vignette = add(nodetypes::Merge, 3, 0);
-        // The title: two lines, merged, glowing, over the plate.
-        const quint64 title = add(nodetypes::Text, 1, 1.2);
-        const quint64 sub = add(nodetypes::Text, 1, 2.3);
-        const quint64 lines = add(nodetypes::Merge, 2, 1.75);
-        const quint64 glow = add(nodetypes::SoftGlow, 3, 1.75);
+        const quint64 text = add(nodetypes::Text3D, 1, 1.2);
+        const quint64 sun = add(nodetypes::DirectionalLight, 1, 2.2);
+        const quint64 sky = add(nodetypes::AmbientLight, 1, 3.2);
+        const quint64 camera = add(nodetypes::Camera3D, 2, 3.2);
+        const quint64 scene = add(nodetypes::Merge3D, 2, 1.7);
+        const quint64 render = add(nodetypes::Renderer3D, 3, 1.7);
         const quint64 over = add(nodetypes::Merge, 4, 0);
-        // Dust in the light, added over it all, then the bars.
-        const quint64 emitter = add(nodetypes::PEmitter, 3, -1.2);
-        const quint64 turb = add(nodetypes::PTurbulence, 4, -1.2);
-        const quint64 prender = add(nodetypes::PRender, 5, -1.2);
-        const quint64 dust = add(nodetypes::Merge, 5, 0);
-        const quint64 bars = add(nodetypes::Letterbox, 6, 0);
-        QVERIFY(cc && curves && ellipse && black && vignette && title && sub && lines && glow
-            && over && emitter && turb && prender && dust && bars);
-        comp.node(comp.mediaOutId)->position = QPointF(7 * sx, 0);
+        const quint64 bars = add(nodetypes::Letterbox, 5, 0);
+        QVERIFY(cc && curves && text && sun && sky && camera && scene && render && over && bars);
+        comp.node(comp.mediaOutId)->position = QPointF(6 * sx, 0);
         const struct
         {
             quint64 from, to;
             QString port;
         } links[] = {{in1, cc, nodeports::Input}, {cc, curves, nodeports::Input},
-            {curves, vignette, nodeports::Background}, {ellipse, black, nodeports::Mask},
-            {black, vignette, nodeports::Foreground}, {title, lines, nodeports::Background},
-            {sub, lines, nodeports::Foreground}, {lines, glow, nodeports::Input},
-            {vignette, over, nodeports::Background}, {glow, over, nodeports::Foreground},
-            {emitter, turb, nodeports::Input}, {turb, prender, nodeports::Input},
-            {over, dust, nodeports::Background}, {prender, dust, nodeports::Foreground},
-            {dust, bars, nodeports::Input}, {bars, comp.mediaOutId, nodeports::Input}};
+            {curves, over, nodeports::Background}, {text, scene, nodeports::Scene1},
+            {sun, scene, nodeports::Scene2}, {sky, scene, nodeports::Scene3},
+            {camera, scene, nodeports::Scene4}, {scene, render, nodeports::Input},
+            {render, over, nodeports::Foreground}, {over, bars, nodeports::Input},
+            {bars, comp.mediaOutId, nodeports::Input}};
         for (const auto& link : links)
             QVERIFY(compops::connect(comp, link.from, 0, link.to, link.port)
                 == compops::ConnectError::None);
-        // The grade: crushed blacks, a little less colour, an S curve, teal in the shadows.
+        // The grade: a brighter picture, blue in the shadows, a warm sky.
         ParamSet& g = comp.node(cc)->params;
-        g.setBase(nodekeys::InBlack, 0.05);
-        g.setBase(nodekeys::Gain, 0.96);
-        g.setBase(nodekeys::Saturation, 0.88);
+        g.setBase(nodekeys::Gain, 1.2);
+        g.setBase(nodekeys::Saturation, 1.25);
         ParamSet& cv = comp.node(curves)->params;
-        cv.setStatic(nodekeys::CurveLuma, QStringLiteral("0,0 0.25,0.19 0.75,0.8 1,1"));
-        cv.setStatic(nodekeys::CurveRed, QStringLiteral("0,0 0.3,0.26 1,1"));
-        cv.setStatic(nodekeys::CurveGreen, QStringLiteral("0,0.02 0.5,0.5 1,0.98"));
-        cv.setStatic(nodekeys::CurveBlue, QStringLiteral("0,0.03 0.5,0.52 1,0.94"));
-        // The vignette: a black layer everywhere but a wide, very soft ellipse.
-        ParamSet& e = comp.node(ellipse)->params;
-        e.setBase(nodekeys::CenterX, 0.5);
-        e.setBase(nodekeys::CenterY, 0.5);
-        e.setBase(nodekeys::Width, 1.0);
-        e.setBase(nodekeys::Height, 0.8);
-        e.setBase(nodekeys::SoftEdge, 0.45);
-        e.setStatic(nodekeys::Invert, true);
-        comp.node(black)->params.setStatic(nodekeys::Color, QColor(Qt::black));
-        comp.node(vignette)->params.setBase(nodekeys::Opacity, 0.75);
-        // The title, in the dark space right of the player's head.
-        ParamSet& t = comp.node(title)->params;
-        t.setStatic(nodekeys::Text, QStringLiteral("NIGHT SESSIONS"));
-        t.setBase(nodekeys::FontSize, 60);
-        t.setStatic(nodekeys::Color, QColor(238, 242, 247));
-        t.setBase(nodekeys::TextTracking, 45);
-        t.setBase(nodekeys::CenterX, 0.775);
-        t.setBase(nodekeys::CenterY, 0.72);
-        ParamSet& s = comp.node(sub)->params;
-        s.setStatic(nodekeys::Text, QStringLiteral("VOL. 3"));
-        s.setBase(nodekeys::FontSize, 26);
-        s.setStatic(nodekeys::Color, QColor(150, 190, 220));
-        s.setBase(nodekeys::TextTracking, 90);
-        s.setBase(nodekeys::CenterX, 0.775);
-        s.setBase(nodekeys::CenterY, 0.65);
-        ParamSet& gl = comp.node(glow)->params;
-        gl.setBase(nodekeys::GlowThreshold, 0.5);
-        gl.setBase(nodekeys::Gain, 0.35);
-        gl.setBase(nodekeys::GlowSize, 22);
-        // A few small, dim specks drifting up in the blue light.
-        ParamSet& p = comp.node(emitter)->params;
-        p.setStatic(nodekeys::PRegion, particleregions::Rectangle);
-        p.setBase(nodekeys::CenterX, 0.68);
-        p.setBase(nodekeys::CenterY, 0.45);
-        p.setBase(nodekeys::Width, 0.7);
-        p.setBase(nodekeys::Height, 0.4);
-        p.setBase(nodekeys::PNumber, 0.8);
-        p.setBase(nodekeys::PLife, 170);
-        p.setBase(nodekeys::PLifeVar, 50);
-        p.setBase(nodekeys::PVelocity, 0.0006);
-        p.setBase(nodekeys::PVelocityVar, 0.0004);
-        p.setBase(nodekeys::Angle, 80);
-        p.setBase(nodekeys::PAngleVar, 30);
-        p.setStatic(nodekeys::Color, QColor(200, 222, 255));
-        p.setStatic(nodekeys::PColorEnd, QColor(200, 222, 255));
-        p.setBase(nodekeys::PSize, 0.0045);
-        p.setBase(nodekeys::PSizeEnd, 0.0035);
-        p.setBase(nodekeys::PSizeVar, 0.7);
-        p.setBase(nodekeys::POpacity, 0.55);
-        p.setBase(nodekeys::POpacityEnd, 0.0);
-        comp.node(turb)->params.setBase(nodekeys::PStrength, 0.0004);
-        comp.node(dust)->params.setStatic(nodekeys::BlendMode, blendmodes::Add);
+        cv.setStatic(nodekeys::CurveLuma, QStringLiteral("0,0 0.25,0.2 0.75,0.82 1,1"));
+        cv.setStatic(nodekeys::CurveRed, QStringLiteral("0,0 0.3,0.27 0.7,0.75 1,1"));
+        cv.setStatic(nodekeys::CurveBlue, QStringLiteral("0,0.04 0.3,0.33 0.7,0.66 1,0.92"));
+        ParamSet& t = comp.node(text)->params;
+        t.setStatic(nodekeys::Text, QStringLiteral("MANCHESTER"));
+        t.setStatic(nodekeys::Font, QStringLiteral("Open Sans"));
+        t.setStatic(nodekeys::Bold, true);
+        t.setBase(nodekeys::FontSize, 185);
+        t.setBase(nodekeys::TextTracking, 4);
+        t.setStatic(nodekeys::Color, QColor(250, 246, 238));
+        t.setBase(nodekeys::ExtrudeDepth, 0.09);
+        t.setBase(nodekeys::BevelDepth, 0.004);
+        t.setBase(nodekeys::BevelWidth, 0.004);
+        t.setStatic(nodekeys::SeparateColors, true);
+        t.setStatic(nodekeys::BevelColor, QColor(255, 255, 255));
+        t.setStatic(nodekeys::SideColor, QColor(232, 122, 58));
+        t.setStatic(nodekeys::BackColor, QColor(120, 60, 30));
+        t.setBase(nodekeys::TranslateY, -0.1);
+        t.setBase(nodekeys::RotateY, 24);
+        ParamSet& l = comp.node(sun)->params;
+        l.setBase(nodekeys::RotateX, -30);
+        l.setBase(nodekeys::RotateY, 20);
+        l.setBase(nodekeys::Intensity, 0.8);
+        comp.node(sky)->params.setBase(nodekeys::Intensity, 0.4);
+        // The camera moves in slowly and a little to the side.
+        ParamSet& cam = comp.node(camera)->params;
+        AnimatedValue& z = cam.animated(nodekeys::TranslateZ, 1.6);
+        z.setKey(0, 1.75, Interp::EaseInOut);
+        z.setKey(8 * fps - 1, 1.35, Interp::EaseInOut);
+        AnimatedValue& x = cam.animated(nodekeys::TranslateX, 0);
+        x.setKey(0, -0.15, Interp::EaseInOut);
+        x.setKey(8 * fps - 1, 0.1, Interp::EaseInOut);
         comp.node(bars)->params.setBase(nodekeys::TargetAspect, 2.39);
-        compops::setViewerNodes(comp, vignette, 0);
-        comp.viewCentre = QPointF(3.5 * sx, 0.55 * sy);
+        compops::setViewerNodes(comp, scene, 0);
+        comp.viewCentre = QPointF(3 * sx, 1.4 * sy);
         comp.viewZoom = 1.0;
         c->composition = comp;
         project.endEdit();
         project.timeline()->setPlayhead(5 * fps);
-        project.setName(QStringLiteral("Studio Stories"));
+        project.setName(QStringLiteral("Opening Title"));
         saveAndCheck(project, QStringLiteral("readme-compositing.kkproj"));
     }
 
-    /// The readme's Color page: filmmaker-camera warmed (the wheels moved), the skin tones
-    /// qualified and made richer, and a soft vignette (an inverted circle window), between
-    /// the other clips.
+    /// The readme's Color page: the lecture hall with the film look, its blue-green walls picked
+    /// with the qualifier and made richer, and a soft vignette (an inverted circle window) that
+    /// leads to the screen, between the film's other clips.
     void readmeColorProject()
     {
         Project project;
-        if (!importAll(project,
-                {"filmmaker-camera.mp4", "painter-easel.mp4", "guitarist-stage.mp4",
-                    "pianist-recital.mp4", "band-studio.mp4"}))
+        if (!importAll(project, conferenceClips()))
             QSKIP("KK_GUIDE_MEDIA has no demo clips (scripts/readme_screenshots.py makes them)");
         project.beginEdit(QStringLiteral("Demo"));
         TimelineData& d = project.timeline()->mutableData();
-        d.name = QStringLiteral("Studio Grade");
+        d.name = QStringLiteral("Grade");
         const int64_t fps = 24; // a new project's frame rate
-        const MediaItem& main = *itemNamed(project, QStringLiteral("filmmaker-camera"));
-        const quint64 first = place(d, main, 0, 5 * fps, 0, 0);
-        place(d, *itemNamed(project, QStringLiteral("painter-easel")), 5 * fps, 4 * fps, 0, 0);
-        place(d, *itemNamed(project, QStringLiteral("guitarist-stage")), 9 * fps, 4 * fps, 0, 0);
-        place(d, *itemNamed(project, QStringLiteral("pianist-recital")), 13 * fps, 4 * fps, 0, 0);
-        place(d, *itemNamed(project, QStringLiteral("band-studio")), 17 * fps, 4 * fps, 0, 0);
-        place(d, main, 21 * fps, 5 * fps, 0, 0);
+        const char* const order[] = {"lecture-hall", "arch-bridge", "venue-exterior",
+            "venue-entrance", "sticker-table", "photographer", "wooden-steps", "group-photo"};
+        QVector<quint64> ids;
+        for (const char* name : order) {
+            ids.append(place(d, *itemNamed(project, QLatin1String(name)), int64_t(ids.size()) * 4 * fps,
+                4 * fps, 0, -1));
+        }
         project.endEdit();
         namespace gk = gradekeys;
         namespace wk = gradewindowkeys;
-        ClipGrade g;
-        const quint64 n1 = gradeops::initialize(g);
-        ParamSet& p = g.node(n1)->params;
-        p.setBase(gk::LiftR, 0.01);
-        p.setBase(gk::LiftB, -0.02);
-        p.setBase(gk::GammaR, 0.03);
-        p.setBase(gk::GammaB, -0.03);
-        p.setBase(gk::GainR, 1.12);
-        p.setBase(gk::GainG, 1.03);
-        p.setBase(gk::GainB, 0.9);
-        p.setBase(gk::GainY, 1.05);
-        p.setBase(gk::Contrast, 1.08);
-        p.setBase(gk::Temperature, 0.3);
+        for (const quint64 id : std::as_const(ids)) {
+            QVERIFY(project.setClipGrade(
+                project.activeTimelineUid(), id, filmLook(), QStringLiteral("Film look")));
+        }
+        ClipGrade g = filmLook();
+        const quint64 n1 = g.nodes.front().id;
         const quint64 n2 = gradeops::addSerialNode(g, n1);
         GradeQualifier& q = g.node(n2)->qualifier;
         q.enabled = true;
-        q.hueCenter = 0.06; // the skin tones
-        q.hueWidth = 0.07;
+        q.hueCenter = 0.5; // the walls
+        q.hueWidth = 0.12;
         q.hueSoft = 0.05;
-        q.satLow = 0.25;
+        q.satLow = 0.3;
         q.satHigh = 1.0;
-        q.lumLow = 0.05;
-        q.lumHigh = 0.9;
-        g.node(n2)->params.setBase(gk::Saturation, 1.2);
-        g.node(n2)->params.setBase(gk::Hue, 2);
+        q.lumLow = 0.02;
+        q.lumHigh = 0.6;
+        g.node(n2)->params.setBase(gk::Saturation, 1.25);
         const quint64 n3 = gradeops::addSerialNode(g, n2);
         const quint64 w = gradeops::addWindow(g, n3, GradeWindowShape::Circle);
         QVERIFY(w);
@@ -758,16 +759,17 @@ private slots:
             if (win.id != w)
                 continue;
             win.invert = true; // a vignette: darken outside the circle
-            win.params.setBase(wk::CenterX, 0.42);
+            win.params.setBase(wk::CenterX, 0.46);
             win.params.setBase(wk::CenterY, 0.5);
             win.params.setBase(wk::Width, 0.75);
             win.params.setBase(wk::Height, 0.95);
             win.params.setBase(wk::SoftOut, 0.25);
         }
         g.node(n3)->params.setBase(gk::GainY, 0.75);
-        QVERIFY(project.setClipGrade(project.activeTimelineUid(), first, g, QStringLiteral("G")));
+        QVERIFY(project.setClipGrade(
+            project.activeTimelineUid(), ids.front(), g, QStringLiteral("Grade")));
         project.timeline()->setPlayhead(2 * fps);
-        project.setName(QStringLiteral("Studio Grade"));
+        project.setName(QStringLiteral("Conference Film"));
         saveAndCheck(project, QStringLiteral("readme-color.kkproj"));
     }
 
@@ -847,12 +849,20 @@ private:
     /// Imports @p names from KK_GUIDE_MEDIA; false if one is missing.
     static bool importAll(Project& project, std::initializer_list<const char*> names)
     {
+        QStringList list;
+        for (const char* name : names)
+            list << QString::fromLatin1(name);
+        return importAll(project, list);
+    }
+
+    static bool importAll(Project& project, const QStringList& names)
+    {
         const QString dir = mediaDir();
         if (dir.isEmpty())
             return false;
         QStringList paths;
-        for (const char* name : names) {
-            const QString path = QDir(dir).filePath(QLatin1String(name));
+        for (const QString& name : names) {
+            const QString path = QDir(dir).filePath(name);
             if (!QFileInfo::exists(path))
                 return false;
             paths << path;

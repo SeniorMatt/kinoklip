@@ -1,6 +1,6 @@
 # Test patterns, generators and ready-made looks
 
-This page lists what was added to the effects library for version 1.2: more **generators**
+This page lists test patterns and other **generators**
 (**Toolbox > Generators**), ready-made adjustment clips (**Toolbox > Effects**) and new effects
 for the picture. Everything is placed the usual way: drag it onto the timeline, or onto a clip
 for an effect, and change its settings in the **Inspector**.

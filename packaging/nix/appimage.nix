@@ -5,15 +5,15 @@
 
 let
   pname = "kinoklip-appimage";
-  version = "1.9.0";
+  version = "1.17.3";
   sources = {
     x86_64-linux = {
       name = "Kinoklip-x86_64.AppImage";
-      hash = "sha256-XEs/GCsiUhZkD6YQlNAOty+Dn4jes1kst6Mt8Xfu1bY=";
+      hash = "sha256-s6kCV4mtluxYgjz2HATpN7GXj7pSa0qmb745uMkCD3U=";
     };
     aarch64-linux = {
       name = "Kinoklip-aarch64.AppImage";
-      hash = "sha256-Lb1Qfc4wR32yhc9qHrUBl9typ2z4cB70KAOWzgyhhd4=";
+      hash = "sha256-nvKaAlupnyASQYgWh1WqCUQsC9w3tVc37KXBmXv77zg=";
     };
   };
   source = sources.${stdenv.hostPlatform.system}

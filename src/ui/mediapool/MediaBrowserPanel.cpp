@@ -652,6 +652,13 @@ void MediaBrowserPanel::navigateHistory(int direction)
     updateButton();
 }
 
+void MediaBrowserPanel::resizeEvent(QResizeEvent* event)
+{
+    PanelFrame::resizeEvent(event);
+    // In a narrow panel the size slider gives way, so the title row's buttons never overlap.
+    m_zoom->setVisible(width() >= 400);
+}
+
 bool MediaBrowserPanel::eventFilter(QObject* watched, QEvent* event)
 {
     // The mouse back / forward buttons over the browser step through the folders shown.

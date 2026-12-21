@@ -50,9 +50,11 @@
 #include "ui/common/ShortcutFallback.h"
 #include "ui/common/StandardActions.h"
 #include "ui/deliver/DeliverPage.h"
+#include "ui/deliver/QuickExport.h"
 #include "ui/dialogs/DialogActions.h"
 #include "ui/dialogs/PreferencesDialog.h"
 #include "ui/help/Guide.h"
+#include "app/SupportReminder.h"
 #include "ui/help/HelpController.h"
 #include "ui/mediapool/MediaPoolPanel.h"
 #include "ui/scopes/ScopesWindow.h"
@@ -230,6 +232,7 @@ MainWindow::MainWindow(AppContext& ctx, const MainWindowOptions& options, QWidge
             });
     }
     connectTimelineExportActions(ctx, this); // File > Export (EDL, OTIO, marker lists)
+    connectQuickExport(ctx, this, [this] { return deliverPage()->renderQueue(); }); // File > Export > Quick Export
     connectMediaMetadataActions(ctx, this); // File > Import / Export > Metadata (CSV)
     connectTimelineImportActions(ctx, this); // File > Import > Timeline (OTIO)
     // Panel sizes are stored shortly after a splitter drag, so a crash does not lose them.
@@ -1179,6 +1182,9 @@ void MainWindow::connectAppActions()
     // Help > Join the Community on Discord: the invite opens in the browser.
     connect(actions.action(QStringLiteral("help.community")), &QAction::triggered, this,
         [this] { guide::openUrl(QUrl(QLatin1String(appinfo::communityUrl)), this); });
+    // Help > Support Kinoklip on Ko-fi: the Ko-fi page opens in the browser.
+    connect(actions.action(QStringLiteral("help.support")), &QAction::triggered, this,
+        [this] { guide::openUrl(QUrl(QLatin1String(support::kofiUrl)), this); });
 
     // ---- Fonts installed while the program runs: watched folders and a look on activation ----
     {

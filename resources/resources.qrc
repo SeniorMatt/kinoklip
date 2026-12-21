@@ -149,6 +149,7 @@
         <file>icons/kinoklip/viewer_buffer_a.svg</file>
         <file>icons/kinoklip/viewer_layout.svg</file>
         <file>icons/kinoklip/viewer_more.svg</file>
+        <file>icons/kinoklip/onscreen_off.svg</file>
         <file>icons/add.svg</file>
         <file>icons/dissolve.svg</file>
         <file>icons/source_clip.svg</file>
@@ -307,6 +308,7 @@
         <file>icons/viewer_buffer_a.svg</file>
         <file>icons/viewer_layout.svg</file>
         <file>icons/viewer_more.svg</file>
+        <file>icons/onscreen_off.svg</file>
     </qresource>
     <!-- The Python module plugin scripts import (src/plugins/ScriptRunner.cpp writes it next to the
          script run). -->

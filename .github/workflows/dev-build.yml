@@ -243,12 +243,16 @@ jobs:
           (cd "$KK_DIST_DIR" && ./$KK_IMG-x86_64.AppImage --appimage-extract >/dev/null)
           python3 scripts/readme_screenshots.py --app "$KK_DIST_DIR/squashfs-root/AppRun" \
             --tests "$KK_BUILD_DIR" --work "$RUNNER_TEMP/readme" --resolve-look
+          mkdir -p docs/images/demo && cp "$RUNNER_TEMP"/readme/projects/readme-*.kkproj docs/images/demo/
 
       - uses: actions/upload-artifact@v4
         if: ${{ inputs.screenshots }}
         with:
           name: screenshots
-          path: docs/images/readme/*.png
+          path: |
+            docs/images/readme/*.png
+            docs/guide/images/**/*.png
+            docs/images/demo/*.kkproj
           if-no-files-found: warn
           retention-days: 7
 

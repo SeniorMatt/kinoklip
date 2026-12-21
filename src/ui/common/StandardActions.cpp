@@ -74,6 +74,7 @@ const ActionSpec kActions[] = {
     // pool selection); Resolve offers them in the media pool context menu.
     // File > Export: the timeline as an edit decision list, its markers as EDL / CSV.
     {"file", ">file.export",          QT_TRANSLATE_NOOP("kk::StandardActions", "E&xport")},
+    {"file.export", "file.quick_export", QT_TRANSLATE_NOOP("kk::StandardActions", "&Quick Export…"), "export"},
     {"file.export", "file.export_edl", QT_TRANSLATE_NOOP("kk::StandardActions", "Timeline as &EDL…")},
     {"file.export", "file.export_otio", QT_TRANSLATE_NOOP("kk::StandardActions", "Timeline as &OpenTimelineIO (.otio)…")},
     {"file.export", "file.export_markers_edl", QT_TRANSLATE_NOOP("kk::StandardActions", "Timeline &Markers to EDL…")},
@@ -586,6 +587,8 @@ const ActionSpec kActions[] = {
     {"help", "help.report_bug",       QT_TRANSLATE_NOOP("kk::StandardActions", "&Report a Bug or Inconsistency…")},
     // Opens the community Discord server's invite in the browser (appinfo::communityUrl).
     {"help", "help.community",        QT_TRANSLATE_NOOP("kk::StandardActions", "Join the &Community on Discord")},
+    // Opens the project's Ko-fi page in the browser (support::kofiUrl).
+    {"help", "help.support",          QT_TRANSLATE_NOOP("kk::StandardActions", "&Support Kinoklip on Ko-fi")},
     // Saves the session log as a text file for a bug report (src/app/LogExportDialog, spec 64).
     {"help", "help.export_log",       QT_TRANSLATE_NOOP("kk::StandardActions", "Export &Log File…")},
 };

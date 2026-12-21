@@ -52,14 +52,38 @@ FONT_FILES = ["/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
 FF = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-nostdin", "-y"]
 X264 = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "24", "-pix_fmt", "yuv420p"]
 AAC = ["-c:a", "aac", "-b:a", "128k"]
+PHOTOS = ROOT / "scripts" / "readme-media"
+# A sound track that looks like speech in a waveform (syllables and pauses); {} = seconds.
+SPEECH = ("aevalsrc='0.5*(sin(2*PI*130*t)+0.5*sin(2*PI*260*t)+0.25*sin(2*PI*390*t))"
+          "*(0.35+0.65*abs(sin(2*PI*2.7*t)))*(0.6+0.4*sin(2*PI*0.9*t))"
+          "*gt(sin(2*PI*0.23*t)+sin(2*PI*0.71*t)+0.9,0)':s=48000:d={},"
+          "aformat=channel_layouts=stereo")
 
 
 def make_media(media: Path) -> None:
     media.mkdir(parents=True, exist_ok=True)
-    stamp = media / ".complete-v4"
+    stamp = media / ".complete-v5"
     if stamp.exists():
         return
     size = "1920x1080"
+
+    def photo_clip(name, photo, seconds, zoom, xs, ys, band, sound=False, grade=""):
+        """A GUADEC 2017 photo (scripts/readme-media, credits in attribution.md) cropped to 16:9
+        and slowly zoomed or panned; @p sound adds a speech-like track."""
+        if (media / name).exists():
+            return
+        print("  media:", name)
+        n = seconds * 25 - 1
+        z = f"{zoom[0]}+({zoom[1]}-{zoom[0]})*on/{n}"
+        x = f"(iw-iw/zoom)*({xs[0]}+({xs[1]}-{xs[0]})*on/{n})"
+        y = f"(ih-ih/zoom)*({ys[0]}+({ys[1]}-{ys[0]})*on/{n})"
+        vf = (f"crop=iw:iw*9/16:0:(ih-iw*9/16)*{band},scale=3840:2160,"
+              f"zoompan=z='{z}':x='{x}':y='{y}':d=1:s=1920x1080:fps=25,{grade}format=yuv420p")
+        cmd = FF + ["-loop", "1", "-framerate", "25", "-i", str(PHOTOS / photo)]
+        if sound:
+            cmd += ["-f", "lavfi", "-i", SPEECH.format(seconds)] + AAC
+        cmd += ["-vf", vf] + X264 + ["-r", "25", "-t", str(seconds), str(media / name)]
+        subprocess.run(cmd, check=True)
 
     def video(name, vsrc, asrc=None, seconds=30):
         if (media / name).exists():
@@ -72,11 +96,8 @@ def make_media(media: Path) -> None:
         subprocess.run(cmd, check=True)
 
     grad = "gradients=s={}:rate=25:duration={}:speed={}:c0={}:c1={}:x0=0:y0=0:x1=1920:y1=1080"
-    # A sky over a green field: the background for the green screen article.
-    video("background.mp4",
-          grad.format(size, 12, 0.004, "0x3a7bd5", "0xf6d365")
-          + ",drawbox=x=0:y=760:w=1920:h=320:color=0x2e7d32:t=fill"
-          + ",drawbox=x=0:y=740:w=1920:h=24:color=0x388e3c:t=fill", None, 12)
+    # A bridge and sky (a GUADEC 2017 photo): the background for the green screen article.
+    photo_clip("background.mp4", "arch-bridge.jpg", 12, (1.0, 1.08), (0.5, 0.5), (0.3, 0.3), 0.6)
     # A presenter (head and shoulders) on a pure green screen, swaying slowly.
     head = "lt(hypot(X-960-60*sin(T),Y-400),140)"
     body = "lt(hypot((X-960-60*sin(T))/300,(Y-1080)/470),1)"
@@ -84,28 +105,18 @@ def make_media(media: Path) -> None:
            ":b='if({h},150,if({b},170,64))'").format(h=head, b=body)
     video("greenscreen.mp4", "color=c=0x00b140:s={}:r=25:d=10,format=rgb24,{},format=yuv420p"
           .format(size, geq), None, 10)
-    # The same presenter in front of a plain wall (picture-in-picture, vertical video, hiding
-    # a face, freeze frame, keyframes, the Compositing page).
-    # A face: two eyes and a mouth on the head (so a blur or mosaic over it shows).
-    cx = "(960+60*sin(T))"
-    face = ("(lt(hypot(X-{c}+45,Y-370),16)+lt(hypot(X-{c}-45,Y-370),16)"
-            "+lt(abs(Y-462),9)*lt(abs(X-{c}),52))").format(c=cx)
-    wall = ("geq=r='if({f},60,if({h},232,if({b},45,96+20*Y/1080)))'"
-            ":g='if({f},40,if({h},186,if({b},80,104+20*Y/1080)))'"
-            ":b='if({f},40,if({h},150,if({b},170,120+20*Y/1080)))'").format(h=head, b=body,
-                                                                          f=face)
-    video("presenter.mp4", "color=c=black:s={}:r=25:d=12,format=rgb24,{},format=yuv420p"
-          .format(size, wall), "sine=f=262:sample_rate=48000:d=12,volume=0.15,"
-          "aformat=channel_layouts=stereo", 12)
-    # The same shot too dark and too blue (the Color page articles correct it).
-    video("presenter-cold.mp4", "color=c=black:s={}:r=25:d=12,format=rgb24,{},"
-          "colorchannelmixer=rr=0.64:gg=0.70:bb=0.80,format=yuv420p".format(size, wall),
-          "sine=f=262:sample_rate=48000:d=12,volume=0.15,aformat=channel_layouts=stereo", 12)
+    # A person (picture-in-picture, vertical video, hiding a face, freeze frame, keyframes, the
+    # Compositing page) and the same shot too dark and too blue (the Color page articles fix it).
+    photo_clip("presenter.mp4", "info-desk.jpg", 12, (1.6, 1.65), (0.66, 0.66), (0.25, 0.25), 0.7,
+               sound=True)
+    photo_clip("presenter-cold.mp4", "info-desk.jpg", 12, (1.6, 1.65), (0.66, 0.66), (0.25, 0.25),
+               0.7, sound=True, grade="colorchannelmixer=rr=0.64:gg=0.70:bb=0.80,")
     write_lut(media / "luts" / "warm-look.cube")
     tone = "sine=f={}:sample_rate=48000:d=30,volume=0.15,aformat=channel_layouts=stereo"
-    video("interview.mp4", grad.format(size, 30, 0.01, "0x614385", "0x516395"), tone.format(220))
-    video("broll.mp4", grad.format(size, 30, 0.02, "0xff7e5f", "0xfeb47b"), tone.format(330))
-    video("texture.mp4", grad.format(size, 30, 0.015, "0x11998e", "0x38ef7d"), tone.format(440))
+    photo_clip("interview.mp4", "lecture-hall.jpg", 30, (1.0, 1.12), (0.4, 0.5), (0.5, 0.6), 0.8,
+               sound=True)
+    photo_clip("broll.mp4", "venue-exterior.jpg", 30, (1.12, 1.0), (0.3, 0.6), (0.4, 0.4), 0.6)
+    photo_clip("texture.mp4", "sticker-table.jpg", 30, (1.25, 1.25), (0.1, 0.9), (0.3, 0.5), 0.4)
     chord = ("aevalsrc='(0.12*sin(2*PI*220*t)+0.08*sin(2*PI*277.18*t)+0.08*sin(2*PI*329.63*t))"
              "*(0.7+0.3*sin(2*PI*0.5*t))':s=48000:d=40")
     if not (media / "music.wav").exists():
@@ -210,6 +221,7 @@ def run_shot(app: Path, target: str, project: Path, png: Path, geometry: Path,
 class Geometry:
     def __init__(self, path: Path):
         self.entries = json.loads(path.read_text())["entries"]
+        self.lenient = False
 
     def find(self, sel: dict) -> tuple:
         """Rectangle (x, y, w, h) of the entry matching every key of @p sel.
@@ -223,6 +235,9 @@ class Geometry:
                 if all(str(e.get(k)) == str(v) for k, v in keys.items())]
         nth = sel.get("nth", 0)
         if len(hits) <= nth:
+            if self.lenient:  # a mark only: warn and leave it out, the picture still gets made
+                print(f"guide_screenshots.py: WARNING: nothing matches {sel}", file=sys.stderr)
+                return None
             sys.exit(f"guide_screenshots.py: nothing matches {sel}")
         x, y, w, h = hits[nth]["rect"]
         part, frac = sel.get("part"), sel.get("frac", 0.25)
@@ -316,7 +331,12 @@ def annotate(raw: Path, geometry: Path, shot: dict, out: Path) -> None:
     for item in shot.get("marks", []):
         kind = item[0]
         if kind in ("box", "num"):
-            x, y, w, h = place(geo.find(item[1]))
+            geo.lenient = True
+            found = geo.find(item[1])
+            geo.lenient = False
+            if found is None:
+                continue
+            x, y, w, h = place(found)
             draw.rectangle((x, y, x + w, y + h), outline=RED, width=LINE)
             if kind == "num":
                 numbers.append((x, y, w, h, item[2], item[3] if len(item) > 3 else "tl"))

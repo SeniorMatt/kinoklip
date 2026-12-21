@@ -77,6 +77,8 @@ Menu fileMenu()
             A("file.import_metadata", "Metadata To Media Pool…"),
         }),
         M("Export", {
+            A("file.quick_export", "Quick Export…"),
+            S(),
             A("file.export_edl", "Timeline as EDL…"),
             A("file.export_otio", "Timeline as OpenTimelineIO…"),
             S(),
@@ -612,6 +614,7 @@ Menu helpMenu()
         S(),
         A("help.report_bug", "Report a Bug…"),
         A("help.community", "Discord Community"),
+        A("help.support", "Support on Ko-fi"),
         S(),
         A("help.export_log", "Export Log File…"),
     });
