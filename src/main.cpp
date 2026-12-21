@@ -425,7 +425,8 @@ int main(int argc, char** argv)
         QList<double> ratios;
         for (const QScreen* screen : QGuiApplication::screens())
             ratios.append(screen->devicePixelRatio());
-        kk::scrollcopy::apply(QGuiApplication::platformName(), ratios);
+        if (kk::scrollcopy::apply(QGuiApplication::platformName(), ratios))
+            kk::scrollcopy::installFlushFilter(&app);
     }
     chooseOpenGLApi(); // needs a platform: after QApplication, before any viewer or compositor
     kk::liveresize::adjustSwapInterval(); // needs the platform name: after QApplication
