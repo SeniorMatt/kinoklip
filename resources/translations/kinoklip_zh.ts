@@ -24883,6 +24883,10 @@ Import files with %1 or drop them here.</source>
 <context>
     <name>kk::MenuLayouts</name>
     <message>
+        <source>Support on Ko-fi</source>
+        <translation>在 Ko-fi 上支持</translation>
+    </message>
+    <message>
         <source>Quick Export…</source>
         <translation>快速导出…</translation>
     </message>

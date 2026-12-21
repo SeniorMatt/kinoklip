@@ -2125,6 +2125,7 @@ QCoreApplication::translate("kk::MenuLayouts", "Step Out");
 QCoreApplication::translate("kk::MenuLayouts", "Stills");
 QCoreApplication::translate("kk::MenuLayouts", "Stop");
 QCoreApplication::translate("kk::MenuLayouts", "Subtitles…");
+QCoreApplication::translate("kk::MenuLayouts", "Support on Ko-fi");
 QCoreApplication::translate("kk::MenuLayouts", "Swap Inputs");
 QCoreApplication::translate("kk::MenuLayouts", "Swap with Next");
 QCoreApplication::translate("kk::MenuLayouts", "Swap with Previous");

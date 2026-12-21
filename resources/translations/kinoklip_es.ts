@@ -24902,6 +24902,10 @@ Importar archivos con %1 o soltarlos aquí.</translation>
 <context>
     <name>kk::MenuLayouts</name>
     <message>
+        <source>Support on Ko-fi</source>
+        <translation>Apoyar en Ko-fi</translation>
+    </message>
+    <message>
         <source>Quick Export…</source>
         <translation>Exportación rápida…</translation>
     </message>
