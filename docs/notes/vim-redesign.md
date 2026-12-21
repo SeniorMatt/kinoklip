@@ -1,7 +1,7 @@
 # Vim mode, second design (owner, 2026-12-22)
 
 Owner: a full edit must be possible in Vim mode, it must be more intuitive, built on `hjkl`, and made
-for Neovim users, not for Resolve users. Plus a simple starter.
+for Neovim users, not for Resolve users. Plus a simple starter page on the website.
 
 When a Resolve habit and a Neovim habit disagree in Vim mode, Neovim wins. The normal keyboard
 profiles are not touched.
@@ -85,14 +85,10 @@ new default hides behind one, `:checkhealth` lists it.
 
 ## The starter
 
-`:Tutor` (also Help > Vim Tutor, and offered once when Vim mode is turned on), after Neovim's own:
-
-- Opens a practice project with generated clips in a temporary folder. The user's project is saved or
-  asked about first, exactly as when opening another project, and comes back when the tutor closes.
-- A narrow panel shows one short task at a time. It checks the timeline itself and moves on when the
-  task is really done, whichever keys were used. `u` and "Skip" always work.
-- Eight lessons, about ten minutes: move, delete and undo, operators with motions, trim in INSERT,
-  VISUAL, add media and a title, volume and fades, export.
+A page on the website, not something inside the app (owner, 2026-12-22): "Start with Vim keys", written
+for people who already use Neovim. One screen: how to turn it on, the model in one line, the ten keys
+for a first cut, trimming with `i` and `a`, then links to the cheat sheet and the full page. It replaces
+the long quick start.
 
 ## Done means
 
@@ -100,6 +96,5 @@ new default hides behind one, `:checkhealth` lists it.
    place four clips, split, trim all four ways, move across tracks, transition, title, fades, volume,
    speed, a keyframe, a grade value, export. The file it renders is checked.
 2. No action used in that test needs the mouse, a menu or PASS mode.
-3. Every tutor lesson is played through by a test.
-4. The guide's quick start teaches `i` and `a` for trimming in its first half.
-5. Works with a Cyrillic layout (keys by physical position, as today).
+3. The starter page and the cheat sheet match the key table.
+4. Works with a Cyrillic layout (keys by physical position, as today).
