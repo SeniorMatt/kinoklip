@@ -25,6 +25,7 @@
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QLabel>
+#include <QSignalBlocker>
 #include <QSlider>
 #include <QKeyEvent>
 #include <QLineEdit>
@@ -86,6 +87,36 @@ ValueField* makeField(QWidget* parent, double lo, double hi, double step, int de
     f->setDecimals(decimals);
     f->setFixedWidth(std::max(kFieldWidth, f->sizeHint().width())); // the widest value fits
     return f;
+}
+
+/// A slider for a value field over lo..hi in whole steps (Resolve shows one next to such values).
+/// The caller connects it; sliderValue() / setSliderValue() convert.
+QSlider* makeStepSlider(QWidget* parent, double lo, double hi, double step, const QString& name)
+{
+    auto* slider = new QSlider(Qt::Horizontal, parent);
+    slider->setObjectName(name);
+    slider->setRange(0, std::max(1, int(std::lround((hi - lo) / step))));
+    slider->setFocusPolicy(Qt::NoFocus);
+    slider->setProperty("kkLo", lo);
+    slider->setProperty("kkStep", step);
+    return slider;
+}
+
+double sliderValue(const QSlider* slider)
+{
+    return slider->property("kkLo").toDouble()
+        + slider->value() * slider->property("kkStep").toDouble();
+}
+
+void setSliderValue(QSlider* slider, double v)
+{
+    const int pos = std::clamp(
+        int(std::lround((v - slider->property("kkLo").toDouble()) / slider->property("kkStep").toDouble())),
+        slider->minimum(), slider->maximum());
+    if (pos != slider->value()) {
+        const QSignalBlocker block(slider);
+        slider->setValue(pos);
+    }
 }
 
 } // namespace
@@ -1651,8 +1682,26 @@ MotionEffectsPanel::MotionEffectsPanel(ColorSession* session, QWidget* parent)
         grid->addWidget(new QLabel(label, this), row, 0);
         ValueField* f = makeField(this, lo, hi, step, decimals);
         f->setObjectName(QStringLiteral("MotionEffects_") + name);
-        grid->addWidget(f, row++, 1);
+        grid->addWidget(f, row, 1);
         bind(f, name, label);
+        QSlider* slider = makeStepSlider(this, lo, hi, step, QStringLiteral("MotionEffectsSlider_") + name);
+        connect(slider, &QSlider::sliderPressed, this, [this, label] {
+            if (m_session)
+                m_session->beginGesture(label);
+        });
+        connect(slider, &QSlider::valueChanged, this, [this, name, label, f, slider](int) {
+            if (m_refreshing)
+                return;
+            const double v = sliderValue(slider);
+            f->setValue(v);
+            edit(label, [name, v](MotionEffects& m) { applyMotionField(m, name, v); });
+        });
+        connect(slider, &QSlider::sliderReleased, this, [this] {
+            if (m_session)
+                m_session->endGesture();
+        });
+        grid->addWidget(slider, row++, 2);
+        m_sliders.append({name, slider});
     };
     heading(tr("Temporal Noise Reduction"));
     fieldRow(tr("Frames"), QStringLiteral("frames"), 0, 2, 1, 0);
@@ -1726,6 +1775,9 @@ void MotionEffectsPanel::refresh()
     for (const auto& [name, f] : std::as_const(m_fields))
         if (!f->isScrubbing())
             f->setValue(motionFieldValue(m, name));
+    for (const auto& [name, sl] : std::as_const(m_sliders))
+        if (!sl->isSliderDown())
+            setSliderValue(sl, motionFieldValue(m, name));
     m_mode[0]->setCurrentIndex(m.temporalBetter ? 1 : 0);
     m_mode[1]->setCurrentIndex(m.spatialBetter ? 1 : 0);
     m_refreshing = false;
@@ -1787,6 +1839,25 @@ RgbMixerPanel::RgbMixerPanel(ColorSession* session, QWidget* parent)
             f->setObjectName(QStringLiteral("RgbMixer_") + *s.key);
             grid->addWidget(f, row, 1);
             bindField(f, *s.key);
+            const QString key = *s.key;
+            QSlider* slider = makeStepSlider(page, -2.0, 2.0, 0.01, QStringLiteral("RgbMixerSlider_") + key);
+            connect(slider, &QSlider::sliderPressed, this, [this, key] {
+                if (m_session)
+                    m_session->beginGesture(gradekeys::label(key));
+            });
+            connect(slider, &QSlider::valueChanged, this, [this, key, f, slider](int) {
+                if (m_refreshing)
+                    return;
+                const double v = sliderValue(slider);
+                f->setValue(v);
+                setValueOf(key, v);
+            });
+            connect(slider, &QSlider::sliderReleased, this, [this] {
+                if (m_session)
+                    m_session->endGesture();
+            });
+            grid->addWidget(slider, row, 2);
+            m_sliders.append({key, slider});
             ++row;
         }
         grid->setColumnStretch(2, 1);
@@ -1868,6 +1939,10 @@ void RgbMixerPanel::refresh()
     for (const auto& [key, f] : std::as_const(m_fields)) {
         if (!f->isScrubbing())
             f->setValue(n ? n->value(key, frame) : gradekeys::defaultValue(key));
+    }
+    for (const auto& [key, sl] : std::as_const(m_sliders)) {
+        if (!sl->isSliderDown())
+            setSliderValue(sl, n ? n->value(key, frame) : gradekeys::defaultValue(key));
     }
     const bool mono = n && n->value(gradekeys::MixerMono, frame) >= 0.5;
     m_mono->setChecked(mono);

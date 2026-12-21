@@ -25,6 +25,7 @@
 #include <QMouseEvent>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QSlider>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QTabWidget>
@@ -281,6 +282,34 @@ private slots:
         panel.findChild<KeyframeButton*>(QStringLiteral("keyframe:") + keys::ZoomX)->click();
         QVERIFY(f.clip(id)->transform.values.value(keys::ZoomX).hasKeyAt(5));
         QVERIFY(f.clip(id)->transform.values.value(keys::ZoomY).hasKeyAt(5));
+    }
+
+    /// Wide ranges (position, rotation) still get a slider over a soft range; the field takes
+    /// the whole range, and a value outside the soft range pins the slider.
+    void wideRangesGetSoftSliders()
+    {
+        PanelFixture f;
+        const quint64 id = f.addClip(kV1, 0, 50);
+        InspectorPanel panel(f.ctx);
+        panel.resize(420, 800);
+        panel.show();
+        f.selection.selectClip(id);
+        auto* pos = panel.findChild<QSlider*>(QStringLiteral("slider:") + keys::PosX);
+        auto* rot = panel.findChild<QSlider*>(QStringLiteral("slider:") + keys::Rotation);
+        auto* posField = panel.findChild<ValueField*>(QStringLiteral("value:") + keys::PosX);
+        auto* rotField = panel.findChild<ValueField*>(QStringLiteral("value:") + keys::Rotation);
+        QVERIFY(pos && rot && posField && rotField);
+        rot->setValue(rot->maximum());
+        QCOMPARE(f.clip(id)->transform.value(keys::Rotation, 0), 360.0);
+        QCOMPARE(rotField->value(), 360.0);
+        pos->setValue(pos->maximum());
+        const double x = f.clip(id)->transform.value(keys::PosX, 0);
+        QVERIFY(x > 0.0 && x <= 4000.0);
+        QCOMPARE(posField->value(), x);
+        // A typed value beyond the soft range pins the slider at its end.
+        Q_EMIT rotField->valueCommitted(720.0);
+        QCOMPARE(f.clip(id)->transform.value(keys::Rotation, 0), 720.0);
+        QCOMPARE(rot->value(), rot->maximum());
     }
 
     void scrubIsSingleUndoStep()

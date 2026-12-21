@@ -58,6 +58,11 @@ struct ParamDescriptor
     double max = 1.0;
     double def = 0.0; ///< default for Double/Int
     double step = 1.0; ///< spin box / slider step
+    /// Double/Int only: range of the Inspector slider when the field's range (min..max) is much
+    /// wider (Resolve's "soft" range). The field still takes the whole range; a value outside
+    /// pins the slider at its end. softMin >= softMax (the default) lets the Inspector choose.
+    double softMin = 0.0;
+    double softMax = 0.0;
     QString unit; ///< display suffix, e.g. "px", "%", "°", "dB"
     QStringList choices; ///< Choice: stored values
     QStringList choiceLabels; ///< Choice: translated labels, parallel to choices
