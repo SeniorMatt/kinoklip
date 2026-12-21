@@ -3,6 +3,7 @@
 // switched off on Wayland and with fractional scaling, and a scrolled tree and list look exactly
 // like a fresh repaint of the same state.
 #include "ui/common/ScrollCopyGuard.h"
+#include "ui/viewer/DeviceSnap.h"
 
 #include <QApplication>
 #include <QImage>
@@ -41,6 +42,35 @@ private slots:
         qputenv("KK_FAST_SCROLL", "0");
         QVERIFY(scrollcopy::shouldRepaintInsteadOfCopy(QStringLiteral("xcb"), {1.0}));
         qunsetenv("KK_FAST_SCROLL");
+    }
+
+    void deviceRectsStayOnWholePixelsAt75Percent()
+    {
+        // 75 %: picture 641 x 361 logical at (10, 7). Truncating gave 480 x 270 from a 480.75 x
+        // 270.75 quad at x 7 (7.5); rounded edges keep the quad within half a pixel everywhere.
+        const QRect d = devicesnap::toDevice(QRectF(10, 7, 641, 361), 0.75);
+        QCOMPARE(d, QRect(QPoint(8, 5), QSize(481, 271)));
+        QCOMPARE(devicesnap::framebufferSize(QSize(801, 603), 0.75), QSize(601, 452));
+        for (const double dpr : {0.75, 1.25, 1.5}) {
+            const QRect r = devicesnap::toDevice(QRectF(3.0, 5.0, 100.0, 60.0), dpr);
+            QVERIFY(std::abs(r.width() - 100.0 * dpr) <= 1.0);
+            QVERIFY(std::abs(r.height() - 60.0 * dpr) <= 1.0);
+        }
+    }
+
+    void scrolledAreasInvalidateTheirViewportInTheWindow()
+    {
+        QTreeWidget tree;
+        for (int i = 0; i < 100; ++i)
+            new QTreeWidgetItem(&tree, {QStringLiteral("Row %1").arg(i)});
+        tree.resize(200, 200);
+        scrollcopy::installFlushFilter(qApp);
+        tree.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&tree));
+        QVERIFY(tree.property("kkScrollFlush").toBool());
+        const QRect rect = scrollcopy::ScrollFlushFilter::flushRect(&tree);
+        QVERIFY(rect.contains(QRect(tree.viewport()->mapTo(&tree, QPoint(0, 0)), tree.viewport()->size())));
+        QVERIFY(rect.width() > tree.viewport()->width());
     }
 
     void aScrolledTreeEqualsAFreshRepaint()
