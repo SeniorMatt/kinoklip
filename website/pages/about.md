@@ -10,7 +10,7 @@ Kinoklip has no telemetry, no automatic crash reports and no update checks. A bu
 
 ## Support the project
 
-You can help by [reporting bugs](../report-a-bug/), correcting the guide (every article has an edit link), [contributing code](https://github.com/SeniorMatt/kinoklip/blob/main/docs/contributing.md), or [donating on Ko-fi](https://ko-fi.com/seniormatthew).
+You can help by [reporting bugs](report-a-bug.md), correcting the guide (every article has an edit link), [contributing code](https://github.com/SeniorMatt/kinoklip/blob/main/docs/contributing.md), or [donating on Ko-fi](https://ko-fi.com/seniormatthew).
 
 ## Picture credits
 
