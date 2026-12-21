@@ -9,7 +9,7 @@ afterwards.
 1. Save your project (**Ctrl+S**).
 2. Click **Deliver** at the bottom of the window (1), or press **Shift+8**.
 
-   ![The Deliver page with the YouTube 1080p preset](images/export-for-youtube/1-deliver-page.png)
+   ![The Deliver page: the page button, and the file name and location](images/export-for-youtube/1-deliver-page.png)
 
 3. In **Render Settings** at the top left, open the **Preset** list and choose **YouTube
    1080p**. It sets everything YouTube needs: an MP4 file with H.264 video at 1920 x 1080 and AAC
