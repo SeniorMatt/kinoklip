@@ -288,22 +288,62 @@ int64_t VimTimelineHost::editMove(int64_t frames)
     const quint64 id = m_edit.clipId;
     const int kind = m_edit.kind;
     const bool tail = m_edit.tail;
+    // Linked clips cut on the same frame go along, and a ripple takes the sync-locked tracks
+    // with it: the same operations as the trim commands (spec 8.12, 8.18).
+    const bool linked = m_controller->linkedSelection();
+    const auto sameEdge = [&](const TimelineData& d, quint64 primary, bool head) {
+        QVector<quint64> ids {primary};
+        const ClipData* p = ops::clipById(d, primary);
+        if (!p || !linked)
+            return ids;
+        const int64_t edge = head ? p->start : p->end();
+        for (const quint64 other : ops::linkedClips(d, primary)) {
+            const ClipData* o = ops::clipById(d, other);
+            if (other != primary && o && (head ? o->start : o->end()) == edge)
+                ids.append(other);
+        }
+        return ids;
+    };
     timelineedit::runEdit(m_ctx.project, QObject::tr("Vim edit"), [&](TimelineData& d) {
         const ClipData* c = ops::clipById(d, id);
         if (!c)
             return false;
         if (kind == 0) {
-            applied = tail ? ops::trimTail(d, id, frames, true) : ops::trimHead(d, id, frames, true);
+            applied = ops::rippleTrimSynced(d, sameEdge(d, id, !tail), !tail, frames);
         } else if (kind == 1) {
             const TrackData* t = d.track(trackAt(m_edit.track));
             const ClipData* other = t ? neighbourAt(*t, tail ? c->end() : c->start, tail) : nullptr;
-            if (other)
-                applied = tail ? ops::rollEdit(d, id, other->id, frames)
-                               : ops::rollEdit(d, other->id, id, frames);
-        } else if (kind == 2) {
-            applied = -ops::slipClip(d, id, -frames);
+            if (other) {
+                const quint64 left = tail ? id : other->id;
+                const quint64 right = tail ? other->id : id;
+                applied = ops::rollEdit(d, left, right, frames);
+                if (applied != 0 && linked) {
+                    // Linked pairs cut at the same frame roll along.
+                    for (const quint64 l : ops::linkedClips(d, left)) {
+                        for (const quint64 r : ops::linkedClips(d, right)) {
+                            const ClipData* lc = ops::clipById(d, l);
+                            const ClipData* rc = ops::clipById(d, r);
+                            if (l != left && r != right && lc && rc && lc->end() == rc->start)
+                                ops::rollEdit(d, l, r, applied);
+                        }
+                    }
+                }
+            }
         } else {
-            applied = ops::slideClip(d, id, frames);
+            QVector<quint64> ids {id};
+            if (linked)
+                for (const quint64 other : ops::linkedClips(d, id))
+                    if (other != id)
+                        ids.append(other);
+            for (int i = 0; i < ids.size(); ++i) {
+                const int64_t want = i == 0 ? frames : applied;
+                if (want == 0)
+                    break;
+                const int64_t got = kind == 2 ? -ops::slipClip(d, ids[i], -want)
+                                              : ops::slideClip(d, ids[i], want);
+                if (i == 0)
+                    applied = got;
+            }
         }
         return applied != 0;
     });
@@ -312,9 +352,9 @@ int64_t VimTimelineHost::editMove(int64_t frames)
     m_edit.applied += applied;
     m_edit.recKind = kind;
     m_edit.recFrames = m_edit.applied;
-    if (kind == 0 && !tail) {
-        m_edit.position += applied; // a ripple keeps the head in place: follow the cut
-    } else if (kind != 2) {
+    // The position is the real edit point: a ripple keeps a head where it was, a roll or slide
+    // moves it; a slip leaves it.
+    if (kind != 2) {
         if (const ClipData* c = ops::clipById(data(), id))
             m_edit.position = tail ? c->end() : c->start;
     }
@@ -328,6 +368,8 @@ bool VimTimelineHost::editJump(VimEditJump jump)
     if (!m_edit.active)
         return false;
     if (jump == VimEditJump::NextPoint || jump == VimEditJump::PrevPoint) {
+        if (m_edit.kind == 2)
+            return false; // a slip does not move the edit point: there is nothing to jump to
         const bool forward = jump == VimEditJump::NextPoint;
         std::vector<int64_t> points;
         for (const TrackType type : {TrackType::Video, TrackType::Audio}) {
@@ -393,8 +435,8 @@ void VimTimelineHost::editCycle(bool forward)
 
 void VimTimelineHost::editReturn()
 {
-    if (m_edit.active)
-        editMove(m_edit.startPlayhead - m_edit.position);
+    if (m_edit.active && m_edit.applied != 0)
+        editMove(-m_edit.applied); // back to where this edit started
 }
 
 void VimTimelineHost::editPlay()
@@ -437,6 +479,34 @@ bool VimTimelineHost::editReplay(const VimEditRecord& record)
     const int64_t applied = editMove(record.frames);
     editEnd();
     return applied != 0;
+}
+
+bool VimTimelineHost::placeInGap(const QString& mediaId, int64_t mediaDurationUs)
+{
+    const TrackData* t = data().track(trackAt(cursorTrack()));
+    if (!t || t->locked)
+        return false;
+    // The gap around the playhead on the cursor track (empty after `c`): the media goes in
+    // from its start and is cut at the gap's end, so it never overwrites the clips after it.
+    const int64_t at = playhead();
+    int64_t start = 0;
+    int64_t limit = -1;
+    for (const ClipData& c : t->clips) {
+        if (c.end() <= at)
+            start = std::max(start, c.end());
+        else if (c.start > at && (limit < 0 || c.start < limit))
+            limit = c.start;
+        else if (c.start <= at)
+            return false; // not a gap
+    }
+    const double fps = data().fps.toDouble() > 0 ? data().fps.toDouble() : 25.0;
+    int64_t outUs = mediaDurationUs > 0 ? mediaDurationUs : int64_t(5 * 1000000);
+    if (limit >= 0)
+        outUs = std::min(outUs, int64_t(double(limit - start) / fps * 1e6));
+    if (outUs <= 0)
+        return false;
+    setPlayhead(start);
+    return !m_controller->insertSource(mediaId, 0, outUs, SourceEditMode::Overwrite).isEmpty();
 }
 
 bool VimTimelineHost::openTrack(bool below)

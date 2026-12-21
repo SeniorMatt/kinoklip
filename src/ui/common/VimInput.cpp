@@ -277,9 +277,9 @@ bool VimMachine::wouldConsume(const vimkeys::KeyInfo& key) const
         return m_mode == Mode::Visual || m_mode == Mode::Insert || m_mode == Mode::Pass
             || !m_pending.isEmpty();
     if (m_mode == Mode::Insert) {
-        return vimkeys::isCharToken(token) || token == QLatin1String("<Space>")
-            || token == QLatin1String("<Tab>") || token == QLatin1String("<S-Tab>")
-            || token == QLatin1String("<CR>");
+        // Every key belongs to the open edit (undo group): a shortcut such as Ctrl+Z or Delete
+        // must not run inside it. Esc ends the session.
+        return true;
     }
     if (m_mode == Mode::Pass)
         return token == QLatin1String("<C-\\>");

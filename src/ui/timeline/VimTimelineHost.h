@@ -56,6 +56,9 @@ public:
     VimEditRecord editEnd() override;
     bool editReplay(const VimEditRecord& record) override;
     bool openTrack(bool below) override;
+    /// Puts media @p mediaId (length @p mediaDurationUs, 0 = a still) into the gap at the
+    /// playhead on the cursor track, cut at the gap's end; false if there is no gap.
+    bool placeInGap(const QString& mediaId, int64_t mediaDurationUs);
     void beginUndoGroup() override;
     void endUndoGroup() override;
     bool operate(const VimOperation& operation) override;

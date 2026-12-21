@@ -165,6 +165,70 @@ private slots:
 
 
 
+    void aRippleTrimsTheLinkedAudioToo()
+    {
+        Rig r;
+        r.host.setCursorTrack(r.host.indexOf(Rig::kV1));
+        r.at(50);
+        r.type(QStringLiteral("a5l"));
+        r.key(Qt::Key_Escape);
+        QCOMPARE(r.layout(Rig::kV1), QStringLiteral("0:40 40:45 85:40"));
+        QCOMPARE(r.layout(Rig::kA1), QStringLiteral("0:40 40:45 85:40")); // partner and what follows
+    }
+
+    void aHeadRippleTrimsTheLinkedAudioToo()
+    {
+        Rig r;
+        r.host.setCursorTrack(r.host.indexOf(Rig::kV1));
+        r.at(50);
+        r.type(QStringLiteral("i3l"));
+        r.key(Qt::Key_Escape);
+        QCOMPARE(r.layout(Rig::kA1), QStringLiteral("0:40 40:37 77:40"));
+    }
+
+    void theEditPointStaysTheRealCutAfterAHeadRipple()
+    {
+        Rig r;
+        r.host.setCursorTrack(r.host.indexOf(Rig::kV1));
+        r.at(50);
+        r.type(QStringLiteral("i3l"));
+        QCOMPARE(r.f.project.timeline()->playhead(), int64_t(40)); // the cut did not move
+        r.type(QStringLiteral("2l"));
+        QCOMPARE(r.layout(Rig::kV1), QStringLiteral("0:40 40:35 75:40"));
+        r.key(Qt::Key_Escape);
+    }
+
+    void enterGoesBackToWhereTheEditStarted()
+    {
+        Rig r;
+        r.host.setCursorTrack(r.host.indexOf(Rig::kV1));
+        r.at(50);
+        r.type(QStringLiteral("a7l"));
+        r.key(Qt::Key_Return);
+        QCOMPARE(r.layout(Rig::kV1), QStringLiteral("0:40 40:40 80:40"));
+        r.key(Qt::Key_Escape);
+    }
+
+    void insertKeepsEveryKeyFromTheShortcuts()
+    {
+        Rig r;
+        r.host.setCursorTrack(r.host.indexOf(Rig::kV1));
+        r.at(50);
+        r.type(QStringLiteral("a"));
+        QVERIFY(r.m.wouldConsume(Qt::Key_Z, Qt::ControlModifier, QStringLiteral("z")));
+        QVERIFY(r.m.wouldConsume(Qt::Key_Delete, {}, {}));
+        r.key(Qt::Key_Escape);
+    }
+
+    void placeInGapNeedsAGap()
+    {
+        Rig r;
+        r.host.setCursorTrack(r.host.indexOf(Rig::kV1));
+        r.at(50); // inside a clip
+        QVERIFY(!r.host.placeInGap(QStringLiteral("none"), 1000000));
+        QCOMPARE(r.layout(Rig::kV1), QStringLiteral("0:40 40:40 80:40"));
+    }
+
     void capitalIAndATakeTheEndsOfTheTrack()
     {
         Rig r;
