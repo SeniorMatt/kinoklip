@@ -4,6 +4,7 @@
 #pragma once
 
 #include "core/Animation.h"
+#include "core/Easing.h"
 #include "core/SelectionModel.h"
 #include "core/TimelineData.h"
 
@@ -130,6 +131,15 @@ int stepKeys(TimelineData& data, const QVector<KeyframeRef>& refs, bool stepIn);
 /// Mirrors the keys @p refs of each parameter in time inside their own range (Reverse). Returns
 /// the refs at their new frames.
 QVector<KeyframeRef> reverseKeys(TimelineData& data, const QVector<KeyframeRef>& refs);
+/// Applies easing @p preset to the segments of @p refs (spec 15.26): per parameter, with two or
+/// more refs the segments between neighbouring refs, with one ref the segment leaving it. Baked
+/// presets add keys inside the segments. Mask shape keys are skipped. Returns @p refs plus the
+/// refs of the added keys.
+QVector<KeyframeRef> applyEasing(
+    TimelineData& data, const QVector<KeyframeRef>& refs, const easing::Preset& preset);
+/// The easing of the segment leaving key @p ref as a user preset (see easing::fromSegment()).
+[[nodiscard]] std::optional<easing::Preset> segmentEasing(
+    const TimelineData& data, const KeyframeRef& ref);
 /// Scales the time of the keys @p refs around clip-local frame @p pivot by @p factor (> 0).
 /// Returns the refs at their new frames.
 QVector<KeyframeRef> stretchKeys(
@@ -145,6 +155,17 @@ enum class HandleSide {
     In,
     Out
 };
+/// True if key @p index of @p value has an editable handle on the side @p out: a segment exists
+/// there (no hold / Step In) and the handle is not Linear (what the curve editor draws).
+[[nodiscard]] bool handleShown(const AnimatedValue& value, qsizetype index, bool out);
+/// Moves the @p side handle tips of the keys @p refs together (curve editor, several selected
+/// handles dragged at once): each tip moves by @p deltaFrames in time and by @p deltaValues[i] in
+/// value (one entry per ref, in the value units of its own parameter; the missing ones count as
+/// 0), starting from the handles as they are in @p origin (callers restore the drag origin
+/// first, like every curve drag). Keys without a shown handle on that side are skipped.
+/// @p keepSmooth as in setHandle(). Returns the number of handles moved.
+int moveHandles(TimelineData& data, const TimelineData& origin, const QVector<KeyframeRef>& refs,
+    HandleSide side, double deltaFrames, const QVector<double>& deltaValues, bool keepSmooth);
 /// Sets handle @p side of the key @p ref to the Free geometry (@p dtFrames > 0, @p dv). When
 /// @p keepSmooth is set and the key's other handle is not Linear, that handle is made Free too
 /// and turned to stay collinear (keeping its length), so the curve stays smooth through the

@@ -288,6 +288,32 @@ bool easeTargets(AppContext& ctx, Interp interp)
     return n > 0;
 }
 
+bool applyEasingPreset(AppContext& ctx, const easing::Preset& preset)
+{
+    const QVector<KeyframeRef> refs = easingTargets(ctx);
+    if (refs.isEmpty())
+        return false;
+    const bool wasSelected = !ctx.selection->keyframes().isEmpty();
+    ctx.project->beginEdit(
+        QCoreApplication::translate("kk::KeyframeCommands", "Apply Keyframe Easing"));
+    const QVector<KeyframeRef> after
+        = ko::applyEasing(ctx.project->timeline()->mutableData(), refs, preset);
+    ctx.project->endEdit();
+    if (wasSelected && after.size() != refs.size())
+        ctx.selection->setKeyframes(after);
+    return true;
+}
+
+std::optional<easing::Preset> captureEasing(AppContext& ctx)
+{
+    const TimelineData& data = ctx.project->timeline()->data();
+    for (const KeyframeRef& r : easingTargets(ctx)) {
+        if (auto p = ko::segmentEasing(data, r))
+            return p;
+    }
+    return std::nullopt;
+}
+
 void bindEasingActions(AppContext& ctx)
 {
     if (!ctx.actions)

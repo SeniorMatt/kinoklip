@@ -580,6 +580,21 @@ QVector<KeyframeRef> keysInRange(
                 refs.append({clip.id, path, k.frame});
         }
     });
+    // Compositing node parameters ("node/<id>/<key>"): the dope sheet of the Compositing page
+    // box-selects them too (they are not part of forEachValue, so clip-wide commands stay).
+    if (clip.composition) {
+        for (const CompNode& node : clip.composition->nodes) {
+            for (auto it = node.params.values.cbegin(); it != node.params.values.cend(); ++it) {
+                const QString path = nodePath(node.id, it.key());
+                if (!paths.isEmpty() && !paths.contains(path))
+                    continue;
+                for (const Keyframe& k : it->keys) {
+                    if (k.frame >= fromFrame && k.frame <= toFrame)
+                        refs.append({clip.id, path, k.frame});
+                }
+            }
+        }
+    }
     return refs;
 }
 
@@ -834,6 +849,38 @@ bool setHandle(TimelineData& data, const KeyframeRef& ref, HandleSide side, doub
     return true;
 }
 
+bool handleShown(const AnimatedValue& v, qsizetype i, bool out)
+{
+    if (i < 0 || i >= v.keys.size())
+        return false;
+    if (out && (i + 1 >= v.keys.size() || v.keys[i].hold || v.keys[i + 1].stepIn))
+        return false;
+    if (!out && (i == 0 || v.keys[i - 1].hold || v.keys[i].stepIn))
+        return false;
+    return (out ? v.keys[i].out.mode : v.keys[i].in.mode) != KeyHandle::Mode::Linear;
+}
+
+int moveHandles(TimelineData& data, const TimelineData& origin, const QVector<KeyframeRef>& refs,
+    HandleSide side, double deltaFrames, const QVector<double>& deltaValues, bool keepSmooth)
+{
+    const bool out = side == HandleSide::Out;
+    const double sign = out ? 1.0 : -1.0; // the in handle's dt / dv count towards the key
+    int n = 0;
+    for (qsizetype r = 0; r < refs.size(); ++r) {
+        const ClipData* clip = editops::clipById(origin, refs[r].clipId);
+        const AnimatedValue* value = clip ? findValue(*clip, refs[r].paramPath) : nullptr;
+        const qsizetype idx = value ? value->indexOf(refs[r].frame) : -1;
+        if (idx < 0 || !handleShown(*value, idx, out) || isShapePath(refs[r].paramPath))
+            continue;
+        const auto h = out ? value->outHandle(idx) : value->inHandle(idx);
+        const double dv = r < deltaValues.size() ? deltaValues[r] : 0.0;
+        if (setHandle(data, refs[r], side, h.first + sign * deltaFrames, h.second + sign * dv,
+                keepSmooth))
+            ++n;
+    }
+    return n;
+}
+
 KeyClipboard copyKeys(const TimelineData& data, const QVector<KeyframeRef>& refs)
 {
     KeyClipboard board;
@@ -898,6 +945,56 @@ QVector<KeyframeRef> pasteKeys(
         out.append({clipId, e.path, k.frame});
     }
     return out;
+}
+
+QVector<KeyframeRef> applyEasing(
+    TimelineData& data, const QVector<KeyframeRef>& refs, const easing::Preset& preset)
+{
+    QVector<KeyframeRef> out = refs;
+    for (const auto& [id, framesIn] : groupByParam(refs)) {
+        ClipData* clip = editops::clipById(data, id.first);
+        AnimatedValue* value = clip ? findValue(*clip, id.second) : nullptr;
+        if (!value || isShapePath(id.second))
+            continue;
+        QVector<int64_t> frames = framesIn;
+        std::sort(frames.begin(), frames.end());
+        frames.erase(std::unique(frames.begin(), frames.end()), frames.end());
+        // The segments, as (start frame, end frame) pairs, before any key is inserted.
+        QVector<std::pair<int64_t, int64_t>> segments;
+        if (frames.size() >= 2) {
+            for (qsizetype i = 0; i + 1 < frames.size(); ++i)
+                segments.append({frames[i], frames[i + 1]});
+        } else if (const qsizetype idx = value->indexOf(frames.first());
+                   idx >= 0 && idx + 1 < value->keys.size()) {
+            segments.append({frames.first(), value->keys[idx + 1].frame});
+        }
+        for (const auto& [from, to] : segments) {
+            // Selected keys need not be neighbours: ease every segment in between.
+            QVector<int64_t> starts;
+            for (const Keyframe& k : std::as_const(value->keys)) {
+                if (k.frame >= from && k.frame < to)
+                    starts.append(k.frame);
+            }
+            for (int64_t start : starts) {
+                const qsizetype idx = value->indexOf(start);
+                QVector<int64_t> added;
+                if (idx >= 0 && easing::applyToSegment(*value, idx, preset, &added)) {
+                    for (int64_t f : added)
+                        out.append({id.first, id.second, f});
+                }
+            }
+        }
+    }
+    return out;
+}
+
+std::optional<easing::Preset> segmentEasing(const TimelineData& data, const KeyframeRef& ref)
+{
+    const ClipData* clip = editops::clipById(data, ref.clipId);
+    const AnimatedValue* value = clip ? findValue(*clip, ref.paramPath) : nullptr;
+    if (!value || isShapePath(ref.paramPath))
+        return std::nullopt;
+    return easing::fromSegment(*value, value->indexOf(ref.frame));
 }
 
 } // namespace kk::keyframeops

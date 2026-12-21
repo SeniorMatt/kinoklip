@@ -17,6 +17,7 @@
 #include "ui/comp/CompSession.h"
 #include "ui/keyframes/CurveView.h"
 #include "ui/keyframes/DopeSheetView.h"
+#include "ui/keyframes/EasingLibrary.h"
 #include "ui/keyframes/KeyframeCommands.h"
 #include "ui/keyframes/KeyframeParamTree.h"
 #include "ui/keyframes/KeyframeRuler.h"
@@ -29,11 +30,13 @@
 #include <QHBoxLayout>
 #include <QInputDialog>
 #include <QLabel>
+#include <QLineEdit>
 #include <QMenu>
 #include <QMouseEvent>
 #include <QScrollBar>
 #include <QSettings>
 #include <QShortcut>
+#include <QWidgetAction>
 #include <QSplitter>
 #include <QStackedWidget>
 #include <QTimer>
@@ -314,6 +317,39 @@ QWidget* KeyframesPanel::buildToolRow()
     }
     connect(button(QStringLiteral("interp_flatten"), {}, tr("Flatten Handles"), false),
         &QToolButton::clicked, this, [this] { kc::flattenSelected(m_ctx); });
+    // Easing library (spec 15.26): thumbnails of curve shapes for the selected segments.
+    m_easingButton = button({}, tr("Easing"),
+        tr("Easing library: apply a curve shape to the selected keyframes, or save your own"),
+        false);
+    m_easingButton->setAccessibleName(tr("Easing library"));
+    m_easingButton->setPopupMode(QToolButton::InstantPopup);
+    auto* easingMenu = new QMenu(m_easingButton);
+    easingMenu->setObjectName(QStringLiteral("KeyframesEasingMenu"));
+    auto* easingLibrary = new EasingLibrary(easingMenu);
+    auto* easingHost = new QWidgetAction(easingMenu);
+    easingHost->setDefaultWidget(easingLibrary);
+    easingMenu->addAction(easingHost);
+    m_easingButton->setMenu(easingMenu);
+    connect(easingMenu, &QMenu::aboutToShow, this, [this, easingLibrary] {
+        easingLibrary->reload();
+        easingLibrary->setCanSave(kc::captureEasing(m_ctx).has_value());
+    });
+    connect(easingLibrary, &EasingLibrary::presetChosen, this,
+        [this, easingMenu](const easing::Preset& preset) {
+            easingMenu->hide();
+            kc::applyEasingPreset(m_ctx, preset);
+        });
+    connect(easingLibrary, &EasingLibrary::saveRequested, this, [this, easingMenu] {
+        const auto shape = kc::captureEasing(m_ctx);
+        easingMenu->hide();
+        if (!shape)
+            return;
+        bool ok = false;
+        const QString name = QInputDialog::getText(this, tr("Save Easing Preset"),
+            tr("Name of the new preset:"), QLineEdit::Normal, tr("My Easing"), &ok);
+        if (ok && !name.trimmed().isEmpty())
+            EasingLibrary::addUserPreset(name, *shape);
+    });
     // Spline tools (Fusion's Spline editor): Step In, Reverse, Time Stretch and the loop modes.
     m_stepInButton = button({}, tr("Step In"),
         tr("Step In (I): the value jumps right after the previous key. Step Out is the "
