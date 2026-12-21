@@ -4,6 +4,7 @@
 // frame, track targeting by number, marker deletion, clip duration and speed.
 #include "core/EditBehaviour.h"
 #include "core/Project.h"
+#include "core/RetimeOps.h"
 #include "core/SelectionModel.h"
 #include "core/Timeline.h"
 #include "ui/common/AppContext.h"
@@ -514,6 +515,57 @@ void TimelineController::deleteMarkerAtPlayhead()
         const auto before = data.markers.size();
         data.markers.removeIf([f](const Marker& m) { return m.frame == f; });
         return data.markers.size() != before;
+    });
+}
+
+void TimelineController::deleteAllMarkers()
+{
+    runEdit(project(), tr("Delete All Markers"), [](TimelineData& data) {
+        if (data.markers.isEmpty())
+            return false;
+        data.markers.clear();
+        return true;
+    });
+}
+
+void TimelineController::slipSlideSelection(int64_t frames, bool slide)
+{
+    const QVector<quint64> ids = effectiveSelection();
+    if (ids.isEmpty() || frames == 0)
+        return;
+    runEdit(project(), slide ? tr("Slide Clip") : tr("Slip Clip"),
+        [&](TimelineData& data) { return applyBodyTrim(data, ids, frames, slide) != 0; });
+}
+
+void TimelineController::setAllTracksLocked(bool locked)
+{
+    runEdit(project(), locked ? tr("Lock All Tracks") : tr("Unlock All Tracks"),
+        [locked](TimelineData& data) {
+            bool any = false;
+            for (const TrackType type : {TrackType::Video, TrackType::Audio, TrackType::Subtitle}) {
+                for (TrackData& t : data.tracks(type)) {
+                    if (t.locked != locked) {
+                        t.locked = locked;
+                        any = true;
+                    }
+                }
+            }
+            return any;
+        });
+}
+
+bool TimelineController::resetSelectionSpeed()
+{
+    const QVector<quint64> ids = effectiveSelection();
+    if (ids.isEmpty())
+        return false;
+    return runEdit(project(), tr("Reset Clip Speed"), [&](TimelineData& data) {
+        bool any = false;
+        for (quint64 id : ids) {
+            if (ops::clipById(data, id))
+                any |= retimeops::resetClip(data, id);
+        }
+        return any;
     });
 }
 

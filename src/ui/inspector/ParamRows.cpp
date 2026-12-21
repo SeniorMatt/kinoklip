@@ -48,13 +48,14 @@
 
 #include <algorithm>
 #include <cmath>
+#include <utility>
 
 namespace kk {
 
 namespace {
 
 constexpr int kSliderSteps = 1000; ///< slider resolution across the parameter range
-/// Ranges wider than this get no slider (position, anchor, crop: a slider would be useless).
+/// Ranges wider than this get a "soft" slider range (sliderRange()): a slider over the whole range would be useless.
 constexpr double kMaxSliderRange = 1000.0;
 constexpr int kTextEditIdleMs = 800; ///< typing pause that closes a title-text undo step
 constexpr int kTextEditLines = 3;
@@ -62,6 +63,40 @@ constexpr int kCodeEditLines = 14; ///< a program text (ParamDescriptor::multili
 constexpr int kSwatchWidth = 44;
 constexpr int kSwatchHeight = 16;
 constexpr int kToolButtonSize = 18;
+
+/// Range of the slider of a number parameter (ParamDescriptor::softMin/softMax; wide ranges get
+/// a "soft" one as in Resolve: degrees +-360, seeds 0..1000, sizes 0..4000, positions around
+/// the default). Always inside min..max.
+std::pair<double, double> sliderRange(const ParamDescriptor& d)
+{
+    double lo = d.min;
+    double hi = d.max;
+    if (d.softMax > d.softMin) {
+        lo = d.softMin;
+        hi = d.softMax;
+    } else if (hi - lo > kMaxSliderRange) {
+        if (d.unit == QStringLiteral("\u00b0")) {
+            lo = -360.0;
+            hi = 360.0;
+        } else if (d.key.contains(QLatin1String("seed"), Qt::CaseInsensitive)) {
+            lo = 0.0;
+            hi = 1000.0;
+        } else if (d.min >= 0.0) {
+            lo = 0.0;
+            hi = std::max(4000.0, d.def * 2.0);
+        } else {
+            lo = d.def - 2000.0;
+            hi = d.def + 2000.0;
+        }
+    }
+    lo = std::max(lo, d.min);
+    hi = std::min(hi, d.max);
+    if (hi <= lo) {
+        lo = d.min;
+        hi = d.max;
+    }
+    return {lo, hi};
+}
 
 /// Decimals to show for a step size (1 → 0, 0.1 → 1, 0.01 → 2).
 int decimalsForStep(const ParamDescriptor& desc)
@@ -171,8 +206,12 @@ public:
         connect(
             m_field, &ValueField::valueCommitted, this, [this](double v) { applyScalarOnce(v); });
 
-        if (desc.max - desc.min <= kMaxSliderRange) {
+        if (desc.max > desc.min) {
+            const auto [softLo, softHi] = sliderRange(desc);
+            m_softMin = softLo;
+            m_softMax = softHi;
             m_slider = new QSlider(Qt::Horizontal, parentWidget);
+            m_slider->setObjectName(QStringLiteral("slider:") + desc.key); // stable handle for tests
             m_slider->setRange(0, kSliderSteps);
             m_slider->setFocusPolicy(Qt::NoFocus);
             grid->addWidget(m_slider, gridRow, paramgrid::kSlider);
@@ -271,13 +310,15 @@ private:
     [[nodiscard]] double fromSlider(int position) const
     {
         const double t = double(position) / kSliderSteps;
-        return m_desc.min + t * (m_desc.max - m_desc.min);
+        return m_softMin + t * (m_softMax - m_softMin);
     }
 
     [[nodiscard]] int toSlider(double value) const
     {
-        const double range = m_desc.max - m_desc.min;
-        return range > 0 ? int(std::lround((value - m_desc.min) / range * kSliderSteps)) : 0;
+        const double range = m_softMax - m_softMin;
+        if (range <= 0)
+            return 0;
+        return std::clamp(int(std::lround((value - m_softMin) / range * kSliderSteps)), 0, kSliderSteps);
     }
 
     void apply(double shown)
@@ -336,6 +377,8 @@ private:
 
     ValueField* m_field = nullptr;
     QSlider* m_slider = nullptr;
+    double m_softMin = 0.0; ///< slider range (sliderRange())
+    double m_softMax = 1.0;
     KeyframeButton* m_diamond = nullptr;
     KeyframeArrowButton* m_prev = nullptr;
     KeyframeArrowButton* m_next = nullptr;

@@ -351,11 +351,7 @@ bool CurveView::handleVisible(const AnimatedValue& v, qsizetype i, bool out)
 {
     // Handles exist where a segment does and are only shown for curved sides (a Linear side
     // has no handle in Resolve-style editors; pick Smooth or an ease to get one).
-    if (out && (i + 1 >= v.keys.size() || v.keys[i].hold || v.keys[i + 1].stepIn))
-        return false;
-    if (!out && (i == 0 || v.keys[i - 1].hold || v.keys[i].stepIn))
-        return false;
-    return (out ? v.keys[i].out.mode : v.keys[i].in.mode) != KeyHandle::Mode::Linear;
+    return ko::handleShown(v, i, out);
 }
 
 QPointF CurveView::keyPosAt(const ParamId& id, int64_t localFrame) const
@@ -690,7 +686,19 @@ void CurveView::mousePressEvent(QMouseEvent* event)
         setActiveCurve(hit.id);
         if (hit.handle) {
             m_pressSide = *hit.handle;
+            // Every selected key with a handle on this side moves with it (spec 15.26); the
+            // value ranges of their curves are frozen like for key drags.
+            m_dragKeys = selectedKeys();
+            const KeyframeRef grabbed {hit.id.clipId, hit.id.path, *hit.frame};
+            if (!m_dragKeys.contains(grabbed))
+                m_dragKeys.append(grabbed);
             m_dragRanges = {{hit.id, rangeOf(hit.id)}};
+            for (const KeyframeRef& r : std::as_const(m_dragKeys)) {
+                const ParamId id {r.clipId, r.paramPath};
+                if (std::none_of(m_dragRanges.cbegin(), m_dragRanges.cend(),
+                        [&](const auto& e) { return e.first == id; }))
+                    m_dragRanges.append({id, rangeOf(id)});
+            }
             m_mode = Mode::MoveHandle;
             beginDragEdit(tr("Change Keyframe Handle"));
             return;
@@ -793,19 +801,49 @@ void CurveView::mouseMoveEvent(QMouseEvent* event)
         return;
     }
     if (m_mode == Mode::MoveHandle) {
-        TimelineData& data = restoreDragOrigin();
-        const ClipData* c = editops::clipById(data, m_pressId.clipId);
+        // Shift locks the axis, like for key points: time only or value only.
+        const QPointF d = pos - m_pressPos;
+        if (m_pressModifiers & Qt::ShiftModifier || event->modifiers() & Qt::ShiftModifier) {
+            if (m_axisLock == 0 && d.manhattanLength() >= QApplication::startDragDistance())
+                m_axisLock = std::abs(d.x()) >= std::abs(d.y()) ? 1 : 2;
+        }
+        const ClipData* c = editops::clipById(dragOrigin(), m_pressId.clipId);
         const AnimatedValue* v = c ? ko::findValue(*c, m_pressId.path) : nullptr;
         const qsizetype i = v ? v->indexOf(m_pressLocal) : -1;
         if (i >= 0) {
-            const Keyframe k = v->keys[i];
-            const double tipT = frameAtX(pos.x()) - double(c->start);
-            const double tipV = yToValue(rangeOf(m_pressId), pos.y() + yOffset());
+            const Keyframe& k = v->keys[i];
             const bool out = m_pressSide == ko::HandleSide::Out;
-            const double dt = out ? tipT - double(k.frame) : double(k.frame) - tipT;
-            const double dv = out ? tipV - k.value : k.value - tipV;
-            ko::setHandle(data, {m_pressId.clipId, m_pressId.path, m_pressLocal}, m_pressSide, dt,
-                dv, !(event->modifiers() & Qt::AltModifier));
+            const auto h0 = out ? v->outHandle(i) : v->inHandle(i);
+            const double tip0T = double(k.frame) + (out ? h0.first : -h0.first);
+            const double tip0V = k.value + (out ? h0.second : -h0.second);
+            const Range pr = rangeOf(m_pressId);
+            double tipT = frameAtX(pos.x()) - double(c->start);
+            double tipV = yToValue(pr, pos.y() + yOffset());
+            if (m_axisLock == 1)
+                tipV = tip0V;
+            else if (m_axisLock == 2)
+                tipT = tip0T;
+            // Snapping (the toggle): time to the targets keys snap to, value to flat.
+            if (m_axisLock != 2) {
+                if (const auto target = snapTarget(std::llround(tipT + double(c->start))))
+                    tipT = double(*target - c->start);
+            }
+            if (m_axisLock != 1 && snappingEnabled()
+                && std::abs(valueToY(pr, tipV) - valueToY(pr, k.value))
+                    <= editops::kSnapDistancePx)
+                tipV = k.value;
+            const double deltaT = tipT - tip0T;
+            const double deltaV = tipV - tip0V;
+            const double span = pr.hi - pr.lo;
+            QVector<double> deltas;
+            deltas.reserve(m_dragKeys.size());
+            for (const KeyframeRef& r : std::as_const(m_dragKeys)) {
+                const Range rr = rangeOf({r.clipId, r.paramPath});
+                deltas.append(span != 0.0 ? deltaV / span * (rr.hi - rr.lo) : 0.0);
+            }
+            TimelineData& data = restoreDragOrigin();
+            ko::moveHandles(data, dragOrigin(), m_dragKeys, m_pressSide, deltaT, deltas,
+                !(event->modifiers() & Qt::AltModifier));
         }
         notifyDragChanged();
         return;

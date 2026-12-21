@@ -14,9 +14,9 @@ keep Kinoklip's keys or are left free where Shotcut uses the letter.
 - **likely**: believed correct, not checked against the program;
 - **unsure**: best guess; please correct it in `scripts/keymap-presets.py` if it differs.
 
-Counts: 417 commands; 32 mapped to Shotcut's key (sure 21, likely 11,
-unsure 0); 169 keep the default (Resolve) key; 8 have no key because
-Shotcut uses it for something else; 208 have no key in either.
+Counts: 441 commands; 32 mapped to Shotcut's key (sure 21, likely 11,
+unsure 0); 173 keep the default (Resolve) key; 8 have no key because
+Shotcut uses it for something else; 228 have no key in either.
 
 To change a key: edit the preset's section in `scripts/keymap-presets.py` and run it (it writes
 the JSON file and this page and stops when a key is used twice in one scope);
@@ -102,6 +102,10 @@ shares with a Shotcut command was removed, see the note).
 | Nudge / Trim One Frame Right | `trim.nudge_right` | `.` |  |
 | Nudge / Trim Several Frames Left | `trim.nudge_left_multi` | `Shift+,` |  |
 | Nudge / Trim Several Frames Right | `trim.nudge_right_multi` | `Shift+.` |  |
+| Slip Clip Left One Frame | `trim.slip_left` | `Alt+,` |  |
+| Slip Clip Right One Frame | `trim.slip_right` | `Alt+.` |  |
+| Slide Clip Left One Frame | `trim.slide_left` | `Ctrl+Alt+,` |  |
+| Slide Clip Right One Frame | `trim.slide_right` | `Ctrl+Alt+.` |  |
 | Trim Start to Playhead (leaves a gap) | `trim.trim_start` | `Shift+[` |  |
 | Trim End to Playhead (leaves a gap) | `trim.trim_end` | `Shift+]` |  |
 | Ripple Trim Start to Playhead (closes the gap) | `trim.ripple_trim_start` | `Ctrl+Shift+[` |  |
@@ -189,7 +193,6 @@ shares with a Shotcut command was removed, see the note).
 | Previous Marker | `transport.prev_marker` | `Shift+Up` |  |
 | Next Marker | `transport.next_marker` | `Shift+Down` |  |
 | Loop | `transport.loop` | `Ctrl+/` |  |
-| Ping Pong Playback | `transport.ping_pong` | (none) |  |  |
 | Play In to Out | `transport.play_in_out` | `Alt+/` |  |
 | Play Around Current Frame | `transport.play_around` | `/` |  |
 | New Bin | `mediapool.new_bin` | `Ctrl+Shift+N` |  |

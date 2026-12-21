@@ -19,6 +19,7 @@ class QButtonGroup;
 class QCheckBox;
 class QComboBox;
 class QLabel;
+class QSlider;
 class QLineEdit;
 class QListWidget;
 class QStackedWidget;
@@ -257,6 +258,7 @@ private:
     QToolButton* m_links[2] {};
     QStackedWidget* m_stack = nullptr;
     QVector<std::pair<QString, ValueField*>> m_fields;
+    QVector<std::pair<QString, QSlider*>> m_sliders; ///< Resolve-style slider next to each field
     bool m_refreshing = false;
 };
 
@@ -284,6 +286,7 @@ private:
 
     QPointer<ColorSession> m_session;
     QVector<std::pair<QString, ValueField*>> m_fields;
+    QVector<std::pair<QString, QSlider*>> m_sliders;
     QComboBox* m_mode[2] {};
     bool m_refreshing = false;
 };
@@ -322,6 +325,7 @@ private:
     QStackedWidget* m_stack = nullptr;
     int m_tab = 0;
     QVector<std::pair<QString, ValueField*>> m_fields;
+    QVector<std::pair<QString, QSlider*>> m_sliders;
     bool m_refreshing = false;
 };
 

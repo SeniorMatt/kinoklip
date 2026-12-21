@@ -3796,6 +3796,38 @@ The program was probably closed by the system because the computer ran out of me
         <source>Shows or hides the toolbar at the top of the window (the panel buttons and the project name) to give the pages more room; the panels can still be switched through their titles. Saved with the layout.</source>
         <translation>Показывает или скрывает панель в верхней части окна (кнопки панелей и название проекта), чтобы дать страницам больше места; панели по-прежнему переключаются через их заголовки. Сохраняется вместе с раскладкой.</translation>
     </message>
+    <message>
+        <source>Slips the selected clips one frame to the left: the clip stays in place and shows material from one frame later.</source>
+        <translation>Сдвигает содержимое выбранных клипов на кадр влево: клип остаётся на месте и показывает материал на кадр позже.</translation>
+    </message>
+    <message>
+        <source>Slips the selected clips one frame to the right: the clip stays in place and shows material from one frame earlier.</source>
+        <translation>Сдвигает содержимое выбранных клипов на кадр вправо: клип остаётся на месте и показывает материал на кадр раньше.</translation>
+    </message>
+    <message>
+        <source>Slides the selected clips one frame to the left between their neighbours, which are trimmed to follow.</source>
+        <translation>Сдвигает выбранные клипы на кадр влево между соседними, которые подрезаются соответственно.</translation>
+    </message>
+    <message>
+        <source>Slides the selected clips one frame to the right between their neighbours, which are trimmed to follow.</source>
+        <translation>Сдвигает выбранные клипы на кадр вправо между соседними, которые подрезаются соответственно.</translation>
+    </message>
+    <message>
+        <source>Locks every track of the timeline so nothing on it can be changed.</source>
+        <translation>Блокирует все дорожки таймлайна, чтобы на них ничего нельзя было изменить.</translation>
+    </message>
+    <message>
+        <source>Unlocks every track of the timeline.</source>
+        <translation>Разблокирует все дорожки таймлайна.</translation>
+    </message>
+    <message>
+        <source>Sets the selected clips back to normal speed (100 %, forward), removing speed changes, ramps and freezes.</source>
+        <translation>Возвращает выбранные клипы к нормальной скорости (100 %, вперёд), убирая изменения скорости, рампы и стоп-кадры.</translation>
+    </message>
+    <message>
+        <source>Deletes every marker of the timeline.</source>
+        <translation>Удаляет все маркеры таймлайна.</translation>
+    </message>
 </context>
 <context>
     <name>kk::ActionRegistry</name>
@@ -26556,6 +26588,38 @@ Import files with %1 or drop them here.</source>
         <source>Show Interface Toolbar</source>
         <translation>Показывать верхнюю панель</translation>
     </message>
+    <message>
+        <source>Slip Left 1 Frame</source>
+        <translation>Slip на 1 кадр влево</translation>
+    </message>
+    <message>
+        <source>Slip Right 1 Frame</source>
+        <translation>Slip на 1 кадр вправо</translation>
+    </message>
+    <message>
+        <source>Slide Left 1 Frame</source>
+        <translation>Slide на 1 кадр влево</translation>
+    </message>
+    <message>
+        <source>Slide Right 1 Frame</source>
+        <translation>Slide на 1 кадр вправо</translation>
+    </message>
+    <message>
+        <source>Lock All Tracks</source>
+        <translation>Заблокировать все дорожки</translation>
+    </message>
+    <message>
+        <source>Unlock All Tracks</source>
+        <translation>Разблокировать все дорожки</translation>
+    </message>
+    <message>
+        <source>Reset Speed</source>
+        <translation>Сбросить скорость</translation>
+    </message>
+    <message>
+        <source>Delete All Markers</source>
+        <translation>Удалить все маркеры</translation>
+    </message>
 </context>
 <context>
     <name>kk::MenuSearchBox</name>
@@ -37091,6 +37155,38 @@ Restart Kinoklip to apply them.</source>
         <source>Show Interface &amp;Toolbar</source>
         <translation>Показывать &amp;верхнюю панель</translation>
     </message>
+    <message>
+        <source>Slip Clip Left One Frame</source>
+        <translation>Сдвинуть содержимое клипа на кадр влево (slip)</translation>
+    </message>
+    <message>
+        <source>Slip Clip Right One Frame</source>
+        <translation>Сдвинуть содержимое клипа на кадр вправо (slip)</translation>
+    </message>
+    <message>
+        <source>Slide Clip Left One Frame</source>
+        <translation>Сдвинуть клип на кадр влево (slide)</translation>
+    </message>
+    <message>
+        <source>Slide Clip Right One Frame</source>
+        <translation>Сдвинуть клип на кадр вправо (slide)</translation>
+    </message>
+    <message>
+        <source>&amp;Lock All Tracks</source>
+        <translation>&amp;Заблокировать все дорожки</translation>
+    </message>
+    <message>
+        <source>&amp;Unlock All Tracks</source>
+        <translation>&amp;Разблокировать все дорожки</translation>
+    </message>
+    <message>
+        <source>&amp;Reset Clip Speed</source>
+        <translation>&amp;Сбросить скорость клипа</translation>
+    </message>
+    <message>
+        <source>Delete &amp;All Markers</source>
+        <translation>Удалить &amp;все маркеры</translation>
+    </message>
 </context>
 <context>
     <name>kk::StoragePage</name>
@@ -37711,6 +37807,22 @@ Restart Kinoklip to apply them.</source>
     <message>
         <source>Delete Transition</source>
         <translation>Удалить переход</translation>
+    </message>
+    <message>
+        <source>Lock All Tracks</source>
+        <translation>Заблокировать все дорожки</translation>
+    </message>
+    <message>
+        <source>Unlock All Tracks</source>
+        <translation>Разблокировать все дорожки</translation>
+    </message>
+    <message>
+        <source>Reset Clip Speed</source>
+        <translation>Сбросить скорость клипа</translation>
+    </message>
+    <message>
+        <source>Delete All Markers</source>
+        <translation>Удалить все маркеры</translation>
     </message>
 </context>
 <context>
