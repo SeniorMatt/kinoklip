@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Application entry point: graphics setup, application objects, command-line modes, main window.
+#include "app/SupportReminder.h"
 #include "ui/common/SmoothMotion.h"
 #include "ui/common/ScrollCopyGuard.h"
 #include <QScreen>
@@ -623,6 +624,10 @@ int main(int argc, char** argv)
         kk::WelcomeDialog* welcome = nullptr;
         if (kk::WelcomeDialog::wantedAtStartup(options.noWelcome, QGuiApplication::platformName()))
             welcome = window.showWelcome();
+        // The 5th, 10th, 25th and 50th start: a small request for support (never over the
+        // welcome window or in offscreen runs; "Never Remind Me Again" ends it).
+        if (!welcome && QGuiApplication::platformName() != QLatin1String("offscreen"))
+            kk::support::maybeShow(&window);
         if (!options.projectFile.isEmpty()) {
             projects->openFile(options.projectFile, false); // offers that project's autosave
         } else if (projects->offerRecovery()) {

@@ -811,6 +811,8 @@ const Description kDescriptions[] = {
         QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Saves what Kinoklip did in this session (system facts, decoder for each file, playback statistics, warnings) as a text file to attach to a bug report.")},
     {"help.community",
         QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Opens the Kinoklip community on Discord in the web browser.")},
+    {"help.support",
+        QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Opens the Kinoklip page on Ko-fi, where you can support the project, in the web browser.")},
 };
 // clang-format on
 

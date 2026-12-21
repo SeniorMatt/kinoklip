@@ -54,6 +54,7 @@
 #include "ui/dialogs/DialogActions.h"
 #include "ui/dialogs/PreferencesDialog.h"
 #include "ui/help/Guide.h"
+#include "app/SupportReminder.h"
 #include "ui/help/HelpController.h"
 #include "ui/mediapool/MediaPoolPanel.h"
 #include "ui/scopes/ScopesWindow.h"
@@ -1181,6 +1182,9 @@ void MainWindow::connectAppActions()
     // Help > Join the Community on Discord: the invite opens in the browser.
     connect(actions.action(QStringLiteral("help.community")), &QAction::triggered, this,
         [this] { guide::openUrl(QUrl(QLatin1String(appinfo::communityUrl)), this); });
+    // Help > Support Kinoklip on Ko-fi: the Ko-fi page opens in the browser.
+    connect(actions.action(QStringLiteral("help.support")), &QAction::triggered, this,
+        [this] { guide::openUrl(QUrl(QLatin1String(support::kofiUrl)), this); });
 
     // ---- Fonts installed while the program runs: watched folders and a look on activation ----
     {

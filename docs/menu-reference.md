@@ -504,6 +504,7 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 | Welcome… |  | Opens the welcome window: a few questions about the menu layout, keys, timeline behaviour and other choices that differ from DaVinci Resolve. |
 | Report a Bug or Inconsistency… |  | Shows what a bug report would contain and opens the report form on GitHub. |
 | Join the Community on Discord |  | Opens the Kinoklip community on Discord in the web browser. |
+| Support Kinoklip on Ko-fi |  | Opens the Kinoklip page on Ko-fi, where you can support the project, in the web browser. |
 | Export Log File… |  | Saves what Kinoklip did in this session (system facts, decoder for each file, playback statistics, warnings) as a text file to attach to a bug report. |
 
 ## Keyboard-only commands
@@ -617,7 +618,7 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 
 # Streamlined menu layout
 
-Preferences > UI Settings > Menu layout offers the menus above (Resolve, the default) or this arrangement (Streamlined): 441 commands in 15 tables (menus, page menus and the last table), no menu longer than 12 entries, grouped by task, with plain names. The commands, their keys and descriptions are the same in both. The page menu (Cut, Nodes or Grade) is shown on its page only; the tables below list all three. Commands that are on no menu are in the last table.
+Preferences > UI Settings > Menu layout offers the menus above (Resolve, the default) or this arrangement (Streamlined): 442 commands in 15 tables (menus, page menus and the last table), no menu longer than 12 entries, grouped by task, with plain names. The commands, their keys and descriptions are the same in both. The page menu (Cut, Nodes or Grade) is shown on its page only; the tables below list all three. Commands that are on no menu are in the last table.
 
 ## Streamlined Kinoklip
 
@@ -1001,6 +1002,7 @@ Preferences > UI Settings > Menu layout offers the menus above (Resolve, the def
 | Welcome… |  | Opens the welcome window: a few questions about the menu layout, keys, timeline behaviour and other choices that differ from DaVinci Resolve. |
 | Report a Bug… |  | Shows what a bug report would contain and opens the report form on GitHub. |
 | Discord Community |  | Opens the Kinoklip community on Discord in the web browser. |
+| Support on Ko-fi |  | Opens the Kinoklip page on Ko-fi, where you can support the project, in the web browser. |
 | Export Log File… |  | Saves what Kinoklip did in this session (system facts, decoder for each file, playback statistics, warnings) as a text file to attach to a bug report. |
 
 ## Streamlined Cut (Cut page)

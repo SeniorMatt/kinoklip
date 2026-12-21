@@ -587,6 +587,8 @@ const ActionSpec kActions[] = {
     {"help", "help.report_bug",       QT_TRANSLATE_NOOP("kk::StandardActions", "&Report a Bug or Inconsistency…")},
     // Opens the community Discord server's invite in the browser (appinfo::communityUrl).
     {"help", "help.community",        QT_TRANSLATE_NOOP("kk::StandardActions", "Join the &Community on Discord")},
+    // Opens the project's Ko-fi page in the browser (support::kofiUrl).
+    {"help", "help.support",          QT_TRANSLATE_NOOP("kk::StandardActions", "&Support Kinoklip on Ko-fi")},
     // Saves the session log as a text file for a bug report (src/app/LogExportDialog, spec 64).
     {"help", "help.export_log",       QT_TRANSLATE_NOOP("kk::StandardActions", "Export &Log File…")},
 };

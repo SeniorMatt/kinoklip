@@ -9,7 +9,8 @@ It is a beta: save often and keep your original files.
 
 [Website and guide](https://seniormatt.github.io/kinoklip/) |
 [Download](https://github.com/SeniorMatt/kinoklip/releases/latest) |
-[Discord](https://discord.gg/pCeHnvDn3x)
+[Discord](https://discord.gg/pCeHnvDn3x) |
+[Support on Ko-fi](https://ko-fi.com/seniormatthew)
 
 ![The Edit page: media pool, two viewers, inspector and timeline](docs/images/readme/edit.png)
 

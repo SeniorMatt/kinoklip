@@ -614,6 +614,7 @@ Menu helpMenu()
         S(),
         A("help.report_bug", "Report a Bug…"),
         A("help.community", "Discord Community"),
+        A("help.support", "Support on Ko-fi"),
         S(),
         A("help.export_log", "Export Log File…"),
     });

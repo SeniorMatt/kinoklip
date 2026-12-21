@@ -521,5 +521,6 @@ that every command has an entry and that no key is used twice.
 | Report a Bug or Inconsistency (opens GitHub's report form, system info only if you choose) | `help.report_bug` | (none) | unsure | Kinoklip's own; Resolve has no such command; no default key |
 | Export Log File (saves the session's messages, decoders and playback statistics as a text file for a bug report) | `help.export_log` | (none) | unsure | Kinoklip's own; Resolve has no such command; no default key |
 | Join the Community on Discord (opens the invite in the browser) | `help.community` | (none) | unsure | Kinoklip's own; Resolve has no such command; no default key |
+| Support Kinoklip on Ko-fi (opens the Ko-fi page in the browser) | `help.support` | (none) | unsure | Kinoklip's own; Resolve has no such command; no default key |
 | About | `help.about` | (none) | sure |  |
 | About Qt | `help.about_qt` | (none) | sure |  |
