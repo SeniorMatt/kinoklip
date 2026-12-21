@@ -10,7 +10,7 @@ Resolve's documentation).
 - **likely**: believed correct, not verified against a running Resolve;
 - **unsure**: best guess; please correct in the keymap file (and here) if it differs.
 
-Counts: 418 commands; sure 107, likely 129, unsure 182.
+Counts: 430 commands; sure 107, likely 135, unsure 188.
 
 Mouse (EditBehaviour, Preferences > Editing): wheel scrolls the tracks vertically, Ctrl+wheel
 scrolls the timeline horizontally, Alt+wheel zooms the timeline (around the playhead by default;
@@ -102,6 +102,10 @@ that every command has an entry and that no key is used twice.
 | Nudge / Trim One Frame Right | `trim.nudge_right` | `.` | sure |  |
 | Nudge / Trim Several Frames Left | `trim.nudge_left_multi` | `Shift+,` | sure |  |
 | Nudge / Trim Several Frames Right | `trim.nudge_right_multi` | `Shift+.` | sure |  |
+| Slip Clip Left One Frame | `trim.slip_left` | `Alt+,` | unsure | slips the selected clips; works in any tool |
+| Slip Clip Right One Frame | `trim.slip_right` | `Alt+.` | unsure | slips the selected clips; works in any tool |
+| Slide Clip Left One Frame | `trim.slide_left` | `Ctrl+Alt+,` | unsure | slides the selected clips between their neighbours |
+| Slide Clip Right One Frame | `trim.slide_right` | `Ctrl+Alt+.` | unsure | slides the selected clips between their neighbours |
 | Trim Start to Playhead (leaves a gap) | `trim.trim_start` | `Shift+[` | sure |  |
 | Trim End to Playhead (leaves a gap) | `trim.trim_end` | `Shift+]` | sure |  |
 | Ripple Trim Start to Playhead (closes the gap) | `trim.ripple_trim_start` | `Ctrl+Shift+[` | sure | On a US layout Qt may deliver Ctrl+Shift+{; the timeline accepts both (spec 8.10). |
@@ -129,12 +133,13 @@ that every command has an entry and that no key is used twice.
 | Zoom In | `timeline.zoom_in` | `Ctrl+=` | sure |  |
 | Zoom Out | `timeline.zoom_out` | `Ctrl+-` | sure |  |
 | Zoom to Fit | `timeline.zoom_fit` | `Shift+Z` | sure |  |
-| Detect Scene Cuts | `timeline.detect_scene_cuts` | (none) | likely |  |
 | Add Video Track | `timeline.add_video_track` | (none) | likely |  |
 | Add Audio Track | `timeline.add_audio_track` | (none) | likely |  |
 | Add Subtitle Track | `timeline.add_subtitle_track` | (none) | likely | Timeline > Add Track > Subtitle Track in Resolve; no default key known |
 | Add Subtitle (caption at the playhead) | `timeline.add_subtitle` | (none) | unsure | Resolve adds captions from the subtitle track's right-click menu; no default key known |
 | Delete Empty Tracks | `timeline.delete_empty_tracks` | (none) | likely | track header context menu command without a default key |
+| Lock All Tracks | `timeline.lock_all_tracks` | (none) | likely | track header context menu command without a default key |
+| Unlock All Tracks | `timeline.unlock_all_tracks` | (none) | likely | track header context menu command without a default key |
 | Duplicate Timeline | `timeline.duplicate` | (none) | likely | media pool / Timeline menu command without a default key |
 | Delete Timeline | `timeline.delete` | (none) | likely | media pool command without a default key (Delete in the media pool deletes the selected timeline item) |
 | Timeline Settings | `timeline.settings` | (none) | unsure | no known default key |
@@ -193,6 +198,7 @@ that every command has an entry and that no key is used twice.
 | Increase Clip Speed by 10% (percentage points: 100 % -> 110 %) | `clip.speed_increase` | (none) | unsure | no Resolve default key is known; assign one in Keyboard Customization |
 | Decrease Clip Speed by 10% (percentage points, at least 10 %) | `clip.speed_decrease` | (none) | unsure | no Resolve default key is known; assign one in Keyboard Customization |
 | Freeze Frame (the clip shows the frame at the playhead) | `clip.freeze_frame` | `Shift+R` | sure |  |
+| Reset Clip Speed | `clip.reset_speed` | (none) | likely | Retime Controls menu command without a default key |
 | Retime Curve (opens the clip's retime curve in the curve editor) | `clip.retime_curve` | `Ctrl+Shift+R` | likely |  |
 | New Compound Clip | `clip.new_compound` | (none) | likely | Clip menu / clip context menu command without a default key in Resolve |
 | New Fusion Clip | `clip.new_fusion` | (none) | likely | Clip menu / clip context menu command without a default key in Resolve |
@@ -251,6 +257,7 @@ that every command has an entry and that no key is used twice.
 | Add Marker (on the selected clip: clip marker) | `mark.add_marker` | `M` | sure |  |
 | Add and Modify Marker | `mark.modify_marker` | `Ctrl+M` | sure |  |
 | Delete Marker | `mark.delete_marker` | `Alt+M` | likely |  |
+| Delete All Markers | `mark.delete_all_markers` | (none) | likely | Markers menu command without a default key |
 
 ## Pages and view
 

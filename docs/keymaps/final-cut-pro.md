@@ -16,9 +16,9 @@ leaves a gap.
 - **likely**: believed correct, not checked against the program;
 - **unsure**: best guess; please correct it in `scripts/keymap-presets.py` if it differs.
 
-Counts: 417 commands; 88 mapped to Final Cut Pro's key (sure 75, likely 12,
-unsure 1); 119 keep the default (Resolve) key; 9 have no key because
-Final Cut Pro uses it for something else; 201 have no key in either.
+Counts: 430 commands; 88 mapped to Final Cut Pro's key (sure 75, likely 12,
+unsure 1); 123 keep the default (Resolve) key; 9 have no key because
+Final Cut Pro uses it for something else; 210 have no key in either.
 
 To change a key: edit the preset's section in `scripts/keymap-presets.py` and run it (it writes
 the JSON file and this page and stops when a key is used twice in one scope);
@@ -112,7 +112,6 @@ the JSON file and this page and stops when a key is used twice in one scope);
 | Previous Marker | `transport.prev_marker` | `Meta+;` | sure | Control+; |
 | Next Marker | `transport.next_marker` | `Meta+'` | sure | Control+' |
 | Loop | `transport.loop` | `Ctrl+L` | sure |  |
-| Ping Pong Playback | `transport.ping_pong` | (none) |  |  |
 | Play In to Out | `transport.play_in_out` | `/` | sure | Play Selection |
 | Play Around Current Frame | `transport.play_around` | `Shift+/` | sure | Play Around (Shift+?) |
 | New Bin | `mediapool.new_bin` | `Ctrl+Shift+N` | likely | New Folder |
@@ -151,6 +150,10 @@ shares with a Final Cut Pro command was removed, see the note).
 | Select Clips Backward on All Tracks | `edit.select_backward_all` | `Ctrl+Alt+Y` |  |
 | Ripple Overwrite | `edit.ripple_overwrite` | `Shift+F10` |  |
 | Fit to Fill | `edit.fit_to_fill` | `Shift+F11` |  |
+| Slip Clip Left One Frame | `trim.slip_left` | `Alt+,` |  |
+| Slip Clip Right One Frame | `trim.slip_right` | `Alt+.` |  |
+| Slide Clip Left One Frame | `trim.slide_left` | `Ctrl+Alt+,` |  |
+| Slide Clip Right One Frame | `trim.slide_right` | `Ctrl+Alt+.` |  |
 | Ripple Trim Start to Playhead (closes the gap) | `trim.ripple_trim_start` | `Ctrl+Shift+[` |  |
 | Ripple Trim End to Playhead (closes the gap) | `trim.ripple_trim_end` | `Ctrl+Shift+]` |  |
 | Toggle Edit Point Side (out / roll / in) | `trim.cycle_edit` | `U` |  |

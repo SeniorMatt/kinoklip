@@ -3780,6 +3780,38 @@ The program was probably closed by the system because the computer ran out of me
         <source>Shows or hides the toolbar at the top of the window (the panel buttons and the project name) to give the pages more room; the panels can still be switched through their titles. Saved with the layout.</source>
         <translation>显示或隐藏窗口顶部的工具栏（面板按钮和项目名称），为页面腾出更多空间；仍可通过面板标题切换面板。随布局一起保存。</translation>
     </message>
+    <message>
+        <source>Slips the selected clips one frame to the left: the clip stays in place and shows material from one frame later.</source>
+        <translation>将所选素材向左滑移一帧：片段位置不变，显示晚一帧的内容。</translation>
+    </message>
+    <message>
+        <source>Slips the selected clips one frame to the right: the clip stays in place and shows material from one frame earlier.</source>
+        <translation>将所选素材向右滑移一帧：片段位置不变，显示早一帧的内容。</translation>
+    </message>
+    <message>
+        <source>Slides the selected clips one frame to the left between their neighbours, which are trimmed to follow.</source>
+        <translation>将所选片段在相邻片段之间向左滑动一帧，相邻片段随之修剪。</translation>
+    </message>
+    <message>
+        <source>Slides the selected clips one frame to the right between their neighbours, which are trimmed to follow.</source>
+        <translation>将所选片段在相邻片段之间向右滑动一帧，相邻片段随之修剪。</translation>
+    </message>
+    <message>
+        <source>Locks every track of the timeline so nothing on it can be changed.</source>
+        <translation>锁定时间线上的所有轨道，使其内容无法更改。</translation>
+    </message>
+    <message>
+        <source>Unlocks every track of the timeline.</source>
+        <translation>解锁时间线上的所有轨道。</translation>
+    </message>
+    <message>
+        <source>Sets the selected clips back to normal speed (100 %, forward), removing speed changes, ramps and freezes.</source>
+        <translation>将所选片段恢复为正常速度（100%，正向），移除变速、渐变和定格。</translation>
+    </message>
+    <message>
+        <source>Deletes every marker of the timeline.</source>
+        <translation>删除时间线上的所有标记。</translation>
+    </message>
 </context>
 <context>
     <name>kk::ActionRegistry</name>
@@ -26514,6 +26546,38 @@ Import files with %1 or drop them here.</source>
         <source>Show Interface Toolbar</source>
         <translation>显示界面工具栏</translation>
     </message>
+    <message>
+        <source>Slip Left 1 Frame</source>
+        <translation>Slip 向左 1 帧</translation>
+    </message>
+    <message>
+        <source>Slip Right 1 Frame</source>
+        <translation>Slip 向右 1 帧</translation>
+    </message>
+    <message>
+        <source>Slide Left 1 Frame</source>
+        <translation>Slide 向左 1 帧</translation>
+    </message>
+    <message>
+        <source>Slide Right 1 Frame</source>
+        <translation>Slide 向右 1 帧</translation>
+    </message>
+    <message>
+        <source>Lock All Tracks</source>
+        <translation>锁定所有轨道</translation>
+    </message>
+    <message>
+        <source>Unlock All Tracks</source>
+        <translation>解锁所有轨道</translation>
+    </message>
+    <message>
+        <source>Reset Speed</source>
+        <translation>重置速度</translation>
+    </message>
+    <message>
+        <source>Delete All Markers</source>
+        <translation>删除所有标记</translation>
+    </message>
 </context>
 <context>
     <name>kk::MenuSearchBox</name>
@@ -37035,6 +37099,38 @@ Restart Kinoklip to apply them.</source>
         <source>Show Interface &amp;Toolbar</source>
         <translation>显示界面工具栏(&amp;T)</translation>
     </message>
+    <message>
+        <source>Slip Clip Left One Frame</source>
+        <translation>将素材向左滑移一帧（Slip）</translation>
+    </message>
+    <message>
+        <source>Slip Clip Right One Frame</source>
+        <translation>将素材向右滑移一帧（Slip）</translation>
+    </message>
+    <message>
+        <source>Slide Clip Left One Frame</source>
+        <translation>将片段向左滑动一帧（Slide）</translation>
+    </message>
+    <message>
+        <source>Slide Clip Right One Frame</source>
+        <translation>将片段向右滑动一帧（Slide）</translation>
+    </message>
+    <message>
+        <source>&amp;Lock All Tracks</source>
+        <translation>锁定所有轨道(&amp;L)</translation>
+    </message>
+    <message>
+        <source>&amp;Unlock All Tracks</source>
+        <translation>解锁所有轨道(&amp;U)</translation>
+    </message>
+    <message>
+        <source>&amp;Reset Clip Speed</source>
+        <translation>重置片段速度(&amp;R)</translation>
+    </message>
+    <message>
+        <source>Delete &amp;All Markers</source>
+        <translation>删除所有标记(&amp;A)</translation>
+    </message>
 </context>
 <context>
     <name>kk::StoragePage</name>
@@ -37655,6 +37751,22 @@ Restart Kinoklip to apply them.</source>
     <message>
         <source>Delete Transition</source>
         <translation>删除转场</translation>
+    </message>
+    <message>
+        <source>Lock All Tracks</source>
+        <translation>锁定所有轨道</translation>
+    </message>
+    <message>
+        <source>Unlock All Tracks</source>
+        <translation>解锁所有轨道</translation>
+    </message>
+    <message>
+        <source>Reset Clip Speed</source>
+        <translation>重置片段速度</translation>
+    </message>
+    <message>
+        <source>Delete All Markers</source>
+        <translation>删除所有标记</translation>
     </message>
 </context>
 <context>
