@@ -46,10 +46,10 @@ private slots:
 
     void deviceRectsStayOnWholePixelsAt75Percent()
     {
-        // 75 %: picture 641 x 361 logical at (10, 7). Truncating gave 480 x 270 from a 480.75 x
-        // 270.75 quad at x 7 (7.5); rounded edges keep the quad within half a pixel everywhere.
+        // 75 %: picture 641 x 361 logical at (10, 7) is 7.5 / 5.25 .. 488.25 / 276 in device
+        // pixels; rounded edges give whole pixels (truncating x and width apart did not).
         const QRect d = devicesnap::toDevice(QRectF(10, 7, 641, 361), 0.75);
-        QCOMPARE(d, QRect(QPoint(8, 5), QSize(481, 271)));
+        QCOMPARE(d, QRect(QPoint(8, 5), QSize(480, 271)));
         QCOMPARE(devicesnap::framebufferSize(QSize(801, 603), 0.75), QSize(601, 452));
         for (const double dpr : {0.75, 1.25, 1.5}) {
             const QRect r = devicesnap::toDevice(QRectF(3.0, 5.0, 100.0, 60.0), dpr);
