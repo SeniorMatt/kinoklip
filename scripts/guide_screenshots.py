@@ -221,6 +221,7 @@ def run_shot(app: Path, target: str, project: Path, png: Path, geometry: Path,
 class Geometry:
     def __init__(self, path: Path):
         self.entries = json.loads(path.read_text())["entries"]
+        self.lenient = False
 
     def find(self, sel: dict) -> tuple:
         """Rectangle (x, y, w, h) of the entry matching every key of @p sel.
@@ -234,6 +235,9 @@ class Geometry:
                 if all(str(e.get(k)) == str(v) for k, v in keys.items())]
         nth = sel.get("nth", 0)
         if len(hits) <= nth:
+            if self.lenient:  # a mark only: warn and leave it out, the picture still gets made
+                print(f"guide_screenshots.py: WARNING: nothing matches {sel}", file=sys.stderr)
+                return None
             sys.exit(f"guide_screenshots.py: nothing matches {sel}")
         x, y, w, h = hits[nth]["rect"]
         part, frac = sel.get("part"), sel.get("frac", 0.25)
@@ -327,7 +331,12 @@ def annotate(raw: Path, geometry: Path, shot: dict, out: Path) -> None:
     for item in shot.get("marks", []):
         kind = item[0]
         if kind in ("box", "num"):
-            x, y, w, h = place(geo.find(item[1]))
+            geo.lenient = True
+            found = geo.find(item[1])
+            geo.lenient = False
+            if found is None:
+                continue
+            x, y, w, h = place(found)
             draw.rectangle((x, y, x + w, y + h), outline=RED, width=LINE)
             if kind == "num":
                 numbers.append((x, y, w, h, item[2], item[3] if len(item) > 3 else "tl"))
