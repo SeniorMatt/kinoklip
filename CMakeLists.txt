@@ -181,6 +181,16 @@ if(KK_WITH_WHISPER)
     add_subdirectory(${KK_WHISPER_SOURCE_DIR} whisper EXCLUDE_FROM_ALL)
     set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${_kk_rt_old}")
     set_target_properties(whisper ggml ggml-base PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
+    if(KK_GGML_DL)
+      # whatever the subproject decided, the variants are built into <build>/kinoklip-ggml
+      foreach(_kk_be ${GGML_AVAILABLE_BACKENDS})
+        if(TARGET ${_kk_be})
+          set_target_properties(${_kk_be} PROPERTIES
+            LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/kinoklip-ggml
+            RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/kinoklip-ggml)
+        endif()
+      endforeach()
+    endif()
     if(_kk_bsl_cached)
       set(BUILD_SHARED_LIBS "${_kk_bsl_old}" CACHE BOOL "" FORCE)
     else()
