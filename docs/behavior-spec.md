@@ -4457,3 +4457,13 @@ The Inspector's Transform, Cropping and Masks sections stay as they are (Resolve
 1. A painted header toggle (enable, auto select, sync lock) that is off is drawn dimmer and with a diagonal strike through the glyph; on is the plain bright glyph.
 2. The padlock is faded while the track is unlocked and full strength on a small plate in the locked colour while locked.
 3. Holds in the Resolve look and in Breeze Light and Dark.
+
+## 287. More Resolve functions
+
+| # | Behaviour | Status |
+|---|---|---|
+| 287.1 | Trim > Slip Clip Left / Right One Frame (Alt+, / Alt+.) slips the selected clips by one frame in any tool; one undo step "Slip Clip". | done (resolvefns) |
+| 287.2 | Trim > Slide Clip Left / Right One Frame (Ctrl+Alt+, / Ctrl+Alt+.) slides the selected clips between their neighbours by one frame; one undo step "Slide Clip". | done (resolvefns) |
+| 287.3 | Mark > Delete All Markers removes every timeline marker in one undo step; with no markers nothing is recorded. | done (resolvefns) |
+| 287.4 | Clip > Retime > Reset Clip Speed sets the selected clips back to 100 %, forward, without speed points. | done (resolvefns) |
+| 287.5 | Timeline > Lock All Tracks / Unlock All Tracks sets the lock of every track in one undo step. | done (resolvefns) |

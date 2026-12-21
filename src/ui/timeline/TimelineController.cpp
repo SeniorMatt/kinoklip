@@ -1561,6 +1561,14 @@ void TimelineController::connectActions()
     on("edit.select_backward_all", [this] { selectClipsFromPlayhead(false, true); });
     on("clip.match_frame", &TimelineController::matchFrame);
     on("mark.delete_marker", &TimelineController::deleteMarkerAtPlayhead);
+    on("mark.delete_all_markers", &TimelineController::deleteAllMarkers);
+    on("trim.slip_left", [this] { slipSlideSelection(-1, false); });
+    on("trim.slip_right", [this] { slipSlideSelection(1, false); });
+    on("trim.slide_left", [this] { slipSlideSelection(-1, true); });
+    on("trim.slide_right", [this] { slipSlideSelection(1, true); });
+    on("timeline.lock_all_tracks", [this] { setAllTracksLocked(true); });
+    on("timeline.unlock_all_tracks", [this] { setAllTracksLocked(false); });
+    on("clip.reset_speed", [this] { resetSelectionSpeed(); });
     for (int n = 1; reg->contains(QStringLiteral("timeline.target_video_%1").arg(n)); ++n) {
         const QString num = QString::number(n);
         auto bind = [&](const QString& id, auto fn) {

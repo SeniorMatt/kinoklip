@@ -1,4 +1,4 @@
-442 menu entries in 13 menus; 66 panels
+450 menu entries in 13 menus; 66 panels
 
 # Menu and panel reference
 
@@ -175,6 +175,10 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 | Nudge One Frame Right | . | Moves the selected clips or edit point one frame to the right. |
 | Nudge Several Frames Left | Shift+, | Moves the selected clips or edit point several frames to the left (the number is set in Preferences). |
 | Nudge Several Frames Right | Shift+. | Moves the selected clips or edit point several frames to the right (the number is set in Preferences). |
+| Slip Clip Left One Frame | Alt+, | Slips the selected clips one frame to the left: the clip stays in place and shows material from one frame later. |
+| Slip Clip Right One Frame | Alt+. | Slips the selected clips one frame to the right: the clip stays in place and shows material from one frame earlier. |
+| Slide Clip Left One Frame | Ctrl+Alt+, | Slides the selected clips one frame to the left between their neighbours, which are trimmed to follow. |
+| Slide Clip Right One Frame | Ctrl+Alt+. | Slides the selected clips one frame to the right between their neighbours, which are trimmed to follow. |
 | Trim Start to Playhead | Shift+[ | Trims the start of the clip under the playhead to the playhead, leaving a gap. |
 | Trim End to Playhead | Shift+] | Trims the end of the clip under the playhead to the playhead, leaving a gap. |
 | Ripple Trim Start to Playhead | Ctrl+Shift+[ | Trims the start of the clip to the playhead and closes the gap. |
@@ -208,6 +212,8 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 | Add Subtitle Track |  | Adds a subtitle track to the timeline. |
 | Add Subtitle |  | Adds a 3-second caption at the playhead on the subtitle track. |
 | Delete Empty Tracks |  | Removes every track that has no clips (keeping one video and one audio track and locked tracks). |
+| Lock All Tracks |  | Locks every track of the timeline so nothing on it can be changed. |
+| Unlock All Tracks |  | Unlocks every track of the timeline. |
 | Bounce Mix to Track |  | Renders the whole audio mix, as it is heard and exported, into a new audio track as one clip. |
 | Bounce Selected Tracks |  | Renders each audio track with a selected clip (or with its track selector on), with its effects and fader, into a new audio track of its own. |
 | Duplicate Timeline |  | Makes a copy of the current timeline in the project. |
@@ -272,6 +278,7 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 | Retime > Increase Clip Speed by 10% |  | Makes the selected clips 10 percentage points faster. |
 | Retime > Decrease Clip Speed by 10% |  | Makes the selected clips 10 percentage points slower. |
 | Retime > Freeze Frame | Shift+R | Makes the selected clips hold the frame under the playhead as a still. |
+| Retime > Reset Clip Speed |  | Sets the selected clips back to normal speed (100 %, forward), removing speed changes, ramps and freezes. |
 | Retime > Retime Curve | Ctrl+Shift+R | Opens the retime curve of the selected clip, to change its speed over time. |
 | New Compound Clip… |  | Combines the selected clips into one compound clip with its own timeline inside. |
 | New Fusion Clip… |  | Combines the selected clips into one Fusion clip and opens its graph on the Compositing page. |
@@ -358,6 +365,7 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 | Add Marker | M | Adds a marker at the playhead. |
 | Add and Modify Marker… | Ctrl+M | Adds a marker at the playhead, or edits the one there, in a dialog (name, colour, note, length). |
 | Delete Marker | Alt+M | Deletes the marker at the playhead. |
+| Delete All Markers |  | Deletes every marker of the timeline. |
 
 ## View
 
@@ -618,7 +626,7 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 
 # Streamlined menu layout
 
-Preferences > UI Settings > Menu layout offers the menus above (Resolve, the default) or this arrangement (Streamlined): 442 commands in 15 tables (menus, page menus and the last table), no menu longer than 12 entries, grouped by task, with plain names. The commands, their keys and descriptions are the same in both. The page menu (Cut, Nodes or Grade) is shown on its page only; the tables below list all three. Commands that are on no menu are in the last table.
+Preferences > UI Settings > Menu layout offers the menus above (Resolve, the default) or this arrangement (Streamlined): 450 commands in 15 tables (menus, page menus and the last table), no menu longer than 12 entries, grouped by task, with plain names. The commands, their keys and descriptions are the same in both. The page menu (Cut, Nodes or Grade) is shown on its page only; the tables below list all three. Commands that are on no menu are in the last table.
 
 ## Streamlined Kinoklip
 
@@ -797,6 +805,8 @@ Preferences > UI Settings > Menu layout offers the menus above (Resolve, the def
 | Tracks > Add Audio Track |  | Adds an audio track to the timeline. |
 | Tracks > Add Subtitle Track |  | Adds a subtitle track to the timeline. |
 | Tracks > Delete Empty Tracks |  | Removes every track that has no clips (keeping one video and one audio track and locked tracks). |
+| Tracks > Lock All Tracks |  | Locks every track of the timeline so nothing on it can be changed. |
+| Tracks > Unlock All Tracks |  | Unlocks every track of the timeline. |
 | Tracks > Bounce Mix to Track |  | Renders the whole audio mix, as it is heard and exported, into a new audio track as one clip. |
 | Tracks > Bounce Selected Tracks |  | Renders each audio track with a selected clip (or with its track selector on), with its effects and fader, into a new audio track of its own. |
 | Timelines > New Timeline… | Ctrl+N | Creates a new timeline in the project, asking for its name and settings. |
@@ -832,6 +842,7 @@ Preferences > UI Settings > Menu layout offers the menus above (Resolve, the def
 | Speed and Duration > Retime Controls | Ctrl+R | Shows the retime controls on the selected clips for changing speed along the clip. |
 | Speed and Duration > Retime Curve | Ctrl+Shift+R | Opens the retime curve of the selected clip, to change its speed over time. |
 | Speed and Duration > Freeze Frame | Shift+R | Makes the selected clips hold the frame under the playhead as a still. |
+| Speed and Duration > Reset Speed |  | Sets the selected clips back to normal speed (100 %, forward), removing speed changes, ramps and freezes. |
 | Link | Ctrl+Alt+L | Links the selected clips so they are selected and moved together. |
 | Unlink |  | Removes the link between the selected clips. |
 | Keyframes > Add | Alt+K | Adds a keyframe at the playhead to the parameter being edited on the selected clip. |
@@ -918,6 +929,10 @@ Preferences > UI Settings > Menu layout offers the menus above (Resolve, the def
 | Nudge > Right 1 Frame | . | Moves the selected clips or edit point one frame to the right. |
 | Nudge > Left Several Frames | Shift+, | Moves the selected clips or edit point several frames to the left (the number is set in Preferences). |
 | Nudge > Right Several Frames | Shift+. | Moves the selected clips or edit point several frames to the right (the number is set in Preferences). |
+| Nudge > Slip Left 1 Frame | Alt+, | Slips the selected clips one frame to the left: the clip stays in place and shows material from one frame later. |
+| Nudge > Slip Right 1 Frame | Alt+. | Slips the selected clips one frame to the right: the clip stays in place and shows material from one frame earlier. |
+| Nudge > Slide Left 1 Frame | Ctrl+Alt+, | Slides the selected clips one frame to the left between their neighbours, which are trimmed to follow. |
+| Nudge > Slide Right 1 Frame | Ctrl+Alt+. | Slides the selected clips one frame to the right between their neighbours, which are trimmed to follow. |
 | Move > Swap with Previous | Ctrl+Shift+, | Swaps the selected clip with the clip before it. |
 | Move > Swap with Next | Ctrl+Shift+. | Swaps the selected clip with the clip after it. |
 | Move > Up a Track | Alt+Up | Moves the selected clips one track up, replacing what is there. |
@@ -940,6 +955,7 @@ Preferences > UI Settings > Menu layout offers the menus above (Resolve, the def
 | Add Marker | M | Adds a marker at the playhead. |
 | Add Marker with Note… | Ctrl+M | Adds a marker at the playhead, or edits the one there, in a dialog (name, colour, note, length). |
 | Delete Marker | Alt+M | Deletes the marker at the playhead. |
+| Delete All Markers |  | Deletes every marker of the timeline. |
 | Flag Clip |  | Adds or removes a coloured flag on the selected clips (the colour is chosen in the timeline tool bar). |
 
 ## Streamlined Playback

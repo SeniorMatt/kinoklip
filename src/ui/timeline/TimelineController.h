@@ -479,6 +479,15 @@ public slots:
     void toggleAutoSelectByNumber(TrackType type, int number);
     /// Alt+M: deletes the timeline marker at the playhead.
     void deleteMarkerAtPlayhead();
+    /// Mark > Delete All Markers: removes every timeline marker. One undo step.
+    void deleteAllMarkers();
+    /// Trim > Slip / Slide Clip Left / Right One Frame (any tool): slips or slides the selected
+    /// clips by @p frames (positive = right). One undo step.
+    void slipSlideSelection(int64_t frames, bool slide);
+    /// Timeline > Lock All Tracks / Unlock All Tracks. One undo step.
+    void setAllTracksLocked(bool locked);
+    /// Clip > Retime > Reset Clip Speed: the selected clips back to 100 %, forward, no ramps.
+    bool resetSelectionSpeed();
     /// Ctrl+D: gives the selected clips (with linked parts) a duration of @p frames, rippling
     /// later clips. Limited by the media. Returns whether anything changed.
     bool setSelectionDuration(int64_t frames);
