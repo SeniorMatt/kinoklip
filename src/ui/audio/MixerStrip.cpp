@@ -864,9 +864,18 @@ void MixerStrip::refresh(int64_t frame)
     }
     if (m_pan)
         m_pan->setValue(m_controller->controlValue(m_target, C::Pan, double(frame)));
+    const bool surround51 = m_controller->data().mixer.format == BusFormat::Surround51;
+    if (m_target.isBus()) {
+        // A 5.1 main bus is mixed without the bus strips: they are switched off, not left to
+        // look as if they worked.
+        setEnabled(!surround51);
+        setToolTip(surround51 ? tr("Bus strips work on stereo only: this bus is not applied to "
+                                   "a 5.1 main bus")
+                              : QString());
+    }
     // 5.1: the room panner replaces the stereo pan knob of a track.
     if (m_surroundPan) {
-        const bool surround = m_controller->data().mixer.format == BusFormat::Surround51;
+        const bool surround = surround51;
         m_surroundPan->setVisible(surround);
         if (m_pan)
             m_pan->setVisible(!surround);

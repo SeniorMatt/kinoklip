@@ -56,6 +56,17 @@ void MeterModel::feed(MeterReading& r, const ChannelLevel& level, qint64 nowMs, 
     }
 }
 
+MeterReading MeterModel::surroundOutput(int channel) const
+{
+    return channel >= 0 && channel < 6 ? m_surround[channel] : MeterReading {};
+}
+
+const char* MeterModel::surroundLabel(int channel)
+{
+    static const char* const names[6] = {"L", "R", "C", "LFE", "Ls", "Rs"};
+    return channel >= 0 && channel < 6 ? names[channel] : "";
+}
+
 void MeterModel::setFrame(const MeterFrame& frame)
 {
     const qint64 now = m_clock.elapsed();
@@ -79,6 +90,17 @@ void MeterModel::setFrame(const MeterFrame& frame)
     out.peak[0] = frame.levels.output[0];
     out.peak[1] = frame.levels.output[1];
     feed(m_output, out, now, fallDb);
+    m_surroundActive = frame.levels.surround;
+    for (int c = 0; c < 6; ++c) {
+        if (frame.levels.surround) {
+            ChannelLevel sl;
+            sl.mono = true;
+            sl.peak[0] = frame.levels.outputSurround[c];
+            feed(m_surround[c], sl, now, fallDb);
+        } else {
+            fall(m_surround[c], now, fallDb);
+        }
+    }
     if (!m_decay.isActive())
         m_decay.start();
     emit changed();
@@ -102,6 +124,8 @@ void MeterModel::decay()
     for (MeterReading& r : m_buses)
         step(r);
     step(m_output);
+    for (MeterReading& r : m_surround)
+        step(r);
     if (!any)
         m_decay.stop();
     emit changed();
@@ -112,6 +136,9 @@ void MeterModel::clear()
     m_tracks.clear();
     m_buses.clear();
     m_output = MeterReading {};
+    for (MeterReading& r : m_surround)
+        r = MeterReading {};
+    m_surroundActive = false;
     m_frame = MeterFrame {};
     m_decay.stop();
     emit changed();
