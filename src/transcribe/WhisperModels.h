@@ -18,6 +18,11 @@ namespace kk::transcribe {
 /// The model with this id, or nullptr.
 [[nodiscard]] const matting::ModelInfo* whisperModelById(const QString& id);
 
+/// The speech detector (Silero VAD, MIT) that goes with every speech model: it finds where somebody
+/// speaks, so Whisper does not invent lines over silence or music. Downloaded together with the speech
+/// model, under the same consent.
+[[nodiscard]] const matting::ModelInfo& whisperVadModel();
+
 /// One spoken language the model knows: Whisper code ("de") and its display name in the
 /// user's language ("German"). Index 0 is "Auto" with an empty code.
 struct LanguageChoice {

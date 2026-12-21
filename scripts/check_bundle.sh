@@ -248,6 +248,23 @@ for f in "$B"/usr/lib/*.so* "$B"/usr/lib/qt/*.so*; do
     fi
 done
 
+# The speech engine: libwhisper + libggml next to the binary, the CPU variants in usr/lib/kinoklip-ggml
+# including the baseline one (x64 on x86-64, armv8.0_1 on ARM64) that runs on every CPU of the platform.
+if [ -f "$B/usr/lib/libwhisper.so.1" ] || ls "$B"/usr/lib/libwhisper.so* >/dev/null 2>&1; then
+    ls "$B"/usr/lib/libggml.so* >/dev/null 2>&1 || { echo "MISSING: usr/lib/libggml.so"; errors=$((errors + 1)); }
+    ls "$B"/usr/lib/libggml-base.so* >/dev/null 2>&1 || { echo "MISSING: usr/lib/libggml-base.so"; errors=$((errors + 1)); }
+    nvar=$(ls "$B"/usr/lib/kinoklip-ggml/libggml-cpu-*.so 2>/dev/null | wc -l)
+    if [ "$nvar" -eq 0 ]; then
+        echo "MISSING: no CPU variants in usr/lib/kinoklip-ggml (speech would not start)"
+        errors=$((errors + 1))
+    elif [ ! -e "$B/usr/lib/kinoklip-ggml/libggml-cpu-x64.so" ] && [ ! -e "$B/usr/lib/kinoklip-ggml/libggml-cpu-armv8.0_1.so" ]; then
+        echo "MISSING: the baseline CPU variant (x64 / armv8.0_1) in usr/lib/kinoklip-ggml"
+        errors=$((errors + 1))
+    else
+        echo "speech engine: $nvar CPU variants"
+    fi
+fi
+
 check_pass normal "$B/usr/lib/qt"
 check_pass fallback "$B/usr/lib/fallback:$B/usr/lib/qt"
 

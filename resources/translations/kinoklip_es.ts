@@ -4141,6 +4141,10 @@ Probablemente el sistema cerró el programa porque el equipo se quedó sin memor
         <source>Writes down what is said in the timeline&apos;s audio with a speech model that runs on this computer. Each model is downloaded only when you ask.</source>
         <translation>Escribe lo que se dice en el audio de la línea de tiempo con un modelo de voz que se ejecuta en este equipo. Cada modelo se descarga solo cuando lo pides.</translation>
     </message>
+    <message>
+        <source>Both files are downloaded together.</source>
+        <translation>Ambos archivos se descargan juntos.</translation>
+    </message>
 </context>
 <context>
     <name>kk::AiModelsPage</name>
@@ -42876,6 +42880,10 @@ Los clips, marcadores y efectos se mantienen en el mismo momento y los fotograma
     <message>
         <source>This build of Kinoklip does not include the speech engine (whisper.cpp). Build with -DKK_WITH_WHISPER=ON to get Create Subtitles from Audio.</source>
         <translation>Esta compilación de Kinoklip no incluye el motor de voz (whisper.cpp). Compila con -DKK_WITH_WHISPER=ON para obtener Crear subtítulos desde el audio.</translation>
+    </message>
+    <message>
+        <source>Finds where somebody is speaking, so the subtitles are not invented over silence or music. It is small and runs on your computer; nothing is sent anywhere.</source>
+        <translation>Detecta cuándo habla alguien, para que los subtítulos no se inventen sobre el silencio o la música. Es pequeño y se ejecuta en su ordenador; no se envía nada a ningún sitio.</translation>
     </message>
 </context>
 </TS>

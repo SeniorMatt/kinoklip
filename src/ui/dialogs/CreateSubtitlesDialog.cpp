@@ -238,13 +238,16 @@ void CreateSubtitlesDialog::start()
         const auto* model = transcribe::whisperModelById(modelId());
         if (!model)
             return;
-        if (!matting::isInstalled(*model) && !ModelDownloadDialog::run(this, *model)) {
+        const matting::ModelInfo& vad = transcribe::whisperVadModel();
+        if ((!matting::isInstalled(*model) || !matting::isInstalled(vad))
+            && !ModelDownloadDialog::run(this, *model, &vad)) {
             m_status->setText(tr("The speech model is needed and was not downloaded."));
             refreshModelTexts();
             return;
         }
         refreshModelTexts();
         req.options.modelPath = matting::modelPath(*model);
+        req.options.vadModelPath = matting::modelPath(vad);
     }
     m_layout = {};
     m_layout.maxCharsPerLine = maxChars();

@@ -4149,6 +4149,10 @@ The program was probably closed by the system because the computer ran out of me
         <source>Writes down what is said in the timeline&apos;s audio with a speech model that runs on this computer. Each model is downloaded only when you ask.</source>
         <translation>Записывает сказанное в звуке таймлайна с помощью речевой модели, работающей на этом компьютере. Каждая модель загружается только по вашей просьбе.</translation>
     </message>
+    <message>
+        <source>Both files are downloaded together.</source>
+        <translation>Оба файла скачиваются вместе.</translation>
+    </message>
 </context>
 <context>
     <name>kk::AiModelsPage</name>
@@ -42903,6 +42907,10 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>This build of Kinoklip does not include the speech engine (whisper.cpp). Build with -DKK_WITH_WHISPER=ON to get Create Subtitles from Audio.</source>
         <translation>В этой сборке Kinoklip нет речевого движка (whisper.cpp). Соберите с -DKK_WITH_WHISPER=ON, чтобы получить «Создать субтитры из звука».</translation>
+    </message>
+    <message>
+        <source>Finds where somebody is speaking, so the subtitles are not invented over silence or music. It is small and runs on your computer; nothing is sent anywhere.</source>
+        <translation>Находит, где кто-то говорит, чтобы субтитры не выдумывались поверх тишины или музыки. Модель маленькая и работает на вашем компьютере; ничего никуда не отправляется.</translation>
     </message>
 </context>
 </TS>

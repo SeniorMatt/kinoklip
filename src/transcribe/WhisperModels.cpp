@@ -33,6 +33,9 @@ matting::ModelInfo make(const char* id, const char* name, const char* file, qint
     return m;
 }
 
+// ggml-org/whisper-vad (Silero VAD v6.2.0 converted for whisper.cpp), pinned like the speech models.
+constexpr const char* kVadRevision = "9ffd54a1e1ee413ddf265af9913beaf518d1639b";
+
 QString tr(const char* text)
 {
     return QCoreApplication::translate("kk::transcribe", text);
@@ -66,6 +69,28 @@ const QVector<matting::ModelInfo>& whisperModels()
 {
     static const QVector<matting::ModelInfo> models = build();
     return models;
+}
+
+const matting::ModelInfo& whisperVadModel()
+{
+    static const matting::ModelInfo m = [] {
+        matting::ModelInfo v;
+        v.id = QStringLiteral("whisper-vad-silero-v6.2.0");
+        v.name = QStringLiteral("Speech detector: Silero VAD");
+        v.description = tr("Finds where somebody is speaking, so the subtitles are not invented over "
+                           "silence or music. It is small and runs on your computer; nothing is sent "
+                           "anywhere.");
+        v.fileName = QStringLiteral("ggml-silero-v6.2.0.bin");
+        v.sizeBytes = 885098;
+        v.sha256 = QStringLiteral("2aa269b785eeb53a82983a20501ddf7c1d9c48e33ab63a41391ac6c9f7fb6987");
+        v.url = QUrl(QStringLiteral("https://huggingface.co/ggml-org/whisper-vad/resolve/%1/%2")
+                         .arg(QString::fromLatin1(kVadRevision), v.fileName));
+        v.licence = QStringLiteral("MIT (Silero VAD)");
+        v.licenceUrl = QUrl(QStringLiteral("https://github.com/snakers4/silero-vad/blob/master/LICENSE"));
+        v.sourceUrl = QUrl(QStringLiteral("https://huggingface.co/ggml-org/whisper-vad"));
+        return v;
+    }();
+    return m;
 }
 
 const matting::ModelInfo& defaultWhisperModel()

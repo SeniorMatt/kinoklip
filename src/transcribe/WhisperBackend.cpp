@@ -3,19 +3,119 @@
 
 #include "transcribe/WhisperModels.h"
 
+#include <QCoreApplication>
+#include <QDebug>
+#include <QDir>
+#include <QFileInfo>
+#include <QRegularExpression>
 #include <QThread>
 
 #ifdef KK_HAVE_WHISPER
+#include <ggml-backend.h>
 #include <whisper.h>
 #endif
+
+#include <mutex>
 
 #include <algorithm>
 #include <cstring>
 
 namespace kk::transcribe {
 
+int defaultWhisperThreads(int logicalCpus)
+{
+    const int hw = std::max(1, logicalCpus);
+#if defined(__x86_64__) || defined(_M_X64)
+    if (hw >= 4)
+        return std::clamp(hw / 2, 1, 8);
+#endif
+    return std::min(hw, 8);
+}
+
 #ifdef KK_HAVE_WHISPER
 namespace {
+
+QString g_engineInfo;
+
+#ifdef KK_GGML_BACKEND_DL
+// The folder with the CPU variants: only places inside the package, next to the program.
+QString variantDir()
+{
+    const QString app = QCoreApplication::applicationDirPath();
+    for (const QString& rel : {QStringLiteral("/kinoklip-ggml"), QStringLiteral("/../lib/kinoklip-ggml")}) {
+        const QFileInfo fi(app + rel);
+        if (fi.isDir())
+            return fi.canonicalFilePath();
+    }
+    return {};
+}
+#endif
+
+QString cpuFeatureLine()
+{
+    QString line;
+    ggml_backend_reg_t reg = ggml_backend_reg_by_name("CPU");
+    if (!reg)
+        return line;
+    auto fn = reinterpret_cast<ggml_backend_get_features_t>(
+        ggml_backend_reg_get_proc_address(reg, "ggml_backend_get_features"));
+    if (!fn)
+        return line;
+    for (const ggml_backend_feature* f = fn(reg); f && f->name; ++f)
+        if (f->value && f->value[0] == '1')
+            line += QStringLiteral(" %1").arg(QString::fromUtf8(f->name));
+    return line.trimmed();
+}
+
+void loadEngine()
+{
+#ifdef KK_GGML_BACKEND_DL
+    const QString dir = variantDir();
+    if (dir.isEmpty()) {
+        g_engineInfo = QStringLiteral("no CPU variants folder (kinoklip-ggml) in the package");
+        qWarning().noquote() << "speech engine:" << g_engineInfo;
+        return;
+    }
+    qunsetenv("GGML_BACKEND_PATH"); // never a folder the user's environment names
+    QString chosen;
+    const QByteArray want = qgetenv("KK_WHISPER_CPU_VARIANT");
+    if (!want.isEmpty()) {
+        static const QRegularExpression ok(QStringLiteral("^[A-Za-z0-9._]+$"));
+        const QString tag = QString::fromLatin1(want);
+        if (ok.match(tag).hasMatch()) {
+#ifdef Q_OS_WIN
+            const QString file = QStringLiteral("%1/ggml-cpu-%2.dll").arg(dir, tag);
+#else
+            const QString file = QStringLiteral("%1/libggml-cpu-%2.so").arg(dir, tag);
+#endif
+            if (QFileInfo::exists(file) && ggml_backend_load(file.toUtf8().constData())) {
+                chosen = QStringLiteral("ggml-cpu-") + tag + QStringLiteral(" (forced)");
+            }
+        }
+    }
+    if (chosen.isEmpty()) {
+        ggml_backend_load_all_from_path(dir.toUtf8().constData());
+        chosen = QStringLiteral("best of the variants in kinoklip-ggml");
+    }
+    const QString feats = cpuFeatureLine();
+    if (!ggml_backend_reg_by_name("CPU")) {
+        g_engineInfo = QStringLiteral("no CPU variant could be loaded from %1").arg(dir);
+        qWarning().noquote() << "speech engine:" << g_engineInfo;
+        return;
+    }
+    g_engineInfo = QStringLiteral("CPU variant %1, features: %2").arg(chosen, feats);
+#else
+    g_engineInfo = QStringLiteral("CPU code built in, features: %1").arg(cpuFeatureLine());
+#endif
+    qInfo().noquote() << "speech engine:" << g_engineInfo;
+}
+
+bool engineReady()
+{
+    static std::once_flag once;
+    std::call_once(once, loadEngine);
+    return ggml_backend_reg_by_name("CPU") != nullptr;
+}
 
 struct Hooks
 {
@@ -33,6 +133,11 @@ public:
         Transcript* out, QString* error) override
     {
         whisper_log_set(silentLog, nullptr);
+        if (!engineReady()) {
+            if (error)
+                *error = QStringLiteral("The speech engine could not start: %1").arg(g_engineInfo);
+            return false;
+        }
         whisper_context_params cp = whisper_context_default_params();
         cp.use_gpu = false;
         whisper_context* ctx = whisper_init_from_file_with_params(
@@ -56,8 +161,15 @@ public:
         p.print_realtime = false;
         p.print_timestamps = false;
         p.print_special = false;
-        const int hw = std::max(1, QThread::idealThreadCount());
-        p.n_threads = options.threads > 0 ? options.threads : std::min(hw, 8);
+        p.n_threads = options.threads > 0 ? options.threads
+                                          : defaultWhisperThreads(QThread::idealThreadCount());
+        // Speech detection (Silero): whisper only sees the parts with speech, so it no longer invents
+        // lines over silence or music. Times stay on the original timeline (whisper maps them back).
+        const QByteArray vad = options.vadModelPath.toUtf8();
+        if (!vad.isEmpty() && QFileInfo::exists(options.vadModelPath)) {
+            p.vad = true;
+            p.vad_model_path = vad.constData();
+        }
         Hooks hooks{cancel, &progress};
         p.progress_callback = [](whisper_context*, whisper_state*, int percent, void* user) {
             auto* h = static_cast<Hooks*>(user);
@@ -116,6 +228,9 @@ private:
             const int nt = whisper_full_n_tokens(ctx, i);
             for (int t = 0; t < nt; ++t) {
                 const whisper_token_data d = whisper_full_get_token_data(ctx, i, t);
+                // not d.t0/d.t1: they are on the silence-free timeline when speech detection is on
+                const int64_t tok0 = whisper_full_get_token_t0(ctx, i, t);
+                const int64_t tok1 = whisper_full_get_token_t1(ctx, i, t);
                 if (d.id >= eot)
                     continue; // timestamp and control tokens
                 const char* piece = whisper_full_get_token_text(ctx, i, t);
@@ -124,9 +239,9 @@ private:
                 if (piece[0] == ' ')
                     flush();
                 if (bytes.empty())
-                    wStart = d.t0 * 10000;
+                    wStart = tok0 * 10000;
                 bytes += piece;
-                wEnd = d.t1 * 10000;
+                wEnd = tok1 * 10000;
             }
             flush();
             if (!seg.text.isEmpty() || !seg.words.isEmpty())
@@ -140,6 +255,12 @@ private:
 std::unique_ptr<Backend> makeWhisperBackend()
 {
     return std::make_unique<WhisperBackend>();
+}
+
+QString speechEngineInfo()
+{
+    engineReady();
+    return g_engineInfo;
 }
 
 #else // !KK_HAVE_WHISPER
@@ -161,6 +282,11 @@ public:
 std::unique_ptr<Backend> makeWhisperBackend()
 {
     return std::make_unique<MissingBackend>();
+}
+
+QString speechEngineInfo()
+{
+    return {};
 }
 
 #endif

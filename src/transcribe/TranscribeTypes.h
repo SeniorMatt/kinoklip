@@ -45,7 +45,8 @@ struct BackendOptions
 {
     QString modelPath; ///< the model file (WhisperModels)
     QString language; ///< ISO 639-1 code; empty = detect it
-    int threads = 0; ///< 0 = pick from the CPU
+    int threads = 0; ///< 0 = pick from the CPU (defaultWhisperThreads)
+    QString vadModelPath; ///< Silero speech detector; empty = no detection, whisper hears everything
 };
 
 /// A speech-to-text engine. transcribe() runs on a worker thread and may take minutes.

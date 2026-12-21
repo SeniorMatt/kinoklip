@@ -52,17 +52,24 @@ QString infoHtml(const matting::ModelInfo& m)
 
 } // namespace
 
-ModelDownloadDialog::ModelDownloadDialog(const matting::ModelInfo& model, QWidget* parent)
+ModelDownloadDialog::ModelDownloadDialog(
+    const matting::ModelInfo& model, QWidget* parent, const matting::ModelInfo* also)
     : QDialog(parent)
     , m_model(model)
 {
+    if (also && !matting::isInstalled(*also))
+        m_also = *also;
     setObjectName(QStringLiteral("ModelDownloadDialog"));
     setWindowTitle(tr("Download AI Model"));
     auto* layout = new QVBoxLayout(this);
     auto* badge = new QLabel(tr("AI tool"));
     badge->setObjectName(QStringLiteral("AiBadge"));
     layout->addWidget(badge);
-    m_info = new QLabel(infoHtml(model));
+    QString html = infoHtml(model);
+    if (m_also)
+        html += QStringLiteral("<hr>") + infoHtml(*m_also)
+            + QStringLiteral("<p>%1</p>").arg(tr("Both files are downloaded together."));
+    m_info = new QLabel(html);
     m_info->setObjectName(QStringLiteral("ModelInfo"));
     m_info->setWordWrap(true);
     m_info->setTextFormat(Qt::RichText);
@@ -111,7 +118,8 @@ void ModelDownloadDialog::startDownload()
     if (m_job && m_job->isRunning())
         return;
     delete m_job;
-    m_job = new matting::ModelDownload(m_model, this);
+    const matting::ModelInfo& current = m_inAlso && m_also ? *m_also : m_model;
+    m_job = new matting::ModelDownload(current, this);
     connect(m_job, &matting::ModelDownload::progress, this, [this](qint64 got, qint64 total) {
         m_progress->setValue(total > 0 ? int(got * 1000 / total) : 0);
         m_message->setText(
@@ -127,6 +135,12 @@ void ModelDownloadDialog::startDownload()
 
 void ModelDownloadDialog::onFinished(bool ok, const QString& message)
 {
+    if (ok && !m_inAlso && m_also && !matting::isInstalled(*m_also)) {
+        m_inAlso = true; // the companion file follows without another click
+        m_download->setEnabled(true);
+        startDownload();
+        return;
+    }
     m_progress->hide();
     m_download->setEnabled(!ok);
     m_message->setText(message);
@@ -141,11 +155,12 @@ bool ModelDownloadDialog::run(QWidget* parent)
     return run(parent, matting::defaultModel());
 }
 
-bool ModelDownloadDialog::run(QWidget* parent, const matting::ModelInfo& model)
+bool ModelDownloadDialog::run(
+    QWidget* parent, const matting::ModelInfo& model, const matting::ModelInfo* also)
 {
-    ModelDownloadDialog dialog(model, parent);
+    ModelDownloadDialog dialog(model, parent, also);
     dialog.exec();
-    return matting::isInstalled(model);
+    return matting::isInstalled(model) && (!also || matting::isInstalled(*also));
 }
 
 // ---- Preferences > System > AI Models ----
@@ -338,6 +353,18 @@ private:
                                 ? tr("installed (%1)")
                                       .arg(matting::sizeText(matting::installedBytes(m)))
                                 : tr("not installed"));
+        {
+            const matting::ModelInfo& vad = transcribe::whisperVadModel();
+            text += QStringLiteral("<p>%1 %2<br>%3 %4, %5 %6<br>%7 %8<br>%9 %10</p>")
+                        .arg(tr("Model:"), vad.name.toHtmlEscaped(), tr("Size:"),
+                            matting::sizeText(vad.sizeBytes), tr("Licence:"),
+                            vad.licence.toHtmlEscaped(), tr("Source:"), link(vad.sourceUrl),
+                            tr("Model file:"),
+                            matting::isInstalled(vad)
+                                ? tr("installed (%1)")
+                                      .arg(matting::sizeText(matting::installedBytes(vad)))
+                                : tr("not installed"));
+        }
         text += QStringLiteral("<p>%1 %2</p>")
                     .arg(tr("Runtime:"),
                         status.runtimeCompiled ? status.runtime : tr("not part of this build"));
