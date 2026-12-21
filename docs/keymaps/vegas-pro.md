@@ -14,9 +14,9 @@ the page keys keep Kinoklip's (Resolve's) keys.
 - **likely**: believed correct, not checked against the program;
 - **unsure**: best guess; please correct it in `scripts/keymap-presets.py` if it differs.
 
-Counts: 417 commands; 39 mapped to Vegas Pro's key (sure 17, likely 20,
-unsure 2); 164 keep the default (Resolve) key; 7 have no key because
-Vegas Pro uses it for something else; 207 have no key in either.
+Counts: 441 commands; 39 mapped to Vegas Pro's key (sure 17, likely 20,
+unsure 2); 168 keep the default (Resolve) key; 7 have no key because
+Vegas Pro uses it for something else; 227 have no key in either.
 
 To change a key: edit the preset's section in `scripts/keymap-presets.py` and run it (it writes
 the JSON file and this page and stops when a key is used twice in one scope);
@@ -65,7 +65,6 @@ the JSON file and this page and stops when a key is used twice in one scope);
 | Previous Marker | `transport.prev_marker` | `Ctrl+Left` | likely | previous marker or region edge in Vegas |
 | Next Marker | `transport.next_marker` | `Ctrl+Right` | likely |  |
 | Loop | `transport.loop` | `Q` | sure | Vegas toggles loop playback with Q |
-| Ping Pong Playback | `transport.ping_pong` | (none) |  |  |
 
 ## Unbound: the key does something else in Vegas Pro
 
@@ -112,6 +111,10 @@ shares with a Vegas Pro command was removed, see the note).
 | Dynamic Trim Mode (J/K/L trim the selected edit) | `trim.dynamic` | `W` |  |
 | Nudge / Trim Several Frames Left | `trim.nudge_left_multi` | `Shift+,` |  |
 | Nudge / Trim Several Frames Right | `trim.nudge_right_multi` | `Shift+.` |  |
+| Slip Clip Left One Frame | `trim.slip_left` | `Alt+,` |  |
+| Slip Clip Right One Frame | `trim.slip_right` | `Alt+.` |  |
+| Slide Clip Left One Frame | `trim.slide_left` | `Ctrl+Alt+,` |  |
+| Slide Clip Right One Frame | `trim.slide_right` | `Ctrl+Alt+.` |  |
 | Ripple Trim Start to Playhead (closes the gap) | `trim.ripple_trim_start` | `Ctrl+Shift+[` |  |
 | Ripple Trim End to Playhead (closes the gap) | `trim.ripple_trim_end` | `Ctrl+Shift+]` |  |
 | Extend Edit to Playhead | `trim.extend_edit` | `E` |  |

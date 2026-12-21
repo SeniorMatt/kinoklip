@@ -13,9 +13,9 @@ Kinoklip's matching panels; its workspaces (Alt+Shift+1 ...) switch Kinoklip's p
 - **likely**: believed correct, not checked against the program;
 - **unsure**: best guess; please correct it in `scripts/keymap-presets.py` if it differs.
 
-Counts: 417 commands; 87 mapped to Premiere Pro's key (sure 58, likely 22,
-unsure 7); 119 keep the default (Resolve) key; 7 have no key because
-Premiere Pro uses it for something else; 204 have no key in either.
+Counts: 441 commands; 87 mapped to Premiere Pro's key (sure 58, likely 22,
+unsure 7); 123 keep the default (Resolve) key; 7 have no key because
+Premiere Pro uses it for something else; 224 have no key in either.
 
 To change a key: edit the preset's section in `scripts/keymap-presets.py` and run it (it writes
 the JSON file and this page and stops when a key is used twice in one scope);
@@ -143,6 +143,10 @@ shares with a Premiere Pro command was removed, see the note).
 | Place on Top | `edit.place_on_top` | `F12` |  |
 | Append at End | `edit.append_at_end` | `Shift+F12` |  |
 | Preferences | `edit.preferences` | `Ctrl+,` |  |
+| Slip Clip Left One Frame | `trim.slip_left` | `Alt+,` |  |
+| Slip Clip Right One Frame | `trim.slip_right` | `Alt+.` |  |
+| Slide Clip Left One Frame | `trim.slide_left` | `Ctrl+Alt+,` |  |
+| Slide Clip Right One Frame | `trim.slide_right` | `Ctrl+Alt+.` |  |
 | Toggle Edit Point Side (out / roll / in) | `trim.cycle_edit` | `U` |  |
 | Swap Clip with Previous | `trim.swap_left` | `Ctrl+Shift+,` |  |
 | Swap Clip with Next | `trim.swap_right` | `Ctrl+Shift+.` |  |
@@ -195,7 +199,6 @@ shares with a Premiere Pro command was removed, see the note).
 | Play Reverse | `transport.play_reverse` | `Shift+Space` |  |
 | Record Voice-Over (count-in, then record the armed audio track while the timeline plays) | `transport.record` | `Ctrl+Alt+R` |  |
 | Loop | `transport.loop` | `Ctrl+/` |  |
-| Ping Pong Playback | `transport.ping_pong` | (none) |  |  |
 | Video Scopes (floating window: waveform, parade, vectorscope, histogram) | `view.video_scopes` | `Ctrl+Shift+W` |  |
 | Find in Media Pool (timeline clip) | `timeline.find_in_media_pool` | `Alt+F` |  |
 | Cut / Switch to Multicam Angle 1 | `multicam.angle_1` | `1` |  |

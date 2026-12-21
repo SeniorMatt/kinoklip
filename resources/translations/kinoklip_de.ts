@@ -3792,6 +3792,38 @@ Das Programm wurde wahrscheinlich vom System beendet, weil der Arbeitsspeicher d
         <source>Shows or hides the toolbar at the top of the window (the panel buttons and the project name) to give the pages more room; the panels can still be switched through their titles. Saved with the layout.</source>
         <translation>Zeigt oder verbirgt die Leiste oben im Fenster (die Panel-Schaltflächen und den Projektnamen), um den Seiten mehr Platz zu geben; die Panels lassen sich weiterhin über ihre Titel umschalten. Wird mit dem Layout gespeichert.</translation>
     </message>
+    <message>
+        <source>Slips the selected clips one frame to the left: the clip stays in place and shows material from one frame later.</source>
+        <translation>Verschiebt den Inhalt der ausgewählten Clips um ein Bild nach links: der Clip bleibt an seiner Stelle und zeigt Material von einem Bild später.</translation>
+    </message>
+    <message>
+        <source>Slips the selected clips one frame to the right: the clip stays in place and shows material from one frame earlier.</source>
+        <translation>Verschiebt den Inhalt der ausgewählten Clips um ein Bild nach rechts: der Clip bleibt an seiner Stelle und zeigt Material von einem Bild früher.</translation>
+    </message>
+    <message>
+        <source>Slides the selected clips one frame to the left between their neighbours, which are trimmed to follow.</source>
+        <translation>Schiebt die ausgewählten Clips um ein Bild nach links zwischen ihre Nachbarn, die entsprechend gekürzt werden.</translation>
+    </message>
+    <message>
+        <source>Slides the selected clips one frame to the right between their neighbours, which are trimmed to follow.</source>
+        <translation>Schiebt die ausgewählten Clips um ein Bild nach rechts zwischen ihre Nachbarn, die entsprechend gekürzt werden.</translation>
+    </message>
+    <message>
+        <source>Locks every track of the timeline so nothing on it can be changed.</source>
+        <translation>Sperrt alle Spuren der Timeline, sodass nichts darauf geändert werden kann.</translation>
+    </message>
+    <message>
+        <source>Unlocks every track of the timeline.</source>
+        <translation>Entsperrt alle Spuren der Timeline.</translation>
+    </message>
+    <message>
+        <source>Sets the selected clips back to normal speed (100 %, forward), removing speed changes, ramps and freezes.</source>
+        <translation>Setzt die ausgewählten Clips auf normale Geschwindigkeit (100 %, vorwärts) zurück und entfernt Tempoänderungen, Rampen und Standbilder.</translation>
+    </message>
+    <message>
+        <source>Deletes every marker of the timeline.</source>
+        <translation>Löscht alle Marker der Timeline.</translation>
+    </message>
 </context>
 <context>
     <name>kk::ActionRegistry</name>
@@ -26541,6 +26573,38 @@ Dateien mit %1 importieren oder hier ablegen.</translation>
         <source>Show Interface Toolbar</source>
         <translation>Oberleiste anzeigen</translation>
     </message>
+    <message>
+        <source>Slip Left 1 Frame</source>
+        <translation>Slip 1 Bild links</translation>
+    </message>
+    <message>
+        <source>Slip Right 1 Frame</source>
+        <translation>Slip 1 Bild rechts</translation>
+    </message>
+    <message>
+        <source>Slide Left 1 Frame</source>
+        <translation>Slide 1 Bild links</translation>
+    </message>
+    <message>
+        <source>Slide Right 1 Frame</source>
+        <translation>Slide 1 Bild rechts</translation>
+    </message>
+    <message>
+        <source>Lock All Tracks</source>
+        <translation>Alle Spuren sperren</translation>
+    </message>
+    <message>
+        <source>Unlock All Tracks</source>
+        <translation>Alle Spuren entsperren</translation>
+    </message>
+    <message>
+        <source>Reset Speed</source>
+        <translation>Geschwindigkeit zurücksetzen</translation>
+    </message>
+    <message>
+        <source>Delete All Markers</source>
+        <translation>Alle Marker löschen</translation>
+    </message>
 </context>
 <context>
     <name>kk::MenuSearchBox</name>
@@ -37073,6 +37137,38 @@ Kinoklip neu starten, um sie anzuwenden.</translation>
         <source>Show Interface &amp;Toolbar</source>
         <translation>&amp;Oberleiste anzeigen</translation>
     </message>
+    <message>
+        <source>Slip Clip Left One Frame</source>
+        <translation>Clip um ein Bild nach links verschieben (Slip)</translation>
+    </message>
+    <message>
+        <source>Slip Clip Right One Frame</source>
+        <translation>Clip um ein Bild nach rechts verschieben (Slip)</translation>
+    </message>
+    <message>
+        <source>Slide Clip Left One Frame</source>
+        <translation>Clip um ein Bild nach links schieben (Slide)</translation>
+    </message>
+    <message>
+        <source>Slide Clip Right One Frame</source>
+        <translation>Clip um ein Bild nach rechts schieben (Slide)</translation>
+    </message>
+    <message>
+        <source>&amp;Lock All Tracks</source>
+        <translation>Alle Spuren &amp;sperren</translation>
+    </message>
+    <message>
+        <source>&amp;Unlock All Tracks</source>
+        <translation>Alle Spuren &amp;entsperren</translation>
+    </message>
+    <message>
+        <source>&amp;Reset Clip Speed</source>
+        <translation>Clip-Geschwindigkeit &amp;zurücksetzen</translation>
+    </message>
+    <message>
+        <source>Delete &amp;All Markers</source>
+        <translation>&amp;Alle Marker löschen</translation>
+    </message>
 </context>
 <context>
     <name>kk::StoragePage</name>
@@ -37693,6 +37789,22 @@ Kinoklip neu starten, um sie anzuwenden.</translation>
     <message>
         <source>Delete Transition</source>
         <translation>Übergang löschen</translation>
+    </message>
+    <message>
+        <source>Lock All Tracks</source>
+        <translation>Alle Spuren sperren</translation>
+    </message>
+    <message>
+        <source>Unlock All Tracks</source>
+        <translation>Alle Spuren entsperren</translation>
+    </message>
+    <message>
+        <source>Reset Clip Speed</source>
+        <translation>Clip-Geschwindigkeit zurücksetzen</translation>
+    </message>
+    <message>
+        <source>Delete All Markers</source>
+        <translation>Alle Marker löschen</translation>
     </message>
 </context>
 <context>

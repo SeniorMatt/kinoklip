@@ -14,9 +14,9 @@ tools; V and B insert and overwrite the clip zone.
 - **likely**: believed correct, not checked against the program;
 - **unsure**: best guess; please correct it in `scripts/keymap-presets.py` if it differs.
 
-Counts: 417 commands; 41 mapped to Kdenlive's key (sure 29, likely 11,
-unsure 1); 164 keep the default (Resolve) key; 5 have no key because
-Kdenlive uses it for something else; 207 have no key in either.
+Counts: 441 commands; 41 mapped to Kdenlive's key (sure 29, likely 11,
+unsure 1); 167 keep the default (Resolve) key; 6 have no key because
+Kdenlive uses it for something else; 227 have no key in either.
 
 To change a key: edit the preset's section in `scripts/keymap-presets.py` and run it (it writes
 the JSON file and this page and stops when a key is used twice in one scope);
@@ -75,6 +75,7 @@ Rebind these in Keyboard Customization if you use them.
 | Command | Action id | Default key | Why |
 |---|---|---|---|
 | New Timeline | `timeline.new` | `Ctrl+N` | Ctrl+N is New Project here |
+| Slide Clip Left One Frame | `trim.slide_left` | `Ctrl+Alt+,` | Ctrl+Alt+, is Keyboard Customization here |
 | Select Nearest Edit Point | `trim.select_nearest_edit` | `V` | V is Insert Clip here |
 | Swap Clip with Previous | `trim.swap_left` | `Ctrl+Shift+,` | Ctrl+Shift+, is Preferences here |
 | Freeze Frame (the clip shows the frame at the playhead) | `clip.freeze_frame` | `Shift+R` | Shift+R is Split Clip here |
@@ -110,6 +111,9 @@ shares with a Kdenlive command was removed, see the note).
 | Nudge / Trim One Frame Right | `trim.nudge_right` | `.` |  |
 | Nudge / Trim Several Frames Left | `trim.nudge_left_multi` | `Shift+,` |  |
 | Nudge / Trim Several Frames Right | `trim.nudge_right_multi` | `Shift+.` |  |
+| Slip Clip Left One Frame | `trim.slip_left` | `Alt+,` |  |
+| Slip Clip Right One Frame | `trim.slip_right` | `Alt+.` |  |
+| Slide Clip Right One Frame | `trim.slide_right` | `Ctrl+Alt+.` |  |
 | Trim Start to Playhead (leaves a gap) | `trim.trim_start` | `Shift+[` |  |
 | Trim End to Playhead (leaves a gap) | `trim.trim_end` | `Shift+]` |  |
 | Ripple Trim Start to Playhead (closes the gap) | `trim.ripple_trim_start` | `Ctrl+Shift+[` |  |
@@ -191,7 +195,6 @@ shares with a Kdenlive command was removed, see the note).
 | Previous Marker | `transport.prev_marker` | `Shift+Up` |  |
 | Next Marker | `transport.next_marker` | `Shift+Down` |  |
 | Loop | `transport.loop` | `Ctrl+/` |  |
-| Ping Pong Playback | `transport.ping_pong` | (none) |  |  |
 | Play Around Current Frame | `transport.play_around` | `/` |  |
 | New Bin | `mediapool.new_bin` | `Ctrl+Shift+N` |  |
 | Video Scopes (floating window: waveform, parade, vectorscope, histogram) | `view.video_scopes` | `Ctrl+Shift+W` |  |

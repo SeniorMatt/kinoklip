@@ -27,6 +27,21 @@ Version 0.18.0: the bugs and requests from GitHub, a new website, and these four
 - [ ] Platform: fewer dropped frames on the first play of 4K HEVC
 - [ ] Color: Versions of a grade (Local and Remote), Groups with Pre-Clip and Post-Clip grades (Remote versions and Groups are left)
 
+- [ ] Platform: macOS version (Apple Silicon first, then Intel; signing and notarization) (owner, 2026-12-21)
+- [ ] Platform: nightly builds every day from the latest code for Linux, ARM, Windows and the Flatpak nightly branch, published only when the full tests pass
+- [ ] Platform: opt-in updater on Windows and macOS (Check for Updates, download, verify, restart)
+- [ ] Media: Online Resources: free stock video, photos and music from Pexels and other open libraries inside the Media page (user request, #102)
+- [ ] Tracking: 3D camera tracker: solve the camera of a shot and place 3D text and models in it (user request, #97)
+- [ ] Tracking: Mocha-style planar tracking map with a surface grid you can pin a picture to (user request, #92)
+- [ ] Compositing: Puppet tool: pin points on a picture and bend it like a puppet (user request, #83)
+- [ ] Deliver: x264 advanced settings: preset, tune, profile and custom x264 parameters (user request, #86)
+- [ ] Edit: cut to the beat: detect the beats of a music track as markers and snap or auto-cut clips to them
+- [ ] Effects: lens correction with lensfun profiles: distortion, vignetting and chromatic aberration of real lenses
+- [ ] Color: film emulation looks from open film profiles, and a LUT made from a reference picture
+- [ ] Audio: split a song into stems (vocals, drums, bass, other) with an open local model (optional AI)
+- [ ] Titles: text animation presets: type on, fade by word, bounce, slide by letter (owner, 0.18)
+- [ ] Interface: command palette: search and run any command by name (Ctrl+Shift+P)
+
 ## Later
 
 ### Platform
@@ -133,11 +148,14 @@ Version 0.18.0: the bugs and requests from GitHub, a new website, and these four
 
 - An update check that runs without being asked: the opt-in updater (Help > Check for Updates; Windows installs it, Linux and the nightly channel point at the release page) makes no network request until the user opens it or turns on "Check for updates automatically", which is off by default (owner decision, 2026-12-22)
 - Final Cut Pro 7 / Premiere XML import and export (owner decision)
-- macOS version: Mac users already have plenty of editors (Resolve, Final Cut Pro, iMovie); also OpenGL is frozen there, so a port would need a Metal renderer, signing and a Mac to test on (owner, 2026-12-12)
 - AAF and FCPXML interchange (owner, 2026-11-11): OpenTimelineIO already moves timelines to Resolve, and its adapters can convert to both; brought back if a user asks.
 - Importing Resolve project files: they are undocumented and could only be read by analysing them (clean room). Moving work over stays possible through open formats (EDL today; see AAF and FCPXML under Later)
 
 ## Done
+
+- [x] Deliver: Quick Export from every page (owner, 0.18)
+- [x] Edit: easing library for keyframes with built-in curves (back, elastic, spring, bounce) and your own presets; handles snap flat (user requests, #99 #103)
+- [x] Interface: a slider for every number in the Inspector and the Color palettes, over a sensible range, as in Resolve (owner, 0.18)
 
 ### Playback
 

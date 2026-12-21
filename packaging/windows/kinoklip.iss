@@ -13,14 +13,23 @@
   #define OutputDir "..\..\dist\windows"
 #endif
 
+; /DNightly: a program of its own, next to the normal version. It leaves the project files to that one.
+#ifdef Nightly
+  #define App "Kinoklip Nightly"
+  #define Id "{{B2D7A6C4-0E3F-4C19-8E57-3A1C9D40F6E2}"
+#else
+  #define App "Kinoklip"
+  #define Id "{{6F0B3C1E-5D4A-4E55-9B6A-7B6C0F2A9A11}"
+#endif
+
 [Setup]
-AppId={{6F0B3C1E-5D4A-4E55-9B6A-7B6C0F2A9A11}
-AppName=Kinoklip
+AppId={#Id}
+AppName={#App}
 AppVersion={#AppVersion}
 AppPublisher=Kinoklip
 AppPublisherURL=https://github.com/SeniorMatt/kinoklip
-DefaultDirName={autopf}\Kinoklip
-DefaultGroupName=Kinoklip
+DefaultDirName={autopf}\{#App}
+DefaultGroupName={#App}
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
@@ -30,7 +39,7 @@ OutputDir={#OutputDir}
 OutputBaseFilename=Kinoklip-windows-x86_64-setup
 SetupIconFile=kinoklip.ico
 UninstallDisplayIcon={app}\bin\kinoklip.exe
-UninstallDisplayName=Kinoklip
+UninstallDisplayName={#App}
 LicenseFile={#SourceDir}\license.md
 Compression=lzma2
 SolidCompression=yes
@@ -42,21 +51,25 @@ VersionInfoDescription=Kinoklip setup
 
 [Tasks]
 Name: "desktopicon"; Description: "Create a desktop shortcut"; Flags: unchecked
+#ifndef Nightly
 Name: "associate"; Description: "Open Kinoklip project files (.kkproj, .kinoklip) with Kinoklip"
+#endif
 
 [Files]
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
 
 [Icons]
-Name: "{autoprograms}\Kinoklip"; Filename: "{app}\bin\kinoklip.exe"; WorkingDir: "{app}\bin"
-Name: "{autodesktop}\Kinoklip"; Filename: "{app}\bin\kinoklip.exe"; WorkingDir: "{app}\bin"; Tasks: desktopicon
+Name: "{autoprograms}\{#App}"; Filename: "{app}\bin\kinoklip.exe"; WorkingDir: "{app}\bin"
+Name: "{autodesktop}\{#App}"; Filename: "{app}\bin\kinoklip.exe"; WorkingDir: "{app}\bin"; Tasks: desktopicon
 
+#ifndef Nightly
 [Registry]
 Root: HKA; Subkey: "Software\Classes\.kkproj"; ValueType: string; ValueData: "Kinoklip.Project"; Flags: uninsdeletevalue; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\.kinoklip"; ValueType: string; ValueData: "Kinoklip.Project"; Flags: uninsdeletevalue; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\Kinoklip.Project"; ValueType: string; ValueData: "Kinoklip project"; Flags: uninsdeletekey; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\Kinoklip.Project\DefaultIcon"; ValueType: string; ValueData: "{app}\bin\kinoklip.exe,0"; Tasks: associate
 Root: HKA; Subkey: "Software\Classes\Kinoklip.Project\shell\open\command"; ValueType: string; ValueData: """{app}\bin\kinoklip.exe"" ""%1"""; Tasks: associate
+#endif
 
 [Run]
-Filename: "{app}\bin\kinoklip.exe"; Description: "Start Kinoklip"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\bin\kinoklip.exe"; Description: "Start {#App}"; Flags: nowait postinstall skipifsilent

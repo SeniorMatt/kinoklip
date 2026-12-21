@@ -136,6 +136,10 @@ const ActionSpec kActions[] = {
     {"trim", "trim.nudge_right",      QT_TRANSLATE_NOOP("kk::StandardActions", "Nudge One Frame &Right")},
     {"trim", "trim.nudge_left_multi", QT_TRANSLATE_NOOP("kk::StandardActions", "Nudge Several Frames Left")},
     {"trim", "trim.nudge_right_multi", QT_TRANSLATE_NOOP("kk::StandardActions", "Nudge Several Frames Right")},
+    {"trim", "trim.slip_left",        QT_TRANSLATE_NOOP("kk::StandardActions", "Slip Clip Left One Frame")},
+    {"trim", "trim.slip_right",       QT_TRANSLATE_NOOP("kk::StandardActions", "Slip Clip Right One Frame")},
+    {"trim", "trim.slide_left",       QT_TRANSLATE_NOOP("kk::StandardActions", "Slide Clip Left One Frame")},
+    {"trim", "trim.slide_right",      QT_TRANSLATE_NOOP("kk::StandardActions", "Slide Clip Right One Frame")},
     {"trim", "-"},
     {"trim", "trim.trim_start",       QT_TRANSLATE_NOOP("kk::StandardActions", "Trim &Start to Playhead")},
     {"trim", "trim.trim_end",         QT_TRANSLATE_NOOP("kk::StandardActions", "Trim &End to Playhead")},
@@ -173,6 +177,8 @@ const ActionSpec kActions[] = {
     {"timeline", "timeline.add_subtitle_track", QT_TRANSLATE_NOOP("kk::StandardActions", "Add Su&btitle Track")},
     {"timeline", "timeline.add_subtitle", QT_TRANSLATE_NOOP("kk::StandardActions", "Add Subtit&le")},
     {"timeline", "timeline.delete_empty_tracks", QT_TRANSLATE_NOOP("kk::StandardActions", "Delete &Empty Tracks")},
+    {"timeline", "timeline.lock_all_tracks", QT_TRANSLATE_NOOP("kk::StandardActions", "&Lock All Tracks")},
+    {"timeline", "timeline.unlock_all_tracks", QT_TRANSLATE_NOOP("kk::StandardActions", "&Unlock All Tracks")},
     {"timeline", "timeline.bounce_mix", QT_TRANSLATE_NOOP("kk::StandardActions", "&Bounce Mix to Track")},
     {"timeline", "timeline.bounce_tracks", QT_TRANSLATE_NOOP("kk::StandardActions", "Bounce &Selected Tracks")},
     {"timeline", "-"},
@@ -207,6 +213,7 @@ const ActionSpec kActions[] = {
     {"clip.retime", "clip.speed_increase",   QT_TRANSLATE_NOOP("kk::StandardActions", "Increase Clip Speed by 10%")},
     {"clip.retime", "clip.speed_decrease",   QT_TRANSLATE_NOOP("kk::StandardActions", "Decrease Clip Speed by 10%")},
     {"clip.retime", "clip.freeze_frame",     QT_TRANSLATE_NOOP("kk::StandardActions", "&Freeze Frame")},
+    {"clip.retime", "clip.reset_speed",      QT_TRANSLATE_NOOP("kk::StandardActions", "&Reset Clip Speed")},
     {"clip.retime", "clip.retime_curve",     QT_TRANSLATE_NOOP("kk::StandardActions", "Retime &Curve")},
     {"clip", "-"},
     {"clip", "clip.new_compound",     QT_TRANSLATE_NOOP("kk::StandardActions", "New &Compound Clip…"), "compound_clip"},
@@ -308,6 +315,7 @@ const ActionSpec kActions[] = {
     {"mark", "mark.add_marker",       QT_TRANSLATE_NOOP("kk::StandardActions", "Add &Marker"), "marker"},
     {"mark", "mark.modify_marker",    QT_TRANSLATE_NOOP("kk::StandardActions", "Add and M&odify Marker…")},
     {"mark", "mark.delete_marker",    QT_TRANSLATE_NOOP("kk::StandardActions", "&Delete Marker")},
+    {"mark", "mark.delete_all_markers", QT_TRANSLATE_NOOP("kk::StandardActions", "Delete &All Markers")},
 
     // ---- View ----
     // Grouped into submenus as in Resolve (Workspace > Switch to Page / Show Panel in

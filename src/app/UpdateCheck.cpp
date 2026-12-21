@@ -16,6 +16,9 @@
 #include <QProcess>
 #include <QRegularExpression>
 
+#include <QSet>
+
+#include <algorithm>
 #include <functional>
 #include <memory>
 
@@ -49,6 +52,14 @@ Channel currentChannel()
 
 int compareVersions(const QString& a, const QString& b)
 {
+    // 0.18.0 follows 1.17.x: the numbers went back below 1.0 there (docs/releases/readme.md).
+    const auto era = [](const QStringList& v) {
+        const int major = v.value(0).toInt();
+        return major >= 2 ? 3 : major == 1 ? 1 : v.value(1).toInt() >= 18 ? 2 : 0;
+    };
+    const int ea = era(numbers(a, nullptr)), eb = era(numbers(b, nullptr));
+    if (ea != eb)
+        return ea < eb ? -1 : 1;
     QString sa, sb;
     const QStringList na = numbers(a, &sa), nb = numbers(b, &sb);
     const int n = qMax(na.size(), nb.size());
@@ -157,18 +168,31 @@ try {
         $p = Start-Process -FilePath $Package -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
         if ($p.ExitCode -ne 0) { throw "the installer exited with code $($p.ExitCode)" }
     } else {
-        $stage = "$InstallDir.new"
-        $old = "$InstallDir.old"
-        Remove-Item -LiteralPath $stage, $old -Recurse -Force -ErrorAction SilentlyContinue
+        # Fresh names: a folder that is already there is never touched.
+        $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+        $stage = "$InstallDir.kinoklip-new-$stamp"
+        $old = "$InstallDir.kinoklip-old-$stamp"
         Expand-Archive -LiteralPath $Package -DestinationPath $stage -Force
         $inner = Get-ChildItem -LiteralPath $stage -Directory | Select-Object -First 1
         if (-not $inner -or -not (Test-Path -LiteralPath (Join-Path $inner.FullName 'bin\kinoklip.exe'))) {
+            Remove-Item -LiteralPath $stage -Recurse -Force -ErrorAction SilentlyContinue
             throw 'the package has no bin\kinoklip.exe'
+        }
+        # The whole folder is swapped, so it must hold nothing but the program.
+        $foreign = Get-ChildItem -LiteralPath $InstallDir -Force | Where-Object { -not (Test-Path -LiteralPath (Join-Path $inner.FullName $_.Name)) }
+        if ($foreign) {
+            Remove-Item -LiteralPath $stage -Recurse -Force -ErrorAction SilentlyContinue
+            throw "other files in the program folder: $($foreign.Name -join ', ')"
         }
         Move-Item -LiteralPath $InstallDir -Destination $old
         try { Move-Item -LiteralPath $inner.FullName -Destination $InstallDir }
         catch { Move-Item -LiteralPath $old -Destination $InstallDir; throw }
-        Remove-Item -LiteralPath $stage, $old -Recurse -Force -ErrorAction SilentlyContinue
+        Remove-Item -LiteralPath $stage -Recurse -Force -ErrorAction SilentlyContinue
+        # The old copy goes to the Recycle Bin, never away for good: somebody may have put a file into it.
+        try {
+            Add-Type -AssemblyName Microsoft.VisualBasic
+            [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteDirectory($old, 'OnlyErrorDialogs', 'SendToRecycleBin')
+        } catch { Log "the old copy stays in ${old}: $_" }
     }
     Log 'updated'
 } catch {
@@ -202,6 +226,16 @@ bool launchHelper(const QString& scriptPath, qint64 appPid, const QString& packa
     Q_UNUSED(exe) Q_UNUSED(logPath)
     return false; // TODO(macos): a shell helper that swaps the .app bundle, same steps as above
 #endif
+}
+
+bool folderIsOnlyKinoklip(const QString& installDir)
+{
+    static const QSet<QString> ours {QStringLiteral("bin"), QStringLiteral("lib"), QStringLiteral("share"),
+        QStringLiteral("license.md"), QStringLiteral("attribution.md"),
+        QStringLiteral("licence-onnxruntime.txt"), QStringLiteral("third-party-onnxruntime.txt")};
+    const QStringList entries
+        = QDir(installDir).entryList(QDir::AllEntries | QDir::Hidden | QDir::System | QDir::NoDotAndDotDot);
+    return !entries.isEmpty() && std::all_of(entries.begin(), entries.end(), [](const QString& e) { return ours.contains(e); });
 }
 
 bool installedBySetup()

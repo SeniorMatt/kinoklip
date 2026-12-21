@@ -11,10 +11,10 @@ afterwards.
 
    ![The Deliver page with the YouTube 1080p preset](images/export-for-youtube/1-deliver-page.png)
 
-3. In **Render Settings** at the top left, open the **Preset** list (2) and choose **YouTube
+3. In **Render Settings** at the top left, open the **Preset** list and choose **YouTube
    1080p**. It sets everything YouTube needs: an MP4 file with H.264 video at 1920 x 1080 and AAC
    sound. If your footage is 4K, choose **YouTube 4K** instead.
-4. Type a **Filename** (3), and next to **Location** click **Browse** to choose the folder for
+4. Type a **Filename** (2), and next to **Location** click **Browse** to choose the folder for
    the file.
 5. Near the bottom of Render Settings, next to **Render**, choose:
    - **Entire Timeline** to export everything, or

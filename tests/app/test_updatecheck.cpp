@@ -6,9 +6,11 @@
 #include <QCryptographicHash>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QProcess>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
@@ -51,6 +53,10 @@ private slots:
         QVERIFY(isNewerStable("0.17.0", "v0.18.0"));
         QVERIFY(!isNewerStable("0.18.0", "v0.18.0"));
         QVERIFY(!isNewerStable("0.19.0", "v0.18.0"));
+        // The numbers went from 1.17 back to 0.18.
+        QVERIFY(isNewerStable("1.17.3", "v0.18.0"));
+        QVERIFY(!isNewerStable("0.18.0", "v1.17.3"));
+        QVERIFY(isNewerStable("0.17.3", "v1.17.3"));
     }
 
     void nightlyMarker()
@@ -106,8 +112,57 @@ private slots:
         QVERIFY(s.contains("Wait-Process"));
         QVERIFY(s.contains("/VERYSILENT"));
         QVERIFY(s.contains("Expand-Archive"));
-        QVERIFY(s.contains(".old"));
+        QVERIFY(s.contains("SendToRecycleBin"));
         QVERIFY(s.contains("Start-Process -FilePath $Exe"));
+    }
+
+    void foreignFilesInThePortableFolder()
+    {
+        QTemporaryDir dir;
+        QVERIFY(QDir(dir.path()).mkpath("bin") && QDir(dir.path()).mkpath("share"));
+        QVERIFY(folderIsOnlyKinoklip(dir.path()));
+        QVERIFY(QDir(dir.path()).mkpath("My projects"));
+        QVERIFY(!folderIsOnlyKinoklip(dir.path()));
+        QVERIFY(!folderIsOnlyKinoklip(dir.filePath("missing")));
+    }
+
+    // Runs the real helper on Windows: a clean folder is swapped, one with the user's files is left alone.
+    void helperSwapsOnlyItsOwnFolder()
+    {
+#ifndef Q_OS_WIN
+        QSKIP("the helper is a Windows PowerShell script");
+#else
+        QTemporaryDir dir;
+        const auto put = [&](const QString& rel, const QByteArray& text) {
+            QDir().mkpath(QFileInfo(dir.filePath(rel)).absolutePath());
+            QFile f(dir.filePath(rel));
+            return f.open(QIODevice::WriteOnly) && f.write(text) == text.size();
+        };
+        const auto get = [&](const QString& rel) {
+            QFile f(dir.filePath(rel));
+            return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
+        };
+        const auto ps = [](const QStringList& args) {
+            QProcess p;
+            p.start("powershell.exe", QStringList {"-NoProfile", "-ExecutionPolicy", "Bypass"} + args);
+            return p.waitForFinished(120000) && p.exitCode() == 0;
+        };
+        const auto native = [&](const QString& rel) { return QDir::toNativeSeparators(dir.filePath(rel)); };
+        QVERIFY(put("new/Kinoklip/bin/kinoklip.exe", "new"));
+        QVERIFY(ps({"-Command", QString("Compress-Archive -Path '%1' -DestinationPath '%2'").arg(native("new/Kinoklip"), native("p.zip"))}));
+        QVERIFY(put("helper.ps1", "\xEF\xBB\xBF" + helperScript().toUtf8()));
+        for (const bool foreign : {true, false}) {
+            const QString app = foreign ? "a" : "b";
+            QVERIFY(put(app + "/bin/kinoklip.exe", "old"));
+            if (foreign)
+                QVERIFY(put(app + "/My projects/film.kkproj", "film"));
+            QVERIFY(ps({"-File", native("helper.ps1"), "-AppPid", "999999", "-Package", native("p.zip"), "-Mode", "zip", "-InstallDir",
+                native(app), "-Exe", "hostname.exe", "-Log", native(app + ".log")}));
+            QVERIFY2(get(app + "/bin/kinoklip.exe") == (foreign ? "old" : "new"), get(app + ".log").constData());
+            if (foreign)
+                QCOMPARE(get(app + "/My projects/film.kkproj"), QByteArray("film"));
+        }
+#endif
     }
 
     void verifiedDownload()

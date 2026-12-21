@@ -73,7 +73,7 @@ if [ -z "$NOTES" ]; then
         echo "<p align=\"center\"><a href=\"$DL\"><b>Download KinoklipNightly-x86_64.AppImage</b></a></p>"
         echo
         echo "> [!WARNING]"
-        echo "> Not tested yet. Keep backups of your projects."
+        echo "> The automatic tests passed, but nobody has used this build yet. Keep backups of your projects."
         echo
         echo "Windows: the zip is portable and the -setup.exe installs per user; both can update from inside the app (Help > Check for Updates)."
         echo

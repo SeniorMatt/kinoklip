@@ -14,9 +14,9 @@ X extracts, V splices in, B overwrites) and M , . / trim. I and O mark too.
 - **likely**: believed correct, not checked against the program;
 - **unsure**: best guess; please correct it in `scripts/keymap-presets.py` if it differs.
 
-Counts: 417 commands; 43 mapped to Media Composer's key (sure 35, likely 6,
-unsure 2); 152 keep the default (Resolve) key; 13 have no key because
-Media Composer uses it for something else; 209 have no key in either.
+Counts: 441 commands; 43 mapped to Media Composer's key (sure 35, likely 6,
+unsure 2); 156 keep the default (Resolve) key; 13 have no key because
+Media Composer uses it for something else; 229 have no key in either.
 
 To change a key: edit the preset's section in `scripts/keymap-presets.py` and run it (it writes
 the JSON file and this page and stops when a key is used twice in one scope);
@@ -116,6 +116,10 @@ shares with a Media Composer command was removed, see the note).
 | Append at End | `edit.append_at_end` | `Shift+F12` |  |
 | Keyboard Customization | `edit.keyboard_customization` | `Ctrl+Alt+K` |  |
 | Preferences | `edit.preferences` | `Ctrl+,` |  |
+| Slip Clip Left One Frame | `trim.slip_left` | `Alt+,` |  |
+| Slip Clip Right One Frame | `trim.slip_right` | `Alt+.` |  |
+| Slide Clip Left One Frame | `trim.slide_left` | `Ctrl+Alt+,` |  |
+| Slide Clip Right One Frame | `trim.slide_right` | `Ctrl+Alt+.` |  |
 | Trim Start to Playhead (leaves a gap) | `trim.trim_start` | `Shift+[` |  |
 | Trim End to Playhead (leaves a gap) | `trim.trim_end` | `Shift+]` |  |
 | Ripple Trim Start to Playhead (closes the gap) | `trim.ripple_trim_start` | `Ctrl+Shift+[` |  |
@@ -190,7 +194,6 @@ shares with a Media Composer command was removed, see the note).
 | Previous Marker | `transport.prev_marker` | `Shift+Up` |  |
 | Next Marker | `transport.next_marker` | `Shift+Down` |  |
 | Loop | `transport.loop` | `Ctrl+/` |  |
-| Ping Pong Playback | `transport.ping_pong` | (none) |  |  |
 | Play In to Out | `transport.play_in_out` | `Alt+/` |  |
 | Video Scopes (floating window: waveform, parade, vectorscope, histogram) | `view.video_scopes` | `Ctrl+Shift+W` |  |
 | Find in Media Pool (timeline clip) | `timeline.find_in_media_pool` | `Alt+F` |  |

@@ -89,6 +89,10 @@ QString helperScript();
 bool launchHelper(const QString& scriptPath, qint64 appPid, const QString& package, bool setupMode,
                   const QString& installDir, const QString& exe, const QString& logPath);
 
+/// True when a portable copy's folder holds nothing but Kinoklip. The zip update swaps the whole
+/// folder, so with anything else in it (projects, footage) the update is not offered.
+bool folderIsOnlyKinoklip(const QString& installDir);
+
 /// True when the running program was put there by the installer (unins000.exe next to bin/).
 bool installedBySetup();
 

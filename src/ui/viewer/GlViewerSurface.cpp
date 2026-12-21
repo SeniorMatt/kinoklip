@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // OpenGL viewer surface: compositor texture (zero copy) or uploaded image, one textured quad.
 #include "ui/viewer/GlViewerSurface.h"
+#include "ui/viewer/DeviceSnap.h"
 
 #include "render/GlApi.h"
 #include "render/GlKit.h"
@@ -274,11 +275,12 @@ void GlViewerSurface::paintGL()
 
     // Picture rectangle in framebuffer pixels (GL's origin is bottom-left).
     const qreal dpr = devicePixelRatioF();
-    const QRect logical = pictureRect();
-    const int fbHeight = int(height() * dpr);
-    const QRect r(int(logical.x() * dpr), fbHeight - int((logical.y() + logical.height()) * dpr),
-        int(logical.width() * dpr), int(logical.height() * dpr));
-    const QRect fbRect(0, 0, int(width() * dpr), fbHeight);
+    // Whole device pixels with rounded edges, same size as the framebuffer (issue 101).
+    const QSize fbSize = kk::devicesnap::framebufferSize(size(), dpr);
+    const int fbHeight = fbSize.height();
+    const QRect dev = kk::devicesnap::toDevice(QRectF(pictureRect()), dpr);
+    const QRect r(dev.x(), fbHeight - (dev.y() + dev.height()), dev.width(), dev.height());
+    const QRect fbRect(QPoint(0, 0), fbSize);
     const QRect visible = r.intersected(fbRect);
 
     glEnable(GL_SCISSOR_TEST);
@@ -313,7 +315,7 @@ void GlViewerSurface::paintGL()
     glSamplerParameteri(m_sampler, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
     glSamplerParameteri(m_sampler, GL_TEXTURE_MAG_FILTER, filter);
 
-    const float fbWidth = float(width() * dpr);
+    const float fbWidth = float(fbSize.width());
     glUseProgram(m_program);
     glUniform4f(m_rectUniform, 2.f * r.x() / fbWidth - 1.f, 2.f * r.y() / float(fbHeight) - 1.f,
         2.f * r.width() / fbWidth, 2.f * r.height() / float(fbHeight));

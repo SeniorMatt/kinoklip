@@ -186,7 +186,8 @@ jobs:
           if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress; }
           $src = (Resolve-Path "dist\windows\Kinoklip-windows-x86_64").Path
           $out = (Resolve-Path "dist\windows").Path
-          & $iscc "/DAppVersion=$ver" "/DSourceDir=$src" "/DOutputDir=$out" packaging\windows\kinoklip.iss
+          $nightly = @(); if ($env:KK_NIGHTLY_BUILD) { $nightly = @("/DNightly") }
+          & $iscc @nightly "/DAppVersion=$ver" "/DSourceDir=$src" "/DOutputDir=$out" packaging\windows\kinoklip.iss
           if ($LASTEXITCODE -ne 0) { throw "ISCC failed: $LASTEXITCODE" }
           Get-Item "dist\windows\Kinoklip-windows-x86_64-setup.exe" | Select-Object Name, Length
 

@@ -120,7 +120,11 @@ void UpdateDialog::onChecked(const ReleaseInfo& info, const QString& error)
 #ifdef Q_OS_WIN
     m_setupMode = installedBySetup() && !info.setup.name.isEmpty();
     const bool haveFile = m_setupMode ? !info.setupSha.name.isEmpty() : (!info.zip.name.isEmpty() && !info.zipSha.name.isEmpty());
-    if (haveFile)
+    const bool folderSafe = m_setupMode
+        || folderIsOnlyKinoklip(QDir::cleanPath(QCoreApplication::applicationDirPath() + QStringLiteral("/..")));
+    if (haveFile && !folderSafe)
+        text += QLatin1Char('\n') + tr("Your own files are in Kinoklip's folder, so it is not updated from here. Move them out, or download the new version from the release page.");
+    else if (haveFile)
         m_install->show();
     else
         text += QLatin1Char('\n') + tr("This release has no checksummed package, so it cannot be installed from here.");

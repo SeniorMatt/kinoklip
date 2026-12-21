@@ -66,6 +66,7 @@
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTemporaryDir>
+#include <QSlider>
 #include <QTest>
 #include <QToolButton>
 #include <QTreeWidget>
@@ -1576,6 +1577,14 @@ private slots:
             QCOMPARE(mixer->field(keys[i])->value(), i % 4 == 0 ? 1.0 : 0.0);
         }
         QCOMPARE(mixer->page(), 0);
+        // Every value has a slider that edits it (as in Resolve).
+        auto* mixSlider = mixer->findChild<QSlider*>(QStringLiteral("RgbMixerSlider_") + gk::MixerRG);
+        QVERIFY(mixSlider);
+        mixSlider->setValue(mixSlider->maximum());
+        QCOMPARE(f.session()->currentNode()->value(gk::MixerRG, 0), 2.0);
+        QCOMPARE(mixer->field(gk::MixerRG)->value(), 2.0);
+        Q_EMIT mixer->field(gk::MixerRG)->valueCommitted(0.0);
+        QCOMPARE(mixSlider->value(), 200);
         // Typing a value is one undo step (the first edit makes the node).
         const int steps = f.steps();
         Q_EMIT mixer->field(gk::MixerBR)->valueCommitted(0.75);
