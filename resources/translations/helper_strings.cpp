@@ -1629,6 +1629,7 @@ QCoreApplication::translate("kk::ExportFormats", "AAC / M4A (audio only)");
 QCoreApplication::translate("kk::ExportFormats", "AV1");
 QCoreApplication::translate("kk::ExportFormats", "Apple ProRes");
 QCoreApplication::translate("kk::ExportFormats", "DNxHR");
+QCoreApplication::translate("kk::ExportFormats", "Dolby Digital (AC-3)");
 QCoreApplication::translate("kk::ExportFormats", "FFV1 (lossless)");
 QCoreApplication::translate("kk::ExportFormats", "FLAC");
 QCoreApplication::translate("kk::ExportFormats", "FLAC (audio only)");

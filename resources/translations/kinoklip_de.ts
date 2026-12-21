@@ -20466,6 +20466,10 @@ Standardübergang dieses Projekts</translation>
 <context>
     <name>kk::ExportFormats</name>
     <message>
+        <source>Dolby Digital (AC-3)</source>
+        <translation>Dolby Digital (AC-3)</translation>
+    </message>
+    <message>
         <source>422</source>
         <translation>422</translation>
     </message>
