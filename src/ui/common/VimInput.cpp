@@ -1290,9 +1290,10 @@ VimInput::VimInput(ActionRegistry* actions, QObject* parent)
     if (qApp) {
         qApp->installEventFilter(this);
         connect(qApp, &QApplication::focusChanged, this, [this](QWidget*, QWidget* now) {
-            if (!inScope(now))
+            if (!inScope(now)) {
                 m_machine.cancelPending();
-            else
+                m_machine.endEditSession();
+            } else
                 syncHost(now);
             emit displayChanged();
         });
@@ -1479,6 +1480,10 @@ bool VimInput::handleEscape(QKeyEvent* key, QEvent::Type type)
 
 bool VimInput::eventFilter(QObject*, QEvent* event)
 {
+    if (event->type() == QEvent::Close && m_machine.mode() == VimMachine::Mode::Insert) {
+        m_machine.endEditSession(); // the window closes: the open undo group goes first
+        return false;
+    }
     if (!m_active)
         return false;
     if (event->type() != QEvent::KeyPress && event->type() != QEvent::ShortcutOverride)

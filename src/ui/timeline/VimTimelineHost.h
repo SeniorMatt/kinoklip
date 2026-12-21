@@ -101,6 +101,8 @@ private:
     [[nodiscard]] std::vector<TrackRef> tracksOf(const VimRange& range) const;
     void store(QChar reg, const editops::Clipboard& board, VimOp op, bool large);
     void updateOverlay();
+    /// Ends the INSERT session because something else changed the timeline or the project.
+    void interruptEdit(bool abandon);
 
     AppContext& m_ctx;
     TimelineController* m_controller;
@@ -128,6 +130,7 @@ private:
     [[nodiscard]] bool kindFits(int kind) const;
     void followEdit();
     EditSession m_edit;
+    bool m_ownChange = false; ///< the session itself is changing the timeline
 };
 
 } // namespace kk

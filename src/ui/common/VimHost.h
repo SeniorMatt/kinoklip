@@ -11,11 +11,13 @@
 
 #include <QChar>
 #include <QString>
+
 #include <QVector>
 
 class QWidget;
 
 #include <cstdint>
+#include <functional>
 #include <utility>
 
 namespace kk {
@@ -109,6 +111,9 @@ class VimHost
 {
 public:
     virtual ~VimHost() = default;
+    /// Set by the machine: the host calls it when something outside the keys ends the INSERT
+    /// session (the project was replaced, the timeline changed under it).
+    std::function<void()> editInterrupted;
     /// Triggers the action @p actionId if it exists and is enabled. Returns whether it ran.
     virtual bool trigger(const QString& actionId) = 0;
     [[nodiscard]] virtual int64_t playhead() const = 0;

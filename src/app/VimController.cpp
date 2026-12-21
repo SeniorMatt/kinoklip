@@ -32,6 +32,7 @@
 #include <QKeyEvent>
 #include <QLabel>
 #include <QLineEdit>
+#include <QStackedWidget>
 #include <QProcess>
 #include <QRegularExpression>
 #include <QSettings>
@@ -85,6 +86,10 @@ VimController::VimController(AppContext& ctx, TimelinePanel* timeline, QWidget* 
     };
     m_input = new VimInput(ctx.actions, this);
     m_input->setHost(m_host);
+    // A page change ends an INSERT session: its undo group closes with it.
+    for (QStackedWidget* stack : window->findChildren<QStackedWidget*>())
+        connect(stack, &QStackedWidget::currentChanged, this,
+            [this] { m_input->machine().endEditSession(); });
     m_listHost = new VimListHost(ctx.actions);
     m_listHost->onCommandLine = [this] { showCommandLine(false); };
     m_listHost->onSearch = [this] { searchInList(); };

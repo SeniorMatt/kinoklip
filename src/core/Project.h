@@ -523,6 +523,9 @@ signals:
     /// A save is about to start (ProjectController): views close the undo groups they keep
     /// open while the user types, so the saved project is clean afterwards.
     void aboutToSave();
+    /// beginEdit() was called while an edit was open: it is about to join it. A view that holds
+    /// an edit open on purpose ends it in a slot, so the new change gets a step of its own.
+    void editJoined();
     /// The file path changed (save as, load, new).
     void filePathChanged(const QString& path);
     /// An undo step was finished, or one was undone or redone (the timeline is already updated).

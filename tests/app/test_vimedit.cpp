@@ -11,6 +11,8 @@
 #include "ui/timeline/VimTimelineHost.h"
 
 #include <QAction>
+#include <QApplication>
+#include <QCloseEvent>
 #include <QSettings>
 #include <QTest>
 #include <QUndoStack>
@@ -74,6 +76,32 @@ struct Rig
         for (const ClipData& c : f.view().track(ref)->clips)
             parts.append(QStringLiteral("%1:%2").arg(c.start).arg(c.duration));
         return parts.join(QLatin1Char(' '));
+    }
+    /// Replaces the solids with media that has handles (25 fps, 40000 us a frame, 400 frames of
+    /// source): V1 A [0,40) from frame 10, B [40,120) from frame 30, C [120,160) from frame 50.
+    void media()
+    {
+        f.project.beginEdit(QStringLiteral("media"));
+        f.data().videoTracks[0].clips.clear();
+        f.data().videoTracks[1].clips.clear();
+        f.data().audioTracks[0].clips.clear();
+        const int64_t starts[] = {0, 40, 120};
+        const int64_t lens[] = {40, 80, 40};
+        const int64_t ins[] = {10, 30, 50};
+        for (int i = 0; i < 3; ++i) {
+            ClipData c = solidClip(starts[i], lens[i], QStringLiteral("M"));
+            c.kind = ClipKind::Media;
+            c.mediaId = QStringLiteral("m");
+            c.sourceInUs = ins[i] * 40000;
+            c.sourceDurationUs = 400 * 40000;
+            v1Ids[i] = ops::overwriteClip(f.data(), kV1, c);
+        }
+        f.project.endEdit();
+        f.project.undoStack()->clear();
+    }
+    int64_t sourceIn(int clip) const
+    {
+        return ops::clipById(f.view(), v1Ids[clip])->sourceInUs / 40000;
     }
     void at(int64_t frame) { f.project.timeline()->setPlayhead(frame); }
     /// Undo steps taken: the index of the stack (an undone step does not count).
@@ -262,6 +290,211 @@ private slots:
         QCOMPARE(r.host.cursorTrack(), r.host.indexOf({TrackType::Video, 0}));
         r.type(QStringLiteral("O"));
         QCOMPARE(r.host.trackCount(), before + 2);
+    }
+
+
+    void slipMovesTheSourceNotTheEdit()
+    {
+        Rig r;
+        r.media();
+        r.host.setCursorTrack(r.host.indexOf(Rig::kV1));
+        r.at(50); // clip B
+        r.type(QStringLiteral("i"));
+        r.key(Qt::Key_Tab); // roll
+        r.key(Qt::Key_Tab); // slip
+        QVERIFY(r.m.statusText().contains(QStringLiteral("slip")));
+        r.type(QStringLiteral("3l")); // the picture moves right: earlier source, 30 - 3
+        QCOMPARE(r.sourceIn(1), int64_t(27));
+        QCOMPARE(r.layout(Rig::kV1), QStringLiteral("0:40 40:80 120:40"));
+        r.type(QStringLiteral("5h")); // net -2: 30 + 2
+        QCOMPARE(r.sourceIn(1), int64_t(32));
+        QVERIFY(r.m.statusText().contains(QStringLiteral("slip head -2")));
+        QCOMPARE(r.f.project.timeline()->playhead(), int64_t(40)); // the edit point stays
+        r.key(Qt::Key_Escape);
+        QCOMPARE(r.steps(), 1);
+        r.undo();
+        QCOMPARE(r.sourceIn(1), int64_t(30));
+    }
+
+    void slipStopsAtTheHandles()
+    {
+        Rig r;
+        r.media();
+        r.host.setCursorTrack(r.host.indexOf(Rig::kV1));
+        r.at(10); // clip A: 10 frames of media before it
+        r.type(QStringLiteral("i"));
+        r.key(Qt::Key_Tab); // A has no left neighbour: roll is skipped
+        QVERIFY(r.m.statusText().contains(QStringLiteral("slip")));
+        r.type(QStringLiteral("100h")); // later source: 400 - 10 - 40 = 350 frames after the clip
+        QCOMPARE(r.sourceIn(0), int64_t(360));
+        r.type(QStringLiteral("500l")); // back to the start of the media
+        QCOMPARE(r.sourceIn(0), int64_t(0));
+        r.key(Qt::Key_Escape);
+    }
+
+    void slideMovesTheClipAndItsNeighbours()
+    {
+        Rig r;
+        r.media();
+        r.host.setCursorTrack(r.host.indexOf(Rig::kV1));
+        r.at(50);
+        r.type(QStringLiteral("a"));
+        r.key(Qt::Key_Tab);
+        r.key(Qt::Key_Tab);
+        r.key(Qt::Key_Tab); // slide
+        QVERIFY(r.m.statusText().contains(QStringLiteral("slide")));
+        r.type(QStringLiteral("3l")); // A grows by 3, C loses 3 from its head
+        QCOMPARE(r.layout(Rig::kV1), QStringLiteral("0:43 43:80 123:37"));
+        QCOMPARE(r.sourceIn(2), int64_t(53));
+        QCOMPARE(r.f.project.timeline()->playhead(), int64_t(123)); // B's tail moved with it
+        r.type(QStringLiteral("2h"));
+        QCOMPARE(r.layout(Rig::kV1), QStringLiteral("0:41 41:80 121:39"));
+        QCOMPARE(r.sourceIn(2), int64_t(51));
+        r.key(Qt::Key_Escape);
+        QCOMPARE(r.steps(), 1);
+    }
+
+    void wAndBJumpToTheNextEditPointOrMarker()
+    {
+        Rig r;
+        r.media();
+        r.f.project.beginEdit(QStringLiteral("marker"));
+        Marker marker;
+        marker.frame = 100;
+        r.f.data().markers.push_back(marker);
+        r.f.project.endEdit();
+        r.f.project.undoStack()->clear();
+        r.host.setCursorTrack(r.host.indexOf(Rig::kV1));
+        r.at(50);
+        r.type(QStringLiteral("a")); // B's tail at 120
+        r.type(QStringLiteral("b")); // back to the marker at 100 (the points are 0 40 100 120 160)
+        QCOMPARE(r.layout(Rig::kV1), QStringLiteral("0:40 40:60 100:40"));
+        QCOMPARE(r.f.project.timeline()->playhead(), int64_t(100));
+        r.type(QStringLiteral("w")); // next point after 100 is the end of C, at 140
+        QCOMPARE(r.layout(Rig::kV1), QStringLiteral("0:40 40:100 140:40"));
+        r.key(Qt::Key_Escape);
+        QCOMPARE(r.steps(), 1);
+    }
+
+    void jAndKMoveToTheNextAndPreviousEdit()
+    {
+        Rig r;
+        r.media();
+        r.host.setCursorTrack(r.host.indexOf(Rig::kV1));
+        r.at(50);
+        r.type(QStringLiteral("a")); // B's tail
+        r.type(QStringLiteral("j")); // C's tail, still INSERT
+        QCOMPARE(r.m.mode(), VimMachine::Mode::Insert);
+        QCOMPARE(r.f.project.timeline()->playhead(), int64_t(160));
+        r.type(QStringLiteral("3l"));
+        QCOMPARE(r.layout(Rig::kV1), QStringLiteral("0:40 40:80 120:43"));
+        r.type(QStringLiteral("j")); // there is no next clip: stays
+        QCOMPARE(r.f.project.timeline()->playhead(), int64_t(163));
+        r.type(QStringLiteral("k"));
+        QCOMPARE(r.f.project.timeline()->playhead(), int64_t(120));
+        r.type(QStringLiteral("2l"));
+        QCOMPARE(r.layout(Rig::kV1), QStringLiteral("0:40 40:82 122:43"));
+        r.key(Qt::Key_Escape);
+        QCOMPARE(r.steps(), 1);
+        r.undo();
+        QCOMPARE(r.layout(Rig::kV1), QStringLiteral("0:40 40:80 120:40"));
+    }
+
+    void spacePlaysAroundTheEdit()
+    {
+        Rig r;
+        r.media();
+        r.host.setCursorTrack(r.host.indexOf(Rig::kV1));
+        QVERIFY(r.f.actions.contains(QStringLiteral("transport.play_around")));
+        int played = 0;
+        int64_t where = -1;
+        QObject::connect(r.f.actions.action(QStringLiteral("transport.play_around")),
+            &QAction::triggered, &r.f.project, [&] {
+                ++played;
+                where = r.f.project.timeline()->playhead();
+            });
+        r.at(50);
+        r.type(QStringLiteral("a4l"));
+        r.key(Qt::Key_Space, {}, QStringLiteral(" "));
+        QCOMPARE(played, 1);
+        QCOMPARE(where, int64_t(124)); // around the moved edit point
+        QCOMPARE(r.m.mode(), VimMachine::Mode::Insert); // the session goes on
+        r.type(QStringLiteral("l"));
+        QCOMPARE(r.layout(Rig::kV1), QStringLiteral("0:40 40:85 125:40"));
+        r.key(Qt::Key_Escape);
+        QCOMPARE(r.steps(), 1);
+    }
+
+    void aChangeFromOutsideEndsTheSession()
+    {
+        Rig r;
+        r.host.setCursorTrack(r.host.indexOf(Rig::kV1));
+        r.at(50);
+        r.type(QStringLiteral("a3l"));
+        // The mouse trims something else: our step closes first, the mouse edit has its own.
+        r.f.project.beginEdit(QStringLiteral("mouse"));
+        ops::overwriteClip(r.f.data(), Rig::kV2, solidClip(200, 10));
+        r.f.project.endEdit();
+        QCOMPARE(r.m.mode(), VimMachine::Mode::Normal);
+        QVERIFY(!r.f.project.isEditing());
+        QCOMPARE(r.steps(), 2);
+        r.undo();
+        QCOMPARE(r.layout(Rig::kV1), QStringLiteral("0:40 40:43 83:40")); // the trim stays
+        r.undo();
+        QCOMPARE(r.layout(Rig::kV1), QStringLiteral("0:40 40:40 80:40"));
+    }
+
+    void aSecondTimelineEndsTheSession()
+    {
+        Rig r;
+        r.host.setCursorTrack(r.host.indexOf(Rig::kV1));
+        r.at(50);
+        r.type(QStringLiteral("a3l"));
+        const quint64 other = r.f.project.createTimeline(QStringLiteral("Other"));
+        QVERIFY(r.f.project.setActiveTimeline(other));
+        QCOMPARE(r.m.mode(), VimMachine::Mode::Normal);
+        QVERIFY(!r.f.project.isEditing());
+        QCOMPARE(r.steps(), 1);
+    }
+
+    void aNewProjectEndsTheSession()
+    {
+        Rig r;
+        r.host.setCursorTrack(r.host.indexOf(Rig::kV1));
+        r.at(50);
+        r.type(QStringLiteral("a3l"));
+        r.f.project.newProject();
+        QCOMPARE(r.m.mode(), VimMachine::Mode::Normal);
+        QVERIFY(!r.f.project.isEditing());
+    }
+
+    void closingTheWindowEndsTheSession()
+    {
+        Rig r;
+        VimInput input(&r.f.actions);
+        input.setHost(&r.host);
+        r.host.setCursorTrack(r.host.indexOf(Rig::kV1));
+        r.at(50);
+        input.machine().handleKey(Qt::Key_A, {}, QStringLiteral("a"));
+        QCOMPARE(input.machine().mode(), VimMachine::Mode::Insert);
+        QVERIFY(r.f.project.isEditing());
+        QWidget window;
+        QCloseEvent close;
+        QApplication::sendEvent(&window, &close);
+        QCOMPARE(input.machine().mode(), VimMachine::Mode::Normal);
+        QVERIFY(!r.f.project.isEditing());
+    }
+
+    void leavingThePageEndsTheSession()
+    {
+        Rig r;
+        r.host.setCursorTrack(r.host.indexOf(Rig::kV1));
+        r.at(50);
+        r.type(QStringLiteral("a3l"));
+        r.m.endEditSession(); // what the page change and the focus change call
+        QCOMPARE(r.m.mode(), VimMachine::Mode::Normal);
+        QVERIFY(!r.f.project.isEditing());
+        QCOMPARE(r.steps(), 1);
     }
 
     void ctrlBackslashIsPass()

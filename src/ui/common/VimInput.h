@@ -57,7 +57,15 @@ public:
     /// Without a keymap the machine uses the default table (no user changes).
     explicit VimMachine(QObject* parent = nullptr);
     ~VimMachine() override;
-    void setHost(VimHost* host) { m_host = host; }
+    void setHost(VimHost* host)
+    {
+        m_host = host;
+        if (host)
+            host->editInterrupted = [this] { leaveInsert(); };
+    }
+    /// Ends an INSERT session cleanly (the undo group closed): the window closes, the page,
+    /// project or timeline changes, the focus leaves, or something else edited the timeline.
+    void endEditSession() { leaveInsert(); }
     /// The key table; not owned. Changes of the table drop half-typed keys.
     void setKeymap(VimKeymap* keymap);
     [[nodiscard]] VimKeymap* keymap() const { return m_keymap; }

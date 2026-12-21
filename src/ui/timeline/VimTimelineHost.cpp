@@ -27,6 +27,36 @@ VimTimelineHost::VimTimelineHost(AppContext& ctx, TimelineController* controller
     : m_ctx(ctx)
     , m_controller(controller)
 {
+    Project* project = ctx.project;
+    // INSERT keeps one undo group open: whatever else touches the project ends the session
+    // first, so that the group closes cleanly (spec 83.81).
+    QObject::connect(project, &Project::aboutToSave, controller, [this] { interruptEdit(false); });
+    QObject::connect(project, &Project::activeTimelineAboutToChange, controller,
+        [this] { interruptEdit(false); });
+    QObject::connect(project, &Project::editJoined, controller, [this] {
+        if (m_edit.active && !m_ownChange)
+            interruptEdit(false); // the mouse starts an edit: it gets its own undo step
+    });
+    QObject::connect(project, &Project::projectReset, controller, [this] { interruptEdit(true); });
+    QObject::connect(controller->timeline(), &Timeline::changed, controller, [this] {
+        if (m_edit.active && !m_ownChange)
+            interruptEdit(false); // the mouse or a command edited the timeline
+    });
+}
+
+void VimTimelineHost::interruptEdit(bool abandon)
+{
+    if (!m_edit.active)
+        return;
+    if (abandon) {
+        // A new or loaded project already dropped the open edit.
+        m_undoDepth = 0;
+        m_edit.active = false;
+    }
+    if (editInterrupted)
+        editInterrupted(); // the machine leaves INSERT and calls editEnd()
+    else
+        editEnd();
 }
 
 const TimelineData& VimTimelineHost::data() const
@@ -304,6 +334,7 @@ int64_t VimTimelineHost::editMove(int64_t frames)
         }
         return ids;
     };
+    m_ownChange = true;
     timelineedit::runEdit(m_ctx.project, QObject::tr("Vim edit"), [&](TimelineData& d) {
         const ClipData* c = ops::clipById(d, id);
         if (!c)
@@ -347,8 +378,10 @@ int64_t VimTimelineHost::editMove(int64_t frames)
         }
         return applied != 0;
     });
-    if (applied == 0)
+    if (applied == 0) {
+        m_ownChange = false;
         return 0;
+    }
     m_edit.applied += applied;
     m_edit.recKind = kind;
     m_edit.recFrames = m_edit.applied;
@@ -359,6 +392,7 @@ int64_t VimTimelineHost::editMove(int64_t frames)
             m_edit.position = tail ? c->end() : c->start;
     }
     m_ctx.project->timeline()->notifyChanged();
+    m_ownChange = false;
     followEdit();
     return applied;
 }
