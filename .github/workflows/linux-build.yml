@@ -1,16 +1,15 @@
-name: Dev build
+name: Linux x86_64 build
 
-# Builds KinoklipDev-x86_64.AppImage on GitHub's free x86_64 runners (replaces scripts/dev_build.sh
-# on the maintainer's laptop), optionally runs the tests, optionally publishes the rolling "dev" pre-release.
+# Builds KinoklipNightly-x86_64.AppImage on GitHub's free x86_64 runners (replaces scripts/nightly_build.sh
+# on the maintainer's laptop) and optionally runs the tests. It never publishes: the daily
+# .github/workflows/nightly.yml calls it (workflow_call) and publishes all platforms together once
+# every test passed.
 #
-#   gh workflow run dev-build.yml --ref main                       build + quick tests, workflow artifact only
-#   gh workflow run dev-build.yml --ref main -f tests=full         the full test group
-#   gh workflow run dev-build.yml --ref main -f tests=none -f publish=true
-#                                                                  also replace the files of the "dev" release
-#   gh workflow run dev-build.yml -f ref=<branch-or-commit>        build another ref
+#   gh workflow run linux-build.yml --ref main                       build + quick tests, workflow artifact only
+#   gh workflow run linux-build.yml --ref main -f tests=full         the full test group
+#   gh workflow run linux-build.yml -f ref=<branch-or-commit>        build another ref
 #
-# Publishing runs scripts/publish_dev.sh --from <artifact dir>. Base image: Debian 13 (trixie), like
-# arm64-release.yml; see packaging/linux/readme.md, "Dev builds on GitHub".
+# Base image: Debian 13 (trixie), like arm64-release.yml; see packaging/linux/readme.md, "Nightly builds on GitHub".
 
 on:
   workflow_dispatch:
@@ -34,8 +33,38 @@ on:
         description: "Also build G'MIC-OFX for the pack test of test_ofx (slow: gmic.cpp takes a long time)"
         type: boolean
         default: false
-      publish:
-        description: "Replace the files of the rolling dev pre-release with this build"
+      screenshots:
+        description: "Also take the readme screenshots (scripts/readme_screenshots.py) in the Resolve look; they are a workflow artifact"
+        type: boolean
+        default: false
+      perf:
+        description: "Also upload kinoklip-perf-x86_64 (extracted AppImage + test_projectperf with wrapper scripts) for scripts/bench_perf.sh on a local GPU"
+        type: boolean
+        default: false
+      release:
+        description: "Build the release package (Kinoklip-x86_64.AppImage, release update channel) instead of a nightly one; never published here, scripts/publish_release.sh does that"
+        type: boolean
+        default: false
+  workflow_call:
+    inputs:
+      ref:
+        description: "Branch, tag or commit to build (empty = the branch the workflow runs on)"
+        type: string
+        required: false
+        default: ""
+      tests:
+        description: "Tests to run after building"
+        type: string
+        # leaks: the release checks of docs/contributing.md that full leaves out: the soak tests
+        # (ctest -L soak) and LeakSanitizer (scripts/check_leaks.sh, its own build-asan build).
+        default: quick
+      only:
+        description: "Run only the ctest targets matching this regex (empty = the whole selection)"
+        type: string
+        required: false
+        default: ""
+      gmic:
+        description: "Also build G'MIC-OFX for the pack test of test_ofx (slow: gmic.cpp takes a long time)"
         type: boolean
         default: false
       screenshots:
@@ -47,17 +76,21 @@ on:
         type: boolean
         default: false
       release:
-        description: "Build the release package (Kinoklip-x86_64.AppImage, release update channel) instead of a dev one; never published here, scripts/publish_release.sh does that"
+        description: "Build the release package (Kinoklip-x86_64.AppImage, release update channel) instead of a nightly one; never published here, scripts/publish_release.sh does that"
         type: boolean
         default: false
+    outputs:
+      sha:
+        description: "The commit that was built"
+        value: ${{ jobs.build.outputs.sha }}
 
 permissions:
   contents: read
 
 concurrency:
   # One queue per branch, so test runs of different branches don't cancel each other's
-  # pending runs; publishing runs share one queue (they replace the same pre-release).
-  group: dev-build-${{ inputs.publish && 'publish' || github.ref }}
+  # pending runs.
+  group: linux-build-${{ github.ref }}-${{ github.run_id }}
   cancel-in-progress: false
 
 jobs:
@@ -76,9 +109,9 @@ jobs:
       CMAKE_CXX_COMPILER_LAUNCHER: ccache
       CMAKE_C_COMPILER_LAUNCHER: ccache
       KK_BUILD_DIR: ${{ github.workspace }}/build-x86_64
-      KK_DIST_DIR: ${{ github.workspace }}/dist/dev
+      KK_DIST_DIR: ${{ github.workspace }}/dist/nightly
       KK_JOBS: 4
-      KK_IMG: ${{ inputs.release && 'Kinoklip' || 'KinoklipDev' }}
+      KK_IMG: ${{ inputs.release && 'Kinoklip' || 'KinoklipNightly' }}
       CMAKE_PREFIX_PATH: /opt/onnxruntime
     steps:
       - name: Install build tools and libraries
@@ -127,7 +160,7 @@ jobs:
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           if [ "${{ inputs.release }}" != true ]; then
-            echo "KK_DEV_BUILD=$(git rev-parse --short=7 HEAD)" >> "$GITHUB_ENV"
+            echo "KK_NIGHTLY_BUILD=$(git rev-parse --short=7 HEAD)" >> "$GITHUB_ENV"
           fi
 
       - name: Restore ccache
@@ -175,7 +208,7 @@ jobs:
           cd "$KK_DIST_DIR"
           IMG=./$KK_IMG-x86_64.AppImage
           $IMG --appimage-extract-and-run --version | tee version.txt
-          if [ "${{ inputs.release }}" = true ]; then ! grep -q 'dev (' version.txt; else grep -q 'dev (' version.txt; fi
+          if [ "${{ inputs.release }}" = true ]; then ! grep -q 'nightly (' version.txt; else grep -q 'nightly (' version.txt; fi
           $IMG --appimage-updateinformation
           xvfb-run -a -s '-screen 0 1920x1080x24' \
             $IMG --appimage-extract-and-run --screenshot edit "$PWD/smoke-edit.png"
@@ -259,35 +292,11 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: ${{ always() }}
         with:
-          name: ${{ inputs.release && 'Kinoklip' || 'KinoklipDev' }}-x86_64
+          name: ${{ inputs.release && 'Kinoklip' || 'KinoklipNightly' }}-x86_64
           path: |
-            dist/dev/${{ inputs.release && 'Kinoklip' || 'KinoklipDev' }}-x86_64.AppImage
-            dist/dev/${{ inputs.release && 'Kinoklip' || 'KinoklipDev' }}-x86_64.AppImage.zsync
-            dist/dev/version.txt
-            dist/dev/smoke-edit.png
+            dist/nightly/${{ inputs.release && 'Kinoklip' || 'KinoklipNightly' }}-x86_64.AppImage
+            dist/nightly/${{ inputs.release && 'Kinoklip' || 'KinoklipNightly' }}-x86_64.AppImage.zsync
+            dist/nightly/version.txt
+            dist/nightly/smoke-edit.png
           if-no-files-found: warn
           retention-days: 14
-
-  publish:
-    # Only with publish=true and green build and tests: the rolling dev pre-release gets this build.
-    if: ${{ inputs.publish && !inputs.release }}
-    needs: build
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-    env:
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ needs.build.outputs.sha }}
-          fetch-depth: 0
-      - uses: actions/download-artifact@v4
-        with:
-          name: KinoklipDev-x86_64
-          path: out
-      - name: Publish
-        run: |
-          chmod +x out/KinoklipDev-x86_64.AppImage
-          scripts/publish_dev.sh --from out

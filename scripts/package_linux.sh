@@ -20,13 +20,13 @@
 #   KK_JOBS           parallel build jobs (default: 4)
 #   KK_TOOLS_CACHE    where the pinned appimagetool + runtime are cached (default: .cache/appimage-tools)
 #   KK_UPDATE_INFO    update information embedded in the AppImage ("" = none)
-#   KK_DEV_BUILD      short commit: makes a dev package (scripts/dev_build.sh). Stamps the app
-#                     (--version, About: "<version> dev (<commit>)"), names the file
-#                     KinoklipDev-<arch>.AppImage (+ .zsync) and embeds the dev channel's update
-#                     information (KinoklipDev-*): Gear Lever updates a dev copy from the rolling
-#                     "dev" pre-release, and release copies (Kinoklip-*) never see dev files.
+#   KK_NIGHTLY_BUILD      short commit: makes a nightly package (scripts/nightly_build.sh). Stamps the app
+#                     (--version, About: "<version> nightly (<commit>)"), names the file
+#                     KinoklipNightly-<arch>.AppImage (+ .zsync) and embeds the nightly channel's update
+#                     information (KinoklipNightly-*): Gear Lever updates a nightly copy from the rolling
+#                     "nightly" pre-release, and release copies (Kinoklip-*) never see dev files.
 #                     Unset (the default) = the release package, unchanged.
-#   KK_DIST_DIR       output directory (default: dist; dev_build.sh uses dist/dev)
+#   KK_DIST_DIR       output directory (default: dist; nightly_build.sh uses dist/nightly)
 #   KK_COMPRESSION    zstd | xz | gzip for --run / --tarball (default: zstd if present)
 #   KK_ZSTD_LEVEL     zstd level of the AppImage squashfs and --run / --tarball (default: 19)
 #   KK_QT_PLUGINS     host Qt plugin dir (default: from qtpaths6)
@@ -53,7 +53,7 @@ esac
 PKG="$ROOT/packaging/linux"
 BUILD_DIR="${KK_BUILD_DIR:-$ROOT/build}"
 DIST="${KK_DIST_DIR:-$ROOT/dist}"
-DEV_COMMIT="${KK_DEV_BUILD:-}"
+DEV_COMMIT="${KK_NIGHTLY_BUILD:-}"
 APPDIR="$DIST/kinoklip-$ARCH"
 APP_ID="org.kinoklip.Kinoklip"
 
@@ -548,19 +548,19 @@ PRERELEASE="$(sed -n 's/.*prerelease = "\([^"]*\)".*/\1/p' "$ROOT/src/app/AppInf
 TAG="v$VERSION${PRERELEASE:+-$PRERELEASE}"
 FULL_VERSION="${TAG#v}" # as the app shows it, e.g. 0.4.1-alpha.1
 install -m 755 "$PKG/apprun.sh" "$APPDIR/AppRun"
-if [ -n "$DEV_COMMIT" ]; then # read by appinfo::devBuildCommit()
+if [ -n "$DEV_COMMIT" ]; then # read by appinfo::nightlyBuildCommit()
     mkdir -p "$APPDIR/usr/share/kinoklip"
-    echo "$DEV_COMMIT" >"$APPDIR/usr/share/kinoklip/dev-build"
+    echo "$DEV_COMMIT" >"$APPDIR/usr/share/kinoklip/nightly-build"
 fi
 # X-AppImage-Version: the version Gear Lever / appimaged show (after [Desktop Entry]'s keys).
-# A dev build is "Kinoklip Dev" in the launcher (the app shows the same name: appinfo::displayName).
+# A nightly build is "Kinoklip Nightly" in the launcher (the app shows the same name: appinfo::displayName).
 {
     if [ -n "$DEV_COMMIT" ]; then
-        sed 's/^Name=Kinoklip$/Name=Kinoklip Dev/' "$PKG/$APP_ID.desktop"
+        sed 's/^Name=Kinoklip$/Name=Kinoklip Nightly/' "$PKG/$APP_ID.desktop"
     else
         cat "$PKG/$APP_ID.desktop"
     fi
-    # A dev build shows its commit too (1.9.0-2510c03), so builds of one version tell apart.
+    # A nightly build shows its commit too (1.9.0-2510c03), so builds of one version tell apart.
     echo "X-AppImage-Version=$FULL_VERSION${DEV_COMMIT:+-$DEV_COMMIT}"
 } >"$APPDIR/$APP_ID.desktop"
 chmod 644 "$APPDIR/$APP_ID.desktop"
@@ -581,10 +581,10 @@ if command -v desktop-file-validate >/dev/null; then
     desktop-file-validate "$APPDIR/$APP_ID.desktop" >&2 || die "desktop entry does not validate"
 fi
 # The icon: the owner's pixel art, one PNG per size (resources/icons/app, scripts/make_app_icons.py).
-# A dev build uses kinoklip-dev-<size>.png (the owner's dev icon, kinoklip-dev.aseprite) where it
+# A nightly build uses kinoklip-nightly-<size>.png (the owner's nightly icon, kinoklip-nightly.aseprite) where it
 # exists, else the release icon.
 icon() {
-    local dev="$ROOT/resources/icons/app/kinoklip-dev-$1.png"
+    local dev="$ROOT/resources/icons/app/kinoklip-nightly-$1.png"
     if [ -n "$DEV_COMMIT" ] && [ -f "$dev" ]; then echo "$dev"; else echo "$ROOT/resources/icons/app/kinoklip-$1.png"; fi
 }
 for size in 16 24 32 48 64 128 256 512; do
@@ -741,10 +741,10 @@ fi
 UPDATE_INFO="${KK_UPDATE_INFO-gh-releases-zsync|SeniorMatt|kinoklip|latest-all|Kinoklip-*$ARCH.AppImage.zsync}"
 APPIMAGE="$DIST/Kinoklip-$ARCH.AppImage"
 if [ -n "$DEV_COMMIT" ]; then
-    # The dev channel: its own file name, so the release pattern (Kinoklip-*) never matches a dev
-    # file and a dev copy only updates to newer dev builds (scripts/publish_dev.sh).
-    UPDATE_INFO="${KK_UPDATE_INFO-gh-releases-zsync|SeniorMatt|kinoklip|latest-all|KinoklipDev-*$ARCH.AppImage.zsync}"
-    APPIMAGE="$DIST/KinoklipDev-$ARCH.AppImage"
+    # The nightly channel: its own file name, so the release pattern (Kinoklip-*) never matches a dev
+    # file and a nightly copy only updates to newer nightly builds (scripts/publish_nightly.sh).
+    UPDATE_INFO="${KK_UPDATE_INFO-gh-releases-zsync|SeniorMatt|kinoklip|latest-all|KinoklipNightly-*$ARCH.AppImage.zsync}"
+    APPIMAGE="$DIST/KinoklipNightly-$ARCH.AppImage"
 fi
 TOOLS="${KK_TOOLS_CACHE:-$ROOT/.cache/appimage-tools}"
 

@@ -6,7 +6,7 @@ explicitly choose to share it.**
 ## What the app does not do
 - No telemetry and no analytics.
 - No automatic crash reports.
-- No update checks or other "pings" from the app itself. [Gear Lever](https://flathub.org/apps/it.mijorus.gearlever) and [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) look for
+- No update checks or other "pings" from the app itself unless you ask: Help > Check for Updates asks GitHub for the newest release only when you open it, and "Check for updates automatically" in that window is off until you switch it on (then once a day, a few seconds after start). The request sends nothing about you or your projects. On Windows, "Update and Restart" downloads the package and compares its SHA-256 with the checksum file published next to it. On Linux, [Gear Lever](https://flathub.org/apps/it.mijorus.gearlever) and [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) look for
   new versions by reading the release files on GitHub; that happens in those tools, outside
   Kinoklip, when you ask them to.
 - Kinoklip makes no network requests, with one exception that you start yourself: the optional AI

@@ -324,7 +324,7 @@ SchemeRoles rolesFromConfig(const KSharedConfigPtr& config)
 }
 
 /// KF6: a compiled-in scheme that KColorSchemeManager's model does not list (KF6 before the
-/// model looked into ":/org.kde.kcolorscheme/color-schemes", or a dev build without the
+/// model looked into ":/org.kde.kcolorscheme/color-schemes", or a nightly build without the
 /// scheme on disk) is copied to the cache dir, so KConfig and the Breeze style (which read
 /// KDE_COLOR_SCHEME_PATH) get a real file. Returns its path, or empty.
 QString bundledSchemeOnDisk(const QString& id)

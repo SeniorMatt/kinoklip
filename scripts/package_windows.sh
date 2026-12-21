@@ -80,9 +80,9 @@ for code in ru de uk es zh_CN; do
     if [ -f "$f" ]; then cp "$f" "$DIR/share/kinoklip/translations/"; else log "WARNING: no $f"; fi
 done
 cp "$ROOT/license.md" "$ROOT/attribution.md" "$DIR/" 2>/dev/null || true
-if [ -n "${KK_DEV_BUILD:-}" ]; then
+if [ -n "${KK_NIGHTLY_BUILD:-}" ]; then
     mkdir -p "$DIR/share/kinoklip"
-    echo "$KK_DEV_BUILD" > "$DIR/share/kinoklip/dev-build"
+    echo "$KK_NIGHTLY_BUILD" > "$DIR/share/kinoklip/nightly-build"
 fi
 
 # Everything the installer (packaging/windows/kinoklip.iss) adds besides the package

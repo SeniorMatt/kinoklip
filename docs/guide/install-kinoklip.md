@@ -29,7 +29,7 @@ asks a few short questions; see [Getting started](getting-started.md).
 
 ## Other ways to get it
 
-The Flatpak (stable and nightly, with its two commands), Nix, the dev build for testers and building
+The Flatpak (stable and nightly, with its two commands), Nix, the nightly build for testers and building
 from source are described in [Installing Kinoklip](../install.md). Kinoklip does not check for updates by itself; Gear Lever
 updates the AppImage and Flatpak updates the Flatpak when you ask them to.
 

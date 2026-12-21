@@ -611,6 +611,7 @@ Menu helpMenu()
         A("help.guide", "Guide…"),
         A("help.getting_started", "Getting Started"),
         A("help.welcome", "Welcome…"),
+        A("help.checkupdates", "Check for Updates…"),
         S(),
         A("help.report_bug", "Report a Bug…"),
         A("help.community", "Discord Community"),

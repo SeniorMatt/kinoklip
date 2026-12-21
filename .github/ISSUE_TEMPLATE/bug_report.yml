@@ -17,7 +17,7 @@ body:
     attributes:
       label: Kinoklip version
       description: Shown in the app's About box (first menu > About Kinoklip).
-      placeholder: "1.17.3, or dev (95a008e)"
+      placeholder: "1.17.3, or nightly (95a008e)"
     validations:
       required: true
   - type: textarea
@@ -73,8 +73,8 @@ body:
   - type: dropdown
     id: devbuild
     attributes:
-      label: Does it happen in the dev build too?
-      description: The [dev build](https://github.com/SeniorMatt/kinoklip/releases/tag/dev) has the newest fixes. Trying it is optional.
+      label: Does it happen in the nightly build too?
+      description: The [nightly build](https://github.com/SeniorMatt/kinoklip/releases/tag/nightly) has the newest fixes. Trying it is optional.
       options:
         - Didn't try it
         - "Yes"

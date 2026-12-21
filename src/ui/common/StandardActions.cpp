@@ -581,6 +581,8 @@ const ActionSpec kActions[] = {
     {"help", "help.getting_started",  QT_TRANSLATE_NOOP("kk::StandardActions", "Getting &Started")},
     // The first-start window with the choices Kinoklip offers beyond Resolve (src/app/WelcomeDialog).
     {"help", "help.welcome",          QT_TRANSLATE_NOOP("kk::StandardActions", "&Welcome…")},
+    // Opt-in update check (src/app/UpdateDialog): no network request before the user opens it.
+    {"help", "help.checkupdates",     QT_TRANSLATE_NOOP("kk::StandardActions", "Check for &Updates…")},
     {"help", "-"},
     // Opens GitHub's report form in the browser, with system info only if the user chooses
     // (src/app/BugReportDialog, docs/privacy.md).

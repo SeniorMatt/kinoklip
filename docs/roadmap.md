@@ -131,7 +131,7 @@ Version 0.18.0: the bugs and requests from GitHub, a new website, and these four
 
 ## Not planned
 
-- In-app update check or automatic updates: Kinoklip sends nothing and fetches nothing by itself; new versions are on the releases page (owner decision)
+- An update check that runs without being asked: the opt-in updater (Help > Check for Updates; Windows installs it, Linux and the nightly channel point at the release page) makes no network request until the user opens it or turns on "Check for updates automatically", which is off by default (owner decision, 2026-12-22)
 - Final Cut Pro 7 / Premiere XML import and export (owner decision)
 - macOS version: Mac users already have plenty of editors (Resolve, Final Cut Pro, iMovie); also OpenGL is frozen there, so a port would need a Metal renderer, signing and a Mac to test on (owner, 2026-12-12)
 - AAF and FCPXML interchange (owner, 2026-11-11): OpenTimelineIO already moves timelines to Resolve, and its adapters can convert to both; brought back if a user asks.
@@ -248,8 +248,9 @@ Version 0.18.0: the bugs and requests from GitHub, a new website, and these four
 
 - [x] Platform: complete licence texts for every bundled library
 - [x] Platform: AppImage for ARM64 on every release (`Kinoklip-aarch64.AppImage`, built by the `arm64-release.yml` workflow) (user request)
-- [x] Platform: dev builds: a test AppImage built on our own computer (not on GitHub servers) with the quick and full tests, for trying new work before a release
-- [x] Platform: Flatpak repository on GitHub Pages with a stable and a nightly branch for x86_64 and aarch64, signed, updated by every release and every dev build (see [Installing Kinoklip](install.md))
+- [x] Platform: nightly builds: every day, if `main` has a new commit, GitHub builds the Linux x86_64 and arm64 AppImages and the Windows zip and installer, runs the full tests (quick on arm64 and Windows) and only then replaces the `nightly` release; the Flatpak `nightly` branch follows (`.github/workflows/nightly.yml`)
+- [x] Platform: opt-in updater (Help > Check for Updates): stable and nightly channels, SHA-256 checked download, "Update and Restart" on Windows (portable zip or installer); macOS is a TODO until the Mac port exists
+- [x] Platform: Flatpak repository on GitHub Pages with a stable and a nightly branch for x86_64 and aarch64, signed, updated by every release and every nightly build (see [Installing Kinoklip](install.md))
 - [x] Platform: `kinoklip --graphics-check`: draws a test picture with the graphics card, reads it back, says whether video decodes on the card and why not, and prints a report for bug reports (spec 177)
 - [x] Platform: cache shaped clip names so painting a 1,500-clip timeline is cheaper (spec 195)
 - [x] Platform: memory leak checks with ASan and LeakSanitizer (`scripts/check_leaks.sh`) and a playback soak test, run before every release

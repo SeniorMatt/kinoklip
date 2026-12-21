@@ -3713,6 +3713,10 @@ Probablemente el sistema cerró el programa porque el equipo se quedó sin memor
         <translation>Abre la ventana de bienvenida: unas preguntas sobre el diseño de menús, las teclas, el comportamiento de la línea de tiempo y otras opciones que difieren de DaVinci Resolve.</translation>
     </message>
     <message>
+        <source>Checks for a newer Kinoklip version. Nothing is sent over the network until you open this window; the automatic check is off by default.</source>
+        <translation>Busca una versión más nueva de Kinoklip. No se envía nada por la red hasta que abres esta ventana; la comprobación automática está desactivada por defecto.</translation>
+    </message>
+    <message>
         <source>Shows what a bug report would contain and opens the report form on GitHub.</source>
         <translation>Muestra qué contendría un informe de errores y abre el formulario de informe en GitHub.</translation>
     </message>
@@ -26446,6 +26450,10 @@ Importar archivos con %1 o soltarlos aquí.</translation>
         <translation>Bienvenida…</translation>
     </message>
     <message>
+        <source>Check for Updates…</source>
+        <translation>Buscar actualizaciones…</translation>
+    </message>
+    <message>
         <source>Widget Style</source>
         <translation>Estilo de widgets</translation>
     </message>
@@ -36912,6 +36920,10 @@ Reiniciar Kinoklip para aplicarlos.</translation>
     <message>
         <source>&amp;Welcome…</source>
         <translation>&amp;Bienvenida…</translation>
+    </message>
+    <message>
+        <source>Check for &amp;Updates…</source>
+        <translation>Buscar &amp;actualizaciones…</translation>
     </message>
     <message>
         <source>&amp;Report a Bug or Inconsistency…</source>

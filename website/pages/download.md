@@ -52,11 +52,11 @@ The Windows version is a preview and gets less testing than the Linux one. The i
 - A graphics card with OpenGL 3.3. Almost every computer from the last ten years has one.
 - Optional: VA-API on Intel and AMD, which lets the graphics card decode video.
 
-## Dev builds
+## Nightly builds
 
-Dev builds contain the newest code before it is tested. They install next to the normal version, under the name Kinoklip Dev, and share its settings. Keep backups of your projects.
+Nightly builds are made every day from the newest code and published after the tests pass, but they have had no hands-on testing. They install next to the normal version, under the name Kinoklip Nightly, and share its settings. Keep backups of your projects.
 
-- [KinoklipDev-x86_64.AppImage](https://github.com/SeniorMatt/kinoklip/releases/download/dev/KinoklipDev-x86_64.AppImage)
+- [KinoklipNightly-x86_64.AppImage](https://github.com/SeniorMatt/kinoklip/releases/download/nightly/KinoklipNightly-x86_64.AppImage)
 - Flatpak, for x86_64 and ARM64:
 
   ```

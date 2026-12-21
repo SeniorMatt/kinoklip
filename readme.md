@@ -47,7 +47,7 @@ flatpak remote-add --user --if-not-exists kinoklip https://seniormatt.github.io/
 flatpak install --user kinoklip org.kinoklip.Kinoklip
 ```
 
-[docs/install.md](docs/install.md) covers Arch, NixOS and the dev builds. To compile it yourself, see
+[docs/install.md](docs/install.md) covers Arch, NixOS and the nightly builds. To compile it yourself, see
 [docs/building.md](docs/building.md).
 
 ## Speed

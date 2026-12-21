@@ -331,11 +331,11 @@ QWidget* WelcomeDialog::welcomePage()
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(metrics::kSpaceL);
 
-    // The app icon (the dev icon in a dev build): 32 px pixel art drawn from the 512 px file,
+    // The app icon (the nightly icon in a nightly build): 32 px pixel art drawn from the 512 px file,
     // no smoothing, crisp edges.
-    m_icon = new welcomeanim::IconBadge(QPixmap(appinfo::devBuildCommit().isEmpty()
+    m_icon = new welcomeanim::IconBadge(QPixmap(appinfo::nightlyBuildCommit().isEmpty()
             ? QStringLiteral(":/icons/app/kinoklip-512.png")
-            : QStringLiteral(":/icons/app/kinoklip-dev-512.png")), 112);
+            : QStringLiteral(":/icons/app/kinoklip-nightly-512.png")), 112);
     auto* greeting = new QLabel(tr("Welcome to %1").arg(appinfo::displayName()));
     greeting->setObjectName(QStringLiteral("WelcomeGreeting"));
     greeting->setAlignment(Qt::AlignHCenter);

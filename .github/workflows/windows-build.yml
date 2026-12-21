@@ -32,6 +32,9 @@ on:
 
   workflow_call:
     inputs:
+      ref:
+        type: string
+        default: ""
       tests:
         type: string
         default: quick
@@ -135,7 +138,10 @@ jobs:
       - name: Commit
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          echo "KK_DEV_BUILD=$(git rev-parse --short=7 HEAD)" >> "$GITHUB_ENV"
+          # release=true builds the stable package (no nightly marker, so it follows the release channel)
+          if [ "${{ inputs.release }}" != true ]; then
+            echo "KK_NIGHTLY_BUILD=$(git rev-parse --short=7 HEAD)" >> "$GITHUB_ENV"
+          fi
 
       - name: Restore ccache
         uses: actions/cache/restore@v4
@@ -398,4 +404,8 @@ jobs:
             echo "::notice::no GitHub release for $TAG yet: the files stay workflow artifacts"
             exit 0
           fi
-          gh release upload "$TAG" --clobber out/Kinoklip-windows-x86_64.zip out/Kinoklip-windows-x86_64-setup.exe
+          # The in-app updater (src/app/UpdateCheck.cpp) verifies the download against these .sha256 files.
+          cd out
+          for f in Kinoklip-windows-x86_64.zip Kinoklip-windows-x86_64-setup.exe; do sha256sum "$f" > "$f.sha256"; done
+          gh release upload "$TAG" --clobber Kinoklip-windows-x86_64.zip Kinoklip-windows-x86_64-setup.exe \
+            Kinoklip-windows-x86_64.zip.sha256 Kinoklip-windows-x86_64-setup.exe.sha256
