@@ -5,7 +5,7 @@
 # A centred header (the app icon, the tagline, download links, guide / Discord / website) made
 # here, then the lists of docs/releases/<tag>.md (### New, ### Improved, ### Fixed). Anything in
 # that file before its first "### " heading (the old per-release download text) is left out.
-# The dev page (scripts/publish_dev.sh) looks the same with the dev icon and a warning.
+# The dev page (scripts/publish_nightly.sh) looks the same with the nightly icon and a warning.
 set -eu
 tag="$1"
 notes="docs/releases/$tag.md"

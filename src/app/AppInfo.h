@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
+#include <QCoreApplication>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -11,45 +12,54 @@ inline constexpr const char* id = KK_APP_ID;
 inline constexpr const char* version = KK_APP_VERSION; // base version; see prerelease
 /// Pre-release tag shown in the About box and window title (empty for a final release).
 inline constexpr const char* prerelease = "";
-/// Short commit of a local dev build, "" for every other build. Only scripts/dev_build.sh
-/// (through KK_DEV_BUILD in scripts/package_linux.sh) writes the marker file
-/// <bundle>/usr/share/kinoklip/dev-build; the compiled code is the same as a
-/// release, so a dev package never needs a different build configuration.
-inline QString devBuildCommit()
+/// Short commit of a local nightly build, "" for every other build. Only scripts/nightly_build.sh
+/// (through KK_NIGHTLY_BUILD in scripts/package_linux.sh) writes the marker file
+/// <bundle>/usr/share/kinoklip/nightly-build; the compiled code is the same as a
+/// release, so a nightly package never needs a different build configuration.
+inline QString nightlyBuildCommit()
 {
     static const QString commit = [] {
         // The launcher (packaging/linux/apprun.sh) exports KINOKLIP_APPDIR; /proc/self/exe is no
         // use there (the bundled glibc's loader runs the binary).
         QString dir = qEnvironmentVariable("KINOKLIP_APPDIR");
+#ifdef Q_OS_WIN
+        // Windows packages (scripts/package_windows.sh) keep it at <install>/share/kinoklip/nightly-build.
+        if (dir.isEmpty() && QCoreApplication::instance())
+            return QString::fromUtf8(([] {
+                       QFile w(QDir::cleanPath(QCoreApplication::applicationDirPath()
+                                               + QStringLiteral("/../share/kinoklip/nightly-build")));
+                       return w.open(QIODevice::ReadOnly) ? w.readLine(64).trimmed() : QByteArray();
+                   })());
+#endif
         if (dir.isEmpty()) {
             const QString exe = QFile::symLinkTarget(QStringLiteral("/proc/self/exe"));
             if (exe.isEmpty())
                 return QString();
             dir = QFileInfo(exe).absolutePath() + QStringLiteral("/..");
         }
-        QFile f(QDir::cleanPath(dir + QStringLiteral("/usr/share/kinoklip/dev-build")));
+        QFile f(QDir::cleanPath(dir + QStringLiteral("/usr/share/kinoklip/nightly-build")));
         if (!f.open(QIODevice::ReadOnly))
             return QString();
         return QString::fromUtf8(f.readLine(64)).trimmed();
     }();
     return commit;
 }
-/// The name as shown to the user: "Kinoklip", or "Kinoklip Dev" in a dev build, so the two are
-/// told apart in window titles, menus and the launcher. Settings and data keep `name`, so a dev
+/// The name as shown to the user: "Kinoklip", or "Kinoklip Nightly" in a nightly build, so the two are
+/// told apart in window titles, menus and the launcher. Settings and data keep `name`, so a nightly
 /// copy shares them with the release.
 inline QString displayName()
 {
-    return devBuildCommit().isEmpty() ? QLatin1String(name) : QLatin1String(name) + QStringLiteral(" Dev");
+    return nightlyBuildCommit().isEmpty() ? QLatin1String(name) : QLatin1String(name) + QStringLiteral(" Nightly");
 }
 
 /// Version as shown to the user: "0.1.0-alpha.1" (base version + "-" + prerelease if set);
-/// a local dev build shows "1.8.2 dev (abc1234)".
+/// a local nightly build shows "1.8.2 nightly (abc1234)".
 inline QString displayVersion()
 {
     const QString base = QLatin1String(version);
     QString v = *prerelease ? base + QLatin1Char('-') + QLatin1String(prerelease) : base;
-    if (const QString dev = devBuildCommit(); !dev.isEmpty())
-        v += QStringLiteral(" dev (") + dev + QLatin1Char(')');
+    if (const QString nightly = nightlyBuildCommit(); !nightly.isEmpty())
+        v += QStringLiteral(" nightly (") + nightly + QLatin1Char(')');
     return v;
 }
 /// Permanent invite to the community Discord server (Help > Join the Community on Discord).

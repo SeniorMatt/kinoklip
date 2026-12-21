@@ -10,6 +10,7 @@
 #include "app/AutosaveController.h"
 #include "app/BugReportDialog.h"
 #include "app/InterfaceBar.h"
+#include "app/UpdateDialog.h"
 #include "app/WelcomeDialog.h"
 #include "app/LogExportDialog.h"
 #include "app/PageBar.h"
@@ -192,10 +193,10 @@ MainWindow::MainWindow(AppContext& ctx, const MainWindowOptions& options, QWidge
 {
     setMinimumSize(kMinimumWindowSize);
     // The owner's pixel-art icon (resources/icons/app), one file per size so none is rescaled;
-    // a dev build has its own (kinoklip-dev.aseprite).
+    // a nightly build has its own (kinoklip-nightly.aseprite).
     QIcon appIcon;
-    const QString iconName = appinfo::devBuildCommit().isEmpty() ? QStringLiteral("kinoklip")
-                                                                 : QStringLiteral("kinoklip-dev");
+    const QString iconName = appinfo::nightlyBuildCommit().isEmpty() ? QStringLiteral("kinoklip")
+                                                                 : QStringLiteral("kinoklip-nightly");
     for (const int size : {16, 24, 32, 48, 64, 128, 256, 512}) {
         appIcon.addFile(
             QStringLiteral(":/icons/app/%1-%2.png").arg(iconName).arg(size), QSize(size, size));
@@ -1211,6 +1212,14 @@ void MainWindow::connectAppActions()
     connectDialogActions(m_ctx, this, [this] { applyStoredPreferences(); });
     connect(actions.action(QStringLiteral("help.welcome")), &QAction::triggered, this,
         [this] { showWelcome(); });
+    connect(actions.action(QStringLiteral("help.checkupdates")), &QAction::triggered, this, [this] {
+        auto* dlg = new kk::update::UpdateDialog(this);
+        dlg->setAttribute(Qt::WA_DeleteOnClose);
+        dlg->open();
+    });
+    // Opt-in only (Help > Check for Updates > "Check for updates automatically", off by default):
+    // no network request is made otherwise.
+    QTimer::singleShot(8000, this, [this] { kk::update::runAutoCheck(this); });
     applyRuntimePreferences(m_ctx.playback); // stored choices from start-up on
 }
 

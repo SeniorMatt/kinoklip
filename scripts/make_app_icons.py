@@ -7,7 +7,7 @@ without Aseprite and run this script on the result:
 
     scripts/aseprite_to_png.py resources/icons/app/kinoklip.aseprite icon.png --scale 2
     scripts/make_app_icons.py icon.png
-    scripts/make_app_icons.py dev-icon.png kinoklip-dev   # the dev build's icon (kinoklip-dev.aseprite)
+    scripts/make_app_icons.py dev-icon.png kinoklip-nightly   # the nightly build's icon (kinoklip-nightly.aseprite)
 
 (an Aseprite export at any integer scale works as well). Sizes that are multiples of 64 are
 scaled with nearest neighbour (crisp pixels); the small sizes (16, 24, 32, 48) are

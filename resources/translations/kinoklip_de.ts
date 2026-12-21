@@ -3713,6 +3713,10 @@ Das Programm wurde wahrscheinlich vom System beendet, weil der Arbeitsspeicher d
         <translation>Öffnet das Willkommensfenster: einige Fragen zu Menülayout, Tasten, Timeline-Verhalten und anderen Einstellungen, die sich von DaVinci Resolve unterscheiden.</translation>
     </message>
     <message>
+        <source>Checks for a newer Kinoklip version. Nothing is sent over the network until you open this window; the automatic check is off by default.</source>
+        <translation>Sucht nach einer neueren Kinoklip-Version. Es wird nichts über das Netzwerk gesendet, bevor du dieses Fenster öffnest; die automatische Prüfung ist standardmäßig aus.</translation>
+    </message>
+    <message>
         <source>Shows what a bug report would contain and opens the report form on GitHub.</source>
         <translation>Zeigt, was ein Fehlerbericht enthalten würde, und öffnet das Berichtsformular auf GitHub.</translation>
     </message>
@@ -26478,6 +26482,10 @@ Dateien mit %1 importieren oder hier ablegen.</translation>
         <translation>Willkommen…</translation>
     </message>
     <message>
+        <source>Check for Updates…</source>
+        <translation>Nach Updates suchen…</translation>
+    </message>
+    <message>
         <source>Widget Style</source>
         <translation>Widget-Stil</translation>
     </message>
@@ -36976,6 +36984,10 @@ Kinoklip neu starten, um sie anzuwenden.</translation>
     <message>
         <source>&amp;Welcome…</source>
         <translation>&amp;Willkommen…</translation>
+    </message>
+    <message>
+        <source>Check for &amp;Updates…</source>
+        <translation>Nach &amp;Updates suchen…</translation>
     </message>
     <message>
         <source>&amp;Report a Bug or Inconsistency…</source>

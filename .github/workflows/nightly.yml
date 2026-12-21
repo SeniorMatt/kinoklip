@@ -1,0 +1,132 @@
+name: Nightly
+
+# The daily nightly: builds the latest main for every platform, runs the tests, and only when all of
+# them pass replaces the files of the rolling "nightly" pre-release and the Flatpak "nightly" branch.
+# If a test fails, nothing is published and yesterday's nightly stays.
+#
+#   schedule (02:30 UTC)            build main, skip the day when main has no commit since the last nightly
+#   gh workflow run nightly.yml -f force=true       build even without a new commit
+#   gh workflow run nightly.yml --ref <branch>      dry run: builds and tests that branch, publishes nothing
+#
+# Only runs on the default branch publish (a dry run on any other branch stops after the tests).
+# What it builds, and the test depth:
+#   Linux x86_64  linux-build.yml    tests=full (every test outside the release group)
+#   Linux arm64   arm64-release.yml  nightly=true, quick tests (the ARM runner is slow)
+#   Windows       windows-build.yml  quick tests (plus the OpenGL tests of that workflow)
+#   Flatpak       flatpak.yml        branch=nightly, x86_64 + aarch64
+# The skip check reads "kk-nightly-sha: <commit>" from the text of the nightly release;
+# scripts/publish_nightly.sh writes it last, so a half-published day is built again.
+# See packaging/linux/readme.md, "Nightly builds on GitHub".
+
+on:
+  schedule:
+    - cron: "30 2 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Build even when main has no new commit since the last nightly"
+        type: boolean
+        default: false
+
+# write: the called workflows (arm64-release.yml, windows-build.yml) have release upload jobs that
+# ask for it even though a nightly run skips them; GitHub rejects a caller that grants less.
+permissions:
+  contents: write
+
+concurrency:
+  group: nightly-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    outputs:
+      build: ${{ steps.c.outputs.build }}
+      sha: ${{ steps.c.outputs.sha }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - id: c
+        run: |
+          set -eu
+          sha="${{ github.sha }}"
+          last="$(gh release view nightly --json body -q .body 2>/dev/null | sed -n 's/.*kk-nightly-sha: \([0-9a-f]\{40\}\).*/\1/p' | head -n1 || true)"
+          echo "this run: $sha, last nightly: ${last:-none}"
+          if [ "$sha" = "$last" ] && [ "${{ inputs.force }}" != true ]; then
+            echo "no new commit since the last nightly: nothing to do"
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+  linux:
+    needs: check
+    if: ${{ needs.check.outputs.build == 'true' }}
+    uses: ./.github/workflows/linux-build.yml
+    with:
+      ref: ${{ needs.check.outputs.sha }}
+      tests: full
+
+  arm64:
+    needs: check
+    if: ${{ needs.check.outputs.build == 'true' }}
+    uses: ./.github/workflows/arm64-release.yml
+    with:
+      ref: ${{ needs.check.outputs.sha }}
+      nightly: true
+      run_tests: true
+
+  windows:
+    needs: check
+    if: ${{ needs.check.outputs.build == 'true' }}
+    uses: ./.github/workflows/windows-build.yml
+    with:
+      ref: ${{ needs.check.outputs.sha }}
+      tests: quick
+
+  publish:
+    # Only on the default branch and only when every build and every test above passed.
+    needs: [check, linux, arm64, windows]
+    if: ${{ needs.check.outputs.build == 'true' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.check.outputs.sha }}
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: Kinoklip*
+          path: parts
+      - name: Collect the files
+        run: |
+          set -eu
+          mkdir out
+          cp parts/KinoklipNightly-x86_64/KinoklipNightly-x86_64.AppImage* out/
+          cp parts/KinoklipNightly-aarch64/KinoklipNightly-aarch64.AppImage* out/
+          cp parts/Kinoklip-windows-x86_64/Kinoklip-windows-x86_64.zip out/KinoklipNightly-windows-x86_64.zip
+          cp parts/Kinoklip-windows-x86_64-setup/Kinoklip-windows-x86_64-setup.exe out/KinoklipNightly-windows-x86_64-setup.exe
+          echo "${{ needs.check.outputs.sha }}" > out/commit.txt
+          chmod +x out/*.AppImage
+          ls -l out
+      - name: Publish
+        run: scripts/publish_nightly.sh --from out
+
+  flatpak:
+    needs: [check, linux, arm64, windows]
+    if: ${{ needs.check.outputs.build == 'true' }}
+    uses: ./.github/workflows/flatpak.yml
+    with:
+      ref: ${{ needs.check.outputs.sha }}
+      manifest_ref: ${{ needs.check.outputs.sha }}
+      branch: nightly
+      # Publishes the Flatpak repository only from the default branch; a dry run builds the bundles only.
+      publish: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+    secrets: inherit

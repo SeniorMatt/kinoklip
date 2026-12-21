@@ -35,6 +35,21 @@ on:
         options: [nightly, stable]
         default: nightly
 
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        default: "main"
+      manifest_ref:
+        type: string
+        default: ""
+      publish:
+        type: boolean
+        default: true
+      branch:
+        type: string
+        default: nightly
+
 permissions:
   contents: read
 
