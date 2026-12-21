@@ -297,6 +297,23 @@ void AudioMixer::mixTimeline(const TimelineData& tl, const NestedTimelines& nest
     };
 
     // Processes track (@p isBus false) or bus @p index once; returns the channel for keys.
+    // True when bus @p b is the output bus or feeds it through sends (what the stereo mix hears).
+    int outputBusIndex = mixerops::busIndex(mixer, mixer.outputBus);
+    if (outputBusIndex < 0)
+        outputBusIndex = busCount > 0 ? 0 : -1;
+    auto reachesOutput = [&](auto& self, int b, int depth) -> bool {
+        if (b == outputBusIndex)
+            return true;
+        if (depth > busCount)
+            return false;
+        for (const SendData& d : mixer.buses[size_t(b)].strip.sends) {
+            const int t = mixerops::busIndex(mixer, d.busId);
+            if (t >= 0 && t != b && self(self, t, depth + 1))
+                return true;
+        }
+        return false;
+    };
+
     auto process = [&](auto& self, bool isBus, int index) -> void {
         unsigned char& state = isBus ? m_busState[size_t(index)] : m_trackState[size_t(index)];
         if (state & (kDone | kBusy))
@@ -422,7 +439,10 @@ void AudioMixer::mixTimeline(const TimelineData& tl, const NestedTimelines& nest
                     const int b = mixerops::busIndex(mixer, busId);
                     if (b < 0)
                         continue;
-                    routed = true;
+                    // The 5.1 sum takes only what the stereo mix hears: the output bus
+                    // and the buses that feed it.
+                    if (reachesOutput(reachesOutput, b, 0))
+                        routed = true;
                     addInto(m_busBuffers[size_t(b)].data(), trackBuffer, count);
                     if (b < 32)
                         fedBuses |= 1u << b;

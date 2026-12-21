@@ -2,6 +2,7 @@
 // 5.1 surround, phase 1 (issue #100): room panner gains, stereo downmix, project save / load of
 // the bus format and the track panners, and the 6-channel mix of AudioMixer::mix6().
 #include "core/MixerJson.h"
+#include "core/MixerOps.h"
 #include "core/Surround.h"
 #include "render/AudioMixer.h"
 
@@ -152,8 +153,9 @@ private slots:
         QCOMPARE(l[kSurL], 1.0f);
         QVERIFY(std::abs(r[kSurR] - 1.0f) < 1e-6f);
         surround::stereoGains(SurroundPan {}, true, l, r); // mono: both on the centre
-        QCOMPARE(l[kSurC], 1.0f);
-        QCOMPARE(r[kSurC], 1.0f);
+        // Each side is halved: the sum has the level of one stereo channel.
+        QCOMPARE(l[kSurC], 0.5f);
+        QCOMPARE(r[kSurC], 0.5f);
     }
 
     // ---- downmix ----
@@ -205,6 +207,36 @@ private slots:
         QVERIFY(peakOfChannel(out, 6, kSurL, 24000, 48000) > 0.2);
         QVERIFY(peakOfChannel(out, 6, kSurR, 24000, 48000) > 0.2);
         QVERIFY(peakOfChannel(out, 6, kSurC, 24000, 48000) < 1e-4);
+    }
+    void monoTrackHasTheLevelOfItsStereoChannel()
+    {
+        // Stereo mix of a centred mono track: tone on each side. 5.1: the same level on C.
+        TimelineData tl = timeline(SurroundPan {0.0, 1.0, 0.0}, true);
+        const auto six = mix6(tl, 48000);
+        tl.mixer.format = BusFormat::Stereo;
+        AudioMixer mixer;
+        mixer.setMediaPaths(m_paths);
+        std::vector<float> st(48000 * 2);
+        mixer.mix(tl, 0, 48000, st.data());
+        const double stereo = peakOfChannel(st, 2, 0, 24000, 48000);
+        const double centre = peakOfChannel(six, 6, kSurC, 24000, 48000);
+        QVERIFY(stereo > 0.2);
+        QVERIFY2(std::abs(centre - stereo) < 0.01, qPrintable(QString::number(centre)));
+    }
+    void trackOutsideTheOutputBusStaysSilentIn51()
+    {
+        TimelineData tl = timeline(SurroundPan {0.0, 1.0, 0.0}, true);
+        const int aux = mixerops::addBus(tl, false);
+        tl.audioTracks[0].mix.buses = {aux}; // not the output bus, nothing feeds it on
+        const auto out = mix6(tl, 48000);
+        for (int c = 0; c < 6; ++c)
+            QVERIFY2(peakOfChannel(out, 6, c, 24000, 48000) < 1e-4, qPrintable(QString::number(c)));
+        // Feeding the output bus by a send makes it heard again.
+        SendData send;
+        send.busId = kMainBusId;
+        tl.mixer.buses.back().strip.sends.push_back(send);
+        const auto heard = mix6(tl, 48000);
+        QVERIFY(peakOfChannel(heard, 6, kSurC, 24000, 48000) > 0.2);
     }
     void lfeSendFollowsTheSend()
     {

@@ -83,6 +83,14 @@ inline void stereoGains(const SurroundPan& pan, bool mono, float left[kSurroundC
     const double spread = mono ? 0.0 : 1.0 - std::abs(std::clamp(pan.x, -1.0, 1.0));
     gains(pan.x - spread, pan.y, left);
     gains(pan.x + spread, pan.y, right);
+    if (mono) {
+        // Both input sides carry the same signal and land on one spot: halve each so the
+        // sum has the level of one stereo channel (as the stereo mix of a mono track).
+        for (int c = 0; c < kSurroundChannels; ++c) {
+            left[c] *= 0.5f;
+            right[c] *= 0.5f;
+        }
+    }
 }
 
 /// ITU-R BS.775 downmix of @p frames interleaved 5.1 frames to interleaved stereo.
