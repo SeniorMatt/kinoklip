@@ -1,4 +1,4 @@
-450 menu entries in 13 menus; 66 panels
+451 menu entries in 13 menus; 66 panels
 
 # Menu and panel reference
 
@@ -211,6 +211,7 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 | Add Audio Track |  | Adds an audio track to the timeline. |
 | Add Subtitle Track |  | Adds a subtitle track to the timeline. |
 | Add Subtitle |  | Adds a 3-second caption at the playhead on the subtitle track. |
+| Create Subtitles from Audio… |  | Listens to the timeline's audio on this computer and writes the speech as a new subtitle track, with the time of every word. |
 | Delete Empty Tracks |  | Removes every track that has no clips (keeping one video and one audio track and locked tracks). |
 | Lock All Tracks |  | Locks every track of the timeline so nothing on it can be changed. |
 | Unlock All Tracks |  | Unlocks every track of the timeline. |
@@ -626,7 +627,7 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 
 # Streamlined menu layout
 
-Preferences > UI Settings > Menu layout offers the menus above (Resolve, the default) or this arrangement (Streamlined): 450 commands in 15 tables (menus, page menus and the last table), no menu longer than 12 entries, grouped by task, with plain names. The commands, their keys and descriptions are the same in both. The page menu (Cut, Nodes or Grade) is shown on its page only; the tables below list all three. Commands that are on no menu are in the last table.
+Preferences > UI Settings > Menu layout offers the menus above (Resolve, the default) or this arrangement (Streamlined): 451 commands in 15 tables (menus, page menus and the last table), no menu longer than 12 entries, grouped by task, with plain names. The commands, their keys and descriptions are the same in both. The page menu (Cut, Nodes or Grade) is shown on its page only; the tables below list all three. Commands that are on no menu are in the last table.
 
 ## Streamlined Kinoklip
 
@@ -799,6 +800,7 @@ Preferences > UI Settings > Menu layout offers the menus above (Resolve, the def
 | Detect Scene Cuts |  | Splits the selected clips (or the clips on the Auto Select tracks) into their shots, where the picture jumps. |
 | Add Transition | Ctrl+T | Adds the project's standard transition (Project Settings; Set as Standard Transition in the Effects library) at the selected edit point or the clip edge nearest the playhead. |
 | Add Subtitle |  | Adds a 3-second caption at the playhead on the subtitle track. |
+| Create Subtitles from Audio… |  | Listens to the timeline's audio on this computer and writes the speech as a new subtitle track, with the time of every word. |
 | Snapping (toggle) | N | Makes clips and the playhead snap to edit points, markers and the playhead while dragging. |
 | Linked Selection (toggle) | Ctrl+Shift+L | Makes clips that are linked (such as picture and sound) be selected and moved together. |
 | Tracks > Add Video Track |  | Adds a video track to the timeline. |

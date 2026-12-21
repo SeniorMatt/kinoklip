@@ -4467,3 +4467,8 @@ The Inspector's Transform, Cropping and Masks sections stay as they are (Resolve
 | 287.3 | Mark > Delete All Markers removes every timeline marker in one undo step; with no markers nothing is recorded. | done (resolvefns) |
 | 287.4 | Clip > Retime > Reset Clip Speed sets the selected clips back to 100 %, forward, without speed points. | done (resolvefns) |
 | 287.5 | Timeline > Lock All Tracks / Unlock All Tracks sets the lock of every track in one undo step. | done (resolvefns) |
+| 288.1 | Timeline > Create Subtitles from Audio opens a dialog with language (Auto-detect or a list), model size with its download size, maximum characters per line, single or double line, gap between subtitles in frames, and source (whole timeline or In to Out); the action is disabled with the reason when the speech engine is not built in. | done (autosubs) |
+| 288.2 | The speech model is optional AI: listed with size and licence in Preferences, downloaded only after the user agrees, verified, and everything runs on this computer. | done (autosubs) |
+| 288.3 | Speech is recognised on a worker thread from the timeline's mixed audio (or the chosen audio tracks, or the In/Out range) at 16 kHz mono, with progress and Cancel; cancelling changes nothing. | done (autosubs) |
+| 288.4 | The words are split into lines by the character limit, the line count, pauses and the gap setting; caption times follow the timeline frame rate and start at the In point when the range is used. | done (autosubs) |
+| 288.5 | The result is a new subtitle track added in one undo step; every caption keeps its word times, so caption animation styles use them, and they are saved in the project. | done (autosubs) |

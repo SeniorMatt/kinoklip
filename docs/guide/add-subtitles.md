@@ -22,6 +22,19 @@ Captions behave like other clips: you can cut, copy, paste and delete them, and 
 when you insert or ripple-delete clips. Right-click the subtitle track's header for **Add
 Subtitle** as well.
 
+## Create subtitles from the sound
+
+Kinoklip can listen to the timeline and write the speech as a subtitle track. It all happens on your computer; no sound is sent anywhere.
+
+1. Choose Timeline > Create Subtitles from Audio.
+2. Pick the language, or leave it on Auto-detect.
+3. Pick a model. Bigger models are slower and more accurate. The size to download is shown next to each one. The first time, Kinoklip asks before it downloads the model.
+4. Set the maximum characters per line, one or two lines, and the gap between subtitles.
+5. Choose the whole timeline, or only the range between In and Out.
+6. Press Create. Press Cancel to stop; nothing is changed.
+
+The new track appears under the others, and one Undo removes it. Every caption can be edited like a typed one, and the time of each word is kept, so word-by-word caption styles follow the speech.
+
 ## Load a subtitle file
 
 If you already have subtitles as an **.srt** or **.vtt** file (for example from a

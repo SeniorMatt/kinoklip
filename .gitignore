@@ -12,3 +12,6 @@ logs/
 __pycache__/
 
 _site/
+
+# whisper.cpp for local builds (see CMakeLists.txt, KK_WHISPER_SOURCE_DIR)
+/third_party/whisper.cpp/

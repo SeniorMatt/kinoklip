@@ -262,3 +262,10 @@ modules:
       - type: dir
         path: ../..
         skip: [.git, build, build-arch-release, build-asan, dist, logs, local, _site, .claude]
+      # Speech engine of Subtitles from Audio. The build has no network, so the pinned release
+      # (the same one CMakeLists.txt fetches elsewhere) is declared here and unpacked where
+      # CMakeLists.txt looks first (third_party/whisper.cpp).
+      - type: archive
+        url: https://github.com/ggml-org/whisper.cpp/archive/refs/tags/v1.9.6.tar.gz
+        sha256: 7ab15dc88022d2425ad94dcffd8abbf1b6d7018089b4e48d6b40780738e0b445
+        dest: third_party/whisper.cpp

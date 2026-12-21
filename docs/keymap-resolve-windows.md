@@ -10,7 +10,7 @@ Resolve's documentation).
 - **likely**: believed correct, not verified against a running Resolve;
 - **unsure**: best guess; please correct in the keymap file (and here) if it differs.
 
-Counts: 441 commands; sure 107, likely 135, unsure 199.
+Counts: 442 commands; sure 107, likely 135, unsure 200.
 
 Mouse (EditBehaviour, Preferences > Editing): wheel scrolls the tracks vertically, Ctrl+wheel
 scrolls the timeline horizontally, Alt+wheel zooms the timeline (around the playhead by default;
@@ -138,6 +138,7 @@ that every command has an entry and that no key is used twice.
 | Add Audio Track | `timeline.add_audio_track` | (none) | likely |  |
 | Add Subtitle Track | `timeline.add_subtitle_track` | (none) | likely | Timeline > Add Track > Subtitle Track in Resolve; no default key known |
 | Add Subtitle (caption at the playhead) | `timeline.add_subtitle` | (none) | unsure | Resolve adds captions from the subtitle track's right-click menu; no default key known |
+| Create Subtitles from Audio… | `timeline.create_subtitles` | (none) | unsure | Timeline > Create Subtitles from Audio in Resolve; no default key known |
 | Delete Empty Tracks | `timeline.delete_empty_tracks` | (none) | likely | track header context menu command without a default key |
 | Lock All Tracks | `timeline.lock_all_tracks` | (none) | likely | track header context menu command without a default key |
 | Unlock All Tracks | `timeline.unlock_all_tracks` | (none) | likely | track header context menu command without a default key |

@@ -434,6 +434,10 @@ public slots:
     /// the picture jumps.
     /// Asks for the sensitivity; returns the number of cuts made.
     int detectSceneCuts();
+    /// Create Subtitles from Audio: opens the dialog (language, model, line layout, range); the
+    /// speech is recognised on this computer and becomes a new subtitle track in one undo step.
+    /// Returns whether subtitles were created.
+    bool createSubtitlesFromAudio();
     /// The cut part of detectSceneCuts() for a sensitivity already chosen (no dialogs).
     int splitAtSceneCuts(const QVector<quint64>& clipIds, double threshold,
         const std::function<bool()>& stop = {}, const std::function<void(double)>& progress = {});

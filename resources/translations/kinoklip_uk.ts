@@ -3828,6 +3828,10 @@ The program was probably closed by the system because the computer ran out of me
         <source>Deletes every marker of the timeline.</source>
         <translation>Видаляє всі маркери таймлайну.</translation>
     </message>
+    <message>
+        <source>Listens to the timeline&apos;s audio on this computer and writes the speech as a new subtitle track, with the time of every word.</source>
+        <translation>Прослуховує звук монтажного стола на цьому комп&apos;ютері й записує мовлення як нову доріжку субтитрів із часом кожного слова.</translation>
+    </message>
 </context>
 <context>
     <name>kk::ActionRegistry</name>
@@ -4125,6 +4129,26 @@ The program was probably closed by the system because the computer ran out of me
         <source>optional</source>
         <translation>необов’язково</translation>
     </message>
+    <message>
+        <source>AI tool: Subtitles from Audio</source>
+        <translation>Інструмент ШІ: субтитри зі звуку</translation>
+    </message>
+    <message>
+        <source>Delete the downloaded %1 model to free its disk space.</source>
+        <translation>Видалити завантажену модель %1, щоб звільнити місце на диску.</translation>
+    </message>
+    <message>
+        <source>Download the %1 model to this computer. It is only downloaded when you ask, and Create Subtitles from Audio needs one.</source>
+        <translation>Завантажити модель %1 на цей комп&apos;ютер. Вона завантажується лише на ваше прохання, а для функції «Створити субтитри зі звуку» потрібна одна з моделей.</translation>
+    </message>
+    <message>
+        <source>Remove the downloaded model (%1)? Create Subtitles from Audio stops working with it until it is downloaded again.</source>
+        <translation>Видалити завантажену модель (%1)? Функція «Створити субтитри зі звуку» перестане працювати з нею, доки модель не завантажать знову.</translation>
+    </message>
+    <message>
+        <source>Writes down what is said in the timeline&apos;s audio with a speech model that runs on this computer. Each model is downloaded only when you ask.</source>
+        <translation>Записує сказане у звуку монтажного стола за допомогою мовної моделі, що працює на цьому комп&apos;ютері. Кожна модель завантажується лише на ваше прохання.</translation>
+    </message>
 </context>
 <context>
     <name>kk::AiModelsPage</name>
@@ -4215,6 +4239,26 @@ The program was probably closed by the system because the computer ran out of me
     <message>
         <source>Matte cache: %1 (kept so a clip is cut out only once)</source>
         <translation>Кеш матте: %1 (зберігається, щоб кліп вирізали лише один раз)</translation>
+    </message>
+    <message>
+        <source>Download the %1 model to this computer. It is only downloaded when you ask, and Create Subtitles from Audio needs one.</source>
+        <translation>Завантажити модель %1 на цей комп&apos;ютер. Вона завантажується лише на ваше прохання, а для функції «Створити субтитри зі звуку» потрібна одна з моделей.</translation>
+    </message>
+    <message>
+        <source>Delete the downloaded %1 model to free its disk space.</source>
+        <translation>Видалити завантажену модель %1, щоб звільнити місце на диску.</translation>
+    </message>
+    <message>
+        <source>Remove the downloaded model (%1)? Create Subtitles from Audio stops working with it until it is downloaded again.</source>
+        <translation>Видалити завантажену модель (%1)? Функція «Створити субтитри зі звуку» перестане працювати з нею, доки модель не завантажать знову.</translation>
+    </message>
+    <message>
+        <source>AI tool: Subtitles from Audio</source>
+        <translation>Інструмент ШІ: субтитри зі звуку</translation>
+    </message>
+    <message>
+        <source>Writes down what is said in the timeline&apos;s audio with a speech model that runs on this computer. Each model is downloaded only when you ask.</source>
+        <translation>Записує сказане у звуку монтажного стола за допомогою мовної моделі, що працює на цьому комп&apos;ютері. Кожна модель завантажується лише на ваше прохання.</translation>
     </message>
 </context>
 <context>
@@ -26616,6 +26660,10 @@ Import files with %1 or drop them here.</source>
         <source>Delete All Markers</source>
         <translation>Видалити всі маркери</translation>
     </message>
+    <message>
+        <source>Create Subtitles from Audio</source>
+        <translation>Створити субтитри зі звуку</translation>
+    </message>
 </context>
 <context>
     <name>kk::MenuSearchBox</name>
@@ -37183,6 +37231,10 @@ Restart Kinoklip to apply them.</source>
         <source>Delete &amp;All Markers</source>
         <translation>Видалити &amp;всі маркери</translation>
     </message>
+    <message>
+        <source>Create Subtitles from &amp;Audio…</source>
+        <translation>Створити субтитри зі &amp;звуку…</translation>
+    </message>
 </context>
 <context>
     <name>kk::StoragePage</name>
@@ -42717,6 +42769,140 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>Update Preset Clips</source>
         <translation>Оновити кліпи пресету</translation>
+    </message>
+</context>
+<context>
+    <name>kk::CreateSubtitlesDialog</name>
+    <message>
+        <source>Create Subtitles from Audio</source>
+        <translation>Створити субтитри зі звуку</translation>
+    </message>
+    <message>
+        <source>The language that is spoken. Auto-detect listens to the start and picks it; naming the language is more reliable.</source>
+        <translation>Мова мовлення. Автовизначення слухає початок і обирає мову; вказати мову надійніше.</translation>
+    </message>
+    <message>
+        <source>Larger speech models are more accurate and slower. A model is downloaded once, when you first use it.</source>
+        <translation>Більші мовні моделі точніші, але повільніші. Модель завантажується один раз, під час першого використання.</translation>
+    </message>
+    <message>
+        <source>The most characters one line of a subtitle may have.</source>
+        <translation>Максимальна кількість символів в одному рядку субтитру.</translation>
+    </message>
+    <message>
+        <source>Single line</source>
+        <translation>Один рядок</translation>
+    </message>
+    <message>
+        <source>Double line</source>
+        <translation>Два рядки</translation>
+    </message>
+    <message>
+        <source>Empty frames kept between two subtitles.</source>
+        <translation>Порожні кадри між двома субтитрами.</translation>
+    </message>
+    <message>
+        <source>Whole timeline</source>
+        <translation>Увесь монтажний стіл</translation>
+    </message>
+    <message>
+        <source>In to Out range</source>
+        <translation>Діапазон від In до Out</translation>
+    </message>
+    <message>
+        <source>The speech is recognised on this computer. No audio is sent anywhere. This is an optional AI tool.</source>
+        <translation>Мовлення розпізнається на цьому комп&apos;ютері. Звук нікуди не надсилається. Це необов&apos;язковий інструмент ШІ.</translation>
+    </message>
+    <message>
+        <source>Language:</source>
+        <translation>Мова:</translation>
+    </message>
+    <message>
+        <source>Speech model:</source>
+        <translation>Мовна модель:</translation>
+    </message>
+    <message>
+        <source>Characters per line:</source>
+        <translation>Символів у рядку:</translation>
+    </message>
+    <message>
+        <source>Lines:</source>
+        <translation>Рядки:</translation>
+    </message>
+    <message>
+        <source>Gap between subtitles:</source>
+        <translation>Проміжок між субтитрами:</translation>
+    </message>
+    <message>
+        <source>Listen to:</source>
+        <translation>Слухати:</translation>
+    </message>
+    <message>
+        <source>installed</source>
+        <translation>встановлено</translation>
+    </message>
+    <message>
+        <source>download %1</source>
+        <translation>завантаження %1</translation>
+    </message>
+    <message>
+        <source>There is nothing to listen to: the timeline range is empty.</source>
+        <translation>Слухати нічого: діапазон монтажного стола порожній.</translation>
+    </message>
+    <message>
+        <source>Choose at least one audio track.</source>
+        <translation>Виберіть принаймні одну звукову доріжку.</translation>
+    </message>
+    <message>
+        <source>The speech model is needed and was not downloaded.</source>
+        <translation>Мовна модель потрібна, але не була завантажена.</translation>
+    </message>
+    <message>
+        <source>Listening to the audio. This can take a while...</source>
+        <translation>Триває прослуховування звуку. Це може зайняти деякий час...</translation>
+    </message>
+    <message>
+        <source>There is no sound in this range, so there is nothing to write down.</source>
+        <translation>У цьому діапазоні немає звуку, тож записувати нічого.</translation>
+    </message>
+    <message>
+        <source>Could not create subtitles: %1</source>
+        <translation>Не вдалося створити субтитри: %1</translation>
+    </message>
+    <message>
+        <source>No speech was found in this range.</source>
+        <translation>У цьому діапазоні мовлення не знайдено.</translation>
+    </message>
+    <message>
+        <source>Cancelling...</source>
+        <translation>Скасування...</translation>
+    </message>
+</context>
+<context>
+    <name>kk::transcribe</name>
+    <message>
+        <source>Optional AI for subtitles: the fastest speech model, least accurate. It runs on your computer; nothing is sent anywhere.</source>
+        <translation>Необов&apos;язковий ШІ для субтитрів: найшвидша мовна модель, найменш точна. Працює на вашому комп&apos;ютері; нічого нікуди не надсилається.</translation>
+    </message>
+    <message>
+        <source>Optional AI for subtitles: a good balance of speed and accuracy. It runs on your computer; nothing is sent anywhere.</source>
+        <translation>Необов&apos;язковий ШІ для субтитрів: добрий баланс швидкості й точності. Працює на вашому комп&apos;ютері; нічого нікуди не надсилається.</translation>
+    </message>
+    <message>
+        <source>Optional AI for subtitles: more accurate, slower. It runs on your computer; nothing is sent anywhere.</source>
+        <translation>Необов&apos;язковий ШІ для субтитрів: точніший, але повільніший. Працює на вашому комп&apos;ютері; нічого нікуди не надсилається.</translation>
+    </message>
+    <message>
+        <source>Optional AI for subtitles: the most accurate here, and slow on a computer without a fast processor. It runs on your computer; nothing is sent anywhere.</source>
+        <translation>Необов&apos;язковий ШІ для субтитрів: найточніший тут, але повільний на комп&apos;ютері без швидкого процесора. Працює на вашому комп&apos;ютері; нічого нікуди не надсилається.</translation>
+    </message>
+    <message>
+        <source>Auto-detect</source>
+        <translation>Визначати автоматично</translation>
+    </message>
+    <message>
+        <source>This build of Kinoklip does not include the speech engine (whisper.cpp). Build with -DKK_WITH_WHISPER=ON to get Create Subtitles from Audio.</source>
+        <translation>У цій збірці Kinoklip немає мовного рушія (whisper.cpp). Зберіть із -DKK_WITH_WHISPER=ON, щоб отримати «Створити субтитри зі звуку».</translation>
     </message>
 </context>
 </TS>

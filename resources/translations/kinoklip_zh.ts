@@ -3812,6 +3812,10 @@ The program was probably closed by the system because the computer ran out of me
         <source>Deletes every marker of the timeline.</source>
         <translation>删除时间线上的所有标记。</translation>
     </message>
+    <message>
+        <source>Listens to the timeline&apos;s audio on this computer and writes the speech as a new subtitle track, with the time of every word.</source>
+        <translation>在本机上聆听时间线的音频，并将语音写成新的字幕轨道，附带每个词的时间。</translation>
+    </message>
 </context>
 <context>
     <name>kk::ActionRegistry</name>
@@ -4109,6 +4113,26 @@ The program was probably closed by the system because the computer ran out of me
         <source>optional</source>
         <translation>可选</translation>
     </message>
+    <message>
+        <source>AI tool: Subtitles from Audio</source>
+        <translation>AI 工具：从音频生成字幕</translation>
+    </message>
+    <message>
+        <source>Delete the downloaded %1 model to free its disk space.</source>
+        <translation>删除已下载的 %1 模型以释放磁盘空间。</translation>
+    </message>
+    <message>
+        <source>Download the %1 model to this computer. It is only downloaded when you ask, and Create Subtitles from Audio needs one.</source>
+        <translation>将 %1 模型下载到本机。仅在您要求时才会下载，而“从音频创建字幕”需要一个模型。</translation>
+    </message>
+    <message>
+        <source>Remove the downloaded model (%1)? Create Subtitles from Audio stops working with it until it is downloaded again.</source>
+        <translation>删除已下载的模型（%1）吗？在重新下载之前，“从音频创建字幕”将无法使用它。</translation>
+    </message>
+    <message>
+        <source>Writes down what is said in the timeline&apos;s audio with a speech model that runs on this computer. Each model is downloaded only when you ask.</source>
+        <translation>使用在本机运行的语音模型记录时间线音频中所说的内容。每个模型仅在您要求时才会下载。</translation>
+    </message>
 </context>
 <context>
     <name>kk::AiModelsPage</name>
@@ -4199,6 +4223,26 @@ The program was probably closed by the system because the computer ran out of me
     <message>
         <source>Matte cache: %1 (kept so a clip is cut out only once)</source>
         <translation>遮罩缓存：%1（保留后片段只需抠像一次）</translation>
+    </message>
+    <message>
+        <source>Download the %1 model to this computer. It is only downloaded when you ask, and Create Subtitles from Audio needs one.</source>
+        <translation>将 %1 模型下载到本机。仅在您要求时才会下载，而“从音频创建字幕”需要一个模型。</translation>
+    </message>
+    <message>
+        <source>Delete the downloaded %1 model to free its disk space.</source>
+        <translation>删除已下载的 %1 模型以释放磁盘空间。</translation>
+    </message>
+    <message>
+        <source>Remove the downloaded model (%1)? Create Subtitles from Audio stops working with it until it is downloaded again.</source>
+        <translation>删除已下载的模型（%1）吗？在重新下载之前，“从音频创建字幕”将无法使用它。</translation>
+    </message>
+    <message>
+        <source>AI tool: Subtitles from Audio</source>
+        <translation>AI 工具：从音频生成字幕</translation>
+    </message>
+    <message>
+        <source>Writes down what is said in the timeline&apos;s audio with a speech model that runs on this computer. Each model is downloaded only when you ask.</source>
+        <translation>使用在本机运行的语音模型记录时间线音频中所说的内容。每个模型仅在您要求时才会下载。</translation>
     </message>
 </context>
 <context>
@@ -26578,6 +26622,10 @@ Import files with %1 or drop them here.</source>
         <source>Delete All Markers</source>
         <translation>删除所有标记</translation>
     </message>
+    <message>
+        <source>Create Subtitles from Audio</source>
+        <translation>从音频创建字幕</translation>
+    </message>
 </context>
 <context>
     <name>kk::MenuSearchBox</name>
@@ -37131,6 +37179,10 @@ Restart Kinoklip to apply them.</source>
         <source>Delete &amp;All Markers</source>
         <translation>删除所有标记(&amp;A)</translation>
     </message>
+    <message>
+        <source>Create Subtitles from &amp;Audio…</source>
+        <translation>从音频创建字幕(&amp;A)…</translation>
+    </message>
 </context>
 <context>
     <name>kk::StoragePage</name>
@@ -42663,6 +42715,140 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>Update Preset Clips</source>
         <translation>更新预设片段</translation>
+    </message>
+</context>
+<context>
+    <name>kk::CreateSubtitlesDialog</name>
+    <message>
+        <source>Create Subtitles from Audio</source>
+        <translation>从音频创建字幕</translation>
+    </message>
+    <message>
+        <source>The language that is spoken. Auto-detect listens to the start and picks it; naming the language is more reliable.</source>
+        <translation>所说的语言。自动检测会聆听开头并选择语言；指定语言更可靠。</translation>
+    </message>
+    <message>
+        <source>Larger speech models are more accurate and slower. A model is downloaded once, when you first use it.</source>
+        <translation>较大的语音模型更准确但更慢。模型只在首次使用时下载一次。</translation>
+    </message>
+    <message>
+        <source>The most characters one line of a subtitle may have.</source>
+        <translation>一行字幕最多可包含的字符数。</translation>
+    </message>
+    <message>
+        <source>Single line</source>
+        <translation>单行</translation>
+    </message>
+    <message>
+        <source>Double line</source>
+        <translation>双行</translation>
+    </message>
+    <message>
+        <source>Empty frames kept between two subtitles.</source>
+        <translation>两条字幕之间保留的空帧数。</translation>
+    </message>
+    <message>
+        <source>Whole timeline</source>
+        <translation>整个时间线</translation>
+    </message>
+    <message>
+        <source>In to Out range</source>
+        <translation>入点到出点范围</translation>
+    </message>
+    <message>
+        <source>The speech is recognised on this computer. No audio is sent anywhere. This is an optional AI tool.</source>
+        <translation>语音在本机识别，不会向任何地方发送音频。这是一个可选的 AI 工具。</translation>
+    </message>
+    <message>
+        <source>Language:</source>
+        <translation>语言：</translation>
+    </message>
+    <message>
+        <source>Speech model:</source>
+        <translation>语音模型：</translation>
+    </message>
+    <message>
+        <source>Characters per line:</source>
+        <translation>每行字符数：</translation>
+    </message>
+    <message>
+        <source>Lines:</source>
+        <translation>行数：</translation>
+    </message>
+    <message>
+        <source>Gap between subtitles:</source>
+        <translation>字幕间隔：</translation>
+    </message>
+    <message>
+        <source>Listen to:</source>
+        <translation>聆听范围：</translation>
+    </message>
+    <message>
+        <source>installed</source>
+        <translation>已安装</translation>
+    </message>
+    <message>
+        <source>download %1</source>
+        <translation>下载 %1</translation>
+    </message>
+    <message>
+        <source>There is nothing to listen to: the timeline range is empty.</source>
+        <translation>没有可聆听的内容：时间线范围为空。</translation>
+    </message>
+    <message>
+        <source>Choose at least one audio track.</source>
+        <translation>请至少选择一条音频轨道。</translation>
+    </message>
+    <message>
+        <source>The speech model is needed and was not downloaded.</source>
+        <translation>需要语音模型，但未下载。</translation>
+    </message>
+    <message>
+        <source>Listening to the audio. This can take a while...</source>
+        <translation>正在聆听音频。这可能需要一些时间……</translation>
+    </message>
+    <message>
+        <source>There is no sound in this range, so there is nothing to write down.</source>
+        <translation>此范围内没有声音，因此没有可写下的内容。</translation>
+    </message>
+    <message>
+        <source>Could not create subtitles: %1</source>
+        <translation>无法创建字幕：%1</translation>
+    </message>
+    <message>
+        <source>No speech was found in this range.</source>
+        <translation>在此范围内未找到语音。</translation>
+    </message>
+    <message>
+        <source>Cancelling...</source>
+        <translation>正在取消……</translation>
+    </message>
+</context>
+<context>
+    <name>kk::transcribe</name>
+    <message>
+        <source>Optional AI for subtitles: the fastest speech model, least accurate. It runs on your computer; nothing is sent anywhere.</source>
+        <translation>可选的字幕 AI：最快的语音模型，准确度最低。它在您的电脑上运行，不会向任何地方发送任何内容。</translation>
+    </message>
+    <message>
+        <source>Optional AI for subtitles: a good balance of speed and accuracy. It runs on your computer; nothing is sent anywhere.</source>
+        <translation>可选的字幕 AI：速度与准确度较为均衡。它在您的电脑上运行，不会向任何地方发送任何内容。</translation>
+    </message>
+    <message>
+        <source>Optional AI for subtitles: more accurate, slower. It runs on your computer; nothing is sent anywhere.</source>
+        <translation>可选的字幕 AI：更准确但更慢。它在您的电脑上运行，不会向任何地方发送任何内容。</translation>
+    </message>
+    <message>
+        <source>Optional AI for subtitles: the most accurate here, and slow on a computer without a fast processor. It runs on your computer; nothing is sent anywhere.</source>
+        <translation>可选的字幕 AI：此处最准确，但在没有高速处理器的电脑上较慢。它在您的电脑上运行，不会向任何地方发送任何内容。</translation>
+    </message>
+    <message>
+        <source>Auto-detect</source>
+        <translation>自动检测</translation>
+    </message>
+    <message>
+        <source>This build of Kinoklip does not include the speech engine (whisper.cpp). Build with -DKK_WITH_WHISPER=ON to get Create Subtitles from Audio.</source>
+        <translation>此版本的 Kinoklip 不包含语音引擎（whisper.cpp）。使用 -DKK_WITH_WHISPER=ON 构建即可获得“从音频创建字幕”。</translation>
     </message>
 </context>
 </TS>
