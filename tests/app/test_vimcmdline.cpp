@@ -650,6 +650,47 @@ private slots:
         }
     }
 
+    // ---- c: the picker fills the hole ----
+
+    void changeFillsTheHoleAsOneStep()
+    {
+        Fixture f;
+        MediaItem item;
+        item.name = QStringLiteral("filler");
+        item.info.valid = true;
+        item.info.path = QStringLiteral("/nowhere/filler.mp4");
+        item.info.hasVideo = true;
+        item.info.width = 1920;
+        item.info.height = 1080;
+        item.info.frameRate = Rational {25, 1};
+        item.info.durationUs = 100'000'000;
+        const QString id = f.project.mediaPool()->addItem(item);
+        const int before = f.project.undoStack()->index();
+
+        // Esc in the picker: the hole stays.
+        f.project.timeline()->setPlayhead(50);
+        f.type(QStringLiteral("cc"));
+        QCOMPARE(f.layout(), QStringLiteral("0:40 80:40"));
+        QTest::keyClick(QApplication::focusWidget(), Qt::Key_Escape);
+        QCOMPARE(f.layout(), QStringLiteral("0:40 80:40"));
+        f.project.undoStack()->undo();
+        QCOMPARE(f.layout(), QStringLiteral("0:40 40:40 80:40"));
+
+        // Choosing media: cut to the hole, on the cursor track, one undo step for both.
+        f.timeline()->setFocus();
+        f.project.timeline()->setPlayhead(50);
+        f.type(QStringLiteral("cc"));
+        QTest::keyClicks(QApplication::focusWidget(), QStringLiteral("filler"));
+        QTest::keyClick(QApplication::focusWidget(), Qt::Key_Return);
+        QCOMPARE(f.layout(), QStringLiteral("0:40 40:40 80:40"));
+        const auto& clips = f.project.timeline()->data().videoTracks.front().clips;
+        QCOMPARE(clips[1].mediaId, id);
+        QCOMPARE(f.project.undoStack()->index(), before + 1);
+        f.project.undoStack()->undo();
+        QCOMPARE(f.project.timeline()->data().videoTracks.front().clips[1].kind, ClipKind::Solid);
+        QCOMPARE(f.layout(), QStringLiteral("0:40 40:40 80:40"));
+    }
+
     // ---- Pickers ----
 
     void fuzzyScoreRanksAndFilters()

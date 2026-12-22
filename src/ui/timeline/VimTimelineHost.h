@@ -9,6 +9,7 @@
 #include "core/EditOps.h"
 #include "ui/common/VimInput.h"
 
+#include <optional>
 #include <QMap>
 
 #include <functional>
@@ -130,6 +131,15 @@ private:
     [[nodiscard]] bool kindFits(int kind) const;
     void followEdit();
     EditSession m_edit;
+    /// The last `c`: the picker's fill redoes it, so removing and filling is one undo step.
+    struct Change
+    {
+        VimOperation operation;
+        int undoIndex = -1; ///< the stack index before the removal
+        int track = 0;
+        int64_t start = 0;
+    };
+    std::optional<Change> m_change;
     bool m_ownChange = false; ///< the session itself is changing the timeline
 };
 

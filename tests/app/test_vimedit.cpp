@@ -325,7 +325,7 @@ private slots:
         r.type(QStringLiteral("i"));
         r.key(Qt::Key_Tab); // A has no left neighbour: roll is skipped
         QVERIFY(r.m.statusText().contains(QStringLiteral("slip")));
-        r.type(QStringLiteral("100h")); // later source: 400 - 10 - 40 = 350 frames after the clip
+        r.type(QStringLiteral("500h")); // later source: 400 - 10 - 40 = 350 frames after the clip
         QCOMPARE(r.sourceIn(0), int64_t(360));
         r.type(QStringLiteral("500l")); // back to the start of the media
         QCOMPARE(r.sourceIn(0), int64_t(0));
@@ -454,7 +454,7 @@ private slots:
         QVERIFY(r.f.project.setActiveTimeline(other));
         QCOMPARE(r.m.mode(), VimMachine::Mode::Normal);
         QVERIFY(!r.f.project.isEditing());
-        QCOMPARE(r.steps(), 1);
+        QCOMPARE(r.steps(), 2); // the session's step, then the new timeline's
     }
 
     void aNewProjectEndsTheSession()
@@ -473,6 +473,7 @@ private slots:
         Rig r;
         VimInput input(&r.f.actions);
         input.setHost(&r.host);
+        input.machine().setContextProvider([] { return QStringLiteral("timeline"); });
         r.host.setCursorTrack(r.host.indexOf(Rig::kV1));
         r.at(50);
         input.machine().handleKey(Qt::Key_A, {}, QStringLiteral("a"));

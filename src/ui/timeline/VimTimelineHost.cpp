@@ -517,21 +517,28 @@ bool VimTimelineHost::editReplay(const VimEditRecord& record)
 
 bool VimTimelineHost::placeInGap(const QString& mediaId, int64_t mediaDurationUs)
 {
-    const TrackData* t = data().track(trackAt(cursorTrack()));
+    std::optional<Change> change = std::exchange(m_change, std::nullopt);
+    QUndoStack* stack = m_ctx.project->undoStack();
+    if (change && stack->index() != change->undoIndex + 1)
+        change.reset(); // something else happened since the `c`
+    const TrackRef ref = trackAt(change ? change->track : cursorTrack());
+    const TrackData* t = data().track(ref);
     if (!t || t->locked)
         return false;
-    // The gap around the playhead on the cursor track (empty after `c`): the media goes in
-    // from its start and is cut at the gap's end, so it never overwrites the clips after it.
-    const int64_t at = playhead();
-    int64_t start = 0;
+    // The gap on the cursor track: the hole of the `c`, else the gap around the playhead from
+    // its start. The media is cut at the gap's end, so it never overwrites what follows.
+    const int64_t at = change ? change->start : playhead();
+    int64_t start = change ? at : 0;
     int64_t limit = -1;
     for (const ClipData& c : t->clips) {
-        if (c.end() <= at)
-            start = std::max(start, c.end());
-        else if (c.start > at && (limit < 0 || c.start < limit))
+        if (c.end() <= at) {
+            if (!change)
+                start = std::max(start, c.end());
+        } else if (c.start > at && (limit < 0 || c.start < limit)) {
             limit = c.start;
-        else if (c.start <= at)
+        } else if (c.start <= at) {
             return false; // not a gap
+        }
     }
     const double fps = data().fps.toDouble() > 0 ? data().fps.toDouble() : 25.0;
     int64_t outUs = mediaDurationUs > 0 ? mediaDurationUs : int64_t(5 * 1000000);
@@ -539,8 +546,54 @@ bool VimTimelineHost::placeInGap(const QString& mediaId, int64_t mediaDurationUs
         outUs = std::min(outUs, int64_t(double(limit - start) / fps * 1e6));
     if (outUs <= 0)
         return false;
-    setPlayhead(start);
-    return !m_controller->insertSource(mediaId, 0, outUs, SourceEditMode::Overwrite).isEmpty();
+
+    const bool video = ref.type == TrackType::Video;
+    const int audio = video ? m_controller->targetAudioTrack() : ref.index;
+    QVector<ops::PlacedClip> clips
+        = m_controller->makeMediaClips(mediaId, 0, outUs, video ? ref.index : -1, audio);
+    const auto onCursorTrack = [&ref](const ops::PlacedClip& p) { return p.track == ref; };
+    if (std::none_of(clips.cbegin(), clips.cend(), onCursorTrack))
+        return false;
+
+    // One step: take the removal back and do it again together with the fill.
+    if (change) {
+        stack->undo();
+        beginUndoGroup();
+        VimOperation again = change->operation;
+        again.reg = QLatin1Char('_');
+        operate(again);
+    }
+    const int64_t frames = limit >= 0 ? std::min(clips.front().clip.duration, limit - start)
+                                      : clips.front().clip.duration;
+    // The sound goes only where its track is free.
+    clips.removeIf([&](const ops::PlacedClip& p) {
+        if (p.track == ref)
+            return false;
+        const TrackData* other = data().track(p.track);
+        return other
+            && (other->locked
+                || std::any_of(other->clips.cbegin(), other->clips.cend(),
+                    [&](const ClipData& c) { return c.start < start + frames && c.end() > start; }));
+    });
+    for (ops::PlacedClip& p : clips) {
+        p.clip.start = start;
+        p.clip.duration = frames;
+    }
+    QVector<quint64> ids;
+    timelineedit::runEdit(m_ctx.project, QObject::tr("Vim command"), [&](TimelineData& d) {
+        ops::ensureTracks(d, clips);
+        ids = ops::overwriteClips(d, clips);
+        if (ids.size() > 1)
+            ops::linkClips(d, ids);
+        return !ids.isEmpty();
+    });
+    if (change)
+        endUndoGroup();
+    if (ids.isEmpty())
+        return false;
+    m_ctx.selection->clear();
+    m_controller->setPlayheadAfterEdit(start + frames);
+    return true;
 }
 
 bool VimTimelineHost::openTrack(bool below)
@@ -669,6 +722,18 @@ bool VimTimelineHost::operate(const VimOperation& operation)
         return false;
     Project* project = m_ctx.project;
     const bool yank = operation.op == VimOp::Yank;
+    if (operation.op == VimOp::Change && operation.reg != QLatin1Char('_')) {
+        // Where the hole will be; the picker's fill reads it (placeInGap).
+        int64_t hole = range.start;
+        if (range.kind == VimRange::Kind::Clips) {
+            hole = INT64_MAX;
+            for (const quint64 id : range.clips) {
+                if (const ClipData* c = ops::clipById(data(), id))
+                    hole = std::min(hole, c->start);
+            }
+        }
+        m_change = Change {operation, project->undoStack()->index(), cursorTrack(), hole};
+    }
 
     if (range.kind == VimRange::Kind::Clips) {
         // Clips on locked tracks are not touched, and do not pull their linked partners along.
