@@ -604,6 +604,20 @@ void EditPage::setPanelVisible(PanelId id, bool visible)
     if (id == PanelId::Mixer && !visible && mixerInRightColumn())
         placeMixer(false);
     updateColumns();
+    // The search, the filters and a row of results need some height: below the Media Pool the panel
+    // would open with little more than its search field.
+    if (id == PanelId::OnlineResources && visible && !PopOut::floating(m_online)) {
+        QList<int> sizes = m_leftColumn->sizes();
+        const int index = m_leftColumn->indexOf(m_online);
+        const auto largest = std::max_element(sizes.begin(), sizes.end());
+        if (index >= 0 && largest != sizes.end() && sizes[index] > 0 && sizes[index] < 260
+            && sizes[index] < *largest) {
+            const int both = sizes[index] + *largest;
+            *largest = both * 2 / 5;
+            sizes[index] = both - *largest;
+            m_leftColumn->setSizes(sizes);
+        }
+    }
     if (id == PanelId::Mixer && visible && !mixerInRightColumn() && m_mixerNeedsWidth
         && m_bottomRow->width() > kMixerWidth) {
         m_mixerNeedsWidth = false; // it came back from the right column: the default width again

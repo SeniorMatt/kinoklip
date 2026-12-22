@@ -235,6 +235,14 @@ private slots:
         QCOMPARE(c.node(c.mediaOutId)->inputs.value(nodeports::Input).nodeId, made.merge);
         QCOMPARE(c.node(made.merge)->inputs.value(nodeports::Background).nodeId, tracker);
         QCOMPARE(c.node(made.merge)->inputs.value(nodeports::Foreground).nodeId, made.renderer);
+        // No node lies on another one (they are about 3.5 x 0.8 units large).
+        for (const CompNode& a : c.nodes) {
+            for (const CompNode& b : c.nodes) {
+                if (a.id < b.id)
+                    QVERIFY2(std::abs(a.position.x() - b.position.x()) >= 4 || std::abs(a.position.y() - b.position.y()) >= 1.5,
+                        qPrintable(a.type + QStringLiteral(" on ") + b.type));
+            }
+        }
         const CompNode* camera = c.node(made.camera);
         QCOMPARE(camera->params.values.value(nodekeys::TranslateX).keys.size(), kShotFrames);
         QCOMPARE(camera->params.values.value(nodekeys::TranslateX).keys.first().frame, int64_t(-5));

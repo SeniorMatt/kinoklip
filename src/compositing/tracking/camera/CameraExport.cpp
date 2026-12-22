@@ -81,11 +81,20 @@ bool exportCamera(Composition& comp, quint64 tracker, ExportedNodes* made)
                     readers.emplace_back(n.id, it.key());
             }
         }
-        ids.camera = compops::addNode(comp, nodetypes::Camera3D, at + QPointF(-1.5, 3));
-        ids.cloud = compops::addNode(comp, nodetypes::PointCloud3D, at + QPointF(0, 3));
-        ids.merge3d = compops::addNode(comp, nodetypes::Merge3D, at + QPointF(0, 4.5));
-        ids.renderer = compops::addNode(comp, nodetypes::Renderer3D, at + QPointF(1.5, 3));
-        ids.merge = compops::addNode(comp, nodetypes::Merge, at + QPointF(2.5, 0));
+        // Room for the Merge behind the tracker, the 3D scene in a row of its own below; a node is
+        // about 3.5 units wide.
+        constexpr double kColumn = 4.5;
+        QVector<quint64> behind;
+        for (const CompNode& n : comp.nodes) {
+            if (n.id != tracker && compops::dependsOn(comp, n.id, tracker))
+                behind.append(n.id);
+        }
+        compops::moveNodes(comp, behind, QPointF(kColumn, 0));
+        ids.camera = compops::addNode(comp, nodetypes::Camera3D, at + QPointF(-kColumn, 3));
+        ids.cloud = compops::addNode(comp, nodetypes::PointCloud3D, at + QPointF(-kColumn, 5));
+        ids.merge3d = compops::addNode(comp, nodetypes::Merge3D, at + QPointF(0, 3));
+        ids.renderer = compops::addNode(comp, nodetypes::Renderer3D, at + QPointF(kColumn, 3));
+        ids.merge = compops::addNode(comp, nodetypes::Merge, at + QPointF(kColumn, 0));
         compops::connect(comp, ids.camera, 0, ids.merge3d, nodeports::Scene1);
         compops::connect(comp, ids.cloud, 0, ids.merge3d, nodeports::Scene2);
         compops::connect(comp, ids.merge3d, 0, ids.renderer, nodeports::Input);
