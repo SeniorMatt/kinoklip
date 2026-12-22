@@ -46,7 +46,7 @@ CreateSubtitlesDialog::CreateSubtitlesDialog(
     m_model->setToolTip(tr("Larger speech models are more accurate and slower. A model is "
                            "downloaded once, when you first use it."));
     for (const auto& m : transcribe::whisperModels())
-        m_model->addItem(m.name, m.id);
+        m_model->addItem(m.name.section(QStringLiteral(": "), -1), m.id); // the row says "Speech model"
     m_model->setCurrentIndex(m_model->findData(transcribe::defaultWhisperModel().id));
 
     m_maxChars = new QSpinBox;

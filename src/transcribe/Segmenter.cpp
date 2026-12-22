@@ -121,7 +121,11 @@ void addWord(QVector<FlatWord>& out, const Word& w, int segment, int limit)
     const QString text = w.text.trimmed();
     if (text.isEmpty())
         return;
-    const int64_t end = std::max(w.endUs, w.startUs);
+    // With speech detection the engine ends the last word before a silence where the silence ends, and
+    // the subtitle would hang on the screen all that time: no word lasts longer than a slow speaker
+    // needs for it.
+    const int64_t longest = 500'000 + int64_t(140'000) * columns(text);
+    const int64_t end = std::clamp(w.endUs, w.startUs, w.startUs + longest);
     if (columns(text) <= limit) {
         out.append({text, w.startUs, end, segment});
         return;

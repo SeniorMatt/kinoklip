@@ -114,6 +114,20 @@ private slots:
         QVERIFY(cues[1].startUs >= 6'000'000 - 1);
     }
 
+    // As whisper.cpp gave it for a real recording: "country." ran on to the end of the silence after it.
+    void aWordDoesNotLastThroughTheSilenceAfterIt()
+    {
+        Transcript tr = speech({"for", "your", "country."});
+        tr.segments[0].words[2].endUs = tr.segments[0].endUs = 10'000'000;
+        tr.segments += speech({"And", "so"}, 10'100'000).segments;
+        const QVector<Cue> cues = segmentTranscript(tr, {});
+        QCOMPARE(cues.size(), 2);
+        QCOMPARE(cues[0].text, QStringLiteral("for your country."));
+        QVERIFY2(cues[0].endUs < 3'000'000, qPrintable(QString::number(cues[0].endUs)));
+        QVERIFY(cues[0].words[2].endUs < 3'000'000);
+        QVERIFY(cues[1].startUs >= 10'000'000);
+    }
+
     void cuesNeverOverlapAndKeepOrder()
     {
         QStringList words;
