@@ -4468,3 +4468,12 @@ The Inspector's Transform, Cropping and Masks sections stay as they are (Resolve
 | 287.3 | Mark > Delete All Markers removes every timeline marker in one undo step; with no markers nothing is recorded. | done (resolvefns) |
 | 287.4 | Clip > Retime > Reset Clip Speed sets the selected clips back to 100 %, forward, without speed points. | done (resolvefns) |
 | 287.5 | Timeline > Lock All Tracks / Unlock All Tracks sets the lock of every track in one undo step. | done (resolvefns) |
+
+## 289. Animated titles
+
+| # | Behaviour | Status |
+|---|---|---|
+| 289.1 | Inspector > Title has Animate In and Animate Out (None, Type, Fade, Rise, Fall, Slide, Pop, Bounce, Spin), In Length and Out Length in seconds, Animate By (Letter, Word, Line) and Order (Forward, Backward, From the Center, Random). Every text layer has its own. | done (textanimator) |
+| 289.2 | The first frame of In and the last frame of Out show nothing; between them the title is drawn exactly as without animation, with no jump where the animation ends. A background box fades with the text. | done (textanimator) |
+| 289.3 | A clip too short for both shares its time between them in proportion. Leaving goes in the same order as arriving. | done (textanimator) |
+| 289.4 | Effects library > Titles: Rising Text, Popping Words and Sliding Lower Third. Titles of older projects look as before. | done (textanimator) |

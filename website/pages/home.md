@@ -57,7 +57,6 @@ The [benchmarks](https://github.com/SeniorMatt/kinoklip/blob/main/docs/benchmark
 
 - Surround sound. All audio is stereo.
 - Automatic subtitles. You can type them or [import an .srt file](guide/add-subtitles.md).
-- A text animator like the one in After Effects. [Write On](guide/type-text-on-with-write-on.md) and the Follower values of the Text node cover part of it.
 - Working on one project with several people at once.
 - A macOS version. Work on it has started.
 

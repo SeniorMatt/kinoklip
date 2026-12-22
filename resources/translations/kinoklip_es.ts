@@ -6857,6 +6857,114 @@ Gracias por ver</translation>
         <source>Worley (Cells)</source>
         <translation>Worley (celdas)</translation>
     </message>
+    <message>
+        <source>Type</source>
+        <translation>Escribir</translation>
+    </message>
+    <message>
+        <source>Fade</source>
+        <translation>Fundido</translation>
+    </message>
+    <message>
+        <source>Rise</source>
+        <translation>Subir</translation>
+    </message>
+    <message>
+        <source>Fall</source>
+        <translation>Caer</translation>
+    </message>
+    <message>
+        <source>Slide</source>
+        <translation>Deslizar</translation>
+    </message>
+    <message>
+        <source>Pop</source>
+        <translation>Salto</translation>
+    </message>
+    <message>
+        <source>Spin</source>
+        <translation>Girar</translation>
+    </message>
+    <message>
+        <source>s</source>
+        <translation>s</translation>
+    </message>
+    <message>
+        <source>Animate In</source>
+        <translation>Animación de entrada</translation>
+    </message>
+    <message>
+        <source>In Length</source>
+        <translation>Duración de entrada</translation>
+    </message>
+    <message>
+        <source>Animate Out</source>
+        <translation>Animación de salida</translation>
+    </message>
+    <message>
+        <source>Out Length</source>
+        <translation>Duración de salida</translation>
+    </message>
+    <message>
+        <source>Animate By</source>
+        <translation>Animar por</translation>
+    </message>
+    <message>
+        <source>Letter</source>
+        <translation>Letra</translation>
+    </message>
+    <message>
+        <source>Word</source>
+        <translation>Palabra</translation>
+    </message>
+    <message>
+        <source>Order</source>
+        <translation>Orden</translation>
+    </message>
+    <message>
+        <source>Forward</source>
+        <translation>Hacia delante</translation>
+    </message>
+    <message>
+        <source>Backward</source>
+        <translation>Hacia atrás</translation>
+    </message>
+    <message>
+        <source>From the Center</source>
+        <translation>Desde el centro</translation>
+    </message>
+    <message>
+        <source>Random</source>
+        <translation>Aleatorio</translation>
+    </message>
+    <message>
+        <source>Rising Text</source>
+        <translation>Texto ascendente</translation>
+    </message>
+    <message>
+        <source>The letters come up one after another, and fade at the end</source>
+        <translation>Las letras suben una tras otra y se funden al final</translation>
+    </message>
+    <message>
+        <source>Words that pop</source>
+        <translation>Palabras que saltan</translation>
+    </message>
+    <message>
+        <source>Popping Words</source>
+        <translation>Palabras saltarinas</translation>
+    </message>
+    <message>
+        <source>One word pops up after another</source>
+        <translation>Las palabras aparecen de golpe una tras otra</translation>
+    </message>
+    <message>
+        <source>Sliding Lower Third</source>
+        <translation>Tercio inferior deslizante</translation>
+    </message>
+    <message>
+        <source>Name and role slide in at the lower left, and out again</source>
+        <translation>El nombre y el cargo entran abajo a la izquierda y vuelven a salir</translation>
+    </message>
 </context>
 <context>
     <name>kk::BuiltinTransitions</name>

@@ -22,6 +22,9 @@ inline const QString RightLowerThird = QStringLiteral("title_lower_third_right")
 inline const QString Scroll = QStringLiteral("title_scroll");
 inline const QString Typewriter = QStringLiteral("title_typewriter");
 inline const QString TextBox = QStringLiteral("title_text_box");
+inline const QString RisingText = QStringLiteral("title_rising_text");
+inline const QString PoppingWords = QStringLiteral("title_popping_words");
+inline const QString SlidingLowerThird = QStringLiteral("title_sliding_lower_third");
 
 /// The title descriptor whose parameters @p clip shows (a Title clip): its preset, else Text.
 [[nodiscard]] const EffectDescriptor* descriptorOf(const ClipData& clip);

@@ -6849,6 +6849,114 @@ Thank you for watching</source>
         <source>Worley (Cells)</source>
         <translation>Worley（细胞）</translation>
     </message>
+    <message>
+        <source>Type</source>
+        <translation>打字</translation>
+    </message>
+    <message>
+        <source>Fade</source>
+        <translation>淡化</translation>
+    </message>
+    <message>
+        <source>Rise</source>
+        <translation>上升</translation>
+    </message>
+    <message>
+        <source>Fall</source>
+        <translation>下落</translation>
+    </message>
+    <message>
+        <source>Slide</source>
+        <translation>滑动</translation>
+    </message>
+    <message>
+        <source>Pop</source>
+        <translation>弹出</translation>
+    </message>
+    <message>
+        <source>Spin</source>
+        <translation>旋转</translation>
+    </message>
+    <message>
+        <source>s</source>
+        <translation>秒</translation>
+    </message>
+    <message>
+        <source>Animate In</source>
+        <translation>入场动画</translation>
+    </message>
+    <message>
+        <source>In Length</source>
+        <translation>入场时长</translation>
+    </message>
+    <message>
+        <source>Animate Out</source>
+        <translation>出场动画</translation>
+    </message>
+    <message>
+        <source>Out Length</source>
+        <translation>出场时长</translation>
+    </message>
+    <message>
+        <source>Animate By</source>
+        <translation>动画单位</translation>
+    </message>
+    <message>
+        <source>Letter</source>
+        <translation>字母</translation>
+    </message>
+    <message>
+        <source>Word</source>
+        <translation>单词</translation>
+    </message>
+    <message>
+        <source>Order</source>
+        <translation>顺序</translation>
+    </message>
+    <message>
+        <source>Forward</source>
+        <translation>正向</translation>
+    </message>
+    <message>
+        <source>Backward</source>
+        <translation>反向</translation>
+    </message>
+    <message>
+        <source>From the Center</source>
+        <translation>从中间</translation>
+    </message>
+    <message>
+        <source>Random</source>
+        <translation>随机</translation>
+    </message>
+    <message>
+        <source>Rising Text</source>
+        <translation>上升文字</translation>
+    </message>
+    <message>
+        <source>The letters come up one after another, and fade at the end</source>
+        <translation>字母依次上升，结尾淡出</translation>
+    </message>
+    <message>
+        <source>Words that pop</source>
+        <translation>弹出的文字</translation>
+    </message>
+    <message>
+        <source>Popping Words</source>
+        <translation>弹出单词</translation>
+    </message>
+    <message>
+        <source>One word pops up after another</source>
+        <translation>单词逐个弹出</translation>
+    </message>
+    <message>
+        <source>Sliding Lower Third</source>
+        <translation>滑动下三分之一字幕</translation>
+    </message>
+    <message>
+        <source>Name and role slide in at the lower left, and out again</source>
+        <translation>姓名和职务从左下方滑入再滑出</translation>
+    </message>
 </context>
 <context>
     <name>kk::BuiltinTransitions</name>

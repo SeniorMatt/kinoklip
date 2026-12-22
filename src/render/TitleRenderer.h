@@ -67,11 +67,20 @@ struct TextPlus
     std::vector<double> kerning; ///< percent of the font size added after each character
     std::vector<Shade> shades; ///< back to front
     std::vector<CharXf> chars; ///< empty = no Follower
+    /// A title's own animation (render/TextAnimator.h): the text is laid out as the plain title
+    /// block (anchor, scroll, background box, turning about the middle of the block), so nothing
+    /// moves when the animation ends and the plain renderer takes over.
+    bool titleBlock = false;
+    double boxOpacity = 1.0; ///< titleBlock: opacity of the background box, 0..1
+    /// titleBlock: characters with the same number turn and grow about their common middle
+    /// (a word, a line); empty = each about its own.
+    std::vector<int> groups;
 
     /// True if the plain block layout cannot draw this.
     [[nodiscard]] bool active() const
     {
-        return layout != Layout::Point || !kerning.empty() || !shades.empty() || !chars.empty();
+        return layout != Layout::Point || !kerning.empty() || !shades.empty() || !chars.empty()
+            || titleBlock;
     }
     friend bool operator==(const TextPlus&, const TextPlus&) = default;
 };
@@ -158,8 +167,9 @@ struct TitleStyle
 /// Resolves the title parameters of @p clip at clip-local frame @p localFrame (defaults from
 /// kk::keys / the text_title descriptor) for a canvas of @p canvas output pixels at @p scale
 /// output pixels per timeline pixel. Cheap: no allocation (QString copies are ref-counted).
+/// @p fps is the timeline's frame rate: the In and Out animations are set in seconds.
 [[nodiscard]] TitleStyle resolveTitleStyle(
-    const ClipData& clip, int64_t localFrame, QSize canvas, double scale);
+    const ClipData& clip, int64_t localFrame, QSize canvas, double scale, double fps = 25.0);
 
 /// A rasterised title: `image` (ARGB32_Premultiplied) covers `rect` of the title canvas.
 /// The text block sits at posX / posY of the canvas (centred by default) or, for a scroll, at
@@ -174,7 +184,7 @@ struct TitleImage
 /// Resolves one layer: the parameters @p p (a Title clip's first layer, or an extra layer of
 /// kind @p kind) at clip-local frame @p localFrame.
 [[nodiscard]] TitleStyle resolveLayerStyle(const ParamSet& p, TitleLayerKind kind,
-    const ClipData& clip, int64_t localFrame, QSize canvas, double scale);
+    const ClipData& clip, int64_t localFrame, QSize canvas, double scale, double fps = 25.0);
 
 /// The underline and / or strikethrough bars of a stretch of text as a path: @p x is the left end
 /// and @p baseline the baseline, @p width the advance of the stretch. Drawn as bars (not with the

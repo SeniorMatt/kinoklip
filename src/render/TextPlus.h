@@ -38,6 +38,9 @@ struct TextPlusLayout
     QFont font;
     QFont emojiFont;
     std::vector<GlyphPlace> glyphs;
+    /// TextPlus::titleBlock: the background box (output pixels, before `turn`) and the rotation.
+    QRectF box;
+    QTransform turn;
 };
 
 /// Lays out @p s.text for the layout in @p s.plus. Pure: the same style gives the same layout.

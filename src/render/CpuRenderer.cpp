@@ -644,7 +644,8 @@ private:
         }
         case ClipKind::Title: {
             const TitleStyle style = resolveTitleStyle(
-                clip, local, (frameSize * outScale).toSize().expandedTo(QSize(1, 1)), outScale);
+                clip, local, (frameSize * outScale).toSize().expandedTo(QSize(1, 1)), outScale,
+                m_timeline->fps.isValid() ? m_timeline->fps.toDouble() : 25.0);
             const TitleImage title = renderTitle(style);
             picture = title.image;
             pictureRect = QRectF(title.rect.x() / outScale - frameSize.width() / 2,

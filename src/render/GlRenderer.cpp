@@ -1256,7 +1256,8 @@ bool GlRenderer::resolveSource(const ClipData& clip, int64_t localFrame, const F
         const QSize canvas(std::max(1, int(std::lround(frameSize.width() * rasterScale))),
             std::max(1, int(std::lround(frameSize.height() * rasterScale))));
         const TitleTexture* t
-            = titleTexture(resolveTitleStyle(clip, localFrame, canvas, rasterScale));
+            = titleTexture(resolveTitleStyle(clip, localFrame, canvas, rasterScale,
+                fc.timeline->fps.isValid() ? fc.timeline->fps.toDouble() : 25.0));
         if (!t)
             return false;
         src.kind = ClipSource::Kind::Texture;

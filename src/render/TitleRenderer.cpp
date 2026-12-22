@@ -6,6 +6,7 @@
 #include "core/TitleLayers.h"
 #include "render/EmojiText.h"
 #include "render/FontReload.h"
+#include "render/TextAnimator.h"
 #include "render/TextPlus.h"
 
 #include <QFont>
@@ -168,6 +169,10 @@ size_t qHash(const TitleStyle& s, size_t seed)
             seed = hash(seed, c.angle);
             seed = hash(seed, c.opacity);
         }
+        seed = hash(seed, int(x.titleBlock));
+        seed = hash(seed, x.boxOpacity);
+        for (const int g : x.groups)
+            seed = hash(seed, g);
     }
     return seed;
 }
@@ -188,7 +193,7 @@ TitleStyle::Shape shapeOf(const QString& name)
 } // namespace
 
 TitleStyle resolveLayerStyle(const ParamSet& p, TitleLayerKind kind, const ClipData& clip,
-    int64_t localFrame, QSize canvas, double scale)
+    int64_t localFrame, QSize canvas, double scale, double fps)
 {
     static const QString kDefaultText = QStringLiteral("Title");
     static const QString kDefaultFont = QStringLiteral("Sans Serif");
@@ -240,13 +245,15 @@ TitleStyle resolveLayerStyle(const ParamSet& p, TitleLayerKind kind, const ClipD
         // Over the clip's whole length: the first frame just below, the last just above.
         s.scrollProgress = std::clamp(double(localFrame) / double(clip.duration - 1), 0.0, 1.0);
     }
+    applyTextAnimation(s, textAnimation(p), localFrame, clip.duration, fps);
     return s;
 }
 
-TitleStyle resolveTitleStyle(const ClipData& clip, int64_t localFrame, QSize canvas, double scale)
+TitleStyle resolveTitleStyle(
+    const ClipData& clip, int64_t localFrame, QSize canvas, double scale, double fps)
 {
     if (titlelayers::isPlain(clip))
-        return resolveLayerStyle(clip.title, TitleLayerKind::Text, clip, localFrame, canvas, scale);
+        return resolveLayerStyle(clip.title, TitleLayerKind::Text, clip, localFrame, canvas, scale, fps);
     // Several layers (or a hidden first one): the shown ones, bottom to top.
     TitleStyle s;
     s.canvas = canvas;
@@ -255,7 +262,7 @@ TitleStyle resolveTitleStyle(const ClipData& clip, int64_t localFrame, QSize can
         if (!titlelayers::visible(clip, id))
             continue;
         s.stack.push_back(resolveLayerStyle(*titlelayers::params(clip, id),
-            titlelayers::kind(clip, id), clip, localFrame, canvas, scale));
+            titlelayers::kind(clip, id), clip, localFrame, canvas, scale, fps));
     }
     return s;
 }
@@ -312,8 +319,12 @@ TitleImage renderText(const TitleStyle& s)
     TitleImage result;
     if (s.text.isEmpty() || s.canvas.isEmpty())
         return result;
-    if (s.plus.active())
-        return renderTextPlus(s);
+    if (s.plus.active()) {
+        result = renderTextPlus(s);
+        if (s.plus.titleBlock && !result.image.isNull())
+            applyLayerOpacity(result.image, s.opacity);
+        return result;
+    }
 
     emoji::registerBundledFont();
     QFont font(s.font);
