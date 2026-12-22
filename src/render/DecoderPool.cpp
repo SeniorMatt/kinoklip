@@ -269,6 +269,18 @@ int DecoderPool::reservedCount() const
         [](const std::unique_ptr<Entry>& e) { return e->reservation != nullptr; }));
 }
 
+int64_t DecoderPool::decodedFrames() const
+{
+    int64_t frames = 0;
+    for (const auto& e : m_entries) {
+        if (e->ahead.valid())
+            e->ahead.wait();
+        if (!e->reservation)
+            frames += e->decoder->decodedFrameCount();
+    }
+    return frames;
+}
+
 DecoderPool::PrepareStats DecoderPool::prepareStats() const
 {
     PrepareStats s;

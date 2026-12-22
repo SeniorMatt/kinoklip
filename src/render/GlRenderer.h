@@ -147,6 +147,10 @@ private:
     void queueDecodeAt(const ClipData* clip, int64_t frame, int64_t nextFrame,
         const TimelineData& tl, const NestedTimelines& nested, const MediaPathMap* media,
         int depth);
+    /// The part of queueDecodeAt() for the clip's own picture, without its composition.
+    void queueSourceAt(const ClipData* clip, int64_t frame, int64_t nextFrame,
+        const TimelineData& tl, const NestedTimelines& nested, const MediaPathMap* media,
+        int depth);
     /// queueDecode() for every visible clip of @p tl at @p frame.
     void queueTimeline(const TimelineData& tl, int64_t frame, int64_t nextFrame,
         const NestedTimelines& nested, const MediaPathMap* media, int depth);
@@ -298,7 +302,6 @@ private:
     bool m_waitForAi = false; ///< RenderRequest::waitForAi of the current frame
     QThreadPool m_decodeThreads; ///< parallel decoding of the clips visible in one frame
     std::deque<DecodedClip> m_decoded; ///< per-frame scratch (capacity reused)
-    bool m_skipCompositionQueue = false; ///< queueDecodeAt() leaves the clip's composition alone
     bool m_playbackRequest = false; ///< the frame being rendered is for playback / the viewer (not final)
     /// Scrubbing: true once decoding should settle for the nearest picture (RenderRequest::
     /// nearAfterMs, hurry); empty = every frame exact. Called from the decode threads.

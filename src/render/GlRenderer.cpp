@@ -27,6 +27,7 @@
 #include "core/ParamKeys.h"
 #include "core/Retime.h"
 #include "render/CaptionRenderer.h"
+#include "render/CompMediaIn.h"
 #include "media/HwAccel.h"
 #include "render/GlApi.h"
 #include "render/GlInfo.h"
@@ -532,8 +533,18 @@ void GlRenderer::queueDecode(const ClipData* clip, int64_t frame, int64_t nextFr
 void GlRenderer::queueDecodeAt(const ClipData* clip, int64_t frame, int64_t nextFrame,
     const TimelineData& tl, const NestedTimelines& nested, const MediaPathMap* media, int depth)
 {
-    if (clip->composition && !m_skipCompositionQueue)
+    if (clip->composition) {
         queueCompositionDecodes(clip, frame, nextFrame, tl, nested, media, depth);
+        // Its MediaIn reads other frames of the clip (spec 343): this one is not needed.
+        if (!compops::isPassThrough(*clip->composition) && ownPictureOnlyTimed(*clip))
+            return;
+    }
+    queueSourceAt(clip, frame, nextFrame, tl, nested, media, depth);
+}
+
+void GlRenderer::queueSourceAt(const ClipData* clip, int64_t frame, int64_t nextFrame,
+    const TimelineData& tl, const NestedTimelines& nested, const MediaPathMap* media, int depth)
+{
     if (clip->kind == ClipKind::Nested) {
         const TimelineData* n = nested.findClip(*clip);
         if (!n || depth >= kMaxNestingDepth)
@@ -1808,10 +1819,22 @@ void GlRenderer::queueCompositionDecodes(const ClipData* clip, int64_t frame, in
     if (compops::isPassThrough(*clip->composition))
         return;
     for (const CompNode& n : clip->composition->nodes) {
-        if (n.type != nodetypes::MediaIn || n.mediaId.isEmpty() || !n.enabled)
+        if (n.type != nodetypes::MediaIn || !n.enabled)
             continue;
-        if (const ClipData* c = compClip(clip, n, true))
-            queueDecodeAt(c, frame, nextFrame, tl, nested, media, depth);
+        const bool own = n.mediaId.isEmpty();
+        if (own && !compops::mediaInTimed(n))
+            continue; // the clip's own frame, queued by the caller
+        // Clip timing (spec 343): the frames of the source this and the next frame show. A held
+        // frame keeps its time, so the decoder hands it out again without decoding.
+        const int64_t at = mediaInFrame(*clip, n, frame - clip->start, tl.fps, media);
+        if (at < 0)
+            continue;
+        int64_t next = mediaInFrame(*clip, n, nextFrame - clip->start, tl.fps, media);
+        next = next < 0 ? at : next;
+        if (own)
+            queueSourceAt(clip, clip->start + at, clip->start + next, tl, nested, media, depth);
+        else if (const ClipData* c = compClip(clip, n, true))
+            queueDecodeAt(c, clip->start + at, clip->start + next, tl, nested, media, depth);
     }
 }
 
@@ -1850,22 +1873,23 @@ bool GlRenderer::drawCompositionInput(const ClipData& owner, const CompNode& nod
     const ClipData* clip = node.mediaId.isEmpty() ? &owner : compClip(&owner, node, false);
     if (!clip)
         return false;
+    const int64_t shown = mediaInFrame(owner, node, compFrame, fc.timeline->fps, m_media);
+    if (shown < 0)
+        return false; // outside the node's clip timing (spec 343)
     // The clip's own picture at that comp frame: the timeline frame moves with it.
     FrameContext at = fc;
-    at.frame = owner.start + compFrame;
+    at.frame = owner.start + shown;
     // A time node (Time Speed, Time Stretcher) asks for frames the frame's decode pass did not
     // queue: decode this one now.
     if (clip->kind == ClipKind::Media
         && !decoded(clip, clampedSourceTimeUs(*clip, at.frame, fc.timeline->fps))) {
         const size_t before = m_decoded.size();
-        m_skipCompositionQueue = true;
-        queueDecodeAt(clip, at.frame, at.frame + 1, *fc.timeline, *fc.nested, m_media, fc.depth);
-        m_skipCompositionQueue = false;
+        queueSourceAt(clip, at.frame, at.frame + 1, *fc.timeline, *fc.nested, m_media, fc.depth);
         for (size_t i = before; i < m_decoded.size(); ++i)
             decodeOne(m_decoded[i], m_playbackRequest, m_waitForAi);
     }
     ClipSource src;
-    if (!resolveSource(*clip, compFrame, at, zoom, src, false))
+    if (!resolveSource(*clip, shown, at, zoom, src, false))
         return false;
     // Fitted and centred in the frame like a clip at zoom 1 (content = its display size).
     const QSizeF frame(fc.timeline->width, fc.timeline->height);

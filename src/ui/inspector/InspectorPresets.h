@@ -163,9 +163,13 @@ struct Target
 
 struct Options
 {
+    /// The transitions go to the audio clip of a linked pair (the Audio Transitions section).
+    bool audioTransitions = false;
     /// >= 0: apply Effect parameters and a single effect to this instance of the type (the
     /// instance the button was on) instead of the one the preset came from.
     int effectOrdinal = -1;
+    /// Items a link higher in the hierarchy holds: they keep the clip's values (updates).
+    QStringList keepVideo, keepAudio;
 };
 
 struct Result
@@ -175,7 +179,8 @@ struct Result
 };
 
 /// Applies @p preset to @p target. New effect instances take ids from @p data. The ids of the
-/// preset are added to ClipData::presetIds of the clips it changed.
+/// clips it covers are linked to the preset (ClipData::presetIds / presetLinks): one preset per
+/// setting, category, tab and clip, the last one applied. result.changed counts the link.
 Result apply(const Preset& preset, Target target, TimelineData& data, const Options& options = {});
 
 /// The item @p clipId belongs to: a video clip with its linked audio clip, or an audio clip
@@ -192,10 +197,23 @@ struct Item
 Result applyToClips(const Preset& preset, TimelineData& data, const QVector<quint64>& clipIds,
     const Options& options = {});
 
-/// Every clip of @p data that carries @p presetId in ClipData::presetIds.
+// ---- Links (spec 344) ----
+
+/// Category targets of the Transition tab's "Video Transitions" / "Audio Transitions" sections:
+/// In and Out together.
+inline const QString kVideoTransitionsTarget = QStringLiteral("videoTransitions");
+inline const QString kAudioTransitionsTarget = QStringLiteral("audioTransitions");
+
+/// True if @p clip is still linked to preset @p presetId at @p level for @p target; an effect's
+/// setting or category is told apart by @p effectOrdinal (which instance of its type).
+[[nodiscard]] bool isLinked(const ClipData& clip, const QString& presetId, Level level,
+    const QString& target, int effectOrdinal = -1);
+
+/// Every clip of @p data still linked to @p presetId.
 [[nodiscard]] QVector<quint64> clipsUsing(const TimelineData& data, const QString& presetId);
 
-/// Applies @p preset again to every clip that carries its id. Returns the number of clips.
+/// Applies @p preset again to every clip linked to it, leaving alone what a clip has linked
+/// higher up (setting before category before tab before clip). Returns the number of clips.
 int updateClipsUsing(const Preset& preset, TimelineData& data);
 
 // ---- Updating clips after a preset was edited (Preferences > Presets) ----

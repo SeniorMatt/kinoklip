@@ -17,6 +17,7 @@
 #include <QColor>
 #include <QHash>
 #include <QString>
+#include <QJsonObject>
 #include <QStringList>
 #include <QVector>
 
@@ -233,6 +234,10 @@ struct ClipData
     /// Preferences > Presets can find the clips to update after a preset was edited. Empty in
     /// projects from before presets existed.
     QStringList presetIds;
+    /// What each of presetIds is still linked to (spec 344): per id its place in the preset
+    /// hierarchy and a fingerprint of every value it gave the clip. A value changed by hand no
+    /// longer matches, which ends the link. An id without an entry is from before this existed.
+    QJsonObject presetLinks;
 
     ParamSet transform; ///< keys::PosX ... keys::CropB, statics keys::FlipH/FlipV/ZoomLinked
     ParamSet audio; ///< keys::VolumeDb, keys::Pan

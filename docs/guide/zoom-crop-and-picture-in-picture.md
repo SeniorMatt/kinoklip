@@ -80,3 +80,14 @@ until the bars are gone.
   viewer.
 - **The zoomed picture is blurry.** Zooming enlarges the pixels; footage with a higher
   resolution than the timeline (for example 4K in a 1080p timeline) stays sharper.
+
+## Keep settings as presets
+
+The small slider button next to a setting, in a section header, at the top of an Inspector tab and in the
+Inspector's header saves what it stands for as a preset and applies saved ones. **Video Transitions** and
+**Audio Transitions** on the Transition tab keep the In and Out transitions together.
+
+A clip stays linked to the preset it got, one per setting, section, tab and clip, and the menu ticks it.
+After you edit a preset in **Preferences**, the linked clips can be updated. A setting preset is stronger than
+a section preset, then the tab preset, then the clip preset: an update leaves alone what a stronger one holds.
+Change a value by hand and the clip is no longer linked to the preset that gave it.

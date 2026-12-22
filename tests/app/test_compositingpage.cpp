@@ -782,6 +782,32 @@ private slots:
         QVERIFY(group && group->isVisibleTo(f.page()->inspector()));
     }
 
+    void mediaInHasTheLoadersTiming()
+    {
+        // Spec 343 (#106): the Loader's timing rows, with the Source picker above them.
+        Fixture f;
+        f.project.timeline()->setPlayhead(20);
+        f.showPage();
+        auto keys = [&f] {
+            QStringList out;
+            auto* group = f.page()->inspector()->findChild<ParamGroupBox*>(
+                QStringLiteral("CompNodeParams"));
+            if (group) {
+                for (ParamRow* row : group->rows())
+                    out << row->descriptor().key;
+            }
+            return out;
+        };
+        f.session()->setSelection({f.nodeNamed(QStringLiteral("MediaIn1"))});
+        const QStringList mediaIn = keys();
+        f.session()->addNode(nodetypes::Loader);
+        f.session()->setSelection({f.nodeNamed(QStringLiteral("Loader1"))});
+        QStringList loader = keys();
+        QCOMPARE(loader.takeFirst(), nodekeys::LoaderPath);
+        QCOMPARE(mediaIn, loader);
+        QCOMPARE(mediaIn.size(), 7);
+    }
+
     // ---- Tracker (spec 50) ----
     void trackerViewerBoxesAreDragged()
     {

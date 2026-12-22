@@ -38,7 +38,8 @@ constexpr int kMaxNestingDepth = 16;
 /// Clip JSON keys that cannot change the clip's pictures (left out of the hash so renaming
 /// or recolouring a clip keeps its cache).
 const char* const kIgnoredClipKeys[]
-    = {"id", "name", "label", "markers", "audio", "linkGroup", "cacheOutput", "presetIds"};
+    = {"id", "name", "label", "markers", "audio", "linkGroup", "cacheOutput", "presetIds",
+        "presetLinks"};
 
 QByteArray canonicalJson(const QJsonObject& o)
 {

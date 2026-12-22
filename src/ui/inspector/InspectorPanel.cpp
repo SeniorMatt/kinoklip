@@ -1196,12 +1196,10 @@ void InspectorPanel::rebuild()
             if (!pc) {
                 buildTransitionTab(*tc, mainId);
             } else {
-                // Video Transition section first, then Audio Transition.
+                // Video Transitions section first, then Audio Transitions.
                 const bool mainIsVideo = trackTypeOfClip(mainId) == TrackType::Video;
-                buildTransitionTab(mainIsVideo ? *tc : *pc, mainIsVideo ? mainId : m_structure.partnerClipId,
-                    tr("Video Transition"));
-                buildTransitionTab(mainIsVideo ? *pc : *tc, mainIsVideo ? m_structure.partnerClipId : mainId,
-                    tr("Audio Transition"));
+                buildTransitionTab(mainIsVideo ? *tc : *pc, mainIsVideo ? mainId : m_structure.partnerClipId, true);
+                buildTransitionTab(mainIsVideo ? *pc : *tc, mainIsVideo ? m_structure.partnerClipId : mainId, true);
             }
         }
     }
@@ -1605,16 +1603,28 @@ TrackType InspectorPanel::trackTypeOfClip(quint64 clipId) const
     return loc ? loc->track.type : TrackType::Video;
 }
 
-void InspectorPanel::buildTransitionTab(const ClipData& c, quint64 clipId, const QString& section)
+void InspectorPanel::buildTransitionTab(const ClipData& c, quint64 clipId, bool pair)
 {
-    if (!section.isEmpty()) {
-        auto* heading = new QLabel(section);
-        heading->setObjectName(QStringLiteral("TransitionSection"));
-        heading->setFont(kk::uifonts::font(kk::uifonts::Role::Emphasis, heading->font()));
-        heading->setContentsMargins(8, 6, 8, 2);
-        tabLayout(TransitionTab)->addWidget(heading);
+    // The category's name with its preset button: In and Out as one preset (spec 344).
+    const bool audio = trackTypeOfClip(clipId) == TrackType::Audio;
+    auto* row = new QWidget;
+    auto* rowLayout = new QHBoxLayout(row);
+    rowLayout->setContentsMargins(8, 6, 6, 2);
+    auto* heading = new QLabel(audio ? tr("Audio Transitions") : tr("Video Transitions"));
+    heading->setObjectName(QStringLiteral("TransitionSection"));
+    heading->setFont(kk::uifonts::font(kk::uifonts::Role::Emphasis, heading->font()));
+    rowLayout->addWidget(heading, 1);
+    if ((clipId & (kTrackStyleBit | kTrackFxBit)) == 0) {
+        PresetScope scope;
+        scope.level = inspectorpresets::Level::Category;
+        scope.sectionClip = clipId;
+        QToolButton* button = makePresetButton(row, scope,
+            tr("Presets for %1: save In and Out together, or apply a saved set").arg(heading->text()));
+        button->setObjectName(QStringLiteral("TransitionSectionPreset"));
+        rowLayout->addWidget(button);
     }
-    if (!c.transitionIn && !c.transitionOut && section.isEmpty()) {
+    tabLayout(TransitionTab)->addWidget(row);
+    if (!c.transitionIn && !c.transitionOut && !pair) {
         addPlaceholder(TransitionTab,
             tr("No transitions on this clip.\nDrag one from the Effects library onto the "
                "clip, or add one here."));

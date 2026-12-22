@@ -356,7 +356,7 @@ void CompInspector::rebuild()
                 m_source->setToolTip(tr("The picture this node reads. Media pool items can "
                                         "also be dragged onto the node editor."));
                 h->addWidget(m_source, 1);
-                l->addWidget(row);
+                l->insertWidget(0, row); // above the timing, like the Loader's Filename
                 connect(m_source, &QComboBox::activated, this, [this](int index) {
                     if (m_session && m_source)
                         m_session->setMediaInSource(m_node, m_source->itemData(index).toString());
@@ -516,8 +516,14 @@ void CompInspector::rebuild()
         }
         if (m_settings)
             m_settings->setEnabled(!n->locked);
-        if (m_source)
+        if (m_source) {
             fillSourcePicker(*n);
+            // No clip timing (spec 343) for the two sides of a transition, or for what is
+            // below an adjustment clip.
+            const ClipData* clip = m_session->clip();
+            m_group->setVisible(n->transitionSide == 0
+                && (!n->mediaId.isEmpty() || !clip || clip->kind != ClipKind::Adjustment));
+        }
         if (m_audioMode) {
             const Composition& comp = m_session->composition();
             const QSignalBlocker b1(m_audioMode), b2(m_soundOffset);

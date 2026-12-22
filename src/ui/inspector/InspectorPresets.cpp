@@ -6,6 +6,7 @@
 #include "core/Serialization.h"
 
 #include <QCoreApplication>
+#include <QCryptographicHash>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QSettings>
@@ -13,6 +14,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <tuple>
 
 namespace kk::inspectorpresets {
 
@@ -76,8 +78,10 @@ Side sideOf(const Entry& e)
         return d && d->category == EffectCategory::AudioEffect ? Side::Audio : Side::Video;
     }
     case ParamScope::TransitionIn:
-    case ParamScope::TransitionOut:
-        return Side::Primary;
+    case ParamScope::TransitionOut: {
+        const EffectDescriptor* d = EffectRegistry::instance().find(e.owner);
+        return d && d->category == EffectCategory::AudioTransition ? Side::Audio : Side::Primary;
+    }
     default:
         return Side::Video;
     }
@@ -282,7 +286,362 @@ std::optional<Entry> entryFromJson(const QJsonObject& o)
     return e;
 }
 
+// ---- Links (spec 344) ----
+//
+// A link fingerprints every value its preset gave the clip, one "item" per value:
+//   p|<scope>|<effect or transition type>|<ordinal or layer>|<key>   one parameter
+//   fx|<type>|<ordinal>     the rest of an effect (enabled, mask)
+//   tr|in, tr|out           the rest of a transition (type, alignment)
+//   stack|video, stack|audio    which effects a stack holds, in order
+// A link lives while every item still matches, or is held by a live link higher in the
+// hierarchy (which then decides that value).
+
+using Items = QMap<QString, QString>;
+
+struct Link
+{
+    QString id;
+    int rank = 0; ///< smaller = higher in the hierarchy
+    QString target;
+    Items items; ///< empty: applied before links had fingerprints
+};
+
+int rankOf(Level level, const QString& target)
+{
+    switch (level) {
+    case Level::Setting:
+        return 0;
+    case Level::Category: // a single transition end is closer than the section of both
+        return target == kVideoTransitionsTarget || target == kAudioTransitionsTarget ? 3 : 2;
+    case Level::Tab:
+        return 4;
+    case Level::Clip:
+        break;
+    }
+    return 6;
+}
+
+/// The target a link is stored under: an effect's setting or category names the instance.
+QString linkTarget(const QString& target, int effectOrdinal)
+{
+    return target.startsWith(QLatin1String("effect:"))
+        ? QStringLiteral("%1#%2").arg(target).arg(std::max(0, effectOrdinal))
+        : target;
+}
+
+QString paramItem(const Entry& e)
+{
+    return QStringLiteral("p|%1|%2|%3|%4")
+        .arg(scopeId(e.scope), e.owner, QString::number(e.ordinal), e.key);
+}
+
+std::optional<Entry> paramOfItem(const QString& item)
+{
+    const QStringList parts = item.split(QLatin1Char('|'));
+    if (parts.size() != 5 || parts[0] != QLatin1String("p"))
+        return std::nullopt;
+    const auto scope = scopeFromId(parts[1]);
+    if (!scope)
+        return std::nullopt;
+    Entry e;
+    e.scope = *scope;
+    e.owner = parts[2];
+    e.ordinal = parts[3].toULongLong();
+    e.key = parts[4];
+    return e;
+}
+
+QString fingerprint(const QJsonObject& o)
+{
+    return QString::fromLatin1(QCryptographicHash::hash(
+        QJsonDocument(o).toJson(QJsonDocument::Compact), QCryptographicHash::Sha1)
+                                   .toHex()
+                                   .left(12));
+}
+
+/// The fingerprint of item @p item as @p clip has it now.
+QString itemState(const ClipData& clip, const QString& item)
+{
+    // locate() hands out mutable pointers; nothing here writes through them.
+    ClipData& c = const_cast<ClipData&>(clip);
+    if (auto e = paramOfItem(item)) {
+        const Slot slot = locate(&c, &c, *e, -1);
+        if (!slot.clip
+            || (!slot.set && !slot.transition && e->scope != ParamScope::SolidColor))
+            return {};
+        readEntry(*e, slot);
+        // Keys count from the first one, so trimming the clip's head keeps the link.
+        if (e->value && !e->value->keys.isEmpty())
+            e->value->shiftKeys(-e->value->keys.first().frame);
+        return fingerprint(entryToJson(*e));
+    }
+    const QStringList parts = item.split(QLatin1Char('|'));
+    ClipData shell;
+    if (parts[0] == QLatin1String("fx")) {
+        const EffectInstance* fx = nthEffect(c, parts.value(1), parts.value(2).toLongLong());
+        if (!fx)
+            return {};
+        EffectInstance copy = *fx;
+        copy.setId(0);
+        copy.params = ParamSet();
+        shell.effects.append(std::move(copy));
+    } else if (parts[0] == QLatin1String("tr")) {
+        const auto& t = parts.value(1) == QLatin1String("in") ? c.transitionIn : c.transitionOut;
+        if (!t)
+            return {};
+        shell.transitionIn = t;
+        shell.transitionIn->params = ParamSet();
+        shell.transitionIn->duration = 1;
+    } else {
+        const EffectCategory category = parts.value(1) == QLatin1String("audio")
+            ? EffectCategory::AudioEffect
+            : EffectCategory::VideoEffect;
+        QStringList types;
+        for (const EffectInstance& fx : c.effects) {
+            const EffectDescriptor* d = EffectRegistry::instance().find(fx.type);
+            if (d && d->category == category)
+                types << fx.type;
+        }
+        return QStringLiteral("=") + types.join(QLatin1Char(','));
+    }
+    return fingerprint(serialization::clipToJson(shell));
+}
+
+/// The links of @p clip that still hold, highest in the hierarchy first.
+QVector<Link> liveLinks(const ClipData& clip)
+{
+    QVector<Link> all;
+    for (const QString& id : clip.presetIds) {
+        Link link;
+        link.id = id;
+        const QJsonObject meta = clip.presetLinks.value(id).toObject();
+        if (!meta.isEmpty()) {
+            link.rank = meta.value(QLatin1String("rank")).toInt();
+            link.target = meta.value(QLatin1String("target")).toString();
+            const QJsonObject items = meta.value(QLatin1String("items")).toObject();
+            for (auto it = items.begin(); it != items.end(); ++it)
+                link.items.insert(it.key(), it.value().toString());
+        } else if (const Preset* p = Store::instance().find(id)) {
+            link.rank = rankOf(p->level, p->target);
+            link.target = linkTarget(p->target, p->effectOrdinal);
+        } else {
+            continue;
+        }
+        all.append(std::move(link));
+    }
+    std::stable_sort(all.begin(), all.end(),
+        [](const Link& a, const Link& b) { return a.rank < b.rank; });
+    QVector<Link> live;
+    for (const Link& link : std::as_const(all)) {
+        bool holds = true;
+        for (auto it = link.items.cbegin(); it != link.items.cend() && holds; ++it) {
+            holds = itemState(clip, it.key()) == it.value()
+                || std::any_of(live.cbegin(), live.cend(), [&](const Link& higher) {
+                       return higher.rank < link.rank && higher.items.contains(it.key());
+                   });
+        }
+        if (holds)
+            live.append(link);
+    }
+    return live;
+}
+
+/// True when a transition of type @p type goes to the audio clip of a linked pair.
+bool transitionsToAudio(const QString& type, const Options& options)
+{
+    const EffectDescriptor* d = EffectRegistry::instance().find(type);
+    return options.audioTransitions || (d && d->category == EffectCategory::AudioTransition);
+}
+
+/// The items @p preset covers on @p clip, its video or audio part (@p audioPart) after the
+/// preset was written to it.
+QStringList coveredItems(const Preset& preset, const ClipData& clip, bool audioPart,
+    bool otherPart, const Options& options)
+{
+    QStringList out;
+    const EffectRegistry& registry = EffectRegistry::instance();
+    ClipData& c = const_cast<ClipData&>(clip);
+    ClipData* video = audioPart ? nullptr : &c;
+    ClipData* audio = audioPart ? &c : nullptr;
+    // A stand-in for the other half of a linked pair, so the side of an entry is decided as
+    // when it was written.
+    ClipData partner;
+    if (otherPart)
+        (audioPart ? video : audio) = &partner;
+
+    const auto addEffectItems = [&](const QString& type, int ordinal) {
+        const EffectInstance* fx = nthEffect(c, type, ordinal);
+        if (!fx)
+            return;
+        out << QStringLiteral("fx|%1|%2").arg(type).arg(ordinal);
+        QStringList keys;
+        if (const EffectDescriptor* d = registry.find(type)) {
+            for (const ParamDescriptor& p : d->params)
+                keys << p.key;
+        }
+        keys << fx->params.values.keys() << fx->params.statics.keys();
+        keys.removeDuplicates();
+        for (const QString& key : std::as_const(keys)) {
+            Entry e;
+            e.scope = ParamScope::Effect;
+            e.owner = type;
+            e.ordinal = quint64(ordinal);
+            e.key = key;
+            out << paramItem(e);
+        }
+    };
+
+    for (Entry e : preset.entries) {
+        if (e.scope == ParamScope::Effect && options.effectOrdinal >= 0)
+            e.ordinal = quint64(options.effectOrdinal);
+        const Slot slot = locate(isTransitionScope(e.scope) && options.audioTransitions && audio
+                ? nullptr : video, audio, e, -1);
+        if (slot.clip == &c
+            && (slot.set || slot.transition || e.scope == ParamScope::SolidColor))
+            out << paramItem(e);
+    }
+
+    for (const auto& [bit, category, name] :
+        {std::tuple {kVideoStack, EffectCategory::VideoEffect, "video"},
+            std::tuple {kAudioStack, EffectCategory::AudioEffect, "audio"}}) {
+        if (!(preset.stacks & bit) || (bit == kAudioStack) != audioPart)
+            continue;
+        out << QStringLiteral("stack|%1").arg(QLatin1String(name));
+        QHash<QString, int> seen;
+        for (const EffectInstance& fx : clip.effects) {
+            const EffectDescriptor* d = registry.find(fx.type);
+            if (d && d->category == category)
+                addEffectItems(fx.type, seen[fx.type]++);
+        }
+    }
+    if (preset.stacks == 0 && preset.level == Level::Category && preset.shell.effects.size() == 1) {
+        const EffectInstance& src = preset.shell.effects.first();
+        const EffectDescriptor* d = registry.find(src.type);
+        if (d && !d->unavailable && (d->category == EffectCategory::AudioEffect) == audioPart)
+            addEffectItems(src.type,
+                options.effectOrdinal >= 0 ? options.effectOrdinal : preset.effectOrdinal);
+    }
+
+    for (const bool head : {true, false}) {
+        const auto& src = head ? preset.shell.transitionIn : preset.shell.transitionOut;
+        const auto& dst = head ? clip.transitionIn : clip.transitionOut;
+        if (!src || !dst || dst->type != src->type
+            || (otherPart && transitionsToAudio(src->type, options) != audioPart))
+            continue;
+        out << (head ? QStringLiteral("tr|in") : QStringLiteral("tr|out"));
+        QStringList keys {paramaccess::kTransitionDuration};
+        if (const EffectDescriptor* d = registry.find(dst->type)) {
+            for (const ParamDescriptor& p : d->params)
+                keys << p.key;
+        }
+        keys << dst->params.values.keys() << dst->params.statics.keys();
+        keys.removeDuplicates();
+        for (const QString& key : std::as_const(keys)) {
+            Entry e;
+            e.scope = head ? ParamScope::TransitionIn : ParamScope::TransitionOut;
+            e.owner = dst->type;
+            e.key = key;
+            out << paramItem(e);
+        }
+    }
+    return out;
+}
+
+/// Puts back what @p items name as @p before had it (a higher link decides those).
+void restoreItems(const QStringList& items, const ClipData& before, ClipData& after)
+{
+    ClipData& old = const_cast<ClipData&>(before);
+    for (const QString& item : items) { // whole effects and transitions first
+        const QStringList parts = item.split(QLatin1Char('|'));
+        if (parts[0] == QLatin1String("fx")) {
+            const qsizetype n = parts.value(2).toLongLong();
+            const EffectInstance* was = nthEffect(old, parts.value(1), n);
+            if (!was)
+                continue;
+            if (EffectInstance* is = nthEffect(after, parts.value(1), n)) {
+                is->enabled = was->enabled;
+                is->mask = was->mask;
+            } else {
+                after.effects.append(*was);
+            }
+        } else if (parts[0] == QLatin1String("tr")) {
+            const bool head = parts.value(1) == QLatin1String("in");
+            const auto& was = head ? before.transitionIn : before.transitionOut;
+            auto& is = head ? after.transitionIn : after.transitionOut;
+            if (!was || !is)
+                continue;
+            TransitionData next = *was;
+            if (next.type == is->type) {
+                next.duration = is->duration;
+                next.params = is->params;
+            }
+            is = next;
+        }
+    }
+    for (const QString& item : items) {
+        auto e = paramOfItem(item);
+        if (!e)
+            continue;
+        const Slot from = locate(&old, &old, *e, -1);
+        const Slot to = locate(&after, &after, *e, -1);
+        if (!from.clip || !to.clip || (!from.set && !from.transition && e->scope != ParamScope::SolidColor))
+            continue;
+        readEntry(*e, from);
+        writeEntry(*e, to);
+    }
+}
+
+/// Links @p clip (which held @p before until now) to @p preset for @p items: the preset takes
+/// the place of the one of its level and target, and links that no longer hold are dropped.
+void linkClip(ClipData& clip, const ClipData& before, const Preset& preset,
+    const QStringList& items, const Options& options)
+{
+    const int rank = rankOf(preset.level, preset.target);
+    const int ordinal = options.effectOrdinal >= 0 ? options.effectOrdinal : preset.effectOrdinal;
+    const QString target = linkTarget(preset.target, ordinal);
+    QStringList drop = before.presetIds;
+    for (const Link& link : liveLinks(before)) {
+        if (link.rank != rank || link.target != target)
+            drop.removeOne(link.id);
+    }
+    drop.removeOne(preset.id);
+    for (const QString& id : std::as_const(drop)) {
+        clip.presetIds.removeAll(id);
+        clip.presetLinks.remove(id);
+    }
+    QJsonObject states;
+    for (const QString& item : items)
+        states.insert(item, itemState(clip, item));
+    if (!clip.presetIds.contains(preset.id))
+        clip.presetIds.append(preset.id);
+    clip.presetLinks.insert(preset.id,
+        QJsonObject {{QStringLiteral("rank"), rank}, {QStringLiteral("target"), target},
+            {QStringLiteral("items"), states}});
+    // What this apply overwrote further up no longer holds.
+    const QVector<Link> live = liveLinks(clip);
+    const QStringList ids = clip.presetIds;
+    for (const QString& id : ids) {
+        const bool holds = std::any_of(
+            live.cbegin(), live.cend(), [&id](const Link& l) { return l.id == id; });
+        if (!holds && id != preset.id && before.presetIds.contains(id)) {
+            clip.presetIds.removeAll(id);
+            clip.presetLinks.remove(id);
+        }
+    }
+}
+
 } // namespace
+
+bool isLinked(const ClipData& clip, const QString& presetId, Level level, const QString& target,
+    int effectOrdinal)
+{
+    const QString wanted = linkTarget(target, effectOrdinal);
+    const int rank = rankOf(level, target);
+    const QVector<Link> live = liveLinks(clip);
+    return std::any_of(live.cbegin(), live.cend(), [&](const Link& l) {
+        return l.id == presetId && l.rank == rank && l.target == wanted;
+    });
+}
 
 QString levelId(Level level)
 {
@@ -696,12 +1055,13 @@ void applyEffect(const Preset& preset, ClipData* video, ClipData* audio, Timelin
 }
 
 void applyTransition(const Preset& preset, bool head, ClipData* video, ClipData* audio,
-    Result& r)
+    const Options& options, Result& r)
 {
     const auto& src = head ? preset.shell.transitionIn : preset.shell.transitionOut;
     if (!src)
         return;
-    ClipData* clip = video ? video : audio;
+    const bool toAudio = audio && (!video || transitionsToAudio(src->type, options));
+    ClipData* clip = toAudio ? audio : video;
     if (!clip)
         return;
     auto& dst = head ? clip->transitionIn : clip->transitionOut;
@@ -715,7 +1075,7 @@ void applyTransition(const Preset& preset, bool head, ClipData* video, ClipData*
     // Video transitions on video clips, audio transitions on audio clips (an audio clip may
     // still hold a video id, see InspectorPanel::addTransitionGroup()).
     const bool fits = d
-        && (video ? d->category == EffectCategory::Transition
+        && (!toAudio ? d->category == EffectCategory::Transition
                   : (d->category == EffectCategory::AudioTransition
                       || d->category == EffectCategory::Transition));
     if (!fits) {
@@ -745,7 +1105,9 @@ Result apply(const Preset& preset, Target target, TimelineData& data, const Opti
             addNote(r, tr("%1 is not installed and was skipped.").arg(effectName(e.owner)));
             continue;
         }
-        const Slot slot = locate(video, audio, e, options.effectOrdinal);
+        const Slot slot = locate(
+            isTransitionScope(e.scope) && options.audioTransitions && audio ? nullptr : video,
+            audio, e, options.effectOrdinal);
         if (!slot.clip)
             continue; // the clip has no such part (an audio clip for a video setting ...)
         if (!slot.set && !slot.transition && e.scope != ParamScope::SolidColor) {
@@ -765,19 +1127,23 @@ Result apply(const Preset& preset, Target target, TimelineData& data, const Opti
     if (preset.stacks == 0 && preset.level == Level::Category && preset.shell.effects.size() == 1)
         applyEffect(preset, video, audio, data, options, r);
 
-    applyTransition(preset, true, video, audio, r);
-    applyTransition(preset, false, video, audio, r);
+    applyTransition(preset, true, video, audio, options, r);
+    applyTransition(preset, false, video, audio, options, r);
 
-    const auto touch = [&](ClipData* clip, const std::optional<ClipData>& before) {
+    const auto touch = [&](ClipData* clip, const std::optional<ClipData>& before, bool audioPart) {
         if (!clip || !before)
             return;
-        const bool differs = *clip != *before;
-        if (differs && !clip->presetIds.contains(preset.id))
-            clip->presetIds.append(preset.id);
-        r.changed = r.changed || differs;
+        if (const QStringList skip = audioPart ? options.keepAudio : options.keepVideo;
+            !skip.isEmpty())
+            restoreItems(skip, *before, *clip);
+        const QStringList items = coveredItems(
+            preset, *clip, audioPart, audioPart ? video != nullptr : audio != nullptr, options);
+        if (!items.isEmpty())
+            linkClip(*clip, *before, preset, items, options);
+        r.changed = r.changed || *clip != *before;
     };
-    touch(video, videoBefore);
-    touch(audio, audioBefore);
+    touch(video, videoBefore, false);
+    touch(audio, audioBefore, true);
     return r;
 }
 
@@ -853,7 +1219,11 @@ QVector<quint64> clipsUsing(const TimelineData& data, const QString& presetId)
     const auto scan = [&](const std::vector<TrackData>& tracks) {
         for (const TrackData& t : tracks) {
             for (const ClipData& c : t.clips) {
-                if (c.presetIds.contains(presetId))
+                if (!c.presetIds.contains(presetId))
+                    continue;
+                const QVector<Link> live = liveLinks(c);
+                if (std::any_of(live.cbegin(), live.cend(),
+                        [&presetId](const Link& l) { return l.id == presetId; }))
                     out.append(c.id);
             }
         }
@@ -875,7 +1245,22 @@ int updateClipsUsing(const Preset& preset, TimelineData& data)
         const auto loc = editops::findClip(data, id);
         const bool isAudio = loc && loc->track.type == TrackType::Audio;
         Target target = isAudio ? Target {nullptr, clip} : Target {clip, nullptr};
-        apply(preset, target, data);
+        // What a link higher up holds stays; the instance is the one the clip was linked on.
+        const QVector<Link> live = liveLinks(*clip);
+        Options options;
+        QStringList keep;
+        for (const Link& own : live) {
+            if (own.id != preset.id)
+                continue;
+            if (const qsizetype at = own.target.lastIndexOf(QLatin1Char('#')); at >= 0)
+                options.effectOrdinal = own.target.mid(at + 1).toInt();
+            for (const Link& higher : live) {
+                if (higher.rank < own.rank)
+                    keep += higher.items.keys();
+            }
+        }
+        (isAudio ? options.keepAudio : options.keepVideo) = keep;
+        apply(preset, target, data, options);
         ++count;
     }
     return count;

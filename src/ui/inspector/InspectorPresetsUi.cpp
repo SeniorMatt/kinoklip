@@ -20,6 +20,8 @@
 #include <QToolButton>
 #include <QVBoxLayout>
 
+#include <algorithm>
+
 namespace kk {
 
 namespace {
@@ -193,6 +195,10 @@ InspectorPanel::PresetRequest InspectorPanel::presetRequest(const PresetScope& s
         }
         if (req.what.isEmpty())
             req.what = scope.ref.key;
+        req.clips = {scope.ref.clipId};
+        req.audioTransitions = (scope.ref.scope == ParamScope::TransitionIn
+                                   || scope.ref.scope == ParamScope::TransitionOut)
+            && trackTypeOfClip(scope.ref.clipId) == TrackType::Audio;
         builder.addParam(*c, scope.ref, group);
         req.preset = builder.take();
         if (req.preset.entries.isEmpty())
@@ -203,6 +209,20 @@ InspectorPanel::PresetRequest InspectorPanel::presetRequest(const PresetScope& s
         return req;
     }
     case ip::Level::Category: {
+        if (scope.sectionClip) { // "Video Transitions" / "Audio Transitions": In and Out
+            const ClipData* c = clip(scope.sectionClip);
+            if (!c)
+                return req;
+            const bool audio = trackTypeOfClip(scope.sectionClip) == TrackType::Audio;
+            builder.addTransition(*c, true);
+            builder.addTransition(*c, false);
+            req.what = audio ? tr("Audio Transitions") : tr("Video Transitions");
+            req.preset = builder.take();
+            req.preset.target = audio ? ip::kAudioTransitionsTarget : ip::kVideoTransitionsTarget;
+            req.audioTransitions = audio;
+            req.clips = {scope.sectionClip};
+            return req;
+        }
         if (scope.group < 0 || scope.group >= m_groups.size())
             return req;
         const GroupMeta& meta = m_groupMeta[scope.group];
@@ -210,6 +230,10 @@ InspectorPanel::PresetRequest InspectorPanel::presetRequest(const PresetScope& s
         if (!c || meta.descriptorId.isEmpty())
             return req;
         req.what = m_groups[scope.group]->title();
+        req.clips = {m_groupClip[scope.group]};
+        req.audioTransitions = (meta.scope == ParamScope::TransitionIn
+                                   || meta.scope == ParamScope::TransitionOut)
+            && trackTypeOfClip(m_groupClip[scope.group]) == TrackType::Audio;
         QString target;
         if (meta.scope == ParamScope::Effect) {
             builder.addEffect(*c, meta.effectId);
@@ -238,6 +262,7 @@ InspectorPanel::PresetRequest InspectorPanel::presetRequest(const PresetScope& s
         req.what = m_tabs->tabText(scope.tab);
         req.preset = builder.take();
         req.preset.target = ip::tabTarget(scope.tab);
+        req.clips = {m_clipId, m_audioClipId};
         return req;
     }
     case ip::Level::Clip: {
@@ -246,6 +271,7 @@ InspectorPanel::PresetRequest InspectorPanel::presetRequest(const PresetScope& s
         req.what = tr("Clip");
         req.preset = builder.take();
         req.preset.target = ip::kClipTarget;
+        req.clips = {m_clipId, m_audioClipId};
         return req;
     }
     }
@@ -265,7 +291,22 @@ QMenu* InspectorPanel::presetMenu(const PresetScope& scope)
         none->setEnabled(false);
         return menu;
     }
-    QAction* save = menu->addAction(tr("Save as new preset…"));
+    QString saveText;
+    switch (scope.level) {
+    case ip::Level::Setting:
+        saveText = tr("New setting preset…");
+        break;
+    case ip::Level::Category:
+        saveText = tr("New category preset…");
+        break;
+    case ip::Level::Tab:
+        saveText = tr("New tab preset…");
+        break;
+    case ip::Level::Clip:
+        saveText = tr("New clip preset…");
+        break;
+    }
+    QAction* save = menu->addAction(saveText);
     save->setObjectName(QStringLiteral("preset-save"));
     const QString what = req.what;
     connect(save, &QAction::triggered, this, [this, scope, what] {
@@ -292,6 +333,12 @@ QMenu* InspectorPanel::presetMenu(const PresetScope& scope)
     for (const ip::Preset& p : presets) {
         QAction* action = menu->addAction(p.name);
         action->setObjectName(QStringLiteral("preset:") + p.id);
+        // The preset the shown clip is linked to is ticked (spec 344).
+        action->setCheckable(true);
+        action->setChecked(std::any_of(req.clips.cbegin(), req.clips.cend(), [&](quint64 clipId) {
+            const ClipData* c = clipId ? clip(clipId) : nullptr;
+            return c && ip::isLinked(*c, p.id, p.level, p.target, req.effectOrdinal);
+        }));
         connect(action, &QAction::triggered, this,
             [this, scope, id = p.id] { applyPreset(id, scope); });
     }
@@ -321,6 +368,7 @@ bool InspectorPanel::applyPreset(const QString& presetId, const PresetScope& sco
     const PresetRequest req = presetRequest(scope);
     ip::Options options;
     options.effectOrdinal = req.effectOrdinal;
+    options.audioTransitions = req.audioTransitions;
 
     QVector<quint64> clips;
     if (m_ctx.selection && m_ctx.selection->clips().contains(m_clipId))

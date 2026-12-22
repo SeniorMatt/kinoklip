@@ -16,6 +16,7 @@
 #include "core/ParamKeys.h"
 #include "core/Retime.h"
 #include "render/CaptionRenderer.h"
+#include "render/CompMediaIn.h"
 #include "render/CpuComposition.h"
 #include "render/DecoderPool.h"
 #include "render/EffectMath.h"
@@ -194,7 +195,8 @@ private:
         QImage picture;
         QRectF pictureRect;
         QColor solid;
-        if (!clipPicture(
+        if (ownPictureOnlyTimed(*clip) // its MediaIn reads other frames (spec 343)
+            || !clipPicture(
                 *clip, view.compFrame, outScale, content, sourcePx, picture, pictureRect, solid))
             pictureRect = QRectF();
         image = compositionImage(
@@ -481,7 +483,8 @@ private:
         QImage picture;
         QRectF pictureRect; // in content coordinates (centred)
         QColor solid;
-        if (!clipPicture(clip, local, outScale, content, sourcePx, picture, pictureRect, solid))
+        if (!ownPictureOnlyTimed(clip) // else the composition reads other frames (spec 343)
+            && !clipPicture(clip, local, outScale, content, sourcePx, picture, pictureRect, solid))
             return;
         if (clip.composition && !compops::isPassThrough(*clip.composition)) {
             // The composition's output replaces the picture (frame-sized, timeline px crop).
@@ -733,16 +736,24 @@ private:
             QPainter p(&out);
             p.setRenderHint(QPainter::SmoothPixmapTransform);
             p.scale(scale, scale);
+            const int64_t shown = mediaInFrame(clip, n, at, m_timeline->fps, m_media);
+            if (n.transitionSide == 0 && compops::mediaInTimed(n) && shown < 0)
+                return out; // outside the node's clip timing (spec 343)
             if (n.mediaId.isEmpty()) {
-                if (at != compFrame) {
-                    // A time node asks for another frame of the clip's own picture.
+                if (shown != compFrame || ownPictureOnlyTimed(clip)) {
+                    // A time node or the MediaIn's clip timing asks for another frame of the
+                    // clip's own picture.
                     QSizeF c, sp;
                     QImage otherPicture;
                     QRectF otherRect;
                     QColor otherSolid;
-                    if (!clipPicture(clip, std::max<int64_t>(0, at),
-                            std::max(m_scale.m11(), m_scale.m22()), c, sp, otherPicture, otherRect,
-                            otherSolid))
+                    const int64_t playhead = m_frame;
+                    const int64_t local = std::max<int64_t>(0, shown);
+                    m_frame = clip.start + local; // the source time follows the frame
+                    const bool read = clipPicture(clip, local, std::max(m_scale.m11(), m_scale.m22()),
+                        c, sp, otherPicture, otherRect, otherSolid);
+                    m_frame = playhead;
+                    if (!read)
                         return out;
                     const QRectF r = otherRect.translated(
                         frameSize.width() / 2, frameSize.height() / 2);
@@ -762,13 +773,13 @@ private:
             const QString path = m_media ? m_media->value(n.mediaId) : QString();
             DecoderPool::Entry* entry = path.isEmpty()
                 ? nullptr
-                : m_decoders.acquire(path, framesToUs(at, m_timeline->fps));
+                : m_decoders.acquire(path, framesToUs(shown, m_timeline->fps));
             if (!entry)
                 return out;
             const media::MediaInfo& info = entry->decoder->info();
             const QSizeF content
                 = fitSize(QSizeF(info.displayWidth, info.displayHeight), frameSize);
-            const QImage img = entry->decoder->frameAt(framesToUs(at, m_timeline->fps),
+            const QImage img = entry->decoder->frameAt(framesToUs(shown, m_timeline->fps),
                 (content * scale).toSize().expandedTo(QSize(1, 1)));
             p.drawImage(
                 QRectF((frameSize.width() - content.width()) / 2,

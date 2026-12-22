@@ -127,8 +127,10 @@ public:
         ParamRef ref;
         int group = -1;
         int tab = -1;
+        /// Category: the "Video Transitions" / "Audio Transitions" section of this clip.
+        quint64 sectionClip = 0;
     };
-    /// The popup of a preset button: "Save as new preset..." and one entry per saved preset of
+    /// The popup of a preset button: "New <level> preset..." and one entry per saved preset of
     /// that kind (empty menu when the scope is not available). The caller deletes it.
     [[nodiscard]] QMenu* presetMenu(const PresetScope& scope);
     /// Saves the current values (and keys) of @p scope as a new global preset. Returns its id,
@@ -246,7 +248,7 @@ private:
     /// @p heading titles it when a linked pair shows two stacks.
     void buildEffectSection(
         const ClipData& clip, quint64 clipId, EffectCategory category, const QString& heading);
-    void buildTransitionTab(const ClipData& clip, quint64 clipId, const QString& section = {});
+    void buildTransitionTab(const ClipData& clip, quint64 clipId, bool pair = false);
     /// Type of the track holding clip @p clipId (Video if it is not found).
     [[nodiscard]] TrackType trackTypeOfClip(quint64 clipId) const;
     void addTransitionGroup(const ClipData& clip, quint64 clipId, bool atHead);
@@ -327,6 +329,8 @@ private:
         inspectorpresets::Preset preset;
         QString what; ///< "Zoom X", "Transform", "Video tab", "Clip"
         int effectOrdinal = -1;
+        bool audioTransitions = false; ///< Options::audioTransitions
+        QVector<quint64> clips; ///< whose link the popup shows (0 = none)
     };
     [[nodiscard]] PresetRequest presetRequest(const PresetScope& scope) const;
     /// A small preset button for @p scope (object name "PresetButton"); clicking opens the popup.

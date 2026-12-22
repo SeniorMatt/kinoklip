@@ -652,7 +652,11 @@ QJsonObject clipToJson(const ClipData& clip)
     if (clip.audioStream >= 0)
         o[QLatin1String("audioStream")] = clip.audioStream;
     if (!clip.presetIds.isEmpty())
+        {
         o[QLatin1String("presetIds")] = QJsonArray::fromStringList(clip.presetIds);
+        if (!clip.presetLinks.isEmpty())
+            o[QLatin1String("presetLinks")] = clip.presetLinks;
+    }
     if (clip.cacheOutput)
         o[QLatin1String("cacheOutput")] = true;
     if (clip.fadeInFrames > 0)
@@ -795,6 +799,7 @@ ClipData clipFromJson(const QJsonObject& o)
         if (id.isString() && !c.presetIds.contains(id.toString()))
             c.presetIds.append(id.toString());
     }
+    c.presetLinks = o.value(QLatin1String("presetLinks")).toObject();
     c.cacheOutput = o.value(QLatin1String("cacheOutput")).toBool(false);
     c.fadeInFrames = std::max<int64_t>(0, o.value(QLatin1String("fadeIn")).toInteger());
     c.fadeOutFrames = std::max<int64_t>(0, o.value(QLatin1String("fadeOut")).toInteger());

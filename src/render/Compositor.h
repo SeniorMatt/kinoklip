@@ -108,6 +108,8 @@ public:
 
     /// Counters of the decoder look-ahead (RenderRequest::prepare): measurements and tests.
     [[nodiscard]] render::DecoderPool::PrepareStats prepareStats() const;
+    /// Video frames decoded so far (tests; only while nothing renders).
+    [[nodiscard]] int64_t decodedFrames() const;
 
     /// Convenience: render() with OutputImage and return the image (null on failure).
     [[nodiscard]] QImage renderImage(std::shared_ptr<const TimelineData> timeline, int64_t frame,

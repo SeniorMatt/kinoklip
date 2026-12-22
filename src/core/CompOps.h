@@ -60,6 +60,9 @@ void setPolygonPoints(CompNode& node, const QVector<QPointF>& points);
 /// MediaIn of the owning clip (no media id). The renderer then skips the evaluation, so a
 /// default composition costs nothing. Nodes that do not reach MediaOut do not matter.
 [[nodiscard]] bool isPassThrough(const Composition& comp);
+/// True when a MediaIn has clip timing of its own (Global In, trims, held frames, Loop or
+/// Reverse): it then shows its source at other frames than the composition's (spec 343).
+[[nodiscard]] bool mediaInTimed(const CompNode& node);
 
 /// A free node name "<base><n>" (n = 1, 2, ...), e.g. "Merge1", "Merge2".
 [[nodiscard]] QString uniqueName(const Composition& comp, const QString& base);

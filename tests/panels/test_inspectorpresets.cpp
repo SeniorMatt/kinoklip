@@ -17,6 +17,7 @@
 
 #include <QAction>
 #include <QDir>
+#include <QLabel>
 #include <QListWidget>
 #include <QMenu>
 #include <QPushButton>
@@ -28,6 +29,8 @@
 #include <QUndoStack>
 
 #include <memory>
+
+#include "core/AudioTransitions.h"
 
 using namespace kk;
 using namespace kk::test;
@@ -86,6 +89,38 @@ void edit(PanelFixture& f, quint64 id, const std::function<void(ClipData&)>& fn)
 QString nameOf(const char* descriptorId)
 {
     return EffectRegistry::instance().find(QLatin1String(descriptorId))->name;
+}
+
+/// Sets entry @p key of preset @p id to @p value, as an edit in Preferences would.
+void retune(const QString& id, const QString& key, double value)
+{
+    ip::Preset p = *ip::Store::instance().find(id);
+    for (ip::Entry& e : p.entries) {
+        if (e.key == key)
+            e.value = AnimatedValue(value);
+    }
+    ip::Store::instance().update(p);
+}
+
+int update(PanelFixture& f, const QString& id)
+{
+    f.project.beginEdit(QStringLiteral("Update Preset Clips"));
+    const int n
+        = ip::updateClipsUsing(*ip::Store::instance().find(id), f.project.timeline()->mutableData());
+    f.project.endEdit();
+    return n;
+}
+
+/// The names of the presets ticked in the popup of @p scope.
+QStringList ticked(InspectorPanel& panel, const InspectorPanel::PresetScope& scope)
+{
+    std::unique_ptr<QMenu> menu(panel.presetMenu(scope));
+    QStringList out;
+    for (const QAction* a : menu->actions()) {
+        if (a->isChecked())
+            out << a->text();
+    }
+    return out;
 }
 
 } // namespace
@@ -519,6 +554,207 @@ private slots:
             QVERIFY(row->presetButton()->x() < reset->x()); // left of Revert
             QCOMPARE(row->presetButton()->size(), reset->size());
         }
+    }
+
+    // ---- Links (spec 344) ----
+    void updateRespectsTheHierarchy()
+    {
+        PanelFixture f;
+        const quint64 a = f.addClip(kV1, 0, 100);
+        const quint64 b = f.addClip(kV1, 100, 100);
+        edit(f, a, [](ClipData& c) {
+            c.transform.setBase(keys::ZoomX, 2.0);
+            c.transform.setBase(keys::Rotation, 5.0);
+        });
+        InspectorPanel panel(f.ctx);
+        f.selection.selectClip(a);
+        const QString tab = saveAs(panel, tabScope(InspectorPanel::VideoTab), "Tab");
+        const QString cat = saveAs(panel, categoryScope(panel, nameOf(groups::Transform)), "Cat");
+        edit(f, a, [](ClipData& c) { c.transform.setBase(keys::ZoomX, 3.0); });
+        const QString zoom
+            = saveAs(panel, settingScope(a, ParamScope::Transform, keys::ZoomX), "Zoom");
+
+        f.selection.selectClip(b);
+        QVERIFY(panel.applyPreset(tab, tabScope(InspectorPanel::VideoTab)));
+        QVERIFY(panel.applyPreset(cat, categoryScope(panel, nameOf(groups::Transform))));
+        QVERIFY(panel.applyPreset(zoom, settingScope(b, ParamScope::Transform, keys::ZoomX)));
+
+        // Category update: everything but the setting linked higher up.
+        retune(cat, keys::ZoomX, 7.0);
+        retune(cat, keys::Rotation, 40.0);
+        QCOMPARE(update(f, cat), 1);
+        QCOMPARE(f.clip(b)->transform.value(keys::ZoomX, 0), 3.0);
+        QCOMPARE(f.clip(b)->transform.value(keys::Rotation, 0), 40.0);
+        // Tab update: the category and the setting hold theirs.
+        retune(tab, keys::ZoomX, 8.0);
+        retune(tab, keys::Rotation, 50.0);
+        QCOMPARE(update(f, tab), 1);
+        QCOMPARE(f.clip(b)->transform.value(keys::ZoomX, 0), 3.0);
+        QCOMPARE(f.clip(b)->transform.value(keys::Rotation, 0), 40.0);
+        // The setting preset itself still updates.
+        retune(zoom, keys::ZoomX, 4.0);
+        QCOMPARE(update(f, zoom), 1);
+        QCOMPARE(f.clip(b)->transform.value(keys::ZoomX, 0), 4.0);
+        QCOMPARE(ticked(panel, settingScope(b, ParamScope::Transform, keys::ZoomX)),
+            QStringList {QStringLiteral("Zoom")});
+        QCOMPARE(ticked(panel, categoryScope(panel, nameOf(groups::Transform))),
+            QStringList {QStringLiteral("Cat")});
+        QCOMPARE(ticked(panel, tabScope(InspectorPanel::VideoTab)),
+            QStringList {QStringLiteral("Tab")});
+    }
+
+    void theLastPresetOfALevelWins()
+    {
+        PanelFixture f;
+        const quint64 a = f.addClip(kV1, 0, 100);
+        const quint64 b = f.addClip(kV1, 100, 100);
+        InspectorPanel panel(f.ctx);
+        f.selection.selectClip(a);
+        const auto category = [&] { return categoryScope(panel, nameOf(groups::Transform)); };
+        edit(f, a, [](ClipData& c) { c.transform.setBase(keys::Rotation, 1.0); });
+        const QString one = saveAs(panel, category(), "One");
+        edit(f, a, [](ClipData& c) { c.transform.setBase(keys::Rotation, 2.0); });
+        const QString two = saveAs(panel, category(), "Two");
+
+        f.selection.selectClip(b);
+        QVERIFY(panel.applyPreset(one, category()));
+        QVERIFY(panel.applyPreset(two, category()));
+        QCOMPARE(f.clip(b)->presetIds, QStringList {two});
+        QCOMPARE(ticked(panel, category()), QStringList {QStringLiteral("Two")});
+        retune(one, keys::Rotation, 30.0);
+        QCOMPARE(update(f, one), 0);
+        QCOMPARE(f.clip(b)->transform.value(keys::Rotation, 0), 2.0);
+        // A preset with the values the clip already has still takes the link.
+        retune(one, keys::Rotation, 2.0);
+        QVERIFY(panel.applyPreset(one, category()));
+        QCOMPARE(f.clip(b)->presetIds, QStringList {one});
+    }
+
+    void aChangeByHandUnlinks()
+    {
+        PanelFixture f;
+        const quint64 a = f.addClip(kV1, 0, 100);
+        const quint64 b = f.addClip(kV1, 100, 100);
+        edit(f, a, [](ClipData& c) { c.transform.animated(keys::ZoomX, 1.0).setKey(20, 2.0); });
+        InspectorPanel panel(f.ctx);
+        f.selection.selectClip(a);
+        const auto category = [&] { return categoryScope(panel, nameOf(groups::Transform)); };
+        const QString id = saveAs(panel, category(), "Move");
+        f.selection.selectClip(b);
+        QVERIFY(panel.applyPreset(id, category()));
+        // A setting outside the preset changes nothing about the link.
+        edit(f, b, [](ClipData& c) { c.audio.setBase(keys::VolumeDb, -6.0); });
+        QCOMPARE(ip::clipsUsing(f.project.timeline()->data(), id), QVector<quint64> {b});
+        // Keys that only shift with a trim of the head keep it.
+        edit(f, b, [](ClipData& c) { c.transform.shiftKeys(-5); });
+        QCOMPARE(ip::clipsUsing(f.project.timeline()->data(), id), QVector<quint64> {b});
+
+        edit(f, b, [](ClipData& c) { c.transform.setBase(keys::Rotation, 3.0); });
+        QVERIFY(ip::clipsUsing(f.project.timeline()->data(), id).isEmpty());
+        QVERIFY(ticked(panel, category()).isEmpty());
+        retune(id, keys::Rotation, 30.0);
+        QCOMPARE(update(f, id), 0);
+        QCOMPARE(f.clip(b)->transform.value(keys::Rotation, 0), 3.0);
+        // Undo brings the link back with the value.
+        f.project.undoStack()->undo(); // the empty update
+        f.project.undoStack()->undo();
+    }
+
+    void effectSettingsHoldAgainstTheEffectPreset()
+    {
+        PanelFixture f;
+        const quint64 a = f.addClip(kV1, 0, 100);
+        const quint64 b = f.addClip(kV1, 100, 100);
+        QVERIFY(effectactions::applyEffect(f.project, {a}, QStringLiteral("saturation")) > 0);
+        const EffectDescriptor* d = EffectRegistry::instance().find(QStringLiteral("saturation"));
+        const QString key = d->params.first().key;
+        const quint64 fx = f.clip(a)->effects.first().id;
+        InspectorPanel panel(f.ctx);
+        f.selection.selectClip(a);
+        edit(f, a, [&](ClipData& c) { c.effects[0].params.setBase(key, 0.5); });
+        const auto category = [&] { return categoryScope(panel, d->name); };
+        const QString whole = saveAs(panel, category(), "Effect");
+        const QString one
+            = saveAs(panel, settingScope(a, ParamScope::Effect, key, fx), "Amount");
+
+        f.selection.selectClip(b);
+        QVERIFY(panel.applyPreset(whole, category()));
+        QCOMPARE(f.clip(b)->effects.size(), 1);
+        QVERIFY(panel.applyPreset(one,
+            settingScope(b, ParamScope::Effect, key, f.clip(b)->effects.first().id)));
+        retune(one, key, 0.5);
+        ip::Preset p = *ip::Store::instance().find(whole);
+        p.shell.effects[0].params.setBase(key, 1.5);
+        p.shell.effects[0].enabled = false;
+        ip::Store::instance().update(p);
+        QCOMPARE(update(f, whole), 1);
+        QVERIFY(!f.clip(b)->effects.first().enabled);
+        QCOMPARE(f.clip(b)->effects.first().params.value(key, 0, -1.0), 0.5);
+    }
+
+    void transitionSectionSavesInAndOut()
+    {
+        PanelFixture f;
+        const quint64 v = f.addClip(kV1, 0, 100);
+        const quint64 au = f.addClip(kA1, 0, 100);
+        const quint64 au2 = f.addClip(kA1, 200, 100); // apart: no shared cut
+        f.project.beginEdit(QStringLiteral("link"));
+        editops::linkClips(f.project.timeline()->mutableData(), {v, au});
+        f.project.endEdit();
+        const QString fade = QString::fromLatin1(audiotransitions::kCrossFade0dB);
+        for (const bool head : {true, false}) {
+            QVERIFY(effectactions::applyTransition(
+                f.project, au, fade, head, head ? 10 : 14));
+            QVERIFY(effectactions::applyTransition(f.project, au2, fade, head, 30));
+        }
+        InspectorPanel panel(f.ctx);
+        f.selection.selectClip(v);
+        auto section = [](quint64 clipId) {
+            InspectorPanel::PresetScope s;
+            s.level = Level::Category;
+            s.sectionClip = clipId;
+            return s;
+        };
+        QCOMPARE(panel.findChildren<QToolButton*>(QStringLiteral("TransitionSectionPreset")).size(), 2);
+        const QString id = saveAs(panel, section(au), "Fades");
+        QVERIFY(!id.isEmpty());
+        QVERIFY(ip::Store::instance().find(id)->shell.transitionIn);
+        QVERIFY(ip::Store::instance().find(id)->shell.transitionOut);
+
+        // A single audio clip has the category name and its button too.
+        f.selection.selectClip(au2);
+        QCOMPARE(panel.findChildren<QLabel*>(QStringLiteral("TransitionSection")).size(), 1);
+        QCOMPARE(panel.findChild<QLabel*>(QStringLiteral("TransitionSection"))->text(),
+            QStringLiteral("Audio Transitions"));
+        QVERIFY(panel.applyPreset(id, section(au2)));
+        QCOMPARE(f.clip(au2)->transitionIn->duration, int64_t(10));
+        QCOMPARE(f.clip(au2)->transitionOut->duration, int64_t(14));
+        QCOMPARE(ticked(panel, section(au2)), QStringList {QStringLiteral("Fades")});
+
+        // From the pair, the audio section writes the audio clip.
+        edit(f, au, [](ClipData& c) { c.transitionIn->duration = 22; });
+        f.selection.selectClip(v);
+        QVERIFY(panel.applyPreset(id, section(au)));
+        QCOMPARE(f.clip(au)->transitionIn->duration, int64_t(10));
+        QVERIFY(!f.clip(v)->transitionIn);
+    }
+
+    void menusNameTheLevel()
+    {
+        PanelFixture f;
+        const quint64 a = f.addClip(kV1, 0, 100);
+        InspectorPanel panel(f.ctx);
+        f.selection.selectClip(a);
+        const auto first = [&](const InspectorPanel::PresetScope& scope) {
+            std::unique_ptr<QMenu> menu(panel.presetMenu(scope));
+            return menu->actions().first()->text();
+        };
+        QCOMPARE(first(settingScope(a, ParamScope::Transform, keys::ZoomX)),
+            QStringLiteral("New setting preset…"));
+        QCOMPARE(first(categoryScope(panel, nameOf(groups::Transform))),
+            QStringLiteral("New category preset…"));
+        QCOMPARE(first(tabScope(InspectorPanel::VideoTab)), QStringLiteral("New tab preset…"));
+        QCOMPARE(first(clipScope()), QStringLiteral("New clip preset…"));
     }
 
     void presetsSurviveARestart()

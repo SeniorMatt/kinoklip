@@ -33,6 +33,7 @@ set(KK_TESTS_QUICK
   test_objectremoval
   test_gizmo3d test_materials3d test_model3d
   test_toggleclarity
+  test_mediaintiming
   test_online
   test_trackerpreprocess test_gpucrashguard test_updatecheck
   test_clipoverview test_clipoverviewpaint test_scrollcopyguard test_fractionalflush test_fontpicker test_layoutpresetfile test_svgimport test_assistantapi test_cubelut test_lumawipe test_shadertoy test_shaderfx

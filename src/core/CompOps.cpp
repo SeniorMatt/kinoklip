@@ -177,6 +177,21 @@ Composition defaultTransitionComposition(int64_t duration)
     return comp;
 }
 
+bool mediaInTimed(const CompNode& node)
+{
+    if (node.type != nodetypes::MediaIn)
+        return false;
+    for (const QString& key : {nodekeys::GlobalIn, nodekeys::TrimIn, nodekeys::TrimOut,
+             nodekeys::HoldFirst, nodekeys::HoldLast}) {
+        const auto it = node.params.values.constFind(key);
+        if (it != node.params.values.cend()
+            && (it->base != 0.0 || it->isAnimated() || !it->modifiers.isEmpty()))
+            return true;
+    }
+    return node.params.staticValue(nodekeys::Loop, false).toBool()
+        || node.params.staticValue(nodekeys::Reverse, false).toBool();
+}
+
 bool isPassThrough(const Composition& comp)
 {
     const CompNode* out = comp.node(comp.mediaOutId);
@@ -188,7 +203,7 @@ bool isPassThrough(const Composition& comp)
     const CompNode* n = comp.node(it->nodeId);
     for (int guard = 0; n && guard < comp.nodes.size(); ++guard) {
         if (n->enabled)
-            return n->type == nodetypes::MediaIn && n->mediaId.isEmpty();
+            return n->type == nodetypes::MediaIn && n->mediaId.isEmpty() && !mediaInTimed(*n);
         const NodeLink* main = mainInputLink(*n);
         if (!main || main->outputIndex != 0)
             return false;

@@ -578,11 +578,30 @@ NodeRegistry::NodeRegistry()
     namespace k = nodekeys;
     using C = NodeCategory;
 
+    // The timing of a clip read into the graph: Loader and MediaIn.
+    const auto clipTiming = [] {
+        return QVector<ParamDescriptor> {
+            tip(integer(k::GlobalIn, tr("Global In"), -100000, 100000, 0),
+                tr("The composition frame where the first frame of the clip plays")),
+            tip(integer(k::TrimIn, tr("Trim In"), 0, 100000, 0),
+                tr("How many frames are cut from the start of the clip")),
+            tip(integer(k::TrimOut, tr("Trim Out"), 0, 100000, 0),
+                tr("How many frames are cut from the end of the clip")),
+            tip(integer(k::HoldFirst, tr("Hold First Frame"), 0, 100000, 0),
+                tr("How many frames the first frame stays before the clip plays")),
+            tip(integer(k::HoldLast, tr("Hold Last Frame"), 0, 100000, 0),
+                tr("How many frames the last frame stays after the clip has played")),
+            tip(boolean(k::Loop, tr("Loop"), false),
+                tr("Plays the clip again and again, with its held frames, instead of showing nothing after the end")),
+            tip(boolean(k::Reverse, tr("Reverse"), false), tr("Plays the clip backwards"))};
+    };
+
     // ---- I/O ----
     {
         NodeDescriptor d = node(nodetypes::MediaIn, tr("MediaIn"), QStringLiteral("MI"),
             QStringLiteral("MediaIn"), C::InputOutput,
             tr("The clip's picture (or another media pool item) at the composition's frame"));
+        d.params = clipTiming(); // the Loader's timing, on the node's source (spec 343)
         d.inputs = {maskPort()}; // Fusion: every tool has an Effect Mask; a wired mask cuts the picture out
         add(d);
     }
@@ -611,20 +630,8 @@ NodeRegistry::NodeRegistry()
             tr("Reads an image, an image sequence or a movie file from disk into the graph"));
         d.params = {tip(builders::file(k::LoaderPath, tr("Filename"),
                             tr("Images and movies (*)")),
-                        tr("The file to read. Pick one file of a numbered sequence (name_0001.png) and the whole sequence is read; a single image is shown on every frame")),
-            tip(integer(k::GlobalIn, tr("Global In"), -100000, 100000, 0),
-                tr("The composition frame where the first frame of the clip plays")),
-            tip(integer(k::TrimIn, tr("Trim In"), 0, 100000, 0),
-                tr("How many frames are cut from the start of the clip")),
-            tip(integer(k::TrimOut, tr("Trim Out"), 0, 100000, 0),
-                tr("How many frames are cut from the end of the clip")),
-            tip(integer(k::HoldFirst, tr("Hold First Frame"), 0, 100000, 0),
-                tr("How many frames the first frame stays before the clip plays")),
-            tip(integer(k::HoldLast, tr("Hold Last Frame"), 0, 100000, 0),
-                tr("How many frames the last frame stays after the clip has played")),
-            tip(boolean(k::Loop, tr("Loop"), false),
-                tr("Plays the clip again and again, with its held frames, instead of showing nothing after the end")),
-            tip(boolean(k::Reverse, tr("Reverse"), false), tr("Plays the clip backwards"))};
+                        tr("The file to read. Pick one file of a numbered sequence (name_0001.png) and the whole sequence is read; a single image is shown on every frame"))};
+        d.params += clipTiming();
         d.inputs = {maskPort()};
         add(d);
     }

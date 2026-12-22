@@ -194,6 +194,8 @@ public:
     void clear();
     /// Number of open decoders (for tests and stats).
     [[nodiscard]] int openCount() const { return int(m_entries.size()); }
+    /// Frames the open decoders have decoded (tests; only while nothing renders).
+    [[nodiscard]] int64_t decodedFrames() const;
 
 private:
     /// Media time window in which an idle decoder counts as "positioned for" a request:

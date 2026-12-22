@@ -351,6 +351,11 @@ std::future<RenderedFramePtr> Compositor::renderCompositionNode(
     return renderAsync(std::move(request));
 }
 
+int64_t Compositor::decodedFrames() const
+{
+    return m_impl->backend ? m_impl->backend->decoders().decodedFrames() : 0;
+}
+
 render::DecoderPool::PrepareStats Compositor::prepareStats() const
 {
     return m_impl->backend ? m_impl->backend->decoders().prepareStats()
