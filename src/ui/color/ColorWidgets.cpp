@@ -389,7 +389,7 @@ void ColorWheel::paintEvent(QPaintEvent*)
     const bool panel = m_panel && kk;
     p.setPen(pal.color(QPalette::WindowText));
     if (panel) {
-        p.drawText(QRectF(0, 8, width(), 24), Qt::AlignHCenter | Qt::AlignVCenter,
+        p.drawText(QRectF(0, std::max(0.0, panelSpacing(height()).title - 28), width(), std::min(24.0, panelSpacing(height()).title)), Qt::AlignHCenter | Qt::AlignVCenter,
             wheelName(m_wheel));
     } else {
         p.drawText(QRectF(0, 0, width(), kTitleHeight - 2), Qt::AlignHCenter | Qt::AlignVCenter,
@@ -788,7 +788,7 @@ void PrimaryBars::paintEvent(QPaintEvent*)
     const QPalette& pal = palette();
     p.setPen(pal.color(QPalette::WindowText));
     if (style::resolveLook())
-        p.drawText(QRectF(0, 8, width(), 24), Qt::AlignHCenter | Qt::AlignVCenter,
+        p.drawText(QRectF(0, std::max(0.0, panelSpacing(height()).title - 28), width(), std::min(24.0, panelSpacing(height()).title)), Qt::AlignHCenter | Qt::AlignVCenter,
             wheelName(m_wheel));
     else
         p.drawText(QRectF(0, 0, width(), kTitleHeight - 2), Qt::AlignHCenter | Qt::AlignVCenter,
