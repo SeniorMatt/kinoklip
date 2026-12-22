@@ -4468,8 +4468,24 @@ The Inspector's Transform, Cropping and Masks sections stay as they are (Resolve
 | 287.3 | Mark > Delete All Markers removes every timeline marker in one undo step; with no markers nothing is recorded. | done (resolvefns) |
 | 287.4 | Clip > Retime > Reset Clip Speed sets the selected clips back to 100 %, forward, without speed points. | done (resolvefns) |
 | 287.5 | Timeline > Lock All Tracks / Unlock All Tracks sets the lock of every track in one undo step. | done (resolvefns) |
-| 288.1 | Timeline > Create Subtitles from Audio opens a dialog with language (Auto-detect or a list), model size with its download size, maximum characters per line, single or double line, gap between subtitles in frames, and source (whole timeline or In to Out); the action is disabled with the reason when the speech engine is not built in. | done (autosubs) |
-| 288.2 | The speech model is optional AI: listed with size and licence in Preferences, downloaded only after the user agrees, verified, and everything runs on this computer. | done (autosubs) |
-| 288.3 | Speech is recognised on a worker thread from the timeline's mixed audio (or the chosen audio tracks, or the In/Out range) at 16 kHz mono, with progress and Cancel; cancelling changes nothing. | done (autosubs) |
-| 288.4 | The words are split into lines by the character limit, the line count, pauses and the gap setting; caption times follow the timeline frame rate and start at the In point when the range is used. | done (autosubs) |
-| 288.5 | The result is a new subtitle track added in one undo step; every caption keeps its word times, so caption animation styles use them, and they are saved in the project. | done (autosubs) |
+
+## 288. 5.1 surround (#100)
+
+| # | Behaviour | Status |
+|---|---|---|
+| 288.1 | Timeline Settings has "Audio main bus format": Stereo or 5.1 Surround, one undo step (Main Bus Format). Stereo projects sound and export exactly as before. | done (surroundexport) |
+| 288.2 | Every audio track strip has a 5.1 Pan button in a 5.1 timeline. It opens a room with L C R on the front wall and Ls Rs on the rear wall; dragging the dot, or typing Left - Right, Back - Front and LFE send, sets the pan. One drag or one typed value is one undo step; the pan is saved with the project. | done (surround) |
+| 288.3 | The master meter shows six bars labelled L R C LFE Ls Rs in a 5.1 timeline. | done (surround) |
+| 288.4 | Bus strips, the master fader and effects on the main bus work on stereo only: in 5.1 the bus strips are disabled with a tooltip, and Timeline Settings says so. | done |
+| 288.5 | Deliver offers 5.1 Surround or Stereo (downmix) when the timeline is 5.1 and the container has a codec for six channels, and lists only such codecs for 5.1. Otherwise the file is the stereo downmix and the panel says so. | done (surroundexport) |
+| 288.6 | A 5.1 file has the 5.1 channel layout and a sound panned to one speaker lands in that channel only. The True Peak limiter does not work on 6 channels, and the loudness is measured on the stereo downmix; Deliver and the export say so. | done (surroundexport) |
+
+## 289. Create Subtitles from Audio
+
+| # | Behaviour | Status |
+|---|---|---|
+| 289.1 | Timeline > Create Subtitles from Audio opens a dialog with language (Auto-detect or a list), model size with its download size, maximum characters per line, single or double line, gap between subtitles in frames, and source (whole timeline or In to Out); the action is disabled with the reason when the speech engine is not built in. | done (autosubs) |
+| 289.2 | The speech model is optional AI: listed with size and licence in Preferences, downloaded only after the user agrees, verified, and everything runs on this computer. | done (autosubs) |
+| 289.3 | Speech is recognised on a worker thread from the timeline's mixed audio (or the chosen audio tracks, or the In/Out range) at 16 kHz mono, with progress and Cancel; cancelling changes nothing. | done (autosubs) |
+| 289.4 | The words are split into lines by the character limit, the line count, pauses and the gap setting; caption times follow the timeline frame rate and start at the In point when the range is used. | done (autosubs) |
+| 289.5 | The result is a new subtitle track added in one undo step; every caption keeps its word times, so caption animation styles use them, and they are saved in the project. | done (autosubs) |

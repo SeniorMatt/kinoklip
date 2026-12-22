@@ -476,6 +476,14 @@ QVector<quint64> rippleOverwriteClips(TimelineData& data, const QVector<PlacedCl
             return;
         if (target) {
             clearRangeImpl(data, track, rangeStart, rangeEnd, remap);
+            // An empty range clears nothing: a clip it lies in is cut there, as an insert does, or
+            // the new clip would land on top of it.
+            for (size_t k = 0; rangeStart == rangeEnd && k < track.clips.size(); ++k) {
+                if (track.clips[k].start < rangeStart && track.clips[k].end() > rangeStart) {
+                    splitClipAtIndex(data, track, k, rangeStart, remap);
+                    break;
+                }
+            }
         } else if (delta > 0) {
             // Like an insert: a clip straddling the end of the range is cut there.
             for (size_t k = 0; k < track.clips.size(); ++k) {

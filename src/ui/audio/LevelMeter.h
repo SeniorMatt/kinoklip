@@ -41,10 +41,13 @@ protected:
     void paintEvent(QPaintEvent* event) override;
 
 private:
+    /// The output meter of a 5.1 main bus: six bars named L R C LFE Ls Rs.
+    [[nodiscard]] bool isSurround() const;
     MeterModel* m_model;
     Source m_source;
     quint64 m_id;
     bool m_scale = false;
+    bool m_wasSurround = false;
 };
 
 } // namespace kk

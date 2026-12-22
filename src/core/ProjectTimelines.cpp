@@ -724,6 +724,21 @@ bool Project::setTimelineStartTimecode(quint64 uid, int64_t frames)
     return true;
 }
 
+bool Project::setTimelineBusFormat(quint64 uid, BusFormat format)
+{
+    const auto source = timelineData(uid);
+    if (!source)
+        return false;
+    if (source->mixer.format == format)
+        return true;
+    auto copy = std::make_shared<TimelineData>(*source);
+    copy->mixer.format = format;
+    beginEdit(tr("Main Bus Format"));
+    replaceTimeline(uid, std::move(copy));
+    endEdit();
+    return true;
+}
+
 // ---- Nesting / compound clips ----
 
 bool Project::canNest(quint64 inner, quint64 outer) const

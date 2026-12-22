@@ -700,10 +700,17 @@ private slots:
         };
         const QImage faster = run(fxchoice::NrFaster), better = run(fxchoice::NrBetter);
         const QImage plain = footage(QStringLiteral("noisymotion"), {}, 12);
-        qInfo("ghost 3 px ahead of the square: plain %d faster %d better %d", grey(plain, 138, 90),
-            grey(faster, 138, 90), grey(better, 138, 90));
-        QVERIFY(grey(faster, 138, 90) > grey(plain, 138, 90) + 8); // a ghost of the next square
-        QVERIFY(grey(better, 138, 90) < grey(faster, 138, 90) - 5);
+        // The mean of a column beside the square: one pixel is mostly its own noise.
+        const auto beside = [](const QImage& image) {
+            double sum = 0;
+            for (int y = 80; y < 100; ++y)
+                sum += grey(image, 138, y);
+            return sum / 20.0;
+        };
+        qInfo("ghost 3 px ahead of the square: plain %.1f faster %.1f better %.1f", beside(plain),
+            beside(faster), beside(better));
+        QVERIFY(beside(faster) > beside(plain) + 8); // a ghost of the next square
+        QVERIFY(beside(better) < beside(faster) - 5);
     }
 
     // ---- Deflicker ----

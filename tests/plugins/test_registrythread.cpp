@@ -41,6 +41,8 @@ private slots:
         QVERIFY(dir.isValid());
 #ifdef Q_OS_WIN
         const QString bundle = dir.filePath(QStringLiteral("plugins/a.ofx.bundle/Contents/Win64"));
+#elif defined(Q_PROCESSOR_ARM_64)
+        const QString bundle = dir.filePath(QStringLiteral("plugins/a.ofx.bundle/Contents/Linux-arm-64"));
 #else
         const QString bundle = dir.filePath(QStringLiteral("plugins/a.ofx.bundle/Contents/Linux-x86-64"));
 #endif

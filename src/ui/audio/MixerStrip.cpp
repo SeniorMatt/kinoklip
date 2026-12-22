@@ -10,6 +10,7 @@
 #include "ui/audio/DynamicsWindow.h"
 #include "ui/audio/EqWindow.h"
 #include "ui/audio/SendsWindow.h"
+#include "ui/audio/SurroundPanWindow.h"
 #include "ui/audio/FaderWidget.h"
 #include "ui/audio/LevelMeter.h"
 #include "ui/audio/MixerController.h"
@@ -24,6 +25,7 @@
 #include "ui/dialogs/NormalizeMixDialog.h"
 
 #include <QComboBox>
+#include <QPushButton>
 #include <QCoreApplication>
 #include <QDragEnterEvent>
 #include <QDropEvent>
@@ -551,6 +553,15 @@ MixerStrip::MixerStrip(
         connect(m_pan, &PanKnob::valueRequested, this, [this](double v) {
             m_controller->setControl(m_target, MixerController::Control::Pan, v);
         });
+        // A 5.1 timeline pans in a room: this button replaces the knob (see refresh()).
+        if (!bus) {
+            m_surroundPan = new QPushButton(tr("5.1 Pan"));
+            m_surroundPan->setObjectName(QStringLiteral("SurroundPanButton"));
+            m_surroundPan->setToolTip(tr("5.1 Pan: place this track in the surround room, with "
+                                         "an LFE send"));
+            m_surroundPan->setVisible(false);
+            connect(m_surroundPan, &QPushButton::clicked, this, [this] { openSurroundPan(); });
+        }
     }
     if (!bus) {
         m_automation = new QComboBox;
@@ -672,6 +683,8 @@ MixerStrip::MixerStrip(
             auto* h = static_cast<QHBoxLayout*>(pan->layout());
             h->addStretch(1);
             h->addWidget(m_pan);
+            if (m_surroundPan)
+                h->addWidget(m_surroundPan);
             h->addStretch(1);
             track(tr("Pan"), pan);
         }
@@ -724,6 +737,8 @@ MixerStrip::MixerStrip(
         // Without the Resolve look the strip is a plain column of controls, top to bottom.
         layout->addWidget(m_bus);
         layout->addWidget(m_pan, 0, Qt::AlignHCenter);
+        if (m_surroundPan)
+            layout->addWidget(m_surroundPan);
         if (m_automation)
             layout->addWidget(m_automation);
         auto* buttons = new QHBoxLayout;
@@ -849,6 +864,36 @@ void MixerStrip::refresh(int64_t frame)
     }
     if (m_pan)
         m_pan->setValue(m_controller->controlValue(m_target, C::Pan, double(frame)));
+    const bool surround51 = m_controller->data().mixer.format == BusFormat::Surround51;
+    if (m_target.isBus()) {
+        // A 5.1 main bus is mixed without the bus strips: they are switched off, not left to
+        // look as if they worked.
+        setEnabled(!surround51);
+        setToolTip(surround51 ? tr("Bus strips work on stereo only: this bus is not applied to "
+                                   "a 5.1 main bus")
+                              : QString());
+    }
+    // 5.1: the room panner replaces the stereo pan knob of a track.
+    if (m_surroundPan) {
+        const bool surround = surround51;
+        m_surroundPan->setVisible(surround);
+        if (m_pan)
+            m_pan->setVisible(!surround);
+    }
+}
+
+SurroundPanWindow* MixerStrip::openSurroundPan()
+{
+    if (m_target.isBus())
+        return nullptr;
+    if (!m_surroundPanWindow) {
+        m_surroundPanWindow = new SurroundPanWindow(m_controller, m_target.id, window());
+        m_surroundPanWindow->addActions(window()->actions());
+    }
+    m_surroundPanWindow->show();
+    m_surroundPanWindow->raise();
+    m_surroundPanWindow->activateWindow();
+    return m_surroundPanWindow;
 }
 
 EqWindow* MixerStrip::openEq()

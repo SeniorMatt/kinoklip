@@ -30,13 +30,13 @@ QList<ContainerInfo> makeContainers()
     const QStringList movieAudio = s({"aac", "pcm_s16le", "pcm_s24le"});
     return {
         {QStringLiteral("mp4"), tr("MP4"), QStringLiteral("mp4"), QStringLiteral("mp4"),
-            OutputKind::Movie, s({"h264", "hevc", "av1"}), s({"aac", "mp3", "opus"}), true},
+            OutputKind::Movie, s({"h264", "hevc", "av1"}), s({"aac", "ac3", "mp3", "opus"}), true},
         {QStringLiteral("mov"), tr("QuickTime"), QStringLiteral("mov"), QStringLiteral("mov"),
             OutputKind::Movie, s({"prores", "dnxhr", "h264", "hevc", "ffv1"}),
-            s({"pcm_s24le", "pcm_s16le", "aac"}), true},
+            s({"pcm_s24le", "pcm_s16le", "aac", "ac3"}), true},
         {QStringLiteral("mkv"), tr("Matroska"), QStringLiteral("mkv"), QStringLiteral("matroska"),
             OutputKind::Movie, s({"h264", "hevc", "av1", "vp9", "prores", "dnxhr", "ffv1"}),
-            s({"flac", "opus", "aac", "pcm_s24le"}), false},
+            s({"flac", "opus", "aac", "ac3", "pcm_s24le"}), false},
         {QStringLiteral("webm"), tr("WebM"), QStringLiteral("webm"), QStringLiteral("webm"),
             OutputKind::Movie, s({"vp9", "av1"}), s({"opus"}), false},
         {QStringLiteral("wav"), tr("Wave (audio only)"), QStringLiteral("wav"),
@@ -119,14 +119,18 @@ QList<AudioCodecInfo> makeAudioCodecs()
 {
     const QList<int> common {48000, 44100, 96000};
     return {
-        {QStringLiteral("aac"), tr("AAC"), QStringLiteral("aac"), false, {48000, 44100}},
-        {QStringLiteral("opus"), tr("Opus"), QStringLiteral("libopus"), false, {48000}},
+        {QStringLiteral("aac"), tr("AAC"), QStringLiteral("aac"), false, {48000, 44100}, 6},
+        {QStringLiteral("ac3"), tr("Dolby Digital (AC-3)"), QStringLiteral("ac3"), false,
+            {48000, 44100}, 6},
+        {QStringLiteral("opus"), tr("Opus"), QStringLiteral("libopus"), false, {48000}, 6},
         {QStringLiteral("mp3"), tr("MP3"), QStringLiteral("libmp3lame"), false, {48000, 44100}},
-        {QStringLiteral("flac"), tr("FLAC"), QStringLiteral("flac"), true, common},
-        {QStringLiteral("pcm_s16le"), tr("PCM 16-bit"), QStringLiteral("pcm_s16le"), true, common},
-        {QStringLiteral("pcm_s24le"), tr("PCM 24-bit"), QStringLiteral("pcm_s24le"), true, common},
+        {QStringLiteral("flac"), tr("FLAC"), QStringLiteral("flac"), true, common, 6},
+        {QStringLiteral("pcm_s16le"), tr("PCM 16-bit"), QStringLiteral("pcm_s16le"), true, common,
+            6},
+        {QStringLiteral("pcm_s24le"), tr("PCM 24-bit"), QStringLiteral("pcm_s24le"), true, common,
+            6},
         {QStringLiteral("pcm_f32le"), tr("PCM 32-bit float"), QStringLiteral("pcm_f32le"), true,
-            common},
+            common, 6},
     };
 }
 

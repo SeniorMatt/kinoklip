@@ -320,9 +320,30 @@ private slots:
         KK_VERIFY_INVARIANTS(d);
     }
 
+    void rippleOverwriteWithAnEmptyRangeCutsTheClip()
+    {
+        TimelineData d = timeline();
+        ops::overwriteClip(d, kV1, mediaClip(0, 30));
+        ops::overwriteClip(d, kA1, mediaClip(0, 30));
+        ops::rippleOverwriteClips(d, {ops::PlacedClip {kV1, mediaClip(0, 10)}}, 12, 12);
+        QCOMPARE(layout(d, kV1), QStringLiteral("0:12 12:10 22:18"));
+        QCOMPARE(layout(d, kA1), QStringLiteral("0:12 22:18"));
+        KK_VERIFY_INVARIANTS(d);
+    }
+
+    void randomRippleOperationsKeepInvariants_data()
+    {
+        QTest::addColumn<quint32>("seed");
+        for (const quint32 seed : {4321u, 1u, 2u, 3u, 4u, 5u, 6u, 7u})
+            QTest::newRow(qPrintable(QString::number(seed))) << seed;
+    }
+
+    // Every random number is drawn in its own statement: the order in which a compiler evaluates the
+    // arguments of a call differs between processors, and with it the edits that get tried.
     void randomRippleOperationsKeepInvariants()
     {
-        QRandomGenerator rng(4321);
+        QFETCH(quint32, seed);
+        QRandomGenerator rng(seed);
         TimelineData d = timeline();
         auto anyClip = [&]() -> quint64 {
             QVector<quint64> ids;
@@ -341,12 +362,18 @@ private slots:
             const int64_t len = 1 + rng.bounded(40);
             switch (rng.bounded(10)) {
             case 0:
-            case 1:
-                ops::overwriteClip(d, anyTrack(), mediaClip(f, len, rng.bounded(50), 200));
+            case 1: {
+                const TrackRef track = anyTrack();
+                const int source = rng.bounded(50);
+                ops::overwriteClip(d, track, mediaClip(f, len, source, 200));
                 break;
-            case 2:
-                ops::rippleDeleteClips(d, {anyClip(), anyClip()}, ops::RippleScope::AllTracks);
+            }
+            case 2: {
+                const quint64 a = anyClip();
+                const quint64 b = anyClip();
+                ops::rippleDeleteClips(d, {a, b}, ops::RippleScope::AllTracks);
                 break;
+            }
             case 3:
                 ops::extractRange(d, f, f + len, ops::autoSelectTracks());
                 break;
@@ -356,16 +383,20 @@ private slots:
             case 5:
                 ops::deleteGaps(d);
                 break;
-            case 6:
-                ops::swapWithNeighbour(d, anyClip(), rng.bounded(2) ? 1 : -1);
+            case 6: {
+                const quint64 clip = anyClip();
+                ops::swapWithNeighbour(d, clip, rng.bounded(2) ? 1 : -1);
                 break;
+            }
             case 7:
                 ops::shuffleClip(d, anyClip(), f);
                 break;
-            case 8:
-                ops::rippleOverwriteClips(
-                    d, {ops::PlacedClip {anyTrack(), mediaClip(0, len)}}, f, f + rng.bounded(30));
+            case 8: {
+                const TrackRef track = anyTrack();
+                const int range = rng.bounded(30);
+                ops::rippleOverwriteClips(d, {ops::PlacedClip {track, mediaClip(0, len)}}, f, f + range);
                 break;
+            }
             case 9:
                 ops::splitAt(d, f);
                 d.videoTracks[0].locked = rng.bounded(4) == 0;

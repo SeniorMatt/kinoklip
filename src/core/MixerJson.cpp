@@ -201,6 +201,9 @@ QJsonObject trackMixToJson(const TrackMix& mix)
     if (mix.strip != def.strip)
         o[key("strip")] = stripToJson(mix.strip);
     putIf(o, "mono", mix.mono, def.mono);
+    if (mix.surround != def.surround)
+        o[key("surround")] = QJsonObject {{key("x"), mix.surround.x}, {key("y"), mix.surround.y},
+            {key("lfe"), mix.surround.lfe}};
     if (mix.buses != def.buses) {
         QJsonArray buses;
         for (int id : mix.buses)
@@ -227,6 +230,12 @@ TrackMix trackMixFromJson(const QJsonObject& o)
     TrackMix mix;
     mix.strip = stripFromJson(o.value(key("strip")).toObject());
     mix.mono = o.value(key("mono")).toBool(false);
+    if (o.contains(key("surround"))) {
+        const QJsonObject so = o.value(key("surround")).toObject();
+        mix.surround.x = std::clamp(so.value(key("x")).toDouble(0.0), -1.0, 1.0);
+        mix.surround.y = std::clamp(so.value(key("y")).toDouble(1.0), -1.0, 1.0);
+        mix.surround.lfe = std::clamp(so.value(key("lfe")).toDouble(0.0), 0.0, 1.0);
+    }
     if (o.contains(key("buses"))) {
         mix.buses.clear();
         for (const QJsonValue& v : o.value(key("buses")).toArray()) {
@@ -269,6 +278,8 @@ QJsonObject mixerToJson(const MixerData& mixer)
     }
     o[key("buses")] = buses;
     o[key("output")] = mixer.outputBus;
+    if (mixer.format != BusFormat::Stereo)
+        o[key("format")] = QStringLiteral("5.1");
     o[key("nextBusId")] = mixer.nextBusId;
     return o;
 }
@@ -296,6 +307,9 @@ MixerData mixerFromJson(const QJsonObject& o)
     // The main bus first, the others in their stored order.
     std::stable_partition(mixer.buses.begin(), mixer.buses.end(),
         [](const BusData& b) { return b.id == kMainBusId; });
+    mixer.format = o.value(key("format")).toString() == QLatin1String("5.1")
+        ? BusFormat::Surround51
+        : BusFormat::Stereo;
     mixer.outputBus = o.value(key("output")).toInt(kMainBusId);
     if (mixerops::busIndex(mixer, mixer.outputBus) < 0)
         mixer.outputBus = kMainBusId;

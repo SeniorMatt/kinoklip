@@ -235,6 +235,19 @@ bool setTrackMono(TimelineData& data, quint64 trackId, bool mono)
     return true;
 }
 
+bool setTrackSurround(TimelineData& data, quint64 trackId, const SurroundPan& pan)
+{
+    TrackData* t = audioTrack(data, trackId);
+    if (!t)
+        return false;
+    SurroundPan clean {std::clamp(pan.x, -1.0, 1.0), std::clamp(pan.y, -1.0, 1.0),
+        std::clamp(pan.lfe, 0.0, 1.0)};
+    if (t->mix.surround == clean)
+        return false;
+    t->mix.surround = clean;
+    return true;
+}
+
 bool setAutomationMode(TimelineData& data, quint64 trackId, AutomationMode mode)
 {
     TrackData* t = audioTrack(data, trackId);

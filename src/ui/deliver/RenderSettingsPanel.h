@@ -124,6 +124,8 @@ private:
     void setCurrentPreset(const QString& id); ///< the tile row and the drop-down follow
     void setPresetName(const QString& name);
     void updateSizeEstimate();
+    /// The main bus format of the open timeline (stereo when there is none).
+    [[nodiscard]] BusFormat busFormat() const;
     void refresh(); ///< settings() → normalise → setSettings()
     void updateVisibility();
     void updateResultPath();
@@ -200,6 +202,8 @@ private:
     QComboBox* m_sampleRate = nullptr;
     QComboBox* m_bitDepth = nullptr;
     QComboBox* m_channels = nullptr;
+    QLabel* m_surroundNote = nullptr; ///< 5.1 + Normalize: no peak limiter
+    BusFormat m_lastBusFormat = BusFormat::Stereo;
     QComboBox* m_audioBitrate = nullptr;
     QWidget* m_normalizeRow = nullptr;
     QCheckBox* m_normalize = nullptr; ///< Normalize audio to (spec 134)

@@ -14,8 +14,10 @@ namespace kk {
 namespace {
 constexpr int kBarWidth = 6;
 constexpr int kBarGap = 2;
+constexpr int kSurroundBarWidth = 16; ///< wide enough for "LFE" under its bar
 constexpr int kScaleWidth = 22;
 constexpr int kMinHeight = 60;
+constexpr int kLabelHeight = 12; ///< 5.1 channel names under the bars
 constexpr double kScaleMarks[] = {0.0, -6.0, -12.0, -18.0, -24.0, -36.0, -48.0, -60.0};
 } // namespace
 
@@ -26,7 +28,15 @@ LevelMeter::LevelMeter(MeterModel* model, Source source, quint64 id, QWidget* pa
     , m_id(id)
 {
     setAttribute(Qt::WA_OpaquePaintEvent, false);
-    connect(m_model, &MeterModel::changed, this, qOverload<>(&QWidget::update));
+    connect(m_model, &MeterModel::changed, this, [this] {
+        // The output meter grows to six bars (L R C LFE Ls Rs) while the main bus is 5.1.
+        const bool surround = isSurround();
+        if (surround != m_wasSurround) {
+            m_wasSurround = surround;
+            updateGeometry();
+        }
+        update();
+    });
 }
 
 void LevelMeter::setScaleVisible(bool visible)
@@ -43,26 +53,48 @@ void LevelMeter::setSource(Source source, quint64 id)
     update();
 }
 
+bool LevelMeter::isSurround() const
+{
+    return m_source == Source::Output && m_model->isSurround();
+}
+
 QSize LevelMeter::sizeHint() const
 {
-    return {(m_scale ? kScaleWidth : 0) + 2 * kBarWidth + kBarGap + 4, 160};
+    const int bars = isSurround() ? 6 : 2;
+    const int bw = isSurround() ? kSurroundBarWidth : kBarWidth;
+    return {(m_scale ? kScaleWidth : 0) + bars * bw + (bars - 1) * kBarGap + 4,
+        isSurround() ? 160 + kLabelHeight : 160};
 }
 
 QSize LevelMeter::minimumSizeHint() const
 {
-    return {(m_scale ? kScaleWidth : 0) + 2 * kBarWidth + kBarGap + 4, kMinHeight};
+    const int bars = isSurround() ? 6 : 2;
+    const int bw = isSurround() ? kSurroundBarWidth : kBarWidth;
+    return {(m_scale ? kScaleWidth : 0) + bars * bw + (bars - 1) * kBarGap + 4,
+        isSurround() ? kMinHeight + kLabelHeight : kMinHeight};
 }
 
 void LevelMeter::paintEvent(QPaintEvent*)
 {
     const SchemeColors& sc = schemeColors();
     QPainter p(this);
-    const MeterReading r = m_source == Source::Track ? m_model->track(m_id)
-        : m_source == Source::Bus                    ? m_model->bus(int(m_id))
-                                                     : m_model->output();
+    const bool surround = isSurround();
+    MeterReading readings[6];
+    int bars = 2;
+    if (surround) {
+        bars = 6;
+        for (int c = 0; c < 6; ++c)
+            readings[c] = m_model->surroundOutput(c);
+    } else {
+        const MeterReading r = m_source == Source::Track ? m_model->track(m_id)
+            : m_source == Source::Bus                    ? m_model->bus(int(m_id))
+                                                         : m_model->output();
+        readings[0] = r;
+        bars = r.mono ? 1 : 2;
+    }
     const int left = m_scale ? kScaleWidth : 0;
-    const QRect area(left, 2, width() - left, height() - 4);
-    const int bars = r.mono ? 1 : 2;
+    const int labelH = surround ? kLabelHeight : 0;
+    const QRect area(left, 2, width() - left, height() - 4 - labelH);
     const int barWidth = std::max(3, (area.width() - 4 - (bars - 1) * kBarGap) / bars);
     auto yOf = [&](double db) {
         return area.bottom() - int(audioscale::meterPosition(db) * area.height());
@@ -87,7 +119,10 @@ void LevelMeter::paintEvent(QPaintEvent*)
         const QRect bar(
             area.left() + 2 + b * (barWidth + kBarGap), area.top(), barWidth, area.height());
         p.fillRect(bar, trough);
-        const int top = yOf(r.levelDb[b]);
+        // Mono and stereo readings keep both sides in one entry; a 5.1 channel has its own.
+        const MeterReading& r = surround ? readings[b] : readings[0];
+        const int side = surround ? 0 : b;
+        const int top = yOf(r.levelDb[side]);
         if (top < bar.bottom()) {
             // Fill each zone the bar reaches: positive below -18, neutral to -6, negative above.
             auto fill = [&](int from, int to, const QColor& c) {
@@ -99,12 +134,18 @@ void LevelMeter::paintEvent(QPaintEvent*)
             fill(zoneNeutral, zoneNegative, sc.neutral);
             fill(zoneNegative, bar.top(), sc.negative);
         }
-        if (r.holdDb[b] > audioscale::kMeterFloorDb) {
-            const int y = yOf(r.holdDb[b]);
-            const QColor c = r.holdDb[b] >= audioscale::kMeterNegativeDb ? sc.negative
-                : r.holdDb[b] >= audioscale::kMeterNeutralDb             ? sc.neutral
+        if (r.holdDb[side] > audioscale::kMeterFloorDb) {
+            const int y = yOf(r.holdDb[side]);
+            const QColor c = r.holdDb[side] >= audioscale::kMeterNegativeDb ? sc.negative
+                : r.holdDb[side] >= audioscale::kMeterNeutralDb             ? sc.neutral
                                                                          : sc.text;
             p.fillRect(QRect(bar.left(), y, bar.width(), 2), c);
+        }
+        if (surround) {
+            p.setFont(uifonts::font(uifonts::Role::Tiny, font()));
+            p.setPen(sc.textDim);
+            p.drawText(QRect(bar.left() - 4, area.bottom() + 1, bar.width() + 8, kLabelHeight),
+                Qt::AlignCenter, QString::fromLatin1(MeterModel::surroundLabel(b)));
         }
     }
 }
