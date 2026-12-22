@@ -493,7 +493,7 @@ private slots:
         const QJsonObject root = QJsonDocument::fromJson(file.readAll()).object();
         file.close();
         QCOMPARE(
-            root.value(QStringLiteral("formatVersion")).toInt(), serialization::kFormatVersion);
+            root.value(QStringLiteral("formatVersion")).toInt(), serialization::kFormatVersionWithoutGroups);
 
         // A version-5 file (before multicam): nested clips have no angle and show their whole
         // timeline, compound timelines stay compound clips.

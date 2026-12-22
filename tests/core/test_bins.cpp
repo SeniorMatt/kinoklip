@@ -399,7 +399,7 @@ private slots:
         QVERIFY(f.open(QIODevice::ReadOnly));
         const QJsonObject root = QJsonDocument::fromJson(f.readAll()).object();
         QCOMPARE(
-            root.value(QStringLiteral("formatVersion")).toInt(), serialization::kFormatVersion);
+            root.value(QStringLiteral("formatVersion")).toInt(), serialization::kFormatVersionWithoutGroups);
         QVERIFY(serialization::kFormatVersion >= 11); // later branches bump it
         q.newProject();
         QCOMPARE(q.binViewState(bin), BinViewState {});

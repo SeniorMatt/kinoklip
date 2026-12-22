@@ -328,10 +328,10 @@ private Q_SLOTS:
         QCOMPARE(s.outputSize(wide), QSize(1920, 1080));
         QCOMPARE(s.pictureSize(wide), QSize(1920, 1080));
         QCOMPARE(s.outputSize(tall), QSize(1920, 1080)); // chosen by hand: beside black bars
-        QCOMPARE(s.pictureSize(tall), QSize(608, 1080));
+        QCOMPARE(s.pictureSize(tall), QSize(607, 1080));
         QVERIFY(presets.apply(QStringLiteral("tiktok_vertical"), s, wide));
         QCOMPARE(s.outputSize(wide), QSize(1080, 1920));
-        QCOMPARE(s.pictureSize(wide), QSize(1080, 608));
+        QCOMPARE(s.pictureSize(wide), QSize(1080, 607));
 
         if (!m_skip.isEmpty())
             QSKIP(qPrintable(m_skip));

@@ -1,4 +1,4 @@
-457 menu entries in 13 menus; 67 panels
+457 menu entries in 13 menus; 68 panels
 
 # Menu and panel reference
 
@@ -589,6 +589,7 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 | AgX | Tone map the current node with AgX, Blender's view transform. |
 | Blur | Blur, Sharpen and Mist the current node's picture; windows and the qualifier limit it. |
 | Clips | Every clip of the timeline as a thumbnail; click one to grade it. |
+| Color Match | Correct the picture from a ColorChecker chart in it: put the grid on the chart, choose the gammas and press Match. |
 | Color Warper | Drag pins on the Hue - Sat and Chroma - Luma grids to move colours smoothly. |
 | Curves | Curve adjustments of the current node. |
 | Effects | Video effects and OpenFX plugins for the current node; its windows and qualifier limit them. Double-click one or drag it onto a node. |

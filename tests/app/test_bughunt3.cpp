@@ -248,7 +248,7 @@ private slots:
         QJsonObject root = QJsonDocument::fromJson(file.readAll()).object();
         file.close();
         QCOMPARE(
-            root.value(QStringLiteral("formatVersion")).toInt(), serialization::kFormatVersion);
+            root.value(QStringLiteral("formatVersion")).toInt(), serialization::kFormatVersionWithoutGroups);
         root[QStringLiteral("formatVersion")] = 16;
         QJsonObject info = root.value(QStringLiteral("project")).toObject();
         QVERIFY(info.contains(QStringLiteral("timelineStart")));

@@ -566,7 +566,7 @@ private slots:
         QVERIFY(f.open(QIODevice::ReadOnly));
         const QJsonObject root = QJsonDocument::fromJson(f.readAll()).object();
         f.close();
-        QCOMPARE(root.value(QLatin1String("formatVersion")).toInt(), serialization::kFormatVersion);
+        QCOMPARE(root.value(QLatin1String("formatVersion")).toInt(), serialization::kFormatVersionWithoutGroups);
         Project again;
         QVERIFY2(again.load(path, &error), qPrintable(error));
         QCOMPARE(*again.clipComposition(again.activeTimelineUid(), id), richComposition());
