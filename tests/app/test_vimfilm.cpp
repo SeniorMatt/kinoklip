@@ -76,7 +76,7 @@ private:
     QString layout(int video) const
     {
         QStringList parts;
-        if (video < data().videoTracks.size()) {
+        if (video < int(data().videoTracks.size())) {
             for (const ClipData& c : data().videoTracks[video].clips)
                 parts << QStringLiteral("%1:%2@%3").arg(c.start).arg(c.duration).arg(
                     c.sourceInUs / 1000);
@@ -209,7 +209,7 @@ private slots:
         type(QStringLiteral("dd"));
         type(QStringLiteral("k"));
         type(QStringLiteral("P"));
-        check(data().videoTracks.size() >= 2 && !data().videoTracks[1].clips.isEmpty(),
+        check(data().videoTracks.size() >= 2 && !data().videoTracks[1].clips.empty(),
             "move a clip to another track");
 
         type(QStringLiteral("j^w"));
