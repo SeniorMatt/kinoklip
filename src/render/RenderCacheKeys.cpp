@@ -6,6 +6,7 @@
 #include "core/CompOps.h"
 #include "core/MediaItem.h"
 #include "core/NodeRegistry.h"
+#include "core/ParamKeys.h"
 #include "core/Retime.h"
 #include "core/Serialization.h"
 #include "magicmask/MagicMaskStore.h"
@@ -127,6 +128,17 @@ void addInputLut(QCryptographicHash& h, const ClipAttributes& attributes)
         + QByteArray::number(info.lastModified().toMSecsSinceEpoch()));
 }
 
+/// True if every frame of @p clip looks the same whatever the clip's length is.
+bool lengthDoesNotMatter(const ClipData& clip)
+{
+    return (clip.kind == ClipKind::Media || clip.kind == ClipKind::Solid) && !clip.transitionOut
+        && clip.fadeOutFrames == 0 && !clip.composition && !retime::isRetimed(clip)
+        && !stabilize::isActive(clip.stabilization) && clip.masks.isEmpty()
+        && !clip.transform.staticValue(keys::DynamicZoom).toBool()
+        && std::none_of(clip.effects.begin(), clip.effects.end(),
+            [](const EffectInstance& e) { return e.enabled; });
+}
+
 /// Hash of the picture-relevant part of one clip (cached per clip within one computation).
 class ClipHasher
 {
@@ -136,8 +148,12 @@ public:
         , m_mediaKeys(mediaKeys)
     { }
 
-    /// Picture-relevant hash of @p clip (20 bytes).
-    const QByteArray& hash(const ClipData& clip) { return entry(clip).hash; }
+    /// Picture-relevant hash of @p clip (20 bytes). @p lengthFree: see CacheKeyOptions.
+    const QByteArray& hash(const ClipData& clip, bool lengthFree = false)
+    {
+        m_lengthFree = lengthFree; // fixed per clip within one computation
+        return entry(clip).hash;
+    }
     /// Reasons that do not depend on the chunk range (effects, masks, nested, retime, user).
     unsigned staticReasons(const ClipData& clip) { return entry(clip).reasons; }
 
@@ -159,6 +175,8 @@ private:
         e.reasons = staticClipReasons(clip, json);
         for (const char* key : kIgnoredClipKeys)
             json.remove(QLatin1String(key));
+        if (m_lengthFree && lengthDoesNotMatter(clip))
+            json.remove(QLatin1String("duration"));
         if (clip.composition) {
             // Only what changes the picture: node names, positions, notes and the node
             // editor's view do not invalidate the cache. MediaIns reading other media pool
@@ -228,6 +246,7 @@ private:
     const TimelineData& m_root;
     const MediaKeyMap& m_mediaKeys;
     std::unordered_map<const ClipData*, Entry> m_clips;
+    bool m_lengthFree = false;
 };
 
 bool wantedIn(const CacheKeyOptions& o, unsigned reasons)
@@ -346,7 +365,7 @@ std::vector<CacheChunk> renderCacheChunks(
                 [](const ClipData& c, int64_t f) { return c.end() <= f; });
             bool pictures = false;
             for (; it != track.clips.end() && it->start - m < end; ++it) {
-                h.addData(hasher.hash(*it));
+                h.addData(hasher.hash(*it, options.lengthFreeClips && m == 0));
                 if (!track.enabled || !it->enabled)
                     continue;
                 // A transition reaches into the chunk even when its clip starts after it

@@ -56,6 +56,13 @@ public:
         Status status = Status::Queued;
         ExportProgress progress;
         ExportResult result; ///< valid once finished
+        bool resumable = true; ///< false: an "individual clips" job
+        bool paused = false; ///< pause() was called
+        /// Video kept of a stopped render (spec 338): folder, owner token, frames.
+        QString partsFolder;
+        QString partsToken;
+        int64_t framesKept = 0;
+        int64_t keepBefore = -1; ///< rewind(): the frame to go back to
     };
 
     explicit RenderQueue(QObject* parent = nullptr);
@@ -69,6 +76,25 @@ public:
     /// Uses @p compositor (owned by the caller, must outlive the queue) instead of creating
     /// one; lets background queues (proxies, render cache) share a single render thread.
     void setCompositor(Compositor* compositor) { m_external = compositor; }
+    /// Renders of this queue can be paused, taken back and continued (spec 338; the Deliver
+    /// page's queue). Off by default: a cancelled render leaves nothing behind.
+    void setResumable(bool resumable) { m_resumable = resumable; }
+    /// Job @p id is not resumable ("individual clips").
+    void setJobNotResumable(quint64 id);
+    /// Pauses the rendering job @p id (no more frames are rendered until resume()).
+    void pause(quint64 id);
+    void resume(quint64 id);
+    /// True if a stopped or failed job @p id has video to go on from.
+    [[nodiscard]] static bool canContinue(const Job& job);
+    /// True if job @p id can be taken back: paused or stopped, with kept video.
+    [[nodiscard]] static bool canRewind(const Job& job);
+    /// Goes on with a paused job, or renders a stopped one again from what was kept.
+    void continueJob(quint64 id);
+    /// Takes a paused or stopped job back to range-relative frame @p frame, gives it a new
+    /// timeline snapshot and continues. @return empty, or why it cannot (the job is unchanged).
+    QString rewind(quint64 id, int64_t frame, std::shared_ptr<const TimelineData> timeline,
+        std::shared_ptr<const MediaPathMap> media,
+        std::shared_ptr<const ProxyMap> proxies = nullptr);
     /// Background queue (proxies, render cache): jobs run at a lower nice value, so playback
     /// and the editor keep their cores while a job runs; an idle machine renders at full speed.
     void setBackground(bool background) { m_background = background; }
@@ -118,6 +144,8 @@ Q_SIGNALS:
 private:
     Job* findJob(quint64 id);
     void startNext();
+    void startJob(Job& job);
+    static void discardParts(const Job& job);
     void onProgress(quint64 id, const ExportProgress& progress);
     void onFinished(quint64 id, const ExportResult& result);
 
@@ -131,6 +159,8 @@ private:
     std::unique_ptr<Compositor> m_compositor;
     Compositor* m_external = nullptr; ///< setCompositor()
     bool m_background = false; ///< setBackground()
+    bool m_resumable = false; ///< setResumable()
+    quint64 m_rewinding = 0; ///< the running job restarts as soon as it stops
 };
 
 } // namespace kk

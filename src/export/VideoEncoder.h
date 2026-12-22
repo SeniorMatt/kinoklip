@@ -35,6 +35,9 @@ struct VideoEncoderConfig
     bool globalHeader = false; ///< the muxer wants extradata (AVFMT_GLOBALHEADER)
     AVBufferRef* hwDevice = nullptr; ///< VAAPI device context (referenced, not taken over)
     bool lowPower = false; ///< VAAPI: request the low-power (VDEnc) entry point
+    /// Every GOP stands alone and is at most 5 s long, so the stream can be cut at key frames
+    /// (resumable renders, spec 338).
+    bool closedGop = false;
 };
 
 /// One open video encoder.

@@ -15091,6 +15091,22 @@ Danke fürs Zuschauen</translation>
         <source>Viewer</source>
         <translation>Viewer</translation>
     </message>
+    <message>
+        <source>Go Back</source>
+        <translation>Zurückgehen</translation>
+    </message>
+    <message>
+        <source>Open the timeline this job was made from first.</source>
+        <translation>Öffnen Sie zuerst die Timeline, aus der dieser Auftrag erstellt wurde.</translation>
+    </message>
+    <message>
+        <source>Render again from timecode:</source>
+        <translation>Erneut rendern ab Timecode:</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; is not a timecode.</source>
+        <translation>„%1“ ist kein Timecode.</translation>
+    </message>
 </context>
 <context>
     <name>kk::DopeSheetView</name>
@@ -21211,6 +21227,26 @@ Standardübergang dieses Projekts</translation>
     <message>
         <source>Normalize audio: reaching %1 LUFS needs heavy limiting (up to %2 dB off the peaks).</source>
         <translation>Audio normalisieren: Für %1 LUFS ist starkes Limiting nötig (bis zu %2 dB weniger an den Spitzen).</translation>
+    </message>
+    <message>
+        <source>The encoder does not continue the kept video exactly. Rendered from the start.</source>
+        <translation>Der Encoder setzt das behaltene Video nicht exakt fort. Von Anfang an gerendert.</translation>
+    </message>
+    <message>
+        <source>The encoder of the kept video is not available. Rendered from the start.</source>
+        <translation>Der Encoder des behaltenen Videos ist nicht verfügbar. Von Anfang an gerendert.</translation>
+    </message>
+    <message>
+        <source>The frame rate changed. Render the job from the start.</source>
+        <translation>Die Bildrate wurde geändert. Rendern Sie den Auftrag von Anfang an.</translation>
+    </message>
+    <message>
+        <source>The picture size changed. Render the job from the start.</source>
+        <translation>Die Bildgröße wurde geändert. Rendern Sie den Auftrag von Anfang an.</translation>
+    </message>
+    <message>
+        <source>The start of the render range changed. Render the job from the start.</source>
+        <translation>Der Anfang des Renderbereichs wurde geändert. Rendern Sie den Auftrag von Anfang an.</translation>
     </message>
 </context>
 <context>
@@ -34727,6 +34763,42 @@ Die Timelines, die die Projekteinstellungen verwenden, werden umgerechnet: Clips
         <source>Remove from Queue</source>
         <translation>Aus Warteschlange entfernen</translation>
     </message>
+    <message>
+        <source>Pause</source>
+        <translation>Anhalten</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Fortsetzen</translation>
+    </message>
+    <message>
+        <source>Go Back…</source>
+        <translation>Zurückgehen…</translation>
+    </message>
+    <message>
+        <source>Go Back</source>
+        <translation>Zurückgehen</translation>
+    </message>
+    <message>
+        <source>Continue with the new sound</source>
+        <translation>Mit dem neuen Ton fortsetzen</translation>
+    </message>
+    <message>
+        <source>Continue from the first change (%1)</source>
+        <translation>Ab der ersten Änderung fortsetzen (%1)</translation>
+    </message>
+    <message>
+        <source>To the First Change (%1)</source>
+        <translation>Zur ersten Änderung (%1)</translation>
+    </message>
+    <message>
+        <source>To the Playhead</source>
+        <translation>Zum Abspielkopf</translation>
+    </message>
+    <message>
+        <source>To a Timecode…</source>
+        <translation>Zu einem Timecode…</translation>
+    </message>
 </context>
 <context>
     <name>kk::RenderPresetRow</name>
@@ -34780,6 +34852,18 @@ Die Timelines, die die Projekteinstellungen verwenden, werden umgerechnet: Clips
     <message>
         <source> · heavy limiting</source>
         <translation> · starkes Limiting</translation>
+    </message>
+    <message>
+        <source>Paused at %1% (%2 rendered)</source>
+        <translation>Angehalten bei %1% (%2 gerendert)</translation>
+    </message>
+    <message>
+        <source>Stopped (%1 kept)</source>
+        <translation>Gestoppt (%1 behalten)</translation>
+    </message>
+    <message>
+        <source>This job cannot be taken back.</source>
+        <translation>Dieser Auftrag kann nicht zurückgesetzt werden.</translation>
     </message>
 </context>
 <context>

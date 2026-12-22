@@ -5,6 +5,8 @@
 
 #include "export/ExportJob.h"
 #include "render/RenderTypes.h"
+#include "export/RenderQueue.h"
+#include "ui/deliver/RenderQueuePanel.h"
 #include "ui/common/Page.h"
 
 #include <QHash>
@@ -119,6 +121,14 @@ private:
     quint64 addIndividualClipsToQueue(bool confirmOverwrite);
     std::optional<PreparedJob> prepareJob(const QString& title, bool confirmOverwrite);
     void leaveEditMode(bool restoreSettings);
+    /// Proxy / optimized media of the project for a job; null when neither is wanted.
+    std::shared_ptr<const ProxyMap> jobProxies(bool useProxies, bool useOptimized) const;
+    /// Paused and stopped renders (spec 338): what changed since each job was queued.
+    void updateChanges();
+    /// "Go Back…": takes job @p id back and continues it with the timeline as it is now.
+    void goBack(quint64 id, RenderQueuePanel::GoBack where);
+    /// Range-relative first changed picture of job @p job (-1: none) with @p now.
+    int64_t firstChangedFrame(const RenderQueue::Job& job, const TimelineData& now);
 
     AppContext& m_ctx;
     std::unique_ptr<ExportPresets> m_presets;
@@ -144,6 +154,11 @@ private:
     /// Timeline format the Render Settings labels show ("Match timeline (W x H)", "N fps").
     QString m_shownFormat;
     QTimer m_previewPoll;
+    QTimer m_changeDebounce; ///< updateChanges() after edits
+    /// Picture keys of the timeline each waiting job was queued from.
+    QHash<quint64, std::pair<std::shared_ptr<const TimelineData>, std::vector<QByteArray>>>
+        m_jobKeys;
+    QHash<quint64, bool> m_jobWaiting; ///< paused or stopped with kept video
     bool m_hwTesting = false;
     quint64 m_editingJob = 0; ///< editJob(): the job whose settings are shown
     ExportSettings m_settingsBeforeEdit; ///< restored by cancelEdit()

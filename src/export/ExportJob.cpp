@@ -10,21 +10,29 @@
 #include "export/ExportEstimate.h"
 #include "export/ExportLog.h"
 #include "export/MediaWriter.h"
+#include "export/RenderParts.h"
 #include "export/SubtitleExport.h"
 #include "export/VideoEncoder.h"
 #include "render/AudioMixer.h"
 #include "render/AudioNormalize.h"
 #include "render/Compositor.h"
+#include "render/RenderCacheKeys.h"
+#include "core/MediaLinks.h"
+#include "core/Serialization.h"
 #include "render/TruePeakLimiter.h"
 
 #include <QCoreApplication>
+#include <QCryptographicHash>
 #include <QDebug>
 #include <QDir>
 #include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
+#include <QJsonDocument>
 #include <QPainter>
+#include <QUuid>
 
+#include <cmath>
 #include <deque>
 #include <future>
 #include <vector>
@@ -77,6 +85,9 @@ constexpr int64_t kPrepareChunk = 40;
 constexpr double kPrepareFrameMs = 30.0;
 /// Speed is measured over this window.
 constexpr double kSpeedWindowSeconds = 1.0;
+/// Resumable renders: shortest chunk, and the space beside twice the video that must be free.
+constexpr double kChunkSeconds = 2.0;
+constexpr int64_t kSpaceMargin = 256LL << 20;
 
 /// Sliding-window speed meter (allocation-free: fixed ring of timestamps).
 class SpeedMeter
@@ -163,7 +174,137 @@ QImage withBars(const QImage& picture, QSize size)
     return out;
 }
 
+/// Generous guess of the video stream's size in bytes (the disk check of resumable renders).
+int64_t videoBytes(const ExportSettings& s, QSize size, double fps, int64_t frames)
+{
+    const double seconds = double(frames) / std::max(1.0, fps);
+    if (s.video.rateControl == RateControl::Bitrate)
+        return int64_t(double(s.video.bitrateKbps) * 1000.0 / 8.0 * seconds * 1.2);
+    const double bitsPerPixel = 0.25 * std::pow(2.0, (23 - s.video.quality) / 6.0);
+    return int64_t(double(size.width()) * size.height() * fps * seconds * bitsPerPixel / 8.0);
+}
+
 } // namespace
+
+bool ExportJob::canResume(const ExportSettings& s)
+{
+    return s.kind() == OutputKind::Movie && s.hasVideo() && !s.individualClips
+        && (s.video.codec == QLatin1String("h264") || s.video.codec == QLatin1String("hevc"));
+}
+
+std::vector<QByteArray> ExportJob::frameKeys(const ExportSettings& s, const TimelineData& tl,
+    const MediaPathMap& media, const ProxyMap* proxies)
+{
+    // What the renderer reads: the file (or its proxy), identified by size and time.
+    MediaKeyMap mediaKeys;
+    for (auto it = media.begin(); it != media.end(); ++it) {
+        QString path = it.value();
+        if (proxies && proxies->contains(it.key()))
+            path = proxies->value(it.key()).path;
+        const SourceFingerprint f = SourceFingerprint::of(path);
+        mediaKeys.insert(it.key(),
+            path.toUtf8() + ':' + QByteArray::number(f.size) + ':' + QByteArray::number(f.mtimeMs));
+    }
+    CacheKeyOptions options;
+    options.format = QStringLiteral("export");
+    options.chunkFrames = 1;
+    options.lengthFreeClips = true;
+    const std::vector<CacheChunk> chunks = renderCacheChunks(tl, mediaKeys, options);
+
+    // Burnt-in captions are part of the picture but not of the render cache's keys.
+    std::vector<std::pair<const ClipData*, QByteArray>> captions;
+    if (s.burnsInSubtitles()) {
+        for (const TrackData& track : tl.subtitleTracks) {
+            if (!track.enabled)
+                continue;
+            const QByteArray style
+                = QJsonDocument(serialization::paramSetToJson(track.subtitleStyle))
+                      .toJson(QJsonDocument::Compact);
+            for (const ClipData& clip : track.clips) {
+                captions.emplace_back(&clip,
+                    style
+                        + QJsonDocument(serialization::clipToJson(clip))
+                              .toJson(QJsonDocument::Compact));
+            }
+        }
+    }
+
+    const auto [first, end] = s.frameRange(tl);
+    std::vector<QByteArray> keys;
+    keys.reserve(size_t(std::max<int64_t>(0, end - first)));
+    for (int64_t f = first; f < end; ++f) {
+        QByteArray key = f >= 0 && f < int64_t(chunks.size()) ? chunks[size_t(f)].key
+                                                             : QByteArray(40, '0');
+        QByteArray extra;
+        for (const auto& [clip, bytes] : captions) {
+            if (f >= clip->start && f < clip->end())
+                extra += bytes;
+        }
+        if (!extra.isEmpty())
+            key = QCryptographicHash::hash(key + extra, QCryptographicHash::Sha1).toHex();
+        keys.push_back(key);
+    }
+    return keys;
+}
+
+int64_t ExportJob::firstChange(
+    const std::vector<QByteArray>& before, const std::vector<QByteArray>& after)
+{
+    const size_t common = std::min(before.size(), after.size());
+    for (size_t i = 0; i < common; ++i) {
+        if (before[i] != after[i])
+            return int64_t(i);
+    }
+    return before.size() == after.size() ? -1 : int64_t(common);
+}
+
+QString ExportJob::resumeBlocker(
+    const ExportSettings& s, const TimelineData& before, const TimelineData& after)
+{
+    if (s.outputSize(before) != s.outputSize(after) || s.pictureSize(before) != s.pictureSize(after))
+        return tr("The picture size changed. Render the job from the start.");
+    if (before.fps.num != after.fps.num || before.fps.den != after.fps.den)
+        return tr("The frame rate changed. Render the job from the start.");
+    if (s.frameRange(before).first != s.frameRange(after).first)
+        return tr("The start of the render range changed. Render the job from the start.");
+    return {};
+}
+
+void ExportJob::setPaused(bool paused)
+{
+    {
+        const std::lock_guard lock(m_pauseMutex);
+        m_paused.store(paused);
+    }
+    m_pauseChanged.notify_all();
+}
+
+void ExportJob::cancel()
+{
+    {
+        const std::lock_guard lock(m_pauseMutex);
+        m_cancel.store(true, std::memory_order_relaxed);
+    }
+    m_pauseChanged.notify_all();
+}
+
+void ExportJob::waitWhilePaused(ExportProgress& state, const ProgressCallback& progress)
+{
+    if (!m_paused.load())
+        return;
+    state.paused = true;
+    state.fps = 0;
+    state.etaSeconds = -1;
+    if (progress)
+        progress(state);
+    {
+        std::unique_lock lock(m_pauseMutex);
+        m_pauseChanged.wait(lock, [this] { return !m_paused.load() || isCancelled(); });
+    }
+    state.paused = false;
+    if (progress && !isCancelled())
+        progress(state);
+}
 
 ExportJob::ExportJob(ExportSettings settings, std::shared_ptr<const TimelineData> timeline,
     std::shared_ptr<const MediaPathMap> media)
@@ -198,7 +339,20 @@ ExportResult ExportJob::run(const ProgressCallback& progress)
     QElapsedTimer timer;
     timer.start();
     memguard::markRenderStart(m_settings.outputPath);
-    result = m_settings.kind() == OutputKind::Still ? runStill() : runStreams(progress);
+    m_requested = m_settings.toJson();
+    m_noParts = false;
+    m_restartNote.clear();
+    // Runs the render; once more when the kept video cannot be continued.
+    const auto streams = [&] {
+        m_partsBroken = false;
+        ExportResult r = runStreams(progress);
+        while (m_partsBroken && !isCancelled()) {
+            m_partsBroken = false;
+            r = runStreams(progress);
+        }
+        return r;
+    };
+    result = m_settings.kind() == OutputKind::Still ? runStill() : streams();
     // A hardware encoder that opened but then failed (a driver fault, out of surfaces): once more
     // with the software encoder, so the render does not simply fail.
     if (!result.ok && !result.cancelled && result.videoEncodeFailed
@@ -208,9 +362,10 @@ ExportResult ExportJob::run(const ProgressCallback& progress)
         qCWarning(lcExport).noquote() << "hardware encoder" << failedEncoder << "failed:" << why
                                       << "- rendering again with the software encoder";
         EncoderCatalog::markFailed(failedEncoder, why);
+        RenderParts::discard(result.partsFolder, result.partsToken); // the new encoder starts over
         const EncoderBackend wanted = m_settings.video.encoder;
         m_settings.video.encoder = EncoderBackend::Software;
-        result = runStreams(progress);
+        result = streams();
         m_settings.video.encoder = wanted;
         if (result.ok) {
             result.fallbackNote
@@ -344,20 +499,85 @@ ExportResult ExportJob::runStreams(const ProgressCallback& progress)
         return result;
     }
 
+    // ---- Resumable render (spec 338): the video goes into chunks next to the output ----
+    RenderParts parts;
+    PartsManifest stored;
+    PartsManifest manifest;
+    bool chunked = m_resumable && !m_noParts && canResume(s);
+    if (chunked) {
+        const int64_t need = 2 * videoBytes(s, size, tl.fps.toDouble(), total) + kSpaceMargin;
+        const int64_t free = m_freeSpace ? m_freeSpace(result.outputPath)
+                                         : RenderParts::freeBytes(result.outputPath);
+        if (free >= 0 && free < need) {
+            qCInfo(lcExport) << "not enough space to keep the video in chunks:" << free << need;
+            chunked = false;
+        } else {
+            chunked = parts.open(result.outputPath);
+        }
+    }
+    if (chunked) {
+        manifest.token = QUuid::createUuid().toString(QUuid::WithoutBraces);
+        manifest.settings = m_requested;
+        manifest.width = size.width();
+        manifest.height = size.height();
+        manifest.pictureWidth = s.pictureSize(tl).width();
+        manifest.pictureHeight = s.pictureSize(tl).height();
+        manifest.tbNum = int(tl.fps.den);
+        manifest.tbDen = int(tl.fps.num);
+        manifest.first = first;
+        manifest.proxies = m_proxies && !m_proxies->isEmpty();
+        manifest.keys = frameKeys(s, tl, m_media ? *m_media : MediaPathMap {}, m_proxies.get());
+        stored = parts.manifest();
+        if (stored.token.isEmpty() || stored.settings != manifest.settings
+            || stored.width != manifest.width || stored.height != manifest.height
+            || stored.pictureWidth != manifest.pictureWidth
+            || stored.pictureHeight != manifest.pictureHeight || stored.tbNum != manifest.tbNum
+            || stored.tbDen != manifest.tbDen || stored.first != manifest.first
+            || stored.proxies != manifest.proxies) {
+            stored = {};
+            parts.truncate(0);
+        } else {
+            int64_t keep = m_keepBefore;
+            if (keep < 0) {
+                const int64_t changed = firstChange(stored.keys, manifest.keys);
+                keep = changed < 0 ? total : changed;
+            }
+            parts.truncate(std::min(keep, total));
+            if (parts.chunks().empty())
+                stored = {};
+        }
+    }
+
     // ---- Video encoder: first candidate that opens at the real size ----
     VideoEncoder video;
     if (s.hasVideo()) {
         // Rec.2020 / PQ / HLG are 10-bit: software encoders only for now (hardware encoders
         // write 8-bit NV12; 10-bit P010 is a later slice of the 1.13 HDR export).
-        const QList<EncoderChoice> choices = EncoderCatalog::candidates(
+        QList<EncoderChoice> choices = EncoderCatalog::candidates(
             s.video.codec, s.video.wideGamut() ? EncoderBackend::Software : s.video.encoder);
         if (choices.isEmpty()) {
             result.error = tr("No encoder for %1 is available.").arg(s.video.codec);
             return result;
         }
+        // The kept video goes on with the encoder that made it.
+        if (!stored.token.isEmpty()) {
+            QList<EncoderChoice> same;
+            for (const EncoderChoice& choice : std::as_const(choices)) {
+                if (choice.encoderName == stored.encoder)
+                    same << choice;
+            }
+            if (same.isEmpty()) {
+                m_restartNote = tr("The encoder of the kept video is not available. Rendered "
+                                   "from the start.");
+                stored = {};
+                parts.truncate(0);
+            } else {
+                choices = same;
+            }
+        }
         bool opened = false;
         QStringList failures;
-        for (const EncoderChoice& choice : choices) {
+        for (const EncoderChoice& choice : std::as_const(choices)) {
             VideoEncoderConfig config;
             config.encoderName = choice.encoderName;
             config.backend = choice.backend;
@@ -366,6 +586,7 @@ ExportResult ExportJob::runStreams(const ProgressCallback& progress)
             config.fps = tl.fps;
             config.alpha = s.keepsAlpha();
             config.globalHeader = writer.needsGlobalHeader();
+            config.closedGop = chunked;
             BufferRefPtr device;
             if (choice.backend == EncoderBackend::Vaapi) {
                 device.reset(EncoderCatalog::vaapiDevice(choice.encoderName, &config.lowPower));
@@ -382,11 +603,44 @@ ExportResult ExportJob::runStreams(const ProgressCallback& progress)
             failures << error;
         }
         if (!opened) {
+            if (!stored.token.isEmpty()) {
+                m_restartNote = tr("The encoder of the kept video is not available. Rendered "
+                                   "from the start.");
+                parts.truncate(0);
+                m_partsBroken = true;
+            }
             result.error
                 = tr("Cannot start the video encoder: %1").arg(failures.join(QStringLiteral("; ")));
             return result;
         }
     }
+    int64_t startFrame = 0; // frames taken from the chunks of an earlier run
+    QByteArray extradata;
+    if (chunked) {
+        const AVCodecContext* ctx = video.context();
+        extradata = QByteArray(
+            reinterpret_cast<const char*>(ctx->extradata), ctx->extradata_size);
+        if (!stored.token.isEmpty() && stored.extradata != extradata) {
+            // Joining two different streams would give a broken file.
+            m_restartNote = tr("The encoder does not continue the kept video exactly. Rendered "
+                               "from the start.");
+            parts.truncate(0);
+        }
+        manifest.encoder = result.videoEncoder;
+        manifest.extradata = extradata;
+        if (!parts.writeManifest(manifest)) {
+            parts.discard();
+            m_noParts = m_partsBroken = true;
+            return result;
+        }
+        parts.beginWriting(std::llround(tl.fps.toDouble() * kChunkSeconds),
+            video.context()->time_base, extradata);
+        startFrame = parts.framesStored();
+        result.framesReused = startFrame;
+        result.partsFolder = parts.folder();
+        result.partsToken = manifest.token;
+    }
+    result.resumeNote = m_restartNote;
     const int videoStream = s.hasVideo() ? writer.addStream(video.context(), &error) : -1;
     // The record timecode of the first rendered frame (a "tmcd" track in QuickTime, a tag in
     // Matroska and others), so the file starts at the timeline's timecode as in Resolve. Not in
@@ -446,37 +700,48 @@ ExportResult ExportJob::runStreams(const ProgressCallback& progress)
             subtitleEncoders.push_back(std::move(encoder));
         }
     }
-    if (!writer.writeHeader(container->faststart && !isMasteringCodec(s.video.codec), 0, &error)) {
+    bool outputStarted = false;
+    // Opens the output and queues the captions. A resumable render does it at the end, so an
+    // earlier file of the same name stays until the video is complete.
+    auto startOutput = [&]() -> bool {
+        outputStarted = true;
+        if (!writer.writeHeader(container->faststart && !isMasteringCodec(s.video.codec), 0, &error))
+            return false;
+        // Captions are tiny: all of them are queued right away; the interleaving writer holds
+        // them until the picture and sound reach their time.
+        for (size_t i = 0; i < subtitleEncoders.size(); ++i) {
+            const int stream = subtitleStreams[i];
+            const AVRational tb = subtitleEncoders[i]->context()->time_base;
+            for (const SubtitleCue& cue : captionTracks[int(i)].cues) {
+                const bool ok = subtitleEncoders[i]->encode(
+                    cue, [&](AVPacket* p) { return writer.write(p, stream, tb, &error); }, &error);
+                if (!ok) {
+                    error = tr("Subtitle encoding failed: %1").arg(error);
+                    return false;
+                }
+            }
+        }
+        return true;
+    };
+    if (!chunked && !startOutput()) {
         result.error = error;
         writer.abort();
         QFile::remove(result.outputPath);
         return result;
     }
-    // Captions are tiny: all of them are queued right away; the interleaving writer holds
-    // them until the picture and sound reach their time.
-    for (size_t i = 0; i < subtitleEncoders.size(); ++i) {
-        const int stream = subtitleStreams[i];
-        const AVRational tb = subtitleEncoders[i]->context()->time_base;
-        for (const SubtitleCue& cue : captionTracks[int(i)].cues) {
-            const bool ok = subtitleEncoders[i]->encode(
-                cue, [&](AVPacket* p) { return writer.write(p, stream, tb, &error); }, &error);
-            if (!ok) {
-                result.error = tr("Subtitle encoding failed: %1").arg(error);
-                writer.abort();
-                QFile::remove(result.outputPath);
-                return result;
-            }
-        }
-    }
 
-    // From here on every failure path must delete what was written.
+    // From here on every failure path must delete what was written. Kept chunks stay.
     auto failWith = [&](const QString& message, bool cancelled) {
         writer.abort();
-        removeFiles(
-            sequence ? sequenceFiles(result.outputPath, total) : QStringList {result.outputPath});
+        if (outputStarted) {
+            removeFiles(sequence ? sequenceFiles(result.outputPath, total)
+                                 : QStringList {result.outputPath});
+        }
         result.ok = false;
         result.cancelled = cancelled;
         result.error = cancelled ? tr("Cancelled.") : message;
+        if (chunked)
+            result.framesKept = parts.framesStored();
         return result;
     };
 
@@ -487,7 +752,8 @@ ExportResult ExportJob::runStreams(const ProgressCallback& progress)
     const PacketSink videoSink = [&](AVPacket* p) {
         QElapsedTimer wt;
         wt.start();
-        const bool ok = writer.write(p, videoStream, videoTb, &writeError);
+        const bool ok = chunked ? parts.add(p, &writeError)
+                                : writer.write(p, videoStream, videoTb, &writeError);
         writeMs += double(wt.nsecsElapsed()) / 1e6;
         return ok;
     };
@@ -538,15 +804,48 @@ ExportResult ExportJob::runStreams(const ProgressCallback& progress)
     meter.start();
     // Time left: weighs the frames still to render by what is on them (keys, effects, layers)
     // and follows the recent speed, see export/ExportEstimate.h.
-    exportestimate::Estimator estimator(
-        s.hasVideo() ? exportestimate::frameCosts(tl, first, total)
-                     : std::vector<double>(size_t(total), 1.0));
+    exportestimate::Estimator estimator(s.hasVideo()
+            ? exportestimate::frameCosts(tl, first + startFrame, total - startFrame)
+            : std::vector<double>(size_t(total), 1.0));
     ExportProgress state;
     state.totalFrames = total;
+    state.framesDone = startFrame;
+    state.resumable = chunked;
+    state.note = m_restartNote;
+    if (chunked && progress)
+        progress(state);
     std::deque<std::future<RenderedFramePtr>> inFlight;
-    int64_t requested = 0;
-    int64_t preparedEnd = 0; ///< frames (range-relative) the decoder look-ahead has covered
-    int64_t done = 0;
+    int64_t requested = startFrame;
+    int64_t preparedEnd = startFrame; ///< frames (range-relative) the look-ahead has covered
+    int64_t done = startFrame;
+    // A stopped resumable render keeps what the encoder still holds, so it goes on from there.
+    auto stop = [&] {
+        if (chunked && !parts.joinBroken()) {
+            if (done > startFrame && !(video.flush(videoSink, &error) && parts.finishWriting(&error)))
+                qCWarning(lcExport).noquote() << "could not keep the last frames:" << error;
+        }
+        return failWith({}, true);
+    };
+    auto videoFailed = [&] {
+        if (chunked && parts.joinBroken()) {
+            // The encoder's stream cannot be cut or joined: render again, from the start if this
+            // run continued an earlier one, else without chunks.
+            qCWarning(lcExport).noquote() << writeError;
+            if (startFrame > 0) {
+                m_restartNote = tr("The encoder does not continue the kept video exactly. "
+                                   "Rendered from the start.");
+            } else {
+                m_noParts = true;
+            }
+            parts.discard();
+            chunked = false;
+            m_partsBroken = true;
+            return failWith(writeError, false);
+        }
+        result.videoEncodeFailed = true;
+        return failWith(
+            writeError.isEmpty() ? tr("Video encoding failed: %1").arg(error) : writeError, false);
+    };
     QImage converted; // reused when the compositor delivers another format
     // The GPU converts the picture to the encoder's YUV format before the readback: no RGBA
     // readback and no colour conversion on the CPU (KINOKLIP_EXPORT_GPU_YUV=0 turns it off).
@@ -559,8 +858,9 @@ ExportResult ExportJob::runStreams(const ProgressCallback& progress)
     double audioMs = 0, waitMs = 0, sumRender = 0, sumDecode = 0, sumUpload = 0, sumComposite = 0,
            sumOutput = 0;
     while (done < total) {
+        waitWhilePaused(state, progress);
         if (isCancelled()) {
-            return failWith({}, true);
+            return stop();
         }
         // Pause while the machine is nearly out of memory instead of being killed by the kernel.
         if (!memguard::waitForMemory([this] { return isCancelled(); },
@@ -569,7 +869,7 @@ ExportResult ExportJob::runStreams(const ProgressCallback& progress)
                     if (progress)
                         progress(state);
                 })) {
-            return failWith({}, true);
+            return stop();
         }
         int64_t step = 1;
         if (s.hasVideo()) {
@@ -641,17 +941,15 @@ ExportResult ExportJob::runStreams(const ProgressCallback& progress)
             }
             if (!(isYuv ? video.encodeYuv(frame->yuv, done, videoSink, &error)
                         : video.encode(*image, done, videoSink, &error))) {
-                result.videoEncodeFailed = true;
-                return failWith(
-                    writeError.isEmpty() ? tr("Video encoding failed: %1").arg(error) : writeError,
-                    false);
+                return videoFailed();
             }
         } else {
             step = std::min(kAudioOnlyStep, total - done);
         }
         QElapsedTimer audioTimer;
         audioTimer.start();
-        const bool audioOk = !s.hasAudio() || encodeAudioUntil(done + step);
+        // Resumable renders mix the sound at the end, from the final timeline.
+        const bool audioOk = chunked || !s.hasAudio() || encodeAudioUntil(done + step);
         audioMs += double(audioTimer.nsecsElapsed()) / 1e6;
         if (!audioOk) {
             return failWith(
@@ -664,17 +962,40 @@ ExportResult ExportJob::runStreams(const ProgressCallback& progress)
             state.framesDone = done;
             state.elapsedSeconds = meter.elapsed();
             state.fps = meter.fps();
-            estimator.update(done, state.elapsedSeconds);
+            estimator.update(done - startFrame, state.elapsedSeconds);
             state.etaSeconds = estimator.etaSeconds() >= 0.0
                 ? estimator.etaSeconds()
                 : (state.fps > 0 ? double(total - done) / state.fps : -1.0);
             progress(state);
         }
     }
-    if (s.hasVideo() && !video.flush(videoSink, &error)) {
-        result.videoEncodeFailed = true;
-        return failWith(
-            writeError.isEmpty() ? tr("Video encoding failed: %1").arg(error) : writeError, false);
+    if (s.hasVideo() && done > startFrame && !video.flush(videoSink, &error)) {
+        return videoFailed();
+    }
+    if (chunked) {
+        // Join the chunks with the sound.
+        if (!parts.finishWriting(&writeError))
+            return videoFailed();
+        if (parts.framesStored() != total)
+            return failWith(tr("Video encoding failed: %1")
+                                .arg(QStringLiteral("%1 / %2").arg(parts.framesStored()).arg(total)),
+                false);
+        if (!startOutput())
+            return failWith(error, false);
+        const bool joined = parts.forEachPacket(
+            [&](AVPacket* p, int64_t index) {
+                if (isCancelled())
+                    return false;
+                if (!writer.write(p, videoStream, videoTb, &writeError))
+                    return false;
+                return !s.hasAudio() || encodeAudioUntil(index + 1);
+            },
+            &writeError);
+        if (!joined) {
+            return failWith(
+                writeError.isEmpty() ? tr("Audio encoding failed: %1").arg(error) : writeError,
+                isCancelled());
+        }
     }
     if (s.hasAudio() && normalizeLimit) {
         // The audio the limiter still holds.
@@ -697,7 +1018,14 @@ ExportResult ExportJob::runStreams(const ProgressCallback& progress)
         removeFiles(
             sequence ? sequenceFiles(result.outputPath, total) : QStringList {result.outputPath});
         result.error = error;
+        if (chunked)
+            result.framesKept = parts.framesStored();
         return result;
+    }
+    if (chunked) {
+        parts.discard();
+        result.partsFolder.clear();
+        result.partsToken.clear();
     }
     if (s.hasVideo()) {
         qCDebug(lcExport) << "per frame ms: write" << writeMs / double(total) << "audio"

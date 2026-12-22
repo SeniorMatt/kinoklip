@@ -15104,6 +15104,22 @@ Thank you for watching</source>
         <source>Viewer</source>
         <translation>Вікно перегляду</translation>
     </message>
+    <message>
+        <source>Go Back</source>
+        <translation>Повернутися назад</translation>
+    </message>
+    <message>
+        <source>Open the timeline this job was made from first.</source>
+        <translation>Спочатку відкрийте таймлайн, з якого створено це завдання.</translation>
+    </message>
+    <message>
+        <source>Render again from timecode:</source>
+        <translation>Рендерити заново з таймкоду:</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; is not a timecode.</source>
+        <translation>«%1» — не таймкод.</translation>
+    </message>
 </context>
 <context>
     <name>kk::DopeSheetView</name>
@@ -21224,6 +21240,26 @@ Standard transition of this project</source>
     <message>
         <source>Normalize audio: reaching %1 LUFS needs heavy limiting (up to %2 dB off the peaks).</source>
         <translation>Нормалізація звуку: для досягнення %1 LUFS потрібне сильне лімітування (до %2 дБ з піків).</translation>
+    </message>
+    <message>
+        <source>The encoder does not continue the kept video exactly. Rendered from the start.</source>
+        <translation>Кодувальник не продовжує збережене відео точно. Рендер виконано з початку.</translation>
+    </message>
+    <message>
+        <source>The encoder of the kept video is not available. Rendered from the start.</source>
+        <translation>Кодувальник збереженого відео недоступний. Рендер виконано з початку.</translation>
+    </message>
+    <message>
+        <source>The frame rate changed. Render the job from the start.</source>
+        <translation>Частота кадрів змінилася. Відрендеріть завдання з початку.</translation>
+    </message>
+    <message>
+        <source>The picture size changed. Render the job from the start.</source>
+        <translation>Розмір кадру змінився. Відрендеріть завдання з початку.</translation>
+    </message>
+    <message>
+        <source>The start of the render range changed. Render the job from the start.</source>
+        <translation>Початок діапазону рендеру змінився. Відрендеріть завдання з початку.</translation>
     </message>
 </context>
 <context>
@@ -34752,6 +34788,42 @@ The timelines that use the project settings are converted: clips, markers and ef
         <source>Remove from Queue</source>
         <translation>Вилучити з черги</translation>
     </message>
+    <message>
+        <source>Pause</source>
+        <translation>Пауза</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Продовжити</translation>
+    </message>
+    <message>
+        <source>Go Back…</source>
+        <translation>Повернутися назад…</translation>
+    </message>
+    <message>
+        <source>Go Back</source>
+        <translation>Повернутися назад</translation>
+    </message>
+    <message>
+        <source>Continue with the new sound</source>
+        <translation>Продовжити з новим звуком</translation>
+    </message>
+    <message>
+        <source>Continue from the first change (%1)</source>
+        <translation>Продовжити з першої зміни (%1)</translation>
+    </message>
+    <message>
+        <source>To the First Change (%1)</source>
+        <translation>До першої зміни (%1)</translation>
+    </message>
+    <message>
+        <source>To the Playhead</source>
+        <translation>До вказівника відтворення</translation>
+    </message>
+    <message>
+        <source>To a Timecode…</source>
+        <translation>До таймкоду…</translation>
+    </message>
 </context>
 <context>
     <name>kk::RenderPresetRow</name>
@@ -34805,6 +34877,18 @@ The timelines that use the project settings are converted: clips, markers and ef
     <message>
         <source> · heavy limiting</source>
         <translation> · сильне лімітування</translation>
+    </message>
+    <message>
+        <source>Paused at %1% (%2 rendered)</source>
+        <translation>Пауза на %1% (готово %2)</translation>
+    </message>
+    <message>
+        <source>Stopped (%1 kept)</source>
+        <translation>Зупинено (збережено %1)</translation>
+    </message>
+    <message>
+        <source>This job cannot be taken back.</source>
+        <translation>Це завдання не можна повернути назад.</translation>
     </message>
 </context>
 <context>

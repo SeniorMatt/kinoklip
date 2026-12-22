@@ -45,6 +45,8 @@ int proresFixedQuantiser(const QString& profile)
 
 /// GOP length in seconds for long-GOP codecs (seekable deliverables, typical platform advice).
 constexpr double kGopSeconds = 2.0;
+/// Longest GOP of a resumable render (spec 338).
+constexpr double kMaxCutGopSeconds = 5.0;
 /// Bitrate mode: peak rate and VBV buffer relative to the average (constrained VBR).
 constexpr double kMaxRateFactor = 1.5;
 constexpr double kBufferFactor = 2.0;
@@ -206,6 +208,8 @@ void configureEncoder(AVCodecContext* ctx, AVDictionary** opts, const VideoEncod
         }
         if (name == QLatin1String("libx265")) {
             QByteArray params = "log-level=error";
+            if (c.closedGop)
+                params += ":open-gop=0"; // x265 defaults to open GOPs
             if (const QByteArray hdr = x265HdrParams(s); !hdr.isEmpty())
                 params += ":" + hdr; // hdr10, master-display, max-cll, VUI colour tags
             setOpt(opts, "x265-params", params);
@@ -369,6 +373,11 @@ bool VideoEncoder::open(const VideoEncoderConfig& config, QString* error)
     ctx->gop_size = config.settings.keyframeInterval > 0
         ? config.settings.keyframeInterval
         : std::max(1, int(std::lround(config.fps.toDouble() * kGopSeconds)));
+    if (config.closedGop) {
+        ctx->gop_size = std::min(ctx->gop_size,
+            std::max(1, int(std::lround(config.fps.toDouble() * kMaxCutGopSeconds))));
+        ctx->flags |= AV_CODEC_FLAG_CLOSED_GOP;
+    }
     if (!config.settings.frameReordering)
         ctx->max_b_frames = 0; // honoured by x264/x265/SVT-AV1/libvpx and the hw encoders
     ctx->thread_count = 0; // automatic (software encoders)

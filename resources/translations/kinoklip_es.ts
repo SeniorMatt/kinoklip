@@ -15091,6 +15091,22 @@ Gracias por ver</translation>
         <source>Viewer</source>
         <translation>Visor</translation>
     </message>
+    <message>
+        <source>Go Back</source>
+        <translation>Retroceder</translation>
+    </message>
+    <message>
+        <source>Open the timeline this job was made from first.</source>
+        <translation>Abre primero la línea de tiempo con la que se creó este trabajo.</translation>
+    </message>
+    <message>
+        <source>Render again from timecode:</source>
+        <translation>Volver a renderizar desde el código de tiempo:</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; is not a timecode.</source>
+        <translation>«%1» no es un código de tiempo.</translation>
+    </message>
 </context>
 <context>
     <name>kk::DopeSheetView</name>
@@ -21211,6 +21227,26 @@ Transición estándar de este proyecto</translation>
     <message>
         <source>Normalize audio: reaching %1 LUFS needs heavy limiting (up to %2 dB off the peaks).</source>
         <translation>Normalizar audio: llegar a %1 LUFS exige una limitación fuerte (hasta %2 dB menos en los picos).</translation>
+    </message>
+    <message>
+        <source>The encoder does not continue the kept video exactly. Rendered from the start.</source>
+        <translation>El codificador no continúa exactamente el vídeo conservado. Se ha renderizado desde el principio.</translation>
+    </message>
+    <message>
+        <source>The encoder of the kept video is not available. Rendered from the start.</source>
+        <translation>El codificador del vídeo conservado no está disponible. Se ha renderizado desde el principio.</translation>
+    </message>
+    <message>
+        <source>The frame rate changed. Render the job from the start.</source>
+        <translation>La velocidad de fotogramas ha cambiado. Renderiza el trabajo desde el principio.</translation>
+    </message>
+    <message>
+        <source>The picture size changed. Render the job from the start.</source>
+        <translation>El tamaño de imagen ha cambiado. Renderiza el trabajo desde el principio.</translation>
+    </message>
+    <message>
+        <source>The start of the render range changed. Render the job from the start.</source>
+        <translation>El inicio del intervalo de renderizado ha cambiado. Renderiza el trabajo desde el principio.</translation>
     </message>
 </context>
 <context>
@@ -34727,6 +34763,42 @@ Las líneas de tiempo que usan los ajustes del proyecto se convierten: los clips
         <source>Remove from Queue</source>
         <translation>Quitar de la cola</translation>
     </message>
+    <message>
+        <source>Pause</source>
+        <translation>Pausar</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Continuar</translation>
+    </message>
+    <message>
+        <source>Go Back…</source>
+        <translation>Retroceder…</translation>
+    </message>
+    <message>
+        <source>Go Back</source>
+        <translation>Retroceder</translation>
+    </message>
+    <message>
+        <source>Continue with the new sound</source>
+        <translation>Continuar con el sonido nuevo</translation>
+    </message>
+    <message>
+        <source>Continue from the first change (%1)</source>
+        <translation>Continuar desde el primer cambio (%1)</translation>
+    </message>
+    <message>
+        <source>To the First Change (%1)</source>
+        <translation>Al primer cambio (%1)</translation>
+    </message>
+    <message>
+        <source>To the Playhead</source>
+        <translation>Al cabezal de reproducción</translation>
+    </message>
+    <message>
+        <source>To a Timecode…</source>
+        <translation>A un código de tiempo…</translation>
+    </message>
 </context>
 <context>
     <name>kk::RenderPresetRow</name>
@@ -34780,6 +34852,18 @@ Las líneas de tiempo que usan los ajustes del proyecto se convierten: los clips
     <message>
         <source> · heavy limiting</source>
         <translation> · limitación fuerte</translation>
+    </message>
+    <message>
+        <source>Paused at %1% (%2 rendered)</source>
+        <translation>En pausa al %1% (%2 renderizado)</translation>
+    </message>
+    <message>
+        <source>Stopped (%1 kept)</source>
+        <translation>Detenido (%1 conservado)</translation>
+    </message>
+    <message>
+        <source>This job cannot be taken back.</source>
+        <translation>Este trabajo no se puede hacer retroceder.</translation>
     </message>
 </context>
 <context>

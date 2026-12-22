@@ -15078,6 +15078,22 @@ Thank you for watching</source>
         <source>Viewer</source>
         <translation>监视器</translation>
     </message>
+    <message>
+        <source>Go Back</source>
+        <translation>回退</translation>
+    </message>
+    <message>
+        <source>Open the timeline this job was made from first.</source>
+        <translation>请先打开创建此任务所用的时间线。</translation>
+    </message>
+    <message>
+        <source>Render again from timecode:</source>
+        <translation>从此时间码起重新渲染：</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; is not a timecode.</source>
+        <translation>“%1”不是时间码。</translation>
+    </message>
 </context>
 <context>
     <name>kk::DopeSheetView</name>
@@ -21198,6 +21214,26 @@ Standard transition of this project</source>
     <message>
         <source>Audio encoding failed: %1</source>
         <translation>音频编码失败：%1</translation>
+    </message>
+    <message>
+        <source>The encoder does not continue the kept video exactly. Rendered from the start.</source>
+        <translation>编码器无法与保留的视频精确衔接。已从头渲染。</translation>
+    </message>
+    <message>
+        <source>The encoder of the kept video is not available. Rendered from the start.</source>
+        <translation>保留视频所用的编码器不可用。已从头渲染。</translation>
+    </message>
+    <message>
+        <source>The frame rate changed. Render the job from the start.</source>
+        <translation>帧率已更改。请从头渲染此任务。</translation>
+    </message>
+    <message>
+        <source>The picture size changed. Render the job from the start.</source>
+        <translation>画面尺寸已更改。请从头渲染此任务。</translation>
+    </message>
+    <message>
+        <source>The start of the render range changed. Render the job from the start.</source>
+        <translation>渲染范围的起点已更改。请从头渲染此任务。</translation>
     </message>
 </context>
 <context>
@@ -34702,6 +34738,42 @@ The timelines that use the project settings are converted: clips, markers and ef
         <source>Remove from Queue</source>
         <translation>从队列中移除</translation>
     </message>
+    <message>
+        <source>Pause</source>
+        <translation>暂停</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>继续</translation>
+    </message>
+    <message>
+        <source>Go Back…</source>
+        <translation>回退…</translation>
+    </message>
+    <message>
+        <source>Go Back</source>
+        <translation>回退</translation>
+    </message>
+    <message>
+        <source>Continue with the new sound</source>
+        <translation>使用新声音继续</translation>
+    </message>
+    <message>
+        <source>Continue from the first change (%1)</source>
+        <translation>从第一处更改继续（%1）</translation>
+    </message>
+    <message>
+        <source>To the First Change (%1)</source>
+        <translation>到第一处更改（%1）</translation>
+    </message>
+    <message>
+        <source>To the Playhead</source>
+        <translation>到播放头</translation>
+    </message>
+    <message>
+        <source>To a Timecode…</source>
+        <translation>到时间码…</translation>
+    </message>
 </context>
 <context>
     <name>kk::RenderPresetRow</name>
@@ -34755,6 +34827,18 @@ The timelines that use the project settings are converted: clips, markers and ef
     <message>
         <source>Cancelled</source>
         <translation>已取消</translation>
+    </message>
+    <message>
+        <source>Paused at %1% (%2 rendered)</source>
+        <translation>已在 %1% 处暂停（已渲染 %2）</translation>
+    </message>
+    <message>
+        <source>Stopped (%1 kept)</source>
+        <translation>已停止（保留 %1）</translation>
+    </message>
+    <message>
+        <source>This job cannot be taken back.</source>
+        <translation>此任务无法回退。</translation>
     </message>
 </context>
 <context>

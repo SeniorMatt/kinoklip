@@ -7,14 +7,19 @@
 #include "export/ExportSettings.h"
 #include "render/RenderTypes.h"
 
+#include <QByteArray>
+#include <QJsonObject>
 #include <QString>
 #include <QStringList>
 
 #include <atomic>
+#include <condition_variable>
 #include <cstdint>
 #include <functional>
 #include <limits>
 #include <memory>
+#include <mutex>
+#include <vector>
 
 namespace kk {
 
@@ -30,6 +35,10 @@ struct ExportProgress
     double elapsedSeconds = 0.0;
     double etaSeconds = -1.0; ///< estimated remaining time; < 0 while unknown
     bool memoryLow = false; ///< paused: the machine is nearly out of memory (resumes by itself)
+    bool paused = false; ///< paused by the user (ExportJob::setPaused)
+    /// The encoded video is kept in chunks: the job can be taken back and continued (spec 338).
+    bool resumable = false;
+    QString note; ///< why the render started over, if it did
 
     /// 0..1 completion.
     [[nodiscard]] double fraction() const
@@ -55,6 +64,13 @@ struct ExportResult
     /// failed: what happened, for the user ("h264_vaapi failed (...); rendered with libx264").
     QString fallbackNote;
     int64_t frames = 0; ///< frames written
+    /// Resumable render stopped or failed: where the kept video is, who owns it and how many
+    /// frames of the range it holds (empty / 0 when nothing is kept).
+    QString partsFolder;
+    QString partsToken;
+    int64_t framesKept = 0;
+    int64_t framesReused = 0; ///< frames taken from an earlier run instead of rendered
+    QString resumeNote; ///< why the earlier video could not be used
     /// Normalize audio to (spec 134): the integrated loudness measured before rendering (LUFS)
     /// and the gain applied (dB); NaN / 0 when normalizing was off or the mix was silent.
     double audioMeasuredLufs = std::numeric_limits<double>::quiet_NaN();
@@ -109,6 +125,21 @@ public:
 
     using ProgressCallback = std::function<void(const ExportProgress&)>;
 
+    /// True for the renders that can be resumed: one movie file with an H.264 / H.265 stream.
+    [[nodiscard]] static bool canResume(const ExportSettings& settings);
+    /// One key per frame of the render range over everything that changes its picture (the
+    /// render cache's keys); equal keys, equal pictures. Audio is not part of it.
+    [[nodiscard]] static std::vector<QByteArray> frameKeys(const ExportSettings& settings,
+        const TimelineData& timeline, const MediaPathMap& media, const ProxyMap* proxies);
+    /// First range-relative frame whose picture differs, -1 if none does (a changed end counts
+    /// from the shorter end).
+    [[nodiscard]] static int64_t firstChange(
+        const std::vector<QByteArray>& before, const std::vector<QByteArray>& after);
+    /// Why a render of @p before cannot go on with @p after (size, frame rate or range start
+    /// changed); empty if it can. A changed end is fine.
+    [[nodiscard]] static QString resumeBlocker(
+        const ExportSettings& settings, const TimelineData& before, const TimelineData& after);
+
     /// @p timeline and @p media are immutable snapshots taken when the job was queued.
     ExportJob(ExportSettings settings, std::shared_ptr<const TimelineData> timeline,
         std::shared_ptr<const MediaPathMap> media);
@@ -122,13 +153,27 @@ public:
     /// proxy media" option; the default, nullptr, always renders the originals).
     void setProxies(std::shared_ptr<const ProxyMap> proxies) { m_proxies = std::move(proxies); }
 
+    /// Keeps the encoded video in chunks next to the output, so a stopped or crashed render goes
+    /// on where it was (spec 338). Off by default: cancel then leaves nothing behind.
+    void setResumable(bool resumable) { m_resumable = resumable; }
+    /// Keeps only the chunks that end at or before this range-relative frame ("Go Back").
+    /// -1 (default): everything up to the first frame whose picture changed.
+    void setKeepBefore(int64_t frame) { m_keepBefore = frame; }
+    /// Free bytes on the output's volume (tests; default: the volume's).
+    void setFreeSpaceProbe(std::function<int64_t(const QString&)> probe)
+    {
+        m_freeSpace = std::move(probe);
+    }
+    /// Stops asking for frames until unpaused or cancelled. From any thread.
+    void setPaused(bool paused);
+
     /// Renders the whole range. @p progress is called on the calling thread after every
     /// frame (keep it cheap; throttle UI updates yourself). On error or cancel every file
     /// written by this job is deleted.
     [[nodiscard]] ExportResult run(const ProgressCallback& progress = {});
 
     /// Requests cancellation; run() returns soon after with cancelled = true.
-    void cancel() { m_cancel.store(true, std::memory_order_relaxed); }
+    void cancel();
     /// True once cancel() was called.
     [[nodiscard]] bool isCancelled() const { return m_cancel.load(std::memory_order_relaxed); }
 
@@ -140,6 +185,7 @@ public:
 private:
     ExportResult runStill();
     ExportResult runStreams(const ProgressCallback& progress);
+    void waitWhilePaused(ExportProgress& state, const ProgressCallback& progress);
 
     ExportSettings m_settings;
     std::shared_ptr<const TimelineData> m_timeline;
@@ -147,6 +193,16 @@ private:
     std::shared_ptr<const ProxyMap> m_proxies;
     Compositor* m_compositor = nullptr;
     std::atomic<bool> m_cancel {false};
+    std::atomic<bool> m_paused {false};
+    std::mutex m_pauseMutex;
+    std::condition_variable m_pauseChanged;
+    bool m_resumable = false;
+    int64_t m_keepBefore = -1;
+    std::function<int64_t(const QString&)> m_freeSpace;
+    QJsonObject m_requested; ///< settings as queued (the encoder choice before a fallback)
+    bool m_noParts = false; ///< the encoder's stream cannot be cut: render the plain way
+    bool m_partsBroken = false; ///< set by runStreams(): try again
+    QString m_restartNote;
 };
 
 } // namespace kk

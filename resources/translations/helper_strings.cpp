@@ -1715,7 +1715,12 @@ QCoreApplication::translate("kk::ExportJob", "Normalize audio: the target of %1 
 QCoreApplication::translate("kk::ExportJob", "Nothing to render: the render range is empty.");
 QCoreApplication::translate("kk::ExportJob", "Rendering frame %1 failed.");
 QCoreApplication::translate("kk::ExportJob", "Subtitle encoding failed: %1");
+QCoreApplication::translate("kk::ExportJob", "The encoder does not continue the kept video exactly. Rendered from the start.");
+QCoreApplication::translate("kk::ExportJob", "The encoder of the kept video is not available. Rendered from the start.");
+QCoreApplication::translate("kk::ExportJob", "The frame rate changed. Render the job from the start.");
 QCoreApplication::translate("kk::ExportJob", "The hardware encoder %1 failed (%2). The render was done again with the software encoder %3.");
+QCoreApplication::translate("kk::ExportJob", "The picture size changed. Render the job from the start.");
+QCoreApplication::translate("kk::ExportJob", "The start of the render range changed. Render the job from the start.");
 QCoreApplication::translate("kk::ExportJob", "Video encoding failed: %1");
 QCoreApplication::translate("kk::ExportSettings", "%1 cannot carry Rec.2020, PQ or HLG; use H.265, AV1 or ProRes.");
 QCoreApplication::translate("kk::ExportSettings", "%1 cannot contain %2 audio.");
@@ -3146,9 +3151,11 @@ QCoreApplication::translate("kk::RenderQueue", " · loudness target not reached"
 QCoreApplication::translate("kk::RenderQueue", "Cancelled");
 QCoreApplication::translate("kk::RenderQueue", "Done in %1:%2 (%3 fps)");
 QCoreApplication::translate("kk::RenderQueue", "Failed: %1");
+QCoreApplication::translate("kk::RenderQueue", "Paused at %1% (%2 rendered)");
 QCoreApplication::translate("kk::RenderQueue", "Paused: the computer is nearly out of memory. Close other programs; the render goes on by itself.");
 QCoreApplication::translate("kk::RenderQueue", "Queued");
 QCoreApplication::translate("kk::RenderQueue", "Rendering %1%");
+QCoreApplication::translate("kk::RenderQueue", "Stopped (%1 kept)");
 QCoreApplication::translate("kk::SaveMediaCopy", "Copying %1 files…");
 QCoreApplication::translate("kk::SaveMediaCopy", "Copying %1…");
 QCoreApplication::translate("kk::SaveMediaCopy", "Save Copies to Computer");

@@ -7,6 +7,7 @@
 #include "export/ExportPresets.h"
 #include "export/IndividualClips.h"
 #include "export/RenderQueue.h"
+#include "ui/common/TimecodeFormat.h"
 #include "render/Compositor.h"
 #include "render/ProxySelection.h"
 #include "ui/common/PopOut.h"
@@ -27,6 +28,8 @@
 
 #include <QFileInfo>
 #include <QFutureWatcher>
+#include <QInputDialog>
+#include <QLineEdit>
 #include <QMessageBox>
 #include <QPointer>
 #include <QSettings>
@@ -42,6 +45,7 @@ namespace kk {
 
 namespace {
 constexpr int kPreviewDebounceMs = 40; ///< coalesce bursts of playhead/timeline changes
+constexpr int kChangeDebounceMs = 300; ///< waiting renders are compared after edits
 constexpr int kPreviewPollMs = 15; ///< check the in-flight preview at ~60 Hz
 // Default column widths for a 1920 px window, scaled to the real width on the first show.
 constexpr int kSettingsWidth = 450; ///< the panel and the line beside it
@@ -136,6 +140,7 @@ DeliverPage::DeliverPage(AppContext& ctx, TimelineController* controller, QWidge
     , m_r21(style::resolveLook())
 {
     m_queue = new RenderQueue(this);
+    m_queue->setResumable(true); // pause, go back, continue (spec 338)
     if (m_r21 && !controller)
         controller = new TimelineController(ctx, this);
     m_settingsPanel = new RenderSettingsPanel(ctx, m_presets.get());
@@ -165,8 +170,28 @@ DeliverPage::DeliverPage(AppContext& ctx, TimelineController* controller, QWidge
     connect(
         m_settingsPanel, &RenderSettingsPanel::cancelEditRequested, this, &DeliverPage::cancelEdit);
     connect(m_queuePanel, &RenderQueuePanel::editRequested, this, &DeliverPage::editJob);
+    connect(m_queuePanel, &RenderQueuePanel::goBackRequested, this, &DeliverPage::goBack);
+    m_changeDebounce.setSingleShot(true);
+    m_changeDebounce.setInterval(kChangeDebounceMs);
+    connect(&m_changeDebounce, &QTimer::timeout, this, &DeliverPage::updateChanges);
+    connect(ctx.project->timeline(), &Timeline::changed, this, [this] {
+        if (m_jobWaiting.values().contains(true))
+            m_changeDebounce.start();
+    });
+    // A job that starts waiting (paused, stopped) is compared with the timeline at once.
+    connect(m_queue, &RenderQueue::jobChanged, this, [this](quint64 id) {
+        const RenderQueue::Job* job = m_queue->job(id);
+        const bool waiting = job && RenderQueue::canRewind(*job);
+        if (waiting != m_jobWaiting.value(id)) {
+            m_jobWaiting.insert(id, waiting);
+            if (waiting)
+                m_changeDebounce.start();
+        }
+    });
     connect(m_queue, &RenderQueue::jobRemoved, this, [this](quint64 id) {
         m_jobMediaChoice.remove(id);
+        m_jobKeys.remove(id);
+        m_jobWaiting.remove(id);
         if (id == m_editingJob)
             leaveEditMode(false);
     });
@@ -232,6 +257,106 @@ DeliverPage::~DeliverPage()
     m_previewCompositor.reset();
 }
 
+std::shared_ptr<const ProxyMap> DeliverPage::jobProxies(bool useProxies, bool useOptimized) const
+{
+    if (!useProxies && !useOptimized)
+        return nullptr;
+    return makeProxyMap(m_ctx.project->mediaPool()->state(), *m_ctx.project->mediaLinks(),
+        useProxies ? ProxyHandling::PreferProxies : ProxyHandling::Disabled, useOptimized);
+}
+
+int64_t DeliverPage::firstChangedFrame(const RenderQueue::Job& job, const TimelineData& now)
+{
+    auto& old = m_jobKeys[job.id];
+    if (old.first != job.timeline) {
+        old = {job.timeline,
+            ExportJob::frameKeys(job.settings, *job.timeline,
+                job.media ? *job.media : MediaPathMap {}, job.proxies.get())};
+    }
+    const auto choice = m_jobMediaChoice.value(job.id);
+    const auto proxies = jobProxies(choice.first, choice.second);
+    return ExportJob::firstChange(old.second,
+        ExportJob::frameKeys(job.settings, now, *makeMediaPathMap(m_ctx.project->mediaPool()->state()),
+            proxies.get()));
+}
+
+void DeliverPage::updateChanges()
+{
+    std::shared_ptr<const TimelineData> now;
+    for (const RenderQueue::Job& job : m_queue->jobs()) {
+        if (!RenderQueue::canRewind(job))
+            continue;
+        if (!now)
+            now = m_ctx.project->timeline()->snapshot();
+        QString changedAt;
+        bool soundOnly = false;
+        if (job.timeline->uid == now->uid
+            && ExportJob::resumeBlocker(job.settings, *job.timeline, *now).isEmpty()) {
+            const int64_t changed = firstChangedFrame(job, *now);
+            if (changed >= 0) {
+                changedAt = timecode::formatRecord(
+                    job.settings.frameRange(*now).first + changed, *now);
+            } else {
+                soundOnly = job.settings.hasAudio()
+                    && (job.timeline->audioTracks != now->audioTracks
+                        || !(job.timeline->mixer == now->mixer));
+            }
+        }
+        m_queuePanel->setChange(job.id, changedAt, soundOnly);
+    }
+}
+
+void DeliverPage::goBack(quint64 id, RenderQueuePanel::GoBack where)
+{
+    const QString title = tr("Go Back");
+    const RenderQueue::Job* job = m_queue->job(id);
+    if (!job || !RenderQueue::canRewind(*job))
+        return;
+    const auto now = m_ctx.project->timeline()->snapshot();
+    if (now->uid != job->timeline->uid) {
+        QMessageBox::warning(this, title, tr("Open the timeline this job was made from first."));
+        return;
+    }
+    const auto [first, end] = job->settings.frameRange(*now);
+    int64_t frame = end - first;
+    switch (where) {
+    case RenderQueuePanel::GoBack::FirstChange:
+        if (const int64_t changed = firstChangedFrame(*job, *now); changed >= 0)
+            frame = changed;
+        break;
+    case RenderQueuePanel::GoBack::Playhead:
+        frame = m_ctx.project->timeline()->playhead() - first;
+        break;
+    case RenderQueuePanel::GoBack::Timecode: {
+        bool ok = false;
+        const QString text = QInputDialog::getText(this, title, tr("Render again from timecode:"),
+            QLineEdit::Normal,
+            timecode::formatRecord(m_ctx.project->timeline()->playhead(), *now), &ok);
+        if (!ok)
+            return;
+        const auto parsed = timecode::parse(text, now->fps);
+        if (!parsed) {
+            QMessageBox::warning(this, title, tr("\"%1\" is not a timecode.").arg(text));
+            return;
+        }
+        frame = timecode::recordToFrame(*parsed, *now) - first;
+        break;
+    }
+    case RenderQueuePanel::GoBack::NewSound:
+        break;
+    }
+    const auto choice = m_jobMediaChoice.value(id);
+    // Queued from another snapshot now: the labels are computed anew when it waits again.
+    m_queuePanel->setChange(id, {}, false);
+    const QString why = m_queue->rewind(id, std::clamp<int64_t>(frame, 0, end - first), now,
+        makeMediaPathMap(m_ctx.project->mediaPool()->state()),
+        jobProxies(choice.first, choice.second));
+    if (!why.isEmpty()) {
+        QMessageBox::warning(this, title, why);
+        updateChanges();
+    }
+}
+
 std::optional<DeliverPage::PreparedJob> DeliverPage::prepareJob(
     const QString& title, bool confirmOverwrite)
 {
@@ -263,13 +388,8 @@ std::optional<DeliverPage::PreparedJob> DeliverPage::prepareJob(
         QFileInfo(s.outputPath).fileName());
     // Export renders the camera originals unless Advanced Settings asks for proxies /
     // optimized media.
-    if (m_settingsPanel->useProxyMedia() || m_settingsPanel->useOptimizedMedia()) {
-        job.proxies
-            = makeProxyMap(m_ctx.project->mediaPool()->state(), *m_ctx.project->mediaLinks(),
-                m_settingsPanel->useProxyMedia() ? ProxyHandling::PreferProxies
-                                                 : ProxyHandling::Disabled,
-                m_settingsPanel->useOptimizedMedia());
-    }
+    job.proxies
+        = jobProxies(m_settingsPanel->useProxyMedia(), m_settingsPanel->useOptimizedMedia());
     job.settings = s;
     job.timeline = timeline;
     job.media = makeMediaPathMap(m_ctx.project->mediaPool()->state());
@@ -327,6 +447,7 @@ quint64 DeliverPage::addIndividualClipsToQueue(bool confirmOverwrite)
         const quint64 id
             = m_queue->addJob(c.name, c.settings, job->timeline, job->media, job->proxies);
         m_jobMediaChoice.insert(id, {job->useProxies, job->useOptimized});
+        m_queue->setJobNotResumable(id);
         if (first == 0)
             first = id;
     }

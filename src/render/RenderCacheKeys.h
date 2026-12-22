@@ -54,6 +54,10 @@ struct CacheKeyOptions
     bool userComposites = false; ///< User mode: also cache composites
     QString format = QStringLiteral("dnxhr_lb"); ///< cache codec id (part of the key)
     int chunkFrames = 0; ///< 0 = one second of frames (rounded fps), at least 1
+    /// Leave the length out of the key of clips whose frames do not depend on it (plain media
+    /// and solid clips on a track without transitions), so trimming or cutting one changes only
+    /// the frames that really differ (resumable renders, spec 338). Needs chunkFrames = 1.
+    bool lengthFreeClips = false;
 };
 
 /// media id → bytes identifying the original file's content: absolute path, size and

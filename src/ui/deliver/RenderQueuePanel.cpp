@@ -148,6 +148,46 @@ public:
         layout->addWidget(m_status);
         }
 
+        // Pause / Continue / Go Back (spec 338), under the status line in both looks.
+        auto* controls = new QWidget;
+        controls->setObjectName(QStringLiteral("RenderJobControls"));
+        auto* rows = new QVBoxLayout(controls);
+        rows->setContentsMargins(m_r21 ? 67 : 0, 0, m_r21 ? 12 : 0, m_r21 ? 10 : 0);
+        rows->setSpacing(4);
+        auto* row = new QHBoxLayout;
+        row->setSpacing(6);
+        m_pause = button(tr("Pause"), "RenderJobPause");
+        m_back = button(tr("Go Back…"), "RenderJobGoBack");
+        row->addWidget(m_pause);
+        row->addWidget(m_back);
+        row->addStretch(1);
+        rows->addLayout(row);
+        m_change = button(QString(), "RenderJobFromChange");
+        rows->addWidget(m_change);
+        static_cast<QVBoxLayout*>(this->layout())->addWidget(controls);
+        m_controls = controls;
+
+        connect(m_pause, &QAbstractButton::clicked, this, [this] {
+            const RenderQueue::Job* job = m_queue->job(m_id);
+            if (!job)
+                return;
+            if (job->status == RenderQueue::Status::Rendering && !job->paused)
+                m_queue->pause(m_id);
+            else
+                m_queue->continueJob(m_id);
+        });
+        connect(m_back, &QAbstractButton::clicked, this, [this] {
+            QMenu menu(this);
+            addGoBack(menu);
+            menu.exec(m_back->mapToGlobal(QPoint(0, m_back->height())));
+        });
+        connect(m_change, &QAbstractButton::clicked, this, [this] {
+            if (onGoBack)
+                onGoBack(m_id,
+                    m_soundOnly ? RenderQueuePanel::GoBack::NewSound
+                                : RenderQueuePanel::GoBack::FirstChange);
+        });
+
         connect(m_edit, &QToolButton::clicked, this,
             [this, onEdit = std::move(onEdit)] { onEdit(m_id); });
         connect(m_cancel, &QToolButton::clicked, this, [this] { m_queue->cancel(m_id); });
@@ -201,7 +241,29 @@ public:
         m_reveal->setVisible(job->status == RenderQueue::Status::Done);
         m_remove->setEnabled(job->status != RenderQueue::Status::Rendering);
         m_edit->setEnabled(job->status != RenderQueue::Status::Rendering);
+        const bool rendering = job->status == RenderQueue::Status::Rendering;
+        const bool stopped = RenderQueue::canContinue(*job);
+        const bool waiting = stopped || (rendering && job->paused);
+        const bool canBack = RenderQueue::canRewind(*job);
+        m_pause->setText(waiting ? tr("Continue") : tr("Pause"));
+        m_back->setVisible(canBack);
+        m_change->setVisible(canBack && (m_soundOnly || !m_firstChange.isEmpty()));
+        m_change->setText(m_soundOnly ? tr("Continue with the new sound")
+                                      : tr("Continue from the first change (%1)").arg(m_firstChange));
+        m_controls->setVisible(rendering || stopped);
+        m_pause->setVisible(rendering || stopped);
     }
+
+    void setChange(const QString& firstChange, bool soundOnly)
+    {
+        if (m_firstChange == firstChange && m_soundOnly == soundOnly)
+            return;
+        m_firstChange = firstChange;
+        m_soundOnly = soundOnly;
+        refresh();
+    }
+
+    std::function<void(quint64, RenderQueuePanel::GoBack)> onGoBack;
 
     /// Highlights the card while its settings are being edited on the left.
     void setEditing(bool editing)
@@ -278,12 +340,42 @@ protected:
         add(tr("Edit Job"), m_edit);
         add(tr("Cancel Render"), m_cancel);
         add(tr("Show Output Folder"), m_reveal);
+        if (!m_controls->isHidden()) {
+            menu.addSeparator();
+            menu.addAction(m_pause->text(), m_pause, &QAbstractButton::click);
+            if (!m_back->isHidden())
+                addGoBack(*menu.addMenu(tr("Go Back")));
+        }
         menu.addSeparator();
         add(tr("Remove from Queue"), m_remove);
         menu.exec(event->globalPos());
     }
 
 private:
+    void addGoBack(QMenu& menu)
+    {
+        const auto add = [this, &menu](const QString& text, RenderQueuePanel::GoBack where) {
+            menu.addAction(text, this, [this, where] {
+                if (onGoBack)
+                    onGoBack(m_id, where);
+            });
+        };
+        if (!m_firstChange.isEmpty())
+            add(tr("To the First Change (%1)").arg(m_firstChange),
+                RenderQueuePanel::GoBack::FirstChange);
+        add(tr("To the Playhead"), RenderQueuePanel::GoBack::Playhead);
+        add(tr("To a Timecode…"), RenderQueuePanel::GoBack::Timecode);
+    }
+
+    QAbstractButton* button(const QString& text, const char* name)
+    {
+        QAbstractButton* b = m_r21
+            ? static_cast<QAbstractButton*>(new deliver::PillButton(text))
+            : static_cast<QAbstractButton*>(new QPushButton(text));
+        b->setObjectName(QLatin1String(name));
+        return b;
+    }
+
     QToolButton* toolButton(const QString& iconName, const QString& tip)
     {
         auto* b = new QToolButton;
@@ -307,6 +399,12 @@ private:
     QToolButton* m_cancel = nullptr;
     QToolButton* m_reveal = nullptr;
     QToolButton* m_remove = nullptr;
+    QWidget* m_controls = nullptr;
+    QAbstractButton* m_pause = nullptr;
+    QAbstractButton* m_back = nullptr;
+    QAbstractButton* m_change = nullptr;
+    QString m_firstChange;
+    bool m_soundOnly = false;
 };
 
 RenderQueuePanel::RenderQueuePanel(RenderQueue* queue, QWidget* parent)
@@ -475,6 +573,8 @@ void RenderQueuePanel::onRunningChanged(bool running)
 void RenderQueuePanel::addCard(quint64 id)
 {
     auto* card = new RenderJobCard(m_queue, id, [this](quint64 job) { emit editRequested(job); });
+    card->onGoBack
+        = [this](quint64 job, GoBack where) { emit goBackRequested(job, where); };
     m_cards.insert(id, card);
     if (m_r21) {
         card->onSelect = [this](quint64 job) { selectCard(job); };
@@ -490,6 +590,12 @@ void RenderQueuePanel::selectCard(quint64 id)
 {
     for (auto it = m_cards.cbegin(); it != m_cards.cend(); ++it)
         it.value()->setSelected(it.key() == id);
+}
+
+void RenderQueuePanel::setChange(quint64 id, const QString& firstChange, bool soundOnly)
+{
+    if (RenderJobCard* card = m_cards.value(id))
+        card->setChange(firstChange, soundOnly);
 }
 
 void RenderQueuePanel::setEditingJob(quint64 id)

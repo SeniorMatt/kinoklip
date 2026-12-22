@@ -56,6 +56,12 @@ another program), choose **Individual clips** next to **Render** on the Deliver 
 - **In/Out Range** works too: only clips inside it are rendered, cut at its edges.
 - **Add to Render Queue** adds one job for every clip, so the queue shows how far each clip is.
 
+## Fix a mistake during a long render
+
+Press **Pause** on the job, fix the timeline, then press **Go Back…** on the job (or **Continue
+from the first change**). Only the part after that point is rendered again. **Stop** keeps what is
+rendered too, until you remove the job. This works for H.264 and H.265 movie files.
+
 ## If something goes wrong
 
 - **"Nothing to render: the timeline is empty."** Put some clips on the timeline first, on the

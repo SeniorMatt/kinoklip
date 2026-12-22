@@ -5,6 +5,9 @@
 #include "core/MemoryReport.h"
 #include "core/ThreadNice.h"
 #include "export/ExportLog.h"
+#include "core/TimelineData.h"
+#include "export/EdlExport.h"
+#include "export/RenderParts.h"
 #include "render/Compositor.h"
 
 #include <QCoreApplication>
@@ -13,6 +16,7 @@
 #include <QThread>
 
 #include <cmath>
+#include <utility>
 
 namespace kk {
 
@@ -56,6 +60,13 @@ bool RenderQueue::updateJob(quint64 id, const QString& name, const ExportSetting
     Job* job = findJob(id);
     if (!job || job->status == Status::Rendering)
         return false;
+    if (job->settings.outputPath != settings.outputPath) {
+        discardParts(*job);
+        job->partsFolder.clear();
+        job->partsToken.clear();
+        job->framesKept = 0;
+    }
+    job->keepBefore = -1;
     job->name = name;
     job->settings = settings;
     job->timeline = std::move(timeline);
@@ -75,6 +86,7 @@ bool RenderQueue::removeJob(quint64 id)
             if (m_jobs[i].status == Status::Rendering) {
                 return false;
             }
+            discardParts(m_jobs[i]);
             m_jobs.removeAt(i);
             Q_EMIT jobRemoved(id);
             return true;
@@ -129,6 +141,8 @@ void RenderQueue::cancel(quint64 id)
         return;
     }
     if (job->status == Status::Rendering && m_running && m_runningId == id) {
+        if (m_rewinding == id)
+            m_rewinding = 0;
         m_running->cancel(); // onFinished() updates the status
     } else if (job->status == Status::Queued) {
         job->status = Status::Cancelled;
@@ -139,6 +153,7 @@ void RenderQueue::cancel(quint64 id)
 void RenderQueue::stop()
 {
     m_processAll = false;
+    m_rewinding = 0;
     if (m_running) {
         m_running->cancel();
     }
@@ -150,10 +165,96 @@ void RenderQueue::clearFinished()
         const Status s = m_jobs[i].status;
         if (s == Status::Done || s == Status::Failed || s == Status::Cancelled) {
             const quint64 id = m_jobs[i].id;
+            discardParts(m_jobs[i]);
             m_jobs.removeAt(i);
             Q_EMIT jobRemoved(id);
         }
     }
+}
+
+void RenderQueue::setJobNotResumable(quint64 id)
+{
+    if (Job* job = findJob(id))
+        job->resumable = false;
+}
+
+void RenderQueue::pause(quint64 id)
+{
+    Job* job = findJob(id);
+    if (job && m_running && m_runningId == id && !job->paused) {
+        job->paused = true;
+        m_running->setPaused(true);
+        Q_EMIT jobChanged(id);
+    }
+}
+
+void RenderQueue::resume(quint64 id)
+{
+    Job* job = findJob(id);
+    if (job && m_running && m_runningId == id && job->paused) {
+        job->paused = false;
+        m_running->setPaused(false);
+        Q_EMIT jobChanged(id);
+    }
+}
+
+bool RenderQueue::canContinue(const Job& job)
+{
+    return (job.status == Status::Cancelled || job.status == Status::Failed) && job.framesKept > 0;
+}
+
+bool RenderQueue::canRewind(const Job& job)
+{
+    return canContinue(job)
+        || (job.status == Status::Rendering && job.paused && job.progress.resumable);
+}
+
+void RenderQueue::continueJob(quint64 id)
+{
+    Job* job = findJob(id);
+    if (!job)
+        return;
+    if (job->status == Status::Rendering) {
+        resume(id);
+        return;
+    }
+    if (!canContinue(*job))
+        return;
+    job->status = Status::Queued;
+    job->progress = {};
+    job->result = {};
+    Q_EMIT jobChanged(id);
+    if (m_thread)
+        m_processAll = true; // after the running one
+    else
+        start(id);
+}
+
+QString RenderQueue::rewind(quint64 id, int64_t frame, std::shared_ptr<const TimelineData> timeline,
+    std::shared_ptr<const MediaPathMap> media, std::shared_ptr<const ProxyMap> proxies)
+{
+    Job* job = findJob(id);
+    if (!job || !canRewind(*job) || !timeline)
+        return QCoreApplication::translate("kk::RenderQueue", "This job cannot be taken back.");
+    const QString blocker = ExportJob::resumeBlocker(job->settings, *job->timeline, *timeline);
+    if (!blocker.isEmpty())
+        return blocker;
+    job->timeline = std::move(timeline);
+    job->media = std::move(media);
+    job->proxies = std::move(proxies);
+    job->keepBefore = std::max<int64_t>(0, frame);
+    if (job->status == Status::Rendering) {
+        m_rewinding = id; // the paused run stops, then onFinished() starts it again
+        m_running->cancel();
+    } else {
+        continueJob(id);
+    }
+    return {};
+}
+
+void RenderQueue::discardParts(const Job& job)
+{
+    exporter::RenderParts::discard(job.partsFolder, job.partsToken);
 }
 
 void RenderQueue::startNext()
@@ -171,16 +272,25 @@ void RenderQueue::startNext()
         Q_EMIT runningChanged(false);
         return;
     }
+    startJob(*next);
+}
+
+void RenderQueue::startJob(Job& jobToStart)
+{
+    Job* next = &jobToStart;
     const bool wasIdle = !m_running;
     if (next->settings.hasVideo() && !m_compositor && !m_external) {
         m_compositor = std::make_unique<Compositor>(); // GUI thread (QOffscreenSurface)
     }
     next->status = Status::Rendering;
     next->progress = {};
+    next->paused = false;
     m_runningId = next->id;
     m_running = std::make_shared<ExportJob>(next->settings, next->timeline, next->media);
     m_running->setCompositor(m_external ? m_external : m_compositor.get());
     m_running->setProxies(next->proxies);
+    m_running->setResumable(m_resumable && next->resumable);
+    m_running->setKeepBefore(std::exchange(next->keepBefore, -1));
 
     const quint64 id = next->id;
     std::shared_ptr<ExportJob> job = m_running;
@@ -192,12 +302,16 @@ void RenderQueue::startNext()
         QElapsedTimer throttle;
         throttle.start();
         bool lastLow = false;
+        bool lastPaused = false;
+        bool first = true;
         const ExportResult result = job->run([&](const ExportProgress& p) {
             // Throttled hand-over to the GUI thread (queued call; dropped if the queue died).
             if (throttle.elapsed() < kProgressIntervalMs && p.framesDone < p.totalFrames
-                && p.memoryLow == lastLow) {
+                && p.memoryLow == lastLow && p.paused == lastPaused && !first) {
                 return;
             }
+            first = false;
+            lastPaused = p.paused;
             lastLow = p.memoryLow;
             throttle.restart();
             QMetaObject::invokeMethod(
@@ -243,6 +357,7 @@ void RenderQueue::onFinished(quint64 id, const ExportResult& result)
     }
     m_running.reset();
     m_runningId = 0;
+    const bool rewinding = std::exchange(m_rewinding, 0) == id;
     qCInfo(lcExport).noquote() << "memory after the render"
                                << (result.ok                 ? "(finished):"
                                           : result.cancelled ? "(cancelled):"
@@ -250,6 +365,17 @@ void RenderQueue::onFinished(quint64 id, const ExportResult& result)
                                << memreport::oneLine()
                                << Compositor::liveStats().join(QLatin1Char(';'));
     if (Job* job = findJob(id)) {
+        job->paused = false;
+        // A run that failed before it opened the chunks (no encoder, say) keeps what was there.
+        if (result.ok || !result.partsFolder.isEmpty()) {
+            job->partsFolder = result.partsFolder;
+            job->partsToken = result.partsToken;
+            job->framesKept = result.framesKept;
+        }
+        if (rewinding && result.cancelled) {
+            startJob(*job); // back to the frame chosen, with the new timeline
+            return;
+        }
         job->result = result;
         job->status = result.ok ? Status::Done
             : result.cancelled  ? Status::Cancelled
@@ -279,7 +405,16 @@ QString RenderQueue::statusText(const Job& job)
         if (job.progress.memoryLow)
             return tr("Paused: the computer is nearly out of memory. Close other programs; "
                       "the render goes on by itself.");
-        QString text = tr("Rendering %1%").arg(int(std::floor(job.progress.fraction() * 100)));
+        const int percent = int(std::floor(job.progress.fraction() * 100));
+        if (job.paused) {
+            const Rational fps = job.timeline ? job.timeline->fps : Rational {25, 1};
+            return tr("Paused at %1% (%2 rendered)")
+                .arg(percent)
+                .arg(edl::timecode(job.progress.framesDone, fps));
+        }
+        QString text = tr("Rendering %1%").arg(percent);
+        if (!job.progress.note.isEmpty())
+            text = job.progress.note + QLatin1Char(' ') + text;
         if (job.progress.fps > 0) {
             text += QStringLiteral(" · %1 fps").arg(job.progress.fps, 0, 'f', 1);
         }
@@ -304,6 +439,10 @@ QString RenderQueue::statusText(const Job& job)
     case Status::Failed:
         return tr("Failed: %1").arg(job.result.error);
     case Status::Cancelled:
+        if (job.framesKept > 0) {
+            const Rational fps = job.timeline ? job.timeline->fps : Rational {25, 1};
+            return tr("Stopped (%1 kept)").arg(edl::timecode(job.framesKept, fps));
+        }
         return tr("Cancelled");
     }
     return {};

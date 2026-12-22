@@ -22,13 +22,13 @@ set(KK_TESTS_FULL
   test_menureference test_container test_polish2shots test_pagespring test_e2eflow
   test_bughunt12 test_inapphelp test_audiopage test_analyzerui test_trackeffectsui test_loudnessui test_trackers test_schemecolors
   test_embeddedmedia test_cli test_voiceover test_pagecommands test_openurl test_audiosync
-  test_timelinespeed test_videodecoder test_polish4shots test_effectstackshots test_shaderfxshots test_pointtracker test_mediamanagement test_commands
+  test_timelinespeed test_videodecoder test_scrubnear test_polish4shots test_effectstackshots test_shaderfxshots test_pointtracker test_mediamanagement test_commands
   test_pagebar test_popout test_pageswitchtiming test_adjustment test_inputlutui check_menu_reference test_pluginrender test_ofxrender
 )
 
 # Fast pure-logic and UI tests.
 set(KK_TESTS_QUICK
-  test_quicktools test_scrubnear
+  test_quicktools
   test_online
   test_trackerpreprocess test_gpucrashguard test_updatecheck
   test_scrollcopyguard test_fractionalflush test_fontpicker test_layoutpresetfile test_svgimport test_assistantapi test_cubelut test_lumawipe test_shadertoy test_shaderfx
@@ -48,7 +48,7 @@ set(KK_TESTS_QUICK
   test_editops test_editops_ripple test_editops_timeline test_editpolish test_edlexport
   test_effectparams test_colormanagement test_effects5 test_effectsb test_effectsgap test_effectsheets
   test_captionanim test_captionanimation test_effectslibrary test_effectsui test_embeddedexport test_emoji test_encoderprobe
-  test_export test_gpuyuv test_hdrexport test_hdrfile test_extrapolation test_fadecurves test_filedialogs test_folderimport
+  test_export test_renderrewind test_gpuyuv test_hdrexport test_hdrfile test_extrapolation test_fadecurves test_filedialogs test_folderimport
   test_folderscan test_fontreload test_formats test_framematch test_scenedetect test_framerateconvert test_generators
   test_glviewer test_grade test_gradekeyframes test_gradeexport test_graderender test_guidedemo test_guideoverlay
   test_guidesrender test_homography test_hwdecode test_hwencprobe test_inspector test_inspectorpresets test_keyframedcpu

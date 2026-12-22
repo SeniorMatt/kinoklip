@@ -28,10 +28,22 @@ public:
     [[nodiscard]] QString summaryText() const;
     /// Marks the card of job @p id as the one being edited (0: none).
     void setEditingJob(quint64 id);
+    /// Where "Go Back…" of a paused or stopped job goes (spec 338).
+    enum class GoBack {
+        FirstChange, ///< the first frame whose picture changed since the job was queued
+        Playhead,
+        Timecode, ///< typed by the user
+        NewSound ///< keep every rendered frame, take the changed sound
+    };
+    /// What changed in the timeline since job @p id was queued: the record timecode of the
+    /// first changed picture (empty: none), or only the sound.
+    void setChange(quint64 id, const QString& firstChange, bool soundOnly);
 
 Q_SIGNALS:
     /// The pencil of job @p id was clicked: load its settings for editing.
     void editRequested(quint64 id);
+    /// A paused or stopped job should go back and continue with the timeline as it is now.
+    void goBackRequested(quint64 id, kk::RenderQueuePanel::GoBack where);
     /// A render run ended (all jobs done, or stopped); @p summary is the line shown.
     void runFinished(const QString& summary);
 
