@@ -4976,6 +4976,18 @@ The program was probably closed by the system because the computer ran out of me
         <source>Reset Blur</source>
         <translation>Скинути розмиття</translation>
     </message>
+    <message>
+        <source>R</source>
+        <translation>R</translation>
+    </message>
+    <message>
+        <source>G</source>
+        <translation>G</translation>
+    </message>
+    <message>
+        <source>B</source>
+        <translation>B</translation>
+    </message>
 </context>
 <context>
     <name>kk::BugReportDialog</name>
@@ -35066,6 +35078,34 @@ The timelines that use the project settings are converted: clips, markers and ef
         <source>Reset RGB Mixer</source>
         <translation>Скинути RGB-мікшер</translation>
     </message>
+    <message>
+        <source>R</source>
+        <translation>R</translation>
+    </message>
+    <message>
+        <source>G</source>
+        <translation>G</translation>
+    </message>
+    <message>
+        <source>B</source>
+        <translation>B</translation>
+    </message>
+    <message>
+        <source>Red Output</source>
+        <translation>Вихід червоного</translation>
+    </message>
+    <message>
+        <source>Green Output</source>
+        <translation>Вихід зеленого</translation>
+    </message>
+    <message>
+        <source>Blue Output</source>
+        <translation>Вихід синього</translation>
+    </message>
+    <message>
+        <source>Gray Output</source>
+        <translation>Вихід сірого</translation>
+    </message>
 </context>
 <context>
     <name>kk::SaveMediaCopy</name>
@@ -43181,6 +43221,13 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>Finds where somebody is speaking, so the subtitles are not invented over silence or music. It is small and runs on your computer; nothing is sent anywhere.</source>
         <translation>Знаходить, де хтось говорить, щоб субтитри не вигадувалися над тишею чи музикою. Модель мала й працює на вашому комп'ютері; нічого нікуди не надсилається.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::LevelBar</name>
+    <message>
+        <source>%1: drag up or down, Shift for fine steps; double-click resets it</source>
+        <translation>%1: тягніть угору або вниз, Shift для точного налаштування; подвійне клацання скидає</translation>
     </message>
 </context>
 </TS>

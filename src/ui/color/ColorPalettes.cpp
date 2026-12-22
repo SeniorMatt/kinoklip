@@ -7,6 +7,7 @@
 #include "ui/color/ColorFrameSource.h"
 #include "ui/color/ColorSession.h"
 #include "ui/color/ColorWidgets.h"
+#include "ui/common/Icons.h"
 #include "ui/common/StyleTokens.h"
 #include "ui/common/TextFit.h"
 #include "ui/common/VimRowOps.h"
@@ -37,6 +38,8 @@
 #include <QStandardPaths>
 #include <QToolBar>
 #include <QToolButton>
+#include <QScrollArea>
+#include <QCoreApplication>
 #include <QTreeWidget>
 #include <QVBoxLayout>
 
@@ -117,6 +120,96 @@ void setSliderValue(QSlider* slider, double v)
         const QSignalBlocker block(slider);
         slider->setValue(pos);
     }
+}
+
+/// One value of a bar palette (Resolve's Blur and RGB Mixer): the bar, its small number under it and
+/// its short @p label (R, G, B; may be empty). @p name is the value's full name for the tool tip.
+struct BarColumn
+{
+    QWidget* box = nullptr;
+    LevelBar* bar = nullptr;
+    ValueField* field = nullptr;
+};
+
+BarColumn makeBarColumn(QWidget* parent, const QString& label, const QString& name, const QColor& colour,
+    double lo, double hi, double step, double neutral)
+{
+    constexpr int kColumnWidth = 44;
+    BarColumn c;
+    c.box = new QWidget(parent);
+    auto* v = new QVBoxLayout(c.box);
+    v->setContentsMargins(0, 0, 0, 0);
+    v->setSpacing(3);
+    c.bar = new LevelBar(colour, lo, hi, neutral, c.box);
+    v->addWidget(c.bar, 1, Qt::AlignHCenter);
+    c.field = new ValueField(c.box);
+    c.field->setRange(lo, hi);
+    c.field->setStep(step);
+    c.field->setDecimals(2);
+    c.field->setFixedWidth(kColumnWidth);
+    v->addWidget(c.field, 0, Qt::AlignHCenter);
+    auto* text = new QLabel(label, c.box);
+    text->setAlignment(Qt::AlignHCenter);
+    v->addWidget(text);
+    c.bar->setToolTip(QCoreApplication::translate(
+        "kk::LevelBar", "%1: drag up or down, Shift for fine steps; double-click resets it").arg(name));
+    return c;
+}
+
+/// A titled group of bar columns. @p header gets extra buttons (Link) after the title.
+QWidget* makeBarGroup(QWidget* parent, const QString& title, const QVector<QWidget*>& columns,
+    QHBoxLayout** header = nullptr)
+{
+    auto* box = new QWidget(parent);
+    auto* v = new QVBoxLayout(box);
+    v->setContentsMargins(0, 0, 0, 0);
+    v->setSpacing(4);
+    auto* top = new QHBoxLayout;
+    top->setSpacing(4);
+    top->addStretch(1);
+    auto* t = new QLabel(title, box);
+    top->addWidget(t);
+    if (header)
+        *header = top;
+    top->addStretch(1);
+    v->addLayout(top);
+    auto* row = new QHBoxLayout;
+    row->setSpacing(6);
+    row->addStretch(1);
+    for (QWidget* c : columns)
+        row->addWidget(c);
+    row->addStretch(1);
+    v->addLayout(row, 1);
+    return box;
+}
+
+/// Puts the groups of one page next to each other; a narrow palette scrolls sideways.
+QWidget* makeBarPage(QWidget* parent, const QVector<QWidget*>& groups)
+{
+    auto* page = new QWidget;
+    auto* h = new QHBoxLayout(page);
+    h->setContentsMargins(4, 4, 4, 2);
+    h->setSpacing(22);
+    h->addStretch(1);
+    for (QWidget* g : groups)
+        h->addWidget(g);
+    h->addStretch(1);
+    auto* scroll = new QScrollArea(parent);
+    scroll->setFrameShape(QFrame::NoFrame);
+    scroll->setWidgetResizable(true);
+    scroll->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    scroll->setWidget(page);
+    return scroll;
+}
+
+const QColor kBarRed(232, 86, 80), kBarGreen(96, 200, 100), kBarBlue(92, 140, 240), kBarGrey(200, 200, 205);
+
+/// Is there a clip whose grade can be edited here? An ungraded clip has no node yet: the first edit
+/// makes it, so its palettes are open too.
+bool canEditNode(const ColorSession* session)
+{
+    const GradeNode* n = session ? session->currentNode() : nullptr;
+    return session && session->hasGrade() && (!n || !n->isMixer());
 }
 
 } // namespace
@@ -1370,7 +1463,7 @@ void KeyPanel::refresh()
 {
     m_refreshing = true;
     const GradeNode* n = m_session ? m_session->currentNode() : nullptr;
-    setEnabled(n && !n->isMixer());
+    setEnabled(canEditNode(m_session));
     if (!m_gain->isScrubbing())
         m_gain->setValue(n ? n->value(gradekeys::Mix, m_session->gradeFrame()) : 1.0);
     m_invert->setChecked(n && n->qualifier.invert);
@@ -1452,77 +1545,55 @@ BlurPanel::BlurPanel(ColorSession* session, QWidget* parent)
     layout->addWidget(m_stack, 1);
     connect(group, &QButtonGroup::idClicked, m_stack, &QStackedWidget::setCurrentIndex);
 
-    struct Spec
-    {
-        const QString* key;
-        QString label;
-        double step;
-    };
     namespace gk = gradekeys;
-    auto addPage = [&](int mode, const QVector<Spec>& specs, bool radiusRow) {
-        auto* page = new QWidget;
-        auto* grid = new QGridLayout(page);
-        grid->setContentsMargins(0, 2, 0, 0);
-        grid->setHorizontalSpacing(8);
-        grid->setVerticalSpacing(3);
-        int row = 0;
-        for (const Spec& s : specs) {
-            grid->addWidget(new QLabel(s.label, page), row, 0);
-            ValueField* f = makeField(page, 0.0, 1.0, s.step, 2);
-            f->setObjectName(QStringLiteral("Blur_") + *s.key);
-            grid->addWidget(f, row, 1);
-            bindField(f, *s.key);
-            // Resolve shows a slider for every blur, sharpen and mist value (owner 0.18).
-            auto* slider = new QSlider(Qt::Horizontal, page);
-            slider->setObjectName(QStringLiteral("BlurSlider_") + *s.key);
-            slider->setRange(0, 1000);
-            slider->setFocusPolicy(Qt::NoFocus);
-            const QString key = *s.key;
-            connect(slider, &QSlider::sliderPressed, this, [this, key] {
-                if (m_session)
-                    m_session->beginGesture(gradekeys::label(key));
-            });
-            connect(slider, &QSlider::valueChanged, this, [this, key, f](int v) {
-                if (m_refreshing)
-                    return;
-                f->setValue(v / 1000.0);
-                setValueOf(key, v / 1000.0);
-            });
-            connect(slider, &QSlider::sliderReleased, this, [this] {
-                if (m_session)
-                    m_session->endGesture();
-            });
-            grid->addWidget(slider, row, 3);
-            m_sliders.append({key, slider});
-            if (radiusRow && row == 0) {
-                m_links[mode] = toolButton(tr("Link"), page, true);
-                m_links[mode]->setObjectName(QStringLiteral("BlurLink_") + QString::number(mode));
-                m_links[mode]->setChecked(true);
-                m_links[mode]->setToolTip(tr("Edit Radius R, G and B together"));
-                grid->addWidget(m_links[mode], 0, 2, 3, 1, Qt::AlignTop);
-            }
-            ++row;
-        }
-        grid->setColumnStretch(3, 1);
-        grid->setRowStretch(row, 1);
-        m_stack->addWidget(page);
+    const auto column = [this](const QString& key, const QString& label, const QColor& colour) {
+        const BarColumn c = makeBarColumn(this, label, gradekeys::label(key), colour, 0.0, 1.0, 0.005, gradekeys::defaultValue(key));
+        c.field->setObjectName(QStringLiteral("Blur_") + key);
+        c.bar->setObjectName(QStringLiteral("BlurBar_") + key);
+        bindField(c.field, key);
+        connect(c.bar, &LevelBar::dragStarted, this, [this, key] {
+            if (m_session)
+                m_session->beginGesture(gradekeys::label(key));
+        });
+        connect(c.bar, &LevelBar::valueDragged, this, [this, key](double v) { setValueOf(key, v); });
+        connect(c.bar, &LevelBar::dragFinished, this, [this] {
+            if (m_session)
+                m_session->endGesture();
+        });
+        connect(c.bar, &LevelBar::resetRequested, this,
+            [this, key] { setValueOf(key, gradekeys::defaultValue(key)); });
+        m_bars.append({key, c.bar});
+        return c.box;
     };
-    addPage(0,
-        {{&gk::BlurRadiusR, tr("Radius R"), 0.005}, {&gk::BlurRadiusG, tr("Radius G"), 0.005},
-            {&gk::BlurRadiusB, tr("Radius B"), 0.005}, {&gk::BlurRatio, tr("H/V Ratio"), 0.005},
-            {&gk::BlurScaling, tr("Scaling"), 0.005}},
-        true);
-    addPage(1,
-        {{&gk::SharpRadiusR, tr("Radius R"), 0.005}, {&gk::SharpRadiusG, tr("Radius G"), 0.005},
-            {&gk::SharpRadiusB, tr("Radius B"), 0.005}, {&gk::SharpRatio, tr("H/V Ratio"), 0.005},
-            {&gk::SharpScaling, tr("Scaling"), 0.005},
-            {&gk::SharpCoring, tr("Coring Softness"), 0.005},
-            {&gk::SharpLevel, tr("Level"), 0.005}},
-        true);
-    addPage(2,
-        {{&gk::MistRadius, tr("Radius"), 0.005}, {&gk::MistRatio, tr("H/V Ratio"), 0.005},
-            {&gk::MistScaling, tr("Scaling"), 0.005}, {&gk::MistMix, tr("Mix"), 0.005}},
-        false);
+    // Radius as three linked bars, the other values as one each (Resolve's palette has the same three
+    // groups in this order).
+    const auto radius = [&](int mode, const QString& r, const QString& g, const QString& b) {
+        QHBoxLayout* header = nullptr;
+        QWidget* group = makeBarGroup(this, tr("Radius"),
+            {column(r, tr("R"), kBarRed), column(g, tr("G"), kBarGreen), column(b, tr("B"), kBarBlue)}, &header);
+        auto* link = toolButton(tr("Link"), group, true);
+        link->setObjectName(QStringLiteral("BlurLink_") + QString::number(mode));
+        link->setIcon(icon(QStringLiteral("link")));
+        link->setToolButtonStyle(Qt::ToolButtonIconOnly);
+        link->setChecked(true);
+        link->setToolTip(tr("Edit Radius R, G and B together"));
+        header->insertWidget(2, link);
+        m_links[mode] = link;
+        return group;
+    };
+    const auto single = [&](const QString& title, const QString& key) {
+        return makeBarGroup(this, title, {column(key, QString(), kBarGrey)});
+    };
+    m_stack->addWidget(makeBarPage(this,
+        {radius(0, gk::BlurRadiusR, gk::BlurRadiusG, gk::BlurRadiusB), single(tr("H/V Ratio"), gk::BlurRatio),
+            single(tr("Scaling"), gk::BlurScaling)}));
+    m_stack->addWidget(makeBarPage(this,
+        {radius(1, gk::SharpRadiusR, gk::SharpRadiusG, gk::SharpRadiusB),
+            single(tr("H/V Ratio"), gk::SharpRatio), single(tr("Scaling"), gk::SharpScaling),
+            single(tr("Coring Softness"), gk::SharpCoring), single(tr("Level"), gk::SharpLevel)}));
+    m_stack->addWidget(makeBarPage(this,
+        {single(tr("Radius"), gk::MistRadius), single(tr("H/V Ratio"), gk::MistRatio),
+            single(tr("Scaling"), gk::MistScaling), single(tr("Mix"), gk::MistMix)}));
 
     if (m_session) {
         connect(m_session, &ColorSession::gradeChanged, this, &BlurPanel::refresh);
@@ -1600,16 +1671,15 @@ void BlurPanel::refresh()
 {
     m_refreshing = true;
     const GradeNode* n = m_session ? m_session->currentNode() : nullptr;
-    setEnabled(n && !n->isMixer());
+    setEnabled(canEditNode(m_session));
     const int64_t frame = m_session ? m_session->gradeFrame() : 0;
     for (const auto& [key, f] : std::as_const(m_fields)) {
         if (!f->isScrubbing())
             f->setValue(n ? n->value(key, frame) : gradekeys::defaultValue(key));
     }
-    for (const auto& [key, s] : std::as_const(m_sliders)) {
-        if (!s->isSliderDown())
-            s->setValue(int(std::lround(
-                (n ? n->value(key, frame) : gradekeys::defaultValue(key)) * 1000.0)));
+    for (const auto& [key, bar] : std::as_const(m_bars)) {
+        if (!bar->isDragging())
+            bar->setValue(n ? n->value(key, frame) : gradekeys::defaultValue(key));
     }
     m_refreshing = false;
 }
@@ -1791,21 +1861,10 @@ RgbMixerPanel::RgbMixerPanel(ColorSession* session, QWidget* parent)
 {
     markVimForm(this);
     setObjectName(QStringLiteral("RgbMixerPanel"));
-    namespace gk = gradekeys;
     auto* layout = new QVBoxLayout(this);
     layout->setContentsMargins(6, 2, 6, 4);
     layout->setSpacing(3);
     auto* top = new QHBoxLayout;
-    auto* group = new QButtonGroup(this);
-    const QString names[3] = {tr("Red"), tr("Green"), tr("Blue")};
-    for (int i = 0; i < 3; ++i) {
-        m_tabs[i] = toolButton(names[i], this, true);
-        m_tabs[i]->setObjectName(QStringLiteral("RgbMixerTab_") + QString::number(i));
-        group->addButton(m_tabs[i], i);
-        top->addWidget(m_tabs[i]);
-    }
-    m_tabs[0]->setChecked(true);
-    top->addSpacing(12);
     m_mono = new QCheckBox(tr("Monochrome"), this);
     m_mono->setObjectName(QStringLiteral("RgbMixerMonochrome"));
     m_preserve = new QCheckBox(tr("Preserve Luminance"), this);
@@ -1816,59 +1875,37 @@ RgbMixerPanel::RgbMixerPanel(ColorSession* session, QWidget* parent)
     layout->addLayout(top);
     m_stack = new QStackedWidget(this);
     layout->addWidget(m_stack, 1);
-    connect(group, &QButtonGroup::idClicked, this, [this](int id) {
-        m_tab = id;
-        refresh();
-    });
-
-    struct Spec
-    {
-        const QString* key;
-        QString label;
+    namespace gk = gradekeys;
+    const auto column = [this](const QString& key, const QString& label, const QColor& colour) {
+        const BarColumn c = makeBarColumn(this, label, gradekeys::label(key), colour, -2.0, 2.0, 0.01, 0.0);
+        c.field->setObjectName(QStringLiteral("RgbMixer_") + key);
+        c.bar->setObjectName(QStringLiteral("RgbMixerBar_") + key);
+        bindField(c.field, key);
+        connect(c.bar, &LevelBar::dragStarted, this, [this, key] {
+            if (m_session)
+                m_session->beginGesture(gradekeys::label(key));
+        });
+        connect(c.bar, &LevelBar::valueDragged, this, [this, key](double v) { setValueOf(key, v); });
+        connect(c.bar, &LevelBar::dragFinished, this, [this] {
+            if (m_session)
+                m_session->endGesture();
+        });
+        connect(c.bar, &LevelBar::resetRequested, this,
+            [this, key] { setValueOf(key, gradekeys::defaultValue(key)); });
+        m_bars.append({key, c.bar});
+        return c.box;
     };
-    auto addPage = [&](const QVector<Spec>& specs) {
-        auto* page = new QWidget;
-        auto* grid = new QGridLayout(page);
-        grid->setContentsMargins(0, 2, 0, 0);
-        grid->setHorizontalSpacing(8);
-        grid->setVerticalSpacing(3);
-        int row = 0;
-        for (const Spec& s : specs) {
-            grid->addWidget(new QLabel(s.label, page), row, 0);
-            ValueField* f = makeField(page, -2.0, 2.0, 0.01, 2);
-            f->setObjectName(QStringLiteral("RgbMixer_") + *s.key);
-            grid->addWidget(f, row, 1);
-            bindField(f, *s.key);
-            const QString key = *s.key;
-            QSlider* slider = makeStepSlider(page, -2.0, 2.0, 0.01, QStringLiteral("RgbMixerSlider_") + key);
-            connect(slider, &QSlider::sliderPressed, this, [this, key] {
-                if (m_session)
-                    m_session->beginGesture(gradekeys::label(key));
-            });
-            connect(slider, &QSlider::valueChanged, this, [this, key, f, slider](int) {
-                if (m_refreshing)
-                    return;
-                const double v = sliderValue(slider);
-                f->setValue(v);
-                setValueOf(key, v);
-            });
-            connect(slider, &QSlider::sliderReleased, this, [this] {
-                if (m_session)
-                    m_session->endGesture();
-            });
-            grid->addWidget(slider, row, 2);
-            m_sliders.append({key, slider});
-            ++row;
-        }
-        grid->setColumnStretch(2, 1);
-        grid->setRowStretch(row, 1);
-        m_stack->addWidget(page);
+    const auto output = [&](const QString& title, const QString& r, const QString& g, const QString& b) {
+        return makeBarGroup(this, title,
+            {column(r, tr("R"), kBarRed), column(g, tr("G"), kBarGreen), column(b, tr("B"), kBarBlue)});
     };
-    addPage({{&gk::MixerRR, tr("Red")}, {&gk::MixerRG, tr("Green")}, {&gk::MixerRB, tr("Blue")}});
-    addPage({{&gk::MixerGR, tr("Red")}, {&gk::MixerGG, tr("Green")}, {&gk::MixerGB, tr("Blue")}});
-    addPage({{&gk::MixerBR, tr("Red")}, {&gk::MixerBG, tr("Green")}, {&gk::MixerBB, tr("Blue")}});
-    addPage({{&gk::MixerMonoR, tr("Red")}, {&gk::MixerMonoG, tr("Green")},
-        {&gk::MixerMonoB, tr("Blue")}});
+    // The three outputs side by side, as in Resolve; Monochrome leaves one.
+    m_stack->addWidget(makeBarPage(this,
+        {output(tr("Red Output"), gk::MixerRR, gk::MixerRG, gk::MixerRB),
+            output(tr("Green Output"), gk::MixerGR, gk::MixerGG, gk::MixerGB),
+            output(tr("Blue Output"), gk::MixerBR, gk::MixerBG, gk::MixerBB)}));
+    m_stack->addWidget(
+        makeBarPage(this, {output(tr("Gray Output"), gk::MixerMonoR, gk::MixerMonoG, gk::MixerMonoB)}));
 
     connect(m_mono, &QCheckBox::toggled, this, [this](bool on) {
         setValueOf(gradekeys::MixerMono, on ? 1.0 : 0.0);
@@ -1934,22 +1971,20 @@ void RgbMixerPanel::refresh()
 {
     m_refreshing = true;
     const GradeNode* n = m_session ? m_session->currentNode() : nullptr;
-    setEnabled(n && !n->isMixer());
+    setEnabled(canEditNode(m_session));
     const int64_t frame = m_session ? m_session->gradeFrame() : 0;
     for (const auto& [key, f] : std::as_const(m_fields)) {
         if (!f->isScrubbing())
             f->setValue(n ? n->value(key, frame) : gradekeys::defaultValue(key));
     }
-    for (const auto& [key, sl] : std::as_const(m_sliders)) {
-        if (!sl->isSliderDown())
-            setSliderValue(sl, n ? n->value(key, frame) : gradekeys::defaultValue(key));
+    for (const auto& [key, bar] : std::as_const(m_bars)) {
+        if (!bar->isDragging())
+            bar->setValue(n ? n->value(key, frame) : gradekeys::defaultValue(key));
     }
     const bool mono = n && n->value(gradekeys::MixerMono, frame) >= 0.5;
     m_mono->setChecked(mono);
     m_preserve->setChecked(n && n->value(gradekeys::MixerPreserve, frame) >= 0.5);
-    for (QToolButton* t : m_tabs)
-        t->setEnabled(!mono);
-    m_stack->setCurrentIndex(mono ? 3 : m_tab);
+    m_stack->setCurrentIndex(mono ? 1 : 0);
     m_refreshing = false;
 }
 
@@ -2060,7 +2095,7 @@ void AgxPanel::refresh()
 {
     m_refreshing = true;
     const GradeNode* n = m_session ? m_session->currentNode() : nullptr;
-    setEnabled(n && !n->isMixer());
+    setEnabled(canEditNode(m_session));
     const int64_t frame = m_session ? m_session->gradeFrame() : 0;
     const grademath::AgxValues v = n ? grademath::AgxValues::at(*n, frame) : grademath::AgxValues {};
     m_on->setChecked(v.on);

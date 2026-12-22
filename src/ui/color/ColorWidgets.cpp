@@ -608,6 +608,106 @@ void ColorWheel::mouseDoubleClickEvent(QMouseEvent* event)
         emit resetRequested();
 }
 
+// ---- LevelBar ----
+
+LevelBar::LevelBar(const QColor& colour, double lo, double hi, double neutral, QWidget* parent)
+    : QWidget(parent)
+    , m_colour(colour)
+    , m_lo(lo)
+    , m_hi(hi)
+    , m_neutral(neutral)
+    , m_value(neutral)
+{
+    setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Expanding);
+    setCursor(Qt::SizeVerCursor);
+}
+
+void LevelBar::setValue(double value)
+{
+    value = std::clamp(value, m_lo, m_hi);
+    if (value == m_value)
+        return;
+    m_value = value;
+    update();
+}
+
+QRectF LevelBar::groove() const
+{
+    constexpr double kWidth = 17.0;
+    const double w = std::min(kWidth, double(width()) - 4);
+    return QRectF((width() - w) / 2, 2, w, std::max(10.0, double(height()) - 4));
+}
+
+double LevelBar::yOf(double value) const
+{
+    const QRectF r = groove().adjusted(0, 2, 0, -2);
+    return r.bottom() - (value - m_lo) / (m_hi - m_lo) * r.height();
+}
+
+void LevelBar::paintEvent(QPaintEvent*)
+{
+    QPainter p(this);
+    p.setRenderHint(QPainter::Antialiasing);
+    const QPalette& pal = palette();
+    const QRectF r = groove();
+    p.setOpacity(isEnabled() ? 1.0 : 0.35);
+    p.setPen(QPen(pal.color(QPalette::Dark), 1));
+    p.setBrush(pal.color(QPalette::Base).darker(120));
+    p.drawRoundedRect(r, 2, 2);
+    const double rest = yOf(m_neutral), y = yOf(m_value);
+    QColor fill = m_colour;
+    fill.setAlpha(170);
+    p.setPen(Qt::NoPen);
+    p.setBrush(fill);
+    p.drawRect(QRectF(r.left() + 2, std::min(rest, y), r.width() - 4, std::abs(y - rest)));
+    QColor line = pal.color(QPalette::WindowText);
+    line.setAlpha(70);
+    p.setPen(QPen(line, 1));
+    p.drawLine(QPointF(r.left(), rest), QPointF(r.right(), rest));
+    p.setPen(QPen(m_colour, 2));
+    p.drawLine(QPointF(r.left() + 1, y), QPointF(r.right() - 1, y));
+}
+
+void LevelBar::mousePressEvent(QMouseEvent* event)
+{
+    if (event->button() != Qt::LeftButton)
+        return;
+    m_dragging = true;
+    m_pressY = event->position().y();
+    m_pressValue = m_value;
+    emit dragStarted();
+}
+
+void LevelBar::mouseMoveEvent(QMouseEvent* event)
+{
+    if (!m_dragging)
+        return;
+    double dy = m_pressY - event->position().y();
+    if (event->modifiers() & Qt::ShiftModifier)
+        dy *= 0.25;
+    const double v = std::clamp(
+        m_pressValue + dy / std::max(1.0, groove().height() - 4) * (m_hi - m_lo), m_lo, m_hi);
+    if (v == m_value)
+        return;
+    m_value = v;
+    update();
+    emit valueDragged(v);
+}
+
+void LevelBar::mouseReleaseEvent(QMouseEvent* event)
+{
+    if (event->button() != Qt::LeftButton || !m_dragging)
+        return;
+    m_dragging = false;
+    emit dragFinished();
+}
+
+void LevelBar::mouseDoubleClickEvent(QMouseEvent* event)
+{
+    if (event->button() == Qt::LeftButton)
+        emit resetRequested();
+}
+
 // ---- PrimaryBars ----
 
 PrimaryBars::PrimaryBars(Wheel wheel, QWidget* parent)

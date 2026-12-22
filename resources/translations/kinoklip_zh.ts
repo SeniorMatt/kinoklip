@@ -4960,6 +4960,18 @@ The program was probably closed by the system because the computer ran out of me
         <source>Reset Blur</source>
         <translation>重置模糊</translation>
     </message>
+    <message>
+        <source>R</source>
+        <translation>R</translation>
+    </message>
+    <message>
+        <source>G</source>
+        <translation>G</translation>
+    </message>
+    <message>
+        <source>B</source>
+        <translation>B</translation>
+    </message>
 </context>
 <context>
     <name>kk::BugReportDialog</name>
@@ -35016,6 +35028,34 @@ The timelines that use the project settings are converted: clips, markers and ef
         <source>Reset RGB Mixer</source>
         <translation>重置 RGB 混合器</translation>
     </message>
+    <message>
+        <source>R</source>
+        <translation>R</translation>
+    </message>
+    <message>
+        <source>G</source>
+        <translation>G</translation>
+    </message>
+    <message>
+        <source>B</source>
+        <translation>B</translation>
+    </message>
+    <message>
+        <source>Red Output</source>
+        <translation>红色输出</translation>
+    </message>
+    <message>
+        <source>Green Output</source>
+        <translation>绿色输出</translation>
+    </message>
+    <message>
+        <source>Blue Output</source>
+        <translation>蓝色输出</translation>
+    </message>
+    <message>
+        <source>Gray Output</source>
+        <translation>灰色输出</translation>
+    </message>
 </context>
 <context>
     <name>kk::SaveMediaCopy</name>
@@ -43127,6 +43167,13 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>Finds where somebody is speaking, so the subtitles are not invented over silence or music. It is small and runs on your computer; nothing is sent anywhere.</source>
         <translation>找出有人说话的位置，避免在静音或音乐上凭空生成字幕。它很小，在您的电脑上运行；不会向任何地方发送任何内容。</translation>
+    </message>
+</context>
+<context>
+    <name>kk::LevelBar</name>
+    <message>
+        <source>%1: drag up or down, Shift for fine steps; double-click resets it</source>
+        <translation>%1：上下拖动，按住 Shift 微调；双击重置</translation>
     </message>
 </context>
 </TS>

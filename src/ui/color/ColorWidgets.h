@@ -158,6 +158,46 @@ private:
     double m_pressValue = 0.0;
 };
 
+/// One upright bar for one value, drawn like PrimaryBars (Blur, Sharpen, Mist and RGB Mixer palettes).
+/// It fills from the neutral value; a drag moves it from where it is (Shift: finely), a double-click
+/// asks for a reset.
+class LevelBar : public QWidget
+{
+    Q_OBJECT
+public:
+    LevelBar(const QColor& colour, double lo, double hi, double neutral, QWidget* parent = nullptr);
+
+    [[nodiscard]] double value() const { return m_value; }
+    void setValue(double value); ///< does not emit
+    [[nodiscard]] bool isDragging() const { return m_dragging; }
+
+    [[nodiscard]] QSize sizeHint() const override { return {30, 120}; }
+    [[nodiscard]] QSize minimumSizeHint() const override { return {22, 36}; }
+
+Q_SIGNALS:
+    void dragStarted();
+    void valueDragged(double value);
+    void dragFinished();
+    void resetRequested();
+
+protected:
+    void paintEvent(QPaintEvent* event) override;
+    void mousePressEvent(QMouseEvent* event) override;
+    void mouseMoveEvent(QMouseEvent* event) override;
+    void mouseReleaseEvent(QMouseEvent* event) override;
+    void mouseDoubleClickEvent(QMouseEvent* event) override;
+
+private:
+    [[nodiscard]] QRectF groove() const;
+    [[nodiscard]] double yOf(double value) const;
+
+    QColor m_colour;
+    double m_lo, m_hi, m_neutral, m_value;
+    bool m_dragging = false;
+    double m_pressY = 0.0;
+    double m_pressValue = 0.0;
+};
+
 /// The Primaries palette: Lift, Gamma, Gain and Offset as wheels or bars, each with its Y R G
 /// B fields, and the adjustment rows (Temp, Tint, Contrast, Pivot, MD above; Boost, Shad, Hi,
 /// Sat, Hue, Lum Mix, Mix below), bound to the session's selected node at the playhead. The

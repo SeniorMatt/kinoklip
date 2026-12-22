@@ -4968,6 +4968,18 @@ Das Programm wurde wahrscheinlich vom System beendet, weil der Arbeitsspeicher d
         <source>Reset Blur</source>
         <translation>Unschärfe zurücksetzen</translation>
     </message>
+    <message>
+        <source>R</source>
+        <translation>R</translation>
+    </message>
+    <message>
+        <source>G</source>
+        <translation>G</translation>
+    </message>
+    <message>
+        <source>B</source>
+        <translation>B</translation>
+    </message>
 </context>
 <context>
     <name>kk::BugReportDialog</name>
@@ -35041,6 +35053,34 @@ Die Timelines, die die Projekteinstellungen verwenden, werden umgerechnet: Clips
         <source>Reset RGB Mixer</source>
         <translation>RGB-Mixer zurücksetzen</translation>
     </message>
+    <message>
+        <source>R</source>
+        <translation>R</translation>
+    </message>
+    <message>
+        <source>G</source>
+        <translation>G</translation>
+    </message>
+    <message>
+        <source>B</source>
+        <translation>B</translation>
+    </message>
+    <message>
+        <source>Red Output</source>
+        <translation>Rot-Ausgang</translation>
+    </message>
+    <message>
+        <source>Green Output</source>
+        <translation>Grün-Ausgang</translation>
+    </message>
+    <message>
+        <source>Blue Output</source>
+        <translation>Blau-Ausgang</translation>
+    </message>
+    <message>
+        <source>Gray Output</source>
+        <translation>Grau-Ausgang</translation>
+    </message>
 </context>
 <context>
     <name>kk::SaveMediaCopy</name>
@@ -43154,6 +43194,13 @@ Clips, Marker und Effekte bleiben zeitgleich und die Keyframes werden neu getakt
     <message>
         <source>Finds where somebody is speaking, so the subtitles are not invented over silence or music. It is small and runs on your computer; nothing is sent anywhere.</source>
         <translation>Findet, wo jemand spricht, damit Untertitel nicht über Stille oder Musik erfunden werden. Es ist klein und läuft auf Ihrem Computer; nichts wird irgendwohin gesendet.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::LevelBar</name>
+    <message>
+        <source>%1: drag up or down, Shift for fine steps; double-click resets it</source>
+        <translation>%1: nach oben oder unten ziehen, Umschalt für feine Schritte; Doppelklick setzt zurück</translation>
     </message>
 </context>
 </TS>
