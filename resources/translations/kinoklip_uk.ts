@@ -39070,6 +39070,22 @@ Restart Kinoklip to apply them.</source>
         <source>Show Source Timecode</source>
         <translation>Показати вихідний таймкод</translation>
     </message>
+    <message>
+        <source>Color Strip</source>
+        <translation>Кольорова смуга</translation>
+    </message>
+    <message>
+        <source>A thin strip with the most prominent colors of each video clip over time</source>
+        <translation>Тонка смуга з найпомітнішими кольорами кожного відеокліпу в часі</translation>
+    </message>
+    <message>
+        <source>Color Waveforms by Pitch</source>
+        <translation>Фарбувати хвилі за висотою звуку</translation>
+    </message>
+    <message>
+        <source>Bass red, mids green, highs blue</source>
+        <translation>Низькі червоні, середні зелені, високі сині</translation>
+    </message>
 </context>
 <context>
     <name>kk::TimelineTabs</name>

@@ -39018,6 +39018,22 @@ Restart Kinoklip to apply them.</source>
         <source>Show Source Timecode</source>
         <translation>显示源时间码</translation>
     </message>
+    <message>
+        <source>Color Strip</source>
+        <translation>颜色条</translation>
+    </message>
+    <message>
+        <source>A thin strip with the most prominent colors of each video clip over time</source>
+        <translation>细条，显示每个视频片段随时间变化的主要颜色</translation>
+    </message>
+    <message>
+        <source>Color Waveforms by Pitch</source>
+        <translation>按音高为波形着色</translation>
+    </message>
+    <message>
+        <source>Bass red, mids green, highs blue</source>
+        <translation>低音红色，中音绿色，高音蓝色</translation>
+    </message>
 </context>
 <context>
     <name>kk::TimelineTabs</name>

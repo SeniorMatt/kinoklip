@@ -39044,6 +39044,22 @@ Kinoklip neu starten, um sie anzuwenden.</translation>
         <source>Show Source Timecode</source>
         <translation>Quell-Timecode anzeigen</translation>
     </message>
+    <message>
+        <source>Color Strip</source>
+        <translation>Farbstreifen</translation>
+    </message>
+    <message>
+        <source>A thin strip with the most prominent colors of each video clip over time</source>
+        <translation>Ein schmaler Streifen mit den auffälligsten Farben jedes Videoclips im Zeitverlauf</translation>
+    </message>
+    <message>
+        <source>Color Waveforms by Pitch</source>
+        <translation>Wellenformen nach Tonhöhe färben</translation>
+    </message>
+    <message>
+        <source>Bass red, mids green, highs blue</source>
+        <translation>Bass rot, Mitten grün, Höhen blau</translation>
+    </message>
 </context>
 <context>
     <name>kk::TimelineTabs</name>
