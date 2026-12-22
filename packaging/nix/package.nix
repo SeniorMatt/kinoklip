@@ -96,7 +96,9 @@ stdenv.mkDerivation {
     runHook preInstall
     install -Dm755 kinoklip $out/bin/kinoklip
     mkdir -p $out/lib/kinoklip-ggml
-    cp -P libwhisper.so* libggml.so* libggml-base.so* $out/lib/
+    # (in the subfolders of the build tree; nullglob is on, so no plain patterns)
+    find whisper -name 'libwhisper.so*' -exec cp -P -t $out/lib {} +
+    find whisper -name 'libggml*.so*' -exec cp -P -t $out/lib {} +
     if [ -d kinoklip-ggml ]; then cp kinoklip-ggml/*.so $out/lib/kinoklip-ggml/; fi
     install -Dm644 $src/packaging/linux/org.kinoklip.Kinoklip.desktop \
       $out/share/applications/org.kinoklip.Kinoklip.desktop

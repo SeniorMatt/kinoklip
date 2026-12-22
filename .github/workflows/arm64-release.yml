@@ -172,7 +172,7 @@ jobs:
           QT_QPA_PLATFORM=offscreen ctest --test-dir "$KK_BUILD_DIR" -L quick -j2 --output-on-failure
 
       - name: Speech engine speed (baseline CPU variant against the chosen one)
-        if: ${{ inputs.run_tests }}
+        if: ${{ !cancelled() && inputs.run_tests }}
         continue-on-error: true
         env:
           QT_QPA_PLATFORM: offscreen
