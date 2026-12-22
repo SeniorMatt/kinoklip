@@ -153,7 +153,7 @@ private Q_SLOTS:
             s.video.tuning.extra = extra;
             QString error;
             QVERIFY(!s.validate(&error));
-            QVERIFY(!checkEncoderTuning(s.video, QSize(320, 180), Rational {25, 1}).isEmpty());
+            QVERIFY(!exporter::checkEncoderTuning(s.video, QSize(320, 180), Rational {25, 1}).isEmpty());
             QVERIFY(!QFile::exists(target));
         }
         QVERIFY(encoderFileOption(QStringLiteral("me=umh:subme=9:aq-mode=3")).isEmpty());
