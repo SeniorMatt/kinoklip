@@ -1573,6 +1573,15 @@ private slots:
     {
         Fixture f;
         f.showPage(QSize(1176, 676));
+        // macOS and Windows keep a window within the screen (1024 px wide on GitHub's Macs): lay it out
+        // off the screen then, at the size this is about.
+        if (f.window->size() != QSize(1176, 676)) {
+            f.window->hide();
+            f.window->setAttribute(Qt::WA_DontShowOnScreen, true);
+            f.window->resize(1176, 676);
+            f.window->show();
+        }
+        QCOMPARE(f.window->size(), QSize(1176, 676));
         for (int i = 0; i < 5; ++i)
             QTest::qWait(20);
         ColorPage* page = f.page();
