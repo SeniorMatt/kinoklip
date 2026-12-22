@@ -4469,16 +4469,6 @@ The Inspector's Transform, Cropping and Masks sections stay as they are (Resolve
 | 287.4 | Clip > Retime > Reset Clip Speed sets the selected clips back to 100 %, forward, without speed points. | done (resolvefns) |
 | 287.5 | Timeline > Lock All Tracks / Unlock All Tracks sets the lock of every track in one undo step. | done (resolvefns) |
 
-<<<<<<< HEAD
-## 289. Animated titles
-
-| # | Behaviour | Status |
-|---|---|---|
-| 289.1 | Inspector > Title has Animate In and Animate Out (None, Type, Fade, Rise, Fall, Slide, Pop, Bounce, Spin), In Length and Out Length in seconds, Animate By (Letter, Word, Line) and Order (Forward, Backward, From the Center, Random). Every text layer has its own. | done (textanimator) |
-| 289.2 | The first frame of In and the last frame of Out show nothing; between them the title is drawn exactly as without animation, with no jump where the animation ends. A background box fades with the text. | done (textanimator) |
-| 289.3 | A clip too short for both shares its time between them in proportion. Leaving goes in the same order as arriving. | done (textanimator) |
-| 289.4 | Effects library > Titles: Rising Text, Popping Words and Sliding Lower Third. Titles of older projects look as before. | done (textanimator) |
-=======
 ## 288. 5.1 surround (#100)
 
 | # | Behaviour | Status |
@@ -4489,7 +4479,15 @@ The Inspector's Transform, Cropping and Masks sections stay as they are (Resolve
 | 288.4 | Bus strips, the master fader and effects on the main bus work on stereo only: in 5.1 the bus strips are disabled with a tooltip, and Timeline Settings says so. | done |
 | 288.5 | Deliver offers 5.1 Surround or Stereo (downmix) when the timeline is 5.1 and the container has a codec for six channels, and lists only such codecs for 5.1. Otherwise the file is the stereo downmix and the panel says so. | done (surroundexport) |
 | 288.6 | A 5.1 file has the 5.1 channel layout and a sound panned to one speaker lands in that channel only. The True Peak limiter does not work on 6 channels, and the loudness is measured on the stereo downmix; Deliver and the export say so. | done (surroundexport) |
->>>>>>> next
+
+## 289. Animated titles
+
+| # | Behaviour | Status |
+|---|---|---|
+| 289.1 | Inspector > Title has Animate In and Animate Out (None, Type, Fade, Rise, Fall, Slide, Pop, Bounce, Spin), In Length and Out Length in seconds, Animate By (Letter, Word, Line) and Order (Forward, Backward, From the Center, Random). Every text layer has its own. | done (textanimator) |
+| 289.2 | The first frame of In and the last frame of Out show nothing; between them the title is drawn exactly as without animation, with no jump where the animation ends. A background box fades with the text. | done (textanimator) |
+| 289.3 | A clip too short for both shares its time between them in proportion. Leaving goes in the same order as arriving. | done (textanimator) |
+| 289.4 | Effects library > Titles: Rising Text, Popping Words and Sliding Lower Third. Titles of older projects look as before. | done (textanimator) |
 
 ## 290. Create Subtitles from Audio
 
