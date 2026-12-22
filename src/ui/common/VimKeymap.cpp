@@ -76,7 +76,7 @@ const QStringList kBuiltins {// motions (VimGrammar.h) and marks
     // the clip keys (they open the command line) and the render queue
     QStringLiteral("clip_volume"), QStringLiteral("clip_opacity"), QStringLiteral("clip_zoom"),
     QStringLiteral("clip_position"), QStringLiteral("clip_rotation"), QStringLiteral("clip_speed"),
-    QStringLiteral("clip_fadein"), QStringLiteral("clip_fadeout"), QStringLiteral("export_add"),
+    QStringLiteral("clip_saturation"), QStringLiteral("clip_fadein"), QStringLiteral("clip_fadeout"), QStringLiteral("export_add"),
     QStringLiteral("export_start"),
     // lists and trees (VimListHost.h)
     QStringLiteral("row_down"), QStringLiteral("row_up"), QStringLiteral("row_first"),

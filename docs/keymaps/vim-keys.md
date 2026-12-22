@@ -366,6 +366,7 @@ the timeline, and `o l h - a r` open, go up, add a bin and rename.
 | `<leader>cs` | speed (1 = normal) | `vim:clip_speed` |
 | `<leader>ci` | fade in, frames or timecode | `vim:clip_fadein` |
 | `<leader>cO` | fade out, frames or timecode | `vim:clip_fadeout` |
+| `<leader>cS` | colour saturation (1 = normal) | `vim:clip_saturation` |
 | `<leader>cf` | freeze frame | `action:clip.freeze_frame` |
 | `<leader>cR` | reset volume, picture and fades | `ex:clip reset` |
 | **`<leader>m`** | **marks** | |

@@ -183,6 +183,7 @@
  {"context": "global", "modes": "n", "keys": "<leader>cs", "run": ["vim:clip_speed"], "type": "command", "desc": "speed (1 = normal)"},
  {"context": "global", "modes": "n", "keys": "<leader>ci", "run": ["vim:clip_fadein"], "type": "command", "desc": "fade in, frames or timecode"},
  {"context": "global", "modes": "n", "keys": "<leader>cO", "run": ["vim:clip_fadeout"], "type": "command", "desc": "fade out, frames or timecode"},
+ {"context": "global", "modes": "n", "keys": "<leader>cS", "run": ["vim:clip_saturation"], "type": "command", "desc": "colour saturation (1 = normal)"},
  {"context": "global", "modes": "n", "keys": "<leader>cf", "run": ["action:clip.freeze_frame"], "type": "command", "desc": "freeze frame"},
  {"context": "global", "modes": "n", "keys": "<leader>cR", "run": ["ex:clip reset"], "type": "command", "desc": "reset volume, picture and fades"},
  {"context": "global", "modes": "n", "keys": "<leader>mi", "run": ["action:mark.in"], "type": "command", "desc": "mark In"},
