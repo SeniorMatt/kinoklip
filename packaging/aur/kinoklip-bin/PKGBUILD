@@ -3,6 +3,7 @@ pkgname=kinoklip-bin
 _name=kinoklip
 pkgver=1.17.3
 pkgrel=1
+epoch=1 # 0.18.0 follows 1.17.3
 pkgdesc='Video editor with the layout and shortcuts of DaVinci Resolve (release AppImage, extracted)'
 arch=('x86_64' 'aarch64')
 url='https://github.com/SeniorMatt/kinoklip'
