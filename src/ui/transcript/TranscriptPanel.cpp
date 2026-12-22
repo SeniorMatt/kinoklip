@@ -22,6 +22,7 @@
 #include <QClipboard>
 #include <QComboBox>
 #include <QGuiApplication>
+#include <QGridLayout>
 #include <QHBoxLayout>
 #include <QInputDialog>
 #include <QKeyEvent>
@@ -73,7 +74,11 @@ TranscriptPanel::TranscriptPanel(AppContext& ctx, QWidget* parent)
         box->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
         box->setMinimumContentsLength(6);
     };
-    auto* options = new QHBoxLayout;
+    // Three short rows: the panel starts in a column about 240 px wide.
+    auto* options = new QGridLayout;
+    options->setSpacing(4);
+    options->setColumnStretch(0, 1);
+    options->setColumnStretch(1, 1);
     m_mode = new QComboBox;
     m_mode->setObjectName(QStringLiteral("TranscriptMode"));
     m_mode->addItem(tr("Timeline"), int(Mode::Timeline));
@@ -89,7 +94,7 @@ TranscriptPanel::TranscriptPanel(AppContext& ctx, QWidget* parent)
     m_model->setObjectName(QStringLiteral("TranscriptModel"));
     m_model->setToolTip(tr("Larger speech models are more accurate and slower."));
     for (const auto& m : transcribe::whisperModels())
-        m_model->addItem(m.name, m.id);
+        m_model->addItem(m.name.section(QStringLiteral(": "), -1), m.id); // "Base", "Small"
     const QSettings settings;
     m_language->setCurrentIndex(std::max(
         0, m_language->findData(settings.value(QLatin1String(kLanguageKey)).toString())));
@@ -99,18 +104,23 @@ TranscriptPanel::TranscriptPanel(AppContext& ctx, QWidget* parent)
     m_model->setCurrentIndex(std::max(0, model));
     for (QComboBox* box : {m_mode, m_language, m_model}) {
         compact(box);
-        options->addWidget(box, 1);
     }
+    options->addWidget(m_mode, 0, 0);
+    options->addWidget(m_language, 1, 0);
+    options->addWidget(m_model, 1, 1);
     layout->addLayout(options);
 
     auto* commands = new QHBoxLayout;
-    const auto button = [commands](const QString& text, const char* name, const QString& tip) {
+    const auto button = [commands, options](const QString& text, const char* name, const QString& tip) {
         auto* b = new QPushButton(text);
         b->setObjectName(QLatin1String(name));
         b->setToolTip(tip);
         b->setAutoDefault(false);
         b->setMinimumWidth(40);
-        commands->addWidget(b, 1);
+        if (qstrcmp(name, "TranscriptTranscribe") == 0)
+            options->addWidget(b, 0, 1);
+        else
+            commands->addWidget(b, 1);
         return b;
     };
     m_transcribe = button(tr("Transcribe"), "TranscriptTranscribe",

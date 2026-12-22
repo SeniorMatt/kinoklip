@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "transcribe/TranscribeService.h"
+#include "transcribe/Segmenter.h"
 
 #include "transcribe/AudioPrep.h"
 #include "transcribe/WhisperBackend.h"
@@ -94,6 +95,7 @@ Result runRequest(const Request& request, const std::atomic<bool>* cancel,
         return result;
     }
     dropNonSpeech(&result.transcript);
+    limitWordLengths(&result.transcript);
     result.ok = true;
     report(1.0);
     return result;

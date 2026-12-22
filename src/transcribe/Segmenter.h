@@ -56,4 +56,9 @@ struct Cue
 /// The cues as plain subtitle cues (for exporting them as SRT / VTT).
 [[nodiscard]] QVector<SubtitleCue> toSubtitleCues(const QVector<Cue>& cues);
 
+/// With speech detection the engine ends the last word before a silence where the silence ends. The
+/// subtitle would hang on the screen all that time, and deleting the word in the Transcript panel
+/// would cut the silence too: every word ends after the longest time it can take.
+void limitWordLengths(Transcript* transcript);
+
 } // namespace kk::transcribe

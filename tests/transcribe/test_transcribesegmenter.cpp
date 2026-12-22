@@ -128,6 +128,18 @@ private slots:
         QVERIFY(cues[1].startUs >= 10'000'000);
     }
 
+    // The transcript itself too: deleting "country." in the Transcript panel must not cut the silence.
+    void limitWordLengthsFreesTheSilence()
+    {
+        Transcript tr = speech({"for", "your", "country."});
+        tr.segments[0].words[2].endUs = tr.segments[0].endUs = 10'000'000;
+        const Word first = tr.segments[0].words[0];
+        limitWordLengths(&tr);
+        QVERIFY(tr.segments[0].words[2].endUs < 3'000'000);
+        QCOMPARE(tr.segments[0].endUs, tr.segments[0].words[2].endUs);
+        QCOMPARE(tr.segments[0].words[0], first);
+    }
+
     void cuesNeverOverlapAndKeepOrder()
     {
         QStringList words;

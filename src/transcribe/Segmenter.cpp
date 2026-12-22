@@ -114,17 +114,19 @@ QString joinLine(const QStringList& words)
     return out;
 }
 
+/// No word lasts longer than a slow speaker needs for it (see limitWordLengths()).
+int64_t longestWordUs(const QString& text)
+{
+    return 500'000 + int64_t(140'000) * columns(text);
+}
+
 /// Cuts a word longer than @p limit characters into pieces (texts without spaces).
 void addWord(QVector<FlatWord>& out, const Word& w, int segment, int limit)
 {
     const QString text = w.text.trimmed();
     if (text.isEmpty())
         return;
-    // With speech detection the engine ends the last word before a silence where the silence ends, and
-    // the subtitle would hang on the screen all that time: no word lasts longer than a slow speaker
-    // needs for it.
-    const int64_t longest = 500'000 + int64_t(140'000) * columns(text);
-    const int64_t end = std::clamp(w.endUs, w.startUs, w.startUs + longest);
+    const int64_t end = std::clamp(w.endUs, w.startUs, w.startUs + longestWordUs(text));
     if (columns(text) <= limit) {
         out.append({text, w.startUs, end, segment});
         return;
@@ -305,6 +307,18 @@ QVector<SubtitleCue> toSubtitleCues(const QVector<Cue>& cues)
         out.append(s);
     }
     return out;
+}
+
+void limitWordLengths(Transcript* transcript)
+{
+    if (!transcript)
+        return;
+    for (Segment& segment : transcript->segments) {
+        for (Word& w : segment.words)
+            w.endUs = std::clamp(w.endUs, w.startUs, w.startUs + longestWordUs(w.text));
+        if (!segment.words.isEmpty())
+            segment.endUs = std::clamp(segment.endUs, segment.startUs, std::max(segment.startUs, segment.words.last().endUs));
+    }
 }
 
 } // namespace kk::transcribe
