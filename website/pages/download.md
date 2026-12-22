@@ -48,9 +48,10 @@ The Windows version is a preview and gets less testing than the Linux one. The i
 
 ## macOS (preview)
 
-An early preview for Apple silicon Macs with macOS 15 or newer is in the nightly builds:
-[KinoklipNightly-macos-arm64.dmg](https://github.com/SeniorMatt/kinoklip/releases/download/nightly/KinoklipNightly-macos-arm64.dmg).
-It has had very little use on real Macs, so keep backups of your projects.
+An early preview for Apple silicon Macs with macOS 15 or newer is part of the
+[nightly builds](https://github.com/SeniorMatt/kinoklip/releases/tag/nightly): `KinoklipNightly-macos-arm64.dmg`. On a day
+when the Mac build did not work out, the file is missing there. It has had very little use on real Macs, so keep backups of
+your projects.
 
 The app is not notarized by Apple, so macOS blocks it the first time. Drag Kinoklip to Applications, start it once, then
 open System Settings > Privacy & Security and choose **Open Anyway** next to the message about Kinoklip. It does not update
