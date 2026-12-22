@@ -102,6 +102,16 @@ jobs:
       - name: Flathub remote in the fresh system installation
         run: flatpak remote-add --system --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
 
+      # One slow server (a timeout) used to fail the whole build: fetch the sources first, with retries.
+      # The build step below finds them in .flatpak-builder.
+      - name: Download the sources
+        run: |
+          for try in 1 2 3 4; do
+            flatpak-builder --download-only --force-clean --arch=${{ matrix.arch }} build-sources packaging/flatpak/org.kinoklip.Kinoklip.yml && break
+            echo "attempt $try failed"; sleep 60
+          done
+          rm -rf build-sources
+
       - name: Build
         uses: flatpak/flatpak-github-actions/flatpak-builder@v6
         with:
