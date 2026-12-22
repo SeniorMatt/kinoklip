@@ -16,19 +16,21 @@ set(KK_TESTS_RELEASE
 
 # Slower than about 5 s: whole-window pages, vim suites, stabilizer, process-level and render tests.
 set(KK_TESTS_FULL
+  test_scrubnear
   test_vimcmdline test_vimfilm test_vimkeys test_vimoption test_vimpanels test_vimmixer test_compositingpage
   test_stabilizer test_stabilizecommand test_smartreframe test_maskcommand test_stabilizejob test_stabilizespeed test_stabilizeui test_stabilizerender
   test_livecontrol test_cutpage test_editkeys test_menulayout test_menusearch test_mainwindow test_singlefile
   test_menureference test_container test_polish2shots test_pagespring test_e2eflow
   test_bughunt12 test_inapphelp test_audiopage test_analyzerui test_trackeffectsui test_loudnessui test_trackers test_schemecolors
   test_embeddedmedia test_cli test_voiceover test_pagecommands test_openurl test_audiosync
-  test_timelinespeed test_videodecoder test_scrubnear test_polish4shots test_effectstackshots test_shaderfxshots test_pointtracker test_mediamanagement test_commands
+  test_timelinespeed test_videodecoder test_polish4shots test_effectstackshots test_shaderfxshots test_pointtracker test_mediamanagement test_commands
   test_pagebar test_popout test_pageswitchtiming test_adjustment test_inputlutui check_menu_reference test_pluginrender test_ofxrender
 )
 
 # Fast pure-logic and UI tests.
 set(KK_TESTS_QUICK
   test_quicktools
+  test_objectremoval
   test_online
   test_trackerpreprocess test_gpucrashguard test_updatecheck
   test_clipoverview test_clipoverviewpaint test_scrollcopyguard test_fractionalflush test_fontpicker test_layoutpresetfile test_svgimport test_assistantapi test_cubelut test_lumawipe test_shadertoy test_shaderfx

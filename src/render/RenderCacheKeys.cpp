@@ -10,6 +10,8 @@
 #include "core/Retime.h"
 #include "core/Serialization.h"
 #include "magicmask/MagicMaskStore.h"
+#include "removal/FillStore.h"
+#include "core/VideoEffectKeys.h"
 
 #include "plugins/OfxRegistry.h"
 #include "plugins/PluginRegistry.h"
@@ -205,6 +207,14 @@ private:
         }
         h.addData(canonicalJson(json));
         addGradeLuts(h, clip.grade); // the grade JSON names its LUTs; their content counts too
+        // Object Removal's AI fill and the Magic Mask it removes are pictures kept outside the
+        // project (spec 354).
+        if (std::any_of(clip.effects.begin(), clip.effects.end(), [](const EffectInstance& e) {
+                return e.type == QLatin1String(fxid::ObjectRemoval);
+            }))
+            h.addData(QByteArrayLiteral("fill:")
+                + QByteArray::number(removal::FillStore::instance().generation()) + ':'
+                + QByteArray::number(magicmask::MagicMaskStore::instance().generation()));
         ClipGrade joined;
         if (&gradegroups::renderGrade(m_root, clip, joined) == &joined) {
             h.addData(canonicalJson(serialization::gradeToJson(joined))); // the group's grades

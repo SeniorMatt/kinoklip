@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // ColorMagicMask — the Magic Mask palette of the Color page (spec 226; Optional AI). The user
 // clicks on a person or object in the viewer (Add Point), clicks on what does not belong to it
-// (Remove Point) or drags a box around it (Draw Box); a local segmentation model (MobileSAM, run
-// with ONNX Runtime) outlines it on that frame. Track Forward / Track Reverse then follow it
+// (Remove Point) or drags a box around it (Draw Box); a local segmentation model (SAM 2.1, or
+// MobileSAM without it; run with ONNX Runtime) outlines it on that frame. Track Forward / Track Reverse then follow it
 // through the clip frame by frame (magicmask/MaskPropagation.h). The mask pictures live in the
 // MagicMaskStore; the selected node keeps only their id (GradeMagicMask) and limits itself to the
 // subject, like a power window does. Invert and Softness shape that limit; Clear removes the mask.
@@ -99,6 +99,7 @@ public:
     [[nodiscard]] QToolButton* clearButton() const { return m_clear; }
     [[nodiscard]] QToolButton* downloadButton() const { return m_download; }
     [[nodiscard]] QCheckBox* invertBox() const { return m_invert; }
+    [[nodiscard]] QCheckBox* refineBox() const { return m_refine; }
     [[nodiscard]] ValueField* softnessField() const { return m_softness; }
     [[nodiscard]] QProgressBar* progressBar() const { return m_progress; }
 
@@ -135,6 +136,7 @@ private:
     QToolButton* m_clear = nullptr;
     QToolButton* m_download = nullptr;
     QCheckBox* m_invert = nullptr;
+    QCheckBox* m_refine = nullptr;
     ValueField* m_softness = nullptr;
     QProgressBar* m_progress = nullptr;
     QLabel* m_status = nullptr;

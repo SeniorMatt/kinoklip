@@ -30,7 +30,9 @@
 #include "core/SessionLog.h"
 #include "export/RenderCommand.h"
 #include "media/HwAccel.h"
+#include "magicmask/MagicMaskStore.h"
 #include "matting/MatteService.h"
+#include "removal/FillService.h"
 #include "media/MediaCache.h"
 #include "pack/ProjectPackage.h"
 #include "plugins/AudioPluginRegistry.h"
@@ -544,6 +546,17 @@ int main(int argc, char** argv)
     QObject::connect(&kk::matting::MatteService::instance(), &kk::matting::MatteService::matteComputed,
         matteRedraw, [matteRedraw] {
             if (!matteRedraw->isActive())
+                matteRedraw->start();
+        });
+    // Magic Mask pictures of an earlier session are needed before the Color page is first shown
+    // (Object Removal, export); a finished AI fill is drawn at once.
+    if (kk::magicmask::MagicMaskStore::instance().root().isEmpty())
+        kk::magicmask::MagicMaskStore::instance().setRoot(
+            QStandardPaths::writableLocation(QStandardPaths::CacheLocation)
+            + QStringLiteral("/MagicMask"));
+    QObject::connect(&kk::removal::FillService::instance(), &kk::removal::FillService::changed,
+        matteRedraw, [matteRedraw] {
+            if (!kk::removal::FillService::instance().isRunning())
                 matteRedraw->start();
         });
 

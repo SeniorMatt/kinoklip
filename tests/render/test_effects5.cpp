@@ -6,6 +6,7 @@
 // one frame, a flickering and a colour-drifting grey scene; lossless, so the expected values
 // are exact) and on the barcode fixture, whose frame index tells which frame was read. GPU cases
 // skip without OpenGL. Also writes the contact sheet effects-5.png when KK_EFFECT_SHEETS is set.
+#include "removal/FillStore.h"
 #include "RenderTestUtil.h"
 #include "core/EffectRegistry.h"
 #include "core/Generators.h"
@@ -988,6 +989,31 @@ private slots:
     }
 
     // ---- Object Removal (clean plate) ----
+
+    void objectRemovalShowsTheMadeAiFill()
+    {
+        if (!gpuReady())
+            QSKIP("no OpenGL");
+        TimelineData t = emptyT();
+        const QImage plain = footage(QStringLiteral("motion"), {}, 20);
+        QTemporaryDir dir;
+        removal::FillStore::instance().setRoot(dir.path());
+        // The left half of the picture filled with green, the rest untouched.
+        QImage fill(64, 36, QImage::Format_ARGB32);
+        fill.fill(0);
+        for (int y = 0; y < 36; ++y)
+            for (int x = 0; x < 32; ++x)
+                fill.setPixel(x, y, qRgba(0, 255, 0, 255));
+        for (int ms = 0; ms <= 2000; ms += 20)
+            removal::FillStore::instance().put(77, ms, fill);
+        const QImage out = footage(QStringLiteral("motion"),
+            {effect(t, fxid::ObjectRemoval, {},
+                {{k::FillMode, k::FillAi}, {k::FillId, QStringLiteral("77")}})},
+            20);
+        const QColor left = out.pixelColor(out.width() / 4, out.height() / 2);
+        QVERIFY2(left.green() > 240 && left.red() < 15, qPrintable(left.name()));
+        QCOMPARE(out.pixel(out.width() - 10, 10), plain.pixel(plain.width() - 10, 10));
+    }
 
     void objectRemovalReadsFramesFurtherApart()
     {

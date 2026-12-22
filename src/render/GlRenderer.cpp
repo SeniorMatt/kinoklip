@@ -48,6 +48,16 @@ namespace kk::render {
 
 namespace {
 
+/// The Magic Mask a clip's grade carries (spec 354), 0 without.
+quint64 firstMagicMask(const ClipData& clip)
+{
+    for (const GradeNode& n : clip.grade.nodes)
+        if (n.magic.id != 0)
+            return n.magic.id;
+    return 0;
+}
+
+
 /// Largest texture/target edge we allocate (GL 3.3 guarantees 1024; real GPUs do ≥ 8192).
 constexpr int kMaxTargetEdge = 8192;
 /// Title textures kept in the cache (each is the text's bounding box, typically < 2 MB).
@@ -1605,6 +1615,7 @@ void GlRenderer::drawClip(
                 : 0.0;
             in.mediaPath = m_media ? m_media->value(clip.mediaId) : QString();
             in.waitForAi = m_waitForAi;
+            in.magicMask = firstMagicMask(clip);
             in.mask = m_activeInstances[i]->mask ? &*m_activeInstances[i]->mask : nullptr;
             std::vector<const MaskData*> maskRun;
             size_t consumed = i;
@@ -1688,6 +1699,7 @@ void GlRenderer::applyEffects(const LayerJob& job, int64_t at, size_t count, Poo
             : 0.0;
         in.mediaPath = m_media ? m_media->value(job.clip->mediaId) : QString();
         in.waitForAi = m_waitForAi;
+        in.magicMask = firstMagicMask(*job.clip);
         in.mask = job.instances[i]->mask ? &*job.instances[i]->mask : nullptr;
         std::vector<const MaskData*> maskRun;
         size_t consumed = i;

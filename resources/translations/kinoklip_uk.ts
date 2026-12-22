@@ -788,6 +788,30 @@ The program was probably closed by the system because the computer ran out of me
 
 %1</translation>
     </message>
+    <message>
+        <source>This clip has no Magic Mask yet: make one in the Magic Mask palette of the Color page.</source>
+        <translation>У цього кліпу ще немає Magic Mask: створіть її в палітрі Magic Mask на сторінці Color.</translation>
+    </message>
+    <message>
+        <source>Filling the clip...</source>
+        <translation>Заповнення кліпу...</translation>
+    </message>
+    <message>
+        <source>AI Fill is not part of this build.</source>
+        <translation>Заповнення ШІ немає в цій збірці.</translation>
+    </message>
+    <message>
+        <source>AI Fill needs its model. Surrounding Frames works without it.</source>
+        <translation>Заповненню ШІ потрібна модель. Сусідні кадри працюють без неї.</translation>
+    </message>
+    <message>
+        <source>The AI fill is ready.</source>
+        <translation>Заповнення ШІ готове.</translation>
+    </message>
+    <message>
+        <source>Press Generate AI Fill. Background that other frames show is used first; only the rest is painted by the model.</source>
+        <translation>Натисніть «Створити заповнення ШІ». Спочатку береться тло, видиме в інших кадрах; модель малює лише решту.</translation>
+    </message>
 </context>
 <context>
     <name>TimelineRepair</name>
@@ -4220,6 +4244,22 @@ The program was probably closed by the system because the computer ran out of me
     <message>
         <source>Remove Smart Reframe Model</source>
         <translation>Видалити модель Smart Reframe</translation>
+    </message>
+    <message>
+        <source>Download the %1 model to this computer. It is only downloaded when you ask.</source>
+        <translation>Завантажити модель %1 на цей комп’ютер. Вона завантажується лише на ваше прохання.</translation>
+    </message>
+    <message>
+        <source>Remove the downloaded %1 model?</source>
+        <translation>Видалити завантажену модель %1?</translation>
+    </message>
+    <message>
+        <source>installed</source>
+        <translation>встановлена</translation>
+    </message>
+    <message>
+        <source>AI tool: Object Removal fill</source>
+        <translation>Інструмент ШІ: заповнення при видаленні об’єктів</translation>
     </message>
 </context>
 <context>
@@ -11198,6 +11238,30 @@ Thank you for watching</source>
     <message>
         <source>Long horizontal blue streaks and faint ghosts from the bright lights, like an anamorphic lens</source>
         <translation>Довгі горизонтальні сині смуги та слабкі привиди від яскравих джерел світла, як в анаморфного об’єктива</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Видалити</translation>
+    </message>
+    <message>
+        <source>The Region Below</source>
+        <translation>Область нижче</translation>
+    </message>
+    <message>
+        <source>The Magic Mask Subject</source>
+        <translation>Об’єкт Magic Mask</translation>
+    </message>
+    <message>
+        <source>Grow Magic Mask</source>
+        <translation>Розширити Magic Mask</translation>
+    </message>
+    <message>
+        <source>Surrounding Frames</source>
+        <translation>Сусідні кадри</translation>
+    </message>
+    <message>
+        <source>AI Fill</source>
+        <translation>Заповнення ШІ</translation>
     </message>
 </context>
 <context>
@@ -22873,6 +22937,18 @@ Drag one from the Effects library onto the clip, or add one here.</source>
     <message>
         <source>Smart Reframe...</source>
         <translation>Smart Reframe...</translation>
+    </message>
+    <message>
+        <source>AI Fill is an AI tool. The model runs on this computer; nothing is uploaded.</source>
+        <translation>Заповнення ШІ — це інструмент ШІ. Модель працює на цьому комп’ютері; нічого не вивантажується.</translation>
+    </message>
+    <message>
+        <source>Generate AI Fill</source>
+        <translation>Створити заповнення ШІ</translation>
+    </message>
+    <message>
+        <source>Fill the removed object on every frame of the clip. Generate again after changing the region, the mask or the trim.</source>
+        <translation>Заповнює видалений об’єкт у всіх кадрах кліпу. Створіть знову після зміни області, маски чи обрізання.</translation>
     </message>
 </context>
 <context>
@@ -45119,6 +45195,71 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>Video Clean Feed</source>
         <translation>Чисте відео на екран</translation>
+    </message>
+</context>
+<context>
+    <name>kk::removal</name>
+    <message>
+        <source>There is nothing to fill.</source>
+        <translation>Немає чого заповнювати.</translation>
+    </message>
+    <message>
+        <source>A frame of the clip could not be decoded.</source>
+        <translation>Не вдалося декодувати кадр кліпу.</translation>
+    </message>
+    <message>
+        <source>The mask of a frame is missing.</source>
+        <translation>Відсутня маска кадру.</translation>
+    </message>
+    <message>
+        <source>The fill could not be written to disk.</source>
+        <translation>Не вдалося записати заповнення на диск.</translation>
+    </message>
+    <message>
+        <source>The model could not paint a frame.</source>
+        <translation>Модель не змогла намалювати кадр.</translation>
+    </message>
+    <message>
+        <source>The AI fill is ready.</source>
+        <translation>Заповнення ШІ готове.</translation>
+    </message>
+    <message>
+        <source>Stopped.</source>
+        <translation>Зупинено.</translation>
+    </message>
+    <message>
+        <source>The model could not be loaded: %1</source>
+        <translation>Не вдалося завантажити модель: %1</translation>
+    </message>
+    <message>
+        <source>This build of Kinoklip has no AI runtime (ONNX Runtime).</source>
+        <translation>У цій збірці Kinoklip немає середовища виконання ШІ (ONNX Runtime).</translation>
+    </message>
+    <message>
+        <source>Optional AI for Object Removal: paints background that no frame of the clip ever shows. It runs on your computer; nothing is sent anywhere.</source>
+        <translation>Необов’язковий ШІ для видалення об’єктів: домальовує тло, якого немає в жодному кадрі кліпу. Працює на вашому комп’ютері; нічого нікуди не надсилається.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::magicmask</name>
+    <message>
+        <source>Optional AI for Magic Mask: follows the subject you click on through the video, remembering what it looked like. It runs on your computer; nothing is sent anywhere.</source>
+        <translation>Необов’язковий ШІ для Magic Mask: стежить за вибраним об’єктом у всьому відео, запам’ятовуючи його вигляд. Працює на вашому комп’ютері; нічого нікуди не надсилається.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::ColorMagicMaskPanel</name>
+    <message>
+        <source>Refine Edges</source>
+        <translation>Уточнити краї</translation>
+    </message>
+    <message>
+        <source>Softer edges for hair and fur, with the Background Removal model if it is downloaded. Applies to the next frames outlined or followed.</source>
+        <translation>М’якші краї для волосся та хутра, з моделлю видалення тла, якщо її завантажено. Діє на наступні кадри, що виділяються або відстежуються.</translation>
+    </message>
+    <message>
+        <source>Download the SAM 2.1 model (83 MB), which follows the subject through the video. Nothing is downloaded until you ask.</source>
+        <translation>Завантажити модель SAM 2.1 (83 МБ), яка стежить за об’єктом у всьому відео. Без вашого прохання нічого не завантажується.</translation>
     </message>
 </context>
 </TS>

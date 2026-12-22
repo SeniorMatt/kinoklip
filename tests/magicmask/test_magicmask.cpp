@@ -4,6 +4,7 @@
 // when the subject leaves, cancel, the model catalogue and the download host rules.
 #include "magicmask/MagicMaskModels.h"
 #include "magicmask/MaskPropagation.h"
+#include "magicmask/Sam2Memory.h"
 #include "matting/MatteMath.h"
 
 #include <QPainter>
@@ -116,6 +117,42 @@ QImage truth(int frame)
     return m;
 }
 
+/// A stand-in with a memory: it follows the red square by itself once outlined.
+class MemorySegmenter final : public MaskSegmenter
+{
+public:
+    bool setImage(const QImage& rgb) override
+    {
+        m_image = rgb;
+        return !rgb.isNull();
+    }
+    QImage mask(const PromptSet&, const QImage&) override
+    {
+        ++asked;
+        return red();
+    }
+    bool remember() override { return true; }
+    QImage follow() override
+    {
+        ++followed;
+        return red();
+    }
+    int asked = 0, followed = 0;
+
+private:
+    QImage red() const
+    {
+        QImage m(m_image.size(), QImage::Format_Grayscale8);
+        for (int y = 0; y < m.height(); ++y)
+            for (int x = 0; x < m.width(); ++x) {
+                const QColor c = m_image.pixelColor(x, y);
+                m.scanLine(y)[x] = c.red() > 150 && c.green() < 90 ? 255 : 0;
+            }
+        return m;
+    }
+    QImage m_image;
+};
+
 } // namespace
 
 class TestMagicMask : public QObject
@@ -204,6 +241,88 @@ private slots:
         // The square leaves the picture after frame 33 (x + 24 > 160 from frame 34).
         QVERIFY(masks.size() > 20 && masks.size() < 40);
         QVERIFY(!masks.contains(40));
+    }
+
+    void aModelWithAMemoryKeepsLookingForTheSubject()
+    {
+        MemorySegmenter s;
+        PromptSet p;
+        p.points.push_back({QPoint(20, 40), true});
+        PropagateOptions o;
+        o.lastFrame = 20;
+        // Out of sight on frames 5 to 8, then back.
+        const auto frames = [](int f) { return frameWithSquare(f >= 5 && f <= 8 ? 40 : f); };
+        const auto masks = propagate(s, frames, p, Direction::Forward, o);
+        QCOMPARE(masks.size(), 21);
+        QCOMPARE(s.asked, 1); // the prompts are used once, then the memory
+        QCOMPARE(s.followed, 20);
+        QCOMPARE(coverage(masks.value(6)), 0.0);
+        QVERIFY(coverage(masks.value(12)) > 0.02);
+        // Gone for good: the track ends at the last frame that showed it.
+        MemorySegmenter gone;
+        o.maxFramesGone = 3;
+        const auto ended = propagate(gone,
+            [](int f) { return frameWithSquare(f >= 5 ? 40 : f); }, p, Direction::Forward, o);
+        QCOMPARE(ended.size(), 5);
+    }
+
+    void theMemoryBankIsLaidOutForTheModel()
+    {
+        constexpr int tokens = 4, c = kSam2MemoryChannels;
+        std::vector<float> temporal(size_t(7) * c);
+        for (int row = 0; row < 7; ++row)
+            std::fill_n(temporal.begin() + size_t(row) * c, c, 100.0f * row);
+        Sam2Memory memory(tokens, temporal);
+        auto frame = [](float v) {
+            Sam2Frame f;
+            f.tokens.assign(size_t(tokens) * c, v);
+            f.positions.assign(size_t(tokens) * c, 0.0f);
+            f.pointer.fill(v);
+            return f;
+        };
+        std::vector<float> m, pos;
+        std::vector<float> pointerPositions(size_t(16) * c, 7.0f);
+        QVERIFY(!memory.assemble(pointerPositions, m, pos));
+        memory.start(frame(1));
+        for (int i = 0; i < 20; ++i)
+            memory.add(frame(float(10 + i)));
+        QVERIFY(memory.assemble(pointerPositions, m, pos));
+        QCOMPARE(int(m.size()), (7 * tokens + 64) * c);
+        const size_t slot = size_t(tokens) * c;
+        // The outlined frame first with the last temporal row, then the six newest, oldest first.
+        QCOMPARE(m[0], 1.0f);
+        QCOMPARE(pos[0], 600.0f);
+        QCOMPARE(m[slot], 24.0f);
+        QCOMPARE(pos[slot], 500.0f);
+        QCOMPARE(m[6 * slot], 29.0f);
+        QCOMPARE(pos[6 * slot], 0.0f);
+        // Then the pointers: the outlined frame's, then newest first.
+        QCOMPARE(m[7 * slot], 1.0f);
+        QCOMPARE(m[7 * slot + 256], 29.0f);
+        QCOMPARE(pos[7 * slot], 7.0f);
+        const std::vector<float> distances = memory.pointerDistances();
+        QCOMPARE(int(distances.size()), 16);
+        QCOMPARE(distances[1], 1.0f / 15.0f);
+        QCOMPARE(distances[0], 1.0f);
+    }
+
+    void aMatteOnlyChangesTheEdgeOfTheSameSubject()
+    {
+        QImage mask(64, 64, QImage::Format_Grayscale8);
+        mask.fill(0);
+        QImage matte = mask.copy(), other = mask.copy();
+        for (int y = 16; y < 48; ++y)
+            for (int x = 16; x < 48; ++x) {
+                mask.scanLine(y)[x] = 255;
+                matte.scanLine(y)[x] = x < 19 ? 100 : 255; // soft left edge
+                other.scanLine(y)[x] = 0;
+            }
+        matte.scanLine(2)[2] = 255; // another thing far away
+        const QImage out = matteEdges(mask, matte, 4);
+        QVERIFY(!out.isNull());
+        QCOMPARE(int(out.constScanLine(30)[17]), 100);
+        QCOMPARE(int(out.constScanLine(2)[2]), 0);
+        QVERIFY(matteEdges(mask, other, 4).isNull());
     }
 
     void cancelStops()

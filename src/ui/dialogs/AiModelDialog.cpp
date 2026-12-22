@@ -4,6 +4,7 @@
 #include "reframe/SubjectDetector.h"
 
 #include "magicmask/MagicMaskModels.h"
+#include "removal/FillModel.h"
 #include "transcribe/WhisperModels.h"
 #include "matting/MatteService.h"
 #include "ui/common/DialogSizing.h"
@@ -17,6 +18,8 @@
 #include <QProgressBar>
 #include <QPushButton>
 #include <QVBoxLayout>
+
+#include <algorithm>
 
 namespace kk {
 
@@ -60,7 +63,7 @@ ModelDownloadDialog::ModelDownloadDialog(
     , m_model(model)
 {
     if (also && !matting::isInstalled(*also))
-        m_also = *also;
+        m_more = {*also};
     setObjectName(QStringLiteral("ModelDownloadDialog"));
     setWindowTitle(tr("Download AI Model"));
     auto* layout = new QVBoxLayout(this);
@@ -68,8 +71,8 @@ ModelDownloadDialog::ModelDownloadDialog(
     badge->setObjectName(QStringLiteral("AiBadge"));
     layout->addWidget(badge);
     QString html = infoHtml(model);
-    if (m_also)
-        html += QStringLiteral("<hr>") + infoHtml(*m_also)
+    if (!m_more.isEmpty())
+        html += QStringLiteral("<hr>") + infoHtml(m_more.first())
             + QStringLiteral("<p>%1</p>").arg(tr("Both files are downloaded together."));
     m_info = new QLabel(html);
     m_info->setObjectName(QStringLiteral("ModelInfo"));
@@ -120,7 +123,7 @@ void ModelDownloadDialog::startDownload()
     if (m_job && m_job->isRunning())
         return;
     delete m_job;
-    const matting::ModelInfo& current = m_inAlso && m_also ? *m_also : m_model;
+    const matting::ModelInfo& current = m_next >= 0 ? m_more.at(m_next) : m_model;
     m_job = new matting::ModelDownload(current, this);
     connect(m_job, &matting::ModelDownload::progress, this, [this](qint64 got, qint64 total) {
         m_progress->setValue(total > 0 ? int(got * 1000 / total) : 0);
@@ -137,8 +140,11 @@ void ModelDownloadDialog::startDownload()
 
 void ModelDownloadDialog::onFinished(bool ok, const QString& message)
 {
-    if (ok && !m_inAlso && m_also && !matting::isInstalled(*m_also)) {
-        m_inAlso = true; // the companion file follows without another click
+    qsizetype next = m_next + 1;
+    while (next < m_more.size() && matting::isInstalled(m_more.at(next)))
+        ++next;
+    if (ok && next < m_more.size()) {
+        m_next = next; // the companion file follows without another click
         m_download->setEnabled(true);
         startDownload();
         return;
@@ -163,6 +169,23 @@ bool ModelDownloadDialog::run(
     ModelDownloadDialog dialog(model, parent, also);
     dialog.exec();
     return matting::isInstalled(model) && (!also || matting::isInstalled(*also));
+}
+
+bool ModelDownloadDialog::runSet(
+    QWidget* parent, const matting::ModelInfo& summary, const QVector<matting::ModelInfo>& files)
+{
+    QVector<matting::ModelInfo> missing;
+    for (const matting::ModelInfo& m : files)
+        if (!matting::isInstalled(m))
+            missing.push_back(m);
+    if (missing.isEmpty())
+        return true;
+    ModelDownloadDialog dialog(missing.first(), parent);
+    dialog.m_more = missing.mid(1);
+    dialog.m_info->setText(infoHtml(summary));
+    dialogsizing::fit(&dialog);
+    dialog.exec();
+    return std::all_of(files.begin(), files.end(), matting::isInstalled);
 }
 
 // ---- Preferences > System > AI Models ----
@@ -276,6 +299,41 @@ public:
                 refresh();
             });
         }
+        // SAM 2.1 for Magic Mask (spec 353) and the AI fill of Object Removal (spec 354).
+        auto addSet = [this, layout](const matting::ModelInfo& summary,
+                          const QVector<matting::ModelInfo>& files, const QString& prefix,
+                          QPushButton*& download, QPushButton*& remove) {
+            auto* row = new QHBoxLayout;
+            download = new QPushButton(tr("Download %1...").arg(summary.name));
+            download->setObjectName(prefix + QStringLiteral("Download"));
+            download->setToolTip(tr("Download the %1 model to this computer. It is only "
+                                    "downloaded when you ask.").arg(summary.name));
+            remove = new QPushButton(tr("Remove %1").arg(summary.name));
+            remove->setObjectName(prefix + QStringLiteral("Remove"));
+            remove->setToolTip(tr("Delete the downloaded %1 model to free its disk space.")
+                                   .arg(summary.name));
+            row->addWidget(download);
+            row->addWidget(remove);
+            row->addStretch(1);
+            layout->addLayout(row);
+            connect(download, &QPushButton::clicked, this, [this, summary, files] {
+                ModelDownloadDialog::runSet(this, summary, files);
+                refresh();
+            });
+            connect(remove, &QPushButton::clicked, this, [this, summary, files] {
+                if (QMessageBox::question(this, tr("Remove Model"),
+                        tr("Remove the downloaded %1 model?").arg(summary.name))
+                    != QMessageBox::Yes)
+                    return;
+                for (const matting::ModelInfo& m : files)
+                    matting::removeModel(m);
+                refresh();
+            });
+        };
+        addSet(magicmask::sam2Summary(), magicmask::sam2Models(), QStringLiteral("AiSam2"),
+            m_downloadSam2, m_removeSam2);
+        addSet(removal::fillModel(), {removal::fillModel()}, QStringLiteral("AiFill"),
+            m_downloadFill, m_removeFill);
         // Subtitles from audio: one download / remove pair per speech model.
         for (const matting::ModelInfo& model : transcribe::whisperModels()) {
             auto* row = new QHBoxLayout;
@@ -379,6 +437,18 @@ private:
                                 ? tr("installed (%1)")
                                       .arg(matting::sizeText(matting::installedBytes(*m)))
                                 : tr("not installed"));
+        auto facts = [](const matting::ModelInfo& m, bool installed) {
+            return QStringLiteral("<p>%1 %2<br>%3 %4, %5 %6<br>%7 %8<br>%9</p>")
+                .arg(tr("Model:"), m.name.toHtmlEscaped(), tr("Size:"),
+                    matting::sizeText(m.sizeBytes), tr("Licence:"), m.licence.toHtmlEscaped(),
+                    tr("Source:"), link(m.sourceUrl),
+                    installed ? tr("installed") : tr("not installed"));
+        };
+        text += facts(magicmask::sam2Summary(), magicmask::sam2Installed());
+        text += QStringLiteral("<p><b>%1</b> (%2)</p><p>%3</p>")
+                    .arg(tr("AI tool: Object Removal fill"), tr("optional"),
+                        removal::fillModel().description.toHtmlEscaped());
+        text += facts(removal::fillModel(), matting::isInstalled(removal::fillModel()));
         text += QStringLiteral("<p><b>%1</b> (%2)</p><p>%3</p>")
                     .arg(tr("AI tool: Subtitles from Audio"), tr("optional"),
                         tr("Writes down what is said in the timeline's audio with a speech "
@@ -422,7 +492,14 @@ private:
         m_downloadReframe->setEnabled(
             !matting::isInstalled(reframe::detectorModel()) && reframe::detectorAvailable());
         m_removeReframe->setEnabled(matting::installedBytes(reframe::detectorModel()) > 0);
-        m_downloadMagic->setEnabled(!magicmask::modelsInstalled() && status.runtimeCompiled);
+        m_downloadSam2->setEnabled(!magicmask::sam2Installed() && status.runtimeCompiled);
+        m_removeSam2->setEnabled(std::any_of(magicmask::sam2Models().begin(),
+            magicmask::sam2Models().end(),
+            [](const matting::ModelInfo& m) { return matting::installedBytes(m) > 0; }));
+        m_downloadFill->setEnabled(
+            !matting::isInstalled(removal::fillModel()) && status.runtimeCompiled);
+        m_removeFill->setEnabled(matting::installedBytes(removal::fillModel()) > 0);
+        m_downloadMagic->setEnabled(!magicmask::mobileSamInstalled() && status.runtimeCompiled);
         m_removeMagic->setEnabled(matting::installedBytes(magicmask::encoderModel()) > 0
             || matting::installedBytes(magicmask::decoderModel()) > 0);
         const qint64 bytes = matting::MatteService::instance().cache().sizeBytes();
@@ -439,6 +516,10 @@ private:
     QPushButton* m_remove = nullptr;
     QPushButton* m_downloadImage = nullptr;
     QPushButton* m_removeImage = nullptr;
+    QPushButton* m_downloadSam2 = nullptr;
+    QPushButton* m_removeSam2 = nullptr;
+    QPushButton* m_downloadFill = nullptr;
+    QPushButton* m_removeFill = nullptr;
     QPushButton* m_downloadMagic = nullptr;
     QPushButton* m_removeMagic = nullptr;
     QPushButton* m_clear = nullptr;

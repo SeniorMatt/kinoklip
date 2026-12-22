@@ -10,7 +10,7 @@
 
 #include <QDialog>
 
-#include <optional>
+#include <QVector>
 
 class QLabel;
 class QProgressBar;
@@ -34,6 +34,10 @@ public:
     static bool run(QWidget* parent);
     static bool run(QWidget* parent, const matting::ModelInfo& model,
         const matting::ModelInfo* also = nullptr);
+    /// One consent for a model made of several files: @p summary names it (its size is the whole
+    /// download's), @p files are fetched one after the other. True if all are installed afterwards.
+    static bool runSet(QWidget* parent, const matting::ModelInfo& summary,
+        const QVector<matting::ModelInfo>& files);
     /// The facts shown (tests).
     [[nodiscard]] QString infoText() const;
     /// Starts the download as the Download button does (tests with a fake model).
@@ -43,8 +47,8 @@ private:
     void onFinished(bool ok, const QString& message);
 
     matting::ModelInfo m_model;
-    std::optional<matting::ModelInfo> m_also;
-    bool m_inAlso = false;
+    QVector<matting::ModelInfo> m_more; ///< files that follow under the same consent
+    qsizetype m_next = -1; ///< index in m_more being fetched, -1 while m_model is
     QLabel* m_info = nullptr;
     QLabel* m_message = nullptr;
     QProgressBar* m_progress = nullptr;

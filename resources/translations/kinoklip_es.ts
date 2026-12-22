@@ -785,6 +785,30 @@ Probablemente el sistema cerró el programa porque el equipo se quedó sin memor
 
 %1</translation>
     </message>
+    <message>
+        <source>This clip has no Magic Mask yet: make one in the Magic Mask palette of the Color page.</source>
+        <translation>Este clip aún no tiene Magic Mask: crea una en la paleta Magic Mask de la página Color.</translation>
+    </message>
+    <message>
+        <source>Filling the clip...</source>
+        <translation>Rellenando el clip...</translation>
+    </message>
+    <message>
+        <source>AI Fill is not part of this build.</source>
+        <translation>Esta compilación no incluye el relleno con IA.</translation>
+    </message>
+    <message>
+        <source>AI Fill needs its model. Surrounding Frames works without it.</source>
+        <translation>El relleno con IA necesita su modelo. Fotogramas cercanos funciona sin él.</translation>
+    </message>
+    <message>
+        <source>The AI fill is ready.</source>
+        <translation>El relleno con IA está listo.</translation>
+    </message>
+    <message>
+        <source>Press Generate AI Fill. Background that other frames show is used first; only the rest is painted by the model.</source>
+        <translation>Pulsa Generar relleno con IA. Primero se usa el fondo que muestran otros fotogramas; el modelo solo pinta el resto.</translation>
+    </message>
 </context>
 <context>
     <name>TimelineRepair</name>
@@ -4212,6 +4236,22 @@ Probablemente el sistema cerró el programa porque el equipo se quedó sin memor
     <message>
         <source>Remove Smart Reframe Model</source>
         <translation>Quitar el modelo de Smart Reframe</translation>
+    </message>
+    <message>
+        <source>Download the %1 model to this computer. It is only downloaded when you ask.</source>
+        <translation>Descarga el modelo %1 en este equipo. Solo se descarga cuando tú lo pides.</translation>
+    </message>
+    <message>
+        <source>Remove the downloaded %1 model?</source>
+        <translation>¿Eliminar el modelo %1 descargado?</translation>
+    </message>
+    <message>
+        <source>installed</source>
+        <translation>instalado</translation>
+    </message>
+    <message>
+        <source>AI tool: Object Removal fill</source>
+        <translation>Herramienta de IA: relleno al eliminar objetos</translation>
     </message>
 </context>
 <context>
@@ -11190,6 +11230,30 @@ Gracias por ver</translation>
     <message>
         <source>Long horizontal blue streaks and faint ghosts from the bright lights, like an anamorphic lens</source>
         <translation>Largas franjas azules horizontales y reflejos tenues de las luces brillantes, como en una lente anamórfica</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Eliminar</translation>
+    </message>
+    <message>
+        <source>The Region Below</source>
+        <translation>La región de abajo</translation>
+    </message>
+    <message>
+        <source>The Magic Mask Subject</source>
+        <translation>El sujeto de la Magic Mask</translation>
+    </message>
+    <message>
+        <source>Grow Magic Mask</source>
+        <translation>Expandir Magic Mask</translation>
+    </message>
+    <message>
+        <source>Surrounding Frames</source>
+        <translation>Fotogramas cercanos</translation>
+    </message>
+    <message>
+        <source>AI Fill</source>
+        <translation>Relleno con IA</translation>
     </message>
 </context>
 <context>
@@ -22859,6 +22923,18 @@ Arrastrar una desde la biblioteca de efectos al clip, o añadir una aquí.</tran
     <message>
         <source>Smart Reframe...</source>
         <translation>Smart Reframe...</translation>
+    </message>
+    <message>
+        <source>AI Fill is an AI tool. The model runs on this computer; nothing is uploaded.</source>
+        <translation>El relleno con IA es una herramienta de IA. El modelo se ejecuta en este equipo; no se sube nada.</translation>
+    </message>
+    <message>
+        <source>Generate AI Fill</source>
+        <translation>Generar relleno con IA</translation>
+    </message>
+    <message>
+        <source>Fill the removed object on every frame of the clip. Generate again after changing the region, the mask or the trim.</source>
+        <translation>Rellena el objeto eliminado en todos los fotogramas del clip. Vuelve a generarlo si cambias la región, la máscara o el recorte.</translation>
     </message>
 </context>
 <context>
@@ -45091,6 +45167,71 @@ Los clips, marcadores y efectos se mantienen en el mismo momento y los fotograma
     <message>
         <source>Video Clean Feed</source>
         <translation>Señal de vídeo limpia</translation>
+    </message>
+</context>
+<context>
+    <name>kk::removal</name>
+    <message>
+        <source>There is nothing to fill.</source>
+        <translation>No hay nada que rellenar.</translation>
+    </message>
+    <message>
+        <source>A frame of the clip could not be decoded.</source>
+        <translation>No se pudo decodificar un fotograma del clip.</translation>
+    </message>
+    <message>
+        <source>The mask of a frame is missing.</source>
+        <translation>Falta la máscara de un fotograma.</translation>
+    </message>
+    <message>
+        <source>The fill could not be written to disk.</source>
+        <translation>No se pudo guardar el relleno en el disco.</translation>
+    </message>
+    <message>
+        <source>The model could not paint a frame.</source>
+        <translation>El modelo no pudo rellenar un fotograma.</translation>
+    </message>
+    <message>
+        <source>The AI fill is ready.</source>
+        <translation>El relleno con IA está listo.</translation>
+    </message>
+    <message>
+        <source>Stopped.</source>
+        <translation>Detenido.</translation>
+    </message>
+    <message>
+        <source>The model could not be loaded: %1</source>
+        <translation>No se pudo cargar el modelo: %1</translation>
+    </message>
+    <message>
+        <source>This build of Kinoklip has no AI runtime (ONNX Runtime).</source>
+        <translation>Esta compilación de Kinoklip no incluye el motor de IA (ONNX Runtime).</translation>
+    </message>
+    <message>
+        <source>Optional AI for Object Removal: paints background that no frame of the clip ever shows. It runs on your computer; nothing is sent anywhere.</source>
+        <translation>IA opcional para eliminar objetos: pinta el fondo que ningún fotograma del clip llega a mostrar. Se ejecuta en tu equipo; no se envía nada.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::magicmask</name>
+    <message>
+        <source>Optional AI for Magic Mask: follows the subject you click on through the video, remembering what it looked like. It runs on your computer; nothing is sent anywhere.</source>
+        <translation>IA opcional para Magic Mask: sigue por el vídeo al sujeto que marcas y recuerda su aspecto. Se ejecuta en tu equipo; no se envía nada.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::ColorMagicMaskPanel</name>
+    <message>
+        <source>Refine Edges</source>
+        <translation>Refinar bordes</translation>
+    </message>
+    <message>
+        <source>Softer edges for hair and fur, with the Background Removal model if it is downloaded. Applies to the next frames outlined or followed.</source>
+        <translation>Bordes más suaves para pelo y pelaje, con el modelo de eliminación de fondo si está descargado. Se aplica a los siguientes fotogramas marcados o seguidos.</translation>
+    </message>
+    <message>
+        <source>Download the SAM 2.1 model (83 MB), which follows the subject through the video. Nothing is downloaded until you ask.</source>
+        <translation>Descarga el modelo SAM 2.1 (83 MB), que sigue al sujeto por el vídeo. No se descarga nada hasta que lo pidas.</translation>
     </message>
 </context>
 </TS>

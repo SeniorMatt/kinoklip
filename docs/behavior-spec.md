@@ -4668,3 +4668,23 @@ Fusion's Camera Tracker, from its public documentation; the solver is our own (d
 | 338.5 | Stop keeps the chunks ("Stopped (timecode kept)", Continue). After a crash or restart, adding the same job again (same settings and output) continues by itself, up to the first changed picture. | Done (test_renderrewind newQueueContinuesAndRemovingDeletesOnlyItsFolder) |
 | 338.6 | The chunks are deleted when the file is finished or the job is removed. Only files Kinoklip wrote there are deleted; a folder of that name with other content is not used. | Done (test_renderrewind aFolderThatIsNotOursIsLeftAlone) |
 | 338.7 | If the encoder cannot continue the kept video exactly (another driver or version), the job says so and renders from the start. With too little free space for the chunks and the file, the render works as before, without going back. | Done (test_renderrewind tightDiskRendersThePlainWay) |
+
+## 353. Magic Mask follows the subject with SAM 2.1; Refine Edges (#98)
+
+| # | Behaviour | Status |
+| --- | --- | --- |
+| 353.1 | With the SAM 2.1 files installed, Magic Mask uses SAM 2.1 Hiera-Tiny at 512 px as a video tracker: the outlined frame and the earlier frames are remembered, so the subject is found again without prompts made from the neighbour's mask. Without them MobileSAM works as before (226). | Done (test_magicmask aModelWithAMemoryKeepsLookingForTheSubject with a stand-in) |
+| 353.2 | A subject that is out of sight gives empty masks and is found again when it returns; after 48 frames out of sight the track ends at the last frame that showed it. | Done (same test) |
+| 353.3 | The memory bank: the outlined frame, the six newest followed frames (oldest first) and sixteen object pointers, as the exported memory attention graph takes them. | Done (test_magicmask theMemoryBankIsLaidOutForTheModel) |
+| 353.4 | The six files (83 MB, Apache-2.0, huggingface.co/diffusionstudio/sam2.1-tiny-video-onnx-fp16 at a fixed revision) are downloaded after one consent (palette or Preferences > System > AI Models), checked by size and SHA-256, never bundled. | Done |
+| 353.5 | **Refine Edges** (palette, off by default): the outline's edge (16 px at 1024) takes the Background Removal model's soft alpha when that model is downloaded and sees the same subject (70 % agreement around it), else a wider guided filter. The rest of the mask is unchanged. | Done (test_magicmask aMatteOnlyChangesTheEdgeOfTheSameSubject) |
+
+## 354. Object Removal: AI Fill and Magic Mask as the mask (#98)
+
+| # | Behaviour | Status |
+| --- | --- | --- |
+| 354.1 | **Remove**: The Region Below (as before, the default) or The Magic Mask Subject of the clip's grade, grown by Grow Magic Mask (default 10 px of the mask). | Done |
+| 354.2 | **Fill**: Surrounding Frames (as before, the default) or AI Fill. **Generate AI Fill** makes the fill of every frame of the clip on a background thread; a frame without one stays as it is. Changes to the region, mask or trim need Generate again. | Done |
+| 354.3 | Background that any frame of the clip shows is taken from there and carried along with the camera's motion (shift, rotation, zoom); only what no frame shows is painted by LaMa, once, and then carried the same way. | Done (tests/removal/test_objectremoval) |
+| 354.4 | LaMa (93 MB, Apache-2.0, the OpenCV model zoo's ONNX file at a fixed revision) is downloaded only after consent and checked by size and SHA-256. | Done |
+| 354.5 | The fill is made at up to 1280 px from the clip's source frames and kept as pictures in the cache folder (`ObjectRemoval/<id>/<ms>.png`); playback and export show them. | Done (test_effects5 objectRemovalShowsTheMadeAiFill) |

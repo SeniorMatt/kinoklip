@@ -94,6 +94,10 @@ void framesRead(const QString& type, const ParamSet& p, int64_t f, std::vector<i
     } else if (type == QLatin1String(fxid::ObjectRemoval)) {
         if (p.value(k::Amount, f, 100) <= 0.0)
             return;
+        // A made AI fill needs no other frames (spec 354).
+        if (p.staticValue(fxkeys::FillMode, fxkeys::FillFrames).toString() == fxkeys::FillAi
+            && !p.staticValue(fxkeys::FillId).toString().isEmpty())
+            return;
         // The clean plate: two frames either side, Frame Step frames apart, so the object that
         // covers the pixel now has moved on in most of them. Before the clip start the frames
         // are taken from further ahead (the decoder would only repeat the first frame).

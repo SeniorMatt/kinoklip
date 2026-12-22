@@ -49,6 +49,15 @@ inline const QString TargetX = QStringLiteral("targetX");
 inline const QString TargetY = QStringLiteral("targetY");
 inline const QString RegionMode = QStringLiteral("regionMode");
 inline const QString FrameStep = QStringLiteral("frameStep");
+// Object Removal (spec 354): what to remove, how to fill it, and the made AI fill.
+inline const QString RemovalMask = QStringLiteral("removalMask");
+inline const QString RemovalMaskShape = QStringLiteral("shape");
+inline const QString RemovalMaskMagic = QStringLiteral("magic");
+inline const QString RemovalGrow = QStringLiteral("removalGrow");
+inline const QString FillMode = QStringLiteral("fillMode");
+inline const QString FillFrames = QStringLiteral("frames");
+inline const QString FillAi = QStringLiteral("ai");
+inline const QString FillId = QStringLiteral("fillId");
 } // namespace fxkeys
 
 namespace fxchoice {

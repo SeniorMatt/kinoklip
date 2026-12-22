@@ -57,6 +57,9 @@ struct EffectInput
     /// Background Removal's mattes (spec 78).
     QString mediaPath;
     bool waitForAi = false;
+    /// The clip's Magic Mask (the first node of its grade that has one), 0 without: Object
+    /// Removal can remove that subject (spec 354).
+    quint64 magicMask = 0;
     /// The shape of the Mask effect being applied (EffectInstance::mask); null for every other
     /// effect and where the caller has no clip (Color page nodes, Compositing page).
     const MaskData* mask = nullptr;

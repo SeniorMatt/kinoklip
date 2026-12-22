@@ -782,6 +782,30 @@ The program was probably closed by the system because the computer ran out of me
 
 %1</translation>
     </message>
+    <message>
+        <source>This clip has no Magic Mask yet: make one in the Magic Mask palette of the Color page.</source>
+        <translation>此片段还没有 Magic Mask：请在调色页面的 Magic Mask 面板中创建。</translation>
+    </message>
+    <message>
+        <source>Filling the clip...</source>
+        <translation>正在填充片段…</translation>
+    </message>
+    <message>
+        <source>AI Fill is not part of this build.</source>
+        <translation>此版本不包含 AI 填充。</translation>
+    </message>
+    <message>
+        <source>AI Fill needs its model. Surrounding Frames works without it.</source>
+        <translation>AI 填充需要其模型。“周围帧”无需模型即可使用。</translation>
+    </message>
+    <message>
+        <source>The AI fill is ready.</source>
+        <translation>AI 填充已完成。</translation>
+    </message>
+    <message>
+        <source>Press Generate AI Fill. Background that other frames show is used first; only the rest is painted by the model.</source>
+        <translation>点击“生成 AI 填充”。优先使用其他帧中露出的背景，其余部分才由模型绘制。</translation>
+    </message>
 </context>
 <context>
     <name>TimelineRepair</name>
@@ -4204,6 +4228,22 @@ The program was probably closed by the system because the computer ran out of me
     <message>
         <source>Remove Smart Reframe Model</source>
         <translation>删除智能重构图模型</translation>
+    </message>
+    <message>
+        <source>Download the %1 model to this computer. It is only downloaded when you ask.</source>
+        <translation>将 %1 模型下载到这台电脑。仅在你要求时下载。</translation>
+    </message>
+    <message>
+        <source>Remove the downloaded %1 model?</source>
+        <translation>要移除已下载的 %1 模型吗？</translation>
+    </message>
+    <message>
+        <source>installed</source>
+        <translation>已安装</translation>
+    </message>
+    <message>
+        <source>AI tool: Object Removal fill</source>
+        <translation>AI 工具：对象移除填充</translation>
     </message>
 </context>
 <context>
@@ -11182,6 +11222,30 @@ Thank you for watching</source>
     <message>
         <source>Long horizontal blue streaks and faint ghosts from the bright lights, like an anamorphic lens</source>
         <translation>来自明亮光源的水平蓝色长条纹和淡淡的重影，如同变形镜头</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>移除</translation>
+    </message>
+    <message>
+        <source>The Region Below</source>
+        <translation>下方区域</translation>
+    </message>
+    <message>
+        <source>The Magic Mask Subject</source>
+        <translation>Magic Mask 主体</translation>
+    </message>
+    <message>
+        <source>Grow Magic Mask</source>
+        <translation>扩展 Magic Mask</translation>
+    </message>
+    <message>
+        <source>Surrounding Frames</source>
+        <translation>周围帧</translation>
+    </message>
+    <message>
+        <source>AI Fill</source>
+        <translation>AI 填充</translation>
     </message>
 </context>
 <context>
@@ -22845,6 +22909,18 @@ Drag one from the Effects library onto the clip, or add one here.</source>
     <message>
         <source>Smart Reframe...</source>
         <translation>智能重构图...</translation>
+    </message>
+    <message>
+        <source>AI Fill is an AI tool. The model runs on this computer; nothing is uploaded.</source>
+        <translation>AI 填充是一个 AI 工具。模型在这台电脑上运行，不会上传任何内容。</translation>
+    </message>
+    <message>
+        <source>Generate AI Fill</source>
+        <translation>生成 AI 填充</translation>
+    </message>
+    <message>
+        <source>Fill the removed object on every frame of the clip. Generate again after changing the region, the mask or the trim.</source>
+        <translation>在片段的每一帧上填充被移除的对象。更改区域、遮罩或修剪后请重新生成。</translation>
     </message>
 </context>
 <context>
@@ -45063,6 +45139,71 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>Video Clean Feed</source>
         <translation>视频净画面输出</translation>
+    </message>
+</context>
+<context>
+    <name>kk::removal</name>
+    <message>
+        <source>There is nothing to fill.</source>
+        <translation>没有可填充的内容。</translation>
+    </message>
+    <message>
+        <source>A frame of the clip could not be decoded.</source>
+        <translation>无法解码片段的某一帧。</translation>
+    </message>
+    <message>
+        <source>The mask of a frame is missing.</source>
+        <translation>某一帧缺少遮罩。</translation>
+    </message>
+    <message>
+        <source>The fill could not be written to disk.</source>
+        <translation>无法将填充写入磁盘。</translation>
+    </message>
+    <message>
+        <source>The model could not paint a frame.</source>
+        <translation>模型无法绘制某一帧。</translation>
+    </message>
+    <message>
+        <source>The AI fill is ready.</source>
+        <translation>AI 填充已完成。</translation>
+    </message>
+    <message>
+        <source>Stopped.</source>
+        <translation>已停止。</translation>
+    </message>
+    <message>
+        <source>The model could not be loaded: %1</source>
+        <translation>无法加载模型：%1</translation>
+    </message>
+    <message>
+        <source>This build of Kinoklip has no AI runtime (ONNX Runtime).</source>
+        <translation>此版本的 Kinoklip 不含 AI 运行时 (ONNX Runtime)。</translation>
+    </message>
+    <message>
+        <source>Optional AI for Object Removal: paints background that no frame of the clip ever shows. It runs on your computer; nothing is sent anywhere.</source>
+        <translation>用于对象移除的可选 AI：绘制片段中任何一帧都没有露出的背景。它在你的电脑上运行，不会向任何地方发送数据。</translation>
+    </message>
+</context>
+<context>
+    <name>kk::magicmask</name>
+    <message>
+        <source>Optional AI for Magic Mask: follows the subject you click on through the video, remembering what it looked like. It runs on your computer; nothing is sent anywhere.</source>
+        <translation>用于 Magic Mask 的可选 AI：在视频中跟踪你点击的主体，并记住它的样子。它在你的电脑上运行，不会向任何地方发送数据。</translation>
+    </message>
+</context>
+<context>
+    <name>kk::ColorMagicMaskPanel</name>
+    <message>
+        <source>Refine Edges</source>
+        <translation>细化边缘</translation>
+    </message>
+    <message>
+        <source>Softer edges for hair and fur, with the Background Removal model if it is downloaded. Applies to the next frames outlined or followed.</source>
+        <translation>让头发和毛皮的边缘更柔和；若已下载背景移除模型则使用它。对之后勾勒或跟踪的帧生效。</translation>
+    </message>
+    <message>
+        <source>Download the SAM 2.1 model (83 MB), which follows the subject through the video. Nothing is downloaded until you ask.</source>
+        <translation>下载在视频中跟踪主体的 SAM 2.1 模型 (83 MB)。在你要求之前不会下载任何内容。</translation>
     </message>
 </context>
 </TS>

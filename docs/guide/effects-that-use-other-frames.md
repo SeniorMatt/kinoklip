@@ -71,8 +71,13 @@ A few things hold for all of them:
   left the spot by then (a walking person needs about half a second, 12 frames at 25 fps). Four
   frames are read, two on each side, so the object must be gone from at least three of them.
   **Strength** mixes the result with the original. The picture must be steady (a tripod shot, or
-  stabilize the clip first); keyframe **Center X / Y** to move the region with the object. No AI
-  model is used.
+  stabilize the clip first); keyframe **Center X / Y** to move the region with the object.
+  To remove a person, make a [Magic Mask](follow-a-person-with-magic-mask.md) of them and set
+  **Remove** to **The Magic Mask Subject**. For a better result set **Fill** to **AI Fill**,
+  download its model once (optional, 93 MB, runs on your computer) and press **Generate AI
+  Fill**: real background from other frames is used first, also with a slowly moving camera, and
+  the model paints only what is never visible. Generate again after changing the region, the mask
+  or the trim.
 - **Patch Replacer.** Covers a blemish with a patch copied from another place in the same
   picture. **Source X / Y** is where the patch comes from, **Target X / Y** where it goes
   (pixels from the middle of the picture), **Width**, **Height**, **Patch Shape**, **Feather** and

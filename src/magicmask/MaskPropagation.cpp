@@ -194,6 +194,22 @@ QImage keepWithinBand(const QImage& refined, const QImage& original, int radius)
     return out;
 }
 
+QImage matteEdges(const QImage& mask, const QImage& matte, int radius)
+{
+    if (mask.isNull() || matte.isNull() || matte.size() != mask.size() || radius < 1
+        || mask.format() != QImage::Format_Grayscale8
+        || matte.format() != QImage::Format_Grayscale8)
+        return {};
+    // Agreement is measured in the box of the mask only: a matting model also finds other
+    // people elsewhere in the picture.
+    const PromptSet around = promptsFromMask(mask, 10);
+    if (around.box.isNull())
+        return {};
+    if (maskIou(mask.copy(around.box), matte.copy(around.box)) < 0.7)
+        return {};
+    return keepWithinBand(matte, mask, radius);
+}
+
 QMap<int, QImage> propagate(MaskSegmenter& segmenter, const FrameSource& frames,
     const PromptSet& prompts, Direction direction, const PropagateOptions& o,
     const ProgressFn& progress)
@@ -205,19 +221,32 @@ QMap<int, QImage> propagate(MaskSegmenter& segmenter, const FrameSource& frames,
     PromptSet current = prompts;
     QImage prior;
     int done = 0;
+    bool memory = false;
+    // Frames on which a remembered subject was out of sight: kept until it comes back.
+    QMap<int, QImage> gone;
+    auto keep = [&](int f, const QImage& m) {
+        result.insert(f, m);
+        if (o.onMask)
+            o.onMask(f, m);
+    };
     for (int f = o.startFrame; step > 0 ? f <= end : f >= end; f += step) {
         const QImage picture = frames(f);
         if (picture.isNull() || !segmenter.setImage(picture))
             break;
-        // The first frame carries the user's prompts as they are; later frames are guided by the
-        // neighbour's mask.
-        QImage m = segmenter.mask(current, prior);
+        QImage m;
+        if (memory) {
+            m = segmenter.follow();
+        } else {
+            // The first frame carries the user's prompts as they are; later frames are guided by
+            // the neighbour's mask.
+            m = segmenter.mask(current, prior);
+        }
         if (m.isNull())
             break;
-        // A model that drifts onto a part of the subject (or the background) shows as a sudden
-        // change of the mask's size: ask again with the box alone and no hint, keep the answer
-        // that is closer to the neighbour's size.
-        if (!prior.isNull() && !current.box.isNull()) {
+        // A model without a memory that drifts onto a part of the subject (or the background)
+        // shows as a sudden change of the mask's size: ask again with the box alone and no hint,
+        // keep the answer that is closer to the neighbour's size.
+        if (!memory && !prior.isNull() && !current.box.isNull()) {
             const double before = coverage(prior);
             auto deviation = [before](double c) {
                 return c <= 0.0 || before <= 0.0 ? 1e9 : std::abs(std::log(c / before));
@@ -231,20 +260,33 @@ QMap<int, QImage> propagate(MaskSegmenter& segmenter, const FrameSource& frames,
                     m = alt;
             }
         }
-        if (o.refineRadius > 0)
-        {
+        if (f == o.startFrame && coverage(m) >= o.minCoverage)
+            memory = segmenter.remember();
+        if (o.refineRadius > 0) {
             const QImage model = m.convertToFormat(QImage::Format_Grayscale8);
             m = keepWithinBand(
                 matting::refineMatte(model, picture, o.refineRadius, o.refineEps), model,
                 o.refineRadius);
         }
-        if (coverage(m) < o.minCoverage)
-            break;
-        result.insert(f, m);
-        if (o.onMask)
-            o.onMask(f, m);
-        prior = m;
-        current = promptsFromMask(m);
+        const bool visible = coverage(m) >= o.minCoverage;
+        if (visible && o.refineEdges) {
+            const QImage soft = o.refineEdges(picture, m);
+            if (!soft.isNull())
+                m = soft;
+        }
+        if (!visible) {
+            if (!memory || gone.size() >= o.maxFramesGone)
+                break;
+            gone.insert(f, m);
+        } else {
+            for (auto it = gone.cbegin(); it != gone.cend(); ++it)
+                keep(it.key(), it.value());
+            gone.clear();
+            keep(f, m);
+            prior = m;
+            if (!memory)
+                current = promptsFromMask(m);
+        }
         ++done;
         if (progress && !progress(done, total))
             break;

@@ -1553,6 +1553,7 @@ void InspectorPanel::buildEffectSection(
         }
         buildTrackingControls(group, fx, clipId);
         buildBackgroundRemovalControls(group, fx, clipId);
+        buildObjectRemovalControls(group, fx, clipId);
         buildNoiseReductionControls(group, fx, clipId);
         if (fx.mask && clipId == m_clipId)
             buildMaskEffectControls(group, c, fx);

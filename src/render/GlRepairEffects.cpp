@@ -12,8 +12,14 @@
 // Dirt Contrast while the middle two neighbours agree within the Motion Tolerance, grow the
 // mark (morphology) and replace the marked pixels by the median.
 #include "core/VideoEffectKeys.h"
+#include "magicmask/MagicMaskStore.h"
+#include "matting/MatteService.h"
+#include "removal/FillMath.h"
+#include "removal/FillStore.h"
 #include "render/GlTemporalBase.h"
 #include "render/TimeEffects.h"
+
+#include <QPainter>
 
 #include <algorithm>
 #include <cmath>
@@ -342,11 +348,55 @@ public:
     void destroy(GlKit& kit) override
     {
         m_detect.destroy(kit.gl());
+        if (m_maskTexture)
+            kit.gl()->glDeleteTextures(1, &m_maskTexture);
+        m_maskTexture = 0;
         PassEffect::destroy(kit);
     }
     bool isIdentity(const ParamSet& p, int64_t f) const override
     {
         return val(p, k::Amount, f, 100) <= 0.0;
+    }
+    /// Object Removal with a subject's mask (the picture, row 0 = top) in place of the region.
+    PooledTarget applyMasked(
+        GlKit& kit, const EffectInput& in, const QImage& subject, float amount)
+    {
+        const std::vector<int64_t> frames = framesOf(fxid::ObjectRemoval, in);
+        if (frames.size() < 2 || subject.isNull())
+            return {};
+        // The mask over the whole layer: the picture lies inside the padding.
+        QImage whole(in.layer->size, QImage::Format_Grayscale8);
+        whole.fill(0);
+        {
+            const int pad = int(std::lround(in.paddingPx));
+            QPainter painter(&whole);
+            painter.setRenderHint(QPainter::SmoothPixmapTransform);
+            painter.drawImage(whole.rect().adjusted(pad, pad, -pad, -pad), subject);
+        }
+        FrameFetch fetch(in, frames);
+        const RenderTarget* n[4] = {fetch.at(0), fetch.at(1), fetch.at(frames.size() > 3 ? 2 : 0),
+            fetch.at(frames.size() > 3 ? 3 : 1)};
+        GlFunctions* gl = kit.gl();
+        if (!m_maskTexture)
+            gl->glGenTextures(1, &m_maskTexture);
+        gl->glActiveTexture(GL_TEXTURE5);
+        gl->glBindTexture(GL_TEXTURE_2D, m_maskTexture);
+        gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+        gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+        gl->glPixelStorei(GL_UNPACK_ROW_LENGTH, GLint(whole.bytesPerLine()));
+        gl->glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+        gl->glTexImage2D(GL_TEXTURE_2D, 0, GL_R8, whole.width(), whole.height(), 0, GL_RED,
+            GL_UNSIGNED_BYTE, whole.constBits());
+        gl->glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
+        gl->glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+        PooledTarget out = begin(kit, *in.layer);
+        gl->glUniform4f(m_params, amount, 0.f, 0.f, 0.f);
+        bindFrames(kit, *in.layer, n);
+        kit.bindTexture(5, m_maskTexture);
+        kit.drawQuad();
+        return out;
     }
     PooledTarget apply(GlKit& kit, const EffectInput& in) override
     {
@@ -408,6 +458,114 @@ private:
     bool m_region;
     GlProgram m_detect;
     GLint m_limits = -1, m_params = -1, m_regionLoc = -1, m_shapeLoc = -1;
+    GLuint m_maskTexture = 0;
+};
+
+// ---- object_removal: Magic Mask and AI fill (spec 354) ----
+
+const char* const kMaskedPlate = R"(
+uniform sampler2D uTex;
+uniform sampler2D uFill;    // the made fill (mode 1) or the subject's mask (mode 0), row 0 = top
+uniform vec4 uRect;         // the picture inside the layer, uv: x, y, width, height
+uniform float uAmount;
+void main()
+{
+    vec4 c = texture(uTex, vUv);
+    vec2 t = (vUv - uRect.xy) / uRect.zw;
+    float inside = step(0.0, t.x) * step(t.x, 1.0) * step(0.0, t.y) * step(t.y, 1.0);
+    vec4 f = texture(uFill, clamp(t, 0.0, 1.0));
+    fragColor = mix(c, vec4(f.rgb * c.a, c.a), f.a * inside * uAmount);
+}
+)";
+
+class ObjectRemovalEffect final : public PassEffect
+{
+public:
+    bool initialize(GlKit& kit, QString* why) override
+    {
+        if (!m_plate.initialize(kit, why)
+            || !build(kit, "object_removal_fill", kMaskedPlate, why))
+            return false;
+        GlFunctions* gl = kit.gl();
+        gl->glUseProgram(m_program.id);
+        gl->glUniform1i(m_program.uniform(gl, "uTex"), 0);
+        gl->glUniform1i(m_program.uniform(gl, "uFill"), 1);
+        gl->glUseProgram(0);
+        m_rect = uniform(kit, "uRect");
+        m_amount = uniform(kit, "uAmount");
+        return true;
+    }
+    void destroy(GlKit& kit) override
+    {
+        m_plate.destroy(kit);
+        if (m_texture)
+            kit.gl()->glDeleteTextures(1, &m_texture);
+        m_texture = 0;
+        PassEffect::destroy(kit);
+    }
+    bool isIdentity(const ParamSet& p, int64_t f) const override
+    {
+        return m_plate.isIdentity(p, f);
+    }
+    PooledTarget apply(GlKit& kit, const EffectInput& in) override
+    {
+        const ParamSet& p = *in.params;
+        const float amount
+            = float(std::clamp(val(p, k::Amount, in.localFrame, 100) / 100.0, 0.0, 1.0));
+        const bool magic = choiceParam(p, k::RemovalMask, k::RemovalMaskShape)
+            == k::RemovalMaskMagic;
+        if (choiceParam(p, k::FillMode, k::FillFrames) == k::FillAi) {
+            const quint64 id = p.staticValue(k::FillId).toString().toULongLong();
+            if (id != 0) {
+                const removal::FillPtr fill = removal::FillStore::instance().get(
+                    id, matting::matteKeyMs(in.sourceSeconds));
+                // A frame without a made picture stays as it is.
+                return fill ? composite(kit, in, *fill, amount) : PooledTarget();
+            }
+        }
+        if (!magic)
+            return m_plate.apply(kit, in);
+        // Surrounding frames inside the subject's mask instead of the region.
+        const auto mask = in.magicMask != 0
+            ? magicmask::MagicMaskStore::instance().get(in.magicMask, in.localFrame)
+            : magicmask::MaskPtr();
+        if (!mask)
+            return {};
+        const LayerGeometry g = layerGeometry(in);
+        const int width = std::max(1, int(std::lround(g.width - 2 * in.paddingPx)));
+        const int grow = int(std::lround(
+            val(p, k::RemovalGrow, in.localFrame, 10) * mask->width() * in.scale / width));
+        return m_plate.applyMasked(kit, in, removal::grownMask(*mask, grow), amount);
+    }
+
+private:
+    PooledTarget composite(GlKit& kit, const EffectInput& in, const QImage& fill, float amount)
+    {
+        GlFunctions* gl = kit.gl();
+        const QImage rgba = fill.convertToFormat(QImage::Format_RGBA8888);
+        if (!m_texture)
+            gl->glGenTextures(1, &m_texture);
+        gl->glActiveTexture(GL_TEXTURE1);
+        gl->glBindTexture(GL_TEXTURE_2D, m_texture);
+        gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+        gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+        gl->glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+        gl->glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, rgba.width(), rgba.height(), 0, GL_RGBA,
+            GL_UNSIGNED_BYTE, rgba.constBits());
+        const LayerGeometry g = layerGeometry(in);
+        PooledTarget out = begin(kit, *in.layer);
+        gl->glUniform4f(m_rect, g.x0, g.y0, g.x1 - g.x0, g.y1 - g.y0);
+        gl->glUniform1f(m_amount, amount);
+        kit.bindTexture(1, m_texture);
+        draw(kit, *in.layer);
+        return out;
+    }
+
+    DirtEffect m_plate {DirtEffect::Kind::ObjectRemoval};
+    GLuint m_texture = 0;
+    GLint m_rect = -1, m_amount = -1;
 };
 
 // ---- patch_replacer ----
@@ -469,7 +627,7 @@ const GlEffectFactory kTable[] = {
     {fxid::DustBuster,
         [] { return std::unique_ptr<GlEffect>(new DirtEffect(DirtEffect::Kind::DustBuster)); }},
     {fxid::ObjectRemoval,
-        [] { return std::unique_ptr<GlEffect>(new DirtEffect(DirtEffect::Kind::ObjectRemoval)); }},
+        &make<ObjectRemovalEffect>},
     {fxid::PatchReplacer, &make<PatchReplacer>},
 };
 

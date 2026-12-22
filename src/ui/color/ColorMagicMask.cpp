@@ -7,6 +7,8 @@
 #include "magicmask/MagicMaskModels.h"
 #include "magicmask/MagicMaskStore.h"
 #include "magicmask/MaskPropagation.h"
+#include "matting/MatteMath.h"
+#include "matting/MatteBackend.h"
 #include "playback/PlaybackEngine.h"
 #include "ui/color/ColorSession.h"
 #include "ui/common/VimRowOps.h"
@@ -20,6 +22,7 @@
 #include <QLabel>
 #include <QMetaObject>
 #include <QProgressBar>
+#include <QSettings>
 #include <QStandardPaths>
 #include <QThread>
 #include <QToolButton>
@@ -144,6 +147,16 @@ ColorMagicMaskPanel::ColorMagicMaskPanel(
     grid->setColumnStretch(2, 1);
     layout->addLayout(grid);
 
+    m_refine = new QCheckBox(tr("Refine Edges"), this);
+    m_refine->setObjectName(QStringLiteral("MagicMaskRefine"));
+    m_refine->setToolTip(tr("Softer edges for hair and fur, with the Background Removal model if "
+                            "it is downloaded. Applies to the next frames outlined or followed."));
+    m_refine->setChecked(QSettings().value(QStringLiteral("magicMask/refineEdges")).toBool());
+    connect(m_refine, &QCheckBox::toggled, this, [](bool on) {
+        QSettings().setValue(QStringLiteral("magicMask/refineEdges"), on);
+    });
+    layout->addWidget(m_refine);
+
     m_progress = new QProgressBar(this);
     m_progress->setObjectName(QStringLiteral("MagicMaskProgress"));
     m_progress->setTextVisible(false);
@@ -155,8 +168,8 @@ ColorMagicMaskPanel::ColorMagicMaskPanel(
     layout->addWidget(m_status);
     m_download = toolButton(tr("Download Models..."), this);
     m_download->setObjectName(QStringLiteral("MagicMaskDownload"));
-    m_download->setToolTip(tr("Download the two MobileSAM model files (44 MB). Nothing is "
-                              "downloaded until you ask."));
+    m_download->setToolTip(tr("Download the SAM 2.1 model (83 MB), which follows the subject "
+                              "through the video. Nothing is downloaded until you ask."));
     layout->addWidget(m_download, 0, Qt::AlignLeft);
     layout->addStretch(1);
 
@@ -165,11 +178,7 @@ ColorMagicMaskPanel::ColorMagicMaskPanel(
     connect(m_stop, &QToolButton::clicked, this, [this] { stop(); });
     connect(m_clear, &QToolButton::clicked, this, [this] { clearMask(); });
     connect(m_download, &QToolButton::clicked, this, [this] {
-        for (const matting::ModelInfo* m :
-            {&magicmask::encoderModel(), &magicmask::decoderModel()}) {
-            if (!matting::isInstalled(*m) && !ModelDownloadDialog::run(this, *m))
-                break;
-        }
+        ModelDownloadDialog::runSet(this, magicmask::sam2Summary(), magicmask::sam2Models());
         refresh();
     });
     connect(m_invert, &QCheckBox::clicked, this, [this](bool on) {
@@ -250,7 +259,8 @@ void ColorMagicMaskPanel::refresh()
     m_softness->setValue(magic.softness);
     const bool ready = magicmask::modelsInstalled() || bool(m_factory);
     const bool hasMask = magic.id != 0;
-    m_download->setVisible(!ready && magicmask::runtimeCompiledIn());
+    m_download->setVisible(
+        !magicmask::sam2Installed() && !m_factory && magicmask::runtimeCompiledIn());
     m_clear->setEnabled(hasMask && !m_running);
     m_invert->setEnabled(hasMask);
     m_softness->setEnabled(hasMask);
@@ -481,6 +491,18 @@ bool ColorMagicMaskPanel::start(magicmask::Direction direction, int firstFrameOr
     PlaybackEngine* engine = m_engine;
     const ColorTrackerPanel::FrameSource override = m_override;
     const SegmenterFactory factory = m_factory;
+    const bool refine = m_refine->isChecked();
+    QStringList sam2Paths;
+    if (magicmask::sam2Installed())
+        for (const matting::ModelInfo& m : magicmask::sam2Models())
+            sam2Paths << matting::modelPath(m);
+    // Refine Edges uses whichever Background Removal model is downloaded.
+    const auto matteModel = matting::isInstalled(matting::defaultModel())
+        ? matting::MatteModel::Video
+        : matting::MatteModel::Image;
+    const QString mattePath = matting::isInstalled(matting::modelInfo(matteModel))
+        ? matting::modelPath(matting::modelInfo(matteModel))
+        : QString();
     const int startFrame = firstFrameOrStart;
     const int rangeFirst = direction == magicmask::Direction::Forward ? startFrame : endFrame;
     const int rangeLast = direction == magicmask::Direction::Forward ? endFrame : startFrame;
@@ -503,6 +525,8 @@ bool ColorMagicMaskPanel::start(magicmask::Direction direction, int firstFrameOr
         std::unique_ptr<magicmask::MaskSegmenter> segmenter;
         if (factory)
             segmenter = factory(&reason);
+        else if (!sam2Paths.isEmpty())
+            segmenter = magicmask::createSam2Segmenter(sam2Paths, &reason);
         else
             segmenter = magicmask::createSamSegmenter(matting::modelPath(magicmask::encoderModel()),
                 matting::modelPath(magicmask::decoderModel()), &reason);
@@ -515,6 +539,34 @@ bool ColorMagicMaskPanel::start(magicmask::Direction direction, int firstFrameOr
             // The guided filter snaps the model's outline to the edges of the picture (#80).
             o.refineRadius = magicmask::kRefineRadiusFor(std::max(size.width(), size.height()));
             o.refineEps = magicmask::kRefineEps;
+            std::unique_ptr<matting::MatteBackend> matte;
+            bool matteStarted = false;
+            if (refine) {
+                QString matteWhy;
+                if (!mattePath.isEmpty())
+                    matte = matting::createBackend(matteModel, mattePath, &matteWhy);
+                const int radius = 2 * o.refineRadius;
+                o.refineEdges = [&matte, &matteStarted, radius](
+                                    const QImage& picture, const QImage& mask) {
+                    if (matte) {
+                        // The matting models want sides that are multiples of four.
+                        const QSize fit(picture.width() / 4 * 4, picture.height() / 4 * 4);
+                        QImage alpha = matte->process(
+                            picture.copy(QRect(QPoint(), fit)), matting::MatteQuality::Full,
+                            !matteStarted);
+                        matteStarted = true;
+                        if (!alpha.isNull()) {
+                            const QImage out = magicmask::matteEdges(
+                                mask, alpha.copy(QRect(QPoint(), picture.size())), radius);
+                            if (!out.isNull())
+                                return out;
+                        }
+                    }
+                    // No matting model, or it saw something else: a wider, softer guided filter.
+                    return magicmask::keepWithinBand(
+                        matting::refineMatte(mask, picture, radius, 0.00002f), mask, radius);
+                };
+            }
             o.onMask = [&](int frame, const QImage& mask) {
                 magicmask::MagicMaskStore::instance().put(id, frame, mask);
                 ++made;

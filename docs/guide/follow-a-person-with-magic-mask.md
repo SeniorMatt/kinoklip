@@ -8,8 +8,10 @@ when you ask, and nothing is sent anywhere.
 ## 1. Get the models once
 
 Open the **Magic Mask** palette on the Color page (the last icon of the middle palette bar) and
-press **Download Models...**, or use Preferences > System > AI Models. Two files are downloaded
-(about 44 MB, MobileSAM, Apache-2.0).
+press **Download Models...**, or use Preferences > System > AI Models. **SAM 2.1** is downloaded
+(about 83 MB, Apache-2.0). It remembers the subject from frame to frame, so it holds on when the
+background has similar colours and finds it again after something passed in front. The smaller
+MobileSAM from earlier versions (Preferences) still works without it.
 
 ## 2. Outline the subject
 
@@ -30,6 +32,8 @@ on from it.
 
 ## 4. Shape and use it
 
+- **Refine Edges** gives hair and fur softer edges. It applies to the frames you outline or
+  track afterwards, and works best with the Background Removal model downloaded.
 - **Invert** limits the node to everything except the subject.
 - **Edge Softness** softens the edge.
 - Grade as usual in the node (Primaries, Curves, Blur): the mask works like a power window.

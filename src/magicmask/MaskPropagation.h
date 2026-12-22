@@ -71,9 +71,19 @@ struct PropagateOptions
     /// Edge refinement after the model (guided filter, MatteMath.h); 0 = off.
     int refineRadius = 0;
     float refineEps = 0.001f; ///< smoothness of that filter
+    /// Extra soft-edge step on each mask after the filter (Refine Edges, spec 353); optional.
+    std::function<QImage(const QImage& picture, const QImage& mask)> refineEdges;
+    /// A model with a memory goes on looking for a subject that is out of sight for this many
+    /// frames before the track ends.
+    int maxFramesGone = 48;
     /// Called with every finished mask (before the next frame is started); optional.
     std::function<void(int frame, const QImage& mask)> onMask;
 };
+
+/// The soft edge Refine Edges makes: @p matte (a matting model's answer for the same picture)
+/// replaces @p mask within @p radius px of the mask's outline, nowhere else. Null if the matte
+/// is about something else (it agrees with the mask on less than 70 % around it) or does not fit.
+[[nodiscard]] QImage matteEdges(const QImage& mask, const QImage& matte, int radius);
 
 /// Frame picture by frame number (Format_RGB888); null image = cannot decode.
 using FrameSource = std::function<QImage(int frame)>;
@@ -82,7 +92,8 @@ using ProgressFn = std::function<bool(int done, int total)>;
 
 /// Masks of the frames of @p options' range reached from the start frame in @p direction (the
 /// start frame included, made from @p prompts). Stops at the range end, when the subject is gone
-/// (coverage below minCoverage), on a decode failure or on cancel; what was made is returned.
+/// (coverage below minCoverage; a model with a memory looks on for
+/// maxFramesGone frames), on a decode failure or on cancel; what was made is returned.
 [[nodiscard]] QMap<int, QImage> propagate(MaskSegmenter& segmenter, const FrameSource& frames,
     const PromptSet& prompts, Direction direction, const PropagateOptions& options,
     const ProgressFn& progress = {});

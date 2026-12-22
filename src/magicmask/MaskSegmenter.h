@@ -8,6 +8,7 @@
 #include <QPoint>
 #include <QRect>
 #include <QString>
+#include <QStringList>
 #include <QVector>
 
 #include <functional>
@@ -43,6 +44,13 @@ public:
     /// is the mask of the previous frame (same size) or null; models may use it as a hint.
     /// Null image on failure.
     [[nodiscard]] virtual QImage mask(const PromptSet& prompts, const QImage& prior) = 0;
+    /// Video models with a memory (SAM 2.1, spec 353): makes the last mask() answer the first
+    /// frame of a track. False: this model has no memory, every frame needs prompts.
+    [[nodiscard]] virtual bool remember() { return false; }
+    /// After remember(): the subject on the picture of the last setImage(), found from what the
+    /// model remembers of the earlier frames (an empty mask while it is out of sight). This frame
+    /// is remembered too. Null image on failure.
+    [[nodiscard]] virtual QImage follow() { return {}; }
 };
 
 /// True if this build has the inference runtime (same runtime as Background Removal).
@@ -51,5 +59,10 @@ public:
 /// The MobileSAM session of the two ONNX files, or nullptr with @p why.
 [[nodiscard]] std::unique_ptr<MaskSegmenter> createSamSegmenter(
     const QString& encoderPath, const QString& decoderPath, QString* why);
+
+/// The SAM 2.1 video tracker (Hiera-Tiny, 512 px): the five graphs and constants.json found in
+/// the files of sam2Models() (same order), or nullptr with @p why.
+[[nodiscard]] std::unique_ptr<MaskSegmenter> createSam2Segmenter(
+    const QStringList& paths, QString* why);
 
 } // namespace kk::magicmask

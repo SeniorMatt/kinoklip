@@ -49,6 +49,14 @@ ParamDescriptor fixedInt(
     return p;
 }
 
+/// Which made AI fill the effect shows (spec 354).
+ParamDescriptor fillData()
+{
+    ParamDescriptor p = text(fxkeys::FillId, QStringLiteral("AI Fill"), QString());
+    p.hidden = true;
+    return p;
+}
+
 ParamDescriptor px(const QString& key, const QString& label, double min, double max, double def)
 {
     return number(key, label, min, max, def, 1.0, kPx);
@@ -155,6 +163,12 @@ void EffectRegistry::registerVideoEffects5()
         tr("Hides a person or object that walks through a steady shot: inside the region every "
            "pixel is taken from the frames before and after, where the object is somewhere else"),
         {
+            choice(k::RemovalMask, tr("Remove"),
+                {k::RemovalMaskShape, k::RemovalMaskMagic},
+                {tr("The Region Below"), tr("The Magic Mask Subject")}, k::RemovalMaskShape),
+            fixedInt(k::RemovalGrow, tr("Grow Magic Mask"), 0, 64, 10, kPx),
+            choice(k::FillMode, tr("Fill"), {k::FillFrames, k::FillAi},
+                {tr("Surrounding Frames"), tr("AI Fill")}, k::FillFrames),
             choice(k::Shape, tr("Region Shape"),
                 {QStringLiteral("rectangle"), QStringLiteral("ellipse")},
                 {tr("Rectangle"), tr("Ellipse")}, QStringLiteral("rectangle")),
@@ -165,6 +179,7 @@ void EffectRegistry::registerVideoEffects5()
             px(k::Feather, tr("Feather"), 0, 500, 20),
             fixedInt(k::FrameStep, tr("Frame Step"), 1, 250, 12, kFrames),
             percent(k::Amount, tr("Strength"), 0, 100, 100),
+            fillData(),
         }));
     add(effect(fxid::PatchReplacer, tr("Patch Replacer"), g::Revival,
         tr("Covers a blemish with a patch copied from another place in the same picture"),
