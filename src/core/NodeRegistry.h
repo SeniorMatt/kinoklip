@@ -57,6 +57,8 @@ enum class NodeCategory : quint8 {
 /// On-viewer controls the Compositing page viewers draw for the selected node.
 enum class ViewerControls : quint8 {
     None,
+    /// The track points of the Camera Tracker.
+    CameraTracker,
     /// Centre / size / angle handles: nodekeys::CenterX, CenterY, Size, Angle (Transform,
     /// Merge (the foreground), Text (centre only), Polygon (whole shape)).
     Transform,
@@ -141,6 +143,8 @@ inline const QString Resize = QStringLiteral("resize");
 inline const QString Letterbox = QStringLiteral("letterbox");
 inline const QString Tracker = QStringLiteral("tracker");
 inline const QString PlanarTracker = QStringLiteral("planar_tracker");
+/// Solves the camera's motion from the footage; passes its input through.
+inline const QString CameraTracker = QStringLiteral("camera_tracker");
 inline const QString Background = QStringLiteral("background");
 inline const QString Text = QStringLiteral("text");
 inline const QString FastNoise = QStringLiteral("fast_noise");
@@ -187,6 +191,8 @@ inline const QString Shape3D = QStringLiteral("shape_3d");
 inline const QString Text3D = QStringLiteral("text_3d");
 inline const QString Merge3D = QStringLiteral("merge_3d");
 inline const QString Camera3D = QStringLiteral("camera_3d");
+/// Points of a camera solve: shown in the 3D viewer, not drawn by the Renderer3D.
+inline const QString PointCloud3D = QStringLiteral("point_cloud_3d");
 inline const QString AmbientLight = QStringLiteral("ambient_light");
 inline const QString DirectionalLight = QStringLiteral("directional_light");
 inline const QString PointLight = QStringLiteral("point_light");
@@ -720,6 +726,18 @@ inline const QString DupJitterAngle = QStringLiteral("dupJitterAngle");
 inline const QString DupJitterGain = QStringLiteral("dupJitterGain");
 inline const QString DupSeed = QStringLiteral("dupSeed"); ///< integer: the random numbers of the jitter
 inline constexpr int kDupMaxCopies = 100;
+// Camera Tracker and what its export makes.
+inline const QString CamData = QStringLiteral("camData"); ///< static: tracks and solve (CameraData)
+inline const QString CamAnchor = QStringLiteral("camAnchor"); ///< one key on data frame 0
+inline const QString CamExport = QStringLiteral("camExport"); ///< static: ids of the exported nodes
+inline const QString CamFeatures = QStringLiteral("features");
+inline const QString CamMinLength = QStringLiteral("minTrackLength");
+inline const QString CamFilmGate = QStringLiteral("filmGate"); ///< choice: width in mm
+inline const QString CamRefineFocal = QStringLiteral("refineFocal");
+inline const QString CamRefineLens = QStringLiteral("refineLens");
+inline const QString LensK1 = QStringLiteral("lensK1"); ///< radial distortion (Tracker, Renderer3D)
+inline const QString Points = QStringLiteral("points"); ///< static: "x y z;x y z;..." (Point Cloud 3D)
+inline const QString PointSize = QStringLiteral("pointSize");
 } // namespace nodekeys
 
 /// Paint Mode of a mask node (nodekeys::PaintMode): how the mask joins the mask plugged into it.

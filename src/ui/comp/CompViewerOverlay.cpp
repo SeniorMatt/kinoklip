@@ -3,6 +3,8 @@
 // CompSession gestures (one undo step each).
 #include "ui/comp/CompViewerOverlay.h"
 
+#include "compositing/tracking/camera/CameraExport.h"
+
 #include "compositing/RotoAssist.h"
 #include "compositing/tracking/TrackFollow.h"
 #include "compositing/tracking/TrackLink.h"
@@ -105,6 +107,7 @@ CompViewerOverlay::CompViewerOverlay(CompSession* session, ViewerSurface* surfac
     connect(session, &CompSession::selectionChanged, this, &CompViewerOverlay::refresh);
     connect(session, &CompSession::compositionChanged, this, &CompViewerOverlay::refresh);
     connect(session, &CompSession::viewersChanged, this, &CompViewerOverlay::refresh);
+    connect(session, &CompSession::trackSelectionChanged, this, qOverload<>(&QWidget::update));
     connect(session, &CompSession::pointSelectionChanged, this, [this] {
         m_selPoint = m_session ? m_session->pointSelection() : -1;
         update();
@@ -237,7 +240,60 @@ std::optional<CompViewerOverlay::State> CompViewerOverlay::state() const
 
 bool CompViewerOverlay::hasControls() const
 {
-    return state().has_value();
+    return cameraNode() || state().has_value();
+}
+
+const CompNode* CompViewerOverlay::cameraNode() const
+{
+    if (!m_session)
+        return nullptr;
+    const CompNode* n = m_session->composition().node(m_session->currentNode());
+    const bool shown = m_session->composition().node(m_session->viewerNode(m_viewerIndex));
+    return n && n->type == nodetypes::CameraTracker && shown ? n : nullptr;
+}
+
+std::vector<CompViewerOverlay::TrackPoint> CompViewerOverlay::trackPoints() const
+{
+    std::vector<TrackPoint> out;
+    const CompNode* n = cameraNode();
+    if (!n)
+        return out;
+    const QString text = n->params.staticValue(nodekeys::CamData).toString();
+    if (text != m_cameraText) {
+        m_cameraText = text;
+        m_cameraData = camtrack::CameraData::decode(text);
+    }
+    if (!m_cameraData)
+        return out;
+    const camtrack::CameraData& d = *m_cameraData;
+    const int64_t frame = m_session->compFrame() - camtrack::dataOffset(*n);
+    QHash<int, double> errors;
+    for (const camtrack::SolvedPoint& p : d.solve.points)
+        errors.insert(p.trackId, p.error);
+    const QSet<int> rejected(d.solve.rejected.begin(), d.solve.rejected.end());
+    for (const camtrack::Track& t : d.tracks.tracks) {
+        if (frame < t.first || frame >= t.end())
+            continue;
+        const size_t at = size_t(frame - t.first) * 2;
+        out.push_back({t.id,
+            toWidget({t.xy[at] / d.tracks.width, 1.0 - t.xy[at + 1] / d.tracks.height}),
+            rejected.contains(t.id) ? 1e9 : errors.value(t.id, -1)});
+    }
+    return out;
+}
+
+bool CompViewerOverlay::event(QEvent* event)
+{
+    // Delete removes the selected track points, not the node.
+    if (event->type() == QEvent::ShortcutOverride && cameraNode()
+        && !m_session->trackSelection().isEmpty()) {
+        const int key = static_cast<QKeyEvent*>(event)->key();
+        if (key == Qt::Key_Delete || key == Qt::Key_Backspace) {
+            event->accept();
+            return true;
+        }
+    }
+    return QWidget::event(event);
 }
 
 void CompViewerOverlay::refresh()
@@ -546,6 +602,31 @@ CompViewerOverlay::Handle CompViewerOverlay::handleAt(QPointF pos, int* pointInd
 
 void CompViewerOverlay::paintEvent(QPaintEvent*)
 {
+    if (cameraNode()) {
+        QPainter p(this);
+        p.setRenderHint(QPainter::Antialiasing);
+        const double unit = m_cameraData ? std::max(0.5, m_cameraData->tracks.width / 960.0) : 1.0;
+        const std::vector<TrackPoint> points = trackPoints();
+        for (const TrackPoint& t : points) {
+            const QColor color = t.error < 0 ? QColor(255, 255, 255)
+                : t.error < 0.7 * unit       ? QColor(80, 220, 100)
+                : t.error < 1.5 * unit       ? QColor(240, 200, 40)
+                                             : QColor(235, 70, 60);
+            const bool selected = m_session->trackSelection().contains(t.id);
+            p.setPen(QPen(QColor(0, 0, 0, 170), selected ? 4.0 : 3.0));
+            p.setBrush(Qt::NoBrush);
+            p.drawEllipse(t.pos, selected ? 5.0 : 2.5, selected ? 5.0 : 2.5);
+            p.setPen(QPen(color, selected ? 2.0 : 1.5));
+            p.setBrush(selected ? QBrush(color) : QBrush(Qt::NoBrush));
+            p.drawEllipse(t.pos, selected ? 5.0 : 2.5, selected ? 5.0 : 2.5);
+        }
+        if (m_boxStart) {
+            p.setBrush(Qt::NoBrush);
+            p.setPen(QPen(QColor(255, 255, 255), 1.0, Qt::DashLine));
+            p.drawRect(QRectF(*m_boxStart, m_boxEnd).normalized());
+        }
+        return;
+    }
     const std::optional<State> s = state();
     if (!s)
         return;
@@ -874,6 +955,16 @@ void CompViewerOverlay::paintEvent(QPaintEvent*)
 
 void CompViewerOverlay::mousePressEvent(QMouseEvent* event)
 {
+    if (cameraNode()) {
+        if (event->button() != Qt::LeftButton) {
+            event->ignore();
+            return;
+        }
+        m_boxStart = m_boxEnd = event->position();
+        setFocus(Qt::MouseFocusReason);
+        event->accept();
+        return;
+    }
     if (const std::optional<State> st = state();
         st && st->keys.kind == compadapter::ViewerControl::Paint) {
         if (event->button() == Qt::LeftButton
@@ -951,6 +1042,12 @@ void CompViewerOverlay::mousePressEvent(QMouseEvent* event)
 
 void CompViewerOverlay::mouseMoveEvent(QMouseEvent* event)
 {
+    if (m_boxStart) {
+        m_boxEnd = event->position();
+        update();
+        event->accept();
+        return;
+    }
     if (hasMouseTracking()) {
         m_hover = event->position();
         m_hovering = true;
@@ -1335,6 +1432,33 @@ void CompViewerOverlay::wheelEvent(QWheelEvent* event)
 
 void CompViewerOverlay::mouseReleaseEvent(QMouseEvent* event)
 {
+    if (m_boxStart && m_session) {
+        const bool add = event->modifiers() & (Qt::ShiftModifier | Qt::ControlModifier);
+        QSet<int> selected = add ? m_session->trackSelection() : QSet<int>();
+        const QRectF box = QRectF(*m_boxStart, event->position()).normalized();
+        const std::vector<TrackPoint> points = trackPoints();
+        if (box.width() < 4 && box.height() < 4) {
+            // A click: the nearest point, taken out again when it was selected.
+            const TrackPoint* best = nullptr;
+            for (const TrackPoint& t : points) {
+                if (QLineF(t.pos, event->position()).length() < 9
+                    && (!best || QLineF(t.pos, event->position()).length() < QLineF(best->pos, event->position()).length()))
+                    best = &t;
+            }
+            if (best && !selected.remove(best->id))
+                selected.insert(best->id);
+        } else {
+            for (const TrackPoint& t : points) {
+                if (box.contains(t.pos))
+                    selected.insert(t.id);
+            }
+        }
+        m_boxStart.reset();
+        m_session->setTrackSelection(selected);
+        update();
+        event->accept();
+        return;
+    }
     if (m_painting) {
         paintEnd(event->position());
         event->accept();
@@ -1355,6 +1479,23 @@ void CompViewerOverlay::mouseReleaseEvent(QMouseEvent* event)
 
 void CompViewerOverlay::keyPressEvent(QKeyEvent* event)
 {
+    if (cameraNode() && !m_session->trackSelection().isEmpty()) {
+        if (event->key() == Qt::Key_Delete || event->key() == Qt::Key_Backspace) {
+            const quint64 id = m_session->currentNode();
+            const QSet<int> gone = m_session->trackSelection();
+            m_session->edit(tr("Delete Track Points"), [id, gone](Composition& comp) {
+                return camtrack::deleteTracks(comp, id, gone);
+            });
+            m_session->setTrackSelection({});
+            event->accept();
+            return;
+        }
+        if (event->key() == Qt::Key_Escape) {
+            m_session->setTrackSelection({});
+            event->accept();
+            return;
+        }
+    }
     if (m_drawing) {
         if (event->key() == Qt::Key_Escape) {
             stopDrawing();

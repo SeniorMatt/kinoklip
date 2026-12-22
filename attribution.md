@@ -176,6 +176,14 @@ was taken from them.
 ### Audio: Noise Reduction (spec 132)
 `third_party/rnnoise/` (vendored, unchanged), `src/render/NoiseReduction.*`, `src/ui/inspector/InspectorNoiseReduction.cpp`. **RNNoise** ([xiph/rnnoise](https://github.com/xiph/rnnoise), tag v0.1.1, commit `6cbfd53eb348a8d394e0757b4025c6ded34eb2b6`; Jean-Marc Valin, Mozilla, Xiph.Org Foundation, Mark Borgerding for the FFT): source, including the trained network weights `src/rnn_data.c` (a source file of the same release, generated from the authors' Keras model, no separate licence), licence BSD-3-Clause (checked 2026-11-19 in the repository's `COPYING`, copied to `third_party/rnnoise/COPYING`), GPL-compatible. It is compiled into Kinoklip and runs on this computer; no model is downloaded at run time. It is labelled optional AI in the Inspector (the Model choice). Not used: the `.rnnn` models of [rnnoise-models](https://github.com/GregorR/rnnoise-models) for FFmpeg's `arnndn` filter (the repository states no licence, only that the work "is not subject to copyright"; unclear, so not shipped; FFmpeg's `arnndn` itself was present in the build container but needs such a file); RNNoise 0.2 (the newer weights are a separate download, 14 MB); DeepFilterNet (MIT / Apache-2.0, needs an ONNX runtime path and a model download; left for later). The **spectral gate** (STFT with sqrt-Hann windows at 50 % overlap, a noise power per bin from a learned profile or a slowly rising minimum of a 100 ms average, a Wiener-like gain from three bins, frequency and time smoothing) was written for Kinoklip after studying the published description of Audacity's Noise Reduction (GPL-2.0-or-later; a profile of mean band power, Sensitivity, Reduction in dB, attack / decay smoothing) and of noise-repellent (LGPL-3.0; adaptive spectral noise gate); no code of either was copied. The control set (Auto Speech / Manual Learn, Learn, Threshold, Attack, Sensitivity, Ratio, Dry / Wet, Output Gain) follows the public Resolve / Fairlight manual in outline.
 
+### Camera Tracker (spec 305)
+`src/compositing/tracking/camera/`. Our own structure-from-motion solver with no library: the methods are
+textbook ones (Hartley and Zisserman: eight point algorithm, RANSAC, triangulation, bundle adjustment with the
+Schur complement; Shi-Tomasi corners; pyramidal Lucas-Kanade; Kabsch). The approach was studied in
+**Blender's libmv** ([blender/blender](https://github.com/blender/blender) `intern/libmv/libmv/simple_pipeline`,
+GPL-2.0-or-later / MIT: keyframe selection, the intersect / resect / bundle pipeline, the modal solver for
+tripod shots); no code was copied. The controls follow Fusion's Camera Tracker as publicly documented.
+
 ### Keyframe loops
 The extrapolation modes of animated values (`src/core/Animation.cpp`, `AnimatedValue::extrapolatedValue()`)
 follow the documented behaviour of Blender's F-Curve Cycles modifier (GPL-2.0-or-later: Repeat Motion, Repeat

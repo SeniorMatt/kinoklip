@@ -39,7 +39,7 @@ GROUPS = [
     ("Color", ["color-page-in-detail", "change-the-colour-of-one-object", "use-a-lut", "use-agx"]),
     ("Compositing and effects", ["compositing-page", "compositing-page-in-detail", "remove-a-green-screen", "remove-a-background",
                                  "follow-a-person-with-magic-mask", "hide-part-of-the-picture",
-                                 "track-and-warp-a-picture", "camera-and-screen-looks",
+                                 "track-and-warp-a-picture", "track-the-camera", "camera-and-screen-looks",
                                  "sharpen-repair-and-damage-effects", "effects-that-use-other-frames",
                                  "test-patterns-and-looks", "use-shadertoy-shaders"]),
     ("Audio", ["record-a-voice-over", "fade-audio-and-add-music", "even-out-clip-volumes", "automate-volume-over-time",

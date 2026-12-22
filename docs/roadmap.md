@@ -29,7 +29,6 @@ Version 0.18.0: the bugs and requests from GitHub, a new website, and these four
 - [ ] Platform: nightly builds every day from the latest code for Linux, ARM, Windows and the Flatpak nightly branch, published only when the full tests pass
 - [ ] Platform: opt-in updater on Windows and macOS (Check for Updates, download, verify, restart)
 - [ ] Media: Online Resources: free stock video, photos and music from Pexels and other open libraries inside the Media page (user request, #102)
-- [ ] Tracking: 3D camera tracker: solve the camera of a shot and place 3D text and models in it (user request, #97)
 - [ ] Tracking: Mocha-style planar tracking map with a surface grid you can pin a picture to (user request, #92)
 - [ ] Compositing: Puppet tool: pin points on a picture and bend it like a puppet (user request, #83)
 - [ ] Deliver: x264 advanced settings: preset, tune, profile and custom x264 parameters (user request, #86)
@@ -544,3 +543,4 @@ Version 0.18.0: the bugs and requests from GitHub, a new website, and these four
 ### Cut
 
 - [x] Cut: Scene Cut Detection: split a flattened clip into shots (FFmpeg scene score)
+- [x] Tracking: 3D camera tracker: solve the camera of a shot and place 3D text and models in it (user request, #97)

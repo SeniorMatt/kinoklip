@@ -14537,6 +14537,10 @@ Gracias por ver</translation>
         <source>Paint Stroke %1</source>
         <translation>Trazo de pintura %1</translation>
     </message>
+    <message>
+        <source>Delete Track Points</source>
+        <translation>Eliminar puntos de seguimiento</translation>
+    </message>
 </context>
 <context>
     <name>kk::CompositingPage</name>
@@ -31043,6 +31047,110 @@ Importar archivos con %1 o soltarlos aquí.</translation>
         <source>The viewer shows the picture the tracker sees; the output is unchanged</source>
         <translation>El visor muestra la imagen que ve el rastreador; la salida no cambia</translation>
     </message>
+    <message>
+        <source>Point Cloud 3D</source>
+        <translation>Point Cloud 3D</translation>
+    </message>
+    <message>
+        <source>The points a Camera Tracker found, as a guide for placing objects; seen in the 3D viewer only, the Renderer3D does not draw them</source>
+        <translation>Los puntos que encontró un Camera Tracker, como guía para colocar objetos; solo se ven en el visor 3D, el Renderer3D no los dibuja</translation>
+    </message>
+    <message>
+        <source>Point Size</source>
+        <translation>Tamaño de punto</translation>
+    </message>
+    <message>
+        <source>How big the points are in the 3D viewer</source>
+        <translation>El tamaño de los puntos en el visor 3D</translation>
+    </message>
+    <message>
+        <source>Lens Distortion</source>
+        <translation>Distorsión del objetivo</translation>
+    </message>
+    <message>
+        <source>Bends the drawn objects like the lens that shot the footage (negative: barrel); the Camera Tracker sets it on export</source>
+        <translation>Curva los objetos dibujados como el objetivo que grabó el material (negativo: barril); el Camera Tracker lo fija al exportar</translation>
+    </message>
+    <message>
+        <source>Camera Tracker</source>
+        <translation>Camera Tracker</translation>
+    </message>
+    <message>
+        <source>Works out how the camera moved from the footage, so that 3D text and pictures can be placed in the scene and stay there. The picture passes through unchanged</source>
+        <translation>Calcula a partir del material cómo se movió la cámara, para poder colocar texto e imágenes 3D en la escena y que se queden allí. La imagen pasa sin cambios</translation>
+    </message>
+    <message>
+        <source>Exclude Mask</source>
+        <translation>Máscara de exclusión</translation>
+    </message>
+    <message>
+        <source>Features</source>
+        <translation>Características</translation>
+    </message>
+    <message>
+        <source>How many points to look for, spread over the picture</source>
+        <translation>Cuántos puntos buscar, repartidos por la imagen</translation>
+    </message>
+    <message>
+        <source>Minimum Track Length</source>
+        <translation>Longitud mínima de pista</translation>
+    </message>
+    <message>
+        <source>Points followed for fewer frames than this are not used</source>
+        <translation>No se usan los puntos seguidos durante menos fotogramas</translation>
+    </message>
+    <message>
+        <source>Film Gate</source>
+        <translation>Tamaño del sensor</translation>
+    </message>
+    <message>
+        <source>Full Frame (36 mm)</source>
+        <translation>Fotograma completo (36 mm)</translation>
+    </message>
+    <message>
+        <source>APS-C (23.6 mm)</source>
+        <translation>APS-C (23,6 mm)</translation>
+    </message>
+    <message>
+        <source>Micro Four Thirds (17.3 mm)</source>
+        <translation>Micro Cuatro Tercios (17,3 mm)</translation>
+    </message>
+    <message>
+        <source>1 inch (13.2 mm)</source>
+        <translation>1 pulgada (13,2 mm)</translation>
+    </message>
+    <message>
+        <source>1/2.3 inch (6.17 mm)</source>
+        <translation>1/2,3 pulgadas (6,17 mm)</translation>
+    </message>
+    <message>
+        <source>The width of the camera&apos;s sensor or film, which the focal length refers to</source>
+        <translation>El ancho del sensor o la película de la cámara, al que se refiere la distancia focal</translation>
+    </message>
+    <message>
+        <source>The lens of the shot; a starting guess when Refine Focal Length is on</source>
+        <translation>El objetivo de la toma; un valor inicial cuando Ajustar distancia focal está activado</translation>
+    </message>
+    <message>
+        <source>Refine Focal Length</source>
+        <translation>Ajustar distancia focal</translation>
+    </message>
+    <message>
+        <source>Lets the solve find the focal length; turn off when you know it exactly</source>
+        <translation>Permite que la resolución halle la distancia focal; desactívelo si la conoce con exactitud</translation>
+    </message>
+    <message>
+        <source>How much the lens bends straight lines (negative: barrel); 0 is a perfect lens</source>
+        <translation>Cuánto curva el objetivo las líneas rectas (negativo: barril); 0 es un objetivo perfecto</translation>
+    </message>
+    <message>
+        <source>Refine Lens Distortion</source>
+        <translation>Ajustar la distorsión del objetivo</translation>
+    </message>
+    <message>
+        <source>Lets the solve find the lens distortion</source>
+        <translation>Permite que la resolución halle la distorsión del objetivo</translation>
+    </message>
 </context>
 <context>
     <name>kk::NormalizeAudioDialog</name>
@@ -43876,6 +43984,176 @@ Los clips, marcadores y efectos se mantienen en el mismo momento y los fotograma
     <message>
         <source>Shot Match</source>
         <translation>Igualar planos</translation>
+    </message>
+</context>
+<context>
+    <name>kk::CameraTrackerPanel</name>
+    <message>
+        <source>Auto Track</source>
+        <translation>Seguimiento automático</translation>
+    </message>
+    <message>
+        <source>Find points all over the picture and follow them through the clip</source>
+        <translation>Buscar puntos en toda la imagen y seguirlos a lo largo del clip</translation>
+    </message>
+    <message>
+        <source>Solve</source>
+        <translation>Resolver</translation>
+    </message>
+    <message>
+        <source>Work out the camera&apos;s motion from the tracked points</source>
+        <translation>Calcular el movimiento de la cámara a partir de los puntos seguidos</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <source>Stop; nothing is changed</source>
+        <translation>Detener; no se cambia nada</translation>
+    </message>
+    <message>
+        <source>Delete Points</source>
+        <translation>Eliminar puntos</translation>
+    </message>
+    <message>
+        <source>Remove the selected points (then solve again)</source>
+        <translation>Quitar los puntos seleccionados (después, resolver de nuevo)</translation>
+    </message>
+    <message>
+        <source>Ground Plane</source>
+        <translation>Plano del suelo</translation>
+    </message>
+    <message>
+        <source>Make the selected points the floor of the scene (three or more)</source>
+        <translation>Convertir los puntos seleccionados en el suelo de la escena (tres o más)</translation>
+    </message>
+    <message>
+        <source>Set Origin</source>
+        <translation>Fijar origen</translation>
+    </message>
+    <message>
+        <source>Put the centre of the scene in the middle of the selected points</source>
+        <translation>Poner el centro de la escena en medio de los puntos seleccionados</translation>
+    </message>
+    <message>
+        <source>The distance the two selected points are apart, in scene units</source>
+        <translation>La distancia entre los dos puntos seleccionados, en unidades de la escena</translation>
+    </message>
+    <message>
+        <source>Set Scale</source>
+        <translation>Fijar escala</translation>
+    </message>
+    <message>
+        <source>Scale the scene so that the two selected points are this far apart</source>
+        <translation>Escalar la escena para que los dos puntos seleccionados queden a esta distancia</translation>
+    </message>
+    <message>
+        <source>Export</source>
+        <translation>Exportar</translation>
+    </message>
+    <message>
+        <source>Make an animated Camera3D, a point cloud and a Renderer3D over the footage</source>
+        <translation>Crear una Camera3D animada, una nube de puntos y un Renderer3D sobre el material</translation>
+    </message>
+    <message>
+        <source>Delete Track Points</source>
+        <translation>Eliminar puntos de seguimiento</translation>
+    </message>
+    <message>
+        <source>Press Auto Track, then Solve.</source>
+        <translation>Pulse Seguimiento automático y después Resolver.</translation>
+    </message>
+    <message>
+        <source>%1 points tracked over %2 frames. Press Solve.</source>
+        <translation>%1 puntos seguidos en %2 fotogramas. Pulse Resolver.</translation>
+    </message>
+    <message>
+        <source>Not enough points could be followed. Use a shot with more detail and less blur, raise Features or lower Minimum Track Length.</source>
+        <translation>No se han podido seguir suficientes puntos. Use una toma con más detalle y menos desenfoque, aumente Características o reduzca la longitud mínima de pista.</translation>
+    </message>
+    <message>
+        <source>The camera moves too little for depth to be worked out. Film while walking sideways past near and far things.</source>
+        <translation>La cámara se mueve demasiado poco para calcular la profundidad. Grabe caminando de lado junto a objetos cercanos y lejanos.</translation>
+    </message>
+    <message>
+        <source>The camera could not be solved. Check the focal length and film gate, leave moving things out with an Exclude Mask, and avoid zooming and motion blur.</source>
+        <translation>No se ha podido resolver la cámara. Compruebe la distancia focal y el tamaño del sensor, excluya lo que se mueve con una máscara de exclusión y evite el zoom y el desenfoque de movimiento.</translation>
+    </message>
+    <message>
+        <source>Tripod pan: only the turning of the camera was solved (average error %1 px). Objects stay in place, but there is no depth, so no ground plane or scale.</source>
+        <translation>Paneo en trípode: solo se ha resuelto el giro de la cámara (error medio %1 px). Los objetos se quedan en su sitio, pero no hay profundidad, así que no hay plano del suelo ni escala.</translation>
+    </message>
+    <message>
+        <source>Good solve: average error %1 px.</source>
+        <translation>Buena solución: error medio %1 px.</translation>
+    </message>
+    <message>
+        <source>Usable solve: average error %1 px.</source>
+        <translation>Solución aceptable: error medio %1 px.</translation>
+    </message>
+    <message>
+        <source>Poor solve: average error %1 px. Delete the red points and solve again, or turn on Refine Lens Distortion.</source>
+        <translation>Solución deficiente: error medio %1 px. Elimine los puntos rojos y resuelva de nuevo, o active Ajustar la distorsión del objetivo.</translation>
+    </message>
+    <message>
+        <source>Focal length %1 mm, lens distortion %2.</source>
+        <translation>Distancia focal %1 mm, distorsión del objetivo %2.</translation>
+    </message>
+    <message>
+        <source>This motion does not show the focal length, so the value you gave was used.</source>
+        <translation>Este movimiento no permite conocer la distancia focal, así que se ha usado el valor indicado.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n point(s) selected</source>
+        <translation>
+            <numerusform>%n punto seleccionado</numerusform>
+            <numerusform>%n puntos seleccionados</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Click or drag over points in the viewer to select them.</source>
+        <translation>Haga clic o arrastre sobre los puntos del visor para seleccionarlos.</translation>
+    </message>
+    <message>
+        <source>Tracking needs the playback engine.</source>
+        <translation>El seguimiento necesita el motor de reproducción.</translation>
+    </message>
+    <message>
+        <source>Connect a picture to the Camera Tracker&apos;s input first.</source>
+        <translation>Conecte primero una imagen a la entrada del Camera Tracker.</translation>
+    </message>
+    <message>
+        <source>The clip is too short to track.</source>
+        <translation>El clip es demasiado corto para el seguimiento.</translation>
+    </message>
+    <message>
+        <source>Tracking...</source>
+        <translation>Siguiendo...</translation>
+    </message>
+    <message>
+        <source>Tracking was stopped; nothing was changed.</source>
+        <translation>Se ha detenido el seguimiento; no se ha cambiado nada.</translation>
+    </message>
+    <message>
+        <source>Solving...</source>
+        <translation>Resolviendo...</translation>
+    </message>
+    <message>
+        <source>Solving was stopped; nothing was changed.</source>
+        <translation>Se ha detenido la resolución; no se ha cambiado nada.</translation>
+    </message>
+    <message>
+        <source>Solve Camera</source>
+        <translation>Resolver cámara</translation>
+    </message>
+    <message>
+        <source>Set Ground Plane</source>
+        <translation>Fijar plano del suelo</translation>
+    </message>
+    <message>
+        <source>Export Camera</source>
+        <translation>Exportar cámara</translation>
     </message>
 </context>
 </TS>

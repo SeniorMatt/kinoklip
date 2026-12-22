@@ -492,7 +492,7 @@ ParamSet NodeRegistry::defaultParams(const QString& id) const
 bool NodeRegistry::hasCommonControls(const QString& id) const
 {
     const NodeDescriptor* d = find(id);
-    return d && id != nodetypes::MediaOut && d->category != NodeCategory::Mask
+    return d && id != nodetypes::MediaOut && id != nodetypes::CameraTracker && d->category != NodeCategory::Mask
         && d->category != NodeCategory::Time && id != nodetypes::Saver
         && d->outputKind != PortKind::Particles && d->outputKind != PortKind::Scene3D;
 }
@@ -929,6 +929,16 @@ NodeRegistry::NodeRegistry()
                 tr("Rolls the camera"))};
         add(d);
     }
+    {
+        NodeDescriptor d = node(nodetypes::PointCloud3D, tr("Point Cloud 3D"), QStringLiteral("PC3"),
+            QStringLiteral("PointCloud3D"), C::ThreeD,
+            tr("The points a Camera Tracker found, as a guide for placing objects; seen in the 3D viewer only, the Renderer3D does not draw them"));
+        d.outputKind = PortKind::Scene3D;
+        d.params = {tip(number(k::PointSize, tr("Point Size"), 1, 20, 4, 1, kPx),
+            tr("How big the points are in the 3D viewer"))};
+        d.params += transform3D();
+        add(d);
+    }
     const auto lightNode = [&](const QString& id, const QString& name, const QString& shortName,
                                const QString& base, const QString& description, bool position,
                                bool direction, bool cone, double z) {
@@ -988,7 +998,9 @@ NodeRegistry::NodeRegistry()
                 tr("Lambert is soft, matt shading; Blinn-Phong adds a shiny highlight where an object's Specular is above 0")),
             tip(choice(k::AntiAlias, tr("Anti-Aliasing"), {QStringLiteral("1"), QStringLiteral("2"), QStringLiteral("4")},
                     {tr("Off"), tr("2 x 2"), tr("4 x 4")}, QStringLiteral("2")),
-                tr("Smooths the edges of the objects by drawing several samples for each pixel; slower with more samples"))};
+                tr("Smooths the edges of the objects by drawing several samples for each pixel; slower with more samples")),
+            tip(number(k::LensK1, tr("Lens Distortion"), -0.5, 0.5, 0, 0.001),
+                tr("Bends the drawn objects like the lens that shot the footage (negative: barrel); the Camera Tracker sets it on export"))};
         add(d);
     }
 
@@ -1255,6 +1267,39 @@ NodeRegistry::NodeRegistry()
             }
         }
         d.controls = ViewerControls::Planar;
+        add(d);
+    }
+    {
+        NodeDescriptor d = node(nodetypes::CameraTracker, tr("Camera Tracker"),
+            QStringLiteral("CTrk"), QStringLiteral("CameraTracker"), C::Transform,
+            tr("Works out how the camera moved from the footage, so that 3D text and pictures can "
+               "be placed in the scene and stay there. The picture passes through unchanged"));
+        d.inputs = {inputPort(),
+            port(nodeports::TrackMask, tr("Exclude Mask"), PortKind::Mask, false, true)};
+        d.mainInput = nodeports::Input;
+        d.params = {
+            tip(integer(k::CamFeatures, tr("Features"), 50, 1000, 300),
+                tr("How many points to look for, spread over the picture")),
+            tip(integer(k::CamMinLength, tr("Minimum Track Length"), 3, 200, 8),
+                tr("Points followed for fewer frames than this are not used")),
+            tip(choice(k::CamFilmGate, tr("Film Gate"),
+                    {QStringLiteral("36"), QStringLiteral("23.6"), QStringLiteral("17.3"),
+                        QStringLiteral("13.2"), QStringLiteral("6.17")},
+                    {tr("Full Frame (36 mm)"), tr("APS-C (23.6 mm)"), tr("Micro Four Thirds (17.3 mm)"),
+                        tr("1 inch (13.2 mm)"), tr("1/2.3 inch (6.17 mm)")},
+                    QStringLiteral("36")),
+                tr("The width of the camera's sensor or film, which the focal length refers to")),
+            tip(number(k::FocalLength, tr("Focal Length"), 1, 1000, 30, 0.5, QStringLiteral("mm")),
+                tr("The lens of the shot; a starting guess when Refine Focal Length is on")),
+            tip(boolean(k::CamRefineFocal, tr("Refine Focal Length"), true),
+                tr("Lets the solve find the focal length; turn off when you know it exactly")),
+            tip(number(k::LensK1, tr("Lens Distortion"), -0.5, 0.5, 0, 0.001),
+                tr("How much the lens bends straight lines (negative: barrel); 0 is a perfect lens")),
+            tip(boolean(k::CamRefineLens, tr("Refine Lens Distortion"), false),
+                tr("Lets the solve find the lens distortion"))};
+        for (ParamDescriptor& p : d.params)
+            p.animatable = false;
+        d.controls = ViewerControls::CameraTracker;
         add(d);
     }
     {

@@ -82,6 +82,7 @@ Also early: [Add a title](add-a-title.md) and [Transitions between clips](transi
 - [Move your settings to another computer](move-your-settings-to-another-computer.md)
 - [Send a log file with a bug report](send-a-log-file-with-a-bug-report.md)
 - [Track a moving thing and warp the picture](track-and-warp-a-picture.md)
+- [Track the camera and put 3D text into a shot](track-the-camera.md)
 
 More articles are planned; see [the topic list](topics.md). Every keyboard shortcut is listed
 in the [keymap](../keymap-resolve-windows.md); the other editors' presets are in

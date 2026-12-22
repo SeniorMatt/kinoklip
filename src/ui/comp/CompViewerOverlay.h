@@ -4,6 +4,7 @@
 // polygon points.
 #pragma once
 
+#include "compositing/tracking/camera/CameraData.h"
 #include "ui/comp/CompAdapter.h"
 
 #include <QImage>
@@ -94,6 +95,7 @@ public:
     void paintEnd(QPointF pos, double pressure = 1.0);
 
 protected:
+    bool event(QEvent* event) override;
     void paintEvent(QPaintEvent* event) override;
     void mousePressEvent(QMouseEvent* event) override;
     void mouseMoveEvent(QMouseEvent* event) override;
@@ -107,6 +109,21 @@ protected:
     bool eventFilter(QObject* watched, QEvent* event) override;
 
 private:
+    /// The Camera Tracker node whose points this viewer shows, else nullptr.
+    [[nodiscard]] const CompNode* cameraNode() const;
+    /// The points of the shown frame: track id, widget position, error in pixels (< 0: none,
+    /// left out by the solve: 1e9).
+    struct TrackPoint
+    {
+        int id = 0;
+        QPointF pos;
+        double error = -1;
+    };
+    [[nodiscard]] std::vector<TrackPoint> trackPoints() const;
+    mutable QString m_cameraText;
+    mutable std::optional<camtrack::CameraData> m_cameraData;
+    std::optional<QPointF> m_boxStart;
+    QPointF m_boxEnd;
     /// Values of the current node's controls at the comp frame.
     struct State
     {

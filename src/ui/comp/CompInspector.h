@@ -26,6 +26,7 @@ class CompSession;
 struct CompNode;
 class ParamGroupBox;
 class TrackerPanel;
+class CameraTrackerPanel;
 
 /// Inspector panel of the Compositing page.
 ///
@@ -76,6 +77,7 @@ public:
     [[nodiscard]] QCheckBox* followPoints() const { return m_followPoints; }
     /// The Tracker controls (a Tracker node must be shown to see them).
     [[nodiscard]] TrackerPanel* trackerPanel() const { return m_tracker; }
+    [[nodiscard]] CameraTrackerPanel* cameraTrackerPanel() const { return m_cameraTracker; }
     /// The Modifiers sections: one ParamGroupBox per modifier of the shown node, in node order
     /// (objectName "CompModifier:<id>"). Empty when the node has no modifiers.
     [[nodiscard]] QVector<ParamGroupBox*> modifierGroups() const { return m_modifierBoxes; }
@@ -161,6 +163,7 @@ private:
     QCheckBox* m_followAngle = nullptr;
     QCheckBox* m_followPoints = nullptr;
     QWidget* m_empty = nullptr;
+    CameraTrackerPanel* m_cameraTracker = nullptr; ///< like m_tracker
     TrackerPanel* m_tracker = nullptr; ///< owned by the inspector, shown inside the scroll area
     int m_openEdits = 0;
 };

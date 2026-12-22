@@ -238,6 +238,9 @@ ViewerControlKeys viewerControls(const QString& type)
     case ViewerControls::Paint:
         k.kind = ViewerControl::Paint;
         break;
+    case ViewerControls::CameraTracker:
+        k.kind = ViewerControl::CameraTracker;
+        break;
     case ViewerControls::None:
         break;
     }

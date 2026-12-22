@@ -18,6 +18,7 @@ Pure maths for the Compositing page's Tracker node; no widgets, no threads, no p
   (normalised DLT, Jacobi eigen-decomposition of the 9 x 9 system, degenerate input refused),
   `estimateHomography()` (RANSAC with a fixed seed, then refit on the inliers),
   `similarityFromPoints()` (move / turn / scale best fit), quad helpers.
+- **camera/**: the Camera Tracker (spec 305): `FeatureTracker` (many corners followed both ways), `CameraSolver` (structure from motion, our own), `CameraData` (what the node stores, scene coordinates, ground plane), `CameraTrackRunner` (background runs), `CameraExport`. Why no library: docs/notes/camera-tracker.md.
 - **PlanarTracker**: follows a four-corner region: a grid of patches warped by the previous
   homography, matched with the PatchMatch steps, fitted with `estimateHomography()`, refined by a
   second stricter pass; same `reset()` / `track()` shape as the PointTracker.

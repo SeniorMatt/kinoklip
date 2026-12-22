@@ -254,6 +254,8 @@ signals:
     void compositionChanged();
     /// The node / note selection or the current node changed.
     void selectionChanged();
+    /// The selected track points of a Camera Tracker changed (setTrackSelection()).
+    void trackSelectionChanged();
     /// A node was added from the library / toolbar / menu: the editor keeps it in view.
     void nodeAdded(quint64 node);
     /// What a viewer shows changed.
@@ -265,7 +267,19 @@ signals:
     /// Drawing ended (endDrawPolygon()).
     void drawPolygonEnded();
 
+public:
+    /// Camera Tracker: the track points selected in the viewer (UI state, not undoable).
+    [[nodiscard]] const QSet<int>& trackSelection() const { return m_trackSelection; }
+    void setTrackSelection(const QSet<int>& ids)
+    {
+        if (ids != m_trackSelection) {
+            m_trackSelection = ids;
+            emit trackSelectionChanged();
+        }
+    }
+
 private:
+    QSet<int> m_trackSelection;
     void reload();
     void open(quint64 clipId, int transition);
     /// The stored graph of the open clip or transition.

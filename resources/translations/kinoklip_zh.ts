@@ -14525,6 +14525,10 @@ Thank you for watching</source>
         <source>Paint Stroke %1</source>
         <translation>绘画笔画 %1</translation>
     </message>
+    <message>
+        <source>Delete Track Points</source>
+        <translation>删除跟踪点</translation>
+    </message>
 </context>
 <context>
     <name>kk::CompositingPage</name>
@@ -31021,6 +31025,110 @@ Import files with %1 or drop them here.</source>
         <source>The viewer shows the picture the tracker sees; the output is unchanged</source>
         <translation>查看器显示跟踪器看到的画面；输出不变</translation>
     </message>
+    <message>
+        <source>Point Cloud 3D</source>
+        <translation>Point Cloud 3D</translation>
+    </message>
+    <message>
+        <source>The points a Camera Tracker found, as a guide for placing objects; seen in the 3D viewer only, the Renderer3D does not draw them</source>
+        <translation>Camera Tracker 找到的点，用作放置物体的参考；仅在 3D 检视器中显示，Renderer3D 不会绘制</translation>
+    </message>
+    <message>
+        <source>Point Size</source>
+        <translation>点大小</translation>
+    </message>
+    <message>
+        <source>How big the points are in the 3D viewer</source>
+        <translation>点在 3D 检视器中的大小</translation>
+    </message>
+    <message>
+        <source>Lens Distortion</source>
+        <translation>镜头畸变</translation>
+    </message>
+    <message>
+        <source>Bends the drawn objects like the lens that shot the footage (negative: barrel); the Camera Tracker sets it on export</source>
+        <translation>像拍摄素材的镜头一样弯曲绘制的物体（负值：桶形）；Camera Tracker 在导出时设置此值</translation>
+    </message>
+    <message>
+        <source>Camera Tracker</source>
+        <translation>Camera Tracker</translation>
+    </message>
+    <message>
+        <source>Works out how the camera moved from the footage, so that 3D text and pictures can be placed in the scene and stay there. The picture passes through unchanged</source>
+        <translation>根据素材计算摄像机的运动，以便在场景中放置 3D 文字和图片并保持在原位。画面原样通过</translation>
+    </message>
+    <message>
+        <source>Exclude Mask</source>
+        <translation>排除蒙版</translation>
+    </message>
+    <message>
+        <source>Features</source>
+        <translation>特征点数</translation>
+    </message>
+    <message>
+        <source>How many points to look for, spread over the picture</source>
+        <translation>要在画面中查找多少个点</translation>
+    </message>
+    <message>
+        <source>Minimum Track Length</source>
+        <translation>最短跟踪长度</translation>
+    </message>
+    <message>
+        <source>Points followed for fewer frames than this are not used</source>
+        <translation>跟踪帧数少于此值的点不会被使用</translation>
+    </message>
+    <message>
+        <source>Film Gate</source>
+        <translation>片门</translation>
+    </message>
+    <message>
+        <source>Full Frame (36 mm)</source>
+        <translation>全画幅（36 毫米）</translation>
+    </message>
+    <message>
+        <source>APS-C (23.6 mm)</source>
+        <translation>APS-C（23.6 毫米）</translation>
+    </message>
+    <message>
+        <source>Micro Four Thirds (17.3 mm)</source>
+        <translation>M4/3（17.3 毫米）</translation>
+    </message>
+    <message>
+        <source>1 inch (13.2 mm)</source>
+        <translation>1 英寸（13.2 毫米）</translation>
+    </message>
+    <message>
+        <source>1/2.3 inch (6.17 mm)</source>
+        <translation>1/2.3 英寸（6.17 毫米）</translation>
+    </message>
+    <message>
+        <source>The width of the camera&apos;s sensor or film, which the focal length refers to</source>
+        <translation>摄像机传感器或胶片的宽度，焦距以此为基准</translation>
+    </message>
+    <message>
+        <source>The lens of the shot; a starting guess when Refine Focal Length is on</source>
+        <translation>拍摄所用镜头；开启“优化焦距”时为初始估计值</translation>
+    </message>
+    <message>
+        <source>Refine Focal Length</source>
+        <translation>优化焦距</translation>
+    </message>
+    <message>
+        <source>Lets the solve find the focal length; turn off when you know it exactly</source>
+        <translation>让解算求出焦距；如果您确切知道焦距请关闭</translation>
+    </message>
+    <message>
+        <source>How much the lens bends straight lines (negative: barrel); 0 is a perfect lens</source>
+        <translation>镜头使直线弯曲的程度（负值：桶形）；0 表示理想镜头</translation>
+    </message>
+    <message>
+        <source>Refine Lens Distortion</source>
+        <translation>优化镜头畸变</translation>
+    </message>
+    <message>
+        <source>Lets the solve find the lens distortion</source>
+        <translation>让解算求出镜头畸变</translation>
+    </message>
 </context>
 <context>
     <name>kk::NormalizeAudioDialog</name>
@@ -43849,6 +43957,175 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>Shot Match</source>
         <translation>镜头匹配</translation>
+    </message>
+</context>
+<context>
+    <name>kk::CameraTrackerPanel</name>
+    <message>
+        <source>Auto Track</source>
+        <translation>自动跟踪</translation>
+    </message>
+    <message>
+        <source>Find points all over the picture and follow them through the clip</source>
+        <translation>在整个画面中查找点并在整段片段中跟踪它们</translation>
+    </message>
+    <message>
+        <source>Solve</source>
+        <translation>解算</translation>
+    </message>
+    <message>
+        <source>Work out the camera&apos;s motion from the tracked points</source>
+        <translation>根据跟踪到的点计算摄像机运动</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <source>Stop; nothing is changed</source>
+        <translation>停止；不做任何更改</translation>
+    </message>
+    <message>
+        <source>Delete Points</source>
+        <translation>删除点</translation>
+    </message>
+    <message>
+        <source>Remove the selected points (then solve again)</source>
+        <translation>移除所选点（然后重新解算）</translation>
+    </message>
+    <message>
+        <source>Ground Plane</source>
+        <translation>地平面</translation>
+    </message>
+    <message>
+        <source>Make the selected points the floor of the scene (three or more)</source>
+        <translation>将所选点设为场景地面（三个或更多）</translation>
+    </message>
+    <message>
+        <source>Set Origin</source>
+        <translation>设置原点</translation>
+    </message>
+    <message>
+        <source>Put the centre of the scene in the middle of the selected points</source>
+        <translation>将场景中心放在所选点的中间</translation>
+    </message>
+    <message>
+        <source>The distance the two selected points are apart, in scene units</source>
+        <translation>两个所选点之间的距离（场景单位）</translation>
+    </message>
+    <message>
+        <source>Set Scale</source>
+        <translation>设置比例</translation>
+    </message>
+    <message>
+        <source>Scale the scene so that the two selected points are this far apart</source>
+        <translation>缩放场景，使两个所选点相距此距离</translation>
+    </message>
+    <message>
+        <source>Export</source>
+        <translation>导出</translation>
+    </message>
+    <message>
+        <source>Make an animated Camera3D, a point cloud and a Renderer3D over the footage</source>
+        <translation>创建动画 Camera3D、点云以及叠加在素材上的 Renderer3D</translation>
+    </message>
+    <message>
+        <source>Delete Track Points</source>
+        <translation>删除跟踪点</translation>
+    </message>
+    <message>
+        <source>Press Auto Track, then Solve.</source>
+        <translation>先按“自动跟踪”，再按“解算”。</translation>
+    </message>
+    <message>
+        <source>%1 points tracked over %2 frames. Press Solve.</source>
+        <translation>已在 %2 帧中跟踪 %1 个点。请按“解算”。</translation>
+    </message>
+    <message>
+        <source>Not enough points could be followed. Use a shot with more detail and less blur, raise Features or lower Minimum Track Length.</source>
+        <translation>可跟踪的点不够。请使用细节更多、模糊更少的镜头，提高“特征点数”或降低“最短跟踪长度”。</translation>
+    </message>
+    <message>
+        <source>The camera moves too little for depth to be worked out. Film while walking sideways past near and far things.</source>
+        <translation>摄像机移动太少，无法计算深度。请在横向走过远近物体时拍摄。</translation>
+    </message>
+    <message>
+        <source>The camera could not be solved. Check the focal length and film gate, leave moving things out with an Exclude Mask, and avoid zooming and motion blur.</source>
+        <translation>无法解算摄像机。请检查焦距和片门，用排除蒙版去掉运动物体，并避免变焦和运动模糊。</translation>
+    </message>
+    <message>
+        <source>Tripod pan: only the turning of the camera was solved (average error %1 px). Objects stay in place, but there is no depth, so no ground plane or scale.</source>
+        <translation>三脚架摇摄：仅解算了摄像机的旋转（平均误差 %1 像素）。物体保持在原位，但没有深度，因此没有地平面和比例。</translation>
+    </message>
+    <message>
+        <source>Good solve: average error %1 px.</source>
+        <translation>解算良好：平均误差 %1 像素。</translation>
+    </message>
+    <message>
+        <source>Usable solve: average error %1 px.</source>
+        <translation>解算可用：平均误差 %1 像素。</translation>
+    </message>
+    <message>
+        <source>Poor solve: average error %1 px. Delete the red points and solve again, or turn on Refine Lens Distortion.</source>
+        <translation>解算较差：平均误差 %1 像素。请删除红色点后重新解算，或开启“优化镜头畸变”。</translation>
+    </message>
+    <message>
+        <source>Focal length %1 mm, lens distortion %2.</source>
+        <translation>焦距 %1 毫米，镜头畸变 %2。</translation>
+    </message>
+    <message>
+        <source>This motion does not show the focal length, so the value you gave was used.</source>
+        <translation>此运动无法确定焦距，因此使用了您给出的值。</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n point(s) selected</source>
+        <translation>
+            <numerusform>已选择 %n 个点</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Click or drag over points in the viewer to select them.</source>
+        <translation>在检视器中单击或框选点以选择它们。</translation>
+    </message>
+    <message>
+        <source>Tracking needs the playback engine.</source>
+        <translation>跟踪需要播放引擎。</translation>
+    </message>
+    <message>
+        <source>Connect a picture to the Camera Tracker&apos;s input first.</source>
+        <translation>请先将画面连接到 Camera Tracker 的输入。</translation>
+    </message>
+    <message>
+        <source>The clip is too short to track.</source>
+        <translation>片段太短，无法跟踪。</translation>
+    </message>
+    <message>
+        <source>Tracking...</source>
+        <translation>正在跟踪...</translation>
+    </message>
+    <message>
+        <source>Tracking was stopped; nothing was changed.</source>
+        <translation>跟踪已停止；未做任何更改。</translation>
+    </message>
+    <message>
+        <source>Solving...</source>
+        <translation>正在解算...</translation>
+    </message>
+    <message>
+        <source>Solving was stopped; nothing was changed.</source>
+        <translation>解算已停止；未做任何更改。</translation>
+    </message>
+    <message>
+        <source>Solve Camera</source>
+        <translation>解算摄像机</translation>
+    </message>
+    <message>
+        <source>Set Ground Plane</source>
+        <translation>设置地平面</translation>
+    </message>
+    <message>
+        <source>Export Camera</source>
+        <translation>导出摄像机</translation>
     </message>
 </context>
 </TS>

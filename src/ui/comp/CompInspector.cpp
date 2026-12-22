@@ -20,6 +20,7 @@
 #include "ui/comp/CompAdapter.h"
 #include "ui/comp/CompPointsBox.h"
 #include "ui/comp/CompSession.h"
+#include "ui/comp/CameraTrackerPanel.h"
 #include "ui/comp/TrackerPanel.h"
 #include "ui/inspector/InspectorGlyphs.h"
 #include "ui/inspector/ParamGroupBox.h"
@@ -134,6 +135,8 @@ CompInspector::CompInspector(AppContext& ctx, CompSession* session, QWidget* par
     setContentWidget(body);
     m_tracker = new TrackerPanel(ctx, session, this);
     m_tracker->hide();
+    m_cameraTracker = new CameraTrackerPanel(ctx, session, this);
+    m_cameraTracker->hide();
 
     connect(m_enable, &QCheckBox::clicked, this, [this](bool on) {
         if (m_session && m_node)
@@ -218,6 +221,8 @@ void CompInspector::rebuild()
         m_nodeType = type;
         m_proxy.effects.clear();
         syncProxy();
+        m_cameraTracker->setParent(this);
+        m_cameraTracker->hide();
         m_tracker->setParent(this); // survives the rebuild: a track may be running
         m_tracker->hide();
         delete m_scroll->takeWidget();
@@ -297,6 +302,11 @@ void CompInspector::rebuild()
                 m_tracker->setNode(n->id);
                 l->addWidget(m_tracker);
                 m_tracker->show();
+            }
+            if (n->type == nodetypes::CameraTracker) {
+                m_cameraTracker->setNode(n->id);
+                l->addWidget(m_cameraTracker);
+                m_cameraTracker->show();
             }
             l->addWidget(m_group);
             for (ParamGroupBox* box : std::as_const(m_sections)) {

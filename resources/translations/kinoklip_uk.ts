@@ -14549,6 +14549,10 @@ Thank you for watching</source>
         <source>Paint Stroke %1</source>
         <translation>Мазок пензля %1</translation>
     </message>
+    <message>
+        <source>Delete Track Points</source>
+        <translation>Видалити точки трекінгу</translation>
+    </message>
 </context>
 <context>
     <name>kk::CompositingPage</name>
@@ -31065,6 +31069,110 @@ Import files with %1 or drop them here.</source>
         <source>The viewer shows the picture the tracker sees; the output is unchanged</source>
         <translation>Перегляд показує зображення, яке бачить трекер; вихід не змінюється</translation>
     </message>
+    <message>
+        <source>Point Cloud 3D</source>
+        <translation>Point Cloud 3D</translation>
+    </message>
+    <message>
+        <source>The points a Camera Tracker found, as a guide for placing objects; seen in the 3D viewer only, the Renderer3D does not draw them</source>
+        <translation>Точки, знайдені Camera Tracker, як орієнтир для розміщення об&apos;єктів; видно лише в 3D-перегляді, Renderer3D їх не малює</translation>
+    </message>
+    <message>
+        <source>Point Size</source>
+        <translation>Розмір точок</translation>
+    </message>
+    <message>
+        <source>How big the points are in the 3D viewer</source>
+        <translation>Розмір точок у 3D-перегляді</translation>
+    </message>
+    <message>
+        <source>Lens Distortion</source>
+        <translation>Дисторсія об&apos;єктива</translation>
+    </message>
+    <message>
+        <source>Bends the drawn objects like the lens that shot the footage (negative: barrel); the Camera Tracker sets it on export</source>
+        <translation>Викривляє намальовані об&apos;єкти так само, як об&apos;єктив зйомки (від&apos;ємне: бочка); Camera Tracker задає значення під час експорту</translation>
+    </message>
+    <message>
+        <source>Camera Tracker</source>
+        <translation>Camera Tracker</translation>
+    </message>
+    <message>
+        <source>Works out how the camera moved from the footage, so that 3D text and pictures can be placed in the scene and stay there. The picture passes through unchanged</source>
+        <translation>Визначає за матеріалом, як рухалася камера, щоб розмістити в сцені 3D-текст і зображення і вони лишалися на місці. Зображення проходить без змін</translation>
+    </message>
+    <message>
+        <source>Exclude Mask</source>
+        <translation>Маска виключення</translation>
+    </message>
+    <message>
+        <source>Features</source>
+        <translation>Кількість точок</translation>
+    </message>
+    <message>
+        <source>How many points to look for, spread over the picture</source>
+        <translation>Скільки точок шукати, розподіляючи їх по кадру</translation>
+    </message>
+    <message>
+        <source>Minimum Track Length</source>
+        <translation>Мінімальна довжина треку</translation>
+    </message>
+    <message>
+        <source>Points followed for fewer frames than this are not used</source>
+        <translation>Точки, відстежені менше цієї кількості кадрів, не використовуються</translation>
+    </message>
+    <message>
+        <source>Film Gate</source>
+        <translation>Розмір матриці</translation>
+    </message>
+    <message>
+        <source>Full Frame (36 mm)</source>
+        <translation>Повний кадр (36 мм)</translation>
+    </message>
+    <message>
+        <source>APS-C (23.6 mm)</source>
+        <translation>APS-C (23,6 мм)</translation>
+    </message>
+    <message>
+        <source>Micro Four Thirds (17.3 mm)</source>
+        <translation>Micro Four Thirds (17,3 мм)</translation>
+    </message>
+    <message>
+        <source>1 inch (13.2 mm)</source>
+        <translation>1 дюйм (13,2 мм)</translation>
+    </message>
+    <message>
+        <source>1/2.3 inch (6.17 mm)</source>
+        <translation>1/2,3 дюйма (6,17 мм)</translation>
+    </message>
+    <message>
+        <source>The width of the camera&apos;s sensor or film, which the focal length refers to</source>
+        <translation>Ширина матриці або плівки камери, якої стосується фокусна відстань</translation>
+    </message>
+    <message>
+        <source>The lens of the shot; a starting guess when Refine Focal Length is on</source>
+        <translation>Об&apos;єктив зйомки; початкове значення, якщо увімкнено «Уточнювати фокусну відстань»</translation>
+    </message>
+    <message>
+        <source>Refine Focal Length</source>
+        <translation>Уточнювати фокусну відстань</translation>
+    </message>
+    <message>
+        <source>Lets the solve find the focal length; turn off when you know it exactly</source>
+        <translation>Дає знайти фокусну відстань під час розв&apos;язання; вимкніть, якщо знаєте її точно</translation>
+    </message>
+    <message>
+        <source>How much the lens bends straight lines (negative: barrel); 0 is a perfect lens</source>
+        <translation>Наскільки об&apos;єктив викривляє прямі лінії (від&apos;ємне: бочка); 0 — ідеальний об&apos;єктив</translation>
+    </message>
+    <message>
+        <source>Refine Lens Distortion</source>
+        <translation>Уточнювати дисторсію</translation>
+    </message>
+    <message>
+        <source>Lets the solve find the lens distortion</source>
+        <translation>Дає знайти дисторсію під час розв&apos;язання</translation>
+    </message>
 </context>
 <context>
     <name>kk::NormalizeAudioDialog</name>
@@ -43903,6 +44011,177 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>Shot Match</source>
         <translation>Підгонка кадру</translation>
+    </message>
+</context>
+<context>
+    <name>kk::CameraTrackerPanel</name>
+    <message>
+        <source>Auto Track</source>
+        <translation>Автотрекінг</translation>
+    </message>
+    <message>
+        <source>Find points all over the picture and follow them through the clip</source>
+        <translation>Знайти точки по всьому кадру та простежити їх через увесь кліп</translation>
+    </message>
+    <message>
+        <source>Solve</source>
+        <translation>Розв&apos;язати</translation>
+    </message>
+    <message>
+        <source>Work out the camera&apos;s motion from the tracked points</source>
+        <translation>Обчислити рух камери за відстеженими точками</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Скасувати</translation>
+    </message>
+    <message>
+        <source>Stop; nothing is changed</source>
+        <translation>Зупинити; нічого не зміниться</translation>
+    </message>
+    <message>
+        <source>Delete Points</source>
+        <translation>Видалити точки</translation>
+    </message>
+    <message>
+        <source>Remove the selected points (then solve again)</source>
+        <translation>Прибрати вибрані точки (потім розв&apos;язати знову)</translation>
+    </message>
+    <message>
+        <source>Ground Plane</source>
+        <translation>Площина підлоги</translation>
+    </message>
+    <message>
+        <source>Make the selected points the floor of the scene (three or more)</source>
+        <translation>Зробити вибрані точки підлогою сцени (три або більше)</translation>
+    </message>
+    <message>
+        <source>Set Origin</source>
+        <translation>Задати початок</translation>
+    </message>
+    <message>
+        <source>Put the centre of the scene in the middle of the selected points</source>
+        <translation>Помістити центр сцени в середину вибраних точок</translation>
+    </message>
+    <message>
+        <source>The distance the two selected points are apart, in scene units</source>
+        <translation>Відстань між двома вибраними точками в одиницях сцени</translation>
+    </message>
+    <message>
+        <source>Set Scale</source>
+        <translation>Задати масштаб</translation>
+    </message>
+    <message>
+        <source>Scale the scene so that the two selected points are this far apart</source>
+        <translation>Масштабувати сцену так, щоб дві вибрані точки були на цій відстані</translation>
+    </message>
+    <message>
+        <source>Export</source>
+        <translation>Експорт</translation>
+    </message>
+    <message>
+        <source>Make an animated Camera3D, a point cloud and a Renderer3D over the footage</source>
+        <translation>Створити анімовану Camera3D, хмару точок і Renderer3D поверх матеріалу</translation>
+    </message>
+    <message>
+        <source>Delete Track Points</source>
+        <translation>Видалити точки трекінгу</translation>
+    </message>
+    <message>
+        <source>Press Auto Track, then Solve.</source>
+        <translation>Натисніть «Автотрекінг», потім «Розв&apos;язати».</translation>
+    </message>
+    <message>
+        <source>%1 points tracked over %2 frames. Press Solve.</source>
+        <translation>Відстежено точок: %1, кадрів: %2. Натисніть «Розв&apos;язати».</translation>
+    </message>
+    <message>
+        <source>Not enough points could be followed. Use a shot with more detail and less blur, raise Features or lower Minimum Track Length.</source>
+        <translation>Вдалося відстежити замало точок. Візьміть кадр з більшою кількістю деталей і меншим змазуванням, збільште «Кількість точок» або зменште мінімальну довжину треку.</translation>
+    </message>
+    <message>
+        <source>The camera moves too little for depth to be worked out. Film while walking sideways past near and far things.</source>
+        <translation>Камера рухається замало, щоб визначити глибину. Знімайте, проходячи боком повз близькі та далекі предмети.</translation>
+    </message>
+    <message>
+        <source>The camera could not be solved. Check the focal length and film gate, leave moving things out with an Exclude Mask, and avoid zooming and motion blur.</source>
+        <translation>Не вдалося розв&apos;язати камеру. Перевірте фокусну відстань і розмір матриці, виключіть рухомі предмети маскою виключення, уникайте зуму та змазування.</translation>
+    </message>
+    <message>
+        <source>Tripod pan: only the turning of the camera was solved (average error %1 px). Objects stay in place, but there is no depth, so no ground plane or scale.</source>
+        <translation>Панорама зі штатива: розв&apos;язано лише поворот камери (середня похибка %1 пікс.). Об&apos;єкти лишаються на місці, але глибини немає, тож немає ні площини підлоги, ні масштабу.</translation>
+    </message>
+    <message>
+        <source>Good solve: average error %1 px.</source>
+        <translation>Добрий результат: середня похибка %1 пікс.</translation>
+    </message>
+    <message>
+        <source>Usable solve: average error %1 px.</source>
+        <translation>Прийнятний результат: середня похибка %1 пікс.</translation>
+    </message>
+    <message>
+        <source>Poor solve: average error %1 px. Delete the red points and solve again, or turn on Refine Lens Distortion.</source>
+        <translation>Поганий результат: середня похибка %1 пікс. Видаліть червоні точки та розв&apos;яжіть знову або увімкніть «Уточнювати дисторсію».</translation>
+    </message>
+    <message>
+        <source>Focal length %1 mm, lens distortion %2.</source>
+        <translation>Фокусна відстань %1 мм, дисторсія %2.</translation>
+    </message>
+    <message>
+        <source>This motion does not show the focal length, so the value you gave was used.</source>
+        <translation>За цим рухом не можна визначити фокусну відстань, тому використано ваше значення.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n point(s) selected</source>
+        <translation>
+            <numerusform>Вибрано %n точку</numerusform>
+            <numerusform>Вибрано %n точки</numerusform>
+            <numerusform>Вибрано %n точок</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Click or drag over points in the viewer to select them.</source>
+        <translation>Клацніть по точках у вікні перегляду або обведіть їх, щоб вибрати.</translation>
+    </message>
+    <message>
+        <source>Tracking needs the playback engine.</source>
+        <translation>Для трекінгу потрібен рушій відтворення.</translation>
+    </message>
+    <message>
+        <source>Connect a picture to the Camera Tracker&apos;s input first.</source>
+        <translation>Спочатку під&apos;єднайте зображення до входу Camera Tracker.</translation>
+    </message>
+    <message>
+        <source>The clip is too short to track.</source>
+        <translation>Кліп закороткий для трекінгу.</translation>
+    </message>
+    <message>
+        <source>Tracking...</source>
+        <translation>Трекінг...</translation>
+    </message>
+    <message>
+        <source>Tracking was stopped; nothing was changed.</source>
+        <translation>Трекінг зупинено; нічого не змінено.</translation>
+    </message>
+    <message>
+        <source>Solving...</source>
+        <translation>Розв&apos;язання...</translation>
+    </message>
+    <message>
+        <source>Solving was stopped; nothing was changed.</source>
+        <translation>Розв&apos;язання зупинено; нічого не змінено.</translation>
+    </message>
+    <message>
+        <source>Solve Camera</source>
+        <translation>Розв&apos;язати камеру</translation>
+    </message>
+    <message>
+        <source>Set Ground Plane</source>
+        <translation>Задати площину підлоги</translation>
+    </message>
+    <message>
+        <source>Export Camera</source>
+        <translation>Експорт камери</translation>
     </message>
 </context>
 </TS>

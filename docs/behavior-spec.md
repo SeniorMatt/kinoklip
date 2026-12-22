@@ -4552,3 +4552,19 @@ The Inspector's Transform, Cropping and Masks sections stay as they are (Resolve
 | 315.2 | Color Match palette: a grid with four draggable corners over a ColorChecker Classic in the viewer, Source and Target gamma, Match solves a 3 x 3 matrix with exposure in linear light into an RGB Mixer of a node "Color Match"; every patch shows the reference, before and after and its CIEDE2000 error. Reference: X-Rite's values for charts made after November 2014 (as in darktable's colorchecker.h). | done (test_colormatch) |
 | 315.3 | Groups: Add into a New Group, Assign to Group, Remove from Group, Rename Group, Dissolve Group (clips strip > Groups); Pre-Clip and Post-Clip graphs for grouped clips; render order Group Pre-Clip > Clip > Group Post-Clip > Timeline on the GPU, the CPU and in exports; a group mark on the strip and Show (filter). Groups are project wide, so pasting a clip into another timeline keeps its group. Project format 25. Source: DaVinci Resolve Reference Manual (Color page, Groups). | done (test_colormatch, test_gradeexport) |
 | 315.4 | Use Remote Version (clips strip): one grade shared by every clip of the same media that uses it, next to the Local versions; switching back restores the local grade. One remote version per media; locked tracks keep their grade. | done (test_colormatch) |
+
+## 305. Camera tracker
+
+Fusion's Camera Tracker, from its public documentation; the solver is our own (docs/notes/camera-tracker.md).
+
+| # | Behaviour | Status |
+|---|---|---|
+| 305.1 | The Compositing page has a Camera Tracker node. The picture passes through it unchanged; an optional Exclude Mask leaves moving things out of the tracking. | done (cameratracker) |
+| 305.2 | Auto Track finds features spread over the picture and follows them forward and backward through the clip, keeping those at least Minimum Track Length long, in the background with progress and Cancel. | done (cameratracker) |
+| 305.3 | Solve reconstructs the camera in the background with progress and Cancel: focal length (from Focal Length and Film Gate, refined unless turned off), lens distortion k1 (refined on request), bad tracks removed and solved again, average error in pixels. | done (camerasolver) |
+| 305.4 | A tripod pan is solved as rotation only and said to be so; a shot that cannot be solved says why and gives advice. | done (camerasolver) |
+| 305.5 | The track points of the selected node are drawn in the viewer, coloured by error; they are selected by click or box and removed with Delete or the panel. | done (cameratrackerui) |
+| 305.6 | Ground Plane, Set Origin and Set Scale lay the scene out from the selected points. | done (camerasolver) |
+| 305.7 | Export makes an animated Camera3D, a Point Cloud 3D, a Merge3D and a Renderer3D merged over the footage in one undo step; exporting again updates them. | done (cameratrackerui) |
+| 305.8 | Tracks and solve are saved in the project and follow a trimmed or split clip. | done (camerasolver) |
+| 305.9 | An object placed on the ground through the exported camera stays within 1.5 px of its place (960 x 540 test scenes). | done (cameratracker) |

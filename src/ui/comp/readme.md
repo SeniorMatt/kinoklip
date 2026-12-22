@@ -19,6 +19,8 @@ is `src/app/pages/CompositingPage`.
   node's ParamSet (see the class doc); nodes with a Center also get the "Follow Track" row
   (`compositing/tracking/TrackLink`).
 - **CompTransport** / **CompTimeRuler**: ruler and play / stop over the clip's frames.
+- **CameraTrackerPanel**: the Camera Tracker node's Auto Track / Solve / Export controls, the selected points
+  and the result in words (spec 305).
 - **TrackerPanel**: the Tracker and Planar Tracker nodes' Track Backward / Stop / Track Forward buttons, progress and
   status in the Inspector; runs `compositing/tracking/TrackerRunner` on pictures from
   `PlaybackEngine::renderCompositionNode()` and stores the result as one undo step.

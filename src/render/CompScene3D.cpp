@@ -22,6 +22,7 @@
 #include <array>
 #include <atomic>
 #include <cmath>
+#include <numbers>
 #include <mutex>
 #include <numeric>
 
@@ -358,6 +359,18 @@ void collect(BuildCtx& cx, quint64 id, const QMatrix4x4& parent, int depth)
         m.image = canvas;
         m.textured = true;
         cx.scene.meshes << m;
+    } else if (n->type == nodetypes::PointCloud3D) {
+        Cloud cloud;
+        cloud.model = parent * transformMatrix(n->params, f);
+        cloud.size = float(std::clamp(num(n->params, k::PointSize, f, 4.0), 1.0, 20.0));
+        const QStringList parts = n->params.staticValue(k::Points).toString().split(
+            QLatin1Char(';'), Qt::SkipEmptyParts);
+        for (const QString& part : parts) {
+            const QStringList xyz = part.split(QLatin1Char(' '));
+            if (xyz.size() == 3)
+                cloud.points << QVector3D(xyz[0].toFloat(), xyz[1].toFloat(), xyz[2].toFloat());
+        }
+        cx.scene.clouds << cloud;
     } else if (n->type == nodetypes::Camera3D) {
         cx.scene.cameras << cameraOf(*n, f, parent);
     } else if (n->type == nodetypes::AmbientLight || n->type == nodetypes::DirectionalLight
@@ -938,6 +951,7 @@ bool isSceneNode(const QString& type)
 {
     return type == nodetypes::ImagePlane3D || type == nodetypes::Shape3D
         || type == nodetypes::Text3D || type == nodetypes::Merge3D || type == nodetypes::Camera3D
+        || type == nodetypes::PointCloud3D
         || type == nodetypes::AmbientLight || type == nodetypes::DirectionalLight
         || type == nodetypes::PointLight || type == nodetypes::SpotLight;
 }
@@ -1256,8 +1270,59 @@ RenderOptions optionsOf(const CompNode& renderer)
     o.blinnPhong
         = renderer.params.staticValue(k::Shading, shadings3d::Lambert).toString() == shadings3d::BlinnPhong;
     o.samples = renderer.params.staticValue(k::AntiAlias, QStringLiteral("2")).toString().toInt();
+    o.lensK1 = std::clamp(renderer.params.value(nodekeys::LensK1, 0, 0.0), -0.5, 0.5);
     return o;
 }
+
+namespace {
+
+/// The picture seen through a lens with radial distortion: a wider straight picture is drawn
+/// and bent, so the corners of a barrel lens have something to show.
+QImage distorted(const Scene& scene, Camera camera, QSize size, const RenderOptions& options,
+    const TextureFn& texture)
+{
+    const double k1 = options.lensK1;
+    const double half = std::tan(camera.angleOfView * std::numbers::pi / 360.0);
+    const double f = size.width() / (2 * half); // focal length in pixels
+    // The straight radius that lands on the distorted radius rd.
+    const auto straight = [k1](double rd) {
+        double r = rd;
+        for (int i = 0; i < 10; ++i)
+            r = rd / std::max(0.4, 1 + k1 * r * r);
+        return r;
+    };
+    const double corner = std::hypot(size.width(), size.height()) / (2 * f);
+    const double wider = std::clamp(straight(corner) / corner, 1.0, 1.6);
+    const QSize big(int(std::ceil(size.width() * wider)), int(std::ceil(size.height() * wider)));
+    camera.angleOfView = 360.0 / std::numbers::pi * std::atan(half * big.width() / size.width());
+    const QImage source = rasterize(scene, camera, big, options, texture);
+    QImage out(size, QImage::Format_ARGB32_Premultiplied);
+    out.fill(Qt::transparent);
+    for (int y = 0; y < size.height(); ++y) {
+        QRgb* line = reinterpret_cast<QRgb*>(out.scanLine(y));
+        for (int x = 0; x < size.width(); ++x) {
+            const double u = (x + 0.5 - size.width() / 2.0) / f, v = (y + 0.5 - size.height() / 2.0) / f;
+            const double rd = std::hypot(u, v);
+            const double s = rd > 1e-9 ? straight(rd) / rd : 1.0;
+            const double sx = u * s * f + big.width() / 2.0 - 0.5, sy = v * s * f + big.height() / 2.0 - 0.5;
+            if (sx < 0 || sy < 0 || sx > big.width() - 1 || sy > big.height() - 1)
+                continue;
+            const int x0 = std::min(int(sx), big.width() - 2), y0 = std::min(int(sy), big.height() - 2);
+            const int fx = int((sx - x0) * 256), fy = int((sy - y0) * 256);
+            const QRgb* a = reinterpret_cast<const QRgb*>(source.constScanLine(y0)) + x0;
+            const QRgb* b = reinterpret_cast<const QRgb*>(source.constScanLine(y0 + 1)) + x0;
+            const auto mix = [&](int shift) {
+                const int top = int((a[0] >> shift) & 0xff) * (256 - fx) + int((a[1] >> shift) & 0xff) * fx;
+                const int bottom = int((b[0] >> shift) & 0xff) * (256 - fx) + int((b[1] >> shift) & 0xff) * fx;
+                return uint((top * (256 - fy) + bottom * fy) >> 16) << shift;
+            };
+            line[x] = mix(0) | mix(8) | mix(16) | mix(24);
+        }
+    }
+    return out;
+}
+
+} // namespace
 
 QImage renderNode(const Composition& comp, const CompNode& renderer, int64_t frame, QSize size,
     QSizeF frameSize, double scale, const TextureFn& texture)
@@ -1269,7 +1334,10 @@ QImage renderNode(const Composition& comp, const CompNode& renderer, int64_t fra
         return blank;
     const Scene scene = buildScene(comp, link.nodeId, frame, size, frameSize, scale);
     const Camera camera = scene.cameras.isEmpty() ? defaultCamera() : scene.cameras.first();
-    return rasterize(scene, camera, size, optionsOf(renderer), texture);
+    RenderOptions options = optionsOf(renderer);
+    if (options.lensK1 != 0)
+        return distorted(scene, camera, size, options, texture);
+    return rasterize(scene, camera, size, options, texture);
 }
 
 // ---- The 3D viewer ----
@@ -1374,6 +1442,18 @@ QImage viewerNode(const Composition& comp, quint64 sceneNode, int64_t frame, QSi
     const QImage drawn = rasterize(scene, camera, size, options, texture);
     QPainter p(&out);
     p.drawImage(0, 0, drawn);
+    p.setRenderHint(QPainter::Antialiasing);
+    for (const Cloud& cloud : scene.clouds) {
+        p.setPen(QPen(QColor(120, 220, 140), cloud.size, Qt::SolidLine, Qt::RoundCap));
+        const QMatrix4x4 m = viewProj * cloud.model;
+        for (const QVector3D& point : cloud.points) {
+            const QVector4D c = m.map(QVector4D(point, 1));
+            if (c.w() > 0 && c.z() + c.w() >= 0) {
+                p.drawPoint(QPointF((c.x() / c.w() * 0.5 + 0.5) * size.width(),
+                    (1.0 - (c.y() / c.w() * 0.5 + 0.5)) * size.height()));
+            }
+        }
+    }
     return out;
 }
 

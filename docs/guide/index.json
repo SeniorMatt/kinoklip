@@ -1479,6 +1479,22 @@
       "contexts": []
     },
     {
+      "id": "track-the-camera",
+      "title": "Track the camera and put 3D text into a shot",
+      "file": "track-the-camera.md",
+      "summary": "Solve the camera's motion with the Camera Tracker and place 3D text in the scene.",
+      "keywords": [
+        "camera tracker",
+        "camera tracking",
+        "match moving",
+        "3d text",
+        "solve",
+        "ground plane",
+        "camera3d"
+      ],
+      "contexts": []
+    },
+    {
       "id": "track-and-warp-a-picture",
       "title": "Track a moving thing and warp the picture",
       "file": "track-and-warp-a-picture.md",

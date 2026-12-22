@@ -90,7 +90,8 @@ enum class ViewerControl {
     Grid, ///< a grid of draggable points (Grid Warp)
     Bezier, ///< closed Bezier path with tangent handles plus the Transform keys of the shape
     TextPath, ///< Transform controls of the Text node, plus its path when the layout is Path
-    Paint ///< brush strokes drawn by dragging in the viewer (Paint, spec 131)
+    Paint, ///< brush strokes drawn by dragging in the viewer (Paint, spec 131)
+    CameraTracker ///< the track points: click or box to select, Delete removes them
 };
 
 /// Parameter keys behind the on-viewer controls of a node type (empty = no such handle).

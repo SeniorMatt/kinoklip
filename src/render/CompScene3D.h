@@ -78,8 +78,17 @@ struct Camera
     double farClip = 1000;
 };
 
+/// The points of a Point Cloud 3D (only the 3D viewer draws them).
+struct Cloud
+{
+    QVector<QVector3D> points;
+    QMatrix4x4 model;
+    float size = 4; ///< pixels
+};
+
 struct Scene
 {
+    QVector<Cloud> clouds;
     QVector<Mesh> meshes;
     QVector<Light> lights;
     QVector<Camera> cameras; ///< in the order found; the Renderer3D uses the first
@@ -90,6 +99,7 @@ struct RenderOptions
 {
     bool lighting = true; ///< false, or no light in the scene: every surface shows its own colour
     bool blinnPhong = false; ///< Lambert otherwise
+    double lensK1 = 0; ///< radial distortion of the picture, over the focal length
     int samples = 2; ///< per pixel side (1, 2 or 4)
 };
 

@@ -357,6 +357,8 @@ private:
             out = mixImages(in, input(n, nodeports::Foreground, depth), nodeMask,
                 float(std::clamp(n.params.value(k::Mix, f, 0.0), 0.0, 1.0)), size);
             maskDone = true;
+        } else if (n.type == nodetypes::CameraTracker) {
+            out = in;
         } else if (n.type == nodetypes::PlanarTracker && compmath::planarPassesThrough(n.params)
             && !in.isNull()) {
             out = in; // Track mode: the node only follows the region
