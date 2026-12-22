@@ -1610,6 +1610,41 @@ private slots:
         QVERIFY(below.y() < page->height());
     }
 
+    /// A window 1024 px wide: no name lies on a field of the Primaries panel, no field on another.
+    void aNarrowWindowKeepsNamesOffTheFields()
+    {
+        Fixture f;
+        f.showPage(QSize(1176, 676));
+        f.window->hide();
+        f.window->setAttribute(Qt::WA_DontShowOnScreen, true);
+        f.window->resize(1024, 720);
+        f.window->show();
+        for (int i = 0; i < 6; ++i)
+            QTest::qWait(20);
+        auto* panel = f.page()->findChild<PrimariesPanel*>(QStringLiteral("PrimariesPanel"));
+        QVERIFY(panel && panel->isVisible());
+        const auto rectOf = [&](QWidget* w) { return QRect(w->mapTo(panel, QPoint(0, 0)), w->size()); };
+        QList<QWidget*> items;
+        for (auto* l : panel->findChildren<QLabel*>(QStringLiteral("PrimariesLabel"))) {
+            if (l->isVisible()) {
+                QVERIFY2(l->width() >= l->fontMetrics().horizontalAdvance(l->text()), qPrintable(l->text()));
+                items.append(l);
+            }
+        }
+        for (auto* v : panel->findChildren<ValueField*>()) {
+            if (v->isVisible())
+                items.append(v);
+        }
+        QVERIFY(items.size() > 12);
+        for (int a = 0; a < items.size(); ++a) {
+            for (int b = a + 1; b < items.size(); ++b) {
+                const QRect both = rectOf(items[a]).intersected(rectOf(items[b]));
+                QVERIFY2(both.width() <= 1 || both.height() <= 1,
+                    qPrintable(items[a]->objectName() + QLatin1String(" / ") + items[b]->objectName()));
+            }
+        }
+    }
+
     void rgbMixerPalette()
     {
         Fixture f;

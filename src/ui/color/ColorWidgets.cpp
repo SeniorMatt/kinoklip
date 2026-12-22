@@ -1224,9 +1224,9 @@ void PrimariesPanel::placeFields()
         }
         if (visible > 0) {
             const int spacing = i == 3 ? 5 : 4;
-            natural += spacing * (visible - 1);
-            const double scale = std::min(1.0, (colW - 2) / natural);
-            int total = spacing * (visible - 1);
+            const int gaps = spacing * (visible - 1); // do not shrink
+            const double scale = std::min(1.0, (colW - 2 - gaps) / natural);
+            int total = gaps;
             for (const Cell& c : strip) {
                 if (c.cell->isHidden())
                     continue;
@@ -1359,6 +1359,12 @@ void PrimariesPanel::chooseLabelNames(int level)
     const bool full = width() >= need;
     for (const auto& l : std::as_const(m_labels))
         l.label->setText(l.bottom ? (full ? l.full : l.shortText) : (level >= 1 ? l.shortText : l.full));
+    // A panel too narrow even for small text (a window about 1024 px wide): fields without their
+    // names, which stay in the tooltips, instead of names lying on the fields. The top row goes first.
+    constexpr int kNoTopNames = 5;
+    constexpr int kNoNames = 8;
+    for (const auto& l : std::as_const(m_labels))
+        l.label->setVisible(level < (l.bottom ? kNoNames : kNoTopNames));
 }
 
 void PrimariesPanel::showEvent(QShowEvent* event)

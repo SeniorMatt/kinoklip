@@ -1621,8 +1621,15 @@ void ColorPage::showEvent(QShowEvent* event)
         qApp->installEventFilter(this);
         m_filterInstalled = true;
     }
-    if (m_defaultSizes)
+    if (m_defaultSizes) {
         applyDefaultSizes();
+        // Again once the window's layouts have settled: a window resized while the page was hidden
+        // still has its old height here, and the wheels kept the room of the smaller window.
+        QTimer::singleShot(0, this, [this] {
+            if (m_defaultSizes && isVisible())
+                applyDefaultSizes();
+        });
+    }
     m_session->openClip(0);
     // The page's keys act while focus is inside it (Alt+S right after Shift+6, as in
     // Resolve): when the page that had the focus went away, the node editor takes it.
