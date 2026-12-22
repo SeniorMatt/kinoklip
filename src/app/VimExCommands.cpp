@@ -303,10 +303,6 @@ QString VimController::runBuiltin(const vimex::Parsed& p, bool* ok)
     if (name == QLatin1String("deliver"))
         return run("view.page_deliver", tr("Deliver"));
     if (name == QLatin1String("render")) {
-        if (p.arg.contains(QLatin1String("--"))) {
-            // `render --output f.mp4 --preset ...` is the registry command of that name.
-            return runCommand(QStringLiteral("render ") + p.arg, ok);
-        }
         return run("view.page_deliver",
             tr("Deliver: choose a preset and add the job to the render queue"));
     }

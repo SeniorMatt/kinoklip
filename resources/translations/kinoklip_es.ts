@@ -39810,6 +39810,26 @@ Abrir un clip multicámara del panel de medios o mover el cabezal de reproducci�
         <source>New bin: r renames it</source>
         <translation>Nueva carpeta: r la renombra</translation>
     </message>
+    <message>
+        <source>clip %1 wants %2</source>
+        <translation>clip %1 espera %2</translation>
+    </message>
+    <message>
+        <source>No clip for clip %1 here</source>
+        <translation>No hay ningún clip para clip %1 aquí</translation>
+    </message>
+    <message>
+        <source>Set Clip</source>
+        <translation>Cambiar clip</translation>
+    </message>
+    <message>
+        <source>No Deliver page here</source>
+        <translation>Aquí no hay página Deliver</translation>
+    </message>
+    <message>
+        <source>Added to the render queue</source>
+        <translation>Añadido a la cola de render</translation>
+    </message>
 </context>
 <context>
     <name>kk::VimKeymap</name>

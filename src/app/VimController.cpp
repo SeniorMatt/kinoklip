@@ -32,6 +32,7 @@
 #include <QKeyEvent>
 #include <QLabel>
 #include <QLineEdit>
+#include <QStackedWidget>
 #include <QProcess>
 #include <QRegularExpression>
 #include <QSettings>
@@ -85,6 +86,10 @@ VimController::VimController(AppContext& ctx, TimelinePanel* timeline, QWidget* 
     };
     m_input = new VimInput(ctx.actions, this);
     m_input->setHost(m_host);
+    // A page change ends an INSERT session: its undo group closes with it.
+    for (QStackedWidget* stack : window->findChildren<QStackedWidget*>())
+        connect(stack, &QStackedWidget::currentChanged, this,
+            [this] { m_input->machine().endEditSession(); });
     m_listHost = new VimListHost(ctx.actions);
     m_listHost->onCommandLine = [this] { showCommandLine(false); };
     m_listHost->onSearch = [this] { searchInList(); };
@@ -280,13 +285,17 @@ void VimController::updateModeLine()
         key = QStringLiteral("VISUAL");
     else if (mode == VimMachine::Mode::Insert)
         key = QStringLiteral("INSERT");
+    else if (mode == VimMachine::Mode::Pass)
+        key = QStringLiteral("PASS");
     else if (mode == VimMachine::Mode::Command)
         key = QStringLiteral("COMMAND");
     m_modeLine->setMode(
         mode == VimMachine::Mode::Visual ? m_input->machine().displayName()
                                          : VimMachine::modeName(mode),
         key);
-    m_modeLine->setPending(m_input->machine().pending());
+    const QString editing = mode == VimMachine::Mode::Insert ? m_input->machine().editStatus()
+                                                              : QString();
+    m_modeLine->setPending(editing.isEmpty() ? m_input->machine().pending() : editing);
     const QChar recording = m_input->machine().recordingRegister();
     m_modeLine->setRecording(recording.isNull() ? QString() : tr("recording @%1").arg(recording));
     QString panel;
@@ -415,9 +424,20 @@ QString VimController::runCommand(const QString& rawText, bool* okOut)
         return done({}, true);
 
     const vimex::Parsed parsed = vimex::parse(text);
-    if (!parsed.name.isEmpty()) {
+    // `render --output f.mp4 --preset ...` is the registry command of that name.
+    const bool renderFile = parsed.name == QLatin1String("render")
+        && parsed.arg.contains(QLatin1String("--"));
+    if (!parsed.name.isEmpty() && !renderFile) {
         const QString message = runBuiltin(parsed, &ok);
         return done(message, ok);
+    }
+
+    if (text.startsWith(QLatin1String("clip "))) {
+        const QStringList clipWords = QProcess::splitCommand(text);
+        if (clipWords.size() > 1 && isClipValue(clipWords[1])) {
+            const QString message = clipCommand(clipWords, &ok);
+            return done(message, ok);
+        }
     }
 
     // A registry command: "marker add --frame 120" (the same words as the command line).

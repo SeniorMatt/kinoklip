@@ -48,7 +48,8 @@ public:
     enum class Mode {
         Normal,
         Visual,
-        Insert,
+        Insert, ///< editing the clip under the cursor (i a I A)
+        Pass, ///< the keyboard profile's own shortcuts work (Ctrl+\)
         Command
     };
     using VisualKind = VimVisual::Kind;
@@ -56,7 +57,15 @@ public:
     /// Without a keymap the machine uses the default table (no user changes).
     explicit VimMachine(QObject* parent = nullptr);
     ~VimMachine() override;
-    void setHost(VimHost* host) { m_host = host; }
+    void setHost(VimHost* host)
+    {
+        m_host = host;
+        if (host)
+            host->editInterrupted = [this] { leaveInsert(); };
+    }
+    /// Ends an INSERT session cleanly (the undo group closed): the window closes, the page,
+    /// project or timeline changes, the focus leaves, or something else edited the timeline.
+    void endEditSession() { leaveInsert(); }
     /// The key table; not owned. Changes of the table drop half-typed keys.
     void setKeymap(VimKeymap* keymap);
     [[nodiscard]] VimKeymap* keymap() const { return m_keymap; }
@@ -109,7 +118,11 @@ public:
 
     /// INSERT: the layer is passive until Esc. COMMAND is set by the window while its `:` line
     /// is open.
-    void enterInsert();
+    void enterPass();
+    /// Starts INSERT at @p where of the clip under the cursor; false when there is none.
+    bool beginInsert(VimEditWhere where);
+    /// What INSERT is doing ("ripple tail +12"), empty outside INSERT.
+    [[nodiscard]] QString editStatus() const;
     void setCommandMode(bool open);
     /// True while something would be undone by Esc: pending keys / count, VISUAL, INSERT, COMMAND.
     [[nodiscard]] bool busy() const { return m_mode != Mode::Normal || !m_pending.isEmpty(); }
@@ -178,8 +191,13 @@ private:
         VimVisual::Kind visual = VimVisual::Kind::None;
         int64_t frames = 0; ///< VISUAL: width of the selection
         int tracks = 0; ///< VISUAL: tracks - 1 covered
+        bool insertEdit = false; ///< an INSERT session: `.` replays @c edit
+        VimEditRecord edit;
     };
+    int m_insertCount = 0; ///< digits typed in INSERT
 
+    void insertToken(const QString& token); ///< a key typed in INSERT
+    void leaveInsert(); ///< ends the edit session, remembers it for `.`
     void feed(const QString& token);
     void processToken(const QString& token); ///< Esc rules, else feed(); INSERT ignores keys
     void startRecording(QChar name);

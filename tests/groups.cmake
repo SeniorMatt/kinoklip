@@ -16,7 +16,7 @@ set(KK_TESTS_RELEASE
 
 # Slower than about 5 s: whole-window pages, vim suites, stabilizer, process-level and render tests.
 set(KK_TESTS_FULL
-  test_vimcmdline test_vimkeys test_vimoption test_vimpanels test_vimmixer test_compositingpage
+  test_vimcmdline test_vimfilm test_vimkeys test_vimoption test_vimpanels test_vimmixer test_compositingpage
   test_stabilizer test_stabilizecommand test_maskcommand test_stabilizejob test_stabilizespeed test_stabilizeui test_stabilizerender
   test_livecontrol test_cutpage test_editkeys test_menulayout test_menusearch test_mainwindow test_singlefile
   test_menureference test_container test_polish2shots test_pagespring test_e2eflow
@@ -71,7 +71,7 @@ set(KK_TESTS_QUICK
   test_titlelayersui test_trackernode test_transformcontrols test_transitions
   test_transitionselect test_translations test_trimtwoup test_undosnapshots test_varispeed
   test_videoeffects test_videoeffects2 test_viewerguides test_viewerpanel test_viewmenu
-  test_vimforms test_vimgrammar test_vimkeyframes test_vimkeymap test_vimkeystab test_vimmacros
+  test_vimedit test_vimforms test_vimgrammar test_vimkeyframes test_vimkeymap test_vimkeystab test_vimmacros
   test_vimnodes test_vimtransitions test_waveforms test_wayland test_windowtrack test_writeon
   test_kinoklipstyle test_widgetstates test_outputblanking test_colorviewer
   test_clonetool test_trimeditor test_projectlibraries

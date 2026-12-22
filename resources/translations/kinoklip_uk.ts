@@ -39836,6 +39836,26 @@ Open a multicam clip from the media pool or move the playhead over one.</source>
         <source>New bin: r renames it</source>
         <translation>Нова тека: r перейменовує її</translation>
     </message>
+    <message>
+        <source>clip %1 wants %2</source>
+        <translation>clip %1 очікує %2</translation>
+    </message>
+    <message>
+        <source>No clip for clip %1 here</source>
+        <translation>Тут немає кліпу для clip %1</translation>
+    </message>
+    <message>
+        <source>Set Clip</source>
+        <translation>Змінити кліп</translation>
+    </message>
+    <message>
+        <source>No Deliver page here</source>
+        <translation>Тут немає сторінки Deliver</translation>
+    </message>
+    <message>
+        <source>Added to the render queue</source>
+        <translation>Додано до черги рендеру</translation>
+    </message>
 </context>
 <context>
     <name>kk::VimKeymap</name>

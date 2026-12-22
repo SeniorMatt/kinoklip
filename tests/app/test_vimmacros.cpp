@@ -462,7 +462,7 @@ private slots:
             for (const QChar mode : {QLatin1Char('n'), QLatin1Char('v'), QLatin1Char('o')}) {
                 const VimTrie& trie = map.trie(context, mode);
                 for (const VimBinding& b : map.bindings()) {
-                    if (!b.isGroup() || b.mode != mode || !chainOf(context).contains(b.context))
+                    if (!b.isGroup() || b.hidden || b.mode != mode || !chainOf(context).contains(b.context))
                         continue;
                     QVERIFY2(!trie.continuations(b.tokens).isEmpty(),
                         qPrintable(QStringLiteral("empty group %1 %2 %3")
@@ -533,7 +533,7 @@ private slots:
         int groups = 0;
         for (const QString& context : VimKeymap::contexts()) {
             for (const VimBinding& g : map.bindings()) {
-                if (!g.isGroup() || g.mode != QLatin1Char('n')
+                if (!g.isGroup() || g.hidden || g.mode != QLatin1Char('n')
                     || !chainOf(context).contains(g.context))
                     continue;
                 VimMachine m;

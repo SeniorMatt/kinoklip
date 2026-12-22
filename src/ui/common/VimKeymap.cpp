@@ -56,7 +56,10 @@ const QStringList kBuiltins {// motions (VimGrammar.h) and marks
     QStringLiteral("visual_other_end"), QStringLiteral("visual_reselect"),
     QStringLiteral("visual_paste"),
     // modes and lines
-    QStringLiteral("insert_mode"), QStringLiteral("command_line"), QStringLiteral("search"),
+    QStringLiteral("insert_mode"), QStringLiteral("pass_mode"), QStringLiteral("insert_head"),
+    QStringLiteral("insert_tail"), QStringLiteral("insert_line_head"),
+    QStringLiteral("insert_line_tail"), QStringLiteral("open_below"), QStringLiteral("open_above"),
+    QStringLiteral("command_line"), QStringLiteral("search"),
     QStringLiteral("search_next"), QStringLiteral("search_prev"), QStringLiteral("search_back"),
     QStringLiteral("search_word"), QStringLiteral("search_word_back"),
     // find a clip by the first letter of its name; macros
@@ -65,10 +68,16 @@ const QStringList kBuiltins {// motions (VimGrammar.h) and marks
     QStringLiteral("macro_record"), QStringLiteral("macro_play"), QStringLiteral("macro_repeat"),
     QStringLiteral("macro_ex"),
     // pickers (VimPicker.h) and the command history
-    QStringLiteral("picker_media"), QStringLiteral("picker_commands"),
+    QStringLiteral("picker_media"), QStringLiteral("picker_place"), QStringLiteral("picker_commands"),
     QStringLiteral("picker_effects"), QStringLiteral("picker_timelines"),
     QStringLiteral("picker_markers"), QStringLiteral("picker_bins"), QStringLiteral("picker_help"),
     QStringLiteral("picker_keymaps"), QStringLiteral("picker_history"),
+    QStringLiteral("picker_titles"), QStringLiteral("picker_adjust"),
+    // the clip keys (they open the command line) and the render queue
+    QStringLiteral("clip_volume"), QStringLiteral("clip_opacity"), QStringLiteral("clip_zoom"),
+    QStringLiteral("clip_position"), QStringLiteral("clip_rotation"), QStringLiteral("clip_speed"),
+    QStringLiteral("clip_saturation"), QStringLiteral("clip_fadein"), QStringLiteral("clip_fadeout"), QStringLiteral("export_add"),
+    QStringLiteral("export_start"),
     // lists and trees (VimListHost.h)
     QStringLiteral("row_down"), QStringLiteral("row_up"), QStringLiteral("row_first"),
     QStringLiteral("row_last"), QStringLiteral("row_half_down"), QStringLiteral("row_half_up"),
@@ -253,6 +262,9 @@ QList<VimContinuation> VimTrie::continuations(const QStringList& typed) const
     }
     QList<VimContinuation> list;
     for (const auto& [token, child] : node->children) {
+        const VimBinding* own = child->binding ? child->binding : child->group;
+        if (own && own->hidden && (child->group || child->children.empty()))
+            continue;
         VimContinuation c;
         c.token = token;
         c.binding = child->binding;
@@ -390,6 +402,7 @@ bool VimKeymap::loadDefaults(QString* error)
             ? o.value(QLatin1String("repeat")).toBool()
             : proto.type == QLatin1String("motion");
         proto.dot = o.value(QLatin1String("dot")).toBool();
+        proto.hidden = o.value(QLatin1String("hidden")).toBool();
         QString parseError;
         proto.tokens = vimkeys::parseKeys(proto.keys, lead, &parseError);
         if (proto.tokens.isEmpty() || !kContexts.contains(proto.context)) {
@@ -478,6 +491,26 @@ void VimKeymap::rebuild()
         applyOp(list, op, VimBinding::Origin::User);
     for (const Op& op : std::as_const(m_vimrcOps))
         applyOp(list, op, VimBinding::Origin::Vimrc);
+    // The user's leader mapping wins over the longer defaults that start with it.
+    std::vector<QStringList> own;
+    std::vector<QChar> ownModes;
+    for (const VimBinding& b : list) {
+        if (b.origin != VimBinding::Origin::Default && !b.isGroup() && !b.run.isEmpty()
+            && b.tokens.size() >= 2 && b.tokens.first() == leader()) {
+            own.push_back(b.tokens);
+            ownModes.push_back(b.mode);
+        }
+    }
+    std::erase_if(list, [&](const VimBinding& d) {
+        if (d.origin != VimBinding::Origin::Default)
+            return false;
+        for (size_t i = 0; i < own.size(); ++i) {
+            if (d.mode == ownModes[i] && d.tokens.size() > own[i].size()
+                && d.tokens.mid(0, own[i].size()) == own[i])
+                return true;
+        }
+        return false;
+    });
     // A mapping typed by the user wins over a default of a more specific context: stable sort
     // by origin keeps the order inside each group.
     std::stable_sort(list.begin(), list.end(),

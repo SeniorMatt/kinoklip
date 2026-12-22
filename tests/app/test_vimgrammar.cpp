@@ -342,7 +342,7 @@ private slots:
         QCOMPARE(r.op(QStringLiteral("d]]")), QStringLiteral("d F 5-20 t1"));
         QCOMPARE(r.op(QStringLiteral("yw")), QStringLiteral("y F 5-40 t1"));
         QCOMPARE(r.op(QStringLiteral("cl")), QStringLiteral("c F 5-6 t1"));
-        QCOMPARE(r.m.mode(), VimMachine::Mode::Insert);
+        QCOMPARE(r.m.mode(), VimMachine::Mode::Normal); // c fills the gap with the media picker
         // an operator and a motion that goes nowhere
         r.m.reset();
         QCOMPARE(r.op(QStringLiteral("dw"), 130), QString());
@@ -398,7 +398,7 @@ private slots:
         QCOMPARE(r.op(QStringLiteral("2dd"), 50), QStringLiteral("d C 12,13"));
         QCOMPARE(r.op(QStringLiteral("yy")), QStringLiteral("y C 11"));
         QCOMPARE(r.op(QStringLiteral("cc")), QStringLiteral("c C 11"));
-        QCOMPARE(r.m.mode(), VimMachine::Mode::Insert);
+        QCOMPARE(r.m.mode(), VimMachine::Mode::Normal); // c fills the gap with the media picker
         r.m.reset();
         // in a gap the gap is the unit
         QCOMPARE(r.op(QStringLiteral("dd"), 90), QStringLiteral("d F 80-100 t1"));
@@ -686,7 +686,7 @@ private slots:
         r.host.ops.clear();
         r.type(QStringLiteral("c"));
         QCOMPARE(r.host.ops.join(QLatin1Char('|')), QStringLiteral("c F 15-22 t1"));
-        QCOMPARE(r.m.mode(), VimMachine::Mode::Insert);
+        QCOMPARE(r.m.mode(), VimMachine::Mode::Normal); // c fills the gap with the media picker
     }
 
     void visualLineSelectsClips()
@@ -796,8 +796,7 @@ private slots:
     {
         ModelRig r;
         r.type(QStringLiteral("i"));
-        QCOMPARE(r.m.mode(), VimMachine::Mode::Insert);
-        r.key(Qt::Key_Escape);
+        QCOMPARE(r.m.mode(), VimMachine::Mode::Normal); // c fills the gap with the media picker
         r.host.log.clear();
         r.type(QStringLiteral(":/"));
         QCOMPARE(r.host.log, (QStringList {QStringLiteral("colon"), QStringLiteral("search")}));
@@ -1015,9 +1014,8 @@ private slots:
         r.at(10);
         r.type(QStringLiteral("cw"));
         QCOMPARE(r.layout(Rig::kV1), QStringLiteral("0:10 40:40 80:40"));
-        QCOMPARE(r.m.mode(), VimMachine::Mode::Insert);
+        QCOMPARE(r.m.mode(), VimMachine::Mode::Normal); // c fills the gap with the media picker
         QCOMPARE(r.steps(), 1);
-        r.key(Qt::Key_Escape);
         QCOMPARE(r.m.mode(), VimMachine::Mode::Normal);
         // X lifts a clip: a gap stays; d closes it
         r.undo();

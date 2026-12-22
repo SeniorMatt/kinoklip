@@ -53,6 +53,7 @@ void VimMachine::switchHost(VimHost* host)
         return;
     if (m_host && m_mode == Mode::Visual)
         leaveVisual(false);
+    leaveInsert();
     cancelPending();
     m_dot = {};
     m_host = host;
@@ -100,6 +101,8 @@ QString VimMachine::modeName(Mode mode)
         return tr("VISUAL");
     case Mode::Insert:
         return tr("INSERT");
+    case Mode::Pass:
+        return tr("PASS");
     case Mode::Command:
         return tr("COMMAND");
     case Mode::Normal:
@@ -111,18 +114,100 @@ QString VimMachine::modeName(Mode mode)
 QString VimMachine::statusText() const
 {
     QString name = displayName();
+    if (m_mode == Mode::Insert && m_host)
+        name += QStringLiteral(" ") + m_host->editStatus();
     if (!m_recordReg.isNull())
         name += QStringLiteral("  ") + tr("recording @%1").arg(m_recordReg);
     return m_pending.isEmpty() ? name : name + QStringLiteral("  ") + m_pending;
 }
 
-void VimMachine::enterInsert()
+void VimMachine::enterPass()
 {
     const bool wasVisual = m_mode == Mode::Visual;
     cancelPending();
     if (wasVisual)
         leaveVisual(true);
+    m_mode = Mode::Pass;
+    emit statusChanged();
+}
+
+bool VimMachine::beginInsert(VimEditWhere where)
+{
+    if (!m_host)
+        return false;
+    const bool wasVisual = m_mode == Mode::Visual;
+    cancelPending();
+    if (wasVisual)
+        leaveVisual(true);
+    if (!m_host->editBegin(where)) {
+        m_host->showMessage(tr("No clip to edit here"));
+        return false;
+    }
+    m_insertCount = 0;
     m_mode = Mode::Insert;
+    emit statusChanged();
+    return true;
+}
+
+QString VimMachine::editStatus() const
+{
+    return m_mode == Mode::Insert && m_host ? m_host->editStatus() : QString();
+}
+
+void VimMachine::leaveInsert()
+{
+    if (m_mode != Mode::Insert)
+        return;
+    m_mode = Mode::Normal;
+    m_insertCount = 0;
+    const VimEditRecord record = m_host ? m_host->editEnd() : VimEditRecord {};
+    if (record.valid) {
+        m_dot = {};
+        m_dot.valid = true;
+        m_dot.insertEdit = true;
+        m_dot.edit = record;
+        markChange();
+    }
+    emit statusChanged();
+}
+
+void VimMachine::insertToken(const QString& token)
+{
+    if (!m_host)
+        return;
+    const auto isDigit = [&] { return token.size() == 1 && token.at(0).isDigit(); };
+    if (isDigit() && (m_insertCount > 0 || token != QLatin1String("0"))) {
+        m_insertCount = std::min(m_insertCount * 10 + token.at(0).digitValue(), 100000);
+        return;
+    }
+    const int n = std::max(1, m_insertCount);
+    m_insertCount = 0;
+    if (token == QLatin1String("h"))
+        m_host->editMove(-n);
+    else if (token == QLatin1String("l"))
+        m_host->editMove(n);
+    else if (token == QLatin1String("H"))
+        m_host->editMove(-10 * n);
+    else if (token == QLatin1String("L"))
+        m_host->editMove(10 * n);
+    else if (token == QLatin1String("w") || token == QLatin1String("b")
+        || token == QLatin1String("j") || token == QLatin1String("k")) {
+        const VimEditJump jump = token == QLatin1String("w") ? VimEditJump::NextPoint
+            : token == QLatin1String("b")                  ? VimEditJump::PrevPoint
+            : token == QLatin1String("j")                  ? VimEditJump::NextEdit
+                                                           : VimEditJump::PrevEdit;
+        for (int i = 0; i < n; ++i) {
+            if (!m_host->editJump(jump))
+                break;
+        }
+    } else if (token == QLatin1String("<Tab>"))
+        m_host->editCycle(true);
+    else if (token == QLatin1String("<S-Tab>"))
+        m_host->editCycle(false);
+    else if (token == QLatin1String("<CR>"))
+        m_host->editReturn();
+    else if (token == QLatin1String("<Space>"))
+        m_host->editPlay();
     emit statusChanged();
 }
 
@@ -189,9 +274,15 @@ bool VimMachine::wouldConsume(const vimkeys::KeyInfo& key) const
     const bool escape = token == QLatin1String("<Esc>") || token == QLatin1String("<C-[>")
         || (token == QLatin1String("<C-c>") && busy());
     if (escape)
-        return m_mode == Mode::Visual || m_mode == Mode::Insert || !m_pending.isEmpty();
-    if (m_mode == Mode::Insert)
-        return false;
+        return m_mode == Mode::Visual || m_mode == Mode::Insert || m_mode == Mode::Pass
+            || !m_pending.isEmpty();
+    if (m_mode == Mode::Insert) {
+        // Every key belongs to the open edit (undo group): a shortcut such as Ctrl+Z or Delete
+        // must not run inside it. Esc ends the session.
+        return true;
+    }
+    if (m_mode == Mode::Pass)
+        return token == QLatin1String("<C-\\>");
     const VimTrie& trie = currentTrie();
     if (!m_keys.isEmpty())
         return vimkeys::isCharToken(token) || token == QLatin1String("<Space>")
@@ -217,7 +308,8 @@ bool VimMachine::handleKey(const vimkeys::KeyInfo& key)
     const QString token = m_translator.token(key);
     // `q` ends a recording when no command is half typed (so it does not need a binding of
     // its own; `q:` and `q{a-z}` start from the same key).
-    if (!m_recordReg.isNull() && m_mode != Mode::Insert && m_pending.isEmpty()
+    if (!m_recordReg.isNull() && m_mode != Mode::Pass && m_mode != Mode::Insert
+        && m_pending.isEmpty()
         && token == QLatin1String("q")) {
         stopRecording();
         return true;
@@ -238,12 +330,23 @@ void VimMachine::processToken(const QString& token)
         } else if (m_mode == Mode::Visual) {
             leaveVisual(true);
         } else if (m_mode == Mode::Insert) {
+            leaveInsert();
+        } else if (m_mode == Mode::Pass) {
             m_mode = Mode::Normal;
             emit statusChanged();
         }
         return;
     }
-    if (m_mode == Mode::Insert || m_mode == Mode::Command)
+    if (m_mode == Mode::Insert) {
+        insertToken(token);
+        return;
+    }
+    if (m_mode == Mode::Pass && token == QLatin1String("<C-\\>")) {
+        m_mode = Mode::Normal;
+        emit statusChanged();
+        return;
+    }
+    if (m_mode == Mode::Pass || m_mode == Mode::Command)
         return; // typing is not part of a macro: the widgets take it
     feed(token);
 }
@@ -598,6 +701,7 @@ void VimMachine::reset()
 {
     const bool wasVisual = m_mode == Mode::Visual;
     const bool wasInsert = m_mode == Mode::Insert;
+    const bool wasPass = m_mode == Mode::Pass;
     stopRecording();
     m_marks.clear();
     m_lastJump.reset();
@@ -606,7 +710,9 @@ void VimMachine::reset()
     cancelPending();
     if (wasVisual)
         leaveVisual(true);
-    if (wasInsert) {
+    if (wasInsert)
+        leaveInsert();
+    if (wasPass) {
         m_mode = Mode::Normal;
         emit statusChanged();
     }
@@ -884,8 +990,11 @@ void VimMachine::applyOperator(VimOp op, const VimRange& range, const Call& call
             m_host->showMessage(tr("%n clip(s) yanked", nullptr, int(range.clips.size())));
         }
     }
-    if (op == VimOp::Change)
-        enterInsert();
+    if (op == VimOp::Change) {
+        // c = delete, then the media picker fills the gap; Esc in the picker leaves it.
+        if (m_commandHandler && !m_playing)
+            m_commandHandler(QStringLiteral("picker_place"), 1, false, {});
+    }
 }
 
 void VimMachine::runOperatorRepeat(const Call& call)
@@ -969,6 +1078,11 @@ void VimMachine::repeatLast(const Call& call)
     if (m_dot.reg >= QLatin1Char('1') && m_dot.reg < QLatin1Char('9'))
         m_dot.reg = QLatin1Char(char(m_dot.reg.toLatin1() + 1));
     const Dot dot = m_dot;
+    if (dot.insertEdit) {
+        if (!m_host->editReplay(dot.edit))
+            m_host->showMessage(tr("Nothing to repeat here"));
+        return;
+    }
     m_replaying = true;
     m_skipRecord = true;
     if (dot.visual != VisualKind::None) {
@@ -1063,8 +1177,21 @@ bool VimMachine::runBuiltin(const QString& name, const Call& call)
             showVisual();
             emit statusChanged();
         }
-    } else if (name == QLatin1String("insert_mode")) {
-        enterInsert(); // typing mode: the profile's own keys work (Esc comes back)
+    } else if (name == QLatin1String("insert_mode") || name == QLatin1String("pass_mode")) {
+        enterPass(); // PASS: the profile's own keys work (Esc or Ctrl+\ comes back)
+    } else if (name == QLatin1String("insert_head")) {
+        beginInsert(VimEditWhere::Head);
+    } else if (name == QLatin1String("insert_tail")) {
+        beginInsert(VimEditWhere::Tail);
+    } else if (name == QLatin1String("insert_line_head")) {
+        beginInsert(VimEditWhere::LineHead);
+    } else if (name == QLatin1String("insert_line_tail")) {
+        beginInsert(VimEditWhere::LineTail);
+    } else if (name == QLatin1String("open_below") || name == QLatin1String("open_above")) {
+        if (m_host->openTrack(name == QLatin1String("open_below")))
+            markChange();
+        else
+            m_host->showMessage(tr("Cannot add a track here"));
     } else if (name == QLatin1String("command_line")) {
         if (!m_playing) // a macro has the line it typed as an entry of its own
             m_host->openCommandLine();
@@ -1163,9 +1290,10 @@ VimInput::VimInput(ActionRegistry* actions, QObject* parent)
     if (qApp) {
         qApp->installEventFilter(this);
         connect(qApp, &QApplication::focusChanged, this, [this](QWidget*, QWidget* now) {
-            if (!inScope(now))
+            if (!inScope(now)) {
                 m_machine.cancelPending();
-            else
+                m_machine.endEditSession();
+            } else
                 syncHost(now);
             emit displayChanged();
         });
@@ -1352,6 +1480,10 @@ bool VimInput::handleEscape(QKeyEvent* key, QEvent::Type type)
 
 bool VimInput::eventFilter(QObject*, QEvent* event)
 {
+    if (event->type() == QEvent::Close && m_machine.mode() == VimMachine::Mode::Insert) {
+        m_machine.endEditSession(); // the window closes: the open undo group goes first
+        return false;
+    }
     if (!m_active)
         return false;
     if (event->type() != QEvent::KeyPress && event->type() != QEvent::ShortcutOverride)

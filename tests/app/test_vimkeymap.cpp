@@ -286,7 +286,7 @@ private slots:
             (QSet<QString> {QStringLiteral("<C-r>"), QStringLiteral("<C-v>"),
                 QStringLiteral("<C-h>"), QStringLiteral("<C-j>"), QStringLiteral("<C-k>"),
                 QStringLiteral("<C-l>"), QStringLiteral("<C-w>"), QStringLiteral("<C-d>"),
-                QStringLiteral("<C-u>"), QStringLiteral("<C-a>"), QStringLiteral("<C-x>")}));
+                QStringLiteral("<C-u>"), QStringLiteral("<C-a>"), QStringLiteral("<C-x>"), QStringLiteral("<C-\\>")}));
         // <C-d> and <C-u> are only in the lists; the timeline keeps Change Duration and Duplicate.
         // <C-a> and <C-x> step values in forms, move keyframes and raise the mixer fader (the
         // timeline keeps Select All and Cut).

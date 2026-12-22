@@ -12,6 +12,7 @@
 #include "core/EditOps.h"
 #include "core/MediaItem.h"
 #include "core/MediaPool.h"
+#include "core/ParamKeys.h"
 #include "core/Project.h"
 #include "core/SelectionModel.h"
 #include "ui/common/ActionRegistry.h"
@@ -648,6 +649,88 @@ private slots:
             QTRY_VERIFY(!f.window->isVisible());
             QVERIFY(!f.project.isDirty());
         }
+    }
+
+    // ---- c: the picker fills the hole ----
+
+    void changeFillsTheHoleAsOneStep()
+    {
+        Fixture f;
+        MediaItem item;
+        item.name = QStringLiteral("filler");
+        item.info.valid = true;
+        item.info.path = QStringLiteral("/nowhere/filler.mp4");
+        item.info.hasVideo = true;
+        item.info.width = 1920;
+        item.info.height = 1080;
+        item.info.frameRate = Rational {25, 1};
+        item.info.durationUs = 100'000'000;
+        const QString id = f.project.mediaPool()->addItem(item);
+        const int before = f.project.undoStack()->index();
+
+        // Esc in the picker: the hole stays.
+        f.project.timeline()->setPlayhead(50);
+        f.type(QStringLiteral("cc"));
+        QCOMPARE(f.layout(), QStringLiteral("0:40 80:40"));
+        QTRY_VERIFY(qobject_cast<QLineEdit*>(QApplication::focusWidget()));
+        QTest::keyClick(QApplication::focusWidget(), Qt::Key_Escape);
+        QCOMPARE(f.layout(), QStringLiteral("0:40 80:40"));
+        f.project.undoStack()->undo();
+        QCOMPARE(f.layout(), QStringLiteral("0:40 40:40 80:40"));
+
+        // Choosing media: cut to the hole, on the cursor track, one undo step for both.
+        f.timeline()->setFocus();
+        f.project.timeline()->setPlayhead(50);
+        f.type(QStringLiteral("cc"));
+        QTRY_VERIFY(qobject_cast<QLineEdit*>(QApplication::focusWidget()));
+        QTest::keyClicks(QApplication::focusWidget(), QStringLiteral("filler"));
+        QTest::keyClick(QApplication::focusWidget(), Qt::Key_Return);
+        QCOMPARE(f.layout(), QStringLiteral("0:40 40:40 80:40"));
+        const auto& clips = f.project.timeline()->data().videoTracks.front().clips;
+        QCOMPARE(clips[1].mediaId, id);
+        QCOMPARE(f.project.undoStack()->index(), before + 1);
+        f.project.undoStack()->undo();
+        QCOMPARE(f.project.timeline()->data().videoTracks.front().clips[1].kind, ClipKind::Solid);
+        QCOMPARE(f.layout(), QStringLiteral("0:40 40:40 80:40"));
+    }
+
+    // ---- :clip and the Space c keys ----
+
+    void clipCommandsChangeEverySelectedClipAsOneStep()
+    {
+        Fixture f;
+        const auto& clips = f.project.timeline()->data().videoTracks.front().clips;
+        f.selection.setClips({clips[0].id, clips[2].id});
+        const int before = f.project.undoStack()->index();
+        bool ok = false;
+        f.run(QStringLiteral("clip opacity 40"), &ok);
+        QVERIFY(ok);
+        QCOMPARE(clips[0].transform.value(keys::Opacity, 0, 100), 40.0);
+        QCOMPARE(clips[1].transform.value(keys::Opacity, 0, 100), 100.0);
+        QCOMPARE(clips[2].transform.value(keys::Opacity, 0, 100), 40.0);
+        QCOMPARE(f.project.undoStack()->index(), before + 1);
+        f.run(QStringLiteral("clip position 10 -20"), &ok);
+        QVERIFY(ok);
+        QCOMPARE(clips[0].transform.value(keys::PosY, 0, 0), -20.0);
+        f.run(QStringLiteral("clip reset"), &ok);
+        QVERIFY(ok);
+        QCOMPARE(clips[2].transform.value(keys::Opacity, 0, 100), 100.0);
+        f.run(QStringLiteral("clip opacity"), &ok);
+        QVERIFY(!ok);
+    }
+
+    void spaceCOpensTheLineWithTheCurrentValue()
+    {
+        Fixture f;
+        f.project.timeline()->setPlayhead(10);
+        f.type(QStringLiteral(" co"));
+        QTRY_COMPARE(f.vim()->commandLine()->text(), QStringLiteral("clip opacity 100"));
+        QCOMPARE(f.vim()->commandLine()->selectedText(), QStringLiteral("100"));
+        QTest::keyClicks(f.vim()->commandLine(), QStringLiteral("25"));
+        QTest::keyClick(f.vim()->commandLine(), Qt::Key_Return);
+        QCOMPARE(f.project.timeline()->data().videoTracks.front().clips[0].transform.value(
+                     keys::Opacity, 0, 100),
+            25.0);
     }
 
     // ---- Pickers ----

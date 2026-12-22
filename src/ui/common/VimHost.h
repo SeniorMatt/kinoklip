@@ -11,16 +11,31 @@
 
 #include <QChar>
 #include <QString>
+
 #include <QVector>
 
 class QWidget;
 
 #include <cstdint>
+#include <functional>
 #include <utility>
 
 namespace kk {
 
 /// One clip of a track: its id and the frames [start, end).
+/// Where `i a I A` start an INSERT edit.
+enum class VimEditWhere { Head, Tail, LineHead, LineTail };
+/// `w b j k` inside INSERT.
+enum class VimEditJump { NextPoint, PrevPoint, NextEdit, PrevEdit };
+/// What an INSERT session did, for `.`.
+struct VimEditRecord
+{
+    bool valid = false;
+    bool tail = false;
+    int kind = 0; ///< 0 ripple, 1 roll, 2 slip, 3 slide
+    int64_t frames = 0; ///< the net amount applied
+};
+
 struct VimClipSpan
 {
     quint64 id = 0;
@@ -96,6 +111,9 @@ class VimHost
 {
 public:
     virtual ~VimHost() = default;
+    /// Set by the machine: the host calls it when something outside the keys ends the INSERT
+    /// session (the project was replaced, the timeline changed under it).
+    std::function<void()> editInterrupted;
     /// Triggers the action @p actionId if it exists and is enabled. Returns whether it ran.
     virtual bool trigger(const QString& actionId) = 0;
     [[nodiscard]] virtual int64_t playhead() const = 0;
@@ -156,6 +174,50 @@ public:
 
     /// A Vim command that edits several times (a count, a register paste after a delete) is
     /// one undo step: the machine wraps it in begin / end. Nesting is allowed.
+    // ---- INSERT: editing the clip under the cursor (trim, roll, slip, slide) ----
+    /// Starts an edit session at the clip's head or tail; false when there is no clip to edit
+    /// (the machine then stays in NORMAL). The host keeps one undo step open until editEnd().
+    virtual bool editBegin(VimEditWhere where)
+    {
+        Q_UNUSED(where);
+        return false;
+    }
+    /// Moves the edit point by @p frames (negative = left); returns the frames really applied
+    /// (limits: media handles, one frame, a neighbour).
+    virtual int64_t editMove(int64_t frames)
+    {
+        Q_UNUSED(frames);
+        return 0;
+    }
+    /// Jumps the edit to another point / clip's edit; false when there is none.
+    virtual bool editJump(VimEditJump jump)
+    {
+        Q_UNUSED(jump);
+        return false;
+    }
+    /// Tab / Shift+Tab: ripple, roll, slip, slide.
+    virtual void editCycle(bool forward) { Q_UNUSED(forward); }
+    /// Enter: the edit point goes back to where the playhead stood when the session began.
+    virtual void editReturn() { }
+    /// Space: plays around the edit.
+    virtual void editPlay() { }
+    /// "ripple tail +12" for the mode line.
+    [[nodiscard]] virtual QString editStatus() const { return {}; }
+    /// Ends the session (Esc); the record is what `.` repeats.
+    virtual VimEditRecord editEnd() { return {}; }
+    /// `.`: the same edit on the clip under the cursor, as one undo step.
+    virtual bool editReplay(const VimEditRecord& record)
+    {
+        Q_UNUSED(record);
+        return false;
+    }
+    /// `o` / `O`: a new empty track below / above the cursor track; the cursor moves onto it.
+    virtual bool openTrack(bool below)
+    {
+        Q_UNUSED(below);
+        return false;
+    }
+
     virtual void beginUndoGroup() { }
     virtual void endUndoGroup() { }
 

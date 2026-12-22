@@ -21,6 +21,8 @@ QString chipStyle(const QString& mode)
         background = QStringLiteral("#2e7d32"), text = QStringLiteral("#ffffff");
     else if (mode == QLatin1String("VISUAL"))
         background = QStringLiteral("#b26a00"), text = QStringLiteral("#ffffff");
+    else if (mode == QLatin1String("PASS"))
+        background = QStringLiteral("#546e7a"), text = QStringLiteral("#ffffff");
     else if (mode == QLatin1String("COMMAND"))
         background = QStringLiteral("#6a3d9a"), text = QStringLiteral("#ffffff");
     return QStringLiteral("QLabel#VimModeChip { %3 padding: 1px 8px; "

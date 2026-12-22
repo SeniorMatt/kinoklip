@@ -824,6 +824,8 @@ bool Project::loadBytes(
 
 void Project::beginEdit(const QString& label)
 {
+    if (m_editDepth > 0)
+        emit editJoined(); // a view that keeps an edit open (Vim INSERT) closes it first
     if (m_editDepth++ > 0)
         return;
     // Edit > Undo shows the label ("Undo Ripple Delete"): every step needs one.

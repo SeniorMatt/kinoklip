@@ -79,15 +79,16 @@ bool VimController::openPicker(const QString& kind)
     QString title;
     const auto say = [this](const QString& text, bool ok = true) { showResult(text, ok); };
 
-    if (kind == QLatin1String("media")) {
-        title = tr("Find media");
+    if (kind == QLatin1String("media") || kind == QLatin1String("place")) {
+        const bool place = kind == QLatin1String("place");
+        title = place ? tr("Fill the gap with") : tr("Find media");
         const MediaPool& pool = *project->mediaPool();
         for (const MediaItem& item : pool.items()) {
             if (item.isTimeline())
                 continue;
             items.append({item.name, binPath(pool, item.binId), item.id, {}});
         }
-        chosen = [this, say](const VimPickItem& item, bool) {
+        chosen = [this, say, place](const VimPickItem& item, bool) {
             MediaPoolPanel* panel = mediaPoolOf(m_window);
             if (!panel) {
                 say(tr("No Media Pool here"), false);
@@ -97,7 +98,11 @@ bool VimController::openPicker(const QString& kind)
                 panel->setCurrentBin(media->binId);
             panel->setSelectedMediaIds({item.id});
             emit panel->openInSourceViewer(item.id);
-            say(tr("%1 in the Source viewer").arg(item.text));
+            const MediaItem* media = m_ctx.project->mediaPool()->item(item.id);
+            if (place && media && m_host->placeInGap(item.id, media->info.durationUs))
+                say(tr("%1 placed in the gap").arg(item.text));
+            else
+                say(tr("%1 in the Source viewer").arg(item.text));
         };
     } else if (kind == QLatin1String("commands")) {
         title = tr("Find command");
@@ -123,10 +128,15 @@ bool VimController::openPicker(const QString& kind)
             else
                 a->trigger();
         };
-    } else if (kind == QLatin1String("effects")) {
+    } else if (kind == QLatin1String("effects") || kind == QLatin1String("titles")
+        || kind == QLatin1String("adjust")) {
         title = tr("Find effect, transition, title or generator");
+        const bool titles = kind == QLatin1String("titles");
+        const bool adjust = kind == QLatin1String("adjust");
         for (const EffectDescriptor& d : EffectRegistry::instance().all()) {
-            if (d.category == EffectCategory::ClipProperties || d.unavailable)
+            if (d.category == EffectCategory::ClipProperties || d.unavailable
+                || (titles && d.category != EffectCategory::Title)
+                || (adjust && d.category != EffectCategory::Effects))
                 continue;
             items.append({d.name, EffectRegistry::categoryName(d.category), d.id,
                 QVariant::fromValue(int(d.category))});

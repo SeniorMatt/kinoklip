@@ -39810,6 +39810,26 @@ Einen Multicam-Clip aus dem Medienpool öffnen oder den Abspielkopf über einen 
         <source>New bin: r renames it</source>
         <translation>Neuer Ordner: r benennt ihn um</translation>
     </message>
+    <message>
+        <source>clip %1 wants %2</source>
+        <translation>clip %1 erwartet %2</translation>
+    </message>
+    <message>
+        <source>No clip for clip %1 here</source>
+        <translation>Kein Clip für clip %1 hier</translation>
+    </message>
+    <message>
+        <source>Set Clip</source>
+        <translation>Clip ändern</translation>
+    </message>
+    <message>
+        <source>No Deliver page here</source>
+        <translation>Keine Deliver-Seite hier</translation>
+    </message>
+    <message>
+        <source>Added to the render queue</source>
+        <translation>Zur Render-Warteschlange hinzugefügt</translation>
+    </message>
 </context>
 <context>
     <name>kk::VimKeymap</name>
