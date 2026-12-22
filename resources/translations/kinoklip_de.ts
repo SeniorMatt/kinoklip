@@ -23038,23 +23038,23 @@ Einen aus der Effekte-Bibliothek auf den Clip ziehen oder hier einen hinzufügen
     </message>
     <message>
         <source>New setting preset…</source>
-        <translation>Neue Einstellungs-Vorgabe…</translation>
+        <translation>Neue Voreinstellung für die Einstellung…</translation>
     </message>
     <message>
         <source>New category preset…</source>
-        <translation>Neue Kategorie-Vorgabe…</translation>
+        <translation>Neue Voreinstellung für die Kategorie…</translation>
     </message>
     <message>
         <source>New tab preset…</source>
-        <translation>Neue Reiter-Vorgabe…</translation>
+        <translation>Neue Voreinstellung für den Reiter…</translation>
     </message>
     <message>
         <source>New clip preset…</source>
-        <translation>Neue Clip-Vorgabe…</translation>
+        <translation>Neue Voreinstellung für den Clip…</translation>
     </message>
     <message>
         <source>Presets for %1: save In and Out together, or apply a saved set</source>
-        <translation>Vorgaben für %1: Ein- und Ausblendung zusammen speichern oder gespeicherte anwenden</translation>
+        <translation>Voreinstellungen für %1: Ein- und Ausblendung zusammen speichern oder gespeicherte anwenden</translation>
     </message>
 </context>
 <context>

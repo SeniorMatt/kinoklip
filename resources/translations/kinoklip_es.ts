@@ -23038,23 +23038,23 @@ Arrastrar una desde la biblioteca de efectos al clip, o añadir una aquí.</tran
     </message>
     <message>
         <source>New setting preset…</source>
-        <translation>Nuevo ajuste preestablecido del parámetro…</translation>
+        <translation>Nuevo preajuste del parámetro…</translation>
     </message>
     <message>
         <source>New category preset…</source>
-        <translation>Nuevo ajuste preestablecido de la categoría…</translation>
+        <translation>Nuevo preajuste de la categoría…</translation>
     </message>
     <message>
         <source>New tab preset…</source>
-        <translation>Nuevo ajuste preestablecido de la pestaña…</translation>
+        <translation>Nuevo preajuste de la pestaña…</translation>
     </message>
     <message>
         <source>New clip preset…</source>
-        <translation>Nuevo ajuste preestablecido del clip…</translation>
+        <translation>Nuevo preajuste del clip…</translation>
     </message>
     <message>
         <source>Presets for %1: save In and Out together, or apply a saved set</source>
-        <translation>Ajustes de %1: guardar la entrada y la salida juntas o aplicar un conjunto guardado</translation>
+        <translation>Preajustes de %1: guardar la entrada y la salida juntas o aplicar un conjunto guardado</translation>
     </message>
 </context>
 <context>
