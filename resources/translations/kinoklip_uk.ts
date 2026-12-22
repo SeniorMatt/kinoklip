@@ -21659,6 +21659,10 @@ Standard transition of this project</source>
         <source>Extra parameters are written as key=value, separated by colons; &quot;%1&quot; is not.</source>
         <translation>Додаткові параметри пишуться як ключ=значення через двокрапку; «%1» — не так.</translation>
     </message>
+    <message>
+        <source>The extra parameter "%1" is not allowed: it reads or writes a file.</source>
+        <translation>Додатковий параметр «%1» не дозволено: він читає або записує файл.</translation>
+    </message>
 </context>
 <context>
     <name>kk::FaderWidget</name>

@@ -21633,6 +21633,10 @@ Standard transition of this project</source>
         <source>Extra parameters are written as key=value, separated by colons; &quot;%1&quot; is not.</source>
         <translation>额外参数应写成 key=value，用冒号分隔；“%1”不符合。</translation>
     </message>
+    <message>
+        <source>The extra parameter "%1" is not allowed: it reads or writes a file.</source>
+        <translation>不允许使用附加参数“%1”：它会读取或写入文件。</translation>
+    </message>
 </context>
 <context>
     <name>kk::FaderWidget</name>

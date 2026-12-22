@@ -28,7 +28,6 @@ Version 0.18.0: the bugs and requests from GitHub, a new website, and these four
 - [ ] Platform: macOS version, rest: signing and notarization, Intel Macs, self-update, AI features, CLAP bundles (an Apple silicon preview is in the nightly builds) (owner, 2026-12-21)
 - [ ] Platform: nightly builds every day from the latest code for Linux, ARM, Windows and the Flatpak nightly branch, published only when the full tests pass
 - [ ] Platform: opt-in updater on Windows and macOS (Check for Updates, download, verify, restart)
-- [ ] Deliver: x264 advanced settings: preset, tune, profile and custom x264 parameters (user request, #86)
 - [ ] Edit: cut to the beat: detect the beats of a music track as markers and snap or auto-cut clips to them
 - [ ] Effects: lens correction with lensfun profiles: distortion, vignetting and chromatic aberration of real lenses
 - [ ] Color: film emulation looks from open film profiles, and a LUT made from a reference picture
@@ -71,6 +70,7 @@ Version 0.18.0: the bugs and requests from GitHub, a new website, and these four
 
 - [ ] Compositing: Magic Mask / Object Removal in the node graph (optional local open model); not started: Background Removal's matting code (`src/matting`) only makes a whole-picture foreground matte of a media file and has no point or stroke prompts and no inpainting, so it cannot be reused with modest effort
 - [ ] Compositing: 3D: models with bones (skinned and morph animation), compressed glTF, FBX, and drawing 3D on the graphics card (user request, #82)
+- [ ] Media: reading Resolve project files (.drp) directly, at least cuts and clips (user request, #88)
 - [ ] Tracking: add and remove points of a Planar Tracker shape after it was drawn (user request, #92)
 
 ### Color
@@ -535,6 +535,7 @@ Version 0.18.0: the bugs and requests from GitHub, a new website, and these four
 - [x] Deliver: Render complete notification with Open Folder and Play (v1.1.1 notes)
 - [x] Deliver: resolution presets in Timeline and Project Settings (v1.1.0 notes)
 - [x] Deliver: pause a render, go back to an earlier frame after an edit, continue after a stop or a crash (H.264 and H.265 movies; spec 338)
+- [x] Deliver: advanced x264 and x265 settings: preset, tune, profile, level, two passes and extra parameters (user request, #86; spec 345)
 
 ### Metadata panel
 
@@ -559,3 +560,4 @@ Version 0.18.0: the bugs and requests from GitHub, a new website, and these four
 - [x] Tracking: 3D camera tracker: solve the camera of a shot and place 3D text and models in it (user request, #97)
 - [x] Interface: pop-out panels for several monitors (user request)
 - [x] Media: Online Resources: free stock video, photos and music from Wikimedia Commons, Openverse and Pexels inside the Media and Edit pages (user request, #102)
+- [x] Media: import of FCPXML (1.9 to 1.14) and EDL timelines, and OTIO files of any size (user request, #88; spec 346)
