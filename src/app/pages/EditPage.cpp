@@ -86,6 +86,7 @@ constexpr int kKeyframesMinDockHeight = 160; ///< below this a shown docked pane
 /// Room kept for two viewers next to the default columns. A constant, not the viewers' size
 /// hints: those change while a viewer is hidden, and the columns must match in both modes.
 constexpr int kTwoViewersMinWidth = 1065; // with the splitter handles
+constexpr int kLeftColumnMinDefault = 240; ///< narrowest left column a layout starts with
 constexpr double kKeyframesDockShare = 0.55; ///< of the left column when it opens docked
 constexpr int kMinColumnPanelHeight = 120; ///< other left-column panels keep at least this
 constexpr int kKeyframesMinColumnWidth = 640; ///< left column width (of 1920) while it is docked
@@ -177,6 +178,7 @@ EditPage::EditPage(AppContext& ctx, QWidget* parent)
     startuptrace::mark("EditPage: keyframes panel");
 
     m_leftColumn = makeSplitter(Qt::Vertical);
+    m_leftColumn->setObjectName(QStringLiteral("EditLeftColumn"));
     m_leftColumn->addWidget(m_mediaPool);
     m_leftColumn->addWidget(m_effects);
     m_leftColumn->addWidget(m_editIndex);
@@ -542,7 +544,10 @@ void EditPage::applyDefaultWidths()
         = (m_leftColumn->isHidden() ? 0 : left) + (m_rightColumn->isHidden() ? 0 : right);
     const int excess = sides + kTwoViewersMinWidth - width;
     if (excess > 0 && sides > 0) {
-        left = std::max(0, left - int(qint64(left) * excess / sides));
+        // In a small window the media pool must still show whole thumbnails; the viewers' tool rows
+        // close up and drop items there (ViewerPanel::fitMarksLabel()).
+        const int floor = m_leftColumn->isHidden() ? 0 : std::min(left, kLeftColumnMinDefault);
+        left = std::max(floor, left - int(qint64(left) * excess / sides));
         right = std::max(0, right - int(qint64(right) * excess / sides));
     }
     // The viewers share the rest; a hidden viewer (single viewer mode) gets nothing.

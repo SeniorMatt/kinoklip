@@ -801,7 +801,7 @@ void ViewerPanel::fitMarksLabel()
     const auto baseWidth = [&](int spacing) {
         bar->setSpacing(spacing);
         int base = bar->minimumSize().width();
-        for (const QToolButton* w : {m_onScreenButton, m_shrinkButton}) {
+        for (const QWidget* w : std::initializer_list<const QWidget*> {m_onScreenButton, m_shrinkButton, m_bigTimecode}) {
             if (w && !w->isHidden())
                 base -= roomOf(w) + spacing;
         }
@@ -814,7 +814,8 @@ void ViewerPanel::fitMarksLabel()
     int spacing = style::resolveLook() ? 10 : metrics::kSpaceXs;
     int used = baseWidth(spacing);
     const int buttons = (m_onScreenButton ? roomOf(m_onScreenButton) + spacing : 0)
-        + (m_shrinkButton ? roomOf(m_shrinkButton) + spacing : 0);
+        + (m_shrinkButton ? roomOf(m_shrinkButton) + spacing : 0)
+        + (m_largeTimecode ? roomOf(m_bigTimecode) + spacing : 0);
     if (used + buttons > width && spacing > metrics::kSpaceXs) {
         spacing = metrics::kSpaceXs;
         used = baseWidth(spacing);
@@ -828,13 +829,16 @@ void ViewerPanel::fitMarksLabel()
         if (fits)
             used += room + spacing;
     };
+    // The Deliver page's large timecode: the title bar shows the same time.
+    if (m_bigTimecode)
+        place(m_bigTimecode, roomOf(m_bigTimecode), m_largeTimecode);
     if (m_onScreenButton)
         place(m_onScreenButton, roomOf(m_onScreenButton), true);
     if (m_shrinkButton)
         place(m_shrinkButton, roomOf(m_shrinkButton), true);
     // With the large timecode (setToolRowInTitle) the marks are in the In/Out row instead.
     place(m_marksLabel, m_marksLabel->sizeHint().width(),
-        !m_bigTimecode || m_bigTimecode->isHidden());
+        !m_largeTimecode);
 }
 
 // ---- Public API ----
@@ -1044,6 +1048,7 @@ void ViewerPanel::setDeliverPageLook(bool on)
                 + metrics::kSpaceM + metrics::kSpaceL));
         static_cast<QHBoxLayout*>(m_transport->layout())->insertWidget(0, m_bigTimecode);
     }
+    m_largeTimecode = on;
     if (m_bigTimecode)
         m_bigTimecode->setVisible(on);
     fitMarksLabel();

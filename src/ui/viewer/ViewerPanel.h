@@ -414,6 +414,7 @@ private:
     int m_toolRowTitleHeight = 0;
     bool m_cutLook = false; ///< setCutPageLook()
     QLabel* m_bigTimecode = nullptr; ///< setDeliverPageLook(): the timecode in the transport row
+    bool m_largeTimecode = false; ///< the page wants it; it is hidden when there is no room
     QWidget* m_transport = nullptr;
     QLabel* m_proxyLabel = nullptr; ///< "Proxy" indicator in the title bar
     QLabel* m_timecode = nullptr;

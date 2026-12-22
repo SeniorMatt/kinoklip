@@ -19,6 +19,7 @@
 
 #include <QAction>
 #include <QApplication>
+#include <QLabel>
 #include <QMenu>
 #include <QMenuBar>
 #include <QSettings>
@@ -163,6 +164,28 @@ private slots:
         }
         QVERIFY(page && page->toolButtonStyle() != Qt::ToolButtonIconOnly); // the names are back
         f.actions.action(QLatin1String(vimopts::kActionId))->setChecked(false);
+    }
+
+    // The first start in a small window: the media pool was a sliver, and the Deliver viewer's large
+    // timecode lay over the transport buttons.
+    void a_small_window_keeps_the_media_pool_and_the_timecode_apart()
+    {
+        Fixture f;
+        f.window->resize(1100, 700);
+        f.window->show();
+        Fixture::settle();
+        auto* pool = f.window->findChild<QWidget*>(QStringLiteral("EditLeftColumn"));
+        QVERIFY(pool && pool->isVisible());
+        if (f.window->width() >= 1100)
+            QVERIFY2(pool->width() >= 180, qPrintable(QString::number(pool->width())));
+        f.window->setCurrentPage(QStringLiteral("deliver"));
+        Fixture::settle();
+        auto* time = f.window->findChild<QLabel*>(QStringLiteral("ViewerBigTimecode"));
+        QVERIFY(time);
+        if (time->isVisible()) {
+            for (QToolButton* b : time->parentWidget()->findChildren<QToolButton*>())
+                QVERIFY2(!b->isVisible() || !b->geometry().intersects(time->geometry()), qPrintable(b->toolTip()));
+        }
     }
 
     void icons_only_makes_the_bar_shorter()
