@@ -11,6 +11,7 @@
 #include "playback/PlaybackEngine.h"
 #include "ui/common/ActionRegistry.h"
 #include "ui/common/AppContext.h"
+#include "ui/common/SchemeColors.h"
 #include "ui/common/StyleTokens.h"
 #include "ui/common/DragMime.h"
 #include "ui/common/Icons.h"
@@ -32,6 +33,7 @@
 #include <QApplication>
 #include <QCoreApplication>
 #include <QDrag>
+#include <QStyle>
 #include <QEvent>
 #include <QInputDialog>
 #include <QJsonArray>
@@ -56,6 +58,60 @@
 namespace kk {
 
 namespace {
+
+/// The "on" state of a tool bar toggle: a filled plate with the glyph on it. Without it the light
+/// colour schemes and most widget styles show on and off (nearly) alike (#85). It lies over the
+/// button and leaves clicks to it. The dark Resolve look keeps Resolve's white-against-grey glyphs.
+class ToggleMark : public QWidget
+{
+public:
+    explicit ToggleMark(QToolButton* button) : QWidget(button), m_button(button)
+    {
+        setObjectName(QStringLiteral("ToggleMark"));
+        setAttribute(Qt::WA_TransparentForMouseEvents);
+        setGeometry(button->rect());
+        button->installEventFilter(this);
+    }
+
+protected:
+    bool eventFilter(QObject* watched, QEvent* event) override
+    {
+        if (event->type() == QEvent::Resize)
+            setGeometry(m_button->rect());
+        return QWidget::eventFilter(watched, event);
+    }
+    void paintEvent(QPaintEvent*) override
+    {
+        if (!m_button->isChecked() || !m_button->isEnabled())
+            return;
+        const SchemeColors& colors = schemeColors();
+        if (style::resolveLook() && colors.dark && qApp->property("kkKinoklipStyle").toBool())
+            return;
+        const QColor bar = palette().color(QPalette::Window);
+        const QColor plate = contrastingFill(colors.focus, bar, 3.0);
+        const QColor glyph = colorContrast(plate, Qt::white) >= colorContrast(plate, Qt::black) ? QColor(Qt::white)
+                                                                                               : QColor(Qt::black);
+        const QSize size = m_button->iconSize();
+        const int side = std::min(std::min(width(), height()), std::max(size.width(), size.height()) + 6);
+        QPainter p(this);
+        p.setRenderHint(QPainter::Antialiasing);
+        p.setPen(Qt::NoPen);
+        p.setBrush(plate);
+        p.drawRoundedRect(QRectF((width() - side) / 2.0, (height() - side) / 2.0, side, side), 4.0, 4.0);
+        QPixmap pm = m_button->icon().pixmap(size, devicePixelRatioF(), QIcon::Normal, QIcon::On);
+        {
+            QPainter tint(&pm);
+            tint.setCompositionMode(QPainter::CompositionMode_SourceIn);
+            tint.fillRect(QRectF(QPointF(), pm.deviceIndependentSize()), glyph);
+        }
+        const QSizeF s = pm.deviceIndependentSize();
+        p.drawPixmap(QPointF((width() - s.width()) / 2.0, (height() - s.height()) / 2.0), pm);
+    }
+
+private:
+    QToolButton* m_button;
+};
+
 constexpr int kZoomSliderSteps = 1000; ///< slider resolution over the whole zoom range
 constexpr int kZoomSliderWidth = 140; ///< px, like Resolve's compact zoom slider
 } // namespace
@@ -156,6 +212,11 @@ TimelinePanel::TimelinePanel(AppContext& ctx, QWidget* parent)
                 button->setProperty("kkFrameless", true); // no plate: the glyph turns white when on
             }
         }
+    }
+    for (QAction* action : m_toolBar->actions()) {
+        if (auto* button = qobject_cast<QToolButton*>(m_toolBar->widgetForAction(action));
+            button && action->isCheckable())
+            new ToggleMark(button);
     }
     layout->addWidget(m_toolBar);
 

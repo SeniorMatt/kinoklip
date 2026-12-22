@@ -37,6 +37,10 @@
 #include <QMenu>
 #include <QPainter>
 #include <QPlainTextEdit>
+#include <functional>
+#include <QSet>
+#include <QMimeData>
+#include <QHash>
 #include <QPushButton>
 #include <QSignalBlocker>
 #include <QSlider>
@@ -728,6 +732,34 @@ QString st(const char* text)
     return QCoreApplication::translate("kk::ParamRow", text);
 }
 
+/// The code editor of a tab: tells when a paste replaces everything that was in it with a shader.
+class ShaderTextEdit final : public QPlainTextEdit
+{
+public:
+    using QPlainTextEdit::QPlainTextEdit;
+    std::function<void()> shaderReplaced;
+
+protected:
+    void insertFromMimeData(const QMimeData* source) override
+    {
+        const QString before = toPlainText();
+        const QTextCursor cursor = textCursor();
+        const bool all = before.isEmpty() || cursor.selectionEnd() - cursor.selectionStart() >= before.size();
+        const bool shader = source && source->text().contains(QLatin1String("mainImage"));
+        QPlainTextEdit::insertFromMimeData(source);
+        if (all && shader && toPlainText() != before && shaderReplaced)
+            shaderReplaced();
+    }
+};
+
+/// Tabs typed into since a whole shader was last pasted over the Image tab, per clip (this
+/// session): they belong to the shader being put together and stay.
+QHash<quint64, QSet<QString>>& freshShadertoyTabs()
+{
+    static QHash<quint64, QSet<QString>> tabs;
+    return tabs;
+}
+
 class ShadertoyRow final : public ParamRow
 {
 public:
@@ -752,7 +784,8 @@ public:
             addTab(i, st("Buffer %1").arg(QChar(u'A' + i)));
         auto* hint = new QLabel(
             st("Paste a tab's code into the tab of the same name, or a whole Shadertoy JSON "
-               "export into Image to fill every tab."),
+               "export into Image to fill every tab. A new shader pasted over the whole Image "
+               "empties the tabs left from the old one."),
             box);
         hint->setObjectName(QStringLiteral("ShadertoyHint"));
         hint->setWordWrap(true);
@@ -855,7 +888,10 @@ private:
         auto* v = new QVBoxLayout(page);
         v->setContentsMargins(0, 4, 0, 0);
         v->setSpacing(4);
-        t.edit = new QPlainTextEdit(page);
+        auto* edit = new ShaderTextEdit(page);
+        t.edit = edit;
+        if (pass == 4)
+            edit->shaderReplaced = [this] { dropStaleTabs(); };
         t.edit->setObjectName(QStringLiteral("text:") + t.key);
         t.edit->setFont(uifonts::font(uifonts::Role::Mono));
         t.edit->setLineWrapMode(QPlainTextEdit::NoWrap);
@@ -874,6 +910,7 @@ private:
             }
             const ParamRef ref = refFor(key);
             m_host.modifyClip(m_ref.clipId, [ref, text](ClipData& clip) { paramaccess::setStatic(clip, ref, text); });
+            freshShadertoyTabs()[m_ref.clipId].insert(key);
             m_idle.start();
         });
         if (pass >= 0) {
@@ -910,6 +947,31 @@ private:
         }
         t.index = m_tabs->addTab(page, title);
         m_pages.append(t);
+    }
+
+    /// A new shader was pasted over the whole Image: Common and Buffer code from before it, and
+    /// the channel choices made for it, would show in (or break) the new picture.
+    void dropStaleTabs()
+    {
+        const QSet<QString> fresh = std::exchange(freshShadertoyTabs()[m_ref.clipId], {});
+        QStringList stale;
+        for (const Tab& t : std::as_const(m_pages)) {
+            if (t.pass != 4 && !fresh.contains(t.key) && !t.edit->toPlainText().isEmpty())
+                stale << t.key;
+        }
+        m_host.modifyClip(m_ref.clipId, [this, stale](ClipData& clip) {
+            for (const QString& key : stale)
+                paramaccess::setStatic(clip, refFor(key), QString());
+            for (int ch = 0; ch < 4; ++ch)
+                paramaccess::setStatic(clip, refFor(fxkeys::shadertoyBinding(4, ch)), QStringLiteral("default"));
+        });
+        for (const Tab& t : std::as_const(m_pages)) {
+            if (stale.contains(t.key)) {
+                m_refreshing = true;
+                t.edit->clear();
+                m_refreshing = false;
+            }
+        }
     }
 
     void finishTyping()

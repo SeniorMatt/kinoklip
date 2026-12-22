@@ -379,6 +379,14 @@ struct HandleShortfall
     [[nodiscard]] bool any() const { return outgoing > 0 || incoming > 0; }
 };
 
+/// The transition's frames are taken out of the two clips right now (#45).
+[[nodiscard]] bool transitionOverlapped(const TransitionData& t);
+/// A change of this transition's length moves the clips that follow.
+[[nodiscard]] bool transitionRipples(const TransitionData& t);
+/// The Overlap Clips switch of one transition: on, the clips give its length and the track
+/// closes up; off, they take it back. False for a fade, a locked track or nothing to change.
+bool setTransitionOverlap(TimelineData& data, quint64 clipId, bool head, bool on, bool linked);
+
 /// Timeline frames [first, second) covered by the transition at the head (@p head) or tail of
 /// clip @p clipId (placed by its alignment at a cut, a fade inside the clip otherwise).
 /// std::nullopt if there is no such transition.

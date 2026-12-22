@@ -7,6 +7,8 @@
 #include <QJsonObject>
 #include <QRegularExpression>
 
+#include <utility>
+
 namespace kk::shadertoy {
 
 namespace {
@@ -27,6 +29,8 @@ uniform float iSampleRate;
 uniform float iFrameRate;
 uniform float iChannelTime[4];
 uniform vec3 iChannelResolution[4];
+uniform int kkOpaque;
+vec2 kkFragCoord;
 vec4 kkTexture(sampler2D s, vec2 uv) { return texture(s, vec2(uv.x, 1.0 - uv.y)); }
 vec4 kkTexture(sampler2D s, vec2 uv, float bias) { return texture(s, vec2(uv.x, 1.0 - uv.y), bias); }
 vec4 kkTextureLod(sampler2D s, vec2 uv, float lod) { return textureLod(s, vec2(uv.x, 1.0 - uv.y), lod); }
@@ -38,19 +42,22 @@ vec4 kkTexelFetch(sampler2D s, ivec2 p, int lod) { return texelFetch(s, ivec2(p.
 #define texelFetch kkTexelFetch
 #define texture2D kkTexture
 #define texture2DLod kkTextureLod
+#define dFdy(v) (-dFdy(v))
 #define iGlobalTime iTime
 #define iGlobalDelta iTimeDelta
 #define iGlobalFrame iFrame
 const vec2 iChannelOffset[4] = vec2[4](vec2(0.0), vec2(0.0), vec2(0.0), vec2(0.0));
 )";
 
+// main() follows the shader's text (whatever mainImage's signature is, it is declared by then),
+// after its macros have been removed, so a shader's #define of a short name cannot reach it (#46).
 const char kBufferMain[] = R"(
 void main()
 {
-    // Opaque to start with: most shaders only write the colour and never the alpha.
-    vec4 shaderColor = vec4(0.0, 0.0, 0.0, 1.0);
-    vec2 fragCoord = vec2(vUv.x, 1.0 - vUv.y) * iResolution.xy;
-    mainImage(shaderColor, fragCoord);
+    // Zero to start with, as in the browser.
+    vec4 shaderColor = vec4(0.0);
+    kkFragCoord = vec2(vUv.x, 1.0 - vUv.y) * iResolution.xy;
+    mainImage(shaderColor, kkFragCoord);
     fragColor = shaderColor;
 }
 )";
@@ -60,15 +67,32 @@ void main()
 {
     // Opaque to start with: most shaders only write the colour and never the alpha.
     vec4 shaderColor = vec4(0.0, 0.0, 0.0, 1.0);
-    vec2 fragCoord = vec2(vUv.x, 1.0 - vUv.y) * iResolution.xy;
-    mainImage(shaderColor, fragCoord);
-    // The alpha of the result is the shader's own (as in Natron's Shadertoy plugin, openfx-misc):
-    // the picture of iChannel0 is premultiplied, so is the result; a colour above its alpha is
-    // brought down to it.
-    float alpha = clamp(shaderColor.a, 0.0, 1.0);
+    kkFragCoord = vec2(vUv.x, 1.0 - vUv.y) * iResolution.xy;
+    mainImage(shaderColor, kkFragCoord);
+    // Opaque as on shadertoy.com (the alpha of most shaders there is left over data), or the
+    // shader's own (as in Natron's Shadertoy plugin, openfx-misc) for a shader working on the
+    // clip: the result is premultiplied, so a colour above its alpha is brought down to it.
+    float alpha = kkOpaque != 0 ? 1.0 : clamp(shaderColor.a, 0.0, 1.0);
     fragColor = vec4(min(clamp(shaderColor.rgb, 0.0, 1.0), vec3(alpha)), alpha);
 }
 )";
+
+/// "#undef" for every macro @p text defines.
+QString undefines(const QString& text)
+{
+    static const QRegularExpression kDefine(
+        QStringLiteral("^[ \\t]*#[ \\t]*define[ \\t]+([A-Za-z_]\\w*)"), QRegularExpression::MultilineOption);
+    QStringList names;
+    for (auto it = kDefine.globalMatch(text); it.hasNext();) {
+        const QString name = it.next().captured(1);
+        if (!name.startsWith(QLatin1String("gl_")) && !name.startsWith(QLatin1String("__")) && !names.contains(name))
+            names << name;
+    }
+    QString out;
+    for (const QString& name : std::as_const(names))
+        out += QLatin1String("#undef ") + name + QLatin1Char('\n');
+    return out;
+}
 
 } // namespace
 
@@ -88,6 +112,104 @@ QString defaultSource()
         "}\n");
 }
 
+QString zeroInitialise(const QString& source, const QString& macros)
+{
+    // Browsers (WebGL) start every variable at zero and shaders on the site rely on it; a desktop
+    // driver leaves whatever was there. Adds "= T(0)" to declarations without a value.
+    QStringList types {QStringLiteral("float"), QStringLiteral("int"), QStringLiteral("uint"), QStringLiteral("bool")};
+    for (const char* prefix : {"vec", "ivec", "uvec", "bvec", "mat"}) {
+        for (int n = 2; n <= 4; ++n)
+            types << QLatin1String(prefix) + QString::number(n);
+    }
+    for (int n = 2; n <= 4; ++n) {
+        for (int m = 2; m <= 4; ++m)
+            types << QStringLiteral("mat%1x%2").arg(n).arg(m);
+    }
+    // Short names for types ("#define V vec3").
+    static const QRegularExpression kAlias(
+        QStringLiteral("^[ \\t]*#[ \\t]*define[ \\t]+([A-Za-z_]\\w*)[ \\t]+([A-Za-z_]\\w*)[ \\t]*(?://.*)?$"),
+        QRegularExpression::MultilineOption);
+    for (auto it = kAlias.globalMatch(macros); it.hasNext();) {
+        const auto m = it.next();
+        if (types.contains(m.captured(2)))
+            types << m.captured(1);
+    }
+
+    // Comments and preprocessor lines are not tokens.
+    static const QRegularExpression kToken(QStringLiteral(
+        "//[^\\n]*|/\\*.*?\\*/|(?m:^[ \\t]*#(?:[^\\n]*\\\\\\n)*[^\\n]*)|[A-Za-z_]\\w*|[0-9.]+\\w*|==|<=|>=|!=|\\S"),
+        QRegularExpression::DotMatchesEverythingOption);
+    struct Token
+    {
+        QString text;
+        qsizetype end;
+    };
+    QList<Token> tokens;
+    for (auto it = kToken.globalMatch(source); it.hasNext();) {
+        const auto m = it.next();
+        const QString t = m.captured();
+        if (t.startsWith(QLatin1String("//")) || t.startsWith(QLatin1String("/*")) || t.trimmed().startsWith(QLatin1Char('#')))
+            continue;
+        tokens.append({t, m.capturedEnd()});
+    }
+    const auto at = [&](qsizetype i) { return i < tokens.size() ? tokens[i].text : QString(); };
+    const auto opens = [](const QString& t) { return t == QLatin1String("(") || t == QLatin1String("[") || t == QLatin1String("{"); };
+    const auto closes = [](const QString& t) { return t == QLatin1String(")") || t == QLatin1String("]") || t == QLatin1String("}"); };
+
+    QList<std::pair<qsizetype, QString>> inserts;
+    QList<bool> structBraces; // one entry per open brace: is it a struct's body?
+    bool start = true; // at the start of a statement
+    for (qsizetype i = 0; i < tokens.size(); ++i) {
+        const QString t = tokens[i].text;
+        if (t == QLatin1String("{")) {
+            structBraces.append(at(i - 1) == QLatin1String("struct") || at(i - 2) == QLatin1String("struct"));
+            start = true;
+            continue;
+        }
+        if (t == QLatin1String("}")) {
+            if (!structBraces.isEmpty())
+                structBraces.removeLast();
+            start = true;
+            continue;
+        }
+        if (t == QLatin1String(";") || (t == QLatin1String("(") && at(i - 1) == QLatin1String("for"))) {
+            start = true;
+            continue;
+        }
+        if (start && (t == QLatin1String("highp") || t == QLatin1String("mediump") || t == QLatin1String("lowp")))
+            continue;
+        const bool declaration = start && types.contains(t) && !structBraces.contains(true);
+        start = false;
+        if (!declaration)
+            continue;
+        qsizetype j = i + 1;
+        while (j < tokens.size()) {
+            const QString name = tokens[j].text;
+            if (!(name.at(0).isLetter() || name.at(0) == QLatin1Char('_')) || at(j + 1) == QLatin1String("("))
+                break;
+            const QString next = at(j + 1);
+            if (next == QLatin1String(",") || next == QLatin1String(";"))
+                inserts.append({tokens[j].end, QLatin1Char('=') + t + QLatin1String("(0)")});
+            // On to the next name of the list, past an array size or an initialiser.
+            int depth = 0;
+            for (++j; j < tokens.size(); ++j) {
+                const QString u = tokens[j].text;
+                if (depth == 0 && (u == QLatin1String(",") || u == QLatin1String(";")))
+                    break;
+                depth += opens(u) ? 1 : closes(u) ? -1 : 0;
+            }
+            if (at(j) != QLatin1String(","))
+                break;
+            ++j;
+        }
+        i = j - 1; // the ";" is seen again
+    }
+    QString out = source;
+    for (qsizetype i = inserts.size(); i-- > 0;)
+        out.insert(inserts[i].first, inserts[i].second);
+    return out;
+}
+
 QString sanitize(const QString& source)
 {
     // Lines a Shadertoy page never shows but pasted code often carries: a version line and
@@ -101,20 +223,25 @@ QString sanitize(const QString& source)
         QRegularExpression::MultilineOption);
     QString out = source;
     out.replace(kStrip, QString());
-    // `out vec4` leaves the colour undefined on entry; `inout` hands over the opaque start value
-    // of main() (a shader that writes only the colour keeps alpha 1, as on shadertoy.com).
-    static const QRegularExpression kOut(QStringLiteral("\\bmainImage\\s*\\(\\s*out\\s+vec4\\b"));
-    out.replace(kOut, QStringLiteral("mainImage(inout vec4"));
+    // `out` leaves the colour undefined on entry; `inout` hands over the start value of main()
+    // (a shader that writes only the colour keeps alpha 1, as on shadertoy.com). The type may be
+    // the shader's own short name for vec4.
+    static const QRegularExpression kOut(QStringLiteral("\\bmainImage\\s*\\(\\s*out\\b"));
+    out.replace(kOut, QStringLiteral("mainImage(inout"));
+    // The target's rows run downwards: gl_FragCoord is Shadertoy's, from the bottom.
+    static const QRegularExpression kFragCoord(QStringLiteral("\\bgl_FragCoord\\b"));
+    out.replace(kFragCoord, QStringLiteral("vec4(kkFragCoord, 0.5, 1.0)"));
     return out;
 }
 
-QString composePass(const QString& common, const QString& code, bool image)
+QString composePass(const QString& common, const QString& code, bool image, bool zeroed)
 {
-    // main() comes before the shader's own text, with mainImage declared ahead: a shader's
-    // #define of a short name (R, A, alpha, ...) then cannot reach the host's code (#46).
-    return QString::fromLatin1(kPrelude) + QLatin1String("void mainImage(inout vec4, in vec2);\n")
-        + QString::fromLatin1(image ? kMain : kBufferMain) + sanitize(common) + QLatin1Char('\n')
-        + sanitize(code);
+    const QString both = common + QLatin1Char('\n') + code;
+    const auto prepare = [&](const QString& text) {
+        return zeroed ? zeroInitialise(sanitize(text), both) : sanitize(text);
+    };
+    return QString::fromLatin1(kPrelude) + prepare(common) + QLatin1Char('\n') + prepare(code)
+        + QLatin1Char('\n') + undefines(both) + QString::fromLatin1(image ? kMain : kBufferMain);
 }
 
 QString compose(const QString& source)
@@ -279,6 +406,23 @@ Plan makePlan(const QString& image, const QString& common, const QStringList& bu
         for (int ch = 0; ch < 4; ++ch)
             plan.source[pass][ch] = resolved(plan.source[pass][ch], pass, ch, plan.used, plan.fromExport);
     }
+    // Only the buffers the Image reads, itself or through other buffers, are run: a tab left over
+    // from another shader can then neither show nor stop the new one by not compiling.
+    bool wanted[5] = {false, false, false, false, true};
+    for (int round = 0; round < 5; ++round) {
+        for (int pass = 0; pass < 5; ++pass) {
+            if (!wanted[pass])
+                continue;
+            for (int ch = 0; ch < 4; ++ch) {
+                const int b = int(plan.source[pass][ch]) - int(Source::BufferA);
+                const QString name = QStringLiteral("iChannel%1").arg(ch);
+                if (b >= 0 && plan.used[b] && (plan.code[pass].contains(name) || plan.common.contains(name)))
+                    wanted[b] = true;
+            }
+        }
+    }
+    for (int i = 0; i < 4; ++i)
+        plan.used[i] = wanted[i];
     return plan;
 }
 

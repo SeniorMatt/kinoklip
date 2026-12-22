@@ -213,6 +213,36 @@ QColor mixColors(const QColor& a, const QColor& b, double amount)
         lerp(a.red(), b.red()), lerp(a.green(), b.green()), lerp(a.blue(), b.blue()), a.alpha());
 }
 
+double colorContrast(const QColor& a, const QColor& b)
+{
+    const auto luminance = [](const QColor& c) {
+        const auto lin = [](double v) { return v <= 0.04045 ? v / 12.92 : std::pow((v + 0.055) / 1.055, 2.4); };
+        return 0.2126 * lin(c.redF()) + 0.7152 * lin(c.greenF()) + 0.0722 * lin(c.blueF());
+    };
+    const double la = luminance(a), lb = luminance(b);
+    return (std::max(la, lb) + 0.05) / (std::min(la, lb) + 0.05);
+}
+
+QColor dimmedGlyph(const QColor& back, const QColor& fore)
+{
+    const double half = std::sqrt(colorContrast(back, fore));
+    double low = 0.0, high = 1.0;
+    for (int i = 0; i < 16; ++i) {
+        const double mid = (low + high) / 2.0;
+        (colorContrast(back, mixColors(back, fore, mid)) < half ? low : high) = mid;
+    }
+    return mixColors(back, fore, high);
+}
+
+QColor contrastingFill(QColor c, const QColor& back, double ratio)
+{
+    const QColor away = colorContrast(back, Qt::black) > colorContrast(back, Qt::white) ? QColor(Qt::black)
+                                                                                       : QColor(Qt::white);
+    for (int i = 0; i < 20 && colorContrast(c, back) < ratio; ++i)
+        c = mixColors(c, away, 0.1);
+    return c;
+}
+
 QColor withAlpha(QColor c, int alpha)
 {
     c.setAlpha(alpha);

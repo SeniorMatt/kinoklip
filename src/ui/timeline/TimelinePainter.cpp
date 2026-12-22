@@ -137,6 +137,11 @@ void TimelinePainter::setStyle(const QPalette& pal, const QFont& font)
     auto pix = [](const char* name) { return kk::icon(QLatin1String(name)).pixmap(kIconSize); };
     m_iconLock = pix("lock");
     m_iconUnlock = pix("unlock");
+    // Off glyphs sit half way (in contrast) between the header and the text, so "off" is as far
+    // from "on" as from the background in every scheme.
+    m_glyphOff = dimmedGlyph(m_window, m_text);
+    const double range = m_text.lightnessF() - m_window.lightnessF();
+    m_offOpacity = std::abs(range) < 0.01 ? 0.5 : std::clamp((m_glyphOff.lightnessF() - m_window.lightnessF()) / range, 0.2, 0.8);
 }
 
 QColor TimelinePainter::clipColor(const ClipData& clip, TrackType type)
@@ -1821,7 +1826,7 @@ void TimelinePainter::paintHeaders(QPainter& p, const TimelinePaintInput& in)
                 p.setBrush(Qt::NoBrush);
                 p.setRenderHint(QPainter::Antialiasing, false);
             }
-            const QColor glyph = active ? m_text : mixColors(m_window, m_text, 0.30);
+            const QColor glyph = active ? m_text : m_glyphOff;
             if (icon && !icon->isNull()) {
                 const double dpr = icon->devicePixelRatio();
                 const QSizeF s = QSizeF(icon->size()) / dpr;
@@ -1837,7 +1842,7 @@ void TimelinePainter::paintHeaders(QPainter& p, const TimelinePaintInput& in)
                 }
                 const double oldOpacity = p.opacity();
                 if (faded)
-                    p.setOpacity(oldOpacity * 0.4);
+                    p.setOpacity(oldOpacity * m_offOpacity);
                 p.drawPixmap(QPointF(br.center().x() - s.width() / 2 + 0.5,
                                  br.center().y() - s.height() / 2 + 0.5),
                     *icon);

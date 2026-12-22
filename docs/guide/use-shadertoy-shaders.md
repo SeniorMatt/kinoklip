@@ -59,7 +59,10 @@ buffer sees it as drawn in the same frame. The Image sees every buffer as drawn 
 - `mainImage`, `iResolution`, `iTime`, `iTimeDelta`, `iFrame`, `iMouse` (the Mouse X, Mouse Y and
   Mouse Pressed fields), `iDate`, `iChannel0` to `iChannel3`, `iChannelResolution`.
 - The Common tab is placed in front of every pass.
-- The result's alpha is the shader's alpha, so shaders can cut the clip out.
+- Alpha: **Automatic** uses the shader's alpha only when the Image reads the clip, so it can cut
+  the clip out; otherwise the picture is opaque, as on shadertoy.com. **Opaque** and **From the
+  shader** force either. A new shader pasted over the whole Image tab empties the Common and Buffer
+  tabs left from the old one.
 - Time: **Time Speed** and **Time Offset** change `iTime`.
 
 ## Limits
@@ -69,7 +72,7 @@ buffer sees it as drawn in the same frame. The Image sees every buffer as drawn 
 - Buffers are 32-bit float pictures the size of the layer (the clip). A buffer is drawn for
   every frame, in order, so playing from the start of the clip gives the same result as
   Shadertoy. When you jump to another frame, the buffers are replayed from the start of the
-  clip if it is at most 48 frames away; farther away they start fresh at that frame and
+  clip if it is at most 150 frames away; farther away they start fresh at that frame and
   `iFrame` counts from 0 there (so the shader's start-up code runs). Exports play in order, so
   they match.
 - Every effect has its own buffers: two clips with the same shader never share them, and changing

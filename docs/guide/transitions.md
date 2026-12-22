@@ -63,6 +63,13 @@ coloured line along the moving edge, **Feather** softens the edge, and **Reverse
 other way round (an iris that closes instead of opening). **Offset X / Y** moves the centre of a
 shape, **Rotation** turns it, and **Aspect Ratio** makes it wider or narrower.
 
+## Overlap the two clips
+
+A transition normally moves no clip. To have the second clip slide under the first, select the
+transition and tick **Overlap clips** in the Inspector (or in its right-click menu). The second clip
+and everything after it move left by the transition's length, and follow when you change it. To get
+this for every new transition, use **Preferences > User > Editing > Overlap transitions**.
+
 ## Hide a jump cut with Smooth Cut
 
 A jump cut is a cut inside one shot, for example where you removed a stumble from an interview:

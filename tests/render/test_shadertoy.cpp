@@ -185,10 +185,12 @@ private slots:
         // Alpha 0 shows the clip below (black) instead of the red; alpha 0.5 (premultiplied) half.
         const QColor below(0, 0, 0);
         const Px gone = px(run(QColor(200, 200, 200),
-            QStringLiteral("void mainImage(out vec4 f, in vec2 p){ f = vec4(1.0, 0.0, 0.0, 0.0); }")), 32, 18);
+            QStringLiteral("void mainImage(out vec4 f, in vec2 p){ f = vec4(1.0, 0.0, 0.0, 0.0); }"), 0, {},
+            {{k::ShadertoyAlpha, QStringLiteral("shader")}}), 32, 18);
         QVERIFY2(gone.r < 10 && gone.g < 10, "alpha 0 leaves nothing of the shader");
         const Px half = px(run(QColor(200, 200, 200),
-            QStringLiteral("void mainImage(out vec4 f, in vec2 p){ f = vec4(0.5, 0.0, 0.0, 0.5); }")), 32, 18);
+            QStringLiteral("void mainImage(out vec4 f, in vec2 p){ f = vec4(0.5, 0.0, 0.0, 0.5); }"), 0, {},
+            {{k::ShadertoyAlpha, QStringLiteral("shader")}}), 32, 18);
         QVERIFY2(std::abs(half.r - 127) <= 6, qPrintable(QString::number(half.r)));
         // The disintegrate shape of issue 46: `fragColor *= 0.0` on the outside.
         const Px cut = px(run(QColor(200, 200, 200), QStringLiteral(
@@ -196,6 +198,93 @@ private slots:
             " f = texture(iChannel0, uv); }")), 60, 18);
         QVERIFY2(cut.r < 10, "the right half is transparent");
         Q_UNUSED(below);
+    }
+
+    // #46: rules of shadertoy.com, each with a value computed by hand.
+    void theSiteShowsTheImageOpaque()
+    {
+        if (!gpuReady())
+            QSKIP("no OpenGL");
+        // Alpha is left-over data in most shaders there (a depth for a blur, say).
+        const Px p = px(run(QColor(200, 200, 200), QStringLiteral(
+            "void mainImage(out vec4 f, in vec2 p){ f = vec4(0.6, 0.4, 0.2, 0.1); }")), 32, 18);
+        QVERIFY2(std::abs(p.r - 153) <= 3 && std::abs(p.g - 102) <= 3 && std::abs(p.b - 51) <= 3,
+            qPrintable(QString::number(p.r)));
+    }
+
+    void variablesStartAtZeroAsInTheBrowser()
+    {
+        QCOMPARE(shadertoy::zeroInitialise(QStringLiteral(
+                     "#define V vec3\nstruct S { float a; };\nfloat g, h = 1.;\n"
+                     "float f(float x){ V v; for(float i;i<x;i++){ int n[2]; } return x; }"),
+                     QStringLiteral("#define V vec3\n")),
+            QStringLiteral("#define V vec3\nstruct S { float a; };\nfloat g=float(0), h = 1.;\n"
+                           "float f(float x){ V v=V(0); for(float i=float(0);i<x;i++){ int n[2]; } return x; }"));
+        if (!gpuReady())
+            QSKIP("no OpenGL");
+        const Px p = px(run(Qt::black, QStringLiteral(
+            "void mainImage(out vec4 o, vec2 u){ float i, k = 0.2; for(o *= i; i < 3.; i++) o.r += k; o.a = 1.; }")), 32, 18);
+        QVERIFY2(std::abs(p.r - 153) <= 3 && p.g <= 2, qPrintable(QString::number(p.r)));
+    }
+
+    void anAliasForVec4InMainImageCompiles()
+    {
+        if (!gpuReady())
+            QSKIP("no OpenGL");
+        // The reporter's log: "function `mainImage' parameter qualifiers don't match prototype".
+        const QString buffer = QStringLiteral(
+            "#define Q vec4\n#define F float\nvoid mainImage(out Q o, in vec2 p){ F x; o = Q(0.8, x, x, 1.0); }");
+        const Px p = px(run(Qt::black,
+            QStringLiteral("void mainImage(out vec4 f, in vec2 p){ f = texture(iChannel0, p / iResolution.xy); }"),
+            0, {}, {{k::shadertoyBuffer(0), buffer}}), 32, 18);
+        QVERIFY2(std::abs(p.r - 204) <= 3 && p.g <= 2, qPrintable(QString::number(p.r)));
+    }
+
+    void buffersHoldNegativeAndLargeValuesAndPingPong()
+    {
+        if (!gpuReady())
+            QSKIP("no OpenGL");
+        // A counts down from 0 (below zero), B = A * -100 (this frame's A), C = last frame's D,
+        // D = this frame's B: at frame 2 A = -3, B = 300, C = D of frame 1 = 200, D = 300.
+        const QVariantMap buffers {
+            {k::shadertoyBuffer(0), "void mainImage(out vec4 o, vec2 p){ o = texelFetch(iChannel0, ivec2(p), 0) - vec4(1.0); }"},
+            {k::shadertoyBuffer(1), "void mainImage(out vec4 o, vec2 p){ o = texture(iChannel0, p / iResolution.xy) * -100.0; }"},
+            {k::shadertoyBuffer(2), "void mainImage(out vec4 o, vec2 p){ o = texelFetch(iChannel0, ivec2(p), 0); }"},
+            {k::shadertoyBuffer(3), "void mainImage(out vec4 o, vec2 p){ o = texelFetch(iChannel0, ivec2(p), 0); }"},
+            {k::shadertoyBinding(1, 0), "bufferA"}, {k::shadertoyBinding(2, 0), "bufferD"},
+            {k::shadertoyBinding(3, 0), "bufferB"}, {k::shadertoyBinding(4, 0), "bufferC"},
+            {k::shadertoyBinding(4, 1), "bufferD"}};
+        const Px p = px(run(Qt::black, QStringLiteral(
+            "void mainImage(out vec4 f, in vec2 p){ f = vec4(texelFetch(iChannel0, ivec2(p), 0).r / 400.0,"
+            " texelFetch(iChannel1, ivec2(p), 0).r / 400.0, 0.0, 1.0); }"), 2, {}, buffers), 32, 18);
+        QVERIFY2(std::abs(p.r - 127) <= 3 && std::abs(p.g - 191) <= 3, qPrintable(QString("%1 %2").arg(p.r).arg(p.g)));
+    }
+
+    void derivativesAndFragCoordPointUpwards()
+    {
+        if (!gpuReady())
+            QSKIP("no OpenGL");
+        const Px p = px(run(Qt::black, QStringLiteral(
+            "void mainImage(out vec4 f, in vec2 p){ f = vec4(dFdy(p.y) * 0.5, gl_FragCoord.y / iResolution.y, 0.0, 1.0); }")), 32, 3);
+        QVERIFY2(std::abs(p.r - 127) <= 3 && p.g > 200, qPrintable(QString("%1 %2").arg(p.r).arg(p.g)));
+    }
+
+    void anUnclickedMouseIsZero()
+    {
+        if (!gpuReady())
+            QSKIP("no OpenGL");
+        const Px p = px(run(Qt::black, QStringLiteral(
+            "void mainImage(out vec4 f, in vec2 p){ f = vec4(iMouse.xy == vec2(0.0) ? 1.0 : 0.0, 0.0, 0.0, 1.0); }")), 32, 18);
+        QVERIFY(p.r > 250);
+    }
+
+    void aLeftOverBufferThatIsNotReadCannotBreakTheImage()
+    {
+        if (!gpuReady())
+            QSKIP("no OpenGL");
+        const Px p = px(run(Qt::black, QStringLiteral("void mainImage(out vec4 f, in vec2 p){ f = vec4(0.8); }"), 0, {},
+            {{k::shadertoyBuffer(0), "this does not compile"}}), 32, 18);
+        QVERIFY2(std::abs(p.r - 204) <= 3, qPrintable(QString::number(p.r)));
     }
 
     void commonShadertoyCodeCompiles()
@@ -472,7 +561,8 @@ private slots:
         // The buffer copies the clip (iChannel0 = Clip); the Image shows its half. Same text on
         // two clips: the left half is the red clip, the right half the blue one.
         const auto make = [](bool left) {
-            QVariantMap m {{k::shadertoyBinding(0, 0), QStringLiteral("clip")}, {k::shadertoyBinding(4, 0), QStringLiteral("bufferA")}};
+            QVariantMap m {{k::shadertoyBinding(0, 0), QStringLiteral("clip")}, {k::shadertoyBinding(4, 0), QStringLiteral("bufferA")},
+                {k::ShadertoyAlpha, QStringLiteral("shader")}};
             m.insert(k::shadertoyBuffer(0), QStringLiteral("void mainImage(out vec4 f, in vec2 p){ f = texture(iChannel0, p / iResolution.xy); }"));
             m.insert(k::ShadertoyCode, QString::fromLatin1(left
                     ? "void mainImage(out vec4 f, in vec2 p){ vec2 uv = p / iResolution.xy; f = texture(iChannel0, uv); if (uv.x > 0.5) f = vec4(0.0); }"

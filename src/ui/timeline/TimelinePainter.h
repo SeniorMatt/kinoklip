@@ -337,6 +337,8 @@ private:
     QColor m_hline, m_rowLine, m_laneFlank, m_dividerEdge, m_dividerBody, m_rulerLine;
     bool m_r21 = false; ///< the Resolve look: R21 lines, rims, ruler and header cells
     QPixmap m_iconLock, m_iconUnlock;
+    QColor m_glyphOff;
+    double m_offOpacity = 0.4;
 
     // Caches / scratch buffers reused across paints.
     struct NameCache

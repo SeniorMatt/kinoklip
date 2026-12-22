@@ -11247,6 +11247,22 @@ Thank you for watching</source>
         <source>AI Fill</source>
         <translation>AI 填充</translation>
     </message>
+    <message>
+        <source>Alpha</source>
+        <translation>Alpha</translation>
+    </message>
+    <message>
+        <source>Opaque</source>
+        <translation>不透明</translation>
+    </message>
+    <message>
+        <source>From the shader</source>
+        <translation>来自着色器</translation>
+    </message>
+    <message>
+        <source>Opaque shows the colours as shadertoy.com does. From the shader makes the picture transparent where the shader says so. Automatic takes the shader&apos;s alpha when the Image reads the clip, else it is opaque</source>
+        <translation>“不透明”按 shadertoy.com 的方式显示颜色。“来自着色器”按着色器的设置使画面透明。“自动”在 Image 读取片段时使用着色器的 alpha，否则不透明</translation>
+    </message>
 </context>
 <context>
     <name>kk::ChangeSpeedDialog</name>
@@ -22994,6 +23010,18 @@ Drag one from the Effects library onto the clip, or add one here.</source>
         <source>Fill the removed object on every frame of the clip. Generate again after changing the region, the mask or the trim.</source>
         <translation>在片段的每一帧上填充被移除的对象。更改区域、遮罩或修剪后请重新生成。</translation>
     </message>
+    <message>
+        <source>Overlap Clips</source>
+        <translation>重叠片段</translation>
+    </message>
+    <message>
+        <source>Overlap clips</source>
+        <translation>重叠片段</translation>
+    </message>
+    <message>
+        <source>On: the second clip and every later clip move left by the transition&apos;s length and follow when you change it. Off: no clip moves.</source>
+        <translation>开：第二个片段及其后的所有片段按过渡长度左移，并随长度的改变而移动。关：任何片段都不移动。</translation>
+    </message>
 </context>
 <context>
     <name>kk::InterfaceBar</name>
@@ -32120,6 +32148,10 @@ Import files with %1 or drop them here.</source>
         <source>Presets for %1: save the value and keys, or apply a saved one</source>
         <translation>%1 的预设：保存数值和关键帧，或应用已保存的预设</translation>
     </message>
+    <message>
+        <source>Paste a tab&apos;s code into the tab of the same name, or a whole Shadertoy JSON export into Image to fill every tab. A new shader pasted over the whole Image empties the tabs left from the old one.</source>
+        <translation>将某个标签页的代码粘贴到同名标签页，或将整个 Shadertoy JSON 导出粘贴到 Image 以填充所有标签页。覆盖整个 Image 粘贴的新着色器会清空旧着色器留下的标签页。</translation>
+    </message>
 </context>
 <context>
     <name>kk::PlaybackPage</name>
@@ -39152,6 +39184,10 @@ Restart Kinoklip to apply them.</source>
         <source>Delete All Markers</source>
         <translation>删除所有标记</translation>
     </message>
+    <message>
+        <source>Overlap Clips</source>
+        <translation>重叠片段</translation>
+    </message>
 </context>
 <context>
     <name>kk::TimelineDialogs</name>
@@ -40163,6 +40199,10 @@ Restart Kinoklip to apply them.</source>
     <message>
         <source>Ripple Delete Silence…</source>
         <translation>波纹删除静音…</translation>
+    </message>
+    <message>
+        <source>Overlap Clips</source>
+        <translation>重叠片段</translation>
     </message>
 </context>
 <context>

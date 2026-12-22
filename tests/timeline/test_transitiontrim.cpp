@@ -258,6 +258,46 @@ private slots:
         QVERIFY(EditBehaviour::askBeforeTrimmingForTransition());
     }
 
+    // #45: the Overlap Clips switch of one transition, with the preference off. Switching it on
+    // moves the second clip and everything after at once, lengths follow, off gives it all back.
+    void overlapSwitchActsOnOneTransition()
+    {
+        Ctl t;
+        t.put(kV1, bareClip(0, 40));
+        const quint64 vb = t.put(kV1, bareClip(40, 40));
+        t.put(kV1, bareClip(80, 40));
+        QVERIFY(ops::placeTransition(t.f.data(), vb, true, dissolve(10), false));
+        QVERIFY(t.c.setTransitionDuration(vb, true, 12)); // off: nothing moves
+        QCOMPARE(layout(t.f.view(), kV1), QStringLiteral("0:40 40:40 80:40"));
+        const int before = t.undoCount();
+        QVERIFY(t.c.setTransitionOverlap(vb, true, true));
+        QCOMPARE(layout(t.f.view(), kV1), QStringLiteral("0:34 34:34 68:40"));
+        QCOMPARE(t.undoCount(), before + 1);
+        QVERIFY(t.c.setTransitionDuration(vb, true, 20));
+        QCOMPARE(layout(t.f.view(), kV1), QStringLiteral("0:30 30:30 60:40"));
+        QVERIFY(t.c.setTransitionOverlap(vb, true, false));
+        QCOMPARE(layout(t.f.view(), kV1), QStringLiteral("0:40 40:40 80:40"));
+        QCOMPARE(ops::clipById(t.f.view(), vb)->transitionIn->duration, int64_t(20));
+        // Switched off by hand: the preference does not move it again.
+        QSettings().setValue(QStringLiteral("edit/overlapTransitions"), true);
+        QVERIFY(t.c.setTransitionDuration(vb, true, 16));
+        QCOMPARE(layout(t.f.view(), kV1), QStringLiteral("0:40 40:40 80:40"));
+    }
+
+    // #45: a transition made before the preference was switched on gets its whole length as the
+    // overlap on the next change.
+    void transitionFromBeforeThePreferenceCatchesUp()
+    {
+        Ctl t;
+        t.put(kV1, bareClip(0, 40));
+        const quint64 vb = t.put(kV1, bareClip(40, 40));
+        QVERIFY(ops::placeTransition(t.f.data(), vb, true, dissolve(10), false));
+        QSettings().setValue(QStringLiteral("edit/overlapTransitions"), true);
+        QVERIFY(t.c.setTransitionDuration(vb, true, 20));
+        QCOMPARE(layout(t.f.view(), kV1), QStringLiteral("0:30 30:30"));
+        QCOMPARE(ops::clipById(t.f.view(), vb)->transitionIn->overlap, TransitionOverlap::On);
+    }
+
     // Spec 273.2: overlap transitions. Longer pulls the later clips left by exactly the change,
     // shorter pushes them back; linked audio stays in step; one undo step restores it all.
     void overlapModeRipplesLaterClips()
@@ -273,6 +313,8 @@ private slots:
         t.link({va, aa});
         t.link({vb, ab});
         QVERIFY(ops::placeTransition(t.f.data(), vb, true, dissolve(10), false));
+        // As a project of an earlier version loads it: the preference decides, only changes ripple.
+        ops::clipById(t.f.data(), vb)->transitionIn->overlap = TransitionOverlap::Unset;
         QCOMPARE(layout(t.f.view(), kV1), QStringLiteral("0:40 40:40 80:40"));
         const int before = t.undoCount();
         QVERIFY(t.c.setTransitionDuration(vb, true, 20)); // +10
@@ -401,6 +443,7 @@ private slots:
             const quint64 vb = t.put(kV1, bareClip(40, 40));
             const quint64 vc = t.put(kV1, bareClip(80, 40));
             QVERIFY(ops::placeTransition(t.f.data(), vb, true, dissolve(10, a), false));
+            ops::clipById(t.f.data(), vb)->transitionIn->overlap = TransitionOverlap::On; // as if overlapped
             QCOMPARE(ops::setTransitionDurationOverlap(t.f.data(), vb, true, 16, true), int64_t(16));
             QCOMPARE(ops::clipById(t.f.view(), vc)->start, int64_t(74));
             QCOMPARE(ops::clipById(t.f.view(), vb)->transitionIn->duration, int64_t(16));

@@ -104,6 +104,13 @@ void setSchemeRoles(const SchemeRoles& roles);
 
 /// Blend of @p a towards @p b (0 = a, 1 = b), alpha of @p a.
 [[nodiscard]] QColor mixColors(const QColor& a, const QColor& b, double amount);
+/// WCAG contrast ratio of two opaque colours (1..21).
+[[nodiscard]] double colorContrast(const QColor& a, const QColor& b);
+/// The blend of @p back towards @p fore that splits their contrast evenly: it stands out from
+/// @p back as much as @p fore stands out from it (the "off" state of a glyph).
+[[nodiscard]] QColor dimmedGlyph(const QColor& back, const QColor& fore);
+/// @p c, moved away from @p back until the two differ by at least @p ratio.
+[[nodiscard]] QColor contrastingFill(QColor c, const QColor& back, double ratio);
 /// @p c with alpha @p alpha (0..255).
 [[nodiscard]] QColor withAlpha(QColor c, int alpha);
 

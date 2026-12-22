@@ -15,6 +15,10 @@ namespace kk::shadertoy {
 /// @p source without the lines the host supplies (#version, #extension, uniforms declared again).
 [[nodiscard]] QString sanitize(const QString& source);
 
+/// @p source with a zero value given to every variable declared without one, as a browser does.
+/// @p macros is the text whose "#define" type names count as types.
+[[nodiscard]] QString zeroInitialise(const QString& source, const QString& macros);
+
 /// What one iChannel of one pass reads.
 enum class Source { Default, None, Clip, Picture1, Picture2, Picture3, BufferA, BufferB, BufferC, BufferD };
 
@@ -59,7 +63,8 @@ struct Plan
 
 /// Fragment shader of one pass: @p common and @p code with the prelude. A buffer pass writes
 /// mainImage's colour as it is; the Image pass writes it as the layer (alpha from the shader).
-[[nodiscard]] QString composePass(const QString& common, const QString& code, bool image);
+/// With @p zeroed the variables declared without a value start at zero (zeroInitialise()).
+[[nodiscard]] QString composePass(const QString& common, const QString& code, bool image, bool zeroed = true);
 
 /// Fragment shader (without the version line and the host's in / out declarations) for the
 /// pasted @p source: Shadertoy's uniforms (iResolution, iTime, iTimeDelta, iFrame, iMouse, iDate,

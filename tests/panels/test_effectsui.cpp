@@ -18,6 +18,7 @@
 #include "ui/viewer/ViewerSurface.h"
 
 #include <QApplication>
+#include <QClipboard>
 #include <QComboBox>
 #include <QPlainTextEdit>
 #include <QPushButton>
@@ -477,6 +478,16 @@ private slots:
         QVERIFY(effect().params.staticValue(fxkeys::ShadertoyCode).toString().contains(QStringLiteral("iChannel0")));
         QCOMPARE(effect().params.staticValue(fxkeys::shadertoyBinding(4, 0)).toString(), QStringLiteral("bufferB"));
         QCOMPARE(effect().params.staticValue(fxkeys::shadertoyBinding(1, 0)).toString(), QStringLiteral("bufferB"));
+        // #46: a new shader pasted over the whole Image leaves nothing of the old one behind.
+        QApplication::clipboard()->setText(
+            QStringLiteral("void mainImage(out vec4 f, in vec2 p){ f = vec4(0.5); }"));
+        image->selectAll();
+        image->paste();
+        QTest::qWait(1200);
+        QVERIFY(effect().params.staticValue(fxkeys::ShadertoyCode).toString().contains(QStringLiteral("vec4(0.5)")));
+        QVERIFY(effect().params.staticValue(fxkeys::shadertoyBuffer(1)).toString().isEmpty());
+        QVERIFY(effect().params.staticValue(fxkeys::ShadertoyCommon).toString().isEmpty());
+        QCOMPARE(effect().params.staticValue(fxkeys::shadertoyBinding(4, 0)).toString(), QStringLiteral("default"));
         // #46: New Shader empties the other tabs and sets the channels back to Default.
         auto* fresh = inspector.findChild<QPushButton*>(QStringLiteral("ShadertoyNew"));
         QVERIFY(fresh);

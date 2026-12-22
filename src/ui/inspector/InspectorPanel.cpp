@@ -533,13 +533,13 @@ void InspectorPanel::modifyClip(quint64 clipId, const std::function<void(ClipDat
         const std::optional<int64_t> durOut
             = c->transitionOut ? std::optional<int64_t>(c->transitionOut->duration) : std::nullopt;
         mutate(*c);
-        if (EditBehaviour::overlapTransitions()) {
+        {
             // Overlap transitions (spec 273): a new length goes through the ripple, not into
             // the transition alone; the Inspector's own value is put back first.
             for (const bool head : {true, false}) {
                 std::optional<TransitionData>& slot = head ? c->transitionIn : c->transitionOut;
                 const std::optional<int64_t>& was = head ? durIn : durOut;
-                if (!slot || !was || slot->duration == *was)
+                if (!slot || !was || slot->duration == *was || !editops::transitionRipples(*slot))
                     continue;
                 const int64_t wanted = slot->duration;
                 slot->duration = *was;
@@ -776,9 +776,13 @@ InspectorPanel::Structure InspectorPanel::computeStructure(quint64 clipId) const
             break;
         }
     }
-    s.transitionIn = transitionClip->transitionIn ? transitionClip->transitionIn->type : QString();
-    s.transitionOut
-        = transitionClip->transitionOut ? transitionClip->transitionOut->type : QString();
+    // Type, alignment and overlap: a change of any of them rebuilds the Transition tab.
+    const auto signature = [](const std::optional<TransitionData>& t) {
+        return t ? QStringLiteral("%1 %2 %3").arg(t->type).arg(int(t->alignment)).arg(int(t->overlap))
+                 : QString();
+    };
+    s.transitionIn = signature(transitionClip->transitionIn);
+    s.transitionOut = signature(transitionClip->transitionOut);
     if (c.kind == ClipKind::Subtitle) {
         s.subtitleTrackId = data.track(location->track)->id;
         s.ownStyle = subtitles::hasOwnStyle(c);
@@ -808,8 +812,8 @@ InspectorPanel::Structure InspectorPanel::computeStructure(quint64 clipId) const
     if (partner != 0 && partner != s.transitionClipId) {
         if (const ClipData* pc = editops::clipById(data, partner)) {
             s.partnerClipId = partner;
-            s.partnerIn = pc->transitionIn ? pc->transitionIn->type : QString();
-            s.partnerOut = pc->transitionOut ? pc->transitionOut->type : QString();
+            s.partnerIn = signature(pc->transitionIn);
+            s.partnerOut = signature(pc->transitionOut);
         }
     }
     return s;
@@ -1741,6 +1745,29 @@ void InspectorPanel::addTransitionGroup(const ClipData& c, quint64 clipId, bool 
     duration.unit = tr("fr");
     duration.animatable = false;
     group->addParam(ParamRef {clipId, scope, 0, duration.key}, duration, *this);
+
+    // Overlap Clips (#45): the two clips share the transition's frames, so it and every later
+    // clip move with the length. Only at a cut between two clips.
+    if (editops::cutNeighbour(m_ctx.project->timeline()->data(), clipId, atHead)) {
+        auto* overlap = new QCheckBox(tr("Overlap clips"));
+        overlap->setObjectName(QStringLiteral("TransitionOverlapClips"));
+        overlap->setChecked(editops::transitionOverlapped(t));
+        overlap->setToolTip(tr("On: the second clip and every later clip move left by the "
+                               "transition's length and follow when you change it. Off: no clip moves."));
+        connect(overlap, &QCheckBox::clicked, this, [this, overlap, clipId, atHead](bool on) {
+            Project& project = *m_ctx.project;
+            project.beginEdit(tr("Overlap Clips"));
+            if (editops::setTransitionOverlap(
+                    project.timeline()->mutableData(), clipId, atHead, on, true)) {
+                project.timeline()->notifyChanged();
+                project.endEdit();
+            } else {
+                project.cancelEdit();
+                overlap->setChecked(!on);
+            }
+        });
+        group->addWidgetRow(QString(), overlap);
+    }
 
     if (const EffectDescriptor* d = registry.find(t.type)) {
         for (const ParamDescriptor& p : d->params)

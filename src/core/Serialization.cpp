@@ -119,6 +119,10 @@ QJsonObject transitionToJson(const TransitionData& t)
         o[QLatin1String("alignment")] = QStringLiteral("start");
     else if (t.alignment == TransitionAlignment::EndOnCut)
         o[QLatin1String("alignment")] = QStringLiteral("end");
+    if (t.overlap != TransitionOverlap::Unset)
+        o[QLatin1String("overlap")] = t.overlap == TransitionOverlap::On ? QStringLiteral("on")
+            : t.overlap == TransitionOverlap::Off                        ? QStringLiteral("off")
+                                                                         : QStringLiteral("none");
     if (t.params != ParamSet {})
         o[QLatin1String("params")] = paramSetToJson(t.params);
     if (t.composition)
@@ -136,6 +140,11 @@ TransitionData transitionFromJson(const QJsonObject& o)
         t.alignment = TransitionAlignment::StartOnCut;
     else if (alignment == QLatin1String("end"))
         t.alignment = TransitionAlignment::EndOnCut;
+    const QString overlap = o.value(QLatin1String("overlap")).toString();
+    t.overlap = overlap == QLatin1String("on")  ? TransitionOverlap::On
+        : overlap == QLatin1String("off")       ? TransitionOverlap::Off
+        : overlap == QLatin1String("none")      ? TransitionOverlap::Plain
+                                                : TransitionOverlap::Unset;
     t.params = paramSetFromJson(o.value(QLatin1String("params")).toObject());
     if (o.contains(QLatin1String("composition")))
         t.composition = compositionFromJson(o.value(QLatin1String("composition")).toObject());

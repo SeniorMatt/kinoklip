@@ -199,6 +199,13 @@ void EffectRegistry::registerVideoEffects9()
         offset.animatable = false;
         offset.unit = QStringLiteral("s");
         params << speed << offset;
+        ParamDescriptor alpha = choice(k::ShadertoyAlpha, tr("Alpha"),
+            {QStringLiteral("auto"), QStringLiteral("opaque"), QStringLiteral("shader")},
+            {tr("Automatic"), tr("Opaque"), tr("From the shader")}, QStringLiteral("auto"));
+        alpha.tooltip = tr("Opaque shows the colours as shadertoy.com does. From the shader makes "
+                           "the picture transparent where the shader says so. Automatic takes the "
+                           "shader's alpha when the Image reads the clip, else it is opaque");
+        params << alpha;
         for (int i = 1; i <= 3; ++i) {
             ParamDescriptor pic = file(k::shadertoyChannel(i), tr("iChannel%1 Picture").arg(i),
                 tr("Pictures (*.png *.jpg *.jpeg *.bmp *.tif *.tiff *.webp *.exr);;All files (*)"));

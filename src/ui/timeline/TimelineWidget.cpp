@@ -1061,6 +1061,13 @@ void TimelineWidget::transitionMenu(QMenu& menu, const TransitionRef& ref)
     });
     duration->setEnabled(editable);
     if (editops::cutNeighbour(data, ref.clipId, ref.head)) {
+        QAction* overlap = menu.addAction(tr("Overlap Clips"), this, [this, ref](bool on) {
+            m_controller->setTransitionOverlap(ref.clipId, ref.head, on);
+        });
+        overlap->setObjectName(QStringLiteral("TransitionOverlapClips"));
+        overlap->setCheckable(true);
+        overlap->setChecked(editops::transitionOverlapped(*slot));
+        overlap->setEnabled(editable);
         QMenu* sub = menu.addMenu(tr("Transition Alignment"));
         sub->setEnabled(editable);
         const std::pair<TransitionAlignment, QString> choices[] = {

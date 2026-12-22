@@ -4744,3 +4744,25 @@ Fusion's Camera Tracker, from its public documentation; the solver is our own (d
 | 354.3 | Background that any frame of the clip shows is taken from there and carried along with the camera's motion (shift, rotation, zoom); only what no frame shows is painted by LaMa, once, and then carried the same way. | Done (tests/removal/test_objectremoval) |
 | 354.4 | LaMa (93 MB, Apache-2.0, the OpenCV model zoo's ONNX file at a fixed revision) is downloaded only after consent and checked by size and SHA-256. | Done |
 | 354.5 | The fill is made at up to 1280 px from the clip's source frames and kept as pictures in the cache folder (`ObjectRemoval/<id>/<ms>.png`); playback and export show them. | Done (test_effects5 objectRemovalShowsTheMadeAiFill) |
+
+## 356. Overlap Clips on one transition (#45)
+
+| # | Behaviour | Status |
+| --- | --- | --- |
+| 356.1 | A transition at a cut has an Overlap Clips switch in its Inspector group and in its menu. On: the second clip and everything after it move left by the length at once, linked clips and sync-locked tracks follow, one undo step. Off: they move back. A fade has no switch. | Done (test_transitiontrim overlapSwitchActsOnOneTransition) |
+| 356.2 | An overlapped transition moves the clips with every change of its length or alignment, however it is made (edge drag, Inspector, menu, keyboard, transition.set), whatever the preference says. The preference Overlap transitions (off by default) overlaps new transitions; one made before it was switched on gets its whole length as overlap on the next change. A transition switched off by hand stays off. | Done (test_transitiontrim transitionFromBeforeThePreferenceCatchesUp) |
+
+## 357. Shadertoy follows the site (#46)
+
+| # | Behaviour | Status |
+| --- | --- | --- |
+| 357.1 | mainImage compiles whatever it calls its types and however the shader renames short words; variables declared without a value start at zero; dFdy and gl_FragCoord count upwards; an iMouse left at its defaults reads zero; buffers start at zero. | Done (test_shadertoy) |
+| 357.2 | Alpha (Automatic, Opaque, From the shader): Automatic shows the shader's alpha only when the Image reads the clip, else the picture is opaque as on the site. | Done (test_shadertoy theSiteShowsTheImageOpaque) |
+| 357.3 | Only the buffers the Image reads, directly or through other buffers, are run. A shader pasted over the whole Image empties Common and Buffer tabs not typed in since the last such paste, and resets the Image's channels. | Done (test_shadertoy, test_effectsui) |
+
+## 358. Timeline toggles in every style and scheme (#85)
+
+| # | Behaviour | Status |
+| --- | --- | --- |
+| 358.1 | Checked buttons of the timeline tool bar (edit tool, snapping, linked selection) show their glyph on a filled plate that stands out from the bar by at least 3:1. The dark Resolve look with the Kinoklip style keeps Resolve's white-against-grey glyphs. | Done (test_toggleclarity) |
+| 358.2 | An off glyph of a track header is half way, by contrast, between the header and the text, so it differs from both in light and dark schemes. | Done (test_toggleclarity) |

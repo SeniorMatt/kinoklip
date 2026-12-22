@@ -126,7 +126,8 @@ bool VimController::transitionCommand(const QString& name, int count, bool hasCo
     if (name == QLatin1String("transition_longer") || name == QLatin1String("transition_shorter")) {
         const int64_t to = tr0->duration + (name == QLatin1String("transition_longer") ? n : -n);
         project.beginEdit(tr("Change Transition Length"));
-        editops::setTransitionDuration(project.timeline()->mutableData(), t->clipId, t->head, to);
+        editops::setTransitionDurationOverlap(
+            project.timeline()->mutableData(), t->clipId, t->head, to, true);
         project.endEdit();
         return true;
     }

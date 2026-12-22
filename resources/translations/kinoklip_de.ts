@@ -11255,6 +11255,22 @@ Danke fürs Zuschauen</translation>
         <source>AI Fill</source>
         <translation>KI-Füllung</translation>
     </message>
+    <message>
+        <source>Alpha</source>
+        <translation>Alpha</translation>
+    </message>
+    <message>
+        <source>Opaque</source>
+        <translation>Deckend</translation>
+    </message>
+    <message>
+        <source>From the shader</source>
+        <translation>Vom Shader</translation>
+    </message>
+    <message>
+        <source>Opaque shows the colours as shadertoy.com does. From the shader makes the picture transparent where the shader says so. Automatic takes the shader&apos;s alpha when the Image reads the clip, else it is opaque</source>
+        <translation>Deckend zeigt die Farben wie shadertoy.com. Vom Shader macht das Bild dort durchsichtig, wo der Shader es vorgibt. Automatisch nimmt das Alpha des Shaders, wenn Image den Clip liest, sonst deckend</translation>
+    </message>
 </context>
 <context>
     <name>kk::ChangeSpeedDialog</name>
@@ -23008,6 +23024,18 @@ Einen aus der Effekte-Bibliothek auf den Clip ziehen oder hier einen hinzufügen
         <source>Fill the removed object on every frame of the clip. Generate again after changing the region, the mask or the trim.</source>
         <translation>Füllt das entfernte Objekt in jedem Bild des Clips. Nach Änderungen an Bereich, Maske oder Trimmung neu erzeugen.</translation>
     </message>
+    <message>
+        <source>Overlap Clips</source>
+        <translation>Clips überlappen</translation>
+    </message>
+    <message>
+        <source>Overlap clips</source>
+        <translation>Clips überlappen</translation>
+    </message>
+    <message>
+        <source>On: the second clip and every later clip move left by the transition&apos;s length and follow when you change it. Off: no clip moves.</source>
+        <translation>Ein: Der zweite Clip und alle späteren rücken um die Länge der Blende nach links und folgen, wenn Sie sie ändern. Aus: Kein Clip bewegt sich.</translation>
+    </message>
 </context>
 <context>
     <name>kk::InterfaceBar</name>
@@ -32143,6 +32171,10 @@ Dateien mit %1 importieren oder hier ablegen.</translation>
         <source>Presets for %1: save the value and keys, or apply a saved one</source>
         <translation>Presets für %1: Wert und Keyframes speichern oder ein gespeichertes anwenden</translation>
     </message>
+    <message>
+        <source>Paste a tab&apos;s code into the tab of the same name, or a whole Shadertoy JSON export into Image to fill every tab. A new shader pasted over the whole Image empties the tabs left from the old one.</source>
+        <translation>Fügen Sie den Code eines Tabs in den gleichnamigen Tab ein oder einen ganzen Shadertoy-JSON-Export in Image, um alle Tabs zu füllen. Ein neuer Shader, der über das ganze Image eingefügt wird, leert die übrigen Tabs des alten.</translation>
+    </message>
 </context>
 <context>
     <name>kk::PlaybackPage</name>
@@ -39178,6 +39210,10 @@ Kinoklip neu starten, um sie anzuwenden.</translation>
         <source>Delete All Markers</source>
         <translation>Alle Marker löschen</translation>
     </message>
+    <message>
+        <source>Overlap Clips</source>
+        <translation>Clips überlappen</translation>
+    </message>
 </context>
 <context>
     <name>kk::TimelineDialogs</name>
@@ -40189,6 +40225,10 @@ Kinoklip neu starten, um sie anzuwenden.</translation>
     <message>
         <source>Ripple Delete Silence…</source>
         <translation>Stille per Ripple löschen…</translation>
+    </message>
+    <message>
+        <source>Overlap Clips</source>
+        <translation>Clips überlappen</translation>
     </message>
 </context>
 <context>

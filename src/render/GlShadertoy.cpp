@@ -172,10 +172,14 @@ private:
         for (int pass = 0; pass < 5 && c->ok; ++pass) {
             if (!c->plan.used[pass])
                 continue;
-            const QByteArray source
-                = shadertoy::composePass(c->plan.common, c->plan.code[pass], pass == 4).toUtf8();
-            if (!c->program[pass].build(gl, pass == 4 ? "shadertoy" : "shadertoy buffer",
-                    source.constData(), &why)) {
+            const auto build = [&](bool zeroed) {
+                const QByteArray source
+                    = shadertoy::composePass(c->plan.common, c->plan.code[pass], pass == 4, zeroed).toUtf8();
+                return c->program[pass].build(gl, pass == 4 ? "shadertoy" : "shadertoy buffer",
+                    source.constData(), &why);
+            };
+            // Should the added zero values ever be in the way, the text as it is.
+            if (!build(true) && !build(false)) {
                 c->ok = false;
                 break;
             }
@@ -277,6 +281,7 @@ private:
         GlFunctions* gl = kit.gl();
         const GlProgram& program = c.program[pass];
         kit.bindTarget(target);
+        kit.clearTransparent(); // a shader that discards must not show another shader's leftovers
         kit.setBlendOver(false);
         gl->glUseProgram(program.id);
         kit.setFullscreen(program);
@@ -294,13 +299,28 @@ private:
         const float mx = float(p.value(k::ShadertoyMouseX, frame, 50.0) / 100.0 * width);
         const float my = float(p.value(k::ShadertoyMouseY, frame, 50.0) / 100.0 * height);
         const bool down = fxmath::boolParam(p, k::ShadertoyMouseDown, false);
+        // The pointer as it comes (centre, not pressed) is Shadertoy's "never clicked": all zero.
+        const bool untouched = !down && p.value(k::ShadertoyMouseX, frame, 50.0) == 50.0
+            && p.value(k::ShadertoyMouseY, frame, 50.0) == 50.0;
         gl->glUniform3f(at("iResolution"), width, height, 1.f);
         gl->glUniform1f(at("iTime"), float(seconds));
         gl->glUniform1f(at("iTimeDelta"), float(1.0 / std::max(1.0, in.fps)));
         // With buffers iFrame counts from the last reset of the buffers (0 on the first frame).
         gl->glUniform1i(at("iFrame"), int(anyBuffer ? frame - c.startFrame : frame));
         // Shadertoy: xy the pointer, zw the click position (negative while not pressed).
-        gl->glUniform4f(at("iMouse"), mx, my, down ? mx : -mx, down ? my : -my);
+        gl->glUniform4f(at("iMouse"), untouched ? 0.f : mx, untouched ? 0.f : my,
+            untouched ? 0.f : down ? mx : -mx, untouched ? 0.f : down ? my : -my);
+        // Alpha: "auto" takes the shader's only when the Image works on the clip.
+        const QString alphaMode = p.staticValue(k::ShadertoyAlpha).toString();
+        bool readsClip = false;
+        for (int ch = 0; ch < 4; ++ch) {
+            const QString name = QStringLiteral("iChannel%1").arg(ch);
+            readsClip = readsClip
+                || (c.plan.source[4][ch] == shadertoy::Source::Clip
+                    && (c.plan.code[4].contains(name) || c.plan.common.contains(name)));
+        }
+        const bool opaque = alphaMode == QLatin1String("opaque") || (alphaMode != QLatin1String("shader") && !readsClip);
+        gl->glUniform1i(at("kkOpaque"), opaque ? 1 : 0);
         const QDate date = QDate::currentDate();
         gl->glUniform4f(at("iDate"), float(date.year()), float(date.month() - 1),
             float(date.day()), float(QTime(0, 0).secsTo(QTime::currentTime())));

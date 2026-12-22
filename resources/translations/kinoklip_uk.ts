@@ -11263,6 +11263,22 @@ Thank you for watching</source>
         <source>AI Fill</source>
         <translation>Заповнення ШІ</translation>
     </message>
+    <message>
+        <source>Alpha</source>
+        <translation>Альфа</translation>
+    </message>
+    <message>
+        <source>Opaque</source>
+        <translation>Непрозоро</translation>
+    </message>
+    <message>
+        <source>From the shader</source>
+        <translation>Із шейдера</translation>
+    </message>
+    <message>
+        <source>Opaque shows the colours as shadertoy.com does. From the shader makes the picture transparent where the shader says so. Automatic takes the shader&apos;s alpha when the Image reads the clip, else it is opaque</source>
+        <translation>«Непрозоро» показує кольори як shadertoy.com. «Із шейдера» робить картинку прозорою там, де так задає шейдер. «Автоматично» бере альфу шейдера, коли Image читає кліп, інакше непрозоро</translation>
+    </message>
 </context>
 <context>
     <name>kk::ChangeSpeedDialog</name>
@@ -23022,6 +23038,18 @@ Drag one from the Effects library onto the clip, or add one here.</source>
         <source>Fill the removed object on every frame of the clip. Generate again after changing the region, the mask or the trim.</source>
         <translation>Заповнює видалений об’єкт у всіх кадрах кліпу. Створіть знову після зміни області, маски чи обрізання.</translation>
     </message>
+    <message>
+        <source>Overlap Clips</source>
+        <translation>Накласти кліпи</translation>
+    </message>
+    <message>
+        <source>Overlap clips</source>
+        <translation>Накласти кліпи</translation>
+    </message>
+    <message>
+        <source>On: the second clip and every later clip move left by the transition&apos;s length and follow when you change it. Off: no clip moves.</source>
+        <translation>Увімк.: другий кліп і всі наступні зсуваються ліворуч на довжину переходу та слідують за нею, коли її змінюють. Вимк.: кліпи не рухаються.</translation>
+    </message>
 </context>
 <context>
     <name>kk::InterfaceBar</name>
@@ -32166,6 +32194,10 @@ Import files with %1 or drop them here.</source>
         <source>Presets for %1: save the value and keys, or apply a saved one</source>
         <translation>Пресети для «%1»: зберегти значення й ключі або застосувати збережений</translation>
     </message>
+    <message>
+        <source>Paste a tab&apos;s code into the tab of the same name, or a whole Shadertoy JSON export into Image to fill every tab. A new shader pasted over the whole Image empties the tabs left from the old one.</source>
+        <translation>Вставте код вкладки у вкладку з тією ж назвою або весь JSON-експорт Shadertoy в Image, щоб заповнити всі вкладки. Новий шейдер, вставлений поверх усього Image, очищає вкладки, що лишилися від старого.</translation>
+    </message>
 </context>
 <context>
     <name>kk::PlaybackPage</name>
@@ -39204,6 +39236,10 @@ Restart Kinoklip to apply them.</source>
         <source>Delete All Markers</source>
         <translation>Видалити всі маркери</translation>
     </message>
+    <message>
+        <source>Overlap Clips</source>
+        <translation>Накласти кліпи</translation>
+    </message>
 </context>
 <context>
     <name>kk::TimelineDialogs</name>
@@ -40215,6 +40251,10 @@ Restart Kinoklip to apply them.</source>
     <message>
         <source>Ripple Delete Silence…</source>
         <translation>Видалити тишу зі зсувом…</translation>
+    </message>
+    <message>
+        <source>Overlap Clips</source>
+        <translation>Накласти кліпи</translation>
     </message>
 </context>
 <context>

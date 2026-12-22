@@ -141,10 +141,9 @@ CommandResult runSet(CommandContext& ctx, const CommandArgs& args)
                 // Clamped to what fits (clip lengths, handles); the result says what was used.
                 // With Overlap transitions on the overlap follows the length, as in the editor (#45).
                 const int64_t before = slot.transition->duration;
-                applied = EditBehaviour::overlapTransitions()
-                    ? ops::setTransitionDurationOverlap(data, slot.clip, slot.head, *duration, true)
-                    : ops::setTransitionDuration(data, slot.clip, slot.head, *duration);
-                any |= applied > 0 && (applied != before || !EditBehaviour::overlapTransitions());
+                const bool ripples = ops::transitionRipples(*slot.transition);
+                applied = ops::setTransitionDurationOverlap(data, slot.clip, slot.head, *duration, true);
+                any |= applied > 0 && (applied != before || !ripples);
             }
             if (!settings.isEmpty()) {
                 ClipData* clip = ops::clipById(data, slot.clip);

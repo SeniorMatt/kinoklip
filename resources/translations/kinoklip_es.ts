@@ -11255,6 +11255,22 @@ Gracias por ver</translation>
         <source>AI Fill</source>
         <translation>Relleno con IA</translation>
     </message>
+    <message>
+        <source>Alpha</source>
+        <translation>Alfa</translation>
+    </message>
+    <message>
+        <source>Opaque</source>
+        <translation>Opaco</translation>
+    </message>
+    <message>
+        <source>From the shader</source>
+        <translation>Del sombreador</translation>
+    </message>
+    <message>
+        <source>Opaque shows the colours as shadertoy.com does. From the shader makes the picture transparent where the shader says so. Automatic takes the shader&apos;s alpha when the Image reads the clip, else it is opaque</source>
+        <translation>Opaco muestra los colores como shadertoy.com. Del sombreador hace la imagen transparente donde el sombreador lo indica. Automático usa el alfa del sombreador cuando Image lee el clip; si no, es opaco</translation>
+    </message>
 </context>
 <context>
     <name>kk::ChangeSpeedDialog</name>
@@ -23008,6 +23024,18 @@ Arrastrar una desde la biblioteca de efectos al clip, o añadir una aquí.</tran
         <source>Fill the removed object on every frame of the clip. Generate again after changing the region, the mask or the trim.</source>
         <translation>Rellena el objeto eliminado en todos los fotogramas del clip. Vuelve a generarlo si cambias la región, la máscara o el recorte.</translation>
     </message>
+    <message>
+        <source>Overlap Clips</source>
+        <translation>Superponer clips</translation>
+    </message>
+    <message>
+        <source>Overlap clips</source>
+        <translation>Superponer clips</translation>
+    </message>
+    <message>
+        <source>On: the second clip and every later clip move left by the transition&apos;s length and follow when you change it. Off: no clip moves.</source>
+        <translation>Activado: el segundo clip y todos los posteriores se desplazan a la izquierda la duración de la transición y la siguen al cambiarla. Desactivado: no se mueve ningún clip.</translation>
+    </message>
 </context>
 <context>
     <name>kk::InterfaceBar</name>
@@ -32143,6 +32171,10 @@ Importar archivos con %1 o soltarlos aquí.</translation>
         <source>Presets for %1: save the value and keys, or apply a saved one</source>
         <translation>Preajustes de %1: guarda el valor y los fotogramas clave o aplica uno guardado</translation>
     </message>
+    <message>
+        <source>Paste a tab&apos;s code into the tab of the same name, or a whole Shadertoy JSON export into Image to fill every tab. A new shader pasted over the whole Image empties the tabs left from the old one.</source>
+        <translation>Pegue el código de una pestaña en la pestaña del mismo nombre, o una exportación JSON completa de Shadertoy en Image para llenar todas las pestañas. Un sombreador nuevo pegado sobre todo Image vacía las pestañas que quedaban del anterior.</translation>
+    </message>
 </context>
 <context>
     <name>kk::PlaybackPage</name>
@@ -39178,6 +39210,10 @@ Reiniciar Kinoklip para aplicarlos.</translation>
         <source>Delete All Markers</source>
         <translation>Eliminar todos los marcadores</translation>
     </message>
+    <message>
+        <source>Overlap Clips</source>
+        <translation>Superponer clips</translation>
+    </message>
 </context>
 <context>
     <name>kk::TimelineDialogs</name>
@@ -40189,6 +40225,10 @@ Reiniciar Kinoklip para aplicarlos.</translation>
     <message>
         <source>Ripple Delete Silence…</source>
         <translation>Eliminar silencios con ondulación…</translation>
+    </message>
+    <message>
+        <source>Overlap Clips</source>
+        <translation>Superponer clips</translation>
     </message>
 </context>
 <context>

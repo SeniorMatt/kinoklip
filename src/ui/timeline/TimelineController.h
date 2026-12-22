@@ -616,6 +616,8 @@ public slots:
     bool setTransitionAlignment(quint64 clipId, bool head, TransitionAlignment alignment);
     /// Sets the length of that transition (clamped to the clips); one undo step.
     bool setTransitionDuration(quint64 clipId, bool head, int64_t frames);
+    /// Overlap Clips of one transition (#45): switching it moves the clips that follow at once.
+    bool setTransitionOverlap(quint64 clipId, bool head, bool on);
     /// Removes the transition @p ref (not on a locked track); one undo step. Delete and
     /// Backspace call it when a transition is selected (spec 13.10).
     bool deleteTransition(const TransitionRef& ref);

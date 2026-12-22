@@ -67,6 +67,7 @@ inline QString shadertoyChannel(int i) ///< 1 to 3
     return QStringLiteral("shadertoyChannel%1").arg(i);
 }
 /// Shadertoy tabs (spec 254): Common code and Buffer A to D (pass 0 to 3).
+inline const QString ShadertoyAlpha = QStringLiteral("shadertoyAlpha");
 inline const QString ShadertoyCommon = QStringLiteral("shadertoyCommon");
 inline QString shadertoyBuffer(int pass) ///< 0 to 3 = Buffer A to D
 {

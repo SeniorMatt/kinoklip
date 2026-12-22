@@ -250,10 +250,15 @@ bool TimelineController::setTransitionDuration(quint64 clipId, bool head, int64_
         const auto& slot = clip ? (head ? clip->transitionIn : clip->transitionOut)
                                 : std::optional<TransitionData> {};
         const int64_t before = slot ? slot->duration : 0;
-        if (EditBehaviour::overlapTransitions())
-            return ops::setTransitionDurationOverlap(data, clipId, head, frames, m_linked)
-                != before && before > 0;
-        return ops::setTransitionDuration(data, clipId, head, frames) != before && before > 0;
+        return before > 0
+            && ops::setTransitionDurationOverlap(data, clipId, head, frames, m_linked) != before;
+    });
+}
+
+bool TimelineController::setTransitionOverlap(quint64 clipId, bool head, bool on)
+{
+    return runEdit(project(), tr("Overlap Clips"), [&](TimelineData& data) {
+        return ops::setTransitionOverlap(data, clipId, head, on, m_linked);
     });
 }
 

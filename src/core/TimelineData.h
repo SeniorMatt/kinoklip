@@ -39,6 +39,15 @@ enum class TransitionAlignment {
 /// TransitionData::type of a transition built on the Compositing page (spec 128).
 inline const QString kCompositionTransition = QStringLiteral("fusion_composition");
 
+/// Whether a transition's frames are an overlap of the two clips (vidmix style, #45): the
+/// length then moves the clips that follow.
+enum class TransitionOverlap {
+    Unset, ///< saved by an earlier version: follows the Overlap transitions preference
+    Plain, ///< not overlapped (new transitions); the preference overlaps it on the next change
+    On,    ///< overlapped: every change of the length ripples
+    Off,   ///< switched off for this transition: nothing moves, whatever the preference says
+};
+
 /// A transition attached to the head (transitionIn) or tail (transitionOut) of a clip.
 /// Semantics are described in PLAN §5.4 (placed on the cut by `alignment` if there is an
 /// adjacent neighbour, otherwise a fade from/to transparent).
@@ -47,6 +56,7 @@ struct TransitionData
     QString type = QStringLiteral("cross_dissolve"); ///< EffectRegistry id (category Transition)
     int64_t duration = 25; ///< length in timeline frames
     TransitionAlignment alignment = TransitionAlignment::Centre;
+    TransitionOverlap overlap = TransitionOverlap::Plain;
     ParamSet params;
     /// Type "fusion_composition" (spec 128): the node graph built on the Compositing page, with
     /// MediaIn1 (outgoing clip) and MediaIn2 (incoming clip) nodes; comp frame 0 = the first frame

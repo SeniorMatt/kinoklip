@@ -1449,7 +1449,10 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
             }
             if (section == QLatin1String("after"))
                 for (int i = 1; i < ids.size(); ++i)
+                {
+                    editops::setTransitionOverlap(d, ids[i], true, true, true);
                     editops::setTransitionDurationOverlap(d, ids[i], true, 24, true);
+                }
         } else if (section == QLatin1String("after")) {
             for (int i = 1; i < ids.size(); ++i) {
                 TransitionData t = EffectRegistry::instance().createTransition(
