@@ -425,7 +425,7 @@ void TimelineWidget::showDropPreview(const DropPlan& plan)
         m_overlay.dropTransitionTo = plan.previewTo;
         break;
     }
-    viewport()->update();
+    repaintAll();
 }
 
 void TimelineWidget::clearDropPreview()

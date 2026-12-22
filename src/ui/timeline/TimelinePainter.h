@@ -10,12 +10,16 @@
 #include "ui/timeline/TimelineMedia.h"
 
 #include <QColor>
+#include <QElapsedTimer>
 #include <QFont>
 #include <QFontMetrics>
 #include <QHash>
+#include <QImage>
 #include <QLineF>
 #include <QPixmap>
 #include <QRect>
+#include <QRegion>
+#include <QStaticText>
 #include <QSet>
 #include <QString>
 
@@ -106,6 +110,11 @@ using SilenceHighlight = QHash<quint64, std::vector<std::pair<int64_t, int64_t>>
 
 struct TimelinePaintInput
 {
+    /// Only this part of the view is painted (empty = all of it); what is outside is skipped,
+    /// not just clipped.
+    QRegion dirty;
+    /// Off when the caller paints the playhead itself over a kept picture.
+    bool playheadLine = true;
     const TimelineData* data = nullptr;
     const TimelineLayout* layout = nullptr;
     const QSet<quint64>* selected = nullptr;
@@ -164,6 +173,23 @@ struct TimelinePaintInput
     const SilenceHighlight* silence = nullptr;
 };
 
+/// Where a paint's time goes, for test_timelinespeed. Nothing is timed without one.
+struct TimelinePaintStats
+{
+    enum Part { Background, Body, Thumbnails, Waveform, Text, Badges, Headers, Ruler, Overlays, Count };
+    qint64 ns[Count] = {};
+    int paints = 0;
+    QElapsedTimer timer;
+    Part part = Background;
+    /// Charges the time since the last call to the part it named.
+    void enter(Part next)
+    {
+        ns[part] += timer.nsecsElapsed();
+        timer.start();
+        part = next;
+    }
+};
+
 /// Draws the timeline. Keeps per-widget caches (elided clip names, icon pixmaps, waveform and
 /// line buffers) so that steady-state painting does not allocate beyond QPainter itself.
 ///
@@ -192,8 +218,14 @@ public:
     /// Updates fonts and colours (call on palette/font change).
     void setStyle(const QPalette& palette, const QFont& font);
 
+    void setStats(TimelinePaintStats* stats) { m_stats = stats; }
+
     /// Paints the whole view.
     void paint(QPainter& p, const TimelinePaintInput& in);
+    /// Only the playhead (over a picture painted with playheadLine off).
+    void paintPlayhead(QPainter& p, const TimelinePaintInput& in);
+    /// Drops the per-clip caches (another project).
+    void clearCaches() { m_names.clear(); }
 
     /// Body colour of a clip (label colour, or a colour by clip kind and track type).
     [[nodiscard]] static QColor clipColor(const ClipData& clip, TrackType type);
@@ -242,7 +274,6 @@ private:
     void paintHeaders(QPainter& p, const TimelinePaintInput& in);
     void paintRuler(QPainter& p, const TimelinePaintInput& in);
     void paintOverlays(QPainter& p, const TimelinePaintInput& in);
-    void paintPlayhead(QPainter& p, const TimelinePaintInput& in);
     void paintVim(QPainter& p, const TimelinePaintInput& in);
     /// Name band text of @p clip: its name, or for a multicam segment the active angle
     /// (number, name) and the name (cached per clip).
@@ -255,13 +286,33 @@ private:
     /// text is shaped once when it changes, not once per clip per paint (spec 195).
     [[nodiscard]] int elidedNameWidth(const ClipData& clip) const;
     [[nodiscard]] int sourceTimecodeWidth(const ClipData& clip) const;
-    /// The duration text (timecode of the clip's length) with its width, cached per clip.
-    [[nodiscard]] const QString& durationText(const ClipData& clip, Rational fps, int& width);
+    /// Whether anything in @p r has to be painted.
+    [[nodiscard]] bool wants(const QRectF& r) const
+    {
+        return m_dirty.intersects(r.toAlignedRect());
+    }
+    void clipTo(QPainter& p, const QRect& r) const;
+    /// Draws @p draw (inside @p bounds, under the full paint's @p clip) so that a partial
+    /// repaint gets the pixels of a full one: Qt steps through scaled pictures and slanted
+    /// lines from where the clip cuts them, so a dirty rectangle through one would move them.
+    /// @p lines: the view's edge must not cut them either, since a kept picture of them
+    /// scrolls into the view.
+    void drawUncut(QPainter& p, const QRectF& bounds, const QRectF& clip,
+        const std::function<void(QPainter&)>& draw, bool lines = false);
+    /// @p text with its baseline at @p pos, shaped once and kept in @p cache.
+    void drawCached(QPainter& p, QPointF pos, const QString& text, QStaticText& cache);
     [[nodiscard]] const QString& elidedName(const ClipData& clip, const QString& text, int width);
     [[nodiscard]] QString mediaPath(const TimelinePaintInput& in, const QString& mediaId) const;
 
+    void enter(TimelinePaintStats::Part part)
+    {
+        if (m_stats)
+            m_stats->enter(part);
+    }
+
     ThumbnailProvider m_thumbnails;
     WaveformProvider m_waveforms;
+    TimelinePaintStats* m_stats = nullptr;
 
     // Style
     QFont m_font;
@@ -282,10 +333,12 @@ private:
         int width = -1;
         QString elided;
         int elidedW = 0; ///< advance of `elided` in m_smallFont (shaped once, with the text)
-        /// Duration text drawn at the right end of a wide clip, its advance and what made it.
+        QStaticText elidedShaped;
+        /// Duration text drawn after the name, its advance and what made it.
         int64_t durFrames = -1;
-        Rational durFps;
+        int durFps = 0;
         QString dur;
+        QStaticText durShaped;
         int durW = 0;
         /// Multicam clips: the label "<n> <angle name> - <clip name>" and what it was made
         /// from (angle, multicam timeline data), rebuilt when either changes.
@@ -302,6 +355,13 @@ private:
     std::vector<float> m_peaks;
     std::vector<float> m_rms;
     std::vector<QLineF> m_lines;
+    std::vector<int64_t> m_marks;
+    QRegion m_dirty;
+    std::vector<std::pair<int, int>> m_spans; ///< dirty stretches of the row being painted
+    std::vector<std::pair<size_t, size_t>> m_ranges; ///< clips painted in it
+    QImage m_tile; ///< scratch for drawUncut()
+    bool m_partial = false; ///< only a part of the view is painted
+    QSize m_viewSize;
 };
 
 } // namespace kk

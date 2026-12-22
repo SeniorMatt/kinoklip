@@ -135,7 +135,7 @@ bool TimelineWidget::pressLevels(QPointF pos, const TimelineHit& hit)
             m_ctx.selection->setKeyframes({*added});
         }
         m_drag = Drag {};
-        viewport()->update();
+        repaintAll();
         return true;
     }
     m_drag.levelFrame = h.localFrame;
@@ -211,7 +211,7 @@ bool TimelineWidget::resetFadeCurveAt(QPointF pos)
     const quint64 id = clip->id;
     timelineedit::runEdit(m_ctx.project, tr("Reset Fade Curve"),
         [&](TimelineData& d) { return levelops::setFadeCurve(d, id, dot == 1, 0.0); });
-    viewport()->update();
+    repaintAll();
     return true;
 }
 

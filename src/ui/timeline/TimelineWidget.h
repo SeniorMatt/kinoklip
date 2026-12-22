@@ -11,6 +11,7 @@
 #include "ui/timeline/TimelineLayout.h"
 #include "ui/timeline/TimelineMedia.h"
 #include "ui/timeline/TimelinePainter.h"
+#include "ui/timeline/TimelineScene.h"
 
 #include <QAbstractScrollArea>
 #include <QLineEdit>
@@ -111,6 +112,8 @@ public:
     /// The automation lanes below audio tracks (AutomationLanes.h, spec 139).
     [[nodiscard]] AutomationLanes* automationLanes() const { return m_automationLanes; }
 
+    /// Times the parts of every paint into @p stats (test_timelinespeed).
+    void setPaintStats(TimelinePaintStats* stats) { m_painter.setStats(stats); }
     /// Replaces the thumbnail source (default: media::MediaCache). Null = placeholders.
     void setThumbnailProvider(ThumbnailProvider provider);
     /// Replaces the waveform source (default: media::MediaCache). Null = placeholders.
@@ -231,6 +234,7 @@ public slots:
 
 protected:
     void paintEvent(QPaintEvent* event) override;
+    void hideEvent(QHideEvent* event) override;
     void resizeEvent(QResizeEvent* event) override;
     void scrollContentsBy(int dx, int dy) override;
     void wheelEvent(QWheelEvent* event) override;
@@ -523,6 +527,9 @@ private:
     void syncAnimations();
     /// Animations turned on / off or their speed changed (uianim::Notifier).
     void onAnimationSettingsChanged();
+    /// Something other than the scroll position changed: paints the view anew. A plain
+    /// viewport()->update() is only for scrolling, which may reuse the kept picture.
+    void repaintAll();
     void updateScrollBars();
     void zoomBy(double factor, double anchorX);
     /// Wheel zoom by @p delta eighths of a degree around view x @p anchorX: gentle exact
@@ -536,6 +543,13 @@ private:
     /// Timeline and frame rate seen by the last onTimelineChanged() (zoom follows a rate change).
     quint64 m_seenFpsUid = 0;
     Rational m_seenFps;
+    /// The picture kept while scrolling, and whether the next paint is such a scroll.
+    TimelineScene m_scene;
+    bool m_scrolled = false;
+    std::optional<TransitionRef> m_seenTransition;
+    QVector<KeyframeRef> m_seenKeys;
+    /// Where the playhead was last painted (view x).
+    int m_playheadX = 0;
     TimelinePainter m_painter;
     /// Project timelines by uid for the painter (multicam angle names); set once.
     std::function<const TimelineData*(quint64)> m_timelineLookup;

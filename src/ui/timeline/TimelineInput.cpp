@@ -370,7 +370,7 @@ void TimelineWidget::mouseReleaseEvent(QMouseEvent* event)
             m_drag.snaps = scrubSnapCandidates();
             scrubTo(m_drag.pressPos);
             m_overlay.snapFrame.reset();
-            viewport()->update();
+            repaintAll();
         }
         // A click without drag on an already selected clip selects just that clip.
         if (m_drag.altOneSideOnRelease)
@@ -489,11 +489,11 @@ void TimelineWidget::leaveEvent(QEvent* event)
 {
     if (m_hoverClip) {
         m_hoverClip = 0;
-        viewport()->update();
+        repaintAll();
     }
     if (m_overlay.bladeFrame) {
         m_overlay.bladeFrame.reset();
-        viewport()->update();
+        repaintAll();
     }
     QAbstractScrollArea::leaveEvent(event);
 }
@@ -670,6 +670,7 @@ void TimelineWidget::startDrag(DragMode mode)
 
 void TimelineWidget::updateDrag(QPointF pos)
 {
+    const QRect bandBefore = m_overlay.rubberBand;
     m_drag.lastPos = pos;
     switch (m_drag.mode) {
     case DragMode::Scrub:
@@ -752,7 +753,12 @@ void TimelineWidget::updateDrag(QPointF pos)
         break;
     }
     refreshDragInfo();
-    viewport()->update();
+    // Box selection: the band itself; the clips it gains or loses repaint themselves.
+    if (m_drag.mode == DragMode::RubberBand && !bandBefore.isEmpty())
+        viewport()->update(QRegion(bandBefore.adjusted(-1, -1, 1, 1))
+            + m_overlay.rubberBand.adjusted(-1, -1, 1, 1));
+    else
+        repaintAll();
 }
 
 void TimelineWidget::finishDrag()
@@ -821,7 +827,7 @@ void TimelineWidget::finishDrag()
     if (mode == DragMode::Scrub && m_options.centredPlayhead)
         centreOnPlayhead(); // the view stayed put under the mouse while scrubbing
     syncAnimations();
-    viewport()->update();
+    repaintAll();
 }
 
 void TimelineWidget::cancelDrag()
@@ -841,7 +847,7 @@ void TimelineWidget::cancelDrag()
     m_overlay.rubberBand = QRect();
     syncAnimations();
     viewport()->unsetCursor();
-    viewport()->update();
+    repaintAll();
 }
 
 void TimelineWidget::autoScrollTick()
@@ -1366,12 +1372,12 @@ void TimelineWidget::updateHover(QPointF pos)
     const quint64 hover = hit.area == TimelineHit::Area::Clip ? hit.clipId : 0;
     if (hover != m_hoverClip) {
         m_hoverClip = hover; // fade handles follow the mouse
-        viewport()->update();
+        repaintAll();
     }
     if (blade != m_overlay.bladeFrame || bladeRow != m_overlay.bladeRow) {
         m_overlay.bladeFrame = blade;
         m_overlay.bladeRow = bladeRow;
-        viewport()->update();
+        repaintAll();
     }
 }
 

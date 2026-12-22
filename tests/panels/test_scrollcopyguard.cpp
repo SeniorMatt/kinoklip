@@ -58,19 +58,14 @@ private slots:
         }
     }
 
-    void scrolledAreasInvalidateTheirViewportInTheWindow()
+    void fractionalScalesDirtyTheCorners()
     {
-        QTreeWidget tree;
-        for (int i = 0; i < 100; ++i)
-            new QTreeWidgetItem(&tree, {QStringLiteral("Row %1").arg(i)});
-        tree.resize(200, 200);
-        scrollcopy::installFlushFilter(qApp);
-        tree.show();
-        QVERIFY(QTest::qWaitForWindowExposed(&tree));
-        QVERIFY(tree.property("kkScrollFlush").toBool());
-        const QRect rect = scrollcopy::ScrollFlushFilter::flushRect(&tree);
-        QVERIFY(rect.contains(QRect(tree.viewport()->mapTo(&tree, QPoint(0, 0)), tree.viewport()->size())));
-        QVERIFY(rect.width() > tree.viewport()->width());
+        using scrollcopy::FractionalFlushFilter;
+        QVERIFY(FractionalFlushFilter::extraDirt({800, 600}, 1.0).isEmpty());
+        QVERIFY(FractionalFlushFilter::extraDirt({800, 600}, 2.0).isEmpty());
+        QCOMPARE(FractionalFlushFilter::extraDirt({800, 600}, 0.75), QList<QRect> {QRect(0, 0, 1, 1)});
+        QCOMPARE(FractionalFlushFilter::extraDirt({800, 600}, 1.5),
+            (QList<QRect> {QRect(0, 0, 1, 1), QRect(799, 599, 1, 1)}));
     }
 
     void aScrolledTreeEqualsAFreshRepaint()

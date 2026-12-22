@@ -4591,3 +4591,10 @@ Fusion's Camera Tracker, from its public documentation; the solver is our own (d
 | 295.5 | The item keeps author, licence, source link and date, saved in the project. | done (online) |
 | 295.6 | File > Export > Copy Credits copies the attribution of everything from online used in the current timeline, nested timelines included, and lists licence warnings. | done (online) |
 | 295.7 | Pexels needs the user's own key (Preferences), never exported with the settings or logged. | done (online) |
+
+## 330. Stale rectangles at a fractional display scale (#101)
+
+| # | Behaviour | Status |
+| --- | --- | --- |
+| 330.1 | The report: at 75 % display scale (less often at others) scrolling the timeline or the Effects Library left rectangles of the old picture until a later full repaint. Cause: a window with an OpenGL child (the viewer) is shown through a texture, and Qt 6.8 uploads only the dirty rectangle without scaling it to device pixels when the ratio is 1 or less (`scaledRegion()` in `qbackingstoredefaultcompositor.cpp`). Fix: at a fractional ratio one extra pixel in the window's top left corner (and above 1 also in the bottom right) is marked dirty with every repaint, so the uploaded rectangle covers everything that changed. Whole ratios are unchanged. | test_scrollcopyguard, test_fractionalflush (X server) |
+| 330.2 | The timeline repaints only what changed (#68): a moving playhead its own strip, a horizontal scroll the newly visible edges over a kept picture, a selection the clips concerned. The result looks like a repaint of the whole view. Slanted lines (transition blocks, generator hatching) are drawn uncut, so at the view's edge they can differ by a pixel from earlier versions. | test_timelinerepaint, test_timelinespeed |

@@ -497,6 +497,43 @@ QVector<int64_t> allKeyFrames(const ClipData& clip)
     return frames;
 }
 
+void clipMarkFrames(const ClipData& clip, std::vector<int64_t>& out)
+{
+    // The sets of forEachValue() without the retime curve, but no paths are built.
+    out.clear();
+    auto add = [&out](const AnimatedValue& v) {
+        for (const Keyframe& k : v.keys)
+            out.push_back(k.frame);
+    };
+    auto visit = [&add](const ParamSet& set) {
+        for (const AnimatedValue& v : set.values)
+            add(v);
+    };
+    visit(clip.transform);
+    visit(clip.title);
+    for (const TitleLayer& layer : clip.titleLayers)
+        visit(layer.params);
+    visit(clip.audio);
+    for (const MaskData& mask : clip.masks) {
+        visit(mask.params);
+        add(mask.path.timing);
+    }
+    for (const EffectInstance& fx : clip.effects) {
+        visit(fx.params);
+        if (fx.mask) {
+            visit(fx.mask->params);
+            add(fx.mask->path.timing);
+        }
+    }
+    for (const GradeNode& node : clip.grade.nodes) {
+        visit(node.params);
+        for (const GradeWindow& w : node.windows)
+            visit(w.params);
+    }
+    std::sort(out.begin(), out.end());
+    out.erase(std::unique(out.begin(), out.end()), out.end());
+}
+
 QVector<int64_t> clipMarkFrames(const ClipData& clip)
 {
     const QString retime = kRetime + QLatin1Char('/');

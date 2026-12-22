@@ -9,6 +9,7 @@
 #include "core/SelectionModel.h"
 #include "core/Timeline.h"
 #include "core/CompOps.h"
+#include "core/EditOps.h"
 #include "core/TransitionPresets.h"
 #include "export/RenderCacheManager.h"
 #include "playback/PlaybackEngine.h"
@@ -29,6 +30,8 @@
 #include "ui/timeline/TimelineController.h"
 
 #include <QContextMenuEvent>
+#include <QHideEvent>
+#include <QPaintEvent>
 #include <QInputDialog>
 #include <QKeyEvent>
 #include <QLineEdit>
@@ -59,7 +62,7 @@ TimelineWidget::TimelineWidget(AppContext& ctx, TimelineController* controller, 
     : QAbstractScrollArea(parent)
     , m_ctx(ctx)
     , m_controller(controller)
-    , m_anim([this] { viewport()->update(); })
+    , m_anim([this] { repaintAll(); })
 {
     if (ctx.project)
         m_timelineLookup = ctx.project->timelineLookup();
@@ -100,7 +103,7 @@ TimelineWidget::TimelineWidget(AppContext& ctx, TimelineController* controller, 
     // only after kk::theme is done (a PaletteChange can arrive first).
     connect(SchemeColorsNotifier::instance(), &SchemeColorsNotifier::changed, this, [this] {
         m_painter.setStyle(palette(), font());
-        viewport()->update();
+        repaintAll();
     });
     // Compound clips / nested timelines: previews rendered from the nested timeline.
     m_nestedPreview = new NestedPreview(ctx.project, this);
@@ -118,6 +121,8 @@ TimelineWidget::TimelineWidget(AppContext& ctx, TimelineController* controller, 
     connect(ctx.selection, &SelectionModel::changed, this, &TimelineWidget::onSelectionChanged);
     connect(ctx.project, &Project::projectReset, this, [this] {
         m_anim.clear(); // a loaded project is not an edit
+        m_painter.clearCaches();
+        m_scene.release();
         onTimelineChanged();
         if (m_options.keepsViewState)
             restoreViewState(m_ctx.project->activeTimelineUid());
@@ -144,7 +149,7 @@ TimelineWidget::TimelineWidget(AppContext& ctx, TimelineController* controller, 
             centreOnPlayhead();
     });
     connect(m_controller, &TimelineController::retimeControlsChanged, viewport(),
-        [this] { viewport()->update(); });
+        [this] { repaintAll(); });
     connect(m_controller, &TimelineController::retimeCurveRequested, this,
         &TimelineWidget::showRetimeCurve);
     connect(m_controller, &TimelineController::revealPlayheadRequested, this, [this] {
@@ -155,7 +160,7 @@ TimelineWidget::TimelineWidget(AppContext& ctx, TimelineController* controller, 
     });
     connect(m_controller, &TimelineController::stateChanged, this, [this] {
         updateHover(viewport()->mapFromGlobal(QCursor::pos()));
-        viewport()->update();
+        repaintAll();
     });
 
     // Keyframe / curve editors below clips (additive layer: own widgets, own input).
@@ -207,7 +212,7 @@ void TimelineWidget::setAudioTracksHidden(bool hidden)
     m_layout.setAudioHidden(hidden);
     m_layout.rebuild(m_ctx.project->timeline()->data());
     updateScrollBars();
-    viewport()->update();
+    repaintAll();
     saveViewState();
 }
 
@@ -229,7 +234,7 @@ void TimelineWidget::restoreViewState(quint64 uid)
     m_layout.setScrollX(v.scrollX);
     m_layout.setScrollY(v.scrollY);
     updateScrollBars();
-    viewport()->update();
+    repaintAll();
 }
 
 TimelineWidget::~TimelineWidget()
@@ -242,18 +247,31 @@ TimelineWidget::~TimelineWidget()
 void TimelineWidget::setThumbnailProvider(ThumbnailProvider provider)
 {
     m_painter.setThumbnailProvider(m_nestedPreview->wrap(std::move(provider)));
-    viewport()->update();
+    repaintAll();
 }
 
 void TimelineWidget::setWaveformProvider(WaveformProvider provider)
 {
     m_painter.setWaveformProvider(m_nestedPreview->wrap(std::move(provider)));
+    repaintAll();
+}
+
+void TimelineWidget::repaintAll()
+{
+    // Also when a scroll follows before the next paint: that one must not use the old picture.
+    m_scene.invalidate();
     viewport()->update();
 }
 
 void TimelineWidget::refreshMedia()
 {
-    viewport()->update();
+    repaintAll();
+}
+
+void TimelineWidget::hideEvent(QHideEvent* event)
+{
+    m_scene.release();
+    QAbstractScrollArea::hideEvent(event);
 }
 
 // ---- Model notifications ----
@@ -307,14 +325,43 @@ void TimelineWidget::onTimelineChanged()
     if (anchor)
         m_layout.restoreScrollAnchor(*anchor);
     updateScrollBars();
-    viewport()->update();
+    repaintAll();
 }
 
 void TimelineWidget::onSelectionChanged()
 {
     const QVector<quint64>& ids = m_ctx.selection->clips();
-    m_selected = QSet<quint64>(ids.cbegin(), ids.cend());
-    viewport()->update();
+    const QSet<quint64> selected(ids.cbegin(), ids.cend());
+    const QSet<quint64> changed = (selected - m_selected) + (m_selected - selected);
+    m_selected = selected;
+    m_scene.invalidate();
+    // A few clips gaining or losing their outline: only they are painted again. Anything else
+    // the selection holds (keys, a transition) may have changed too: then all of it.
+    const auto transition = m_ctx.selection->transition();
+    const QVector<KeyframeRef>& keys = m_ctx.selection->keyframes();
+    const bool clipsOnly = !changed.isEmpty() && changed.size() <= 32 && transition == m_seenTransition
+        && keys == m_seenKeys
+        && viewport()->devicePixelRatioF() == std::floor(viewport()->devicePixelRatioF());
+    m_seenTransition = transition;
+    m_seenKeys = keys;
+    if (!clipsOnly) {
+        repaintAll();
+        return;
+    }
+    const TimelineData& data = m_ctx.project->timeline()->data();
+    for (const quint64 id : changed) {
+        const auto loc = editops::findClip(data, id);
+        const int row = loc ? m_layout.rowOf(loc->track) : -1;
+        if (row < 0) {
+            repaintAll();
+            return;
+        }
+        const ClipData& clip = data.track(loc->track)->clips[size_t(loc->clipIndex)];
+        const QRect tracks(m_layout.headerWidth(), rulerHeight(),
+            viewport()->width() - m_layout.headerWidth(), viewport()->height() - rulerHeight());
+        viewport()->update(
+            m_layout.clipRect(row, clip).toAlignedRect().adjusted(-4, -4, 4, 4) & tracks);
+    }
 }
 
 void TimelineWidget::syncAnimations()
@@ -330,7 +377,7 @@ void TimelineWidget::onAnimationSettingsChanged()
 {
     m_anim.clear();
     syncAnimations();
-    viewport()->update();
+    repaintAll();
 }
 
 void TimelineWidget::onPlayheadChanged(int64_t frame)
@@ -344,12 +391,27 @@ void TimelineWidget::onPlayheadChanged(int64_t frame)
             m_layout.pixelsPerFrame());
     }
     m_lastPlayhead = frame;
+    const double scrollBefore = m_layout.scrollX();
     // While the user scrubs, the view must not jump under the mouse.
     if (m_drag.mode != DragMode::Scrub && m_options.centredPlayhead)
         centreOnPlayhead();
     else if (m_drag.mode != DragMode::Scrub && m_followPlayhead)
         ensurePlayheadVisible();
-    viewport()->update();
+    // At fractional display scales a part painted alone can round differently: paint all.
+    const double ratio = viewport()->devicePixelRatioF();
+    if (m_layout.scrollX() != scrollBefore || m_drag.mode != DragMode::None
+        || ratio != std::floor(ratio)) {
+        viewport()->update();
+        return;
+    }
+    // Only the line moved: its old and new strip and the timecode in the corner.
+    const int reach = int(kPlayheadHeadHalfWidthPx) + 5;
+    const int x = int(std::round(m_layout.frameToX(double(frame))));
+    for (const int at : {m_playheadX, x}) {
+        viewport()->update(at - reach, 0, 2 * reach, rulerHeight()); // the head
+        viewport()->update(at - 2, rulerHeight(), 5, viewport()->height()); // the line
+    }
+    viewport()->update(0, 0, m_layout.headerWidth(), rulerHeight());
 }
 
 void TimelineWidget::setViewOptions(const TimelineViewOptions& options)
@@ -368,7 +430,7 @@ void TimelineWidget::setViewOptions(const TimelineViewOptions& options)
         centreOnPlayhead();
     }
     updateScrollBars();
-    viewport()->update();
+    repaintAll();
 }
 
 void TimelineWidget::centreOnPlayhead()
@@ -395,7 +457,7 @@ void TimelineWidget::ensurePlayheadVisible()
 
 // ---- Painting ----
 
-void TimelineWidget::paintEvent(QPaintEvent*)
+void TimelineWidget::paintEvent(QPaintEvent* event)
 {
     QPainter p(viewport());
     TimelinePaintInput in;
@@ -451,7 +513,26 @@ void TimelineWidget::paintEvent(QPaintEvent*)
         if (m_anim.tick())
             in.anim = &m_anim;
     }
-    m_painter.paint(p, in);
+    // A plain scroll goes through the kept picture; anything that moves with the mouse or in
+    // time is drawn directly.
+    const double ratio = viewport()->devicePixelRatioF();
+    const bool scrolled = m_scrolled && !in.anim && m_drag.mode == DragMode::None
+        && m_overlay.rubberBand.isEmpty() && m_overlay.ghosts.empty() && !m_overlay.snapFrame
+        && !m_overlay.bladeFrame && !m_overlay.dropClip && m_overlay.dropTransitionRow < 0
+        && ratio == std::floor(ratio);
+    m_scrolled = false;
+    if (scrolled) {
+        m_scene.paint(p, m_painter, in, m_layout.scrollX(), m_layout.scrollY(), ratio);
+    } else {
+        // A repaint of everything means something changed: the kept picture is out of date.
+        if (event->region().boundingRect() == viewport()->rect() && event->region().rectCount() == 1)
+            m_scene.invalidate();
+        else
+            in.dirty = event->region();
+        m_painter.paint(p, in);
+    }
+    const double head = in.anim ? in.anim->playheadFrame(in.playhead) : double(in.playhead);
+    m_playheadX = int(std::round(m_layout.frameToX(head)));
     m_keyframeLanes->paintClipButtons(p);
 }
 
@@ -460,7 +541,7 @@ void TimelineWidget::setClipThumbnails(ClipThumbnails mode)
     if (m_thumbMode == mode)
         return;
     m_thumbMode = mode;
-    viewport()->update();
+    repaintAll();
 }
 
 void TimelineWidget::setShowWaveforms(bool on)
@@ -468,7 +549,7 @@ void TimelineWidget::setShowWaveforms(bool on)
     if (m_showWaveforms == on)
         return;
     m_showWaveforms = on;
-    viewport()->update();
+    repaintAll();
 }
 
 void TimelineWidget::setShowSourceTimecode(bool on)
@@ -476,7 +557,7 @@ void TimelineWidget::setShowSourceTimecode(bool on)
     if (m_showSourceTimecode == on)
         return;
     m_showSourceTimecode = on;
-    viewport()->update();
+    repaintAll();
 }
 
 void TimelineWidget::setSilenceHighlight(const SilenceHighlight& highlight)
@@ -484,13 +565,14 @@ void TimelineWidget::setSilenceHighlight(const SilenceHighlight& highlight)
     if (m_silence == highlight)
         return;
     m_silence = highlight;
-    viewport()->update();
+    repaintAll();
 }
 
 void TimelineWidget::changeEvent(QEvent* event)
 {
     if (event->type() == QEvent::PaletteChange || event->type() == QEvent::FontChange)
         m_painter.setStyle(palette(), font());
+    m_scene.invalidate();
     QAbstractScrollArea::changeEvent(event);
 }
 
@@ -560,6 +642,7 @@ void TimelineWidget::scrollContentsBy(int, int)
         updateDrag(m_drag.lastPos);
     m_keyframeLanes->syncGeometry();
     m_automationLanes->syncGeometry();
+    m_scrolled = true;
     viewport()->update();
     emit viewChanged();
 }
@@ -688,7 +771,7 @@ void TimelineWidget::setTrackHeightScaleAt(double scale, double anchorY)
         }
     }
     updateScrollBars();
-    viewport()->update();
+    repaintAll();
 }
 
 // ---- Zoom ----
@@ -730,7 +813,7 @@ void TimelineWidget::wheelZoomAt(double delta, double anchorX)
     if (m_layout.scrollX() > maxX)
         m_layout.setScrollX(maxX);
     updateScrollBars();
-    viewport()->update();
+    repaintAll();
 }
 
 void TimelineWidget::setPixelsPerFrame(double pixelsPerFrame, double anchorX)
@@ -741,7 +824,7 @@ void TimelineWidget::setPixelsPerFrame(double pixelsPerFrame, double anchorX)
         return;
     }
     updateScrollBars();
-    viewport()->update();
+    repaintAll();
 }
 
 void TimelineWidget::zoomIn()
@@ -762,7 +845,7 @@ void TimelineWidget::zoomToFit()
         m_layout.fitPixelsPerFrame(duration > 0 ? duration : kEmptyTimelineFrames), m_layout.headerWidth());
     m_layout.setScrollX(0);
     updateScrollBars();
-    viewport()->update();
+    repaintAll();
 }
 
 namespace {
@@ -872,7 +955,7 @@ void TimelineWidget::toggleZoomToFit()
         if (m_options.centredPlayhead)
             centreOnPlayhead();
         updateScrollBars();
-        viewport()->update();
+        repaintAll();
         return;
     }
     const double ppf = m_layout.pixelsPerFrame();

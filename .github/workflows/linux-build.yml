@@ -274,6 +274,31 @@ jobs:
           QT_QPA_PLATFORM=offscreen ctest --test-dir "$KK_BUILD_DIR" -R '^(test_ofx|test_pluginrender)$' -V | grep -E "openfx-misc:|G.MIC-OFX|gl-transitions rendered|SKIP" || true
           QT_QPA_PLATFORM=offscreen ctest --test-dir "$KK_BUILD_DIR" $SEL -E "$SKIP" -j2 --output-on-failure
 
+      - name: Timeline speed numbers
+        if: ${{ !cancelled() && inputs.tests != 'none' }}
+        continue-on-error: true
+        env:
+          QT_QPA_PLATFORM: offscreen
+          KK_RESOLVE_LOOK: 1
+        run: |
+          cd "$KK_BUILD_DIR"
+          ./test_timelinespeed 2>&1 | grep -aE "SPEED|PIXELS|FAIL|Totals"
+
+      - name: Fractional display scales on an X server
+        if: ${{ !cancelled() && inputs.tests != 'none' }}
+        run: |
+          cd "$KK_BUILD_DIR"
+          status=0
+          for scale in 0.75 1.25 1.5 1.75; do
+            for fix in 0 1; do
+              echo "== scale $scale fix $fix"
+              KK_FLUSH_FIX=$fix QT_SCALE_FACTOR=$scale QT_QPA_PLATFORM=xcb \
+                xvfb-run -a -s '-screen 0 1600x1200x24' ./test_fractionalflush > flush.log 2>&1 || status=1
+              grep -aE "FLUSH|FAIL|SKIP|Totals|rror" flush.log | head -20
+            done
+          done
+          exit $status
+
       - name: Speech engine speed (baseline CPU variant against the chosen one)
         if: ${{ !cancelled() && inputs.tests != 'none' }}
         continue-on-error: true

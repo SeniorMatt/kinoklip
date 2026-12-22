@@ -80,6 +80,9 @@ struct AnimatedParam
 /// whether it offers the keyframe and curve toggles (spec 15.8, 49.3). The retime curve has its
 /// own speed bar and its Ctrl+Shift+R command; its edge keys would mark every ramped clip.
 [[nodiscard]] QVector<int64_t> clipMarkFrames(const ClipData& clip);
+/// The same frames into @p out (cleared first). Allocates nothing once @p out has room: for
+/// painting.
+void clipMarkFrames(const ClipData& clip, std::vector<int64_t>& out);
 /// @p candidates (editops::snapCandidates()) plus the timeline frames of the keys of @p clipIds,
 /// sorted and unique, for editops::snapToNearest(): keys are snap targets like clip markers
 /// (spec 11.9). Like the marks on a clip, this leaves out the retime curve; keys trimmed out of

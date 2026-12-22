@@ -6,12 +6,11 @@
 // QT_NO_FAST_SCROLL (read once, at the first scroll) makes a scroll repaint the area instead.
 #pragma once
 
-#include <QAbstractScrollArea>
 #include <QByteArray>
 #include <QEvent>
 #include <QObject>
-#include <QPointer>
-#include <QScrollBar>
+#include <QRect>
+#include <QSize>
 #include <QWidget>
 #include <QList>
 #include <QString>
@@ -48,52 +47,50 @@ inline bool apply(const QString& platform, const QList<double>& ratios)
     return on;
 }
 
-/// Issue 101 (75 % display scale): even without scroll copies the dirty rectangle Qt flushes
-/// for a scrolled viewport is rounded to device pixels, and at a ratio below 1 one device pixel
-/// is more than one logical pixel, so the edge rows/columns of the scrolled area could keep old
-/// pixels. Every scroll area also invalidates its viewport, widened by a margin, in the window.
-class ScrollFlushFilter : public QObject
+/// Issues 101 and 66 (75 % display scale): a window with an OpenGL child (the viewer) is shown
+/// through a texture, and Qt 6.8's compositor uploads only the changed part of it. It should
+/// scale that rectangle to device pixels, but its scaledRegion() (qbackingstoredefaultcompositor.cpp)
+/// returns the logical rectangle unscaled when the ratio is 1 or less, and rounds position and
+/// size apart above 1. Below 1 the upload then starts too far right and down, so the upper left of
+/// what changed keeps the old picture. The upload takes the bounding rectangle of the dirty
+/// region, so one extra dirty pixel in the window's top left corner makes that rectangle cover
+/// every device pixel that changed; above 1 a second one in the bottom right corner does (the
+/// whole window is then uploaded).
+class FractionalFlushFilter : public QObject
 {
 public:
     using QObject::QObject;
 
-    /// Rectangle of @p area's viewport in window coordinates, widened by @p margin logical px.
-    static QRect flushRect(const QAbstractScrollArea* area, int margin = 3)
+    /// The extra dirty pixels (logical, window coordinates) for a window of @p size at @p ratio.
+    static QList<QRect> extraDirt(const QSize& size, double ratio)
     {
-        QWidget* vp = area->viewport();
-        return QRect(vp->mapTo(vp->window(), QPoint(0, 0)), vp->size())
-            .adjusted(-margin, -margin, margin, margin);
-    }
-
-    static void hook(QAbstractScrollArea* area)
-    {
-        if (area->property("kkScrollFlush").toBool())
-            return;
-        area->setProperty("kkScrollFlush", true);
-        QPointer<QAbstractScrollArea> guard(area);
-        auto flush = [guard] {
-            if (guard && guard->isVisible())
-                guard->window()->update(flushRect(guard));
-        };
-        QObject::connect(area->verticalScrollBar(), &QScrollBar::valueChanged, area, flush);
-        QObject::connect(area->horizontalScrollBar(), &QScrollBar::valueChanged, area, flush);
+        if (std::abs(ratio - std::round(ratio)) <= 0.01)
+            return {};
+        QList<QRect> rects {QRect(0, 0, 1, 1)};
+        if (ratio > 1.0)
+            rects.append(QRect(size.width() - 1, size.height() - 1, 1, 1));
+        return rects;
     }
 
 protected:
     bool eventFilter(QObject* watched, QEvent* event) override
     {
-        if (event->type() == QEvent::Polish) {
-            if (auto* area = qobject_cast<QAbstractScrollArea*>(watched))
-                hook(area);
+        // Delivered to the window before it paints what is dirty, so the pixels join this paint.
+        if (event->type() == QEvent::UpdateRequest && watched->isWidgetType()) {
+            auto* window = static_cast<QWidget*>(watched);
+            if (window->isWindow()) {
+                for (const QRect& r : extraDirt(window->size(), window->devicePixelRatio()))
+                    window->update(r);
+            }
         }
         return false;
     }
 };
 
-/// Installs the filter application-wide when scroll copies are unsafe (see above).
+/// Installs the filter application-wide; it does nothing at whole display scales.
 inline void installFlushFilter(QObject* app)
 {
-    app->installEventFilter(new ScrollFlushFilter(app));
+    app->installEventFilter(new FractionalFlushFilter(app));
 }
 
 } // namespace kk::scrollcopy
