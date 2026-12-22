@@ -11,6 +11,7 @@
 #include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
+#include <QFontInfo>
 #include <QFontMetricsF>
 #include <QLabel>
 #include <QListWidget>
@@ -184,6 +185,15 @@ private slots:
         apply(*qApp);
         QCOMPARE(QApplication::font(), m_original);
         setChoice(Choice::Resolve);
+    }
+
+    void textIsAsLargeOnEveryScreen()
+    {
+        // In pixels, not points: a Mac counts 72 points to the inch, the others 96.
+        const int wanted[] = {12, 13, 11};
+        int i = 0;
+        for (const Role role : {Role::Body, Role::PanelTitle, Role::Small})
+            QCOMPARE(QFontInfo(font(role, Choice::Resolve, QFont())).pixelSize(), wanted[i++]);
     }
 
     void styleChangeLeavesNoClassFonts()

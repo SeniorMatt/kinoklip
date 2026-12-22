@@ -67,7 +67,7 @@ bool classFontsDiffer(const QFont& body)
 QFont resolveFont(double pt, QFont::Weight weight)
 {
     QFont f{QString::fromLatin1(kFamily)};
-    f.setPointSizeF(pt * pointScale());
+    f.setPointSizeF(pt);
     f.setWeight(weight);
     // Hinted Medium has the ink density of Resolve's text (within 3 %); Regular is 14 % lighter.
     return f;
@@ -148,6 +148,7 @@ QFont fontScaled(Role role, Choice which, const QFont& base, double scale)
         case Role::ViewerTimecode: pt = kPanelPt; break;
         case Role::Mono: return QFontDatabase::systemFont(QFontDatabase::FixedFont);
         }
+        pt *= pointScale();
         f = resolveFont(pt, w);
     }
     if (bold)
