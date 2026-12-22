@@ -110,10 +110,10 @@ PageBar::PageBar(QWidget* parent)
     brand->setContentsMargins(10, 0, 0, 0);
     brand->setSpacing(6);
     auto* logo = new QLabel(m_brand);
-    // The owner's pixel-art icon at its own 16 px size (the dev build has its own).
+    // The owner's pixel-art icon at its own 16 px size (the nightly build has its own).
     logo->setPixmap(QPixmap(QStringLiteral(":/icons/app/%1-16.png")
-            .arg(appinfo::devBuildCommit().isEmpty() ? QStringLiteral("kinoklip")
-                                                     : QStringLiteral("kinoklip-dev"))));
+            .arg(appinfo::nightlyBuildCommit().isEmpty() ? QStringLiteral("kinoklip")
+                                                     : QStringLiteral("kinoklip-nightly"))));
     auto* name = new QLabel(QApplication::applicationDisplayName(), m_brand);
     name->setObjectName(QStringLiteral("PageBarBrandName"));
     name->setFont(uifonts::font(uifonts::Role::SmallEmphasis, name->font()));

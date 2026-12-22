@@ -200,16 +200,16 @@ if [ -n "$IMAGE" ]; then
     upd="$("$IMAGE" --appimage-updateinformation 2>/dev/null || true)"
     echo "update information: ${upd:-none}"
     case "$(basename "$IMAGE")" in
-    KinoklipDev-*) # a dev build (scripts/dev_build.sh) updates only from the dev channel
+    KinoklipNightly-*) # a nightly build (scripts/nightly_build.sh) updates only from the nightly channel
         case "$upd" in
-        gh-releases-zsync\|*\|KinoklipDev-*) ;;
-        *) appdir_fail "a dev AppImage must update from the dev channel (KinoklipDev-*)" ;;
+        gh-releases-zsync\|*\|KinoklipNightly-*) ;;
+        *) appdir_fail "a nightly AppImage must update from the nightly channel (KinoklipNightly-*)" ;;
         esac
         [ -f "$IMAGE.zsync" ] || appdir_fail "no $(basename "$IMAGE").zsync next to the AppImage"
         ;;
     *)
         case "$upd" in
-        *KinoklipDev-*) appdir_fail "a release AppImage must not update from the dev channel" ;;
+        *KinoklipNightly-*) appdir_fail "a release AppImage must not update from the nightly channel" ;;
         gh-releases-zsync\|*) ;;
         *) appdir_fail "no gh-releases-zsync update information embedded" ;;
         esac
@@ -253,7 +253,7 @@ done
 if [ -f "$B/usr/lib/libwhisper.so.1" ] || ls "$B"/usr/lib/libwhisper.so* >/dev/null 2>&1; then
     ls "$B"/usr/lib/libggml.so* >/dev/null 2>&1 || { echo "MISSING: usr/lib/libggml.so"; errors=$((errors + 1)); }
     ls "$B"/usr/lib/libggml-base.so* >/dev/null 2>&1 || { echo "MISSING: usr/lib/libggml-base.so"; errors=$((errors + 1)); }
-    nvar=$(ls "$B"/usr/lib/kinoklip-ggml/libggml-cpu-*.so 2>/dev/null | wc -l)
+    nvar=$(find "$B/usr/lib" -path '*/kinoklip-ggml/libggml-cpu-*.so' | wc -l)
     if [ "$nvar" -eq 0 ]; then
         echo "MISSING: no CPU variants in usr/lib/kinoklip-ggml (speech would not start)"
         errors=$((errors + 1))

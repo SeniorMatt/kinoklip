@@ -29,7 +29,10 @@ done
 # The speech engine (whisper.cpp): its DLLs next to the exe, the CPU variants in bin/kinoklip-ggml, the
 # only folder the program loads them from (the fastest one the CPU supports is picked at run time).
 for dll in whisper ggml ggml-base; do
-    [ -f "$BUILD/$dll.dll" ] && cp "$BUILD/$dll.dll" "$DIR/bin/"
+    # MinGW: ggml drops the "lib" prefix, whisper keeps it
+    for f in "$BUILD/$dll.dll" "$BUILD/lib$dll.dll"; do
+        if [ -f "$f" ]; then cp "$f" "$DIR/bin/"; fi
+    done
 done
 if ls "$BUILD"/kinoklip-ggml/ggml-cpu-*.dll >/dev/null 2>&1; then
     mkdir -p "$DIR/bin/kinoklip-ggml"
@@ -91,9 +94,9 @@ for code in ru de uk es zh_CN; do
     if [ -f "$f" ]; then cp "$f" "$DIR/share/kinoklip/translations/"; else log "WARNING: no $f"; fi
 done
 cp "$ROOT/license.md" "$ROOT/attribution.md" "$DIR/" 2>/dev/null || true
-if [ -n "${KK_DEV_BUILD:-}" ]; then
+if [ -n "${KK_NIGHTLY_BUILD:-}" ]; then
     mkdir -p "$DIR/share/kinoklip"
-    echo "$KK_DEV_BUILD" > "$DIR/share/kinoklip/dev-build"
+    echo "$KK_NIGHTLY_BUILD" > "$DIR/share/kinoklip/nightly-build"
 fi
 
 # Everything the installer (packaging/windows/kinoklip.iss) adds besides the package

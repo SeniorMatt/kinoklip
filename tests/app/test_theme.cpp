@@ -64,8 +64,8 @@ private slots:
             QVERIFY(breeze);
             QCOMPARE(QString::fromLatin1(breeze->metaObject()->className()),
                 QStringLiteral("Breeze::Style"));
-            // KColorSchemeManager installed Breeze Dark's window colour.
-            QCOMPARE(QApplication::palette().color(QPalette::Window), QColor(32, 35, 38));
+            // The Kinoklip scheme's window colour.
+            QCOMPARE(QApplication::palette().color(QPalette::Window), QColor(40, 40, 46));
         } else {
             QVERIFY(!theme::currentStyle().isEmpty()); // Breeze if installed, else Fusion
         }
@@ -121,7 +121,7 @@ private slots:
         QAction* dark = registry.action(theme::colorSchemeActionId(QStringLiteral("BreezeDark")));
         QAction* kinoklip = registry.action(theme::colorSchemeActionId(QStringLiteral("Kinoklip")));
         QVERIFY(light && dark && kinoklip);
-        QVERIFY(dark->isChecked()); // the default
+        QVERIFY(kinoklip->isChecked()); // the default
         kinoklip->trigger();
         QVERIFY(kinoklip->isChecked());
         dark->trigger();

@@ -2,7 +2,7 @@
 
 One file per release, `v<version>.md` (e.g. `v0.4.1-alpha.1.md`); its text is the GitHub
 release description. Releases are normal GitHub releases (not pre-releases), so
-`/releases/latest` points at the newest one; the rolling `dev` build is the only pre-release.
+`/releases/latest` points at the newest one; the rolling `nightly` build is the only pre-release.
 
 ## Before publishing
 Run the memory checks first ([contributing.md](../contributing.md#memory-leaks)):
@@ -32,6 +32,6 @@ and the website's download page use `/releases/latest/download/...`, so they nee
 
 ## Flatpak
 `scripts/publish_release.sh` also starts the `stable` Flatpak build for the release tag
-(`.github/workflows/flatpak.yml`), and `scripts/publish_dev.sh` starts `nightly`. Check the run
+(`.github/workflows/flatpak.yml`), and `scripts/publish_nightly.sh` starts `nightly`. Check the run
 finished (`gh run list --workflow flatpak.yml`); the repository is
 <https://seniormatt.github.io/kinoklip-flatpak/>.

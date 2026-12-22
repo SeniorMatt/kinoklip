@@ -1846,6 +1846,7 @@ QCoreApplication::translate("kk::MenuLayouts", "Cache Clip Output");
 QCoreApplication::translate("kk::MenuLayouts", "Centre Mark");
 QCoreApplication::translate("kk::MenuLayouts", "Change Duration…");
 QCoreApplication::translate("kk::MenuLayouts", "Change Speed…");
+QCoreApplication::translate("kk::MenuLayouts", "Check for Updates…");
 QCoreApplication::translate("kk::MenuLayouts", "Clear");
 QCoreApplication::translate("kk::MenuLayouts", "Clear In");
 QCoreApplication::translate("kk::MenuLayouts", "Clear In and Out");

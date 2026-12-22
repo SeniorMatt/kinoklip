@@ -327,15 +327,15 @@ Nothing is built locally: start it with `gh workflow run flatpak.yml -f ref=main
 - **Install:** `flatpak remote-add --user --if-not-exists kinoklip https://seniormatt.github.io/kinoklip-flatpak/kinoklip.flatpakrepo`
   then `flatpak install --user kinoklip org.kinoklip.Kinoklip` (nightly: `kinoklip-nightly`, `kinoklip-nightly.flatpakrepo`,
   `org.kinoklip.Kinoklip//nightly`). Discover / GNOME Software: open the `.flatpakrepo` file.
-- **Automatic:** `scripts/publish_release.sh` starts the `stable` build from the release tag, `scripts/publish_dev.sh`
-  starts `nightly` from the dev commit. By hand: `gh workflow run flatpak.yml -f ref=<ref> -f branch=<stable|nightly>`
+- **Automatic:** `scripts/publish_release.sh` starts the `stable` build from the release tag, `scripts/publish_nightly.sh`
+  starts `nightly` from the nightly commit. By hand: `gh workflow run flatpak.yml -f ref=<ref> -f branch=<stable|nightly>`
   (`manifest_ref=main` takes the manifest from main for a ref older than it).
 
 ## ARM64 (aarch64)
 
 Every release also has `Kinoklip-aarch64.AppImage` (+ `.zsync`), for ARM64 computers (Raspberry Pi 5,
 Ampere, Apple-silicon Linux VMs, Snapdragon laptops). It is the only file built on GitHub; the
-x86_64 release stays local (dev builds: [Dev builds on GitHub](#dev-builds-on-github)).
+x86_64 release stays local (nightly builds: [Nightly builds on GitHub](#nightly-builds-on-github)).
 
 - **Workflow:** `.github/workflows/arm64-release.yml`, runner `ubuntu-24.04-arm` (free for public
   repositories). `scripts/publish_release.sh` starts it after publishing:
@@ -359,27 +359,26 @@ x86_64 release stays local (dev builds: [Dev builds on GitHub](#dev-builds-on-gi
 - **Update information:** `gh-releases-zsync|SeniorMatt|kinoklip|latest-all|Kinoklip-*aarch64.AppImage.zsync`.
 - **Caching:** ccache in `actions/cache`, so a release after the first one rebuilds only what changed.
 
-## Dev builds on GitHub
+## Nightly builds on GitHub
 
-`.github/workflows/dev-build.yml` builds `KinoklipDev-x86_64.AppImage` (+ `.zsync`) on a free
-`ubuntu-24.04` runner in the same Debian trixie container as the ARM64 workflow (ONNX Runtime `linux-x64`
-from the NuGet package, ccache in `actions/cache`), with `KK_DEV_BUILD` so the update information points at
-the dev channel. It runs `check_bundle.sh`, a smoke test and the chosen tests, and always uploads the files
-as a workflow artifact. A run takes about 25 minutes with a warm ccache (35 to 45 cold). Five tests that expect
-the Arch build's KDE Frameworks, Breeze, fonts and image libraries (`test_theme`, `test_translations`, `test_formats`,
-`test_titlelayers`, `test_textfit`) are skipped there; run them locally.
+`.github/workflows/nightly.yml` is the daily nightly (cron 02:30 UTC, or `gh workflow run nightly.yml`). It skips
+the day when `main` has no commit newer than the one named in the `nightly` release text
+(`<!-- kk-nightly-sha: ... -->`; `-f force=true` builds anyway). It calls three workflows on that commit:
+`linux-build.yml` (x86_64 AppImage, **full** tests), `arm64-release.yml` with `nightly: true` (arm64 AppImage,
+quick tests) and `windows-build.yml` (zip and installer, quick tests). Only when all three pass, the `publish`
+job runs `scripts/publish_nightly.sh --from <dir>`: it moves the `nightly` tag, replaces the files
+(`KinoklipNightly-*`, a `.sha256` next to each Windows file, `SHA256SUMS-nightly.txt`) and writes the notes. The
+Flatpak `nightly` branch is built by `flatpak.yml` after the same tests. A failed test publishes nothing and the
+previous nightly stays. On any branch other than `main` the workflow stops after the tests (a dry run).
 
-```sh
-gh workflow run dev-build.yml --ref main                  # build + quick tests, artifact only
-gh workflow run dev-build.yml --ref main -f tests=full    # tests: none | quick | full
-gh workflow run dev-build.yml --ref main -f tests=quick -f publish=true   # also replace the "dev" release
-```
+`linux-build.yml` alone (`gh workflow run linux-build.yml --ref <branch> -f tests=full`) only builds and uploads an
+artifact. Five tests that expect the Arch build's KDE Frameworks, Breeze, fonts and image libraries (`test_theme`,
+`test_translations`, `test_formats`, `test_titlelayers`, `test_textfit`) are skipped there; run them locally.
+`scripts/nightly_build.sh` still works for a local nightly build.
 
-`publish=true` runs `scripts/publish_dev.sh --from <dir>` in a second job (the only one with
-`contents: write`) after the build and tests passed: same files, tag move and notes as a local publish.
-The Flatpak nightly is not started from there (the token cannot start workflows); run
-`gh workflow run flatpak.yml --ref main -f ref=<commit> -f manifest_ref=main -f branch=nightly`.
-`scripts/dev_build.sh` still works for a local dev build.
+Old "Dev" AppImages look for `KinoklipDev-*.zsync` in the newest release; the nightly release therefore also
+carries `KinoklipDev-x86_64.AppImage` + `.zsync` (a copy with the name in the zsync header rewritten). Remove that
+alias from `publish_nightly.sh` after a few months.
 
 ## The AppImage
 
@@ -604,7 +603,7 @@ and the tool then reports itself unavailable.
 ## Start-up time of the AppImage (cache copy)
 
 An AppImage runs from a squashfs mount through FUSE: each page the program touches is decompressed on
-demand. Measured with the dev AppImage (Xvfb, load about 5): the process reaches `main()` after about 840 ms
+demand. Measured with the nightly AppImage (Xvfb, load about 5): the process reaches `main()` after about 840 ms
 with the file in memory and about 5 s with it not (the same files unpacked: 240 ms), and the window is visible
 after 2.1 s (7 s cold) instead of 1.2 s. Smaller squashfs blocks (128 KiB) took 300 ms off the warm start but
 made the cold start slower, so they were not used.

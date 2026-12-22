@@ -20,7 +20,7 @@ CMAKE = "CMakeLists.txt"
 CMAKE_RE = r"(project\(\$\{APP_NAME\} VERSION )(\d+\.\d+\.\d+)"
 # file: pattern with the text before the version and the version
 FOLLOWERS = {
-    ".github/ISSUE_TEMPLATE/%s.yml" % form: r'(placeholder: ")(\d+\.\d+\.\d+)(?=, or dev)'
+    ".github/ISSUE_TEMPLATE/%s.yml" % form: r'(placeholder: ")(\d+\.\d+\.\d+)(?=, or nightly)'
     for form in ("bug_report", "feature_request", "resolve_difference")
 }
 DOWNLOADS = "https://github.com/SeniorMatt/kinoklip/releases/download/v%s/"

@@ -3721,6 +3721,10 @@ The program was probably closed by the system because the computer ran out of me
         <translation>Відкриває вікно привітання: кілька запитань про розкладку меню, клавіші, поведінку таймлайна та інші налаштування, що відрізняються від DaVinci Resolve.</translation>
     </message>
     <message>
+        <source>Checks for a newer Kinoklip version. Nothing is sent over the network until you open this window; the automatic check is off by default.</source>
+        <translation>Шукає новішу версію Kinoklip. Доки ви не відкриєте це вікно, у мережу нічого не надсилається; автоматична перевірка за замовчуванням вимкнена.</translation>
+    </message>
+    <message>
         <source>Shows what a bug report would contain and opens the report form on GitHub.</source>
         <translation>Показує, що міститиме звіт про помилку, і відкриває форму звіту на GitHub.</translation>
     </message>
@@ -26545,6 +26549,10 @@ Import files with %1 or drop them here.</source>
         <translation>Привітання…</translation>
     </message>
     <message>
+        <source>Check for Updates…</source>
+        <translation>Перевірити оновлення…</translation>
+    </message>
+    <message>
         <source>Widget Style</source>
         <translation>Стиль віджетів</translation>
     </message>
@@ -37054,6 +37062,10 @@ Restart Kinoklip to apply them.</source>
     <message>
         <source>&amp;Welcome…</source>
         <translation>&amp;Привітання…</translation>
+    </message>
+    <message>
+        <source>Check for &amp;Updates…</source>
+        <translation>Перевірити &amp;оновлення…</translation>
     </message>
     <message>
         <source>&amp;Report a Bug or Inconsistency…</source>

@@ -39,12 +39,12 @@ GPU tests skip when no context of the forced API exists. GLSL must stay valid as
 `#version 300 es` (headers come from `shaderHeader()` in `src/render/GlApi.cpp`): no desktop-only built-ins and no
 ES-reserved words such as `patch` or `sample` as identifiers.
 
-## Local dev builds
+## Local nightly builds
 
-`scripts/dev_build.sh` makes a test AppImage on this computer, for trying new work before a
+`scripts/nightly_build.sh` makes a test AppImage on this computer, for trying new work before a
 release (nothing goes to GitHub): it builds `build-arch-release` in the container, runs a test
 group, packages and checks the bundle, and prints the path and size of
-`dist/dev/Kinoklip-dev-<version>-<commit>-x86_64.AppImage`. The newest 3 are kept.
+`dist/nightly/Kinoklip-nightly-<version>-<commit>-x86_64.AppImage`. The newest 3 are kept.
 
 | Option | Effect |
 | --- | --- |
@@ -53,11 +53,11 @@ group, packages and checks the bundle, and prints the path and size of
 | `--no-tests` | skip the tests |
 | `--force` | package even if tests fail |
 
-A dev AppImage carries no update information and no `.zsync`, so it never updates itself to or
-from the release channel. `--version` and Help > About show `<version> dev (<commit>)`
+A nightly AppImage carries no update information and no `.zsync`, so it never updates itself to or
+from the release channel. `--version` and Help > About show `<version> nightly (<commit>)`
 (`-dirty` after the commit when tracked files have uncommitted changes). The stamp is a file in
-the bundle (`usr/share/kinoklip/dev-build`, written when `package_linux.sh` runs with
-`KK_DEV_BUILD=<commit>`), so the release build directory is never reconfigured and
+the bundle (`usr/share/kinoklip/nightly-build`, written when `package_linux.sh` runs with
+`KK_NIGHTLY_BUILD=<commit>`), so the release build directory is never reconfigured and
 `scripts/package_linux.sh` without it makes the release package as before.
 
 A new test must be added to one of the three lists in `tests/groups.cmake`; the ctest

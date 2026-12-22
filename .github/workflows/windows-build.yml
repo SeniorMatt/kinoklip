@@ -32,6 +32,9 @@ on:
 
   workflow_call:
     inputs:
+      ref:
+        type: string
+        default: ""
       tests:
         type: string
         default: quick
@@ -135,7 +138,13 @@ jobs:
       - name: Commit
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          echo "KK_DEV_BUILD=$(git rev-parse --short=7 HEAD)" >> "$GITHUB_ENV"
+          # release=true builds the stable package (no nightly marker, so it follows the release channel)
+          if [ "${{ inputs.release }}" != true ]; then
+            echo "KK_NIGHTLY_BUILD=$(git rev-parse --short=7 HEAD)" >> "$GITHUB_ENV"
+            echo "KK_APP=Kinoklip Nightly" >> "$GITHUB_ENV"
+          else
+            echo "KK_APP=Kinoklip" >> "$GITHUB_ENV"
+          fi
 
       - name: Restore ccache
         uses: actions/cache/restore@v4
@@ -180,7 +189,8 @@ jobs:
           if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress; }
           $src = (Resolve-Path "dist\windows\Kinoklip-windows-x86_64").Path
           $out = (Resolve-Path "dist\windows").Path
-          & $iscc "/DAppVersion=$ver" "/DSourceDir=$src" "/DOutputDir=$out" packaging\windows\kinoklip.iss
+          $nightly = @(); if ($env:KK_NIGHTLY_BUILD) { $nightly = @("/DNightly") }
+          & $iscc @nightly "/DAppVersion=$ver" "/DSourceDir=$src" "/DOutputDir=$out" packaging\windows\kinoklip.iss
           if ($LASTEXITCODE -ne 0) { throw "ISCC failed: $LASTEXITCODE" }
           Get-Item "dist\windows\Kinoklip-windows-x86_64-setup.exe" | Select-Object Name, Length
 
@@ -225,14 +235,16 @@ jobs:
           $p = Start-Process -FilePath $setup -ArgumentList "/VERYSILENT","/CURRENTUSER","/SUPPRESSMSGBOXES","/NORESTART","/NOICONS","/LOG=$env:RUNNER_TEMP\setup.log" -Wait -PassThru
           "setup exit code $($p.ExitCode)"
           if ($p.ExitCode -ne 0) { Get-Content "$env:RUNNER_TEMP\setup.log" -Tail 30; throw "installer failed" }
-          $dir = "$env:LOCALAPPDATA\Programs\Kinoklip"
+          $dir = "$env:LOCALAPPDATA\Programs\$env:KK_APP"
           Get-ChildItem $dir | Select-Object -First 12 Name
           $text = & "$dir\bin\kinoklip.exe" --version | Out-String
           $text
           if ($LASTEXITCODE -ne 0 -or $text.Trim() -eq "") { throw "installed kinoklip --version failed" }
           # the Start menu entry and the file association
-          Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Kinoklip.lnk"
-          Get-ItemProperty "HKCU:\Software\Classes\.kkproj" | Select-Object -ExpandProperty "(default)"
+          Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\$env:KK_APP.lnk"
+          # (the nightly leaves project files to the normal version)
+          $reg = Get-ItemProperty "HKCU:\Software\Classes\.kkproj" -ErrorAction SilentlyContinue
+          if ([bool]$reg -eq [bool]$env:KK_NIGHTLY_BUILD) { throw "wrong file association for $env:KK_APP" }
           # Secure downloads (the AI model): the TLS plug-in of the installed copy
           & "$dir\bin\kinoklip.exe" --check-tls | Out-String
 
@@ -245,7 +257,7 @@ jobs:
           QT_OPENGL: software
           KK_SCREENSHOT_SIZE: 1600x900
         run: |
-          bin="$(cygpath -u "$LOCALAPPDATA")/Programs/Kinoklip/bin"
+          bin="$(cygpath -u "$LOCALAPPDATA")/Programs/$KK_APP/bin"
           ls "$bin/libheif" "$bin/imageformats" "$bin/tls" "$bin/multimedia" 2>&1 | head -40 || true
           pacman -Ql mingw-w64-ucrt-x86_64-libheif | grep -i "dll\|plugin" | head -12 || true
           # Mesa's software OpenGL next to the program (the runner has no GPU); removed again before the uninstall
@@ -263,7 +275,7 @@ jobs:
         if: ${{ !cancelled() && inputs.focus == '' }}
         shell: pwsh
         run: |
-          $dir = "$env:LOCALAPPDATA\Programs\Kinoklip"
+          $dir = "$env:LOCALAPPDATA\Programs\$env:KK_APP"
           $p = Start-Process -FilePath "$dir\unins000.exe" -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART" -Wait -PassThru
           "uninstall exit code $($p.ExitCode)"
           Start-Sleep -Seconds 3
@@ -417,4 +429,8 @@ jobs:
             echo "::notice::no GitHub release for $TAG yet: the files stay workflow artifacts"
             exit 0
           fi
-          gh release upload "$TAG" --clobber out/Kinoklip-windows-x86_64.zip out/Kinoklip-windows-x86_64-setup.exe
+          # The in-app updater (src/app/UpdateCheck.cpp) verifies the download against these .sha256 files.
+          cd out
+          for f in Kinoklip-windows-x86_64.zip Kinoklip-windows-x86_64-setup.exe; do sha256sum "$f" > "$f.sha256"; done
+          gh release upload "$TAG" --clobber Kinoklip-windows-x86_64.zip Kinoklip-windows-x86_64-setup.exe \
+            Kinoklip-windows-x86_64.zip.sha256 Kinoklip-windows-x86_64-setup.exe.sha256
