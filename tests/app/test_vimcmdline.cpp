@@ -672,6 +672,7 @@ private slots:
         f.project.timeline()->setPlayhead(50);
         f.type(QStringLiteral("cc"));
         QCOMPARE(f.layout(), QStringLiteral("0:40 80:40"));
+        QTRY_VERIFY(qobject_cast<QLineEdit*>(QApplication::focusWidget()));
         QTest::keyClick(QApplication::focusWidget(), Qt::Key_Escape);
         QCOMPARE(f.layout(), QStringLiteral("0:40 80:40"));
         f.project.undoStack()->undo();
@@ -681,6 +682,7 @@ private slots:
         f.timeline()->setFocus();
         f.project.timeline()->setPlayhead(50);
         f.type(QStringLiteral("cc"));
+        QTRY_VERIFY(qobject_cast<QLineEdit*>(QApplication::focusWidget()));
         QTest::keyClicks(QApplication::focusWidget(), QStringLiteral("filler"));
         QTest::keyClick(QApplication::focusWidget(), Qt::Key_Return);
         QCOMPARE(f.layout(), QStringLiteral("0:40 40:40 80:40"));

@@ -367,6 +367,8 @@ the timeline, and `o l h - a r` open, go up, add a bin and rename.
 | `<leader>ci` | fade in, frames or timecode | `vim:clip_fadein` |
 | `<leader>cO` | fade out, frames or timecode | `vim:clip_fadeout` |
 | `<leader>cS` | colour saturation (1 = normal) | `vim:clip_saturation` |
+| `<leader>ck` | move the clip up a track | `vim:cursor_select`, `action:trim.move_up`, `vim:cursor_unselect` |
+| `<leader>cj` | move the clip down a track | `vim:cursor_select`, `action:trim.move_down`, `vim:cursor_unselect` |
 | `<leader>cf` | freeze frame | `action:clip.freeze_frame` |
 | `<leader>cR` | reset volume, picture and fades | `ex:clip reset` |
 | **`<leader>m`** | **marks** | |

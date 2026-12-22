@@ -206,9 +206,7 @@ private slots:
         type(QStringLiteral(" wt"));
         check(data().videoTracks.size() >= 2, "add a video track");
         type(QStringLiteral("^wwww")); // the last clip
-        type(QStringLiteral("dd"));
-        type(QStringLiteral("k"));
-        type(QStringLiteral("P"));
+        type(QStringLiteral(" ck")); // up a track
         check(data().videoTracks.size() >= 2 && !data().videoTracks[1].clips.empty(),
             "move a clip to another track");
 
@@ -269,8 +267,19 @@ private slots:
 
         type(QStringLiteral(" wi"));
         QTest::qWait(100);
-        type(QStringLiteral(" kk"));
-        QTest::qWait(100);
+        // Down the rows until one takes a keyframe.
+        for (int i = 0; i < 12; ++i) {
+            type(QStringLiteral(" kk"));
+            QTest::qWait(50);
+            bool keyed = false;
+            for (const TrackData& t : data().videoTracks) {
+                for (const ClipData& c : t.clips)
+                    keyed = keyed || c.transform.isAnimated();
+            }
+            if (keyed)
+                break;
+            type(QStringLiteral("j"));
+        }
         check(any([](const ClipData& c) { return c.transform.isAnimated(); }), "keyframe");
         type(QStringLiteral(" wt"));
 

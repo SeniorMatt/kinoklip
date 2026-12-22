@@ -61,6 +61,7 @@ appears above the page bar with every key that can follow and what it does (the 
 | `Space a` + `m` `t` `s` `a` `e` `x` `v` `u` `k` | add: media, title, subtitle, adjustment clip, effect, transition, video track, audio track, marker |
 | `Space c` + `v` `o` `z` `p` `r` `s` `S` `i` `O` | the clip: volume, opacity, zoom, position, rotation, speed, saturation, fade in, fade out |
 | `Space c f` `Space c R` | freeze frame, reset the clip |
+| `Space c k` `Space c j` | move the clip up / down a track |
 | `Space m` + `i` `o` `x` `c` `p` | marks: In, Out, clear, mark the clip, play In to Out |
 | `Space b` + `l` `n` `p` `N` `d` | timelines: list, next, previous, new, close |
 | `Space u` + `s` `l` `a` `L` | snapping, linked selection, audio scrubbing, loop |

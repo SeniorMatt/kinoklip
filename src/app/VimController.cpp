@@ -424,7 +424,10 @@ QString VimController::runCommand(const QString& rawText, bool* okOut)
         return done({}, true);
 
     const vimex::Parsed parsed = vimex::parse(text);
-    if (!parsed.name.isEmpty()) {
+    // `render --output f.mp4 --preset ...` is the registry command of that name.
+    const bool renderFile = parsed.name == QLatin1String("render")
+        && parsed.arg.contains(QLatin1String("--"));
+    if (!parsed.name.isEmpty() && !renderFile) {
         const QString message = runBuiltin(parsed, &ok);
         return done(message, ok);
     }

@@ -347,7 +347,7 @@ private slots:
         QVERIFY(!m.wouldConsume(Qt::Key_S, Qt::ControlModifier, QStringLiteral("s")));
         QVERIFY(!m.wouldConsume(Qt::Key_X, Qt::AltModifier, QStringLiteral("x")));
         QVERIFY(m.wouldConsume(Qt::Key_Space, {}, QStringLiteral(" ")));
-        QVERIFY(!m.wouldConsume(Qt::Key_Return, {}, QStringLiteral("\r")));
+        QVERIFY(m.wouldConsume(Qt::Key_Return, {}, QStringLiteral("\r"))); // Enter plays
         QVERIFY(!m.wouldConsume(Qt::Key_Left, {}, QString()));
         QVERIFY(!m.wouldConsume(Qt::Key_Delete, {}, QStringLiteral("\x7f")));
     }
@@ -668,21 +668,21 @@ private slots:
         QStringList rows;
         for (const VimContinuation& c : m.whichKeyEntries())
             rows.append(vimkeys::displayToken(c.token) + QLatin1Char(' ') + c.desc);
-        QVERIFY(rows.contains(QStringLiteral("s source edits")));
+        QVERIFY(rows.contains(QStringLiteral("a add")));
         QVERIFY(rows.contains(QStringLiteral("SPC play / pause")));
         QVERIFY(m.pending() == QStringLiteral("SPC")); // still waiting, no timeout cancel
-        type(QStringLiteral("s"));
+        type(QStringLiteral("a"));
         QVERIFY(!m.whichKeyShown()); // the next key hides it
         m.timeoutNow();
         QVERIFY(m.whichKeyShown());
-        QCOMPARE(m.whichKeyPrefix(), QStringLiteral("SPC s"));
+        QCOMPARE(m.whichKeyPrefix(), QStringLiteral("SPC a"));
         rows.clear();
         for (const VimContinuation& c : m.whichKeyEntries())
             rows.append(c.token + QLatin1Char(' ') + c.desc);
-        QVERIFY(rows.contains(QStringLiteral("i insert the source clip")));
-        QVERIFY(rows.contains(QStringLiteral("o overwrite with the source clip")));
-        type(QStringLiteral("o"));
-        QCOMPARE(host.log, QStringList {QStringLiteral("edit.overwrite")});
+        QVERIFY(rows.contains(QStringLiteral("t a title")));
+        QVERIFY(rows.contains(QStringLiteral("x the default transition")));
+        type(QStringLiteral("x"));
+        QCOMPARE(host.log, QStringList {QStringLiteral("timeline.add_transition")});
         QVERIFY(!m.whichKeyShown());
         QVERIFY(m.pending().isEmpty());
         // Space Space plays; Esc drops the leader and hides the list.
@@ -884,13 +884,13 @@ private slots:
         QVERIFY(popup && !popup->isVisible());
         f.key(Qt::Key_Space);
         QTRY_VERIFY_WITH_TIMEOUT(popup->isVisible(), 2000);
-        QVERIFY(popup->rows().contains(QStringLiteral("s  +source edits")));
+        QVERIFY(popup->rows().contains(QStringLiteral("a  +add")));
         QVERIFY(popup->title().contains(QStringLiteral("SPC")));
         QCOMPARE(f.window->vimController()->modeLine()->pendingText(), QStringLiteral("SPC"));
-        f.type(QStringLiteral("s"));
+        f.type(QStringLiteral("a"));
         QVERIFY(!popup->isVisible()); // the next key hides it ...
         QTRY_VERIFY_WITH_TIMEOUT(popup->isVisible(), 2000); // ... and the next prefix shows its own
-        QVERIFY(popup->rows().contains(QStringLiteral("i  insert the source clip")));
+        QVERIFY(popup->rows().contains(QStringLiteral("t  a title")));
         f.key(Qt::Key_Escape);
         QVERIFY(!popup->isVisible());
         QVERIFY(f.window->vimController()->modeLine()->pendingText().isEmpty());
@@ -911,9 +911,9 @@ private slots:
         QCOMPARE(plays, 0); // the leader
         f.key(Qt::Key_Space);
         QCOMPARE(plays, 1);
-        f.type(QStringLiteral("i"));
+        f.key(Qt::Key_Backslash, Qt::ControlModifier); // PASS
         f.key(Qt::Key_Space);
-        QCOMPARE(plays, 2); // INSERT: the profile's Space
+        QCOMPARE(plays, 2); // the profile's Space
     }
 
     void aRussianLayoutWorksInTheWindow()

@@ -4,6 +4,7 @@
 
 #include "app/MainWindow.h"
 #include "core/Grade.h"
+#include "core/LevelOps.h"
 #include "core/ParamKeys.h"
 #include "core/Project.h"
 #include "core/SelectionModel.h"
@@ -75,82 +76,81 @@ QString VimController::clipCommand(const QStringList& words, bool* ok)
     if (args.size() != (reset ? 0 : position ? 2 : 1))
         return tr("clip %1 wants %2").arg(what).arg(reset ? 0 : position ? 2 : 1);
 
-    const TimelineData& data = m_ctx.project->timeline()->data();
-    if (what == QLatin1String("saturation")) {
-        // The colour of the clip: the saturation of its first grade node (made if needed).
-        bool number = false;
-        const double value = args[0].toDouble(&number);
-        if (!number || value < 0 || value > 4)
-            return tr("clip %1 wants %2").arg(what).arg(QStringLiteral("0-4"));
-        const QVector<quint64> ids = clipTargets();
-        const bool changed = timelineedit::runEdit(
-            m_ctx.project, tr("Set Clip"), [&](TimelineData& d) {
-                bool any = false;
-                for (const quint64 id : ids) {
-                    const auto loc = ops::findClip(d, id);
-                    ClipData* c = ops::clipById(d, id);
-                    if (!loc || !c || loc->track.type != TrackType::Video
-                        || d.track(loc->track)->locked)
-                        continue;
-                    if (c->grade.nodes.isEmpty())
-                        gradeops::addSerialNode(c->grade, 0);
-                    c->grade.nodes.first().params.setBase(gradekeys::Saturation, value);
-                    any = true;
-                }
-                return any;
-            });
-        if (!changed)
-            return tr("No clip for clip %1 here").arg(what);
-        *ok = true;
-        return tr("done");
-    }
-    QVector<QString> lines;
-    QVector<quint64> linksDone;
-    for (const quint64 id : clipTargets()) {
-        const auto loc = ops::findClip(data, id);
-        const ClipData* clip = ops::clipById(data, id);
-        if (!loc || !clip)
-            continue;
-        const bool video = loc->track.type == TrackType::Video;
-        QString options;
-        if (what == QLatin1String("volume") && !video)
-            options = QStringLiteral("--volume %1").arg(args[0]);
-        else if (what == QLatin1String("speed")) {
-            // Linked clips follow their partner: once per link group.
-            if (clip->linkGroup && linksDone.contains(clip->linkGroup))
-                continue;
-            linksDone.append(clip->linkGroup);
-            options = QStringLiteral("--speed %1").arg(args[0]);
-        } else if (what == QLatin1String("fadein"))
-            options = QStringLiteral("--fade-in %1").arg(args[0]);
-        else if (what == QLatin1String("fadeout"))
-            options = QStringLiteral("--fade-out %1").arg(args[0]);
-        else if (reset)
-            options = video ? QStringLiteral("--zoom 1 --pos-x 0 --pos-y 0 --rotation 0 "
-                                             "--opacity 100 --fade-in 0 --fade-out 0")
-                            : QStringLiteral("--volume 0 --fade-in 0 --fade-out 0");
-        else if (video && position)
-            options = QStringLiteral("--pos-x %1 --pos-y %2").arg(args[0], args[1]);
-        else if (video && what != QLatin1String("volume"))
-            options = QStringLiteral("--%1 %2").arg(what, args[0]);
-        if (!options.isEmpty())
-            lines.append(QStringLiteral("clip set --clip %1 %2").arg(id).arg(options));
-    }
-    if (lines.isEmpty())
-        return tr("No clip for clip %1 here").arg(what);
-
-    // All of them are one undo step.
-    m_ctx.project->beginEdit(tr("Set Clip"));
-    QString error;
-    for (const QString& line : std::as_const(lines)) {
-        bool good = true;
-        const QString message = runCommand(line, &good);
+    double number[2] = {0, 0};
+    for (qsizetype i = 0; i < args.size(); ++i) {
+        bool good = false;
+        number[i] = args[i].toDouble(&good);
         if (!good)
-            error = message;
+            return tr("clip %1 wants %2").arg(what).arg(args.size());
     }
-    m_ctx.project->endEdit();
-    if (!error.isEmpty())
-        return error;
+    const double v = number[0];
+    const bool inRange = what == QLatin1String("volume") ? v >= -96 && v <= 24
+        : what == QLatin1String("opacity")               ? v >= 0 && v <= 100
+        : what == QLatin1String("saturation")            ? v >= 0 && v <= 4
+        : what == QLatin1String("speed")                 ? v >= 0.01 && v <= 100
+        : what == QLatin1String("zoom")                  ? v > 0
+        : what == QLatin1String("fadein") || what == QLatin1String("fadeout") ? v >= 0
+                                                                              : true;
+    if (!inRange)
+        return tr("clip %1 wants %2").arg(what, args.value(0));
+
+    // Every target changes in one undo step.
+    const QVector<quint64> ids = clipTargets();
+    const bool changed = timelineedit::runEdit(m_ctx.project, tr("Set Clip"), [&](TimelineData& d) {
+        bool any = false;
+        QVector<quint64> speeds;
+        for (const quint64 id : ids) {
+            const auto loc = ops::findClip(d, id);
+            ClipData* c = ops::clipById(d, id);
+            if (!loc || !c || d.track(loc->track)->locked)
+                continue;
+            const bool video = loc->track.type == TrackType::Video;
+            if (what == QLatin1String("speed")) {
+                speeds.append(id);
+            } else if (what == QLatin1String("fadein") || what == QLatin1String("fadeout")) {
+                levelops::setFade(d, id, what == QLatin1String("fadein"), int64_t(v));
+            } else if (reset) {
+                if (video) {
+                    for (const auto& [key, value] :
+                        {std::pair {keys::ZoomX, 1.0}, std::pair {keys::ZoomY, 1.0},
+                            std::pair {keys::PosX, 0.0}, std::pair {keys::PosY, 0.0},
+                            std::pair {keys::Rotation, 0.0}, std::pair {keys::Opacity, 100.0}})
+                        c->transform.setBase(key, value);
+                } else {
+                    c->audio.setBase(keys::VolumeDb, 0.0);
+                }
+                levelops::setFade(d, id, true, 0);
+                levelops::setFade(d, id, false, 0);
+            } else if (what == QLatin1String("volume")) {
+                if (video)
+                    continue;
+                c->audio.setBase(keys::VolumeDb, v);
+            } else if (!video) {
+                continue;
+            } else if (what == QLatin1String("opacity")) {
+                c->transform.setBase(keys::Opacity, v);
+            } else if (what == QLatin1String("zoom")) {
+                c->transform.setBase(keys::ZoomX, v);
+                c->transform.setBase(keys::ZoomY, v);
+            } else if (what == QLatin1String("rotation")) {
+                c->transform.setBase(keys::Rotation, v);
+            } else if (position) {
+                c->transform.setBase(keys::PosX, number[0]);
+                c->transform.setBase(keys::PosY, number[1]);
+            } else if (what == QLatin1String("saturation")) {
+                // The clip's first grade node, made if needed.
+                if (c->grade.nodes.isEmpty())
+                    gradeops::addSerialNode(c->grade, 0);
+                c->grade.nodes.first().params.setBase(gradekeys::Saturation, v);
+            }
+            any = true;
+        }
+        if (!speeds.isEmpty())
+            timelineedit::applyClipSpeedsSynced(d, speeds, [v](const ClipData&) { return v; });
+        return any;
+    });
+    if (!changed)
+        return tr("No clip for clip %1 here").arg(what);
     *ok = true;
     return tr("done");
 }
