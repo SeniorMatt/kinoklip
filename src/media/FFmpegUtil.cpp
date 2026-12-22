@@ -139,6 +139,8 @@ FfmpegLogCapture::~FfmpegLogCapture()
 
 void FfmpegLogCapture::record(int level, const QByteArray& text)
 {
+    if (level <= AV_LOG_WARNING && m_messages.size() < 64)
+        m_messages << QString::fromUtf8(text);
     if (level <= AV_LOG_ERROR) {
         ++m_errorCount;
         if (m_firstError.isEmpty()) {

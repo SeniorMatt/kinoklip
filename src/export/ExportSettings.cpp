@@ -6,6 +6,7 @@
 
 #include <QCoreApplication>
 #include <QFileInfo>
+#include <QRegularExpression>
 #include <QJsonValue>
 
 #include <algorithm>
@@ -248,6 +249,16 @@ bool ExportSettings::validate(QString* error) const
         if (video.isHdr() && video.colorSpace != ColorSpaceTag::Rec2020) {
             return fail(tr("PQ and HLG need the Rec.2020 color space."));
         }
+        if (video.usesTuning() && !video.tuning.extra.isEmpty()) {
+            static const QRegularExpression pair(QStringLiteral("^[A-Za-z0-9_-]+=.+$"));
+            const auto parts = video.tuning.extra.split(QLatin1Char(':'), Qt::SkipEmptyParts);
+            for (const QString& part : parts) {
+                if (!pair.match(part.trimmed()).hasMatch())
+                    return fail(tr("Extra parameters are written as key=value, separated by "
+                                   "colons; \"%1\" is not.")
+                                    .arg(part));
+            }
+        }
         if (video.rateControl == RateControl::Bitrate && codec->hasBitrate
             && video.bitrateKbps <= 0) {
             return fail(tr("The video bitrate must be positive."));
@@ -410,7 +421,28 @@ QJsonObject ExportSettings::toJson() const
         h[QStringLiteral("masterMinNits")] = video.hdr.masterMinNits;
         h[QStringLiteral("maxCll")] = video.hdr.maxCll;
         h[QStringLiteral("maxFall")] = video.hdr.maxFall;
+        if (!video.hdr.measureLight)
+            h[QStringLiteral("measureLight")] = false;
         v[QStringLiteral("hdr")] = h;
+    }
+    if (video.tuning != EncoderTuning {}) {
+        const EncoderTuning& t = video.tuning;
+        QJsonObject j;
+        auto text = [&j](const char* key, const QString& value) {
+            if (!value.isEmpty())
+                j[QLatin1String(key)] = value;
+        };
+        text("preset", t.preset);
+        text("tune", t.tune);
+        text("profile", t.profile);
+        text("level", t.level);
+        text("extra", t.extra);
+        j[QStringLiteral("maxRateKbps")] = t.maxRateKbps;
+        j[QStringLiteral("bufferKbits")] = t.bufferKbits;
+        j[QStringLiteral("twoPass")] = t.twoPass;
+        j[QStringLiteral("bFrames")] = t.bFrames;
+        j[QStringLiteral("refFrames")] = t.refFrames;
+        v[QStringLiteral("tuning")] = j;
     }
     QJsonObject a;
     a[QStringLiteral("enabled")] = audio.enabled;
@@ -499,6 +531,23 @@ ExportSettings ExportSettings::fromJson(const QJsonObject& o, const ExportSettin
             = std::clamp(num(h, "masterMinNits", s.video.hdr.masterMinNits), 0.0, 10.0);
         s.video.hdr.maxCll = std::clamp(int(num(h, "maxCll", s.video.hdr.maxCll)), 0, 10000);
         s.video.hdr.maxFall = std::clamp(int(num(h, "maxFall", s.video.hdr.maxFall)), 0, 10000);
+        s.video.hdr.measureLight = boolean(h, "measureLight", true);
+    }
+    // A video object without the key is a job or preset with the default tuning.
+    if (o.contains(QLatin1String("video"))) {
+        const QJsonObject j = v.value(QLatin1String("tuning")).toObject();
+        EncoderTuning t;
+        t.preset = str(j, "preset", {});
+        t.tune = str(j, "tune", {});
+        t.profile = str(j, "profile", {});
+        t.level = str(j, "level", {});
+        t.extra = str(j, "extra", {});
+        t.maxRateKbps = std::clamp(int(num(j, "maxRateKbps", 0)), 0, 2000000);
+        t.bufferKbits = std::clamp(int(num(j, "bufferKbits", 0)), 0, 2000000);
+        t.twoPass = boolean(j, "twoPass", false);
+        t.bFrames = std::clamp(int(num(j, "bFrames", -1)), -1, 16);
+        t.refFrames = std::clamp(int(num(j, "refFrames", 0)), 0, 16);
+        s.video.tuning = t;
     }
     const QJsonObject a = o.value(QLatin1String("audio")).toObject();
     s.audio.enabled = boolean(a, "enabled", s.audio.enabled);

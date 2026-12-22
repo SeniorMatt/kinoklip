@@ -33,9 +33,16 @@ struct VideoEncoderConfig
     Rational fps {25, 1}; ///< timeline frame rate = encoder time base 1/fps
     bool alpha = false; ///< keep the alpha channel (alpha-capable pixel format)
     bool globalHeader = false; ///< the muxer wants extradata (AVFMT_GLOBALHEADER)
+    int pass = 0; ///< two-pass x264 / x265: 1 or 2; 0 = single pass
+    QString statsFile; ///< two-pass statistics (pass != 0)
     AVBufferRef* hwDevice = nullptr; ///< VAAPI device context (referenced, not taken over)
     bool lowPower = false; ///< VAAPI: request the low-power (VDEnc) entry point
 };
+
+/// Opens x264 / x265 with @p video's advanced settings, as the render would, and returns what
+/// the encoder says against them (empty: accepted, or nothing to check).
+[[nodiscard]] QString checkEncoderTuning(
+    const VideoExportSettings& video, QSize size, Rational fps);
 
 /// One open video encoder.
 ///

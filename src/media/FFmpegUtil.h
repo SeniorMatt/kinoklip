@@ -7,6 +7,7 @@
 
 #include <QByteArray>
 #include <QString>
+#include <QStringList>
 
 extern "C" {
 #include <libavcodec/avcodec.h>
@@ -85,6 +86,9 @@ public:
     /// The first error message captured, e.g. "h264_qsv: Error creating a MFX session", or empty.
     [[nodiscard]] QString firstError() const { return m_firstError; }
 
+    /// Warnings and errors, in order (at most 64).
+    [[nodiscard]] const QStringList& messages() const { return m_messages; }
+
     /// Internal: called by the log callback (also forwards to the enclosing capture).
     void record(int level, const QByteArray& text);
 
@@ -92,6 +96,7 @@ private:
     FfmpegLogCapture* m_outer = nullptr;
     int m_errorCount = 0;
     QString m_firstError;
+    QStringList m_messages;
 };
 
 /// Human-readable text for an FFmpeg error code (AVERROR(...)).
