@@ -27,8 +27,6 @@ Version 0.18.0: the bugs and requests from GitHub, a new website, and these four
 - [ ] Platform: macOS version, rest: signing and notarization, Intel Macs, self-update, AI features, CLAP bundles (an Apple silicon preview is in the nightly builds) (owner, 2026-12-21)
 - [ ] Platform: nightly builds every day from the latest code for Linux, ARM, Windows and the Flatpak nightly branch, published only when the full tests pass
 - [ ] Platform: opt-in updater on Windows and macOS (Check for Updates, download, verify, restart)
-- [ ] Tracking: Mocha-style planar tracking map with a surface grid you can pin a picture to (user request, #92)
-- [ ] Compositing: Puppet tool: pin points on a picture and bend it like a puppet (user request, #83)
 - [ ] Deliver: x264 advanced settings: preset, tune, profile and custom x264 parameters (user request, #86)
 - [ ] Edit: cut to the beat: detect the beats of a music track as markers and snap or auto-cut clips to them
 - [ ] Effects: lens correction with lensfun profiles: distortion, vignetting and chromatic aberration of real lenses
@@ -71,6 +69,8 @@ Version 0.18.0: the bugs and requests from GitHub, a new website, and these four
 ### Compositing
 
 - [ ] Compositing: Magic Mask / Object Removal in the node graph (optional local open model); not started: Background Removal's matting code (`src/matting`) only makes a whole-picture foreground matte of a media file and has no point or stroke prompts and no inpainting, so it cannot be reused with modest effort
+- [ ] Compositing: 3D: models with bones (skinned and morph animation), compressed glTF, FBX, and drawing 3D on the graphics card (user request, #82)
+- [ ] Tracking: add and remove points of a Planar Tracker shape after it was drawn (user request, #92)
 
 ### Color
 
@@ -152,6 +152,8 @@ Version 0.18.0: the bugs and requests from GitHub, a new website, and these four
 - [x] Audio: 5.1 surround: panner, six meters, export in every format that carries it (user request, #100)
 - [x] Titles: In and Out animations by letter, word or line (type, fade, rise, fall, slide, pop, bounce, spin) and three animated titles in the library
 - [x] Deliver: Quick Export from every page (owner, 0.18)
+- [x] Edit: hold a tool's key to use the tool for a moment; the command palette finds settings (specs 334, 335)
+- [x] Edit: a strip with the main colours of each video clip, waveforms coloured by pitch (specs 332, 333)
 - [x] Edit: easing library for keyframes with built-in curves (back, elastic, spring, bounce) and your own presets; handles snap flat (user requests, #99 #103)
 - [x] Interface: a slider for every number in the Inspector and the Color palettes, over a sensible range, as in Resolve (owner, 0.18)
 
@@ -160,6 +162,9 @@ Version 0.18.0: the bugs and requests from GitHub, a new website, and these four
 - [x] Playback: thumbnails give way to playback ([#2](https://github.com/SeniorMatt/kinoklip/issues/2))
 - [x] Playback: a prepared cut also holds its next 3 frames, so the first frames after a cut are not decoded late (spec 72.7)
 - [x] Playback: memory stays bounded in slow-motion playback ([#8](https://github.com/SeniorMatt/kinoklip/issues/8))
+- [x] Playback: scrubbing shows the nearest picture at once and the exact one when the pointer rests (spec 331)
+- [x] Playback: Show every frame: a slow computer plays slower instead of skipping (spec 337)
+- [x] Playback: no processor use while Kinoklip waits in the background (spec 336)
 - [x] Playback: transport with J / K / L shuttle, frame stepping, looping and the sound following the output device (spec 1)
 - [x] Playback: moving the playhead during playback carries playback on from the new frame (spec 48)
 - [x] Playback: playhead moves, edit and marker jumps, typing a timecode (spec 2)
@@ -169,6 +174,7 @@ Version 0.18.0: the bugs and requests from GitHub, a new website, and these four
 
 - [x] Tracking: the point tracker ([#3](https://github.com/SeniorMatt/kinoklip/issues/3))
 - [x] Tracking: the planar tracker and Follow Track
+- [x] Tracking: Planar Tracker with spline shape layers that cover each other, analysis of the whole clip, a surface grid and correction keys (user request, #92; spec 348)
 - [x] Tracking: stabilization in the Inspector (Perspective, Similarity and Translation modes, Camera Lock, Zoom) and from the command line
 - [x] Tracking: Match Move
 - [x] Tracking: Surface Tracker
@@ -397,6 +403,9 @@ Version 0.18.0: the bugs and requests from GitHub, a new website, and these four
 - [x] Compositing: Text+ controls: Layout (Point, Frame, Circle, Path), Tracking, Line Spacing, Kerning, Shading elements, a Write On range on the Text node, and a Follower for per-character animation
 - [x] Compositing: Bezier mask with tangent handles and Roto assist, Point Follower, and mask tracking (a Mask Tracker moves a mask, polygon points, size and angle; also on the Edit page)
 - [x] Compositing: Planar Tracker Track Mask input, several trackers in one Tracker node (rotation and scale from two patterns), and Follow Track for size and angle
+- [x] Compositing: Puppet: pins bend a picture like a puppet, animated, turned and stiffened (user request, #83; spec 347)
+- [x] Compositing: 3D: move, rotate and scale handles, fixed views and looking through cameras in the viewer, shadows, physically based materials, OBJ and glTF models, Torus and Duplicate 3D (user request, #82; specs 349 to 352)
+- [x] Compositing: Object Removal with a local AI fill that uses the real background first, and a Magic Mask as its mask; Magic Mask follows with SAM 2.1 (user request, #98; specs 353, 354)
 - [x] Compositing: Ultra Keyer, Delta Keyer advanced tabs (Pre-Matte Blur, Erode / Dilate, Matte Blur, Fringe, Replace Mode), Matte Control (Garbage and Solid masks, Restore Fringe) and a Clean Plate input
 - [x] Compositing: Light Wrap and Soft Glow nodes
 - [x] Compositing: particles: pEmitter, pRender, pMerge, pGravity, pTurbulence (2D output; more forces, mask regions and 3D output are open, spec 129.10)
@@ -520,6 +529,7 @@ Version 0.18.0: the bugs and requests from GitHub, a new website, and these four
 - [x] Deliver: render range In/Out or entire timeline and subtitle export (spec 45)
 - [x] Deliver: Render complete notification with Open Folder and Play (v1.1.1 notes)
 - [x] Deliver: resolution presets in Timeline and Project Settings (v1.1.0 notes)
+- [x] Deliver: pause a render, go back to an earlier frame after an edit, continue after a stop or a crash (H.264 and H.265 movies; spec 338)
 
 ### Metadata panel
 
