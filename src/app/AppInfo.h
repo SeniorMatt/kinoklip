@@ -38,8 +38,11 @@ inline QString nightlyBuildCommit()
             dir = QFileInfo(exe).absolutePath() + QStringLiteral("/..");
         }
         QFile f(QDir::cleanPath(dir + QStringLiteral("/usr/share/kinoklip/nightly-build")));
-        if (!f.open(QIODevice::ReadOnly))
-            return QString();
+        if (!f.open(QIODevice::ReadOnly)) {
+            f.setFileName(QDir::cleanPath(dir + QStringLiteral("/share/kinoklip/nightly-build"))); // Flatpak: /app
+            if (!f.open(QIODevice::ReadOnly))
+                return QString();
+        }
         return QString::fromUtf8(f.readLine(64)).trimmed();
     }();
     return commit;

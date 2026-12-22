@@ -26,6 +26,7 @@
 #include <QSettings>
 #include <QSignalSpy>
 #include <QStandardPaths>
+#include <QFileInfo>
 #include <QTest>
 
 #include <algorithm>
@@ -264,6 +265,21 @@ private slots:
                                .arg(QLatin1String(c.what), c.old.name())));
         }
         switchTo(QStringLiteral("Kinoklip"));
+    }
+
+    // Plasma reads the title bar's colours from this file itself: a path inside the program gave a
+    // white title bar over a dark window (Flatpak).
+    void theTitleBarSchemeIsARealFile()
+    {
+        if (!theme::haveKdeFrameworks())
+            QSKIP("no KDE Frameworks in this build");
+        const QString before = theme::currentColorScheme();
+        for (const char* id : {"Kinoklip", "BreezeDark", "BreezeLight"}) {
+            theme::setColorScheme(QLatin1String(id));
+            const QString path = qApp->property("KDE_COLOR_SCHEME_PATH").toString();
+            QVERIFY2(!path.startsWith(QLatin1Char(':')) && QFileInfo(path).isFile(), qPrintable(path));
+        }
+        theme::setColorScheme(before);
     }
 };
 

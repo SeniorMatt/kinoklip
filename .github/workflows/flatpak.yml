@@ -102,6 +102,13 @@ jobs:
       - name: Flathub remote in the fresh system installation
         run: flatpak remote-add --system --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
 
+      - name: Nightly marker
+        if: ${{ inputs.branch == 'nightly' }}
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git rev-parse --short=7 HEAD > packaging/flatpak/nightly-build
+          cat packaging/flatpak/nightly-build
+
       # One slow server (a timeout) used to fail the whole build: fetch the sources first, with retries.
       # The build step below finds them in .flatpak-builder.
       - name: Download the sources

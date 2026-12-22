@@ -300,6 +300,24 @@ constexpr double kPanelStrip = 14.0;
 constexpr double kPanelBelow = 14.0;
 constexpr double kPanelFieldsGap = 13.0;
 constexpr double kPanelStripWidth = 148.0;
+
+/// Resolve's spacing around the disc for a column @p height px high. In a low window the empty
+/// space gives way first, and only then the disc gets smaller (it used to shrink to a dot).
+struct PanelSpacing
+{
+    double title = kPanelTitle, gap = kPanelGap, below = kPanelBelow, fields = kPanelFieldsGap;
+    [[nodiscard]] double around() const { return title + gap + kPanelStrip + below; }
+};
+
+PanelSpacing panelSpacing(double height)
+{
+    constexpr PanelSpacing kTight {19.0, 35.0, 1.0, 5.0};
+    const PanelSpacing full;
+    const double t = std::clamp(
+        (height - kPanelDisc - kTight.around()) / (full.around() - kTight.around()), 0.0, 1.0);
+    return {std::lerp(kTight.title, full.title, t), std::lerp(kTight.gap, full.gap, t),
+        std::lerp(kTight.below, full.below, t), std::lerp(kTight.fields, full.fields, t)};
+}
 } // namespace
 
 void ColorWheel::setPanelLayout(bool on)
@@ -312,10 +330,10 @@ void ColorWheel::setPanelLayout(bool on)
 QRectF ColorWheel::discRect() const
 {
     if (m_panel) {
-        const double side = std::max(10.0,
-            std::min({kPanelDisc, double(width()) - 6,
-                height() - kPanelTitle - kPanelGap - kPanelStrip - kPanelBelow}));
-        return QRectF((width() - side) / 2, kPanelTitle, side, side);
+        const PanelSpacing space = panelSpacing(height());
+        const double side = std::max(
+            10.0, std::min({kPanelDisc, double(width()) - 6, height() - space.around()}));
+        return QRectF((width() - side) / 2, space.title, side, side);
     }
     const double top = kTitleHeight;
     const double side
@@ -325,7 +343,7 @@ QRectF ColorWheel::discRect() const
 
 double ColorWheel::fieldsTop() const
 {
-    return discRect().bottom() + kPanelFieldsGap;
+    return discRect().bottom() + panelSpacing(height()).fields;
 }
 
 double ColorWheel::stripWidth() const
@@ -347,7 +365,7 @@ QRectF ColorWheel::resetRect() const
 {
     const QRectF d = discRect();
     if (m_panel)
-        return QRectF(d.center().x() + 66 - 12, 8, 24, 24);
+        return QRectF(d.center().x() + 66 - 12, std::max(-2.0, d.top() - 28), 24, 24);
     return QRectF(
         std::min(d.right(), double(width())) - kTitleHeight, 0, kTitleHeight, kTitleHeight);
 }
@@ -356,7 +374,7 @@ QRectF ColorWheel::stripRect() const
 {
     const QRectF d = discRect();
     if (m_panel)
-        return QRectF((width() - stripWidth()) / 2, d.bottom() + kPanelGap, stripWidth(), kPanelStrip);
+        return QRectF((width() - stripWidth()) / 2, d.bottom() + panelSpacing(height()).gap, stripWidth(), kPanelStrip);
     const double w = std::min(double(width()) - 8, d.width() + 8);
     return QRectF((width() - w) / 2, d.bottom() + 5, w, kStripHeight);
 }
@@ -745,8 +763,9 @@ QRectF PrimaryBars::barRect(int channel) const
     }
     // Resolve look: 17 px wide bars on a 29 px pitch, as tall as the wheel's disc, in the same
     // column.
-    const double top = kPanelTitle + 2;
-    const double h = std::max(10.0, std::min(kPanelDisc - 4, height() - top - kPanelGap - kPanelStrip - kPanelBelow));
+    const PanelSpacing space = panelSpacing(height());
+    const double top = space.title + 2;
+    const double h = std::max(10.0, std::min(kPanelDisc - 4, height() - 2 - space.around()));
     const double pitch = std::min(29.0, (double(width()) - 8) / 4);
     const double total = pitch * 4;
     const double left = (width() - total) / 2;

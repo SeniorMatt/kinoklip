@@ -1560,6 +1560,40 @@ private slots:
         QCOMPARE(page->currentPalette(), ColorPage::Palette::Blur);
     }
 
+    // Owner's screenshot (1176 x 676): the wheels shrank to dots, their fields lay on the bottom row, and
+    // the icons of the palette bar ran into each other.
+    void aLowWindowKeepsWheelsFieldsAndIconsApart()
+    {
+        Fixture f;
+        f.showPage(QSize(1176, 676));
+        for (int i = 0; i < 5; ++i)
+            QTest::qWait(20);
+        ColorPage* page = f.page();
+        auto* wheel = page->findChild<ColorWheel*>(QStringLiteral("ColorWheel_Lift"));
+        QVERIFY(wheel && wheel->isVisible());
+        if (f.window->height() <= 720)
+            QVERIFY2(wheel->discRect().width() >= 40, qPrintable(QString::number(wheel->discRect().width())));
+        auto* lift = page->findChild<ValueField*>(QStringLiteral("Primaries_") + gk::wheelKey(gradekeys::Wheel::Lift, 0));
+        auto* sat = page->findChild<ValueField*>(QStringLiteral("Primaries_") + gk::Saturation);
+        QVERIFY(lift && sat);
+        const int liftBottom = lift->mapTo(page, QPoint(0, lift->height())).y();
+        QVERIFY2(liftBottom <= sat->mapTo(page, QPoint(0, 0)).y() + 1, qPrintable(QString::number(liftBottom)));
+        for (QWidget* bar : page->findChildren<QWidget*>(QStringLiteral("ColorPaletteBar"))) {
+            int right = -1;
+            for (QToolButton* b : bar->findChildren<QToolButton*>()) {
+                QVERIFY2(b->x() > right, qPrintable(b->toolTip()));
+                right = b->geometry().right();
+            }
+            QVERIFY(right <= bar->width());
+        }
+        page->showPalette(ColorPage::Palette::Blur);
+        QTest::qWait(20);
+        auto* bar = page->findChild<LevelBar*>(QStringLiteral("BlurBar_") + gk::BlurRadiusR);
+        QVERIFY2(bar && bar->isVisible() && bar->height() >= 36, "Blur bar");
+        const QPoint below = page->findChild<ValueField*>(QStringLiteral("Blur_") + gk::BlurRadiusR)->mapTo(page, QPoint(0, 20));
+        QVERIFY(below.y() < page->height());
+    }
+
     void rgbMixerPalette()
     {
         Fixture f;
