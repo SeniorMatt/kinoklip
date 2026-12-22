@@ -14,8 +14,8 @@ X extracts, V splices in, B overwrites) and M , . / trim. I and O mark too.
 - **likely**: believed correct, not checked against the program;
 - **unsure**: best guess; please correct it in `scripts/keymap-presets.py` if it differs.
 
-Counts: 442 commands; 43 mapped to Media Composer's key (sure 35, likely 6,
-unsure 2); 156 keep the default (Resolve) key; 13 have no key because
+Counts: 443 commands; 43 mapped to Media Composer's key (sure 35, likely 6,
+unsure 2); 157 keep the default (Resolve) key; 13 have no key because
 Media Composer uses it for something else; 230 have no key in either.
 
 To change a key: edit the preset's section in `scripts/keymap-presets.py` and run it (it writes
@@ -253,6 +253,7 @@ shares with a Media Composer command was removed, see the note).
 | Split Screen (turn the viewer's split screen on or off, in the mode last used) | `color.split_screen` | `Ctrl+Alt+W` |  |
 | Lightbox (a grid of the graded thumbnails of every clip on the timeline) | `color.lightbox` | `Ctrl+Alt+L` |  |
 | Help for This (opens the user guide's article for the effect, panel or page you are on) | `help.guide_context` | `F1` |  |
+| Command Palette (search every command and run it) | `help.command_palette` | `Ctrl+Shift+P` |  |
 
 ## Media Composer commands Kinoklip does not have (gaps)
 

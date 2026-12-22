@@ -3828,6 +3828,10 @@ Das Programm wurde wahrscheinlich vom System beendet, weil der Arbeitsspeicher d
         <source>Listens to the timeline&apos;s audio on this computer and writes the speech as a new subtitle track, with the time of every word.</source>
         <translation>Hört sich den Ton der Timeline auf diesem Computer an und schreibt die Sprache als neue Untertitelspur mit der Zeit jedes Worts.</translation>
     </message>
+    <message>
+        <source>Search every command by name and run it. The last ones you used come first.</source>
+        <translation>Jeden Befehl nach Namen suchen und ausführen. Die zuletzt benutzten stehen oben.</translation>
+    </message>
 </context>
 <context>
     <name>kk::ActionRegistry</name>
@@ -26773,6 +26777,10 @@ Dateien mit %1 importieren oder hier ablegen.</translation>
         <source>Subtitles</source>
         <translation>Untertitel</translation>
     </message>
+    <message>
+        <source>Command Palette…</source>
+        <translation>Befehlspalette…</translation>
+    </message>
 </context>
 <context>
     <name>kk::MenuSearchBox</name>
@@ -37381,6 +37389,10 @@ Kinoklip neu starten, um sie anzuwenden.</translation>
         <source>Create Subtitles from &amp;Audio…</source>
         <translation>Untertitel aus &amp;Ton erstellen …</translation>
     </message>
+    <message>
+        <source>Command &amp;Palette…</source>
+        <translation>Befehlspalette…</translation>
+    </message>
 </context>
 <context>
     <name>kk::StoragePage</name>
@@ -39829,6 +39841,10 @@ Einen Multicam-Clip aus dem Medienpool öffnen oder den Abspielkopf über einen 
     <message>
         <source>Added to the render queue</source>
         <translation>Zur Render-Warteschlange hinzugefügt</translation>
+    </message>
+    <message>
+        <source>Command palette</source>
+        <translation>Befehlspalette</translation>
     </message>
 </context>
 <context>

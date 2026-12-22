@@ -3836,6 +3836,10 @@ The program was probably closed by the system because the computer ran out of me
         <source>Listens to the timeline&apos;s audio on this computer and writes the speech as a new subtitle track, with the time of every word.</source>
         <translation>Прослушивает звук таймлайна на этом компьютере и записывает речь как новую дорожку субтитров с временем каждого слова.</translation>
     </message>
+    <message>
+        <source>Search every command by name and run it. The last ones you used come first.</source>
+        <translation>Найти любую команду по названию и выполнить её. Последние использованные идут первыми.</translation>
+    </message>
 </context>
 <context>
     <name>kk::ActionRegistry</name>
@@ -26792,6 +26796,10 @@ Import files with %1 or drop them here.</source>
         <source>Subtitles</source>
         <translation>Субтитры</translation>
     </message>
+    <message>
+        <source>Command Palette…</source>
+        <translation>Палитра команд…</translation>
+    </message>
 </context>
 <context>
     <name>kk::MenuSearchBox</name>
@@ -37407,6 +37415,10 @@ Restart Kinoklip to apply them.</source>
         <source>Create Subtitles from &amp;Audio…</source>
         <translation>Создать субтитры из &amp;звука…</translation>
     </message>
+    <message>
+        <source>Command &amp;Palette…</source>
+        <translation>Палитра команд…</translation>
+    </message>
 </context>
 <context>
     <name>kk::StoragePage</name>
@@ -39855,6 +39867,10 @@ Open a multicam clip from the media pool or move the playhead over one.</source>
     <message>
         <source>Added to the render queue</source>
         <translation>Добавлено в очередь рендера</translation>
+    </message>
+    <message>
+        <source>Command palette</source>
+        <translation>Палитра команд</translation>
     </message>
 </context>
 <context>

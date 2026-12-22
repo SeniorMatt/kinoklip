@@ -629,6 +629,7 @@ Menu helpMenu()
         A("help.community", "Discord Community"),
         A("help.support", "Support on Ko-fi"),
         S(),
+        A("help.command_palette", "Command Palette…"),
         A("help.export_log", "Export Log File…"),
     });
 }

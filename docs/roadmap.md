@@ -37,7 +37,6 @@ Version 0.18.0: the bugs and requests from GitHub, a new website, and these four
 - [ ] Effects: lens correction with lensfun profiles: distortion, vignetting and chromatic aberration of real lenses
 - [ ] Color: film emulation looks from open film profiles, and a LUT made from a reference picture
 - [ ] Audio: split a song into stems (vocals, drums, bass, other) with an open local model (optional AI)
-- [ ] Interface: command palette: search and run any command by name (Ctrl+Shift+P)
 
 ## Later
 
@@ -149,6 +148,7 @@ Version 0.18.0: the bugs and requests from GitHub, a new website, and these four
 
 ## Done
 
+- [x] Interface: command palette: search and run any command by name (Ctrl+Shift+P)
 - [x] Interface: Vim mode for Neovim users: a whole film with the keyboard alone, trimming in INSERT, Space menus and clip commands (owner, 0.18)
 - [x] Titles: automatic subtitles and transcription on your own computer with whisper.cpp (language choice, subtitle track, optional AI) (user request)
 - [x] Titles: animated subtitles: word by word highlight from the times of the spoken words

@@ -1888,6 +1888,7 @@ QCoreApplication::translate("kk::MenuLayouts", "Color");
 QCoreApplication::translate("kk::MenuLayouts", "Color Page");
 QCoreApplication::translate("kk::MenuLayouts", "Colour Scheme");
 QCoreApplication::translate("kk::MenuLayouts", "Colour…");
+QCoreApplication::translate("kk::MenuLayouts", "Command Palette…");
 QCoreApplication::translate("kk::MenuLayouts", "Compact…");
 QCoreApplication::translate("kk::MenuLayouts", "Compositing");
 QCoreApplication::translate("kk::MenuLayouts", "Composition");

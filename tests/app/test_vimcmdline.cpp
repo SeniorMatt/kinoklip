@@ -829,6 +829,30 @@ private slots:
         QVERIFY(QApplication::focusWidget() == f.timeline()); // the focus comes back
     }
 
+    // Spec 291: the palette for everyone: no Vim mode needed, only what can run, recent ones first.
+    void commandPalette()
+    {
+        Fixture f;
+        QSettings().remove(QStringLiteral("palette/recent"));
+        QAction* open = f.actions.action(QStringLiteral("help.command_palette"));
+        QAction* snap = f.actions.action(QStringLiteral("timeline.snapping"));
+        QVERIFY(open && snap);
+        const bool before = snap->isChecked();
+        open->trigger();
+        auto* picker = f.window->findChild<VimPicker*>();
+        QVERIFY(picker && picker->isOpen());
+        QVERIFY(picker->visibleTexts().size() > 50);
+        picker->setFilter(QStringLiteral("snapp"));
+        QVERIFY2(picker->currentText().contains(QLatin1String("Snapping")), qPrintable(picker->currentText()));
+        QVERIFY(picker->acceptCurrent());
+        QCOMPARE(snap->isChecked(), !before);
+        QVERIFY(!picker->isOpen());
+        open->trigger();
+        QVERIFY(picker->visibleTexts().first().contains(QLatin1String("Snapping")));
+        picker->closePicker();
+        QCOMPARE(snap->isChecked(), !before);
+    }
+
     void commandPickerRunsTheAction()
     {
         Fixture f;

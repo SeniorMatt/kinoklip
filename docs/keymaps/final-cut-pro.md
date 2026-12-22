@@ -16,8 +16,8 @@ leaves a gap.
 - **likely**: believed correct, not checked against the program;
 - **unsure**: best guess; please correct it in `scripts/keymap-presets.py` if it differs.
 
-Counts: 442 commands; 88 mapped to Final Cut Pro's key (sure 75, likely 12,
-unsure 1); 123 keep the default (Resolve) key; 9 have no key because
+Counts: 443 commands; 88 mapped to Final Cut Pro's key (sure 75, likely 12,
+unsure 1); 124 keep the default (Resolve) key; 9 have no key because
 Final Cut Pro uses it for something else; 222 have no key in either.
 
 To change a key: edit the preset's section in `scripts/keymap-presets.py` and run it (it writes
@@ -263,6 +263,7 @@ shares with a Final Cut Pro command was removed, see the note).
 | Split Screen (turn the viewer's split screen on or off, in the mode last used) | `color.split_screen` | `Ctrl+Alt+W` |  |
 | Lightbox (a grid of the graded thumbnails of every clip on the timeline) | `color.lightbox` | `Ctrl+Alt+L` |  |
 | Help for This (opens the user guide's article for the effect, panel or page you are on) | `help.guide_context` | `F1` |  |
+| Command Palette (search every command and run it) | `help.command_palette` | `Ctrl+Shift+P` |  |
 
 ## Final Cut Pro commands Kinoklip does not have (gaps)
 

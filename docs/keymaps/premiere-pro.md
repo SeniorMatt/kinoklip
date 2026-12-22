@@ -13,8 +13,8 @@ Kinoklip's matching panels; its workspaces (Alt+Shift+1 ...) switch Kinoklip's p
 - **likely**: believed correct, not checked against the program;
 - **unsure**: best guess; please correct it in `scripts/keymap-presets.py` if it differs.
 
-Counts: 442 commands; 87 mapped to Premiere Pro's key (sure 58, likely 22,
-unsure 7); 123 keep the default (Resolve) key; 7 have no key because
+Counts: 443 commands; 87 mapped to Premiere Pro's key (sure 58, likely 22,
+unsure 7); 124 keep the default (Resolve) key; 7 have no key because
 Premiere Pro uses it for something else; 225 have no key in either.
 
 To change a key: edit the preset's section in `scripts/keymap-presets.py` and run it (it writes
@@ -257,6 +257,7 @@ shares with a Premiere Pro command was removed, see the note).
 | Split Screen (turn the viewer's split screen on or off, in the mode last used) | `color.split_screen` | `Ctrl+Alt+W` |  |
 | Lightbox (a grid of the graded thumbnails of every clip on the timeline) | `color.lightbox` | `Ctrl+Alt+L` |  |
 | Help for This (opens the user guide's article for the effect, panel or page you are on) | `help.guide_context` | `F1` |  |
+| Command Palette (search every command and run it) | `help.command_palette` | `Ctrl+Shift+P` |  |
 
 ## Premiere Pro commands Kinoklip does not have (gaps)
 

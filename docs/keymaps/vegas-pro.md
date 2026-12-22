@@ -14,8 +14,8 @@ the page keys keep Kinoklip's (Resolve's) keys.
 - **likely**: believed correct, not checked against the program;
 - **unsure**: best guess; please correct it in `scripts/keymap-presets.py` if it differs.
 
-Counts: 442 commands; 39 mapped to Vegas Pro's key (sure 17, likely 20,
-unsure 2); 168 keep the default (Resolve) key; 7 have no key because
+Counts: 443 commands; 39 mapped to Vegas Pro's key (sure 17, likely 20,
+unsure 2); 169 keep the default (Resolve) key; 7 have no key because
 Vegas Pro uses it for something else; 228 have no key in either.
 
 To change a key: edit the preset's section in `scripts/keymap-presets.py` and run it (it writes
@@ -255,6 +255,7 @@ shares with a Vegas Pro command was removed, see the note).
 | Split Screen (turn the viewer's split screen on or off, in the mode last used) | `color.split_screen` | `Ctrl+Alt+W` |  |
 | Lightbox (a grid of the graded thumbnails of every clip on the timeline) | `color.lightbox` | `Ctrl+Alt+L` |  |
 | Help for This (opens the user guide's article for the effect, panel or page you are on) | `help.guide_context` | `F1` |  |
+| Command Palette (search every command and run it) | `help.command_palette` | `Ctrl+Shift+P` |  |
 
 ## Vegas Pro commands Kinoklip does not have (gaps)
 

@@ -3820,6 +3820,10 @@ The program was probably closed by the system because the computer ran out of me
         <source>Listens to the timeline&apos;s audio on this computer and writes the speech as a new subtitle track, with the time of every word.</source>
         <translation>在本机上聆听时间线的音频，并将语音写成新的字幕轨道，附带每个词的时间。</translation>
     </message>
+    <message>
+        <source>Search every command by name and run it. The last ones you used come first.</source>
+        <translation>按名称搜索并运行任何命令。最近使用的排在最前。</translation>
+    </message>
 </context>
 <context>
     <name>kk::ActionRegistry</name>
@@ -26754,6 +26758,10 @@ Import files with %1 or drop them here.</source>
         <source>Subtitles</source>
         <translation>字幕</translation>
     </message>
+    <message>
+        <source>Command Palette…</source>
+        <translation>命令面板…</translation>
+    </message>
 </context>
 <context>
     <name>kk::MenuSearchBox</name>
@@ -37355,6 +37363,10 @@ Restart Kinoklip to apply them.</source>
         <source>Create Subtitles from &amp;Audio…</source>
         <translation>从音频创建字幕(&amp;A)…</translation>
     </message>
+    <message>
+        <source>Command &amp;Palette…</source>
+        <translation>命令面板…</translation>
+    </message>
 </context>
 <context>
     <name>kk::StoragePage</name>
@@ -39803,6 +39815,10 @@ Open a multicam clip from the media pool or move the playhead over one.</source>
     <message>
         <source>Added to the render queue</source>
         <translation>已添加到渲染队列</translation>
+    </message>
+    <message>
+        <source>Command palette</source>
+        <translation>命令面板</translation>
     </message>
 </context>
 <context>

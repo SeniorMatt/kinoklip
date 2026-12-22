@@ -14,8 +14,8 @@ tools; V and B insert and overwrite the clip zone.
 - **likely**: believed correct, not checked against the program;
 - **unsure**: best guess; please correct it in `scripts/keymap-presets.py` if it differs.
 
-Counts: 442 commands; 41 mapped to Kdenlive's key (sure 29, likely 11,
-unsure 1); 167 keep the default (Resolve) key; 6 have no key because
+Counts: 443 commands; 41 mapped to Kdenlive's key (sure 29, likely 11,
+unsure 1); 168 keep the default (Resolve) key; 6 have no key because
 Kdenlive uses it for something else; 228 have no key in either.
 
 To change a key: edit the preset's section in `scripts/keymap-presets.py` and run it (it writes
@@ -255,6 +255,7 @@ shares with a Kdenlive command was removed, see the note).
 | Split Screen (turn the viewer's split screen on or off, in the mode last used) | `color.split_screen` | `Ctrl+Alt+W` |  |
 | Lightbox (a grid of the graded thumbnails of every clip on the timeline) | `color.lightbox` | `Ctrl+Alt+L` |  |
 | Help for This (opens the user guide's article for the effect, panel or page you are on) | `help.guide_context` | `F1` |  |
+| Command Palette (search every command and run it) | `help.command_palette` | `Ctrl+Shift+P` |  |
 
 ## Kdenlive commands Kinoklip does not have (gaps)
 

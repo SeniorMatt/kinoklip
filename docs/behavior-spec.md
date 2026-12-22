@@ -4499,3 +4499,10 @@ The Inspector's Transform, Cropping and Masks sections stay as they are (Resolve
 | 290.3 | Speech is recognised on a worker thread from the timeline's mixed audio (or the chosen audio tracks, or the In/Out range) at 16 kHz mono, with progress and Cancel; cancelling changes nothing. | done (autosubs) |
 | 290.4 | The words are split into lines by the character limit, the line count, pauses and the gap setting; caption times follow the timeline frame rate and start at the In point when the range is used. | done (autosubs) |
 | 290.5 | The result is a new subtitle track added in one undo step; every caption keeps its word times, so caption animation styles use them, and they are saved in the project. | done (autosubs) |
+
+## 291. Command palette
+
+| # | Behaviour | Status |
+|---|---|---|
+| 291.1 | Help > Command Palette (Ctrl+Shift+P) lists every command that can run now, with its shortcut and what it does. Typing filters by letters in order; Enter runs the command, Esc closes. It works with and without Vim mode. | done (vimcmdline) |
+| 291.2 | The last eight commands chosen in it come first while nothing is typed. | done (vimcmdline) |

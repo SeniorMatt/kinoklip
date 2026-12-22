@@ -1212,6 +1212,8 @@ void MainWindow::connectAppActions()
     connectDialogActions(m_ctx, this, [this] { applyStoredPreferences(); });
     connect(actions.action(QStringLiteral("help.welcome")), &QAction::triggered, this,
         [this] { showWelcome(); });
+    connect(actions.action(QStringLiteral("help.command_palette")), &QAction::triggered, this,
+        [this] { m_vim->openPicker(QStringLiteral("palette")); });
     connect(actions.action(QStringLiteral("help.checkupdates")), &QAction::triggered, this, [this] {
         auto* dlg = new kk::update::UpdateDialog(this);
         dlg->setAttribute(Qt::WA_DeleteOnClose);

@@ -3828,6 +3828,10 @@ Probablemente el sistema cerró el programa porque el equipo se quedó sin memor
         <source>Listens to the timeline&apos;s audio on this computer and writes the speech as a new subtitle track, with the time of every word.</source>
         <translation>Escucha el audio de la línea de tiempo en este equipo y escribe el habla como una nueva pista de subtítulos, con el tiempo de cada palabra.</translation>
     </message>
+    <message>
+        <source>Search every command by name and run it. The last ones you used come first.</source>
+        <translation>Busca cualquier comando por su nombre y ejecútalo. Los últimos que usaste aparecen primero.</translation>
+    </message>
 </context>
 <context>
     <name>kk::ActionRegistry</name>
@@ -26773,6 +26777,10 @@ Importar archivos con %1 o soltarlos aquí.</translation>
         <source>Subtitles</source>
         <translation>Subtítulos</translation>
     </message>
+    <message>
+        <source>Command Palette…</source>
+        <translation>Paleta de comandos…</translation>
+    </message>
 </context>
 <context>
     <name>kk::MenuSearchBox</name>
@@ -37381,6 +37389,10 @@ Reiniciar Kinoklip para aplicarlos.</translation>
         <source>Create Subtitles from &amp;Audio…</source>
         <translation>Crear subtítulos desde el &amp;audio…</translation>
     </message>
+    <message>
+        <source>Command &amp;Palette…</source>
+        <translation>Paleta de comandos…</translation>
+    </message>
 </context>
 <context>
     <name>kk::StoragePage</name>
@@ -39829,6 +39841,10 @@ Abrir un clip multicámara del panel de medios o mover el cabezal de reproducci�
     <message>
         <source>Added to the render queue</source>
         <translation>Añadido a la cola de render</translation>
+    </message>
+    <message>
+        <source>Command palette</source>
+        <translation>Paleta de comandos</translation>
     </message>
 </context>
 <context>

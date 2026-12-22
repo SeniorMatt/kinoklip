@@ -15,6 +15,7 @@
 #include "ui/mediapool/MediaPoolPanel.h"
 #include "ui/timeline/VimTimelineHost.h"
 
+#include <QSettings>
 #include <QAction>
 #include <QKeySequence>
 #include <QMenu>
@@ -126,6 +127,41 @@ bool VimController::openPicker(const QString& kind)
             if (!a->isEnabled())
                 say(tr("%1 is not available now").arg(item.text), false);
             else
+                a->trigger();
+        };
+    } else if (kind == QLatin1String("palette")) {
+        // The command palette (Help menu, with or without Vim mode): what can be done now, in plain
+        // words; the last commands chosen here come first.
+        title = tr("Command palette");
+        const QString recentKey = QStringLiteral("palette/recent");
+        const QStringList recent = QSettings().value(recentKey).toStringList();
+        if (m_ctx.actions) {
+            QStringList ids = m_ctx.actions->ids();
+            for (qsizetype i = recent.size() - 1; i >= 0; --i) {
+                if (ids.removeOne(recent[i]))
+                    ids.prepend(recent[i]);
+            }
+            for (const QString& id : std::as_const(ids)) {
+                QAction* a = m_ctx.actions->action(id);
+                const QString text = a ? plain(a->text()) : QString();
+                if (text.isEmpty() || a->menu() || !a->isEnabled() || id == QLatin1String("help.command_palette"))
+                    continue;
+                const QString keys = a->shortcut().toString(QKeySequence::NativeText);
+                QString detail = a->statusTip().section(QStringLiteral(". "), 0, 0);
+                if (!keys.isEmpty())
+                    detail = keys + (detail.isEmpty() ? QString() : QStringLiteral("    ") + detail);
+                items.append({text, detail, id, {}});
+            }
+        }
+        chosen = [this, recentKey](const VimPickItem& item, bool) {
+            if (!m_ctx.actions || !m_ctx.actions->contains(item.id))
+                return;
+            QStringList used = QSettings().value(recentKey).toStringList();
+            used.removeAll(item.id);
+            used.prepend(item.id);
+            constexpr int kRecent = 8;
+            QSettings().setValue(recentKey, QStringList(used.mid(0, kRecent)));
+            if (QAction* a = m_ctx.actions->action(item.id); a->isEnabled())
                 a->trigger();
         };
     } else if (kind == QLatin1String("effects") || kind == QLatin1String("titles")
