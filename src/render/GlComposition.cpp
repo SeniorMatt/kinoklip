@@ -326,6 +326,7 @@ bool GlComposition::initialize(GlKit& kit, QString* why)
         || !build(kit, m_warp, "comp.warp", kWarpFragment, why)
         || !build(kit, m_resample, "comp.resample", resample.constData(), why)
         || !m_fx.initialize(kit, why) || !m_fxWarp.initialize(kit, why)
+        || !m_puppet.initialize(kit, why)
         || !m_fxColor.initialize(kit, why)
         || !m_fxMatte.initialize(kit, why))
         return false;
@@ -380,6 +381,7 @@ void GlComposition::destroy(GlKit& kit)
         p->destroy(kit.gl());
     m_fx.destroy(kit);
     m_fxWarp.destroy(kit);
+    m_puppet.destroy(kit);
     m_fxColor.destroy(kit);
     m_fxMatte.destroy(kit);
     m_stack.clear();
@@ -580,6 +582,9 @@ void GlComposition::evalNode(GlKit& kit, const CompEval& ev, int index)
         out = mixPass(kit, ev, textureOf(kit, mainOwner), textureOf(kit, fg),
             maskOwner >= 0 && !commonPass ? textureOf(kit, maskOwner) : 0, t);
         handledMask = true;
+    } else if (n.type == nodetypes::PlanarTracker
+        && n.params.staticValue(k::TrackMode).toString() == trackmodes::ShapeMask) {
+        out = uploadedImage(kit, ev, compmath::planarShapeMask(n.params, ev.compFrame, ev.size));
     } else if (n.type == nodetypes::Transform || n.type == nodetypes::Tracker
         || n.type == nodetypes::PlanarTracker || n.type == nodetypes::CornerPositioner) {
         out = transformNode(kit, ev, n, mainOwner);
@@ -603,7 +608,8 @@ void GlComposition::evalNode(GlKit& kit, const CompEval& ev, int index)
         out = colorNode(kit, ev, n, mainOwner);
     } else if (n.type == nodetypes::SoftGlow || n.type == nodetypes::LightWrap
         || n.type == nodetypes::Displace || n.type == nodetypes::VectorDistort
-        || n.type == nodetypes::GridWarp || n.type == nodetypes::DeltaKeyer
+        || n.type == nodetypes::GridWarp || n.type == nodetypes::Puppet
+        || n.type == nodetypes::DeltaKeyer
         || n.type == nodetypes::UltraKeyer || n.type == nodetypes::MatteControl
         || n.type == nodetypes::VectorMotionBlur) {
         out = filterNode(kit, ev, n, mainOwner);
@@ -1229,6 +1235,10 @@ PooledTarget GlComposition::filterNode(
             return {};
         return m_fxWarp.vectorMotionBlur(
             kit, *in, *map, compmath::vectorBlurParams(n.params, ev.compFrame), ev.scale);
+    }
+    if (n.type == nodetypes::Puppet) {
+        return m_puppet.draw(kit, *in,
+            compmath::puppetWarp(n.params, double(ev.compFrame), ev.frame), ev.scale);
     }
     if (n.type == nodetypes::GridWarp) {
         return m_fxWarp.gridWarp(kit, *in,

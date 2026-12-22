@@ -30,6 +30,12 @@ struct PlanarSettings
     /// current frame (the target changes its look slowly). 0 = never.
     double refreshBelow = 0.85;
     double inlierThreshold = 1.0; ///< RANSAC distance, pixels
+    /// What the plane may do besides moving (spec 348). Perspective: a full homography; shear
+    /// without it: an affine map; else movement with the scale and rotation asked for.
+    bool scale = true;
+    bool rotation = true;
+    bool shear = true;
+    bool perspective = true;
 };
 
 /// Result of following the plane into one more frame.

@@ -6,6 +6,7 @@
 #include "compositing/tracking/camera/CameraExport.h"
 
 #include "compositing/RotoAssist.h"
+#include "compositing/tracking/PlanarLayers.h"
 #include "compositing/tracking/TrackFollow.h"
 #include "compositing/tracking/TrackLink.h"
 #include "core/CompOps.h"
@@ -13,6 +14,7 @@
 #include "core/NodeRegistry.h"
 #include "core/PaintStrokes.h"
 #include "render/CompMath.h"
+#include "render/CompPuppet.h"
 #include "ui/common/SchemeColors.h"
 #include "ui/comp/CompSession.h"
 #include "ui/viewer/ViewerSurface.h"
@@ -89,6 +91,48 @@ void autoSmooth(MaskPath& path, qsizetype i, bool closed)
     path[i].inX = -d.x();
     path[i].inY = -d.y();
     path[i].smooth = true;
+}
+
+/// A corner dragged on a tracked surface corrects the drift: the difference from the track goes
+/// into the correction keys (zero at the frame the track started from), the track stays.
+void correctSurface(CompNode& n, int64_t frame, QMap<QString, double>& scalars)
+{
+    if (!n.params.values.value(nodekeys::planarCorner(0, false)).isAnimated())
+        return;
+    const int64_t anchor = int64_t(std::llround(n.params.value(nodekeys::RefFrame, 0, 0.0)));
+    for (int i = 0; i < nodekeys::kPlanarCorners; ++i) {
+        for (const bool y : {false, true}) {
+            const QString key = nodekeys::planarCorner(i, y);
+            const auto it = scalars.constFind(key);
+            if (it == scalars.constEnd())
+                continue;
+            AnimatedValue& adjust = n.params.animated(nodekeys::planarAdjust(i, y), 0);
+            if (!adjust.isAnimated())
+                adjust.setKey(anchor, 0, Interp::Linear);
+            adjust.setKey(frame, *it - n.params.value(key, frame, 0.5), Interp::Linear);
+            scalars.remove(key);
+        }
+    }
+}
+
+/// Moves point @p index of the active layer's shape to @p to as seen on @p frame.
+void moveShapePoint(CompNode& n, int64_t frame, int index, QPointF to, QSizeF size)
+{
+    tracking::PlanarLayers layers = tracking::decodeLayers(
+        n.params.staticValue(nodekeys::PlanarLayerList, QString()).toString());
+    const int active = int(std::lround(n.params.value(nodekeys::PlanarActiveLayer, 0, 0)));
+    if (active < 0 || active >= layers.size() || size.isEmpty() || index < 0
+        || index >= layers[active].points.size())
+        return;
+    bool invertible = false;
+    const QTransform back
+        = tracking::layerMotion(layers[active], frame, size).inverted(&invertible);
+    if (!invertible)
+        return;
+    const QPointF px
+        = back.map(QPointF(to.x() * size.width(), (1 - to.y()) * size.height()));
+    layers[active].points[index] = QPointF(px.x() / size.width(), 1 - px.y() / size.height());
+    n.params.setStatic(nodekeys::PlanarLayerList, tracking::encodeLayers(layers));
 }
 
 } // namespace
@@ -181,11 +225,50 @@ std::optional<CompViewerOverlay::State> CompViewerOverlay::state() const
         const bool pin = n->type == nodetypes::CornerPositioner;
         static constexpr double kPinX[4] = {0, 1, 1, 0}, kPinY[4] = {1, 1, 0, 0};
         for (int i = 0; i < nodekeys::kPlanarCorners; ++i) {
-            s.points.append(QPointF(value(nodekeys::planarCorner(i, false), pin ? kPinX[i] : 0.5),
-                value(nodekeys::planarCorner(i, true), pin ? kPinY[i] : 0.5)));
+            s.points.append(QPointF(
+                tracking::surfaceCorner(n->params, i, false, f, pin ? kPinX[i] : 0.5),
+                tracking::surfaceCorner(n->params, i, true, f, pin ? kPinY[i] : 0.5)));
             sum += s.points.last();
         }
         s.centre = sum / double(nodekeys::kPlanarCorners);
+        s.planarNode = !pin;
+        if (!pin) {
+            if (n->params.staticValue(nodekeys::PlanarShowGrid, false).toBool())
+                s.grid = std::clamp(
+                    int(std::lround(n->params.value(nodekeys::PlanarGridSize, 0, 8))), 2, 40);
+            const tracking::PlanarLayers layers = tracking::decodeLayers(
+                n->params.staticValue(nodekeys::PlanarLayerList, QString()).toString());
+            const QSizeF frame = m_session->frameSize();
+            s.activeShape = std::clamp(
+                int(std::lround(n->params.value(nodekeys::PlanarActiveLayer, 0, 0))), 0,
+                std::max(0, int(layers.size()) - 1));
+            const auto norm = [&](QPointF px) {
+                return QPointF(px.x() / frame.width(), 1.0 - px.y() / frame.height());
+            };
+            for (int i = 0; i < layers.size() && !frame.isEmpty(); ++i) {
+                QPolygonF shape;
+                for (const QPointF& pt : tracking::layerShape(layers[i], f, frame))
+                    shape << norm(pt);
+                s.shapes.append(shape);
+                if (i == s.activeShape) {
+                    const QTransform motion = tracking::layerMotion(layers[i], f, frame);
+                    for (const QPointF& pt : layers[i].points) {
+                        s.shapePoints.append(norm(motion.map(
+                            QPointF(pt.x() * frame.width(), (1 - pt.y()) * frame.height()))));
+                    }
+                }
+            }
+        }
+    }
+    if (s.keys.kind == compadapter::ViewerControl::Puppet) {
+        for (int i = 0; i < nodekeys::kPuppetPins; ++i) {
+            if (!n->params.staticValue(nodekeys::puppetPin(i, "On"), false).toBool())
+                continue;
+            s.pinSlots.append(i);
+            s.points.append(QPointF(value(nodekeys::puppetPin(i, "X"), 0.5),
+                value(nodekeys::puppetPin(i, "Y"), 0.5)));
+            s.pinAngles.append(value(nodekeys::puppetPin(i, "Angle"), 0.0));
+        }
     }
     if (s.keys.kind == compadapter::ViewerControl::Grid) {
         // width / height hold the grid's columns and rows; points the current position of every
@@ -435,6 +518,17 @@ std::optional<QPointF> CompViewerOverlay::handlePos(Handle handle, int pointInde
             return std::nullopt;
         return toWidget(s->points[pointIndex]);
     }
+    if (s->keys.kind == compadapter::ViewerControl::Puppet) {
+        // Points are addressed by pin slot; the angle knob belongs to the selected pin.
+        const int at = int(s->pinSlots.indexOf(pointIndex));
+        if (handle == Handle::Point && at >= 0)
+            return toWidget(s->points[at]);
+        const int sel = selectedPinAt(*s);
+        if (handle == Handle::Angle && sel >= 0)
+            return toWidget(s->points[sel])
+                + rotation(s->pinAngles[sel]).map(QPointF(0, -kKnobDistancePx));
+        return std::nullopt;
+    }
     if (s->keys.kind == compadapter::ViewerControl::Grid) {
         if (handle != Handle::Point || pointIndex < 0 || pointIndex >= s->points.size())
             return std::nullopt;
@@ -443,6 +537,10 @@ std::optional<QPointF> CompViewerOverlay::handlePos(Handle handle, int pointInde
     if (s->keys.kind == compadapter::ViewerControl::Planar) {
         if (handle == Handle::Point && pointIndex >= 0 && pointIndex < s->points.size())
             return toWidget(s->points[pointIndex]);
+        // Indices after the corners are the active shape's points.
+        const int shape = pointIndex - int(s->points.size());
+        if (handle == Handle::Point && shape >= 0 && shape < s->shapePoints.size())
+            return toWidget(s->shapePoints[shape]);
         return handle == Handle::Centre ? std::optional<QPointF>(toWidget(s->centre))
                                         : std::nullopt;
     }
@@ -537,6 +635,22 @@ CompViewerOverlay::Handle CompViewerOverlay::handleAt(QPointF pos, int* pointInd
         }
         return Handle::None;
     }
+    if (s->keys.kind == compadapter::ViewerControl::Puppet) {
+        for (int i = int(s->points.size()) - 1; i >= 0; --i) {
+            if (length(toWidget(s->points[i]) - pos) <= kHandleHitPx) {
+                if (pointIndex)
+                    *pointIndex = s->pinSlots[i];
+                return Handle::Point;
+            }
+        }
+        if (const auto knob = handlePos(Handle::Angle);
+            knob && length(*knob - pos) <= kHandleHitPx) {
+            if (pointIndex)
+                *pointIndex = m_selPoint;
+            return Handle::Angle;
+        }
+        return Handle::None;
+    }
     if (s->keys.kind == compadapter::ViewerControl::Grid) {
         int best = -1;
         double bestDistance = kHandleHitPx;
@@ -560,6 +674,13 @@ CompViewerOverlay::Handle CompViewerOverlay::handleAt(QPointF pos, int* pointInd
             if (length(quad.last() - pos) <= kHandleHitPx) {
                 if (pointIndex)
                     *pointIndex = i;
+                return Handle::Point;
+            }
+        }
+        for (int i = 0; i < s->shapePoints.size(); ++i) {
+            if (length(toWidget(s->shapePoints[i]) - pos) <= kHandleHitPx) {
+                if (pointIndex)
+                    *pointIndex = int(s->points.size()) + i;
                 return Handle::Point;
             }
         }
@@ -726,6 +847,10 @@ void CompViewerOverlay::paintEvent(QPaintEvent*)
             return;
         }
     }
+    if (s->keys.kind == compadapter::ViewerControl::Puppet) {
+        paintPuppet(p, *s);
+        return;
+    }
     if (s->keys.kind == compadapter::ViewerControl::Grid) {
         const int cols = int(s->width), rows = int(s->height);
         QPainterPath lines;
@@ -772,8 +897,37 @@ void CompViewerOverlay::paintEvent(QPaintEvent*)
         p.drawPath(diagonals);
         stroke(outline);
         stroke(cross);
+        if (s->grid > 0 && quad.size() == 4) {
+            QTransform onto;
+            const QPolygonF unit({QPointF(0, 0), QPointF(1, 0), QPointF(1, 1), QPointF(0, 1)});
+            if (QTransform::quadToQuad(unit, quad, onto)) {
+                p.setPen(QPen(sc.selection, 1.0));
+                for (int i = 1; i < s->grid; ++i) {
+                    const double t = double(i) / s->grid;
+                    p.drawLine(onto.map(QPointF(t, 0)), onto.map(QPointF(t, 1)));
+                    p.drawLine(onto.map(QPointF(0, t)), onto.map(QPointF(1, t)));
+                }
+            }
+        }
         for (const QPointF& corner : quad)
             handle(corner);
+        for (int i = 0; i < s->shapes.size(); ++i) {
+            QPainterPath shape;
+            QPolygonF widget;
+            for (const QPointF& pt : s->shapes[i])
+                widget << toWidget(pt);
+            shape.addPolygon(widget);
+            shape.closeSubpath();
+            p.setBrush(Qt::NoBrush);
+            p.setPen(QPen(QColor(0, 0, 0, 160), 3.0));
+            p.drawPath(shape);
+            p.setPen(QPen(i == s->activeShape ? sc.selection : QColor(255, 255, 255, 170), 1.5));
+            p.drawPath(shape);
+        }
+        for (const QPointF& pt : s->shapePoints)
+            handle(toWidget(pt));
+        if (m_drawing)
+            paintDrawn(p, *s);
         return;
     }
     if (m_drawing && s->keys.kind == compadapter::ViewerControl::Polygon) {
@@ -788,28 +942,7 @@ void CompViewerOverlay::paintEvent(QPaintEvent*)
         p.setBrush(Qt::NoBrush);
         p.setPen(QPen(QColor(255, 255, 255, 70), 1.0, Qt::DashLine));
         p.drawPath(old);
-        QPainterPath drawn;
-        for (int i = 0; i < m_drawPoints.size(); ++i) {
-            const QPointF w = pointToWidget(*s, m_drawPoints[i]);
-            i == 0 ? drawn.moveTo(w) : drawn.lineTo(w);
-        }
-        if (!m_drawPoints.isEmpty() && m_hovering) {
-            QPointF to = m_hover;
-            if (QGuiApplication::keyboardModifiers().testFlag(Qt::ShiftModifier)) {
-                if (const auto local = toLocal(*s, m_hover))
-                    to = pointToWidget(*s, compops::constrainToAngles(m_drawPoints.last(), *local));
-            }
-            drawn.lineTo(to);
-        }
-        stroke(drawn);
-        for (const QPointF& pt : m_drawPoints)
-            handle(pointToWidget(*s, pt));
-        if (m_drawPoints.size() > 2 && m_hovering
-            && length(pointToWidget(*s, m_drawPoints[0]) - m_hover) <= kHandleHitPx) {
-            p.setPen(QPen(QColor(255, 255, 255), 1.5));
-            p.setBrush(Qt::NoBrush);
-            p.drawEllipse(pointToWidget(*s, m_drawPoints[0]), kHandleSizePx, kHandleSizePx);
-        }
+        paintDrawn(p, *s);
         return;
     }
     if (s->keys.kind == compadapter::ViewerControl::Polygon) {
@@ -988,6 +1121,11 @@ void CompViewerOverlay::mousePressEvent(QMouseEvent* event)
     int point = -1;
     const Handle h
         = event->button() == Qt::LeftButton ? handleAt(event->position(), &point) : Handle::None;
+    if (h == Handle::None && event->button() == Qt::LeftButton && addPinAt(event->position())) {
+        setFocus(Qt::MouseFocusReason);
+        event->accept();
+        return;
+    }
     if (h == Handle::None || !m_session) {
         event->ignore();
         return;
@@ -1003,7 +1141,9 @@ void CompViewerOverlay::mousePressEvent(QMouseEvent* event)
     m_pressState = state();
     m_shiftDown = event->modifiers().testFlag(Qt::ShiftModifier);
     m_altDown = event->modifiers().testFlag(Qt::AltModifier);
-    if (h == Handle::Point || h == Handle::TanIn || h == Handle::TanOut) {
+    if (h == Handle::Point || h == Handle::TanIn || h == Handle::TanOut
+        || (h == Handle::Angle && m_pressState
+            && m_pressState->keys.kind == compadapter::ViewerControl::Puppet)) {
         setSelectedPoint(point);
         update();
     }
@@ -1076,6 +1216,7 @@ void CompViewerOverlay::applyDrag(QPointF pos)
     QMap<QString, double> scalars;
     std::optional<std::pair<int, QPointF>> movedPoint; ///< polygon point index, new position
     std::function<void(MaskPath&)> pathEdit; ///< Bezier / Text path: edits the path in place
+    std::optional<std::pair<int, QPointF>> movedShape; ///< planar shape point, normalised
     int activate = 0; ///< Tracker: the pattern that becomes the active one
     switch (m_drag) {
     case Handle::Centre: {
@@ -1129,6 +1270,18 @@ void CompViewerOverlay::applyDrag(QPointF pos)
         break;
     }
     case Handle::Angle: {
+        if (s0.keys.kind == compadapter::ViewerControl::Puppet) {
+            const int at = int(s0.pinSlots.indexOf(m_dragPoint));
+            if (at >= 0) {
+                const QPointF centre = toWidget(s0.points[at]);
+                const QPointF a = m_pressPos - centre, b = pos - centre;
+                double delta = std::atan2(b.y(), b.x()) - std::atan2(a.y(), a.x());
+                delta = std::remainder(delta, 2 * std::numbers::pi);
+                scalars.insert(nodekeys::puppetPin(m_dragPoint, "Angle"),
+                    s0.pinAngles[at] - delta * 180.0 / std::numbers::pi);
+            }
+            break;
+        }
         // Screen angles grow clockwise (y down); parameter angles counter-clockwise.
         const QPointF a = m_pressPos - c, b = pos - c;
         const double delta = std::atan2(b.y(), b.x()) - std::atan2(a.y(), a.x());
@@ -1136,6 +1289,15 @@ void CompViewerOverlay::applyDrag(QPointF pos)
         break;
     }
     case Handle::Point: {
+        if (s0.keys.kind == compadapter::ViewerControl::Puppet) {
+            const int at = int(s0.pinSlots.indexOf(m_dragPoint));
+            if (at >= 0) {
+                const QPointF n = toNormalised(toWidget(s0.points[at]) + pos - m_pressPos);
+                scalars.insert(nodekeys::puppetPin(m_dragPoint, "X"), n.x());
+                scalars.insert(nodekeys::puppetPin(m_dragPoint, "Y"), n.y());
+            }
+            break;
+        }
         if (s0.keys.kind == compadapter::ViewerControl::Grid) {
             const int cols = int(s0.width), rows = int(s0.height);
             if (m_dragPoint >= 0 && m_dragPoint < cols * rows) {
@@ -1160,6 +1322,11 @@ void CompViewerOverlay::applyDrag(QPointF pos)
             break;
         }
         if (s0.keys.kind == compadapter::ViewerControl::Planar) {
+            const int shape = m_dragPoint - int(s0.points.size());
+            if (shape >= 0 && shape < s0.shapePoints.size()) {
+                movedShape = std::make_pair(shape, toNormalised(pos));
+                break;
+            }
             if (m_dragPoint >= 0 && m_dragPoint < s0.points.size()) {
                 const QPointF n = toNormalised(pos);
                 scalars.insert(nodekeys::planarCorner(m_dragPoint, false), n.x());
@@ -1239,6 +1406,12 @@ void CompViewerOverlay::applyDrag(QPointF pos)
         CompNode* n = comp.node(id);
         if (!n)
             return;
+        if (n->type == nodetypes::PlanarTracker) {
+            correctSurface(*n, frame, scalars);
+            if (movedShape)
+                moveShapePoint(*n, frame, movedShape->first, movedShape->second,
+                    m_session->frameSize());
+        }
         for (auto it = scalars.cbegin(); it != scalars.cend(); ++it) {
             if (!it.key().isEmpty())
                 n->params.animated(it.key(), it.value()).setValue(frame, it.value());
@@ -1281,6 +1454,18 @@ void CompViewerOverlay::mouseDoubleClickEvent(QMouseEvent* event)
 {
     int index = -1;
     const std::optional<State> s = state();
+    if (s && s->keys.kind == compadapter::ViewerControl::Puppet && m_session
+        && handleAt(event->pos(), &index) == Handle::Point) {
+        setSelectedPoint(index);
+        update();
+        QMenu menu(this);
+        QAction* remove = menu.addAction(tr("Delete Pin"));
+        if (menu.exec(event->globalPos()) == remove) {
+            QKeyEvent key(QEvent::KeyPress, Qt::Key_Delete, Qt::NoModifier);
+            keyPressEvent(&key);
+        }
+        return;
+    }
     if (!s || !s->showBez || !m_session || event->button() != Qt::LeftButton) {
         event->ignore();
         return;
@@ -1517,6 +1702,18 @@ void CompViewerOverlay::keyPressEvent(QKeyEvent* event)
     if ((event->key() == Qt::Key_Delete || event->key() == Qt::Key_Backspace) && m_session
         && m_drag == Handle::None && m_selPoint >= 0) {
         const std::optional<State> s = state();
+        if (s && s->keys.kind == compadapter::ViewerControl::Puppet && !s->locked
+            && s->pinSlots.contains(m_selPoint)) {
+            const quint64 id = m_session->currentNode();
+            const int pin = m_selPoint;
+            m_session->edit(tr("Delete Pin"), [id, pin](Composition& c) {
+                CompNode* n = c.node(id);
+                return n && render::compmath::removePuppetPin(*n, pin);
+            });
+            setSelectedPoint(-1);
+            event->accept();
+            return;
+        }
         if (s && s->keys.kind == compadapter::ViewerControl::Polygon && !s->locked
             && m_selPoint < s->points.size()) {
             const int index = m_selPoint;
@@ -1673,7 +1870,9 @@ void CompViewerOverlay::paintEnd(QPointF pos, double pressure)
 bool CompViewerOverlay::beginDrawing()
 {
     const std::optional<State> s = state();
-    if (!s || s->keys.kind != compadapter::ViewerControl::Polygon || s->locked || m_drawing
+    if (!s
+        || (s->keys.kind != compadapter::ViewerControl::Polygon && !s->planarNode)
+        || s->locked || m_drawing
         || m_drag != Handle::None)
         return false;
     m_drawing = true;
@@ -1714,6 +1913,28 @@ void CompViewerOverlay::finishDrawing()
     }
     const quint64 id = m_session->currentNode();
     const QVector<QPointF> points = m_drawPoints;
+    if (const std::optional<State> s = state(); s && s->planarNode) {
+        tracking::PlanarLayer layer;
+        for (const QPointF& local : points)
+            layer.points.append(toNormalised(pointToWidget(*s, local)));
+        layer.refFrame = m_session->compFrame();
+        m_session->edit(tr("Draw Shape"), [id, layer](Composition& c) {
+            CompNode* n = c.node(id);
+            if (!n || n->locked)
+                return false;
+            tracking::PlanarLayers layers = tracking::decodeLayers(
+                n->params.staticValue(nodekeys::PlanarLayerList, QString()).toString());
+            tracking::PlanarLayer added = layer;
+            added.name = tr("Shape %1").arg(layers.size() + 1);
+            layers.prepend(added);
+            n->params.setStatic(nodekeys::PlanarLayerList, tracking::encodeLayers(layers));
+            n->params.setBase(nodekeys::PlanarActiveLayer, 0);
+            return true;
+        });
+        stopDrawing();
+        m_session->endDrawPolygon();
+        return;
+    }
     m_session->edit(tr("Draw Polygon"), [id, points](Composition& c) {
         CompNode* n = c.node(id);
         if (!n || n->locked)
@@ -1730,6 +1951,145 @@ void CompViewerOverlay::stopDrawing()
     m_drawing = false;
     m_drawPoints.clear();
     refresh();
+}
+
+void CompViewerOverlay::paintDrawn(QPainter& p, const State& s0)
+{
+    const State* s = &s0;
+    const auto stroke = [&p](const QPainterPath& path) {
+        p.setBrush(Qt::NoBrush);
+        p.setPen(QPen(QColor(0, 0, 0, 160), 3.0));
+        p.drawPath(path);
+        p.setPen(QPen(QColor(255, 255, 255), 1.0));
+        p.drawPath(path);
+    };
+    const auto handle = [&p](QPointF w) {
+        p.setPen(QPen(QColor(0, 0, 0, 160), 1.0));
+        p.setBrush(QColor(255, 255, 255));
+        p.drawRect(QRectF(w.x() - kHandleSizePx / 2, w.y() - kHandleSizePx / 2, kHandleSizePx,
+            kHandleSizePx));
+    };
+    QPainterPath drawn;
+    for (int i = 0; i < m_drawPoints.size(); ++i) {
+        const QPointF w = pointToWidget(*s, m_drawPoints[i]);
+        i == 0 ? drawn.moveTo(w) : drawn.lineTo(w);
+    }
+    if (!m_drawPoints.isEmpty() && m_hovering) {
+        QPointF to = m_hover;
+        if (QGuiApplication::keyboardModifiers().testFlag(Qt::ShiftModifier)) {
+            if (const auto local = toLocal(*s, m_hover))
+                to = pointToWidget(*s, compops::constrainToAngles(m_drawPoints.last(), *local));
+        }
+        drawn.lineTo(to);
+    }
+    stroke(drawn);
+    for (const QPointF& pt : m_drawPoints)
+        handle(pointToWidget(*s, pt));
+    if (m_drawPoints.size() > 2 && m_hovering
+        && length(pointToWidget(*s, m_drawPoints[0]) - m_hover) <= kHandleHitPx) {
+        p.setPen(QPen(QColor(255, 255, 255), 1.5));
+        p.setBrush(Qt::NoBrush);
+        p.drawEllipse(pointToWidget(*s, m_drawPoints[0]), kHandleSizePx, kHandleSizePx);
+    }
+}
+
+int CompViewerOverlay::selectedPinAt(const State& s) const
+{
+    return int(s.pinSlots.indexOf(m_selPoint));
+}
+
+void CompViewerOverlay::paintPuppet(QPainter& p, const State& s)
+{
+    const SchemeColors& sc = schemeColors();
+    const CompNode* n = m_session->composition().node(m_session->currentNode());
+    const QSizeF frame = m_session->frameSize();
+    if (n && !s.locked && !frame.isEmpty()
+        && n->params.staticValue(nodekeys::PuppetShowMesh, true).toBool()) {
+        const render::compmath::PuppetWarp warp = render::compmath::puppetWarp(
+            n->params, double(m_session->compFrame()), frame, true);
+        if (warp.deformer) {
+            const puppet::Mesh& mesh = warp.deformer->mesh();
+            QVector<QPointF> at;
+            at.reserve(qsizetype(warp.deformed.size()));
+            for (const QPointF& v : warp.deformed)
+                at.append(toWidget(QPointF(v.x() / frame.width(), 1 - v.y() / frame.height())));
+            QVector<QLineF> lines;
+            lines.reserve(qsizetype(mesh.triangles.size()));
+            for (size_t t = 0; t + 2 < mesh.triangles.size(); t += 3) {
+                for (int k = 0; k < 3; ++k) {
+                    const int a = mesh.triangles[t + size_t(k)],
+                              b = mesh.triangles[t + size_t((k + 1) % 3)];
+                    if (a < b) // the other triangle of an inner edge draws it the other way round
+                        lines.append(QLineF(at[a], at[b]));
+                }
+            }
+            p.setRenderHint(QPainter::Antialiasing, false);
+            p.setPen(QPen(QColor(255, 255, 255, 70), 0));
+            p.drawLines(lines);
+            p.setRenderHint(QPainter::Antialiasing);
+        }
+    }
+    const int sel = selectedPinAt(s);
+    for (int i = 0; i < s.points.size(); ++i) {
+        const QPointF w = toWidget(s.points[i]);
+        p.setBrush(Qt::NoBrush);
+        p.setPen(QPen(QColor(0, 0, 0, 160), 3.5));
+        p.drawEllipse(w, kHandleSizePx / 2 + 1, kHandleSizePx / 2 + 1);
+        p.setBrush(i == sel ? QBrush(sc.selection) : QBrush(QColor(255, 255, 255)));
+        p.setPen(QPen(QColor(255, 255, 255), 1.5));
+        p.drawEllipse(w, kHandleSizePx / 2 + 1, kHandleSizePx / 2 + 1);
+    }
+    if (sel >= 0 && !s.locked) {
+        const QPointF w = toWidget(s.points[sel]);
+        const QPointF knob = w + rotation(s.pinAngles[sel]).map(QPointF(0, -kKnobDistancePx));
+        p.setPen(QPen(QColor(0, 0, 0, 160), 3.0));
+        p.drawLine(w, knob);
+        p.setPen(QPen(QColor(255, 255, 255), 1.0));
+        p.drawLine(w, knob);
+        p.setPen(QPen(QColor(0, 0, 0, 160), 1.0));
+        p.setBrush(QColor(255, 255, 255));
+        p.drawEllipse(knob, 4.0, 4.0);
+    }
+}
+
+bool CompViewerOverlay::addPinAt(QPointF pos)
+{
+    const std::optional<State> s = state();
+    if (!s || s->keys.kind != compadapter::ViewerControl::Puppet || s->locked || !m_session
+        || !QRectF(m_surface->pictureRect()).contains(pos))
+        return false;
+    const quint64 id = m_session->currentNode();
+    const CompNode* n = m_session->composition().node(id);
+    if (!n)
+        return false;
+    QString outline;
+    const bool first = s->pinSlots.isEmpty()
+        && n->params.staticValue(nodekeys::PuppetOutline, QString()).toString().isEmpty();
+    if (first && m_outlineSource)
+        outline = m_outlineSource(id);
+    const int64_t frame = m_session->compFrame();
+    const QSizeF size = m_session->frameSize();
+    const QPointF at = toNormalised(pos);
+    int slot = -1;
+    m_session->beginGesture(tr("Add Pin"));
+    m_session->modifyLive([&](Composition& c) {
+        if (CompNode* node = c.node(id)) {
+            if (!outline.isEmpty())
+                node->params.setStatic(nodekeys::PuppetOutline, outline);
+            slot = render::compmath::addPuppetPin(*node, frame, at, size);
+        }
+    });
+    if (slot < 0) {
+        m_session->cancelGesture();
+        return false;
+    }
+    setSelectedPoint(slot);
+    m_drag = Handle::Point;
+    m_dragPoint = slot;
+    m_pressPos = pos;
+    m_pressState = state();
+    update();
+    return true;
 }
 
 } // namespace kk

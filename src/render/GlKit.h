@@ -55,7 +55,8 @@ struct GlProgram
 
     /// Compiles kVertexShader + @p fragmentSource and links. @return false with the info log
     /// in @p log. @p name is used in messages.
-    bool build(GlFunctions* gl, const char* name, const char* fragmentSource, QString* log);
+    bool build(GlFunctions* gl, const char* name, const char* fragmentSource, QString* log,
+        const char* vertexSource = nullptr); ///< nullptr: kVertexShader
     /// Uniform location (call once after build; cache the result).
     GLint uniform(GlFunctions* gl, const char* name) const;
     void destroy(GlFunctions* gl);

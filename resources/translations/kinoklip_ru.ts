@@ -14657,6 +14657,22 @@ Thank you for watching</source>
         <source>Delete Track Points</source>
         <translation>Удалить точки трекинга</translation>
     </message>
+    <message>
+        <source>Delete Pin</source>
+        <translation>Удалить булавку</translation>
+    </message>
+    <message>
+        <source>Add Pin</source>
+        <translation>Добавить булавку</translation>
+    </message>
+    <message>
+        <source>Draw Shape</source>
+        <translation>Нарисовать фигуру</translation>
+    </message>
+    <message>
+        <source>Shape %1</source>
+        <translation>Фигура %1</translation>
+    </message>
 </context>
 <context>
     <name>kk::CompositingPage</name>
@@ -31469,6 +31485,114 @@ Import files with %1 or drop them here.</source>
         <source>Lets the solve find the lens distortion</source>
         <translation>Позволяет найти дисторсию при решении</translation>
     </message>
+    <message>
+        <source>Stabilised View (Surface)</source>
+        <translation>Стабилизированный вид (поверхность)</translation>
+    </message>
+    <message>
+        <source>Shape Mask</source>
+        <translation>Маска фигуры</translation>
+    </message>
+    <message>
+        <source>Motion</source>
+        <translation>Движение</translation>
+    </message>
+    <message>
+        <source>Surface</source>
+        <translation>Поверхность</translation>
+    </message>
+    <message>
+        <source>Shear</source>
+        <translation>Скос</translation>
+    </message>
+    <message>
+        <source>Perspective</source>
+        <translation>Перспектива</translation>
+    </message>
+    <message>
+        <source>What the analysis may find besides the movement. Shear includes scale and rotation; Perspective includes all of them</source>
+        <translation>Что анализ может найти, кроме смещения. Скос включает масштаб и поворот; перспектива включает всё</translation>
+    </message>
+    <message>
+        <source>Show Grid</source>
+        <translation>Показывать сетку</translation>
+    </message>
+    <message>
+        <source>Grid Lines</source>
+        <translation>Линии сетки</translation>
+    </message>
+    <message>
+        <source>Layers</source>
+        <translation>Слои</translation>
+    </message>
+    <message>
+        <source>Layer</source>
+        <translation>Слой</translation>
+    </message>
+    <message>
+        <source>Correction %1</source>
+        <translation>Коррекция %1</translation>
+    </message>
+    <message>
+        <source>Puppet</source>
+        <translation>Марионетка</translation>
+    </message>
+    <message>
+        <source>Bends the picture like a puppet: put pins on it in the viewer and drag them</source>
+        <translation>Изгибает картинку, как марионетку: поставьте на неё булавки в просмотре и перетаскивайте их</translation>
+    </message>
+    <message>
+        <source>Mesh</source>
+        <translation>Сетка</translation>
+    </message>
+    <message>
+        <source>Picture Outline</source>
+        <translation>Контур картинки</translation>
+    </message>
+    <message>
+        <source>Whole Frame</source>
+        <translation>Весь кадр</translation>
+    </message>
+    <message>
+        <source>What the mesh covers: the opaque parts of the picture or all of it</source>
+        <translation>Что накрывает сетка: непрозрачные части картинки или всю целиком</translation>
+    </message>
+    <message>
+        <source>Mesh Density</source>
+        <translation>Плотность сетки</translation>
+    </message>
+    <message>
+        <source>Triangles along the longer side of the frame</source>
+        <translation>Треугольников вдоль длинной стороны кадра</translation>
+    </message>
+    <message>
+        <source>Expansion</source>
+        <translation>Расширение</translation>
+    </message>
+    <message>
+        <source>How far the mesh reaches past the outline</source>
+        <translation>Насколько сетка выходит за контур</translation>
+    </message>
+    <message>
+        <source>Show Mesh</source>
+        <translation>Показывать сетку</translation>
+    </message>
+    <message>
+        <source>Outline</source>
+        <translation>Контур</translation>
+    </message>
+    <message>
+        <source>Pin %1</source>
+        <translation>Булавка %1</translation>
+    </message>
+    <message>
+        <source> Angle</source>
+        <translation> Угол</translation>
+    </message>
+    <message>
+        <source> Stiffness</source>
+        <translation> Жёсткость</translation>
+    </message>
 </context>
 <context>
     <name>kk::NormalizeAudioDialog</name>
@@ -39945,6 +40069,70 @@ Restart Kinoklip to apply them.</source>
         <source>%1 Tracked up to frame %2.</source>
         <translation>%1 отслежено до кадра %2.</translation>
     </message>
+    <message>
+        <source>Draw Shape</source>
+        <translation>Нарисовать фигуру</translation>
+    </message>
+    <message>
+        <source>Draw a spline around a flat area in the viewer: click its points, then the first point again (or press Enter)</source>
+        <translation>Обведите сплайном плоский участок в просмотре: щёлкайте точки, затем снова первую (или нажмите Enter)</translation>
+    </message>
+    <message>
+        <source>Analyze Clip</source>
+        <translation>Анализировать клип</translation>
+    </message>
+    <message>
+        <source>Track the whole clip, forward and backward</source>
+        <translation>Отследить весь клип вперёд и назад</translation>
+    </message>
+    <message>
+        <source>The shape layers, the front one first. A layer is not tracked where a layer above covers it</source>
+        <translation>Слои фигур, передний первым. Слой не отслеживается там, где его закрывает слой выше</translation>
+    </message>
+    <message>
+        <source>Move the layer in front</source>
+        <translation>Переместить слой вперёд</translation>
+    </message>
+    <message>
+        <source>Move the layer behind</source>
+        <translation>Переместить слой назад</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Удалить</translation>
+    </message>
+    <message>
+        <source>Remove the layer and its shape</source>
+        <translation>Удалить слой и его фигуру</translation>
+    </message>
+    <message>
+        <source>Select Layer</source>
+        <translation>Выбрать слой</translation>
+    </message>
+    <message>
+        <source>Analyzing the clip...</source>
+        <translation>Анализ клипа…</translation>
+    </message>
+    <message>
+        <source>Analysis stopped.</source>
+        <translation>Анализ остановлен.</translation>
+    </message>
+    <message>
+        <source>Analyzed the clip.</source>
+        <translation>Клип проанализирован.</translation>
+    </message>
+    <message>
+        <source>Analyze %1</source>
+        <translation>Анализ %1</translation>
+    </message>
+    <message>
+        <source>Delete Layer</source>
+        <translation>Удалить слой</translation>
+    </message>
+    <message>
+        <source>Reorder Layers</source>
+        <translation>Изменить порядок слоёв</translation>
+    </message>
 </context>
 <context>
     <name>kk::TransformOverlay</name>
@@ -45260,6 +45448,57 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>Download the SAM 2.1 model (83 MB), which follows the subject through the video. Nothing is downloaded until you ask.</source>
         <translation>Скачать модель SAM 2.1 (83 МБ), которая следит за объектом по всему видео. Без вашей просьбы ничего не скачивается.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::PuppetPanel</name>
+    <message>
+        <source>How rigid the picture stays around the pin</source>
+        <translation>Насколько жёсткой остаётся картинка вокруг булавки</translation>
+    </message>
+    <message>
+        <source>Pin Angle</source>
+        <translation>Угол булавки</translation>
+    </message>
+    <message>
+        <source>Pin Stiffness</source>
+        <translation>Жёсткость булавки</translation>
+    </message>
+    <message>
+        <source>Key Pins</source>
+        <translation>Ключ булавок</translation>
+    </message>
+    <message>
+        <source>Keyframe every pin here. From then on, moving a pin on another frame adds a keyframe there</source>
+        <translation>Поставить здесь ключи всем булавкам. После этого перемещение булавки на другом кадре добавляет там ключ</translation>
+    </message>
+    <message>
+        <source>Delete Pin</source>
+        <translation>Удалить булавку</translation>
+    </message>
+    <message>
+        <source>Remove the selected pin (Delete in the viewer)</source>
+        <translation>Удалить выбранную булавку (Delete в просмотре)</translation>
+    </message>
+    <message>
+        <source>Update Outline</source>
+        <translation>Обновить контур</translation>
+    </message>
+    <message>
+        <source>Take the mesh outline from the picture as it is on this frame</source>
+        <translation>Взять контур сетки с картинки на этом кадре</translation>
+    </message>
+    <message>
+        <source>Pin %1</source>
+        <translation>Булавка %1</translation>
+    </message>
+    <message>
+        <source>Click on the picture in the viewer to put a pin.</source>
+        <translation>Щёлкните по картинке в просмотре, чтобы поставить булавку.</translation>
+    </message>
+    <message>
+        <source>Change Pin</source>
+        <translation>Изменить булавку</translation>
     </message>
 </context>
 </TS>

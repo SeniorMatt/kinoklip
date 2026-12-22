@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "compositing/tracking/TrackStore.h"
 
+#include "compositing/tracking/PlanarLayers.h"
 #include "core/NodeRegistry.h"
 
 #include <algorithm>
@@ -20,10 +21,14 @@ bool storeTrack(CompNode& node, const std::vector<TrackSample>& samples, int64_t
             node.params.setBase(nodekeys::RefFrame, double(referenceFrame));
         for (const TrackSample& s : samples) {
             for (int i = 0; i < nodekeys::kPlanarCorners; ++i) {
-                node.params.animated(nodekeys::planarCorner(i, false), 0.5)
-                    .setKey(s.frame, s.corners[size_t(2 * i)], Interp::Linear);
-                node.params.animated(nodekeys::planarCorner(i, true), 0.5)
-                    .setKey(s.frame, s.corners[size_t(2 * i + 1)], Interp::Linear);
+                // What was found is what shows: a correction added by hand is taken off.
+                for (const bool y : {false, true}) {
+                    node.params.animated(nodekeys::planarCorner(i, y), 0.5)
+                        .setKey(s.frame,
+                            s.corners[size_t(2 * i + (y ? 1 : 0))]
+                                - node.params.value(nodekeys::planarAdjust(i, y), s.frame, 0.0),
+                            Interp::Linear);
+                }
             }
         }
         return true;
@@ -49,8 +54,9 @@ void clearTrack(CompNode& node, int64_t frame, int pattern)
     if (node.type == nodetypes::PlanarTracker) {
         for (int i = 0; i < nodekeys::kPlanarCorners; ++i) {
             for (const bool y : {false, true}) {
-                const QString key = nodekeys::planarCorner(i, y);
-                node.params.animated(key, 0.5) = AnimatedValue(node.params.value(key, frame, 0.5));
+                const double here = surfaceCorner(node.params, i, y, frame, 0.5);
+                node.params.animated(nodekeys::planarCorner(i, y), 0.5) = AnimatedValue(here);
+                node.params.values.remove(nodekeys::planarAdjust(i, y));
             }
         }
         return;

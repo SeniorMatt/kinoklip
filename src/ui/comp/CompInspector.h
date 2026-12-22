@@ -25,6 +25,7 @@ struct AppContext;
 class CompSession;
 struct CompNode;
 class ParamGroupBox;
+class PuppetPanel;
 class TrackerPanel;
 class CameraTrackerPanel;
 
@@ -165,6 +166,7 @@ private:
     QWidget* m_empty = nullptr;
     CameraTrackerPanel* m_cameraTracker = nullptr; ///< like m_tracker
     TrackerPanel* m_tracker = nullptr; ///< owned by the inspector, shown inside the scroll area
+    PuppetPanel* m_puppet = nullptr;
     int m_openEdits = 0;
 };
 

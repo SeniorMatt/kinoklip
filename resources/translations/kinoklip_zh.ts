@@ -14633,6 +14633,22 @@ Thank you for watching</source>
         <source>Delete Track Points</source>
         <translation>删除跟踪点</translation>
     </message>
+    <message>
+        <source>Delete Pin</source>
+        <translation>删除图钉</translation>
+    </message>
+    <message>
+        <source>Add Pin</source>
+        <translation>添加图钉</translation>
+    </message>
+    <message>
+        <source>Draw Shape</source>
+        <translation>绘制形状</translation>
+    </message>
+    <message>
+        <source>Shape %1</source>
+        <translation>形状 %1</translation>
+    </message>
 </context>
 <context>
     <name>kk::CompositingPage</name>
@@ -31425,6 +31441,114 @@ Import files with %1 or drop them here.</source>
         <source>Lets the solve find the lens distortion</source>
         <translation>让解算求出镜头畸变</translation>
     </message>
+    <message>
+        <source>Stabilised View (Surface)</source>
+        <translation>稳定视图（表面）</translation>
+    </message>
+    <message>
+        <source>Shape Mask</source>
+        <translation>形状遮罩</translation>
+    </message>
+    <message>
+        <source>Motion</source>
+        <translation>运动</translation>
+    </message>
+    <message>
+        <source>Surface</source>
+        <translation>表面</translation>
+    </message>
+    <message>
+        <source>Shear</source>
+        <translation>斜切</translation>
+    </message>
+    <message>
+        <source>Perspective</source>
+        <translation>透视</translation>
+    </message>
+    <message>
+        <source>What the analysis may find besides the movement. Shear includes scale and rotation; Perspective includes all of them</source>
+        <translation>除移动外分析还可识别的变化。斜切包含缩放和旋转；透视包含以上全部</translation>
+    </message>
+    <message>
+        <source>Show Grid</source>
+        <translation>显示网格</translation>
+    </message>
+    <message>
+        <source>Grid Lines</source>
+        <translation>网格线</translation>
+    </message>
+    <message>
+        <source>Layers</source>
+        <translation>图层</translation>
+    </message>
+    <message>
+        <source>Layer</source>
+        <translation>图层</translation>
+    </message>
+    <message>
+        <source>Correction %1</source>
+        <translation>校正 %1</translation>
+    </message>
+    <message>
+        <source>Puppet</source>
+        <translation>木偶</translation>
+    </message>
+    <message>
+        <source>Bends the picture like a puppet: put pins on it in the viewer and drag them</source>
+        <translation>像木偶一样弯曲画面：在检视器中放置图钉并拖动</translation>
+    </message>
+    <message>
+        <source>Mesh</source>
+        <translation>网格体</translation>
+    </message>
+    <message>
+        <source>Picture Outline</source>
+        <translation>画面轮廓</translation>
+    </message>
+    <message>
+        <source>Whole Frame</source>
+        <translation>整个画面</translation>
+    </message>
+    <message>
+        <source>What the mesh covers: the opaque parts of the picture or all of it</source>
+        <translation>网格覆盖的范围：画面的不透明部分或整个画面</translation>
+    </message>
+    <message>
+        <source>Mesh Density</source>
+        <translation>网格密度</translation>
+    </message>
+    <message>
+        <source>Triangles along the longer side of the frame</source>
+        <translation>画面长边上的三角形数量</translation>
+    </message>
+    <message>
+        <source>Expansion</source>
+        <translation>扩展</translation>
+    </message>
+    <message>
+        <source>How far the mesh reaches past the outline</source>
+        <translation>网格超出轮廓的距离</translation>
+    </message>
+    <message>
+        <source>Show Mesh</source>
+        <translation>显示网格</translation>
+    </message>
+    <message>
+        <source>Outline</source>
+        <translation>轮廓</translation>
+    </message>
+    <message>
+        <source>Pin %1</source>
+        <translation>图钉 %1</translation>
+    </message>
+    <message>
+        <source> Angle</source>
+        <translation> 角度</translation>
+    </message>
+    <message>
+        <source> Stiffness</source>
+        <translation> 硬度</translation>
+    </message>
 </context>
 <context>
     <name>kk::NormalizeAudioDialog</name>
@@ -39893,6 +40017,70 @@ Restart Kinoklip to apply them.</source>
         <source>%1 Tracked up to frame %2.</source>
         <translation>%1 已跟踪到第 %2 帧。</translation>
     </message>
+    <message>
+        <source>Draw Shape</source>
+        <translation>绘制形状</translation>
+    </message>
+    <message>
+        <source>Draw a spline around a flat area in the viewer: click its points, then the first point again (or press Enter)</source>
+        <translation>在检视器中用样条圈出平面区域：依次点击各点，再点第一个点（或按回车）</translation>
+    </message>
+    <message>
+        <source>Analyze Clip</source>
+        <translation>分析片段</translation>
+    </message>
+    <message>
+        <source>Track the whole clip, forward and backward</source>
+        <translation>向前和向后跟踪整个片段</translation>
+    </message>
+    <message>
+        <source>The shape layers, the front one first. A layer is not tracked where a layer above covers it</source>
+        <translation>形状图层，最前面的排在首位。被上层遮住的部分不参与跟踪</translation>
+    </message>
+    <message>
+        <source>Move the layer in front</source>
+        <translation>将图层前移</translation>
+    </message>
+    <message>
+        <source>Move the layer behind</source>
+        <translation>将图层后移</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>删除</translation>
+    </message>
+    <message>
+        <source>Remove the layer and its shape</source>
+        <translation>删除该图层及其形状</translation>
+    </message>
+    <message>
+        <source>Select Layer</source>
+        <translation>选择图层</translation>
+    </message>
+    <message>
+        <source>Analyzing the clip...</source>
+        <translation>正在分析片段…</translation>
+    </message>
+    <message>
+        <source>Analysis stopped.</source>
+        <translation>分析已停止。</translation>
+    </message>
+    <message>
+        <source>Analyzed the clip.</source>
+        <translation>片段分析完成。</translation>
+    </message>
+    <message>
+        <source>Analyze %1</source>
+        <translation>分析 %1</translation>
+    </message>
+    <message>
+        <source>Delete Layer</source>
+        <translation>删除图层</translation>
+    </message>
+    <message>
+        <source>Reorder Layers</source>
+        <translation>调整图层顺序</translation>
+    </message>
 </context>
 <context>
     <name>kk::TransformOverlay</name>
@@ -45204,6 +45392,57 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>Download the SAM 2.1 model (83 MB), which follows the subject through the video. Nothing is downloaded until you ask.</source>
         <translation>下载在视频中跟踪主体的 SAM 2.1 模型 (83 MB)。在你要求之前不会下载任何内容。</translation>
+    </message>
+</context>
+<context>
+    <name>kk::PuppetPanel</name>
+    <message>
+        <source>How rigid the picture stays around the pin</source>
+        <translation>图钉周围画面的硬度</translation>
+    </message>
+    <message>
+        <source>Pin Angle</source>
+        <translation>图钉角度</translation>
+    </message>
+    <message>
+        <source>Pin Stiffness</source>
+        <translation>图钉硬度</translation>
+    </message>
+    <message>
+        <source>Key Pins</source>
+        <translation>为图钉打关键帧</translation>
+    </message>
+    <message>
+        <source>Keyframe every pin here. From then on, moving a pin on another frame adds a keyframe there</source>
+        <translation>在此为所有图钉打关键帧。之后在其他帧移动图钉会在该帧添加关键帧</translation>
+    </message>
+    <message>
+        <source>Delete Pin</source>
+        <translation>删除图钉</translation>
+    </message>
+    <message>
+        <source>Remove the selected pin (Delete in the viewer)</source>
+        <translation>删除所选图钉（在检视器中按 Delete）</translation>
+    </message>
+    <message>
+        <source>Update Outline</source>
+        <translation>更新轮廓</translation>
+    </message>
+    <message>
+        <source>Take the mesh outline from the picture as it is on this frame</source>
+        <translation>按当前帧的画面提取网格轮廓</translation>
+    </message>
+    <message>
+        <source>Pin %1</source>
+        <translation>图钉 %1</translation>
+    </message>
+    <message>
+        <source>Click on the picture in the viewer to put a pin.</source>
+        <translation>在检视器中点击画面放置图钉。</translation>
+    </message>
+    <message>
+        <source>Change Pin</source>
+        <translation>修改图钉</translation>
     </message>
 </context>
 </TS>

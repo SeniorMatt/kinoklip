@@ -9,6 +9,7 @@
 #include "render/Generators.h"
 #include "render/TitleRenderer.h"
 
+#include <QImage>
 #include <QSizeF>
 #include <QTransform>
 
@@ -43,6 +44,8 @@ namespace kk::render::compmath {
 /// True when the Planar Tracker is in Track mode (the default): its output is its input,
 /// untouched; it only follows the region.
 [[nodiscard]] bool planarPassesThrough(const ParamSet& p);
+/// The Planar Tracker's Shape Mask output: the active layer's shape on @p frame, white.
+[[nodiscard]] QImage planarShapeMask(const ParamSet& p, int64_t frame, QSize size);
 
 /// Planar Tracker node: maps a timeline pixel of the input to the output at @p frame.
 /// Track: identity. Corner Pin: the input frame's corners go to the tracked corners (a perspective map).

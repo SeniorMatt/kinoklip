@@ -79,6 +79,71 @@ double warpedPatch(const GrayImage& image, const Homography& map, Vec2 centre, i
     return std::sqrt(sq);
 }
 
+/// The best map of the allowed kind (see PlanarSettings) over the agreeing pairs.
+std::optional<Homography> restrictedFit(const std::vector<Vec2>& from, const std::vector<Vec2>& to,
+    const std::vector<bool>& inliers, const PlanarSettings& allowed)
+{
+    Vec2 pm {0, 0}, qm {0, 0};
+    double count = 0;
+    for (size_t i = 0; i < from.size(); ++i) {
+        if (!inliers[i])
+            continue;
+        pm = {pm.x + from[i].x, pm.y + from[i].y};
+        qm = {qm.x + to[i].x, qm.y + to[i].y};
+        ++count;
+    }
+    if (count < 1)
+        return std::nullopt;
+    pm = {pm.x / count, pm.y / count};
+    qm = {qm.x / count, qm.y / count};
+    double xx = 0, xy = 0, yy = 0, ux = 0, uy = 0, vx = 0, vy = 0;
+    for (size_t i = 0; i < from.size(); ++i) {
+        if (!inliers[i])
+            continue;
+        const double x = from[i].x - pm.x, y = from[i].y - pm.y;
+        const double u = to[i].x - qm.x, v = to[i].y - qm.y;
+        xx += x * x;
+        xy += x * y;
+        yy += y * y;
+        ux += u * x;
+        uy += u * y;
+        vx += v * x;
+        vy += v * y;
+    }
+    double a = 1, b = 0, c = 0, d = 1; // to - qm = [a b; c d] (from - pm)
+    if (allowed.shear) {
+        const double det = xx * yy - xy * xy;
+        if (std::abs(det) < 1e-9)
+            return std::nullopt;
+        a = (ux * yy - uy * xy) / det;
+        b = (uy * xx - ux * xy) / det;
+        c = (vx * yy - vy * xy) / det;
+        d = (vy * xx - vx * xy) / det;
+    } else {
+        const double spread = xx + yy, dot = ux + vy, turn = vx - uy;
+        if (spread < 1e-9)
+            return std::nullopt;
+        double cs = 1, sn = 0;
+        if (allowed.rotation && allowed.scale) {
+            cs = dot / spread;
+            sn = turn / spread;
+        } else if (allowed.rotation) {
+            const double angle = std::atan2(turn, dot);
+            cs = std::cos(angle);
+            sn = std::sin(angle);
+        } else if (allowed.scale) {
+            cs = dot / spread;
+        }
+        a = cs;
+        b = -sn;
+        c = sn;
+        d = cs;
+    }
+    Homography h;
+    h.m = {a, b, qm.x - a * pm.x - b * pm.y, c, d, qm.y - c * pm.x - d * pm.y, 0, 0, 1};
+    return h;
+}
+
 } // namespace
 
 PlanarTracker::PlanarTracker(PlanarSettings settings)
@@ -232,6 +297,13 @@ PlanarResult PlanarTracker::track(const GrayImage& next, const GrayImage* mask)
             || fit->inlierCount < m_settings.minInlierFraction * double(m_points.size()))
             return result;
         current = fit->h;
+        if (!m_settings.perspective) {
+            const std::optional<Homography> limited
+                = restrictedFit(from, to, fit->inliers, m_settings);
+            if (!limited)
+                return result;
+            current = *limited;
+        }
         inliers = fit->inliers;
         correlation = corr;
         matchFrom = std::move(from);

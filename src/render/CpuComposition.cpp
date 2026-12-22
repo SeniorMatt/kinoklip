@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // CpuComposition implementation: QPainter geometry plus per-pixel loops for the blend,
 // mix and colour nodes (formulas of render/CompMath.h, as on the GPU).
+#include "render/CompPuppet.h"
 #include "render/CpuComposition.h"
 
 #include "core/CompOps.h"
@@ -359,6 +360,9 @@ private:
             maskDone = true;
         } else if (n.type == nodetypes::CameraTracker) {
             out = in;
+        } else if (n.type == nodetypes::PlanarTracker
+            && n.params.staticValue(k::TrackMode).toString() == trackmodes::ShapeMask) {
+            out = compmath::planarShapeMask(n.params, f, size);
         } else if (n.type == nodetypes::PlanarTracker && compmath::planarPassesThrough(n.params)
             && !in.isNull()) {
             out = in; // Track mode: the node only follows the region
@@ -523,6 +527,11 @@ private:
                 out = compmath::toImage(compmath::vectorMotionBlur(compmath::toFloat(in),
                     compmath::toFloat(map), compmath::vectorBlurParams(n.params, f), s));
             }
+        } else if (n.type == nodetypes::Puppet && !in.isNull()) {
+            const compmath::PuppetWarp warp
+                = compmath::puppetWarp(n.params, double(f), QSizeF(m_ev.frame));
+            if (!warp.isIdentity())
+                out = puppet::drawDeformed(in, warp.deformer->mesh(), warp.deformed, s, s);
         } else if (n.type == nodetypes::GridWarp && !in.isNull()) {
             out = compmath::toImage(compmath::gridWarp(compmath::toFloat(in),
                 compmath::gridWarpParams(n.params, f, s, in.width(), in.height())));

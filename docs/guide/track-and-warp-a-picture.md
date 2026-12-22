@@ -76,3 +76,19 @@ Add **Warper** (**Warp** folder). It lays a grid of points over the picture: **C
 **Y**, how many pixels it moves right and down (row 1 is the top row). The picture bends smoothly
 with the points, and the edge of the grid holds the picture there. Every point can be animated
 with keyframes, so a mouth, a flag or a logo can be made to ripple and sway.
+
+## Bend a picture with the Puppet node
+
+Add a **Puppet** node (Warp folder) after the picture. Click on the picture in the viewer to put
+pins, for example on the feet, the body and a hand, then drag them: the picture bends between the
+pins and stays in shape. The knob above the selected pin turns it, and Delete removes it. To
+animate, press **Key Pins** in the Inspector, move the playhead and drag. With a transparent
+picture the mesh follows its outline.
+
+## Track a surface inside a shape
+
+Add a **Planar Tracker**, press **Draw Shape** and click around a flat area; Enter closes the
+shape. Put the four corners where a picture should sit, then press **Analyze Clip**. If something
+passes in front, draw a second shape around it: the layer in front is left out of the ones behind.
+Turn on **Show Grid** to check that the surface sticks, and drag a corner where it drifts. Choose
+**Corner Pin**, **Stabilised View** or **Shape Mask** as Output.

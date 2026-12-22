@@ -71,7 +71,7 @@ general knowledge of node compositors, our own drawing, names and icons; never R
 - **Filter**: Soft Glow (threshold, gain, filter, glow size X / Y, colour scale and channels) and Light Wrap
   (the background's light spilling over the foreground's edges; Foreground and Background inputs); spec sections 113 and 122. The float reference maths is
   `src/render/CompFilterMath.*`, the GPU passes `src/render/GlCompFilters.*`.
-- **Warp**: Grid Warp (a grid of draggable points, 2 to 9 per side), Displace (a second picture moves the
+- **Warp**: Puppet (pins that bend the picture, as rigidly as possible; spec 347), Grid Warp (a grid of draggable points, 2 to 9 per side), Displace (a second picture moves the
   pixels: X / Y or Radial) and Vector Distort (vectors in a second picture's red and green); spec section 114.
   Maths `src/render/CompWarpMath.*`, GPU `src/render/GlCompWarp.*`.
 - **Corner Positioner** (Transform): four corner points and a perspective warp, with draggable corner handles in
@@ -177,7 +177,7 @@ least-squares move, turn and scale of the group about its middle at the referenc
 (`compmath::trackerMatrix()`, Match Position / Rotation / Scale), and a node that follows the track gets the
 same size and angle (`tracking::sourceMotion()`).
 
-## Planar Tracker and track links (1.2, issue #3)
+## Planar Tracker and track links (1.2, issue #3; shapes and surface: spec 348)
 
 **What the user does.** Add a Planar Tracker node (Transform folder) after the picture to pin or
 to move, and connect the plate to its Tracking Source (or leave the Input as the plate). The viewer

@@ -48,6 +48,7 @@
 #include "ui/comp/ViewerCache.h"
 #include "ui/comp/ViewerFx.h"
 #include "ui/comp/ViewerRegion.h"
+#include "ui/comp/PuppetPanel.h"
 #include "ui/comp/TrackerPanel.h"
 #include "ui/inspector/ParamGroupBox.h"
 #include "ui/inspector/ParamRows.h"
@@ -1108,6 +1109,120 @@ private slots:
         QVERIFY(!removePolygonPoint(n, 0)); // three points stay
         QCOMPARE(int(n.path.pointCount()), 3);
         QVERIFY(!setPolygonPoint(n, 0, 7, QPointF()));
+    }
+
+    void puppetPinsArePutDraggedAndDeleted()
+    {
+        // Spec 347: a click on the picture puts a pin, dragging moves it, Delete removes it, each
+        // one undo step; the panel keys the pins.
+        Fixture f;
+        f.project.timeline()->setPlayhead(20);
+        f.showPage();
+        f.session()->setSelection({f.nodeNamed(QStringLiteral("MediaIn1"))});
+        const quint64 t = f.session()->addNode(nodetypes::Puppet);
+        QVERIFY(t);
+        f.session()->setSelection({t});
+        CompViewerOverlay* overlay = f.page()->viewer(1)->controls();
+        QVERIFY(overlay->hasControls());
+        auto send
+            = [overlay](QEvent::Type type, QPointF p, Qt::MouseButton b, Qt::MouseButtons bs) {
+                  QMouseEvent e(type, p, overlay->mapToGlobal(p), b, bs, Qt::NoModifier);
+                  QApplication::sendEvent(overlay, &e);
+              };
+        auto drag = [&](QPointF from, QPointF to) {
+            send(QEvent::MouseButtonPress, from, Qt::LeftButton, Qt::LeftButton);
+            for (int i = 1; i <= 4; ++i)
+                send(QEvent::MouseMove, from + (to - from) * i / 4.0, Qt::NoButton, Qt::LeftButton);
+            send(QEvent::MouseButtonRelease, to, Qt::LeftButton, Qt::NoButton);
+        };
+        auto on = [&](int pin) {
+            return f.comp().node(t)->params.staticValue(nodekeys::puppetPin(pin, "On"), false).toBool();
+        };
+        const int64_t frame = f.session()->compFrame();
+        auto x = [&](int pin) {
+            return f.comp().node(t)->params.value(nodekeys::puppetPin(pin, "X"), frame, -1.0);
+        };
+        const QPointF mid = QRectF(overlay->rect()).center();
+        int before = f.steps();
+        drag(mid, mid);
+        QCOMPARE(f.steps(), before + 1);
+        QVERIFY(on(0));
+        const double x0 = x(0);
+        before = f.steps();
+        const QPointF at = *overlay->handlePos(CompViewerOverlay::Handle::Point, 0);
+        drag(at, at + QPointF(30, 0));
+        QCOMPARE(f.steps(), before + 1);
+        QVERIFY(x(0) > x0 + 0.01);
+        QVERIFY(!on(1));
+        PuppetPanel* panel = f.page()->inspector()->findChild<PuppetPanel*>();
+        QVERIFY(panel);
+        panel->keyButton()->click();
+        QVERIFY(f.comp().node(t)->params.values.value(nodekeys::puppetPin(0, "X")).isAnimated());
+        before = f.steps();
+        QKeyEvent del(QEvent::KeyPress, Qt::Key_Delete, Qt::NoModifier);
+        QApplication::sendEvent(overlay, &del);
+        QCOMPARE(f.steps(), before + 1);
+        QVERIFY(!on(0));
+        f.project.undoStack()->undo();
+        QVERIFY(on(0));
+    }
+
+    void planarShapesAreDrawnAnalyzedAndUndone()
+    {
+        // Spec 348: a shape drawn in the viewer becomes a layer, Analyze Clip tracks it forward
+        // and backward and carries the surface, each one undo step; the noise is still.
+        Fixture f(true, true);
+        f.project.timeline()->setPlayhead(20);
+        f.showPage();
+        f.session()->setSelection({f.nodeNamed(QStringLiteral("MediaIn1"))});
+        const quint64 noise = f.session()->addNodeAt(nodetypes::FastNoise, QPointF(0, 5));
+        f.session()->edit(QStringLiteral("Noise"), [noise](Composition& c) {
+            c.node(noise)->params.setBase(nodekeys::Scale, 60.0);
+            c.node(noise)->params.setBase(nodekeys::Detail, 3.0);
+            return true;
+        });
+        const quint64 t = f.session()->addNode(nodetypes::PlanarTracker);
+        f.session()->connectNodes(noise, t, nodeports::Input);
+        f.session()->setSelection({t});
+        CompViewerOverlay* overlay = f.page()->viewer(1)->controls();
+        TrackerPanel* panel = f.page()->inspector()->trackerPanel();
+        auto click = [overlay](QPointF p) {
+            QMouseEvent down(QEvent::MouseButtonPress, p, overlay->mapToGlobal(p), Qt::LeftButton,
+                Qt::LeftButton, Qt::NoModifier);
+            QApplication::sendEvent(overlay, &down);
+            QMouseEvent up(QEvent::MouseButtonRelease, p, overlay->mapToGlobal(p), Qt::LeftButton,
+                Qt::NoButton, Qt::NoModifier);
+            QApplication::sendEvent(overlay, &up);
+        };
+        auto layers = [&] {
+            return tracking::decodeLayers(f.comp().node(t)->params
+                    .staticValue(nodekeys::PlanarLayerList, QString()).toString());
+        };
+        panel->drawShapeButton()->click();
+        QVERIFY(overlay->isDrawing());
+        const QPointF mid = QRectF(overlay->rect()).center();
+        const double r = QRectF(overlay->rect()).height() / 5;
+        for (const QPointF& d : {QPointF(-r, -r), QPointF(r, -r), QPointF(r, r), QPointF(-r, r)})
+            click(mid + d);
+        int before = f.steps();
+        QKeyEvent enter(QEvent::KeyPress, Qt::Key_Return, Qt::NoModifier);
+        QApplication::sendEvent(overlay, &enter);
+        QCOMPARE(f.steps(), before + 1);
+        QCOMPARE(int(layers().size()), 1);
+        before = f.steps();
+        panel->analyzeButton()->click();
+        QVERIFY(panel->isRunning());
+        QTRY_VERIFY_WITH_TIMEOUT(!panel->isRunning(), 120000);
+        QCOMPARE(f.steps(), before + 1);
+        QVERIFY2(int(layers()[0].track.size()) == f.session()->compFrameCount(),
+            qPrintable(panel->statusText()));
+        QVERIFY(f.comp().node(t)->params.values.value(nodekeys::planarCorner(0, false)).isAnimated());
+        f.project.undoStack()->undo();
+        QVERIFY(!layers()[0].isTracked());
+        // Cancelling leaves at most one step and stops.
+        panel->analyzeButton()->click();
+        panel->stop();
+        QVERIFY(!panel->isRunning());
     }
 
     void gridWarpViewerPointsAreDragged()

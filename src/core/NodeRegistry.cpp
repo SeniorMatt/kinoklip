@@ -1253,11 +1253,43 @@ NodeRegistry::NodeRegistry()
             number(nodekeys::SearchSize, tr("Search Size"), 4, 400, 48, 1, kPx),
             choice(nodekeys::TrackMode, tr("Output"),
                 {trackmodes::Track, trackmodes::CornerPin, trackmodes::MatchMove,
-                    trackmodes::Stabilize},
+                    trackmodes::Stabilize, trackmodes::SteadySurface, trackmodes::ShapeMask},
                 {tr("Track"), tr("Corner Pin"), tr("Unsteady (Match Move)"),
-                    tr("Steady (Stabilize)")},
+                    tr("Steady (Stabilize)"), tr("Stabilised View (Surface)"),
+                    tr("Shape Mask")},
                 trackmodes::Track),
             integer(nodekeys::RefFrame, tr("Reference Frame"), 0, 1000000, 0)};
+        const QString motion = tr("Motion"), surface = tr("Surface");
+        const std::pair<QString, QString> freedoms[4] = {{k::PlanarScale, tr("Scale")},
+            {k::PlanarRotation, tr("Rotation")}, {k::PlanarShear, tr("Shear")},
+            {k::PlanarPerspective, tr("Perspective")}};
+        for (const auto& [key, label] : freedoms) {
+            ParamDescriptor p = tip(boolean(key, label, true),
+                tr("What the analysis may find besides the movement. Shear includes scale and "
+                   "rotation; Perspective includes all of them"));
+            p.section = motion;
+            d.params.append(p);
+        }
+        ParamDescriptor grid = boolean(k::PlanarShowGrid, tr("Show Grid"), false);
+        ParamDescriptor lines = integer(k::PlanarGridSize, tr("Grid Lines"), 2, 40, 8);
+        lines.animatable = false;
+        grid.section = lines.section = surface;
+        d.params.append(grid);
+        d.params.append(lines);
+        ParamDescriptor layers = text(k::PlanarLayerList, tr("Layers"), QString());
+        ParamDescriptor active = integer(k::PlanarActiveLayer, tr("Layer"), 0, 1000, 0);
+        active.animatable = false;
+        layers.hidden = active.hidden = true;
+        d.params.append(layers);
+        d.params.append(active);
+        for (int i = 0; i < nodekeys::kPlanarCorners; ++i) {
+            for (const bool y : {false, true}) {
+                ParamDescriptor p = number(k::planarAdjust(i, y),
+                    tr("Correction %1").arg(i + 1) + (y ? tr(" Y") : tr(" X")), -10, 10, 0, 0.001);
+                p.hidden = true;
+                d.params.append(p);
+            }
+        }
         d.params += preprocessParams();
         for (const QString& key :
             {nodekeys::PatternSize, nodekeys::SearchSize, nodekeys::RefFrame}) {
@@ -1872,6 +1904,42 @@ NodeRegistry::NodeRegistry()
                     p.hidden = true;
                     d.params.append(p);
                 }
+            }
+        }
+        add(d);
+    }
+    {
+        NodeDescriptor d = node(nodetypes::Puppet, tr("Puppet"), QStringLiteral("Pup"),
+            QStringLiteral("Puppet"), C::Warp,
+            tr("Bends the picture like a puppet: put pins on it in the viewer and drag them"));
+        d.inputs = {inputPort(), maskPort()};
+        d.mainInput = nodeports::Input;
+        d.controls = ViewerControls::Puppet;
+        d.params = {tip(choice(k::PuppetShape, tr("Mesh"),
+                            {puppetshapes::Outline, puppetshapes::Frame},
+                            {tr("Picture Outline"), tr("Whole Frame")}, puppetshapes::Outline),
+                        tr("What the mesh covers: the opaque parts of the picture or all of it")),
+            tip(integer(k::PuppetDensity, tr("Mesh Density"), 4, 100, 32),
+                tr("Triangles along the longer side of the frame")),
+            tip(number(k::PuppetExpand, tr("Expansion"), 0, 200, 8, 1, kPx),
+                tr("How far the mesh reaches past the outline"))};
+        d.params.append(boolean(k::PuppetShowMesh, tr("Show Mesh"), true));
+        ParamDescriptor outline = text(k::PuppetOutline, tr("Outline"), QString());
+        outline.hidden = true;
+        d.params.append(outline);
+        for (int i = 0; i < k::kPuppetPins; ++i) {
+            const QString name = tr("Pin %1").arg(i + 1);
+            QList<ParamDescriptor> pin {boolean(k::puppetPin(i, "On"), name, false),
+                number(k::puppetPin(i, "RestX"), name + tr(" X"), -10, 10, 0.5, 0.001),
+                number(k::puppetPin(i, "RestY"), name + tr(" Y"), -10, 10, 0.5, 0.001),
+                number(k::puppetPin(i, "X"), name + tr(" X"), -10, 10, 0.5, 0.001),
+                number(k::puppetPin(i, "Y"), name + tr(" Y"), -10, 10, 0.5, 0.001),
+                number(k::puppetPin(i, "Angle"), name + tr(" Angle"), -3600, 3600, 0, 1, kDegrees),
+                number(k::puppetPin(i, "Stiffness"), name + tr(" Stiffness"), 0, 1, 0, 0.01)};
+            pin[1].animatable = pin[2].animatable = false;
+            for (ParamDescriptor& p : pin) {
+                p.hidden = true;
+                d.params.append(p);
             }
         }
         add(d);

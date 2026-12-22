@@ -14657,6 +14657,22 @@ Thank you for watching</source>
         <source>Delete Track Points</source>
         <translation>Видалити точки трекінгу</translation>
     </message>
+    <message>
+        <source>Delete Pin</source>
+        <translation>Видалити шпильку</translation>
+    </message>
+    <message>
+        <source>Add Pin</source>
+        <translation>Додати шпильку</translation>
+    </message>
+    <message>
+        <source>Draw Shape</source>
+        <translation>Намалювати фігуру</translation>
+    </message>
+    <message>
+        <source>Shape %1</source>
+        <translation>Фігура %1</translation>
+    </message>
 </context>
 <context>
     <name>kk::CompositingPage</name>
@@ -31469,6 +31485,114 @@ Import files with %1 or drop them here.</source>
         <source>Lets the solve find the lens distortion</source>
         <translation>Дає знайти дисторсію під час розв&apos;язання</translation>
     </message>
+    <message>
+        <source>Stabilised View (Surface)</source>
+        <translation>Стабілізований вигляд (поверхня)</translation>
+    </message>
+    <message>
+        <source>Shape Mask</source>
+        <translation>Маска фігури</translation>
+    </message>
+    <message>
+        <source>Motion</source>
+        <translation>Рух</translation>
+    </message>
+    <message>
+        <source>Surface</source>
+        <translation>Поверхня</translation>
+    </message>
+    <message>
+        <source>Shear</source>
+        <translation>Скіс</translation>
+    </message>
+    <message>
+        <source>Perspective</source>
+        <translation>Перспектива</translation>
+    </message>
+    <message>
+        <source>What the analysis may find besides the movement. Shear includes scale and rotation; Perspective includes all of them</source>
+        <translation>Що аналіз може знайти, крім зміщення. Скіс включає масштаб і поворот; перспектива включає все</translation>
+    </message>
+    <message>
+        <source>Show Grid</source>
+        <translation>Показувати сітку</translation>
+    </message>
+    <message>
+        <source>Grid Lines</source>
+        <translation>Лінії сітки</translation>
+    </message>
+    <message>
+        <source>Layers</source>
+        <translation>Шари</translation>
+    </message>
+    <message>
+        <source>Layer</source>
+        <translation>Шар</translation>
+    </message>
+    <message>
+        <source>Correction %1</source>
+        <translation>Корекція %1</translation>
+    </message>
+    <message>
+        <source>Puppet</source>
+        <translation>Маріонетка</translation>
+    </message>
+    <message>
+        <source>Bends the picture like a puppet: put pins on it in the viewer and drag them</source>
+        <translation>Згинає зображення, як маріонетку: поставте на нього шпильки в перегляді й перетягуйте їх</translation>
+    </message>
+    <message>
+        <source>Mesh</source>
+        <translation>Сітка</translation>
+    </message>
+    <message>
+        <source>Picture Outline</source>
+        <translation>Контур зображення</translation>
+    </message>
+    <message>
+        <source>Whole Frame</source>
+        <translation>Увесь кадр</translation>
+    </message>
+    <message>
+        <source>What the mesh covers: the opaque parts of the picture or all of it</source>
+        <translation>Що накриває сітка: непрозорі частини зображення чи все повністю</translation>
+    </message>
+    <message>
+        <source>Mesh Density</source>
+        <translation>Щільність сітки</translation>
+    </message>
+    <message>
+        <source>Triangles along the longer side of the frame</source>
+        <translation>Трикутників уздовж довшої сторони кадру</translation>
+    </message>
+    <message>
+        <source>Expansion</source>
+        <translation>Розширення</translation>
+    </message>
+    <message>
+        <source>How far the mesh reaches past the outline</source>
+        <translation>Наскільки сітка виходить за контур</translation>
+    </message>
+    <message>
+        <source>Show Mesh</source>
+        <translation>Показувати сітку</translation>
+    </message>
+    <message>
+        <source>Outline</source>
+        <translation>Контур</translation>
+    </message>
+    <message>
+        <source>Pin %1</source>
+        <translation>Шпилька %1</translation>
+    </message>
+    <message>
+        <source> Angle</source>
+        <translation> Кут</translation>
+    </message>
+    <message>
+        <source> Stiffness</source>
+        <translation> Жорсткість</translation>
+    </message>
 </context>
 <context>
     <name>kk::NormalizeAudioDialog</name>
@@ -39945,6 +40069,70 @@ Restart Kinoklip to apply them.</source>
         <source>%1 Tracked up to frame %2.</source>
         <translation>%1 Відстежено до кадру %2.</translation>
     </message>
+    <message>
+        <source>Draw Shape</source>
+        <translation>Намалювати фігуру</translation>
+    </message>
+    <message>
+        <source>Draw a spline around a flat area in the viewer: click its points, then the first point again (or press Enter)</source>
+        <translation>Обведіть сплайном пласку ділянку в перегляді: клацайте точки, потім знову першу (або натисніть Enter)</translation>
+    </message>
+    <message>
+        <source>Analyze Clip</source>
+        <translation>Аналізувати кліп</translation>
+    </message>
+    <message>
+        <source>Track the whole clip, forward and backward</source>
+        <translation>Відстежити весь кліп уперед і назад</translation>
+    </message>
+    <message>
+        <source>The shape layers, the front one first. A layer is not tracked where a layer above covers it</source>
+        <translation>Шари фігур, передній першим. Шар не відстежується там, де його закриває шар вище</translation>
+    </message>
+    <message>
+        <source>Move the layer in front</source>
+        <translation>Перемістити шар уперед</translation>
+    </message>
+    <message>
+        <source>Move the layer behind</source>
+        <translation>Перемістити шар назад</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Видалити</translation>
+    </message>
+    <message>
+        <source>Remove the layer and its shape</source>
+        <translation>Видалити шар і його фігуру</translation>
+    </message>
+    <message>
+        <source>Select Layer</source>
+        <translation>Вибрати шар</translation>
+    </message>
+    <message>
+        <source>Analyzing the clip...</source>
+        <translation>Аналіз кліпу…</translation>
+    </message>
+    <message>
+        <source>Analysis stopped.</source>
+        <translation>Аналіз зупинено.</translation>
+    </message>
+    <message>
+        <source>Analyzed the clip.</source>
+        <translation>Кліп проаналізовано.</translation>
+    </message>
+    <message>
+        <source>Analyze %1</source>
+        <translation>Аналіз %1</translation>
+    </message>
+    <message>
+        <source>Delete Layer</source>
+        <translation>Видалити шар</translation>
+    </message>
+    <message>
+        <source>Reorder Layers</source>
+        <translation>Змінити порядок шарів</translation>
+    </message>
 </context>
 <context>
     <name>kk::TransformOverlay</name>
@@ -45260,6 +45448,57 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>Download the SAM 2.1 model (83 MB), which follows the subject through the video. Nothing is downloaded until you ask.</source>
         <translation>Завантажити модель SAM 2.1 (83 МБ), яка стежить за об’єктом у всьому відео. Без вашого прохання нічого не завантажується.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::PuppetPanel</name>
+    <message>
+        <source>How rigid the picture stays around the pin</source>
+        <translation>Наскільки жорстким залишається зображення навколо шпильки</translation>
+    </message>
+    <message>
+        <source>Pin Angle</source>
+        <translation>Кут шпильки</translation>
+    </message>
+    <message>
+        <source>Pin Stiffness</source>
+        <translation>Жорсткість шпильки</translation>
+    </message>
+    <message>
+        <source>Key Pins</source>
+        <translation>Ключ шпильок</translation>
+    </message>
+    <message>
+        <source>Keyframe every pin here. From then on, moving a pin on another frame adds a keyframe there</source>
+        <translation>Поставити тут ключі всім шпилькам. Після цього переміщення шпильки на іншому кадрі додає там ключ</translation>
+    </message>
+    <message>
+        <source>Delete Pin</source>
+        <translation>Видалити шпильку</translation>
+    </message>
+    <message>
+        <source>Remove the selected pin (Delete in the viewer)</source>
+        <translation>Видалити вибрану шпильку (Delete у перегляді)</translation>
+    </message>
+    <message>
+        <source>Update Outline</source>
+        <translation>Оновити контур</translation>
+    </message>
+    <message>
+        <source>Take the mesh outline from the picture as it is on this frame</source>
+        <translation>Взяти контур сітки із зображення на цьому кадрі</translation>
+    </message>
+    <message>
+        <source>Pin %1</source>
+        <translation>Шпилька %1</translation>
+    </message>
+    <message>
+        <source>Click on the picture in the viewer to put a pin.</source>
+        <translation>Клацніть по зображенню в перегляді, щоб поставити шпильку.</translation>
+    </message>
+    <message>
+        <source>Change Pin</source>
+        <translation>Змінити шпильку</translation>
     </message>
 </context>
 </TS>

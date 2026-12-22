@@ -130,6 +130,22 @@ void TrackerRunner::launchStep()
                     mask = std::move(fit);
                 }
             }
+            if (run->job.shapeMask) {
+                const QImage shape = run->job.shapeMask(
+                    frame, run->motion, QSize(gray.width, gray.height));
+                if (shape.size() == QSize(gray.width, gray.height)) {
+                    if (mask.isEmpty()) {
+                        mask = gray;
+                        std::fill(mask.data.begin(), mask.data.end(), 1.0f);
+                    }
+                    for (int y = 0; y < gray.height; ++y) {
+                        const auto* line = reinterpret_cast<const QRgb*>(shape.constScanLine(y));
+                        for (int x = 0; x < gray.width; ++x)
+                            mask.data[size_t(y) * size_t(gray.width) + size_t(x)]
+                                *= float(qAlpha(line[x])) / 255.0f;
+                    }
+                }
+            }
             runPlanar(*run, gray, mask.isEmpty() ? nullptr : &mask, first, step);
             return step;
         }
@@ -189,6 +205,15 @@ void TrackerRunner::runPlanar(
         settings.patchSize = std::max(9, int(std::lround(job.patternFraction * w)));
         settings.searchRadius = std::max(2, int(std::lround(job.searchFraction * w / 2)));
         settings.minCorrelation = job.minCorrelation;
+        settings.scale = job.allowScale;
+        settings.rotation = job.allowRotation;
+        settings.shear = job.allowShear;
+        settings.perspective = job.allowPerspective;
+        if (job.shapeMask) {
+            // Only part of the grid lies inside a free shape, and things pass in front of it.
+            settings.gridSize = 11;
+            settings.minInlierFraction = 0.2;
+        }
         run.planarTracker = PlanarTracker(settings);
         Quad q;
         for (size_t i = 0; i < 4; ++i)
@@ -210,6 +235,7 @@ void TrackerRunner::runPlanar(
         step.reason = QObject::tr("The surface was lost.");
         return;
     }
+    run.motion = r.motion;
     store(r.corners);
 }
 

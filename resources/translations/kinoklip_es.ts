@@ -14645,6 +14645,22 @@ Gracias por ver</translation>
         <source>Delete Track Points</source>
         <translation>Eliminar puntos de seguimiento</translation>
     </message>
+    <message>
+        <source>Delete Pin</source>
+        <translation>Eliminar alfiler</translation>
+    </message>
+    <message>
+        <source>Add Pin</source>
+        <translation>Añadir alfiler</translation>
+    </message>
+    <message>
+        <source>Draw Shape</source>
+        <translation>Dibujar forma</translation>
+    </message>
+    <message>
+        <source>Shape %1</source>
+        <translation>Forma %1</translation>
+    </message>
 </context>
 <context>
     <name>kk::CompositingPage</name>
@@ -31447,6 +31463,114 @@ Importar archivos con %1 o soltarlos aquí.</translation>
         <source>Lets the solve find the lens distortion</source>
         <translation>Permite que la resolución halle la distorsión del objetivo</translation>
     </message>
+    <message>
+        <source>Stabilised View (Surface)</source>
+        <translation>Vista estabilizada (superficie)</translation>
+    </message>
+    <message>
+        <source>Shape Mask</source>
+        <translation>Máscara de forma</translation>
+    </message>
+    <message>
+        <source>Motion</source>
+        <translation>Movimiento</translation>
+    </message>
+    <message>
+        <source>Surface</source>
+        <translation>Superficie</translation>
+    </message>
+    <message>
+        <source>Shear</source>
+        <translation>Inclinación</translation>
+    </message>
+    <message>
+        <source>Perspective</source>
+        <translation>Perspectiva</translation>
+    </message>
+    <message>
+        <source>What the analysis may find besides the movement. Shear includes scale and rotation; Perspective includes all of them</source>
+        <translation>Lo que el análisis puede encontrar además del desplazamiento. La inclinación incluye escala y rotación; la perspectiva lo incluye todo</translation>
+    </message>
+    <message>
+        <source>Show Grid</source>
+        <translation>Mostrar cuadrícula</translation>
+    </message>
+    <message>
+        <source>Grid Lines</source>
+        <translation>Líneas de cuadrícula</translation>
+    </message>
+    <message>
+        <source>Layers</source>
+        <translation>Capas</translation>
+    </message>
+    <message>
+        <source>Layer</source>
+        <translation>Capa</translation>
+    </message>
+    <message>
+        <source>Correction %1</source>
+        <translation>Corrección %1</translation>
+    </message>
+    <message>
+        <source>Puppet</source>
+        <translation>Marioneta</translation>
+    </message>
+    <message>
+        <source>Bends the picture like a puppet: put pins on it in the viewer and drag them</source>
+        <translation>Dobla la imagen como una marioneta: pon alfileres en el visor y arrástralos</translation>
+    </message>
+    <message>
+        <source>Mesh</source>
+        <translation>Malla</translation>
+    </message>
+    <message>
+        <source>Picture Outline</source>
+        <translation>Contorno de la imagen</translation>
+    </message>
+    <message>
+        <source>Whole Frame</source>
+        <translation>Fotograma completo</translation>
+    </message>
+    <message>
+        <source>What the mesh covers: the opaque parts of the picture or all of it</source>
+        <translation>Lo que cubre la malla: las partes opacas de la imagen o toda</translation>
+    </message>
+    <message>
+        <source>Mesh Density</source>
+        <translation>Densidad de la malla</translation>
+    </message>
+    <message>
+        <source>Triangles along the longer side of the frame</source>
+        <translation>Triángulos a lo largo del lado mayor del fotograma</translation>
+    </message>
+    <message>
+        <source>Expansion</source>
+        <translation>Expansión</translation>
+    </message>
+    <message>
+        <source>How far the mesh reaches past the outline</source>
+        <translation>Cuánto sobresale la malla del contorno</translation>
+    </message>
+    <message>
+        <source>Show Mesh</source>
+        <translation>Mostrar malla</translation>
+    </message>
+    <message>
+        <source>Outline</source>
+        <translation>Contorno</translation>
+    </message>
+    <message>
+        <source>Pin %1</source>
+        <translation>Alfiler %1</translation>
+    </message>
+    <message>
+        <source> Angle</source>
+        <translation> Ángulo</translation>
+    </message>
+    <message>
+        <source> Stiffness</source>
+        <translation> Rigidez</translation>
+    </message>
 </context>
 <context>
     <name>kk::NormalizeAudioDialog</name>
@@ -39919,6 +40043,70 @@ Reiniciar Kinoklip para aplicarlos.</translation>
         <source>%1 Tracked up to frame %2.</source>
         <translation>%1 Seguido hasta el fotograma %2.</translation>
     </message>
+    <message>
+        <source>Draw Shape</source>
+        <translation>Dibujar forma</translation>
+    </message>
+    <message>
+        <source>Draw a spline around a flat area in the viewer: click its points, then the first point again (or press Enter)</source>
+        <translation>Dibuja una curva alrededor de una zona plana en el visor: haz clic en sus puntos y otra vez en el primero (o pulsa Intro)</translation>
+    </message>
+    <message>
+        <source>Analyze Clip</source>
+        <translation>Analizar clip</translation>
+    </message>
+    <message>
+        <source>Track the whole clip, forward and backward</source>
+        <translation>Rastrear todo el clip, hacia delante y hacia atrás</translation>
+    </message>
+    <message>
+        <source>The shape layers, the front one first. A layer is not tracked where a layer above covers it</source>
+        <translation>Las capas de formas, la de delante primero. Una capa no se rastrea donde otra superior la tapa</translation>
+    </message>
+    <message>
+        <source>Move the layer in front</source>
+        <translation>Traer la capa al frente</translation>
+    </message>
+    <message>
+        <source>Move the layer behind</source>
+        <translation>Enviar la capa atrás</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Eliminar</translation>
+    </message>
+    <message>
+        <source>Remove the layer and its shape</source>
+        <translation>Quitar la capa y su forma</translation>
+    </message>
+    <message>
+        <source>Select Layer</source>
+        <translation>Seleccionar capa</translation>
+    </message>
+    <message>
+        <source>Analyzing the clip...</source>
+        <translation>Analizando el clip…</translation>
+    </message>
+    <message>
+        <source>Analysis stopped.</source>
+        <translation>Análisis detenido.</translation>
+    </message>
+    <message>
+        <source>Analyzed the clip.</source>
+        <translation>Clip analizado.</translation>
+    </message>
+    <message>
+        <source>Analyze %1</source>
+        <translation>Analizar %1</translation>
+    </message>
+    <message>
+        <source>Delete Layer</source>
+        <translation>Eliminar capa</translation>
+    </message>
+    <message>
+        <source>Reorder Layers</source>
+        <translation>Reordenar capas</translation>
+    </message>
 </context>
 <context>
     <name>kk::TransformOverlay</name>
@@ -45232,6 +45420,57 @@ Los clips, marcadores y efectos se mantienen en el mismo momento y los fotograma
     <message>
         <source>Download the SAM 2.1 model (83 MB), which follows the subject through the video. Nothing is downloaded until you ask.</source>
         <translation>Descarga el modelo SAM 2.1 (83 MB), que sigue al sujeto por el vídeo. No se descarga nada hasta que lo pidas.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::PuppetPanel</name>
+    <message>
+        <source>How rigid the picture stays around the pin</source>
+        <translation>Cuánto se mantiene rígida la imagen alrededor del alfiler</translation>
+    </message>
+    <message>
+        <source>Pin Angle</source>
+        <translation>Ángulo del alfiler</translation>
+    </message>
+    <message>
+        <source>Pin Stiffness</source>
+        <translation>Rigidez del alfiler</translation>
+    </message>
+    <message>
+        <source>Key Pins</source>
+        <translation>Fotograma clave de alfileres</translation>
+    </message>
+    <message>
+        <source>Keyframe every pin here. From then on, moving a pin on another frame adds a keyframe there</source>
+        <translation>Crea aquí un fotograma clave de cada alfiler. Después, moverlo en otro fotograma añade allí un fotograma clave</translation>
+    </message>
+    <message>
+        <source>Delete Pin</source>
+        <translation>Eliminar alfiler</translation>
+    </message>
+    <message>
+        <source>Remove the selected pin (Delete in the viewer)</source>
+        <translation>Quitar el alfiler seleccionado (Supr en el visor)</translation>
+    </message>
+    <message>
+        <source>Update Outline</source>
+        <translation>Actualizar contorno</translation>
+    </message>
+    <message>
+        <source>Take the mesh outline from the picture as it is on this frame</source>
+        <translation>Tomar el contorno de la malla de la imagen tal como está en este fotograma</translation>
+    </message>
+    <message>
+        <source>Pin %1</source>
+        <translation>Alfiler %1</translation>
+    </message>
+    <message>
+        <source>Click on the picture in the viewer to put a pin.</source>
+        <translation>Haz clic en la imagen del visor para poner un alfiler.</translation>
+    </message>
+    <message>
+        <source>Change Pin</source>
+        <translation>Cambiar alfiler</translation>
     </message>
 </context>
 </TS>

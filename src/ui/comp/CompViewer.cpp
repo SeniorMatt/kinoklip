@@ -24,6 +24,7 @@
 #include "ui/comp/ViewerRegion.h"
 #include "ui/common/SchemeColors.h"
 #include "ui/comp/CompViewerOverlay.h"
+#include "ui/comp/PuppetPanel.h"
 #include "ui/viewer/GuideOverlay.h"
 #include "ui/viewer/ViewerOverlaySettings.h"
 #include "ui/viewer/ViewerRuler.h"
@@ -288,6 +289,9 @@ CompViewer::CompViewer(int index, AppContext& ctx, CompSession* session, QWidget
     });
     // Roto Assist reads the viewer's picture: rendered once, on the GUI thread, when a point is
     // pressed (not per mouse move).
+    m_controls->setOutlineSource([this](quint64 node) {
+        return PuppetPanel::captureOutline(m_engine, m_ctx, *m_session, node);
+    });
     m_controls->setSnapSource([this]() -> QImage {
         if (!rendersNodes() || !node())
             return {};

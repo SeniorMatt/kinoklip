@@ -4,11 +4,13 @@
 // result in the node.
 #pragma once
 
+#include "compositing/tracking/PlanarLayers.h"
 #include "compositing/tracking/TrackerRunner.h"
 
 #include <QPointer>
 #include <QWidget>
 
+class QComboBox;
 class QLabel;
 class QProgressBar;
 class QToolButton;
@@ -42,7 +44,13 @@ public:
     /// statusText().
     bool track(bool forward);
     void stop();
-    [[nodiscard]] bool isRunning() const { return m_runner.isRunning(); }
+    /// Planar Tracker (spec 348): analyses the whole clip forward and backward, every shape layer
+    /// from the frame it was drawn on (without shapes: the surface from the playhead).
+    bool analyze();
+    /// Planar Tracker: removes the active shape layer, or moves it up (-1) or down (+1).
+    void removeLayer();
+    void moveLayer(int by);
+    [[nodiscard]] bool isRunning() const { return m_runner.isRunning() || !m_passes.isEmpty(); }
     [[nodiscard]] QString statusText() const;
     [[nodiscard]] tracking::TrackerRunner* runner() { return &m_runner; }
 
@@ -51,9 +59,16 @@ public:
     [[nodiscard]] QToolButton* stopButton() const { return m_stop; }
     [[nodiscard]] QToolButton* forwardButton() const { return m_forward; }
     [[nodiscard]] QProgressBar* progressBar() const { return m_bar; }
+    [[nodiscard]] QToolButton* analyzeButton() const { return m_analyze; }
+    [[nodiscard]] QToolButton* drawShapeButton() const { return m_draw; }
 
 private:
     void updateState();
+    /// The job every run of the shown node shares (pictures, mask, settings), for the frames
+    /// @p first to @p last; false (with the reason in the status line) if it cannot run.
+    bool prepareJob(tracking::TrackJob& job, int64_t first, int64_t last);
+    void startPass();
+    void finishAnalysis(const QString& status);
     void onFinished(tracking::TrackOutcome outcome, const QString& reason);
     void setStatus(const QString& text);
 
@@ -65,12 +80,32 @@ private:
     int64_t m_runStart = 0;
     int m_runPattern = 1; ///< the Tracker pattern being tracked (1-based)
     bool m_discard = false;
+    /// One direction of an analysis: a layer (-1: the surface itself) from its frame.
+    struct Pass
+    {
+        int layer = -1;
+        int64_t first = 0;
+        int64_t last = 0;
+    };
+    QVector<Pass> m_passes; ///< still to run, the running one first
+    tracking::PlanarLayers m_layers; ///< with what the passes found so far
+    std::vector<tracking::TrackSample> m_surfaceSamples;
+    int64_t m_done = 0; ///< frames of the passes already run
+    int64_t m_allFrames = 0;
+    QString m_analysisProblem; ///< a pass that lost its plane
     QToolButton* m_backward = nullptr;
     QToolButton* m_stop = nullptr;
     QToolButton* m_forward = nullptr;
     QToolButton* m_clear = nullptr;
     QProgressBar* m_bar = nullptr;
     QLabel* m_status = nullptr;
+    QWidget* m_planar = nullptr; ///< the Planar Tracker's rows
+    QToolButton* m_analyze = nullptr;
+    QToolButton* m_draw = nullptr;
+    QComboBox* m_layer = nullptr;
+    QToolButton* m_up = nullptr;
+    QToolButton* m_down = nullptr;
+    QToolButton* m_remove = nullptr;
 };
 
 } // namespace kk

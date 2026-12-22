@@ -14645,6 +14645,22 @@ Danke fürs Zuschauen</translation>
         <source>Delete Track Points</source>
         <translation>Trackingpunkte löschen</translation>
     </message>
+    <message>
+        <source>Delete Pin</source>
+        <translation>Nadel löschen</translation>
+    </message>
+    <message>
+        <source>Add Pin</source>
+        <translation>Nadel setzen</translation>
+    </message>
+    <message>
+        <source>Draw Shape</source>
+        <translation>Form zeichnen</translation>
+    </message>
+    <message>
+        <source>Shape %1</source>
+        <translation>Form %1</translation>
+    </message>
 </context>
 <context>
     <name>kk::CompositingPage</name>
@@ -31447,6 +31463,114 @@ Dateien mit %1 importieren oder hier ablegen.</translation>
         <source>Lets the solve find the lens distortion</source>
         <translation>Lässt die Lösung die Linsenverzeichnung bestimmen</translation>
     </message>
+    <message>
+        <source>Stabilised View (Surface)</source>
+        <translation>Stabilisierte Ansicht (Fläche)</translation>
+    </message>
+    <message>
+        <source>Shape Mask</source>
+        <translation>Formmaske</translation>
+    </message>
+    <message>
+        <source>Motion</source>
+        <translation>Bewegung</translation>
+    </message>
+    <message>
+        <source>Surface</source>
+        <translation>Fläche</translation>
+    </message>
+    <message>
+        <source>Shear</source>
+        <translation>Scherung</translation>
+    </message>
+    <message>
+        <source>Perspective</source>
+        <translation>Perspektive</translation>
+    </message>
+    <message>
+        <source>What the analysis may find besides the movement. Shear includes scale and rotation; Perspective includes all of them</source>
+        <translation>Was die Analyse außer der Verschiebung finden darf. Scherung schließt Skalierung und Drehung ein; Perspektive schließt alles ein</translation>
+    </message>
+    <message>
+        <source>Show Grid</source>
+        <translation>Gitter anzeigen</translation>
+    </message>
+    <message>
+        <source>Grid Lines</source>
+        <translation>Gitterlinien</translation>
+    </message>
+    <message>
+        <source>Layers</source>
+        <translation>Ebenen</translation>
+    </message>
+    <message>
+        <source>Layer</source>
+        <translation>Ebene</translation>
+    </message>
+    <message>
+        <source>Correction %1</source>
+        <translation>Korrektur %1</translation>
+    </message>
+    <message>
+        <source>Puppet</source>
+        <translation>Marionette</translation>
+    </message>
+    <message>
+        <source>Bends the picture like a puppet: put pins on it in the viewer and drag them</source>
+        <translation>Verbiegt das Bild wie eine Marionette: im Viewer Stecknadeln setzen und ziehen</translation>
+    </message>
+    <message>
+        <source>Mesh</source>
+        <translation>Gitternetz</translation>
+    </message>
+    <message>
+        <source>Picture Outline</source>
+        <translation>Bildumriss</translation>
+    </message>
+    <message>
+        <source>Whole Frame</source>
+        <translation>Ganzes Bild</translation>
+    </message>
+    <message>
+        <source>What the mesh covers: the opaque parts of the picture or all of it</source>
+        <translation>Was das Gitternetz abdeckt: die deckenden Teile des Bildes oder alles</translation>
+    </message>
+    <message>
+        <source>Mesh Density</source>
+        <translation>Netzdichte</translation>
+    </message>
+    <message>
+        <source>Triangles along the longer side of the frame</source>
+        <translation>Dreiecke entlang der längeren Bildseite</translation>
+    </message>
+    <message>
+        <source>Expansion</source>
+        <translation>Erweiterung</translation>
+    </message>
+    <message>
+        <source>How far the mesh reaches past the outline</source>
+        <translation>Wie weit das Netz über den Umriss hinausreicht</translation>
+    </message>
+    <message>
+        <source>Show Mesh</source>
+        <translation>Netz anzeigen</translation>
+    </message>
+    <message>
+        <source>Outline</source>
+        <translation>Umriss</translation>
+    </message>
+    <message>
+        <source>Pin %1</source>
+        <translation>Nadel %1</translation>
+    </message>
+    <message>
+        <source> Angle</source>
+        <translation> Winkel</translation>
+    </message>
+    <message>
+        <source> Stiffness</source>
+        <translation> Steifigkeit</translation>
+    </message>
 </context>
 <context>
     <name>kk::NormalizeAudioDialog</name>
@@ -39919,6 +40043,70 @@ Kinoklip neu starten, um sie anzuwenden.</translation>
         <source>%1 Tracked up to frame %2.</source>
         <translation>%1 Verfolgt bis Frame %2.</translation>
     </message>
+    <message>
+        <source>Draw Shape</source>
+        <translation>Form zeichnen</translation>
+    </message>
+    <message>
+        <source>Draw a spline around a flat area in the viewer: click its points, then the first point again (or press Enter)</source>
+        <translation>Im Viewer einen Spline um eine ebene Fläche zeichnen: Punkte anklicken, dann wieder den ersten Punkt (oder Enter drücken)</translation>
+    </message>
+    <message>
+        <source>Analyze Clip</source>
+        <translation>Clip analysieren</translation>
+    </message>
+    <message>
+        <source>Track the whole clip, forward and backward</source>
+        <translation>Den ganzen Clip vorwärts und rückwärts verfolgen</translation>
+    </message>
+    <message>
+        <source>The shape layers, the front one first. A layer is not tracked where a layer above covers it</source>
+        <translation>Die Formebenen, die vorderste zuerst. Eine Ebene wird dort nicht verfolgt, wo eine darüber sie verdeckt</translation>
+    </message>
+    <message>
+        <source>Move the layer in front</source>
+        <translation>Ebene nach vorn</translation>
+    </message>
+    <message>
+        <source>Move the layer behind</source>
+        <translation>Ebene nach hinten</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Löschen</translation>
+    </message>
+    <message>
+        <source>Remove the layer and its shape</source>
+        <translation>Ebene samt Form entfernen</translation>
+    </message>
+    <message>
+        <source>Select Layer</source>
+        <translation>Ebene wählen</translation>
+    </message>
+    <message>
+        <source>Analyzing the clip...</source>
+        <translation>Clip wird analysiert …</translation>
+    </message>
+    <message>
+        <source>Analysis stopped.</source>
+        <translation>Analyse angehalten.</translation>
+    </message>
+    <message>
+        <source>Analyzed the clip.</source>
+        <translation>Clip analysiert.</translation>
+    </message>
+    <message>
+        <source>Analyze %1</source>
+        <translation>%1 analysieren</translation>
+    </message>
+    <message>
+        <source>Delete Layer</source>
+        <translation>Ebene löschen</translation>
+    </message>
+    <message>
+        <source>Reorder Layers</source>
+        <translation>Ebenen umsortieren</translation>
+    </message>
 </context>
 <context>
     <name>kk::TransformOverlay</name>
@@ -45232,6 +45420,57 @@ Clips, Marker und Effekte bleiben zeitgleich und die Keyframes werden neu getakt
     <message>
         <source>Download the SAM 2.1 model (83 MB), which follows the subject through the video. Nothing is downloaded until you ask.</source>
         <translation>Lädt das Modell SAM 2.1 (83 MB), das dem Motiv durch das Video folgt. Ohne deine Bitte wird nichts heruntergeladen.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::PuppetPanel</name>
+    <message>
+        <source>How rigid the picture stays around the pin</source>
+        <translation>Wie steif das Bild um die Nadel bleibt</translation>
+    </message>
+    <message>
+        <source>Pin Angle</source>
+        <translation>Nadelwinkel</translation>
+    </message>
+    <message>
+        <source>Pin Stiffness</source>
+        <translation>Nadelsteifigkeit</translation>
+    </message>
+    <message>
+        <source>Key Pins</source>
+        <translation>Nadeln als Keyframe</translation>
+    </message>
+    <message>
+        <source>Keyframe every pin here. From then on, moving a pin on another frame adds a keyframe there</source>
+        <translation>Hier für jede Nadel einen Keyframe setzen. Danach fügt das Verschieben in einem anderen Bild dort einen Keyframe hinzu</translation>
+    </message>
+    <message>
+        <source>Delete Pin</source>
+        <translation>Nadel löschen</translation>
+    </message>
+    <message>
+        <source>Remove the selected pin (Delete in the viewer)</source>
+        <translation>Die ausgewählte Nadel entfernen (Entf im Viewer)</translation>
+    </message>
+    <message>
+        <source>Update Outline</source>
+        <translation>Umriss aktualisieren</translation>
+    </message>
+    <message>
+        <source>Take the mesh outline from the picture as it is on this frame</source>
+        <translation>Den Netzumriss aus dem Bild dieses Einzelbilds übernehmen</translation>
+    </message>
+    <message>
+        <source>Pin %1</source>
+        <translation>Nadel %1</translation>
+    </message>
+    <message>
+        <source>Click on the picture in the viewer to put a pin.</source>
+        <translation>Auf das Bild im Viewer klicken, um eine Nadel zu setzen.</translation>
+    </message>
+    <message>
+        <source>Change Pin</source>
+        <translation>Nadel ändern</translation>
     </message>
 </context>
 </TS>

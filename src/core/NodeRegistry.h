@@ -72,6 +72,8 @@ enum class ViewerControls : quint8 {
     /// The four corner points of a region (nodekeys::planarCorner()) joined by a quad, each
     /// corner draggable, the whole quad movable: Planar Tracker.
     Planar,
+    /// The pins of the Puppet node (nodekeys::puppetPin()).
+    Puppet,
     /// The control grid of Grid Warp: every grid point draggable (nodekeys::gridKey()).
     Grid,
     /// Bezier mask: the points with tangent handles, plus the whole shape's centre, size and
@@ -145,6 +147,8 @@ inline const QString Tracker = QStringLiteral("tracker");
 inline const QString PlanarTracker = QStringLiteral("planar_tracker");
 /// Solves the camera's motion from the footage; passes its input through.
 inline const QString CameraTracker = QStringLiteral("camera_tracker");
+/// Bends the picture with pins on a mesh (spec 347).
+inline const QString Puppet = QStringLiteral("puppet");
 inline const QString Background = QStringLiteral("background");
 inline const QString Text = QStringLiteral("text");
 inline const QString FastNoise = QStringLiteral("fast_noise");
@@ -390,6 +394,36 @@ inline QString planarCorner(int corner, bool y)
     return QStringLiteral("corner%1%2")
         .arg(corner + 1)
         .arg(y ? QLatin1Char('Y') : QLatin1Char('X'));
+}
+/// The correction added by hand to corner @p corner (spec 348), keyframed.
+inline QString planarAdjust(int corner, bool y)
+{
+    return QStringLiteral("adjust%1%2")
+        .arg(corner + 1)
+        .arg(y ? QLatin1Char('Y') : QLatin1Char('X'));
+}
+// Planar Tracker shapes and motion (spec 348).
+inline const QString PlanarLayerList = QStringLiteral("planarLayers"); ///< tracking::encodeLayers()
+inline const QString PlanarActiveLayer = QStringLiteral("planarLayer"); ///< 0 = the top one
+inline const QString PlanarScale = QStringLiteral("planarScale"); ///< bool: the plane may grow
+inline const QString PlanarRotation = QStringLiteral("planarRotation"); ///< bool
+inline const QString PlanarShear = QStringLiteral("planarShear"); ///< bool
+inline const QString PlanarPerspective = QStringLiteral("planarPerspective"); ///< bool
+inline const QString PlanarShowGrid = QStringLiteral("planarShowGrid"); ///< bool
+inline const QString PlanarGridSize = QStringLiteral("planarGrid"); ///< lines of the viewer's grid
+// Puppet (spec 347): the mesh and up to kPuppetPins pins. Positions are normalised like
+// CenterX / CenterY (y from the bottom).
+inline const QString PuppetShape = QStringLiteral("puppetShape"); ///< choice (puppetshapes::)
+inline const QString PuppetDensity = QStringLiteral("puppetDensity"); ///< mesh cells along the longer side
+inline const QString PuppetExpand = QStringLiteral("puppetExpand"); ///< px the mesh reaches past the outline
+inline const QString PuppetOutline = QStringLiteral("puppetOutline"); ///< puppet::encodeOutline()
+inline constexpr int kPuppetPins = 32;
+inline const QString PuppetShowMesh = QStringLiteral("puppetShowMesh"); ///< bool: the viewer draws the mesh
+/// Key of field @p field of pin @p pin (0-based): "On" (bool), "RestX" / "RestY" (where it was
+/// put), "X" / "Y" (where it is), "Angle" (degrees counter-clockwise), "Stiffness" (0..1).
+inline QString puppetPin(int pin, const char* field)
+{
+    return QStringLiteral("pin%1%2").arg(pin + 1).arg(QLatin1String(field));
 }
 // Loader / Saver / Time Speed / Time Stretcher (spec 128).
 inline const QString LoaderPath = QStringLiteral("loaderPath"); ///< file: an image, one file of a sequence, or a movie
@@ -851,8 +885,18 @@ inline const QString Gradient = QStringLiteral("gradient"); ///< color -> color2
 inline const QString FourCorner = QStringLiteral("four"); ///< tl color, tr 2, bl 3, br 4
 } // namespace backgroundmodes
 
+/// Mesh shapes of the Puppet node (nodekeys::PuppetShape values).
+namespace puppetshapes {
+inline const QString Outline = QStringLiteral("outline"); ///< the picture's alpha outline
+inline const QString Frame = QStringLiteral("frame"); ///< the whole frame
+} // namespace puppetshapes
+
 /// Tracker output modes (nodekeys::TrackMode values).
 namespace trackmodes {
+/// Planar Tracker: the whole picture warped so that the surface holds still (with perspective).
+inline const QString SteadySurface = QStringLiteral("steadySurface");
+/// Planar Tracker: a white matte of the active layer's shape.
+inline const QString ShapeMask = QStringLiteral("shapeMask");
 inline const QString None = QStringLiteral("none"); ///< Tracker: only tracks, the picture is left alone
 inline const QString MatchMove = QStringLiteral("matchMove"); ///< the input follows the track
 inline const QString Stabilize = QStringLiteral("stabilize"); ///< the input cancels the track

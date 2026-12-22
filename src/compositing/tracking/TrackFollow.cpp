@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "compositing/tracking/PlanarLayers.h"
 #include "compositing/tracking/TrackFollow.h"
 
 #include "compositing/tracking/Homography.h"
@@ -21,8 +22,8 @@ std::array<float, 8> cornersAt(const ParamSet& p, int64_t frame)
 {
     std::array<float, 8> out {};
     for (int i = 0; i < nk::kPlanarCorners; ++i) {
-        out[size_t(2 * i)] = float(p.value(nk::planarCorner(i, false), frame, 0.5));
-        out[size_t(2 * i + 1)] = float(p.value(nk::planarCorner(i, true), frame, 0.5));
+        out[size_t(2 * i)] = float(surfaceCorner(p, i, false, frame, 0.5));
+        out[size_t(2 * i + 1)] = float(surfaceCorner(p, i, true, frame, 0.5));
     }
     return out;
 }

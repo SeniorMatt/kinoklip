@@ -21,6 +21,7 @@
 #include "ui/comp/CompPointsBox.h"
 #include "ui/comp/CompSession.h"
 #include "ui/comp/CameraTrackerPanel.h"
+#include "ui/comp/PuppetPanel.h"
 #include "ui/comp/TrackerPanel.h"
 #include "ui/inspector/InspectorGlyphs.h"
 #include "ui/inspector/ParamGroupBox.h"
@@ -137,6 +138,8 @@ CompInspector::CompInspector(AppContext& ctx, CompSession* session, QWidget* par
     m_tracker->hide();
     m_cameraTracker = new CameraTrackerPanel(ctx, session, this);
     m_cameraTracker->hide();
+    m_puppet = new PuppetPanel(ctx, session, this);
+    m_puppet->hide();
 
     connect(m_enable, &QCheckBox::clicked, this, [this](bool on) {
         if (m_session && m_node)
@@ -225,6 +228,8 @@ void CompInspector::rebuild()
         m_cameraTracker->hide();
         m_tracker->setParent(this); // survives the rebuild: a track may be running
         m_tracker->hide();
+        m_puppet->setParent(this);
+        m_puppet->hide();
         delete m_scroll->takeWidget();
         m_group = nullptr;
         m_sections.clear();
@@ -302,6 +307,11 @@ void CompInspector::rebuild()
                 m_tracker->setNode(n->id);
                 l->addWidget(m_tracker);
                 m_tracker->show();
+            }
+            if (n->type == nodetypes::Puppet) {
+                m_puppet->setNode(n->id);
+                l->addWidget(m_puppet);
+                m_puppet->show();
             }
             if (n->type == nodetypes::CameraTracker) {
                 m_cameraTracker->setNode(n->id);

@@ -225,6 +225,9 @@ ViewerControlKeys viewerControls(const QString& type)
     case ViewerControls::Planar:
         k.kind = ViewerControl::Planar;
         break;
+    case ViewerControls::Puppet:
+        k.kind = ViewerControl::Puppet;
+        break;
     case ViewerControls::Grid:
         k.kind = ViewerControl::Grid;
         break;

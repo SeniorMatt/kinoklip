@@ -67,6 +67,12 @@ struct TrackJob
     double patternFraction = 0.05;
     double searchFraction = 0.15;
     double minCorrelation = 0.6;
+    /// Planar jobs: what the plane may do (PlanarSettings).
+    bool allowScale = true, allowRotation = true, allowShear = true, allowPerspective = true;
+    /// Planar jobs that follow a spline layer (spec 348): white where the layer is visible on
+    /// @p frame when the plane moved by @p motion since the first frame (both in the pictures'
+    /// pixels). Called on the worker thread, so it must own what it reads.
+    std::function<QImage(int64_t frame, const Homography& motion, QSize size)> shapeMask;
     /// What the matcher sees (channel, Normalize, levels, threshold, invert, blur; spec 269). The
     /// default leaves the picture alone, so a job without it tracks as before.
     Preprocess preprocess;
@@ -128,6 +134,7 @@ private:
         PointTracker tracker;
         PlanarTracker planarTracker;
         MeshTracker meshTracker;
+        Homography motion; ///< of the plane, up to the latest frame
     };
 
     /// One background step of a mesh job (reset on the first frame, track on the others).

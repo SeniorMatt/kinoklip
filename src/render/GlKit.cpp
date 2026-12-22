@@ -180,13 +180,14 @@ int64_t GlProgram::builtCount()
     return g_programsBuilt.load();
 }
 
-bool GlProgram::build(GlFunctions* gl, const char* name, const char* fragmentSource, QString* log)
+bool GlProgram::build(GlFunctions* gl, const char* name, const char* fragmentSource, QString* log,
+    const char* vertexSource)
 {
     QString message;
     const GlApi api = currentGlApi();
     const QByteArray vsHeader = shaderHeader(api, ShaderStage::Vertex);
     const QByteArray fsHeader = shaderHeader(api, ShaderStage::Fragment);
-    const char* vs[] = {vsHeader.constData(), kVertexShader};
+    const char* vs[] = {vsHeader.constData(), vertexSource ? vertexSource : kVertexShader};
     const char* fs[] = {fsHeader.constData(), kFragmentHeader, fragmentSource};
     const GLuint v = compile(gl, GL_VERTEX_SHADER, vs, 2, &message);
     const GLuint f = v ? compile(gl, GL_FRAGMENT_SHADER, fs, 3, &message) : 0;
@@ -200,6 +201,7 @@ bool GlProgram::build(GlFunctions* gl, const char* name, const char* fragmentSou
     gl->glAttachShader(id, v);
     gl->glAttachShader(id, f);
     gl->glBindAttribLocation(id, 0, "aPos");
+    gl->glBindAttribLocation(id, 1, "aUv");
     gl->glLinkProgram(id);
     gl->glDeleteShader(v);
     gl->glDeleteShader(f);

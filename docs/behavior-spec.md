@@ -4669,6 +4669,27 @@ Fusion's Camera Tracker, from its public documentation; the solver is our own (d
 | 338.6 | The chunks are deleted when the file is finished or the job is removed. Only files Kinoklip wrote there are deleted; a folder of that name with other content is not used. | Done (test_renderrewind aFolderThatIsNotOursIsLeftAlone) |
 | 338.7 | If the encoder cannot continue the kept video exactly (another driver or version), the job says so and renders from the start. With too little free space for the chunks and the file, the render works as before, without going back. | Done (test_renderrewind tightDiskRendersThePlainWay) |
 
+## 347. Puppet (#83)
+
+| # | Behaviour | Status |
+| --- | --- | --- |
+| 347.1 | A Puppet node (Warp folder) bends its input with pins. The mesh is a grid of triangles over the opaque parts of the picture (their outline is taken when the first pin is put, or with Update Outline) or over the whole frame; Mesh Density and Expansion change it. | Done (test_puppet meshFollowsTheOutline) |
+| 347.2 | The mesh is bent as rigidly as possible (Igarashi et al. 2005 for the first guess, Sorkine and Alexa 2007 iterations). The picture depends only on the pins, so the viewer and the export are the same. | Done (test_puppet rigidMotionsStayRigid, bendKeepsPinsAndShape) |
+| 347.3 | In the viewer a click on the picture puts a pin where it is, without moving anything; pins are dragged, the knob of the selected pin turns it, Delete or the right-click menu removes it. Each is one undo step. | Done (test_compositingpage puppetPinsArePutDraggedAndDeleted) |
+| 347.4 | Every pin has a position and an angle that can be keyframed (Key Pins, then dragging adds keys) and a stiffness that keeps the picture around it rigid. Up to 32 pins. | Done (test_puppet pinsAreAddedRemovedKeyedAndSaved) |
+| 347.5 | Rendered by the GPU and by the CPU renderer alike. | Done (test_puppet renderMovesThePictureOnBothBackends) |
+
+## 348. Planar Tracker: shapes, surface and whole-clip analysis (#92)
+
+| # | Behaviour | Status |
+| --- | --- | --- |
+| 348.1 | Draw Shape puts a closed spline around a flat area (click the points, Enter or the first point closes). Several shapes are layers, the front one first; a layer is not tracked where a layer in front covers it. Shape points can be dragged. | Done (test_planarlayers layersAreStoredAndOccluded, theShapeKeepsAPassingObjectOut; test_compositingpage planarShapesAreDrawnAnalyzedAndUndone) |
+| 348.2 | Analyze Clip tracks forward and backward over the whole clip, in the background with progress and Stop; what was tracked is stored in one undo step. | Done (test_compositingpage planarShapesAreDrawnAnalyzedAndUndone) |
+| 348.3 | Scale, Rotation, Shear and Perspective choose what the plane may do besides moving. | Done (test_planarlayers motionChoicesLimitTheMap) |
+| 348.4 | The surface's four corners ride on the active layer; Show Grid draws a grid on it to see whether the track holds. | Done |
+| 348.5 | Dragging a corner of a tracked surface adds a correction keyframe (none at the frame the track started from); the track itself stays. Tracking again shows what was found. | Done (test_planarlayers correctionsOutputsAndRetracking) |
+| 348.6 | Outputs: Corner Pin, Stabilised View (Surface) with perspective, Shape Mask (the active layer's shape, moving), and the track for Connect to Tracker and Follow Track. | Done (test_planarlayers shapeMaskRendersOnBothBackends, correctionsOutputsAndRetracking) |
+
 ## 353. Magic Mask follows the subject with SAM 2.1; Refine Edges (#98)
 
 | # | Behaviour | Status |

@@ -15,6 +15,8 @@
 #include <functional>
 #include <optional>
 
+class QPainter;
+
 namespace kk {
 
 class CompSession;
@@ -52,6 +54,10 @@ public:
     /// image, then nothing snaps.
     using SnapSource = std::function<QImage()>;
     void setSnapSource(SnapSource source) { m_snapSource = std::move(source); }
+    /// Gives the alpha outline (puppet::encodeOutline()) of the picture a Puppet node bends; asked
+    /// when its first pin is put.
+    using OutlineSource = std::function<QString(quint64 node)>;
+    void setOutlineSource(OutlineSource source) { m_outlineSource = std::move(source); }
     /// The Bezier point last pressed (-1 = none); Delete removes it.
     [[nodiscard]] int selectedPoint() const { return m_selPoint; }
     /// Polygon / B-Spline nodes: starts drawing a new shape. Each click puts a point (Shift
@@ -138,6 +144,13 @@ private:
         QVector<QPointF>
             points; ///< Polygon: CompNode::path points (timeline px around the centre, y down)
         QVector<double> weights; ///< B-spline mask: the weight of each point
+        QVector<QPointF> shapePoints; ///< Planar Tracker: the active layer's points, normalised
+        QVector<QPolygonF> shapes; ///< Planar Tracker: every layer's spline, normalised
+        int activeShape = 0;
+        bool planarNode = false; ///< a Planar Tracker (not a Corner Positioner)
+        int grid = 0; ///< Planar Tracker: grid lines to draw over the surface
+        QVector<int> pinSlots; ///< Puppet: the slot of each point
+        QVector<double> pinAngles; ///< Puppet: the angle of each point, degrees
         MaskPath bez; ///< Bezier mask / Text path: the points with tangents (local px)
         bool showBez = false; ///< the Bezier path is drawn and edited
         bool bezClosed = false;
@@ -170,6 +183,13 @@ private:
     /// pick radius: its index (the side after that point) and the fraction along it, or -1.
     [[nodiscard]] int sideAt(const State& s, QPointF pos, double* t) const;
     void setSelectedPoint(int index);
+    /// Puppet: the position of the selected pin in State::points, or -1.
+    [[nodiscard]] int selectedPinAt(const State& s) const;
+    void paintPuppet(QPainter& p, const State& s);
+    /// The shape being drawn, with its points.
+    void paintDrawn(QPainter& p, const State& s);
+    /// Puppet: a press beside the pins adds one (and starts dragging it).
+    bool addPinAt(QPointF pos);
     void drawClick(QPointF pos, bool shift);
     void finishDrawing();
     void stopDrawing();
@@ -195,6 +215,7 @@ private:
     bool m_hovering = false;
     SnapSource m_snapSource;
     QImage m_snapImage; ///< the picture for Roto Assist while a point is dragged
+    OutlineSource m_outlineSource;
 };
 
 } // namespace kk

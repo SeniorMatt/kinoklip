@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "compositing/tracking/PlanarLayers.h"
 #include "compositing/tracking/TrackLink.h"
 
 #include "compositing/tracking/Homography.h"
@@ -36,6 +37,8 @@ std::vector<int64_t> trackFrames(const CompNode& source)
         for (int i = 0; i < nodekeys::kPlanarCorners; ++i) {
             addKeys(nodekeys::planarCorner(i, false));
             addKeys(nodekeys::planarCorner(i, true));
+            addKeys(nodekeys::planarAdjust(i, false));
+            addKeys(nodekeys::planarAdjust(i, true));
         }
     }
     return {frames.begin(), frames.end()};
@@ -66,8 +69,8 @@ QPointF trackCentre(const CompNode& source, int64_t frame)
         // Normalised y is up; the diagonal crossing does not care about the orientation.
         Quad q;
         for (int i = 0; i < nodekeys::kPlanarCorners; ++i) {
-            q[size_t(i)] = {p.value(nodekeys::planarCorner(i, false), frame, 0.5),
-                p.value(nodekeys::planarCorner(i, true), frame, 0.5)};
+            q[size_t(i)] = {surfaceCorner(p, i, false, frame, 0.5),
+                surfaceCorner(p, i, true, frame, 0.5)};
         }
         const Vec2 c = quadCentre(q);
         return {c.x, c.y};

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // CompMath implementation: node geometry and the pointwise colour formulas.
+#include "compositing/tracking/PlanarLayers.h"
 #include "render/CompMath.h"
 
 #include "compositing/tracking/Homography.h"
@@ -121,10 +122,20 @@ std::array<QPointF, 4> planarCorners(const ParamSet& p, int64_t frame, QSizeF fr
     static constexpr double kDefaultY[4] = {0.75, 0.75, 0.25, 0.25};
     std::array<QPointF, 4> q;
     for (int i = 0; i < k::kPlanarCorners; ++i) {
-        q[size_t(i)] = toFrame(num(p, k::planarCorner(i, false), frame, kDefaultX[i]),
-            num(p, k::planarCorner(i, true), frame, kDefaultY[i]), frameSize);
+        q[size_t(i)]
+            = toFrame(tracking::surfaceCorner(p, i, false, frame, kDefaultX[i]),
+                tracking::surfaceCorner(p, i, true, frame, kDefaultY[i]), frameSize);
     }
     return q;
+}
+
+QImage planarShapeMask(const ParamSet& p, int64_t frame, QSize size)
+{
+    const tracking::PlanarLayers layers
+        = tracking::decodeLayers(p.staticValue(k::PlanarLayerList, QString()).toString());
+    const int active = std::clamp(int(std::lround(num(p, k::PlanarActiveLayer, 0, 0))), 0,
+        std::max(0, int(layers.size()) - 1));
+    return tracking::layerMatte(layers, active, frame, size);
 }
 
 bool planarPassesThrough(const ParamSet& p)
@@ -149,6 +160,17 @@ QTransform planarMatrix(const ParamSet& p, int64_t frame, QSizeF frameSize)
     }
     const int64_t ref = int64_t(std::llround(num(p, k::RefFrame, 0, 0.0)));
     const std::array<QPointF, 4> then = planarCorners(p, ref, frameSize);
+    if (mode == trackmodes::SteadySurface) {
+        QPolygonF from, to;
+        for (size_t i = 0; i < 4; ++i) {
+            from << now[i];
+            to << then[i];
+        }
+        QTransform t;
+        return QTransform::quadToQuad(from, to, t) ? t : QTransform();
+    }
+    if (mode == trackmodes::ShapeMask)
+        return QTransform();
     tracking::Quad a, b;
     for (size_t i = 0; i < 4; ++i) {
         a[i] = {then[i].x(), then[i].y()};
