@@ -495,7 +495,10 @@ bool trimForTransition(TimelineData& data, quint64 clipId, bool head, bool linke
         return false;
     rippleTrimLinked(data, outId, false, -s.outgoing, linked);
     rippleTrimLinked(data, clipId, true, s.incoming, linked);
-    clipById(data, clipId)->transitionIn->duration = chosen;
+    std::optional<TransitionData>& made = clipById(data, clipId)->transitionIn;
+    made->duration = chosen;
+    if (s.any())
+        made->overlap = TransitionOverlap::On; // a new length moves the clips along (#45)
     return true;
 }
 

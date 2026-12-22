@@ -92,6 +92,24 @@ private slots:
         QCOMPARE(ops::clipById(t.f.view(), c)->start, int64_t(80));
     }
 
+    // #45: after Trim Clips every new length moves the second clip and all after it along.
+    void lengthAfterTrimClipsMovesTheClips()
+    {
+        QSettings().setValue(QStringLiteral("edit/transitionTrimAsk"), false); // as installed: no question
+        Ctl t;
+        t.put(kV1, bareClip(0, 40));
+        const quint64 b = t.put(kV1, bareClip(40, 40));
+        t.put(kV1, bareClip(80, 40));
+        QVERIFY(effectactions::applyTransition(
+            t.f.project, b, QStringLiteral("cross_dissolve"), true, 10));
+        QCOMPARE(layout(t.f.view(), kV1), QStringLiteral("0:35 35:35 70:40"));
+        QVERIFY(t.c.setTransitionDuration(b, true, 20));
+        QCOMPARE(layout(t.f.view(), kV1), QStringLiteral("0:30 30:30 60:40"));
+        QVERIFY(!ops::transitionShortfall(t.f.view(), b, true, 20, TransitionAlignment::Centre).any());
+        QVERIFY(t.c.setTransitionDuration(b, true, 6));
+        QCOMPARE(layout(t.f.view(), kV1), QStringLiteral("0:37 37:37 74:40"));
+    }
+
     // The split follows the alignment: centred half each, start on cut the outgoing tail only,
     // end on cut the incoming head only.
     void splitFollowsTheAlignment()

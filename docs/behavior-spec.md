@@ -4751,6 +4751,7 @@ Fusion's Camera Tracker, from its public documentation; the solver is our own (d
 | --- | --- | --- |
 | 356.1 | A transition at a cut has an Overlap Clips switch in its Inspector group and in its menu. On: the second clip and everything after it move left by the length at once, linked clips and sync-locked tracks follow, one undo step. Off: they move back. A fade has no switch. | Done (test_transitiontrim overlapSwitchActsOnOneTransition) |
 | 356.2 | An overlapped transition moves the clips with every change of its length or alignment, however it is made (edge drag, Inspector, menu, keyboard, transition.set), whatever the preference says. The preference Overlap transitions (off by default) overlaps new transitions; one made before it was switched on gets its whole length as overlap on the next change. A transition switched off by hand stays off. | Done (test_transitiontrim transitionFromBeforeThePreferenceCatchesUp) |
+| 356.3 | A transition that got its frames with Trim Clips (what happens by itself where the clips have no spare media) counts as overlapped: a new length moves the second clip and everything after it along. | Done (test_transitiontrim lengthAfterTrimClipsMovesTheClips) |
 
 ## 357. Shadertoy follows the site (#46)
 
