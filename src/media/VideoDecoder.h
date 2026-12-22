@@ -173,6 +173,9 @@ public:
     /// default `QSize()` returns the native display size (MediaInfo::displayWidth/Height).
     /// @return a null QImage on decoding failure or if nothing is open.
     QImage frameAt(int64_t timeUs, QSize maxSize = {}, Accuracy accuracy = Accuracy::Exact);
+    /// HDR timelines (CPU renderer): frameAt() returns HDR and BT.2020 video as half-float
+    /// working pictures (media/HdrToSdr.h) instead of mapping them to SDR. Default off.
+    void setExtendedRange(bool extended);
 
     /// Media time (µs) at which the frame returned by the last frameAt() starts,
     /// or -1 if no frame has been returned yet. Always 0 for still images.

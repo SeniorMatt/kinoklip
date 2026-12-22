@@ -719,6 +719,14 @@ QWidget* ProjectSettingsDialog::buildColor()
                              "Golden warms the picture, Greyscale removes the colour. None is "
                              "plain AgX."));
     form->addRow(tr("AgX look"), m_agxLook);
+    m_colourSpace = new QComboBox;
+    m_colourSpace->setObjectName(QStringLiteral("TimelineColorSpace"));
+    m_colourSpace->addItem(tr("SDR (Rec.709)"), 0);
+    m_colourSpace->addItem(tr("HDR (PQ / HLG)"), 1);
+    m_colourSpace->setToolTip(tr("HDR keeps highlights and wide-gamut colours from the source to "
+                                 "the render. The viewer shows them tone-mapped. Titles and "
+                                 "graphics are at 203 nits."));
+    form->addRow(tr("Timeline color space"), m_colourSpace);
     connect(m_toneMap, &QComboBox::currentIndexChanged, this,
         [this](int i) { m_agxLook->setEnabled(i == 1); });
     m_agxLook->setEnabled(false);
@@ -925,6 +933,7 @@ ProjectSettings ProjectSettingsDialog::settings() const
     s.retimeProcess = RetimeProcess(m_retimeProcess->currentData().toInt());
     s.toneMap.agx = m_toneMap->currentData().toInt() == 1;
     s.toneMap.look = s.toneMap.agx ? AgxLook(m_agxLook->currentData().toInt()) : AgxLook::None;
+    s.hdr = m_colourSpace->currentData().toInt() == 1;
     // The typed starting timecode, in frames of the chosen rate; unchanged text keeps the
     // current value (Project::setSettings() carries it over to a new rate).
     const ProjectSettings current = m_project->settings();
@@ -957,6 +966,7 @@ void ProjectSettingsDialog::setSettings(const ProjectSettings& settings)
     const int process = m_retimeProcess->findData(int(settings.retimeProcess));
     m_retimeProcess->setCurrentIndex(std::max(0, process));
     m_toneMap->setCurrentIndex(settings.toneMap.agx ? 1 : 0);
+    m_colourSpace->setCurrentIndex(settings.hdr ? 1 : 0);
     m_agxLook->setCurrentIndex(std::max(0, m_agxLook->findData(int(settings.toneMap.look))));
     m_agxLook->setEnabled(settings.toneMap.agx);
     m_timelineStart->setText(timecode::format(settings.timelineStart, settings.fps));

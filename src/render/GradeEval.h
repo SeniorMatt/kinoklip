@@ -96,6 +96,8 @@ struct PreparedGrade
     int64_t frame = 0;
     double effectScale = 1.0;
     double fps = 25.0;
+    /// HDR timeline (spec 325): the picture holds values above 1.0 that the curves keep.
+    bool hdrRange = false;
 };
 
 /// Prepares @p grade at @p frame (clip-local for clip grades, timeline frame for the

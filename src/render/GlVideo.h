@@ -102,6 +102,7 @@ private:
     GLint m_keepField = -1;
     GLint m_alphaMode = -1;
     GLint m_hdr = -1;
+    GLint m_extended = -1;
 };
 
 } // namespace kk::render

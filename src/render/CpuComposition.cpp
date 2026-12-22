@@ -3,6 +3,8 @@
 // mix and colour nodes (formulas of render/CompMath.h, as on the GPU).
 #include "render/CpuComposition.h"
 
+#include <QFloat16>
+
 #include "core/CompOps.h"
 #include "core/NodeRegistry.h"
 #include "render/CompColorMath.h"
@@ -807,6 +809,24 @@ void blendLayerInto(QImage& background, const QImage& layer, int mode)
 {
     if (layer.isNull() || layer.size() != background.size())
         return;
+    if (background.format() == QImage::Format_RGBA16FPx4_Premultiplied
+        && layer.format() == QImage::Format_RGBA16FPx4_Premultiplied) {
+        for (int y = 0; y < background.height(); ++y) {
+            auto* pbf = reinterpret_cast<qfloat16*>(background.scanLine(y));
+            const auto* plf = reinterpret_cast<const qfloat16*>(layer.constScanLine(y));
+            for (int x = 0; x < background.width(); ++x, pbf += 4, plf += 4) {
+                if (float(plf[3]) <= 0.0f)
+                    continue;
+                const float b[4] = {pbf[0], pbf[1], pbf[2], pbf[3]};
+                const float s[4] = {plf[0], plf[1], plf[2], plf[3]};
+                float o[4];
+                compmath::blendPremultiplied(mode, b, s, o);
+                for (int i = 0; i < 4; ++i)
+                    pbf[i] = qfloat16(o[i]);
+            }
+        }
+        return;
+    }
     for (int y = 0; y < background.height(); ++y) {
         QRgb* pb = reinterpret_cast<QRgb*>(background.scanLine(y));
         const QRgb* pl = reinterpret_cast<const QRgb*>(layer.constScanLine(y));

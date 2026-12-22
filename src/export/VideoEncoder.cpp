@@ -73,7 +73,7 @@ bool isYuvCodec(const QString& codec)
 std::vector<AVPixelFormat> preferredFormats(const VideoEncoderConfig& c)
 {
     const QString& codec = c.settings.codec;
-    // TODO(1.13 HDR): NVENC / VAAPI / QSV 10-bit (P010) for HDR renders; today ExportJob only
+    // TODO(HDR): NVENC / VAAPI / QSV 10-bit (P010) for HDR renders; today ExportJob only
     // offers software encoders when the file is Rec.2020 / PQ / HLG.
     if (c.backend == EncoderBackend::Vaapi || c.backend == EncoderBackend::Qsv
         || c.backend == EncoderBackend::Amf || c.backend == EncoderBackend::Mf) {
@@ -685,7 +685,9 @@ bool VideoEncoder::convert(const QImage& input)
     // Alpha outputs need straight alpha (the compositor delivers premultiplied); opaque
     // outputs drop alpha, and premultiplied-over-black is exactly the RGB channels.
     const QImage* source = &input;
-    if (m_config.alpha) {
+    // HDR timelines deliver half floats; only the HDR path takes them (no alpha there).
+    const bool working = input.format() == QImage::Format_RGBA16FPx4_Premultiplied;
+    if (m_config.alpha && !working) {
         m_straight = input.convertToFormat(QImage::Format_ARGB32);
         source = &m_straight;
     }
@@ -719,15 +721,17 @@ bool VideoEncoder::convert(const QImage& input)
         return true;
     }
     if (m_hdr) {
-        // SDR picture into the PQ / HLG container: 8-bit sRGB-ish RGB -> 16-bit RGB in the
-        // output primaries and transfer; swscale then makes BT.2020 10-bit YUV of it.
-        // TODO(1.13 HDR): with the half-float render path feed linear scene-referred pixels
-        // here (HDR footage stays HDR instead of being squeezed to 203 nits white); the
-        // conversion below becomes "linear float -> output transfer" only.
+        // HDR timelines: the half-float picture itself (spec 325). SDR timelines: the 8-bit
+        // picture placed into the container, white at 203 nits (spec 185).
         const int w = source->width();
         for (int y = 0; y < source->height(); ++y) {
-            m_hdr->convertRow(reinterpret_cast<const QRgb*>(source->constScanLine(y)),
-                m_rgb48.data() + size_t(y) * size_t(w) * 3, w);
+            uint16_t* out = m_rgb48.data() + size_t(y) * size_t(w) * 3;
+            if (working) {
+                m_hdr->convertWorkingRow(
+                    reinterpret_cast<const uint16_t*>(source->constScanLine(y)), out, w);
+            } else {
+                m_hdr->convertRow(reinterpret_cast<const QRgb*>(source->constScanLine(y)), out, w);
+            }
         }
         AVFrame rgb {};
         rgb.format = AV_PIX_FMT_RGB48LE;

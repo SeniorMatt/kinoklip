@@ -2,6 +2,8 @@
 // HdrToSdr — HLG / PQ / BT.2020 → SDR BT.709 (see HdrToSdr.h for the steps).
 #include "media/HdrToSdr.h"
 
+#include <QFloat16>
+
 extern "C" {
 #include <libavutil/frame.h>
 }
@@ -163,6 +165,34 @@ vec3 hdrToSdr(vec3 c, int mapping)
     }
     return pow(clamp(lin, 0.0, 1.0), vec3(1.0 / 2.4));
 }
+// HDR timelines: the same steps into extended sRGB, nothing clipped (mapToWorking()).
+vec3 extendedSrgb(vec3 l)
+{
+    vec3 a = abs(l);
+    return sign(l) * mix(a * 12.92, 1.055 * pow(a, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, a));
+}
+vec3 hdrToWorking(vec3 c, int mapping)
+{
+    if (mapping == 0)
+        return c;
+    c = clamp(c, 0.0, 1.0);
+    vec3 lin;
+    if (mapping == 1) {
+        vec3 lo = c * c / 3.0;
+        vec3 hi = (exp((c - 0.55991073) / 0.17883277) + 0.28466892) / 12.0;
+        lin = mix(lo, hi, step(0.5, c));
+        float ys = dot(lin, vec3(0.2627, 0.6780, 0.0593));
+        lin *= (ys > 0.0 ? pow(ys, 0.2) : 0.0) / HLG_REFERENCE_WHITE;
+    } else if (mapping == 2) {
+        vec3 p = pow(c, vec3(1.0 / 78.84375));
+        lin = pow(max(p - 0.8359375, 0.0) / (18.8515625 - 18.6875 * p), vec3(1.0 / 0.1593017578125))
+            * (10000.0 / 203.0);
+    } else {
+        lin = pow(c, vec3(2.4));
+    }
+    return extendedSrgb(mat3(1.6604910, -0.1245505, -0.0181508, -0.5876411, 1.1328999, -0.1005789,
+                            -0.0728499, -0.0083494, 1.1187297) * lin);
+}
 )";
 
 } // namespace
@@ -254,6 +284,91 @@ void mapImageToSdr(QImage* image, HdrMapping mapping)
             row[x] = qRgba(t.encodeByte(r709), t.encodeByte(g709), t.encodeByte(b709), qAlpha(p));
         }
     }
+}
+
+float extendedSrgbEncode(float linear)
+{
+    const float a = std::fabs(linear);
+    const float v = a <= 0.0031308f ? a * 12.92f : 1.055f * std::pow(a, 1.0f / 2.4f) - 0.055f;
+    return std::copysign(v, linear);
+}
+
+float extendedSrgbDecode(float value)
+{
+    const float a = std::fabs(value);
+    const float l = a <= 0.04045f ? a / 12.92f : std::pow((a + 0.055f) / 1.055f, 2.4f);
+    return std::copysign(l, value);
+}
+
+std::array<float, 3> mapToWorking(std::array<float, 3> rgb, HdrMapping mapping)
+{
+    if (mapping == HdrMapping::None)
+        return rgb;
+    double lin[3];
+    for (int i = 0; i < 3; ++i)
+        lin[i] = linearise(rgb[size_t(i)], mapping);
+    if (mapping == HdrMapping::Hlg) {
+        const double gain = hlgGain(kLumaR * lin[0] + kLumaG * lin[1] + kLumaB * lin[2]);
+        for (double& v : lin)
+            v *= gain;
+    }
+    std::array<float, 3> out {};
+    for (int row = 0; row < 3; ++row) {
+        double v = 0;
+        for (int col = 0; col < 3; ++col)
+            v += kBt2020To709[row][col] * lin[col];
+        out[size_t(row)] = extendedSrgbEncode(float(v));
+    }
+    return out;
+}
+
+std::array<float, 3> workingToSdr(std::array<float, 3> rgb)
+{
+    for (float& v : rgb) {
+        v = std::max(v, 0.0f);
+        const float lin = extendedSrgbDecode(v);
+        if (lin > float(kKnee))
+            v = std::min(1.0f, extendedSrgbEncode(float(toneMap(lin))));
+    }
+    return rgb;
+}
+
+QImage workingToSdrImage(const QImage& working)
+{
+    QImage out(working.size(), QImage::Format_ARGB32_Premultiplied);
+    for (int y = 0; y < working.height(); ++y) {
+        const auto* in = reinterpret_cast<const qfloat16*>(working.constScanLine(y));
+        auto* line = reinterpret_cast<QRgb*>(out.scanLine(y));
+        for (int x = 0; x < working.width(); ++x, in += 4) {
+            const float a = std::clamp(float(in[3]), 0.0f, 1.0f);
+            if (a <= 0.0f) {
+                line[x] = 0;
+                continue;
+            }
+            const auto v = workingToSdr({float(in[0]) / a, float(in[1]) / a, float(in[2]) / a});
+            auto q = [a](float c) { return int(std::min(c, 1.0f) * a * 255.0f + 0.5f); };
+            line[x] = qRgba(q(v[0]), q(v[1]), q(v[2]), int(a * 255.0f + 0.5f));
+        }
+    }
+    return out;
+}
+
+QImage signalToWorkingImage(const QImage& signal, HdrMapping mapping)
+{
+    QImage out(signal.size(), QImage::Format_RGBA16FPx4_Premultiplied);
+    for (int y = 0; y < signal.height(); ++y) {
+        const auto* in = reinterpret_cast<const quint16*>(signal.constScanLine(y));
+        auto* line = reinterpret_cast<qfloat16*>(out.scanLine(y));
+        for (int x = 0; x < signal.width(); ++x, in += 4, line += 4) {
+            const auto v = mapToWorking(
+                {in[0] / 65535.0f, in[1] / 65535.0f, in[2] / 65535.0f}, mapping);
+            line[0] = qfloat16(v[0]);
+            line[1] = qfloat16(v[1]);
+            line[2] = qfloat16(v[2]);
+            line[3] = qfloat16(1.0f);
+        }
+    }
+    return out;
 }
 
 const char* hdrToSdrGlsl()

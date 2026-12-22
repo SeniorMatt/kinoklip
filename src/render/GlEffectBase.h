@@ -23,6 +23,8 @@ using fxmath::colorParam;
 inline constexpr double kSigmaPerRadius = 0.5;
 /// Layer pixels below which a blur radius or displacement has no visible effect.
 inline constexpr double kMinRadiusPx = 0.5;
+/// Upper limit of clamping passes on an HDR timeline: above 10000 cd/m2 in the working space.
+inline constexpr float kHdrPeak = 64.0f;
 
 /// GLSL helpers prepended to the v4 effect shaders: BT.709 luma, straight colour and the
 /// keyers' view output (the twin of fxmath::keyOutput()).
@@ -97,6 +99,7 @@ protected:
         kit.gl()->glUniform1i(m_program.uniform(kit.gl(), "uTex"), 0);
         kit.gl()->glUniform1i(m_program.uniform(kit.gl(), "uSecond"), 1);
         kit.gl()->glUseProgram(0);
+        m_peak = m_program.uniform(kit.gl(), "uPeak");
         return true;
     }
 
@@ -110,6 +113,9 @@ protected:
         kit.setBlendOver(false);
         kit.gl()->glUseProgram(m_program.id);
         kit.setFullscreen(m_program);
+        // Shaders that clamp their result declare uPeak: the upper limit on an HDR timeline.
+        if (m_peak >= 0)
+            kit.gl()->glUniform1f(m_peak, kit.hdr() ? kHdrPeak : 1.0f);
         return out;
     }
 
@@ -123,6 +129,9 @@ protected:
     }
 
     GlProgram m_program;
+
+private:
+    GLint m_peak = -1;
 };
 
 /// Shared main() of the pointwise colour effects: un-premultiply, apply(), clamp,

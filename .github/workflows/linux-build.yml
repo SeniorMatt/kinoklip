@@ -272,6 +272,8 @@ jobs:
           SKIP='^(test_theme|test_translations|test_formats|test_titlelayers|test_textfit)$'
           # what the pack tests found (the numbers of the real plugin packs)
           QT_QPA_PLATFORM=offscreen ctest --test-dir "$KK_BUILD_DIR" -R '^(test_ofx|test_pluginrender)$' -V | grep -E "openfx-misc:|G.MIC-OFX|gl-transitions rendered|SKIP" || true
+          # the numbers of the HDR timeline checks and the SDR picture hashes (spec 325)
+          QT_QPA_PLATFORM=offscreen ctest --test-dir "$KK_BUILD_DIR" -R '^(test_sdrhash|test_hdrpipeline|test_encodertuning)$' -V | grep -E "SDRHASH|SDRTIME|HDR |HDREFFECTS|TUNING|FAIL|SKIP|Actual|Expected|Loc:" || true
           QT_QPA_PLATFORM=offscreen ctest --test-dir "$KK_BUILD_DIR" $SEL -E "$SKIP" -j2 --output-on-failure
 
       - name: Speech engine speed (baseline CPU variant against the chosen one)

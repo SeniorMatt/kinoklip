@@ -16,6 +16,7 @@
 #include "export/ExportSettings.h"
 
 #include <QByteArray>
+#include <QImage>
 #include <QRgb>
 
 #include <array>
@@ -58,10 +59,33 @@ public:
     /// Converts one pixel (test hook); channels 0..255 in, 0..65535 out.
     [[nodiscard]] std::array<uint16_t, 3> convertPixel(int r, int g, int b) const;
 
+    /// HDR timelines (spec 325): one row of the half-float working picture (premultiplied
+    /// RGBA, extended sRGB, 1.0 = 203 cd/m2; alpha ignored, i.e. over black) to RGB48 in
+    /// BT.2020 and this transfer. PQ: ST 2084 of the absolute luminance. HLG: the inverse of
+    /// the BT.2100 OOTF at 1000 cd/m2, then the OETF, so decoded HLG returns to its codes.
+    void convertWorkingRow(const uint16_t* rgbaHalf, uint16_t* out, int width) const;
+
 private:
+    HdrTransfer m_transfer = HdrTransfer::Sdr;
+    std::vector<float> m_pq; ///< nits (fourth-root indexed) to PQ signal 0..65535
     bool m_rec2020;
     std::array<float, 256> m_linear {}; ///< 8-bit signal to linear light
     std::vector<float> m_encode; ///< linear (sqrt-indexed) to output signal 0..65535
+};
+
+/// MaxCLL and MaxFALL (CTA-861.3) of a programme, from the half-float working pictures that are
+/// encoded: the brightest max(R, G, B) of any pixel and the highest frame average of it, in
+/// cd/m2 with BT.2020 primaries.
+class LightMeter
+{
+public:
+    void add(const QImage& working);
+    [[nodiscard]] int maxCll() const;
+    [[nodiscard]] int maxFall() const;
+
+private:
+    double m_cll = 0.0;
+    double m_fall = 0.0;
 };
 
 /// "G(...)B(...)R(...)WP(...)L(...)" for x265's master-display (0.00002 chromaticity units,

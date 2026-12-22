@@ -21159,6 +21159,10 @@ Standard transition of this project</source>
         <source>PQ and HLG need the Rec.2020 color space.</source>
         <translation>PQ и HLG требуют цветовое пространство Rec.2020.</translation>
     </message>
+    <message>
+        <source>Extra parameters are written as key=value, separated by colons; &quot;%1&quot; is not.</source>
+        <translation>Дополнительные параметры пишутся как key=value через двоеточие; «%1» — не так.</translation>
+    </message>
 </context>
 <context>
     <name>kk::FaderWidget</name>
@@ -33744,6 +33748,22 @@ The timelines that use the project settings are converted: clips, markers and ef
         <source>How this project is stored. Changing it converts the project the next time you save: the new file is written next to the old one, which stays in place.</source>
         <translation>Как хранится этот проект. Изменение преобразует проект при следующем сохранении: новый файл записывается рядом со старым, который остаётся на месте.</translation>
     </message>
+    <message>
+        <source>SDR (Rec.709)</source>
+        <translation>SDR (Rec.709)</translation>
+    </message>
+    <message>
+        <source>HDR (PQ / HLG)</source>
+        <translation>HDR (PQ / HLG)</translation>
+    </message>
+    <message>
+        <source>HDR keeps highlights and wide-gamut colours from the source to the render. The viewer shows them tone-mapped. Titles and graphics are at 203 nits.</source>
+        <translation>HDR сохраняет света и цвета широкого охвата от исходника до рендера. Просмотрщик показывает их с тональной компрессией. Титры и графика — 203 нита.</translation>
+    </message>
+    <message>
+        <source>Timeline color space</source>
+        <translation>Цветовое пространство таймлайна</translation>
+    </message>
 </context>
 <context>
     <name>kk::ProxyMedia</name>
@@ -35038,6 +35058,18 @@ The timelines that use the project settings are converted: clips, markers and ef
     <message>
         <source>Tiles</source>
         <translation>Плитки</translation>
+    </message>
+    <message>
+        <source>Measure from the picture</source>
+        <translation>Измерить по изображению</translation>
+    </message>
+    <message>
+        <source>MaxCLL and MaxFALL are measured from the rendered picture. This renders the picture once more.</source>
+        <translation>MaxCLL и MaxFALL измеряются по отрендеренному изображению. Для этого оно рендерится ещё раз.</translation>
+    </message>
+    <message>
+        <source>Advanced encoder settings</source>
+        <translation>Расширенные настройки кодировщика</translation>
     </message>
 </context>
 <context>
@@ -43181,6 +43213,80 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>Finds where somebody is speaking, so the subtitles are not invented over silence or music. It is small and runs on your computer; nothing is sent anywhere.</source>
         <translation>Находит, где кто-то говорит, чтобы субтитры не выдумывались поверх тишины или музыки. Модель маленькая и работает на вашем компьютере; ничего никуда не отправляется.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::deliver::EncoderTuningBox</name>
+    <message>
+        <source>Automatic</source>
+        <translation>Авто</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Нет</translation>
+    </message>
+    <message>
+        <source> kb/s</source>
+        <translation> кбит/с</translation>
+    </message>
+    <message>
+        <source> kbit</source>
+        <translation> кбит</translation>
+    </message>
+    <message>
+        <source>Two passes</source>
+        <translation>Два прохода</translation>
+    </message>
+    <message>
+        <source>The picture is rendered twice; the second pass spreads the average bit rate better. Needs &quot;Restrict to&quot; a bit rate.</source>
+        <translation>Изображение рендерится дважды; второй проход лучше распределяет средний битрейт. Нужно ограничение битрейта.</translation>
+    </message>
+    <message>
+        <source>Passed to x264 or x265 as written. The encoder checks them before the render starts.</source>
+        <translation>Передаются в x264 или x265 как есть. Кодировщик проверяет их до начала рендера.</translation>
+    </message>
+    <message>
+        <source>Preset</source>
+        <translation>Пресет</translation>
+    </message>
+    <message>
+        <source>Tune</source>
+        <translation>Настройка под материал</translation>
+    </message>
+    <message>
+        <source>Profile</source>
+        <translation>Профиль</translation>
+    </message>
+    <message>
+        <source>Level</source>
+        <translation>Уровень</translation>
+    </message>
+    <message>
+        <source>Maximum bit rate</source>
+        <translation>Максимальный битрейт</translation>
+    </message>
+    <message>
+        <source>Buffer size</source>
+        <translation>Размер буфера</translation>
+    </message>
+    <message>
+        <source>B-frames</source>
+        <translation>B-кадры</translation>
+    </message>
+    <message>
+        <source>Reference frames</source>
+        <translation>Опорные кадры</translation>
+    </message>
+    <message>
+        <source>Extra parameters</source>
+        <translation>Дополнительные параметры</translation>
+    </message>
+</context>
+<context>
+    <name>kk::exporter::VideoEncoder</name>
+    <message>
+        <source>The encoder does not accept the advanced settings: %1</source>
+        <translation>Кодировщик не принимает расширенные настройки: %1</translation>
     </message>
 </context>
 </TS>

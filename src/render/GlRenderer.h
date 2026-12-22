@@ -252,6 +252,10 @@ private:
     /// texture, kept alive until the end of the frame. 0 on failure.
     GLuint retimedPicture(const DecodedClip& d, QSize maxSize);
     const TitleTexture* titleTexture(const TitleStyle& style);
+    /// HDR timelines: the half-float picture of @p target / its tone-mapped SDR view.
+    [[nodiscard]] QImage readWorking(const RenderTarget& target);
+    [[nodiscard]] PooledTarget sdrView(const RenderTarget& src);
+    GlProgram m_sdrView;
     void trimTitleCache();
 
     QOffscreenSurface* m_surface;

@@ -184,6 +184,10 @@ public:
     void destroy();
 
     [[nodiscard]] GlFunctions* gl() const { return m_gl; }
+    /// The frame being rendered belongs to an HDR timeline (spec 325): values above 1.0 and
+    /// below 0 must survive, so passes that would clamp to 0..1 widen their range.
+    void setHdr(bool hdr) { m_hdr = hdr; }
+    [[nodiscard]] bool hdr() const { return m_hdr; }
     [[nodiscard]] TargetPool& targets() { return m_targets; }
 
     /// Pooled RGBA16F target (the intermediate format) or @p format.
@@ -306,6 +310,7 @@ private:
     GLuint m_vbo = 0;
     GLuint m_transparent = 0;
 
+    bool m_hdr = false;
     GlProgram m_blit;
     GLint m_blitOpacity = -1;
     GLint m_blitCrop = -1;

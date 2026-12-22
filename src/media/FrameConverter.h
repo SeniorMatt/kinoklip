@@ -21,6 +21,9 @@ public:
     /// Converts `frame` to an image of exactly `outSize` pixels (no rotation is applied).
     /// @return the image, or a null QImage if the frame cannot be converted.
     QImage convert(const AVFrame* frame, QSize outSize);
+    /// HDR / BT.2020 video comes out as half-float working pictures (HdrToSdr.h).
+    void setExtendedRange(bool extended) { m_extended = extended; }
+    [[nodiscard]] bool extendedRange() const { return m_extended; }
 
 private:
     SwsContextPtr m_sws;
@@ -32,6 +35,8 @@ private:
     int m_swsFlags = 0; ///< flags m_sws really has (swscale adds some, see convert())
     int m_colorspace = -1;
     bool m_fullRange = false;
+    bool m_extended = false;
+    SwsContextPtr m_sws16; ///< to RGBA64, for extended range
 };
 
 } // namespace kk::media::detail

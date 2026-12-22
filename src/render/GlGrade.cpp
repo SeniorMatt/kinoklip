@@ -60,6 +60,7 @@ const std::string kCorrectorSource = std::string(R"(
 #endif
 uniform sampler2D uInput;
 uniform sampler2D uCurves;
+uniform int uHdrRange; // HDR timeline (spec 325)
 uniform sampler3D uLut3d;
 uniform sampler2D uLut1d;
 uniform sampler2D uPoints;
@@ -416,11 +417,13 @@ vec3 curves(vec3 c)
 {
     for (int ch = 0; ch < 3; ++ch) {
         float v = clamp(c[ch], 0.0, 1.0);
+        // HDR timelines: what is above the curve's domain is added back (slope 1).
+        float above = uHdrRange != 0 ? max(c[ch] - 1.0, 0.0) : 0.0;
         if (curveOn(0))
             v = curve(0, v);
         if (curveOn(ch + 1))
             v = curve(ch + 1, v);
-        c[ch] = v;
+        c[ch] = v + above;
     }
     // 4 hue-hue, 5 hue-sat, 6 hue-lum, 7 lum-sat, 8 sat-sat
     if ((uCurveMask & 0x3f0) == 0)
@@ -1529,6 +1532,7 @@ bool GlGrade::drawChain(
             uploadLut(gl, n->lut);
     }
     gl->glUseProgram(v.program.id);
+    gl->glUniform1i(gl->glGetUniformLocation(v.program.id, "uHdrRange"), kit.hdr() ? 1 : 0);
     kit.setFullscreen(v.program);
     for (size_t k = 0; k < nodes.size(); ++k)
         setStageUniforms(gl, *nodes[k], v.u[k]);
@@ -1674,6 +1678,11 @@ void GlGrade::drawCorrector(GlKit& kit, const PreparedGradeNode& n, GLuint input
         float(n.magicRect[2]), float(n.magicRect[3]));
     kit.bindTexture(kUnitMagic, magic ? m_magicTex : input);
     kit.setBlendOver(false);
+    {
+        GLint program = 0;
+        gl->glGetIntegerv(GL_CURRENT_PROGRAM, &program);
+        gl->glUniform1i(gl->glGetUniformLocation(GLuint(program), "uHdrRange"), kit.hdr() ? 1 : 0);
+    }
     kit.drawQuad();
     gl->glActiveTexture(GL_TEXTURE0 + kUnitLut3d);
     gl->glBindTexture(GL_TEXTURE_3D, 0);

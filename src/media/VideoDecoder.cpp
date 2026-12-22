@@ -488,7 +488,8 @@ QImage VideoDecoder::Impl::convertFrame(const AVFrame* frame, QSize maxSize)
     if (!image.isNull() && info.rotation != 0) {
         // QTransform::rotate() turns clockwise in Qt's y-down image coordinates.
         image = image.transformed(QTransform().rotate(info.rotation));
-        if (image.format() != QImage::Format_ARGB32_Premultiplied) {
+        if (image.format() != QImage::Format_ARGB32_Premultiplied
+            && image.format() != QImage::Format_RGBA16FPx4_Premultiplied) {
             image.convertTo(QImage::Format_ARGB32_Premultiplied);
         }
     }
@@ -834,6 +835,15 @@ QImage VideoDecoder::frameAt(int64_t timeUs, QSize maxSize, Accuracy accuracy)
         d.lastReturnedUs = std::max<int64_t>(0, d.tsToUs(d.cur.pts));
     }
     return image;
+}
+
+void VideoDecoder::setExtendedRange(bool extended)
+{
+    if (m_impl->converter.extendedRange() == extended)
+        return;
+    m_impl->converter.setExtendedRange(extended);
+    m_impl->curImage = {};
+    m_impl->curImageValid = false;
 }
 
 int64_t VideoDecoder::lastFrameTimeUs() const

@@ -46,4 +46,33 @@ void mapImageToSdr(QImage* image, HdrMapping mapping);
 /// maths as mapToSdr(), for the video shader.
 [[nodiscard]] const char* hdrToSdrGlsl();
 
+// ---- HDR timelines (spec 325) ----
+//
+// The working picture of an HDR timeline is extended sRGB with BT.709 primaries: the sRGB curve
+// of IEC 61966-2-1 mirrored for negative values and continued above 1.0 (CSS Color 4
+// "extended-srgb", the same idea as scRGB / mpv's and libplacebo's linear scRGB working space,
+// but with the curve applied so SDR pictures, effects and blends are unchanged in [0, 1]).
+// 1.0 is HDR reference white, 203 cd/m2 (ITU-R BT.2408); values above are highlights, negative
+// values are BT.2020 colours outside BT.709. Half floats hold it (step 0.001 around 1.0..2.0,
+// about 0.1 % of luminance, finer than a 10-bit PQ code of about 1 %).
+
+/// Extended sRGB encoding / decoding (sign preserving, unbounded).
+[[nodiscard]] float extendedSrgbEncode(float linear);
+[[nodiscard]] float extendedSrgbDecode(float value);
+
+/// Like mapToSdr(), but into the HDR working space: no clipping and no tone mapping.
+[[nodiscard]] std::array<float, 3> mapToWorking(std::array<float, 3> rgb, HdrMapping mapping);
+
+/// The SDR view of a working value (0..1): unchanged below linear 0.8, the highlights of each
+/// channel rolled off towards 1.0 above it (the curve of mapToSdr(), step 4, so HDR footage
+/// looks the same on an SDR and on an HDR timeline; a soft knee like ITU-R BT.2390's EETF).
+[[nodiscard]] std::array<float, 3> workingToSdr(std::array<float, 3> rgb);
+
+/// The SDR view of a half-float premultiplied working image, as ARGB32_Premultiplied.
+[[nodiscard]] QImage workingToSdrImage(const QImage& working);
+
+/// The working image of an opaque RGBA64 image holding the signal of an HDR / BT.2020 frame
+/// (Format_RGBA16FPx4_Premultiplied).
+[[nodiscard]] QImage signalToWorkingImage(const QImage& signal, HdrMapping mapping);
+
 } // namespace kk::media

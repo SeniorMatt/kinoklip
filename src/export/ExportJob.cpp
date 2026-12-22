@@ -2,6 +2,10 @@
 // ExportJob — the render/encode/mux loop.
 #include "export/ExportJob.h"
 
+#include "export/HdrConvert.h"
+
+#include <QTemporaryDir>
+
 #include "core/MemoryGuard.h"
 #include "core/TimelineData.h"
 #include "export/AudioEncoder.h"
@@ -330,13 +334,91 @@ ExportResult ExportJob::runStreams(const ProgressCallback& progress)
         return result;
     }
 
+    // HDR timelines rendered to PQ / HLG read the half-float picture (spec 325).
+    const bool hdrPicture = tl.hdr && s.video.isHdr();
+    VideoExportSettings videoSettings = s.video;
+    QTemporaryDir statsDir;
+    auto makeRequest = [&](int64_t frame) {
+        RenderRequest request {m_timeline, m_media, first + frame, size, Quality::Full, OutputImage};
+        request.subtitles = s.burnsInSubtitles();
+        request.proxies = m_proxies; // nullptr unless "Use proxy media" was chosen
+        request.waitForAi = true;
+        request.exportDecode = true;
+        request.hdrOutput = hdrPicture;
+        return request;
+    };
+
+    // ---- Analysis pass: two-pass rate control and measured MaxCLL / MaxFALL ----
+    const bool twoPasses = s.hasVideo() && s.video.usesTwoPasses();
+    const bool measure = s.hasVideo() && hdrPicture && s.video.gamma == GammaTag::Pq
+        && s.video.hdr.measureLight;
+    const bool analyse = twoPasses || measure;
+    const int64_t analysed = analyse ? total : 0;
+    if (analyse) {
+        VideoEncoder firstPass;
+        if (twoPasses) {
+            VideoEncoderConfig config;
+            config.encoderName = s.video.codec == QLatin1String("h264")
+                ? QStringLiteral("libx264")
+                : QStringLiteral("libx265");
+            config.settings = s.video;
+            config.size = size;
+            config.fps = tl.fps;
+            config.globalHeader = writer.needsGlobalHeader();
+            config.pass = 1;
+            config.statsFile = statsDir.filePath(QStringLiteral("stats.log"));
+            if (!statsDir.isValid() || !firstPass.open(config, &error)) {
+                result.error = tr("Cannot start the video encoder: %1").arg(error);
+                return result;
+            }
+        }
+        LightMeter light;
+        const PacketSink discard = [](AVPacket*) { return true; };
+        ExportProgress state;
+        state.totalFrames = total + analysed;
+        for (int64_t f = 0; f < total; ++f) {
+            if (isCancelled()) {
+                result.cancelled = true;
+                result.error = tr("Cancelled.");
+                return result;
+            }
+            const RenderedFramePtr frame = m_compositor->renderAsync(makeRequest(f)).get();
+            if (!frame || !frame->ok || frame->image.isNull()) {
+                result.error = tr("Rendering frame %1 failed.").arg(first + f);
+                return result;
+            }
+            if (measure)
+                light.add(frame->image);
+            if (twoPasses && !firstPass.encode(frame->image, f, discard, &error)) {
+                result.videoEncodeFailed = true;
+                result.error = tr("Video encoding failed: %1").arg(error);
+                return result;
+            }
+            if (progress) {
+                state.framesDone = f + 1;
+                progress(state);
+            }
+        }
+        if (twoPasses && !firstPass.flush(discard, &error)) {
+            result.videoEncodeFailed = true;
+            result.error = tr("Video encoding failed: %1").arg(error);
+            return result;
+        }
+        if (measure) {
+            videoSettings.hdr.maxCll = light.maxCll();
+            videoSettings.hdr.maxFall = light.maxFall();
+        }
+    }
+
     // ---- Video encoder: first candidate that opens at the real size ----
     VideoEncoder video;
     if (s.hasVideo()) {
         // Rec.2020 / PQ / HLG are 10-bit: software encoders only for now (hardware encoders
         // write 8-bit NV12; 10-bit P010 is a later slice of the 1.13 HDR export).
         const QList<EncoderChoice> choices = EncoderCatalog::candidates(
-            s.video.codec, s.video.wideGamut() ? EncoderBackend::Software : s.video.encoder);
+            s.video.codec,
+            s.video.wideGamut() || s.video.usesTuning() ? EncoderBackend::Software
+                                                        : s.video.encoder);
         if (choices.isEmpty()) {
             result.error = tr("No encoder for %1 is available.").arg(s.video.codec);
             return result;
@@ -347,9 +429,13 @@ ExportResult ExportJob::runStreams(const ProgressCallback& progress)
             VideoEncoderConfig config;
             config.encoderName = choice.encoderName;
             config.backend = choice.backend;
-            config.settings = s.video;
+            config.settings = videoSettings;
             config.size = size;
             config.fps = tl.fps;
+            if (twoPasses) {
+                config.pass = 2;
+                config.statsFile = statsDir.filePath(QStringLiteral("stats.log"));
+            }
             config.alpha = s.keepsAlpha();
             config.globalHeader = writer.needsGlobalHeader();
             BufferRefPtr device;
@@ -580,13 +666,11 @@ ExportResult ExportJob::runStreams(const ProgressCallback& progress)
                 (void)m_compositor->renderAsync(std::move(request));
             }
             while (int64_t(inFlight.size()) < kFramesInFlight && requested < total) {
-                RenderRequest request {m_timeline, m_media, first + requested, size, Quality::Full,
-                    gpuYuv != YuvFormat::None ? OutputYuv : OutputImage};
-                request.yuv = gpuYuv;
-                request.subtitles = s.burnsInSubtitles();
-                request.proxies = m_proxies; // nullptr unless "Use proxy media" was chosen
-                request.waitForAi = true;
-                request.exportDecode = true;
+                RenderRequest request = makeRequest(requested);
+                if (gpuYuv != YuvFormat::None) {
+                    request.outputs = OutputYuv;
+                    request.yuv = gpuYuv;
+                }
                 inFlight.push_back(m_compositor->renderAsync(std::move(request)));
                 ++requested;
             }
@@ -614,7 +698,8 @@ ExportResult ExportJob::runStreams(const ProgressCallback& progress)
             }
             const QImage* image = &frame->image;
             if (!isYuv
-                && (image->format() != QImage::Format_ARGB32_Premultiplied
+                && ((image->format() != QImage::Format_ARGB32_Premultiplied
+                        && !(hdrPicture && image->format() == QImage::Format_RGBA16FPx4_Premultiplied))
                     || image->size() != size)) {
                 converted = frame->image.convertToFormat(QImage::Format_ARGB32_Premultiplied)
                                 .scaled(size, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
@@ -642,7 +727,8 @@ ExportResult ExportJob::runStreams(const ProgressCallback& progress)
         done += step;
         meter.add(done);
         if (progress) {
-            state.framesDone = done;
+            state.framesDone = analysed + done;
+            state.totalFrames = total + analysed;
             state.elapsedSeconds = meter.elapsed();
             state.fps = meter.fps();
             estimator.update(done, state.elapsedSeconds);

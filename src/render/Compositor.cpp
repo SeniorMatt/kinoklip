@@ -301,7 +301,9 @@ std::future<RenderedFramePtr> Compositor::renderAsync(RenderRequest request)
     // an edit (= new snapshot) can never show an outdated picture.
     if (const RenderCacheView* view = job.request.renderCache.get(); view && view->snapshot
         && !job.request.prepare && view->snapshot == job.request.timeline
-        && !job.request.compositionNode && !job.request.bypassGrades && job.request.dynamicZoom) {
+        && !job.request.compositionNode && !job.request.bypassGrades && job.request.dynamicZoom
+        // The cache files are SDR: an HDR timeline is always rendered from its sources.
+        && !view->snapshot->hdr) {
         if (const RenderCacheChunk* chunk = view->find(job.request.frame)) {
             job.request.timeline = chunk->timeline;
             job.request.media = chunk->media;

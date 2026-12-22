@@ -77,7 +77,8 @@ int swsColorspace(const AVFrame* frame)
 /// av_free() when the last QImage copy referencing it goes away.
 QImage allocateAlignedImage(QSize size, QImage::Format format)
 {
-    const qsizetype stride = FFALIGN(qsizetype(size.width()) * 4, kRowAlignmentBytes);
+    const qsizetype bytesPerPixel = QImage::toPixelFormat(format).bitsPerPixel() / 8;
+    const qsizetype stride = FFALIGN(qsizetype(size.width()) * bytesPerPixel, kRowAlignmentBytes);
     auto* buffer = static_cast<uchar*>(av_malloc(size_t(stride) * size_t(size.height())));
     if (!buffer) {
         return {};
@@ -101,6 +102,24 @@ QImage FrameConverter::convert(const AVFrame* frame, QSize outSize)
     const bool srcIsRgb = (desc->flags & AV_PIX_FMT_FLAG_RGB) != 0;
     const bool hasAlpha = (desc->flags & AV_PIX_FMT_FLAG_ALPHA) != 0;
     const int colorspace = swsColorspace(frame);
+
+    if (m_extended && !srcIsRgb && !hasAlpha && hdrMappingOf(frame) != HdrMapping::None) {
+        SwsContext* wide = sws_getCachedContext(m_sws16.release(), frame->width, frame->height,
+            srcFormat, outSize.width(), outSize.height(), AV_PIX_FMT_RGBA64, SWS_BICUBIC, nullptr,
+            nullptr, nullptr);
+        m_sws16.reset(wide);
+        if (!wide)
+            return {};
+        sws_setColorspaceDetails(wide, sws_getCoefficients(colorspace), fullRange ? 1 : 0,
+            sws_getCoefficients(SWS_CS_DEFAULT), 1, 0, 1 << 16, 1 << 16);
+        QImage signal = allocateAlignedImage(outSize, QImage::Format_RGBA64);
+        if (signal.isNull())
+            return {};
+        uint8_t* data[4] = {signal.bits(), nullptr, nullptr, nullptr};
+        int linesize[4] = {int(signal.bytesPerLine()), 0, 0, 0};
+        sws_scale(wide, frame->data, frame->linesize, 0, frame->height, data, linesize);
+        return signalToWorkingImage(signal, hdrMappingOf(frame));
+    }
 
     const bool reconfigured = !m_sws || frame->width != m_srcWidth || frame->height != m_srcHeight
         || int(srcFormat) != m_srcFormat || outSize != m_dstSize;

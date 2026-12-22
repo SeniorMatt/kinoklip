@@ -3,6 +3,8 @@
 // reference of render/GlGrade.cpp; keep both in step).
 #include "render/GradeEval.h"
 
+#include <QFloat16>
+
 #include "magicmask/MagicMaskStore.h"
 #include "magicmask/MaskPropagation.h"
 #include "render/EffectMath.h"
@@ -294,6 +296,20 @@ float keyInputValue(float key, bool invert)
     return invert ? 1.0f - key : key;
 }
 
+/// applyCurves(); on an HDR timeline what is above the curve's domain is added back.
+template <typename Curves>
+void applyCurvesInRange(const PreparedGrade& g, const Curves& curves, float* c)
+{
+    float above[3] = {0.0f, 0.0f, 0.0f};
+    if (g.hdrRange) {
+        for (int i = 0; i < 3; ++i)
+            above[i] = std::max(c[i] - 1.0f, 0.0f);
+    }
+    applyCurves(curves, c);
+    for (int i = 0; i < 3; ++i)
+        c[i] += above[i];
+}
+
 /// Evaluates node @p i of @p g for one pixel into scratch[4i .. 4i+3] (colour, layer alpha);
 /// @p rgb is the grade's input colour, scratch holds the outputs of the nodes before @p i.
 void evalNode(const PreparedGrade& g, size_t i, const float rgb[3], float px, float py,
@@ -333,7 +349,7 @@ void evalNode(const PreparedGrade& g, size_t i, const float rgb[3], float px, fl
         if (n.hdrOn)
             applyHdr(n.hdr, c);
         if (n.curves)
-            applyCurves(*n.curves, c);
+            applyCurvesInRange(g, *n.curves, c);
         if (n.softClips)
             applySoftClip(n.softClip, c);
         if (n.warp)
@@ -615,7 +631,7 @@ void applyGradeBlurred(const PreparedGrade& g, QImage& image)
                             if (n.hdrOn)
                                 applyHdr(n.hdr, c);
                             if (n.curves)
-                                applyCurves(*n.curves, c);
+                                applyCurvesInRange(g, *n.curves, c);
                             if (n.softClips)
                                 applySoftClip(n.softClip, c);
                             if (n.warp)
@@ -730,6 +746,32 @@ void applyGrade(const PreparedGrade& grade, QImage& image)
 {
     if (grade.identity || image.isNull())
         return;
+    if (image.format() == QImage::Format_RGBA16FPx4_Premultiplied) {
+        // HDR timelines: the same maths in float, nothing clipped. Grades with blurred keys or
+        // mattes work on 8-bit pictures and clip at white.
+        if (std::none_of(grade.nodes.cbegin(), grade.nodes.cend(),
+                [](const PreparedGradeNode& n) { return n.blurs || n.finesses || !n.effects.empty(); })) {
+            PreparedGrade hdr = grade;
+            hdr.hdrRange = true;
+            std::vector<float> scratch;
+            for (int y = 0; y < image.height(); ++y) {
+                auto* line = reinterpret_cast<qfloat16*>(image.scanLine(y));
+                for (int x = 0; x < image.width(); ++x, line += 4) {
+                    const float a = line[3];
+                    if (a <= 0.0f)
+                        continue;
+                    float c[3] = {float(line[0]) / a, float(line[1]) / a, float(line[2]) / a};
+                    float key = 1.0f;
+                    gradePixel(hdr, c, float(x) + 0.5f, float(y) + 0.5f, scratch, &key);
+                    const float a2 = hdr.alpha >= 0 ? std::clamp(key, 0.0f, 1.0f) : a;
+                    for (int i = 0; i < 3; ++i)
+                        line[i] = qfloat16(c[i] * a2);
+                    line[3] = qfloat16(a2);
+                }
+            }
+            return;
+        }
+    }
     if (image.format() != QImage::Format_ARGB32_Premultiplied)
         image = image.convertToFormat(QImage::Format_ARGB32_Premultiplied);
     const int w = image.width();

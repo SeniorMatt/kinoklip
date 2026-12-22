@@ -27,7 +27,7 @@ SITE_URL = "https://seniormatt.github.io/kinoklip/"
 
 # The guide's contents, in reading order. An article that is not listed ends up under "More", with a warning.
 START = ["install-kinoklip", "getting-started", "import-your-clips", "cut-and-arrange-clips", "colour-correct-a-clip",
-         "export-for-youtube"]
+         "export-for-youtube", "hdr-video"]
 GROUPS = [
     ("Start here", START),
     ("Editing", ["transitions", "fade-to-black", "change-clip-speed", "freeze-a-frame", "keyframe-animation",

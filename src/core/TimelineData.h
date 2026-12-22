@@ -436,6 +436,9 @@ struct TimelineData
     /// Output tone mapping (Project Settings > Color Management; Project::setSettings() keeps
     /// every timeline in sync): over the composite after the timeline grade, before the captions.
     ToneMap toneMap;
+    /// Project Settings > Color Management > Timeline color space: HDR (spec 325). The renderers
+    /// keep highlights above reference white and BT.2020 colours; project-wide.
+    bool hdr = false;
     int64_t markIn = -1; ///< -1 = not set
     int64_t markOut = -1; ///< -1 = not set; exclusive end frame
     QVector<Marker> markers; ///< sorted by frame

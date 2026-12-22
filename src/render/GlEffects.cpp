@@ -77,6 +77,7 @@ public:
     {
         if (!build(kit, "brightness_contrast", R"(
 uniform sampler2D uTex;
+uniform float uPeak;
 uniform float uBrightness; // added to straight (un-premultiplied) RGB
 uniform float uContrast;   // slope around mid grey
 void main()
@@ -84,7 +85,7 @@ void main()
     vec4 c = texture(uTex, vUv);
     if (c.a <= 0.0) { fragColor = vec4(0.0); return; }
     vec3 rgb = (c.rgb / c.a - 0.5) * uContrast + 0.5 + uBrightness;
-    fragColor = vec4(clamp(rgb, 0.0, 1.0) * c.a, c.a);
+    fragColor = vec4(clamp(rgb, 0.0, max(uPeak, 1.0)) * c.a, c.a);
 }
 )",
                 why))
@@ -124,12 +125,13 @@ public:
     {
         if (!build(kit, "saturation", R"(
 uniform sampler2D uTex;
+uniform float uPeak;
 uniform float uSaturation; // 0 = grey, 1 = unchanged, 2 = double
 void main()
 {
     vec4 c = texture(uTex, vUv);
     float luma = dot(c.rgb, vec3(0.2126, 0.7152, 0.0722)); // BT.709 weights
-    fragColor = vec4(clamp(mix(vec3(luma), c.rgb, uSaturation), 0.0, c.a), c.a);
+    fragColor = vec4(clamp(mix(vec3(luma), c.rgb, uSaturation), 0.0, c.a * max(uPeak, 1.0)), c.a);
 }
 )",
                 why))
@@ -163,13 +165,14 @@ public:
     {
         if (!build(kit, "sharpen", R"(
 uniform sampler2D uTex;
+uniform float uPeak;
 uniform sampler2D uSecond; // blurred copy
 uniform float uAmount;
 void main()
 {
     vec4 s = texture(uTex, vUv);
     vec4 b = texture(uSecond, vUv);
-    fragColor = vec4(clamp(s.rgb + uAmount * (s.rgb - b.rgb), 0.0, s.a), s.a);
+    fragColor = vec4(clamp(s.rgb + uAmount * (s.rgb - b.rgb), 0.0, s.a * max(uPeak, 1.0)), s.a);
 }
 )",
                 why))
@@ -181,6 +184,7 @@ void main()
         GlFunctions* gl = kit.gl();
         if (!m_fused.build(gl, "sharpen_fused", R"(
 uniform sampler2D uTex;
+uniform float uPeak;
 uniform sampler2D uSecond; // horizontally blurred copy
 uniform float uAmount;
 uniform float uStepY;
@@ -195,7 +199,7 @@ void main()
         vec2 o = vec2(0.0, uStepY * uOffset[i]);
         b += (texture(uSecond, vUv + o) + texture(uSecond, vUv - o)) * uWeight[i];
     }
-    fragColor = vec4(clamp(s.rgb + uAmount * (s.rgb - b.rgb), 0.0, s.a), s.a);
+    fragColor = vec4(clamp(s.rgb + uAmount * (s.rgb - b.rgb), 0.0, s.a * max(uPeak, 1.0)), s.a);
 }
 )",
                 why))
@@ -205,6 +209,7 @@ void main()
         m_fTaps = m_fused.uniform(gl, "uTaps");
         m_fWeight = m_fused.uniform(gl, "uWeight");
         m_fOffset = m_fused.uniform(gl, "uOffset");
+        m_fPeak = m_fused.uniform(gl, "uPeak");
         gl->glUseProgram(m_fused.id);
         gl->glUniform1i(m_fused.uniform(gl, "uTex"), 0);
         gl->glUniform1i(m_fused.uniform(gl, "uSecond"), 1);
@@ -236,6 +241,7 @@ void main()
             gl->glUseProgram(m_fused.id);
             kit.setFullscreen(m_fused);
             gl->glUniform1f(m_fAmount, amount);
+            gl->glUniform1f(m_fPeak, kit.hdr() ? kHdrPeak : 1.0f);
             gl->glUniform1f(m_fStep, 1.0f / float(in.layer->size.height()));
             gl->glUniform1i(m_fTaps, t.taps);
             gl->glUniform1fv(m_fWeight, 16, t.weights);
@@ -259,6 +265,7 @@ void main()
 private:
     GLint m_amount = -1;
     GlProgram m_fused;
+    GLint m_fPeak = -1;
     GLint m_fAmount = -1, m_fStep = -1, m_fTaps = -1, m_fWeight = -1, m_fOffset = -1;
 };
 

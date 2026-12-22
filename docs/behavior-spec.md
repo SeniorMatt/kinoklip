@@ -4506,3 +4506,20 @@ The Inspector's Transform, Cropping and Masks sections stay as they are (Resolve
 |---|---|---|
 | 291.1 | Help > Command Palette (Ctrl+Shift+P) lists every command that can run now, with its shortcut and what it does. Typing filters by letters in order; Enter runs the command, Esc closes. It works with and without Vim mode. | done (vimcmdline) |
 | 291.2 | The last eight commands chosen in it come first while nothing is typed. | done (vimcmdline) |
+
+## 325. HDR timelines and advanced encoder settings
+
+Sources: ITU-R BT.2100 (PQ, HLG, BT.2020), ITU-R BT.2408 (reference white 203 cd/m2), CTA-861.3 (MaxCLL,
+MaxFALL), IEC 61966-2-1 (sRGB curve). The working space follows the extended sRGB idea of CSS Color 4 / scRGB;
+the soft-knee tone map is the shape of BT.2390's EETF knee with a fixed knee of 0.8. BT.2446 is not used.
+
+| # | Behaviour | Status |
+|---|---|---|
+| 325.1 | Project Settings > Color Management > Timeline color space: **SDR (Rec.709)** (default) or **HDR (PQ / HLG)**. Saved as `hdr` only when on; old projects load unchanged; one undo step. | Done |
+| 325.2 | An HDR timeline keeps PQ, HLG and BT.2020 video above reference white and outside BT.709 through decode (software; zero-copy hardware decode uses the same shader), compositing (half floats, GPU and CPU), scaling, transforms, dissolves, titles and primary grading. SDR titles, solids and pictures sit at 203 nits. | Done (`test_hdrpipeline` decodeRenderEncode, mixedTimeline, gradeKeepsHighlights) |
+| 325.3 | The viewer and SDR renders of an HDR timeline are tone mapped: unchanged below linear 0.8, highlights rolled off above it (graphic white shows as 0.9 linear). | Done (`test_hdrpipeline` sdrViewGlMatchesCpu) |
+| 325.4 | PQ and HLG renders of an HDR timeline (10-bit H.265, AV1, ProRes) encode the half-float picture. An SDR timeline rendered to PQ / HLG behaves as in spec 185. | Done (`test_hdrpipeline` files) |
+| 325.5 | Render Settings > **Measure from the picture** (PQ, HDR timeline; on by default): MaxCLL and MaxFALL come from a first pass over the picture. | Done (`test_hdrpipeline` files) |
+| 325.6 | Limits. These clip at reference white: camera and input LUTs (.cube), 3D LUTs in grades, most video effects (see the guide), grades with blurred keys or mattes, Compositing page nodes that clamp. On the CPU renderer also effects, masks, Compositing graphs and luma wipes. Frames that reach the renderer as 8-bit pictures (12-bit, alpha or RGB video, stills) are SDR. No HDR viewer output, no scopes in nits, no hardware 10-bit encoders; the render cache is not used on HDR timelines; ProRes 4444 alpha is not kept in HDR renders. | Open |
+| 325.7 | Deliver > Video > **Advanced encoder settings** (H.264, H.265): preset, tune, profile, level, maximum bit rate, buffer size, two passes (with a restricted bit rate), B-frames, reference frames, extra `key=value:key=value` parameters. Together with Quality (CRF) / Restrict to and Key frames. Saved in settings and presets (`tuning`); defaults leave the encoder as before. Uses x264 / x265, not a hardware encoder. | Done (`test_encodertuning`) |
+| 325.8 | The encoder checks the settings when they change and again before the render; an unknown key or a bad value is shown in its own words and nothing is rendered. | Done (`test_encodertuning` encoderJudges) |

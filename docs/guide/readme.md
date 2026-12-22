@@ -23,6 +23,7 @@ Six short articles take you from the download to a finished video:
 4. [Cut and arrange clips](cut-and-arrange-clips.md)
 5. [Colour correct a clip](colour-correct-a-clip.md)
 6. [Export a video for YouTube](export-for-youtube.md)
+7. [Edit and export HDR video](hdr-video.md)
 
 Also early: [Add a title](add-a-title.md) and [Transitions between clips](transitions.md).
 
