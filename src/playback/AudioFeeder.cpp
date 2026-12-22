@@ -105,6 +105,12 @@ void AudioFeeder::scrubTo(int64_t sample)
     m_wake.notify_all();
 }
 
+int64_t AudioFeeder::idleWaits() const
+{
+    std::lock_guard lock(m_mutex);
+    return m_idleWaits;
+}
+
 bool AudioFeeder::isScrubbing() const
 {
     std::lock_guard lock(m_mutex);
@@ -177,8 +183,11 @@ void AudioFeeder::stop()
 
 void AudioFeeder::setTimeline(std::shared_ptr<const TimelineData> timeline)
 {
-    std::lock_guard lock(m_mutex);
-    m_timeline = std::move(timeline);
+    {
+        std::lock_guard lock(m_mutex);
+        m_timeline = std::move(timeline);
+    }
+    m_wake.notify_all();
 }
 
 void AudioFeeder::remixUnheard()
@@ -280,8 +289,14 @@ void AudioFeeder::run()
         // Scrubbing keeps the ring nearly empty so the sound follows the playhead closely.
         const bool full = m_scrub ? m_ring->available() >= kScrubFillFrames
                                   : m_ring->space() < size_t(kChunkFrames);
-        if (!m_running || full || m_ring->space() < size_t(kChunkFrames) || !m_timeline) {
-            // Idle or full: sleep until woken (start/quit) or the device made room.
+        if (!m_running || !m_timeline) {
+            // Nothing to play: sleep until woken (start, scrub, quit, a timeline), however long.
+            ++m_idleWaits;
+            m_wake.wait(lock);
+            continue;
+        }
+        if (full || m_ring->space() < size_t(kChunkFrames)) {
+            // Full: the device makes room without telling anyone.
             m_wake.wait_for(lock, kIdleWait);
             continue;
         }

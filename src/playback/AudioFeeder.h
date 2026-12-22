@@ -87,6 +87,8 @@ public:
     void scrubTo(int64_t sample);
     /// True while in scrub mode (between startScrub() and stop()).
     [[nodiscard]] bool isScrubbing() const;
+    /// How often the thread went to sleep with nothing to play (tests: it must stay asleep).
+    [[nodiscard]] int64_t idleWaits() const;
     /// Stops writing (blocks until the current chunk is done).
     void stop();
     /// Replaces the timeline mixed from the next chunk on (live edits during playback).
@@ -129,6 +131,7 @@ private:
     std::condition_variable m_wake;
     std::condition_variable m_filled;
     bool m_quit = false;
+    int64_t m_idleWaits = 0; ///< idleWaits()
     bool m_running = false;
     bool m_busy = false; ///< the thread is inside a mix (stop() waits for it)
     std::shared_ptr<const TimelineData> m_timeline;

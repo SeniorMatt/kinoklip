@@ -97,7 +97,7 @@ const QVector<Rule>& rules()
         add("playback/postrollMs", Kind::Int, 0, 600000);
         for (const char* k :
             {"playback/audioScrubbing", "playback/restartAtEnd", "playback/returnAfterPlayAround",
-                "playback/stopOnPlayheadMove", "playback/stopOnEdit"})
+                "playback/stopOnPlayheadMove", "playback/stopOnEdit", "playback/everyFrame"})
             add(k, Kind::Bool);
         add("voiceOver/countInSeconds", Kind::Int, 0, 10);
         add("voiceOver/latencyOffsetMs", Kind::Int, 0, 1000);

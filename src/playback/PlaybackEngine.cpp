@@ -31,6 +31,14 @@ namespace {
 constexpr double kMaxLateMs = 110.0;
 /// Most the picture is presented behind the clock to smooth a decoder's bursts.
 constexpr double kMaxLagMs = 55.0;
+/// Show every frame: a picture later than this many frames is waited for while there is no sound
+/// to keep in step with (with sound: kMaxLateMs).
+constexpr double kEveryLateFrames = 0.5;
+/// Show every frame: calm time before the sound comes back; doubled each time it soon breaks again.
+constexpr int kEveryCalmMs = 1000;
+constexpr int kEveryCalmMaxMs = 16000;
+/// Show every frame: a picture that never comes is given up after this long.
+constexpr int kEveryGiveUpMs = 10000;
 constexpr size_t kRingFrames = 8192;
 /// Pre-roll before the device starts (frames in the ring), and how long to wait for it.
 constexpr size_t kPrerollFrames = 2 * 1024;
@@ -67,6 +75,7 @@ PlaybackBehaviour PlaybackBehaviour::fromSettings()
         = settings.value(QStringLiteral("playback/stopOnPlayheadMove"), b.stopOnPlayheadMove)
               .toBool();
     b.stopOnEdit = settings.value(QStringLiteral("playback/stopOnEdit"), b.stopOnEdit).toBool();
+    b.everyFrame = settings.value(QStringLiteral("playback/everyFrame"), b.everyFrame).toBool();
     return b;
 }
 
@@ -1152,6 +1161,10 @@ void PlaybackEngine::startMotion(double rate, double fromFrame)
     m_parkedPrepare.stop();
     m_hasShownKey = false;
     m_lag.reset();
+    m_everySilent = false;
+    m_everyCalmMs = kEveryCalmMs;
+    m_everySoundUs = now;
+    m_everyKey = INT64_MIN;
 
     m_rangeLoop = m_loop && !m_pingPong;
     range(&m_rangeStart, &m_rangeEnd);
@@ -1674,6 +1687,41 @@ void PlaybackEngine::prepareParked()
     m_parkedPrepareFrame = at;
 }
 
+double PlaybackEngine::holdForEveryFrame(double unwrapped, int64_t now)
+{
+    if (!m_hasShownKey || (!m_rangeLoop && m_lastShownKey >= m_rangeEnd - 1))
+        return unwrapped;
+    const int64_t next = m_lastShownKey + 1;
+    if (m_everyKey != next) {
+        m_everyKey = next;
+        m_everyKeySinceUs = now;
+    } else if (now - m_everyKeySinceUs > int64_t(kEveryGiveUpMs) * 1000) {
+        m_lastShownKey = next; // it will not come any more
+        return unwrapped;
+    }
+    const double intervalMs = 1000.0 / std::max(1.0, fps().toDouble());
+    const bool sound = m_clock.isAudioMaster();
+    const double allowed = sound ? std::max(1.0, kMaxLateMs / intervalMs) : kEveryLateFrames;
+    if (unwrapped - double(next) > allowed) {
+        if (sound) {
+            stopAudio();
+            m_everySilent = true;
+            // Broken again soon after it came back: wait longer the next time.
+            const bool soon = now - m_everySoundUs < int64_t(3 * m_everyCalmMs) * 1000;
+            m_everyCalmMs = soon ? std::min(2 * m_everyCalmMs, kEveryCalmMaxMs) : kEveryCalmMs;
+        }
+        m_everyLateUs = now;
+        m_clock.startFree(double(next), m_rate, now);
+        return double(next);
+    }
+    if (m_everySilent && now - m_everyLateUs > int64_t(m_everyCalmMs) * 1000) {
+        m_everySilent = false;
+        m_everySoundUs = now;
+        startClock(unwrapped, now);
+    }
+    return unwrapped;
+}
+
 void PlaybackEngine::onTick()
 {
     const int64_t now = monotonicUs();
@@ -1753,14 +1801,18 @@ void PlaybackEngine::onTick()
             played = -1;
         }
     }
-    const double unwrapped = m_clock.position(now, played, playedAt);
+    double unwrapped = m_clock.position(now, played, playedAt);
+    const bool every = showsEveryFrame();
+    if (every)
+        unwrapped = holdForEveryFrame(unwrapped, now);
+    const int64_t nextKey = m_lastShownKey + 1; // show every frame: only with m_hasShownKey
     const int dir = m_rate > 0 ? 1 : -1;
     int64_t dueKey = int64_t(std::floor(unwrapped));
     bool finished = false;
     if (!m_rangeLoop) {
         if (dir > 0 && dueKey >= m_rangeEnd) {
             dueKey = m_rangeEnd - 1;
-            finished = true;
+            finished = !every || !m_hasShownKey || m_lastShownKey >= m_rangeEnd - 1;
         } else if (dir < 0 && dueKey < m_rangeStart) {
             dueKey = m_rangeStart;
             finished = true;
@@ -1772,7 +1824,7 @@ void PlaybackEngine::onTick()
     // so requests finish around their due time instead of after it.
     const double intervalMs = 1000.0 / std::max(1.0, fps().toDouble());
     const double avgMs = m_scheduler.averageRenderMs();
-    const int lead = avgMs > 0.5 * intervalMs
+    const int lead = !every && avgMs > 0.5 * intervalMs
         ? std::min(10, int(std::ceil(avgMs * m_scheduler.maxInFlight() / intervalMs)))
         : 0;
     std::vector<FrameSlot> wanted;
@@ -1781,8 +1833,11 @@ void PlaybackEngine::onTick()
     if (m_wantDueFrame) {
         // The pictures changed: the frame due now first, even though it will be late, so the new
         // timeline is on screen at once instead of at the far end of the look-ahead.
-        wanted.push_back({dueKey, int64_t(wrap(double(dueKey)))});
+        const int64_t key = every && m_hasShownKey ? nextKey : dueKey;
+        wanted.push_back({key, int64_t(wrap(double(key)))});
     }
+    if (every)
+        m_lag.reset();
     LookAhead look;
     look.unwrapped = unwrapped;
     look.dueKey = dueKey - m_lag.frames();
@@ -1791,6 +1846,10 @@ void PlaybackEngine::onTick()
     look.count = m_scheduler.maxInFlight() + 2;
     look.sequential = !m_sequentialOff;
     look.maxLateFrames = std::max<int64_t>(1, int64_t(std::ceil(kMaxLateMs / intervalMs)));
+    if (every) {
+        look.sequential = true;
+        look.maxLateFrames = 1'000'000; // never skip ahead to the clock
+    }
     look.haveNewest = m_scheduler.newestRequestedKey(dir, &look.newest);
     if (m_hasShownKey && (!look.haveNewest || m_lastShownKey > look.newest)) {
         look.newest = m_lastShownKey;
@@ -1834,20 +1893,33 @@ void PlaybackEngine::onTick()
     // once after a stall; presented at the clock, only the newest would be shown and the others
     // dropped. Presenting a few frames behind the clock (at most kMaxLagMs, raised after a
     // missed frame, lowered after a second without one) shows each in turn.
-    const bool lagging = m_rate == 1.0 && !m_sequentialOff;
+    const bool lagging = m_rate == 1.0 && !m_sequentialOff && !every;
     if (!lagging)
         m_lag.reset();
-    const int64_t displayKey = dueKey - m_lag.frames();
+    int64_t displayKey = dueKey - m_lag.frames();
     int64_t shownKey = 0;
-    RenderedFramePtr shown = m_scheduler.poll(displayKey, dir, &shownKey);
+    RenderedFramePtr shown;
+    if (every && m_hasShownKey) {
+        // One at a time and in order; when catching up with the sound not all in one refresh.
+        displayKey = std::min(displayKey, nextKey);
+        if (displayKey == nextKey && double(now - m_lastPresentUs) >= 750.0 * intervalMs)
+            shown = m_scheduler.poll(displayKey, dir, &shownKey);
+        if (shown && !shown->ok)
+            m_lastShownKey = shownKey; // could not be drawn: on to the next one
+    } else {
+        shown = m_scheduler.poll(displayKey, dir, &shownKey);
+    }
     if (lagging) {
         const bool owed = m_hasShownKey && displayKey > m_lastShownKey;
         m_lag.update(!shown && owed, now, int(kMaxLagMs / intervalMs));
     }
     if (RenderedFramePtr frame = shown) {
         present(frame, shownKey);
+        m_lastPresentUs = now;
     }
-    setPositionInternal(int64_t(wrap(double(dueKey))), true);
+    // Show every frame: the playhead stays with the picture.
+    const int64_t atKey = every && m_hasShownKey ? m_lastShownKey : dueKey;
+    setPositionInternal(int64_t(wrap(double(atKey))), true);
     updateMeters(now, wrap(unwrapped));
     updateAutoQuality(now);
     if (m_logStats) {

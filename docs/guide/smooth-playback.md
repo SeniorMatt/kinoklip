@@ -17,6 +17,9 @@ Resolution**. The viewer shows a slightly softer picture, but the computer has f
 only while playback cannot keep up. The same choice is in the small menu at the top of the
 viewer (**Full Res**, **Half Res**, ...).
 
+If you would rather see every picture than keep time with the sound, turn on **Show every frame**
+in **Preferences > Playback Settings**. Playback then gets slower, and silent, instead of skipping.
+
 ## 2. Make proxies of large files
 
 A **proxy** is a smaller copy of a clip that is quick to decode. Kinoklip plays the proxy while

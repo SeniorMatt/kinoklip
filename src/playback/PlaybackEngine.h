@@ -53,6 +53,9 @@ struct PlaybackBehaviour
     /// playback at the current frame. Off (default): playback carries on over the new timeline.
     /// Only the engine told of the project's edits acts on it (the program, not source players).
     bool stopOnEdit = false;
+    /// Show every frame (Resolve: Show All Video Frames), spec 337: at normal speed no frame is
+    /// skipped; when the computer cannot keep up, playback slows down and is silent until it can.
+    bool everyFrame = false;
 
     /// Values stored in QSettings ("playback/restartAtEnd", "playback/prerollMs",
     /// "playback/postrollMs", "playback/returnAfterPlayAround", "playback/stopOnPlayheadMove",
@@ -488,6 +491,10 @@ private:
     /// present() for a still: a nearby picture (RenderedFrame::exact() false) is shown only if it
     /// is closer to its position than the picture on screen.
     void presentStill(const RenderedFramePtr& frame);
+    [[nodiscard]] bool showsEveryFrame() const { return m_behaviour.everyFrame && m_rate == 1.0; }
+    /// Show every frame: the clock may not pass the next picture. Returns @p unwrapped, or the
+    /// next picture's position when that one is late (the clock then waits there, silently).
+    double holdForEveryFrame(double unwrapped, int64_t now);
     void present(const RenderedFramePtr& frame, int64_t key);
     void setPositionInternal(int64_t frame, bool writePlayhead);
     void writePlayhead();
@@ -578,6 +585,14 @@ private:
     bool m_settingPlayhead = false; ///< guards our own Timeline::setPlayhead calls
     int64_t m_lastPlayheadWriteUs = 0;
     int64_t m_audioStartUs = 0;
+    // Show every frame (PlaybackBehaviour::everyFrame), see holdForEveryFrame().
+    bool m_everySilent = false; ///< the sound is off because pictures came too late
+    int64_t m_everyLateUs = 0; ///< when the last picture was late
+    int64_t m_everySoundUs = 0; ///< when the sound last came back
+    int m_everyCalmMs = 0; ///< time without a late picture before the sound comes back
+    int64_t m_everyKey = INT64_MIN; ///< the picture waited for ...
+    int64_t m_everyKeySinceUs = 0; ///< ... and since when
+    int64_t m_lastPresentUs = 0;
     MeterFrame m_meterFrame; ///< meters(); sample -1 = silent
     bool m_loudnessPaused = false;
     int64_t m_lastMeterUs = 0;

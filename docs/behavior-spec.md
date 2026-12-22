@@ -4607,3 +4607,19 @@ Fusion's Camera Tracker, from its public documentation; the solver is our own (d
 | 331.2 | A nearby picture is shown only if it is closer to the playhead than the picture on screen, so a short drag never jumps back to a keyframe. | Done (test_scrubnear dragEndsOnTheExactPicture) |
 | 331.3 | No decoding is wasted: the exact picture goes on from the nearby one, and a slow drag backwards keeps working on one stretch of frames. | Done (test_scrubnear impatientRequestsReachTheFrame, backwardDragDoesNotStartOver) |
 | 331.4 | Steps, keys, edits at rest, playback, export and still grabs from the render queue are always exact, and playing right after a drag starts from the exact picture. Clips with OpenFX plugins are always exact. | Done (test_scrubnear withoutADragEveryPictureIsExact, playAfterADragIsExact) |
+
+## 336. Idle: Kinoklip lets the computer sleep
+
+| # | Behaviour | Status |
+| --- | --- | --- |
+| 336.1 | With nothing playing, the audio thread sleeps until there is something to play. Before, it woke 250 times a second. | Done (test_everyframe idleFeederSleeps) |
+| 336.2 | 30 seconds after another window becomes active, the NVIDIA decoding connection is closed if nothing uses it (the driver wakes the processor about 500 times a second while it is open). Coming back opens it again in the background. | Done (test_everyframe restsWhileAnotherWindowIsActive) |
+
+## 337. Show every frame
+
+| # | Behaviour | Status |
+| --- | --- | --- |
+| 337.1 | Preferences > Playback Settings > Show every frame (off by default; Resolve: Show All Video Frames). Playback at normal speed skips no picture. When the computer cannot keep up, playback becomes slower than real time and the playhead stays with the picture. | Done (test_everyframe slowComputerShowsEveryFrame) |
+| 337.2 | The sound stays on as long as the pictures are at most 110 ms late. Otherwise it stops and comes back after a second without a late picture; if it soon breaks off again, it waits longer each time (up to 16 s). | Done (test_everyframe soundComesBack) |
+| 337.3 | Reverse, slow and fast play are not affected. | Decision |
+

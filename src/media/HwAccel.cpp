@@ -30,6 +30,7 @@ extern "C" {
 #endif
 
 #include <algorithm>
+#include <utility>
 #include <atomic>
 #include <thread>
 
@@ -360,11 +361,22 @@ bool rendererIsNvidia()
     return rendererIsNvidiaFlag().load();
 }
 
+namespace {
+std::atomic<bool> s_warmedUp {false}; ///< warmUpHwDecoding() ran and restHwDecoding() did not undo it
+}
+
+bool restHwDecoding()
+{
+    if (!detail::HwDeviceManager::instance().releaseUnused(HwAccelMode::Cuda))
+        return false;
+    s_warmedUp = false;
+    return true;
+}
+
 void warmUpHwDecoding()
 {
-    static std::atomic<bool> started {false};
     const HwAccelMode preferred = preferredHwAccel();
-    if (preferred == HwAccelMode::Off || started.exchange(true))
+    if (preferred == HwAccelMode::Off || s_warmedUp.exchange(true))
         return;
     std::thread([preferred] {
         for (const Backend& backend : kBackends) {
@@ -587,6 +599,19 @@ AVBufferRef* HwDeviceManager::acquire(HwAccelMode mode)
     return entry.device && !entry.disabled ? av_buffer_ref(entry.device) : nullptr;
 }
 
+bool HwDeviceManager::releaseUnused(HwAccelMode mode)
+{
+    const std::lock_guard lock(m_mutex);
+    Entry& entry = m_entries[int(mode)];
+    // Decoders take their reference under the same lock (acquire()): 1 = only this one is left.
+    if (!entry.device || av_buffer_get_ref_count(entry.device) != 1)
+        return false;
+    av_buffer_unref(&entry.device);
+    entry.tried = false;
+    entry.closed = true;
+    return true;
+}
+
 QString HwDeviceManager::describe(HwAccelMode mode)
 {
     const std::lock_guard lock(m_mutex);
@@ -678,7 +703,7 @@ QList<HwDeviceInfo> HwDeviceManager::probed()
     const std::lock_guard lock(m_mutex);
     QList<HwDeviceInfo> result;
     for (const Entry& entry : m_entries) {
-        if (entry.tried)
+        if (entry.tried || entry.closed)
             result.append(entry.info);
     }
     return result;
@@ -691,6 +716,8 @@ HwDeviceManager::Entry& HwDeviceManager::ensure(HwAccelMode mode)
         return entry;
     }
     entry.tried = true;
+    const bool again = std::exchange(entry.closed, false); // known already: no second log line
+    entry.info = {};
     initFfmpeg();
     const Backend* backend = findBackend(mode);
     entry.info.mode = mode;
@@ -751,7 +778,9 @@ HwDeviceManager::Entry& HwDeviceManager::ensure(HwAccelMode mode)
             entry.info.codecs.append(QString::fromUtf8(avcodec_get_name(id)));
         }
     }
-    if (entry.info.available) {
+    if (entry.info.available && again) {
+        qCDebug(lcMedia).noquote() << "hardware decoding" << entry.info.name << "opened again";
+    } else if (entry.info.available) {
         QString details
             = entry.info.device.isEmpty() ? QStringLiteral("default device") : entry.info.device;
         if (mode == HwAccelMode::Vaapi) {

@@ -1307,6 +1307,13 @@ public:
         itemTip(m_afterEdit, 1, tr("Playback stops when the edit is made."));
         m_afterEdit->setCurrentIndex(b.stopOnEdit ? 1 : 0);
         form->addRow(tr("After an edit during playback"), m_afterEdit);
+        m_everyFrame = new QCheckBox(tr("Show every frame"));
+        m_everyFrame->setObjectName(QStringLiteral("ShowEveryFrame"));
+        m_everyFrame->setToolTip(tr("On: playback never skips a picture. If the computer cannot "
+                                    "keep up, it plays slower and without sound until it can. "
+                                    "Off: pictures are skipped to stay in time with the sound."));
+        m_everyFrame->setChecked(b.everyFrame);
+        form->addRow(tr("Playback is too slow"), m_everyFrame);
     }
 
     void apply() override
@@ -1320,6 +1327,7 @@ public:
         s.setValue(QStringLiteral("playback/restartAtEnd"), m_restart->isChecked());
         PlaybackBehaviour::setStopOnPlayheadMove(m_stopOnMove->isChecked());
         s.setValue(QStringLiteral("playback/stopOnEdit"), m_afterEdit->currentData().toBool());
+        s.setValue(QStringLiteral("playback/everyFrame"), m_everyFrame->isChecked());
     }
 
 private:
@@ -1329,6 +1337,7 @@ private:
     QCheckBox* m_return = nullptr;
     QCheckBox* m_restart = nullptr;
     QCheckBox* m_stopOnMove = nullptr;
+    QCheckBox* m_everyFrame = nullptr;
     QComboBox* m_afterEdit = nullptr;
 };
 

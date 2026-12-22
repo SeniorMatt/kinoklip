@@ -63,6 +63,10 @@ public:
     /// The details of the backends that were already tried (never opens a device).
     QList<HwDeviceInfo> probed();
 
+    /// Closes the device of `mode` if no decoder uses it; the next acquire() or info() opens it
+    /// again. @return true if it was closed.
+    bool releaseUnused(HwAccelMode mode);
+
     /// "VAAPI (iHD 24.1.0, /dev/dri/renderD128)": backend, driver and device for log lines.
     QString describe(HwAccelMode mode);
 
@@ -101,6 +105,7 @@ private:
     struct Entry
     {
         bool tried = false;
+        bool closed = false; ///< releaseUnused(): `info` still holds what was found
         AVBufferRef* device = nullptr;
         HwDeviceInfo info;
         int failures = 0;

@@ -62,6 +62,12 @@ QList<HwDeviceInfo> probedHwDevices();
 /// Does nothing when hardware decoding is off or after the first call. Thread-safe.
 void warmUpHwDecoding();
 
+/// Closes the CUDA connection if no decoder uses it: while one is open, NVIDIA's driver wakes the
+/// processor about 500 times a second (cuda-EvtHandlr) even when nothing is decoded. The next
+/// decoder or warmUpHwDecoding() opens it again. Takes a moment: not on the GUI thread.
+/// Thread-safe. @return true if it was closed.
+bool restHwDecoding();
+
 /// Tells Auto that the compositor renders on an NVIDIA GPU: CUDA (NVDEC) is then tried before
 /// VAAPI for playback (decoded frames are already next to the GPU that draws them; on a hybrid
 /// laptop the iGPU's VAAPI path is slower and costs ~2x the CPU, measured with 4K HEVC 10-bit).

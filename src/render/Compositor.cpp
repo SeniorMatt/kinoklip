@@ -22,7 +22,18 @@
 #include <mutex>
 #include <vector>
 
+#include <thread>
+
 namespace kk {
+
+namespace {
+std::atomic<int> s_renderDelayMs {0}; ///< Compositor::setRenderDelayForTests()
+}
+
+void Compositor::setRenderDelayForTests(int ms)
+{
+    s_renderDelayMs = ms;
+}
 
 using render::RenderBackend;
 
@@ -182,6 +193,8 @@ struct Compositor::Impl
                 job.promise.set_value(std::make_shared<RenderedFrame>());
                 continue;
             }
+            if (const int ms = s_renderDelayMs.load(std::memory_order_relaxed); ms > 0)
+                std::this_thread::sleep_for(std::chrono::milliseconds(ms));
             backend->render(job);
             // Keep the newest readback in flight only while more work is waiting: its DMA then
             // overlaps the next frame's rendering instead of stalling this thread.

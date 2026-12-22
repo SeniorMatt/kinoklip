@@ -8,6 +8,7 @@
 #include "core/StartupTrace.h"
 #include "app/CliRunner.h"
 #include "app/FirstPaint.h"
+#include "app/IdleRest.h"
 #include "app/CommandLine.h"
 #include "app/GraphicsCheck.h"
 #include "app/GpuCrashGuard.h"
@@ -612,6 +613,7 @@ int main(int argc, char** argv)
     // The hardware decoder device (the window applied the stored preference): opened in the
     // background now, so the first frame after an import does not wait 200 - 300 ms for it.
     kk::media::warmUpHwDecoding();
+    kk::IdleRest idleRest; // closes it while another program is used
     window.showRestored();
     kk::startuptrace::mark("window shown (show() returned)");
     QTimer::singleShot(0, &window, [] { kk::startuptrace::mark("event loop idle (first iteration)"); });

@@ -53,6 +53,9 @@ public:
         int idleReleaseMs = 15000;
     };
 
+    /// Tests: every frame of every compositor takes this much longer (a slow computer). 0 = off.
+    static void setRenderDelayForTests(int ms);
+
     /// Starts the render thread and initialises the backend (blocks until ready; typically
     /// 20-100 ms for context creation + shader compilation). GUI thread only.
     explicit Compositor(Options options);
