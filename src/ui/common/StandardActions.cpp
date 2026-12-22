@@ -602,7 +602,7 @@ const ActionSpec kActions[] = {
     {"help", "help.community",        QT_TRANSLATE_NOOP("kk::StandardActions", "Join the &Community on Discord")},
     // Opens the project's Ko-fi page in the browser (support::kofiUrl).
     {"help", "help.support",          QT_TRANSLATE_NOOP("kk::StandardActions", "&Support Kinoklip on Ko-fi")},
-    // Every command by name (VimController::openPicker("palette"), spec 292).
+    // Every command by name (VimController::openPicker("palette"), spec 291).
     {"help", "help.command_palette",  QT_TRANSLATE_NOOP("kk::StandardActions", "Command &Palette…")},
     // Saves the session log as a text file for a bug report (src/app/LogExportDialog, spec 64).
     {"help", "help.export_log",       QT_TRANSLATE_NOOP("kk::StandardActions", "Export &Log File…")},
