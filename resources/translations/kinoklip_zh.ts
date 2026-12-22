@@ -15094,6 +15094,10 @@ Thank you for watching</source>
         <source>&quot;%1&quot; is not a timecode.</source>
         <translation>“%1”不是时间码。</translation>
     </message>
+    <message>
+        <source>"%1" is not a timecode.</source>
+        <translation>“%1”不是有效的时间码。</translation>
+    </message>
 </context>
 <context>
     <name>kk::DopeSheetView</name>
@@ -31786,6 +31790,18 @@ Import files with %1 or drop them here.</source>
     <message>
         <source>After an edit during playback</source>
         <translation>播放中编辑之后</translation>
+    </message>
+    <message>
+        <source>Show every frame</source>
+        <translation>显示每一帧</translation>
+    </message>
+    <message>
+        <source>Playback is too slow</source>
+        <translation>播放跟不上时</translation>
+    </message>
+    <message>
+        <source>On: playback never skips a picture. If the computer cannot keep up, it plays slower and without sound until it can. Off: pictures are skipped to stay in time with the sound.</source>
+        <translation>开启：播放时绝不跳帧。如果电脑跟不上，会放慢并静音，直到跟上为止。关闭：跳过画面以保持与声音同步。</translation>
     </message>
 </context>
 <context>

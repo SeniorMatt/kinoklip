@@ -15120,6 +15120,10 @@ Thank you for watching</source>
         <source>&quot;%1&quot; is not a timecode.</source>
         <translation>«%1» — не таймкод.</translation>
     </message>
+    <message>
+        <source>"%1" is not a timecode.</source>
+        <translation>«%1» — это не таймкод.</translation>
+    </message>
 </context>
 <context>
     <name>kk::DopeSheetView</name>
@@ -31832,6 +31836,18 @@ Import files with %1 or drop them here.</source>
     <message>
         <source>After an edit during playback</source>
         <translation>После правки во время воспроизведения</translation>
+    </message>
+    <message>
+        <source>Show every frame</source>
+        <translation>Показывать каждый кадр</translation>
+    </message>
+    <message>
+        <source>Playback is too slow</source>
+        <translation>Если воспроизведение не успевает</translation>
+    </message>
+    <message>
+        <source>On: playback never skips a picture. If the computer cannot keep up, it plays slower and without sound until it can. Off: pictures are skipped to stay in time with the sound.</source>
+        <translation>Вкл.: ни один кадр не пропускается. Если компьютер не успевает, видео идёт медленнее и без звука, пока он не догонит. Выкл.: кадры пропускаются, чтобы не отставать от звука.</translation>
     </message>
 </context>
 <context>
