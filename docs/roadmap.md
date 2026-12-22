@@ -149,6 +149,7 @@ Version 0.18.0: the bugs and requests from GitHub, a new website, and these four
 
 ## Done
 
+- [x] Interface: Vim mode for Neovim users: a whole film with the keyboard alone, trimming in INSERT, Space menus and clip commands (owner, 0.18)
 - [x] Titles: automatic subtitles and transcription on your own computer with whisper.cpp (language choice, subtitle track, optional AI) (user request)
 - [x] Titles: animated subtitles: word by word highlight from the times of the spoken words
 - [x] Audio: 5.1 surround: panner, six meters, export in every format that carries it (user request, #100)
