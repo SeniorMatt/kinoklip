@@ -26,6 +26,7 @@ constexpr int kMaxCanvasMultiple = 3;
 constexpr double kShadowOffsetEm = 0.05;
 constexpr double kMinShadowPx = 2.0;
 constexpr int kShadowAlpha = 150;
+constexpr double kTitleBoxPaddingEm = 0.25; ///< as kBgPaddingEm in TitleRenderer.cpp
 
 /// True when the text has a right-to-left character (Arabic, Hebrew, ...): such a line needs
 /// bidi reordering and joining, so it is shaped as a whole instead of one cluster at a time.
@@ -193,7 +194,10 @@ TextPlusLayout layoutTextPlus(const TitleStyle& s)
         // ligatures); each cluster then gets its visual place and its own shaped outline.
         QTextLayout shaper(ln.text, font);
         QTextLine shapedLine;
-        const bool shapedLineOn = hasRtl(ln.text);
+        // So is a line of an animated title: kerned pairs ("AV") then stand exactly where the plain
+        // title has them. (Emoji are not outlines; a line with them keeps the measured places.)
+        const bool shapedLineOn
+            = hasRtl(ln.text) || (x.titleBlock && !emoji::containsEmoji(ln.text));
         double shapedWidth = 0;
         if (shapedLineOn) {
             shaper.beginLayout();
@@ -264,10 +268,38 @@ TextPlusLayout layoutTextPlus(const TitleStyle& s)
     if (layout == TextPlus::Layout::Path && (x.pathPoints.size() < 2 || pathLen <= 0))
         layout = TextPlus::Layout::Point;
 
+    // A title's block, placed as TitleRenderer's renderText() places it.
+    const double blockWidth = widths.empty() ? 0.0 : *std::max_element(widths.begin(), widths.end());
+    const double pad = x.titleBlock && s.bgEnabled ? px * kTitleBoxPaddingEm : 0.0;
+    const double canvasHeight = s.canvas.height();
+    const QRectF block(s.anchor == 0 ? cx : s.anchor == 2 ? cx - blockWidth : cx - blockWidth * 0.5,
+        s.scroll ? (canvasHeight + pad) - (blockHeight + pad + canvasHeight + pad) * s.scrollProgress
+                 : cy - blockHeight * 0.5,
+        blockWidth, blockHeight);
+    const QPointF pivot = x.titleBlock ? block.center() : QPointF(cx, cy);
     QTransform turn;
-    turn.translate(cx, cy);
+    turn.translate(pivot.x(), pivot.y());
     turn.rotate(s.rotation);
-    turn.translate(-cx, -cy);
+    turn.translate(-pivot.x(), -pivot.y());
+    out.turn = turn;
+    out.box = block.adjusted(-pad, -pad, pad, pad);
+
+    // The common middle of the characters of a word or line.
+    std::vector<QRectF> groupBoxes;
+    const auto groupOf = [&](int idx) {
+        return x.titleBlock && idx >= 0 && size_t(idx) < x.groups.size() ? x.groups[size_t(idx)] : -1;
+    };
+    for (size_t li = 0; li < lines.size() && !x.groups.empty(); ++li) {
+        for (const Cl& c : lineClusters[li]) {
+            const int group = groupOf(c.idx);
+            if (group < 0 || lines[li].text.mid(c.from, c.len).trimmed().isEmpty())
+                continue;
+            if (size_t(group) >= groupBoxes.size())
+                groupBoxes.resize(size_t(group) + 1);
+            groupBoxes[size_t(group)] |= QRectF(block.left() + (blockWidth - widths[li]) * frac + c.x,
+                block.top() + double(li) * lineStep, std::max(c.w, 0.01), ascent);
+        }
+    }
 
     for (size_t li = 0; li < lines.size(); ++li) {
         const double lw = widths[li];
@@ -314,6 +346,9 @@ TextPlusLayout layoutTextPlus(const TitleStyle& s)
                     top = x.justifyV == 0 ? cy - fh / 2
                         : x.justifyV == 2 ? cy + fh / 2 - blockHeight
                                           : cy - blockHeight / 2;
+                } else if (x.titleBlock) {
+                    left = block.left() + (blockWidth - lw) * frac;
+                    top = block.top();
                 } else {
                     left = cx - lw * frac;
                     top = cy - blockHeight / 2;
@@ -326,7 +361,10 @@ TextPlusLayout layoutTextPlus(const TitleStyle& s)
             if (c.idx >= 0 && size_t(c.idx) < x.chars.size()) {
                 const TextPlus::CharXf& f = x.chars[size_t(c.idx)];
                 g.opacity = std::clamp(f.opacity, 0.0, 1.0);
-                const QPointF mid(c.w * 0.5, -ascent * 0.35);
+                QPointF mid(c.w * 0.5, -ascent * 0.35);
+                const int group = groupOf(c.idx);
+                if (group >= 0 && size_t(group) < groupBoxes.size() && !groupBoxes[size_t(group)].isNull())
+                    mid.setX(groupBoxes[size_t(group)].center().x() - t.dx());
                 QTransform local;
                 local.translate(mid.x(), mid.y());
                 local.rotate(f.angle);
@@ -390,7 +428,8 @@ TitleImage renderTextPlus(const TitleStyle& s)
         bounds = bounds.united(p.boundingRect());
         drawn.push_back({std::move(p), g.opacity});
     }
-    if (drawn.empty() && emojis.empty())
+    const bool box = s.plus.titleBlock && s.bgEnabled && s.plus.boxOpacity > 0.0;
+    if (drawn.empty() && emojis.empty() && !box)
         return result;
 
     double grow = std::max(0.0, s.outlineWidth * s.scale);
@@ -401,6 +440,12 @@ TitleImage renderTextPlus(const TitleStyle& s)
     const double shadowOffset = s.shadow ? std::max(kMinShadowPx, px * kShadowOffsetEm) : 0.0;
     bounds.adjust(-grow - kAaMargin, -grow - kAaMargin, grow + shadowOffset + kAaMargin,
         grow + shadowOffset + kAaMargin);
+    QPolygonF boxShape(layout.box);
+    if (box) {
+        boxShape = layout.turn.map(boxShape);
+        const QRectF area = boxShape.boundingRect().adjusted(-kAaMargin, -kAaMargin, kAaMargin, kAaMargin);
+        bounds = drawn.empty() && emojis.empty() ? area : bounds.united(area);
+    }
     const QRectF limit(-s.canvas.width() * (kMaxCanvasMultiple - 1) * 0.5,
         -s.canvas.height() * (kMaxCanvasMultiple - 1) * 0.5,
         s.canvas.width() * double(kMaxCanvasMultiple),
@@ -415,6 +460,17 @@ TitleImage renderTextPlus(const TitleStyle& s)
     painter.setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing);
     painter.translate(-pixelRect.topLeft());
 
+    if (box) {
+        QColor bg = s.bgColor;
+        bg.setAlphaF(float(bg.alphaF() * s.bgOpacity / 100.0 * s.plus.boxOpacity));
+        if (s.rotation != 0.0) {
+            painter.setBrush(bg);
+            painter.setPen(Qt::NoPen);
+            painter.drawPolygon(boxShape);
+        } else {
+            painter.fillRect(layout.box, bg);
+        }
+    }
     const auto strokeAll = [&](const QPen& pen, double dx, double dy, double alpha) {
         for (const Drawn& d : drawn) {
             painter.setOpacity(alpha * d.opacity);
@@ -444,6 +500,26 @@ TitleImage renderTextPlus(const TitleStyle& s)
             strokeAll(QPen(shadowColor, 2.0 * outline, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin),
                 shadowOffset, shadowOffset, 1.0);
         fillAll(shadowColor, shadowOffset, shadowOffset, 1.0);
+        if (s.plus.titleBlock && !emojis.empty()) {
+            // Emoji of a title have a shadow too (TitleRenderer): their shapes in one colour.
+            QImage tint(pixelRect.size(), QImage::Format_ARGB32_Premultiplied);
+            tint.fill(Qt::transparent);
+            QPainter tp(&tint);
+            tp.setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing | QPainter::SmoothPixmapTransform);
+            tp.setFont(layout.emojiFont);
+            for (const GlyphPlace* g : emojis) {
+                tp.setOpacity(g->opacity);
+                tp.setWorldTransform(g->xf * QTransform::fromTranslate(-pixelRect.x(), -pixelRect.y()));
+                tp.drawText(QPointF(0, 0), g->text);
+            }
+            tp.resetTransform();
+            tp.setOpacity(1.0);
+            tp.setCompositionMode(QPainter::CompositionMode_SourceIn);
+            tp.fillRect(tint.rect(), shadowColor);
+            tp.end();
+            painter.setOpacity(1.0);
+            painter.drawImage(pixelRect.topLeft() + QPointF(shadowOffset, shadowOffset), tint);
+        }
     }
     if (outline > 0)
         strokeAll(QPen(s.outlineColor, 2.0 * outline, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin),

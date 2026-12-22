@@ -171,6 +171,24 @@
       ]
     },
     {
+      "id": "animate-a-title",
+      "title": "Animate a title",
+      "file": "animate-a-title.md",
+      "summary": "Make a title arrive and leave by itself, by letter, word or line, without keyframes.",
+      "keywords": [
+        "animate",
+        "text animation",
+        "title animation",
+        "text animator",
+        "fade",
+        "pop",
+        "bounce",
+        "typewriter",
+        "lower third"
+      ],
+      "contexts": []
+    },
+    {
       "id": "type-text-on-with-write-on",
       "title": "Type text on with Write On",
       "file": "type-text-on-with-write-on.md",

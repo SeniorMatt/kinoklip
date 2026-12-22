@@ -35,6 +35,7 @@ Also early: [Add a title](add-a-title.md) and [Transitions between clips](transi
 - [Fade to or from black](fade-to-black.md)
 - [Add layers to a title](add-layers-to-a-title.md) (text and shape layers in one title)
 - [Emoji in titles and captions](emoji-in-titles-and-captions.md)
+- [Animate a title](animate-a-title.md)
 - [Type text on with Write On](type-text-on-with-write-on.md)
 - [Add a transition, and hide a jump cut with Smooth Cut](transitions.md)
 - [Freeze a frame](freeze-a-frame.md)

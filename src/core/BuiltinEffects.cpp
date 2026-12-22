@@ -390,6 +390,9 @@ struct TitleLook
     double bgOpacity = 60;
     bool scroll = false;
     bool shadow = false;
+    QString animIn = QStringLiteral("none");
+    QString animOut = QStringLiteral("none");
+    QString animUnit = QStringLiteral("letter");
 };
 
 /// The parameters every title has (Inspector > Title), with @p look's defaults. All the
@@ -399,6 +402,18 @@ QVector<ParamDescriptor> titleParams(const TitleLook& look)
     const QStringList sides {
         QStringLiteral("left"), QStringLiteral("center"), QStringLiteral("right")};
     const QStringList sideLabels {tr("Left"), tr("Center"), tr("Right")};
+    const QStringList moves {QStringLiteral("none"), QStringLiteral("type"), QStringLiteral("fade"),
+        QStringLiteral("rise"), QStringLiteral("fall"), QStringLiteral("slide"), QStringLiteral("pop"),
+        QStringLiteral("bounce"), QStringLiteral("spin")};
+    const QStringList moveLabels {tr("None"), tr("Type"), tr("Fade"), tr("Rise"), tr("Fall"),
+        tr("Slide"), tr("Pop"), tr("Bounce"), tr("Spin")};
+    const auto seconds = [](const QString& key, const QString& label) {
+        ParamDescriptor p = number(key, label, 0.1, 30, 1, 0.1, tr("s"));
+        p.softMin = 0.1;
+        p.softMax = 5;
+        p.animatable = false;
+        return p;
+    };
     return {
         text(keys::Text, tr("Text"), look.text),
         text(keys::Font, tr("Font"), QStringLiteral("Sans Serif")),
@@ -413,6 +428,18 @@ QVector<ParamDescriptor> titleParams(const TitleLook& look)
         number(keys::LineSpacing, tr("Line Spacing"), 50, 300, 100, 1, kPercent),
         number(keys::WriteOnStart, tr("Write On Start"), 0, 1, 0, 0.01),
         number(keys::WriteOnEnd, tr("Write On End"), 0, 1, 1, 0.01),
+        choice(keys::AnimIn, tr("Animate In"), moves, moveLabels, look.animIn),
+        seconds(keys::AnimInTime, tr("In Length")),
+        choice(keys::AnimOut, tr("Animate Out"), moves, moveLabels, look.animOut),
+        seconds(keys::AnimOutTime, tr("Out Length")),
+        choice(keys::AnimUnit, tr("Animate By"),
+            {QStringLiteral("letter"), QStringLiteral("word"), QStringLiteral("line")},
+            {tr("Letter"), tr("Word"), tr("Line")}, look.animUnit),
+        choice(keys::AnimOrder, tr("Order"),
+            {QStringLiteral("forward"), QStringLiteral("backward"), QStringLiteral("center"),
+                QStringLiteral("random")},
+            {tr("Forward"), tr("Backward"), tr("From the Center"), tr("Random")},
+            QStringLiteral("forward")),
         number(keys::TextPosX, tr("Position X"), -1, 2, look.posX, 0.001),
         number(keys::TextPosY, tr("Position Y"), -1, 2, look.posY, 0.001),
         choice(keys::Anchor, tr("Anchor"), sides, sideLabels, look.anchor),
@@ -510,6 +537,26 @@ void EffectRegistry::registerTitles()
     boxed.bgOpacity = 85;
     add(descriptor(titles::TextBox, tr("Text Box"), C::Title,
         tr("A text on a plain background box"), titleParams(boxed), storage));
+
+    // Titles that move on their own; any other title can do the same (Animate In and Out).
+    TitleLook rising;
+    rising.text = tr("Rising Text");
+    rising.animIn = QStringLiteral("rise");
+    rising.animOut = QStringLiteral("fade");
+    add(descriptor(titles::RisingText, tr("Rising Text"), C::Title,
+        tr("The letters come up one after another, and fade at the end"), titleParams(rising), storage));
+    TitleLook popping;
+    popping.text = tr("Words that pop");
+    popping.size = 96;
+    popping.animIn = popping.animOut = QStringLiteral("pop");
+    popping.animUnit = QStringLiteral("word");
+    add(descriptor(titles::PoppingWords, tr("Popping Words"), C::Title,
+        tr("One word pops up after another"), titleParams(popping), storage));
+    TitleLook sliding = left;
+    sliding.animIn = sliding.animOut = QStringLiteral("slide");
+    sliding.animUnit = QStringLiteral("line");
+    add(descriptor(titles::SlidingLowerThird, tr("Sliding Lower Third"), C::Title,
+        tr("Name and role slide in at the lower left, and out again"), titleParams(sliding), storage));
 }
 
 void EffectRegistry::registerGenerators()

@@ -6865,6 +6865,114 @@ Thank you for watching</source>
         <source>Worley (Cells)</source>
         <translation>Ворлей (ячейки)</translation>
     </message>
+    <message>
+        <source>Type</source>
+        <translation>Печать</translation>
+    </message>
+    <message>
+        <source>Fade</source>
+        <translation>Проявление</translation>
+    </message>
+    <message>
+        <source>Rise</source>
+        <translation>Подъём</translation>
+    </message>
+    <message>
+        <source>Fall</source>
+        <translation>Падение</translation>
+    </message>
+    <message>
+        <source>Slide</source>
+        <translation>Сдвиг</translation>
+    </message>
+    <message>
+        <source>Pop</source>
+        <translation>Всплытие</translation>
+    </message>
+    <message>
+        <source>Spin</source>
+        <translation>Вращение</translation>
+    </message>
+    <message>
+        <source>s</source>
+        <translation>с</translation>
+    </message>
+    <message>
+        <source>Animate In</source>
+        <translation>Анимация появления</translation>
+    </message>
+    <message>
+        <source>In Length</source>
+        <translation>Длина появления</translation>
+    </message>
+    <message>
+        <source>Animate Out</source>
+        <translation>Анимация исчезновения</translation>
+    </message>
+    <message>
+        <source>Out Length</source>
+        <translation>Длина исчезновения</translation>
+    </message>
+    <message>
+        <source>Animate By</source>
+        <translation>Анимировать по</translation>
+    </message>
+    <message>
+        <source>Letter</source>
+        <translation>Буквам</translation>
+    </message>
+    <message>
+        <source>Word</source>
+        <translation>Словам</translation>
+    </message>
+    <message>
+        <source>Order</source>
+        <translation>Порядок</translation>
+    </message>
+    <message>
+        <source>Forward</source>
+        <translation>Вперёд</translation>
+    </message>
+    <message>
+        <source>Backward</source>
+        <translation>Назад</translation>
+    </message>
+    <message>
+        <source>From the Center</source>
+        <translation>От центра</translation>
+    </message>
+    <message>
+        <source>Random</source>
+        <translation>Случайно</translation>
+    </message>
+    <message>
+        <source>Rising Text</source>
+        <translation>Всплывающий текст</translation>
+    </message>
+    <message>
+        <source>The letters come up one after another, and fade at the end</source>
+        <translation>Буквы поднимаются одна за другой, а в конце растворяются</translation>
+    </message>
+    <message>
+        <source>Words that pop</source>
+        <translation>Слова выпрыгивают</translation>
+    </message>
+    <message>
+        <source>Popping Words</source>
+        <translation>Выпрыгивающие слова</translation>
+    </message>
+    <message>
+        <source>One word pops up after another</source>
+        <translation>Слова выскакивают одно за другим</translation>
+    </message>
+    <message>
+        <source>Sliding Lower Third</source>
+        <translation>Выезжающая плашка</translation>
+    </message>
+    <message>
+        <source>Name and role slide in at the lower left, and out again</source>
+        <translation>Имя и роль въезжают слева внизу и уезжают обратно</translation>
+    </message>
 </context>
 <context>
     <name>kk::BuiltinTransitions</name>

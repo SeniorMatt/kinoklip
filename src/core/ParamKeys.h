@@ -108,6 +108,15 @@ inline const QString LineSpacing = QStringLiteral("lineSpacing"); ///< animated 
 /// before Start and after End are hidden but keep their place; defaults 0 / 1 = all shown.
 inline const QString WriteOnStart = QStringLiteral("writeOnStart");
 inline const QString WriteOnEnd = QStringLiteral("writeOnEnd");
+/// In and Out animations of a title (render/TextAnimator.h). static choice "none"|"type"|"fade"|
+/// "rise"|"fall"|"slide"|"pop"|"bounce"|"spin"; default none.
+inline const QString AnimIn = QStringLiteral("animIn");
+inline const QString AnimOut = QStringLiteral("animOut");
+inline const QString AnimInTime = QStringLiteral("animInTime"); ///< seconds; default 1
+inline const QString AnimOutTime = QStringLiteral("animOutTime"); ///< seconds; default 1
+inline const QString AnimUnit = QStringLiteral("animUnit"); ///< "letter"|"word"|"line"
+/// static choice "forward"|"backward"|"center"|"random"; default forward
+inline const QString AnimOrder = QStringLiteral("animOrder");
 inline const QString OutlineWidth = QStringLiteral("outlineWidth"); ///< animated px; default 0
 inline const QString BgOpacity
     = QStringLiteral("bgOpacity"); ///< animated percent 0..100; default 60

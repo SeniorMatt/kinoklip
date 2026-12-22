@@ -39,7 +39,6 @@ Version 0.18.0: the bugs and requests from GitHub, a new website, and these four
 - [ ] Effects: lens correction with lensfun profiles: distortion, vignetting and chromatic aberration of real lenses
 - [ ] Color: film emulation looks from open film profiles, and a LUT made from a reference picture
 - [ ] Audio: split a song into stems (vocals, drums, bass, other) with an open local model (optional AI)
-- [ ] Titles: text animation presets: type on, fade by word, bounce, slide by letter (owner, 0.18)
 - [ ] Interface: command palette: search and run any command by name (Ctrl+Shift+P)
 
 ## Later
@@ -153,6 +152,7 @@ Version 0.18.0: the bugs and requests from GitHub, a new website, and these four
 
 ## Done
 
+- [x] Titles: In and Out animations by letter, word or line (type, fade, rise, fall, slide, pop, bounce, spin) and three animated titles in the library
 - [x] Deliver: Quick Export from every page (owner, 0.18)
 - [x] Edit: easing library for keyframes with built-in curves (back, elastic, spring, bounce) and your own presets; handles snap flat (user requests, #99 #103)
 - [x] Interface: a slider for every number in the Inspector and the Color palettes, over a sensible range, as in Resolve (owner, 0.18)
