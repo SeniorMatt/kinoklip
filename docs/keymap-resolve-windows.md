@@ -10,7 +10,7 @@ Resolve's documentation).
 - **likely**: believed correct, not verified against a running Resolve;
 - **unsure**: best guess; please correct in the keymap file (and here) if it differs.
 
-Counts: 443 commands; sure 107, likely 135, unsure 201.
+Counts: 444 commands; sure 107, likely 135, unsure 202.
 
 Mouse (EditBehaviour, Preferences > Editing): wheel scrolls the tracks vertically, Ctrl+wheel
 scrolls the timeline horizontally, Alt+wheel zooms the timeline (around the playhead by default;
@@ -540,6 +540,7 @@ that every command has an entry and that no key is used twice.
 | Report a Bug or Inconsistency (opens GitHub's report form, system info only if you choose) | `help.report_bug` | (none) | unsure | Kinoklip's own; Resolve has no such command; no default key |
 | Export Log File (saves the session's messages, decoders and playback statistics as a text file for a bug report) | `help.export_log` | (none) | unsure | Kinoklip's own; Resolve has no such command; no default key |
 | Join the Community on Discord (opens the invite in the browser) | `help.community` | (none) | unsure | Kinoklip's own; Resolve has no such command; no default key |
+| Check for Updates (opt-in; nothing is sent before you open it) | `help.checkupdates` | (none) | unsure | Kinoklip's own; Resolve has no such command; no default key |
 | Command Palette (search every command and run it) | `help.command_palette` | `Ctrl+Shift+P` | unsure | Kinoklip's own; Resolve has no such command |
 | Support Kinoklip on Ko-fi (opens the Ko-fi page in the browser) | `help.support` | (none) | unsure | Kinoklip's own; Resolve has no such command; no default key |
 | About | `help.about` | (none) | sure |  |
