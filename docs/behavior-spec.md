@@ -4518,3 +4518,28 @@ The Inspector's Transform, Cropping and Masks sections stay as they are (Resolve
 | 292.5 | Fillers: an editable list per language; matches are listed and can be unticked before they are removed. Pauses: pauses longer than a chosen time are shortened. Each is one undo step. | done (text-editing) |
 | 292.6 | Double-click a word to correct it: only the text changes, one undo step. Subtitles creates a subtitle track from the shown text. | done (text-editing) |
 | 292.7 | Media pool > Transcribe queues the selected clips, with progress and Cancel. With the panel on Source Clip, selecting words sets the source In and Out. | done (text-editing) |
+
+## 300. Smart Reframe
+
+- **Clip > Smart Reframe...** (also the clip's context menu and **Inspector > Transform**) fills
+  the frame with each selected video clip and keys its Position so the picture follows the
+  subject. **File > New Reframed Timeline...** (Streamlined menus: **Timeline > Timelines > New
+  Reframed Copy...**) copies the current timeline at 9:16,
+  1:1, 4:5 or a custom size (the shorter side stays) and reframes every video clip in the copy.
+- The dialog is not modal. **Object of Interest**: Auto, or Reference Point (a box dragged on
+  the timeline viewer, on a frame of a selected clip, followed forwards and backwards).
+  **Calm camera** sets how little the picture moves. A progress bar and Cancel; cancelling
+  changes nothing. The analysis runs on a worker thread.
+- Auto needs no download: colour that stands out, skin-like colour, movement and the middle of
+  the picture. Scene cuts inside a clip start a new shot.
+- Optional AI: YOLOX-Tiny (Apache-2.0), downloaded only after the model dialog's Download
+  button; also in Preferences > AI Models.
+- The result is ordinary keys: Zoom (constant, large enough to fill the frame; a clip zoomed in
+  further stays zoomed in by the same amount) and few Position keys with Bezier handles, a hold
+  key before each cut. The picture's edge never enters the frame. Dynamic Zoom is switched off.
+- One undo step for all clips. Keys on Position or Zoom (or Dynamic Zoom) of a selected clip are
+  replaced only after a question. Locked tracks are left alone.
+- Trim, speed, reverse, source rotation and Clip Attributes are followed; the clip's rotation,
+  flips, anchor and crop are kept.
+- In the reframed copy, titles and clips that were made smaller than 100 % are scaled with the
+  frame so they stay inside it.

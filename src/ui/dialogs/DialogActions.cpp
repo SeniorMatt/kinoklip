@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // DialogActions implementation.
+#include "ui/dialogs/SmartReframeDialog.h"
 #include "ui/dialogs/DialogActions.h"
 
 #include "core/Project.h"
@@ -49,6 +50,20 @@ void connectDialogActions(
                 ids = attributes->data().toStringList();
             clipattributes::edit(*ctx.project, ids, window);
         });
+    }
+    // Clip > Smart Reframe and Timeline > New Reframed Timeline (spec 300): not modal, so the
+    // viewer can be dragged on for the reference point; one dialog at a time.
+    for (const auto& [id, purpose] :
+        {std::pair {"clip.smart_reframe", SmartReframeDialog::Purpose::Clips},
+            std::pair {"timeline.reframe_copy", SmartReframeDialog::Purpose::NewTimeline}}) {
+        QObject::connect(actions.action(QString::fromLatin1(id)), &QAction::triggered, window,
+            [&ctx, window, purpose] {
+                delete window->findChild<SmartReframeDialog*>(QString(), Qt::FindDirectChildrenOnly);
+                auto* dialog = new SmartReframeDialog(ctx, purpose, window);
+                dialog->setAttribute(Qt::WA_DeleteOnClose);
+                dialog->show();
+                dialog->raise();
+            });
     }
     // Clip > Normalize Audio Levels: the selected audio clips (and the audio of selected video
     // clips); with none, a hint instead of an empty dialog.

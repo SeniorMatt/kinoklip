@@ -106,6 +106,21 @@ class TestSerialization : public QObject
 {
     Q_OBJECT
 private slots:
+    // Non-square pixels and turned phone video keep their shape on screen; other files gain no keys.
+    void displaySizeOfMediaIsSaved()
+    {
+        media::MediaInfo info;
+        info.width = 1440;
+        info.height = 1080;
+        info.displayWidth = 1920;
+        info.displayHeight = 1080;
+        const media::MediaInfo back = serialization::mediaInfoFromJson(serialization::mediaInfoToJson(info));
+        QCOMPARE(back.displayWidth, 1920);
+        QCOMPARE(back.displayHeight, 1080);
+        info.displayWidth = info.width;
+        QVERIFY(!serialization::mediaInfoToJson(info).contains(QLatin1String("displayWidth")));
+    }
+
     void timelineRoundTrip()
     {
         const TimelineData original = richTimeline();

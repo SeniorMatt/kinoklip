@@ -48,6 +48,7 @@ const ActionSpec kActions[] = {
     {"file", "-"},
     {"file", "file.new",              QT_TRANSLATE_NOOP("kk::StandardActions", "&New Project")},
     {"file", "timeline.new",          QT_TRANSLATE_NOOP("kk::StandardActions", "New &Timeline…"), "timeline"},
+    {"file", "timeline.reframe_copy", QT_TRANSLATE_NOOP("kk::StandardActions", "New Re&framed Timeline…")},
     {"file", "mediapool.new_bin",     QT_TRANSLATE_NOOP("kk::StandardActions", "New &Bin"), "folder"},
     {"file", "mediapool.new_smart_bin", QT_TRANSLATE_NOOP("kk::StandardActions", "New S&mart Bin…"), "smart_bin"},
     {"file", "file.open",             QT_TRANSLATE_NOOP("kk::StandardActions", "&Open Project…")},
@@ -224,6 +225,7 @@ const ActionSpec kActions[] = {
     {"clip", "clip.open_in_timeline", QT_TRANSLATE_NOOP("kk::StandardActions", "&Open in Timeline")},
     {"clip", "clip.decompose",        QT_TRANSLATE_NOOP("kk::StandardActions", "Decompose in &Place")},
     {"clip", "clip.attributes",       QT_TRANSLATE_NOOP("kk::StandardActions", "Clip &Attributes…")},
+    {"clip", "clip.smart_reframe",    QT_TRANSLATE_NOOP("kk::StandardActions", "Smart Re&frame…")},
     // Compositions (src/app/pages/CompositingPage): open the clip's node graph, remove it.
     {"clip", "clip.open_in_compositing", QT_TRANSLATE_NOOP("kk::StandardActions", "Open in Com&positing Page"), "page_compositing"},
     {"clip", "clip.reset_composition", QT_TRANSLATE_NOOP("kk::StandardActions", "Reset Compos&ition")},

@@ -3848,6 +3848,14 @@ The program was probably closed by the system because the computer ran out of me
         <source>Writes down what is said in the selected clips, one after another, for the Transcript panel.</source>
         <translation>По очереди записывает речь выбранных клипов для панели «Расшифровка».</translation>
     </message>
+    <message>
+        <source>Makes a copy of the current timeline in another shape, such as vertical, with every video clip reframed.</source>
+        <translation>Создаёт копию текущей монтажной шкалы другого формата, например вертикального, с новым кадрированием каждого видеоклипа.</translation>
+    </message>
+    <message>
+        <source>Zooms the selected video clips to fill the frame and keys their position so the picture follows the subject.</source>
+        <translation>Увеличивает выбранные видеоклипы до заполнения кадра и задаёт ключевые кадры позиции, чтобы картинка следовала за объектом.</translation>
+    </message>
 </context>
 <context>
     <name>kk::ActionRegistry</name>
@@ -4169,6 +4177,26 @@ The program was probably closed by the system because the computer ran out of me
         <source>Both files are downloaded together.</source>
         <translation>Оба файла скачиваются вместе.</translation>
     </message>
+    <message>
+        <source>AI tool: Smart Reframe</source>
+        <translation>ИИ-инструмент: Smart Reframe</translation>
+    </message>
+    <message>
+        <source>Delete the downloaded Smart Reframe model to free its disk space.</source>
+        <translation>Удалить скачанную модель Smart Reframe, чтобы освободить место на диске.</translation>
+    </message>
+    <message>
+        <source>Download Smart Reframe Model...</source>
+        <translation>Скачать модель Smart Reframe...</translation>
+    </message>
+    <message>
+        <source>Download the model that finds people and animals for Smart Reframe.</source>
+        <translation>Скачать модель, которая находит людей и животных для Smart Reframe.</translation>
+    </message>
+    <message>
+        <source>Remove Smart Reframe Model</source>
+        <translation>Удалить модель Smart Reframe</translation>
+    </message>
 </context>
 <context>
     <name>kk::AiModelsPage</name>
@@ -4279,6 +4307,26 @@ The program was probably closed by the system because the computer ran out of me
     <message>
         <source>Writes down what is said in the timeline&apos;s audio with a speech model that runs on this computer. Each model is downloaded only when you ask.</source>
         <translation>Записывает сказанное в звуке таймлайна с помощью речевой модели, работающей на этом компьютере. Каждая модель загружается только по вашей просьбе.</translation>
+    </message>
+    <message>
+        <source>Download Smart Reframe Model...</source>
+        <translation>Скачать модель Smart Reframe...</translation>
+    </message>
+    <message>
+        <source>Download the model that finds people and animals for Smart Reframe.</source>
+        <translation>Скачать модель, которая находит людей и животных для Smart Reframe.</translation>
+    </message>
+    <message>
+        <source>Remove Smart Reframe Model</source>
+        <translation>Удалить модель Smart Reframe</translation>
+    </message>
+    <message>
+        <source>Delete the downloaded Smart Reframe model to free its disk space.</source>
+        <translation>Удалить скачанную модель Smart Reframe, чтобы освободить место на диске.</translation>
+    </message>
+    <message>
+        <source>AI tool: Smart Reframe</source>
+        <translation>ИИ-инструмент: Smart Reframe</translation>
     </message>
 </context>
 <context>
@@ -22546,6 +22594,10 @@ Drag one from the Effects library onto the clip, or add one here.</source>
         <source>Applied preset “%1”.</source>
         <translation>Пресет «%1» применён.</translation>
     </message>
+    <message>
+        <source>Smart Reframe...</source>
+        <translation>Smart Reframe...</translation>
+    </message>
 </context>
 <context>
     <name>kk::InterfaceBar</name>
@@ -26823,6 +26875,14 @@ Import files with %1 or drop them here.</source>
     <message>
         <source>Index and Transcript</source>
         <translation>Индекс и расшифровка</translation>
+    </message>
+    <message>
+        <source>New Reframed Copy…</source>
+        <translation>Новая копия с другим кадром…</translation>
+    </message>
+    <message>
+        <source>Smart Reframe…</source>
+        <translation>Smart Reframe…</translation>
     </message>
 </context>
 <context>
@@ -37479,6 +37539,14 @@ Restart Kinoklip to apply them.</source>
         <source>Transcribe</source>
         <translation>Расшифровать</translation>
     </message>
+    <message>
+        <source>New Re&amp;framed Timeline…</source>
+        <translation>Новая шкала с другим кад&amp;ром…</translation>
+    </message>
+    <message>
+        <source>Smart Re&amp;frame…</source>
+        <translation>Smart Re&amp;frame…</translation>
+    </message>
 </context>
 <context>
     <name>kk::StoragePage</name>
@@ -43444,6 +43512,167 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>Transcribe</source>
         <translation>Расшифровка</translation>
+    </message>
+</context>
+<context>
+    <name>kk::SmartReframeDialog</name>
+    <message>
+        <source>New Reframed Timeline</source>
+        <translation>Новая шкала с другим кадром</translation>
+    </message>
+    <message>
+        <source>Smart Reframe</source>
+        <translation>Smart Reframe</translation>
+    </message>
+    <message>
+        <source>9:16 (vertical)</source>
+        <translation>9:16 (вертикальный)</translation>
+    </message>
+    <message>
+        <source>1:1 (square)</source>
+        <translation>1:1 (квадрат)</translation>
+    </message>
+    <message>
+        <source>4:5 (portrait)</source>
+        <translation>4:5 (портрет)</translation>
+    </message>
+    <message>
+        <source>Custom size</source>
+        <translation>Свой размер</translation>
+    </message>
+    <message>
+        <source>Shape</source>
+        <translation>Формат</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Размер</translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <translation>Авто</translation>
+    </message>
+    <message>
+        <source>Reference Point</source>
+        <translation>Опорная точка</translation>
+    </message>
+    <message>
+        <source>Object of Interest</source>
+        <translation>Объект интереса</translation>
+    </message>
+    <message>
+        <source>Drag a box around the subject on the viewer.</source>
+        <translation>Обведите объект рамкой в окне просмотра.</translation>
+    </message>
+    <message>
+        <source>Higher values move the picture less and more slowly.</source>
+        <translation>Чем больше значение, тем меньше и медленнее движется картинка.</translation>
+    </message>
+    <message>
+        <source>Calm camera</source>
+        <translation>Спокойная камера</translation>
+    </message>
+    <message>
+        <source>Find people and animals with AI (optional download)</source>
+        <translation>Находить людей и животных с помощью ИИ (необязательная загрузка)</translation>
+    </message>
+    <message>
+        <source>Without AI, Auto looks for movement, strong colours, skin tones and the middle of the picture. It is simple and can pick the wrong thing: check the result.</source>
+        <translation>Без ИИ режим «Авто» ищет движение, яркие цвета, тона кожи и середину кадра. Это простой способ, и он может ошибиться: проверьте результат.</translation>
+    </message>
+    <message>
+        <source>Create</source>
+        <translation>Создать</translation>
+    </message>
+    <message>
+        <source>Reframe</source>
+        <translation>Кадрировать</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Отмена</translation>
+    </message>
+    <message>
+        <source>Position and zoom keyframes of the selected clips will be replaced. Continue?</source>
+        <translation>Ключевые кадры позиции и масштаба выбранных клипов будут заменены. Продолжить?</translation>
+    </message>
+    <message>
+        <source>Subject chosen.</source>
+        <translation>Объект выбран.</translation>
+    </message>
+    <message>
+        <source>Select one or more video clips in the timeline.</source>
+        <translation>Выберите на монтажной шкале один или несколько видеоклипов.</translation>
+    </message>
+    <message>
+        <source>Put the playhead on a selected clip and drag a box around the subject on the viewer.</source>
+        <translation>Поставьте указатель воспроизведения на выбранный клип и обведите объект рамкой в окне просмотра.</translation>
+    </message>
+    <message>
+        <source>Looking at the clips...</source>
+        <translation>Анализ клипов...</translation>
+    </message>
+    <message>
+        <source>The analysis could not start.</source>
+        <translation>Не удалось начать анализ.</translation>
+    </message>
+    <message>
+        <source>Cancelled. Nothing was changed.</source>
+        <translation>Отменено. Ничего не изменено.</translation>
+    </message>
+    <message>
+        <source>The timeline was changed. Nothing was done.</source>
+        <translation>Монтажная шкала изменилась. Ничего не сделано.</translation>
+    </message>
+    <message>
+        <source>%1 %2x%3</source>
+        <translation>%1 %2x%3</translation>
+    </message>
+    <message>
+        <source>The clips were changed. Nothing was done.</source>
+        <translation>Клипы изменились. Ничего не сделано.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::reframe</name>
+    <message>
+        <source>Select a video clip.</source>
+        <translation>Выберите видеоклип.</translation>
+    </message>
+    <message>
+        <source>The clip&apos;s track is locked.</source>
+        <translation>Дорожка клипа заблокирована.</translation>
+    </message>
+    <message>
+        <source>The clip has no picture.</source>
+        <translation>У клипа нет изображения.</translation>
+    </message>
+    <message>
+        <source>An AI model that finds people, animals and other things, so Smart Reframe knows what to follow. It runs on your computer; nothing is sent anywhere.</source>
+        <translation>Модель ИИ, которая находит людей, животных и другие объекты, чтобы Smart Reframe знал, за чем следить. Она работает на вашем компьютере; ничего никуда не отправляется.</translation>
+    </message>
+    <message>
+        <source>Small and quick enough for the processor.</source>
+        <translation>Небольшая и достаточно быстрая для процессора.</translation>
+    </message>
+    <message>
+        <source>The model could not be loaded: %1</source>
+        <translation>Не удалось загрузить модель: %1</translation>
+    </message>
+    <message>
+        <source>This build of Kinoklip has no AI runtime (ONNX Runtime).</source>
+        <translation>В этой сборке Kinoklip нет среды выполнения ИИ (ONNX Runtime).</translation>
+    </message>
+    <message>
+        <source>A picture of the clip could not be read.</source>
+        <translation>Не удалось прочитать кадр клипа.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::reframe::ReframeRunner</name>
+    <message>
+        <source>A picture of the clip could not be read.</source>
+        <translation>Не удалось прочитать кадр клипа.</translation>
     </message>
 </context>
 </TS>

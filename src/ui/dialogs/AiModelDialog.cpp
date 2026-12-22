@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "ui/dialogs/AiModelDialog.h"
 
+#include "reframe/SubjectDetector.h"
+
 #include "magicmask/MagicMaskModels.h"
 #include "transcribe/WhisperModels.h"
 #include "matting/MatteService.h"
@@ -216,6 +218,30 @@ public:
         };
         makeRow(matting::defaultModel(), QString(), m_download, m_remove);
         makeRow(matting::imageModel(), QStringLiteral("Image"), m_downloadImage, m_removeImage);
+        // Smart Reframe's optional subject detector (spec 300).
+        {
+            auto* row = new QHBoxLayout;
+            m_downloadReframe = new QPushButton(tr("Download Smart Reframe Model..."));
+            m_downloadReframe->setObjectName(QStringLiteral("AiReframeModelDownload"));
+            m_downloadReframe->setToolTip(tr("Download the model that finds people and animals "
+                                             "for Smart Reframe."));
+            m_removeReframe = new QPushButton(tr("Remove Smart Reframe Model"));
+            m_removeReframe->setObjectName(QStringLiteral("AiReframeModelRemove"));
+            m_removeReframe->setToolTip(tr("Delete the downloaded Smart Reframe model to free its "
+                                           "disk space."));
+            row->addWidget(m_downloadReframe);
+            row->addWidget(m_removeReframe);
+            row->addStretch(1);
+            layout->addLayout(row);
+            connect(m_downloadReframe, &QPushButton::clicked, this, [this] {
+                ModelDownloadDialog::run(this, reframe::detectorModel());
+                refresh();
+            });
+            connect(m_removeReframe, &QPushButton::clicked, this, [this] {
+                matting::removeModel(reframe::detectorModel());
+                refresh();
+            });
+        }
         // Magic Mask (spec 226): two files, handled together.
         {
             auto* row = new QHBoxLayout;
@@ -324,6 +350,21 @@ private:
             if (!m->memoryNote.isEmpty())
                 text += QStringLiteral("<p>%1</p>").arg(m->memoryNote.toHtmlEscaped());
         }
+        {
+            const matting::ModelInfo& m = reframe::detectorModel();
+            text += QStringLiteral("<p><b>%1</b> (%2)</p><p>%3</p>")
+                        .arg(tr("AI tool: Smart Reframe"), tr("optional"),
+                            m.description.toHtmlEscaped());
+            text += QStringLiteral("<p>%1 %2<br>%3 %4, %5 %6<br>%7 %8<br>%9 %10</p>")
+                        .arg(tr("Model:"), m.name.toHtmlEscaped(), tr("Size:"),
+                            matting::sizeText(m.sizeBytes), tr("Licence:"),
+                            m.licence.toHtmlEscaped(), tr("Source:"), link(m.sourceUrl),
+                            tr("Model file:"),
+                            matting::isInstalled(m)
+                                ? tr("installed (%1)")
+                                      .arg(matting::sizeText(matting::installedBytes(m)))
+                                : tr("not installed"));
+        }
         text += QStringLiteral("<p><b>%1</b> (%2)</p><p>%3</p>")
                     .arg(tr("AI tool: Magic Mask"), tr("optional"),
                         tr("Outlines a person or object that you click on and follows it through "
@@ -378,6 +419,9 @@ private:
         m_downloadImage->setEnabled(
             !matting::isInstalled(matting::imageModel()) && status.runtimeCompiled);
         m_removeImage->setEnabled(matting::installedBytes(matting::imageModel()) > 0);
+        m_downloadReframe->setEnabled(
+            !matting::isInstalled(reframe::detectorModel()) && reframe::detectorAvailable());
+        m_removeReframe->setEnabled(matting::installedBytes(reframe::detectorModel()) > 0);
         m_downloadMagic->setEnabled(!magicmask::modelsInstalled() && status.runtimeCompiled);
         m_removeMagic->setEnabled(matting::installedBytes(magicmask::encoderModel()) > 0
             || matting::installedBytes(magicmask::decoderModel()) > 0);
@@ -387,6 +431,8 @@ private:
         m_clear->setEnabled(bytes > 0);
     }
 
+    QPushButton* m_downloadReframe = nullptr;
+    QPushButton* m_removeReframe = nullptr;
     QLabel* m_status = nullptr;
     QLabel* m_cache = nullptr;
     QPushButton* m_download = nullptr;

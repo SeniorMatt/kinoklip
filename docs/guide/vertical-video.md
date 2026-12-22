@@ -35,6 +35,30 @@ Clips filmed upright on a phone already fill the frame; leave their **Zoom X** a
 If the subject moves from one side to the other during the clip, animate **Position X** with
 keyframes; see [Animate with keyframes](keyframe-animation.md).
 
+## Let Smart Reframe do it
+
+Kinoklip can fill the frame and move the picture for you.
+
+1. Select one or more video clips on the timeline.
+2. Choose **Clip > Smart Reframe...** (also in the clip's right-click menu, and under
+   **Transform** in the **Inspector**).
+3. Leave **Object of Interest** on **Auto**, or choose **Reference Point**, put the playhead on
+   the clip and drag a box around the subject on the viewer.
+4. **Calm camera** sets how much the picture moves: higher is steadier.
+5. Click **Reframe**.
+
+The result is ordinary **Position** keyframes, so you can move or delete any of them, and one
+**Undo** takes it all back.
+
+Auto is simple. It looks for movement, strong colours, skin tones and the middle of the
+picture, and does not know what a thing is, so check the result. If you want it to recognise
+people and animals, tick **Find people and animals with AI**: Kinoklip asks before it downloads
+the model (YOLOX-Tiny, about 20 MB), which runs on your computer.
+
+To keep the landscape version too, choose **File > New Reframed Timeline...** (**Timeline >
+Timelines > New Reframed Copy...** in the Streamlined menus), pick 9:16, 1:1, 4:5 or your own size,
+and click **Create**. Every video clip of the copy is reframed and titles are made to fit.
+
 ## 3. Export it upright
 
 1. Go to the **Deliver** page (**Shift+8**) and choose a preset, for example **YouTube 1080p**.

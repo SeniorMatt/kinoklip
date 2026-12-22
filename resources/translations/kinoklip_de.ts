@@ -3840,6 +3840,14 @@ Das Programm wurde wahrscheinlich vom System beendet, weil der Arbeitsspeicher d
         <source>Writes down what is said in the selected clips, one after another, for the Transcript panel.</source>
         <translation>Schreibt nacheinander auf, was in den ausgewählten Clips gesagt wird, für das Transkript-Fenster.</translation>
     </message>
+    <message>
+        <source>Makes a copy of the current timeline in another shape, such as vertical, with every video clip reframed.</source>
+        <translation>Erstellt eine Kopie der aktuellen Timeline in einem anderen Format, etwa hochkant, mit neu eingepasstem Bildausschnitt jedes Videoclips.</translation>
+    </message>
+    <message>
+        <source>Zooms the selected video clips to fill the frame and keys their position so the picture follows the subject.</source>
+        <translation>Zoomt die ausgewählten Videoclips auf Bildfüllung und setzt Positions-Keyframes, sodass das Bild dem Motiv folgt.</translation>
+    </message>
 </context>
 <context>
     <name>kk::ActionRegistry</name>
@@ -4161,6 +4169,26 @@ Das Programm wurde wahrscheinlich vom System beendet, weil der Arbeitsspeicher d
         <source>Both files are downloaded together.</source>
         <translation>Beide Dateien werden zusammen heruntergeladen.</translation>
     </message>
+    <message>
+        <source>AI tool: Smart Reframe</source>
+        <translation>KI-Werkzeug: Smart Reframe</translation>
+    </message>
+    <message>
+        <source>Delete the downloaded Smart Reframe model to free its disk space.</source>
+        <translation>Das heruntergeladene Smart-Reframe-Modell löschen, um Speicherplatz freizugeben.</translation>
+    </message>
+    <message>
+        <source>Download Smart Reframe Model...</source>
+        <translation>Smart-Reframe-Modell herunterladen...</translation>
+    </message>
+    <message>
+        <source>Download the model that finds people and animals for Smart Reframe.</source>
+        <translation>Das Modell herunterladen, das für Smart Reframe Menschen und Tiere findet.</translation>
+    </message>
+    <message>
+        <source>Remove Smart Reframe Model</source>
+        <translation>Smart-Reframe-Modell entfernen</translation>
+    </message>
 </context>
 <context>
     <name>kk::AiModelsPage</name>
@@ -4271,6 +4299,26 @@ Das Programm wurde wahrscheinlich vom System beendet, weil der Arbeitsspeicher d
     <message>
         <source>Writes down what is said in the timeline&apos;s audio with a speech model that runs on this computer. Each model is downloaded only when you ask.</source>
         <translation>Schreibt mit einem Sprachmodell, das auf diesem Computer läuft, auf, was im Ton der Timeline gesagt wird. Jedes Modell wird nur auf Ihren Wunsch heruntergeladen.</translation>
+    </message>
+    <message>
+        <source>Download Smart Reframe Model...</source>
+        <translation>Smart-Reframe-Modell herunterladen...</translation>
+    </message>
+    <message>
+        <source>Download the model that finds people and animals for Smart Reframe.</source>
+        <translation>Das Modell herunterladen, das für Smart Reframe Menschen und Tiere findet.</translation>
+    </message>
+    <message>
+        <source>Remove Smart Reframe Model</source>
+        <translation>Smart-Reframe-Modell entfernen</translation>
+    </message>
+    <message>
+        <source>Delete the downloaded Smart Reframe model to free its disk space.</source>
+        <translation>Das heruntergeladene Smart-Reframe-Modell löschen, um Speicherplatz freizugeben.</translation>
+    </message>
+    <message>
+        <source>AI tool: Smart Reframe</source>
+        <translation>KI-Werkzeug: Smart Reframe</translation>
     </message>
 </context>
 <context>
@@ -22532,6 +22580,10 @@ Einen aus der Effekte-Bibliothek auf den Clip ziehen oder hier einen hinzufügen
         <source>Applied preset “%1”.</source>
         <translation>Preset „%1“ angewendet.</translation>
     </message>
+    <message>
+        <source>Smart Reframe...</source>
+        <translation>Smart Reframe...</translation>
+    </message>
 </context>
 <context>
     <name>kk::InterfaceBar</name>
@@ -26804,6 +26856,14 @@ Dateien mit %1 importieren oder hier ablegen.</translation>
     <message>
         <source>Index and Transcript</source>
         <translation>Index und Transkript</translation>
+    </message>
+    <message>
+        <source>New Reframed Copy…</source>
+        <translation>Neu eingepasste Kopie…</translation>
+    </message>
+    <message>
+        <source>Smart Reframe…</source>
+        <translation>Smart Reframe…</translation>
     </message>
 </context>
 <context>
@@ -37453,6 +37513,14 @@ Kinoklip neu starten, um sie anzuwenden.</translation>
         <source>Transcribe</source>
         <translation>Transkribieren</translation>
     </message>
+    <message>
+        <source>New Re&amp;framed Timeline…</source>
+        <translation>Neu ei&amp;ngepasste Timeline…</translation>
+    </message>
+    <message>
+        <source>Smart Re&amp;frame…</source>
+        <translation>Smart Re&amp;frame…</translation>
+    </message>
 </context>
 <context>
     <name>kk::StoragePage</name>
@@ -43417,6 +43485,167 @@ Clips, Marker und Effekte bleiben zeitgleich und die Keyframes werden neu getakt
     <message>
         <source>Transcribe</source>
         <translation>Transkribieren</translation>
+    </message>
+</context>
+<context>
+    <name>kk::SmartReframeDialog</name>
+    <message>
+        <source>New Reframed Timeline</source>
+        <translation>Neu eingepasste Timeline</translation>
+    </message>
+    <message>
+        <source>Smart Reframe</source>
+        <translation>Smart Reframe</translation>
+    </message>
+    <message>
+        <source>9:16 (vertical)</source>
+        <translation>9:16 (hochkant)</translation>
+    </message>
+    <message>
+        <source>1:1 (square)</source>
+        <translation>1:1 (quadratisch)</translation>
+    </message>
+    <message>
+        <source>4:5 (portrait)</source>
+        <translation>4:5 (Porträt)</translation>
+    </message>
+    <message>
+        <source>Custom size</source>
+        <translation>Eigene Größe</translation>
+    </message>
+    <message>
+        <source>Shape</source>
+        <translation>Format</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Größe</translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <translation>Automatisch</translation>
+    </message>
+    <message>
+        <source>Reference Point</source>
+        <translation>Referenzpunkt</translation>
+    </message>
+    <message>
+        <source>Object of Interest</source>
+        <translation>Motiv</translation>
+    </message>
+    <message>
+        <source>Drag a box around the subject on the viewer.</source>
+        <translation>Ziehe im Viewer einen Rahmen um das Motiv.</translation>
+    </message>
+    <message>
+        <source>Higher values move the picture less and more slowly.</source>
+        <translation>Höhere Werte bewegen das Bild weniger und langsamer.</translation>
+    </message>
+    <message>
+        <source>Calm camera</source>
+        <translation>Ruhige Kamera</translation>
+    </message>
+    <message>
+        <source>Find people and animals with AI (optional download)</source>
+        <translation>Menschen und Tiere mit KI finden (optionaler Download)</translation>
+    </message>
+    <message>
+        <source>Without AI, Auto looks for movement, strong colours, skin tones and the middle of the picture. It is simple and can pick the wrong thing: check the result.</source>
+        <translation>Ohne KI sucht Automatisch nach Bewegung, kräftigen Farben, Hauttönen und der Bildmitte. Das ist einfach und kann das Falsche wählen: prüfe das Ergebnis.</translation>
+    </message>
+    <message>
+        <source>Create</source>
+        <translation>Erstellen</translation>
+    </message>
+    <message>
+        <source>Reframe</source>
+        <translation>Neu einpassen</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
+    </message>
+    <message>
+        <source>Position and zoom keyframes of the selected clips will be replaced. Continue?</source>
+        <translation>Positions- und Zoom-Keyframes der ausgewählten Clips werden ersetzt. Fortfahren?</translation>
+    </message>
+    <message>
+        <source>Subject chosen.</source>
+        <translation>Motiv gewählt.</translation>
+    </message>
+    <message>
+        <source>Select one or more video clips in the timeline.</source>
+        <translation>Wähle in der Timeline einen oder mehrere Videoclips aus.</translation>
+    </message>
+    <message>
+        <source>Put the playhead on a selected clip and drag a box around the subject on the viewer.</source>
+        <translation>Setze den Abspielkopf auf einen ausgewählten Clip und ziehe im Viewer einen Rahmen um das Motiv.</translation>
+    </message>
+    <message>
+        <source>Looking at the clips...</source>
+        <translation>Clips werden analysiert...</translation>
+    </message>
+    <message>
+        <source>The analysis could not start.</source>
+        <translation>Die Analyse konnte nicht gestartet werden.</translation>
+    </message>
+    <message>
+        <source>Cancelled. Nothing was changed.</source>
+        <translation>Abgebrochen. Nichts wurde geändert.</translation>
+    </message>
+    <message>
+        <source>The timeline was changed. Nothing was done.</source>
+        <translation>Die Timeline wurde gewechselt. Nichts wurde getan.</translation>
+    </message>
+    <message>
+        <source>%1 %2x%3</source>
+        <translation>%1 %2x%3</translation>
+    </message>
+    <message>
+        <source>The clips were changed. Nothing was done.</source>
+        <translation>Die Clips wurden geändert. Nichts wurde getan.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::reframe</name>
+    <message>
+        <source>Select a video clip.</source>
+        <translation>Wähle einen Videoclip aus.</translation>
+    </message>
+    <message>
+        <source>The clip&apos;s track is locked.</source>
+        <translation>Die Spur des Clips ist gesperrt.</translation>
+    </message>
+    <message>
+        <source>The clip has no picture.</source>
+        <translation>Der Clip hat kein Bild.</translation>
+    </message>
+    <message>
+        <source>An AI model that finds people, animals and other things, so Smart Reframe knows what to follow. It runs on your computer; nothing is sent anywhere.</source>
+        <translation>Ein KI-Modell, das Menschen, Tiere und andere Dinge findet, damit Smart Reframe weiß, wem es folgen soll. Es läuft auf deinem Rechner; nichts wird verschickt.</translation>
+    </message>
+    <message>
+        <source>Small and quick enough for the processor.</source>
+        <translation>Klein und schnell genug für den Prozessor.</translation>
+    </message>
+    <message>
+        <source>The model could not be loaded: %1</source>
+        <translation>Das Modell konnte nicht geladen werden: %1</translation>
+    </message>
+    <message>
+        <source>This build of Kinoklip has no AI runtime (ONNX Runtime).</source>
+        <translation>Diese Kinoklip-Version enthält keine KI-Laufzeit (ONNX Runtime).</translation>
+    </message>
+    <message>
+        <source>A picture of the clip could not be read.</source>
+        <translation>Ein Bild des Clips konnte nicht gelesen werden.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::reframe::ReframeRunner</name>
+    <message>
+        <source>A picture of the clip could not be read.</source>
+        <translation>Ein Bild des Clips konnte nicht gelesen werden.</translation>
     </message>
 </context>
 </TS>

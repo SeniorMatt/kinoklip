@@ -234,6 +234,10 @@ public:
     /// Copies timeline @p uid (all clips; name + " copy") into the same bin. One undo step.
     /// Returns the new uid, or 0 if @p uid does not exist.
     quint64 duplicateTimeline(quint64 uid);
+    /// duplicateTimeline() with a name of its own and @p change run on the copy before it is
+    /// added (Smart Reframe's new timeline): still one undo step, labelled @p label.
+    quint64 duplicateTimeline(quint64 uid, const QString& name, const QString& label,
+        const std::function<void(TimelineData&)>& change);
     /// Renames timeline @p uid and its media pool item. One undo step. False if unknown.
     bool renameTimeline(quint64 uid, const QString& name);
     /// Deletes timeline @p uid and its media pool item (one undo step). Nested clips showing

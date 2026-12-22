@@ -1,4 +1,4 @@
-455 menu entries in 13 menus; 67 panels
+457 menu entries in 13 menus; 67 panels
 
 # Menu and panel reference
 
@@ -23,6 +23,7 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 | Project Manager… | Shift+1 | Opens the Project Manager, where projects are created, opened, renamed and deleted. |
 | New Project |  | Starts a new, empty project after asking about unsaved changes in the open one. |
 | New Timeline… | Ctrl+N | Creates a new timeline in the project, asking for its name and settings. |
+| New Reframed Timeline… |  | Makes a copy of the current timeline in another shape, such as vertical, with every video clip reframed. |
 | New Bin | Ctrl+Shift+N | Adds a new bin (folder) to the media pool. |
 | New Smart Bin… |  | Adds a smart bin: a bin that fills itself with the clips matching rules you set. |
 | Open Project… | Ctrl+O | Opens a project file from disk. |
@@ -289,6 +290,7 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 | Open in Timeline |  | Opens the timeline inside a compound or nested clip. |
 | Decompose in Place |  | Replaces a compound clip by the clips it contains, in the same place. |
 | Clip Attributes… |  | Opens the attributes of the selected clip (such as start timecode and audio levels). |
+| Smart Reframe… |  | Zooms the selected video clips to fill the frame and keys their position so the picture follows the subject. |
 | Open in Compositing Page |  | Opens the selected clip on the Compositing page. |
 | Reset Composition |  | Removes the Compositing page node graph from the selected clips. |
 | Normalize Audio Levels… |  | Opens a box to change the sound level of the selected clips to a target level. |
@@ -632,7 +634,7 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 
 # Streamlined menu layout
 
-Preferences > UI Settings > Menu layout offers the menus above (Resolve, the default) or this arrangement (Streamlined): 455 commands in 15 tables (menus, page menus and the last table), no menu longer than 12 entries, grouped by task, with plain names. The commands, their keys and descriptions are the same in both. The page menu (Cut, Nodes or Grade) is shown on its page only; the tables below list all three. Commands that are on no menu are in the last table.
+Preferences > UI Settings > Menu layout offers the menus above (Resolve, the default) or this arrangement (Streamlined): 457 commands in 15 tables (menus, page menus and the last table), no menu longer than 12 entries, grouped by task, with plain names. The commands, their keys and descriptions are the same in both. The page menu (Cut, Nodes or Grade) is shown on its page only; the tables below list all three. Commands that are on no menu are in the last table.
 
 ## Streamlined Kinoklip
 
@@ -819,6 +821,7 @@ Preferences > UI Settings > Menu layout offers the menus above (Resolve, the def
 | Tracks > Bounce Selected Tracks |  | Renders each audio track with a selected clip (or with its track selector on), with its effects and fader, into a new audio track of its own. |
 | Timelines > New Timeline… | Ctrl+N | Creates a new timeline in the project, asking for its name and settings. |
 | Timelines > Duplicate |  | Makes a copy of the current timeline in the project. |
+| Timelines > New Reframed Copy… |  | Makes a copy of the current timeline in another shape, such as vertical, with every video clip reframed. |
 | Timelines > Delete |  | Deletes the current timeline from the project. |
 | Timelines > Next Tab | Ctrl+Tab | Shows the next open timeline. |
 | Timelines > Previous Tab | Ctrl+Shift+Tab | Shows the previous open timeline. |
@@ -916,6 +919,7 @@ Preferences > UI Settings > Menu layout offers the menus above (Resolve, the def
 | Multicam > Angle > Angle 9 | 9 | Cuts or switches the multicam clip under the playhead to angle 9 (see Cut Mode and Switch Mode). |
 | Composition > Open in Compositing Page |  | Opens the selected clip on the Compositing page. |
 | Composition > Reset Composition |  | Removes the Compositing page node graph from the selected clips. |
+| Composition > Smart Reframe… |  | Zooms the selected video clips to fill the frame and keys their position so the picture follows the subject. |
 | Composition > Cache Clip Output (toggle) |  | Marks the selected clips to be rendered into the cache when the render cache is set to User. |
 | Match Frame | F | Loads the source of the clip under the playhead into the source viewer at the same frame. |
 | Find in Media Pool | Alt+F | Selects the media pool item that the selected clip comes from. |

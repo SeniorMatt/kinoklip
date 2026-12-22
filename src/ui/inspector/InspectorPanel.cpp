@@ -971,6 +971,15 @@ void InspectorPanel::addDescriptorGroup(
         else if (desc.id == QLatin1String(groups::Cropping))
             addMoveToEffects(group, movetoeffects::Section::Cropping);
     }
+    if (tab == VideoTab && desc.id == QLatin1String(groups::Transform) && m_ctx.actions
+        && (clip(clipId) && (clip(clipId)->kind == ClipKind::Media
+               || clip(clipId)->kind == ClipKind::Nested))) {
+        auto* reframe = new QPushButton(tr("Smart Reframe..."));
+        reframe->setObjectName(QStringLiteral("InspectorSmartReframe"));
+        QAction* action = m_ctx.actions->action(QStringLiteral("clip.smart_reframe"));
+        connect(reframe, &QPushButton::clicked, action, &QAction::trigger);
+        group->addWidgetRow(QString(), reframe);
+    }
     addGroupPresetButton(int(m_groups.size()) - 1);
     QToolButton* reset = group->addHeaderButton(InspectorGlyph::Reset, tr("Reset all"));
     connect(reset, &QToolButton::clicked, this, [this, group, clipId, name = desc.name] {

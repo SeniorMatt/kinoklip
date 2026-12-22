@@ -1353,6 +1353,7 @@ void TimelineWidget::contextMenuEvent(QContextMenuEvent* event)
         }
         menu.addSeparator();
         addAction("clip.normalize_audio");
+        addAction("clip.smart_reframe");
         menu.addSeparator();
         addAction("clip.link");
         addAction("clip.unlink");

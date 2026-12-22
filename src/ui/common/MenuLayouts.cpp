@@ -326,6 +326,7 @@ Menu timelineMenu()
         M("Timelines", {
             A("timeline.new", "New Timeline…"),
             A("timeline.duplicate", "Duplicate"),
+            A("timeline.reframe_copy", "New Reframed Copy…"),
             A("timeline.delete", "Delete"),
             S(),
             A("timeline.next_tab", "Next Tab"),
@@ -473,6 +474,7 @@ Menu clipMenu()
         M("Composition", {
             A("clip.open_in_compositing", "Open in Compositing Page"),
             A("clip.reset_composition", "Reset Composition"),
+            A("clip.smart_reframe", "Smart Reframe…"),
             S(),
             A("clip.render_cache_output", "Cache Clip Output"),
         }),

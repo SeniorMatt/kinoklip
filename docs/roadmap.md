@@ -56,7 +56,6 @@ Version 0.18.0: the bugs and requests from GitHub, a new website, and these four
 - [ ] Edit: every remaining Resolve behaviour and quirk, page by page, driven by [behavior-spec.md](behavior-spec.md) and the parity tests
 - [ ] Edit: Speed Warp: frame interpolation with a local RIFE model for retime (optional AI; Optical Flow exists)
 - [ ] Edit: Super Scale: Real-ESRGAN upscaling 2x to 4x (optional AI)
-- [ ] Edit: Smart Reframe: re-crop to another aspect ratio following the subject
 - [ ] Edit: IntelliScript-style timeline from a script text, on top of transcription
 - [ ] Edit: Motion Deblur
 
@@ -147,6 +146,7 @@ Version 0.18.0: the bugs and requests from GitHub, a new website, and these four
 
 ## Done
 
+- [x] Edit: Smart Reframe: another picture shape that follows the subject
 - [x] Edit: edit by text: transcribe clips and cut the video by deleting words
 - [x] Interface: command palette: search and run any command by name (Ctrl+Shift+P)
 - [x] Interface: Vim mode for Neovim users: a whole film with the keyboard alone, trimming in INSERT, Space menus and clip commands (owner, 0.18)

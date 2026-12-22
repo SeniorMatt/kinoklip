@@ -3832,6 +3832,14 @@ The program was probably closed by the system because the computer ran out of me
         <source>Writes down what is said in the selected clips, one after another, for the Transcript panel.</source>
         <translation>依次写下所选片段中说的话，供文字稿面板使用。</translation>
     </message>
+    <message>
+        <source>Makes a copy of the current timeline in another shape, such as vertical, with every video clip reframed.</source>
+        <translation>以另一种画面比例（例如竖屏）复制当前时间线，并对每个视频片段重新构图。</translation>
+    </message>
+    <message>
+        <source>Zooms the selected video clips to fill the frame and keys their position so the picture follows the subject.</source>
+        <translation>放大所选视频片段以填满画面，并为位置添加关键帧，使画面跟随主体。</translation>
+    </message>
 </context>
 <context>
     <name>kk::ActionRegistry</name>
@@ -4153,6 +4161,26 @@ The program was probably closed by the system because the computer ran out of me
         <source>Both files are downloaded together.</source>
         <translation>两个文件会一起下载。</translation>
     </message>
+    <message>
+        <source>AI tool: Smart Reframe</source>
+        <translation>AI 工具：智能重构图</translation>
+    </message>
+    <message>
+        <source>Delete the downloaded Smart Reframe model to free its disk space.</source>
+        <translation>删除已下载的智能重构图模型以释放磁盘空间。</translation>
+    </message>
+    <message>
+        <source>Download Smart Reframe Model...</source>
+        <translation>下载智能重构图模型...</translation>
+    </message>
+    <message>
+        <source>Download the model that finds people and animals for Smart Reframe.</source>
+        <translation>下载为智能重构图识别人物和动物的模型。</translation>
+    </message>
+    <message>
+        <source>Remove Smart Reframe Model</source>
+        <translation>删除智能重构图模型</translation>
+    </message>
 </context>
 <context>
     <name>kk::AiModelsPage</name>
@@ -4263,6 +4291,26 @@ The program was probably closed by the system because the computer ran out of me
     <message>
         <source>Writes down what is said in the timeline&apos;s audio with a speech model that runs on this computer. Each model is downloaded only when you ask.</source>
         <translation>使用在本机运行的语音模型记录时间线音频中所说的内容。每个模型仅在您要求时才会下载。</translation>
+    </message>
+    <message>
+        <source>Download Smart Reframe Model...</source>
+        <translation>下载智能重构图模型...</translation>
+    </message>
+    <message>
+        <source>Download the model that finds people and animals for Smart Reframe.</source>
+        <translation>下载为智能重构图识别人物和动物的模型。</translation>
+    </message>
+    <message>
+        <source>Remove Smart Reframe Model</source>
+        <translation>删除智能重构图模型</translation>
+    </message>
+    <message>
+        <source>Delete the downloaded Smart Reframe model to free its disk space.</source>
+        <translation>删除已下载的智能重构图模型以释放磁盘空间。</translation>
+    </message>
+    <message>
+        <source>AI tool: Smart Reframe</source>
+        <translation>AI 工具：智能重构图</translation>
     </message>
 </context>
 <context>
@@ -22518,6 +22566,10 @@ Drag one from the Effects library onto the clip, or add one here.</source>
         <source>Applied preset “%1”.</source>
         <translation>已应用预设“%1”。</translation>
     </message>
+    <message>
+        <source>Smart Reframe...</source>
+        <translation>智能重构图...</translation>
+    </message>
 </context>
 <context>
     <name>kk::InterfaceBar</name>
@@ -26785,6 +26837,14 @@ Import files with %1 or drop them here.</source>
     <message>
         <source>Index and Transcript</source>
         <translation>索引和文字稿</translation>
+    </message>
+    <message>
+        <source>New Reframed Copy…</source>
+        <translation>新建重构图副本…</translation>
+    </message>
+    <message>
+        <source>Smart Reframe…</source>
+        <translation>智能重构图…</translation>
     </message>
 </context>
 <context>
@@ -37427,6 +37487,14 @@ Restart Kinoklip to apply them.</source>
         <source>Transcribe</source>
         <translation>转写</translation>
     </message>
+    <message>
+        <source>New Re&amp;framed Timeline…</source>
+        <translation>新建重构图时间线(&amp;F)…</translation>
+    </message>
+    <message>
+        <source>Smart Re&amp;frame…</source>
+        <translation>智能重构图(&amp;F)…</translation>
+    </message>
 </context>
 <context>
     <name>kk::StoragePage</name>
@@ -43390,6 +43458,167 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>Transcribe</source>
         <translation>转写</translation>
+    </message>
+</context>
+<context>
+    <name>kk::SmartReframeDialog</name>
+    <message>
+        <source>New Reframed Timeline</source>
+        <translation>新建重构图时间线</translation>
+    </message>
+    <message>
+        <source>Smart Reframe</source>
+        <translation>智能重构图</translation>
+    </message>
+    <message>
+        <source>9:16 (vertical)</source>
+        <translation>9:16（竖屏）</translation>
+    </message>
+    <message>
+        <source>1:1 (square)</source>
+        <translation>1:1（方形）</translation>
+    </message>
+    <message>
+        <source>4:5 (portrait)</source>
+        <translation>4:5（纵向）</translation>
+    </message>
+    <message>
+        <source>Custom size</source>
+        <translation>自定义尺寸</translation>
+    </message>
+    <message>
+        <source>Shape</source>
+        <translation>画面比例</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>尺寸</translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <translation>自动</translation>
+    </message>
+    <message>
+        <source>Reference Point</source>
+        <translation>参考点</translation>
+    </message>
+    <message>
+        <source>Object of Interest</source>
+        <translation>关注对象</translation>
+    </message>
+    <message>
+        <source>Drag a box around the subject on the viewer.</source>
+        <translation>在检视器上拖出一个框住主体的方框。</translation>
+    </message>
+    <message>
+        <source>Higher values move the picture less and more slowly.</source>
+        <translation>数值越高，画面移动越少、越慢。</translation>
+    </message>
+    <message>
+        <source>Calm camera</source>
+        <translation>镜头平稳度</translation>
+    </message>
+    <message>
+        <source>Find people and animals with AI (optional download)</source>
+        <translation>用 AI 识别人物和动物（可选下载）</translation>
+    </message>
+    <message>
+        <source>Without AI, Auto looks for movement, strong colours, skin tones and the middle of the picture. It is simple and can pick the wrong thing: check the result.</source>
+        <translation>不使用 AI 时，“自动”依据运动、鲜明色彩、肤色和画面中心来判断。方法很简单，可能选错对象：请检查结果。</translation>
+    </message>
+    <message>
+        <source>Create</source>
+        <translation>创建</translation>
+    </message>
+    <message>
+        <source>Reframe</source>
+        <translation>重构图</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <source>Position and zoom keyframes of the selected clips will be replaced. Continue?</source>
+        <translation>所选片段的位置和缩放关键帧将被替换。是否继续？</translation>
+    </message>
+    <message>
+        <source>Subject chosen.</source>
+        <translation>已选定主体。</translation>
+    </message>
+    <message>
+        <source>Select one or more video clips in the timeline.</source>
+        <translation>请在时间线上选择一个或多个视频片段。</translation>
+    </message>
+    <message>
+        <source>Put the playhead on a selected clip and drag a box around the subject on the viewer.</source>
+        <translation>请将播放头放在所选片段上，并在检视器上框出主体。</translation>
+    </message>
+    <message>
+        <source>Looking at the clips...</source>
+        <translation>正在分析片段...</translation>
+    </message>
+    <message>
+        <source>The analysis could not start.</source>
+        <translation>无法开始分析。</translation>
+    </message>
+    <message>
+        <source>Cancelled. Nothing was changed.</source>
+        <translation>已取消，未作任何更改。</translation>
+    </message>
+    <message>
+        <source>The timeline was changed. Nothing was done.</source>
+        <translation>时间线已更改，未执行任何操作。</translation>
+    </message>
+    <message>
+        <source>%1 %2x%3</source>
+        <translation>%1 %2x%3</translation>
+    </message>
+    <message>
+        <source>The clips were changed. Nothing was done.</source>
+        <translation>片段已更改，未执行任何操作。</translation>
+    </message>
+</context>
+<context>
+    <name>kk::reframe</name>
+    <message>
+        <source>Select a video clip.</source>
+        <translation>请选择一个视频片段。</translation>
+    </message>
+    <message>
+        <source>The clip&apos;s track is locked.</source>
+        <translation>该片段所在轨道已锁定。</translation>
+    </message>
+    <message>
+        <source>The clip has no picture.</source>
+        <translation>该片段没有画面。</translation>
+    </message>
+    <message>
+        <source>An AI model that finds people, animals and other things, so Smart Reframe knows what to follow. It runs on your computer; nothing is sent anywhere.</source>
+        <translation>用于识别人物、动物和其他物体的 AI 模型，让智能重构图知道该跟随什么。它在你的电脑上运行，不会发送任何数据。</translation>
+    </message>
+    <message>
+        <source>Small and quick enough for the processor.</source>
+        <translation>模型小，在处理器上运行足够快。</translation>
+    </message>
+    <message>
+        <source>The model could not be loaded: %1</source>
+        <translation>无法加载模型：%1</translation>
+    </message>
+    <message>
+        <source>This build of Kinoklip has no AI runtime (ONNX Runtime).</source>
+        <translation>此版本的 Kinoklip 不包含 AI 运行库（ONNX Runtime）。</translation>
+    </message>
+    <message>
+        <source>A picture of the clip could not be read.</source>
+        <translation>无法读取片段中的某一帧。</translation>
+    </message>
+</context>
+<context>
+    <name>kk::reframe::ReframeRunner</name>
+    <message>
+        <source>A picture of the clip could not be read.</source>
+        <translation>无法读取片段中的某一帧。</translation>
     </message>
 </context>
 </TS>

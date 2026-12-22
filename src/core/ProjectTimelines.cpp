@@ -601,12 +601,24 @@ quint64 Project::duplicateTimeline(quint64 uid)
     const auto source = timelineData(uid);
     if (!source)
         return 0;
+    return duplicateTimeline(
+        uid, tr("%1 copy").arg(source->name), tr("Duplicate Timeline"), {});
+}
+
+quint64 Project::duplicateTimeline(quint64 uid, const QString& name, const QString& label,
+    const std::function<void(TimelineData&)>& change)
+{
+    const auto source = timelineData(uid);
+    if (!source)
+        return 0;
     TimelineData t = *source;
     t.uid = m_nextTimelineUid++;
-    t.name = tr("%1 copy").arg(source->name);
+    t.name = name;
+    if (change)
+        change(t);
     const MediaItem* item = m_mediaPool->item(timelineItemId(uid));
     const quint64 newUid = t.uid;
-    beginEdit(tr("Duplicate Timeline"));
+    beginEdit(label);
     addTimeline(std::move(t), item ? item->binId : QString());
     endEdit();
     return newUid;

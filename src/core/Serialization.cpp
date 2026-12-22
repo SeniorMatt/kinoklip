@@ -1046,6 +1046,12 @@ QJsonObject mediaInfoToJson(const media::MediaInfo& info)
         {QLatin1String("audioCodec"), info.audioCodec},
         {QLatin1String("container"), info.container},
     };
+    // The shape on screen, when it is not the stored one (non-square pixels, turned phone video).
+    if (info.displayWidth > 0 && info.displayHeight > 0
+        && (info.displayWidth != info.width || info.displayHeight != info.height)) {
+        o.insert(QLatin1String("displayWidth"), info.displayWidth);
+        o.insert(QLatin1String("displayHeight"), info.displayHeight);
+    }
     if (!info.startTimecode.isEmpty())
         o[QLatin1String("timecode")] = info.startTimecode;
     if (info.audioStreams.size() > 1) { // one stream is what projects without the list mean
@@ -1076,6 +1082,8 @@ media::MediaInfo mediaInfoFromJson(const QJsonObject& o)
     info.width = o.value(QLatin1String("width")).toInt();
     info.height = o.value(QLatin1String("height")).toInt();
     info.rotation = o.value(QLatin1String("rotation")).toInt();
+    info.displayWidth = o.value(QLatin1String("displayWidth")).toInt();
+    info.displayHeight = o.value(QLatin1String("displayHeight")).toInt();
     const QJsonObject fr = o.value(QLatin1String("frameRate")).toObject();
     info.frameRate = Rational {
         fr.value(QLatin1String("num")).toInt(0), fr.value(QLatin1String("den")).toInt(1)};

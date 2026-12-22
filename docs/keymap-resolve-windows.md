@@ -10,7 +10,7 @@ Resolve's documentation).
 - **likely**: believed correct, not verified against a running Resolve;
 - **unsure**: best guess; please correct in the keymap file (and here) if it differs.
 
-Counts: 446 commands; sure 107, likely 136, unsure 203.
+Counts: 448 commands; sure 107, likely 138, unsure 203.
 
 Mouse (EditBehaviour, Preferences > Editing): wheel scrolls the tracks vertically, Ctrl+wheel
 scrolls the timeline horizontally, Alt+wheel zooms the timeline (around the playhead by default;
@@ -143,6 +143,7 @@ that every command has an entry and that no key is used twice.
 | Lock All Tracks | `timeline.lock_all_tracks` | (none) | likely | track header context menu command without a default key |
 | Unlock All Tracks | `timeline.unlock_all_tracks` | (none) | likely | track header context menu command without a default key |
 | Duplicate Timeline | `timeline.duplicate` | (none) | likely | media pool / Timeline menu command without a default key |
+| New Reframed Timeline… | `timeline.reframe_copy` | (none) | likely | Timeline context menu > New Timeline with another aspect ratio (Smart Reframe); no default key known |
 | Delete Timeline | `timeline.delete` | (none) | likely | media pool command without a default key (Delete in the media pool deletes the selected timeline item) |
 | Timeline Settings | `timeline.settings` | (none) | unsure | no known default key |
 | Next Timeline Tab | `timeline.next_tab` | `Ctrl+Tab` | unsure | Kinoklip addition (browser-style); no known Resolve default |
@@ -372,6 +373,7 @@ that every command has an entry and that no key is used twice.
 | Delete Render Cache (all) | `playback.delete_render_cache` | (none) | unsure | Resolve offers All / Unused / Selected Clips; Kinoklip deletes all |
 | Render Cache Clip Output | `clip.render_cache_output` | (none) | likely | clip context menu command without a default key |
 | Clip Attributes (pixel aspect, data levels, field order, rotation, audio channels, start timecode) | `clip.attributes` | (none) | likely | media pool / timeline clip context menu command; no default key known |
+| Smart Reframe… | `clip.smart_reframe` | (none) | likely | Clip > Smart Reframe in Resolve; no default key known |
 
 ## Media pool
 
@@ -539,10 +541,10 @@ that every command has an entry and that no key is used twice.
 | Guide (search the user guide's articles) | `help.guide` | (none) | unsure | Kinoklip's in-app help; no default key |
 | Getting Started (the guide's first article) | `help.getting_started` | (none) | unsure | Kinoklip's in-app help; no default key |
 | Welcome (opens the first-start window that sets the choices Kinoklip offers beyond Resolve) | `help.welcome` | (none) | unsure | Kinoklip's own; Resolve has no such command; no default key |
+| Check for Updates (opt-in; nothing is sent before you open it) | `help.checkupdates` | (none) | unsure | Kinoklip's own; Resolve has no such command; no default key |
 | Report a Bug or Inconsistency (opens GitHub's report form, system info only if you choose) | `help.report_bug` | (none) | unsure | Kinoklip's own; Resolve has no such command; no default key |
 | Export Log File (saves the session's messages, decoders and playback statistics as a text file for a bug report) | `help.export_log` | (none) | unsure | Kinoklip's own; Resolve has no such command; no default key |
 | Join the Community on Discord (opens the invite in the browser) | `help.community` | (none) | unsure | Kinoklip's own; Resolve has no such command; no default key |
-| Check for Updates (opt-in; nothing is sent before you open it) | `help.checkupdates` | (none) | unsure | Kinoklip's own; Resolve has no such command; no default key |
 | Command Palette (search every command and run it) | `help.command_palette` | `Ctrl+Shift+P` | unsure | Kinoklip's own; Resolve has no such command |
 | Support Kinoklip on Ko-fi (opens the Ko-fi page in the browser) | `help.support` | (none) | unsure | Kinoklip's own; Resolve has no such command; no default key |
 | About | `help.about` | (none) | sure |  |
