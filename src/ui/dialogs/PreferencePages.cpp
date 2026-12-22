@@ -481,7 +481,8 @@ public:
         auto* watcher = new QFutureWatcher<QList<media::HwDeviceInfo>>(this);
         connect(watcher, &QFutureWatcher<QList<media::HwDeviceInfo>>::finished, this,
             [this, watcher] { fill(watcher->result()); });
-        watcher->setFuture(QtConcurrent::run([] { return media::hwCapabilities(); }));
+        if (!SettingsPage::indexing(parent))
+            watcher->setFuture(QtConcurrent::run([] { return media::hwCapabilities(); }));
         fitHeight();
     }
 
@@ -543,7 +544,8 @@ public:
                     "(for example headphones connected while playing). A chosen device is "
                     "used as soon as it is saved; while it is not connected, the system's "
                     "device plays instead."));
-        fillDevices(prefs::audioOutputDevice());
+        if (!SettingsPage::indexing(parent))
+            fillDevices(prefs::audioOutputDevice());
 
         // Voice-over (spec 75).
         m_input = new QComboBox;
@@ -584,6 +586,8 @@ public:
                     "speakers, so use headphones for the timeline's sound. Kinoklip adds the "
                     "size of the input's buffer to the extra latency to line the take up with "
                     "the picture; raise the extra latency if your voice comes in late."));
+        if (SettingsPage::indexing(parent))
+            return;
         fillInputs(prefs::audioInputDevice());
         // Devices connected or removed (and a new system default) while the dialog is open.
         connect(AudioDeviceMonitor::instance(), &AudioDeviceMonitor::outputsChanged, this,
@@ -1005,6 +1009,13 @@ public:
         m_nudge->setToolTip(tr("How many frames the fast nudge commands move a clip or a "
                                "trim at a time."));
         form->addRow(tr("Fast nudge"), m_nudge);
+        m_holdTool = new QCheckBox(tr("Holding a tool key switches back on release"));
+        m_holdTool->setObjectName(QStringLiteral("HoldToolKey"));
+        m_holdTool->setChecked(EditBehaviour::holdToolKey());
+        m_holdTool->setToolTip(tr("On: a short press of a tool's key selects the tool; holding "
+                                  "the key uses it only until you let go. Off: every press "
+                                  "selects the tool."));
+        form->addRow(tr("Tools"), m_holdTool);
 
         m_zoom = new QComboBox;
         m_zoom->setObjectName(QStringLiteral("ZoomAnchor"));
@@ -1141,6 +1152,7 @@ public:
         s.setValue(QStringLiteral("edit/transitionFreezeFrames"), m_transitionFreeze->isChecked());
         s.setValue(QStringLiteral("edit/transitionTrimAsk"), m_transitionTrimAsk->isChecked());
         s.setValue(QStringLiteral("edit/overlapTransitions"), m_overlapTransitions->isChecked());
+        s.setValue(QStringLiteral("edit/holdToolKey"), m_holdTool->isChecked());
         EditBehaviour::setZoomAnchor(m_zoom->currentData().toString() == QLatin1String("mouse")
                 ? ZoomAnchor::Cursor
                 : ZoomAnchor::Playhead);
@@ -1155,6 +1167,7 @@ private:
     QComboBox* m_newKeyInterp = nullptr;
     QComboBox* m_wheel = nullptr;
     QComboBox* m_zoom = nullptr;
+    QCheckBox* m_holdTool = nullptr;
     QCheckBox* m_threePoint = nullptr;
     QCheckBox* m_twoUpLook = nullptr;
     QCheckBox* m_rippleGap = nullptr;

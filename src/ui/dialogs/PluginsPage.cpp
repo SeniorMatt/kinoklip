@@ -222,9 +222,12 @@ PluginsPage::PluginsPage(QWidget* parent)
     // The registries load after the first paint (main.cpp); a page opened before they did, or
     // after a start that skipped that step, must not show "No plugins installed" (#36). Each
     // call does nothing when the registry is loaded already.
-    plugins::PluginRegistry::instance().load();
-    plugins::OfxRegistry::instance().loadAsync();
-    plugins::AudioPluginRegistry::instance().loadAsync();
+    const bool indexing = SettingsPage::indexing(parent);
+    if (!indexing) {
+        plugins::PluginRegistry::instance().load();
+        plugins::OfxRegistry::instance().loadAsync();
+        plugins::AudioPluginRegistry::instance().loadAsync();
+    }
     auto* layout = new QVBoxLayout(this);
     auto* intro = new QLabel(
         tr("Plugins add effects, transitions, presets and scripts. They show up in the Effects "

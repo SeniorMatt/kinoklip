@@ -47,6 +47,9 @@ public:
     /// previous widget when it closes.
     void open(const QString& title, const QVector<VimPickItem>& items, Chosen chosen);
     void closePicker();
+    /// New items for the open picker (more arrived): the filter stays, and so does the current
+    /// row's item unless it is the first one.
+    void replaceItems(const QVector<VimPickItem>& items);
     [[nodiscard]] bool isOpen() const { return isVisible(); }
 
     [[nodiscard]] QString title() const;

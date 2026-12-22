@@ -4609,6 +4609,21 @@ Fusion's Camera Tracker, from its public documentation; the solver is our own (d
 | 331.4 | Steps, keys, edits at rest, playback, export and still grabs from the render queue are always exact, and playing right after a drag starts from the exact picture. Clips with OpenFX plugins are always exact. | Done (test_scrubnear withoutADragEveryPictureIsExact, playAfterADragIsExact) |
 | 331.5 | On the way to a scrubbed frame, small copies of the passed frames are kept (one per half second, at most 80 per clip, about 60 MB). Dragging over that stretch again shows a picture at most about half a second away at once, also in files with few keyframes. | Done (test_scrubnear passedFramesStayNear) |
 
+## 334. Hold a key for a tool
+
+| # | Behaviour | Status |
+| --- | --- | --- |
+| 334.1 | A short press of a timeline tool's key (Selection, Trim, Blade) selects the tool, as before. Held longer than a quarter of a second, or with the mouse pressed meanwhile, the tool is temporary: releasing the key brings the previous tool back. The tool bar and the pointer show the tool in use. | Done (test_quicktools tapKeepsTheToolHoldGivesItBack) |
+| 334.2 | A key released during a drag finishes the drag with the held tool first. A window that loses the keyboard, or a dialog that opens, gives the previous tool back. Auto-repeat does nothing. | Done (test_quicktools theMouseMakesItAHoldAndTheDragEndsFirst, losingTheKeyboardGivesTheToolBack, autoRepeatDoesNothing) |
+| 334.3 | Works with changed shortcuts and every keymap preset (single keys, with or without modifiers); typing in a text field and Vim's NORMAL and VISUAL modes are not affected. Preferences > Editing > Holding a tool key switches back on release (on by default). | Done (test_quicktools customKeysTextFieldsAndTheSwitch) |
+
+## 335. Settings in the command palette
+
+| # | Behaviour | Status |
+| --- | --- | --- |
+| 335.1 | The command palette also lists every switch, choice and number of Preferences, found by its name or its page's name. The list is read from the Preferences pages themselves, the first time the palette opens. Commands come before settings that match as well; the last ones chosen come first. | Done (test_quicktools thePaletteFindsSettings) |
+| 335.2 | Choosing a setting opens Preferences on its page, scrolls to the control, gives it the focus and marks it for a moment. Nothing changes until Save. | Done (test_quicktools thePaletteFindsSettings) |
+
 ## 336. Idle: Kinoklip lets the computer sleep
 
 | # | Behaviour | Status |
@@ -4623,4 +4638,3 @@ Fusion's Camera Tracker, from its public documentation; the solver is our own (d
 | 337.1 | Preferences > Playback Settings > Show every frame (off by default; Resolve: Show All Video Frames). Playback at normal speed skips no picture. When the computer cannot keep up, playback becomes slower than real time and the playhead stays with the picture. | Done (test_everyframe slowComputerShowsEveryFrame) |
 | 337.2 | The sound stays on as long as the pictures are at most 110 ms late. Otherwise it stops and comes back after a second without a late picture; if it soon breaks off again, it waits longer each time (up to 16 s). | Done (test_everyframe soundComesBack) |
 | 337.3 | Reverse, slow and fast play are not affected. | Decision |
-

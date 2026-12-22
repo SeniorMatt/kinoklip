@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // MainWindow implementation: window chrome, page switching, panel toggles, persistence.
 #include "app/MainWindow.h"
+#include "app/HoldTool.h"
+#include "ui/common/VimInput.h"
+#include "ui/common/VimOptions.h"
+#include "ui/timeline/TimelineController.h"
 #include "ui/common/Icons.h"
 #include "app/LayoutPresetFile.h"
 #include "platform/FileDialogs.h"
@@ -360,6 +364,20 @@ MainWindow::MainWindow(AppContext& ctx, const MainWindowOptions& options, QWidge
         m_vim = new VimController(m_ctx, m_editPage->timeline(), this, m_pageBar, target, this);
     };
     m_makeVim();
+    // A tool key that is held switches the tool only until it is released (spec 334).
+    new HoldTool(
+        this, *ctx.actions,
+        [this]() -> TimelineController* {
+            return m_editPage ? m_editPage->timeline()->controller() : nullptr;
+        },
+        [this] {
+            // In Vim's modes plain keys are Vim commands: only INSERT and Pass use tool keys.
+            if (!vimopts::enabled() || !m_vim)
+                return false;
+            const VimMachine::Mode mode = m_vim->input()->machine().mode();
+            return mode != VimMachine::Mode::Insert && mode != VimMachine::Mode::Pass;
+        },
+        this);
     connectPageBarActions();
     applyPageBarMode();
     startuptrace::mark("MainWindow: VimController done");

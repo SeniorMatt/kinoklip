@@ -25,6 +25,14 @@ public:
 
     /// Stores the values shown on the page and applies them to the running application.
     virtual void apply() = 0;
+
+    /// True when a page is built under @p parent only to read the names of its settings (the
+    /// command palette, spec 335): it then skips looking for devices, plugins and the like.
+    [[nodiscard]] static bool indexing(const QWidget* parent)
+    {
+        return parent && parent->property(kIndexing).toBool();
+    }
+    static constexpr const char* kIndexing = "kkSettingsIndex";
 };
 
 /// Description of a registered page: identity, title, icon and a factory.
@@ -42,6 +50,9 @@ struct SettingsPageInfo
     /// in one section (titled by the page whose id equals the section, else the first page).
     /// Empty = a section of its own (= id).
     QString section;
+    /// False: the page holds no preferences of its own (an editor), the command palette does
+    /// not list its controls.
+    bool searchable = true;
 };
 
 /// All settings pages of the application, contributed by the modules that own the settings

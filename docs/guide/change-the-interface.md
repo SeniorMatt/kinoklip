@@ -2,6 +2,11 @@
 
 Everything here is also in **Kinoklip > Preferences > UI Settings**, and a change shows at once.
 
+## Find a setting
+
+Open the command palette (**Help > Command Palette**) and type the name of a setting, or of its page
+("editing still"). Choosing it opens Preferences with the control marked.
+
 ## Move panels and get the layout back
 
 Drag the line between two panels to resize them. **Workspace > Reset UI Layout** puts every panel

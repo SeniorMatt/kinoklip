@@ -4,8 +4,10 @@
 #pragma once
 
 #include "core/Preferences.h"
+#include "ui/common/SettingsPages.h"
 
 #include <QDialog>
+#include <QPointer>
 #include <QStringList>
 #include <QVector>
 
@@ -17,8 +19,6 @@ namespace kk {
 
 class ActionRegistry;
 class PlaybackEngine;
-class SettingsPage;
-class SettingsPageRegistry;
 
 namespace prefs {
 /// UI scale factor applied at start-up ("auto" or a factor such as "1.25"). Stored here until
@@ -26,6 +26,19 @@ namespace prefs {
 /// (QT_SCALE_FACTOR) — see src/ui/dialogs/readme.md.
 inline constexpr char kUiScale[] = "ui/scaleFactor";
 } // namespace prefs
+
+/// One section of the window: its pages in display order.
+struct PreferencesSection
+{
+    QString id;
+    QString group;
+    QString title;
+    QVector<SettingsPageInfo> pages;
+};
+
+/// Groups the registered pages into the sections the window shows (registry order = page order).
+[[nodiscard]] QVector<PreferencesSection> preferencesSections(
+    const QVector<SettingsPageInfo>& pages);
 
 /// The Resolve-style preferences window. Two groups at the top ("System": this machine,
 /// "User": personal settings), each with a list of sections on the left; a section shows the
@@ -57,19 +70,29 @@ public:
     static void restartNeededFor(const QString& setting);
     /// Shows the section @p sectionId (switching the System / User tab); false if unknown.
     bool showSection(const QString& sectionId);
+    /// Shows the setting @p key ("pageId/controlId", SettingsIndex): its section, scrolled to
+    /// the control, which gets the focus and is marked for a moment (spec 335). False if there
+    /// is no such setting.
+    bool showSetting(const QString& key);
 
 signals:
     /// The preferences were stored (listeners re-read them, e.g. the autosave timer).
     void preferencesChanged();
 
+protected:
+    void showEvent(QShowEvent* event) override;
+
 private:
     void showGroup(int group);
+    void revealSetting();
 
     QVector<SettingsPage*> m_pages;
     QTabBar* m_groups = nullptr;
     QListWidget* m_sections = nullptr;
     QStackedWidget* m_stack = nullptr;
     QStringList m_groupIds; ///< "system", "user" (tab order)
+    QPointer<QWidget> m_target; ///< the control showSetting() asked for, until revealed
+    QPointer<QWidget> m_targetLabel;
 };
 
 /// The fixed interface scale factors offered next to "Automatic" ("1", "1.25", ... "2"), as

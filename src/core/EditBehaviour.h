@@ -123,6 +123,9 @@ struct EditBehaviour
     /// Sync Lock of tracks added from now on (QSettings "edit/syncLockNewTracks", default on;
     /// spec 97.6). Existing tracks and loaded projects keep their own state.
     [[nodiscard]] static bool syncLockNewTracks();
+    /// A tool key held down switches the tool only until it is released (QSettings
+    /// "edit/holdToolKey", default on; spec 334).
+    [[nodiscard]] static bool holdToolKey();
 
     /// Removes retired keys (called once at start-up): "edit/trimToPlayheadRipples" (until
     /// alpha.2 Shift+[ / Shift+] rippled by default; now Shift+[ / ] leave a gap and

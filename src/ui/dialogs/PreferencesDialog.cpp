@@ -9,6 +9,7 @@
 #include "ui/common/SettingsPages.h"
 #include "ui/common/TextFit.h"
 #include "ui/common/UiFonts.h"
+#include "ui/dialogs/SettingsIndex.h"
 
 #include <QComboBox>
 #include <QDialogButtonBox>
@@ -18,10 +19,12 @@
 #include <QLabel>
 #include <QListWidget>
 #include <QMessageBox>
+#include <QPainter>
 #include <QPushButton>
 #include <QScrollArea>
 #include <QStackedWidget>
 #include <QTabBar>
+#include <QTimer>
 #include <QVBoxLayout>
 
 #include <algorithm>
@@ -33,6 +36,9 @@ namespace {
 
 const QSize kDialogSize(860, 600); ///< Resolve's preferences window proportions
 constexpr int kSectionListWidth = 200; ///< minimum; wider when a section name needs it
+constexpr int kMarkMargin = 4;
+constexpr int kMarkMs = 1500; ///< how long a setting asked for stays marked
+constexpr const char* kPageId = "kkPageId";
 constexpr int kTitlePointDelta = 2; ///< section title: base font + 2 pt
 constexpr int kSectionRole = Qt::UserRole; ///< section id on list items
 constexpr int kGroupRole = Qt::UserRole + 1; ///< group id on list items
@@ -41,37 +47,6 @@ QString groupTitle(const QString& group)
 {
     return group == QLatin1String("system") ? PreferencesDialog::tr("System")
                                             : PreferencesDialog::tr("User");
-}
-
-/// One section to show: its pages in display order.
-struct Section
-{
-    QString id;
-    QString group;
-    QString title;
-    QVector<SettingsPageInfo> pages;
-};
-
-/// Groups the registered pages into sections (registry order = page order).
-QVector<Section> buildSections(const QVector<SettingsPageInfo>& pages)
-{
-    QVector<Section> sections;
-    for (const SettingsPageInfo& info : pages) {
-        const QString id = info.section.isEmpty() ? info.id : info.section;
-        auto it = std::find_if(
-            sections.begin(), sections.end(), [&id](const Section& s) { return s.id == id; });
-        if (it == sections.end()) {
-            sections.append(Section {id, info.group, info.title, {}});
-            it = sections.end() - 1;
-        }
-        it->pages.append(info);
-        if (info.id == id) {
-            // The page that owns the section id names it and decides its group.
-            it->title = info.title;
-            it->group = info.group;
-        }
-    }
-    return sections;
 }
 
 /// Gives every form label of @p page the same minimum width, so fields of all pages in a
@@ -105,7 +80,52 @@ QLabel* heading(const QString& text, int pointDelta)
     return label;
 }
 
+/// The frame that points at a setting for a moment.
+class SettingMark final : public QWidget
+{
+public:
+    explicit SettingMark(QWidget* parent)
+        : QWidget(parent)
+    {
+        setObjectName(QStringLiteral("SettingMark"));
+        setAttribute(Qt::WA_TransparentForMouseEvents);
+    }
+
+protected:
+    void paintEvent(QPaintEvent*) override
+    {
+        QPainter painter(this);
+        painter.setRenderHint(QPainter::Antialiasing);
+        QColor fill = palette().color(QPalette::Highlight);
+        painter.setPen(QPen(fill, 2));
+        fill.setAlpha(45);
+        painter.setBrush(fill);
+        painter.drawRoundedRect(QRectF(rect()).adjusted(1, 1, -1, -1), 4, 4);
+    }
+};
+
 } // namespace
+
+QVector<PreferencesSection> preferencesSections(const QVector<SettingsPageInfo>& pages)
+{
+    QVector<PreferencesSection> sections;
+    for (const SettingsPageInfo& info : pages) {
+        const QString id = info.section.isEmpty() ? info.id : info.section;
+        auto it = std::find_if(
+            sections.begin(), sections.end(), [&id](const PreferencesSection& s) { return s.id == id; });
+        if (it == sections.end()) {
+            sections.append(PreferencesSection {id, info.group, info.title, {}});
+            it = sections.end() - 1;
+        }
+        it->pages.append(info);
+        if (info.id == id) {
+            // The page that owns the section id names it and decides its group.
+            it->title = info.title;
+            it->group = info.group;
+        }
+    }
+    return sections;
+}
 
 PreferencesDialog::PreferencesDialog(const SettingsPageRegistry* registry, QWidget* parent)
     : QDialog(parent)
@@ -118,7 +138,7 @@ PreferencesDialog::PreferencesDialog(const SettingsPageRegistry* registry, QWidg
         registerStandardSettingsPages(standard);
         registry = &standard;
     }
-    const QVector<Section> sections = buildSections(registry->pages());
+    const QVector<PreferencesSection> sections = preferencesSections(registry->pages());
 
     // ---- System / User tabs (centred, like Resolve's) ----
     m_groups = new QTabBar;
@@ -128,7 +148,7 @@ PreferencesDialog::PreferencesDialog(const SettingsPageRegistry* registry, QWidg
     m_groups->setExpanding(false);
     for (const QString& group : {QStringLiteral("system"), QStringLiteral("user")}) {
         const bool used = std::any_of(sections.cbegin(), sections.cend(),
-            [&group](const Section& s) { return s.group == group; });
+            [&group](const PreferencesSection& s) { return s.group == group; });
         if (used) {
             m_groupIds.append(group);
             m_groups->addTab(groupTitle(group));
@@ -148,7 +168,7 @@ PreferencesDialog::PreferencesDialog(const SettingsPageRegistry* registry, QWidg
     // a larger font): never cut off, never a horizontal scroll bar (owner report, spec 23.20).
     textfit::fitListWidthToItems(m_sections, kSectionListWidth);
     m_stack = new QStackedWidget;
-    for (const Section& section : sections) {
+    for (const PreferencesSection& section : sections) {
         auto* content = new QWidget;
         content->setObjectName(QStringLiteral("PreferencesSection_") + section.id);
         auto* layout = new QVBoxLayout(content);
@@ -161,6 +181,7 @@ PreferencesDialog::PreferencesDialog(const SettingsPageRegistry* registry, QWidg
             // their titles sat oddly in Breeze, owner feedback on alpha.1).
             SettingsPage* page = info.create(content);
             page->setObjectName(QStringLiteral("SettingsPage_") + info.id);
+            page->setProperty(kPageId, info.id); // some pages name themselves differently
             alignForms(page);
             formtips::mirrorToLabels(page);
             layout->addWidget(page);
@@ -239,6 +260,57 @@ bool PreferencesDialog::showSection(const QString& sectionId)
         return true;
     }
     return false;
+}
+
+bool PreferencesDialog::showSetting(const QString& key)
+{
+    const QString pageId = key.section(QLatin1Char('/'), 0, 0);
+    const QString controlId = key.section(QLatin1Char('/'), 1);
+    for (SettingsPage* page : std::as_const(m_pages)) {
+        if (page->property(kPageId).toString() != pageId)
+            continue;
+        for (const SettingControl& control : settingControls(page)) {
+            if (control.id != controlId)
+                continue;
+            for (int i = 0; i < m_stack->count(); ++i) {
+                if (m_stack->widget(i)->isAncestorOf(page))
+                    showSection(m_sections->item(i)->data(kSectionRole).toString());
+            }
+            m_target = control.widget;
+            m_targetLabel = control.labelWidget;
+            if (isVisible())
+                revealSetting();
+            return true;
+        }
+    }
+    return false;
+}
+
+void PreferencesDialog::showEvent(QShowEvent* event)
+{
+    QDialog::showEvent(event);
+    if (m_target) // once the window has its size and the layout is done
+        QTimer::singleShot(0, this, [this] { revealSetting(); });
+}
+
+void PreferencesDialog::revealSetting()
+{
+    QWidget* control = std::exchange(m_target, nullptr);
+    auto* scroll = qobject_cast<QScrollArea*>(m_stack->currentWidget());
+    if (!control || !scroll || !scroll->widget() || !scroll->widget()->isAncestorOf(control))
+        return;
+    QWidget* content = scroll->widget();
+    content->layout()->activate();
+    scroll->ensureWidgetVisible(control);
+    control->setFocus(Qt::ShortcutFocusReason);
+    QRect rect(control->mapTo(content, QPoint()), control->size());
+    if (m_targetLabel && content->isAncestorOf(m_targetLabel))
+        rect |= QRect(m_targetLabel->mapTo(content, QPoint()), m_targetLabel->size());
+    auto* mark = new SettingMark(content);
+    mark->setGeometry(rect.adjusted(-kMarkMargin, -kMarkMargin, kMarkMargin, kMarkMargin));
+    mark->show();
+    mark->raise();
+    QTimer::singleShot(kMarkMs, mark, &QObject::deleteLater);
 }
 
 namespace {

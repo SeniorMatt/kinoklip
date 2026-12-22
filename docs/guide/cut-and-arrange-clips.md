@@ -45,6 +45,11 @@ The tools on the left of the timeline tool bar (see the picture above):
   move along, so no gap appears.
 - **Blade** (3, **B**): click a clip to cut it in two at that spot. Press **A** to go back to the
   selection tool.
+
+A short press of a tool's key selects that tool. Hold the key instead, and the tool is yours only
+until you let go: for one cut, hold **B**, click, release. Preferences > Editing > Tools turns this
+off.
+
 - **Split Clip at Playhead** (5, **Ctrl+\\**): cuts the clips under the playhead in two (only the
   selected ones, if you selected any). Also in the **Timeline** menu.
 - **Join Clips** (**Alt+\\**): click the cut (the edit point) or select the clips on both sides, then

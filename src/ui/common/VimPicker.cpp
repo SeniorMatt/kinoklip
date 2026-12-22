@@ -160,6 +160,23 @@ void VimPicker::open(const QString& title, const QVector<VimPickItem>& items, Ch
     emit openedChanged(true);
 }
 
+void VimPicker::replaceItems(const QVector<VimPickItem>& items)
+{
+    if (!isVisible())
+        return;
+    const int row = m_list->currentRow();
+    const QString current
+        = row > 0 && row < m_shown.size() ? m_items[m_shown[row]].id : QString();
+    m_items = items;
+    refilter();
+    for (int i = 0; !current.isEmpty() && i < m_shown.size(); ++i) {
+        if (m_items[m_shown[i]].id == current) {
+            m_list->setCurrentRow(i);
+            break;
+        }
+    }
+}
+
 void VimPicker::closePicker()
 {
     if (!isVisible())

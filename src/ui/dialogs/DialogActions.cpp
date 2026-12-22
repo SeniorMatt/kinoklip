@@ -134,6 +134,12 @@ void connectDialogActions(
     QObject::connect(actions.action(QStringLiteral("edit.preferences")), &QAction::triggered,
         window, [&ctx, window, onPreferencesChanged] {
             PreferencesDialog dialog(ctx.settingsPages, window);
+            // The command palette asks for one setting through the action's data (spec 335).
+            QAction* action = ctx.actions->action(QStringLiteral("edit.preferences"));
+            const QString setting = action->data().toString();
+            action->setData(QVariant());
+            if (!setting.isEmpty())
+                dialog.showSetting(setting);
             if (onPreferencesChanged)
                 QObject::connect(
                     &dialog, &PreferencesDialog::preferencesChanged, window, onPreferencesChanged);

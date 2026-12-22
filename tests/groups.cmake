@@ -28,6 +28,7 @@ set(KK_TESTS_FULL
 
 # Fast pure-logic and UI tests.
 set(KK_TESTS_QUICK
+  test_quicktools test_scrubnear
   test_online
   test_trackerpreprocess test_gpucrashguard test_updatecheck
   test_scrollcopyguard test_fractionalflush test_fontpicker test_layoutpresetfile test_svgimport test_assistantapi test_cubelut test_lumawipe test_shadertoy test_shaderfx
@@ -58,7 +59,7 @@ set(KK_TESTS_QUICK
   test_memoryreport test_mergecontrols test_multimerge test_duplicate test_transitionplay test_transitionfreeze test_transitiontrim test_mixerdata test_mixerdsp test_mixergraph
   test_fusionclip test_fusionclipui test_multicam test_multicamrender test_multicamui test_nested test_nodeeditor test_otio
   test_panelscreens test_pagepanels test_parity test_parity_edit test_pasteaudio test_resolvefns test_planartracker
-  test_planartrackernode test_playbackengine test_scrubnear test_everyframe test_playbacklogic test_playheadscrub test_polish2
+  test_planartrackernode test_playbackengine test_everyframe test_playbacklogic test_playheadscrub test_polish2
   test_polish3 test_polish3shots test_polish4 test_poolfolders test_poolnavigation
   test_poolpaste test_smoothmotion test_preferences test_projectpresets test_probe test_project test_projectlibrary
   test_projectmanager test_projectpackage test_proxies test_rendercache test_renderdemo

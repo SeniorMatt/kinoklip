@@ -5,11 +5,14 @@
 #include "core/EffectRegistry.h"
 #include "core/Project.h"
 #include "core/Timeline.h"
+#include "ui/common/SettingsPages.h"
 #include "ui/common/ActionRegistry.h"
 #include "ui/common/AppContext.h"
 #include "ui/common/VimInput.h"
 #include "ui/common/VimKeymap.h"
 #include "ui/common/VimPicker.h"
+#include "ui/dialogs/PreferencesDialog.h"
+#include "ui/dialogs/SettingsIndex.h"
 #include "ui/effects/EffectActions.h"
 #include "ui/help/Guide.h"
 #include "ui/mediapool/MediaPoolPanel.h"
@@ -57,6 +60,27 @@ QString binPath(const MediaPool& pool, const QString& binId)
         id = bin->parentId;
     }
     return parts.isEmpty() ? QStringLiteral("Master") : parts.join(QLatin1Char('/'));
+}
+
+const QString kRecentKey = QStringLiteral("palette/recent");
+const QString kSettingId = QStringLiteral("setting:"); ///< ids of settings in the palette
+
+/// Commands, then settings, with the ones chosen last in front.
+QVector<VimPickItem> paletteItems(
+    const QVector<VimPickItem>& commands, const QVector<SettingsIndex::Entry>& settings)
+{
+    QVector<VimPickItem> items = commands;
+    for (const SettingsIndex::Entry& e : settings)
+        items.append({e.label, e.section, kSettingId + e.key, {}});
+    const QStringList recent = QSettings().value(kRecentKey).toStringList();
+    qsizetype front = 0;
+    for (const QString& id : recent) {
+        const auto found = std::find_if(items.begin() + front, items.end(),
+            [&id](const VimPickItem& item) { return item.id == id; });
+        if (found != items.end())
+            std::rotate(items.begin() + front++, found, found + 1);
+    }
+    return items;
 }
 
 } // namespace
@@ -130,40 +154,8 @@ bool VimController::openPicker(const QString& kind)
                 a->trigger();
         };
     } else if (kind == QLatin1String("palette")) {
-        // The command palette (Help menu, with or without Vim mode): what can be done now, in plain
-        // words; the last commands chosen here come first.
-        title = tr("Command palette");
-        const QString recentKey = QStringLiteral("palette/recent");
-        const QStringList recent = QSettings().value(recentKey).toStringList();
-        if (m_ctx.actions) {
-            QStringList ids = m_ctx.actions->ids();
-            for (qsizetype i = recent.size() - 1; i >= 0; --i) {
-                if (ids.removeOne(recent[i]))
-                    ids.prepend(recent[i]);
-            }
-            for (const QString& id : std::as_const(ids)) {
-                QAction* a = m_ctx.actions->action(id);
-                const QString text = a ? plain(a->text()) : QString();
-                if (text.isEmpty() || a->menu() || !a->isEnabled() || id == QLatin1String("help.command_palette"))
-                    continue;
-                const QString keys = a->shortcut().toString(QKeySequence::NativeText);
-                QString detail = a->statusTip().section(QStringLiteral(". "), 0, 0);
-                if (!keys.isEmpty())
-                    detail = keys + (detail.isEmpty() ? QString() : QStringLiteral("    ") + detail);
-                items.append({text, detail, id, {}});
-            }
-        }
-        chosen = [this, recentKey](const VimPickItem& item, bool) {
-            if (!m_ctx.actions || !m_ctx.actions->contains(item.id))
-                return;
-            QStringList used = QSettings().value(recentKey).toStringList();
-            used.removeAll(item.id);
-            used.prepend(item.id);
-            constexpr int kRecent = 8;
-            QSettings().setValue(recentKey, QStringList(used.mid(0, kRecent)));
-            if (QAction* a = m_ctx.actions->action(item.id); a->isEnabled())
-                a->trigger();
-        };
+        openPalette();
+        return true;
     } else if (kind == QLatin1String("effects") || kind == QLatin1String("titles")
         || kind == QLatin1String("adjust")) {
         title = tr("Find effect, transition, title or generator");
@@ -344,6 +336,64 @@ bool VimController::openPicker(const QString& kind)
     }
     m_picker->open(title, items, chosen);
     return true;
+}
+
+void VimController::openPalette()
+{
+    // The command palette (Help menu, with or without Vim mode): what can be done now and every
+    // setting, in plain words; the last ones chosen here come first.
+    if (!m_settings) {
+        const SettingsPageRegistry* registry = m_ctx.settingsPages;
+        if (!registry) {
+            m_standardSettings = std::make_unique<SettingsPageRegistry>();
+            registerStandardSettingsPages(*m_standardSettings, m_ctx.actions);
+            registry = m_standardSettings.get();
+        }
+        m_settings = new SettingsIndex(*registry, m_window, this);
+        // The first time the settings arrive just after the palette opened.
+        connect(m_settings, &SettingsIndex::ready, this, [this] {
+            if (m_picker->isOpen() && m_picker->title() == tr("Command palette"))
+                m_picker->replaceItems(paletteItems(m_commands, m_settings->entries()));
+        });
+    }
+    m_commands.clear();
+    if (m_ctx.actions) {
+        for (const QString& id : m_ctx.actions->ids()) {
+            QAction* a = m_ctx.actions->action(id);
+            const QString text = a ? plain(a->text()) : QString();
+            if (text.isEmpty() || a->menu() || !a->isEnabled() || id == QLatin1String("help.command_palette"))
+                continue;
+            const QString keys = a->shortcut().toString(QKeySequence::NativeText);
+            QString detail = a->statusTip().section(QStringLiteral(". "), 0, 0);
+            if (!keys.isEmpty())
+                detail = keys + (detail.isEmpty() ? QString() : QStringLiteral("    ") + detail);
+            m_commands.append({text, detail, id, {}});
+        }
+    }
+    const auto chosen = [this](const VimPickItem& item, bool) {
+        if (!m_ctx.actions)
+            return;
+        const bool setting = item.id.startsWith(kSettingId);
+        const QString id = setting ? QStringLiteral("edit.preferences") : item.id;
+        if (!m_ctx.actions->contains(id))
+            return;
+        QStringList used = QSettings().value(kRecentKey).toStringList();
+        used.removeAll(item.id);
+        used.prepend(item.id);
+        constexpr int kRecent = 8;
+        QSettings().setValue(kRecentKey, QStringList(used.mid(0, kRecent)));
+        QAction* a = m_ctx.actions->action(id);
+        if (setting)
+            a->setData(item.id.mid(kSettingId.size())); // read by the dialog's opener
+        if (a->isEnabled())
+            a->trigger();
+    };
+    m_picker->open(tr("Command palette"),
+        paletteItems(m_commands,
+            m_settings->complete() ? m_settings->entries() : QVector<SettingsIndex::Entry>()),
+        chosen);
+    if (!m_settings->complete())
+        m_settings->collect();
 }
 
 } // namespace kk

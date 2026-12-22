@@ -32216,6 +32216,18 @@ Active solo complementos de personas de confianza.</translation>
         <source>Restart Kinoklip to apply: %1.</source>
         <translation>Reinicie Kinoklip para aplicar: %1.</translation>
     </message>
+    <message>
+        <source>Holding a tool key switches back on release</source>
+        <translation>Mantener la tecla de una herramienta vuelve a la anterior al soltar</translation>
+    </message>
+    <message>
+        <source>On: a short press of a tool&apos;s key selects the tool; holding the key uses it only until you let go. Off: every press selects the tool.</source>
+        <translation>Activado: una pulsación breve de la tecla de una herramienta la selecciona; si mantiene la tecla, la usa solo hasta soltarla. Desactivado: cada pulsación selecciona la herramienta.</translation>
+    </message>
+    <message>
+        <source>Tools</source>
+        <translation>Herramientas</translation>
+    </message>
 </context>
 <context>
     <name>kk::PresetsPage</name>

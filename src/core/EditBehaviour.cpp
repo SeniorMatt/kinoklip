@@ -29,6 +29,11 @@ bool EditBehaviour::syncLockNewTracks()
     return QSettings().value(QStringLiteral("edit/syncLockNewTracks"), true).toBool();
 }
 
+bool EditBehaviour::holdToolKey()
+{
+    return QSettings().value(QStringLiteral("edit/holdToolKey"), true).toBool();
+}
+
 EditBehaviour EditBehaviour::fromSettings()
 {
     const QSettings s;

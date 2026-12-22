@@ -11,11 +11,14 @@
 #include "app/commands/Command.h"
 #include "ui/common/VimCommandLine.h"
 #include "app/VimModeLine.h"
+#include "ui/common/VimPicker.h"
 
 #include <QObject>
 #include <QPointer>
 #include <QStringList>
 #include <QVector>
+
+#include <memory>
 
 class QFrame;
 class QLabel;
@@ -39,7 +42,8 @@ class VimNodeHost;
 class VimMixerHost;
 class VimKeymap;
 class VimModeLine;
-class VimPicker;
+class SettingsIndex;
+class SettingsPageRegistry;
 class VimWhichKey;
 class VimTimelineHost;
 
@@ -123,6 +127,7 @@ private:
     QString gotoTime(const QString& text, bool* ok);
     // pickers (VimPickers.cpp)
     QVector<quint64> cursorClips() const;
+    void openPalette(); ///< the "palette" picker: commands and settings (specs 291, 335)
     QStringList timelineNames() const;
     QStringList timecodes() const;
     void updateModeLine();
@@ -149,6 +154,9 @@ private:
     QPointer<QWidget> m_returnFocus; ///< where the focus goes when the `:` line closes
     VimCommandLine* m_line = nullptr;
     VimPicker* m_picker = nullptr;
+    SettingsIndex* m_settings = nullptr; ///< made when the palette opens the first time
+    std::unique_ptr<SettingsPageRegistry> m_standardSettings; ///< without the window's registry
+    QVector<VimPickItem> m_commands; ///< the open palette's commands
     QFrame* m_wild = nullptr;
     QLabel* m_wildText = nullptr;
     QStringList m_exHistory;

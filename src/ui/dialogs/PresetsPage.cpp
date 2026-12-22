@@ -409,6 +409,7 @@ void registerPresetsPage(SettingsPageRegistry& pages)
     SettingsPageInfo page {QStringLiteral("presets"), QCoreApplication::translate("kk::PresetsPage", "Presets"),
         QStringLiteral("bookmarks"), 160,
         [](QWidget* parent) { return new PresetsPage(parent); }, QStringLiteral("user"), QString()};
+    page.searchable = false; // its controls edit presets, they are not preferences
     pages.add(std::move(page));
 }
 

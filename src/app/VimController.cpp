@@ -15,6 +15,7 @@
 #include "ui/common/VimListHost.h"
 #include "ui/common/VimNodeHost.h"
 #include "ui/common/VimOptions.h"
+#include "ui/common/SettingsPages.h"
 #include "ui/common/VimPicker.h"
 #include "ui/common/VimWhichKey.h"
 #include "ui/help/Guide.h"

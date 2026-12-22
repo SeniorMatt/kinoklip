@@ -32193,6 +32193,18 @@ Only enable plugins from people you trust.</source>
         <source>Restart Kinoklip to apply: %1.</source>
         <translation>重启 Kinoklip 以应用：%1。</translation>
     </message>
+    <message>
+        <source>Holding a tool key switches back on release</source>
+        <translation>按住工具快捷键，松开后切回原工具</translation>
+    </message>
+    <message>
+        <source>On: a short press of a tool&apos;s key selects the tool; holding the key uses it only until you let go. Off: every press selects the tool.</source>
+        <translation>开启：短按工具的快捷键会选中该工具；按住时仅在松开前使用它。关闭：每次按键都会选中该工具。</translation>
+    </message>
+    <message>
+        <source>Tools</source>
+        <translation>工具</translation>
+    </message>
 </context>
 <context>
     <name>kk::PresetsPage</name>

@@ -32216,6 +32216,18 @@ Aktivieren Sie nur Plugins von Personen, denen Sie vertrauen.</translation>
         <source>Restart Kinoklip to apply: %1.</source>
         <translation>Starten Sie Kinoklip neu, um Folgendes anzuwenden: %1.</translation>
     </message>
+    <message>
+        <source>Holding a tool key switches back on release</source>
+        <translation>Gehaltene Werkzeugtaste wechselt beim Loslassen zurück</translation>
+    </message>
+    <message>
+        <source>On: a short press of a tool&apos;s key selects the tool; holding the key uses it only until you let go. Off: every press selects the tool.</source>
+        <translation>Ein: Ein kurzer Druck auf die Taste eines Werkzeugs wählt das Werkzeug; wird die Taste gehalten, gilt es nur bis zum Loslassen. Aus: Jeder Druck wählt das Werkzeug.</translation>
+    </message>
+    <message>
+        <source>Tools</source>
+        <translation>Werkzeuge</translation>
+    </message>
 </context>
 <context>
     <name>kk::PresetsPage</name>
