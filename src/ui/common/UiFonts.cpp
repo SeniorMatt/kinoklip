@@ -409,7 +409,7 @@ QFont smaller(const QFont& base, double points, double floorPoints)
 {
     QFont f = base;
     if (f.pointSizeF() > 0)
-        f.setPointSizeF(std::max(floorPoints, f.pointSizeF() - points));
+        f.setPointSizeF(std::max(floorPoints * pointScale(), f.pointSizeF() - points * pointScale()));
     return f;
 }
 

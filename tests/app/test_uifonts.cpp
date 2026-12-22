@@ -194,6 +194,9 @@ private slots:
         int i = 0;
         for (const Role role : {Role::Body, Role::PanelTitle, Role::Small})
             QCOMPARE(QFontInfo(font(role, Choice::Resolve, QFont())).pixelSize(), wanted[i++]);
+        const QFont body = font(Role::Body, Choice::Resolve, QFont());
+        QCOMPARE(QFontInfo(smaller(body, 0.75, 6.0)).pixelSize(), 11);
+        QCOMPARE(QFontInfo(smaller(body, 9.0, 6.0)).pixelSize(), 8); // the smallest allowed
     }
 
     void styleChangeLeavesNoClassFonts()
