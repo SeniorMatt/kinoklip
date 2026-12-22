@@ -149,6 +149,13 @@ private:
     void syncSelection();
     /// Generate 3D LUT (CUBE) of clip @p clipId with @p size points: asks for the file.
     void generateLut(quint64 clipId, int size);
+    /// Shot Match to This Clip: the chosen clips are matched to @p reference, with progress.
+    void shotMatch(quint64 reference, const QVector<quint64>& clipIds);
+    /// Hides the entries the group filter leaves out.
+    void applyGroupFilter();
+    /// Clips shown: 0 all, a group id, or kUngroupedFilter.
+    static constexpr quint64 kUngroupedFilter = ~quint64(0);
+    quint64 m_groupFilter = 0;
 
     QPointer<ColorSession> m_session;
     Project* m_project = nullptr;

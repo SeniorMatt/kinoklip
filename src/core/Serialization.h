@@ -155,7 +155,12 @@ namespace kk::serialization {
 ///   a media pool item may have the kind "fusion". Files of versions 1 - 23 have none and load
 ///   unchanged; older builds refuse version 24 instead of listing a Fusion clip as a plain
 ///   compound clip without its graph.
-inline constexpr int kFormatVersion = 24;
+/// - 25 (color match): grade groups. A timeline may carry "gradeGroups" ([{"id", "name", "pre",
+///   "post"}]) and a clip "group", "gradeRemote" and "gradeStash". Files of versions 1 - 24 have
+///   none and load unchanged; older builds refuse version 25 instead of dropping the groups. A
+///   project without groups and Remote versions is still written as 24, so 0.18.0 can open it.
+inline constexpr int kFormatVersion = 25;
+inline constexpr int kFormatVersionWithoutGroups = 24;
 
 /// The "toneMap" object of a project or timeline, and back (unknown or missing = none).
 [[nodiscard]] QJsonObject toneMapToJson(const ToneMap& map);

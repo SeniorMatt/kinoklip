@@ -349,7 +349,8 @@ const QVector<QString>& blurKeys()
 const QVector<QString>& rgbMixerKeys()
 {
     static const QVector<QString> keys = {MixerRR, MixerRG, MixerRB, MixerGR, MixerGG, MixerGB,
-        MixerBR, MixerBG, MixerBB, MixerMonoR, MixerMonoG, MixerMonoB, MixerMono, MixerPreserve};
+        MixerBR, MixerBG, MixerBB, MixerMonoR, MixerMonoG, MixerMonoB, MixerMono, MixerPreserve,
+        MixerSourceGamma, MixerTargetGamma};
     return keys;
 }
 
@@ -386,7 +387,7 @@ const QVector<QString>& allKeys()
         BlurRatio, BlurScaling, SharpRadiusR, SharpRadiusG, SharpRadiusB, SharpRatio, SharpScaling,
         SharpCoring, SharpLevel, MistRadius, MistRatio, MistScaling, MistMix, MixerRR, MixerRG, MixerRB,
         MixerGR, MixerGG, MixerGB, MixerBR, MixerBG, MixerBB, MixerMonoR, MixerMonoG, MixerMonoB,
-        MixerMono, MixerPreserve, AgxOn, AgxInput, AgxExposure, AgxLook, AgxOutput,
+        MixerMono, MixerPreserve, MixerSourceGamma, MixerTargetGamma, AgxOn, AgxInput, AgxExposure, AgxLook, AgxOutput,
         HdrGlobalR, HdrGlobalG, HdrGlobalB, HdrGlobalY, HdrShadowR, HdrShadowG, HdrShadowB,
         HdrShadowY, HdrLightR, HdrLightG, HdrLightB, HdrLightY, HdrHighlightR, HdrHighlightG,
         HdrHighlightB, HdrHighlightY, HdrSpecularR, HdrSpecularG, HdrSpecularB, HdrSpecularY,
@@ -450,6 +451,8 @@ QString label(const QString& key)
         {&MixerMonoB, QT_TRANSLATE_NOOP("kk::gradekeys", "Monochrome Blue")},
         {&MixerMono, QT_TRANSLATE_NOOP("kk::gradekeys", "Monochrome")},
         {&MixerPreserve, QT_TRANSLATE_NOOP("kk::gradekeys", "Preserve Luminance")},
+        {&MixerSourceGamma, QT_TRANSLATE_NOOP("kk::gradekeys", "Source Gamma")},
+        {&MixerTargetGamma, QT_TRANSLATE_NOOP("kk::gradekeys", "Target Gamma")},
         {&AgxOn, QT_TRANSLATE_NOOP("kk::gradekeys", "AgX")},
         {&AgxInput, QT_TRANSLATE_NOOP("kk::gradekeys", "AgX Input")},
         {&AgxExposure, QT_TRANSLATE_NOOP("kk::gradekeys", "AgX Exposure")},
@@ -519,6 +522,8 @@ std::pair<double, double> range(const QString& key)
         return {0.0, 1.0};
     if (key == MixerMono || key == MixerPreserve || key == AgxOn)
         return {0.0, 1.0};
+    if (key == MixerSourceGamma || key == MixerTargetGamma)
+        return {0.0, 6.0};
     if (key == AgxInput)
         return {0.0, double(int(AgxInput::Count) - 1)};
     if (key == AgxLook)
@@ -1687,8 +1692,19 @@ bool appendGraph(ClipGrade& target, const ClipGrade& source)
         n.id += shift;
         for (GradeWindow& w : n.windows)
             w.id += shift;
-        for (quint64& in : n.inputs)
-            in = in == 0 ? attach : in + shift;
+        for (quint64& in : n.inputs) {
+            // An empty Key Mixer slot stays empty; a picture input of 0 reads what came before.
+            if (in != 0)
+                in += shift;
+            else if (n.type != GradeNodeType::KeyMixer)
+                in = attach;
+        }
+        if (n.keyInput != 0)
+            n.keyInput += shift;
+        if (n.compound != 0)
+            n.compound += shift;
+        if (n.innerOutput != 0)
+            n.innerOutput += shift;
         n.pos.rx() += maxX + kNodeSpacingX - minX;
         target.nodes.append(n);
     }

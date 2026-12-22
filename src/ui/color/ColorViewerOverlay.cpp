@@ -71,7 +71,7 @@ bool ColorViewerOverlay::eventFilter(QObject* watched, QEvent* event)
 
 void ColorViewerOverlay::refresh()
 {
-    const bool interactive = m_pick || isWiping()
+    const bool interactive = m_pick || isWiping() || m_chartVisible
         || (m_windowControls && m_session && m_session->currentNode()
             && !m_session->currentNode()->windows.isEmpty());
     setAttribute(Qt::WA_TransparentForMouseEvents, !interactive);
@@ -83,6 +83,66 @@ void ColorViewerOverlay::setWindowControls(bool on)
 {
     m_windowControls = on;
     refresh();
+}
+
+void ColorViewerOverlay::setChartVisible(bool on)
+{
+    m_chartVisible = on;
+    refresh();
+}
+
+void ColorViewerOverlay::setChartQuad(const colormatch::Quad& quad)
+{
+    m_chart = quad;
+    update();
+}
+
+QPointF ColorViewerOverlay::chartCorner(int i) const
+{
+    const QRectF pic = pictureRect();
+    const QPointF f = m_chart[size_t(std::clamp(i, 0, 3))];
+    return QPointF(pic.left() + f.x() * pic.width(), pic.top() + f.y() * pic.height());
+}
+
+void ColorViewerOverlay::paintChart(QPainter& p) const
+{
+    const QRectF pic = pictureRect();
+    if (pic.isEmpty())
+        return;
+    const auto at = [&](double u, double v) {
+        const QPointF f = colormatch::gridPoint(m_chart, u, v);
+        return QPointF(pic.left() + f.x() * pic.width(), pic.top() + f.y() * pic.height());
+    };
+    QPainterPath grid;
+    for (int i = 0; i <= colormatch::kColumns; ++i) {
+        grid.moveTo(at(double(i) / colormatch::kColumns, 0));
+        grid.lineTo(at(double(i) / colormatch::kColumns, 1));
+    }
+    for (int i = 0; i <= colormatch::kRows; ++i) {
+        grid.moveTo(at(0, double(i) / colormatch::kRows));
+        grid.lineTo(at(1, double(i) / colormatch::kRows));
+    }
+    // What is read of each patch.
+    for (int i = 0; i < colormatch::kPatches; ++i) {
+        const int c = i % colormatch::kColumns, r = i / colormatch::kColumns;
+        const double u0 = (c + 0.28) / colormatch::kColumns, u1 = (c + 0.72) / colormatch::kColumns;
+        const double v0 = (r + 0.28) / colormatch::kRows, v1 = (r + 0.72) / colormatch::kRows;
+        grid.moveTo(at(u0, v0));
+        grid.lineTo(at(u1, v0));
+        grid.lineTo(at(u1, v1));
+        grid.lineTo(at(u0, v1));
+        grid.lineTo(at(u0, v0));
+    }
+    p.setBrush(Qt::NoBrush);
+    p.setPen(QPen(QColor(0, 0, 0, 160), 3));
+    p.drawPath(grid);
+    p.setPen(QPen(Qt::white, 1));
+    p.drawPath(grid);
+    p.setPen(QPen(Qt::black, 1.5));
+    for (int i = 0; i < 4; ++i) {
+        p.setBrush(i == 0 ? QColor(232, 153, 44) : QColor(Qt::white));
+        p.drawEllipse(chartCorner(i), 6, 6);
+    }
 }
 
 void ColorViewerOverlay::setPickMode(bool on)
@@ -574,6 +634,8 @@ void ColorViewerOverlay::paintEvent(QPaintEvent*)
         p.setBrush(QColor(255, 255, 255, 220));
         p.drawEllipse(QPointF(x, pic.center().y()), 5, 5);
     }
+    if (m_chartVisible)
+        paintChart(p);
     if (m_windowControls && m_session) {
         if (const GradeNode* n = m_session->currentNode()) {
             for (const GradeWindow& w : n->windows)
@@ -628,6 +690,14 @@ void ColorViewerOverlay::mousePressEvent(QMouseEvent* event)
         m_picking = true;
         update();
         return;
+    }
+    if (m_chartVisible && event->button() == Qt::LeftButton) {
+        for (int i = 0; i < 4; ++i) {
+            if (QLineF(pos, chartCorner(i)).length() <= 10.0) {
+                m_chartDrag = i;
+                return;
+            }
+        }
     }
     const HandleHit hit = hitTest(pos);
     if (event->button() == Qt::RightButton) {
@@ -779,6 +849,13 @@ void ColorViewerOverlay::mouseMoveEvent(QMouseEvent* event)
         update();
         return;
     }
+    if (m_chartDrag >= 0) {
+        const QPointF f = toFrameFraction(pos);
+        m_chart[size_t(m_chartDrag)]
+            = QPointF(std::clamp(f.x(), 0.0, 1.0), std::clamp(f.y(), 0.0, 1.0));
+        update();
+        return;
+    }
     if (m_dragWipe) {
         const QRectF pic = pictureRect();
         if (!pic.isEmpty())
@@ -836,6 +913,7 @@ void ColorViewerOverlay::mouseReleaseEvent(QMouseEvent* event)
         return;
     }
     m_dragWipe = false;
+    m_chartDrag = -1;
     if (m_drag.handle != Handle::None) {
         m_drag = HandleHit {};
         if (m_session)

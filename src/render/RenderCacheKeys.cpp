@@ -2,6 +2,7 @@
 // RenderCacheKeys — chunk grid, edit hash per chunk, Smart / User selection, cache view.
 #include "render/RenderCacheKeys.h"
 
+#include "core/GradeGroups.h"
 #include "core/CompOps.h"
 #include "core/MediaItem.h"
 #include "core/NodeRegistry.h"
@@ -75,7 +76,7 @@ unsigned staticClipReasons(const ClipData& clip, const QJsonObject& json)
     if (clip.composition && !compops::isPassThrough(*clip.composition))
         r |= CacheEffects;
     // So does a Color page grade.
-    if (!clip.grade.isEmpty())
+    if (!clip.grade.isEmpty() || clip.group != 0)
         r |= CacheEffects;
     // And a stabilized clip (its keys include the camera path through the clip JSON).
     if (stabilize::isActive(clip.stabilization))
@@ -186,6 +187,11 @@ private:
         }
         h.addData(canonicalJson(json));
         addGradeLuts(h, clip.grade); // the grade JSON names its LUTs; their content counts too
+        ClipGrade joined;
+        if (&gradegroups::renderGrade(m_root, clip, joined) == &joined) {
+            h.addData(canonicalJson(serialization::gradeToJson(joined))); // the group's grades
+            addGradeLuts(h, joined);
+        }
         addInputLut(h, clip.attributes); // the same for the media's input LUT
         if (clip.kind == ClipKind::Media) {
             h.addData(m_mediaKeys.value(clip.mediaId, QByteArrayLiteral("unknown-media")));

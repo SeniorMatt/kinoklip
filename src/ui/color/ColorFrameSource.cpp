@@ -2,6 +2,7 @@
 // ColorFrameSource — the input picture, node pictures, highlight and clip thumbnails.
 #include "ui/color/ColorFrameSource.h"
 
+#include "core/GradeGroups.h"
 #include "core/EditOps.h"
 #include "core/GradeMath.h"
 #include "core/Project.h"
@@ -12,6 +13,7 @@
 #include "render/RenderTypes.h"
 #include "ui/color/ColorSession.h"
 
+#include <QCoreApplication>
 #include <QCryptographicHash>
 #include <QFutureWatcher>
 #include <QJsonDocument>
@@ -143,13 +145,46 @@ void ColorFrameSource::renderInputNow()
         kInputWidth, std::max(1, int(std::lround(double(kInputWidth) * data.height / data.width))));
     job.grades = inputGrades();
     job.input = true;
-    job.done = [this](const QImage& image) { setInput(image); };
+    job.done = [this](const QImage& image) {
+        QImage in = image.convertToFormat(QImage::Format_ARGB32_Premultiplied);
+        applyEarlierStages(in);
+        setInput(in);
+    };
     // A newer input request replaces a queued one.
     m_queue.erase(
         std::remove_if(m_queue.begin(), m_queue.end(), [](const Job& j) { return j.input; }),
         m_queue.end());
     m_queue.prepend(std::move(job));
     runNext();
+}
+
+void ColorFrameSource::applyEarlierStages(QImage& image) const
+{
+    if (!m_session || m_session->target() == ColorSession::Target::Timeline
+        || (m_engine && m_engine->bypassGrades()))
+        return;
+    const TimelineData& data = m_project->timeline()->data();
+    const ClipData* c = editops::clipById(data, m_session->clipId());
+    const GradeGroup* g = c ? gradegroups::find(data, c->group) : nullptr;
+    if (!g || m_session->target() == ColorSession::Target::GroupPre)
+        return;
+    const ClipGrade before = gradegroups::chain(g->pre,
+        m_session->target() == ColorSession::Target::GroupPost ? c->grade : ClipGrade {}, {});
+    if (!before.isEmpty())
+        render::applyGrade(before, m_session->gradeFrame(), image);
+}
+
+QImage ColorFrameSource::renderNow(
+    std::shared_ptr<const TimelineData> timeline, int64_t frame, QSize size)
+{
+    if (!m_engine || !m_engine->compositor() || !timeline)
+        return {};
+    std::future<RenderedFramePtr> future
+        = m_engine->renderImageOf(std::move(timeline), frame, size);
+    while (future.wait_for(std::chrono::milliseconds(15)) != std::future_status::ready)
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 15);
+    const RenderedFramePtr rendered = future.get();
+    return rendered && rendered->ok ? rendered->image : QImage {};
 }
 
 QByteArray ColorFrameSource::signature(quint64 clipId) const
@@ -160,6 +195,10 @@ QByteArray ColorFrameSource::signature(quint64 clipId) const
         return {};
     QJsonObject o = serialization::clipToJson(*c);
     o.insert(QStringLiteral("timelineGrade"), serialization::gradeToJson(data.grade));
+    if (const GradeGroup* g = gradegroups::find(data, c->group)) {
+        o.insert(QStringLiteral("groupPre"), serialization::gradeToJson(g->pre));
+        o.insert(QStringLiteral("groupPost"), serialization::gradeToJson(g->post));
+    }
     o.insert(QStringLiteral("w"), data.width);
     o.insert(QStringLiteral("h"), data.height);
     return QCryptographicHash::hash(

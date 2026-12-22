@@ -269,6 +269,52 @@ void Project::syncDerived()
             s.data = std::move(copy);
         }
     }
+    // 1c. Every timeline holds the same clip groups (core/GradeGroups.h), so a new timeline or
+    //     a pasted clip finds its group; a clip of a group that no longer exists is in none.
+    QVector<GradeGroup> groups;
+    for (const TimelineSlot& s : m_slots) {
+        for (const GradeGroup& g : lookup(s.uid)->gradeGroups) {
+            if (std::none_of(groups.cbegin(), groups.cend(),
+                    [&](const GradeGroup& have) { return have.id == g.id; }))
+                groups.append(g);
+        }
+    }
+    const auto known = [&](quint64 id) {
+        return id == 0 || std::any_of(groups.cbegin(), groups.cend(), [&](const GradeGroup& g) {
+            return g.id == id;
+        });
+    };
+    const auto groupsOutdated = [&](const TimelineData& t) {
+        if (t.gradeGroups.size() != groups.size())
+            return true;
+        for (const TrackData& track : t.videoTracks) {
+            for (const ClipData& c : track.clips) {
+                if (!known(c.group))
+                    return true;
+            }
+        }
+        return false;
+    };
+    const auto syncGroups = [&](TimelineData& t) {
+        t.gradeGroups = groups;
+        for (TrackData& track : t.videoTracks) {
+            for (ClipData& c : track.clips) {
+                if (!known(c.group))
+                    c.group = 0;
+            }
+        }
+    };
+    for (TimelineSlot& s : m_slots) {
+        if (!groupsOutdated(*lookup(s.uid)))
+            continue;
+        if (s.uid == m_activeUid) {
+            syncGroups(m_timeline->mutableData());
+        } else {
+            auto copy = std::make_shared<TimelineData>(*s.data);
+            syncGroups(*copy);
+            s.data = std::move(copy);
+        }
+    }
     // 2. One media pool item per timeline. The item's name is authoritative (renaming in the
     //    media pool renames the timeline), the info is derived from the timeline.
     QHash<quint64, QString> itemOf;

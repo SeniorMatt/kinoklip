@@ -11799,6 +11799,86 @@ Danke fürs Zuschauen</translation>
         <source>Cube LUT (*.cube)</source>
         <translation>Cube-LUT (*.cube)</translation>
     </message>
+    <message>
+        <source>Group: %1</source>
+        <translation>Gruppe: %1</translation>
+    </message>
+    <message>
+        <source>Remote version</source>
+        <translation>Remote-Version</translation>
+    </message>
+    <message>
+        <source>Matching shots…</source>
+        <translation>Einstellungen werden angeglichen…</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
+    </message>
+    <message>
+        <source>Shot Match</source>
+        <translation>Shot Match</translation>
+    </message>
+    <message>
+        <source>Nothing changed: the clips already match, or their pictures have too little to judge.</source>
+        <translation>Nichts geändert: Die Clips passen bereits, oder ihre Bilder geben zu wenig her.</translation>
+    </message>
+    <message>
+        <source>Shot Match to This Clip</source>
+        <translation>An diesen Clip angleichen</translation>
+    </message>
+    <message>
+        <source>Ctrl- or Shift-click the clips that should look like this one</source>
+        <translation>Clips, die so aussehen sollen, mit Strg- oder Umschalt-Klick auswählen</translation>
+    </message>
+    <message>
+        <source>Groups</source>
+        <translation>Gruppen</translation>
+    </message>
+    <message>
+        <source>Add into a New Group</source>
+        <translation>Zu neuer Gruppe hinzufügen</translation>
+    </message>
+    <message>
+        <source>Assign to Group</source>
+        <translation>Gruppe zuweisen</translation>
+    </message>
+    <message>
+        <source>Remove from Group</source>
+        <translation>Aus Gruppe entfernen</translation>
+    </message>
+    <message>
+        <source>Rename Group…</source>
+        <translation>Gruppe umbenennen…</translation>
+    </message>
+    <message>
+        <source>Dissolve Group</source>
+        <translation>Gruppe auflösen</translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation>Anzeigen</translation>
+    </message>
+    <message>
+        <source>All Clips</source>
+        <translation>Alle Clips</translation>
+    </message>
+    <message>
+        <source>Clips in No Group</source>
+        <translation>Clips ohne Gruppe</translation>
+    </message>
+    <message>
+        <source>Use Remote Version</source>
+        <translation>Remote-Version verwenden</translation>
+    </message>
+    <message>
+        <source>One grade shared by every clip of the same media</source>
+        <translation>Ein gemeinsamer Grade für alle Clips desselben Mediums</translation>
+    </message>
+    <message>
+        <source>Rename Group</source>
+        <translation>Gruppe umbenennen</translation>
+    </message>
 </context>
 <context>
     <name>kk::ColorCurvesPanel</name>
@@ -12777,6 +12857,30 @@ Danke fürs Zuschauen</translation>
     <message>
         <source>Remove Effects</source>
         <translation>Effekte entfernen</translation>
+    </message>
+    <message>
+        <source>Pre-Clip</source>
+        <translation>Pre-Clip</translation>
+    </message>
+    <message>
+        <source>Grade every clip of the group before its own grade (Group Pre-Clip)</source>
+        <translation>Alle Clips der Gruppe vor ihrem eigenen Grade korrigieren (Group Pre-Clip)</translation>
+    </message>
+    <message>
+        <source>Post-Clip</source>
+        <translation>Post-Clip</translation>
+    </message>
+    <message>
+        <source>Grade every clip of the group after its own grade (Group Post-Clip)</source>
+        <translation>Alle Clips der Gruppe nach ihrem eigenen Grade korrigieren (Group Post-Clip)</translation>
+    </message>
+    <message>
+        <source>Color Match</source>
+        <translation>Farbabgleich</translation>
+    </message>
+    <message>
+        <source>Correct the picture from a ColorChecker chart in it: put the grid on the chart, choose the gammas and press Match.</source>
+        <translation>Das Bild anhand einer ColorChecker-Karte darin korrigieren: Raster auf die Karte legen, Gamma wählen und auf Angleichen drücken.</translation>
     </message>
 </context>
 <context>
@@ -32151,6 +32255,38 @@ Aktivieren Sie nur Plugins von Personen, denen Sie vertrauen.</translation>
         <source>New Fusion Composition</source>
         <translation>Neue Fusion-Komposition</translation>
     </message>
+    <message>
+        <source>Group %1</source>
+        <translation>Gruppe %1</translation>
+    </message>
+    <message>
+        <source>Add into a New Group</source>
+        <translation>Zu neuer Gruppe hinzufügen</translation>
+    </message>
+    <message>
+        <source>Assign to Group</source>
+        <translation>Gruppe zuweisen</translation>
+    </message>
+    <message>
+        <source>Remove from Group</source>
+        <translation>Aus Gruppe entfernen</translation>
+    </message>
+    <message>
+        <source>Rename Group</source>
+        <translation>Gruppe umbenennen</translation>
+    </message>
+    <message>
+        <source>Dissolve Group</source>
+        <translation>Gruppe auflösen</translation>
+    </message>
+    <message>
+        <source>Use Remote Version</source>
+        <translation>Remote-Version verwenden</translation>
+    </message>
+    <message>
+        <source>Use Local Version</source>
+        <translation>Lokale Version verwenden</translation>
+    </message>
 </context>
 <context>
     <name>kk::ProjectCardDelegate</name>
@@ -41588,6 +41724,14 @@ Einen Multicam-Clip aus dem Medienpool öffnen oder den Abspielkopf über einen 
         <source>HDR Highlight Falloff</source>
         <translation>HDR Highlight Abfall</translation>
     </message>
+    <message>
+        <source>Source Gamma</source>
+        <translation>Quell-Gamma</translation>
+    </message>
+    <message>
+        <source>Target Gamma</source>
+        <translation>Ziel-Gamma</translation>
+    </message>
 </context>
 <context>
     <name>kk::gradewindowkeys</name>
@@ -43646,6 +43790,92 @@ Clips, Marker und Effekte bleiben zeitgleich und die Keyframes werden neu getakt
     <message>
         <source>A picture of the clip could not be read.</source>
         <translation>Ein Bild des Clips konnte nicht gelesen werden.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::ColorMatchPanel</name>
+    <message>
+        <source>sRGB</source>
+        <translation>sRGB</translation>
+    </message>
+    <message>
+        <source>Rec.709 (gamma 2.4)</source>
+        <translation>Rec.709 (Gamma 2,4)</translation>
+    </message>
+    <message>
+        <source>Gamma 2.2</source>
+        <translation>Gamma 2,2</translation>
+    </message>
+    <message>
+        <source>Gamma 2.6</source>
+        <translation>Gamma 2,6</translation>
+    </message>
+    <message>
+        <source>Linear</source>
+        <translation>Linear</translation>
+    </message>
+    <message>
+        <source>Rec.709 camera</source>
+        <translation>Rec.709 Kamera</translation>
+    </message>
+    <message>
+        <source>Source</source>
+        <translation>Quelle</translation>
+    </message>
+    <message>
+        <source>The gamma of the footage with the chart in it</source>
+        <translation>Gamma des Materials mit der Farbkarte</translation>
+    </message>
+    <message>
+        <source>Target</source>
+        <translation>Ziel</translation>
+    </message>
+    <message>
+        <source>The gamma of the result</source>
+        <translation>Gamma des Ergebnisses</translation>
+    </message>
+    <message>
+        <source>Chart Grid</source>
+        <translation>Farbkartenraster</translation>
+    </message>
+    <message>
+        <source>Show the grid over the viewer: drag its corners onto the chart, the dark skin patch at the top left</source>
+        <translation>Raster über dem Viewer zeigen: Ecken auf die Farbkarte ziehen, das Feld „dunkle Haut“ oben links</translation>
+    </message>
+    <message>
+        <source>Match</source>
+        <translation>Angleichen</translation>
+    </message>
+    <message>
+        <source>Correct the picture so the chart shows its published colours</source>
+        <translation>Das Bild so korrigieren, dass die Karte ihre veröffentlichten Farben zeigt</translation>
+    </message>
+    <message>
+        <source>Color Match</source>
+        <translation>Farbabgleich</translation>
+    </message>
+    <message>
+        <source>There is no picture to read.</source>
+        <translation>Es gibt kein Bild zum Auslesen.</translation>
+    </message>
+    <message>
+        <source>No correction: put the grid&apos;s corners on the chart, the dark skin patch at the top left.</source>
+        <translation>Keine Korrektur: Die Ecken des Rasters auf die Karte setzen, das Feld „dunkle Haut“ oben links.</translation>
+    </message>
+    <message>
+        <source>Mean error %1 → %2 (Delta E 2000), exposure %3 stops</source>
+        <translation>Mittlerer Fehler %1 → %2 (Delta E 2000), Belichtung %3 Blendenstufen</translation>
+    </message>
+    <message>
+        <source>Reset Color Match</source>
+        <translation>Farbabgleich zurücksetzen</translation>
+    </message>
+</context>
+<context>
+    <name>kk::ShotMatch</name>
+    <message>
+        <source>Shot Match</source>
+        <translation>Shot Match</translation>
     </message>
 </context>
 </TS>

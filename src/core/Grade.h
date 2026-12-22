@@ -397,6 +397,11 @@ inline const QString MixerMonoB = QStringLiteral("mixerMonoB"); ///< default 0.1
 // like the sliders.
 inline const QString MixerMono = QStringLiteral("mixerMono"); ///< Monochrome; default 0
 inline const QString MixerPreserve = QStringLiteral("mixerPreserve"); ///< Preserve Luminance
+/// Color Match (spec 315): the transfer functions (grademath::ChartGamma) the matrix is applied
+/// between: the picture is decoded with Source, mixed in linear light, encoded with Target.
+/// Source 0 (the default) = the RGB Mixer's plain matrix on the encoded picture.
+inline const QString MixerSourceGamma = QStringLiteral("mixerSourceGamma");
+inline const QString MixerTargetGamma = QStringLiteral("mixerTargetGamma");
 /// The RGB Mixer keys (every key above from MixerRR on), in palette order.
 [[nodiscard]] const QVector<QString>& rgbMixerKeys();
 /// True for an RGB Mixer key.

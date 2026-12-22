@@ -87,7 +87,7 @@ private slots:
         QVERIFY(p.save(path));
 
         const QJsonObject root = readJson(path);
-        QCOMPARE(root.value(QStringLiteral("formatVersion")).toInt(), serialization::kFormatVersion);
+        QCOMPARE(root.value(QStringLiteral("formatVersion")).toInt(), serialization::kFormatVersionWithoutGroups);
 
         Project back;
         QVERIFY(back.load(path));
@@ -120,7 +120,7 @@ private slots:
         QVERIFY(old.timeline()->data().guides.empty());
         QVERIFY(old.save(path));
         QCOMPARE(readJson(path).value(QStringLiteral("formatVersion")).toInt(),
-            serialization::kFormatVersion);
+            serialization::kFormatVersionWithoutGroups);
 
         root[QStringLiteral("formatVersion")] = serialization::kFormatVersion + 1;
         QVERIFY(writeJson(path, root));

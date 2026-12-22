@@ -11790,6 +11790,86 @@ Thank you for watching</source>
         <source>Cube LUT (*.cube)</source>
         <translation>Cube LUT (*.cube)</translation>
     </message>
+    <message>
+        <source>Group: %1</source>
+        <translation>组：%1</translation>
+    </message>
+    <message>
+        <source>Remote version</source>
+        <translation>远程版本</translation>
+    </message>
+    <message>
+        <source>Matching shots…</source>
+        <translation>正在匹配镜头…</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <source>Shot Match</source>
+        <translation>镜头匹配</translation>
+    </message>
+    <message>
+        <source>Nothing changed: the clips already match, or their pictures have too little to judge.</source>
+        <translation>未做任何更改：片段已经匹配，或画面信息太少无法判断。</translation>
+    </message>
+    <message>
+        <source>Shot Match to This Clip</source>
+        <translation>匹配到此片段</translation>
+    </message>
+    <message>
+        <source>Ctrl- or Shift-click the clips that should look like this one</source>
+        <translation>按住 Ctrl 或 Shift 单击要与此片段一致的片段</translation>
+    </message>
+    <message>
+        <source>Groups</source>
+        <translation>组</translation>
+    </message>
+    <message>
+        <source>Add into a New Group</source>
+        <translation>添加到新组</translation>
+    </message>
+    <message>
+        <source>Assign to Group</source>
+        <translation>分配到组</translation>
+    </message>
+    <message>
+        <source>Remove from Group</source>
+        <translation>从组中移除</translation>
+    </message>
+    <message>
+        <source>Rename Group…</source>
+        <translation>重命名组…</translation>
+    </message>
+    <message>
+        <source>Dissolve Group</source>
+        <translation>解散组</translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation>显示</translation>
+    </message>
+    <message>
+        <source>All Clips</source>
+        <translation>所有片段</translation>
+    </message>
+    <message>
+        <source>Clips in No Group</source>
+        <translation>未分组的片段</translation>
+    </message>
+    <message>
+        <source>Use Remote Version</source>
+        <translation>使用远程版本</translation>
+    </message>
+    <message>
+        <source>One grade shared by every clip of the same media</source>
+        <translation>同一素材的所有片段共用一个调色</translation>
+    </message>
+    <message>
+        <source>Rename Group</source>
+        <translation>重命名组</translation>
+    </message>
 </context>
 <context>
     <name>kk::ColorCurvesPanel</name>
@@ -12765,6 +12845,30 @@ Thank you for watching</source>
     <message>
         <source>Remove Effects</source>
         <translation>移除效果</translation>
+    </message>
+    <message>
+        <source>Pre-Clip</source>
+        <translation>片段前</translation>
+    </message>
+    <message>
+        <source>Grade every clip of the group before its own grade (Group Pre-Clip)</source>
+        <translation>在各片段自身调色之前对组内所有片段调色（Group Pre-Clip）</translation>
+    </message>
+    <message>
+        <source>Post-Clip</source>
+        <translation>片段后</translation>
+    </message>
+    <message>
+        <source>Grade every clip of the group after its own grade (Group Post-Clip)</source>
+        <translation>在各片段自身调色之后对组内所有片段调色（Group Post-Clip）</translation>
+    </message>
+    <message>
+        <source>Color Match</source>
+        <translation>色彩匹配</translation>
+    </message>
+    <message>
+        <source>Correct the picture from a ColorChecker chart in it: put the grid on the chart, choose the gammas and press Match.</source>
+        <translation>根据画面中的 ColorChecker 色卡校正：将网格放在色卡上，选择伽马后按“匹配”。</translation>
     </message>
 </context>
 <context>
@@ -32126,6 +32230,38 @@ Only enable plugins from people you trust.</source>
         <source>Decompose in Place</source>
         <translation>原位分解</translation>
     </message>
+    <message>
+        <source>Group %1</source>
+        <translation>组 %1</translation>
+    </message>
+    <message>
+        <source>Add into a New Group</source>
+        <translation>添加到新组</translation>
+    </message>
+    <message>
+        <source>Assign to Group</source>
+        <translation>分配到组</translation>
+    </message>
+    <message>
+        <source>Remove from Group</source>
+        <translation>从组中移除</translation>
+    </message>
+    <message>
+        <source>Rename Group</source>
+        <translation>重命名组</translation>
+    </message>
+    <message>
+        <source>Dissolve Group</source>
+        <translation>解散组</translation>
+    </message>
+    <message>
+        <source>Use Remote Version</source>
+        <translation>使用远程版本</translation>
+    </message>
+    <message>
+        <source>Use Local Version</source>
+        <translation>使用本地版本</translation>
+    </message>
 </context>
 <context>
     <name>kk::ProjectCardDelegate</name>
@@ -41561,6 +41697,14 @@ Open a multicam clip from the media pool or move the playhead over one.</source>
         <source>High Range</source>
         <translation>高范围</translation>
     </message>
+    <message>
+        <source>Source Gamma</source>
+        <translation>源伽马</translation>
+    </message>
+    <message>
+        <source>Target Gamma</source>
+        <translation>目标伽马</translation>
+    </message>
 </context>
 <context>
     <name>kk::gradewindowkeys</name>
@@ -43619,6 +43763,92 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>A picture of the clip could not be read.</source>
         <translation>无法读取片段中的某一帧。</translation>
+    </message>
+</context>
+<context>
+    <name>kk::ColorMatchPanel</name>
+    <message>
+        <source>sRGB</source>
+        <translation>sRGB</translation>
+    </message>
+    <message>
+        <source>Rec.709 (gamma 2.4)</source>
+        <translation>Rec.709（伽马 2.4）</translation>
+    </message>
+    <message>
+        <source>Gamma 2.2</source>
+        <translation>伽马 2.2</translation>
+    </message>
+    <message>
+        <source>Gamma 2.6</source>
+        <translation>伽马 2.6</translation>
+    </message>
+    <message>
+        <source>Linear</source>
+        <translation>线性</translation>
+    </message>
+    <message>
+        <source>Rec.709 camera</source>
+        <translation>Rec.709 摄像机</translation>
+    </message>
+    <message>
+        <source>Source</source>
+        <translation>源</translation>
+    </message>
+    <message>
+        <source>The gamma of the footage with the chart in it</source>
+        <translation>含色卡素材的伽马</translation>
+    </message>
+    <message>
+        <source>Target</source>
+        <translation>目标</translation>
+    </message>
+    <message>
+        <source>The gamma of the result</source>
+        <translation>结果的伽马</translation>
+    </message>
+    <message>
+        <source>Chart Grid</source>
+        <translation>色卡网格</translation>
+    </message>
+    <message>
+        <source>Show the grid over the viewer: drag its corners onto the chart, the dark skin patch at the top left</source>
+        <translation>在检视器上显示网格：将四角拖到色卡上，深肤色色块位于左上角</translation>
+    </message>
+    <message>
+        <source>Match</source>
+        <translation>匹配</translation>
+    </message>
+    <message>
+        <source>Correct the picture so the chart shows its published colours</source>
+        <translation>校正画面，使色卡呈现其公布的颜色</translation>
+    </message>
+    <message>
+        <source>Color Match</source>
+        <translation>色彩匹配</translation>
+    </message>
+    <message>
+        <source>There is no picture to read.</source>
+        <translation>没有可读取的画面。</translation>
+    </message>
+    <message>
+        <source>No correction: put the grid&apos;s corners on the chart, the dark skin patch at the top left.</source>
+        <translation>未校正：请将网格四角对准色卡，深肤色色块位于左上角。</translation>
+    </message>
+    <message>
+        <source>Mean error %1 → %2 (Delta E 2000), exposure %3 stops</source>
+        <translation>平均误差 %1 → %2（Delta E 2000），曝光 %3 档</translation>
+    </message>
+    <message>
+        <source>Reset Color Match</source>
+        <translation>重置色彩匹配</translation>
+    </message>
+</context>
+<context>
+    <name>kk::ShotMatch</name>
+    <message>
+        <source>Shot Match</source>
+        <translation>镜头匹配</translation>
     </message>
 </context>
 </TS>

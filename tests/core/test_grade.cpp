@@ -2076,7 +2076,7 @@ private slots:
         QVERIFY(f.open(QIODevice::ReadOnly));
         const QByteArray saved = f.readAll();
         const QJsonObject root = QJsonDocument::fromJson(saved).object();
-        QCOMPARE(root.value(QLatin1String("formatVersion")).toInt(), serialization::kFormatVersion);
+        QCOMPARE(root.value(QLatin1String("formatVersion")).toInt(), serialization::kFormatVersionWithoutGroups);
         QVERIFY(!root.contains(QLatin1String("gallery")));
         QVERIFY(!saved.contains("\"grade\""));
     }

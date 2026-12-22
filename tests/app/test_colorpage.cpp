@@ -18,6 +18,7 @@
 #include "ui/color/ColorNodeEditor.h"
 #include "ui/color/ColorSession.h"
 #include "ui/color/ColorWidgets.h"
+#include "ui/color/ColorViewerOverlay.h"
 #include "ui/common/ActionRegistry.h"
 #include "ui/common/AppContext.h"
 #include "ui/common/Resources.h"
@@ -182,6 +183,40 @@ private slots:
     }
 
     // Local versions (clip thumbnail menu): add / switch / rename / delete, each one undo step.
+    void groupGraphsAndColorMatchPalette()
+    {
+        // Spec 315: the group graphs of a grouped clip and the chart grid of Color Match.
+        Fixture f;
+        f.project.timeline()->setPlayhead(10);
+        f.showPage();
+        ColorSession* s = f.session();
+        s->openClip(f.first);
+        auto* pre = f.page()->findChild<QToolButton*>(QStringLiteral("ColorPreClipButton"));
+        auto* clip = f.page()->findChild<QToolButton*>(QStringLiteral("ColorClipTargetButton"));
+        auto* timeline = f.page()->findChild<QToolButton*>(QStringLiteral("ColorTargetButton"));
+        QVERIFY(pre && clip && timeline);
+        QVERIFY(pre->isHidden());
+        QVERIFY(s->addGroup({f.first}) != 0);
+        QVERIFY(!pre->isHidden());
+        // Timeline -> Pre-Clip goes straight to the group graph.
+        timeline->click();
+        QCOMPARE(s->target(), ColorSession::Target::Timeline);
+        clip->click();
+        pre->click();
+        QCOMPARE(s->target(), ColorSession::Target::GroupPre);
+        QVERIFY(s->addSerialNode() != 0);
+        QCOMPARE(s->groups()[0].pre, s->grade());
+        QVERIFY(f.grade(f.first).isEmpty());
+        // A clip in no group has no such graph.
+        s->gradeClip(f.second);
+        QCOMPARE(s->target(), ColorSession::Target::Clip);
+        QVERIFY(pre->isHidden() && clip->isChecked());
+        f.page()->showPalette(ColorPage::Palette::ColorMatch);
+        QVERIFY(f.page()->overlay()->chartVisible());
+        f.page()->showPalette(ColorPage::Palette::Primaries);
+        QVERIFY(!f.page()->overlay()->chartVisible());
+    }
+
     void localVersionsOfAClip()
     {
         Fixture f;

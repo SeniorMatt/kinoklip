@@ -190,6 +190,7 @@ struct Converter
         if (c.composition)
             composition(*c.composition);
         grade(c.grade);
+        grade(c.gradeStash);
         if (c.kind == ClipKind::Generator && c.title.statics.contains(generators::StartFrame)) {
             c.title.statics[generators::StartFrame] = int(convertTimecode(
                 c.title.statics.value(generators::StartFrame).toLongLong(), from, to));
@@ -236,6 +237,10 @@ void convertTimelineFrameRate(TimelineData& data, Rational newFps)
     }
 
     conv.grade(data.grade);
+    for (GradeGroup& g : data.gradeGroups) {
+        conv.grade(g.pre);
+        conv.grade(g.post);
+    }
     conv.markers(data.markers);
     if (data.markIn >= 0)
         data.markIn = conv.map(data.markIn);

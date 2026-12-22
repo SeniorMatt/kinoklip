@@ -49,6 +49,52 @@ class TestGradeExport : public QObject
 {
     Q_OBJECT
 private slots:
+    void groupGradesReachTheRender()
+    {
+        // Spec 315: Group Pre-Clip > Clip > Group Post-Clip in an ExportJob render.
+        QTemporaryDir dir;
+        Project project;
+        project.beginEdit(QStringLiteral("Setup"));
+        TimelineData& tl = project.timeline()->mutableData();
+        tl.width = 64;
+        tl.height = 36;
+        tl.fps = {25, 1};
+        tl.videoTracks[0].clips.clear();
+        ClipData clip;
+        clip.id = tl.allocateId();
+        clip.kind = ClipKind::Solid;
+        clip.solidColor = QColor(100, 100, 100);
+        clip.duration = 10;
+        const quint64 clipId = clip.id;
+        addClip(tl, TrackType::Video, 0, clip);
+        project.endEdit();
+        const quint64 uid = project.activeTimelineUid();
+        const auto one = [](const QString& key, double value) {
+            ClipGrade g;
+            const quint64 n = go::initialize(g);
+            g.node(n)->params.setBase(key, value);
+            return g;
+        };
+        const quint64 group = project.addGradeGroup(uid, {clipId});
+        QVERIFY(project.setGroupGrade(group, false, one(gk::OffsetY, 0.2), "Pre"));
+        QVERIFY(project.setClipGrade(uid, clipId, one(gk::GainY, 0.5), "Clip"));
+        QVERIFY(project.setGroupGrade(group, true, one(gk::OffsetY, 0.1), "Post"));
+        ExportSettings s;
+        s.container = QStringLiteral("png_still");
+        s.video.codec = QStringLiteral("png");
+        s.range = RangeMode::Custom;
+        s.rangeIn = 5;
+        s.rangeOut = 6;
+        s.outputPath = dir.filePath(QStringLiteral("group.png"));
+        ExportJob job(s, project.timeline()->snapshot(), std::make_shared<MediaPathMap>());
+        auto compositor = std::make_shared<Compositor>();
+        job.setCompositor(compositor.get());
+        const ExportResult r = job.run();
+        QVERIFY2(r.ok, qPrintable(r.error));
+        const int v = qRed(QImage(s.outputPath).convertToFormat(QImage::Format_RGB32).pixel(32, 18));
+        QVERIFY2(std::abs(v - 101) <= 3, qPrintable(QString::number(v)));
+    }
+
     void gradedRenderMatchesEverywhere()
     {
         QTemporaryDir dir;

@@ -34,7 +34,8 @@ enum class ColorGlyph {
     TimelineMode, ///< stacked bars
     PlayReverse, ///< the play triangle pointing left
     MagicMask, ///< head and shoulders inside a dashed outline
-    MotionEffects ///< a square with speed lines
+    MotionEffects, ///< a square with speed lines
+    ColorMatch ///< a chart of patches
 };
 
 /// Icon for @p glyph, painted from the application palette at paint time (follows colour scheme

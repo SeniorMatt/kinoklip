@@ -14,6 +14,7 @@
 //     the layer is then drawn through the transform with opacity.
 #include "render/GlRenderer.h"
 
+#include "core/GradeGroups.h"
 #include "core/EditBehaviour.h"
 
 #include "core/CompLinks.h"
@@ -981,8 +982,11 @@ void GlRenderer::drawAdjustment(
             // The common case (a grade or blur over everything): nothing to do without an
             // active effect; otherwise the layer path reads the accumulator into its layer and
             // the result overwrites it - no copy, no footprint pass.
+            ClipGrade joined;
             if (!hasActiveEffect(clip, local)
-                && (!fc.grades || gradeops::isIdentity(clip.grade, local))
+                && (!fc.grades
+                    || gradeops::isIdentity(
+                        gradegroups::renderGrade(*fc.timeline, clip, joined), local))
                 && (!clip.composition || compops::isPassThrough(*clip.composition)))
                 return; // (a Compositing page graph is not "nothing": issue #19 follow-up)
             adjust.below = accumulator->texture;
@@ -1474,9 +1478,10 @@ void GlRenderer::drawClip(
     // The input LUT of the media (Media Pool > 3D LUT) is part of the picture, not of the grade:
     // it shows whatever the grade bypass (Shift+D) says.
     const bool inputLut = !erase && clip.attributes.hasInputLut();
+    ClipGrade joined; // Group Pre-Clip > Clip > Group Post-Clip
+    const ClipGrade& grade = gradegroups::renderGrade(*fc.timeline, clip, joined);
     const bool graded = inputLut
-        || (!erase && fc.grades && !clip.grade.isEmpty()
-            && !gradeops::isIdentity(clip.grade, local));
+        || (!erase && fc.grades && !grade.isEmpty() && !gradeops::isIdentity(grade, local));
     if (m_activeEffects.empty() && !masked && !graded) {
         // Direct path: one pass from the source into the target.
         const QTransform quad(src.quad.width() * cw, 0, 0, src.quad.height() * ch,
@@ -1570,9 +1575,9 @@ void GlRenderer::drawClip(
         g.originX = g.originY = padPx;
         g.width = cw * layerScale;
         g.height = ch * layerScale;
-        const bool withGrade = fc.grades && !clip.grade.isEmpty();
+        const bool withGrade = fc.grades && !grade.isEmpty();
         PreparedGrade prepared = prepareClipGrade(
-            withGrade ? clip.grade : ClipGrade {}, clip.attributes, local, g);
+            withGrade ? grade : ClipGrade {}, clip.attributes, local, g);
         prepared.effectScale = layerScale;
         prepared.fps = fc.timeline->fps.isValid() ? fc.timeline->fps.toDouble() : 25.0;
         if (PooledTarget next = m_grade.apply(*m_kit, *layer, prepared))

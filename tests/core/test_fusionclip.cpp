@@ -301,7 +301,7 @@ private slots:
 
     void saveLoadKeepsFusionClips()
     {
-        QCOMPARE(serialization::kFormatVersion, 24);
+        QVERIFY(serialization::kFormatVersion >= 24); // 25: grade groups
         QTemporaryDir dir;
         const QString path = dir.filePath(QStringLiteral("p.kkproj"));
         Project p;

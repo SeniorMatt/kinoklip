@@ -43,7 +43,7 @@ double clipCost(const ClipData& clip, const Weights& w)
     }
     cost += w.mask * double(std::count_if(clip.masks.cbegin(), clip.masks.cend(),
                          [](const MaskData& m) { return m.isRenderable(); }));
-    if (!clip.grade.isEmpty())
+    if (!clip.grade.isEmpty() || clip.group != 0)
         cost += w.grade;
     if (clip.composition)
         cost += w.composition;

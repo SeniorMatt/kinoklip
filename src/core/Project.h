@@ -407,6 +407,28 @@ public:
     bool setTimelineGrade(quint64 timelineUid, const ClipGrade& grade, const QString& label);
     /// The timeline grade of @p timelineUid (empty when ungraded or unknown).
     [[nodiscard]] ClipGrade timelineGrade(quint64 timelineUid) const;
+    // ---- Groups and Remote versions (spec 315, core/GradeGroups.h) ----
+
+    /// The project's clip groups (the same list in every timeline).
+    [[nodiscard]] QVector<GradeGroup> gradeGroups() const;
+    /// Makes a group named @p name (empty: "Group N") of clips @p clipIds of timeline
+    /// @p timelineUid as one undo step. Returns its id, 0 when no clip can join.
+    quint64 addGradeGroup(
+        quint64 timelineUid, const QVector<quint64>& clipIds, const QString& name = {});
+    /// Puts clips @p clipIds into group @p groupId (0: takes them out of theirs), one undo
+    /// step. Clips on locked tracks are skipped. Returns the number of clips changed.
+    int setClipsGradeGroup(
+        quint64 timelineUid, const QVector<quint64>& clipIds, quint64 groupId);
+    /// Renames a group. False for an empty name, one another group has, or an unknown group.
+    bool renameGradeGroup(quint64 groupId, const QString& name);
+    /// Removes a group and takes its clips out of it (in every timeline), one undo step.
+    bool dissolveGradeGroup(quint64 groupId);
+    /// Replaces the Pre-Clip (@p post false) or Post-Clip grade of a group as one undo step.
+    bool setGroupGrade(quint64 groupId, bool post, const ClipGrade& grade, const QString& label);
+    /// Color page > Remote Version: makes the clip use the grade shared by every remote clip of
+    /// its media, or its local grade again; one undo step.
+    bool setClipRemoteGrade(quint64 timelineUid, quint64 clipId, bool on);
+
     /// Timeline > Output Blanking: sets the blanking aspect of @p timelineUid (0 = Off) as one
     /// undo step (nothing happens when unchanged or the timeline is unknown).
     bool setOutputBlanking(quint64 timelineUid, double aspect, const QString& label);
@@ -588,6 +610,10 @@ private:
     TimelineSet currentSet() const;
     /// Replaces the data of an inactive timeline (or the active one through m_timeline).
     void replaceTimeline(quint64 uid, std::shared_ptr<const TimelineData> data);
+    /// Runs @p change on every timeline (it returns whether it changed something) as part of
+    /// one undo step labelled @p label. True when a timeline changed.
+    bool editEveryTimeline(
+        const QString& label, const std::function<bool(TimelineData&)>& change);
     /// Inside an open edit: gives the Fusion clip @p nestedUid and every instance of it (in any
     /// timeline) the graph @p comp, so editing one instance updates all.
     void syncFusionInstances(quint64 nestedUid, const std::optional<Composition>& comp);

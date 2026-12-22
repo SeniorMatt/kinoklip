@@ -152,19 +152,86 @@ MixerValues MixerValues::at(const GradeNode& node, int64_t f)
     v.grey[2] = float(node.value(gk::MixerMonoB, f));
     v.mono = node.value(gk::MixerMono, f) >= 0.5;
     v.preserveLum = node.value(gk::MixerPreserve, f) >= 0.5;
+    const auto gamma = [&](const QString& key) {
+        return ChartGamma(std::clamp(int(std::lround(node.value(key, f))), 0, 6));
+    };
+    v.source = gamma(gk::MixerSourceGamma);
+    v.target = gamma(gk::MixerTargetGamma);
     return v;
 }
 
 bool MixerValues::isIdentity() const
 {
-    if (mono)
+    if (mono || (source != ChartGamma::None && source != target))
         return false;
     const float id[9] = {1, 0, 0, 0, 1, 0, 0, 0, 1};
     return std::equal(std::begin(id), std::end(id), std::begin(m));
 }
 
+float chartDecode(ChartGamma gamma, float v)
+{
+    const float a = std::fabs(v);
+    float l = a;
+    switch (gamma) {
+    case ChartGamma::SRgb:
+        l = a <= 0.04045f ? a / 12.92f : std::pow((a + 0.055f) / 1.055f, 2.4f);
+        break;
+    case ChartGamma::Gamma24:
+        l = std::pow(a, 2.4f);
+        break;
+    case ChartGamma::Gamma22:
+        l = std::pow(a, 2.2f);
+        break;
+    case ChartGamma::Gamma26:
+        l = std::pow(a, 2.6f);
+        break;
+    case ChartGamma::Rec709:
+        l = a < 0.081f ? a / 4.5f : std::pow((a + 0.099f) / 1.099f, 1.0f / 0.45f);
+        break;
+    case ChartGamma::None:
+    case ChartGamma::Linear:
+        break;
+    }
+    return std::copysign(l, v);
+}
+
+float chartEncode(ChartGamma gamma, float v)
+{
+    const float a = std::fabs(v);
+    float e = a;
+    switch (gamma) {
+    case ChartGamma::SRgb:
+        e = a <= 0.0031308f ? a * 12.92f : 1.055f * std::pow(a, 1.0f / 2.4f) - 0.055f;
+        break;
+    case ChartGamma::Gamma24:
+        e = std::pow(a, 1.0f / 2.4f);
+        break;
+    case ChartGamma::Gamma22:
+        e = std::pow(a, 1.0f / 2.2f);
+        break;
+    case ChartGamma::Gamma26:
+        e = std::pow(a, 1.0f / 2.6f);
+        break;
+    case ChartGamma::Rec709:
+        e = a < 0.018f ? a * 4.5f : 1.099f * std::pow(a, 0.45f) - 0.099f;
+        break;
+    case ChartGamma::None:
+    case ChartGamma::Linear:
+        break;
+    }
+    return std::copysign(e, v);
+}
+
 void applyMixer(const MixerValues& v, float c[3])
 {
+    if (v.source != ChartGamma::None) {
+        const float in[3] = {chartDecode(v.source, c[0]), chartDecode(v.source, c[1]),
+            chartDecode(v.source, c[2])};
+        for (int r = 0; r < 3; ++r)
+            c[r] = chartEncode(v.target,
+                v.m[r * 3] * in[0] + v.m[r * 3 + 1] * in[1] + v.m[r * 3 + 2] * in[2]);
+        return;
+    }
     if (v.mono) {
         float w[3] = {v.grey[0], v.grey[1], v.grey[2]};
         if (v.preserveLum) {

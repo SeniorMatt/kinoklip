@@ -11808,6 +11808,86 @@ Thank you for watching</source>
         <source>Cube LUT (*.cube)</source>
         <translation>Cube LUT (*.cube)</translation>
     </message>
+    <message>
+        <source>Group: %1</source>
+        <translation>Группа: %1</translation>
+    </message>
+    <message>
+        <source>Remote version</source>
+        <translation>Удалённая версия</translation>
+    </message>
+    <message>
+        <source>Matching shots…</source>
+        <translation>Подгонка кадров…</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Отмена</translation>
+    </message>
+    <message>
+        <source>Shot Match</source>
+        <translation>Подгонка кадра</translation>
+    </message>
+    <message>
+        <source>Nothing changed: the clips already match, or their pictures have too little to judge.</source>
+        <translation>Ничего не изменено: клипы уже совпадают или по их картинке нечего оценить.</translation>
+    </message>
+    <message>
+        <source>Shot Match to This Clip</source>
+        <translation>Подогнать под этот клип</translation>
+    </message>
+    <message>
+        <source>Ctrl- or Shift-click the clips that should look like this one</source>
+        <translation>Выделите Ctrl- или Shift-щелчком клипы, которые должны выглядеть так же</translation>
+    </message>
+    <message>
+        <source>Groups</source>
+        <translation>Группы</translation>
+    </message>
+    <message>
+        <source>Add into a New Group</source>
+        <translation>Добавить в новую группу</translation>
+    </message>
+    <message>
+        <source>Assign to Group</source>
+        <translation>Назначить группу</translation>
+    </message>
+    <message>
+        <source>Remove from Group</source>
+        <translation>Убрать из группы</translation>
+    </message>
+    <message>
+        <source>Rename Group…</source>
+        <translation>Переименовать группу…</translation>
+    </message>
+    <message>
+        <source>Dissolve Group</source>
+        <translation>Распустить группу</translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation>Показать</translation>
+    </message>
+    <message>
+        <source>All Clips</source>
+        <translation>Все клипы</translation>
+    </message>
+    <message>
+        <source>Clips in No Group</source>
+        <translation>Клипы без группы</translation>
+    </message>
+    <message>
+        <source>Use Remote Version</source>
+        <translation>Использовать удалённую версию</translation>
+    </message>
+    <message>
+        <source>One grade shared by every clip of the same media</source>
+        <translation>Одна коррекция для всех клипов одного медиафайла</translation>
+    </message>
+    <message>
+        <source>Rename Group</source>
+        <translation>Переименовать группу</translation>
+    </message>
 </context>
 <context>
     <name>kk::ColorCurvesPanel</name>
@@ -12789,6 +12869,30 @@ Thank you for watching</source>
     <message>
         <source>Remove Effects</source>
         <translation>Удалить эффекты</translation>
+    </message>
+    <message>
+        <source>Pre-Clip</source>
+        <translation>Pre-Clip</translation>
+    </message>
+    <message>
+        <source>Grade every clip of the group before its own grade (Group Pre-Clip)</source>
+        <translation>Коррекция всех клипов группы до их собственной (Group Pre-Clip)</translation>
+    </message>
+    <message>
+        <source>Post-Clip</source>
+        <translation>Post-Clip</translation>
+    </message>
+    <message>
+        <source>Grade every clip of the group after its own grade (Group Post-Clip)</source>
+        <translation>Коррекция всех клипов группы после их собственной (Group Post-Clip)</translation>
+    </message>
+    <message>
+        <source>Color Match</source>
+        <translation>Подбор цвета</translation>
+    </message>
+    <message>
+        <source>Correct the picture from a ColorChecker chart in it: put the grid on the chart, choose the gammas and press Match.</source>
+        <translation>Коррекция по мишени ColorChecker в кадре: наложите сетку на мишень, выберите гаммы и нажмите «Подогнать».</translation>
     </message>
 </context>
 <context>
@@ -32176,6 +32280,38 @@ Only enable plugins from people you trust.</source>
         <source>New Fusion Composition</source>
         <translation>Новая композиция Fusion</translation>
     </message>
+    <message>
+        <source>Group %1</source>
+        <translation>Группа %1</translation>
+    </message>
+    <message>
+        <source>Add into a New Group</source>
+        <translation>Добавить в новую группу</translation>
+    </message>
+    <message>
+        <source>Assign to Group</source>
+        <translation>Назначить группу</translation>
+    </message>
+    <message>
+        <source>Remove from Group</source>
+        <translation>Убрать из группы</translation>
+    </message>
+    <message>
+        <source>Rename Group</source>
+        <translation>Переименовать группу</translation>
+    </message>
+    <message>
+        <source>Dissolve Group</source>
+        <translation>Распустить группу</translation>
+    </message>
+    <message>
+        <source>Use Remote Version</source>
+        <translation>Использовать удалённую версию</translation>
+    </message>
+    <message>
+        <source>Use Local Version</source>
+        <translation>Использовать локальную версию</translation>
+    </message>
 </context>
 <context>
     <name>kk::ProjectCardDelegate</name>
@@ -41615,6 +41751,14 @@ Open a multicam clip from the media pool or move the playhead over one.</source>
         <source>HDR Highlight Falloff</source>
         <translation>Спад HDR: подсветки</translation>
     </message>
+    <message>
+        <source>Source Gamma</source>
+        <translation>Гамма источника</translation>
+    </message>
+    <message>
+        <source>Target Gamma</source>
+        <translation>Гамма результата</translation>
+    </message>
 </context>
 <context>
     <name>kk::gradewindowkeys</name>
@@ -43673,6 +43817,92 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>A picture of the clip could not be read.</source>
         <translation>Не удалось прочитать кадр клипа.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::ColorMatchPanel</name>
+    <message>
+        <source>sRGB</source>
+        <translation>sRGB</translation>
+    </message>
+    <message>
+        <source>Rec.709 (gamma 2.4)</source>
+        <translation>Rec.709 (гамма 2,4)</translation>
+    </message>
+    <message>
+        <source>Gamma 2.2</source>
+        <translation>Гамма 2,2</translation>
+    </message>
+    <message>
+        <source>Gamma 2.6</source>
+        <translation>Гамма 2,6</translation>
+    </message>
+    <message>
+        <source>Linear</source>
+        <translation>Линейная</translation>
+    </message>
+    <message>
+        <source>Rec.709 camera</source>
+        <translation>Rec.709 камеры</translation>
+    </message>
+    <message>
+        <source>Source</source>
+        <translation>Источник</translation>
+    </message>
+    <message>
+        <source>The gamma of the footage with the chart in it</source>
+        <translation>Гамма материала с цветовой мишенью</translation>
+    </message>
+    <message>
+        <source>Target</source>
+        <translation>Цель</translation>
+    </message>
+    <message>
+        <source>The gamma of the result</source>
+        <translation>Гамма результата</translation>
+    </message>
+    <message>
+        <source>Chart Grid</source>
+        <translation>Сетка мишени</translation>
+    </message>
+    <message>
+        <source>Show the grid over the viewer: drag its corners onto the chart, the dark skin patch at the top left</source>
+        <translation>Показать сетку в окне просмотра: перетащите углы на мишень, тёмный телесный квадрат — слева вверху</translation>
+    </message>
+    <message>
+        <source>Match</source>
+        <translation>Подогнать</translation>
+    </message>
+    <message>
+        <source>Correct the picture so the chart shows its published colours</source>
+        <translation>Исправить картинку так, чтобы мишень показывала свои эталонные цвета</translation>
+    </message>
+    <message>
+        <source>Color Match</source>
+        <translation>Подбор цвета</translation>
+    </message>
+    <message>
+        <source>There is no picture to read.</source>
+        <translation>Нет картинки для считывания.</translation>
+    </message>
+    <message>
+        <source>No correction: put the grid&apos;s corners on the chart, the dark skin patch at the top left.</source>
+        <translation>Коррекции нет: поставьте углы сетки на мишень, тёмный телесный квадрат — слева вверху.</translation>
+    </message>
+    <message>
+        <source>Mean error %1 → %2 (Delta E 2000), exposure %3 stops</source>
+        <translation>Средняя ошибка %1 → %2 (Delta E 2000), экспозиция %3 ступеней</translation>
+    </message>
+    <message>
+        <source>Reset Color Match</source>
+        <translation>Сбросить подбор цвета</translation>
+    </message>
+</context>
+<context>
+    <name>kk::ShotMatch</name>
+    <message>
+        <source>Shot Match</source>
+        <translation>Подгонка кадра</translation>
     </message>
 </context>
 </TS>

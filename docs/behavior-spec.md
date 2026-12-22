@@ -4543,3 +4543,12 @@ The Inspector's Transform, Cropping and Masks sections stay as they are (Resolve
   flips, anchor and crop are kept.
 - In the reframed copy, titles and clips that were made smaller than 100 % are scaled with the
   frame so they stay inside it.
+
+## 315. Shot Match, Color Match, Groups and Remote versions
+
+| # | Behaviour | Status |
+|---|---|---|
+| 315.1 | Clips strip: select clips, right-click another > Shot Match to This Clip. Each selected clip gets a corrector node "Shot Match" with per-channel Lift, Gamma, Gain and Saturation bringing brightness, contrast, white balance and saturation towards the reference, judged on five frames per clip; black bars, clipped and very saturated pixels are ignored; white balance counts near-neutral pixels only; the strength is limited; a clip it cannot improve is left alone. One undo step, progress with Cancel; matching again replaces the node. | done (test_colormatch) |
+| 315.2 | Color Match palette: a grid with four draggable corners over a ColorChecker Classic in the viewer, Source and Target gamma, Match solves a 3 x 3 matrix with exposure in linear light into an RGB Mixer of a node "Color Match"; every patch shows the reference, before and after and its CIEDE2000 error. Reference: X-Rite's values for charts made after November 2014 (as in darktable's colorchecker.h). | done (test_colormatch) |
+| 315.3 | Groups: Add into a New Group, Assign to Group, Remove from Group, Rename Group, Dissolve Group (clips strip > Groups); Pre-Clip and Post-Clip graphs for grouped clips; render order Group Pre-Clip > Clip > Group Post-Clip > Timeline on the GPU, the CPU and in exports; a group mark on the strip and Show (filter). Groups are project wide, so pasting a clip into another timeline keeps its group. Project format 25. Source: DaVinci Resolve Reference Manual (Color page, Groups). | done (test_colormatch, test_gradeexport) |
+| 315.4 | Use Remote Version (clips strip): one grade shared by every clip of the same media that uses it, next to the Local versions; switching back restores the local grade. One remote version per media; locked tracks keep their grade. | done (test_colormatch) |

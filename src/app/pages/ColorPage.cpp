@@ -20,6 +20,7 @@
 #include "ui/color/ColorMagicMask.h"
 #include "ui/color/ColorTracker.h"
 #include "ui/color/ColorNodeEditor.h"
+#include "ui/color/ColorMatchPanel.h"
 #include "ui/color/ColorPalettes.h"
 #include "ui/color/ColorSession.h"
 #include "ui/color/ColorViewerOverlay.h"
@@ -496,7 +497,18 @@ ColorPage::ColorPage(AppContext& ctx, QWidget* parent)
     connect(
         m_session, &ColorSession::selectedNodeChanged, m_pictureTimer, qOverload<>(&QTimer::start));
     connect(m_frames, &ColorFrameSource::inputChanged, m_pictureTimer, qOverload<>(&QTimer::start));
+    connect(m_preClipButton, &QToolButton::toggled, this, [this](bool on) {
+        if (on)
+            m_session->setTarget(ColorSession::Target::GroupPre);
+    });
+    connect(m_postClipButton, &QToolButton::toggled, this, [this](bool on) {
+        if (on)
+            m_session->setTarget(ColorSession::Target::GroupPost);
+    });
     connect(m_targetButton, &QToolButton::toggled, this, [this](bool timeline) {
+        // Unchecked because a group graph was picked: that button sets the target.
+        if (!timeline && !m_clipButton->isChecked())
+            return;
         m_session->setTarget(
             timeline ? ColorSession::Target::Timeline : ColorSession::Target::Clip);
     });
@@ -574,11 +586,26 @@ QWidget* ColorPage::buildViewer()
         ColorGlyph::TimelineMode, tr("Timeline"), QStringLiteral("ColorTargetButton"), targets);
     m_targetButton->setToolTip(tr("Grade the whole timeline (applied after the clip grades)"));
     auto* group = new QButtonGroup(targets);
+    // The graphs of the clip's group (spec 315), in the render order; shown for grouped clips.
+    m_preClipButton
+        = headerButton(tr("Pre-Clip"), QStringLiteral("ColorPreClipButton"), targets);
+    m_preClipButton->setToolTip(
+        tr("Grade every clip of the group before its own grade (Group Pre-Clip)"));
+    m_postClipButton
+        = headerButton(tr("Post-Clip"), QStringLiteral("ColorPostClipButton"), targets);
+    m_postClipButton->setToolTip(
+        tr("Grade every clip of the group after its own grade (Group Post-Clip)"));
+    m_preClipButton->hide();
+    m_postClipButton->hide();
+    group->addButton(m_preClipButton);
     group->addButton(m_clipButton);
+    group->addButton(m_postClipButton);
     group->addButton(m_targetButton);
     group->setExclusive(true);
     m_clipButton->setChecked(true);
+    tl->addWidget(m_preClipButton);
     tl->addWidget(m_clipButton);
+    tl->addWidget(m_postClipButton);
     tl->addWidget(m_targetButton);
     m_viewerFrame->addTitleBarLeadingWidget(targets);
     m_highlightButton = iconButton(
@@ -768,6 +795,10 @@ void ColorPage::buildPalettes()
         }
         return marks;
     });
+    m_colorMatch = new ColorMatchPanel(m_session, m_frames, m_overlay);
+    setPanelInfo(m_colorMatch, tr("Color Match"),
+        tr("Correct the picture from a ColorChecker chart in it: put the grid on the chart, "
+           "choose the gammas and press Match."));
     m_rgbMixer = new RgbMixerPanel(m_session);
     setPanelInfo(m_rgbMixer, tr("RGB Mixer"),
         tr("Mix the red, green and blue channels of the current node, or make it monochrome."));
@@ -792,13 +823,14 @@ void ColorPage::buildPalettes()
            "Dynamic keys change smoothly to the next one."));
     const QStringList names {tr("Primaries"), tr("Curves"), tr("Qualifier"), tr("Windows"),
         tr("LUTs"), tr("Blur"), tr("Tracker"), tr("RGB Mixer"), tr("AgX"), tr("Log"),
-        tr("Color Warper"), tr("HDR"), tr("Sizing"), tr("Keyframes"), tr("Magic Mask"), tr("Effects"), tr("Motion Effects")};
+        tr("Color Warper"), tr("HDR"), tr("Sizing"), tr("Keyframes"), tr("Magic Mask"), tr("Effects"), tr("Motion Effects"),
+        tr("Color Match")};
     const QList<ColorGlyph> glyphs {ColorGlyph::Primaries, ColorGlyph::Curves,
         ColorGlyph::Qualifier, ColorGlyph::Windows, ColorGlyph::Luts, ColorGlyph::Blur,
         ColorGlyph::Tracker, ColorGlyph::RgbMixer, ColorGlyph::Agx, ColorGlyph::Log,
         ColorGlyph::Warper, ColorGlyph::Hdr, ColorGlyph::Sizing, ColorGlyph::Keyframes,
         ColorGlyph::MagicMask, ColorGlyph::Blur, // (the Effects palette has no glyph of its own yet)
-        ColorGlyph::MotionEffects};
+        ColorGlyph::MotionEffects, ColorGlyph::ColorMatch};
     // Resolve's icon bar in two groups above their own panels: the wheel palettes (left) and the
     // secondary tools (centre); keyframes sit with the scopes (right, built by the constructor).
     const QList<QList<int>> groups {
@@ -807,7 +839,7 @@ void ColorPage::buildPalettes()
         {int(Palette::Curves), int(Palette::Warper), int(Palette::Qualifier),
             int(Palette::Windows), int(Palette::Tracker), int(Palette::Blur),
             int(Palette::Sizing), int(Palette::Luts), int(Palette::MagicMask), int(Palette::Effects),
-            int(Palette::MotionEffects)}};
+            int(Palette::MotionEffects), int(Palette::ColorMatch)}};
     const QMap<int, QWidget*> widgets {{int(Palette::Primaries), m_primaries},
         {int(Palette::Curves), m_curves}, {int(Palette::Qualifier), m_qualifier},
         {int(Palette::Windows), m_windows}, {int(Palette::Luts), m_luts},
@@ -815,7 +847,8 @@ void ColorPage::buildPalettes()
         {int(Palette::RgbMixer), m_rgbMixer}, {int(Palette::Agx), m_agx},
         {int(Palette::Log), m_log}, {int(Palette::Warper), m_warper}, {int(Palette::Hdr), m_hdr},
         {int(Palette::Sizing), m_sizing}, {int(Palette::MagicMask), m_magicMask},
-        {int(Palette::Effects), m_effects}, {int(Palette::MotionEffects), m_motionEffects}};
+        {int(Palette::Effects), m_effects}, {int(Palette::MotionEffects), m_motionEffects},
+        {int(Palette::ColorMatch), m_colorMatch}};
     PanelFrame* frames[2] {};
     for (int col = 0; col < 2; ++col) {
         auto* stack = new QStackedWidget;
@@ -909,7 +942,7 @@ ColorPage::Palette ColorPage::paletteOfColumn(int column) const
         Palette::Hdr, Palette::Agx};
     static const Palette kCentre[] {Palette::Curves, Palette::Warper, Palette::Qualifier,
         Palette::Windows, Palette::Tracker, Palette::Blur, Palette::Sizing, Palette::Luts,
-        Palette::MagicMask, Palette::Effects, Palette::MotionEffects};
+        Palette::MagicMask, Palette::Effects, Palette::MotionEffects, Palette::ColorMatch};
     if (column == 2)
         return Palette::Keyframes;
     const int i = m_columnStack[column]->currentIndex();
@@ -977,6 +1010,9 @@ void ColorPage::resetPalette(Palette p)
     case Palette::MotionEffects:
         m_motionEffects->resetAll();
         break;
+    case Palette::ColorMatch:
+        m_colorMatch->resetAll();
+        break;
     }
 }
 
@@ -998,7 +1034,7 @@ void ColorPage::showPalette(Palette palette)
             Palette::Hdr, Palette::Agx};
         static const QList<Palette> kCentre {Palette::Curves, Palette::Warper, Palette::Qualifier,
             Palette::Windows, Palette::Tracker, Palette::Blur, Palette::Sizing, Palette::Luts,
-        Palette::MagicMask, Palette::Effects, Palette::MotionEffects};
+        Palette::MagicMask, Palette::Effects, Palette::MotionEffects, Palette::ColorMatch};
         const qsizetype left = kLeft.indexOf(palette);
         const int col = left >= 0 ? 0 : 1;
         m_columnStack[col]->setCurrentIndex(int(col == 0 ? left : kCentre.indexOf(palette)));
@@ -1018,6 +1054,7 @@ void ColorPage::showPalette(Palette palette)
         syncViewerPick();
     // The window handles follow the palette picked last (Windows or Tracker), as before.
     m_overlay->setWindowControls(palette == Palette::Windows || palette == Palette::Tracker);
+    m_colorMatch->setShown(palette == Palette::ColorMatch);
 }
 
 ColorPage::Palette ColorPage::currentPalette() const
@@ -1442,23 +1479,38 @@ void ColorPage::updateHeader()
             name.isEmpty() ? tr("Clip") : name);
         if (m_session->grade().isEmpty())
             text += QStringLiteral(" — ") + tr("ungraded");
+        for (const GradeGroup& g : m_session->groups()) {
+            if (g.id == m_session->currentGroup())
+                text += QStringLiteral(" — ") + g.name;
+        }
     } else {
         text = tr("No clip under the playhead");
     }
     if (m_session->bypassAll())
         text += QStringLiteral(" — ") + tr("grades bypassed");
     m_title->setText(text);
-    m_nodesMode->setText(m_session->target() == ColorSession::Target::Timeline ? tr("Timeline")
-                                                                                : tr("Clip"));
+    const ColorSession::Target target = m_session->target();
+    m_nodesMode->setText(target == ColorSession::Target::Timeline ? tr("Timeline")
+            : target == ColorSession::Target::GroupPre           ? tr("Pre-Clip")
+            : target == ColorSession::Target::GroupPost          ? tr("Post-Clip")
+                                                                  : tr("Clip"));
     m_viewerFrame->setTitle(text);
     const QSignalBlocker block(m_bypassButton);
     m_bypassButton->setChecked(m_session->bypassAll());
     {
         const QSignalBlocker b1(m_targetButton);
         const QSignalBlocker b2(m_clipButton);
-        const bool timeline = m_session->target() == ColorSession::Target::Timeline;
-        m_targetButton->setChecked(timeline);
-        m_clipButton->setChecked(!timeline);
+        const QSignalBlocker b3(m_preClipButton);
+        const QSignalBlocker b4(m_postClipButton);
+        const bool grouped = m_session->currentGroup() != 0
+            && target != ColorSession::Target::Timeline;
+        m_preClipButton->setVisible(grouped);
+        m_postClipButton->setVisible(grouped);
+        QToolButton* shown = target == ColorSession::Target::Timeline ? m_targetButton
+            : target == ColorSession::Target::GroupPre              ? m_preClipButton
+            : target == ColorSession::Target::GroupPost             ? m_postClipButton
+                                                                     : m_clipButton;
+        shown->setChecked(true);
     }
     if (QAction* a = registryAction(m_ctx, QStringLiteral("color.timeline_grade"))) {
         const QSignalBlocker block(a);

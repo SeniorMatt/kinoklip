@@ -7,6 +7,7 @@
 // and edge blur, colour effects; render/EffectMath.h) are applied to the clip's picture, the
 // others are skipped (one warning per effect id); masks are applied as hard-edged clip paths
 // (maskMatte()).
+#include "core/GradeGroups.h"
 #include "core/CompLinks.h"
 #include "core/EditBehaviour.h"
 #include "core/CompOps.h"
@@ -498,7 +499,11 @@ private:
             applyPointEffects(clip, local,
                 m_timeline->fps.isValid() ? m_timeline->fps.toDouble() : 25.0, picture, solid);
         if (blend != Blend::Erase && isGraded(clip, local))
-            gradePicture(clip, m_grades, local, content, outScale, picture, pictureRect, solid);
+            {
+            ClipGrade joined;
+            gradePicture(clip, gradegroups::renderGrade(*m_timeline, clip, joined), m_grades,
+                local, content, outScale, picture, pictureRect, solid);
+        }
         if (blend == Blend::Erase) {
             solid = QColor(Qt::white);
             picture = QImage();
@@ -798,22 +803,25 @@ private:
     /// True if the Color page grade of @p clip changes its picture at @p local.
     bool isGraded(const ClipData& clip, int64_t local) const
     {
+        ClipGrade joined;
+        const ClipGrade& grade = gradegroups::renderGrade(*m_timeline, clip, joined);
         return clip.attributes.hasInputLut()
-            || (m_grades && !clip.grade.isEmpty() && !gradeops::isIdentity(clip.grade, local));
+            || (m_grades && !grade.isEmpty() && !gradeops::isIdentity(grade, local));
     }
 
     /// The clip's Color page grade on its picture (after the point effects, before the crop,
     /// masks and transform), the twin of the GPU layer pass: picture fractions map onto the
     /// content box (@p content, centred). A solid becomes an image first: a small one when the
     /// grade has no windows (uniform result), else one at the output resolution.
-    static void gradePicture(const ClipData& clip, bool withGrade, int64_t local, QSizeF content,
+    static void gradePicture(const ClipData& clip, const ClipGrade& grade, bool withGrade,
+        int64_t local, QSizeF content,
         double outScale, QImage& picture, QRectF& pictureRect, QColor& solid)
     {
         constexpr int kSolidImageEdge = 8;
         constexpr int kMaxSolidEdge = 4096;
         if (solid.isValid()) {
             const bool spatial = withGrade
-                && std::any_of(clip.grade.nodes.cbegin(), clip.grade.nodes.cend(),
+                && std::any_of(grade.nodes.cbegin(), grade.nodes.cend(),
                     [](const GradeNode& n) { return !n.windows.isEmpty(); });
             QSize size(kSolidImageEdge, kSolidImageEdge);
             if (spatial) {
@@ -834,7 +842,7 @@ private:
         g.originY = (-content.height() / 2 - pictureRect.y()) * py;
         g.width = content.width() * px;
         g.height = content.height() * py;
-        applyGrade(prepareClipGrade(withGrade ? clip.grade : ClipGrade {}, clip.attributes, local, g),
+        applyGrade(prepareClipGrade(withGrade ? grade : ClipGrade {}, clip.attributes, local, g),
             picture);
     }
 

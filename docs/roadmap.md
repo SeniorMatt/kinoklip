@@ -17,13 +17,13 @@ Version 0.18.0: the bugs and requests from GitHub, a new website, and these four
 
 - [ ] Audio: recording and ADR, plugins, surround formats, sound library
 - [ ] Plugins: point parameters with on-screen handles, a second input and mask inputs, multi-pass effects (a puppet-pin warp, trackers) in plugin API 2
-- [ ] Color: Color Match palette: Shot Match to another clip, and a colour chart
+- [x] Color: Color Match palette: Shot Match to another clip, and a colour chart (spec 315)
 - [ ] Background Removal: Keep / Remove brush to correct the model by hand
 - [ ] Interface: pop-out panels for several monitors (user request)
 - [ ] Media: tutorials for newcomers: a start-here series in the guide and on the website (user request: "there is almost no tutorials for Kinoklip")
 - [ ] Platform: a Flathub submission (a Kinoklip Flatpak repository already exists)
 - [ ] Platform: fewer dropped frames on the first play of 4K HEVC
-- [ ] Color: Versions of a grade (Local and Remote), Groups with Pre-Clip and Post-Clip grades (Remote versions and Groups are left)
+- [x] Color: Versions of a grade (Local and Remote), Groups with Pre-Clip and Post-Clip grades (spec 234, 315)
 
 - [ ] Platform: macOS version (Apple Silicon first, then Intel; signing and notarization) (owner, 2026-12-21)
 - [ ] Platform: nightly builds every day from the latest code for Linux, ARM, Windows and the Flatpak nightly branch, published only when the full tests pass

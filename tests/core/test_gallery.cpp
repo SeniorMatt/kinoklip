@@ -200,7 +200,7 @@ private slots:
         QVERIFY(file.open(QIODevice::ReadOnly));
         const QJsonObject root = QJsonDocument::fromJson(file.readAll()).object();
         file.close();
-        QCOMPARE(root.value(QStringLiteral("formatVersion")).toInt(), serialization::kFormatVersion);
+        QCOMPARE(root.value(QStringLiteral("formatVersion")).toInt(), serialization::kFormatVersionWithoutGroups);
         QVERIFY(root.contains(QStringLiteral("galleryExtra")));
         Project back;
         back.setPowerGradeFile(fileOf(dir, QStringLiteral("pg.json")));

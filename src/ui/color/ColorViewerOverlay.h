@@ -6,6 +6,7 @@
 
 #include <functional>
 #include "core/Grade.h"
+#include "render/ColorMatch.h"
 
 #include <QImage>
 #include <QPointer>
@@ -112,6 +113,15 @@ public:
     /// every viewer zoom.
     [[nodiscard]] QPointF markPos(const PromptMark& mark) const;
 
+    /// The Color Match chart grid (spec 315), in fractions of the program frame; its four
+    /// corners are dragged in the viewer.
+    void setChartVisible(bool on);
+    [[nodiscard]] bool chartVisible() const { return m_chartVisible; }
+    [[nodiscard]] const colormatch::Quad& chartQuad() const { return m_chart; }
+    void setChartQuad(const colormatch::Quad& quad);
+    /// Widget position of corner @p i of the chart grid.
+    [[nodiscard]] QPointF chartCorner(int i) const;
+
 Q_SIGNALS:
     /// The eyedropper picked @p frameRect (fractions of the program frame; zero size = a point).
     void pickRequested(const QRectF& frameRect);
@@ -143,6 +153,12 @@ private:
     std::function<QVector<PromptMark>()> m_promptProvider;
     QImage m_wipe;
     double m_wipePos = 0.5;
+
+    bool m_chartVisible = false;
+    colormatch::Quad m_chart {QPointF(0.3, 0.3), QPointF(0.7, 0.3), QPointF(0.7, 0.7),
+        QPointF(0.3, 0.7)};
+    int m_chartDrag = -1;
+    void paintChart(QPainter& p) const;
 
     // Drag state.
     HandleHit m_drag;

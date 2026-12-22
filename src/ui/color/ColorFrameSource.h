@@ -79,6 +79,11 @@ public:
     void setActive(bool active);
     [[nodiscard]] bool isActive() const { return m_active; }
 
+    /// Renders @p timeline at @p frame and waits for it with the event loop running (Shot
+    /// Match and its progress dialog). Null without a compositor.
+    [[nodiscard]] QImage renderNow(
+        std::shared_ptr<const TimelineData> timeline, int64_t frame, QSize size);
+
     /// The ungraded playhead frame (null before the first render).
     [[nodiscard]] const QImage& input() const { return m_input; }
     /// Sets the input picture directly (tests, and engines without a compositor).
@@ -140,6 +145,8 @@ private:
     [[nodiscard]] ClipGrade cutAt(quint64 nodeId, bool includeNode) const;
     [[nodiscard]] QByteArray signature(quint64 clipId) const;
     void renderInputNow();
+    /// The grades before the graph being edited (Group Pre-Clip, the clip's) onto @p image.
+    void applyEarlierStages(QImage& image) const;
     void renderThumbnailsNow();
     void renderDetailsNow();
     void enqueue(Job job);

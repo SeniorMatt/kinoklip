@@ -91,6 +91,14 @@ void logZoneWeights(float y, float low, float high, float w[3]);
 /// luma, Color Boost (saturation scaled by 1 - the colour's own saturation). No clamping.
 void applyPrimaries(const PrimaryValues& p, float rgb[3]);
 
+/// Transfer functions of the Color Match palette (stored as numbers in grades: keep the order).
+/// SRgb: IEC 61966-2-1; Gamma24: BT.1886 display; Rec709: the BT.709 camera curve.
+enum class ChartGamma { None, SRgb, Gamma24, Gamma22, Gamma26, Linear, Rec709 };
+/// Encoded value to linear light (odd for negative values, so nothing is clipped).
+[[nodiscard]] float chartDecode(ChartGamma gamma, float v);
+/// The inverse of chartDecode().
+[[nodiscard]] float chartEncode(ChartGamma gamma, float v);
+
 /// RGB Mixer palette of a node at one frame (row-major: out = m * in; row 0 makes the red
 /// output). Monochrome replaces the matrix by one grey weighting of R, G and B.
 struct MixerValues
@@ -99,6 +107,9 @@ struct MixerValues
     bool mono = false;
     float grey[3] = {0.3f, 0.59f, 0.11f};
     bool preserveLum = false;
+    /// Color Match: decode, matrix in linear light, encode (source None = plain matrix).
+    ChartGamma source = ChartGamma::None;
+    ChartGamma target = ChartGamma::None;
 
     /// The values of @p node at frame @p localFrame.
     [[nodiscard]] static MixerValues at(const GradeNode& node, int64_t localFrame);

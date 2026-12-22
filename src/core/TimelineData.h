@@ -164,6 +164,19 @@ struct GradeVersion
     friend bool operator==(const GradeVersion&, const GradeVersion&) = default;
 };
 
+/// A group of clips (Color page > Groups): its clips share the Group Pre-Clip grade (before
+/// their own grade) and the Group Post-Clip grade (after it; core/GradeGroups.h). Keyframes are
+/// clip-local frames. Every timeline of a project holds the same list
+/// (Project::syncDerived() copies it into new ones).
+struct GradeGroup
+{
+    quint64 id = 0; ///< non-zero, unique in the project
+    QString name;
+    ClipGrade pre;
+    ClipGrade post;
+    friend bool operator==(const GradeGroup&, const GradeGroup&) = default;
+};
+
 struct ClipData
 {
     quint64 id = 0; ///< unique within the timeline; 0 = not yet placed (EditOps assign one)
@@ -270,6 +283,12 @@ struct ClipData
     /// gradeVersion holds an old copy: `grade` above is the version in use.
     QVector<GradeVersion> gradeVersions;
     int gradeVersion = 0; ///< index of the version in use in gradeVersions
+    quint64 group = 0; ///< GradeGroup::id of the clip's group (0 = in none)
+    /// Color page > Remote Version: `grade` is then shared by every remote clip of the same
+    /// media (core/GradeGroups.h; Project keeps them in step).
+    bool gradeRemote = false;
+    /// The grade not in use: the local one while gradeRemote, the last remote one otherwise.
+    ClipGrade gradeStash;
     /// Stabilization (core/Stabilization.h, spec section 58): the Inspector's settings and the
     /// measured camera path, keyed by source frame. Applied before Dynamic Zoom and the clip's
     /// own transform. Default (off, no data) = a clip that never had it.
@@ -448,6 +467,8 @@ struct TimelineData
     /// Timeline grade (Color page): applied to the composite of every video track, after the
     /// clip grades and before the captions and the output. Keyframes in timeline frames.
     ClipGrade grade;
+    /// Color page groups (GradeGroup), the same list in every timeline of a project.
+    QVector<GradeGroup> gradeGroups;
     /// Timeline > Output Blanking: aspect ratio (width / height) of the picture left visible,
     /// black bars outside it (core/OutputBlanking.h); 0 = Off. Per timeline, saved with it,
     /// drawn by every renderer last (viewers, renders, exports).

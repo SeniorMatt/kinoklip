@@ -4,6 +4,7 @@
 // setTimelineGrade()). The widgets only map input to it; the graph maths is core/Grade.h.
 #pragma once
 
+#include "core/TimelineData.h"
 #include "core/Grade.h"
 #include "core/KeyRows.h"
 
@@ -36,7 +37,9 @@ class ColorSession : public QObject
 public:
     enum class Target {
         Clip,
-        Timeline
+        Timeline,
+        GroupPre, ///< the Group Pre-Clip grade of the graded clip's group (spec 315)
+        GroupPost ///< its Group Post-Clip grade
     };
 
     explicit ColorSession(AppContext& ctx, QObject* parent = nullptr);
@@ -46,11 +49,18 @@ public:
     [[nodiscard]] Target target() const { return m_target; }
     void setTarget(Target target);
     /// The graded clip (0: none, or the timeline grade is the target).
-    [[nodiscard]] quint64 clipId() const { return m_target == Target::Clip ? m_clipId : 0; }
+    [[nodiscard]] quint64 clipId() const { return m_target == Target::Timeline ? 0 : m_clipId; }
     /// The clip the page would show at the playhead (see the class doc).
     [[nodiscard]] quint64 clipAtPlayhead() const;
     /// Shows clip @p clipId (0: the clip at the playhead).
     void openClip(quint64 clipId);
+    /// The group of the graded clip (0: in none).
+    [[nodiscard]] quint64 currentGroup() const;
+    /// True for the Group Pre-Clip and Post-Clip targets.
+    [[nodiscard]] bool editsGroup() const
+    {
+        return m_target == Target::GroupPre || m_target == Target::GroupPost;
+    }
     /// True when there is something to grade (a clip, or the timeline target).
     [[nodiscard]] bool hasGrade() const { return m_target == Target::Timeline || m_clipId != 0; }
     /// The current grade (empty when ungraded or nothing is open).
@@ -137,6 +147,20 @@ public:
     bool resetNode(quint64 id = 0);
     /// Removes the whole grade.
     bool resetGrade();
+
+    // ---- Groups and Remote versions (spec 315) ----
+
+    /// The project's groups.
+    [[nodiscard]] QVector<GradeGroup> groups() const;
+    /// The group of clip @p clipId (0: none).
+    [[nodiscard]] quint64 groupOf(quint64 clipId) const;
+    /// Add into a New Group / Assign to Group / Remove from Group (group 0) for @p clipIds.
+    quint64 addGroup(const QVector<quint64>& clipIds, const QString& name = {});
+    int assignGroup(const QVector<quint64>& clipIds, quint64 groupId);
+    bool renameGroup(quint64 groupId, const QString& name);
+    bool dissolveGroup(quint64 groupId);
+    [[nodiscard]] bool isRemote(quint64 clipId) const;
+    bool setRemote(quint64 clipId, bool on);
 
     // ---- Local versions (clip thumbnail menu; core/GradeVersions.h) ----
 

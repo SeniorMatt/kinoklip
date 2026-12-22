@@ -6,6 +6,7 @@
 
 #include "core/EditOps.h"
 #include "core/EffectRegistry.h"
+#include "core/GradeGroups.h"
 #include "core/GradeMath.h"
 #include "core/GradeGallery.h"
 #include "core/GradeKeyframes.h"
@@ -123,7 +124,7 @@ void ColorSession::reload()
 {
     const TimelineData& data = m_ctx.project->timeline()->data();
     quint64 clip = 0;
-    if (m_target == Target::Clip) {
+    if (m_target != Target::Timeline) {
         // A pinned clip stays while the playhead is on it (or nothing else is there).
         const ClipData* pinned = m_pinned ? editops::clipById(data, m_pinned) : nullptr;
         const int64_t playhead = m_ctx.project->timeline()->playhead();
@@ -137,10 +138,20 @@ void ColorSession::reload()
     const bool otherClip = clip != m_clipId;
     m_clipId = clip;
     ClipGrade grade;
+    // A group graph is only there for a grouped clip: back to the clip's own elsewhere.
+    const ClipData* graded = editops::clipById(data, m_clipId);
+    const GradeGroup* group = graded ? gradegroups::find(data, graded->group) : nullptr;
+    const bool noGroup = editsGroup() && !group;
+    if (noGroup)
+        m_target = Target::Clip;
     if (m_target == Target::Timeline)
         grade = data.grade;
-    else if (const ClipData* c = editops::clipById(data, m_clipId))
-        grade = c->grade;
+    else if (m_target == Target::GroupPre)
+        grade = group->pre;
+    else if (m_target == Target::GroupPost)
+        grade = group->post;
+    else if (graded)
+        grade = graded->grade;
     // A keyframed grade has other values at another frame: the palettes, thumbnails and
     // highlight follow the playhead.
     const int64_t frame = m_target == Target::Timeline || clip ? gradeFrameOf(clip) : 0;
@@ -176,7 +187,7 @@ void ColorSession::reload()
     // selected earlier.
     if (otherClip && m_clipId && !m_selectedClips.isEmpty() && !m_selectedClips.contains(m_clipId))
         setSelectedClips({});
-    if (otherClip)
+    if (otherClip || noGroup)
         emit clipChanged();
     if (changed)
         emit gradeChanged();
@@ -335,6 +346,65 @@ bool ColorSession::ungroupNode(quint64 id)
     return true;
 }
 
+quint64 ColorSession::currentGroup() const
+{
+    return groupOf(m_clipId);
+}
+
+quint64 ColorSession::groupOf(quint64 clipId) const
+{
+    const ClipData* c = editops::clipById(m_ctx.project->timeline()->data(), clipId);
+    return c ? c->group : 0;
+}
+
+QVector<GradeGroup> ColorSession::groups() const
+{
+    return m_ctx.project->gradeGroups();
+}
+
+quint64 ColorSession::addGroup(const QVector<quint64>& clipIds, const QString& name)
+{
+    const quint64 id
+        = m_ctx.project->addGradeGroup(m_ctx.project->activeTimelineUid(), clipIds, name);
+    reload();
+    return id;
+}
+
+int ColorSession::assignGroup(const QVector<quint64>& clipIds, quint64 groupId)
+{
+    const int n = m_ctx.project->setClipsGradeGroup(
+        m_ctx.project->activeTimelineUid(), clipIds, groupId);
+    reload();
+    return n;
+}
+
+bool ColorSession::renameGroup(quint64 groupId, const QString& name)
+{
+    return m_ctx.project->renameGradeGroup(groupId, name);
+}
+
+bool ColorSession::dissolveGroup(quint64 groupId)
+{
+    const bool ok = m_ctx.project->dissolveGradeGroup(groupId);
+    reload();
+    return ok;
+}
+
+bool ColorSession::isRemote(quint64 clipId) const
+{
+    const ClipData* c = editops::clipById(m_ctx.project->timeline()->data(), clipId);
+    return c && c->gradeRemote;
+}
+
+bool ColorSession::setRemote(quint64 clipId, bool on)
+{
+    const bool ok
+        = m_ctx.project->setClipRemoteGrade(m_ctx.project->activeTimelineUid(), clipId, on);
+    if (ok && clipId == m_clipId)
+        reload();
+    return ok;
+}
+
 QStringList ColorSession::localVersions(quint64 clipId) const
 {
     const ClipData* c = editops::clipById(m_ctx.project->timeline()->data(), clipId);
@@ -391,7 +461,9 @@ bool ColorSession::commit(const ClipGrade& grade, const QString& label)
     Project* p = m_ctx.project;
     const quint64 uid = p->activeTimelineUid();
     const bool ok = m_target == Target::Timeline ? p->setTimelineGrade(uid, grade, label)
-                                                 : p->setClipGrade(uid, m_clipId, grade, label);
+        : editsGroup()
+        ? p->setGroupGrade(currentGroup(), m_target == Target::GroupPost, grade, label)
+        : p->setClipGrade(uid, m_clipId, grade, label);
     reload(); // inside a gesture Timeline::changed() comes at its end
     return ok;
 }
@@ -1163,7 +1235,7 @@ void ColorSession::gradeClip(quint64 clipId)
     const ClipData* c = editops::clipById(m_ctx.project->timeline()->data(), clipId);
     if (!c)
         return;
-    if (m_target != Target::Clip)
+    if (m_target == Target::Timeline)
         setTarget(Target::Clip);
     m_pinned = clipId;
     Timeline* timeline = m_ctx.project->timeline();
@@ -1195,7 +1267,7 @@ int ColorSession::pasteGrade(const QVector<quint64>& clipIds)
         return 0;
     QVector<quint64> targets = clipIds.isEmpty() ? m_selectedClips : clipIds;
     if (targets.isEmpty()) {
-        if (m_target == Target::Timeline)
+        if (m_target != Target::Clip)
             return commit(m_clipboard, tr("Paste Grade")) ? 1 : 0;
         if (!m_clipId)
             return 0;
@@ -1291,10 +1363,10 @@ int ColorSession::applyGrade(
         return 0;
     Project* p = m_ctx.project;
     const quint64 uid = p->activeTimelineUid();
-    if (clipIds.isEmpty() && m_target == Target::Timeline) {
+    if (clipIds.isEmpty() && m_target != Target::Clip) {
         ClipGrade g = grade;
         if (append) {
-            g = p->timelineGrade(uid);
+            g = m_grade;
             gradeops::appendGraph(g, grade);
         }
         return commit(g, label) ? 1 : 0;
@@ -1507,7 +1579,7 @@ void ColorSession::setAutoKeyframe(bool on)
 bool ColorSession::hasSizing(SizingScope scope) const
 {
     if (scope == SizingScope::Input)
-        return m_target == Target::Clip && m_clipId != 0;
+        return m_target != Target::Timeline && m_clipId != 0;
     return true;
 }
 
@@ -1519,7 +1591,7 @@ ParamSet ColorSession::sizingOf(SizingScope scope) const
 int64_t ColorSession::sizingFrame(SizingScope scope) const
 {
     if (scope == SizingScope::Input)
-        return m_target == Target::Clip ? gradeFrameOf(m_clipId) : 0;
+        return m_target != Target::Timeline ? gradeFrameOf(m_clipId) : 0;
     return m_ctx.project->timeline()->playhead();
 }
 

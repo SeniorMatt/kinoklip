@@ -38,6 +38,7 @@ class KeyPanel;
 class LutBrowser;
 class BlurPanel;
 class MotionEffectsPanel;
+class ColorMatchPanel;
 class RgbMixerPanel;
 class AgxPanel;
 class WarperPanel;
@@ -95,7 +96,8 @@ public:
         Keyframes,
         MagicMask, ///< Magic Mask (Optional AI, spec 226); last so the ids of the others stay
         Effects, ///< video effects and OpenFX plugins on the node (Effects Library)
-        MotionEffects ///< Motion Effects (temporal / spatial noise reduction, motion blur)
+        MotionEffects, ///< Motion Effects (temporal / spatial noise reduction, motion blur)
+        ColorMatch ///< Color Match: a colour chart (spec 315)
     };
 
     explicit ColorPage(AppContext& ctx, QWidget* parent = nullptr);
@@ -120,6 +122,7 @@ public:
     [[nodiscard]] LutBrowser* luts() const { return m_luts; }
     [[nodiscard]] BlurPanel* blur() const { return m_blur; }
     [[nodiscard]] MotionEffectsPanel* motionEffects() const { return m_motionEffects; }
+    [[nodiscard]] ColorMatchPanel* colorMatch() const { return m_colorMatch; }
     [[nodiscard]] RgbMixerPanel* rgbMixer() const { return m_rgbMixer; }
     [[nodiscard]] AgxPanel* agx() const { return m_agx; }
     [[nodiscard]] WarperPanel* warper() const { return m_warper; }
@@ -221,6 +224,8 @@ private:
     QLabel* m_timecode = nullptr;
     QLabel* m_nodesMode = nullptr; ///< "Clip" / "Timeline" in the nodes header
     QToolButton* m_clipButton = nullptr;
+    QToolButton* m_preClipButton = nullptr; ///< Group Pre-Clip graph (grouped clips only)
+    QToolButton* m_postClipButton = nullptr;
     QToolButton* m_targetButton = nullptr; ///< "Timeline": checked = the timeline grade
     QToolButton* m_bypassButton = nullptr;
     QToolButton* m_highlightButton = nullptr;
@@ -236,6 +241,7 @@ private:
     LutBrowser* m_luts = nullptr;
     BlurPanel* m_blur = nullptr;
     MotionEffectsPanel* m_motionEffects = nullptr;
+    ColorMatchPanel* m_colorMatch = nullptr;
     RgbMixerPanel* m_rgbMixer = nullptr;
     AgxPanel* m_agx = nullptr;
     WarperPanel* m_warper = nullptr;

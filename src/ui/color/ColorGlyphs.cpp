@@ -218,6 +218,11 @@ void drawGlyph(QPainter& p, ColorGlyph glyph, const QColor& color)
         line(p, 1.8, 8, 5.2, 8);
         line(p, 1.8, 9.8, 5.2, 9.8);
         break;
+    case ColorGlyph::ColorMatch:
+        for (int row = 0; row < 2; ++row)
+            for (int column = 0; column < 3; ++column)
+                p.drawRoundedRect(QRectF(1.8 + column * 4.5, 4.0 + row * 4.5, 3.4, 3.4), 0.8, 0.8);
+        break;
     }
 }
 
@@ -446,6 +451,11 @@ void drawGlyphKinoklip(QPainter& p, ColorGlyph glyph, const QColor& color)
         line(p, 1.6, 6, 5.2, 6);
         line(p, 1.6, 8, 5.2, 8);
         line(p, 1.6, 10, 5.2, 10);
+        break;
+    case ColorGlyph::ColorMatch:
+        for (int row = 0; row < 2; ++row)
+            for (int column = 0; column < 3; ++column)
+                p.drawRoundedRect(QRectF(1.8 + column * 4.5, 4.0 + row * 4.5, 3.4, 3.4), 0.8, 0.8);
         break;
     }
 }

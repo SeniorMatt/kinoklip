@@ -3,6 +3,7 @@
 #include "ui/color/ColorBrowsers.h"
 
 #include "core/EditOps.h"
+#include "core/GradeGroups.h"
 #include "core/GalleryStillFiles.h"
 #include "core/GradeGallery.h"
 #include "core/MediaPool.h"
@@ -12,6 +13,7 @@
 #include "ui/color/ColorFrameSource.h"
 #include "ui/color/ColorPalettes.h"
 #include "ui/color/ColorSession.h"
+#include "ui/color/ShotMatch.h"
 #include "ui/common/InputLutMenu.h"
 #include "ui/common/SchemeColors.h"
 #include "ui/common/StyleTokens.h"
@@ -26,6 +28,7 @@
 #include <QScopedValueRollback>
 #include <QFileDialog>
 #include <QMessageBox>
+#include <QProgressDialog>
 #include <QRegularExpression>
 #include <QContextMenuEvent>
 #include <QHBoxLayout>
@@ -55,6 +58,16 @@ constexpr int kGradedRole = Qt::UserRole + 3;
 constexpr int kCurrentRole = Qt::UserRole + 4;
 constexpr int kNumberRole = Qt::UserRole + 5;
 constexpr int kNameRole = Qt::UserRole + 6;
+constexpr int kGroupRole = Qt::UserRole + 7; ///< 1-based number of the clip's group, 0 = none
+constexpr int kRemoteRole = Qt::UserRole + 8;
+
+/// The mark colours of the first groups; further ones start over.
+QColor groupColor(int number)
+{
+    static const QColor colors[] = {QColor(232, 153, 44), QColor(76, 155, 232),
+        QColor(186, 104, 200), QColor(90, 200, 120), QColor(226, 88, 88), QColor(214, 200, 70)};
+    return colors[std::max(0, number - 1) % int(std::size(colors))];
+}
 
 /// Paints a clips strip entry: number and track over the thumbnail, timecode below; the
 /// clip being graded outlined, a mark on graded clips, selected clips tinted.
@@ -137,6 +150,20 @@ public:
             p->setBrush(QColor(90, 200, 120));
             p->drawEllipse(QPointF(thumb.right() - 6, thumb.top() + 6), 3.5, 3.5);
         }
+        // Group mark (its number on the group's colour) and "R" for a Remote version.
+        QRect mark(thumb.left() + 2, thumb.bottom() - 15, 15, 14);
+        const auto chip = [&](const QString& text, const QColor& fill) {
+            p->setPen(Qt::NoPen);
+            p->setBrush(fill);
+            p->drawRoundedRect(mark, 2, 2);
+            p->setPen(Qt::black);
+            p->drawText(mark, Qt::AlignCenter, text);
+            mark.translate(mark.width() + 2, 0);
+        };
+        if (const int group = index.data(kGroupRole).toInt())
+            chip(QString::number(group), groupColor(group));
+        if (index.data(kRemoteRole).toBool())
+            chip(QStringLiteral("R"), QColor(200, 200, 205));
         if (selected) {
             // Selected clips (the targets of Copy / Paste Grade) are framed, so a Shift / Ctrl
             // selection can be seen; the current clip's playhead-coloured frame sits inside.
@@ -975,13 +1002,68 @@ void ColorClipStrip::rebuild()
         it->setData(kStartRole, timecode::formatRecord(c.start, data));
         it->setData(kGradedRole, !c.grade.isEmpty());
         it->setData(kNameRole, c.name);
-        it->setToolTip(c.name.isEmpty() ? tr("Clip %1").arg(i + 1) : c.name);
+        it->setData(kRemoteRole, c.gradeRemote);
+        int group = 0;
+        QString tip = c.name.isEmpty() ? tr("Clip %1").arg(i + 1) : c.name;
+        for (int g = 0; g < data.gradeGroups.size(); ++g) {
+            if (data.gradeGroups[g].id == c.group) {
+                group = g + 1;
+                tip += QLatin1Char('\n') + tr("Group: %1").arg(data.gradeGroups[g].name);
+            }
+        }
+        if (c.gradeRemote)
+            tip += QLatin1Char('\n') + tr("Remote version");
+        it->setData(kGroupRole, group);
+        it->setToolTip(tip);
         if (m_frames)
             it->setData(Qt::DecorationRole, m_frames->thumbnail(c.id));
         it->setSelected(m_session->selectedClips().contains(c.id));
     }
     m_updating = false;
+    applyGroupFilter();
     updateCurrent();
+}
+
+void ColorClipStrip::applyGroupFilter()
+{
+    const TimelineData& data = m_project->timeline()->data();
+    if (m_groupFilter != 0 && m_groupFilter != kUngroupedFilter
+        && !gradegroups::find(data, m_groupFilter))
+        m_groupFilter = 0;
+    for (int i = 0; i < count() && i < m_clips.size(); ++i) {
+        const ClipData* c = editops::clipById(data, m_clips[i]);
+        const bool show = m_groupFilter == 0 || (c
+            && (m_groupFilter == kUngroupedFilter ? c->group == 0 : c->group == m_groupFilter));
+        item(i)->setHidden(!show);
+    }
+}
+
+void ColorClipStrip::shotMatch(quint64 reference, const QVector<quint64>& clipIds)
+{
+    const TimelineData& data = m_project->timeline()->data();
+    if (!m_frames || data.width <= 0 || data.height <= 0)
+        return;
+    const QSize size(shotmatch::kFrameWidth,
+        std::max(1, shotmatch::kFrameWidth * data.height / data.width));
+    QProgressDialog progress(tr("Matching shots…"), tr("Cancel"), 0, 100, window());
+    progress.setObjectName(QStringLiteral("ShotMatchProgress"));
+    progress.setWindowModality(Qt::ApplicationModal);
+    progress.setMinimumDuration(400);
+    const shotmatch::Result result = shotmatch::run(*m_project,
+        m_project->activeTimelineUid(), reference, clipIds,
+        [this, size](std::shared_ptr<const TimelineData> timeline, int64_t frame) {
+            return m_frames->renderNow(std::move(timeline), frame, size);
+        },
+        [&progress](int done, int total) {
+            progress.setMaximum(total);
+            progress.setValue(done);
+            return !progress.wasCanceled();
+        });
+    progress.reset();
+    if (!result.cancelled && result.matched == 0)
+        QMessageBox::information(this, tr("Shot Match"),
+            tr("Nothing changed: the clips already match, or their pictures have too little "
+               "to judge."));
 }
 
 void ColorClipStrip::updateCurrent()
@@ -1050,6 +1132,47 @@ void ColorClipStrip::contextMenuEvent(QContextMenuEvent* event)
     QAction* paste = menu.addAction(tr("Paste Grade"));
     paste->setEnabled(m_session->hasCopiedGrade());
     QAction* reset = menu.addAction(tr("Reset Grade"));
+    QAction* match = menu.addAction(tr("Shot Match to This Clip"));
+    match->setEnabled(!others.isEmpty());
+    match->setToolTip(tr("Ctrl- or Shift-click the clips that should look like this one"));
+    menu.addSeparator();
+    // Groups: the clicked clip and, when it is one of them, the selected ones.
+    QVector<quint64> members = others;
+    members.prepend(clip);
+    if (!m_session->selectedClips().contains(clip))
+        members = {clip};
+    const quint64 ownGroup = m_session->groupOf(clip);
+    const QVector<GradeGroup> groups = m_session->groups();
+    QMenu* groupMenu = menu.addMenu(tr("Groups"));
+    groupMenu->setObjectName(QStringLiteral("GroupMenu"));
+    QAction* newGroup = groupMenu->addAction(tr("Add into a New Group"));
+    QMenu* assignMenu = groupMenu->addMenu(tr("Assign to Group"));
+    assignMenu->setEnabled(!groups.isEmpty());
+    for (const GradeGroup& g : groups) {
+        QAction* a = assignMenu->addAction(g.name);
+        a->setData(g.id);
+        a->setCheckable(true);
+        a->setChecked(g.id == ownGroup);
+    }
+    QAction* leave = groupMenu->addAction(tr("Remove from Group"));
+    leave->setEnabled(ownGroup != 0);
+    QAction* renameGroup = groupMenu->addAction(tr("Rename Group…"));
+    renameGroup->setEnabled(ownGroup != 0);
+    QAction* dissolve = groupMenu->addAction(tr("Dissolve Group"));
+    dissolve->setEnabled(ownGroup != 0);
+    QMenu* showMenu = menu.addMenu(tr("Show"));
+    showMenu->setObjectName(QStringLiteral("GroupFilterMenu"));
+    showMenu->setEnabled(!groups.isEmpty());
+    const auto addFilter = [&](const QString& text, quint64 filter) {
+        QAction* a = showMenu->addAction(text);
+        a->setData(filter);
+        a->setCheckable(true);
+        a->setChecked(m_groupFilter == filter);
+    };
+    addFilter(tr("All Clips"), 0);
+    addFilter(tr("Clips in No Group"), kUngroupedFilter);
+    for (const GradeGroup& g : groups)
+        addFilter(g.name, g.id);
     menu.addSeparator();
     // Resolve's Local Version: several grades per clip, one in use; a clip on a locked track
     // keeps its versions.
@@ -1071,6 +1194,14 @@ void ColorClipStrip::contextMenuEvent(QContextMenuEvent* event)
     QAction* renameVersion = versionMenu->addAction(tr("Rename Version…"));
     QAction* deleteVersion = versionMenu->addAction(tr("Delete Version"));
     deleteVersion->setEnabled(versions.size() > 1);
+    // Resolve's Remote Version: one grade for every clip of the same media.
+    const ClipData* clicked = editops::clipById(m_project->timeline()->data(), clip);
+    QAction* remote = menu.addAction(tr("Use Remote Version"));
+    remote->setCheckable(true);
+    remote->setChecked(m_session->isRemote(clip));
+    remote->setEnabled(clicked && clicked->kind == ClipKind::Media);
+    remote->setToolTip(tr("One grade shared by every clip of the same media"));
+    versionMenu->setEnabled(!remote->isChecked());
     menu.addSeparator();
     QMenu* lutMenu = menu.addMenu(tr("Generate 3D LUT (CUBE)"));
     lutMenu->setObjectName(QStringLiteral("GenerateLutMenu"));
@@ -1096,6 +1227,48 @@ void ColorClipStrip::contextMenuEvent(QContextMenuEvent* event)
         inputMenu->setEnabled(false);
     }
     QAction* chosen = menu.exec(event->globalPos());
+    if (chosen == match) {
+        shotMatch(clip, others);
+        return;
+    }
+    if (chosen == remote) {
+        m_session->setRemote(clip, remote->isChecked());
+        return;
+    }
+    if (chosen == newGroup) {
+        m_session->addGroup(members);
+        return;
+    }
+    if (chosen && chosen->parent() == assignMenu) {
+        m_session->assignGroup(members, chosen->data().toULongLong());
+        return;
+    }
+    if (chosen == leave) {
+        m_session->assignGroup(members, 0);
+        return;
+    }
+    if (chosen == renameGroup) {
+        QString current;
+        for (const GradeGroup& g : groups) {
+            if (g.id == ownGroup)
+                current = g.name;
+        }
+        bool ok = false;
+        const QString name = QInputDialog::getText(this, tr("Rename Group"), tr("Name:"),
+            QLineEdit::Normal, current, &ok);
+        if (ok)
+            m_session->renameGroup(ownGroup, name);
+        return;
+    }
+    if (chosen == dissolve) {
+        m_session->dissolveGroup(ownGroup);
+        return;
+    }
+    if (chosen && chosen->parent() == showMenu) {
+        m_groupFilter = chosen->data().toULongLong();
+        applyGroupFilter();
+        return;
+    }
     if (chosen && chosen->parent() == versionMenu && chosen->isCheckable()) {
         m_session->selectLocalVersion(clip, chosen->data().toInt());
         return;

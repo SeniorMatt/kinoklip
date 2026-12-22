@@ -739,6 +739,13 @@ QJsonObject clipToJson(const ClipData& clip)
         o[QLatin1String("gradeVersions")] = versions;
         o[QLatin1String("gradeVersion")] = clip.gradeVersion;
     }
+    // Format 25: groups and remote versions; omitted when unused.
+    if (clip.group != 0)
+        o[QLatin1String("group")] = qint64(clip.group);
+    if (clip.gradeRemote)
+        o[QLatin1String("gradeRemote")] = true;
+    if (!clip.gradeStash.isEmpty())
+        o[QLatin1String("gradeStash")] = gradeToJson(clip.gradeStash);
     if (!clip.stabilization.isDefault()) // spec 58; omitted when never used (older files identical)
         o[QLatin1String("stabilization")] = stabilize::toJson(clip.stabilization);
     return o;
@@ -855,6 +862,10 @@ ClipData clipFromJson(const QJsonObject& o)
             o.value(QLatin1String("gradeVersion")).toInt(0), 0, int(c.gradeVersions.size()) - 1);
         c.gradeVersions[c.gradeVersion].grade = c.grade;
     }
+    c.group = quint64(std::max<qint64>(0, o.value(QLatin1String("group")).toInteger(0)));
+    c.gradeRemote = o.value(QLatin1String("gradeRemote")).toBool(false);
+    if (o.contains(QLatin1String("gradeStash")))
+        c.gradeStash = gradeFromJson(o.value(QLatin1String("gradeStash")).toObject());
     if (o.contains(QLatin1String("stabilization")))
         c.stabilization = stabilize::fromJson(o.value(QLatin1String("stabilization")).toObject());
     return c;
@@ -913,6 +924,18 @@ QJsonObject timelineToJson(const TimelineData& data)
         o[QLatin1String("guides")] = guides::toJson(data.guides);
     if (!data.grade.isEmpty()) // format 16; omitted when ungraded
         o[QLatin1String("grade")] = gradeToJson(data.grade);
+    if (!data.gradeGroups.isEmpty()) { // format 25; omitted without groups
+        QJsonArray groups;
+        for (const GradeGroup& g : data.gradeGroups) {
+            QJsonObject group {{QLatin1String("id"), qint64(g.id)}, {QLatin1String("name"), g.name}};
+            if (!g.pre.isEmpty())
+                group[QLatin1String("pre")] = gradeToJson(g.pre);
+            if (!g.post.isEmpty())
+                group[QLatin1String("post")] = gradeToJson(g.post);
+            groups.append(group);
+        }
+        o[QLatin1String("gradeGroups")] = groups;
+    }
     // Output Blanking: an optional number, omitted while Off (no format bump: an older build
     // ignores it and shows the full picture).
     if (data.outputBlanking > 0.0)
@@ -983,6 +1006,18 @@ bool timelineFromJson(
     // Format 16: the timeline grade (absent = ungraded).
     if (o.contains(QLatin1String("grade")))
         data.grade = gradeFromJson(o.value(QLatin1String("grade")).toObject());
+    for (const QJsonValue& v : o.value(QLatin1String("gradeGroups")).toArray()) {
+        const QJsonObject go = v.toObject();
+        GradeGroup g;
+        g.id = quint64(std::max<qint64>(0, go.value(QLatin1String("id")).toInteger(0)));
+        g.name = go.value(QLatin1String("name")).toString();
+        if (go.contains(QLatin1String("pre")))
+            g.pre = gradeFromJson(go.value(QLatin1String("pre")).toObject());
+        if (go.contains(QLatin1String("post")))
+            g.post = gradeFromJson(go.value(QLatin1String("post")).toObject());
+        if (g.id != 0)
+            data.gradeGroups.append(g);
+    }
 
     QStringList notes;
     for (TrackType type : {TrackType::Video, TrackType::Audio, TrackType::Subtitle}) {

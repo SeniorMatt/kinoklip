@@ -81,3 +81,43 @@ These help to make a scene look like one place:
 - **Output Blanking** (**Timeline > Output Blanking**) puts black bars over the picture for a
   wider look such as 2.39 or 2.35. It is part of the timeline: the viewers and every export show
   the bars, and **Off** takes them away again.
+
+## Shot Match
+
+Makes other clips look like one you are happy with. In the clips strip, **Ctrl-** or
+**Shift-click** the clips that should change, then right-click the clip they should look like and
+choose **Shot Match to This Clip**. Kinoklip looks at several frames of each clip and gives every
+selected one a new node called **Shot Match** with ordinary Lift, Gamma, Gain and Saturation
+values: fine-tune them, bypass the node or delete it like any other. One **Undo** takes back all
+of them; matching again replaces the node.
+
+It compares brightness, contrast, the colour of the grey parts of the picture and how colourful
+it is. Black bars, pure black and white and very saturated spots are ignored, and the correction
+is limited on purpose. White balance is only judged when both clips show something close to grey,
+so a forest next to a face does not turn the face green. Shots of very different places may still
+need your eye.
+
+## Color Match with a colour chart
+
+If you filmed a **ColorChecker Classic** (24 patches), open the **Color Match** palette. A grid
+appears over the viewer: drag its four corners onto the chart, the orange corner on the dark skin
+patch. Choose the **Source** gamma of your footage and the **Target** gamma, then press **Match**.
+Each patch shows its published colour with the measured and corrected colour below it, and the
+error before and after (Delta E 2000, smaller is better). The correction goes into a **Color
+Match** node; copy it to the other clips filmed in the same light. The published values are
+X-Rite's for charts made after November 2014.
+
+## Groups
+
+Right-click clips in the strip and choose **Groups > Add into a New Group**. A grouped clip shows
+its group's number on the thumbnail, and two more graphs appear above the viewer: **Pre-Clip**
+and **Post-Clip**. What you grade there applies to every clip of the group, in this order: Group
+Pre-Clip, the clip's own grade, Group Post-Clip, then the Timeline grade. Balance each clip in its
+own graph and put the look in Post-Clip. The same menu assigns, removes, renames and dissolves;
+**Show** limits the strip to one group.
+
+## Remote versions
+
+Right-click a clip in the strip and choose **Use Remote Version** to share one grade between all
+clips of the same media that have it switched on (marked **R**): change one and the others follow.
+Switch it off to get the clip's own grade back. Clips on locked tracks are not changed.

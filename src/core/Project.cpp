@@ -438,7 +438,18 @@ QJsonObject Project::toJson(const SaveSnapshot& snap, const QString& path)
 {
     const QDir projectDir = QFileInfo(path).absoluteDir();
     QJsonObject root;
-    root[QLatin1String("formatVersion")] = serialization::kFormatVersion;
+    // The version says what a reader must understand, so it only rises with what the project uses.
+    const bool grouped = std::any_of(snap.timelines.begin(), snap.timelines.end(), [](const auto& t) {
+        const auto used = [](const TrackData& track) {
+            return std::any_of(track.clips.begin(), track.clips.end(), [](const ClipData& c) {
+                return c.gradeRemote || !c.gradeStash.isEmpty();
+            });
+        };
+        return !t->gradeGroups.isEmpty()
+            || std::any_of(t->videoTracks.begin(), t->videoTracks.end(), used);
+    });
+    root[QLatin1String("formatVersion")]
+        = grouped ? serialization::kFormatVersion : serialization::kFormatVersionWithoutGroups;
     root[QLatin1String("generator")] = QStringLiteral(KK_APP_NAME " " KK_APP_VERSION);
     root[QLatin1String("project")] = QJsonObject {{QLatin1String("name"), snap.name},
         {QLatin1String("width"), snap.format.width}, {QLatin1String("height"), snap.format.height},

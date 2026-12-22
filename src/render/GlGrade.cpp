@@ -173,8 +173,49 @@ vec3 primaries(vec3 c)
 }
 
 // Mirrors grademath::applyMixer (CPU); darktable channelmixer.c process_gray for Monochrome.
+float chartDecode(int g, float v)
+{
+    float a = abs(v);
+    float l = a;
+    if (g == 1)
+        l = a <= 0.04045 ? a / 12.92 : pow((a + 0.055) / 1.055, 2.4);
+    else if (g == 2)
+        l = pow(a, 2.4);
+    else if (g == 3)
+        l = pow(a, 2.2);
+    else if (g == 4)
+        l = pow(a, 2.6);
+    else if (g == 6)
+        l = a < 0.081 ? a / 4.5 : pow((a + 0.099) / 1.099, 1.0 / 0.45);
+    return v < 0.0 ? -l : l;
+}
+
+float chartEncode(int g, float v)
+{
+    float a = abs(v);
+    float e = a;
+    if (g == 1)
+        e = a <= 0.0031308 ? a * 12.92 : 1.055 * pow(a, 1.0 / 2.4) - 0.055;
+    else if (g == 2)
+        e = pow(a, 1.0 / 2.4);
+    else if (g == 3)
+        e = pow(a, 1.0 / 2.2);
+    else if (g == 4)
+        e = pow(a, 1.0 / 2.6);
+    else if (g == 6)
+        e = a < 0.018 ? a * 4.5 : 1.099 * pow(a, 0.45) - 0.099;
+    return v < 0.0 ? -e : e;
+}
+
 vec3 mixer(vec3 c)
 {
+    int source = (uMixer >> 4) & 15;
+    if (source != 0) {
+        int target = (uMixer >> 8) & 15;
+        vec3 l = uMixM * vec3(chartDecode(source, c.r), chartDecode(source, c.g),
+                             chartDecode(source, c.b));
+        return vec3(chartEncode(target, l.r), chartEncode(target, l.g), chartEncode(target, l.b));
+    }
     bool mono = (uMixer & 2) != 0;
     bool keep = (uMixer & 4) != 0;
     if (mono) {
@@ -1464,7 +1505,9 @@ void GlGrade::setStageUniforms(
     gl->glUniform2f(U.shadHi, p.shadows, p.highlights);
     gl->glUniform1f(U.boost, p.colorBoost);
     gl->glUniform1i(U.mixer,
-        n.mixes ? (1 | (n.mixer.mono ? 2 : 0) | (n.mixer.preserveLum ? 4 : 0)) : 0);
+        n.mixes ? (1 | (n.mixer.mono ? 2 : 0) | (n.mixer.preserveLum ? 4 : 0)
+                      | (int(n.mixer.source) << 4) | (int(n.mixer.target) << 8))
+                : 0);
     gl->glUniformMatrix3fv(U.mixM, 1, GL_TRUE, n.mixer.m); // row-major on the CPU
     gl->glUniform3f(U.mixGrey, n.mixer.grey[0], n.mixer.grey[1], n.mixer.grey[2]);
     gl->glUniform1i(U.hdr, n.hdrOn ? 1 : 0);
