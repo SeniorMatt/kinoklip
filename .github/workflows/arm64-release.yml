@@ -179,7 +179,7 @@ jobs:
         run: |
           cd "$KK_BUILD_DIR"
           for run in 1 2; do
-            for variant in armv8.0_1 auto; do
+            for variant in armv8.0_1 armv8.2_2 armv8.6_1 auto; do
               if [ "$variant" = auto ]; then unset KK_WHISPER_CPU_VARIANT; else export KK_WHISPER_CPU_VARIANT=$variant; fi
               echo "== variant: $variant (run $run)"
               KK_WHISPER_SPEED=1 ./test_transcribevad speed 2>&1 | tr -d '\000' | grep -a "SPEED" || true
