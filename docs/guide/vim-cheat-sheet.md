@@ -11,7 +11,8 @@ command repeats it (`3dd`); **Esc** drops what you typed. Every key is in the ge
 |---|---|
 | `Esc` `Ctrl+[` | back to NORMAL (drops keys typed, leaves VISUAL and INSERT) |
 | `v` `V` `Ctrl+V` | VISUAL: frames / whole clips / a block of tracks (`o` other end, `gv` again) |
-| `i` `a` | INSERT: your keyboard profile's own keys work (Space plays) |
+| `i` `a` | INSERT: edit the head / tail of the clip (`I` `A`: first / last clip of the track) |
+| `Ctrl+\` | PASS: your keyboard profile's own keys work (Space plays) |
 | `:` | command line |
 | any text field | INSERT automatically |
 
@@ -33,11 +34,22 @@ command repeats it (`3dd`); **Esc** drops what you typed. Every key is in the ge
 | `/` `?` `n` `N` `*` `#` | search names forward / backward, next / previous, name under cursor |
 | `zi` `zo` `zf` | zoom in / out / fit |
 
+## INSERT (trimming)
+
+| Keys | Does |
+|---|---|
+| `h` `l` `H` `L` | move the edit one / ten frames |
+| `w` `b` | to the next / previous cut or marker |
+| `j` `k` | next / previous clip |
+| `Tab` `Shift+Tab` | ripple, roll, slip, slide |
+| `Space` | play around the edit |
+| `Enter` `Esc` | back to where it started / done |
+
 ## Timeline: change
 
 | Keys | Does |
 |---|---|
-| `d` `c` `y` + motion or object | ripple delete / delete leaving a gap and INSERT / copy |
+| `d` `c` `y` + motion or object | ripple delete / delete and fill the hole with media / copy |
 | `dd` `cc` `yy` | the clip under the cursor (`3dd`: three clips) |
 | `x` `X` `D` | ripple delete / lift the clip or selection / delete to the end of the clip |
 | `p` `P` | paste inserting / overwriting (`3p`) |
@@ -47,6 +59,8 @@ command repeats it (`3dd`); **Esc** drops what you typed. Every key is in the ge
 | `.` | repeat the last change |
 | `u` `Ctrl+R` | undo / redo (`3u`) |
 | `M` | add a marker |
+| `Enter` | play / pause |
+| `:clip volume -6` | also `opacity zoom position rotation speed saturation fadein fadeout reset`; all selected clips change |
 
 Text objects after an operator or in VISUAL: `iw` clip, `aw` clip and gap, `iW` `aW` clip and linked
 clips, `ip` `ap` run of touching clips, `im` between markers, `ir` In to Out, `it` all tracks at the
@@ -68,13 +82,14 @@ cursor.
 | Keys | Does |
 |---|---|
 | `Space Space` | play / pause |
-| `Space s` + `i` `o` `a` `r` `f` `t` | source edits: insert, overwrite, append, replace, fit, ripple overwrite |
-| `Space m` + `a` `m` `d` `c` | markers: add, modify, delete, mark clip |
-| `Space i` + `i` `o` `p` | Mark In, Mark Out, play In to Out |
+| `Space a` + `m` `t` `s` `a` `e` `x` `v` `u` `k` | add: media, title, subtitle, adjustment clip, effect, transition, video track, audio track, marker |
+| `Space c` + `v` `o` `z` `p` `r` `s` `S` `i` `O` | the clip: volume, opacity, zoom, position, rotation, speed, saturation, fade in, fade out |
+| `Space c f` `Space c R` | freeze frame, reset the clip |
+| `Space m` + `i` `o` `x` `c` `p` | marks: In, Out, clear, mark the clip, play In to Out |
+| `Space b` + `l` `n` `p` `N` `d` | timelines: list, next, previous, new, close |
+| `Space u` + `s` `l` `a` `L` | snapping, linked selection, audio scrubbing, loop |
+| `Space x` + `x` `a` `s` | quick export, add to the render queue, start the queue |
 | `Space k` + `k` `d` `l` `i` `o` `b` `s` `h` | keyframes: add, delete, linear, ease in, ease out, both, smooth, hold |
-| `Space e` + `e` `a` `d` `+` `-` | transitions: add, align, delete, longer, shorter |
-| `Space t` + `v` `a` `d` | add video track, audio track, delete empty tracks |
-| `Space o` + `s` `l` `a` `L` | snapping, linked selection, audio scrubbing, loop |
 | `Space f` + `f` `c` `e` `t` `m` `d` `h` `k` `p` | pickers: media, commands, effects, timelines, markers, bins, help, Vim keys, projects |
 | `Space w` + `m` `e` `i` `t` `v` `k` `x` `n` `d` `l` | focus a panel |
 | `Space y` | copy the timecode of the cursor |
@@ -123,7 +138,7 @@ Wait half a second after `Space`, `g`, `z`, `]` or `[` and the which-key list sh
 | Keyframes panel | `h` `l` key, `j` `k` row, `0` `$` first / last key, `v` `V` `U` select, `x` `dd` delete, `yy` `p` copy and paste, `o` add at the playhead, `>` `<` move, `Enter` go to key, `gs` dope sheet or curves |
 | Node graphs | `h` `j` `k` `l` nearest node, `w` `b` along the signal, `a` `o` `O` add, `x` `dd` delete, `yy` `p` copy, `gb` bypass, `gc` connect (twice), `gx` `gX` disconnect, `r` rename, `Enter` controls |
 | Mixer | `h` `l` strip, `j` `k` fader (half a dB), `0` reset, `i` type dB, `>` `<` pan, `m` `s` `r` mute, solo, arm, `Enter` EQ, `gd` dynamics |
-| Transitions | `]t` `[t` select next / previous, `Space e +` `-` length, `Space e a` align, `Space e d` delete, `Space e e` add |
+| Transitions | `]t` `[t` select next / previous, `Space e +` `-` length, `Space e a` align, `Space e d` delete, `Space a x` add |
 
 ## Command line
 

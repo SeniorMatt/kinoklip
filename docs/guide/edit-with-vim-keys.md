@@ -25,9 +25,14 @@ line appears at the left of the page bar, on every page:
 
 - **NORMAL**: keys are Vim commands. Nothing is typed.
 - **VISUAL**, **V-LINE**, **V-BLOCK**: `v`, `V` and `Ctrl+V` start selecting; motions extend the selection.
-- **INSERT**: **`i`** (or `a`) switches to it. Your keyboard profile's own shortcuts work again
-  (Space plays, `J` `K` `L` shuttle, `I` and `O` mark, ...). **Esc** (or **Ctrl+[**) comes back.
-  Any text field is INSERT automatically: typing `dd` in a name field types two letters.
+- **INSERT**: **`i`** edits the head of the clip under the cursor, **`a`** its tail (`I` `A`: the
+  first and last clip of the track). `h` `l` move the edit a frame, `H` `L` ten, `w` `b` to the next
+  or previous cut or marker, `j` `k` to the next or previous clip. `Tab` and `Shift+Tab` change the
+  kind: ripple, roll, slip, slide. `Space` plays around the edit, `Enter` goes back to where it
+  started, **Esc** ends it. The whole session is one undo step and `.` repeats it. Any text field
+  is also INSERT: typing `dd` in a name field types two letters.
+- **PASS**: `Ctrl+\` gives the keys back to your keyboard profile (Space plays, `J` `K` `L`
+  shuttle, `I` and `O` mark). `Ctrl+\` or `Esc` comes back.
 - **COMMAND**: `:` opens the command line in the same row; Enter runs it, Esc closes it.
 - **recording @q** (red, next to the mode): a macro is being recorded into register `q`; see Macros.
 
@@ -52,17 +57,18 @@ appears above the page bar with every key that can follow and what it does (the 
 
 | Keys | What it does |
 |---|---|
-| `Space` `Space` | play / pause |
-| `Space` `s` + `i` `o` `a` `r` `f` `t` | source edits: insert, overwrite, append, replace, fit to fill, ripple overwrite |
-| `Space` `m` + `a` `m` `d` `c` | markers: add, modify, delete, mark the clip |
-| `Space` `i` + `i` `o` `p` | Mark In, Mark Out, play In to Out |
-| `Space` `k` + `k` `d` `l` `i` `o` `b` | keyframes: add, delete, linear, ease in, ease out, both |
-| `Space` `e` `e` | add the default transition |
-| `Space` `t` + `v` `a` `d` | add a video track, an audio track, delete empty tracks |
-| `Space` `o` + `s` `l` `a` `L` | snapping, linked selection, audio scrubbing, loop |
-| `Space` `f` + `f` `c` `e` `t` `m` `d` `h` `k` `p` | pickers: media, commands, effects, timelines, markers, bins, help, Vim keys, projects (see Pickers) |
-| `Space` `w` + `m` `e` `i` `t` `v` `k` `x` `n` `d` `l` | focus a panel (see Panels, windows and pages) |
-| `Space` `n` / `x` | show the Media Pool / close the timeline tab |
+| `Space Space` | play / pause |
+| `Space a` + `m` `t` `s` `a` `e` `x` `v` `u` `k` | add: media, title, subtitle, adjustment clip, effect, transition, video track, audio track, marker |
+| `Space c` + `v` `o` `z` `p` `r` `s` `S` `i` `O` | the clip: volume, opacity, zoom, position, rotation, speed, saturation, fade in, fade out |
+| `Space c f` `Space c R` | freeze frame, reset the clip |
+| `Space m` + `i` `o` `x` `c` `p` | marks: In, Out, clear, mark the clip, play In to Out |
+| `Space b` + `l` `n` `p` `N` `d` | timelines: list, next, previous, new, close |
+| `Space u` + `s` `l` `a` `L` | snapping, linked selection, audio scrubbing, loop |
+| `Space x` + `x` `a` `s` | quick export, add to the render queue, start the queue |
+| `Space k` + `k` `d` `l` `i` `o` `b` `s` `h` | keyframes: add, delete, linear, ease in, ease out, both, smooth, hold |
+| `Space f` + `f` `c` `e` `t` `m` `d` `h` `k` `p` | pickers: media, commands, effects, timelines, markers, bins, help, Vim keys, projects |
+| `Space w` + `m` `e` `i` `t` `v` `k` `x` `n` `d` `l` | focus a panel |
+| `Space y` | copy the timecode of the cursor |
 | `g` `j` `k` `l` | shuttle reverse, stop, forward |
 
 The full list is the [cheat sheet](vim-cheat-sheet.md) and the generated [table of every key](../keymaps/vim-keys.md).
@@ -114,7 +120,7 @@ Type a count first to repeat: `5l`, `3w`, `2dd`, `3u`. **Esc** drops what you ha
 | Keys | What it does |
 |---|---|
 | `d` | ripple delete: later material closes up |
-| `c` | delete leaving a gap, then INSERT (`cw` changes the clip, like `ce`) |
+| `c` | delete leaving a gap, then pick the media that fills it (`Esc` leaves the gap; `cw` changes the clip, like `ce`) |
 | `y` | copy |
 | `dd` `yy` `cc` | the clip under the cursor (`3dd`: and the next two); in a gap, the gap |
 | `x` `X` | ripple delete / delete leaving a gap: the selection, else the clip under the cursor |
@@ -127,11 +133,12 @@ Type a count first to repeat: `5l`, `3w`, `2dd`, `3u`. **Esc** drops what you ha
 | `q` + letter, `@` + letter | record and run a macro (see Macros) |
 | `u` `Ctrl+R` | undo / redo (`3u`: three steps) |
 | `M` | add a marker |
-| `i` `a` | INSERT mode |
+| `i` `a` | INSERT: trim the head / tail |
+| `Enter` | play / pause |
 | `v` `V` `Ctrl+V` | VISUAL: frames, clips, a block of tracks |
 | `:` | command line |
 | `Space` `Space` | play / pause |
-| `Space` `s` `i` / `o` / `a` | insert / overwrite / append the clip from the Source viewer |
+| `Space` `a` `m` | put media from the Media Pool at the cursor |
 | `Space` `y` | copy the timecode of the cursor to the system clipboard |
 
 **Text objects**, after an operator (or in VISUAL):
@@ -149,7 +156,7 @@ Type a count first to repeat: `5l`, `3w`, `2dd`, `3u`. **Esc** drops what you ha
 **Counts multiply**: `2d3w` is `d6w`. `dd` with a count takes that many clips.
 
 Every Vim command is **one undo step**: `3dd`, `d2w`, `3p`, `.` and `vjd` each take back with one `u`.
-Operators work on the **cursor track**; with *Linked Selection* on (`Space` `o` `l`) the tracks of
+Operators work on the **cursor track**; with *Linked Selection* on (`Space` `u` `l`) the tracks of
 linked clips (picture and sound) are cut together. A **locked** track is never changed. Where the
 text says every track (`W`, `im`, `ir`), the tracks with *Auto Select* on are cut.
 
@@ -159,7 +166,7 @@ text says every track (`W`, `im`, `ir`), the tracks with *Auto Select* on are cu
 of frames across several tracks (`j` and `k` add tracks). The selection is painted on the timeline,
 the mode line says `VISUAL`, `V-LINE` or `V-BLOCK`. Move with any motion; `o` goes to the other end,
 `iw`, `ip`, `im` and the other text objects select that object. Then `d` or `x` ripple deletes,
-`X` deletes leaving a gap, `c` the same and goes to INSERT, `y` copies and `p` replaces the selection
+`X` deletes leaving a gap, `c` the same and asks for the media to fill it, `y` copies and `p` replaces the selection
 with a register. `.` repeats the change on the same amount. **Esc** (or the same key) leaves, `gv`
 selects the last selection again.
 
@@ -356,7 +363,7 @@ after, `O` before, `P` a parallel and `L` a layer node (Color). `x` `dd` delete,
 
 **Transitions.** `]t` and `[t` select the next / previous transition and put the playhead on its edit point.
 `Space e +` and `Space e -` lengthen and shorten it by a frame (`10 Space e +`), `Space e a` changes its alignment,
-`Space e d` deletes it, `Space e e` adds the default one, and `Space f e` on an edit point picks another one. The Inspector's
+`Space e d` deletes it, `Space a x` adds the default one, and `Space f e` on an edit point picks another one. The Inspector's
 Transition tab is a form: `Space w i`, go to Duration, `5 Ctrl+A`.
 
 **Deliver.** The render queue and the render settings are forms: `j` `k` over the buttons and fields, `Enter` presses,
@@ -478,7 +485,7 @@ pattern.txt, cmdline.txt, windows.txt); these are the places where Kinoklip does
 purpose.
 
 **The text is a timeline**
-- `d` is a ripple delete and `c` leaves a gap; `p` inserts at the playhead and `P` overwrites.
+- `d` is a ripple delete and `c` leaves a gap to fill; `p` inserts at the playhead and `P` overwrites.
 - The cursor sits on a **frame**, so `$` is the end of the whole timeline (not of the track) and
   `dj` (a motion between tracks) works on the clips under the cursor frame, not on whole tracks.
 - `J`, `r`, `s` and `~` are Kinoklip's edits (join, replace, split, enable), not Vim's.
@@ -513,8 +520,8 @@ purpose.
 - `:q` quits the program (Vim closes a window), `:e` opens a timeline, and a number goes to a
   **frame** (Vim: a line). `:q!` quits without asking. `Ctrl+N` / `Ctrl+P` step through completions and,
   when none are listed, through the history, as in Neovim. There are no ranges (`:%s`), no `:!`.
-- `Space` is the leader and plays with `Space Space`; `i` and `a` start INSERT mode, which gives back
-  the keyboard profile's own keys.
+- `Space` is the leader and plays with `Space Space`; `i` and `a` trim, and `Ctrl+\` gives back the
+  keyboard profile's own keys.
 - Dialogs, menus and text fields keep the ordinary Qt keys; in a list inside a dialog `Ctrl+J` and
   `Ctrl+K` move down and up.
 
@@ -522,9 +529,9 @@ purpose.
 
 Versions 1.2 to 1.4 had a "Vim" keyboard profile. It is gone: on the first start Kinoklip turns Vim
 mode on instead and switches the profile to Resolve, keeping the keys you had changed. The commands
-that were moved to **Alt** + their key are back on their own keys, and work in INSERT mode. In NORMAL
-mode, `i` and `a` now switch to INSERT (as in Vim); the source edits are `Space` `s` `i` / `o` / `a`,
-and play / pause is `Space` `Space` (plain Space plays in INSERT). Four keys changed to follow Vim:
+that were moved to **Alt** + their key are back on their own keys, and work in PASS mode. In NORMAL
+mode, `i` and `a` now trim; the source edits are `Space` `s` `i` / `o` / `a`,
+and play / pause is `Enter` or `Space` `Space`. Four keys changed to follow Vim:
 `gg` and `G` go to the first and last **track** (`0` and `$` are still the start and end of the
 timeline), `H` and `L` switch to the previous and next timeline tab (`{` and `}` are one second),
 `j` and `k` move the cursor track over video and audio, and `n` and `N` repeat a search
