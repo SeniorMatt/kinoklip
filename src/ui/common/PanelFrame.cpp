@@ -80,6 +80,11 @@ void PanelFrame::applyMergerHeader()
 
 void PanelFrame::applyCompactHeader()
 {
+    if (!compactHeaders()) {
+        if (auto* popOut = m_titleBar->findChild<QToolButton*>(
+                QStringLiteral("PanelPopOutButton"), Qt::FindDirectChildrenOnly))
+            popOut->show();
+    }
     if (m_compactMerge) {
         applyMergerHeader();
         return;
@@ -163,6 +168,25 @@ void PanelFrame::applyCompactHeader()
 }
 
 bool PanelFrame::headerFits() const
+{
+    // The pop-out button (spec 320) is the first to give way in a narrow panel: the title's
+    // right-click menu and Workspace > Floating Panels keep the command.
+    auto* popOut = m_titleBar->findChild<QToolButton*>(
+        QStringLiteral("PanelPopOutButton"), Qt::FindDirectChildrenOnly);
+    if (popOut) {
+        popOut->show();
+        if (measureHeader())
+            return true;
+        popOut->hide();
+        if (measureHeader())
+            return true;
+        popOut->show();
+        return false;
+    }
+    return measureHeader();
+}
+
+bool PanelFrame::measureHeader() const
 {
     const QWidget* content = m_toolRowContent;
     if (!content)

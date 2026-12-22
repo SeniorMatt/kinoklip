@@ -6,6 +6,7 @@
 #include "core/GradeGallery.h"
 #include "core/MediaPool.h"
 #include "core/Project.h"
+#include "ui/common/PopOut.h"
 #include "ui/common/UiFonts.h"
 #include "core/Timeline.h"
 #include "playback/PlaybackEngine.h"
@@ -541,6 +542,19 @@ ColorPage::ColorPage(AppContext& ctx, QWidget* parent)
     connectActions();
     updateHeader();
     updateTimecode();
+
+    addPopOut(QStringLiteral("gallery"), m_galleryFrame, tr("Gallery"), ctx.actions);
+    addPopOut(QStringLiteral("viewer"), m_viewerFrame, tr("Viewer"), ctx.actions);
+    addPopOut(QStringLiteral("nodes"), m_nodesFrame, tr("Nodes"), ctx.actions);
+    PopOut* scopes = addPopOut(QStringLiteral("scopes"), m_scopesFrame, tr("Scopes"), ctx.actions);
+    addPopOut(QStringLiteral("timeline"), m_middle, tr("Timeline"), ctx.actions);
+    // The Scopes panel has no title bar: its button sits with the tabs.
+    auto* popButton = new QToolButton(rightBar);
+    popButton->setObjectName(QStringLiteral("ColorScopesPopOut"));
+    popButton->setDefaultAction(scopes->toggleAction());
+    popButton->setAutoRaise(true);
+    popButton->setFocusPolicy(Qt::NoFocus);
+    rightBarLayout->addWidget(popButton);
 
     // In-app help (F1, the "?" buttons): the guide's Color page articles (docs/guide/index.json).
     m_galleryFrame->setPanelKey(QStringLiteral("color_gallery"));
@@ -1552,7 +1566,7 @@ bool ColorPage::eventFilter(QObject* watched, QEvent* event)
     // A text field keeps its own keys (Ctrl+C copies text there, Backspace deletes).
     if (event->type() == QEvent::ShortcutOverride || event->type() == QEvent::KeyPress) {
         auto* w = qobject_cast<QWidget*>(watched);
-        if (w && isVisible() && (w == this || isAncestorOf(w)) && !isTextInput(w)) {
+        if (w && isVisible() && PopOut::within(this, w) && !isTextInput(w)) {
             auto* key = static_cast<QKeyEvent*>(event);
             if (QAction* a = actionForKey(key)) {
                 if (event->type() == QEvent::KeyPress && !key->isAutoRepeat())

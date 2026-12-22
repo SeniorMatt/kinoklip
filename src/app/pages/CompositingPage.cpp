@@ -9,6 +9,7 @@
 #include "core/TransitionPresets.h"
 #include "core/Timeline.h"
 #include "playback/PlaybackEngine.h"
+#include "ui/common/PopOut.h"
 #include "ui/common/ActionRegistry.h"
 #include "ui/common/AppContext.h"
 #include "ui/common/Icons.h"
@@ -207,6 +208,27 @@ CompositingPage::CompositingPage(AppContext& ctx, QWidget* parent)
     m_mediaPool->hide();
     m_library->hide();
     updateLeftColumn();
+
+    const auto popOutable = [this, &ctx](const char* key, QWidget* panel, const QString& title,
+                                bool own = false) {
+        return addPopOut(QLatin1String(key), panel, title, ctx.actions, own);
+    };
+    popOutable("mediaPool", m_mediaPool, tr("Media Pool"));
+    popOutable("effects", m_library, tr("Effects"));
+    popOutable("leftViewer", m_left, tr("Left Viewer"));
+    popOutable("rightViewer", m_right, tr("Right Viewer"));
+    popOutable("inspector", m_inspector, tr("Inspector"));
+    popOutable("nodes", m_nodeArea, tr("Nodes"));
+    popOutable("spline", m_spline, tr("Spline"), true);
+    popOutable("keyframes", m_keyframes, tr("Keyframes"), true);
+    for (KeyframesPanel* panel : {m_spline, m_keyframes}) {
+        PopOut* popOut = PopOut::of(panel);
+        connect(panel, &KeyframesPanel::floatToggleRequested, popOut,
+            [popOut] { popOut->setFloating(!popOut->isFloating()); });
+        connect(panel, &KeyframesPanel::tearOffRequested, popOut,
+            [popOut] { popOut->setFloating(true); });
+        connect(popOut, &PopOut::floatingChanged, panel, &KeyframesPanel::setFloating);
+    }
 
     auto* layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
@@ -698,15 +720,16 @@ void CompositingPage::setPanelVisible(PanelId id, bool visible)
 
 void CompositingPage::updateNodeRow()
 {
-    const bool any = !m_nodeArea->isHidden() || !m_spline->isHidden() || !m_keyframes->isHidden();
+    const bool any = !PopOut::gone(m_nodeArea) || !PopOut::gone(m_spline)
+        || !PopOut::gone(m_keyframes);
     m_nodeRow->setVisible(any);
-    const bool curves = !m_spline->isHidden() || !m_keyframes->isHidden();
+    const bool curves = !PopOut::gone(m_spline) || !PopOut::gone(m_keyframes);
     // After the layout has seen the shown panel: widths 3 : 3 : 3 of the visible parts, and
     // the node row as tall as the viewers (curves need height) while Spline / Keyframes show.
     QTimer::singleShot(0, this, [this, curves] {
         const int total = std::max(1, m_nodeRow->width());
-        const int weights[] = {m_nodeArea->isHidden() ? 0 : 3, m_spline->isHidden() ? 0 : 3,
-            m_keyframes->isHidden() ? 0 : 3};
+        const int weights[] = {PopOut::gone(m_nodeArea) ? 0 : 3,
+            PopOut::gone(m_spline) ? 0 : 3, PopOut::gone(m_keyframes) ? 0 : 3};
         const int sum = weights[0] + weights[1] + weights[2];
         if (sum > 0)
             m_nodeRow->setSizes(
@@ -721,7 +744,7 @@ void CompositingPage::updateNodeRow()
 
 void CompositingPage::updateLeftColumn()
 {
-    m_leftColumn->setVisible(!m_mediaPool->isHidden() || !m_library->isHidden());
+    m_leftColumn->setVisible(!PopOut::gone(m_mediaPool) || !PopOut::gone(m_library));
 }
 
 bool CompositingPage::isPanelVisible(PanelId id) const

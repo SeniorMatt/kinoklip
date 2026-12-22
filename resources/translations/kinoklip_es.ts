@@ -3848,6 +3848,18 @@ Probablemente el sistema cerró el programa porque el equipo se quedó sin memor
         <source>Zooms the selected video clips to fill the frame and keys their position so the picture follows the subject.</source>
         <translation>Amplía los clips de vídeo seleccionados hasta llenar el cuadro y crea fotogramas clave de posición para que la imagen siga al sujeto.</translation>
     </message>
+    <message>
+        <source>Floats the viewers and scopes of every page onto the second screen; the timeline and the media pool stay on the first.</source>
+        <translation>Lleva los visores y los scopes de cada página a la segunda pantalla; la línea de tiempo y los medios quedan en la primera.</translation>
+    </message>
+    <message>
+        <source>Docks every floating panel back into its page.</source>
+        <translation>Vuelve a acoplar todos los paneles flotantes.</translation>
+    </message>
+    <message>
+        <source>Exchanges what is on the first and the second screen.</source>
+        <translation>Intercambia lo que hay en la primera y la segunda pantalla.</translation>
+    </message>
 </context>
 <context>
     <name>kk::ActionRegistry</name>
@@ -4614,6 +4626,22 @@ Probablemente el sistema cerró el programa porque el equipo se quedó sin memor
     <message>
         <source>Viewer</source>
         <translation>Visor</translation>
+    </message>
+    <message>
+        <source>Effects</source>
+        <translation>Efectos</translation>
+    </message>
+    <message>
+        <source>Inspector</source>
+        <translation>Inspector</translation>
+    </message>
+    <message>
+        <source>Mixer</source>
+        <translation>Mezclador</translation>
+    </message>
+    <message>
+        <source>Timeline</source>
+        <translation>Línea de tiempo</translation>
     </message>
 </context>
 <context>
@@ -14624,6 +14652,38 @@ Gracias por ver</translation>
         <source>Cancelled.</source>
         <translation>Cancelado.</translation>
     </message>
+    <message>
+        <source>Media Pool</source>
+        <translation>Medios</translation>
+    </message>
+    <message>
+        <source>Effects</source>
+        <translation>Efectos</translation>
+    </message>
+    <message>
+        <source>Left Viewer</source>
+        <translation>Visor izquierdo</translation>
+    </message>
+    <message>
+        <source>Right Viewer</source>
+        <translation>Visor derecho</translation>
+    </message>
+    <message>
+        <source>Inspector</source>
+        <translation>Inspector</translation>
+    </message>
+    <message>
+        <source>Spline</source>
+        <translation>Spline</translation>
+    </message>
+    <message>
+        <source>Keyframes</source>
+        <translation>Fotogramas clave</translation>
+    </message>
+    <message>
+        <source>Nodes</source>
+        <translation>Nodos</translation>
+    </message>
 </context>
 <context>
     <name>kk::ControlPage</name>
@@ -14856,6 +14916,18 @@ Gracias por ver</translation>
         <source>Master</source>
         <translation>Maestro</translation>
     </message>
+    <message>
+        <source>Media Pool</source>
+        <translation>Medios</translation>
+    </message>
+    <message>
+        <source>Viewer</source>
+        <translation>Visor</translation>
+    </message>
+    <message>
+        <source>Timeline</source>
+        <translation>Línea de tiempo</translation>
+    </message>
 </context>
 <context>
     <name>kk::CutToolBar</name>
@@ -15002,6 +15074,10 @@ Gracias por ver</translation>
     <message>
         <source>The job is no longer in the render queue.</source>
         <translation>El trabajo ya no está en la cola de renderizado.</translation>
+    </message>
+    <message>
+        <source>Viewer</source>
+        <translation>Visor</translation>
     </message>
 </context>
 <context>
@@ -15451,6 +15527,46 @@ Gracias por ver</translation>
     <message>
         <source>Keyframes — %1</source>
         <translation>Fotogramas clave — %1</translation>
+    </message>
+    <message>
+        <source>Media Pool</source>
+        <translation>Medios</translation>
+    </message>
+    <message>
+        <source>Effects</source>
+        <translation>Efectos</translation>
+    </message>
+    <message>
+        <source>Edit Index</source>
+        <translation>Índice de edición</translation>
+    </message>
+    <message>
+        <source>Source Viewer</source>
+        <translation>Visor de origen</translation>
+    </message>
+    <message>
+        <source>Timeline Viewer</source>
+        <translation>Visor de la línea de tiempo</translation>
+    </message>
+    <message>
+        <source>Inspector</source>
+        <translation>Inspector</translation>
+    </message>
+    <message>
+        <source>Metadata</source>
+        <translation>Metadatos</translation>
+    </message>
+    <message>
+        <source>Mixer</source>
+        <translation>Mezclador</translation>
+    </message>
+    <message>
+        <source>Timeline</source>
+        <translation>Línea de tiempo</translation>
+    </message>
+    <message>
+        <source>Keyframes</source>
+        <translation>Fotogramas clave</translation>
     </message>
 </context>
 <context>
@@ -24011,6 +24127,14 @@ También se puede hacer doble clic en el encabezado o arrastrarlo fuera del pane
         <source>Layout preset “%1” imported; choose it in Load Layout Preset.</source>
         <translation>Preajuste de diseño «%1» importado; elígelo en Cargar preajuste de diseño.</translation>
     </message>
+    <message>
+        <source>Dock All Panels</source>
+        <translation>Acoplar todos los paneles</translation>
+    </message>
+    <message>
+        <source>Lists the panels of this page; choosing one opens it in its own window or docks it again.</source>
+        <translation>Lista los paneles de esta página; al elegir uno se abre en su propia ventana o se vuelve a acoplar.</translation>
+    </message>
 </context>
 <context>
     <name>kk::MakeMacroDialog</name>
@@ -26972,6 +27096,26 @@ Importar archivos con %1 o soltarlos aquí.</translation>
     <message>
         <source>Smart Reframe…</source>
         <translation>Smart Reframe…</translation>
+    </message>
+    <message>
+        <source>Windows</source>
+        <translation>Ventanas</translation>
+    </message>
+    <message>
+        <source>Floating Panels</source>
+        <translation>Paneles flotantes</translation>
+    </message>
+    <message>
+        <source>Dual Screen On</source>
+        <translation>Doble pantalla: activada</translation>
+    </message>
+    <message>
+        <source>Dual Screen Off</source>
+        <translation>Doble pantalla: desactivada</translation>
+    </message>
+    <message>
+        <source>Swap Screens</source>
+        <translation>Intercambiar pantallas</translation>
     </message>
 </context>
 <context>
@@ -37765,6 +37909,26 @@ Reiniciar Kinoklip para aplicarlos.</translation>
         <source>Smart Re&amp;frame…</source>
         <translation>Smart Re&amp;frame…</translation>
     </message>
+    <message>
+        <source>&amp;Floating Panels</source>
+        <translation>Paneles &amp;flotantes</translation>
+    </message>
+    <message>
+        <source>D&amp;ual Screen</source>
+        <translation>Do&amp;ble pantalla</translation>
+    </message>
+    <message>
+        <source>&amp;On</source>
+        <translation>&amp;Activada</translation>
+    </message>
+    <message>
+        <source>O&amp;ff</source>
+        <translation>Des&amp;activada</translation>
+    </message>
+    <message>
+        <source>&amp;Swap Screens</source>
+        <translation>&amp;Intercambiar pantallas</translation>
+    </message>
 </context>
 <context>
     <name>kk::StoragePage</name>
@@ -44154,6 +44318,44 @@ Los clips, marcadores y efectos se mantienen en el mismo momento y los fotograma
     <message>
         <source>Export Camera</source>
         <translation>Exportar cámara</translation>
+    </message>
+</context>
+<context>
+    <name>kk::MediaPage</name>
+    <message>
+        <source>Media Pool</source>
+        <translation>Medios</translation>
+    </message>
+    <message>
+        <source>Viewer</source>
+        <translation>Visor</translation>
+    </message>
+    <message>
+        <source>Metadata</source>
+        <translation>Metadatos</translation>
+    </message>
+</context>
+<context>
+    <name>kk::PopOut</name>
+    <message>
+        <source>Pop Out</source>
+        <translation>Desacoplar</translation>
+    </message>
+    <message>
+        <source>Dock</source>
+        <translation>Acoplar</translation>
+    </message>
+    <message>
+        <source>Open %1 in its own window</source>
+        <translation>Abrir %1 en su propia ventana</translation>
+    </message>
+    <message>
+        <source>Dock %1 back into the page</source>
+        <translation>Volver a acoplar %1 en la página</translation>
+    </message>
+    <message>
+        <source>%1 — %2</source>
+        <translation>%1 — %2</translation>
     </message>
 </context>
 </TS>

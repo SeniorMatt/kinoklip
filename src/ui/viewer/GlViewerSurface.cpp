@@ -346,6 +346,10 @@ void GlViewerSurface::releaseGl()
     glDeleteProgram(m_program);
     m_texture = m_sampler = m_vbo = m_vao = m_program = 0;
     m_glReady = false;
+    // Moved to another window (a floating viewer, spec 320): the next context starts with an
+    // empty texture, so the picture is uploaded again.
+    m_textureSize = {};
+    m_frameDirty = !m_frame.isNull();
     doneCurrent();
 }
 

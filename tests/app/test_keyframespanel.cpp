@@ -407,15 +407,14 @@ private slots:
             QVERIFY(edit->isKeyframesFloating());
             QVERIFY(edit->isPanelVisible(PanelId::Keyframes));
             QVERIFY(edit->keyframesWindow()->isVisible());
-            // Closing the window hides the panel, the toggle follows.
-            edit->keyframesWindow()->close();
-            QVERIFY(!edit->isPanelVisible(PanelId::Keyframes));
-            QVERIFY(!f.actions.action(QStringLiteral("view.toggle_keyframes"))->isChecked());
+            // The toolbar toggle hides the window and brings it back.
+            f.actions.action(QStringLiteral("view.toggle_keyframes"))->trigger();
+            QVERIFY(!edit->keyframesWindow()->isVisible());
             f.actions.action(QStringLiteral("view.toggle_keyframes"))->trigger();
             QVERIFY(edit->keyframesWindow()->isVisible());
-            // Dock again.
-            QTest::mouseClick(edit->keyframes()->floatButton(), Qt::LeftButton);
-            QVERIFY(!edit->isKeyframesFloating());
+            // Closing the window docks the panel (spec 320).
+            edit->keyframesWindow()->close();
+            QTRY_VERIFY(!edit->isKeyframesFloating());
             QVERIFY(qobject_cast<QSplitter*>(edit->keyframes()->parentWidget()));
             QVERIFY(edit->keyframes()->isVisible());
             f.window->close();

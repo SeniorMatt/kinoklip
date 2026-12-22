@@ -5,6 +5,7 @@
 #include "core/MediaPool.h"
 #include "core/Project.h"
 #include "core/Timeline.h"
+#include "ui/common/PopOut.h"
 #include "ui/common/ActionRegistry.h"
 #include "ui/common/AppContext.h"
 #include "ui/common/PanelInfo.h"
@@ -189,6 +190,10 @@ CutPage::CutPage(AppContext& ctx, TimelineController* controller, QWidget* paren
         });
     connect(m_toolBar, &CutToolBar::zoomInRequested, m_lower, &TimelineWidget::zoomIn);
     connect(m_toolBar, &CutToolBar::zoomOutRequested, m_lower, &TimelineWidget::zoomOut);
+
+    addPopOut(QStringLiteral("mediaPool"), m_mediaPool, tr("Media Pool"), ctx.actions);
+    addPopOut(QStringLiteral("viewer"), m_viewer, tr("Viewer"), ctx.actions);
+    addPopOut(QStringLiteral("timeline"), m_main->widget(1), tr("Timeline"), ctx.actions);
 
     connectMediaPool();
     connectActions();

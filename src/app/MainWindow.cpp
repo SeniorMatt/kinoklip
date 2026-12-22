@@ -58,6 +58,7 @@
 #include "app/SupportReminder.h"
 #include "ui/help/HelpController.h"
 #include "ui/mediapool/MediaPoolPanel.h"
+#include "ui/common/PopOut.h"
 #include "ui/scopes/ScopesWindow.h"
 #include "ui/timeline/TimelinePanel.h"
 #include "ui/viewer/ViewerOverlaySettings.h"
@@ -74,6 +75,8 @@
 #include <QMimeData>
 #include <QElapsedTimer>
 #include <QGuiApplication>
+#include <QMenu>
+#include <QScreen>
 #include <QFrame>
 #include <QHash>
 #include <QMenuBar>
@@ -98,6 +101,9 @@
 namespace kk {
 
 namespace {
+
+constexpr auto kDualScreenKey = "window/dualScreen";
+constexpr auto kLookSwitchGroup = "window/lookSwitchFloating";
 
 constexpr char kGeometryKey[] = "mainWindow/geometry";
 constexpr char kStateKey[] = "mainWindow/state";
@@ -184,6 +190,21 @@ protected:
         return true;
     }
 };
+
+
+/// The page restores its docked layout first, then takes the floating panels out again.
+void restorePage(Page* page, const QSettings& settings)
+{
+    page->dockAll();
+    page->restoreLayout(settings);
+    page->restoreFloating(settings);
+}
+
+void savePage(const Page* page, QSettings& settings)
+{
+    page->saveLayout(settings);
+    page->saveFloating(settings);
+}
 
 } // namespace
 
@@ -359,6 +380,18 @@ void MainWindow::rebuildForLook()
     const QString pageId = currentPageId();
     const QString bin = m_editPage && m_editPage->mediaPool() ? m_editPage->mediaPool()->currentBinKey() : QString();
     saveSettings(); // the panel sizes of the look that goes away (m_builtLook is still its)
+    // Layouts are stored per look, but what floats now keeps floating in the other one.
+    QStringList floatingPages;
+    {
+        QSettings settings;
+        settings.remove(QLatin1String(kLookSwitchGroup));
+        for (const PageEntry& entry : std::as_const(m_pages)) {
+            floatingPages << entry.page->pageId();
+            settings.beginGroup(QLatin1String(kLookSwitchGroup) + u'/' + entry.page->pageId());
+            entry.page->saveFloating(settings);
+            settings.endGroup();
+        }
+    }
     setUpdatesEnabled(false);
 
     // Take the old pages and bars away.
@@ -407,9 +440,26 @@ void MainWindow::rebuildForLook()
         QSettings settings;
         for (const PageEntry& entry : std::as_const(m_pages)) {
             settings.beginGroup(pageSettingsGroup(entry.page->pageId(), m_builtLook));
-            entry.page->restoreLayout(settings);
+            restorePage(entry.page, settings);
             settings.endGroup();
         }
+    }
+    {
+        QSettings settings;
+        for (const QString& id : std::as_const(floatingPages)) {
+            settings.beginGroup(QLatin1String(kLookSwitchGroup) + u'/' + id);
+            const QStringList keys = settings.allKeys();
+            const bool any = std::any_of(keys.cbegin(), keys.cend(), [&settings](const QString& k) {
+                return k.endsWith(QLatin1String("/floating")) && settings.value(k).toBool();
+            });
+            if (Page* built = page(id); built) {
+                built->dockAll();
+                if (any)
+                    built->restoreFloating(settings);
+            }
+            settings.endGroup();
+        }
+        settings.remove(QLatin1String(kLookSwitchGroup));
     }
     if (!bin.isEmpty()) {
         for (const PageEntry& entry : std::as_const(m_pages)) {
@@ -676,7 +726,7 @@ void MainWindow::buildPage(const QString& pageId)
     if (m_options.restoreLayout) {
         QSettings settings;
         settings.beginGroup(pageSettingsGroup(pageId, m_builtLook));
-        page->restoreLayout(settings);
+        restorePage(page, settings);
         settings.endGroup();
     }
 }
@@ -929,6 +979,9 @@ void MainWindow::buildMenus()
         {"menu:settings.style",
             QT_TR_NOOP("Lists the widget styles found on this computer; choosing one changes how "
                        "buttons and panels are drawn.")},
+        {"menu:view.floating_panels",
+            QT_TR_NOOP("Lists the panels of this page; choosing one opens it in its own window "
+                       "or docks it again.")},
         {"menu:settings.layout_load",
             QT_TR_NOOP("Lists the saved layouts; choosing one puts the panels of every page "
                        "back as they were saved.")},
@@ -950,6 +1003,9 @@ void MainWindow::buildMenus()
     if (m_pluginHost)
         m_pluginHost->attachScriptsMenu(
             menuBar()->findChild<QMenu*>(QStringLiteral("menu:settings.scripts")));
+    if (auto* floating = menuBar()->findChild<QMenu*>(QStringLiteral("menu:view.floating_panels")))
+        connect(floating, &QMenu::aboutToShow, this, [this, floating] { fillFloatingMenu(floating); });
+    syncDualScreenChecks();
     attachLayoutPresetMenus(menuBar()->findChild<QMenu*>(QStringLiteral("menu:settings.layout_load")),
         menuBar()->findChild<QMenu*>(QStringLiteral("menu:settings.layout_delete")),
         menuBar()->findChild<QMenu*>(QStringLiteral("menu:settings.layout_export")));
@@ -1085,6 +1141,12 @@ void MainWindow::connectAppActions()
     // ---- Workspace > Reset UI Layout: every page back to its default panels and sizes ----
     connect(actions.action(QStringLiteral("view.reset_ui_layout")), &QAction::triggered, this,
         &MainWindow::resetUiLayout);
+    connect(actions.action(QStringLiteral("view.dual_screen_on")), &QAction::triggered, this,
+        [this] { setDualScreen(true); });
+    connect(actions.action(QStringLiteral("view.dual_screen_off")), &QAction::triggered, this,
+        [this] { setDualScreen(false); });
+    connect(actions.action(QStringLiteral("view.swap_screens")), &QAction::triggered, this,
+        &MainWindow::swapScreens);
     connect(actions.action(QStringLiteral("settings.layout_save")), &QAction::triggered, this,
         &MainWindow::saveLayoutPresetAsked);
     connect(actions.action(QStringLiteral("settings.layout_import")), &QAction::triggered, this,
@@ -1407,8 +1469,12 @@ void MainWindow::resetUiLayout()
 {
     setInterfaceToolbarShown(true);
     buildRemainingPages();
-    for (const PageEntry& entry : std::as_const(m_pages))
+    m_dualScreen = false;
+    syncDualScreenChecks();
+    for (const PageEntry& entry : std::as_const(m_pages)) {
+        entry.page->dockAll();
         entry.page->resetLayout();
+    }
     syncPanelToggles();
     m_layoutSaveTimer->start();
 }
@@ -1452,7 +1518,7 @@ bool MainWindow::saveLayoutPreset(const QString& name)
     settings.setValue(QLatin1String(kInterfaceToolbarKey), m_interfaceToolbarShown);
     for (const PageEntry& entry : m_pages) {
         settings.beginGroup(pageSettingsGroup(entry.page->pageId(), m_builtLook));
-        entry.page->saveLayout(settings);
+        savePage(entry.page, settings);
         settings.endGroup();
     }
     settings.endGroup();
@@ -1476,7 +1542,7 @@ bool MainWindow::loadLayoutPreset(const QString& name)
     setInterfaceToolbarShown(settings.value(QLatin1String(kInterfaceToolbarKey), true).toBool());
     for (const PageEntry& entry : std::as_const(m_pages)) {
         settings.beginGroup(pageSettingsGroup(entry.page->pageId(), m_builtLook));
-        entry.page->restoreLayout(settings);
+        restorePage(entry.page, settings);
         settings.endGroup();
     }
     settings.endGroup();
@@ -1620,16 +1686,104 @@ void MainWindow::attachLayoutPresetMenus(QMenu* load, QMenu* remove, QMenu* expo
         connect(exportMenu, &QMenu::aboutToShow, this, [exportMenu, fill] { fill(exportMenu, false, true); });
 }
 
+void MainWindow::fillFloatingMenu(QMenu* menu)
+{
+    menu->clear();
+    auto* page = qobject_cast<Page*>(m_stack->currentWidget());
+    if (!page)
+        return;
+    for (PopOut* popOut : page->popOuts()) {
+        QAction* a = menu->addAction(popOut->title());
+        a->setObjectName(QStringLiteral("float:") + popOut->key());
+        a->setCheckable(true);
+        a->setChecked(popOut->isFloating());
+        connect(a, &QAction::triggered, popOut, [popOut] { popOut->toggleAction()->trigger(); });
+    }
+    menu->addSeparator();
+    QAction* dock = menu->addAction(tr("Dock All Panels"));
+    dock->setObjectName(QStringLiteral("float:dockAll"));
+    connect(dock, &QAction::triggered, this, [this] { setDualScreen(false); });
+}
+
+void MainWindow::setDualScreen(bool on)
+{
+    buildRemainingPages();
+    m_dualScreen = on;
+    syncDualScreenChecks();
+    // The screen the main window is not on; with one screen the viewers float over it.
+    QScreen* other = screen();
+    for (QScreen* candidate : QGuiApplication::screens()) {
+        if (candidate != screen()) {
+            other = candidate;
+            break;
+        }
+    }
+    for (const PageEntry& entry : std::as_const(m_pages)) {
+        if (!on) {
+            entry.page->dockAll();
+            continue;
+        }
+        QList<PopOut*> viewers;
+        for (PopOut* popOut : entry.page->popOuts()) {
+            if (popOut->key().contains(QLatin1String("iewer"))
+                || popOut->key() == QLatin1String("scopes"))
+                viewers << popOut;
+        }
+        const QRect area = other->availableGeometry();
+        for (int i = 0; i < viewers.size(); ++i) {
+            const int width = area.width() / int(viewers.size());
+            // Room for the window frame and title bar.
+            viewers[i]->floatOn(
+                other, QRect(area.x() + i * width, area.y() + 30, width, area.height() - 30));
+        }
+    }
+}
+
+void MainWindow::syncDualScreenChecks()
+{
+    m_ctx.actions->action(QStringLiteral("view.dual_screen_on"))->setChecked(m_dualScreen);
+    m_ctx.actions->action(QStringLiteral("view.dual_screen_off"))->setChecked(!m_dualScreen);
+}
+
+void MainWindow::swapScreens()
+{
+    const QList<QScreen*> screens = QGuiApplication::screens();
+    if (screens.size() < 2)
+        return;
+    const auto otherThan = [&screens](const QScreen* s) {
+        return s == screens[0] ? screens[1] : screens[0];
+    };
+    QScreen* mainTo = otherThan(screen());
+    for (const PageEntry& entry : std::as_const(m_pages)) {
+        for (PopOut* popOut : entry.page->popOuts()) {
+            if (popOut->isFloating() && popOut->window()->isVisible())
+                popOut->moveToScreen(otherThan(popOut->window()->screen()));
+        }
+    }
+    // Wayland compositors do not let a window place itself: there only the hint is given.
+    const bool maximised = isMaximized();
+    if (maximised)
+        showNormal();
+    const QRect from = screen()->availableGeometry();
+    setScreen(mainTo);
+    setGeometry(PopOut::fitToScreens(
+        geometry().translated(mainTo->availableGeometry().topLeft() - from.topLeft()),
+        {mainTo->availableGeometry()}));
+    if (maximised)
+        showMaximized();
+}
+
 void MainWindow::saveSettings() const
 {
     QSettings settings;
     settings.setValue(QLatin1String(kGeometryKey), saveGeometry());
     settings.setValue(QLatin1String(kStateKey), saveState());
     settings.setValue(QLatin1String(kPageKey), currentPageId());
+    settings.setValue(QLatin1String(kDualScreenKey), m_dualScreen);
     settings.setValue(QLatin1String(kInterfaceToolbarKey), m_interfaceToolbarShown);
     for (const PageEntry& entry : m_pages) {
         settings.beginGroup(pageSettingsGroup(entry.page->pageId(), m_builtLook));
-        entry.page->saveLayout(settings);
+        savePage(entry.page, settings);
         settings.endGroup();
     }
 }
@@ -1637,12 +1791,14 @@ void MainWindow::saveSettings() const
 void MainWindow::restoreSettings()
 {
     QSettings settings;
+    m_dualScreen = settings.value(QLatin1String(kDualScreenKey), false).toBool();
+    syncDualScreenChecks();
     m_geometryRestored = restoreGeometry(settings.value(QLatin1String(kGeometryKey)).toByteArray());
     restoreState(settings.value(QLatin1String(kStateKey)).toByteArray());
     setInterfaceToolbarShown(settings.value(QLatin1String(kInterfaceToolbarKey), true).toBool());
     for (const PageEntry& entry : std::as_const(m_pages)) {
         settings.beginGroup(pageSettingsGroup(entry.page->pageId(), m_builtLook));
-        entry.page->restoreLayout(settings);
+        restorePage(entry.page, settings);
         settings.endGroup();
     }
     setCurrentPage(settings.value(QLatin1String(kPageKey), QStringLiteral("edit")).toString());

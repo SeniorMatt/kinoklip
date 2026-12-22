@@ -254,7 +254,14 @@ Menu viewMenu()
             C("view.guide_presets_delete", "Delete Preset"),
         }),
         S(),
-        A("view.fullscreen", "Full Screen Window"),
+        M("Windows", {
+            A("view.fullscreen", "Full Screen Window"),
+            C("view.floating_panels", "Floating Panels"),
+            S(),
+            A("view.dual_screen_on", "Dual Screen On"),
+            A("view.dual_screen_off", "Dual Screen Off"),
+            A("view.swap_screens", "Swap Screens"),
+        }),
         A("view.reset_ui_layout", "Reset Layout"),
         M("Layout Presets", {
             A("settings.layout_save", "Save Layout as Preset…"),

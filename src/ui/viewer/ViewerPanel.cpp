@@ -1179,6 +1179,9 @@ bool ViewerPanel::handleSourceKey(const QString& id)
 
 bool ViewerPanel::event(QEvent* event)
 {
+    // A floating viewer moved to a screen with another scale: render at its new pixel size.
+    if (event->type() == QEvent::DevicePixelRatioChange)
+        m_resizeSettle->start();
     if (m_mode == Mode::Source
         && (event->type() == QEvent::ShortcutOverride || event->type() == QEvent::KeyPress)) {
         auto* key = static_cast<QKeyEvent*>(event);

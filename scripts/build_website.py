@@ -50,7 +50,7 @@ GROUPS = [
     ("Keyboard", ["use-the-shortcuts-of-your-old-editor", "vim-quick-start", "vim-cheat-sheet", "edit-with-vim-keys"]),
     ("Other programs", ["move-a-timeline-to-another-editor", "install-and-write-plugins",
                         "control-kinoklip-from-the-command-line", "control-kinoklip-from-an-ai-assistant"]),
-    ("Problems and settings", ["change-the-interface", "relink-missing-files", "smooth-playback", "send-a-log-file-with-a-bug-report",
+    ("Problems and settings", ["change-the-interface", "use-two-monitors", "relink-missing-files", "smooth-playback", "send-a-log-file-with-a-bug-report",
                                "move-your-settings-to-another-computer"]),
 ]
 # Pages that moved keep an address that sends the reader on: {old path: new path}. "guide/readme" is the

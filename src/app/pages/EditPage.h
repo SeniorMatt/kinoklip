@@ -38,7 +38,7 @@ class ViewerPanel;
 ///
 /// The Keyframes panel docks as a full-width row between the viewers and the timeline (a third
 /// pane of the main vertical splitter) or floats in its own window (setKeyframesFloating(), the
-/// panel's title-bar button); closing that window hides the panel, showing it again reopens the
+/// panel's title-bar button); closing that window docks it again (spec 320), and it persists with the
 /// window. Dock state, window geometry and the panel's own splitters persist with the layout.
 class EditPage : public Page
 {
@@ -80,9 +80,9 @@ public:
     /// Floats the docked Keyframes panel because its header was dragged out, and lets the new
     /// window follow the pointer while the button is held (QWindow::startSystemMove()).
     void tearOffKeyframes();
-    [[nodiscard]] bool isKeyframesFloating() const { return m_keyframesFloating; }
+    [[nodiscard]] bool isKeyframesFloating() const;
     /// The floating Keyframes window (exists once the panel was floated), or nullptr.
-    [[nodiscard]] QWidget* keyframesWindow() const { return m_keyframesWindow; }
+    [[nodiscard]] QWidget* keyframesWindow() const;
 
 signals:
     /// The full-height left column toggle changed (the main window syncs its toolbar button).
@@ -140,11 +140,12 @@ public:
 
 protected:
     void showEvent(QShowEvent* event) override;
-    void hideEvent(QHideEvent* event) override;
     bool eventFilter(QObject* watched, QEvent* event) override;
+    void floatingChanged() override { updateColumns(); }
 
 private:
     void updateColumns();
+    void setupPopOuts();
     void setupPanelSwitchers();
     bool m_mixerAutoPlaced = false; ///< the Mixer went into the full height right column by itself
     QSplitter* columnOf(PanelId id) const;
@@ -185,8 +186,6 @@ private:
     TimelinePanel* m_timeline = nullptr;
     PanelFrame* m_mixer = nullptr;
     KeyframesPanel* m_keyframes = nullptr;
-    QWidget* m_keyframesWindow = nullptr; ///< top-level window of the floating panel
-    bool m_keyframesFloating = false;
     bool m_keyframesShown = false;
     QList<QToolButton*> m_viewerModeButtons;
     bool m_singleViewer = false;

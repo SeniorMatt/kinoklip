@@ -559,6 +559,12 @@ const ActionSpec kActions[] = {
     //      filled by src/app/Theme; category id "settings" kept for stored data) ----
     {"settings", "view.fullscreen",    QT_TRANSLATE_NOOP("kk::StandardActions", "&Full Screen Window"), "", true},
     {"settings", "view.reset_ui_layout", QT_TRANSLATE_NOOP("kk::StandardActions", "&Reset UI Layout")},
+    // Resolve: Workspace > Dual Screen > On / Off, and floating panels (spec 320).
+    {"settings", ">view.floating_panels", QT_TRANSLATE_NOOP("kk::StandardActions", "&Floating Panels")},
+    {"settings", ">view.dual_screen",     QT_TRANSLATE_NOOP("kk::StandardActions", "D&ual Screen")},
+    {"view.dual_screen", "view.dual_screen_on",  QT_TRANSLATE_NOOP("kk::StandardActions", "&On"), "", true},
+    {"view.dual_screen", "view.dual_screen_off", QT_TRANSLATE_NOOP("kk::StandardActions", "O&ff"), "", true},
+    {"view.dual_screen", "view.swap_screens",    QT_TRANSLATE_NOOP("kk::StandardActions", "&Swap Screens")},
     // Resolve's Workspace > Layout Presets: the panels and sizes of every page under a name.
     // Resolve: Workspace > Show Page Navigation (the page bar at the bottom); the submenu is ours:
     // the bar's contents (Resolve has them in the bar's right-click menu) and where it sits.

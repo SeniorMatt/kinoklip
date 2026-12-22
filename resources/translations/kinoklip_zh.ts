@@ -3840,6 +3840,18 @@ The program was probably closed by the system because the computer ran out of me
         <source>Zooms the selected video clips to fill the frame and keys their position so the picture follows the subject.</source>
         <translation>放大所选视频片段以填满画面，并为位置添加关键帧，使画面跟随主体。</translation>
     </message>
+    <message>
+        <source>Floats the viewers and scopes of every page onto the second screen; the timeline and the media pool stay on the first.</source>
+        <translation>将各页面的监视器和示波器移到第二屏幕；时间线和媒体池留在第一屏幕。</translation>
+    </message>
+    <message>
+        <source>Docks every floating panel back into its page.</source>
+        <translation>将所有浮动面板停靠回原页面。</translation>
+    </message>
+    <message>
+        <source>Exchanges what is on the first and the second screen.</source>
+        <translation>交换第一和第二屏幕上的内容。</translation>
+    </message>
 </context>
 <context>
     <name>kk::ActionRegistry</name>
@@ -4606,6 +4618,22 @@ The program was probably closed by the system because the computer ran out of me
     <message>
         <source>Viewer</source>
         <translation>查看器</translation>
+    </message>
+    <message>
+        <source>Effects</source>
+        <translation>特效</translation>
+    </message>
+    <message>
+        <source>Inspector</source>
+        <translation>检查器</translation>
+    </message>
+    <message>
+        <source>Mixer</source>
+        <translation>调音台</translation>
+    </message>
+    <message>
+        <source>Timeline</source>
+        <translation>时间线</translation>
     </message>
 </context>
 <context>
@@ -14612,6 +14640,38 @@ Thank you for watching</source>
         <source>Cancelled.</source>
         <translation>已取消。</translation>
     </message>
+    <message>
+        <source>Media Pool</source>
+        <translation>媒体池</translation>
+    </message>
+    <message>
+        <source>Effects</source>
+        <translation>特效</translation>
+    </message>
+    <message>
+        <source>Left Viewer</source>
+        <translation>左监视器</translation>
+    </message>
+    <message>
+        <source>Right Viewer</source>
+        <translation>右监视器</translation>
+    </message>
+    <message>
+        <source>Inspector</source>
+        <translation>检查器</translation>
+    </message>
+    <message>
+        <source>Spline</source>
+        <translation>样条曲线</translation>
+    </message>
+    <message>
+        <source>Keyframes</source>
+        <translation>关键帧</translation>
+    </message>
+    <message>
+        <source>Nodes</source>
+        <translation>节点</translation>
+    </message>
 </context>
 <context>
     <name>kk::ControlPage</name>
@@ -14844,6 +14904,18 @@ Thank you for watching</source>
         <source>Master</source>
         <translation>主输出</translation>
     </message>
+    <message>
+        <source>Media Pool</source>
+        <translation>媒体池</translation>
+    </message>
+    <message>
+        <source>Viewer</source>
+        <translation>监视器</translation>
+    </message>
+    <message>
+        <source>Timeline</source>
+        <translation>时间线</translation>
+    </message>
 </context>
 <context>
     <name>kk::CutToolBar</name>
@@ -14989,6 +15061,10 @@ Thank you for watching</source>
     <message>
         <source>The job is no longer in the render queue.</source>
         <translation>任务已不在渲染队列中。</translation>
+    </message>
+    <message>
+        <source>Viewer</source>
+        <translation>监视器</translation>
     </message>
 </context>
 <context>
@@ -15438,6 +15514,46 @@ Thank you for watching</source>
     <message>
         <source>Keyframes — %1</source>
         <translation>关键帧 — %1</translation>
+    </message>
+    <message>
+        <source>Media Pool</source>
+        <translation>媒体池</translation>
+    </message>
+    <message>
+        <source>Effects</source>
+        <translation>特效</translation>
+    </message>
+    <message>
+        <source>Edit Index</source>
+        <translation>编辑索引</translation>
+    </message>
+    <message>
+        <source>Source Viewer</source>
+        <translation>源监视器</translation>
+    </message>
+    <message>
+        <source>Timeline Viewer</source>
+        <translation>时间线监视器</translation>
+    </message>
+    <message>
+        <source>Inspector</source>
+        <translation>检查器</translation>
+    </message>
+    <message>
+        <source>Metadata</source>
+        <translation>元数据</translation>
+    </message>
+    <message>
+        <source>Mixer</source>
+        <translation>调音台</translation>
+    </message>
+    <message>
+        <source>Timeline</source>
+        <translation>时间线</translation>
+    </message>
+    <message>
+        <source>Keyframes</source>
+        <translation>关键帧</translation>
     </message>
 </context>
 <context>
@@ -23994,6 +24110,14 @@ You can also double-click the header, or drag the header out of the panel.</sour
         <source>Layout preset “%1” imported; choose it in Load Layout Preset.</source>
         <translation>已导入布局预设“%1”；请在“载入布局预设”中选择它。</translation>
     </message>
+    <message>
+        <source>Dock All Panels</source>
+        <translation>停靠所有面板</translation>
+    </message>
+    <message>
+        <source>Lists the panels of this page; choosing one opens it in its own window or docks it again.</source>
+        <translation>列出本页的面板；选择后在独立窗口中打开或重新停靠。</translation>
+    </message>
 </context>
 <context>
     <name>kk::MakeMacroDialog</name>
@@ -26953,6 +27077,26 @@ Import files with %1 or drop them here.</source>
     <message>
         <source>Smart Reframe…</source>
         <translation>智能重构图…</translation>
+    </message>
+    <message>
+        <source>Windows</source>
+        <translation>窗口</translation>
+    </message>
+    <message>
+        <source>Floating Panels</source>
+        <translation>浮动面板</translation>
+    </message>
+    <message>
+        <source>Dual Screen On</source>
+        <translation>双屏：开</translation>
+    </message>
+    <message>
+        <source>Dual Screen Off</source>
+        <translation>双屏：关</translation>
+    </message>
+    <message>
+        <source>Swap Screens</source>
+        <translation>交换屏幕</translation>
     </message>
 </context>
 <context>
@@ -37739,6 +37883,26 @@ Restart Kinoklip to apply them.</source>
         <source>Smart Re&amp;frame…</source>
         <translation>智能重构图(&amp;F)…</translation>
     </message>
+    <message>
+        <source>&amp;Floating Panels</source>
+        <translation>浮动面板(&amp;F)</translation>
+    </message>
+    <message>
+        <source>D&amp;ual Screen</source>
+        <translation>双屏(&amp;U)</translation>
+    </message>
+    <message>
+        <source>&amp;On</source>
+        <translation>开(&amp;O)</translation>
+    </message>
+    <message>
+        <source>O&amp;ff</source>
+        <translation>关(&amp;F)</translation>
+    </message>
+    <message>
+        <source>&amp;Swap Screens</source>
+        <translation>交换屏幕(&amp;S)</translation>
+    </message>
 </context>
 <context>
     <name>kk::StoragePage</name>
@@ -44126,6 +44290,44 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>Export Camera</source>
         <translation>导出摄像机</translation>
+    </message>
+</context>
+<context>
+    <name>kk::MediaPage</name>
+    <message>
+        <source>Media Pool</source>
+        <translation>媒体池</translation>
+    </message>
+    <message>
+        <source>Viewer</source>
+        <translation>监视器</translation>
+    </message>
+    <message>
+        <source>Metadata</source>
+        <translation>元数据</translation>
+    </message>
+</context>
+<context>
+    <name>kk::PopOut</name>
+    <message>
+        <source>Pop Out</source>
+        <translation>弹出</translation>
+    </message>
+    <message>
+        <source>Dock</source>
+        <translation>停靠</translation>
+    </message>
+    <message>
+        <source>Open %1 in its own window</source>
+        <translation>在独立窗口中打开%1</translation>
+    </message>
+    <message>
+        <source>Dock %1 back into the page</source>
+        <translation>将%1停靠回页面</translation>
+    </message>
+    <message>
+        <source>%1 — %2</source>
+        <translation>%1 — %2</translation>
     </message>
 </context>
 </TS>

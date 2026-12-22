@@ -14,6 +14,7 @@
 #include "ui/audio/MeterModel.h"
 #include "ui/audio/MixerController.h"
 #include "ui/audio/MixerPanel.h"
+#include "ui/common/PopOut.h"
 #include "ui/common/ActionRegistry.h"
 #include "ui/common/AppContext.h"
 #include "ui/common/PanelInfo.h"
@@ -239,14 +240,25 @@ AudioPage::AudioPage(AppContext& ctx, TimelineController* controller, QWidget* p
     layout->setContentsMargins(0, 0, 0, 0);
     layout->addWidget(m_outer);
 
+    PopOut* viewerOut
+        = addPopOut(QStringLiteral("viewer"), m_viewer, tr("Viewer"), ctx.actions);
+    viewerOut->setWindowName(QStringLiteral("AudioViewerWindow"));
+    viewerOut->setFloatSize(kFloatingViewerSize);
+    connect(viewerOut, &PopOut::floatingChanged, this, [this](bool floating) {
+        if (QAction* a = registryAction(m_ctx, "audio.float_viewer"))
+            a->setChecked(floating);
+        m_viewer->activate();
+    });
+    addPopOut(QStringLiteral("effects"), m_effects, tr("Effects"), ctx.actions);
+    addPopOut(QStringLiteral("inspector"), m_inspector, tr("Inspector"), ctx.actions);
+    addPopOut(QStringLiteral("mixer"), m_mixerColumn, tr("Mixer"), ctx.actions);
+    addPopOut(QStringLiteral("timeline"), m_timeline, tr("Timeline"), ctx.actions);
+
     connectActions();
     setPageActionsEnabled(false);
 }
 
-AudioPage::~AudioPage()
-{
-    delete m_viewerWindow; // a floating viewer is not a child of the page
-}
+AudioPage::~AudioPage() = default;
 
 void AudioPage::connectActions()
 {
@@ -282,36 +294,12 @@ void AudioPage::setPageActionsEnabled(bool enabled)
 
 void AudioPage::setViewerFloating(bool floating)
 {
-    if (floating == isViewerFloating())
-        return;
-    if (floating) {
-        if (!m_viewerWindow) {
-            m_viewerWindow = new QWidget(window(), Qt::Tool);
-            m_viewerWindow->setObjectName(QStringLiteral("AudioViewerWindow"));
-            m_viewerWindow->setWindowTitle(tr("Viewer"));
-            auto* l = new QVBoxLayout(m_viewerWindow);
-            l->setContentsMargins(0, 0, 0, 0);
-            m_viewerWindow->resize(kFloatingViewerSize);
-            // Shortcuts are window-scoped: the transport keys work in the floating viewer.
-            m_viewerWindow->addActions(window()->actions());
-        }
-        m_viewerWindow->layout()->addWidget(m_viewer);
-        m_viewerDock->hide();
-        m_viewerWindow->show();
-    } else {
-        m_viewerDock->layout()->addWidget(m_viewer);
-        m_viewerDock->show();
-        if (m_viewerWindow)
-            m_viewerWindow->hide();
-    }
-    if (QAction* a = registryAction(m_ctx, "audio.float_viewer"))
-        a->setChecked(floating);
-    m_viewer->activate();
+    popOut(QStringLiteral("viewer"))->setFloating(floating);
 }
 
 bool AudioPage::isViewerFloating() const
 {
-    return m_viewerWindow && m_viewer->parentWidget() == m_viewerWindow;
+    return PopOut::floating(m_viewer);
 }
 
 void AudioPage::showEvent(QShowEvent* event)
@@ -320,8 +308,6 @@ void AudioPage::showEvent(QShowEvent* event)
     setPageActionsEnabled(true);
     m_mixerController->setWritePassesEnabled(true);
     m_viewer->activate(); // the transport keys drive the program here
-    if (isViewerFloating())
-        m_viewerWindow->show();
 }
 
 void AudioPage::hideEvent(QHideEvent* event)
@@ -331,8 +317,6 @@ void AudioPage::hideEvent(QHideEvent* event)
         return; // minimised: keep the state
     setPageActionsEnabled(false);
     m_mixerController->setWritePassesEnabled(false);
-    if (m_viewerWindow)
-        m_viewerWindow->hide();
 }
 
 QWidget* AudioPage::panelWidget(PanelId id) const

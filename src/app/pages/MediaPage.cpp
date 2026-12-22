@@ -2,6 +2,7 @@
 // MediaPage layout and panel toggles.
 #include "app/pages/MediaPage.h"
 
+#include "ui/common/PopOut.h"
 #include "ui/common/AppContext.h"
 #include "ui/common/PanelSplitter.h"
 #include "ui/common/StyleTokens.h"
@@ -51,6 +52,10 @@ MediaPage::MediaPage(AppContext& ctx, QWidget* parent)
         layout->setContentsMargins(0, 0, 0, 0);
         layout->addWidget(m_main);
     }
+
+    addPopOut(QStringLiteral("mediaPool"), m_mediaPool, tr("Media Pool"), ctx.actions);
+    addPopOut(QStringLiteral("viewer"), m_viewer, tr("Viewer"), ctx.actions);
+    addPopOut(QStringLiteral("metadata"), m_metadata, tr("Metadata"), ctx.actions);
 
     // The metadata panel follows the media pool selection (one item or batch editing).
     m_metadata->attach(m_mediaPool);

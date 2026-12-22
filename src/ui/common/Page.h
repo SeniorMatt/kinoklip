@@ -14,6 +14,9 @@ class QSplitter;
 
 namespace kk {
 
+class ActionRegistry;
+class PopOut;
+
 /// Panels that the interface toolbar can show/hide on a page.
 enum class PanelId {
     MediaPool,
@@ -129,6 +132,23 @@ protected:
     /// defaults, so another window size, screen or scale starts with a fitting layout.
     static void restoreSplitter(const QSettings& settings, const QString& key, QSplitter* splitter);
 
+public:
+    /// The panels of this page that can float (spec 320), in the order they were added.
+    [[nodiscard]] QList<PopOut*> popOuts() const { return m_popOuts; }
+    [[nodiscard]] PopOut* popOut(const QString& key) const;
+    /// Every floating panel back into the page.
+    void dockAll();
+    /// Which panels float, where and how big (under the page's settings group).
+    void saveFloating(QSettings& settings) const;
+    void restoreFloating(const QSettings& settings);
+
+protected:
+    /// Lets @p panel float; see PopOut.
+    PopOut* addPopOut(const QString& key, QWidget* panel, const QString& title,
+        ActionRegistry* actions, bool ownControls = false);
+    /// A panel was floated or docked: recompute what depends on it.
+    virtual void floatingChanged() {}
+
 signals:
     /// A panel was shown or hidden (by the toolbar or by the page itself).
     void panelVisibilityChanged(kk::PanelId id, bool visible);
@@ -136,6 +156,7 @@ signals:
 private:
     QList<QPair<QPointer<QSplitter>, QByteArray>> m_defaultSplitters;
     QList<QPair<PanelId, bool>> m_defaultPanels;
+    QList<PopOut*> m_popOuts;
 };
 
 } // namespace kk

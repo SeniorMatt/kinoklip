@@ -21,6 +21,7 @@
 #include "ui/common/Metrics.h"
 #include "ui/common/PanelFrame.h"
 #include "ui/common/PanelSplitter.h"
+#include "ui/common/PopOut.h"
 #include "ui/common/StyleTokens.h"
 #include "ui/editindex/EditIndexPanel.h"
 #include "ui/transcript/TranscriptPanel.h"
@@ -250,6 +251,7 @@ EditPage::EditPage(AppContext& ctx, QWidget* parent)
         m_panels.value(id)->hide();
     updateColumns();
     startuptrace::mark("EditPage: updateColumns");
+    setupPopOuts();
     setupPanelSwitchers();
 
     m_transcript->setSourceViewer(m_sourceViewer);
@@ -360,7 +362,7 @@ EditPage::EditPage(AppContext& ctx, QWidget* parent)
         this, &EditPage::openTransitionInCompositingRequested);
     // Keyframes panel: float / dock, Follow Timeline, "Open in Keyframes Panel" from a lane.
     connect(m_keyframes, &KeyframesPanel::floatToggleRequested, this,
-        [this] { setKeyframesFloating(!m_keyframesFloating); });
+        [this] { setKeyframesFloating(!isKeyframesFloating()); });
     connect(m_keyframes, &KeyframesPanel::tearOffRequested, this, &EditPage::tearOffKeyframes);
     TimelineWidget* timelineWidget = m_timeline->timelineWidget();
     connect(timelineWidget, &TimelineWidget::viewChanged, m_keyframes, [this, timelineWidget] {
@@ -478,7 +480,8 @@ void EditPage::updateViewers()
     // Before the first layout (a stored single viewer mode restored at start-up) the sizes are
     // not known yet: only the visibility changes, and the side columns get their stored or
     // default widths when the row is laid out.
-    if (!m_topRowLaidOut) {
+    if (!m_topRowLaidOut || PopOut::floating(m_sourceViewer)
+        || PopOut::floating(m_timelineViewer)) {
         m_sourceViewer->setVisible(showSource);
         m_timelineViewer->setVisible(showTimeline);
         return;
@@ -516,17 +519,6 @@ void EditPage::showEvent(QShowEvent* event)
         if (!m_heightsRestored)
             applyDefaultHeights();
     }
-    if (m_keyframesFloating && m_keyframesShown && m_keyframesWindow && !event->spontaneous())
-        m_keyframesWindow->show();
-}
-
-void EditPage::hideEvent(QHideEvent* event)
-{
-    Page::hideEvent(event);
-    // The floating Keyframes window belongs to the Edit page: it goes away with the page
-    // (another page, minimised main window) and comes back with it.
-    if (m_keyframesFloating && m_keyframesWindow && !event->spontaneous())
-        m_keyframesWindow->hide();
 }
 
 void EditPage::applyDefaultWidths()
@@ -537,7 +529,7 @@ void EditPage::applyDefaultWidths()
     const auto scaled
         = [width](int reference) { return int(qint64(reference) * width / kReferenceWidth); };
     // The left column is wider while the docked Keyframes panel is in it (curve editor room).
-    const bool keyframesDocked = !m_keyframesFloating && m_keyframesShown;
+    const bool keyframesDocked = !PopOut::floating(m_keyframes) && m_keyframesShown;
     int left = scaled(keyframesDocked ? kKeyframesMinColumnWidth : kLeftColumnWidth);
     int right = scaled(kRightColumnWidth);
     // Room for two viewers at their minimum width, in single mode too: the side columns have
@@ -559,16 +551,16 @@ void EditPage::applyDefaultWidths()
         right = std::max(0, right - int(qint64(right) * excess / sides));
     }
     // The viewers share the rest; a hidden viewer (single viewer mode) gets nothing.
-    const bool source = !m_sourceViewer->isHidden();
-    const bool program = !m_timelineViewer->isHidden();
+    const bool source = !PopOut::gone(m_sourceViewer);
+    const bool program = !PopOut::gone(m_timelineViewer);
     const int viewers = std::max(0, width - left - right);
     const int sourceWidth = source ? (program ? viewers / 2 : viewers) : 0;
     const int programWidth = program ? viewers - sourceWidth : 0;
     QList<int> sizes(m_topRow->count(), 0);
     if (leftInRow)
         sizes[m_topRow->indexOf(m_leftColumn)] = left;
-    sizes[m_topRow->indexOf(m_sourceViewer)] = sourceWidth;
-    sizes[m_topRow->indexOf(m_timelineViewer)] = programWidth;
+    sizes[m_topRow->indexOf(PopOut::slot(m_sourceViewer))] = sourceWidth;
+    sizes[m_topRow->indexOf(PopOut::slot(m_timelineViewer))] = programWidth;
     if (rightInRow)
         sizes[m_topRow->indexOf(m_rightColumn)] = right;
     m_topRow->setSizes(sizes);
@@ -692,7 +684,7 @@ QStringList EditPage::columnOrder(bool left) const
     QStringList order;
     for (int i = 0; i < column->count(); ++i)
         for (auto it = m_panels.cbegin(); it != m_panels.cend(); ++it)
-            if (it.value() == column->widget(i))
+            if (it.value() == PopOut::panelIn(column->widget(i)))
                 order << panelIdToString(it.key());
     return order;
 }
@@ -782,9 +774,11 @@ bool EditPage::switchPanel(PanelId from, PanelId to)
     QSplitter* column = columnOf(from);
     if (from == to || !column || columnOf(to) != column)
         return false;
-    // The Keyframes panel docks first when it floats; the Mixer comes from beside the timeline.
-    if (to == PanelId::Keyframes && m_keyframesFloating)
-        setKeyframesFloating(false);
+    // Floating panels dock first; the Mixer comes from beside the timeline.
+    for (PanelId id : {from, to}) {
+        if (PopOut* popOut = PopOut::of(m_panels.value(id)))
+            popOut->setFloating(false);
+    }
     if (to == PanelId::Mixer && !mixerInRightColumn())
         placeMixer(true);
     QWidget* fromWidget = m_panels.value(from);
@@ -822,7 +816,7 @@ bool EditPage::rightColumnFullHeight() const
 
 bool EditPage::mixerInRightColumn() const
 {
-    return m_mixer->parentWidget() == m_rightColumn;
+    return PopOut::slot(m_mixer)->parentWidget() == m_rightColumn;
 }
 
 void EditPage::setLeftColumnFullHeight(bool full)
@@ -844,7 +838,7 @@ void EditPage::setRightColumnFullHeight(bool full)
         return;
     m_rightFullHeight = full;
     // An open Mixer follows the column in and, if it was brought in by this switch, back out.
-    if (full && !m_mixer->isHidden() && !mixerInRightColumn()) {
+    if (full && !PopOut::gone(m_mixer) && !mixerInRightColumn()) {
         placeMixer(true);
         m_mixerAutoPlaced = true;
     } else if (!full && m_mixerAutoPlaced && mixerInRightColumn()) {
@@ -860,7 +854,7 @@ void EditPage::setRightColumnFullHeight(bool full)
 
 void EditPage::placeMixer(bool inRightColumn)
 {
-    if (inRightColumn == mixerInRightColumn())
+    if (inRightColumn == mixerInRightColumn() || PopOut::floating(m_mixer))
         return;
     if (inRightColumn) {
         m_rightColumn->addWidget(m_mixer);
@@ -922,14 +916,15 @@ void EditPage::updateColumns()
 {
     // A column without visible panels would leave an empty strip: hide the column itself.
     auto anyVisible = [](std::initializer_list<QWidget*> panels) {
-        return std::any_of(panels.begin(), panels.end(), [](QWidget* w) { return !w->isHidden(); });
+        return std::any_of(
+            panels.begin(), panels.end(), [](QWidget* w) { return !PopOut::gone(w); });
     };
     placeColumns();
-    const bool keyframesDocked = !m_keyframesFloating && m_keyframesShown;
+    const bool keyframesDocked = !PopOut::floating(m_keyframes) && m_keyframesShown;
     m_leftColumn->setVisible(keyframesDocked || anyVisible({m_mediaPool, m_editIndex, m_transcript})
-        || !m_effects->isHidden());
+        || !PopOut::gone(m_effects));
     m_rightColumn->setVisible(anyVisible({m_inspector, m_metadata})
-        || (mixerInRightColumn() && !m_mixer->isHidden()));
+        || (mixerInRightColumn() && !PopOut::gone(m_mixer)));
 }
 
 // ---- Keyframes panel ----
@@ -937,21 +932,16 @@ void EditPage::updateColumns()
 void EditPage::showKeyframes(bool visible)
 {
     m_keyframesShown = visible;
-    if (m_keyframesFloating) {
-        m_keyframes->setVisible(true); // lives in its window; the window is shown / hidden
-        if (visible) {
-            m_keyframesWindow->show();
-            m_keyframesWindow->raise();
-            m_keyframesWindow->activateWindow();
-        } else {
-            m_keyframesWindow->hide();
-        }
-        return;
-    }
-    m_keyframes->setVisible(visible);
+    m_keyframes->setVisible(visible); // floating: its window follows
     updateColumns();
-    if (visible)
+    if (PopOut::floating(m_keyframes)) {
+        if (visible && keyframesWindow()->isVisible()) {
+            keyframesWindow()->raise();
+            keyframesWindow()->activateWindow();
+        }
+    } else if (visible) {
         ensureKeyframesHeight();
+    }
 }
 
 void EditPage::ensureKeyframesHeight()
@@ -1009,63 +999,59 @@ void EditPage::ensureKeyframesHeight()
     m_topRow->setSizes(row);
 }
 
+QWidget* EditPage::keyframesWindow() const
+{
+    return popOut(QStringLiteral("keyframes"))->window();
+}
+
+bool EditPage::isKeyframesFloating() const
+{
+    return PopOut::floating(m_keyframes);
+}
+
+void EditPage::setupPopOuts()
+{
+    const auto add = [this](const char* key, QWidget* panel, const QString& title, bool own = false) {
+        return addPopOut(QLatin1String(key), panel, title, m_ctx.actions, own);
+    };
+    add("mediaPool", m_mediaPool, tr("Media Pool"));
+    add("effects", m_effects, tr("Effects"));
+    add("editIndex", m_editIndex, tr("Edit Index"));
+    add("transcript", m_transcript, tr("Transcript"));
+    add("sourceViewer", m_sourceViewer, tr("Source Viewer"));
+    add("timelineViewer", m_timelineViewer, tr("Timeline Viewer"));
+    add("inspector", m_inspector, tr("Inspector"));
+    add("metadata", m_metadata, tr("Metadata"));
+    add("mixer", m_mixer, tr("Mixer"));
+    add("timeline", m_timeline, tr("Timeline"));
+    PopOut* keyframes = add("keyframes", m_keyframes, tr("Keyframes"), true);
+    keyframes->setWindowName(QStringLiteral("KeyframesWindow"));
+    keyframes->setFloatSize(kKeyframesWindowSize);
+    connect(keyframes, &PopOut::floatingChanged, this, [this](bool floating) {
+        m_keyframes->setFloating(floating);
+        if (!floating && m_keyframesShown)
+            ensureKeyframesHeight();
+    });
+}
+
 void EditPage::setKeyframesFloating(bool floating)
 {
-    if (floating == m_keyframesFloating)
-        return;
-    m_keyframesFloating = floating;
-    if (floating) {
-        if (!m_keyframesWindow) {
-            // A top-level window owned by the page (transient for the main window; can be moved
-            // to a second monitor). The application's actions are added so shortcuts (Space,
-            // J/K/L, undo, ...) keep working while it has focus.
-            m_keyframesWindow = new QWidget(this, Qt::Window);
-            m_keyframesWindow->setObjectName(QStringLiteral("KeyframesWindow"));
-            // "Keyframes — Kinoklip": the app name tells the window apart in the task manager
-            // and window switcher (KWin shows the title in its decoration).
-            m_keyframesWindow->setWindowTitle(
-                tr("Keyframes — %1").arg(QString::fromLatin1(appinfo::name)));
-            m_keyframesWindow->resize(kKeyframesWindowSize);
-            auto* layout = new QVBoxLayout(m_keyframesWindow);
-            layout->setContentsMargins(0, 0, 0, 0);
-            if (m_ctx.actions)
-                m_keyframesWindow->addActions(m_ctx.actions->actions());
-            m_keyframesWindow->installEventFilter(this);
-        }
-        m_keyframesWindow->layout()->addWidget(m_keyframes); // reparents out of the splitter
-        m_keyframes->show();
-        m_keyframes->setFloating(true);
-        if (m_keyframesShown) {
-            m_keyframesWindow->show();
-            m_keyframesWindow->raise();
-        }
-    } else {
-        if (m_keyframesWindow)
-            m_keyframesWindow->hide();
-        m_leftColumn->addWidget(m_keyframes);
-        m_keyframes->setFloating(false);
-        m_keyframes->setVisible(m_keyframesShown);
-        updateColumns();
-        if (m_keyframesShown)
-            ensureKeyframesHeight();
-    }
+    popOut(QStringLiteral("keyframes"))->setFloating(floating);
 }
 
 void EditPage::tearOffKeyframes()
 {
-    if (m_keyframesFloating)
+    if (isKeyframesFloating())
         return;
     // X11 lets a client place its window: put the header under the pointer. On Wayland the
     // compositor places it (the move is ignored there) and the interactive move below makes it
     // follow the pointer.
     const QPoint pointer = QCursor::pos();
-    if (m_keyframesWindow)
-        m_keyframesWindow->move(pointer - QPoint(m_keyframesWindow->width() / 2, kTearOffGrabY));
     setKeyframesFloating(true);
-    if (!m_keyframesWindow)
+    QWidget* window = keyframesWindow();
+    if (!window)
         return;
-    if (m_keyframesWindow->pos() == QPoint())
-        m_keyframesWindow->move(pointer - QPoint(m_keyframesWindow->width() / 2, kTearOffGrabY));
+    window->move(pointer - QPoint(window->width() / 2, kTearOffGrabY));
     // Hand the still-pressed drag over to the window manager once the new window is mapped:
     // xdg_toplevel.move / _NET_WM_MOVERESIZE with the press serial. The compositor accepts it
     // while the button is held (KWin checks the seat's implicit grab, not the surface); if it
@@ -1073,10 +1059,9 @@ void EditPage::tearOffKeyframes()
     auto attempts = std::make_shared<int>(0);
     auto tryMove = std::make_shared<std::function<void()>>();
     *tryMove = [this, attempts, tryMove] {
-        if (!m_keyframesWindow || !m_keyframesFloating
-            || !(QGuiApplication::mouseButtons() & Qt::LeftButton))
+        if (!isKeyframesFloating() || !(QGuiApplication::mouseButtons() & Qt::LeftButton))
             return;
-        QWindow* handle = m_keyframesWindow->windowHandle();
+        QWindow* handle = keyframesWindow()->windowHandle();
         if (handle && handle->isExposed()) {
             handle->startSystemMove();
             return;
@@ -1122,12 +1107,6 @@ bool EditPage::eventFilter(QObject* watched, QEvent* event)
         // QSplitter::resizeEvent() lays the row out right after this.
         if (static_cast<QResizeEvent*>(event)->size().width() > 0)
             m_topRowLaidOut = true;
-    }
-    // Closing the floating window hides the panel (the interface-bar toggle follows); it opens
-    // again floating.
-    if (watched == m_keyframesWindow && event->type() == QEvent::Close && m_keyframesShown) {
-        m_keyframesShown = false;
-        emit panelVisibilityChanged(PanelId::Keyframes, false);
     }
     return Page::eventFilter(watched, event);
 }
@@ -1175,7 +1154,7 @@ void EditPage::saveLayout(QSettings& settings) const
     settings.setValue(QStringLiteral("rightColumn"), m_rightColumn->saveState());
     settings.setValue(QStringLiteral("singleViewer"), isSingleViewer());
     double sourceShare = m_sourceViewerShare;
-    if (m_topRowLaidOut && !m_sourceViewer->isHidden() && !m_timelineViewer->isHidden()) {
+    if (m_topRowLaidOut && !PopOut::gone(m_sourceViewer) && !PopOut::gone(m_timelineViewer)) {
         const QList<int> sizes = m_topRow->sizes();
         const int source = sizes[m_topRow->indexOf(m_sourceViewer)];
         const int program = sizes[m_topRow->indexOf(m_timelineViewer)];
@@ -1185,10 +1164,6 @@ void EditPage::saveLayout(QSettings& settings) const
     settings.setValue(QStringLiteral("sourceViewerShare"), sourceShare);
     m_mediaPool->saveSplitterSizes(settings, QStringLiteral("mediaPoolPanel/"));
     m_effects->saveSplitterSizes(settings, QStringLiteral("effectsPanel/"));
-    settings.setValue(QStringLiteral("keyframes/floating"), m_keyframesFloating);
-    if (m_keyframesWindow)
-        settings.setValue(
-            QStringLiteral("keyframes/windowGeometry"), m_keyframesWindow->saveGeometry());
     m_keyframes->saveState(settings, QStringLiteral("keyframes/"));
     for (PanelId id : kAllPanels)
         settings.setValue(QStringLiteral("visible/") + panelIdToString(id), isPanelVisible(id));
@@ -1256,19 +1231,17 @@ void EditPage::restoreLayout(const QSettings& settings)
         m_outer->restoreState(settings.value(QStringLiteral("effectsColumn")).toByteArray());
     setSingleViewer(settings.value(QStringLiteral("singleViewer"), false).toBool());
     m_keyframes->restoreState(settings, QStringLiteral("keyframes/"));
-    if (settings.value(QStringLiteral("keyframes/floating"), false).toBool()) {
+    // Layouts from before spec 320 stored the floating Keyframes panel here.
+    if (!settings.contains(QStringLiteral("popout/keyframes/floating"))
+        && settings.value(QStringLiteral("keyframes/floating"), false).toBool())
         setKeyframesFloating(true);
-        if (settings.contains(QStringLiteral("keyframes/windowGeometry")))
-            m_keyframesWindow->restoreGeometry(
-                settings.value(QStringLiteral("keyframes/windowGeometry")).toByteArray());
-    }
     // The splitter state may have changed the docked panel's visibility: the flag wins.
     showKeyframes(m_keyframesShown);
 }
 
 void EditPage::resetLayout()
 {
-    setKeyframesFloating(false);
+    dockAll();
     setSingleViewer(false);
     setLeftColumnFullHeight(false);
     setRightColumnFullHeight(false);

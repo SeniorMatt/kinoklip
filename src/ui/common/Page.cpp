@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "ui/common/Page.h"
 
+#include "ui/common/PopOut.h"
+
 #include <QCoreApplication>
 #include <QEvent>
 #include <QResizeEvent>
@@ -80,6 +82,50 @@ void refitDefaultSizes(QSplitter* splitter)
 }
 
 } // namespace
+
+PopOut* Page::addPopOut(const QString& key, QWidget* panel, const QString& title,
+    ActionRegistry* actions, bool ownControls)
+{
+    auto* popOut = new PopOut(this, key, panel, title, actions,
+        ownControls ? PopOut::Controls::Own : PopOut::Controls::Automatic);
+    connect(popOut, &PopOut::floatingChanged, this, [this] {
+        floatingChanged();
+        // Popping out a closed panel opened it: the toolbar toggles follow.
+        for (PanelId id : kAllPanels) {
+            if (hasPanel(id))
+                emit panelVisibilityChanged(id, isPanelVisible(id));
+        }
+    });
+    m_popOuts << popOut;
+    return popOut;
+}
+
+PopOut* Page::popOut(const QString& key) const
+{
+    for (PopOut* popOut : m_popOuts) {
+        if (popOut->key() == key)
+            return popOut;
+    }
+    return nullptr;
+}
+
+void Page::dockAll()
+{
+    for (PopOut* popOut : std::as_const(m_popOuts))
+        popOut->setFloating(false);
+}
+
+void Page::saveFloating(QSettings& settings) const
+{
+    for (const PopOut* popOut : m_popOuts)
+        popOut->save(settings);
+}
+
+void Page::restoreFloating(const QSettings& settings)
+{
+    for (PopOut* popOut : std::as_const(m_popOuts))
+        popOut->restore(settings);
+}
 
 void Page::setDefaultSizes(QSplitter* splitter, const QList<int>& reference, int stretch)
 {

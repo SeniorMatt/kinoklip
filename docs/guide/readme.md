@@ -67,6 +67,7 @@ Also early: [Add a title](add-a-title.md) and [Transitions between clips](transi
 - [Send tracks to a bus, flip the phase and use EQ presets](send-tracks-to-a-bus-flip-phase-and-eq-presets.md)
 - [Automate volume over time](automate-volume-over-time.md)
 - [Record a voice-over](record-a-voice-over.md)
+- [Work with two monitors](use-two-monitors.md)
 - [Put text over a clip on the Compositing page](compositing-page.md)
 - [The Compositing page in detail](compositing-page-in-detail.md)
 - [The Color page in detail](color-page-in-detail.md)

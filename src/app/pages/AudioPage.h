@@ -92,7 +92,6 @@ private:
     MeterModel* m_meterModel = nullptr;
     ViewerPanel* m_viewer = nullptr;
     QWidget* m_viewerDock = nullptr; ///< the viewer's place in the layout
-    QWidget* m_viewerWindow = nullptr; ///< floating viewer window (created on demand)
     LoudnessPanel* m_meters = nullptr;
     AnalyzerPanel* m_analyzer = nullptr;
     TimelineWidget* m_timeline = nullptr;

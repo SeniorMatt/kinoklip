@@ -9,6 +9,7 @@
 #include "export/RenderQueue.h"
 #include "render/Compositor.h"
 #include "render/ProxySelection.h"
+#include "ui/common/PopOut.h"
 #include "ui/common/AppContext.h"
 #include "ui/common/PanelInfo.h"
 #include "ui/common/PanelSplitter.h"
@@ -221,6 +222,7 @@ DeliverPage::DeliverPage(AppContext& ctx, TimelineController* controller, QWidge
             QStringLiteral("mark.clear_in"), QStringLiteral("mark.clear_out"),
             QStringLiteral("mark.clear_both"), QStringLiteral("mark.go_to_in"),
             QStringLiteral("mark.go_to_out")});
+    addPopOut(QStringLiteral("viewer"), m_viewer, tr("Viewer"), ctx.actions);
 }
 
 DeliverPage::~DeliverPage()

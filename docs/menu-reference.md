@@ -1,4 +1,4 @@
-457 menu entries in 13 menus; 68 panels
+461 menu entries in 13 menus; 68 panels
 
 # Menu and panel reference
 
@@ -490,6 +490,10 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 |---|---|---|
 | Full Screen Window (toggle) | Ctrl+Shift+F | Makes the window fill the whole screen. |
 | Reset UI Layout |  | Puts the panels of every page back to their default places and sizes. |
+| Floating Panels |  | Lists the panels of this page; choosing one opens it in its own window or docks it again. |
+| Dual Screen > On (toggle) |  | Floats the viewers and scopes of every page onto the second screen; the timeline and the media pool stay on the first. |
+| Dual Screen > Off (toggle) |  | Docks every floating panel back into its page. |
+| Dual Screen > Swap Screens |  | Exchanges what is on the first and the second screen. |
 | Show Interface Toolbar (toggle) |  | Shows or hides the toolbar at the top of the window (the panel buttons and the project name) to give the pages more room; the panels can still be switched through their titles. Saved with the layout. |
 | Show Page Navigation (toggle) |  | Shows or hides the page navigation (the bar at the bottom or the switcher in the menu bar) to give the pages more room; the page shortcuts keep working. |
 | Page Bar > Show Icons and Labels (toggle) |  | Shows an icon and the name for every page in the page bar. |
@@ -635,7 +639,7 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 
 # Streamlined menu layout
 
-Preferences > UI Settings > Menu layout offers the menus above (Resolve, the default) or this arrangement (Streamlined): 457 commands in 15 tables (menus, page menus and the last table), no menu longer than 12 entries, grouped by task, with plain names. The commands, their keys and descriptions are the same in both. The page menu (Cut, Nodes or Grade) is shown on its page only; the tables below list all three. Commands that are on no menu are in the last table.
+Preferences > UI Settings > Menu layout offers the menus above (Resolve, the default) or this arrangement (Streamlined): 461 commands in 15 tables (menus, page menus and the last table), no menu longer than 12 entries, grouped by task, with plain names. The commands, their keys and descriptions are the same in both. The page menu (Cut, Nodes or Grade) is shown on its page only; the tables below list all three. Commands that are on no menu are in the last table.
 
 ## Streamlined Kinoklip
 
@@ -775,7 +779,11 @@ Preferences > UI Settings > Menu layout offers the menus above (Resolve, the def
 | Guides > Load Preset |  | Lists the built-in and saved guide presets; choosing one applies it to the viewer. |
 | Guides > Save Preset… |  | Saves the current guides as a named preset. |
 | Guides > Delete Preset |  | Lists the guide presets you saved; choosing one deletes it. |
-| Full Screen Window (toggle) | Ctrl+Shift+F | Makes the window fill the whole screen. |
+| Windows > Full Screen Window (toggle) | Ctrl+Shift+F | Makes the window fill the whole screen. |
+| Windows > Floating Panels |  | Lists the panels of this page; choosing one opens it in its own window or docks it again. |
+| Windows > Dual Screen On (toggle) |  | Floats the viewers and scopes of every page onto the second screen; the timeline and the media pool stay on the first. |
+| Windows > Dual Screen Off (toggle) |  | Docks every floating panel back into its page. |
+| Windows > Swap Screens |  | Exchanges what is on the first and the second screen. |
 | Reset Layout |  | Puts the panels of every page back to their default places and sizes. |
 | Layout Presets > Save Layout as Preset… |  | Keeps the panels and their sizes on every page under a name you choose; a preset with the same name is replaced. |
 | Layout Presets > Load Layout Preset |  | Lists the saved layouts; choosing one puts the panels of every page back as they were saved. |

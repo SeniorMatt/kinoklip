@@ -4568,3 +4568,14 @@ Fusion's Camera Tracker, from its public documentation; the solver is our own (d
 | 305.7 | Export makes an animated Camera3D, a Point Cloud 3D, a Merge3D and a Renderer3D merged over the footage in one undo step; exporting again updates them. | done (cameratrackerui) |
 | 305.8 | Tracks and solve are saved in the project and follow a trimmed or split clip. | done (camerasolver) |
 | 305.9 | An object placed on the ground through the exported camera stays within 1.5 px of its place (960 x 540 test scenes). | done (cameratracker) |
+
+## 320. Floating panels and two screens
+
+| # | Behaviour | Status |
+|---|---|---|
+| 320.1 | Media Pool, Effects, Edit Index, Inspector, Mixer, Metadata, the viewers, the Color page's Scopes, Gallery and Nodes and the timeline of a page each open in a window of their own: the button in the panel's title bar, the title bar's right-click menu or Workspace > Floating Panels. Keyframes keeps its own button and drag-out header. | Done (test_popout everyPanelOutAndBackOnEveryPage) |
+| 320.2 | Closing the floating window, its Dock button, or a double-click on its title puts the panel back where it was, at the size it had. A panel without a title bar gets a slim header with a Dock button in its window. | Done (test_popout closingTheWindowDocks) |
+| 320.3 | A floating window belongs to its page: it is hidden while another page shows and closes with the main window. Undo, the keyboard shortcuts and drag and drop work between windows. | Done (test_popout otherPageHidesAndClosingTheMainWindowClosesAll, dragFromAFloatingPoolToTheTimeline) |
+| 320.4 | Which panels float, their window size, position and screen are saved per page and in layout presets. A window saved on a screen that is gone opens on a screen that exists. On Wayland only the size is restored; the compositor chooses the position. | Done (test_popout restartKeepsFloatingPanelsAndTheirSize, aWindowNeverOpensOffScreen, layoutPresetsKeepFloatingPanels) |
+| 320.5 | Workspace > Dual Screen > On floats the viewers and scopes of every page onto the screen the main window is not on; Off docks every panel. Swap Screens exchanges the two screens (Wayland compositors may ignore the placement). | Done (test_popout dualScreenFloatsViewersAndScopes) |
+| 320.6 | Switching the look while panels float keeps them floating; a viewer keeps its picture when it moves to another window or screen. | Done (test_popout lookSwitchRebuildsWithFloatingPanels, thePictureSurvivesAMove) |

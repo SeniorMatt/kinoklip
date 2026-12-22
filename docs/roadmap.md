@@ -19,7 +19,6 @@ Version 0.18.0: the bugs and requests from GitHub, a new website, and these four
 - [ ] Plugins: point parameters with on-screen handles, a second input and mask inputs, multi-pass effects (a puppet-pin warp, trackers) in plugin API 2
 - [x] Color: Color Match palette: Shot Match to another clip, and a colour chart (spec 315)
 - [ ] Background Removal: Keep / Remove brush to correct the model by hand
-- [ ] Interface: pop-out panels for several monitors (user request)
 - [ ] Media: tutorials for newcomers: a start-here series in the guide and on the website (user request: "there is almost no tutorials for Kinoklip")
 - [ ] Platform: a Flathub submission (a Kinoklip Flatpak repository already exists)
 - [ ] Platform: fewer dropped frames on the first play of 4K HEVC
@@ -544,3 +543,4 @@ Version 0.18.0: the bugs and requests from GitHub, a new website, and these four
 
 - [x] Cut: Scene Cut Detection: split a flattened clip into shots (FFmpeg scene score)
 - [x] Tracking: 3D camera tracker: solve the camera of a shot and place 3D text and models in it (user request, #97)
+- [x] Interface: pop-out panels for several monitors (user request)

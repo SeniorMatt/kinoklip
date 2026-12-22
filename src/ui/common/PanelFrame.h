@@ -154,6 +154,7 @@ private:
     void applyTitleHeight();
     void applyCompactHeader();
     [[nodiscard]] bool headerFits() const;
+    [[nodiscard]] bool measureHeader() const;
     void applyMergerHeader();
     std::function<void(int)> m_compactCollapse;
     int m_compactLevels = 1;

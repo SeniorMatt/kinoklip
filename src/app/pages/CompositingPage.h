@@ -133,6 +133,11 @@ private:
     MediaPoolPanel* m_mediaPool = nullptr;
     QSplitter* m_leftColumn = nullptr; ///< media pool | library (hidden when both are)
     void updateLeftColumn();
+    void floatingChanged() override
+    {
+        updateLeftColumn();
+        updateNodeRow();
+    }
     SelectNodePopup* m_selectNode = nullptr;
     QWidget* m_toolBar = nullptr;
     QSplitter* m_columns = nullptr; ///< left column | centre | inspector

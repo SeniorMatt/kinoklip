@@ -3856,6 +3856,18 @@ The program was probably closed by the system because the computer ran out of me
         <source>Zooms the selected video clips to fill the frame and keys their position so the picture follows the subject.</source>
         <translation>Збільшує вибрані відеокліпи до заповнення кадру й задає ключові кадри позиції, щоб зображення стежило за об’єктом.</translation>
     </message>
+    <message>
+        <source>Floats the viewers and scopes of every page onto the second screen; the timeline and the media pool stay on the first.</source>
+        <translation>Виносить вікна перегляду та скопи всіх сторінок на другий екран; таймлайн і медіапул лишаються на першому.</translation>
+    </message>
+    <message>
+        <source>Docks every floating panel back into its page.</source>
+        <translation>Прикріплює всі плаваючі панелі назад.</translation>
+    </message>
+    <message>
+        <source>Exchanges what is on the first and the second screen.</source>
+        <translation>Міняє місцями вміст першого та другого екрана.</translation>
+    </message>
 </context>
 <context>
     <name>kk::ActionRegistry</name>
@@ -4622,6 +4634,22 @@ The program was probably closed by the system because the computer ran out of me
     <message>
         <source>Viewer</source>
         <translation>Вікно перегляду</translation>
+    </message>
+    <message>
+        <source>Effects</source>
+        <translation>Ефекти</translation>
+    </message>
+    <message>
+        <source>Inspector</source>
+        <translation>Інспектор</translation>
+    </message>
+    <message>
+        <source>Mixer</source>
+        <translation>Мікшер</translation>
+    </message>
+    <message>
+        <source>Timeline</source>
+        <translation>Таймлайн</translation>
     </message>
 </context>
 <context>
@@ -14636,6 +14664,38 @@ Thank you for watching</source>
         <source>Cancelled.</source>
         <translation>Скасовано.</translation>
     </message>
+    <message>
+        <source>Media Pool</source>
+        <translation>Медіапул</translation>
+    </message>
+    <message>
+        <source>Effects</source>
+        <translation>Ефекти</translation>
+    </message>
+    <message>
+        <source>Left Viewer</source>
+        <translation>Ліве вікно</translation>
+    </message>
+    <message>
+        <source>Right Viewer</source>
+        <translation>Праве вікно</translation>
+    </message>
+    <message>
+        <source>Inspector</source>
+        <translation>Інспектор</translation>
+    </message>
+    <message>
+        <source>Spline</source>
+        <translation>Сплайн</translation>
+    </message>
+    <message>
+        <source>Keyframes</source>
+        <translation>Ключові кадри</translation>
+    </message>
+    <message>
+        <source>Nodes</source>
+        <translation>Ноди</translation>
+    </message>
 </context>
 <context>
     <name>kk::ControlPage</name>
@@ -14868,6 +14928,18 @@ Thank you for watching</source>
         <source>Master</source>
         <translation>Головна</translation>
     </message>
+    <message>
+        <source>Media Pool</source>
+        <translation>Медіапул</translation>
+    </message>
+    <message>
+        <source>Viewer</source>
+        <translation>Вікно перегляду</translation>
+    </message>
+    <message>
+        <source>Timeline</source>
+        <translation>Таймлайн</translation>
+    </message>
 </context>
 <context>
     <name>kk::CutToolBar</name>
@@ -15015,6 +15087,10 @@ Thank you for watching</source>
     <message>
         <source>The job is no longer in the render queue.</source>
         <translation>Завдання більше немає в черзі рендеру.</translation>
+    </message>
+    <message>
+        <source>Viewer</source>
+        <translation>Вікно перегляду</translation>
     </message>
 </context>
 <context>
@@ -15464,6 +15540,46 @@ Thank you for watching</source>
     <message>
         <source>Keyframes — %1</source>
         <translation>Ключові кадри — %1</translation>
+    </message>
+    <message>
+        <source>Media Pool</source>
+        <translation>Медіапул</translation>
+    </message>
+    <message>
+        <source>Effects</source>
+        <translation>Ефекти</translation>
+    </message>
+    <message>
+        <source>Edit Index</source>
+        <translation>Індекс монтажу</translation>
+    </message>
+    <message>
+        <source>Source Viewer</source>
+        <translation>Вікно джерела</translation>
+    </message>
+    <message>
+        <source>Timeline Viewer</source>
+        <translation>Вікно таймлайну</translation>
+    </message>
+    <message>
+        <source>Inspector</source>
+        <translation>Інспектор</translation>
+    </message>
+    <message>
+        <source>Metadata</source>
+        <translation>Метадані</translation>
+    </message>
+    <message>
+        <source>Mixer</source>
+        <translation>Мікшер</translation>
+    </message>
+    <message>
+        <source>Timeline</source>
+        <translation>Таймлайн</translation>
+    </message>
+    <message>
+        <source>Keyframes</source>
+        <translation>Ключові кадри</translation>
     </message>
 </context>
 <context>
@@ -24028,6 +24144,14 @@ You can also double-click the header, or drag the header out of the panel.</sour
         <source>Layout preset “%1” imported; choose it in Load Layout Preset.</source>
         <translation>Пресет розкладки «%1» імпортовано; виберіть його в «Завантажити пресет розкладки».</translation>
     </message>
+    <message>
+        <source>Dock All Panels</source>
+        <translation>Прикріпити всі панелі</translation>
+    </message>
+    <message>
+        <source>Lists the panels of this page; choosing one opens it in its own window or docks it again.</source>
+        <translation>Список панелей цієї сторінки: вибрана відкривається в окремому вікні або прикріплюється назад.</translation>
+    </message>
 </context>
 <context>
     <name>kk::MakeMacroDialog</name>
@@ -26991,6 +27115,26 @@ Import files with %1 or drop them here.</source>
     <message>
         <source>Smart Reframe…</source>
         <translation>Smart Reframe…</translation>
+    </message>
+    <message>
+        <source>Windows</source>
+        <translation>Вікна</translation>
+    </message>
+    <message>
+        <source>Floating Panels</source>
+        <translation>Плаваючі панелі</translation>
+    </message>
+    <message>
+        <source>Dual Screen On</source>
+        <translation>Два екрани: увімк.</translation>
+    </message>
+    <message>
+        <source>Dual Screen Off</source>
+        <translation>Два екрани: вимк.</translation>
+    </message>
+    <message>
+        <source>Swap Screens</source>
+        <translation>Поміняти екрани місцями</translation>
     </message>
 </context>
 <context>
@@ -37791,6 +37935,26 @@ Restart Kinoklip to apply them.</source>
         <source>Smart Re&amp;frame…</source>
         <translation>Smart Re&amp;frame…</translation>
     </message>
+    <message>
+        <source>&amp;Floating Panels</source>
+        <translation>&amp;Плаваючі панелі</translation>
+    </message>
+    <message>
+        <source>D&amp;ual Screen</source>
+        <translation>&amp;Два екрани</translation>
+    </message>
+    <message>
+        <source>&amp;On</source>
+        <translation>&amp;Увімк.</translation>
+    </message>
+    <message>
+        <source>O&amp;ff</source>
+        <translation>Ви&amp;мк.</translation>
+    </message>
+    <message>
+        <source>&amp;Swap Screens</source>
+        <translation>Поміняти &amp;екрани місцями</translation>
+    </message>
 </context>
 <context>
     <name>kk::StoragePage</name>
@@ -44182,6 +44346,44 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>Export Camera</source>
         <translation>Експорт камери</translation>
+    </message>
+</context>
+<context>
+    <name>kk::MediaPage</name>
+    <message>
+        <source>Media Pool</source>
+        <translation>Медіапул</translation>
+    </message>
+    <message>
+        <source>Viewer</source>
+        <translation>Вікно перегляду</translation>
+    </message>
+    <message>
+        <source>Metadata</source>
+        <translation>Метадані</translation>
+    </message>
+</context>
+<context>
+    <name>kk::PopOut</name>
+    <message>
+        <source>Pop Out</source>
+        <translation>Відкріпити</translation>
+    </message>
+    <message>
+        <source>Dock</source>
+        <translation>Прикріпити</translation>
+    </message>
+    <message>
+        <source>Open %1 in its own window</source>
+        <translation>Відкрити «%1» в окремому вікні</translation>
+    </message>
+    <message>
+        <source>Dock %1 back into the page</source>
+        <translation>Повернути «%1» на сторінку</translation>
+    </message>
+    <message>
+        <source>%1 — %2</source>
+        <translation>%1 — %2</translation>
     </message>
 </context>
 </TS>

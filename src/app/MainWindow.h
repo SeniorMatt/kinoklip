@@ -142,6 +142,12 @@ public:
     /// Keeps the panels, their visibility and splitter sizes of every page under @p name
     /// (replaces a preset of that name). False for an empty name.
     bool saveLayoutPreset(const QString& name);
+    /// Workspace > Dual Screen: on, the viewers and scopes of every page float on the second
+    /// screen (the timeline and the pool stay); off, every panel docks again.
+    void setDualScreen(bool on);
+    [[nodiscard]] bool isDualScreen() const { return m_dualScreen; }
+    /// Workspace > Dual Screen > Swap Screens.
+    void swapScreens();
     /// Applies the saved layout @p name to every page. False when there is none.
     bool loadLayoutPreset(const QString& name);
     /// Workspace > Show Interface Toolbar: shows or hides the bar at the top of the window; saved
@@ -213,6 +219,9 @@ private:
     void updateTitle();
     /// Workspace > Reset UI Layout (Page::resetLayout() on every page).
     void resetUiLayout();
+    /// Workspace > Floating Panels: the current page's panels, checked while they float.
+    void fillFloatingMenu(QMenu* menu);
+    void syncDualScreenChecks();
     /// Workspace > Layout Presets > Save Layout as Preset…: asks for a name, then saves.
     void saveLayoutPresetAsked();
     /// Workspace > Layout Presets > Export Layout Preset > <name>: asks for the file.
@@ -228,6 +237,7 @@ private:
     MainWindowOptions m_options;
     InterfaceBar* m_interfaceBar = nullptr;
     bool m_interfaceToolbarShown = true;
+    bool m_dualScreen = false;
     QStackedWidget* m_stack = nullptr;
     PageBar* m_pageBar = nullptr;
     QActionGroup* m_pageActions = nullptr;

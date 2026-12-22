@@ -10,7 +10,7 @@ Resolve's documentation).
 - **likely**: believed correct, not verified against a running Resolve;
 - **unsure**: best guess; please correct in the keymap file (and here) if it differs.
 
-Counts: 448 commands; sure 107, likely 138, unsure 203.
+Counts: 451 commands; sure 107, likely 138, unsure 206.
 
 Mouse (EditBehaviour, Preferences > Editing): wheel scrolls the tracks vertically, Ctrl+wheel
 scrolls the timeline horizontally, Alt+wheel zooms the timeline (around the playhead by default;
@@ -302,6 +302,9 @@ that every command has an entry and that no key is used twice.
 | On-Screen Dynamic Zoom Controls (viewer on-screen controls: Dynamic Zoom) | `view.onscreen_dynamic_zoom` | (none) | unsure | Resolve picks the viewer overlay from the on-screen controls menu; no default key is known, none assigned. |
 | Full Screen Window | `view.fullscreen` | `Ctrl+Shift+F` | unsure |  |
 | Reset UI Layout (Workspace menu: the default panels and sizes of every page) | `view.reset_ui_layout` | (none) | unsure | no default key is known, none assigned. |
+| Dual Screen: On (Workspace menu: viewers and scopes on the second screen) | `view.dual_screen_on` | (none) | unsure | no default key is known, none assigned. |
+| Dual Screen: Off (every floating panel docks) | `view.dual_screen_off` | (none) | unsure | no default key is known, none assigned. |
+| Swap Screens (Workspace > Dual Screen) | `view.swap_screens` | (none) | unsure | no default key is known, none assigned. |
 | Resolve Look | `view.resolve_look` | (none) | unsure |  |
 | Show Interface Toolbar | `view.show_interface_toolbar` | (none) | unsure |  |
 | Show Page Navigation | `view.show_page_navigation` | (none) | unsure |  |
