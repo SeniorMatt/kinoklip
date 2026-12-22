@@ -1568,6 +1568,8 @@ private slots:
         f.showPage(QSize(1176, 676));
         for (int i = 0; i < 5; ++i)
             QTest::qWait(20);
+        if (f.window->width() < 1176 || f.window->height() < 676)
+            QSKIP("the screen is smaller than the window this test needs");
         ColorPage* page = f.page();
         auto* wheel = page->findChild<ColorWheel*>(QStringLiteral("ColorWheel_Lift"));
         QVERIFY(wheel && wheel->isVisible());
