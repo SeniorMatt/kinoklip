@@ -179,7 +179,6 @@ LoudnessPanel::LoudnessPanel(
     auto* outColumn = new QVBoxLayout;
     m_output = new LevelMeter(meters, LevelMeter::Source::Output);
     m_output->setScaleVisible(true);
-    m_output->setMinimumWidth(48);
     outColumn->addWidget(m_output, 1);
     auto* outLabel = new QLabel(tr("Output"));
     outLabel->setAlignment(Qt::AlignCenter);

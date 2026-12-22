@@ -584,6 +584,13 @@ RenderSettingsPanel::RenderSettingsPanel(AppContext& ctx, ExportPresets* presets
             emit addToQueueRequested();
     });
     connect(m_cancelEdit, &QPushButton::clicked, this, &RenderSettingsPanel::cancelEditRequested);
+    if (m_ctx.project && m_ctx.project->timeline()) {
+        // The main bus format (Timeline Settings) decides the channel choices.
+        connect(m_ctx.project->timeline(), &Timeline::changed, this, [this] {
+            if (!m_updating && busFormat() != m_lastBusFormat)
+                setSettings(m_settings);
+        });
+    }
     if (r21 && m_ctx.project && m_ctx.project->timeline()) {
         connect(m_ctx.project->timeline(), &Timeline::changed, this,
             &RenderSettingsPanel::updateSizeEstimate);
@@ -980,9 +987,10 @@ QWidget* RenderSettingsPanel::buildAudioTab()
     m_bitDepth->addItem(tr("16"), 16);
     m_bitDepth->addItem(tr("24"), 24);
     addField(m_audioForm, tr("Bit depth"), m_bitDepth);
-    m_channels = fixedCombo(tr("Stereo"),
-        tr("The mixer renders stereo; mono and multichannel output are coming in a later "
-           "version."));
+    m_channels = new QComboBox;
+    m_channels->setObjectName(QStringLiteral("RenderChannels"));
+    m_channels->addItem(tr("Stereo"), 0);
+    m_channels->setEnabled(false);
     addField(m_audioForm, tr("Output channels"), m_channels);
     m_audioBitrate = new QComboBox;
     m_audioBitrate->setObjectName(QStringLiteral("RenderAudioBitrate"));
@@ -1022,9 +1030,16 @@ QWidget* RenderSettingsPanel::buildAudioTab()
     m_normalizePeak->setToolTip(
         tr("True peak limit: peaks above it are limited (editable with Custom)"));
     addField(m_audioForm, tr("True peak limit"), m_normalizePeak);
+    m_surroundNote = new QLabel(
+        tr("A 5.1 file is not peak limited, and the loudness is measured on the stereo "
+           "downmix. Check the peaks, or choose Stereo for a limited downmix."));
+    m_surroundNote->setObjectName(QStringLiteral("RenderSurroundNote"));
+    m_surroundNote->setWordWrap(true);
+    m_audioForm->addRow(m_surroundNote);
 
     auto changed = [this] { refresh(); };
     connect(m_audioEnabled, &QCheckBox::toggled, this, changed);
+    connect(m_channels, &QComboBox::currentIndexChanged, this, changed);
     connect(m_normalize, &QCheckBox::toggled, this, changed);
     for (QComboBox* combo :
         {m_audioCodec, m_audioBitrate, m_sampleRate, m_bitDepth, m_normalizeStandard})
@@ -1366,6 +1381,7 @@ ExportSettings RenderSettingsPanel::settings() const
     s.audio.bitrateKbps = m_audioBitrate->currentData().toInt();
     s.audio.sampleRate = m_sampleRate->currentData().toInt();
     s.audio.bitDepth = m_bitDepth->currentData().toInt();
+    s.audio.channels = m_channels->currentData().toInt() == 2 ? 2 : 0;
     s.audio.normalize = m_normalize->isChecked();
     s.audio.normalizeTarget.standard = loudness::Standard(m_normalizeStandard->currentData().toInt());
     s.audio.normalizeTarget.customLufs = m_normalizeLufs->value();
@@ -1474,11 +1490,42 @@ void RenderSettingsPanel::setSettings(const ExportSettings& input)
     m_maxCll->setValue(s.video.hdr.maxCll);
     m_maxFall->setValue(s.video.hdr.maxFall);
 
+    // Output channels: a 5.1 timeline offers 5.1 (only with codecs that can carry six channels)
+    // or the stereo downmix; a stereo timeline has stereo only.
+    const bool surroundTimeline = busFormat() == BusFormat::Surround51;
+    m_lastBusFormat = busFormat();
+    bool containerSurround = false;
+    if (container) {
+        for (const QString& id : container->audioCodecs) {
+            if (const AudioCodecInfo* c = findAudioCodec(id); c && c->maxChannels >= 6)
+                containerSurround = true;
+        }
+    }
+    const bool canSurround = surroundTimeline && containerSurround;
+    m_channels->clear();
+    if (canSurround) {
+        m_channels->addItem(tr("5.1 Surround"), 0);
+        m_channels->addItem(tr("Stereo (downmix)"), 2);
+    } else {
+        m_channels->addItem(surroundTimeline ? tr("Stereo (downmix)") : tr("Stereo"),
+            surroundTimeline ? 2 : 0);
+    }
+    m_channels->setEnabled(canSurround);
+    m_channels->setToolTip(canSurround
+            ? tr("A 5.1 timeline is rendered as six channels (L R C LFE Ls Rs) with a codec "
+                 "that can carry them, or as a stereo downmix")
+            : surroundTimeline ? tr("This format cannot carry 5.1: the file is the stereo downmix")
+                               : tr("The timeline's main bus is stereo (Timeline Settings)"));
+    const bool surroundOut = canSurround && s.audio.channels == 0
+        && findAudioCodec(s.audio.codec) && findAudioCodec(s.audio.codec)->maxChannels >= 6;
+    selectData(m_channels, canSurround ? (surroundOut ? 0 : 2) : m_channels->itemData(0).toInt());
     m_audioCodec->clear();
     if (container) {
         for (const QString& id : container->audioCodecs) {
-            if (const AudioCodecInfo* c = findAudioCodec(id))
-                m_audioCodec->addItem(c->name, c->id);
+            const AudioCodecInfo* c = findAudioCodec(id);
+            if (!c || (surroundOut && c->maxChannels < 6))
+                continue; // 5.1 lists only the codecs that carry six channels
+            m_audioCodec->addItem(c->name, c->id);
         }
     }
     selectData(m_audioCodec, s.audio.codec);
@@ -1543,6 +1590,18 @@ void RenderSettingsPanel::refresh()
     setCurrentPreset(QString());
     setPresetName(tr("Custom Export"));
     ExportSettings next = settings();
+    // Choosing 5.1 while the codec cannot carry it: take the first codec of the format that can.
+    if (busFormat() == BusFormat::Surround51 && next.audio.channels == 0) {
+        const AudioCodecInfo* now = findAudioCodec(next.audio.codec);
+        if (const ContainerInfo* c = next.containerInfo(); c && (!now || now->maxChannels < 6)) {
+            for (const QString& id : c->audioCodecs) {
+                if (const AudioCodecInfo* a = findAudioCodec(id); a && a->maxChannels >= 6) {
+                    next.audio.codec = a->id;
+                    break;
+                }
+            }
+        }
+    }
     // Colour space and gamma stay consistent: choosing Rec.709 while the gamma is PQ / HLG goes
     // back to the SDR gamma (PQ / HLG themselves select Rec.2020 in ExportSettings::normalize).
     if (next.video.colorSpace == ColorSpaceTag::Rec709 && next.video.isHdr()
@@ -1557,6 +1616,13 @@ void RenderSettingsPanel::refresh()
     }
     setSettings(next);
     Q_EMIT settingsChanged();
+}
+
+BusFormat RenderSettingsPanel::busFormat() const
+{
+    return m_ctx.project && m_ctx.project->timeline()
+        ? m_ctx.project->timeline()->data().mixer.format
+        : BusFormat::Stereo;
 }
 
 void RenderSettingsPanel::updateVisibility()
@@ -1641,6 +1707,8 @@ void RenderSettingsPanel::updateVisibility()
     m_audioForm->setRowVisible(m_normalizeRow, audioOn);
     m_audioForm->setRowVisible(m_normalizeLufs, audioOn);
     m_audioForm->setRowVisible(m_normalizePeak, audioOn);
+    m_audioForm->setRowVisible(m_surroundNote,
+        audioOn && s.audio.normalize && s.audio.effectiveChannels(busFormat()) == 6);
     const bool customTarget = s.audio.normalizeTarget.standard == loudness::Standard::Custom;
     m_normalizeStandard->setEnabled(s.audio.normalize);
     m_normalizeLufs->setEnabled(s.audio.normalize && customTarget);

@@ -380,6 +380,23 @@ void editTimelineSettings(QWidget* parent, Project& project, quint64 uid)
     start->setInputMask(QStringLiteral("99:99:99:99"));
     startForm->addRow(
         QCoreApplication::translate("kk::timelinedialogs", "Starting timecode"), start);
+    // Audio main bus format: stereo, or 5.1 surround (the mixer then pans in a room and
+    // exports six channels).
+    auto* busFormat = new QComboBox;
+    busFormat->setObjectName(QStringLiteral("TimelineBusFormat"));
+    busFormat->addItem(
+        QCoreApplication::translate("kk::timelinedialogs", "Stereo"), int(BusFormat::Stereo));
+    busFormat->addItem(QCoreApplication::translate("kk::timelinedialogs", "5.1 Surround"),
+        int(BusFormat::Surround51));
+    busFormat->setCurrentIndex(data->mixer.format == BusFormat::Surround51 ? 1 : 0);
+    startForm->addRow(
+        QCoreApplication::translate("kk::timelinedialogs", "Audio main bus format"), busFormat);
+    auto* busNote = new QLabel(QCoreApplication::translate("kk::timelinedialogs",
+        "In 5.1 the tracks are panned in a room and the file has six channels (L R C LFE Ls "
+        "Rs). Bus strips, the master fader and effects on the main bus work on stereo only."));
+    busNote->setObjectName(QStringLiteral("TimelineBusFormatNote"));
+    busNote->setWordWrap(true);
+    startForm->addRow(QString(), busNote);
     layout->addLayout(startForm);
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
     layout->addWidget(buttons);
@@ -418,6 +435,7 @@ void editTimelineSettings(QWidget* parent, Project& project, quint64 uid)
         if (const auto frames = timecode::parse(start->text(), now->fps);
             frames && start->text() != timecode::format(data->startTimecode, data->fps))
             project.setTimelineStartTimecode(uid, *frames);
+        project.setTimelineBusFormat(uid, BusFormat(busFormat->currentData().toInt()));
     }
     project.endEdit();
 }
