@@ -26,6 +26,7 @@ class CompSession;
 class CompViewerOverlay;
 class GuideOverlay;
 class PlaybackEngine;
+class Scene3DOverlay;
 class SplitHandle;
 class ViewerRegion;
 class ViewerRuler;
@@ -177,6 +178,17 @@ private:
     void syncZoomBox();
     bool m_pan2D = false; ///< a middle-button pan of the picture is running
     Qt::MouseButton m_nav3D = Qt::NoButton; ///< the button of the running 3D view drag
+    bool m_navCamera = false; ///< that drag moves the camera the view looks through
+    QPointF m_navFrom;        ///< where that drag began
+    /// The 3D viewer's handles and icons (spec 349), and the bar under the picture with the
+    /// handle mode, the axes, the view and Frame Selection (spec 350).
+    Scene3DOverlay* m_scene3d = nullptr;
+    QToolBar* m_bar3D = nullptr;
+    QComboBox* m_view3D = nullptr;
+    void build3DBar();
+    void sync3D();
+    void setView3D(int view, quint64 camera);
+    void frameSelection3D();
     QPointF m_navPos; ///< its last global position
     void refresh();
     void updateHeader();

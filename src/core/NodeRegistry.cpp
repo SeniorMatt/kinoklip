@@ -193,6 +193,23 @@ QVector<ParamDescriptor> material3D()
             tr("How small and sharp the highlight is; a high number is a small, hard highlight"))};
 }
 
+/// The standard (physically based) material and the light a surface gives off (spec 351).
+QVector<ParamDescriptor> standardMaterial3D()
+{
+    namespace k = nodekeys;
+    return {tip(choice(k::MaterialType, tr("Material"), {materials3d::Basic, materials3d::Standard},
+                    {tr("Basic"), tr("Standard (PBR)")}, materials3d::Basic),
+                tr("Basic is the plain surface with a highlight; Standard is physically based, with metalness and roughness")),
+        tip(number(k::Metalness, tr("Metalness"), 0, 1, 0, 0.01),
+            tr("Standard material: 0 is plastic or wood, 1 is bare metal")),
+        tip(number(k::Roughness, tr("Roughness"), 0.04, 1, 0.5, 0.01),
+            tr("Standard material: a low number is polished, a high number is matt")),
+        tip(color(k::EmissionColor, tr("Emission Color"), QColor(255, 255, 255)),
+            tr("The colour of the light the surface gives off itself")),
+        tip(number(k::Emission, tr("Emission"), 0, 10, 0, 0.01),
+            tr("How strongly the surface glows by itself; it shows without any light"))};
+}
+
 NodeDescriptor node(const QString& id, const QString& name, const QString& shortName,
     const QString& nameBase, NodeCategory category, const QString& description)
 {
@@ -817,11 +834,14 @@ NodeRegistry::NodeRegistry()
             QStringLiteral("Shape3D"), C::ThreeD,
             tr("A plane, cube, sphere, cylinder or cone in a 3D scene"));
         d.outputKind = PortKind::Scene3D;
-        d.inputs = {port(nodeports::Texture, tr("Texture"), PortKind::Image, false)};
+        d.inputs = {port(nodeports::Texture, tr("Texture"), PortKind::Image, false),
+            port(nodeports::RoughnessMap, tr("Roughness / Metal"), PortKind::Image, false),
+            port(nodeports::NormalMap, tr("Normal Map"), PortKind::Image, false)};
         d.params = {tip(choice(k::Shape, tr("Shape"),
                             {shapes3d::Plane, shapes3d::Cube, shapes3d::Sphere, shapes3d::Cylinder,
-                                shapes3d::Cone},
-                            {tr("Plane"), tr("Cube"), tr("Sphere"), tr("Cylinder"), tr("Cone")},
+                                shapes3d::Cone, shapes3d::Torus},
+                            {tr("Plane"), tr("Cube"), tr("Sphere"), tr("Cylinder"), tr("Cone"),
+                                tr("Torus")},
                             shapes3d::Cube),
                         tr("The kind of shape")),
             tip(number(k::Size, tr("Size"), 0.0001, 1000, 1, 0.01),
@@ -829,8 +849,11 @@ NodeRegistry::NodeRegistry()
             tip(integer(k::Subdivisions, tr("Subdivisions"), 1, 128, 16),
                 tr("How many pieces a sphere, cylinder or cone is cut into round its middle, and a plane or cube across each side")),
             tip(integer(k::SubdivisionsHeight, tr("Subdivisions Height"), 1, 128, 16),
-                tr("How many pieces a sphere, cylinder or cone is cut into from top to bottom"))};
+                tr("How many pieces a sphere, cylinder or cone is cut into from top to bottom")),
+            tip(number(k::Thickness, tr("Thickness"), 0.01, 1, 0.25, 0.01),
+                tr("Torus: how thick the ring is, as a part of half the Size"))};
         d.params += material3D();
+        d.params += standardMaterial3D();
         d.params += transform3D();
         add(d);
     }
@@ -882,6 +905,7 @@ NodeRegistry::NodeRegistry()
                 tr("The colour of the sides of the letters, with Separate Colors on")),
             tip(color(k::BackColor, tr("Back Color"), QColor(255, 255, 255)),
                 tr("The colour of the back of the letters, with Separate Colors on"))};
+        d.params += standardMaterial3D();
         d.params += transform3D();
         add(d);
     }
@@ -896,6 +920,49 @@ NodeRegistry::NodeRegistry()
             port(nodeports::Scene4, tr("Scene 4"), PortKind::Scene3D, false)};
         d.mainInput = nodeports::Scene1;
         d.params = transform3D();
+        add(d);
+    }
+    {
+        NodeDescriptor d = node(nodetypes::Duplicate3D, tr("Duplicate 3D"), QStringLiteral("Dp3"),
+            QStringLiteral("Duplicate3D"), C::ThreeD,
+            tr("Copies of a 3D object, each one a step further: rows, rings and stairs"));
+        d.outputKind = PortKind::Scene3D;
+        d.inputs = {port(nodeports::Scene1, tr("Scene"), PortKind::Scene3D, true)};
+        d.mainInput = nodeports::Scene1;
+        d.params = {tip(integer(k::Copies3D, tr("Copies"), 1, 200, 3),
+                        tr("How many there are, the first one included")),
+            tip(number(k::OffsetX, tr("Offset X"), -1000, 1000, 1, 0.01),
+                tr("How far each copy is moved right of the one before")),
+            tip(number(k::OffsetY, tr("Offset Y"), -1000, 1000, 0, 0.01),
+                tr("How far each copy is moved up from the one before")),
+            tip(number(k::OffsetZ, tr("Offset Z"), -1000, 1000, 0, 0.01),
+                tr("How far each copy is moved towards the default camera from the one before")),
+            tip(number(k::StepRotateX, tr("Step Rotate X"), -360, 360, 0, 0.1, kDegrees),
+                tr("How far each copy is turned about X from the one before")),
+            tip(number(k::StepRotateY, tr("Step Rotate Y"), -360, 360, 0, 0.1, kDegrees),
+                tr("How far each copy is turned about Y from the one before")),
+            tip(number(k::StepRotateZ, tr("Step Rotate Z"), -360, 360, 0, 0.1, kDegrees),
+                tr("How far each copy is turned about Z from the one before")),
+            tip(number(k::StepScale, tr("Step Scale"), 0.01, 10, 1, 0.01),
+                tr("Each copy is this many times the size of the one before"))};
+        d.params += transform3D();
+        add(d);
+    }
+    {
+        NodeDescriptor d = node(nodetypes::Model3D, tr("Model 3D"), QStringLiteral("Md3"),
+            QStringLiteral("Model3D"), C::ThreeD,
+            tr("A 3D model read from an OBJ, glTF or GLB file"));
+        d.outputKind = PortKind::Scene3D;
+        d.params = {tip(builders::file(k::ModelPath, tr("Model File"),
+                            tr("3D models (*.obj *.gltf *.glb)")),
+                        tr("The model to show; its materials and pictures are read with it")),
+            tip(boolean(k::FitModel, tr("Fit to Size"), true),
+                tr("On: the model is centred and its longest side is one unit, whatever units it was made in")),
+            tip(boolean(k::PlayAnimation, tr("Play Animation"), true),
+                tr("Move the parts of a glTF model as its first animation says, repeating")),
+            tip(number(k::Opacity, tr("Opacity"), 0, 1, 1, 0.01),
+                tr("How solid the model is; 0 makes it invisible"))};
+        d.params += transform3D();
         add(d);
     }
     {
@@ -953,6 +1020,16 @@ NodeRegistry::NodeRegistry()
                                  tr("Half the width of the cone of light; outside it nothing is lit")),
                 tip(number(k::Penumbra, tr("Penumbra"), 0, 1, 0.2, 0.01),
                     tr("The soft edge of the cone, as a part of the cone angle; 0 is a hard edge"))};
+        }
+        if (id != nodetypes::AmbientLight) {
+            d.params += {tip(boolean(k::Shadows, tr("Shadows"), false),
+                                 tr("Objects in the way of this light cast a shadow on what is behind them")),
+                tip(number(k::ShadowSoftness, tr("Shadow Softness"), 0, 1, 0.3, 0.01),
+                    tr("How soft the edge of the shadow is; 0 is a sharp edge")),
+                tip(choice(k::ShadowMapSize, tr("Shadow Quality"),
+                        {QStringLiteral("512"), QStringLiteral("1024"), QStringLiteral("2048")},
+                        {tr("Low"), tr("Medium"), tr("High")}, QStringLiteral("1024")),
+                    tr("The detail of the shadow; higher is sharper and slower to draw"))};
         }
         if (position) {
             d.params += {tip(number(k::TranslateX, tr("Translate X"), -1000, 1000, 0, 0.01),

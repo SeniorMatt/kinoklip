@@ -3085,7 +3085,7 @@ Open-source reference: Natron's Card3D (openfx-misc, GPL-2.0-or-later): a transf
 | 130.9 | **3D viewer**: a 3D node shown in a viewer (a scene node, not the Renderer3D) shows an orbit view on a dark background with a ground grid (X and Z axes coloured), through a default orbit camera (yaw 30, pitch 20, distance 3); scene lights are used when it has any. Left-drag orbits, middle-drag pans, the wheel zooms 10 % a notch; the view is shared by the viewers, is not saved and is not cached on disk. The Renderer3D picture never depends on it. | Done (viewerOrbitMaths, viewerSharedOrbit, aSceneNodeInAViewerShowsTheOrbitViewWithAGrid, aCameraInTheViewerOrbitStillShowsTheScene) |
 | 130.10 | The graph is saved with the project and renders the same after loading. Every new control has a tooltip; the new texts are translated (ru, de, es, uk); a short guide section ("3D") is in the Compositing page guide. | Done (sceneGraphSurvivesSaveAndLoad, textureNodesAreFoundThroughMerges, everyControlHasATooltip, check_translations) |
 | 130.12 | **Extruded, bevelled Text3D (1.13).** Text3D has Extrusion Depth (scene units, default 0 = the flat text of before), Bevel Depth (reach into the thickness, at most half the depth), Bevel Width (reach into the letter face), Bevel Style (Smooth = quarter circle, Flat = one chamfer face), Bevel Segments (1 to 16, smooth only), Specular, Shininess, and Separate Colors with Bevel Color, Side Color and Back Color (off: Color everywhere). The depth, bevel depth, bevel width and segments are keyframable; all are saved with the project and undo as any parameter. With a depth above 0 the letters are laid out like the flat text, their outlines flattened, nested into letters and holes (O, A, B), the caps triangulated and the walls and bevel rings built along the outline; the front face is at +depth / 2 and the back at -depth / 2, normals are outward (smooth along curves, hard at corners sharper than about 35 degrees, per face for a flat bevel). A bevel too wide for the thin strokes is halved until it fits. The mesh is cached while the text, font and shape settings do not change, so moving, turning, colouring or keyframing the transform costs no new mesh. Without a light in the scene the letters show their plain colours; add a light to see the sides and bevels. | Done |
-| 130.11 | Not done: shadows, light falloff, a camera picker and Camera3D film-back / aperture controls, cameras and lights drawn as icons in the viewer, backface culling and per-face visibility, importing 3D models (FBX / OBJ), Replicate3D, Displace3D / Transform3D / Bender3D / UVMap, 3D particles, an OpenGL rasterizer, an unlit "headlight" in the viewer, viewer gizmos to move 3D objects. | Open |
+| 130.11 | Not done: light falloff, Camera3D film-back / aperture controls, backface culling and per-face visibility, FBX import, Displace3D / Transform3D / Bender3D / UVMap, 3D particles, an OpenGL rasterizer, an unlit "headlight" in the viewer. Shadows, handles, camera views and model import came later (349 to 352). | Open |
 | 130.13 | The Renderer3D picture is drawn faster with identical pixels: a scene that did not change since the last frame (static extruded text over a playing video, the usual title) is not drawn again (the last 4 pictures are kept, keyed by the mesh data, matrices, material, lights, camera, size and options; a scene that reads another node's picture is never cached), and a drawing only clears, draws and resolves the columns of each row that a triangle can reach (from the edge functions, not the bounding box), with every triangle projected once for all bands, triangles ordered by index, and, when every object is opaque and untextured, one depth pass followed by shading each pixel once. Checked bit for bit against the previous rasteriser on 8 frames of moving and still extruded text. 1080p extruded Text3D, 24 000 triangles, 2x2 anti-aliasing, GTX 1650 / 4 cores under load: 70 ms per frame before, 5 ms static and about 30 ms while it moves (the CPU rasteriser is the limit then). | Done (test_scene3d pixel tests unchanged; test_fxperf `3D text` / `3D spin` measure it) |
 
 ## 131. Compositing: Paint node (Stroke, Clone, Eraser, Smear, stroke duration; 1.11.0 roadmap)
@@ -4689,6 +4689,41 @@ Fusion's Camera Tracker, from its public documentation; the solver is our own (d
 | 348.4 | The surface's four corners ride on the active layer; Show Grid draws a grid on it to see whether the track holds. | Done |
 | 348.5 | Dragging a corner of a tracked surface adds a correction keyframe (none at the frame the track started from); the track itself stays. Tracking again shows what was found. | Done (test_planarlayers correctionsOutputsAndRetracking) |
 | 348.6 | Outputs: Corner Pin, Stabilised View (Surface) with perspective, Shape Mask (the active layer's shape, moving), and the track for Connect to Tracker and Follow Track. | Done (test_planarlayers shapeMaskRendersOnBothBackends, correctionsOutputsAndRetracking) |
+
+## 349. 3D viewer: move, rotate and scale handles (#82)
+
+| # | Behaviour | Status |
+| --- | --- | --- |
+| 349.1 | With a 3D node in a viewer, the selected object, camera or light gets handles: arrows, plane squares and a centre box (Move), a ring per axis (Rotate), boxes, plane squares and a centre box (Scale). Cameras have no scale; a Directional light only turns, a Point light only moves, a locked node has none. The bar under the picture picks the mode and World or Local axes (scaling is always local). | Done (test_gizmo3d) |
+| 349.2 | Ctrl snaps: moves in steps of 0.1 units, turns of 15 degrees, scale in steps of 0.1. | Done (test_gizmo3d) |
+| 349.3 | One drag is one undo step, Esc cancels it, and only the values that change are written; an animated value gets a key at the playhead. Turns are written as Rotate X / Y / Z nearest the values before. | Done (test_compositingpage spec349_gizmoDragIsOneUndoStep, test_gizmo3d eulerGivesTheSameTurnBack) |
+| 349.4 | Cameras and lights of the scene are drawn as icons; a click selects one. | Done (CompScene3DOverlay) |
+
+## 350. 3D viewer: views and cameras (#82)
+
+| # | Behaviour | Status |
+| --- | --- | --- |
+| 350.1 | Perspective, Top, Front and Right views (the last three orthographic, with the grid in the plane they look at; both mouse buttons pan there). Left-drag orbits, middle-drag pans and the wheel zooms as before. | Done (test_gizmo3d placingFramingAndFixedViews) |
+| 350.2 | The view can look through any camera of the scene; orbiting, panning and zooming then move that camera (one undo step per drag or wheel notch, keys when animated). | Done (test_gizmo3d navigatingACameraMovesLikeTheFreeCamera, test_compositingpage spec349_gizmoDragIsOneUndoStep) |
+| 350.3 | Frame Selection brings the selected node (else the whole scene) into view. | Done (test_gizmo3d placingFramingAndFixedViews) |
+
+## 351. 3D lights and materials (#82)
+
+| # | Behaviour | Status |
+| --- | --- | --- |
+| 351.1 | Directional, Point and Spot lights cast shadows when Shadows is on (off by default), from shadow maps (a cube of six for Point) with a soft edge. The maps are kept while the lights and objects stay, so moving only a camera draws none. Objects under half opacity cast none; holes in a picture let light through. | Done (test_materials3d shadows, shadowMapsAreKeptWhileOnlyTheCameraMoves) |
+| 351.2 | Shape3D and Text3D can use the Standard material (metalness, roughness, GGX highlights, shaded in linear light). Basic stays the default and looks as before. | Done (test_materials3d standardMaterialAndEmission, test_scene3d) |
+| 351.3 | Emission adds light of the surface's own, with or without lights. Shape3D takes a roughness (green) / metalness (blue) picture and a normal map. | Done (test_materials3d standardMaterialAndEmission, mapsChangeTheSurface) |
+| 351.4 | Drawn by the same software rasterizer on both renderers, so it needs no particular OpenGL; heavy settings cost processor time. | Done (test_materials3d measure) |
+
+## 352. 3D models, torus and copies (#82)
+
+| # | Behaviour | Status |
+| --- | --- | --- |
+| 352.1 | Model 3D reads OBJ with MTL and glTF 2.0 / GLB: meshes, materials, pictures, the node tree and the first animation (move, turn, size). Fit to Size centres it and makes its longest side one unit. | Done (test_model3d) |
+| 352.2 | Files are untrusted: at most 256 MB a file and a million triangles, pictures scaled to 2048 pixels, every buffer range checked, and only files inside the model's folder are read. Errors show in the 3D viewer; the Renderer3D leaves the model out. | Done (test_model3d damagedAndUnfriendlyFilesAreRefused) |
+| 352.3 | Not supported: skinned and morph animation, Draco / meshopt / KTX2 compression, sparse accessors, FBX. | Done (stated) |
+| 352.4 | Duplicate 3D repeats a scene with a step of move, turn and size (at most 200 copies, 2 million triangles; cameras are not copied). Shape3D has a Torus. | Done (test_materials3d torusHasAHole, duplicateCopiesShareTheMesh) |
 
 ## 353. Magic Mask follows the subject with SAM 2.1; Refine Edges (#98)
 

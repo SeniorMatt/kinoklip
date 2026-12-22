@@ -197,6 +197,10 @@ inline const QString Merge3D = QStringLiteral("merge_3d");
 inline const QString Camera3D = QStringLiteral("camera_3d");
 /// Points of a camera solve: shown in the 3D viewer, not drawn by the Renderer3D.
 inline const QString PointCloud3D = QStringLiteral("point_cloud_3d");
+/// A 3D model file (OBJ, glTF, GLB).
+inline const QString Model3D = QStringLiteral("model_3d");
+/// Copies of a 3D scene, each a step further.
+inline const QString Duplicate3D = QStringLiteral("duplicate_3d");
 inline const QString AmbientLight = QStringLiteral("ambient_light");
 inline const QString DirectionalLight = QStringLiteral("directional_light");
 inline const QString PointLight = QStringLiteral("point_light");
@@ -241,12 +245,17 @@ inline const QString Circle = QStringLiteral("circle");
 } // namespace particleregions
 
 /// Shape3D shapes, Camera3D "view by" and Renderer3D shading / anti-aliasing (spec 130).
+namespace materials3d {
+inline const QString Basic = QStringLiteral("basic");
+inline const QString Standard = QStringLiteral("standard"); ///< physically based (spec 351)
+}
 namespace shapes3d {
 inline const QString Plane = QStringLiteral("plane");
 inline const QString Cube = QStringLiteral("cube");
 inline const QString Sphere = QStringLiteral("sphere");
 inline const QString Cylinder = QStringLiteral("cylinder");
 inline const QString Cone = QStringLiteral("cone");
+inline const QString Torus = QStringLiteral("torus");
 } // namespace shapes3d
 namespace bevelstyles {
 inline const QString Smooth = QStringLiteral("smooth");
@@ -293,6 +302,8 @@ inline const QString Input2 = QStringLiteral("input2");
 inline const QString Sprite = QStringLiteral("sprite");
 /// 3D (spec 130): the picture on a plane or shape; the scenes Merge3D joins; the scene Renderer3D draws.
 inline const QString Texture = QStringLiteral("texture");
+inline const QString RoughnessMap = QStringLiteral("roughness_map");
+inline const QString NormalMap = QStringLiteral("normal_map");
 inline const QString Scene1 = QStringLiteral("scene1");
 inline const QString Scene2 = QStringLiteral("scene2");
 inline const QString Scene3 = QStringLiteral("scene3");
@@ -485,6 +496,27 @@ inline const QString ScaleZ = QStringLiteral("scaleZ");
 inline const QString Shape = QStringLiteral("shape"); ///< Shape3D: choice (shapes3d::)
 inline const QString Subdivisions = QStringLiteral("subdivisions"); ///< Shape3D: segments round / across
 inline const QString SubdivisionsHeight = QStringLiteral("subdivisionsHeight");
+// The 3D materials, shadows, copies and models (spec 351, 352).
+inline const QString MaterialType = QStringLiteral("material3d");
+inline const QString Metalness = QStringLiteral("metalness");
+inline const QString Roughness = QStringLiteral("roughness3d");
+inline const QString Emission = QStringLiteral("emission3d");
+inline const QString EmissionColor = QStringLiteral("emissionColor3d");
+inline const QString Shadows = QStringLiteral("shadows");
+inline const QString ShadowSoftness = QStringLiteral("shadowSoftness");
+inline const QString ShadowMapSize = QStringLiteral("shadowMapSize");
+inline const QString Thickness = QStringLiteral("torusThickness");
+inline const QString Copies3D = QStringLiteral("copies3d");
+inline const QString OffsetX = QStringLiteral("offsetX3d");
+inline const QString OffsetY = QStringLiteral("offsetY3d");
+inline const QString OffsetZ = QStringLiteral("offsetZ3d");
+inline const QString StepRotateX = QStringLiteral("stepRotateX");
+inline const QString StepRotateY = QStringLiteral("stepRotateY");
+inline const QString StepRotateZ = QStringLiteral("stepRotateZ");
+inline const QString StepScale = QStringLiteral("stepScale");
+inline const QString ModelPath = QStringLiteral("modelPath");
+inline const QString FitModel = QStringLiteral("fitModel");
+inline const QString PlayAnimation = QStringLiteral("playAnimation");
 inline const QString ExtrudeDepth = QStringLiteral("extrudeDepth"); ///< Text3D: thickness, scene units
 inline const QString BevelDepth = QStringLiteral("bevelDepth"); ///< Text3D: bevel reach into the thickness
 inline const QString BevelWidth = QStringLiteral("bevelWidth"); ///< Text3D: bevel reach into the face

@@ -277,9 +277,10 @@ private:
     /// The pictures on the Texture inputs of the 3D nodes (spec 130).
     scene3d::TextureFn sceneTextures(int depth)
     {
-        return [this, depth](quint64 id) {
+        return [this, depth](quint64 key) {
+            const auto [id, port] = scene3d::textureInput(key);
             const CompNode* t = m_ev.comp->node(id);
-            return t ? input(*t, nodeports::Texture, depth) : QImage();
+            return t ? input(*t, port, depth) : QImage();
         };
     }
 
@@ -302,7 +303,7 @@ private:
             if (n.id != m_root)
                 return {};
             return scene3d::viewerNode(*m_ev.comp, n.id, f, m_ev.size, m_ev.frame, m_ev.scale,
-                scene3d::viewerOrbit(), sceneTextures(depth));
+                scene3d::viewerOrbit(), sceneTextures(depth), m_ev.fps);
         }
         const bool common = NodeRegistry::instance().hasCommonControls(n.type);
         const compmath::CommonParams cp
@@ -341,7 +342,7 @@ private:
                 out = in; // no stroke on this frame: the input as it is
         } else if (n.type == nodetypes::Renderer3D) {
             out = scene3d::renderNode(*m_ev.comp, n, f, size, m_ev.frame, m_ev.scale,
-                sceneTextures(depth));
+                sceneTextures(depth), m_ev.fps);
         } else if (n.type == nodetypes::Saver) {
             out = in; // writes only when the composition is rendered to files (CompSaverRun)
         } else if (n.type == nodetypes::Merge) {

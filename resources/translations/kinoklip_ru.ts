@@ -14590,6 +14590,62 @@ Thank you for watching</source>
         <source>Show the picture as the Tracker sees it (its Pre-process settings); the output is not changed</source>
         <translation>Показать изображение так, как его видит трекер (его настройки предобработки); выход не меняется</translation>
     </message>
+    <message>
+        <source>Move</source>
+        <translation>Перемещение</translation>
+    </message>
+    <message>
+        <source>Handles that move the selected object, camera or light; hold Ctrl to snap to 0.1 units</source>
+        <translation>Манипуляторы перемещения выбранного объекта, камеры или источника света; с Ctrl — привязка с шагом 0,1</translation>
+    </message>
+    <message>
+        <source>Rotate</source>
+        <translation>Поворот</translation>
+    </message>
+    <message>
+        <source>Rings that turn the selected object, camera or light; hold Ctrl to snap to 15 degrees</source>
+        <translation>Кольца поворота выбранного объекта, камеры или источника света; с Ctrl — шаг 15 градусов</translation>
+    </message>
+    <message>
+        <source>Scale</source>
+        <translation>Масштаб</translation>
+    </message>
+    <message>
+        <source>Handles that resize the selected object; hold Ctrl to snap to steps of 0.1</source>
+        <translation>Манипуляторы размера выбранного объекта; с Ctrl — шаг 0,1</translation>
+    </message>
+    <message>
+        <source>Local</source>
+        <translation>Локальные</translation>
+    </message>
+    <message>
+        <source>Handles along the object&apos;s own axes instead of the scene&apos;s</source>
+        <translation>Манипуляторы вдоль собственных осей объекта, а не осей сцены</translation>
+    </message>
+    <message>
+        <source>The view: the free camera, a fixed direction, or through a camera of the scene (navigating then moves that camera)</source>
+        <translation>Вид: свободная камера, фиксированное направление или через камеру сцены (тогда навигация двигает эту камеру)</translation>
+    </message>
+    <message>
+        <source>Frame Selection</source>
+        <translation>Показать выбранное</translation>
+    </message>
+    <message>
+        <source>Bring the selected object into view (the whole scene without one)</source>
+        <translation>Показать выбранный объект целиком (без выбора — всю сцену)</translation>
+    </message>
+    <message>
+        <source>Perspective</source>
+        <translation>Перспектива</translation>
+    </message>
+    <message>
+        <source>Top</source>
+        <translation>Сверху</translation>
+    </message>
+    <message>
+        <source>Front</source>
+        <translation>Спереди</translation>
+    </message>
 </context>
 <context>
     <name>kk::CompViewerOverlay</name>
@@ -31593,6 +31649,202 @@ Import files with %1 or drop them here.</source>
         <source> Stiffness</source>
         <translation> Жёсткость</translation>
     </message>
+    <message>
+        <source>Roughness / Metal</source>
+        <translation>Шероховатость / металл</translation>
+    </message>
+    <message>
+        <source>Normal Map</source>
+        <translation>Карта нормалей</translation>
+    </message>
+    <message>
+        <source>Torus</source>
+        <translation>Тор</translation>
+    </message>
+    <message>
+        <source>Thickness</source>
+        <translation>Толщина</translation>
+    </message>
+    <message>
+        <source>Torus: how thick the ring is, as a part of half the Size</source>
+        <translation>Тор: толщина кольца как часть половины размера</translation>
+    </message>
+    <message>
+        <source>Duplicate 3D</source>
+        <translation>Дубликаты 3D</translation>
+    </message>
+    <message>
+        <source>Copies of a 3D object, each one a step further: rows, rings and stairs</source>
+        <translation>Копии 3D-объекта, каждая на шаг дальше: ряды, кольца и лестницы</translation>
+    </message>
+    <message>
+        <source>How many there are, the first one included</source>
+        <translation>Сколько их всего, включая первый</translation>
+    </message>
+    <message>
+        <source>Offset X</source>
+        <translation>Смещение X</translation>
+    </message>
+    <message>
+        <source>How far each copy is moved right of the one before</source>
+        <translation>Насколько каждая копия правее предыдущей</translation>
+    </message>
+    <message>
+        <source>Offset Y</source>
+        <translation>Смещение Y</translation>
+    </message>
+    <message>
+        <source>How far each copy is moved up from the one before</source>
+        <translation>Насколько каждая копия выше предыдущей</translation>
+    </message>
+    <message>
+        <source>Offset Z</source>
+        <translation>Смещение Z</translation>
+    </message>
+    <message>
+        <source>How far each copy is moved towards the default camera from the one before</source>
+        <translation>Насколько каждая копия ближе к камере по умолчанию, чем предыдущая</translation>
+    </message>
+    <message>
+        <source>Step Rotate X</source>
+        <translation>Поворот шага X</translation>
+    </message>
+    <message>
+        <source>How far each copy is turned about X from the one before</source>
+        <translation>Насколько каждая копия повёрнута вокруг X относительно предыдущей</translation>
+    </message>
+    <message>
+        <source>Step Rotate Y</source>
+        <translation>Поворот шага Y</translation>
+    </message>
+    <message>
+        <source>How far each copy is turned about Y from the one before</source>
+        <translation>Насколько каждая копия повёрнута вокруг Y относительно предыдущей</translation>
+    </message>
+    <message>
+        <source>Step Rotate Z</source>
+        <translation>Поворот шага Z</translation>
+    </message>
+    <message>
+        <source>How far each copy is turned about Z from the one before</source>
+        <translation>Насколько каждая копия повёрнута вокруг Z относительно предыдущей</translation>
+    </message>
+    <message>
+        <source>Step Scale</source>
+        <translation>Масштаб шага</translation>
+    </message>
+    <message>
+        <source>Model 3D</source>
+        <translation>3D-модель</translation>
+    </message>
+    <message>
+        <source>A 3D model read from an OBJ, glTF or GLB file</source>
+        <translation>3D-модель из файла OBJ, glTF или GLB</translation>
+    </message>
+    <message>
+        <source>Model File</source>
+        <translation>Файл модели</translation>
+    </message>
+    <message>
+        <source>3D models (*.obj *.gltf *.glb)</source>
+        <translation>3D-модели (*.obj *.gltf *.glb)</translation>
+    </message>
+    <message>
+        <source>The model to show; its materials and pictures are read with it</source>
+        <translation>Модель для показа; материалы и изображения читаются вместе с ней</translation>
+    </message>
+    <message>
+        <source>Fit to Size</source>
+        <translation>Подогнать по размеру</translation>
+    </message>
+    <message>
+        <source>On: the model is centred and its longest side is one unit, whatever units it was made in</source>
+        <translation>Вкл.: модель центрируется, её длинная сторона равна одной единице, в каких бы единицах она ни была сделана</translation>
+    </message>
+    <message>
+        <source>Play Animation</source>
+        <translation>Проигрывать анимацию</translation>
+    </message>
+    <message>
+        <source>Move the parts of a glTF model as its first animation says, repeating</source>
+        <translation>Двигать части модели glTF по её первой анимации, по кругу</translation>
+    </message>
+    <message>
+        <source>How solid the model is; 0 makes it invisible</source>
+        <translation>Насколько непрозрачна модель; 0 делает её невидимой</translation>
+    </message>
+    <message>
+        <source>Shadows</source>
+        <translation>Тени</translation>
+    </message>
+    <message>
+        <source>Objects in the way of this light cast a shadow on what is behind them</source>
+        <translation>Объекты на пути этого света отбрасывают тень на то, что за ними</translation>
+    </message>
+    <message>
+        <source>Shadow Softness</source>
+        <translation>Мягкость тени</translation>
+    </message>
+    <message>
+        <source>How soft the edge of the shadow is; 0 is a sharp edge</source>
+        <translation>Насколько мягок край тени; 0 — резкий край</translation>
+    </message>
+    <message>
+        <source>Shadow Quality</source>
+        <translation>Качество тени</translation>
+    </message>
+    <message>
+        <source>The detail of the shadow; higher is sharper and slower to draw</source>
+        <translation>Детализация тени; выше — чётче и медленнее</translation>
+    </message>
+    <message>
+        <source>How strongly the surface glows by itself; it shows without any light</source>
+        <translation>Насколько сильно поверхность светится сама; видно без всякого света</translation>
+    </message>
+    <message>
+        <source>Roughness</source>
+        <translation>Шероховатость</translation>
+    </message>
+    <message>
+        <source>Standard (PBR)</source>
+        <translation>Стандартный (PBR)</translation>
+    </message>
+    <message>
+        <source>Standard material: 0 is plastic or wood, 1 is bare metal</source>
+        <translation>Стандартный материал: 0 — пластик или дерево, 1 — голый металл</translation>
+    </message>
+    <message>
+        <source>Standard material: a low number is polished, a high number is matt</source>
+        <translation>Стандартный материал: малое значение — полированный, большое — матовый</translation>
+    </message>
+    <message>
+        <source>Basic</source>
+        <translation>Простой</translation>
+    </message>
+    <message>
+        <source>Basic is the plain surface with a highlight; Standard is physically based, with metalness and roughness</source>
+        <translation>Простой — обычная поверхность с бликом; Стандартный — физически корректный, с металличностью и шероховатостью</translation>
+    </message>
+    <message>
+        <source>Emission</source>
+        <translation>Свечение</translation>
+    </message>
+    <message>
+        <source>Emission Color</source>
+        <translation>Цвет свечения</translation>
+    </message>
+    <message>
+        <source>Material</source>
+        <translation>Материал</translation>
+    </message>
+    <message>
+        <source>Metalness</source>
+        <translation>Металличность</translation>
+    </message>
+    <message>
+        <source>The colour of the light the surface gives off itself</source>
+        <translation>Цвет света, который излучает сама поверхность</translation>
+    </message>
 </context>
 <context>
     <name>kk::NormalizeAudioDialog</name>
@@ -45499,6 +45751,68 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>Change Pin</source>
         <translation>Изменить булавку</translation>
+    </message>
+</context>
+<context>
+    <name>kk::Model3D</name>
+    <message>
+        <source>A damaged part of the model is left out.</source>
+        <translation>Повреждённая часть модели пропущена.</translation>
+    </message>
+    <message>
+        <source>A data file of the model is missing or too short.</source>
+        <translation>Файл данных модели отсутствует или обрезан.</translation>
+    </message>
+    <message>
+        <source>A material file could not be read.</source>
+        <translation>Не удалось прочитать файл материалов.</translation>
+    </message>
+    <message>
+        <source>A picture of the model could not be read: %1</source>
+        <translation>Не удалось прочитать изображение модели: %1</translation>
+    </message>
+    <message>
+        <source>Only OBJ, glTF and GLB models can be read.</source>
+        <translation>Читаются только модели OBJ, glTF и GLB.</translation>
+    </message>
+    <message>
+        <source>The file has no triangles to show.</source>
+        <translation>В файле нет треугольников для показа.</translation>
+    </message>
+    <message>
+        <source>The file is not a glTF model or is damaged.</source>
+        <translation>Файл не является моделью glTF или повреждён.</translation>
+    </message>
+    <message>
+        <source>The model file could not be read.</source>
+        <translation>Не удалось прочитать файл модели.</translation>
+    </message>
+    <message>
+        <source>The model file is too large (over 256 MB).</source>
+        <translation>Файл модели слишком велик (больше 256 МБ).</translation>
+    </message>
+    <message>
+        <source>The model has too many triangles (more than a million).</source>
+        <translation>В модели слишком много треугольников (больше миллиона).</translation>
+    </message>
+    <message>
+        <source>This model is compressed (%1), which is not supported. Export it without compression.</source>
+        <translation>Модель сжата (%1), это не поддерживается. Экспортируйте её без сжатия.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::Scene3DOverlay</name>
+    <message>
+        <source>Move %1</source>
+        <translation>Переместить %1</translation>
+    </message>
+    <message>
+        <source>Rotate %1</source>
+        <translation>Повернуть %1</translation>
+    </message>
+    <message>
+        <source>Scale %1</source>
+        <translation>Масштабировать %1</translation>
     </message>
 </context>
 </TS>

@@ -4,6 +4,7 @@
 
 #include "core/NodeRegistry.h"
 #include "render/CompMath.h"
+#include "render/Model3D.h"
 #include "render/TextMesh3D.h"
 #include "render/TitleRenderer.h"
 
@@ -22,6 +23,7 @@
 #include <array>
 #include <atomic>
 #include <cmath>
+#include <memory>
 #include <numbers>
 #include <mutex>
 #include <numeric>
@@ -152,10 +154,60 @@ struct BuildCtx
     QSize size;
     QSizeF frameSize;
     double scale;
+    double fps;
     Scene scene;
 };
 
 void collect(BuildCtx& cx, quint64 id, const QMatrix4x4& parent, int depth);
+
+/// Most triangles copies may add up to; the software rasterizer is far too slow beyond.
+constexpr qint64 kMaxCopiedTriangles = 2000000;
+
+void duplicate(BuildCtx& cx, const CompNode& n, const QMatrix4x4& matrix, int depth)
+{
+    const NodeLink link = n.inputs.value(nodeports::Scene1);
+    if (!link.isConnected() || link.outputIndex != 0)
+        return;
+    BuildCtx one {cx.comp, cx.frame, cx.size, cx.frameSize, cx.scale, cx.fps, {}};
+    collect(one, link.nodeId, QMatrix4x4(), depth + 1);
+    qint64 triangles = 0;
+    for (const Mesh& m : std::as_const(one.scene.meshes))
+        triangles += m.indices.size() / 3;
+    int copies = std::clamp(int(std::lround(num(n.params, k::Copies3D, cx.frame, 3))), 1, 200);
+    if (triangles > 0)
+        copies = int(std::clamp<qint64>(kMaxCopiedTriangles / triangles, 1, copies));
+    const auto v = [&](const QString& key, double fallback = 0) {
+        return float(num(n.params, key, cx.frame, fallback));
+    };
+    for (int i = 0; i < copies; ++i) {
+        QMatrix4x4 step;
+        step.translate(i * v(k::OffsetX, 1), i * v(k::OffsetY), i * v(k::OffsetZ));
+        step.rotate(i * v(k::StepRotateZ), 0, 0, 1);
+        step.rotate(i * v(k::StepRotateY), 0, 1, 0);
+        step.rotate(i * v(k::StepRotateX), 1, 0, 0);
+        step.scale(std::pow(std::max(0.01f, v(k::StepScale, 1)), float(i)));
+        const QMatrix4x4 at = matrix * step;
+        for (Mesh m : std::as_const(one.scene.meshes)) {
+            m.model = at * m.model;
+            cx.scene.meshes << m;
+        }
+        for (Light l : std::as_const(one.scene.lights)) {
+            l.model = at * l.model;
+            cx.scene.lights << l;
+        }
+        for (Cloud c : std::as_const(one.scene.clouds)) {
+            c.model = at * c.model;
+            cx.scene.clouds << c;
+        }
+        if (i == 0) {
+            for (Camera c : std::as_const(one.scene.cameras)) {
+                c.model = at * c.model;
+                cx.scene.cameras << c;
+            }
+            cx.scene.errors << one.scene.errors;
+        }
+    }
+}
 
 void collectInputs(BuildCtx& cx, const CompNode& n, const QMatrix4x4& matrix, int depth)
 {
@@ -175,6 +227,12 @@ Material materialOf(const ParamSet& p, int64_t frame, bool withColor)
     m.opacity = float(std::clamp(num(p, k::Opacity, frame, 1.0), 0.0, 1.0));
     m.specular = float(std::clamp(num(p, k::Specular, frame, 0.0), 0.0, 1.0));
     m.shininess = float(std::clamp(num(p, k::Shininess, frame, 32.0), 1.0, 256.0));
+    m.pbr = p.staticValue(k::MaterialType, materials3d::Basic).toString() == materials3d::Standard;
+    m.metallic = float(std::clamp(num(p, k::Metalness, frame, 0.0), 0.0, 1.0));
+    m.roughness = float(std::clamp(num(p, k::Roughness, frame, 0.5), 0.04, 1.0));
+    const double glow = std::clamp(num(p, k::Emission, frame, 0.0), 0.0, 10.0);
+    if (glow > 0)
+        m.emission = colorOf(p, k::EmissionColor, QColor(Qt::white)) * float(glow);
     return m;
 }
 
@@ -280,6 +338,7 @@ void addExtrudedText(BuildCtx& cx, const CompNode& n, const TitleStyle& style, c
         if (m.positions.isEmpty())
             return;
         m.model = model;
+        m.node = n.id;
         m.material = base;
         if (separate)
             m.material.color = colorOf(p, colorKey, QColor(Qt::white));
@@ -291,6 +350,37 @@ void addExtrudedText(BuildCtx& cx, const CompNode& n, const TitleStyle& style, c
     add(std::move(t.back), k::BackColor);
 }
 
+void addModel(BuildCtx& cx, const CompNode& n, const QMatrix4x4& parent)
+{
+    const QString path = n.params.staticValue(k::ModelPath).toString();
+    if (path.isEmpty())
+        return;
+    const std::shared_ptr<const model3d::Model> model = model3d::load(path);
+    if (!model->error.isEmpty()) {
+        cx.scene.errors << n.name + QStringLiteral(": ") + model->error;
+        return;
+    }
+    for (const QString& warning : model->warnings.mid(0, 4))
+        cx.scene.errors << n.name + QStringLiteral(": ") + warning;
+    QMatrix4x4 matrix = parent * transformMatrix(n.params, cx.frame);
+    if (n.params.staticValue(k::FitModel, true).toBool()) {
+        const QVector3D size = model->max - model->min;
+        const float longest = std::max({size.x(), size.y(), size.z(), 1e-9f});
+        matrix.scale(1.0f / longest);
+        matrix.translate(-(model->min + model->max) * 0.5f);
+    }
+    const QVector<QMatrix4x4> at = model->placements(
+        double(cx.frame) / cx.fps, n.params.staticValue(k::PlayAnimation, true).toBool());
+    const float opacity = float(std::clamp(num(n.params, k::Opacity, cx.frame, 1.0), 0.0, 1.0));
+    for (const model3d::Part& part : model->parts) {
+        Mesh m = part.mesh; // the arrays and pictures are shared, not copied
+        m.model = part.node >= 0 ? matrix * at[part.node] : matrix;
+        m.material.opacity *= opacity;
+        m.node = n.id;
+        cx.scene.meshes << m;
+    }
+}
+
 void collect(BuildCtx& cx, quint64 id, const QMatrix4x4& parent, int depth)
 {
     const CompNode* n = cx.comp.node(id);
@@ -299,7 +389,7 @@ void collect(BuildCtx& cx, quint64 id, const QMatrix4x4& parent, int depth)
     const int64_t f = cx.frame;
     if (!n->enabled) {
         // A disabled node passes its first scene through (nothing for a node that has none).
-        if (n->type == nodetypes::Merge3D) {
+        if (n->type == nodetypes::Merge3D || n->type == nodetypes::Duplicate3D) {
             const auto it = n->inputs.constFind(nodeports::Scene1);
             if (it != n->inputs.constEnd() && it->isConnected())
                 collect(cx, it->nodeId, parent, depth + 1);
@@ -308,6 +398,8 @@ void collect(BuildCtx& cx, quint64 id, const QMatrix4x4& parent, int depth)
     }
     if (n->type == nodetypes::Merge3D) {
         collectInputs(cx, *n, parent * transformMatrix(n->params, f), depth);
+    } else if (n->type == nodetypes::Duplicate3D) {
+        duplicate(cx, *n, parent * transformMatrix(n->params, f), depth);
     } else if (n->type == nodetypes::ImagePlane3D) {
         if (!n->inputs.value(nodeports::Texture).isConnected())
             return; // no picture: nothing to show
@@ -318,18 +410,25 @@ void collect(BuildCtx& cx, quint64 id, const QMatrix4x4& parent, int depth)
         m.material = materialOf(n->params, f, false);
         m.textureNode = n->id;
         m.textured = true;
+        m.node = n->id;
         cx.scene.meshes << m;
     } else if (n->type == nodetypes::Shape3D) {
         Mesh m = makeShape(n->params.staticValue(k::Shape, shapes3d::Cube).toString(),
             std::max(1e-6, num(n->params, k::Size, f, 1.0)),
             int(std::lround(num(n->params, k::Subdivisions, f, 16))),
-            int(std::lround(num(n->params, k::SubdivisionsHeight, f, 16))));
+            int(std::lround(num(n->params, k::SubdivisionsHeight, f, 16))),
+            num(n->params, k::Thickness, f, 0.25));
         m.model = parent * transformMatrix(n->params, f);
         m.material = materialOf(n->params, f, true);
         if (n->inputs.value(nodeports::Texture).isConnected()) {
             m.textureNode = n->id;
             m.textured = true;
         }
+        if (n->inputs.value(nodeports::RoughnessMap).isConnected())
+            m.roughnessNode = textureKey(n->id, RoughnessSlot);
+        if (n->inputs.value(nodeports::NormalMap).isConnected())
+            m.normalNode = textureKey(n->id, NormalSlot);
+        m.node = n->id;
         cx.scene.meshes << m;
     } else if (n->type == nodetypes::Text3D) {
         QPointF offset;
@@ -358,6 +457,7 @@ void collect(BuildCtx& cx, quint64 id, const QMatrix4x4& parent, int depth)
         m.material = materialOf(n->params, f, false);
         m.image = canvas;
         m.textured = true;
+        m.node = n->id;
         cx.scene.meshes << m;
     } else if (n->type == nodetypes::PointCloud3D) {
         Cloud cloud;
@@ -371,8 +471,11 @@ void collect(BuildCtx& cx, quint64 id, const QMatrix4x4& parent, int depth)
                 cloud.points << QVector3D(xyz[0].toFloat(), xyz[1].toFloat(), xyz[2].toFloat());
         }
         cx.scene.clouds << cloud;
+    } else if (n->type == nodetypes::Model3D) {
+        addModel(cx, *n, parent);
     } else if (n->type == nodetypes::Camera3D) {
         cx.scene.cameras << cameraOf(*n, f, parent);
+        cx.scene.cameras.last().node = n->id;
     } else if (n->type == nodetypes::AmbientLight || n->type == nodetypes::DirectionalLight
         || n->type == nodetypes::PointLight || n->type == nodetypes::SpotLight) {
         Light l;
@@ -386,6 +489,14 @@ void collect(BuildCtx& cx, quint64 id, const QMatrix4x4& parent, int depth)
         l.coneAngle = float(std::clamp(num(n->params, k::ConeAngle, f, 30.0), 1.0, 89.0));
         l.penumbra = float(std::clamp(num(n->params, k::Penumbra, f, 0.2), 0.0, 1.0));
         l.model = parent * transformMatrix(n->params, f, false);
+        l.node = n->id;
+        if (l.type != LightType::Ambient) {
+            l.shadows = n->params.staticValue(k::Shadows, false).toBool();
+            l.softness = float(std::clamp(num(n->params, k::ShadowSoftness, f, 0.3), 0.0, 1.0));
+            const int size
+                = n->params.staticValue(k::ShadowMapSize, QStringLiteral("1024")).toString().toInt();
+            l.shadowSize = std::clamp(size, 256, 2048);
+        }
         cx.scene.lights << l;
     }
 }
@@ -446,9 +557,24 @@ struct Texture
 {
     QImage image;
     int w = 0, h = 0;
+    bool repeat = false;
+
+    [[nodiscard]] bool valid() const { return w > 0; }
+    void set(const QImage& img)
+    {
+        image = img.format() == QImage::Format_ARGB32_Premultiplied
+            ? img
+            : img.convertToFormat(QImage::Format_ARGB32_Premultiplied);
+        w = image.width();
+        h = image.height();
+    }
 
     void sample(float u, float v, float rgba[4]) const
     {
+        if (repeat) {
+            u -= std::floor(u);
+            v -= std::floor(v);
+        }
         const float x = u * float(w) - 0.5f;
         const float y = (1.0f - v) * float(h) - 0.5f;
         const int x0 = int(std::floor(x)), y0 = int(std::floor(y));
@@ -478,6 +604,26 @@ struct LightWorld
     QVector3D position; ///< Point, Spot
     QVector3D direction; ///< Directional, Spot: the way the light travels (unit)
     float cosOuter = 0, cosInner = 0;
+    int shadow = -1; ///< index into Frame::shadows
+};
+
+/// The depths one light sees: along its axis, in scene units.
+struct ShadowMap
+{
+    QMatrix4x4 viewProj;
+    int size = 0;
+    bool ortho = false;
+    float nearZ = 0.01f, farZ = 100;
+    float texel = 0; ///< scene units per texel (perspective: at distance 1)
+    std::shared_ptr<const std::vector<float>> depth;
+};
+
+/// One map (Directional, Spot) or the six sides of a cube (Point).
+struct Shadow
+{
+    std::vector<ShadowMap> maps;
+    QVector3D position;
+    float radius = 0; ///< soft edge, texels
 };
 
 struct ScreenVtx
@@ -492,6 +638,7 @@ struct MeshCtx
     const Mesh* mesh = nullptr;
     Texture texture;
     bool hasTexture = false;
+    Texture roughness, normal, emissive;
 };
 
 struct Frame
@@ -499,9 +646,95 @@ struct Frame
     int width = 0, height = 0; ///< supersampled size
     QVector3D eye;
     const QVector<LightWorld>* lights = nullptr;
+    const std::vector<Shadow>* shadows = nullptr;
     bool lit = false;
     bool blinn = false;
 };
+
+/// The part of a light that reaches @p P (normal @p N): 0 in shadow, 1 in the open, between
+/// in the soft edge.
+float shadowAt(const Shadow& s, const QVector3D& P, const QVector3D& N, float facing)
+{
+    size_t face = 0;
+    if (s.maps.size() == 6) {
+        const QVector3D d = P - s.position;
+        const float x = std::abs(d.x()), y = std::abs(d.y()), z = std::abs(d.z());
+        face = x >= y && x >= z ? (d.x() > 0 ? 0 : 1) : y >= z ? (d.y() > 0 ? 2 : 3)
+                                                                : (d.z() > 0 ? 4 : 5);
+    }
+    const ShadowMap& m = s.maps[face];
+    const QVector4D at = m.viewProj.map(QVector4D(P, 1));
+    const float texel = m.ortho ? m.texel : m.texel * std::max(at.w(), m.nearZ);
+    // Looked up a little off the surface (more where the light grazes it), so a lit face does
+    // not shade itself.
+    const float off = texel * (1.5f + 2.0f * (1.0f - std::min(1.0f, facing))) + texel * s.radius * 0.25f;
+    const QVector4D c = m.viewProj.map(QVector4D(P + N * off, 1));
+    if (!m.ortho && c.w() <= m.nearZ)
+        return 1;
+    const float iw = 1.0f / c.w();
+    const float x = (c.x() * iw * 0.5f + 0.5f) * float(m.size) - 0.5f;
+    const float y = (0.5f - c.y() * iw * 0.5f) * float(m.size) - 0.5f;
+    if (x < -0.5f || y < -0.5f || x > float(m.size) - 0.5f || y > float(m.size) - 0.5f)
+        return 1;
+    const float d = (m.ortho ? (c.z() * 0.5f + 0.5f) * (m.farZ - m.nearZ) + m.nearZ : c.w())
+        - texel * 0.5f;
+    const float* depth = m.depth->data();
+    const int last = m.size - 1;
+    // The four texels around a spot, each compared, then mixed: smooth steps between texels.
+    const auto lit = [&](float u, float v) {
+        const int x0 = int(std::floor(u)), y0 = int(std::floor(v));
+        const float fx = u - float(x0), fy = v - float(y0);
+        const int xa = std::clamp(x0, 0, last), xb = std::clamp(x0 + 1, 0, last);
+        const size_t ya = size_t(std::clamp(y0, 0, last)) * size_t(m.size);
+        const size_t yb = size_t(std::clamp(y0 + 1, 0, last)) * size_t(m.size);
+        const float a = d <= depth[ya + size_t(xa)] ? 1.f : 0.f;
+        const float b = d <= depth[ya + size_t(xb)] ? 1.f : 0.f;
+        const float c2 = d <= depth[yb + size_t(xa)] ? 1.f : 0.f;
+        const float e = d <= depth[yb + size_t(xb)] ? 1.f : 0.f;
+        return (a * (1 - fx) + b * fx) * (1 - fy) + (c2 * (1 - fx) + e * fx) * fy;
+    };
+    const float r = s.radius;
+    if (r < 1)
+        return lit(x, y);
+    // Far from an edge the corners agree: no need for the other taps.
+    const float corners = lit(x - r, y - r) + lit(x + r, y - r) + lit(x - r, y + r) + lit(x + r, y + r);
+    if (corners <= 0.001f || corners >= 3.999f)
+        return corners / 4;
+    float sum = 0;
+    for (int j = 0; j < 4; ++j)
+        for (int i = 0; i < 4; ++i)
+            sum += lit(x + (float(i) / 1.5f - 1) * r, y + (float(j) / 1.5f - 1) * r);
+    return sum / 16;
+}
+
+/// Where light @p lw reaches @p P from (@p L) and how strongly (cone and shadow), for a surface
+/// with normal @p N. False when it does not light it.
+bool lightReaches(const Frame& fr, const LightWorld& lw, const QVector3D& P, const QVector3D& N,
+    QVector3D& L, float& nl, float& atten)
+{
+    const Light& l = lw.light;
+    atten = 1;
+    if (l.type == LightType::Directional) {
+        L = -lw.direction;
+    } else {
+        L = lw.position - P;
+        if (L.lengthSquared() < 1e-12f)
+            return false;
+        L.normalize();
+        if (l.type == LightType::Spot) {
+            const float cosA = QVector3D::dotProduct(-L, lw.direction);
+            const float t = std::clamp(
+                (cosA - lw.cosOuter) / std::max(lw.cosInner - lw.cosOuter, 1e-6f), 0.0f, 1.0f);
+            atten = t * t * (3 - 2 * t);
+        }
+    }
+    nl = QVector3D::dotProduct(N, L);
+    if (nl <= 0 || atten <= 0)
+        return false;
+    if (lw.shadow >= 0)
+        atten *= shadowAt((*fr.shadows)[size_t(lw.shadow)], P, N, nl);
+    return atten > 0;
+}
 
 float lightFactor(const Frame& fr, const Material& mat, const QVector3D& P, QVector3D N,
     QVector3D rgbOut[2])
@@ -519,23 +752,8 @@ float lightFactor(const Frame& fr, const Material& mat, const QVector3D& P, QVec
             continue;
         }
         QVector3D L;
-        float atten = 1;
-        if (l.type == LightType::Directional) {
-            L = -lw.direction;
-        } else {
-            L = lw.position - P;
-            if (L.lengthSquared() < 1e-12f)
-                continue;
-            L.normalize();
-            if (l.type == LightType::Spot) {
-                const float cosA = QVector3D::dotProduct(-L, lw.direction);
-                const float t = std::clamp(
-                    (cosA - lw.cosOuter) / std::max(lw.cosInner - lw.cosOuter, 1e-6f), 0.0f, 1.0f);
-                atten = t * t * (3 - 2 * t);
-            }
-        }
-        const float nl = QVector3D::dotProduct(N, L);
-        if (nl <= 0 || atten <= 0)
+        float nl = 0, atten = 1;
+        if (!lightReaches(fr, lw, P, N, L, nl, atten))
             continue;
         diffuse += lc * (nl * atten);
         if (fr.blinn && mat.specular > 0) {
@@ -549,6 +767,56 @@ float lightFactor(const Frame& fr, const Material& mat, const QVector3D& P, QVec
     return 1;
 }
 
+float toLinear(float v)
+{
+    return std::pow(std::max(0.0f, v), 2.2f);
+}
+
+float toDisplay(float v)
+{
+    return std::pow(std::clamp(v, 0.0f, 1.0f), 1.0f / 2.2f);
+}
+
+/// The standard material: metalness / roughness, GGX highlights, shaded in linear light.
+/// @p base is the surface colour (display values, not premultiplied); returns display values.
+QVector3D shadeStandard(const Frame& fr, const QVector3D& base, float metallic, float roughness,
+    const QVector3D& emission, const QVector3D& P, QVector3D N)
+{
+    const QVector3D V = (fr.eye - P).normalized();
+    if (QVector3D::dotProduct(N, V) < 0)
+        N = -N;
+    const QVector3D albedo(toLinear(base.x()), toLinear(base.y()), toLinear(base.z()));
+    const QVector3D f0 = QVector3D(0.04f, 0.04f, 0.04f) * (1 - metallic) + albedo * metallic;
+    const float nv = std::max(1e-4f, QVector3D::dotProduct(N, V));
+    const float a2 = roughness * roughness * roughness * roughness;
+    const float k = (roughness + 1) * (roughness + 1) / 8;
+    QVector3D out = emission;
+    for (const LightWorld& lw : *fr.lights) {
+        const Light& l = lw.light;
+        const QVector3D lc = l.color * l.intensity;
+        if (l.type == LightType::Ambient) {
+            out += lc * (albedo * (1 - metallic) + f0);
+            continue;
+        }
+        QVector3D L;
+        float nl = 0, atten = 1;
+        if (!lightReaches(fr, lw, P, N, L, nl, atten))
+            continue;
+        const QVector3D H = (L + V).normalized();
+        const float nh = std::max(0.0f, QVector3D::dotProduct(N, H));
+        const float vh = std::max(0.0f, QVector3D::dotProduct(V, H));
+        const float denom = nh * nh * (a2 - 1) + 1;
+        const float D = a2 / std::max(1e-7f, denom * denom); // times 1 / pi, left out below
+        const float G = (nl / (nl * (1 - k) + k)) * (nv / (nv * (1 - k) + k));
+        const float fresnel = std::pow(1 - vh, 5.0f);
+        const QVector3D F = f0 + (QVector3D(1, 1, 1) - f0) * fresnel;
+        const QVector3D diffuse = (QVector3D(1, 1, 1) - F) * albedo * (1 - metallic);
+        const QVector3D specular = F * (D * G / (4 * nl * nv));
+        out += lc * (diffuse + specular) * (nl * atten);
+    }
+    return QVector3D(toDisplay(out.x()), toDisplay(out.y()), toDisplay(out.z()));
+}
+
 /// A triangle projected to the (supersampled) screen once, shared by all bands: vertices in the
 /// winding order the edge functions need, the bounding box in rows / columns, and which edges it
 /// owns. Built by prepareTri(); the maths is exactly what each band used to repeat per triangle.
@@ -559,7 +827,28 @@ struct ScreenTri
     bool own0 = false, own1 = false, own2 = false;
     int ya = 0, yb = -1, xa = 0, xb = -1; ///< pixel bounding box (whole picture); empty when ya > yb
     int mesh = 0;
+    QVector3D tangent, bitangent; ///< the scene directions of the picture's u and v
 };
+
+/// The edge tests and the depth of pixel (x, y) in @p t; false when it is not covered.
+inline bool cover(const ScreenTri& t, int x, int y, double& l0, double& l1, double& l2, double& z)
+{
+    const auto edge = [](const ScreenVtx& a, const ScreenVtx& b, double px, double py) {
+        return (px - a.x) * (b.y - a.y) - (py - a.y) * (b.x - a.x);
+    };
+    const double px = x + 0.5, py = y + 0.5;
+    const double e0 = edge(t.b, t.c, px, py);
+    const double e1 = edge(t.c, t.a, px, py);
+    const double e2 = edge(t.a, t.b, px, py);
+    if (e0 < 0 || e1 < 0 || e2 < 0 || (e0 == 0 && !t.own0) || (e1 == 0 && !t.own1)
+        || (e2 == 0 && !t.own2))
+        return false;
+    l0 = e0 / t.area;
+    l1 = e1 / t.area;
+    l2 = e2 / t.area;
+    z = l0 * t.a.z + l1 * t.b.z + l2 * t.c.z;
+    return z <= 1.0; // beyond the far plane otherwise
+}
 
 ScreenTri prepareTri(const Frame& fr, const Tri& t)
 {
@@ -697,25 +986,6 @@ void drawBand(const Frame& fr, const std::vector<ScreenTri>& tris, const std::ve
             break;
         }
     }
-    const auto edge = [](const ScreenVtx& a, const ScreenVtx& b, double px, double py) {
-        return (px - a.x) * (b.y - a.y) - (py - a.y) * (b.x - a.x);
-    };
-    // The edge tests and the depth of pixel (x, y) in @p t; false when it is not covered.
-    const auto cover = [&edge](const ScreenTri& t, int x, int y, double& l0, double& l1, double& l2,
-                           double& z) {
-        const double px = x + 0.5, py = y + 0.5;
-        const double e0 = edge(t.b, t.c, px, py);
-        const double e1 = edge(t.c, t.a, px, py);
-        const double e2 = edge(t.a, t.b, px, py);
-        if (e0 < 0 || e1 < 0 || e2 < 0 || (e0 == 0 && !t.own0) || (e1 == 0 && !t.own1)
-            || (e2 == 0 && !t.own2))
-            return false;
-        l0 = e0 / t.area;
-        l1 = e1 / t.area;
-        l2 = e2 / t.area;
-        z = l0 * t.a.z + l1 * t.b.z + l2 * t.c.z;
-        return z <= 1.0; // beyond the far plane otherwise
-    };
     // The colour of a covered pixel; false when it is fully transparent.
     const auto shade = [&fr](const ScreenTri& t, const MeshCtx& mc, double l0, double l1, double l2,
                            float rgb[3], float& alpha) {
@@ -738,16 +1008,62 @@ void drawBand(const Frame& fr, const std::vector<ScreenTri>& tris, const std::ve
         rgb[0] = tex[0] * mat.color.x() * alphaBase;
         rgb[1] = tex[1] * mat.color.y() * alphaBase;
         rgb[2] = tex[2] * mat.color.z() * alphaBase;
+        QVector2D uv;
+        if (mc.roughness.valid() || mc.normal.valid() || mc.emissive.valid())
+            uv = (a->uv * float(l0) + b->uv * float(l1) + c->uv * float(l2)) * inv;
+        QVector3D glow = mat.emission;
+        if (mc.emissive.valid()) {
+            float e[4];
+            mc.emissive.sample(uv.x(), uv.y(), e);
+            glow *= QVector3D(e[0], e[1], e[2]);
+        }
+        QVector3D N;
         if (fr.lit) {
-            const QVector3D N = ((a->normal * float(l0) + b->normal * float(l1)
-                                     + c->normal * float(l2))
-                * inv).normalized();
+            N = ((a->normal * float(l0) + b->normal * float(l1) + c->normal * float(l2)) * inv)
+                    .normalized();
+            if (mc.normal.valid()) {
+                float n[4];
+                mc.normal.sample(uv.x(), uv.y(), n);
+                const QVector3D T = (t.tangent - N * QVector3D::dotProduct(N, t.tangent)).normalized();
+                QVector3D B = QVector3D::crossProduct(N, T);
+                if (QVector3D::dotProduct(B, t.bitangent) < 0)
+                    B = -B;
+                const QVector3D bent = T * (n[0] * 2 - 1) + B * (n[1] * 2 - 1) + N * (n[2] * 2 - 1);
+                if (bent.lengthSquared() > 1e-6f)
+                    N = bent.normalized();
+            }
+        }
+        if (mat.pbr) {
+            float metallic = mat.metallic, roughness = mat.roughness;
+            if (mc.roughness.valid()) {
+                float m[4];
+                mc.roughness.sample(uv.x(), uv.y(), m);
+                roughness = std::clamp(roughness * m[1], 0.04f, 1.0f);
+                metallic *= m[2];
+            }
+            const float over = tex[3] > 0 ? 1.0f / tex[3] : 0.0f;
+            const QVector3D base(tex[0] * over * mat.color.x(), tex[1] * over * mat.color.y(),
+                tex[2] * over * mat.color.z());
+            QVector3D out = base;
+            if (fr.lit)
+                out = shadeStandard(fr, base, metallic, roughness, glow, P, N);
+            else
+                out += glow;
+            rgb[0] = std::min(1.0f, out.x()) * alpha;
+            rgb[1] = std::min(1.0f, out.y()) * alpha;
+            rgb[2] = std::min(1.0f, out.z()) * alpha;
+            return true;
+        }
+        if (fr.lit) {
             QVector3D lum[2];
             lightFactor(fr, mat, P, N, lum);
             rgb[0] = rgb[0] * lum[0].x() + lum[1].x() * alpha;
             rgb[1] = rgb[1] * lum[0].y() + lum[1].y() * alpha;
             rgb[2] = rgb[2] * lum[0].z() + lum[1].z() * alpha;
         }
+        rgb[0] += glow.x() * alpha;
+        rgb[1] += glow.y() * alpha;
+        rgb[2] += glow.z() * alpha;
         return true;
     };
 
@@ -840,6 +1156,17 @@ quint8 to8(float v)
 
 } // namespace
 
+// ---- Picture inputs ----
+
+std::pair<quint64, QString> textureInput(quint64 key)
+{
+    const quint64 slot = key >> 56;
+    return {key & ((quint64(1) << 56) - 1),
+        slot == RoughnessSlot ? nodeports::RoughnessMap
+            : slot == NormalSlot ? nodeports::NormalMap
+                                 : nodeports::Texture};
+}
+
 // ---- Matrices ----
 
 QMatrix4x4 transformMatrix(const ParamSet& p, int64_t frame, bool withScale)
@@ -891,8 +1218,13 @@ QMatrix4x4 viewMatrix(const Camera& camera)
 
 QMatrix4x4 projectionMatrix(const Camera& camera, double aspect)
 {
-    const double f = 1.0 / std::tan(camera.angleOfView * kPi / 360.0);
     const double n = camera.nearClip, fa = camera.farClip;
+    if (camera.orthographic) {
+        const double w = 2.0 / std::max(1e-6, camera.orthoWidth);
+        return QMatrix4x4(float(w), 0, 0, 0, 0, float(w * aspect), 0, 0, 0, 0,
+            float(-2 / (fa - n)), float(-(fa + n) / (fa - n)), 0, 0, 0, 1);
+    }
+    const double f = 1.0 / std::tan(camera.angleOfView * kPi / 360.0);
     return QMatrix4x4(float(f), 0, 0, 0, 0, float(f * aspect), 0, 0, 0, 0, float((fa + n) / (n - fa)),
         float(2 * fa * n / (n - fa)), 0, 0, -1, 0);
 }
@@ -923,10 +1255,31 @@ Mesh makePlane(double width, double height, int nx, int ny)
     return m;
 }
 
-Mesh makeShape(const QString& shape, double size, int subdivisions, int subdivisionsHeight)
+namespace {
+
+Mesh makeTorus(double size, double thickness, int seg, int rings)
 {
-    const int n = std::clamp(subdivisions, 1, 128);
-    const int h = std::clamp(subdivisionsHeight, 1, 128);
+    Mesh m;
+    const double tube = std::clamp(thickness, 0.01, 1.0) * size / 4;
+    const double major = size / 2 - tube;
+    for (int j = 0; j <= rings; ++j) {
+        // Inwards over the top, so the faces wind outwards like the other shapes.
+        const double t = -2 * kPi * j / rings;
+        for (int i = 0; i <= seg; ++i) {
+            const double p = 2 * kPi * i / seg;
+            const float s = float(std::sin(p)), c = float(std::cos(p));
+            const QVector3D n(float(std::cos(t)) * s, float(std::sin(t)), float(std::cos(t)) * c);
+            m.positions << QVector3D(s, 0, c) * float(major) + n * float(tube);
+            m.normals << n;
+            m.uvs << QVector2D(float(double(i) / seg), float(double(j) / rings));
+        }
+    }
+    addGrid(m, quint32(seg), quint32(rings));
+    return m;
+}
+
+Mesh buildShape(const QString& shape, double size, int n, int h, double thickness)
+{
     if (shape == shapes3d::Plane)
         return makePlane(size, size, n, n);
     if (shape == shapes3d::Sphere)
@@ -935,6 +1288,8 @@ Mesh makeShape(const QString& shape, double size, int subdivisions, int subdivis
         return makeRound(size, std::max(3, n), h, false);
     if (shape == shapes3d::Cone)
         return makeRound(size, std::max(3, n), h, true);
+    if (shape == shapes3d::Torus)
+        return makeTorus(size, thickness, std::max(3, n), std::max(3, h));
     Mesh m; // cube
     addFace(m, {0, 0, 1}, {1, 0, 0}, {0, 1, 0}, size, n);
     addFace(m, {0, 0, -1}, {-1, 0, 0}, {0, 1, 0}, size, n);
@@ -945,21 +1300,47 @@ Mesh makeShape(const QString& shape, double size, int subdivisions, int subdivis
     return m;
 }
 
+} // namespace
+
+Mesh makeShape(const QString& shape, double size, int subdivisions, int subdivisionsHeight,
+    double thickness)
+{
+    const int n = std::clamp(subdivisions, 1, 128);
+    const int h = std::clamp(subdivisionsHeight, 1, 128);
+    static std::mutex lock;
+    static QList<QPair<QString, Mesh>> cache;
+    const QString key = QStringLiteral("%1|%2|%3|%4|%5")
+                            .arg(shape).arg(size, 0, 'g', 12).arg(n).arg(h).arg(thickness, 0, 'g', 12);
+    {
+        const std::lock_guard<std::mutex> g(lock);
+        for (const auto& entry : std::as_const(cache))
+            if (entry.first == key)
+                return entry.second;
+    }
+    Mesh m = buildShape(shape, size, n, h, thickness);
+    const std::lock_guard<std::mutex> g(lock);
+    cache.prepend({key, m});
+    while (cache.size() > 16)
+        cache.removeLast();
+    return m;
+}
+
 // ---- Scene ----
 
 bool isSceneNode(const QString& type)
 {
     return type == nodetypes::ImagePlane3D || type == nodetypes::Shape3D
         || type == nodetypes::Text3D || type == nodetypes::Merge3D || type == nodetypes::Camera3D
-        || type == nodetypes::PointCloud3D
+        || type == nodetypes::PointCloud3D || type == nodetypes::Duplicate3D
+        || type == nodetypes::Model3D
         || type == nodetypes::AmbientLight || type == nodetypes::DirectionalLight
         || type == nodetypes::PointLight || type == nodetypes::SpotLight;
 }
 
 Scene buildScene(const Composition& comp, quint64 sceneNode, int64_t frame, QSize size,
-    QSizeF frameSize, double scale)
+    QSizeF frameSize, double scale, double fps)
 {
-    BuildCtx cx {comp, frame, size, frameSize, scale, {}};
+    BuildCtx cx {comp, frame, size, frameSize, scale, fps > 0 ? fps : 25.0, {}};
     collect(cx, sceneNode, QMatrix4x4(), 0);
     return std::move(cx.scene);
 }
@@ -976,7 +1357,9 @@ QVector<quint64> textureNodes(const Composition& comp, quint64 sceneNode)
             continue;
         seen.insert(id);
         if ((n->type == nodetypes::ImagePlane3D || n->type == nodetypes::Shape3D)
-            && n->inputs.value(nodeports::Texture).isConnected())
+            && (n->inputs.value(nodeports::Texture).isConnected()
+                || n->inputs.value(nodeports::RoughnessMap).isConnected()
+                || n->inputs.value(nodeports::NormalMap).isConnected()))
             out << id;
         for (const QString& port : {nodeports::Scene1, nodeports::Scene2, nodeports::Scene3,
                  nodeports::Scene4}) {
@@ -1005,17 +1388,18 @@ QByteArray drawingKey(const Scene& scene, const Camera& camera, QSize size, cons
     const int head[] = {size.width(), size.height(), o.samples, int(o.lighting), int(o.blinnPhong)};
     put(head, sizeof head);
     matrix(camera.model);
-    const double cam[] = {camera.angleOfView, camera.nearClip, camera.farClip};
+    const double cam[] = {camera.angleOfView, camera.nearClip, camera.farClip,
+        camera.orthographic ? camera.orthoWidth : 0.0};
     put(cam, sizeof cam);
     for (const Light& l : scene.lights) {
         const float v[] = {float(l.type), l.color.x(), l.color.y(), l.color.z(), l.intensity,
-            l.coneAngle, l.penumbra};
+            l.coneAngle, l.penumbra, float(l.shadows), l.softness, float(l.shadowSize)};
         put(v, sizeof v);
         matrix(l.model);
     }
     key.append('|');
     for (const Mesh& m : scene.meshes) {
-        if (m.textureNode)
+        if (m.textureNode || m.roughnessNode || m.normalNode)
             return {};
         const void* arrays[] = {m.positions.constData(), m.normals.constData(), m.uvs.constData(),
             m.indices.constData()};
@@ -1024,8 +1408,13 @@ QByteArray drawingKey(const Scene& scene, const Camera& camera, QSize size, cons
         put(sizes, sizeof sizes);
         matrix(m.model);
         const float mat[] = {m.material.color.x(), m.material.color.y(), m.material.color.z(),
-            m.material.opacity, m.material.specular, m.material.shininess};
+            m.material.opacity, m.material.specular, m.material.shininess, float(m.material.pbr),
+            m.material.metallic, m.material.roughness, m.material.emission.x(),
+            m.material.emission.y(), m.material.emission.z(), float(m.material.repeat)};
         put(mat, sizeof mat);
+        const qint64 maps[] = {m.roughnessImage.cacheKey(), m.normalImage.cacheKey(),
+            m.emissiveImage.cacheKey()};
+        put(maps, sizeof maps);
         const qint64 img[] = {m.textured ? m.image.cacheKey() : 0, m.textured};
         put(img, sizeof img);
     }
@@ -1039,6 +1428,167 @@ struct DrawnScene
     QImage image;
 };
 
+/// A shadow map: the triangles of every object that casts, seen from the light.
+std::shared_ptr<const std::vector<float>> drawDepth(const Scene& scene,
+    const QVector<MeshCtx>& meshes, const ShadowMap& map)
+{
+    auto out = std::make_shared<std::vector<float>>(size_t(map.size) * size_t(map.size), 1e30f);
+    Frame fr;
+    fr.width = fr.height = map.size;
+    for (int mi = 0; mi < scene.meshes.size(); ++mi) {
+        const Mesh& m = scene.meshes[mi];
+        if (m.material.opacity < 0.5f)
+            continue; // mostly see-through: casts no shadow
+        const Texture* cut = meshes[mi].hasTexture ? &meshes[mi].texture : nullptr;
+        const QMatrix4x4 mvp = map.viewProj * m.model;
+        QVector<Vtx> vs(m.positions.size());
+        for (qsizetype i = 0; i < vs.size(); ++i) {
+            vs[i].clip = mvp.map(QVector4D(m.positions[i], 1));
+            vs[i].uv = m.uvs[i];
+        }
+        QVector<Tri> tris;
+        for (qsizetype i = 0; i + 2 < m.indices.size(); i += 3) {
+            Tri t;
+            t.v[0] = vs[m.indices[i]];
+            t.v[1] = vs[m.indices[i + 1]];
+            t.v[2] = vs[m.indices[i + 2]];
+            clipNear(t, tris);
+        }
+        for (const Tri& tri : std::as_const(tris)) {
+            const ScreenTri t = prepareTri(fr, tri);
+            for (int y = t.ya; y <= t.yb; ++y) {
+                int x0 = 0, x1 = 0;
+                if (!rowRange(t, y, x0, x1))
+                    continue;
+                for (int x = x0; x <= x1; ++x) {
+                    double l0, l1, l2, z;
+                    if (!cover(t, x, y, l0, l1, l2, z))
+                        continue;
+                    const double iw = l0 * t.a.iw + l1 * t.b.iw + l2 * t.c.iw;
+                    const float d = map.ortho
+                        ? float((z * 0.5 + 0.5) * (map.farZ - map.nearZ) + map.nearZ)
+                        : float(1.0 / iw);
+                    float& at = (*out)[size_t(y) * size_t(map.size) + size_t(x)];
+                    if (d >= at)
+                        continue;
+                    if (cut) {
+                        const QVector2D uv = (t.a.uv * float(l0) + t.b.uv * float(l1)
+                                                 + t.c.uv * float(l2))
+                            * float(1.0 / iw);
+                        float tex[4];
+                        cut->sample(uv.x(), uv.y(), tex);
+                        if (tex[3] < 0.5f)
+                            continue; // a hole in the picture lets the light through
+                    }
+                    at = d;
+                }
+            }
+        }
+    }
+    return out;
+}
+
+std::atomic<int64_t> g_shadowBuilds {0};
+
+struct CachedShadows
+{
+    QByteArray key;
+    Scene scene; ///< keeps the arrays the key's addresses name alive
+    std::vector<Shadow> shadows;
+};
+std::mutex g_shadowLock;
+QList<CachedShadows> g_shadowCache; ///< newest first
+
+/// The shadows of every light of @p scene that casts them, and which light has which.
+std::vector<Shadow> shadowsOf(const Scene& scene, const QVector<MeshCtx>& meshes,
+    QVector<LightWorld>& lights)
+{
+    std::vector<Shadow> out;
+    bool any = false;
+    for (const LightWorld& lw : std::as_const(lights))
+        any = any || (lw.light.shadows && lw.light.type != LightType::Ambient);
+    if (!any)
+        return out;
+    int index = 0;
+    for (LightWorld& lw : lights) {
+        if (lw.light.shadows && lw.light.type != LightType::Ambient)
+            lw.shadow = index++;
+    }
+    // The maps do not depend on the camera: kept while lights and objects stay.
+    Camera none;
+    none.model = QMatrix4x4();
+    const QByteArray key = drawingKey(scene, none, QSize(), RenderOptions());
+    if (!key.isEmpty()) {
+        const std::lock_guard<std::mutex> g(g_shadowLock);
+        for (const CachedShadows& c : std::as_const(g_shadowCache))
+            if (c.key == key)
+                return c.shadows;
+    }
+    // A sphere around everything that casts.
+    QVector3D lo(1e30f, 1e30f, 1e30f), hi(-1e30f, -1e30f, -1e30f);
+    for (const Mesh& m : scene.meshes) {
+        for (const QVector3D& p : m.positions) {
+            const QVector3D w = m.model.map(p);
+            for (int i = 0; i < 3; ++i) {
+                lo[i] = std::min(lo[i], w[i]);
+                hi[i] = std::max(hi[i], w[i]);
+            }
+        }
+    }
+    const QVector3D centre = (lo + hi) * 0.5f;
+    const float radius = std::max(1e-3f, (hi - lo).length() * 0.5f);
+    out.resize(size_t(index));
+    for (const LightWorld& lw : std::as_const(lights)) {
+        if (lw.shadow < 0)
+            continue;
+        Shadow& s = out[size_t(lw.shadow)];
+        const Light& l = lw.light;
+        s.position = lw.position;
+        s.radius = l.softness * 8.0f * float(l.shadowSize) / 1024.0f;
+        const auto make = [&](const QVector3D& eye, const QVector3D& dir, ShadowMap map,
+                              const QMatrix4x4& projection) {
+            const QVector3D up = std::abs(dir.y()) > 0.99f ? QVector3D(0, 0, 1) : QVector3D(0, 1, 0);
+            QMatrix4x4 view;
+            view.lookAt(eye, eye + dir, up);
+            map.viewProj = projection * view;
+            map.size = l.shadowSize;
+            map.depth = drawDepth(scene, meshes, map);
+            g_shadowBuilds.fetch_add(1);
+            s.maps.push_back(std::move(map));
+        };
+        ShadowMap map;
+        QMatrix4x4 projection;
+        if (l.type == LightType::Directional) {
+            map.ortho = true;
+            map.nearZ = radius * 0.5f;
+            map.farZ = radius * 3.5f;
+            map.texel = 2 * radius / float(l.shadowSize);
+            projection.ortho(-radius, radius, -radius, radius, map.nearZ, map.farZ);
+            make(centre - lw.direction * (radius * 2), lw.direction, map, projection);
+            continue;
+        }
+        const float fov = l.type == LightType::Spot ? std::min(170.0f, 2 * l.coneAngle + 2) : 95.0f;
+        map.farZ = (centre - lw.position).length() + radius * 1.1f;
+        map.nearZ = std::max(1e-3f, map.farZ * 0.002f);
+        map.texel = 2 * float(std::tan(double(fov) * kPi / 360.0)) / float(l.shadowSize);
+        projection.perspective(fov, 1, map.nearZ, map.farZ);
+        if (l.type == LightType::Spot) {
+            make(lw.position, lw.direction, map, projection);
+            continue;
+        }
+        for (const QVector3D& dir : {QVector3D(1, 0, 0), QVector3D(-1, 0, 0), QVector3D(0, 1, 0),
+                 QVector3D(0, -1, 0), QVector3D(0, 0, 1), QVector3D(0, 0, -1)})
+            make(lw.position, dir, map, projection);
+    }
+    if (!key.isEmpty()) {
+        const std::lock_guard<std::mutex> g(g_shadowLock);
+        g_shadowCache.prepend({key, scene, out});
+        while (g_shadowCache.size() > 3)
+            g_shadowCache.removeLast();
+    }
+    return out;
+}
+
 std::mutex g_drawnLock;
 std::atomic<int64_t> g_drawnHits {0};
 QList<DrawnScene> g_drawn; ///< newest first
@@ -1047,6 +1597,11 @@ QList<DrawnScene> g_drawn; ///< newest first
 
 static QImage rasterizeUncached(const Scene& scene, const Camera& camera, QSize size,
     const RenderOptions& options, const TextureFn& textureFn);
+
+int64_t shadowMapBuilds()
+{
+    return g_shadowBuilds.load();
+}
 
 int64_t rasterizeCacheHits()
 {
@@ -1118,27 +1673,29 @@ static QImage rasterizeUncached(const Scene& scene, const Camera& camera, QSize 
         const Mesh& m = scene.meshes[mi];
         MeshCtx& mc = meshes[mi];
         mc.mesh = &m;
-        if (m.textured) {
-            QImage img = m.image;
-            if (m.textureNode) {
-                const auto it = fetched.constFind(m.textureNode);
-                if (it != fetched.constEnd())
-                    img = *it;
-                else {
-                    img = textureFn ? textureFn(m.textureNode) : QImage();
-                    fetched.insert(m.textureNode, img);
-                }
-            }
+        const auto fetch = [&](quint64 key) {
+            const auto it = fetched.constFind(key);
+            if (it != fetched.constEnd())
+                return *it;
+            const QImage img = textureFn ? textureFn(key) : QImage();
+            fetched.insert(key, img);
+            return img;
+        };
+        const auto load = [&](Texture& t, quint64 key, const QImage& own) {
+            const QImage img = key ? fetch(key) : own;
             if (!img.isNull()) {
-                if (img.format() != QImage::Format_ARGB32_Premultiplied)
-                    img = img.convertToFormat(QImage::Format_ARGB32_Premultiplied);
-                mc.texture.image = img;
-                mc.texture.w = img.width();
-                mc.texture.h = img.height();
-                mc.hasTexture = true;
-            } else if (m.textureNode) {
-                continue; // its picture is missing: the object is not drawn
+                t.set(img);
+                t.repeat = m.material.repeat;
             }
+        };
+        load(mc.roughness, m.roughnessNode, m.roughnessImage);
+        load(mc.normal, m.normalNode, m.normalImage);
+        load(mc.emissive, 0, m.emissiveImage);
+        if (m.textured) {
+            load(mc.texture, m.textureNode, m.image);
+            mc.hasTexture = mc.texture.valid();
+            if (!mc.hasTexture && m.textureNode)
+                continue; // its picture is missing: the object is not drawn
         }
         const QMatrix4x4 mvp = viewProj * m.model;
         const QMatrix4x4 nm = m.model.inverted().transposed();
@@ -1195,6 +1752,12 @@ static QImage rasterizeUncached(const Scene& scene, const Camera& camera, QSize 
     std::stable_sort(sorted.begin(), sorted.end(),
         [&tris](int a, int b) { return tris[a].depth > tris[b].depth; });
 
+    std::vector<Shadow> shadows;
+    if (fr.lit) {
+        shadows = shadowsOf(scene, meshes, lights);
+        fr.shadows = &shadows;
+    }
+
     // Horizontal bands of the (supersampled) picture, drawn in parallel.
     const int bandRows = std::max(S, int(kBandSamples / std::max(1, fr.width)) / S * S);
     QVector<int> bands;
@@ -1208,7 +1771,21 @@ static QImage rasterizeUncached(const Scene& scene, const Camera& camera, QSize 
             chunks << i;
         QtConcurrent::blockingMap(chunks, [&](qsizetype from) {
             for (qsizetype i = from; i < std::min<qsizetype>(tris.size(), from + 2048); ++i)
-                screen[size_t(i)] = prepareTri(fr, tris[sorted[size_t(i)]]);
+            {
+                const Tri& t = tris[sorted[size_t(i)]];
+                ScreenTri& s = screen[size_t(i)];
+                s = prepareTri(fr, t);
+                if (!meshes[t.mesh].normal.valid())
+                    continue;
+                // How the scene position changes along the picture's u and v.
+                const QVector3D e1 = t.v[1].world - t.v[0].world, e2 = t.v[2].world - t.v[0].world;
+                const QVector2D d1 = t.v[1].uv - t.v[0].uv, d2 = t.v[2].uv - t.v[0].uv;
+                const float det = d1.x() * d2.y() - d2.x() * d1.y();
+                if (std::abs(det) > 1e-12f) {
+                    s.tangent = (e1 * d2.y() - e2 * d1.y()) / det;
+                    s.bitangent = (e2 * d1.x() - e1 * d2.x()) / det;
+                }
+            }
         });
     }
     std::vector<std::vector<int>> perBand(size_t(bands.size()));
@@ -1325,14 +1902,14 @@ QImage distorted(const Scene& scene, Camera camera, QSize size, const RenderOpti
 } // namespace
 
 QImage renderNode(const Composition& comp, const CompNode& renderer, int64_t frame, QSize size,
-    QSizeF frameSize, double scale, const TextureFn& texture)
+    QSizeF frameSize, double scale, const TextureFn& texture, double fps)
 {
     QImage blank(size, QImage::Format_ARGB32_Premultiplied);
     blank.fill(Qt::transparent);
     const NodeLink link = renderer.inputs.value(nodeports::Input);
     if (!link.isConnected() || size.isEmpty())
         return blank;
-    const Scene scene = buildScene(comp, link.nodeId, frame, size, frameSize, scale);
+    const Scene scene = buildScene(comp, link.nodeId, frame, size, frameSize, scale, fps);
     const Camera camera = scene.cameras.isEmpty() ? defaultCamera() : scene.cameras.first();
     RenderOptions options = optionsOf(renderer);
     if (options.lensK1 != 0)
@@ -1374,16 +1951,154 @@ Orbit zoomed(Orbit o, double steps)
 Camera orbitCamera(const Orbit& o)
 {
     const double y = o.yaw * kPi / 180.0, p = o.pitch * kPi / 180.0;
-    const QVector3D eye = o.target
-        + float(o.distance) * QVector3D(float(std::cos(p) * std::sin(y)), float(std::sin(p)),
-              float(std::cos(p) * std::cos(y)));
+    QVector3D back(float(std::cos(p) * std::sin(y)), float(std::sin(p)),
+        float(std::cos(p) * std::cos(y)));
+    QVector3D up(0, 1, 0);
+    if (o.view == TopView) {
+        back = {0, 1, 0};
+        up = {0, 0, -1};
+    } else if (o.view == FrontView) {
+        back = {0, 0, 1};
+    } else if (o.view == RightView) {
+        back = {1, 0, 0};
+    }
+    // Orthographic views look from far enough that nothing near the target is cut off.
+    const bool flat = o.view != PerspectiveView;
+    const double distance = flat ? std::max(o.distance, 1000.0) : o.distance;
     QMatrix4x4 view;
-    view.lookAt(eye, o.target, QVector3D(0, 1, 0));
+    view.lookAt(o.target + float(distance) * back, o.target, up);
     Camera c;
     c.model = view.inverted();
     c.nearClip = 0.02;
     c.farClip = 5000;
+    if (flat) {
+        c.orthographic = true;
+        c.orthoWidth = 2.0 * o.distance * std::tan(c.angleOfView * kPi / 360.0);
+    }
     return c;
+}
+
+Camera viewerCamera(const Scene& scene, const Orbit& o)
+{
+    if (o.cameraNode) {
+        for (const Camera& c : scene.cameras)
+            if (c.node == o.cameraNode)
+                return c;
+    }
+    return orbitCamera(o);
+}
+
+namespace {
+
+bool findPlacement(const Composition& comp, quint64 id, quint64 target, int64_t frame,
+    const QMatrix4x4& parent, int depth, Placement& out)
+{
+    const CompNode* n = comp.node(id);
+    if (!n || depth > kMaxDepth)
+        return false;
+    const bool camera = n->type == nodetypes::Camera3D || n->type == nodetypes::AmbientLight
+        || n->type == nodetypes::DirectionalLight || n->type == nodetypes::PointLight
+        || n->type == nodetypes::SpotLight;
+    const QMatrix4x4 world = parent * transformMatrix(n->params, frame, !camera);
+    if (id == target) {
+        out = {parent, world};
+        return true;
+    }
+    if (n->type != nodetypes::Merge3D && n->type != nodetypes::Duplicate3D)
+        return false;
+    for (const QString& port : {nodeports::Scene1, nodeports::Scene2, nodeports::Scene3,
+             nodeports::Scene4}) {
+        const NodeLink l = n->inputs.value(port);
+        if (l.isConnected()
+            && findPlacement(comp, l.nodeId, target, frame, n->enabled ? world : parent, depth + 1, out))
+            return true;
+    }
+    return false;
+}
+
+void findFixtures(const Composition& comp, quint64 id, int64_t frame, const QMatrix4x4& parent,
+    int depth, Scene& out)
+{
+    const CompNode* n = comp.node(id);
+    if (!n || depth > kMaxDepth)
+        return;
+    if (n->type == nodetypes::Merge3D || n->type == nodetypes::Duplicate3D) {
+        const QMatrix4x4 world = n->enabled ? parent * transformMatrix(n->params, frame) : parent;
+        for (const QString& port : {nodeports::Scene1, nodeports::Scene2, nodeports::Scene3,
+                 nodeports::Scene4}) {
+            const NodeLink l = n->inputs.value(port);
+            if (l.isConnected())
+                findFixtures(comp, l.nodeId, frame, world, depth + 1, out);
+        }
+    } else if (n->enabled && (n->type == nodetypes::Camera3D || n->type == nodetypes::AmbientLight
+                   || n->type == nodetypes::DirectionalLight || n->type == nodetypes::PointLight
+                   || n->type == nodetypes::SpotLight)) {
+        // Cameras and lights are cheap to build: the same code as the whole scene.
+        BuildCtx cx {comp, frame, QSize(16, 9), QSizeF(16, 9), 1.0, 25.0, {}};
+        collect(cx, id, parent, depth);
+        out.cameras << cx.scene.cameras;
+        out.lights << cx.scene.lights;
+    }
+}
+
+} // namespace
+
+Scene fixturesOf(const Composition& comp, quint64 root, int64_t frame)
+{
+    Scene out;
+    findFixtures(comp, root, frame, QMatrix4x4(), 0, out);
+    return out;
+}
+
+std::optional<Placement> placementOf(const Composition& comp, quint64 root, quint64 node,
+    int64_t frame)
+{
+    Placement out;
+    if (!findPlacement(comp, root, node, frame, QMatrix4x4(), 0, out))
+        return std::nullopt;
+    return out;
+}
+
+std::optional<SceneBox> boundsOf(const Composition& comp, quint64 root, quint64 node, int64_t frame,
+    QSize size, QSizeF frameSize, double scale)
+{
+    const std::optional<Placement> at = placementOf(comp, root, node, frame);
+    if (!at)
+        return std::nullopt;
+    // The node's own scene, moved to where it hangs under the root.
+    BuildCtx cx {comp, frame, size, frameSize, scale, 25.0, {}};
+    collect(cx, node, at->parent, 0);
+    SceneBox box;
+    bool any = false;
+    const auto add = [&](const QVector3D& p) {
+        if (!any) {
+            box.min = box.max = p;
+            any = true;
+            return;
+        }
+        box.min = QVector3D(std::min(box.min.x(), p.x()), std::min(box.min.y(), p.y()),
+            std::min(box.min.z(), p.z()));
+        box.max = QVector3D(std::max(box.max.x(), p.x()), std::max(box.max.y(), p.y()),
+            std::max(box.max.z(), p.z()));
+    };
+    for (const Mesh& m : std::as_const(cx.scene.meshes))
+        for (const QVector3D& p : m.positions)
+            add(m.model.map(p));
+    for (const Cloud& c : std::as_const(cx.scene.clouds))
+        for (const QVector3D& p : c.points)
+            add(c.model.map(p));
+    if (!any)
+        add(at->world.column(3).toVector3D());
+    return box;
+}
+
+Orbit framed(Orbit o, const SceneBox& box, double aspect)
+{
+    o.cameraNode = 0;
+    o.target = box.centre();
+    const double half = std::tan(kDefaultAngleOfView * kPi / 360.0) / std::max(1.0, aspect);
+    o.distance = std::clamp(std::max(0.05f, box.radius()) / half * 1.1, 0.05, 5000.0);
+    return o;
 }
 
 Orbit viewerOrbit()
@@ -1399,13 +2114,14 @@ void setViewerOrbit(const Orbit& o)
 }
 
 QImage viewerNode(const Composition& comp, quint64 sceneNode, int64_t frame, QSize size,
-    QSizeF frameSize, double scale, const Orbit& orbit, const TextureFn& texture)
+    QSizeF frameSize, double scale, const Orbit& orbit, const TextureFn& texture, double fps)
 {
     QImage out(size, QImage::Format_ARGB32_Premultiplied);
     out.fill(QColor(36, 36, 40));
     if (size.isEmpty())
         return out;
-    const Camera camera = orbitCamera(orbit);
+    const Scene scene = buildScene(comp, sceneNode, frame, size, frameSize, scale, fps);
+    const Camera camera = viewerCamera(scene, orbit);
     const QMatrix4x4 viewProj
         = projectionMatrix(camera, double(size.width()) / size.height()) * viewMatrix(camera);
     {
@@ -1429,13 +2145,24 @@ QImage viewerNode(const Composition& comp, quint64 sceneNode, int64_t frame, QSi
             p.drawLine(toPx(ca), toPx(cb));
         };
         constexpr int kHalf = 10;
+        // The front and side views draw the grid in the plane they look at.
+        const int view = camera.node ? PerspectiveView : orbit.view;
+        const auto at = [view](float a, float b) {
+            if (view == FrontView)
+                return QVector3D(a, b, 0);
+            if (view == RightView)
+                return QVector3D(0, b, a);
+            return QVector3D(a, 0, b);
+        };
+        const QColor red(190, 80, 80), green(90, 160, 90), blue(70, 100, 190);
         for (int i = -kHalf; i <= kHalf; ++i) {
             const QColor grid(86, 86, 94);
-            line({float(i), 0, -kHalf}, {float(i), 0, kHalf}, i == 0 ? QColor(70, 100, 190) : grid);
-            line({-kHalf, 0, float(i)}, {kHalf, 0, float(i)}, i == 0 ? QColor(190, 80, 80) : grid);
+            line(at(float(i), -kHalf), at(float(i), kHalf),
+                i != 0 ? grid : view == FrontView || view == RightView ? green : blue);
+            line(at(-kHalf, float(i)), at(kHalf, float(i)),
+                i != 0 ? grid : view == RightView ? blue : red);
         }
     }
-    const Scene scene = buildScene(comp, sceneNode, frame, size, frameSize, scale);
     RenderOptions options;
     options.lighting = true;
     options.samples = 2;
@@ -1443,6 +2170,14 @@ QImage viewerNode(const Composition& comp, quint64 sceneNode, int64_t frame, QSi
     QPainter p(&out);
     p.drawImage(0, 0, drawn);
     p.setRenderHint(QPainter::Antialiasing);
+    if (!scene.errors.isEmpty()) {
+        QFont font = p.font();
+        font.setPixelSize(std::max(12, size.height() / 36));
+        p.setFont(font);
+        p.setPen(QColor(255, 170, 90));
+        p.drawText(QRect(QPoint(12, 12), size - QSize(24, 24)), Qt::TextWordWrap,
+            scene.errors.join(QLatin1Char('\n')));
+    }
     for (const Cloud& cloud : scene.clouds) {
         p.setPen(QPen(QColor(120, 220, 140), cloud.size, Qt::SolidLine, Qt::RoundCap));
         const QMatrix4x4 m = viewProj * cloud.model;

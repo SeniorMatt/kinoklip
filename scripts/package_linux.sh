@@ -630,6 +630,9 @@ LICENSES="$APPDIR/usr/share/doc/kinoklip/licenses"
 # RNNoise is compiled into the program (third_party/rnnoise, BSD-3-Clause): keep its notice.
 mkdir -p "$LICENSES/rnnoise"
 install -m 644 "$ROOT/third_party/rnnoise/COPYING" "$LICENSES/rnnoise/COPYING"
+# cgltf (third_party/cgltf, MIT) as well.
+mkdir -p "$LICENSES/cgltf"
+install -m 644 "$ROOT/third_party/cgltf/LICENSE" "$LICENSES/cgltf/LICENSE"
 pkg_of() {
     local f
     f="$(readlink -f "$1")"

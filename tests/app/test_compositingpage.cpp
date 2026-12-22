@@ -42,6 +42,7 @@
 #include <QComboBox>
 #include <QDoubleSpinBox>
 #include "ui/comp/CompViewerOverlay.h"
+#include "ui/comp/Scene3DOverlay.h"
 #include "ui/comp/MakeMacroDialog.h"
 #include "ui/comp/NodeEditor.h"
 #include "ui/comp/NodeLibrary.h"
@@ -881,7 +882,7 @@ private slots:
         QCOMPARE(f.comp().node(t)->params.value(nodekeys::RefFrame, 0, -1), double(start));
         QVERIFY(panel->statusText().contains(QStringLiteral("Tracked")));
         // Undo takes the whole track back.
-        f.project.undoStack()->undo();
+        f.project.undo();
         QVERIFY(!f.comp().node(t)->params.values.value(nodekeys::CenterX).isAnimated());
         f.project.undoStack()->redo();
         // Clear: one step, the point stays where it is.
@@ -1305,7 +1306,7 @@ private slots:
             = f.comp().node(t)->params.values.value(nodekeys::planarCorner(1, false));
         QCOMPARE(x.keys.size(), int(f.session()->compFrameCount() - start));
         QVERIFY(std::abs(x.valueAt(f.session()->compFrameCount() - 1) - 0.75) < 0.01);
-        f.project.undoStack()->undo();
+        f.project.undo();
         QVERIFY(
             !f.comp().node(t)->params.values.value(nodekeys::planarCorner(1, false)).isAnimated());
         f.project.undoStack()->redo();
@@ -1347,7 +1348,7 @@ private slots:
         const int64_t frame = f.session()->compFrame();
         QVERIFY(std::abs(p.value(nodekeys::CenterX, frame, -1) - 0.5) < 1e-9);
         QVERIFY(std::abs(p.value(nodekeys::CenterX, 6, -1) - (0.5 + 0.05 * (6 - frame))) < 1e-9);
-        f.project.undoStack()->undo();
+        f.project.undo();
         QVERIFY(!f.comp().node(xf)->params.values.value(nodekeys::CenterX).isAnimated());
         // The trackers themselves have no such row.
         f.session()->setSelection({tracker});
@@ -1506,7 +1507,7 @@ private slots:
                     QVERIFY2(!w->toolTip().isEmpty(), qPrintable(row->descriptor().label));
         }
         QVERIFY(host->paramModifierNote(refOf(a, nodekeys::CenterX)).contains(QStringLiteral("Perturb")));
-        f.project.undoStack()->undo();
+        f.project.undo();
         QVERIFY(modifiers::modifiedKeys(f.comp().node(a)->params).isEmpty());
         QVERIFY(host->modifierGroups().isEmpty());
         f.project.undoStack()->redo();
@@ -1703,7 +1704,7 @@ private slots:
         QVERIFY(textexpr::expressionOf(f.comp().node(tx)->params, keys::Text).isEmpty());
         QCOMPARE(f.comp().node(tx)->params.staticValue(keys::Text).toString(), QStringLiteral("Hello"));
         // Undo brings the formula back.
-        f.project.undoStack()->undo();
+        f.project.undo();
         QCOMPARE(textexpr::expressionOf(f.comp().node(tx)->params, keys::Text), QStringLiteral("timecode()"));
     }
 
@@ -1811,14 +1812,14 @@ private slots:
         QVERIFY(!f.comp().node(g)->collapsed);
         QTest::mouseDClick(ed, Qt::LeftButton, Qt::NoModifier, ed->tileRect(*f.comp().node(g)).center().toPoint());
         QVERIFY(f.comp().node(g)->collapsed);
-        f.project.undoStack()->undo();
+        f.project.undo();
         QVERIFY(!f.comp().node(g)->collapsed);
         // Moving the group moves the members (live too: tileRect follows the drag).
         f.session()->setSelection({g}, {}, g);
         QVERIFY(f.session()->moveSelection(QPointF(3, 2)));
         QCOMPARE(f.comp().node(a)->position, posA + QPointF(3, 2));
         QCOMPARE(f.comp().node(b)->position, posB + QPointF(3, 2));
-        f.project.undoStack()->undo();
+        f.project.undo();
         QCOMPARE(f.comp().node(a)->position, posA);
         // Ctrl+Shift+G ungroups: the group node goes, the members stay and are selected (the step
         // count is the stack's index here: an undone step was replaced).
@@ -2994,7 +2995,7 @@ private slots:
         QVERIFY(qAbs(x(50) - 0.2 - (0.8 - 0.2) * 0.5) < 1e-9); // frame 50 = frame 10 of the range
         // Angle looped too (every shown curve), and undo removes the loop again.
         QCOMPARE(f.comp().node(t)->params.values.value(nodekeys::Angle).post, Extrapolation::Loop);
-        f.project.undoStack()->undo();
+        f.project.undo();
         QCOMPARE(x(50), 0.4);
         f.project.undoStack()->redo();
         QVERIFY(qAbs(x(50) - 0.5) < 1e-9);
@@ -3016,8 +3017,8 @@ private slots:
         QVERIFY(keyframecommands::stretchSelected(f.ctx, 0.0, 2.0));
         QCOMPARE(f.steps(), steps + 2);
         QCOMPARE(f.comp().node(t)->params.values.value(nodekeys::CenterX).keys.back().frame, 80);
-        f.project.undoStack()->undo();
-        f.project.undoStack()->undo();
+        f.project.undo();
+        f.project.undo();
         QCOMPARE(x(0), 0.2);
         QCOMPARE(f.comp().node(t)->params.values.value(nodekeys::CenterX).keys.back().frame, 40);
     }
@@ -3381,6 +3382,77 @@ private slots:
         render::scene3d::setViewerOrbit(saved);
     }
 
+    // Spec 349 / 350: a handle drag is one undo step (keyed when animated); navigating while
+    // looking through a camera moves that camera.
+    void spec349_gizmoDragIsOneUndoStep()
+    {
+        Fixture f(true, true);
+        f.project.timeline()->setPlayhead(20);
+        f.showPage();
+        const quint64 shape = f.session()->addNode(nodetypes::Shape3D);
+        f.session()->setViewerNode(0, shape);
+        f.session()->setSelection({shape});
+        CompViewer* v = f.page()->viewer(0);
+        auto* overlay = v->findChild<Scene3DOverlay*>();
+        QVERIFY(overlay);
+        const auto saved = render::scene3d::viewerOrbit();
+        render::scene3d::setViewerOrbit({});
+        QTRY_VERIFY_WITH_TIMEOUT(!overlay->handles().isEmpty(), 10000);
+        const auto x = [&] {
+            return f.session()->composition().node(shape)->params.value(
+                nodekeys::TranslateX, f.session()->compFrame(), 0.0);
+        };
+        const auto drag = [&](QPointF from, QPointF to) {
+            const auto send = [&](QEvent::Type type, QPointF p, Qt::MouseButton b,
+                                  Qt::MouseButtons bs) {
+                QMouseEvent e(type, p, overlay->mapToGlobal(p), b, bs, Qt::NoModifier);
+                QCoreApplication::sendEvent(overlay, &e);
+            };
+            send(QEvent::MouseButtonPress, from, Qt::LeftButton, Qt::LeftButton);
+            send(QEvent::MouseMove, (from + to) / 2, Qt::NoButton, Qt::LeftButton);
+            send(QEvent::MouseMove, to, Qt::NoButton, Qt::LeftButton);
+            send(QEvent::MouseButtonRelease, to, Qt::LeftButton, Qt::NoButton);
+        };
+        QPointF on, along;
+        for (const auto& s : overlay->handles()) {
+            if (s.part == render::gizmo3d::Part::X && !s.area) {
+                on = (s.points.first() + s.points.last()) / 2;
+                along = s.points.last() - s.points.first();
+            }
+        }
+        QVERIFY(!on.isNull());
+        drag(on, on + along);
+        QVERIFY(x() > 0.01);
+        f.project.undo();
+        QCOMPARE(x(), 0.0);
+        // Through a camera: the drag on the picture moves the camera, in one step.
+        const quint64 merge = f.session()->addNode(nodetypes::Merge3D);
+        const quint64 camera = f.session()->addNode(nodetypes::Camera3D);
+        QVERIFY(f.session()->edit(QStringLiteral("wire"), [&](Composition& c) {
+            compops::connect(c, shape, 0, merge, nodeports::Scene1);
+            compops::connect(c, camera, 0, merge, nodeports::Scene2);
+            return true;
+        }));
+        f.session()->setViewerNode(0, merge);
+        render::scene3d::Orbit through;
+        through.cameraNode = camera;
+        render::scene3d::setViewerOrbit(through);
+        QCOMPARE(overlay->lookThrough(), camera);
+        const auto z = [&](const QString& key) {
+            return f.session()->composition().node(camera)->params.value(
+                key, f.session()->compFrame(), 0.0);
+        };
+        QCOMPARE(z(nodekeys::TranslateX), 0.0);
+        overlay->beginNavigate();
+        overlay->navigate(render::gizmo3d::Navigation::Orbit, 30, 0);
+        overlay->navigate(render::gizmo3d::Navigation::Orbit, 60, 0);
+        overlay->endNavigate();
+        QVERIFY(std::abs(z(nodekeys::RotateY) + 30) < 0.1);
+        f.project.undo();
+        QCOMPARE(z(nodekeys::RotateY), 0.0);
+        render::scene3d::setViewerOrbit(saved);
+    }
+
     // ---- issue #7 (spec 99) ----
     void spec99_loopModeWrapsAtTheClipEnd()
     {
@@ -3544,9 +3616,9 @@ private slots:
                      .soundOffset,
             2.5);
         // Undo both steps.
-        f.project.undoStack()->undo();
+        f.project.undo();
         QCOMPARE(f.comp().soundOffset, 0.0);
-        f.project.undoStack()->undo();
+        f.project.undo();
         QVERIFY(!f.comp().soloAudio);
         QVERIFY(enabledAudio(8));
         QCOMPARE(audioClip(7).sourceInUs, int64_t(0));

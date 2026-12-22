@@ -14578,6 +14578,62 @@ Gracias por ver</translation>
         <source>Show the picture as the Tracker sees it (its Pre-process settings); the output is not changed</source>
         <translation>Muestra la imagen como la ve el rastreador (sus ajustes de preprocesado); la salida no cambia</translation>
     </message>
+    <message>
+        <source>Move</source>
+        <translation>Mover</translation>
+    </message>
+    <message>
+        <source>Handles that move the selected object, camera or light; hold Ctrl to snap to 0.1 units</source>
+        <translation>Asas para mover el objeto, la cámara o la luz seleccionados; con Ctrl se ajusta a pasos de 0,1</translation>
+    </message>
+    <message>
+        <source>Rotate</source>
+        <translation>Rotar</translation>
+    </message>
+    <message>
+        <source>Rings that turn the selected object, camera or light; hold Ctrl to snap to 15 degrees</source>
+        <translation>Anillos para girar el objeto, la cámara o la luz seleccionados; con Ctrl se ajusta a 15 grados</translation>
+    </message>
+    <message>
+        <source>Scale</source>
+        <translation>Escalar</translation>
+    </message>
+    <message>
+        <source>Handles that resize the selected object; hold Ctrl to snap to steps of 0.1</source>
+        <translation>Asas para cambiar el tamaño del objeto seleccionado; con Ctrl se ajusta a pasos de 0,1</translation>
+    </message>
+    <message>
+        <source>Local</source>
+        <translation>Local</translation>
+    </message>
+    <message>
+        <source>Handles along the object&apos;s own axes instead of the scene&apos;s</source>
+        <translation>Asas según los ejes propios del objeto en lugar de los de la escena</translation>
+    </message>
+    <message>
+        <source>The view: the free camera, a fixed direction, or through a camera of the scene (navigating then moves that camera)</source>
+        <translation>La vista: la cámara libre, una dirección fija o a través de una cámara de la escena (al navegar se mueve esa cámara)</translation>
+    </message>
+    <message>
+        <source>Frame Selection</source>
+        <translation>Encuadrar selección</translation>
+    </message>
+    <message>
+        <source>Bring the selected object into view (the whole scene without one)</source>
+        <translation>Traer a la vista el objeto seleccionado (sin selección, toda la escena)</translation>
+    </message>
+    <message>
+        <source>Perspective</source>
+        <translation>Perspectiva</translation>
+    </message>
+    <message>
+        <source>Top</source>
+        <translation>Arriba</translation>
+    </message>
+    <message>
+        <source>Front</source>
+        <translation>Frente</translation>
+    </message>
 </context>
 <context>
     <name>kk::CompViewerOverlay</name>
@@ -31571,6 +31627,202 @@ Importar archivos con %1 o soltarlos aquí.</translation>
         <source> Stiffness</source>
         <translation> Rigidez</translation>
     </message>
+    <message>
+        <source>Roughness / Metal</source>
+        <translation>Rugosidad / metal</translation>
+    </message>
+    <message>
+        <source>Normal Map</source>
+        <translation>Mapa de normales</translation>
+    </message>
+    <message>
+        <source>Torus</source>
+        <translation>Toro</translation>
+    </message>
+    <message>
+        <source>Thickness</source>
+        <translation>Grosor</translation>
+    </message>
+    <message>
+        <source>Torus: how thick the ring is, as a part of half the Size</source>
+        <translation>Toro: grosor del anillo como parte de la mitad del tamaño</translation>
+    </message>
+    <message>
+        <source>Duplicate 3D</source>
+        <translation>Duplicar 3D</translation>
+    </message>
+    <message>
+        <source>Copies of a 3D object, each one a step further: rows, rings and stairs</source>
+        <translation>Copias de un objeto 3D, cada una un paso más allá: filas, anillos y escaleras</translation>
+    </message>
+    <message>
+        <source>How many there are, the first one included</source>
+        <translation>Cuántos hay, incluido el primero</translation>
+    </message>
+    <message>
+        <source>Offset X</source>
+        <translation>Desplazamiento X</translation>
+    </message>
+    <message>
+        <source>How far each copy is moved right of the one before</source>
+        <translation>Cuánto se mueve cada copia a la derecha de la anterior</translation>
+    </message>
+    <message>
+        <source>Offset Y</source>
+        <translation>Desplazamiento Y</translation>
+    </message>
+    <message>
+        <source>How far each copy is moved up from the one before</source>
+        <translation>Cuánto sube cada copia respecto a la anterior</translation>
+    </message>
+    <message>
+        <source>Offset Z</source>
+        <translation>Desplazamiento Z</translation>
+    </message>
+    <message>
+        <source>How far each copy is moved towards the default camera from the one before</source>
+        <translation>Cuánto se acerca cada copia a la cámara predeterminada respecto a la anterior</translation>
+    </message>
+    <message>
+        <source>Step Rotate X</source>
+        <translation>Giro por paso X</translation>
+    </message>
+    <message>
+        <source>How far each copy is turned about X from the one before</source>
+        <translation>Cuánto gira cada copia en X respecto a la anterior</translation>
+    </message>
+    <message>
+        <source>Step Rotate Y</source>
+        <translation>Giro por paso Y</translation>
+    </message>
+    <message>
+        <source>How far each copy is turned about Y from the one before</source>
+        <translation>Cuánto gira cada copia en Y respecto a la anterior</translation>
+    </message>
+    <message>
+        <source>Step Rotate Z</source>
+        <translation>Giro por paso Z</translation>
+    </message>
+    <message>
+        <source>How far each copy is turned about Z from the one before</source>
+        <translation>Cuánto gira cada copia en Z respecto a la anterior</translation>
+    </message>
+    <message>
+        <source>Step Scale</source>
+        <translation>Escala por paso</translation>
+    </message>
+    <message>
+        <source>Model 3D</source>
+        <translation>Modelo 3D</translation>
+    </message>
+    <message>
+        <source>A 3D model read from an OBJ, glTF or GLB file</source>
+        <translation>Un modelo 3D leído de un archivo OBJ, glTF o GLB</translation>
+    </message>
+    <message>
+        <source>Model File</source>
+        <translation>Archivo del modelo</translation>
+    </message>
+    <message>
+        <source>3D models (*.obj *.gltf *.glb)</source>
+        <translation>Modelos 3D (*.obj *.gltf *.glb)</translation>
+    </message>
+    <message>
+        <source>The model to show; its materials and pictures are read with it</source>
+        <translation>El modelo a mostrar; sus materiales e imágenes se leen con él</translation>
+    </message>
+    <message>
+        <source>Fit to Size</source>
+        <translation>Ajustar al tamaño</translation>
+    </message>
+    <message>
+        <source>On: the model is centred and its longest side is one unit, whatever units it was made in</source>
+        <translation>Activado: el modelo se centra y su lado más largo mide una unidad, sea cual sea la unidad en que se hizo</translation>
+    </message>
+    <message>
+        <source>Play Animation</source>
+        <translation>Reproducir animación</translation>
+    </message>
+    <message>
+        <source>Move the parts of a glTF model as its first animation says, repeating</source>
+        <translation>Mover las partes de un modelo glTF según su primera animación, en bucle</translation>
+    </message>
+    <message>
+        <source>How solid the model is; 0 makes it invisible</source>
+        <translation>La opacidad del modelo; 0 lo hace invisible</translation>
+    </message>
+    <message>
+        <source>Shadows</source>
+        <translation>Sombras</translation>
+    </message>
+    <message>
+        <source>Objects in the way of this light cast a shadow on what is behind them</source>
+        <translation>Los objetos en el camino de esta luz proyectan sombra sobre lo que hay detrás</translation>
+    </message>
+    <message>
+        <source>Shadow Softness</source>
+        <translation>Suavidad de sombra</translation>
+    </message>
+    <message>
+        <source>How soft the edge of the shadow is; 0 is a sharp edge</source>
+        <translation>Lo suave que es el borde de la sombra; 0 es un borde nítido</translation>
+    </message>
+    <message>
+        <source>Shadow Quality</source>
+        <translation>Calidad de sombra</translation>
+    </message>
+    <message>
+        <source>The detail of the shadow; higher is sharper and slower to draw</source>
+        <translation>El detalle de la sombra; más alto es más nítido y lento</translation>
+    </message>
+    <message>
+        <source>How strongly the surface glows by itself; it shows without any light</source>
+        <translation>Cuánto brilla la superficie por sí misma; se ve sin ninguna luz</translation>
+    </message>
+    <message>
+        <source>Roughness</source>
+        <translation>Rugosidad</translation>
+    </message>
+    <message>
+        <source>Standard (PBR)</source>
+        <translation>Estándar (PBR)</translation>
+    </message>
+    <message>
+        <source>Standard material: 0 is plastic or wood, 1 is bare metal</source>
+        <translation>Material estándar: 0 es plástico o madera, 1 es metal desnudo</translation>
+    </message>
+    <message>
+        <source>Standard material: a low number is polished, a high number is matt</source>
+        <translation>Material estándar: un número bajo es pulido, uno alto es mate</translation>
+    </message>
+    <message>
+        <source>Basic</source>
+        <translation>Básico</translation>
+    </message>
+    <message>
+        <source>Basic is the plain surface with a highlight; Standard is physically based, with metalness and roughness</source>
+        <translation>Básico es la superficie sencilla con brillo; Estándar se basa en la física, con metalicidad y rugosidad</translation>
+    </message>
+    <message>
+        <source>Emission</source>
+        <translation>Emisión</translation>
+    </message>
+    <message>
+        <source>Emission Color</source>
+        <translation>Color de emisión</translation>
+    </message>
+    <message>
+        <source>Material</source>
+        <translation>Material</translation>
+    </message>
+    <message>
+        <source>Metalness</source>
+        <translation>Metalicidad</translation>
+    </message>
+    <message>
+        <source>The colour of the light the surface gives off itself</source>
+        <translation>El color de la luz que emite la propia superficie</translation>
+    </message>
 </context>
 <context>
     <name>kk::NormalizeAudioDialog</name>
@@ -45471,6 +45723,68 @@ Los clips, marcadores y efectos se mantienen en el mismo momento y los fotograma
     <message>
         <source>Change Pin</source>
         <translation>Cambiar alfiler</translation>
+    </message>
+</context>
+<context>
+    <name>kk::Model3D</name>
+    <message>
+        <source>A damaged part of the model is left out.</source>
+        <translation>Se ha omitido una parte dañada del modelo.</translation>
+    </message>
+    <message>
+        <source>A data file of the model is missing or too short.</source>
+        <translation>Falta un archivo de datos del modelo o está incompleto.</translation>
+    </message>
+    <message>
+        <source>A material file could not be read.</source>
+        <translation>No se pudo leer un archivo de materiales.</translation>
+    </message>
+    <message>
+        <source>A picture of the model could not be read: %1</source>
+        <translation>No se pudo leer una imagen del modelo: %1</translation>
+    </message>
+    <message>
+        <source>Only OBJ, glTF and GLB models can be read.</source>
+        <translation>Solo se pueden leer modelos OBJ, glTF y GLB.</translation>
+    </message>
+    <message>
+        <source>The file has no triangles to show.</source>
+        <translation>El archivo no tiene triángulos que mostrar.</translation>
+    </message>
+    <message>
+        <source>The file is not a glTF model or is damaged.</source>
+        <translation>El archivo no es un modelo glTF o está dañado.</translation>
+    </message>
+    <message>
+        <source>The model file could not be read.</source>
+        <translation>No se pudo leer el archivo del modelo.</translation>
+    </message>
+    <message>
+        <source>The model file is too large (over 256 MB).</source>
+        <translation>El archivo del modelo es demasiado grande (más de 256 MB).</translation>
+    </message>
+    <message>
+        <source>The model has too many triangles (more than a million).</source>
+        <translation>El modelo tiene demasiados triángulos (más de un millón).</translation>
+    </message>
+    <message>
+        <source>This model is compressed (%1), which is not supported. Export it without compression.</source>
+        <translation>Este modelo está comprimido (%1), lo que no se admite. Expórtalo sin compresión.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::Scene3DOverlay</name>
+    <message>
+        <source>Move %1</source>
+        <translation>Mover %1</translation>
+    </message>
+    <message>
+        <source>Rotate %1</source>
+        <translation>Rotar %1</translation>
+    </message>
+    <message>
+        <source>Scale %1</source>
+        <translation>Escalar %1</translation>
     </message>
 </context>
 </TS>

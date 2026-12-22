@@ -14566,6 +14566,62 @@ Thank you for watching</source>
         <source>Show the picture as the Tracker sees it (its Pre-process settings); the output is not changed</source>
         <translation>按跟踪器看到的样子显示画面（使用其预处理设置）；输出不变</translation>
     </message>
+    <message>
+        <source>Move</source>
+        <translation>移动</translation>
+    </message>
+    <message>
+        <source>Handles that move the selected object, camera or light; hold Ctrl to snap to 0.1 units</source>
+        <translation>用于移动所选物体、摄像机或灯光的手柄；按住 Ctrl 按 0.1 单位吸附</translation>
+    </message>
+    <message>
+        <source>Rotate</source>
+        <translation>旋转</translation>
+    </message>
+    <message>
+        <source>Rings that turn the selected object, camera or light; hold Ctrl to snap to 15 degrees</source>
+        <translation>用于旋转所选物体、摄像机或灯光的圆环；按住 Ctrl 按 15 度吸附</translation>
+    </message>
+    <message>
+        <source>Scale</source>
+        <translation>缩放</translation>
+    </message>
+    <message>
+        <source>Handles that resize the selected object; hold Ctrl to snap to steps of 0.1</source>
+        <translation>用于调整所选物体大小的手柄；按住 Ctrl 按 0.1 吸附</translation>
+    </message>
+    <message>
+        <source>Local</source>
+        <translation>局部</translation>
+    </message>
+    <message>
+        <source>Handles along the object&apos;s own axes instead of the scene&apos;s</source>
+        <translation>手柄沿物体自身的轴，而不是场景的轴</translation>
+    </message>
+    <message>
+        <source>The view: the free camera, a fixed direction, or through a camera of the scene (navigating then moves that camera)</source>
+        <translation>视图：自由摄像机、固定方向，或透过场景中的摄像机（此时导航会移动该摄像机）</translation>
+    </message>
+    <message>
+        <source>Frame Selection</source>
+        <translation>框选所选</translation>
+    </message>
+    <message>
+        <source>Bring the selected object into view (the whole scene without one)</source>
+        <translation>将所选物体移入视野（未选择时为整个场景）</translation>
+    </message>
+    <message>
+        <source>Perspective</source>
+        <translation>透视</translation>
+    </message>
+    <message>
+        <source>Top</source>
+        <translation>顶部</translation>
+    </message>
+    <message>
+        <source>Front</source>
+        <translation>前面</translation>
+    </message>
 </context>
 <context>
     <name>kk::CompViewerOverlay</name>
@@ -31549,6 +31605,202 @@ Import files with %1 or drop them here.</source>
         <source> Stiffness</source>
         <translation> 硬度</translation>
     </message>
+    <message>
+        <source>Roughness / Metal</source>
+        <translation>粗糙度 / 金属度</translation>
+    </message>
+    <message>
+        <source>Normal Map</source>
+        <translation>法线贴图</translation>
+    </message>
+    <message>
+        <source>Torus</source>
+        <translation>圆环体</translation>
+    </message>
+    <message>
+        <source>Thickness</source>
+        <translation>厚度</translation>
+    </message>
+    <message>
+        <source>Torus: how thick the ring is, as a part of half the Size</source>
+        <translation>圆环体：环的粗细，以大小的一半为基准</translation>
+    </message>
+    <message>
+        <source>Duplicate 3D</source>
+        <translation>3D 复制</translation>
+    </message>
+    <message>
+        <source>Copies of a 3D object, each one a step further: rows, rings and stairs</source>
+        <translation>3D 物体的副本，每个依次偏移一步：排列、环形和阶梯</translation>
+    </message>
+    <message>
+        <source>How many there are, the first one included</source>
+        <translation>总数量，包括第一个</translation>
+    </message>
+    <message>
+        <source>Offset X</source>
+        <translation>偏移 X</translation>
+    </message>
+    <message>
+        <source>How far each copy is moved right of the one before</source>
+        <translation>每个副本相对前一个向右移动的距离</translation>
+    </message>
+    <message>
+        <source>Offset Y</source>
+        <translation>偏移 Y</translation>
+    </message>
+    <message>
+        <source>How far each copy is moved up from the one before</source>
+        <translation>每个副本相对前一个向上移动的距离</translation>
+    </message>
+    <message>
+        <source>Offset Z</source>
+        <translation>偏移 Z</translation>
+    </message>
+    <message>
+        <source>How far each copy is moved towards the default camera from the one before</source>
+        <translation>每个副本相对前一个朝默认摄像机移动的距离</translation>
+    </message>
+    <message>
+        <source>Step Rotate X</source>
+        <translation>步进旋转 X</translation>
+    </message>
+    <message>
+        <source>How far each copy is turned about X from the one before</source>
+        <translation>每个副本相对前一个绕 X 轴旋转的角度</translation>
+    </message>
+    <message>
+        <source>Step Rotate Y</source>
+        <translation>步进旋转 Y</translation>
+    </message>
+    <message>
+        <source>How far each copy is turned about Y from the one before</source>
+        <translation>每个副本相对前一个绕 Y 轴旋转的角度</translation>
+    </message>
+    <message>
+        <source>Step Rotate Z</source>
+        <translation>步进旋转 Z</translation>
+    </message>
+    <message>
+        <source>How far each copy is turned about Z from the one before</source>
+        <translation>每个副本相对前一个绕 Z 轴旋转的角度</translation>
+    </message>
+    <message>
+        <source>Step Scale</source>
+        <translation>步进缩放</translation>
+    </message>
+    <message>
+        <source>Model 3D</source>
+        <translation>3D 模型</translation>
+    </message>
+    <message>
+        <source>A 3D model read from an OBJ, glTF or GLB file</source>
+        <translation>从 OBJ、glTF 或 GLB 文件读取的 3D 模型</translation>
+    </message>
+    <message>
+        <source>Model File</source>
+        <translation>模型文件</translation>
+    </message>
+    <message>
+        <source>3D models (*.obj *.gltf *.glb)</source>
+        <translation>3D 模型 (*.obj *.gltf *.glb)</translation>
+    </message>
+    <message>
+        <source>The model to show; its materials and pictures are read with it</source>
+        <translation>要显示的模型；其材质和图片会一并读取</translation>
+    </message>
+    <message>
+        <source>Fit to Size</source>
+        <translation>适应大小</translation>
+    </message>
+    <message>
+        <source>On: the model is centred and its longest side is one unit, whatever units it was made in</source>
+        <translation>开启：模型居中，最长边为一个单位，与其制作单位无关</translation>
+    </message>
+    <message>
+        <source>Play Animation</source>
+        <translation>播放动画</translation>
+    </message>
+    <message>
+        <source>Move the parts of a glTF model as its first animation says, repeating</source>
+        <translation>按 glTF 模型的第一个动画循环移动其部件</translation>
+    </message>
+    <message>
+        <source>How solid the model is; 0 makes it invisible</source>
+        <translation>模型的不透明度；0 为不可见</translation>
+    </message>
+    <message>
+        <source>Shadows</source>
+        <translation>阴影</translation>
+    </message>
+    <message>
+        <source>Objects in the way of this light cast a shadow on what is behind them</source>
+        <translation>挡住此灯光的物体会在其后投下阴影</translation>
+    </message>
+    <message>
+        <source>Shadow Softness</source>
+        <translation>阴影柔和度</translation>
+    </message>
+    <message>
+        <source>How soft the edge of the shadow is; 0 is a sharp edge</source>
+        <translation>阴影边缘的柔和程度；0 为硬边</translation>
+    </message>
+    <message>
+        <source>Shadow Quality</source>
+        <translation>阴影质量</translation>
+    </message>
+    <message>
+        <source>The detail of the shadow; higher is sharper and slower to draw</source>
+        <translation>阴影的细节；越高越清晰、越慢</translation>
+    </message>
+    <message>
+        <source>How strongly the surface glows by itself; it shows without any light</source>
+        <translation>表面自身发光的强度；无灯光时也可见</translation>
+    </message>
+    <message>
+        <source>Roughness</source>
+        <translation>粗糙度</translation>
+    </message>
+    <message>
+        <source>Standard (PBR)</source>
+        <translation>标准 (PBR)</translation>
+    </message>
+    <message>
+        <source>Standard material: 0 is plastic or wood, 1 is bare metal</source>
+        <translation>标准材质：0 为塑料或木头，1 为裸金属</translation>
+    </message>
+    <message>
+        <source>Standard material: a low number is polished, a high number is matt</source>
+        <translation>标准材质：数值小为抛光，数值大为哑光</translation>
+    </message>
+    <message>
+        <source>Basic</source>
+        <translation>基础</translation>
+    </message>
+    <message>
+        <source>Basic is the plain surface with a highlight; Standard is physically based, with metalness and roughness</source>
+        <translation>基础为带高光的普通表面；标准为基于物理的材质，含金属度和粗糙度</translation>
+    </message>
+    <message>
+        <source>Emission</source>
+        <translation>自发光</translation>
+    </message>
+    <message>
+        <source>Emission Color</source>
+        <translation>自发光颜色</translation>
+    </message>
+    <message>
+        <source>Material</source>
+        <translation>材质</translation>
+    </message>
+    <message>
+        <source>Metalness</source>
+        <translation>金属度</translation>
+    </message>
+    <message>
+        <source>The colour of the light the surface gives off itself</source>
+        <translation>表面自身发出的光的颜色</translation>
+    </message>
 </context>
 <context>
     <name>kk::NormalizeAudioDialog</name>
@@ -45443,6 +45695,68 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>Change Pin</source>
         <translation>修改图钉</translation>
+    </message>
+</context>
+<context>
+    <name>kk::Model3D</name>
+    <message>
+        <source>A damaged part of the model is left out.</source>
+        <translation>已忽略模型中损坏的部分。</translation>
+    </message>
+    <message>
+        <source>A data file of the model is missing or too short.</source>
+        <translation>模型的某个数据文件缺失或不完整。</translation>
+    </message>
+    <message>
+        <source>A material file could not be read.</source>
+        <translation>无法读取材质文件。</translation>
+    </message>
+    <message>
+        <source>A picture of the model could not be read: %1</source>
+        <translation>无法读取模型的图片：%1</translation>
+    </message>
+    <message>
+        <source>Only OBJ, glTF and GLB models can be read.</source>
+        <translation>只能读取 OBJ、glTF 和 GLB 模型。</translation>
+    </message>
+    <message>
+        <source>The file has no triangles to show.</source>
+        <translation>文件中没有可显示的三角形。</translation>
+    </message>
+    <message>
+        <source>The file is not a glTF model or is damaged.</source>
+        <translation>该文件不是 glTF 模型或已损坏。</translation>
+    </message>
+    <message>
+        <source>The model file could not be read.</source>
+        <translation>无法读取模型文件。</translation>
+    </message>
+    <message>
+        <source>The model file is too large (over 256 MB).</source>
+        <translation>模型文件过大（超过 256 MB）。</translation>
+    </message>
+    <message>
+        <source>The model has too many triangles (more than a million).</source>
+        <translation>模型的三角形过多（超过一百万）。</translation>
+    </message>
+    <message>
+        <source>This model is compressed (%1), which is not supported. Export it without compression.</source>
+        <translation>此模型经过压缩（%1），不受支持。请导出为未压缩格式。</translation>
+    </message>
+</context>
+<context>
+    <name>kk::Scene3DOverlay</name>
+    <message>
+        <source>Move %1</source>
+        <translation>移动 %1</translation>
+    </message>
+    <message>
+        <source>Rotate %1</source>
+        <translation>旋转 %1</translation>
+    </message>
+    <message>
+        <source>Scale %1</source>
+        <translation>缩放 %1</translation>
     </message>
 </context>
 </TS>

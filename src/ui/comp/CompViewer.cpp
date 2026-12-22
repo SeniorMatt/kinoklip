@@ -9,6 +9,7 @@
 #include "core/Timeline.h"
 #include "playback/PlaybackEngine.h"
 #include "render/CompScene3D.h"
+#include "ui/comp/Scene3DOverlay.h"
 #include "render/Compositor.h"
 #include "core/NodeRegistry.h"
 #include "ui/common/AppContext.h"
@@ -273,6 +274,10 @@ CompViewer::CompViewer(int index, AppContext& ctx, CompSession* session, QWidget
     m_controls = new CompViewerOverlay(session, m_surface, m_index);
     m_regionOverlay = new ViewerRegion(m_surface);
     m_regionOverlay->raise();
+    m_scene3d = new Scene3DOverlay(
+        session, m_surface, [this] { return shownNode(); }, m_surface->widget());
+    build3DBar();
+    grid->addWidget(m_bar3D, 2, 0, 1, 2);
     for (QObject* o : {static_cast<QObject*>(m_surface->widget()), static_cast<QObject*>(m_controls),
              static_cast<QObject*>(m_regionOverlay)})
         o->installEventFilter(this);
@@ -405,6 +410,8 @@ QString CompViewer::zoomText() const
 
 void CompViewer::syncZoomBox()
 {
+    if (m_scene3d)
+        m_scene3d->update();
     const double zoom = m_surface->picture().zoom();
     const QSignalBlocker block(m_zoom);
     const int presets = int(std::size(kZooms));
@@ -477,6 +484,7 @@ void CompViewer::updateHeader()
         placeInfoLabel();
     }
     m_controls->refresh();
+    sync3D();
 }
 
 void CompViewer::refresh()
@@ -533,7 +541,10 @@ bool CompViewer::eventFilter(QObject* watched, QEvent* event)
         auto* me = static_cast<QMouseEvent*>(event);
         if (shows3D() && (me->button() == Qt::LeftButton || me->button() == Qt::MiddleButton)) {
             m_nav3D = me->button();
-            m_navPos = me->globalPosition();
+            m_navPos = m_navFrom = me->globalPosition();
+            m_navCamera = m_scene3d->lookThrough() != 0;
+            if (m_navCamera)
+                m_scene3d->beginNavigate();
             return true;
         }
         if (me->button() == Qt::MiddleButton && !shows3D() && isViewerPart(watched)) {
@@ -555,7 +566,16 @@ bool CompViewer::eventFilter(QObject* watched, QEvent* event)
             const QPointF d = me->globalPosition() - m_navPos;
             m_navPos = me->globalPosition();
             const s3::Orbit o = s3::viewerOrbit();
-            s3::setViewerOrbit(m_nav3D == Qt::MiddleButton
+            if (m_navCamera) {
+                const QPointF all = me->globalPosition() - m_navFrom;
+                m_scene3d->navigate(m_nav3D == Qt::MiddleButton
+                        ? render::gizmo3d::Navigation::Pan
+                        : render::gizmo3d::Navigation::Orbit,
+                    all.x(), all.y());
+                return true;
+            }
+            // The fixed views do not turn: both buttons pan them.
+            s3::setViewerOrbit(m_nav3D == Qt::MiddleButton || o.view != s3::PerspectiveView
                     ? s3::panned(o, d.x(), d.y(), m_surface->pictureRect().width())
                     : s3::orbited(o, d.x(), d.y()));
             redrawForCamera();
@@ -570,6 +590,9 @@ bool CompViewer::eventFilter(QObject* watched, QEvent* event)
         }
         if (m_nav3D != Qt::NoButton) {
             m_nav3D = Qt::NoButton;
+            if (m_navCamera)
+                m_scene3d->endNavigate();
+            m_navCamera = false;
             refresh();
             return true;
         }
@@ -577,6 +600,13 @@ bool CompViewer::eventFilter(QObject* watched, QEvent* event)
     case QEvent::Wheel: {
         auto* we = static_cast<QWheelEvent*>(event);
         if (shows3D() && we->angleDelta().y() != 0) {
+            if (m_scene3d->lookThrough()) {
+                m_scene3d->beginNavigate();
+                m_scene3d->navigate(
+                    render::gizmo3d::Navigation::Zoom, 0, we->angleDelta().y() / 120.0);
+                m_scene3d->endNavigate();
+                return true;
+            }
             s3::setViewerOrbit(s3::zoomed(s3::viewerOrbit(), we->angleDelta().y() / 120.0));
             redrawForCamera();
             return true;
@@ -611,8 +641,133 @@ void CompViewer::showPicture(const RenderedFramePtr& frame)
     ++m_framesShown;
 }
 
+void CompViewer::build3DBar()
+{
+    namespace g3 = render::gizmo3d;
+    m_bar3D = new QToolBar;
+    m_bar3D->setObjectName(QStringLiteral("CompViewer3DBar"));
+    m_bar3D->setMovable(false);
+    m_bar3D->setFloatable(false);
+    m_bar3D->setContextMenuPolicy(Qt::PreventContextMenu);
+    m_bar3D->layout()->setContentsMargins(
+        metrics::kSpaceS, metrics::kSpaceXs, metrics::kSpaceS, metrics::kSpaceXs);
+    m_bar3D->layout()->setSpacing(metrics::kSpaceXs);
+    auto* modes = new QActionGroup(m_bar3D);
+    const auto add = [this](const char* id, const QString& text, const QString& tip, bool checkable) {
+        QAction* a = m_bar3D->addAction(text);
+        a->setObjectName(QStringLiteral("Comp3D:") + QLatin1String(id));
+        a->setToolTip(tip);
+        a->setCheckable(checkable);
+        return a;
+    };
+    const auto mode = [&](const char* id, const QString& text, const QString& tip, g3::Mode m) {
+        QAction* a = add(id, text, tip, true);
+        modes->addAction(a);
+        connect(a, &QAction::triggered, this, [this, m] { m_scene3d->setMode(m); });
+        return a;
+    };
+    mode("move", tr("Move"),
+        tr("Handles that move the selected object, camera or light; hold Ctrl to snap to 0.1 units"),
+        g3::Mode::Move)->setChecked(true);
+    mode("rotate", tr("Rotate"),
+        tr("Rings that turn the selected object, camera or light; hold Ctrl to snap to 15 degrees"),
+        g3::Mode::Rotate);
+    mode("scale", tr("Scale"),
+        tr("Handles that resize the selected object; hold Ctrl to snap to steps of 0.1"),
+        g3::Mode::Scale);
+    QAction* local = add("local", tr("Local"),
+        tr("Handles along the object's own axes instead of the scene's"), true);
+    connect(local, &QAction::toggled, m_scene3d, &Scene3DOverlay::setLocalAxes);
+    m_bar3D->addSeparator();
+    m_view3D = new QComboBox;
+    m_view3D->setObjectName(QStringLiteral("Comp3DView"));
+    m_view3D->setToolTip(tr("The view: the free camera, a fixed direction, or through a camera of "
+                            "the scene (navigating then moves that camera)"));
+    m_view3D->setFocusPolicy(Qt::NoFocus);
+    m_view3D->setSizeAdjustPolicy(QComboBox::AdjustToContents);
+    m_bar3D->addWidget(m_view3D);
+    connect(m_view3D, &QComboBox::activated, this, [this](int i) {
+        setView3D(m_view3D->itemData(i, Qt::UserRole).toInt(),
+            m_view3D->itemData(i, Qt::UserRole + 1).toULongLong());
+    });
+    QAction* frame = add("frame", tr("Frame Selection"),
+        tr("Bring the selected object into view (the whole scene without one)"), false);
+    connect(frame, &QAction::triggered, this, [this] { frameSelection3D(); });
+    m_bar3D->hide();
+}
+
+void CompViewer::sync3D()
+{
+    namespace s3 = render::scene3d;
+    if (!m_scene3d)
+        return;
+    const bool on = shows3D();
+    m_bar3D->setVisible(on);
+    m_scene3d->refresh();
+    if (!on)
+        return;
+    const s3::Orbit o = s3::viewerOrbit();
+    const s3::Scene fixtures
+        = s3::fixturesOf(m_session->composition(), shownNode(), m_session->compFrame());
+    const QSignalBlocker block(m_view3D);
+    m_view3D->clear();
+    const auto item = [this](const QString& text, int view, quint64 camera) {
+        m_view3D->addItem(text);
+        const int i = m_view3D->count() - 1;
+        m_view3D->setItemData(i, view, Qt::UserRole);
+        m_view3D->setItemData(i, camera, Qt::UserRole + 1);
+    };
+    item(tr("Perspective"), s3::PerspectiveView, 0);
+    item(tr("Top"), s3::TopView, 0);
+    item(tr("Front"), s3::FrontView, 0);
+    item(tr("Right"), s3::RightView, 0);
+    int current = o.view;
+    for (const s3::Camera& c : fixtures.cameras) {
+        const CompNode* n = m_session->composition().node(c.node);
+        if (!n)
+            continue;
+        item(n->name, s3::PerspectiveView, c.node);
+        if (c.node == o.cameraNode)
+            current = m_view3D->count() - 1;
+    }
+    m_view3D->setCurrentIndex(current);
+}
+
+void CompViewer::setView3D(int view, quint64 camera)
+{
+    namespace s3 = render::scene3d;
+    s3::Orbit o = s3::viewerOrbit();
+    o.view = view;
+    o.cameraNode = camera;
+    s3::setViewerOrbit(o);
+    redrawForCamera();
+    sync3D();
+}
+
+void CompViewer::frameSelection3D()
+{
+    namespace s3 = render::scene3d;
+    if (!shows3D())
+        return;
+    const int64_t frame = m_session->compFrame();
+    const QSize size = m_session->frameSize();
+    const Composition& comp = m_session->composition();
+    auto box = s3::boundsOf(
+        comp, shownNode(), m_session->currentNode(), frame, size, QSizeF(size), 1.0);
+    if (!box)
+        box = s3::boundsOf(comp, shownNode(), shownNode(), frame, size, QSizeF(size), 1.0);
+    if (!box || size.isEmpty())
+        return;
+    s3::setViewerOrbit(
+        s3::framed(s3::viewerOrbit(), *box, double(size.width()) / size.height()));
+    redrawForCamera();
+    sync3D();
+}
+
 void CompViewer::redrawForCamera()
 {
+    if (m_scene3d)
+        m_scene3d->update();
     // Spec 261: the orbit camera is read by the renderer, so the picture has to be drawn again
     // now. When the program engine renders this viewer's node (the usual case) it is asked for
     // the playhead frame again; requestRender() does nothing then, which left the old camera on

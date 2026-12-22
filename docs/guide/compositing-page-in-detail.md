@@ -288,6 +288,14 @@ The **3D** folder of the Nodes library builds a small 3D scene and turns it into
 
 Show a scene node (anything but the Renderer3D) in a viewer to see it from outside: drag to orbit, middle-drag to pan, turn the wheel to zoom. The grid is the ground. This view does not change the Renderer3D picture. 3D lines only connect to 3D inputs; Renderer3D is the way back to pictures. For solid letters, raise the extrusion depth of the Text3D node.
 
+**Moving things in the viewer.** With a 3D node shown in a viewer, select an object, camera or light in the node editor (or click a camera or light icon in the picture). Arrows, planes, rings or boxes appear on it: pick **Move**, **Rotate** or **Scale** in the bar under the picture, and **Local** to work along the object's own axes. Hold **Ctrl** to snap. Each drag is one undo step, and an animated value gets a keyframe.
+
+The same bar chooses the view: **Perspective**, **Top**, **Front**, **Right** or through one of the scene's cameras, where orbiting, panning and the wheel move that camera. **Frame Selection** brings the selected object into view.
+
+**Light and material.** Directional, Point and Spot lights have **Shadows** (off at first), **Shadow Softness** and **Shadow Quality**. A Shape3D or Text3D can use the **Standard (PBR)** material with **Metalness** and **Roughness**, glow with **Emission**, and a Shape3D takes pictures on **Roughness / Metal** (roughness in green, metalness in blue) and **Normal Map**.
+
+**Models and copies.** **Model 3D** reads OBJ (with its MTL), glTF and GLB files with their materials and pictures; a glTF file's first animation plays. Pictures and data must be in the model's folder or in the file. Compressed models, skinned (bone) animation and morph shapes are not supported. **Duplicate 3D** repeats an object in a row, ring or stair. Shape3D also makes a torus.
+
 ## Paint
 
 The **Paint** node (Paint folder of the Nodes library) draws brush strokes on the picture on its **Input**:

@@ -985,7 +985,7 @@ PooledTarget GlComposition::sceneRender(GlKit& kit, const CompEval& ev, const Co
 {
     const QHash<quint64, QImage>& sprites = m_sprites[size_t(m_depth)];
     const QImage image = scene3d::renderNode(*ev.comp, n, ev.compFrame, ev.size, ev.frame, ev.scale,
-        [&sprites](quint64 node) { return sprites.value(node); });
+        [&sprites](quint64 node) { return sprites.value(node); }, ev.fps);
     return uploadedImage(kit, ev, image);
 }
 
@@ -1005,19 +1005,24 @@ void GlComposition::particleNode(GlKit& kit, const CompEval& ev, int index)
         release(owner);
     } else if (scene3d::isSceneNode(n.type)) {
         // The picture on a plane or shape is read back for the software rasterizer (spec 130).
-        const int owner = inputOwner(n, nodeports::Texture);
-        if (owner >= 0) {
-            const QImage image = readBack(kit, owner);
-            if (!image.isNull())
-                m_sprites[size_t(m_depth)].insert(n.id, image);
+        for (const scene3d::TextureSlot slot :
+            {scene3d::ColourSlot, scene3d::RoughnessSlot, scene3d::NormalSlot}) {
+            const quint64 key = scene3d::textureKey(n.id, slot);
+            const int owner = inputOwner(n, scene3d::textureInput(key).second);
+            if (owner >= 0) {
+                const QImage image = readBack(kit, owner);
+                if (!image.isNull())
+                    m_sprites[size_t(m_depth)].insert(key, image);
+            }
+            release(owner);
         }
-        release(owner);
         if (index + 1 == int(list.size())) {
             // The node a viewer asked for: the orbit view of the scene.
             const QHash<quint64, QImage>& sprites = m_sprites[size_t(m_depth)];
             list[size_t(index)].own = uploadedImage(kit, ev,
                 scene3d::viewerNode(*ev.comp, n.id, ev.compFrame, ev.size, ev.frame, ev.scale,
-                    scene3d::viewerOrbit(), [&sprites](quint64 node) { return sprites.value(node); }));
+                    scene3d::viewerOrbit(), [&sprites](quint64 node) { return sprites.value(node); },
+                    ev.fps));
             list[size_t(index)].owner = index;
             return;
         }
