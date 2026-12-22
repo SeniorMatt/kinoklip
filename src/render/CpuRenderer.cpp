@@ -483,8 +483,6 @@ private:
         const QSizeF frameSize(m_timeline->width, m_timeline->height);
         const double outScale = std::max(m_scale.m11(), m_scale.m22());
         const QTransform toOutput = clipTransform(clip, local, frameSize, m_dynamicZoom, m_timeline->fps) * m_scale;
-    bool m_hdr = false; ///< the timeline being rendered is HDR
-    QImage::Format m_format = QImage::Format_ARGB32_Premultiplied; ///< canvases and layers
 
         QSizeF content = frameSize;
         QSizeF sourcePx = frameSize;
@@ -945,6 +943,8 @@ private:
     uint64_t m_sourceId = 0; ///< RenderedFrame::sourceId of the frame being drawn
     bool m_grades = true; ///< apply grades (false: RenderRequest::bypassGrades)
     bool m_dynamicZoom = true; ///< RenderRequest::dynamicZoom
+    bool m_hdr = false; ///< the timeline being rendered is HDR
+    QImage::Format m_format = QImage::Format_ARGB32_Premultiplied; ///< canvases and layers
     int64_t m_frame = 0;
     QSize m_out;
     QTransform m_scale;
