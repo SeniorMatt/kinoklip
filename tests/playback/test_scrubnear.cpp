@@ -158,6 +158,24 @@ private Q_SLOTS:
         QVERIFY2(decoded < 3 * kGop, qPrintable(QString::number(decoded)));
     }
 
+    /// Having been somewhere once, a hurried request finds a picture within about half a second
+    /// even in the middle of a long GOP.
+    void passedFramesStayNear()
+    {
+        media::VideoDecoder d;
+        QVERIFY(d.open(m_path));
+        bool exact = false;
+        QVERIFY(d.decodeFrameNear(frameUs(2 * kGop - 1), [] { return false; }, &exact));
+        QVERIFY(exact);
+        int worst = 0;
+        for (const int f : {kGop + 200, kGop + 40, kGop + 130, kGop + 90, kGop + 230, kGop + 170}) {
+            const auto got = d.decodeFrameNear(frameUs(f), [] { return true; }, &exact);
+            QVERIFY(got);
+            worst = std::max(worst, int(std::abs(got->ptsUs - m_pts[size_t(f)]) * kFps / 1'000'000));
+        }
+        QVERIFY2(worst <= kFps / 2 + 2, qPrintable(QString::number(worst)));
+    }
+
     /// Whatever the hand does, a frame called exact is that frame, and the others are pictures of
     /// this file.
     void randomRequestsNeverLie()
@@ -188,6 +206,7 @@ private Q_SLOTS:
             QVERIFY(got);
             const auto it = std::find(m_pts.begin(), m_pts.end(), got->ptsUs);
             QVERIFY(it != m_pts.end());
+            QVERIFY(!exact || got->width == 640);
             QCOMPARE(lumaHash(*got), m_hash[size_t(it - m_pts.begin())]);
             if (exact) {
                 QVERIFY2(got->ptsUs == m_pts[size_t(at)],

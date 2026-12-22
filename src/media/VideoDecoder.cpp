@@ -77,6 +77,7 @@ VideoDecoder::Impl::~Impl()
 {
     stopAhead(); // the helper thread uses its own decoder only, but it must not outlive this one
     freeCodec();
+    sws_freeContext(checkpointScaler);
 }
 
 void VideoDecoder::Impl::freeCodec()

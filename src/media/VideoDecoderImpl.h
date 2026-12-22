@@ -271,6 +271,14 @@ struct VideoDecoder::Impl
     /// decodeFrameNear() in stream time (VideoDecoderScrub.cpp).
     std::shared_ptr<const VideoFrame> nearFrame(
         int64_t ts, const std::function<bool()>& hurry, bool* exact);
+    /// Checkpoints: small copies of frames passed on the way to a scrubbed frame, about every half
+    /// second, ascending. In a file with few keyframes they are what a drag can show at once.
+    std::vector<detail::CachedFrame> checkpoints;
+    bool keepCheckpoints = false; ///< decodeOne() calls noteCheckpoint()
+    SwsContext* checkpointScaler = nullptr;
+    void noteCheckpoint(const AVFrame* frame, int64_t ts);
+    /// The nearest of `cur` and the checkpoints to @p ts.
+    std::shared_ptr<const VideoFrame> nearestReached(int64_t ts);
     /// False with KINOKLIP_REVERSE_CACHE=off.
     static bool reverseCacheEnabled();
     /// Starts decoding the stretch ending at @p target on the helper thread (no-op while one runs).

@@ -108,6 +108,8 @@ bool VideoDecoder::Impl::decodeOne(DecodedFrame& out)
             }
             av_frame_move_ref(out.av.get(), scratch.get());
             out.pts = pts;
+            if (keepCheckpoints)
+                noteCheckpoint(out.av.get(), pts);
             return true;
         }
         if (ret == AVERROR_EOF) {

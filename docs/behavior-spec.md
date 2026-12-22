@@ -4607,6 +4607,7 @@ Fusion's Camera Tracker, from its public documentation; the solver is our own (d
 | 331.2 | A nearby picture is shown only if it is closer to the playhead than the picture on screen, so a short drag never jumps back to a keyframe. | Done (test_scrubnear dragEndsOnTheExactPicture) |
 | 331.3 | No decoding is wasted: the exact picture goes on from the nearby one, and a slow drag backwards keeps working on one stretch of frames. | Done (test_scrubnear impatientRequestsReachTheFrame, backwardDragDoesNotStartOver) |
 | 331.4 | Steps, keys, edits at rest, playback, export and still grabs from the render queue are always exact, and playing right after a drag starts from the exact picture. Clips with OpenFX plugins are always exact. | Done (test_scrubnear withoutADragEveryPictureIsExact, playAfterADragIsExact) |
+| 331.5 | On the way to a scrubbed frame, small copies of the passed frames are kept (one per half second, at most 80 per clip, about 60 MB). Dragging over that stretch again shows a picture at most about half a second away at once, also in files with few keyframes. | Done (test_scrubnear passedFramesStayNear) |
 
 ## 336. Idle: Kinoklip lets the computer sleep
 
