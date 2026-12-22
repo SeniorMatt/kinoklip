@@ -119,18 +119,19 @@ QList<AudioCodecInfo> makeAudioCodecs()
 {
     const QList<int> common {48000, 44100, 96000};
     return {
-        {QStringLiteral("aac"), tr("AAC"), QStringLiteral("aac"), false, {48000, 44100}, 6},
+        {QStringLiteral("aac"), tr("AAC"), QStringLiteral("aac"), false, {48000, 44100}, 8},
+        // FFmpeg's Dolby encoders (AC-3 and E-AC-3) stop at 5.1.
         {QStringLiteral("ac3"), tr("Dolby Digital (AC-3)"), QStringLiteral("ac3"), false,
             {48000, 44100}, 6},
-        {QStringLiteral("opus"), tr("Opus"), QStringLiteral("libopus"), false, {48000}, 6},
+        {QStringLiteral("opus"), tr("Opus"), QStringLiteral("libopus"), false, {48000}, 8},
         {QStringLiteral("mp3"), tr("MP3"), QStringLiteral("libmp3lame"), false, {48000, 44100}},
-        {QStringLiteral("flac"), tr("FLAC"), QStringLiteral("flac"), true, common, 6},
+        {QStringLiteral("flac"), tr("FLAC"), QStringLiteral("flac"), true, common, 8},
         {QStringLiteral("pcm_s16le"), tr("PCM 16-bit"), QStringLiteral("pcm_s16le"), true, common,
-            6},
+            8},
         {QStringLiteral("pcm_s24le"), tr("PCM 24-bit"), QStringLiteral("pcm_s24le"), true, common,
-            6},
+            8},
         {QStringLiteral("pcm_f32le"), tr("PCM 32-bit float"), QStringLiteral("pcm_f32le"), true,
-            common, 6},
+            common, 8},
     };
 }
 

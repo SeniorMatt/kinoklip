@@ -15,6 +15,7 @@ namespace {
 constexpr int kBarWidth = 6;
 constexpr int kBarGap = 2;
 constexpr int kSurroundBarWidth = 16; ///< wide enough for "LFE" under its bar
+constexpr int kSurround71BarWidth = 14; ///< eight bars: a little narrower
 constexpr int kScaleWidth = 22;
 constexpr int kMinHeight = 60;
 constexpr int kLabelHeight = 12; ///< 5.1 channel names under the bars
@@ -29,10 +30,10 @@ LevelMeter::LevelMeter(MeterModel* model, Source source, quint64 id, QWidget* pa
 {
     setAttribute(Qt::WA_OpaquePaintEvent, false);
     connect(m_model, &MeterModel::changed, this, [this] {
-        // The output meter grows to six bars (L R C LFE Ls Rs) while the main bus is 5.1.
-        const bool surround = isSurround();
-        if (surround != m_wasSurround) {
-            m_wasSurround = surround;
+        // The output meter grows to six or eight named bars while the main bus is 5.1 / 7.1.
+        const int bars = roomBars();
+        if (bars != m_wasRoomBars) {
+            m_wasRoomBars = bars;
             updateGeometry();
         }
         update();
@@ -53,37 +54,36 @@ void LevelMeter::setSource(Source source, quint64 id)
     update();
 }
 
-bool LevelMeter::isSurround() const
+int LevelMeter::roomBars() const
 {
-    return m_source == Source::Output && m_model->isSurround();
+    return m_source == Source::Output ? m_model->surroundChannels() : 0;
 }
 
 QSize LevelMeter::sizeHint() const
 {
-    const int bars = isSurround() ? 6 : 2;
-    const int bw = isSurround() ? kSurroundBarWidth : kBarWidth;
+    const int room = roomBars();
+    const int bars = room ? room : 2;
+    const int bw = room == 8 ? kSurround71BarWidth : room ? kSurroundBarWidth : kBarWidth;
     return {(m_scale ? kScaleWidth : 0) + bars * bw + (bars - 1) * kBarGap + 4,
-        isSurround() ? 160 + kLabelHeight : 160};
+        room ? 160 + kLabelHeight : 160};
 }
 
 QSize LevelMeter::minimumSizeHint() const
 {
-    const int bars = isSurround() ? 6 : 2;
-    const int bw = isSurround() ? kSurroundBarWidth : kBarWidth;
-    return {(m_scale ? kScaleWidth : 0) + bars * bw + (bars - 1) * kBarGap + 4,
-        isSurround() ? kMinHeight + kLabelHeight : kMinHeight};
+    return {sizeHint().width(), roomBars() ? kMinHeight + kLabelHeight : kMinHeight};
 }
 
 void LevelMeter::paintEvent(QPaintEvent*)
 {
     const SchemeColors& sc = schemeColors();
     QPainter p(this);
-    const bool surround = isSurround();
-    MeterReading readings[6];
+    const int room = roomBars();
+    const bool surround = room > 0;
+    MeterReading readings[8];
     int bars = 2;
     if (surround) {
-        bars = 6;
-        for (int c = 0; c < 6; ++c)
+        bars = room;
+        for (int c = 0; c < room; ++c)
             readings[c] = m_model->surroundOutput(c);
     } else {
         const MeterReading r = m_source == Source::Track ? m_model->track(m_id)
@@ -145,7 +145,7 @@ void LevelMeter::paintEvent(QPaintEvent*)
             p.setFont(uifonts::font(uifonts::Role::Tiny, font()));
             p.setPen(sc.textDim);
             p.drawText(QRect(bar.left() - 4, area.bottom() + 1, bar.width() + 8, kLabelHeight),
-                Qt::AlignCenter, QString::fromLatin1(MeterModel::surroundLabel(b)));
+                Qt::AlignCenter, QString::fromLatin1(m_model->surroundLabel(b)));
         }
     }
 }

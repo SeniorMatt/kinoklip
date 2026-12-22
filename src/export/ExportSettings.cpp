@@ -577,7 +577,10 @@ QString withContainerExtension(const QString& path, const QString& containerId)
 int AudioExportSettings::effectiveChannels(BusFormat format) const
 {
     const AudioCodecInfo* info = findAudioCodec(codec);
-    return channels == 0 && format == BusFormat::Surround51 && info && info->maxChannels >= 6 ? 6 : 2;
+    if (format == BusFormat::Mono)
+        return channels == 2 ? 2 : 1; // Stereo on a mono timeline: the same signal twice
+    const int n = busChannels(format);
+    return channels == 0 && info && info->maxChannels >= n ? n : 2;
 }
 
 } // namespace kk

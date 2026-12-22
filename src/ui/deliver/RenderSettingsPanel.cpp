@@ -1497,41 +1497,70 @@ void RenderSettingsPanel::setSettings(const ExportSettings& input)
     m_maxCll->setValue(s.video.hdr.maxCll);
     m_maxFall->setValue(s.video.hdr.maxFall);
 
-    // Output channels: a 5.1 timeline offers 5.1 (only with codecs that can carry six channels)
-    // or the stereo downmix; a stereo timeline has stereo only.
-    const bool surroundTimeline = busFormat() == BusFormat::Surround51;
-    m_lastBusFormat = busFormat();
+    // Output channels: a 5.1 / 7.1 timeline offers its own format (only with codecs that carry
+    // that many channels) or the stereo downmix; a mono timeline mono or the same on two
+    // channels; a stereo timeline stereo only.
+    const BusFormat format = busFormat();
+    const bool surroundTimeline = isSurround(format);
+    const bool seven = format == BusFormat::Surround71;
+    const bool mono = format == BusFormat::Mono;
+    const int busN = busChannels(format);
+    m_lastBusFormat = format;
     bool containerSurround = false;
+    bool dolby = false;
     if (container) {
         for (const QString& id : container->audioCodecs) {
-            if (const AudioCodecInfo* c = findAudioCodec(id); c && c->maxChannels >= 6)
+            if (const AudioCodecInfo* c = findAudioCodec(id); c && c->maxChannels >= busN)
                 containerSurround = true;
+            dolby = dolby || id == QLatin1String("ac3");
         }
     }
     const bool canSurround = surroundTimeline && containerSurround;
     m_channels->clear();
     if (canSurround) {
-        m_channels->addItem(tr("5.1 Surround"), 0);
+        m_channels->addItem(seven ? tr("7.1 Surround") : tr("5.1 Surround"), 0);
         m_channels->addItem(tr("Stereo (downmix)"), 2);
+    } else if (mono) {
+        m_channels->addItem(tr("Mono"), 0);
+        m_channels->addItem(tr("Stereo"), 2);
     } else {
         m_channels->addItem(surroundTimeline ? tr("Stereo (downmix)") : tr("Stereo"),
             surroundTimeline ? 2 : 0);
     }
-    m_channels->setEnabled(canSurround);
-    m_channels->setToolTip(canSurround
-            ? tr("A 5.1 timeline is rendered as six channels (L R C LFE Ls Rs) with a codec "
-                 "that can carry them, or as a stereo downmix")
-            : surroundTimeline ? tr("This format cannot carry 5.1: the file is the stereo downmix")
-                               : tr("The timeline's main bus is stereo (Timeline Settings)"));
-    const bool surroundOut = canSurround && s.audio.channels == 0
-        && findAudioCodec(s.audio.codec) && findAudioCodec(s.audio.codec)->maxChannels >= 6;
-    selectData(m_channels, canSurround ? (surroundOut ? 0 : 2) : m_channels->itemData(0).toInt());
+    m_channels->setEnabled(canSurround || mono);
+    QString tip = tr("The timeline's main bus is stereo (Timeline Settings)");
+    if (mono) {
+        tip = tr("A mono timeline is rendered as one channel, or with the same signal on both "
+                 "channels of a stereo file");
+    } else if (canSurround && seven) {
+        tip = tr("A 7.1 timeline is rendered as eight channels (L R C LFE Lb Rb Ls Rs) with a "
+                 "codec that can carry them, or as a stereo downmix");
+        if (dolby)
+            tip += QLatin1Char('\n')
+                + tr("Dolby Digital (AC-3) is not offered in 7.1: it carries at most 5.1");
+    } else if (canSurround) {
+        tip = tr("A 5.1 timeline is rendered as six channels (L R C LFE Ls Rs) with a codec "
+                 "that can carry them, or as a stereo downmix");
+    } else if (surroundTimeline) {
+        tip = seven ? tr("This format cannot carry 7.1: the file is the stereo downmix")
+                    : tr("This format cannot carry 5.1: the file is the stereo downmix");
+    }
+    m_channels->setToolTip(tip);
+    const AudioCodecInfo* current = findAudioCodec(s.audio.codec);
+    const bool surroundOut
+        = canSurround && s.audio.channels == 0 && current && current->maxChannels >= busN;
+    if (canSurround)
+        selectData(m_channels, surroundOut ? 0 : 2);
+    else if (mono)
+        selectData(m_channels, s.audio.channels == 2 ? 2 : 0);
+    else
+        selectData(m_channels, m_channels->itemData(0).toInt());
     m_audioCodec->clear();
     if (container) {
         for (const QString& id : container->audioCodecs) {
             const AudioCodecInfo* c = findAudioCodec(id);
-            if (!c || (surroundOut && c->maxChannels < 6))
-                continue; // 5.1 lists only the codecs that carry six channels
+            if (!c || (surroundOut && c->maxChannels < busN))
+                continue; // surround lists only the codecs that carry its channels
             m_audioCodec->addItem(c->name, c->id);
         }
     }
@@ -1597,12 +1626,12 @@ void RenderSettingsPanel::refresh()
     setCurrentPreset(QString());
     setPresetName(tr("Custom Export"));
     ExportSettings next = settings();
-    // Choosing 5.1 while the codec cannot carry it: take the first codec of the format that can.
-    if (busFormat() == BusFormat::Surround51 && next.audio.channels == 0) {
+    // Choosing 5.1 / 7.1 while the codec cannot carry it: take the first codec that can.
+    if (const int busN = busChannels(busFormat()); busN > 2 && next.audio.channels == 0) {
         const AudioCodecInfo* now = findAudioCodec(next.audio.codec);
-        if (const ContainerInfo* c = next.containerInfo(); c && (!now || now->maxChannels < 6)) {
+        if (const ContainerInfo* c = next.containerInfo(); c && (!now || now->maxChannels < busN)) {
             for (const QString& id : c->audioCodecs) {
-                if (const AudioCodecInfo* a = findAudioCodec(id); a && a->maxChannels >= 6) {
+                if (const AudioCodecInfo* a = findAudioCodec(id); a && a->maxChannels >= busN) {
                     next.audio.codec = a->id;
                     break;
                 }

@@ -2,6 +2,8 @@
 // MeterModel — peak hold and fall-back ballistics.
 #include "ui/audio/MeterModel.h"
 
+#include "core/Surround.h"
+
 #include "playback/PlaybackEngine.h"
 #include "ui/audio/AudioScales.h"
 
@@ -58,13 +60,12 @@ void MeterModel::feed(MeterReading& r, const ChannelLevel& level, qint64 nowMs, 
 
 MeterReading MeterModel::surroundOutput(int channel) const
 {
-    return channel >= 0 && channel < 6 ? m_surround[channel] : MeterReading {};
+    return channel >= 0 && channel < 8 ? m_surround[channel] : MeterReading {};
 }
 
-const char* MeterModel::surroundLabel(int channel)
+const char* MeterModel::surroundLabel(int channel) const
 {
-    static const char* const names[6] = {"L", "R", "C", "LFE", "Ls", "Rs"};
-    return channel >= 0 && channel < 6 ? names[channel] : "";
+    return surround::channelName(m_surroundChannels > 0 ? m_surroundChannels : 6, channel);
 }
 
 void MeterModel::setFrame(const MeterFrame& frame)
@@ -89,10 +90,11 @@ void MeterModel::setFrame(const MeterFrame& frame)
     ChannelLevel out;
     out.peak[0] = frame.levels.output[0];
     out.peak[1] = frame.levels.output[1];
+    out.mono = frame.levels.monoOutput;
     feed(m_output, out, now, fallDb);
-    m_surroundActive = frame.levels.surround;
-    for (int c = 0; c < 6; ++c) {
-        if (frame.levels.surround) {
+    m_surroundChannels = frame.levels.surround ? frame.levels.surroundChannels : 0;
+    for (int c = 0; c < 8; ++c) {
+        if (c < m_surroundChannels) {
             ChannelLevel sl;
             sl.mono = true;
             sl.peak[0] = frame.levels.outputSurround[c];
@@ -138,7 +140,7 @@ void MeterModel::clear()
     m_output = MeterReading {};
     for (MeterReading& r : m_surround)
         r = MeterReading {};
-    m_surroundActive = false;
+    m_surroundChannels = 0;
     m_frame = MeterFrame {};
     m_decay.stop();
     emit changed();

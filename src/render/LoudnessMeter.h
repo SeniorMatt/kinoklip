@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // LoudnessMeter — ITU-R BS.1770-4 / EBU R128 loudness (momentary, short-term, integrated
-// LUFS) and true peak (4x oversampled) of 48 kHz stereo audio.
+// LUFS) and true peak (4x oversampled) of 48 kHz audio: mono, stereo, 5.1 or 7.1.
 #pragma once
 
 #include <array>
@@ -9,10 +9,12 @@
 
 namespace kk::dsp {
 
-/// Measures loudness the way BS.1770-4 defines it, for 48 kHz interleaved stereo:
+/// Measures loudness the way BS.1770-4 defines it, for 48 kHz interleaved audio:
 ///
 /// * K-weighting: the standard's two biquads for 48 kHz (high shelf "pre-filter" + RLB
-///   high-pass), per channel; channel weights 1.0 for left and right;
+///   high-pass), per channel; channel weights 1.0 for mono,
+///   left, right, centre and the rear speakers of 7.1, 1.41 for the surrounds of 5.1 and the side
+///   speakers of 7.1 (the azimuth rule of BS.1770-4 annex 3), 0 for the LFE;
 /// * mean square per 100 ms block; momentary = the last 4 blocks (400 ms), short-term = the
 ///   last 30 blocks (3 s); loudness = -0.691 + 10 log10(sum of the channels' mean squares);
 /// * integrated: 400 ms gating blocks every 100 ms (75 % overlap), absolute gate -70 LUFS,
@@ -36,8 +38,11 @@ public:
 
     LoudnessMeter();
 
-    /// Adds @p frames interleaved stereo frames.
-    void process(const float* interleaved, int frames);
+    static constexpr int kMaxChannels = 8;
+
+    /// Adds @p frames interleaved frames of @p channels channels: 1, 2, 6 (L R C LFE Ls Rs) or
+    /// 8 (L R C LFE Lb Rb Ls Rs).
+    void process(const float* interleaved, int frames, int channels = 2);
     /// Forgets everything (integrated loudness and the maximum true peak start again).
     void reset();
 
@@ -70,8 +75,8 @@ private:
 
     void finishBlock();
 
-    std::array<std::array<double, 2>, 2> m_pre {}, m_rlb {}; ///< K-weighting state per channel
-    double m_blockSum = 0.0; ///< sum of squares (both channels) of the running 100 ms block
+    std::array<std::array<double, 2>, kMaxChannels> m_pre {}, m_rlb {}; ///< K-weighting state per channel
+    double m_blockSum = 0.0; ///< weighted sum of squares (all channels) of the running 100 ms block
     int m_blockFill = 0;
     std::array<double, kShortTermBlocks> m_blocks {}; ///< ring of 100 ms block mean squares
     int m_blockCount = 0; ///< blocks ever finished (saturates at the ring size for averages)
@@ -83,7 +88,7 @@ private:
     std::vector<double> m_rangeEnergy; ///< the same for short-term values (loudness range)
     std::vector<int64_t> m_rangeCount;
     std::array<float, kTaps> m_kernel {}; ///< interpolator, kernel[phase + kPhases * k]
-    std::array<std::array<float, kTaps / kPhases>, 2> m_history {}; ///< recent input per channel
+    std::array<std::array<float, kTaps / kPhases>, kMaxChannels> m_history {}; ///< recent input per channel
     int m_historyHead = 0;
     double m_truePeak = 0.0; ///< linear, since reset
     double m_truePeakRecent = 0.0; ///< linear, last process() call

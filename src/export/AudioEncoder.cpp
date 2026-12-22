@@ -38,6 +38,24 @@ AVSampleFormat chooseSampleFormat(const AVCodec* codec, const AudioExportSetting
     return supported.front();
 }
 
+/// The layout of @p channels interleaved mixer channels, which is also what goes into the file.
+AVChannelLayout mixerLayout(int channels)
+{
+    // "5.1" (the back variant) is what files and players mean by 5.1, and every encoder here takes
+    // it. AV_CHANNEL_LAYOUT_5POINT1 is "5.1(side)": Opus refuses it and AAC files end up with an
+    // unknown layout. The order (L R C LFE Ls Rs) is the same. "7.1" is L R C LFE Lb Rb Ls Rs.
+    switch (channels) {
+    case 1:
+        return AV_CHANNEL_LAYOUT_MONO;
+    case 6:
+        return AV_CHANNEL_LAYOUT_5POINT1_BACK;
+    case 8:
+        return AV_CHANNEL_LAYOUT_7POINT1;
+    default:
+        return AV_CHANNEL_LAYOUT_STEREO;
+    }
+}
+
 } // namespace
 
 AudioEncoder::AudioEncoder() = default;
@@ -79,21 +97,17 @@ bool AudioEncoder::open(
             QStringLiteral("%1 does not support %2 Hz").arg(info->name).arg(settings.sampleRate));
     }
     ctx->sample_fmt = chooseSampleFormat(codec, settings);
-    m_channels = channels >= 6 ? 6 : 2;
-    if (m_channels == 6) {
-        if (info->maxChannels < 6)
-            return fail(QStringLiteral("%1 cannot carry 5.1").arg(info->name));
-        // "5.1" (the back variant) is what files and players mean by 5.1, and every encoder here takes
-        // it. AV_CHANNEL_LAYOUT_5POINT1 is "5.1(side)": Opus refuses it and AAC files end up with an
-        // unknown layout. The order (L R C LFE Ls Rs) is the same.
-        const AVChannelLayout surround = AV_CHANNEL_LAYOUT_5POINT1_BACK;
-        av_channel_layout_copy(&ctx->ch_layout, &surround);
-    } else {
-        av_channel_layout_default(&ctx->ch_layout, 2);
-    }
+    m_channels = channels >= 8 ? 8 : channels >= 6 ? 6 : channels == 1 ? 1 : 2;
+    if (m_channels > info->maxChannels)
+        return fail(QStringLiteral("%1 cannot carry %2")
+                        .arg(info->name, m_channels == 8 ? QStringLiteral("7.1") : QStringLiteral("5.1")));
+    const AVChannelLayout layout = mixerLayout(m_channels);
+    av_channel_layout_copy(&ctx->ch_layout, &layout);
     ctx->time_base = AVRational {1, ctx->sample_rate};
     if (!info->lossless) {
         ctx->bit_rate = int64_t(settings.bitrateKbps) * 1000;
+        if (info->id == QLatin1String("opus")) // libopus takes at most 256 Kb/s per channel
+            ctx->bit_rate = std::min(ctx->bit_rate, int64_t(256000) * m_channels);
     }
     if (settings.codec == QLatin1String("flac") && settings.bitDepth >= 24) {
         ctx->bits_per_raw_sample = 24;
@@ -108,17 +122,10 @@ bool AudioEncoder::open(
         ? kPcmFrameSize
         : ctx->frame_size;
 
-    AVChannelLayout stereo {}; // the mixer's layout: stereo, or 5.1 in the same order as FFmpeg's
-    av_channel_layout_default(&stereo, m_channels);
-    if (m_channels == 6) {
-        av_channel_layout_uninit(&stereo);
-        const AVChannelLayout surround = AV_CHANNEL_LAYOUT_5POINT1_BACK;
-        av_channel_layout_copy(&stereo, &surround);
-    }
+    AVChannelLayout source = mixerLayout(m_channels); // the mixer's own order
     SwrContext* swr = nullptr;
-    int err = swr_alloc_set_opts2(&swr, &ctx->ch_layout, ctx->sample_fmt, ctx->sample_rate, &stereo,
+    int err = swr_alloc_set_opts2(&swr, &ctx->ch_layout, ctx->sample_fmt, ctx->sample_rate, &source,
         AV_SAMPLE_FMT_FLT, kMixerRate, 0, nullptr);
-    av_channel_layout_uninit(&stereo);
     if (err < 0 || swr_init(swr) < 0) {
         swr_free(&swr);
         return fail(QStringLiteral("cannot set up audio resampling"));

@@ -14,6 +14,12 @@ namespace kk::serialization {
 
 namespace {
 
+/// The project file's name of a main bus format other than stereo.
+const char* formatKey(BusFormat format)
+{
+    return format == BusFormat::Mono ? "mono" : format == BusFormat::Surround71 ? "7.1" : "5.1";
+}
+
 QLatin1String key(const char* name)
 {
     return QLatin1String(name);
@@ -279,7 +285,7 @@ QJsonObject mixerToJson(const MixerData& mixer)
     o[key("buses")] = buses;
     o[key("output")] = mixer.outputBus;
     if (mixer.format != BusFormat::Stereo)
-        o[key("format")] = QStringLiteral("5.1");
+        o[key("format")] = QString(QLatin1String(formatKey(mixer.format)));
     o[key("nextBusId")] = mixer.nextBusId;
     return o;
 }
@@ -307,9 +313,12 @@ MixerData mixerFromJson(const QJsonObject& o)
     // The main bus first, the others in their stored order.
     std::stable_partition(mixer.buses.begin(), mixer.buses.end(),
         [](const BusData& b) { return b.id == kMainBusId; });
-    mixer.format = o.value(key("format")).toString() == QLatin1String("5.1")
-        ? BusFormat::Surround51
-        : BusFormat::Stereo;
+    mixer.format = BusFormat::Stereo;
+    const QString format = o.value(key("format")).toString();
+    for (const BusFormat f : {BusFormat::Mono, BusFormat::Surround51, BusFormat::Surround71}) {
+        if (format == QLatin1String(formatKey(f)))
+            mixer.format = f;
+    }
     mixer.outputBus = o.value(key("output")).toInt(kMainBusId);
     if (mixerops::busIndex(mixer, mixer.outputBus) < 0)
         mixer.outputBus = kMainBusId;

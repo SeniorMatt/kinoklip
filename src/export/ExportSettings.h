@@ -147,14 +147,14 @@ struct AudioExportSettings
     /// true peak would pass the target's ceiling the output is limited. Off by default.
     bool normalize = false;
     loudness::Target normalizeTarget; ///< the standard (or custom numbers) to reach
-    /// Deliver > Audio > Channels: 0 = follow the timeline's main bus (5.1 timeline = six
-    /// channels when the codec can carry them), 2 = always the stereo downmix.
+    /// Deliver > Audio > Channels: 0 = follow the timeline's main bus (mono = one channel, 5.1 =
+    /// six, 7.1 = eight), 2 = always stereo (the downmix of 5.1 / 7.1, mono on both sides).
     int channels = 0;
 
     friend bool operator==(const AudioExportSettings&, const AudioExportSettings&) = default;
 
-    /// The channel count of the file: 6 only for a 5.1 main bus, a codec that can carry six
-    /// channels and no stereo override; otherwise 2.
+    /// The channel count of the file: 6 / 8 only for a 5.1 / 7.1 main bus, a codec that can carry
+    /// that many and no stereo override; 1 for a mono main bus without one; otherwise 2.
     [[nodiscard]] int effectiveChannels(BusFormat format) const;
 };
 

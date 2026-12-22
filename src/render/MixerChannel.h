@@ -29,25 +29,25 @@ struct AudioMixer::Channel
     std::vector<float> keyOut;
     /// Glide state of the strip's sends, one per destination bus (spec 137).
     std::vector<dsp::SendGainState> sends;
-    /// 5.1 panner (AudioMixer::mix6): gains reached by the last block (left / right input side
-    /// x six outputs; the LFE row holds the send), and the two-stage LFE low-pass memory.
+    /// 5.1 / 7.1 panner (AudioMixer::mixBus): gains reached by the last block (left / right input
+    /// side x six or eight outputs; the LFE row holds the send), and the two-stage LFE low-pass memory.
     struct RoomPan
     {
-        float gain[2][6] = {};
+        float gain[2][kMaxBusChannels] = {};
         float lfeLp[2] = {0.0f, 0.0f};
         bool fresh = true; ///< next block takes its target without gliding
     };
     RoomPan room; ///< the track's signal after the fader
     RoomPan roomPre; ///< the one its Pre sends take
-    /// A bus of a 5.1 mix: the strip on six channels. The EQ runs on the pairs L R, C LFE, Ls Rs; the
-    /// dynamics and the fader move all six together.
+    /// A bus of a 5.1 / 7.1 mix: the strip on six or eight channels. The EQ runs on the pairs L R,
+    /// C LFE, Ls Rs (7.1: Lb Rb, Ls Rs); the dynamics and the fader move all of them together.
     struct SurroundBus
     {
-        dsp::Equalizer eq[3];
+        dsp::Equalizer eq[kMaxBusChannels / 2];
         dsp::Dynamics dynamics;
         float gain = 1.0f;
         bool fresh = true;
-        float peak[6] = {};
+        float peak[kMaxBusChannels] = {};
         void resetInserts()
         {
             for (dsp::Equalizer& e : eq)

@@ -142,7 +142,7 @@ Decoded decode(const QString& path)
         const size_t skip = 4800;
         d.peaks.push_back(s.size() > 3 * skip ? *std::max_element(s.begin() + skip, s.end() - skip) : 0.0);
     }
-    d.peaks.resize(6);
+    d.peaks.resize(8);
     av_frame_free(&frame);
     av_packet_free(&packet);
     avcodec_free_context(&ctx);
@@ -213,7 +213,14 @@ private Q_SLOTS:
         s.audio.codec = QStringLiteral("pcm_s16le");
         QCOMPARE(s.audio.effectiveChannels(BusFormat::Stereo), 2);
         QCOMPARE(s.audio.effectiveChannels(BusFormat::Surround51), 6);
+        QCOMPARE(s.audio.effectiveChannels(BusFormat::Surround71), 8);
+        QCOMPARE(s.audio.effectiveChannels(BusFormat::Mono), 1);
+        s.audio.codec = QStringLiteral("ac3");
+        QCOMPARE(s.audio.effectiveChannels(BusFormat::Surround71), 2);
+        s.audio.codec = QStringLiteral("pcm_s16le");
         s.audio.channels = 2;
+        QCOMPARE(s.audio.effectiveChannels(BusFormat::Mono), 2);
+        QCOMPARE(s.audio.effectiveChannels(BusFormat::Surround71), 2);
         QCOMPARE(s.audio.effectiveChannels(BusFormat::Surround51), 2);
         s.audio.channels = 0;
         s.audio.codec = QStringLiteral("mp3");
@@ -299,6 +306,75 @@ private Q_SLOTS:
                 QVERIFY2(d.peaks[size_t(ch)] < 0.03,
                     qPrintable(QStringLiteral("channel %1 has %2").arg(ch).arg(d.peaks[size_t(ch)])));
         }
+    }
+
+    // 7.1 and mono: every speaker comes back out of its own channel, in every format that carries
+    // them. One tone per export, so a swapped pair cannot pass.
+    void sevenOneKeepsEverySpeaker_data()
+    {
+        QTest::addColumn<QString>("container");
+        QTest::addColumn<QString>("codec");
+        QTest::newRow("wav") << "wav" << "pcm_s24le";
+        QTest::newRow("mov pcm") << "mov" << "pcm_s24le";
+        QTest::newRow("m4a") << "m4a" << "aac";
+        QTest::newRow("mp4 aac") << "mp4" << "aac";
+        QTest::newRow("flac") << "flac" << "flac";
+        QTest::newRow("opus") << "opus" << "opus";
+        QTest::newRow("mkv opus") << "mkv" << "opus";
+        QTest::newRow("mkv pcm") << "mkv" << "pcm_s24le";
+    }
+
+    void sevenOneKeepsEverySpeaker()
+    {
+        QFETCH(QString, container);
+        QFETCH(QString, codec);
+        const std::pair<SurroundPan, int> spots[] = {{{-1.0, 1.0, 0.0}, kSurL},
+            {{1.0, 1.0, 0.0}, kSurR}, {{0.0, 1.0, 0.0}, kSurC}, {{-1.0, -1.0, 0.0}, k71Lb},
+            {{1.0, -1.0, 0.0}, k71Rb}, {{-1.0, 0.0, 0.0}, k71Ls}, {{1.0, 0.0, 0.0}, k71Rs}};
+        for (const auto& [pan, speaker] : spots) {
+            const ExportResult r = exportTone(pan, BusFormat::Surround71, 0,
+                QStringLiteral("s%1_%2.%3").arg(speaker).arg(codec, findContainer(container)->extension),
+                container, codec);
+            QVERIFY2(r.ok, qPrintable(r.error));
+            const Decoded d = decode(r.outputPath);
+            QCOMPARE(d.channels, 8);
+            // Matroska stores no channel mask for PCM: eight channels in the 7.1 order, unnamed.
+        const bool unnamed = container == QLatin1String("mkv") && codec.startsWith(QLatin1String("pcm_"));
+        QCOMPARE(d.layout, unnamed ? QStringLiteral("8 channels") : QStringLiteral("7.1"));
+            for (int ch = 0; ch < 8; ++ch) {
+                if (ch == speaker)
+                    QVERIFY2(d.peaks[size_t(ch)] > 0.2,
+                        qPrintable(QStringLiteral("speaker %1 is silent").arg(ch)));
+                else
+                    QVERIFY2(d.peaks[size_t(ch)] < 0.03,
+                        qPrintable(QStringLiteral("speaker %1: channel %2 has %3")
+                                       .arg(speaker).arg(ch).arg(d.peaks[size_t(ch)])));
+            }
+        }
+    }
+
+    void monoFileHasOneChannel_data()
+    {
+        QTest::addColumn<QString>("container");
+        QTest::addColumn<QString>("codec");
+        QTest::newRow("wav") << "wav" << "pcm_s16le";
+        QTest::newRow("m4a") << "m4a" << "aac";
+        QTest::newRow("mp3") << "mp3" << "mp3";
+        QTest::newRow("mkv ac3") << "mkv" << "ac3";
+        QTest::newRow("opus") << "opus" << "opus";
+        QTest::newRow("flac") << "flac" << "flac";
+    }
+
+    void monoFileHasOneChannel()
+    {
+        QFETCH(QString, container);
+        QFETCH(QString, codec);
+        const ExportResult r = exportTone({}, BusFormat::Mono, 0,
+            QStringLiteral("m_%1.%2").arg(codec, findContainer(container)->extension), container, codec);
+        QVERIFY2(r.ok, qPrintable(r.error));
+        QCOMPARE(probe(r.outputPath).channels, 1);
+        if (codec == QLatin1String("pcm_s16le")) // the tone's level, not doubled and not at -3 dB
+            QVERIFY(std::abs(wavPeaks(r.outputPath, 1)[0] - 0.5) < 0.01);
     }
 
     void stereoOverrideGivesDownmix()

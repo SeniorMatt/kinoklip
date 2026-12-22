@@ -58,11 +58,12 @@ The Audio page's timeline is an ordinary `TimelineWidget`, so the display-only a
 Mixer edits move no clips, so they animate nothing; fader and EQ drags are open edits, which only
 mark the animator stale until the gesture ends. Animations are off by default in offscreen tests.
 
-## 5.1 surround
+## Main bus formats (mono, stereo, 5.1, 7.1)
 
-`TimelineData::mixer.format` (`BusFormat`) is Stereo or Surround51. In 5.1 each audio track
-has a `SurroundPan` (`TrackMix::surround`), edited in `SurroundPanWindow` (opened from the
-strip's 5.1 Pan button; drags are gestures, typed values are one `edit`). `AudioMixer::mix6`
-mixes the six channels; buses and the master chain still run on a stereo scratch buffer and
-are not applied to the 5.1 sum, so bus strips are disabled and the meter shows six bars
-(`MeterModel::surroundOutput`, `LevelMeter`).
+`TimelineData::mixer.format` (`BusFormat`) is Stereo, Mono, Surround51 or Surround71. In 5.1
+and 7.1 each audio track has a `SurroundPan` (`TrackMix::surround`), edited in
+`SurroundPanWindow` (opened from the strip's 5.1 / 7.1 Pan button; drags are gestures, typed
+values are one `edit`). `AudioMixer::mixBus` mixes the bus in its own channels; every bus
+strip works on all of them, and the meter shows six or eight bars
+(`MeterModel::surroundOutput`, `LevelMeter`). Mono is the stereo graph with neutral pans,
+averaged to one channel. `mix()` is always stereo, for playback.

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// SurroundPanWindow — the floating 5.1 panner of one audio track.
+// SurroundPanWindow — the floating 5.1 / 7.1 panner of one audio track.
 #pragma once
 
 #include "core/MixerOps.h"
@@ -14,8 +14,8 @@ namespace kk {
 
 class MixerController;
 
-/// The room of a 5.1 track: five speakers (L R C on the front wall, Ls Rs on the rear wall)
-/// and a puck the user drags. Emits the new position; it draws, the window edits.
+/// The room of a surround track: five speakers (L R C on the front wall, Ls Rs on the rear wall),
+/// or seven in 7.1 (Ls Rs in the middle, Lb Rb on the rear wall), and a puck the user drags. Emits the new position; it draws, the window edits.
 class SurroundRoom : public QWidget
 {
     Q_OBJECT
@@ -24,6 +24,9 @@ public:
 
     [[nodiscard]] SurroundPan pan() const { return m_pan; }
     void setPan(const SurroundPan& pan);
+    /// 6 (5.1) or 8 (7.1): which speakers are drawn.
+    void setChannels(int channels);
+    [[nodiscard]] int channels() const { return m_channels; }
     /// Widget position of the puck for @p pan, and the pan for a widget position (clamped).
     [[nodiscard]] QPointF puckPosition(const SurroundPan& pan) const;
     [[nodiscard]] SurroundPan panAt(const QPointF& pos) const;
@@ -45,6 +48,7 @@ private:
     [[nodiscard]] QRectF roomRect() const;
 
     SurroundPan m_pan;
+    int m_channels = 6;
     bool m_dragging = false;
 };
 

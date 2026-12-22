@@ -67,6 +67,15 @@ const ClipData* linkedVideo(
     return nullptr;
 }
 
+/// (L + R) / 2 on both sides of interleaved stereo: a mono bus, at the level of its mono tracks.
+void foldToMono(float* io, int frames)
+{
+    for (int i = 0; i < frames; ++i) {
+        const float m = 0.5f * (io[size_t(i) * 2] + io[size_t(i) * 2 + 1]);
+        io[size_t(i) * 2] = io[size_t(i) * 2 + 1] = m;
+    }
+}
+
 } // namespace
 
 struct AudioMixer::Decoder
@@ -239,11 +248,11 @@ void AudioMixer::collectIdle()
         [&](const auto& entry) { return now - entry.second->lastUsedMs > m_idleCloseMs; });
 }
 
-void AudioMixer::mix6(const TimelineData& tl, int64_t startSample48k, int frames, float* out)
+void AudioMixer::mixSurround(
+    const TimelineData& tl, int64_t startSample48k, int frames, float* out)
 {
-    if (frames <= 0)
-        return;
-    const size_t total = size_t(frames) * 6;
+    const int n = busChannels(tl.mixer.format);
+    const size_t total = size_t(frames) * size_t(n);
     std::fill(out, out + total, 0.0f);
     if (m_levels)
         m_levels->clear();
@@ -253,33 +262,62 @@ void AudioMixer::mix6(const TimelineData& tl, int64_t startSample48k, int frames
         m_stereoScratch.resize(size_t(frames) * kChannels);
     std::fill_n(m_stereoScratch.data(), size_t(frames) * kChannels, 0.0f);
     m_surroundOut = out;
+    m_busN = n;
     mixTimeline(tl, tl.nested, startSample48k, frames, m_stereoScratch.data());
     m_surroundOut = nullptr;
-    float peaks[6] = {};
+    float peaks[kMaxBusChannels] = {};
+    int c = 0;
     for (size_t i = 0; i < total; ++i) {
         out[i] = softClip(out[i]);
-        peaks[i % 6] = std::max(peaks[i % 6], std::abs(out[i]));
+        peaks[c] = std::max(peaks[c], std::abs(out[i]));
+        if (++c == n)
+            c = 0;
     }
     if (m_levels) {
         m_levels->surround = true;
-        std::copy_n(peaks, 6, m_levels->outputSurround);
+        m_levels->surroundChannels = n;
+        std::copy_n(peaks, n, m_levels->outputSurround);
         // The stereo meter pair shows the monitor downmix.
-        m_levels->output[0] = std::min(1.0f, peaks[kSurL] + 0.7071f * (peaks[kSurC] + peaks[kSurLs]));
-        m_levels->output[1] = std::min(1.0f, peaks[kSurR] + 0.7071f * (peaks[kSurC] + peaks[kSurRs]));
+        float left = peaks[kSurC] + peaks[kSurLs];
+        float right = peaks[kSurC] + peaks[kSurRs];
+        if (n == k71Channels) {
+            left = peaks[kSurC] + peaks[k71Ls] + peaks[k71Lb];
+            right = peaks[kSurC] + peaks[k71Rs] + peaks[k71Rb];
+        }
+        m_levels->output[0] = std::min(1.0f, peaks[kSurL] + 0.7071f * left);
+        m_levels->output[1] = std::min(1.0f, peaks[kSurR] + 0.7071f * right);
     }
     collectIdle();
+}
+
+void AudioMixer::mixBus(const TimelineData& tl, int64_t startSample48k, int frames, float* out)
+{
+    if (frames <= 0)
+        return;
+    if (isSurround(tl.mixer.format)) {
+        mixSurround(tl, startSample48k, frames, out);
+    } else if (tl.mixer.format == BusFormat::Mono) {
+        if (m_surroundMix.size() < size_t(frames) * kChannels)
+            m_surroundMix.resize(size_t(frames) * kChannels);
+        mix(tl, startSample48k, frames, m_surroundMix.data());
+        for (int i = 0; i < frames; ++i)
+            out[i] = m_surroundMix[size_t(i) * 2];
+    } else {
+        mix(tl, startSample48k, frames, out);
+    }
 }
 
 void AudioMixer::mix(const TimelineData& tl, int64_t startSample48k, int frames, float* out)
 {
     if (frames <= 0)
         return;
-    if (tl.mixer.format == BusFormat::Surround51) {
-        // Monitoring / stereo export of a 5.1 project: ITU downmix of the 5.1 mix.
-        if (m_surroundMix.size() < size_t(frames) * 6)
-            m_surroundMix.resize(size_t(frames) * 6);
-        mix6(tl, startSample48k, frames, m_surroundMix.data());
-        surround::downmixToStereo(m_surroundMix.data(), out, frames);
+    if (isSurround(tl.mixer.format)) {
+        // Monitoring / stereo export of a surround project: ITU downmix of the surround mix.
+        const int n = busChannels(tl.mixer.format);
+        if (m_surroundMix.size() < size_t(frames) * size_t(n))
+            m_surroundMix.resize(size_t(frames) * size_t(n));
+        mixSurround(tl, startSample48k, frames, m_surroundMix.data());
+        surround::downmixToStereo(m_surroundMix.data(), out, frames, n);
         for (int i = 0; i < frames * kChannels; ++i)
             out[i] = softClip(out[i]);
         return;
@@ -290,6 +328,9 @@ void AudioMixer::mix(const TimelineData& tl, int64_t startSample48k, int frames,
     if (!tl.fps.isValid())
         return;
     mixTimeline(tl, tl.nested, startSample48k, frames, out);
+    const bool mono = tl.mixer.format == BusFormat::Mono;
+    if (mono)
+        foldToMono(out, frames);
     float peakL = 0.0f, peakR = 0.0f;
     for (int i = 0; i < frames; ++i) {
         out[size_t(i) * 2] = softClip(out[size_t(i) * 2]);
@@ -300,6 +341,7 @@ void AudioMixer::mix(const TimelineData& tl, int64_t startSample48k, int frames,
     if (m_levels) {
         m_levels->output[0] = peakL;
         m_levels->output[1] = peakR;
+        m_levels->monoOutput = mono;
     }
     collectIdle();
 }
@@ -321,6 +363,8 @@ void AudioMixer::readSource(
         }
         if (n > 0 && d.nestedTimeline->fps.isValid())
             d.nested->mixTimeline(*d.nestedTimeline, nested, from, n, out);
+        if (n > 0 && d.nestedTimeline->mixer.format == BusFormat::Mono)
+            foldToMono(out, n);
         d.nested->collectIdle();
         return;
     }

@@ -24,6 +24,7 @@ constexpr double kRangeRelativeGate = -20.0; ///< LU below, for the loudness ran
 constexpr double kRangeLowPercentile = 0.10;
 constexpr double kRangeHighPercentile = 0.95;
 constexpr double kKaiserBeta = 5.0; ///< true-peak interpolator window
+constexpr double kSurroundWeight = 1.41; ///< BS.1770-4: channels at 60..120 degrees (+1.5 dB)
 
 double besselI0(double x)
 {
@@ -105,18 +106,24 @@ double LoudnessMeter::loudnessOf(double meanSquareSum)
         : kSilence;
 }
 
-void LoudnessMeter::process(const float* io, int frames)
+void LoudnessMeter::process(const float* io, int frames, int channels)
 {
+    channels = std::clamp(channels, 1, kMaxChannels);
+    std::array<double, kMaxChannels> weight {1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0};
+    if (channels == 6 || channels == 8) {
+        weight[3] = 0.0; // LFE
+        weight[size_t(channels) - 2] = weight[size_t(channels) - 1] = kSurroundWeight;
+    }
     constexpr int kHist = kTaps / kPhases;
     double recent = 0.0;
     for (int i = 0; i < frames; ++i) {
-        for (int ch = 0; ch < 2; ++ch) {
-            const double x = io[size_t(i) * 2 + size_t(ch)];
+        for (int ch = 0; ch < channels; ++ch) {
+            const double x = io[size_t(i) * size_t(channels) + size_t(ch)];
             // ---- K-weighted energy ----
             const double k
                 = filter(filter(x, m_pre[size_t(ch)], kPreB0, kPreB1, kPreB2, kPreA1, kPreA2),
                     m_rlb[size_t(ch)], kRlbB0, kRlbB1, kRlbB2, kRlbA1, kRlbA2);
-            m_blockSum += k * k;
+            m_blockSum += weight[size_t(ch)] * (k * k);
             // ---- True peak: the sample itself and the 4 interpolated points before it ----
             auto& hist = m_history[size_t(ch)];
             hist[size_t(m_historyHead)] = float(x);

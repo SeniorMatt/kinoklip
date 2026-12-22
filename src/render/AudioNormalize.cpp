@@ -102,8 +102,12 @@ Measurement measureMix(const TimelineData& timeline, std::shared_ptr<const Media
     const int64_t total = last - first;
     AudioMixer mixer;
     mixer.setMediaPaths(std::move(media));
-    constexpr int ch = AudioMixer::kChannels;
-    std::vector<float> out(size_t(kBlockFrames) * ch), tap(size_t(kBlockFrames) * ch);
+    // The main mix of a mono or 7.1 bus is measured in its own channels, the rest in stereo.
+    const BusFormat format = timeline.mixer.format;
+    const bool bus = !channel && (format == BusFormat::Mono || format == BusFormat::Surround71);
+    const int ch = bus ? busChannels(format) : AudioMixer::kChannels;
+    std::vector<float> out(size_t(kBlockFrames) * size_t(ch)),
+        tap(size_t(kBlockFrames) * AudioMixer::kChannels);
     if (channel)
         mixer.setTap(*channel, tap.data());
     dsp::LoudnessMeter meter;
@@ -114,11 +118,14 @@ Measurement measureMix(const TimelineData& timeline, std::shared_ptr<const Media
             return result;
         }
         const int frames = int(std::min<int64_t>(kBlockFrames, last - at));
-        mixer.mix(timeline, at, frames, out.data());
+        if (bus)
+            mixer.mixBus(timeline, at, frames, out.data());
+        else
+            mixer.mix(timeline, at, frames, out.data());
         const float* heard = channel ? tap.data() : out.data();
         for (int i = 0; i < frames * ch; ++i)
             peak = std::max(peak, std::abs(heard[size_t(i)]));
-        meter.process(heard, frames);
+        meter.process(heard, frames, ch);
         if (progress && total > 0)
             progress(double(at + frames - first) / double(total));
     }
@@ -142,7 +149,7 @@ constexpr double kMaxExtraGainDb = 40.0;
 
 NormalizePlan planNormalize(const TimelineData& timeline, std::shared_ptr<const MediaPathMap> media,
     int64_t firstFrame, int64_t endFrame, double targetLufs, double ceilingDb,
-    const std::atomic<bool>* cancel, const std::function<void(double)>& progress)
+    const std::atomic<bool>* cancel, const std::function<void(double)>& progress, int channels)
 {
     NormalizePlan plan;
     if (!timeline.fps.isValid() || endFrame <= firstFrame) {
@@ -152,14 +159,14 @@ NormalizePlan planNormalize(const TimelineData& timeline, std::shared_ptr<const 
     const int64_t first = framesToSamples48k(firstFrame, timeline.fps);
     const int64_t last = framesToSamples48k(endFrame, timeline.fps);
     const int64_t total = last - first;
-    constexpr int ch = AudioMixer::kChannels;
+    const int ch = channels == 1 || channels == 8 ? channels : AudioMixer::kChannels;
     AudioMixer mixer;
     mixer.setMediaPaths(std::move(media));
     std::vector<float> cache;
     const bool cached = total <= kCacheFrames;
     if (cached)
-        cache.resize(size_t(total) * ch);
-    std::vector<float> block(size_t(kBlockFrames) * ch);
+        cache.resize(size_t(total) * size_t(ch));
+    std::vector<float> block(size_t(kBlockFrames) * size_t(ch));
     bool cancelled = false;
     // Calls fn(samples, frames) for every block of the mix: mixed the first time, then read
     // back from the cache (or mixed again for a long range).
@@ -173,10 +180,13 @@ NormalizePlan planNormalize(const TimelineData& timeline, std::shared_ptr<const 
             const int frames = int(std::min<int64_t>(kBlockFrames, total - at));
             const float* data = nullptr;
             if (cached && mixed) {
-                data = cache.data() + size_t(at) * ch;
+                data = cache.data() + size_t(at) * size_t(ch);
             } else {
-                float* dest = cached ? cache.data() + size_t(at) * ch : block.data();
-                mixer.mix(timeline, first + at, frames, dest);
+                float* dest = cached ? cache.data() + size_t(at) * size_t(ch) : block.data();
+                if (ch == AudioMixer::kChannels)
+                    mixer.mix(timeline, first + at, frames, dest);
+                else
+                    mixer.mixBus(timeline, first + at, frames, dest);
                 data = dest;
             }
             fn(data, frames);
@@ -188,7 +198,7 @@ NormalizePlan planNormalize(const TimelineData& timeline, std::shared_ptr<const 
     };
     // Pass 0: the loudness of the mix as it is.
     dsp::LoudnessMeter meter;
-    forEachBlock(0.0, 0.3, [&](const float* data, int frames) { meter.process(data, frames); });
+    forEachBlock(0.0, 0.3, [&](const float* data, int frames) { meter.process(data, frames, ch); });
     if (cancelled) {
         plan.error = QStringLiteral("cancelled");
         return plan;
@@ -220,19 +230,19 @@ NormalizePlan planNormalize(const TimelineData& timeline, std::shared_ptr<const 
         const double from = 0.3 + 0.7 * double(pass - 1) / kMaxPasses;
         const double to = 0.3 + 0.7 * double(pass) / kMaxPasses;
         const float gain = float(AudioMixer::dbToGain(gainDb));
-        dsp::TruePeakLimiter limiter(plan.limiterCeilingDb);
+        dsp::TruePeakLimiter limiter(plan.limiterCeilingDb, 2.0, 120.0, 48000.0, ch);
         dsp::LoudnessMeter m;
-        std::vector<float> tmp(size_t(kBlockFrames) * ch);
+        std::vector<float> tmp(size_t(kBlockFrames) * size_t(ch));
         forEachBlock(from, to, [&](const float* data, int frames) {
             for (int i = 0; i < frames * ch; ++i)
                 tmp[size_t(i)] = data[size_t(i)] * gain;
             limiter.process(tmp.data(), tmp.data(), frames);
-            m.process(tmp.data(), frames);
+            m.process(tmp.data(), frames, ch);
         });
         // The limiter delays by latency() frames: the last ones come out of silence.
-        std::vector<float> silence(size_t(limiter.latency()) * ch, 0.0f);
+        std::vector<float> silence(size_t(limiter.latency()) * size_t(ch), 0.0f);
         limiter.process(silence.data(), silence.data(), limiter.latency());
-        m.process(silence.data(), limiter.latency());
+        m.process(silence.data(), limiter.latency(), ch);
         return Eval {m.integrated(), m.truePeakMax(), limiter.maxReductionDb()};
     };
     double gain = g0;

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // 5.1 surround, phase 1 (issue #100): room panner gains, stereo downmix, project save / load of
-// the bus format and the track panners, and the 6-channel mix of AudioMixer::mix6().
+// the bus format and the track panners, and the 6-channel mix of AudioMixer::mixBus().
 #include "core/MixerJson.h"
 #include "core/MixerOps.h"
 #include "core/Surround.h"
@@ -91,7 +91,7 @@ class TestSurround : public QObject
         mixer.setMediaPaths(m_paths);
         std::vector<float> out(size_t(frames) * 6);
         for (int at = 0; at < frames; at += 512)
-            mixer.mix6(tl, at, std::min(512, frames - at), out.data() + size_t(at) * 6);
+            mixer.mixBus(tl, at, std::min(512, frames - at), out.data() + size_t(at) * 6);
         return out;
     }
 
@@ -328,7 +328,7 @@ private slots:
         mixer.setMediaPaths(m_paths);
         std::vector<float> parts(48000 * 6);
         for (int at = 0; at < 48000; at += 960)
-            mixer.mix6(tl, at, 960, parts.data() + size_t(at) * 6);
+            mixer.mixBus(tl, at, 960, parts.data() + size_t(at) * 6);
         for (size_t i = 0; i < parts.size(); ++i)
             QVERIFY2(std::abs(parts[i] - whole[i]) < 2e-3, qPrintable(QString::number(i)));
     }
@@ -347,7 +347,7 @@ private slots:
         mixer.mix(tl, 0, 48000, st.data());
         AudioMixer mixer2;
         mixer2.setMediaPaths(m_paths);
-        mixer2.mix6(tl, 0, 48000, six.data());
+        mixer2.mixBus(tl, 0, 48000, six.data());
         // Centre at -3 dB in both sides, same peak as the downmix of the 5.1 mix.
         QVERIFY(std::abs(peakOfChannel(st, 2, 0, 24000, 48000)
                     - 0.70710678 * peakOfChannel(six, 6, kSurC, 24000, 48000))

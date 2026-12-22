@@ -455,8 +455,11 @@ ExportResult ExportJob::runStreams(const ProgressCallback& progress)
     double limitCeilingDb = -1.0;
     if (s.hasAudio() && s.audio.normalize) {
         const double ceiling = s.audio.normalizeTarget.truePeakDb();
+        // Mono and 7.1 files are measured as they are written; 5.1 on its stereo downmix.
+        const int fileChannels = s.audio.effectiveChannels(tl.mixer.format);
         const audionorm::NormalizePlan plan = audionorm::planNormalize(tl, m_media, first, end,
-            s.audio.normalizeTarget.lufs(), std::max(ceiling, kLimiterMinCeilingDb), &m_cancel);
+            s.audio.normalizeTarget.lufs(), std::max(ceiling, kLimiterMinCeilingDb), &m_cancel, {},
+            fileChannels == 6 ? 2 : fileChannels);
         if (isCancelled()) {
             result.cancelled = true;
             result.error = tr("Cancelled.");
@@ -650,8 +653,8 @@ ExportResult ExportJob::runStreams(const ProgressCallback& progress)
         writer.setStreamMetadata(
             videoStream, "timecode", edl::timecode(first + tl.startTimecode, tl.fps));
 
-    // A 5.1 master bus is rendered as six channels (L R C LFE Ls Rs) when the codec can carry
-    // them; otherwise (MP3, ...) AudioMixer::mix() gives the ITU stereo downmix.
+    // A 5.1 / 7.1 master bus is rendered as six / eight channels when the codec can carry them;
+    // otherwise (MP3, ...) AudioMixer::mix() gives the ITU stereo downmix. Mono is one channel.
     const int exportChannels = s.audio.effectiveChannels(tl.mixer.format);
     // The plan was made on the stereo downmix; a single speaker of a 5.1 file can be louder than
     // that. The limiter does nothing below the ceiling, so it always runs on a normalised 5.1 file.
@@ -775,10 +778,10 @@ ExportResult ExportJob::runStreams(const ProgressCallback& progress)
         const int64_t target = framesToSamples48k(first + frameEnd, tl.fps) - audioBase;
         while (audioDone < target) {
             const int n = int(std::min<int64_t>(kMixBlock, target - audioDone));
-            if (exportChannels == 6)
-                mixer.mix6(tl, audioBase + audioDone, n, mixBuffer.data());
-            else
+            if (exportChannels == 2)
                 mixer.mix(tl, audioBase + audioDone, n, mixBuffer.data());
+            else
+                mixer.mixBus(tl, audioBase + audioDone, n, mixBuffer.data());
             if (normalizeGain != 1.0) {
                 for (int i = 0; i < n * exportChannels; ++i)
                     mixBuffer[size_t(i)] *= float(normalizeGain);

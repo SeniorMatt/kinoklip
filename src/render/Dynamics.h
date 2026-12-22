@@ -62,10 +62,10 @@ public:
     /// Processes @p frames interleaved stereo frames in place. @p key (may be null): the
     /// interleaved stereo key signal of the same length that the detectors listen to instead
     /// of the signal itself.
-    /// @p channels interleaved channels (2, or 6 for a 5.1 bus) share one gain, set by the loudest,
+    /// @p channels interleaved channels (2, 6 for a 5.1 bus, 8 for 7.1) share one gain, set by the loudest,
     /// so the sound image does not move. An external @p key is stereo in both cases.
     void process(float* interleaved, int frames, const float* key = nullptr, int channels = kChannels);
-    static constexpr int kMaxChannels = 6;
+    static constexpr int kMaxChannels = 8;
     /// True if the processor currently changes the signal.
     [[nodiscard]] bool active() const;
     /// Current total gain reduction in dB (compressor + limiter, >= 0; for the meters).

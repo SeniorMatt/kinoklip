@@ -26,9 +26,9 @@ public:
     AudioEncoder& operator=(const AudioEncoder&) = delete;
 
     /// Opens the encoder for @p settings. @p globalHeader: the muxer wants extradata.
-    /// @p channels: 2 (stereo, the mixer's normal output) or 6 (5.1: input and output are
-    /// L R C LFE Ls Rs, FFmpeg layout "5.1"; the codec must carry six channels, see
-    /// AudioCodecInfo::maxChannels).
+    /// @p channels: 2 (stereo, the mixer's normal output), 1 (mono), 6 (5.1: L R C LFE Ls Rs,
+    /// FFmpeg layout "5.1") or 8 (7.1: L R C LFE Lb Rb Ls Rs, FFmpeg layout "7.1"); input and
+    /// output have the same. The codec must carry that many, see AudioCodecInfo::maxChannels.
     [[nodiscard]] bool open(const AudioExportSettings& settings, bool globalHeader, QString* error,
         int channels = 2);
     /// The opened codec context, or nullptr.

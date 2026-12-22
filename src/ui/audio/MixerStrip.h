@@ -175,6 +175,8 @@ private:
     QPointer<EqWindow> m_eqWindow;
     QPointer<DynamicsWindow> m_dynamicsWindow;
     QPointer<SendsWindow> m_sendsWindow;
+    QString m_panTip; ///< the pan knob's own tool tip (stereo)
+    QString m_surroundTip; ///< the 5.1 Pan button's
     QPointer<SurroundPanWindow> m_surroundPanWindow;
 };
 

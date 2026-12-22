@@ -57,7 +57,7 @@ struct AudioCodecInfo
     QString encoder; ///< libavcodec encoder name
     bool lossless = false; ///< no bitrate control
     QList<int> sampleRates; ///< allowed rates in Hz, first = default
-    int maxChannels = 2; ///< 6 = can carry a 5.1 master bus
+    int maxChannels = 2; ///< 6 = can carry a 5.1 master bus, 8 = 7.1 as well
 };
 
 /// All containers in UI order.

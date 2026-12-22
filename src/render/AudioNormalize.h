@@ -70,7 +70,8 @@ struct Measurement
 /// Measures the mix of @p timeline over the timeline frames [@p firstFrame, @p endFrame) with
 /// the real mixer (AudioMixer, the same code as playback and render): the signal of mixer
 /// channel @p channel (a track after its fader, or a bus after its fader) or, with no channel,
-/// the main mix (the output bus, as heard and rendered). Blocks of 100 ms feed dsp::LoudnessMeter
+/// the main mix (the output bus, as heard and rendered; a mono or 7.1 main bus is measured in its
+/// own channels). Blocks of 100 ms feed dsp::LoudnessMeter
 /// and a plain sample peak; @p cancel and @p progress work as in measure(). The result is
 /// invalid (error "no audio") for an empty range. Runs on any thread: it only reads
 /// @p timeline and uses its own mixer.
@@ -107,11 +108,13 @@ constexpr double kHeavyLimitingDb = 6.0;
 /// until it lands within 0.1 LU of @p targetLufs, or the target cannot be reached under the
 /// ceiling (the limiter's loudness saturates), in which case `reached` is false and
 /// `resultLufs` tells how far it got. Runs on any thread; @p cancel and @p progress as in
-/// measureMix().
+/// measureMix(). @p channels: what is planned, 2 = the stereo mix (AudioMixer::mix), 1 or 8 = the
+/// mono or 7.1 main bus (AudioMixer::mixBus) of a timeline of that format.
 [[nodiscard]] NormalizePlan planNormalize(const TimelineData& timeline,
     std::shared_ptr<const MediaPathMap> media, int64_t firstFrame, int64_t endFrame,
     double targetLufs, double ceilingDb, const std::atomic<bool>* cancel = nullptr,
-    const std::function<void(double)>& progress = {});
+    const std::function<void(double)>& progress = {},
+    int channels = 2);
 
 /// The timeline range a mix is normalized over: the In / Out marks (an unset mark keeps the
 /// edge of the timeline), as the render's In / Out range; [first, end) in timeline frames.

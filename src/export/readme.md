@@ -285,9 +285,9 @@ encoder needs hardware frames (as VAAPI does).
 * TODO(export): GIF keeps every frame in memory until the palette is known (palettegen emits
   at EOF): ~1 MB per 480x270 frame; keep GIFs short.
 * TODO(export): no two-pass encoding, no HDR (PQ/HLG) tagging, no 10-bit H.265/AV1 delivery
-  (ProRes/DNxHR HQX are 10-bit), audio is stereo, or six channels (L R C LFE Ls Rs) when the timeline's main bus is 5.1
-  (`AudioExportSettings::effectiveChannels`; AAC, AC-3, Opus, FLAC and PCM carry it, MP3 does not).
-  The True Peak limiter is stereo only, so a 5.1 file is not limited.
+  (ProRes/DNxHR HQX are 10-bit). Audio is stereo, one channel for a mono main bus, or six /
+  eight channels for a 5.1 / 7.1 one (`AudioExportSettings::effectiveChannels`; AAC, Opus, FLAC
+  and PCM carry 7.1, AC-3 stops at 5.1, MP3 at stereo).
 * QSV is detected and used when it works, but untested on the dev box (no Intel media driver
   access for this user); on Intel laptops VAAPI is the preferred path anyway.
 * Custom output sizes with a different aspect ratio stretch the picture (the compositor

@@ -380,23 +380,48 @@ void editTimelineSettings(QWidget* parent, Project& project, quint64 uid)
     start->setInputMask(QStringLiteral("99:99:99:99"));
     startForm->addRow(
         QCoreApplication::translate("kk::timelinedialogs", "Starting timecode"), start);
-    // Audio main bus format: stereo, or 5.1 surround (the mixer then pans in a room and
-    // exports six channels).
+    // Audio main bus format: stereo, mono, or 5.1 / 7.1 surround (the mixer then pans in a room
+    // and exports that many channels).
     auto* busFormat = new QComboBox;
     busFormat->setObjectName(QStringLiteral("TimelineBusFormat"));
     busFormat->addItem(
         QCoreApplication::translate("kk::timelinedialogs", "Stereo"), int(BusFormat::Stereo));
     busFormat->addItem(QCoreApplication::translate("kk::timelinedialogs", "5.1 Surround"),
         int(BusFormat::Surround51));
-    busFormat->setCurrentIndex(data->mixer.format == BusFormat::Surround51 ? 1 : 0);
+    busFormat->addItem(QCoreApplication::translate("kk::timelinedialogs", "7.1 Surround"),
+        int(BusFormat::Surround71));
+    busFormat->addItem(
+        QCoreApplication::translate("kk::timelinedialogs", "Mono"), int(BusFormat::Mono));
+    busFormat->setCurrentIndex(std::max(0, busFormat->findData(int(data->mixer.format))));
     startForm->addRow(
         QCoreApplication::translate("kk::timelinedialogs", "Audio main bus format"), busFormat);
-    auto* busNote = new QLabel(QCoreApplication::translate("kk::timelinedialogs",
-        "In 5.1 the tracks are panned in a room and the file has six channels (L R C LFE Ls "
-        "Rs)."));
+    auto* busNote = new QLabel;
     busNote->setObjectName(QStringLiteral("TimelineBusFormatNote"));
     busNote->setWordWrap(true);
     startForm->addRow(QString(), busNote);
+    auto describe = [busFormat, busNote] {
+        switch (BusFormat(busFormat->currentData().toInt())) {
+        case BusFormat::Surround51:
+            busNote->setText(QCoreApplication::translate("kk::timelinedialogs",
+                "In 5.1 the tracks are panned in a room and the file has six channels (L R C LFE "
+                "Ls Rs)."));
+            break;
+        case BusFormat::Surround71:
+            busNote->setText(QCoreApplication::translate("kk::timelinedialogs",
+                "In 7.1 the tracks are panned in a room and the file has eight channels (L R C "
+                "LFE Lb Rb Ls Rs)."));
+            break;
+        case BusFormat::Mono:
+            busNote->setText(QCoreApplication::translate("kk::timelinedialogs",
+                "In mono the left and right side are averaged and the file has one channel."));
+            break;
+        case BusFormat::Stereo:
+            busNote->clear();
+            break;
+        }
+    };
+    QObject::connect(busFormat, &QComboBox::currentIndexChanged, busNote, describe);
+    describe();
     layout->addLayout(startForm);
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
     layout->addWidget(buttons);

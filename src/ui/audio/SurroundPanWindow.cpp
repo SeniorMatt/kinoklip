@@ -19,6 +19,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <vector>
 
 namespace kk {
 
@@ -43,6 +44,14 @@ void SurroundRoom::setPan(const SurroundPan& pan)
     if (pan == m_pan)
         return;
     m_pan = pan;
+    update();
+}
+
+void SurroundRoom::setChannels(int channels)
+{
+    if (channels == m_channels)
+        return;
+    m_channels = channels;
     update();
 }
 
@@ -85,8 +94,12 @@ void SurroundRoom::paintEvent(QPaintEvent*)
         double x;
         double y;
     };
-    const Speaker speakers[] = {{"L", -1, 1}, {"C", 0, 1}, {"R", 1, 1}, {"Ls", -1, -1},
-        {"Rs", 1, -1}};
+    const bool seven = m_channels == 8;
+    const double side = seven ? 0.0 : -1.0; // Ls / Rs: the sides in 7.1, the back in 5.1
+    std::vector<Speaker> speakers {{"L", -1, 1}, {"C", 0, 1}, {"R", 1, 1}, {"Ls", -1, side},
+        {"Rs", 1, side}};
+    if (seven)
+        speakers.insert(speakers.end(), {{"Lb", -1, -1}, {"Rb", 1, -1}});
     p.setPen(text);
     for (const Speaker& s : speakers) {
         const QPointF at(r.center().x() + s.x * r.width() / 2.0, r.center().y() - s.y * r.height() / 2.0);
@@ -145,7 +158,6 @@ SurroundPanWindow::SurroundPanWindow(
 {
     setObjectName(QStringLiteral("SurroundPanWindow"));
     setAttribute(Qt::WA_DeleteOnClose);
-    setWindowTitle(tr("5.1 Pan"));
     auto* layout = new QVBoxLayout(this);
     layout->setContentsMargins(
         metrics::kSpaceM, metrics::kSpaceM, metrics::kSpaceM, metrics::kSpaceM);
@@ -266,7 +278,14 @@ void SurroundPanWindow::refresh()
         return;
     }
     const SurroundPan& p = track->mix.surround;
-    setWindowTitle(tr("5.1 Pan - %1").arg(track->name));
+    const bool seven = m_controller->data().mixer.format == BusFormat::Surround71;
+    setWindowTitle((seven ? tr("7.1 Pan - %1") : tr("5.1 Pan - %1")).arg(track->name));
+    m_room->setChannels(seven ? 8 : 6);
+    const QString yTip = seven
+        ? tr("-100 is the rear wall, 0 the side speakers, +100 the front wall")
+        : tr("-100 is the rear wall, +100 the front wall");
+    m_ySpin->setToolTip(yTip);
+    m_ySlider->setToolTip(yTip);
     m_room->setPan(p);
     const QSignalBlocker b1(m_xSpin), b2(m_ySpin), b3(m_lfeSpin);
     const QSignalBlocker b4(m_xSlider), b5(m_ySlider), b6(m_lfeSlider);

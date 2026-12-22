@@ -28068,6 +28068,22 @@ Importar archivos con %1 o soltarlos aquí.</translation>
         <source>Automation mode of this track: Off ignores the curves, Read plays them, Touch records while a control is held, Latch keeps the last value after the release, Write records all the time, Trim adds your change to the existing curve</source>
         <translation>Modo de automatización de esta pista: Desactivado ignora las curvas, Lectura las reproduce, Toque graba mientras se mantiene un control, Latch conserva el último valor tras soltarlo, Escritura graba todo el tiempo, Trim suma tu cambio a la curva existente</translation>
     </message>
+    <message>
+        <source>A mono timeline has no pan</source>
+        <translation>Una línea de tiempo mono no tiene panorama</translation>
+    </message>
+    <message>
+        <source>A bus has no pan in 7.1: place the tracks with 7.1 Pan</source>
+        <translation>Un bus no tiene panorama en 7.1: coloca las pistas con Panorama 7.1</translation>
+    </message>
+    <message>
+        <source>7.1 Pan</source>
+        <translation>Panorama 7.1</translation>
+    </message>
+    <message>
+        <source>7.1 Pan: place this track in the surround room, with its LFE send</source>
+        <translation>Panorama 7.1: coloca esta pista en la sala envolvente, con su envío LFE</translation>
+    </message>
 </context>
 <context>
     <name>kk::ModelDownloadDialog</name>
@@ -36118,6 +36134,30 @@ Las líneas de tiempo que usan los ajustes del proyecto se convierten: los clips
         <source>Tiles</source>
         <translation>Mosaicos</translation>
     </message>
+    <message>
+        <source>7.1 Surround</source>
+        <translation>Envolvente 7.1</translation>
+    </message>
+    <message>
+        <source>Mono</source>
+        <translation>Mono</translation>
+    </message>
+    <message>
+        <source>A mono timeline is rendered as one channel, or with the same signal on both channels of a stereo file</source>
+        <translation>Una línea de tiempo mono se renderiza como un canal, o con la misma señal en los dos canales de un archivo estéreo</translation>
+    </message>
+    <message>
+        <source>A 7.1 timeline is rendered as eight channels (L R C LFE Lb Rb Ls Rs) with a codec that can carry them, or as a stereo downmix</source>
+        <translation>Una línea de tiempo 7.1 se renderiza como ocho canales (L R C LFE Lb Rb Ls Rs) con un códec que los admita, o como mezcla estéreo</translation>
+    </message>
+    <message>
+        <source>Dolby Digital (AC-3) is not offered in 7.1: it carries at most 5.1</source>
+        <translation>Dolby Digital (AC-3) no se ofrece en 7.1: admite como máximo 5.1</translation>
+    </message>
+    <message>
+        <source>This format cannot carry 7.1: the file is the stereo downmix</source>
+        <translation>Este formato no admite 7.1: el archivo es la mezcla estéreo</translation>
+    </message>
 </context>
 <context>
     <name>kk::RgbMixerPanel</name>
@@ -43859,6 +43899,18 @@ Los clips, marcadores y efectos se mantienen en el mismo momento y los fotograma
         <source>Starting Timecode</source>
         <translation>Código de tiempo inicial</translation>
     </message>
+    <message>
+        <source>7.1 Surround</source>
+        <translation>Envolvente 7.1</translation>
+    </message>
+    <message>
+        <source>In 7.1 the tracks are panned in a room and the file has eight channels (L R C LFE Lb Rb Ls Rs).</source>
+        <translation>En 7.1 las pistas se colocan en una sala y el archivo tiene ocho canales (L R C LFE Lb Rb Ls Rs).</translation>
+    </message>
+    <message>
+        <source>In mono the left and right side are averaged and the file has one channel.</source>
+        <translation>En mono se promedian los lados izquierdo y derecho y el archivo tiene un canal.</translation>
+    </message>
 </context>
 <context>
     <name>kk::titlelayers</name>
@@ -44285,6 +44337,14 @@ Los clips, marcadores y efectos se mantienen en el mismo momento y los fotograma
     <message>
         <source>5.1 Pan</source>
         <translation>Panorama 5.1</translation>
+    </message>
+    <message>
+        <source>7.1 Pan - %1</source>
+        <translation>Panorama 7.1 - %1</translation>
+    </message>
+    <message>
+        <source>-100 is the rear wall, 0 the side speakers, +100 the front wall</source>
+        <translation>-100 es la pared trasera, 0 los altavoces laterales y +100 la pared delantera</translation>
     </message>
 </context>
 <context>

@@ -4766,6 +4766,17 @@ Fusion's Camera Tracker, from its public documentation; the solver is our own (d
 | 354.4 | LaMa (93 MB, Apache-2.0, the OpenCV model zoo's ONNX file at a fixed revision) is downloaded only after consent and checked by size and SHA-256. | Done |
 | 354.5 | The fill is made at up to 1280 px from the clip's source frames and kept as pictures in the cache folder (`ObjectRemoval/<id>/<ms>.png`); playback and export show them. | Done (test_effects5 objectRemovalShowsTheMadeAiFill) |
 
+## 355. Mono and 7.1 (#100)
+
+| # | Behaviour | Status |
+|---|---|---|
+| 355.1 | "Audio main bus format" offers Stereo, 5.1 Surround, 7.1 Surround and Mono. Stereo and 5.1 sound exactly as before, and projects made before open unchanged. | Done (test_surroundbits) |
+| 355.2 | In 7.1 the room panner has L C R on the front wall, Ls Rs at the sides and Lb Rb on the rear wall, with equal power everywhere; the master meter shows eight bars L R C LFE Lb Rb Ls Rs; buses work on all eight channels. | Done (test_surround71) |
+| 355.3 | Mono is (L + R) / 2 of the mix with track, bus and send pans neutral, so a mono track keeps its level. Clip pan still applies before the average. | Done (test_surround71) |
+| 355.4 | Playback monitors in stereo: the ITU downmix of 5.1 / 7.1 (every speaker is heard, the LFE is not), mono on both sides. | Done (test_surround71) |
+| 355.5 | Deliver offers the timeline's format or stereo. 7.1 files can be AAC, Opus, FLAC or PCM, with the channels in each format's own order; AC-3 (FFmpeg's Dolby encoders stop at 5.1) and MP3 are not offered for 7.1, and the tool tip says why. A mono timeline gives a one-channel file. | Done (test_surroundexport) |
+| 355.6 | The loudness meter and Normalize audio measure 7.1 on its eight channels (BS.1770 weights: sides 1.41, rear and front 1, LFE left out) and mono on its one channel. 5.1 is still measured on the stereo downmix (288.6). | Done (test_surround71) |
+
 ## 356. Overlap Clips on one transition (#45)
 
 | # | Behaviour | Status |

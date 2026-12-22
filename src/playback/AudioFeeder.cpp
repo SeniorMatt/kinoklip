@@ -259,6 +259,8 @@ void AudioFeeder::run()
     dsp::SpectrumAnalyzer spectrum;
     dsp::CorrelationMeter correlation;
     std::vector<float> tapBuffer(size_t(kChunkFrames) * ch);
+    // The eight channels of a 7.1 chunk, so its loudness is measured with the 7.1 weights.
+    std::vector<float> busChunk(size_t(kChunkFrames) * kMaxBusChannels);
     bool analysing = false;
     std::unique_lock lock(m_mutex);
     while (!m_quit) {
@@ -386,6 +388,10 @@ void AudioFeeder::run()
                 if (tapped)
                     mixer.setTap(tapTarget, tapBuffer.data() + size_t(done) * ch);
                 mixer.mix(*timeline, position, count, chunk.data() + size_t(done) * ch);
+                if (timeline->mixer.format == BusFormat::Surround71 && count > 0) {
+                    std::copy_n(mixer.surroundMix(), size_t(count) * k71Channels,
+                        busChunk.data() + size_t(done) * k71Channels);
+                }
                 chunkLevels->merge(*levels);
                 done += count;
                 position += count;
@@ -420,8 +426,19 @@ void AudioFeeder::run()
         // Meters: loudness of the output, then publish the time-stamped frame.
         if (m_resetLoudness.exchange(false))
             loudness->reset();
-        if (!m_loudnessPaused.load(std::memory_order_relaxed))
-            loudness->process(chunk.data(), kChunkFrames);
+        if (!m_loudnessPaused.load(std::memory_order_relaxed)) {
+            // 7.1 at normal speed: the bus itself; a mono timeline: one channel, as its file.
+            const BusFormat format = timeline->mixer.format;
+            if (format == BusFormat::Surround71 && rate == 1.0) {
+                loudness->process(busChunk.data(), kChunkFrames, k71Channels);
+            } else if (format == BusFormat::Mono) {
+                for (int k = 0; k < kChunkFrames; ++k)
+                    busChunk[size_t(k)] = chunk[size_t(k) * ch];
+                loudness->process(busChunk.data(), kChunkFrames, 1);
+            } else {
+                loudness->process(chunk.data(), kChunkFrames);
+            }
+        }
         frame->sample = chunkStart;
         frame->levels = *chunkLevels;
         frame->momentaryLufs = loudness->momentary();

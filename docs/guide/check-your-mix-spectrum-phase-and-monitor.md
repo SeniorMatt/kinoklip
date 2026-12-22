@@ -39,11 +39,13 @@ export do not change.
 
 Dim, Mono and the amount are remembered for you, not saved in the project.
 
-## Mix in 5.1 surround
+## Mix in 5.1 or 7.1 surround, or in mono
 
-1. Open Timeline > Timeline Settings and set **Audio main bus format** to **5.1 Surround**.
-2. On an audio track strip, click **5.1 Pan** and drag the dot around the room. The front wall has L, C and R, the rear wall has Ls and Rs. Type the numbers instead if you prefer, and use **LFE send** for the subwoofer.
-3. The master meter now has six bars: L R C LFE Ls Rs.
-4. On the Deliver page, choose **5.1 Surround** in Channels and a codec that can carry it (AAC, AC-3, Opus, FLAC or PCM). Choose **Stereo (downmix)** for a normal stereo file.
+1. Open Timeline > Timeline Settings and set **Audio main bus format** to **5.1 Surround** or **7.1 Surround**.
+2. On an audio track strip, click **5.1 Pan** (**7.1 Pan**) and drag the dot around the room. The front wall has L, C and R and the rear wall Ls and Rs; in 7.1, Ls and Rs are at the sides and Lb and Rb on the rear wall. Type the numbers instead if you prefer, and use **LFE send** for the subwoofer.
+3. The master meter now has six bars (L R C LFE Ls Rs) or eight (L R C LFE Lb Rb Ls Rs). Playback is always a stereo downmix, so headphones hear every speaker.
+4. On the Deliver page, choose the surround format in Output channels and a codec that can carry it: AAC, Opus, FLAC or PCM, and for 5.1 also AC-3 (Dolby Digital stops at 5.1). Choose **Stereo (downmix)** for a normal stereo file.
 
-The buses work as in stereo: EQ, dynamics, faders and sends move all six channels together. A bus has no pan of its own; place the tracks instead.
+The buses work as in stereo: EQ, dynamics, faders and sends move all channels together. A bus has no pan of its own; place the tracks instead. Loudness in 7.1 is measured on the eight channels (ITU-R BS.1770 weights), in 5.1 on the stereo downmix.
+
+With **Mono**, the two sides are averaged, the pans of tracks, buses and sends are switched off, and the file has one channel (or the same signal on both, if you choose **Stereo** on the Deliver page).

@@ -26,10 +26,10 @@ class TruePeakLimiter
 {
 public:
     static constexpr int kChannels = 2;
-    static constexpr int kMaxChannels = 6;
+    static constexpr int kMaxChannels = 8;
 
     /// @p ceilingDb true peak ceiling (dBTP), @p attackMs look-ahead and attack time,
-    /// @p releaseMs release time constant. All @p channels (2, or 6 for 5.1) share one gain.
+    /// @p releaseMs release time constant. All @p channels (1, 2, 6 for 5.1, 8 for 7.1) share one gain.
     explicit TruePeakLimiter(double ceilingDb, double attackMs = 2.0, double releaseMs = 120.0,
         double sampleRate = 48000.0, int channels = kChannels);
 

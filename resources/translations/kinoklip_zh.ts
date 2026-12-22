@@ -28046,6 +28046,22 @@ Import files with %1 or drop them here.</source>
         <source>Make Normal Bus</source>
         <translation>设为普通总线</translation>
     </message>
+    <message>
+        <source>A mono timeline has no pan</source>
+        <translation>单声道时间线没有声像控制</translation>
+    </message>
+    <message>
+        <source>A bus has no pan in 7.1: place the tracks with 7.1 Pan</source>
+        <translation>7.1 中总线没有声像控制：请用 7.1 声像放置轨道</translation>
+    </message>
+    <message>
+        <source>7.1 Pan</source>
+        <translation>7.1 声像</translation>
+    </message>
+    <message>
+        <source>7.1 Pan: place this track in the surround room, with its LFE send</source>
+        <translation>7.1 声像：在环绕声房间中放置此轨道，并设置 LFE 发送</translation>
+    </message>
 </context>
 <context>
     <name>kk::ModelDownloadDialog</name>
@@ -36093,6 +36109,30 @@ The timelines that use the project settings are converted: clips, markers and ef
         <source>Tiles</source>
         <translation>平铺</translation>
     </message>
+    <message>
+        <source>7.1 Surround</source>
+        <translation>7.1 环绕声</translation>
+    </message>
+    <message>
+        <source>Mono</source>
+        <translation>单声道</translation>
+    </message>
+    <message>
+        <source>A mono timeline is rendered as one channel, or with the same signal on both channels of a stereo file</source>
+        <translation>单声道时间线会渲染为一个声道，或在立体声文件的两个声道中写入相同信号</translation>
+    </message>
+    <message>
+        <source>A 7.1 timeline is rendered as eight channels (L R C LFE Lb Rb Ls Rs) with a codec that can carry them, or as a stereo downmix</source>
+        <translation>7.1 时间线使用支持的编码器渲染为八个声道 (L R C LFE Lb Rb Ls Rs)，或缩混为立体声</translation>
+    </message>
+    <message>
+        <source>Dolby Digital (AC-3) is not offered in 7.1: it carries at most 5.1</source>
+        <translation>7.1 不提供 Dolby Digital (AC-3)：它最多支持 5.1</translation>
+    </message>
+    <message>
+        <source>This format cannot carry 7.1: the file is the stereo downmix</source>
+        <translation>此格式无法携带 7.1：文件为立体声缩混</translation>
+    </message>
 </context>
 <context>
     <name>kk::RgbMixerPanel</name>
@@ -43832,6 +43872,18 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
         <source>Starting Timecode</source>
         <translation>起始时间码</translation>
     </message>
+    <message>
+        <source>7.1 Surround</source>
+        <translation>7.1 环绕声</translation>
+    </message>
+    <message>
+        <source>In 7.1 the tracks are panned in a room and the file has eight channels (L R C LFE Lb Rb Ls Rs).</source>
+        <translation>在 7.1 中，各轨道在房间内定位，文件有八个声道 (L R C LFE Lb Rb Ls Rs)。</translation>
+    </message>
+    <message>
+        <source>In mono the left and right side are averaged and the file has one channel.</source>
+        <translation>单声道时左右两侧取平均值，文件只有一个声道。</translation>
+    </message>
 </context>
 <context>
     <name>kk::titlelayers</name>
@@ -44258,6 +44310,14 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>5.1 Pan</source>
         <translation>5.1 声像</translation>
+    </message>
+    <message>
+        <source>7.1 Pan - %1</source>
+        <translation>7.1 声像 - %1</translation>
+    </message>
+    <message>
+        <source>-100 is the rear wall, 0 the side speakers, +100 the front wall</source>
+        <translation>-100 为后墙，0 为侧面扬声器，+100 为前墙</translation>
     </message>
 </context>
 <context>

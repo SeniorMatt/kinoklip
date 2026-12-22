@@ -51,12 +51,14 @@ public:
     [[nodiscard]] MeterReading track(quint64 trackId) const { return m_tracks.value(trackId); }
     [[nodiscard]] MeterReading bus(int busId) const { return m_buses.value(busId); }
     [[nodiscard]] MeterReading output() const { return m_output; }
-    /// True while the last frame came from a 5.1 master bus: the output then has six bars,
-    /// surroundOutput(0..5) = L R C LFE Ls Rs (each a one-bar reading).
-    [[nodiscard]] bool isSurround() const { return m_surroundActive; }
+    /// True while the last frame came from a 5.1 or 7.1 master bus: the output then has
+    /// surroundChannels() bars, surroundOutput(0..) = L R C LFE Ls Rs or L R C LFE Lb Rb Ls Rs
+    /// (each a one-bar reading).
+    [[nodiscard]] bool isSurround() const { return m_surroundChannels > 0; }
+    [[nodiscard]] int surroundChannels() const { return m_surroundChannels; }
     [[nodiscard]] MeterReading surroundOutput(int channel) const;
-    /// Channel names of the 5.1 meter, in the order of surroundOutput().
-    [[nodiscard]] static const char* surroundLabel(int channel);
+    /// Channel names of the surround meter, in the order of surroundOutput().
+    [[nodiscard]] const char* surroundLabel(int channel) const;
     /// The last frame's loudness values (LUFS / dBTP; -200 = none).
     [[nodiscard]] const MeterFrame& lastFrame() const { return m_frame; }
 
@@ -74,8 +76,8 @@ private:
     QHash<quint64, MeterReading> m_tracks;
     QHash<int, MeterReading> m_buses;
     MeterReading m_output;
-    MeterReading m_surround[6];
-    bool m_surroundActive = false;
+    MeterReading m_surround[8];
+    int m_surroundChannels = 0;
     MeterFrame m_frame;
     QElapsedTimer m_clock;
     qint64 m_lastMs = 0;

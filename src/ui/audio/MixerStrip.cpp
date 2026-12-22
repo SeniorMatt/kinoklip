@@ -559,6 +559,7 @@ MixerStrip::MixerStrip(
             m_surroundPan->setObjectName(QStringLiteral("SurroundPanButton"));
             m_surroundPan->setToolTip(tr("5.1 Pan: place this track in the surround room, with "
                                          "an LFE send"));
+            m_surroundTip = m_surroundPan->toolTip();
             m_surroundPan->setVisible(false);
             connect(m_surroundPan, &QPushButton::clicked, this, [this] { openSurroundPan(); });
         }
@@ -864,16 +865,32 @@ void MixerStrip::refresh(int64_t frame)
     }
     if (m_pan)
         m_pan->setValue(m_controller->controlValue(m_target, C::Pan, double(frame)));
-    const bool surround51 = m_controller->data().mixer.format == BusFormat::Surround51;
-    // A bus of a 5.1 timeline works on all six channels; only its stereo pan means nothing there.
-    if (m_target.isBus() && m_pan) {
-        m_pan->setEnabled(!surround51);
-        if (surround51)
-            m_pan->setToolTip(tr("A bus has no pan in 5.1: place the tracks with 5.1 Pan"));
+    const BusFormat format = m_controller->data().mixer.format;
+    const bool surround = isSurround(format);
+    const bool mono = format == BusFormat::Mono;
+    // A bus of a surround timeline works on all its channels, only its stereo pan means nothing
+    // there; on the way to a mono bus no pan does.
+    if (m_pan) {
+        if (m_panTip.isNull())
+            m_panTip = m_pan->toolTip();
+        m_pan->setEnabled(!(mono || (surround && m_target.isBus())));
+        const bool seven = format == BusFormat::Surround71;
+        m_pan->setToolTip(mono ? tr("A mono timeline has no pan")
+                : surround && m_target.isBus()
+                ? (seven ? tr("A bus has no pan in 7.1: place the tracks with 7.1 Pan")
+                         : tr("A bus has no pan in 5.1: place the tracks with 5.1 Pan"))
+                : m_panTip);
     }
-    // 5.1: the room panner replaces the stereo pan knob of a track.
+    // 5.1 / 7.1: the room panner replaces the stereo pan knob of a track.
     if (m_surroundPan) {
-        const bool surround = surround51;
+        if (format == BusFormat::Surround71) {
+            m_surroundPan->setText(tr("7.1 Pan"));
+            m_surroundPan->setToolTip(tr("7.1 Pan: place this track in the surround room, with "
+                                         "its LFE send"));
+        } else {
+            m_surroundPan->setText(tr("5.1 Pan"));
+            m_surroundPan->setToolTip(m_surroundTip);
+        }
         m_surroundPan->setVisible(surround);
         if (m_pan)
             m_pan->setVisible(!surround);

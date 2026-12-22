@@ -28090,6 +28090,22 @@ Import files with %1 or drop them here.</source>
         <source>Automation mode of this track: Off ignores the curves, Read plays them, Touch records while a control is held, Latch keeps the last value after the release, Write records all the time, Trim adds your change to the existing curve</source>
         <translation>Режим автоматизации дорожки: «Выкл.» игнорирует кривые, «Чтение» воспроизводит их, «Касание» записывает, пока регулятор удерживается, «Фиксация» сохраняет последнее значение после отпускания, «Запись» пишет постоянно, «Подстройка» добавляет ваше изменение к существующей кривой</translation>
     </message>
+    <message>
+        <source>A mono timeline has no pan</source>
+        <translation>У монотаймлайна нет панорамы</translation>
+    </message>
+    <message>
+        <source>A bus has no pan in 7.1: place the tracks with 7.1 Pan</source>
+        <translation>У шины в 7.1 нет панорамы: расставьте дорожки с помощью «Панорама 7.1»</translation>
+    </message>
+    <message>
+        <source>7.1 Pan</source>
+        <translation>Панорама 7.1</translation>
+    </message>
+    <message>
+        <source>7.1 Pan: place this track in the surround room, with its LFE send</source>
+        <translation>Панорама 7.1: разместить дорожку в объёмной комнате, с посылом на LFE</translation>
+    </message>
 </context>
 <context>
     <name>kk::ModelDownloadDialog</name>
@@ -36143,6 +36159,30 @@ The timelines that use the project settings are converted: clips, markers and ef
         <source>Tiles</source>
         <translation>Плитки</translation>
     </message>
+    <message>
+        <source>7.1 Surround</source>
+        <translation>Объёмный звук 7.1</translation>
+    </message>
+    <message>
+        <source>Mono</source>
+        <translation>Моно</translation>
+    </message>
+    <message>
+        <source>A mono timeline is rendered as one channel, or with the same signal on both channels of a stereo file</source>
+        <translation>Монотаймлайн рендерится одним каналом или одним и тем же сигналом в обоих каналах стереофайла</translation>
+    </message>
+    <message>
+        <source>A 7.1 timeline is rendered as eight channels (L R C LFE Lb Rb Ls Rs) with a codec that can carry them, or as a stereo downmix</source>
+        <translation>Таймлайн 7.1 рендерится восемью каналами (L R C LFE Lb Rb Ls Rs) с подходящим кодеком или как стереосведение</translation>
+    </message>
+    <message>
+        <source>Dolby Digital (AC-3) is not offered in 7.1: it carries at most 5.1</source>
+        <translation>Dolby Digital (AC-3) не предлагается в 7.1: он поддерживает не более 5.1</translation>
+    </message>
+    <message>
+        <source>This format cannot carry 7.1: the file is the stereo downmix</source>
+        <translation>Этот формат не поддерживает 7.1: в файле будет стереосведение</translation>
+    </message>
 </context>
 <context>
     <name>kk::RgbMixerPanel</name>
@@ -43886,6 +43926,18 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
         <source>Starting Timecode</source>
         <translation>Начальный тайм-код</translation>
     </message>
+    <message>
+        <source>7.1 Surround</source>
+        <translation>Объёмный звук 7.1</translation>
+    </message>
+    <message>
+        <source>In 7.1 the tracks are panned in a room and the file has eight channels (L R C LFE Lb Rb Ls Rs).</source>
+        <translation>В 7.1 дорожки размещаются в комнате, а в файле восемь каналов (L R C LFE Lb Rb Ls Rs).</translation>
+    </message>
+    <message>
+        <source>In mono the left and right side are averaged and the file has one channel.</source>
+        <translation>В моно левая и правая стороны усредняются, а в файле один канал.</translation>
+    </message>
 </context>
 <context>
     <name>kk::titlelayers</name>
@@ -44312,6 +44364,14 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>5.1 Pan</source>
         <translation>Панорама 5.1</translation>
+    </message>
+    <message>
+        <source>7.1 Pan - %1</source>
+        <translation>Панорама 7.1 - %1</translation>
+    </message>
+    <message>
+        <source>-100 is the rear wall, 0 the side speakers, +100 the front wall</source>
+        <translation>-100 — задняя стена, 0 — боковые колонки, +100 — передняя стена</translation>
     </message>
 </context>
 <context>

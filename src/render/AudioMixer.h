@@ -102,13 +102,19 @@ public:
     /// nothing plays. Always writes every sample.
     void mix(const TimelineData& timeline, int64_t startSample48k, int frames, float* out);
 
-    /// 5.1 master bus (TimelineData::mixer.format == Surround51): writes @p frames frames of
-    /// interleaved L R C LFE Ls Rs (6·frames floats). Every track runs through its strip as
-    /// usual (EQ, dynamics, fader, mute / solo), then its surround panner (TrackMix::surround)
-    /// places it in the room and feeds the LFE send; buses and their strips are not applied to
-    /// the 5.1 sum yet (phase 2). Soft clipped per channel. mix() on a 5.1 timeline returns
-    /// the ITU downmix of this, so playback monitors in stereo.
-    void mix6(const TimelineData& timeline, int64_t startSample48k, int frames, float* out);
+    /// The master bus in its own format (TimelineData::mixer.format): writes busChannels(format)
+    /// interleaved floats per frame. Stereo is mix(). Mono: (L + R) / 2 of the stereo mix, in
+    /// which the track, bus and send pans are neutral. 5.1 (L R C LFE Ls Rs) and 7.1
+    /// (L R C LFE Lb Rb Ls Rs): every track runs through its strip as usual (EQ, dynamics, fader,
+    /// mute / solo), then its surround panner (TrackMix::surround) places it in the room and feeds
+    /// the LFE send; buses and their strips work on all channels. Soft clipped per channel.
+    /// mix() on a surround timeline returns the ITU downmix of this, and on a mono timeline the
+    /// mono signal on both sides, so playback monitors in stereo.
+    void mixBus(const TimelineData& timeline, int64_t startSample48k, int frames, float* out);
+
+    /// The 5.1 / 7.1 signal behind the last mix() of a surround timeline (busChannels() floats per
+    /// frame, that call's frames), for the loudness meter. Valid until the next call.
+    [[nodiscard]] const float* surroundMix() const { return m_surroundMix.data(); }
 
     /// Closes every decoder (e.g. after a project change).
     void reset();
@@ -164,12 +170,15 @@ private:
     Channel& busChannel(int id);
     /// Clears every channel's filter and envelope memory (a non-contiguous mix).
     void resetChannels();
-    /// Places one track's stereo signal (after its fader) into the 5.1 sum m_surroundOut.
-    /// Adds the stereo @p in to the six channels of @p out6, placed by the track's room panner.
-    void addSurround(Channel& channel, bool pre, const TrackData& track, const float* in, float* out6,
+    /// The 5.1 / 7.1 mix: every channel into @p out, soft clipped, with the meters.
+    void mixSurround(const TimelineData& tl, int64_t startSample48k, int frames, float* out);
+    /// Adds the stereo @p in (one track after its fader) to the N = 6 or 8 channels of @p out,
+    /// placed by the track's room panner.
+    template<int N>
+    void addSurround(Channel& channel, bool pre, const TrackData& track, const float* in, float* out,
         int frames);
-    /// EQ, dynamics, fader and mute of a bus on six channels (gliding like the stereo strip).
-    void processSurroundBus(Channel& channel, const BusData& bus, float* io6, int frames, const float* key);
+    /// EQ and dynamics of a bus on m_busN channels.
+    void processSurroundBus(Channel& channel, const BusData& bus, float* io, int frames, const float* key);
     /// Reads @p count source samples of clip decoder @p d from source sample @p first.
     void readSource(
         Decoder& d, const NestedTimelines& nested, int64_t first, float* out, int count);
@@ -214,12 +223,13 @@ private:
     std::vector<std::pair<KeyKind, int>> m_trackKeys, m_busKeys; ///< key kind and index
     int64_t m_nextSample = std::numeric_limits<int64_t>::min(); ///< contiguity check
     MixLevels* m_levels = nullptr;
-    float* m_surroundOut = nullptr; ///< 5.1 sum of this mix6() call (null = stereo mix)
-    std::vector<std::vector<float>> m_busBuffers6; ///< the buses of a 5.1 mix, six channels (scratch)
-    std::vector<float> m_pan6, m_panPre6; ///< one track placed in the room (scratch)
+    float* m_surroundOut = nullptr; ///< 5.1 / 7.1 sum of this mix (null = stereo mix)
+    int m_busN = 6; ///< channels of m_surroundOut
+    std::vector<std::vector<float>> m_busBuffersN; ///< the buses of a surround mix (scratch)
+    std::vector<float> m_panN, m_panPreN; ///< one track placed in the room (scratch)
     std::vector<float> m_pair, m_busDown; ///< a channel pair; a bus's stereo downmix (scratch)
-    std::vector<float> m_surroundMix; ///< 5.1 mix of mix() on a 5.1 timeline (scratch)
-    std::vector<float> m_stereoScratch; ///< discarded stereo bus mix of a mix6() call
+    std::vector<float> m_surroundMix; ///< surround mix of mix(), stereo mix of a mono mixBus()
+    std::vector<float> m_stereoScratch; ///< discarded stereo bus mix of a surround mix
     MixTarget m_tap; ///< setTap()
     float* m_tapDest = nullptr;
 };
