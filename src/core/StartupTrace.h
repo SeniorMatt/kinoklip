@@ -24,8 +24,8 @@ inline bool enabled()
 // time spent loading libraries and in static constructors before main() shows up here.
 inline double sinceProcessStartMs()
 {
-#ifdef Q_OS_WIN
-    return -1; // no /proc on Windows
+#if defined(Q_OS_WIN) || defined(Q_OS_MACOS)
+    return -1; // no /proc on Windows and macOS
 #else
     QFile f(QStringLiteral("/proc/self/stat"));
     if (!f.open(QIODevice::ReadOnly))

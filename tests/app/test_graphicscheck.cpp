@@ -83,11 +83,17 @@ private slots:
         const Report report = run();
         // VAAPI is a Linux interface; Windows lists the backends it has (D3D11VA, ...) in the same place
         const char* const sections[] = {"Kinoklip graphics check", "Platform plugin:", "OpenGL",
-            "Hardware video decoding", "GPU render nodes:",
+            "Hardware video decoding",
+#ifdef Q_OS_MACOS
+            "VideoToolbox",
+#else
+            "GPU render nodes:",
 #ifndef Q_OS_WIN
             "VAAPI",
 #endif
-            "CUDA", "Vulkan", "Verdict:"};
+            "CUDA", "Vulkan",
+#endif
+            "Verdict:"};
         for (const char* text : sections) {
             QVERIFY2(report.text.contains(QLatin1String(text)), text);
         }

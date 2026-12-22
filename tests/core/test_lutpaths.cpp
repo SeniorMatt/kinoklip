@@ -56,8 +56,10 @@ private slots:
         QCOMPARE(lutpaths::resolve(in, dir), in);
         QCOMPARE(lutpaths::addRelative(in, dir), in);
         // A relative LUT path in a nested array still gets its folder.
-        const QJsonObject with {{QStringLiteral("a"),
-            QJsonArray {QJsonArray {QJsonObject {{QStringLiteral("inputLut"), QStringLiteral("l.cube")}}}}}};
+        // append(), not braces: QJsonArray {QJsonArray {..}} is one array with GCC and two with Clang.
+        QJsonArray outer;
+        outer.append(QJsonArray {QJsonObject {{QStringLiteral("inputLut"), QStringLiteral("l.cube")}}});
+        const QJsonObject with {{QStringLiteral("a"), outer}};
         const QJsonObject out = lutpaths::resolve(with, dir);
         QCOMPARE(out.value(QStringLiteral("a")).toArray()[0].toArray()[0].toObject()
                      .value(QStringLiteral("inputLut")).toString(),

@@ -264,6 +264,9 @@ bool commandDrawsFrames(const QStringList& arguments)
 /// so the program does not depend on it.
 bool displayIsUsable()
 {
+#ifdef Q_OS_MACOS
+    return true; // the window server of the session; there is no DISPLAY variable
+#endif
     const QString wayland = qEnvironmentVariable("WAYLAND_DISPLAY");
     if (!wayland.isEmpty()) {
         const QString path = QDir::isAbsolutePath(wayland)
@@ -323,8 +326,12 @@ int rerunUnderXvfb(const QStringList& arguments)
 /// needed (rendering uses an offscreen OpenGL context, as in the tests).
 int runCommandLine(int argc, char** argv, const QStringList& arguments)
 {
+#ifdef Q_OS_MACOS
+    const bool hasDisplay = true; // and Qt's offscreen platform has no OpenGL on a Mac
+#else
     const bool hasDisplay = !qEnvironmentVariableIsEmpty("DISPLAY")
         || !qEnvironmentVariableIsEmpty("WAYLAND_DISPLAY");
+#endif
     const bool needsGl = commandNeedsOpenGl(arguments);
     bool gpuFrames = hasDisplay && commandDrawsFrames(arguments)
         && qEnvironmentVariableIsEmpty("KK_CLI_OFFSCREEN");
@@ -369,7 +376,7 @@ bool wantsCommandLine(int argc, char** argv, QStringList* arguments)
 int main(int argc, char** argv)
 {
     kk::winstartup::attachParentConsole(); // Windows: a GUI program that still prints in a terminal
-    kk::winstartup::useIniSettings(); // Windows: %APPDATA%\kinoklip\Kinoklip.ini, not the registry
+    kk::winstartup::useIniSettings(); // an ini file on Windows and macOS, as on Linux
     kk::winstartup::setLibheifPluginPath();
     // First of all: keep this session's messages for Help > Export Log File (in memory only;
     // stderr is unchanged because the previous handler still gets every message).
@@ -406,7 +413,7 @@ int main(int argc, char** argv)
         qputenv("XDG_DATA_HOME", isolatedSettings->path().toLocal8Bit());
         qputenv("XDG_CACHE_HOME", isolatedSettings->path().toLocal8Bit());
     }
-#ifndef Q_OS_WIN // Windows always has its window system: the check runs on the real platform there
+#if !defined(Q_OS_WIN) && !defined(Q_OS_MACOS) // those always have their window system
     if (wantsGraphicsCheck(argc, argv) && qEnvironmentVariableIsEmpty("DISPLAY")
         && qEnvironmentVariableIsEmpty("WAYLAND_DISPLAY"))
         qputenv("QT_QPA_PLATFORM", "offscreen");

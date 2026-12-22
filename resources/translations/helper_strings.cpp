@@ -1722,6 +1722,7 @@ QCoreApplication::translate("kk::ExportSettings", "%1 cannot contain %2 audio.")
 QCoreApplication::translate("kk::ExportSettings", "%1 cannot contain %2 video.");
 QCoreApplication::translate("kk::ExportSettings", "%1 does not support %2 Hz.");
 QCoreApplication::translate("kk::ExportSettings", "AMD AMF");
+QCoreApplication::translate("kk::ExportSettings", "Apple VideoToolbox");
 QCoreApplication::translate("kk::ExportSettings", "Auto (hardware if available)");
 QCoreApplication::translate("kk::ExportSettings", "Intel Quick Sync");
 QCoreApplication::translate("kk::ExportSettings", "Invalid output resolution %1x%2.");

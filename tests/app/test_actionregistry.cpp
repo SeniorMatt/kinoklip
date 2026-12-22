@@ -189,6 +189,30 @@ private slots:
         QVERIFY(file.last() != QLatin1String(ActionRegistry::kSeparator));
     }
 
+#ifdef Q_OS_MACOS
+    /// Qt's Ctrl is Cmd on a Mac: no built-in profile may take a shortcut the system keeps.
+    void builtInProfilesLeaveTheSystemShortcutsAlone()
+    {
+        ActionRegistry reg;
+        QVERIFY(reg.loadDefaultKeymap());
+        registerStandardActions(reg);
+        for (const auto& profile : reg.profiles()) {
+            QVERIFY(reg.setActiveProfile(profile.id));
+            for (const QString& id : reg.ids()) {
+                for (const QKeySequence& key : reg.shortcuts(id)) {
+                    const QString text = key.toString(QKeySequence::PortableText);
+                    const QByteArray where = (profile.id + u' ' + id + u' ' + text).toUtf8();
+                    QVERIFY2(text != u"Ctrl+H" && text != u"Ctrl+Tab" && text != u"Ctrl+Shift+Tab"
+                            && text != u"Ctrl+Space",
+                        where.constData());
+                    QVERIFY2(text != u"Ctrl+Q" || id == u"file.quit", where.constData());
+                }
+            }
+        }
+        reg.setActiveProfile(QLatin1String(ActionRegistry::kDefaultProfile));
+    }
+#endif
+
     void rebindPersistsAndResets()
     {
         {

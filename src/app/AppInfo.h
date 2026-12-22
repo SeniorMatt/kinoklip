@@ -22,8 +22,9 @@ inline QString nightlyBuildCommit()
         // The launcher (packaging/linux/apprun.sh) exports KINOKLIP_APPDIR; /proc/self/exe is no
         // use there (the bundled glibc's loader runs the binary).
         QString dir = qEnvironmentVariable("KINOKLIP_APPDIR");
-#ifdef Q_OS_WIN
-        // Windows packages (scripts/package_windows.sh) keep it at <install>/share/kinoklip/nightly-build.
+#if defined(Q_OS_WIN) || defined(Q_OS_MACOS)
+        // Windows and macOS packages (scripts/package_windows.sh, package_macos.sh) keep it at
+        // <program folder>/../share/kinoklip/nightly-build.
         if (dir.isEmpty() && QCoreApplication::instance())
             return QString::fromUtf8(([] {
                        QFile w(QDir::cleanPath(QCoreApplication::applicationDirPath()

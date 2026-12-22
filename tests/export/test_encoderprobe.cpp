@@ -142,7 +142,9 @@ private Q_SLOTS:
             qInfo("%s: %s", qPrintable(status.encoderName),
                 qPrintable(status.available ? status.device : status.error));
             if (status.backend == EncoderBackend::Nvenc && !media::nvidiaDriverPresent()) {
-                QCOMPARE(status.error, QStringLiteral("no NVIDIA driver"));
+                // Homebrew's FFmpeg has no NVENC at all.
+                QVERIFY2(status.error == QLatin1String("no NVIDIA driver")
+                        || status.error == QLatin1String("not in this FFmpeg build"), qPrintable(status.error));
             }
             if (status.backend == EncoderBackend::Qsv && !media::qsvRuntimePresent()) {
                 // FFmpeg for ARM has no Quick Sync at all.

@@ -325,13 +325,18 @@ private Q_SLOTS:
     void cudaIsNotTriedWithoutNvidiaDriver()
     {
         const HwDeviceInfo cuda = detail::HwDeviceManager::instance().info(HwAccelMode::Cuda);
+#ifdef Q_OS_MACOS // there is no CUDA on a Mac at all
+        QVERIFY(!cuda.available);
+        QVERIFY(!nvidiaDriverPresent());
+        return;
+#endif
         if (!nvidiaDriverPresent()) {
             QVERIFY(!cuda.available);
             QCOMPARE(cuda.error, QStringLiteral("no NVIDIA driver"));
         } else {
             QVERIFY(cuda.error != QStringLiteral("no NVIDIA driver"));
         }
-#ifndef Q_OS_WIN // Windows has no /dev/dri; Quick Sync is found through its runtime DLL
+#ifdef Q_OS_LINUX // only Linux has /dev/dri; Windows finds Quick Sync through its runtime DLL
         if (!QFile::exists(QStringLiteral("/dev/dri"))) {
             QVERIFY(!qsvRuntimePresent());
         }
@@ -343,6 +348,12 @@ private Q_SLOTS:
         const QList<HwAccelMode> playback = detail::hwCandidates(HwAccelMode::Auto);
         const QList<HwAccelMode> exporting = detail::hwCandidates(HwAccelMode::Auto, true);
         QCOMPARE(exporting.size(), playback.size());
+#ifdef Q_OS_MACOS // VideoToolbox is the only hardware decoder of a Mac
+        QCOMPARE(playback, QList<HwAccelMode> {HwAccelMode::VideoToolbox});
+        QCOMPARE(exporting, playback);
+        QVERIFY(detail::hwCandidates(HwAccelMode::Off, true).isEmpty());
+        return;
+#endif
         QCOMPARE(exporting.first(), HwAccelMode::Cuda);
         // Same backends, only the order changes; an explicit choice and Off are not touched.
         for (HwAccelMode mode : playback)
@@ -356,6 +367,9 @@ private Q_SLOTS:
 
     void playbackTriesNvdecFirstWhenTheGpuDrawsOnNvidia()
     {
+#ifdef Q_OS_MACOS
+        QSKIP("NVDEC does not exist on a Mac");
+#endif
         setRendererIsNvidia(false);
         const QList<HwAccelMode> other = detail::hwCandidates(HwAccelMode::Auto);
         setRendererIsNvidia(true);

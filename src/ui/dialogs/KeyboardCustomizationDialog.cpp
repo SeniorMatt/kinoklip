@@ -378,6 +378,14 @@ void KeyboardCustomizationDialog::setFilterText(const QString& text)
             const bool match = needle.isEmpty()
                 || row->text(CommandColumn).contains(needle, Qt::CaseInsensitive)
                 || row->text(ShortcutColumn).contains(needle, Qt::CaseInsensitive)
+#ifdef Q_OS_MACOS
+                // The column shows the Mac symbols; "Cmd+B" or "Ctrl+B" typed out finds it too.
+                || QKeySequence::listToString(
+                       m_registry.shortcuts(row->data(CommandColumn, kIdRole).toString()),
+                       QKeySequence::PortableText)
+                       .contains(QString(needle).replace(QLatin1String("Cmd"), QLatin1String("Ctrl"), Qt::CaseInsensitive),
+                           Qt::CaseInsensitive)
+#endif
                 || row->data(CommandColumn, kIdRole)
                        .toString()
                        .contains(needle, Qt::CaseInsensitive);

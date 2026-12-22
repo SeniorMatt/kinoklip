@@ -44,6 +44,7 @@ private:
     void stop();
 
     QPointer<QAbstractScrollArea> m_area;
+    QPointer<QScrollBar> m_bar;
     std::function<int()> m_rowHeight;
     double m_rowsPerNotch;
     QVariantAnimation* m_anim = nullptr;

@@ -41,6 +41,8 @@ private slots:
         QVERIFY(dir.isValid());
 #ifdef Q_OS_WIN
         const QString bundle = dir.filePath(QStringLiteral("plugins/a.ofx.bundle/Contents/Win64"));
+#elif defined(Q_OS_MACOS)
+        const QString bundle = dir.filePath(QStringLiteral("plugins/a.ofx.bundle/Contents/MacOS"));
 #elif defined(Q_PROCESSOR_ARM_64)
         const QString bundle = dir.filePath(QStringLiteral("plugins/a.ofx.bundle/Contents/Linux-arm-64"));
 #else
@@ -57,6 +59,8 @@ private slots:
         reg.setCacheFile(dir.filePath(QStringLiteral("cache.json")));
 #ifdef Q_OS_WIN
         reg.setProbeProgram(QStringLiteral("hostname.exe")); // starts, writes nothing useful: a failed probe
+#elif defined(Q_OS_MACOS)
+        reg.setProbeProgram(QStringLiteral("/usr/bin/true")); // starts, writes nothing: a failed probe
 #else
         reg.setProbeProgram(QStringLiteral("/bin/true")); // starts, writes nothing: a failed probe
 #endif

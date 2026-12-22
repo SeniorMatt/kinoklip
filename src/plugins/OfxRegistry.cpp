@@ -189,6 +189,9 @@ QStringList OfxRegistry::searchDirs() const
     // The OpenFX standard place on Windows: %CommonProgramFiles%\OFX\Plugins
     if (const QString common = qEnvironmentVariable("CommonProgramFiles"); !common.isEmpty())
         dirs << QDir::fromNativeSeparators(common) + QStringLiteral("/OFX/Plugins");
+#elif defined(Q_OS_MACOS)
+    // The OpenFX standard place on macOS
+    dirs << QDir::homePath() + QStringLiteral("/Library/OFX/Plugins") << QStringLiteral("/Library/OFX/Plugins");
 #else
     dirs << QDir::homePath() + QStringLiteral("/.OFX/Plugins") << QStringLiteral("/usr/OFX/Plugins");
 #endif
@@ -737,7 +740,11 @@ OfxRegistry::Jobs OfxRegistry::discover(bool retryBad, const QString& onlyBundle
                 && cached->binarySize == entry.binarySize && cached->binaryMtime == entry.binaryMtime;
             if (entry.binary.isEmpty()) {
                 entry.bad = true;
-                entry.reason = QStringLiteral("the bundle has no binary for this machine (Contents/Linux-x86-64/*.ofx)");
+#ifdef Q_OS_MACOS
+        entry.reason = QStringLiteral("the bundle has no binary for this machine (Contents/MacOS/*.ofx)");
+#else
+        entry.reason = QStringLiteral("the bundle has no binary for this machine (Contents/Linux-x86-64/*.ofx)");
+#endif
                 entry.info.bundlePath = path;
                 entry.probed = QDateTime::currentDateTime();
             } else if (same && path != onlyBundle && !(retryBad && cached->bad)) {

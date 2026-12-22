@@ -42,7 +42,7 @@ endif()
 find_package(Qt6 6.4 REQUIRED COMPONENTS Core Gui Widgets Multimedia Svg SvgWidgets OpenGL OpenGLWidgets Concurrent Network Test)
 # D-Bus (portals, notifications, the Libadwaita style's colour scheme) is Linux only: the Windows build
 # (docs/building-windows.md) has no session bus.
-if(NOT WIN32)
+if(NOT WIN32 AND NOT APPLE)
   find_package(Qt6 6.4 REQUIRED COMPONENTS DBus)
 endif()
 
@@ -51,7 +51,7 @@ endif()
 # (src/platform/PortalFileChooser.cpp). Optional: without it the dialog still works, unparented
 # on Wayland.
 set(KK_HAVE_PORTAL_WINDOW_ID OFF)
-if(Qt6_VERSION VERSION_GREATER_EQUAL 6.9 AND NOT WIN32)
+if(Qt6_VERSION VERSION_GREATER_EQUAL 6.9 AND NOT WIN32 AND NOT APPLE)
   find_package(Qt6 QUIET COMPONENTS GuiPrivate)
   if(TARGET Qt6::GuiPrivate)
     set(KK_HAVE_PORTAL_WINDOW_ID ON)
@@ -93,7 +93,7 @@ endif()
 # sratom, zix and the LV2 headers (all ISC / MIT-style). Without lilv the Plugins page says LV2 is not
 # available in this build; CLAP (vendored MIT headers) needs nothing.
 option(KK_WITH_LV2 "Host LV2 audio effect plugins through lilv (if found)" ON)
-if(KK_WITH_LV2 AND NOT WIN32) # Windows: CLAP only for now
+if(KK_WITH_LV2 AND NOT WIN32 AND NOT APPLE) # Windows and macOS: CLAP only for now
   pkg_check_modules(LILV IMPORTED_TARGET lilv-0 lv2)
 endif()
 message(STATUS "LV2 hosting (lilv): ${LILV_FOUND} ${LILV_VERSION}")
@@ -213,7 +213,7 @@ list(FILTER KK_SOURCES EXCLUDE REGEX ".*/src/ofx/.*")
 list(FILTER KK_SOURCES EXCLUDE REGEX ".*/src/audioplug/.*")
 # the probe program's own main(): not part of the library (on Windows' GUI program it was linked instead of the real one)
 list(FILTER KK_SOURCES EXCLUDE REGEX ".*/src/export/hwenc_probe_main\\.cpp$")
-if(WIN32)
+if(WIN32 OR APPLE)
   # The XDG desktop portal file chooser needs D-Bus (Linux only); Qt's own dialog is used.
   list(FILTER KK_SOURCES EXCLUDE REGEX ".*/src/platform/PortalFileChooser\\.(cpp|h)$")
 endif()
@@ -281,7 +281,7 @@ set_target_properties(kk_adwaita PROPERTIES AUTOMOC ON AUTORCC ON POSITION_INDEP
 target_include_directories(kk_adwaita PUBLIC ${CMAKE_SOURCE_DIR}/third_party/qt-libadwaita/src)
 target_compile_options(kk_adwaita PRIVATE -w)
 target_link_libraries(kk_adwaita PUBLIC Qt6::Widgets)
-if(NOT WIN32)
+if(NOT WIN32 AND NOT APPLE)
   target_link_libraries(kk_adwaita PUBLIC Qt6::DBus)
 else()
   target_compile_definitions(kk_adwaita PUBLIC KK_NO_DBUS=1)
@@ -296,7 +296,10 @@ target_compile_definitions(kinoklip_core PRIVATE KK_PLUGIN_EXAMPLES_SOURCE_DIR="
 target_link_libraries(kinoklip_core PUBLIC
   Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Multimedia Qt6::Svg Qt6::SvgWidgets
   Qt6::OpenGL Qt6::OpenGLWidgets Qt6::Concurrent Qt6::Network PkgConfig::FFMPEG)
-if(NOT WIN32)
+if(APPLE)
+  target_compile_definitions(kinoklip_core PUBLIC KK_NO_DBUS=1)
+  target_link_libraries(kinoklip_core PUBLIC)
+elseif(NOT WIN32)
   target_link_libraries(kinoklip_core PUBLIC Qt6::DBus)
 else()
   # Windows: no D-Bus, VA-API, Wayland, portal file chooser or zsync updates (docs/building-windows.md).
@@ -426,6 +429,11 @@ if(WIN32)
   set_target_properties(${APP_ID} PROPERTIES WIN32_EXECUTABLE ON)
 endif()
 set_target_properties(${APP_ID} PROPERTIES MACOSX_BUNDLE ON)
+if(APPLE)
+  # Info.plist from packaging/macos; the icon (Kinoklip.icns) is made and copied in by scripts/package_macos.sh
+  set_target_properties(${APP_ID} PROPERTIES
+    MACOSX_BUNDLE_INFO_PLIST ${CMAKE_SOURCE_DIR}/packaging/macos/Info.plist.in)
+endif()
 install(TARGETS ${APP_ID} RUNTIME DESTINATION bin BUNDLE DESTINATION .)
 if(KK_HAVE_WHISPER)
   # The speech engine: libwhisper, libggml, libggml-base next to the program (found through the RUNPATH)
@@ -456,7 +464,7 @@ enable_testing()
 set(KK_TESTS_CLASSIC_LOOK test_effectstackshots test_theme test_themeswitch test_resolvelook test_welcome test_looklive test_timelinelook test_otherstyles test_schemecolors)
 find_program(KK_DBUS_RUN_SESSION dbus-run-session)
 file(GLOB_RECURSE KK_TESTS CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/tests/test_*.cpp)
-if(WIN32)
+if(WIN32 OR APPLE)
   # Tests of the Linux-only parts: the portal file chooser, D-Bus notifications and OpenURI, Wayland.
   list(FILTER KK_TESTS EXCLUDE REGEX ".*/test_(filedialogs|rendernotify|openurl|wayland)\\.cpp$")
 endif()
@@ -474,8 +482,8 @@ foreach(test_src ${KK_TESTS})
   if(KK_TEST_TEXT MATCHES "Compositor|QOpenGL|GlContext")
     list(APPEND KK_GL_TESTS ${test_name})
   endif()
-  if(WIN32)
-    # QSettings as an ini file in %APPDATA% like the program (the tests clear their own organisation's file)
+  if(WIN32 OR APPLE)
+    # QSettings as an ini file like the program (the tests clear their own organisation's file)
     target_sources(${test_name} PRIVATE ${CMAKE_SOURCE_DIR}/tests/tools/win_ini_settings.cpp)
   endif()
   target_link_libraries(${test_name} PRIVATE kinoklip_core Qt6::Test)
@@ -494,6 +502,10 @@ foreach(test_src ${KK_TESTS})
   # sizes, so they run with it on; the tests listed in KK_TESTS_CLASSIC_LOOK check the stored
   # style, colour scheme and icons, so they run with it off, and test_resolvelook switches it itself.
   set(KK_TEST_ENV "QT_QPA_PLATFORM=offscreen")
+  if(APPLE AND test_name IN_LIST KK_GL_TESTS)
+    # Qt's offscreen platform has no OpenGL on macOS: the real "cocoa" platform
+    set(KK_TEST_ENV "QT_QPA_PLATFORM=cocoa")
+  endif()
   if(WIN32 AND (test_name IN_LIST KK_GL_TESTS OR test_name MATCHES "^test_(plugincommands)$"))
     # needs a real OpenGL context, which Qt's offscreen platform has not on Windows: the "windows" platform, and on the
     # CI runner (no GPU) Mesa's llvmpipe as opengl32sw.dll next to the tests (QT_OPENGL=software loads that file)
@@ -514,6 +526,8 @@ endforeach()
 # hangs while loading, each as a bundle in <build>/ofx-test (what tests/ofx/test_ofx.cpp and test_ofxrender.cpp scan).
 if(WIN32)
   set(KK_OFX_ARCH "Win64")
+elseif(APPLE)
+  set(KK_OFX_ARCH "MacOS")
 elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm64")
   set(KK_OFX_ARCH "Linux-arm-64")
 else()

@@ -49,13 +49,17 @@ struct Backend
 // Auto order: the integrated/display GPU's native API first (most efficient, no copy across
 // PCIe, works on the target laptops), then vendor APIs, then Vulkan Video (newest, least
 // mature drivers).
-// TODO(media): Windows → {D3D11VA, AV_HWDEVICE_TYPE_D3D11VA}; macOS → VideoToolbox.
+// TODO(media): Windows → {D3D11VA, AV_HWDEVICE_TYPE_D3D11VA}.
 constexpr Backend kBackends[] = {
 #if defined(Q_OS_LINUX) || defined(Q_OS_FREEBSD)
     {HwAccelMode::Vaapi, AV_HWDEVICE_TYPE_VAAPI, "VAAPI"},
 #endif
+#ifdef Q_OS_MACOS
+    {HwAccelMode::VideoToolbox, AV_HWDEVICE_TYPE_VIDEOTOOLBOX, "VideoToolbox"},
+#else
     {HwAccelMode::Cuda, AV_HWDEVICE_TYPE_CUDA, "CUDA"},
     {HwAccelMode::Vulkan, AV_HWDEVICE_TYPE_VULKAN, "Vulkan"},
+#endif
 };
 
 /// Codecs listed in HwDeviceInfo::codecs when FFmpeg has a hwaccel for them.
@@ -99,7 +103,7 @@ HwAccelMode initialPreference()
 {
     const QByteArray env = qgetenv("KINOKLIP_HWACCEL").toLower();
     for (HwAccelMode mode : {HwAccelMode::Off, HwAccelMode::Auto, HwAccelMode::Vaapi,
-             HwAccelMode::Cuda, HwAccelMode::Vulkan}) {
+             HwAccelMode::Cuda, HwAccelMode::Vulkan, HwAccelMode::VideoToolbox}) {
         if (!env.isEmpty() && env == hwAccelName(mode).toLower().toLatin1()) {
             return mode;
         }
@@ -308,6 +312,8 @@ QString hwAccelName(HwAccelMode mode)
         return QStringLiteral("VAAPI");
     case HwAccelMode::Vulkan:
         return QStringLiteral("Vulkan");
+    case HwAccelMode::VideoToolbox:
+        return QStringLiteral("VideoToolbox");
     }
     return {};
 }
@@ -378,6 +384,8 @@ bool nvidiaDriverPresent()
     // The control node, not /proc/driver/nvidia: containers see the host's /proc but get the
     // device nodes only when the GPU is passed through.
     return QFile::exists(QStringLiteral("/dev/nvidiactl"));
+#elif defined(Q_OS_MACOS)
+    return false;
 #else
     return true;
 #endif
@@ -412,6 +420,8 @@ bool qsvRuntimePresent()
         return false;
     }();
     return present;
+#elif defined(Q_OS_MACOS)
+    return false;
 #else
     return true;
 #endif

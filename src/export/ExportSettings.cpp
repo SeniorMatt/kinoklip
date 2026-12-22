@@ -71,6 +71,8 @@ QString encoderBackendId(EncoderBackend backend)
         return QStringLiteral("amf");
     case EncoderBackend::Mf:
         return QStringLiteral("mf");
+    case EncoderBackend::VideoToolbox:
+        return QStringLiteral("videotoolbox");
     case EncoderBackend::Auto:
         break;
     }
@@ -80,7 +82,8 @@ QString encoderBackendId(EncoderBackend backend)
 EncoderBackend encoderBackendFromId(const QString& id)
 {
     for (EncoderBackend b : {EncoderBackend::Software, EncoderBackend::Nvenc, EncoderBackend::Vaapi,
-             EncoderBackend::Qsv, EncoderBackend::Amf, EncoderBackend::Mf}) {
+             EncoderBackend::Qsv, EncoderBackend::Amf, EncoderBackend::Mf,
+             EncoderBackend::VideoToolbox}) {
         if (encoderBackendId(b) == id) {
             return b;
         }
@@ -103,6 +106,8 @@ QString encoderBackendName(EncoderBackend backend)
         return tr("AMD AMF");
     case EncoderBackend::Mf:
         return tr("Windows Media Foundation");
+    case EncoderBackend::VideoToolbox:
+        return tr("Apple VideoToolbox");
     case EncoderBackend::Auto:
         break;
     }

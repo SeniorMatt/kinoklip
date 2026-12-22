@@ -46,9 +46,19 @@ flatpak install --user kinoklip org.kinoklip.Kinoklip
 
 The Windows version is a preview and gets less testing than the Linux one. The installer is not signed, so SmartScreen may warn you: choose **More info**, then **Run anyway**. It installs for your user only and needs no administrator rights.
 
+## macOS (preview)
+
+An early preview for Apple silicon Macs with macOS 15 or newer is in the nightly builds:
+[KinoklipNightly-macos-arm64.dmg](https://github.com/SeniorMatt/kinoklip/releases/download/nightly/KinoklipNightly-macos-arm64.dmg).
+It has had very little use on real Macs, so keep backups of your projects.
+
+The app is not notarized by Apple, so macOS blocks it the first time. Drag Kinoklip to Applications, start it once, then
+open System Settings > Privacy & Security and choose **Open Anyway** next to the message about Kinoklip. It does not update
+itself.
+
 ## What your computer needs
 
-- Linux on x86_64 or ARM64, with Wayland or X11; or Windows on x86_64.
+- Linux on x86_64 or ARM64, with Wayland or X11; Windows on x86_64; or, as a preview, macOS on Apple silicon.
 - A graphics card with OpenGL 3.3. Almost every computer from the last ten years has one.
 - Optional: VA-API on Intel and AMD, which lets the graphics card decode video.
 

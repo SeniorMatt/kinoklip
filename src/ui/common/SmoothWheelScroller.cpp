@@ -39,6 +39,7 @@ SmoothWheelScroller::SmoothWheelScroller(
         m_setting = false;
     });
     QScrollBar* bar = area->verticalScrollBar();
+    m_bar = bar;
     // Anything else moving the bar (drag, keys, scrollTo) takes over from the animation.
     connect(bar, &QScrollBar::valueChanged, this, [this] {
         if (!m_setting)
@@ -147,6 +148,8 @@ void SmoothWheelScroller::moveTo(double exact)
 void SmoothWheelScroller::stop()
 {
     m_anim->stop();
-    if (m_area)
-        m_target = m_area->verticalScrollBar()->value();
+    // A view resets its model while it is being destroyed: the scroll bar may be gone by then
+    // although the view still answers (macOS crashed here, Linux happened to get away with it).
+    if (m_bar)
+        m_target = m_bar->value();
 }

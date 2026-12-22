@@ -13,6 +13,8 @@ name: Nightly
 #   Linux x86_64  linux-build.yml    tests=full (every test outside the release group)
 #   Linux arm64   arm64-release.yml  nightly=true, quick tests (the ARM runner is slow)
 #   Windows       windows-build.yml  quick tests (plus the OpenGL tests of that workflow)
+#   macOS arm64   macos.yml          quick tests; a failure here does NOT stop the others (new platform):
+#                                    that day is published without the dmg, and the release text says so
 #   Flatpak       flatpak.yml        branch=nightly, x86_64 + aarch64
 # The skip check reads "kk-nightly-sha: <commit>" from the text of the nightly release;
 # scripts/publish_nightly.sh writes it last, so a half-published day is built again.
@@ -86,10 +88,20 @@ jobs:
       ref: ${{ needs.check.outputs.sha }}
       tests: quick
 
+  macos:
+    needs: check
+    if: ${{ needs.check.outputs.build == 'true' }}
+    uses: ./.github/workflows/macos.yml
+    with:
+      ref: ${{ needs.check.outputs.sha }}
+      nightly: true
+      tests: quick
+
   publish:
-    # Only on the default branch and only when every build and every test above passed.
-    needs: [check, linux, arm64, windows]
-    if: ${{ needs.check.outputs.build == 'true' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+    # Only on the default branch and only when every build and every test above passed; macOS is waited for but
+    # not required.
+    needs: [check, linux, arm64, windows, macos]
+    if: ${{ !cancelled() && needs.check.outputs.build == 'true' && needs.linux.result == 'success' && needs.arm64.result == 'success' && needs.windows.result == 'success' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -113,6 +125,9 @@ jobs:
           cp parts/KinoklipNightly-aarch64/KinoklipNightly-aarch64.AppImage* out/
           cp parts/Kinoklip-windows-x86_64/Kinoklip-windows-x86_64.zip out/KinoklipNightly-windows-x86_64.zip
           cp parts/Kinoklip-windows-x86_64-setup/Kinoklip-windows-x86_64-setup.exe out/KinoklipNightly-windows-x86_64-setup.exe
+          if [ "${{ needs.macos.result }}" = success ]; then
+            cp parts/Kinoklip-macos-arm64/*.dmg out/KinoklipNightly-macos-arm64.dmg
+          fi
           echo "${{ needs.check.outputs.sha }}" > out/commit.txt
           chmod +x out/*.AppImage
           ls -l out

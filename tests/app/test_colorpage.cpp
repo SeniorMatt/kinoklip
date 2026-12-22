@@ -402,7 +402,7 @@ private slots:
         QVERIFY(f.session()->commit(animated, QStringLiteral("Key")));
         f.project.timeline()->setPlayhead(20);
         Q_EMIT f.page()->primaries()->field(gk::Saturation)->valueCommitted(0.5);
-        const AnimatedValue& sat = f.grade(f.first).nodes[0].params.values[gk::Saturation];
+        const AnimatedValue sat = f.grade(f.first).nodes[0].params.values[gk::Saturation];
         QCOMPARE(sat.keys.size(), 2);
         QCOMPARE(sat.valueAt(20), 0.5);
         QCOMPARE(sat.valueAt(0), 1.0);

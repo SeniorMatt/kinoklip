@@ -1,46 +1,30 @@
-# macOS packaging (not implemented yet)
+# macOS packaging (preview)
 
-Plan for a macOS build of Kinoklip. Nothing here is automated yet.
+`.github/workflows/macos.yml` builds an Apple silicon app on GitHub's `macos-15` Mac. Qt, FFmpeg and the other libraries
+come from Homebrew. There is no Intel build: Homebrew has no ready packages for Intel Macs any more, so GitHub's free
+Intel runner would have to compile Qt and FFmpeg first.
 
-## 1. Toolchain and dependencies
-- Xcode command line tools (Apple Clang, C++20), CMake >= 3.24, Ninja.
-- Qt 6.4.x for macOS (online installer; ships universal x86_64 + arm64 frameworks).
-- FFmpeg 6.1 built from source **twice** (x86_64 and arm64, `--enable-shared --enable-gpl
-  --enable-videotoolbox --enable-libx264 --enable-libx265 --enable-libdav1d --enable-libaom
-  --enable-libvpx --enable-libopus --enable-libmp3lame --enable-libwebp`) and its codec libs
-  likewise, then merged with `lipo -create`. Homebrew bottles are single-architecture and
-  depend on `/opt/homebrew` paths, so they are only good for local development.
-  Alternative: vcpkg with triplets `x64-osx-dynamic` and `arm64-osx-dynamic`, merged with lipo.
+- `scripts/package_macos.sh <build> <version> <out>` makes the dmg: icon, Qt frameworks (`macdeployqt`), the other
+  libraries (`dylibbundler`), the probe helper programs, `share/kinoklip`, an ad-hoc signature. The oldest macOS it starts
+  on is the one the Homebrew libraries were built for; the script writes it into `Info.plist`.
+- `scripts/macos_smoke.sh <dmg> <out>` starts that app: `--version`, a screenshot of every page, two renders.
+- The nightly publishes `KinoklipNightly-macos-arm64.dmg`. If macOS fails, the other platforms are published without it.
 
-## 2. Universal build
-- `cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
-  -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0`
-- `MACOSX_BUNDLE ON` is already set on the target; add an `Info.plist` template
-  (bundle id `org.kinoklip.Kinoklip`, version, `CFBundleDocumentTypes` for `.kkproj` and the
-  video types, `NSMicrophoneUsageDescription` if recording is added) and an `.icns` rendered
-  from `resources/icons/app/kinoklip-<size>.png` (`iconutil -c icns`).
-- Hardware: VideoToolbox decode/encode via FFmpeg. OpenGL 3.3 core works but is deprecated on
-  macOS; Metal (via QRhi or a Metal backend of the compositor) is the long-term path.
+## Differences from Linux
+- Settings are ini files in `~/.config/kinoklip/`.
+- Hardware decoding and encoding use VideoToolbox, with the processor as the fallback.
+- Audio plugins: no LV2; CLAP plugins packed as macOS bundles are not found yet.
+- No ONNX Runtime, so the features that need it are missing.
+- No self-update.
 
-## 3. Deployment
-1. `macdeployqt build/Kinoklip.app` (copies Qt frameworks + cocoa platform plugin, styles,
-   imageformats, iconengines, multimedia/ffmpeg) and then copy the FFmpeg dylibs into
-   `Contents/Frameworks`.
-2. Fix install names with `install_name_tool -id @rpath/... ` / `-change` and add
-   `-add_rpath @executable_path/../Frameworks`; check with `otool -L` that nothing points to
-   `/opt/homebrew` or `/usr/local`.
-3. Verify both slices: `lipo -info` on every binary in the bundle.
+## Not done
+- Intel Macs (see above).
+- Signing and notarization, below.
 
-## 4. Signing and notarization
-1. `codesign --deep --force --options runtime --timestamp --entitlements kinoklip.entitlements
-   --sign "Developer ID Application: ..." Kinoklip.app` (sign nested dylibs/frameworks first;
-   `--deep` alone is discouraged). Entitlements: none special unless JIT/unsigned memory is
-   needed (it is not).
-2. Package as `.dmg` (`hdiutil create` or `create-dmg`), sign the dmg.
-3. `xcrun notarytool submit Kinoklip.dmg --keychain-profile <profile> --wait`, then
-   `xcrun stapler staple Kinoklip.dmg`.
-4. Test on a clean machine with Gatekeeper enabled (`spctl -a -vv Kinoklip.app`).
-
-## 5. CI
-- GitHub Actions `macos-14` (arm64) runner; cross-build x86_64 in the same job; cache the
-  FFmpeg build; notarization secrets in the repository's encrypted secrets.
+## What a paid Apple Developer account would add (99 USD a year)
+- A "Developer ID Application" certificate to sign the app, and notarization by Apple. People could then open Kinoklip
+  normally, without the "cannot check this app" message and the Open Anyway step.
+- The steps: sign the libraries, helpers and app with `codesign --options runtime --timestamp --sign "Developer ID
+  Application: ..."`, make the dmg, sign it, `xcrun notarytool submit <dmg> --wait`, `xcrun stapler staple <dmg>`. The
+  certificate and the notarization key would be secrets of the repository.
+- It does not put the app in the Mac App Store; that has its own rules.

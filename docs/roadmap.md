@@ -24,7 +24,7 @@ Version 0.18.0: the bugs and requests from GitHub, a new website, and these four
 - [ ] Platform: fewer dropped frames on the first play of 4K HEVC
 - [x] Color: Versions of a grade (Local and Remote), Groups with Pre-Clip and Post-Clip grades (spec 234, 315)
 
-- [ ] Platform: macOS version (Apple Silicon first, then Intel; signing and notarization) (owner, 2026-12-21)
+- [ ] Platform: macOS version, rest: signing and notarization, Intel Macs, self-update, AI features, CLAP bundles (an Apple silicon preview is in the nightly builds) (owner, 2026-12-21)
 - [ ] Platform: nightly builds every day from the latest code for Linux, ARM, Windows and the Flatpak nightly branch, published only when the full tests pass
 - [ ] Platform: opt-in updater on Windows and macOS (Check for Updates, download, verify, restart)
 - [ ] Tracking: Mocha-style planar tracking map with a surface grid you can pin a picture to (user request, #92)

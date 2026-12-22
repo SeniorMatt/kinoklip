@@ -361,7 +361,11 @@ private slots:
             return dialog.findChild<QDoubleSpinBox*>(QLatin1String(name));
         };
         QComboBox* hw = combo("HwAccel");
+#ifdef Q_OS_MACOS // only Automatic and Off exist on a Mac
+        hw->setCurrentIndex(hw->findData(QStringLiteral("off")));
+#else
         hw->setCurrentIndex(hw->findData(QStringLiteral("vaapi")));
+#endif
         spin("AutosaveMinutes")->setValue(7);
         spin("StillCacheMiB")->setValue(512);
         combo("GpuProcessing")->setCurrentIndex(1);
@@ -386,7 +390,11 @@ private slots:
         saveScreenshot(dialog, QStringLiteral("dialog_preferences"));
         dialog.apply();
         QCOMPARE(changed.count(), 1);
+#ifdef Q_OS_MACOS
+        QCOMPARE(prefs::hwAccel(), prefs::HwAccel::Off);
+#else
         QCOMPARE(prefs::hwAccel(), prefs::HwAccel::Vaapi);
+#endif
         QCOMPARE(prefs::autosaveMinutes(), 7);
         QCOMPARE(prefs::stillCacheMiB(), 512);
         QVERIFY(prefs::forceCpuRendering());

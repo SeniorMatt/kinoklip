@@ -225,8 +225,7 @@ private slots:
 
     void badIndexesFallBackToTheStartPage()
     {
-        const QUrl builtInStart(
-            QLatin1String(GuideIndex::kDefaultBase));
+        const QUrl builtInStart {QLatin1String(GuideIndex::kDefaultBase)};
         for (const QByteArray& text : {QByteArray(), QByteArray("{not json"), QByteArray("[1, 2]"),
                  json("{'formatVersion': 2, 'base': 'https://example.org/', 'articles': [\n"
                       "                    {'id': 'a', 'title': 'A', 'file': 'a.md', 'contexts': "

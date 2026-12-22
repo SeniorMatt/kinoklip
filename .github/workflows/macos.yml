@@ -1,0 +1,136 @@
+name: macOS build
+
+# Unsigned preview: Kinoklip-<version>-macos-<arch>.dmg with Homebrew Qt + FFmpeg, ad-hoc codesign (no Developer ID),
+# then the quick tests (the OpenGL ones on the "cocoa" platform, the runner has a real GL context there) and a start of
+# the packaged app (scripts/macos_smoke.sh). See packaging/macos/readme.md.
+#   gh workflow run macos.yml --ref <branch> -f ref=<branch>
+
+on:
+  push:
+    branches: [feature/macos]  # until the workflow is on the default branch (dispatch needs it there)
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Branch, tag or commit to build (empty = the branch the workflow runs on)"
+        required: false
+        default: ""
+      tests:
+        description: "Tests to run"
+        type: choice
+        options: [none, quick]
+        default: quick
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        default: ""
+      tests:
+        type: string
+        default: quick
+      nightly:
+        description: "Nightly marker; the dmg is uploaded only when tests and app start pass"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    # Apple silicon only: Homebrew has no ready packages for Intel Macs any more (2026), so the free
+    # macos-15-intel runner would have to compile Qt and FFmpeg, which does not fit in a job.
+    name: arm64
+    runs-on: macos-15
+    timeout-minutes: 180
+    env:
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CMAKE_CXX_COMPILER_LAUNCHER: ccache
+      CMAKE_C_COMPILER_LAUNCHER: ccache
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - name: Install build tools and libraries
+        run: |
+          brew update >/dev/null
+          brew install coreutils gnu-sed findutils qt ffmpeg cmake ninja pkgconf ccache libheif libraw dylibbundler python3 >brew.log 2>&1 || { tail -60 brew.log; exit 1; }
+          brew --prefix qt; brew list --versions qt ffmpeg
+      - uses: actions/cache/restore@v4
+        with:
+          path: .ccache
+          key: macos-ccache-arm64-${{ github.sha }}
+          restore-keys: macos-ccache-arm64-
+      - name: Configure
+        run: |
+          QT=$(brew --prefix qt)
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$QT" \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=14.0 -DKK_WITH_ONNXRUNTIME=OFF
+      - name: Build
+        run: |
+          cmake --build build -j"$(sysctl -n hw.ncpu)" -- -k 0 >build.log 2>&1 || { grep -E -B2 -A8 'error:|FAILED:' build.log | head -150; exit 1; }
+          grep -c warning: build.log || true
+          grep -E 'warning:.*(dangling|temporary|uninitialized|-Wreturn-stack|deleted)' build.log | sed 's/.*\(src\|tests\)\//\1\//' | sort -u | head -30 || true
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: .ccache
+          key: macos-ccache-arm64-${{ github.sha }}
+      - name: Package (dmg)
+        run: |
+          VER=$(sed -n 's/^project(.*VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
+          if [ "${{ inputs.nightly }}" = true ]; then export KK_NIGHTLY_BUILD=$(git rev-parse --short=7 HEAD); fi
+          scripts/package_macos.sh build "$VER" dist
+          ls -l dist
+      - name: Upload the dmg
+        if: ${{ !inputs.nightly }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kinoklip-macos-arm64
+          path: dist/*.dmg
+          retention-days: 7
+      - name: Start the packaged app (version, screenshots, renders)
+        id: smoke
+        run: scripts/macos_smoke.sh dist/*.dmg smoke
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.smoke.outcome != 'skipped' }}
+        with:
+          name: macos-smoke-arm64
+          path: smoke
+          retention-days: 7
+      - name: Tests
+        if: ${{ !cancelled() && inputs.tests != 'none' }}
+        run: |
+          export PATH="$(brew --prefix coreutils)/libexec/gnubin:$(brew --prefix gnu-sed)/libexec/gnubin:$PATH"
+          mkdir -p tests/data/generated
+          scripts/make_test_media.sh >media.log 2>&1 || { tail -30 media.log; exit 1; }
+          SKIP='^(test_theme|test_translations|test_formats|test_titlelayers|test_textfit)$'
+          # Pixel-exact and timing tests. GitHub's Macs have no graphics card: OpenGL runs on "Apple Software
+          # Renderer", which does not give the same picture twice (differences of 1, tests ask for 0), takes more
+          # than 5 minutes for the big effect tests, and drops frames in playback. They run one at a time and are
+          # reported, but do not fail the job; on a real Mac they should be run by hand.
+          LOOSE='^(test_compexport|test_compfilters|test_comprender|test_effectorder|test_effects5|test_effectsgap|test_gpuyuv|test_looks|test_playbackengine|test_shaderfx|test_transitions|test_trimtwoup|test_videoeffects|test_videoeffects2)$'
+          show() { grep -E '^FAIL!|^ +(Actual|Expected|Loc)|\*\*\*|tests passed|tests failed|^Total' "$1" | cut -c1-400; }
+          ctest --test-dir build -L quick -E "$SKIP|$LOOSE" -j3 --timeout 300 --repeat until-pass:2 --output-on-failure >tests.log 2>&1 && ok=1 || ok=0
+          show tests.log
+          if [ $ok = 0 ]; then
+            # where the crashed tests crashed
+            for t in $(sed -n 's/.* - \(test_[a-z0-9_]*\) (\(SEGFAULT\|SIGTRAP\|Subprocess aborted\|SIGABRT\|SIGBUS\)).*/\1/p' tests.log | head -6); do
+              echo "=== $t"
+              look=1; case "$t" in test_theme|test_themeswitch|test_resolvelook|test_welcome) look=0 ;; esac
+              for platform in cocoa offscreen; do
+                QT_QPA_PLATFORM=$platform KK_RESOLVE_LOOK=$look perl -e 'alarm shift; exec @ARGV' 300 \
+                  lldb --batch -o run -k 'thread backtrace -c 30' -k quit -- "build/$t" 2>&1 | grep -E 'stop reason|frame #' | head -32
+              done
+            done
+          fi
+          echo "=== Software renderer and timing tests (not a gate)"
+          ctest --test-dir build -R "$LOOSE" -j1 --timeout 600 --output-on-failure >loose.log 2>&1 || true
+          show loose.log | grep -E 'FAIL!|\*\*\*|tests passed|tests failed'
+          [ $ok = 1 ]
+      - name: Upload the nightly dmg
+        if: ${{ inputs.nightly }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kinoklip-macos-arm64
+          path: dist/*.dmg
+          retention-days: 7

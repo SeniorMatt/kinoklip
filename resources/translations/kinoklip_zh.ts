@@ -21437,6 +21437,10 @@ Standard transition of this project</source>
         <source>VAAPI (Intel/AMD)</source>
         <translation>VAAPI（Intel/AMD）</translation>
     </message>
+    <message>
+        <source>Apple VideoToolbox</source>
+        <translation>Apple VideoToolbox</translation>
+    </message>
 </context>
 <context>
     <name>kk::FaderWidget</name>

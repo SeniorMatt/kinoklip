@@ -111,7 +111,7 @@ private:
 
     std::mutex m_mutex;
     HwSerialise m_serialise = HwSerialise::Vaapi;
-    Entry m_entries[5]; ///< indexed by int(HwAccelMode)
+    Entry m_entries[6]; ///< indexed by int(HwAccelMode)
 };
 
 /// Fault injection for tests: the next `count` hardware frame downloads (any decoder, any

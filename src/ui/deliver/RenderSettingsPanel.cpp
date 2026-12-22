@@ -766,10 +766,17 @@ QWidget* RenderSettingsPanel::buildVideoTab()
     addField(m_videoForm, tr("Codec"), m_codec);
     m_encoder = new QComboBox;
     m_encoder->setObjectName(QStringLiteral("RenderEncoder"));
+#ifdef Q_OS_MACOS
+    for (EncoderBackend b :
+        {EncoderBackend::Auto, EncoderBackend::Software, EncoderBackend::VideoToolbox}) {
+        m_encoder->addItem(encoderBackendName(b), int(b));
+    }
+#else
     for (EncoderBackend b : {EncoderBackend::Auto, EncoderBackend::Software, EncoderBackend::Nvenc,
              EncoderBackend::Vaapi, EncoderBackend::Qsv}) {
         m_encoder->addItem(encoderBackendName(b), int(b));
     }
+#endif
 #ifdef Q_OS_WIN
     for (EncoderBackend b : {EncoderBackend::Amf, EncoderBackend::Mf})
         m_encoder->addItem(encoderBackendName(b), int(b));

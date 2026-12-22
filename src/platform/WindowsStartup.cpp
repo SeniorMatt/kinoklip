@@ -45,8 +45,10 @@ void attachParentConsole()
 
 void useIniSettings()
 {
-#ifdef Q_OS_WIN
-    QSettings::setDefaultFormat(QSettings::IniFormat); // %APPDATA%\<organisation>\<application>.ini
+#if defined(Q_OS_WIN) || defined(Q_OS_MACOS)
+    // Windows: %APPDATA%\<organisation>\<application>.ini. macOS: ~/.config/<organisation>/, not
+    // the property lists, whose allKeys() also returns every system-wide preference of the user.
+    QSettings::setDefaultFormat(QSettings::IniFormat);
 #endif
 }
 

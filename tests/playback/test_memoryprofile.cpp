@@ -43,7 +43,9 @@
 #include <QUndoStack>
 
 #ifndef _WIN32
+#ifdef __GLIBC__
 #include <malloc.h>
+#endif
 #endif
 
 using namespace kk;
@@ -287,7 +289,9 @@ private Q_SLOTS:
         settle(300);
         row(QStringLiteral("caches cleared"), compositor->resourceStats());
 #ifndef _WIN32
+#ifdef __GLIBC__
         ::malloc_trim(0);
+#endif
 #endif
         row(QStringLiteral("malloc_trim"), compositor->resourceStats());
 

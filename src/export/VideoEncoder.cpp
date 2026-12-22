@@ -74,7 +74,8 @@ std::vector<AVPixelFormat> preferredFormats(const VideoEncoderConfig& c)
     // TODO(1.13 HDR): NVENC / VAAPI / QSV 10-bit (P010) for HDR renders; today ExportJob only
     // offers software encoders when the file is Rec.2020 / PQ / HLG.
     if (c.backend == EncoderBackend::Vaapi || c.backend == EncoderBackend::Qsv
-        || c.backend == EncoderBackend::Amf || c.backend == EncoderBackend::Mf) {
+        || c.backend == EncoderBackend::Amf || c.backend == EncoderBackend::Mf
+        || c.backend == EncoderBackend::VideoToolbox) {
         return {AV_PIX_FMT_NV12};
     }
     if (c.settings.wideGamut() && codecCarriesHdr(codec) && codec != QLatin1String("prores")) {
@@ -244,6 +245,23 @@ void configureEncoder(AVCodecContext* ctx, AVDictionary** opts, const VideoEncod
         }
     } else if (name.endsWith(QLatin1String("_mf"))) {
         setOpt(opts, "hw_encoding", 1); // fail the probe instead of using Microsoft's software encoder
+        if (name.startsWith(QLatin1String("hevc"))) {
+            ctx->codec_tag = MKTAG('h', 'v', 'c', '1');
+        }
+    } else if (name.endsWith(QLatin1String("_videotoolbox"))) {
+        // allow_sw stays off, so a probe fails instead of using Apple's software encoder.
+        // Constant quality exists on Apple silicon only; VideoToolbox counts 1..100, higher is
+        // better, the render settings count like CRF. Intel Macs get a bit rate instead.
+        if (quality) {
+#ifdef Q_PROCESSOR_ARM
+            ctx->flags |= AV_CODEC_FLAG_QSCALE;
+            ctx->global_quality = FF_QP2LAMBDA * std::clamp(100 - s.quality * 9 / 5, 1, 100);
+#else
+            const double fps = ctx->framerate.den ? av_q2d(ctx->framerate) : 30.0;
+            const double bitsPerPixel = 0.12 * std::pow(2.0, (23 - s.quality) / 6.0);
+            ctx->bit_rate = int64_t(ctx->width * ctx->height * std::max(fps, 1.0) * bitsPerPixel);
+#endif
+        }
         if (name.startsWith(QLatin1String("hevc"))) {
             ctx->codec_tag = MKTAG('h', 'v', 'c', '1');
         }

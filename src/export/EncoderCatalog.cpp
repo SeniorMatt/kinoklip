@@ -70,6 +70,10 @@ constexpr HwRow kHardware[] = {
     {"h264", "h264_mf", EncoderBackend::Mf},
     {"hevc", "hevc_mf", EncoderBackend::Mf},
 #endif
+#ifdef Q_OS_MACOS
+    {"h264", "h264_videotoolbox", EncoderBackend::VideoToolbox},
+    {"hevc", "hevc_videotoolbox", EncoderBackend::VideoToolbox},
+#endif
 };
 
 /// Software encoders per codec, best first.
@@ -615,6 +619,8 @@ const char* backendLabel(EncoderBackend backend)
         return "AMF";
     case EncoderBackend::Mf:
         return "MF";
+    case EncoderBackend::VideoToolbox:
+        return "VideoToolbox";
     default:
         return "?";
     }
@@ -637,6 +643,8 @@ void logSummary(const QString& scope)
         QList<EncoderBackend> order {EncoderBackend::Vaapi, EncoderBackend::Nvenc, EncoderBackend::Qsv};
 #ifdef Q_OS_WIN
         order << EncoderBackend::Amf << EncoderBackend::Mf;
+#elif defined(Q_OS_MACOS)
+        order = {EncoderBackend::VideoToolbox};
 #endif
         for (EncoderBackend backend : order) {
             QStringList codecs;

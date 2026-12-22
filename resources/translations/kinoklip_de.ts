@@ -21450,6 +21450,10 @@ Standardübergang dieses Projekts</translation>
         <source>PQ and HLG need the Rec.2020 color space.</source>
         <translation>PQ und HLG brauchen den Farbraum Rec.2020.</translation>
     </message>
+    <message>
+        <source>Apple VideoToolbox</source>
+        <translation>Apple VideoToolbox</translation>
+    </message>
 </context>
 <context>
     <name>kk::FaderWidget</name>

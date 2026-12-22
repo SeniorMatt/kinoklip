@@ -96,8 +96,19 @@ bool ActionRegistry::readKeymap(
         const QJsonArray list
             = it.value().isArray() ? it.value().toArray() : QJsonArray {it.value().toString()};
         for (const QJsonValue& v : list) {
-            const QKeySequence key
-                = QKeySequence::fromString(v.toString(), QKeySequence::PortableText);
+            QString text = v.toString();
+#ifdef Q_OS_MACOS
+            // Qt turns Ctrl into Cmd on a Mac, and macOS keeps Cmd+Tab (app switcher) and
+            // Cmd+Space (Spotlight) for itself. Built-in profiles only: Control+Tab is what Mac
+            // programs use for tabs ("Meta" is the Control key there).
+            if (path.startsWith(u':')) {
+                if (text == QLatin1String("Ctrl+Tab") || text == QLatin1String("Ctrl+Shift+Tab"))
+                    text.replace(QLatin1String("Ctrl+"), QLatin1String("Meta+"));
+                else if (text == QLatin1String("Ctrl+Space"))
+                    text = QStringLiteral("Alt+Space");
+            }
+#endif
+            const QKeySequence key = QKeySequence::fromString(text, QKeySequence::PortableText);
             if (!key.isEmpty())
                 keys.append(key);
         }

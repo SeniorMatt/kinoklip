@@ -20,6 +20,7 @@ enum class HwAccelMode {
     Cuda,
     Vaapi,
     Vulkan,
+    VideoToolbox, ///< macOS
 };
 
 /// What one hardware backend can do on this machine (see hwCapabilities()).

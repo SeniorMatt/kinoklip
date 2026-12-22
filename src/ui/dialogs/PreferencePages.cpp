@@ -419,8 +419,15 @@ public:
         auto* form = makeForm(this);
         m_hwAccel = new QComboBox;
         m_hwAccel->setObjectName(QStringLiteral("HwAccel"));
-        for (const QString& id : prefs::hwAccelIds())
+        for (const QString& id : prefs::hwAccelIds()) {
+#ifdef Q_OS_MACOS
+            // VideoToolbox is what "Automatic" uses; the other methods do not exist on a Mac.
+            const prefs::HwAccel mode = prefs::hwAccelFromString(id);
+            if (mode != prefs::HwAccel::Auto && mode != prefs::HwAccel::Off)
+                continue;
+#endif
             m_hwAccel->addItem(hwAccelLabel(prefs::hwAccelFromString(id)), id);
+        }
         m_hwAccel->setCurrentIndex(m_hwAccel->findData(prefs::hwAccelToString(prefs::hwAccel())));
         for (int i = 0; i < m_hwAccel->count(); ++i) {
             QString tip;

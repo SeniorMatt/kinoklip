@@ -683,6 +683,12 @@ void registerStandardActions(ActionRegistry& registry)
     about->setText(about->text().arg(QGuiApplication::applicationDisplayName()));
     QAction* quit = registry.action(QStringLiteral("file.quit"));
     quit->setText(quit->text().arg(QGuiApplication::applicationDisplayName()));
+    // The Mac application menu takes About, Preferences and Quit. Nothing else may move there: Qt's default
+    // role guesses from the text ("Settings…", "Exit …") and would.
+    for (const QString& id : registry.ids()) {
+        if (QAction* action = registry.action(id))
+            action->setMenuRole(QAction::NoRole);
+    }
     about->setMenuRole(QAction::AboutRole);
     registry.action(QStringLiteral("help.about_qt"))->setMenuRole(QAction::AboutQtRole);
     registry.action(QStringLiteral("file.quit"))->setMenuRole(QAction::QuitRole);

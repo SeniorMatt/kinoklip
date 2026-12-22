@@ -214,7 +214,7 @@ void GlVideo::uploadPlanes(GlKit& kit, PlaneTextures& t, const media::VideoFrame
                     *dst++ = uint8_t(std::min(int(row[x]) >> shift, 255));
             }
             data = t.narrow.data();
-            pf = {channels == 2 ? GL_RG8 : GL_R8, pf.format, GL_UNSIGNED_BYTE};
+            pf = {GLenum(channels == 2 ? GL_RG8 : GL_R8), pf.format, GL_UNSIGNED_BYTE};
             gl->glPixelStorei(GL_UNPACK_ROW_LENGTH, size.width());
         }
         // The copy goes through a pixel unpack buffer: the driver then moves the bytes to the GPU by

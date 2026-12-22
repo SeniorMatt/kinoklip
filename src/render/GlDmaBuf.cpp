@@ -123,7 +123,7 @@ bool GlDmaBuf::probe(QOpenGLContext* context, QString* why)
     if (!context) {
         return fail(QStringLiteral("no GL context"));
     }
-#ifdef Q_OS_WIN
+#if defined(Q_OS_WIN) || defined(Q_OS_MACOS)
     return fail(QStringLiteral("DMA-BUF import is Linux only"));
 #else
     const auto* egl = context->nativeInterface<QNativeInterface::QEGLContext>();

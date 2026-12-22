@@ -9,7 +9,8 @@
 #                                               files come from DIR, the commit is already on GitHub)
 #
 # DIR holds KinoklipNightly-x86_64.AppImage + .zsync (required) and, when the daily run made them,
-# KinoklipNightly-aarch64.AppImage + .zsync and KinoklipNightly-windows-x86_64{.zip,-setup.exe}. The
+# KinoklipNightly-aarch64.AppImage + .zsync, KinoklipNightly-windows-x86_64{.zip,-setup.exe} and
+# KinoklipNightly-macos-arm64.dmg (missing when the macOS build failed; the page text says so). The
 # release keeps exactly that set, replaced on every publish, and the "nightly" tag moves to the
 # build's commit. The page text ends with a marker "kk-nightly-sha: <commit>" that nightly.yml reads
 # to skip a day without new commits, and the in-app updater reads to see a newer nightly. Windows
@@ -55,7 +56,7 @@ git cat-file -e "$COMMIT^{commit}" || { log "unknown commit $COMMIT"; exit 1; }
 FILES=$(cd "$OUT" && ls KinoklipNightly-* 2>/dev/null | grep -v '\.sha256$' | sort)
 (cd "$OUT" && sha256sum $FILES > SHA256SUMS-nightly.txt)
 for f in $FILES; do
-    case "$f" in *windows*) (cd "$OUT" && sha256sum "$f" > "$f.sha256") ;; esac
+    case "$f" in *windows* | *macos*) (cd "$OUT" && sha256sum "$f" > "$f.sha256") ;; esac
 done
 
 NOTES="${1:-}"
@@ -76,6 +77,12 @@ if [ -z "$NOTES" ]; then
         echo "> The automatic tests passed, but nobody has used this build yet. Keep backups of your projects."
         echo
         echo "Windows: the zip is portable and the -setup.exe installs per user; both can update from inside the app (Help > Check for Updates)."
+        echo
+        if [ -f "$OUT/KinoklipNightly-macos-arm64.dmg" ]; then
+            echo "macOS (preview, Apple silicon): KinoklipNightly-macos-arm64.dmg is not notarized; after the first try, allow it in System Settings > Privacy & Security > Open Anyway."
+        elif [ -n "$FROM_CI" ]; then
+            echo "macOS: the preview build or its tests failed for this commit, so there is no dmg today."
+        fi
         echo
         echo "Open it with Gear Lever once, and every new nightly build arrives as a one-click update."
         echo
@@ -130,5 +137,12 @@ rm -rf "$LEG"
 # day publishes nothing at all, so the set is always complete).
 gh release view "$TAG" --json assets -q '.assets[].name' |
     { grep -E '^Kinoklip-(dev|nightly)-' || true; } | while read -r a; do gh release delete-asset "$TAG" "$a" -y; done
+
+# A day whose macOS build failed must not keep an older dmg next to newer files.
+if [ -n "$FROM_CI" ] && [ ! -f "$OUT/KinoklipNightly-macos-arm64.dmg" ]; then
+    for a in KinoklipNightly-macos-arm64.dmg KinoklipNightly-macos-arm64.dmg.sha256; do
+        gh release delete-asset "$TAG" "$a" -y >/dev/null 2>&1 || true
+    done
+fi
 
 log "published $STAMP: https://github.com/SeniorMatt/kinoklip/releases/tag/$TAG"

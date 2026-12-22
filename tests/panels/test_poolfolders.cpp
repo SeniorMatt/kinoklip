@@ -386,7 +386,11 @@ private slots:
             index, QItemSelectionModel::ClearAndSelect | QItemSelectionModel::Rows);
         QCOMPARE(panel.selectedBinIds(), QStringList {shots});
         QVERIFY(panel.selectedMediaIds().isEmpty());
+#ifdef Q_OS_MACOS // Return renames on a Mac (Qt's item views, as in Finder)
+        QTest::keyClick(l, Qt::Key_Return);
+#else
         QTest::keyClick(l, Qt::Key_F2);
+#endif
         auto* editor = l->findChild<QLineEdit*>();
         QVERIFY(editor && editor->isVisible());
         editor->selectAll();

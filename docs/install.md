@@ -61,6 +61,21 @@ one-click file: [org.kinoklip.Kinoklip-nightly.flatpakref](https://seniormatt.gi
 Found a bug or something that works differently from Resolve? Please
 [open an issue](https://github.com/SeniorMatt/kinoklip/issues/new/choose) and say which build you used.
 
+## macOS (preview)
+
+There is an early macOS preview. It is built and tested automatically, but it has had very little use on real Macs, so expect
+problems and keep backups of your projects. It needs macOS 15 or newer. Until a release carries the file, take the
+`KinoklipNightly-macos-arm64.dmg` from the [nightly release](https://github.com/SeniorMatt/kinoklip/releases/tag/nightly)
+(Apple silicon).
+
+The app is **not notarized** by Apple, so macOS blocks it the first time:
+
+1. Open the dmg and drag Kinoklip to Applications.
+2. Start it once. macOS says it cannot check the app; close that message.
+3. Open System Settings > Privacy & Security, scroll to the message about Kinoklip and choose **Open Anyway**.
+
+It does not update itself: download the newer dmg and replace the app.
+
 ## Nix / NixOS
 
 The repository is a Nix flake (x86_64 and aarch64 Linux), built from source with nixpkgs libraries:

@@ -314,7 +314,7 @@ private slots:
         QString error;
         QVERIFY2(lib->moveToTrash(p, &error), qPrintable(error));
         QVERIFY(!QFileInfo::exists(p));
-#ifndef Q_OS_WIN // Windows has the Recycle Bin (QFile::moveToTrash), not the freedesktop folders
+#if !defined(Q_OS_WIN) && !defined(Q_OS_MACOS) // those have their own trash, not the freedesktop folders
         // The freedesktop trash of the (isolated) XDG data dir has it, with its .trashinfo.
         const QString trash = qEnvironmentVariable("XDG_DATA_HOME") + QStringLiteral("/Trash");
         QVERIFY2(QFileInfo::exists(trash + QStringLiteral("/files/Old Cut.kkproj"))

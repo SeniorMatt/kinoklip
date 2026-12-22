@@ -249,7 +249,9 @@ void checkVideoDecoding(const QString& videoFile, Report* report)
     QString out;
     out += QStringLiteral("Hardware video decoding\n");
     QStringList problems;
+#ifndef Q_OS_MACOS // render nodes, NVIDIA's driver and Quick Sync do not exist on a Mac
     out += line(QStringLiteral("GPU render nodes"), renderNodes(&problems));
+#endif
     for (const media::HwDeviceInfo& info : media::hwCapabilities()) {
         out += line(info.name, backendLine(info));
         if (info.available) {
@@ -257,12 +259,14 @@ void checkVideoDecoding(const QString& videoFile, Report* report)
             report->hardwareBackends.append(info.name);
         }
     }
+#ifndef Q_OS_MACOS
     if (!media::nvidiaDriverPresent())
         problems.append(QStringLiteral("No NVIDIA driver is loaded (/dev/nvidiactl is missing): "
                                        "CUDA / NVDEC is not possible."));
     if (!media::qsvRuntimePresent())
         problems.append(QStringLiteral("No Intel Quick Sync runtime (oneVPL / libmfx-gen) was found: "
                                        "Quick Sync is not used."));
+#endif
     if (report->softwareRenderer)
         problems.append(QStringLiteral("OpenGL runs on the CPU (%1): pictures are not shown by a "
                                        "graphics card, and zero-copy hardware decoding is off.")
@@ -287,8 +291,13 @@ void checkVideoDecoding(const QString& videoFile, Report* report)
         {
             media::HwAccelMode mode;
             const char* name;
-        } modes[] = {{media::HwAccelMode::Auto, "Auto"}, {media::HwAccelMode::Vaapi, "VAAPI"},
-            {media::HwAccelMode::Cuda, "CUDA"}, {media::HwAccelMode::Vulkan, "Vulkan"},
+        } modes[] = {{media::HwAccelMode::Auto, "Auto"},
+#ifdef Q_OS_MACOS
+            {media::HwAccelMode::VideoToolbox, "VideoToolbox"},
+#else
+            {media::HwAccelMode::Vaapi, "VAAPI"}, {media::HwAccelMode::Cuda, "CUDA"},
+            {media::HwAccelMode::Vulkan, "Vulkan"},
+#endif
             {media::HwAccelMode::Off, "Off (software)"}};
         for (const auto& m : modes) {
             media::VideoDecoder decoder;

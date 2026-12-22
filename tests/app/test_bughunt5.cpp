@@ -305,7 +305,7 @@ private slots:
         QTest::mouseMove(wheel, (c + QPointF(1, 0)).toPoint());
         QTest::mouseMove(wheel, (c + QPointF(2, 0)).toPoint());
         QTest::mouseRelease(wheel, Qt::LeftButton, {}, (c + QPointF(2, 0)).toPoint());
-        const GradeNode& n = f.grade(f.clips[0]).nodes.first();
+        const GradeNode n = f.grade(f.clips[0]).nodes.first();
         auto luma = [&](const GradeNode& node) {
             return 0.2126 * node.value(gk::LiftR, 0) + 0.7152 * node.value(gk::LiftG, 0)
                 + 0.0722 * node.value(gk::LiftB, 0);
@@ -316,7 +316,7 @@ private slots:
         // The reset arrow.
         const int base = f.steps();
         QTest::mouseClick(wheel, Qt::LeftButton, {}, wheel->resetRect().center().toPoint());
-        const GradeNode& reset = f.grade(f.clips[0]).nodes.first();
+        const GradeNode reset = f.grade(f.clips[0]).nodes.first();
         for (int ch = 0; ch < 4; ++ch)
             QCOMPARE(reset.value(gk::wheelKey(gk::Wheel::Lift, ch), 0), 0.0);
         QCOMPARE(f.steps(), base + 1);
@@ -337,7 +337,7 @@ private slots:
         QTest::mouseMove(wheel, (c + QPointF(10, 0)).toPoint());
         QTest::mouseMove(wheel, (c + QPointF(20, 0)).toPoint());
         QTest::mouseRelease(wheel, Qt::LeftButton, {}, (c + QPointF(20, 0)).toPoint());
-        const GradeNode& n = f.grade(f.clips[0]).nodes.first();
+        const GradeNode n = f.grade(f.clips[0]).nodes.first();
         const double expected = 1.0 + wheel->deltaFor(QPointF(20.0 / wheel->puckThrowPx(), 0))[2];
         QVERIFY2(std::abs(n.value(gk::GainB, 0) - expected) < 1e-6,
             qPrintable(QString::number(n.value(gk::GainB, 0))));
@@ -534,7 +534,9 @@ private slots:
         f.action("view.page_color")->trigger();
         auto* highlight = f.window->findChild<QToolButton*>(QStringLiteral("ColorHighlightButton"));
         QVERIFY(highlight);
-        QVERIFY(highlight->toolTip().contains(QStringLiteral("Shift+H")));
+        // As the platform writes it (a Mac shows the symbols).
+        QVERIFY(highlight->toolTip().contains(
+            QKeySequence(QStringLiteral("Shift+H")).toString(QKeySequence::NativeText)));
         f.actions.setShortcuts(
             QStringLiteral("color.highlight"), {QKeySequence(QStringLiteral("F8"))});
         QVERIFY2(

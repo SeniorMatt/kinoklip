@@ -1044,7 +1044,11 @@ BundleInfo describeBundle(const QString& bundleDir)
     out.bundlePath = bundleDir;
     out.binary = bundleBinary(bundleDir);
     if (out.binary.isEmpty()) {
+#ifdef Q_OS_MACOS
+        out.error = QStringLiteral("the bundle has no binary for this machine (Contents/MacOS/*.ofx)");
+#else
         out.error = QStringLiteral("the bundle has no binary for this machine (Contents/Linux-x86-64/*.ofx)");
+#endif
         return out;
     }
     Binary* bin = loadBinary(out.binary, &out.error);

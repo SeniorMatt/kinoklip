@@ -96,7 +96,7 @@ private slots:
         QCOMPARE(p.exitCode(), 0);
         const MediaInfo info = probe(path);
         QVERIFY2(info.valid, qPrintable(info.error));
-        QCOMPARE(info.frameRate, (Rational {num, den}));
+        QCOMPARE(info.frameRate, (Rational {int(num), int(den)}));
     }
 
     void videoOnly()

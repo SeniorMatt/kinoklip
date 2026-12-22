@@ -113,10 +113,15 @@ private Q_SLOTS:
         auto* enc = panel->findChild<QComboBox*>(QStringLiteral("RenderEncoder"));
         QVERIFY(enc);
         s = panel->settings();
-        s.video.encoder = EncoderBackend::Nvenc;
+#ifdef Q_OS_MACOS // the Mac list offers VideoToolbox instead of NVENC
+        const EncoderBackend hardware = EncoderBackend::VideoToolbox;
+#else
+        const EncoderBackend hardware = EncoderBackend::Nvenc;
+#endif
+        s.video.encoder = hardware;
         panel->setSettings(s);
         QCOMPARE(panel->settings().video.encoder, EncoderBackend::Software);
-        const int nv = enc->findData(int(EncoderBackend::Nvenc));
+        const int nv = enc->findData(int(hardware));
         QVERIFY(nv >= 0);
         QVERIFY(enc->itemText(nv).contains(QStringLiteral("HDR")));
         QVERIFY(!(enc->model()->flags(enc->model()->index(nv, 0)) & Qt::ItemIsEnabled));

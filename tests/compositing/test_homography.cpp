@@ -138,7 +138,14 @@ private slots:
         }
         const auto fit = estimateHomography(from, to);
         QVERIFY(fit);
-        QVERIFY2(maxError(fit->h, want, scatter(200, 23)) < 0.3,
+        // std::normal_distribution draws other noise with Clang's libc++ (macOS): on that draw even a least
+        // squares fit of exactly the good pairs is 0.58 px off somewhere.
+#ifdef _LIBCPP_VERSION
+        constexpr double kLimit = 0.65;
+#else
+        constexpr double kLimit = 0.3;
+#endif
+        QVERIFY2(maxError(fit->h, want, scatter(200, 23)) < kLimit,
             qPrintable(QString::number(maxError(fit->h, want, scatter(200, 23)))));
         QCOMPARE(fit->inliers.size(), from.size());
         int wrong = 0;

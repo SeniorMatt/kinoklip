@@ -251,6 +251,11 @@ QString bundleBinary(const QString& bundleDir)
 {
 #if defined(_WIN32)
     const QStringList archs = {QStringLiteral("Win64")};
+#elif defined(__APPLE__) && defined(__aarch64__)
+    // OpenFX: "MacOS" holds a universal or (older plugins) the only binary.
+    const QStringList archs = {QStringLiteral("MacOS-arm-64"), QStringLiteral("MacOS")};
+#elif defined(__APPLE__)
+    const QStringList archs = {QStringLiteral("MacOS-x86-64"), QStringLiteral("MacOS")};
 #elif defined(__aarch64__)
     const QStringList archs = {QStringLiteral("Linux-arm-64"), QStringLiteral("Linux-arm64"),
         QStringLiteral("Linux-aarch64")};
