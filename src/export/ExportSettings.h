@@ -203,6 +203,9 @@ struct ExportSettings
     /// Output size for @p timeline (custom size or timeline size; rounded down to even for
     /// chroma-subsampled codecs; at least 2x2).
     [[nodiscard]] QSize outputSize(const TimelineData& timeline) const;
+    /// Size of the timeline's picture inside outputSize(): smaller in one direction when the shapes
+    /// differ (black bars fill the rest; the picture is never stretched).
+    [[nodiscard]] QSize pictureSize(const TimelineData& timeline) const;
     /// Frame range [first, end) for @p timeline. An empty timeline yields an empty range.
     [[nodiscard]] std::pair<int64_t, int64_t> frameRange(const TimelineData& timeline) const;
 

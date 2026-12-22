@@ -151,6 +151,18 @@ QImage overBlack(const QImage& image)
     return out;
 }
 
+/// @p picture in the middle of a black image of @p size pixels (bars above and below or beside it).
+QImage withBars(const QImage& picture, QSize size)
+{
+    QImage out(size, QImage::Format_ARGB32_Premultiplied);
+    out.fill(Qt::black);
+    QPainter painter(&out);
+    painter.setCompositionMode(QPainter::CompositionMode_Source); // keeps its transparency
+    painter.drawImage(
+        (size.width() - picture.width()) / 2, (size.height() - picture.height()) / 2, picture);
+    return out;
+}
+
 } // namespace
 
 ExportJob::ExportJob(ExportSettings settings, std::shared_ptr<const TimelineData> timeline,
@@ -237,7 +249,8 @@ ExportResult ExportJob::runStill()
     const auto [first, end] = m_settings.frameRange(*m_timeline);
     Q_UNUSED(end);
     const QSize size = m_settings.outputSize(*m_timeline);
-    RenderRequest request {m_timeline, m_media, first, size, Quality::Full, OutputImage};
+    const QSize pictureSize = m_settings.pictureSize(*m_timeline);
+    RenderRequest request {m_timeline, m_media, first, pictureSize, Quality::Full, OutputImage};
     request.exportDecode = true;
     request.subtitles = m_settings.burnsInSubtitles();
     request.proxies = m_proxies;
@@ -248,8 +261,9 @@ ExportResult ExportJob::runStill()
         return result;
     }
     const bool jpeg = m_settings.video.codec == QLatin1String("mjpeg");
-    const QImage image
-        = (jpeg || !m_settings.keepsAlpha()) ? overBlack(frame->image) : frame->image;
+    QImage image = (jpeg || !m_settings.keepsAlpha()) ? overBlack(frame->image) : frame->image;
+    if (pictureSize != size)
+        image = withBars(image, size);
     // JPEG quality: map the qscale-like setting (2 best .. 31 worst) onto Qt's 100..0.
     const int quality = jpeg ? std::clamp(100 - (m_settings.video.quality - 2) * 3, 1, 100) : -1;
     if (!image.save(m_settings.outputPath, jpeg ? "JPEG" : "PNG", quality)) {
@@ -536,8 +550,9 @@ ExportResult ExportJob::runStreams(const ProgressCallback& progress)
     QImage converted; // reused when the compositor delivers another format
     // The GPU converts the picture to the encoder's YUV format before the readback: no RGBA
     // readback and no colour conversion on the CPU (KINOKLIP_EXPORT_GPU_YUV=0 turns it off).
-    const YuvFormat gpuYuv
-        = s.hasVideo() && m_compositor->isGpu() && gpuYuvAllowed(m_compositor->backendDescription())
+    // Not with black bars: they are added to the finished picture here.
+    const QSize pictureSize = s.pictureSize(tl);
+    const YuvFormat gpuYuv = s.hasVideo() && pictureSize == size && m_compositor->isGpu() && gpuYuvAllowed(m_compositor->backendDescription())
         ? video.gpuYuvFormat()
         : YuvFormat::None;
     const bool traceFrames = qEnvironmentVariableIsSet("KINOKLIP_EXPORT_TRACE");
@@ -580,7 +595,8 @@ ExportResult ExportJob::runStreams(const ProgressCallback& progress)
                 (void)m_compositor->renderAsync(std::move(request));
             }
             while (int64_t(inFlight.size()) < kFramesInFlight && requested < total) {
-                RenderRequest request {m_timeline, m_media, first + requested, size, Quality::Full,
+                RenderRequest request {m_timeline, m_media, first + requested, pictureSize,
+                    Quality::Full,
                     gpuYuv != YuvFormat::None ? OutputYuv : OutputImage};
                 request.yuv = gpuYuv;
                 request.subtitles = s.burnsInSubtitles();
@@ -613,7 +629,10 @@ ExportResult ExportJob::runStreams(const ProgressCallback& progress)
                 return failWith(tr("Rendering frame %1 failed.").arg(first + done), false);
             }
             const QImage* image = &frame->image;
-            if (!isYuv
+            if (!isYuv && pictureSize != size) {
+                converted = withBars(frame->image, size);
+                image = &converted;
+            } else if (!isYuv
                 && (image->format() != QImage::Format_ARGB32_Premultiplied
                     || image->size() != size)) {
                 converted = frame->image.convertToFormat(QImage::Format_ARGB32_Premultiplied)

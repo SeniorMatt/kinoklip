@@ -85,7 +85,7 @@ quint64 startQuickExport(
         return fail(QObject::tr("No project is open."));
     ExportSettings settings;
     const ExportPresets presets;
-    if (!presets.apply(request.presetId, settings))
+    if (!presets.apply(request.presetId, settings, ctx.project->timeline()->data()))
         return fail(QObject::tr("Unknown export preset."));
     const QString base = request.fileName.trimmed();
     if (base.isEmpty() || request.folder.trimmed().isEmpty())

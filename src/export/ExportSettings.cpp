@@ -175,6 +175,18 @@ QSize ExportSettings::outputSize(const TimelineData& timeline) const
     return {std::clamp(w, 2, kMaxDimension), std::clamp(h, 2, kMaxDimension)};
 }
 
+QSize ExportSettings::pictureSize(const TimelineData& timeline) const
+{
+    const QSize out = outputSize(timeline);
+    if (timeline.width <= 0 || timeline.height <= 0)
+        return out;
+    const QSize fit = QSize(timeline.width, timeline.height).scaled(out, Qt::KeepAspectRatio);
+    // Rounding to whole (even) pixels is not another shape: no hairline bars.
+    if (out.width() - fit.width() <= 2 && out.height() - fit.height() <= 2)
+        return out;
+    return fit.expandedTo(QSize(2, 2));
+}
+
 std::pair<int64_t, int64_t> ExportSettings::frameRange(const TimelineData& timeline) const
 {
     const int64_t end = timeline.duration();

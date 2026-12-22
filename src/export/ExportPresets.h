@@ -39,6 +39,10 @@ public:
     /// Settings of preset @p id applied on top of @p base (keeps output path and range).
     /// @return false if the id is unknown.
     [[nodiscard]] bool apply(const QString& id, ExportSettings& base) const;
+    /// The same for a render of @p timeline: a built-in wide preset (1920 x 1080) on a vertical
+    /// timeline renders 1080 x 1920. A user preset keeps the size it was saved with.
+    [[nodiscard]] bool apply(
+        const QString& id, ExportSettings& base, const TimelineData& timeline) const;
 
     /// Saves @p settings as user preset @p name (replaces one with the same name).
     /// @return the preset id, or empty with a message in @p error.

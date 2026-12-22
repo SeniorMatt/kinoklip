@@ -314,6 +314,54 @@ private Q_SLOTS:
         QVERIFY(ExportPresets().find(QStringLiteral("audio_mp3")));
     }
 
+    // A wide preset on a vertical timeline turns; any other shape gets bars, never a stretched picture.
+    void otherShapesAreNotStretched()
+    {
+        const TimelineData tall = emptyTimeline(1080, 1920);
+        const TimelineData wide = emptyTimeline(1920, 1080);
+        const ExportPresets presets;
+        ExportSettings s;
+        QVERIFY(presets.apply(QStringLiteral("youtube_1080p"), s, tall));
+        QCOMPARE(s.outputSize(tall), QSize(1080, 1920));
+        QCOMPARE(s.pictureSize(tall), QSize(1080, 1920));
+        QVERIFY(presets.apply(QStringLiteral("youtube_1080p"), s, wide));
+        QCOMPARE(s.outputSize(wide), QSize(1920, 1080));
+        QCOMPARE(s.pictureSize(wide), QSize(1920, 1080));
+        QCOMPARE(s.outputSize(tall), QSize(1920, 1080)); // chosen by hand: beside black bars
+        QCOMPARE(s.pictureSize(tall), QSize(608, 1080));
+        QVERIFY(presets.apply(QStringLiteral("tiktok_vertical"), s, wide));
+        QCOMPARE(s.outputSize(wide), QSize(1080, 1920));
+        QCOMPARE(s.pictureSize(wide), QSize(1080, 608));
+
+        if (!m_skip.isEmpty())
+            QSKIP(qPrintable(m_skip));
+        Project project;
+        project.beginEdit(QStringLiteral("tall"));
+        TimelineData& tl = project.timeline()->mutableData();
+        tl.width = 180;
+        tl.height = 320;
+        tl.fps = {25, 1};
+        addClip(tl, TrackType::Video, 0, solidClip(tl, Qt::white, 0, 3));
+        project.endEdit();
+        ExportSettings bars;
+        bars.video.width = 640;
+        bars.video.height = 320;
+        bars.video.speed = QStringLiteral("fast");
+        bars.audio.enabled = false;
+        bars.outputPath = m_dir.filePath(QStringLiteral("bars.mp4"));
+        ExportJob job(bars, project.timeline()->snapshot(),
+            makeMediaPathMap(project.mediaPool()->state()));
+        job.setCompositor(m_compositor.get());
+        const ExportResult result = job.run();
+        QVERIFY2(result.ok, qPrintable(result.error));
+        const QImage frame = decodeAt(result.outputPath, 0);
+        QCOMPARE(frame.size(), QSize(640, 320));
+        QVERIFY(qGray(frame.pixel(200, 160)) < 20); // bar
+        QVERIFY(qGray(frame.pixel(240, 160)) > 230); // the picture starts at 230
+        QVERIFY(qGray(frame.pixel(400, 160)) > 230);
+        QVERIFY(qGray(frame.pixel(440, 160)) < 20);
+    }
+
     void userPresets()
     {
         const QString file = m_dir.filePath(QStringLiteral("user_presets.json"));

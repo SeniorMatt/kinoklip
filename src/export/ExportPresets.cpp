@@ -2,6 +2,8 @@
 // ExportPresets — preset loading and user preset storage.
 #include "export/ExportPresets.h"
 
+#include "core/TimelineData.h"
+
 #include "export/ExportLog.h"
 
 #include <QCoreApplication>
@@ -14,6 +16,7 @@
 #include <QStandardPaths>
 
 #include <algorithm>
+#include <utility>
 
 // Global scope: Q_INIT_RESOURCE declares an extern function (see ui/common/Resources.cpp).
 static void initExportPresetResources()
@@ -142,6 +145,17 @@ bool ExportPresets::apply(const QString& id, ExportSettings& base) const
     s.rangeOut = base.rangeOut;
     s.normalize(); // fixes the output extension for the preset's container
     base = s;
+    return true;
+}
+
+bool ExportPresets::apply(
+    const QString& id, ExportSettings& base, const TimelineData& timeline) const
+{
+    if (!apply(id, base))
+        return false;
+    if (find(id)->builtin && timeline.height > timeline.width
+        && base.video.width > base.video.height && base.video.height > 0)
+        std::swap(base.video.width, base.video.height);
     return true;
 }
 

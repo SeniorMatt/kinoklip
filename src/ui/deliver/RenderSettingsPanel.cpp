@@ -1799,7 +1799,7 @@ void RenderSettingsPanel::updateResultPath()
 void RenderSettingsPanel::applyPreset(const QString& id)
 {
     ExportSettings s = settings();
-    if (!m_presets->apply(id, s))
+    if (!m_presets->apply(id, s, m_ctx.project->timeline()->data()))
         return;
     setSettings(s);
     m_presetId = id;

@@ -98,7 +98,7 @@ RenderOutcome renderProject(Project& project, const QString& outPath, const QStr
         }
     } else {
         ExportPresets presets;
-        if (!presets.apply(presetId, settings)) {
+        if (!presets.apply(presetId, settings, project.timeline()->data())) {
             QStringList ids;
             for (const ExportPreset& p : presets.all())
                 ids.append(p.id);

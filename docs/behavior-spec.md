@@ -3527,7 +3527,7 @@ Resolve's node editor has more than serial, parallel and layer nodes: Add Node >
 |---|---|---|
 | 165.1 | FFV1 (lossless, level 3, range coder, slice CRC, 10-bit 4:2:2) is a video format of the Matroska and QuickTime containers; the preset "Lossless FFV1 + FLAC" (Master) writes it with FLAC audio. It has no quality or bitrate setting. Audio and picture stay in step like the other presets. | Done (test_export platformPresets, avSync "mkv ffv1+flac") |
 | 165.2 | MP3 is an audio-only export format (container "MP3", preset "Audio MP3"; also the audio codec of MP4). | Done (test_export platformPresets) |
-| 165.3 | Platform presets in the Web category, as the Deliver page of Resolve lists them: YouTube 720p, 1080p, 1440p, 4K; Vimeo 720p, 1080p, 4K; X 720p, 1080p; TikTok 1080x1920; Instagram Reels 1080x1920; Instagram Feed 1080x1350; Facebook 1080p. H.264 MP4 with AAC; the size is the preset's, a vertical size on a horizontal timeline is stretched like any other preset size (no letterboxing yet). | Done (test_export platformPresets; names translated) |
+| 165.3 | Platform presets in the Web category, as the Deliver page of Resolve lists them: YouTube 720p, 1080p, 1440p, 4K; Vimeo 720p, 1080p, 4K; X 720p, 1080p; TikTok 1080x1920; Instagram Reels 1080x1920; Instagram Feed 1080x1350; Facebook 1080p. H.264 MP4 with AAC; the size is the preset's, but a wide built-in preset on a vertical timeline turns (1080 x 1920). A picture of another shape than the output is never stretched: it is fitted with black bars. | Done (test_export platformPresets, otherShapesAreNotStretched; names translated) |
 
 ## 166. Metadata import and export (File > Import / Export; Resolve: Import Metadata To / Export Metadata From > Media Pool)
 
