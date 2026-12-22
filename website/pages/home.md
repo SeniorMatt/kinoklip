@@ -55,7 +55,7 @@ The [benchmarks](https://github.com/SeniorMatt/kinoklip/blob/main/docs/benchmark
 
 ## What is missing
 
-- Surround sound. All audio is stereo.
+- In 5.1 surround: faders, effects and the limiter of the buses.
 - Automatic subtitles. You can type them or [import an .srt file](guide/add-subtitles.md).
 - A text animator like the one in After Effects. [Write On](guide/type-text-on-with-write-on.md) and the Follower values of the Text node cover part of it.
 - Working on one project with several people at once.
