@@ -49,6 +49,11 @@ bool reverseEnabled()
 
 } // namespace
 
+bool VideoDecoder::Impl::reverseCacheEnabled()
+{
+    return reverseEnabled();
+}
+
 size_t VideoDecoder::Impl::reverseFrameLimit() const
 {
     // The size of a decoded picture in the stream's own format (NV12 / P010 downloads have the
@@ -275,10 +280,11 @@ VideoDecoder::Impl::Extend VideoDecoder::Impl::extendReverse(
     timer.start();
     const std::atomic<bool>* const cancelFlag = cancel;
     const std::function<bool()> stop = [&] {
-        return (cancelFlag && cancelFlag->load()) || (budgetMs > 0 && timer.elapsed() >= budgetMs);
+        return (cancelFlag && cancelFlag->load()) || (budgetMs > 0 && timer.elapsed() >= budgetMs)
+            || (sliceStop && (*sliceStop)());
     };
     const std::function<bool()>* const savedStop = stopCheck;
-    stopCheck = (budgetMs > 0 || cancelFlag) ? &stop : nullptr;
+    stopCheck = (budgetMs > 0 || cancelFlag || sliceStop) ? &stop : nullptr;
     stopped = false;
     collecting = &revExt;
     collectCap = cap;

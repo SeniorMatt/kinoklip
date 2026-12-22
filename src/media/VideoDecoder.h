@@ -128,6 +128,14 @@ public:
     std::shared_ptr<const VideoFrame> decodeFrame(
         int64_t timeUs, Accuracy accuracy = Accuracy::Exact);
 
+    /// Scrubbing: decodeFrame() that settles for a picture nearby. It decodes towards the frame
+    /// and, once @p hurry returns true (asked between two decoded frames, never before there is a
+    /// picture), returns the one it has reached: at or before @p timeUs, except in a backward
+    /// drag. `*exact` tells whether it is the frame asked for. Nothing is thrown away: the next
+    /// call for the same or a nearby time goes on from there.
+    std::shared_ptr<const VideoFrame> decodeFrameNear(
+        int64_t timeUs, const std::function<bool()>& hurry, bool* exact);
+
     /// Look-ahead (render::DecoderPool::prepare()): decodeFrame() that gives up between two
     /// decoded frames once @p stop returns true. On success the decoder holds the frame, so the
     /// decodeFrame() of the same time costs nothing; after a stop it is left in a valid state

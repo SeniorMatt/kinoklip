@@ -203,6 +203,14 @@ struct RenderRequest
     /// scrub, an export or a test): the renderer may show a nearby frame instead of the exact one
     /// when decoding cannot keep up (reverse playback's decode-ahead, VideoDecoder::setReverseAhead()).
     bool realtime = false;
+    /// Scrubbing (a playhead being dragged): after this many milliseconds of decoding, clips
+    /// whose frame is still far away show the nearest picture reached so far
+    /// (VideoDecoder::decodeFrameNear(), RenderedFrame::offFrames). 0 = every frame exact.
+    int nearAfterMs = 0;
+    /// Set to true when a newer position is wanted: decoding then settles for the nearest picture
+    /// as well, not before kMinNearMs. nullptr = never.
+    std::shared_ptr<const std::atomic<bool>> hurry = nullptr;
+    static constexpr int kMinNearMs = 30;
     /// Pixel format for OutputYuv.
     YuvFormat yuv = YuvFormat::None;
 };
@@ -240,6 +248,11 @@ struct RenderedFrame
     double compositeMs = 0.0; ///< drawing layers, effects, transitions (excluding uploads)
     double outputMs = 0.0; ///< output slot + fence (+ readback for OutputImage)
     bool fromCache = false; ///< shown from the render cache (RenderRequest::renderCache)
+    /// How many timeline frames the source pictures are away from `frame` (the farthest visible
+    /// clip; > 0: too early, < 0: too late). 0 = exact; else only with RenderRequest::nearAfterMs
+    /// or `hurry`.
+    double offFrames = 0.0;
+    [[nodiscard]] bool exact() const { return offFrames == 0.0; }
     /// Which source pictures this frame was drawn from: a hash of the presentation times of the
     /// decoded frames of every visible media clip (0 = none, e.g. only generators). Two frames
     /// with the same value show the same source picture; playback statistics count the repeats.

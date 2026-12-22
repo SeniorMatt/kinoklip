@@ -124,6 +124,11 @@ private:
 /// and the latest pending frame is requested — a fast scrub renders only the frames it can
 /// keep up with, and always ends on the last requested one.
 ///
+/// A dragged playhead (requestStill() with @p quick) gets a picture soon rather than exactly:
+/// decoding settles for the nearest one after kQuickStillMs (RenderRequest::nearAfterMs). With no
+/// newer wish waiting, pollStill() then asks for the same frame once more, exactly; a newer wish
+/// cuts that short. So a drag always ends on the exact frame.
+///
 /// Thread-safety: none (GUI thread). Futures are only polled with wait_for(0), never waited on.
 class FrameScheduler
 {
@@ -167,8 +172,12 @@ public:
 
     /// Scrub/still: wants frame @p frame shown as soon as possible (coalesced, see above).
     /// @p force re-renders even if @p frame is the frame last shown (timeline edit).
-    void requestStill(int64_t frame, bool force = false);
-    /// Scrub/still: the finished still, or nullptr. Issues the pending one if any.
+    /// @p quick: the playhead is being dragged, a nearby picture may come first (see above).
+    void requestStill(int64_t frame, bool force = false, bool quick = false);
+    /// Decoding time after which a quick still settles for the nearest picture.
+    static constexpr int kQuickStillMs = 30;
+    /// Scrub/still: the finished still, or nullptr. Issues the pending one if any, else the exact
+    /// one after a nearby picture (RenderedFrame::exact()).
     RenderedFramePtr pollStill();
 
     /// Forgets all playback and still requests and cancels the unfinished ones (they keep
@@ -206,7 +215,9 @@ private:
         bool ready = false;
     };
 
-    std::future<RenderedFramePtr> issue(int64_t frame, bool catchUp);
+    std::future<RenderedFramePtr> issue(int64_t frame, bool catchUp, int nearAfterMs = 0,
+        std::shared_ptr<const std::atomic<bool>> hurry = nullptr);
+    void issueStill(int64_t frame, bool quick, bool canHurry);
     /// Moves a ready future's value into the entry; true if ready.
     static bool check(Entry& e);
     void reapZombies();
@@ -223,6 +234,9 @@ private:
     Entry m_still;
     bool m_hasPendingStill = false;
     int64_t m_pendingStill = 0;
+    bool m_pendingQuick = false; ///< the pending still is wanted by a drag
+    /// Set when a newer position is wanted while the exact still of a drag decodes.
+    std::shared_ptr<std::atomic<bool>> m_hurry;
     int64_t m_lastStillFrame = -1;
     int64_t m_dropped = 0;
     int64_t m_issued = 0;

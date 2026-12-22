@@ -479,6 +479,24 @@ size_t collectMaskRun(
     return last;
 }
 
+/// An OpenFX plugin gets the picture together with its time and may keep what it computed for
+/// that time: it must never see a neighbour's picture (scrubbing, GlRenderer::m_hurry).
+bool drawsWithOfx(const ClipData& clip)
+{
+    const QLatin1String prefix(plugins::kOfxIdPrefix);
+    for (const EffectInstance& e : clip.effects) {
+        if (e.enabled && e.type.startsWith(prefix))
+            return true;
+    }
+    if (clip.composition) {
+        for (const CompNode& n : clip.composition->nodes) {
+            if (n.type.startsWith(prefix))
+                return true;
+        }
+    }
+    return false;
+}
+
 } // namespace
 
 void GlRenderer::queueDecode(const ClipData* clip, int64_t frame, int64_t nextFrame,
@@ -586,7 +604,7 @@ void GlRenderer::decodeQueued()
         DecodedClip* d = &m_decoded[size_t(i)];
         const bool playback = m_playbackRequest;
         const bool exportAhead = m_waitForAi;
-        m_decodeThreads.start([d, playback, exportAhead, &done] {
+        m_decodeThreads.start([this, d, playback, exportAhead, &done] {
             decodeOne(*d, playback, exportAhead);
             done.count_down();
         });
@@ -595,15 +613,24 @@ void GlRenderer::decodeQueued()
     done.wait();
 }
 
-void GlRenderer::decodeOne(DecodedClip& d, bool playback, bool exportAhead)
+void GlRenderer::decodeOne(DecodedClip& d, bool playback, bool exportAhead) const
 {
     // Playback going backwards may use the reverse decode-ahead helper; an export (waitForAi)
     // needs every frame exact.
     d.entry->decoder->setReverseAhead(playback && d.nextTimeUs < d.timeUs);
     d.entry->decoder->setReverseExact(exportAhead && !playback && d.nextTimeUs < d.timeUs);
-    d.frame = d.entry->decoder->decodeFrame(d.timeUs);
+    d.nearby = false;
+    if (m_hurry && !drawsWithOfx(*d.clip)) {
+        bool exact = true;
+        d.frame = d.entry->decoder->decodeFrameNear(d.timeUs, m_hurry, &exact);
+        d.nearby = !exact;
+    } else {
+        d.frame = d.entry->decoder->decodeFrame(d.timeUs);
+    }
     d.frameB.reset();
     d.weightB = 0.0f;
+    if (d.nearby)
+        return; // no in-between of a picture that is only shown for a moment
     if (!d.frame || !d.entryB || d.process == RetimeProcess::Nearest)
         return;
     // Where the exact source time falls between this frame and the next one.
@@ -632,7 +659,7 @@ void GlRenderer::startDecodeAhead()
     // moving forward one frame at a time (not for scrubbing, reverse play or stills).
     for (const DecodedClip& d : m_decoded) {
         DecoderPool::Entry* entry = d.entry;
-        if (!d.frame || entry->ahead.valid() || entry->previousTimeUs < 0)
+        if (!d.frame || d.nearby || entry->ahead.valid() || entry->previousTimeUs < 0)
             continue;
         const int64_t nextUs = d.nextTimeUs;
         const int64_t step = nextUs - d.timeUs;
@@ -721,6 +748,16 @@ void GlRenderer::render(RenderJob& job)
     m_media = job.media.get();
     m_waitForAi = rq.waitForAi;
     m_decoders.setCatchUp(rq.catchUp);
+    m_hurry = {};
+    if (rq.nearAfterMs > 0 || rq.hurry) {
+        QElapsedTimer since;
+        since.start();
+        m_hurry = [since, limit = rq.nearAfterMs, hurry = rq.hurry] {
+            const qint64 ms = since.elapsed();
+            return (limit > 0 && ms >= limit)
+                || (hurry && ms >= RenderRequest::kMinNearMs && hurry->load(std::memory_order_relaxed));
+        };
+    }
     // Compositing page viewer: one node of one clip's composition instead of the timeline.
     const ClipData* compClipOwner = nullptr;
     std::optional<ClipData> defaultOwner;
@@ -861,6 +898,18 @@ void GlRenderer::render(RenderJob& job)
             result->sourceId = mixSourceId(result->sourceId, d.frame->ptsUs);
         if (d.frameB && (d.frameB->avFrame || d.frameB->dmabuf))
             result->sourceId = mixSourceId(result->sourceId, d.frameB->ptsUs);
+    }
+    for (const DecodedClip& d : m_decoded) {
+        if (!d.nearby || !d.frame)
+            continue;
+        // Source time -> timeline frames: the clip's own step (its speed, backwards < 0).
+        const int64_t step = d.nextTimeUs - d.timeUs;
+        const double frameUs = step != 0 ? double(step) : 1e6 / std::max(1.0, tl.fps.toDouble());
+        double off = double(d.timeUs - d.frame->ptsUs) / frameUs;
+        if (std::abs(off) < 0.01)
+            off = 0.01; // perhaps the right one already, not known yet: never 0
+        if (std::abs(off) > std::abs(result->offFrames))
+            result->offFrames = off;
     }
     result->decodeMs = double(decodedNs) / 1e6;
     result->uploadMs = double(m_uploadNs) / 1e6;

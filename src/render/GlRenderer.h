@@ -25,6 +25,7 @@
 
 #include <atomic>
 #include <deque>
+#include <functional>
 #include <memory>
 #include <vector>
 
@@ -115,6 +116,7 @@ private:
         DecoderPool::Entry* entryB = nullptr;
         std::shared_ptr<const media::VideoFrame> frameB;
         float weightB = 0.0f;
+        bool nearby = false; ///< `frame` is not the one asked for yet (scrubbing, m_hurry)
     };
     /// A nested timeline composited for the current frame (reused by every instance that
     /// shows the same frame at the same size).
@@ -151,7 +153,7 @@ private:
     void decodeQueued();
     /// Decodes @p d (worker thread): its frame, and for Frame Blend / Optical Flow the next
     /// source frame when the source time lies between two frames.
-    static void decodeOne(DecodedClip& d, bool playback, bool exportAhead);
+    void decodeOne(DecodedClip& d, bool playback, bool exportAhead) const;
     /// Starts decoding the next frame of every clip that plays forward (worker threads).
     void startDecodeAhead();
     const DecodedClip* decoded(const ClipData* clip, int64_t timeUs) const;
@@ -298,6 +300,9 @@ private:
     std::deque<DecodedClip> m_decoded; ///< per-frame scratch (capacity reused)
     bool m_skipCompositionQueue = false; ///< queueDecodeAt() leaves the clip's composition alone
     bool m_playbackRequest = false; ///< the frame being rendered is for playback / the viewer (not final)
+    /// Scrubbing: true once decoding should settle for the nearest picture (RenderRequest::
+    /// nearAfterMs, hurry); empty = every frame exact. Called from the decode threads.
+    std::function<bool()> m_hurry;
     qint64 m_uploadNs = 0; ///< plane upload time of the current frame (statistics)
     /// Per-frame scratch of the track walk, one list per nesting depth (a nested timeline is
     /// composited while its parent's list is still in use).

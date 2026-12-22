@@ -14,6 +14,7 @@
 #include "render/ProxySelection.h"
 #include "render/TimelineEval.h"
 
+#include <QGuiApplication>
 #include <QSettings>
 
 #include <algorithm>
@@ -1170,7 +1171,8 @@ void PlaybackEngine::startMotion(double rate, double fromFrame)
     // A play from rest whose start frame is not on screen yet (the decoders are still
     // opening): hold the clock until it is (onTick()), so no frames are dropped at the start.
     const bool startShown
-        = m_current && m_current->ok && !m_currentStale && m_current->frame == int64_t(start);
+        = m_current && m_current->ok && m_current->exact() && !m_currentStale
+        && m_current->frame == int64_t(start);
     if (fromRest && !startShown) {
         m_prerollUntilUs = now + int64_t(kVideoPrerollMaxMs) * 1000;
         m_prerollFrom = start;
@@ -1201,7 +1203,7 @@ void PlaybackEngine::startMotion(double rate, double fromFrame)
     setPositionInternal(int64_t(start), true);
     // The picture on screen (the paused frame, a seek target) need not be rendered again,
     // unless an edit made it outdated (it may show a clip that is no longer there).
-    if (m_current && !m_currentStale && m_current->frame == int64_t(start)) {
+    if (m_current && m_current->exact() && !m_currentStale && m_current->frame == int64_t(start)) {
         m_lastShownKey = int64_t(start);
         m_lastSourceId = m_current->sourceId;
         m_hasShownKey = true;
@@ -1247,7 +1249,7 @@ void PlaybackEngine::seekWhilePlaying(int64_t frame, bool writePlayhead)
     }
     m_parkTarget = frame;
     m_lastSeekUs = now;
-    m_parkShown = m_current && !m_currentStale && m_current->frame == frame;
+    m_parkShown = m_current && m_current->exact() && !m_currentStale && m_current->frame == frame;
     if (m_parkShown) {
         m_stats.lastSeekMs = 0.0;
     }
@@ -1258,7 +1260,8 @@ void PlaybackEngine::seekWhilePlaying(int64_t frame, bool writePlayhead)
     if (writePlayhead) {
         this->writePlayhead();
     }
-    m_scheduler.requestStill(frame); // coalesced: one in flight, the newest wish pending
+    // Coalesced: one in flight, the newest wish pending.
+    m_scheduler.requestStill(frame, false, playheadDragged());
     ensureTicking();
 }
 
@@ -1350,9 +1353,24 @@ bool PlaybackEngine::audioScrubbing()
 }
 
 namespace {
+/// PlaybackEngine::setPlayheadDraggedForTests() (GUI thread only).
+int g_draggedForTests = -1;
 /// Live PlaybackEngine::SilentPlayheadMove scopes (GUI thread only).
 int g_silentPlayheadMoves = 0;
 } // namespace
+
+bool PlaybackEngine::playheadDragged()
+{
+    if (g_draggedForTests >= 0) {
+        return g_draggedForTests > 0;
+    }
+    return QGuiApplication::mouseButtons() != Qt::NoButton;
+}
+
+void PlaybackEngine::setPlayheadDraggedForTests(int state)
+{
+    g_draggedForTests = state;
+}
 
 PlaybackEngine::SilentPlayheadMove::SilentPlayheadMove()
 {
@@ -1399,7 +1417,7 @@ void PlaybackEngine::requestStill(bool force)
     if (!m_snapshot) {
         return;
     }
-    m_scheduler.requestStill(m_position, force);
+    m_scheduler.requestStill(m_position, force, playheadDragged());
     ensureTicking();
 }
 
@@ -1474,6 +1492,19 @@ void PlaybackEngine::present(const RenderedFramePtr& frame, int64_t key)
     m_current = frame;
     m_currentStale = false;
     Q_EMIT frameReady(m_current);
+}
+
+void PlaybackEngine::presentStill(const RenderedFramePtr& frame)
+{
+    if (frame && frame->ok && !frame->exact() && m_current && m_current->ok && !m_currentStale) {
+        // Where on the timeline the two pictures really are.
+        const double wanted = double(frame->frame);
+        const double shown = double(m_current->frame) - m_current->offFrames;
+        if (std::abs(frame->offFrames) >= std::abs(wanted - shown)) {
+            return; // what is on screen is nearer: a short drag must not jump back to a keyframe
+        }
+    }
+    present(frame, frame ? frame->frame : 0);
 }
 
 void PlaybackEngine::updateAutoQuality(int64_t nowUs)
@@ -1648,8 +1679,8 @@ void PlaybackEngine::onTick()
     const int64_t now = monotonicUs();
     if (!isPlaying()) {
         if (RenderedFramePtr frame = m_scheduler.pollStill()) {
-            present(frame, frame->frame);
-            if (frame->ok && cutLookAheadEnabled())
+            presentStill(frame);
+            if (frame->ok && frame->exact() && cutLookAheadEnabled())
                 m_parkedPrepare.start(); // restarts: only a playhead at rest gets prepared
         }
         if (!m_scheduler.busy()) {
@@ -1696,8 +1727,8 @@ void PlaybackEngine::onTick()
 
     if (m_parked) {
         if (RenderedFramePtr frame = m_scheduler.pollStill()) {
-            present(frame, frame->frame);
-            if (frame->ok && frame->frame == m_parkTarget && !m_parkShown) {
+            presentStill(frame);
+            if (frame->ok && frame->exact() && frame->frame == m_parkTarget && !m_parkShown) {
                 m_parkShown = true;
                 m_stats.lastSeekMs = double(now - m_lastSeekUs) / 1000.0;
             }

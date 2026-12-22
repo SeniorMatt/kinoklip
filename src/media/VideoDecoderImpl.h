@@ -107,6 +107,7 @@ struct VideoDecoder::Impl
     bool afterSeek = false; ///< no frame delivered since the last seek
     int64_t decodedFrames = 0; ///< see VideoDecoder::decodedFrameCount()
     const std::function<bool()>* stopCheck = nullptr; ///< set during prepareFrame()
+    const std::function<bool()>* sliceStop = nullptr; ///< also pauses extendReverse() (nearFrame())
     bool stopped = false; ///< prepareFrame() gave up before the target
     detail::DecodedFrame cur;
     detail::DecodedFrame next;
@@ -267,6 +268,11 @@ struct VideoDecoder::Impl
     /// backwards; nullptr when the normal path must answer.
     std::shared_ptr<const VideoFrame> reverseFrame(int64_t ts);
     void dropReverse();
+    /// decodeFrameNear() in stream time (VideoDecoderScrub.cpp).
+    std::shared_ptr<const VideoFrame> nearFrame(
+        int64_t ts, const std::function<bool()>& hurry, bool* exact);
+    /// False with KINOKLIP_REVERSE_CACHE=off.
+    static bool reverseCacheEnabled();
     /// Starts decoding the stretch ending at @p target on the helper thread (no-op while one runs).
     void startAhead(int64_t target, size_t limit, bool initial = false);
     /// Takes a finished stretch from the helper into the cache; with @p wait also waits for a

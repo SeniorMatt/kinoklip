@@ -366,6 +366,11 @@ public:
         SilentPlayheadMove(const SilentPlayheadMove&) = delete;
         SilentPlayheadMove& operator=(const SilentPlayheadMove&) = delete;
     };
+    /// True while a mouse button is held, so the playhead moves are a drag: pictures then come
+    /// quickly first and exactly once the hand rests (FrameScheduler). GUI thread only.
+    [[nodiscard]] static bool playheadDragged();
+    /// Tests: 1 = as if dragging, 0 = never, -1 = ask the mouse (default).
+    static void setPlayheadDraggedForTests(int state);
     /// True while a SilentPlayheadMove lives.
     [[nodiscard]] static bool playheadMovesSilent();
 
@@ -480,6 +485,9 @@ private:
     void applyShuttle(const ShuttleControl::Command& cmd);
     void updateParams(bool rerender);
     void requestStill(bool force);
+    /// present() for a still: a nearby picture (RenderedFrame::exact() false) is shown only if it
+    /// is closer to its position than the picture on screen.
+    void presentStill(const RenderedFramePtr& frame);
     void present(const RenderedFramePtr& frame, int64_t key);
     void setPositionInternal(int64_t frame, bool writePlayhead);
     void writePlayhead();

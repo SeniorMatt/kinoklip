@@ -60,9 +60,12 @@ void FrameScheduler::setParams(const RenderParams& params, bool discardPending)
     }
 }
 
-std::future<RenderedFramePtr> FrameScheduler::issue(int64_t frame, bool catchUp)
+std::future<RenderedFramePtr> FrameScheduler::issue(
+    int64_t frame, bool catchUp, int nearAfterMs, std::shared_ptr<const std::atomic<bool>> hurry)
 {
     RenderRequest request;
+    request.nearAfterMs = nearAfterMs;
+    request.hurry = std::move(hurry);
     request.timeline = m_params.timeline;
     request.media = m_params.media;
     request.proxies = m_params.proxies;
@@ -289,21 +292,31 @@ int FrameScheduler::prepareAhead(int64_t dueKey, int64_t lastKey, double frameMs
     return issued;
 }
 
-void FrameScheduler::requestStill(int64_t frame, bool force)
+void FrameScheduler::requestStill(int64_t frame, bool force, bool quick)
 {
     if (m_stillActive) {
         // One in flight: remember only the newest wish.
         m_hasPendingStill = true;
         m_pendingStill = frame;
+        m_pendingQuick = quick;
+        if (m_hurry && frame != m_still.frame) {
+            m_hurry->store(true, std::memory_order_relaxed);
+        }
         return;
     }
     if (!force && frame == m_lastStillFrame) {
         return;
     }
+    issueStill(frame, quick, false);
+}
+
+void FrameScheduler::issueStill(int64_t frame, bool quick, bool canHurry)
+{
+    m_hurry = canHurry ? std::make_shared<std::atomic<bool>>(false) : nullptr;
     m_stillActive = true;
     m_still = Entry {};
     m_still.frame = frame;
-    m_still.future = issue(frame, false);
+    m_still.future = issue(frame, false, quick ? kQuickStillMs : 0, m_hurry);
     m_hasPendingStill = false;
 }
 
@@ -319,8 +332,10 @@ RenderedFramePtr FrameScheduler::pollStill()
     if (m_hasPendingStill) {
         // Re-issue even for the same frame: the pending wish may carry new parameters (an
         // edit while the previous render was in flight).
-        m_hasPendingStill = false;
-        requestStill(m_pendingStill, true);
+        issueStill(m_pendingStill, m_pendingQuick, false);
+    } else if (result && result->ok && !result->exact()) {
+        // A nearby picture and the hand rests: now the exact one (the decoder goes on from there).
+        issueStill(m_lastStillFrame, false, true);
     }
     noteRendered(result);
     return result;
@@ -335,6 +350,10 @@ void FrameScheduler::clear(bool keepPrepare)
     }
     m_entries.clear();
     m_hasPendingStill = false;
+    if (m_hurry) {
+        m_hurry->store(true, std::memory_order_relaxed); // nobody waits for the exact one any more
+    }
+    m_hurry.reset();
     m_lastStillFrame = -1;
     if (m_stillActive && !check(m_still)) {
         m_zombies.push_back(std::move(m_still.future));

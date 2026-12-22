@@ -85,6 +85,13 @@ While paused, playhead moves and edits go through `requestStill()`: one request 
 later wishes only replace the pending frame number (a fast scrub renders what it can and
 always ends on the last position).
 
+A dragged playhead (`playheadDragged()`: a mouse button is held) asks for a *quick* still (spec 331): after
+30 ms of decoding, clips far from a keyframe hand out the nearest picture they have reached
+(`VideoDecoder::decodeFrameNear()`, `RenderedFrame::offFrames` says how far away it is). The engine shows it
+only if it is nearer than the picture on screen. When no newer wish waits, the scheduler asks for
+the same frame again, exactly; the decoder goes on from where it stopped, and a newer wish cuts it short.
+Edits, steps, keys, exports and everything else stay exact. The CPU renderer always is.
+
 ### Cuts: decoder look-ahead
 The render requests look only 3-4 frames ahead, far less than a jump into another clip costs:
 open + seek + decoding forward from the keyframe. Without the look-ahead the render thread did

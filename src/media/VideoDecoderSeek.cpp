@@ -279,6 +279,9 @@ bool VideoDecoder::Impl::positionExact(int64_t ts)
     }
     // A stretch decoded in slices (VideoDecoder::prefetchReverse()) goes on where it stopped.
     const bool resuming = resumeTs == ts && (cur || next);
+    if (!resuming) {
+        resumeTs = AV_NOPTS_VALUE; // the decoder moves elsewhere: that stop is no longer where it is
+    }
     if (!resuming && !canDecodeForwardTo(ts) && !seek(ts, 0)) {
         return false;
     }

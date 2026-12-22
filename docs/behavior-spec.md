@@ -4598,3 +4598,12 @@ Fusion's Camera Tracker, from its public documentation; the solver is our own (d
 | --- | --- | --- |
 | 330.1 | The report: at 75 % display scale (less often at others) scrolling the timeline or the Effects Library left rectangles of the old picture until a later full repaint. Cause: a window with an OpenGL child (the viewer) is shown through a texture, and Qt 6.8 uploads only the dirty rectangle without scaling it to device pixels when the ratio is 1 or less (`scaledRegion()` in `qbackingstoredefaultcompositor.cpp`). Fix: at a fractional ratio one extra pixel in the window's top left corner (and above 1 also in the bottom right) is marked dirty with every repaint, so the uploaded rectangle covers everything that changed. Whole ratios are unchanged. | test_scrollcopyguard, test_fractionalflush (X server) |
 | 330.2 | The timeline repaints only what changed (#68): a moving playhead its own strip, a horizontal scroll the newly visible edges over a kept picture, a selection the clips concerned. The result looks like a repaint of the whole view. Slanted lines (transition blocks, generator hatching) are drawn uncut, so at the view's edge they can differ by a pixel from earlier versions. | test_timelinerepaint, test_timelinespeed |
+
+## 331. Scrubbing shows the nearest picture first
+
+| # | Behaviour | Status |
+| --- | --- | --- |
+| 331.1 | While the playhead is dragged, the viewer shows the nearest picture it can get within about 30 ms of decoding and the exact one as soon as the hand rests. Before, it waited for the exact picture, up to seconds in 4K files with few keyframes. | Done (test_scrubnear dragEndsOnTheExactPicture) |
+| 331.2 | A nearby picture is shown only if it is closer to the playhead than the picture on screen, so a short drag never jumps back to a keyframe. | Done (test_scrubnear dragEndsOnTheExactPicture) |
+| 331.3 | No decoding is wasted: the exact picture goes on from the nearby one, and a slow drag backwards keeps working on one stretch of frames. | Done (test_scrubnear impatientRequestsReachTheFrame, backwardDragDoesNotStartOver) |
+| 331.4 | Steps, keys, edits at rest, playback, export and still grabs from the render queue are always exact, and playing right after a drag starts from the exact picture. Clips with OpenFX plugins are always exact. | Done (test_scrubnear withoutADragEveryPictureIsExact, playAfterADragIsExact) |

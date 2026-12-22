@@ -26,16 +26,20 @@ struct FakeRenderer
 {
     std::vector<std::pair<int64_t, std::promise<RenderedFramePtr>>> pending;
     std::vector<std::shared_ptr<const std::atomic<bool>>> cancelFlags; ///< by issue order
+    std::vector<int> nearAfter; ///< RenderRequest::nearAfterMs, by issue order
+    std::vector<std::shared_ptr<const std::atomic<bool>>> hurry; ///< by issue order
     FrameScheduler::RenderFn fn()
     {
         return [this](RenderRequest request) {
             cancelFlags.push_back(request.cancelled);
+            nearAfter.push_back(request.nearAfterMs);
+            hurry.push_back(request.hurry);
             pending.emplace_back(request.frame, std::promise<RenderedFramePtr>());
             return pending.back().second.get_future();
         };
     }
     /// Completes the oldest pending request.
-    int64_t finishOldest(double renderMs = 1.0)
+    int64_t finishOldest(double renderMs = 1.0, double offFrames = 0.0)
     {
         auto [frame, promise] = std::move(pending.front());
         pending.erase(pending.begin());
@@ -43,6 +47,7 @@ struct FakeRenderer
         f->frame = frame;
         f->ok = true;
         f->renderMs = renderMs;
+        f->offFrames = offFrames;
         promise.set_value(f);
         return frame;
     }
@@ -477,6 +482,43 @@ private Q_SLOTS:
         QCOMPARE(s.issuedCount(), int64_t(2));
         s.requestStill(49, true);
         QCOMPARE(s.issuedCount(), int64_t(3));
+    }
+
+    /// A drag: a nearby picture may come first; with no newer wish the exact one follows by
+    /// itself, and a newer wish cuts that short.
+    void schedulerRefinesNearbyStills()
+    {
+        FakeRenderer r;
+        FrameScheduler s(r.fn());
+        s.setParams(
+            RenderParams {std::make_shared<TimelineData>(), {}, {}, Quality::Full, OutputImage});
+        s.requestStill(100, false, true);
+        QCOMPARE(r.nearAfter.back(), FrameScheduler::kQuickStillMs);
+        QVERIFY(!r.hurry.back());
+        r.finishOldest(1.0, 40.0);
+        QVERIFY(!s.pollStill()->exact());
+        QCOMPARE(s.issuedCount(), int64_t(2)); // the exact one
+        QCOMPARE(r.pending.back().first, int64_t(100));
+        QCOMPARE(r.nearAfter.back(), 0);
+        const auto hurry = r.hurry.back();
+        QVERIFY(hurry && !hurry->load());
+        QVERIFY(s.busy());
+        // The hand moves on: the exact one may settle for what it has; the new wish comes next.
+        s.requestStill(120, false, true);
+        QVERIFY(hurry->load());
+        r.finishOldest(1.0, 10.0);
+        QVERIFY(!s.pollStill()->exact());
+        QCOMPARE(s.issuedCount(), int64_t(3));
+        QCOMPARE(r.pending.back().first, int64_t(120));
+        QCOMPARE(r.nearAfter.back(), FrameScheduler::kQuickStillMs);
+        r.finishOldest(1.0, 0.0);
+        QVERIFY(s.pollStill()->exact());
+        QCOMPARE(s.issuedCount(), int64_t(3)); // exact at once: nothing more to do
+        QVERIFY(!s.busy());
+        // Without a drag nothing may be nearby.
+        s.requestStill(7);
+        QCOMPARE(r.nearAfter.back(), 0);
+        QVERIFY(!r.hurry.back());
     }
 
     void schedulerParamChangeDiscards()
