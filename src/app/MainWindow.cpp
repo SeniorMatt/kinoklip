@@ -66,6 +66,7 @@
 #include "ui/common/PopOut.h"
 #include "ui/scopes/ScopesWindow.h"
 #include "ui/timeline/TimelinePanel.h"
+#include "ui/viewer/CleanFeed.h"
 #include "ui/viewer/ViewerOverlaySettings.h"
 #include "ui/viewer/ViewerPanel.h"
 #include "ui/viewer/ViewerTransport.h"
@@ -108,6 +109,7 @@ namespace kk {
 namespace {
 
 constexpr auto kDualScreenKey = "window/dualScreen";
+constexpr auto kCleanFeedKey = "window/cleanFeed"; ///< name of the screen, empty: none
 constexpr auto kLookSwitchGroup = "window/lookSwitchFloating";
 
 constexpr char kGeometryKey[] = "mainWindow/geometry";
@@ -1006,6 +1008,9 @@ void MainWindow::buildMenus()
         {"menu:view.floating_panels",
             QT_TR_NOOP("Lists the panels of this page; choosing one opens it in its own window "
                        "or docks it again.")},
+        {"menu:view.clean_feed",
+            QT_TR_NOOP("Lists the screens; choosing one fills it with the picture of the timeline "
+                       "and nothing else.")},
         {"menu:settings.layout_load",
             QT_TR_NOOP("Lists the saved layouts; choosing one puts the panels of every page "
                        "back as they were saved.")},
@@ -1029,6 +1034,8 @@ void MainWindow::buildMenus()
             menuBar()->findChild<QMenu*>(QStringLiteral("menu:settings.scripts")));
     if (auto* floating = menuBar()->findChild<QMenu*>(QStringLiteral("menu:view.floating_panels")))
         connect(floating, &QMenu::aboutToShow, this, [this, floating] { fillFloatingMenu(floating); });
+    if (auto* feed = menuBar()->findChild<QMenu*>(QStringLiteral("menu:view.clean_feed")))
+        connect(feed, &QMenu::aboutToShow, this, [this, feed] { fillCleanFeedMenu(feed); });
     syncDualScreenChecks();
     attachLayoutPresetMenus(menuBar()->findChild<QMenu*>(QStringLiteral("menu:settings.layout_load")),
         menuBar()->findChild<QMenu*>(QStringLiteral("menu:settings.layout_delete")),
@@ -1797,6 +1804,46 @@ void MainWindow::swapScreens()
         showMaximized();
 }
 
+void MainWindow::fillCleanFeedMenu(QMenu* menu)
+{
+    menu->clear();
+    const bool open = m_cleanFeed && m_cleanFeed->isVisible();
+    QAction* none = menu->addAction(tr("None"));
+    none->setObjectName(QStringLiteral("feed:none"));
+    none->setCheckable(true);
+    none->setChecked(!open);
+    connect(none, &QAction::triggered, this, [this] { setCleanFeed(nullptr); });
+    menu->addSeparator();
+    for (QScreen* s : QGuiApplication::screens()) {
+        const QSize pixels = s->size() * s->devicePixelRatio();
+        const QString model = s->model().isEmpty() ? s->name() : s->model();
+        QString text = QStringLiteral("%1 (%2 × %3)").arg(model).arg(pixels.width()).arg(pixels.height());
+        text.replace(QLatin1Char('&'), QLatin1String("&&"));
+        QAction* a = menu->addAction(text);
+        a->setObjectName(QStringLiteral("feed:") + s->name());
+        a->setCheckable(true);
+        a->setChecked(open && m_cleanFeed->screen() == s);
+        connect(a, &QAction::triggered, s, [this, s] { setCleanFeed(s); });
+    }
+}
+
+void MainWindow::setCleanFeed(QScreen* screen)
+{
+    if (!screen) {
+        if (m_cleanFeed)
+            m_cleanFeed->close();
+    } else {
+        if (!m_cleanFeed)
+            m_cleanFeed = new CleanFeed(m_ctx, this);
+        m_cleanFeed->showOn(screen);
+    }
+}
+
+CleanFeed* MainWindow::cleanFeed() const
+{
+    return m_cleanFeed;
+}
+
 void MainWindow::saveSettings() const
 {
     QSettings settings;
@@ -1804,6 +1851,8 @@ void MainWindow::saveSettings() const
     settings.setValue(QLatin1String(kStateKey), saveState());
     settings.setValue(QLatin1String(kPageKey), currentPageId());
     settings.setValue(QLatin1String(kDualScreenKey), m_dualScreen);
+    settings.setValue(QLatin1String(kCleanFeedKey),
+        m_cleanFeed && m_cleanFeed->isVisible() ? m_cleanFeed->screen()->name() : QString());
     settings.setValue(QLatin1String(kInterfaceToolbarKey), m_interfaceToolbarShown);
     for (const PageEntry& entry : m_pages) {
         settings.beginGroup(pageSettingsGroup(entry.page->pageId(), m_builtLook));
@@ -1816,6 +1865,16 @@ void MainWindow::restoreSettings()
 {
     QSettings settings;
     m_dualScreen = settings.value(QLatin1String(kDualScreenKey), false).toBool();
+    // The clean feed comes back on its screen, but never over the window itself (monitor unplugged).
+    const QString feedScreen = settings.value(QLatin1String(kCleanFeedKey)).toString();
+    if (!feedScreen.isEmpty()) {
+        QTimer::singleShot(1500, this, [this, feedScreen] {
+            for (QScreen* s : QGuiApplication::screens()) {
+                if (s->name() == feedScreen && s != screen() && isVisible())
+                    setCleanFeed(s);
+            }
+        });
+    }
     syncDualScreenChecks();
     m_geometryRestored = restoreGeometry(settings.value(QLatin1String(kGeometryKey)).toByteArray());
     restoreState(settings.value(QLatin1String(kStateKey)).toByteArray());

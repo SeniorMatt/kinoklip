@@ -24138,6 +24138,14 @@ You can also double-click the header, or drag the header out of the panel.</sour
         <source>Online</source>
         <translation>在线</translation>
     </message>
+    <message>
+        <source>Lists the screens; choosing one fills it with the picture of the timeline and nothing else.</source>
+        <translation>列出屏幕；所选屏幕只显示时间线的画面。</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>无</translation>
+    </message>
 </context>
 <context>
     <name>kk::MakeMacroDialog</name>
@@ -27125,6 +27133,10 @@ Import files with %1 or drop them here.</source>
     <message>
         <source>Online Resources</source>
         <translation>在线资源</translation>
+    </message>
+    <message>
+        <source>Video Clean Feed</source>
+        <translation>视频净画面输出</translation>
     </message>
 </context>
 <context>
@@ -37951,6 +37963,10 @@ Restart Kinoklip to apply them.</source>
         <source>Online Resources</source>
         <translation>在线资源</translation>
     </message>
+    <message>
+        <source>&amp;Video Clean Feed</source>
+        <translation>视频净画面输出(&amp;V)</translation>
+    </message>
 </context>
 <context>
     <name>kk::StoragePage</name>
@@ -44928,6 +44944,13 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>Too many requests. Try again in a few minutes.</source>
         <translation>请求过于频繁，请几分钟后再试。</translation>
+    </message>
+</context>
+<context>
+    <name>kk::CleanFeed</name>
+    <message>
+        <source>Video Clean Feed</source>
+        <translation>视频净画面输出</translation>
     </message>
 </context>
 </TS>

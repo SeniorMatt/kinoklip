@@ -264,6 +264,7 @@ Menu viewMenu()
             A("view.dual_screen_on", "Dual Screen On"),
             A("view.dual_screen_off", "Dual Screen Off"),
             A("view.swap_screens", "Swap Screens"),
+            C("view.clean_feed", "Video Clean Feed"),
         }),
         A("view.reset_ui_layout", "Reset Layout"),
         M("Layout Presets", {

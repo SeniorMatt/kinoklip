@@ -20,11 +20,15 @@
 #include "ui/mediapool/MediaPoolPanel.h"
 #include "ui/timeline/TimelinePanel.h"
 #include "ui/timeline/TimelineWidget.h"
+#include "ui/viewer/CleanFeed.h"
 #include "ui/viewer/GlViewerSurface.h"
 #include "ui/viewer/ViewerPanel.h"
 
+#include <QAbstractButton>
 #include <QAction>
 #include <QDragEnterEvent>
+#include <QMenu>
+#include <QMenuBar>
 #include <QMimeData>
 #include <QOpenGLContext>
 #include <QScreen>
@@ -309,6 +313,43 @@ private slots:
         f.window->swapScreens(); // one screen: nothing to swap
         f.window->setDualScreen(false);
         QVERIFY(!f.edit("sourceViewer")->isFloating());
+    }
+
+    /// Workspace > Video Clean Feed: the picture alone on a chosen screen, None closes it.
+    void cleanFeedShowsOnlyThePicture()
+    {
+        Fixture f;
+        auto* menu = f.window->menuBar()->findChild<QMenu*>(QStringLiteral("menu:view.clean_feed"));
+        QVERIFY(menu);
+        Q_EMIT menu->aboutToShow();
+        auto* none = menu->findChild<QAction*>(QStringLiteral("feed:none"));
+        QVERIFY(none && none->isChecked());
+        QVERIFY(!f.window->cleanFeed());
+        QScreen* screen = QGuiApplication::primaryScreen();
+        auto* entry = menu->findChild<QAction*>(QStringLiteral("feed:") + screen->name());
+        QVERIFY(entry && !entry->isChecked());
+        entry->trigger();
+        CleanFeed* feed = f.window->cleanFeed();
+        QVERIFY(feed && feed->isVisible() && feed->isFullScreen());
+        QCOMPARE(feed->screen(), screen);
+        // Nothing but the picture: no viewer with its handles and buttons.
+        QVERIFY(feed->findChildren<ViewerPanel*>().isEmpty());
+        QVERIFY(feed->findChildren<QAbstractButton*>().isEmpty());
+        Q_EMIT menu->aboutToShow();
+        entry = menu->findChild<QAction*>(QStringLiteral("feed:") + screen->name());
+        QVERIFY(entry && entry->isChecked());
+        f.window->setCleanFeed(nullptr);
+        QVERIFY(!feed->isVisible());
+        // Opened again it is the same window; a double-click closes it.
+        f.window->setCleanFeed(screen);
+        QCOMPARE(f.window->cleanFeed(), feed);
+        QTest::mouseDClick(feed, Qt::LeftButton);
+        QVERIFY(!feed->isVisible());
+        // It belongs to the main window: closing that one ends it too.
+        f.window->setCleanFeed(screen);
+        QPointer<CleanFeed> watch = feed;
+        f.window.reset();
+        QVERIFY(!watch);
     }
 
     void fiftyCyclesLeaveNothingBehind()

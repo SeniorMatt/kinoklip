@@ -24155,6 +24155,14 @@ Auch ein Doppelklick auf die Kopfzeile oder Herausziehen der Kopfzeile aus dem P
         <source>Online</source>
         <translation>Online</translation>
     </message>
+    <message>
+        <source>Lists the screens; choosing one fills it with the picture of the timeline and nothing else.</source>
+        <translation>Listet die Bildschirme auf; der gewählte zeigt nur noch das Bild der Timeline.</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Keiner</translation>
+    </message>
 </context>
 <context>
     <name>kk::MakeMacroDialog</name>
@@ -27144,6 +27152,10 @@ Dateien mit %1 importieren oder hier ablegen.</translation>
     <message>
         <source>Online Resources</source>
         <translation>Online-Medien</translation>
+    </message>
+    <message>
+        <source>Video Clean Feed</source>
+        <translation>Reines Videobild</translation>
     </message>
 </context>
 <context>
@@ -37977,6 +37989,10 @@ Kinoklip neu starten, um sie anzuwenden.</translation>
         <source>Online Resources</source>
         <translation>Online-Medien</translation>
     </message>
+    <message>
+        <source>&amp;Video Clean Feed</source>
+        <translation>&amp;Reines Videobild</translation>
+    </message>
 </context>
 <context>
     <name>kk::StoragePage</name>
@@ -44956,6 +44972,13 @@ Clips, Marker und Effekte bleiben zeitgleich und die Keyframes werden neu getakt
     <message>
         <source>Too many requests. Try again in a few minutes.</source>
         <translation>Zu viele Anfragen. Versuchen Sie es in ein paar Minuten wieder.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::CleanFeed</name>
+    <message>
+        <source>Video Clean Feed</source>
+        <translation>Reines Videobild</translation>
     </message>
 </context>
 </TS>

@@ -24172,6 +24172,14 @@ You can also double-click the header, or drag the header out of the panel.</sour
         <source>Online</source>
         <translation>З мережі</translation>
     </message>
+    <message>
+        <source>Lists the screens; choosing one fills it with the picture of the timeline and nothing else.</source>
+        <translation>Показує список екранів; вибраний екран повністю займе картинка таймлайну, без усього іншого.</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Немає</translation>
+    </message>
 </context>
 <context>
     <name>kk::MakeMacroDialog</name>
@@ -27163,6 +27171,10 @@ Import files with %1 or drop them here.</source>
     <message>
         <source>Online Resources</source>
         <translation>Інтернет-ресурси</translation>
+    </message>
+    <message>
+        <source>Video Clean Feed</source>
+        <translation>Чисте відео на екран</translation>
     </message>
 </context>
 <context>
@@ -38003,6 +38015,10 @@ Restart Kinoklip to apply them.</source>
         <source>Online Resources</source>
         <translation>Інтернет-ресурси</translation>
     </message>
+    <message>
+        <source>&amp;Video Clean Feed</source>
+        <translation>&amp;Чисте відео на екран</translation>
+    </message>
 </context>
 <context>
     <name>kk::StoragePage</name>
@@ -44984,6 +45000,13 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>Too many requests. Try again in a few minutes.</source>
         <translation>Забагато запитів. Спробуйте за кілька хвилин.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::CleanFeed</name>
+    <message>
+        <source>Video Clean Feed</source>
+        <translation>Чисте відео на екран</translation>
     </message>
 </context>
 </TS>

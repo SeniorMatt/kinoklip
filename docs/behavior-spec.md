@@ -4579,6 +4579,7 @@ Fusion's Camera Tracker, from its public documentation; the solver is our own (d
 | 320.4 | Which panels float, their window size, position and screen are saved per page and in layout presets. A window saved on a screen that is gone opens on a screen that exists. On Wayland only the size is restored; the compositor chooses the position. | Done (test_popout restartKeepsFloatingPanelsAndTheirSize, aWindowNeverOpensOffScreen, layoutPresetsKeepFloatingPanels) |
 | 320.5 | Workspace > Dual Screen > On floats the viewers and scopes of every page onto the screen the main window is not on; Off docks every panel. Swap Screens exchanges the two screens (Wayland compositors may ignore the placement). | Done (test_popout dualScreenFloatsViewersAndScopes) |
 | 320.6 | Switching the look while panels float keeps them floating; a viewer keeps its picture when it moves to another window or screen. | Done (test_popout lookSwitchRebuildsWithFloatingPanels, thePictureSurvivesAMove) |
+| 320.7 | Workspace > Video Clean Feed lists None and every screen (name and size). Choosing one fills it with the timeline's picture alone: no handles, guides, buttons or pointer. It shows on every page while you work in the main window, keeps its screen for the next start (never over the main window), and closes with None, Esc or a double-click. | Done (test_popout cleanFeedShowsOnlyThePicture) |
 
 ## 295. Online Resources (#102)
 

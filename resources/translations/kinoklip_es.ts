@@ -24155,6 +24155,14 @@ También se puede hacer doble clic en el encabezado o arrastrarlo fuera del pane
         <source>Online</source>
         <translation>En línea</translation>
     </message>
+    <message>
+        <source>Lists the screens; choosing one fills it with the picture of the timeline and nothing else.</source>
+        <translation>Muestra las pantallas; la que elijas se llena con la imagen de la línea de tiempo y nada más.</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Ninguna</translation>
+    </message>
 </context>
 <context>
     <name>kk::MakeMacroDialog</name>
@@ -27144,6 +27152,10 @@ Importar archivos con %1 o soltarlos aquí.</translation>
     <message>
         <source>Online Resources</source>
         <translation>Recursos en línea</translation>
+    </message>
+    <message>
+        <source>Video Clean Feed</source>
+        <translation>Señal de vídeo limpia</translation>
     </message>
 </context>
 <context>
@@ -37977,6 +37989,10 @@ Reiniciar Kinoklip para aplicarlos.</translation>
         <source>Online Resources</source>
         <translation>Recursos en línea</translation>
     </message>
+    <message>
+        <source>&amp;Video Clean Feed</source>
+        <translation>&amp;Señal de vídeo limpia</translation>
+    </message>
 </context>
 <context>
     <name>kk::StoragePage</name>
@@ -44956,6 +44972,13 @@ Los clips, marcadores y efectos se mantienen en el mismo momento y los fotograma
     <message>
         <source>Too many requests. Try again in a few minutes.</source>
         <translation>Demasiadas solicitudes. Vuelve a intentarlo en unos minutos.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::CleanFeed</name>
+    <message>
+        <source>Video Clean Feed</source>
+        <translation>Señal de vídeo limpia</translation>
     </message>
 </context>
 </TS>

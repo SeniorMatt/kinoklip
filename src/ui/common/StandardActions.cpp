@@ -567,6 +567,8 @@ const ActionSpec kActions[] = {
     {"view.dual_screen", "view.dual_screen_on",  QT_TRANSLATE_NOOP("kk::StandardActions", "&On"), "", true},
     {"view.dual_screen", "view.dual_screen_off", QT_TRANSLATE_NOOP("kk::StandardActions", "O&ff"), "", true},
     {"view.dual_screen", "view.swap_screens",    QT_TRANSLATE_NOOP("kk::StandardActions", "&Swap Screens")},
+    // Resolve: Workspace > Video Clean Feed > None and the screens (spec 320.7).
+    {"settings", ">view.clean_feed", QT_TRANSLATE_NOOP("kk::StandardActions", "&Video Clean Feed")},
     // Resolve's Workspace > Layout Presets: the panels and sizes of every page under a name.
     // Resolve: Workspace > Show Page Navigation (the page bar at the bottom); the submenu is ours:
     // the bar's contents (Resolve has them in the bar's right-click menu) and where it sits.

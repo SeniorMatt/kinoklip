@@ -15,6 +15,7 @@
 class QAction;
 class QActionGroup;
 class QMenu;
+class QScreen;
 class QStackedWidget;
 class QVBoxLayout;
 class QTimer;
@@ -29,6 +30,7 @@ class AudioPage;
 class ColorPage;
 class CompositingPage;
 class ScopesWindow;
+class CleanFeed;
 class CutPage;
 class EditPage;
 class HelpController;
@@ -148,6 +150,9 @@ public:
     [[nodiscard]] bool isDualScreen() const { return m_dualScreen; }
     /// Workspace > Dual Screen > Swap Screens.
     void swapScreens();
+    /// Workspace > Video Clean Feed: the program picture alone fills @p screen; null closes it.
+    void setCleanFeed(QScreen* screen);
+    [[nodiscard]] CleanFeed* cleanFeed() const;
     /// Applies the saved layout @p name to every page. False when there is none.
     bool loadLayoutPreset(const QString& name);
     /// Workspace > Show Interface Toolbar: shows or hides the bar at the top of the window; saved
@@ -221,6 +226,8 @@ private:
     void resetUiLayout();
     /// Workspace > Floating Panels: the current page's panels, checked while they float.
     void fillFloatingMenu(QMenu* menu);
+    /// Workspace > Video Clean Feed: None and the screens of this computer.
+    void fillCleanFeedMenu(QMenu* menu);
     void syncDualScreenChecks();
     /// Workspace > Layout Presets > Save Layout as Preset…: asks for a name, then saves.
     void saveLayoutPresetAsked();
@@ -238,6 +245,7 @@ private:
     InterfaceBar* m_interfaceBar = nullptr;
     bool m_interfaceToolbarShown = true;
     bool m_dualScreen = false;
+    QPointer<CleanFeed> m_cleanFeed;
     QStackedWidget* m_stack = nullptr;
     PageBar* m_pageBar = nullptr;
     QActionGroup* m_pageActions = nullptr;

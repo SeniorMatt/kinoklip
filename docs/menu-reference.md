@@ -496,6 +496,7 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 | Dual Screen > On (toggle) |  | Floats the viewers and scopes of every page onto the second screen; the timeline and the media pool stay on the first. |
 | Dual Screen > Off (toggle) |  | Docks every floating panel back into its page. |
 | Dual Screen > Swap Screens |  | Exchanges what is on the first and the second screen. |
+| Video Clean Feed |  | Lists the screens; choosing one fills it with the picture of the timeline and nothing else. |
 | Show Interface Toolbar (toggle) |  | Shows or hides the toolbar at the top of the window (the panel buttons and the project name) to give the pages more room; the panels can still be switched through their titles. Saved with the layout. |
 | Show Page Navigation (toggle) |  | Shows or hides the page navigation (the bar at the bottom or the switcher in the menu bar) to give the pages more room; the page shortcuts keep working. |
 | Page Bar > Show Icons and Labels (toggle) |  | Shows an icon and the name for every page in the page bar. |
@@ -790,6 +791,7 @@ Preferences > UI Settings > Menu layout offers the menus above (Resolve, the def
 | Windows > Dual Screen On (toggle) |  | Floats the viewers and scopes of every page onto the second screen; the timeline and the media pool stay on the first. |
 | Windows > Dual Screen Off (toggle) |  | Docks every floating panel back into its page. |
 | Windows > Swap Screens |  | Exchanges what is on the first and the second screen. |
+| Windows > Video Clean Feed |  | Lists the screens; choosing one fills it with the picture of the timeline and nothing else. |
 | Reset Layout |  | Puts the panels of every page back to their default places and sizes. |
 | Layout Presets > Save Layout as Preset… |  | Keeps the panels and their sizes on every page under a name you choose; a preset with the same name is replaced. |
 | Layout Presets > Load Layout Preset |  | Lists the saved layouts; choosing one puts the panels of every page back as they were saved. |

@@ -20,6 +20,11 @@ double-click its title. It returns to its old place and size.
 The timeline and the Media Pool stay on the first. **Swap Screens** exchanges the two screens,
 and **Off** docks everything again.
 
+## Only the picture
+
+**Workspace > Video Clean Feed** lists your screens. Choose one, and it shows the picture of the
+timeline and nothing else, on every page. **None**, Esc or a double-click on the picture closes it.
+
 ## What is remembered
 
 Each page remembers which panels float and how big their windows are, and so do your layout

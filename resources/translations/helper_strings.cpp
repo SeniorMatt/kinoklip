@@ -2214,6 +2214,7 @@ QCoreApplication::translate("kk::MenuLayouts", "Use Optimized Media");
 QCoreApplication::translate("kk::MenuLayouts", "Use Proxies");
 QCoreApplication::translate("kk::MenuLayouts", "User");
 QCoreApplication::translate("kk::MenuLayouts", "Verify Project File");
+QCoreApplication::translate("kk::MenuLayouts", "Video Clean Feed");
 QCoreApplication::translate("kk::MenuLayouts", "Video Only");
 QCoreApplication::translate("kk::MenuLayouts", "Video and Audio");
 QCoreApplication::translate("kk::MenuLayouts", "View in Left Viewer");
