@@ -153,7 +153,7 @@ void CreateSubtitlesDialog::refreshModelTexts()
             continue;
         const QString state = matting::isInstalled(*m) ? tr("installed")
                                                        : tr("download %1").arg(matting::sizeText(m->sizeBytes));
-        m_model->setItemText(i, tr("%1 (%2)").arg(m->name, state));
+        m_model->setItemText(i, tr("%1 (%2)").arg(m->name.section(QStringLiteral(": "), -1), state));
     }
 }
 
