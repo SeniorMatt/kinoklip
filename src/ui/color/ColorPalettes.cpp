@@ -1444,9 +1444,10 @@ KeyPanel::KeyPanel(ColorSession* session, ColorFrameSource* frames, QWidget* par
     connect(m_gain, &ValueField::valueScrubbed, this, change);
     connect(m_gain, &ValueField::valueCommitted, this, change);
     connect(m_invert, &QCheckBox::toggled, this, [this](bool on) {
-        if (m_refreshing || !m_session || !m_session->currentNode())
+        if (m_refreshing || !m_session)
             return;
-        GradeQualifier q = m_session->currentNode()->qualifier;
+        const GradeNode* n = m_session->currentNode(); // null: the edit makes the first node
+        GradeQualifier q = n ? n->qualifier : GradeQualifier {};
         q.invert = on;
         m_session->setQualifier(0, q, tr("Invert Key"));
     });
