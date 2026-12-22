@@ -55,7 +55,7 @@ The [benchmarks](https://github.com/SeniorMatt/kinoklip/blob/main/docs/benchmark
 
 ## What is missing
 
-- Surround sound. All audio is stereo.
+- In 5.1 surround: faders, effects and the limiter of the buses.
 - Automatic subtitles. You can type them or [import an .srt file](guide/add-subtitles.md).
 - Working on one project with several people at once.
 - A macOS version. Work on it has started.

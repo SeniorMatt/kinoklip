@@ -131,7 +131,9 @@ private slots:
         // Listed alphabetically (user issue #29), so compared as a set.
         QStringList expectedNames {QStringLiteral("Left Lower Third"), QStringLiteral("Middle Lower Third"),
             QStringLiteral("Right Lower Third"), QStringLiteral("Scroll"),
-            QStringLiteral("Typewriter"), QStringLiteral("Text"), QStringLiteral("Text Box")};
+            QStringLiteral("Typewriter"), QStringLiteral("Text"), QStringLiteral("Text Box"),
+            QStringLiteral("Rising Text"), QStringLiteral("Popping Words"),
+            QStringLiteral("Sliding Lower Third")};
         names.sort();
         expectedNames.sort();
         QCOMPARE(names, expectedNames);

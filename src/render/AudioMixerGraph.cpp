@@ -56,11 +56,54 @@ void AudioMixer::resetChannels()
         channel->effectsPrimed = false;
         channel->sends.clear();
         channel->quiet = true;
+        channel->surroundFresh = true;
+        channel->lfeLp[0] = channel->lfeLp[1] = 0.0f;
     }
     for (auto& [id, channel] : m_busChannels) {
         channel->processor.reset();
         channel->sends.clear();
         channel->quiet = true;
+    }
+}
+
+void AudioMixer::addSurround(
+    Channel& channel, const TrackData& track, const float* in, int frames)
+{
+    // Target gains: left / right input side to the six outputs; LFE = send * mono sum.
+    float target[2][6];
+    surround::stereoGains(track.mix.surround, track.mix.mono, target[0], target[1]);
+    const float lfe = float(std::clamp(track.mix.surround.lfe, 0.0, 1.0)) * 0.5f;
+    target[0][kSurLfe] = target[1][kSurLfe] = lfe;
+    if (channel.surroundFresh) {
+        std::copy_n(&target[0][0], 12, &channel.surroundGain[0][0]);
+        channel.surroundFresh = false;
+    }
+    // ~120 Hz two-stage low-pass for the LFE send.
+    constexpr float kLfeCoef = 0.0155f;
+    for (int b0 = 0; b0 < frames; b0 += kBlockFrames) {
+        const int n = std::min(kBlockFrames, frames - b0);
+        float step[2][6];
+        for (int s = 0; s < 2; ++s) {
+            for (int c = 0; c < 6; ++c)
+                step[s][c] = (target[s][c] - channel.surroundGain[s][c]) / float(n);
+        }
+        for (int i = 0; i < n; ++i) {
+            const size_t at = size_t(b0 + i);
+            const float l = in[at * 2], r = in[at * 2 + 1];
+            float* o = m_surroundOut + at * 6;
+            for (int c = 0; c < 6; ++c) {
+                channel.surroundGain[0][c] += step[0][c];
+                channel.surroundGain[1][c] += step[1][c];
+                if (c == kSurLfe)
+                    continue;
+                o[c] += l * channel.surroundGain[0][c] + r * channel.surroundGain[1][c];
+            }
+            // LFE: the filtered mono sum (the glide state of the LFE row is the send level).
+            const float send = channel.surroundGain[0][kSurLfe];
+            channel.lfeLp[0] += kLfeCoef * ((l + r) - channel.lfeLp[0]);
+            channel.lfeLp[1] += kLfeCoef * (channel.lfeLp[0] - channel.lfeLp[1]);
+            o[kSurLfe] += send * channel.lfeLp[1];
+        }
     }
 }
 
@@ -254,6 +297,23 @@ void AudioMixer::mixTimeline(const TimelineData& tl, const NestedTimelines& nest
     };
 
     // Processes track (@p isBus false) or bus @p index once; returns the channel for keys.
+    // True when bus @p b is the output bus or feeds it through sends (what the stereo mix hears).
+    int outputBusIndex = mixerops::busIndex(mixer, mixer.outputBus);
+    if (outputBusIndex < 0)
+        outputBusIndex = busCount > 0 ? 0 : -1;
+    auto reachesOutput = [&](auto& self, int b, int depth) -> bool {
+        if (b == outputBusIndex)
+            return true;
+        if (depth > busCount)
+            return false;
+        for (const SendData& d : mixer.buses[size_t(b)].strip.sends) {
+            const int t = mixerops::busIndex(mixer, d.busId);
+            if (t >= 0 && t != b && self(self, t, depth + 1))
+                return true;
+        }
+        return false;
+    };
+
     auto process = [&](auto& self, bool isBus, int index) -> void {
         unsigned char& state = isBus ? m_busState[size_t(index)] : m_trackState[size_t(index)];
         if (state & (kDone | kBusy))
@@ -347,7 +407,10 @@ void AudioMixer::mixTimeline(const TimelineData& tl, const NestedTimelines& nest
                 g.gain = !soloSilenced && !mixerops::mutedAt(track, frame)
                     ? dbToGain(mixerops::faderDbAt(track, frame))
                     : 0.0f;
-                panGains(mixerops::panAt(track, frame), g.left, g.right);
+                if (m_surroundOut)
+                    g.left = g.right = 1.0f; // the room panner replaces the stereo pan
+                else
+                    panGains(mixerops::panAt(track, frame), g.left, g.right);
                 return g;
             });
             if (isKey)
@@ -371,14 +434,21 @@ void AudioMixer::mixTimeline(const TimelineData& tl, const NestedTimelines& nest
                 channel.effects.reset();
                 channel.effectsPrimed = false;
             } else {
+                bool routed = false;
                 for (int busId : track.mix.buses) {
                     const int b = mixerops::busIndex(mixer, busId);
                     if (b < 0)
                         continue;
+                    // The 5.1 sum takes only what the stereo mix hears: the output bus
+                    // and the buses that feed it.
+                    if (reachesOutput(reachesOutput, b, 0))
+                        routed = true;
                     addInto(m_busBuffers[size_t(b)].data(), trackBuffer, count);
                     if (b < 32)
                         fedBuses |= 1u << b;
                 }
+                if (m_surroundOut && routed)
+                    addSurround(channel, track, trackBuffer, frames);
             }
         } else {
             const BusData& bus = mixer.buses[size_t(index)];

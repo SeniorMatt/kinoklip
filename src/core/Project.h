@@ -249,6 +249,8 @@ public:
     /// Sets the starting timecode of timeline @p uid (frames of its rate, >= 0; one undo
     /// step "Starting Timecode"; spec 25.12). False if there is no such timeline.
     bool setTimelineStartTimecode(quint64 uid, int64_t frames);
+    /// Sets the timeline's main bus format (stereo or 5.1 surround) as one undo step.
+    bool setTimelineBusFormat(quint64 uid, BusFormat format);
     /// Changes the frame rate of timeline @p uid to @p fps and keeps everything at the same
     /// moment in time (convertTimelineFrameRate()), playhead and zoom included. A timeline that
     /// follows the project settings drags the project along when no other timeline that follows

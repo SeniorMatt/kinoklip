@@ -50,7 +50,8 @@ AudioEncoder::~AudioEncoder()
     }
 }
 
-bool AudioEncoder::open(const AudioExportSettings& settings, bool globalHeader, QString* error)
+bool AudioEncoder::open(
+    const AudioExportSettings& settings, bool globalHeader, QString* error, int channels)
 {
     initExportFfmpeg();
     auto fail = [&](const QString& message) {
@@ -78,7 +79,18 @@ bool AudioEncoder::open(const AudioExportSettings& settings, bool globalHeader, 
             QStringLiteral("%1 does not support %2 Hz").arg(info->name).arg(settings.sampleRate));
     }
     ctx->sample_fmt = chooseSampleFormat(codec, settings);
-    av_channel_layout_default(&ctx->ch_layout, 2);
+    m_channels = channels >= 6 ? 6 : 2;
+    if (m_channels == 6) {
+        if (info->maxChannels < 6)
+            return fail(QStringLiteral("%1 cannot carry 5.1").arg(info->name));
+        // "5.1" (the back variant) is what files and players mean by 5.1, and every encoder here takes
+        // it. AV_CHANNEL_LAYOUT_5POINT1 is "5.1(side)": Opus refuses it and AAC files end up with an
+        // unknown layout. The order (L R C LFE Ls Rs) is the same.
+        const AVChannelLayout surround = AV_CHANNEL_LAYOUT_5POINT1_BACK;
+        av_channel_layout_copy(&ctx->ch_layout, &surround);
+    } else {
+        av_channel_layout_default(&ctx->ch_layout, 2);
+    }
     ctx->time_base = AVRational {1, ctx->sample_rate};
     if (!info->lossless) {
         ctx->bit_rate = int64_t(settings.bitrateKbps) * 1000;
@@ -96,8 +108,13 @@ bool AudioEncoder::open(const AudioExportSettings& settings, bool globalHeader, 
         ? kPcmFrameSize
         : ctx->frame_size;
 
-    AVChannelLayout stereo {};
-    av_channel_layout_default(&stereo, 2);
+    AVChannelLayout stereo {}; // the mixer's layout: stereo, or 5.1 in the same order as FFmpeg's
+    av_channel_layout_default(&stereo, m_channels);
+    if (m_channels == 6) {
+        av_channel_layout_uninit(&stereo);
+        const AVChannelLayout surround = AV_CHANNEL_LAYOUT_5POINT1_BACK;
+        av_channel_layout_copy(&stereo, &surround);
+    }
     SwrContext* swr = nullptr;
     int err = swr_alloc_set_opts2(&swr, &ctx->ch_layout, ctx->sample_fmt, ctx->sample_rate, &stereo,
         AV_SAMPLE_FMT_FLT, kMixerRate, 0, nullptr);
@@ -107,7 +124,7 @@ bool AudioEncoder::open(const AudioExportSettings& settings, bool globalHeader, 
         return fail(QStringLiteral("cannot set up audio resampling"));
     }
     m_swr.reset(swr);
-    m_fifo.reset(av_audio_fifo_alloc(ctx->sample_fmt, 2, m_frameSize * 4));
+    m_fifo.reset(av_audio_fifo_alloc(ctx->sample_fmt, m_channels, m_frameSize * 4));
     m_frame.reset(av_frame_alloc());
     m_packet.reset(av_packet_alloc());
     m_nextPts = 0;
@@ -137,7 +154,7 @@ bool AudioEncoder::encode(
             av_freep(&m_convBuffer);
         }
         if (av_samples_alloc_array_and_samples(
-                &m_convBuffer, nullptr, 2, capacity, m_ctx->sample_fmt, 0)
+                &m_convBuffer, nullptr, m_channels, capacity, m_ctx->sample_fmt, 0)
             < 0) {
             m_convCapacity = 0;
             return false;
@@ -176,7 +193,8 @@ bool AudioEncoder::encodeFromFifo(bool final, const PacketSink& sink, QString* e
             return false;
         }
         if (m_frame->nb_samples > n) {
-            av_samples_set_silence(m_frame->data, 0, m_frame->nb_samples, 2, ctx->sample_fmt);
+            av_samples_set_silence(
+                m_frame->data, 0, m_frame->nb_samples, m_channels, ctx->sample_fmt);
         }
         if (av_audio_fifo_read(m_fifo.get(), reinterpret_cast<void**>(m_frame->data), n) != n) {
             return false;

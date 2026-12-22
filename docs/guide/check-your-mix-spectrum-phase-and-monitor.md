@@ -38,3 +38,12 @@ export do not change.
 - **Mute** silences your speakers. It is off again the next time Kinoklip starts.
 
 Dim, Mono and the amount are remembered for you, not saved in the project.
+
+## Mix in 5.1 surround
+
+1. Open Timeline > Timeline Settings and set **Audio main bus format** to **5.1 Surround**.
+2. On an audio track strip, click **5.1 Pan** and drag the dot around the room. The front wall has L, C and R, the rear wall has Ls and Rs. Type the numbers instead if you prefer, and use **LFE send** for the subwoofer.
+3. The master meter now has six bars: L R C LFE Ls Rs.
+4. On the Deliver page, choose **5.1 Surround** in Channels and a codec that can carry it (AAC, AC-3, Opus, FLAC or PCM). Choose **Stereo (downmix)** for a normal stereo file.
+
+Bus strips, the master fader and effects on the main bus work on stereo only, and a 5.1 file is not peak limited, so check the peaks before you deliver.

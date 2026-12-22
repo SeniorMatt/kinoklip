@@ -5,6 +5,7 @@
 
 #include "core/Animation.h"
 #include "core/EffectInstance.h"
+#include "core/Surround.h"
 
 #include <QtGlobal>
 #include <QString>
@@ -182,6 +183,9 @@ struct TrackMix
 {
     ChannelStrip strip;
     bool mono = false; ///< channel format: mono (sources summed) or stereo
+    /// Surround panner, used while the master bus is 5.1 (MixerData::format); the strip's
+    /// stereo pan is then bypassed.
+    SurroundPan surround;
     QVector<int> buses {kMainBusId}; ///< bus ids the track feeds (none = not heard)
     AutomationMode automation = AutomationMode::Read;
     /// The effect slots of the track (spec 133): audio effects of the same registry and
@@ -215,6 +219,8 @@ struct MixerData
 {
     std::vector<BusData> buses {BusData {}}; ///< always starts with the main bus
     int outputBus = kMainBusId; ///< heard in playback and rendered by export
+    /// Master bus format: Stereo (default) or 5.1. Stored in the project; old projects are stereo.
+    BusFormat format = BusFormat::Stereo;
     int nextBusId = kMainBusId + 1;
 
     friend bool operator==(const MixerData&, const MixerData&) = default;

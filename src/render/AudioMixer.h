@@ -102,6 +102,14 @@ public:
     /// nothing plays. Always writes every sample.
     void mix(const TimelineData& timeline, int64_t startSample48k, int frames, float* out);
 
+    /// 5.1 master bus (TimelineData::mixer.format == Surround51): writes @p frames frames of
+    /// interleaved L R C LFE Ls Rs (6·frames floats). Every track runs through its strip as
+    /// usual (EQ, dynamics, fader, mute / solo), then its surround panner (TrackMix::surround)
+    /// places it in the room and feeds the LFE send; buses and their strips are not applied to
+    /// the 5.1 sum yet (phase 2). Soft clipped per channel. mix() on a 5.1 timeline returns
+    /// the ITU downmix of this, so playback monitors in stereo.
+    void mix6(const TimelineData& timeline, int64_t startSample48k, int frames, float* out);
+
     /// Closes every decoder (e.g. after a project change).
     void reset();
 
@@ -156,6 +164,8 @@ private:
     Channel& busChannel(int id);
     /// Clears every channel's filter and envelope memory (a non-contiguous mix).
     void resetChannels();
+    /// Places one track's stereo signal (after its fader) into the 5.1 sum m_surroundOut.
+    void addSurround(Channel& channel, const TrackData& track, const float* in, int frames);
     /// Reads @p count source samples of clip decoder @p d from source sample @p first.
     void readSource(
         Decoder& d, const NestedTimelines& nested, int64_t first, float* out, int count);
@@ -200,6 +210,9 @@ private:
     std::vector<std::pair<KeyKind, int>> m_trackKeys, m_busKeys; ///< key kind and index
     int64_t m_nextSample = std::numeric_limits<int64_t>::min(); ///< contiguity check
     MixLevels* m_levels = nullptr;
+    float* m_surroundOut = nullptr; ///< 5.1 sum of this mix6() call (null = stereo mix)
+    std::vector<float> m_surroundMix; ///< 5.1 mix of mix() on a 5.1 timeline (scratch)
+    std::vector<float> m_stereoScratch; ///< discarded stereo bus mix of a mix6() call
     MixTarget m_tap; ///< setTap()
     float* m_tapDest = nullptr;
 };

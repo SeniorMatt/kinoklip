@@ -57,3 +57,12 @@ The Audio page's timeline is an ordinary `TimelineWidget`, so the display-only a
 (`ui/timeline/TimelineAnimator`, switched by `ui/common/UiAnimation`; spec 36) runs there too.
 Mixer edits move no clips, so they animate nothing; fader and EQ drags are open edits, which only
 mark the animator stale until the gesture ends. Animations are off by default in offscreen tests.
+
+## 5.1 surround
+
+`TimelineData::mixer.format` (`BusFormat`) is Stereo or Surround51. In 5.1 each audio track
+has a `SurroundPan` (`TrackMix::surround`), edited in `SurroundPanWindow` (opened from the
+strip's 5.1 Pan button; drags are gestures, typed values are one `edit`). `AudioMixer::mix6`
+mixes the six channels; buses and the master chain still run on a stereo scratch buffer and
+are not applied to the 5.1 sum, so bus strips are disabled and the meter shows six bars
+(`MeterModel::surroundOutput`, `LevelMeter`).

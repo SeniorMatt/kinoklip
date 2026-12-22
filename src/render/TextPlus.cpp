@@ -194,7 +194,10 @@ TextPlusLayout layoutTextPlus(const TitleStyle& s)
         // ligatures); each cluster then gets its visual place and its own shaped outline.
         QTextLayout shaper(ln.text, font);
         QTextLine shapedLine;
-        const bool shapedLineOn = hasRtl(ln.text);
+        // So is a line of an animated title: kerned pairs ("AV") then stand exactly where the plain
+        // title has them. (Emoji are not outlines; a line with them keeps the measured places.)
+        const bool shapedLineOn
+            = hasRtl(ln.text) || (x.titleBlock && !emoji::containsEmoji(ln.text));
         double shapedWidth = 0;
         if (shapedLineOn) {
             shaper.beginLayout();
