@@ -40,6 +40,9 @@ void addSend(float* dst, const float* src, int frames, float wantLeft, float wan
     SendGainState& state);
 
 /// Inverts the phase of the left and / or right side of @p io (Phase Invert).
+/// One gain block's step of the fader and send glide (kGainBlock samples).
+[[nodiscard]] float glideGain(float from, float to);
+
 void invertPhase(float* io, int frames, bool left, bool right);
 
 /// Processes one mixer channel in place on interleaved stereo, in signal flow order:

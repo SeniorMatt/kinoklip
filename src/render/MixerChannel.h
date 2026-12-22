@@ -31,9 +31,31 @@ struct AudioMixer::Channel
     std::vector<dsp::SendGainState> sends;
     /// 5.1 panner (AudioMixer::mix6): gains reached by the last block (left / right input side
     /// x six outputs; the LFE row holds the send), and the two-stage LFE low-pass memory.
-    float surroundGain[2][6] = {};
-    float lfeLp[2] = {0.0f, 0.0f};
-    bool surroundFresh = true; ///< next block takes its target without gliding
+    struct RoomPan
+    {
+        float gain[2][6] = {};
+        float lfeLp[2] = {0.0f, 0.0f};
+        bool fresh = true; ///< next block takes its target without gliding
+    };
+    RoomPan room; ///< the track's signal after the fader
+    RoomPan roomPre; ///< the one its Pre sends take
+    /// A bus of a 5.1 mix: the strip on six channels. The EQ runs on the pairs L R, C LFE, Ls Rs; the
+    /// dynamics and the fader move all six together.
+    struct SurroundBus
+    {
+        dsp::Equalizer eq[3];
+        dsp::Dynamics dynamics;
+        float gain = 1.0f;
+        bool fresh = true;
+        float peak[6] = {};
+        void resetInserts()
+        {
+            for (dsp::Equalizer& e : eq)
+                e.reset();
+            dynamics.reset();
+        }
+    };
+    SurroundBus surround;
     qint64 lastUsedMs = 0; ///< for collectIdle() (deleted tracks / buses)
 };
 

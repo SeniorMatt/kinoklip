@@ -10,6 +10,14 @@ constexpr double kSampleRate = 48000.0;
 constexpr double kGainSmoothSeconds = 0.005;
 } // namespace
 
+float glideGain(float from, float to)
+{
+    static const float alpha = float(
+        1.0 - std::exp(-double(ChannelProcessor::kGainBlock) / (kGainSmoothSeconds * kSampleRate)));
+    const float d = to - from;
+    return std::abs(d) < 1e-6f ? to : from + d * alpha;
+}
+
 void addSend(float* dst, const float* src, int frames, float wantLeft, float wantRight,
     SendGainState& state)
 {

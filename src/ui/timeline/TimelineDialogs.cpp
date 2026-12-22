@@ -393,7 +393,7 @@ void editTimelineSettings(QWidget* parent, Project& project, quint64 uid)
         QCoreApplication::translate("kk::timelinedialogs", "Audio main bus format"), busFormat);
     auto* busNote = new QLabel(QCoreApplication::translate("kk::timelinedialogs",
         "In 5.1 the tracks are panned in a room and the file has six channels (L R C LFE Ls "
-        "Rs). Bus strips, the master fader and effects on the main bus work on stereo only."));
+        "Rs)."));
     busNote->setObjectName(QStringLiteral("TimelineBusFormatNote"));
     busNote->setWordWrap(true);
     startForm->addRow(QString(), busNote);

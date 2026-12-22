@@ -20854,10 +20854,6 @@ Standard transition of this project</source>
 <context>
     <name>kk::ExportJob</name>
     <message>
-        <source>Normalize audio: the peak limiter does not work on 5.1 files, so the peaks may pass the ceiling.</source>
-        <translation>Нормалізація звуку: піковий лімітер не працює з файлами 5.1, тому піки можуть перевищити стелю.</translation>
-    </message>
-    <message>
         <source>No timeline to render.</source>
         <translation>Немає таймлайну для рендеру.</translation>
     </message>
@@ -27159,8 +27155,8 @@ Import files with %1 or drop them here.</source>
 <context>
     <name>kk::MixerStrip</name>
     <message>
-        <source>Bus strips work on stereo only: this bus is not applied to a 5.1 main bus</source>
-        <translation>Шини працюють лише в стерео: ця шина не застосовується до головної шини 5.1</translation>
+        <source>A bus has no pan in 5.1: place the tracks with 5.1 Pan</source>
+        <translation>Шина в 5.1 не має панорами: розміщуйте доріжки кнопкою 5.1 Pan</translation>
     </message>
     <message>
         <source>5.1 Pan: place this track in the surround room, with an LFE send</source>
@@ -34360,8 +34356,8 @@ The timelines that use the project settings are converted: clips, markers and ef
         <translation>Об'ємний звук 5.1</translation>
     </message>
     <message>
-        <source>A 5.1 file is not peak limited, and the loudness is measured on the stereo downmix. Check the peaks, or choose Stereo for a limited downmix.</source>
-        <translation>Файл 5.1 не обмежується за піками, а гучність вимірюється за стереоміксом. Перевірте піки або виберіть «Стерео» для обмеженого міксу.</translation>
+        <source>The loudness of a 5.1 file is measured on its stereo downmix. The peak limit holds for every channel.</source>
+        <translation>Гучність файлу 5.1 вимірюється за його стереозведенням. Обмеження піків діє для кожного каналу.</translation>
     </message>
     <message>
         <source>Add to Render Queue</source>
@@ -42411,8 +42407,8 @@ Open a multicam clip from the media pool or move the playhead over one.</source>
 <context>
     <name>kk::timelinedialogs</name>
     <message>
-        <source>In 5.1 the tracks are panned in a room and the file has six channels (L R C LFE Ls Rs). Bus strips, the master fader and effects on the main bus work on stereo only.</source>
-        <translation>У 5.1 доріжки розміщуються в кімнаті, а файл має шість каналів (L R C LFE Ls Rs). Шини, майстер-фейдер та ефекти на головній шині працюють лише в стерео.</translation>
+        <source>In 5.1 the tracks are panned in a room and the file has six channels (L R C LFE Ls Rs).</source>
+        <translation>У 5.1 доріжки розміщуються в кімнаті, а файл має шість каналів (L R C LFE Ls Rs).</translation>
     </message>
     <message>
         <source>Audio main bus format</source>

@@ -24,10 +24,11 @@ double besselI0(double x)
 } // namespace
 
 TruePeakLimiter::TruePeakLimiter(
-    double ceilingDb, double attackMs, double releaseMs, double sampleRate)
+    double ceilingDb, double attackMs, double releaseMs, double sampleRate, int channels)
     : m_ceiling(std::pow(10.0, ceilingDb / 20.0))
     , m_window(std::max(2, int(std::lround(attackMs * 0.001 * sampleRate))))
     , m_releaseCoef(std::exp(-1.0 / (std::max(1.0, releaseMs) * 0.001 * sampleRate)))
+    , m_channels(std::clamp(channels, 1, kMaxChannels))
 {
     // Kaiser-windowed sinc (the same interpolator as LoudnessMeter's true peak), 4x: tap n sits (n - centre) / 4 input samples from the centre; every
     // phase is normalised to unity gain at DC.
@@ -52,7 +53,7 @@ TruePeakLimiter::TruePeakLimiter(
     m_req.assign(size_t(m_window), 1.0f);
     m_deque.assign(size_t(m_window) + 1, 0);
     m_rel.assign(size_t(m_window), 1.0f);
-    m_audio.assign(size_t(m_window) * kChannels, 0.0f);
+    m_audio.assign(size_t(m_window) * size_t(m_channels), 0.0f);
     reset();
 }
 
@@ -76,15 +77,20 @@ void TruePeakLimiter::process(const float* in, float* out, int frames)
     const int W = m_window;
     const int dqSize = W + 1;
     for (int f = 0; f < frames; ++f) {
-        const float l = in[size_t(f) * 2], r = in[size_t(f) * 2 + 1];
+        const size_t C = size_t(m_channels);
+        std::array<float, kMaxChannels> now {}; // a copy: @p in and @p out may be one buffer
+        for (size_t c = 0; c < C; ++c)
+            now[c] = in[size_t(f) * C + c];
         // Peak of this frame: the sample itself and the three interpolated points around it
         // (the history is the last 12 inputs per channel; the interpolation is centred 6
         // samples back, which is a constant delay of the detector, covered by the window).
-        m_hist[0][size_t(m_histHead)] = l;
-        m_hist[1][size_t(m_histHead)] = r;
+        float peak = 0.0f;
+        for (size_t c = 0; c < C; ++c) {
+            m_hist[c][size_t(m_histHead)] = now[c];
+            peak = std::max(peak, std::abs(now[c]));
+        }
         m_histHead = (m_histHead + 1) % kPerPhase;
-        float peak = std::max(std::abs(l), std::abs(r));
-        for (int c = 0; c < 2; ++c) {
+        for (int c = 0; c < m_channels; ++c) {
             for (int p = 0; p < kPhases; ++p) {
                 float y = 0.0f;
                 for (int k = 0; k < kPerPhase; ++k) {
@@ -119,14 +125,16 @@ void TruePeakLimiter::process(const float* in, float* out, int frames)
         m_rel[size_t(slot)] = float(m_released);
         const double gain = m_relSum / W;
         // The audio delay line: read the frame leaving, store the one arriving.
-        const size_t old = size_t((n + 1) % W) * 2; // the frame from W - 1 frames ago
-        const float dl = m_audio[old], dr = m_audio[old + 1];
-        m_audio[size_t(slot) * 2] = l;
-        m_audio[size_t(slot) * 2 + 1] = r;
+        const size_t old = size_t((n + 1) % W) * C; // the frame from W - 1 frames ago
+        std::array<float, kMaxChannels> delayed {};
+        for (size_t c = 0; c < C; ++c)
+            delayed[c] = m_audio[old + c];
+        for (size_t c = 0; c < C; ++c)
+            m_audio[size_t(slot) * C + c] = now[c];
         // The delayed frame is W - 1 frames old: every gain averaged into `gain` was
         // minimum-filtered over a window that contains that frame.
-        out[size_t(f) * 2] = float(double(dl) * gain);
-        out[size_t(f) * 2 + 1] = float(double(dr) * gain);
+        for (size_t c = 0; c < C; ++c)
+            out[size_t(f) * C + c] = float(double(delayed[c]) * gain);
         if (gain < 1.0)
             m_maxReductionDb = std::max(m_maxReductionDb, -20.0 * std::log10(std::max(gain, 1e-6)));
         ++m_pos;

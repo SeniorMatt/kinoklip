@@ -165,7 +165,11 @@ private:
     /// Clears every channel's filter and envelope memory (a non-contiguous mix).
     void resetChannels();
     /// Places one track's stereo signal (after its fader) into the 5.1 sum m_surroundOut.
-    void addSurround(Channel& channel, const TrackData& track, const float* in, int frames);
+    /// Adds the stereo @p in to the six channels of @p out6, placed by the track's room panner.
+    void addSurround(Channel& channel, bool pre, const TrackData& track, const float* in, float* out6,
+        int frames);
+    /// EQ, dynamics, fader and mute of a bus on six channels (gliding like the stereo strip).
+    void processSurroundBus(Channel& channel, const BusData& bus, float* io6, int frames, const float* key);
     /// Reads @p count source samples of clip decoder @p d from source sample @p first.
     void readSource(
         Decoder& d, const NestedTimelines& nested, int64_t first, float* out, int count);
@@ -211,6 +215,9 @@ private:
     int64_t m_nextSample = std::numeric_limits<int64_t>::min(); ///< contiguity check
     MixLevels* m_levels = nullptr;
     float* m_surroundOut = nullptr; ///< 5.1 sum of this mix6() call (null = stereo mix)
+    std::vector<std::vector<float>> m_busBuffers6; ///< the buses of a 5.1 mix, six channels (scratch)
+    std::vector<float> m_pan6, m_panPre6; ///< one track placed in the room (scratch)
+    std::vector<float> m_pair, m_busDown; ///< a channel pair; a bus's stereo downmix (scratch)
     std::vector<float> m_surroundMix; ///< 5.1 mix of mix() on a 5.1 timeline (scratch)
     std::vector<float> m_stereoScratch; ///< discarded stereo bus mix of a mix6() call
     MixTarget m_tap; ///< setTap()

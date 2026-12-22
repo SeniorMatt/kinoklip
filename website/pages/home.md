@@ -55,7 +55,6 @@ The [benchmarks](https://github.com/SeniorMatt/kinoklip/blob/main/docs/benchmark
 
 ## What is missing
 
-- In 5.1 surround: faders, effects and the limiter of the buses.
 - Working on one project with several people at once.
 - A macOS version. Work on it has started.
 

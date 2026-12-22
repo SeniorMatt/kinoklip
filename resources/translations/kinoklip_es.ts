@@ -20841,10 +20841,6 @@ Transición estándar de este proyecto</translation>
 <context>
     <name>kk::ExportJob</name>
     <message>
-        <source>Normalize audio: the peak limiter does not work on 5.1 files, so the peaks may pass the ceiling.</source>
-        <translation>Normalizar audio: el limitador de picos no funciona en archivos 5.1, así que los picos pueden superar el techo.</translation>
-    </message>
-    <message>
         <source>No timeline to render.</source>
         <translation>No hay línea de tiempo que renderizar.</translation>
     </message>
@@ -27138,8 +27134,8 @@ Importar archivos con %1 o soltarlos aquí.</translation>
 <context>
     <name>kk::MixerStrip</name>
     <message>
-        <source>Bus strips work on stereo only: this bus is not applied to a 5.1 main bus</source>
-        <translation>Las tiras de bus solo funcionan en estéreo: este bus no se aplica a un bus principal 5.1</translation>
+        <source>A bus has no pan in 5.1: place the tracks with 5.1 Pan</source>
+        <translation>Un bus no tiene panorama en 5.1: coloca las pistas con 5.1 Pan</translation>
     </message>
     <message>
         <source>5.1 Pan: place this track in the surround room, with an LFE send</source>
@@ -34335,8 +34331,8 @@ Las líneas de tiempo que usan los ajustes del proyecto se convierten: los clips
         <translation>Envolvente 5.1</translation>
     </message>
     <message>
-        <source>A 5.1 file is not peak limited, and the loudness is measured on the stereo downmix. Check the peaks, or choose Stereo for a limited downmix.</source>
-        <translation>Un archivo 5.1 no tiene límite de picos y el volumen se mide en la mezcla estéreo. Revisa los picos o elige Estéreo para una mezcla limitada.</translation>
+        <source>The loudness of a 5.1 file is measured on its stereo downmix. The peak limit holds for every channel.</source>
+        <translation>La sonoridad de un archivo 5.1 se mide en su mezcla estéreo. El límite de pico vale para cada canal.</translation>
     </message>
     <message>
         <source>Add to Render Queue</source>
@@ -42384,8 +42380,8 @@ Abrir un clip multicámara del panel de medios o mover el cabezal de reproducci�
 <context>
     <name>kk::timelinedialogs</name>
     <message>
-        <source>In 5.1 the tracks are panned in a room and the file has six channels (L R C LFE Ls Rs). Bus strips, the master fader and effects on the main bus work on stereo only.</source>
-        <translation>En 5.1 las pistas se panoramizan en una sala y el archivo tiene seis canales (L R C LFE Ls Rs). Las tiras de bus, el fader maestro y los efectos del bus principal solo funcionan en estéreo.</translation>
+        <source>In 5.1 the tracks are panned in a room and the file has six channels (L R C LFE Ls Rs).</source>
+        <translation>En 5.1 las pistas se colocan en una sala y el archivo tiene seis canales (L R C LFE Ls Rs).</translation>
     </message>
     <message>
         <source>Audio main bus format</source>

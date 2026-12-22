@@ -1031,8 +1031,8 @@ QWidget* RenderSettingsPanel::buildAudioTab()
         tr("True peak limit: peaks above it are limited (editable with Custom)"));
     addField(m_audioForm, tr("True peak limit"), m_normalizePeak);
     m_surroundNote = new QLabel(
-        tr("A 5.1 file is not peak limited, and the loudness is measured on the stereo "
-           "downmix. Check the peaks, or choose Stereo for a limited downmix."));
+        tr("The loudness of a 5.1 file is measured on its stereo downmix. The peak limit holds for "
+           "every channel."));
     m_surroundNote->setObjectName(QStringLiteral("RenderSurroundNote"));
     m_surroundNote->setWordWrap(true);
     m_audioForm->addRow(m_surroundNote);

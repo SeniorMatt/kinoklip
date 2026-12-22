@@ -531,6 +531,32 @@ private slots:
         QVERIFY(std::abs(q2[size_t(1000 + l2.latency()) * 2] - 0.1f) < 1e-5f);
     }
 
+    // 5.1: every channel stays under the ceiling, and all move together (the image keeps its place).
+    void sixChannelLimiter()
+    {
+        const int n = 48000;
+        std::vector<float> in(size_t(n) * 6), out(in.size());
+        const double level[6] = {0.2, 0.1, 1.5, 0.3, 0.05, 0.6}; // only the centre is too loud
+        for (int i = 0; i < n; ++i) {
+            for (size_t c = 0; c < 6; ++c)
+                in[size_t(i) * 6 + c] = float(level[c] * std::sin(2.0 * M_PI * 440.0 * i / 48000.0));
+        }
+        dsp::TruePeakLimiter limiter(-1.0, 2.0, 120.0, 48000.0, 6);
+        limiter.process(in.data(), out.data(), n);
+        double peak[6] = {};
+        for (int i = n / 2; i < n; ++i) {
+            for (size_t c = 0; c < 6; ++c)
+                peak[c] = std::max(peak[c], double(std::abs(out[size_t(i) * 6 + c])));
+        }
+        QVERIFY(peak[2] <= std::pow(10.0, -1.0 / 20.0) + 1e-3);
+        for (size_t c = 0; c < 6; ++c)
+            QVERIFY2(std::abs(peak[c] / level[c] - peak[2] / level[2]) < 0.01, qPrintable(QString::number(c)));
+        // One buffer for in and out gives the same.
+        dsp::TruePeakLimiter again(-1.0, 2.0, 120.0, 48000.0, 6);
+        again.process(in.data(), in.data(), n);
+        QVERIFY(in == out);
+    }
+
     void renderCancelDuringMeasuring()
     {
         TimelineFixture f;

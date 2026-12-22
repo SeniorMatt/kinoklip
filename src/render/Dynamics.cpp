@@ -119,10 +119,11 @@ bool Dynamics::active() const
         || m_gateWet > 0.0 || m_compWet > 0.0 || m_limWet > 0.0;
 }
 
-void Dynamics::process(float* io, int frames, const float* key)
+void Dynamics::process(float* io, int frames, const float* key, int channels)
 {
     if (!active())
         return;
+    channels = std::clamp(channels, 1, kMaxChannels);
     const DynamicsSettings& t = m_target;
     const double gateTarget = t.gateEnabled ? 1.0 : 0.0;
     const double compTarget = t.compressorEnabled ? 1.0 : 0.0;
@@ -131,23 +132,27 @@ void Dynamics::process(float* io, int frames, const float* key)
     const int64_t holdSamples = int64_t(std::llround(t.gateHoldMs * 1e-3 * m_sampleRate));
     const double closeDb = t.gateThresholdDb - t.gateHysteresisDb;
     for (int i = 0; i < frames; ++i) {
-        float& l = io[size_t(i) * 2];
-        float& r = io[size_t(i) * 2 + 1];
+        float* const f = io + size_t(i) * size_t(channels);
         // Switches, make-up and ceiling glide (per sample: cheap next to the log / exp).
         m_gateWet += (gateTarget - m_gateWet) * m_smooth;
         m_compWet += (compTarget - m_compWet) * m_smooth;
         m_limWet += (limTarget - m_limWet) * m_smooth;
         m_makeupDb += (t.makeupDb - m_makeupDb) * m_smooth;
         m_ceilingDb += (t.limiterCeilingDb - m_ceilingDb) * m_smooth;
-        const double sigPeak = std::max(std::abs(double(l)), std::abs(double(r)));
+        double sigPeak = 0.0;
+        for (int c = 0; c < channels; ++c)
+            sigPeak = std::max(sigPeak, std::abs(double(f[c])));
         // The key sample (own signal or the side chain), through the key filters.
-        double kl = external ? double(key[size_t(i) * 2]) : double(l);
-        double kr = external ? double(key[size_t(i) * 2 + 1]) : double(r);
-        if (m_keyFiltered) {
-            kl = m_keyLowState[0].process(m_keyLow, m_keyHighState[0].process(m_keyHigh, kl));
-            kr = m_keyLowState[1].process(m_keyLow, m_keyHighState[1].process(m_keyHigh, kr));
+        double keyPeak = 0.0;
+        const int keyChannels = external ? 2 : channels;
+        for (int c = 0; c < keyChannels; ++c) {
+            double k = external ? double(key[size_t(i) * 2 + size_t(c)]) : double(f[c]);
+            if (m_keyFiltered) {
+                k = m_keyLowState[size_t(c)].process(
+                    m_keyLow, m_keyHighState[size_t(c)].process(m_keyHigh, k));
+            }
+            keyPeak = std::max(keyPeak, std::abs(k));
         }
-        const double keyPeak = std::max(std::abs(kl), std::abs(kr));
         const double keyDb = 20.0 * std::log10(std::max(keyPeak, kFloor));
         m_keyEnv = keyPeak > m_keyEnv ? keyPeak : keyPeak + (m_keyEnv - keyPeak) * m_keyEnvRelease;
         const double gateKeyDb = 20.0 * std::log10(std::max(m_keyEnv, kFloor));
@@ -211,8 +216,8 @@ void Dynamics::process(float* io, int frames, const float* key)
         }
         if (gainDb != 0.0) {
             const float g = float(std::pow(10.0, gainDb / 20.0));
-            l *= g;
-            r *= g;
+            for (int c = 0; c < channels; ++c)
+                f[c] *= g;
         }
     }
     if (gateTarget == 0.0 && m_gateWet < kSnap)

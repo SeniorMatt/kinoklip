@@ -62,7 +62,10 @@ public:
     /// Processes @p frames interleaved stereo frames in place. @p key (may be null): the
     /// interleaved stereo key signal of the same length that the detectors listen to instead
     /// of the signal itself.
-    void process(float* interleaved, int frames, const float* key = nullptr);
+    /// @p channels interleaved channels (2, or 6 for a 5.1 bus) share one gain, set by the loudest,
+    /// so the sound image does not move. An external @p key is stereo in both cases.
+    void process(float* interleaved, int frames, const float* key = nullptr, int channels = kChannels);
+    static constexpr int kMaxChannels = 6;
     /// True if the processor currently changes the signal.
     [[nodiscard]] bool active() const;
     /// Current total gain reduction in dB (compressor + limiter, >= 0; for the meters).
@@ -88,7 +91,7 @@ private:
     double m_gateAttack = 0.0, m_gateRelease = 0.0; ///< one-pole coefficients
     bool m_keyFiltered = false; ///< a key filter is in use
     BiquadCoeffs m_keyHigh, m_keyLow;
-    std::array<BiquadState, 2> m_keyHighState, m_keyLowState;
+    std::array<BiquadState, kMaxChannels> m_keyHighState, m_keyLowState;
     double m_compGr = 0.0; ///< current compressor reduction (dB)
     double m_limGr = 0.0; ///< current limiter reduction (dB)
     double m_compWet = 0.0; ///< compressor on / off crossfade

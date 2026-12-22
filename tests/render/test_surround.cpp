@@ -238,6 +238,100 @@ private slots:
         const auto heard = mix6(tl, 48000);
         QVERIFY(peakOfChannel(heard, 6, kSurC, 24000, 48000) > 0.2);
     }
+    // The strip of a bus works on all six channels.
+    void busFaderAndMuteMoveTheWholeRoom()
+    {
+        TimelineData tl = timeline(SurroundPan {-0.5, 0.3, 0.0}, true); // in L, C, Ls (and a little Rs)
+        const auto full = mix6(tl, 48000);
+        mixerops::bus(tl, kMainBusId)->strip.volumeDb = -6.0206;
+        const auto half = mix6(tl, 48000);
+        mixerops::bus(tl, kMainBusId)->strip.muted = true;
+        const auto none = mix6(tl, 48000);
+        bool sounded = false;
+        for (int c = 0; c < 6; ++c) {
+            const double a = peakOfChannel(full, 6, c, 24000, 48000);
+            QVERIFY2(std::abs(peakOfChannel(half, 6, c, 24000, 48000) - a * 0.5) < 1e-3, qPrintable(QString::number(c)));
+            QVERIFY(peakOfChannel(none, 6, c, 24000, 48000) < 1e-6);
+            sounded = sounded || a > 0.1;
+        }
+        QVERIFY(sounded);
+    }
+    void busEqReachesEverySpeaker()
+    {
+        for (const SurroundPan pan : {SurroundPan {-1.0, 1.0, 0.0}, SurroundPan {0.0, 1.0, 0.0}, SurroundPan {1.0, -1.0, 0.0}}) {
+            TimelineData tl = timeline(pan, true); // a 1 kHz tone
+            const auto flat = mix6(tl, 48000);
+            EqSettings& eq = mixerops::bus(tl, kMainBusId)->strip.eq;
+            eq.enabled = true;
+            eq.bands[3].enabled = true;
+            eq.bands[3].frequencyHz = 1000.0;
+            eq.bands[3].gainDb = -12.0;
+            eq.bands[3].q = 1.0;
+            const auto cut = mix6(tl, 48000);
+            for (int c = 0; c < 6; ++c) {
+                const double before = peakOfChannel(flat, 6, c, 24000, 48000);
+                if (before > 0.05)
+                    QVERIFY2(peakOfChannel(cut, 6, c, 24000, 48000) < before * 0.4, qPrintable(QString::number(c)));
+            }
+        }
+    }
+    // One gain for the room: a loud speaker must not pull the quiet ones out of place.
+    void busLimiterKeepsTheImage()
+    {
+        TimelineData tl = timeline(SurroundPan {-0.5, 0.3, 0.0}, true);
+        const auto before = mix6(tl, 48000);
+        DynamicsSettings& d = mixerops::bus(tl, kMainBusId)->strip.dynamics;
+        d.limiterEnabled = true;
+        d.limiterCeilingDb = -20.0;
+        const auto after = mix6(tl, 48000);
+        double ratio = 0.0;
+        for (int c = 0; c < 6; ++c) {
+            const double a = peakOfChannel(before, 6, c, 24000, 48000), b = peakOfChannel(after, 6, c, 24000, 48000);
+            QVERIFY(b <= 0.1 + 1e-3); // -20 dB
+            if (a < 0.02)
+                continue;
+            if (ratio == 0.0)
+                ratio = b / a;
+            QVERIFY2(std::abs(b / a - ratio) < 0.01, qPrintable(QStringLiteral("%1: %2 and %3").arg(c).arg(b / a).arg(ratio)));
+        }
+        QVERIFY(ratio > 0.0 && ratio < 0.9);
+    }
+    void sendsKeepThePlaceInTheRoom()
+    {
+        TimelineData tl = timeline(SurroundPan {-1.0, -1.0, 0.0}, true); // rear left
+        const int aux = mixerops::addBus(tl, false);
+        for (const bool pre : {false, true}) {
+            TimelineData t = tl;
+            SendData send;
+            send.busId = aux;
+            send.preFader = pre;
+            send.levelDb = -6.0206;
+            t.audioTracks[0].mix.strip.sends.push_back(send);
+            t.mixer.outputBus = aux; // hear only the send
+            const auto out = mix6(t, 48000);
+            const double rear = peakOfChannel(out, 6, kSurLs, 24000, 48000);
+            const double direct = peakOfChannel(mix6(tl, 48000), 6, kSurLs, 24000, 48000);
+            QVERIFY2(std::abs(rear - direct * 0.5) < 5e-3, qPrintable(QStringLiteral("%1 of %2").arg(rear).arg(direct)));
+            QVERIFY(peakOfChannel(out, 6, kSurL, 24000, 48000) < 1e-3);
+        }
+    }
+    // The same samples in any block size (playback, export and tests use different ones).
+    void busStripsDoNotDependOnTheBlockSize()
+    {
+        TimelineData tl = timeline(SurroundPan {-0.3, 0.2, 0.3}, true);
+        ChannelStrip& strip = mixerops::bus(tl, kMainBusId)->strip;
+        strip.volumeDb = -3.0;
+        strip.dynamics.compressorEnabled = true;
+        strip.dynamics.thresholdDb = -30.0;
+        const auto whole = mix6(tl, 48000);
+        AudioMixer mixer;
+        mixer.setMediaPaths(m_paths);
+        std::vector<float> parts(48000 * 6);
+        for (int at = 0; at < 48000; at += 960)
+            mixer.mix6(tl, at, 960, parts.data() + size_t(at) * 6);
+        for (size_t i = 0; i < parts.size(); ++i)
+            QVERIFY2(std::abs(parts[i] - whole[i]) < 2e-3, qPrintable(QString::number(i)));
+    }
     void lfeSendFollowsTheSend()
     {
         // A 1 kHz tone is far above the 120 Hz LFE low-pass: only a trace gets through.

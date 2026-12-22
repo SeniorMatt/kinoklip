@@ -385,11 +385,11 @@ ExportResult ExportJob::runStreams(const ProgressCallback& progress)
     // A 5.1 master bus is rendered as six channels (L R C LFE Ls Rs) when the codec can carry
     // them; otherwise (MP3, ...) AudioMixer::mix() gives the ITU stereo downmix.
     const int exportChannels = s.audio.effectiveChannels(tl.mixer.format);
-    if (exportChannels == 6 && normalizeLimit) {
-        // The peak limiter works on two channels only: a 5.1 file gets the gain without it.
-        result.audioNotice = tr("Normalize audio: the peak limiter does not work on 5.1 files, so "
-                                "the peaks may pass the ceiling.");
-        qWarning().noquote() << result.audioNotice;
+    // The plan was made on the stereo downmix; a single speaker of a 5.1 file can be louder than
+    // that. The limiter does nothing below the ceiling, so it always runs on a normalised 5.1 file.
+    if (exportChannels == 6 && s.hasAudio() && s.audio.normalize && normalizeGain != 1.0 && !normalizeLimit) {
+        normalizeLimit = true;
+        limitCeilingDb = std::max(s.audio.normalizeTarget.truePeakDb(), kLimiterMinCeilingDb);
     }
     AudioEncoder audio;
     int audioStream = -1;
@@ -484,7 +484,8 @@ ExportResult ExportJob::runStreams(const ProgressCallback& progress)
     mixer.setMediaPaths(m_media);
     // Normalize audio to: the look-ahead true-peak limiter delays the audio by latency()
     // frames; the first ones are dropped and the last ones come out of silence at the end.
-    dsp::TruePeakLimiter limiter(normalizeLimit ? limitCeilingDb : 0.0);
+    dsp::TruePeakLimiter limiter(
+        normalizeLimit ? limitCeilingDb : 0.0, 2.0, 120.0, 48000.0, exportChannels);
     int limiterSkip = normalizeLimit ? limiter.latency() : 0;
     std::vector<float> mixBuffer(size_t(kMixBlock) * size_t(exportChannels));
     const int64_t audioBase = framesToSamples48k(first, tl.fps);
@@ -504,11 +505,11 @@ ExportResult ExportJob::runStreams(const ProgressCallback& progress)
             }
             const float* encodeFrom = mixBuffer.data();
             int encodeFrames = n;
-            if (normalizeLimit && exportChannels == 2) { // the limiter is stereo (5.1: phase 2)
+            if (normalizeLimit) {
                 limiter.process(mixBuffer.data(), mixBuffer.data(), n);
                 const int skip = std::min(limiterSkip, n);
                 limiterSkip -= skip;
-                encodeFrom += size_t(skip) * AudioMixer::kChannels;
+                encodeFrom += size_t(skip) * size_t(exportChannels);
                 encodeFrames -= skip;
             }
             if (encodeFrames > 0 && !audio.encode(encodeFrom, encodeFrames, audioSink, &error)) {
@@ -656,9 +657,9 @@ ExportResult ExportJob::runStreams(const ProgressCallback& progress)
         return failWith(
             writeError.isEmpty() ? tr("Video encoding failed: %1").arg(error) : writeError, false);
     }
-    if (s.hasAudio() && normalizeLimit && exportChannels == 2) {
+    if (s.hasAudio() && normalizeLimit) {
         // The audio the limiter still holds.
-        std::vector<float> tail(size_t(limiter.latency()) * AudioMixer::kChannels, 0.0f);
+        std::vector<float> tail(size_t(limiter.latency()) * size_t(exportChannels), 0.0f);
         limiter.process(tail.data(), tail.data(), limiter.latency());
         if (!audio.encode(tail.data(), limiter.latency(), audioSink, &error)) {
             return failWith(

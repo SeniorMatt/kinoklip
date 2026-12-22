@@ -20841,10 +20841,6 @@ Standardübergang dieses Projekts</translation>
 <context>
     <name>kk::ExportJob</name>
     <message>
-        <source>Normalize audio: the peak limiter does not work on 5.1 files, so the peaks may pass the ceiling.</source>
-        <translation>Audio normalisieren: Der Spitzenbegrenzer arbeitet nicht bei 5.1-Dateien, die Spitzen können die Obergrenze überschreiten.</translation>
-    </message>
-    <message>
         <source>No timeline to render.</source>
         <translation>Keine Timeline zum Rendern.</translation>
     </message>
@@ -27138,8 +27134,8 @@ Dateien mit %1 importieren oder hier ablegen.</translation>
 <context>
     <name>kk::MixerStrip</name>
     <message>
-        <source>Bus strips work on stereo only: this bus is not applied to a 5.1 main bus</source>
-        <translation>Bus-Kanalzüge arbeiten nur in Stereo: dieser Bus wird nicht auf einen 5.1-Hauptbus angewendet</translation>
+        <source>A bus has no pan in 5.1: place the tracks with 5.1 Pan</source>
+        <translation>Ein Bus hat in 5.1 kein Panorama: Platzieren Sie die Spuren mit 5.1 Pan</translation>
     </message>
     <message>
         <source>5.1 Pan: place this track in the surround room, with an LFE send</source>
@@ -34335,8 +34331,8 @@ Die Timelines, die die Projekteinstellungen verwenden, werden umgerechnet: Clips
         <translation>5.1-Surround</translation>
     </message>
     <message>
-        <source>A 5.1 file is not peak limited, and the loudness is measured on the stereo downmix. Check the peaks, or choose Stereo for a limited downmix.</source>
-        <translation>Eine 5.1-Datei wird nicht spitzenbegrenzt, und die Lautheit wird am Stereo-Downmix gemessen. Prüfen Sie die Spitzen oder wählen Sie Stereo für einen begrenzten Downmix.</translation>
+        <source>The loudness of a 5.1 file is measured on its stereo downmix. The peak limit holds for every channel.</source>
+        <translation>Die Lautheit einer 5.1-Datei wird am Stereo-Downmix gemessen. Die Spitzenbegrenzung gilt für jeden Kanal.</translation>
     </message>
     <message>
         <source>Add to Render Queue</source>
@@ -42384,8 +42380,8 @@ Einen Multicam-Clip aus dem Medienpool öffnen oder den Abspielkopf über einen 
 <context>
     <name>kk::timelinedialogs</name>
     <message>
-        <source>In 5.1 the tracks are panned in a room and the file has six channels (L R C LFE Ls Rs). Bus strips, the master fader and effects on the main bus work on stereo only.</source>
-        <translation>In 5.1 werden die Spuren in einem Raum verteilt, und die Datei hat sechs Kanäle (L R C LFE Ls Rs). Bus-Kanalzüge, der Master-Fader und Effekte auf dem Hauptbus arbeiten nur in Stereo.</translation>
+        <source>In 5.1 the tracks are panned in a room and the file has six channels (L R C LFE Ls Rs).</source>
+        <translation>In 5.1 werden die Spuren im Raum platziert, und die Datei hat sechs Kanäle (L R C LFE Ls Rs).</translation>
     </message>
     <message>
         <source>Audio main bus format</source>

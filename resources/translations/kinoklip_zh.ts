@@ -20828,10 +20828,6 @@ Standard transition of this project</source>
 <context>
     <name>kk::ExportJob</name>
     <message>
-        <source>Normalize audio: the peak limiter does not work on 5.1 files, so the peaks may pass the ceiling.</source>
-        <translation>音频标准化:峰值限制器不适用于 5.1 文件,峰值可能超过上限。</translation>
-    </message>
-    <message>
         <source>No timeline to render.</source>
         <translation>没有可渲染的时间线。</translation>
     </message>
@@ -27117,8 +27113,8 @@ Import files with %1 or drop them here.</source>
 <context>
     <name>kk::MixerStrip</name>
     <message>
-        <source>Bus strips work on stereo only: this bus is not applied to a 5.1 main bus</source>
-        <translation>总线通道条仅支持立体声:此总线不会应用于 5.1 主总线</translation>
+        <source>A bus has no pan in 5.1: place the tracks with 5.1 Pan</source>
+        <translation>5.1 中总线没有声像：请用 5.1 Pan 放置轨道</translation>
     </message>
     <message>
         <source>5.1 Pan: place this track in the surround room, with an LFE send</source>
@@ -34310,8 +34306,8 @@ The timelines that use the project settings are converted: clips, markers and ef
         <translation>5.1 环绕声</translation>
     </message>
     <message>
-        <source>A 5.1 file is not peak limited, and the loudness is measured on the stereo downmix. Check the peaks, or choose Stereo for a limited downmix.</source>
-        <translation>5.1 文件不做峰值限制,响度按立体声下混测量。请检查峰值,或选择立体声以获得带限制的下混。</translation>
+        <source>The loudness of a 5.1 file is measured on its stereo downmix. The peak limit holds for every channel.</source>
+        <translation>5.1 文件的响度按其立体声缩混测量。峰值限制对每个声道都有效。</translation>
     </message>
     <message>
         <source>Add to Render Queue</source>
@@ -42357,8 +42353,8 @@ Open a multicam clip from the media pool or move the playhead over one.</source>
 <context>
     <name>kk::timelinedialogs</name>
     <message>
-        <source>In 5.1 the tracks are panned in a room and the file has six channels (L R C LFE Ls Rs). Bus strips, the master fader and effects on the main bus work on stereo only.</source>
-        <translation>5.1 中轨道在空间内声像定位,文件有六个声道(L R C LFE Ls Rs)。总线通道条、主推子和主总线上的效果仅支持立体声。</translation>
+        <source>In 5.1 the tracks are panned in a room and the file has six channels (L R C LFE Ls Rs).</source>
+        <translation>在 5.1 中，轨道在房间中定位，文件有六个声道（L R C LFE Ls Rs）。</translation>
     </message>
     <message>
         <source>Audio main bus format</source>

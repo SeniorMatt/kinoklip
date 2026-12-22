@@ -46,4 +46,4 @@ Dim, Mono and the amount are remembered for you, not saved in the project.
 3. The master meter now has six bars: L R C LFE Ls Rs.
 4. On the Deliver page, choose **5.1 Surround** in Channels and a codec that can carry it (AAC, AC-3, Opus, FLAC or PCM). Choose **Stereo (downmix)** for a normal stereo file.
 
-Bus strips, the master fader and effects on the main bus work on stereo only, and a 5.1 file is not peak limited, so check the peaks before you deliver.
+The buses work as in stereo: EQ, dynamics, faders and sends move all six channels together. A bus has no pan of its own; place the tracks instead.

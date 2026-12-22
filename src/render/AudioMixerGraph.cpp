@@ -56,27 +56,30 @@ void AudioMixer::resetChannels()
         channel->effectsPrimed = false;
         channel->sends.clear();
         channel->quiet = true;
-        channel->surroundFresh = true;
-        channel->lfeLp[0] = channel->lfeLp[1] = 0.0f;
+        channel->room = {};
+        channel->roomPre = {};
     }
     for (auto& [id, channel] : m_busChannels) {
         channel->processor.reset();
         channel->sends.clear();
         channel->quiet = true;
+        channel->surround.resetInserts();
+        channel->surround.fresh = true;
     }
 }
 
-void AudioMixer::addSurround(
-    Channel& channel, const TrackData& track, const float* in, int frames)
+void AudioMixer::addSurround(Channel& channel, bool pre, const TrackData& track, const float* in,
+    float* out6, int frames)
 {
+    Channel::RoomPan& room = pre ? channel.roomPre : channel.room;
     // Target gains: left / right input side to the six outputs; LFE = send * mono sum.
     float target[2][6];
     surround::stereoGains(track.mix.surround, track.mix.mono, target[0], target[1]);
     const float lfe = float(std::clamp(track.mix.surround.lfe, 0.0, 1.0)) * 0.5f;
     target[0][kSurLfe] = target[1][kSurLfe] = lfe;
-    if (channel.surroundFresh) {
-        std::copy_n(&target[0][0], 12, &channel.surroundGain[0][0]);
-        channel.surroundFresh = false;
+    if (room.fresh) {
+        std::copy_n(&target[0][0], 12, &room.gain[0][0]);
+        room.fresh = false;
     }
     // ~120 Hz two-stage low-pass for the LFE send.
     constexpr float kLfeCoef = 0.0155f;
@@ -85,26 +88,63 @@ void AudioMixer::addSurround(
         float step[2][6];
         for (int s = 0; s < 2; ++s) {
             for (int c = 0; c < 6; ++c)
-                step[s][c] = (target[s][c] - channel.surroundGain[s][c]) / float(n);
+                step[s][c] = (target[s][c] - room.gain[s][c]) / float(n);
         }
         for (int i = 0; i < n; ++i) {
             const size_t at = size_t(b0 + i);
             const float l = in[at * 2], r = in[at * 2 + 1];
-            float* o = m_surroundOut + at * 6;
+            float* o = out6 + at * 6;
             for (int c = 0; c < 6; ++c) {
-                channel.surroundGain[0][c] += step[0][c];
-                channel.surroundGain[1][c] += step[1][c];
+                room.gain[0][c] += step[0][c];
+                room.gain[1][c] += step[1][c];
                 if (c == kSurLfe)
                     continue;
-                o[c] += l * channel.surroundGain[0][c] + r * channel.surroundGain[1][c];
+                o[c] += l * room.gain[0][c] + r * room.gain[1][c];
             }
             // LFE: the filtered mono sum (the glide state of the LFE row is the send level).
-            const float send = channel.surroundGain[0][kSurLfe];
-            channel.lfeLp[0] += kLfeCoef * ((l + r) - channel.lfeLp[0]);
-            channel.lfeLp[1] += kLfeCoef * (channel.lfeLp[0] - channel.lfeLp[1]);
-            o[kSurLfe] += send * channel.lfeLp[1];
+            const float send = room.gain[0][kSurLfe];
+            room.lfeLp[0] += kLfeCoef * ((l + r) - room.lfeLp[0]);
+            room.lfeLp[1] += kLfeCoef * (room.lfeLp[0] - room.lfeLp[1]);
+            o[kSurLfe] += send * room.lfeLp[1];
         }
     }
+}
+
+void AudioMixer::processSurroundBus(
+    Channel& channel, const BusData& bus, float* io6, int frames, const float* key)
+{
+    Channel::SurroundBus& state = channel.surround;
+    const ChannelStrip& strip = bus.strip;
+    for (int i = 0; i < frames && (strip.invertLeft || strip.invertRight); ++i) {
+        float* f = io6 + size_t(i) * 6;
+        if (strip.invertLeft) {
+            f[kSurL] = -f[kSurL];
+            f[kSurLs] = -f[kSurLs];
+        }
+        if (strip.invertRight) {
+            f[kSurR] = -f[kSurR];
+            f[kSurRs] = -f[kSurRs];
+        }
+    }
+    if (m_pair.size() < size_t(frames) * 2)
+        m_pair.resize(size_t(frames) * 2);
+    for (int p = 0; p < 3; ++p) {
+        dsp::Equalizer& eq = state.eq[p];
+        eq.setTarget(strip.eq);
+        if (!eq.active())
+            continue;
+        for (int i = 0; i < frames; ++i) {
+            m_pair[size_t(i) * 2] = io6[size_t(i) * 6 + size_t(p) * 2];
+            m_pair[size_t(i) * 2 + 1] = io6[size_t(i) * 6 + size_t(p) * 2 + 1];
+        }
+        eq.process(m_pair.data(), frames);
+        for (int i = 0; i < frames; ++i) {
+            io6[size_t(i) * 6 + size_t(p) * 2] = m_pair[size_t(i) * 2];
+            io6[size_t(i) * 6 + size_t(p) * 2 + 1] = m_pair[size_t(i) * 2 + 1];
+        }
+    }
+    state.dynamics.setTarget(strip.dynamics);
+    state.dynamics.process(io6, frames, key, 6);
 }
 
 void AudioMixer::mixTimeline(const TimelineData& tl, const NestedTimelines& nested,
@@ -126,6 +166,15 @@ void AudioMixer::mixTimeline(const TimelineData& tl, const NestedTimelines& nest
         if (buffer.size() < count)
             buffer.resize(count);
         std::fill_n(buffer.data(), count, 0.0f);
+    }
+    // A 5.1 mix: every bus carries six channels, and the stereo buffers above stay silent.
+    const bool six = m_surroundOut != nullptr;
+    const size_t count6 = size_t(frames) * 6;
+    if (six) {
+        if (int(m_busBuffers6.size()) < busCount)
+            m_busBuffers6.resize(size_t(busCount));
+        for (int b = 0; b < busCount; ++b)
+            m_busBuffers6[size_t(b)].assign(count6, 0.0f);
     }
     if (m_tapDest)
         std::fill_n(m_tapDest, count, 0.0f);
@@ -242,6 +291,53 @@ void AudioMixer::mixTimeline(const TimelineData& tl, const NestedTimelines& nest
                 fedBuses |= 1u << b;
         }
     };
+    // The same for a 5.1 mix: copies of the six channels, so a reverb bus hears the sound where it is
+    // in the room (the send's own pan is a stereo control and not used).
+    auto runSends6 = [&](Channel& channel, const ChannelStrip& strip, const TrackData* track,
+                         const float* pre6, const float* post6) {
+        for (const SendData& send : strip.sends) {
+            const int b = mixerops::busIndex(mixer, send.busId);
+            if (b < 0 || (m_busState[size_t(b)] & kDone))
+                continue;
+            const float* src = send.preFader ? pre6 : post6;
+            if (!src)
+                continue;
+            auto it = std::find_if(channel.sends.begin(), channel.sends.end(),
+                [&](const dsp::SendGainState& g) { return g.busId == send.busId; });
+            if (it == channel.sends.end()) {
+                channel.sends.push_back({});
+                channel.sends.back().busId = send.busId;
+                it = channel.sends.end() - 1;
+            }
+            const QString autoKey = track ? mixerops::sendKey(send.busId) : QString();
+            const bool automated = track && track->mix.automation != AutomationMode::Off
+                && !track->mix.automationKeys.values.isEmpty()
+                && mixerops::readsAutomation(track->mix, autoKey);
+            float* dst = m_busBuffers6[size_t(b)].data();
+            constexpr int kStep = dsp::ChannelProcessor::kGainBlock;
+            for (int b0 = 0; b0 < frames; b0 += kStep) {
+                const int b1 = std::min(frames, b0 + kStep);
+                const double frame = double(startSample48k + b1) * framesPerSample;
+                const float want = !send.enabled ? 0.0f
+                    : dbToGain(automated ? mixerops::automationValueAt(*track, autoKey, frame)
+                                         : double(send.levelDb));
+                if (it->fresh) {
+                    it->left = want;
+                    it->fresh = false;
+                }
+                const float next = dsp::glideGain(it->left, want);
+                const float step = (next - it->left) / float(b1 - b0);
+                float g = it->left;
+                for (int i = b0; i < b1; ++i, g += step) {
+                    for (size_t c = 0; c < 6; ++c)
+                        dst[size_t(i) * 6 + c] += src[size_t(i) * 6 + c] * g;
+                }
+                it->left = next;
+            }
+            if (b < 32)
+                fedBuses |= 1u << b;
+        }
+    };
     auto hasPreSend = [](const ChannelStrip& strip) {
         return std::any_of(strip.sends.begin(), strip.sends.end(),
             [](const SendData& d) { return d.preFader; });
@@ -297,23 +393,6 @@ void AudioMixer::mixTimeline(const TimelineData& tl, const NestedTimelines& nest
     };
 
     // Processes track (@p isBus false) or bus @p index once; returns the channel for keys.
-    // True when bus @p b is the output bus or feeds it through sends (what the stereo mix hears).
-    int outputBusIndex = mixerops::busIndex(mixer, mixer.outputBus);
-    if (outputBusIndex < 0)
-        outputBusIndex = busCount > 0 ? 0 : -1;
-    auto reachesOutput = [&](auto& self, int b, int depth) -> bool {
-        if (b == outputBusIndex)
-            return true;
-        if (depth > busCount)
-            return false;
-        for (const SendData& d : mixer.buses[size_t(b)].strip.sends) {
-            const int t = mixerops::busIndex(mixer, d.busId);
-            if (t >= 0 && t != b && self(self, t, depth + 1))
-                return true;
-        }
-        return false;
-    };
-
     auto process = [&](auto& self, bool isBus, int index) -> void {
         unsigned char& state = isBus ? m_busState[size_t(index)] : m_trackState[size_t(index)];
         if (state & (kDone | kBusy))
@@ -426,7 +505,19 @@ void AudioMixer::mixTimeline(const TimelineData& tl, const NestedTimelines& nest
                     level->peak[0] = level->peak[1] = std::max(level->peak[0], level->peak[1]);
                 level->gainReductionDb = proc.gainReductionDb();
             }
-            runSends(channel, track.mix.strip, &track, pre, trackBuffer);
+            if (six) {
+                m_pan6.assign(count6, 0.0f);
+                addSurround(channel, false, track, trackBuffer, m_pan6.data(), frames);
+                const float* pre6 = nullptr;
+                if (pre) {
+                    m_panPre6.assign(count6, 0.0f);
+                    addSurround(channel, true, track, pre, m_panPre6.data(), frames);
+                    pre6 = m_panPre6.data();
+                }
+                runSends6(channel, track.mix.strip, &track, pre6, m_pan6.data());
+            } else {
+                runSends(channel, track.mix.strip, &track, pre, trackBuffer);
+            }
             channel.quiet = !sounding && proc.peak(0) < kQuietPeak && proc.peak(1) < kQuietPeak
                 && preLevel < kQuietPeak;
             if (channel.quiet) {
@@ -434,21 +525,17 @@ void AudioMixer::mixTimeline(const TimelineData& tl, const NestedTimelines& nest
                 channel.effects.reset();
                 channel.effectsPrimed = false;
             } else {
-                bool routed = false;
                 for (int busId : track.mix.buses) {
                     const int b = mixerops::busIndex(mixer, busId);
                     if (b < 0)
                         continue;
-                    // The 5.1 sum takes only what the stereo mix hears: the output bus
-                    // and the buses that feed it.
-                    if (reachesOutput(reachesOutput, b, 0))
-                        routed = true;
-                    addInto(m_busBuffers[size_t(b)].data(), trackBuffer, count);
+                    if (six)
+                        addInto(m_busBuffers6[size_t(b)].data(), m_pan6.data(), count6);
+                    else
+                        addInto(m_busBuffers[size_t(b)].data(), trackBuffer, count);
                     if (b < 32)
                         fedBuses |= 1u << b;
                 }
-                if (m_surroundOut && routed)
-                    addSurround(channel, track, trackBuffer, frames);
             }
         } else {
             const BusData& bus = mixer.buses[size_t(index)];
@@ -475,6 +562,66 @@ void AudioMixer::mixTimeline(const TimelineData& tl, const NestedTimelines& nest
             if (!fed && channel.quiet) {
                 if (isKey)
                     storeKey(channel, nullptr);
+                state = kDone | (state & kIsKey);
+                return;
+            }
+            if (six) {
+                float* io6 = m_busBuffers6[size_t(index)].data();
+                Channel::SurroundBus& strip6 = channel.surround;
+                processSurroundBus(channel, bus, io6, frames, key);
+                const float* pre6 = nullptr;
+                float preLevel = 0.0f;
+                if (hasPreSend(bus.strip)) {
+                    m_panPre6.assign(io6, io6 + count6);
+                    pre6 = m_panPre6.data();
+                    for (size_t i = 0; i < count6; ++i)
+                        preLevel = std::max(preLevel, std::abs(io6[i]));
+                }
+                const float want = bus.strip.muted ? 0.0f : dbToGain(bus.strip.volumeDb);
+                if (strip6.fresh) {
+                    strip6.gain = want;
+                    strip6.fresh = false;
+                }
+                std::fill_n(strip6.peak, 6, 0.0f);
+                constexpr int kStep = dsp::ChannelProcessor::kGainBlock;
+                for (int b0 = 0; b0 < frames; b0 += kStep) {
+                    const int b1 = std::min(frames, b0 + kStep);
+                    const float next = dsp::glideGain(strip6.gain, want);
+                    const float step = (next - strip6.gain) / float(b1 - b0);
+                    float g = strip6.gain;
+                    for (int i = b0; i < b1; ++i, g += step) {
+                        for (size_t c = 0; c < 6; ++c) {
+                            float& v = io6[size_t(i) * 6 + c];
+                            v *= g;
+                            strip6.peak[c] = std::max(strip6.peak[c], std::abs(v));
+                        }
+                    }
+                    strip6.gain = next;
+                }
+                const bool tapped = m_tapDest && m_tap.isBus() && m_tap.id == quint64(bus.id);
+                if (isKey || tapped) {
+                    if (m_busDown.size() < count)
+                        m_busDown.resize(count);
+                    surround::downmixToStereo(io6, m_busDown.data(), frames);
+                    if (isKey)
+                        storeKey(channel, m_busDown.data());
+                    if (tapped)
+                        std::copy_n(m_busDown.data(), count, m_tapDest);
+                }
+                const float peak = *std::max_element(strip6.peak, strip6.peak + 6);
+                if (level) {
+                    // Two bars: the left and the right half of the room, the middle in both.
+                    const float middle = std::max(strip6.peak[kSurC], strip6.peak[kSurLfe]);
+                    level->peak[0] = std::max({strip6.peak[kSurL], strip6.peak[kSurLs], middle});
+                    level->peak[1] = std::max({strip6.peak[kSurR], strip6.peak[kSurRs], middle});
+                    if (level->mono)
+                        level->peak[0] = level->peak[1] = peak;
+                    level->gainReductionDb = strip6.dynamics.gainReductionDb();
+                }
+                runSends6(channel, bus.strip, nullptr, pre6, io6);
+                channel.quiet = !fed && peak < kQuietPeak && preLevel < kQuietPeak;
+                if (channel.quiet)
+                    strip6.resetInserts();
                 state = kDone | (state & kIsKey);
                 return;
             }
@@ -521,7 +668,9 @@ void AudioMixer::mixTimeline(const TimelineData& tl, const NestedTimelines& nest
     int output = mixerops::busIndex(mixer, mixer.outputBus);
     if (output < 0)
         output = busCount > 0 ? 0 : -1;
-    if (output >= 0)
+    if (output >= 0 && six)
+        addInto(m_surroundOut, m_busBuffers6[size_t(output)].data(), count6);
+    else if (output >= 0)
         addInto(out, m_busBuffers[size_t(output)].data(), count);
 }
 
