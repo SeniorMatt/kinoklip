@@ -3,6 +3,7 @@
 #include "app/VimController.h"
 
 #include "app/MainWindow.h"
+#include "core/Grade.h"
 #include "core/ParamKeys.h"
 #include "core/Project.h"
 #include "core/SelectionModel.h"
@@ -10,8 +11,10 @@
 #include "core/TimelineData.h"
 #include "export/RenderQueue.h"
 #include "ui/common/ActionRegistry.h"
+#include "ui/common/AppContext.h"
 #include "ui/common/VimCommandLine.h"
 #include "ui/deliver/DeliverPage.h"
+#include "ui/timeline/TimelineEditUtil.h"
 #include "ui/timeline/VimTimelineHost.h"
 
 #include <QAction>
@@ -25,7 +28,7 @@ namespace ops = editops;
 const QStringList kClipValues {QStringLiteral("volume"), QStringLiteral("opacity"),
     QStringLiteral("zoom"), QStringLiteral("position"), QStringLiteral("rotation"),
     QStringLiteral("speed"), QStringLiteral("fadein"), QStringLiteral("fadeout"),
-    QStringLiteral("reset")};
+    QStringLiteral("reset"), QStringLiteral("saturation")};
 
 } // namespace
 
@@ -73,6 +76,34 @@ QString VimController::clipCommand(const QStringList& words, bool* ok)
         return tr("clip %1 wants %2").arg(what).arg(reset ? 0 : position ? 2 : 1);
 
     const TimelineData& data = m_ctx.project->timeline()->data();
+    if (what == QLatin1String("saturation")) {
+        // The colour of the clip: the saturation of its first grade node (made if needed).
+        bool number = false;
+        const double value = args[0].toDouble(&number);
+        if (!number || value < 0 || value > 4)
+            return tr("clip %1 wants %2").arg(what).arg(QStringLiteral("0-4"));
+        const QVector<quint64> ids = clipTargets();
+        const bool changed = timelineedit::runEdit(
+            m_ctx.project, tr("Set Clip"), [&](TimelineData& d) {
+                bool any = false;
+                for (const quint64 id : ids) {
+                    const auto loc = ops::findClip(d, id);
+                    ClipData* c = ops::clipById(d, id);
+                    if (!loc || !c || loc->track.type != TrackType::Video
+                        || d.track(loc->track)->locked)
+                        continue;
+                    if (c->grade.nodes.isEmpty())
+                        gradeops::addSerialNode(c->grade, 0);
+                    c->grade.nodes.first().params.setBase(gradekeys::Saturation, value);
+                    any = true;
+                }
+                return any;
+            });
+        if (!changed)
+            return tr("No clip for clip %1 here").arg(what);
+        *ok = true;
+        return tr("done");
+    }
     QVector<QString> lines;
     QVector<quint64> linksDone;
     for (const quint64 id : clipTargets()) {
@@ -141,6 +172,10 @@ void VimController::promptClip(const QString& what)
         };
         if (sound)
             value = QString::number(c->audio.value(keys::VolumeDb, at, 0.0));
+        else if (what == QLatin1String("saturation"))
+            value = QString::number(c->grade.nodes.isEmpty()
+                    ? 1.0
+                    : c->grade.nodes.first().params.value(gradekeys::Saturation, at, 1.0));
         else if (what == QLatin1String("opacity"))
             value = of(keys::Opacity, 100);
         else if (what == QLatin1String("zoom"))
