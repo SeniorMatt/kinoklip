@@ -241,7 +241,7 @@ void main()
             gl->glUseProgram(m_fused.id);
             kit.setFullscreen(m_fused);
             gl->glUniform1f(m_fAmount, amount);
-            gl->glUniform1f(m_fPeak, kit.hdr() ? kHdrPeak : 1.0f);
+            gl->glUniform1f(m_fPeak, kit.hdr() ? fx::kHdrPeak : 1.0f);
             gl->glUniform1f(m_fStep, 1.0f / float(in.layer->size.height()));
             gl->glUniform1i(m_fTaps, t.taps);
             gl->glUniform1fv(m_fWeight, 16, t.weights);
