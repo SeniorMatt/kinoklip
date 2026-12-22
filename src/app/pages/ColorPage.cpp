@@ -1659,9 +1659,11 @@ void ColorPage::applyDefaultSizes()
     m_top->setSizes({side, w - side - nodes, nodes});
     m_bottom->setSizes({w * 37 / 100, w * 36 / 100, w - w * 37 / 100 - w * 36 / 100});
     const int h = std::max(500, height());
-    // A low window: the small timeline shows fewer tracks, so that the palettes keep their room.
-    if (style::resolveLook())
+    // A low window: the small timeline shows fewer tracks and the clips are lower, so that the palettes keep their room.
+    if (style::resolveLook()) {
         m_mini->setFixedHeight(h < kLowPage ? 46 : 77);
+        m_strip->setCompact(h < kLowPage);
+    }
     const int middle = m_middle->sizeHint().height();
     // +2: the 3 px splitter handles above it take two rows more than R21's 1 px lines (bar at y = 690).
     const int bottom = style::resolveLook() ? std::clamp(h * 351 / 1000 + 2, h < kLowPage ? 266 : 250, 430)

@@ -76,6 +76,7 @@ class ClipDelegate : public QStyledItemDelegate
 public:
     explicit ClipDelegate(const ColorClipStrip* strip)
         : QStyledItemDelegate(const_cast<ColorClipStrip*>(strip))
+        , m_strip(strip)
     { }
 
     QSize sizeHint(const QStyleOptionViewItem& option, const QModelIndex&) const override
@@ -87,7 +88,7 @@ public:
         }
         // Resolve (1920 wide): a 136 px pitch, a 25 px header row, the 128 x 72 picture, 34 px
         // for the name under it (135 px with the strip's margins).
-        return {ColorFrameSource::thumbSize().width() + 8, 131};
+        return {ColorFrameSource::thumbSize().width() + 8, m_strip->isCompact() ? 89 : 131};
     }
 
     void paint(
@@ -131,7 +132,7 @@ public:
         p->drawText(head, Qt::AlignRight | Qt::AlignVCenter, index.data(kTrackRole).toString());
         const QRect thumb(r.left() + (r.width() - ColorFrameSource::thumbSize().width()) / 2,
             r.top() + (r21 ? 23 : line + 1), ColorFrameSource::thumbSize().width(),
-            ColorFrameSource::thumbSize().height());
+            m_strip->isCompact() ? 60 : ColorFrameSource::thumbSize().height());
         p->fillRect(thumb, QColor(14, 14, 16));
         const QImage img = index.data(Qt::DecorationRole).value<QImage>();
         if (!img.isNull()) {
@@ -141,9 +142,10 @@ public:
         // The clip's name under the picture (Resolve shows the clip's format there), small.
         p->setPen(pal.color(QPalette::PlaceholderText));
         const QRect label(r.left() + 2, thumb.bottom() + (r21 ? 5 : 1), r.width() - 4, line);
-        p->drawText(label, Qt::AlignLeft | Qt::AlignVCenter,
-            option.fontMetrics.elidedText(
-                index.data(kNameRole).toString(), Qt::ElideRight, label.width()));
+        if (!m_strip->isCompact())
+            p->drawText(label, Qt::AlignLeft | Qt::AlignVCenter,
+                option.fontMetrics.elidedText(
+                    index.data(kNameRole).toString(), Qt::ElideRight, label.width()));
         if (index.data(kGradedRole).toBool()) {
             // A small dot: this clip has a grade.
             p->setPen(Qt::NoPen);
@@ -178,6 +180,9 @@ public:
         }
         p->restore();
     }
+
+private:
+    const ColorClipStrip* m_strip;
 };
 
 } // namespace
@@ -916,6 +921,15 @@ void ColorGallery::refresh()
 }
 
 // ---- ColorClipStrip ----
+
+void ColorClipStrip::setCompact(bool on)
+{
+    if (on == m_compact || !style::resolveLook())
+        return;
+    m_compact = on;
+    setFixedHeight(on ? 93 : 135);
+    scheduleDelayedItemsLayout(); // the entries' height
+}
 
 ColorClipStrip::ColorClipStrip(
     ColorSession* session, Project* project, ColorFrameSource* frames, QWidget* parent)

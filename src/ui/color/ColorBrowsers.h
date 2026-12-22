@@ -138,6 +138,9 @@ public:
     [[nodiscard]] int rowOf(quint64 clipId) const;
     /// Clip of row @p row.
     [[nodiscard]] quint64 clipAt(int row) const;
+    /// Resolve look, low windows: lower pictures and no names, so the palettes keep their room.
+    void setCompact(bool on);
+    [[nodiscard]] bool isCompact() const { return m_compact; }
 
 protected:
     void mousePressEvent(QMouseEvent* event) override;
@@ -162,6 +165,7 @@ private:
     QPointer<ColorFrameSource> m_frames;
     QVector<quint64> m_clips;
     bool m_updating = false;
+    bool m_compact = false;
 };
 
 /// The mini timeline under the clips strip: the video tracks with their clips (the graded one

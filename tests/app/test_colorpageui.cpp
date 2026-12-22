@@ -1643,6 +1643,13 @@ private slots:
                     qPrintable(items[a]->objectName() + QLatin1String(" / ") + items[b]->objectName()));
             }
         }
+        // Lower still: the clip row gives way, not the wheels.
+        f.window->resize(1024, 656);
+        for (int i = 0; i < 6; ++i)
+            QTest::qWait(20);
+        auto* wheel = panel->findChild<ColorWheel*>(QStringLiteral("ColorWheel_Lift"));
+        QVERIFY(wheel);
+        QVERIFY2(wheel->discRect().width() >= 40, qPrintable(QString::number(wheel->discRect().width())));
     }
 
     void rgbMixerPalette()
