@@ -17,8 +17,13 @@
 #include <cmath>
 #include <list>
 #include <mutex>
+#include <QDateTime>
+#include <QFileInfo>
+
+#include <map>
 #include <optional>
 #include <thread>
+#include <tuple>
 
 namespace kk::silencecut {
 
@@ -102,16 +107,117 @@ void fadeAt(TimelineData& data, const std::vector<TrackRef>& tracks, int64_t fra
     }
 }
 
-/// Cached levels of compound clips (settings independent), newest first.
-struct MixCache
+/// Measured levels by what they were measured from (settings independent), in blocks of source
+/// time, so a clip that was moved, split, trimmed or retimed finds them again (issue 50).
+class LevelCache
 {
-    std::mutex mutex;
-    std::list<std::pair<QByteArray, Levels>> entries;
-    static constexpr size_t kMaxEntries = 24;
+public:
+    /// The blocks [first, end) of @p key: what is known is copied, what is missing comes from
+    /// @p measure(from, to) and is kept. An empty result of @p measure (cancelled) gives an
+    /// empty result.
+    std::vector<float> get(const QByteArray& key, int64_t first, int64_t end,
+        const std::function<std::vector<float>(int64_t, int64_t)>& measure)
+    {
+        std::vector<float> out(size_t(std::max<int64_t>(0, end - first)), kFloorDb);
+        for (const auto& [from, to] : copy(key, first, end, &out)) {
+            const std::vector<float> made = measure(from, to);
+            if (int64_t(made.size()) != to - from)
+                return {};
+            std::copy(made.begin(), made.end(), out.begin() + (from - first));
+            put(key, from, made);
+        }
+        return out;
+    }
+    /// The blocks [first, end) when all of them are known.
+    std::optional<std::vector<float>> known(const QByteArray& key, int64_t first, int64_t end)
+    {
+        std::vector<float> out(size_t(std::max<int64_t>(0, end - first)), kFloorDb);
+        if (!copy(key, first, end, &out).empty())
+            return std::nullopt;
+        return out;
+    }
+    void clear()
+    {
+        const std::lock_guard lock(m_mutex);
+        m_entries.clear();
+    }
+
+private:
+    struct Entry
+    {
+        QByteArray key;
+        std::map<int64_t, std::vector<float>> parts; ///< first block -> levels; no overlaps
+    };
+    static constexpr size_t kMaxEntries = 48;
+
+    /// Copies the known blocks into @p out and returns the gaps.
+    std::vector<std::pair<int64_t, int64_t>> copy(
+        const QByteArray& key, int64_t first, int64_t end, std::vector<float>* out)
+    {
+        std::vector<std::pair<int64_t, int64_t>> gaps;
+        const std::lock_guard lock(m_mutex);
+        int64_t at = first;
+        for (auto it = m_entries.begin(); it != m_entries.end(); ++it) {
+            if (it->key != key)
+                continue;
+            m_entries.splice(m_entries.begin(), m_entries, it);
+            for (const auto& [from, levels] : m_entries.front().parts) {
+                const int64_t a = std::max(at, from);
+                const int64_t b = std::min(end, from + int64_t(levels.size()));
+                if (b <= a)
+                    continue;
+                if (a > at)
+                    gaps.emplace_back(at, a);
+                std::copy(levels.begin() + (a - from), levels.begin() + (b - from),
+                    out->begin() + (a - first));
+                at = b;
+            }
+            break;
+        }
+        if (at < end)
+            gaps.emplace_back(at, end);
+        return gaps;
+    }
+    /// Adds a part that was missing, joining it with its neighbours.
+    void put(const QByteArray& key, int64_t first, const std::vector<float>& levels)
+    {
+        const std::lock_guard lock(m_mutex);
+        auto it = std::find_if(m_entries.begin(), m_entries.end(),
+            [&](const Entry& e) { return e.key == key; });
+        if (it == m_entries.end()) {
+            m_entries.push_front({key, {}});
+            if (m_entries.size() > kMaxEntries)
+                m_entries.pop_back();
+            it = m_entries.begin();
+        }
+        int64_t from = first;
+        std::vector<float> merged = levels;
+        auto& parts = it->parts;
+        for (auto p = parts.begin(); p != parts.end();) {
+            const int64_t a = p->first;
+            const int64_t b = a + int64_t(p->second.size());
+            const int64_t end = from + int64_t(merged.size());
+            if (b < from || a > end) {
+                ++p;
+                continue;
+            }
+            if (a < from) {
+                merged.insert(merged.begin(), p->second.begin(), p->second.begin() + (from - a));
+                from = a;
+            }
+            if (b > end)
+                merged.insert(merged.end(), p->second.end() - (b - end), p->second.end());
+            p = parts.erase(p);
+        }
+        parts.emplace(from, std::move(merged));
+    }
+
+    std::mutex m_mutex;
+    std::list<Entry> m_entries; ///< most recently used first
 };
-MixCache& mixCache()
+LevelCache& levelCache()
 {
-    static MixCache cache;
+    static LevelCache cache;
     return cache;
 }
 
@@ -174,105 +280,99 @@ std::pair<int64_t, int64_t> sourceRangeUs(const TimelineData& data, const ClipDa
     return {std::max<int64_t>(0, lo), std::max<int64_t>(0, hi)};
 }
 
-} // namespace
+constexpr double kBlockUs = kBlockSec * 1e6;
 
-Levels analyse(const audionorm::Source& source, const std::atomic<bool>* cancel,
-    const std::function<void(double)>& progress)
+/// The blocks of the source [first, end) that cover [startUs, endUs).
+std::pair<int64_t, int64_t> blocksOf(int64_t startUs, int64_t endUs)
 {
-    Levels out;
-    media::AudioDecoder decoder;
-    if (source.path.isEmpty() || !decoder.open(source.path, &out.error, source.audioStream)) {
-        if (out.error.isEmpty())
-            out.error = QStringLiteral("no audio");
-        return out;
-    }
-    decoder.setChannelMapping(source.attributes);
-    const int64_t first = source.startUs * media::AudioDecoder::kSampleRate / 1'000'000;
-    const int64_t last = source.endUs * media::AudioDecoder::kSampleRate / 1'000'000;
-    const int64_t blocks = (std::max<int64_t>(0, last - first) + kBlockSamples - 1) / kBlockSamples;
-    out.db.reserve(size_t(blocks));
-    std::vector<float> buffer(size_t(kBlocksPerRead) * kBlockSamples * 2);
-    for (int64_t b = 0; b < blocks; b += kBlocksPerRead) {
-        if (cancel && cancel->load())
-            return out;
-        const int n = int(std::min<int64_t>(kBlocksPerRead, blocks - b));
-        decoder.read(first + b * kBlockSamples, buffer.data(), n * kBlockSamples);
-        for (int i = 0; i < n; ++i) {
-            const float* p = buffer.data() + size_t(i) * kBlockSamples * 2;
-            double sum = 0.0;
-            for (int s = 0; s < kBlockSamples * 2; ++s)
-                sum += double(p[s]) * double(p[s]);
-            const double ms = sum / (kBlockSamples * 2);
-            out.db.push_back(ms > 1e-20 ? float(10.0 * std::log10(ms)) : kFloorDb);
-        }
-        if (progress)
-            progress(double(b + n) / double(std::max<int64_t>(1, blocks)));
-    }
-    out.originUs = source.startUs;
-    out.valid = true;
-    return out;
+    const auto first = int64_t(std::floor(double(startUs) / kBlockUs + 1e-6));
+    return {first, std::max(first, int64_t(std::ceil(double(endUs) / kBlockUs - 1e-6)))};
 }
 
-QByteArray mixSignature(const TimelineData& snapshot, quint64 clipId,
-    const std::shared_ptr<const MediaPathMap>& media)
+/// The file (as it is now), stream and channel routing the levels of a media clip come from.
+QByteArray mediaKey(const audionorm::Source& source)
 {
-    const auto only = soloTimeline(snapshot, clipId);
-    return only ? mixKey(*only, media) : QByteArray();
+    const QFileInfo file(source.path);
+    return QStringLiteral("media|%1|%2|%3|%4|")
+               .arg(source.path)
+               .arg(file.size())
+               .arg(file.lastModified().toMSecsSinceEpoch())
+               .arg(source.audioStream)
+               .toUtf8()
+        + QJsonDocument(serialization::attributesToJson(source.attributes))
+              .toJson(QJsonDocument::Compact);
 }
 
-bool mixIsCached(const TimelineData& snapshot, quint64 clipId,
+/// What to mix for a compound clip and where its levels are kept. A clip without fades,
+/// transitions, effects or audio keyframes is mixed at normal speed, in its own source time,
+/// so a piece of it (split, trimmed) or a change of speed needs nothing new.
+struct MixPlan
+{
+    TimelineData timeline; ///< the clip alone, at frame 0
+    QByteArray key;
+    bool sourceTime = false; ///< the blocks are the clip's source time
+    bool retimed = false; ///< ... and its speed is mapped onto them by planClip()
+    int64_t first = 0, end = 0; ///< the blocks the clip shows
+};
+
+std::optional<MixPlan> mixPlan(const TimelineData& snapshot, quint64 clipId,
     const std::shared_ptr<const MediaPathMap>& media)
 {
-    const auto only = soloTimeline(snapshot, clipId);
+    auto only = soloTimeline(snapshot, clipId);
     if (!only)
-        return false;
-    const QByteArray key = mixKey(*only, media);
-    MixCache& cache = mixCache();
-    const std::lock_guard lock(cache.mutex);
-    return std::any_of(cache.entries.begin(), cache.entries.end(),
-        [&](const auto& e) { return e.first == key; });
+        return std::nullopt;
+    MixPlan plan;
+    ClipData& clip = only->audioTracks[0].clips[0];
+    plan.sourceTime = !clip.audio.isAnimated() && clip.effects.isEmpty() && !clip.transitionIn && !clip.transitionOut
+        && clip.fadeInFrames == 0 && clip.fadeOutFrames == 0 && !clip.audioMapping && !clip.loop;
+    if (plan.sourceTime) {
+        plan.retimed = retime::isRetimed(clip);
+        const auto [lo, hi] = sourceRangeUs(snapshot, clip);
+        if (plan.retimed) {
+            std::tie(plan.first, plan.end) = blocksOf(lo, hi);
+        } else {
+            plan.first = std::llround(double(clip.sourceInUs) / kBlockUs);
+            plan.end = plan.first
+                + (framesToSamples48k(clip.duration, snapshot.fps) + kBlockSamples - 1) / kBlockSamples;
+        }
+        // The same content however the clip is placed, cut and retimed.
+        clip.sourceInUs = 0;
+        clip.duration = 1;
+        clip.speed = 1.0;
+        clip.retime = {};
+        clip.pitchCorrection = true;
+        clip.markers.clear();
+        clip.name.clear();
+        clip.label = {};
+        clip.presetIds.clear();
+        clip.presetLinks = {};
+    } else {
+        plan.end = (framesToSamples48k(clip.end(), snapshot.fps) + kBlockSamples - 1) / kBlockSamples;
+    }
+    plan.key = (plan.sourceTime ? "nested|" : "clip|") + mixKey(*only, media);
+    plan.timeline = std::move(*only);
+    return plan;
 }
 
-void clearMixCache()
-{
-    MixCache& cache = mixCache();
-    const std::lock_guard lock(cache.mutex);
-    cache.entries.clear();
-}
-
-Levels analyseMix(const TimelineData& snapshot, quint64 clipId,
-    std::shared_ptr<const MediaPathMap> media, const std::atomic<bool>* cancel,
+/// Mixes the blocks [first, end) of the solo timeline, in pieces of 30 s on several threads;
+/// empty when cancelled.
+std::vector<float> mixBlocks(TimelineData only, int64_t first, int64_t end,
+    const std::shared_ptr<const MediaPathMap>& media, const std::atomic<bool>* cancel,
     const std::function<void(double)>& progress)
 {
-    Levels out;
-    out.timelineTime = true;
-    const auto only = soloTimeline(snapshot, clipId);
-    if (!only) {
-        out.error = QStringLiteral("no audio");
-        return out;
-    }
-    const QByteArray key = mixKey(*only, media);
-    {
-        MixCache& cache = mixCache();
-        const std::lock_guard lock(cache.mutex);
-        for (auto it = cache.entries.begin(); it != cache.entries.end(); ++it) {
-            if (it->first == key) {
-                cache.entries.splice(cache.entries.begin(), cache.entries, it);
-                if (progress)
-                    progress(1.0);
-                return it->second;
-            }
-        }
-    }
-    const ClipData& clip = only->audioTracks[0].clips[0];
-    const int64_t total = framesToSamples48k(clip.end(), snapshot.fps);
     constexpr int ch = AudioMixer::kChannels;
     constexpr int64_t kChunk = 60 * 48000 / 2; // 30 s, a whole number of blocks
     constexpr int64_t kPreRoll = 48000 / 2; // the filters and decoders settle before a piece
     static_assert(kChunk % kBlockSamples == 0 && kPreRoll % kBlockSamples == 0);
-    const int64_t blocks = (total + kBlockSamples - 1) / kBlockSamples;
-    out.db.assign(size_t(std::max<int64_t>(0, blocks)), kFloorDb);
-    const int64_t chunks = (total + kChunk - 1) / kChunk;
+    const int64_t start = first * kBlockSamples;
+    const int64_t total = end * kBlockSamples;
+    ClipData& clip = only.audioTracks[0].clips[0];
+    // Long enough for the last block asked for.
+    clip.duration = std::max<int64_t>(clip.duration,
+        int64_t(std::ceil(double(total) / 48000.0 * only.fps.toDouble())));
+    const int64_t clipEnd = framesToSamples48k(clip.end(), only.fps);
+    std::vector<float> db(size_t(std::max<int64_t>(0, end - first)), kFloorDb);
+    const int64_t chunks = (total - start + kChunk - 1) / kChunk;
     std::atomic<int64_t> nextChunk {0};
     std::atomic<int64_t> done {0};
     const auto worker = [&] {
@@ -283,14 +383,14 @@ Levels analyseMix(const TimelineData& snapshot, quint64 clipId,
             const int64_t c = nextChunk.fetch_add(1);
             if (c >= chunks)
                 return;
-            const int64_t from = c * kChunk;
-            const int64_t to = std::min(total, from + kChunk);
+            const int64_t from = start + c * kChunk;
+            const int64_t to = std::min({total, clipEnd, from + kChunk});
             const int64_t pre = std::min(from, kPreRoll);
             for (int64_t at = from - pre; at < to; at += kBlocksPerRead * kBlockSamples) {
                 if (cancel && cancel->load())
                     return;
                 const int frames = int(std::min<int64_t>(kBlocksPerRead * kBlockSamples, to - at));
-                mixer.mix(*only, at, frames, buffer.data());
+                mixer.mix(only, at, frames, buffer.data());
                 if (at < from) {
                     continue; // pre-roll: heard, not measured
                 }
@@ -301,12 +401,12 @@ Levels analyseMix(const TimelineData& snapshot, quint64 clipId,
                     for (int s = 0; s < n * ch; ++s)
                         sum += double(p[s]) * double(p[s]);
                     const double ms = sum / (n * ch);
-                    out.db[size_t((at + i) / kBlockSamples)]
+                    db[size_t((at + i - start) / kBlockSamples)]
                         = ms > 1e-20 ? float(10.0 * std::log10(ms)) : kFloorDb;
                 }
                 const int64_t d = done.fetch_add(frames) + frames;
                 if (progress)
-                    progress(double(d) / double(std::max<int64_t>(1, total)));
+                    progress(double(d) / double(std::max<int64_t>(1, total - start)));
             }
         }
     };
@@ -321,17 +421,133 @@ Levels analyseMix(const TimelineData& snapshot, quint64 clipId,
         for (std::thread& t : pool)
             t.join();
     }
-    if (cancel && cancel->load()) {
-        out.db.clear();
+    if (cancel && cancel->load())
+        return {};
+    return db;
+}
+
+Levels mixLevels(const MixPlan& plan, std::vector<float> db)
+{
+    Levels out;
+    out.timelineTime = !plan.retimed;
+    if (plan.retimed)
+        out.originUs = int64_t(double(plan.first) * kBlockUs);
+    out.db = std::move(db);
+    out.valid = true;
+    return out;
+}
+
+} // namespace
+
+Levels analyse(const audionorm::Source& source, const std::atomic<bool>* cancel,
+    const std::function<void(double)>& progress)
+{
+    if (std::optional<Levels> cached = cachedLevels(source)) {
+        if (progress)
+            progress(1.0);
+        return *cached;
+    }
+    Levels out;
+    media::AudioDecoder decoder;
+    if (source.path.isEmpty() || !decoder.open(source.path, &out.error, source.audioStream)) {
+        if (out.error.isEmpty())
+            out.error = QStringLiteral("no audio");
         return out;
     }
+    decoder.setChannelMapping(source.attributes);
+    const auto [firstBlock, endBlock] = blocksOf(source.startUs, source.endUs);
+    std::vector<float> buffer(size_t(kBlocksPerRead) * kBlockSamples * 2);
+    int64_t done = 0;
+    const auto measure = [&](int64_t from, int64_t to) {
+        std::vector<float> db;
+        db.reserve(size_t(to - from));
+        for (int64_t b = from; b < to; b += kBlocksPerRead) {
+            if (cancel && cancel->load())
+                return std::vector<float>();
+            const int n = int(std::min<int64_t>(kBlocksPerRead, to - b));
+            decoder.read(b * kBlockSamples, buffer.data(), n * kBlockSamples);
+            for (int i = 0; i < n; ++i) {
+                const float* p = buffer.data() + size_t(i) * kBlockSamples * 2;
+                double sum = 0.0;
+                for (int s = 0; s < kBlockSamples * 2; ++s)
+                    sum += double(p[s]) * double(p[s]);
+                const double ms = sum / (kBlockSamples * 2);
+                db.push_back(ms > 1e-20 ? float(10.0 * std::log10(ms)) : kFloorDb);
+            }
+            done += n;
+            if (progress)
+                progress(double(done) / double(std::max<int64_t>(1, endBlock - firstBlock)));
+        }
+        return db;
+    };
+    out.db = levelCache().get(mediaKey(source), firstBlock, endBlock, measure);
+    if (cancel && cancel->load())
+        return out;
+    out.originUs = int64_t(double(firstBlock) * kBlockUs);
     out.valid = true;
-    MixCache& cache = mixCache();
-    const std::lock_guard lock(cache.mutex);
-    cache.entries.emplace_front(key, out);
-    while (cache.entries.size() > MixCache::kMaxEntries)
-        cache.entries.pop_back();
     return out;
+}
+
+std::optional<Levels> cachedLevels(const audionorm::Source& source)
+{
+    if (source.path.isEmpty())
+        return std::nullopt;
+    const auto [first, end] = blocksOf(source.startUs, source.endUs);
+    std::optional<std::vector<float>> db = levelCache().known(mediaKey(source), first, end);
+    if (!db)
+        return std::nullopt;
+    Levels out;
+    out.originUs = int64_t(double(first) * kBlockUs);
+    out.db = std::move(*db);
+    out.valid = true;
+    return out;
+}
+
+QByteArray mixSignature(const TimelineData& snapshot, quint64 clipId,
+    const std::shared_ptr<const MediaPathMap>& media)
+{
+    const auto plan = mixPlan(snapshot, clipId, media);
+    if (!plan)
+        return QByteArray();
+    // The clip as it is now: what a running analysis was started for.
+    const auto only = soloTimeline(snapshot, clipId);
+    return plan->key + mixKey(*only, media);
+}
+
+bool mixIsCached(const TimelineData& snapshot, quint64 clipId,
+    const std::shared_ptr<const MediaPathMap>& media)
+{
+    const auto plan = mixPlan(snapshot, clipId, media);
+    return plan && levelCache().known(plan->key, plan->first, plan->end).has_value();
+}
+
+void clearLevelCache()
+{
+    levelCache().clear();
+}
+
+Levels analyseMix(const TimelineData& snapshot, quint64 clipId,
+    std::shared_ptr<const MediaPathMap> media, const std::atomic<bool>* cancel,
+    const std::function<void(double)>& progress)
+{
+    Levels out;
+    out.timelineTime = true;
+    const auto plan = mixPlan(snapshot, clipId, media);
+    if (!plan) {
+        out.error = QStringLiteral("no audio");
+        return out;
+    }
+    bool mixed = false;
+    std::vector<float> db = levelCache().get(
+        plan->key, plan->first, plan->end, [&](int64_t from, int64_t to) {
+            mixed = true;
+            return mixBlocks(plan->timeline, from, to, media, cancel, progress);
+        });
+    if (cancel && cancel->load())
+        return out;
+    if (!mixed && progress)
+        progress(1.0);
+    return mixLevels(*plan, std::move(db));
 }
 
 std::vector<std::pair<double, double>> findSilences(const Levels& levels, const Params& params)
@@ -396,30 +612,28 @@ Plan planClip(
         plan.skipReason = levels.error.isEmpty() ? QStringLiteral("no audio") : levels.error;
         return plan;
     }
-    if (clip->kind == ClipKind::Nested && !levels.timelineTime) {
+    if (clip->kind == ClipKind::Nested && !levels.timelineTime && levels.originUs < 0) {
         plan.skipReason = QStringLiteral("no mix");
         return plan;
     }
-    if (clip->kind == ClipKind::Media && !levels.timelineTime && levels.originUs >= 0) {
+    if (!levels.timelineTime && levels.originUs >= 0) {
         // The levels may cover more than the clip shows now (it was cut or retimed after the
         // analysis): plan from the part it shows, as a fresh analysis would.
         const auto [lo, hi] = sourceRangeUs(data, *clip);
-        const double perBlockUs = kBlockSec * 1e6;
+        const auto [from, to] = blocksOf(lo, hi);
         const auto total = int64_t(levels.db.size());
         const int64_t first = std::clamp<int64_t>(
-            int64_t(std::llround(double(lo - levels.originUs) / perBlockUs)), 0, total);
-        const int64_t count
-            = std::clamp<int64_t>(int64_t(std::ceil(double(hi - lo) / perBlockUs)), 0, total - first);
+            from - int64_t(std::llround(double(levels.originUs) / kBlockUs)), 0, total);
+        const int64_t count = std::clamp<int64_t>(to - from, 0, total - first);
         if (first > 0 || count < total) {
             Levels part = levels;
-            part.originUs = lo;
+            part.originUs = int64_t(double(from) * kBlockUs);
             part.db.assign(levels.db.begin() + first, levels.db.begin() + first + count);
             return planClip(data, clipId, part, params);
         }
     }
     const double frameSec = 1.0 / data.fps.toDouble();
-    const bool retimed = clip->kind == ClipKind::Media && !levels.timelineTime
-        && retime::isRetimed(*clip);
+    const bool retimed = !levels.timelineTime && retime::isRetimed(*clip);
     if (retimed && !params.useSourceSpeed) {
         // Timeline time: one level per timeline frame, the loudest block of the source audio
         // the frame shows; the minimum length and the padding then count timeline seconds.

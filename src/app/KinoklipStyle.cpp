@@ -551,8 +551,15 @@ void KinoklipStyle::drawPrimitive(PrimitiveElement element, const QStyleOption* 
     case PE_FrameFocusRect: return;
     case PE_PanelLineEdit: {
         const auto* frame = qstyleoption_cast<const QStyleOptionFrame*>(o);
-        if (frame && frame->lineWidth <= 0)
-            return; // inside a spin box or combo box: they draw the well
+        if (frame && frame->lineWidth <= 0) {
+            // Inside a spin box or combo box: they draw the well. A rename editor in an item
+            // view has nothing behind it but the item, so it paints its own (issue #107).
+            const QWidget* parent = widget ? widget->parentWidget() : nullptr;
+            const auto* view = parent ? qobject_cast<const QAbstractItemView*>(parent->parentWidget()) : nullptr;
+            if (view && parent == view->viewport())
+                p->fillRect(o->rect, c.field);
+            return;
+        }
         p->save();
         p->setRenderHint(QPainter::Antialiasing);
         p->setPen(QPen(c.fieldBorder, tk::kLine));

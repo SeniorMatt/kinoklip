@@ -212,6 +212,9 @@ public slots:
     /// (empty = none). View only; repaints at once.
     void setSilenceHighlight(const SilenceHighlight& highlight);
     [[nodiscard]] const SilenceHighlight& silenceHighlight() const { return m_silence; }
+    /// The silent areas of clip @p clipId where they are drawn now (they follow the clip while
+    /// it is dragged, before they are planned again).
+    [[nodiscard]] std::vector<std::pair<int64_t, int64_t>> shownSilence(quint64 clipId) const;
     [[nodiscard]] bool showSourceTimecode() const { return m_showSourceTimecode; }
     /// Adds the Track Height submenu (Small / Medium / Large, spec 12.10) for track @p ref, or
     /// for every track with @p allTracks (the Timeline View Options menu).
@@ -568,6 +571,7 @@ private:
     NestedPreview* m_nestedPreview = nullptr; ///< child QObject: compound clip previews
     TimelineOverlay m_overlay;
     SilenceHighlight m_silence;
+    SilenceAnchors m_silenceAnchors; ///< the clips of m_silence as they were then
     DroppedFileProbe* m_fileProbe = nullptr; ///< child: probes of dragged-in files (lazy)
     QStringList m_dragFiles; ///< paths of the file drag over the timeline (empty: none)
     QPointF m_dragPos; ///< last DragMove position of that drag (re-planned after a probe)

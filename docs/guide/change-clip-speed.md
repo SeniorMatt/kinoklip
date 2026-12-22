@@ -57,6 +57,11 @@ To start over, choose **Reset Clip** in the speed menu.
 - **Play a clip backwards:** tick **Reverse speed** in **Change Clip Speed**, or choose **Reverse
   Segment** in the speed menu for only one part.
 
+## Repeat a clip
+
+Tick **Loop** in the Inspector's speed settings, then drag the clip's end as far as you like: after
+its last frame the media starts again from its first frame, picture and linked sound together.
+
 ## If something goes wrong
 
 - **The clip got longer and pushed everything after it.** That is **Ripple sequence**. Undo

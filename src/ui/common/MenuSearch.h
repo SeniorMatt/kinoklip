@@ -78,10 +78,12 @@ protected:
 
 private:
     void refill();
+    void relayoutHost();
     void move(int delta);
 
     QMenuBar* m_bar;
     QPointer<QMenu> m_host;
+    QPointer<QAction> m_action; ///< the menu entry that shows this widget
     QLineEdit* m_edit;
     QListWidget* m_list;
     QList<menusearch::Hit> m_hits;

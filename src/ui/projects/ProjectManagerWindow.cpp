@@ -99,10 +99,10 @@ private:
 };
 
 /// The list view's delegate: the default look, with the card delegate's rename-editor guard.
-class ListDelegate final : public QStyledItemDelegate
+class ListDelegate final : public RenameDelegate
 {
 public:
-    using QStyledItemDelegate::QStyledItemDelegate;
+    using RenameDelegate::RenameDelegate;
     void setEditorData(QWidget* editor, const QModelIndex& index) const override
     {
         if (!ProjectCardDelegate::editorAlreadyFilled(editor))

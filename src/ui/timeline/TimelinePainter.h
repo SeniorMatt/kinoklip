@@ -108,6 +108,20 @@ struct VimPaint
 /// will be cut).
 using SilenceHighlight = QHash<quint64, std::vector<std::pair<int64_t, int64_t>>>;
 
+/// Where a clip was when its silent areas were planned, so the red marks move with it while it
+/// is dragged (issue 50).
+struct SilenceAnchor
+{
+    int64_t start = 0;
+    int64_t sourceInUs = 0;
+    friend bool operator==(const SilenceAnchor&, const SilenceAnchor&) = default;
+};
+using SilenceAnchors = QHash<quint64, SilenceAnchor>;
+
+/// Frames the marks planned at @p anchor have moved with @p clip: a move carries them along, a
+/// trimmed head leaves them on their sound, a slip moves them the other way.
+[[nodiscard]] int64_t silenceShift(const ClipData& clip, const SilenceAnchor& anchor, Rational fps);
+
 struct TimelinePaintInput
 {
     /// Only this part of the view is painted (empty = all of it); what is outside is skipped,
@@ -175,6 +189,7 @@ struct TimelinePaintInput
     VimPaint vim;
     /// Silent areas shown red over the clips while Ripple Delete Silence is open; may be null.
     const SilenceHighlight* silence = nullptr;
+    const SilenceAnchors* silenceAnchors = nullptr;
 };
 
 /// Where a paint's time goes, for test_timelinespeed. Nothing is timed without one.

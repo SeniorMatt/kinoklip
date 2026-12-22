@@ -329,6 +329,8 @@ bool freezeClip(TimelineData& data, quint64 clipId, int64_t frame)
             if (local < 0 || local >= clip.duration)
                 local = 0;
             int64_t us = retime::sourceTimeUs(clip, double(local), fps);
+            if (clip.loop && clip.sourceDurationUs > 0)
+                us %= clip.sourceDurationUs; // the frame shown, whichever round it is
             if (clip.sourceDurationUs > 0)
                 us = std::min(us, clip.sourceDurationUs - 1);
             us = std::max<int64_t>(0, us);
@@ -481,6 +483,8 @@ bool changeClipSpeed(TimelineData& data, quint64 clipId, const SpeedChange& chan
                 if (change.freezeFrame < 0 || local < 0 || local >= clip.duration)
                     local = 0;
                 int64_t us = retime::sourceTimeUs(clip, double(local), fps);
+                if (clip.loop && clip.sourceDurationUs > 0)
+                    us %= clip.sourceDurationUs; // the frame shown, whichever round it is
                 if (clip.sourceDurationUs > 0)
                     us = std::min(us, clip.sourceDurationUs - 1);
                 clip.sourceInUs = std::max<int64_t>(0, us);

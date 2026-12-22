@@ -41,7 +41,7 @@ void drawBadge(QPainter* p, const QPoint& anchor, bool alignRight, const QString
 } // namespace
 
 ProjectCardDelegate::ProjectCardDelegate(QObject* parent)
-    : QStyledItemDelegate(parent)
+    : RenameDelegate(parent)
 { }
 
 void ProjectCardDelegate::setCardWidth(int width)
@@ -165,9 +165,11 @@ void ProjectCardDelegate::paint(
     const QColor text = selected ? sc.textOn(body) : sc.text;
     p->setFont(nameFont);
     p->setPen(text);
-    p->drawText(line, Qt::AlignLeft | Qt::AlignVCenter,
-        QFontMetrics(nameFont).elidedText(
-            index.data(Qt::EditRole).toString(), Qt::ElideMiddle, line.width()));
+    if (!isBeingRenamed(option, index)) {
+        p->drawText(line, Qt::AlignLeft | Qt::AlignVCenter,
+            QFontMetrics(nameFont).elidedText(
+                index.data(Qt::EditRole).toString(), Qt::ElideMiddle, line.width()));
+    }
     p->setFont(font);
     p->setPen(selected ? text : sc.textDim);
     line.translate(0, fm.height() + kLineGap);

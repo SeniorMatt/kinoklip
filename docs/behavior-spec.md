@@ -4669,6 +4669,35 @@ Fusion's Camera Tracker, from its public documentation; the solver is our own (d
 | 338.6 | The chunks are deleted when the file is finished or the job is removed. Only files Kinoklip wrote there are deleted; a folder of that name with other content is not used. | Done (test_renderrewind aFolderThatIsNotOursIsLeftAlone) |
 | 338.7 | If the encoder cannot continue the kept video exactly (another driver or version), the job says so and renders from the start. With too little free space for the chunks and the file, the render works as before, without going back. | Done (test_renderrewind tightDiskRendersThePlainWay) |
 
+## 339. Help menu search makes room for its results (#77)
+
+| # | Behaviour | Status |
+| --- | --- | --- |
+| 339.1 | While the Help menu is open, the result list of its search field pushes the entries below it down and shows in full, scroll bar included, while typing, clearing and typing again, in every look and style. An open menu keeps the places of its entries until one of them changes, so the field reports such a change. | Done (test_menusearch openMenuMakesRoomForTheResults) |
+
+## 340. Renaming covers the old name (#107)
+
+| # | Behaviour | Status |
+| --- | --- | --- |
+| 340.1 | While an item is renamed in the media pool (thumbnail, list and film strip views), the bin list or the Project Manager, it does not paint its name, and the text field has an opaque background. In the film strip view the field covers the name line only. | Done (test_mediapoolpanel renameEditorCoversTheOldName) |
+
+## 341. Ripple Delete Silence remembers what it measured (#50)
+
+| # | Behaviour | Status |
+| --- | --- | --- |
+| 341.1 | Measured levels are kept while the application runs, by file (path, size, date), audio stream and channel routing, in source time. A clip that was moved, split, trimmed or changed in speed, or the dialog opened again, decodes only audio never measured before. The settings are not part of the key. | Done (test_silencecut splitPiecesKeepTheirSilencesWithoutAnalysis) |
+| 341.2 | Compound clips without fades, transitions, effects, loop or audio keyframes are kept in their own source time too, so trimming, splitting or retiming them needs no new mix. With any of those, a change mixes the clip again. | Done (test_silencecut aSecondAnalysisOfACompoundClipComesFromTheCache) |
+| 341.3 | A clip split while the dialog is open keeps both pieces as targets; a copy pasted meanwhile does not become one. | Done |
+| 341.4 | The red marks move with their clip while it is dragged. | Done (test_silencecut redMarksFollowADraggedClip) |
+
+## 342. Loop on videos with sound (#91)
+
+| # | Behaviour | Status |
+| --- | --- | --- |
+| 342.1 | Loop (Inspector, speed settings) also sets the linked clips, so a video with sound can be trimmed past its media like a GIF, picture and sound looping together. | Done (test_cliploop) |
+| 342.2 | As for GIFs, the loop is over the whole media: after its last frame comes its first frame, also when the clip starts later in the media. Speed applies to every round. Playback, export, thumbnails and waveforms follow. Freeze frame takes the frame shown. | Done |
+| 342.3 | With Loop off the clips end where their media ends, as before. | Done (test_cliploop) |
+
 ## 343. Clip timing on MediaIn (#106)
 
 | # | Behaviour | Status |

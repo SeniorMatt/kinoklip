@@ -24,6 +24,7 @@
 #include <atomic>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <utility>
 #include <vector>
 
@@ -67,18 +68,27 @@ struct Levels
     std::vector<float> db;
 };
 
-/// Measures the levels of @p source (decodes its range at 48 kHz stereo in blocks). Runs on any
+/// Measures the levels of @p source (decodes its range at 48 kHz stereo in blocks). The levels
+/// are remembered by the file, stream and channel routing in source time (not by the settings):
+/// only audio that was never measured is decoded. Runs on any
 /// thread (one decoder per call); @p cancel is polled between blocks, @p progress gets the
 /// fraction done.
 [[nodiscard]] Levels analyse(const audionorm::Source& source,
     const std::atomic<bool>* cancel = nullptr, const std::function<void(double)>& progress = {});
+
+/// The levels analyse() would return without decoding anything; empty when some of the range
+/// was never measured.
+[[nodiscard]] std::optional<Levels> cachedLevels(const audionorm::Source& source);
 
 /// The levels of the mixed-down audio of clip @p clipId (a compound clip, a nested timeline) of
 /// @p snapshot (a Timeline::snapshot(), so it knows the nested timelines): the real mixer plays
 /// the clip alone over its timeline frames, in timeline time (Levels::timelineTime). The range is
 /// split into pieces mixed in parallel (each with a short pre-roll), and the result is cached by
 /// the content of the clip, its nested timelines and the media paths, never by the settings, so
-/// the same clip is answered instantly the next time. Runs on any thread; @p cancel and
+/// the same clip is answered instantly the next time. A clip without fades, transitions, effects
+/// or audio keyframes is cached in its source time: a split or trimmed piece needs no new mix,
+/// and at another speed the levels are source time (timelineTime false, originUs set) and
+/// planClip() maps the speed onto them as for media. Runs on any thread; @p cancel and
 /// @p progress work as in analyse().
 [[nodiscard]] Levels analyseMix(const TimelineData& snapshot, quint64 clipId,
     std::shared_ptr<const MediaPathMap> media, const std::atomic<bool>* cancel = nullptr,
@@ -92,8 +102,8 @@ struct Levels
 /// media paths; empty when the clip does not exist). Equal signatures: the same levels.
 [[nodiscard]] QByteArray mixSignature(const TimelineData& snapshot, quint64 clipId,
     const std::shared_ptr<const MediaPathMap>& media);
-/// Empties the mix cache (tests).
-void clearMixCache();
+/// Forgets all measured levels (tests).
+void clearLevelCache();
 
 /// The silent stretches of @p levels that the cuts remove, as [start, end) seconds from the start
 /// of the analysed range: stretches at least minSilenceSec long, shortened by the padding on

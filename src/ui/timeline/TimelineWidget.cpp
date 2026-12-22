@@ -510,8 +510,10 @@ void TimelineWidget::paintEvent(QPaintEvent* event)
     in.colorStrip = m_showColorStrip;
     in.pitchColors = m_pitchColors;
     in.sourceTimecode = m_showSourceTimecode;
-    if (!m_silence.isEmpty())
+    if (!m_silence.isEmpty()) {
         in.silence = &m_silence;
+        in.silenceAnchors = &m_silenceAnchors;
+    }
     if (uianim::enabled()) {
         m_anim.observeSnap(m_overlay.snapFrame);
         m_anim.observeEditPoint(in.editTailClip, in.editHeadClip);
@@ -595,10 +597,33 @@ void TimelineWidget::setShowSourceTimecode(bool on)
 
 void TimelineWidget::setSilenceHighlight(const SilenceHighlight& highlight)
 {
-    if (m_silence == highlight)
+    SilenceAnchors anchors;
+    const TimelineData& data = m_ctx.project->timeline()->data();
+    for (auto it = highlight.constBegin(); it != highlight.constEnd(); ++it) {
+        if (const ClipData* c = editops::clipById(data, it.key()))
+            anchors.insert(it.key(), {c->start, c->sourceInUs});
+    }
+    if (m_silence == highlight && m_silenceAnchors == anchors)
         return;
     m_silence = highlight;
+    m_silenceAnchors = anchors;
     repaintAll();
+}
+
+std::vector<std::pair<int64_t, int64_t>> TimelineWidget::shownSilence(quint64 clipId) const
+{
+    auto out = m_silence.value(clipId);
+    const TimelineData& data = m_ctx.project->timeline()->data();
+    const ClipData* c = editops::clipById(data, clipId);
+    const auto anchor = m_silenceAnchors.constFind(clipId);
+    if (c && anchor != m_silenceAnchors.constEnd()) {
+        const int64_t shift = silenceShift(*c, anchor.value(), data.fps);
+        for (auto& [from, to] : out) {
+            from += shift;
+            to += shift;
+        }
+    }
+    return out;
 }
 
 void TimelineWidget::changeEvent(QEvent* event)

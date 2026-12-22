@@ -6,6 +6,7 @@
 #include "core/MediaPool.h"
 #include "ui/common/DragMime.h"
 #include "ui/common/Resources.h"
+#include "ui/mediapool/MediaPoolModel.h"
 #include "ui/mediapool/MediaPoolPanel.h"
 
 #include <QApplication>
@@ -270,6 +271,66 @@ private slots:
         QVERIFY(poster.width() <= MediaPoolModel::kPosterSize.width());
         index.data(MediaPoolModel::PosterRole);
         QCOMPARE(asked.size(), 2); // cached afterwards
+    }
+
+    // Issue #107: with the rename editor open the item paints no name, and the editor is opaque.
+    void renameEditorCoversTheOldName()
+    {
+        PanelFixture f;
+        const QString name(60, QLatin1Char('M'));
+        addItem(f.project, name, QStringLiteral("/nowhere/a.mp4"));
+        MediaPoolPanel panel(f.ctx);
+        panel.setStripViewAvailable(true);
+        panel.resize(900, 600);
+        panel.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&panel));
+        const auto uniform = [](const QImage& image) {
+            for (int y = 0; y < image.height(); ++y) {
+                for (int x = 0; x < image.width(); ++x) {
+                    if (image.pixel(x, y) != image.pixel(0, 0))
+                        return false;
+                }
+            }
+            return !image.isNull();
+        };
+        struct Mode
+        {
+            MediaPoolPanel::ViewMode mode;
+            const char* view;
+        };
+        for (const Mode& m : {Mode {MediaPoolPanel::ViewMode::Grid, "MediaPoolGrid"},
+                 Mode {MediaPoolPanel::ViewMode::List, "MediaPoolList"},
+                 Mode {MediaPoolPanel::ViewMode::Strip, "MediaPoolStrip"}}) {
+            panel.setViewMode(m.mode);
+            auto* view = panel.findChild<QAbstractItemView*>(QLatin1String(m.view));
+            QVERIFY(view);
+            QTest::qWait(50);
+            QModelIndex index;
+            for (int row = 0; row < view->model()->rowCount(); ++row) {
+                const QModelIndex i = view->model()->index(row, MediaPoolModel::NameColumn);
+                if (i.data().toString() == name)
+                    index = i;
+            }
+            QVERIFY2(index.isValid(), m.view);
+            view->edit(index);
+            auto* editor = qobject_cast<QLineEdit*>(view->indexWidget(index));
+            QVERIFY2(editor, m.view);
+            QVERIFY2(editor->autoFillBackground(), m.view);
+            editor->clear();
+            // Past the text cursor, inside the frame.
+            const QRect g = editor->geometry();
+            const QRect right = g.adjusted(g.width() * 2 / 3, 4, -5, -4);
+            QApplication::processEvents();
+            QVERIFY2(uniform(view->viewport()->grab(right).toImage()), m.view);
+            // What the item itself paints there (hiding the editor would close it).
+            editor->move(-2000, -2000);
+            QApplication::processEvents();
+            QVERIFY2(uniform(view->viewport()->grab(right).toImage()), m.view);
+            view->setCurrentIndex(QModelIndex());
+            delete editor;
+            QApplication::processEvents();
+        }
+        panel.setViewMode(MediaPoolPanel::ViewMode::Grid);
     }
 
     void viewModesAndScreenshots()

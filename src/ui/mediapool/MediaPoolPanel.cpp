@@ -318,6 +318,7 @@ MediaPoolPanel::MediaPoolPanel(AppContext& ctx, QWidget* parent)
     m_list->setSortingEnabled(true);
     m_list->sortByColumn(-1, Qt::AscendingOrder); // import order until the user sorts
     m_list->setAllColumnsShowFocus(true);
+    m_list->setItemDelegate(new RenameDelegate(m_list));
 
     for (QAbstractItemView* view : {static_cast<QAbstractItemView*>(m_grid),
              static_cast<QAbstractItemView*>(m_list), static_cast<QAbstractItemView*>(m_strip)}) {
@@ -818,10 +819,10 @@ void MediaPoolPanel::setCurrentBinKey(const QString& key)
 
 namespace {
 /// Bin rows of the Media page: 27 px high as in Resolve 21.
-class BinRowDelegate final : public QStyledItemDelegate
+class BinRowDelegate final : public RenameDelegate
 {
 public:
-    using QStyledItemDelegate::QStyledItemDelegate;
+    using RenameDelegate::RenameDelegate;
     QSize sizeHint(const QStyleOptionViewItem& option, const QModelIndex& index) const override
     {
         QSize size = QStyledItemDelegate::sizeHint(option, index);

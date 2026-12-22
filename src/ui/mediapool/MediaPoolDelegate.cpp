@@ -145,7 +145,7 @@ void paintPlaceholder(QPainter* p, const QRect& r, int kind, const QPalette& pal
 } // namespace
 
 MediaPoolDelegate::MediaPoolDelegate(QObject* parent)
-    : QStyledItemDelegate(parent)
+    : RenameDelegate(parent)
     , m_poster(MediaPoolModel::kPosterSize)
 { }
 
@@ -333,7 +333,12 @@ void MediaPoolDelegate::paint(
         p->drawRect(QRectF(posterRect).adjusted(-1, -1, 1, 1));
     }
 
-    // Name, elided, on the clip colour when there is one (Resolve colours the name label).
+    // Name, elided, on the clip colour when there is one (Resolve colours the name label). Not
+    // under the rename editor (issue #107).
+    if (isBeingRenamed(option, index)) {
+        p->restore();
+        return;
+    }
     p->setFont(option.font);
     const QRect nameRect = MediaPoolDelegate::nameRect(tile);
     const QColor clipColor = index.data(MediaPoolModel::ClipColorRole).value<QColor>();

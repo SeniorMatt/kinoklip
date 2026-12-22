@@ -454,6 +454,13 @@ void TimelinePainter::paintRow(QPainter& p, const TimelinePaintInput& in, int ro
     }
 }
 
+int64_t silenceShift(const ClipData& clip, const SilenceAnchor& anchor, Rational fps)
+{
+    const double perFrameUs = 1e6 / fps.toDouble() * (clip.speed > 0.0 ? clip.speed : 1.0);
+    return clip.start - anchor.start
+        - std::llround(double(clip.sourceInUs - anchor.sourceInUs) / perFrameUs);
+}
+
 void TimelinePainter::paintClip(QPainter& p, const TimelinePaintInput& in, int row,
     const TrackData& track, const ClipData& clip)
 {
@@ -771,9 +778,15 @@ void TimelinePainter::paintClip(QPainter& p, const TimelinePaintInput& in, int r
         // Ripple Delete Silence: the silent areas that will be cut, red over the clip.
         const auto it = in.silence->constFind(clip.id);
         if (it != in.silence->constEnd()) {
+            int64_t shift = 0;
+            if (in.silenceAnchors) {
+                const auto anchor = in.silenceAnchors->constFind(clip.id);
+                if (anchor != in.silenceAnchors->constEnd())
+                    shift = silenceShift(clip, anchor.value(), in.data->fps);
+            }
             for (const auto& [from, to] : it.value()) {
-                const double x0 = std::max(L.frameToX(double(from)) + animDx, visLeft);
-                const double x1 = std::min(L.frameToX(double(to)) + animDx, visRight);
+                const double x0 = std::max(L.frameToX(double(from + shift)) + animDx, visLeft);
+                const double x1 = std::min(L.frameToX(double(to + shift)) + animDx, visRight);
                 if (x1 <= x0)
                     continue;
                 p.fillRect(QRectF(x0, r.top(), x1 - x0, r.height()), withAlpha(sc().negative, 150));
@@ -1039,6 +1052,30 @@ void TimelinePainter::paintWaveform(QPainter& p, const TimelinePaintInput& in, c
         m_bandMid.assign(size_t(columns), 0.0f);
         m_bandHigh.assign(size_t(columns), 0.0f);
     }
+    // A looping clip repeats its media: ask for one stretch per round (#91). Fills
+    // the pitch bands of the same columns too.
+    const double mediaUs = clip.loop ? double(clip.sourceDurationUs) : 0.0;
+    const auto request = [&](const QString& path, double us, double perColumn, int n, int at) {
+        bool got = true;
+        while (got && n > 0) {
+            double from = us;
+            int m = n;
+            if (mediaUs > 0 && perColumn > 0) {
+                from = std::fmod(us, mediaUs);
+                if (from < 0)
+                    from += mediaUs;
+                m = int(std::clamp(std::ceil((mediaUs - from) / perColumn), 1.0, double(n)));
+            }
+            got = m_waveforms(path, from, perColumn, m, m_peaks.data() + at, m_rms.data() + at);
+            pitch = pitch && got
+                && m_bands(path, from, perColumn, m, m_bandLow.data() + at,
+                    m_bandMid.data() + at, m_bandHigh.data() + at);
+            us += m * perColumn;
+            at += m;
+            n -= m;
+        }
+        return got;
+    };
     if (m_waveforms && in.mediaPool) {
         const MediaItem* item = in.mediaPool->item(clip.mediaId);
         if ((item || clip.kind == ClipKind::Nested) && !retime::isRetimed(clip)) {
@@ -1047,11 +1084,8 @@ void TimelinePainter::paintWaveform(QPainter& p, const TimelinePaintInput& in, c
             const double startUs = double(clip.sourceInUs) + startFrame * usPerFrame;
             m_peaks.resize(size_t(columns)); // capacity is kept between paints
             m_rms.resize(size_t(columns));
-            ok = m_waveforms(clipPreviewPath(clip, item), startUs, usPerFrame / L.pixelsPerFrame(),
-                columns, m_peaks.data(), m_rms.data());
-            pitch = pitch && ok
-                && m_bands(clipPreviewPath(clip, item), startUs, usPerFrame / L.pixelsPerFrame(),
-                    columns, m_bandLow.data(), m_bandMid.data(), m_bandHigh.data());
+            ok = request(clipPreviewPath(clip, item), startUs, usPerFrame / L.pixelsPerFrame(),
+                columns, 0);
         } else if (item || clip.kind == ClipKind::Nested) {
             // Retimed: the waveform follows the retime curve in chunks of kRetimeChunkPx
             // columns (each a straight piece of the curve); freeze pieces are drawn silent, as the
@@ -1070,23 +1104,14 @@ void TimelinePainter::paintWaveform(QPainter& p, const TimelinePaintInput& in, c
                 const double speed = perColumn * L.pixelsPerFrame() / retime::frameUs(fps);
                 if (std::abs(speed) < kMinAudibleSpeed)
                     continue; // muted
-                const auto bands = [&](double start, double step) {
-                    pitch = pitch && ok
-                        && m_bands(path, start, step, n, m_bandLow.data() + c0,
-                            m_bandMid.data() + c0, m_bandHigh.data() + c0);
-                };
                 if (speed > 0) {
-                    ok = m_waveforms(
-                        path, us0, perColumn, n, m_peaks.data() + c0, m_rms.data() + c0);
-                    bands(us0, perColumn);
+                    ok = request(path, us0, perColumn, n, c0);
                 } else {
                     // Reversed: the columns cover the source from us1 up to us0; the first
                     // column on screen is the last of them.
-                    ok = m_waveforms(
-                        path, us1, -perColumn, n, m_peaks.data() + c0, m_rms.data() + c0);
+                    ok = request(path, us1, -perColumn, n, c0);
                     std::reverse(m_peaks.data() + c0, m_peaks.data() + c0 + n);
                     std::reverse(m_rms.data() + c0, m_rms.data() + c0 + n);
-                    bands(us1, -perColumn);
                     if (pitch) {
                         for (auto* v : {&m_bandLow, &m_bandMid, &m_bandHigh})
                             std::reverse(v->data() + c0, v->data() + c0 + n);

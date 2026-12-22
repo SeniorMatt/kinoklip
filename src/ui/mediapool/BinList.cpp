@@ -8,6 +8,7 @@
 #include "ui/common/DragAndDrop.h"
 #include "ui/common/DragMime.h"
 #include "ui/common/Icons.h"
+#include "ui/common/ItemEditing.h"
 #include "ui/mediapool/MediaPoolModel.h"
 
 #include <QDragEnterEvent>
@@ -53,6 +54,7 @@ BinList::BinList(QWidget* parent)
     setDragDropMode(QAbstractItemView::DragDrop);
     setDefaultDropAction(Qt::MoveAction);
     setDropIndicatorShown(false); // drawn by paintEvent() (own drop logic)
+    setItemDelegate(new RenameDelegate(this));
     setEditTriggers(QAbstractItemView::EditKeyPressed);
     setContextMenuPolicy(Qt::CustomContextMenu);
     connect(this, &QTreeWidget::currentItemChanged, this, [this](QTreeWidgetItem* item) {

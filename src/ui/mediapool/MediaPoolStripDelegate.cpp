@@ -23,7 +23,7 @@ constexpr int kMinCells = 1;
 } // namespace
 
 MediaPoolStripDelegate::MediaPoolStripDelegate(SourceLookup lookup, QObject* parent)
-    : QStyledItemDelegate(parent)
+    : RenameDelegate(parent)
     , m_lookup(std::move(lookup))
     , m_thumbnails([](const QString& path, int64_t timeUs, int height) {
         return media::MediaCache::instance().thumbnail(path, timeUs, height);
@@ -51,6 +51,15 @@ QVector<int64_t> MediaPoolStripDelegate::thumbnailTimes(int64_t durationUs, int 
     return times;
 }
 
+void MediaPoolStripDelegate::updateEditorGeometry(
+    QWidget* editor, const QStyleOptionViewItem& option, const QModelIndex&) const
+{
+    // Over the name line, not over the film strip.
+    const QRect row = option.rect;
+    editor->setGeometry(row.left() + kPadding - 2, row.top() + kPadding - 1,
+        (row.width() - 2 * kPadding) * 2 / 3, kNameHeight + 2);
+}
+
 QSize MediaPoolStripDelegate::sizeHint(const QStyleOptionViewItem& option, const QModelIndex&) const
 {
     return {std::max(option.rect.width(), 200), rowHeight()};
@@ -72,8 +81,10 @@ void MediaPoolStripDelegate::paint(
     const QString duration = index.data(MediaPoolModel::DurationTextRole).toString();
     p->setFont(option.font);
     p->setPen(sc.text); // the selection is a translucent fill: the normal text reads on it
-    p->drawText(nameRect, Qt::AlignLeft | Qt::AlignVCenter,
-        option.fontMetrics.elidedText(name, Qt::ElideRight, nameRect.width() * 2 / 3));
+    if (!isBeingRenamed(option, index)) {
+        p->drawText(nameRect, Qt::AlignLeft | Qt::AlignVCenter,
+            option.fontMetrics.elidedText(name, Qt::ElideRight, nameRect.width() * 2 / 3));
+    }
     p->setPen(sc.textDim);
     p->drawText(nameRect, Qt::AlignRight | Qt::AlignVCenter, duration);
 

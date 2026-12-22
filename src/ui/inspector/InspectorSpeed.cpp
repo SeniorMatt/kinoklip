@@ -177,6 +177,14 @@ void InspectorPanel::buildSpeedSections(const ClipData& c)
         TimelineData& data = project->timeline()->mutableData();
         QVector<quint64> ids {clipId};
         ids += editPeers(clipId);
+        // The linked sound loops with its picture (and the other way round): without it the
+        // pair could not be trimmed past the media, as the sound still ended there (#91).
+        for (const quint64 id : QVector<quint64>(ids)) {
+            for (const quint64 linked : editops::linkedClips(data, id)) {
+                if (!ids.contains(linked))
+                    ids.append(linked);
+            }
+        }
         bool any = false;
         for (const quint64 id : std::as_const(ids)) {
             ClipData* target = editops::clipById(data, id);
@@ -186,7 +194,9 @@ void InspectorPanel::buildSpeedSections(const ClipData& c)
             target->loop = on;
             any = true;
             if (!on && !retime::isRetimed(*target) && target->speed > 0) {
-                // Without the loop the clip cannot show more than the media holds.
+                // Without the loop the clip cannot show more than the media holds (a piece
+                // cut from a later round starts where it did in the media).
+                target->sourceInUs %= target->sourceDurationUs;
                 const double perFrame = retime::frameUs(data.fps) * target->speed;
                 const auto available = int64_t(
                     std::floor(double(target->sourceDurationUs - target->sourceInUs) / perFrame + 1e-6));

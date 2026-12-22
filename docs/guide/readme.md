@@ -13,6 +13,9 @@ green screen article while the Chroma Key settings are open). A small **?** butt
 to panels and effects that have an article, and **Help > Guide** lists every article with a
 search field.
 
+The field at the top of the **Help** menu searches every menu: type a few letters, then click a
+result to see where it is, or press **Enter** to run it.
+
 ## Start here
 
 Six short articles take you from the download to a finished video:

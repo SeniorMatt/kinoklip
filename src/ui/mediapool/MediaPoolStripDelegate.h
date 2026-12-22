@@ -4,7 +4,7 @@
 #pragma once
 
 #include <QImage>
-#include <QStyledItemDelegate>
+#include "ui/common/ItemEditing.h"
 
 #include <cstdint>
 #include <functional>
@@ -17,7 +17,7 @@ namespace kk {
 /// provider (default: media::MediaCache, asynchronous; the view repaints on thumbnailReady).
 ///
 /// Thread-safety: GUI thread only.
-class MediaPoolStripDelegate : public QStyledItemDelegate
+class MediaPoolStripDelegate : public RenameDelegate
 {
     Q_OBJECT
 public:
@@ -48,6 +48,8 @@ public:
     [[nodiscard]] static QVector<int64_t> thumbnailTimes(int64_t durationUs, int count);
 
     void paint(QPainter* painter, const QStyleOptionViewItem& option,
+        const QModelIndex& index) const override;
+    void updateEditorGeometry(QWidget* editor, const QStyleOptionViewItem& option,
         const QModelIndex& index) const override;
     [[nodiscard]] QSize sizeHint(
         const QStyleOptionViewItem& option, const QModelIndex& index) const override;

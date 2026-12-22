@@ -23,6 +23,7 @@
 #include <QPainter>
 #include <QSettings>
 #include <QStandardPaths>
+#include <QStyle>
 #include <QStyleFactory>
 #include <QWidgetAction>
 #include <QTest>
@@ -129,6 +130,48 @@ private slots:
         QCoreApplication::setApplicationName(QStringLiteral("test_menusearch"));
         QSettings().clear();
         initResources();
+    }
+
+    // Issue #77: in an open menu the results push the entries below down and show in full,
+    // while typing, clearing and typing again.
+    void openMenuMakesRoomForTheResults_data()
+    {
+        QTest::addColumn<QString>("style");
+        QTest::newRow("kinoklip") << QString();
+        QTest::newRow("breeze") << QStringLiteral("Breeze");
+        QTest::newRow("windows") << QStringLiteral("Windows");
+    }
+    void openMenuMakesRoomForTheResults()
+    {
+        QFETCH(QString, style);
+        std::unique_ptr<QStyle> look(style.isEmpty() ? nullptr : QStyleFactory::create(style));
+        if (!style.isEmpty() && !look)
+            QSKIP("style not installed");
+        SmallBar f;
+        if (look)
+            f.help->setStyle(look.get());
+        QAction* guide = f.help->actions().last();
+        f.help->popup(f.bar.mapToGlobal(QPoint(0, f.bar.height())));
+        QVERIFY(QTest::qWaitForWindowExposed(f.help));
+        const int closed = f.help->height();
+        const auto check = [&] {
+            const QRect entry = f.help->actionGeometry(f.field);
+            QCOMPARE(entry.height(), f.box->sizeHint().height());
+            QCOMPARE(f.box->geometry(), entry);
+            QVERIFY(f.help->actionGeometry(guide).top() > entry.bottom());
+            QVERIFY(f.help->rect().contains(f.help->actionGeometry(guide)));
+            if (!f.box->results()->isHidden())
+                QVERIFY(f.box->rect().contains(f.box->results()->geometry()));
+        };
+        check();
+        for (const QString& query : {QStringLiteral("r"), QStringLiteral("retime"),
+                 QStringLiteral("retime curve"), QString(), QStringLiteral("o")}) {
+            f.box->lineEdit()->setText(query);
+            check();
+            QCOMPARE(f.help->height() > closed, !query.isEmpty());
+        }
+        f.help->close();
+        f.help->setStyle(nullptr);
     }
 
     void resultsAreCollapsedUntilThereAreRows()

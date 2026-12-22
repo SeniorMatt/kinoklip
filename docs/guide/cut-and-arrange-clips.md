@@ -90,6 +90,12 @@ start with Sync Lock off, untick **Sync Lock on new tracks** in **Preferences > 
 tracks keep their setting. **Auto Select** only decides which tracks cuts and other edits at the
 playhead reach. **Ctrl+Shift+[** and **Ctrl+Shift+]** trim to the playhead the same way.
 
+## Cut out the silent parts
+
+Select the clips and choose **Edit > Ripple Delete Silence**. The parts that will be cut are red on
+the timeline and follow your settings. You can move, split or retime clips while the window is
+open; audio that was already analysed is not analysed again.
+
 ## Where to go next
 
 - A title and a transition: [Add a title](add-a-title.md) and [Transitions between clips](transitions.md).

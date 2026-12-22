@@ -12,6 +12,11 @@ several audio streams, such as game, microphone and chat, gets one audio clip fo
 
 To look at a clip without opening it, move the pointer across its thumbnail: the viewer follows.
 
+## Rename a clip
+
+Right-click a clip or bin in the media pool and choose **Rename**, type the new name and press
+**Enter**. Only the name in Kinoklip changes, not the file.
+
 ## The frame rate question
 
 If your clips have another frame rate than the project, Kinoklip asks whether to change the project

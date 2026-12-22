@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "ui/common/MenuSearch.h"
 
+#include <QActionEvent>
 #include <QApplication>
 #include <QKeyEvent>
 #include <QLineEdit>
@@ -226,13 +227,22 @@ void MenuSearchBox::refill()
         m_list->setFixedHeight(rowHeight * rows + 2 * m_list->frameWidth());
         m_list->show();
     }
-    if (wasHidden != m_list->isHidden() || rows > 0) {
-        // The popup menu must follow the new height of its widget.
-        updateGeometry();
-        if (m_host && m_host->isVisible()) {
-            QEvent relayout(QEvent::LayoutRequest);
-            QCoreApplication::sendEvent(m_host, &relayout);
-        }
+    if (wasHidden != m_list->isHidden() || rows > 0)
+        relayoutHost();
+}
+
+void MenuSearchBox::relayoutHost()
+{
+    // The new height, now: the layout's cached size would only follow with a later event.
+    layout()->invalidate();
+    layout()->activate();
+    updateGeometry();
+    // A QMenu keeps the rectangles of its entries until an action changes: a size request from
+    // a widget inside it is ignored, and the list was drawn under the entries below. The action
+    // change event makes it measure and place every entry again (issue #77).
+    if (m_host && m_action) {
+        QActionEvent changed(QEvent::ActionChanged, m_action);
+        QCoreApplication::sendEvent(m_host, &changed);
     }
 }
 
@@ -314,6 +324,7 @@ QAction* MenuSearchBox::install(QMenu* help, QMenuBar* bar)
         return nullptr;
     auto* box = new MenuSearchBox(bar, help);
     auto* action = new QWidgetAction(help);
+    box->m_action = action;
     action->setDefaultWidget(box);
     action->setObjectName(QStringLiteral("action:menu_search"));
     action->setProperty("kkMenuSearch", true);

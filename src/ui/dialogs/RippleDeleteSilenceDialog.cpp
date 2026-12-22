@@ -253,11 +253,52 @@ bool RippleDeleteSilenceDialog::analysedRangeCovers() const
     return now.size() == m_ranges.size();
 }
 
+std::optional<std::vector<silencecut::Levels>> RippleDeleteSilenceDialog::knownLevels() const
+{
+    const TimelineData& d = m_project->timeline()->data();
+    std::shared_ptr<const TimelineData> snapshot;
+    std::shared_ptr<const MediaPathMap> media;
+    std::vector<silencecut::Levels> out;
+    for (const quint64 id : std::as_const(m_clips)) {
+        const ClipData* c = ops::clipById(d, id);
+        std::optional<silencecut::Levels> levels;
+        if (c && c->kind == ClipKind::Media) {
+            const MediaItem* item = m_project->mediaPool()->item(c->mediaId);
+            levels = silencecut::cachedLevels(
+                silencecut::sourceOf(d, item ? item->path : QString(), *c));
+        } else if (c && c->kind == ClipKind::Nested) {
+            if (!snapshot) {
+                snapshot = m_project->timeline()->snapshot();
+                media = makeMediaPathMap(m_project->mediaPool()->state());
+            }
+            if (silencecut::mixIsCached(*snapshot, id, media))
+                levels = silencecut::analyseMix(*snapshot, id, media);
+        } else {
+            levels = silencecut::Levels(); // the clip is gone: nothing to measure
+        }
+        if (!levels)
+            return std::nullopt;
+        out.push_back(std::move(*levels));
+    }
+    return out;
+}
+
 void RippleDeleteSilenceDialog::startAnalysis()
 {
     // The sources are copied now: the worker never touches the project. A compound or nested
     // clip is analysed through the mixer on a snapshot (its mixed-down audio).
     const TimelineData& d = m_project->timeline()->data();
+    m_ranges = shownRanges();
+    for (const TrackData& track : d.audioTracks) {
+        for (const ClipData& c : track.clips)
+            m_seen.insert(c.id);
+    }
+    if (auto known = knownLevels()) {
+        m_levels = std::move(*known);
+        m_progress->setVisible(false);
+        refresh();
+        return;
+    }
     std::vector<audionorm::Source> sources;
     std::vector<bool> nested;
     bool anyNested = false;
@@ -279,7 +320,6 @@ void RippleDeleteSilenceDialog::startAnalysis()
         media = makeMediaPathMap(m_project->mediaPool()->state());
     }
     m_signatures = signatures();
-    m_ranges = shownRanges();
     ++m_runs;
     const QVector<quint64> clips = m_clips;
     m_plans.clear();
@@ -306,23 +346,65 @@ void RippleDeleteSilenceDialog::startAnalysis()
     m_poll->start();
 }
 
+void RippleDeleteSilenceDialog::adoptSplitPieces()
+{
+    const TimelineData& d = m_project->timeline()->data();
+    const int64_t frameUs = int64_t(1e6 / d.fps.toDouble()) + 1;
+    QSet<quint64> groups;
+    for (const quint64 id : std::as_const(m_clips)) {
+        if (const ClipData* c = ops::clipById(d, id); c && c->linkGroup)
+            groups.insert(c->linkGroup);
+    }
+    const qsizetype count = std::min<qsizetype>(m_clips.size(), qsizetype(m_ranges.size()));
+    for (const TrackData& track : d.audioTracks) {
+        for (const ClipData& piece : track.clips) {
+            if (m_seen.contains(piece.id)
+                || (piece.kind != ClipKind::Media && piece.kind != ClipKind::Nested))
+                continue;
+            m_seen.insert(piece.id);
+            if (piece.linkGroup && groups.contains(piece.linkGroup))
+                continue; // the other half of a stereo pair already counts
+            const audionorm::Source mine = silencecut::sourceOf(d, QString(), piece);
+            // A split piece shows source audio an analysed clip showed and no longer does; a
+            // pasted or duplicated copy shows the same audio as the clip still there.
+            const int64_t slack = int64_t(2.0 * double(frameUs) * std::max(1.0, piece.speed));
+            for (qsizetype i = 0; i < count; ++i) {
+                const ClipData* origin = ops::clipById(d, m_clips[i]);
+                const auto [lo, hi] = m_ranges[size_t(i)];
+                const bool sameMedia = origin
+                    ? origin->mediaId == piece.mediaId && origin->nestedUid == piece.nestedUid
+                        && origin->audioStream == piece.audioStream
+                    : false;
+                if (!sameMedia || mine.startUs < lo - slack || mine.endUs > hi + slack)
+                    continue;
+                const audionorm::Source left = silencecut::sourceOf(d, QString(), *origin);
+                if (std::min(mine.endUs, left.endUs) - std::max(mine.startUs, left.startUs)
+                    > slack)
+                    continue;
+                m_clips.append(piece.id);
+                if (piece.linkGroup)
+                    groups.insert(piece.linkGroup);
+                break;
+            }
+        }
+    }
+}
+
 void RippleDeleteSilenceDialog::timelineChanged()
 {
     if (m_applied)
         return;
-    if (signatures() == m_signatures && analysedRangeCovers()) {
-        if (!m_future.isValid())
-            refresh(); // only positions changed: plan again, the levels still hold
-        return;
-    }
-    // Something the levels came from changed: stop the old analysis and start over.
+    adoptSplitPieces();
     if (m_future.isValid()) {
+        if (signatures() == m_signatures && analysedRangeCovers())
+            return; // only positions changed: the running analysis still fits
+        // Something the levels come from changed: stop the old analysis and start over.
         m_shared->cancel = true;
         m_poll->stop();
         m_future.waitForFinished();
         m_future = {};
     }
-    startAnalysis();
+    startAnalysis(); // instant when everything was measured before
 }
 
 RippleDeleteSilenceDialog::~RippleDeleteSilenceDialog()
@@ -405,6 +487,8 @@ void RippleDeleteSilenceDialog::refresh()
     m_plans.clear();
     int skipped = 0;
     for (size_t i = 0; i < size_t(m_clips.size()); ++i) {
+        if (!ops::clipById(d, m_clips[qsizetype(i)]))
+            continue; // deleted while the dialog is open
         silencecut::Levels none;
         silencecut::Plan plan = silencecut::planClip(
             d, m_clips[qsizetype(i)], i < m_levels.size() ? m_levels[i] : none, p);

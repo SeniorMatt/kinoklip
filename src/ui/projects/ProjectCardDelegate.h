@@ -2,7 +2,7 @@
 // ProjectCardDelegate — paints a project (or folder) of the Project Manager as a card.
 #pragma once
 
-#include <QStyledItemDelegate>
+#include "ui/common/ItemEditing.h"
 
 namespace kk {
 
@@ -12,7 +12,7 @@ namespace kk {
 /// files are missing; an unreadable project shows a warning and its error instead of a poster.
 /// Colours from kk::schemeColors(); the card width is set by the window's size slider.
 /// Inline rename (F2) puts the line edit over the name.
-class ProjectCardDelegate : public QStyledItemDelegate
+class ProjectCardDelegate : public RenameDelegate
 {
     Q_OBJECT
 public:

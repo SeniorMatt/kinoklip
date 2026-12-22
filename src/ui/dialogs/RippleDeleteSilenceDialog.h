@@ -10,11 +10,13 @@
 #include <QDialog>
 #include <QFuture>
 #include <QList>
+#include <QSet>
 #include <QByteArray>
 #include <QVector>
 
 #include <atomic>
 #include <memory>
+#include <optional>
 #include <utility>
 #include <vector>
 
@@ -65,8 +67,8 @@ public:
     void waitForAnalysis();
     /// The cuts the current settings make (empty before the analysis finished).
     [[nodiscard]] const std::vector<silencecut::Plan>& plans() const { return m_plans; }
-    /// How many times the audio was analysed (the dialog analyses again after an edit that
-    /// changes what the levels come from).
+    /// How many times audio had to be decoded or mixed: levels already measured (the clip was
+    /// moved, split, trimmed, retimed, or the dialog opened again) do not count.
     [[nodiscard]] int analysisRuns() const { return m_runs; }
     /// The count line ("12 silent parts, 34.2 s").
     [[nodiscard]] QString previewText() const;
@@ -82,6 +84,10 @@ public slots:
 private:
     void startAnalysis();
     void timelineChanged();
+    /// Adds the pieces a split made of the analysed clips, so they keep their silent parts.
+    void adoptSplitPieces();
+    /// Levels of every clip from what was measured before; empty when something is missing.
+    [[nodiscard]] std::optional<std::vector<silencecut::Levels>> knownLevels() const;
     /// What the analysis of every clip depends on (see silencecut::mixSignature()).
     [[nodiscard]] QList<QByteArray> signatures() const;
     /// The source range every clip shows now (microseconds; 0, 0 for a compound clip).
@@ -106,7 +112,8 @@ private:
     QCheckBox* m_sourceSpeed = nullptr; ///< Use normal clip speed as basis
     QTimer* m_changeTimer = nullptr; ///< debounces timeline changes
     QList<QByteArray> m_signatures; ///< signatures() of the running / finished analysis
-    std::vector<std::pair<int64_t, int64_t>> m_ranges; ///< shownRanges() when it started
+    std::vector<std::pair<int64_t, int64_t>> m_ranges; ///< shownRanges() at the last look
+    QSet<quint64> m_seen; ///< every audio clip id seen, so only new ones count as split pieces
     bool m_applied = false;
     int m_runs = 0;
     silencecut::Highlight m_highlight;

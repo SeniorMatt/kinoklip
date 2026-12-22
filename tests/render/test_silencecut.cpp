@@ -597,7 +597,7 @@ private slots:
         // The compound analysis mixes pieces of 30 s in parallel; the cuts, across the piece
         // borders at 30 s and 60 s too, are the ones a single sequential mix gives.
         QVERIFY(writeGappy(path("long70.wav"), 70.0, {{10.0, 11.5}, {29.5, 30.9}, {59.2, 61.0}}));
-        silencecut::clearMixCache();
+        silencecut::clearLevelCache();
         Compound c;
         makeCompound(c, path("long70.wav"), 70.0);
         const auto snapshot = c.f.project.timeline()->snapshot();
@@ -623,7 +623,7 @@ private slots:
     void aSecondAnalysisOfACompoundClipComesFromTheCache()
     {
         QVERIFY(writeGappy(path("long70.wav"), 70.0, {{10.0, 11.5}, {29.5, 30.9}, {59.2, 61.0}}));
-        silencecut::clearMixCache();
+        silencecut::clearLevelCache();
         Compound c;
         makeCompound(c, path("long70.wav"), 70.0);
         const auto snapshot = c.f.project.timeline()->snapshot();
@@ -648,9 +648,14 @@ private slots:
         dialog.waitForAnalysis();
         QVERIFY2(clock.elapsed() < 500, qPrintable(QString::number(clock.elapsed())));
         QVERIFY(!dialog.previewText().isEmpty() && !dialog.isAnalysing());
-        // Editing what the clip plays makes a new analysis necessary.
-        c.f.project.beginEdit(QStringLiteral("edit"));
+        // Another speed needs no new mix (#50); changing what is heard does.
+        c.f.project.beginEdit(QStringLiteral("speed"));
         c.f.data().audioTracks[0].clips[0].speed = 2.0;
+        c.f.data().audioTracks[0].clips[0].duration = c.f.view().audioTracks[0].clips[0].duration / 2 - 2;
+        c.f.project.endEdit();
+        QVERIFY(silencecut::mixIsCached(*c.f.project.timeline()->snapshot(), c.clip, paths));
+        c.f.project.beginEdit(QStringLiteral("edit"));
+        c.f.data().audioTracks[0].clips[0].fadeInFrames = 10;
         c.f.project.endEdit();
         const auto after = c.f.project.timeline()->snapshot();
         QVERIFY(!silencecut::mixIsCached(*after, c.clip, paths));
@@ -784,6 +789,59 @@ private slots:
         r.f.project.endEdit();
         QCOMPARE(dialog.applyCuts(), 1);
         QCOMPARE(r.f.view().audioTracks[0].end(), 10 + 28);
+    }
+
+    // Issue 50: levels are remembered in source time, so a clip that was split, trimmed,
+    // retimed or analysed before is not decoded again, split pieces included.
+    void splitPiecesKeepTheirSilencesWithoutAnalysis()
+    {
+        silencecut::clearLevelCache();
+        Rig r;
+        silencecut::Params p;
+        p.minSilenceSec = 0.4;
+        {
+            RippleDeleteSilenceDialog dialog(&r.f.project, {r.audioA});
+            dialog.show();
+            dialog.waitForAnalysis();
+            dialog.setParams(p);
+            QCOMPARE(dialog.analysisRuns(), 1);
+            r.f.project.beginEdit(QStringLiteral("split"));
+            ops::splitClips(r.f.data(), {r.audioA, r.videoA}, 75);
+            r.f.project.endEdit();
+            QTRY_COMPARE(int(dialog.plans().size()), 2);
+            QCOMPARE(dialog.plans()[0].cuts, (Cuts {{28, 60}}));
+            QCOMPARE(dialog.plans()[1].cuts, (Cuts {{90, 97}}));
+            r.f.project.beginEdit(QStringLiteral("speed"));
+            r.f.data().audioTracks[0].clips[1].speed = 2.0;
+            r.f.data().audioTracks[0].clips[1].duration = 25;
+            r.f.project.endEdit();
+            QTest::qWait(400);
+            QCOMPARE(dialog.analysisRuns(), 1);
+            QVERIFY(!dialog.isAnalysing());
+        }
+        // Opened again on a piece: ready at once, nothing decoded.
+        RippleDeleteSilenceDialog again(&r.f.project, {r.f.view().audioTracks[0].clips[1].id});
+        QCOMPARE(again.analysisRuns(), 0);
+        QVERIFY(!again.isAnalysing());
+    }
+
+    // Issue 50: the red marks move with the clip as soon as it moves, not after the dialog has
+    // planned again.
+    void redMarksFollowADraggedClip()
+    {
+        Rig r;
+        TimelineController controller(r.f.ctx);
+        TimelineWidget view(r.f.ctx, &controller);
+        view.setThumbnailProvider({});
+        view.setWaveformProvider({});
+        view.setSilenceHighlight({{r.audioA, {{28, 60}}}});
+        r.f.project.beginEdit(QStringLiteral("drag"));
+        r.f.data().audioTracks[0].clips[0].start = 10;
+        QCOMPARE(view.shownSilence(r.audioA), (Cuts {{38, 70}}));
+        // A trimmed head leaves the marks on their sound.
+        r.f.data().audioTracks[0].clips[0].sourceInUs += 400'000;
+        QCOMPARE(view.shownSilence(r.audioA), (Cuts {{28, 60}}));
+        r.f.project.endEdit();
     }
 
     void cancelLeavesTheTimeline()

@@ -3,7 +3,7 @@
 // duration badge, offline marker and the name, at the grid's thumbnail size.
 #pragma once
 
-#include <QStyledItemDelegate>
+#include "ui/common/ItemEditing.h"
 
 namespace kk {
 
@@ -11,7 +11,7 @@ namespace kk {
 /// only on the poster size) so the view can use uniform item sizes; painting only blits the
 /// cached, pre-scaled poster and draws a few rectangles and two text runs. At small poster
 /// sizes the badges that no longer fit (duration, "Linked") are left out; the name stays.
-class MediaPoolDelegate : public QStyledItemDelegate
+class MediaPoolDelegate : public RenameDelegate
 {
     Q_OBJECT
 public:
