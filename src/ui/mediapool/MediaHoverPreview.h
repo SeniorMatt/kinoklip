@@ -26,6 +26,7 @@ class ViewerPanel;
 ///   shown at once.
 /// - The picture is drawn with ViewerPanel::showTemporaryFrame(); the viewer's clip, position
 ///   and marks are never touched, so stop() restores exactly what it showed before.
+/// - A still image that the viewer has loaded is not previewed: it is on show already.
 /// - A playing viewer is left alone: hover() does nothing, and a preview shown when playback
 ///   starts ends. So does loading another clip into the viewer.
 ///

@@ -57,6 +57,8 @@
 #include <QToolButton>
 #include <QVBoxLayout>
 
+#include <cmath>
+
 namespace kk {
 
 namespace {
@@ -847,6 +849,12 @@ void ViewerPanel::fitMarksLabel()
 
 // ---- Public API ----
 
+QString ViewerPanel::sourcePath() const
+{
+    const MediaItem* item = m_ctx.project ? m_ctx.project->mediaPool()->item(m_sourceMediaId) : nullptr;
+    return item ? item->path : QString();
+}
+
 void ViewerPanel::showTemporaryFrame(const RenderedFramePtr& frame)
 {
     if (!frame || !frame->ok) {
@@ -856,7 +864,12 @@ void ViewerPanel::showTemporaryFrame(const RenderedFramePtr& frame)
     // A picture of another shape than the loaded clip (a logo hovered in the Media Pool while a
     // 16:9 clip is loaded) keeps its own aspect, fitted and letterboxed (issue 66), instead of
     // being stretched to the clip's frame.
-    if (!frame->size.isEmpty())
+    // A smaller copy of the loaded clip has the same shape but for its rounded width: taking that
+    // one would move the picture by a pixel.
+    const QSizeF shown = m_surface->pictureRect().size();
+    const bool sameShape = !shown.isEmpty()
+        && std::abs(frame->size.width() - frame->size.height() * shown.width() / shown.height()) <= 2.0;
+    if (!frame->size.isEmpty() && !sameShape)
         m_surface->setAspect(frame->size);
     m_surface->setRenderedFrame(frame);
 }

@@ -110,6 +110,8 @@ public:
     void setMulticamAllowed(bool allowed);
     /// Source mode: current MediaItem id.
     [[nodiscard]] QString sourceMedia() const { return m_sourceMediaId; }
+    /// File of sourceMedia(), empty without one.
+    [[nodiscard]] QString sourcePath() const;
     /// Size in device-independent pixels available for the picture (to choose decode size).
     [[nodiscard]] QSize pictureSize() const;
     /// The picture surface (GlViewerSurface when OpenGL is available, for GPU playback).

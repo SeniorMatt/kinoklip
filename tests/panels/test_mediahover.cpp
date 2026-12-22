@@ -201,6 +201,27 @@ private slots:
         QCOMPARE(f.viewer->surface()->pictureRect(), clipRect);
     }
 
+    /// Issue 101: the pointer over the still that is loaded changed nothing but the sharpness.
+    void theLoadedStillStaysAsItIs()
+    {
+        QString why;
+        if (!kk::test::ensureFixtures(&why))
+            QSKIP(qPrintable(why));
+        Hover f;
+        f.viewer->setSourceMedia(f.still);
+        QVERIFY(!f.viewer->sourcePath().isEmpty());
+        QTest::qWait(300);
+        const QImage before = f.picture();
+        for (const double x : {0.1, 0.5, 0.9})
+            f.pool->hoverAt(f.grid(), f.posterPoint(f.still, x));
+        QTest::qWait(300);
+        QVERIFY(!f.viewer->showsTemporaryFrame());
+        QCOMPARE(f.picture(), before);
+        // Another clip is still previewed.
+        f.pool->hoverAt(f.grid(), f.posterPoint(f.video, 0.5));
+        QTRY_VERIFY(f.viewer->showsTemporaryFrame());
+    }
+
     void positionMapsToTheClipTime()
     {
         QString why;

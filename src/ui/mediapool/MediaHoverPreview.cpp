@@ -61,6 +61,11 @@ void MediaHoverPreview::hover(const QString& path, int64_t durationUs, double po
         stop();
         return;
     }
+    // A still that is loaded already: the viewer shows it, sharper than the preview's copy (#101).
+    if (durationUs <= 0 && m_viewer->sourcePath() == path) {
+        stop();
+        return;
+    }
     position = std::clamp(position, 0.0, 1.0);
     // The last frame sits one frame before the end; 40 ms (25 fps) is close enough.
     const int64_t last = std::max<int64_t>(durationUs - 40000, 0);
