@@ -292,11 +292,15 @@ Q_SIGNALS:
     /// dropped ranges in order (media pool items: the whole clip).
     void sourceEditDropped(const QString& actionId, const QList<kk::SourceRange>& sources);
 
+private:
+    void fitTitleBar();
+
 protected:
     bool event(QEvent* event) override;
     bool eventFilter(QObject* watched, QEvent* event) override;
     void showEvent(QShowEvent* event) override;
     void hideEvent(QHideEvent* event) override;
+    void resizeEvent(QResizeEvent* event) override;
     void dragEnterEvent(QDragEnterEvent* event) override;
     void dragMoveEvent(QDragMoveEvent* event) override;
     void dragLeaveEvent(QDragLeaveEvent* event) override;

@@ -167,6 +167,30 @@ private Q_SLOTS:
 
     // 41.22: zoomed and panned, the raster surface draws only the visible part of the frame,
     // pixel for pixel where the picture mapping says.
+    // Breeze looks: the header of a narrow viewer drops parts instead of drawing them on each other.
+    void narrowHeaderDoesNotOverlap()
+    {
+        Fixture f(false);
+        f.solidTimeline();
+        ViewerPanel viewer(ViewerPanel::Mode::Source, f.ctx);
+        viewer.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&viewer));
+        for (const int width : {900, 460, 388, 340, 900}) {
+            viewer.resize(width, 400);
+            QCoreApplication::processEvents();
+            auto* timecode = viewer.findChild<QLabel*>(QStringLiteral("TimecodeLabel"));
+            auto* quality = viewer.findChild<QComboBox*>(QStringLiteral("ViewerQuality"));
+            auto* zoom = viewer.findChild<QComboBox*>(QStringLiteral("ViewerZoom"));
+            QVERIFY(timecode && quality && zoom);
+            if (quality->parentWidget() != timecode->parentWidget())
+                QSKIP("the Resolve look has a row of its own for them");
+            QVERIFY2(!quality->geometry().intersects(timecode->geometry()),
+                qPrintable(QString::number(width)));
+            QVERIFY(timecode->width() >= timecode->minimumSizeHint().width());
+            QVERIFY(width < 900 || !zoom->isHidden());
+        }
+    }
+
     void zoomedRasterDrawsVisiblePart()
     {
         Fixture f(false);

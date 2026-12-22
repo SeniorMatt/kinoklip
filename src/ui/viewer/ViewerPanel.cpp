@@ -71,6 +71,7 @@ constexpr int kDragPixmapWidth = 160; ///< width of the picture shown while drag
 /// frame scaled into the new picture rect. Re-rendering at every intermediate size (one
 /// composite + new output textures per resize step) was what made live resizing stutter.
 constexpr int kResizeSettleMs = 120;
+constexpr int kNarrowTitleCombo = 60; ///< zoom and quality boxes in a narrow header (Breeze looks)
 
 QList<ViewerPanel*>& registry()
 {
@@ -1001,6 +1002,32 @@ void ViewerPanel::setCutPageLook(bool on)
         setToolRowVisible(true);
         setTitleHeightOverride(m_toolRowMerged ? m_toolRowTitleHeight : 0);
     }
+}
+
+void ViewerPanel::resizeEvent(QResizeEvent* event)
+{
+    PanelFrame::resizeEvent(event);
+    fitTitleBar();
+}
+
+/// Without the Resolve look everything sits in one header row. In a narrow viewer the parts give
+/// way one by one instead of covering each other; the menus keep every command.
+void ViewerPanel::fitTitleBar()
+{
+    if (style::resolveLook() || m_toolRowMerged)
+        return;
+    auto* popOut = titleBar()->findChild<QToolButton*>(
+        QStringLiteral("PanelPopOutButton"), Qt::FindDirectChildrenOnly);
+    const auto set = [&](int level) {
+        for (QComboBox* box : {m_zoomBox, m_qualityBox})
+            box->setMinimumWidth(level > 0 ? kNarrowTitleCombo : metrics::kTitleComboMinWidth);
+        if (popOut)
+            popOut->setVisible(level < 2);
+        m_zoomBox->setVisible(level < 3);
+        titleBar()->layout()->invalidate();
+        return titleBar()->layout()->minimumSize().width() <= width();
+    };
+    for (int level = 0; level <= 3 && !set(level); ++level) { }
 }
 
 void ViewerPanel::mergeToolRowIntoTitle(int titleHeight)
