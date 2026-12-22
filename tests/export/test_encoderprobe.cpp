@@ -145,7 +145,9 @@ private Q_SLOTS:
                 QCOMPARE(status.error, QStringLiteral("no NVIDIA driver"));
             }
             if (status.backend == EncoderBackend::Qsv && !media::qsvRuntimePresent()) {
-                QVERIFY(status.error.startsWith(QLatin1String("no Intel GPU")));
+                // FFmpeg for ARM has no Quick Sync at all.
+                QVERIFY2(status.error.startsWith(QLatin1String("no Intel GPU"))
+                        || status.error == QLatin1String("not in this FFmpeg build"), qPrintable(status.error));
             }
         }
         const std::lock_guard lock(g_mutex);

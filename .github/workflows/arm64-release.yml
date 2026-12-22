@@ -85,7 +85,8 @@ jobs:
             libgl-dev libegl-dev libxkbcommon-dev libwayland-dev libva-dev \
             libkf6colorscheme-dev libkf6iconthemes-dev breeze breeze-icon-theme \
             libavformat-dev libavcodec-dev libavutil-dev libswscale-dev libswresample-dev \
-            libavfilter-dev libheif-dev libraw-dev liblilv-dev lv2-dev
+            libavfilter-dev libheif-dev libraw-dev liblilv-dev lv2-dev \
+            ffmpeg kde-style-breeze-data
           # ONNX Runtime (Background Removal): Microsoft's release (MIT, CPU), pinned and checked.
           # Debian's libonnxruntime-dev loads onnx twice (libonnx.so + its own copy) and aborts at
           # start with a protobuf descriptor error, so it is not used.
@@ -165,7 +166,11 @@ jobs:
         if: ${{ inputs.run_tests }}
         run: |
           cmake --build "$KK_BUILD_DIR" -j"$KK_JOBS"
-          QT_QPA_PLATFORM=offscreen ctest --test-dir "$KK_BUILD_DIR" -L quick -j2 --output-on-failure
+          # as in linux-build.yml: the test media, and the tests that expect the Arch build's KDE and FreeType
+          mkdir -p tests/data/generated
+          scripts/make_test_media.sh
+          SKIP='^(test_theme|test_translations|test_formats|test_titlelayers|test_textfit)$'
+          QT_QPA_PLATFORM=offscreen ctest --test-dir "$KK_BUILD_DIR" -L quick -E "$SKIP" -j2 --output-on-failure
 
       - name: Checksum
         run: |
