@@ -22,6 +22,7 @@ class InspectorPanel;
 class KeyframesPanel;
 class MediaPoolPanel;
 class MetadataPanel;
+class OnlineResourcesPanel;
 class PanelFrame;
 class TimecodeEntry;
 class TimelinePanel;
@@ -186,6 +187,7 @@ private:
     TimelinePanel* m_timeline = nullptr;
     PanelFrame* m_mixer = nullptr;
     KeyframesPanel* m_keyframes = nullptr;
+    OnlineResourcesPanel* m_online = nullptr;
     bool m_keyframesShown = false;
     QList<QToolButton*> m_viewerModeButtons;
     bool m_singleViewer = false;

@@ -28,6 +28,7 @@ set(KK_TESTS_FULL
 
 # Fast pure-logic and UI tests.
 set(KK_TESTS_QUICK
+  test_online
   test_trackerpreprocess test_gpucrashguard test_updatecheck
   test_scrollcopyguard test_fontpicker test_layoutpresetfile test_svgimport test_assistantapi test_cubelut test_lumawipe test_shadertoy test_shaderfx
   test_colorspaces test_plugins test_plugincommands test_ofx test_audioplug test_registrythread test_mediametadatacsv test_lutpaths test_firstpaint test_lutpacking test_projectarchive test_audiobounce test_graphicscheck

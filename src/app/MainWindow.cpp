@@ -18,6 +18,7 @@
 #include "app/ProjectController.h"
 #include "app/SettingsTransfer.h"
 #include "app/MediaMetadataFiles.h"
+#include "ui/online/OnlineImport.h"
 #include "app/TimelineExport.h"
 #include "app/TimelineImport.h"
 #include "app/VimController.h"
@@ -130,6 +131,7 @@ constexpr PanelToggle kPanelToggles[] = {
     {"view.toggle_edit_index", PanelId::EditIndex, true, false},
     {"view.toggle_transcript", PanelId::Transcript, true, false},
     {"view.toggle_keyframes", PanelId::Keyframes, true, false}, // Resolve 20: top left
+    {"view.toggle_online_resources", PanelId::OnlineResources, true, false}, // Edit and Media page
     {"view.toggle_gallery", PanelId::Gallery, true, false}, // Color page; first with the Resolve look
     {"view.toggle_clips", PanelId::Clips, true, false}, // Color page
     {"view.toggle_color_timeline", PanelId::ColorTimeline, false, false}, // Color page: right group, before Nodes
@@ -258,6 +260,10 @@ MainWindow::MainWindow(AppContext& ctx, const MainWindowOptions& options, QWidge
     connectQuickExport(ctx, this, [this] { return deliverPage()->renderQueue(); }); // File > Export > Quick Export
     connectMediaMetadataActions(ctx, this); // File > Import / Export > Metadata (CSV)
     connectTimelineImportActions(ctx, this); // File > Import > Timeline (OTIO)
+    connect(ctx.actions->action(QStringLiteral("file.copy_credits")), &QAction::triggered, this,
+        [this, &ctx] { online::copyCredits(ctx, this); });
+    // The interface bar button is short; the menu says "Online Resources".
+    ctx.actions->action(QStringLiteral("view.toggle_online_resources"))->setIconText(tr("Online"));
     // Panel sizes are stored shortly after a splitter drag, so a crash does not lose them.
     m_layoutSaveTimer = new QTimer(this);
     m_layoutSaveTimer->setSingleShot(true);

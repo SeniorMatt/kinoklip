@@ -6,7 +6,7 @@ It is not affiliated with Blackmagic Design and contains none of its code or art
 
 ## Privacy
 
-Kinoklip has no telemetry, no automatic crash reports and no update checks. A bug report contains system information only if you choose to send it. This site has no analytics and loads nothing from other servers. Read the [privacy page](https://github.com/SeniorMatt/kinoklip/blob/main/docs/privacy.md) for details.
+Kinoklip has no telemetry, no automatic crash reports and no automatic update checks. It goes online only when you ask it to: searching free stock media sends your search words to the service you pick, and nothing is fetched before that. A bug report contains system information only if you choose to send it. This site has no analytics and loads nothing from other servers. Read the [privacy page](https://github.com/SeniorMatt/kinoklip/blob/main/docs/privacy.md) for details.
 
 ## Support the project
 

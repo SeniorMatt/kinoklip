@@ -2229,6 +2229,10 @@ Das Programm wurde wahrscheinlich vom System beendet, weil der Arbeitsspeicher d
         <source>Von Kries</source>
         <translation>Von Kries</translation>
     </message>
+    <message>
+        <source>Online Resources</source>
+        <translation>Online-Medien</translation>
+    </message>
 </context>
 <context>
     <name>kk::ActionDescriptions</name>
@@ -3859,6 +3863,14 @@ Das Programm wurde wahrscheinlich vom System beendet, weil der Arbeitsspeicher d
     <message>
         <source>Exchanges what is on the first and the second screen.</source>
         <translation>Tauscht den Inhalt des ersten und zweiten Bildschirms.</translation>
+    </message>
+    <message>
+        <source>Copies the author and licence of everything from online used in the current timeline, ready to paste into a description.</source>
+        <translation>Kopiert Urheber und Lizenz aller in der aktuellen Timeline verwendeten Online-Medien, fertig zum Einfügen in eine Beschreibung.</translation>
+    </message>
+    <message>
+        <source>Shows or hides the Online Resources panel, which searches free stock video, photos and audio.</source>
+        <translation>Blendet das Fenster „Online-Medien“ ein oder aus, das freie Videos, Fotos und Audiodateien sucht.</translation>
     </message>
 </context>
 <context>
@@ -24135,6 +24147,10 @@ Auch ein Doppelklick auf die Kopfzeile oder Herausziehen der Kopfzeile aus dem P
         <source>Lists the panels of this page; choosing one opens it in its own window or docks it again.</source>
         <translation>Listet die Bereiche dieser Seite; die Auswahl öffnet einen in eigenem Fenster oder dockt ihn wieder an.</translation>
     </message>
+    <message>
+        <source>Online</source>
+        <translation>Online</translation>
+    </message>
 </context>
 <context>
     <name>kk::MakeMacroDialog</name>
@@ -27116,6 +27132,14 @@ Dateien mit %1 importieren oder hier ablegen.</translation>
     <message>
         <source>Swap Screens</source>
         <translation>Bildschirme tauschen</translation>
+    </message>
+    <message>
+        <source>Copy Credits</source>
+        <translation>Quellenangaben kopieren</translation>
+    </message>
+    <message>
+        <source>Online Resources</source>
+        <translation>Online-Medien</translation>
     </message>
 </context>
 <context>
@@ -37929,6 +37953,14 @@ Kinoklip neu starten, um sie anzuwenden.</translation>
         <source>&amp;Swap Screens</source>
         <translation>Bildschirme &amp;tauschen</translation>
     </message>
+    <message>
+        <source>&amp;Copy Credits</source>
+        <translation>&amp;Quellenangaben kopieren</translation>
+    </message>
+    <message>
+        <source>Online Resources</source>
+        <translation>Online-Medien</translation>
+    </message>
 </context>
 <context>
     <name>kk::StoragePage</name>
@@ -44356,6 +44388,558 @@ Clips, Marker und Effekte bleiben zeitgleich und die Keyframes werden neu getakt
     <message>
         <source>%1 — %2</source>
         <translation>%1 — %2</translation>
+    </message>
+</context>
+<context>
+    <name>kk::OnlinePage</name>
+    <message>
+        <source>&quot;Online Media&quot; next to the project file</source>
+        <translation>„Online Media“ neben der Projektdatei</translation>
+    </message>
+    <message>
+        <source>Download folder</source>
+        <translation>Download-Ordner</translation>
+    </message>
+    <message>
+        <source>Get a free key at pexels.com</source>
+        <translation>Kostenlosen Schlüssel auf pexels.com holen</translation>
+    </message>
+    <message>
+        <source>Pexels API key</source>
+        <translation>Pexels-API-Schlüssel</translation>
+    </message>
+    <message>
+        <source>Where downloaded stock media are saved (a full path). A single-file project stores them in the project file instead.</source>
+        <translation>Wo heruntergeladene Medien gespeichert werden (vollständiger Pfad). Ein Ein-Datei-Projekt speichert sie stattdessen in der Projektdatei.</translation>
+    </message>
+    <message>
+        <source>Your own key, needed to search Pexels. It is kept in this computer&apos;s settings and left out of settings export.</source>
+        <translation>Ihr eigener Schlüssel, für die Suche bei Pexels nötig. Er bleibt in den Einstellungen dieses Computers und wird nicht mit exportiert.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::OnlineResourcesPanel</name>
+    <message>
+        <source>%1 needs your own free key. Add it in Preferences.</source>
+        <translation>%1 benötigt Ihren eigenen kostenlosen Schlüssel. Tragen Sie ihn in den Einstellungen ein.</translation>
+    </message>
+    <message>
+        <source>%1: Any</source>
+        <translation>%1: Beliebig</translation>
+    </message>
+    <message>
+        <source>Audio</source>
+        <translation>Audio</translation>
+    </message>
+    <message>
+        <source>Author: %1</source>
+        <translation>Urheber: %1</translation>
+    </message>
+    <message>
+        <source>Copy Credits</source>
+        <translation>Quellenangaben kopieren</translation>
+    </message>
+    <message>
+        <source>Import</source>
+        <translation>Importieren</translation>
+    </message>
+    <message>
+        <source>Licence: %1</source>
+        <translation>Lizenz: %1</translation>
+    </message>
+    <message>
+        <source>Load More</source>
+        <translation>Mehr laden</translation>
+    </message>
+    <message>
+        <source>Loading…</source>
+        <translation>Wird geladen …</translation>
+    </message>
+    <message>
+        <source>Nothing found.</source>
+        <translation>Nichts gefunden.</translation>
+    </message>
+    <message>
+        <source>Online Resources</source>
+        <translation>Online-Medien</translation>
+    </message>
+    <message>
+        <source>Open Preferences</source>
+        <translation>Einstellungen öffnen</translation>
+    </message>
+    <message>
+        <source>Photos</source>
+        <translation>Fotos</translation>
+    </message>
+    <message>
+        <source>Photos and videos provided by Pexels: %1</source>
+        <translation>Fotos und Videos bereitgestellt von Pexels: %1</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>Abspielen</translation>
+    </message>
+    <message>
+        <source>Results from %1</source>
+        <translation>Ergebnisse von %1</translation>
+    </message>
+    <message>
+        <source>Search</source>
+        <translation>Suchen</translation>
+    </message>
+    <message>
+        <source>Search free media</source>
+        <translation>Freie Medien suchen</translation>
+    </message>
+    <message>
+        <source>Searches free stock video, photos and audio and shows each result&apos;s author and licence; import a result or drag it onto the media pool or the timeline.</source>
+        <translation>Sucht freie Videos, Fotos und Audiodateien und zeigt zu jedem Treffer Urheber und Lizenz; Treffer importieren oder auf den Medienpool oder die Timeline ziehen.</translation>
+    </message>
+    <message>
+        <source>Searching %1…</source>
+        <translation>%1 wird durchsucht …</translation>
+    </message>
+    <message>
+        <source>Source page on %1</source>
+        <translation>Quellseite auf %1</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Stopp</translation>
+    </message>
+    <message>
+        <source>The service that is searched.</source>
+        <translation>Der Dienst, der durchsucht wird.</translation>
+    </message>
+    <message>
+        <source>Untitled</source>
+        <translation>Ohne Titel</translation>
+    </message>
+    <message>
+        <source>Video</source>
+        <translation>Video</translation>
+    </message>
+    <message>
+        <source>Your search words are sent to %1.</source>
+        <translation>Ihre Suchbegriffe werden an %1 gesendet.</translation>
+    </message>
+    <message>
+        <source>not stated</source>
+        <translation>nicht angegeben</translation>
+    </message>
+    <message>
+        <source>unknown</source>
+        <translation>unbekannt</translation>
+    </message>
+</context>
+<context>
+    <name>kk::online</name>
+    <message>
+        <source>&quot;%1&quot; by %2 (%3)</source>
+        <translation>„%1“ von %2 (%3)</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; by %2 on Pexels: %3</source>
+        <translation>„%1“ von %2 auf Pexels: %3</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; could not be downloaded.</source>
+        <translation>„%1“ konnte nicht heruntergeladen werden.</translation>
+    </message>
+    <message>
+        <source>2 to 10 minutes</source>
+        <translation>2 bis 10 Minuten</translation>
+    </message>
+    <message>
+        <source>30 seconds to 2 minutes</source>
+        <translation>30 Sekunden bis 2 Minuten</translation>
+    </message>
+    <message>
+        <source>Any</source>
+        <translation>Beliebig</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
+    </message>
+    <message>
+        <source>Changes allowed</source>
+        <translation>Bearbeitung erlaubt</translation>
+    </message>
+    <message>
+        <source>Check the licence on the source page before using this file.</source>
+        <translation>Prüfen Sie vor der Verwendung die Lizenz auf der Quellseite.</translation>
+    </message>
+    <message>
+        <source>Commercial use allowed</source>
+        <translation>Kommerzielle Nutzung erlaubt</translation>
+    </message>
+    <message>
+        <source>Commercial use and changes</source>
+        <translation>Kommerzielle Nutzung und Bearbeitung</translation>
+    </message>
+    <message>
+        <source>Copy Credits</source>
+        <translation>Quellenangaben kopieren</translation>
+    </message>
+    <message>
+        <source>Downloading &quot;%1&quot;…</source>
+        <translation>„%1“ wird heruntergeladen …</translation>
+    </message>
+    <message>
+        <source>Landscape</source>
+        <translation>Querformat</translation>
+    </message>
+    <message>
+        <source>Large</source>
+        <translation>Groß</translation>
+    </message>
+    <message>
+        <source>Length</source>
+        <translation>Länge</translation>
+    </message>
+    <message>
+        <source>Licence</source>
+        <translation>Lizenz</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <translation>Mittel</translation>
+    </message>
+    <message>
+        <source>Online Resources</source>
+        <translation>Online-Medien</translation>
+    </message>
+    <message>
+        <source>Openverse answered: %1</source>
+        <translation>Openverse antwortete: %1</translation>
+    </message>
+    <message>
+        <source>Orientation</source>
+        <translation>Ausrichtung</translation>
+    </message>
+    <message>
+        <source>Over 10 minutes</source>
+        <translation>Über 10 Minuten</translation>
+    </message>
+    <message>
+        <source>Pexels License</source>
+        <translation>Pexels-Lizenz</translation>
+    </message>
+    <message>
+        <source>Pexels photo %1</source>
+        <translation>Pexels-Foto %1</translation>
+    </message>
+    <message>
+        <source>Pexels video %1</source>
+        <translation>Pexels-Video %1</translation>
+    </message>
+    <message>
+        <source>Portrait</source>
+        <translation>Hochformat</translation>
+    </message>
+    <message>
+        <source>Public domain</source>
+        <translation>Gemeinfrei</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Größe</translation>
+    </message>
+    <message>
+        <source>Small</source>
+        <translation>Klein</translation>
+    </message>
+    <message>
+        <source>Square</source>
+        <translation>Quadratisch</translation>
+    </message>
+    <message>
+        <source>The credits are on the clipboard.</source>
+        <translation>Die Quellenangaben sind in der Zwischenablage.</translation>
+    </message>
+    <message>
+        <source>The current timeline uses no media from online.</source>
+        <translation>Die aktuelle Timeline verwendet keine Online-Medien.</translation>
+    </message>
+    <message>
+        <source>The licence does not allow changes: do not publish an edited version.</source>
+        <translation>Die Lizenz erlaubt keine Bearbeitung: Veröffentlichen Sie keine bearbeitete Fassung.</translation>
+    </message>
+    <message>
+        <source>The licence does not allow commercial use.</source>
+        <translation>Die Lizenz erlaubt keine kommerzielle Nutzung.</translation>
+    </message>
+    <message>
+        <source>The service sent an answer Kinoklip could not read.</source>
+        <translation>Der Dienst hat eine Antwort gesendet, die Kinoklip nicht lesen konnte.</translation>
+    </message>
+    <message>
+        <source>The works above may have been edited (cut, cropped or otherwise changed).</source>
+        <translation>Die obigen Werke wurden möglicherweise bearbeitet (geschnitten, zugeschnitten oder anders verändert).</translation>
+    </message>
+    <message>
+        <source>Under 30 seconds</source>
+        <translation>Unter 30 Sekunden</translation>
+    </message>
+    <message>
+        <source>Untitled</source>
+        <translation>Ohne Titel</translation>
+    </message>
+    <message>
+        <source>Wikimedia Commons answered: %1</source>
+        <translation>Wikimedia Commons antwortete: %1</translation>
+    </message>
+    <message>
+        <source>Wikimedia Commons search is busy. Try again in a moment.</source>
+        <translation>Die Suche von Wikimedia Commons ist ausgelastet. Versuchen Sie es gleich noch einmal.</translation>
+    </message>
+    <message>
+        <source>licence not stated</source>
+        <translation>Lizenz nicht angegeben</translation>
+    </message>
+    <message>
+        <source>licensed under %1</source>
+        <translation>lizenziert unter %1</translation>
+    </message>
+    <message>
+        <source>public domain</source>
+        <translation>gemeinfrei</translation>
+    </message>
+    <message>
+        <source>unknown author</source>
+        <translation>unbekanntem Urheber</translation>
+    </message>
+</context>
+<context>
+    <name>kk::online::Commons</name>
+    <message>
+        <source>Licence</source>
+        <translation>Lizenz</translation>
+    </message>
+    <message>
+        <source>Public domain</source>
+        <translation>Gemeinfrei</translation>
+    </message>
+    <message>
+        <source>Wikimedia Commons answered: %1</source>
+        <translation>Wikimedia Commons antwortete: %1</translation>
+    </message>
+    <message>
+        <source>Wikimedia Commons search is busy. Try again in a moment.</source>
+        <translation>Die Suche von Wikimedia Commons ist ausgelastet. Versuchen Sie es gleich noch einmal.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::online::ImportJob</name>
+    <message>
+        <source>&quot;%1&quot; could not be downloaded.</source>
+        <translation>„%1“ konnte nicht heruntergeladen werden.</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
+    </message>
+    <message>
+        <source>Downloading &quot;%1&quot;…</source>
+        <translation>„%1“ wird heruntergeladen …</translation>
+    </message>
+    <message>
+        <source>Licence</source>
+        <translation>Lizenz</translation>
+    </message>
+    <message>
+        <source>Online Resources</source>
+        <translation>Online-Medien</translation>
+    </message>
+</context>
+<context>
+    <name>kk::online::Openverse</name>
+    <message>
+        <source>2 to 10 minutes</source>
+        <translation>2 bis 10 Minuten</translation>
+    </message>
+    <message>
+        <source>30 seconds to 2 minutes</source>
+        <translation>30 Sekunden bis 2 Minuten</translation>
+    </message>
+    <message>
+        <source>Changes allowed</source>
+        <translation>Bearbeitung erlaubt</translation>
+    </message>
+    <message>
+        <source>Commercial use allowed</source>
+        <translation>Kommerzielle Nutzung erlaubt</translation>
+    </message>
+    <message>
+        <source>Commercial use and changes</source>
+        <translation>Kommerzielle Nutzung und Bearbeitung</translation>
+    </message>
+    <message>
+        <source>Landscape</source>
+        <translation>Querformat</translation>
+    </message>
+    <message>
+        <source>Length</source>
+        <translation>Länge</translation>
+    </message>
+    <message>
+        <source>Licence</source>
+        <translation>Lizenz</translation>
+    </message>
+    <message>
+        <source>Openverse answered: %1</source>
+        <translation>Openverse antwortete: %1</translation>
+    </message>
+    <message>
+        <source>Orientation</source>
+        <translation>Ausrichtung</translation>
+    </message>
+    <message>
+        <source>Over 10 minutes</source>
+        <translation>Über 10 Minuten</translation>
+    </message>
+    <message>
+        <source>Portrait</source>
+        <translation>Hochformat</translation>
+    </message>
+    <message>
+        <source>Public domain</source>
+        <translation>Gemeinfrei</translation>
+    </message>
+    <message>
+        <source>Square</source>
+        <translation>Quadratisch</translation>
+    </message>
+    <message>
+        <source>The service sent an answer Kinoklip could not read.</source>
+        <translation>Der Dienst hat eine Antwort gesendet, die Kinoklip nicht lesen konnte.</translation>
+    </message>
+    <message>
+        <source>Under 30 seconds</source>
+        <translation>Unter 30 Sekunden</translation>
+    </message>
+</context>
+<context>
+    <name>kk::online::Pexels</name>
+    <message>
+        <source>Landscape</source>
+        <translation>Querformat</translation>
+    </message>
+    <message>
+        <source>Large</source>
+        <translation>Groß</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <translation>Mittel</translation>
+    </message>
+    <message>
+        <source>Orientation</source>
+        <translation>Ausrichtung</translation>
+    </message>
+    <message>
+        <source>Pexels License</source>
+        <translation>Pexels-Lizenz</translation>
+    </message>
+    <message>
+        <source>Pexels photo %1</source>
+        <translation>Pexels-Foto %1</translation>
+    </message>
+    <message>
+        <source>Pexels video %1</source>
+        <translation>Pexels-Video %1</translation>
+    </message>
+    <message>
+        <source>Portrait</source>
+        <translation>Hochformat</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Größe</translation>
+    </message>
+    <message>
+        <source>Small</source>
+        <translation>Klein</translation>
+    </message>
+    <message>
+        <source>Square</source>
+        <translation>Quadratisch</translation>
+    </message>
+    <message>
+        <source>The service sent an answer Kinoklip could not read.</source>
+        <translation>Der Dienst hat eine Antwort gesendet, die Kinoklip nicht lesen konnte.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::online::Transfer</name>
+    <message>
+        <source>Cancelled.</source>
+        <translation>Abgebrochen.</translation>
+    </message>
+    <message>
+        <source>Cannot write the file: %1</source>
+        <translation>Die Datei kann nicht geschrieben werden: %1</translation>
+    </message>
+    <message>
+        <source>Refused a redirect to another address: %1</source>
+        <translation>Weiterleitung an eine andere Adresse abgelehnt: %1</translation>
+    </message>
+    <message>
+        <source>Refused an address outside the service: %1</source>
+        <translation>Adresse außerhalb des Dienstes abgelehnt: %1</translation>
+    </message>
+    <message>
+        <source>The connection failed: %1</source>
+        <translation>Die Verbindung ist fehlgeschlagen: %1</translation>
+    </message>
+    <message>
+        <source>The download folder could not be created.</source>
+        <translation>Der Download-Ordner konnte nicht angelegt werden.</translation>
+    </message>
+    <message>
+        <source>The download is incomplete. Try again.</source>
+        <translation>Der Download ist unvollständig. Versuchen Sie es noch einmal.</translation>
+    </message>
+    <message>
+        <source>The file has the wrong size (%1 bytes, expected %2).</source>
+        <translation>Die Datei hat die falsche Größe (%1 Byte, erwartet %2).</translation>
+    </message>
+    <message>
+        <source>The file has the wrong size.</source>
+        <translation>Die Datei hat die falsche Größe.</translation>
+    </message>
+    <message>
+        <source>The file is too large.</source>
+        <translation>Die Datei ist zu groß.</translation>
+    </message>
+    <message>
+        <source>The service answered with error %1.</source>
+        <translation>Der Dienst antwortete mit Fehler %1.</translation>
+    </message>
+    <message>
+        <source>The service could not continue the download. Try again.</source>
+        <translation>Der Dienst konnte den Download nicht fortsetzen. Versuchen Sie es noch einmal.</translation>
+    </message>
+    <message>
+        <source>The service did not answer in time.</source>
+        <translation>Der Dienst hat nicht rechtzeitig geantwortet.</translation>
+    </message>
+    <message>
+        <source>The service refused the key. Check it in Preferences.</source>
+        <translation>Der Dienst hat den Schlüssel abgelehnt. Prüfen Sie ihn in den Einstellungen.</translation>
+    </message>
+    <message>
+        <source>The service refused the request (%1).</source>
+        <translation>Der Dienst hat die Anfrage abgelehnt (%1).</translation>
+    </message>
+    <message>
+        <source>The service&apos;s limit of free searches is used up. Try again in %1 hours.</source>
+        <translation>Das Limit für kostenlose Suchen bei diesem Dienst ist erreicht. Versuchen Sie es in %1 Stunden wieder.</translation>
+    </message>
+    <message>
+        <source>Too many requests. Try again in a few minutes.</source>
+        <translation>Zu viele Anfragen. Versuchen Sie es in ein paar Minuten wieder.</translation>
     </message>
 </context>
 </TS>

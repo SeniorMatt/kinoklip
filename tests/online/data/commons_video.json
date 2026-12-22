@@ -1,0 +1,151 @@
+{
+ "batchcomplete": true,
+ "continue": {
+  "gsroffset": 3,
+  "continue": "gsroffset||"
+ },
+ "query": {
+  "pages": [
+   {
+    "pageid": 122421094,
+    "ns": 6,
+    "title": "File:Water waves in Herzliya beach.webm",
+    "index": 2,
+    "imagerepository": "local",
+    "videoinfo": [
+     {
+      "size": 20622129,
+      "width": 1920,
+      "height": 1080,
+      "duration": 12.563,
+      "thumburl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Water_waves_in_Herzliya_beach.webm/330px-Water_waves_in_Herzliya_beach.webm.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo",
+      "thumbwidth": 320,
+      "thumbheight": 180,
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/09/Water_waves_in_Herzliya_beach.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Water_waves_in_Herzliya_beach.webm",
+      "extmetadata": {
+       "ObjectName": {
+        "value": "Water waves in Herzliya beach",
+        "source": "mediawiki-metadata"
+       },
+       "Credit": {
+        "value": "<span class=\"int-own-work\" lang=\"en\">Own work</span>",
+        "source": "commons-desc-page"
+       },
+       "Artist": {
+        "value": "<a href=\"//commons.wikimedia.org/wiki/User:%D7%93%D7%95%D7%93_%D7%A9%D7%99\" title=\"User:דוד שי\">דוד שי</a>",
+        "source": "commons-desc-page"
+       },
+       "LicenseShortName": {
+        "value": "CC BY-SA 4.0",
+        "source": "commons-desc-page",
+        "hidden": ""
+       },
+       "AttributionRequired": {
+        "value": "true",
+        "source": "commons-desc-page",
+        "hidden": ""
+       },
+       "LicenseUrl": {
+        "value": "https://creativecommons.org/licenses/by-sa/4.0",
+        "source": "commons-desc-page"
+       },
+       "License": {
+        "value": "cc-by-sa-4.0",
+        "source": "commons-templates",
+        "hidden": ""
+       }
+      },
+      "mime": "video/webm",
+      "mediatype": "VIDEO",
+      "derivatives": [
+       {
+        "src": "https://upload.wikimedia.org/wikipedia/commons/transcoded/0/09/Water_waves_in_Herzliya_beach.webm/Water_waves_in_Herzliya_beach.webm.240p.vp9.webm",
+        "type": "video/webm; codecs=\"vp9, opus\"",
+        "transcodekey": "240p.vp9.webm",
+        "width": 426,
+        "height": 240
+       },
+       {
+        "src": "https://upload.wikimedia.org/wikipedia/commons/transcoded/0/09/Water_waves_in_Herzliya_beach.webm/Water_waves_in_Herzliya_beach.webm.360p.mpeg4.mov",
+        "type": "video/quicktime; codecs=\"mp4v\"",
+        "transcodekey": "360p.mpeg4.mov",
+        "width": 640,
+        "height": 360
+       },
+       {
+        "src": "https://upload.wikimedia.org/wikipedia/commons/transcoded/0/09/Water_waves_in_Herzliya_beach.webm/Water_waves_in_Herzliya_beach.webm.480p.vp9.webm",
+        "type": "video/webm; codecs=\"vp9, opus\"",
+        "transcodekey": "480p.vp9.webm",
+        "width": 854,
+        "height": 480
+       },
+       {
+        "src": "https://upload.wikimedia.org/wikipedia/commons/transcoded/0/09/Water_waves_in_Herzliya_beach.webm/Water_waves_in_Herzliya_beach.webm.1080p.vp9.webm",
+        "type": "video/webm; codecs=\"vp9, opus\"",
+        "transcodekey": "1080p.vp9.webm",
+        "width": 1920,
+        "height": 1080
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "pageid": 132413771,
+    "ns": 6,
+    "title": "File:Waves off of dock at Boston harbor. 1080P 60fps. No Audio.ogg",
+    "index": 1,
+    "imagerepository": "local",
+    "videoinfo": [
+     {
+      "size": 555660139,
+      "width": 1920,
+      "height": 1080,
+      "duration": 60.77738333333333,
+      "thumburl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/Waves_off_of_dock_at_Boston_harbor._1080P_60fps._No_Audio.ogg/330px-Waves_off_of_dock_at_Boston_harbor._1080P_60fps._No_Audio.ogg.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo",
+      "thumbwidth": 320,
+      "thumbheight": 180,
+      "url": "https://upload.wikimedia.org/wikipedia/commons/a/ac/Waves_off_of_dock_at_Boston_harbor._1080P_60fps._No_Audio.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Waves_off_of_dock_at_Boston_harbor._1080P_60fps._No_Audio.ogg",
+      "extmetadata": {
+       "ObjectName": {
+        "value": "Waves off of dock at Boston harbor. 1080P 60fps. No Audio",
+        "source": "mediawiki-metadata"
+       },
+       "Credit": {
+        "value": "<span class=\"int-own-work\" lang=\"en\">Own work</span>",
+        "source": "commons-desc-page"
+       },
+       "Artist": {
+        "value": "<a href=\"//commons.wikimedia.org/wiki/User:Ghostis\" title=\"User:Ghostis\">Adam S. Keck</a>",
+        "source": "commons-desc-page"
+       },
+       "LicenseShortName": {
+        "value": "CC BY-SA 4.0",
+        "source": "commons-desc-page",
+        "hidden": ""
+       },
+       "AttributionRequired": {
+        "value": "true",
+        "source": "commons-desc-page",
+        "hidden": ""
+       },
+       "LicenseUrl": {
+        "value": "https://creativecommons.org/licenses/by-sa/4.0",
+        "source": "commons-desc-page"
+       },
+       "License": {
+        "value": "cc-by-sa-4.0",
+        "source": "commons-templates",
+        "hidden": ""
+       }
+      },
+      "mime": "application/ogg",
+      "mediatype": "VIDEO"
+     }
+    ]
+   }
+  ]
+ }
+}

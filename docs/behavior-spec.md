@@ -4579,3 +4579,15 @@ Fusion's Camera Tracker, from its public documentation; the solver is our own (d
 | 320.4 | Which panels float, their window size, position and screen are saved per page and in layout presets. A window saved on a screen that is gone opens on a screen that exists. On Wayland only the size is restored; the compositor chooses the position. | Done (test_popout restartKeepsFloatingPanelsAndTheirSize, aWindowNeverOpensOffScreen, layoutPresetsKeepFloatingPanels) |
 | 320.5 | Workspace > Dual Screen > On floats the viewers and scopes of every page onto the screen the main window is not on; Off docks every panel. Swap Screens exchanges the two screens (Wayland compositors may ignore the placement). | Done (test_popout dualScreenFloatsViewersAndScopes) |
 | 320.6 | Switching the look while panels float keeps them floating; a viewer keeps its picture when it moves to another window or screen. | Done (test_popout lookSwitchRebuildsWithFloatingPanels, thePictureSurvivesAMove) |
+
+## 295. Online Resources (#102)
+
+| # | Behaviour | Status |
+|---|---|---|
+| 295.1 | The Online Resources panel (Edit page left column, Media page in the media storage's place) has a search field, Video / Photos / Audio tabs, a service list (Wikimedia Commons, Openverse, Pexels) and the filters the service supports. | done (online) |
+| 295.2 | Nothing is requested before the user searches; the first time, one sentence says which service receives the words. Only https and the chosen service's hosts, redirects checked, no cookies, a generic user agent. | done (online) |
+| 295.3 | Results show a thumbnail grid (loaded as seen); a clicked result shows its author, licence, a warning for NC / ND licences, a link to the source page, and a preview. | done (online) |
+| 295.4 | Import button, double-click, or a drag onto the media pool or timeline downloads the file (progress, Cancel, Retry that resumes, size check, a safe file name) and imports it. | done (online) |
+| 295.5 | The item keeps author, licence, source link and date, saved in the project. | done (online) |
+| 295.6 | File > Export > Copy Credits copies the attribution of everything from online used in the current timeline, nested timelines included, and lists licence warnings. | done (online) |
+| 295.7 | Pexels needs the user's own key (Preferences), never exported with the settings or logged. | done (online) |

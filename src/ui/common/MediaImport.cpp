@@ -99,7 +99,8 @@ QString importTargetBin(const AppContext& ctx)
 }
 
 QStringList importMediaWithFeedback(
-    AppContext& ctx, const QStringList& paths, QWidget* parent, const std::optional<QString>& binId)
+    AppContext& ctx, const QStringList& paths, QWidget* parent, const std::optional<QString>& binId,
+    const std::function<void(MediaPool&, const QStringList&)>& after)
 {
     if (paths.isEmpty() || !ctx.project)
         return {};
@@ -109,8 +110,11 @@ QStringList importMediaWithFeedback(
         && !ctx.mediaStore->storeMedia(toImport, parent))
         return {};
     const bool firstImport = hasNoMediaYet(ctx);
+    std::function<void(MediaPool&)> inside;
+    if (after)
+        inside = [&after, &toImport](MediaPool& pool) { after(pool, toImport); };
     const ImportResult result
-        = ctx.project->importMedia(toImport, binId ? *binId : importTargetBin(ctx));
+        = ctx.project->importMedia(toImport, binId ? *binId : importTargetBin(ctx), inside);
     if (!result.warnings.isEmpty()) {
         QStringList shown = result.warnings.mid(0, kMaxListedWarnings);
         if (result.warnings.size() > kMaxListedWarnings)

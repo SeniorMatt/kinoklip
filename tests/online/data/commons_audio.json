@@ -1,0 +1,153 @@
+{
+ "batchcomplete": true,
+ "continue": {
+  "gsroffset": 3,
+  "continue": "gsroffset||"
+ },
+ "query": {
+  "pages": [
+   {
+    "pageid": 30891147,
+    "ns": 6,
+    "title": "File:Martin Amis BBC Radio 3 Night Waves 2 April 2010 b00qc0fg.flac",
+    "index": 2,
+    "imagerepository": "local",
+    "videoinfo": [
+     {
+      "size": 1361133,
+      "width": 0,
+      "height": 0,
+      "duration": 21.6693125,
+      "thumburl": "https://commons.wikimedia.org/w/resources/assets/file-type-icons/fileicon-ogg.png",
+      "thumbwidth": 320,
+      "thumbheight": 320,
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/01/Martin_Amis_BBC_Radio_3_Night_Waves_2_April_2010_b00qc0fg.flac?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Martin_Amis_BBC_Radio_3_Night_Waves_2_April_2010_b00qc0fg.flac",
+      "extmetadata": {
+       "ObjectName": {
+        "value": "Martin Amis BBC Radio 3 Night Waves 2 April 2010 b00qc0fg",
+        "source": "mediawiki-metadata"
+       },
+       "Credit": {
+        "value": "<a rel=\"nofollow\" class=\"external free\" data-mw-original-href=\"http://www.bbc.co.uk/programmes/b00qc0fg\" href=\"https://www.bbc.co.uk/programmes/b00qc0fg\">http://www.bbc.co.uk/programmes/b00qc0fg</a>",
+        "source": "commons-desc-page"
+       },
+       "Artist": {
+        "value": "<a href=\"https://en.wikipedia.org/wiki/BBC\" class=\"extiw\" title=\"en:BBC\">BBC</a>",
+        "source": "commons-desc-page"
+       },
+       "LicenseShortName": {
+        "value": "CC BY 3.0",
+        "source": "commons-desc-page",
+        "hidden": ""
+       },
+       "AttributionRequired": {
+        "value": "true",
+        "source": "commons-desc-page",
+        "hidden": ""
+       },
+       "LicenseUrl": {
+        "value": "https://creativecommons.org/licenses/by/3.0",
+        "source": "commons-desc-page"
+       },
+       "License": {
+        "value": "cc-by-3.0",
+        "source": "commons-templates",
+        "hidden": ""
+       }
+      },
+      "mime": "audio/x-flac",
+      "mediatype": "AUDIO",
+      "derivatives": [
+       {
+        "src": "https://upload.wikimedia.org/wikipedia/commons/transcoded/0/01/Martin_Amis_BBC_Radio_3_Night_Waves_2_April_2010_b00qc0fg.flac/Martin_Amis_BBC_Radio_3_Night_Waves_2_April_2010_b00qc0fg.flac.mp3",
+        "type": "audio/mpeg",
+        "transcodekey": "mp3",
+        "width": 0,
+        "height": 0
+       },
+       {
+        "src": "https://upload.wikimedia.org/wikipedia/commons/transcoded/0/01/Martin_Amis_BBC_Radio_3_Night_Waves_2_April_2010_b00qc0fg.flac/Martin_Amis_BBC_Radio_3_Night_Waves_2_April_2010_b00qc0fg.flac.ogg",
+        "type": "audio/ogg; codecs=\"vorbis\"",
+        "transcodekey": "ogg",
+        "width": 0,
+        "height": 0
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "pageid": 57770686,
+    "ns": 6,
+    "title": "File:Square-wave-220-hz-5-seconds.wav",
+    "index": 1,
+    "imagerepository": "local",
+    "videoinfo": [
+     {
+      "size": 437936,
+      "width": 0,
+      "height": 0,
+      "duration": 4.963718820861678,
+      "thumburl": "https://commons.wikimedia.org/w/resources/assets/file-type-icons/fileicon-ogg.png",
+      "thumbwidth": 320,
+      "thumbheight": 320,
+      "url": "https://upload.wikimedia.org/wikipedia/commons/8/81/Square-wave-220-hz-5-seconds.wav?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Square-wave-220-hz-5-seconds.wav",
+      "extmetadata": {
+       "ObjectName": {
+        "value": "Square-wave-220-hz-5-seconds",
+        "source": "mediawiki-metadata"
+       },
+       "Credit": {
+        "value": "<span class=\"int-own-work\" lang=\"en\">Own work</span>",
+        "source": "commons-desc-page"
+       },
+       "Artist": {
+        "value": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Sisima70&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Sisima70 (page does not exist)\">Sisima70</a>",
+        "source": "commons-desc-page"
+       },
+       "LicenseShortName": {
+        "value": "CC0",
+        "source": "commons-desc-page",
+        "hidden": ""
+       },
+       "AttributionRequired": {
+        "value": "false",
+        "source": "commons-desc-page",
+        "hidden": ""
+       },
+       "LicenseUrl": {
+        "value": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "source": "commons-desc-page"
+       },
+       "License": {
+        "value": "cc0",
+        "source": "commons-templates",
+        "hidden": ""
+       }
+      },
+      "mime": "audio/wav",
+      "mediatype": "AUDIO",
+      "derivatives": [
+       {
+        "src": "https://upload.wikimedia.org/wikipedia/commons/transcoded/8/81/Square-wave-220-hz-5-seconds.wav/Square-wave-220-hz-5-seconds.wav.mp3",
+        "type": "audio/mpeg",
+        "transcodekey": "mp3",
+        "width": 0,
+        "height": 0
+       },
+       {
+        "src": "https://upload.wikimedia.org/wikipedia/commons/transcoded/8/81/Square-wave-220-hz-5-seconds.wav/Square-wave-220-hz-5-seconds.wav.ogg",
+        "type": "audio/ogg; codecs=\"vorbis\"",
+        "transcodekey": "ogg",
+        "width": 0,
+        "height": 0
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

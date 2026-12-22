@@ -33,4 +33,8 @@ inline constexpr char CompNodeType[] = "application/x-kinoklip-comp-node-type";
 /// Payload: UTF-8 decimal CompNode::id.
 inline constexpr char CompNode[] = "application/x-kinoklip-comp-node";
 
+/// A result of the Online Resources panel that is not downloaded yet.
+/// Payload: UTF-8 JSON of online::Result (checked again by online::Result::fromJson()).
+inline constexpr char OnlineResult[] = "application/x-kinoklip-online-result";
+
 } // namespace kk::mime

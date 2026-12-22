@@ -28,6 +28,7 @@ Also early: [Add a title](add-a-title.md) and [Transitions between clips](transi
 
 ## How do I...?
 
+- [Use free stock media](use-free-stock-media.md): video, photos and audio from the web
 - [Remove a green screen](remove-a-green-screen.md)
 - [Remove a background with the AI tool](remove-a-background.md)
 - [Speed up or slow down a clip](change-clip-speed.md)

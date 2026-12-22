@@ -34,6 +34,10 @@ inline constexpr char kMemoryLimitGiB[] = "system/memoryLimitGiB";
 inline constexpr char kRenderBackend[] = "system/renderBackend";
 /// Folder of the thumbnail / waveform cache ("" = the platform cache folder + "/media").
 inline constexpr char kCacheDirectory[] = "system/cacheDirectory";
+/// The user's own Pexels API key (Online Resources, spec 295). Never exported or logged.
+inline constexpr char kPexelsKey[] = "online/pexelsKey";
+/// Folder of downloaded stock media; "" = "Online Media" next to the project file.
+inline constexpr char kOnlineFolder[] = "online/downloadFolder";
 /// Folder of generated proxy media ("" = "<cache folder>/ProxyMedia", see proxyDirectory()).
 inline constexpr char kProxyDirectory[] = "system/proxyDirectory";
 /// int GiB, disk budget of the render cache (oldest chunks are deleted first), default 20.

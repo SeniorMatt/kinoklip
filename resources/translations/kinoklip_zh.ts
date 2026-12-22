@@ -2221,6 +2221,10 @@ The program was probably closed by the system because the computer ran out of me
         <source>Clear All Flags</source>
         <translation>清除所有旗标</translation>
     </message>
+    <message>
+        <source>Online Resources</source>
+        <translation>在线资源</translation>
+    </message>
 </context>
 <context>
     <name>kk::ActionDescriptions</name>
@@ -3851,6 +3855,14 @@ The program was probably closed by the system because the computer ran out of me
     <message>
         <source>Exchanges what is on the first and the second screen.</source>
         <translation>交换第一和第二屏幕上的内容。</translation>
+    </message>
+    <message>
+        <source>Copies the author and licence of everything from online used in the current timeline, ready to paste into a description.</source>
+        <translation>复制当前时间线中所有在线素材的作者和许可协议，可直接粘贴到视频简介中。</translation>
+    </message>
+    <message>
+        <source>Shows or hides the Online Resources panel, which searches free stock video, photos and audio.</source>
+        <translation>显示或隐藏在线资源面板，用于搜索免费的视频、照片和音频素材。</translation>
     </message>
 </context>
 <context>
@@ -24118,6 +24130,10 @@ You can also double-click the header, or drag the header out of the panel.</sour
         <source>Lists the panels of this page; choosing one opens it in its own window or docks it again.</source>
         <translation>列出本页的面板；选择后在独立窗口中打开或重新停靠。</translation>
     </message>
+    <message>
+        <source>Online</source>
+        <translation>在线</translation>
+    </message>
 </context>
 <context>
     <name>kk::MakeMacroDialog</name>
@@ -27097,6 +27113,14 @@ Import files with %1 or drop them here.</source>
     <message>
         <source>Swap Screens</source>
         <translation>交换屏幕</translation>
+    </message>
+    <message>
+        <source>Copy Credits</source>
+        <translation>复制署名信息</translation>
+    </message>
+    <message>
+        <source>Online Resources</source>
+        <translation>在线资源</translation>
     </message>
 </context>
 <context>
@@ -37903,6 +37927,14 @@ Restart Kinoklip to apply them.</source>
         <source>&amp;Swap Screens</source>
         <translation>交换屏幕(&amp;S)</translation>
     </message>
+    <message>
+        <source>&amp;Copy Credits</source>
+        <translation>复制署名信息(&amp;C)</translation>
+    </message>
+    <message>
+        <source>Online Resources</source>
+        <translation>在线资源</translation>
+    </message>
 </context>
 <context>
     <name>kk::StoragePage</name>
@@ -44328,6 +44360,558 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>%1 — %2</source>
         <translation>%1 — %2</translation>
+    </message>
+</context>
+<context>
+    <name>kk::OnlinePage</name>
+    <message>
+        <source>&quot;Online Media&quot; next to the project file</source>
+        <translation>项目文件旁的“Online Media”</translation>
+    </message>
+    <message>
+        <source>Download folder</source>
+        <translation>下载文件夹</translation>
+    </message>
+    <message>
+        <source>Get a free key at pexels.com</source>
+        <translation>在 pexels.com 获取免费密钥</translation>
+    </message>
+    <message>
+        <source>Pexels API key</source>
+        <translation>Pexels API 密钥</translation>
+    </message>
+    <message>
+        <source>Where downloaded stock media are saved (a full path). A single-file project stores them in the project file instead.</source>
+        <translation>下载素材的保存位置（完整路径）。单文件项目会将其保存在项目文件内。</translation>
+    </message>
+    <message>
+        <source>Your own key, needed to search Pexels. It is kept in this computer&apos;s settings and left out of settings export.</source>
+        <translation>搜索 Pexels 所需的个人密钥。它只保存在本机设置中，导出设置时不包含。</translation>
+    </message>
+</context>
+<context>
+    <name>kk::OnlineResourcesPanel</name>
+    <message>
+        <source>%1 needs your own free key. Add it in Preferences.</source>
+        <translation>%1 需要您自己的免费密钥，请在首选项中添加。</translation>
+    </message>
+    <message>
+        <source>%1: Any</source>
+        <translation>%1：不限</translation>
+    </message>
+    <message>
+        <source>Audio</source>
+        <translation>音频</translation>
+    </message>
+    <message>
+        <source>Author: %1</source>
+        <translation>作者：%1</translation>
+    </message>
+    <message>
+        <source>Copy Credits</source>
+        <translation>复制署名信息</translation>
+    </message>
+    <message>
+        <source>Import</source>
+        <translation>导入</translation>
+    </message>
+    <message>
+        <source>Licence: %1</source>
+        <translation>许可协议：%1</translation>
+    </message>
+    <message>
+        <source>Load More</source>
+        <translation>加载更多</translation>
+    </message>
+    <message>
+        <source>Loading…</source>
+        <translation>正在加载…</translation>
+    </message>
+    <message>
+        <source>Nothing found.</source>
+        <translation>未找到任何内容。</translation>
+    </message>
+    <message>
+        <source>Online Resources</source>
+        <translation>在线资源</translation>
+    </message>
+    <message>
+        <source>Open Preferences</source>
+        <translation>打开首选项</translation>
+    </message>
+    <message>
+        <source>Photos</source>
+        <translation>照片</translation>
+    </message>
+    <message>
+        <source>Photos and videos provided by Pexels: %1</source>
+        <translation>照片和视频由 Pexels 提供：%1</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>播放</translation>
+    </message>
+    <message>
+        <source>Results from %1</source>
+        <translation>来自 %1 的结果</translation>
+    </message>
+    <message>
+        <source>Search</source>
+        <translation>搜索</translation>
+    </message>
+    <message>
+        <source>Search free media</source>
+        <translation>搜索免费素材</translation>
+    </message>
+    <message>
+        <source>Searches free stock video, photos and audio and shows each result&apos;s author and licence; import a result or drag it onto the media pool or the timeline.</source>
+        <translation>搜索免费视频、照片和音频，并显示每个结果的作者和许可协议；可导入结果，或将其拖到媒体池或时间线上。</translation>
+    </message>
+    <message>
+        <source>Searching %1…</source>
+        <translation>正在搜索 %1…</translation>
+    </message>
+    <message>
+        <source>Source page on %1</source>
+        <translation>在 %1 上的来源页面</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>停止</translation>
+    </message>
+    <message>
+        <source>The service that is searched.</source>
+        <translation>要搜索的服务。</translation>
+    </message>
+    <message>
+        <source>Untitled</source>
+        <translation>无标题</translation>
+    </message>
+    <message>
+        <source>Video</source>
+        <translation>视频</translation>
+    </message>
+    <message>
+        <source>Your search words are sent to %1.</source>
+        <translation>您的搜索词会发送给 %1。</translation>
+    </message>
+    <message>
+        <source>not stated</source>
+        <translation>未注明</translation>
+    </message>
+    <message>
+        <source>unknown</source>
+        <translation>未知</translation>
+    </message>
+</context>
+<context>
+    <name>kk::online</name>
+    <message>
+        <source>&quot;%1&quot; by %2 (%3)</source>
+        <translation>“%1”，作者：%2（%3）</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; by %2 on Pexels: %3</source>
+        <translation>“%1”，作者：%2，来自 Pexels：%3</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; could not be downloaded.</source>
+        <translation>无法下载“%1”。</translation>
+    </message>
+    <message>
+        <source>2 to 10 minutes</source>
+        <translation>2 到 10 分钟</translation>
+    </message>
+    <message>
+        <source>30 seconds to 2 minutes</source>
+        <translation>30 秒到 2 分钟</translation>
+    </message>
+    <message>
+        <source>Any</source>
+        <translation>不限</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <source>Changes allowed</source>
+        <translation>允许修改</translation>
+    </message>
+    <message>
+        <source>Check the licence on the source page before using this file.</source>
+        <translation>使用此文件前，请在来源页面核实许可协议。</translation>
+    </message>
+    <message>
+        <source>Commercial use allowed</source>
+        <translation>允许商用</translation>
+    </message>
+    <message>
+        <source>Commercial use and changes</source>
+        <translation>允许商用和修改</translation>
+    </message>
+    <message>
+        <source>Copy Credits</source>
+        <translation>复制署名信息</translation>
+    </message>
+    <message>
+        <source>Downloading &quot;%1&quot;…</source>
+        <translation>正在下载“%1”…</translation>
+    </message>
+    <message>
+        <source>Landscape</source>
+        <translation>横向</translation>
+    </message>
+    <message>
+        <source>Large</source>
+        <translation>大</translation>
+    </message>
+    <message>
+        <source>Length</source>
+        <translation>时长</translation>
+    </message>
+    <message>
+        <source>Licence</source>
+        <translation>许可协议</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <translation>中</translation>
+    </message>
+    <message>
+        <source>Online Resources</source>
+        <translation>在线资源</translation>
+    </message>
+    <message>
+        <source>Openverse answered: %1</source>
+        <translation>Openverse 返回：%1</translation>
+    </message>
+    <message>
+        <source>Orientation</source>
+        <translation>方向</translation>
+    </message>
+    <message>
+        <source>Over 10 minutes</source>
+        <translation>超过 10 分钟</translation>
+    </message>
+    <message>
+        <source>Pexels License</source>
+        <translation>Pexels 许可协议</translation>
+    </message>
+    <message>
+        <source>Pexels photo %1</source>
+        <translation>Pexels 照片 %1</translation>
+    </message>
+    <message>
+        <source>Pexels video %1</source>
+        <translation>Pexels 视频 %1</translation>
+    </message>
+    <message>
+        <source>Portrait</source>
+        <translation>纵向</translation>
+    </message>
+    <message>
+        <source>Public domain</source>
+        <translation>公有领域</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>尺寸</translation>
+    </message>
+    <message>
+        <source>Small</source>
+        <translation>小</translation>
+    </message>
+    <message>
+        <source>Square</source>
+        <translation>方形</translation>
+    </message>
+    <message>
+        <source>The credits are on the clipboard.</source>
+        <translation>署名信息已复制到剪贴板。</translation>
+    </message>
+    <message>
+        <source>The current timeline uses no media from online.</source>
+        <translation>当前时间线未使用任何在线素材。</translation>
+    </message>
+    <message>
+        <source>The licence does not allow changes: do not publish an edited version.</source>
+        <translation>该许可协议不允许修改：请勿发布编辑后的版本。</translation>
+    </message>
+    <message>
+        <source>The licence does not allow commercial use.</source>
+        <translation>该许可协议不允许商业使用。</translation>
+    </message>
+    <message>
+        <source>The service sent an answer Kinoklip could not read.</source>
+        <translation>服务返回了 Kinoklip 无法读取的响应。</translation>
+    </message>
+    <message>
+        <source>The works above may have been edited (cut, cropped or otherwise changed).</source>
+        <translation>以上作品可能经过编辑（剪切、裁剪或其他修改）。</translation>
+    </message>
+    <message>
+        <source>Under 30 seconds</source>
+        <translation>30 秒以内</translation>
+    </message>
+    <message>
+        <source>Untitled</source>
+        <translation>无标题</translation>
+    </message>
+    <message>
+        <source>Wikimedia Commons answered: %1</source>
+        <translation>Wikimedia Commons 返回：%1</translation>
+    </message>
+    <message>
+        <source>Wikimedia Commons search is busy. Try again in a moment.</source>
+        <translation>Wikimedia Commons 搜索繁忙，请稍后再试。</translation>
+    </message>
+    <message>
+        <source>licence not stated</source>
+        <translation>未注明许可协议</translation>
+    </message>
+    <message>
+        <source>licensed under %1</source>
+        <translation>采用 %1 许可协议</translation>
+    </message>
+    <message>
+        <source>public domain</source>
+        <translation>公有领域</translation>
+    </message>
+    <message>
+        <source>unknown author</source>
+        <translation>未知作者</translation>
+    </message>
+</context>
+<context>
+    <name>kk::online::Commons</name>
+    <message>
+        <source>Licence</source>
+        <translation>许可协议</translation>
+    </message>
+    <message>
+        <source>Public domain</source>
+        <translation>公有领域</translation>
+    </message>
+    <message>
+        <source>Wikimedia Commons answered: %1</source>
+        <translation>Wikimedia Commons 返回：%1</translation>
+    </message>
+    <message>
+        <source>Wikimedia Commons search is busy. Try again in a moment.</source>
+        <translation>Wikimedia Commons 搜索繁忙，请稍后再试。</translation>
+    </message>
+</context>
+<context>
+    <name>kk::online::ImportJob</name>
+    <message>
+        <source>&quot;%1&quot; could not be downloaded.</source>
+        <translation>无法下载“%1”。</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <source>Downloading &quot;%1&quot;…</source>
+        <translation>正在下载“%1”…</translation>
+    </message>
+    <message>
+        <source>Licence</source>
+        <translation>许可协议</translation>
+    </message>
+    <message>
+        <source>Online Resources</source>
+        <translation>在线资源</translation>
+    </message>
+</context>
+<context>
+    <name>kk::online::Openverse</name>
+    <message>
+        <source>2 to 10 minutes</source>
+        <translation>2 到 10 分钟</translation>
+    </message>
+    <message>
+        <source>30 seconds to 2 minutes</source>
+        <translation>30 秒到 2 分钟</translation>
+    </message>
+    <message>
+        <source>Changes allowed</source>
+        <translation>允许修改</translation>
+    </message>
+    <message>
+        <source>Commercial use allowed</source>
+        <translation>允许商用</translation>
+    </message>
+    <message>
+        <source>Commercial use and changes</source>
+        <translation>允许商用和修改</translation>
+    </message>
+    <message>
+        <source>Landscape</source>
+        <translation>横向</translation>
+    </message>
+    <message>
+        <source>Length</source>
+        <translation>时长</translation>
+    </message>
+    <message>
+        <source>Licence</source>
+        <translation>许可协议</translation>
+    </message>
+    <message>
+        <source>Openverse answered: %1</source>
+        <translation>Openverse 返回：%1</translation>
+    </message>
+    <message>
+        <source>Orientation</source>
+        <translation>方向</translation>
+    </message>
+    <message>
+        <source>Over 10 minutes</source>
+        <translation>超过 10 分钟</translation>
+    </message>
+    <message>
+        <source>Portrait</source>
+        <translation>纵向</translation>
+    </message>
+    <message>
+        <source>Public domain</source>
+        <translation>公有领域</translation>
+    </message>
+    <message>
+        <source>Square</source>
+        <translation>方形</translation>
+    </message>
+    <message>
+        <source>The service sent an answer Kinoklip could not read.</source>
+        <translation>服务返回了 Kinoklip 无法读取的响应。</translation>
+    </message>
+    <message>
+        <source>Under 30 seconds</source>
+        <translation>30 秒以内</translation>
+    </message>
+</context>
+<context>
+    <name>kk::online::Pexels</name>
+    <message>
+        <source>Landscape</source>
+        <translation>横向</translation>
+    </message>
+    <message>
+        <source>Large</source>
+        <translation>大</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <translation>中</translation>
+    </message>
+    <message>
+        <source>Orientation</source>
+        <translation>方向</translation>
+    </message>
+    <message>
+        <source>Pexels License</source>
+        <translation>Pexels 许可协议</translation>
+    </message>
+    <message>
+        <source>Pexels photo %1</source>
+        <translation>Pexels 照片 %1</translation>
+    </message>
+    <message>
+        <source>Pexels video %1</source>
+        <translation>Pexels 视频 %1</translation>
+    </message>
+    <message>
+        <source>Portrait</source>
+        <translation>纵向</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>尺寸</translation>
+    </message>
+    <message>
+        <source>Small</source>
+        <translation>小</translation>
+    </message>
+    <message>
+        <source>Square</source>
+        <translation>方形</translation>
+    </message>
+    <message>
+        <source>The service sent an answer Kinoklip could not read.</source>
+        <translation>服务返回了 Kinoklip 无法读取的响应。</translation>
+    </message>
+</context>
+<context>
+    <name>kk::online::Transfer</name>
+    <message>
+        <source>Cancelled.</source>
+        <translation>已取消。</translation>
+    </message>
+    <message>
+        <source>Cannot write the file: %1</source>
+        <translation>无法写入文件：%1</translation>
+    </message>
+    <message>
+        <source>Refused a redirect to another address: %1</source>
+        <translation>已拒绝重定向到其他地址：%1</translation>
+    </message>
+    <message>
+        <source>Refused an address outside the service: %1</source>
+        <translation>已拒绝服务范围外的地址：%1</translation>
+    </message>
+    <message>
+        <source>The connection failed: %1</source>
+        <translation>连接失败：%1</translation>
+    </message>
+    <message>
+        <source>The download folder could not be created.</source>
+        <translation>无法创建下载文件夹。</translation>
+    </message>
+    <message>
+        <source>The download is incomplete. Try again.</source>
+        <translation>下载不完整，请重试。</translation>
+    </message>
+    <message>
+        <source>The file has the wrong size (%1 bytes, expected %2).</source>
+        <translation>文件大小不正确（%1 字节，应为 %2）。</translation>
+    </message>
+    <message>
+        <source>The file has the wrong size.</source>
+        <translation>文件大小不正确。</translation>
+    </message>
+    <message>
+        <source>The file is too large.</source>
+        <translation>文件过大。</translation>
+    </message>
+    <message>
+        <source>The service answered with error %1.</source>
+        <translation>服务返回错误 %1。</translation>
+    </message>
+    <message>
+        <source>The service could not continue the download. Try again.</source>
+        <translation>服务无法续传下载，请重试。</translation>
+    </message>
+    <message>
+        <source>The service did not answer in time.</source>
+        <translation>服务响应超时。</translation>
+    </message>
+    <message>
+        <source>The service refused the key. Check it in Preferences.</source>
+        <translation>服务拒绝了该密钥，请在首选项中检查。</translation>
+    </message>
+    <message>
+        <source>The service refused the request (%1).</source>
+        <translation>服务拒绝了请求（%1）。</translation>
+    </message>
+    <message>
+        <source>The service&apos;s limit of free searches is used up. Try again in %1 hours.</source>
+        <translation>该服务的免费搜索次数已用完，请在 %1 小时后重试。</translation>
+    </message>
+    <message>
+        <source>Too many requests. Try again in a few minutes.</source>
+        <translation>请求过于频繁，请几分钟后再试。</translation>
     </message>
 </context>
 </TS>

@@ -5,6 +5,7 @@
 #include "ui/common/Page.h"
 
 class QSplitter;
+class QStackedWidget;
 
 namespace kk {
 
@@ -13,6 +14,7 @@ class EmbeddedAudioPanel;
 class MediaBrowserPanel;
 class MediaPoolPanel;
 class MetadataPanel;
+class OnlineResourcesPanel;
 class ViewerPanel;
 
 /// Media page layout (PLAN §4):
@@ -47,6 +49,8 @@ private:
     MediaBrowserPanel* m_browser = nullptr;
     ViewerPanel* m_viewer = nullptr;
     MetadataPanel* m_metadata = nullptr;
+    OnlineResourcesPanel* m_online = nullptr;
+    QStackedWidget* m_source = nullptr; ///< media storage browser or Online Resources
     MediaPoolPanel* m_mediaPool = nullptr;
     QSplitter* m_topRow = nullptr;
     QSplitter* m_main = nullptr;

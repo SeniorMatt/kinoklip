@@ -56,6 +56,7 @@
 #include "ui/dialogs/ProjectSettingsDialog.h"
 #include "ui/dialogs/RelinkDialog.h"
 #include "ui/editindex/EditIndexPanel.h"
+#include "ui/online/OnlineResourcesPanel.h"
 #include "ui/effects/EffectsLibraryPanel.h"
 #include "ui/inspector/InspectorPanel.h"
 #include "ui/inspector/ParamGroupBox.h"
@@ -91,6 +92,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QLineEdit>
+#include <QListWidget>
 #include <QMenu>
 #include <QTabBar>
 #include <QMenuBar>
@@ -527,6 +529,26 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
 
     AppContext& ctx = window.context();
     int delayMs = kSettleDelayMs;
+    // KK_SCREENSHOT_ONLINE=words searches the page's Online Resources panel for them (goes
+    // online) and picks the first result.
+    auto searchOnline = [&delayMs](QWidget* page) {
+        const QString words = qEnvironmentVariable("KK_SCREENSHOT_ONLINE");
+        auto* online = page->findChild<OnlineResourcesPanel*>();
+        if (!online || online->isHidden() || words.isEmpty())
+            return;
+        online->findChild<QLineEdit*>(QStringLiteral("OnlineSearch"))->setText(words);
+        online->search();
+        auto* results = online->findChild<QListWidget*>(QStringLiteral("OnlineResults"));
+        QTimer::singleShot(7000, results, [results] { results->setCurrentRow(0); });
+        delayMs = 12000;
+    };
+    if (target == QLatin1String("media") && qEnvironmentVariableIsSet("KK_SCREENSHOT_ONLINE")) {
+        window.setCurrentPage(QStringLiteral("media"));
+        if (Page* media = window.page(QStringLiteral("media"))) {
+            media->setPanelVisible(PanelId::OnlineResources, true);
+            searchOnline(media);
+        }
+    }
     // "preferences[:section]" and "project-settings[:section]" open a dialog section.
     const QString section = target.section(QLatin1Char(':'), 1);
     const QString base = target.section(QLatin1Char(':'), 0, 0);
@@ -726,7 +748,7 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
     } else if (target == QLatin1String("edit-left")) {
         // Spec 262: the left column of the Edit page. KK_SCREENSHOT_LEFT=full|half (the toggle
         // left of the Media Pool button), KK_SCREENSHOT_LEFT_PANELS=a comma list of mediapool,
-        // effects, editindex, keyframes (the panels that are open; the others are closed).
+        // effects, editindex, keyframes, online (the panels that are open; the others are closed).
         EditPage* edit = window.editPage();
         const QStringList open = qEnvironmentVariable("KK_SCREENSHOT_LEFT_PANELS", QStringLiteral("effects"))
                                      .split(QLatin1Char(','), Qt::SkipEmptyParts);
@@ -734,6 +756,8 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
         edit->setPanelVisible(PanelId::Effects, open.contains(QLatin1String("effects")));
         edit->setPanelVisible(PanelId::EditIndex, open.contains(QLatin1String("editindex")));
         edit->setPanelVisible(PanelId::Keyframes, open.contains(QLatin1String("keyframes")));
+        edit->setPanelVisible(PanelId::OnlineResources, open.contains(QLatin1String("online")));
+        searchOnline(edit);
         edit->setLeftColumnFullHeight(qEnvironmentVariable("KK_SCREENSHOT_LEFT") == QLatin1String("full"));
         // Spec 272: KK_SCREENSHOT_RIGHT=full (the right column at full height), KK_SCREENSHOT_MIXER_RIGHT=1
         // (Inspector opened, then the Mixer switched into the right column), KK_SCREENSHOT_NO_TOOLBAR=1

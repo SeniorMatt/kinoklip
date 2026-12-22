@@ -9,6 +9,8 @@
 #include <QStringList>
 
 #include <functional>
+
+#include <functional>
 #include <optional>
 
 class QWidget;
@@ -16,6 +18,7 @@ class QWidget;
 namespace kk {
 
 struct AppContext;
+class MediaPool;
 
 /// Glob patterns of importable media files ("*.mp4", "*.wav", ...).
 [[nodiscard]] QStringList mediaFileNamePatterns();
@@ -39,7 +42,8 @@ struct AppContext;
 /// (parented to @p parent) listing files that could not be imported. Returns the new item ids.
 /// @p binId: the bin ("" = Master); none = importTargetBin().
 QStringList importMediaWithFeedback(AppContext& ctx, const QStringList& paths, QWidget* parent,
-    const std::optional<QString>& binId = std::nullopt);
+    const std::optional<QString>& binId = std::nullopt,
+    const std::function<void(MediaPool&, const QStringList& paths)>& after = {});
 
 /// Single-file project: copies the linked files of media pool items @p ids (empty = every
 /// item) into the project file and points the items at the stored copies, as one undoable

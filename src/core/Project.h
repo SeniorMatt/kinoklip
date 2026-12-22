@@ -480,7 +480,9 @@ public:
     void redo();
 
     /// Imports files into the media pool as one undoable step. Returns ids + warnings.
-    ImportResult importMedia(const QStringList& paths, const QString& binId = {});
+    /// @p after runs inside the same undo step, once the files are in the pool.
+    ImportResult importMedia(const QStringList& paths, const QString& binId = {},
+        const std::function<void(MediaPool&)>& after = {});
 
     /// Restores the active timeline + media pool state (not undoable itself).
     void restoreState(const TimelineData& timeline, const MediaPoolState& pool);

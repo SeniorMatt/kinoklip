@@ -31,6 +31,7 @@
 #include "ui/inspector/InspectorPanel.h"
 #include "ui/keyframes/KeyframesPanel.h"
 #include "ui/mediapool/MediaPoolPanel.h"
+#include "ui/online/OnlineResourcesPanel.h"
 #include "ui/mediapool/MetadataPanel.h"
 #include "ui/timeline/KeyframeLanes.h"
 #include "ui/timeline/TimelineController.h"
@@ -190,6 +191,8 @@ EditPage::EditPage(AppContext& ctx, QWidget* parent)
     // Keyframes: its toggle sits on the left of the interface toolbar like Media Pool, Effects
     // and Edit Index, and it docks in their column (Resolve 20); it can also float.
     m_leftColumn->addWidget(m_keyframes);
+    m_online = new OnlineResourcesPanel(ctx);
+    m_leftColumn->addWidget(m_online);
 
     m_rightColumn = makeSplitter(Qt::Vertical);
     m_rightColumn->addWidget(m_inspector);
@@ -243,11 +246,12 @@ EditPage::EditPage(AppContext& ctx, QWidget* parent)
         {PanelId::Metadata, m_metadata},
         {PanelId::Inspector, m_inspector},
         {PanelId::Keyframes, m_keyframes},
+        {PanelId::OnlineResources, m_online},
     };
     // Default visibility (first start): the media pool alone, like Resolve's Edit page; the
     // Inspector opens from the top bar or when a clip's effect / transition is clicked.
-    for (PanelId id : {PanelId::Effects, PanelId::EditIndex, PanelId::Transcript, PanelId::Mixer, PanelId::Metadata,
-             PanelId::Inspector, PanelId::Keyframes})
+    for (PanelId id : {PanelId::Effects, PanelId::EditIndex, PanelId::Transcript, PanelId::Mixer,
+             PanelId::Metadata, PanelId::Inspector, PanelId::Keyframes, PanelId::OnlineResources})
         m_panels.value(id)->hide();
     updateColumns();
     startuptrace::mark("EditPage: updateColumns");
@@ -649,8 +653,9 @@ QList<PanelId> EditPage::switchGroup(PanelId id)
     case PanelId::EditIndex:
     case PanelId::Transcript:
     case PanelId::Keyframes:
+    case PanelId::OnlineResources:
         return {PanelId::MediaPool, PanelId::Effects, PanelId::EditIndex, PanelId::Transcript,
-            PanelId::Keyframes};
+            PanelId::Keyframes, PanelId::OnlineResources};
     case PanelId::Inspector:
     case PanelId::Metadata:
     case PanelId::Mixer:
@@ -668,6 +673,7 @@ QSplitter* EditPage::columnOf(PanelId id) const
     case PanelId::EditIndex:
     case PanelId::Transcript:
     case PanelId::Keyframes:
+    case PanelId::OnlineResources:
         return m_leftColumn;
     case PanelId::Inspector:
     case PanelId::Metadata:
@@ -921,8 +927,8 @@ void EditPage::updateColumns()
     };
     placeColumns();
     const bool keyframesDocked = !PopOut::floating(m_keyframes) && m_keyframesShown;
-    m_leftColumn->setVisible(keyframesDocked || anyVisible({m_mediaPool, m_editIndex, m_transcript})
-        || !PopOut::gone(m_effects));
+    m_leftColumn->setVisible(keyframesDocked
+        || anyVisible({m_mediaPool, m_editIndex, m_transcript, m_online}) || !PopOut::gone(m_effects));
     m_rightColumn->setVisible(anyVisible({m_inspector, m_metadata})
         || (mixerInRightColumn() && !PopOut::gone(m_mixer)));
 }
@@ -1018,6 +1024,7 @@ void EditPage::setupPopOuts()
     add("effects", m_effects, tr("Effects"));
     add("editIndex", m_editIndex, tr("Edit Index"));
     add("transcript", m_transcript, tr("Transcript"));
+    add("onlineResources", m_online, tr("Online Resources"));
     add("sourceViewer", m_sourceViewer, tr("Source Viewer"));
     add("timelineViewer", m_timelineViewer, tr("Timeline Viewer"));
     add("inspector", m_inspector, tr("Inspector"));

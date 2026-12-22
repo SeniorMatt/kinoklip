@@ -512,6 +512,7 @@ private:
     /// Drop of files: imports those not in the media pool yet (current bin), returns the ids
     /// of every file in drag order (existing pool items reused).
     QStringList importDroppedFiles(const QStringList& files);
+    void dropOnlineResult(QDropEvent* event);
 
     // ---- Helpers (TimelineWidget.cpp) ----
     void onTimelineChanged();

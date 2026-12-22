@@ -241,6 +241,48 @@ private:
     QComboBox* m_gpu = nullptr;
 };
 
+// ---- System: Online Resources --------------------------------------------------------
+
+/// The user's own Pexels key and the folder of downloaded stock media (spec 295).
+class OnlinePage final : public SettingsPage
+{
+public:
+    explicit OnlinePage(QWidget* parent)
+        : SettingsPage(parent)
+    {
+        auto* form = makeForm(this);
+        const QSettings settings;
+        m_key = new QLineEdit(settings.value(QLatin1String(prefs::kPexelsKey)).toString());
+        m_key->setObjectName(QStringLiteral("PexelsKey"));
+        m_key->setEchoMode(QLineEdit::PasswordEchoOnEdit);
+        m_key->setMaxLength(200);
+        m_key->setToolTip(tr("Your own key, needed to search Pexels. It is kept in this "
+                             "computer's settings and left out of settings export."));
+        form->addRow(tr("Pexels API key"), m_key);
+        auto* link = new QLabel(QStringLiteral("<a href=\"https://www.pexels.com/api/\">%1</a>")
+                .arg(tr("Get a free key at pexels.com").toHtmlEscaped()));
+        link->setOpenExternalLinks(true);
+        form->addRow(QString(), link);
+        m_folder = new QLineEdit(settings.value(QLatin1String(prefs::kOnlineFolder)).toString());
+        m_folder->setObjectName(QStringLiteral("OnlineFolder"));
+        m_folder->setPlaceholderText(tr("\"Online Media\" next to the project file"));
+        m_folder->setToolTip(tr("Where downloaded stock media are saved (a full path). A "
+                                "single-file project stores them in the project file instead."));
+        form->addRow(tr("Download folder"), m_folder);
+    }
+
+    void apply() override
+    {
+        QSettings settings;
+        settings.setValue(QLatin1String(prefs::kPexelsKey), m_key->text().trimmed());
+        settings.setValue(QLatin1String(prefs::kOnlineFolder), m_folder->text().trimmed());
+    }
+
+private:
+    QLineEdit* m_key = nullptr;
+    QLineEdit* m_folder = nullptr;
+};
+
 // ---- System: Local Control -----------------------------------------------------------
 
 /// The switch for live control of the open window by local tools (spec 55.8).
@@ -1402,6 +1444,8 @@ void registerStandardSettingsPages(SettingsPageRegistry& registry, ActionRegistr
         [](QWidget* parent) { return new DecodePage(parent); });
     add("audio_io", tr("Audio I/O"), "audio-card", 40, system,
         [](QWidget* parent) { return new AudioIoPage(parent); });
+    add("online", tr("Online Resources"), "internet-web-browser", 45, system,
+        [](QWidget* parent) { return new OnlinePage(parent); });
     add("control", tr("Local Control"), "network-disconnect", 50, system,
         [](QWidget* parent) { return new ControlPage(parent); });
     // User sections. "ui" also receives the theme's "appearance" page.

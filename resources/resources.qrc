@@ -75,6 +75,7 @@
         <file>icons/kinoklip/panel_timeline.svg</file>
         <file>icons/kinoklip/panel_edit_index.svg</file>
         <file>icons/kinoklip/panel_transcript.svg</file>
+        <file>icons/kinoklip/panel_online.svg</file>
         <file>icons/kinoklip/panel_effects.svg</file>
         <file>icons/kinoklip/panel_inspector.svg</file>
         <file>icons/kinoklip/panel_keyframes.svg</file>
@@ -237,6 +238,7 @@
         <file>icons/project_settings.svg</file>
         <file>icons/panel_edit_index.svg</file>
         <file>icons/panel_transcript.svg</file>
+        <file>icons/panel_online.svg</file>
         <file>icons/panel_effects.svg</file>
         <file>icons/panel_inspector.svg</file>
         <file>icons/panel_media_pool.svg</file>

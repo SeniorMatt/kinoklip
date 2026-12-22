@@ -336,7 +336,7 @@ private slots:
             QStringLiteral("color_primaries"), QStringLiteral("color_curves"),
             QStringLiteral("color_qualifier"), QStringLiteral("color_windows"),
             QStringLiteral("color_luts"), QStringLiteral("color_clips"),
-            QStringLiteral("color_magic_mask")};
+            QStringLiteral("color_magic_mask"), QStringLiteral("online_resources")};
         int checked = 0;
         for (const GuideArticle& a : guide::index().articles()) {
             for (const QString& context : a.contexts) {

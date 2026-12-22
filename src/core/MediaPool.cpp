@@ -623,6 +623,19 @@ bool MediaPool::setMetadata(const QString& id, MediaMetadata metadata)
     return true;
 }
 
+bool MediaPool::setOnlineCredit(const QString& id, const OnlineCredit& credit)
+{
+    const int i = indexOfItem(id);
+    if (i < 0)
+        return false;
+    if (m_state.items[i].online == credit)
+        return true;
+    m_state.items[i].online = credit;
+    emit itemChanged(id);
+    touch();
+    return true;
+}
+
 const SmartBin* MediaPool::smartBin(const QString& id) const
 {
     for (const SmartBin& b : m_state.smartBins) {

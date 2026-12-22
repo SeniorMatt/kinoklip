@@ -18,7 +18,7 @@ bool operator==(const MediaItem& a, const MediaItem& b)
 {
     return a.id == b.id && a.path == b.path && a.name == b.name && a.binId == b.binId
         && a.kind == b.kind && a.timelineUid == b.timelineUid && a.cues == b.cues
-        && a.clipColor == b.clipColor && a.flags == b.flags && a.metadata == b.metadata
+        && a.clipColor == b.clipColor && a.flags == b.flags && a.metadata == b.metadata && a.online == b.online
         && a.addedMs == b.addedMs && a.fileModifiedMs == b.fileModifiedMs
         && a.attributes == b.attributes && a.transcripts == b.transcripts && sameMediaInfo(a.info, b.info);
 }

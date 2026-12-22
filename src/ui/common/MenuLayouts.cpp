@@ -75,6 +75,8 @@ Menu fileMenu()
             A("file.import_timeline", "Timeline…"),
             A("file.import_subtitle", "Subtitles…"),
             A("file.import_metadata", "Metadata To Media Pool…"),
+            S(),
+            A("view.toggle_online_resources", "Online Resources"),
         }),
         M("Export", {
             A("file.quick_export", "Quick Export…"),
@@ -86,6 +88,7 @@ Menu fileMenu()
             A("file.export_markers_csv", "Markers as CSV…"),
             S(),
             A("file.export_metadata", "Metadata From Media Pool…"),
+            A("file.copy_credits", "Copy Credits"),
         }),
         M("Project Tools", {
             A("file.pack_project", "Pack…"),

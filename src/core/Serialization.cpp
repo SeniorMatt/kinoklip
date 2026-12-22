@@ -1187,6 +1187,31 @@ MediaMetadata metadataFromJson(const QJsonObject& o)
     return m;
 }
 
+QJsonObject creditToJson(const OnlineCredit& c)
+{
+    return {{QLatin1String("service"), c.service}, {QLatin1String("title"), c.title},
+        {QLatin1String("author"), c.author}, {QLatin1String("authorUrl"), c.authorUrl},
+        {QLatin1String("sourceUrl"), c.sourceUrl}, {QLatin1String("licenceId"), c.licenceId},
+        {QLatin1String("licence"), c.licence}, {QLatin1String("licenceUrl"), c.licenceUrl},
+        {QLatin1String("downloaded"), c.downloadedMs}};
+}
+
+OnlineCredit creditFromJson(const QJsonObject& o)
+{
+    auto text = [&o](const char* key) { return o.value(QLatin1String(key)).toString(); };
+    OnlineCredit c;
+    c.service = text("service");
+    c.title = text("title");
+    c.author = text("author");
+    c.authorUrl = text("authorUrl");
+    c.sourceUrl = text("sourceUrl");
+    c.licenceId = text("licenceId");
+    c.licence = text("licence");
+    c.licenceUrl = text("licenceUrl");
+    c.downloadedMs = o.value(QLatin1String("downloaded")).toInteger(0);
+    return c;
+}
+
 /// Format 9 fields of an item (all optional: absent = default).
 void writeItemExtras(const MediaItem& m, QJsonObject& o)
 {
@@ -1196,6 +1221,8 @@ void writeItemExtras(const MediaItem& m, QJsonObject& o)
         o[QLatin1String("flags")] = QJsonArray::fromStringList(flagIds(m.flags));
     if (!m.metadata.isEmpty())
         o[QLatin1String("metadata")] = metadataToJson(m.metadata);
+    if (!m.online.isEmpty())
+        o[QLatin1String("online")] = creditToJson(m.online);
     if (m.addedMs > 0)
         o[QLatin1String("added")] = m.addedMs;
     if (m.fileModifiedMs > 0)
@@ -1214,6 +1241,7 @@ void readItemExtras(const QJsonObject& o, MediaItem& m)
         flags.append(f.toString());
     m.flags = flagsFromIds(flags);
     m.metadata = metadataFromJson(o.value(QLatin1String("metadata")).toObject());
+    m.online = creditFromJson(o.value(QLatin1String("online")).toObject());
     m.addedMs = o.value(QLatin1String("added")).toInteger(0);
     m.fileModifiedMs = o.value(QLatin1String("modified")).toInteger(0);
     m.transcripts = transcripts::fromJson(o.value(QLatin1String("transcripts")).toArray());

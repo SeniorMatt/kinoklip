@@ -2,6 +2,7 @@
 // MediaPoolPanel implementation: construction, views, bin list, per-bin view state, drops.
 // Context menus live in MediaPoolMenus.cpp, the undoable operations in MediaPoolOrganize.cpp.
 #include "ui/mediapool/MediaPoolPanel.h"
+#include "ui/online/OnlineImport.h"
 
 #include "core/ClipColors.h"
 #include "core/MediaPool.h"
@@ -1643,6 +1644,11 @@ bool isPoolDrag(const QMimeData* data)
     return data->hasFormat(QLatin1String(mime::MediaItems))
         || data->hasFormat(QLatin1String(BinList::kBinMime));
 }
+
+bool isOnlineDrag(const QMimeData* data)
+{
+    return data->hasFormat(QLatin1String(mime::OnlineResult));
+}
 } // namespace
 
 QString MediaPoolPanel::folderAt(const QPoint& pos) const
@@ -1663,7 +1669,8 @@ void MediaPoolPanel::dragEnterEvent(QDragEnterEvent* event)
 {
     // Files from the OS anywhere; clips and bins from the pool itself only onto a folder
     // (dragMoveEvent() decides per position).
-    if (platform::hasDroppedFiles(event->mimeData()) || isPoolDrag(event->mimeData()))
+    if (platform::hasDroppedFiles(event->mimeData()) || isPoolDrag(event->mimeData())
+        || isOnlineDrag(event->mimeData()))
         event->acceptProposedAction();
     else
         event->ignore();
@@ -1675,7 +1682,7 @@ void MediaPoolPanel::dragMoveEvent(QDragMoveEvent* event)
     // Explicit, so every move answers the compositor (Wayland: wl_data_offer.accept +
     // set_actions per motion); an unanswered offer is treated as "cannot drop here".
     const QMimeData* data = event->mimeData();
-    bool ok = platform::hasDroppedFiles(data);
+    bool ok = platform::hasDroppedFiles(data) || isOnlineDrag(data);
     if (!ok && isPoolDrag(data)) {
         const QString folder = folderAt(event->position().toPoint());
         ok = !folder.isEmpty()
@@ -1711,6 +1718,18 @@ void MediaPoolPanel::dropEvent(QDropEvent* event)
                       .split(QLatin1Char('\n'), Qt::SkipEmptyParts);
         // From the event loop: the source view is still inside its drag.
         QTimer::singleShot(0, this, [this, ids, folder] { moveItemsToBin(ids, folder); });
+        return;
+    }
+    if (isOnlineDrag(data)) {
+        online::Result result;
+        if (!online::Result::fromJson(data->data(QLatin1String(mime::OnlineResult)), &result)) {
+            event->ignore();
+            return;
+        }
+        event->acceptProposedAction();
+        const QString key = !folder.isEmpty() ? folder : importTargetKey();
+        QTimer::singleShot(0, this,
+            [this, result, key] { online::importResult(m_ctx, result, this, {}, key); });
         return;
     }
     const QStringList paths = platform::droppedLocalFiles(data);

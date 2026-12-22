@@ -3,6 +3,7 @@
 #pragma once
 
 #include "core/ClipAttributes.h"
+#include "core/OnlineCredit.h"
 #include "core/Subtitles.h"
 #include "core/Transcripts.h"
 #include "media/MediaInfo.h"
@@ -66,6 +67,7 @@ struct MediaItem
     /// Flags set on the item: bit i = flagPalette()[i]. Shared by every timeline clip of it.
     quint32 flags = 0;
     MediaMetadata metadata; ///< user metadata (Metadata panel)
+    OnlineCredit online; ///< author and licence of a download (spec 295); empty = own file
     /// When the item was added to the pool (ms since the epoch, UTC); 0 = unknown.
     qint64 addedMs = 0;
     /// Modification time of the file when it was imported / relinked (ms since the epoch,

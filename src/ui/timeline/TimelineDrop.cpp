@@ -23,12 +23,14 @@
 #include "ui/timeline/DroppedFileProbe.h"
 #include "ui/timeline/TimelineController.h"
 #include "ui/timeline/TimelineWidget.h"
+#include "ui/online/OnlineImport.h"
 
 #include <QDragEnterEvent>
 #include <QFileInfo>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QMimeData>
+#include <QPointer>
 #include <QTimer>
 
 namespace kk {
@@ -597,6 +599,10 @@ bool TimelineWidget::executeDrop(const DropPlan& plan)
 
 void TimelineWidget::dragEnterEvent(QDragEnterEvent* event)
 {
+    if (!m_options.readOnly && event->mimeData()->hasFormat(QLatin1String(mime::OnlineResult))) {
+        event->acceptProposedAction();
+        return;
+    }
     if (m_options.readOnly || !hasTimelineFormat(event->mimeData())) {
         event->ignore();
         return;
@@ -638,6 +644,10 @@ void TimelineWidget::dragMoveEvent(QDragMoveEvent* event)
 {
     m_dragPos = event->position();
     m_dragModifiers = event->modifiers();
+    if (!m_options.readOnly && event->mimeData()->hasFormat(QLatin1String(mime::OnlineResult))) {
+        event->acceptProposedAction(); // no ghost clip: the file is not there yet
+        return;
+    }
     const DropPlan plan = planDrop(event->mimeData(), event->position(), event->modifiers());
     showDropPreview(plan);
     if (plan.kind == DropPlan::Kind::None)
@@ -656,6 +666,10 @@ void TimelineWidget::dragLeaveEvent(QDragLeaveEvent*)
 
 void TimelineWidget::dropEvent(QDropEvent* event)
 {
+    if (!m_options.readOnly && event->mimeData()->hasFormat(QLatin1String(mime::OnlineResult))) {
+        dropOnlineResult(event);
+        return;
+    }
     DropPlan plan = planDrop(event->mimeData(), event->position(), event->modifiers());
     m_dragFiles.clear();
     clearDropPreview();
@@ -700,6 +714,37 @@ void TimelineWidget::dropEvent(QDropEvent* event)
             explainRefusedEffectDrop(event->mimeData());
         event->ignore();
     }
+}
+
+/// A result dragged from Online Resources: downloaded first, then placed at the dropped frame
+/// like a media pool item (spec 295).
+void TimelineWidget::dropOnlineResult(QDropEvent* event)
+{
+    online::Result result;
+    if (!online::Result::fromJson(
+            event->mimeData()->data(QLatin1String(mime::OnlineResult)), &result)) {
+        event->ignore();
+        return;
+    }
+    event->acceptProposedAction();
+    // The timeline may be scrolled or zoomed while downloading: keep the frame, not the pixel.
+    const double frame = m_layout.xToFrame(event->position().x());
+    const double y = event->position().y();
+    const Qt::KeyboardModifiers modifiers = event->modifiers();
+    const quint64 timeline = m_ctx.project->timeline()->data().uid;
+    QTimer::singleShot(0, this, [this, result, frame, y, modifiers, timeline] {
+        QPointer<TimelineWidget> self(this);
+        online::importResult(m_ctx, result, this, [self, frame, y, modifiers, timeline](
+                                                      const QStringList& ids) {
+            // On another timeline by now: the file stays in the media pool only.
+            if (!self || self->m_ctx.project->timeline()->data().uid != timeline)
+                return;
+            QMimeData items;
+            items.setData(QLatin1String(mime::MediaItems), ids.join(QLatin1Char('\n')).toUtf8());
+            const QPointF pos(self->m_layout.frameToX(frame), y);
+            self->executeDrop(self->planDrop(&items, pos, modifiers));
+        });
+    });
 }
 
 void TimelineWidget::explainRefusedEffectDrop(const QMimeData* mime)

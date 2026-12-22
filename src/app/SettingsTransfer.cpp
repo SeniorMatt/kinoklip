@@ -72,6 +72,7 @@ const QVector<Rule>& rules()
         skip("system/audioInputDevice");
         skip("color/lutFolders");
         skip("compositing/paramFile");
+        skip("online/"); // the user's Pexels key, a folder of this computer
         skip("paths/"); // last-used folders and the recent-projects list (a separate option)
         // Local Control is special-cased in apply(); it is the only Bool that may differ.
         add("control/localTools", Kind::Bool);

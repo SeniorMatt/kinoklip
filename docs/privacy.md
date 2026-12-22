@@ -9,7 +9,8 @@ explicitly choose to share it.**
 - No update checks or other "pings" from the app itself unless you ask: Help > Check for Updates asks GitHub for the newest release only when you open it, and "Check for updates automatically" in that window is off until you switch it on (then once a day, a few seconds after start). The request sends nothing about you or your projects. On Windows, "Update and Restart" downloads the package and compares its SHA-256 with the checksum file published next to it. On Linux, [Gear Lever](https://flathub.org/apps/it.mijorus.gearlever) and [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) look for
   new versions by reading the release files on GitHub; that happens in those tools, outside
   Kinoklip, when you ask them to.
-- Kinoklip makes no network requests, with one exception that you start yourself: the optional AI
+- Kinoklip makes no network requests on its own. Two things that you start yourself use the
+  network: the Online Resources search (below) and the optional AI
   models of Background Removal (one for people in video, one for any subject in still pictures).
   Nothing is fetched until you press **Download** in the dialog that
   shows the model's name, size, licence and source; the file comes over HTTPS from the model project's
@@ -17,6 +18,18 @@ explicitly choose to share it.**
   System > AI Models removes it). A model then runs entirely on your computer: no pictures, no
   names and no usage are sent anywhere, and no account is needed. Links (the user guide, a bug
   report) open in your web browser, and only when you click them.
+
+## Online Resources
+The **Online Resources** panel searches free stock video, photos and audio. Nothing is sent until
+you press **Search**. Then the service you chose (Wikimedia Commons, Openverse or Pexels) gets your
+search words and filters, and, like any web server, sees your IP address. Kinoklip connects over
+HTTPS to that service's own servers and file hosts only (for Openverse also the sites that hold the
+files, such as Flickr, Jamendo or Freesound), keeps no cookies, and identifies itself only as
+Kinoklip with its version and website. Thumbnails, previews and downloads of the results come from
+the same hosts. A **source page** link opens in your web browser when you click it.
+
+Pexels needs your own free API key. It stays in this computer's settings, is sent to
+`api.pexels.com` only, and is left out of settings export and of log files.
 
 ## Working with other programs
 **`kinoklip mcp`** lets an AI assistant that you set up yourself control Kinoklip with the same

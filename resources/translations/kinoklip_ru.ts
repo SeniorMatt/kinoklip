@@ -2237,6 +2237,10 @@ The program was probably closed by the system because the computer ran out of me
         <source>Von Kries</source>
         <translation>Von Kries</translation>
     </message>
+    <message>
+        <source>Online Resources</source>
+        <translation>Интернет-ресурсы</translation>
+    </message>
 </context>
 <context>
     <name>kk::ActionDescriptions</name>
@@ -3867,6 +3871,14 @@ The program was probably closed by the system because the computer ran out of me
     <message>
         <source>Exchanges what is on the first and the second screen.</source>
         <translation>Меняет местами содержимое первого и второго экрана.</translation>
+    </message>
+    <message>
+        <source>Copies the author and licence of everything from online used in the current timeline, ready to paste into a description.</source>
+        <translation>Копирует автора и лицензию всех материалов из интернета, использованных на текущем таймлайне, для вставки в описание.</translation>
+    </message>
+    <message>
+        <source>Shows or hides the Online Resources panel, which searches free stock video, photos and audio.</source>
+        <translation>Показывает или скрывает панель «Интернет-ресурсы» для поиска бесплатных стоковых видео, фото и аудио.</translation>
     </message>
 </context>
 <context>
@@ -24152,6 +24164,10 @@ You can also double-click the header, or drag the header out of the panel.</sour
         <source>Lists the panels of this page; choosing one opens it in its own window or docks it again.</source>
         <translation>Список панелей этой страницы: выбранная открывается в отдельном окне или прикрепляется обратно.</translation>
     </message>
+    <message>
+        <source>Online</source>
+        <translation>Из сети</translation>
+    </message>
 </context>
 <context>
     <name>kk::MakeMacroDialog</name>
@@ -27135,6 +27151,14 @@ Import files with %1 or drop them here.</source>
     <message>
         <source>Swap Screens</source>
         <translation>Поменять экраны местами</translation>
+    </message>
+    <message>
+        <source>Copy Credits</source>
+        <translation>Копировать указание авторов</translation>
+    </message>
+    <message>
+        <source>Online Resources</source>
+        <translation>Интернет-ресурсы</translation>
     </message>
 </context>
 <context>
@@ -37955,6 +37979,14 @@ Restart Kinoklip to apply them.</source>
         <source>&amp;Swap Screens</source>
         <translation>Поменять &amp;экраны местами</translation>
     </message>
+    <message>
+        <source>&amp;Copy Credits</source>
+        <translation>&amp;Копировать указание авторов</translation>
+    </message>
+    <message>
+        <source>Online Resources</source>
+        <translation>Интернет-ресурсы</translation>
+    </message>
 </context>
 <context>
     <name>kk::StoragePage</name>
@@ -44384,6 +44416,558 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>%1 — %2</source>
         <translation>%1 — %2</translation>
+    </message>
+</context>
+<context>
+    <name>kk::OnlinePage</name>
+    <message>
+        <source>&quot;Online Media&quot; next to the project file</source>
+        <translation>«Online Media» рядом с файлом проекта</translation>
+    </message>
+    <message>
+        <source>Download folder</source>
+        <translation>Папка загрузок</translation>
+    </message>
+    <message>
+        <source>Get a free key at pexels.com</source>
+        <translation>Получить бесплатный ключ на pexels.com</translation>
+    </message>
+    <message>
+        <source>Pexels API key</source>
+        <translation>Ключ API Pexels</translation>
+    </message>
+    <message>
+        <source>Where downloaded stock media are saved (a full path). A single-file project stores them in the project file instead.</source>
+        <translation>Куда сохраняются скачанные материалы (полный путь). Проект в одном файле хранит их внутри файла проекта.</translation>
+    </message>
+    <message>
+        <source>Your own key, needed to search Pexels. It is kept in this computer&apos;s settings and left out of settings export.</source>
+        <translation>Ваш собственный ключ для поиска в Pexels. Хранится в настройках этого компьютера и не попадает в экспорт настроек.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::OnlineResourcesPanel</name>
+    <message>
+        <source>%1 needs your own free key. Add it in Preferences.</source>
+        <translation>Для %1 нужен ваш собственный бесплатный ключ. Добавьте его в настройках.</translation>
+    </message>
+    <message>
+        <source>%1: Any</source>
+        <translation>%1: любое</translation>
+    </message>
+    <message>
+        <source>Audio</source>
+        <translation>Аудио</translation>
+    </message>
+    <message>
+        <source>Author: %1</source>
+        <translation>Автор: %1</translation>
+    </message>
+    <message>
+        <source>Copy Credits</source>
+        <translation>Копировать указание авторов</translation>
+    </message>
+    <message>
+        <source>Import</source>
+        <translation>Импорт</translation>
+    </message>
+    <message>
+        <source>Licence: %1</source>
+        <translation>Лицензия: %1</translation>
+    </message>
+    <message>
+        <source>Load More</source>
+        <translation>Загрузить ещё</translation>
+    </message>
+    <message>
+        <source>Loading…</source>
+        <translation>Загрузка…</translation>
+    </message>
+    <message>
+        <source>Nothing found.</source>
+        <translation>Ничего не найдено.</translation>
+    </message>
+    <message>
+        <source>Online Resources</source>
+        <translation>Интернет-ресурсы</translation>
+    </message>
+    <message>
+        <source>Open Preferences</source>
+        <translation>Открыть настройки</translation>
+    </message>
+    <message>
+        <source>Photos</source>
+        <translation>Фото</translation>
+    </message>
+    <message>
+        <source>Photos and videos provided by Pexels: %1</source>
+        <translation>Фото и видео предоставлены Pexels: %1</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>Воспроизвести</translation>
+    </message>
+    <message>
+        <source>Results from %1</source>
+        <translation>Результаты из %1</translation>
+    </message>
+    <message>
+        <source>Search</source>
+        <translation>Найти</translation>
+    </message>
+    <message>
+        <source>Search free media</source>
+        <translation>Поиск бесплатных материалов</translation>
+    </message>
+    <message>
+        <source>Searches free stock video, photos and audio and shows each result&apos;s author and licence; import a result or drag it onto the media pool or the timeline.</source>
+        <translation>Ищет бесплатные видео, фото и аудио и показывает автора и лицензию каждого результата; импортируйте его или перетащите в медиапул или на таймлайн.</translation>
+    </message>
+    <message>
+        <source>Searching %1…</source>
+        <translation>Поиск в %1…</translation>
+    </message>
+    <message>
+        <source>Source page on %1</source>
+        <translation>Страница источника на %1</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Стоп</translation>
+    </message>
+    <message>
+        <source>The service that is searched.</source>
+        <translation>Сервис, в котором выполняется поиск.</translation>
+    </message>
+    <message>
+        <source>Untitled</source>
+        <translation>Без названия</translation>
+    </message>
+    <message>
+        <source>Video</source>
+        <translation>Видео</translation>
+    </message>
+    <message>
+        <source>Your search words are sent to %1.</source>
+        <translation>Поисковые слова отправляются в %1.</translation>
+    </message>
+    <message>
+        <source>not stated</source>
+        <translation>не указана</translation>
+    </message>
+    <message>
+        <source>unknown</source>
+        <translation>неизвестен</translation>
+    </message>
+</context>
+<context>
+    <name>kk::online</name>
+    <message>
+        <source>&quot;%1&quot; by %2 (%3)</source>
+        <translation>«%1», автор: %2 (%3)</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; by %2 on Pexels: %3</source>
+        <translation>«%1», автор: %2, на Pexels: %3</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; could not be downloaded.</source>
+        <translation>Не удалось скачать «%1».</translation>
+    </message>
+    <message>
+        <source>2 to 10 minutes</source>
+        <translation>От 2 до 10 минут</translation>
+    </message>
+    <message>
+        <source>30 seconds to 2 minutes</source>
+        <translation>От 30 секунд до 2 минут</translation>
+    </message>
+    <message>
+        <source>Any</source>
+        <translation>Любое</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Отмена</translation>
+    </message>
+    <message>
+        <source>Changes allowed</source>
+        <translation>Изменения разрешены</translation>
+    </message>
+    <message>
+        <source>Check the licence on the source page before using this file.</source>
+        <translation>Перед использованием проверьте лицензию на странице источника.</translation>
+    </message>
+    <message>
+        <source>Commercial use allowed</source>
+        <translation>Коммерческое использование разрешено</translation>
+    </message>
+    <message>
+        <source>Commercial use and changes</source>
+        <translation>Коммерческое использование и изменения</translation>
+    </message>
+    <message>
+        <source>Copy Credits</source>
+        <translation>Копировать указание авторов</translation>
+    </message>
+    <message>
+        <source>Downloading &quot;%1&quot;…</source>
+        <translation>Скачивание «%1»…</translation>
+    </message>
+    <message>
+        <source>Landscape</source>
+        <translation>Альбомная</translation>
+    </message>
+    <message>
+        <source>Large</source>
+        <translation>Большой</translation>
+    </message>
+    <message>
+        <source>Length</source>
+        <translation>Длительность</translation>
+    </message>
+    <message>
+        <source>Licence</source>
+        <translation>Лицензия</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <translation>Средний</translation>
+    </message>
+    <message>
+        <source>Online Resources</source>
+        <translation>Интернет-ресурсы</translation>
+    </message>
+    <message>
+        <source>Openverse answered: %1</source>
+        <translation>Ответ Openverse: %1</translation>
+    </message>
+    <message>
+        <source>Orientation</source>
+        <translation>Ориентация</translation>
+    </message>
+    <message>
+        <source>Over 10 minutes</source>
+        <translation>Более 10 минут</translation>
+    </message>
+    <message>
+        <source>Pexels License</source>
+        <translation>Лицензия Pexels</translation>
+    </message>
+    <message>
+        <source>Pexels photo %1</source>
+        <translation>Фото Pexels %1</translation>
+    </message>
+    <message>
+        <source>Pexels video %1</source>
+        <translation>Видео Pexels %1</translation>
+    </message>
+    <message>
+        <source>Portrait</source>
+        <translation>Книжная</translation>
+    </message>
+    <message>
+        <source>Public domain</source>
+        <translation>Общественное достояние</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Размер</translation>
+    </message>
+    <message>
+        <source>Small</source>
+        <translation>Маленький</translation>
+    </message>
+    <message>
+        <source>Square</source>
+        <translation>Квадратная</translation>
+    </message>
+    <message>
+        <source>The credits are on the clipboard.</source>
+        <translation>Указание авторов скопировано в буфер обмена.</translation>
+    </message>
+    <message>
+        <source>The current timeline uses no media from online.</source>
+        <translation>На текущем таймлайне нет материалов из интернета.</translation>
+    </message>
+    <message>
+        <source>The licence does not allow changes: do not publish an edited version.</source>
+        <translation>Лицензия запрещает изменения: не публикуйте отредактированную версию.</translation>
+    </message>
+    <message>
+        <source>The licence does not allow commercial use.</source>
+        <translation>Лицензия запрещает коммерческое использование.</translation>
+    </message>
+    <message>
+        <source>The service sent an answer Kinoklip could not read.</source>
+        <translation>Сервис прислал ответ, который Kinoklip не смог прочитать.</translation>
+    </message>
+    <message>
+        <source>The works above may have been edited (cut, cropped or otherwise changed).</source>
+        <translation>Перечисленные произведения могли быть изменены (обрезаны, кадрированы или иначе отредактированы).</translation>
+    </message>
+    <message>
+        <source>Under 30 seconds</source>
+        <translation>Меньше 30 секунд</translation>
+    </message>
+    <message>
+        <source>Untitled</source>
+        <translation>Без названия</translation>
+    </message>
+    <message>
+        <source>Wikimedia Commons answered: %1</source>
+        <translation>Ответ Wikimedia Commons: %1</translation>
+    </message>
+    <message>
+        <source>Wikimedia Commons search is busy. Try again in a moment.</source>
+        <translation>Поиск Wikimedia Commons перегружен. Повторите чуть позже.</translation>
+    </message>
+    <message>
+        <source>licence not stated</source>
+        <translation>лицензия не указана</translation>
+    </message>
+    <message>
+        <source>licensed under %1</source>
+        <translation>по лицензии %1</translation>
+    </message>
+    <message>
+        <source>public domain</source>
+        <translation>общественное достояние</translation>
+    </message>
+    <message>
+        <source>unknown author</source>
+        <translation>неизвестен</translation>
+    </message>
+</context>
+<context>
+    <name>kk::online::Commons</name>
+    <message>
+        <source>Licence</source>
+        <translation>Лицензия</translation>
+    </message>
+    <message>
+        <source>Public domain</source>
+        <translation>Общественное достояние</translation>
+    </message>
+    <message>
+        <source>Wikimedia Commons answered: %1</source>
+        <translation>Ответ Wikimedia Commons: %1</translation>
+    </message>
+    <message>
+        <source>Wikimedia Commons search is busy. Try again in a moment.</source>
+        <translation>Поиск Wikimedia Commons перегружен. Повторите чуть позже.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::online::ImportJob</name>
+    <message>
+        <source>&quot;%1&quot; could not be downloaded.</source>
+        <translation>Не удалось скачать «%1».</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Отмена</translation>
+    </message>
+    <message>
+        <source>Downloading &quot;%1&quot;…</source>
+        <translation>Скачивание «%1»…</translation>
+    </message>
+    <message>
+        <source>Licence</source>
+        <translation>Лицензия</translation>
+    </message>
+    <message>
+        <source>Online Resources</source>
+        <translation>Интернет-ресурсы</translation>
+    </message>
+</context>
+<context>
+    <name>kk::online::Openverse</name>
+    <message>
+        <source>2 to 10 minutes</source>
+        <translation>От 2 до 10 минут</translation>
+    </message>
+    <message>
+        <source>30 seconds to 2 minutes</source>
+        <translation>От 30 секунд до 2 минут</translation>
+    </message>
+    <message>
+        <source>Changes allowed</source>
+        <translation>Изменения разрешены</translation>
+    </message>
+    <message>
+        <source>Commercial use allowed</source>
+        <translation>Коммерческое использование разрешено</translation>
+    </message>
+    <message>
+        <source>Commercial use and changes</source>
+        <translation>Коммерческое использование и изменения</translation>
+    </message>
+    <message>
+        <source>Landscape</source>
+        <translation>Альбомная</translation>
+    </message>
+    <message>
+        <source>Length</source>
+        <translation>Длительность</translation>
+    </message>
+    <message>
+        <source>Licence</source>
+        <translation>Лицензия</translation>
+    </message>
+    <message>
+        <source>Openverse answered: %1</source>
+        <translation>Ответ Openverse: %1</translation>
+    </message>
+    <message>
+        <source>Orientation</source>
+        <translation>Ориентация</translation>
+    </message>
+    <message>
+        <source>Over 10 minutes</source>
+        <translation>Более 10 минут</translation>
+    </message>
+    <message>
+        <source>Portrait</source>
+        <translation>Книжная</translation>
+    </message>
+    <message>
+        <source>Public domain</source>
+        <translation>Общественное достояние</translation>
+    </message>
+    <message>
+        <source>Square</source>
+        <translation>Квадратная</translation>
+    </message>
+    <message>
+        <source>The service sent an answer Kinoklip could not read.</source>
+        <translation>Сервис прислал ответ, который Kinoklip не смог прочитать.</translation>
+    </message>
+    <message>
+        <source>Under 30 seconds</source>
+        <translation>Меньше 30 секунд</translation>
+    </message>
+</context>
+<context>
+    <name>kk::online::Pexels</name>
+    <message>
+        <source>Landscape</source>
+        <translation>Альбомная</translation>
+    </message>
+    <message>
+        <source>Large</source>
+        <translation>Большой</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <translation>Средний</translation>
+    </message>
+    <message>
+        <source>Orientation</source>
+        <translation>Ориентация</translation>
+    </message>
+    <message>
+        <source>Pexels License</source>
+        <translation>Лицензия Pexels</translation>
+    </message>
+    <message>
+        <source>Pexels photo %1</source>
+        <translation>Фото Pexels %1</translation>
+    </message>
+    <message>
+        <source>Pexels video %1</source>
+        <translation>Видео Pexels %1</translation>
+    </message>
+    <message>
+        <source>Portrait</source>
+        <translation>Книжная</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Размер</translation>
+    </message>
+    <message>
+        <source>Small</source>
+        <translation>Маленький</translation>
+    </message>
+    <message>
+        <source>Square</source>
+        <translation>Квадратная</translation>
+    </message>
+    <message>
+        <source>The service sent an answer Kinoklip could not read.</source>
+        <translation>Сервис прислал ответ, который Kinoklip не смог прочитать.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::online::Transfer</name>
+    <message>
+        <source>Cancelled.</source>
+        <translation>Отменено.</translation>
+    </message>
+    <message>
+        <source>Cannot write the file: %1</source>
+        <translation>Не удаётся записать файл: %1</translation>
+    </message>
+    <message>
+        <source>Refused a redirect to another address: %1</source>
+        <translation>Перенаправление на другой адрес отклонено: %1</translation>
+    </message>
+    <message>
+        <source>Refused an address outside the service: %1</source>
+        <translation>Адрес вне сервиса отклонён: %1</translation>
+    </message>
+    <message>
+        <source>The connection failed: %1</source>
+        <translation>Ошибка соединения: %1</translation>
+    </message>
+    <message>
+        <source>The download folder could not be created.</source>
+        <translation>Не удалось создать папку загрузок.</translation>
+    </message>
+    <message>
+        <source>The download is incomplete. Try again.</source>
+        <translation>Файл скачан не полностью. Повторите попытку.</translation>
+    </message>
+    <message>
+        <source>The file has the wrong size (%1 bytes, expected %2).</source>
+        <translation>Неверный размер файла (%1 байт, ожидалось %2).</translation>
+    </message>
+    <message>
+        <source>The file has the wrong size.</source>
+        <translation>Неверный размер файла.</translation>
+    </message>
+    <message>
+        <source>The file is too large.</source>
+        <translation>Файл слишком большой.</translation>
+    </message>
+    <message>
+        <source>The service answered with error %1.</source>
+        <translation>Сервис ответил ошибкой %1.</translation>
+    </message>
+    <message>
+        <source>The service could not continue the download. Try again.</source>
+        <translation>Сервис не смог продолжить загрузку. Повторите попытку.</translation>
+    </message>
+    <message>
+        <source>The service did not answer in time.</source>
+        <translation>Сервис не ответил вовремя.</translation>
+    </message>
+    <message>
+        <source>The service refused the key. Check it in Preferences.</source>
+        <translation>Сервис отклонил ключ. Проверьте его в настройках.</translation>
+    </message>
+    <message>
+        <source>The service refused the request (%1).</source>
+        <translation>Сервис отклонил запрос (%1).</translation>
+    </message>
+    <message>
+        <source>The service&apos;s limit of free searches is used up. Try again in %1 hours.</source>
+        <translation>Лимит бесплатных запросов сервиса исчерпан. Повторите через %1 ч.</translation>
+    </message>
+    <message>
+        <source>Too many requests. Try again in a few minutes.</source>
+        <translation>Слишком много запросов. Повторите через несколько минут.</translation>
     </message>
 </context>
 </TS>

@@ -13,10 +13,12 @@
 #include "ui/mediapool/MediaBrowserPanel.h"
 #include "ui/mediapool/MediaPoolPanel.h"
 #include "ui/mediapool/MetadataPanel.h"
+#include "ui/online/OnlineResourcesPanel.h"
 #include "ui/viewer/ViewerPanel.h"
 
 #include <QSettings>
 #include <QSplitter>
+#include <QStackedWidget>
 #include <QVBoxLayout>
 
 namespace kk {
@@ -29,13 +31,18 @@ MediaPage::MediaPage(AppContext& ctx, QWidget* parent)
     m_viewer = new ViewerPanel(ViewerPanel::Mode::Source, ctx);
     m_metadata = new MetadataPanel(ctx);
     m_mediaPool = new MediaPoolPanel(ctx);
+    // Online Resources takes the media storage browser's place while it is shown.
+    m_online = new OnlineResourcesPanel(ctx);
+    m_source = new QStackedWidget;
+    m_source->addWidget(m_browser);
+    m_source->addWidget(m_online);
 
     if (style::resolveLook()) {
         buildResolveLayout();
     } else {
         m_topRow = new PanelSplitter(Qt::Horizontal);
         m_topRow->setChildrenCollapsible(false);
-        m_topRow->addWidget(m_browser);
+        m_topRow->addWidget(m_source);
         m_topRow->addWidget(m_viewer);
         m_topRow->addWidget(m_metadata);
         m_topRow->setStretchFactor(1, 1);
@@ -105,7 +112,7 @@ void MediaPage::buildResolveLayout()
 
     m_topRow = new PanelSplitter(Qt::Horizontal);
     m_topRow->setChildrenCollapsible(false);
-    m_topRow->addWidget(m_browser);
+    m_topRow->addWidget(m_source);
     m_topRow->addWidget(m_viewer);
     m_topRow->setStretchFactor(1, 1);
     setDefaultSizes(m_topRow, {750, 750}, 1);
@@ -142,6 +149,8 @@ QWidget* MediaPage::panel(PanelId id) const
         return m_mediaPool;
     case PanelId::Metadata:
         return m_metadata;
+    case PanelId::OnlineResources:
+        return m_online;
     default:
         return nullptr;
     }
@@ -157,7 +166,10 @@ void MediaPage::setPanelVisible(PanelId id, bool visible)
     QWidget* w = panel(id);
     if (!w || w->isHidden() == !visible)
         return;
-    w->setVisible(visible);
+    if (id == PanelId::OnlineResources)
+        m_source->setCurrentWidget(visible ? w : m_browser);
+    else
+        w->setVisible(visible);
     emit panelVisibilityChanged(id, visible);
 }
 
@@ -180,7 +192,7 @@ void MediaPage::saveLayout(QSettings& settings) const
     }
     m_browser->saveSplitterSizes(settings, QStringLiteral("browserPanel/"));
     m_mediaPool->saveSplitterSizes(settings, QStringLiteral("mediaPoolPanel/"));
-    for (PanelId id : {PanelId::MediaPool, PanelId::Metadata})
+    for (PanelId id : {PanelId::MediaPool, PanelId::Metadata, PanelId::OnlineResources})
         settings.setValue(QStringLiteral("visible/") + panelIdToString(id), isPanelVisible(id));
 }
 
@@ -197,7 +209,7 @@ void MediaPage::restoreLayout(const QSettings& settings)
     }
     m_browser->restoreSplitterSizes(settings, QStringLiteral("browserPanel/"));
     m_mediaPool->restoreSplitterSizes(settings, QStringLiteral("mediaPoolPanel/"));
-    for (PanelId id : {PanelId::MediaPool, PanelId::Metadata}) {
+    for (PanelId id : {PanelId::MediaPool, PanelId::Metadata, PanelId::OnlineResources}) {
         const QString key = QStringLiteral("visible/") + panelIdToString(id);
         if (settings.contains(key))
             setPanelVisible(id, settings.value(key).toBool());

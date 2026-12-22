@@ -1,4 +1,4 @@
-461 menu entries in 13 menus; 68 panels
+463 menu entries in 13 menus; 70 panels
 
 # Menu and panel reference
 
@@ -47,6 +47,7 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 | Export > Timeline Markers to EDL… |  | Writes the timeline markers to an EDL file. |
 | Export > Timeline Markers to CSV… |  | Writes the timeline markers to a CSV file that opens in a spreadsheet. |
 | Export > Metadata From Media Pool… |  | Writes the metadata of every media pool clip to a CSV file that opens in a spreadsheet. |
+| Export > Copy Credits |  | Copies the author and licence of everything from online used in the current timeline, ready to paste into a description. |
 | Proxy and Optimized Media > Generate Optimized Media |  | Creates optimized media (a file that is easier to play) for the selected clips. |
 | Proxy and Optimized Media > Generate Proxy Media |  | Creates proxy media (small, fast copies) for the selected clips. |
 | Proxy and Optimized Media > Stop Generating |  | Stops making proxy and optimized media. |
@@ -389,6 +390,7 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 | Show Panel in Workspace > Edit Index (toggle) |  | Shows or hides the Edit Index panel. |
 | Show Panel in Workspace > Transcript (toggle) |  | Shows or hides the Transcript panel: edit the video by editing the text of what is said. |
 | Show Panel in Workspace > Keyframes (toggle) |  | Shows or hides the Keyframes panel. |
+| Show Panel in Workspace > Online Resources (toggle) |  | Shows or hides the Online Resources panel, which searches free stock video, photos and audio. |
 | Show Panel in Workspace > Keyframes Panel: Toggle Keyframe / Curve |  | Switches the Keyframes panel between the keyframe view and the curve view. |
 | Show Panel in Workspace > Nodes (toggle) |  | Shows or hides the node editor. |
 | Show Panel in Workspace > Spline (toggle) |  | Shows or hides the Spline panel of the Compositing page: the curves of the selected nodes' animated parameters, with Smooth, Linear, Step, Ease, Reverse, Time Stretch and Loop. |
@@ -542,6 +544,7 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 | Media Pool | The project's media in bins (Master, smart bins, power bins), as posters or a list, with search and colour filter; clips are dragged from here to the timeline. |
 | Media Storage | Browses the folders of this computer and adds media files to the media pool. |
 | Metadata | Shows the details of the selected media and lets you edit its shot, scene and notes fields. |
+| Online Resources | Searches free stock video, photos and audio and shows each result's author and licence; import a result or drag it onto the media pool or the timeline. |
 | Source Viewer | Shows the clip chosen in the media pool, with in and out points and a scrub bar. |
 
 ### Cut page
@@ -567,6 +570,7 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 | Media Pool | The project's media in bins (Master, smart bins, power bins), as posters or a list, with search and colour filter; clips are dragged from here to the timeline. |
 | Metadata | Shows the details of the selected media and lets you edit its shot, scene and notes fields. |
 | Mixer | A strip for each audio track and each bus, with its level and meter. |
+| Online Resources | Searches free stock video, photos and audio and shows each result's author and licence; import a result or drag it onto the media pool or the timeline. |
 | Source Viewer | Shows the clip chosen in the media pool, with in and out points and a scrub bar. |
 | Timeline | The timeline with its tool bar: tracks, clips, editing tools, snapping and zoom. |
 | Timeline Viewer | Shows the picture of the timeline at the playhead, with transport controls. |
@@ -639,7 +643,7 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 
 # Streamlined menu layout
 
-Preferences > UI Settings > Menu layout offers the menus above (Resolve, the default) or this arrangement (Streamlined): 461 commands in 15 tables (menus, page menus and the last table), no menu longer than 12 entries, grouped by task, with plain names. The commands, their keys and descriptions are the same in both. The page menu (Cut, Nodes or Grade) is shown on its page only; the tables below list all three. Commands that are on no menu are in the last table.
+Preferences > UI Settings > Menu layout offers the menus above (Resolve, the default) or this arrangement (Streamlined): 463 commands in 15 tables (menus, page menus and the last table), no menu longer than 12 entries, grouped by task, with plain names. The commands, their keys and descriptions are the same in both. The page menu (Cut, Nodes or Grade) is shown on its page only; the tables below list all three. Commands that are on no menu are in the last table.
 
 ## Streamlined Kinoklip
 
@@ -665,12 +669,14 @@ Preferences > UI Settings > Menu layout offers the menus above (Resolve, the def
 | Import > Timeline… |  | Reads a timeline from an OpenTimelineIO file into the project as a new timeline. |
 | Import > Subtitles… |  | Adds a SubRip (.srt) or WebVTT (.vtt) subtitle file to the media pool. |
 | Import > Metadata To Media Pool… |  | Reads a CSV file and sets the description, comments, keywords, scene, shot, take, camera, angle, good take, rating, clip color and flags of the media pool clips with the same file name. |
+| Import > Online Resources (toggle) |  | Shows or hides the Online Resources panel, which searches free stock video, photos and audio. |
 | Export > Quick Export… |  | Renders the timeline with a preset to a file name and folder you choose, without opening the Deliver page. |
 | Export > Timeline as EDL… |  | Writes the timeline as an edit decision list (EDL) file. |
 | Export > Timeline as OpenTimelineIO… |  | Writes the timeline as an OpenTimelineIO file for other editors. |
 | Export > Markers as EDL… |  | Writes the timeline markers to an EDL file. |
 | Export > Markers as CSV… |  | Writes the timeline markers to a CSV file that opens in a spreadsheet. |
 | Export > Metadata From Media Pool… |  | Writes the metadata of every media pool clip to a CSV file that opens in a spreadsheet. |
+| Export > Copy Credits |  | Copies the author and licence of everything from online used in the current timeline, ready to paste into a description. |
 | Project Tools > Pack… |  | Packs a linked project and all the media it uses into one single-file project. |
 | Project Tools > Unpack… |  | Writes the media of a single-file project to a folder and continues with a linked project. |
 | Project Tools > Compact… |  | Rewrites a single-file project without unused media and old versions, to make it smaller. |

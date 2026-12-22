@@ -135,6 +135,8 @@ public:
     /// Stores the transcript of one audio stream (replacing that stream's). False for an unknown
     /// id or when nothing changed.
     bool setTranscript(const QString& id, const MediaTranscript& transcript);
+    /// Where a downloaded item comes from (spec 295). False if there is no such item.
+    bool setOnlineCredit(const QString& id, const OnlineCredit& credit);
 
     // ---- Smart bins ----
 

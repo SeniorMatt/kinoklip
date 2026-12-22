@@ -10,7 +10,7 @@ Resolve's documentation).
 - **likely**: believed correct, not verified against a running Resolve;
 - **unsure**: best guess; please correct in the keymap file (and here) if it differs.
 
-Counts: 451 commands; sure 107, likely 138, unsure 206.
+Counts: 453 commands; sure 107, likely 138, unsure 208.
 
 Mouse (EditBehaviour, Preferences > Editing): wheel scrolls the tracks vertically, Ctrl+wheel
 scrolls the timeline horizontally, Alt+wheel zooms the timeline (around the playhead by default;
@@ -42,6 +42,7 @@ that every command has an entry and that no key is used twice.
 | Export Project Archive (the project and its media into one .dra folder) | `file.export_archive` | (none) | likely | File > Project Tools in Resolve; no default key known |
 | Restore Project Archive (copy an archive folder back and open it) | `file.restore_archive` | (none) | likely | File > Project Tools in Resolve; no default key known |
 | Export Metadata (clip metadata of the media pool to a CSV file) | `file.export_metadata` | (none) | likely | File > Export > Metadata in Resolve; no default key known |
+| Copy Credits (author and licence of the online media in the timeline) | `file.copy_credits` | (none) | unsure | Kinoklip's own; no default key |
 | Import Metadata (clip metadata of the media pool from a CSV file) | `file.import_metadata` | (none) | likely | File > Import > Metadata in Resolve; no default key known |
 | Save Layout as Preset | `settings.layout_save` | (none) | likely | Workspace > Layout Presets in Resolve; no default key known |
 | Import Layout Preset (a .kklayout file) | `settings.layout_import` | (none) | unsure | Kinoklip's own; Resolve's layout presets have no import command here, so no key |
@@ -280,6 +281,7 @@ that every command has an entry and that no key is used twice.
 | Spline panel (Compositing page curves of the selected nodes) | `view.toggle_spline` | (none) | unsure | interface bar toggle; no default key known, none assigned |
 | Nodes panel (Compositing page node editor) | `view.toggle_nodes` | (none) | unsure | interface bar toggle; no default key known, none assigned |
 | Keyframes panel (keyframe editor window) | `view.toggle_keyframes` | (none) | unsure | Kinoklip's large keyframe editor; no default key is known, none assigned. |
+| Online Resources panel (free stock media) | `view.toggle_online_resources` | (none) | unsure | Kinoklip's own; no default key |
 | Keyframes Panel: Toggle Keyframe / Curve | `view.keyframes_panel_toggle_view` | (none) | unsure | Third-party guides name a Toggle Keyframe/Curve command in Resolve's Keyboard Customization, with no default key; none assigned. |
 | Gallery panel (Color page stills) | `view.toggle_gallery` | (none) | unsure | Color page interface bar toggle; no default key known, none assigned |
 | LUTs | `view.show_luts` | (none) | unsure |  |

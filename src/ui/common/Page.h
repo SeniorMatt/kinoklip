@@ -32,7 +32,8 @@ enum class PanelId {
     Gallery, ///< Color page stills
     Clips, ///< Color page thumbnail strip
     ColorTimeline, ///< Color page mini timeline
-    Scopes ///< Color page scopes
+    Scopes, ///< Color page scopes
+    OnlineResources ///< free stock media search (Edit and Media page)
 };
 
 /// Stable string of a PanelId, used for settings keys ("mediaPool", "inspector", ...).
@@ -67,13 +68,15 @@ enum class PanelId {
         return QStringLiteral("colorTimeline");
     case PanelId::Scopes:
         return QStringLiteral("scopes");
+    case PanelId::OnlineResources:
+        return QStringLiteral("onlineResources");
     }
     return {};
 }
 
 /// All toggleable panels, in interface-toolbar order.
 inline constexpr PanelId kAllPanels[] = {PanelId::MediaPool, PanelId::Effects, PanelId::EditIndex,
-    PanelId::Transcript, PanelId::Keyframes, PanelId::Gallery, PanelId::Clips, PanelId::ColorTimeline, PanelId::Nodes,
+    PanelId::Transcript, PanelId::Keyframes, PanelId::OnlineResources, PanelId::Gallery, PanelId::Clips, PanelId::ColorTimeline, PanelId::Nodes,
     PanelId::Spline, PanelId::Scopes, PanelId::Mixer, PanelId::Metadata, PanelId::Inspector};
 
 /// A full-window page selected from the page bar. Pages report which toggleable panels they

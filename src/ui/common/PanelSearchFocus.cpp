@@ -46,6 +46,8 @@ QString searchPanelKey(PanelId id)
         return QStringLiteral("effects");
     case PanelId::EditIndex:
         return QStringLiteral("edit_index");
+    case PanelId::OnlineResources:
+        return QStringLiteral("online_resources");
     default:
         return {};
     }

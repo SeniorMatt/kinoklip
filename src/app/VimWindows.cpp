@@ -67,6 +67,8 @@ const char* toggleAction(const QString& key)
         return "view.toggle_edit_index";
     if (key == QLatin1String("keyframes"))
         return "view.toggle_keyframes";
+    if (key == QLatin1String("online_resources"))
+        return "view.toggle_online_resources";
     if (key == QLatin1String("inspector"))
         return "view.toggle_inspector";
     if (key == QLatin1String("mixer"))

@@ -90,6 +90,29 @@
       ]
     },
     {
+      "id": "use-free-stock-media",
+      "title": "Use free stock media",
+      "file": "use-free-stock-media.md",
+      "summary": "Search free video, photos and audio, import them and copy the credits their licences ask for.",
+      "keywords": [
+        "stock",
+        "online resources",
+        "pexels",
+        "openverse",
+        "wikimedia",
+        "free music",
+        "free video",
+        "credits",
+        "attribution",
+        "licence"
+      ],
+      "contexts": [
+        "panel:online_resources",
+        "action:view.toggle_online_resources",
+        "action:file.copy_credits"
+      ]
+    },
+    {
       "id": "relink-missing-files",
       "title": "Relink files that moved or were renamed",
       "file": "relink-missing-files.md",

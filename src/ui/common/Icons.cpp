@@ -84,6 +84,7 @@ constexpr ThemeIcon kThemeIcons[] = {
     {"panel_lightbox",   "view-preview"},
     {"panel_luts",       "color-management"},
     {"panel_metadata",   "documentinfo"},
+    {"panel_online",     "internet-web-browser"},
     {"panel_mixer",      "view-media-equalizer"},
     {"panel_transcript", "draw-text"},
     {"pause",            "media-playback-pause"},

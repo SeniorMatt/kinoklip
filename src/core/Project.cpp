@@ -952,10 +952,13 @@ void Project::redo()
     m_undoStack->redo();
 }
 
-ImportResult Project::importMedia(const QStringList& paths, const QString& binId)
+ImportResult Project::importMedia(const QStringList& paths, const QString& binId,
+    const std::function<void(MediaPool&)>& after)
 {
     beginEdit(tr("Import Media"));
     ImportResult result = m_mediaPool->importFiles(paths, binId);
+    if (after)
+        after(*m_mediaPool);
     endEdit();
     return result;
 }

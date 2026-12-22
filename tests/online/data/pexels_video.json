@@ -1,0 +1,9 @@
+{"page": 1, "per_page": 20, "total_results": 41, "next_page": "https://api.pexels.com/v1/videos/search?page=2",
+ "videos": [{"id": 1448735, "width": 4096, "height": 2160, "duration": 32,
+   "url": "https://www.pexels.com/video/video-of-forest-1448735/",
+   "image": "https://images.pexels.com/videos/1448735/preview.jpg",
+   "user": {"id": 574687, "name": "Ruvim Miksanskiy", "url": "https://www.pexels.com/@digitech"},
+   "video_files": [
+     {"id": 1, "quality": "sd", "file_type": "video/mp4", "width": 640, "height": 338, "link": "https://videos.pexels.com/video-files/1448735/sd.mp4"},
+     {"id": 2, "quality": "uhd", "file_type": "video/mp4", "width": 4096, "height": 2160, "link": "https://videos.pexels.com/video-files/1448735/uhd.mp4"},
+     {"id": 3, "quality": "hd", "file_type": "video/mp4", "width": 1920, "height": 1012, "link": "https://videos.pexels.com/video-files/1448735/hd.mp4"}]}]}

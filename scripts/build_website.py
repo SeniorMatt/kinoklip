@@ -26,7 +26,7 @@ GITHUB = "https://github.com/SeniorMatt/kinoklip"
 SITE_URL = "https://seniormatt.github.io/kinoklip/"
 
 # The guide's contents, in reading order. An article that is not listed ends up under "More", with a warning.
-START = ["install-kinoklip", "getting-started", "import-your-clips", "cut-and-arrange-clips", "colour-correct-a-clip",
+START = ["install-kinoklip", "getting-started", "import-your-clips", "use-free-stock-media", "cut-and-arrange-clips", "colour-correct-a-clip",
          "export-for-youtube"]
 GROUPS = [
     ("Start here", START),

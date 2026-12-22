@@ -81,6 +81,7 @@ const ActionSpec kActions[] = {
     {"file.export", "file.export_markers_edl", QT_TRANSLATE_NOOP("kk::StandardActions", "Timeline &Markers to EDL…")},
     {"file.export", "file.export_markers_csv", QT_TRANSLATE_NOOP("kk::StandardActions", "Timeline Markers to &CSV…")},
     {"file.export", "file.export_metadata", QT_TRANSLATE_NOOP("kk::StandardActions", "Metadata From Media &Pool…")},
+    {"file.export", "file.copy_credits", QT_TRANSLATE_NOOP("kk::StandardActions", "&Copy Credits")},
     {"file", ">mediapool",            QT_TRANSLATE_NOOP("kk::StandardActions", "Pro&xy and Optimized Media")},
     // Media pool organisation commands acting on the visible media pool (bins branch).
     {"file", ">mediapool.organize",   QT_TRANSLATE_NOOP("kk::StandardActions", "Media &Pool")},
@@ -342,6 +343,7 @@ const ActionSpec kActions[] = {
     {"view.panels", "view.toggle_edit_index", QT_TRANSLATE_NOOP("kk::StandardActions", "Edit Index"), "panel_edit_index", true},
     {"view.panels", "view.toggle_transcript", QT_TRANSLATE_NOOP("kk::StandardActions", "Transcript"), "panel_transcript", true},
     {"view.panels", "view.toggle_keyframes", QT_TRANSLATE_NOOP("kk::StandardActions", "Keyframes"), "panel_keyframes", true},
+    {"view.panels", "view.toggle_online_resources", QT_TRANSLATE_NOOP("kk::StandardActions", "Online Resources"), "panel_online", true},
     {"view.panels", "view.keyframes_panel_toggle_view", QT_TRANSLATE_NOOP("kk::StandardActions", "Keyframes Panel: Toggle Keyframe / Curve"), "curve_editor"},
     {"view.panels", "view.toggle_nodes",     QT_TRANSLATE_NOOP("kk::StandardActions", "Nodes"), "panel_nodes", true},
     {"view.panels", "view.toggle_spline",    QT_TRANSLATE_NOOP("kk::StandardActions", "Spline"), "panel_spline", true},
