@@ -447,6 +447,12 @@ QString applyScheme(QApplication& app, const QString& id)
         s.headerBackground
             = KColorScheme(QPalette::Active, KColorScheme::Header, scheme).background().color();
         s.roles = rolesFromConfig(scheme);
+        // Plasma colours the title bar from this file, and it reads it itself: a scheme inside the
+        // program (":/...") or inside the Flatpak sandbox is not there for it, and the title bar
+        // turned white. Our copy in the cache folder has the same path inside and outside.
+        const bool hidden = path.startsWith(QLatin1Char(':')) || QFile::exists(QStringLiteral("/.flatpak-info"));
+        if (const QString copy = hidden ? bundledSchemeOnDisk(use) : QString(); !copy.isEmpty())
+            app.setProperty("KDE_COLOR_SCHEME_PATH", copy);
     }
     return use;
 #else

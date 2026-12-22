@@ -4976,6 +4976,18 @@ The program was probably closed by the system because the computer ran out of me
         <source>Reset Blur</source>
         <translation>Скинути розмиття</translation>
     </message>
+    <message>
+        <source>R</source>
+        <translation>R</translation>
+    </message>
+    <message>
+        <source>G</source>
+        <translation>G</translation>
+    </message>
+    <message>
+        <source>B</source>
+        <translation>B</translation>
+    </message>
 </context>
 <context>
     <name>kk::BugReportDialog</name>
@@ -21159,10 +21171,6 @@ Standard transition of this project</source>
         <source>PQ and HLG need the Rec.2020 color space.</source>
         <translation>PQ і HLG потребують колірного простору Rec.2020.</translation>
     </message>
-    <message>
-        <source>Extra parameters are written as key=value, separated by colons; &quot;%1&quot; is not.</source>
-        <translation>Додаткові параметри пишуться як key=value через двокрапку; «%1» — не так.</translation>
-    </message>
 </context>
 <context>
     <name>kk::FaderWidget</name>
@@ -33748,22 +33756,6 @@ The timelines that use the project settings are converted: clips, markers and ef
         <source>How this project is stored. Changing it converts the project the next time you save: the new file is written next to the old one, which stays in place.</source>
         <translation>Як зберігається цей проєкт. Зміна перетворює проєкт під час наступного збереження: новий файл записується поруч зі старим, який залишається на місці.</translation>
     </message>
-    <message>
-        <source>SDR (Rec.709)</source>
-        <translation>SDR (Rec.709)</translation>
-    </message>
-    <message>
-        <source>HDR (PQ / HLG)</source>
-        <translation>HDR (PQ / HLG)</translation>
-    </message>
-    <message>
-        <source>HDR keeps highlights and wide-gamut colours from the source to the render. The viewer shows them tone-mapped. Titles and graphics are at 203 nits.</source>
-        <translation>HDR зберігає світла та кольори широкого охоплення від джерела до рендеру. Переглядач показує їх із тональною компресією. Титри та графіка — 203 ніти.</translation>
-    </message>
-    <message>
-        <source>Timeline color space</source>
-        <translation>Колірний простір таймлайну</translation>
-    </message>
 </context>
 <context>
     <name>kk::ProxyMedia</name>
@@ -35059,18 +35051,6 @@ The timelines that use the project settings are converted: clips, markers and ef
         <source>Tiles</source>
         <translation>Плитки</translation>
     </message>
-    <message>
-        <source>Measure from the picture</source>
-        <translation>Виміряти за зображенням</translation>
-    </message>
-    <message>
-        <source>MaxCLL and MaxFALL are measured from the rendered picture. This renders the picture once more.</source>
-        <translation>MaxCLL і MaxFALL вимірюються за відрендереним зображенням. Для цього воно рендериться ще раз.</translation>
-    </message>
-    <message>
-        <source>Advanced encoder settings</source>
-        <translation>Розширені налаштування кодувальника</translation>
-    </message>
 </context>
 <context>
     <name>kk::RgbMixerPanel</name>
@@ -35097,6 +35077,34 @@ The timelines that use the project settings are converted: clips, markers and ef
     <message>
         <source>Reset RGB Mixer</source>
         <translation>Скинути RGB-мікшер</translation>
+    </message>
+    <message>
+        <source>R</source>
+        <translation>R</translation>
+    </message>
+    <message>
+        <source>G</source>
+        <translation>G</translation>
+    </message>
+    <message>
+        <source>B</source>
+        <translation>B</translation>
+    </message>
+    <message>
+        <source>Red Output</source>
+        <translation>Вихід червоного</translation>
+    </message>
+    <message>
+        <source>Green Output</source>
+        <translation>Вихід зеленого</translation>
+    </message>
+    <message>
+        <source>Blue Output</source>
+        <translation>Вихід синього</translation>
+    </message>
+    <message>
+        <source>Gray Output</source>
+        <translation>Вихід сірого</translation>
     </message>
 </context>
 <context>
@@ -43216,77 +43224,10 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     </message>
 </context>
 <context>
-    <name>kk::deliver::EncoderTuningBox</name>
+    <name>kk::LevelBar</name>
     <message>
-        <source>Automatic</source>
-        <translation>Авто</translation>
-    </message>
-    <message>
-        <source>None</source>
-        <translation>Немає</translation>
-    </message>
-    <message>
-        <source> kb/s</source>
-        <translation> кбіт/с</translation>
-    </message>
-    <message>
-        <source> kbit</source>
-        <translation> кбіт</translation>
-    </message>
-    <message>
-        <source>Two passes</source>
-        <translation>Два проходи</translation>
-    </message>
-    <message>
-        <source>The picture is rendered twice; the second pass spreads the average bit rate better. Needs &quot;Restrict to&quot; a bit rate.</source>
-        <translation>Зображення рендериться двічі; другий прохід краще розподіляє середній бітрейт. Потрібне обмеження бітрейту.</translation>
-    </message>
-    <message>
-        <source>Passed to x264 or x265 as written. The encoder checks them before the render starts.</source>
-        <translation>Передаються в x264 або x265 як є. Кодувальник перевіряє їх до початку рендеру.</translation>
-    </message>
-    <message>
-        <source>Preset</source>
-        <translation>Пресет</translation>
-    </message>
-    <message>
-        <source>Tune</source>
-        <translation>Налаштування під матеріал</translation>
-    </message>
-    <message>
-        <source>Profile</source>
-        <translation>Профіль</translation>
-    </message>
-    <message>
-        <source>Level</source>
-        <translation>Рівень</translation>
-    </message>
-    <message>
-        <source>Maximum bit rate</source>
-        <translation>Максимальний бітрейт</translation>
-    </message>
-    <message>
-        <source>Buffer size</source>
-        <translation>Розмір буфера</translation>
-    </message>
-    <message>
-        <source>B-frames</source>
-        <translation>B-кадри</translation>
-    </message>
-    <message>
-        <source>Reference frames</source>
-        <translation>Опорні кадри</translation>
-    </message>
-    <message>
-        <source>Extra parameters</source>
-        <translation>Додаткові параметри</translation>
-    </message>
-</context>
-<context>
-    <name>kk::exporter::VideoEncoder</name>
-    <message>
-        <source>The encoder does not accept the advanced settings: %1</source>
-        <translation>Кодувальник не приймає розширені налаштування: %1</translation>
+        <source>%1: drag up or down, Shift for fine steps; double-click resets it</source>
+        <translation>%1: тягніть угору або вниз, Shift для точного налаштування; подвійне клацання скидає</translation>
     </message>
 </context>
 </TS>

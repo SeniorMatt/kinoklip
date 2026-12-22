@@ -4968,6 +4968,18 @@ Probablemente el sistema cerró el programa porque el equipo se quedó sin memor
         <source>Reset Blur</source>
         <translation>Restablecer desenfoque</translation>
     </message>
+    <message>
+        <source>R</source>
+        <translation>R</translation>
+    </message>
+    <message>
+        <source>G</source>
+        <translation>G</translation>
+    </message>
+    <message>
+        <source>B</source>
+        <translation>B</translation>
+    </message>
 </context>
 <context>
     <name>kk::BugReportDialog</name>
@@ -21146,10 +21158,6 @@ Transición estándar de este proyecto</translation>
         <source>PQ and HLG need the Rec.2020 color space.</source>
         <translation>PQ y HLG necesitan el espacio de color Rec.2020.</translation>
     </message>
-    <message>
-        <source>Extra parameters are written as key=value, separated by colons; &quot;%1&quot; is not.</source>
-        <translation>Los parámetros adicionales se escriben como clave=valor separados por dos puntos; &quot;%1&quot; no lo está.</translation>
-    </message>
 </context>
 <context>
     <name>kk::FaderWidget</name>
@@ -33723,22 +33731,6 @@ Las líneas de tiempo que usan los ajustes del proyecto se convierten: los clips
         <source>How this project is stored. Changing it converts the project the next time you save: the new file is written next to the old one, which stays in place.</source>
         <translation>Cómo se almacena este proyecto. Cambiarlo convierte el proyecto la próxima vez que guardes: el archivo nuevo se escribe junto al antiguo, que se queda donde está.</translation>
     </message>
-    <message>
-        <source>SDR (Rec.709)</source>
-        <translation>SDR (Rec.709)</translation>
-    </message>
-    <message>
-        <source>HDR (PQ / HLG)</source>
-        <translation>HDR (PQ / HLG)</translation>
-    </message>
-    <message>
-        <source>HDR keeps highlights and wide-gamut colours from the source to the render. The viewer shows them tone-mapped. Titles and graphics are at 203 nits.</source>
-        <translation>HDR conserva las altas luces y los colores de gama amplia desde la fuente hasta el render. El visor los muestra con mapeo de tonos. Los títulos y gráficos están a 203 nits.</translation>
-    </message>
-    <message>
-        <source>Timeline color space</source>
-        <translation>Espacio de color de la línea de tiempo</translation>
-    </message>
 </context>
 <context>
     <name>kk::ProxyMedia</name>
@@ -35034,18 +35026,6 @@ Las líneas de tiempo que usan los ajustes del proyecto se convierten: los clips
         <source>Tiles</source>
         <translation>Mosaicos</translation>
     </message>
-    <message>
-        <source>Measure from the picture</source>
-        <translation>Medir de la imagen</translation>
-    </message>
-    <message>
-        <source>MaxCLL and MaxFALL are measured from the rendered picture. This renders the picture once more.</source>
-        <translation>MaxCLL y MaxFALL se miden en la imagen renderizada. La imagen se renderiza una vez más.</translation>
-    </message>
-    <message>
-        <source>Advanced encoder settings</source>
-        <translation>Ajustes avanzados del codificador</translation>
-    </message>
 </context>
 <context>
     <name>kk::RgbMixerPanel</name>
@@ -35072,6 +35052,34 @@ Las líneas de tiempo que usan los ajustes del proyecto se convierten: los clips
     <message>
         <source>Reset RGB Mixer</source>
         <translation>Restablecer mezclador RGB</translation>
+    </message>
+    <message>
+        <source>R</source>
+        <translation>R</translation>
+    </message>
+    <message>
+        <source>G</source>
+        <translation>G</translation>
+    </message>
+    <message>
+        <source>B</source>
+        <translation>B</translation>
+    </message>
+    <message>
+        <source>Red Output</source>
+        <translation>Salida roja</translation>
+    </message>
+    <message>
+        <source>Green Output</source>
+        <translation>Salida verde</translation>
+    </message>
+    <message>
+        <source>Blue Output</source>
+        <translation>Salida azul</translation>
+    </message>
+    <message>
+        <source>Gray Output</source>
+        <translation>Salida gris</translation>
     </message>
 </context>
 <context>
@@ -43189,77 +43197,10 @@ Los clips, marcadores y efectos se mantienen en el mismo momento y los fotograma
     </message>
 </context>
 <context>
-    <name>kk::deliver::EncoderTuningBox</name>
+    <name>kk::LevelBar</name>
     <message>
-        <source>Automatic</source>
-        <translation>Automático</translation>
-    </message>
-    <message>
-        <source>None</source>
-        <translation>Ninguno</translation>
-    </message>
-    <message>
-        <source> kb/s</source>
-        <translation> kb/s</translation>
-    </message>
-    <message>
-        <source> kbit</source>
-        <translation> kbit</translation>
-    </message>
-    <message>
-        <source>Two passes</source>
-        <translation>Dos pasadas</translation>
-    </message>
-    <message>
-        <source>The picture is rendered twice; the second pass spreads the average bit rate better. Needs &quot;Restrict to&quot; a bit rate.</source>
-        <translation>La imagen se renderiza dos veces; la segunda pasada reparte mejor la tasa de bits media. Requiere limitar la tasa de bits.</translation>
-    </message>
-    <message>
-        <source>Passed to x264 or x265 as written. The encoder checks them before the render starts.</source>
-        <translation>Se pasan a x264 o x265 tal como están. El codificador los comprueba antes de renderizar.</translation>
-    </message>
-    <message>
-        <source>Preset</source>
-        <translation>Ajuste</translation>
-    </message>
-    <message>
-        <source>Tune</source>
-        <translation>Optimización</translation>
-    </message>
-    <message>
-        <source>Profile</source>
-        <translation>Perfil</translation>
-    </message>
-    <message>
-        <source>Level</source>
-        <translation>Nivel</translation>
-    </message>
-    <message>
-        <source>Maximum bit rate</source>
-        <translation>Tasa de bits máxima</translation>
-    </message>
-    <message>
-        <source>Buffer size</source>
-        <translation>Tamaño del búfer</translation>
-    </message>
-    <message>
-        <source>B-frames</source>
-        <translation>Fotogramas B</translation>
-    </message>
-    <message>
-        <source>Reference frames</source>
-        <translation>Fotogramas de referencia</translation>
-    </message>
-    <message>
-        <source>Extra parameters</source>
-        <translation>Parámetros adicionales</translation>
-    </message>
-</context>
-<context>
-    <name>kk::exporter::VideoEncoder</name>
-    <message>
-        <source>The encoder does not accept the advanced settings: %1</source>
-        <translation>El codificador no acepta los ajustes avanzados: %1</translation>
+        <source>%1: drag up or down, Shift for fine steps; double-click resets it</source>
+        <translation>%1: arrastra arriba o abajo, Mayús para pasos finos; doble clic lo restablece</translation>
     </message>
 </context>
 </TS>

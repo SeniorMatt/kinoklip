@@ -1,10 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "export/HdrConvert.h"
 
-#include <QFloat16>
-
-#include <cstring>
-
 #include <algorithm>
 #include <cmath>
 
@@ -17,27 +13,6 @@ constexpr int kEncodeSteps = 4096;
 // BT.709 to BT.2020 primaries on linear light (ITU-R BT.2087).
 constexpr float kM[3][3] = {{0.6274039f, 0.3292830f, 0.0433131f},
     {0.0690973f, 0.9195404f, 0.0113623f}, {0.0163914f, 0.0880133f, 0.8955953f}};
-
-constexpr int kPqSteps = 16384;
-
-/// Extended sRGB half floats (their bits are the index) to linear light.
-const float* halfToLinear()
-{
-    static const std::vector<float> table = [] {
-        std::vector<float> t(65536);
-        for (int i = 0; i < 65536; ++i) {
-            qfloat16 h;
-            const auto bits = uint16_t(i);
-            std::memcpy(&h, &bits, sizeof bits);
-            const float v = float(h);
-            const float a = std::isfinite(v) ? std::fabs(v) : 0.0f;
-            const float l = a <= 0.04045f ? a / 12.92f : std::pow((a + 0.055f) / 1.055f, 2.4f);
-            t[size_t(i)] = std::copysign(l, v);
-        }
-        return t;
-    }();
-    return table.data();
-}
 
 } // namespace
 
@@ -72,14 +47,8 @@ double srgbEncode(double l)
 }
 
 SdrToHdr::SdrToHdr(HdrTransfer transfer, bool rec2020)
-    : m_transfer(transfer)
-    , m_rec2020(rec2020 || transfer != HdrTransfer::Sdr)
+    : m_rec2020(rec2020 || transfer != HdrTransfer::Sdr)
 {
-    if (transfer == HdrTransfer::Pq) {
-        m_pq.resize(kPqSteps + 1);
-        for (int i = 0; i <= kPqSteps; ++i)
-            m_pq[size_t(i)] = float(pqEncode(10000.0 * std::pow(double(i) / kPqSteps, 4)) * 65535.0);
-    }
     for (int i = 0; i < 256; ++i)
         m_linear[size_t(i)] = float(srgbDecode(i / 255.0));
     // Output curve over linear light 0..1 (1 = SDR white). Indexed by sqrt(linear) so the
@@ -131,73 +100,6 @@ void SdrToHdr::convertRow(const QRgb* in, uint16_t* out, int width) const
         out[3 * x + 1] = curve(g);
         out[3 * x + 2] = curve(b);
     }
-}
-
-void SdrToHdr::convertWorkingRow(const uint16_t* in, uint16_t* out, int width) const
-{
-    const float* lin = halfToLinear();
-    // HLG display light of reference white, 203 / 1000 cd/m2 (BT.2408).
-    static const float white = float(std::pow(double(kHlgReferenceWhiteScene), 1.2));
-    for (int x = 0; x < width; ++x, in += 4, out += 3) {
-        const float r = lin[in[0]], g = lin[in[1]], b = lin[in[2]];
-        float c[3] = {r, g, b};
-        if (m_rec2020) {
-            for (int i = 0; i < 3; ++i)
-                c[i] = kM[i][0] * r + kM[i][1] * g + kM[i][2] * b;
-        }
-        for (float& v : c)
-            v = std::max(v, 0.0f);
-        if (m_transfer == HdrTransfer::Pq) {
-            for (int i = 0; i < 3; ++i) {
-                const float nits = std::min(c[i] * float(kHdrReferenceWhiteNits), 10000.0f);
-                const float p = std::sqrt(std::sqrt(nits / 10000.0f)) * float(kPqSteps);
-                const int k = std::min(int(p), kPqSteps - 1);
-                const float f = p - float(k);
-                out[i] = uint16_t(m_pq[size_t(k)] + (m_pq[size_t(k) + 1] - m_pq[size_t(k)]) * f + 0.5f);
-            }
-        } else if (m_transfer == HdrTransfer::Hlg) {
-            const float yd = (0.2627f * c[0] + 0.6780f * c[1] + 0.0593f * c[2]) * white;
-            const float gain = yd > 0.0f ? white * std::pow(yd, -0.2f / 1.2f) : 0.0f;
-            for (int i = 0; i < 3; ++i)
-                out[i] = uint16_t(hlgEncode(c[i] * gain) * 65535.0 + 0.5);
-        } else {
-            for (int i = 0; i < 3; ++i)
-                out[i] = uint16_t(srgbEncode(std::min(c[i], 1.0f)) * 65535.0 + 0.5);
-        }
-    }
-}
-
-void LightMeter::add(const QImage& working)
-{
-    if (working.format() != QImage::Format_RGBA16FPx4_Premultiplied || working.isNull())
-        return;
-    const float* lin = halfToLinear();
-    double sum = 0.0;
-    float peak = 0.0f;
-    for (int y = 0; y < working.height(); ++y) {
-        const auto* in = reinterpret_cast<const uint16_t*>(working.constScanLine(y));
-        for (int x = 0; x < working.width(); ++x, in += 4) {
-            const float r = lin[in[0]], g = lin[in[1]], b = lin[in[2]];
-            float m = 0.0f;
-            for (int i = 0; i < 3; ++i)
-                m = std::max(m, kM[i][0] * r + kM[i][1] * g + kM[i][2] * b);
-            m = std::min(m * float(kHdrReferenceWhiteNits), 10000.0f);
-            peak = std::max(peak, m);
-            sum += m;
-        }
-    }
-    m_cll = std::max(m_cll, double(peak));
-    m_fall = std::max(m_fall, sum / (double(working.width()) * working.height()));
-}
-
-int LightMeter::maxCll() const
-{
-    return int(std::lround(m_cll));
-}
-
-int LightMeter::maxFall() const
-{
-    return int(std::lround(m_fall));
 }
 
 std::array<uint16_t, 3> SdrToHdr::convertPixel(int r, int g, int b) const

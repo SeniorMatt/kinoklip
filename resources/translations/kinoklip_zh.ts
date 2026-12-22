@@ -4960,6 +4960,18 @@ The program was probably closed by the system because the computer ran out of me
         <source>Reset Blur</source>
         <translation>重置模糊</translation>
     </message>
+    <message>
+        <source>R</source>
+        <translation>R</translation>
+    </message>
+    <message>
+        <source>G</source>
+        <translation>G</translation>
+    </message>
+    <message>
+        <source>B</source>
+        <translation>B</translation>
+    </message>
 </context>
 <context>
     <name>kk::BugReportDialog</name>
@@ -21133,10 +21145,6 @@ Standard transition of this project</source>
         <source>VAAPI (Intel/AMD)</source>
         <translation>VAAPI（Intel/AMD）</translation>
     </message>
-    <message>
-        <source>Extra parameters are written as key=value, separated by colons; &quot;%1&quot; is not.</source>
-        <translation>额外参数应写成 key=value 并用冒号分隔；“%1”不符合。</translation>
-    </message>
 </context>
 <context>
     <name>kk::FaderWidget</name>
@@ -33698,22 +33706,6 @@ The timelines that use the project settings are converted: clips, markers and ef
         <source>How this project is stored. Changing it converts the project the next time you save: the new file is written next to the old one, which stays in place.</source>
         <translation>此项目的存储方式。更改后将在下次保存时转换项目：新文件写在旧文件旁边，旧文件保持原样。</translation>
     </message>
-    <message>
-        <source>SDR (Rec.709)</source>
-        <translation>SDR (Rec.709)</translation>
-    </message>
-    <message>
-        <source>HDR (PQ / HLG)</source>
-        <translation>HDR (PQ / HLG)</translation>
-    </message>
-    <message>
-        <source>HDR keeps highlights and wide-gamut colours from the source to the render. The viewer shows them tone-mapped. Titles and graphics are at 203 nits.</source>
-        <translation>HDR 从素材到渲染保留高光和广色域颜色。检视器以色调映射方式显示。字幕和图形为 203 尼特。</translation>
-    </message>
-    <message>
-        <source>Timeline color space</source>
-        <translation>时间线色彩空间</translation>
-    </message>
 </context>
 <context>
     <name>kk::ProxyMedia</name>
@@ -35009,18 +35001,6 @@ The timelines that use the project settings are converted: clips, markers and ef
         <source>Tiles</source>
         <translation>平铺</translation>
     </message>
-    <message>
-        <source>Measure from the picture</source>
-        <translation>从画面测量</translation>
-    </message>
-    <message>
-        <source>MaxCLL and MaxFALL are measured from the rendered picture. This renders the picture once more.</source>
-        <translation>根据渲染出的画面测量 MaxCLL 和 MaxFALL。画面会多渲染一遍。</translation>
-    </message>
-    <message>
-        <source>Advanced encoder settings</source>
-        <translation>编码器高级设置</translation>
-    </message>
 </context>
 <context>
     <name>kk::RgbMixerPanel</name>
@@ -35047,6 +35027,34 @@ The timelines that use the project settings are converted: clips, markers and ef
     <message>
         <source>Reset RGB Mixer</source>
         <translation>重置 RGB 混合器</translation>
+    </message>
+    <message>
+        <source>R</source>
+        <translation>R</translation>
+    </message>
+    <message>
+        <source>G</source>
+        <translation>G</translation>
+    </message>
+    <message>
+        <source>B</source>
+        <translation>B</translation>
+    </message>
+    <message>
+        <source>Red Output</source>
+        <translation>红色输出</translation>
+    </message>
+    <message>
+        <source>Green Output</source>
+        <translation>绿色输出</translation>
+    </message>
+    <message>
+        <source>Blue Output</source>
+        <translation>蓝色输出</translation>
+    </message>
+    <message>
+        <source>Gray Output</source>
+        <translation>灰色输出</translation>
     </message>
 </context>
 <context>
@@ -43162,77 +43170,10 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     </message>
 </context>
 <context>
-    <name>kk::deliver::EncoderTuningBox</name>
+    <name>kk::LevelBar</name>
     <message>
-        <source>Automatic</source>
-        <translation>自动</translation>
-    </message>
-    <message>
-        <source>None</source>
-        <translation>无</translation>
-    </message>
-    <message>
-        <source> kb/s</source>
-        <translation> kb/s</translation>
-    </message>
-    <message>
-        <source> kbit</source>
-        <translation> kbit</translation>
-    </message>
-    <message>
-        <source>Two passes</source>
-        <translation>两遍编码</translation>
-    </message>
-    <message>
-        <source>The picture is rendered twice; the second pass spreads the average bit rate better. Needs &quot;Restrict to&quot; a bit rate.</source>
-        <translation>画面渲染两遍；第二遍能更好地分配平均码率。需要限制码率。</translation>
-    </message>
-    <message>
-        <source>Passed to x264 or x265 as written. The encoder checks them before the render starts.</source>
-        <translation>原样传给 x264 或 x265。渲染开始前由编码器检查。</translation>
-    </message>
-    <message>
-        <source>Preset</source>
-        <translation>预设</translation>
-    </message>
-    <message>
-        <source>Tune</source>
-        <translation>调优</translation>
-    </message>
-    <message>
-        <source>Profile</source>
-        <translation>配置</translation>
-    </message>
-    <message>
-        <source>Level</source>
-        <translation>级别</translation>
-    </message>
-    <message>
-        <source>Maximum bit rate</source>
-        <translation>最大码率</translation>
-    </message>
-    <message>
-        <source>Buffer size</source>
-        <translation>缓冲区大小</translation>
-    </message>
-    <message>
-        <source>B-frames</source>
-        <translation>B 帧</translation>
-    </message>
-    <message>
-        <source>Reference frames</source>
-        <translation>参考帧</translation>
-    </message>
-    <message>
-        <source>Extra parameters</source>
-        <translation>额外参数</translation>
-    </message>
-</context>
-<context>
-    <name>kk::exporter::VideoEncoder</name>
-    <message>
-        <source>The encoder does not accept the advanced settings: %1</source>
-        <translation>编码器不接受高级设置：%1</translation>
+        <source>%1: drag up or down, Shift for fine steps; double-click resets it</source>
+        <translation>%1：上下拖动，按住 Shift 微调；双击重置</translation>
     </message>
 </context>
 </TS>

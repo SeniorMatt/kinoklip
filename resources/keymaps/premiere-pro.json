@@ -442,6 +442,7 @@
         "help.report_bug": [],
         "help.export_log": [],
         "help.community": [],
+        "help.checkupdates": [],
         "help.command_palette": ["Ctrl+Shift+P"],
         "help.support": [],
         "help.about": [],

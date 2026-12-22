@@ -79,7 +79,6 @@ quint64 Project::createFusionComposition(
     t.fusionComposition = compops::defaultComposition();
     t.retimeProcess = m_format.retimeProcess;
     t.toneMap = m_format.toneMap;
-    t.hdr = m_format.hdr;
     t.startTimecode = std::max<int64_t>(0, m_format.timelineStart);
     const int64_t fiveSeconds = std::max<int64_t>(1, int64_t(5 * t.fps.toDouble() + 0.5));
     if (items.isEmpty()) {

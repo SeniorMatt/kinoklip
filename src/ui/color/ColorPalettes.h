@@ -31,6 +31,7 @@ namespace kk {
 
 class ColorFrameSource;
 class ColorSession;
+class LevelBar;
 class ValueField;
 
 /// One HSL channel of the qualifier as a painted bar: the channel's scale (hues, a saturation
@@ -258,7 +259,7 @@ private:
     QToolButton* m_links[2] {};
     QStackedWidget* m_stack = nullptr;
     QVector<std::pair<QString, ValueField*>> m_fields;
-    QVector<std::pair<QString, QSlider*>> m_sliders; ///< Resolve-style slider next to each field
+    QVector<std::pair<QString, LevelBar*>> m_bars; ///< the bar above each field
     bool m_refreshing = false;
 };
 
@@ -304,11 +305,9 @@ public:
 
     /// The field of parameter @p key (gradekeys::MixerRR, ...), or nullptr.
     [[nodiscard]] ValueField* field(const QString& key) const;
-    /// The output tab buttons: 0 Red, 1 Green, 2 Blue.
-    [[nodiscard]] QToolButton* tabButton(int output) const { return m_tabs[output]; }
     [[nodiscard]] QCheckBox* monochrome() const { return m_mono; }
     [[nodiscard]] QCheckBox* preserveLuminance() const { return m_preserve; }
-    /// The page shown: 0..2 an output tab, 3 the Gray row (Monochrome on).
+    /// The page shown: 0 the Red, Green and Blue outputs side by side, 1 Gray (Monochrome on).
     [[nodiscard]] int page() const;
     /// Sets every mixer parameter of the selected node back to its default.
     void resetAll();
@@ -319,13 +318,11 @@ private:
     void refresh();
 
     QPointer<ColorSession> m_session;
-    QToolButton* m_tabs[3] {};
     QCheckBox* m_mono = nullptr;
     QCheckBox* m_preserve = nullptr;
     QStackedWidget* m_stack = nullptr;
-    int m_tab = 0;
     QVector<std::pair<QString, ValueField*>> m_fields;
-    QVector<std::pair<QString, QSlider*>> m_sliders;
+    QVector<std::pair<QString, LevelBar*>> m_bars;
     bool m_refreshing = false;
 };
 

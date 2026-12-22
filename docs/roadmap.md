@@ -86,9 +86,7 @@ Version 0.18.0: the bugs and requests from GitHub, a new website, and these four
 
 ### Deliver
 
-- [x] Deliver: HDR timelines: HDR footage stays HDR (half-float GPU and CPU rendering), tone-mapped viewer and SDR export, PQ / HLG 10-bit export with measured MaxCLL / MaxFALL (spec 325)
-- [x] Deliver: advanced x264 / x265 settings, checked by the encoder (user request #86, spec 325)
-- [ ] Deliver: HDR export, rest: hardware 10-bit encoders (P010), a viewer that shows HDR on an HDR monitor (Wayland colour management), scopes in nits, effects and LUTs above reference white
+- [ ] Deliver: HDR export, rest: the render path keeps HDR footage HDR (half-float or 10-bit pipeline; today an SDR picture is placed in the PQ / HLG container at 203 nits white), MaxCLL / MaxFALL measured from the render, hardware 10-bit encoders (P010), the timeline colour space in Project Settings, a viewer that shows the HDR picture on an HDR monitor (Wayland colour management) or tone-maps it for SDR, scopes in nits (PQ scale)
 - [ ] Deliver: remote rendering on another computer through the command-line interface
 
 ### Plugins

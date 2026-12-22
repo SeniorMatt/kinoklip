@@ -34,7 +34,6 @@ uniform float uOpacity;
 uniform int uKeepField;  // deinterlace: -1 off, 0 keep the top field (even rows), 1 the bottom
 uniform int uAlphaMode;  // Clip Attributes alpha mode: 0 auto, 1 premultiplied, 2 straight, 3 none
 uniform int uHdr;        // media::HdrMapping: 0 SDR, 1 HLG, 2 PQ, 3 BT.2020 SDR (hdrToSdr())
-uniform int uExtended;   // HDR timeline: keep HDR values (hdrToWorking())
 // Deinterlacing by field interpolation (Clip Attributes): only the rows of the kept field are
 // sampled, vertically interpolated between two rows of that field (2 rows apart), so the
 // other field's motion (combing) never shows. Rows are texel centres: row r at (r + 0.5) / h.
@@ -67,8 +66,8 @@ void main()
             yuv.yz = fieldSample(uPlane1, vUv).rg;
         else
             yuv.yz = vec2(fieldSample(uPlane1, vUv).r, fieldSample(uPlane2, vUv).r);
-        vec3 rgb = clamp(uYuvMatrix * (yuv * uSampleScale - uYuvOffset), 0.0, 1.0);
-        c = vec4(uExtended != 0 ? hdrToWorking(rgb, uHdr) : hdrToSdr(rgb, uHdr), 1.0);
+        c = vec4(hdrToSdr(clamp(uYuvMatrix * (yuv * uSampleScale - uYuvOffset), 0.0, 1.0), uHdr),
+            1.0);
     }
     vec2 inside = step(uCrop.xy, vQuad) * step(vQuad, uCrop.zw);
     fragColor = c * (uOpacity * inside.x * inside.y * edgeCoverage());
@@ -131,7 +130,6 @@ bool GlVideo::initialize(GlKit& kit, QString* why)
     m_keepField = m_program.uniform(gl, "uKeepField");
     m_alphaMode = m_program.uniform(gl, "uAlphaMode");
     m_hdr = m_program.uniform(gl, "uHdr");
-    m_extended = m_program.uniform(gl, "uExtended");
     gl->glUseProgram(m_program.id);
     gl->glUniform1i(m_program.uniform(gl, "uPlane0"), 0);
     gl->glUniform1i(m_program.uniform(gl, "uPlane1"), 1);
@@ -335,7 +333,6 @@ void GlVideo::draw(GlKit& kit, const PlaneTextures& t, const media::VideoFrame& 
             && !hasNorm16(QOpenGLContext::currentContext());
         gl->glUniform1f(m_sampleScale, narrowed ? 1.0f : c.sampleScale);
         gl->glUniform1i(m_hdr, int(media::hdrMappingOf(frame)));
-        gl->glUniform1i(m_extended, kit.hdr() ? 1 : 0);
     }
     gl->glUniform4f(
         m_crop, float(crop.left()), float(crop.top()), float(crop.right()), float(crop.bottom()));

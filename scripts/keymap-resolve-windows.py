@@ -461,6 +461,7 @@ a("help.welcome", "Welcome (opens the first-start window that sets the choices K
 a("help.report_bug", "Report a Bug or Inconsistency (opens GitHub's report form, system info only if you choose)", [], U, "Kinoklip's own; Resolve has no such command; no default key")
 a("help.export_log", "Export Log File (saves the session's messages, decoders and playback statistics as a text file for a bug report)", [], U, "Kinoklip's own; Resolve has no such command; no default key")
 a("help.community", "Join the Community on Discord (opens the invite in the browser)", [], U, "Kinoklip's own; Resolve has no such command; no default key")
+a("help.checkupdates", "Check for Updates (opt-in; nothing is sent before you open it)", [], U, "Kinoklip's own; Resolve has no such command; no default key")
 a("help.command_palette", "Command Palette (search every command and run it)", ["Ctrl+Shift+P"], U, "Kinoklip's own; Resolve has no such command")
 a("help.support", "Support Kinoklip on Ko-fi (opens the Ko-fi page in the browser)", [], U, "Kinoklip's own; Resolve has no such command; no default key")
 a("help.about", "About", [], S)

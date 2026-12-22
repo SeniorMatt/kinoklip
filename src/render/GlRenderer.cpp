@@ -438,7 +438,6 @@ void GlRenderer::shutdown()
         m_generators.destroy(*m_kit);
         m_comp.destroy(*m_kit);
         m_generated.clear();
-        m_sdrView.destroy(m_gl);
         m_kit->destroy();
         m_context->doneCurrent();
     }
@@ -691,7 +690,6 @@ void GlRenderer::render(RenderJob& job)
     }
     refreshPlugins();
     const TimelineData& tl = *rq.timeline;
-    m_kit->setHdr(tl.hdr);
     const QSize requested = rq.outSize.isEmpty() ? QSize(tl.width, tl.height) : rq.outSize;
     const QSize out = scaledRenderSize(requested, rq.quality);
     if (out.width() > kMaxTargetEdge || out.height() > kMaxTargetEdge) {
@@ -847,25 +845,6 @@ void GlRenderer::render(RenderJob& job)
     m_retimeTargets.clear(); // ... and the in-between pictures of retimed clips
 
     // 4. Output.
-    // HDR timelines (spec 325): HDR renders read the half-float picture itself; the viewer and
-    // SDR renders get its tone-mapped view.
-    if (tl.hdr && rq.hdrOutput) {
-        auto frame = std::make_shared<RenderedFrame>();
-        frame->frame = rq.frame;
-        frame->size = out;
-        frame->image = readWorking(*accumulator);
-        frame->ok = !frame->image.isNull();
-        frame->renderMs = double(timer.nsecsElapsed()) / 1e6;
-        job.promise.set_value(std::move(frame));
-        m_kit->targets().trim();
-        m_decoders.collectIdle();
-        trimTitleCache();
-        return;
-    }
-    if (tl.hdr) {
-        if (PooledTarget view = sdrView(*accumulator))
-            accumulator = std::move(view);
-    }
     const qint64 compositedNs = timer.nsecsElapsed();
     PooledTarget scratch;
     GLuint readFbo = 0;
@@ -900,53 +879,6 @@ void GlRenderer::render(RenderJob& job)
     m_kit->targets().trim();
     m_decoders.collectIdle();
     trimTitleCache();
-}
-
-QImage GlRenderer::readWorking(const RenderTarget& target)
-{
-    QImage image(target.size, QImage::Format_RGBA16FPx4_Premultiplied);
-    if (image.isNull())
-        return image;
-    m_gl->glBindFramebuffer(GL_READ_FRAMEBUFFER, target.fbo);
-    m_gl->glPixelStorei(GL_PACK_ALIGNMENT, 4);
-    m_gl->glReadPixels(0, 0, target.size.width(), target.size.height(), GL_RGBA, GL_HALF_FLOAT,
-        image.bits());
-    return image;
-}
-
-PooledTarget GlRenderer::sdrView(const RenderTarget& src)
-{
-    if (!m_sdrView.id) {
-        // The GLSL twin of media::workingToSdr().
-        static const char* const kFragment = R"(
-uniform sampler2D uTex;
-void main()
-{
-    vec4 t = texture(uTex, vUv);
-    if (t.a <= 0.0) { fragColor = vec4(0.0); return; }
-    vec3 w = max(t.rgb / t.a, 0.0);
-    vec3 lin = mix(w / 12.92, pow((w + 0.055) / 1.055, vec3(2.4)), step(0.04045, w));
-    vec3 k = max(lin - 0.8, 0.0) / 0.2;
-    vec3 rolled = min(1.055 * pow(0.8 + 0.2 * k / (1.0 + k), vec3(1.0 / 2.4)) - 0.055, 1.0);
-    fragColor = vec4(mix(w, rolled, vec3(greaterThan(lin, vec3(0.8)))) * t.a, t.a);
-}
-)";
-        QString log;
-        if (!m_sdrView.build(m_gl, "hdr_sdr_view", kFragment, &log)) {
-            qCWarning(lcRender) << "HDR tone mapping unavailable:" << log;
-            return {};
-        }
-        m_gl->glUseProgram(m_sdrView.id);
-        m_gl->glUniform1i(m_sdrView.uniform(m_gl, "uTex"), 0);
-    }
-    PooledTarget out = m_kit->acquire(src.size);
-    m_kit->bindTarget(*out);
-    m_kit->setBlendOver(false);
-    m_gl->glUseProgram(m_sdrView.id);
-    m_kit->setFullscreen(m_sdrView);
-    m_kit->bindTexture(0, src.texture);
-    m_kit->drawQuad();
-    return out;
 }
 
 PooledTarget GlRenderer::compositeTimeline(const FrameContext& fc)

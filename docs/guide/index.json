@@ -205,26 +205,6 @@
       ]
     },
     {
-      "id": "hdr-video",
-      "title": "Edit and export HDR video",
-      "file": "hdr-video.md",
-      "summary": "HDR timelines, PQ and HLG export, and the advanced x264 / x265 settings.",
-      "keywords": [
-        "hdr",
-        "pq",
-        "hlg",
-        "hdr10",
-        "x264",
-        "x265",
-        "encoder settings",
-        "two pass",
-        "bit rate"
-      ],
-      "contexts": [
-        "page:deliver"
-      ]
-    },
-    {
       "id": "export-for-youtube",
       "title": "Export a video for YouTube",
       "file": "export-for-youtube.md",

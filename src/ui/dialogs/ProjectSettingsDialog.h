@@ -136,7 +136,6 @@ private:
     QComboBox* m_playbackFps = nullptr;
     QComboBox* m_retimeProcess = nullptr; ///< Frame Interpolation > Retime process
     QComboBox* m_toneMap = nullptr; ///< Color Management > Output tone mapping
-    QComboBox* m_colourSpace = nullptr;
     QComboBox* m_agxLook = nullptr; ///< Color Management > AgX look
     QSpinBox* m_autosave = nullptr;
     QComboBox* m_storage = nullptr; ///< General Options > project storage (Linked / Single File)

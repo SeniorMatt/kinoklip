@@ -1513,6 +1513,7 @@ private slots:
         BlurPanel* blur = page->blur();
         QVERIFY(blur && blur->isVisible());
         const int steps = f.steps();
+        QVERIFY(blur->isEnabled()); // an ungraded clip: the first edit makes its node
         // Radius R with the link on moves R, G and B together, as one undo step.
         ValueField* radius = blur->field(gk::BlurRadiusR);
         QVERIFY(radius && blur->linkButton(0)->isChecked());
@@ -1523,6 +1524,8 @@ private slots:
         for (const QString& key : {gk::BlurRadiusR, gk::BlurRadiusG, gk::BlurRadiusB})
             QCOMPARE(n->value(key, 0), 0.9);
         QCOMPARE(blur->field(gk::BlurRadiusB)->value(), 0.9);
+        auto* blueBar = blur->findChild<LevelBar*>(QStringLiteral("BlurBar_") + gk::BlurRadiusB);
+        QVERIFY(blueBar && std::abs(blueBar->value() - 0.9) < 1e-9);
         // Unlinked, one channel moves alone.
         blur->linkButton(0)->setChecked(false);
         Q_EMIT blur->field(gk::BlurRadiusG)->valueCommitted(0.3);
@@ -1557,6 +1560,40 @@ private slots:
         QCOMPARE(page->currentPalette(), ColorPage::Palette::Blur);
     }
 
+    // Owner's screenshot (1176 x 676): the wheels shrank to dots, their fields lay on the bottom row, and
+    // the icons of the palette bar ran into each other.
+    void aLowWindowKeepsWheelsFieldsAndIconsApart()
+    {
+        Fixture f;
+        f.showPage(QSize(1176, 676));
+        for (int i = 0; i < 5; ++i)
+            QTest::qWait(20);
+        ColorPage* page = f.page();
+        auto* wheel = page->findChild<ColorWheel*>(QStringLiteral("ColorWheel_Lift"));
+        QVERIFY(wheel && wheel->isVisible());
+        if (f.window->height() <= 720)
+            QVERIFY2(wheel->discRect().width() >= 40, qPrintable(QString::number(wheel->discRect().width())));
+        auto* lift = page->findChild<ValueField*>(QStringLiteral("Primaries_") + gk::wheelKey(gradekeys::Wheel::Lift, 0));
+        auto* sat = page->findChild<ValueField*>(QStringLiteral("Primaries_") + gk::Saturation);
+        QVERIFY(lift && sat);
+        const int liftBottom = lift->mapTo(page, QPoint(0, lift->height())).y();
+        QVERIFY2(liftBottom <= sat->mapTo(page, QPoint(0, 0)).y() + 1, qPrintable(QString::number(liftBottom)));
+        for (QWidget* bar : page->findChildren<QWidget*>(QStringLiteral("ColorPaletteBar"))) {
+            int right = -1;
+            for (QToolButton* b : bar->findChildren<QToolButton*>()) {
+                QVERIFY2(b->x() > right, qPrintable(b->toolTip()));
+                right = b->geometry().right();
+            }
+            QVERIFY(right <= bar->width());
+        }
+        page->showPalette(ColorPage::Palette::Blur);
+        QTest::qWait(20);
+        auto* bar = page->findChild<LevelBar*>(QStringLiteral("BlurBar_") + gk::BlurRadiusR);
+        QVERIFY2(bar && bar->isVisible() && bar->height() >= 36, "Blur bar");
+        const QPoint below = page->findChild<ValueField*>(QStringLiteral("Blur_") + gk::BlurRadiusR)->mapTo(page, QPoint(0, 20));
+        QVERIFY(below.y() < page->height());
+    }
+
     void rgbMixerPalette()
     {
         Fixture f;
@@ -1569,7 +1606,7 @@ private slots:
         QCOMPARE(page->currentPalette(), ColorPage::Palette::RgbMixer);
         RgbMixerPanel* mixer = page->rgbMixer();
         QVERIFY(mixer && mixer->isVisible());
-        // Nine fields in three tabs, identity at the start.
+        // Nine fields side by side, identity at the start.
         const QString keys[9] = {gk::MixerRR, gk::MixerRG, gk::MixerRB, gk::MixerGR, gk::MixerGG,
             gk::MixerGB, gk::MixerBR, gk::MixerBG, gk::MixerBB};
         for (int i = 0; i < 9; ++i) {
@@ -1577,25 +1614,31 @@ private slots:
             QCOMPARE(mixer->field(keys[i])->value(), i % 4 == 0 ? 1.0 : 0.0);
         }
         QCOMPARE(mixer->page(), 0);
-        // Every value has a slider that edits it (as in Resolve).
-        auto* mixSlider = mixer->findChild<QSlider*>(QStringLiteral("RgbMixerSlider_") + gk::MixerRG);
-        QVERIFY(mixSlider);
-        mixSlider->setValue(mixSlider->maximum());
+        // Every value has a bar (as in Resolve); an ungraded clip can be edited at once.
+        QVERIFY(mixer->isEnabled());
+        auto* bar = mixer->findChild<LevelBar*>(QStringLiteral("RgbMixerBar_") + gk::MixerRG);
+        QVERIFY(bar && bar->isVisible());
+        const int dragSteps = f.steps();
+        const QPoint middle = bar->rect().center();
+        QTest::mousePress(bar, Qt::LeftButton, {}, middle);
+        QTest::mouseMove(bar, middle - QPoint(0, bar->height() / 4));
+        QTest::mouseMove(bar, middle - QPoint(0, bar->height()));
+        QTest::mouseRelease(bar, Qt::LeftButton, {}, middle - QPoint(0, bar->height()));
+        QCOMPARE(f.steps(), dragSteps + 1);
         QCOMPARE(f.session()->currentNode()->value(gk::MixerRG, 0), 2.0);
         QCOMPARE(mixer->field(gk::MixerRG)->value(), 2.0);
-        Q_EMIT mixer->field(gk::MixerRG)->valueCommitted(0.0);
-        QCOMPARE(mixSlider->value(), 200);
+        QTest::mouseDClick(bar, Qt::LeftButton, {}, middle);
+        QCOMPARE(f.session()->currentNode()->value(gk::MixerRG, 0), 0.0);
+        QCOMPARE(bar->value(), 0.0);
         // Typing a value is one undo step (the first edit makes the node).
         const int steps = f.steps();
         Q_EMIT mixer->field(gk::MixerBR)->valueCommitted(0.75);
         QCOMPARE(f.steps(), steps + 1);
         QCOMPARE(f.session()->currentNode()->value(gk::MixerBR, 0), 0.75);
-        mixer->tabButton(2)->click();
-        QCOMPARE(mixer->page(), 2);
-        // Monochrome swaps the tabs for the Gray row; Preserve Luminance is a check box.
+        // Monochrome swaps the outputs for the Gray one; Preserve Luminance is a check box.
         mixer->monochrome()->setChecked(true);
         QCOMPARE(f.session()->currentNode()->value(gk::MixerMono, 0), 1.0);
-        QCOMPARE(mixer->page(), 3);
+        QCOMPARE(mixer->page(), 1);
         QVERIFY(mixer->field(gk::MixerMonoR));
         QCOMPARE(mixer->field(gk::MixerMonoG)->value(), 0.59);
         mixer->preserveLuminance()->setChecked(true);

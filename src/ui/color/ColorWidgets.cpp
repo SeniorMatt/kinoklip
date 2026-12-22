@@ -300,6 +300,24 @@ constexpr double kPanelStrip = 14.0;
 constexpr double kPanelBelow = 14.0;
 constexpr double kPanelFieldsGap = 13.0;
 constexpr double kPanelStripWidth = 148.0;
+
+/// Resolve's spacing around the disc for a column @p height px high. In a low window the empty
+/// space gives way first, and only then the disc gets smaller (it used to shrink to a dot).
+struct PanelSpacing
+{
+    double title = kPanelTitle, gap = kPanelGap, below = kPanelBelow, fields = kPanelFieldsGap;
+    [[nodiscard]] double around() const { return title + gap + kPanelStrip + below; }
+};
+
+PanelSpacing panelSpacing(double height)
+{
+    constexpr PanelSpacing kTight {19.0, 35.0, 1.0, 5.0};
+    const PanelSpacing full;
+    const double t = std::clamp(
+        (height - kPanelDisc - kTight.around()) / (full.around() - kTight.around()), 0.0, 1.0);
+    return {std::lerp(kTight.title, full.title, t), std::lerp(kTight.gap, full.gap, t),
+        std::lerp(kTight.below, full.below, t), std::lerp(kTight.fields, full.fields, t)};
+}
 } // namespace
 
 void ColorWheel::setPanelLayout(bool on)
@@ -312,10 +330,10 @@ void ColorWheel::setPanelLayout(bool on)
 QRectF ColorWheel::discRect() const
 {
     if (m_panel) {
-        const double side = std::max(10.0,
-            std::min({kPanelDisc, double(width()) - 6,
-                height() - kPanelTitle - kPanelGap - kPanelStrip - kPanelBelow}));
-        return QRectF((width() - side) / 2, kPanelTitle, side, side);
+        const PanelSpacing space = panelSpacing(height());
+        const double side = std::max(
+            10.0, std::min({kPanelDisc, double(width()) - 6, height() - space.around()}));
+        return QRectF((width() - side) / 2, space.title, side, side);
     }
     const double top = kTitleHeight;
     const double side
@@ -325,7 +343,7 @@ QRectF ColorWheel::discRect() const
 
 double ColorWheel::fieldsTop() const
 {
-    return discRect().bottom() + kPanelFieldsGap;
+    return discRect().bottom() + panelSpacing(height()).fields;
 }
 
 double ColorWheel::stripWidth() const
@@ -347,7 +365,7 @@ QRectF ColorWheel::resetRect() const
 {
     const QRectF d = discRect();
     if (m_panel)
-        return QRectF(d.center().x() + 66 - 12, 8, 24, 24);
+        return QRectF(d.center().x() + 66 - 12, std::max(-2.0, d.top() - 28), 24, 24);
     return QRectF(
         std::min(d.right(), double(width())) - kTitleHeight, 0, kTitleHeight, kTitleHeight);
 }
@@ -356,7 +374,7 @@ QRectF ColorWheel::stripRect() const
 {
     const QRectF d = discRect();
     if (m_panel)
-        return QRectF((width() - stripWidth()) / 2, d.bottom() + kPanelGap, stripWidth(), kPanelStrip);
+        return QRectF((width() - stripWidth()) / 2, d.bottom() + panelSpacing(height()).gap, stripWidth(), kPanelStrip);
     const double w = std::min(double(width()) - 8, d.width() + 8);
     return QRectF((width() - w) / 2, d.bottom() + 5, w, kStripHeight);
 }
@@ -608,6 +626,106 @@ void ColorWheel::mouseDoubleClickEvent(QMouseEvent* event)
         emit resetRequested();
 }
 
+// ---- LevelBar ----
+
+LevelBar::LevelBar(const QColor& colour, double lo, double hi, double neutral, QWidget* parent)
+    : QWidget(parent)
+    , m_colour(colour)
+    , m_lo(lo)
+    , m_hi(hi)
+    , m_neutral(neutral)
+    , m_value(neutral)
+{
+    setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Expanding);
+    setCursor(Qt::SizeVerCursor);
+}
+
+void LevelBar::setValue(double value)
+{
+    value = std::clamp(value, m_lo, m_hi);
+    if (value == m_value)
+        return;
+    m_value = value;
+    update();
+}
+
+QRectF LevelBar::groove() const
+{
+    constexpr double kWidth = 17.0;
+    const double w = std::min(kWidth, double(width()) - 4);
+    return QRectF((width() - w) / 2, 2, w, std::max(10.0, double(height()) - 4));
+}
+
+double LevelBar::yOf(double value) const
+{
+    const QRectF r = groove().adjusted(0, 2, 0, -2);
+    return r.bottom() - (value - m_lo) / (m_hi - m_lo) * r.height();
+}
+
+void LevelBar::paintEvent(QPaintEvent*)
+{
+    QPainter p(this);
+    p.setRenderHint(QPainter::Antialiasing);
+    const QPalette& pal = palette();
+    const QRectF r = groove();
+    p.setOpacity(isEnabled() ? 1.0 : 0.35);
+    p.setPen(QPen(pal.color(QPalette::Dark), 1));
+    p.setBrush(pal.color(QPalette::Base).darker(120));
+    p.drawRoundedRect(r, 2, 2);
+    const double rest = yOf(m_neutral), y = yOf(m_value);
+    QColor fill = m_colour;
+    fill.setAlpha(170);
+    p.setPen(Qt::NoPen);
+    p.setBrush(fill);
+    p.drawRect(QRectF(r.left() + 2, std::min(rest, y), r.width() - 4, std::abs(y - rest)));
+    QColor line = pal.color(QPalette::WindowText);
+    line.setAlpha(70);
+    p.setPen(QPen(line, 1));
+    p.drawLine(QPointF(r.left(), rest), QPointF(r.right(), rest));
+    p.setPen(QPen(m_colour, 2));
+    p.drawLine(QPointF(r.left() + 1, y), QPointF(r.right() - 1, y));
+}
+
+void LevelBar::mousePressEvent(QMouseEvent* event)
+{
+    if (event->button() != Qt::LeftButton)
+        return;
+    m_dragging = true;
+    m_pressY = event->position().y();
+    m_pressValue = m_value;
+    emit dragStarted();
+}
+
+void LevelBar::mouseMoveEvent(QMouseEvent* event)
+{
+    if (!m_dragging)
+        return;
+    double dy = m_pressY - event->position().y();
+    if (event->modifiers() & Qt::ShiftModifier)
+        dy *= 0.25;
+    const double v = std::clamp(
+        m_pressValue + dy / std::max(1.0, groove().height() - 4) * (m_hi - m_lo), m_lo, m_hi);
+    if (v == m_value)
+        return;
+    m_value = v;
+    update();
+    emit valueDragged(v);
+}
+
+void LevelBar::mouseReleaseEvent(QMouseEvent* event)
+{
+    if (event->button() != Qt::LeftButton || !m_dragging)
+        return;
+    m_dragging = false;
+    emit dragFinished();
+}
+
+void LevelBar::mouseDoubleClickEvent(QMouseEvent* event)
+{
+    if (event->button() == Qt::LeftButton)
+        emit resetRequested();
+}
+
 // ---- PrimaryBars ----
 
 PrimaryBars::PrimaryBars(Wheel wheel, QWidget* parent)
@@ -645,8 +763,9 @@ QRectF PrimaryBars::barRect(int channel) const
     }
     // Resolve look: 17 px wide bars on a 29 px pitch, as tall as the wheel's disc, in the same
     // column.
-    const double top = kPanelTitle + 2;
-    const double h = std::max(10.0, std::min(kPanelDisc - 4, height() - top - kPanelGap - kPanelStrip - kPanelBelow));
+    const PanelSpacing space = panelSpacing(height());
+    const double top = space.title + 2;
+    const double h = std::max(10.0, std::min(kPanelDisc - 4, height() - 2 - space.around()));
     const double pitch = std::min(29.0, (double(width()) - 8) / 4);
     const double total = pitch * 4;
     const double left = (width() - total) / 2;

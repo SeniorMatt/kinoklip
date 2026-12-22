@@ -255,6 +255,10 @@ modules:
         sed -e "s/@VERSION@/$ver${pre:+-$pre}/" -e "s/@DATE@/$date/" $pk/$id.metainfo.xml \
           > _metainfo.xml
         install -Dm644 _metainfo.xml /app/share/metainfo/$id.metainfo.xml
+        # The nightly branch (.github/workflows/flatpak.yml writes the commit): "Kinoklip Nightly"
+        if [ -s packaging/flatpak/nightly-build ]; then
+          install -Dm644 packaging/flatpak/nightly-build /app/share/kinoklip/nightly-build
+        fi
       # Smoke test inside the build sandbox (a failure fails the build).
       - QT_QPA_PLATFORM=offscreen /app/bin/kinoklip --version
       - ldd /app/bin/kinoklip | grep -E 'avcodec|heif|raw_r|onnxruntime|KF6'

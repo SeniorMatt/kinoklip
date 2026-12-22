@@ -192,9 +192,6 @@ struct RenderRequest
     /// is final (export, render cache). false: a result still being computed is replaced by
     /// the unprocessed picture so playback never stalls.
     bool waitForAi = false;
-    /// HDR timelines only (spec 325): the image is the half-float working picture
-    /// (Format_RGBA16FPx4_Premultiplied, for HDR renders) instead of its SDR view.
-    bool hdrOutput = false;
     /// Decoders opened for this request decode for an export (VideoDecoder::setExportDecode()):
     /// NVDEC before VAAPI, every core for software decoding. Set on the look-ahead requests too.
     bool exportDecode = false;

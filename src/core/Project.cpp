@@ -210,7 +210,7 @@ ProjectSettings Project::settings() const
 {
     return ProjectSettings {m_name, m_format.width, m_format.height, m_format.fps,
         m_format.retimeProcess, m_format.timelineStart, standardTransitionId(false),
-        standardTransitionId(true), standardTransitionFrames(), m_format.toneMap, m_format.hdr};
+        standardTransitionId(true), standardTransitionFrames(), m_format.toneMap};
 }
 
 namespace {
@@ -279,7 +279,7 @@ void Project::setSettings(const ProjectSettings& settings)
         settings.stdTransitionFrames == standardTransitionFrames()
             ? scaledTransitionFrames(m_format.stdTransitionFrames, m_format.fps, fps)
             : std::max<int64_t>(0, settings.stdTransitionFrames),
-        settings.toneMap, settings.hdr};
+        settings.toneMap};
     if (format == m_format)
         return;
     const Rational oldFps = m_format.fps;
@@ -291,7 +291,6 @@ void Project::setSettings(const ProjectSettings& settings)
         auto copy = std::make_shared<TimelineData>(*data);
         copy->retimeProcess = format.retimeProcess; // project-wide, every timeline
         copy->toneMap = format.toneMap;
-        copy->hdr = format.hdr;
         if (data->useProjectSettings) {
             copy->width = format.width;
             copy->height = format.height;
@@ -377,7 +376,6 @@ void Project::newProject()
         m_format.stdAudioTransition = storedId(start.stdAudioTransition, true);
         m_format.stdTransitionFrames = start.stdTransitionFrames;
         m_format.toneMap = start.toneMap;
-        m_format.hdr = start.hdr;
     }
     // New projects start from the Preferences > Editing duration (unless the user default
     // config has its own); later preference changes do not reach them.
@@ -395,7 +393,6 @@ void Project::newProject()
     TimelineData first = makeDefaultTimeline(tr("Timeline 1"), fps, width, height);
     first.retimeProcess = m_format.retimeProcess;
     first.toneMap = m_format.toneMap;
-    first.hdr = m_format.hdr;
     first.uid = 1;
     first.startTimecode = m_format.timelineStart;
     std::vector<TimelineSlot> timelineSlots;
@@ -452,8 +449,6 @@ QJsonObject Project::toJson(const SaveSnapshot& snap, const QString& path)
         QJsonObject p = root.value(QLatin1String("project")).toObject();
         if (snap.format.toneMap.agx) // format 22
             p[QLatin1String("toneMap")] = serialization::toneMapToJson(snap.format.toneMap);
-        if (snap.format.hdr)
-            p[QLatin1String("hdr")] = true;
         if (!snap.format.stdVideoTransition.isEmpty())
             p[QLatin1String("stdVideoTransition")] = snap.format.stdVideoTransition;
         if (!snap.format.stdAudioTransition.isEmpty())
@@ -601,7 +596,6 @@ bool Project::fromJson(const QJsonObject& storedRoot, int version, const QDir& p
             = std::max<qint64>(0, project.value(QLatin1String("stdTransitionFrames")).toInteger(0));
         // Format <= 21: no output tone mapping.
         format.toneMap = serialization::toneMapFromJson(project.value(QLatin1String("toneMap")).toObject());
-        format.hdr = project.value(QLatin1String("hdr")).toBool(false);
     }
     for (const QJsonValue& v : root.value(QLatin1String("timelineViews")).toArray()) {
         const QJsonObject o = v.toObject();

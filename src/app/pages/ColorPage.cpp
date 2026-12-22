@@ -71,6 +71,7 @@ namespace {
 
 /// Header height of the Gallery, viewer and Nodes panels (R21 measured: 23 px + line).
 constexpr int kColorHeaderHeight = 24;
+constexpr int kLowPage = 660; ///< px: below this the page's rows are packed tighter
 
 /// Layout version of the saved splitter states (bump when the structure changes).
 constexpr int kLayoutVersion = 3;
@@ -155,13 +156,62 @@ QFrame* paletteDivider(QWidget* parent)
     return sep;
 }
 
+/// The palette bar of one column. Its cells are 59 px wide as in Resolve while there is room; a
+/// narrow column makes them narrower and drops the dividers, so the icons never overlap.
+class PaletteRow final : public QWidget
+{
+public:
+    using QWidget::QWidget;
+    QSize minimumSizeHint() const override
+    {
+        return {int(cells().size()) * kMinCell, QWidget::minimumSizeHint().height()};
+    }
+
+protected:
+    void resizeEvent(QResizeEvent* event) override
+    {
+        QWidget::resizeEvent(event);
+        fit();
+    }
+    void showEvent(QShowEvent* event) override
+    {
+        QWidget::showEvent(event);
+        fit();
+    }
+
+private:
+    static constexpr int kCell = 59, kMinCell = 24, kDividerFrom = 40;
+    QList<QToolButton*> cells() const { return findChildren<QToolButton*>(Qt::FindDirectChildrenOnly); }
+    void fit()
+    {
+        const QList<QToolButton*> buttons = cells();
+        if (buttons.isEmpty() || !layout())
+            return;
+        int lead = 0; // the space before the first icon of the centre palette
+        QSpacerItem* spacer = layout()->count() > 0 ? layout()->itemAt(0)->spacerItem() : nullptr;
+        if (spacer && spacer->expandingDirections() == Qt::Orientations {}) {
+            const int want = property("kkLead").isValid() ? property("kkLead").toInt() : spacer->sizeHint().width();
+            setProperty("kkLead", want);
+            const int spare = width() - int(buttons.size()) * (kCell + 1);
+            lead = std::clamp(spare, 0, want);
+            spacer->changeSize(lead, 0, QSizePolicy::Fixed, QSizePolicy::Minimum);
+        }
+        const int cell = std::clamp((width() - lead) / int(buttons.size()) - 1, kMinCell, kCell);
+        for (QToolButton* b : buttons)
+            b->setFixedWidth(cell);
+        for (QFrame* line : findChildren<QFrame*>(QStringLiteral("ColorPaletteSeparator"), Qt::FindDirectChildrenOnly))
+            line->setVisible(cell >= kDividerFrom);
+        layout()->invalidate();
+    }
+};
+
 /// A row of checkable icon buttons that picks a page of a stack (the palette selectors). The
 /// buttons keep the ids 0..n-1 of @p names; @p groups lists the ids in the order they are laid
 /// out, with a thin separator between the groups.
 QWidget* iconTabRow(QButtonGroup* group, const QStringList& names, const QList<ColorGlyph>& glyphs,
     const QList<QList<int>>& groups, const QString& objectPrefix, QWidget* parent)
 {
-    auto* row = new QWidget(parent);
+    QWidget* row = style::resolveLook() ? new PaletteRow(parent) : new QWidget(parent);
     row->setObjectName(QStringLiteral("ColorPaletteBar"));
     auto* l = new QHBoxLayout(row);
     if (style::resolveLook()) {
@@ -1536,9 +1586,12 @@ void ColorPage::applyDefaultSizes()
     m_top->setSizes({side, w - side - nodes, nodes});
     m_bottom->setSizes({w * 37 / 100, w * 36 / 100, w - w * 37 / 100 - w * 36 / 100});
     const int h = std::max(500, height());
+    // A low window: the small timeline shows fewer tracks, so that the palettes keep their room.
+    if (style::resolveLook())
+        m_mini->setFixedHeight(h < kLowPage ? 46 : 77);
     const int middle = m_middle->sizeHint().height();
     // +2: the 3 px splitter handles above it take two rows more than R21's 1 px lines (bar at y = 690).
-    const int bottom = style::resolveLook() ? std::clamp(h * 351 / 1000 + 2, 250, 430)
+    const int bottom = style::resolveLook() ? std::clamp(h * 351 / 1000 + 2, h < kLowPage ? 266 : 250, 430)
                                             : std::clamp(h * 355 / 1000, 250, 430);
     m_rows->setSizes({h - middle - bottom, middle, bottom});
 }

@@ -15,7 +15,6 @@
 #include "core/ParamKeys.h"
 #include "core/Retime.h"
 #include "render/CaptionRenderer.h"
-#include "media/HdrToSdr.h"
 #include "render/CpuComposition.h"
 #include "render/DecoderPool.h"
 #include "render/EffectMath.h"
@@ -79,10 +78,6 @@ public:
         m_depth = 0;
         m_grades = !rq.bypassGrades;
         m_dynamicZoom = rq.dynamicZoom;
-        // HDR timelines work in half floats (spec 325); SDR ones exactly as before.
-        m_hdr = tl.hdr;
-        m_format = tl.hdr ? QImage::Format_RGBA16FPx4_Premultiplied
-                          : QImage::Format_ARGB32_Premultiplied;
         m_decoders.beginFrame();
         m_decoders.setCatchUp(rq.catchUp);
         m_sourceId = 0;
@@ -124,10 +119,6 @@ public:
             }
         }
         m_decoders.collectIdle();
-        if (tl.hdr && !rq.hdrOutput && image.format() == QImage::Format_RGBA16FPx4_Premultiplied)
-            image = media::workingToSdrImage(image);
-        else if (tl.hdr && rq.hdrOutput && !image.isNull())
-            image.convertTo(QImage::Format_RGBA16FPx4_Premultiplied);
         frame->size = out;
         frame->ok = true;
         frame->fromCache = job.fromCache;
@@ -225,7 +216,7 @@ private:
         m_out = out;
         m_scale = QTransform::fromScale(
             double(out.width()) / tl.width, double(out.height()) / tl.height);
-        QImage image(out, m_format);
+        QImage image(out, QImage::Format_ARGB32_Premultiplied);
         image.fill(Qt::transparent);
         const QImage savedBelow = m_below;
         {
@@ -264,7 +255,7 @@ private:
                         const ClipData* own
                             = side == 0 ? half.transition->outgoing : half.transition->incoming;
                         (side == 0 ? half.transition->incoming : half.transition->outgoing) = nullptr;
-                        QImage layer(out, m_format);
+                        QImage layer(out, QImage::Format_ARGB32_Premultiplied);
                         layer.fill(Qt::transparent);
                         {
                             QPainter lp(&layer);
@@ -279,7 +270,7 @@ private:
                     mode != 0 && !showsAdjustment(tf)) {
                     // Composite mode (spec 24.19): the track into a layer of its own, then
                     // the Merge node's blend with everything below (as GlRenderer does).
-                    QImage layer(out, m_format);
+                    QImage layer(out, QImage::Format_ARGB32_Premultiplied);
                     layer.fill(Qt::transparent);
                     {
                         QPainter lp(&layer);
@@ -348,7 +339,7 @@ private:
             painter.drawImage(0, 0, lumaWipe(span, t));
             return;
         }
-        QImage temp(m_out, m_format);
+        QImage temp(m_out, QImage::Format_ARGB32_Premultiplied);
         temp.fill(Qt::transparent);
         {
             QPainter p(&temp);
@@ -449,7 +440,7 @@ private:
     /// Plus mode adds the clip's composite, not each primitive separately.
     void drawClipPlus(QPainter& painter, const ClipData& clip, double weight)
     {
-        QImage layer(m_out, m_format);
+        QImage layer(m_out, QImage::Format_ARGB32_Premultiplied);
         layer.fill(Qt::transparent);
         {
             QPainter p(&layer);
@@ -541,7 +532,8 @@ private:
             }
             // Qt clip paths are not antialiased, so the picture is drawn into a layer first and
             // the matte multiplies it as an antialiased fill (smooth edges at Soft Edge 0).
-            QImage layer(painter.device()->width(), painter.device()->height(), m_format);
+            QImage layer(painter.device()->width(), painter.device()->height(),
+                QImage::Format_ARGB32_Premultiplied);
             layer.fill(Qt::transparent);
             {
                 QPainter lp(&layer);
@@ -602,7 +594,6 @@ private:
             DecoderPool::Entry* entry = m_decoders.acquire(path, timeUs);
             if (!entry)
                 return false;
-            entry->decoder->setExtendedRange(m_hdr);
             const media::MediaInfo& info = entry->decoder->info();
             // Clip Attributes: the decoder applies the file's pixel aspect and rotation; an
             // override changes the display size (the picture is stretched into it) and an
@@ -637,8 +628,6 @@ private:
                 DecoderPool::Entry* next = w > kMinBlend && w < 1.0 - kMinBlend
                     ? m_decoders.acquire(path, ptsUs + frameUs)
                     : nullptr;
-                if (next)
-                    next->decoder->setExtendedRange(m_hdr);
                 const QImage b
                     = next ? next->decoder->frameAt(ptsUs + frameUs, picture.size()) : QImage();
                 if (!b.isNull() && next->decoder->lastFrameTimeUs() > ptsUs) {
@@ -771,7 +760,6 @@ private:
                 : m_decoders.acquire(path, framesToUs(at, m_timeline->fps));
             if (!entry)
                 return out;
-            entry->decoder->setExtendedRange(m_hdr);
             const media::MediaInfo& info = entry->decoder->info();
             const QSizeF content
                 = fitSize(QSizeF(info.displayWidth, info.displayHeight), frameSize);
@@ -803,9 +791,6 @@ private:
                 picture.fill(solid);
                 solid = QColor();
             }
-            // 8-bit maths: an HDR picture is clipped at white by this effect.
-            if (picture.format() == QImage::Format_RGBA16FPx4_Premultiplied)
-                picture.convertTo(QImage::Format_ARGB32_Premultiplied);
             fxmath::applyPointEffect(e.type, e.params, local, picture, fps);
         }
     }
@@ -943,8 +928,6 @@ private:
     uint64_t m_sourceId = 0; ///< RenderedFrame::sourceId of the frame being drawn
     bool m_grades = true; ///< apply grades (false: RenderRequest::bypassGrades)
     bool m_dynamicZoom = true; ///< RenderRequest::dynamicZoom
-    bool m_hdr = false; ///< the timeline being rendered is HDR
-    QImage::Format m_format = QImage::Format_ARGB32_Premultiplied; ///< canvases and layers
     int64_t m_frame = 0;
     QSize m_out;
     QTransform m_scale;

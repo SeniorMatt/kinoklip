@@ -1718,7 +1718,6 @@ QCoreApplication::translate("kk::ExportSettings", "%1 cannot contain %2 video.")
 QCoreApplication::translate("kk::ExportSettings", "%1 does not support %2 Hz.");
 QCoreApplication::translate("kk::ExportSettings", "AMD AMF");
 QCoreApplication::translate("kk::ExportSettings", "Auto (hardware if available)");
-QCoreApplication::translate("kk::ExportSettings", "Extra parameters are written as key=value, separated by colons; \"%1\" is not.");
 QCoreApplication::translate("kk::ExportSettings", "Intel Quick Sync");
 QCoreApplication::translate("kk::ExportSettings", "Invalid output resolution %1x%2.");
 QCoreApplication::translate("kk::ExportSettings", "NVIDIA NVENC");

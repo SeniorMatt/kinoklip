@@ -7,9 +7,7 @@
 #include "export/HdrConvert.h"
 #include "export/RgbToYuv.h"
 
-#include <QCoreApplication>
 #include <QElapsedTimer>
-#include <QRegularExpression>
 #include <QThread>
 #include <atomic>
 #include <QThreadPool>
@@ -73,7 +71,7 @@ bool isYuvCodec(const QString& codec)
 std::vector<AVPixelFormat> preferredFormats(const VideoEncoderConfig& c)
 {
     const QString& codec = c.settings.codec;
-    // TODO(HDR): NVENC / VAAPI / QSV 10-bit (P010) for HDR renders; today ExportJob only
+    // TODO(1.13 HDR): NVENC / VAAPI / QSV 10-bit (P010) for HDR renders; today ExportJob only
     // offers software encoders when the file is Rec.2020 / PQ / HLG.
     if (c.backend == EncoderBackend::Vaapi || c.backend == EncoderBackend::Qsv
         || c.backend == EncoderBackend::Amf || c.backend == EncoderBackend::Mf) {
@@ -322,101 +320,7 @@ void configureEncoder(AVCodecContext* ctx, AVDictionary** opts, const VideoEncod
     }
 }
 
-/// One value of an "a=b:c=d" parameter string (av_get_token() takes backslash escapes).
-QByteArray escapedParam(const QString& value)
-{
-    QByteArray out = value.toUtf8();
-    out.replace('\\', "\\\\").replace(':', "\\:").replace('\'', "\\'");
-    return out;
-}
-
-/// The advanced x264 / x265 settings on top of configureEncoder(). Same option names as
-/// FFmpeg's libx264.c / libx265.c (and HandBrake's encavcodec / encx264, which pass the user's
-/// "extra options" string to the encoder the same way).
-void applyTuning(AVCodecContext* ctx, AVDictionary** opts, const VideoEncoderConfig& c)
-{
-    const bool x264 = c.encoderName == QLatin1String("libx264");
-    if (!x264 && c.encoderName != QLatin1String("libx265"))
-        return;
-    const EncoderTuning& t = c.settings.tuning;
-    QList<QByteArray> params;
-    if (!t.preset.isEmpty())
-        setOpt(opts, "preset", t.preset.toLatin1());
-    if (!t.tune.isEmpty())
-        setOpt(opts, "tune", t.tune.toLatin1());
-    if (!t.profile.isEmpty())
-        setOpt(opts, "profile", t.profile.toLatin1());
-    if (!t.level.isEmpty()) {
-        if (x264)
-            setOpt(opts, "level", t.level.toLatin1());
-        else
-            params << "level-idc=" + escapedParam(t.level);
-    }
-    if (t.bFrames >= 0) {
-        ctx->max_b_frames = t.bFrames;
-        if (!x264)
-            params << "bframes=" + QByteArray::number(t.bFrames);
-    }
-    if (t.refFrames > 0) {
-        ctx->refs = t.refFrames;
-        if (!x264)
-            params << "ref=" + QByteArray::number(t.refFrames);
-    }
-    if (t.maxRateKbps > 0) {
-        ctx->rc_max_rate = int64_t(t.maxRateKbps) * 1000;
-        if (ctx->rc_buffer_size <= 0 || t.bufferKbits <= 0)
-            ctx->rc_buffer_size = int(std::min<int64_t>(ctx->rc_max_rate * 2, INT32_MAX));
-    }
-    if (t.bufferKbits > 0)
-        ctx->rc_buffer_size = int(std::min<int64_t>(int64_t(t.bufferKbits) * 1000, INT32_MAX));
-    if (c.pass > 0) {
-        params << "pass=" + QByteArray::number(c.pass);
-        params << "stats=" + escapedParam(c.statsFile);
-    }
-    if (!t.extra.isEmpty())
-        params << t.extra.toUtf8();
-    if (params.isEmpty())
-        return;
-    const char* key = x264 ? "x264-params" : "x265-params";
-    if (const AVDictionaryEntry* have = av_dict_get(*opts, key, nullptr, 0))
-        params.prepend(QByteArray(have->value));
-    setOpt(opts, key, params.join(':'));
-}
-
-/// The first thing the encoder objected to while opening, or empty. libx264.c / libx265.c only
-/// warn about an unknown key or a bad value and render without it; here that stops the render.
-QString tuningComplaint(const QStringList& messages)
-{
-    static const QRegularExpression rejected(
-        QStringLiteral("Error parsing option|Unknown option|Invalid value|bad value|bad option|"
-                       "x26[45] \\[error\\]|Error setting|Possible (tunes|presets|profiles)|"
-                       "invalid (preset|tune|profile|level)|doesn't support|does not support"),
-        QRegularExpression::CaseInsensitiveOption);
-    static const QRegularExpression context(QStringLiteral(R"(^\[[^\]]*@ [^\]]*\] )"));
-    for (QString line : messages) {
-        if (line.contains(rejected))
-            return line.remove(context);
-    }
-    return {};
-}
-
 } // namespace
-
-QString checkEncoderTuning(const VideoExportSettings& video, QSize size, Rational fps)
-{
-    if (!video.usesTuning())
-        return {};
-    VideoEncoderConfig config;
-    config.encoderName = video.codec == QLatin1String("h264") ? QStringLiteral("libx264")
-                                                              : QStringLiteral("libx265");
-    config.backend = EncoderBackend::Software;
-    config.settings = video;
-    config.size = size;
-    config.fps = fps;
-    VideoEncoder encoder;
-    QString error;
-    return encoder.open(config, &error) ? QString() : error;
-}
 
 VideoEncoder::VideoEncoder() = default;
 VideoEncoder::~VideoEncoder() = default;
@@ -533,28 +437,11 @@ bool VideoEncoder::open(const VideoEncoderConfig& config, QString* error)
 
     AVDictionary* opts = nullptr;
     configureEncoder(ctx, &opts, config);
-    const bool tuned = config.settings.usesTuning();
-    std::unique_ptr<FfmpegQuiet> log;
-    if (tuned) {
-        applyTuning(ctx, &opts, config);
-        log = std::make_unique<FfmpegQuiet>();
-    }
     if (config.globalHeader) {
         ctx->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
     }
     const int err = avcodec_open2(ctx, codec, &opts);
     av_dict_free(&opts);
-    if (tuned) {
-        QString complaint = tuningComplaint(log->messages());
-        if (complaint.isEmpty() && err < 0)
-            complaint = log->firstError().isEmpty() ? avError(err) : log->firstError();
-        log.reset();
-        if (!complaint.isEmpty()) {
-            return fail(QCoreApplication::translate("kk::exporter::VideoEncoder",
-                "The encoder does not accept the advanced settings: %1")
-                            .arg(complaint));
-        }
-    }
     if (err < 0) {
         return fail(QStringLiteral("cannot open %1 at %2x%3: %4")
                         .arg(config.encoderName)
@@ -685,9 +572,7 @@ bool VideoEncoder::convert(const QImage& input)
     // Alpha outputs need straight alpha (the compositor delivers premultiplied); opaque
     // outputs drop alpha, and premultiplied-over-black is exactly the RGB channels.
     const QImage* source = &input;
-    // HDR timelines deliver half floats; only the HDR path takes them (no alpha there).
-    const bool working = input.format() == QImage::Format_RGBA16FPx4_Premultiplied;
-    if (m_config.alpha && !working) {
+    if (m_config.alpha) {
         m_straight = input.convertToFormat(QImage::Format_ARGB32);
         source = &m_straight;
     }
@@ -721,17 +606,15 @@ bool VideoEncoder::convert(const QImage& input)
         return true;
     }
     if (m_hdr) {
-        // HDR timelines: the half-float picture itself (spec 325). SDR timelines: the 8-bit
-        // picture placed into the container, white at 203 nits (spec 185).
+        // SDR picture into the PQ / HLG container: 8-bit sRGB-ish RGB -> 16-bit RGB in the
+        // output primaries and transfer; swscale then makes BT.2020 10-bit YUV of it.
+        // TODO(1.13 HDR): with the half-float render path feed linear scene-referred pixels
+        // here (HDR footage stays HDR instead of being squeezed to 203 nits white); the
+        // conversion below becomes "linear float -> output transfer" only.
         const int w = source->width();
         for (int y = 0; y < source->height(); ++y) {
-            uint16_t* out = m_rgb48.data() + size_t(y) * size_t(w) * 3;
-            if (working) {
-                m_hdr->convertWorkingRow(
-                    reinterpret_cast<const uint16_t*>(source->constScanLine(y)), out, w);
-            } else {
-                m_hdr->convertRow(reinterpret_cast<const QRgb*>(source->constScanLine(y)), out, w);
-            }
+            m_hdr->convertRow(reinterpret_cast<const QRgb*>(source->constScanLine(y)),
+                m_rgb48.data() + size_t(y) * size_t(w) * 3, w);
         }
         AVFrame rgb {};
         rgb.format = AV_PIX_FMT_RGB48LE;
