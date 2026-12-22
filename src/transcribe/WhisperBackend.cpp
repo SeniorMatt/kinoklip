@@ -20,6 +20,11 @@
 #include <algorithm>
 #include <cstring>
 
+#if defined(Q_OS_LINUX) && defined(Q_PROCESSOR_ARM_64)
+#include <asm/hwcap.h>
+#include <sys/auxv.h>
+#endif
+
 namespace kk::transcribe {
 
 int defaultWhisperThreads(int logicalCpus)
@@ -78,7 +83,17 @@ void loadEngine()
     }
     qunsetenv("GGML_BACKEND_PATH"); // never a folder the user's environment names
     QString chosen;
-    const QByteArray want = qgetenv("KK_WHISPER_CPU_VARIANT");
+    QByteArray want = qgetenv("KK_WHISPER_CPU_VARIANT");
+#if defined(Q_OS_LINUX) && defined(Q_PROCESSOR_ARM_64)
+    // Not ggml's own pick on ARM64: it prefers the SVE builds, which are slower than the NEON ones on
+    // 128-bit SVE (Neoverse N2, 33 s of audio: armv8.6_1 2.56 s, armv8.0_1 1.9 s, armv8.2_2 1.65 s).
+    if (want.isEmpty()) {
+        const unsigned long caps = getauxval(AT_HWCAP);
+        const bool dot = caps & HWCAP_ASIMDDP;
+        const bool fp16 = (caps & HWCAP_FPHP) && (caps & HWCAP_ASIMDHP);
+        want = dot && fp16 ? "armv8.2_2" : dot ? "armv8.2_1" : "armv8.0_1";
+    }
+#endif
     if (!want.isEmpty()) {
         static const QRegularExpression ok(QStringLiteral("^[A-Za-z0-9._]+$"));
         const QString tag = QString::fromLatin1(want);
@@ -89,7 +104,9 @@ void loadEngine()
             const QString file = QStringLiteral("%1/libggml-cpu-%2.so").arg(dir, tag);
 #endif
             if (QFileInfo::exists(file) && ggml_backend_load(file.toUtf8().constData())) {
-                chosen = QStringLiteral("ggml-cpu-") + tag + QStringLiteral(" (forced)");
+                chosen = QStringLiteral("ggml-cpu-") + tag;
+                if (qEnvironmentVariableIsSet("KK_WHISPER_CPU_VARIANT"))
+                    chosen += QStringLiteral(" (forced)");
             }
         }
     }
