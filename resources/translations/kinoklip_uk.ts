@@ -15120,10 +15120,6 @@ Thank you for watching</source>
         <source>&quot;%1&quot; is not a timecode.</source>
         <translation>«%1» — не таймкод.</translation>
     </message>
-    <message>
-        <source>"%1" is not a timecode.</source>
-        <translation>«%1» — це не таймкод.</translation>
-    </message>
 </context>
 <context>
     <name>kk::DopeSheetView</name>
