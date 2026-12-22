@@ -15,7 +15,8 @@ Version 0.18.0: the bugs and requests from GitHub, a new website, and these four
 
 ## Next
 
-- [ ] Audio: recording and ADR, plugins, surround formats, sound library
+- [ ] Audio: recording and ADR, plugins, sound library
+- [ ] Audio: playback on real 5.1 and 7.1 speakers (today a stereo mix is played), and loudness of 5.1 measured with the surround weights
 - [ ] Plugins: point parameters with on-screen handles, a second input and mask inputs, multi-pass effects (a puppet-pin warp, trackers) in plugin API 2
 - [x] Color: Color Match palette: Shot Match to another clip, and a colour chart (spec 315)
 - [ ] Background Removal: Keep / Remove brush to correct the model by hand
@@ -150,6 +151,7 @@ Version 0.18.0: the bugs and requests from GitHub, a new website, and these four
 - [x] Titles: automatic subtitles and transcription on your own computer with whisper.cpp (language choice, subtitle track, optional AI) (user request)
 - [x] Titles: animated subtitles: word by word highlight from the times of the spoken words
 - [x] Audio: 5.1 surround: panner, six meters, export in every format that carries it (user request, #100)
+- [x] Audio: mono and 7.1 timelines: side and rear speakers in the panner, eight meters, export to PCM, FLAC, AAC and Opus (user request, #100; spec 355)
 - [x] Titles: In and Out animations by letter, word or line (type, fade, rise, fall, slide, pop, bounce, spin) and three animated titles in the library
 - [x] Deliver: Quick Export from every page (owner, 0.18)
 - [x] Edit: hold a tool's key to use the tool for a moment; the command palette finds settings (specs 334, 335)
@@ -219,6 +221,8 @@ Version 0.18.0: the bugs and requests from GitHub, a new website, and these four
 - [x] Edit: adjustment clips that apply effects to every track below (spec 28)
 - [x] Edit: still images and generators on the timeline (spec 14)
 - [x] Edit: multicam clips created from selected clips and synced by sound (spec 32)
+- [x] Edit: Inspector presets with a hierarchy (setting, category, tab, clip), one link per level, and presets for transition categories (user request, #74; spec 344)
+- [x] Edit: transitions that overlap keep moving the later clips when their length changes, with a switch per transition (user report, #45; spec 356)
 
 ### Media
 
@@ -424,6 +428,7 @@ Version 0.18.0: the bugs and requests from GitHub, a new website, and these four
 - [x] Compositing: node graph on any clip with Merge, Dissolve, Transform, Crop, Resize, Letterbox, Background, Text, masks, Color Corrector and Channel Booleans (spec 42; compositing-page.md)
 - [x] Compositing: two viewers with on-screen handles and a node editor with undo (spec 42)
 - [x] Compositing: Fast Noise, Polygon, Ellipse and Rectangle nodes and every Edit page effect as a node (spec 42; v1.0.0 notes)
+- [x] Compositing: MediaIn with the timing controls of the Loader (user request, #106; spec 343)
 
 ### Background Removal
 

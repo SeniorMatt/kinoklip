@@ -23050,6 +23050,26 @@ Drag one from the Effects library onto the clip, or add one here.</source>
         <source>On: the second clip and every later clip move left by the transition&apos;s length and follow when you change it. Off: no clip moves.</source>
         <translation>Увімк.: другий кліп і всі наступні зсуваються ліворуч на довжину переходу та слідують за нею, коли її змінюють. Вимк.: кліпи не рухаються.</translation>
     </message>
+    <message>
+        <source>New setting preset…</source>
+        <translation>Новий пресет параметра…</translation>
+    </message>
+    <message>
+        <source>New category preset…</source>
+        <translation>Новий пресет категорії…</translation>
+    </message>
+    <message>
+        <source>New tab preset…</source>
+        <translation>Новий пресет вкладки…</translation>
+    </message>
+    <message>
+        <source>New clip preset…</source>
+        <translation>Новий пресет кліпу…</translation>
+    </message>
+    <message>
+        <source>Presets for %1: save In and Out together, or apply a saved set</source>
+        <translation>Пресети для «%1»: зберегти початок і кінець разом або застосувати збережений набір</translation>
+    </message>
 </context>
 <context>
     <name>kk::InterfaceBar</name>

@@ -23036,6 +23036,26 @@ Einen aus der Effekte-Bibliothek auf den Clip ziehen oder hier einen hinzufügen
         <source>On: the second clip and every later clip move left by the transition&apos;s length and follow when you change it. Off: no clip moves.</source>
         <translation>Ein: Der zweite Clip und alle späteren rücken um die Länge der Blende nach links und folgen, wenn Sie sie ändern. Aus: Kein Clip bewegt sich.</translation>
     </message>
+    <message>
+        <source>New setting preset…</source>
+        <translation>Neue Einstellungs-Vorgabe…</translation>
+    </message>
+    <message>
+        <source>New category preset…</source>
+        <translation>Neue Kategorie-Vorgabe…</translation>
+    </message>
+    <message>
+        <source>New tab preset…</source>
+        <translation>Neue Reiter-Vorgabe…</translation>
+    </message>
+    <message>
+        <source>New clip preset…</source>
+        <translation>Neue Clip-Vorgabe…</translation>
+    </message>
+    <message>
+        <source>Presets for %1: save In and Out together, or apply a saved set</source>
+        <translation>Vorgaben für %1: Ein- und Ausblendung zusammen speichern oder gespeicherte anwenden</translation>
+    </message>
 </context>
 <context>
     <name>kk::InterfaceBar</name>

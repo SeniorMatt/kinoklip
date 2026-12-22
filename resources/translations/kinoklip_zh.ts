@@ -23022,6 +23022,26 @@ Drag one from the Effects library onto the clip, or add one here.</source>
         <source>On: the second clip and every later clip move left by the transition&apos;s length and follow when you change it. Off: no clip moves.</source>
         <translation>开：第二个片段及其后的所有片段按过渡长度左移，并随长度的改变而移动。关：任何片段都不移动。</translation>
     </message>
+    <message>
+        <source>New setting preset…</source>
+        <translation>新建参数预设…</translation>
+    </message>
+    <message>
+        <source>New category preset…</source>
+        <translation>新建类别预设…</translation>
+    </message>
+    <message>
+        <source>New tab preset…</source>
+        <translation>新建标签页预设…</translation>
+    </message>
+    <message>
+        <source>New clip preset…</source>
+        <translation>新建片段预设…</translation>
+    </message>
+    <message>
+        <source>Presets for %1: save In and Out together, or apply a saved set</source>
+        <translation>%1 的预设：将入点和出点一起保存，或应用已保存的设置</translation>
+    </message>
 </context>
 <context>
     <name>kk::InterfaceBar</name>
