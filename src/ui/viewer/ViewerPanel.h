@@ -426,6 +426,7 @@ private:
     double m_shrinkZoom = 0.0;             ///< the zoom factor Shrink View set (0: off)
     QComboBox* m_qualityBox = nullptr;
     QToolButton* m_playButton = nullptr;
+    QToolButton* m_reverseButton = nullptr;
     /// Mouse pan in progress (middle button, or left while Space is held).
     struct PanDrag
     {

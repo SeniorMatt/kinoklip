@@ -99,6 +99,7 @@ private:
     QPointer<CompSession> m_session;
     CompTimeRuler* m_ruler = nullptr;
     QToolButton* m_play = nullptr;
+    QToolButton* m_reverse = nullptr; ///< Resolve look only
     QToolButton* m_stop = nullptr;
     QToolButton* m_audioButton = nullptr;
     bool m_audioOn = true;

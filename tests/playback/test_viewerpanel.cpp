@@ -656,6 +656,34 @@ private Q_SLOTS:
         f.actions.action(QStringLiteral("transport.shuttle_reverse"))->trigger();
         QCOMPARE(source->engine()->rate(), -1.0);
         source->engine()->stop();
+        // The Play and Play Reverse buttons (#105): the running direction's button pauses, the other
+        // one turns around without a stop.
+        PlaybackEngine* e = source->engine();
+        e->pressPlayReverse();
+        QCOMPARE(e->rate(), -1.0);
+        e->pressPlay();
+        QCOMPARE(e->rate(), 1.0);
+        e->pressPlayReverse();
+        QCOMPARE(e->rate(), -1.0);
+        e->pressPlayReverse();
+        QCOMPARE(e->rate(), 0.0);
+        e->pressPlay();
+        e->pressPlay();
+        QCOMPARE(e->rate(), 0.0);
+        QToolButton* reverse = source->findChild<QToolButton*>(QStringLiteral("ViewerButton_transport.shuttle_reverse"));
+        QToolButton* forward = source->findChild<QToolButton*>(QStringLiteral("ViewerButton_transport.play_pause"));
+        QVERIFY(reverse && forward);
+        const auto face = [](const QToolButton* b) { return b->icon().pixmap(32, 32).toImage(); };
+        const QImage stillReverse = face(reverse), stillForward = face(forward);
+        reverse->click();
+        QCOMPARE(e->rate(), -1.0);
+        QVERIFY(face(reverse) != stillReverse); // Pause
+        QCOMPARE(face(forward), stillForward);
+        forward->click();
+        QCOMPARE(e->rate(), 1.0);
+        QCOMPARE(face(reverse), stillReverse);
+        QVERIFY(face(forward) != stillForward);
+        e->stop();
         // The loop toggle applies to every viewer's engine.
         f.actions.action(QStringLiteral("transport.loop"))->trigger();
         QVERIFY(source->engine()->loop());

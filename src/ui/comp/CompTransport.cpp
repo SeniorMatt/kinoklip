@@ -346,7 +346,7 @@ CompTransport::CompTransport(AppContext& ctx, CompSession* session, QWidget* par
         if (const ClipData* c = m_session ? m_session->clip() : nullptr)
             m_ctx.project->timeline()->setPlayhead(c->start);
     });
-    auto* reverse = button(middle, "play_reverse", tr("Play the clip range backwards"));
+    auto* reverse = m_reverse = button(middle, "play_reverse", tr("Play the clip range backwards"));
     reverse->setObjectName(QStringLiteral("CompPlayReverse"));
     connect(reverse, &QToolButton::clicked, this, &CompTransport::playReverse);
     }
@@ -498,7 +498,10 @@ CompTransport::CompTransport(AppContext& ctx, CompSession* session, QWidget* par
         connect(
             ctx.playback, &PlaybackEngine::positionChanged, this, &CompTransport::onEnginePosition);
         connect(ctx.playback, &PlaybackEngine::rateChanged, this, [this](double rate) {
-            m_play->setIcon(icon(rate != 0.0 ? QStringLiteral("pause") : QStringLiteral("play")));
+            m_play->setIcon(icon(rate > 0.0 ? QStringLiteral("pause") : QStringLiteral("play")));
+            if (m_reverse)
+                m_reverse->setIcon(
+                    icon(rate < 0.0 ? QStringLiteral("pause") : QStringLiteral("play_reverse")));
         });
     }
     updatePosition();
@@ -611,7 +614,7 @@ void CompTransport::play()
     const ClipData* c = m_session ? m_session->clip() : nullptr;
     if (!c)
         return;
-    if (engine && engine->isPlaying()) {
+    if (engine && engine->rate() > 0.0) {
         stop();
         return;
     }
@@ -628,7 +631,7 @@ void CompTransport::playReverse()
     const ClipData* c = m_session ? m_session->clip() : nullptr;
     if (!c || !engine)
         return;
-    if (engine->isPlaying()) {
+    if (engine->rate() < 0.0) {
         stop();
         return;
     }

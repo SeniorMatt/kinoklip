@@ -913,6 +913,16 @@ void PlaybackEngine::togglePlay()
     }
 }
 
+void PlaybackEngine::pressPlay()
+{
+    setRate(m_rate > 0.0 ? 0.0 : 1.0);
+}
+
+void PlaybackEngine::pressPlayReverse()
+{
+    setRate(m_rate < 0.0 ? 0.0 : -1.0);
+}
+
 void PlaybackEngine::stop()
 {
     m_customRange = false;

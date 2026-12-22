@@ -390,11 +390,11 @@ ViewerPanel::ViewerPanel(Mode mode, AppContext& ctx, QWidget* parent)
             }
             Q_EMIT stepRequested(-1);
         });
-    addButton(bar, QStringLiteral("transport.shuttle_reverse"),
+    m_reverseButton = addButton(bar, QStringLiteral("transport.shuttle_reverse"),
         mirrored(icon(QStringLiteral("play"))), tr("Play Reverse"), [this] {
             activate();
             if (engine()) {
-                engine()->setRate(-1.0);
+                engine()->pressPlayReverse();
             }
         });
     addButton(bar, QStringLiteral("transport.shuttle_stop"), icon(QStringLiteral("stop")),
@@ -415,7 +415,7 @@ ViewerPanel::ViewerPanel(Mode mode, AppContext& ctx, QWidget* parent)
                 return;
             }
             if (engine()) {
-                engine()->togglePlay();
+                engine()->pressPlay();
             }
             Q_EMIT playPauseRequested();
         });
@@ -727,7 +727,10 @@ void ViewerPanel::onPositionChanged(int64_t frame)
 
 void ViewerPanel::onRateChanged(double rate)
 {
-    m_playButton->setIcon(icon(rate != 0.0 ? QStringLiteral("pause") : QStringLiteral("play")));
+    // The button of the running direction is the one that pauses.
+    m_playButton->setIcon(icon(rate > 0.0 ? QStringLiteral("pause") : QStringLiteral("play")));
+    m_reverseButton->setIcon(
+        rate < 0.0 ? icon(QStringLiteral("pause")) : mirrored(icon(QStringLiteral("play"))));
     m_rateLabel->setText(rateText(rate));
 }
 

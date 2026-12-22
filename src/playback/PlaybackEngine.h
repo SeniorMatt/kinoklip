@@ -397,6 +397,10 @@ public Q_SLOTS:
     void pause();
     /// Pauses if moving, plays otherwise.
     void togglePlay();
+    /// The Play and Play Reverse buttons (#105): the button of the direction that runs pauses, the
+    /// other one turns playback around without stopping. (Space, togglePlay(), always pauses.)
+    void pressPlay();
+    void pressPlayReverse();
     /// Stops: like pause(), and also ends play-in-to-out and resets the shuttle.
     void stop();
     /// Plays at @p rate (clamped to +/-ShuttleControl::kMaxRate; 0 pauses).

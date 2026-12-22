@@ -9,6 +9,7 @@
 #include "ui/common/UiFonts.h"
 #include "core/Timeline.h"
 #include "playback/PlaybackEngine.h"
+#include "ui/common/Icons.h"
 #include "ui/color/ColorBrowsers.h"
 #include "ui/color/ColorFrameSource.h"
 #include "ui/color/ColorGlyphs.h"
@@ -619,6 +620,30 @@ QWidget* ColorPage::buildViewer()
                 b->setText(a->text().remove(QLatin1Char('&')));
             trl->addWidget(b);
         }
+    }
+    // Play and Play Reverse: the one whose direction runs shows Pause (#105). Their own buttons, not
+    // their actions', because the menu entries and the Space key keep their icon and behaviour.
+    if (m_ctx.playback) {
+        const auto direction = [this, transport](const char* id, bool forward) {
+            auto* b = transport->findChild<QToolButton*>(QStringLiteral("ColorTransport_") + QLatin1String(id));
+            if (!b || !b->defaultAction())
+                return;
+            QAction* action = b->defaultAction();
+            const QIcon still = action->icon();
+            const QString tip = action->toolTip();
+            b->removeAction(action);
+            b->setIcon(still);
+            b->setText(action->text().remove(QLatin1Char('&')));
+            b->setToolTip(tip);
+            connect(b, &QToolButton::clicked, this, [this, forward] {
+                forward ? m_ctx.playback->pressPlay() : m_ctx.playback->pressPlayReverse();
+            });
+            connect(m_ctx.playback, &PlaybackEngine::rateChanged, b, [b, still, forward](double rate) {
+                b->setIcon((forward ? rate > 0.0 : rate < 0.0) ? icon(QStringLiteral("pause")) : still);
+            });
+        };
+        direction("transport.play_pause", true);
+        direction("transport.play_reverse", false);
     }
     trl->addStretch(1);
     m_timecode = new QLabel(transport);
