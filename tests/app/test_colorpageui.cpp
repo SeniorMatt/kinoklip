@@ -42,6 +42,7 @@
 #include "ui/common/Resources.h"
 #include "ui/common/StandardActions.h"
 #include "ui/common/TimecodeFormat.h"
+#include "ui/common/UiFonts.h"
 #include "ui/inspector/ValueField.h"
 #include "ui/viewer/ViewerSurface.h"
 
@@ -193,6 +194,12 @@ private slots:
         QCoreApplication::setApplicationName(QStringLiteral("test_colorpageui"));
         QSettings().clear();
         initResources();
+#ifdef Q_OS_MACOS
+        // Qt's default here is Apple's own style and font, which the app never uses: its wider
+        // spacing leaves the wheels half their size.
+        QApplication::setStyle(QStringLiteral("Fusion"));
+        uifonts::apply(*qApp);
+#endif
     }
 
     /// Node types (roadmap 1.13): Outside (Alt+O), Key Mixer, Splitter / Combiner, Compound, Alpha
@@ -1568,8 +1575,6 @@ private slots:
         f.showPage(QSize(1176, 676));
         for (int i = 0; i < 5; ++i)
             QTest::qWait(20);
-        if (f.window->width() < 1176 || f.window->height() < 676)
-            QSKIP("the screen is smaller than the window this test needs");
         ColorPage* page = f.page();
         auto* wheel = page->findChild<ColorWheel*>(QStringLiteral("ColorWheel_Lift"));
         QVERIFY(wheel && wheel->isVisible());
