@@ -39572,6 +39572,26 @@ Open a multicam clip from the media pool or move the playhead over one.</source>
         <source>New bin: r renames it</source>
         <translation>新建媒体夹：按 r 重命名</translation>
     </message>
+    <message>
+        <source>clip %1 wants %2</source>
+        <translation>clip %1 需要 %2</translation>
+    </message>
+    <message>
+        <source>No clip for clip %1 here</source>
+        <translation>此处没有可用于 clip %1 的片段</translation>
+    </message>
+    <message>
+        <source>Set Clip</source>
+        <translation>设置片段</translation>
+    </message>
+    <message>
+        <source>No Deliver page here</source>
+        <translation>此处没有 Deliver 页面</translation>
+    </message>
+    <message>
+        <source>Added to the render queue</source>
+        <translation>已添加到渲染队列</translation>
+    </message>
 </context>
 <context>
     <name>kk::VimKeymap</name>

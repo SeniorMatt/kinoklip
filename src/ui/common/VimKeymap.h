@@ -50,6 +50,7 @@ struct VimBinding
     bool repeat = false; ///< a count repeats the action (motions, undo)
     bool dot = false; ///< an action that is a change: `.` repeats it, one undo step
     Origin origin = Origin::Default;
+    bool hidden = false; ///< still works, but which-key does not list it (moved defaults)
 
     [[nodiscard]] bool isGroup() const { return type == QLatin1String("group"); }
 };

@@ -89,6 +89,15 @@ public:
 
     /// Opens the `:` line (also what the layer does for the colon key).
     void showCommandLine(bool search = false);
+    /// `:clip <what> <value>`: changes every selected clip (else the one under the cursor).
+    QString clipCommand(const QStringList& words, bool* ok);
+    /// The `:` line filled in with the current value of `clip <what>` (Space c keys).
+    void promptClip(const QString& what);
+    /// Space x a / Space x s: add to the render queue / start it.
+    void renderQueueKey(bool start);
+    [[nodiscard]] static bool isClipValue(const QString& word);
+    /// The selected clips, else the one under the cursor, with their linked partners.
+    [[nodiscard]] QVector<quint64> clipTargets() const;
 
 private:
     void closeCommandLine();

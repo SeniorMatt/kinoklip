@@ -429,6 +429,14 @@ QString VimController::runCommand(const QString& rawText, bool* okOut)
         return done(message, ok);
     }
 
+    if (text.startsWith(QLatin1String("clip "))) {
+        const QStringList clipWords = QProcess::splitCommand(text);
+        if (clipWords.size() > 1 && isClipValue(clipWords[1])) {
+            const QString message = clipCommand(clipWords, &ok);
+            return done(message, ok);
+        }
+    }
+
     // A registry command: "marker add --frame 120" (the same words as the command line).
     const QStringList words = QProcess::splitCommand(text);
     const commands::CommandRegistry& registry = commands::CommandRegistry::builtin();

@@ -333,6 +333,15 @@ bool VimController::handleCommand(const QString& name, int count, bool hasCount,
         QTimer::singleShot(0, this, [this, kind = name.mid(7)] { openPicker(kind); });
         return true;
     }
+    if (name.startsWith(QLatin1String("clip_"))) {
+        QTimer::singleShot(0, this, [this, what = name.mid(5)] { promptClip(what); });
+        return true;
+    }
+    if (name == QLatin1String("export_add") || name == QLatin1String("export_start")) {
+        const bool start = name == QLatin1String("export_start");
+        QTimer::singleShot(0, this, [this, start] { renderQueueKey(start); });
+        return true;
+    }
     if (name.startsWith(QLatin1String("transition_")))
         return transitionCommand(name, count, hasCount);
     return windowCommand(name, count, hasCount, arg);

@@ -347,6 +347,47 @@ the timeline, and `o l h - a r` open, go up, add a bin and rename.
 | `<leader>wn` | focus the Nodes (shown if hidden) | `vim:focus_nodes` |
 | `<leader>wd` | focus the Metadata (shown if hidden) | `vim:focus_metadata` |
 | `<leader>wl` | focus the Edit Index (shown if hidden) | `vim:focus_index` |
+| **`<leader>a`** | **add** | |
+| `<leader>am` | media at the cursor (into a gap) | `vim:picker_place` |
+| `<leader>at` | a title | `vim:picker_titles` |
+| `<leader>as` | a subtitle | `action:timeline.add_subtitle` |
+| `<leader>aa` | an adjustment clip | `vim:picker_adjust` |
+| `<leader>ae` | an effect | `vim:picker_effects` |
+| `<leader>ax` | the default transition | `action:timeline.add_transition` |
+| `<leader>av` | a video track | `action:timeline.add_video_track` |
+| `<leader>au` | an audio track | `action:timeline.add_audio_track` |
+| `<leader>ak` | a marker | `action:mark.add_marker` |
+| **`<leader>c`** | **clip** | |
+| `<leader>cv` | volume in dB | `vim:clip_volume` |
+| `<leader>co` | opacity in percent | `vim:clip_opacity` |
+| `<leader>cz` | zoom (1 = normal) | `vim:clip_zoom` |
+| `<leader>cp` | position in pixels, x y | `vim:clip_position` |
+| `<leader>cr` | rotation in degrees | `vim:clip_rotation` |
+| `<leader>cs` | speed (1 = normal) | `vim:clip_speed` |
+| `<leader>ci` | fade in, frames or timecode | `vim:clip_fadein` |
+| `<leader>cO` | fade out, frames or timecode | `vim:clip_fadeout` |
+| `<leader>cf` | freeze frame | `action:clip.freeze_frame` |
+| `<leader>cR` | reset volume, picture and fades | `ex:clip reset` |
+| **`<leader>m`** | **marks** | |
+| `<leader>mi` | mark In | `action:mark.in` |
+| `<leader>mo` | mark Out | `action:mark.out` |
+| `<leader>mx` | clear In and Out | `action:mark.clear_both` |
+| `<leader>mp` | play In to Out | `action:transport.play_in_out` |
+| **`<leader>b`** | **buffers (timelines)** | |
+| `<leader>bl` | list the timelines | `vim:picker_timelines` |
+| `<leader>bn` | next timeline | `ex:bnext` |
+| `<leader>bp` | previous timeline | `ex:bprevious` |
+| `<leader>bN` | new timeline | `action:timeline.new` |
+| `<leader>bd` | close the timeline tab | `ex:bdelete` |
+| **`<leader>u`** | **toggles** | |
+| `<leader>us` | snapping on / off | `action:timeline.snapping` |
+| `<leader>ul` | linked selection on / off | `action:timeline.linked_selection` |
+| `<leader>ua` | audio scrubbing on / off | `action:timeline.audio_scrubbing` |
+| `<leader>uL` | loop on / off | `action:transport.loop` |
+| **`<leader>x`** | **export** | |
+| `<leader>xx` | quick export | `action:file.quick_export` |
+| `<leader>xa` | add to the render queue | `vim:export_add` |
+| `<leader>xs` | start the render queue | `vim:export_start` |
 | `<leader>y` | copy the timecode of the cursor to the system clipboard | `vim:copy_timecode` |
 | `<leader><leader>` | play / pause | `action:transport.play_pause` |
 | **`<leader>s`** | **source edits** | |
@@ -356,7 +397,7 @@ the timeline, and `o l h - a r` open, go up, add a bin and rename.
 | `<leader>sr` | replace with the source clip | `action:edit.replace` |
 | `<leader>sf` | fit to fill | `action:edit.fit_to_fill` |
 | `<leader>st` | ripple overwrite | `action:edit.ripple_overwrite` |
-| **`<leader>m`** | **markers** | |
+| **`<leader>m`** | **marks** | |
 | `<leader>ma` | add a marker | `action:mark.add_marker` |
 | `<leader>mm` | modify the marker | `action:mark.modify_marker` |
 | `<leader>md` | delete the marker | `action:mark.delete_marker` |
@@ -394,7 +435,6 @@ the timeline, and `o l h - a r` open, go up, add a bin and rename.
 | `<leader>fh` | find a page of the guide and open it | `vim:picker_help` |
 | `<leader>fk` | find a Vim key and run its command | `vim:picker_keymaps` |
 | `<leader>n` | show / hide the Media Pool | `action:view.toggle_media_pool` |
-| `<leader>x` | close the timeline tab | `action:timeline.close_tab` |
 | **`<leader>k`** | **keyframes** | |
 | `<leader>kk` | add a keyframe on this parameter at the playhead, or remove the one there | `vim:form_key_toggle` |
 | `<leader>kd` | delete the keyframe of this parameter at the playhead | `vim:form_key_delete` |

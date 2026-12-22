@@ -128,10 +128,15 @@ bool VimController::openPicker(const QString& kind)
             else
                 a->trigger();
         };
-    } else if (kind == QLatin1String("effects")) {
+    } else if (kind == QLatin1String("effects") || kind == QLatin1String("titles")
+        || kind == QLatin1String("adjust")) {
         title = tr("Find effect, transition, title or generator");
+        const bool titles = kind == QLatin1String("titles");
+        const bool adjust = kind == QLatin1String("adjust");
         for (const EffectDescriptor& d : EffectRegistry::instance().all()) {
-            if (d.category == EffectCategory::ClipProperties || d.unavailable)
+            if (d.category == EffectCategory::ClipProperties || d.unavailable
+                || (titles && d.category != EffectCategory::Title)
+                || (adjust && d.category != EffectCategory::Effects))
                 continue;
             items.append({d.name, EffectRegistry::categoryName(d.category), d.id,
                 QVariant::fromValue(int(d.category))});
