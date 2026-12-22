@@ -3832,6 +3832,10 @@ The program was probably closed by the system because the computer ran out of me
         <source>Deletes every marker of the timeline.</source>
         <translation>Удаляет все маркеры таймлайна.</translation>
     </message>
+    <message>
+        <source>Listens to the timeline&apos;s audio on this computer and writes the speech as a new subtitle track, with the time of every word.</source>
+        <translation>Прослушивает звук таймлайна на этом компьютере и записывает речь как новую дорожку субтитров с временем каждого слова.</translation>
+    </message>
 </context>
 <context>
     <name>kk::ActionRegistry</name>
@@ -4129,6 +4133,30 @@ The program was probably closed by the system because the computer ran out of me
         <source>optional</source>
         <translation>необязательно</translation>
     </message>
+    <message>
+        <source>AI tool: Subtitles from Audio</source>
+        <translation>ИИ-инструмент: субтитры из звука</translation>
+    </message>
+    <message>
+        <source>Delete the downloaded %1 model to free its disk space.</source>
+        <translation>Удалить загруженную модель %1, чтобы освободить место на диске.</translation>
+    </message>
+    <message>
+        <source>Download the %1 model to this computer. It is only downloaded when you ask, and Create Subtitles from Audio needs one.</source>
+        <translation>Загрузить модель %1 на этот компьютер. Она загружается только по вашей просьбе, а для функции «Создать субтитры из звука» нужна одна из моделей.</translation>
+    </message>
+    <message>
+        <source>Remove the downloaded model (%1)? Create Subtitles from Audio stops working with it until it is downloaded again.</source>
+        <translation>Удалить загруженную модель (%1)? Функция «Создать субтитры из звука» перестанет работать с ней, пока модель не будет загружена снова.</translation>
+    </message>
+    <message>
+        <source>Writes down what is said in the timeline&apos;s audio with a speech model that runs on this computer. Each model is downloaded only when you ask.</source>
+        <translation>Записывает сказанное в звуке таймлайна с помощью речевой модели, работающей на этом компьютере. Каждая модель загружается только по вашей просьбе.</translation>
+    </message>
+    <message>
+        <source>Both files are downloaded together.</source>
+        <translation>Оба файла скачиваются вместе.</translation>
+    </message>
 </context>
 <context>
     <name>kk::AiModelsPage</name>
@@ -4219,6 +4247,26 @@ The program was probably closed by the system because the computer ran out of me
     <message>
         <source>Matte cache: %1 (kept so a clip is cut out only once)</source>
         <translation>Кэш масок: %1 (хранится, чтобы клип вырезался только один раз)</translation>
+    </message>
+    <message>
+        <source>Download the %1 model to this computer. It is only downloaded when you ask, and Create Subtitles from Audio needs one.</source>
+        <translation>Загрузить модель %1 на этот компьютер. Она загружается только по вашей просьбе, а для функции «Создать субтитры из звука» нужна одна из моделей.</translation>
+    </message>
+    <message>
+        <source>Delete the downloaded %1 model to free its disk space.</source>
+        <translation>Удалить загруженную модель %1, чтобы освободить место на диске.</translation>
+    </message>
+    <message>
+        <source>Remove the downloaded model (%1)? Create Subtitles from Audio stops working with it until it is downloaded again.</source>
+        <translation>Удалить загруженную модель (%1)? Функция «Создать субтитры из звука» перестанет работать с ней, пока модель не будет загружена снова.</translation>
+    </message>
+    <message>
+        <source>AI tool: Subtitles from Audio</source>
+        <translation>ИИ-инструмент: субтитры из звука</translation>
+    </message>
+    <message>
+        <source>Writes down what is said in the timeline&apos;s audio with a speech model that runs on this computer. Each model is downloaded only when you ask.</source>
+        <translation>Записывает сказанное в звуке таймлайна с помощью речевой модели, работающей на этом компьютере. Каждая модель загружается только по вашей просьбе.</translation>
     </message>
 </context>
 <context>
@@ -26740,6 +26788,10 @@ Import files with %1 or drop them here.</source>
         <source>Delete All Markers</source>
         <translation>Удалить все маркеры</translation>
     </message>
+    <message>
+        <source>Create Subtitles from Audio</source>
+        <translation>Создать субтитры из звука</translation>
+    </message>
 </context>
 <context>
     <name>kk::MenuSearchBox</name>
@@ -37351,6 +37403,10 @@ Restart Kinoklip to apply them.</source>
         <source>Delete &amp;All Markers</source>
         <translation>Удалить &amp;все маркеры</translation>
     </message>
+    <message>
+        <source>Create Subtitles from &amp;Audio…</source>
+        <translation>Создать субтитры из &amp;звука…</translation>
+    </message>
 </context>
 <context>
     <name>kk::StoragePage</name>
@@ -42951,6 +43007,144 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>Drag the dot to place the sound in the room. Double-click to centre it.</source>
         <translation>Перетащите точку, чтобы разместить звук в комнате. Двойной щелчок - в центр.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::CreateSubtitlesDialog</name>
+    <message>
+        <source>Create Subtitles from Audio</source>
+        <translation>Создать субтитры из звука</translation>
+    </message>
+    <message>
+        <source>The language that is spoken. Auto-detect listens to the start and picks it; naming the language is more reliable.</source>
+        <translation>Язык речи. Автоопределение слушает начало и выбирает язык; указать язык надёжнее.</translation>
+    </message>
+    <message>
+        <source>Larger speech models are more accurate and slower. A model is downloaded once, when you first use it.</source>
+        <translation>Более крупные речевые модели точнее, но медленнее. Модель загружается один раз, при первом использовании.</translation>
+    </message>
+    <message>
+        <source>The most characters one line of a subtitle may have.</source>
+        <translation>Максимальное число символов в одной строке субтитра.</translation>
+    </message>
+    <message>
+        <source>Single line</source>
+        <translation>Одна строка</translation>
+    </message>
+    <message>
+        <source>Double line</source>
+        <translation>Две строки</translation>
+    </message>
+    <message>
+        <source>Empty frames kept between two subtitles.</source>
+        <translation>Пустые кадры между двумя субтитрами.</translation>
+    </message>
+    <message>
+        <source>Whole timeline</source>
+        <translation>Весь таймлайн</translation>
+    </message>
+    <message>
+        <source>In to Out range</source>
+        <translation>Диапазон от In до Out</translation>
+    </message>
+    <message>
+        <source>The speech is recognised on this computer. No audio is sent anywhere. This is an optional AI tool.</source>
+        <translation>Речь распознаётся на этом компьютере. Звук никуда не отправляется. Это необязательный ИИ-инструмент.</translation>
+    </message>
+    <message>
+        <source>Language:</source>
+        <translation>Язык:</translation>
+    </message>
+    <message>
+        <source>Speech model:</source>
+        <translation>Речевая модель:</translation>
+    </message>
+    <message>
+        <source>Characters per line:</source>
+        <translation>Символов в строке:</translation>
+    </message>
+    <message>
+        <source>Lines:</source>
+        <translation>Строки:</translation>
+    </message>
+    <message>
+        <source>Gap between subtitles:</source>
+        <translation>Промежуток между субтитрами:</translation>
+    </message>
+    <message>
+        <source>Listen to:</source>
+        <translation>Слушать:</translation>
+    </message>
+    <message>
+        <source>installed</source>
+        <translation>установлена</translation>
+    </message>
+    <message>
+        <source>download %1</source>
+        <translation>загрузка %1</translation>
+    </message>
+    <message>
+        <source>There is nothing to listen to: the timeline range is empty.</source>
+        <translation>Слушать нечего: диапазон таймлайна пуст.</translation>
+    </message>
+    <message>
+        <source>Choose at least one audio track.</source>
+        <translation>Выберите хотя бы одну звуковую дорожку.</translation>
+    </message>
+    <message>
+        <source>The speech model is needed and was not downloaded.</source>
+        <translation>Речевая модель необходима, но не была загружена.</translation>
+    </message>
+    <message>
+        <source>Listening to the audio. This can take a while...</source>
+        <translation>Идёт прослушивание звука. Это может занять некоторое время...</translation>
+    </message>
+    <message>
+        <source>There is no sound in this range, so there is nothing to write down.</source>
+        <translation>В этом диапазоне нет звука, поэтому записывать нечего.</translation>
+    </message>
+    <message>
+        <source>Could not create subtitles: %1</source>
+        <translation>Не удалось создать субтитры: %1</translation>
+    </message>
+    <message>
+        <source>No speech was found in this range.</source>
+        <translation>В этом диапазоне речь не найдена.</translation>
+    </message>
+    <message>
+        <source>Cancelling...</source>
+        <translation>Отмена...</translation>
+    </message>
+</context>
+<context>
+    <name>kk::transcribe</name>
+    <message>
+        <source>Optional AI for subtitles: the fastest speech model, least accurate. It runs on your computer; nothing is sent anywhere.</source>
+        <translation>Необязательный ИИ для субтитров: самая быстрая речевая модель, наименее точная. Работает на вашем компьютере; ничего никуда не отправляется.</translation>
+    </message>
+    <message>
+        <source>Optional AI for subtitles: a good balance of speed and accuracy. It runs on your computer; nothing is sent anywhere.</source>
+        <translation>Необязательный ИИ для субтитров: хороший баланс скорости и точности. Работает на вашем компьютере; ничего никуда не отправляется.</translation>
+    </message>
+    <message>
+        <source>Optional AI for subtitles: more accurate, slower. It runs on your computer; nothing is sent anywhere.</source>
+        <translation>Необязательный ИИ для субтитров: точнее, но медленнее. Работает на вашем компьютере; ничего никуда не отправляется.</translation>
+    </message>
+    <message>
+        <source>Optional AI for subtitles: the most accurate here, and slow on a computer without a fast processor. It runs on your computer; nothing is sent anywhere.</source>
+        <translation>Необязательный ИИ для субтитров: самая точная из доступных, но медленная на компьютере без быстрого процессора. Работает на вашем компьютере; ничего никуда не отправляется.</translation>
+    </message>
+    <message>
+        <source>Auto-detect</source>
+        <translation>Определять автоматически</translation>
+    </message>
+    <message>
+        <source>This build of Kinoklip does not include the speech engine (whisper.cpp). Build with -DKK_WITH_WHISPER=ON to get Create Subtitles from Audio.</source>
+        <translation>В этой сборке Kinoklip нет речевого движка (whisper.cpp). Соберите с -DKK_WITH_WHISPER=ON, чтобы получить «Создать субтитры из звука».</translation>
+    </message>
+    <message>
+        <source>Finds where somebody is speaking, so the subtitles are not invented over silence or music. It is small and runs on your computer; nothing is sent anywhere.</source>
+        <translation>Находит, где кто-то говорит, чтобы субтитры не выдумывались поверх тишины или музыки. Модель маленькая и работает на вашем компьютере; ничего никуда не отправляется.</translation>
     </message>
 </context>
 </TS>

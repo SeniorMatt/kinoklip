@@ -3824,6 +3824,10 @@ Das Programm wurde wahrscheinlich vom System beendet, weil der Arbeitsspeicher d
         <source>Deletes every marker of the timeline.</source>
         <translation>Löscht alle Marker der Timeline.</translation>
     </message>
+    <message>
+        <source>Listens to the timeline&apos;s audio on this computer and writes the speech as a new subtitle track, with the time of every word.</source>
+        <translation>Hört sich den Ton der Timeline auf diesem Computer an und schreibt die Sprache als neue Untertitelspur mit der Zeit jedes Worts.</translation>
+    </message>
 </context>
 <context>
     <name>kk::ActionRegistry</name>
@@ -4121,6 +4125,30 @@ Das Programm wurde wahrscheinlich vom System beendet, weil der Arbeitsspeicher d
         <source>optional</source>
         <translation>optional</translation>
     </message>
+    <message>
+        <source>AI tool: Subtitles from Audio</source>
+        <translation>KI-Werkzeug: Untertitel aus Ton</translation>
+    </message>
+    <message>
+        <source>Delete the downloaded %1 model to free its disk space.</source>
+        <translation>Das heruntergeladene Modell %1 löschen, um Speicherplatz freizugeben.</translation>
+    </message>
+    <message>
+        <source>Download the %1 model to this computer. It is only downloaded when you ask, and Create Subtitles from Audio needs one.</source>
+        <translation>Das Modell %1 auf diesen Computer herunterladen. Es wird nur auf Ihren Wunsch heruntergeladen, und „Untertitel aus Ton erstellen“ braucht eines.</translation>
+    </message>
+    <message>
+        <source>Remove the downloaded model (%1)? Create Subtitles from Audio stops working with it until it is downloaded again.</source>
+        <translation>Das heruntergeladene Modell (%1) entfernen? „Untertitel aus Ton erstellen“ funktioniert damit erst wieder, wenn es erneut heruntergeladen wurde.</translation>
+    </message>
+    <message>
+        <source>Writes down what is said in the timeline&apos;s audio with a speech model that runs on this computer. Each model is downloaded only when you ask.</source>
+        <translation>Schreibt mit einem Sprachmodell, das auf diesem Computer läuft, auf, was im Ton der Timeline gesagt wird. Jedes Modell wird nur auf Ihren Wunsch heruntergeladen.</translation>
+    </message>
+    <message>
+        <source>Both files are downloaded together.</source>
+        <translation>Beide Dateien werden zusammen heruntergeladen.</translation>
+    </message>
 </context>
 <context>
     <name>kk::AiModelsPage</name>
@@ -4211,6 +4239,26 @@ Das Programm wurde wahrscheinlich vom System beendet, weil der Arbeitsspeicher d
     <message>
         <source>Matte cache: %1 (kept so a clip is cut out only once)</source>
         <translation>Matte-Cache: %1 (damit ein Clip nur einmal freigestellt wird)</translation>
+    </message>
+    <message>
+        <source>Download the %1 model to this computer. It is only downloaded when you ask, and Create Subtitles from Audio needs one.</source>
+        <translation>Das Modell %1 auf diesen Computer herunterladen. Es wird nur auf Ihren Wunsch heruntergeladen, und „Untertitel aus Ton erstellen“ braucht eines.</translation>
+    </message>
+    <message>
+        <source>Delete the downloaded %1 model to free its disk space.</source>
+        <translation>Das heruntergeladene Modell %1 löschen, um Speicherplatz freizugeben.</translation>
+    </message>
+    <message>
+        <source>Remove the downloaded model (%1)? Create Subtitles from Audio stops working with it until it is downloaded again.</source>
+        <translation>Das heruntergeladene Modell (%1) entfernen? „Untertitel aus Ton erstellen“ funktioniert damit erst wieder, wenn es erneut heruntergeladen wurde.</translation>
+    </message>
+    <message>
+        <source>AI tool: Subtitles from Audio</source>
+        <translation>KI-Werkzeug: Untertitel aus Ton</translation>
+    </message>
+    <message>
+        <source>Writes down what is said in the timeline&apos;s audio with a speech model that runs on this computer. Each model is downloaded only when you ask.</source>
+        <translation>Schreibt mit einem Sprachmodell, das auf diesem Computer läuft, auf, was im Ton der Timeline gesagt wird. Jedes Modell wird nur auf Ihren Wunsch heruntergeladen.</translation>
     </message>
 </context>
 <context>
@@ -26721,6 +26769,10 @@ Dateien mit %1 importieren oder hier ablegen.</translation>
         <source>Delete All Markers</source>
         <translation>Alle Marker löschen</translation>
     </message>
+    <message>
+        <source>Create Subtitles from Audio</source>
+        <translation>Untertitel aus Ton erstellen</translation>
+    </message>
 </context>
 <context>
     <name>kk::MenuSearchBox</name>
@@ -37325,6 +37377,10 @@ Kinoklip neu starten, um sie anzuwenden.</translation>
         <source>Delete &amp;All Markers</source>
         <translation>&amp;Alle Marker löschen</translation>
     </message>
+    <message>
+        <source>Create Subtitles from &amp;Audio…</source>
+        <translation>Untertitel aus &amp;Ton erstellen …</translation>
+    </message>
 </context>
 <context>
     <name>kk::StoragePage</name>
@@ -42924,6 +42980,144 @@ Clips, Marker und Effekte bleiben zeitgleich und die Keyframes werden neu getakt
     <message>
         <source>Drag the dot to place the sound in the room. Double-click to centre it.</source>
         <translation>Ziehen Sie den Punkt, um den Klang im Raum zu platzieren. Doppelklick zentriert ihn.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::CreateSubtitlesDialog</name>
+    <message>
+        <source>Create Subtitles from Audio</source>
+        <translation>Untertitel aus Ton erstellen</translation>
+    </message>
+    <message>
+        <source>The language that is spoken. Auto-detect listens to the start and picks it; naming the language is more reliable.</source>
+        <translation>Die gesprochene Sprache. Die automatische Erkennung hört den Anfang ab und wählt sie; die Sprache anzugeben ist zuverlässiger.</translation>
+    </message>
+    <message>
+        <source>Larger speech models are more accurate and slower. A model is downloaded once, when you first use it.</source>
+        <translation>Größere Sprachmodelle sind genauer und langsamer. Ein Modell wird einmal heruntergeladen, wenn Sie es zum ersten Mal verwenden.</translation>
+    </message>
+    <message>
+        <source>The most characters one line of a subtitle may have.</source>
+        <translation>Die höchste Zeichenzahl einer Untertitelzeile.</translation>
+    </message>
+    <message>
+        <source>Single line</source>
+        <translation>Einzeilig</translation>
+    </message>
+    <message>
+        <source>Double line</source>
+        <translation>Zweizeilig</translation>
+    </message>
+    <message>
+        <source>Empty frames kept between two subtitles.</source>
+        <translation>Leere Bilder zwischen zwei Untertiteln.</translation>
+    </message>
+    <message>
+        <source>Whole timeline</source>
+        <translation>Ganze Timeline</translation>
+    </message>
+    <message>
+        <source>In to Out range</source>
+        <translation>Bereich von In bis Out</translation>
+    </message>
+    <message>
+        <source>The speech is recognised on this computer. No audio is sent anywhere. This is an optional AI tool.</source>
+        <translation>Die Sprache wird auf diesem Computer erkannt. Es wird kein Ton irgendwohin gesendet. Dies ist ein optionales KI-Werkzeug.</translation>
+    </message>
+    <message>
+        <source>Language:</source>
+        <translation>Sprache:</translation>
+    </message>
+    <message>
+        <source>Speech model:</source>
+        <translation>Sprachmodell:</translation>
+    </message>
+    <message>
+        <source>Characters per line:</source>
+        <translation>Zeichen pro Zeile:</translation>
+    </message>
+    <message>
+        <source>Lines:</source>
+        <translation>Zeilen:</translation>
+    </message>
+    <message>
+        <source>Gap between subtitles:</source>
+        <translation>Abstand zwischen Untertiteln:</translation>
+    </message>
+    <message>
+        <source>Listen to:</source>
+        <translation>Anhören:</translation>
+    </message>
+    <message>
+        <source>installed</source>
+        <translation>installiert</translation>
+    </message>
+    <message>
+        <source>download %1</source>
+        <translation>Download %1</translation>
+    </message>
+    <message>
+        <source>There is nothing to listen to: the timeline range is empty.</source>
+        <translation>Es gibt nichts anzuhören: Der Timeline-Bereich ist leer.</translation>
+    </message>
+    <message>
+        <source>Choose at least one audio track.</source>
+        <translation>Wählen Sie mindestens eine Audiospur.</translation>
+    </message>
+    <message>
+        <source>The speech model is needed and was not downloaded.</source>
+        <translation>Das Sprachmodell wird benötigt und wurde nicht heruntergeladen.</translation>
+    </message>
+    <message>
+        <source>Listening to the audio. This can take a while...</source>
+        <translation>Der Ton wird angehört. Das kann eine Weile dauern ...</translation>
+    </message>
+    <message>
+        <source>There is no sound in this range, so there is nothing to write down.</source>
+        <translation>In diesem Bereich ist kein Ton, also gibt es nichts aufzuschreiben.</translation>
+    </message>
+    <message>
+        <source>Could not create subtitles: %1</source>
+        <translation>Untertitel konnten nicht erstellt werden: %1</translation>
+    </message>
+    <message>
+        <source>No speech was found in this range.</source>
+        <translation>In diesem Bereich wurde keine Sprache gefunden.</translation>
+    </message>
+    <message>
+        <source>Cancelling...</source>
+        <translation>Wird abgebrochen ...</translation>
+    </message>
+</context>
+<context>
+    <name>kk::transcribe</name>
+    <message>
+        <source>Optional AI for subtitles: the fastest speech model, least accurate. It runs on your computer; nothing is sent anywhere.</source>
+        <translation>Optionale KI für Untertitel: das schnellste Sprachmodell, am wenigsten genau. Es läuft auf Ihrem Computer; nichts wird irgendwohin gesendet.</translation>
+    </message>
+    <message>
+        <source>Optional AI for subtitles: a good balance of speed and accuracy. It runs on your computer; nothing is sent anywhere.</source>
+        <translation>Optionale KI für Untertitel: ein guter Kompromiss aus Geschwindigkeit und Genauigkeit. Es läuft auf Ihrem Computer; nichts wird irgendwohin gesendet.</translation>
+    </message>
+    <message>
+        <source>Optional AI for subtitles: more accurate, slower. It runs on your computer; nothing is sent anywhere.</source>
+        <translation>Optionale KI für Untertitel: genauer, aber langsamer. Es läuft auf Ihrem Computer; nichts wird irgendwohin gesendet.</translation>
+    </message>
+    <message>
+        <source>Optional AI for subtitles: the most accurate here, and slow on a computer without a fast processor. It runs on your computer; nothing is sent anywhere.</source>
+        <translation>Optionale KI für Untertitel: hier am genauesten, auf Computern ohne schnellen Prozessor aber langsam. Es läuft auf Ihrem Computer; nichts wird irgendwohin gesendet.</translation>
+    </message>
+    <message>
+        <source>Auto-detect</source>
+        <translation>Automatisch erkennen</translation>
+    </message>
+    <message>
+        <source>This build of Kinoklip does not include the speech engine (whisper.cpp). Build with -DKK_WITH_WHISPER=ON to get Create Subtitles from Audio.</source>
+        <translation>Diese Kinoklip-Version enthält die Spracherkennung (whisper.cpp) nicht. Mit -DKK_WITH_WHISPER=ON bauen, um „Untertitel aus Ton erstellen“ zu erhalten.</translation>
+    </message>
+    <message>
+        <source>Finds where somebody is speaking, so the subtitles are not invented over silence or music. It is small and runs on your computer; nothing is sent anywhere.</source>
+        <translation>Findet, wo jemand spricht, damit Untertitel nicht über Stille oder Musik erfunden werden. Es ist klein und läuft auf Ihrem Computer; nichts wird irgendwohin gesendet.</translation>
     </message>
 </context>
 </TS>

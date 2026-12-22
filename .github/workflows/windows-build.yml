@@ -282,6 +282,10 @@ jobs:
           if (Test-Path "$dir\bin\kinoklip.exe") { throw "kinoklip.exe is still there after the uninstall" }
           "uninstalled"
 
+      - name: Speech test files
+        if: ${{ !cancelled() && inputs.tests != 'none' }}
+        run: scripts/fetch_speech_test_files.sh "$(cygpath -u "$RUNNER_TEMP")/speech"
+
       - name: Tests
         if: ${{ !cancelled() && inputs.tests != 'none' }}
         env:
@@ -306,6 +310,23 @@ jobs:
               (cd "$KK_BUILD_DIR" && KK_RESOLVE_LOOK=1 timeout 120 "./$t.exe" -o "$RUNNER_TEMP/t.txt,txt" > "$RUNNER_TEMP/t.out" 2>&1; echo "exit code $?"; tr -d '\000' < "$RUNNER_TEMP/t.out" | head -c 600; grep -a -A12 "^FAIL\|^XPASS\|QFATAL" "$RUNNER_TEMP/t.txt" | head -c 4000) || true
             done
           fi
+
+      - name: Speech engine speed (baseline CPU variant against the chosen one)
+        if: ${{ !cancelled() && inputs.tests != 'none' }}
+        continue-on-error: true
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          cd "$KK_BUILD_DIR"
+          for run in 1 2; do
+            for variant in x64 auto; do
+              if [ "$variant" = auto ]; then unset KK_WHISPER_CPU_VARIANT; else export KK_WHISPER_CPU_VARIANT=$variant; fi
+              echo "== variant: $variant (run $run)"
+              # a log file: the test's console output does not reach the pipe here
+              KK_WHISPER_SPEED=1 ./test_transcribevad.exe speed -o "$RUNNER_TEMP/speed.txt,txt" > /dev/null 2>&1 || true
+              tr -d '\000' < "$RUNNER_TEMP/speed.txt" | grep -a "SPEED" || true
+            done
+          done
 
       - name: OpenGL tests on the Windows platform (Mesa llvmpipe)
         # the tests that use the compositor or an OpenGL context (ctest label gl), again with

@@ -15,9 +15,7 @@ Version 0.18.0: the bugs and requests from GitHub, a new website, and these four
 
 ## Next
 
-- [ ] Titles: automatic subtitles and audio transcription with whisper.cpp (language choice, subtitle track, optional AI) (user request)
 - [ ] Audio: recording and ADR, plugins, surround formats, sound library
-- [ ] Titles: animated subtitles (word by word highlight from word timestamps)
 - [ ] Plugins: point parameters with on-screen handles, a second input and mask inputs, multi-pass effects (a puppet-pin warp, trackers) in plugin API 2
 - [ ] Color: Color Match palette: Shot Match to another clip, and a colour chart
 - [ ] Background Removal: Keep / Remove brush to correct the model by hand
@@ -127,7 +125,6 @@ Version 0.18.0: the bugs and requests from GitHub, a new website, and these four
 
 ### Titles
 
-- [ ] Titles: automatic subtitles
 
 ### Audio
 
@@ -152,6 +149,9 @@ Version 0.18.0: the bugs and requests from GitHub, a new website, and these four
 
 ## Done
 
+- [x] Titles: automatic subtitles and transcription on your own computer with whisper.cpp (language choice, subtitle track, optional AI) (user request)
+- [x] Titles: animated subtitles: word by word highlight from the times of the spoken words
+- [x] Audio: 5.1 surround: panner, six meters, export in every format that carries it (user request, #100)
 - [x] Titles: In and Out animations by letter, word or line (type, fade, rise, fall, slide, pop, bounce, spin) and three animated titles in the library
 - [x] Deliver: Quick Export from every page (owner, 0.18)
 - [x] Edit: easing library for keyframes with built-in curves (back, elastic, spring, bounce) and your own presets; handles snap flat (user requests, #99 #103)

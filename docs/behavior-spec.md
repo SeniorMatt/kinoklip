@@ -4490,3 +4490,13 @@ The Inspector's Transform, Cropping and Masks sections stay as they are (Resolve
 | 288.5 | Deliver offers 5.1 Surround or Stereo (downmix) when the timeline is 5.1 and the container has a codec for six channels, and lists only such codecs for 5.1. Otherwise the file is the stereo downmix and the panel says so. | done (surroundexport) |
 | 288.6 | A 5.1 file has the 5.1 channel layout and a sound panned to one speaker lands in that channel only. The True Peak limiter does not work on 6 channels, and the loudness is measured on the stereo downmix; Deliver and the export say so. | done (surroundexport) |
 >>>>>>> next
+
+## 290. Create Subtitles from Audio
+
+| # | Behaviour | Status |
+|---|---|---|
+| 290.1 | Timeline > Create Subtitles from Audio opens a dialog with language (Auto-detect or a list), model size with its download size, maximum characters per line, single or double line, gap between subtitles in frames, and source (whole timeline or In to Out); the action is disabled with the reason when the speech engine is not built in. | done (autosubs) |
+| 290.2 | The speech model is optional AI: listed with size and licence in Preferences, downloaded only after the user agrees, verified, and everything runs on this computer. | done (autosubs) |
+| 290.3 | Speech is recognised on a worker thread from the timeline's mixed audio (or the chosen audio tracks, or the In/Out range) at 16 kHz mono, with progress and Cancel; cancelling changes nothing. | done (autosubs) |
+| 290.4 | The words are split into lines by the character limit, the line count, pauses and the gap setting; caption times follow the timeline frame rate and start at the In point when the range is used. | done (autosubs) |
+| 290.5 | The result is a new subtitle track added in one undo step; every caption keeps its word times, so caption animation styles use them, and they are saved in the project. | done (autosubs) |

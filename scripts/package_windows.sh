@@ -26,6 +26,20 @@ for exe in kinoklip kinoklip-ofx-probe kinoklip-audio-probe kinoklip-hwenc-probe
     cp "$BUILD/$exe.exe" "$DIR/bin/"
 done
 
+# The speech engine (whisper.cpp): its DLLs next to the exe, the CPU variants in bin/kinoklip-ggml, the
+# only folder the program loads them from (the fastest one the CPU supports is picked at run time).
+for dll in whisper ggml ggml-base; do
+    # MinGW: ggml drops the "lib" prefix, whisper keeps it
+    for f in "$BUILD/$dll.dll" "$BUILD/lib$dll.dll"; do
+        if [ -f "$f" ]; then cp "$f" "$DIR/bin/"; fi
+    done
+done
+if ls "$BUILD"/kinoklip-ggml/ggml-cpu-*.dll >/dev/null 2>&1; then
+    mkdir -p "$DIR/bin/kinoklip-ggml"
+    cp "$BUILD"/kinoklip-ggml/ggml-cpu-*.dll "$DIR/bin/kinoklip-ggml/"
+    log "speech engine: $(ls "$DIR/bin/kinoklip-ggml" | wc -l) CPU variants"
+fi
+
 # Qt: the platform plugin, image formats, multimedia backend, styles, TLS and the rest
 windeployqt6 --release --no-translations --no-system-d3d-compiler --no-opengl-sw \
     --dir "$DIR/bin" "$DIR/bin/kinoklip.exe" || windeployqt-qt6 --release --dir "$DIR/bin" "$DIR/bin/kinoklip.exe"

@@ -2,6 +2,7 @@
 { lib
 , stdenv
 , src
+, fetchurl
 , cmake
 , ninja
 , pkg-config
@@ -27,6 +28,11 @@ let
   versionLine = lib.findFirst (l: builtins.match "project\\(.* VERSION [0-9.]+ .*" l != null) null
     (lib.splitString "\n" cmakeText);
   version = builtins.head (builtins.match ".* VERSION ([0-9.]+) .*" versionLine);
+  # Speech engine of Subtitles from Audio: the release CMakeLists.txt pins (no network in the sandbox).
+  whisper = fetchurl {
+    url = "https://github.com/ggml-org/whisper.cpp/archive/refs/tags/v1.9.6.tar.gz";
+    sha256 = "7ab15dc88022d2425ad94dcffd8abbf1b6d7018089b4e48d6b40780738e0b445";
+  };
 in
 stdenv.mkDerivation {
   pname = "kinoklip";
@@ -62,7 +68,16 @@ stdenv.mkDerivation {
     wayland
   ];
 
+  # unpacked where CMakeLists.txt looks first
+  postPatch = ''
+    mkdir -p third_party/whisper.cpp
+    tar xf ${whisper} -C third_party/whisper.cpp --strip-components=1
+  '';
+
   cmakeFlags = [
+    # libwhisper and libggml are installed by hand below: give everything its final RUNPATH at once
+    (lib.cmakeBool "CMAKE_BUILD_WITH_INSTALL_RPATH" true)
+    (lib.cmakeFeature "CMAKE_INSTALL_RPATH" "${placeholder "out"}/lib")
     (lib.cmakeBool "KK_USE_KF6" true)
     (lib.cmakeBool "KK_WITH_ONNXRUNTIME" true)
     (lib.cmakeBool "KK_WITH_LIBHEIF" true)
@@ -80,6 +95,12 @@ stdenv.mkDerivation {
   installPhase = ''
     runHook preInstall
     install -Dm755 kinoklip $out/bin/kinoklip
+    mkdir -p $out/lib/kinoklip-ggml
+    # (wherever in the build tree they were linked; nullglob is on, so no plain patterns)
+    find . -name 'libwhisper.so*' -exec cp -P -t $out/lib {} +
+    find . -name 'libggml*.so*' -exec cp -P -t $out/lib {} +
+    test -e $out/lib/libwhisper.so.1
+    if [ -d kinoklip-ggml ]; then cp kinoklip-ggml/*.so $out/lib/kinoklip-ggml/; fi
     install -Dm644 $src/packaging/linux/org.kinoklip.Kinoklip.desktop \
       $out/share/applications/org.kinoklip.Kinoklip.desktop
     install -Dm644 $src/packaging/linux/org.kinoklip.Kinoklip.xml \

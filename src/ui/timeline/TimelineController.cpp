@@ -15,6 +15,8 @@
 #include "core/Project.h"
 #include "core/SelectionModel.h"
 #include "core/Subtitles.h"
+#include "transcribe/WhisperModels.h"
+#include "ui/dialogs/CreateSubtitlesDialog.h"
 #include "core/Timeline.h"
 #include "playback/PlaybackEngine.h"
 #include "ui/common/ActionRegistry.h"
@@ -647,6 +649,17 @@ int TimelineController::detectSceneCuts()
     if (cuts == 0 && !progress.wasCanceled())
         emit editRefused(tr("No scene cuts found"));
     return cuts;
+}
+
+bool TimelineController::createSubtitlesFromAudio()
+{
+    CreateSubtitlesDialog dialog(project(), QApplication::activeWindow());
+    if (dialog.exec() != QDialog::Accepted)
+        return false;
+    if (dialog.firstCaptionId())
+        m_ctx.selection->selectClip(dialog.firstCaptionId());
+    emit stateChanged();
+    return true;
 }
 
 void TimelineController::closeGapAt(TrackRef ref, int64_t frame)
@@ -1586,6 +1599,13 @@ void TimelineController::connectActions()
     }
     on("edit.split", &TimelineController::splitAtPlayhead);
     on("timeline.detect_scene_cuts", [this] { detectSceneCuts(); });
+    on("timeline.create_subtitles", [this] { createSubtitlesFromAudio(); });
+    if (QAction* a = reg->action(QLatin1String("timeline.create_subtitles"));
+        a && !transcribe::whisperAvailable()) {
+        a->setEnabled(false);
+        a->setToolTip(transcribe::whisperUnavailableReason());
+        a->setStatusTip(transcribe::whisperUnavailableReason());
+    }
     onTimeline("edit.delete", &TimelineController::deleteSelection);
     on("edit.ripple_delete", &TimelineController::rippleDeleteSelection);
     onTimeline("edit.cut", &TimelineController::cut);

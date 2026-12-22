@@ -344,6 +344,17 @@ if [ "${#HEIF_PLUGINS[@]}" -gt 0 ]; then
     mkdir -p "$APPDIR/usr/lib/libheif/plugins"
     for f in "${HEIF_PLUGINS[@]}"; do cp -L "$f" "$APPDIR/usr/lib/libheif/plugins/"; done
 fi
+# The speech engine's CPU variants (ggml GGML_BACKEND_DL): the program loads the fastest one the CPU
+# supports from usr/lib/kinoklip-ggml (and from nowhere else). libwhisper/libggml/libggml-base came in
+# with the ldd walk above.
+if ls "$BUILD_DIR"/kinoklip-ggml/libggml-cpu-*.so >/dev/null 2>&1; then
+    mkdir -p "$APPDIR/usr/lib/kinoklip-ggml"
+    for f in "$BUILD_DIR"/kinoklip-ggml/libggml-cpu-*.so; do
+        install -m 755 "$f" "$APPDIR/usr/lib/kinoklip-ggml/"
+        strip --strip-unneeded "$APPDIR/usr/lib/kinoklip-ggml/$(basename "$f")"
+    done
+    log "speech engine: $(ls "$APPDIR/usr/lib/kinoklip-ggml" | wc -l) CPU variants"
+fi
 # glibc of the build host, for hosts with an OLDER glibc (e.g. an Arch build on Ubuntu 24.04:
 # libm 2.43/2.44 symbol versions). It is not on any RUNPATH: AppRun starts the binary through
 # usr/lib/glibc/$LDSO_NAME --library-path usr/lib/glibc only when the host glibc is
@@ -493,6 +504,10 @@ log "setting RUNPATHs"
     fi
     for f in "$APPDIR"/usr/lib/*.so*; do
         patchelf --set-rpath '$ORIGIN:$ORIGIN/fallback-active' "$f"
+    done
+    for f in "$APPDIR"/usr/lib/kinoklip-ggml/*.so; do
+        [ -e "$f" ] || continue
+        patchelf --set-rpath '$ORIGIN/..:$ORIGIN/../fallback-active' "$f"
     done
     for f in "$APPDIR"/usr/lib/qt/*.so*; do
         patchelf --set-rpath '$ORIGIN:$ORIGIN/..:$ORIGIN/../fallback-active' "$f"

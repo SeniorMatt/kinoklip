@@ -754,12 +754,16 @@
         "closed captions",
         "burn in",
         "subtitle track",
+        "speech to text",
+        "transcribe",
+        "automatic subtitles",
         "text"
       ],
       "contexts": [
         "action:file.import_subtitle",
         "action:timeline.add_subtitle_track",
-        "action:timeline.add_subtitle"
+        "action:timeline.add_subtitle",
+        "action:timeline.create_subtitles"
       ]
     },
     {

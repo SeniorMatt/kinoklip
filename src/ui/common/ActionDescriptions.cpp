@@ -221,6 +221,10 @@ const Description kDescriptions[] = {
         QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Adds a subtitle track to the timeline.")},
     {"timeline.add_subtitle",
         QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Adds a 3-second caption at the playhead on the subtitle track.")},
+    {"timeline.create_subtitles",
+        QT_TRANSLATE_NOOP("kk::ActionDescriptions",
+            "Listens to the timeline's audio on this computer and writes the speech as a new subtitle track, "
+            "with the time of every word.")},
     {"timeline.delete_empty_tracks",
         QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Removes every track that has no clips (keeping one video and one audio track and locked tracks).")},
     {"timeline.lock_all_tracks",

@@ -2,6 +2,7 @@
 #include "ui/dialogs/AiModelDialog.h"
 
 #include "magicmask/MagicMaskModels.h"
+#include "transcribe/WhisperModels.h"
 #include "matting/MatteService.h"
 #include "ui/common/DialogSizing.h"
 #include "ui/common/SettingsPages.h"
@@ -51,17 +52,24 @@ QString infoHtml(const matting::ModelInfo& m)
 
 } // namespace
 
-ModelDownloadDialog::ModelDownloadDialog(const matting::ModelInfo& model, QWidget* parent)
+ModelDownloadDialog::ModelDownloadDialog(
+    const matting::ModelInfo& model, QWidget* parent, const matting::ModelInfo* also)
     : QDialog(parent)
     , m_model(model)
 {
+    if (also && !matting::isInstalled(*also))
+        m_also = *also;
     setObjectName(QStringLiteral("ModelDownloadDialog"));
     setWindowTitle(tr("Download AI Model"));
     auto* layout = new QVBoxLayout(this);
     auto* badge = new QLabel(tr("AI tool"));
     badge->setObjectName(QStringLiteral("AiBadge"));
     layout->addWidget(badge);
-    m_info = new QLabel(infoHtml(model));
+    QString html = infoHtml(model);
+    if (m_also)
+        html += QStringLiteral("<hr>") + infoHtml(*m_also)
+            + QStringLiteral("<p>%1</p>").arg(tr("Both files are downloaded together."));
+    m_info = new QLabel(html);
     m_info->setObjectName(QStringLiteral("ModelInfo"));
     m_info->setWordWrap(true);
     m_info->setTextFormat(Qt::RichText);
@@ -110,7 +118,8 @@ void ModelDownloadDialog::startDownload()
     if (m_job && m_job->isRunning())
         return;
     delete m_job;
-    m_job = new matting::ModelDownload(m_model, this);
+    const matting::ModelInfo& current = m_inAlso && m_also ? *m_also : m_model;
+    m_job = new matting::ModelDownload(current, this);
     connect(m_job, &matting::ModelDownload::progress, this, [this](qint64 got, qint64 total) {
         m_progress->setValue(total > 0 ? int(got * 1000 / total) : 0);
         m_message->setText(
@@ -126,6 +135,12 @@ void ModelDownloadDialog::startDownload()
 
 void ModelDownloadDialog::onFinished(bool ok, const QString& message)
 {
+    if (ok && !m_inAlso && m_also && !matting::isInstalled(*m_also)) {
+        m_inAlso = true; // the companion file follows without another click
+        m_download->setEnabled(true);
+        startDownload();
+        return;
+    }
     m_progress->hide();
     m_download->setEnabled(!ok);
     m_message->setText(message);
@@ -140,11 +155,12 @@ bool ModelDownloadDialog::run(QWidget* parent)
     return run(parent, matting::defaultModel());
 }
 
-bool ModelDownloadDialog::run(QWidget* parent, const matting::ModelInfo& model)
+bool ModelDownloadDialog::run(
+    QWidget* parent, const matting::ModelInfo& model, const matting::ModelInfo* also)
 {
-    ModelDownloadDialog dialog(model, parent);
+    ModelDownloadDialog dialog(model, parent, also);
     dialog.exec();
-    return matting::isInstalled(model);
+    return matting::isInstalled(model) && (!also || matting::isInstalled(*also));
 }
 
 // ---- Preferences > System > AI Models ----
@@ -234,6 +250,37 @@ public:
                 refresh();
             });
         }
+        // Subtitles from audio: one download / remove pair per speech model.
+        for (const matting::ModelInfo& model : transcribe::whisperModels()) {
+            auto* row = new QHBoxLayout;
+            auto* download = new QPushButton(tr("Download %1...").arg(model.name));
+            download->setObjectName(QStringLiteral("AiSpeechDownload_%1").arg(model.id));
+            download->setToolTip(tr("Download the %1 model to this computer. It is only "
+                                    "downloaded when you ask, and Create Subtitles from Audio "
+                                    "needs one.").arg(model.name));
+            auto* remove = new QPushButton(tr("Remove %1").arg(model.name));
+            remove->setObjectName(QStringLiteral("AiSpeechRemove_%1").arg(model.id));
+            remove->setToolTip(tr("Delete the downloaded %1 model to free its disk space.")
+                                   .arg(model.name));
+            row->addWidget(download);
+            row->addWidget(remove);
+            row->addStretch(1);
+            layout->addLayout(row);
+            connect(download, &QPushButton::clicked, this, [this, &model] {
+                ModelDownloadDialog::run(this, model);
+                refresh();
+            });
+            connect(remove, &QPushButton::clicked, this, [this, &model] {
+                if (QMessageBox::question(this, tr("Remove Model"),
+                        tr("Remove the downloaded model (%1)? Create Subtitles from Audio "
+                           "stops working with it until it is downloaded again.")
+                            .arg(matting::sizeText(matting::installedBytes(model))))
+                    != QMessageBox::Yes)
+                    return;
+                matting::removeModel(model);
+                refresh();
+            });
+        }
         m_clear = new QPushButton(tr("Clear Matte Cache"));
         m_clear->setObjectName(QStringLiteral("AiMatteClear"));
         m_clear->setToolTip(tr("Delete the saved cut-outs. A clip is cut out again the next "
@@ -291,6 +338,33 @@ private:
                                 ? tr("installed (%1)")
                                       .arg(matting::sizeText(matting::installedBytes(*m)))
                                 : tr("not installed"));
+        text += QStringLiteral("<p><b>%1</b> (%2)</p><p>%3</p>")
+                    .arg(tr("AI tool: Subtitles from Audio"), tr("optional"),
+                        tr("Writes down what is said in the timeline's audio with a speech "
+                           "model that runs on this computer. Each model is downloaded only when "
+                           "you ask."));
+        for (const matting::ModelInfo& m : transcribe::whisperModels())
+            text += QStringLiteral("<p>%1 %2<br>%3 %4, %5 %6<br>%7 %8<br>%9 %10</p>")
+                        .arg(tr("Model:"), m.name.toHtmlEscaped(), tr("Size:"),
+                            matting::sizeText(m.sizeBytes), tr("Licence:"),
+                            m.licence.toHtmlEscaped(), tr("Source:"), link(m.sourceUrl),
+                            tr("Model file:"),
+                            matting::isInstalled(m)
+                                ? tr("installed (%1)")
+                                      .arg(matting::sizeText(matting::installedBytes(m)))
+                                : tr("not installed"));
+        {
+            const matting::ModelInfo& vad = transcribe::whisperVadModel();
+            text += QStringLiteral("<p>%1 %2<br>%3 %4, %5 %6<br>%7 %8<br>%9 %10</p>")
+                        .arg(tr("Model:"), vad.name.toHtmlEscaped(), tr("Size:"),
+                            matting::sizeText(vad.sizeBytes), tr("Licence:"),
+                            vad.licence.toHtmlEscaped(), tr("Source:"), link(vad.sourceUrl),
+                            tr("Model file:"),
+                            matting::isInstalled(vad)
+                                ? tr("installed (%1)")
+                                      .arg(matting::sizeText(matting::installedBytes(vad)))
+                                : tr("not installed"));
+        }
         text += QStringLiteral("<p>%1 %2</p>")
                     .arg(tr("Runtime:"),
                         status.runtimeCompiled ? status.runtime : tr("not part of this build"));
