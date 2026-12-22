@@ -32,7 +32,9 @@ private Q_SLOTS:
     void slowComputerShowsEveryFrame()
     {
         QFETCH(bool, every);
-        Fixture f(every, 60);
+        // Normal playback goes up to 15 frames behind before it skips (FrameScheduler): long enough.
+        const int frames = every ? 60 : 160;
+        Fixture f(every, frames);
         Compositor::setRenderDelayForTests(60);
         QElapsedTimer t;
         t.start();
@@ -41,7 +43,7 @@ private Q_SLOTS:
         const qint64 ms = t.elapsed();
         const int skipped = f.skipped();
         qInfo("%s: %d pictures, %d skipped, %lld ms for %d ms", every ? "every frame" : "normal",
-            int(f.shown.size()), skipped, qlonglong(ms), 60 * 40);
+            int(f.shown.size()), skipped, qlonglong(ms), frames * 40);
         if (every) {
             QCOMPARE(skipped, 0);
             QCOMPARE(f.shown.back(), int64_t(59));
