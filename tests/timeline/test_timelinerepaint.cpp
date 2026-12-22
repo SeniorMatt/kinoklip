@@ -10,12 +10,51 @@
 #include <QMouseEvent>
 #include <QScreen>
 #include <QScrollBar>
+#include <QTemporaryFile>
 #include <QTest>
 
 using namespace kk;
 using namespace kk::test;
 
 namespace {
+
+/// Text smoothed for the display's subpixels, as on most Linux desktops: only then does text that
+/// Qt paints differently into a picture than into a window show. Before QApplication reads it.
+const bool kSubpixelText = [] {
+#ifdef Q_OS_LINUX
+    static QTemporaryFile conf;
+    if (!conf.open())
+        return false;
+    conf.write("<?xml version=\"1.0\"?><!DOCTYPE fontconfig SYSTEM \"fonts.dtd\"><fontconfig>"
+               "<include ignore_missing=\"yes\">/etc/fonts/fonts.conf</include>"
+               "<match target=\"pattern\"><edit name=\"rgba\" mode=\"assign\" binding=\"strong\">"
+               "<const>rgb</const></edit><edit name=\"antialias\" mode=\"assign\" binding=\"strong\">"
+               "<bool>true</bool></edit></match>"
+               "<match target=\"font\"><edit name=\"rgba\" mode=\"assign\" binding=\"strong\">"
+               "<const>rgb</const></edit></match></fontconfig>");
+    conf.flush();
+    qputenv("FONTCONFIG_FILE", conf.fileName().toLocal8Bit());
+    return true;
+#else
+    return false;
+#endif
+}();
+
+/// How coloured the edges of the text in the ruler are (0 = smoothed in grey).
+double textFringe(const QImage& image, int left)
+{
+    qint64 sum = 0, n = 0;
+    for (int y = 0; y < timelinemetrics::rulerHeight() / 2; ++y) {
+        for (int x = left; x < image.width(); ++x) {
+            const QRgb p = image.pixel(x, y);
+            if (qGreen(p) > 60 && qGreen(p) < 235) {
+                sum += std::abs(qRed(p) - qBlue(p));
+                ++n;
+            }
+        }
+    }
+    return n ? double(sum) / double(n) : 0.0;
+}
 
 constexpr int kRounding = 24; ///< of 255: antialiasing at a clip edge
 /// Single pixels that may differ more: an edge on half a pixel rounds either way in the kept
@@ -172,6 +211,31 @@ private slots:
             f.selection.clear();
             flush();
         }
+    }
+
+    void scrollingKeepsTheTextSmoothing()
+    {
+        TimelineFixture f;
+        buildProject(f, 100, 3, 5);
+        TimelineController c(f.ctx);
+        TimelineWidget w(f.ctx, &c);
+        setProviders(w);
+        w.resize(1200, 600);
+        w.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&w));
+        QScrollBar* h = w.horizontalScrollBar();
+        h->setMaximum(std::max(h->maximum(), 4000));
+        h->setValue(300);
+        flush();
+        h->setValue(312);
+        const double scrolled = textFringe(shown(w), w.layout().headerWidth());
+        w.viewport()->update();
+        const double rest = textFringe(shown(w), w.layout().headerWidth());
+        qInfo("TEXT colour at the edges: scrolling %.1f, at rest %.1f (subpixel font settings %s)",
+            scrolled, rest, kSubpixelText ? "on" : "off");
+        QVERIFY2(std::abs(scrolled - rest) < 2.0, "text is smoothed differently while scrolling");
+        if (rest < 20.0)
+            QSKIP("no subpixel text here: nothing to compare");
     }
 
     void aChangeAndAScrollInOneFrameShowBoth_data()

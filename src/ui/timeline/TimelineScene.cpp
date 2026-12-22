@@ -13,6 +13,52 @@ namespace kk {
 
 using namespace timelinemetrics;
 
+namespace {
+class SceneCanvas : public QWidget
+{
+public:
+    explicit SceneCanvas(QWidget* parent)
+        : QWidget(parent)
+    {
+        setObjectName(QStringLiteral("TimelineSceneCanvas"));
+        setAttribute(Qt::WA_OpaquePaintEvent);
+        hide();
+    }
+    TimelinePainter* painter = nullptr;
+    const TimelinePaintInput* input = nullptr;
+
+protected:
+    void paintEvent(QPaintEvent*) override
+    {
+        if (!painter || !input)
+            return;
+        QPainter p(this);
+        painter->paint(p, *input);
+    }
+};
+} // namespace
+
+void TimelineScene::setView(QWidget* view)
+{
+    m_canvas = new SceneCanvas(view);
+}
+
+void TimelineScene::render(
+    TimelinePainter& painter, const TimelinePaintInput& in, const QRegion& region, int shift)
+{
+    auto* canvas = static_cast<SceneCanvas*>(m_canvas.data());
+    if (!canvas)
+        return;
+    canvas->resize(in.layout->viewSize());
+    canvas->painter = &painter;
+    canvas->input = &in;
+    // The top left corner of the region lands on the offset.
+    canvas->QWidget::render(&m_image, region.boundingRect().topLeft() + QPoint(shift, 0), region,
+        QWidget::RenderFlags());
+    canvas->painter = nullptr;
+    canvas->input = nullptr;
+}
+
 QRegion TimelineScene::staleAfterScroll(const TimelinePaintInput& in, int dx)
 {
     const TimelineLayout& L = *in.layout;
@@ -94,12 +140,10 @@ void TimelineScene::paintInto(
         {QRect(seam, rulerHeight(), m_offset, view.height()), m_offset - width},
     };
     for (const auto& [part, shift] : parts) {
-        in.dirty = dirty & part;
+        in.dirty = dirty & part & QRect(QPoint(0, 0), view);
         if (in.dirty.isEmpty())
             continue;
-        QPainter p(&m_image);
-        p.translate(shift, 0);
-        painter.paint(p, in);
+        render(painter, in, in.dirty, shift);
     }
 }
 
@@ -128,8 +172,7 @@ void TimelineScene::paint(QPainter& widget, TimelinePainter& painter, TimelinePa
         paintInto(painter, in, dirty);
     } else {
         m_offset = 0;
-        QPainter p(&m_image);
-        painter.paint(p, in);
+        render(painter, in, QRect(QPoint(0, 0), view), 0);
     }
     // Copy out: header and ruler as they are, the ring in its two pieces.
     const int k = int(ratio);

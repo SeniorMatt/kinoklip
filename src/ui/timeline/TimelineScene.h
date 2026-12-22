@@ -9,7 +9,9 @@
 #include "ui/timeline/TimelinePainter.h"
 
 #include <QImage>
+#include <QPointer>
 #include <QRegion>
+#include <QWidget>
 
 class QPainter;
 
@@ -18,6 +20,8 @@ namespace kk {
 class TimelineScene
 {
 public:
+    /// The widget the picture is for (its viewport); before the first paint().
+    void setView(QWidget* view);
     /// Draws the view through the kept picture. @p scrollX / @p scrollY are those of in.layout;
     /// @p ratio must be a whole number (device pixels then move exactly).
     void paint(QPainter& widget, TimelinePainter& painter, TimelinePaintInput& in, double scrollX,
@@ -39,6 +43,13 @@ private:
     /// Paints @p dirty (view coordinates): the tracks into the ring, the rest in place.
     void paintInto(TimelinePainter& painter, TimelinePaintInput& in, const QRegion& dirty);
 
+    /// Paints @p region of the view into the picture, moved by @p shift.
+    void render(TimelinePainter& painter, const TimelinePaintInput& in, const QRegion& region, int shift);
+
+    /// Never shown. The picture is painted through it because Qt smooths text for the display's
+    /// subpixels only on a widget: painted straight into an image, text would turn grey while
+    /// scrolling.
+    QPointer<QWidget> m_canvas;
     /// The track area is a ring: view column x (right of the header) is kept in column
     /// left + (x - left + m_offset) mod width, so a scroll only moves m_offset.
     QImage m_image;

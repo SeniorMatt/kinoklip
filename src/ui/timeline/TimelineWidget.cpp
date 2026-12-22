@@ -74,6 +74,7 @@ TimelineWidget::TimelineWidget(AppContext& ctx, TimelineController* controller, 
     viewport()->setAcceptDrops(true);
     viewport()->setMouseTracking(true);
     viewport()->setAttribute(Qt::WA_OpaquePaintEvent);
+    m_scene.setView(viewport());
     if (ctx.media) {
         RenderCacheManager* cache = ctx.media->renderCache();
         auto syncCache = [this, cache] {
