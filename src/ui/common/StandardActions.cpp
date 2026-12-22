@@ -689,6 +689,10 @@ void registerStandardActions(ActionRegistry& registry)
         if (QAction* action = registry.action(id))
             action->setMenuRole(QAction::NoRole);
     }
+    // The rest of our own application menu goes there too: an empty menu is not shown, otherwise the
+    // menu bar would say "Kinoklip" twice.
+    for (const char* id : {"edit.keyboard_customization", "settings.vim_mode"})
+        registry.action(QLatin1String(id))->setMenuRole(QAction::ApplicationSpecificRole);
     about->setMenuRole(QAction::AboutRole);
     registry.action(QStringLiteral("help.about_qt"))->setMenuRole(QAction::AboutQtRole);
     registry.action(QStringLiteral("file.quit"))->setMenuRole(QAction::QuitRole);

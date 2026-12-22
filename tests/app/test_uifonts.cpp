@@ -13,11 +13,13 @@
 #include <QFileInfo>
 #include <QFontMetricsF>
 #include <QLabel>
+#include <QListWidget>
 #include <QTreeWidget>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QRegularExpression>
 #include <QTest>
+#include <QToolButton>
 
 using namespace kk;
 using namespace kk::uifonts;
@@ -182,6 +184,22 @@ private slots:
         apply(*qApp);
         QCOMPARE(QApplication::font(), m_original);
         setChoice(Choice::Resolve);
+    }
+
+    void styleChangeLeavesNoClassFonts()
+    {
+        // Qt loads the platform's fonts of single widget classes again with every new style; on macOS the
+        // lists and buttons then had the system font while the rest had ours.
+        apply(*qApp);
+        QFont other = QApplication::font();
+        other.setPointSizeF(other.pointSizeF() + 5);
+        QApplication::setFont(other, "QAbstractItemView");
+        QApplication::setFont(other, "QToolButton");
+        apply(*qApp);
+        QListWidget list;
+        QToolButton button;
+        QCOMPARE(list.font().pointSizeF(), QApplication::font().pointSizeF());
+        QCOMPARE(button.font().pointSizeF(), QApplication::font().pointSizeF());
     }
 
     void sameRoleSameFontInEveryWidget()

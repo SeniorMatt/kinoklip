@@ -68,6 +68,16 @@ InterfaceBar::InterfaceBar(QWidget* parent)
     applyLook();
 }
 
+bool InterfaceBar::event(QEvent* event)
+{
+    const bool handled = ChromeBar::event(event);
+    // The lines between the buttons belong to the bar, not to the buttons: when buttons appear, go or
+    // move, the lines of the old places have to be painted over too.
+    if (event->type() == QEvent::LayoutRequest)
+        update();
+    return handled;
+}
+
 void InterfaceBar::changeEvent(QEvent* event)
 {
     ChromeBar::changeEvent(event);

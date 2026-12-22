@@ -13,6 +13,7 @@
 #include <QStandardPaths>
 #include <QFontDatabase>
 #include <QPointer>
+#include <QScreen>
 #include <QWidget>
 #include <QSettings>
 
@@ -39,10 +40,34 @@ QString& sessionOverride()
     return id;
 }
 
+/// The sizes above count 96 points of the screen to the inch. A Mac counts 72, so the same number of
+/// points is a quarter smaller there: 9 pt would be 9 px instead of 12.
+double pointScale()
+{
+#ifdef Q_OS_MACOS
+    if (const QScreen* screen = QGuiApplication::primaryScreen(); screen && screen->logicalDotsPerInchY() > 0)
+        return 96.0 / screen->logicalDotsPerInchY();
+#endif
+    return 1.0;
+}
+
+/// True while a widget class has a font of its own. Qt takes such fonts from the platform theme
+/// (menus, lists, buttons, labels) and loads them again with every QApplication::setStyle().
+bool classFontsDiffer(const QFont& body)
+{
+    for (const char* name : {"QMenu", "QMenuBar", "QLabel", "QAbstractItemView", "QListView", "QToolButton",
+             "QPushButton", "QCheckBox", "QRadioButton", "QMessageBox",
+             "QComboMenuItem", "QComboLineEdit", "QHeaderView", "QTipLabel", "QSmallFont"}) {
+        if (QApplication::font(name) != body)
+            return true;
+    }
+    return false;
+}
+
 QFont resolveFont(double pt, QFont::Weight weight)
 {
     QFont f{QString::fromLatin1(kFamily)};
-    f.setPointSizeF(pt);
+    f.setPointSizeF(pt * pointScale());
     f.setWeight(weight);
     // Hinted Medium has the ink density of Resolve's text (within 3 %); Regular is 14 % lighter.
     return f;
@@ -399,7 +424,9 @@ void apply(QApplication& app)
     loadBundledFonts();
     const QFont system = systemFont(); // before the first change
     const QFont body = font(Role::Body, choice(), system);
-    if (app.font() != body)
+    // Setting the font also drops the fonts of single widget classes: without that, lists, buttons and
+    // labels would keep the system font after a style change (seen on macOS).
+    if (app.font() != body || classFontsDiffer(body))
         app.setFont(body);
     for (const Bound& b : std::as_const(bound()))
         restyle(b);
