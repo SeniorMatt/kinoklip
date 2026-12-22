@@ -41,9 +41,17 @@ bool VimController::isClipValue(const QString& word)
 QVector<quint64> VimController::clipTargets() const
 {
     const TimelineData& data = m_ctx.project->timeline()->data();
-    QVector<quint64> ids = m_host->selectedClips();
-    if (ids.isEmpty())
-        ids = cursorClips();
+    // Several selected clips all change. One left selected elsewhere (a title just added) does
+    // not stand in for the clip under the cursor.
+    const QVector<quint64> selected = m_host->selectedClips();
+    const QVector<quint64> here = cursorClips();
+    const auto apart = [&](quint64 id) {
+        const ClipData* a = ops::clipById(data, id);
+        const ClipData* b = ops::clipById(data, selected.first());
+        return id != selected.first() && !(a && b && a->linkGroup && a->linkGroup == b->linkGroup);
+    };
+    const bool several = !selected.isEmpty() && std::any_of(selected.begin(), selected.end(), apart);
+    QVector<quint64> ids = several || here.isEmpty() ? selected : here;
     // The linked sound or picture comes along: volume finds it from a video clip.
     QVector<quint64> all;
     for (const quint64 id : std::as_const(ids)) {

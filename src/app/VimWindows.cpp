@@ -11,6 +11,7 @@
 #include "core/MediaPool.h"
 #include "core/Project.h"
 #include "ui/common/ActionRegistry.h"
+#include "core/SelectionModel.h"
 #include "ui/common/AppContext.h"
 #include "ui/common/PanelFrame.h"
 #include "ui/common/VimInput.h"
@@ -341,6 +342,13 @@ bool VimController::handleCommand(const QString& name, int count, bool hasCount,
         const bool start = name == QLatin1String("export_start");
         QTimer::singleShot(0, this, [this, start] { renderQueueKey(start); });
         return true;
+    }
+    // The Inspector shows the selection: going there from the timeline, that is the clip
+    // under the cursor.
+    if (name == QLatin1String("focus_inspector") && m_ctx.selection) {
+        const QVector<quint64> targets = clipTargets();
+        if (!targets.isEmpty())
+            m_ctx.selection->setClips(targets);
     }
     if (name.startsWith(QLatin1String("transition_")))
         return transitionCommand(name, count, hasCount);
