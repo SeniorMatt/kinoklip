@@ -23,6 +23,7 @@
 #include "ui/common/PanelSplitter.h"
 #include "ui/common/StyleTokens.h"
 #include "ui/editindex/EditIndexPanel.h"
+#include "ui/transcript/TranscriptPanel.h"
 #include "ui/effects/EffectActions.h"
 #include "ui/effects/EffectsLibraryPanel.h"
 #include "ui/effects/EffectsLivePreview.h"
@@ -116,6 +117,8 @@ EditPage::EditPage(AppContext& ctx, QWidget* parent)
     startuptrace::mark("EditPage: m_effects");
     m_editIndex = new EditIndexPanel(ctx);
     startuptrace::mark("EditPage: m_editIndex");
+    m_transcript = new TranscriptPanel(ctx);
+    startuptrace::mark("EditPage: m_transcript");
     m_sourceViewer = new ViewerPanel(ViewerPanel::Mode::Source, ctx);
     startuptrace::mark("EditPage: m_sourceViewer");
     m_timelineViewer = new ViewerPanel(ViewerPanel::Mode::Timeline, ctx);
@@ -182,6 +185,7 @@ EditPage::EditPage(AppContext& ctx, QWidget* parent)
     m_leftColumn->addWidget(m_mediaPool);
     m_leftColumn->addWidget(m_effects);
     m_leftColumn->addWidget(m_editIndex);
+    m_leftColumn->addWidget(m_transcript);
     // Keyframes: its toggle sits on the left of the interface toolbar like Media Pool, Effects
     // and Edit Index, and it docks in their column (Resolve 20); it can also float.
     m_leftColumn->addWidget(m_keyframes);
@@ -233,6 +237,7 @@ EditPage::EditPage(AppContext& ctx, QWidget* parent)
         {PanelId::MediaPool, m_mediaPool},
         {PanelId::Effects, m_effects},
         {PanelId::EditIndex, m_editIndex},
+        {PanelId::Transcript, m_transcript},
         {PanelId::Mixer, m_mixer},
         {PanelId::Metadata, m_metadata},
         {PanelId::Inspector, m_inspector},
@@ -240,13 +245,16 @@ EditPage::EditPage(AppContext& ctx, QWidget* parent)
     };
     // Default visibility (first start): the media pool alone, like Resolve's Edit page; the
     // Inspector opens from the top bar or when a clip's effect / transition is clicked.
-    for (PanelId id : {PanelId::Effects, PanelId::EditIndex, PanelId::Mixer, PanelId::Metadata,
+    for (PanelId id : {PanelId::Effects, PanelId::EditIndex, PanelId::Transcript, PanelId::Mixer, PanelId::Metadata,
              PanelId::Inspector, PanelId::Keyframes})
         m_panels.value(id)->hide();
     updateColumns();
     startuptrace::mark("EditPage: updateColumns");
     setupPanelSwitchers();
 
+    m_transcript->setSourceViewer(m_sourceViewer);
+    connect(m_transcript, &TranscriptPanel::showRequested, this,
+        [this] { setPanelVisible(PanelId::Transcript, true); });
     // The metadata panel follows the media pool selection (one item or batch editing).
     m_metadata->attach(m_mediaPool);
     // Live Media Preview: the pointer over a thumbnail shows that clip in the source viewer.
@@ -647,8 +655,10 @@ QList<PanelId> EditPage::switchGroup(PanelId id)
     case PanelId::MediaPool:
     case PanelId::Effects:
     case PanelId::EditIndex:
+    case PanelId::Transcript:
     case PanelId::Keyframes:
-        return {PanelId::MediaPool, PanelId::Effects, PanelId::EditIndex, PanelId::Keyframes};
+        return {PanelId::MediaPool, PanelId::Effects, PanelId::EditIndex, PanelId::Transcript,
+            PanelId::Keyframes};
     case PanelId::Inspector:
     case PanelId::Metadata:
     case PanelId::Mixer:
@@ -664,6 +674,7 @@ QSplitter* EditPage::columnOf(PanelId id) const
     case PanelId::MediaPool:
     case PanelId::Effects:
     case PanelId::EditIndex:
+    case PanelId::Transcript:
     case PanelId::Keyframes:
         return m_leftColumn;
     case PanelId::Inspector:
@@ -915,7 +926,7 @@ void EditPage::updateColumns()
     };
     placeColumns();
     const bool keyframesDocked = !m_keyframesFloating && m_keyframesShown;
-    m_leftColumn->setVisible(keyframesDocked || anyVisible({m_mediaPool, m_editIndex})
+    m_leftColumn->setVisible(keyframesDocked || anyVisible({m_mediaPool, m_editIndex, m_transcript})
         || !m_effects->isHidden());
     m_rightColumn->setVisible(anyVisible({m_inspector, m_metadata})
         || (mixerInRightColumn() && !m_mixer->isHidden()));
@@ -1092,7 +1103,8 @@ bool EditPage::eventFilter(QObject* watched, QEvent* event)
         // scrub in the Keyframes panel), bring the timeline to the one viewer.
         const auto inside
             = [w](const QWidget* panel) { return panel && (w == panel || panel->isAncestorOf(w)); };
-        if (inside(m_timeline) || inside(m_editIndex) || inside(m_keyframes))
+        if (inside(m_timeline) || inside(m_editIndex) || inside(m_keyframes)
+            || (inside(m_transcript) && m_transcript->mode() == TranscriptPanel::Mode::Timeline))
             followTimelineInSingleViewer();
     }
     // Until the user drags a column splitter, keep the default column proportions at every

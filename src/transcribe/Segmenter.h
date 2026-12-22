@@ -39,6 +39,9 @@ struct Cue
     friend bool operator==(const Cue&, const Cue&) = default;
 };
 
+/// Words of @p segment without engine word times: spread over the phrase by length (letters + 1).
+[[nodiscard]] QVector<Word> spreadWords(const Segment& segment);
+
 /// The subtitles of @p transcript, in time order, never overlapping.
 [[nodiscard]] QVector<Cue> segmentTranscript(const Transcript& transcript, const LayoutOptions& options);
 

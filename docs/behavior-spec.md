@@ -4506,3 +4506,15 @@ The Inspector's Transform, Cropping and Masks sections stay as they are (Resolve
 |---|---|---|
 | 291.1 | Help > Command Palette (Ctrl+Shift+P) lists every command that can run now, with its shortcut and what it does. Typing filters by letters in order; Enter runs the command, Esc closes. It works with and without Vim mode. | done (vimcmdline) |
 | 291.2 | The last eight commands chosen in it come first while nothing is typed. | done (vimcmdline) |
+
+## 292. Edit by text (Transcript)
+
+| # | Behaviour | Status |
+|---|---|---|
+| 292.1 | A transcript (words with source times, language) belongs to a media pool item and audio stream. It is saved in the project; older projects load unchanged; a changed or relinked file marks it stale and its words are not used. Transcribing never changes the timeline and is one undo step per item. | done (text-editing) |
+| 292.2 | View > Panels > Transcript shows the text of the active timeline in time order, derived from the audio clips' source ranges and speed. A clip without a transcript is one line with a Transcribe button; long pauses show their length; a paragraph starts at each clip and long pause. | done (text-editing) |
+| 292.3 | Click a word: playhead there. The spoken word is highlighted while playing. Drag or Shift+arrows select; Delete ripple deletes the range on its tracks, linked tracks and every sync-locked track in one undo step; locked tracks refuse. Cuts are on frame boundaries, in the silence between words when there is one. | done (text-editing) |
+| 292.4 | Ctrl+X / C / V move and copy words with their video (paste inserts before the selected word, else after the last one); Ctrl+F finds words. | done (text-editing) |
+| 292.5 | Fillers: an editable list per language; matches are listed and can be unticked before they are removed. Pauses: pauses longer than a chosen time are shortened. Each is one undo step. | done (text-editing) |
+| 292.6 | Double-click a word to correct it: only the text changes, one undo step. Subtitles creates a subtitle track from the shown text. | done (text-editing) |
+| 292.7 | Media pool > Transcribe queues the selected clips, with progress and Cancel. With the panel on Source Clip, selecting words sets the source In and Out. | done (text-editing) |

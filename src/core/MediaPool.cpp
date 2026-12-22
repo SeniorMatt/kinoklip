@@ -582,6 +582,26 @@ bool MediaPool::setFlags(const QString& id, quint32 flags)
     return true;
 }
 
+bool MediaPool::setTranscript(const QString& id, const MediaTranscript& transcript)
+{
+    const int i = indexOfItem(id);
+    if (i < 0)
+        return false;
+    QVector<MediaTranscript>& list = m_state.items[i].transcripts;
+    auto it = std::find_if(list.begin(), list.end(), [&](const MediaTranscript& t) {
+        return t.audioStream == transcript.audioStream;
+    });
+    if (it == list.end())
+        list.append(transcript);
+    else if (*it == transcript)
+        return false;
+    else
+        *it = transcript;
+    emit itemChanged(id);
+    touch();
+    return true;
+}
+
 bool MediaPool::setMetadata(const QString& id, MediaMetadata metadata)
 {
     const int i = indexOfItem(id);

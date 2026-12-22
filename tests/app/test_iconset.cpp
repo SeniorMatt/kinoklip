@@ -85,7 +85,7 @@ private slots:
         const QStringList names = {"panel_media_pool", "panel_effects", "panel_edit_index",
             "panel_keyframes", "panel_inspector", "panel_metadata", "panel_mixer", "panel_gallery",
             "panel_luts", "panel_clips", "panel_timeline", "panel_nodes", "panel_spline",
-            "panel_lightbox", "panel_scopes"};
+            "panel_lightbox", "panel_scopes", "panel_transcript"};
         for (const QString& name : names) {
             QVERIFY2(hasKinoklipIcon(name), qPrintable(name));
             style::setResolveLookOverride(1);

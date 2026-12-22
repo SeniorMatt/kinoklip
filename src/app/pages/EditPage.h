@@ -25,6 +25,7 @@ class MetadataPanel;
 class PanelFrame;
 class TimecodeEntry;
 class TimelinePanel;
+class TranscriptPanel;
 class ViewerPanel;
 
 /// Edit page layout:
@@ -100,6 +101,7 @@ public:
     [[nodiscard]] MediaPoolPanel* mediaPool() const { return m_mediaPool; }
     [[nodiscard]] EffectsLibraryPanel* effectsLibrary() const { return m_effects; }
     [[nodiscard]] EditIndexPanel* editIndex() const { return m_editIndex; }
+    [[nodiscard]] TranscriptPanel* transcript() const { return m_transcript; }
     [[nodiscard]] ViewerPanel* sourceViewer() const { return m_sourceViewer; }
     [[nodiscard]] ViewerPanel* timelineViewer() const { return m_timelineViewer; }
     [[nodiscard]] InspectorPanel* inspector() const { return m_inspector; }
@@ -175,6 +177,7 @@ private:
     MediaPoolPanel* m_mediaPool = nullptr;
     EffectsLibraryPanel* m_effects = nullptr;
     EditIndexPanel* m_editIndex = nullptr;
+    TranscriptPanel* m_transcript = nullptr;
     ViewerPanel* m_sourceViewer = nullptr;
     ViewerPanel* m_timelineViewer = nullptr;
     InspectorPanel* m_inspector = nullptr;

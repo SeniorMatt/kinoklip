@@ -1,4 +1,4 @@
-453 menu entries in 13 menus; 66 panels
+455 menu entries in 13 menus; 67 panels
 
 # Menu and panel reference
 
@@ -53,6 +53,7 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 | Proxy and Optimized Media > Unlink Proxy Media |  | Removes the link to the proxy of the selected clips; the file stays. |
 | Proxy and Optimized Media > Delete Proxy Media… |  | Deletes the proxy files of the selected clips after asking. |
 | Proxy and Optimized Media > Delete Optimized Media… |  | Deletes the optimized media files of the selected clips after asking. |
+| Media Pool > Transcribe |  | Writes down what is said in the selected clips, one after another, for the Transcript panel. |
 | Media Pool > Select Clips in Timeline |  | Selects the timeline clips that come from the selected media pool clips. |
 | Media Pool > Save a Copy to Computer… |  | Saves the original file of media stored in the project file to your computer; the project stays as it is. |
 | Media Pool > Remove Unused Clips… |  | Removes the media pool clips that no timeline uses, after asking. |
@@ -384,6 +385,7 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 | Show Panel in Workspace > Full Height Right Column (toggle) |  | Gives the right column (Inspector, Metadata, Mixer) the full height of the Edit page, or only the height above the timeline. |
 | Show Panel in Workspace > Effects (toggle) |  | Shows or hides the Effects library panel. |
 | Show Panel in Workspace > Edit Index (toggle) |  | Shows or hides the Edit Index panel. |
+| Show Panel in Workspace > Transcript (toggle) |  | Shows or hides the Transcript panel: edit the video by editing the text of what is said. |
 | Show Panel in Workspace > Keyframes (toggle) |  | Shows or hides the Keyframes panel. |
 | Show Panel in Workspace > Keyframes Panel: Toggle Keyframe / Curve |  | Switches the Keyframes panel between the keyframe view and the curve view. |
 | Show Panel in Workspace > Nodes (toggle) |  | Shows or hides the node editor. |
@@ -562,6 +564,7 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 | Source Viewer | Shows the clip chosen in the media pool, with in and out points and a scrub bar. |
 | Timeline | The timeline with its tool bar: tracks, clips, editing tools, snapping and zoom. |
 | Timeline Viewer | Shows the picture of the timeline at the playhead, with transport controls. |
+| Transcript | The words spoken on the timeline or in the source clip; deleting, moving and copying words edits the video. |
 
 ### Compositing page
 
@@ -629,7 +632,7 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 
 # Streamlined menu layout
 
-Preferences > UI Settings > Menu layout offers the menus above (Resolve, the default) or this arrangement (Streamlined): 453 commands in 15 tables (menus, page menus and the last table), no menu longer than 12 entries, grouped by task, with plain names. The commands, their keys and descriptions are the same in both. The page menu (Cut, Nodes or Grade) is shown on its page only; the tables below list all three. Commands that are on no menu are in the last table.
+Preferences > UI Settings > Menu layout offers the menus above (Resolve, the default) or this arrangement (Streamlined): 455 commands in 15 tables (menus, page menus and the last table), no menu longer than 12 entries, grouped by task, with plain names. The commands, their keys and descriptions are the same in both. The page menu (Cut, Nodes or Grade) is shown on its page only; the tables below list all three. Commands that are on no menu are in the last table.
 
 ## Streamlined Kinoklip
 
@@ -722,7 +725,8 @@ Preferences > UI Settings > Menu layout offers the menus above (Resolve, the def
 | Panels > Show Interface Toolbar (toggle) |  | Shows or hides the toolbar at the top of the window (the panel buttons and the project name) to give the pages more room; the panels can still be switched through their titles. Saved with the layout. |
 | Panels > Timeline (toggle) |  | Shows or hides the mini timeline on the Color page. |
 | Panels > Stacked Timelines (toggle) |  | Shows a second timeline above the first, each with its own tabs, playhead and zoom. |
-| Panels > Edit Index (toggle) |  | Shows or hides the Edit Index panel. |
+| Panels > Index and Transcript > Edit Index (toggle) |  | Shows or hides the Edit Index panel. |
+| Panels > Index and Transcript > Transcript (toggle) |  | Shows or hides the Transcript panel: edit the video by editing the text of what is said. |
 | Panels > Keyframes (toggle) |  | Shows or hides the Keyframes panel. |
 | Panels > Color Page > Clips (toggle) |  | Shows or hides the clip thumbnail strip on the Color page. |
 | Panels > Color Page > Nodes (toggle) |  | Shows or hides the node editor. |
@@ -1124,6 +1128,7 @@ Preferences > UI Settings > Menu layout offers the menus above (Resolve, the def
 | Paste Nodes | Ctrl+V | Compositing page: pastes the copied nodes. |
 | Delete Nodes | Del, Backspace | Compositing page: deletes the selected nodes. |
 | Select All Nodes | Ctrl+A | Compositing page: selects all nodes. |
+| Transcribe |  | Writes down what is said in the selected clips, one after another, for the Transcript panel. |
 | Select Clips in Timeline |  | Selects the timeline clips that come from the selected media pool clips. |
 | Save a Copy to Computer… |  | Saves the original file of media stored in the project file to your computer; the project stays as it is. |
 | Video Destination V1 | Alt+1 | Makes video track V1 the destination of source edits. |

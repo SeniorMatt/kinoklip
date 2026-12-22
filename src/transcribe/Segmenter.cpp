@@ -8,6 +8,26 @@
 
 namespace kk::transcribe {
 
+QVector<Word> spreadWords(const Segment& s)
+{
+    const QStringList parts = s.text.split(QRegularExpression(QStringLiteral("\\s+")), Qt::SkipEmptyParts);
+    QVector<Word> out;
+    int64_t total = 0;
+    for (const QString& p : parts)
+        total += p.size() + 1;
+    if (total == 0)
+        return out;
+    const int64_t span = std::max<int64_t>(0, s.endUs - s.startUs);
+    int64_t used = 0;
+    for (const QString& p : parts) {
+        const int64_t a = s.startUs + span * used / total;
+        used += p.size() + 1;
+        const int64_t b = s.startUs + span * used / total;
+        out.append({p, a, b});
+    }
+    return out;
+}
+
 namespace {
 
 struct FlatWord
@@ -27,27 +47,6 @@ bool endsSentence(const QString& word)
     if (i < 0)
         return false;
     return QStringLiteral(".?!…。？！।").contains(word[i]);
-}
-
-/// Words of @p s without engine word times: spread over the phrase by length (letters + 1).
-QVector<Word> spreadWords(const Segment& s)
-{
-    const QStringList parts = s.text.split(QRegularExpression(QStringLiteral("\\s+")), Qt::SkipEmptyParts);
-    QVector<Word> out;
-    int64_t total = 0;
-    for (const QString& p : parts)
-        total += p.size() + 1;
-    if (total == 0)
-        return out;
-    const int64_t span = std::max<int64_t>(0, s.endUs - s.startUs);
-    int64_t used = 0;
-    for (const QString& p : parts) {
-        const int64_t a = s.startUs + span * used / total;
-        used += p.size() + 1;
-        const int64_t b = s.startUs + span * used / total;
-        out.append({p, a, b});
-    }
-    return out;
 }
 
 /// Characters shown two columns wide (Chinese, Japanese, Korean): they have no spaces between

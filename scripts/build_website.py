@@ -32,7 +32,7 @@ GROUPS = [
     ("Start here", START),
     ("Editing", ["transitions", "fade-to-black", "change-clip-speed", "freeze-a-frame", "keyframe-animation",
                  "zoom-crop-and-picture-in-picture", "vertical-video", "stabilize-a-shaky-clip",
-                 "line-up-clips-by-sound", "change-the-frame-rate-of-a-timeline"]),
+                 "line-up-clips-by-sound", "edit-by-text", "change-the-frame-rate-of-a-timeline"]),
     ("Titles and subtitles", ["add-a-title", "animate-a-title", "add-layers-to-a-title",
                               "type-text-on-with-write-on",
                               "emoji-in-titles-and-captions", "add-subtitles"]),

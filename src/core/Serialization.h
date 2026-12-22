@@ -148,6 +148,8 @@ namespace kk::serialization {
 ///   A media clip's "audioMapping" ({"channelFormat", "left", "right"}: its own audio routing from Clip
 ///   Attributes opened on the timeline clip; absent = follows the media pool item), shown by an
 ///   older build with the item's routing.
+///   A media pool item's "transcripts" (edit by text: per audio stream the language and the words
+///   as [startUs, endUs, text]); an older build ignores them and loses only the text.
 /// - 24 (1.13): Fusion clips. A timeline may carry "fusion": true (always with
 ///   "compound") and "fusionComposition" (the Compositing page graph all instances share), and
 ///   a media pool item may have the kind "fusion". Files of versions 1 - 23 have none and load

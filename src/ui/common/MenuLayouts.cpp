@@ -176,7 +176,10 @@ Menu viewMenu()
             S(),
             A("view.toggle_color_timeline"),
             A("view.stacked_timelines", "Stacked Timelines"),
-            A("view.toggle_edit_index"),
+            M("Index and Transcript", {
+                A("view.toggle_edit_index"),
+                A("view.toggle_transcript"),
+            }),
             A("view.toggle_keyframes"),
             S(),
             M("Color Page", {
@@ -768,6 +771,7 @@ QList<HiddenAction> hiddenActions()
         {"mediapool.new_bin", "In the Media Pool's menus"},
         {"mediapool.new_smart_bin", "In the Media Pool's menus"},
         {"mediapool.select_in_timeline", "In the Media Pool's item menu"},
+        {"mediapool.transcribe", "In the Media Pool's item menu"},
         {"mediapool.save_copy", "In the Media Pool's item menu (media stored in the project)"},
         {"settings.vim_mode",
             "Preferences > Keyboard (owner: switched rarely, no menu entry); its shortcut still "

@@ -39,6 +39,7 @@ Also early: [Add a title](add-a-title.md) and [Transitions between clips](transi
 - [Type text on with Write On](type-text-on-with-write-on.md)
 - [Add a transition, and hide a jump cut with Smooth Cut](transitions.md)
 - [Freeze a frame](freeze-a-frame.md)
+- [Edit a video by its text](edit-by-text.md)
 - [Change the frame rate of a timeline](change-the-frame-rate-of-a-timeline.md)
 - [Steady a shaky clip](stabilize-a-shaky-clip.md)
 - [Test patterns, generators and ready-made looks](test-patterns-and-looks.md)

@@ -4,6 +4,7 @@
 
 #include "core/ClipAttributes.h"
 #include "core/Subtitles.h"
+#include "core/Transcripts.h"
 #include "media/MediaInfo.h"
 
 #include <QString>
@@ -73,6 +74,17 @@ struct MediaItem
     /// File items: how the file is interpreted (Clip Attributes dialog); mirrored into the
     /// ClipData::attributes of its clips by Project::syncDerived().
     ClipAttributes attributes;
+    /// File items: the spoken words per audio stream (edit by text); empty = not transcribed.
+    QVector<MediaTranscript> transcripts;
+
+    /// The transcript of audio stream @p stream, or nullptr.
+    [[nodiscard]] const MediaTranscript* transcript(int stream) const
+    {
+        for (const MediaTranscript& t : transcripts)
+            if (t.audioStream == stream)
+                return &t;
+        return nullptr;
+    }
 
     /// True for timeline and compound clip items.
     [[nodiscard]] bool isTimeline() const

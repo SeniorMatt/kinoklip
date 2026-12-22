@@ -19,6 +19,7 @@ enum class PanelId {
     MediaPool,
     Effects,
     EditIndex,
+    Transcript,
     Mixer,
     Metadata,
     Inspector,
@@ -41,6 +42,8 @@ enum class PanelId {
         return QStringLiteral("effects");
     case PanelId::EditIndex:
         return QStringLiteral("editIndex");
+    case PanelId::Transcript:
+        return QStringLiteral("transcript");
     case PanelId::Mixer:
         return QStringLiteral("mixer");
     case PanelId::Metadata:
@@ -67,7 +70,7 @@ enum class PanelId {
 
 /// All toggleable panels, in interface-toolbar order.
 inline constexpr PanelId kAllPanels[] = {PanelId::MediaPool, PanelId::Effects, PanelId::EditIndex,
-    PanelId::Keyframes, PanelId::Gallery, PanelId::Clips, PanelId::ColorTimeline, PanelId::Nodes,
+    PanelId::Transcript, PanelId::Keyframes, PanelId::Gallery, PanelId::Clips, PanelId::ColorTimeline, PanelId::Nodes,
     PanelId::Spline, PanelId::Scopes, PanelId::Mixer, PanelId::Metadata, PanelId::Inspector};
 
 /// A full-window page selected from the page bar. Pages report which toggleable panels they

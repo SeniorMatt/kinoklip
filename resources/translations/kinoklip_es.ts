@@ -3832,6 +3832,14 @@ Probablemente el sistema cerró el programa porque el equipo se quedó sin memor
         <source>Search every command by name and run it. The last ones you used come first.</source>
         <translation>Busca cualquier comando por su nombre y ejecútalo. Los últimos que usaste aparecen primero.</translation>
     </message>
+    <message>
+        <source>Shows or hides the Transcript panel: edit the video by editing the text of what is said.</source>
+        <translation>Muestra u oculta el panel Transcripción: edita el vídeo editando el texto de lo que se dice.</translation>
+    </message>
+    <message>
+        <source>Writes down what is said in the selected clips, one after another, for the Transcript panel.</source>
+        <translation>Escribe, uno tras otro, lo que se dice en los clips seleccionados para el panel Transcripción.</translation>
+    </message>
 </context>
 <context>
     <name>kk::ActionRegistry</name>
@@ -26793,6 +26801,10 @@ Importar archivos con %1 o soltarlos aquí.</translation>
         <source>Command Palette…</source>
         <translation>Paleta de comandos…</translation>
     </message>
+    <message>
+        <source>Index and Transcript</source>
+        <translation>Índice y transcripción</translation>
+    </message>
 </context>
 <context>
     <name>kk::MenuSearchBox</name>
@@ -37433,6 +37445,14 @@ Reiniciar Kinoklip para aplicarlos.</translation>
         <source>Command &amp;Palette…</source>
         <translation>Paleta de comandos…</translation>
     </message>
+    <message>
+        <source>Transcript</source>
+        <translation>Transcripción</translation>
+    </message>
+    <message>
+        <source>Transcribe</source>
+        <translation>Transcribir</translation>
+    </message>
 </context>
 <context>
     <name>kk::StoragePage</name>
@@ -43201,6 +43221,202 @@ Los clips, marcadores y efectos se mantienen en el mismo momento y los fotograma
     <message>
         <source>%1: drag up or down, Shift for fine steps; double-click resets it</source>
         <translation>%1: arrastra arriba o abajo, Mayús para pasos finos; doble clic lo restablece</translation>
+    </message>
+</context>
+<context>
+    <name>kk::FillerDialog</name>
+    <message>
+        <source>Remove Fillers</source>
+        <translation>Quitar muletillas</translation>
+    </message>
+    <message>
+        <source>Filler words, separated by commas:</source>
+        <translation>Muletillas, separadas por comas:</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Quitar</translation>
+    </message>
+</context>
+<context>
+    <name>kk::TranscriptPanel</name>
+    <message>
+        <source>Transcript</source>
+        <translation>Transcripción</translation>
+    </message>
+    <message>
+        <source>The words spoken on the timeline or in the source clip; deleting, moving and copying words edits the video.</source>
+        <translation>Las palabras de la línea de tiempo o del clip de origen; al borrar, mover y copiar palabras se edita el vídeo.</translation>
+    </message>
+    <message>
+        <source>Timeline</source>
+        <translation>Línea de tiempo</translation>
+    </message>
+    <message>
+        <source>Source Clip</source>
+        <translation>Clip de origen</translation>
+    </message>
+    <message>
+        <source>Show the text of the timeline, or of the clip in the source viewer.</source>
+        <translation>Muestra el texto de la línea de tiempo o del clip del visor de origen.</translation>
+    </message>
+    <message>
+        <source>The language that is spoken. Auto-detect listens to the start and picks it; naming the language is more reliable.</source>
+        <translation>El idioma que se habla. La detección automática escucha el principio y lo elige; indicar el idioma es más fiable.</translation>
+    </message>
+    <message>
+        <source>Larger speech models are more accurate and slower.</source>
+        <translation>Los modelos de voz más grandes son más precisos y más lentos.</translation>
+    </message>
+    <message>
+        <source>Transcribe</source>
+        <translation>Transcribir</translation>
+    </message>
+    <message>
+        <source>Write down the speech of every clip shown that has no transcript yet.</source>
+        <translation>Escribe lo que se dice en todos los clips mostrados que aún no tienen transcripción.</translation>
+    </message>
+    <message>
+        <source>Fillers…</source>
+        <translation>Muletillas…</translation>
+    </message>
+    <message>
+        <source>Find filler words such as um and uh and cut them out.</source>
+        <translation>Busca muletillas como «eh» y «em» y las corta.</translation>
+    </message>
+    <message>
+        <source>Pauses…</source>
+        <translation>Pausas…</translation>
+    </message>
+    <message>
+        <source>Shorten every pause longer than a time you choose.</source>
+        <translation>Acorta todas las pausas más largas que el tiempo que elijas.</translation>
+    </message>
+    <message>
+        <source>Subtitles</source>
+        <translation>Subtítulos</translation>
+    </message>
+    <message>
+        <source>Create a subtitle track from the text shown.</source>
+        <translation>Crea una pista de subtítulos a partir del texto mostrado.</translation>
+    </message>
+    <message>
+        <source>Find words</source>
+        <translation>Buscar palabras</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <source>Could not transcribe %1: %2</source>
+        <translation>No se pudo transcribir %1: %2</translation>
+    </message>
+    <message>
+        <source>Nothing was changed: a track of these words is locked.</source>
+        <translation>No se ha cambiado nada: una pista de estas palabras está bloqueada.</translation>
+    </message>
+    <message>
+        <source>Delete Words</source>
+        <translation>Borrar palabras</translation>
+    </message>
+    <message>
+        <source>Cut Words</source>
+        <translation>Cortar palabras</translation>
+    </message>
+    <message>
+        <source>Paste Words</source>
+        <translation>Pegar palabras</translation>
+    </message>
+    <message>
+        <source>Remove Fillers</source>
+        <translation>Quitar muletillas</translation>
+    </message>
+    <message>
+        <source>There are no pauses that long.</source>
+        <translation>No hay pausas tan largas.</translation>
+    </message>
+    <message>
+        <source>Remove Pauses</source>
+        <translation>Quitar pausas</translation>
+    </message>
+    <message>
+        <source>Remove pauses longer than (seconds):</source>
+        <translation>Quitar las pausas de más de (segundos):</translation>
+    </message>
+    <message>
+        <source>Create Subtitles from Transcript</source>
+        <translation>Crear subtítulos a partir de la transcripción</translation>
+    </message>
+    <message>
+        <source>Correct Word</source>
+        <translation>Corregir palabra</translation>
+    </message>
+    <message>
+        <source>The speech model is needed and was not downloaded.</source>
+        <translation>Se necesita el modelo de voz y no se ha descargado.</translation>
+    </message>
+    <message>
+        <source>%1 (%2 more waiting)</source>
+        <translation>%1 (%2 más en espera)</translation>
+    </message>
+    <message>
+        <source>Matches: %1</source>
+        <translation>Coincidencias: %1</translation>
+    </message>
+    <message>
+        <source>The text changed while the list was open. Open Fillers again.</source>
+        <translation>El texto ha cambiado mientras la lista estaba abierta. Vuelve a abrir Muletillas.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::TranscriptView</name>
+    <message>
+        <source>[%1 s]</source>
+        <translation>[%1 s]</translation>
+    </message>
+    <message>
+        <source>%1: the file changed</source>
+        <translation>%1: el archivo ha cambiado</translation>
+    </message>
+    <message>
+        <source>%1: no transcript</source>
+        <translation>%1: sin transcripción</translation>
+    </message>
+    <message>
+        <source>Transcribe</source>
+        <translation>Transcribir</translation>
+    </message>
+    <message>
+        <source>No speech to show.</source>
+        <translation>No hay voz que mostrar.</translation>
+    </message>
+    <message>
+        <source>Correct Word…</source>
+        <translation>Corregir palabra…</translation>
+    </message>
+    <message>
+        <source>Cut</source>
+        <translation>Cortar</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Copiar</translation>
+    </message>
+    <message>
+        <source>Paste</source>
+        <translation>Pegar</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Borrar</translation>
+    </message>
+</context>
+<context>
+    <name>kk::TranscriptionQueue</name>
+    <message>
+        <source>Transcribe</source>
+        <translation>Transcribir</translation>
     </message>
 </context>
 </TS>

@@ -34,7 +34,7 @@ relative path are skipped.
 |---|---|
 | `effect:<EffectRegistry id>` | the Effects library's tree (its current entry) and every Inspector section showing an effect, transition, title or generator (`InspectorPanel::attachHelp()`) |
 | `action:<ActionRegistry id>` | F1 pressed while a menu is open, for the highlighted command |
-| `panel:<key>` | `PanelFrame::setPanelKey()`: media_pool, effects, edit_index, inspector, keyframes, mixer, metadata, timeline, viewer, render_settings, render_queue |
+| `panel:<key>` | `PanelFrame::setPanelKey()`: media_pool, effects, edit_index, transcript, inspector, keyframes, mixer, metadata, timeline, viewer, render_settings, render_queue |
 | `page:<id>` | `Page::pageId()` of the page a widget is on, and the visible page |
 
 A new widget reports a context with `guide::setHelpContext(widget, key)`; a new panel calls

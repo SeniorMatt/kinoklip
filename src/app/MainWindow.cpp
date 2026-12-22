@@ -122,6 +122,7 @@ constexpr PanelToggle kPanelToggles[] = {
     {"view.toggle_media_pool", PanelId::MediaPool, true, true},
     {"view.toggle_effects", PanelId::Effects, true, false},
     {"view.toggle_edit_index", PanelId::EditIndex, true, false},
+    {"view.toggle_transcript", PanelId::Transcript, true, false},
     {"view.toggle_keyframes", PanelId::Keyframes, true, false}, // Resolve 20: top left
     {"view.toggle_gallery", PanelId::Gallery, true, false}, // Color page; first with the Resolve look
     {"view.toggle_clips", PanelId::Clips, true, false}, // Color page

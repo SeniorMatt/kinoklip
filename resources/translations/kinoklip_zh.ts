@@ -3824,6 +3824,14 @@ The program was probably closed by the system because the computer ran out of me
         <source>Search every command by name and run it. The last ones you used come first.</source>
         <translation>按名称搜索并运行任何命令。最近使用的排在最前。</translation>
     </message>
+    <message>
+        <source>Shows or hides the Transcript panel: edit the video by editing the text of what is said.</source>
+        <translation>显示或隐藏文字稿面板：通过编辑所说的文字来剪辑视频。</translation>
+    </message>
+    <message>
+        <source>Writes down what is said in the selected clips, one after another, for the Transcript panel.</source>
+        <translation>依次写下所选片段中说的话，供文字稿面板使用。</translation>
+    </message>
 </context>
 <context>
     <name>kk::ActionRegistry</name>
@@ -26774,6 +26782,10 @@ Import files with %1 or drop them here.</source>
         <source>Command Palette…</source>
         <translation>命令面板…</translation>
     </message>
+    <message>
+        <source>Index and Transcript</source>
+        <translation>索引和文字稿</translation>
+    </message>
 </context>
 <context>
     <name>kk::MenuSearchBox</name>
@@ -37407,6 +37419,14 @@ Restart Kinoklip to apply them.</source>
         <source>Command &amp;Palette…</source>
         <translation>命令面板…</translation>
     </message>
+    <message>
+        <source>Transcript</source>
+        <translation>文字稿</translation>
+    </message>
+    <message>
+        <source>Transcribe</source>
+        <translation>转写</translation>
+    </message>
 </context>
 <context>
     <name>kk::StoragePage</name>
@@ -43174,6 +43194,202 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>%1: drag up or down, Shift for fine steps; double-click resets it</source>
         <translation>%1：上下拖动，按住 Shift 微调；双击重置</translation>
+    </message>
+</context>
+<context>
+    <name>kk::FillerDialog</name>
+    <message>
+        <source>Remove Fillers</source>
+        <translation>删除口头语</translation>
+    </message>
+    <message>
+        <source>Filler words, separated by commas:</source>
+        <translation>口头语（用逗号分隔）：</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>删除</translation>
+    </message>
+</context>
+<context>
+    <name>kk::TranscriptPanel</name>
+    <message>
+        <source>Transcript</source>
+        <translation>文字稿</translation>
+    </message>
+    <message>
+        <source>The words spoken on the timeline or in the source clip; deleting, moving and copying words edits the video.</source>
+        <translation>时间线或源片段中说出的话；删除、移动和复制文字即可剪辑视频。</translation>
+    </message>
+    <message>
+        <source>Timeline</source>
+        <translation>时间线</translation>
+    </message>
+    <message>
+        <source>Source Clip</source>
+        <translation>源片段</translation>
+    </message>
+    <message>
+        <source>Show the text of the timeline, or of the clip in the source viewer.</source>
+        <translation>显示时间线或源监视器中片段的文字。</translation>
+    </message>
+    <message>
+        <source>The language that is spoken. Auto-detect listens to the start and picks it; naming the language is more reliable.</source>
+        <translation>所说的语言。自动检测会听开头部分来判断；直接指定语言更可靠。</translation>
+    </message>
+    <message>
+        <source>Larger speech models are more accurate and slower.</source>
+        <translation>语音模型越大越准确，但也越慢。</translation>
+    </message>
+    <message>
+        <source>Transcribe</source>
+        <translation>转写</translation>
+    </message>
+    <message>
+        <source>Write down the speech of every clip shown that has no transcript yet.</source>
+        <translation>为显示的所有尚无文字稿的片段生成文字。</translation>
+    </message>
+    <message>
+        <source>Fillers…</source>
+        <translation>口头语…</translation>
+    </message>
+    <message>
+        <source>Find filler words such as um and uh and cut them out.</source>
+        <translation>查找“嗯”“呃”等口头语并剪掉。</translation>
+    </message>
+    <message>
+        <source>Pauses…</source>
+        <translation>停顿…</translation>
+    </message>
+    <message>
+        <source>Shorten every pause longer than a time you choose.</source>
+        <translation>缩短所有超过指定时长的停顿。</translation>
+    </message>
+    <message>
+        <source>Subtitles</source>
+        <translation>字幕</translation>
+    </message>
+    <message>
+        <source>Create a subtitle track from the text shown.</source>
+        <translation>用显示的文字创建字幕轨道。</translation>
+    </message>
+    <message>
+        <source>Find words</source>
+        <translation>查找文字</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <source>Could not transcribe %1: %2</source>
+        <translation>无法转写 %1：%2</translation>
+    </message>
+    <message>
+        <source>Nothing was changed: a track of these words is locked.</source>
+        <translation>未做任何更改：这些文字所在的轨道已锁定。</translation>
+    </message>
+    <message>
+        <source>Delete Words</source>
+        <translation>删除文字</translation>
+    </message>
+    <message>
+        <source>Cut Words</source>
+        <translation>剪切文字</translation>
+    </message>
+    <message>
+        <source>Paste Words</source>
+        <translation>粘贴文字</translation>
+    </message>
+    <message>
+        <source>Remove Fillers</source>
+        <translation>删除口头语</translation>
+    </message>
+    <message>
+        <source>There are no pauses that long.</source>
+        <translation>没有这么长的停顿。</translation>
+    </message>
+    <message>
+        <source>Remove Pauses</source>
+        <translation>删除停顿</translation>
+    </message>
+    <message>
+        <source>Remove pauses longer than (seconds):</source>
+        <translation>删除超过以下时长的停顿（秒）：</translation>
+    </message>
+    <message>
+        <source>Create Subtitles from Transcript</source>
+        <translation>从文字稿创建字幕</translation>
+    </message>
+    <message>
+        <source>Correct Word</source>
+        <translation>更正文字</translation>
+    </message>
+    <message>
+        <source>The speech model is needed and was not downloaded.</source>
+        <translation>需要语音模型，但尚未下载。</translation>
+    </message>
+    <message>
+        <source>%1 (%2 more waiting)</source>
+        <translation>%1（另有 %2 个排队）</translation>
+    </message>
+    <message>
+        <source>Matches: %1</source>
+        <translation>匹配：%1</translation>
+    </message>
+    <message>
+        <source>The text changed while the list was open. Open Fillers again.</source>
+        <translation>列表打开期间文字发生了变化。请重新打开口头语。</translation>
+    </message>
+</context>
+<context>
+    <name>kk::TranscriptView</name>
+    <message>
+        <source>[%1 s]</source>
+        <translation>[%1 秒]</translation>
+    </message>
+    <message>
+        <source>%1: the file changed</source>
+        <translation>%1：文件已更改</translation>
+    </message>
+    <message>
+        <source>%1: no transcript</source>
+        <translation>%1：无文字稿</translation>
+    </message>
+    <message>
+        <source>Transcribe</source>
+        <translation>转写</translation>
+    </message>
+    <message>
+        <source>No speech to show.</source>
+        <translation>没有可显示的语音。</translation>
+    </message>
+    <message>
+        <source>Correct Word…</source>
+        <translation>更正文字…</translation>
+    </message>
+    <message>
+        <source>Cut</source>
+        <translation>剪切</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>复制</translation>
+    </message>
+    <message>
+        <source>Paste</source>
+        <translation>粘贴</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>删除</translation>
+    </message>
+</context>
+<context>
+    <name>kk::TranscriptionQueue</name>
+    <message>
+        <source>Transcribe</source>
+        <translation>转写</translation>
     </message>
 </context>
 </TS>

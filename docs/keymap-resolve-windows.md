@@ -10,7 +10,7 @@ Resolve's documentation).
 - **likely**: believed correct, not verified against a running Resolve;
 - **unsure**: best guess; please correct in the keymap file (and here) if it differs.
 
-Counts: 444 commands; sure 107, likely 135, unsure 202.
+Counts: 446 commands; sure 107, likely 136, unsure 203.
 
 Mouse (EditBehaviour, Preferences > Editing): wheel scrolls the tracks vertically, Ctrl+wheel
 scrolls the timeline horizontally, Alt+wheel zooms the timeline (around the playhead by default;
@@ -275,6 +275,7 @@ that every command has an entry and that no key is used twice.
 | Media Pool panel | `view.toggle_media_pool` | (none) | likely |  |
 | Effects panel | `view.toggle_effects` | (none) | likely |  |
 | Edit Index panel | `view.toggle_edit_index` | (none) | likely |  |
+| Transcript panel (edit by text) | `view.toggle_transcript` | (none) | likely |  |
 | Spline panel (Compositing page curves of the selected nodes) | `view.toggle_spline` | (none) | unsure | interface bar toggle; no default key known, none assigned |
 | Nodes panel (Compositing page node editor) | `view.toggle_nodes` | (none) | unsure | interface bar toggle; no default key known, none assigned |
 | Keyframes panel (keyframe editor window) | `view.toggle_keyframes` | (none) | unsure | Kinoklip's large keyframe editor; no default key is known, none assigned. |
@@ -385,6 +386,7 @@ that every command has an entry and that no key is used twice.
 | Delete Optimized Media | `mediapool.delete_optimized` | (none) | likely | media pool context menu, no default key |
 | New Bin | `mediapool.new_bin` | `Ctrl+Shift+N` | likely | File > New Bin |
 | New Smart Bin | `mediapool.new_smart_bin` | (none) | likely | File menu / bin list context menu, no default key |
+| Transcribe (media pool selection) | `mediapool.transcribe` | (none) | unsure | media pool context menu; Kinoklip's own |
 | Select Clips in Timeline (media pool selection) | `mediapool.select_in_timeline` | (none) | unsure | media pool context menu; Kinoklip's wording |
 | Save a Copy to Computer (media pool, stored media) | `mediapool.save_copy` | (none) | unsure | media pool context menu; Kinoklip's wording |
 | Remove Unused Clips | `mediapool.remove_unused` | (none) | likely | media pool context menu, asks first, no default key |

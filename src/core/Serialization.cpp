@@ -1157,6 +1157,8 @@ void writeItemExtras(const MediaItem& m, QJsonObject& o)
         o[QLatin1String("added")] = m.addedMs;
     if (m.fileModifiedMs > 0)
         o[QLatin1String("modified")] = m.fileModifiedMs;
+    if (!m.transcripts.isEmpty())
+        o[QLatin1String("transcripts")] = transcripts::toJson(m.transcripts);
 }
 
 void readItemExtras(const QJsonObject& o, MediaItem& m)
@@ -1171,6 +1173,7 @@ void readItemExtras(const QJsonObject& o, MediaItem& m)
     m.metadata = metadataFromJson(o.value(QLatin1String("metadata")).toObject());
     m.addedMs = o.value(QLatin1String("added")).toInteger(0);
     m.fileModifiedMs = o.value(QLatin1String("modified")).toInteger(0);
+    m.transcripts = transcripts::fromJson(o.value(QLatin1String("transcripts")).toArray());
 }
 
 QJsonObject smartBinToJson(const SmartBin& b)

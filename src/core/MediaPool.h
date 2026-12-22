@@ -132,6 +132,9 @@ public:
     /// Replaces the user metadata of item @p id (keywords are trimmed and de-duplicated,
     /// the rating is clamped to 0 - 5). False if unknown.
     bool setMetadata(const QString& id, MediaMetadata metadata);
+    /// Stores the transcript of one audio stream (replacing that stream's). False for an unknown
+    /// id or when nothing changed.
+    bool setTranscript(const QString& id, const MediaTranscript& transcript);
 
     // ---- Smart bins ----
 

@@ -3840,6 +3840,14 @@ The program was probably closed by the system because the computer ran out of me
         <source>Search every command by name and run it. The last ones you used come first.</source>
         <translation>Знайти будь-яку команду за назвою й виконати її. Останні використані йдуть першими.</translation>
     </message>
+    <message>
+        <source>Shows or hides the Transcript panel: edit the video by editing the text of what is said.</source>
+        <translation>Показує або ховає панель «Розшифровка»: монтаж відео редагуванням тексту мовлення.</translation>
+    </message>
+    <message>
+        <source>Writes down what is said in the selected clips, one after another, for the Transcript panel.</source>
+        <translation>По черзі записує мовлення вибраних кліпів для панелі «Розшифровка».</translation>
+    </message>
 </context>
 <context>
     <name>kk::ActionRegistry</name>
@@ -26812,6 +26820,10 @@ Import files with %1 or drop them here.</source>
         <source>Command Palette…</source>
         <translation>Палітра команд…</translation>
     </message>
+    <message>
+        <source>Index and Transcript</source>
+        <translation>Індекс і розшифровка</translation>
+    </message>
 </context>
 <context>
     <name>kk::MenuSearchBox</name>
@@ -37459,6 +37471,14 @@ Restart Kinoklip to apply them.</source>
         <source>Command &amp;Palette…</source>
         <translation>Палітра команд…</translation>
     </message>
+    <message>
+        <source>Transcript</source>
+        <translation>Розшифровка</translation>
+    </message>
+    <message>
+        <source>Transcribe</source>
+        <translation>Розшифрувати</translation>
+    </message>
 </context>
 <context>
     <name>kk::StoragePage</name>
@@ -43228,6 +43248,202 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>%1: drag up or down, Shift for fine steps; double-click resets it</source>
         <translation>%1: тягніть угору або вниз, Shift для точного налаштування; подвійне клацання скидає</translation>
+    </message>
+</context>
+<context>
+    <name>kk::FillerDialog</name>
+    <message>
+        <source>Remove Fillers</source>
+        <translation>Вилучити слова-паразити</translation>
+    </message>
+    <message>
+        <source>Filler words, separated by commas:</source>
+        <translation>Слова-паразити через кому:</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Вилучити</translation>
+    </message>
+</context>
+<context>
+    <name>kk::TranscriptPanel</name>
+    <message>
+        <source>Transcript</source>
+        <translation>Розшифровка</translation>
+    </message>
+    <message>
+        <source>The words spoken on the timeline or in the source clip; deleting, moving and copying words edits the video.</source>
+        <translation>Слова з таймлайна або з вихідного кліпу; вилучення, переміщення та копіювання слів монтує відео.</translation>
+    </message>
+    <message>
+        <source>Timeline</source>
+        <translation>Таймлайн</translation>
+    </message>
+    <message>
+        <source>Source Clip</source>
+        <translation>Вихідний кліп</translation>
+    </message>
+    <message>
+        <source>Show the text of the timeline, or of the clip in the source viewer.</source>
+        <translation>Показувати текст таймлайна або кліпу у вікні джерела.</translation>
+    </message>
+    <message>
+        <source>The language that is spoken. Auto-detect listens to the start and picks it; naming the language is more reliable.</source>
+        <translation>Мова мовлення. Автовизначення слухає початок і вибирає мову; надійніше вказати її самому.</translation>
+    </message>
+    <message>
+        <source>Larger speech models are more accurate and slower.</source>
+        <translation>Більші моделі мовлення точніші, але повільніші.</translation>
+    </message>
+    <message>
+        <source>Transcribe</source>
+        <translation>Розшифрувати</translation>
+    </message>
+    <message>
+        <source>Write down the speech of every clip shown that has no transcript yet.</source>
+        <translation>Записати текст усіх показаних кліпів без розшифровки.</translation>
+    </message>
+    <message>
+        <source>Fillers…</source>
+        <translation>Паразити…</translation>
+    </message>
+    <message>
+        <source>Find filler words such as um and uh and cut them out.</source>
+        <translation>Знайти слова-паразити на кшталт «е» та «ем» і вирізати їх.</translation>
+    </message>
+    <message>
+        <source>Pauses…</source>
+        <translation>Паузи…</translation>
+    </message>
+    <message>
+        <source>Shorten every pause longer than a time you choose.</source>
+        <translation>Скоротити всі паузи, довші за вибраний час.</translation>
+    </message>
+    <message>
+        <source>Subtitles</source>
+        <translation>Субтитри</translation>
+    </message>
+    <message>
+        <source>Create a subtitle track from the text shown.</source>
+        <translation>Створити доріжку субтитрів із показаного тексту.</translation>
+    </message>
+    <message>
+        <source>Find words</source>
+        <translation>Знайти слова</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Скасувати</translation>
+    </message>
+    <message>
+        <source>Could not transcribe %1: %2</source>
+        <translation>Не вдалося розшифрувати %1: %2</translation>
+    </message>
+    <message>
+        <source>Nothing was changed: a track of these words is locked.</source>
+        <translation>Нічого не змінено: доріжку цих слів заблоковано.</translation>
+    </message>
+    <message>
+        <source>Delete Words</source>
+        <translation>Вилучити слова</translation>
+    </message>
+    <message>
+        <source>Cut Words</source>
+        <translation>Вирізати слова</translation>
+    </message>
+    <message>
+        <source>Paste Words</source>
+        <translation>Вставити слова</translation>
+    </message>
+    <message>
+        <source>Remove Fillers</source>
+        <translation>Вилучити слова-паразити</translation>
+    </message>
+    <message>
+        <source>There are no pauses that long.</source>
+        <translation>Таких довгих пауз немає.</translation>
+    </message>
+    <message>
+        <source>Remove Pauses</source>
+        <translation>Вилучити паузи</translation>
+    </message>
+    <message>
+        <source>Remove pauses longer than (seconds):</source>
+        <translation>Вилучити паузи, довші за (секунд):</translation>
+    </message>
+    <message>
+        <source>Create Subtitles from Transcript</source>
+        <translation>Створити субтитри з розшифровки</translation>
+    </message>
+    <message>
+        <source>Correct Word</source>
+        <translation>Виправити слово</translation>
+    </message>
+    <message>
+        <source>The speech model is needed and was not downloaded.</source>
+        <translation>Потрібна модель мовлення, але її не завантажено.</translation>
+    </message>
+    <message>
+        <source>%1 (%2 more waiting)</source>
+        <translation>%1 (ще в черзі: %2)</translation>
+    </message>
+    <message>
+        <source>Matches: %1</source>
+        <translation>Збігів: %1</translation>
+    </message>
+    <message>
+        <source>The text changed while the list was open. Open Fillers again.</source>
+        <translation>Текст змінився, поки список був відкритий. Відкрийте «Паразити» ще раз.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::TranscriptView</name>
+    <message>
+        <source>[%1 s]</source>
+        <translation>[%1 с]</translation>
+    </message>
+    <message>
+        <source>%1: the file changed</source>
+        <translation>%1: файл змінився</translation>
+    </message>
+    <message>
+        <source>%1: no transcript</source>
+        <translation>%1: немає розшифровки</translation>
+    </message>
+    <message>
+        <source>Transcribe</source>
+        <translation>Розшифрувати</translation>
+    </message>
+    <message>
+        <source>No speech to show.</source>
+        <translation>Немає мовлення для показу.</translation>
+    </message>
+    <message>
+        <source>Correct Word…</source>
+        <translation>Виправити слово…</translation>
+    </message>
+    <message>
+        <source>Cut</source>
+        <translation>Вирізати</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Копіювати</translation>
+    </message>
+    <message>
+        <source>Paste</source>
+        <translation>Вставити</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Вилучити</translation>
+    </message>
+</context>
+<context>
+    <name>kk::TranscriptionQueue</name>
+    <message>
+        <source>Transcribe</source>
+        <translation>Розшифрування</translation>
     </message>
 </context>
 </TS>

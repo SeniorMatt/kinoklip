@@ -338,6 +338,7 @@ const ActionSpec kActions[] = {
     {"view.panels", "view.right_column_full_height", QT_TRANSLATE_NOOP("kk::StandardActions", "Full Height Right Column"), "right_column_full", true},
     {"view.panels", "view.toggle_effects",   QT_TRANSLATE_NOOP("kk::StandardActions", "Effects"), "panel_effects", true},
     {"view.panels", "view.toggle_edit_index", QT_TRANSLATE_NOOP("kk::StandardActions", "Edit Index"), "panel_edit_index", true},
+    {"view.panels", "view.toggle_transcript", QT_TRANSLATE_NOOP("kk::StandardActions", "Transcript"), "panel_transcript", true},
     {"view.panels", "view.toggle_keyframes", QT_TRANSLATE_NOOP("kk::StandardActions", "Keyframes"), "panel_keyframes", true},
     {"view.panels", "view.keyframes_panel_toggle_view", QT_TRANSLATE_NOOP("kk::StandardActions", "Keyframes Panel: Toggle Keyframe / Curve"), "curve_editor"},
     {"view.panels", "view.toggle_nodes",     QT_TRANSLATE_NOOP("kk::StandardActions", "Nodes"), "panel_nodes", true},
@@ -547,6 +548,7 @@ const ActionSpec kActions[] = {
     {"mediapool", "mediapool.delete_optimized",   QT_TRANSLATE_NOOP("kk::StandardActions", "Delete Optimized Media…")},
 
     // ---- Media pool organisation (File > Media Pool; MediaPoolPanel acts on its selection) ----
+    {"mediapool.organize", "mediapool.transcribe", QT_TRANSLATE_NOOP("kk::StandardActions", "Transcribe")},
     {"mediapool.organize", "mediapool.select_in_timeline", QT_TRANSLATE_NOOP("kk::StandardActions", "Select Clips in &Timeline")},
     {"mediapool.organize", "mediapool.save_copy", QT_TRANSLATE_NOOP("kk::StandardActions", "Save a &Copy to Computer…")},
     {"mediapool.organize", "mediapool.remove_unused", QT_TRANSLATE_NOOP("kk::StandardActions", "Remove &Unused Clips…")},
@@ -600,7 +602,7 @@ const ActionSpec kActions[] = {
     {"help", "help.community",        QT_TRANSLATE_NOOP("kk::StandardActions", "Join the &Community on Discord")},
     // Opens the project's Ko-fi page in the browser (support::kofiUrl).
     {"help", "help.support",          QT_TRANSLATE_NOOP("kk::StandardActions", "&Support Kinoklip on Ko-fi")},
-    // Every command by name (VimController::openPicker("palette"), spec 291).
+    // Every command by name (VimController::openPicker("palette"), spec 292).
     {"help", "help.command_palette",  QT_TRANSLATE_NOOP("kk::StandardActions", "Command &Palette…")},
     // Saves the session log as a text file for a bug report (src/app/LogExportDialog, spec 64).
     {"help", "help.export_log",       QT_TRANSLATE_NOOP("kk::StandardActions", "Export &Log File…")},

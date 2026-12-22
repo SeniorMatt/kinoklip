@@ -327,7 +327,8 @@ private slots:
             QStringLiteral("edit"), QStringLiteral("compositing"), QStringLiteral("color"),
             QStringLiteral("audio"), QStringLiteral("deliver")};
         const QStringList panels {QStringLiteral("media_pool"), QStringLiteral("effects"),
-            QStringLiteral("edit_index"), QStringLiteral("inspector"), QStringLiteral("keyframes"),
+            QStringLiteral("edit_index"), QStringLiteral("transcript"), QStringLiteral("inspector"),
+            QStringLiteral("keyframes"),
             QStringLiteral("spline"), QStringLiteral("mixer"), QStringLiteral("metadata"),
             QStringLiteral("timeline"), QStringLiteral("viewer"), QStringLiteral("render_settings"),
             QStringLiteral("render_queue"), QStringLiteral("color_gallery"),

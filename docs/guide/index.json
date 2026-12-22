@@ -1352,6 +1352,23 @@
       "contexts": []
     },
     {
+      "id": "edit-by-text",
+      "title": "Edit a video by its text",
+      "file": "edit-by-text.md",
+      "summary": "Write down the speech of your clips, then cut the video by deleting, moving and copying words; remove fillers and pauses; make subtitles from the text.",
+      "keywords": [
+        "transcript",
+        "transcribe",
+        "text based editing",
+        "speech",
+        "filler words",
+        "pauses"
+      ],
+      "contexts": [
+        "panel:transcript"
+      ]
+    },
+    {
       "id": "edit-with-vim-keys",
       "title": "Vim for Kinoklip",
       "file": "edit-with-vim-keys.md",

@@ -392,8 +392,11 @@ void MediaPoolPanel::fillStreamlinedItemMenu(QMenu& menu)
     tools->setObjectName(QStringLiteral("MediaToolsMenu"));
     if (onItem && currentItem && !currentItem->isTimeline())
         addFileRepairCommands(*tools, ids, current, power);
-    if (onItem && !power && reg)
+    if (onItem && !power && reg) {
         addRegistered(*tools, reg, "mediapool.select_in_timeline");
+        publishSelection();
+        addRegistered(*tools, reg, "mediapool.transcribe");
+    }
     if (onItem && currentItem && currentItem->kind == MediaItemKind::File)
         addInputLutMenu(*tools, ids, current);
     if (!tools->actions().isEmpty())
@@ -482,6 +485,8 @@ void MediaPoolPanel::showItemMenu(const QPoint& globalPos)
         if (!power) {
             menu.addSeparator();
             addRegistered(menu, reg, "mediapool.select_in_timeline");
+            publishSelection();
+            addRegistered(menu, reg, "mediapool.transcribe");
             if (!reg)
                 menu.addAction(tr("Select Clips in Timeline"), this,
                     [this, ids] { selectClipsInTimeline(ids); });

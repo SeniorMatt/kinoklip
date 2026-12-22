@@ -136,7 +136,7 @@ const QVector<Rule>& rules()
         for (const char* g : {"mainWindow/", "pages/", "projectManager/", "mediaPool/", "timeline/",
                  "editIndex/", "effects/", "deliver/", "import/", "viewer/", "colorPage/",
                  "dialogs/", "keyframes/", "scopesWindow/", "keymap/", "shortcuts/", "edit/", "ui/",
-                 "playback/", "project/", "system/", "multicam/", "scopes/"})
+                 "playback/", "project/", "system/", "multicam/", "scopes/", "transcript/"})
             add(g, Kind::Auto);
         return r;
     }();

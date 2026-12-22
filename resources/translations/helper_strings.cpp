@@ -1971,6 +1971,7 @@ QCoreApplication::translate("kk::MenuLayouts", "Icons and Labels");
 QCoreApplication::translate("kk::MenuLayouts", "Import");
 QCoreApplication::translate("kk::MenuLayouts", "Import Layout Preset…");
 QCoreApplication::translate("kk::MenuLayouts", "In");
+QCoreApplication::translate("kk::MenuLayouts", "Index and Transcript");
 QCoreApplication::translate("kk::MenuLayouts", "Insert");
 QCoreApplication::translate("kk::MenuLayouts", "Interpolation");
 QCoreApplication::translate("kk::MenuLayouts", "Join Clips");
