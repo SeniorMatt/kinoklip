@@ -46,6 +46,24 @@ anyway.
 
 One Undo (**Ctrl+Z**) takes the whole import away, the new timeline and the media it added.
 
+## FCPXML and EDL
+
+**File > Import > Timeline...** also reads **FCPXML** (1.9 to 1.14, `.fcpxml` or a `.fcpxmld`
+bundle) from Final Cut Pro or Resolve, and **CMX3600 EDL** (`.edl`). You can also drop these files
+on the window. For a `.fcpxmld` bundle, pick the `Info.fcpxml` inside it, or drop the whole folder.
+
+FCPXML brings tracks, gaps, transitions, speed changes, markers, titles as plain text, position,
+zoom, rotation, crop, opacity and volume with their keyframes. An EDL brings cuts, dissolves,
+wipes, speed and freeze frames, clip names and markers. An EDL stores no frame rate: the
+project's rate is used, so set it before you import. The message after the import lists
+everything that did not come over.
+
+Resolve project files (`.drp`) cannot be read. In Resolve, open the timeline, choose
+**File > Export > Timeline**, save it as FCPXML or OpenTimelineIO, and import that file.
+
+Very large `.otio` files are read piece by piece; the extra information other programs store in
+them is not loaded.
+
 ## Frame rate
 
 The new timeline runs at the frame rate stored in the file. If that differs from the project's

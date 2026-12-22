@@ -73,7 +73,7 @@ private slots:
         Project p;
         const int timelines = int(p.timelineUids().size());
         const int items = p.mediaPool()->items().size();
-        const TimelineImportReport r = importOtioFile(p, file);
+        const TimelineImportReport r = importTimelineFile(p, file);
         QVERIFY2(r.uid != 0, qPrintable(r.error));
         QCOMPARE(r.clipCount, 2);
         QCOMPARE(r.mediaAdded, 1);
@@ -147,7 +147,7 @@ private slots:
         QVERIFY(f.open(QIODevice::WriteOnly));
         f.write(text);
         f.close();
-        const TimelineImportReport r = importOtioFile(p, file);
+        const TimelineImportReport r = importTimelineFile(p, file);
         QVERIFY2(r.uid != 0, qPrintable(r.error));
         QVERIFY(r.offline.isEmpty());
         QCOMPARE(r.mediaAdded, 0); // the file is already in the pool: reused
@@ -171,12 +171,12 @@ private slots:
         f.close();
         const int items = p.mediaPool()->items().size();
         const int undo = p.undoStack()->count();
-        const TimelineImportReport r = importOtioFile(p, file);
+        const TimelineImportReport r = importTimelineFile(p, file);
         QCOMPARE(r.uid, quint64(0));
         QVERIFY(!r.error.isEmpty());
         QCOMPARE(p.mediaPool()->items().size(), items);
         QCOMPARE(p.undoStack()->count(), undo);
-        QVERIFY(!importOtioFile(p, dir.filePath(QStringLiteral("missing.otio"))).error.isEmpty());
+        QVERIFY(!importTimelineFile(p, dir.filePath(QStringLiteral("missing.otio"))).error.isEmpty());
     }
 
     void theActionsExist()

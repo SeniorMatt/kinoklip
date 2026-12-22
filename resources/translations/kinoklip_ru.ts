@@ -21655,6 +21655,10 @@ Standard transition of this project</source>
         <source>Apple VideoToolbox</source>
         <translation>Apple VideoToolbox</translation>
     </message>
+    <message>
+        <source>Extra parameters are written as key=value, separated by colons; &quot;%1&quot; is not.</source>
+        <translation>Дополнительные параметры пишутся как ключ=значение через двоеточие; «%1» — не так.</translation>
+    </message>
 </context>
 <context>
     <name>kk::FaderWidget</name>
@@ -24690,6 +24694,10 @@ You can also double-click the header, or drag the header out of the panel.</sour
     <message>
         <source>Change the project resolution to %1 to match them?</source>
         <translation>Изменить разрешение проекта на %1, чтобы оно совпадало?</translation>
+    </message>
+    <message>
+        <source>Timelines (*.otio *.fcpxml *.edl *.drp *.drt *.OTIO *.FCPXML *.EDL *.DRP *.DRT);;OpenTimelineIO (*.otio *.OTIO);;FCPXML (*.fcpxml *.FCPXML);;CMX3600 EDL (*.edl *.EDL);;All files (*)</source>
+        <translation>Таймлайны (*.otio *.fcpxml *.edl *.drp *.drt *.OTIO *.FCPXML *.EDL *.DRP *.DRT);;OpenTimelineIO (*.otio *.OTIO);;FCPXML (*.fcpxml *.FCPXML);;CMX3600 EDL (*.edl *.EDL);;Все файлы (*)</translation>
     </message>
 </context>
 <context>
@@ -36203,6 +36211,10 @@ The timelines that use the project settings are converted: clips, markers and ef
         <source>This format cannot carry 7.1: the file is the stereo downmix</source>
         <translation>Этот формат не поддерживает 7.1: в файле будет стереосведение</translation>
     </message>
+    <message>
+        <source>Advanced encoder settings</source>
+        <translation>Расширенные настройки кодировщика</translation>
+    </message>
 </context>
 <context>
     <name>kk::RgbMixerPanel</name>
@@ -45933,6 +45945,263 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>Scale %1</source>
         <translation>Масштабировать %1</translation>
+    </message>
+</context>
+<context>
+    <name>kk::TimelineFile</name>
+    <message>
+        <source>%1 (%2 times)</source>
+        <translation>%1 (раз: %2)</translation>
+    </message>
+    <message>
+        <source>%1 is too large to be a timeline.</source>
+        <translation>%1 слишком велик для таймлайна.</translation>
+    </message>
+    <message>
+        <source>%1 more timelines</source>
+        <translation>ещё таймлайнов: %1</translation>
+    </message>
+    <message>
+        <source>Cannot read %1: %2</source>
+        <translation>Не удаётся прочитать %1: %2</translation>
+    </message>
+    <message>
+        <source>Kinoklip cannot read DaVinci Resolve project files (.drp, .drt). In Resolve, open the timeline and choose File &gt; Export &gt; Timeline, save it as FCPXML or OpenTimelineIO (.otio), and import that file here.</source>
+        <translation>Kinoklip не читает файлы проектов DaVinci Resolve (.drp, .drt). Откройте таймлайн в Resolve, выберите File &gt; Export &gt; Timeline, сохраните его как FCPXML или OpenTimelineIO (.otio) и импортируйте этот файл сюда.</translation>
+    </message>
+    <message>
+        <source>Not an XML file: %1</source>
+        <translation>Это не файл XML: %1</translation>
+    </message>
+    <message>
+        <source>The file holds no clips that Kinoklip can read.</source>
+        <translation>В файле нет клипов, которые Kinoklip может прочитать.</translation>
+    </message>
+    <message>
+        <source>The file holds no timeline (no FCPXML sequence).</source>
+        <translation>В файле нет таймлайна (нет последовательности FCPXML).</translation>
+    </message>
+    <message>
+        <source>This is not an EDL: no events were found.</source>
+        <translation>Это не EDL: событий не найдено.</translation>
+    </message>
+    <message>
+        <source>This is not an FCPXML file. Export FCPXML (1.9 or newer) or OpenTimelineIO from the other editor.</source>
+        <translation>Это не файл FCPXML. Экспортируйте из другого редактора FCPXML (1.9 или новее) или OpenTimelineIO.</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; information</source>
+        <translation>сведения «%1»</translation>
+    </message>
+    <message>
+        <source>alternative takes of an audition</source>
+        <translation>запасные дубли прослушивания</translation>
+    </message>
+    <message>
+        <source>blend modes</source>
+        <translation>режимы наложения</translation>
+    </message>
+    <message>
+        <source>clip shorter than one frame</source>
+        <translation>клип короче одного кадра</translation>
+    </message>
+    <message>
+        <source>clip shorter than one frame or before the start</source>
+        <translation>клип короче одного кадра или до начала</translation>
+    </message>
+    <message>
+        <source>clip that starts before its media</source>
+        <translation>клип начинается раньше своего файла</translation>
+    </message>
+    <message>
+        <source>clip whose media could not be created</source>
+        <translation>клип, для которого не удалось создать медиафайл</translation>
+    </message>
+    <message>
+        <source>color correction (ASC CDL)</source>
+        <translation>цветокоррекция (ASC CDL)</translation>
+    </message>
+    <message>
+        <source>comment line</source>
+        <translation>строка комментария</translation>
+    </message>
+    <message>
+        <source>compound clip without its content</source>
+        <translation>составной клип без содержимого</translation>
+    </message>
+    <message>
+        <source>compound clips (their clips were put into the timeline)</source>
+        <translation>составные клипы (их клипы вставлены в таймлайн)</translation>
+    </message>
+    <message>
+        <source>effect &quot;%1&quot;</source>
+        <translation>эффект «%1»</translation>
+    </message>
+    <message>
+        <source>event line that could not be read</source>
+        <translation>нечитаемая строка события</translation>
+    </message>
+    <message>
+        <source>event on channel &quot;%1&quot;</source>
+        <translation>событие на канале «%1»</translation>
+    </message>
+    <message>
+        <source>frame rate not stored in an EDL (%1 fps assumed)</source>
+        <translation>в EDL нет частоты кадров (принято %1 кадр/с)</translation>
+    </message>
+    <message>
+        <source>generator &quot;%1&quot;</source>
+        <translation>генератор «%1»</translation>
+    </message>
+    <message>
+        <source>key edit %1 (imported as a cut)</source>
+        <translation>переход с ключом %1 (импортирован как склейка)</translation>
+    </message>
+    <message>
+        <source>marker outside the used part of its clip</source>
+        <translation>маркер вне используемой части клипа</translation>
+    </message>
+    <message>
+        <source>mixed text styles in a title (the first one is used)</source>
+        <translation>разные стили текста в титре (взят первый)</translation>
+    </message>
+    <message>
+        <source>multicam clip without its angles</source>
+        <translation>мультикамерный клип без ракурсов</translation>
+    </message>
+    <message>
+        <source>multicam clips (the chosen angles were put into the timeline)</source>
+        <translation>мультикамерные клипы (выбранные ракурсы вставлены в таймлайн)</translation>
+    </message>
+    <message>
+        <source>pan crop (Ken Burns)</source>
+        <translation>панорамирующее кадрирование (Ken Burns)</translation>
+    </message>
+    <message>
+        <source>per-channel audio settings</source>
+        <translation>настройки звука по каналам</translation>
+    </message>
+    <message>
+        <source>settings of a compound clip as a whole</source>
+        <translation>настройки составного клипа целиком</translation>
+    </message>
+    <message>
+        <source>smooth speed ramps (imported with straight segments)</source>
+        <translation>плавные изменения скорости (импортированы прямыми отрезками)</translation>
+    </message>
+    <message>
+        <source>source timecodes of missing files (counted from the full hour)</source>
+        <translation>тайм-коды отсутствующих файлов (отсчитаны от целого часа)</translation>
+    </message>
+    <message>
+        <source>spatial conform &quot;%1&quot; (imported as fit)</source>
+        <translation>вписывание «%1» (импортировано как «вписать»)</translation>
+    </message>
+    <message>
+        <source>speed change without an M2 line (imported at 100 %)</source>
+        <translation>изменение скорости без строки M2 (импортировано на 100 %)</translation>
+    </message>
+    <message>
+        <source>speed ramp (written in the file as its average speed)</source>
+        <translation>плавная смена скорости (в файле записана средней скоростью)</translation>
+    </message>
+    <message>
+        <source>split audio / video delay</source>
+        <translation>раздельная задержка звука / видео</translation>
+    </message>
+    <message>
+        <source>timeline marker before the start</source>
+        <translation>маркер таймлайна до начала</translation>
+    </message>
+    <message>
+        <source>title templates (imported as plain text titles)</source>
+        <translation>шаблоны титров (импортированы как простые текстовые титры)</translation>
+    </message>
+    <message>
+        <source>transition &quot;%1&quot; (imported as a cross dissolve)</source>
+        <translation>переход «%1» (импортирован как наплыв)</translation>
+    </message>
+    <message>
+        <source>transition that does not fit between its clips</source>
+        <translation>переход, не помещающийся между клипами</translation>
+    </message>
+    <message>
+        <source>wipe pattern %1 (imported as a plain wipe)</source>
+        <translation>шторка %1 (импортирована как простая шторка)</translation>
+    </message>
+</context>
+<context>
+    <name>kk::deliver::EncoderTuningBox</name>
+    <message>
+        <source>Automatic</source>
+        <translation>Авто</translation>
+    </message>
+    <message>
+        <source> kb/s</source>
+        <translation> кбит/с</translation>
+    </message>
+    <message>
+        <source> kbit</source>
+        <translation> кбит</translation>
+    </message>
+    <message>
+        <source>Two passes</source>
+        <translation>Два прохода</translation>
+    </message>
+    <message>
+        <source>The picture is rendered twice; the second pass spreads the average bit rate better. Needs &quot;Restrict to&quot; a bit rate.</source>
+        <translation>Картинка рендерится дважды; второй проход лучше распределяет средний битрейт. Нужно ограничение по битрейту.</translation>
+    </message>
+    <message>
+        <source>Passed to x264 or x265 as written. The encoder checks them before the render starts.</source>
+        <translation>Передаются в x264 или x265 как есть. Кодировщик проверяет их до начала рендера.</translation>
+    </message>
+    <message>
+        <source>Preset</source>
+        <translation>Пресет</translation>
+    </message>
+    <message>
+        <source>Tune</source>
+        <translation>Настройка</translation>
+    </message>
+    <message>
+        <source>Profile</source>
+        <translation>Профиль</translation>
+    </message>
+    <message>
+        <source>Level</source>
+        <translation>Уровень</translation>
+    </message>
+    <message>
+        <source>Maximum bit rate</source>
+        <translation>Максимальный битрейт</translation>
+    </message>
+    <message>
+        <source>Buffer size</source>
+        <translation>Размер буфера</translation>
+    </message>
+    <message>
+        <source>B-frames</source>
+        <translation>B-кадры</translation>
+    </message>
+    <message>
+        <source>Reference frames</source>
+        <translation>Опорные кадры</translation>
+    </message>
+    <message>
+        <source>Extra parameters</source>
+        <translation>Дополнительные параметры</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Нет</translation>
+    </message>
+</context>
+<context>
+    <name>kk::exporter::VideoEncoder</name>
+    <message>
+        <source>The encoder does not accept the advanced settings: %1</source>
+        <translation>Кодировщик не принимает расширенные настройки: %1</translation>
     </message>
 </context>
 </TS>

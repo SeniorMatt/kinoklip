@@ -33,7 +33,7 @@ end, and a command never edits a timeline in a way the UI cannot: they call `edi
 | `SessionCommands.cpp` | `batch.run` (steps run through `CommandRegistry::runStep()` inside the one call: one undo step in the window, all or nothing), `undo.info`, `undo.undo`, `undo.redo` (live mode; `expect` guards the step's name); `session.info` (in `ProjectCommands.cpp`) also reports the playhead, selection and undo position of the window (spec 235) |
 | `TrackCommands.cpp` | `track.list`, `track.add`, `track.set`, `track.bounce` (spec 176) |
 | `ParamSupport.h/.cpp` | `key=value` settings checked against a `ParamDescriptor` (range, choices, colour, file) and written through `paramaccess`; finding a clip parameter by key |
-| `ExportCommands.cpp` | `export.otio`, `export.edl`, `import.otio`, `render` (uses `export/RenderCommand.h` `renderProject()`) |
+| `ExportCommands.cpp` | `export.otio`, `export.edl`, `import.otio`, `import.timeline`, `render` (uses `export/RenderCommand.h` `renderProject()`) |
 | `PluginCommands.cpp` | `plugin.list`, `plugin.info`, `plugin.create`, `plugin.copy_builtin`, `plugin.validate`, `plugin.install`, `plugin.uninstall`, `plugin.enable`, `plugin.disable`, `plugin.reload`, `plugin.pack`, `plugin.render_preview` (docs/plugins): they need no project and work on `plugins::PluginRegistry`; `executeLiveBatch()` runs a preset recipe as one undo step |
 | `LogCommands.cpp` | `log.export` (spec 64): the session log as a text file (`app/LogExport.h`); not remote-allowed, like `settings.import` |
 | `SettingsCommands.cpp` | `settings.export`, `settings.import` (spec 61): the application's own settings, no project (`ProjectUse::None`); `app/SettingsTransfer.h` does the work |

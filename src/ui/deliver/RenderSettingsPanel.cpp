@@ -2,6 +2,9 @@
 // RenderSettingsPanel — widgets <-> ExportSettings, laid out like Resolve's Render Settings.
 #include "ui/deliver/RenderSettingsPanel.h"
 
+#include "export/VideoEncoder.h"
+#include "ui/deliver/EncoderTuningBox.h"
+
 #include "core/Project.h"
 #include "core/Timeline.h"
 #include "export/ExportPresets.h"
@@ -921,6 +924,14 @@ QWidget* RenderSettingsPanel::buildVideoTab()
     m_maxFall->setToolTip(
         tr("MaxFALL: the highest frame-average light level of the programme (HDR10 metadata)"));
     addField(m_videoForm, tr("MaxFALL"), m_maxFall);
+    m_showTuning = new QCheckBox(tr("Advanced encoder settings"));
+    m_showTuning->setObjectName(QStringLiteral("RenderShowTuning"));
+    addField(m_videoForm, QString(), m_showTuning);
+    m_tuning = new deliver::EncoderTuningBox;
+    m_tuning->setObjectName(QStringLiteral("RenderTuning"));
+    m_videoForm->addRow(m_tuning);
+    connect(m_showTuning, &QCheckBox::toggled, this, [this] { updateVisibility(); });
+    connect(m_tuning, &deliver::EncoderTuningBox::changed, this, [this] { refresh(); });
     m_alpha = new QCheckBox(tr("Export alpha"));
     m_alpha->setToolTip(tr("Keep transparency (ProRes 4444, PNG, TIFF, OpenEXR)"));
     addField(m_videoForm, QString(), m_alpha);
@@ -1383,6 +1394,7 @@ ExportSettings RenderSettingsPanel::settings() const
         = masterPrimariesFromId(m_masterPrimaries->currentData().toString(), s.video.hdr.primaries);
     s.video.hdr.maxCll = m_maxCll->value(); // the mastering display values stay as loaded
     s.video.hdr.maxFall = m_maxFall->value();
+    s.video.tuning = m_tuning->tuning();
     s.audio.enabled = m_audioEnabled->isChecked();
     s.audio.codec = m_audioCodec->currentData().toString();
     s.audio.bitrateKbps = m_audioBitrate->currentData().toInt();
@@ -1496,6 +1508,11 @@ void RenderSettingsPanel::setSettings(const ExportSettings& input)
         m_masterPrimaries->setCurrentIndex(i);
     m_maxCll->setValue(s.video.hdr.maxCll);
     m_maxFall->setValue(s.video.hdr.maxFall);
+    m_tuning->setTuning(s.video);
+    m_tuning->setMessage(exporter::checkEncoderTuning(s.video, size, tl.fps));
+    // A preset or job with advanced settings shows them.
+    if (s.video.usesTuning())
+        m_showTuning->setChecked(true);
 
     // Output channels: a 5.1 / 7.1 timeline offers its own format (only with codecs that carry
     // that many channels) or the stereo downmix; a mono timeline mono or the same on two
@@ -1726,6 +1743,10 @@ void RenderSettingsPanel::updateVisibility()
         m_masterPrimaries, videoOn && hdrCodec && s.video.gamma == GammaTag::Pq);
     m_videoForm->setRowVisible(m_maxCll, videoOn && hdrCodec && s.video.gamma == GammaTag::Pq);
     m_videoForm->setRowVisible(m_maxFall, videoOn && hdrCodec && s.video.gamma == GammaTag::Pq);
+    const bool x26x = videoOn && codec
+        && (codec->id == QLatin1String("h264") || codec->id == QLatin1String("hevc"));
+    m_videoForm->setRowVisible(m_showTuning, x26x);
+    m_videoForm->setRowVisible(m_tuning, x26x && m_showTuning->isChecked());
     bool alphaPossible = codec && codec->alphaCapable;
     if (codec && codec->id == QLatin1String("prores"))
         alphaPossible = s.video.profile.startsWith(QLatin1String("4444"));

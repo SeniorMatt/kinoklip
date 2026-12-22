@@ -128,7 +128,7 @@ private slots:
                  "media.list", "media.relink", "timeline.list", "timeline.new", "timeline.select",
                  "clip.list", "clip.add", "clip.move", "clip.trim", "clip.split", "clip.delete",
                  "clip.set", "marker.add", "marker.list", "marker.delete", "transition.add",
-                 "export.otio", "export.edl", "import.otio", "render", "frame.export", "frame.view",
+                 "export.otio", "export.edl", "import.otio", "import.timeline", "render", "frame.export", "frame.view",
                  "effect.list", "transition.list"})
             QVERIFY2(names.contains(QLatin1String(expected)), expected);
         // Every listed command has usage text.

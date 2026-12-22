@@ -40,6 +40,15 @@ afterwards.
   **File > Project Settings** (**Shift+9**) before you start editing.
 - **Only the sound:** the **Audio MP3** or **Audio WAV** presets export just the audio.
 
+## Advanced encoder settings
+
+With **H.264** or **H.265** chosen, tick **Advanced encoder settings** on the Video tab. There you
+pick the x264 / x265 preset (ultrafast to placebo), tune, profile and level, a maximum bit rate
+and buffer, two passes, and **Extra parameters** written as `key=value:key=value`. The **Quality**
+number of the simple settings is the CRF. A profile with 10 in its name writes 10-bit pictures. If
+the encoder refuses a value, a message under the fields says why, and the render does not start.
+These settings are saved in render presets and always use the software encoder.
+
 ## One file for every clip
 
 To get each clip of the timeline as its own video file (for a client, or to import them in

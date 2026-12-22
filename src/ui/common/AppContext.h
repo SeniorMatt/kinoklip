@@ -39,6 +39,9 @@ struct AppContext
     /// imports without a bin of their own go there (importTargetBin(), ui/common/MediaImport.h).
     /// Null = Master.
     std::function<QString()> currentMediaPoolBin;
+    /// Imports a timeline file (OTIO, FCPXML, EDL) as a new timeline and reports to the user;
+    /// set by the application (app/TimelineImport.h), used for files dropped on a panel.
+    std::function<void(const QString& path, const QString& binId)> importTimelineFile;
 };
 
 } // namespace kk

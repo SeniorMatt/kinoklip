@@ -2,6 +2,8 @@
 // Media import helper with user feedback.
 #include "ui/common/MediaImport.h"
 
+#include "export/TimelineFile.h"
+
 #include "core/MediaPool.h"
 #include "core/Plural.h"
 #include "core/Preferences.h"
@@ -81,9 +83,13 @@ QString mediaFileDialogFilter()
     return tr("Media files (%1);;All files (*)").arg(lower.join(QLatin1Char(' ')));
 }
 
-QString otioFileDialogFilter()
+QString timelineFileDialogFilter()
 {
-    return tr("OpenTimelineIO files (*.otio);;All files (*)");
+    // A .fcpxmld bundle is a folder: its Info.fcpxml is picked inside it. .drp is listed so
+    // that choosing one explains how to export the timeline from Resolve.
+    return tr("Timelines (*.otio *.fcpxml *.edl *.drp *.drt *.OTIO *.FCPXML *.EDL *.DRP "
+              "*.DRT);;OpenTimelineIO (*.otio *.OTIO);;FCPXML (*.fcpxml *.FCPXML);;"
+              "CMX3600 EDL (*.edl *.EDL);;All files (*)");
 }
 
 QString subtitleFileDialogFilter()
@@ -104,8 +110,18 @@ QStringList importMediaWithFeedback(
 {
     if (paths.isEmpty() || !ctx.project)
         return {};
+    // Timeline files dropped or picked with the media become timelines.
+    QStringList media;
+    for (const QString& path : paths) {
+        if (ctx.importTimelineFile && timelinefile::isTimelineFile(path))
+            ctx.importTimelineFile(path, binId ? *binId : importTargetBin(ctx));
+        else
+            media << path;
+    }
+    if (media.isEmpty())
+        return {};
     // A single-file project copies the files in first and imports the stored copies.
-    QStringList toImport = paths;
+    QStringList toImport = media;
     if (ctx.mediaStore && ctx.mediaStore->storesMedia()
         && !ctx.mediaStore->storeMedia(toImport, parent))
         return {};
@@ -120,10 +136,10 @@ QStringList importMediaWithFeedback(
         if (result.warnings.size() > kMaxListedWarnings)
             shown.append(tr("… and %1 more").arg(result.warnings.size() - kMaxListedWarnings));
         QMessageBox box(QMessageBox::Warning, tr("Import Media"),
-            plural(paths.size(), tr("%1 of %2 file could not be imported."),
+            plural(media.size(), tr("%1 of %2 file could not be imported."),
                 tr("%1 of %2 files could not be imported."))
                 .arg(result.warnings.size())
-                .arg(paths.size()),
+                .arg(media.size()),
             QMessageBox::Ok, parent);
         box.setDetailedText((result.warnings + result.notes).join(QLatin1Char('\n')));
         box.setInformativeText((shown + result.notes).join(QLatin1Char('\n')));

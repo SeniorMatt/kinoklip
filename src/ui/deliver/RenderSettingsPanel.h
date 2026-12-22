@@ -33,6 +33,7 @@ class RenderPresetRow;
 
 namespace deliver {
 class PresetButton;
+class EncoderTuningBox;
 class SectionHeading;
 class SegmentedTabs;
 } // namespace deliver
@@ -194,6 +195,8 @@ private:
     QComboBox* m_masterPrimaries = nullptr; ///< HDR10 mastering display primaries (PQ only)
     QSpinBox* m_maxCll = nullptr; ///< HDR10 MaxCLL (PQ only)
     QSpinBox* m_maxFall = nullptr; ///< HDR10 MaxFALL (PQ only)
+    QCheckBox* m_showTuning = nullptr; ///< H.264 / H.265: "Advanced encoder settings"
+    deliver::EncoderTuningBox* m_tuning = nullptr;
     QCheckBox* m_alpha = nullptr;
     // Audio
     QFormLayout* m_audioForm = nullptr;

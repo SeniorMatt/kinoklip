@@ -5,6 +5,8 @@
 #include "ui/common/VimInput.h"
 #include "ui/common/VimOptions.h"
 #include "ui/timeline/TimelineController.h"
+#include "export/TimelineFile.h"
+#include "ui/common/MediaImport.h"
 #include "ui/common/Icons.h"
 #include "app/LayoutPresetFile.h"
 #include "platform/FileDialogs.h"
@@ -1439,7 +1441,8 @@ void MainWindow::dragEnterEvent(QDragEnterEvent* event)
     QStringList paths;
     for (const QUrl& url : event->mimeData()->urls())
         paths << url.toLocalFile();
-    if (m_pluginHost && PluginHost::hasPluginFile(paths))
+    if ((m_pluginHost && PluginHost::hasPluginFile(paths))
+        || std::any_of(paths.cbegin(), paths.cend(), &timelinefile::isTimelineFile))
         event->acceptProposedAction();
     else
         QMainWindow::dragEnterEvent(event);
@@ -1450,10 +1453,25 @@ void MainWindow::dropEvent(QDropEvent* event)
     QStringList paths;
     for (const QUrl& url : event->mimeData()->urls())
         paths << url.toLocalFile();
-    if (m_pluginHost && m_pluginHost->installDropped(paths))
+    if (m_pluginHost && m_pluginHost->installDropped(paths)) {
         event->acceptProposedAction();
-    else
+        return;
+    }
+    QStringList timelines;
+    for (const QString& path : std::as_const(paths)) {
+        if (timelinefile::isTimelineFile(path))
+            timelines << path;
+    }
+    if (timelines.isEmpty() || !m_ctx.importTimelineFile) {
         QMainWindow::dropEvent(event);
+        return;
+    }
+    event->acceptProposedAction();
+    // From the event loop: the drag's source is still waiting, and the import shows messages.
+    QTimer::singleShot(0, this, [this, timelines] {
+        for (const QString& path : timelines)
+            m_ctx.importTimelineFile(path, importTargetBin(m_ctx));
+    });
 }
 
 void MainWindow::closeEvent(QCloseEvent* event)

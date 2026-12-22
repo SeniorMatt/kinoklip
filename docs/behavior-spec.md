@@ -4690,6 +4690,29 @@ Fusion's Camera Tracker, from its public documentation; the solver is our own (d
 | 344.5 | The Transition tab's "Video Transitions" and "Audio Transitions" headings, also on a single clip, have a category preset button that saves In and Out together. | Done (test_inspectorpresets transitionSectionSavesInAndOut) |
 | 344.6 | Links are saved in the project (`presetLinks`, fingerprints of the values); clips from earlier versions count as linked until a preset is applied to them again. | Done |
 
+## 345. Deliver: advanced x264 / x265 settings (#86)
+
+| # | Behaviour | Status |
+| --- | --- | --- |
+| 345.1 | H.264 and H.265 have "Advanced encoder settings": preset ultrafast to placebo, tune, profile, level, maximum bit rate, buffer, two passes, B-frames, reference frames and extra `key=value:key=value` parameters. Quality stays the CRF number. Untouched, the file is encoded as before. | Done (test_encodertuning defaultsAndRoundTrip, everyChoiceOpens) |
+| 345.2 | A key or value the encoder does not take is named under the fields, and a render with it stops with that message before anything is written; nothing is ignored silently. | Done (test_encodertuning encoderJudges, badOptionWritesNothing) |
+| 345.3 | The profiles high10 / main10 write 10-bit 4:2:0, high422 / main422-10 4:2:2 and high444 / main444 4:4:4. | Done (test_encodertuning profileDecidesBitDepth) |
+| 345.4 | Two passes render the range twice; progress counts both. | Done (test_encodertuning twoPassRender) |
+| 345.5 | The settings are kept in render presets and queued jobs, and use the software encoder. | Done (test_encodertuning defaultsAndRoundTrip) |
+| 345.6 | Extra parameters that make x264 or x265 read or write files are refused with their name, so a project or preset from somebody else cannot touch files. | Done (test_encodertuning fileOptionsAreRefused) |
+| 345.7 | A render with two passes or with extra parameters is not kept in pieces (spec 338): it has no Pause and no continuing. | Done |
+
+## 346. Timelines from other editors: FCPXML, EDL, large OTIO (#88)
+
+| # | Behaviour | Status |
+| --- | --- | --- |
+| 346.1 | File > Import > Timeline, drag and drop and `kinoklip cli import timeline` take .otio, .fcpxml, .fcpxmld bundles (1.9 to 1.14) and CMX3600 .edl files. | Done (test_timelineformats fcpxmlBundle, edl) |
+| 346.2 | FCPXML: lanes become tracks, with gaps, connected clips, transitions, speed and speed ramps, markers, titles as text, transform, crop, opacity and volume with keyframes. Compound, multicam and audition clips are unpacked. | Done (test_timelineformats fcpxml) |
+| 346.3 | EDL: cuts, dissolves, wipes, M2 speed, freeze frames, clip names, locators and marker lists. | Done (test_timelineformats edl, edlMarkerList) |
+| 346.4 | Missing media are offline clips that can be relinked; everything left out is listed once with a count. | Done (test_timelineformats fcpxml, edl) |
+| 346.5 | .otio files of any size open: large ones are read in pieces and other programs' extra information is dropped on the way. | Done (test_timelineformats largeOtio, prunedJson) |
+| 346.6 | A Resolve project or timeline file (.drp, .drt) is not read; a message says how to export FCPXML or OTIO from Resolve. | Done (test_timelineformats resolveProject) |
+
 ## 347. Puppet (#83)
 
 | # | Behaviour | Status |

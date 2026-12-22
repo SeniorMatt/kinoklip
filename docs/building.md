@@ -109,7 +109,7 @@ command (a project file, an option, nothing). Guide: [Control Kinoklip from the 
 Commands: version; project new / info; media import / list / relink; timeline list / new /
 select; clip list / add / move / trim / split / delete / set; marker add / list / delete;
 transition add / set / remove; effect add / stack / set / remove / enable / list; title add / set;
-generator add; keyframe set / list / delete; track list / add / set; export otio / edl; import otio;
+generator add; keyframe set / list / delete; track list / add / set; export otio / edl; import otio / timeline;
 frame export / view; transition list; session info; project save; render. `--live` after a command runs it in the
 open window (Preferences > Local Control). `kinoklip mcp` serves the same commands to an AI
 assistant (MCP) on stdin / stdout, see [Control Kinoklip from an AI assistant (MCP)](guide/control-kinoklip-from-an-ai-assistant.md). The older options above

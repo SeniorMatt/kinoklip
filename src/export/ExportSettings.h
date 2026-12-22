@@ -95,6 +95,31 @@ struct HdrMetadata
     friend bool operator==(const HdrMetadata&, const HdrMetadata&) = default;
 };
 
+/// The first option in an "a=b:c=d" string for x264 / x265 that makes the encoder read or write a
+/// file or start a program ("dump-yuv", "stats", "csv", ...), or empty. A project or a preset can
+/// come from somebody else, so such options never reach the encoder.
+[[nodiscard]] QString encoderFileOption(const QString& extra);
+/// What the user is told about such an @p option.
+[[nodiscard]] QString encoderFileOptionText(const QString& option);
+
+/// Deliver > Advanced Settings: the x264 / x265 encoder controls (spec 345). The defaults
+/// leave the encoder exactly as the simple settings configure it.
+struct EncoderTuning
+{
+    QString preset; ///< "ultrafast" .. "placebo"; empty = from VideoExportSettings::speed
+    QString tune; ///< empty = none
+    QString profile; ///< empty = chosen by the encoder
+    QString level; ///< "4.1", "5.1", ...; empty = automatic
+    int maxRateKbps = 0; ///< peak rate (constrained quality / bitrate); 0 = automatic
+    int bufferKbits = 0; ///< VBV buffer; 0 = automatic
+    bool twoPass = false; ///< average bitrate only
+    int bFrames = -1; ///< consecutive B-frames; -1 = the preset's choice
+    int refFrames = 0; ///< reference frames; 0 = the preset's choice
+    QString extra; ///< "key=value:key=value", handed to the encoder
+
+    friend bool operator==(const EncoderTuning&, const EncoderTuning&) = default;
+};
+
 /// Video stream settings.
 struct VideoExportSettings
 {
@@ -122,6 +147,19 @@ struct VideoExportSettings
     ColorSpaceTag colorSpace = ColorSpaceTag::Rec709;
     GammaTag gamma = GammaTag::Rec709;
     HdrMetadata hdr; ///< written when gamma is PQ
+    EncoderTuning tuning; ///< H.264 / H.265 software encoders only
+
+    /// True when the advanced encoder settings change anything (they need x264 / x265).
+    [[nodiscard]] bool usesTuning() const
+    {
+        return (codec == QLatin1String("h264") || codec == QLatin1String("hevc"))
+            && tuning != EncoderTuning {};
+    }
+    /// True when the render makes an analysis pass before the final one.
+    [[nodiscard]] bool usesTwoPasses() const
+    {
+        return usesTuning() && tuning.twoPass && rateControl == RateControl::Bitrate;
+    }
 
     /// True if the file is Rec.2020 and/or PQ / HLG, which the encoder writes as 10-bit.
     [[nodiscard]] bool wideGamut() const

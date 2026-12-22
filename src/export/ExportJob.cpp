@@ -26,6 +26,7 @@
 #include <QDebug>
 #include <QDir>
 #include <QElapsedTimer>
+#include <QTemporaryDir>
 #include <QFile>
 #include <QFileInfo>
 #include <QJsonDocument>
@@ -188,6 +189,9 @@ int64_t videoBytes(const ExportSettings& s, QSize size, double fps, int64_t fram
 
 bool ExportJob::canResume(const ExportSettings& s)
 {
+    // Two passes and parameters of the user's own can change how the encoder cuts its stream.
+    if (s.video.usesTwoPasses() || (s.video.usesTuning() && !s.video.tuning.extra.isEmpty()))
+        return false;
     return s.kind() == OutputKind::Movie && s.hasVideo() && !s.individualClips
         && (s.video.codec == QLatin1String("h264") || s.video.codec == QLatin1String("hevc"));
 }
@@ -336,6 +340,15 @@ ExportResult ExportJob::run(const ProgressCallback& progress)
         result.error = tr("Cannot create the folder %1.").arg(out.absolutePath());
         return result;
     }
+    // Advanced encoder settings the encoder refuses stop here, before anything is written.
+    if (m_settings.hasVideo() && m_settings.video.usesTuning()) {
+        error = exporter::checkEncoderTuning(
+            m_settings.video, m_settings.outputSize(*m_timeline), m_timeline->fps);
+        if (!error.isEmpty()) {
+            result.error = error;
+            return result;
+        }
+    }
     QElapsedTimer timer;
     timer.start();
     memguard::markRenderStart(m_settings.outputPath);
@@ -430,6 +443,91 @@ ExportResult ExportJob::runStill()
     result.frames = 1;
     result.files = {m_settings.outputPath};
     return result;
+}
+
+bool ExportJob::analysePass(const QString& statsFile, bool globalHeader,
+    const ProgressCallback& progress, QString* error)
+{
+    const ExportSettings& s = m_settings;
+    const TimelineData& tl = *m_timeline;
+    const auto [first, end] = s.frameRange(tl);
+    const int64_t total = end - first;
+    const QSize size = s.outputSize(tl);
+    const QSize pictureSize = s.pictureSize(tl);
+
+    VideoEncoderConfig config;
+    config.encoderName = s.video.codec == QLatin1String("h264") ? QStringLiteral("libx264")
+                                                                : QStringLiteral("libx265");
+    config.backend = EncoderBackend::Software;
+    config.settings = s.video;
+    config.size = size;
+    config.fps = tl.fps;
+    config.globalHeader = globalHeader;
+    config.pass = 1;
+    config.statsFile = statsFile;
+    VideoEncoder encoder;
+    if (!encoder.open(config, error))
+        return false;
+
+    const PacketSink discard = [](AVPacket*) { return true; };
+    ExportProgress state;
+    state.totalFrames = total * 2;
+    QElapsedTimer timer;
+    timer.start();
+    std::deque<std::future<RenderedFramePtr>> inFlight;
+    int64_t requested = 0;
+    QImage converted;
+    for (int64_t done = 0; done < total; ++done) {
+        if (isCancelled() || !memguard::waitForMemory([this] { return isCancelled(); },
+                [&](bool paused) {
+                    state.memoryLow = paused;
+                    if (progress)
+                        progress(state);
+                }))
+            return false;
+        while (int64_t(inFlight.size()) < kFramesInFlight && requested < total) {
+            RenderRequest request {m_timeline, m_media, first + requested, pictureSize,
+                Quality::Full, OutputImage};
+            request.subtitles = s.burnsInSubtitles();
+            request.proxies = m_proxies;
+            request.waitForAi = true;
+            request.exportDecode = true;
+            inFlight.push_back(m_compositor->renderAsync(std::move(request)));
+            ++requested;
+        }
+        const RenderedFramePtr frame = inFlight.front().get();
+        inFlight.pop_front();
+        if (!frame || !frame->ok || frame->image.isNull()) {
+            *error = tr("Rendering frame %1 failed.").arg(first + done);
+            return false;
+        }
+        const QImage* image = &frame->image;
+        if (pictureSize != size) {
+            converted = withBars(frame->image, size);
+            image = &converted;
+        } else if (image->format() != QImage::Format_ARGB32_Premultiplied
+            || image->size() != size) {
+            converted = frame->image.convertToFormat(QImage::Format_ARGB32_Premultiplied)
+                            .scaled(size, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+            image = &converted;
+        }
+        if (!encoder.encode(*image, done, discard, error)) {
+            *error = tr("Video encoding failed: %1").arg(*error);
+            return false;
+        }
+        if (progress) {
+            state.framesDone = done + 1;
+            state.elapsedSeconds = double(timer.nsecsElapsed()) / 1e9;
+            state.fps = double(done + 1) / std::max(state.elapsedSeconds, 1e-3);
+            state.etaSeconds = double(state.totalFrames - state.framesDone) / state.fps;
+            progress(state);
+        }
+    }
+    if (!encoder.flush(discard, error)) {
+        *error = tr("Video encoding failed: %1").arg(*error);
+        return false;
+    }
+    return true;
 }
 
 ExportResult ExportJob::runStreams(const ProgressCallback& progress)
@@ -551,13 +649,36 @@ ExportResult ExportJob::runStreams(const ProgressCallback& progress)
         }
     }
 
+    // ---- Two passes (spec 345): the first one only writes the encoder's statistics ----
+    QTemporaryDir statsDir;
+    const QString statsFile = statsDir.filePath(QStringLiteral("stats.log"));
+    const bool twoPasses = s.hasVideo() && s.video.usesTwoPasses();
+    double firstPassSeconds = 0;
+    if (twoPasses) {
+        QElapsedTimer passTimer;
+        passTimer.start();
+        QString passError = statsDir.isValid() ? QString() : statsDir.errorString();
+        const bool passed = passError.isEmpty()
+            && analysePass(statsFile, writer.needsGlobalHeader(), progress, &passError);
+        if (!passed) {
+            writer.abort();
+            QFile::remove(result.outputPath);
+            result.cancelled = isCancelled();
+            result.error = result.cancelled ? tr("Cancelled.") : passError;
+            return result;
+        }
+        firstPassSeconds = double(passTimer.nsecsElapsed()) / 1e9;
+    }
+
     // ---- Video encoder: first candidate that opens at the real size ----
     VideoEncoder video;
     if (s.hasVideo()) {
         // Rec.2020 / PQ / HLG are 10-bit: software encoders only for now (hardware encoders
         // write 8-bit NV12; 10-bit P010 is a later slice of the 1.13 HDR export).
-        QList<EncoderChoice> choices = EncoderCatalog::candidates(
-            s.video.codec, s.video.wideGamut() ? EncoderBackend::Software : s.video.encoder);
+        // The advanced settings are x264's and x265's own.
+        QList<EncoderChoice> choices = EncoderCatalog::candidates(s.video.codec,
+            s.video.wideGamut() || s.video.usesTuning() ? EncoderBackend::Software
+                                                        : s.video.encoder);
         if (choices.isEmpty()) {
             result.error = tr("No encoder for %1 is available.").arg(s.video.codec);
             return result;
@@ -587,6 +708,10 @@ ExportResult ExportJob::runStreams(const ProgressCallback& progress)
             config.settings = s.video;
             config.size = size;
             config.fps = tl.fps;
+            if (twoPasses) {
+                config.pass = 2;
+                config.statsFile = statsFile;
+            }
             config.alpha = s.keepsAlpha();
             config.globalHeader = writer.needsGlobalHeader();
             config.closedGop = chunked;
@@ -811,8 +936,9 @@ ExportResult ExportJob::runStreams(const ProgressCallback& progress)
             ? exportestimate::frameCosts(tl, first + startFrame, total - startFrame)
             : std::vector<double>(size_t(total), 1.0));
     ExportProgress state;
-    state.totalFrames = total;
-    state.framesDone = startFrame;
+    const int64_t passFrames = twoPasses ? total : 0; // already rendered once
+    state.totalFrames = total + passFrames;
+    state.framesDone = passFrames + startFrame;
     state.resumable = chunked;
     state.note = m_restartNote;
     if (chunked && progress)
@@ -962,10 +1088,10 @@ ExportResult ExportJob::runStreams(const ProgressCallback& progress)
         done += step;
         meter.add(done);
         if (progress) {
-            state.framesDone = done;
-            state.elapsedSeconds = meter.elapsed();
+            state.framesDone = passFrames + done;
+            state.elapsedSeconds = firstPassSeconds + meter.elapsed();
             state.fps = meter.fps();
-            estimator.update(done - startFrame, state.elapsedSeconds);
+            estimator.update(done - startFrame, meter.elapsed());
             state.etaSeconds = estimator.etaSeconds() >= 0.0
                 ? estimator.etaSeconds()
                 : (state.fps > 0 ? double(total - done) / state.fps : -1.0);

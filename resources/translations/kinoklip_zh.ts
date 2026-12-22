@@ -21629,6 +21629,10 @@ Standard transition of this project</source>
         <source>Apple VideoToolbox</source>
         <translation>Apple VideoToolbox</translation>
     </message>
+    <message>
+        <source>Extra parameters are written as key=value, separated by colons; &quot;%1&quot; is not.</source>
+        <translation>额外参数应写成 key=value，用冒号分隔；“%1”不符合。</translation>
+    </message>
 </context>
 <context>
     <name>kk::FaderWidget</name>
@@ -24656,6 +24660,10 @@ You can also double-click the header, or drag the header out of the panel.</sour
     <message>
         <source>Change the project resolution to %1 to match them?</source>
         <translation>要将项目分辨率更改为 %1 来匹配吗？</translation>
+    </message>
+    <message>
+        <source>Timelines (*.otio *.fcpxml *.edl *.drp *.drt *.OTIO *.FCPXML *.EDL *.DRP *.DRT);;OpenTimelineIO (*.otio *.OTIO);;FCPXML (*.fcpxml *.FCPXML);;CMX3600 EDL (*.edl *.EDL);;All files (*)</source>
+        <translation>时间线 (*.otio *.fcpxml *.edl *.drp *.drt *.OTIO *.FCPXML *.EDL *.DRP *.DRT);;OpenTimelineIO (*.otio *.OTIO);;FCPXML (*.fcpxml *.FCPXML);;CMX3600 EDL (*.edl *.EDL);;所有文件 (*)</translation>
     </message>
 </context>
 <context>
@@ -36153,6 +36161,10 @@ The timelines that use the project settings are converted: clips, markers and ef
         <source>This format cannot carry 7.1: the file is the stereo downmix</source>
         <translation>此格式无法携带 7.1：文件为立体声缩混</translation>
     </message>
+    <message>
+        <source>Advanced encoder settings</source>
+        <translation>编码器高级设置</translation>
+    </message>
 </context>
 <context>
     <name>kk::RgbMixerPanel</name>
@@ -45877,6 +45889,263 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>Scale %1</source>
         <translation>缩放 %1</translation>
+    </message>
+</context>
+<context>
+    <name>kk::TimelineFile</name>
+    <message>
+        <source>%1 (%2 times)</source>
+        <translation>%1（%2 次）</translation>
+    </message>
+    <message>
+        <source>%1 is too large to be a timeline.</source>
+        <translation>%1 太大，不可能是时间线。</translation>
+    </message>
+    <message>
+        <source>%1 more timelines</source>
+        <translation>另有 %1 条时间线</translation>
+    </message>
+    <message>
+        <source>Cannot read %1: %2</source>
+        <translation>无法读取 %1：%2</translation>
+    </message>
+    <message>
+        <source>Kinoklip cannot read DaVinci Resolve project files (.drp, .drt). In Resolve, open the timeline and choose File &gt; Export &gt; Timeline, save it as FCPXML or OpenTimelineIO (.otio), and import that file here.</source>
+        <translation>Kinoklip 无法读取 DaVinci Resolve 的项目文件（.drp、.drt）。请在 Resolve 中打开时间线，选择 File &gt; Export &gt; Timeline，另存为 FCPXML 或 OpenTimelineIO（.otio），然后在此导入该文件。</translation>
+    </message>
+    <message>
+        <source>Not an XML file: %1</source>
+        <translation>不是 XML 文件：%1</translation>
+    </message>
+    <message>
+        <source>The file holds no clips that Kinoklip can read.</source>
+        <translation>文件中没有 Kinoklip 能读取的片段。</translation>
+    </message>
+    <message>
+        <source>The file holds no timeline (no FCPXML sequence).</source>
+        <translation>文件中没有时间线（没有 FCPXML 序列）。</translation>
+    </message>
+    <message>
+        <source>This is not an EDL: no events were found.</source>
+        <translation>这不是 EDL：未找到任何事件。</translation>
+    </message>
+    <message>
+        <source>This is not an FCPXML file. Export FCPXML (1.9 or newer) or OpenTimelineIO from the other editor.</source>
+        <translation>这不是 FCPXML 文件。请从另一款剪辑软件导出 FCPXML（1.9 或更高版本）或 OpenTimelineIO。</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; information</source>
+        <translation>“%1”信息</translation>
+    </message>
+    <message>
+        <source>alternative takes of an audition</source>
+        <translation>试演中的备用镜次</translation>
+    </message>
+    <message>
+        <source>blend modes</source>
+        <translation>混合模式</translation>
+    </message>
+    <message>
+        <source>clip shorter than one frame</source>
+        <translation>短于一帧的片段</translation>
+    </message>
+    <message>
+        <source>clip shorter than one frame or before the start</source>
+        <translation>短于一帧或位于开头之前的片段</translation>
+    </message>
+    <message>
+        <source>clip that starts before its media</source>
+        <translation>起点早于素材的片段</translation>
+    </message>
+    <message>
+        <source>clip whose media could not be created</source>
+        <translation>无法创建素材的片段</translation>
+    </message>
+    <message>
+        <source>color correction (ASC CDL)</source>
+        <translation>色彩校正（ASC CDL）</translation>
+    </message>
+    <message>
+        <source>comment line</source>
+        <translation>注释行</translation>
+    </message>
+    <message>
+        <source>compound clip without its content</source>
+        <translation>缺少内容的复合片段</translation>
+    </message>
+    <message>
+        <source>compound clips (their clips were put into the timeline)</source>
+        <translation>复合片段（其中的片段已放入时间线）</translation>
+    </message>
+    <message>
+        <source>effect &quot;%1&quot;</source>
+        <translation>效果“%1”</translation>
+    </message>
+    <message>
+        <source>event line that could not be read</source>
+        <translation>无法读取的事件行</translation>
+    </message>
+    <message>
+        <source>event on channel &quot;%1&quot;</source>
+        <translation>声道“%1”上的事件</translation>
+    </message>
+    <message>
+        <source>frame rate not stored in an EDL (%1 fps assumed)</source>
+        <translation>EDL 中不含帧率（按 %1 fps 处理）</translation>
+    </message>
+    <message>
+        <source>generator &quot;%1&quot;</source>
+        <translation>生成器“%1”</translation>
+    </message>
+    <message>
+        <source>key edit %1 (imported as a cut)</source>
+        <translation>键控编辑 %1（按硬切导入）</translation>
+    </message>
+    <message>
+        <source>marker outside the used part of its clip</source>
+        <translation>位于片段已用部分之外的标记</translation>
+    </message>
+    <message>
+        <source>mixed text styles in a title (the first one is used)</source>
+        <translation>标题中混合的文字样式（使用第一种）</translation>
+    </message>
+    <message>
+        <source>multicam clip without its angles</source>
+        <translation>缺少机位的多机位片段</translation>
+    </message>
+    <message>
+        <source>multicam clips (the chosen angles were put into the timeline)</source>
+        <translation>多机位片段（所选机位已放入时间线）</translation>
+    </message>
+    <message>
+        <source>pan crop (Ken Burns)</source>
+        <translation>平移裁剪（Ken Burns）</translation>
+    </message>
+    <message>
+        <source>per-channel audio settings</source>
+        <translation>分声道音频设置</translation>
+    </message>
+    <message>
+        <source>settings of a compound clip as a whole</source>
+        <translation>复合片段整体的设置</translation>
+    </message>
+    <message>
+        <source>smooth speed ramps (imported with straight segments)</source>
+        <translation>平滑变速（按直线段导入）</translation>
+    </message>
+    <message>
+        <source>source timecodes of missing files (counted from the full hour)</source>
+        <translation>缺失文件的源时间码（从整点起算）</translation>
+    </message>
+    <message>
+        <source>spatial conform &quot;%1&quot; (imported as fit)</source>
+        <translation>画面适配“%1”（按适应导入）</translation>
+    </message>
+    <message>
+        <source>speed change without an M2 line (imported at 100 %)</source>
+        <translation>没有 M2 行的变速（按 100 % 导入）</translation>
+    </message>
+    <message>
+        <source>speed ramp (written in the file as its average speed)</source>
+        <translation>变速曲线（文件中只记录平均速度）</translation>
+    </message>
+    <message>
+        <source>split audio / video delay</source>
+        <translation>音视频分离延迟</translation>
+    </message>
+    <message>
+        <source>timeline marker before the start</source>
+        <translation>位于开头之前的时间线标记</translation>
+    </message>
+    <message>
+        <source>title templates (imported as plain text titles)</source>
+        <translation>标题模板（按纯文本标题导入）</translation>
+    </message>
+    <message>
+        <source>transition &quot;%1&quot; (imported as a cross dissolve)</source>
+        <translation>转场“%1”（按交叉叠化导入）</translation>
+    </message>
+    <message>
+        <source>transition that does not fit between its clips</source>
+        <translation>在片段之间放不下的转场</translation>
+    </message>
+    <message>
+        <source>wipe pattern %1 (imported as a plain wipe)</source>
+        <translation>划像图案 %1（按普通划像导入）</translation>
+    </message>
+</context>
+<context>
+    <name>kk::deliver::EncoderTuningBox</name>
+    <message>
+        <source>Automatic</source>
+        <translation>自动</translation>
+    </message>
+    <message>
+        <source> kb/s</source>
+        <translation> kb/s</translation>
+    </message>
+    <message>
+        <source> kbit</source>
+        <translation> kbit</translation>
+    </message>
+    <message>
+        <source>Two passes</source>
+        <translation>两遍编码</translation>
+    </message>
+    <message>
+        <source>The picture is rendered twice; the second pass spreads the average bit rate better. Needs &quot;Restrict to&quot; a bit rate.</source>
+        <translation>画面渲染两次；第二遍能更好地分配平均码率。需要限定码率。</translation>
+    </message>
+    <message>
+        <source>Passed to x264 or x265 as written. The encoder checks them before the render starts.</source>
+        <translation>原样传给 x264 或 x265。编码器会在渲染开始前检查。</translation>
+    </message>
+    <message>
+        <source>Preset</source>
+        <translation>预设</translation>
+    </message>
+    <message>
+        <source>Tune</source>
+        <translation>调优</translation>
+    </message>
+    <message>
+        <source>Profile</source>
+        <translation>档次</translation>
+    </message>
+    <message>
+        <source>Level</source>
+        <translation>级别</translation>
+    </message>
+    <message>
+        <source>Maximum bit rate</source>
+        <translation>最大码率</translation>
+    </message>
+    <message>
+        <source>Buffer size</source>
+        <translation>缓冲区大小</translation>
+    </message>
+    <message>
+        <source>B-frames</source>
+        <translation>B 帧</translation>
+    </message>
+    <message>
+        <source>Reference frames</source>
+        <translation>参考帧</translation>
+    </message>
+    <message>
+        <source>Extra parameters</source>
+        <translation>额外参数</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>无</translation>
+    </message>
+</context>
+<context>
+    <name>kk::exporter::VideoEncoder</name>
+    <message>
+        <source>The encoder does not accept the advanced settings: %1</source>
+        <translation>编码器不接受高级设置：%1</translation>
     </message>
 </context>
 </TS>

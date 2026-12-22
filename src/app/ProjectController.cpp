@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // ProjectController implementation.
 #include "app/ProjectController.h"
+
+#include "export/TimelineFile.h"
 #include "core/StartupTrace.h"
 
 #include "app/AppInfo.h"
@@ -157,6 +159,12 @@ void ProjectController::open()
 
 bool ProjectController::openFile(const QString& path, bool askToSave, QWidget* dialogParent)
 {
+    // A Resolve project is not one of ours: say how to get its timeline over.
+    if (timelinefile::formatOf(path) == timelinefile::Format::ResolveProject) {
+        QMessageBox::information(dialogParent ? dialogParent : m_window, tr("Open Project"),
+            timelinefile::resolveProjectMessage());
+        return false;
+    }
     if (askToSave && !maybeSave(dialogParent))
         return false;
     // An autosave of this project left by a crash (the start-up prompt was answered "Not

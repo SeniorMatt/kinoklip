@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Commands: export.otio, export.edl, import.otio, render.
+// Commands: export.otio, export.edl, import.otio, import.timeline, render.
 #include "app/TimelineExport.h"
 #include "app/TimelineImport.h"
 #include "app/commands/Command.h"
@@ -61,9 +61,9 @@ CommandResult runExportEdl(CommandContext& ctx, const CommandArgs& args)
 CommandResult runImportOtio(CommandContext& ctx, const CommandArgs& args)
 {
     const QString path = QFileInfo(args.string(QStringLiteral("file"))).absoluteFilePath();
-    if (!QFileInfo(path).isFile())
+    if (!QFileInfo::exists(path)) // a .fcpxmld bundle is a folder
         return fail("file_not_found", QStringLiteral("%1 does not exist").arg(path));
-    const TimelineImportReport report = importOtioFile(*ctx.project, path);
+    const TimelineImportReport report = importTimelineFile(*ctx.project, path);
     if (report.uid == 0)
         return fail("import_failed", report.error);
     return CommandResult::success(
@@ -134,6 +134,15 @@ void registerExportCommands(CommandRegistry& registry)
                             "exists is added to the pool, missing media is offline."),
              {{QStringLiteral("file"), ParamType::Path, QStringLiteral(".otio file to read"), true,
                  {}, {}}},
+             ProjectUse::Modify, false},
+            runImportOtio});
+    registry.add(
+        {{QStringLiteral("import.timeline"),
+             QStringLiteral("Import a timeline file (.otio, .fcpxml, .fcpxmld or .edl) as a new "
+                            "timeline; media that exists is added to the pool, missing media is "
+                            "offline, and \"skipped\" lists what was left out."),
+             {{QStringLiteral("file"), ParamType::Path,
+                 QStringLiteral("timeline file to read"), true, {}, {}}},
              ProjectUse::Modify, false},
             runImportOtio});
     QStringList presets;

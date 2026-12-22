@@ -14,6 +14,8 @@
 #include <cstdint>
 #include <functional>
 
+class QIODevice;
+
 namespace kk {
 class MediaPool;
 }
@@ -74,6 +76,7 @@ struct ResolvedMedia
 {
     QString mediaId; ///< MediaItem::id of the pool item; empty = leave the clip out
     int64_t durationUs = 0; ///< ClipData::sourceDurationUs of its clips (0 = unbounded)
+    int64_t startUs = 0; ///< the file's own start timecode (EDL source times count from it)
 };
 
 /// Options of importOtio().
@@ -113,6 +116,9 @@ struct TimelineImport
 /// image sequence and generator references) is skipped and listed in TimelineImport::skipped.
 /// The timeline rate comes from global_start_time, else the gaps, else the clips.
 [[nodiscard]] TimelineImport importOtio(const QByteArray& json, const ImportOptions& options);
+/// The same from an open file. Files too large for QJsonDocument are read in pieces
+/// (export/JsonStream.h), so their size is no limit.
+[[nodiscard]] TimelineImport importOtio(QIODevice& file, const ImportOptions& options);
 
 /// The frame rate @p rate (a RationalTime rate) stands for: NTSC rates such as 29.97 or
 /// 23.976 become 30000/1001 and 24000/1001 exactly, other rates the nearest 1/1000.

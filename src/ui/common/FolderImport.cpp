@@ -3,6 +3,8 @@
 // then one undoable edit that creates the bins and adds the items.
 #include "ui/common/FolderImport.h"
 
+#include "export/TimelineFile.h"
+
 #include "core/MediaPool.h"
 #include "core/Plural.h"
 #include "core/Project.h"
@@ -118,7 +120,8 @@ QStringList takeFolders(QStringList& paths)
 {
     QStringList folders;
     for (auto it = paths.begin(); it != paths.end();) {
-        if (QFileInfo(*it).isDir()) {
+        // A .fcpxmld bundle is a folder, but it is a timeline to import.
+        if (QFileInfo(*it).isDir() && !timelinefile::isTimelineFile(*it)) {
             folders.append(*it);
             it = paths.erase(it);
         } else {

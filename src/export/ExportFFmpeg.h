@@ -201,6 +201,8 @@ public:
     FfmpegQuiet& operator=(const FfmpegQuiet&) = delete;
     /// First error message FFmpeg logged meanwhile, or empty.
     [[nodiscard]] QString firstError() const;
+    /// Every warning and error logged meanwhile.
+    [[nodiscard]] QStringList messages() const;
 
 private:
     std::unique_ptr<media::detail::FfmpegLogCapture> m_capture;

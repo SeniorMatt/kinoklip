@@ -184,6 +184,9 @@ public:
 
 private:
     ExportResult runStill();
+    /// Two-pass rate control: renders the range once and writes the encoder's statistics.
+    bool analysePass(const QString& statsFile, bool globalHeader, const ProgressCallback& progress,
+        QString* error);
     ExportResult runStreams(const ProgressCallback& progress);
     void waitWhilePaused(ExportProgress& state, const ProgressCallback& progress);
 

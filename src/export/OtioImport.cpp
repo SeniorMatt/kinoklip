@@ -3,11 +3,13 @@
 #include "core/EditOps.h"
 #include "core/EffectRegistry.h"
 #include "core/Serialization.h"
+#include "export/JsonStream.h"
 #include "export/Otio.h"
 
 #include <QCoreApplication>
 #include <QDir>
 #include <QHash>
+#include <QIODevice>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -505,17 +507,52 @@ private:
 
 } // namespace
 
+namespace {
+
+/// Files above this are read in pieces: QJsonDocument gives up on very large ones
+/// ("unterminated object"), and would need several times the file in memory before that.
+constexpr qint64 kStreamBytes = 64LL * 1024 * 1024;
+
+TimelineImport importRoot(QJsonObject root, const ImportOptions& options);
+
+QString notJson(const QString& why)
+{
+    return QCoreApplication::translate("kk::Otio", "Not a JSON file: %1").arg(why);
+}
+
+} // namespace
+
+TimelineImport importOtio(QIODevice& file, const ImportOptions& options)
+{
+    if (file.size() <= kStreamBytes)
+        return importOtio(file.readAll(), options);
+    QJsonValue value;
+    QString error;
+    if (!readPrunedJson(file, &value, &error) || !value.isObject()) {
+        TimelineImport result;
+        result.error = notJson(error);
+        return result;
+    }
+    return importRoot(value.toObject(), options);
+}
+
 TimelineImport importOtio(const QByteArray& json, const ImportOptions& options)
 {
-    TimelineImport result;
     QJsonParseError parseError;
     const QJsonDocument doc = QJsonDocument::fromJson(json, &parseError);
     if (doc.isNull() || !doc.isObject()) {
-        result.error = QCoreApplication::translate("kk::Otio", "Not a JSON file: %1")
-                           .arg(parseError.errorString());
+        TimelineImport result;
+        result.error = notJson(parseError.errorString());
         return result;
     }
-    QJsonObject root = doc.object();
+    return importRoot(doc.object(), options);
+}
+
+namespace {
+
+TimelineImport importRoot(QJsonObject root, const ImportOptions& options)
+{
+    TimelineImport result;
     QString schema = schemaName(root);
     QStringList extra;
     if (schema == QLatin1String("SerializableCollection")) {
@@ -549,5 +586,7 @@ TimelineImport importOtio(const QByteArray& json, const ImportOptions& options)
     result.skipped = extra + result.skipped;
     return result;
 }
+
+} // namespace
 
 } // namespace kk::otio

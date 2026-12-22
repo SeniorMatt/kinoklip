@@ -24,4 +24,9 @@ QString FfmpegQuiet::firstError() const
     return m_capture->firstError();
 }
 
+QStringList FfmpegQuiet::messages() const
+{
+    return m_capture->messages();
+}
+
 } // namespace kk::exporter
