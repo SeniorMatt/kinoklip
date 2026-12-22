@@ -1,6 +1,6 @@
 pkgbase = kinoklip-bin
 	pkgdesc = Video editor with the layout and shortcuts of DaVinci Resolve (release AppImage, extracted)
-	pkgver = 1.17.3
+	pkgver = 0.18.0
 	pkgrel = 1
 	epoch = 1
 	url = https://github.com/SeniorMatt/kinoklip
@@ -16,9 +16,9 @@ pkgbase = kinoklip-bin
 	conflicts = kinoklip
 	options = !strip
 	options = !debug
-	source_x86_64 = kinoklip-1.17.3-x86_64.AppImage::https://github.com/SeniorMatt/kinoklip/releases/download/v1.17.3/Kinoklip-x86_64.AppImage
-	sha256sums_x86_64 = b3a9025789ad96ec58823cf61c04e937b1978fba526b4aa66fbe39b8c9020f75
-	source_aarch64 = kinoklip-1.17.3-aarch64.AppImage::https://github.com/SeniorMatt/kinoklip/releases/download/v1.17.3/Kinoklip-aarch64.AppImage
-	sha256sums_aarch64 = 9ef29a025ba99f20124188168755aa09442c0bdc37b55737eca5c1997bfbef38
+	source_x86_64 = kinoklip-0.18.0-x86_64.AppImage::https://github.com/SeniorMatt/kinoklip/releases/download/v0.18.0/Kinoklip-x86_64.AppImage
+	sha256sums_x86_64 = 5356ffe5dbc933ef8a0b5058c6b7d28276dca5767cb6fa18dd25fc3a778edbba
+	source_aarch64 = kinoklip-0.18.0-aarch64.AppImage::https://github.com/SeniorMatt/kinoklip/releases/download/v0.18.0/Kinoklip-aarch64.AppImage
+	sha256sums_aarch64 = 457b079c0b5b7ebc94a66f38735a25a322c83d3b5c6ef0f2caab4531b74f507c
 
 pkgname = kinoklip-bin
