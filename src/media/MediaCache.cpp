@@ -153,6 +153,8 @@ MediaCache::MediaCache(QObject* parent)
     connect(&m_idleDecoderTimer, &QTimer::timeout, this, &MediaCache::closeIdleDecoders);
     m_imagePool.setMaxThreadCount(std::max(2, QThread::idealThreadCount() / 2));
     m_waveformPool.setMaxThreadCount(kWaveformThreads);
+    m_colorPool.setMaxThreadCount(1);
+    m_colorPool.setThreadPriority(QThread::LowestPriority);
 }
 
 MediaCache::~MediaCache()
@@ -169,8 +171,10 @@ void MediaCache::shutdown()
     }
     m_imagePool.clear();
     m_waveformPool.clear();
+    m_colorPool.clear();
     m_imagePool.waitForDone();
     m_waveformPool.waitForDone();
+    m_colorPool.waitForDone();
     const std::lock_guard lock(m_decoderMutex);
     m_idleDecoders.clear();
 }
@@ -310,6 +314,24 @@ std::shared_ptr<const WaveformData> MediaCache::waveform(const QString& path)
     return nullptr;
 }
 
+std::shared_ptr<const ColorStripData> MediaCache::colorStrip(const QString& path)
+{
+    if (path.isEmpty())
+        return nullptr;
+    QMutexLocker lock(&m_mutex);
+    if (const auto* hit = m_colorStrips.object(path))
+        return *hit;
+    const QString key = QLatin1String("c|") + path;
+    if (m_inFlight.contains(key))
+        return m_partialColorStrips.value(path);
+    if (m_cancelled || m_failed.contains(key))
+        return nullptr;
+    m_inFlight.insert(key);
+    lock.unlock();
+    submit(m_colorPool, key, [this, path] { runColorJob(path); });
+    return nullptr;
+}
+
 QString MediaCache::cacheDirectory() const
 {
     const QMutexLocker lock(&m_mutex);
@@ -330,6 +352,7 @@ void MediaCache::clearMemoryCache()
         m_approximate.clear();
         m_waveforms.clear();
         m_waveformUsed.clear();
+        m_colorStrips.clear();
         m_failed.clear();
     }
     const std::lock_guard lock(m_decoderMutex);
@@ -345,7 +368,8 @@ void MediaCache::invalidate(const QString& path)
         const QString framePrefix = QStringLiteral("f|%1|").arg(path);
         const auto isForPath = [&](const QString& key) {
             return key.startsWith(thumbPrefix) || key.startsWith(posterPrefix)
-                || key.startsWith(framePrefix) || key == QLatin1String("w|") + path;
+                || key.startsWith(framePrefix) || key == QLatin1String("w|") + path
+                || key == QLatin1String("c|") + path;
         };
         const QList<QString> keys = m_images.keys();
         for (const QString& key : keys) {
@@ -355,6 +379,7 @@ void MediaCache::invalidate(const QString& path)
         }
         m_waveforms.remove(path);
         m_waveformUsed.remove(path);
+        m_colorStrips.remove(path);
         const QString trackPrefix = path + QChar(0x1f);
         for (const QString& key : m_waveforms.keys()) {
             if (key.startsWith(trackPrefix))
@@ -764,6 +789,59 @@ void MediaCache::finishWaveform(
         return; // finished after shutdown(): cached, but no signal (see finishImage())
     }
     emit waveformReady(path);
+}
+
+// ---- Colour strip jobs ----------------------------------------------------------------------
+
+void MediaCache::runColorJob(const QString& path)
+{
+    std::shared_ptr<const ColorStripData> result;
+    if (!m_cancelled) {
+        const QString directory = diskDirectory(path, "colors");
+        const QString file
+            = directory.isEmpty() ? QString() : directory + QLatin1String("/colors.kkcs");
+        if (!file.isEmpty())
+            result = loadColorStrip(file);
+        if (!result) {
+            // Playback needs the cores: wait between samples while it runs.
+            const auto keepGoing = [this] {
+                while (m_playbackActive && !m_cancelled)
+                    QThread::msleep(100);
+                return !m_cancelled.load();
+            };
+            const auto onPart = [this, path](std::shared_ptr<const ColorStripData> part) {
+                {
+                    const QMutexLocker lock(&m_mutex);
+                    m_partialColorStrips.insert(path, std::move(part));
+                }
+                QMetaObject::invokeMethod(
+                    this, [this, path] { if (!m_cancelled) emit colorStripReady(path); },
+                    Qt::QueuedConnection);
+            };
+            const auto data = computeColorStrip(path, keepGoing, onPart);
+            if (data && !file.isEmpty() && QDir().mkpath(directory))
+                saveColorStrip(*data, file);
+            result = data;
+        }
+    }
+    QMetaObject::invokeMethod(
+        this,
+        [this, path, result] {
+            {
+                const QMutexLocker lock(&m_mutex);
+                const QString key = QLatin1String("c|") + path;
+                m_inFlight.remove(key);
+                m_partialColorStrips.remove(path);
+                if (!result) {
+                    m_failed.insert(key);
+                    return;
+                }
+                m_colorStrips.insert(path, new std::shared_ptr<const ColorStripData>(result));
+            }
+            if (!m_cancelled)
+                emit colorStripReady(path);
+        },
+        Qt::QueuedConnection);
 }
 
 // ---- Disk layout ----------------------------------------------------------------------------

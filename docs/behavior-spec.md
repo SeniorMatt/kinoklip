@@ -4610,6 +4610,23 @@ Fusion's Camera Tracker, from its public documentation; the solver is our own (d
 | 331.4 | Steps, keys, edits at rest, playback, export and still grabs from the render queue are always exact, and playing right after a drag starts from the exact picture. Clips with OpenFX plugins are always exact. | Done (test_scrubnear withoutADragEveryPictureIsExact, playAfterADragIsExact) |
 | 331.5 | On the way to a scrubbed frame, small copies of the passed frames are kept (one per half second, at most 80 per clip, about 60 MB). Dragging over that stretch again shows a picture at most about half a second away at once, also in files with few keyframes. | Done (test_scrubnear passedFramesStayNear) |
 
+## 332. Colour strip on video clips
+
+| # | Behaviour | Status |
+| --- | --- | --- |
+| 332.1 | Timeline View Options > Color Strip (off by default) draws a thin strip along each video clip with the most prominent colour of its source over time. Saturated colours count for more than grey ones, and colours are not averaged together. A still has one colour. | Done (test_clipoverview) |
+| 332.2 | The strip follows trim, slip, speed, reverse and retime curves, and stays on low tracks. | Done (test_clipoverviewpaint) |
+| 332.3 | Computed once per file from keyframes, in the background at low priority, kept on disk; it waits while the program plays. Files with few keyframes are also sampled between them, up to a limit of decoded frames. | Done (test_clipoverview fileWithOneKeyframeIsSampled) |
+| 332.4 | Nested timelines and multicam clips have no strip. | Done |
+
+## 333. Waveforms coloured by pitch
+
+| # | Behaviour | Status |
+| --- | --- | --- |
+| 333.1 | Timeline View Options > Color Waveforms by Pitch (off by default): the outline stays the peak; inside, bass (below 250 Hz, red), mids (green) and highs (above 4 kHz, blue) share the height, on a dark ground. | Done (test_clipoverview bandsSeparateTones, test_clipoverviewpaint) |
+| 333.2 | The bands are measured with the waveform. Waveform caches of earlier versions are computed again. | Done (test_clipoverview oldWaveformFileIsRefused) |
+| 333.3 | Nested timelines and multicam clips keep the plain waveform. | Done |
+
 ## 334. Hold a key for a tool
 
 | # | Behaviour | Status |

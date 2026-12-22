@@ -3,6 +3,8 @@
 // backed by media::MediaCache.
 #pragma once
 
+#include "media/ColorStripData.h"
+
 #include <QImage>
 #include <QString>
 
@@ -27,13 +29,26 @@ using ThumbnailProvider = std::function<QImage(const QString& path, int64_t time
 using WaveformProvider = std::function<bool(const QString& path, double startUs,
     double usPerColumn, int columns, float* peaks, float* rms)>;
 
+/// Like WaveformProvider, but the RMS of the bass, mid and high band per column (Color
+/// Waveforms by Pitch). False if there is none (yet): the plain waveform is drawn.
+using WaveBandsProvider = std::function<bool(const QString& path, double startUs,
+    double usPerColumn, int columns, float* low, float* mid, float* high)>;
+
+/// The colour strip of a video file, or null while there is none (yet).
+using ColorStripProvider
+    = std::function<std::shared_ptr<const media::ColorStripData>(const QString& path)>;
+
+/// Provider using media::MediaCache::waveform().
+[[nodiscard]] WaveBandsProvider mediaCacheWaveBands();
+/// Provider using media::MediaCache::colorStrip().
+[[nodiscard]] ColorStripProvider mediaCacheColorStrips();
 /// Provider using media::MediaCache::thumbnail() (asynchronous, cached on disk).
 [[nodiscard]] ThumbnailProvider mediaCacheThumbnails();
 /// Provider using media::MediaCache::waveform() (per-column peak and RMS of
 /// both channels from its multi-resolution summary).
 [[nodiscard]] WaveformProvider mediaCacheWaveforms();
-/// Calls @p onReady (in @p receiver's context) whenever MediaCache finishes a thumbnail or a
-/// waveform, so the view can repaint.
+/// Calls @p onReady (in @p receiver's context) whenever MediaCache finishes a thumbnail, a
+/// waveform or a colour strip, so the view can repaint.
 void connectMediaCache(QObject* receiver, const std::function<void()>& onReady);
 
 } // namespace kk

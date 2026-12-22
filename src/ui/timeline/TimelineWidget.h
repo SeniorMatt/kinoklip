@@ -198,6 +198,14 @@ public slots:
     [[nodiscard]] ClipThumbnails clipThumbnails() const { return m_thumbMode; }
     void setShowWaveforms(bool on);
     [[nodiscard]] bool showWaveforms() const { return m_showWaveforms; }
+    /// A thin strip of prominent colours on video clips; waveforms coloured by pitch.
+    void setShowColorStrip(bool on);
+    [[nodiscard]] bool showColorStrip() const { return m_showColorStrip; }
+    void setPitchColors(bool on);
+    [[nodiscard]] bool pitchColors() const { return m_pitchColors; }
+    /// Replace the sources of the two (default: media::MediaCache).
+    void setWaveBandsProvider(WaveBandsProvider provider);
+    void setColorStripProvider(ColorStripProvider provider);
     /// Media clips show their source in timecode after the name (spec 12.14; off by default).
     void setShowSourceTimecode(bool on);
     /// The silent areas Ripple Delete Silence will cut, per clip id, drawn red over the clips
@@ -572,6 +580,8 @@ private:
     TimelineViewOptions m_options;
     ClipThumbnails m_thumbMode = ClipThumbnails::Filmstrip;
     bool m_showWaveforms = true;
+    bool m_showColorStrip = false;
+    bool m_pitchColors = false;
     bool m_showSourceTimecode = false;
     bool m_syncingScrollBars = false;
     bool m_fitOnFirstShow = true;

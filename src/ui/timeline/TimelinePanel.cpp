@@ -203,6 +203,8 @@ TimelinePanel::TimelinePanel(AppContext& ctx, QWidget* parent)
     m_view = new TimelineWidget(ctx, m_controller, m_editorGroup);
     m_view->setClipThumbnails(m_viewThumbnails);
     m_view->setShowWaveforms(m_viewWaveforms);
+    m_view->setShowColorStrip(m_viewColorStrip);
+    m_view->setPitchColors(m_viewPitchColors);
     m_view->setShowSourceTimecode(m_viewSourceTimecode);
     editorLayout->addWidget(m_view, 1);
     setContentWidget(body);
@@ -584,6 +586,8 @@ QWidget* TimelinePanel::makeViewOptionsButton()
         : mode == QLatin1String("none")                  ? ClipThumbnails::None
                                                          : ClipThumbnails::Filmstrip;
     m_viewWaveforms = settings.value(QLatin1String(prefs::kTimelineWaveforms), true).toBool();
+    m_viewColorStrip = settings.value(QLatin1String(prefs::kTimelineColorStrip), false).toBool();
+    m_viewPitchColors = settings.value(QLatin1String(prefs::kTimelinePitchColors), false).toBool();
     m_viewSourceTimecode
         = settings.value(QLatin1String(prefs::kTimelineSourceTimecode), false).toBool();
     return button;
@@ -605,11 +609,21 @@ void TimelinePanel::fillViewOptionsMenu(QMenu& menu)
         a->setChecked(m_view->clipThumbnails() == mode);
         group->addAction(a);
     }
+    QAction* strip
+        = menu.addAction(tr("Color Strip"), this, [this](bool on) { setShowColorStrip(on); });
+    strip->setCheckable(true);
+    strip->setChecked(m_view->showColorStrip());
+    strip->setToolTip(tr("A thin strip with the most prominent colors of each video clip over time"));
     menu.addSection(tr("Audio Clips"));
     QAction* wave
         = menu.addAction(tr("Show Waveforms"), this, [this](bool on) { setShowWaveforms(on); });
     wave->setCheckable(true);
     wave->setChecked(m_view->showWaveforms());
+    QAction* pitch = menu.addAction(
+        tr("Color Waveforms by Pitch"), this, [this](bool on) { setPitchColors(on); });
+    pitch->setCheckable(true);
+    pitch->setChecked(m_view->pitchColors());
+    pitch->setToolTip(tr("Bass red, mids green, highs blue"));
     menu.addSection(tr("Clips"));
     QAction* tc = menu.addAction(
         tr("Show Source Timecode"), this, [this](bool on) { setShowSourceTimecode(on); });
@@ -643,6 +657,20 @@ void TimelinePanel::setShowSourceTimecode(bool on)
     m_viewSourceTimecode = on;
     m_view->setShowSourceTimecode(on);
     QSettings().setValue(QLatin1String(prefs::kTimelineSourceTimecode), on);
+}
+
+void TimelinePanel::setShowColorStrip(bool on)
+{
+    m_viewColorStrip = on;
+    m_view->setShowColorStrip(on);
+    QSettings().setValue(QLatin1String(prefs::kTimelineColorStrip), on);
+}
+
+void TimelinePanel::setPitchColors(bool on)
+{
+    m_viewPitchColors = on;
+    m_view->setPitchColors(on);
+    QSettings().setValue(QLatin1String(prefs::kTimelinePitchColors), on);
 }
 
 void TimelinePanel::setShowWaveforms(bool on)

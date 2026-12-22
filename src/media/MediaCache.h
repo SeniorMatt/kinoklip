@@ -2,6 +2,7 @@
 // MediaCache — asynchronous, cached thumbnails, poster frames and waveforms for the UI.
 #pragma once
 
+#include "media/ColorStripData.h"
 #include "media/WaveformData.h"
 
 #include <QCache>
@@ -91,6 +92,11 @@ public:
     /// no audio, in which case it stays nullptr).
     std::shared_ptr<const WaveformData> waveform(const QString& path);
 
+    /// The colour strip of the file's video (computeColorStrip()), on its own low priority
+    /// thread; waits while the program plays. A long file comes in parts, like waveform().
+    /// @return the cached data, or nullptr → colorStripReady(path) follows.
+    std::shared_ptr<const ColorStripData> colorStrip(const QString& path);
+
     /// Time actually used for a thumbnail request: rounded to a 0.5 s grid for heights up to
     /// 135 px (timeline strips) and to a 0.1 s grid above (hover/scrub previews). Stills → 0.
     static int64_t snapThumbnailTimeUs(int64_t timeUs, int height);
@@ -172,6 +178,8 @@ signals:
     void frameReady(const QString& path);
     /// The waveform of `path` became available; call waveform() again.
     void waveformReady(const QString& path);
+    /// More of the colour strip of `path` became available; call colorStrip() again.
+    void colorStripReady(const QString& path);
 
 private:
     enum class ImageKind {
@@ -203,6 +211,7 @@ private:
     void finishImage(const ImageRequest& request, const QImage& image);
     void dropApproximateImages();
     void runWaveformJob(const QString& path);
+    void runColorJob(const QString& path);
     void trimWaveforms(); ///< m_mutex held: drops the least recent waveforms that nobody asked for lately
     void finishWaveform(const QString& path, const std::shared_ptr<const WaveformData>& data);
     std::unique_ptr<VideoDecoder> acquireDecoder(const QString& path, bool softwareOnly = false);
@@ -216,6 +225,9 @@ private:
     qint64 m_waveformBudgetKb = 0;
     qint64 m_waveformKeepMs = 20000;
     QSet<QString> m_inFlight;
+    /// Colour strips are a few KiB each: bounded by number. m_mutex.
+    QCache<QString, std::shared_ptr<const ColorStripData>> m_colorStrips {2000};
+    QHash<QString, std::shared_ptr<const ColorStripData>> m_partialColorStrips;
     /// Waveforms still being computed: the part done so far (drawn until the job ends), m_mutex.
     QHash<QString, std::shared_ptr<const WaveformData>> m_partialWaveforms;
     QHash<QString, QString> m_approximate; ///< memory-cache key -> path of approximate tiles
@@ -238,6 +250,7 @@ private:
     std::atomic<bool> m_cancelled {false};
     QThreadPool m_imagePool; ///< thumbnails/posters: short jobs
     QThreadPool m_waveformPool; ///< waveforms: long jobs, kept apart so they cannot starve images
+    QThreadPool m_colorPool; ///< colour strips: long jobs, one at a time, low priority
 
     std::mutex m_decoderMutex;
     std::list<std::pair<QString, std::unique_ptr<VideoDecoder>>> m_idleDecoders; ///< MRU first

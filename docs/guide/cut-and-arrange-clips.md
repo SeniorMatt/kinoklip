@@ -24,6 +24,13 @@ To use only part of a clip:
 
    Or press **Shift+F12** (**Edit > Append at End**) to add it after the last clip.
 
+## See what is inside your clips
+
+In **Timeline View Options** (above the timeline), **Color Strip** draws a thin band of colours
+along each video clip, so you can spot a change of place at a glance. **Color Waveforms by Pitch**
+colours audio clips by pitch: bass red, mids green, highs blue. Both start switched off, and both
+take a moment to appear for a new file.
+
 ## Play your edit
 
 - **Space**: play and stop.

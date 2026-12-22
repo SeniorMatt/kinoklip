@@ -111,6 +111,8 @@ TimelineWidget::TimelineWidget(AppContext& ctx, TimelineController* controller, 
     connect(m_nestedPreview, &NestedPreview::ready, this, &TimelineWidget::refreshMedia);
     m_painter.setThumbnailProvider(m_nestedPreview->wrap(mediaCacheThumbnails()));
     m_painter.setWaveformProvider(m_nestedPreview->wrap(mediaCacheWaveforms()));
+    m_painter.setWaveBandsProvider(mediaCacheWaveBands());
+    m_painter.setColorStripProvider(mediaCacheColorStrips());
     connectMediaCache(this, [this] { refreshMedia(); });
 
     Timeline* timeline = ctx.project->timeline();
@@ -505,6 +507,8 @@ void TimelineWidget::paintEvent(QPaintEvent* event)
     }
     in.thumbnails = m_thumbMode;
     in.waveforms = m_showWaveforms;
+    in.colorStrip = m_showColorStrip;
+    in.pitchColors = m_pitchColors;
     in.sourceTimecode = m_showSourceTimecode;
     if (!m_silence.isEmpty())
         in.silence = &m_silence;
@@ -550,6 +554,34 @@ void TimelineWidget::setShowWaveforms(bool on)
     if (m_showWaveforms == on)
         return;
     m_showWaveforms = on;
+    repaintAll();
+}
+
+void TimelineWidget::setShowColorStrip(bool on)
+{
+    if (m_showColorStrip == on)
+        return;
+    m_showColorStrip = on;
+    repaintAll();
+}
+
+void TimelineWidget::setPitchColors(bool on)
+{
+    if (m_pitchColors == on)
+        return;
+    m_pitchColors = on;
+    repaintAll();
+}
+
+void TimelineWidget::setWaveBandsProvider(WaveBandsProvider provider)
+{
+    m_painter.setWaveBandsProvider(std::move(provider));
+    repaintAll();
+}
+
+void TimelineWidget::setColorStripProvider(ColorStripProvider provider)
+{
+    m_painter.setColorStripProvider(std::move(provider));
     repaintAll();
 }
 

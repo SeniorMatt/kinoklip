@@ -120,6 +120,8 @@ const QVector<Rule>& rules()
         add("deliver/presetStyle", Kind::Choice, 0, 0, {"dropdown", "tiles"});
         add("timeline/thumbnails", Kind::Choice, 0, 0, {"filmstrip", "headtail", "none"});
         add("timeline/waveforms", Kind::Bool);
+        add("timeline/colorStrip", Kind::Bool);
+        add("timeline/pitchColors", Kind::Bool);
         add("timeline/sourceTimecode", Kind::Bool);
         add("timeline/markerColor", Kind::Text, 0, 64);
         add("timeline/flagColor", Kind::Text, 0, 64);

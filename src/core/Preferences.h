@@ -85,6 +85,8 @@ inline constexpr char kInterfaceFont[] = "ui/interfaceFont";
 inline constexpr char kTimelineThumbnails[] = "timeline/thumbnails";
 /// Timeline View Options: bool, audio clips draw waveforms (default true).
 inline constexpr char kTimelineWaveforms[] = "timeline/waveforms";
+inline constexpr char kTimelineColorStrip[] = "timeline/colorStrip";
+inline constexpr char kTimelinePitchColors[] = "timeline/pitchColors";
 /// Colour of new markers: a markerColorPalette() id chosen in the marker button's menu
 /// (default "blue"; spec 18.17).
 inline constexpr char kNewMarkerColor[] = "timeline/markerColor";

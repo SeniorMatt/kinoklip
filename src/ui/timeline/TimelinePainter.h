@@ -164,6 +164,10 @@ struct TimelinePaintInput
     ClipThumbnails thumbnails = ClipThumbnails::Filmstrip;
     /// Audio clips draw their waveform (Timeline View Options); off = clip colour only.
     bool waveforms = true;
+    /// Video clips show their prominent colours over time in a thin strip (View Options).
+    bool colorStrip = false;
+    /// Waveforms are coloured by pitch: bass, mids, highs (View Options).
+    bool pitchColors = false;
     /// Media and nested clips show their source in timecode after the name (Timeline View
     /// Options > Show Source Timecode, spec 12.14); off by default like Resolve.
     bool sourceTimecode = false;
@@ -205,6 +209,8 @@ public:
     /// Sets the providers for thumbnails and waveforms (null = placeholders only).
     void setThumbnailProvider(ThumbnailProvider provider) { m_thumbnails = std::move(provider); }
     void setWaveformProvider(WaveformProvider provider) { m_waveforms = std::move(provider); }
+    void setWaveBandsProvider(WaveBandsProvider provider) { m_bands = std::move(provider); }
+    void setColorStripProvider(ColorStripProvider provider) { m_colors = std::move(provider); }
 
     /// Where the "fx" badge of a clip with effects is drawn: @p clipRect from
     /// TimelineLayout::clipRect(), @p viewRight the right edge of the view (the badge sticks to
@@ -255,6 +261,8 @@ private:
         const TimelinePaintInput& in, quint64 clipId, QRectF rect);
     void paintThumbnails(QPainter& p, const TimelinePaintInput& in, const ClipData& clip,
         const QRectF& content, const QRectF& visible);
+    void paintColorStrip(QPainter& p, const TimelinePaintInput& in, const ClipData& clip,
+        const QRectF& clipRect, const QRectF& strip);
     void paintWaveform(QPainter& p, const TimelinePaintInput& in, const ClipData& clip,
         const QRectF& content, const QRectF& visible, const QColor& color);
     /// The audio level line with its keys (LevelLines.h); @p clipRect = the whole clip.
@@ -312,6 +320,10 @@ private:
 
     ThumbnailProvider m_thumbnails;
     WaveformProvider m_waveforms;
+    WaveBandsProvider m_bands;
+    ColorStripProvider m_colors;
+    std::vector<float> m_bandLow, m_bandMid, m_bandHigh;
+    QImage m_stripRow; ///< one line of the colour strip, reused
     TimelinePaintStats* m_stats = nullptr;
 
     // Style

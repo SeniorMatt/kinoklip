@@ -31,6 +31,7 @@ contains *t* (exact for VFR too); requests before the first / after the last fra
 | `HwAccel.h` | `HwAccelMode {Auto, Off, Cuda, Vaapi, Vulkan}`, `setPreferredHwAccel()`, `hwCapabilities()` (for Preferences), `probedHwDevices()` (the backends already tried, opens nothing; for Help > Report a Bug). |
 | `WavWriter.h` | streams interleaved float samples into a 16/24-bit PCM WAV file, header patched on close (voice-over takes) |
 | `AudioDecoder.h` | `read(startSample48k, dst, frames)`: sample-accurate, zero-filled outside the media. Not thread-safe. |
+| `ColorStripData.h` | prominent colour of a video over time (the timeline's colour strip): `prominentColor()`, `computeColorStrip()` from keyframes, cache file |
 | `MediaCache.h` | Singleton: `thumbnail()`, `posterFrame()`, `waveform()` — return cached result or null + async job + signal. Memory LRU + disk cache. |
 | `WaveformData.h` | per 5 ms block and channel: min/max and RMS, linear (0 dBFS = ±32767, never normalised), plus a 4x multi-resolution summary for per-pixel-column `range()` queries; compute/save/load (format version 2). |
 | `SupportedFormats.h` | The registry of import extensions per `MediaCategory` (Video, Audio, Image, RawImage, ImageSequence); `dialogFilter()` for QFileDialog, `categoryFor()`, `isLikelyMedia()`. UI-only: acceptance is decided by `probe()`. |
@@ -245,7 +246,7 @@ For resampled sources the input is additionally aligned to a common grid point o
 
 * Thumbnail requests are snapped to raise the hit rate: height up to a multiple of 8 px, time to
   a 0.5 s grid (≤ 135 px high) or 0.1 s grid (larger). Draw the image scaled into your rect.
-* Disk layout: `<CacheLocation>/media/{thumbs,waveforms}/<sha1(abs path, mtime, size)>/…`
+* Disk layout: `<CacheLocation>/media/{thumbs,waveforms,colors}/<sha1(abs path, mtime, size)>/…`
   (JPEG for opaque thumbnails, PNG with alpha). A changed file gets a new directory.
 * Image jobs and waveform jobs run in separate pools so long waveform scans never starve
   thumbnails. Up to 4 decoders stay open between jobs so neighbouring thumbnails decode forward.

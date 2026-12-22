@@ -50,6 +50,9 @@ public:
     /// view, stored in the settings (prefs::kTimelineThumbnails / kTimelineWaveforms).
     void setClipThumbnails(ClipThumbnails mode);
     void setShowWaveforms(bool on);
+    /// Timeline View Options > Color Strip / Color Waveforms by Pitch (prefs, off by default).
+    void setShowColorStrip(bool on);
+    void setPitchColors(bool on);
     /// Timeline View Options > Show Source Timecode (prefs::kTimelineSourceTimecode).
     void setShowSourceTimecode(bool on);
 
@@ -92,6 +95,8 @@ private:
     void fillViewOptionsMenu(QMenu& menu);
     ClipThumbnails m_viewThumbnails = ClipThumbnails::Filmstrip;
     bool m_viewWaveforms = true;
+    bool m_viewColorStrip = false;
+    bool m_viewPitchColors = false;
     bool m_viewSourceTimecode = false;
     /// A QPointer: the viewport's paint events re-sync it, and a paint can still arrive while the
     /// panel is torn down (the tool bar and its slider are deleted before the view).

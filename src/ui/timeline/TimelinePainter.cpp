@@ -588,6 +588,15 @@ void TimelinePainter::paintClip(QPainter& p, const TimelinePaintInput& in, int r
         }
     }
 
+    // Colour strip: along the bottom of the picture, or along the top edge of a low row.
+    if (in.colorStrip && !offline && clip.kind == ClipKind::Media && track.type == TrackType::Video) {
+        enter(TimelinePaintStats::Thumbnails);
+        const bool low = content.height() < 6;
+        const double h = low ? 3.0 : std::clamp(std::floor(content.height() / 5.0), 4.0, 10.0);
+        const double y = low ? r.top() + 1 : content.bottom() - h;
+        paintColorStrip(p, in, clip, r, QRectF(visLeft, y, visible.width(), h));
+    }
+
     // Edges: highlight on top, dark outline around.
     enter(TimelinePaintStats::Body);
     if (m_r21) {
@@ -861,6 +870,54 @@ void TimelinePainter::paintThumbnails(QPainter& p, const TimelinePaintInput& in,
     p.restore();
 }
 
+void TimelinePainter::paintColorStrip(QPainter& p, const TimelinePaintInput& in,
+    const ClipData& clip, const QRectF& clipRect, const QRectF& strip)
+{
+    if (!m_colors || !in.mediaPool || !wants(strip))
+        return;
+    const MediaItem* item = in.mediaPool->item(clip.mediaId);
+    if (!item)
+        return;
+    const auto data = m_colors(item->path);
+    if (!data || data->size() == 0)
+        return;
+    // Columns are counted from the clip start, so they do not swim while scrolling.
+    const int first = std::max(0, int(std::floor(strip.left() - clipRect.left())));
+    const double x0 = clipRect.left() + first;
+    const double width = std::min(strip.right(), clipRect.right()) - x0;
+    const int columns = int(std::ceil(width));
+    if (columns <= 0)
+        return;
+    if (m_stripRow.width() < columns)
+        m_stripRow = QImage(std::max(columns, m_viewSize.width()), 1, QImage::Format_RGB32);
+    QRgb* out = reinterpret_cast<QRgb*>(m_stripRow.scanLine(0));
+    const double perColumn = 1.0 / in.layout->pixelsPerFrame();
+    const Rational fps = in.data->fps;
+    // Source time (trim, slip, speed, reverse, retime curve): exact every kStripChunk columns,
+    // straight in between.
+    constexpr int kStripChunk = 8;
+    int chunk = -1;
+    double us0 = 0, us1 = 0;
+    for (int c = 0; c < columns; ++c) {
+        const int at = first + c;
+        if (at / kStripChunk != chunk) {
+            chunk = at / kStripChunk;
+            const double f0 = chunk * kStripChunk * perColumn;
+            us0 = double(retime::sourceTimeUs(clip, f0, fps));
+            us1 = double(retime::sourceTimeUs(clip, f0 + kStripChunk * perColumn, fps));
+        }
+        int64_t us = int64_t(us0 + (us1 - us0) * (at % kStripChunk + 0.5) / kStripChunk);
+        if (clip.loop && clip.sourceDurationUs > 0) {
+            us %= clip.sourceDurationUs;
+            if (us < 0)
+                us += clip.sourceDurationUs;
+        }
+        out[c] = data->colorAt(us);
+    }
+    p.drawImage(QRectF(x0, strip.top(), width, strip.height()), m_stripRow,
+        QRectF(0, 0, width, 1));
+}
+
 namespace {
 // Speed bar field colours by kind of segment (SchemeColors speed* roles).
 QColor speedColor(const retime::Segment& s)
@@ -949,6 +1006,14 @@ constexpr int kRetimeChunkPx = 16;
 /// Below this speed, in either direction, retimed audio is muted (AudioMixer's
 /// kMinAudibleSpeed).
 constexpr double kMinAudibleSpeed = 0.02;
+/// Color Waveforms by Pitch: a dark ground, so the three colours read on every clip colour and
+/// in every scheme. Mids and highs carry less energy than the bass: their share is raised.
+constexpr QRgb kPitchGround = qRgb(0x1a, 0x1c, 0x20);
+constexpr QRgb kPitchLow = qRgb(0xff, 0x5c, 0x4d);
+constexpr QRgb kPitchMid = qRgb(0x5f, 0xd3, 0x5f);
+constexpr QRgb kPitchHigh = qRgb(0x55, 0xc4, 0xff);
+constexpr float kPitchMidGain = 1.5f;
+constexpr float kPitchHighGain = 2.5f;
 } // namespace
 
 void TimelinePainter::paintWaveform(QPainter& p, const TimelinePaintInput& in, const ClipData& clip,
@@ -962,6 +1027,13 @@ void TimelinePainter::paintWaveform(QPainter& p, const TimelinePaintInput& in, c
     const TimelineLayout& L = *in.layout;
     const Rational fps = in.data->fps;
     bool ok = false;
+    // (Nested timelines have no bands: they keep the plain waveform.)
+    bool pitch = in.pitchColors && m_bands && clip.kind != ClipKind::Nested;
+    if (pitch) {
+        m_bandLow.assign(size_t(columns), 0.0f);
+        m_bandMid.assign(size_t(columns), 0.0f);
+        m_bandHigh.assign(size_t(columns), 0.0f);
+    }
     if (m_waveforms && in.mediaPool) {
         const MediaItem* item = in.mediaPool->item(clip.mediaId);
         if ((item || clip.kind == ClipKind::Nested) && !retime::isRetimed(clip)) {
@@ -972,6 +1044,9 @@ void TimelinePainter::paintWaveform(QPainter& p, const TimelinePaintInput& in, c
             m_rms.resize(size_t(columns));
             ok = m_waveforms(clipPreviewPath(clip, item), startUs, usPerFrame / L.pixelsPerFrame(),
                 columns, m_peaks.data(), m_rms.data());
+            pitch = pitch && ok
+                && m_bands(clipPreviewPath(clip, item), startUs, usPerFrame / L.pixelsPerFrame(),
+                    columns, m_bandLow.data(), m_bandMid.data(), m_bandHigh.data());
         } else if (item || clip.kind == ClipKind::Nested) {
             // Retimed: the waveform follows the retime curve in chunks of kRetimeChunkPx
             // columns (each a straight piece of the curve); freeze pieces are drawn silent, as the
@@ -990,9 +1065,15 @@ void TimelinePainter::paintWaveform(QPainter& p, const TimelinePaintInput& in, c
                 const double speed = perColumn * L.pixelsPerFrame() / retime::frameUs(fps);
                 if (std::abs(speed) < kMinAudibleSpeed)
                     continue; // muted
+                const auto bands = [&](double start, double step) {
+                    pitch = pitch && ok
+                        && m_bands(path, start, step, n, m_bandLow.data() + c0,
+                            m_bandMid.data() + c0, m_bandHigh.data() + c0);
+                };
                 if (speed > 0) {
                     ok = m_waveforms(
                         path, us0, perColumn, n, m_peaks.data() + c0, m_rms.data() + c0);
+                    bands(us0, perColumn);
                 } else {
                     // Reversed: the columns cover the source from us1 up to us0; the first
                     // column on screen is the last of them.
@@ -1000,6 +1081,11 @@ void TimelinePainter::paintWaveform(QPainter& p, const TimelinePaintInput& in, c
                         path, us1, -perColumn, n, m_peaks.data() + c0, m_rms.data() + c0);
                     std::reverse(m_peaks.data() + c0, m_peaks.data() + c0 + n);
                     std::reverse(m_rms.data() + c0, m_rms.data() + c0 + n);
+                    bands(us1, -perColumn);
+                    if (pitch) {
+                        for (auto* v : {&m_bandLow, &m_bandMid, &m_bandHigh})
+                            std::reverse(v->data() + c0, v->data() + c0 + n);
+                    }
                 }
             }
         }
@@ -1019,6 +1105,39 @@ void TimelinePainter::paintWaveform(QPainter& p, const TimelinePaintInput& in, c
     const double constantGain
         = gainAt(vol == clip.audio.values.cend() ? keys::defaultValue(keys::VolumeDb) : vol->base);
     const double clipStart = double(clip.start);
+    if (pitch) {
+        // The outline is the peak; inside, from the centre out, bass, mids and highs in the
+        // share of their RMS. m_lines: one third of the columns per colour.
+        m_lines.resize(size_t(columns) * 3);
+        size_t count[3] = {0, 0, 0};
+        const double left = visible.left() + 0.5;
+        for (int c = 0; c < columns; ++c) {
+            const double gain = animated
+                ? gainAt(vol->valueAtTime(L.xToFrame(left + c) - clipStart))
+                : constantGain;
+            const double a = std::clamp(double(m_peaks[size_t(c)]) * gain, 0.0, 1.0) * half;
+            const float lo = m_bandLow[size_t(c)];
+            const float mi = m_bandMid[size_t(c)] * kPitchMidGain;
+            const float hi = m_bandHigh[size_t(c)] * kPitchHighGain;
+            const float sum = lo + mi + hi;
+            if (a < 0.5 || sum <= 0.0f)
+                continue;
+            // Drawn highs first (the whole height), mids over them, bass over both.
+            const double reach[3] = {a * lo / sum, a * (lo + mi) / sum, a};
+            for (int band = 0; band < 3; ++band) {
+                if (reach[band] >= 0.5)
+                    m_lines[size_t(band) * size_t(columns) + count[band]++]
+                        = QLineF(left + c, mid - reach[band], left + c, mid + reach[band]);
+            }
+        }
+        p.fillRect(visible, QColor(kPitchGround));
+        const QRgb colors[3] = {kPitchLow, kPitchMid, kPitchHigh};
+        for (int band = 2; band >= 0; --band) {
+            p.setPen(QColor(colors[band]));
+            p.drawLines(m_lines.data() + size_t(band) * size_t(columns), int(count[band]));
+        }
+        return;
+    }
     // m_lines: the peak lines in [0, columns), the RMS lines in [columns, 2 * columns).
     m_lines.resize(size_t(columns) * 2);
     const double x0 = visible.left() + 0.5;

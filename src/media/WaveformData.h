@@ -7,6 +7,7 @@
 #include <QVector>
 #include <QtGlobal>
 
+#include <array>
 #include <atomic>
 #include <cstdint>
 #include <functional>
@@ -25,6 +26,15 @@ struct WaveformColumn
     float rms = 0.0f; ///< root mean square of both channels
 };
 
+/// RMS of the three frequency bands of a stretch of audio, linear 0..1 of full scale: bass
+/// (below 250 Hz), mids and highs (above 4 kHz).
+struct WaveformBands
+{
+    float low = 0.0f;
+    float mid = 0.0f;
+    float high = 0.0f;
+};
+
 /// Audio overview for waveform drawing. Per channel, the minimum and maximum sample and the RMS
 /// of every 1/peaksPerSecond-second block of the 48 kHz decoded audio, linear, scaled from
 /// [-1, 1] to [-kWaveformScale, kWaveformScale] (never normalised: 0 dBFS is full scale).
@@ -36,6 +46,11 @@ struct WaveformData
     int peaksPerSecond = 200;
     QVector<qint16> minL, maxL, minR, maxR;
     QVector<qint16> rmsL, rmsR;
+    /// RMS of each band per block over both channels, stored as sqrt(rms) * 255 (one byte per
+    /// block and band keeps quiet highs apart). Empty when not measured.
+    QVector<quint8> bandLow, bandMid, bandHigh;
+    /// Mean squares of the bands, 4, 16, 64 ... blocks per entry (made by buildLevels()).
+    std::vector<std::vector<std::array<float, 3>>> bandLevels;
 
     /// Both channels merged, per block (levels[0]) and every next level 4 times coarser: the
     /// largest |sample| and the mean square of each 4^level blocks. Not stored on disk; made
@@ -58,6 +73,14 @@ struct WaveformData
     /// shorter than a block is interpolated between the neighbouring blocks, so zoomed-in
     /// views are smooth instead of stair steps. Requires buildLevels().
     WaveformColumn range(double t0Us, double t1Us) const;
+
+    bool hasBands() const
+    {
+        return size() > 0 && bandLow.size() == size() && bandMid.size() == size()
+            && bandHigh.size() == size();
+    }
+    /// Band RMS of the media time [t0Us, t1Us), like range(). Zero without bands.
+    WaveformBands bandRange(double t0Us, double t1Us) const;
 
     /// Approximate memory use in bytes (for cache budgets).
     qint64 memoryBytes() const;
