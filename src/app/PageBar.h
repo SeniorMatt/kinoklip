@@ -58,10 +58,17 @@ public:
 protected:
     void resizeEvent(QResizeEvent* event) override;
     void changeEvent(QEvent* event) override;
+    bool event(QEvent* event) override;
     void contextMenuEvent(QContextMenuEvent* event) override;
 
 private:
     void applyLook();
+    /// Too narrow for everything: the app's name goes first, then the names of the pages (the icons
+    /// stay, with their tool tips). They come back when there is room again.
+    void fitWidth();
+    [[nodiscard]] int labelledWidth(const QToolButton* button) const;
+    QPointer<QWidget> m_leading;
+    bool m_tight = false; ///< no room for the page names
     QList<QToolButton*> m_pageButtons;
     QHBoxLayout* m_buttons = nullptr;
     QHBoxLayout* m_root = nullptr;

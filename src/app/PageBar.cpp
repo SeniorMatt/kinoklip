@@ -35,6 +35,8 @@ constexpr int kButtonMinWidth = 112;
 constexpr int kIconsOnlyHeight = 30;
 constexpr int kVimOnlyHeight = 26;
 constexpr int kIconsOnlyButtonWidth = 56;
+constexpr int kSideWidth = 200; ///< the app name, and as much at the other end: the pages stay centred
+constexpr int kLeadingWidth = 260; ///< what the Vim mode line may use
 /// The switcher in the menu bar: QMenuBar sizes its row from the corner widget's raw size hint
 /// (setFixedHeight does not reach it), so a style whose tool buttons are taller than the menu
 /// titles (Breeze) made the whole row taller. The hint is capped by the property kkMaxHeight.
@@ -132,7 +134,6 @@ PageBar::PageBar(QWidget* parent)
     m_trailingLayout->setSpacing(14);
     m_trailingLayout->addStretch(1);
     m_root->addWidget(m_trailing);
-    constexpr int kSideWidth = 200;
     m_brand->setFixedWidth(kSideWidth);
     m_trailing->setFixedWidth(kSideWidth);
 }
@@ -280,6 +281,8 @@ void PageBar::addTrailingAction(QAction* action, const QString& iconName)
 void PageBar::setLeadingWidget(QWidget* widget)
 {
     m_root->insertWidget(0, widget);
+    m_leading = widget;
+    fitWidth();
 }
 
 void PageBar::setOverlayWidget(QWidget* widget)
@@ -291,9 +294,49 @@ void PageBar::setOverlayWidget(QWidget* widget)
     }
 }
 
+int PageBar::labelledWidth(const QToolButton* button) const
+{
+    const QString name = button->defaultAction() ? button->defaultAction()->iconText() : QString();
+    const int text = button->fontMetrics().horizontalAdvance(name);
+    return style::kinoklipActive() ? std::max(style::pageButtonWidth(), text + 20)
+                                   : std::max(kButtonMinWidth, text + kIconSize + 24);
+}
+
+void PageBar::fitWidth()
+{
+    if (!m_pagesVisible || m_pageButtons.isEmpty())
+        return;
+    int pages = m_buttons->spacing() * int(m_pageButtons.size() - 1);
+    for (const QToolButton* b : std::as_const(m_pageButtons))
+        pages += m_iconsOnly ? kIconsOnlyButtonWidth : labelledWidth(b);
+    // The mode line keeps a fixed share: its text changes all the time, the bar must not.
+    const int leading = m_leading && !m_leading->isHidden() ? kLeadingWidth : 0;
+    const bool brand = width() >= leading + 2 * kSideWidth + pages;
+    const int buttons = m_trailing->layout()->sizeHint().width();
+    const bool tight = width() < leading + (brand ? 2 * kSideWidth : buttons) + pages;
+    if (m_brand->isHidden() == brand)
+        m_brand->setVisible(brand);
+    const int trailing = brand ? kSideWidth : buttons;
+    if (m_trailing->minimumWidth() != trailing)
+        m_trailing->setFixedWidth(trailing);
+    if (tight != m_tight) {
+        m_tight = tight;
+        applyLook();
+    }
+}
+
+bool PageBar::event(QEvent* event)
+{
+    const bool result = QWidget::event(event);
+    if (event->type() == QEvent::LayoutRequest)
+        fitWidth();
+    return result;
+}
+
 void PageBar::resizeEvent(QResizeEvent* event)
 {
     QWidget::resizeEvent(event);
+    fitWidth();
     if (m_overlay)
         m_overlay->setGeometry(rect().adjusted(metrics::kSpaceM, 3, -metrics::kSpaceM, -3));
 }
@@ -336,6 +379,7 @@ void PageBar::changeEvent(QEvent* event)
 void PageBar::applyLook()
 {
     const bool kk = style::kinoklipActive();
+    const bool iconsOnly = m_iconsOnly || m_tight;
     const int fullHeight = kk ? style::pageBarHeight() : kBarHeight;
     const int barHeight = !m_pagesVisible ? kVimOnlyHeight
         : m_iconsOnly                    ? std::min(fullHeight, kIconsOnlyHeight)
@@ -344,7 +388,7 @@ void PageBar::applyLook()
     m_buttons->setSpacing(kk ? style::pageButtonGap() : metrics::kSpaceM);
     for (QToolButton* b : std::as_const(m_pageButtons)) {
         b->setProperty("kkPage", kk);
-        b->setToolButtonStyle(m_iconsOnly ? Qt::ToolButtonIconOnly
+        b->setToolButtonStyle(iconsOnly ? Qt::ToolButtonIconOnly
                 : kk                     ? Qt::ToolButtonTextUnderIcon
                                          : Qt::ToolButtonTextBesideIcon);
         const int icon = kk ? style::pageIcon() : kIconSize;
@@ -356,10 +400,10 @@ void PageBar::applyLook()
         b->setFont(kk ? uifonts::font(style::resolveLook() ? uifonts::Role::Body : uifonts::Role::Tiny, QFont()) : QFont());
         // A longer translation ("Быстрый монтаж") widens its button instead of being elided.
         int pageWidth = style::pageButtonWidth();
-        if (kk && !m_iconsOnly)
+        if (kk && !iconsOnly)
             pageWidth = std::max(pageWidth, b->fontMetrics().horizontalAdvance(name) + 20);
-        b->setMinimumWidth(m_iconsOnly ? kIconsOnlyButtonWidth : kk ? pageWidth : kButtonMinWidth);
-        b->setMaximumWidth(m_iconsOnly ? kIconsOnlyButtonWidth : kk ? pageWidth : QWIDGETSIZE_MAX);
+        b->setMinimumWidth(iconsOnly ? kIconsOnlyButtonWidth : kk ? pageWidth : kButtonMinWidth);
+        b->setMaximumWidth(iconsOnly ? kIconsOnlyButtonWidth : kk ? pageWidth : QWIDGETSIZE_MAX);
         if (kk) {
             b->setFixedHeight(barHeight - 1); // the bar's own top line
         } else {

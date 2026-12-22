@@ -5,6 +5,7 @@
 // page shortcuts and Vim mode keep working, the choice is stored and survives the Resolve look
 // switch.
 #include "app/MainWindow.h"
+#include "ui/common/VimOptions.h"
 #include "app/PageBar.h"
 #include "app/Theme.h"
 #include "app/pages/EditPage.h"
@@ -122,6 +123,46 @@ private slots:
         QVERIFY(button);
         QVERIFY2(button->width() >= button->fontMetrics().horizontalAdvance(longText),
             qPrintable(QString::number(button->width())));
+    }
+
+    // Half a screen with the Vim mode line: the page names ran into each other.
+    void a_narrow_window_never_lets_the_pages_overlap()
+    {
+        Fixture f;
+        f.window->show();
+        const auto check = [&](int width) {
+            PageBar* bar = f.window->pageBar();
+            f.window->resize(width, 900); // the window may have a larger smallest width
+            Fixture::settle();
+            QRect last;
+            for (QToolButton* b : bar->findChildren<QToolButton*>()) {
+                if (!b->property("kkPage").isValid() || !b->isVisible())
+                    continue;
+                const QRect r(b->mapTo(bar, QPoint(0, 0)), b->size());
+                if (last.isValid() && r.left() <= last.right())
+                    return QStringLiteral("%1 px: %2 overlaps").arg(width).arg(b->text());
+                if (b->width() < b->minimumWidth() || r.right() > bar->width())
+                    return QStringLiteral("%1 px: %2 is squeezed").arg(width).arg(b->text());
+                last = r;
+            }
+            return last.isValid() ? QString() : QStringLiteral("no pages");
+        };
+        for (const bool vim : {false, true}) {
+            f.actions.action(QLatin1String(vimopts::kActionId))->setChecked(vim);
+            for (const int width : {1600, 1280, 1024, 900}) {
+                const QString wrong = check(width);
+                QVERIFY2(wrong.isEmpty(), qPrintable(wrong));
+            }
+        }
+        f.window->resize(1600, 900);
+        Fixture::settle();
+        QToolButton* page = nullptr;
+        for (QToolButton* b : f.window->pageBar()->findChildren<QToolButton*>()) {
+            if (b->property("kkPage").isValid())
+                page = b;
+        }
+        QVERIFY(page && page->toolButtonStyle() != Qt::ToolButtonIconOnly); // the names are back
+        f.actions.action(QLatin1String(vimopts::kActionId))->setChecked(false);
     }
 
     void icons_only_makes_the_bar_shorter()
