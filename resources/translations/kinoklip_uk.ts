@@ -26789,8 +26789,12 @@ Import files with %1 or drop them here.</source>
         <translation>Видалити всі маркери</translation>
     </message>
     <message>
-        <source>Create Subtitles from Audio</source>
-        <translation>Створити субтитри зі звуку</translation>
+        <source>Create Subtitles from Audio…</source>
+        <translation>Створити субтитри зі звуку…</translation>
+    </message>
+    <message>
+        <source>Subtitles</source>
+        <translation>Субтитри</translation>
     </message>
 </context>
 <context>

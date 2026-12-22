@@ -26770,8 +26770,12 @@ Dateien mit %1 importieren oder hier ablegen.</translation>
         <translation>Alle Marker löschen</translation>
     </message>
     <message>
-        <source>Create Subtitles from Audio</source>
-        <translation>Untertitel aus Ton erstellen</translation>
+        <source>Create Subtitles from Audio…</source>
+        <translation>Untertitel aus Ton erstellen…</translation>
+    </message>
+    <message>
+        <source>Subtitles</source>
+        <translation>Untertitel</translation>
     </message>
 </context>
 <context>

@@ -26789,8 +26789,12 @@ Import files with %1 or drop them here.</source>
         <translation>Удалить все маркеры</translation>
     </message>
     <message>
-        <source>Create Subtitles from Audio</source>
-        <translation>Создать субтитры из звука</translation>
+        <source>Create Subtitles from Audio…</source>
+        <translation>Создать субтитры из звука…</translation>
+    </message>
+    <message>
+        <source>Subtitles</source>
+        <translation>Субтитры</translation>
     </message>
 </context>
 <context>

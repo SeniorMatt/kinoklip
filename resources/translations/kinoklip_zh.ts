@@ -26751,8 +26751,12 @@ Import files with %1 or drop them here.</source>
         <translation>删除所有标记</translation>
     </message>
     <message>
-        <source>Create Subtitles from Audio</source>
-        <translation>从音频创建字幕</translation>
+        <source>Create Subtitles from Audio…</source>
+        <translation>从音频创建字幕…</translation>
+    </message>
+    <message>
+        <source>Subtitles</source>
+        <translation>字幕</translation>
     </message>
 </context>
 <context>

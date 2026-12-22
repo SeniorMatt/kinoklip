@@ -26770,8 +26770,12 @@ Importar archivos con %1 o soltarlos aquí.</translation>
         <translation>Eliminar todos los marcadores</translation>
     </message>
     <message>
-        <source>Create Subtitles from Audio</source>
-        <translation>Crear subtítulos desde el audio</translation>
+        <source>Create Subtitles from Audio…</source>
+        <translation>Crear subtítulos desde el audio…</translation>
+    </message>
+    <message>
+        <source>Subtitles</source>
+        <translation>Subtítulos</translation>
     </message>
 </context>
 <context>

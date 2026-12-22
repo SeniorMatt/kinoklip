@@ -300,8 +300,10 @@ Menu timelineMenu()
         A("edit.join", "Join Clips"),
         A("timeline.detect_scene_cuts", "Detect Scene Cuts"),
         A("timeline.add_transition", "Add Transition"),
-        A("timeline.add_subtitle", "Add Subtitle"),
-        A("timeline.create_subtitles", "Create Subtitles from Audio"),
+        M("Subtitles", {
+            A("timeline.add_subtitle", "Add Subtitle"),
+            A("timeline.create_subtitles", "Create Subtitles from Audio…"),
+        }),
         S(),
         A("timeline.snapping", "Snapping"),
         A("timeline.linked_selection", "Linked Selection"),
