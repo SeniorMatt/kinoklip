@@ -4851,3 +4851,9 @@ Fusion's Camera Tracker, from its public documentation; the solver is our own (d
 | --- | --- | --- |
 | 358.1 | Checked buttons of the timeline tool bar (edit tool, snapping, linked selection) show their glyph on a filled plate that stands out from the bar by at least 3:1. The dark Resolve look with the Kinoklip style keeps Resolve's white-against-grey glyphs. | Done (test_toggleclarity) |
 | 358.2 | An off glyph of a track header is half way, by contrast, between the header and the text, so it differs from both in light and dark schemes. | Done (test_toggleclarity) |
+
+## 359. Scrolling a panel never changes a setting
+
+| # | Behaviour | Status |
+| --- | --- | --- |
+| 359.1 | Over a list, number field or slider in a scrolling panel (render settings, preferences, Inspector) the mouse wheel scrolls the panel. The field takes the wheel only after it was clicked or reached with Tab, as the Inspector's own number fields do. | Done (test_wheelguard) |

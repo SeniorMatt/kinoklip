@@ -32,7 +32,7 @@ set(KK_TESTS_QUICK
   test_quicktools
   test_objectremoval
   test_gizmo3d test_materials3d test_model3d
-  test_toggleclarity
+  test_wheelguard test_toggleclarity
   test_mediaintiming
   test_cliploop
   test_online
