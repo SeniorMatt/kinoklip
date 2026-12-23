@@ -3901,8 +3901,8 @@ The program was probably closed by the system because the computer ran out of me
         <translation>Копирует автора и лицензию всех материалов из интернета, использованных на текущем таймлайне, для вставки в описание.</translation>
     </message>
     <message>
-        <source>Shows or hides the Online Resources panel, which searches free stock video, photos and audio.</source>
-        <translation>Показывает или скрывает панель «Интернет-ресурсы» для поиска бесплатных стоковых видео, фото и аудио.</translation>
+        <source>Shows or hides the Online Resources panel, which searches free video, photos, audio and SVG icons.</source>
+        <translation>Показывает или скрывает панель «Интернет-ресурсы» для поиска бесплатных видео, фото, аудио и значков SVG.</translation>
     </message>
 </context>
 <context>
@@ -45320,8 +45320,8 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
         <translation>Поиск бесплатных материалов</translation>
     </message>
     <message>
-        <source>Searches free stock video, photos and audio and shows each result&apos;s author and licence; import a result or drag it onto the media pool or the timeline.</source>
-        <translation>Ищет бесплатные видео, фото и аудио и показывает автора и лицензию каждого результата; импортируйте его или перетащите в медиапул или на таймлайн.</translation>
+        <source>Searches free video, photos, audio and SVG icons and shows each result&apos;s author and licence; import a result or drag it onto the media pool or the timeline.</source>
+        <translation>Ищет бесплатные видео, фото, аудио и значки SVG и показывает автора и лицензию каждого результата; импортируйте его или перетащите в медиапул или на таймлайн.</translation>
     </message>
     <message>
         <source>Searching %1…</source>
@@ -45358,6 +45358,14 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>unknown</source>
         <translation>неизвестен</translation>
+    </message>
+    <message>
+        <source>SVG</source>
+        <translation>SVG</translation>
+    </message>
+    <message>
+        <source>Icons, logos and drawings that stay sharp at any size</source>
+        <translation>Значки, логотипы и рисунки, чёткие при любом размере</translation>
     </message>
 </context>
 <context>
@@ -45537,6 +45545,22 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>unknown author</source>
         <translation>неизвестен</translation>
+    </message>
+    <message>
+        <source>File type</source>
+        <translation>Тип файла</translation>
+    </message>
+    <message>
+        <source>Color of one-color icons</source>
+        <translation>Цвет одноцветных значков</translation>
+    </message>
+    <message>
+        <source>One-color icons: White</source>
+        <translation>Одноцветные значки: белые</translation>
+    </message>
+    <message>
+        <source>One-color icons: Black</source>
+        <translation>Одноцветные значки: чёрные</translation>
     </message>
 </context>
 <context>

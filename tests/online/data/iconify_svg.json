@@ -1,0 +1,65 @@
+{
+ "icons": [
+  "devicon:gentoo",
+  "simple-icons:gentoo",
+  "selfhst:gentoo",
+  "arcticons:gentoo"
+ ],
+ "total": 4,
+ "limit": 64,
+ "start": 0,
+ "collections": {
+  "devicon": {
+   "name": "Devicon",
+   "author": {
+    "name": "konpa",
+    "url": "https://github.com/devicons/devicon/tree/master"
+   },
+   "license": {
+    "title": "MIT",
+    "spdx": "MIT",
+    "url": "https://github.com/devicons/devicon/blob/master/LICENSE"
+   },
+   "palette": true
+  },
+  "simple-icons": {
+   "name": "Simple Icons",
+   "author": {
+    "name": "Simple Icons Collaborators",
+    "url": "https://github.com/simple-icons/simple-icons"
+   },
+   "license": {
+    "title": "CC0 1.0",
+    "spdx": "CC0-1.0",
+    "url": "https://github.com/simple-icons/simple-icons/blob/develop/LICENSE.md"
+   },
+   "palette": false
+  },
+  "selfhst": {
+   "name": "selfh.st/icons",
+   "author": {
+    "name": "selfh.st",
+    "url": "https://github.com/selfhst/icons"
+   },
+   "license": {
+    "title": "CC BY 4.0",
+    "spdx": "CC-BY-4.0",
+    "url": "https://github.com/selfhst/icons/blob/main/LICENSE"
+   },
+   "palette": true
+  },
+  "arcticons": {
+   "name": "Arcticons",
+   "author": {
+    "name": "Donnnno",
+    "url": "https://github.com/Arcticons-Team/Arcticons"
+   },
+   "license": {
+    "title": "CC BY-SA 4.0",
+    "spdx": "CC-BY-SA-4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   "palette": false
+  }
+ }
+}

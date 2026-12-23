@@ -4,6 +4,7 @@
 #include "render/FontReload.h"
 #include "render/TitleRenderer.h"
 
+#include <QDir>
 #include <QDirIterator>
 #include <QFile>
 #include <QFontComboBox>
@@ -82,7 +83,8 @@ private slots:
 
     void environmentOverridesFolders()
     {
-        qputenv("KK_FONT_DIRS", "/tmp/a:/tmp/b");
+        const QString both = QStringLiteral("/tmp/a") + QDir::listSeparator() + QStringLiteral("/tmp/b");
+        qputenv("KK_FONT_DIRS", both.toLocal8Bit());
         QCOMPARE(fonts::defaultFontDirs(), (QStringList {"/tmp/a", "/tmp/b"}));
         qunsetenv("KK_FONT_DIRS");
         QVERIFY(fonts::defaultFontDirs().contains(QStringLiteral("/usr/share/fonts")));

@@ -3901,8 +3901,8 @@ The program was probably closed by the system because the computer ran out of me
         <translation>Копіює автора та ліцензію всіх матеріалів з інтернету, використаних на поточному таймлайні, для вставлення в опис.</translation>
     </message>
     <message>
-        <source>Shows or hides the Online Resources panel, which searches free stock video, photos and audio.</source>
-        <translation>Показує або ховає панель «Інтернет-ресурси» для пошуку безкоштовних стокових відео, фото та аудіо.</translation>
+        <source>Shows or hides the Online Resources panel, which searches free video, photos, audio and SVG icons.</source>
+        <translation>Показує або ховає панель «Інтернет-ресурси» для пошуку безкоштовних відео, фото, аудіо та значків SVG.</translation>
     </message>
 </context>
 <context>
@@ -45320,8 +45320,8 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
         <translation>Пошук безкоштовних матеріалів</translation>
     </message>
     <message>
-        <source>Searches free stock video, photos and audio and shows each result&apos;s author and licence; import a result or drag it onto the media pool or the timeline.</source>
-        <translation>Шукає безкоштовні відео, фото та аудіо й показує автора та ліцензію кожного результату; імпортуйте його або перетягніть у медіапул чи на таймлайн.</translation>
+        <source>Searches free video, photos, audio and SVG icons and shows each result&apos;s author and licence; import a result or drag it onto the media pool or the timeline.</source>
+        <translation>Шукає безкоштовні відео, фото, аудіо та значки SVG й показує автора та ліцензію кожного результату; імпортуйте його або перетягніть у медіапул чи на таймлайн.</translation>
     </message>
     <message>
         <source>Searching %1…</source>
@@ -45358,6 +45358,14 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>unknown</source>
         <translation>невідомий</translation>
+    </message>
+    <message>
+        <source>SVG</source>
+        <translation>SVG</translation>
+    </message>
+    <message>
+        <source>Icons, logos and drawings that stay sharp at any size</source>
+        <translation>Значки, логотипи та малюнки, чіткі за будь-якого розміру</translation>
     </message>
 </context>
 <context>
@@ -45537,6 +45545,22 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>unknown author</source>
         <translation>невідомий</translation>
+    </message>
+    <message>
+        <source>File type</source>
+        <translation>Тип файлу</translation>
+    </message>
+    <message>
+        <source>Color of one-color icons</source>
+        <translation>Колір одноколірних значків</translation>
+    </message>
+    <message>
+        <source>One-color icons: White</source>
+        <translation>Одноколірні значки: білі</translation>
+    </message>
+    <message>
+        <source>One-color icons: Black</source>
+        <translation>Одноколірні значки: чорні</translation>
     </message>
 </context>
 <context>

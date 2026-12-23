@@ -70,7 +70,7 @@ bool Result::fromJson(const QByteArray& json, Result* out)
     r.provider = text("provider");
     const Provider* service = online::provider(r.provider);
     const int kind = o.value(QLatin1String("kind")).toInt(-1);
-    if (!service || kind < 0 || kind > int(Kind::Audio))
+    if (!service || kind < 0 || kind > int(Kind::Vector))
         return false;
     r.kind = Kind(kind);
     r.id = plainText(text("id"));
@@ -99,8 +99,12 @@ QString licenceIdFrom(const QString& text)
     QString id = text.trimmed().toLower().left(60);
     id.replace(QLatin1Char(' '), QLatin1Char('-'));
     id.replace(QLatin1Char('_'), QLatin1Char('-'));
-    if (id == QLatin1String("pexels"))
+    if (id == QLatin1String("pexels") || id == QLatin1String("open"))
         return id;
+    // Icon sets use free software licences: commercial use and changes are allowed.
+    static const QStringList software {"mit", "apache", "isc", "ofl", "bsd", "mpl", "unlicense"};
+    if (software.contains(id.section(QLatin1Char('-'), 0, 0)))
+        return QStringLiteral("open");
     if (id.startsWith(QLatin1String("cc0")) || id == QLatin1String("zero"))
         return QStringLiteral("cc0");
     if (id == QLatin1String("pdm") || id.startsWith(QLatin1String("pd"))
@@ -200,7 +204,7 @@ QString mediaExtension(const QString& candidate)
         e = QStringLiteral("mp3"); // Jamendo's name for its MP3 downloads
     static const QStringList known {"mp4", "m4v", "mov", "webm", "ogv", "mkv", "mpg", "mpeg",
         "ogg", "oga", "opus", "mp3", "wav", "flac", "m4a", "aac", "mid", "jpg", "jpeg", "png",
-        "gif", "tif", "tiff", "webp"};
+        "gif", "tif", "tiff", "webp", "svg"};
     return known.contains(e) && e != QLatin1String("mid") ? e : QString();
 }
 

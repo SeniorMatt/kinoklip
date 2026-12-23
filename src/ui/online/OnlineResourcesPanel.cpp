@@ -23,10 +23,12 @@
 #include <QListWidget>
 #include <QMediaPlayer>
 #include <QMimeData>
+#include <QPainter>
 #include <QPushButton>
 #include <QScrollArea>
 #include <QScrollBar>
 #include <QSettings>
+#include <QSvgRenderer>
 #include <QTabBar>
 #include <QTemporaryDir>
 #include <QTimer>
@@ -72,9 +74,47 @@ protected:
     }
 };
 
+/// @p image on a grey checkerboard, so that white and black logos without a background both show.
+QImage onChecks(const QImage& image)
+{
+    if (image.isNull() || !image.hasAlphaChannel())
+        return image;
+    constexpr int kCheck = 8;
+    QImage out(image.size(), QImage::Format_RGB32);
+    QPainter painter(&out);
+    for (int y = 0; y < out.height(); y += kCheck)
+        for (int x = 0; x < out.width(); x += kCheck)
+            painter.fillRect(x, y, kCheck, kCheck,
+                (x + y) / kCheck % 2 ? QColor(0x7a, 0x7a, 0x7a) : QColor(0x88, 0x88, 0x88));
+    painter.drawImage(0, 0, image);
+    return out;
+}
+
+/// Draws a server's SVG; a null image for anything else.
+QImage drawSvg(const QByteArray& data, QSize bound)
+{
+    if (!data.left(1024).contains("<svg"))
+        return {};
+    QSvgRenderer renderer(data);
+    const QSize size = renderer.defaultSize();
+    if (!renderer.isValid() || size.isEmpty())
+        return {};
+    constexpr int kMargin = 6;
+    QImage image(bound, QImage::Format_ARGB32_Premultiplied);
+    image.fill(Qt::transparent);
+    QRectF area(QPointF(), QSizeF(size).scaled(bound - QSize(2 * kMargin, 2 * kMargin), Qt::KeepAspectRatio));
+    area.moveCenter(QRectF(image.rect()).center());
+    QPainter painter(&image);
+    painter.setRenderHint(QPainter::Antialiasing);
+    renderer.render(&painter, area);
+    return image;
+}
+
 /// Decodes a server's picture without trusting its size.
 QImage decode(const QByteArray& data, QSize bound)
 {
+    if (const QImage svg = drawSvg(data, bound); !svg.isNull())
+        return onChecks(svg);
     QBuffer buffer;
     buffer.setData(data);
     buffer.open(QIODevice::ReadOnly);
@@ -83,7 +123,7 @@ QImage decode(const QByteArray& data, QSize bound)
     if (!size.isValid() || size.width() > 8192 || size.height() > 8192)
         return {};
     reader.setScaledSize(size.scaled(bound, Qt::KeepAspectRatio));
-    return reader.read();
+    return onChecks(reader.read());
 }
 
 QLabel* textLabel()
@@ -110,7 +150,7 @@ OnlineResourcesPanel::OnlineResourcesPanel(AppContext& ctx, QWidget* parent)
     setObjectName(QStringLiteral("OnlineResourcesPanel"));
     setPanelKey(QStringLiteral("online_resources")); // in-app help: panel:online_resources
     setPanelInfo(this, tr("Online Resources"),
-        tr("Searches free stock video, photos and audio and shows each result's author and "
+        tr("Searches free video, photos, audio and SVG icons and shows each result's author and "
            "licence; import a result or drag it onto the media pool or the timeline."));
 
     auto* body = new QWidget;
@@ -141,6 +181,8 @@ OnlineResourcesPanel::OnlineResourcesPanel(AppContext& ctx, QWidget* parent)
     m_tabs->addTab(tr("Video"));
     m_tabs->addTab(tr("Photos"));
     m_tabs->addTab(tr("Audio"));
+    m_tabs->addTab(tr("SVG"));
+    m_tabs->setTabToolTip(int(Kind::Vector), tr("Icons, logos and drawings that stay sharp at any size"));
     layout->addWidget(m_tabs);
 
     auto combo = [](const char* name) {
@@ -156,7 +198,7 @@ OnlineResourcesPanel::OnlineResourcesPanel(AppContext& ctx, QWidget* parent)
     m_filterRow = new QWidget;
     auto* filterLayout = new QHBoxLayout(m_filterRow);
     filterLayout->setContentsMargins(0, 0, 0, 0);
-    for (const char* name : {"OnlineFilter1", "OnlineFilter2"}) {
+    for (const char* name : {"OnlineFilter1", "OnlineFilter2", "OnlineFilter3"}) {
         m_filters << combo(name);
         filterLayout->addWidget(m_filters.last(), 1);
         connect(m_filters.last(), &QComboBox::activated, this, &OnlineResourcesPanel::criteriaChanged);
@@ -265,6 +307,7 @@ OnlineResourcesPanel::OnlineResourcesPanel(AppContext& ctx, QWidget* parent)
         criteriaChanged();
     });
     connect(m_service, &QComboBox::activated, this, [this] {
+        m_chosenService.insert(int(kind()), m_service->currentData().toString());
         fillFilters();
         criteriaChanged();
     });
@@ -287,12 +330,14 @@ Kind OnlineResourcesPanel::kind() const
 
 void OnlineResourcesPanel::fillServices()
 {
-    const QString previous = m_service->currentData().toString();
+    // The SVG tab starts with Iconify, its first service, not with the one of the tab before.
+    const QString wanted = m_chosenService.value(int(kind()),
+        kind() == Kind::Vector ? QString() : m_service->currentData().toString());
     m_service->clear();
     for (const Provider* p : online::providers())
         if (p->kinds().contains(kind()))
             m_service->addItem(p->name(), p->id());
-    m_service->setCurrentIndex(std::max(0, m_service->findData(previous)));
+    m_service->setCurrentIndex(std::max(0, m_service->findData(wanted)));
     fillFilters();
 }
 
@@ -310,7 +355,10 @@ void OnlineResourcesPanel::fillFilters()
         box->setProperty("filterId", f.id);
         box->setToolTip(f.label);
         for (const auto& [value, label] : f.options)
-            box->addItem(value.isEmpty() ? tr("%1: Any").arg(f.label) : label, value);
+            box->addItem(!value.isEmpty() ? label
+                    : f.unset.isEmpty() ? tr("%1: Any").arg(f.label)
+                                        : f.unset,
+                value);
     }
     updateNotice();
 }
@@ -533,13 +581,14 @@ void OnlineResourcesPanel::showDetails()
                   .arg(r->sourceUrl.toString(QUrl::FullyEncoded).toHtmlEscaped(),
                       tr("Source page on %1").arg(p ? p->name() : QString()).toHtmlEscaped()));
     m_link->setToolTip(r->sourceUrl.host());
-    m_play->setVisible(r->kind != Kind::Photo && !r->previewUrl.isEmpty());
+    const bool still = r->kind == Kind::Photo || r->kind == Kind::Vector;
+    m_play->setVisible(!still && !r->previewUrl.isEmpty());
     m_play->setEnabled(true);
     m_play->setText(tr("Play"));
 
     // The larger picture (the thumbnail of a video or a sound).
     m_picture->clear();
-    const QUrl url = r->kind == Kind::Photo && !r->previewUrl.isEmpty() ? r->previewUrl : r->thumbUrl;
+    const QUrl url = still && !r->previewUrl.isEmpty() ? r->previewUrl : r->thumbUrl;
     m_picture->setVisible(!url.isEmpty());
     if (url.isEmpty() || !p)
         return;

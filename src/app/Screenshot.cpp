@@ -530,12 +530,14 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
     AppContext& ctx = window.context();
     int delayMs = kSettleDelayMs;
     // KK_SCREENSHOT_ONLINE=words searches the page's Online Resources panel for them (goes
-    // online) and picks the first result.
+    // online) and picks the first result; KK_SCREENSHOT_ONLINE_TAB=3 on its SVG tab.
     auto searchOnline = [&delayMs](QWidget* page) {
         const QString words = qEnvironmentVariable("KK_SCREENSHOT_ONLINE");
         auto* online = page->findChild<OnlineResourcesPanel*>();
         if (!online || online->isHidden() || words.isEmpty())
             return;
+        online->findChild<QTabBar*>(QStringLiteral("OnlineTabs"))
+            ->setCurrentIndex(qEnvironmentVariableIntValue("KK_SCREENSHOT_ONLINE_TAB"));
         online->findChild<QLineEdit*>(QStringLiteral("OnlineSearch"))->setText(words);
         online->search();
         auto* results = online->findChild<QListWidget*>(QStringLiteral("OnlineResults"));

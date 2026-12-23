@@ -3893,8 +3893,8 @@ Das Programm wurde wahrscheinlich vom System beendet, weil der Arbeitsspeicher d
         <translation>Kopiert Urheber und Lizenz aller in der aktuellen Timeline verwendeten Online-Medien, fertig zum Einfügen in eine Beschreibung.</translation>
     </message>
     <message>
-        <source>Shows or hides the Online Resources panel, which searches free stock video, photos and audio.</source>
-        <translation>Blendet das Fenster „Online-Medien“ ein oder aus, das freie Videos, Fotos und Audiodateien sucht.</translation>
+        <source>Shows or hides the Online Resources panel, which searches free video, photos, audio and SVG icons.</source>
+        <translation>Blendet das Fenster „Online-Medien“ ein oder aus, das freie Videos, Fotos, Audiodateien und SVG-Symbole sucht.</translation>
     </message>
 </context>
 <context>
@@ -45292,8 +45292,8 @@ Clips, Marker und Effekte bleiben zeitgleich und die Keyframes werden neu getakt
         <translation>Freie Medien suchen</translation>
     </message>
     <message>
-        <source>Searches free stock video, photos and audio and shows each result&apos;s author and licence; import a result or drag it onto the media pool or the timeline.</source>
-        <translation>Sucht freie Videos, Fotos und Audiodateien und zeigt zu jedem Treffer Urheber und Lizenz; Treffer importieren oder auf den Medienpool oder die Timeline ziehen.</translation>
+        <source>Searches free video, photos, audio and SVG icons and shows each result&apos;s author and licence; import a result or drag it onto the media pool or the timeline.</source>
+        <translation>Sucht freie Videos, Fotos, Audiodateien und SVG-Symbole und zeigt zu jedem Treffer Urheber und Lizenz; Treffer importieren oder auf den Medienpool oder die Timeline ziehen.</translation>
     </message>
     <message>
         <source>Searching %1…</source>
@@ -45330,6 +45330,14 @@ Clips, Marker und Effekte bleiben zeitgleich und die Keyframes werden neu getakt
     <message>
         <source>unknown</source>
         <translation>unbekannt</translation>
+    </message>
+    <message>
+        <source>SVG</source>
+        <translation>SVG</translation>
+    </message>
+    <message>
+        <source>Icons, logos and drawings that stay sharp at any size</source>
+        <translation>Symbole, Logos und Zeichnungen, die in jeder Größe scharf bleiben</translation>
     </message>
 </context>
 <context>
@@ -45509,6 +45517,22 @@ Clips, Marker und Effekte bleiben zeitgleich und die Keyframes werden neu getakt
     <message>
         <source>unknown author</source>
         <translation>unbekanntem Urheber</translation>
+    </message>
+    <message>
+        <source>File type</source>
+        <translation>Dateityp</translation>
+    </message>
+    <message>
+        <source>Color of one-color icons</source>
+        <translation>Farbe einfarbiger Symbole</translation>
+    </message>
+    <message>
+        <source>One-color icons: White</source>
+        <translation>Einfarbige Symbole: Weiß</translation>
+    </message>
+    <message>
+        <source>One-color icons: Black</source>
+        <translation>Einfarbige Symbole: Schwarz</translation>
     </message>
 </context>
 <context>

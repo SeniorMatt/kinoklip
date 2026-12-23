@@ -6,6 +6,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QRegularExpression>
 #include <QUrlQuery>
 
 #include <algorithm>
@@ -77,7 +78,7 @@ QJsonObject document(const QByteArray& json, SearchPage* page)
 Filter filter(const char* id, const QString& label, QVector<QPair<QString, QString>> options)
 {
     options.prepend({QString(), tr("Any")});
-    return {QLatin1String(id), label, options};
+    return {QLatin1String(id), label, options, {}};
 }
 
 /// Adds the chosen filter as @p parameter if its value is one the filter offers.
@@ -109,27 +110,35 @@ public:
     QString id() const override { return QStringLiteral("commons"); }
     QString name() const override { return QStringLiteral("Wikimedia Commons"); }
     QUrl homepage() const override { return QUrl(QStringLiteral("https://commons.wikimedia.org")); }
-    QVector<Kind> kinds() const override { return {Kind::Video, Kind::Photo, Kind::Audio}; }
+    QVector<Kind> kinds() const override { return {Kind::Video, Kind::Photo, Kind::Audio, Kind::Vector}; }
     QString apiHost() const override { return QStringLiteral("commons.wikimedia.org"); }
 
-    QVector<Filter> filters(Kind) const override
+    /// The values are search terms of Commons' own search.
+    QVector<Filter> filters(Kind kind) const override
     {
-        return {filter("licence", tr("Licence"),
+        QVector<Filter> all {filter("licence", tr("Licence"),
             {{QStringLiteral("haswbstatement:P6216=Q19652"), tr("Public domain")},
                 {QStringLiteral("haswbstatement:P275=Q6938433"), QStringLiteral("CC0")}})};
+        if (kind == Kind::Photo)
+            all << filter("type", tr("File type"),
+                {{QStringLiteral("filemime:png"), QStringLiteral("PNG")},
+                    {QStringLiteral("filemime:jpeg"), QStringLiteral("JPEG")}});
+        return all;
     }
 
     QUrl searchUrl(const Query& query) const override
     {
         QString search = query.kind == Kind::Video ? QStringLiteral("filetype:video ")
             : query.kind == Kind::Audio            ? QStringLiteral("filetype:audio ")
+            : query.kind == Kind::Vector           ? QStringLiteral("filemime:svg ")
                                                    : QStringLiteral("filetype:bitmap ");
         search += query.text.simplified().left(200);
-        const QString licence = query.filters.value(QStringLiteral("licence"));
-        const QVector<Filter> offered = filters(query.kind);
-        for (const auto& option : offered.first().options)
-            if (option.first == licence && !licence.isEmpty())
-                search += QLatin1Char(' ') + licence;
+        for (const Filter& offered : filters(query.kind)) {
+            const QString chosen = query.filters.value(offered.id);
+            for (const auto& option : offered.options)
+                if (option.first == chosen && !chosen.isEmpty())
+                    search += QLatin1Char(' ') + chosen;
+        }
         QUrlQuery q;
         static const std::pair<const char*, const char*> fixed[] = {{"action", "query"},
             {"format", "json"}, {"formatversion", "2"}, {"generator", "search"},
@@ -207,7 +216,7 @@ public:
                     smallest = dim(d, "width");
                 }
             }
-            if (query.kind == Kind::Photo)
+            if (query.kind == Kind::Photo || query.kind == Kind::Vector) // of an SVG: a PNG
                 r.previewUrl = r.thumbUrl;
             found.append({int(num(p, "index")), r});
             if (found.size() >= kMaxResults)
@@ -249,7 +258,10 @@ public:
         if (kind == Kind::Photo)
             all << filter("orientation", tr("Orientation"),
                 {{QStringLiteral("wide"), tr("Landscape")}, {QStringLiteral("tall"), tr("Portrait")},
-                    {QStringLiteral("square"), tr("Square")}});
+                    {QStringLiteral("square"), tr("Square")}})
+                << filter("type", tr("File type"),
+                       {{QStringLiteral("png"), QStringLiteral("PNG")},
+                           {QStringLiteral("jpg"), QStringLiteral("JPEG")}});
         else
             all << filter("length", tr("Length"),
                 {{QStringLiteral("shortest"), tr("Under 30 seconds")},
@@ -273,6 +285,7 @@ public:
         addFilter(q, *this, query, "licence", "license_type");
         addFilter(q, *this, query, audio ? "length" : "orientation",
             audio ? "length" : "aspect_ratio");
+        addFilter(q, *this, query, "type", "extension");
         QUrl url = apiUrl(audio ? QStringLiteral("/v1/audio/") : QStringLiteral("/v1/images/"));
         url.setQuery(q);
         return url;
@@ -460,6 +473,106 @@ protected:
     }
 };
 
+// ---- Iconify -------------------------------------------------------------------------
+
+/// Icons and logos of about 300 open icon sets, as SVG. An answer is a list of "set:icon" names
+/// and the sets' authors and licences; the files' addresses follow from the names.
+class Iconify final : public Provider
+{
+public:
+    QString id() const override { return QStringLiteral("iconify"); }
+    QString name() const override { return QStringLiteral("Iconify"); }
+    QUrl homepage() const override { return QUrl(QStringLiteral("https://iconify.design")); }
+    QVector<Kind> kinds() const override { return {Kind::Vector}; }
+    QString apiHost() const override { return QStringLiteral("api.iconify.design"); }
+
+    QVector<Filter> filters(Kind) const override
+    {
+        // Icons of one colour are made in this one; logos in several colours keep theirs.
+        const QString white = tr("One-color icons: White");
+        return {{QStringLiteral("color"), tr("Color of one-color icons"),
+            {{QString(), white}, {QStringLiteral("black"), tr("One-color icons: Black")}}, white}};
+    }
+
+    QUrl searchUrl(const Query& query) const override
+    {
+        // "limit" is where the answer ends, counted from the first icon, not its length.
+        const int page = std::clamp(query.page, 1, kMaxPage);
+        QUrlQuery q;
+        addText(q, "query", query.text);
+        q.addQueryItem(QStringLiteral("limit"), QString::number(page * kIcons));
+        q.addQueryItem(QStringLiteral("start"), QString::number((page - 1) * kIcons));
+        QUrl url = apiUrl(QStringLiteral("/search"));
+        url.setQuery(q);
+        return url;
+    }
+
+    SearchPage parse(const QByteArray& json, const Query& query) const override
+    {
+        SearchPage page;
+        const QJsonObject root = document(json, &page);
+        const QJsonValue icons = root.value(QLatin1String("icons"));
+        if (page.error.isEmpty() && !icons.isArray())
+            page.error = tr("The service sent an answer Kinoklip could not read.");
+        if (!page.error.isEmpty())
+            return page;
+        const int number = std::clamp(query.page, 1, kMaxPage);
+        page.hasMore = number < kMaxPage && num(root, "total") >= qint64(number) * kIcons;
+        const QString color = query.filters.value(QStringLiteral("color")) == QLatin1String("black")
+            ? QStringLiteral("%23000000")
+            : QStringLiteral("%23ffffff");
+        static const QRegularExpression valid(
+            QStringLiteral("^([a-z0-9]+(?:-[a-z0-9]+)*):([a-z0-9]+(?:-[a-z0-9]+)*)$"));
+        const QJsonObject sets = root.value(QLatin1String("collections")).toObject();
+        for (const QJsonValue& v : icons.toArray()) {
+            const QRegularExpressionMatch match = valid.match(v.toString().left(200));
+            if (!match.hasMatch())
+                continue;
+            const QString set = match.captured(1);
+            const QString icon = match.captured(2);
+            const QJsonObject about = sets.value(set).toObject();
+            const QJsonObject author = about.value(QLatin1String("author")).toObject();
+            const QJsonObject licence = about.value(QLatin1String("license")).toObject();
+            auto file = [&](int height) {
+                QUrl url = apiUrl(QStringLiteral("/%1/%2.svg").arg(set, icon));
+                url.setQuery(QStringLiteral("height=%1&color=%2").arg(height).arg(color));
+                return url;
+            };
+            Result r;
+            r.provider = id();
+            r.kind = Kind::Vector;
+            r.id = set + QLatin1Char(':') + icon;
+            r.title = QString(icon).replace(QLatin1Char('-'), QLatin1Char(' '));
+            const QString setName = plainText(str(about, "name"), 60);
+            r.author = plainText(str(author, "name"), 60);
+            if (!setName.isEmpty() && setName != r.author)
+                r.author = r.author.isEmpty() ? setName
+                                              : QStringLiteral("%1 (%2)").arg(r.author, setName);
+            r.authorUrl = pageUrl(str(author, "url"));
+            r.sourceUrl = QUrl(QStringLiteral("https://icon-sets.iconify.design/%1/%2/").arg(set, icon));
+            const QString spdx = str(licence, "spdx");
+            r.licence = plainText(str(licence, "title"), 60);
+            r.licenceId = licenceIdFrom(spdx.isEmpty() ? r.licence : spdx);
+            r.licenceUrl = pageUrl(str(licence, "url"));
+            r.thumbUrl = file(128);
+            r.previewUrl = r.thumbUrl;
+            r.downloadUrl = file(1024);
+            r.extension = QStringLiteral("svg");
+            page.results.append(r);
+            if (page.results.size() >= kMaxResults)
+                break;
+        }
+        return page;
+    }
+
+protected:
+    bool allowsHost(const QString& host) const override { return host == apiHost(); }
+
+private:
+    static constexpr int kIcons = 64; ///< per page (the service's own default)
+    static constexpr int kMaxPage = 15; ///< the service gives at most 999 results
+};
+
 } // namespace
 
 bool Provider::allows(const QUrl& url) const
@@ -497,7 +610,8 @@ const QVector<const Provider*>& providers()
     static const Commons commons;
     static const Openverse openverse;
     static const Pexels pexels;
-    static const QVector<const Provider*> all {&commons, &openverse, &pexels};
+    static const Iconify iconify; // first: what the SVG tab, its only one, starts with
+    static const QVector<const Provider*> all {&iconify, &commons, &openverse, &pexels};
     return all;
 }
 

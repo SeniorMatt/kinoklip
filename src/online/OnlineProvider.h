@@ -22,6 +22,7 @@ struct Filter
     QString id; ///< key in Query::filters
     QString label;
     QVector<QPair<QString, QString>> options; ///< value, label; the first ("" value) is "Any"
+    QString unset = {}; ///< what the "" choice is called; empty = "<label>: Any"
 };
 
 struct Query

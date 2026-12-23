@@ -10,12 +10,13 @@ namespace kk {
 
 struct OnlineCredit
 {
-    QString service; ///< provider id ("commons", "openverse", "pexels")
+    QString service; ///< provider id ("commons", "openverse", "pexels", "iconify")
     QString title;
     QString author;
     QString authorUrl;
     QString sourceUrl; ///< the page of the file at the service
-    QString licenceId; ///< "cc0", "pd", "cc-by", "cc-by-nc-sa", ..., "pexels", "" = unknown
+    QString licenceId; ///< "cc0", "pd", "cc-by", "cc-by-nc-sa", ..., "pexels", "open"
+                       ///< (a free software licence: MIT, Apache, ...), "" = unknown
     QString licence; ///< as shown ("CC BY-SA 4.0")
     QString licenceUrl;
     qint64 downloadedMs = 0; ///< ms since the epoch, UTC

@@ -448,7 +448,7 @@ const Description kDescriptions[] = {
     {"view.toggle_transcript",
         QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Shows or hides the Transcript panel: edit the video by editing the text of what is said.")},
     {"view.toggle_online_resources",
-        QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Shows or hides the Online Resources panel, which searches free stock video, photos and audio.")},
+        QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Shows or hides the Online Resources panel, which searches free video, photos, audio and SVG icons.")},
     {"file.copy_credits",
         QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Copies the author and licence of everything from online used in the current timeline, ready to paste into a description.")},
     {"view.toggle_keyframes",

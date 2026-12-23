@@ -561,4 +561,5 @@ Version 0.18.0: the bugs and requests from GitHub, a new website, and these four
 - [x] Tracking: 3D camera tracker: solve the camera of a shot and place 3D text and models in it (user request, #97)
 - [x] Interface: pop-out panels for several monitors (user request)
 - [x] Media: Online Resources: free stock video, photos and music from Wikimedia Commons, Openverse and Pexels inside the Media and Edit pages (user request, #102)
+- [x] Media: search SVG icons and logos (Iconify, Wikimedia Commons) and PNG pictures in Online Resources (user request; spec 364)
 - [x] Media: import of FCPXML (1.9 to 1.14) and EDL timelines, and OTIO files of any size (user request, #88; spec 346)

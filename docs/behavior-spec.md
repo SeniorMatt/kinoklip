@@ -4886,6 +4886,15 @@ Fusion's Camera Tracker, from its public documentation; the solver is our own (d
 
 | # | Behaviour | Status |
 | --- | --- | --- |
-| 363.1 | Beside other panels every panel keeps a usable width (Inspector 340 px, Render Settings 360, Mixer 160, others 240), whatever is dragged, opened or restored. In a window without room for all of them the viewers and the timeline give way first. | Done (test_pagepanels panelsStayUsableAtEveryWindowSize, theInspectorsRowsFitItsNarrowestWidth) |
+| 363.1 | Beside other panels every panel keeps a usable width (Inspector 380 px, Render Settings 360, Mixer 160, others 240), whatever is dragged, opened or restored. In a window without room for all of them the viewers and the timeline give way first. | Done (test_pagepanels panelsStayUsableAtEveryWindowSize, theInspectorsRowsFitItsNarrowestWidth) |
 | 363.2 | A closed panel keeps its size while other panels are dragged or the viewer mode changes, and opens with it. | Done (test_pagepanels aClosedPanelKeepsItsWidth) |
 | 363.3 | A layout stored with a squeezed panel opens with the usable width. | Done (test_pagepanels aStoredSqueezedInspectorIsWidened) |
+
+## 364. SVG and PNG in Online Resources
+
+| # | Behaviour | Status |
+| --- | --- | --- |
+| 364.1 | An SVG tab searches icons, logos and drawings on Iconify (about 300 open icon sets) and Wikimedia Commons; a result is imported or dragged like a photo and keeps its author and licence. Free software licences (MIT, Apache, OFL, ...) give no licence warning. | Done (test_online iconifyAnswers, svgIsSearchedShownAndImported) |
+| 364.2 | Icons of one colour come in white, or black when chosen; logos in several colours keep theirs. | Done (test_online iconifyAnswers) |
+| 364.3 | Photos have a File type filter (PNG, JPEG) on Commons and Openverse. | Done (test_online pngFilterIsSent) |
+| 364.4 | Thumbnails and previews of pictures without a background are drawn on a grey checkerboard, so white and black ones both show. | Done (test_online svgIsSearchedShownAndImported) |

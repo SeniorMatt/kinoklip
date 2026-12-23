@@ -15,14 +15,17 @@
 
 #include <QApplication>
 #include <QClipboard>
+#include <QComboBox>
 #include <QFile>
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
 #include <QMessageBox>
+#include <QPushButton>
 #include <QSettings>
 #include <QSignalSpy>
 #include <QStandardPaths>
+#include <QTabBar>
 #include <QTcpServer>
 #include <QTcpSocket>
 #include <QTemporaryDir>
@@ -195,6 +198,62 @@ private slots:
         QCOMPARE(p.results.size(), 1);
         QCOMPARE(p.results[0].extension, QStringLiteral("jpeg"));
         QVERIFY(!p.hasMore);
+    }
+
+    void iconifyAnswers()
+    {
+        const Provider* iconify = provider("iconify");
+        const SearchPage page = parse("iconify", Kind::Vector, fixture("iconify_svg.json"));
+        QVERIFY2(page.error.isEmpty(), qPrintable(page.error));
+        QCOMPARE(page.results.size(), 4);
+        QVERIFY(!page.hasMore);
+        const Result& r = page.results.first();
+        QCOMPARE(r.title, QStringLiteral("gentoo"));
+        QCOMPARE(r.author, QStringLiteral("konpa (Devicon)"));
+        QCOMPARE(r.licence, QStringLiteral("MIT"));
+        QCOMPARE(r.licenceId, QStringLiteral("open"));
+        QCOMPARE(r.extension, QStringLiteral("svg"));
+        QCOMPARE(r.downloadUrl.toString(QUrl::FullyEncoded),
+            QStringLiteral("https://api.iconify.design/devicon/gentoo.svg?height=1024&color=%23ffffff"));
+        QVERIFY(iconify->allows(r.downloadUrl) && iconify->allows(r.thumbUrl));
+        QVERIFY(licenceWarnings(r.credit(QDateTime::currentDateTimeUtc())).isEmpty());
+        Result out;
+        QVERIFY(Result::fromJson(r.toJson(), &out)); // a drag
+        QCOMPARE(out.downloadUrl, r.downloadUrl);
+        QCOMPARE(out.kind, Kind::Vector);
+        QCOMPARE(out.licenceId, r.licenceId);
+
+        Query q;
+        q.kind = Kind::Vector;
+        q.text = "arrow";
+        q.page = 2;
+        q.filters.insert("color", "black");
+        QCOMPARE(iconify->searchUrl(q).query(), QStringLiteral("query=arrow&limit=128&start=64"));
+        const SearchPage black = iconify->parse(
+            "{\"icons\":[\"mdi:arrow-up\",\"../a:b\",\"mdi:a/b\",\"mdi:\",7],\"total\":128}", q);
+        QCOMPARE(black.results.size(), 1); // names that are not icon names never become an address
+        QVERIFY(black.hasMore);
+        QVERIFY(black.results[0].downloadUrl.query(QUrl::FullyEncoded).contains("color=%23000000"));
+        QCOMPARE(black.results[0].title, QStringLiteral("arrow up"));
+        // The licence is not stated: the user is told to look.
+        QVERIFY(!licenceWarnings(black.results[0].credit(QDateTime::currentDateTimeUtc())).isEmpty());
+        QCOMPARE(licenceIdFrom("CC-BY-NC-4.0"), QStringLiteral("cc-by-nc"));
+        QCOMPARE(licenceIdFrom("OFL-1.1"), QStringLiteral("open"));
+    }
+
+    void pngFilterIsSent()
+    {
+        Query q;
+        q.kind = Kind::Photo;
+        q.text = "gentoo";
+        q.filters.insert("type", "filemime:png");
+        QVERIFY(provider("commons")->searchUrl(q).query(QUrl::FullyDecoded).contains("gentoo filemime:png"));
+        q.filters.insert("type", "png");
+        QVERIFY(provider("openverse")->searchUrl(q).query().contains("extension=png"));
+        QVERIFY(!provider("commons")->searchUrl(q).query(QUrl::FullyDecoded).contains("png")); // not offered there
+        q.filters.clear();
+        q.kind = Kind::Vector;
+        QVERIFY(provider("commons")->searchUrl(q).query(QUrl::FullyDecoded).contains("filemime:svg gentoo"));
     }
 
     void hostileAnswers()
@@ -473,6 +532,57 @@ private slots:
         list->setCurrentRow(0);
         QVERIFY(panel.findChild<QLabel*>("OnlineDetails")->text().contains("CC BY-SA"));
         QVERIFY(panel.findChild<QLabel*>("OnlineSourceLink")->text().contains("commons.wikimedia.org"));
+    }
+
+    void svgIsSearchedShownAndImported()
+    {
+        Server server;
+        setTestServer(server.url());
+        const QByteArray svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" "
+                               "viewBox=\"0 0 8 8\"><path fill=\"#ffffff\" d=\"M0 0h8v8H0z\"/></svg>";
+        server.answer = [&](const QByteArray& path, const QByteArray&) {
+            return Server::Reply {200, path.startsWith("/search") ? fixture("iconify_svg.json") : svg};
+        };
+        QTemporaryDir dir;
+        QSettings().setValue(QLatin1String(prefs::kOnlineFolder), dir.path());
+        Project project;
+        SelectionModel selection;
+        ActionRegistry actions;
+        AppContext ctx;
+        ctx.project = &project;
+        ctx.selection = &selection;
+        ctx.actions = &actions;
+        OnlineResourcesPanel panel(ctx);
+        panel.resize(360, 700);
+        panel.show();
+        panel.findChild<QTabBar*>("OnlineTabs")->setCurrentIndex(int(Kind::Vector));
+        QCOMPARE(panel.findChild<QComboBox*>("OnlineService")->currentData().toString(),
+            QStringLiteral("iconify"));
+        auto* search = panel.findChild<QLineEdit*>("OnlineSearch");
+        search->setText("gentoo");
+        QTest::keyClick(search, Qt::Key_Return);
+        QTRY_COMPARE(panel.results().size(), 4);
+        auto* list = panel.findChild<QListWidget*>("OnlineResults");
+        // The white square on grey checks: the thumbnail's middle is white, its corner is not.
+        const auto thumb = [list] { return list->item(0)->icon().pixmap(120, 80).toImage(); };
+        QTRY_VERIFY(thumb().width() == 120
+            && thumb().pixelColor(60, 40) == QColor(Qt::white));
+        QVERIFY(thumb().pixelColor(2, 2).lightness() < 200);
+        list->setCurrentRow(0);
+        QVERIFY(!panel.findChild<QPushButton*>("OnlinePlay")->isVisible());
+        QVERIFY(!panel.findChild<QLabel*>("OnlineWarning")->isVisible());
+        QTRY_VERIFY(!panel.findChild<QLabel*>("OnlinePreview")->pixmap().isNull());
+        panel.findChild<QPushButton*>("OnlineImport")->click();
+        // The pool's first item is the project's timeline.
+        const auto imported = [&project] {
+            for (const MediaItem& item : project.mediaPool()->items())
+                if (item.path.endsWith(QLatin1String(".svg")))
+                    return item;
+            return MediaItem();
+        };
+        QTRY_VERIFY(!imported().path.isEmpty());
+        const MediaItem item = imported();
+        QCOMPARE(item.online.licence, QStringLiteral("MIT"));
     }
 
     void overloadedSearchIsAskedAgain()

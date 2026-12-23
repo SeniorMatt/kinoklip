@@ -3893,8 +3893,8 @@ Probablemente el sistema cerró el programa porque el equipo se quedó sin memor
         <translation>Copia el autor y la licencia de todo el material de internet usado en la línea de tiempo actual, listo para pegar en una descripción.</translation>
     </message>
     <message>
-        <source>Shows or hides the Online Resources panel, which searches free stock video, photos and audio.</source>
-        <translation>Muestra u oculta el panel Recursos en línea, que busca vídeos, fotos y audio de archivo gratuitos.</translation>
+        <source>Shows or hides the Online Resources panel, which searches free video, photos, audio and SVG icons.</source>
+        <translation>Muestra u oculta el panel Recursos en línea, que busca vídeos, fotos, audio e iconos SVG gratuitos.</translation>
     </message>
 </context>
 <context>
@@ -45292,8 +45292,8 @@ Los clips, marcadores y efectos se mantienen en el mismo momento y los fotograma
         <translation>Buscar material libre</translation>
     </message>
     <message>
-        <source>Searches free stock video, photos and audio and shows each result&apos;s author and licence; import a result or drag it onto the media pool or the timeline.</source>
-        <translation>Busca vídeos, fotos y audio gratuitos y muestra el autor y la licencia de cada resultado; impórtalo o arrástralo al pool de medios o a la línea de tiempo.</translation>
+        <source>Searches free video, photos, audio and SVG icons and shows each result&apos;s author and licence; import a result or drag it onto the media pool or the timeline.</source>
+        <translation>Busca vídeos, fotos, audio e iconos SVG gratuitos y muestra el autor y la licencia de cada resultado; impórtalo o arrástralo al pool de medios o a la línea de tiempo.</translation>
     </message>
     <message>
         <source>Searching %1…</source>
@@ -45330,6 +45330,14 @@ Los clips, marcadores y efectos se mantienen en el mismo momento y los fotograma
     <message>
         <source>unknown</source>
         <translation>desconocido</translation>
+    </message>
+    <message>
+        <source>SVG</source>
+        <translation>SVG</translation>
+    </message>
+    <message>
+        <source>Icons, logos and drawings that stay sharp at any size</source>
+        <translation>Iconos, logotipos y dibujos nítidos a cualquier tamaño</translation>
     </message>
 </context>
 <context>
@@ -45509,6 +45517,22 @@ Los clips, marcadores y efectos se mantienen en el mismo momento y los fotograma
     <message>
         <source>unknown author</source>
         <translation>autor desconocido</translation>
+    </message>
+    <message>
+        <source>File type</source>
+        <translation>Tipo de archivo</translation>
+    </message>
+    <message>
+        <source>Color of one-color icons</source>
+        <translation>Color de los iconos de un solo color</translation>
+    </message>
+    <message>
+        <source>One-color icons: White</source>
+        <translation>Iconos de un color: blanco</translation>
+    </message>
+    <message>
+        <source>One-color icons: Black</source>
+        <translation>Iconos de un color: negro</translation>
     </message>
 </context>
 <context>

@@ -3885,8 +3885,8 @@ The program was probably closed by the system because the computer ran out of me
         <translation>复制当前时间线中所有在线素材的作者和许可协议，可直接粘贴到视频简介中。</translation>
     </message>
     <message>
-        <source>Shows or hides the Online Resources panel, which searches free stock video, photos and audio.</source>
-        <translation>显示或隐藏在线资源面板，用于搜索免费的视频、照片和音频素材。</translation>
+        <source>Shows or hides the Online Resources panel, which searches free video, photos, audio and SVG icons.</source>
+        <translation>显示或隐藏在线资源面板，用于搜索免费的视频、照片、音频和 SVG 图标。</translation>
     </message>
 </context>
 <context>
@@ -45264,8 +45264,8 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
         <translation>搜索免费素材</translation>
     </message>
     <message>
-        <source>Searches free stock video, photos and audio and shows each result&apos;s author and licence; import a result or drag it onto the media pool or the timeline.</source>
-        <translation>搜索免费视频、照片和音频，并显示每个结果的作者和许可协议；可导入结果，或将其拖到媒体池或时间线上。</translation>
+        <source>Searches free video, photos, audio and SVG icons and shows each result&apos;s author and licence; import a result or drag it onto the media pool or the timeline.</source>
+        <translation>搜索免费视频、照片、音频和 SVG 图标，并显示每个结果的作者和许可协议；可导入结果，或将其拖到媒体池或时间线上。</translation>
     </message>
     <message>
         <source>Searching %1…</source>
@@ -45302,6 +45302,14 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>unknown</source>
         <translation>未知</translation>
+    </message>
+    <message>
+        <source>SVG</source>
+        <translation>SVG</translation>
+    </message>
+    <message>
+        <source>Icons, logos and drawings that stay sharp at any size</source>
+        <translation>任意尺寸都保持清晰的图标、徽标和图形</translation>
     </message>
 </context>
 <context>
@@ -45481,6 +45489,22 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>unknown author</source>
         <translation>未知作者</translation>
+    </message>
+    <message>
+        <source>File type</source>
+        <translation>文件类型</translation>
+    </message>
+    <message>
+        <source>Color of one-color icons</source>
+        <translation>单色图标的颜色</translation>
+    </message>
+    <message>
+        <source>One-color icons: White</source>
+        <translation>单色图标：白色</translation>
+    </message>
+    <message>
+        <source>One-color icons: Black</source>
+        <translation>单色图标：黑色</translation>
     </message>
 </context>
 <context>

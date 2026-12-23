@@ -30,6 +30,6 @@ inline constexpr int kFormLabelMinWidth = 150;
 /// not give a ragged column of tiny combos.
 inline constexpr int kFormComboMinWidth = 220;
 /// Narrowest useful Inspector: a parameter's name, slider, number field and buttons in one row.
-inline constexpr int kInspectorUsableWidth = 340;
+inline constexpr int kInspectorUsableWidth = 380;
 
 } // namespace kk::metrics

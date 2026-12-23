@@ -6,6 +6,7 @@
 #include "online/OnlineProvider.h"
 #include "ui/common/PanelFrame.h"
 
+#include <QHash>
 #include <QPointer>
 
 #include <memory>
@@ -65,6 +66,7 @@ private:
     QLineEdit* m_search = nullptr;
     QTabBar* m_tabs = nullptr;
     QComboBox* m_service = nullptr;
+    QHash<int, QString> m_chosenService; ///< by tab (online::Kind); only what the user picked
     QVector<QComboBox*> m_filters;
     QWidget* m_filterRow = nullptr;
     QLabel* m_notice = nullptr;

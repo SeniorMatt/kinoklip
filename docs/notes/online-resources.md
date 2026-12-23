@@ -3,7 +3,7 @@
 Checked on 2026-12-22 against each service's own pages. Recheck before changing how a
 service is used.
 
-## Wikimedia Commons: used (video, photos, audio)
+## Wikimedia Commons: used (video, photos, audio, SVG)
 
 - Key: none. API: `https://commons.wikimedia.org/w/api.php`.
 - A desktop app may use it. It must send a `User-Agent` that names the client and gives a
@@ -54,12 +54,29 @@ service is used.
   media in a trade mark. The terms also exclude political endorsement. No audio.
 - Hosts: `api.pexels.com`, `images.pexels.com`, `videos.pexels.com`.
 
+## Iconify: used (SVG icons and logos)
+
+Checked on 2026-12-23.
+
+- Key: none. API: `https://api.iconify.design` ([documentation](https://iconify.design/docs/api/)):
+  `/search` for names, `/<set>/<icon>.svg` for files, with `height` and `color`.
+- "It is a public service, servers are free to use." There are limits against abuse, without a
+  number. Its main use is loading icons on demand; other use "is a bonus that should not be
+  abused". Kinoklip asks only for what a user searches and sees. The server is open source and
+  can be self-hosted.
+- `limit` is the end of the answer (32 to 999), `start` its beginning, so page 2 is
+  `limit=128&start=64`.
+- Licence: per icon set, in `collections` of the answer (mostly MIT, Apache 2.0, CC BY 4.0; one
+  set is NC). Logos can be trademarks whatever the drawing's licence is.
+- Hosts: `api.iconify.design`.
+
 ## Not used
 
 Nothing was dropped on terms. Other services were not evaluated.
 
 ## Test fixtures (tests/online/data)
 
+- `iconify_svg.json`: a trimmed real answer of 2026-12-23.
 - `commons_*.json`: trimmed real answers of 2026-12-22.
 - `openverse_audio.json`: the example answer of Openverse's own schema
   (`/v1/schema/`); a live search could not be run that day (daily limit used up).

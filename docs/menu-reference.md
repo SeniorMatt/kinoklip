@@ -390,7 +390,7 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 | Show Panel in Workspace > Edit Index (toggle) |  | Shows or hides the Edit Index panel. |
 | Show Panel in Workspace > Transcript (toggle) |  | Shows or hides the Transcript panel: edit the video by editing the text of what is said. |
 | Show Panel in Workspace > Keyframes (toggle) |  | Shows or hides the Keyframes panel. |
-| Show Panel in Workspace > Online Resources (toggle) |  | Shows or hides the Online Resources panel, which searches free stock video, photos and audio. |
+| Show Panel in Workspace > Online Resources (toggle) |  | Shows or hides the Online Resources panel, which searches free video, photos, audio and SVG icons. |
 | Show Panel in Workspace > Keyframes Panel: Toggle Keyframe / Curve |  | Switches the Keyframes panel between the keyframe view and the curve view. |
 | Show Panel in Workspace > Nodes (toggle) |  | Shows or hides the node editor. |
 | Show Panel in Workspace > Spline (toggle) |  | Shows or hides the Spline panel of the Compositing page: the curves of the selected nodes' animated parameters, with Smooth, Linear, Step, Ease, Reverse, Time Stretch and Loop. |
@@ -545,7 +545,7 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 | Media Pool | The project's media in bins (Master, smart bins, power bins), as posters or a list, with search and colour filter; clips are dragged from here to the timeline. |
 | Media Storage | Browses the folders of this computer and adds media files to the media pool. |
 | Metadata | Shows the details of the selected media and lets you edit its shot, scene and notes fields. |
-| Online Resources | Searches free stock video, photos and audio and shows each result's author and licence; import a result or drag it onto the media pool or the timeline. |
+| Online Resources | Searches free video, photos, audio and SVG icons and shows each result's author and licence; import a result or drag it onto the media pool or the timeline. |
 | Source Viewer | Shows the clip chosen in the media pool, with in and out points and a scrub bar. |
 
 ### Cut page
@@ -571,7 +571,7 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 | Media Pool | The project's media in bins (Master, smart bins, power bins), as posters or a list, with search and colour filter; clips are dragged from here to the timeline. |
 | Metadata | Shows the details of the selected media and lets you edit its shot, scene and notes fields. |
 | Mixer | A strip for each audio track and each bus, with its level and meter. |
-| Online Resources | Searches free stock video, photos and audio and shows each result's author and licence; import a result or drag it onto the media pool or the timeline. |
+| Online Resources | Searches free video, photos, audio and SVG icons and shows each result's author and licence; import a result or drag it onto the media pool or the timeline. |
 | Source Viewer | Shows the clip chosen in the media pool, with in and out points and a scrub bar. |
 | Timeline | The timeline with its tool bar: tracks, clips, editing tools, snapping and zoom. |
 | Timeline Viewer | Shows the picture of the timeline at the playhead, with transport controls. |
@@ -670,7 +670,7 @@ Preferences > UI Settings > Menu layout offers the menus above (Resolve, the def
 | Import > Timeline… |  | Reads a timeline from an OpenTimelineIO file into the project as a new timeline. |
 | Import > Subtitles… |  | Adds a SubRip (.srt) or WebVTT (.vtt) subtitle file to the media pool. |
 | Import > Metadata To Media Pool… |  | Reads a CSV file and sets the description, comments, keywords, scene, shot, take, camera, angle, good take, rating, clip color and flags of the media pool clips with the same file name. |
-| Import > Online Resources (toggle) |  | Shows or hides the Online Resources panel, which searches free stock video, photos and audio. |
+| Import > Online Resources (toggle) |  | Shows or hides the Online Resources panel, which searches free video, photos, audio and SVG icons. |
 | Export > Quick Export… |  | Renders the timeline with a preset to a file name and folder you choose, without opening the Deliver page. |
 | Export > Timeline as EDL… |  | Writes the timeline as an edit decision list (EDL) file. |
 | Export > Timeline as OpenTimelineIO… |  | Writes the timeline as an OpenTimelineIO file for other editors. |

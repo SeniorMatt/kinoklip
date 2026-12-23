@@ -13,13 +13,13 @@
 
 namespace kk::online {
 
-enum class Kind { Video, Photo, Audio };
+enum class Kind { Video, Photo, Audio, Vector }; ///< the panel's tabs, in order; Vector = SVG
 
 /// One file a service offers. Every text is plain (no markup) and every URL already passed the
 /// provider's allow-list (or is empty).
 struct Result
 {
-    QString provider; ///< "commons", "openverse", "pexels"
+    QString provider; ///< "commons", "openverse", "pexels", "iconify"
     Kind kind = Kind::Photo;
     QString id;
     QString title;

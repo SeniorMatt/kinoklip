@@ -20,8 +20,8 @@ explicitly choose to share it.**
   report) open in your web browser, and only when you click them.
 
 ## Online Resources
-The **Online Resources** panel searches free stock video, photos and audio. Nothing is sent until
-you press **Search**. Then the service you chose (Wikimedia Commons, Openverse or Pexels) gets your
+The **Online Resources** panel searches free video, photos, audio and SVG icons. Nothing is sent until
+you press **Search**. Then the service you chose (Wikimedia Commons, Openverse, Pexels or Iconify) gets your
 search words and filters, and, like any web server, sees your IP address. Kinoklip connects over
 HTTPS to that service's own servers and file hosts only (for Openverse also the sites that hold the
 files, such as Flickr, Jamendo or Freesound), keeps no cookies, and identifies itself only as
