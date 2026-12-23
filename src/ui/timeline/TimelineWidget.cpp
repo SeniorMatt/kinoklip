@@ -222,6 +222,7 @@ void TimelineWidget::setAudioTracksHidden(bool hidden)
 void TimelineWidget::restoreViewState(quint64 uid)
 {
     m_beforeFit = {}; // another timeline: Shift+Z fits it first
+    m_placeOnFirstShow.reset();
     const TimelineViewState v = m_ctx.project->viewState(uid);
     m_layout.setAudioHidden(v.audioHidden);
     m_layout.rebuild(m_ctx.project->timeline()->data());
@@ -238,6 +239,60 @@ void TimelineWidget::restoreViewState(quint64 uid)
     m_layout.setScrollY(v.scrollY);
     updateScrollBars();
     repaintAll();
+}
+
+TimelineWidget::Place TimelineWidget::place() const
+{
+    if (m_placeOnFirstShow)
+        return *m_placeOnFirstShow; // not shown since it was set
+    const double ppf = m_layout.pixelsPerFrame();
+    return {ppf, ppf > 0.0 ? m_layout.scrollX() / ppf : 0.0, m_layout.heightScale(),
+        m_layout.scrollAnchor(), m_layout.dividerShift(), m_layout.audioHidden(), m_fitOnFirstShow};
+}
+
+void TimelineWidget::setPlace(const Place& place)
+{
+    if (place.fitPending || place.pixelsPerFrame <= 0.0)
+        return;
+    m_fitOnFirstShow = false;
+    m_placeOnFirstShow = place;
+    applyPlace(place);
+    if (isVisible())
+        applyWaitingPlace();
+}
+
+void TimelineWidget::applyPlace(const Place& place)
+{
+    m_layout.setViewSize(viewport()->size());
+    m_layout.setAudioHidden(place.audioHidden);
+    m_layout.setHeightScale(place.heightScale);
+    m_layout.rebuild(m_ctx.project->timeline()->data());
+    m_layout.setDividerShift(place.dividerShift);
+    m_layout.setPixelsPerFrame(place.pixelsPerFrame, m_layout.headerWidth());
+    m_layout.setScrollX(place.firstFrame * m_layout.pixelsPerFrame());
+    if (place.top)
+        m_layout.restoreScrollAnchor(*place.top);
+    else
+        m_layout.setScrollY(0);
+    if (m_options.centredPlayhead)
+        centreOnPlayhead();
+    updateScrollBars();
+    repaintAll();
+}
+
+void TimelineWidget::applyWaitingPlace()
+{
+    if (!m_placeOnFirstShow)
+        return;
+    applyPlace(*m_placeOnFirstShow);
+    // The panels around it may still move: once more when their layout is done.
+    QTimer::singleShot(0, this, [this] {
+        if (!m_placeOnFirstShow || !isVisible())
+            return;
+        const Place place = *m_placeOnFirstShow;
+        m_placeOnFirstShow.reset();
+        applyPlace(place);
+    });
 }
 
 TimelineWidget::~TimelineWidget()
@@ -269,6 +324,12 @@ void TimelineWidget::repaintAll()
 void TimelineWidget::refreshMedia()
 {
     repaintAll();
+}
+
+void TimelineWidget::showEvent(QShowEvent* event)
+{
+    QAbstractScrollArea::showEvent(event);
+    applyWaitingPlace();
 }
 
 void TimelineWidget::hideEvent(QHideEvent* event)
@@ -642,6 +703,8 @@ void TimelineWidget::resizeEvent(QResizeEvent* event)
         m_fitOnFirstShow = false;
         zoomToFit();
     }
+    if (m_placeOnFirstShow && isVisible())
+        applyWaitingPlace();
     if (m_options.centredPlayhead)
         centreOnPlayhead();
     updateScrollBars();

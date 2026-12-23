@@ -37,6 +37,7 @@ struct SearchPage
     QVector<Result> results;
     bool hasMore = false;
     QString error; ///< a sentence for the user; empty = the answer was understood
+    bool busy = false; ///< the error is a short overload: the same search may work in a second
 };
 
 class Provider

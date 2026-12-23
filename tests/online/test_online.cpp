@@ -174,7 +174,7 @@ private slots:
         }
         const SearchPage busy = parse("commons", Kind::Video,
             "{\"error\":{\"code\":\"cirrussearch-too-busy-error\",\"info\":\"x\"}}");
-        QVERIFY(busy.results.isEmpty() && !busy.error.isEmpty());
+        QVERIFY(busy.results.isEmpty() && !busy.error.isEmpty() && busy.busy);
     }
 
     void openverseAndPexelsAnswers()
@@ -473,6 +473,52 @@ private slots:
         list->setCurrentRow(0);
         QVERIFY(panel.findChild<QLabel*>("OnlineDetails")->text().contains("CC BY-SA"));
         QVERIFY(panel.findChild<QLabel*>("OnlineSourceLink")->text().contains("commons.wikimedia.org"));
+    }
+
+    void overloadedSearchIsAskedAgain()
+    {
+        Server server;
+        setTestServer(server.url());
+        QByteArray answer = fixture("commons_video.json");
+        const QByteArray base = server.url().toString().toUtf8();
+        for (const char* host : {"https://upload.wikimedia.org", "https://thumb.wikimedia.org"})
+            answer.replace(host, base);
+        int searches = 0;
+        int busyAnswers = 2;
+        server.answer = [&](const QByteArray& path, const QByteArray&) {
+            if (!path.startsWith("/w/api.php"))
+                return Server::Reply {200, "x"};
+            return Server::Reply {200,
+                ++searches <= busyAnswers
+                    ? QByteArray("{\"error\":{\"code\":\"cirrussearch-too-busy-error\",\"info\":\"x\"}}")
+                    : answer};
+        };
+        Project project;
+        SelectionModel selection;
+        ActionRegistry actions;
+        AppContext ctx;
+        ctx.project = &project;
+        ctx.selection = &selection;
+        ctx.actions = &actions;
+        OnlineResourcesPanel panel(ctx);
+        panel.resize(360, 700);
+        panel.show();
+        auto* search = panel.findChild<QLineEdit*>("OnlineSearch");
+        search->setText("waves");
+        QTest::keyClick(search, Qt::Key_Return);
+        QTRY_VERIFY_WITH_TIMEOUT(!panel.results().isEmpty(), 15000);
+        QCOMPARE(searches, 3);
+        // Other words in the pause: only they are asked for from then on.
+        searches = 0;
+        busyAnswers = 1;
+        QTest::keyClick(search, Qt::Key_Return);
+        QTRY_COMPARE(searches, 1);
+        QTest::qWait(100);
+        search->setText("clouds");
+        QTest::keyClick(search, Qt::Key_Return);
+        QTRY_VERIFY_WITH_TIMEOUT(!panel.results().isEmpty(), 5000);
+        QTest::qWait(1500);
+        QCOMPARE(searches, 2);
     }
 };
 

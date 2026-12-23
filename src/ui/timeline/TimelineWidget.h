@@ -121,6 +121,21 @@ public:
 
     /// Horizontal zoom in pixels per frame, keeping the frame under view x @p anchorX fixed.
     void setPixelsPerFrame(double pixelsPerFrame, double anchorX);
+    /// Zoom, place and track sizes of this view, to show the same in a widget made anew (switching
+    /// the look builds the pages again).
+    struct Place
+    {
+        double pixelsPerFrame = 0.0;
+        double firstFrame = 0.0; ///< at the left edge of the track area
+        double heightScale = 1.0;
+        std::optional<ScrollAnchor> top; ///< the row at the top (row heights differ between looks)
+        int dividerShift = 0;
+        bool audioHidden = false;
+        bool fitPending = false; ///< never shown: fits on its first show
+    };
+    [[nodiscard]] Place place() const;
+    /// Takes effect at once, and again on the first show (the size is only known then).
+    void setPlace(const Place& place);
     [[nodiscard]] double pixelsPerFrame() const { return m_layout.pixelsPerFrame(); }
     /// Scrolls so that frame @p frame is at the left edge of the track area.
     void scrollToFrame(double frame);
@@ -246,6 +261,7 @@ public slots:
 protected:
     void paintEvent(QPaintEvent* event) override;
     void hideEvent(QHideEvent* event) override;
+    void showEvent(QShowEvent* event) override;
     void resizeEvent(QResizeEvent* event) override;
     void scrollContentsBy(int dx, int dy) override;
     void wheelEvent(QWheelEvent* event) override;
@@ -285,6 +301,9 @@ private:
     /// Stores zoom, scroll, divider and hidden audio of timeline @p uid (0 = the shown one) in
     /// Project::viewState(); only for the view that keeps view state.
     void saveViewState(quint64 uid = 0);
+    void applyPlace(const Place& place);
+    /// A place waiting for the widget's final size: applied now and once more after the layout.
+    void applyWaitingPlace();
     // ---- Input state machine (TimelineInput.cpp) ----
     enum class DragMode {
         None,
@@ -589,6 +608,7 @@ private:
     bool m_showSourceTimecode = false;
     bool m_syncingScrollBars = false;
     bool m_fitOnFirstShow = true;
+    std::optional<Place> m_placeOnFirstShow; ///< setPlace() before the widget had its size
     /// toggleZoomToFit(): the zoom and scroll before the fit, and the fitted zoom (0 = none).
     struct
     {

@@ -4,6 +4,7 @@
 
 #include "ui/common/MenuLayouts.h"
 #include "ui/common/Page.h"
+#include "ui/timeline/TimelineWidget.h"
 
 #include <functional>
 
@@ -252,6 +253,9 @@ private:
     menulayout::Layout m_menuLayout = menulayout::Layout::Resolve;
     QPointer<QMenu> m_pageMenu;
     QVector<PageEntry> m_pages;
+    /// Zoom and position of each page's timelines while the look switch builds the pages again.
+    QHash<QString, QVector<TimelineWidget::Place>> m_timelinePlaces;
+    void restoreTimelinePlaces(Page* page);
     QHash<QString, QString> m_deferredPages; ///< page id -> action id, pages not built yet
     MediaPage* m_mediaPage = nullptr;
     CutPage* m_cutPage = nullptr;

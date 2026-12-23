@@ -49,7 +49,8 @@ private:
     void fillFilters();
     void criteriaChanged();
     void clearResults();
-    void fetch(int page);
+    /// @p attempt: how often this page was asked for already (an overloaded service is asked again).
+    void fetch(int page, int attempt = 0);
     void onSearchFinished(const QString& error);
     void addResult(const online::Result& result);
     void loadThumbnails();
@@ -82,7 +83,8 @@ private:
     QVector<online::Result> m_results;
     online::Query m_query; ///< the last search
     QString m_searchedService; ///< who received m_query; empty = nobody yet
-    QPointer<QObject> m_searching;
+    QPointer<QObject> m_searching; ///< the running transfer, or the timer before the next attempt
+    int m_attempt = 0; ///< of the running search
     QPointer<QObject> m_previewing;
     QPointer<QObject> m_thumbOwner; ///< parent of the running thumbnail transfers
     int m_thumbsRunning = 0;

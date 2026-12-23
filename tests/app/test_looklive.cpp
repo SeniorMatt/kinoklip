@@ -16,15 +16,21 @@
 #include "ui/common/Resources.h"
 #include "ui/common/StandardActions.h"
 #include "ui/common/StyleTokens.h"
+#include "ui/common/SettingsPages.h"
+#include "ui/dialogs/PreferencesDialog.h"
+#include "ui/timeline/TimelineWidget.h"
 
 #include <QAction>
 #include <QApplication>
+#include <QCheckBox>
+#include <QComboBox>
 #include <QFile>
 #include <QSettings>
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTest>
 
+#include <cmath>
 #include <memory>
 
 using namespace kk;
@@ -136,6 +142,129 @@ private slots:
         QVERIFY(window.findChild<PageBar*>()->height() != style::kPageBarHeight);
         QCOMPARE(window.currentPageId(), QStringLiteral("color"));
         QCOMPARE(f.project.timeline()->playhead(), qint64(123));
+    }
+
+    void switching_keeps_zoom_and_place_of_the_timeline()
+    {
+        Fixture f;
+        MainWindow& window = *f.window;
+        window.resize(1400, 900);
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        QVERIFY(window.setCurrentPage(QStringLiteral("edit")));
+        f.project.beginEdit(QStringLiteral("clip"));
+        ClipData clip;
+        clip.id = 9001;
+        clip.start = 0;
+        clip.duration = 20000;
+        clip.generatorId = QStringLiteral("solid");
+        f.project.timeline()->mutableData().videoTracks[0].clips.push_back(clip);
+        f.project.endEdit();
+        QTest::qWait(50);
+        const auto view = [&window] { return window.editPage()->findChild<TimelineWidget*>(); };
+        QVERIFY(view());
+        TimelineWidget::Place wanted = view()->place();
+        wanted.fitPending = false;
+        wanted.pixelsPerFrame = 3.5;
+        wanted.firstFrame = 4321;
+        wanted.heightScale = 1.5;
+        view()->setPlace(wanted);
+        QTest::qWait(50);
+        QCOMPARE(view()->place().pixelsPerFrame, 3.5);
+        QSignalSpy rebuilt(&window, &MainWindow::looksRebuilt);
+        for (const bool on : {true, false}) {
+            theme::setResolveLook(on);
+            QVERIFY(rebuilt.wait(5000));
+            QTest::qWait(100); // the new page is laid out
+            const TimelineWidget::Place now = view()->place();
+            QCOMPARE(now.pixelsPerFrame, 3.5);
+            QVERIFY2(std::abs(now.firstFrame - 4321) < 1, qPrintable(QString::number(now.firstFrame)));
+            QCOMPARE(now.heightScale, 1.5);
+        }
+    }
+
+    /// Plasma reads KDE_COLOR_SCHEME_PATH when the application palette changes and colours the title
+    /// bar from it: the last such change has to come after the last change of the path.
+    void title_bar_hears_of_the_final_colours()
+    {
+        Fixture f;
+        QVERIFY(QTest::qWaitForWindowExposed(f.window.get()));
+        struct Plasma : QObject
+        {
+            QVariant told;
+            bool eventFilter(QObject* watched, QEvent* event) override
+            {
+                if (watched == qApp && event->type() == QEvent::ApplicationPaletteChange)
+                    told = qApp->property("KDE_COLOR_SCHEME_PATH");
+                return false;
+            }
+        } plasma;
+        qApp->installEventFilter(&plasma);
+        QSignalSpy rebuilt(f.window.get(), &MainWindow::looksRebuilt);
+        const auto check = [&plasma] { return plasma.told == qApp->property("KDE_COLOR_SCHEME_PATH"); };
+        theme::setResolveLook(true);
+        QVERIFY(check());
+        QVERIFY(rebuilt.wait(5000));
+        theme::setResolveLook(false);
+        QVERIFY(check());
+        QVERIFY(rebuilt.wait(5000));
+        for (const char* scheme : {"Kinoklip", "BreezeDark", "", "BreezeLight"}) {
+            theme::setColorScheme(QLatin1String(scheme));
+            QVERIFY2(check(), scheme);
+        }
+        qApp->removeEventFilter(&plasma);
+    }
+
+    /// Preferences: unticking the Resolve look opens the own choices at once, and one Apply uses
+    /// them; Apply with the look on leaves them alone.
+    void preferences_choose_the_own_look_in_one_go()
+    {
+        Fixture f;
+        QVERIFY(QTest::qWaitForWindowExposed(f.window.get()));
+        QSignalSpy rebuilt(f.window.get(), &MainWindow::looksRebuilt);
+        theme::setResolveLook(true);
+        QVERIFY(rebuilt.wait(5000));
+        SettingsPageRegistry pages;
+        theme::registerSettingsPage(pages, f.actions);
+        PreferencesDialog dialog(&pages);
+        auto* look = dialog.findChild<QCheckBox*>(QStringLiteral("ResolveLookCheck"));
+        auto* scheme = dialog.findChild<QComboBox*>(QStringLiteral("ColorSchemeCombo"));
+        auto* widgetStyle = dialog.findChild<QComboBox*>(QStringLiteral("WidgetStyleCombo"));
+        QVERIFY(look && scheme && widgetStyle);
+        QVERIFY(look->isChecked() && !scheme->isEnabled());
+        dialog.apply();
+        QCOMPARE(QSettings().value(QStringLiteral("ui/widgetStyle")).toString(), QStringLiteral("Fusion"));
+        look->setChecked(false);
+        QVERIFY(scheme->isEnabled() && widgetStyle->isEnabled());
+        QCOMPARE(widgetStyle->currentData().toString(), theme::styleActionId(QStringLiteral("Fusion")));
+        widgetStyle->setCurrentIndex(widgetStyle->findData(theme::styleActionId(QStringLiteral("Kinoklip"))));
+        dialog.apply();
+        QVERIFY(!style::resolveLook());
+        QCOMPARE(theme::currentStyle(), QStringLiteral("Kinoklip"));
+        QCOMPARE(theme::currentColorScheme(), QStringLiteral("BreezeLight"));
+        QVERIFY(rebuilt.wait(5000));
+        theme::setStyle(QStringLiteral("Fusion")); // as the other tests expect
+    }
+
+    /// A Breeze choice from before the Resolve look was the default is forgotten once.
+    void old_breeze_choice_does_not_come_back()
+    {
+        QSettings settings;
+        const auto stored = [] { return QSettings().value(QStringLiteral("ui/widgetStyle")).toString(); };
+        settings.setValue(QStringLiteral("ui/widgetStyle"), QStringLiteral("Breeze"));
+        settings.remove(QStringLiteral("ui/ownLookRevision"));
+        theme::setResolveLook(true);
+        theme::apply(*qApp);
+        QVERIFY(stored().isEmpty());
+        theme::setResolveLook(false);
+        QCOMPARE(theme::currentStyle(), QStringLiteral("Kinoklip"));
+        // Chosen later: kept.
+        settings.setValue(QStringLiteral("ui/widgetStyle"), QStringLiteral("Breeze"));
+        theme::setResolveLook(true);
+        theme::apply(*qApp);
+        QCOMPARE(stored(), QStringLiteral("Breeze"));
+        theme::setResolveLook(false);
+        theme::setStyle(QStringLiteral("Fusion"));
+        theme::setColorScheme(QStringLiteral("BreezeLight"));
     }
 
     void switching_twenty_times_does_not_leak()

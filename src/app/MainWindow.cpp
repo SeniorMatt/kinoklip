@@ -420,6 +420,12 @@ void MainWindow::rebuildForLook()
             settings.endGroup();
         }
     }
+    for (const PageEntry& entry : std::as_const(m_pages)) {
+        QVector<TimelineWidget::Place> places;
+        for (const TimelineWidget* view : entry.page->findChildren<TimelineWidget*>())
+            places.append(view->place());
+        m_timelinePlaces.insert(entry.page->pageId(), places);
+    }
     setUpdatesEnabled(false);
 
     // Take the old pages and bars away.
@@ -489,6 +495,8 @@ void MainWindow::rebuildForLook()
         }
         settings.remove(QLatin1String(kLookSwitchGroup));
     }
+    for (const PageEntry& entry : std::as_const(m_pages))
+        restoreTimelinePlaces(entry.page);
     if (!bin.isEmpty()) {
         for (const PageEntry& entry : std::as_const(m_pages)) {
             if (auto* pool = entry.page->findChild<MediaPoolPanel*>())
@@ -757,6 +765,15 @@ void MainWindow::buildPage(const QString& pageId)
         restorePage(page, settings);
         settings.endGroup();
     }
+    restoreTimelinePlaces(page);
+}
+
+void MainWindow::restoreTimelinePlaces(Page* page)
+{
+    const QVector<TimelineWidget::Place> places = m_timelinePlaces.take(page->pageId());
+    const QList<TimelineWidget*> views = page->findChildren<TimelineWidget*>();
+    for (qsizetype i = 0; i < std::min(places.size(), views.size()); ++i)
+        views[i]->setPlace(places[i]);
 }
 
 void MainWindow::buildRemainingPages()

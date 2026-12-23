@@ -134,17 +134,39 @@ QString styleLabel(const QString& style)
     return style;
 }
 
-/// The style to apply: the Resolve look forces our own, otherwise the user's choice. The stored
-/// choice is never touched by the look, so turning it off brings the user's style back.
-QString storedStyle()
+/// The user's own choice of style, used while the Resolve look is off.
+QString ownStyle()
 {
-    if (style::resolveLook())
-        return KinoklipStyle::key();
     if (!state().styleOverride.isEmpty())
         return state().styleOverride;
     return QSettings()
         .value(QLatin1String(prefs::kWidgetStyle), QLatin1String(kDefaultStyle))
         .toString();
+}
+
+/// The style to apply: the Resolve look forces our own, otherwise the user's choice. The stored
+/// choice is never touched by the look, so turning it off brings the user's style back.
+QString storedStyle()
+{
+    return style::resolveLook() ? KinoklipStyle::key() : ownStyle();
+}
+
+/// Once: a Breeze style or Breeze colours stored by a version from before the Resolve look was the
+/// default are forgotten while that look is on, so switching it off keeps the Kinoklip theme. A
+/// Breeze in use (look off) and one chosen later stay.
+void forgetOldBreezeChoice()
+{
+    QSettings settings;
+    const QString done = QStringLiteral("ui/ownLookRevision");
+    if (settings.value(done, 0).toInt() >= 1)
+        return;
+    settings.setValue(done, 1);
+    if (!style::resolveLook())
+        return;
+    for (const char* key : {prefs::kWidgetStyle, prefs::kColorScheme}) {
+        if (settings.value(QLatin1String(key)).toString().startsWith(QLatin1String("Breeze"), Qt::CaseInsensitive))
+            settings.remove(QLatin1String(key));
+    }
 }
 
 /// The Qt style the desktop uses: QT_STYLE_OVERRIDE (the user's own, from before the AppImage
@@ -230,10 +252,9 @@ QString applyStyle(const QString& wanted)
 
 // ---- Colour schemes -------------------------------------------------------------------
 
-QString storedScheme()
+/// The user's own choice of colours, used while the Resolve look is off.
+QString ownScheme()
 {
-    if (style::resolveLook())
-        return QLatin1String(kFallbackColorScheme); // the Kinoklip scheme
     if (state().hasSchemeOverride)
         return state().schemeOverride;
     QSettings settings;
@@ -243,6 +264,11 @@ QString storedScheme()
     }
     return settings.value(QLatin1String(prefs::kColorScheme), QLatin1String(kDefaultColorScheme))
         .toString();
+}
+
+QString storedScheme()
+{
+    return style::resolveLook() ? QString::fromLatin1(kFallbackColorScheme) : ownScheme();
 }
 
 /// Schemes compiled into the app (resources/color-schemes, qt-libadwaita's kde-colors): id ->
@@ -383,6 +409,11 @@ const QHash<QString, QString>& fallbackSchemes()
 }
 #endif
 
+[[maybe_unused]] bool inFlatpak()
+{
+    return QFile::exists(QStringLiteral("/.flatpak-info"));
+}
+
 /// Applies scheme @p id; an unknown id falls back to the default scheme, then to Breeze Dark,
 /// then to the system scheme. Returns the id in use.
 QString applyScheme(QApplication& app, const QString& id)
@@ -434,8 +465,9 @@ QString applyScheme(QApplication& app, const QString& id)
         // point it at the same kdeglobals (cleared without one: KDE's defaults everywhere).
         const QString globals = QStandardPaths::locate(
             QStandardPaths::GenericConfigLocation, QStringLiteral("kdeglobals"));
-        app.setProperty(
-            "KDE_COLOR_SCHEME_PATH", globals.isEmpty() ? QVariant() : QVariant(globals));
+        // Plasma cannot read the sandbox's copy; without a path it uses the desktop's own colours.
+        app.setProperty("KDE_COLOR_SCHEME_PATH",
+            globals.isEmpty() || inFlatpak() ? QVariant() : QVariant(globals));
         s.headerBackground
             = KColorScheme(QPalette::Active, KColorScheme::Header, system).background().color();
         s.roles = rolesFromConfig(system);
@@ -451,7 +483,7 @@ QString applyScheme(QApplication& app, const QString& id)
         // Plasma colours the title bar from this file, and it reads it itself: a scheme inside the
         // program (":/...") or inside the Flatpak sandbox is not there for it, and the title bar
         // turned white. Our copy in the cache folder has the same path inside and outside.
-        const bool hidden = path.startsWith(QLatin1Char(':')) || QFile::exists(QStringLiteral("/.flatpak-info"));
+        const bool hidden = path.startsWith(QLatin1Char(':')) || inFlatpak();
         if (const QString copy = hidden ? bundledSchemeOnDisk(use) : QString(); !copy.isEmpty())
             app.setProperty("KDE_COLOR_SCHEME_PATH", copy);
     }
@@ -552,6 +584,13 @@ void applyStyleAndScheme(QApplication& app, const QString& style, const QString&
     } // else: the style follows the palette by itself, no re-polish of every widget
     if (styleOwnsPalette(s.activeStyle))
         QApplication::setPalette(QApplication::style()->standardPalette());
+    // Plasma's platform plugin hands KDE_COLOR_SCHEME_PATH to the window manager (title bar
+    // colours) when the application palette changes. applyScheme() may set the final path after
+    // that, and a scheme with the same palette sends nothing: tell it once more, at the end.
+    if (!QGuiApplication::topLevelWindows().isEmpty()) {
+        QEvent changed(QEvent::ApplicationPaletteChange);
+        QCoreApplication::sendEvent(&app, &changed);
+    }
 }
 
 /// True for styles that read the application palette each time they paint (Kinoklip, Fusion),
@@ -647,8 +686,6 @@ public:
                 = registry.contains(actionId) ? registry.action(actionId) : nullptr;
             m_scheme->addItem(action ? action->icon() : QIcon(), scheme.name, actionId);
         }
-        m_scheme->setCurrentIndex(
-            std::max(0, m_scheme->findData(colorSchemeActionId(currentColorScheme()))));
         m_scheme->setToolTip(QCoreApplication::translate("kk::theme",
             "The colours of the whole window. Default (System) follows the desktop's colour "
             "scheme; the others are fixed colour schemes."));
@@ -658,7 +695,6 @@ public:
         m_style->setObjectName(QStringLiteral("WidgetStyleCombo"));
         for (const QString& style : availableStyles())
             m_style->addItem(styleLabel(style), styleActionId(style));
-        m_style->setCurrentIndex(std::max(0, m_style->findData(styleActionId(currentStyle()))));
         m_style->setToolTip(QCoreApplication::translate("kk::theme",
             "How buttons, menus and other controls are drawn. Kinoklip is the flat, dark look "
             "of DaVinci Resolve, the same on every desktop; Breeze is the KDE look, Fusion a "
@@ -703,13 +739,15 @@ public:
         m_resolve->setToolTip(QCoreApplication::translate("kk::theme",
             "Draws everything like DaVinci Resolve 21: the Kinoklip widget style, colour scheme "
             "and icons together with Resolve's page layouts and bar sizes. Off keeps your own "
-            "widget style, colours and icons. Applies after a restart."));
+            "widget style, colours and icons."));
         form->addRow(QString(), m_resolve);
         m_resolveNote = new QLabel;
         m_resolveNote->setObjectName(QStringLiteral("ResolveLookNote"));
         m_resolveNote->setWordWrap(true);
         form->addRow(QString(), m_resolveNote);
         updateResolveNote();
+        // Unticked: the own style and colours can be chosen right away, with one Apply.
+        connect(m_resolve, &QCheckBox::toggled, this, [this] { updateResolveNote(); });
     }
 
     void apply() override
@@ -721,6 +759,8 @@ public:
         if (look && look->isChecked() != m_resolve->isChecked())
             look->trigger(); // the action stores it and applies it at once
         for (const QComboBox* combo : {m_scheme, m_style}) {
+            if (style::resolveLook())
+                break; // the combos show the look's own; the saved choices stay
             const QString id = combo->currentData().toString();
             QAction* action = m_registry.contains(id) ? m_registry.action(id) : nullptr;
             if (action && !action->isChecked())
@@ -769,10 +809,18 @@ private:
     QComboBox* m_pagePlace = nullptr;
     void updateResolveNote()
     {
-        // The scheme and style are the look's own while it runs; the choices wait.
+        // The scheme and style are the look's own while it is ticked; the choices wait.
+        const bool look = m_resolve->isChecked();
+        const bool applied = look == style::resolveLook();
+        const QString scheme = look ? QString::fromLatin1(kFallbackColorScheme)
+            : applied               ? currentColorScheme()
+                                    : ownScheme();
+        const QString widgetStyle = look ? KinoklipStyle::key() : applied ? currentStyle() : ownStyle();
+        m_scheme->setCurrentIndex(std::max(0, m_scheme->findData(colorSchemeActionId(scheme))));
+        m_style->setCurrentIndex(std::max(0, m_style->findData(styleActionId(widgetStyle))));
         for (QComboBox* combo : {m_scheme, m_style})
-            combo->setEnabled(!style::resolveLook());
-        m_resolveNote->setText(style::resolveLook()
+            combo->setEnabled(!look);
+        m_resolveNote->setText(look
                 ? QCoreApplication::translate("kk::theme",
                       "The Resolve look uses the Kinoklip colour scheme, widget style and "
                       "icons. Your own choices above come back when it is off.")
@@ -828,6 +876,7 @@ void apply(QApplication& app)
         s.systemIconTheme = QIcon::themeName();
         s.captured = true;
     }
+    forgetOldBreezeChoice();
     applyStyleAndScheme(app, storedStyle(), storedScheme());
     refreshChrome(app);
     // Preferences > UI Settings > Interface font: font and style sheet follow at once.

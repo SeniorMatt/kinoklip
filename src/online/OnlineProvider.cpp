@@ -153,7 +153,8 @@ public:
         const QJsonObject root = document(json, &page);
         const QJsonObject error = root.value(QLatin1String("error")).toObject();
         if (!error.isEmpty()) {
-            page.error = str(error, "code") == QLatin1String("cirrussearch-too-busy-error")
+            page.busy = str(error, "code") == QLatin1String("cirrussearch-too-busy-error");
+            page.error = page.busy
                 ? tr("Wikimedia Commons search is busy. Try again in a moment.")
                 : tr("Wikimedia Commons answered: %1").arg(plainText(str(error, "info")));
             return page;

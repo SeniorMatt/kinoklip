@@ -12,7 +12,8 @@ service is used.
   version and public website, nothing about the user.
 - Limits: 200 requests a minute for clients with such a User-Agent
   ([rate limits](https://www.mediawiki.org/wiki/Wikimedia_APIs/Rate_limits)). Search can
-  also answer `cirrussearch-too-busy-error`; the panel shows that and the user retries.
+  also answer `cirrussearch-too-busy-error`; the panel asks again by itself
+  after 1, 2, 4 and 8 seconds and only then shows it.
 - Licence: per file, in `extmetadata`. Attribution and naming the licence are required for
   CC BY and CC BY-SA; changes to BY-SA work must be shared alike. Commons holds only free
   licences, so none forbid commercial use or changes. The Foundation gives no warranty that

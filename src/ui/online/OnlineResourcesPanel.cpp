@@ -374,7 +374,7 @@ void OnlineResourcesPanel::search()
     fetch(1);
 }
 
-void OnlineResourcesPanel::fetch(int page)
+void OnlineResourcesPanel::fetch(int page, int attempt)
 {
     const Provider* p = service();
     if (!p)
@@ -386,6 +386,7 @@ void OnlineResourcesPanel::fetch(int page)
     }
     updateNotice(); // hides the sentence from the second search on
     delete m_searching;
+    m_attempt = attempt;
     m_query.page = page;
     m_searchedService = p->id();
     QSettings().setValue(QStringLiteral("online/told/") + p->id(), true);
@@ -415,6 +416,22 @@ void OnlineResourcesPanel::onSearchFinished(const QString& error)
         page = p->parse(transfer->data(), m_query);
     else
         page.error = error;
+    // Wikimedia's search is overloaded now and then and works again a second later: ask again after
+    // 1, 2, 4 and 8 seconds while the panel says it is searching. A new search stops this.
+    constexpr int kAttempts = 5;
+    if (page.busy && m_attempt + 1 < kAttempts) {
+        auto* pause = new QTimer(this);
+        pause->setSingleShot(true);
+        connect(pause, &QTimer::timeout, this, [this, pause] {
+            m_searching = nullptr;
+            pause->deleteLater();
+            fetch(m_query.page, m_attempt + 1);
+        });
+        m_searching = pause;
+        m_more->setEnabled(false);
+        pause->start(1000 << m_attempt);
+        return;
+    }
     if (!page.error.isEmpty()) {
         m_status->setText(page.error);
         m_status->show();
