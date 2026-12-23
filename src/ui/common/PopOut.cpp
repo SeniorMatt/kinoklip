@@ -5,6 +5,7 @@
 #include "ui/common/ActionRegistry.h"
 #include "ui/common/Icons.h"
 #include "ui/common/PanelFrame.h"
+#include "ui/common/PanelSplitter.h"
 
 #include <QAction>
 #include <QCloseEvent>
@@ -248,7 +249,7 @@ void PopOut::land()
         const int room = std::accumulate(sizes.cbegin(), sizes.cend(), 0);
         const int before = std::accumulate(m_sizes.cbegin(), m_sizes.cend(), 0);
         if (!hidden && m_sizes.size() == sizes.size() && std::abs(room - before) <= kHandleSlack) {
-            splitter->setSizes(m_sizes);
+            PanelSplitter::setOpenSizes(splitter, m_sizes);
         } else if (!hidden && m_extent > 0 && index < sizes.size()) {
             // The old size back, taken from (or given to) the largest neighbour.
             int largest = -1;
@@ -260,7 +261,7 @@ void PopOut::land()
                 const int give = std::min(m_extent - sizes[index], sizes[largest] - 1);
                 sizes[index] += give;
                 sizes[largest] -= give;
-                splitter->setSizes(sizes);
+                PanelSplitter::setOpenSizes(splitter, sizes);
             }
         }
     } else if (home && home->layout()) {

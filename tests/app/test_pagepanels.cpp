@@ -13,13 +13,16 @@
 #include "ui/mediapool/MetadataPanel.h"
 #include "ui/timeline/TimelinePanel.h"
 #include "ui/viewer/ViewerPanel.h"
+#include "core/EditOps.h"
 #include "core/Preferences.h"
 #include "core/Project.h"
 #include "core/SelectionModel.h"
 #include "ui/common/ActionRegistry.h"
 #include "ui/common/AppContext.h"
 #include "ui/common/Page.h"
+#include "ui/common/Metrics.h"
 #include "ui/common/PanelFrame.h"
+#include "ui/common/PanelSplitter.h"
 #include "ui/common/StandardActions.h"
 #include "ui/dialogs/PreferencesDialog.h"
 
@@ -30,6 +33,8 @@
 #include <QLineEdit>
 #include <QMenu>
 #include <QMouseEvent>
+#include <QScrollArea>
+#include <QTabWidget>
 #include <QToolButton>
 #include <QSettings>
 #include <QSplitter>
@@ -927,6 +932,146 @@ private slots:
         QVERIFY(top(page->timeline()) > top(fx));
         QCOMPARE(problems(page, f.window.get()), QString());
         settings.clear();
+    }
+
+    // ---- Spec 363: a panel never gets too narrow to use ----
+
+    // The owner's picture: the Inspector is closed, another handle is dragged or the viewer mode
+    // switched, the Inspector opens again. It had been 72 px wide then.
+    void aClosedPanelKeepsItsWidth()
+    {
+        Fixture f;
+        QVERIFY(f.showPage("view.page_edit", 1914));
+        EditPage* page = f.window->editPage();
+        page->setPanelVisible(PanelId::Inspector, true);
+        QCoreApplication::processEvents();
+        auto* row = qobject_cast<QSplitter*>(page->timelineViewer()->parentWidget());
+        QVERIFY(row);
+        const int width = page->inspector()->width();
+        QVERIFY2(width >= metrics::kInspectorUsableWidth, qPrintable(QString::number(width)));
+        page->setPanelVisible(PanelId::Inspector, false);
+        QCoreApplication::processEvents();
+        const QPoint c = row->handle(1)->rect().center();
+        drag(row->handle(1), c, c + QPoint(30, 0));
+        QCoreApplication::processEvents();
+        page->setPanelVisible(PanelId::Inspector, true);
+        QCoreApplication::processEvents();
+        QVERIFY2(qAbs(page->inspector()->width() - width) <= 3,
+            qPrintable(QStringLiteral("%1, was %2").arg(page->inspector()->width()).arg(width)));
+
+        page->setPanelVisible(PanelId::Inspector, false);
+        page->setSingleViewer(true);
+        QCoreApplication::processEvents();
+        page->setSingleViewer(false);
+        QCoreApplication::processEvents();
+        page->setPanelVisible(PanelId::Inspector, true);
+        QCoreApplication::processEvents();
+        QVERIFY2(qAbs(page->inspector()->width() - width) <= 3,
+            qPrintable(QStringLiteral("%1, was %2").arg(page->inspector()->width()).arg(width)));
+        QCOMPARE(problems(page, f.window.get()), QString());
+    }
+
+    // A layout that already has the squeezed width opens usable.
+    void aStoredSqueezedInspectorIsWidened()
+    {
+        QSettings settings(QStringLiteral("kk-test"), QStringLiteral("squeezed363"));
+        settings.clear();
+        Fixture f;
+        QVERIFY(f.showPage("view.page_edit", 1914));
+        EditPage* page = f.window->editPage();
+        page->setPanelVisible(PanelId::Inspector, true);
+        QCoreApplication::processEvents();
+        page->saveLayout(settings);
+        QSplitter old(Qt::Horizontal); // what the older version stored: 72 px for the last column
+        old.setChildrenCollapsible(false);
+        for (int i = 0; i < 4; ++i)
+            old.addWidget(new QWidget);
+        old.resize(1914, 100);
+        old.setSizes({460, 690, 692, 72});
+        settings.setValue(QStringLiteral("topRow"), old.saveState());
+        settings.setValue(QStringLiteral("columnsDragged"), true);
+        page->restoreLayout(settings);
+        QCoreApplication::processEvents();
+        QVERIFY2(page->inspector()->width() >= metrics::kInspectorUsableWidth,
+            qPrintable(QString::number(page->inspector()->width())));
+        QCOMPARE(problems(page, f.window.get()), QString());
+        settings.clear();
+    }
+
+    // Side panels are whole in every window with room for them, on every page, and what the
+    // Inspector shows for a clip fits into its narrowest width.
+    void panelsStayUsableAtEveryWindowSize()
+    {
+        Fixture f;
+        QVERIFY(f.showPage("view.page_edit", 1914));
+        QStringList failures;
+        for (const char* action : {"view.page_edit", "view.page_audio", "view.page_compositing"}) {
+            f.actions.action(QLatin1String(action))->trigger();
+            for (Page* page : f.window->findChildren<Page*>()) {
+                if (!page->isVisible())
+                    continue;
+                for (PanelId id : {PanelId::Inspector, PanelId::MediaPool, PanelId::Effects})
+                    if (page->hasPanel(id))
+                        page->setPanelVisible(id, true);
+                for (int width : {1914, 1600, 1366, 1200, 1914}) {
+                    f.window->resize(width, 900);
+                    QCoreApplication::processEvents();
+                    if (page->width() > width)
+                        continue; // the window has a larger minimum of its own
+                    const QString issue = problems(page, f.window.get());
+                    if (!issue.isEmpty())
+                        failures << QStringLiteral("%1 at %2: %3").arg(QLatin1String(action)).arg(width).arg(issue);
+                    for (PanelFrame* panel : page->findChildren<PanelFrame*>()) {
+                        const bool side = panel->isVisible()
+                            && (qobject_cast<InspectorPanel*>(panel) || qobject_cast<MediaPoolPanel*>(panel)
+                                || qobject_cast<EffectsLibraryPanel*>(panel)
+                                || panel->objectName() == QLatin1String("CompInspector"));
+                        const int right = panel->mapTo(page, QPoint(panel->width(), 0)).x();
+                        if (side && (panel->width() < PanelSplitter::usableWidth(panel) || right > page->width()))
+                            failures << QStringLiteral("%1 at %2: %3 is %4 px wide, ends at %5 of %6")
+                                            .arg(QLatin1String(action)).arg(width)
+                                            .arg(QLatin1String(panel->metaObject()->className()))
+                                            .arg(panel->width()).arg(right).arg(page->width());
+                    }
+                }
+            }
+        }
+        QVERIFY2(failures.isEmpty(), qPrintable(failures.join(QLatin1Char('\n'))));
+    }
+
+    void theInspectorsRowsFitItsNarrowestWidth()
+    {
+        Fixture f;
+        QVERIFY(f.showPage("view.page_edit", 1366));
+        EditPage* page = f.window->editPage();
+        page->setPanelVisible(PanelId::Inspector, true);
+        QStringList failures;
+        for (ClipKind kind : {ClipKind::Solid, ClipKind::Title}) {
+            ClipData clip;
+            clip.kind = kind;
+            clip.start = kind == ClipKind::Solid ? 0 : 100;
+            clip.duration = 50;
+            f.project.beginEdit(QStringLiteral("Add Clip"));
+            const quint64 id = editops::overwriteClip(
+                f.project.timeline()->mutableData(), TrackRef {TrackType::Video, 0}, clip);
+            f.project.endEdit();
+            f.selection.setClips({id});
+            page->inspector()->resize(metrics::kInspectorUsableWidth, page->inspector()->height());
+            QCoreApplication::processEvents();
+            QTabWidget* tabs = page->inspector()->tabs();
+            for (int tab = 0; tab < tabs->count(); ++tab) {
+                tabs->setCurrentIndex(tab);
+                QCoreApplication::processEvents();
+                auto* scroll = qobject_cast<QScrollArea*>(tabs->widget(tab));
+                if (!scroll || !scroll->widget() || page->inspector()->width() > metrics::kInspectorUsableWidth)
+                    continue;
+                const int need = scroll->widget()->minimumSizeHint().width();
+                if (need > scroll->viewport()->width())
+                    failures << QStringLiteral("kind %1 tab %2 needs %3 of %4").arg(int(kind)).arg(tab)
+                                    .arg(need).arg(scroll->viewport()->width());
+            }
+        }
+        QVERIFY2(failures.isEmpty(), qPrintable(failures.join(QLatin1Char('\n'))));
     }
 };
 

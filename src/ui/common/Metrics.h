@@ -29,5 +29,7 @@ inline constexpr int kFormLabelMinWidth = 150;
 /// Minimum width of combo boxes in settings forms, so short choices ("Square", "Breeze") do
 /// not give a ragged column of tiny combos.
 inline constexpr int kFormComboMinWidth = 220;
+/// Narrowest useful Inspector: a parameter's name, slider, number field and buttons in one row.
+inline constexpr int kInspectorUsableWidth = 340;
 
 } // namespace kk::metrics

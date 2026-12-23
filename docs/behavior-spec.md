@@ -3443,7 +3443,7 @@ Resolve's node editor has more than serial, parallel and layer nodes: Add Node >
 
 | # | Behaviour | Status |
 |---|---|---|
-| 156.1 | A panel row (any page splitter) can always be shrunk to a small panel width (72 px per panel) whatever its contents ask for, so a page is never wider than its window: before, the Audio page's viewer, meters and analyzer row asked for 1960 px, so on a smaller window the page was clipped (Mixer and Inspector cut off) and the splitter handles could not be dragged. | Done (test_pagepanels everyPageFitsAHDWindowWithAllPanelsShown, audioPageToggleKeepsLayoutInsideWindow) |
+| 156.1 | A panel row (any page splitter) can always be shrunk to a small panel width (72 px per panel, once the window has no room for the usable widths of 363.1) whatever its contents ask for, so a page is never wider than its window: before, the Audio page's viewer, meters and analyzer row asked for 1960 px, so on a smaller window the page was clipped (Mixer and Inspector cut off) and the splitter handles could not be dragged. | Done (test_pagepanels everyPageFitsAHDWindowWithAllPanelsShown, audioPageToggleKeepsLayoutInsideWindow) |
 | 156.2 | Splitter handles keep working after panels are shown or hidden: dragging moves the neighbours. | Done (test_pagepanels audioPageHandlesDragAfterToggle) |
 | 156.3 | Hiding a panel gives its width to the neighbours; showing it again restores the width it had. | Done (test_pagepanels panelWidthIsRestoredAndFreedWidthGoesToNeighbours) |
 
@@ -4881,3 +4881,11 @@ Fusion's Camera Tracker, from its public documentation; the solver is our own (d
 | # | Behaviour | Status |
 | --- | --- | --- |
 | 362.1 | When Wikimedia Commons says its search is too busy, the panel asks again after 1, 2, 4 and 8 seconds and shows the message only after that. A new search stops the waiting one. | Done (test_online) |
+
+## 363. A panel never gets too narrow to use
+
+| # | Behaviour | Status |
+| --- | --- | --- |
+| 363.1 | Beside other panels every panel keeps a usable width (Inspector 340 px, Render Settings 360, Mixer 160, others 240), whatever is dragged, opened or restored. In a window without room for all of them the viewers and the timeline give way first. | Done (test_pagepanels panelsStayUsableAtEveryWindowSize, theInspectorsRowsFitItsNarrowestWidth) |
+| 363.2 | A closed panel keeps its size while other panels are dragged or the viewer mode changes, and opens with it. | Done (test_pagepanels aClosedPanelKeepsItsWidth) |
+| 363.3 | A layout stored with a squeezed panel opens with the usable width. | Done (test_pagepanels aStoredSqueezedInspectorIsWidened) |

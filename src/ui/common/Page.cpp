@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "ui/common/Page.h"
 
+#include "ui/common/PanelSplitter.h"
 #include "ui/common/PopOut.h"
 
 #include <QCoreApplication>
@@ -64,6 +65,8 @@ private:
                 rest -= sizes[i];
         }
         sizes[m_stretch] = std::max(1, rest);
+        if (auto* panels = qobject_cast<PanelSplitter*>(m_splitter))
+            panels->fitPanels(); // for the new size: the minimums still belong to the old one
         m_splitter->setSizes(sizes);
     }
 

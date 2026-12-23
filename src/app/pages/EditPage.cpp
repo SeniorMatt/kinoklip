@@ -507,7 +507,7 @@ void EditPage::updateViewers()
             ? (showTimeline ? int(std::lround(space * m_sourceViewerShare)) : space)
             : 0;
         sizes[program] = showTimeline ? space - sizes[source] : 0;
-        m_topRow->setSizes(sizes);
+        PanelSplitter::setOpenSizes(m_topRow, sizes);
     }
     if (showSource && !showTimeline && ViewerPanel::activeViewer() == m_timelineViewer)
         m_sourceViewer->activate();
@@ -530,6 +530,7 @@ void EditPage::applyDefaultWidths()
     const int width = m_topRow->width();
     if (width <= 0)
         return;
+    static_cast<PanelSplitter*>(m_topRow)->fitPanels(); // the minimums still belong to the old width
     const auto scaled
         = [width](int reference) { return int(qint64(reference) * width / kReferenceWidth); };
     // The left column is wider while the docked Keyframes panel is in it (curve editor room).
@@ -615,7 +616,7 @@ void EditPage::setPanelVisible(PanelId id, bool visible)
             const int both = sizes[index] + *largest;
             *largest = both * 2 / 5;
             sizes[index] = both - *largest;
-            m_leftColumn->setSizes(sizes);
+            PanelSplitter::setOpenSizes(m_leftColumn, sizes);
         }
     }
     if (id == PanelId::Mixer && visible && !mixerInRightColumn() && m_mixerNeedsWidth
@@ -820,7 +821,7 @@ bool EditPage::switchPanel(PanelId from, PanelId to)
     setPanelVisible(to, true);
     setPanelVisible(from, false);
     if (sizes.size() == column->count() && m_topRowLaidOut)
-        column->setSizes(sizes);
+        PanelSplitter::setOpenSizes(column, sizes);
     return true;
 }
 
@@ -996,7 +997,7 @@ void EditPage::ensureKeyframesHeight()
                 left -= take;
             }
             sizes[index] += give - left;
-            m_leftColumn->setSizes(sizes);
+            PanelSplitter::setOpenSizes(m_leftColumn, sizes);
         }
     }
     // ... and the column gets wide enough for its curve editor (taken from the viewers).
@@ -1016,7 +1017,7 @@ void EditPage::ensureKeyframesHeight()
         row[col] += take;
         need -= take;
     }
-    m_topRow->setSizes(row);
+    PanelSplitter::setOpenSizes(m_topRow, row);
 }
 
 QWidget* EditPage::keyframesWindow() const

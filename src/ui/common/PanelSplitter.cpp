@@ -1,11 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // PanelSplitter implementation: a handle that paints its own hover / press highlight.
 #include "ui/common/PanelSplitter.h"
+#include "ui/common/PanelFrame.h"
 #include "ui/common/StyleTokens.h"
 
 #include <QChildEvent>
+#include <QDataStream>
 #include <QMouseEvent>
 #include <QPainter>
+#include <QVariant>
+
+#include <algorithm>
+#include <utility>
 
 namespace kk {
 
@@ -13,6 +19,9 @@ namespace {
 
 constexpr int kLinePx = 1; ///< drawn separator line when idle
 constexpr int kActiveLinePx = 3; ///< drawn line while hovered / dragged
+/// Dynamic properties of a panel: its setUsableWidth(), and the minimum fitPanels() gave it.
+constexpr char kUsableWidth[] = "kkUsableWidth";
+constexpr char kFittedMinimum[] = "kkFittedMinimum";
 
 /// Splitter handle with a visible hover and press state. Breeze does not draw splitter
 /// handles at all (and QSS ":hover" on QSplitter::handle is unreliable because handles have
@@ -73,6 +82,7 @@ protected:
     void mousePressEvent(QMouseEvent* event) override
     {
         m_pressed = event->button() == Qt::LeftButton;
+        m_kept = PanelSplitter::keptSizes(splitter());
         update();
         QSplitterHandle::mousePressEvent(event);
     }
@@ -81,6 +91,7 @@ protected:
         m_pressed = false;
         update();
         QSplitterHandle::mouseReleaseEvent(event);
+        keepClosedPanels();
     }
     void paintEvent(QPaintEvent*) override
     {
@@ -103,6 +114,27 @@ protected:
     }
 
 private:
+    /// QSplitter stores 0 for every closed panel when a handle moves, so a panel closed during
+    /// the drag would open at its minimum: it gets the size it had back.
+    void keepClosedPanels()
+    {
+        QSplitter* s = splitter();
+        QList<int> sizes = s->sizes();
+        const QList<int> kept = std::exchange(m_kept, {});
+        if (kept.size() != sizes.size() || PanelSplitter::keptSizes(s) == kept)
+            return;
+        bool closed = false;
+        for (int i = 0; i < int(sizes.size()); ++i) {
+            if (s->widget(i)->isHidden()) {
+                sizes[i] = kept[i];
+                closed = true;
+            }
+        }
+        if (closed)
+            s->setSizes(sizes);
+    }
+
+    QList<int> m_kept; ///< PanelSplitter::keptSizes() when the drag began
     bool m_hover = false;
     bool m_pressed = false;
 };
@@ -133,8 +165,153 @@ void PanelSplitter::childEvent(QChildEvent* event)
     // Rows only: the heights of stacked panels keep what their contents ask for. A minimum a
     // page set itself, and a fixed-width panel, are kept.
     if (orientation() == Qt::Horizontal && panel->minimumWidth() == 0
-        && panel->sizePolicy().horizontalPolicy() != QSizePolicy::Fixed)
+        && panel->sizePolicy().horizontalPolicy() != QSizePolicy::Fixed) {
+        panel->setProperty(kFittedMinimum, kMinPanelPx);
         panel->setMinimumWidth(kMinPanelPx);
+    }
+}
+
+void PanelSplitter::setUsableWidth(QWidget* panel, int px)
+{
+    panel->setProperty(kUsableWidth, px);
+}
+
+int PanelSplitter::usableWidth(const QWidget* widget)
+{
+    const QVariant own = widget->property(kUsableWidth);
+    if (own.isValid())
+        return std::max(kMinPanelPx, own.toInt());
+    if (qobject_cast<const PanelFrame*>(widget))
+        return kUsablePanelPx;
+    int width = kMinPanelPx;
+    if (const auto* splitter = qobject_cast<const QSplitter*>(widget)) {
+        int sum = 0;
+        int open = 0;
+        for (int i = 0; i < splitter->count(); ++i) {
+            const QWidget* panel = splitter->widget(i);
+            if (panel->isHidden())
+                continue;
+            const int need = usableWidth(panel);
+            width = std::max(width, need);
+            sum += need;
+            ++open;
+        }
+        return splitter->orientation() == Qt::Vertical
+            ? width
+            : std::max(width, sum + std::max(0, open - 1) * splitter->handleWidth());
+    }
+    // A plain widget around panels (the Audio page's viewer, the Media page's source stack).
+    for (const QObject* child : widget->children()) {
+        const auto* panel = qobject_cast<const QWidget*>(child);
+        if (panel && !panel->isHidden()
+            && (qobject_cast<const PanelFrame*>(panel) || qobject_cast<const QSplitter*>(panel)))
+            width = std::max(width, usableWidth(panel));
+    }
+    return width;
+}
+
+bool PanelSplitter::isFitted(const QWidget* panel)
+{
+    const QVariant fitted = panel->property(kFittedMinimum);
+    return fitted.isValid() && fitted.toInt() == panel->minimumWidth();
+}
+
+void PanelSplitter::fitPanels()
+{
+    if (orientation() != Qt::Horizontal)
+        return;
+    struct Fit
+    {
+        QWidget* panel;
+        int width;
+        bool stretches;
+    };
+    QList<Fit> fits;
+    int room = contentsRect().width() + handleWidth();
+    for (int i = 0; i < count(); ++i) {
+        QWidget* panel = widget(i);
+        if (panel->isHidden())
+            continue;
+        room -= handleWidth();
+        if (isFitted(panel)) {
+            fits.append({panel, usableWidth(panel), panel->sizePolicy().horizontalStretch() > 0});
+            room -= fits.last().width;
+        } else {
+            room -= panel->sizePolicy().horizontalPolicy() == QSizePolicy::Fixed
+                ? std::max(panel->minimumWidth(), panel->sizeHint().width())
+                : std::max(panel->minimumWidth(), kMinPanelPx);
+        }
+    }
+    int missing = std::max(0, -room);
+    for (const bool stretching : {true, false}) {
+        int spare = 0;
+        for (const Fit& fit : std::as_const(fits))
+            if (fit.stretches == stretching)
+                spare += fit.width - kMinPanelPx;
+        const int give = std::min(missing, spare);
+        if (give <= 0)
+            continue;
+        for (Fit& fit : fits) {
+            if (fit.stretches == stretching) // rounded up: together they give at least enough
+                fit.width -= int((qint64(give) * (fit.width - kMinPanelPx) + spare - 1) / spare);
+        }
+        missing -= give;
+    }
+    for (const Fit& fit : std::as_const(fits)) {
+        if (fit.panel->minimumWidth() == fit.width)
+            continue;
+        fit.panel->setProperty(kFittedMinimum, fit.width);
+        fit.panel->setMinimumWidth(fit.width);
+    }
+}
+
+QList<int> PanelSplitter::keptSizes(const QSplitter* splitter)
+{
+    // The only public way to them: the head of saveState() (marker, version, the sizes).
+    QDataStream stream(splitter->saveState());
+    qint32 marker = 0;
+    qint32 version = 0;
+    QList<int> sizes;
+    stream >> marker >> version >> sizes;
+    return stream.status() == QDataStream::Ok && sizes.size() == splitter->count() ? sizes
+                                                                                    : splitter->sizes();
+}
+
+void PanelSplitter::setOpenSizes(QSplitter* splitter, QList<int> sizes)
+{
+    const QList<int> kept = keptSizes(splitter);
+    for (int i = 0; i < int(std::min(sizes.size(), kept.size())); ++i) {
+        if (splitter->widget(i)->isHidden())
+            sizes[i] = kept[i];
+    }
+    splitter->setSizes(sizes);
+}
+
+QSize PanelSplitter::minimumSizeHint() const
+{
+    QSize hint = QSplitter::minimumSizeHint();
+    if (orientation() != Qt::Horizontal)
+        return hint;
+    for (int i = 0; i < count(); ++i) {
+        const QWidget* panel = widget(i);
+        if (!panel->isHidden() && isFitted(panel))
+            hint.rwidth() -= panel->minimumWidth() - kMinPanelPx;
+    }
+    return hint;
+}
+
+bool PanelSplitter::event(QEvent* event)
+{
+    switch (event->type()) {
+    case QEvent::Resize:
+    case QEvent::Show:
+    case QEvent::LayoutRequest:
+        fitPanels();
+        break;
+    default:
+        break;
+    }
+    return QSplitter::event(event);
 }
 
 QSplitterHandle* PanelSplitter::createHandle()

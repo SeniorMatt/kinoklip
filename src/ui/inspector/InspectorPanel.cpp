@@ -25,6 +25,7 @@
 #include "ui/common/DragMime.h"
 #include "ui/common/Metrics.h"
 #include "ui/common/PanelInfo.h"
+#include "ui/common/PanelSplitter.h"
 #include "ui/common/VimRowOps.h"
 #include "ui/effects/EffectActions.h"
 #include "ui/help/Guide.h"
@@ -161,6 +162,7 @@ InspectorPanel::InspectorPanel(AppContext& ctx, QWidget* parent)
         tr("Edits the parameters of the selected clip on the video, audio, effects, title and "
            "transition tabs."));
     setPanelKey(QStringLiteral("inspector")); // in-app help: panel:inspector
+    PanelSplitter::setUsableWidth(this, metrics::kInspectorUsableWidth);
     setAcceptDrops(true);
     setStyleSheet(inspectorStyleSheet(QApplication::palette()));
     m_effectTracker = new tracking::TrackerRunner(this);

@@ -15,6 +15,7 @@
 #include "ui/common/Icons.h"
 #include "ui/common/Metrics.h"
 #include "ui/common/PanelInfo.h"
+#include "ui/common/PanelSplitter.h"
 #include "ui/common/StyleTokens.h"
 #include "ui/common/VimRowOps.h"
 #include "ui/comp/CompAdapter.h"
@@ -64,6 +65,7 @@ CompInspector::CompInspector(AppContext& ctx, CompSession* session, QWidget* par
     setPanelInfo(this, tr("Inspector"),
         tr("Parameters of the selected node, with an on/off switch and Reset."));
     setObjectName(QStringLiteral("CompInspector"));
+    PanelSplitter::setUsableWidth(this, metrics::kInspectorUsableWidth);
     m_proxy.id = kProxyClipId;
     m_proxy.kind = ClipKind::Generator;
 

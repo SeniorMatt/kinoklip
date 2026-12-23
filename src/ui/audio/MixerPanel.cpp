@@ -10,6 +10,7 @@
 #include "ui/common/AppContext.h"
 #include "ui/common/Metrics.h"
 #include "ui/common/PanelInfo.h"
+#include "ui/common/PanelSplitter.h"
 #include "ui/common/SchemeColors.h"
 #include "ui/common/StyleTokens.h"
 #include "ui/common/UiFonts.h"
@@ -79,6 +80,7 @@ MixerPanel::MixerPanel(
 {
     setProperty("kkVimContext", QStringLiteral("mixer")); // Vim mode (spec 83)
     setFocusPolicy(Qt::StrongFocus);
+    PanelSplitter::setUsableWidth(this, 160); // a track strip and the bus
     setPanelInfo(this, tr("Mixer"),
         tr("A strip for each audio track and each bus, with its level and meter."));
     setPanelKey(QStringLiteral("mixer")); // in-app help: panel:mixer
