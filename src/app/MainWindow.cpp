@@ -44,6 +44,7 @@
 #include "plugins/PluginRegistry.h"
 #include "ui/effects/EffectActions.h"
 #include "render/FontReload.h"
+#include "render/ProjectFonts.h"
 #include "ui/audio/VoiceOverController.h"
 #include "ui/common/ActionRegistry.h"
 #include "ui/common/AppContext.h"
@@ -1307,6 +1308,14 @@ void MainWindow::connectAppActions()
             if (m_ctx.playback)
                 m_ctx.playback->redrawStill(); // titles in a font that was missing show it now
         });
+        // The fonts a single-file project carries (spec 360).
+        const auto useFonts = [this] {
+            if (render::fonts::useProjectFonts(m_ctx.project->fontRecords(), m_ctx.project->filePath())
+                && m_ctx.playback)
+                m_ctx.playback->redrawStill();
+        };
+        connect(m_ctx.project, &Project::projectReset, this, useFonts);
+        useFonts();
         // Backup for changes the folder watch misses (a new font folder, inotify limits): look
         // again whenever Kinoklip becomes the active window, at most every 10 seconds.
         auto* sinceScan = new QElapsedTimer;

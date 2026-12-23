@@ -760,7 +760,8 @@ QWidget* ProjectSettingsDialog::buildGeneral()
         tr("The project file only refers to the media by path. The media stay where they are."),
         Qt::ToolTipRole);
     m_storage->setItemData(1,
-        tr("The media are packed into the project file, so it can be moved or shared as one file."),
+        tr("The media and fonts are packed into the project file, so it can be moved or shared as "
+           "one file."),
         Qt::ToolTipRole);
     m_storage->setCurrentIndex(storageIsSingle() ? 1 : 0);
     m_storage->setToolTip(tr("How this project is stored. Changing it converts the project the "

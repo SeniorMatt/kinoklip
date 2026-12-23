@@ -12,6 +12,7 @@
 #include "export/RenderCacheManager.h"
 #include "media/MediaCache.h"
 #include "pack/EmbeddedMedia.h"
+#include "pack/FontFiles.h"
 #include "pack/ProjectArchive.h"
 #include "pack/ProjectPackage.h"
 #include "platform/FileDialogs.h"
@@ -39,6 +40,8 @@
 #include <QPushButton>
 #include <QSaveFile>
 #include <QTimer>
+
+#include <algorithm>
 
 namespace kk {
 
@@ -241,8 +244,24 @@ bool ProjectController::saveContainer(QString* error)
     m_ctx.project->markSaved(path);
     // Media nothing refers to any more (deleted from the Media Pool) does not stay in the file:
     // the file is rewritten without it (issue 73). A failure here keeps the saved file as it is.
-    if (!m_package->unusedMedia().isEmpty())
+    // A font that was tried and changed again is no reason to: it stays until then or Compact.
+    const QStringList unused = m_package->unusedMedia();
+    const QStringList restricted = m_package->restrictedFonts();
+    if (std::any_of(unused.cbegin(), unused.cend(),
+            [](const QString& entry) { return !pack::fontfiles::isFontFile(entry); }))
         dropUnusedMedia();
+    QStringList untold;
+    for (const QString& family : restricted) {
+        if (!m_toldFonts.contains(family))
+            untold.append(family);
+    }
+    if (!untold.isEmpty()) {
+        m_toldFonts += untold;
+        notify(m_window, tr("Save Project"),
+            tr("The licence of these fonts does not allow storing them in the project file. Install "
+               "them on every computer that opens it:")
+                + QLatin1Char('\n') + shortList(untold));
+    }
     return true;
 }
 

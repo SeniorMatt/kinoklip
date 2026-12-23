@@ -356,6 +356,8 @@ public:
     /// project so it opens there again (issue 78). Setting it does not mark the project modified.
     [[nodiscard]] QString lastPage() const { return m_lastPage; }
     void setLastPage(const QString& pageId) { m_lastPage = pageId; }
+    /// The font files stored with the project (pack/FontFiles.h), as they are in the document.
+    [[nodiscard]] QJsonArray fontRecords() const { return m_fonts; }
 
     // ---- Compositing page (ProjectCompositions.cpp) ----
 
@@ -534,6 +536,7 @@ public:
         QJsonObject cacheSettings;
         QHash<QString, BinViewState> binViews;
         QString lastPage;
+        QJsonArray fonts;
     };
     /// The current state as a SaveSnapshot (GUI thread).
     [[nodiscard]] SaveSnapshot captureSave() const;
@@ -649,6 +652,7 @@ private:
     QVector<quint64> m_tabs;
     QHash<QString, BinViewState> m_binViews; ///< media pool bin key -> view settings
     QString m_lastPage; ///< lastPage()
+    QJsonArray m_fonts; ///< fontRecords()
     quint64 m_nextTimelineUid = 1;
     Format m_format;
     QUndoStack* m_undoStack = nullptr;

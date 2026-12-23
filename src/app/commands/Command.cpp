@@ -6,6 +6,7 @@
 #include "core/Timeline.h"
 #include "plugins/PresetRecipe.h"
 #include "pack/ProjectPackage.h"
+#include "render/ProjectFonts.h"
 #include "ui/common/TimecodeFormat.h"
 
 #include <QFile>
@@ -392,6 +393,7 @@ CommandResult CommandRegistry::execute(
             QString error;
             if (!project.load(ctx.projectPath, &error))
                 return CommandResult::failure(QStringLiteral("project_error"), error);
+            render::fonts::useProjectFonts(project.fontRecords(), ctx.projectPath);
         }
         if (spec.use == ProjectUse::Modify && typed.contains(QStringLiteral("output")))
             savePath

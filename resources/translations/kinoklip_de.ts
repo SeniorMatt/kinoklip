@@ -28276,8 +28276,8 @@ Dateien mit %1 importieren oder hier ablegen.</translation>
         <translation>Verknüpft</translation>
     </message>
     <message>
-        <source>Everything in one file: the media is copied in, so the project moves like any other file.</source>
-        <translation>Alles in einer Datei: die Medien werden hineinkopiert, das Projekt lässt sich wie jede andere Datei verschieben.</translation>
+        <source>Everything in one file: the media and fonts are copied in, so the project moves like any other file.</source>
+        <translation>Alles in einer Datei: Medien und Schriften werden hineinkopiert, das Projekt lässt sich wie jede andere Datei verschieben.</translation>
     </message>
     <message>
         <source>The media stays where it is; the project file refers to it.</source>
@@ -33565,6 +33565,10 @@ The previous project file %2 was left in place.</source>
         <translation>Das Projekt verknüpft seine Medien jetzt: %1
 Die bisherige Projektdatei %2 wurde nicht angetastet.</translation>
     </message>
+    <message>
+        <source>The licence of these fonts does not allow storing them in the project file. Install them on every computer that opens it:</source>
+        <translation>Die Lizenz dieser Schriften erlaubt es nicht, sie in der Projektdatei zu speichern. Installiere sie auf jedem Computer, der das Projekt öffnet:</translation>
+    </message>
 </context>
 <context>
     <name>kk::ProjectKinds</name>
@@ -34816,8 +34820,8 @@ Die Timelines, die die Projekteinstellungen verwenden, werden umgerechnet: Clips
         <translation>Die Projektdatei verweist nur über den Pfad auf die Medien. Die Medien bleiben, wo sie sind.</translation>
     </message>
     <message>
-        <source>The media are packed into the project file, so it can be moved or shared as one file.</source>
-        <translation>Die Medien werden in die Projektdatei gepackt, sodass sie als eine Datei verschoben oder weitergegeben werden kann.</translation>
+        <source>The media and fonts are packed into the project file, so it can be moved or shared as one file.</source>
+        <translation>Medien und Schriften werden in die Projektdatei gepackt, sodass sie als eine Datei verschoben oder weitergegeben werden kann.</translation>
     </message>
     <message>
         <source>How this project is stored. Changing it converts the project the next time you save: the new file is written next to the old one, which stays in place.</source>

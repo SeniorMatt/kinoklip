@@ -521,6 +521,7 @@ Version 0.18.0: the bugs and requests from GitHub, a new website, and these four
 - [x] Project: more than one project library, Open in a New Window (spec 198)
 - [x] Project: Project Manager with a project library, crash recovery and autosave (spec 38)
 - [x] Project: single-file projects (.kinoklip) that play media in place (spec 39; single-file-project.md)
+- [x] Project: single-file projects carry the fonts they use, so titles look the same on every computer (user request; spec 360)
 - [x] Project: Create New Timeline dialog and a frame rate question on first import (v1.1.0 notes)
 
 ### Deliver

@@ -28298,8 +28298,8 @@ Import files with %1 or drop them here.</source>
         <translation>Пов’язано</translation>
     </message>
     <message>
-        <source>Everything in one file: the media is copied in, so the project moves like any other file.</source>
-        <translation>Усе в одному файлі: медіа копіюється всередину, тож проєкт переноситься, як будь-який інший файл.</translation>
+        <source>Everything in one file: the media and fonts are copied in, so the project moves like any other file.</source>
+        <translation>Усе в одному файлі: медіа й шрифти копіюються всередину, тож проєкт переноситься, як будь-який інший файл.</translation>
     </message>
     <message>
         <source>The media stays where it is; the project file refers to it.</source>
@@ -33590,6 +33590,10 @@ The previous project file %2 was left in place.</source>
         <translation>Тепер проєкт посилається на свої медіафайли: %1
 Попередній файл проєкту %2 залишено на місці.</translation>
     </message>
+    <message>
+        <source>The licence of these fonts does not allow storing them in the project file. Install them on every computer that opens it:</source>
+        <translation>Ліцензія цих шрифтів не дозволяє зберігати їх у файлі проєкту. Установіть їх на кожному комп'ютері, де відкривається проєкт:</translation>
+    </message>
 </context>
 <context>
     <name>kk::ProjectKinds</name>
@@ -34841,8 +34845,8 @@ The timelines that use the project settings are converted: clips, markers and ef
         <translation>Файл проєкту лише посилається на медіа за шляхом. Медіафайли залишаються на своїх місцях.</translation>
     </message>
     <message>
-        <source>The media are packed into the project file, so it can be moved or shared as one file.</source>
-        <translation>Медіа пакуються у файл проєкту, тож його можна переносити й передавати як один файл.</translation>
+        <source>The media and fonts are packed into the project file, so it can be moved or shared as one file.</source>
+        <translation>Медіа й шрифти пакуються у файл проєкту, тож його можна переносити й передавати як один файл.</translation>
     </message>
     <message>
         <source>How this project is stored. Changing it converts the project the next time you save: the new file is written next to the old one, which stays in place.</source>

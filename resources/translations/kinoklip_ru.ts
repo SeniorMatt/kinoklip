@@ -28298,8 +28298,8 @@ Import files with %1 or drop them here.</source>
         <translation>Связано</translation>
     </message>
     <message>
-        <source>Everything in one file: the media is copied in, so the project moves like any other file.</source>
-        <translation>Все в одном файле: медиа копируются внутрь, поэтому проект перемещается как любой другой файл.</translation>
+        <source>Everything in one file: the media and fonts are copied in, so the project moves like any other file.</source>
+        <translation>Все в одном файле: медиа и шрифты копируются внутрь, поэтому проект перемещается как любой другой файл.</translation>
     </message>
     <message>
         <source>The media stays where it is; the project file refers to it.</source>
@@ -33590,6 +33590,10 @@ The previous project file %2 was left in place.</source>
         <translation>Теперь проект ссылается на свои медиафайлы: %1
 Прежний файл проекта %2 оставлен на месте.</translation>
     </message>
+    <message>
+        <source>The licence of these fonts does not allow storing them in the project file. Install them on every computer that opens it:</source>
+        <translation>Лицензия этих шрифтов не разрешает хранить их в файле проекта. Установите их на каждом компьютере, где открывается проект:</translation>
+    </message>
 </context>
 <context>
     <name>kk::ProjectKinds</name>
@@ -34841,8 +34845,8 @@ The timelines that use the project settings are converted: clips, markers and ef
         <translation>Файл проекта лишь ссылается на медиа по пути. Медиафайлы остаются на своих местах.</translation>
     </message>
     <message>
-        <source>The media are packed into the project file, so it can be moved or shared as one file.</source>
-        <translation>Медиа упаковываются в файл проекта, поэтому его можно переносить и передавать как один файл.</translation>
+        <source>The media and fonts are packed into the project file, so it can be moved or shared as one file.</source>
+        <translation>Медиа и шрифты упаковываются в файл проекта, поэтому его можно переносить и передавать как один файл.</translation>
     </message>
     <message>
         <source>How this project is stored. Changing it converts the project the next time you save: the new file is written next to the old one, which stays in place.</source>

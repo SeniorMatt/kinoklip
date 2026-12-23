@@ -10,6 +10,7 @@
 #include "core/Generators.h"
 #include "core/ParamKeys.h"
 #include "render/TestPatterns.h"
+#include "render/ProjectFonts.h"
 
 #include <QPainter>
 #include <QPainterPath>
@@ -382,7 +383,7 @@ GeneratorFrame resolveGenerator(
         gf.colors[1] = premultiplied(colorParam(clip, g::Accent));
         gf.colors[2] = premultiplied(fg);
         gf.textStyle.text = QString::number(number);
-        gf.textStyle.font = staticParam(clip, keys::Font).toString();
+        gf.textStyle.font = fonts::projectFamily(staticParam(clip, keys::Font).toString());
         gf.textStyle.bold = true;
         gf.textStyle.color = fg;
         gf.textStyle.size = 0; // set from the frame height by the renderer (kCountdownNumberSize)
@@ -392,7 +393,7 @@ GeneratorFrame resolveGenerator(
         const int64_t value = (clipTc ? local : timelineFrame)
             + std::lround(numberParam(clip, g::StartFrame, local));
         gf.textStyle.text = staticParam(clip, g::Prefix).toString() + generatorTimecode(value, fps);
-        gf.textStyle.font = staticParam(clip, keys::Font).toString();
+        gf.textStyle.font = fonts::projectFamily(staticParam(clip, keys::Font).toString());
         gf.textStyle.color = colorParam(clip, keys::Color);
         gf.textStyle.bgEnabled = staticParam(clip, keys::BgEnabled).toBool();
         gf.textStyle.bgColor = colorParam(clip, keys::BgColor);

@@ -8,6 +8,7 @@
 #include "pack/Container.h"
 
 #include <QByteArray>
+#include <QJsonArray>
 #include <QJsonObject>
 #include <QString>
 #include <QStringList>
@@ -55,7 +56,7 @@ QByteArray documentToStorage(const QByteArray& runtime, const QString& container
 /// document; changes made to the object are kept. Empty result when @p json is not an object.
 QByteArray rewriteLutKeys(
     const QByteArray& json, const std::function<void(QJsonObject&, const QString&)>& fn);
-/// Runtime document with the LUT files inside @p containerPath pointed at the same entry below
+/// Runtime document with the LUT and font files inside @p containerPath pointed at the same entry below
 /// @p folder (where an Unpack wrote them; the document becomes a linked project).
 QByteArray lutsToFolder(const QByteArray& runtime, const QString& containerPath, const QString& folder);
 /// Entry names referenced by the "embedded" fields of a stored document (media and LUT files).
@@ -123,6 +124,8 @@ public:
     [[nodiscard]] qint64 compactedSizeEstimate() const;
     /// Media entries the document does not reference (Compact removes them).
     [[nodiscard]] QStringList unusedMedia() const;
+    /// Font families the last save could not store because their licence forbids it.
+    [[nodiscard]] QStringList restrictedFonts() const { return m_restrictedFonts; }
 
 private:
     ProjectPackage() = default;
@@ -131,10 +134,15 @@ private:
     QString uniqueEntryName(const QString& fileName) const;
     /// @p runtimeDocument with the LUT files it names outside the container copied in.
     QByteArray withLutsStored(const QByteArray& runtimeDocument, QString* error);
+    /// @p runtimeDocument with the files of the fonts it uses copied in and listed. A font that
+    /// cannot be read or stored never stops a save: it is left out.
+    QByteArray withFontsStored(const QByteArray& runtimeDocument);
 
     QString m_path;
     std::unique_ptr<Container> m_container;
     QVector<MediaRecord> m_media;
+    QJsonArray m_fonts; ///< the font list of the last save, runtime form
+    QStringList m_restrictedFonts;
     QByteArray m_salt; ///< 32 hex digits, created with the container
 };
 

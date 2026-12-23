@@ -201,6 +201,7 @@ private:
     std::unique_ptr<pack::ProjectPackage> m_package; ///< open single-file project, or null
     std::unique_ptr<ProjectLock> m_lock; ///< held while m_package is writable
     bool m_readOnly = false;
+    QStringList m_toldFonts; ///< fonts whose licence forbids storing: said once
 };
 
 } // namespace kk

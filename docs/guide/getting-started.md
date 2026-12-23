@@ -9,8 +9,8 @@ with **File > Project Manager** (**Shift+1**).
 
 1. Click **New Project** and type a name.
 2. Choose where your clips live:
-   - **Single file** copies them into the project. It is easy to move or back up, but takes more
-     disk space.
+   - **Single file** copies them into the project, and the fonts of your titles too. It is easy to
+     move or back up, but takes more disk space.
    - **Linked** leaves them where they are. The project stays small, but do not move or rename
      the clips afterwards.
 3. Click **Create**.

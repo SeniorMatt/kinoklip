@@ -23,6 +23,7 @@
 #include <QAction>
 #include <QApplication>
 #include <QCheckBox>
+#include <QColor>
 #include <QComboBox>
 #include <QFile>
 #include <QSettings>
@@ -156,7 +157,8 @@ private slots:
         clip.id = 9001;
         clip.start = 0;
         clip.duration = 20000;
-        clip.generatorId = QStringLiteral("solid");
+        clip.kind = ClipKind::Solid;
+        clip.solidColor = QColor(40, 80, 160);
         f.project.timeline()->mutableData().videoTracks[0].clips.push_back(clip);
         f.project.endEdit();
         QTest::qWait(50);
@@ -224,6 +226,7 @@ private slots:
         theme::setResolveLook(true);
         QVERIFY(rebuilt.wait(5000));
         SettingsPageRegistry pages;
+        registerStandardSettingsPages(pages);
         theme::registerSettingsPage(pages, f.actions);
         PreferencesDialog dialog(&pages);
         auto* look = dialog.findChild<QCheckBox*>(QStringLiteral("ResolveLookCheck"));

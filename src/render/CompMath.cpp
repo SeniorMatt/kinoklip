@@ -6,6 +6,7 @@
 #include "compositing/tracking/Homography.h"
 #include "core/CompOps.h"
 #include "core/NodeRegistry.h"
+#include "render/ProjectFonts.h"
 
 #include <QPolygonF>
 #include <QRegularExpression>
@@ -1042,7 +1043,7 @@ TitleStyle textStyle(const ParamSet& p, int64_t frame, QSize canvas, double scal
 {
     TitleStyle s;
     s.text = p.staticValue(k::Text).toString();
-    s.font = p.staticValue(k::Font, QStringLiteral("Sans Serif")).toString();
+    s.font = fonts::projectFamily(p.staticValue(k::Font, QStringLiteral("Sans Serif")).toString());
     s.bold = p.staticValue(k::Bold, false).toBool();
     s.italic = p.staticValue(k::Italic, false).toBool();
     s.underline = p.staticValue(k::Underline, false).toBool();

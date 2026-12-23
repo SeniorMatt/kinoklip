@@ -28254,8 +28254,8 @@ Import files with %1 or drop them here.</source>
         <translation>链接</translation>
     </message>
     <message>
-        <source>Everything in one file: the media is copied in, so the project moves like any other file.</source>
-        <translation>全部内容放在一个文件中：媒体会被复制进来，因此项目可以像普通文件一样移动。</translation>
+        <source>Everything in one file: the media and fonts are copied in, so the project moves like any other file.</source>
+        <translation>全部内容放在一个文件中：媒体和字体会被复制进来，因此项目可以像普通文件一样移动。</translation>
     </message>
     <message>
         <source>The media stays where it is; the project file refers to it.</source>
@@ -33540,6 +33540,10 @@ The previous project file %2 was left in place.</source>
         <translation>项目现在链接其媒体：%1
 原来的项目文件 %2 保持原样。</translation>
     </message>
+    <message>
+        <source>The licence of these fonts does not allow storing them in the project file. Install them on every computer that opens it:</source>
+        <translation>这些字体的许可不允许将其存储在项目文件中。请在每台打开该项目的电脑上安装它们：</translation>
+    </message>
 </context>
 <context>
     <name>kk::ProjectKinds</name>
@@ -34791,8 +34795,8 @@ The timelines that use the project settings are converted: clips, markers and ef
         <translation>项目文件只按路径引用媒体，媒体仍留在原处。</translation>
     </message>
     <message>
-        <source>The media are packed into the project file, so it can be moved or shared as one file.</source>
-        <translation>媒体会打包进项目文件，因此可以作为一个文件移动或分享。</translation>
+        <source>The media and fonts are packed into the project file, so it can be moved or shared as one file.</source>
+        <translation>媒体和字体会打包进项目文件，因此可以作为一个文件移动或分享。</translation>
     </message>
     <message>
         <source>How this project is stored. Changing it converts the project the next time you save: the new file is written next to the old one, which stays in place.</source>

@@ -33,10 +33,15 @@ int fontGeneration()
     return g_generation.load(std::memory_order_relaxed);
 }
 
+void fontsChanged()
+{
+    g_generation.fetch_add(1, std::memory_order_relaxed);
+}
+
 QStringList defaultFontDirs()
 {
     if (const QByteArray env = qgetenv("KK_FONT_DIRS"); !env.isNull())
-        return QString::fromLocal8Bit(env).split(QLatin1Char(':'), Qt::SkipEmptyParts);
+        return QString::fromLocal8Bit(env).split(QDir::listSeparator(), Qt::SkipEmptyParts);
     QStringList dirs {QDir::home().filePath(QStringLiteral(".local/share/fonts")),
         QDir::home().filePath(QStringLiteral(".fonts"))};
     const QStringList data = QStandardPaths::standardLocations(QStandardPaths::GenericDataLocation);
@@ -135,7 +140,7 @@ QStringList FontWatcher::reload()
         m_retry.start();
     }
     if (!families.isEmpty()) {
-        g_generation.fetch_add(1, std::memory_order_relaxed);
+        fontsChanged();
         emit fontsAdded(families);
     }
     return families;

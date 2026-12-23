@@ -28276,8 +28276,8 @@ Importar archivos con %1 o soltarlos aquí.</translation>
         <translation>Vinculado</translation>
     </message>
     <message>
-        <source>Everything in one file: the media is copied in, so the project moves like any other file.</source>
-        <translation>Todo en un archivo: los medios se copian dentro, así que el proyecto se mueve como cualquier otro archivo.</translation>
+        <source>Everything in one file: the media and fonts are copied in, so the project moves like any other file.</source>
+        <translation>Todo en un archivo: los medios y las fuentes se copian dentro, así que el proyecto se mueve como cualquier otro archivo.</translation>
     </message>
     <message>
         <source>The media stays where it is; the project file refers to it.</source>
@@ -33565,6 +33565,10 @@ The previous project file %2 was left in place.</source>
         <translation>El proyecto ahora vincula sus medios: %1
 El archivo de proyecto anterior %2 se dejó donde estaba.</translation>
     </message>
+    <message>
+        <source>The licence of these fonts does not allow storing them in the project file. Install them on every computer that opens it:</source>
+        <translation>La licencia de estas fuentes no permite guardarlas en el archivo del proyecto. Instálalas en cada equipo que lo abra:</translation>
+    </message>
 </context>
 <context>
     <name>kk::ProjectKinds</name>
@@ -34816,8 +34820,8 @@ Las líneas de tiempo que usan los ajustes del proyecto se convierten: los clips
         <translation>El archivo del proyecto solo hace referencia a los medios por su ruta. Los medios se quedan donde están.</translation>
     </message>
     <message>
-        <source>The media are packed into the project file, so it can be moved or shared as one file.</source>
-        <translation>Los medios se empaquetan en el archivo del proyecto, así que se puede mover o compartir como un solo archivo.</translation>
+        <source>The media and fonts are packed into the project file, so it can be moved or shared as one file.</source>
+        <translation>Los medios y las fuentes se empaquetan en el archivo del proyecto, así que se puede mover o compartir como un solo archivo.</translation>
     </message>
     <message>
         <source>How this project is stored. Changing it converts the project the next time you save: the new file is written next to the old one, which stays in place.</source>

@@ -63,8 +63,8 @@ NewProjectDialog::NewProjectDialog(const QString& suggestedName, QWidget* parent
         return label;
     };
     QLabel* singleNote = addKind(m_single,
-        tr("Everything in one file: the media is copied in, so the project moves like any "
-           "other file."));
+        tr("Everything in one file: the media and fonts are copied in, so the project moves "
+           "like any other file."));
     addKind(m_linked, tr("The media stays where it is; the project file refers to it."));
     form->addRow(tr("Kind:"), kinds);
     layout->addLayout(form);

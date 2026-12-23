@@ -4857,3 +4857,27 @@ Fusion's Camera Tracker, from its public documentation; the solver is our own (d
 | # | Behaviour | Status |
 | --- | --- | --- |
 | 359.1 | Over a list, number field or slider in a scrolling panel (render settings, preferences, Inspector) the mouse wheel scrolls the panel. The field takes the wheel only after it was clicked or reached with Tab, as the Inspector's own number fields do. | Done (test_wheelguard) |
+
+## 360. Fonts inside single-file projects
+
+| # | Behaviour | Status |
+| --- | --- | --- |
+| 360.1 | Saving a Single File project stores the font files (regular, bold, italic, bold italic) of every family its titles, subtitles, generators and nodes use, and follows a changed font with the next save. Save As and Pack do the same. Linked projects store no fonts. | Done (test_fontpacking) |
+| 360.2 | Opening it on a computer without such a font uses the project's; "Sans Serif", "Serif" and "Monospace" look as where the project was saved. An installed font is used as it is. | Done (test_fontpacking) |
+| 360.3 | Clips pasted into another Single File project in the same session take the font along: that project stores it too. Unpack writes the fonts next to the media. | Done (test_fontpacking) |
+| 360.4 | A font whose licence bits forbid storing it is left out, and Kinoklip names it once. A font problem never stops a save. | Done (test_fontpacking) |
+
+## 361. Switching looks
+
+| # | Behaviour | Status |
+| --- | --- | --- |
+| 361.1 | Switching the Resolve look on or off keeps the zoom, position, track zoom and divider of every timeline view. | Done (test_looklive) |
+| 361.2 | Off uses the Kinoklip theme unless another was chosen while the look was off; a Breeze choice from before the Resolve look became the default is forgotten once. | Done (test_looklive) |
+| 361.3 | In Preferences, unticking the look opens the style and colour choices at once; one Apply uses them all. | Done (test_looklive) |
+| 361.4 | On Plasma the title bar follows every switch of the look and the colours, in the Flatpak too. | Done (test_looklive) |
+
+## 362. An overloaded online search
+
+| # | Behaviour | Status |
+| --- | --- | --- |
+| 362.1 | When Wikimedia Commons says its search is too busy, the panel asks again after 1, 2, 4 and 8 seconds and shows the message only after that. A new search stops the waiting one. | Done (test_online) |

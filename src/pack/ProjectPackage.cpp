@@ -3,6 +3,7 @@
 
 #include "pack/Crc32.h"
 #include "pack/EmbeddedMedia.h"
+#include "pack/FontFiles.h"
 
 #include <QCoreApplication>
 #include <QCryptographicHash>
@@ -120,7 +121,8 @@ bool isFileItem(const QJsonObject& item)
     return kind.isEmpty() || kind == QLatin1String("subtitle");
 }
 
-/// Calls @p fn for every file item of the document's media pool, writing changes back.
+/// Calls @p fn for every file item of the document's media pool and every font file of its font
+/// list (both have "path", "relativePath" and "embedded"), writing changes back.
 QByteArray rewriteItems(const QByteArray& json, const std::function<void(QJsonObject&)>& fn,
     QJsonObject* rootOut = nullptr)
 {
@@ -140,6 +142,15 @@ QByteArray rewriteItems(const QByteArray& json, const std::function<void(QJsonOb
     }
     pool[QLatin1String("items")] = items;
     root[QLatin1String("mediaPool")] = pool;
+    if (root.contains(QLatin1String("fonts"))) {
+        QJsonArray fonts = root.value(QLatin1String("fonts")).toArray();
+        for (qsizetype i = 0; i < fonts.size(); ++i) {
+            QJsonObject font = fonts.at(i).toObject();
+            fn(font);
+            fonts.replace(i, font);
+        }
+        root[QLatin1String("fonts")] = fonts;
+    }
     if (rootOut)
         *rootOut = root;
     return QJsonDocument(root).toJson(QJsonDocument::Indented);
@@ -283,7 +294,21 @@ QByteArray lutsToFolder(const QByteArray& runtime, const QString& containerPath,
 {
     const QString prefix = absolute(containerPath) + QLatin1Char('/');
     const QDir dir(folder);
-    return rewriteLuts(runtime, [&](QJsonObject& obj, const QString& key) {
+    QJsonObject root = QJsonDocument::fromJson(runtime).object();
+    if (root.contains(QLatin1String("fonts"))) {
+        QJsonArray fonts = root.value(QLatin1String("fonts")).toArray();
+        for (qsizetype i = 0; i < fonts.size(); ++i) {
+            QJsonObject font = fonts.at(i).toObject();
+            const QString path = font.value(QLatin1String("path")).toString();
+            if (!path.startsWith(prefix))
+                continue;
+            font[QLatin1String("path")] = dir.absoluteFilePath(path.mid(prefix.size()));
+            font[QLatin1String("relativePath")] = path.mid(prefix.size());
+            fonts.replace(i, font);
+        }
+        root[QLatin1String("fonts")] = fonts;
+    }
+    return rewriteLuts(root.isEmpty() ? runtime : QJsonDocument(root).toJson(), [&](QJsonObject& obj, const QString& key) {
         const QString path = obj.value(key).toString();
         if (!path.startsWith(prefix))
             return;
@@ -468,6 +493,48 @@ QByteArray ProjectPackage::withLutsStored(const QByteArray& runtimeDocument, QSt
     });
 }
 
+QByteArray ProjectPackage::withFontsStored(const QByteArray& runtimeDocument)
+{
+    const QJsonDocument parsed = QJsonDocument::fromJson(runtimeDocument);
+    if (!parsed.isObject())
+        return runtimeDocument;
+    m_restrictedFonts.clear();
+    QJsonObject root = fontfiles::withFonts(
+        parsed.object(), m_fonts, QFileInfo(m_path).absoluteDir(), &m_restrictedFonts);
+    const QString prefix = m_path + QLatin1Char('/');
+    QStringList sources;
+    QJsonArray fonts = root.value(QLatin1String("fonts")).toArray();
+    for (const QJsonValue& v : std::as_const(fonts)) {
+        const QString path = v.toObject().value(QLatin1String("path")).toString();
+        if (!path.startsWith(prefix) && !sources.contains(path))
+            sources.append(path);
+    }
+    QHash<QString, QString> embedded;
+    QVector<Added> added;
+    QString why;
+    if (!sources.isEmpty() && addMedia(sources, &added, {}, &why) == Status::Ok) {
+        for (const Added& a : std::as_const(added))
+            embedded.insert(a.source, a.path);
+    }
+    QJsonArray stored;
+    for (const QJsonValue& v : std::as_const(fonts)) {
+        QJsonObject record = v.toObject();
+        const QString path = record.value(QLatin1String("path")).toString();
+        const QString inside = path.startsWith(prefix) ? path : embedded.value(path);
+        if (inside.isEmpty())
+            continue;
+        record[QLatin1String("path")] = inside;
+        record.remove(QLatin1String("relativePath"));
+        stored.append(record);
+    }
+    m_fonts = stored;
+    if (stored.isEmpty())
+        root.remove(QLatin1String("fonts"));
+    else
+        root[QLatin1String("fonts")] = stored;
+    return QJsonDocument(root).toJson(QJsonDocument::Indented);
+}
+
 bool ProjectPackage::saveDocument(const QByteArray& runtimeDocument, QString* error)
 {
     const QByteArray withLuts = withLutsStored(runtimeDocument, error);
@@ -476,7 +543,7 @@ bool ProjectPackage::saveDocument(const QByteArray& runtimeDocument, QString* er
             *error = QStringLiteral("The project document is not valid JSON");
         return false;
     }
-    const QByteArray stored = documentToStorage(withLuts, m_path);
+    const QByteArray stored = documentToStorage(withFontsStored(withLuts), m_path);
     if (stored.isEmpty()) {
         setError(error, QStringLiteral("The project document is not valid JSON"));
         return false;
@@ -703,8 +770,15 @@ PackResult packProject(
         result.error = QStringLiteral("Cannot read %1: %2").arg(projectFile, file.errorString());
         return result;
     }
-    const QByteArray json = file.readAll();
+    QByteArray json = file.readAll();
     const QDir projectDir = QFileInfo(projectFile).absoluteDir();
+    if (const QJsonDocument parsed = QJsonDocument::fromJson(json); parsed.isObject()) {
+        QStringList restricted;
+        json = QJsonDocument(fontfiles::withFonts(parsed.object(), {}, projectDir, &restricted)).toJson();
+        for (const QString& family : std::as_const(restricted))
+            result.skipped.append(
+                QStringLiteral("%1: the font's licence does not allow storing it").arg(family));
+    }
 
     // Which file does every item use? (The same resolution order as the project loader.)
     QStringList sources;
@@ -781,7 +855,7 @@ PackResult packProject(
         for (const ProjectPackage::Added& a : std::as_const(added)) {
             entryOfSource.insert(a.source, a.entry);
             if (!a.duplicate) {
-                ++result.embedded;
+                result.embedded += fontfiles::isFontFile(a.entry) ? 0 : 1;
                 result.bytesCopied += package->container().find(a.entry)->size;
             }
         }
@@ -948,7 +1022,7 @@ UnpackResult unpackProject(
             return abort(Status::Failed, QStringLiteral("Cannot write %1").arg(target));
         written.removeLast();
         written.append(target);
-        ++result.extracted;
+        result.extracted += fontfiles::isFontFile(e.name) ? 0 : 1;
     }
     // The linked project: absolute paths into the folder, relative paths as a fall-back.
     const QByteArray linked = rewriteItems(stored, [&dir](QJsonObject& item) {

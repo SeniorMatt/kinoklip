@@ -5,6 +5,7 @@
 #include "core/CaptionAnimation.h"
 #include "core/ParamKeys.h"
 #include "core/Subtitles.h"
+#include "render/ProjectFonts.h"
 
 #include <QFont>
 #include <QFontMetricsF>
@@ -29,7 +30,7 @@ TitleStyle resolveCaptionStyle(const ClipData& caption, const TrackData* track, 
     };
     TitleStyle t;
     t.text = s::captionText(caption);
-    t.font = s::styleStatic(caption, track, keys::Font).toString();
+    t.font = fonts::projectFamily(s::styleStatic(caption, track, keys::Font).toString());
     t.bold = s::styleStatic(caption, track, keys::Bold).toBool();
     t.italic = s::styleStatic(caption, track, keys::Italic).toBool();
     const QString align = s::styleStatic(caption, track, keys::Align).toString();

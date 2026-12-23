@@ -18,6 +18,8 @@ namespace kk::render::fonts {
 /// Counts the font reloads that added fonts. TitleStyle stores it, so a title drawn with a
 /// fallback font before its font was installed is drawn (and cached) again afterwards.
 [[nodiscard]] int fontGeneration();
+/// Fonts were added or mean something else now: titles are drawn again.
+void fontsChanged();
 
 /// The folders fontconfig searches: ~/.local/share/fonts, ~/.fonts, the XDG data dirs' fonts,
 /// /usr/share/fonts, /usr/local/share/fonts. The environment variable KK_FONT_DIRS (folders

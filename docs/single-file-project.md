@@ -135,6 +135,17 @@ two other keys. `ProjectPackage::saveDocument()` copies LUT files that lie outsi
 relative to the project); Unpack and Save As linked write them next to the media
 (`pack::lutsToFolder()`); `embeddedEntries()` includes them, so Compact keeps them.
 
+**Fonts** (spec 360). The stored document lists the files of the font families it uses in `"fonts"`:
+`{"family", "path", "relativePath", "embedded"}` per file (regular, bold, italic and bold italic as
+far as they exist), stored as `media/<id>/<name>.ttf` entries. `"as"` names the real family behind
+"Sans Serif", "Serif" and "Monospace". `saveDocument()` and Pack bring the list up to date
+(`pack/FontFiles.h` finds the file of a family by reading the font folders); a font that is missing
+or whose licence bits (OS/2 `fsType`) forbid it is left out and never stops a save. When a project
+opens, `render::fonts::useProjectFonts()` adds the families this computer lacks and draws the generic
+names with the project's font. A font no longer used stays in the file until the next rewrite
+(unused media dropped, or Compact). Linked projects do not collect fonts; an unpacked one keeps
+the list and the files it came with.
+
 Since no field changes meaning, no format version bump and no migration is needed. The only
 loader change: `mediaPoolFromJson()` checks existence with `media::mediaExists()`, so an embedded
 path counts as present (otherwise the "same file name next to the project" fall-back could pick

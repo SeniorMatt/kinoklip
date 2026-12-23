@@ -4,6 +4,7 @@
 #include "render/LookHud.h"
 
 #include "core/VideoEffectKeys.h"
+#include "render/ProjectFonts.h"
 
 #include <QDateTime>
 #include <QFont>
@@ -198,14 +199,15 @@ void batteryIcon(Ctx& c, QPointF topLeft, double level, double scale = 1.0)
 QString monoFamily(const ParamSet& p)
 {
     const QString chosen = str(p, k::LookFont, QString());
-    return chosen.isEmpty() ? QFontDatabase::systemFont(QFontDatabase::FixedFont).family() : chosen;
+    return chosen.isEmpty() ? QFontDatabase::systemFont(QFontDatabase::FixedFont).family()
+                            : fonts::projectFamily(chosen);
 }
 
 QString sansFamily(const ParamSet& p)
 {
     const QString chosen = str(p, k::LookFont, QString());
     return chosen.isEmpty() ? QFontDatabase::systemFont(QFontDatabase::GeneralFont).family()
-                            : chosen;
+                            : fonts::projectFamily(chosen);
 }
 
 double seconds(const Frame& f)

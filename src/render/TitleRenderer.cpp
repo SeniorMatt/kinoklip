@@ -8,6 +8,7 @@
 #include "render/FontReload.h"
 #include "render/TextAnimator.h"
 #include "render/TextPlus.h"
+#include "render/ProjectFonts.h"
 
 #include <QFont>
 #include <QFontMetricsF>
@@ -221,7 +222,7 @@ TitleStyle resolveLayerStyle(const ParamSet& p, TitleLayerKind kind, const ClipD
         return s;
     }
     s.text = stringStatic(p, keys::Text, kDefaultText);
-    s.font = stringStatic(p, keys::Font, kDefaultFont);
+    s.font = fonts::projectFamily(stringStatic(p, keys::Font, kDefaultFont));
     s.bold = boolStatic(p, keys::Bold, false);
     s.italic = boolStatic(p, keys::Italic, false);
     s.underline = boolStatic(p, keys::Underline, false);
