@@ -131,7 +131,11 @@ private slots:
         v.w.setShowColorStrip(true);
         QVERIFY(count(v.shot(), kRed) > 100);
         v.w.setShowColorStrip(false);
-        QCOMPARE(v.shot(), before);
+        const QImage after = v.shot();
+        QCOMPARE(count(after, kRed), 0);
+#ifndef Q_OS_MACOS // its scroll bars fade away by themselves meanwhile
+        QCOMPARE(after, before);
+#endif
     }
 
     void stripFollowsTrimSpeedAndReverse()
@@ -179,7 +183,11 @@ private slots:
         QVERIFY(count(on, bass) > 1000);
         QCOMPARE(count(on, qRgb(0x55, 0xc4, 0xff)), 0);
         v.w.setPitchColors(false);
-        QCOMPARE(v.shot(), before);
+        const QImage after = v.shot();
+        QCOMPARE(count(after, bass), 0);
+#ifndef Q_OS_MACOS // its scroll bars fade away by themselves meanwhile
+        QCOMPARE(after, before);
+#endif
     }
 };
 
