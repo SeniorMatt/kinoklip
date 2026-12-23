@@ -243,10 +243,18 @@ modules:
         set -e
         id=org.kinoklip.Kinoklip
         pk=packaging/linux
+        # The nightly branch (.github/workflows/flatpak.yml writes the commit) has its own icon and is
+        # "Kinoklip Nightly" in the launcher, like the AppImage (scripts/package_linux.sh).
+        icon=kinoklip name=Kinoklip
+        if [ -s packaging/flatpak/nightly-build ]; then
+          icon=kinoklip-nightly name="Kinoklip Nightly"
+          install -Dm644 packaging/flatpak/nightly-build /app/share/kinoklip/nightly-build
+        fi
         for s in 16 24 32 48 64 128 256 512; do
-          install -Dm644 resources/icons/app/kinoklip-$s.png /app/share/icons/hicolor/${s}x${s}/apps/$id.png
+          install -Dm644 resources/icons/app/$icon-$s.png /app/share/icons/hicolor/${s}x${s}/apps/$id.png
         done
         install -Dm644 $pk/$id.desktop /app/share/applications/$id.desktop
+        sed -i "s/^Name=Kinoklip$/Name=$name/" /app/share/applications/$id.desktop
         install -Dm644 $pk/$id.xml /app/share/mime/packages/$id.xml
         # AppStream: fill @VERSION@ and @DATE@ the way scripts/package_linux.sh does
         ver="$(sed -n 's/^project([^ ]* VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)"
@@ -255,10 +263,6 @@ modules:
         sed -e "s/@VERSION@/$ver${pre:+-$pre}/" -e "s/@DATE@/$date/" $pk/$id.metainfo.xml \
           > _metainfo.xml
         install -Dm644 _metainfo.xml /app/share/metainfo/$id.metainfo.xml
-        # The nightly branch (.github/workflows/flatpak.yml writes the commit): "Kinoklip Nightly"
-        if [ -s packaging/flatpak/nightly-build ]; then
-          install -Dm644 packaging/flatpak/nightly-build /app/share/kinoklip/nightly-build
-        fi
       # Smoke test inside the build sandbox (a failure fails the build).
       - QT_QPA_PLATFORM=offscreen /app/bin/kinoklip --version
       - ldd /app/bin/kinoklip | grep -E 'avcodec|heif|raw_r|onnxruntime|KF6'

@@ -13,9 +13,10 @@ runtime_repo="https://dl.flathub.org/repo/flathub.flatpakrepo"
 key="$(gpg --export "$fpr" | base64 -w0)"
 [ -n "$key" ] || { echo "no public key for $fpr" >&2; exit 1; }
 install -m 644 "$root/resources/icons/app/kinoklip-128.png" "$site/kinoklip.png"
+install -m 644 "$root/resources/icons/app/kinoklip-nightly-128.png" "$site/kinoklip-nightly.png"
 touch "$site/.nojekyll"
 
-repo_file() { # file title branch
+repo_file() { # file title branch icon
     cat >"$site/$1" <<EOF
 [Flatpak Repo]
 Title=$2
@@ -23,12 +24,12 @@ Url=$base/repo/
 Homepage=https://github.com/SeniorMatt/kinoklip
 Comment=Kinoklip, a non-linear video editor
 Description=Kinoklip, a non-linear video editor with the layout and shortcuts of DaVinci Resolve's Edit page ($3 branch)
-Icon=$base/kinoklip.png
+Icon=$base/$4.png
 DefaultBranch=$3
 GPGKey=$key
 EOF
 }
-ref_file() { # file branch title remote
+ref_file() { # file branch title remote (also the icon name)
     cat >"$site/$1" <<EOF
 [Flatpak Ref]
 Title=$3
@@ -37,14 +38,14 @@ Branch=$2
 Url=$base/repo/
 SuggestRemoteName=$4
 Homepage=https://github.com/SeniorMatt/kinoklip
-Icon=$base/kinoklip.png
+Icon=$base/$4.png
 IsRuntime=false
 RuntimeRepo=$runtime_repo
 GPGKey=$key
 EOF
 }
-repo_file kinoklip.flatpakrepo "Kinoklip" stable
-repo_file kinoklip-nightly.flatpakrepo "Kinoklip nightly" nightly
+repo_file kinoklip.flatpakrepo "Kinoklip" stable kinoklip
+repo_file kinoklip-nightly.flatpakrepo "Kinoklip nightly" nightly kinoklip-nightly
 ref_file org.kinoklip.Kinoklip.flatpakref stable "Kinoklip" kinoklip
 ref_file org.kinoklip.Kinoklip-nightly.flatpakref nightly "Kinoklip (nightly)" kinoklip-nightly
 

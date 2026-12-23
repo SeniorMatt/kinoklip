@@ -17,9 +17,11 @@
 #ifdef Nightly
   #define App "Kinoklip Nightly"
   #define Id "{{B2D7A6C4-0E3F-4C19-8E57-3A1C9D40F6E2}"
+  #define Icon "kinoklip-nightly.ico"
 #else
   #define App "Kinoklip"
   #define Id "{{6F0B3C1E-5D4A-4E55-9B6A-7B6C0F2A9A11}"
+  #define Icon "kinoklip.ico"
 #endif
 
 [Setup]
@@ -37,7 +39,7 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir={#OutputDir}
 OutputBaseFilename=Kinoklip-windows-x86_64-setup
-SetupIconFile=kinoklip.ico
+SetupIconFile={#Icon}
 UninstallDisplayIcon={app}\bin\kinoklip.exe
 UninstallDisplayName={#App}
 LicenseFile={#SourceDir}\license.md

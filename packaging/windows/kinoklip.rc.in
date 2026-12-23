@@ -1,7 +1,7 @@
 // Resources of kinoklip.exe: the icon and the version information (configured by CMake).
 #include <winver.h>
 
-1 ICON "@CMAKE_SOURCE_DIR@/packaging/windows/kinoklip.ico"
+1 ICON "@CMAKE_SOURCE_DIR@/packaging/windows/@KK_RC_ICON@"
 
 VS_VERSION_INFO VERSIONINFO
  FILEVERSION @KK_RC_VERSION@

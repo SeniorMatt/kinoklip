@@ -13,6 +13,7 @@ mkdir -p "$OUT"
 # icon
 IS=$B/Kinoklip.iconset; rm -rf "$IS"; mkdir -p "$IS"
 SRC=$ROOT/resources/icons/app/kinoklip-512.png
+if [ -n "${KK_NIGHTLY_BUILD:-}" ]; then SRC=$ROOT/resources/icons/app/kinoklip-nightly-512.png; fi
 for s in 16 32 64 128 256 512; do sips -z $s $s "$SRC" --out "$IS/r$s.png" >/dev/null; done
 mv "$IS/r16.png" "$IS/icon_16x16.png";   cp "$IS/r32.png" "$IS/icon_16x16@2x.png"
 mv "$IS/r32.png" "$IS/icon_32x32.png";   mv "$IS/r64.png" "$IS/icon_32x32@2x.png"

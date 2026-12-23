@@ -100,7 +100,7 @@ if [ -n "${KK_NIGHTLY_BUILD:-}" ]; then
 fi
 
 # Everything the installer (packaging/windows/kinoklip.iss) adds besides the package
-cp "$ROOT/packaging/windows/kinoklip.ico" "$OUT/"
+cp "$ROOT/packaging/windows/kinoklip.ico" "$ROOT/packaging/windows/kinoklip-nightly.ico" "$OUT/"
 
 du -sh "$DIR"
 (cd "$OUT" && 7z a -tzip -mx=5 "$NAME.zip" "$NAME" >/dev/null 2>&1 || zip -qr "$NAME.zip" "$NAME")
