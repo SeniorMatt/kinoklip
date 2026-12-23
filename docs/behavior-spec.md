@@ -4886,7 +4886,7 @@ Fusion's Camera Tracker, from its public documentation; the solver is our own (d
 
 | # | Behaviour | Status |
 | --- | --- | --- |
-| 363.1 | Beside other panels every panel keeps a usable width (Inspector 380 px, Render Settings 360, Mixer 160, others 240), whatever is dragged, opened or restored. In a window without room for all of them the viewers and the timeline give way first. | Done (test_pagepanels panelsStayUsableAtEveryWindowSize, theInspectorsRowsFitItsNarrowestWidth) |
+| 363.1 | Beside other panels every panel keeps a usable width (Inspector 392 px, Render Settings 360, Mixer 160, others 240), whatever is dragged, opened or restored. In a window without room for all of them the viewers and the timeline give way first. | Done (test_pagepanels panelsStayUsableAtEveryWindowSize, theInspectorsRowsFitItsNarrowestWidth) |
 | 363.2 | A closed panel keeps its size while other panels are dragged or the viewer mode changes, and opens with it. | Done (test_pagepanels aClosedPanelKeepsItsWidth) |
 | 363.3 | A layout stored with a squeezed panel opens with the usable width. | Done (test_pagepanels aStoredSqueezedInspectorIsWidened) |
 
