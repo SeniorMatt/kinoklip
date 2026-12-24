@@ -51,10 +51,13 @@ AdrPanel::AdrPanel(AppContext& ctx, QWidget* parent)
     m_table->verticalHeader()->hide();
     m_table->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_table->setSelectionMode(QAbstractItemView::SingleSelection);
+    m_table->setToolTip(tr("The lines to record again. Double-click a timecode, a character or a "
+                           "line to change it."));
     layout->addWidget(m_table, 1);
 
-    auto button = [](QHBoxLayout* row, const char* name, const QString& text) {
+    auto button = [](QHBoxLayout* row, const char* name, const QString& text, const QString& tip) {
         auto* b = new QPushButton(text);
+        b->setToolTip(tip);
         b->setObjectName(QLatin1String(name));
         b->setAutoDefault(false);
         row->addWidget(b);
@@ -62,14 +65,18 @@ AdrPanel::AdrPanel(AppContext& ctx, QWidget* parent)
     };
     auto* row = new QHBoxLayout;
     layout->addLayout(row);
-    connect(button(row, "AdrAdd", tr("Add Cue")), &QPushButton::clicked, this, &AdrPanel::addCue);
-    connect(button(row, "AdrRemove", tr("Remove Cue")), &QPushButton::clicked, this,
+    connect(button(row, "AdrAdd", tr("Add Cue"),
+                tr("Adds a cue from the in and out marks, or three seconds from the playhead.")), &QPushButton::clicked, this, &AdrPanel::addCue);
+    connect(button(row, "AdrRemove", tr("Remove Cue"),
+                tr("Removes the selected cue. Its recordings stay in the Media Pool.")), &QPushButton::clicked, this,
         &AdrPanel::removeCue);
     row->addStretch(1);
     row->addWidget(new QLabel(tr("Take")));
     m_takes = new QComboBox;
     m_takes->setObjectName(QStringLiteral("AdrTakes"));
     m_takes->setMinimumContentsLength(16);
+    m_takes->setToolTip(tr("The recordings of the selected cue. The chosen one is on the "
+                           "timeline."));
     row->addWidget(m_takes);
 
     auto* recordRow = new QHBoxLayout;
@@ -79,12 +86,15 @@ AdrPanel::AdrPanel(AppContext& ctx, QWidget* parent)
     m_preRoll->setRange(0, 20);
     m_preRoll->setSuffix(tr(" s"));
     m_preRoll->setValue(QSettings().value(QStringLiteral("adr/preRollSeconds"), 4).toInt());
+    m_preRoll->setToolTip(tr("How long the timeline plays before the cue."));
     recordRow->addWidget(m_preRoll);
     m_beeps = new QCheckBox(tr("Count-in beeps"));
     m_beeps->setChecked(QSettings().value(QStringLiteral("adr/beeps"), true).toBool());
+    m_beeps->setToolTip(tr("Three beeps, one second apart, before the cue."));
     recordRow->addWidget(m_beeps);
     recordRow->addStretch(1);
-    m_record = button(recordRow, "AdrRecord", tr("Record Cue"));
+    m_record = button(recordRow, "AdrRecord", tr("Record Cue"),
+        tr("Plays the pre-roll, counts in and records the selected cue on the armed track."));
 
     m_status = new QLabel(tr("Arm an audio track (R), select a cue and press Record Cue. Use "
                              "headphones: the beeps and the old line must not reach the "
@@ -236,6 +246,16 @@ void AdrPanel::refreshTakes()
         m_takes->setCurrentIndex(cue.chosen);
     }
     m_takes->setEnabled(m_takes->count() > 0);
+}
+
+void openAdrPanel(AppContext& ctx, QWidget* window)
+{
+    auto* panel = window->findChild<AdrPanel*>();
+    if (!panel)
+        panel = new AdrPanel(ctx, window);
+    panel->show();
+    panel->raise();
+    panel->activateWindow();
 }
 
 } // namespace kk

@@ -14,6 +14,10 @@
 #include "compositing/tracking/TrackerRunner.h"
 #include "core/CompOps.h"
 #include "core/NodeRegistry.h"
+#include "playback/AudioInput.h"
+#include "ui/audio/AdrPanel.h"
+#include "ui/audio/VoiceOverController.h"
+#include "ui/audio/VoiceOverPanel.h"
 #include "ui/common/PanelFrame.h"
 #include "ui/common/FontPicker.h"
 #include "ui/comp/NodeEditor.h"
@@ -103,6 +107,7 @@
 #include <QCoreApplication>
 #include <QTabWidget>
 #include <QTimer>
+#include <QTranslator>
 #include <QToolButton>
 #include <QTreeWidget>
 #include <QTreeWidgetItemIterator>
@@ -116,6 +121,29 @@
 namespace kk {
 
 namespace {
+
+/// The voiceover / adr targets: an input that never delivers anything.
+class PretendInput final : public AudioInput
+{
+public:
+    bool start() override { return true; }
+    void stop() override { }
+    int sampleRate() const override { return 48000; }
+    int channels() const override { return 1; }
+    qint64 latencyUs() const override { return 0; }
+};
+
+/// KK_SCREENSHOT_LONG: every text about 40 % longer, to see that German would fit.
+class LongTexts final : public QTranslator
+{
+public:
+    bool isEmpty() const override { return false; }
+    QString translate(const char*, const char* text, const char*, int) const override
+    {
+        const QString t = QString::fromUtf8(text);
+        return t + QString((t.size() * 2 + 4) / 5, QLatin1Char('n'));
+    }
+};
 const QSize kScreenshotSize(1920, 1080);
 constexpr int kSettleDelayMs = 400; // let layouts, file system model and GL widgets settle
 /// Compositing page: the node renders of both viewers (about 1 s on llvmpipe at 1080p).
@@ -1266,6 +1294,55 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
         d->adjustSize();
         dialog = std::move(d);
         delayMs = kDialogSettleDelayMs;
+    } else if (target == QLatin1String("voiceover") || target == QLatin1String("adr")) {
+        // Spec 377: the Voice-Over window of the Edit page / the cue list of the Audio page,
+        // with a pretend microphone and demo cues. KK_SCREENSHOT_LONG=1 lengthens every text
+        // as a German translation would.
+        static LongTexts longTexts;
+        if (qEnvironmentVariableIntValue("KK_SCREENSHOT_LONG") == 1)
+            QCoreApplication::installTranslator(&longTexts);
+        window.setCurrentPage(
+            target == QLatin1String("adr") ? QStringLiteral("audio") : QStringLiteral("edit"));
+        if (ctx.voiceOver) {
+            ctx.voiceOver->setInputFactory(
+                [](const QByteArray&, QString*) -> std::unique_ptr<AudioInput> {
+                    return std::make_unique<PretendInput>();
+                });
+            ctx.voiceOver->setDeviceSource(
+                [] {
+                    return QList<AudioInputDevice> {
+                        {"mic", "Built-in Audio Analog Stereo", true}};
+                },
+                [] { return QString(); });
+        }
+        if (target == QLatin1String("voiceover")) {
+            auto d = std::make_unique<VoiceOverPanel>(ctx, &window);
+            d->show();
+            d->adjustSize();
+            dialog = std::move(d);
+        } else {
+            const double fps = ctx.project->timeline()->data().fps.toDouble();
+            ctx.project->beginEdit(QStringLiteral("Cues"));
+            TimelineData& data = ctx.project->timeline()->mutableData();
+            const char* lines[][2] = {{"Anna", "I never said the train was late."},
+                {"Ben", "Then who took the key from the kitchen table?"},
+                {"Anna", "Ask him yourself."}};
+            int at = 2;
+            for (const auto& line : lines) {
+                AdrCue cue;
+                cue.id = data.allocateId();
+                cue.in = int64_t(at * fps);
+                cue.out = int64_t((at + 3) * fps);
+                cue.character = QString::fromLatin1(line[0]);
+                cue.text = QString::fromLatin1(line[1]);
+                data.adrCues.push_back(cue);
+                at += 5;
+            }
+            ctx.project->endEdit();
+            ctx.project->undoStack()->setClean();
+            dialog = std::make_unique<AdrPanel>(ctx, &window);
+        }
+        delayMs = kDialogSettleDelayMs;
     } else if (target == QLatin1String("ripple-silence")) {
         // Edit > Ripple Delete Silence of every audio clip of the timeline (user guide).
         QVector<quint64> ids;
@@ -1916,7 +1993,7 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
         std::fprintf(stderr,
             "unknown screenshot target '%s' (use media[:<item>], cut[:tape|clip|strip], edit, "
             "audio[:eq|dynamics], deliver, ripple-silence, ripple-silence-timeline, "
-            "preferences[:section], "
+            "preferences[:section], voiceover, adr, "
             "project-settings[:section], keyboard, inspector, keyframes[:curves|narrow], "
             "keyframes-window, masks[:inspector|viewer], subtitles[:inspector], "
             "multicam[:viewer|timeline], "

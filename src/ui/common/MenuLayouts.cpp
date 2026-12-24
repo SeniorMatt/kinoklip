@@ -623,6 +623,8 @@ Menu audioMenu()
 {
     return menu("audio", "&Audio", {
         A("transport.record", "Record Voice-Over…"),
+        A("transport.voiceover_panel", "Voice-Over Panel…"),
+        A("transport.adr_cues", "ADR Cues…"),
         S(),
         A("clip.normalize_audio", "Normalize Levels…"),
         A("timeline.audio_scrubbing", "Audio Scrubbing"),

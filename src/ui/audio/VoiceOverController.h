@@ -90,6 +90,9 @@ public:
     [[nodiscard]] State state() const { return m_state; }
     [[nodiscard]] bool isRecording() const { return m_state == State::Recording; }
 
+    /// Replaces the factory inputs are made with (screenshots: a microphone that is not there).
+    void setInputFactory(AudioInputFactory factory) { m_factory = std::move(factory); }
+
     // ---- Arming ----
 
     /// Arms audio track @p trackId of the active timeline. False (and lastMessage()) when no

@@ -153,13 +153,7 @@ AudioTransportRow::AudioTransportRow(AppContext& ctx, MixerController* mixer, QW
         adr->setAutoRaise(true);
         adr->setFocusPolicy(Qt::NoFocus);
         connect(adr, &QToolButton::clicked, adr, [&ctx, adr] {
-            QWidget* window = adr->window();
-            auto* panel = window->findChild<AdrPanel*>();
-            if (!panel)
-                panel = new AdrPanel(ctx, window);
-            panel->show();
-            panel->raise();
-            panel->activateWindow();
+            openAdrPanel(ctx, adr->window());
         });
         buttons->addWidget(adr);
     }

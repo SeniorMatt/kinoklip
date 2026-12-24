@@ -559,6 +559,10 @@ const Description kDescriptions[] = {
     {"transport.record",
         QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Counts in, then plays the timeline from the playhead and records the microphone onto the "
         "armed audio track. Press Space or Stop to end the take.")},
+    {"transport.voiceover_panel",
+        QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Opens the Voice-Over window: input, level, target track, count-in and the Record button.")},
+    {"transport.adr_cues",
+        QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Opens the cue list for re-recording dialogue: lines with in and out points, recorded one at a time in takes.")},
     {"transport.shuttle_forward",
         QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Plays forwards; each further press doubles the speed.")},
     {"transport.prev_frame",
