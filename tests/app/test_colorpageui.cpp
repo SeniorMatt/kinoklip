@@ -1530,7 +1530,7 @@ private slots:
         // Copy and paste of the grade takes the effects along.
         QVERIFY(f.session()->copyCurrentGrade());
         QCOMPARE(f.session()->pasteGrade({f.clips[1]}), 1);
-        QCOMPARE(f.project.timeline()->clip(f.clips[1])->grade.nodes[0].effects,
+        QCOMPARE(editops::clipById(f.project.timeline()->data(), f.clips[1])->grade.nodes[0].effects,
             f.session()->currentNode()->effects);
     }
 
