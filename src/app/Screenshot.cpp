@@ -14,6 +14,7 @@
 #include "compositing/tracking/TrackerRunner.h"
 #include "core/CompOps.h"
 #include "core/NodeRegistry.h"
+#include "render/Model3D.h"
 #include "ui/common/PanelFrame.h"
 #include "ui/common/FontPicker.h"
 #include "ui/comp/NodeEditor.h"
@@ -1213,6 +1214,38 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
             }
             std::fprintf(stderr, "comp-fontpicker: no font field\n");
         };
+    } else if (base == QLatin1String("comp-model")) {
+        // "comp-model" (spec 384): a Model 3D node with the file KK_SCREENSHOT_MODEL added and
+        // selected; what the file holds is printed (for checking files from other programs).
+        window.setCurrentPage(QStringLiteral("compositing"));
+        for (int i = 0; i < 20; ++i)
+            QCoreApplication::processEvents();
+        CompSession* session = window.compositingPage()->session();
+        const QString path = qEnvironmentVariable("KK_SCREENSHOT_MODEL");
+        const auto model = render::model3d::load(path);
+        qsizetype vertices = 0, deforming = 0;
+        for (const render::model3d::Part& part : model->parts) {
+            vertices += part.mesh.positions.size();
+            deforming += part.deforms();
+        }
+        std::printf("model: %s | error: %s | warnings: %s | parts %d, vertices %d, deforming %d, "
+                    "bones %d, animations %d | size %g x %g x %g\n",
+            qPrintable(QFileInfo(path).fileName()), qPrintable(model->error),
+            qPrintable(model->warnings.join(QLatin1Char(' '))), int(model->parts.size()),
+            int(vertices), int(deforming), model->skins.isEmpty() ? 0 : int(model->skins[0].joints.size()),
+            int(model->animations.size()), double(model->max.x() - model->min.x()),
+            double(model->max.y() - model->min.y()), double(model->max.z() - model->min.z()));
+        std::fflush(stdout);
+        const quint64 id = session->addNode(nodetypes::Model3D);
+        session->edit(QStringLiteral("Model"), [id, path](Composition& c) {
+            CompNode* n = c.node(id);
+            if (!n)
+                return false;
+            n->params.setStatic(nodekeys::ModelPath, path);
+            return true;
+        });
+        session->setSelection({id}, {}, id);
+        session->setViewerNode(0, id);
     } else if (base == QLatin1String("comp-addmenu")) {
         // "comp-addmenu[:<folder name>]" (issue 29): the Compositing page's Add Node menu with its
         // Effects folder (or the folder named) open; a development aid for checking the grouping.
