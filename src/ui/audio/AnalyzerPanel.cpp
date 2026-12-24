@@ -179,6 +179,7 @@ void GoniometerView::paintEvent(QPaintEvent*)
 void AnalyzerPanel::arrangeOptions(bool twoRows)
 {
     auto* grid = static_cast<QGridLayout*>(m_options->layout());
+    m_hold->setText(twoRows ? tr("Hold") : tr("Peak hold")); // the short word fits half a row
     const QList<QWidget*> widgets {m_source, m_hold, m_slope, m_smoothing};
     for (QWidget* w : widgets)
         grid->removeWidget(w);
@@ -197,7 +198,10 @@ bool AnalyzerPanel::eventFilter(QObject* watched, QEvent* event)
         const int need = m_source->sizeHint().width() + m_hold->sizeHint().width()
             + m_slope->sizeHint().width() + m_smoothing->sizeHint().width()
             + 3 * std::max(0, grid->horizontalSpacing());
-        const bool twoRows = m_options->width() < need;
+        // "need" is of the one-row texts, whichever is shown now.
+        const int longer = m_hold->fontMetrics().horizontalAdvance(tr("Peak hold"))
+            - m_hold->fontMetrics().horizontalAdvance(m_hold->text());
+        const bool twoRows = m_options->width() < need + longer;
         if (twoRows != m_twoRows) {
             m_twoRows = twoRows;
             arrangeOptions(twoRows);
