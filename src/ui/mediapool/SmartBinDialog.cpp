@@ -147,6 +147,7 @@ SmartBinDialog::SmartBinDialog(const SmartBin& bin, QWidget* parent)
     m_rulesLayout->setContentsMargins(0, 0, 0, 0);
     m_rulesLayout->addStretch(1);
     auto* scroll = new PageScrollArea;
+    scroll->setFocusPolicy(Qt::NoFocus); // Tab goes from rule to rule, not to the area
     scroll->setWidget(rulesHost);
     layout->addWidget(scroll, 1);
 
