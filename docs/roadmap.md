@@ -47,8 +47,6 @@ Version 0.20.0:
 - [ ] Edit: Paste Mix to Current Track (Edit menu); its exact behaviour is read from public documentation first
 - [ ] Edit: two-up trim view with the program look (effects, transforms) without lag
 - [ ] Edit: every remaining Resolve behaviour and quirk, page by page, driven by [behavior-spec.md](behavior-spec.md) and the parity tests
-- [ ] Edit: Speed Warp: frame interpolation with a local RIFE model for retime (optional AI; Optical Flow exists)
-- [ ] Edit: Super Scale: Real-ESRGAN upscaling 2x to 4x (optional AI)
 - [ ] Edit: IntelliScript-style timeline from a script text, on top of transcription
 - [ ] Edit: Motion Deblur
 
@@ -136,6 +134,8 @@ Version 0.20.0:
 
 ## Done
 
+- [x] Edit: Super Scale: Real-ESRGAN upscaling 2x to 4x (optional AI)
+- [x] Edit: Speed Warp: frame interpolation with a local RIFE model for retime (optional AI; Optical Flow exists)
 - [x] Project: pack with trimming (only the used parts of long clips plus handles) and image sequences inside single-file projects
 - [x] Project: archive only the media the timelines use; restore into the Project Manager's library (spec 175.6)
 - [x] Color: 17 film looks, and a look made from a reference picture as a LUT (spec 381)
