@@ -195,9 +195,11 @@ Menu viewMenu()
                 A("view.toggle_scopes"),
             }),
         }),
-        A("view.data_burn_in", "Data Burn-In…"),
-        A("view.boring_detector", "Boring Detector"),
-        A("view.boring_detector_limits", "Boring Detector Limits…"),
+        M("Checks and Burn-In", {
+            A("view.data_burn_in", "Data Burn-In…"),
+            A("view.boring_detector", "Boring Detector"),
+            A("view.boring_detector_limits", "Boring Detector Limits…"),
+        }),
         M("Viewer", {
             A("view.single_viewer", "Single Viewer"),
             A("view.toggle_source_timeline", "Source / Timeline"),

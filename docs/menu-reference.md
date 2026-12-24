@@ -388,9 +388,6 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 | Switch to Page > Color Page (choice) | Shift+6 | Switches to the Color page. |
 | Switch to Page > Audio Page (choice) | Shift+7 | Switches to the Audio page. |
 | Switch to Page > Deliver Page (choice) | Shift+8 | Switches to the Deliver page. |
-| Boring Detector (toggle) |  | Marks clips that stay too long and jump cuts that are too short in the timeline. |
-| Boring Detector Limits… |  | Sets how long a clip may stay and how short a shot may be before it is marked. |
-| Data Burn-In… |  | Draws timecode, names, the date, text or a logo over the viewer and the export. |
 | Show Panel in Workspace > Media Pool (toggle) |  | Shows or hides the Media Pool panel. |
 | Show Panel in Workspace > Full Height Left Column (toggle) |  | Gives the left column (Media Pool, Effects, Edit Index, Keyframes) the full height of the Edit page, or only the height above the timeline. |
 | Show Panel in Workspace > Full Height Right Column (toggle) |  | Gives the right column (Inspector, Metadata, Mixer) the full height of the Edit page, or only the height above the timeline. |
@@ -423,6 +420,8 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 | Viewer > On-Screen Mask Controls (toggle) |  | Shows controls in the viewer to edit the masks of the selected clip. |
 | Viewer > On-Screen Crop Controls (toggle) |  | Shows controls in the viewer to crop the selected clip. |
 | Viewer > On-Screen Dynamic Zoom Controls (toggle) |  | Shows controls in the viewer to set the start and end framing of dynamic zoom. |
+| Boring Detector (toggle) |  | Marks clips that stay too long and jump cuts that are too short in the timeline. |
+| Boring Detector Limits… |  | Sets how long a clip may stay and how short a shot may be before it is marked. |
 | Viewer Overlays > Show Rulers (toggle) |  | Shows rulers along the top and left edges of the viewer picture; new guides are dragged out of them. |
 | Viewer Overlays > Guides > Show Guides (toggle) |  | Shows or hides the guides over the viewer picture. |
 | Viewer Overlays > Guides > Lock Guides (toggle) |  | Locks the guides so they cannot be moved by accident. |
@@ -502,6 +501,7 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 |---|---|---|
 | Full Screen Window (toggle) | Ctrl+Shift+F | Makes the window fill the whole screen. |
 | Reset UI Layout |  | Puts the panels of every page back to their default places and sizes. |
+| Data Burn-In… |  | Draws timecode, names, the date, text or a logo over the viewer and the export. |
 | Floating Panels |  | Lists the panels of this page; choosing one opens it in its own window or docks it again. |
 | Dual Screen > On (toggle) |  | Floats the viewers and scopes of every page onto the second screen; the timeline and the media pool stay on the first. |
 | Dual Screen > Off (toggle) |  | Docks every floating panel back into its page. |
@@ -760,6 +760,9 @@ Preferences > UI Settings > Menu layout offers the menus above (Resolve, the def
 | Panels > Color Page > Gallery (toggle) |  | Shows or hides the Gallery of stills on the Color page. |
 | Panels > Color Page > LUTs |  | Color page: shows the LUTs palette, the browser of look-up tables, in the palette area. |
 | Panels > Color Page > Scopes (toggle) |  | Shows or hides the scopes on the Color page. |
+| Checks and Burn-In > Data Burn-In… |  | Draws timecode, names, the date, text or a logo over the viewer and the export. |
+| Checks and Burn-In > Boring Detector (toggle) |  | Marks clips that stay too long and jump cuts that are too short in the timeline. |
+| Checks and Burn-In > Boring Detector Limits… |  | Sets how long a clip may stay and how short a shot may be before it is marked. |
 | Viewer > Single Viewer (toggle) |  | Shows one viewer instead of the source and timeline viewers side by side. |
 | Viewer > Source / Timeline | Q | Switches the single viewer between the source clip and the timeline. |
 | Viewer > Multicam Angles (toggle) |  | Makes the source viewer show all angles of the multicam clip. |
