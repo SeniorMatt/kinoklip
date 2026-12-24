@@ -16,6 +16,7 @@
 #include <QTime>
 
 #include <algorithm>
+#include <array>
 #include <memory>
 #include <string>
 #include <utility>
@@ -49,6 +50,7 @@ struct Compiled
     PooledTarget cur[4]; ///< the buffers of the last frame drawn
     PooledTarget prev[4]; ///< the buffers of the frame before
     int64_t lastFrame = -1;
+    std::array<float, 4> mouse {}; ///< iMouse of the last frame drawn
     int64_t startFrame = 0; ///< the frame the buffers were last reset at: iFrame 0
     QSize bufferSize;
     uint64_t used = 0;
@@ -94,8 +96,19 @@ public:
         bool anyBuffer = false;
         for (int i = 0; i < 4; ++i)
             anyBuffer = anyBuffer || c->plan.used[i];
-        if (anyBuffer && !(c->lastFrame == frame && c->bufferSize == size && c->cur[firstUsed(*c)]))
-            drawBuffers(kit, in, *c, frame);
+        const auto mouse = shadertoy::mouseUniform(p, frame, size.width(), size.height());
+        if (anyBuffer) {
+            if (!(c->lastFrame == frame && c->bufferSize == size && c->cur[firstUsed(*c)])) {
+                drawBuffers(kit, in, *c, frame);
+            } else if (mouse != c->mouse) {
+                // The pointer moved on a still frame: that frame again, from the one before.
+                for (int i = 0; i < 4; ++i) {
+                    if (c->plan.used[i])
+                        drawPass(kit, in, *c, i, *c->cur[i], frame);
+                }
+            }
+            c->mouse = mouse;
+        }
 
         PooledTarget out = kit.acquire(size, in.layer->format);
         drawPass(kit, in, *c, 4, *out, frame);
@@ -296,20 +309,13 @@ private:
         const double speed = p.value(k::ShadertoySpeed, frame, 1.0);
         const double offset = p.value(k::ShadertoyTimeOffset, frame, 0.0);
         const double seconds = double(frame) / std::max(1.0, in.fps) * speed + offset;
-        const float mx = float(p.value(k::ShadertoyMouseX, frame, 50.0) / 100.0 * width);
-        const float my = float(p.value(k::ShadertoyMouseY, frame, 50.0) / 100.0 * height);
-        const bool down = fxmath::boolParam(p, k::ShadertoyMouseDown, false);
-        // The pointer as it comes (centre, not pressed) is Shadertoy's "never clicked": all zero.
-        const bool untouched = !down && p.value(k::ShadertoyMouseX, frame, 50.0) == 50.0
-            && p.value(k::ShadertoyMouseY, frame, 50.0) == 50.0;
         gl->glUniform3f(at("iResolution"), width, height, 1.f);
         gl->glUniform1f(at("iTime"), float(seconds));
         gl->glUniform1f(at("iTimeDelta"), float(1.0 / std::max(1.0, in.fps)));
         // With buffers iFrame counts from the last reset of the buffers (0 on the first frame).
         gl->glUniform1i(at("iFrame"), int(anyBuffer ? frame - c.startFrame : frame));
-        // Shadertoy: xy the pointer, zw the click position (negative while not pressed).
-        gl->glUniform4f(at("iMouse"), untouched ? 0.f : mx, untouched ? 0.f : my,
-            untouched ? 0.f : down ? mx : -mx, untouched ? 0.f : down ? my : -my);
+        const auto m = shadertoy::mouseUniform(p, frame, width, height);
+        gl->glUniform4f(at("iMouse"), m[0], m[1], m[2], m[3]);
         // Alpha: "auto" takes the shader's only when the Image works on the clip.
         const QString alphaMode = p.staticValue(k::ShadertoyAlpha).toString();
         bool readsClip = false;

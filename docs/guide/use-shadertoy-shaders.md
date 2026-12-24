@@ -48,6 +48,9 @@ shader reads on that channel, like the inputs under a Shadertoy tab:
 - **Buffer A to D**, iChannel0: the buffer itself (the picture of the frame before, so shaders
   can keep a state or a trail from frame to frame). The other channels: nothing.
 
+A shader that names its readers `A` to `D` after iChannel0 to iChannel3 is different: there, every
+channel left at Default reads the buffer of that letter.
+
 Where the page of the shader shows other inputs (for example Buffer B on iChannel1), choose them in
 the lists. If the shader needs the clip, choose **Clip** on the channel that reads the video.
 
@@ -56,8 +59,15 @@ buffer sees it as drawn in the same frame. The Image sees every buffer as drawn 
 
 ## What works
 
-- `mainImage`, `iResolution`, `iTime`, `iTimeDelta`, `iFrame`, `iMouse` (the Mouse X, Mouse Y and
-  Mouse Pressed fields), `iDate`, `iChannel0` to `iChannel3`, `iChannelResolution`.
+- `mainImage`, `iResolution`, `iTime`, `iTimeDelta`, `iFrame`, `iMouse`, `iDate`, `iChannel0` to
+  `iChannel3`, `iChannelResolution`.
+- The mouse: select the Shadertoy effect of a clip (click one of its settings in the Inspector), or
+  its node on the Compositing page, then drag on the picture in the viewer. Shaders with buffers
+  usually need the video to play while you drag. The Mouse X, Mouse Y and Mouse Pressed fields set
+  it by hand, and can be keyframed.
+- Pasted code does not say which buffer each iChannel reads. Set it in the tabs of the Shader row.
+  When the shader defines `A`, `B`, `C`, `D` as readers of iChannel0 to iChannel3, Kinoklip wires
+  Buffer A to D to them by itself. There is no keyboard input.
 - The Common tab is placed in front of every pass.
 - Alpha: **Automatic** uses the shader's alpha only when the Image reads the clip, so it can cut
   the clip out; otherwise the picture is opaque, as on shadertoy.com. **Opaque** and **From the

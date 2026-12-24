@@ -588,6 +588,63 @@ private slots:
         QVERIFY2(r.b > 200 && r.r < 60, "right half: the blue clip");
     }
 
+    void mouseFollowsTheSitesSigns()
+    {
+        ParamSet p;
+        using M = std::array<float, 4>;
+        QCOMPARE(shadertoy::mouseUniform(p, 0, 200, 100), (M {0, 0, 0, 0}));
+        shadertoy::pointerDown(p, 5, 25, 50);
+        QCOMPARE(shadertoy::mouseUniform(p, 5, 200, 100), (M {50, 50, 50, 50}));
+        shadertoy::pointerMove(p, 6, 75, 80);
+        // Held: xy follows, zw stays where it went down; w is positive on that frame only.
+        QCOMPARE(shadertoy::mouseUniform(p, 6, 200, 100), (M {150, 80, 50, -50}));
+        shadertoy::pointerUp(p);
+        QCOMPARE(shadertoy::mouseUniform(p, 6, 200, 100), (M {150, 80, -50, -50}));
+    }
+
+    /// A shader that names its readers A to D after the channels, and its mainImage by a macro.
+    void lettersNameTheBuffersOfEveryPass()
+    {
+        const QString common = QStringLiteral(
+            "#define sqrt(a) clamp(sqrt(abs(a)), .1, 1e3)\n"
+            "vec2 R;\n"
+            "#define A(U) texture(iChannel0,(U)/R)\n"
+            "#define B(U) texture(iChannel1,(U)/R)\n"
+            "#define Main void mainImage(out vec4 Q, in vec2 U) { R = iResolution.xy;\n");
+        const QString a = QStringLiteral("#define key(a) (texelFetch(iChannel1, ivec2(a, 0), 0).x > 0.)\n"
+                                         "Main Q = vec4(0.2, 0., 0., 1.); }");
+        const QString b = QStringLiteral("Main Q = vec4(0., A(U).r * 3., 0., 1.); }");
+        const QString image = QStringLiteral("Main Q = B(U); }");
+        const shadertoy::Plan plan = shadertoy::makePlan(image, common, {a, b}, {});
+        QCOMPARE(plan.source[0][1], shadertoy::Source::None); // the keyboard of the site
+        QCOMPARE(plan.source[1][0], shadertoy::Source::BufferA);
+        QCOMPARE(plan.source[1][1], shadertoy::Source::BufferB);
+        QCOMPARE(plan.source[4][1], shadertoy::Source::BufferB);
+        if (!gpuReady())
+            QSKIP("no OpenGL");
+        const Px p = px(run(Qt::black, image, 0, {},
+                            {{k::ShadertoyCommon, common}, {k::shadertoyBuffer(0), a},
+                                {k::shadertoyBuffer(1), b}}),
+            32, 18);
+        QVERIFY2(p.g > 140 && p.g < 166 && p.r < 10, qPrintable(QString::number(p.g)));
+    }
+
+    void buffersSeeThePointerOnAStillFrame()
+    {
+        if (!gpuReady())
+            QSKIP("no OpenGL");
+        const QString buffer = QStringLiteral("void mainImage(out vec4 c, in vec2 p)"
+                                              "{ c = vec4(iMouse.x / iResolution.x, 0., 0., 1.); }");
+        const QString image = QStringLiteral("void mainImage(out vec4 c, in vec2 p)"
+                                             "{ c = texture(iChannel0, p / iResolution.xy); }");
+        for (const int x : {25, 75}) {
+            const Px p = px(run(Qt::black, image, 3, {{k::ShadertoyMouseX, x}},
+                                {{k::shadertoyBuffer(0), buffer}}),
+                32, 18);
+            QVERIFY2(std::abs(p.r - x * 255 / 100) < 5, qPrintable(QString::number(p.r)));
+        }
+    }
+
     void theDefaultShaderRuns()
     {
         if (!gpuReady())

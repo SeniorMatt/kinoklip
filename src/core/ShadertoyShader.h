@@ -7,7 +7,28 @@
 #include <QString>
 #include <QStringList>
 
+#include <array>
+#include <cstdint>
+
+namespace kk {
+struct ParamSet;
+}
+
 namespace kk::shadertoy {
+
+/// The mouse button goes down in the viewer at (@p x, @p y), percent of the picture, y upwards,
+/// on frame @p frame of the clip or composition.
+void pointerDown(ParamSet& params, int64_t frame, double x, double y);
+/// The pointer moves with the button down.
+void pointerMove(ParamSet& params, int64_t frame, double x, double y);
+/// The button is let go.
+void pointerUp(ParamSet& params);
+
+/// iMouse for a picture of @p width x @p height, as on shadertoy.com: xy = where the pointer was
+/// last with the button down, zw = where it went down; z is positive while it is down, w only on
+/// the frame it went down. All zero until the pointer is used.
+[[nodiscard]] std::array<float, 4> mouseUniform(
+    const ParamSet& params, int64_t frame, double width, double height);
 
 /// The shader shown in a new Shadertoy effect.
 [[nodiscard]] QString defaultSource();

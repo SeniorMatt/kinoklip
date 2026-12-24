@@ -124,6 +124,26 @@ private slots:
         theme::apply(*qApp);
     }
 
+    // Issue 46: with the Shadertoy effect of a clip selected, dragging on the picture is its
+    // mouse.
+    void viewerFeedsTheShadertoyMouse()
+    {
+        Rig r;
+        const quint64 fxId = r.addEffect(fxid::Shadertoy);
+        r.f.selection.setActiveEffect(fxId);
+        QVERIFY(r.effects->isEditing());
+        const QTransform toWidget = *r.effects->contentToWidget();
+        const int before = r.undoCount();
+        drag(r.effects, toWidget.map(QPointF(-80, 45)), toWidget.map(QPointF(80, -45)));
+        QCOMPARE(r.undoCount(), before + 1);
+        const ParamSet& p = r.effect(fxId).params;
+        QVERIFY(std::abs(p.value(k::ShadertoyClickX, 0, 0) - 25.0) < 0.5);
+        QVERIFY(std::abs(p.value(k::ShadertoyClickY, 0, 0) - 25.0) < 0.5);
+        QVERIFY(std::abs(p.value(k::ShadertoyMouseX, 0, 0) - 75.0) < 0.5);
+        QVERIFY(std::abs(p.value(k::ShadertoyMouseY, 0, 0) - 75.0) < 0.5);
+        QVERIFY(!p.staticValue(k::ShadertoyMouseDown).toBool());
+    }
+
     void maskEffectInTheInspector()
     {
         PanelFixture f;

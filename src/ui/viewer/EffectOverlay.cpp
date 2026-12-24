@@ -7,6 +7,7 @@
 #include "core/EffectRegistry.h"
 #include "core/Project.h"
 #include "core/SelectionModel.h"
+#include "core/ShadertoyShader.h"
 #include "core/Timeline.h"
 #include "core/VideoEffectKeys.h"
 #include "render/TimelineEval.h"
@@ -97,7 +98,8 @@ std::optional<EffectOverlay::View> EffectOverlay::view() const
         return std::nullopt;
     const bool transform = effect->type == QLatin1String(fxid::Transform);
     const bool crop = effect->type == QLatin1String(fxid::FeatheredCrop);
-    if (!transform && !crop)
+    const bool shader = effect->type == QLatin1String(fxid::Shadertoy);
+    if (!transform && !crop && !shader)
         return std::nullopt;
     const int64_t playhead = m_ctx.project->timeline()->playhead();
     if (!clip.contains(playhead))
@@ -109,6 +111,7 @@ std::optional<EffectOverlay::View> EffectOverlay::view() const
     v.clip = &clip;
     v.effect = effect;
     v.crop = crop;
+    v.shader = shader;
     v.local = clip.localFrame(playhead);
     v.content = clipContentSize(m_ctx.project, clip, QSizeF(data.width, data.height));
     v.toWidget = render::clipTransform(
@@ -210,6 +213,8 @@ QPointF edgeOf(const QRectF& r, int i)
 
 std::optional<QPointF> EffectOverlay::handleAt(const View& v, Part part, int index) const
 {
+    if (v.shader)
+        return std::nullopt;
     const QRectF whole(-v.content.width() / 2, -v.content.height() / 2, v.content.width(),
         v.content.height());
     if (v.crop) {
@@ -272,6 +277,13 @@ EffectOverlay::Hit EffectOverlay::hitTest(const View& v, QPointF pos) const
         const auto p = handleAt(v, part, index);
         return p && len(*p - pos) <= kHitRadius;
     };
+    if (v.shader) {
+        const QRectF whole(-v.content.width() / 2, -v.content.height() / 2, v.content.width(),
+            v.content.height());
+        if (whole.contains(v.toContent.map(pos)))
+            return {Part::Pointer, 0};
+        return {};
+    }
     if (v.crop) {
         for (int i = 0; i < 4; ++i) {
             if (near(Part::Corner, i))
@@ -327,7 +339,7 @@ bool EffectOverlay::eventFilter(QObject* watched, QEvent* event)
 void EffectOverlay::paintEvent(QPaintEvent*)
 {
     const auto v = view();
-    if (!v)
+    if (!v || v->shader)
         return;
     QPainter p(this);
     p.setRenderHint(QPainter::Antialiasing);
@@ -408,13 +420,41 @@ void EffectOverlay::mousePressEvent(QMouseEvent* event)
     m_clipId = v->clip->id;
     m_effectId = v->effect->id;
     m_cropGesture = v->crop;
+    m_pointing = v->shader;
     m_local = v->local;
     m_toContent = v->toContent;
     m_content = v->content;
     m_pressContent = v->toContent.map(event->position());
     m_startT = transformValues(*v);
     m_startC = cropValues(*v);
+    if (m_pointing) {
+        m_ctx.project->beginEdit(tr("Shadertoy Mouse"));
+        point(event->position(), true);
+        return;
+    }
     m_ctx.project->beginEdit(v->crop ? tr("Edit Feathered Crop") : tr("Edit Transform Effect"));
+}
+
+void EffectOverlay::point(QPointF pos, bool press)
+{
+    Timeline* timeline = m_ctx.project->timeline();
+    ClipData* clip = editops::clipById(timeline->mutableData(), m_clipId);
+    if (!clip || m_content.isEmpty())
+        return;
+    const QPointF c = m_toContent.map(pos);
+    const double x = (c.x() / m_content.width() + 0.5) * 100.0;
+    const double y = (0.5 - c.y() / m_content.height()) * 100.0; // Shadertoy counts upwards
+    // The frame on screen: it moves on when the drag happens during playback.
+    const int64_t frame = clip->localFrame(timeline->playhead());
+    for (EffectInstance& fx : clip->effects) {
+        if (fx.id != m_effectId)
+            continue;
+        if (press)
+            shadertoy::pointerDown(fx.params, frame, x, y);
+        else
+            shadertoy::pointerMove(fx.params, frame, x, y);
+    }
+    timeline->notifyChanged();
 }
 
 void EffectOverlay::write(const QString& key, double value)
@@ -432,6 +472,10 @@ void EffectOverlay::write(const QString& key, double value)
 
 void EffectOverlay::dragTo(QPointF pos, Qt::KeyboardModifiers mods)
 {
+    if (m_pointing) {
+        point(pos, false);
+        return;
+    }
     const QPointF c = m_toContent.map(pos);
     if (m_cropGesture) {
         const double w = m_content.width();
@@ -531,6 +575,7 @@ void EffectOverlay::mouseMoveEvent(QMouseEvent* event)
     case Part::Edge:
     case Part::Rotate:
     case Part::Pivot:
+    case Part::Pointer:
         setCursor(Qt::CrossCursor);
         break;
     default:
@@ -552,6 +597,17 @@ void EffectOverlay::finishGesture()
     if (!m_gesture)
         return;
     m_gesture = false;
+    if (m_pointing) {
+        m_pointing = false;
+        Timeline* timeline = m_ctx.project->timeline();
+        if (ClipData* clip = editops::clipById(timeline->mutableData(), m_clipId)) {
+            for (EffectInstance& fx : clip->effects) {
+                if (fx.id == m_effectId)
+                    shadertoy::pointerUp(fx.params);
+            }
+            timeline->notifyChanged();
+        }
+    }
     m_ctx.project->endEdit();
     update();
 }

@@ -28,6 +28,8 @@ class ViewerSurface;
 ///   stays where it is, only the pivot moves).
 /// * Feathered Crop effect: the four edge handles and the corners cut Left, Right, Top and
 ///   Bottom (percent of the clip's size); the feather is drawn as a dotted inner frame.
+/// * Shadertoy effect: pressing and dragging on the picture is the shader's mouse (iMouse); no
+///   handles are drawn.
 ///
 /// Every gesture is one undo step; a parameter that has keyframes gets a key at the playhead (the
 /// Inspector's rule, paramaccess::setScalar()). Shown while the active effect belongs to the
@@ -65,7 +67,7 @@ protected:
     void mouseReleaseEvent(QMouseEvent* event) override;
 
 private:
-    enum class Part { None, Body, Corner, Rotate, Pivot, Edge };
+    enum class Part { None, Body, Corner, Rotate, Pivot, Edge, Pointer };
     struct Hit
     {
         Part part = Part::None;
@@ -87,6 +89,7 @@ private:
         const ClipData* clip = nullptr;
         const EffectInstance* effect = nullptr;
         bool crop = false; ///< Feathered Crop (else Transform)
+        bool shader = false; ///< Shadertoy (else one of the two above)
         int64_t local = 0;
         QSizeF content; ///< the clip's picture, timeline px
         QTransform toWidget; ///< content → widget
@@ -103,6 +106,8 @@ private:
     /// Writes one scalar of the active effect (inside the open gesture).
     void write(const QString& key, double value);
     void dragTo(QPointF pos, Qt::KeyboardModifiers mods);
+    /// The Shadertoy mouse at widget position @p pos; @p press = the button goes down.
+    void point(QPointF pos, bool press);
     void finishGesture();
 
     AppContext& m_ctx;
@@ -114,6 +119,7 @@ private:
     quint64 m_clipId = 0;
     quint64 m_effectId = 0;
     bool m_cropGesture = false;
+    bool m_pointing = false; ///< the gesture is the Shadertoy mouse
     int64_t m_local = 0;
     QPointF m_pressContent;
     QTransform m_toContent;

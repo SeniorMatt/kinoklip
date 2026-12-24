@@ -1,12 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "core/ShadertoyShader.h"
 
+#include "core/Animation.h"
+#include "core/VideoEffectKeys.h"
+
 #include <QHash>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QRegularExpression>
 
+#include <algorithm>
 #include <utility>
 
 namespace kk::shadertoy {
@@ -95,6 +99,53 @@ QString undefines(const QString& text)
 }
 
 } // namespace
+
+void pointerDown(ParamSet& params, int64_t frame, double x, double y)
+{
+    pointerMove(params, frame, x, y);
+    params.setBase(fxkeys::ShadertoyClickX, std::clamp(x, 0.0, 100.0));
+    params.setBase(fxkeys::ShadertoyClickY, std::clamp(y, 0.0, 100.0));
+    params.setBase(fxkeys::ShadertoyClickFrame, double(frame));
+    params.setStatic(fxkeys::ShadertoyMouseDown, true);
+}
+
+void pointerMove(ParamSet& params, int64_t frame, double x, double y)
+{
+    // A parameter with keyframes gets a key here, like an edit in the Inspector.
+    const double cx = std::clamp(x, 0.0, 100.0);
+    const double cy = std::clamp(y, 0.0, 100.0);
+    params.animated(fxkeys::ShadertoyMouseX, 50.0).setValue(frame, cx);
+    params.animated(fxkeys::ShadertoyMouseY, 50.0).setValue(frame, cy);
+}
+
+void pointerUp(ParamSet& params)
+{
+    params.setStatic(fxkeys::ShadertoyMouseDown, false);
+}
+
+std::array<float, 4> mouseUniform(
+    const ParamSet& params, int64_t frame, double width, double height)
+{
+    const double x = params.value(fxkeys::ShadertoyMouseX, frame, 50.0);
+    const double y = params.value(fxkeys::ShadertoyMouseY, frame, 50.0);
+    const bool down = params.staticValue(fxkeys::ShadertoyMouseDown, false).toBool();
+    const double clickX = params.value(fxkeys::ShadertoyClickX, frame, -1.0);
+    const bool clicked = clickX >= 0.0;
+    // The pointer as it comes (centre, not pressed) is Shadertoy's "never clicked".
+    if (!down && !clicked && x == 50.0 && y == 50.0)
+        return {0.f, 0.f, 0.f, 0.f};
+    const float mx = float(x / 100.0 * width);
+    const float my = float(y / 100.0 * height);
+    if (!clicked) // set by hand in the Inspector: pressed where the pointer is
+        return {mx, my, down ? mx : -mx, down ? my : -my};
+    // Never exactly 0: the sign is what says "down".
+    const float zx = std::max(0.5f, float(clickX / 100.0 * width));
+    const float zy = std::max(
+        0.5f, float(params.value(fxkeys::ShadertoyClickY, frame, 50.0) / 100.0 * height));
+    const bool first
+        = down && double(frame) == params.value(fxkeys::ShadertoyClickFrame, frame, -1.0);
+    return {mx, my, down ? zx : -zx, first ? zy : -zy};
+}
 
 QString defaultSource()
 {
@@ -269,10 +320,43 @@ namespace {
 /// code on iChannel0 (the usual wiring), else the clip there; iChannel1-3 are the pictures. A buffer
 /// reads itself on iChannel0 (feedback) unless the text came from an export, which names every
 /// input; the other channels of a buffer are empty.
-Source resolved(Source s, int pass, int channel, const bool used[5], bool fromExport)
+/// True when the text names its short readers A to D after the channels they read
+/// ("#define B(U) texture(iChannel1, ...)"): such a shader is wired Buffer A on iChannel0,
+/// Buffer B on iChannel1 and so on in every pass.
+bool lettersNameBuffers(const QString& text)
+{
+    static const QRegularExpression kReader(QStringLiteral(
+        "^[ \\t]*#[ \\t]*define[ \\t]+([ABCD])\\([^)\\n]*\\)[^\\n]*\\biChannel([0-3])\\b"),
+        QRegularExpression::MultilineOption);
+    bool beyondFirst = false;
+    for (auto it = kReader.globalMatch(text); it.hasNext();) {
+        const auto m = it.next();
+        if (m.captured(1).at(0).unicode() - u'A' != m.captured(2).toInt())
+            return false;
+        beyondFirst = beyondFirst || m.captured(2).toInt() > 0;
+    }
+    return beyondFirst;
+}
+
+/// True when @p text reads @p channel through a macro named after keys: there it is the keyboard
+/// texture of the site, which Kinoklip does not have.
+bool isKeyboard(const QString& text, int channel)
+{
+    const QRegularExpression re(QStringLiteral(
+        "^[ \\t]*#[ \\t]*define[ \\t]+\\w*[Kk]ey\\w*[^\\n]*\\biChannel%1\\b").arg(channel),
+        QRegularExpression::MultilineOption);
+    return text.contains(re);
+}
+
+Source resolved(Source s, int pass, int channel, const bool used[5], bool fromExport,
+    bool byLetter)
 {
     if (s != Source::Default)
         return s;
+    if (byLetter && !fromExport && used[channel])
+        return Source(int(Source::BufferA) + channel);
+    if (byLetter && pass != 4)
+        return Source::None;
     if (pass != 4) {
         return channel == 0 && !fromExport ? Source(int(Source::BufferA) + pass) : Source::None;
     }
@@ -402,9 +486,18 @@ Plan makePlan(const QString& image, const QString& common, const QStringList& bu
     for (int i = 0; i < 4; ++i)
         plan.used[i] = !plan.code[i].trimmed().isEmpty();
     plan.used[4] = true;
+    QString all = plan.common;
+    for (const QString& code : plan.code)
+        all += QLatin1Char('\n') + code;
+    const bool byLetter = !plan.fromExport && lettersNameBuffers(all);
     for (int pass = 0; pass < 5; ++pass) {
-        for (int ch = 0; ch < 4; ++ch)
-            plan.source[pass][ch] = resolved(plan.source[pass][ch], pass, ch, plan.used, plan.fromExport);
+        for (int ch = 0; ch < 4; ++ch) {
+            const bool keys = plan.source[pass][ch] == Source::Default
+                && isKeyboard(plan.common + QLatin1Char('\n') + plan.code[pass], ch);
+            plan.source[pass][ch] = keys
+                ? Source::None
+                : resolved(plan.source[pass][ch], pass, ch, plan.used, plan.fromExport, byLetter);
+        }
     }
     // Only the buffers the Image reads, itself or through other buffers, are run: a tab left over
     // from another shader can then neither show nor stop the new one by not compiling.

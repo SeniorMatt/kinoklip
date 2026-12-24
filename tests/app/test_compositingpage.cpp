@@ -9,6 +9,7 @@
 #include "app/Theme.h"
 #include "app/pages/CompositingPage.h"
 #include "compositing/tracking/TrackStore.h"
+#include "core/VideoEffectKeys.h"
 #include "core/CompGroups.h"
 #include "core/CompLinks.h"
 #include "core/CompOps.h"
@@ -623,6 +624,36 @@ private slots:
         QCOMPARE(f.steps(), steps + 1);
         QVERIFY(f.comp().node(t)->params.value(nodekeys::PivotX, 0, 0.5) < 0.75);
         QCOMPARE(f.comp().node(t)->params.value(nodekeys::PivotY, 0, 0.5), 0.25);
+    }
+
+    // Issue 46: dragging in the viewer is the mouse of the selected Shadertoy node.
+    void viewerFeedsTheShadertoyMouse()
+    {
+        Fixture f;
+        f.project.timeline()->setPlayhead(20);
+        f.showPage();
+        f.session()->setSelection({f.nodeNamed(QStringLiteral("MediaIn1"))});
+        const quint64 id = f.session()->addNode(QStringLiteral("fx:shadertoy"));
+        QVERIFY(id);
+        f.session()->setSelection({id});
+        CompViewerOverlay* overlay = f.page()->viewer(1)->controls();
+        QVERIFY(overlay->hasControls());
+        auto send
+            = [overlay](QEvent::Type type, QPointF p, Qt::MouseButton b, Qt::MouseButtons bs) {
+                  QMouseEvent e(type, p, overlay->mapToGlobal(p), b, bs, Qt::NoModifier);
+                  QApplication::sendEvent(overlay, &e);
+              };
+        const QPointF centre = overlay->rect().center();
+        const int before = f.steps();
+        send(QEvent::MouseButtonPress, centre, Qt::LeftButton, Qt::LeftButton);
+        QVERIFY(f.comp().node(id)->params.staticValue(fxkeys::ShadertoyMouseDown).toBool());
+        send(QEvent::MouseMove, centre + QPointF(30, -20), Qt::NoButton, Qt::LeftButton);
+        send(QEvent::MouseButtonRelease, centre + QPointF(30, -20), Qt::LeftButton, Qt::NoButton);
+        QCOMPARE(f.steps(), before + 1);
+        const ParamSet& p = f.comp().node(id)->params;
+        QVERIFY(!p.staticValue(fxkeys::ShadertoyMouseDown).toBool());
+        QVERIFY(p.value(fxkeys::ShadertoyMouseX, 10, 0) > p.value(fxkeys::ShadertoyClickX, 10, 0));
+        QVERIFY(p.value(fxkeys::ShadertoyMouseY, 10, 0) > p.value(fxkeys::ShadertoyClickY, 10, 0));
     }
 
     // Spec 42b.29: a viewer that shows no node ("No Node") draws no handles of the selected

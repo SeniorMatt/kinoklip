@@ -60,6 +60,11 @@ inline const QString ShadertoyCode = QStringLiteral("shadertoyCode");
 inline const QString ShadertoyMouseX = QStringLiteral("shadertoyMouseX");
 inline const QString ShadertoyMouseY = QStringLiteral("shadertoyMouseY");
 inline const QString ShadertoyMouseDown = QStringLiteral("shadertoyMouseDown");
+/// Where and on which frame of the clip the button last went down (set by dragging in the
+/// viewer, not listed in the Inspector): iMouse.zw.
+inline const QString ShadertoyClickX = QStringLiteral("shadertoyClickX");
+inline const QString ShadertoyClickY = QStringLiteral("shadertoyClickY");
+inline const QString ShadertoyClickFrame = QStringLiteral("shadertoyClickFrame");
 inline const QString ShadertoySpeed = QStringLiteral("shadertoySpeed");
 inline const QString ShadertoyTimeOffset = QStringLiteral("shadertoyTimeOffset");
 inline QString shadertoyChannel(int i) ///< 1 to 3

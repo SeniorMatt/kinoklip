@@ -3,6 +3,8 @@
 // CompSession gestures (one undo step each).
 #include "ui/comp/CompViewerOverlay.h"
 
+#include "core/ShadertoyShader.h"
+
 #include "compositing/tracking/camera/CameraExport.h"
 
 #include "compositing/RotoAssist.h"
@@ -323,7 +325,40 @@ std::optional<CompViewerOverlay::State> CompViewerOverlay::state() const
 
 bool CompViewerOverlay::hasControls() const
 {
-    return cameraNode() || state().has_value();
+    return cameraNode() || shaderNode() || state().has_value();
+}
+
+const CompNode* CompViewerOverlay::shaderNode() const
+{
+    if (!m_session || !m_session->composition().node(m_session->viewerNode(m_viewerIndex)))
+        return nullptr;
+    const CompNode* n = m_session->composition().node(m_session->currentNode());
+    return n && !n->locked && n->type == QLatin1String("fx:shadertoy") ? n : nullptr;
+}
+
+void CompViewerOverlay::point(QPointF pos, bool press)
+{
+    const QPointF at = toNormalised(pos) * 100.0;
+    const int64_t frame = m_session->compFrame();
+    m_session->modifyLive([&](Composition& comp) {
+        CompNode* n = comp.node(m_pointNode);
+        if (!n)
+            return;
+        if (press)
+            shadertoy::pointerDown(n->params, frame, at.x(), at.y());
+        else
+            shadertoy::pointerMove(n->params, frame, at.x(), at.y());
+    });
+}
+
+void CompViewerOverlay::stopPointing()
+{
+    m_session->modifyLive([&](Composition& comp) {
+        if (CompNode* n = comp.node(m_pointNode))
+            shadertoy::pointerUp(n->params);
+    });
+    m_pointNode = 0;
+    m_session->endGesture();
 }
 
 const CompNode* CompViewerOverlay::cameraNode() const
@@ -1088,6 +1123,19 @@ void CompViewerOverlay::paintEvent(QPaintEvent*)
 
 void CompViewerOverlay::mousePressEvent(QMouseEvent* event)
 {
+    if (const CompNode* shader = shaderNode()) {
+        if (event->button() != Qt::LeftButton
+            || !m_surface->pictureRect().contains(event->position().toPoint())) {
+            event->ignore();
+            return;
+        }
+        m_pointNode = shader->id;
+        m_session->beginGesture(tr("Shadertoy Mouse"));
+        point(event->position(), true);
+        setFocus(Qt::MouseFocusReason);
+        event->accept();
+        return;
+    }
     if (cameraNode()) {
         if (event->button() != Qt::LeftButton) {
             event->ignore();
@@ -1182,6 +1230,11 @@ void CompViewerOverlay::mousePressEvent(QMouseEvent* event)
 
 void CompViewerOverlay::mouseMoveEvent(QMouseEvent* event)
 {
+    if (m_pointNode && m_session) {
+        point(event->position(), false);
+        event->accept();
+        return;
+    }
     if (m_boxStart) {
         m_boxEnd = event->position();
         update();
@@ -1617,6 +1670,11 @@ void CompViewerOverlay::wheelEvent(QWheelEvent* event)
 
 void CompViewerOverlay::mouseReleaseEvent(QMouseEvent* event)
 {
+    if (m_pointNode && m_session) {
+        stopPointing();
+        event->accept();
+        return;
+    }
     if (m_boxStart && m_session) {
         const bool add = event->modifiers() & (Qt::ShiftModifier | Qt::ControlModifier);
         QSet<int> selected = add ? m_session->trackSelection() : QSet<int>();
@@ -1664,6 +1722,12 @@ void CompViewerOverlay::mouseReleaseEvent(QMouseEvent* event)
 
 void CompViewerOverlay::keyPressEvent(QKeyEvent* event)
 {
+    if (m_pointNode && m_session && event->key() == Qt::Key_Escape) {
+        m_pointNode = 0;
+        m_session->cancelGesture();
+        event->accept();
+        return;
+    }
     if (cameraNode() && !m_session->trackSelection().isEmpty()) {
         if (event->key() == Qt::Key_Delete || event->key() == Qt::Key_Backspace) {
             const quint64 id = m_session->currentNode();

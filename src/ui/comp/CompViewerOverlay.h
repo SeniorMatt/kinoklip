@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // CompViewerOverlay — on-viewer controls of the selected Compositing page node: centre, size
-// and angle handles (Transform, Merge foreground), mask shape handles (Rectangle, Ellipse) and
-// polygon points.
+// and angle handles (Transform, Merge foreground), mask shape handles (Rectangle, Ellipse),
+// polygon points, and the mouse of a Shadertoy node.
 #pragma once
 
 #include "compositing/tracking/camera/CameraData.h"
@@ -115,6 +115,13 @@ protected:
     bool eventFilter(QObject* watched, QEvent* event) override;
 
 private:
+    /// The Shadertoy node whose mouse this viewer is, else nullptr.
+    [[nodiscard]] const CompNode* shaderNode() const;
+    /// The Shadertoy mouse at widget position @p pos; @p press = the button goes down.
+    void point(QPointF pos, bool press);
+    /// Lets the button go and ends the gesture.
+    void stopPointing();
+    quint64 m_pointNode = 0; ///< the Shadertoy node being dragged on
     /// The Camera Tracker node whose points this viewer shows, else nullptr.
     [[nodiscard]] const CompNode* cameraNode() const;
     /// The points of the shown frame: track id, widget position, error in pixels (< 0: none,
