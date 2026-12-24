@@ -1581,6 +1581,7 @@ void InspectorPanel::buildEffectSection(
                         : tr("Unknown effect type “%1”.").arg(fx.type)));
             continue;
         }
+        buildLensControls(group, fx, clipId); // camera and lens come first
         for (const ParamDescriptor& p : d->params) {
             if (!p.hidden)
                 group->addParam(ParamRef {clipId, ParamScope::Effect, effectId, p.key}, p, *this);

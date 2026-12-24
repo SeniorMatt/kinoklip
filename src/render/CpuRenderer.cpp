@@ -7,6 +7,8 @@
 // and edge blur, colour effects; render/EffectMath.h) are applied to the clip's picture, the
 // others are skipped (one warning per effect id); masks are applied as hard-edged clip paths
 // (maskMatte()).
+#include "core/LensWarp.h"
+#include "core/VideoEffectKeys.h"
 #include "core/GradeGroups.h"
 #include "core/CompLinks.h"
 #include "core/EditBehaviour.h"
@@ -469,7 +471,8 @@ private:
         if (opacity <= 0.0)
             return;
         for (const EffectInstance& e : clip.effects) {
-            if (e.enabled && !fxmath::isPointEffect(e.type) && !m_warned.contains(e.type)) {
+            if (e.enabled && !fxmath::isPointEffect(e.type)
+                && e.type != QLatin1String(fxid::LensCorrection) && !m_warned.contains(e.type)) {
                 m_warned.insert(e.type);
                 qCWarning(lcRender) << "CPU fallback: effect" << e.type << "skipped";
             }
@@ -498,9 +501,13 @@ private:
         }
         if (picture.isNull() && !solid.isValid())
             return;
+        if (blend != Blend::Erase && clip.transform.value(keys::LensDistortion, local, 0.0) != 0.0)
+            warpPicture(lens::manualSettings(clip.transform, local), content, picture,
+                pictureRect, solid);
         if (blend != Blend::Erase)
-            applyPointEffects(clip, local,
-                m_timeline->fps.isValid() ? m_timeline->fps.toDouble() : 25.0, picture, solid);
+            applyPointEffects(clip, local, content,
+                m_timeline->fps.isValid() ? m_timeline->fps.toDouble() : 25.0, picture,
+                pictureRect, solid);
         if (blend != Blend::Erase && isGraded(clip, local))
             {
             ClipGrade joined;
@@ -791,14 +798,37 @@ private:
         return evaluateCompositionCpu(ev, id);
     }
 
+    /// Lens correction on the clip's picture (the CPU twin of the GPU pass).
+    static void warpPicture(const lens::Settings& settings, QSizeF content, QImage& picture,
+        QRectF& pictureRect, QColor& solid)
+    {
+        const lens::Warp warp = lens::makeWarp(settings, content);
+        if (warp.identity)
+            return;
+        if (solid.isValid()) { // uniform, but its borders and brightness change
+            picture = QImage(content.toSize().expandedTo(QSize(1, 1)),
+                QImage::Format_ARGB32_Premultiplied);
+            picture.fill(solid);
+            pictureRect = QRectF(
+                -content.width() / 2, -content.height() / 2, content.width(), content.height());
+            solid = QColor();
+        }
+        lens::warpImage(warp, picture, pictureRect, content);
+    }
+
     /// The pointwise effects (keyers, colour) on the clip's picture before its crop, masks
     /// and transform, in the clip's order (fxmath::applyPointEffect(); the GPU's other
     /// effects are skipped). A solid becomes a small image first so it can be keyed.
-    static void applyPointEffects(
-        const ClipData& clip, int64_t local, double fps, QImage& picture, QColor& solid)
+    static void applyPointEffects(const ClipData& clip, int64_t local, QSizeF content, double fps,
+        QImage& picture, QRectF& pictureRect, QColor& solid)
     {
         constexpr int kSolidImageEdge = 8; // a solid is uniform: any small size is exact
         for (const EffectInstance& e : clip.effects) {
+            if (e.enabled && e.type == QLatin1String(fxid::LensCorrection)) {
+                warpPicture(lens::settingsFrom(e.params, local, lens::Database::instance()), content,
+                    picture, pictureRect, solid);
+                continue;
+            }
             if (!e.enabled || !fxmath::isPointEffect(e.type))
                 continue;
             if (solid.isValid()) {

@@ -39,6 +39,7 @@ The heart of Kinoklip. No widgets, no FFmpeg calls (only the `media::MediaInfo` 
 | `GradeGallery.h` | gallery stills (picture + grade) in albums and the memories A to Z, saved with the project, `Project::gallery()` |
 | `PowerGradeStore.h` | the PowerGrade albums: a `GradeGallery` kept in `powergrades.json` in the user data folder, the same in every project, `Project::powerGrades()` |
 | `GalleryStillFiles.h` | Import Still / Export Still: picture (PNG, TIFF, JPEG, DPX) plus the `.kkgrade` grade file |
+| `LensDb.h`, `LensWarp.h` | lens correction (spec 374): the reader of the lensfun profiles with search, guess and interpolation; the lens models as a table over the radius and the CPU warp |
 | `Stabilization.h` | Stabilization of a clip (spec 58): `Settings`, the measured camera path `Data` (one entry per source frame; Smooth / Camera Lock / Strength / Zoom worked out from it lazily), `ClipStabilization` (`ClipData::stabilization`), `transform()` for the compositor, JSON form |
 | `Generators.h` | ids and parameter keys of the built-in generators and the adjustment clip |
 | `TitlePresets.h` | ids of the Effects library titles (Text, Left / Middle / Right Lower Third, Scroll, Text Box): one Title parameter set with each preset's defaults; `titles::descriptorOf()` finds the preset a Title clip shows (`ClipData::generator`) |

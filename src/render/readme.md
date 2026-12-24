@@ -166,7 +166,7 @@ Effects run on the clip's upright layer (premultiplied RGBA16F) in the Inspector
 to bottom; the masks follow (below), so a mask is a garbage matte for a keyer. Files: the v0.1
 effects in `GlEffects.cpp`, the v4 ones in `GlKeyers.cpp` (Chroma / Luma / HSL Key),
 `GlColorEffects.cpp`, `GlBlurEffects.cpp`, `GlStylizeEffects.cpp` (Glow, Film Grain,
-Chromatic Aberration, Edge Detect, Emboss, Stroke) and `GlDistortEffects.cpp` (Lens
+Chromatic Aberration, Edge Detect, Emboss, Stroke) and `GlDistortEffects.cpp` (Lens Correction, Lens
 Distortion, Ripple, Wave, Feathered Crop); `GlEffectBase.h` holds `PassEffect`, the GLSL
 helpers (`kGlslCommon`: luma, straight colour, the keyers' view output) and the layer geometry
 (`EffectInput::paddingPx` = transparent margin, `EffectInput::fps` for animated waves).

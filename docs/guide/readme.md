@@ -46,6 +46,7 @@ Also early: [Add a title](add-a-title.md) and [Transitions between clips](transi
 - [Edit a video by its text](edit-by-text.md)
 - [Change the frame rate of a timeline](change-the-frame-rate-of-a-timeline.md)
 - [Steady a shaky clip](stabilize-a-shaky-clip.md)
+- [Correct a lens](correct-a-lens.md)
 - [Test patterns, generators and ready-made looks](test-patterns-and-looks.md)
 - [Camera and screen looks: CCTV, glitch, drone, DSLR, video call and more](camera-and-screen-looks.md)
 - [Sharpen, repair, damage and paint effects](sharpen-repair-and-damage-effects.md)

@@ -12,6 +12,7 @@
 //   layer path (effects, masks): the source is first drawn upright into a "layer" target (layer
 //     resolution, optional transparent margin), the effects ping-pong over pooled targets, and
 //     the layer is then drawn through the transform with opacity.
+#include "core/VideoEffectKeys.h"
 #include "render/GlRenderer.h"
 
 #include "core/GradeGroups.h"
@@ -1547,6 +1548,16 @@ void GlRenderer::drawClip(
     m_activeEffects.clear();
     m_activeInstances.clear();
     double padding = 0.0;
+    // Lens Correction > Distortion works on the source picture, before every effect.
+    if (!erase && clip.transform.value(keys::LensDistortion, local, 0.0) != 0.0) {
+        EffectInstance& lensFx = m_clipLens[clip.id]; // a node map: the address stays
+        lensFx.type = QLatin1String(fxid::LensCorrection);
+        lensFx.params = clip.transform;
+        if (GlEffect* effect = effectFor(lensFx.type)) {
+            m_activeEffects.push_back(effect);
+            m_activeInstances.push_back(&lensFx);
+        }
+    }
     for (const EffectInstance& e : clip.effects) {
         if (!e.enabled || erase)
             continue;

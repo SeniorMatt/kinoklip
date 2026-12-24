@@ -85,6 +85,11 @@ unsigned staticClipReasons(const ClipData& clip, const QJsonObject& json)
     // And a stabilized clip (its keys include the camera path through the clip JSON).
     if (stabilize::isActive(clip.stabilization))
         r |= CacheEffects;
+    // Lens Correction > Distortion is an effect too.
+    const auto lensValue = clip.transform.values.constFind(keys::LensDistortion);
+    if (lensValue != clip.transform.values.cend()
+        && (lensValue->isAnimated() || clip.transform.value(keys::LensDistortion, 0) != 0.0))
+        r |= CacheEffects;
     if (clip.cacheOutput)
         r |= CacheUserClip;
     return r;

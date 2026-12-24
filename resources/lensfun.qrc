@@ -1,0 +1,8 @@
+<!DOCTYPE RCC>
+<!-- Lens profiles of the Lens Correction effect: the lensfun database (CC BY-SA 3.0),
+     made by scripts/update_lensfun.py. Already compressed. -->
+<RCC version="1.0">
+    <qresource prefix="/">
+        <file compression-algorithm="none">lensfun/database.qz</file>
+    </qresource>
+</RCC>

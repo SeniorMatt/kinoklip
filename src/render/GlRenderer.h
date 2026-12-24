@@ -27,6 +27,7 @@
 #include <deque>
 #include <functional>
 #include <memory>
+#include <unordered_map>
 #include <vector>
 
 class QOffscreenSurface;
@@ -319,6 +320,8 @@ private:
     QHash<TitleStyle, TitleTexture> m_titles;
     quint64 m_useCounter = 0;
     QSet<QString> m_warnedEffects; ///< unknown effect ids already reported
+    /// The effect that stands for a clip's Lens Correction > Distortion, by clip id.
+    std::unordered_map<quint64, EffectInstance> m_clipLens;
 };
 
 } // namespace kk::render

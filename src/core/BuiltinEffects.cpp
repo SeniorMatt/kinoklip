@@ -91,6 +91,12 @@ void EffectRegistry::registerBuiltins()
             number(keys::CropB, tr("Crop Bottom"), 0, 10000, 0, 1, kPx),
         },
         QStringLiteral("transform")));
+    add(descriptor(groups::LensCorrection, tr("Lens Correction"), C::ClipProperties,
+        tr("Straighten lines bent by the lens"),
+        {
+            number(keys::LensDistortion, tr("Distortion"), -1, 1, 0, 0.001),
+        },
+        QStringLiteral("transform")));
     add(descriptor(groups::DynamicZoom, tr("Dynamic Zoom"), C::ClipProperties,
         tr("Move from a start framing to an end framing over the clip (pan and zoom)"),
         {

@@ -353,6 +353,9 @@ QVector<AnimatedParam> animatedParams(const ClipData& clip)
             reg.find(QString::fromLatin1(groups::Composite)), false);
         appendGroup(out, listed, clip.transform, prefix, QString::fromLatin1(groups::Cropping),
             reg.find(QString::fromLatin1(groups::Cropping)), true);
+        appendGroup(out, listed, clip.transform, prefix,
+            QString::fromLatin1(groups::LensCorrection),
+            reg.find(QString::fromLatin1(groups::LensCorrection)), true);
     }
     if (std::any_of(clip.masks.cbegin(), clip.masks.cend(),
             [](const MaskData& m) { return m.isAnimated(); })) {

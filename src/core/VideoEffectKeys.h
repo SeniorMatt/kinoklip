@@ -30,6 +30,7 @@ inline constexpr char ChromaticAberration[] = "chromatic_aberration";
 inline constexpr char EdgeDetect[] = "edge_detect";
 inline constexpr char Emboss[] = "emboss";
 inline constexpr char LensDistortion[] = "lens_distortion";
+inline constexpr char LensCorrection[] = "lens_correction";
 inline constexpr char Ripple[] = "ripple";
 inline constexpr char Wave[] = "wave";
 inline constexpr char FeatheredCrop[] = "feathered_crop";
@@ -252,8 +253,25 @@ inline const QString Palette = QStringLiteral("palette");
 inline const QString HazeColor = QStringLiteral("hazeColor");
 } // namespace fxkeys
 
+// ---- Lens Correction (lens profiles, core/LensDb.h) ----
+namespace fxkeys {
+inline const QString LensCamera = QStringLiteral("lensCamera"); ///< "Maker|Model"
+inline const QString LensModel = QStringLiteral("lensModel"); ///< "Maker|Model"
+inline const QString LensFocal = QStringLiteral("focalLength"); ///< mm, 0 = shortest
+inline const QString LensAperture = QStringLiteral("lensAperture"); ///< f-number, 0 = widest
+inline const QString FocusDistance = QStringLiteral("focusDistance"); ///< m, 0 = far
+inline const QString DistortionStrength = QStringLiteral("distortionStrength");
+inline const QString VignettingStrength = QStringLiteral("vignettingStrength");
+inline const QString ChromaStrength = QStringLiteral("chromaStrength");
+inline const QString LensDirection = QStringLiteral("lensDirection");
+inline const QString Rectilinear = QStringLiteral("rectilinear");
+inline const QString AutoScale = QStringLiteral("autoScale");
+} // namespace fxkeys
+
 /// Values of the Choice parameters above.
 namespace fxchoice {
+inline const QString LensCorrect = QStringLiteral("correct");
+inline const QString LensAdd = QStringLiteral("add");
 inline const QString NrFaster = QStringLiteral("faster");
 inline const QString NrBetter = QStringLiteral("better");
 inline const QString Symmetric = QStringLiteral("symmetric");
