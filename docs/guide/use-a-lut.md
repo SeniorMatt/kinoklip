@@ -9,8 +9,9 @@ one. There are two common kinds:
 - **Creative LUTs** (also called "looks") give a picture a style: warmer, film-like, faded,
   teal and orange.
 
-Kinoklip reads LUTs in the common **.cube** format (1D and 3D). **Kinoklip comes with no LUTs**:
-use the ones from your camera's maker, ones you bought or made, or one of the many free LUT
+Kinoklip reads LUTs in the common **.cube** format (1D and 3D). It brings its own
+[film looks](#film-looks).
+For everything else, such as camera LUTs, use the ones from your camera's maker, ones you bought or made, or one of the many free LUT
 packs on the internet (check that its licence lets you use it in your videos).
 
 ## Put your LUTs where Kinoklip finds them
@@ -39,6 +40,16 @@ already are:
 To use a .cube file that is not in one of the folders, click **Load File…** and choose it.
 
 To take the LUT away again, select the node and click **Remove LUT**.
+
+## Film looks
+
+The first folder of the LUTs palette, **Film Looks**, holds film emulation looks: warm and cool
+negatives, slide films, cinema prints, bleach bypass, cross processing, a faded archive and
+three black and white stocks. Double-click one like any other LUT.
+
+On the Edit page the same looks are the **Film Look** effect (**Video Effects > Color**). Choose
+the **Look**, set its **Strength**, and add **Halation** (the reddish glow around bright edges)
+and **Film Grain** if you like.
 
 ## Where to put the LUT
 

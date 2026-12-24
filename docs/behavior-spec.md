@@ -4970,3 +4970,13 @@ One direction only, folder to project: Kinoklip never writes, renames, copies or
 | 371.2 | The picture is the rasterizer's: in flat areas at most 0.1 % of the pixels differ by more than 4 of 255, over the whole picture (edges, shadow borders) at most 2 % by more than 16. Tested on llvmpipe. | Done (test_glscene3d) |
 | 371.3 | The rasterizer draws instead, for that scene, when: flat objects lie in the same place, more than 8 lights besides ambient ones, more than 24 shadow maps (a point light has six) or 256 MB of them, over 20 000 triangles with partly see-through pictures, a picture or frame too large for the card, a shader or framebuffer that does not work, or an OpenGL error such as out of memory. Software OpenGL also uses the rasterizer, and so does macOS for now (not compared on a real Mac yet). `KK_GPU3D=0` forces the rasterizer, `KK_GPU3D=1` the card (also a software one). | Done (test_glscene3d whatItCannotDrawIsRefused) |
 | 371.4 | Meshes and pictures stay on the card while they are drawn (256 MB at most, less on small machines); what was not drawn for 120 frames is freed, as are shadow maps. Shadow maps and unchanged pictures are kept as with the rasterizer. | Done |
+
+## 381. Film looks and Match Reference
+
+- **Film looks.** 17 looks computed by Kinoklip (core/FilmLooks.h, no files, no downloads), in
+  the LUTs palette's **Film Looks** folder. Their LUT path is `:/filmlooks/<id>.cube`: saved
+  with the project as it is, never packed or made relative.
+- **Film Look effect** (Video Effects > Color): Look, Strength, Halation, Film Grain. Halation is
+  the Halation effect before the look, grain the Film Grain effect after it; like those effects
+  they need the graphics card (the CPU fallback draws the look only). Strength 0 with no
+  halation and grain leaves the picture bit for bit.

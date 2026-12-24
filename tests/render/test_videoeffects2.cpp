@@ -513,6 +513,21 @@ private slots:
         checkPoint(type, values, statics);
     }
 
+    void filmLookMatchesReference()
+    {
+        for (const char* look : {"teal-amber", "classic-mono"})
+            checkPoint(QLatin1String(fxid::FilmLook), {{k::Amount, 80.0}},
+                {{k::Look, QString::fromLatin1(look)}});
+        // Strength 0 leaves the picture bit for bit.
+        TimelineData t = emptyTimeline(64, 36);
+        EffectInstance e = effect(t, fxid::FilmLook, {{k::Amount, 0.0}});
+        QImage picture(8, 8, QImage::Format_ARGB32_Premultiplied);
+        picture.fill(QColor(201, 99, 33));
+        QImage out = picture;
+        QVERIFY(fxmath::applyPointEffect(QLatin1String(fxid::FilmLook), e.params, 0, out, 25.0));
+        QCOMPARE(out, picture);
+    }
+
     void applyLutMatchesReference()
     {
         checkPoint(QLatin1String(fxid::ApplyLut), {{k::Amount, 100.0}}, {{k::LutFile, m_cube3d}});

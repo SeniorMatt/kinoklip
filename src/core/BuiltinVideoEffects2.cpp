@@ -7,6 +7,7 @@
 // GlLightEffects.cpp, GlLookEffects.cpp, GlWarpEffects.cpp, GlTimeEffects.cpp; CPU reference
 // EffectMath.h). Behaviour: docs/behavior-spec.md section 40.
 #include "core/CurveParam.h"
+#include "core/FilmLooks.h"
 #include "core/EffectBuilders.h"
 #include "core/EffectRegistry.h"
 #include "core/VideoEffectKeys.h"
@@ -94,6 +95,17 @@ void EffectRegistry::registerVideoEffects2()
         {
             file(k::LutFile, tr("LUT File"), tr("Cube LUT files (*.cube)")),
             percent(k::Amount, tr("Strength"), 0, 100, 100),
+        }));
+    QStringList lookLabels;
+    for (const QString& id : filmlooks::ids())
+        lookLabels.append(filmlooks::name(id));
+    add(effect(fxid::FilmLook, tr("Film Look"), g::Color,
+        tr("Film emulation looks: the colours and tones of negative, slide and cinema film"),
+        {
+            choice(k::Look, tr("Look"), filmlooks::ids(), lookLabels, filmlooks::ids().first()),
+            percent(k::Amount, tr("Strength"), 0, 100, 100),
+            percent(k::Halation, tr("Halation"), 0, 100, 0),
+            percent(k::Grain, tr("Film Grain"), 0, 100, 0),
         }));
     add(effect(fxid::Vibrance, tr("Vibrance"), g::Color,
         tr("Saturates muted colors more than colors that are already strong; skin is spared"),

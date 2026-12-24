@@ -5,6 +5,7 @@
 // unchanged); formulas and parameter resolution are shared with render/EffectMathGrade.cpp.
 #include "core/CurveParam.h"
 #include "core/VideoEffectKeys.h"
+#include "core/FilmLooks.h"
 #include "render/CubeLut.h"
 #include "render/GlEffectBase.h"
 #include "render/RenderLog.h"
@@ -403,10 +404,85 @@ std::unique_ptr<GlEffect> makeDuotone()
         [](const ParamSet& p, int64_t f) { return val(p, k::Amount, f, 100) <= 0.0; });
 }
 
+// ---- film_look ----
+
+/// A film look: the look's table through Apply LUT's shader, with the Halation effect before it
+/// and Film Grain after it when asked for.
+class FilmLook final : public GlEffect
+{
+public:
+    bool initialize(GlKit& kit, QString* why) override
+    {
+        const GlEffectFactory* halation = findGlEffectFactory(QLatin1String(fxid::Halation));
+        const GlEffectFactory* grain = findGlEffectFactory(QLatin1String(fxid::FilmGrain));
+        if (!halation || !grain)
+            return false;
+        m_halation = halation->create();
+        m_grain = grain->create();
+        return m_lut.initialize(kit, why) && m_halation->initialize(kit, why)
+            && m_grain->initialize(kit, why);
+    }
+    void destroy(GlKit& kit) override
+    {
+        m_lut.destroy(kit);
+        if (m_halation)
+            m_halation->destroy(kit);
+        if (m_grain)
+            m_grain->destroy(kit);
+    }
+    double paddingPx(const ParamSet& p, int64_t f) const override
+    {
+        const ParamSet h = halationParams(p, f);
+        return m_halation && !m_halation->isIdentity(h, f) ? m_halation->paddingPx(h, f) : 0.0;
+    }
+    bool isIdentity(const ParamSet& p, int64_t f) const override
+    {
+        return val(p, k::Amount, f, 100) <= 0.0 && val(p, k::Halation, f, 0) <= 0.0
+            && val(p, k::Grain, f, 0) <= 0.0;
+    }
+    PooledTarget apply(GlKit& kit, const EffectInput& in) override
+    {
+        const ParamSet& p = *in.params;
+        const int64_t f = in.localFrame;
+        PooledTarget out;
+        const auto pass = [&](GlEffect& effect, const ParamSet& params) {
+            if (effect.isIdentity(params, f))
+                return;
+            EffectInput next = in;
+            next.params = &params;
+            next.layer = out ? out.get() : in.layer;
+            if (PooledTarget result = effect.apply(kit, next))
+                out = std::move(result);
+        };
+        ParamSet look;
+        look.setStatic(k::LutFile,
+            filmlooks::path(p.staticValue(k::Look, filmlooks::ids().first()).toString()));
+        look.setBase(k::Amount, val(p, k::Amount, f, 100));
+        pass(*m_halation, halationParams(p, f));
+        pass(m_lut, look);
+        ParamSet grain;
+        grain.setBase(k::Amount, val(p, k::Grain, f, 0) * 0.5); // 100 % is a coarse old stock
+        pass(*m_grain, grain);
+        return out;
+    }
+
+private:
+    static ParamSet halationParams(const ParamSet& p, int64_t f)
+    {
+        ParamSet h;
+        h.setBase(k::Amount, val(p, k::Halation, f, 0));
+        return h;
+    }
+
+    ApplyLut m_lut;
+    std::unique_ptr<GlEffect> m_halation, m_grain;
+};
+
 const GlEffectFactory kGradeTable[] = {
     {fxid::Curves, &make<Curves>},
     {fxid::HslAdjust, &makeHslAdjust},
     {fxid::ApplyLut, &make<ApplyLut>},
+    {fxid::FilmLook, &make<FilmLook>},
     {fxid::Vibrance, &makeVibrance},
     {fxid::ChannelMixer, &makeChannelMixer},
     {fxid::Duotone, &makeDuotone},

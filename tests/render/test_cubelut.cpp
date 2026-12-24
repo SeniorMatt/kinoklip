@@ -3,13 +3,17 @@
 // did nothing when applied as 3D LUT or on the Color page): byte order marks, CRLF and CR line
 // ends, comments after the numbers, TITLE, DOMAIN_MIN / DOMAIN_MAX, 65 point tables, and a 1D
 // shaper in front of a 3D table. The table must read, evaluate, and change a picture.
+#include "core/FilmLooks.h"
 #include "core/Grade.h"
+#include "core/LutPaths.h"
 #include "render/CubeLut.h"
 #include "render/GradeEval.h"
 #include "ui/common/InputLutMenu.h"
 
 #include <QFile>
 #include <QImage>
+#include <QJsonObject>
+#include <QSet>
 #include <QTemporaryDir>
 #include <QTest>
 
@@ -50,6 +54,24 @@ QString writeFile(const QTemporaryDir& dir, const QString& name, const QByteArra
 class TestCubeLut : public QObject
 {
     Q_OBJECT
+
+    /// Largest difference between neighbouring points of a @p n point table.
+    static float largestStep(const QVector<float>& data, int n)
+    {
+        float worst = 0;
+        for (int i = 0; i < n * n * n; ++i) {
+            const int at[3] = {i % n, i / n % n, i / n / n};
+            const int stride[3] = {1, n, n * n};
+            for (int axis = 0; axis < 3; ++axis) {
+                if (at[axis] == n - 1)
+                    continue;
+                for (int c = 0; c < 3; ++c)
+                    worst = std::max(
+                        worst, std::abs(data[(i + stride[axis]) * 3 + c] - data[i * 3 + c]));
+            }
+        }
+        return worst;
+    }
 
     /// The look read from @p text must swap red and blue at (0.8, 0.5, 0.2).
     void expectLook(const QByteArray& text, const char* what)
@@ -238,6 +260,69 @@ private slots:
             QVERIFY2(viaNode.pixelColor(3, 3).red() < 90, qPrintable(it.key() + " node LUT"));
         }
     }
+
+    // ---- Film looks (core/FilmLooks.h) ----
+
+    /// Every look builds, stays in range, is smooth (no step between neighbouring points above a
+    /// limit) and the black and white ones are grey.
+    void filmLooks()
+    {
+        const QStringList ids = filmlooks::ids();
+        QVERIFY(ids.size() >= 12 && ids.size() <= 20);
+        QSet<QString> names;
+        for (const QString& id : ids) {
+            names.insert(filmlooks::name(id));
+            const auto lut = loadCubeLut(filmlooks::path(id));
+            QVERIFY2(lut && lut->is3d(), qPrintable(id));
+            QCOMPARE(lut->size(), filmlooks::kSize);
+            QCOMPARE(filmlooks::idOfPath(filmlooks::path(id)), id);
+            QCOMPARE(filmlooks::lutName(filmlooks::path(id)), filmlooks::name(id));
+            const float step = largestStep(lut->data(), filmlooks::kSize);
+            QVERIFY2(step < 0.2f, qPrintable(QStringLiteral("%1: %2").arg(id).arg(step)));
+            for (const float v : lut->data())
+                QVERIFY(v >= 0.0f && v <= 1.0f);
+            float rgb[3] = {0.8f, 0.4f, 0.2f};
+            lut->apply(rgb);
+            QVERIFY2(std::abs(rgb[0] - 0.8f) + std::abs(rgb[1] - 0.4f) + std::abs(rgb[2] - 0.2f)
+                    > 0.02f,
+                qPrintable(id));
+            if (id.endsWith(QStringLiteral("-mono"))) {
+                QVERIFY(std::abs(rgb[0] - rgb[1]) < 0.04f && std::abs(rgb[1] - rgb[2]) < 0.04f);
+            }
+        }
+        QCOMPARE(names.size(), ids.size());
+        QString error;
+        QVERIFY(!loadCubeLut(filmlooks::path(QStringLiteral("no-such-look")), &error));
+        QVERIFY(!error.isEmpty());
+    }
+
+    /// Node Mix 0 leaves the picture bit for bit; the look's path survives saving a project.
+    void filmLookOnANode()
+    {
+        QImage image(64, 16, QImage::Format_ARGB32_Premultiplied);
+        for (int y = 0; y < image.height(); ++y)
+            for (int x = 0; x < image.width(); ++x)
+                image.setPixelColor(x, y, QColor(x * 4, y * 16, 255 - x * 4));
+        ClipGrade grade;
+        const quint64 node = gradeops::initialize(grade);
+        grade.node(node)->lutPath = filmlooks::path(QStringLiteral("teal-amber"));
+        grade.node(node)->params.setBase(gradekeys::Mix, 0.0);
+        QImage none = image;
+        applyGrade(grade, 0, none);
+        QCOMPARE(none, image);
+        grade.node(node)->params.setBase(gradekeys::Mix, 1.0);
+        QImage full = image;
+        applyGrade(grade, 0, full);
+        QVERIFY(full != image);
+
+        const QJsonObject project {{QStringLiteral("lut"), grade.node(node)->lutPath}};
+        const QDir dir(QDir::tempPath());
+        const QJsonObject saved = lutpaths::addRelative(project, dir);
+        QVERIFY(!saved.contains(QStringLiteral("lutRelative")));
+        QCOMPARE(lutpaths::resolve(saved, dir).value(QStringLiteral("lut")).toString(),
+            grade.node(node)->lutPath);
+    }
+
 };
 
 QTEST_MAIN(TestCubeLut)

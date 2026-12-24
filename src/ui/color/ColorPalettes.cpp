@@ -3,6 +3,7 @@
 #include "ui/color/ColorPalettes.h"
 #include "ui/common/InputLutMenu.h"
 
+#include "core/FilmLooks.h"
 #include "core/GradeMath.h"
 #include "ui/color/ColorFrameSource.h"
 #include "ui/color/ColorSession.h"
@@ -1339,6 +1340,12 @@ void LutBrowser::addFolder(const QString& folder)
 void LutBrowser::rescan()
 {
     m_tree->clear();
+    auto* looks = new QTreeWidgetItem(m_tree, {tr("Film Looks")});
+    for (const QString& id : filmlooks::ids()) {
+        auto* item = new QTreeWidgetItem(looks, {filmlooks::name(id)});
+        item->setData(0, Qt::UserRole, filmlooks::path(id));
+    }
+    looks->setExpanded(true);
     for (const QString& folder : folders()) {
         auto* root = new QTreeWidgetItem(m_tree, {QFileInfo(folder).fileName()});
         root->setToolTip(0, folder);
@@ -1399,7 +1406,7 @@ void LutBrowser::refresh()
     m_interpolation->setCurrentIndex(
         n && n->lutInterpolation == LutInterpolation::Trilinear ? 1 : 0);
     m_current->setText(n && !n->lutPath.isEmpty()
-            ? tr("Node LUT: %1").arg(QFileInfo(n->lutPath).fileName())
+            ? tr("Node LUT: %1").arg(filmlooks::lutName(n->lutPath))
             : tr("The current node has no LUT"));
     m_refreshing = false;
 }

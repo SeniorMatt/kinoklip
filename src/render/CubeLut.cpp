@@ -2,6 +2,8 @@
 // CubeLut implementation: the .cube parser, interpolation and the file cache.
 #include "render/CubeLut.h"
 
+#include "core/FilmLooks.h"
+
 #include "media/MediaSource.h"
 
 #include <QCoreApplication>
@@ -87,6 +89,14 @@ QByteArray plainText(const QByteArray& rawBytes)
 }
 
 } // namespace
+
+void CubeLut::set3d(int size, const QVector<float>& data, const QString& title)
+{
+    *this = CubeLut();
+    m_title = title;
+    m_size3d = size;
+    m_data = data;
+}
 
 bool CubeLut::parse(const QByteArray& rawText, QString* error)
 {
@@ -357,6 +367,30 @@ std::shared_ptr<const CubeLut> loadCubeLut(const QString& path, QString* error)
         if (error && !it->lut)
             *error = it->error;
         return it->lut;
+    }
+    // The built-in film looks are computed, not read (core/FilmLooks.h).
+    if (filmlooks::isLookPath(path)) {
+        Entry look;
+        look.checkedMs = now;
+        const QString id = filmlooks::idOfPath(path);
+        if (id.isEmpty()) {
+            look.error = tr("LUT file not found: %1").arg(path);
+        } else if (it != cache.end() && it->lut) {
+            it->checkedMs = now;
+            return it->lut;
+        } else {
+            auto lut = std::make_shared<CubeLut>();
+            lut->set3d(filmlooks::kSize, filmlooks::table(id), filmlooks::name(id));
+            look.lut = std::move(lut);
+        }
+        order.removeAll(path);
+        order.append(path);
+        while (order.size() > kMaxCached)
+            cache.remove(order.takeFirst());
+        cache.insert(path, look);
+        if (error && !look.lut)
+            *error = look.error;
+        return look.lut;
     }
     const media::MediaSource source = media::MediaSource::resolve(path);
     if (it != cache.end() && source.exists() && source.identity() == it->identity) {
