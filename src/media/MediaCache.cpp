@@ -425,7 +425,26 @@ void MediaCache::submit(QThreadPool& pool, const QString& key, std::function<voi
             return;
         }
     }
-    pool.start(std::move(job));
+    // Waiting jobs start newest first: after a fast scroll the pictures on screen do not wait
+    // behind those scrolled past. One batch is what was asked for until the event loop ran
+    // again (one repaint), and keeps its own order.
+    int batch = 0;
+    {
+        const QMutexLocker lock(&m_mutex);
+        if (!m_batchOpen) {
+            m_batchOpen = true;
+            ++m_batch;
+            QMetaObject::invokeMethod(
+                this,
+                [this] {
+                    const QMutexLocker lock(&m_mutex);
+                    m_batchOpen = false;
+                },
+                Qt::QueuedConnection);
+        }
+        batch = m_batch;
+    }
+    pool.start(std::move(job), batch);
 }
 
 void MediaCache::pumpDeferred()

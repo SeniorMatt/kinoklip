@@ -241,6 +241,8 @@ private:
         std::function<void()> job;
     };
     static constexpr int kMaxDeferredJobs = 256;
+    int m_batch = 0; ///< priority of the jobs submitted now (newest first), m_mutex
+    bool m_batchOpen = false; ///< the event loop has not run since the batch began, m_mutex
     void pumpDeferred();
     int m_trickleRunning[2] = {0, 0}; ///< parked jobs running now [image, waveform], m_mutex
     std::atomic<int> m_tricklePeak[2] {0, 0};
