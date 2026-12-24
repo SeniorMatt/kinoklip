@@ -102,8 +102,6 @@ Version 0.20.0:
 
 ### Project
 
-- [ ] Project: archive only the media the timelines use; restore into the Project Manager's library (spec 175.6)
-- [ ] Project: pack with trimming (only the used parts of long clips plus handles) and image sequences inside single-file projects
 - [ ] Project: a cloud / shared project library
 - [ ] Project: version 1.0.0, released only when the owner decides; until then every build is an alpha or beta
 - [ ] Project: collaboration on one project (file-based merge through OpenTimelineIO)
@@ -138,6 +136,8 @@ Version 0.20.0:
 
 ## Done
 
+- [x] Project: pack with trimming (only the used parts of long clips plus handles) and image sequences inside single-file projects
+- [x] Project: archive only the media the timelines use; restore into the Project Manager's library (spec 175.6)
 - [x] Color: 17 film looks, and a look made from a reference picture as a LUT (spec 381)
 - [x] Media: raw video: CinemaDNG folders as one clip, and a Camera Raw panel with exposure, white balance, highlights and shadows (user request, spec 376)
 - [x] Effects: lens correction with lensfun profiles: distortion, vignetting and chromatic aberration of real lenses
