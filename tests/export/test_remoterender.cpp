@@ -209,8 +209,8 @@ private slots:
             [&](const ExportProgress& p) { seen = std::max(seen, p.framesDone); }, go);
         QVERIFY2(r.ok, qPrintable(r.error));
         QCOMPARE(readFile(output), QByteArray("movie"));
-        QCOMPARE(r.frames, 24);
-        QCOMPARE(seen, 12);
+        QCOMPARE(r.frames, int64_t(24));
+        QCOMPARE(seen, int64_t(12));
         QVERIFY(jobFolders(base).isEmpty());
 
         // A failure there arrives as the job's error, and nothing is left.
