@@ -369,12 +369,26 @@ void addModel(BuildCtx& cx, const CompNode& n, const QMatrix4x4& parent)
         matrix.scale(1.0f / longest);
         matrix.translate(-(model->min + model->max) * 0.5f);
     }
-    const QVector<QMatrix4x4> at = model->placements(
-        double(cx.frame) / cx.fps, n.params.staticValue(k::PlayAnimation, true).toBool());
+    const bool animate = n.params.staticValue(k::PlayAnimation, true).toBool()
+        && !model->animations.isEmpty();
+    int animation = -1;
+    double seconds = 0;
+    const bool loop = n.params.staticValue(k::LoopAnimation, true).toBool();
+    if (animate) {
+        animation = std::clamp(int(std::lround(num(n.params, k::AnimationNumber, cx.frame, 1.0))) - 1,
+            0, int(model->animations.size()) - 1);
+        const double speed
+            = std::clamp(num(n.params, k::AnimationSpeed, 0, 1.0), -100.0, 100.0);
+        seconds = (double(cx.frame) * speed + num(n.params, k::AnimationOffset, cx.frame, 0.0))
+            / cx.fps;
+        // Backwards without repeating starts at the end.
+        if (speed < 0 && !loop)
+            seconds += model->animations[animation].duration;
+    }
     const float opacity = float(std::clamp(num(n.params, k::Opacity, cx.frame, 1.0), 0.0, 1.0));
-    for (const model3d::Part& part : model->parts) {
-        Mesh m = part.mesh; // the arrays and pictures are shared, not copied
-        m.model = part.node >= 0 ? matrix * at[part.node] : matrix;
+    const auto meshes = model3d::meshesAt(model, animation, seconds, loop);
+    for (Mesh m : *meshes) { // the arrays and pictures are shared, not copied
+        m.model = matrix * m.model;
         m.material.opacity *= opacity;
         m.node = n.id;
         cx.scene.meshes << m;

@@ -4795,7 +4795,7 @@ Fusion's Camera Tracker, from its public documentation; the solver is our own (d
 | --- | --- | --- |
 | 352.1 | Model 3D reads OBJ with MTL and glTF 2.0 / GLB: meshes, materials, pictures, the node tree and the first animation (move, turn, size). Fit to Size centres it and makes its longest side one unit. | Done (test_model3d) |
 | 352.2 | Files are untrusted: at most 256 MB a file and a million triangles, pictures scaled to 2048 pixels, every buffer range checked, and only files inside the model's folder are read. Errors show in the 3D viewer; the Renderer3D leaves the model out. | Done (test_model3d damagedAndUnfriendlyFilesAreRefused) |
-| 352.3 | Not supported: skinned and morph animation, Draco / meshopt / KTX2 compression, sparse accessors, FBX. | Done (stated) |
+| 352.3 | Superseded by section 384. | Done |
 | 352.4 | Duplicate 3D repeats a scene with a step of move, turn and size (at most 200 copies, 2 million triangles; cameras are not copied). Shape3D has a Torus. | Done (test_materials3d torusHasAHole, duplicateCopiesShareTheMesh) |
 
 ## 353. Magic Mask follows the subject with SAM 2.1; Refine Edges (#98)
@@ -5099,3 +5099,12 @@ Adds to section 75. Tests: `tests/app/test_voiceover.cpp` (vo).
 | 383.4 | The model always gets the source frames at their own size (at most 4096 pixels on the long side), so the viewer and an export use the same pictures. They are kept in `AiFrameCache` in the cache folder, at most 4 GB (oldest removed first); AI Models can clear it. | Done |
 | 383.5 | Not made by the models: the renderer without OpenGL (frames are blended there, and there is no Super Scale). | Open |
 | 383.6 | **Super Scale (AI)** in Clip Attributes > Video: None (default), Auto, 2x, 3x, 4x, and Sharpness Low / Medium / High. A local Real-ESRGAN model (general x4v3, BSD-3-Clause) enlarges the clip's picture; Auto takes as many times as the clip needs to fill the timeline (none for a clip that already does). Not for clips larger than 2048 pixels, proxies, or EXR highlights; the result is at most 7680 pixels wide or high. Same background work, cache, waiting export and download as 383.2 to 383.4. The model has no noise reduction control. | Done (test_aiframes superScaleViewerAndExport, superScaleFactors, superScaleIsSaved) |
+
+## 384. 3D models with bones, compression and FBX (#82)
+
+| ID | Behaviour | Status |
+|----|-----------|--------|
+| 384.1 | glTF animation: node move / turn / size, skins (JOINTS_0/1 and WEIGHTS_0/1, up to 8 bones per vertex) and morph targets (also sparse ones), with step, linear and cubic spline keys. | Done (test_model3d) |
+| 384.2 | Model 3D chooses the animation by number, its Speed (negative: backwards), Loop (off: the last pose is held) and Start Offset in frames (can be keyframed). Any frame gives the same pose in any order. Old projects play as before. | Done (test_model3d) |
+| 384.3 | Bones and shapes are applied on the processor, so both renderers draw the same arrays; the last moments are kept. | Done |
+| 384.4 | A project moved together with its models finds them again (their path is also kept relative to the project). | Done (test_model3d) |

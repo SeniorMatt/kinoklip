@@ -206,9 +206,12 @@ private:
             if (!comp || !*comp)
                 continue;
             for (const CompNode& n : (*comp)->nodes) {
-                if (n.type != nodetypes::Loader)
+                if (n.type != nodetypes::Loader && n.type != nodetypes::Model3D)
                     continue;
-                const QFileInfo info(n.params.staticValue(nodekeys::LoaderPath).toString());
+                const QFileInfo info(n.params
+                        .staticValue(n.type == nodetypes::Loader ? nodekeys::LoaderPath
+                                                                 : nodekeys::ModelPath)
+                        .toString());
                 h.addData(QByteArrayLiteral("loader:"));
                 h.addData(QByteArray::number(info.size()) + '@'
                     + QByteArray::number(info.lastModified().toMSecsSinceEpoch()));

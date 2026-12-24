@@ -22,6 +22,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstring>
 #include <mutex>
 #include <optional>
 
@@ -77,8 +78,9 @@ bool finite(const QVector3D& v)
     return std::isfinite(v.x()) && std::isfinite(v.y()) && std::isfinite(v.z());
 }
 
-/// Flat normals for a part that came without: each triangle gets corners of its own.
-void flatNormals(scene3d::Mesh& m)
+/// Flat normals for a part that came without: each triangle gets corners of its own. @p from
+/// receives the vertex each new corner was.
+void flatNormals(scene3d::Mesh& m, QVector<quint32>* from = nullptr)
 {
     QVector<QVector3D> positions, normals;
     QVector<QVector2D> uvs;
@@ -90,6 +92,8 @@ void flatNormals(scene3d::Mesh& m)
         for (int j = 0; j < 3; ++j) {
             const quint32 v = m.indices[i + j];
             indices << quint32(positions.size());
+            if (from)
+                *from << v;
             positions << m.positions[v];
             normals << n;
             uvs << m.uvs[v];
@@ -367,18 +371,56 @@ QString uriName(const char* uri)
     return QUrl::fromPercentEncoding(QByteArray(uri));
 }
 
-/// @p count elements of @p a lie inside its buffer view, and the view inside its buffer.
+/// @p count elements of @p element bytes, @p stride apart from @p offset, lie inside @p v.
+bool viewFits(const cgltf_buffer_view* v, cgltf_size offset, cgltf_size stride, cgltf_size element,
+    cgltf_size count)
+{
+    if (!v || !v->buffer || (!v->data && !v->buffer->data) || stride > 4096)
+        return false;
+    // A decompressed view (v->data) has its own bytes; others lie inside their buffer.
+    if (!v->data && (v->offset > v->buffer->size || v->size > v->buffer->size - v->offset))
+        return false;
+    if (offset > v->size)
+        return false;
+    return count == 0
+        || (element <= v->size - offset
+            && (stride == 0 || (count - 1) <= (v->size - offset - element) / stride));
+}
+
+/// Every element of @p a (and of its sparse replacements) can be read.
 bool accessorFits(const cgltf_accessor* a, qint64 maxCount)
 {
-    if (!a || a->is_sparse || !a->buffer_view || !a->buffer_view->buffer
-        || !a->buffer_view->buffer->data || a->count > cgltf_size(maxCount))
+    if (!a || a->count > cgltf_size(maxCount))
         return false;
-    const cgltf_buffer_view* v = a->buffer_view;
     const cgltf_size element = cgltf_calc_size(a->type, a->component_type);
-    if (element == 0 || v->offset > v->buffer->size || v->size > v->buffer->size - v->offset
-        || a->offset > v->size || a->stride > 4096)
+    if (element == 0)
         return false;
-    return a->count == 0 || (a->count - 1) * a->stride + element <= v->size - a->offset;
+    if (a->buffer_view) {
+        if (!viewFits(a->buffer_view, a->offset, a->stride, element, a->count))
+            return false;
+    } else if (!a->is_sparse) {
+        return false;
+    }
+    if (!a->is_sparse)
+        return true;
+    const cgltf_accessor_sparse& s = a->sparse;
+    const cgltf_size width = cgltf_component_size(s.indices_component_type);
+    if (s.count > a->count || width == 0
+        || (s.indices_component_type != cgltf_component_type_r_8u
+            && s.indices_component_type != cgltf_component_type_r_16u
+            && s.indices_component_type != cgltf_component_type_r_32u)
+        || !viewFits(s.indices_buffer_view, s.indices_byte_offset, width, width, s.count)
+        || !viewFits(s.values_buffer_view, s.values_byte_offset, a->stride, element, s.count))
+        return false;
+    const cgltf_buffer_view* v = s.indices_buffer_view;
+    const uint8_t* at = cgltf_buffer_view_data(v) + s.indices_byte_offset;
+    for (cgltf_size i = 0; i < s.count; ++i, at += width) {
+        quint32 index = 0;
+        std::memcpy(&index, at, width); // glTF is little-endian, as are our machines
+        if (index >= a->count)
+            return false;
+    }
+    return true;
 }
 
 QVector<float> floatsOf(const cgltf_accessor* a, qint64 maxCount, int components)
@@ -394,6 +436,27 @@ QVector<float> floatsOf(const cgltf_accessor* a, qint64 maxCount, int components
     return out;
 }
 
+QVector<QVector3D> vectorsOf(const QVector<float>& f)
+{
+    QVector<QVector3D> out(f.size() / 3);
+    for (qsizetype i = 0; i < out.size(); ++i)
+        out[i] = QVector3D(f[i * 3], f[i * 3 + 1], f[i * 3 + 2]);
+    return out;
+}
+
+/// @p values (@p per of them per vertex) for the vertices @p from.
+template<typename T>
+QVector<T> remapped(const QVector<T>& values, const QVector<quint32>& from, int per = 1)
+{
+    if (values.isEmpty())
+        return {};
+    QVector<T> out(from.size() * per);
+    for (qsizetype i = 0; i < from.size(); ++i)
+        for (int j = 0; j < per; ++j)
+            out[i * per + j] = values[qsizetype(from[i]) * per + j];
+    return out;
+}
+
 struct GltfReader
 {
     cgltf_data* data = nullptr;
@@ -402,6 +465,8 @@ struct GltfReader
     QHash<const cgltf_image*, QImage> pictures;
     qint64 budget = kMaxPictureBytes;
     qint64 triangles = 0;
+    qint64 morphed = 0; ///< morph target vertices, all together
+    QVector<const cgltf_skin*> skins; ///< of Model::skins, resolved after the nodes
 
     QImage picture(const cgltf_texture_view& view)
     {
@@ -487,7 +552,72 @@ struct GltfReader
         }
     }
 
-    bool primitive(const cgltf_primitive& p, int node)
+    /// The bone numbers and weights of the @p count vertices of @p p into @p part.
+    static void bindings(const cgltf_primitive& p, quint32 count, qint64 maxVertices, Part& part)
+    {
+        const cgltf_accessor* joints[2] = {};
+        const cgltf_accessor* weights[2] = {};
+        for (cgltf_size i = 0; i < p.attributes_count; ++i) {
+            const cgltf_attribute& a = p.attributes[i];
+            if (a.index < 0 || a.index > 1)
+                continue;
+            if (a.type == cgltf_attribute_type_joints)
+                joints[a.index] = a.data;
+            else if (a.type == cgltf_attribute_type_weights)
+                weights[a.index] = a.data;
+        }
+        QVector<float> j[2], w[2];
+        int sets = 0;
+        for (; sets < 2 && joints[sets] && weights[sets]; ++sets) {
+            j[sets] = floatsOf(joints[sets], maxVertices, 4);
+            w[sets] = floatsOf(weights[sets], maxVertices, 4);
+            if (j[sets].size() != qsizetype(count) * 4 || w[sets].size() != j[sets].size())
+                break;
+        }
+        if (sets == 0)
+            return;
+        part.influences = sets * 4;
+        part.joints.resize(qsizetype(count) * part.influences);
+        part.weights.resize(part.joints.size());
+        for (qsizetype v = 0; v < qsizetype(count); ++v) {
+            float sum = 0;
+            for (int i = 0; i < part.influences; ++i) {
+                const qsizetype at = v * part.influences + i;
+                const float bone = j[i / 4][v * 4 + i % 4];
+                part.joints[at] = quint16(std::clamp(bone, 0.0f, 65535.0f));
+                part.weights[at] = std::max(0.0f, w[i / 4][v * 4 + i % 4]);
+                sum += part.weights[at];
+            }
+            for (int i = 0; sum > 0 && i < part.influences; ++i)
+                part.weights[v * part.influences + i] /= sum;
+        }
+    }
+
+    /// The morph targets of @p p into @p part.
+    void targets(const cgltf_primitive& p, quint32 count, qint64 maxVertices, Part& part)
+    {
+        const cgltf_size n = std::min<cgltf_size>(p.targets_count, 256);
+        morphed += qint64(n) * count;
+        if (morphed > 16 * kMaxTriangles) {
+            out.warnings << tr("The model has too many morph shapes; some are left out.");
+            return;
+        }
+        for (cgltf_size t = 0; t < n; ++t) {
+            Morph morph;
+            for (cgltf_size i = 0; i < p.targets[t].attributes_count; ++i) {
+                const cgltf_attribute& a = p.targets[t].attributes[i];
+                if (a.type != cgltf_attribute_type_position && a.type != cgltf_attribute_type_normal)
+                    continue;
+                QVector<QVector3D> v = vectorsOf(floatsOf(a.data, maxVertices, 3));
+                if (v.size() != qsizetype(count))
+                    continue;
+                (a.type == cgltf_attribute_type_position ? morph.positions : morph.normals) = v;
+            }
+            part.morphs << morph; // kept even when empty: the weights count by place
+        }
+    }
+
+    bool primitive(const cgltf_primitive& p, int node, int skin)
     {
         if (p.type != cgltf_primitive_type_triangles && p.type != cgltf_primitive_type_triangle_strip
             && p.type != cgltf_primitive_type_triangle_fan)
@@ -554,10 +684,30 @@ struct GltfReader
             out.error = tr("The model has too many triangles (more than a million).");
             return false;
         }
-        if (!hasNormals)
-            flatNormals(mesh);
+        Part part;
+        part.node = node;
+        bindings(p, count, maxVertices, part);
+        part.skin = part.influences > 0 ? skin : -1;
+        if (part.skin < 0) {
+            part.influences = 0;
+            part.joints.clear();
+            part.weights.clear();
+        }
+        targets(p, count, maxVertices, part);
+        if (!hasNormals) {
+            part.flat = true;
+            QVector<quint32> from;
+            flatNormals(mesh, &from);
+            part.joints = remapped(part.joints, from, part.influences);
+            part.weights = remapped(part.weights, from, part.influences);
+            for (Morph& m : part.morphs) {
+                m.positions = remapped(m.positions, from);
+                m.normals.clear();
+            }
+        }
         materialInto(p.material, mesh);
-        out.parts << Part {node, mesh};
+        part.mesh = mesh;
+        out.parts << part;
         return true;
     }
 
@@ -585,8 +735,26 @@ struct GltfReader
         }
         out.nodes << own;
         if (n->mesh) {
+            int skin = -1;
+            if (n->skin && n->skin->joints_count > 0 && n->skin->joints_count <= 4096) {
+                skin = int(skins.indexOf(n->skin));
+                if (skin < 0) {
+                    skin = int(skins.size());
+                    skins << n->skin;
+                }
+            }
+            // The morph weights at rest: the node's, else the mesh's, else none.
+            cgltf_size morphs = 0;
+            for (cgltf_size i = 0; i < n->mesh->primitives_count; ++i)
+                morphs = std::max(morphs, std::min<cgltf_size>(n->mesh->primitives[i].targets_count, 256));
+            QVector<float>& weights = out.nodes[index].weights;
+            weights.resize(qsizetype(morphs));
+            const cgltf_float* rest = n->weights_count ? n->weights : n->mesh->weights;
+            const cgltf_size given = n->weights_count ? n->weights_count : n->mesh->weights_count;
+            for (cgltf_size i = 0; i < std::min(morphs, given); ++i)
+                weights[qsizetype(i)] = std::isfinite(rest[i]) ? rest[i] : 0.0f;
             for (cgltf_size i = 0; i < n->mesh->primitives_count && out.error.isEmpty(); ++i) {
-                if (!primitive(n->mesh->primitives[i], index) && out.error.isEmpty())
+                if (!primitive(n->mesh->primitives[i], index, skin) && out.error.isEmpty())
                     out.warnings << tr("A damaged part of the model is left out.");
             }
         }
@@ -594,8 +762,30 @@ struct GltfReader
             node(n->children[i], index, depth + 1, seen);
     }
 
-    void animation(const cgltf_animation& a, const QHash<const cgltf_node*, int>& seen)
+    void bones(const QHash<const cgltf_node*, int>& seen)
     {
+        for (const cgltf_skin* skin : std::as_const(skins)) {
+            Skin own;
+            const cgltf_size n = skin->joints_count;
+            const QVector<float> inverse = skin->inverse_bind_matrices
+                ? floatsOf(skin->inverse_bind_matrices, 4096, 16)
+                : QVector<float>();
+            for (cgltf_size i = 0; i < n; ++i) {
+                own.joints << seen.value(skin->joints[i], -1);
+                // glTF keeps columns first, the constructor takes rows.
+                own.inverseBind << (inverse.size() >= qsizetype(i + 1) * 16
+                        ? QMatrix4x4(inverse.constData() + i * 16).transposed()
+                        : QMatrix4x4());
+            }
+            out.skins << own;
+        }
+    }
+
+    void animation(const cgltf_animation& a, const QHash<const cgltf_node*, int>& seen,
+        qint64& keyed)
+    {
+        Animation anim;
+        anim.name = QString::fromUtf8(a.name ? a.name : "").left(80);
         for (cgltf_size i = 0; i < a.channels_count && i < 20000; ++i) {
             const cgltf_animation_channel& c = a.channels[i];
             const int at = seen.value(c.target_node, -1);
@@ -603,25 +793,36 @@ struct GltfReader
                 continue;
             Channel out1;
             out1.node = at;
-            if (c.target_path == cgltf_animation_path_type_translation)
+            if (c.target_path == cgltf_animation_path_type_translation) {
                 out1.path = Channel::Move;
-            else if (c.target_path == cgltf_animation_path_type_rotation)
+            } else if (c.target_path == cgltf_animation_path_type_rotation) {
                 out1.path = Channel::Turn;
-            else if (c.target_path == cgltf_animation_path_type_scale)
+                out1.width = 4;
+            } else if (c.target_path == cgltf_animation_path_type_scale) {
                 out1.path = Channel::Size;
-            else
-                continue; // morph weights are not supported
+            } else if (c.target_path == cgltf_animation_path_type_weights
+                && !out.nodes[at].weights.isEmpty()) {
+                out1.path = Channel::Weights;
+                out1.width = int(out.nodes[at].weights.size());
+            } else {
+                continue;
+            }
             out1.step = c.sampler->interpolation == cgltf_interpolation_type_step;
             out1.cubic = c.sampler->interpolation == cgltf_interpolation_type_cubic_spline;
-            const int width = out1.path == Channel::Turn ? 4 : 3;
+            const bool weights = out1.path == Channel::Weights;
             out1.times = floatsOf(c.sampler->input, 100000, 1);
-            out1.values = floatsOf(c.sampler->output, 300000, width);
-            if (out1.times.isEmpty()
-                || out1.values.size() != out1.times.size() * width * (out1.cubic ? 3 : 1))
+            // Weights are single numbers, width of them per key.
+            out1.values = floatsOf(c.sampler->output, weights ? 2000000 : 300000,
+                weights ? 1 : out1.width);
+            keyed += out1.values.size();
+            if (out1.times.isEmpty() || keyed > 16000000
+                || out1.values.size()
+                    != out1.times.size() * out1.width * (out1.cubic ? 3 : 1))
                 continue;
-            out.duration = std::max(out.duration, out1.times.last());
-            out.channels << out1;
+            anim.duration = std::max(anim.duration, out1.times.last());
+            anim.channels << out1;
         }
+        out.animations << anim; // kept even when empty: animations are chosen by number
     }
 };
 
@@ -696,8 +897,10 @@ void readGltf(const QByteArray& data, const QString& folder, Model& out)
             if (!parsed->nodes[i].parent)
                 reader.node(&parsed->nodes[i], -1, 0, seen);
     }
-    if (parsed->animations_count > 0)
-        reader.animation(parsed->animations[0], seen);
+    reader.bones(seen);
+    qint64 keyed = 0;
+    for (cgltf_size i = 0; i < parsed->animations_count && i < 1000; ++i)
+        reader.animation(parsed->animations[i], seen, keyed);
 }
 
 } // namespace
@@ -719,53 +922,175 @@ QString resolveInFolder(const QString& folder, const QString& name)
     return file;
 }
 
-QVector<QMatrix4x4> Model::placements(double seconds, bool animate) const
+double Model::localTime(int animation, double seconds, bool loop) const
 {
-    QVector<Node> pose = nodes;
-    if (animate && duration > 0) {
-        const float t = float(std::fmod(std::max(0.0, seconds), double(duration)));
-        for (const Channel& c : channels) {
-            const int width = c.path == Channel::Turn ? 4 : 3;
-            const int stride = width * (c.cubic ? 3 : 1);
-            const int middle = c.cubic ? width : 0;
-            const auto next = std::upper_bound(c.times.cbegin(), c.times.cend(), t);
-            const int b = int(std::clamp<qsizetype>(next - c.times.cbegin(), 0, c.times.size() - 1));
-            const int a = std::max(0, next == c.times.cend() ? b : b - 1);
-            const float span = c.times[b] - c.times[a];
-            const float f = span > 0 ? std::clamp((t - c.times[a]) / span, 0.0f, 1.0f) : 0.0f;
-            float v[4] = {0, 0, 0, 0};
-            const float* va = c.values.constData() + a * stride + middle;
-            const float* vb = c.values.constData() + b * stride + middle;
-            if (c.step || a == b) {
-                std::copy(va, va + width, v);
-            } else if (c.cubic) {
-                const float f2 = f * f, f3 = f2 * f;
-                for (int i = 0; i < width; ++i)
-                    v[i] = (2 * f3 - 3 * f2 + 1) * va[i] + (f3 - 2 * f2 + f) * span * va[i + width]
-                        + (-2 * f3 + 3 * f2) * vb[i] + (f3 - f2) * span * vb[i - width];
-            } else if (c.path == Channel::Turn) {
-                const QQuaternion q = QQuaternion::slerp(QQuaternion(va[3], va[0], va[1], va[2]),
-                    QQuaternion(vb[3], vb[0], vb[1], vb[2]), f);
-                v[0] = q.x();
-                v[1] = q.y();
-                v[2] = q.z();
-                v[3] = q.scalar();
-            } else {
-                for (int i = 0; i < width; ++i)
-                    v[i] = va[i] + (vb[i] - va[i]) * f;
+    if (animation < 0 || animation >= animations.size() || !std::isfinite(seconds))
+        return 0;
+    const double duration = animations[animation].duration;
+    if (duration <= 0)
+        return 0;
+    if (!loop)
+        return std::clamp(seconds, 0.0, duration);
+    const double t = std::fmod(seconds, duration);
+    return t < 0 ? t + duration : t;
+}
+
+namespace {
+
+/// The value of @p c at @p t into @p v (c.width numbers).
+void sample(const Channel& c, float t, float* v)
+{
+    const int width = c.width;
+    const int stride = width * (c.cubic ? 3 : 1);
+    const int middle = c.cubic ? width : 0;
+    const auto next = std::upper_bound(c.times.cbegin(), c.times.cend(), t);
+    const int b = int(std::clamp<qsizetype>(next - c.times.cbegin(), 0, c.times.size() - 1));
+    const int a = std::max(0, next == c.times.cend() ? b : b - 1);
+    const float span = c.times[b] - c.times[a];
+    const float f = span > 0 ? std::clamp((t - c.times[a]) / span, 0.0f, 1.0f) : 0.0f;
+    const float* va = c.values.constData() + qsizetype(a) * stride + middle;
+    const float* vb = c.values.constData() + qsizetype(b) * stride + middle;
+    if (c.step || a == b) {
+        std::copy(va, va + width, v);
+    } else if (c.cubic) {
+        const float f2 = f * f, f3 = f2 * f;
+        for (int i = 0; i < width; ++i)
+            v[i] = (2 * f3 - 3 * f2 + 1) * va[i] + (f3 - 2 * f2 + f) * span * va[i + width]
+                + (-2 * f3 + 3 * f2) * vb[i] + (f3 - f2) * span * vb[i - width];
+    } else if (c.path == Channel::Turn) {
+        const QQuaternion q = QQuaternion::slerp(QQuaternion(va[3], va[0], va[1], va[2]),
+            QQuaternion(vb[3], vb[0], vb[1], vb[2]), f);
+        v[0] = q.x();
+        v[1] = q.y();
+        v[2] = q.z();
+        v[3] = q.scalar();
+    } else {
+        for (int i = 0; i < width; ++i)
+            v[i] = va[i] + (vb[i] - va[i]) * f;
+    }
+}
+
+/// The three rows of a 3x4 matrix and of the matrix its normals turn with.
+struct Bone
+{
+    float m[12];
+    float n[9];
+};
+
+/// Morph targets, then bones.
+void deform(const Model& model, const Part& part, const Pose& pose, scene3d::Mesh& mesh)
+{
+    const qsizetype count = part.mesh.positions.size();
+    QVector<QVector3D> positions = part.mesh.positions;
+    QVector<QVector3D> normals = part.mesh.normals;
+    const QVector<float> weights
+        = part.node >= 0 ? pose.weights.value(part.node) : QVector<float>();
+    for (qsizetype t = 0; t < std::min(part.morphs.size(), weights.size()); ++t) {
+        const float w = weights[t];
+        const Morph& m = part.morphs[t];
+        if (w == 0)
+            continue;
+        if (m.positions.size() == count) {
+            QVector3D* to = positions.data();
+            for (qsizetype i = 0; i < count; ++i)
+                to[i] += m.positions[i] * w;
+        }
+        if (m.normals.size() == count) {
+            QVector3D* to = normals.data();
+            for (qsizetype i = 0; i < count; ++i)
+                to[i] += m.normals[i] * w;
+        }
+    }
+    if (part.skin >= 0 && part.skin < model.skins.size()) {
+        const Skin& skin = model.skins[part.skin];
+        std::vector<Bone> bones(size_t(skin.joints.size()));
+        for (int j = 0; j < skin.joints.size(); ++j) {
+            const int at = skin.joints[j];
+            const QMatrix4x4 m
+                = (at >= 0 ? pose.nodes[at] : QMatrix4x4()) * skin.inverseBind[j];
+            const QMatrix3x3 n = m.normalMatrix();
+            for (int r = 0; r < 3; ++r) {
+                for (int c = 0; c < 4; ++c)
+                    bones[size_t(j)].m[r * 4 + c] = m(r, c);
+                for (int c = 0; c < 3; ++c)
+                    bones[size_t(j)].n[r * 3 + c] = n(r, c);
             }
-            Node& n = pose[c.node];
+        }
+        QVector3D* p = positions.data();
+        QVector3D* n = normals.data();
+        const bool turn = !part.flat && normals.size() == count;
+        for (qsizetype i = 0; i < count; ++i) {
+            Bone sum {};
+            bool bound = false;
+            for (int k = 0; k < part.influences; ++k) {
+                const float w = part.weights[i * part.influences + k];
+                const quint16 j = part.joints[i * part.influences + k];
+                if (w <= 0 || j >= bones.size())
+                    continue;
+                bound = true;
+                for (int e = 0; e < 12; ++e)
+                    sum.m[e] += bones[j].m[e] * w;
+                for (int e = 0; turn && e < 9; ++e)
+                    sum.n[e] += bones[j].n[e] * w;
+            }
+            if (!bound)
+                continue;
+            const QVector3D v = p[i];
+            p[i] = QVector3D(sum.m[0] * v.x() + sum.m[1] * v.y() + sum.m[2] * v.z() + sum.m[3],
+                sum.m[4] * v.x() + sum.m[5] * v.y() + sum.m[6] * v.z() + sum.m[7],
+                sum.m[8] * v.x() + sum.m[9] * v.y() + sum.m[10] * v.z() + sum.m[11]);
+            if (turn) {
+                const QVector3D d = n[i];
+                n[i] = QVector3D(sum.n[0] * d.x() + sum.n[1] * d.y() + sum.n[2] * d.z(),
+                    sum.n[3] * d.x() + sum.n[4] * d.y() + sum.n[5] * d.z(),
+                    sum.n[6] * d.x() + sum.n[7] * d.y() + sum.n[8] * d.z());
+            }
+        }
+    }
+    if (part.flat) {
+        // Every triangle has corners of its own (flatNormals).
+        for (qsizetype i = 0; i + 2 < mesh.indices.size(); i += 3) {
+            const quint32 a = mesh.indices[i], b = mesh.indices[i + 1], c = mesh.indices[i + 2];
+            const QVector3D n = QVector3D::crossProduct(
+                positions[b] - positions[a], positions[c] - positions[a])
+                                    .normalized();
+            normals[a] = normals[b] = normals[c] = n;
+        }
+    } else {
+        for (QVector3D& n : normals)
+            n.normalize();
+    }
+    mesh.positions = positions;
+    mesh.normals = normals;
+}
+
+} // namespace
+
+Pose Model::pose(int animation, double seconds, bool loop) const
+{
+    QVector<Node> moved = nodes;
+    if (animation >= 0 && animation < animations.size()) {
+        const float t = float(localTime(animation, seconds, loop));
+        QVector<float> v;
+        for (const Channel& c : animations[animation].channels) {
+            v.resize(std::max(c.width, 4));
+            sample(c, t, v.data());
+            Node& n = moved[c.node];
             if (c.path == Channel::Move)
                 n.translation = {v[0], v[1], v[2]};
             else if (c.path == Channel::Size)
                 n.scale = {v[0], v[1], v[2]};
+            else if (c.path == Channel::Turn)
+                std::copy(v.cbegin(), v.cbegin() + 4, n.rotation);
             else
-                std::copy(v, v + 4, n.rotation);
+                n.weights = v.mid(0, c.width);
         }
     }
-    QVector<QMatrix4x4> out(pose.size());
-    for (int i = 0; i < pose.size(); ++i) {
-        const Node& n = pose[i];
+    Pose out;
+    out.nodes.resize(moved.size());
+    out.weights.resize(moved.size());
+    for (int i = 0; i < moved.size(); ++i) {
+        const Node& n = moved[i];
         QMatrix4x4 local;
         if (n.hasMatrix) {
             local = n.matrix;
@@ -775,9 +1100,77 @@ QVector<QMatrix4x4> Model::placements(double seconds, bool animate) const
                 QQuaternion(n.rotation[3], n.rotation[0], n.rotation[1], n.rotation[2]).normalized());
             local.scale(n.scale);
         }
-        out[i] = n.parent >= 0 ? out[n.parent] * local : local;
+        out.nodes[i] = n.parent >= 0 ? out.nodes[n.parent] * local : local;
+        out.weights[i] = n.weights;
     }
     return out;
+}
+
+QVector<scene3d::Mesh> posed(const Model& model, const Pose& pose)
+{
+    QVector<scene3d::Mesh> out;
+    out.reserve(model.parts.size());
+    for (const Part& part : model.parts) {
+        scene3d::Mesh mesh = part.mesh; // the arrays and pictures are shared, not copied
+        if (part.deforms())
+            deform(model, part, pose, mesh);
+        // A skinned mesh is placed by its bones alone.
+        mesh.model = part.skin < 0 && part.node >= 0 ? pose.nodes[part.node] : QMatrix4x4();
+        out << mesh;
+    }
+    return out;
+}
+
+std::shared_ptr<const QVector<scene3d::Mesh>> meshesAt(
+    const std::shared_ptr<const Model>& model, int animation, double seconds, bool loop)
+{
+    struct Entry
+    {
+        std::shared_ptr<const Model> model;
+        int animation = -1;
+        double time = 0;
+        qint64 bytes = 0;
+        std::shared_ptr<const QVector<scene3d::Mesh>> meshes;
+    };
+    constexpr qint64 kKeptBytes = 96LL * 1024 * 1024;
+    static std::mutex lock;
+    static QList<Entry> cache;
+    if (animation < 0 || animation >= model->animations.size())
+        animation = -1;
+    const double time = model->localTime(animation, seconds, loop);
+    const auto find = [&]() -> std::shared_ptr<const QVector<scene3d::Mesh>> {
+        for (int i = 0; i < cache.size(); ++i) {
+            const Entry& e = cache[i];
+            if (e.model == model && e.animation == animation && e.time == time) {
+                cache.move(i, 0);
+                return cache.first().meshes;
+            }
+        }
+        return nullptr;
+    };
+    {
+        const std::lock_guard<std::mutex> g(lock);
+        if (auto found = find())
+            return found;
+    }
+    Entry e {model, animation, time, 0, nullptr};
+    e.meshes = std::make_shared<const QVector<scene3d::Mesh>>(
+        posed(*model, model->pose(animation, time, false)));
+    for (const Part& part : model->parts)
+        e.bytes += part.deforms() ? qint64(part.mesh.positions.size()) * 24 : 256;
+    const std::lock_guard<std::mutex> g(lock);
+    if (auto found = find())
+        return found;
+    cache.prepend(e);
+    qint64 total = 0;
+    for (int i = 0; i < cache.size(); ++i) {
+        total += cache[i].bytes;
+        if (i > 0 && (total > kKeptBytes || i >= 64)) {
+            cache.erase(cache.begin() + i, cache.end());
+            break;
+        }
+    }
+    return e.meshes;
 }
 
 Model read(const QString& path)
@@ -807,11 +1200,10 @@ Model read(const QString& path)
         out.error = tr("The file has no triangles to show.");
         return out;
     }
-    const QVector<QMatrix4x4> at = out.placements(0, false);
     bool any = false;
-    for (const Part& p : std::as_const(out.parts)) {
-        for (const QVector3D& v : p.mesh.positions) {
-            const QVector3D w = p.node >= 0 ? at[p.node].map(v) : v;
+    for (const scene3d::Mesh& mesh : posed(out, out.pose(-1, 0))) {
+        for (const QVector3D& v : mesh.positions) {
+            const QVector3D w = mesh.model.map(v);
             if (!finite(w))
                 continue;
             if (!any) {

@@ -2,6 +2,7 @@
 // Spec 352: OBJ / MTL and glTF / GLB models: meshes, materials, pictures, the node tree,
 // animation, and that damaged or unfriendly files are refused.
 #include "core/CompOps.h"
+#include "core/FileParams.h"
 #include "core/NodeRegistry.h"
 #include "render/CompScene3D.h"
 #include "render/Model3D.h"
@@ -90,6 +91,128 @@ QByteArray json(const QJsonObject& o)
     return QJsonDocument(o).toJson(QJsonDocument::Compact);
 }
 
+/// Puts a glTF together piece by piece: each add() is a buffer view and its accessor.
+struct Gltf
+{
+    QByteArray data;
+    QJsonArray views, accessors;
+
+    int view(const QByteArray& bytes)
+    {
+        while (data.size() % 4)
+            data += '\0';
+        views << QJsonObject {{"buffer", 0}, {"byteOffset", int(data.size())},
+            {"byteLength", int(bytes.size())}};
+        data += bytes;
+        return int(views.size()) - 1;
+    }
+    int add(const QByteArray& bytes, int componentType, int count, const char* type,
+        bool normalized = false)
+    {
+        QJsonObject a {{"bufferView", view(bytes)}, {"componentType", componentType},
+            {"count", count}, {"type", type}};
+        if (normalized)
+            a["normalized"] = true;
+        accessors << a;
+        return int(accessors.size()) - 1;
+    }
+    int floatsAccessor(std::initializer_list<float> v, int components)
+    {
+        static const char* types[] = {"SCALAR", "VEC2", "VEC3", "VEC4"};
+        return add(floats(v), 5126, int(v.size()) / components, types[components - 1]);
+    }
+    QJsonObject finish(QJsonObject root)
+    {
+        root["asset"] = QJsonObject {{"version", "2.0"}};
+        root["buffers"] = QJsonArray {QJsonObject {{"byteLength", int(data.size())},
+            {"uri",
+                QString::fromLatin1("data:application/octet-stream;base64," + data.toBase64())}}};
+        root["bufferViews"] = views;
+        root["accessors"] = accessors;
+        return root;
+    }
+};
+
+QByteArray bytes(std::initializer_list<int> v)
+{
+    QByteArray out;
+    for (int b : v)
+        out += char(b);
+    return out;
+}
+
+/// A skinned triangle with two bones (the second one the first's child) and one morph shape that
+/// pulls the third corner towards the viewer (a sparse accessor). Three animations: the second
+/// bone slides right and the shape comes in (linear), it jumps up (step), it eases forward (cubic).
+QJsonObject skinnedJson(int sparseIndex = 2)
+{
+    Gltf g;
+    const int pos = g.floatsAccessor({0, 0, 0, 1, 0, 0, 0, 1, 0}, 3);
+    const int joints = g.add(bytes({0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0}), 5121, 3, "VEC4");
+    const int weights = g.add(
+        bytes({255, 0, 0, 0, 255, 0, 0, 0, 128, 128, 0, 0}), 5121, 3, "VEC4", true);
+    const int inverse = g.add(floats({1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, //
+                                  1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1}),
+        5126, 2, "MAT4");
+    const int indices = g.view(QByteArray(1, char(sparseIndex)));
+    const int values = g.view(floats({0, 0, 4}));
+    g.accessors << QJsonObject {{"componentType", 5126}, {"count", 3}, {"type", "VEC3"},
+        {"sparse",
+            QJsonObject {{"count", 1},
+                {"indices", QJsonObject {{"bufferView", indices}, {"componentType", 5121}}},
+                {"values", QJsonObject {{"bufferView", values}}}}}};
+    const int shape = int(g.accessors.size()) - 1;
+    const int one = g.floatsAccessor({0, 1}, 1);
+    const int two = g.floatsAccessor({0, 1, 2}, 1);
+    const int slide = g.floatsAccessor({0, 0, 0, 2, 0, 0}, 3);
+    const int shapeIn = g.floatsAccessor({0, 1}, 1);
+    const int jumps = g.floatsAccessor({0, 0, 0, 0, 3, 0, 0, 0, 0}, 3);
+    const int eased = g.floatsAccessor(
+        {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0}, 3);
+    const auto channel = [](int sampler, int node, const char* path) {
+        return QJsonObject {
+            {"sampler", sampler}, {"target", QJsonObject {{"node", node}, {"path", path}}}};
+    };
+    const auto sampler = [](int input, int output, const char* how) {
+        return QJsonObject {{"input", input}, {"output", output}, {"interpolation", how}};
+    };
+    return g.finish(QJsonObject {
+        {"scene", 0},
+        {"scenes", QJsonArray {QJsonObject {{"nodes", QJsonArray {0, 1}}}}},
+        {"nodes",
+            QJsonArray {QJsonObject {{"mesh", 0}, {"skin", 0},
+                            {"translation", QJsonArray {5, 0, 0}}},
+                QJsonObject {{"children", QJsonArray {2}}}, QJsonObject {}}},
+        {"skins",
+            QJsonArray {QJsonObject {
+                {"joints", QJsonArray {1, 2}}, {"inverseBindMatrices", inverse}}}},
+        {"meshes",
+            QJsonArray {QJsonObject {{"primitives",
+                QJsonArray {QJsonObject {
+                    {"attributes",
+                        QJsonObject {{"POSITION", pos}, {"JOINTS_0", joints},
+                            {"WEIGHTS_0", weights}}},
+                    {"targets", QJsonArray {QJsonObject {{"POSITION", shape}}}}}}}}}},
+        {"animations",
+            QJsonArray {
+                QJsonObject {{"name", "slide"},
+                    {"channels",
+                        QJsonArray {channel(0, 2, "translation"), channel(1, 0, "weights")}},
+                    {"samplers",
+                        QJsonArray {sampler(one, slide, "LINEAR"),
+                            sampler(one, shapeIn, "LINEAR")}}},
+                QJsonObject {{"channels", QJsonArray {channel(0, 2, "translation")}},
+                    {"samplers", QJsonArray {sampler(two, jumps, "STEP")}}},
+                QJsonObject {{"channels", QJsonArray {channel(0, 2, "translation")}},
+                    {"samplers", QJsonArray {sampler(one, eased, "CUBICSPLINE")}}}}},
+    });
+}
+
+bool near(const QVector3D& a, const QVector3D& b)
+{
+    return (a - b).length() < 0.02f; // weights are stored in bytes
+}
+
 } // namespace
 
 class TestModel3D : public QObject
@@ -174,6 +297,94 @@ private slots:
         // The next frame shares the arrays, so the drawing memory can know the scene again.
         const s3::Scene again = s3::buildScene(c, node, 0, {320, 180}, {320, 180}, 1.0);
         QCOMPARE(again.meshes[0].positions.constData(), scene.meshes[0].positions.constData());
+    }
+
+    void bonesShapesAndAnimations()
+    {
+        QTemporaryDir tmp;
+        const QString path = write(QDir(tmp.path()), "s.gltf", json(skinnedJson()));
+        const auto model = m3::load(path);
+        QVERIFY2(model->error.isEmpty(), qPrintable(model->error));
+        QVERIFY(model->warnings.isEmpty());
+        QCOMPARE(model->animations.size(), 3);
+        QCOMPARE(model->skins.size(), 1);
+        const auto corner = [&model](int animation, double seconds, int vertex, bool loop = true) {
+            return m3::meshesAt(model, animation, seconds, loop)->at(0).positions.at(vertex);
+        };
+        // At rest the bones decide where the mesh is, not its node.
+        QVERIFY(near(corner(-1, 0, 1), {1, 0, 0}));
+        QCOMPARE(model->max, QVector3D(1, 1, 0));
+        QVERIFY(near(corner(0, 0.5, 0), {0, 0, 0}));
+        QVERIFY(near(corner(0, 0.5, 1), {2, 0, 0}));
+        QVERIFY(near(corner(0, 0.5, 2), {0.5f, 1, 2})); // the shape, then half of each bone
+        QVERIFY(near(corner(0, 0.25, 2), {0.25f, 1, 1})); // seeking backwards
+        QVERIFY(near(corner(0, 1.25, 1), {1.5f, 0, 0})); // repeats
+        QVERIFY(near(corner(0, 7, 1, false), {3, 0, 0})); // holds the end
+        QVERIFY(near(corner(1, 0.9, 1), {1, 0, 0})); // step
+        QVERIFY(near(corner(1, 1.5, 1), {1, 3, 0}));
+        QVERIFY(near(corner(2, 0.5, 1), {1, 0, 1})); // cubic spline
+        // The same moment again has the very same arrays.
+        const auto first = m3::meshesAt(model, 0, 0.5, true);
+        m3::meshesAt(model, 0, 0.75, true);
+        QCOMPARE(m3::meshesAt(model, 0, 2.5, true)->at(0).positions.constData(),
+            first->at(0).positions.constData());
+        // A shape that replaces a corner that is not there is refused.
+        const m3::Model bad = m3::read(write(QDir(tmp.path()), "b.gltf", json(skinnedJson(200))));
+        QVERIFY(!bad.error.isEmpty() || !bad.warnings.isEmpty()
+            || bad.parts[0].morphs[0].positions.isEmpty());
+    }
+
+    void animationControlsOfTheNode()
+    {
+        QTemporaryDir tmp;
+        const QString path = write(QDir(tmp.path()), "s.gltf", json(skinnedJson()));
+        Composition c;
+        const quint64 node = co::addNode(c, nodetypes::Model3D, {});
+        c.node(node)->params.setStatic(k::ModelPath, path);
+        const auto x = [&](int frame) {
+            const s3::Scene scene
+                = s3::buildScene(c, node, frame, {320, 180}, {320, 180}, 1.0, 25.0);
+            const s3::Mesh& m = scene.meshes.at(0);
+            return m.model.map(m.positions.at(1)).x() + 0.5f; // Fit to Size centres on 0.5
+        };
+        QVERIFY(std::abs(x(0) - 1) < 1e-3f);
+        QVERIFY(std::abs(x(31) - 1.48f) < 1e-3f);
+        c.node(node)->params.setStatic(k::AnimationOffset, 5);
+        QVERIFY(std::abs(x(0) - 1.4f) < 1e-3f);
+        c.node(node)->params.setStatic(k::AnimationOffset, 0);
+        c.node(node)->params.setStatic(k::AnimationSpeed, 0.5);
+        QVERIFY(std::abs(x(25) - 2) < 1e-3f);
+        c.node(node)->params.setStatic(k::AnimationSpeed, -1.0);
+        QVERIFY(std::abs(x(6) - 2.52f) < 1e-3f);
+        c.node(node)->params.setStatic(k::LoopAnimation, false);
+        QVERIFY(std::abs(x(0) - 3) < 1e-3f);
+        c.node(node)->params.setStatic(k::AnimationSpeed, 1.0);
+        QVERIFY(std::abs(x(100) - 3) < 1e-3f);
+        c.node(node)->params.setStatic(k::AnimationNumber, 99); // the last one
+        QVERIFY(std::abs(x(100) - 1) < 1e-3f);
+        c.node(node)->params.setStatic(k::PlayAnimation, false);
+        QVERIFY(std::abs(x(100) - 1) < 1e-3f);
+    }
+
+    void movedProjectFindsItsModel()
+    {
+        QTemporaryDir tmp;
+        QDir dir(tmp.path());
+        QVERIFY(dir.mkpath("old/models") && dir.mkpath("new/models"));
+        TimelineData t;
+        t.videoTracks.resize(1);
+        t.videoTracks[0].clips.resize(1);
+        t.videoTracks[0].clips[0].composition = Composition();
+        Composition& c = *t.videoTracks[0].clips[0].composition;
+        const quint64 node = co::addNode(c, nodetypes::Model3D, {});
+        c.node(node)->params.setStatic(k::ModelPath, dir.filePath("old/models/a.gltf"));
+        QVERIFY(fileparams::hasFileParams(t));
+        fileparams::encodeForSave(t, QDir(dir.filePath("old")));
+        write(QDir(dir.filePath("new/models")), "a.gltf", "{}");
+        fileparams::decodeAfterLoad(t, QDir(dir.filePath("new")));
+        QCOMPARE(t.videoTracks[0].clips[0].composition->node(node)->params
+                     .staticValue(k::ModelPath).toString(),
+            dir.filePath("new/models/a.gltf"));
     }
 
     void damagedAndUnfriendlyFilesAreRefused()

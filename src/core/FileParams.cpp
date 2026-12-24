@@ -60,11 +60,44 @@ void forEachFileParam(Timeline& timeline, Fn&& fn)
 
 } // namespace
 
+namespace {
+
+/// Calls @p fn on every Model 3D node's parameters.
+template<typename Timeline, typename Fn>
+void forEachModel(Timeline& timeline, Fn&& fn)
+{
+    const auto visit = [&fn](auto& comp) {
+        for (auto& node : comp.nodes)
+            if (node.type == nodetypes::Model3D)
+                fn(node.params);
+    };
+    for (auto* tracks : {&timeline.videoTracks, &timeline.audioTracks}) {
+        for (auto& track : *tracks) {
+            for (auto& clip : track.clips) {
+                if (clip.composition)
+                    visit(*clip.composition);
+                if (clip.transitionIn && clip.transitionIn->composition)
+                    visit(*clip.transitionIn->composition);
+                if (clip.transitionOut && clip.transitionOut->composition)
+                    visit(*clip.transitionOut->composition);
+            }
+        }
+    }
+}
+
+/// Key of the model file's path relative to the project; older versions pass over it.
+const QString kModelRelative = QStringLiteral("modelPathRelative");
+
+} // namespace
+
 bool hasFileParams(const TimelineData& timeline)
 {
     bool any = false;
     forEachFileParam(timeline, [&any](const QVariant& v) {
         any = any || v.typeId() == QMetaType::QVariantMap || !v.toString().isEmpty();
+    });
+    forEachModel(timeline, [&any](const auto& params) {
+        any = any || !params.staticValue(nodekeys::ModelPath).toString().isEmpty();
     });
     return any;
 }
@@ -84,10 +117,24 @@ void encodeForSave(TimelineData& timeline, const QDir& projectDir)
         stored.insert(QLatin1String(kRelativeKey), projectDir.relativeFilePath(absolute));
         v = stored;
     });
+    forEachModel(timeline, [&projectDir](auto& params) {
+        const QString path = params.staticValue(nodekeys::ModelPath).toString();
+        if (!path.isEmpty() && QFileInfo(path).isAbsolute())
+            params.statics.insert(kModelRelative, projectDir.relativeFilePath(path));
+    });
 }
 
 void decodeAfterLoad(TimelineData& timeline, const QDir& projectDir)
 {
+    forEachModel(timeline, [&projectDir](auto& params) {
+        const QString relative = params.staticValue(kModelRelative).toString();
+        const QString path = params.staticValue(nodekeys::ModelPath).toString();
+        if (relative.isEmpty() || path.isEmpty() || QFileInfo::exists(path))
+            return;
+        const QString candidate = QDir::cleanPath(projectDir.absoluteFilePath(relative));
+        if (QFileInfo::exists(candidate))
+            params.statics.insert(nodekeys::ModelPath, candidate);
+    });
     forEachFileParam(timeline, [&projectDir](QVariant& v) {
         QString absolute, relative;
         if (v.typeId() == QMetaType::QVariantMap) {
@@ -117,5 +164,6 @@ void decodeAfterLoad(TimelineData& timeline, const QDir& projectDir)
         v = absolute.isEmpty() ? QDir::cleanPath(projectDir.absoluteFilePath(relative)) : absolute;
     });
 }
+
 
 } // namespace kk::fileparams

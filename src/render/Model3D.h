@@ -21,12 +21,20 @@ constexpr int kMaxPictureSide = 2048;                 ///< larger pictures are s
 /// Keyframes of one value of a node.
 struct Channel
 {
-    enum Path { Move, Turn, Size };
+    enum Path { Move, Turn, Size, Weights };
     int node = 0;
     Path path = Move;
     bool step = false, cubic = false;
+    int width = 3; ///< values per key: 3, 4 (a quaternion x y z w) or one per morph target
     QVector<float> times; ///< seconds, rising
-    QVector<float> values; ///< 3 (or 4: a quaternion x y z w) per key; cubic: in, value, out
+    QVector<float> values; ///< @c width per key; cubic: in, value, out
+};
+
+struct Animation
+{
+    QString name;
+    QVector<Channel> channels;
+    float duration = 0; ///< seconds
 };
 
 struct Node
@@ -37,6 +45,20 @@ struct Node
     QVector3D translation;
     float rotation[4] = {0, 0, 0, 1};
     QVector3D scale {1, 1, 1};
+    QVector<float> weights; ///< of the morph targets of its mesh
+};
+
+/// The bones of a skinned mesh.
+struct Skin
+{
+    QVector<int> joints; ///< node indices (-1: not in the scene)
+    QVector<QMatrix4x4> inverseBind; ///< one per joint
+};
+
+/// A shape the mesh can be blended towards: what is added at weight 1.
+struct Morph
+{
+    QVector<QVector3D> positions, normals; ///< one per vertex, or empty
 };
 
 /// One mesh with one material, hanging from a node (@c node -1: the root).
@@ -44,22 +66,53 @@ struct Part
 {
     int node = -1;
     scene3d::Mesh mesh; ///< model and textureNode unused
+    int skin = -1; ///< into Model::skins; a skinned part ignores its own node's place
+    int influences = 0; ///< bones per vertex (4 or 8)
+    QVector<quint16> joints; ///< @c influences per vertex, into Skin::joints
+    QVector<float> weights; ///< the same size; they add up to 1 (or 0: not bound)
+    QVector<Morph> morphs;
+    bool flat = false; ///< came without normals: flat ones, made again after deforming
+
+    [[nodiscard]] bool deforms() const { return skin >= 0 || !morphs.isEmpty(); }
+};
+
+/// The model at one moment.
+struct Pose
+{
+    QVector<QMatrix4x4> nodes; ///< where each node sits
+    QVector<QVector<float>> weights; ///< the morph weights of each node
 };
 
 struct Model
 {
     QVector<Node> nodes;
     QVector<Part> parts;
-    QVector<Channel> channels; ///< of the first animation
-    float duration = 0;        ///< of that animation, seconds
-    QVector3D min, max;        ///< around everything at rest
-    QString error;             ///< why nothing (or not all) could be read, translated
+    QVector<Skin> skins;
+    QVector<Animation> animations;
+    QVector3D min, max; ///< around everything at rest
+    QString error; ///< why nothing (or not all) could be read, translated
     QStringList warnings;
 
-    /// Where node @p i sits at @p seconds of the animation (which repeats); @p animate false:
-    /// the rest pose.
-    [[nodiscard]] QVector<QMatrix4x4> placements(double seconds, bool animate) const;
+    /// The second of animation @p animation that shows at @p seconds: repeating with @p loop,
+    /// else held at its ends.
+    [[nodiscard]] double localTime(int animation, double seconds, bool loop) const;
+    /// Animation @p animation at @p seconds; an animation that does not exist (-1): the rest pose.
+    [[nodiscard]] Pose pose(int animation, double seconds, bool loop = true) const;
+    /// Where the nodes sit at @p seconds of the first animation; @p animate false: at rest.
+    [[nodiscard]] QVector<QMatrix4x4> placements(double seconds, bool animate) const
+    {
+        return pose(animate ? 0 : -1, seconds).nodes;
+    }
 };
+
+/// The meshes of @p model in @p pose, ready to draw: bones and morph targets applied, and each
+/// mesh's @c model set to its place inside the model. Parts that do not deform share their arrays.
+[[nodiscard]] QVector<scene3d::Mesh> posed(const Model& model, const Pose& pose);
+
+/// posed() kept for the last moments asked for, so a frame drawn again has the very same arrays.
+/// Thread-safe.
+[[nodiscard]] std::shared_ptr<const QVector<scene3d::Mesh>> meshesAt(
+    const std::shared_ptr<const Model>& model, int animation, double seconds, bool loop);
 
 /// Reads the model at @p path now (tests; load() keeps what it read).
 [[nodiscard]] Model read(const QString& path);

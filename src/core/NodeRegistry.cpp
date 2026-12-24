@@ -960,13 +960,23 @@ NodeRegistry::NodeRegistry()
             QStringLiteral("Model3D"), C::ThreeD,
             tr("A 3D model read from an OBJ, glTF or GLB file"));
         d.outputKind = PortKind::Scene3D;
+        ParamDescriptor speed = number(k::AnimationSpeed, tr("Speed"), -100, 100, 1, 0.01);
+        speed.animatable = false; // a keyframed speed would jump; keyframe Start Offset instead
         d.params = {tip(builders::file(k::ModelPath, tr("Model File"),
                             tr("3D models (*.obj *.gltf *.glb)")),
                         tr("The model to show; its materials and pictures are read with it")),
             tip(boolean(k::FitModel, tr("Fit to Size"), true),
                 tr("On: the model is centred and its longest side is one unit, whatever units it was made in")),
             tip(boolean(k::PlayAnimation, tr("Play Animation"), true),
-                tr("Move the parts of a glTF model as its first animation says, repeating")),
+                tr("Move the parts, bones and shapes of a model as an animation in its file says")),
+            tip(integer(k::AnimationNumber, tr("Animation"), 1, 1000, 1),
+                tr("Which animation of the file plays: 1 is the first; a number past the last plays the last")),
+            tip(speed,
+                tr("1 plays at the normal speed, 0.5 at half speed, a negative number backwards")),
+            tip(boolean(k::LoopAnimation, tr("Loop"), true),
+                tr("On: the animation starts again when it ends; off: it holds its last pose")),
+            tip(integer(k::AnimationOffset, tr("Start Offset"), -100000, 100000, 0),
+                tr("Frames into the animation at the first frame")),
             tip(number(k::Opacity, tr("Opacity"), 0, 1, 1, 0.01),
                 tr("How solid the model is; 0 makes it invisible"))};
         d.params += transform3D();
