@@ -65,7 +65,6 @@ Version 0.20.0:
 ### Compositing
 
 - [ ] Compositing: Magic Mask / Object Removal in the node graph (optional local open model); not started: Background Removal's matting code (`src/matting`) only makes a whole-picture foreground matte of a media file and has no point or stroke prompts and no inpainting, so it cannot be reused with modest effort
-- [ ] Compositing: 3D: models with bones (skinned and morph animation), compressed glTF and FBX (user request, #82)
 - [ ] Media: reading Resolve project files (.drp) directly, at least cuts and clips (user request, #88)
 
 ### Color
@@ -134,6 +133,7 @@ Version 0.20.0:
 
 ## Done
 
+- [x] Compositing: 3D: models with bones (skinned and morph animation), compressed glTF and FBX (user request, #82)
 - [x] Edit: Super Scale: Real-ESRGAN upscaling 2x to 4x (optional AI)
 - [x] Edit: Speed Warp: frame interpolation with a local RIFE model for retime (optional AI; Optical Flow exists)
 - [x] Project: pack with trimming (only the used parts of long clips plus handles) and image sequences inside single-file projects
