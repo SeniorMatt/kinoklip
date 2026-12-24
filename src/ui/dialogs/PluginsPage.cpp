@@ -309,11 +309,16 @@ PluginsPage::PluginsPage(QWidget* parent)
     auto* packs = new QPushButton(tr("Get Free Plugin Packs"));
     packs->setObjectName(QStringLiteral("OfxGetPacks"));
     packs->setToolTip(tr("Which free OpenFX packs work with Kinoklip and how to install them"));
-    for (QPushButton* b :
-        {install, installFolder, m_uninstall, reload, check, open, m_retry, openOfx, packs})
+    // Two rows: in one, long translations made Preferences wider than a small screen (spec 380.9).
+    for (QPushButton* b : {install, installFolder, m_uninstall, reload, check})
         buttons->addWidget(b);
     buttons->addStretch(1);
     layout->addLayout(buttons);
+    auto* folderButtons = new QHBoxLayout;
+    for (QPushButton* b : {open, m_retry, openOfx, packs})
+        folderButtons->addWidget(b);
+    folderButtons->addStretch(1);
+    layout->addLayout(folderButtons);
     auto* audioButtons = new QHBoxLayout;
     auto* openLv2 = new QPushButton(tr("Open LV2 Folder"));
     openLv2->setObjectName(QStringLiteral("Lv2OpenFolder"));
