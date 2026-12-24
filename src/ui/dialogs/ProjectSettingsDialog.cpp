@@ -748,6 +748,7 @@ QWidget* ProjectSettingsDialog::buildGeneral()
     m_recordFolder->setToolTip(tr("The folder recorded sound is saved in. A name without a "
                                   "path is a folder beside the project file."));
     auto* browse = new QPushButton(tr("Browse…"));
+    browse->setToolTip(tr("Choose the folder recorded sound is saved in."));
     connect(browse, &QPushButton::clicked, this, [this] {
         const QString dir = QFileDialog::getExistingDirectory(
             this, tr("Folder for Recordings"), m_recordFolder->text());
