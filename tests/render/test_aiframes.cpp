@@ -228,7 +228,7 @@ private slots:
     {
         Compositor gpu;
         if (!gpu.isGpu() || m_boxVideo.isEmpty())
-            QSKIP("no OpenGL or no ffmpeg");
+            QFAIL("skipped: no OpenGL or no ffmpeg");
         TimelineData tl = emptyTimeline(320, 180);
         ClipData c = mediaClip(tl, QStringLiteral("v"), 0, 50, 0, 1'000'000);
         c.speed = 0.5;
@@ -276,7 +276,7 @@ private slots:
     {
         Compositor gpu;
         if (!gpu.isGpu() || m_boxVideo.isEmpty())
-            QSKIP("no OpenGL or no ffmpeg");
+            QFAIL("skipped: no OpenGL or no ffmpeg");
         TimelineData tl = emptyTimeline(640, 360);
         ClipData c = mediaClip(tl, QStringLiteral("v"), 0, 20, 0, 1'000'000);
         c.attributes.superScale = kSuperScaleAuto;
