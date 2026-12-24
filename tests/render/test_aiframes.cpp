@@ -19,6 +19,7 @@ using namespace kk;
 using namespace kk::test;
 using aiframes::FrameModel;
 using aiframes::FrameService;
+namespace rops = kk::retimeops;
 
 namespace {
 
