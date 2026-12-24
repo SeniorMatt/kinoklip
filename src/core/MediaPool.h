@@ -105,6 +105,10 @@ public:
     bool relinkItem(const QString& id, const QString& path);
     /// Files relinkFromFolder() walks at most (a whole drive picked by mistake stays quick).
     static constexpr int kMaxRelinkScanFiles = 200000;
+    /// Sets or, with @p outUs <= @p inUs, lifts the subclip limits of file item @p id. Call
+    /// inside a Project edit (Project::setSubclipLimits() also moves the clips' limits). False
+    /// for an unknown item, a timeline or when nothing changed.
+    bool setSubclipLimits(const QString& id, int64_t inUs, int64_t outUs);
     /// Moves an item into bin @p binId ("" = root). Returns false if item or bin is unknown.
     bool moveItemToBin(const QString& itemId, const QString& binId);
 

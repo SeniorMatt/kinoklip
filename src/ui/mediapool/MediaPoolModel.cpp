@@ -2,6 +2,7 @@
 // MediaPoolModel / MediaPoolFilterModel implementation.
 #include "ui/mediapool/MediaPoolModel.h"
 
+#include "media/MediaCache.h"
 #include "core/ClipColors.h"
 #include "core/MemoryBudget.h"
 #include "core/MediaPool.h"
@@ -386,10 +387,11 @@ MediaPoolModel::Row MediaPoolModel::makeRow(const MediaItem& item, bool power)
     row.binId = item.binId;
     row.power = power;
     row.kind = info.isStillImage ? ImageKind : (info.hasVideo ? VideoKind : AudioKind);
-    row.durationUs = info.durationUs;
-    if (info.durationUs > 0) {
+    row.durationUs = item.lengthUs();
+    row.startUs = item.startUs();
+    if (row.durationUs > 0) {
         const Rational fps = info.frameRate.isValid() ? info.frameRate : kFallbackFps;
-        row.durationText = timecode::format(usToFrames(info.durationUs, fps), fps);
+        row.durationText = timecode::format(usToFrames(row.durationUs, fps), fps);
     }
     if (info.hasVideo && info.width > 0) {
         row.resolutionText = QStringLiteral("%1 x %2").arg(info.width).arg(info.height);
@@ -599,15 +601,20 @@ QPixmap MediaPoolModel::poster(const Row& row) const
         || !m_provider)
         return {};
     // The poster shows the item's input LUT, so the cache is keyed by it too.
-    const QString key = row.inputLut.isEmpty() ? row.path : row.path + QStringLiteral("|lut|") + row.inputLut;
+    QString key = row.inputLut.isEmpty() ? row.path : row.path + QStringLiteral("|lut|") + row.inputLut;
+    if (row.startUs > 0) // a subclip shows its own first frame
+        key += QStringLiteral("|at|") + QString::number(row.startUs);
     if (const QPixmap* cached = m_posters.object(key))
         return *cached;
     if (m_pending.contains(row.path))
         return {};
-    const QImage image
-        = m_provider(row.path, std::max(m_posterSize.height(), kPosterSize.height()));
+    const int height = std::max(m_posterSize.height(), kPosterSize.height());
+    const QImage image = row.startUs > 0
+        ? media::MediaCache::instance().thumbnail(row.path, row.startUs, height)
+        : m_provider(row.path, height);
     if (image.isNull()) {
-        m_pending.insert(row.path); // thumbnailReady() will clear it
+        if (row.startUs == 0) // thumbnails have their own signal: ask again on repaint
+            m_pending.insert(row.path); // thumbnailReady() will clear it
         return {};
     }
     // Scale once to the tile, so painting is a plain blit.

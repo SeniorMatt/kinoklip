@@ -49,8 +49,8 @@ TimelineData makeSourceTimeline(const MediaItem& item)
 
     // Whole media, rounded up to whole frames (the last partial frame stays reachable).
     int64_t frames = int64_t(SourcePlayer::kStillSeconds) * fps.num / fps.den;
-    if (!info.isStillImage && info.durationUs > 0) {
-        frames = int64_t(std::ceil(double(info.durationUs) * fps.num / (1e6 * fps.den) - 1e-6));
+    if (!info.isStillImage && item.lengthUs() > 0) {
+        frames = int64_t(std::ceil(double(item.lengthUs()) * fps.num / (1e6 * fps.den) - 1e-6));
     }
     frames = std::max<int64_t>(1, frames);
     // A frame rate override (Clip Attributes) plays the file at another speed (spec 89.17).
@@ -66,8 +66,9 @@ TimelineData makeSourceTimeline(const MediaItem& item)
     clip.name = item.name;
     clip.start = 0;
     clip.duration = frames;
-    clip.sourceInUs = 0;
-    clip.sourceDurationUs = info.isStillImage ? 0 : info.durationUs;
+    clip.sourceInUs = item.startUs(); // a subclip: frame 0 of the viewer is its first frame
+    clip.sourceStartUs = item.startUs();
+    clip.sourceDurationUs = info.isStillImage ? 0 : item.endUs();
     clip.linkGroup = 1;
     clip.attributes = item.attributes;
     if (info.hasVideo) {
@@ -137,7 +138,9 @@ void SourcePlayer::setMedia(const MediaItem* item)
 {
     const QString newId = item ? item->id : QString();
     if (newId == m_item.id
-        && (!item || (item->path == m_item.path && item->attributes == m_item.attributes))) {
+        && (!item
+            || (item->path == m_item.path && item->attributes == m_item.attributes
+                && item->startUs() == m_item.startUs() && item->endUs() == m_item.endUs()))) {
         return;
     }
     m_engine->stop();
@@ -275,16 +278,17 @@ std::optional<SourceRange> SourcePlayer::selection() const
     const double scale = m_item.info.isStillImage ? 1.0
                                                   : frameRateScale(m_item.attributes, m_item.info.frameRate);
     const auto toSourceUs = [&](int64_t frames) {
-        return int64_t(std::llround(double(framesToUs(frames, rate)) * scale));
+        return m_item.startUs()
+            + int64_t(std::llround(double(framesToUs(frames, rate)) * scale));
     };
-    range.inUs = markIn() >= 0 ? toSourceUs(markIn()) : 0;
+    range.inUs = markIn() >= 0 ? toSourceUs(markIn()) : m_item.startUs();
     if (markOut() > 0) {
         range.outUs = toSourceUs(markOut());
-        if (!m_item.info.isStillImage && m_item.info.durationUs > 0) {
-            range.outUs = std::min(range.outUs, m_item.info.durationUs);
+        if (!m_item.info.isStillImage && m_item.endUs() > 0) {
+            range.outUs = std::min(range.outUs, m_item.endUs());
         }
     } else {
-        range.outUs = m_item.info.isStillImage ? 0 : m_item.info.durationUs; // 0 = to the end
+        range.outUs = m_item.info.isStillImage ? 0 : m_item.endUs(); // 0 = to the end
     }
     return range;
 }

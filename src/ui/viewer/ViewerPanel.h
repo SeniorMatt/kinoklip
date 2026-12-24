@@ -126,6 +126,9 @@ public:
     [[nodiscard]] SourcePlayer* sourcePlayer() const { return m_player; }
     /// Source mode: the marked range of the loaded clip (whole clip where unmarked).
     [[nodiscard]] std::optional<SourceRange> sourceSelection() const;
+    /// Source viewer: the marked part (else the whole clip shown) as a subclip in the media
+    /// pool. Returns its id, empty when the viewer shows no single media file.
+    QString makeSubclip();
 
     /// Picture zoom (a preset; Zoom::Custom is ignored). Fit also resets the pan.
     void setZoom(Zoom zoom);

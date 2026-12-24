@@ -114,7 +114,7 @@ std::optional<TimelineData> build(const QVector<AngleSource>& sources, quint64 u
         return std::nullopt;
     }
     for (const AngleSource& s : sources) {
-        if (s.info.isStillImage || s.info.durationUs <= 0
+        if (s.info.isStillImage || s.info.durationUs <= s.startUs
             || (!s.info.hasVideo && !s.info.hasAudio)) {
             setError(error, tr("\"%1\" has no duration (stills cannot be angles).").arg(s.name));
             return std::nullopt;
@@ -128,10 +128,11 @@ std::optional<TimelineData> build(const QVector<AngleSource>& sources, quint64 u
     mc.fps = fps;
     mc.width = std::max(16, width);
     mc.height = std::max(16, height);
-    const int64_t origin = std::min_element(
+    const auto first = std::min_element(
         sources.cbegin(), sources.cend(), [](const AngleSource& a, const AngleSource& b) {
-            return a.offsetUs < b.offsetUs;
-        })->offsetUs;
+            return a.offsetUs + a.startUs < b.offsetUs + b.startUs;
+        });
+    const int64_t origin = first->offsetUs + first->startUs;
     for (const AngleSource& s : sources) {
         TrackData v;
         v.id = mc.allocateId();
@@ -144,20 +145,21 @@ std::optional<TimelineData> build(const QVector<AngleSource>& sources, quint64 u
         // Start on the first whole frame at or after the source's sync position; the
         // sub-frame rest is skipped at the head, so the picture of frame `start` is the
         // media time that belongs there.
-        const int64_t delta = s.offsetUs - origin;
+        const int64_t delta = s.offsetUs + s.startUs - origin;
         int64_t start = usToFrames(delta, fps);
         if (framesToUs(start, fps) < delta)
             ++start;
         const int64_t headUs = std::max<int64_t>(0, framesToUs(start, fps) - delta);
-        if (headUs < s.info.durationUs) {
+        if (s.startUs + headUs < s.info.durationUs) {
             ClipData c;
             c.kind = ClipKind::Media;
             c.mediaId = s.mediaId;
             c.name = s.name;
             c.start = start;
-            c.sourceInUs = headUs;
+            c.sourceInUs = s.startUs + headUs;
+            c.sourceStartUs = s.startUs;
             c.sourceDurationUs = s.info.durationUs;
-            c.duration = framesCovering(s.info.durationUs - headUs, fps);
+            c.duration = framesCovering(s.info.durationUs - c.sourceInUs, fps);
             c.linkGroup = s.info.hasVideo && s.info.hasAudio ? mc.allocateId() : 0;
             if (s.info.hasVideo) {
                 c.id = mc.allocateId();

@@ -48,6 +48,8 @@
 #include <QEvent>
 #include <QLineEdit>
 #include <QListView>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QMenu>
 #include <QMimeData>
 #include <QMouseEvent>
@@ -302,7 +304,8 @@ MediaPoolPanel::MediaPoolPanel(AppContext& ctx, QWidget* parent)
             MediaPoolStripDelegate::StripSource source;
             if (const MediaItem* item = m_model->item(id); item && !item->isTimeline()) {
                 source.path = item->path;
-                source.durationUs = item->info.isStillImage ? 0 : item->info.durationUs;
+                source.durationUs = item->info.isStillImage ? 0 : item->lengthUs();
+                source.startUs = item->startUs();
                 source.hasVideo = item->info.hasVideo;
             }
             return source;
@@ -1454,10 +1457,14 @@ void MediaPoolPanel::hoverAt(QListView* view, QPoint pos)
         endHover();
         return;
     }
-    const double position
+    double position
         = area.width() > 1 ? double(pos.x() - area.left()) / (area.width() - 1) : 0.5;
     m_hovering = true;
-    emit livePreviewRequested(item->path, still ? 0 : item->info.durationUs, position);
+    // A subclip is skimmed within its own range of the file.
+    if (item->isSubclip() && item->endUs() > 0)
+        position = (double(item->startUs()) + position * double(item->lengthUs()))
+            / double(item->endUs());
+    emit livePreviewRequested(item->path, still ? 0 : item->endUs(), position);
 }
 
 MediaHoverPreview* MediaPoolPanel::showLivePreviewIn(ViewerPanel* viewer)
@@ -1654,6 +1661,12 @@ bool isOnlineDrag(const QMimeData* data)
 {
     return data->hasFormat(QLatin1String(mime::OnlineResult));
 }
+
+/// A drag out of the source viewer: dropped here it makes a subclip.
+bool isSourceDrag(const QMimeData* data)
+{
+    return data->hasFormat(QLatin1String(mime::SourceRange));
+}
 } // namespace
 
 QString MediaPoolPanel::folderAt(const QPoint& pos) const
@@ -1675,7 +1688,7 @@ void MediaPoolPanel::dragEnterEvent(QDragEnterEvent* event)
     // Files from the OS anywhere; clips and bins from the pool itself only onto a folder
     // (dragMoveEvent() decides per position).
     if (platform::hasDroppedFiles(event->mimeData()) || isPoolDrag(event->mimeData())
-        || isOnlineDrag(event->mimeData()))
+        || isOnlineDrag(event->mimeData()) || isSourceDrag(event->mimeData()))
         event->acceptProposedAction();
     else
         event->ignore();
@@ -1687,7 +1700,7 @@ void MediaPoolPanel::dragMoveEvent(QDragMoveEvent* event)
     // Explicit, so every move answers the compositor (Wayland: wl_data_offer.accept +
     // set_actions per motion); an unanswered offer is treated as "cannot drop here".
     const QMimeData* data = event->mimeData();
-    bool ok = platform::hasDroppedFiles(data) || isOnlineDrag(data);
+    bool ok = platform::hasDroppedFiles(data) || isOnlineDrag(data) || isSourceDrag(data);
     if (!ok && isPoolDrag(data)) {
         const QString folder = folderAt(event->position().toPoint());
         ok = !folder.isEmpty()
@@ -1723,6 +1736,22 @@ void MediaPoolPanel::dropEvent(QDropEvent* event)
                       .split(QLatin1Char('\n'), Qt::SkipEmptyParts);
         // From the event loop: the source view is still inside its drag.
         QTimer::singleShot(0, this, [this, ids, folder] { moveItemsToBin(ids, folder); });
+        return;
+    }
+    if (isSourceDrag(data)) {
+        const QJsonObject o
+            = QJsonDocument::fromJson(data->data(QLatin1String(mime::SourceRange))).object();
+        const QString id = o.value(QLatin1String("mediaId")).toString();
+        const auto inUs = int64_t(o.value(QLatin1String("inUs")).toDouble());
+        const auto outUs = int64_t(o.value(QLatin1String("outUs")).toDouble());
+        const MediaItem* item = m_ctx.project->mediaPool()->item(id);
+        // The whole clip dropped back onto the pool is not a new subclip.
+        if (!item || (inUs <= item->startUs() && outUs >= item->endUs())) {
+            event->ignore();
+            return;
+        }
+        event->acceptProposedAction();
+        m_ctx.project->makeSubclip(id, inUs, outUs);
         return;
     }
     if (isOnlineDrag(data)) {

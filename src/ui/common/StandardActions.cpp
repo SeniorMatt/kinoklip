@@ -312,6 +312,7 @@ const ActionSpec kActions[] = {
     {"mark", "mark.out",              QT_TRANSLATE_NOOP("kk::StandardActions", "Mark &Out"), "mark_out"},
     {"mark", "mark.clip",             QT_TRANSLATE_NOOP("kk::StandardActions", "Mark &Clip")},
     {"mark", "mark.selection",        QT_TRANSLATE_NOOP("kk::StandardActions", "Mark &Selection")},
+    {"mark", "mark.make_subclip",     QT_TRANSLATE_NOOP("kk::StandardActions", "Make Su&bclip")},
     {"mark", "-"},
     {"mark", "mark.clear_in",         QT_TRANSLATE_NOOP("kk::StandardActions", "Clear In")},
     {"mark", "mark.clear_out",        QT_TRANSLATE_NOOP("kk::StandardActions", "Clear Out")},

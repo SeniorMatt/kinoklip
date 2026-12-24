@@ -101,7 +101,8 @@ void MediaPoolStripDelegate::paint(
         for (int i = 0; i < cells; ++i) {
             const QRect cell(strip.left() + i * strip.width() / cells, strip.top(),
                 strip.width() / cells, strip.height());
-            const QImage thumb = m_thumbnails(source.path, times[i], int(kStripHeight * dpr));
+            const QImage thumb = m_thumbnails(
+                source.path, source.startUs + times[i], int(kStripHeight * dpr));
             if (thumb.isNull())
                 continue; // pending: thumbnailReady repaints the view
             const QSize size = thumb.size().scaled(cell.size(), Qt::KeepAspectRatio);

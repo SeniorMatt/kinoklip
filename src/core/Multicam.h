@@ -44,6 +44,9 @@ struct AngleSource
     /// Where media time 0 of this source lies on the common sync axis (µs, any origin; only
     /// the differences between sources matter). See offsetsFrom*().
     int64_t offsetUs = 0;
+    /// A subclip angle: its first media time (info.durationUs is then its out point). offsetUs
+    /// still counts from the start of the file.
+    int64_t startUs = 0;
 };
 
 /// Number of angles of multicam timeline @p mc (its video and audio track count, whichever is

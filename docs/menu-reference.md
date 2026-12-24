@@ -366,6 +366,7 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 | Mark Out | O | Sets the out point at the playhead. |
 | Mark Clip | X | Sets in and out points around the selected clip, or the clip under the playhead. |
 | Mark Selection | Shift+A | Sets in and out points around all selected clips. |
+| Make Subclip | Alt+B | Adds the marked part of the source clip to the media pool as a clip of its own. |
 | Clear In | Alt+I | Removes the in point. |
 | Clear Out | Alt+O | Removes the out point. |
 | Clear In and Out | Alt+X | Removes both the in and out points. |
@@ -989,6 +990,7 @@ Preferences > UI Settings > Menu layout offers the menus above (Resolve, the def
 | Mark Out | O | Sets the out point at the playhead. |
 | Mark Clip | X | Sets in and out points around the selected clip, or the clip under the playhead. |
 | Mark Selection | Shift+A | Sets in and out points around all selected clips. |
+| Make Subclip | Alt+B | Adds the marked part of the source clip to the media pool as a clip of its own. |
 | Clear In | Alt+I | Removes the in point. |
 | Clear Out | Alt+O | Removes the out point. |
 | Clear In and Out | Alt+X | Removes both the in and out points. |

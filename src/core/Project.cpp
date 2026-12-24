@@ -1034,6 +1034,93 @@ ImportResult Project::importMedia(const QStringList& paths, const QString& binId
     return result;
 }
 
+QString Project::makeSubclip(const QString& sourceId, int64_t inUs, int64_t outUs)
+{
+    const MediaItem* source = m_mediaPool->item(sourceId);
+    if (!source || source->kind != MediaItemKind::File || source->info.isStillImage
+        || source->info.durationUs <= 0)
+        return {};
+    // Inside the source: a subclip of a subclip cannot show more than it.
+    inUs = std::clamp<int64_t>(inUs, source->startUs(), source->endUs());
+    outUs = outUs > inUs ? std::min(outUs, source->endUs()) : source->endUs();
+    if (outUs <= inUs)
+        return {};
+    MediaItem item = *source;
+    item.id.clear();
+    item.linkSource.clear();
+    item.linkSize = 0;
+    item.linkModifiedMs = 0;
+    item.addedMs = QDateTime::currentMSecsSinceEpoch();
+    item.subInUs = inUs;
+    item.subOutUs = outUs;
+    const QString base = tr("%1 Subclip").arg(source->name);
+    QString name = base;
+    const auto taken = [this](const QString& n) {
+        return std::any_of(m_mediaPool->items().cbegin(), m_mediaPool->items().cend(),
+            [&n](const MediaItem& m) { return m.name == n; });
+    };
+    for (int n = 2; taken(name); ++n)
+        name = QStringLiteral("%1 %2").arg(base).arg(n);
+    item.name = name;
+    beginEdit(tr("Make Subclip"));
+    const QString id = m_mediaPool->addItem(std::move(item));
+    endEdit();
+    return id;
+}
+
+bool Project::setSubclipLimits(const QString& mediaId, int64_t inUs, int64_t outUs)
+{
+    const MediaItem* item = m_mediaPool->item(mediaId);
+    if (!item || item->kind != MediaItemKind::File || item->info.isStillImage)
+        return false;
+    beginEdit(tr("Edit Subclip"));
+    const bool changed = m_mediaPool->setSubclipLimits(mediaId, inUs, outUs);
+    item = m_mediaPool->item(mediaId);
+    if (changed && item) {
+        // Clips of the item take the new limits; what a clip already shows stays allowed.
+        const int64_t low = item->startUs();
+        const int64_t high = item->endUs();
+        const auto apply = [&](TimelineData& t) {
+            for (auto* tracks : {&t.videoTracks, &t.audioTracks}) {
+                for (TrackData& track : *tracks) {
+                    for (ClipData& c : track.clips) {
+                        if (c.kind != ClipKind::Media || c.mediaId != mediaId
+                            || c.sourceDurationUs <= 0)
+                            continue;
+                        const auto shown = retime::shownSourceRange(c, 0, c.duration, t.fps);
+                        c.sourceStartUs
+                            = std::min(low, std::max<int64_t>(0, shown.minUs));
+                        const int64_t used = c.loop ? 0 : shown.maxUs + 1;
+                        c.sourceDurationUs = std::max(high, std::min(used, item->info.durationUs));
+                    }
+                }
+            }
+        };
+        const auto used = [&](const TimelineData& t) {
+            for (const auto* tracks : {&t.videoTracks, &t.audioTracks})
+                for (const TrackData& track : *tracks)
+                    for (const ClipData& c : track.clips)
+                        if (c.kind == ClipKind::Media && c.mediaId == mediaId)
+                            return true;
+            return false;
+        };
+        for (TimelineSlot& s : m_slots) {
+            if (!used(*lookup(s.uid)))
+                continue;
+            if (s.uid == m_activeUid) {
+                apply(m_timeline->mutableData());
+                m_timeline->notifyChanged();
+            } else {
+                auto copy = std::make_shared<TimelineData>(*s.data);
+                apply(*copy);
+                s.data = std::move(copy);
+            }
+        }
+    }
+    endEdit();
+    return changed;
+}
+
 void Project::restoreState(const TimelineData& timeline, const MediaPoolState& pool)
 {
     if (!(m_timeline->data() == timeline)) {

@@ -312,7 +312,8 @@ EditPage::EditPage(AppContext& ctx, QWidget* parent)
         // Unmarked source: Replace lines up the two playheads (spec 4.7).
         const SourcePlayer* player = m_sourceViewer->sourcePlayer();
         if (player && player->markIn() < 0 && player->engine())
-            selection.playheadUs = framesToUs(player->engine()->position(), player->fps());
+            selection.playheadUs = player->media().startUs()
+                + framesToUs(player->engine()->position(), player->fps());
         return selection;
     });
     // F (match frame): the source of the clip under the playhead, parked on the same frame,
@@ -323,8 +324,10 @@ EditPage::EditPage(AppContext& ctx, QWidget* parent)
             showSourceInSingleViewer(true);
             if (SourcePlayer* player = m_sourceViewer->sourcePlayer()) {
                 const Rational fps = player->fps();
-                player->setMarks(usToFrames(inUs, fps), usToFrames(outUs, fps));
-                player->engine()->seek(usToFrames(sourceUs, fps));
+                const int64_t first = player->media().startUs(); // a subclip
+                player->setMarks(usToFrames(std::max<int64_t>(0, inUs - first), fps),
+                    usToFrames(std::max<int64_t>(0, outUs - first), fps));
+                player->engine()->seek(usToFrames(std::max<int64_t>(0, sourceUs - first), fps));
             }
             m_sourceViewer->activate();
         });

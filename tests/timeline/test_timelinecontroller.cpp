@@ -3,6 +3,7 @@
 // TimelineData; actions are wired; insertSource() places linked V+A on the targeted tracks.
 #include "TimelineTestUtils.h"
 #include "core/MediaPool.h"
+#include "core/Serialization.h"
 #include "ui/timeline/TimelineController.h"
 
 #include <QAction>
@@ -377,6 +378,51 @@ private slots:
         t.action("edit.insert")->trigger();
         QCOMPARE(t.f.view().videoTracks[0].clips.front().duration, int64_t(10));
         KK_VERIFY_TIMELINE(t.f.view());
+    }
+
+    // Make Subclip: a pool item of its own whose clips cannot be trimmed or slipped past its
+    // limits; Edit Subclip moves and lifts them.
+    void subclipsKeepTheirLimits()
+    {
+        Ctl t;
+        const QString id = addMedia(t.f.project);
+        const QString sub = t.f.project.makeSubclip(id, 2'000'000, 6'000'000);
+        QVERIFY(!sub.isEmpty());
+        const MediaPool& pool = *t.f.project.mediaPool();
+        QVERIFY(pool.item(sub)->isSubclip());
+        QCOMPARE(pool.item(sub)->lengthUs(), 4'000'000);
+        QCOMPARE(pool.itemByPath(pool.item(id)->path)->id, id); // the file is still the file
+        QCOMPARE(t.f.project.makeSubclip(sub, 0, 9'000'000).isEmpty(), false); // stays inside
+
+        QVERIFY(!t.c.insertSource(sub, 0, 0, SourceEditMode::Overwrite).isEmpty());
+        const ClipData placed = t.f.view().track(kV1)->clips.front();
+        const Rational fps = t.f.view().fps;
+        QCOMPARE(placed.sourceInUs, 2'000'000);
+        QCOMPARE(placed.sourceStartUs, 2'000'000);
+        QCOMPARE(placed.sourceDurationUs, 6'000'000);
+        QCOMPARE(placed.duration, usToFrames(4'000'000, fps));
+        TimelineData copy = t.f.view();
+        QCOMPARE(ops::trimHead(copy, placed.id, -100, true), 0);
+        QCOMPARE(ops::trimTail(copy, placed.id, 100, true), 0);
+        QCOMPARE(ops::slipClip(copy, placed.id, -100), 0);
+
+        // Saved with the project.
+        const QJsonObject json = serialization::mediaPoolToJson(pool.state(), QDir());
+        QCOMPARE(serialization::mediaPoolFromJson(json, QDir()).items, pool.state().items);
+        TimelineData loaded;
+        QString error;
+        QVERIFY(serialization::timelineFromJson(
+            serialization::timelineToJson(t.f.view()), loaded, &error));
+        QCOMPARE(loaded.videoTracks[0].clips.front().sourceStartUs, 2'000'000);
+
+        QVERIFY(t.f.project.setSubclipLimits(sub, 0, 0));
+        QVERIFY(!pool.item(sub)->isSubclip());
+        const ClipData lifted = t.f.view().track(kV1)->clips.front();
+        QCOMPARE(lifted.sourceStartUs, 0);
+        QCOMPARE(lifted.sourceDurationUs, 10'000'000);
+        t.f.project.undo();
+        QVERIFY(pool.item(sub)->isSubclip());
+        QCOMPARE(t.f.view().track(kV1)->clips.front().sourceStartUs, 2'000'000);
     }
 
     void stillsAndGenerators()

@@ -736,6 +736,8 @@ QJsonObject clipToJson(const ClipData& clip)
     o[QLatin1String("duration")] = qint64(clip.duration);
     o[QLatin1String("sourceInUs")] = qint64(clip.sourceInUs);
     o[QLatin1String("sourceDurationUs")] = qint64(clip.sourceDurationUs);
+    if (clip.sourceStartUs > 0)
+        o[QLatin1String("sourceStartUs")] = qint64(clip.sourceStartUs);
     if (retime::isRetimed(clip) || clip.retime != ParamSet {}
         || clip.retimeProcess != RetimeProcess::ProjectDefault || !clip.pitchCorrection) {
         QJsonObject r;
@@ -884,6 +886,7 @@ ClipData clipFromJson(const QJsonObject& o)
     c.duration = o.value(QLatin1String("duration")).toInteger();
     c.sourceInUs = o.value(QLatin1String("sourceInUs")).toInteger();
     c.sourceDurationUs = o.value(QLatin1String("sourceDurationUs")).toInteger();
+    c.sourceStartUs = std::max<qint64>(0, o.value(QLatin1String("sourceStartUs")).toInteger());
     if (o.contains(QLatin1String("retime"))) {
         const QJsonObject r = o.value(QLatin1String("retime")).toObject();
         c.speed = r.value(QLatin1String("speed")).toDouble(1.0);
@@ -1477,6 +1480,10 @@ QJsonObject mediaPoolToJson(const MediaPoolState& state, const QDir& projectDir)
             {QLatin1String("info"), mediaInfoToJson(m.info)}};
         if (!m.attributes.isDefault())
             item[QLatin1String("attributes")] = attributesToJson(m.attributes);
+        if (m.isSubclip()) {
+            item[QLatin1String("subInUs")] = qint64(m.subInUs);
+            item[QLatin1String("subOutUs")] = qint64(m.subOutUs);
+        }
         if (m.isSubtitle()) {
             // Format 7: the captions travel with the project ([startUs, endUs, text]).
             item[QLatin1String("kind")] = QStringLiteral("subtitle");
@@ -1568,6 +1575,8 @@ MediaPoolState mediaPoolFromJson(const QJsonObject& json, const QDir& projectDir
         m.info.path = m.path;
         if (o.contains(QLatin1String("attributes")))
             m.attributes = attributesFromJson(o.value(QLatin1String("attributes")).toObject());
+        m.subInUs = std::max<qint64>(0, o.value(QLatin1String("subInUs")).toInteger());
+        m.subOutUs = std::max<qint64>(0, o.value(QLatin1String("subOutUs")).toInteger());
         if (kind == QLatin1String("subtitle")) {
             m.kind = MediaItemKind::Subtitle;
             for (const QJsonValue& cv : o.value(QLatin1String("cues")).toArray()) {

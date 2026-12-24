@@ -108,6 +108,14 @@ class Project : public QObject
 {
     Q_OBJECT
 public:
+    /// A new pool item showing [@p inUs, @p outUs) of file item @p sourceId, in the same bin,
+    /// as one undo step (Make Subclip). Empty for stills, timelines, offline or unprobed files
+    /// and an empty range.
+    QString makeSubclip(const QString& sourceId, int64_t inUs, int64_t outUs);
+    /// Changes the limits of a subclip, or lifts them with @p outUs <= @p inUs, as one undo
+    /// step; clips of it in every timeline follow (what they already show stays).
+    bool setSubclipLimits(const QString& mediaId, int64_t inUs, int64_t outUs);
+
     /// Creates a new, empty project (same as newProject()).
     explicit Project(QObject* parent = nullptr);
     ~Project() override;

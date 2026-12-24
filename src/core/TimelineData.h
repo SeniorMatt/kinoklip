@@ -214,6 +214,9 @@ struct ClipData
     /// Duration of the source media in µs, used to clamp trims. 0 = unbounded (stills, titles,
     /// solids). Filled from MediaItem::info.durationUs when the clip is created.
     int64_t sourceDurationUs = 0;
+    /// Lowest source time the clip may be trimmed or slipped to: the in point of the subclip it
+    /// was made from (sourceDurationUs is then its out point). 0 for every other clip.
+    int64_t sourceStartUs = 0;
     /// Constant playback speed used while the clip has no retime curve (core/Retime.h):
     /// 1 = normal, 0.5 = half speed, < 0 = reverse, 0 = freeze frame. Finite.
     double speed = 1.0;

@@ -22,7 +22,8 @@ struct SourceTapeEntry
     QString name;
     int64_t start = 0; ///< first tape frame
     int64_t duration = 0; ///< tape frames (>= 1)
-    int64_t sourceDurationUs = 0; ///< media length in µs; 0 = still image
+    int64_t sourceDurationUs = 0; ///< end in media time (µs); 0 = still image
+    int64_t sourceStartUs = 0; ///< first media time shown (the in point of a subclip)
     bool hasVideo = false;
     bool hasAudio = false;
     ClipAttributes attributes; ///< the item's Clip Attributes (rotation, pixel aspect, ...)
@@ -49,7 +50,7 @@ struct SourceTapePosition
 /// in the order given (the media pool's view order). Value type, pure logic: no Qt objects, so
 /// the mapping is unit-tested (tests/core/test_sourcetape.cpp).
 ///
-/// Tape frame f of entry e shows source time framesToUs(f - e.start, fps) of e's media. Each
+/// Tape frame f of entry e shows source time e.sourceStartUs + framesToUs(f - e.start, fps). Each
 /// clip occupies its whole media length rounded up to whole frames, stills a fixed length.
 ///
 /// Thread-safety: plain value type.

@@ -142,6 +142,14 @@ ViewerPanel::ViewerPanel(Mode mode, AppContext& ctx, QWidget* parent)
             ? tr("Shows the clip chosen in the media pool, with in and out points and a scrub bar.")
             : tr("Shows the picture of the timeline at the playhead, with transport controls."));
     setPanelKey(QStringLiteral("viewer")); // in-app help: panel:viewer
+    if (mode == Mode::Source && ctx.actions
+        && ctx.actions->contains(QStringLiteral("mark.make_subclip"))) {
+        connect(ctx.actions->action(QStringLiteral("mark.make_subclip")), &QAction::triggered,
+            this, [this] {
+                if (isVisible())
+                    makeSubclip();
+            });
+    }
     setProperty("kkVimContext",
         "viewer"); // the vim key layer (ui/common/VimInput.h) works here, with these keys
     registry().append(this);
@@ -725,6 +733,8 @@ void ViewerPanel::onPositionChanged(int64_t frame)
         else if (item)
             start = usToFrames(
                 multicam::timecodeToUs(item->info.startTimecode, m_fps).value_or(0), m_fps);
+        if (item)
+            start += usToFrames(item->startUs(), m_fps);
     } else if (m_mode == Mode::Timeline) {
         // Unbound program viewers (Deliver, Audio page) show the active timeline.
         const Timeline* shown = m_boundTimeline
@@ -1006,6 +1016,15 @@ QSize ViewerPanel::pictureSize() const
 ViewerSurface* ViewerPanel::surface() const
 {
     return m_surface;
+}
+
+QString ViewerPanel::makeSubclip()
+{
+    // The multicam grid and the source tape are not one media file.
+    const std::optional<SourceRange> range = sourceSelection();
+    if (!range || m_customContent || m_multicam || !m_ctx.project)
+        return {};
+    return m_ctx.project->makeSubclip(range->mediaId, range->inUs, range->outUs);
 }
 
 std::optional<SourceRange> ViewerPanel::sourceSelection() const
@@ -1390,6 +1409,7 @@ void ViewerPanel::updateSourceAids()
         if (channels.isEmpty())
             channels.append(item->info.audioChannels);
         m_waveform->setSource(item->path, channels);
+        m_waveform->setStartUs(m_boundTimeline ? 0 : item->startUs());
         m_waveform->setOverlay(video);
         if (m_boundTimeline) {
             m_waveform->setTimeline(m_boundTimeline->data().duration(), m_boundTimeline->data().fps);

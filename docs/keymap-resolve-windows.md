@@ -10,7 +10,7 @@ Resolve's documentation).
 - **likely**: believed correct, not verified against a running Resolve;
 - **unsure**: best guess; please correct in the keymap file (and here) if it differs.
 
-Counts: 454 commands; sure 107, likely 139, unsure 208.
+Counts: 454 commands; sure 108, likely 138, unsure 208.
 
 Mouse (EditBehaviour, Preferences > Editing): wheel scrolls the tracks vertically, Ctrl+wheel
 scrolls the timeline horizontally, Alt+wheel zooms the timeline (around the playhead by default;
@@ -254,6 +254,7 @@ that every command has an entry and that no key is used twice.
 | Mark Out | `mark.out` | `O` | sure |  |
 | Mark Clip | `mark.clip` | `X` | sure |  |
 | Mark Selection | `mark.selection` | `Shift+A` | sure |  |
+| Make Subclip (the marked part of the source clip) | `mark.make_subclip` | `Alt+B` | sure |  |
 | Clear In | `mark.clear_in` | `Alt+I` | sure |  |
 | Clear Out | `mark.clear_out` | `Alt+O` | sure |  |
 | Clear In and Out | `mark.clear_both` | `Alt+X` | sure |  |

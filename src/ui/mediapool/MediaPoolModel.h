@@ -236,6 +236,7 @@ private:
         quint32 flags = 0;
         int usage = 0;
         qint64 durationUs = 0;
+        qint64 startUs = 0; ///< a subclip's first media time (its poster frame)
         double fps = 0;
         qint64 pixels = 0;
         qint64 addedMs = 0;

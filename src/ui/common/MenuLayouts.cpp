@@ -551,6 +551,7 @@ Menu markMenu()
         A("mark.out", "Mark Out"),
         A("mark.clip", "Mark Clip"),
         A("mark.selection", "Mark Selection"),
+        A("mark.make_subclip", "Make Subclip"),
         S(),
         A("mark.clear_in", "Clear In"),
         A("mark.clear_out", "Clear Out"),

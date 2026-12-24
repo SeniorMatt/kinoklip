@@ -188,6 +188,10 @@ void applyCuts(QJsonObject& root, const QHash<QString, MediaCut>& cuts)
                             clip.value(QLatin1String("sourceInUs")).toInteger() - cut->offsetUs);
                         if (clip.value(QLatin1String("sourceDurationUs")).toInteger() > 0)
                             clip[QLatin1String("sourceDurationUs")] = qint64(cut->durationUs);
+                        if (clip.contains(QLatin1String("sourceStartUs")))
+                            clip[QLatin1String("sourceStartUs")] = qint64(std::max<qint64>(0,
+                                clip.value(QLatin1String("sourceStartUs")).toInteger()
+                                    - cut->offsetUs));
                         clips.replace(c, clip);
                     }
                     track[QLatin1String("clips")] = clips;
@@ -198,6 +202,23 @@ void applyCuts(QJsonObject& root, const QHash<QString, MediaCut>& cuts)
             timelines.replace(i, timeline);
         }
         root[QLatin1String("timelines")] = timelines;
+
+        // Subclips of a cut file: their limits move with it.
+        QJsonObject pool = root.value(QLatin1String("mediaPool")).toObject();
+        QJsonArray items = pool.value(QLatin1String("items")).toArray();
+        for (qsizetype i = 0; i < items.size(); ++i) {
+            QJsonObject item = items.at(i).toObject();
+            const auto cut = cuts.constFind(item.value(QLatin1String("id")).toString());
+            if (cut == cuts.constEnd() || !item.contains(QLatin1String("subOutUs")))
+                continue;
+            for (const char* key : {"subInUs", "subOutUs"})
+                item[QLatin1String(key)] = qint64(std::clamp<qint64>(
+                    item.value(QLatin1String(key)).toInteger() - cut->offsetUs, 0,
+                    cut->durationUs));
+            items.replace(i, item);
+        }
+        pool[QLatin1String("items")] = items;
+        root[QLatin1String("mediaPool")] = pool;
     }
 }
 

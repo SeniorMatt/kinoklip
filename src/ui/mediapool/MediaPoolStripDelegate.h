@@ -26,6 +26,7 @@ public:
     {
         QString path;
         int64_t durationUs = 0;
+        int64_t startUs = 0; ///< a subclip starts here
         bool hasVideo = false;
     };
     /// Looks up the item with the given id (empty path = nothing to show).

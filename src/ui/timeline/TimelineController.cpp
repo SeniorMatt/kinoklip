@@ -305,15 +305,20 @@ QVector<ops::PlacedClip> TimelineController::makeMediaClips(
         return makeNestedClips(item, inUs, outUs, videoTrack, audioTrack);
     const QString& mediaId = item.id;
     const media::MediaInfo& info = item.info;
-    inUs = std::max<int64_t>(0, inUs);
-    const int64_t remainingUs = info.durationUs - inUs;
+    // A subclip never reaches past its limits.
+    inUs = std::max(item.startUs(), inUs);
+    if (item.isSubclip()) {
+        inUs = std::min(inUs, item.endUs() - 1);
+        outUs = outUs > inUs ? std::min(outUs, item.endUs()) : item.endUs();
+    }
+    const int64_t remainingUs = item.endUs() - inUs;
     int64_t frames = remainingUs > 0 ? usToFrames(remainingUs, data.fps) : 0;
     if (outUs > inUs) {
         // A marked range covers every timeline frame that starts inside it, so the Out frame
         // is shown even when the source runs at another rate: 25 fps In 1:00 / Out 7:00 (6.04
         // s) is 145 frames at 24 fps, not 144 (spec 35.28). Never longer than the media.
         const int64_t marked = std::max<int64_t>(1, usToFramesCeil(outUs - inUs, data.fps));
-        frames = info.durationUs > 0 && frames > 0 ? std::min(marked, frames) : marked;
+        frames = item.endUs() > 0 && frames > 0 ? std::min(marked, frames) : marked;
     }
     if (info.isStillImage || frames < 1)
         frames = defaultStillFrames(data.fps);
@@ -333,7 +338,8 @@ QVector<ops::PlacedClip> TimelineController::makeMediaClips(
         base.duration = std::max<int64_t>(1, int64_t(std::llround(double(frames) / rateScale)));
     }
     base.sourceInUs = info.isStillImage ? 0 : inUs;
-    base.sourceDurationUs = info.isStillImage ? 0 : info.durationUs;
+    base.sourceDurationUs = info.isStillImage ? 0 : item.endUs();
+    base.sourceStartUs = item.startUs();
 
     QVector<ops::PlacedClip> clips;
     const bool video

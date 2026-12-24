@@ -98,10 +98,12 @@ quint64 Project::createFusionComposition(
         c.kind = ClipKind::Media;
         c.mediaId = item.id;
         c.name = item.name;
-        c.sourceDurationUs = item.info.isStillImage ? 0 : item.info.durationUs;
-        c.duration = item.info.isStillImage || item.info.durationUs <= 0
+        c.sourceInUs = item.startUs();
+        c.sourceStartUs = item.startUs();
+        c.sourceDurationUs = item.info.isStillImage ? 0 : item.endUs();
+        c.duration = item.info.isStillImage || item.lengthUs() <= 0
             ? fiveSeconds
-            : std::max<int64_t>(1, usToFrames(item.info.durationUs, t.fps));
+            : std::max<int64_t>(1, usToFrames(item.lengthUs(), t.fps));
         if (item.info.hasVideo) {
             ClipData v = c;
             v.id = t.allocateId();

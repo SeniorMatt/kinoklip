@@ -119,7 +119,7 @@ int64_t validRun(const ClipData& clip, int64_t firstLocal, int step, Rational fp
     const int64_t lastUs = clip.sourceDurationUs - 1;
     auto ok = [&](int64_t x) {
         const int64_t t = sourceTimeUs(clip, double(x), fps);
-        return t >= 0 && t <= lastUs;
+        return t >= clip.sourceStartUs && t <= lastUs;
     };
     if (!ok(firstLocal))
         return 0;

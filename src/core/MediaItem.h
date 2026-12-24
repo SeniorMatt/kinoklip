@@ -12,6 +12,8 @@
 #include <QStringList>
 #include <QVector>
 
+#include <algorithm>
+
 namespace kk {
 
 /// What a media pool item stands for.
@@ -84,6 +86,28 @@ struct MediaItem
     ClipAttributes attributes;
     /// File items: the spoken words per audio stream (edit by text); empty = not transcribed.
     QVector<MediaTranscript> transcripts;
+
+    /// Subclips: the part of the file this item stands for, in media µs; subOutUs <= subInUs =
+    /// the whole file. A subclip is a file item like any other (proxies, relink and archives
+    /// treat it as one); only its limits differ.
+    int64_t subInUs = 0;
+    int64_t subOutUs = 0;
+
+    [[nodiscard]] bool isSubclip() const
+    {
+        return kind == MediaItemKind::File && subOutUs > subInUs && subInUs >= 0;
+    }
+    /// First media time of the item (0 unless it is a subclip).
+    [[nodiscard]] int64_t startUs() const { return isSubclip() ? subInUs : 0; }
+    /// End of the item in media time: the subclip's out point, else the file's length.
+    [[nodiscard]] int64_t endUs() const
+    {
+        if (!isSubclip())
+            return info.durationUs;
+        return info.durationUs > 0 ? std::min(subOutUs, info.durationUs) : subOutUs;
+    }
+    /// Length of the item (0 for stills).
+    [[nodiscard]] int64_t lengthUs() const { return std::max<int64_t>(0, endUs() - startUs()); }
 
     /// The transcript of audio stream @p stream, or nullptr.
     [[nodiscard]] const MediaTranscript* transcript(int stream) const

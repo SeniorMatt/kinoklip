@@ -167,7 +167,7 @@ void ClipWaveformView::paintEvent(QPaintEvent*)
     const double usPerFrame = 1e6 * double(m_fps.den) / double(m_fps.num);
     const double shown = double(m_viewFrames > 0 ? m_viewFrames : m_duration);
     const double usPerColumn = shown * usPerFrame / columns;
-    const double startUs = double(m_viewFirst) * usPerFrame;
+    const double startUs = double(m_startUs) + double(m_viewFirst) * usPerFrame;
     const QColor wave = m_overlay ? withAlpha(sc.audioClip.lighter(130), 150) : sc.audioClip.lighter(120);
     const QColor body = m_overlay ? withAlpha(sc.audioClip.lighter(170), 190) : sc.audioClip.lighter(160);
 

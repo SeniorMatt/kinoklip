@@ -46,7 +46,11 @@ static QVector<SyncInput> syncInputs(
     QVector<SyncInput> inputs;
     for (const QString& id : ids) {
         const MediaItem* item = project.mediaPool()->item(id);
-        inputs.append({id, item->name, item->path, item->info, inPoints ? inPoints(id) : 0});
+        media::MediaInfo info = item->info;
+        info.durationUs = item->endUs();
+        // In points are counted from the start of the item (a subclip's own start).
+        inputs.append({id, item->name, item->path, info,
+            item->startUs() + (inPoints ? inPoints(id) : 0), item->startUs()});
     }
     return inputs;
 }
@@ -69,7 +73,7 @@ quint64 MediaPoolPanel::createMulticamClip(const QStringList& ids, const QString
         const SyncInput& in = inputs[k];
         const QString angle
             = namesFromClips ? multicam::defaultAngleName(in.name) : tr("Angle %1").arg(k + 1);
-        sources.append({in.mediaId, angle, in.info, (*offsets)[k]});
+        sources.append({in.mediaId, angle, in.info, (*offsets)[k], in.startUs});
         // The first clip with video sets the multicam clip's rate and picture size.
         if (!fps.isValid() && in.info.hasVideo && in.info.frameRate.isValid()) {
             fps = in.info.frameRate;
@@ -123,7 +127,7 @@ int MediaPoolPanel::syncAndPlaceOnTimeline(const QStringList& ids, multicam::Syn
     QVector<multicam::AngleSource> sources;
     for (qsizetype k = 0; k < inputs.size(); ++k)
         sources.append({inputs[k].mediaId, multicam::defaultAngleName(inputs[k].name),
-            inputs[k].info, (*offsets)[k]});
+            inputs[k].info, (*offsets)[k], inputs[k].startUs});
     Project* project = m_ctx.project;
     project->beginEdit(tr("Sync and Place on Timeline"));
     QString error;

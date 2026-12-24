@@ -332,7 +332,8 @@ int64_t maxHeadExtension(const ClipData& clip, Rational fps)
     if (perFrame <= 0)
         return 0;
     // Small epsilon so exact multiples are not lost to floating point error.
-    return int64_t(std::floor(double(clip.sourceInUs) / perFrame + 1e-6));
+    return std::max<int64_t>(
+        0, int64_t(std::floor(double(clip.sourceInUs - clip.sourceStartUs) / perFrame + 1e-6)));
 }
 
 int64_t maxTailExtension(const ClipData& clip, Rational fps)
@@ -514,7 +515,7 @@ int64_t slipClip(TimelineData& data, quint64 clipId, int64_t deltaFrames)
         const int64_t us = isPlainForward(*clip)
             ? clip->framesToSourceUs(applied, data.fps)
             : int64_t(std::llround(double(applied) * usPerFrame(*clip, data.fps)));
-        clip->sourceInUs = std::max<int64_t>(0, clip->sourceInUs + us);
+        clip->sourceInUs = std::max(clip->sourceStartUs, clip->sourceInUs + us);
         return applied;
     }
     // Retimed (curve, reverse, freeze): every shown source time moves by the same amount, one
@@ -524,12 +525,14 @@ int64_t slipClip(TimelineData& data, quint64 clipId, int64_t deltaFrames)
         = usPerFrame(*clip, data.fps) > 0 ? usPerFrame(*clip, data.fps) : retime::frameUs(data.fps);
     const retime::SourceRange shown = retime::shownSourceRange(*clip, 0, clip->duration, data.fps);
     const int64_t lo
-        = -int64_t(std::floor(double(std::max<int64_t>(0, shown.minUs)) / unit + 1e-6));
+        = -int64_t(std::floor(
+            double(std::max<int64_t>(0, shown.minUs - clip->sourceStartUs)) / unit + 1e-6));
     const int64_t hi = int64_t(std::floor(
         double(std::max<int64_t>(0, clip->sourceDurationUs - 1 - shown.maxUs)) / unit + 1e-6));
     const int64_t applied = std::clamp(deltaFrames, lo, hi);
     clip->sourceInUs
-        = std::max<int64_t>(0, clip->sourceInUs + int64_t(std::llround(double(applied) * unit)));
+        = std::max(clip->sourceStartUs,
+            clip->sourceInUs + int64_t(std::llround(double(applied) * unit)));
     return applied;
 }
 

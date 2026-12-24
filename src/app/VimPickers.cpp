@@ -124,7 +124,7 @@ bool VimController::openPicker(const QString& kind)
             panel->setSelectedMediaIds({item.id});
             emit panel->openInSourceViewer(item.id);
             const MediaItem* media = m_ctx.project->mediaPool()->item(item.id);
-            if (place && media && m_host->placeInGap(item.id, media->info.durationUs))
+            if (place && media && m_host->placeInGap(item.id, media->lengthUs()))
                 say(tr("%1 placed in the gap").arg(item.text));
             else
                 say(tr("%1 in the Source viewer").arg(item.text));

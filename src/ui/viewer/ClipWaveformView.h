@@ -46,6 +46,8 @@ public:
     /// Number of frames of the clip and its frame rate (marks, position and the view are in
     /// frames of this rate).
     void setTimeline(int64_t durationFrames, Rational fps);
+    /// Media time shown at frame 0 (a subclip starts inside its file).
+    void setStartUs(int64_t us) { m_startUs = us; update(); }
     /// Marks in frames (-1 = unset; out exclusive).
     void setMarks(int64_t in, int64_t out);
     void setPosition(int64_t frame);
@@ -79,6 +81,7 @@ private:
 
     QString m_path;
     QVector<Lane> m_lanes;
+    int64_t m_startUs = 0;
     int64_t m_duration = 0;
     Rational m_fps {25, 1};
     int64_t m_in = -1;

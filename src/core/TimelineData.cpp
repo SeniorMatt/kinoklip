@@ -21,9 +21,10 @@ int64_t ClipData::framesToSourceUs(int64_t frames, Rational fps) const
 int64_t ClipData::sourceTimeUsAt(int64_t frame, Rational fps) const
 {
     const int64_t us = retime::sourceTimeUs(*this, double(frame - start), fps);
-    if (loop && sourceDurationUs > 0) {
-        const int64_t wrapped = us % sourceDurationUs;
-        return wrapped < 0 ? wrapped + sourceDurationUs : wrapped;
+    if (loop && sourceDurationUs > sourceStartUs) {
+        const int64_t length = sourceDurationUs - sourceStartUs;
+        const int64_t wrapped = (us - sourceStartUs) % length;
+        return sourceStartUs + (wrapped < 0 ? wrapped + length : wrapped);
     }
     return us;
 }

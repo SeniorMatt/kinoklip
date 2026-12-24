@@ -23,6 +23,7 @@
 #include "ui/common/SaveMediaCopy.h"
 #include "ui/dialogs/ClipAttributesDialog.h"
 #include "ui/dialogs/RelinkDialog.h"
+#include "ui/dialogs/SubclipDialog.h"
 #include "ui/mediapool/BinList.h"
 #include "ui/mediapool/MediaPoolPanel.h"
 #include "ui/common/FolderLinks.h"
@@ -334,6 +335,10 @@ void MediaPoolPanel::fillStreamlinedItemMenu(QMenu& menu)
             });
         }
         menu.addAction(tr("Rename"), this, &MediaPoolPanel::renameCurrentItem);
+        if (currentItem && !power && currentItem->isSubclip())
+            menu.addAction(tr("Edit Subclip…"), this, [this, current] {
+                subclip::edit(*m_ctx.project, current, this);
+            })->setObjectName(QStringLiteral("EditSubclip"));
         if (currentItem && !currentItem->isTimeline()) {
             const bool stored = isStoredInProject(currentItem->path);
             menu.addAction(

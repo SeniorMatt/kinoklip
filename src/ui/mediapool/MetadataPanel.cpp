@@ -555,9 +555,9 @@ void MetadataPanel::fillDetails(const QVector<const MediaItem*>& items)
             addRow(tr("Status"), tr("Media offline (file not found)"));
         addRow(tr("Container"), info.container);
     }
-    if (info.durationUs > 0) {
+    if (item->lengthUs() > 0) {
         const Rational fps = info.frameRate.isValid() ? info.frameRate : kFallbackFps;
-        addRow(tr("Duration"), timecode::format(usToFrames(info.durationUs, fps), fps));
+        addRow(tr("Duration"), timecode::format(usToFrames(item->lengthUs(), fps), fps));
     }
     addRow(tr("Start timecode"), info.startTimecode);
     if (info.hasVideo) {

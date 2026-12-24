@@ -24,6 +24,15 @@ To use only part of a clip:
 
    Or press **Shift+F12** (**Edit > Append at End**) to add it after the last clip.
 
+## Make a subclip
+
+A subclip is a part of a clip that behaves like a clip of its own.
+
+1. Open the clip in the source viewer and mark the part with **I** and **O**.
+2. Press **Alt+B** (Mark > Make Subclip), or drag the picture from the viewer into the media pool.
+
+On the timeline a subclip cannot be trimmed or slipped past its limits. To change them, right-click it in the media pool > **Edit Subclip…**. There you can also remove the limits.
+
 ## See what is inside your clips
 
 In **Timeline View Options** (above the timeline), **Color Strip** draws a thin band of colours

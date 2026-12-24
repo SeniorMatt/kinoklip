@@ -94,6 +94,24 @@ const MediaItem* MediaPool::item(const QString& id) const
     return i < 0 ? nullptr : &m_state.items[i];
 }
 
+bool MediaPool::setSubclipLimits(const QString& id, int64_t inUs, int64_t outUs)
+{
+    const int i = indexOfItem(id);
+    if (i < 0 || m_state.items[i].kind != MediaItemKind::File)
+        return false;
+    MediaItem& m = m_state.items[i];
+    inUs = std::max<int64_t>(0, inUs);
+    if (outUs <= inUs)
+        inUs = outUs = 0;
+    if (m.subInUs == inUs && m.subOutUs == outUs)
+        return false;
+    m.subInUs = inUs;
+    m.subOutUs = outUs;
+    touch();
+    emit itemChanged(id);
+    return true;
+}
+
 const Bin* MediaPool::bin(const QString& id) const
 {
     const int i = indexOfBin(id);
@@ -103,7 +121,7 @@ const Bin* MediaPool::bin(const QString& id) const
 const MediaItem* MediaPool::itemByPath(const QString& path) const
 {
     for (const MediaItem& m : m_state.items) {
-        if (!m.isTimeline() && m.path == path)
+        if (!m.isTimeline() && !m.isSubclip() && m.path == path)
             return &m;
     }
     return nullptr;

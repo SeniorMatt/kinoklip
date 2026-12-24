@@ -26,6 +26,7 @@ struct SyncInput
     QString path; ///< media file (waveform sync decodes its audio)
     media::MediaInfo info;
     int64_t inPointUs = 0; ///< source in point (SyncMethod::InPoints); 0 = clip start
+    int64_t startUs = 0; ///< a subclip's first media time (info.durationUs is its out point)
 };
 
 /// Result of computeSync(): one offset per input (AngleSource::offsetUs semantics), or

@@ -22,6 +22,7 @@ bool operator==(const MediaItem& a, const MediaItem& b)
         && a.addedMs == b.addedMs && a.fileModifiedMs == b.fileModifiedMs
         && a.linkSource == b.linkSource && a.linkSize == b.linkSize
         && a.linkModifiedMs == b.linkModifiedMs
+        && a.subInUs == b.subInUs && a.subOutUs == b.subOutUs
         && a.attributes == b.attributes && a.transcripts == b.transcripts && sameMediaInfo(a.info, b.info);
 }
 

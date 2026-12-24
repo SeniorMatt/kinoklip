@@ -428,7 +428,7 @@ bool ruleMatches(const SmartRule& rule, const MediaItem& item, const Context& ct
         double v = 0;
         if (!parseNumber(rule.value, &v))
             return false;
-        return numberMatches(rule.op, item.info.durationUs / 1e6, v, kSecondsTolerance);
+        return numberMatches(rule.op, item.lengthUs() / 1e6, v, kSecondsTolerance);
     }
     case SmartField::DateAdded:
     case SmartField::DateModified: {

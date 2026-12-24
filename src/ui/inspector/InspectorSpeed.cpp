@@ -184,7 +184,8 @@ void InspectorPanel::buildSpeedChange(const ClipData& c, Tab tab)
     loop->setObjectName(QStringLiteral("ClipLoop"));
     loop->setToolTip(
         tr("Repeat the clip's media when it is longer than the media, so it can be extended."));
-    loop->setEnabled(c.kind == ClipKind::Media && c.sourceDurationUs > 0);
+    loop->setEnabled(c.kind == ClipKind::Media && c.sourceDurationUs > 0
+            && c.sourceStartUs == 0); // the sound of a subclip cannot loop
     speed->addWidgetRow(QString(), loop);
     connect(loop, &QCheckBox::clicked, this, [this, clipId](bool on) {
         Project* project = m_ctx.project;

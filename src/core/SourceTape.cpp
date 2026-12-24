@@ -41,8 +41,9 @@ SourceTape SourceTape::build(
             e.duration = std::max<int64_t>(1, stillFrames);
             e.sourceDurationUs = 0;
         } else {
-            e.duration = std::max<int64_t>(1, framesCeil(info.durationUs, tape.m_fps));
-            e.sourceDurationUs = info.durationUs;
+            e.duration = std::max<int64_t>(1, framesCeil(item->lengthUs(), tape.m_fps));
+            e.sourceDurationUs = item->endUs();
+            e.sourceStartUs = item->startUs();
         }
         at += e.duration;
         tape.m_entries.push_back(std::move(e));
@@ -80,7 +81,8 @@ SourceTapePosition SourceTape::locate(int64_t frame) const
     if (index < 0)
         return {};
     const SourceTapeEntry& e = m_entries[size_t(index)];
-    const int64_t us = e.sourceDurationUs > 0 ? framesToUs(frame - e.start, m_fps) : 0;
+    const int64_t us
+        = e.sourceDurationUs > 0 ? e.sourceStartUs + framesToUs(frame - e.start, m_fps) : 0;
     return {index, std::min(us, std::max<int64_t>(0, e.sourceDurationUs))};
 }
 
@@ -89,8 +91,9 @@ int64_t SourceTape::frameOf(int entry, int64_t sourceUs) const
     if (entry < 0 || entry >= int(m_entries.size()))
         return -1;
     const SourceTapeEntry& e = m_entries[size_t(entry)];
-    const int64_t local
-        = e.sourceDurationUs > 0 ? usToFrames(std::max<int64_t>(0, sourceUs), m_fps) : 0;
+    const int64_t local = e.sourceDurationUs > 0
+        ? usToFrames(std::max<int64_t>(0, sourceUs - e.sourceStartUs), m_fps)
+        : 0;
     return e.start + std::clamp<int64_t>(local, 0, e.duration - 1);
 }
 
@@ -121,10 +124,10 @@ QVector<SourceTapeSegment> SourceTape::segments(int64_t in, int64_t out) const
         SourceTapeSegment s;
         s.mediaId = e.mediaId;
         if (e.sourceDurationUs > 0) {
-            s.inUs = framesToUs(a, m_fps);
+            s.inUs = e.sourceStartUs + framesToUs(a, m_fps);
             // The last frame of a clip may be partial: never run past the media.
             s.outUs = b >= e.duration ? e.sourceDurationUs
-                                      : std::min(framesToUs(b, m_fps), e.sourceDurationUs);
+                                      : std::min(e.sourceStartUs + framesToUs(b, m_fps), e.sourceDurationUs);
             if (s.outUs <= s.inUs)
                 continue;
         }
@@ -152,7 +155,8 @@ TimelineData SourceTape::toTimeline(const QString& name, int width, int height) 
         clip.name = e.name;
         clip.start = e.start;
         clip.duration = e.duration;
-        clip.sourceInUs = 0;
+        clip.sourceInUs = e.sourceStartUs;
+        clip.sourceStartUs = e.sourceStartUs;
         clip.sourceDurationUs = e.sourceDurationUs;
         clip.linkGroup = ++group;
         clip.attributes = e.attributes;
