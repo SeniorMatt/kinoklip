@@ -64,6 +64,11 @@ QSize screenLimit(const QWidget* window)
 QSize fit(QWidget* window, QSize preferred)
 {
     const QSize limit = screenLimit(window);
+    // Style sheets and the look's fonts apply when a widget is polished, at the latest when it
+    // is shown: measured before that, a long translation came out too narrow (spec 380.10).
+    window->ensurePolished();
+    for (QWidget* child : window->findChildren<QWidget*>())
+        child->ensurePolished();
     QSize need = window->sizeHint();
     if (QLayout* layout = window->layout())
         need = need.expandedTo(layout->totalSizeHint());
