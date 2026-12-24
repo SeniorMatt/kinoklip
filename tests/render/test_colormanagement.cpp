@@ -686,12 +686,12 @@ __DEVICE__ float3 transform(int p_Width, int p_Height, int p_X, int p_Y, float p
         } files[] = {{"h264", "mp4", ""}, {"h264", "mkv", ""}, {"hevc", "mp4", ""},
             {"prores", "mov", "hq"}};
         for (const auto& f : files) {
-            exporter::ExportSettings s;
+            ExportSettings s;
             s.container = QLatin1String(f.container);
             s.video.codec = QLatin1String(f.codec);
             if (*f.profile)
                 s.video.profile = QLatin1String(f.profile);
-            s.video.encoder = exporter::EncoderBackend::Software;
+            s.video.encoder = EncoderBackend::Software;
             s.video.quality = 12;
             if (qstrcmp(f.codec, "prores") == 0)
                 s.video.quality = 0;
@@ -699,8 +699,8 @@ __DEVICE__ float3 transform(int p_Width, int p_Height, int p_X, int p_Y, float p
             s.normalize();
             s.outputPath = dir.filePath(QStringLiteral("%1.%2").arg(
                 QLatin1String(f.codec), QLatin1String(f.container)));
-            exporter::ExportJob job(s, snap(tl), std::make_shared<MediaPathMap>());
-            const exporter::ExportResult result = job.run({});
+            ExportJob job(s, snap(tl), std::make_shared<MediaPathMap>());
+            const ExportResult result = job.run({});
             QVERIFY2(result.ok, qPrintable(result.error));
             AVFormatContext* format = nullptr;
             QCOMPARE(avformat_open_input(&format, s.outputPath.toUtf8().constData(), nullptr,
