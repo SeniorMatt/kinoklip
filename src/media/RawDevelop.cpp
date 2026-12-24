@@ -181,7 +181,8 @@ QString splitRawPath(const QString& path, RawOptions* options, bool* found)
         auto v = [&f](int i) { return i < f.size() ? f[i].toInt() : 0; };
         *options = {};
         options->frame = v(0) != 0;
-        options->halfSize = v(1) != 0;
+        options->halfSize = (v(1) & 1) != 0;
+        options->halfGeometry = (v(1) & 2) != 0;
         CameraRaw& r = options->settings;
         if (v(2) != 0) {
             r.decode = RawDecode::Clip;
@@ -201,7 +202,8 @@ QString splitRawPath(const QString& path, RawOptions* options, bool* found)
 QString makeRawPath(const QString& path, const RawOptions& options)
 {
     const CameraRaw& r = options.settings;
-    QList<int> f {options.frame ? 1 : 0, options.halfSize ? 1 : 0, 0};
+    QList<int> f {options.frame ? 1 : 0,
+        (options.halfSize ? 1 : 0) | (options.halfGeometry ? 2 : 0), 0};
     if (r.decode == RawDecode::Clip) {
         f[2] = 1;
         f << int(r.whiteBalance) << r.temperature << r.tint << int(std::lround(r.exposure * 100))
@@ -222,18 +224,31 @@ QString rawRenderPath(const QString& path, const CameraRaw& settings, bool playi
     o.frame = ImageSequence::isSequencePath(path);
     switch (settings.quality) {
     case RawQuality::Auto:
-        o.halfSize = o.frame ? playing && !exporting : true;
+        o.halfSize = !exporting && (playing || !o.frame);
+        o.halfGeometry = exporting && !o.frame;
         break;
     case RawQuality::Full:
         o.halfSize = false;
         break;
     case RawQuality::Half:
         o.halfSize = !exporting;
+        o.halfGeometry = exporting && !o.frame;
         break;
     }
     // Without a suffix: a sequence is developed full size, a photo as it always was (half).
-    if (settings.decode == RawDecode::Metadata && o.halfSize != o.frame)
+    if (settings.decode == RawDecode::Metadata && !o.halfGeometry && o.halfSize != o.frame)
         return path;
+    return makeRawPath(path, o);
+}
+
+QString rawThumbnailPath(const QString& path, const CameraRaw& settings)
+{
+    if (!isRawPath(path))
+        return path;
+    RawOptions o;
+    o.settings = settings;
+    o.frame = ImageSequence::isSequencePath(path);
+    o.halfSize = true;
     return makeRawPath(path, o);
 }
 

@@ -588,12 +588,16 @@ void GlRenderer::queueSourceAt(const ClipData* clip, int64_t frame, int64_t next
     // 1.0, and the preview would differ from the export (spec 368).
     if (proxy && media && mayExtendRange(*clip, media->value(clip->mediaId)))
         proxy = nullptr;
+    // A proxy is made with the default development: the clip's own settings need the original.
+    if (proxy && media && clip->attributes.cameraRaw.decode == RawDecode::Clip
+        && media::isRawPath(media->value(clip->mediaId)))
+        proxy = nullptr;
     QString path = proxy ? proxy->path : media ? media->value(clip->mediaId) : QString();
     if (path.isEmpty())
         return; // unknown media id: the clip is offline and draws nothing
     if (!proxy) // Camera Raw settings travel to the decoder in the path
         path = media::rawRenderPath(
-            path, clip->attributes.cameraRaw, m_playbackRequest, m_exportDecode);
+            path, clip->attributes.cameraRaw, m_fastDecode, m_exportDecode);
     DecoderPool::Entry* entry = m_decoders.acquire(path, timeUs);
     if (!entry)
         return;
@@ -794,6 +798,7 @@ void GlRenderer::render(RenderJob& job)
     m_media = job.media.get();
     m_waitForAi = rq.waitForAi;
     m_exportDecode = rq.exportDecode;
+    m_fastDecode = rq.realtime || rq.nearAfterMs > 0;
     m_decoders.setCatchUp(rq.catchUp);
     m_hurry = {};
     if (rq.nearAfterMs > 0 || rq.hurry) {

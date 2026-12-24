@@ -21,6 +21,8 @@ struct RawOptions
     CameraRaw settings; ///< values count only with RawDecode::Clip
     bool halfSize = false; ///< one pixel per 2x2 Bayer block
     bool frame = false; ///< a frame of a sequence: no automatic brightening (it would flicker)
+    /// A photo exported in full keeps the half size it has on the timeline (crop units).
+    bool halfGeometry = false;
 };
 
 /// True for camera RAW files and sequences of them (.dng, .cr2, ...), with or without the
@@ -39,6 +41,9 @@ struct RawOptions
 /// they change the picture. @p playing: playback against the clock; @p exporting: an export.
 [[nodiscard]] QString rawRenderPath(
     const QString& path, const CameraRaw& settings, bool playing, bool exporting);
+
+/// The path for a thumbnail of @p path: always decoded at half size.
+[[nodiscard]] QString rawThumbnailPath(const QString& path, const CameraRaw& settings);
 
 /// What CinemaDNG files say about themselves (TIFF tags of the DNG specification).
 struct DngTags

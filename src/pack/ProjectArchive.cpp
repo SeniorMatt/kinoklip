@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "pack/ProjectArchive.h"
 
+#include "media/RawDevelop.h"
+
 #include "pack/EmbeddedMedia.h"
 #include "pack/ProjectPackage.h"
 
@@ -95,10 +97,17 @@ qint64 sizeOf(const QString& source)
     return in.openPath(source, nullptr) ? in.size() : 0;
 }
 
-/// Frames of an image sequence pattern "/dir/name_%04d.png" that exist.
-QStringList sequenceFrames(const QString& pattern)
+/// A sequence path without its "#fps=" suffix (which may hold a '/').
+QString withoutRate(const QString& path)
 {
-    const QFileInfo info(pattern);
+    const qsizetype at = path.lastIndexOf(QLatin1String("#fps="));
+    return at < 0 ? path : path.left(at);
+}
+
+/// Frames of an image sequence pattern "/dir/name_%04d.png" that exist.
+QStringList sequenceFrames(const QString& sequencePath)
+{
+    const QFileInfo info(withoutRate(sequencePath));
     static const QRegularExpression digits(QStringLiteral("%0?\\d*d"));
     const QString name = info.fileName();
     const QRegularExpressionMatch m = digits.match(name);
@@ -153,7 +162,19 @@ public:
         const QString folder = nextFolder(group);
         for (const QString& f : frames)
             jobs.append({f, folder + QFileInfo(f).fileName()});
-        const QString rel = folder + QFileInfo(pattern).fileName();
+        const QString bare = withoutRate(pattern);
+        const QString name = QFileInfo(bare).fileName();
+        // The .wav recorded with a DNG sequence goes along, under a name the copy is found by.
+        const QString wav = media::sidecarAudio(pattern);
+        if (!wav.isEmpty()) {
+            const bool byFolder = QFileInfo(wav).completeBaseName()
+                == QFileInfo(bare).absoluteDir().dirName();
+            jobs.append({wav,
+                folder
+                    + (byFolder ? QDir(folder).dirName() + QStringLiteral(".wav")
+                                : QFileInfo(wav).fileName())});
+        }
+        const QString rel = folder + name + pattern.mid(bare.size());
         m_rel.insert(key, rel);
         return rel;
     }

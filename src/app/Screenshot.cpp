@@ -1011,6 +1011,8 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
                 d->tabs()->setCurrentIndex(1);
             else if (section == QLatin1String("timecode"))
                 d->tabs()->setCurrentIndex(2);
+            else if (section == QLatin1String("raw"))
+                d->tabs()->setCurrentIndex(d->tabs()->count() - 1);
             d->adjustSize();
             dialog = std::move(d);
             delayMs = kDialogSettleDelayMs;
@@ -1617,7 +1619,7 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
         }
     } else if (base == QLatin1String("color")) {
         // Color page (user guide): "color:<palette>" shows primaries | curves | qualifier |
-        // windows | luts | blur | tracker | rgbmixer | agx | log | warper | hdr | sizing | keyframes, and "color:key" the Key tab beside it. KK_SCREENSHOT_COLOR_NODE=<n>
+        // windows | luts | blur | tracker | rgbmixer | agx | log | warper | hdr | sizing | keyframes | cameraraw, and "color:key" the Key tab beside it. KK_SCREENSHOT_COLOR_NODE=<n>
         // selects node n (its number in the node editor), KK_SCREENSHOT_COLOR_HIGHLIGHT=1
         // turns Highlight on, KK_SCREENSHOT_COLOR_PICK=1 arms the qualifier's Pick,
         // KK_SCREENSHOT_SCOPE=<waveform|parade|...> picks the scope, KK_SCREENSHOT_COLOR_SELECT
@@ -1638,7 +1640,8 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
             QStringLiteral("blur"), QStringLiteral("tracker"), QStringLiteral("rgbmixer"),
             QStringLiteral("agx"), QStringLiteral("log"), QStringLiteral("warper"),
             QStringLiteral("hdr"), QStringLiteral("sizing"), QStringLiteral("keyframes"),
-            QStringLiteral("magicmask"), QStringLiteral("effects")};
+            QStringLiteral("magicmask"), QStringLiteral("effects"), QStringLiteral("motioneffects"),
+            QStringLiteral("colormatch"), QStringLiteral("cameraraw")};
         if (const int p = int(palettes.indexOf(section)); p >= 0)
             color->showPalette(ColorPage::Palette(p));
         if (section == QLatin1String("key")) {

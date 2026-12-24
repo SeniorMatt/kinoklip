@@ -79,7 +79,7 @@ public:
         const QSize out = scaledRenderSize(requested, rq.quality);
         m_media = job.media.get();
         m_proxies = rq.proxies.get();
-        m_playing = rq.realtime;
+        m_playing = rq.realtime || rq.nearAfterMs > 0;
         m_exportDecode = rq.exportDecode;
         m_nested = &tl.nested;
         m_depth = 0;

@@ -107,8 +107,10 @@ bool VideoDecoder::Impl::openStill(const QString& path, const ImageHeader& heade
         return false;
     }
     info = stillInfo(path, header);
-    info.width = info.displayWidth = loaded.image.width();
-    info.height = info.displayHeight = loaded.image.height();
+    if (!isRawPath(path)) { // camera RAW: the header's size, however large it was decoded
+        info.width = info.displayWidth = loaded.image.width();
+        info.height = info.displayHeight = loaded.image.height();
+    }
     info.hasAlpha = loaded.hasAlpha;
     still = loaded.image;
     stillExtended = loaded.extended;

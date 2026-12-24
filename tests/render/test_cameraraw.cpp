@@ -3,15 +3,18 @@
 // written here from known linear values.
 #include "RenderTestUtil.h"
 #include "core/EffectRegistry.h"
+#include "core/MediaItem.h"
 #include "core/Serialization.h"
 #include "core/VideoEffectKeys.h"
 #include "media/AudioDecoder.h"
 #include "media/FolderScan.h"
 #include "media/ImageLoader.h"
+#include "media/MediaCache.h"
 #include "media/MediaInfo.h"
 #include "media/RawDevelop.h"
 #include "media/VideoDecoder.h"
 #include "media/WavWriter.h"
+#include "pack/ProjectArchive.h"
 #include "render/Compositor.h"
 #include "ui/common/CameraRawForm.h"
 
@@ -20,8 +23,14 @@
 #include <QDir>
 #include <QDoubleSpinBox>
 #include <QFile>
+#include <QElapsedTimer>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QSignalSpy>
 #include <QSpinBox>
+#include <QStandardPaths>
+#include <QThread>
 #include <QTemporaryDir>
 #include <QTest>
 
@@ -49,6 +58,8 @@ struct Dng
     bool losslessJpeg = false;
     int rate = 0; ///< FrameRate numerator over 1001; 0 = no tag
     bool timecode = false; ///< 01:02:03:04
+    int width = kWidth;
+    int height = kHeight;
 };
 
 /// Lossless JPEG (SOF3), one component, predictor 1, every difference category 5 bits long.
@@ -124,29 +135,31 @@ bool writeDng(const QString& path, const Dng& dng)
 {
     const int white = (1 << dng.bits) - 1;
     const int black = white / 16;
-    std::vector<int> mosaic(size_t(kWidth * kHeight));
-    for (int y = 0; y < kHeight; ++y) {
-        for (int x = 0; x < kWidth; ++x) {
+    const int width = dng.width;
+    const int height = dng.height;
+    std::vector<int> mosaic(size_t(width) * size_t(height));
+    for (int y = 0; y < height; ++y) {
+        for (int x = 0; x < width; ++x) {
             const int c = (y & 1) + (x & 1); // 0 red, 1 green, 2 blue
-            const double v = dng.strips[size_t(x / 16)][size_t(c)] * dng.neutral[size_t(c)];
-            mosaic[size_t(y * kWidth + x)]
+            const double v = dng.strips[size_t(x * 4 / width)][size_t(c)] * dng.neutral[size_t(c)];
+            mosaic[size_t(y * width + x)]
                 = black + int(std::lround(std::min(v, 1.0) * (white - black)));
         }
     }
     QByteArray pixels;
     if (dng.losslessJpeg) {
-        pixels = losslessJpeg(mosaic, kWidth, kHeight, dng.bits);
+        pixels = losslessJpeg(mosaic, width, height, dng.bits);
     } else if (dng.bits == 16) {
         for (const int v : mosaic) {
             pixels.append(char(v & 0xFF));
             pixels.append(char(v >> 8));
         }
     } else { // packed, most significant bit first, rows on a byte boundary
-        for (int y = 0; y < kHeight; ++y) {
+        for (int y = 0; y < height; ++y) {
             quint32 pending = 0;
             int count = 0;
-            for (int x = 0; x < kWidth; ++x) {
-                pending = (pending << dng.bits) | quint32(mosaic[size_t(y * kWidth + x)]);
+            for (int x = 0; x < width; ++x) {
+                pending = (pending << dng.bits) | quint32(mosaic[size_t(y * width + x)]);
                 count += dng.bits;
                 while (count >= 8) {
                     count -= 8;
@@ -185,8 +198,8 @@ bool writeDng(const QString& path, const Dng& dng)
         entries.push_back({tag, type, quint32(values.size()), b});
     };
     longTag(254, 0);
-    longTag(256, kWidth);
-    longTag(257, kHeight);
+    longTag(256, quint32(width));
+    longTag(257, quint32(height));
     shortTag(258, dng.bits);
     shortTag(259, dng.losslessJpeg ? 7 : 1);
     shortTag(262, 32803);
@@ -195,7 +208,7 @@ bool writeDng(const QString& path, const Dng& dng)
     longTag(273, 8); // the pixels follow the header
     shortTag(274, 1);
     shortTag(277, 1);
-    longTag(278, kHeight);
+    longTag(278, quint32(height));
     longTag(279, quint32(pixels.size()));
     shortTag(284, 1);
     entries.push_back({33421, 3, 2, pack(quint16(2), quint16(2))});
@@ -313,6 +326,7 @@ class TestCameraRaw : public QObject
 private slots:
     void initTestCase()
     {
+        QStandardPaths::setTestModeEnabled(true);
         if (!media::ImageLoader::hasRawSupport())
             QSKIP("built without LibRaw");
     }
@@ -434,6 +448,10 @@ private slots:
         QVERIFY(media::rawRenderPath(file, {}, true, false) != file);
         const QString photo = QStringLiteral("/x/p.dng");
         QCOMPARE(media::rawRenderPath(photo, {}, true, false), photo);
+        // An export is full quality and keeps the photo's size on the timeline.
+        media::RawOptions exported;
+        (void)media::splitRawPath(media::rawRenderPath(photo, {}, false, true), &exported);
+        QVERIFY(!exported.halfSize && exported.halfGeometry);
         QCOMPARE(media::rawRenderPath(QStringLiteral("/x/a.mov"), r, true, false),
             QStringLiteral("/x/a.mov"));
     }
@@ -515,6 +533,8 @@ private slots:
     void cardAndProcessorAgree()
     {
         Compositor gpu;
+        if (!gpu.isGpu() && qEnvironmentVariableIsSet("KK_REQUIRE_GL"))
+            QFAIL("no OpenGL, though this run is meant to have it");
         if (!gpu.isGpu())
             QSKIP("no OpenGL");
         Compositor cpu(Compositor::Options {.forceCpu = true});
@@ -541,6 +561,126 @@ private slots:
         r.quality = RawQuality::Full;
         QVERIFY(std::abs(qRed(strip(draw(gpu, path, r), 0)) - 255) <= 1);
         QVERIFY(std::abs(qRed(strip(draw(gpu, path, r, 0, -2), 0)) - srgb8(0.4)) <= 2);
+    }
+
+    void settingsReachThumbnailsCompositingAndArchive()
+    {
+        QTemporaryDir dir;
+        QDir(dir.path()).mkpath(QStringLiteral("shot"));
+        const QDir shot(dir.filePath(QStringLiteral("shot")));
+        Dng dng;
+        for (const int n : {0, 1})
+            QVERIFY(writeDng(shot.filePath(QStringLiteral("a_%1.dng").arg(n, 3, 10, QLatin1Char('0'))), dng));
+        {
+            media::WavWriter wav; // named like the folder
+            QVERIFY(wav.open(shot.filePath(QStringLiteral("shot.wav")), 48000, 1, 16));
+            const std::vector<float> samples(480, 0.25f);
+            QVERIFY(wav.write(samples.data(), 480));
+            QVERIFY(wav.close());
+        }
+        const QString path = shot.filePath(QStringLiteral("a_%03d.dng")) + QStringLiteral("#fps=24000/1001");
+
+        MediaItem item;
+        item.id = QStringLiteral("m");
+        item.path = path;
+        QCOMPARE(mediaPathOf(item), path);
+        item.attributes.cameraRaw = clipSettings();
+        item.attributes.cameraRaw.exposure = -1.0;
+        media::RawOptions o;
+        QCOMPARE(media::splitRawPath(mediaPathOf(item), &o), path);
+        QCOMPARE(o.settings, item.attributes.cameraRaw); // Media In opens it with these
+
+        auto& cache = media::MediaCache::instance();
+        cache.setCacheDirectory(dir.filePath(QStringLiteral("cache")));
+        QSignalSpy ready(&cache, &media::MediaCache::thumbnailReady);
+        const auto thumbnail = [&] {
+            QImage image;
+            QTest::qWaitFor([&] { return !(image = cache.thumbnail(path, 0, 32)).isNull(); }, 10000);
+            return image;
+        };
+        QVERIFY(near(strip(thumbnail(), 2), kGreys[2], 4));
+        cache.setCameraRaw({{path, item.attributes.cameraRaw}});
+        QVERIFY(near(strip(thumbnail(), 2), {0.25, 0.25, 0.25}, 4));
+        cache.setCameraRaw({});
+
+        QJsonObject stored {{QStringLiteral("id"), QStringLiteral("m")}, {QStringLiteral("path"), path}};
+        const QJsonObject root {
+            {QStringLiteral("mediaPool"), QJsonObject {{QStringLiteral("items"), QJsonArray {stored}}}}};
+        const QString folder = dir.filePath(QStringLiteral("out.dra"));
+        const pack::ArchiveResult result = pack::exportArchive(
+            QJsonDocument(root).toJson(), dir.path(), QStringLiteral("p"), folder, {});
+        QVERIFY2(result.status == pack::Status::Ok, qPrintable(result.error));
+        const QDir copy(folder + QStringLiteral("/Media/001"));
+        const QString copied = copy.filePath(QStringLiteral("a_%03d.dng"));
+        QVERIFY2(!media::sidecarAudio(copied).isEmpty(), qPrintable(copy.entryList().join(u' ')));
+        QVERIFY(QFileInfo::exists(copy.filePath(QStringLiteral("a_001.dng"))));
+    }
+
+    /// Frames decoded ahead are the frames asked for, in order and after a jump.
+    void playingInOrderAndJumping()
+    {
+        QTemporaryDir dir;
+        Dng dng;
+        for (int n = 0; n < 12; ++n) {
+            dng.strips[0] = {0.05 * (n + 1), 0.05 * (n + 1), 0.05 * (n + 1)};
+            QVERIFY(writeDng(dir.filePath(QStringLiteral("s_%1.dng").arg(n, 3, 10, QLatin1Char('0'))), dng));
+        }
+        media::VideoDecoder decoder;
+        QVERIFY(decoder.open(dir.filePath(QStringLiteral("s_%03d.dng#fps=24"))));
+        for (const int n : {0, 1, 2, 3, 4, 5, 9, 10, 11, 2, 3}) {
+            const QImage image = decoder.frameAt((int64_t(n) * 1000000 + 12) / 24);
+            QVERIFY(near(strip(image, 0), {0.05 * (n + 1), 0.05 * (n + 1), 0.05 * (n + 1)}));
+        }
+    }
+
+    /// Times for a 4K 12-bit sequence, printed for the log (no limit: runners differ).
+    void benchmark4k()
+    {
+        QTemporaryDir dir;
+        Dng dng;
+        dng.width = 3840;
+        dng.height = 2160;
+        dng.bits = 12;
+        constexpr int kFrames = 24;
+        for (const bool jpeg : {false, true}) {
+            dng.losslessJpeg = jpeg;
+            const QString base = dir.filePath(jpeg ? QStringLiteral("j_") : QStringLiteral("p_"));
+            QVERIFY(writeDng(base + QStringLiteral("000.dng"), dng));
+            for (int n = 1; n < kFrames; ++n)
+                QVERIFY(QFile::copy(base + QStringLiteral("000.dng"),
+                    base + QStringLiteral("%1.dng").arg(n, 3, 10, QLatin1Char('0'))));
+            const QString path = base + QStringLiteral("%03d.dng#fps=24");
+            const auto play = [&](const QString& p, int frames) {
+                media::VideoDecoder decoder;
+                if (!decoder.open(p))
+                    return -1.0;
+                QElapsedTimer timer;
+                timer.start();
+                for (int n = 1; n <= frames; ++n) {
+                    if (!decoder.decodeFrame((int64_t(n % kFrames) * 1000000 + 12) / 24))
+                        return -1.0;
+                }
+                return double(timer.nsecsElapsed()) / 1e6 / frames;
+            };
+            const double playing = play(media::rawRenderPath(path, {}, true, false), kFrames - 1);
+            const double full = play(path, 8);
+            // One frame again with other settings: the file is not read a second time.
+            CameraRaw r = clipSettings();
+            const QString file = base + QStringLiteral("005.dng");
+            QElapsedTimer timer;
+            timer.start();
+            QVERIFY(!develop(file, r, true).image.isNull());
+            const double first = double(timer.nsecsElapsed()) / 1e6;
+            r.exposure = 0.5;
+            timer.restart();
+            QVERIFY(!develop(file, r, true).image.isNull());
+            const double again = double(timer.nsecsElapsed()) / 1e6;
+            qInfo("BENCH 4K 12-bit %s: playback %.1f ms/frame, full quality %.1f ms/frame, "
+                  "one half frame %.1f ms, after a slider %.1f ms (%d threads)",
+                jpeg ? "lossless JPEG" : "packed", playing, full, first, again,
+                QThread::idealThreadCount());
+            QVERIFY(playing > 0 && full > 0);
+        }
     }
 
     void formShowsAndChanges()

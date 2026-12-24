@@ -2,6 +2,8 @@
 // PlaybackEngine — transport state machine, clocks, look-ahead and presentation.
 #include "playback/PlaybackEngine.h"
 
+#include "media/MediaCache.h"
+
 #include "core/MediaPool.h"
 #include "core/SessionLog.h"
 #include "core/Timeline.h"
@@ -197,6 +199,20 @@ void PlaybackEngine::setTimeline(Timeline* timeline)
     Q_EMIT positionChanged(m_position);
 }
 
+namespace {
+
+void showCameraRaw(const MediaPoolState& pool)
+{
+    QHash<QString, CameraRaw> settings;
+    for (const MediaItem& item : pool.items) {
+        if (item.attributes.cameraRaw.decode == RawDecode::Clip)
+            settings.insert(item.path, item.attributes.cameraRaw);
+    }
+    media::MediaCache::instance().setCameraRaw(settings);
+}
+
+} // namespace
+
 void PlaybackEngine::setMediaPool(MediaPool* pool)
 {
     disconnect(m_poolChanged);
@@ -207,7 +223,9 @@ void PlaybackEngine::setMediaPool(MediaPool* pool)
     }
     m_poolChanged = connect(m_pool, &MediaPool::changed, this, [this] {
         setMediaPaths(m_audioOverride ? m_audioOverride : makeMediaPathMap(m_pool->state()));
+        showCameraRaw(m_pool->state()); // thumbnails follow the Camera Raw settings
     });
+    showCameraRaw(m_pool->state());
     setMediaPaths(m_audioOverride ? m_audioOverride : makeMediaPathMap(m_pool->state()));
 }
 

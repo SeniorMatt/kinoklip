@@ -352,7 +352,7 @@ ImageHeader ImageLoader::readHeader(const QString& path)
     const QString file = splitRawPath(path, &raw, &isRaw);
     if (isRaw) {
         // The size is the full one for a sequence, however small its frames are decoded.
-        if (!detail::readHeaderRaw(file, raw.frame || !raw.halfSize, header) && header.error.isEmpty())
+        if (!detail::readHeaderRaw(file, raw.frame || !(raw.halfSize || raw.halfGeometry), header) && header.error.isEmpty())
             header.error = QStringLiteral("Unsupported or damaged image");
         return header;
     }
