@@ -8,6 +8,10 @@
 #include <QImage>
 #include <QString>
 
+namespace kk::media {
+struct RawOptions;
+}
+
 namespace kk::media::detail {
 
 // Every backend offers the same two functions:
@@ -27,6 +31,9 @@ bool readHeaderFFmpeg(const QString& path, ImageHeader& header);
 bool loadFFmpeg(const QString& path, LoadedImage& result);
 
 /// @param fullSize false = LibRaw half-size decode (see ImageLoader::setRawFullSize()).
+/// Develops @p path with the Camera Raw settings of @p options (RawDevelop.h).
+bool developRawFile(const QString& path, const RawOptions& options, LoadedImage& result);
+
 bool readHeaderRaw(const QString& path, bool fullSize, ImageHeader& header);
 bool loadRaw(const QString& path, bool fullSize, LoadedImage& result);
 

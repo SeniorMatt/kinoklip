@@ -3,6 +3,8 @@
 // current frame into a VideoFrame/QImage, and the public API. Seeking: VideoDecoderSeek.cpp.
 #include "media/VideoDecoder.h"
 
+#include "media/RawDevelop.h"
+
 #include "core/SessionLog.h"
 #include "media/MediaLog.h"
 #include "media/VideoDecoderImpl.h"
@@ -131,8 +133,11 @@ bool VideoDecoder::Impl::openFrameList(
         frameList.reset();
         return false;
     }
-    info.width = info.displayWidth = frameListImage.width();
-    info.height = info.displayHeight = frameListImage.height();
+    // A camera RAW sequence played at half size keeps its full size: the renderer scales.
+    if (!isRawPath(path)) {
+        info.width = info.displayWidth = frameListImage.width();
+        info.height = info.displayHeight = frameListImage.height();
+    }
     return true;
 }
 

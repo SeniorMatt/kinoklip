@@ -2,6 +2,7 @@
 // FolderScan — recursive media folder scan with natural sort and image sequence folding.
 #include "media/FolderScan.h"
 
+#include "media/RawDevelop.h"
 #include "media/SupportedFormats.h"
 
 #include <QDir>
@@ -13,6 +14,16 @@
 namespace kk::media {
 
 namespace {
+
+/// CinemaDNG frames say their frame rate; every other sequence takes @p fallback.
+Rational sequenceRate(const SequenceInfo& info, Rational fallback)
+{
+    if (!info.pattern.endsWith(QLatin1String(".dng"), Qt::CaseInsensitive))
+        return fallback;
+    const Rational rate
+        = readDngTags(ImageSequence::fileForNumber(info.pattern, info.firstNumber)).frameRate;
+    return rate.isValid() ? rate : fallback;
+}
 
 /// The progress callback is asked every this many directory entries (cheap enough for huge
 /// folders, often enough for a responsive Cancel).
@@ -102,7 +113,7 @@ void foldSequences(
                 out->push_back({name, path});
                 continue;
             }
-            out->push_back({name, ImageSequence::makePath(info.pattern, fps)});
+            out->push_back({name, ImageSequence::makePath(info.pattern, sequenceRate(info, fps))});
         }
     }
 }

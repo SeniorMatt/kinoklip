@@ -570,6 +570,17 @@ QJsonObject attributesToJson(const ClipAttributes& a)
         o[QLatin1String("alphaMode")] = alphaModeToString(a.alphaMode);
     if (!a.inputLut.isEmpty())
         o[QLatin1String("inputLut")] = a.inputLut;
+    if (!(a.cameraRaw == d.cameraRaw)) {
+        const CameraRaw& r = a.cameraRaw;
+        o[QLatin1String("cameraRaw")] = QJsonObject {
+            {QLatin1String("clip"), r.decode == RawDecode::Clip},
+            {QLatin1String("whiteBalance"), int(r.whiteBalance)},
+            {QLatin1String("temperature"), r.temperature}, {QLatin1String("tint"), r.tint},
+            {QLatin1String("exposure"), r.exposure}, {QLatin1String("highlights"), r.highlights},
+            {QLatin1String("shadows"), r.shadows},
+            {QLatin1String("highlightRecovery"), r.highlightRecovery},
+            {QLatin1String("sharpness"), r.sharpness}, {QLatin1String("quality"), int(r.quality)}};
+    }
     if (a.channelFormat != d.channelFormat) {
         o[QLatin1String("channelFormat")] = channelFormatToString(a.channelFormat);
         o[QLatin1String("left")] = a.left;
@@ -603,6 +614,23 @@ ClipAttributes attributesFromJson(const QJsonObject& o)
     }
     a.alphaMode = alphaModeFromString(o.value(QLatin1String("alphaMode")).toString());
     a.inputLut = o.value(QLatin1String("inputLut")).toString();
+    if (o.contains(QLatin1String("cameraRaw"))) {
+        const QJsonObject j = o.value(QLatin1String("cameraRaw")).toObject();
+        auto number = [&j](const char* key, int lo, int hi, int fallback) {
+            return std::clamp(j.value(QLatin1String(key)).toInt(fallback), lo, hi);
+        };
+        CameraRaw& r = a.cameraRaw;
+        r.decode = j.value(QLatin1String("clip")).toBool() ? RawDecode::Clip : RawDecode::Metadata;
+        r.whiteBalance = RawWhiteBalance(number("whiteBalance", 0, int(RawWhiteBalance::Custom), 0));
+        r.temperature = number("temperature", 2000, 25000, r.temperature);
+        r.tint = number("tint", -150, 150, 0);
+        r.exposure = std::clamp(j.value(QLatin1String("exposure")).toDouble(), -5.0, 5.0);
+        r.highlights = number("highlights", -100, 100, 0);
+        r.shadows = number("shadows", -100, 100, 0);
+        r.highlightRecovery = j.value(QLatin1String("highlightRecovery")).toBool();
+        r.sharpness = number("sharpness", 0, 100, 0);
+        r.quality = RawQuality(number("quality", 0, int(RawQuality::Half), 0));
+    }
     a.channelFormat = channelFormatFromString(o.value(QLatin1String("channelFormat")).toString());
     a.left = o.value(QLatin1String("left")).toInt(0);
     a.right = o.value(QLatin1String("right")).toInt(1);

@@ -38,6 +38,7 @@ class KeyPanel;
 class LutBrowser;
 class BlurPanel;
 class MotionEffectsPanel;
+class CameraRawPanel;
 class ColorMatchPanel;
 class RgbMixerPanel;
 class AgxPanel;
@@ -97,7 +98,8 @@ public:
         MagicMask, ///< Magic Mask (Optional AI, spec 226); last so the ids of the others stay
         Effects, ///< video effects and OpenFX plugins on the node (Effects Library)
         MotionEffects, ///< Motion Effects (temporal / spatial noise reduction, motion blur)
-        ColorMatch ///< Color Match: a colour chart (spec 315)
+        ColorMatch, ///< Color Match: a colour chart (spec 315)
+        CameraRaw ///< Camera Raw: how a RAW clip is developed (spec 376)
     };
 
     explicit ColorPage(AppContext& ctx, QWidget* parent = nullptr);
@@ -242,6 +244,7 @@ private:
     BlurPanel* m_blur = nullptr;
     MotionEffectsPanel* m_motionEffects = nullptr;
     ColorMatchPanel* m_colorMatch = nullptr;
+    CameraRawPanel* m_cameraRaw = nullptr;
     RgbMixerPanel* m_rgbMixer = nullptr;
     AgxPanel* m_agx = nullptr;
     WarperPanel* m_warper = nullptr;

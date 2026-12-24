@@ -8,11 +8,15 @@
 
 #include "media/MediaLog.h"
 #include "media/MediaSource.h"
+#include "media/RawDevelop.h"
 
 #include <QFile>
 
 #include <libraw.h>
+
+#include <algorithm>
 #include <memory>
+#include <vector>
 
 namespace kk::media::detail {
 
@@ -57,7 +61,103 @@ std::unique_ptr<LibRaw> openRaw(
     return raw;
 }
 
+/// LibRaw `user_qual` 2 = PPG: the frames of a sequence, several times faster than AHD.
+constexpr int kFrameDemosaic = 2;
+
+/// XYZ to camera: the DNG ColorMatrix (the daylight one of two), else LibRaw's own table.
+std::array<double, 9> cameraMatrix(const libraw_colordata_t& color)
+{
+    constexpr int kD65 = 21;
+    const float(*found)[3] = nullptr;
+    for (const auto& dng : color.dng_color) {
+        if (dng.colormatrix[0][0] != 0.0f && (!found || dng.illuminant == kD65))
+            found = dng.colormatrix;
+    }
+    if (!found)
+        found = color.cam_xyz;
+    std::array<double, 9> m {};
+    for (int i = 0; i < 9; ++i)
+        m[size_t(i)] = double(found[i / 3][i % 3]);
+    if (m[0] == 0.0) // no matrix at all: take the camera for sRGB
+        m = {3.2406, -1.5372, -0.4986, -0.9689, 1.8758, 0.0415, 0.0557, -0.2040, 1.0570};
+    return m;
+}
+
 } // namespace
+
+bool loadRaw(const QString& path, bool fullSize, LoadedImage& result);
+
+bool developRawFile(const QString& path, const RawOptions& options, LoadedImage& result)
+{
+    if (!options.frame && options.settings.decode == RawDecode::Metadata) {
+        return loadRaw(path, !options.halfSize, result); // a photo as the camera has it
+    }
+    QByteArray buffer;
+    const std::unique_ptr<LibRaw> raw = openRaw(path, !options.halfSize, buffer, &result.error);
+    if (!raw) {
+        return false;
+    }
+    int ret = raw->unpack();
+    if (ret != LIBRAW_SUCCESS) {
+        result.error = QString::fromUtf8(libraw_strerror(ret));
+        return false;
+    }
+    const CameraRaw settings
+        = options.settings.decode == RawDecode::Clip ? options.settings : CameraRaw {};
+    libraw_output_params_t& params = raw->imgdata.params;
+    params.user_qual = options.frame ? kFrameDemosaic : kFullSizeDemosaic;
+    params.output_bps = 16;
+    params.gamm[0] = params.gamm[1] = 1.0; // linear
+    params.no_auto_bright = 1;
+    params.adjust_maximum_thr = 0.0f; // the white level of the file, the same for every frame
+    params.highlight = settings.highlightRecovery ? 2 : 1; // blend, or keep every channel
+    const libraw_colordata_t& color = raw->imgdata.color;
+    std::array<float, 3> mul {color.cam_mul[0], color.cam_mul[1], color.cam_mul[2]};
+    if (settings.whiteBalance != RawWhiteBalance::AsShot) {
+        const auto white = rawPresetWhite(settings);
+        mul = rawWhiteMultipliers(cameraMatrix(color), white[0], white[1]);
+        params.use_camera_wb = 0;
+        params.user_mul[0] = mul[0];
+        params.user_mul[1] = params.user_mul[3] = mul[1];
+        params.user_mul[2] = mul[2];
+    } else if (!(mul[0] > 0.0f && mul[1] > 0.0f && mul[2] > 0.0f)) {
+        mul = {color.pre_mul[0], color.pre_mul[1], color.pre_mul[2]};
+    }
+    ret = raw->dcraw_process();
+    if (ret != LIBRAW_SUCCESS) {
+        result.error = QString::fromUtf8(libraw_strerror(ret));
+        return false;
+    }
+    libraw_processed_image_t* processed = raw->dcraw_make_mem_image(&ret);
+    if (!processed) {
+        result.error = QString::fromUtf8(libraw_strerror(ret));
+        return false;
+    }
+    const std::unique_ptr<libraw_processed_image_t, void (*)(libraw_processed_image_t*)> owner(
+        processed, LibRaw::dcraw_clear_mem);
+    if (processed->type != LIBRAW_IMAGE_BITMAP || processed->colors != 3 || processed->bits != 16) {
+        result.error = QStringLiteral("Unexpected RAW output format");
+        return false;
+    }
+    // LibRaw scales by the largest white balance multiplier so that nothing clips; bring white
+    // back to 1.0. The room above it is the highlights.
+    const float low = std::min({mul[0], mul[1], mul[2]});
+    const float scale = low > 0.0f ? std::max({mul[0], mul[1], mul[2]}) / low : 1.0f;
+    const size_t values = size_t(processed->width) * processed->height * 3;
+    const auto* in = reinterpret_cast<const ushort*>(processed->data);
+    std::vector<float> rgb(values);
+    const float unit = scale / 65535.0f;
+    for (size_t i = 0; i < values; ++i) {
+        const float v = float(in[i]) * unit;
+        rgb[i] = settings.highlightRecovery ? v : std::min(v, 1.0f);
+    }
+    const QString file = MediaSource::resolve(path).isEmbedded() ? QString() : path;
+    const double baseline = file.isEmpty() ? 0.0 : readDngTags(file).baselineExposure;
+    developRaw(rgb, processed->width, processed->height, settings, baseline, &result.image,
+        &result.extended);
+    result.backend = ImageBackend::Raw;
+    return !result.image.isNull();
+}
 
 bool readHeaderRaw(const QString& path, bool fullSize, ImageHeader& header)
 {
@@ -125,6 +225,12 @@ bool loadRaw(const QString& path, bool fullSize, LoadedImage& result)
 #else // !KK_HAVE_LIBRAW
 
 namespace kk::media::detail {
+
+bool developRawFile(const QString&, const RawOptions&, LoadedImage& result)
+{
+    result.error = QStringLiteral("Built without LibRaw (camera RAW support)");
+    return false;
+}
 
 bool readHeaderRaw(const QString&, bool, ImageHeader& header)
 {

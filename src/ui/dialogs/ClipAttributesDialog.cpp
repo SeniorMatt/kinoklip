@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // ClipAttributesDialog implementation and the apply / edit helpers.
 #include "ui/dialogs/ClipAttributesDialog.h"
+
+#include "media/RawDevelop.h"
+#include "ui/common/CameraRawForm.h"
 #include "ui/dialogs/ProjectSettingsDialog.h"
 
 #include "core/EditOps.h"
@@ -87,6 +90,11 @@ ClipAttributesDialog::ClipAttributesDialog(const MediaItem& item, int count, QWi
     m_tabs->addTab(buildVideoTab(item), tr("Video"));
     m_tabs->addTab(buildAudioTab(item), tr("Audio"));
     m_tabs->addTab(buildTimecodeTab(item), tr("Timecode"));
+    if (media::isRawPath(item.path)) {
+        m_cameraRaw = new CameraRawForm;
+        m_cameraRaw->setSettings(item.attributes.cameraRaw);
+        m_tabs->addTab(m_cameraRaw, tr("Camera Raw"));
+    }
     if (!info.hasVideo) {
         m_tabs->setTabEnabled(0, false);
         m_tabs->setTabToolTip(0, tr("The media has no video"));
@@ -397,6 +405,8 @@ ClipAttributes ClipAttributesDialog::result() const
         }
         a.audioTracks = all ? 0 : mask;
     }
+    if (m_cameraRaw)
+        a.cameraRaw = m_cameraRaw->settings();
     a.overrideTimecode = m_overrideTc->isChecked();
     if (a.overrideTimecode) {
         if (const auto f = timecode::parse(m_timecode->text(), m_tcRate))

@@ -120,6 +120,11 @@ void drawGlyph(QPainter& p, ColorGlyph glyph, const QColor& color)
         p.drawPath(path);
         break;
     }
+    case ColorGlyph::CameraRaw:
+        p.drawRect(QRectF(2.0, 5.0, 12, 8.5));
+        p.drawPolyline(QPolygonF({{5, 5}, {6.2, 2.8}, {9.8, 2.8}, {11, 5}}));
+        p.drawEllipse(QRectF(5.6, 6.8, 4.8, 4.8));
+        break;
     case ColorGlyph::Sizing:
         p.drawRect(QRectF(5.2, 5.2, 5.6, 5.6));
         p.drawPolyline(QPolygonF({{2, 5.5}, {2, 2}, {5.5, 2}}));
@@ -338,6 +343,11 @@ void drawGlyphKinoklip(QPainter& p, ColorGlyph glyph, const QColor& color)
         ring(p, 8, 8, 3.2);
         p.restore();
         dot(p, color, 8, 8, 1.1);
+        break;
+    case ColorGlyph::CameraRaw:
+        p.drawRect(QRectF(2.0, 5.0, 12, 8.5));
+        p.drawPolyline(QPolygonF({{5, 5}, {6.2, 2.8}, {9.8, 2.8}, {11, 5}}));
+        p.drawEllipse(QRectF(5.6, 6.8, 4.8, 4.8));
         break;
     case ColorGlyph::Sizing:
         p.drawRoundedRect(QRectF(2.5, 2.5, 11, 11), 1.5, 1.5);

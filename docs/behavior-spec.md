@@ -5035,3 +5035,13 @@ Adds to section 75. Tests: `tests/app/test_voiceover.cpp` (vo).
 | 377.14 | Record Cue needs an armed track: playback starts the pre-roll (0 to 20 s, default 4) before the cue, three 1 kHz beeps sound 3, 2 and 1 s before it (can be switched off), recording stops half a second after the out point, and the clip covers the cue only (the file keeps the pre-roll). | Done (same test); beeps and live playback not verified on a device |
 | 377.15 | Every recording of a cue is a take; the newest is chosen. Choosing another puts it back on the cue's range (one undo step). | Done (same test) |
 | 377.9 | macOS: the app declares why it uses the microphone and asks on first use. The Flatpak already has the `pulseaudio` socket, which covers recording. | Not verified on a Mac |
+## 376. Camera raw video (CinemaDNG)
+
+| # | Behaviour | Status |
+| --- | --- | --- |
+| 376.1 | Importing a folder makes its numbered .dng files one clip (LibRaw: Bayer mosaics, uncompressed or lossless JPEG, 10 to 16 bit). Frame rate and start timecode come from the files' FrameRate and TimeCodes tags; without them the project rate. A missing number holds the frame before. BaselineExposure is applied. | Done (test_cameraraw) |
+| 376.2 | A .wav in the same folder, named like the frames (shot.wav for shot_0001.dng) or like the folder, is the clip's sound. It is not copied by Collect Media or a single-file project. | Done (test_cameraraw) |
+| 376.3 | Frames are developed full size with the white and black level of the file and no automatic brightening, so they do not flicker. A single DNG photo with default settings looks as before (half size). | Done |
+| 376.4 | Camera Raw (Color page palette and a tab of Clip Attributes): Decode Using Camera Metadata or Clip; white balance as shot, presets, temperature and tint; exposure, highlights, shadows, highlight recovery, sharpness (0 = off); decode quality Automatic (a sequence plays at half size), Full, or Half for playback (export is full). Stored per media item, so every clip of it follows; the palette also changes the raw clips selected in the clips strip, one undo step. | Done (test_cameraraw) |
+| 376.5 | Demosaicing and development run on the processor (PPG for sequences, AHD for photos), so the graphics card and the processor renderer show the same picture. With highlight recovery, values above white are kept in a half-float copy for the clip's effects and grade, as in 368. | Done (test_cameraraw cardAndProcessorAgree) |
+| 376.6 | The Source viewer, thumbnails and the Compositing page show the default development, not the clip's settings. ProRes RAW, BRAW and R3D do not use this panel. | Open |
