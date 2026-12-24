@@ -287,6 +287,22 @@ jobs:
           cd "$KK_BUILD_DIR"
           ./test_timelinespeed 2>&1 | grep -aE "SPEED|PIXELS|FAIL|Totals"
 
+      - name: OpenGL tests on an X server (Mesa llvmpipe)
+        # "offscreen" has no OpenGL in this container, so the tests with the ctest label gl skip their graphics
+        # cases above; here they run them on Mesa's software OpenGL.
+        if: ${{ !cancelled() && inputs.tests != 'none' && inputs.tests != 'leaks' }}
+        env:
+          GALLIUM_DRIVER: llvmpipe
+          LIBGL_ALWAYS_SOFTWARE: 1
+          QT_QPA_PLATFORM: xcb
+        run: |
+          apt-get install -y --no-install-recommends libgl1-mesa-dri > /dev/null
+          SEL="-L quick -L gl"
+          if [ -n "${{ inputs.only }}" ]; then SEL="-L gl -R ${{ inputs.only }}"; fi
+          xvfb-run -a -s '-screen 0 1920x1080x24 +extension GLX' \
+            ctest --test-dir "$KK_BUILD_DIR" $SEL -E '^(test_theme|test_translations|test_formats|test_titlelayers|test_textfit)$' \
+              -j2 --timeout 600 --no-tests=ignore --output-on-failure
+
       - name: Fractional display scales on an X server
         if: ${{ !cancelled() && inputs.tests != 'none' }}
         run: |
