@@ -26,6 +26,7 @@ AiFrameStatus::AiFrameStatus(aiframes::FrameModel model, QWidget* parent)
     auto* buttons = new QHBoxLayout;
     m_download = new QPushButton(tr("Download Model..."));
     m_download->setObjectName(QStringLiteral("AiFrameDownload"));
+    m_download->setToolTip(tr("Download the AI model. It is only downloaded when you ask."));
     m_cancel = new QPushButton(tr("Cancel"));
     m_cancel->setObjectName(QStringLiteral("AiFrameCancel"));
     m_cancel->setToolTip(tr("Stop making the AI pictures of the viewer. An export still waits "

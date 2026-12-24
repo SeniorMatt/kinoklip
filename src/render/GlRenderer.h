@@ -21,12 +21,14 @@
 #include "render/TitleRenderer.h"
 
 #include <QHash>
+#include <QImage>
 #include <QThreadPool>
 
 #include <atomic>
 #include <deque>
 #include <functional>
 #include <memory>
+#include <utility>
 #include <vector>
 
 class QOffscreenSurface;
