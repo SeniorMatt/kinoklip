@@ -9,6 +9,7 @@
 #include "media/MediaInfo.h"
 #include "media/StreamTrim.h"
 #include "render/Compositor.h"
+#include "pack/Container.h"
 #include "pack/EmbeddedMedia.h"
 #include "pack/ProjectPackage.h"
 
@@ -256,7 +257,8 @@ bool verifiedCopy(const QString& source, const QString& target, Work& work, QStr
         if (!work.tick(start + pos))
             return fail(tr("Cancelled"));
     }
-    if (!out.flush())
+    // On the disk, not only in memory: a move removes the original later.
+    if (!out.flush() || !pack::syncFile(out))
         return fail(tr("Cannot write %1: %2").arg(target, out.errorString()));
     const qint64 modified = QFileInfo(source).lastModified().toMSecsSinceEpoch();
     if (modified > 0)
@@ -269,6 +271,7 @@ bool verifiedCopy(const QString& source, const QString& target, Work& work, QStr
     copy.close();
     if (!QFile::rename(temp, target))
         return fail(tr("Cannot write %1").arg(target));
+    pack::syncDirectory(QFileInfo(target).absolutePath());
     work.written.append(target);
     work.done = start + in.size();
     return true;
