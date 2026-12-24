@@ -15,8 +15,10 @@
 #include <QJsonObject>
 #include <QRegularExpression>
 #include <QSaveFile>
+#include <QTemporaryDir>
 
 #include <algorithm>
+#include <optional>
 #include <vector>
 
 namespace kk::pack {
@@ -36,6 +38,8 @@ QString L(const char* s)
 struct Copier
 {
     Progress progress;
+    bool secondHalf = false; ///< trimming was the first half of the progress bar
+    QString staged; ///< files below this folder are moved, not copied
     qint64 done = 0;
     qint64 total = 0;
     bool cancelled = false;
@@ -43,7 +47,7 @@ struct Copier
     bool tick(qint64 n)
     {
         done += n;
-        if (progress && !progress(done, total)) {
+        if (progress && !progress(secondHalf ? total + done : done, secondHalf ? 2 * total : total)) {
             cancelled = true;
             return false;
         }
@@ -54,6 +58,12 @@ struct Copier
     bool copy(const QString& source, const QString& dest, QString* error)
     {
         QDir().mkpath(QFileInfo(dest).absolutePath());
+        // A trimmed file of the staging folder (same volume) only changes its place.
+        if (!staged.isEmpty() && source.startsWith(staged)) {
+            const qint64 size = QFileInfo(source).size();
+            if (QFile::rename(source, dest))
+                return tick(size);
+        }
         RangeFile in;
         if (!in.openPath(source, error))
             return false;
@@ -138,6 +148,18 @@ public:
         if (it != m_rel.constEnd())
             return it.value();
         const QString rel = nextFolder(group) + QFileInfo(source).fileName();
+        jobs.append({source, rel});
+        m_rel.insert(key, rel);
+        return rel;
+    }
+
+    /// @p source at a chosen place (the folder of a linked bin), unless it is planned already.
+    QString addAt(const QString& group, const QString& source, const QString& rel)
+    {
+        const QString key = group + QLatin1Char('\n') + source;
+        const auto it = m_rel.constFind(key);
+        if (it != m_rel.constEnd())
+            return it.value();
         jobs.append({source, rel});
         m_rel.insert(key, rel);
         return rel;
@@ -236,8 +258,60 @@ ArchiveResult exportArchive(const QByteArray& projectJson, const QString& baseDi
     QJsonObject root = parsed.object();
     Plan plan;
 
+    // "Only used media" / "Trim used media": the document and the files to copy change first.
+    std::optional<QTemporaryDir> staging;
+    Copier copier;
+    copier.progress = progress;
+    if (!options.selection.changesNothing()) {
+        staging.emplace(folder.absolutePath() + QStringLiteral(".cut-XXXXXX"));
+        if (!staging->isValid()) {
+            result.error = QStringLiteral("Cannot create %1").arg(folder.absolutePath());
+            return result;
+        }
+        SelectionOptions selection = options.selection;
+        selection.unlinkBins = false; // the links move into the archive (below)
+        const PreparedMedia prepared = prepareMedia(projectJson, baseDirPath, selection,
+            staging->path(), [&](qint64 done, qint64 total) {
+                return !progress || progress(done, 2 * total);
+            });
+        if (prepared.status != Status::Ok) {
+            result.status = prepared.status;
+            result.error = prepared.error;
+            return result;
+        }
+        root = QJsonDocument::fromJson(prepared.json).object();
+        result.removedMedia = prepared.removed;
+        result.trimmedMedia = prepared.trimmed;
+        result.notes = prepared.notes;
+        copier.secondHalf = prepared.trimmed > 0;
+        copier.staged = staging->path() + QLatin1Char('/');
+    }
+
+    // Bins linked to a folder (spec 366): their files keep their places below one folder per
+    // link, so the restored bin is linked to that folder and works on.
+    QVector<std::pair<QString, QString>> folderLinks; // the linked folder, its place in the archive
+    QHash<QString, QString> originalPaths; // item id -> path before trimming
+    for (const QJsonValue& v : parsed.object().value(QLatin1String("mediaPool")).toObject()
+             .value(QLatin1String("items")).toArray()) {
+        originalPaths.insert(v.toObject().value(QLatin1String("id")).toString(),
+            v.toObject().value(QLatin1String("path")).toString());
+    }
+
     // Media pool items.
     QJsonObject pool = root.value(QLatin1String("mediaPool")).toObject();
+    QJsonArray bins = pool.value(QLatin1String("bins")).toArray();
+    for (qsizetype i = 0; i < bins.size(); ++i) {
+        QJsonObject bin = bins.at(i).toObject();
+        const QString linked = bin.value(QLatin1String("folder")).toString();
+        if (linked.isEmpty())
+            continue;
+        const QString rel = QStringLiteral("Media/Linked/%1").arg(folderLinks.size() + 1);
+        folderLinks.append({QDir::cleanPath(linked), rel});
+        bin[QLatin1String("folder")] = folder.absoluteFilePath(rel);
+        bin[QLatin1String("folderRelative")] = rel;
+        bins.replace(i, bin);
+    }
+    pool[QLatin1String("bins")] = bins;
     QJsonArray items = pool.value(QLatin1String("items")).toArray();
     for (qsizetype i = 0; i < items.size(); ++i) {
         QJsonObject item = items.at(i).toObject();
@@ -251,7 +325,18 @@ ArchiveResult exportArchive(const QByteArray& projectJson, const QString& baseDi
                                       .arg(item.value(QLatin1String("name")).toString(path)));
             continue;
         }
-        const QString rel = addSource(plan, QStringLiteral("Media"), source);
+        QString rel;
+        const QString original = originalPaths.value(item.value(QLatin1String("id")).toString());
+        for (const auto& [linked, place] : std::as_const(folderLinks)) {
+            if (original.startsWith(linked + QLatin1Char('/'))
+                && !source.contains(QLatin1Char('%'))) {
+                rel = plan.addAt(QStringLiteral("Media"), source,
+                    place + original.mid(linked.size()));
+                break;
+            }
+        }
+        if (rel.isEmpty())
+            rel = addSource(plan, QStringLiteral("Media"), source);
         item[QLatin1String("path")] = folder.absoluteFilePath(rel);
         item[QLatin1String("relativePath")] = rel;
         item.remove(QLatin1String("embedded"));
@@ -317,8 +402,6 @@ ArchiveResult exportArchive(const QByteArray& projectJson, const QString& baseDi
     }
 
     // Copy.
-    Copier copier;
-    copier.progress = progress;
     for (const Job& job : std::as_const(plan.jobs))
         copier.total += sizeOf(job.source);
     const auto fail = [&](Status status, const QString& why) {
@@ -333,6 +416,8 @@ ArchiveResult exportArchive(const QByteArray& projectJson, const QString& baseDi
     };
     if (!QDir().mkpath(folder.absolutePath()))
         return fail(Status::Failed, QStringLiteral("Cannot create %1").arg(folder.absolutePath()));
+    for (const auto& link : std::as_const(folderLinks))
+        QDir().mkpath(folder.absoluteFilePath(link.second));
     for (const Job& job : std::as_const(plan.jobs)) {
         QString error;
         if (!copier.copy(job.source, folder.absoluteFilePath(job.destRel), &error))
@@ -478,6 +563,18 @@ RestoreResult restoreArchive(const QString& archiveFolder, const QString& target
         items.replace(i, item);
     }
     pool[QLatin1String("items")] = items;
+    QJsonArray bins = pool.value(QLatin1String("bins")).toArray();
+    for (qsizetype i = 0; i < bins.size(); ++i) {
+        QJsonObject bin = bins.at(i).toObject();
+        const QString rel = bin.value(QLatin1String("folderRelative")).toString();
+        if (!rel.startsWith(QLatin1String("Media/Linked/")))
+            continue;
+        QDir().mkpath(target.absoluteFilePath(rel));
+        bin[QLatin1String("folder")] = target.absoluteFilePath(rel);
+        bins.replace(i, bin);
+    }
+    if (!bins.isEmpty())
+        pool[QLatin1String("bins")] = bins;
     root[QLatin1String("mediaPool")] = pool;
     QJsonArray links = root.value(QLatin1String("mediaLinks")).toArray();
     for (qsizetype i = 0; i < links.size(); ++i) {

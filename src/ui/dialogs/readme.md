@@ -6,6 +6,7 @@ Owned by the panels agent.
 |---|---|
 | `ProjectSettingsDialog.h` | Resolve-style section list: Master Settings (resolution presets + custom, pixel aspect, timeline / playback frame rate, video monitoring), Image Scaling, Audio, General Options (name, autosave), Optimized Media and Render Cache (proxy / optimized resolution and format, render cache format, background caching, User mode options -> `Project::setCacheSettings()`, not undoable); applied with `Project::setSettings()` = one undo step |
 | `PreferencesDialog.h` | Resolve-style window: System / User tabs, section list, the registered `SettingsPage`s of a section stacked under headings; Save / Cancel |
+| `MediaSelectionWidget.h` | "Only used media" / "trim with handles" choices (Export Project Archive, Media Management) |
 | `PluginsPage.*` | Preferences > Plugins (docs/plugins/installing-plugins.md): the installed plugins, install / uninstall / enable (a plugin with scripts asks first) / reload, details with problems and permissions |
 | `PresetsPage.*` | Preferences > Presets (spec 275, #74): the global Inspector presets, the Inspector rows on a stand-in clip to edit the selected one, the question to update the clips that use it, Delete Preset |
 | `PreferencePages.cpp` | the standard pages + `applyStartupPreferences()` / `applyRuntimePreferences()` (see the table below) |

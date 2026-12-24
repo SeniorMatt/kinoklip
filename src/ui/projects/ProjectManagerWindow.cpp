@@ -3,7 +3,9 @@
 #include "ui/projects/ProjectManagerWindow.h"
 
 #include "core/Plural.h"
+#include "core/Preferences.h"
 #include "pack/EmbeddedMedia.h"
+#include "pack/ProjectArchive.h"
 #include "pack/ProjectPackage.h"
 #include "platform/FileDialogs.h"
 #include "platform/FileManager.h"
@@ -885,6 +887,37 @@ void ProjectManagerWindow::importProject()
         m_model->dropPaths(files, m_model->folder()); // the same path as a drop from outside
 }
 
+void ProjectManagerWindow::restoreArchive()
+{
+    if (m_model->isRecent())
+        showFolder();
+    const QString archive = platform::getExistingDirectory(
+        this, tr("Restore Project Archive: Choose the Archive Folder"), QLatin1String(kLastDirKey));
+    if (archive.isEmpty())
+        return;
+    if (!pack::isArchiveFolder(archive)) {
+        QMessageBox::warning(this, tr("Restore Project Archive"),
+            tr("%1 is not a project archive.").arg(QDir::toNativeSeparators(archive)));
+        return;
+    }
+    // A new folder of the shown library folder; what is there stays.
+    const QString name = QFileInfo(archive).completeBaseName();
+    const QDir folder(m_model->folder());
+    QString target = folder.absoluteFilePath(name);
+    for (int n = 2; QFileInfo::exists(target); ++n)
+        target = folder.absoluteFilePath(QStringLiteral("%1 %2").arg(name).arg(n));
+    pack::RestoreResult result;
+    runWithProgress(this, tr("Restore Project Archive"),
+        tr("Copying the archive into %1…").arg(QDir::toNativeSeparators(target)),
+        [&](const TaskProgress& progress) {
+            result = pack::restoreArchive(archive, target, prefs::renderCacheDirectory(), progress);
+        });
+    m_model->refresh();
+    if (result.status == pack::Status::Failed)
+        QMessageBox::critical(this, tr("Restore Project Archive"),
+            tr("The project archive could not be restored: %1").arg(result.error));
+}
+
 void ProjectManagerWindow::exportSelected()
 {
     exportProject(false);
@@ -1010,6 +1043,7 @@ void ProjectManagerWindow::showContextMenu(QAbstractItemView* view, const QPoint
         menu.addAction(tr("New F&older…"), this, &ProjectManagerWindow::newFolder)
             ->setEnabled(!m_model->isRecent());
         menu.addAction(tr("&Import…"), this, &ProjectManagerWindow::importProject);
+        menu.addAction(tr("Restore Project &Archive…"), this, &ProjectManagerWindow::restoreArchive);
         menu.addSeparator();
         menu.addAction(
             tr("Show in &File Manager"), this, &ProjectManagerWindow::showSelectedInFileManager);

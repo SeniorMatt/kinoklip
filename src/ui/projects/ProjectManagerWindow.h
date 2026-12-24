@@ -137,6 +137,8 @@ public slots:
     void deleteSelected(); ///< to the trash, with confirmation; missing projects leave Recent
     void removeSelectedFromRecent();
     void showSelectedInFileManager(); ///< the current item, or the shown folder
+    /// Restore Project Archive into the shown folder of the library (spec 378).
+    void restoreArchive();
     void importProject(); ///< file dialog, copies into the shown folder
     void exportSelected(); ///< save dialog (either kind; another kind converts)
     /// Export as a single file: the save dialog offers `.kinoklip` first (Pack).
