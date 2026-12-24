@@ -1046,13 +1046,16 @@ void VoiceOverController::placeTake(Take& take)
         || project->activeTimelineUid() != m_armedTimeline)
         return;
     const Rational fps = data.fps;
-    const int64_t mediaUs
-        = item->info.durationUs > 0 ? item->info.durationUs : take.sampleFrames * 1000000 / take.sampleRate;
+    const int64_t mediaUs = item->info.durationUs > 0
+        ? item->info.durationUs
+        : take.sampleFrames * 1000000 / take.sampleRate;
     // The sound reaches the file `latency` after it happened: skip that much at the head
     // so the voice sits where it was spoken against the picture (sub-frame exact).
     // An ADR take starts at its cue; what was recorded in the pre-roll stays in the file.
     const int64_t origin = m_cue ? m_cue->in : take.startFrame;
-    int64_t skipUs = std::clamp<int64_t>(take.latencyUs + framesToUs(origin - take.startFrame, fps), -60'000'000, std::max<int64_t>(0, mediaUs - 1));
+    int64_t skipUs
+        = std::clamp<int64_t>(take.latencyUs + framesToUs(origin - take.startFrame, fps),
+            -60'000'000, std::max<int64_t>(0, mediaUs - 1));
     // A negative delay (a negative manual offset): the take starts later on the timeline.
     int64_t lateFrames = 0;
     if (skipUs < 0) {
