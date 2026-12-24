@@ -4,6 +4,7 @@
 
 #include "core/TimelineData.h"
 
+#include <QDateTime>
 #include <QCoreApplication>
 #include <QFileInfo>
 #include <QRegularExpression>
@@ -527,6 +528,9 @@ QJsonObject ExportSettings::toJson() const
             o[QStringLiteral("clipHandles")] = clipHandles;
         }
     }
+    if (chapters) {
+        o[QStringLiteral("chapters")] = true;
+    }
     return o;
 }
 
@@ -621,7 +625,49 @@ ExportSettings ExportSettings::fromJson(const QJsonObject& o, const ExportSettin
                                                      : ClipNaming::ClipName;
     }
     s.clipHandles = std::clamp(int(num(o, "clipHandles", s.clipHandles)), 0, 1000);
+    s.chapters = o.value(QLatin1String("chapters")).toBool(false);
     return s;
+}
+
+QVector<ExportChapter> markerChapters(const TimelineData& timeline, int64_t first, int64_t end)
+{
+    QVector<ExportChapter> chapters;
+    const double msPerFrame = 1000.0 / timeline.fps.toDouble();
+    auto ms = [&](int64_t frame) { return int64_t(std::llround(double(frame - first) * msPerFrame)); };
+    for (const Marker& marker : timeline.markers) { // sorted by frame
+        if (marker.frame < first || marker.frame >= end)
+            continue;
+        if (chapters.isEmpty() && marker.frame > first)
+            chapters.append({0, 0, QCoreApplication::translate("kk::exporter", "Start")});
+        const QString title = marker.name.isEmpty()
+            ? QCoreApplication::translate("kk::exporter", "Chapter %1").arg(chapters.size() + 1)
+            : marker.name;
+        chapters.append({ms(marker.frame), 0, title});
+    }
+    for (qsizetype i = 0; i < chapters.size(); ++i)
+        chapters[i].endMs = i + 1 < chapters.size() ? chapters[i + 1].startMs : ms(end);
+    return chapters;
+}
+
+QString expandFileNameTokens(const QString& name, const QString& project,
+    const QString& timeline, const QDateTime& when)
+{
+    auto safe = [](QString value) {
+        static const QString kForbidden = QStringLiteral("/\\:*?\"<>|");
+        for (QChar& c : value) {
+            if (kForbidden.contains(c) || c < QLatin1Char(' '))
+                c = QLatin1Char('-');
+        }
+        return value.trimmed();
+    };
+    QString out = name;
+    out.replace(QLatin1String("%{Project}"), safe(project), Qt::CaseInsensitive);
+    out.replace(QLatin1String("%{Timeline}"), safe(timeline), Qt::CaseInsensitive);
+    out.replace(QLatin1String("%{Date}"), when.toString(QStringLiteral("yyyy-MM-dd")),
+        Qt::CaseInsensitive);
+    out.replace(
+        QLatin1String("%{Time}"), when.toString(QStringLiteral("HH-mm")), Qt::CaseInsensitive);
+    return out;
 }
 
 QString sequencePattern(const QString& path)

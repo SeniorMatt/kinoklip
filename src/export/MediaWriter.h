@@ -35,6 +35,8 @@ public:
     /// Sets metadata @p key (e.g. "language", "title") of stream @p streamIndex (before
     /// writeHeader()). Empty values are skipped.
     void setStreamMetadata(int streamIndex, const char* key, const QString& value);
+    /// Adds a chapter from @p startMs to @p endMs (before writeHeader()).
+    void addChapter(int64_t startMs, int64_t endMs, const QString& title);
     /// Opens the file and writes the header. @p faststart: moov atom at the front (second
     /// pass at finish(), MP4/MOV/M4A only). @p startNumber: first number of image sequences.
     [[nodiscard]] bool writeHeader(bool faststart, int startNumber, QString* error);

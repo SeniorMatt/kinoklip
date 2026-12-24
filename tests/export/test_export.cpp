@@ -73,6 +73,59 @@ private Q_SLOTS:
         qInfo("compositor: %s", qPrintable(m_compositor->backendDescription()));
     }
 
+    // 380.13: the tokens of the render file name.
+    void fileNameTokensAreFilledIn()
+    {
+        const QDateTime when(QDate(2026, 12, 24), QTime(18, 5));
+        QCOMPARE(expandFileNameTokens(QStringLiteral("%{Project} - %{timeline} %{Date} %{Time}"),
+                     QStringLiteral("My/film"), QStringLiteral("Cut 2"), when),
+            QStringLiteral("My-film - Cut 2 2026-12-24 18-05"));
+        QCOMPARE(expandFileNameTokens(QStringLiteral("plain %{Other}"), {}, {}, when),
+            QStringLiteral("plain %{Other}"));
+    }
+
+    // 380.14: markers become chapters, in the settings and in the written file.
+    void markersBecomeChapters()
+    {
+        if (!m_skip.isEmpty())
+            QSKIP(qPrintable(m_skip));
+        TimelineData data = m_project->timeline()->data();
+        data.fps = {25, 1};
+        data.markers.clear();
+        QVERIFY(markerChapters(data, 0, 50).isEmpty());
+        data.markers.append(Marker {10, QStringLiteral("Second")});
+        data.markers.append(Marker {20, QString()});
+        data.markers.append(Marker {60, QStringLiteral("outside")});
+        const auto chapters = markerChapters(data, 0, 50);
+        QCOMPARE(chapters.size(), 3);
+        QCOMPARE(chapters[0].title, QStringLiteral("Start"));
+        QCOMPARE(chapters[0].endMs, int64_t(400));
+        QCOMPARE(chapters[1].title, QStringLiteral("Second"));
+        QCOMPARE(chapters[2].title, QStringLiteral("Chapter 3"));
+        QCOMPARE(chapters[2].startMs, int64_t(800));
+        QCOMPARE(chapters[2].endMs, int64_t(2000));
+
+        ExportSettings settings;
+        settings.chapters = true;
+        QVERIFY(ExportSettings::fromJson(settings.toJson(), ExportSettings {}).chapters);
+        settings.range = RangeMode::Custom;
+        settings.rangeIn = 0;
+        settings.rangeOut = 49;
+        settings.video.encoder = EncoderBackend::Software;
+        settings.outputPath = m_dir.filePath(QStringLiteral("chapters.mp4"));
+        ExportJob job(settings, std::make_shared<const TimelineData>(data),
+            makeMediaPathMap(m_project->mediaPool()->state()));
+        job.setCompositor(m_compositor.get());
+        const ExportResult r = job.run();
+        QVERIFY2(r.ok, qPrintable(r.error));
+        AVFormatContext* format = nullptr;
+        QCOMPARE(
+            avformat_open_input(&format, r.outputPath.toUtf8().constData(), nullptr, nullptr), 0);
+        const unsigned count = format->nb_chapters;
+        avformat_close_input(&format);
+        QCOMPARE(count, 3u);
+    }
+
     void cleanupTestCase() { m_compositor.reset(); }
 
     void summaryLineNamesTheRealPatternAndKind()

@@ -833,6 +833,10 @@ ExportResult ExportJob::runStreams(const ProgressCallback& progress)
     // earlier file of the same name stays until the video is complete.
     auto startOutput = [&]() -> bool {
         outputStarted = true;
+        if (s.chapters && !sequence) {
+            for (const ExportChapter& c : markerChapters(tl, first, first + total))
+                writer.addChapter(c.startMs, c.endMs, c.title);
+        }
         if (!writer.writeHeader(container->faststart && !isMasteringCodec(s.video.codec), 0, &error))
             return false;
         // Captions are tiny: all of them are queued right away; the interleaving writer holds
