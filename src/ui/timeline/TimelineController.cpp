@@ -615,6 +615,8 @@ int TimelineController::splitAtSceneCuts(const QVector<quint64>& clipIds, double
         if (!f.frames.isEmpty())
             found << f;
     }
+    if (stop && stop())
+        return 0; // Cancel: a half searched timeline is left as it was (spec 380.12)
     int cuts = 0;
     runEdit(project(), tr("Detect Scene Cuts"), [&](TimelineData& data) {
         for (Found& f : found) {

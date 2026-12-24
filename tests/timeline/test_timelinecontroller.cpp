@@ -152,6 +152,10 @@ private slots:
         clip.sourceInUs = 0;
         clip.sourceDurationUs = 3'000'000;
         const quint64 clipId = t.put(kV1, clip);
+        // 380.12: cancelled after the first cut was found, nothing is split.
+        int calls = 0;
+        QCOMPARE(t.c.splitAtSceneCuts({clipId}, 0.3, [&calls] { return ++calls > 40; }), 0);
+        QCOMPARE(layout(t.f.view(), kV1), QStringLiteral("10:75"));
         QCOMPARE(t.c.splitAtSceneCuts({clipId}, 0.3), 2);
         QCOMPARE(layout(t.f.view(), kV1), QStringLiteral("10:25 35:25 60:25"));
         // The shots keep the right part of the source.
