@@ -137,7 +137,126 @@ void moveShapePoint(CompNode& n, int64_t frame, int index, QPointF to, QSizeF si
     n.params.setStatic(nodekeys::PlanarLayerList, tracking::encodeLayers(layers));
 }
 
+/// Puts a point into the active layer's shape after point @p side, where @p at is on @p frame.
+/// It is stored on the shape's own frame, so the track already made moves it like the others.
+int addShapePoint(CompNode& n, int64_t frame, int side, QPointF at, QSizeF size)
+{
+    tracking::PlanarLayers layers = tracking::decodeLayers(
+        n.params.staticValue(nodekeys::PlanarLayerList, QString()).toString());
+    const int active = std::clamp(
+        int(std::lround(n.params.value(nodekeys::PlanarActiveLayer, 0, 0))), 0,
+        std::max(0, int(layers.size()) - 1));
+    if (layers.isEmpty() || size.isEmpty() || side < 0 || side >= layers[active].points.size())
+        return -1;
+    bool invertible = false;
+    const QTransform back
+        = tracking::layerMotion(layers[active], frame, size).inverted(&invertible);
+    if (!invertible)
+        return -1;
+    const QPointF px
+        = back.map(QPointF(at.x() * size.width(), (1 - at.y()) * size.height()));
+    layers[active].points.insert(
+        side + 1, QPointF(px.x() / size.width(), 1 - px.y() / size.height()));
+    n.params.setStatic(nodekeys::PlanarLayerList, tracking::encodeLayers(layers));
+    return side + 1;
+}
+
+/// Removes @p gone from the active layer's shape, unless fewer than three points would stay.
+bool removeShapePoints(CompNode& n, const QSet<int>& gone)
+{
+    tracking::PlanarLayers layers = tracking::decodeLayers(
+        n.params.staticValue(nodekeys::PlanarLayerList, QString()).toString());
+    const int active = std::clamp(
+        int(std::lround(n.params.value(nodekeys::PlanarActiveLayer, 0, 0))), 0,
+        std::max(0, int(layers.size()) - 1));
+    if (layers.isEmpty() || layers[active].points.size() - gone.size() < 3)
+        return false;
+    for (int i = int(layers[active].points.size()) - 1; i >= 0; --i) {
+        if (gone.contains(i))
+            layers[active].points.removeAt(i);
+    }
+    n.params.setStatic(nodekeys::PlanarLayerList, tracking::encodeLayers(layers));
+    return true;
+}
+
 } // namespace
+
+QSet<int> CompViewerOverlay::selectedShapePoints() const
+{
+    const std::optional<State> s = state();
+    // Another node, another layer or another number of points (undo): nothing is selected.
+    if (!s || !s->planarNode || m_shapeSelNode != m_session->currentNode()
+        || m_shapeSelLayer != s->activeShape || m_shapeSelCount != s->shapePoints.size())
+        return {};
+    return m_shapeSel;
+}
+
+void CompViewerOverlay::setShapeSelection(const State& s, const QSet<int>& points)
+{
+    m_shapeSel = points;
+    m_shapeSelNode = m_session ? m_session->currentNode() : 0;
+    m_shapeSelLayer = s.activeShape;
+    m_shapeSelCount = int(s.shapePoints.size());
+    update();
+}
+
+int CompViewerOverlay::shapeSideAt(const State& s, QPointF pos) const
+{
+    const qsizetype points = s.shapePoints.size();
+    if (s.activeShape >= s.shapes.size() || points < 3)
+        return -1;
+    // The drawn outline has the same number of straight pieces for every side.
+    const QPolygonF& outline = s.shapes[s.activeShape];
+    const qsizetype per = outline.size() / points;
+    int best = -1;
+    double bestDist = 6.0;
+    for (qsizetype i = 0; per > 0 && i < outline.size(); ++i) {
+        const QPointF a = toWidget(outline[i]);
+        const QPointF ab = toWidget(outline[(i + 1) % outline.size()]) - a;
+        const double len2 = ab.x() * ab.x() + ab.y() * ab.y();
+        const double u = len2 > 1e-9
+            ? std::clamp(((pos.x() - a.x()) * ab.x() + (pos.y() - a.y()) * ab.y()) / len2, 0.0, 1.0)
+            : 0.0;
+        const double d = length(a + ab * u - pos);
+        if (d < bestDist) {
+            bestDist = d;
+            best = int(i / per);
+        }
+    }
+    return best;
+}
+
+int CompViewerOverlay::insertShapePoint(int side, QPointF pos)
+{
+    const quint64 id = m_session->currentNode();
+    const int64_t frame = m_session->compFrame();
+    const QSizeF size = m_session->frameSize();
+    const QPointF at = toNormalised(pos);
+    int added = -1;
+    m_session->modifyLive([&](Composition& comp) {
+        CompNode* n = comp.node(id);
+        if (n && !n->locked)
+            added = addShapePoint(*n, frame, side, at, size);
+    });
+    return added;
+}
+
+void CompViewerOverlay::deleteShapePoints()
+{
+    const QSet<int> gone = selectedShapePoints();
+    const std::optional<State> s = state();
+    if (gone.isEmpty() || !s || s->locked || s->shapePoints.size() - gone.size() < 3)
+        return;
+    const quint64 id = m_session->currentNode();
+    m_session->edit(gone.size() > 1 ? tr("Delete Points") : tr("Delete Point"),
+        [id, gone](Composition& c) {
+            CompNode* n = c.node(id);
+            return n && !n->locked && removeShapePoints(*n, gone);
+        });
+    m_shapeSel.clear();
+    setSelectedPoint(-1);
+    update();
+}
 
 CompViewerOverlay::CompViewerOverlay(CompSession* session, ViewerSurface* surface, int viewerIndex)
     : QWidget(surface->widget())
@@ -405,6 +524,14 @@ bool CompViewerOverlay::event(QEvent* event)
     // Delete removes the selected track points, not the node.
     if (event->type() == QEvent::ShortcutOverride && cameraNode()
         && !m_session->trackSelection().isEmpty()) {
+        const int key = static_cast<QKeyEvent*>(event)->key();
+        if (key == Qt::Key_Delete || key == Qt::Key_Backspace) {
+            event->accept();
+            return true;
+        }
+    }
+    // And the selected points of a Planar Tracker shape.
+    if (event->type() == QEvent::ShortcutOverride && !selectedShapePoints().isEmpty()) {
         const int key = static_cast<QKeyEvent*>(event)->key();
         if (key == Qt::Key_Delete || key == Qt::Key_Backspace) {
             event->accept();
@@ -719,6 +846,12 @@ CompViewerOverlay::Handle CompViewerOverlay::handleAt(QPointF pos, int* pointInd
                 return Handle::Point;
             }
         }
+        // On the active shape's outline: a press puts a point there.
+        if (const int side = s->planarNode && !s->locked ? shapeSideAt(*s, pos) : -1; side >= 0) {
+            if (pointIndex)
+                *pointIndex = side;
+            return Handle::Segment;
+        }
         // Inside the quad: drag the whole region (the cross at its centre is the grip).
         return quad.containsPoint(pos, Qt::OddEvenFill) ? Handle::Centre : Handle::None;
     }
@@ -961,6 +1094,17 @@ void CompViewerOverlay::paintEvent(QPaintEvent*)
         }
         for (const QPointF& pt : s->shapePoints)
             handle(toWidget(pt));
+        const QSet<int> selected = selectedShapePoints();
+        for (const int i : selected) {
+            p.setPen(QPen(Qt::black, 1.0));
+            p.setBrush(sc.selection);
+            p.drawEllipse(toWidget(s->shapePoints[i]), 4.5, 4.5);
+        }
+        if (m_shapeBox) {
+            p.setBrush(Qt::NoBrush);
+            p.setPen(QPen(sc.selection, 1.0, Qt::DashLine));
+            p.drawRect(QRectF(*m_shapeBox, m_shapeBoxEnd).normalized());
+        }
         if (m_drawing)
             paintDrawn(p, *s);
         return;
@@ -1174,6 +1318,34 @@ void CompViewerOverlay::mousePressEvent(QMouseEvent* event)
         event->accept();
         return;
     }
+    const std::optional<State> planar = state();
+    const bool shapes = planar && planar->planarNode && !planar->locked
+        && !planar->shapePoints.isEmpty() && event->button() == Qt::LeftButton;
+    const bool more = event->modifiers() & (Qt::ShiftModifier | Qt::ControlModifier);
+    if (shapes && (h == Handle::None || (h == Handle::Centre && more))) {
+        // A box around several points of the shape.
+        m_shapeBox = m_shapeBoxEnd = event->position();
+        setFocus(Qt::MouseFocusReason);
+        event->accept();
+        return;
+    }
+    if (shapes) {
+        const int shapePoint = h == Handle::Point ? point - int(planar->points.size()) : -1;
+        QSet<int> selected = selectedShapePoints();
+        if (shapePoint >= 0 && more) {
+            // Shift / Ctrl: in or out of the selection, nothing moves.
+            if (!selected.remove(shapePoint))
+                selected.insert(shapePoint);
+            setShapeSelection(*planar, selected);
+            setFocus(Qt::MouseFocusReason);
+            event->accept();
+            return;
+        }
+        if (shapePoint >= 0 && !selected.contains(shapePoint))
+            setShapeSelection(*planar, {shapePoint});
+        else if (shapePoint < 0)
+            setShapeSelection(*planar, {});
+    }
     if (h == Handle::None || !m_session) {
         event->ignore();
         return;
@@ -1199,11 +1371,26 @@ void CompViewerOverlay::mousePressEvent(QMouseEvent* event)
     if (h == Handle::Point && m_pressState && m_pressState->roto && m_snapSource)
         m_snapImage = m_snapSource();
     const CompNode* n = m_session->composition().node(m_session->currentNode());
-    const bool addPoint = h == Handle::Segment && m_pressState
-        && m_pressState->keys.kind == compadapter::ViewerControl::Polygon;
+    const bool addOnShape = h == Handle::Segment && m_pressState && m_pressState->planarNode;
+    const bool addPoint = addOnShape
+        || (h == Handle::Segment && m_pressState
+            && m_pressState->keys.kind == compadapter::ViewerControl::Polygon);
     m_session->beginGesture(
         tr("%1 %2").arg(addPoint ? tr("Add Point") : tr(labels[int(h)]), n ? n->name : QString()));
-    if (addPoint) {
+    if (addOnShape) {
+        const int added = insertShapePoint(point, event->position());
+        if (added < 0) {
+            m_session->cancelGesture();
+            m_drag = Handle::None;
+            m_pressState.reset();
+            return;
+        }
+        m_drag = Handle::Point;
+        m_pressState = state();
+        m_dragPoint = int(m_pressState->points.size()) + added;
+        setShapeSelection(*m_pressState, {added});
+        setSelectedPoint(m_dragPoint);
+    } else if (addPoint) {
         // A press on a side puts a point there; the drag then moves it.
         double t = 0.5;
         const int side = sideAt(*m_pressState, event->position(), &t);
@@ -1232,6 +1419,12 @@ void CompViewerOverlay::mouseMoveEvent(QMouseEvent* event)
 {
     if (m_pointNode && m_session) {
         point(event->position(), false);
+        event->accept();
+        return;
+    }
+    if (m_shapeBox) {
+        m_shapeBoxEnd = event->position();
+        update();
         event->accept();
         return;
     }
@@ -1269,7 +1462,7 @@ void CompViewerOverlay::applyDrag(QPointF pos)
     QMap<QString, double> scalars;
     std::optional<std::pair<int, QPointF>> movedPoint; ///< polygon point index, new position
     std::function<void(MaskPath&)> pathEdit; ///< Bezier / Text path: edits the path in place
-    std::optional<std::pair<int, QPointF>> movedShape; ///< planar shape point, normalised
+    QVector<std::pair<int, QPointF>> movedShapes; ///< planar shape points, normalised
     int activate = 0; ///< Tracker: the pattern that becomes the active one
     switch (m_drag) {
     case Handle::Centre: {
@@ -1377,7 +1570,15 @@ void CompViewerOverlay::applyDrag(QPointF pos)
         if (s0.keys.kind == compadapter::ViewerControl::Planar) {
             const int shape = m_dragPoint - int(s0.points.size());
             if (shape >= 0 && shape < s0.shapePoints.size()) {
-                movedShape = std::make_pair(shape, toNormalised(pos));
+                // The other selected points move by the same amount.
+                const QPointF d = toNormalised(pos) - toNormalised(m_pressPos);
+                QSet<int> moving = m_shapeSel;
+                if (!moving.contains(shape))
+                    moving = {shape};
+                for (const int i : std::as_const(moving)) {
+                    if (i >= 0 && i < s0.shapePoints.size())
+                        movedShapes.append({i, s0.shapePoints[i] + d});
+                }
                 break;
             }
             if (m_dragPoint >= 0 && m_dragPoint < s0.points.size()) {
@@ -1461,9 +1662,8 @@ void CompViewerOverlay::applyDrag(QPointF pos)
             return;
         if (n->type == nodetypes::PlanarTracker) {
             correctSurface(*n, frame, scalars);
-            if (movedShape)
-                moveShapePoint(*n, frame, movedShape->first, movedShape->second,
-                    m_session->frameSize());
+            for (const auto& [index, to] : std::as_const(movedShapes))
+                moveShapePoint(*n, frame, index, to, m_session->frameSize());
         }
         for (auto it = scalars.cbegin(); it != scalars.cend(); ++it) {
             if (!it.key().isEmpty())
@@ -1605,6 +1805,37 @@ void CompViewerOverlay::contextMenuEvent(QContextMenuEvent* event)
 {
     int index = -1;
     const std::optional<State> s = state();
+    if (s && s->planarNode && !s->locked && m_session) {
+        const Handle h = handleAt(event->pos(), &index);
+        const int shape = h == Handle::Point ? index - int(s->points.size()) : -1;
+        if (h != Handle::Segment && shape < 0) {
+            event->ignore();
+            return;
+        }
+        QMenu menu(this);
+        QAction* add = nullptr;
+        QAction* remove = nullptr;
+        if (shape >= 0) {
+            if (!selectedShapePoints().contains(shape))
+                setShapeSelection(*s, {shape});
+            const qsizetype count = selectedShapePoints().size();
+            remove = menu.addAction(count > 1 ? tr("Delete Points") : tr("Delete Point"));
+            remove->setEnabled(s->shapePoints.size() - count >= 3);
+        } else {
+            add = menu.addAction(tr("Add Point"));
+        }
+        const QAction* chosen = menu.exec(event->globalPos());
+        if (chosen && chosen == remove) {
+            deleteShapePoints();
+        } else if (chosen && chosen == add) {
+            m_session->beginGesture(tr("Add Point"));
+            const int added = insertShapePoint(index, event->pos());
+            m_session->endGesture();
+            if (const std::optional<State> now = state(); now && added >= 0)
+                setShapeSelection(*now, {added});
+        }
+        return;
+    }
     if (!s || !s->showBez || !m_session || handleAt(event->pos(), &index) != Handle::Point) {
         event->ignore();
         return;
@@ -1672,6 +1903,23 @@ void CompViewerOverlay::mouseReleaseEvent(QMouseEvent* event)
 {
     if (m_pointNode && m_session) {
         stopPointing();
+        event->accept();
+        return;
+    }
+    if (m_shapeBox && m_session) {
+        const QRectF box = QRectF(*m_shapeBox, event->position()).normalized();
+        m_shapeBox.reset();
+        if (const std::optional<State> s = state()) {
+            QSet<int> selected = event->modifiers() & (Qt::ShiftModifier | Qt::ControlModifier)
+                ? selectedShapePoints()
+                : QSet<int>();
+            for (int i = 0; i < s->shapePoints.size(); ++i) {
+                if (box.contains(toWidget(s->shapePoints[i])))
+                    selected.insert(i);
+            }
+            setShapeSelection(*s, selected);
+        }
+        update();
         event->accept();
         return;
     }
@@ -1762,6 +2010,19 @@ void CompViewerOverlay::keyPressEvent(QKeyEvent* event)
         }
         event->accept();
         return;
+    }
+    if (m_drag == Handle::None && !selectedShapePoints().isEmpty()) {
+        if (event->key() == Qt::Key_Delete || event->key() == Qt::Key_Backspace) {
+            deleteShapePoints();
+            event->accept();
+            return;
+        }
+        if (event->key() == Qt::Key_Escape) {
+            m_shapeSel.clear();
+            update();
+            event->accept();
+            return;
+        }
     }
     if ((event->key() == Qt::Key_Delete || event->key() == Qt::Key_Backspace) && m_session
         && m_drag == Handle::None && m_selPoint >= 0) {

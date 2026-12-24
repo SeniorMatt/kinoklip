@@ -9,6 +9,7 @@
 
 #include <QImage>
 #include <QPointer>
+#include <QSet>
 #include <QVariant>
 #include <QWidget>
 
@@ -60,6 +61,9 @@ public:
     void setOutlineSource(OutlineSource source) { m_outlineSource = std::move(source); }
     /// The Bezier point last pressed (-1 = none); Delete removes it.
     [[nodiscard]] int selectedPoint() const { return m_selPoint; }
+    /// Planar Tracker: the selected points of the active layer's shape (spec 375): a press,
+    /// Shift / Ctrl for more, or a box dragged around them. They move and are deleted together.
+    [[nodiscard]] QSet<int> selectedShapePoints() const;
     /// Polygon / B-Spline nodes: starts drawing a new shape. Each click puts a point (Shift
     /// aligns the side with the previous point to horizontal, vertical or 45 degrees), a click on
     /// the first point or Enter closes the shape (one undo step), Backspace takes the last point
@@ -190,6 +194,15 @@ private:
     /// pick radius: its index (the side after that point) and the fraction along it, or -1.
     [[nodiscard]] int sideAt(const State& s, QPointF pos, double* t) const;
     void setSelectedPoint(int index);
+    /// Planar Tracker: the side of the active shape's outline under @p pos (the side after that
+    /// point), or -1.
+    [[nodiscard]] int shapeSideAt(const State& s, QPointF pos) const;
+    void setShapeSelection(const State& s, const QSet<int>& points);
+    /// Puts a point into the active shape at @p pos, after point @p side (a running gesture);
+    /// returns its index or -1.
+    int insertShapePoint(int side, QPointF pos);
+    /// Removes the selected shape points (one undo step); a shape keeps three.
+    void deleteShapePoints();
     /// Puppet: the position of the selected pin in State::points, or -1.
     [[nodiscard]] int selectedPinAt(const State& s) const;
     void paintPuppet(QPainter& p, const State& s);
@@ -209,6 +222,11 @@ private:
     QPointF m_pressPos;
     std::optional<State> m_pressState;
     int m_selPoint = -1;
+    QSet<int> m_shapeSel; ///< selectedShapePoints(), for the shape below
+    quint64 m_shapeSelNode = 0;
+    int m_shapeSelLayer = 0, m_shapeSelCount = 0;
+    std::optional<QPointF> m_shapeBox; ///< a box being dragged around shape points
+    QPointF m_shapeBoxEnd;
     bool m_shiftDown = false; ///< Shift was held at the latest mouse event of a drag
     bool m_drawing = false;
     quint64 m_drawNode = 0; ///< the node being drawn
