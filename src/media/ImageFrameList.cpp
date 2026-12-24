@@ -230,9 +230,9 @@ bool ImageFrameList::openSequence(const QString& sequencePath, QString* error)
     const int count = sequence.frameCount();
     m_startsUs.resize(size_t(count) + 1);
     for (int k = 0; k <= count; ++k) {
-        // Rounded down: a timeline asks for frame k at its time rounded to the nearest
-        // microsecond, which is below the rounded-up time at rates such as 24 or 23.976.
-        m_startsUs[size_t(k)] = int64_t(k) * rate.den * 1'000'000 / rate.num;
+        // Rounded to the nearest microsecond, as a timeline asks for frame k (rounded up, frame k
+        // of a 24 or 23.976 fps sequence was shown one frame late).
+        m_startsUs[size_t(k)] = (int64_t(k) * rate.den * 1'000'000 + rate.num / 2) / rate.num;
     }
     return true;
 }
