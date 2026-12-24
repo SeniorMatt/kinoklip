@@ -2320,8 +2320,8 @@ void ColorCurvesPanel::updateButtons()
 
 QString ColorCurvesPanel::modeName() const
 {
-    const QAbstractButton* b = m_modes->checkedButton();
-    return b ? b->text() : QString();
+    // Not the button's text: that is the short name while the header line is narrow.
+    return m_modeNames.value(m_modeIds.indexOf(m_modes->checkedId()));
 }
 
 } // namespace kk
