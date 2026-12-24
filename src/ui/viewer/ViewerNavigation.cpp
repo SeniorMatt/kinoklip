@@ -7,6 +7,7 @@
 #include "ui/viewer/GuideOverlay.h"
 #include "ui/viewer/EffectOverlay.h"
 #include "ui/viewer/MaskOverlay.h"
+#include "ui/viewer/MatteBrushOverlay.h"
 #include "ui/viewer/MulticamOverlay.h"
 #include "ui/viewer/TransformOverlay.h"
 #include "ui/viewer/TrimTwoUpView.h"
@@ -205,6 +206,8 @@ void ViewerPanel::applyView(double zoom, QPointF pan)
     updateZoomBox();
     if (m_surface->pictureRect() == before)
         return;
+    if (m_matteBrushOverlay)
+        m_matteBrushOverlay->refresh();
     if (m_maskOverlay)
         m_maskOverlay->refresh(); // handles follow the new picture rectangle
     if (m_transformOverlay)
@@ -350,6 +353,11 @@ bool ViewerPanel::navigationEvent(QObject* watched, QEvent* event)
         auto* wheel = static_cast<QWheelEvent*>(event);
         const int delta = wheel->angleDelta().y();
         if (delta == 0)
+            return false;
+        // Over the Keep / Remove brush the plain wheel sizes the brush (spec 375); with a
+        // modifier it still zooms.
+        if (widget->objectName() == QLatin1String("MatteBrushOverlay")
+            && wheel->modifiers() == Qt::NoModifier)
             return false;
         const QPointF anchor = widget->mapTo(surface, wheel->position());
         m_coalesceOutput = true;

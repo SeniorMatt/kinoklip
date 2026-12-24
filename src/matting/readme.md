@@ -20,3 +20,6 @@ Inspector part is `ui/inspector/InspectorBackgroundRemoval.cpp`; Preferences > S
 - Another model: add a `ModelInfo` (id, URL, size, SHA-256, licence evidence in `attribution.md`) and a `MatteBackend`;
   the licence of code and weights must be GPL-3 compatible and open source.
 - Tests plug in a stand-in with `MatteService::setBackendFactory()` / `setFrameSource()`; never commit model files.
+
+The Keep / Remove brush (spec 375) is `MatteStrokes.h` (strokes and their rasteriser) and
+`ui/viewer/MatteBrushOverlay.h`; `GlBackgroundRemoval.cpp` paints the strokes onto the matte.

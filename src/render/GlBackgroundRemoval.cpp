@@ -6,6 +6,7 @@
 // unavailable, the layer is left as it is (an export waits for the matte first).
 #include "core/VideoEffectKeys.h"
 #include "matting/MatteService.h"
+#include "matting/MatteStrokes.h"
 #include "render/GlEffectBase.h"
 
 #include <algorithm>
@@ -83,6 +84,8 @@ public:
             kit.gl()->glDeleteTextures(1, &m_texture);
         m_texture = 0;
         m_uploaded.reset();
+        m_from.reset();
+        m_corrected.reset();
         PassEffect::destroy(kit);
     }
 
@@ -98,7 +101,7 @@ public:
             in.waitForAi, model);
         if (!matte || matte->isNull())
             return {}; // not ready (or unavailable): the picture stays as it is
-        upload(kit, matte);
+        upload(kit, corrected(matte, p, in.sourceSeconds));
 
         const QString output = choiceParam(p, k::BgOutput, fxchoice::BgForeground);
         const LayerGeometry g = layerGeometry(in);
@@ -125,6 +128,31 @@ public:
     }
 
 private:
+    /// The model's matte with the brush strokes of this frame (spec 375) painted over it.
+    matting::MattePtr corrected(
+        const matting::MattePtr& matte, const ParamSet& p, double sourceSeconds)
+    {
+        const QString text = p.staticValue(k::BgStrokes).toString();
+        if (text.isEmpty())
+            return matte;
+        if (text != m_text) {
+            m_text = text;
+            m_strokes = matting::strokesFromText(text);
+            m_from.reset();
+        }
+        const QVector<int> active
+            = matting::activeStrokes(m_strokes, std::llround(sourceSeconds * 1e6));
+        if (active.isEmpty())
+            return matte;
+        if (matte != m_from || active != m_active) {
+            m_from = matte;
+            m_active = active;
+            m_corrected = std::make_shared<const QImage>(
+                matting::applyStrokes(*matte, m_strokes, active));
+        }
+        return m_corrected;
+    }
+
     void upload(GlKit& kit, const matting::MattePtr& matte)
     {
         if (m_uploaded == matte && m_texture)
@@ -150,7 +178,10 @@ private:
     }
 
     GLuint m_texture = 0;
-    matting::MattePtr m_uploaded;
+    matting::MattePtr m_uploaded, m_from, m_corrected;
+    QString m_text;
+    QVector<matting::BrushStroke> m_strokes;
+    QVector<int> m_active;
     GLint m_content = -1, m_mode = -1, m_threshold = -1, m_width = -1, m_grow = -1, m_feather = -1;
 };
 

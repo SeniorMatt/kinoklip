@@ -210,6 +210,15 @@ void SelectionModel::setColorPicker(const ColorPickTarget& target)
     emit colorPickerChanged();
 }
 
+void SelectionModel::setMatteBrush(MatteBrush brush)
+{
+    brush.size = std::clamp(brush.size, 0.005, 0.5);
+    if (m_matteBrush == brush)
+        return;
+    m_matteBrush = brush;
+    emit matteBrushChanged();
+}
+
 void SelectionModel::clear()
 {
     if (isEmpty())

@@ -4970,3 +4970,16 @@ One direction only, folder to project: Kinoklip never writes, renames, copies or
 | 371.2 | The picture is the rasterizer's: in flat areas at most 0.1 % of the pixels differ by more than 4 of 255, over the whole picture (edges, shadow borders) at most 2 % by more than 16. Tested on llvmpipe. | Done (test_glscene3d) |
 | 371.3 | The rasterizer draws instead, for that scene, when: flat objects lie in the same place, more than 8 lights besides ambient ones, more than 24 shadow maps (a point light has six) or 256 MB of them, over 20 000 triangles with partly see-through pictures, a picture or frame too large for the card, a shader or framebuffer that does not work, or an OpenGL error such as out of memory. Software OpenGL also uses the rasterizer, and so does macOS for now (not compared on a real Mac yet). `KK_GPU3D=0` forces the rasterizer, `KK_GPU3D=1` the card (also a software one). | Done (test_glscene3d whatItCannotDrawIsRefused) |
 | 371.4 | Meshes and pictures stay on the card while they are drawn (256 MB at most, less on small machines); what was not drawn for 120 frames is freed, as are shadow maps. Shadow maps and unchanged pictures are kept as with the rasterizer. | Done |
+
+## 375. Correcting Background Removal by hand; editing Planar Tracker shapes
+
+The brush is the usual keep / remove stroke of cut-out tools; strokes correct the matte of the model, they are not given to it.
+
+| # | Requirement | Status |
+|---|---|---|
+| 375.1 | Background Removal has Brush buttons Keep, Remove and Eraser in the Inspector. While one is on and the playhead is on the clip, a drag in the timeline viewer paints one stroke (one undo step), shown green (Keep) or red (Remove). Esc or the button again leaves the brush. | Done (`test_mattebrush` paintingInTheViewer) |
+| 375.2 | Brush Size (percent of the picture width), changed in the Inspector, with [ and ] and with the plain mouse wheel over the viewer (with a modifier the wheel still zooms). Clear Strokes removes all strokes of the effect. | Done (`test_mattebrush`) |
+| 375.3 | Stroke Applies To: This Frame, Until Next Correction (to the next later frame that has a stroke; the default) or Whole Clip. Frames are source frames, so strokes stay on their footage when the clip is moved or trimmed. | Done (`test_mattebrush` strokesApplyOnTheirRange) |
+| 375.4 | Keep blends the matte to kept and Remove to removed with a soft edge; the Eraser gives the model's own matte back. Applied to the matte before Threshold, Shrink / Grow and Feather, so viewer, render cache and export are the same. Without a matte (no model) the picture stays as it is, strokes included. | Done (`test_backgroundremoval` brushStrokesCorrectTheMatte) |
+| 375.5 | Saved with the project as a hidden text value of the effect; older projects have none. | Done (`test_mattebrush`) |
+| 375.6 | Open: strokes do not follow motion (Magic Mask's model finds whole objects, not the painted area). | Open |

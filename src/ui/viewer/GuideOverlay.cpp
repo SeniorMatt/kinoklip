@@ -500,7 +500,8 @@ bool GuideOverlay::filterMouse(QWidget* widget, QEvent* event)
     // dragging media) or own every click while active (the eyedropper): guides under them
     // are not grabbed.
     static const QStringList kExclusiveLayers {QStringLiteral("ColorPickOverlay"),
-        QStringLiteral("TrimTwoUpView"), QStringLiteral("EditOverlay")};
+        QStringLiteral("TrimTwoUpView"), QStringLiteral("EditOverlay"),
+        QStringLiteral("MatteBrushOverlay")};
     if (widget != parentWidget() && kExclusiveLayers.contains(widget->objectName()))
         return false;
     const QEvent::Type type = event->type();

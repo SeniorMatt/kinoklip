@@ -275,6 +275,8 @@ private:
     /// effects get nothing (InspectorBackgroundRemoval.cpp).
     void buildBackgroundRemovalControls(
         ParamGroupBox* group, const EffectInstance& fx, quint64 clipId);
+    /// The Keep / Remove brush rows of Background Removal (spec 375).
+    void buildMatteBrushControls(ParamGroupBox* group, quint64 clipId, quint64 effectId);
     /// Object Removal's AI fill: download, generate, status (InspectorObjectRemoval.cpp).
     void buildObjectRemovalControls(ParamGroupBox* group, const EffectInstance& fx, quint64 clipId);
     /// The AI label, Learn / Clear Profile buttons and status under Noise Reduction (spec 132);
