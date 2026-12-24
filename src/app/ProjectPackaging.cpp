@@ -22,6 +22,7 @@
 #include "ui/common/AppContext.h"
 #include "ui/common/MediaManagement.h"
 #include "ui/common/ProgressTask.h"
+#include "ui/dialogs/MediaSelectionWidget.h"
 
 #include <QAction>
 #include <QCheckBox>
@@ -71,6 +72,23 @@ QString shortList(const QStringList& lines)
     if (lines.size() > kMaxListed)
         shown.append(QObject::tr("… and %1 more").arg(lines.size() - kMaxListed));
     return shown.join(QLatin1Char('\n'));
+}
+
+/// What "only used media" and "trim" did, for the notice after writing.
+QString selectionReport(int removed, int trimmed, const QStringList& notes)
+{
+    QString text;
+    if (removed > 0)
+        text += QLatin1String("\n\n")
+            + plural(removed, QObject::tr("%n unused media pool item was left out."),
+                QObject::tr("%n unused media pool items were left out."));
+    if (trimmed > 0)
+        text += QLatin1String("\n\n")
+            + plural(trimmed, QObject::tr("%n file was trimmed without recoding."),
+                QObject::tr("%n files were trimmed without recoding."));
+    if (!notes.isEmpty())
+        text += QLatin1String("\n\n") + shortList(notes);
+    return text;
 }
 
 /// A container opened for this window, before it replaces the current one.
@@ -897,6 +915,8 @@ void ProjectController::exportArchive()
     proxies->setObjectName(QStringLiteral("archiveProxies"));
     optimized->setObjectName(QStringLiteral("archiveOptimized"));
     cache->setObjectName(QStringLiteral("archiveRenderCache"));
+    auto* selection = new MediaSelectionWidget(QStringLiteral("archive"), &dialog);
+    layout->addWidget(selection);
     layout->addWidget(proxies);
     layout->addWidget(optimized);
     layout->addWidget(cache);
@@ -914,6 +934,7 @@ void ProjectController::exportArchive()
     if (QFileInfo(target).suffix().compare(QLatin1String(pack::kArchiveSuffix), Qt::CaseInsensitive) != 0)
         target += QLatin1Char('.') + QLatin1String(pack::kArchiveSuffix);
     pack::ArchiveOptions options;
+    options.selection = selection->options();
     options.proxyMedia = proxies->isChecked();
     options.optimizedMedia = optimized->isChecked();
     if (cache->isChecked())
@@ -939,6 +960,7 @@ void ProjectController::exportArchive()
                 tr("%n files stay linked (not stored in the archive):"))
             + QLatin1Char('\n') + shortList(result.skipped);
     }
+    text += selectionReport(result.removedMedia, result.trimmedMedia, result.notes);
     notify(m_window, tr("Export Project Archive"), text);
 }
 

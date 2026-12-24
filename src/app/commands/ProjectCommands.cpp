@@ -189,12 +189,23 @@ CommandResult runSessionInfo(CommandContext& ctx, const CommandArgs&)
                                : QStringLiteral(" (") + path + QLatin1Char(')')));
 }
 
+pack::SelectionOptions selectionArgs(const CommandArgs& args)
+{
+    pack::SelectionOptions selection;
+    selection.usedOnly = args.boolean(QStringLiteral("used-only"));
+    selection.trim = args.boolean(QStringLiteral("trim"));
+    if (args.has(QStringLiteral("handles")))
+        selection.handleFrames = int(args.integer(QStringLiteral("handles")));
+    return selection;
+}
+
 CommandResult runProjectArchive(CommandContext& ctx, const CommandArgs& args)
 {
     const QString folder = QFileInfo(args.string(QStringLiteral("folder"))).absoluteFilePath();
     pack::ArchiveOptions options;
     options.proxyMedia = args.boolean(QStringLiteral("proxies"));
     options.optimizedMedia = args.boolean(QStringLiteral("optimized"));
+    options.selection = selectionArgs(args);
     const QString file = ctx.project->filePath().isEmpty() ? ctx.projectPath : ctx.project->filePath();
     const QString baseDir = file.isEmpty() ? QDir::currentPath() : QFileInfo(file).absolutePath();
     const pack::ArchiveResult result = pack::exportArchive(
@@ -206,7 +217,10 @@ CommandResult runProjectArchive(CommandContext& ctx, const CommandArgs& args)
         {{QStringLiteral("folder"), folder}, {QStringLiteral("project"), result.projectFile},
             {QStringLiteral("media"), result.mediaFiles}, {QStringLiteral("luts"), result.lutFiles},
             {QStringLiteral("proxies"), result.proxyFiles},
-            {QStringLiteral("skipped"), QJsonArray::fromStringList(result.skipped)}},
+            {QStringLiteral("skipped"), QJsonArray::fromStringList(result.skipped)},
+            {QStringLiteral("leftOut"), result.removedMedia},
+            {QStringLiteral("trimmed"), result.trimmedMedia},
+            {QStringLiteral("notes"), QJsonArray::fromStringList(result.notes)}},
         QStringLiteral("wrote the project archive %1 (%2 media file(s), %3 skipped)")
             .arg(folder)
             .arg(result.mediaFiles)
@@ -241,7 +255,16 @@ void registerProjectCommands(CommandRegistry& registry)
                               QStringLiteral("false"), {}},
                           {QStringLiteral("optimized"), ParamType::Boolean,
                               QStringLiteral("also copy the linked optimized media"), false,
-                              QStringLiteral("false"), {}}},
+                              QStringLiteral("false"), {}},
+                          {QStringLiteral("used-only"), ParamType::Boolean,
+                              QStringLiteral("only the media the timelines use"), false,
+                              QStringLiteral("false"), {}},
+                          {QStringLiteral("trim"), ParamType::Boolean,
+                              QStringLiteral("trim used media without recoding"), false,
+                              QStringLiteral("false"), {}},
+                          {QStringLiteral("handles"), ParamType::Integer,
+                              QStringLiteral("frames kept around every use when trimming"), false,
+                              QStringLiteral("24"), {}}},
                       ProjectUse::Read, false},
         runProjectArchive});
     registry.add({{QStringLiteral("project.restore-archive"),

@@ -13,6 +13,7 @@
 #pragma once
 
 #include "pack/Container.h"
+#include "pack/MediaSelection.h"
 
 #include <QByteArray>
 #include <QString>
@@ -28,6 +29,7 @@ struct ArchiveOptions
     bool proxyMedia = false; ///< copy the linked proxy files
     bool optimizedMedia = false; ///< copy the linked optimized media files
     QStringList renderCacheFiles; ///< render cache chunk files to copy into Cache/
+    SelectionOptions selection; ///< "only used media", "trim used media"
 };
 
 struct ArchiveResult
@@ -41,6 +43,9 @@ struct ArchiveResult
     int cacheFiles = 0;
     qint64 bytesCopied = 0;
     QStringList skipped; ///< media left linked: offline files (with reason)
+    int removedMedia = 0; ///< left out because nothing uses it
+    int trimmedMedia = 0; ///< files cut down to the used part
+    QStringList notes; ///< files copied whole although trimming was asked for
 };
 
 /// True if @p folder is a Kinoklip project archive (has a readable archive.json).
