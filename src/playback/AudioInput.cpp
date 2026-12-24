@@ -96,6 +96,20 @@ public:
             return false;
         }
         connect(m_io, &QIODevice::readyRead, this, &QtAudioInput::drain);
+        // Unplugged: not every sound server reports it through the stream.
+        connect(&m_devices, &QMediaDevices::audioInputsChanged, this, [this] {
+            if (!m_source)
+                return;
+            for (const QAudioDevice& d : QMediaDevices::audioInputs()) {
+                if (d.id() == m_device.id())
+                    return;
+            }
+            m_error = QCoreApplication::translate(
+                "kk::AudioInput", "The microphone was disconnected (%1).")
+                          .arg(m_device.description());
+            stop();
+            emit failed(m_error);
+        });
         connect(m_source, &QAudioSource::stateChanged, this, [this](QAudio::State state) {
             if (state == QAudio::StoppedState && m_source && m_source->error() != QAudio::NoError) {
                 m_error = QCoreApplication::translate(
@@ -116,6 +130,7 @@ public:
         m_source = nullptr;
         m_io = nullptr;
         source->disconnect(this);
+        m_devices.disconnect(this);
         source->stop();
         source->deleteLater();
     }
@@ -173,6 +188,7 @@ private:
         emit samples(block);
     }
 
+    QMediaDevices m_devices;
     QAudioDevice m_device;
     QAudioFormat m_format;
     QAudioSource* m_source = nullptr;

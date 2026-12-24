@@ -32,6 +32,7 @@
 #include <QCheckBox>
 #include <QComboBox>
 #include <QElapsedTimer>
+#include <QLabel>
 #include <QPushButton>
 #include <QSpinBox>
 #include <QFile>
@@ -70,7 +71,7 @@ public:
         return true;
     }
     void stop() override { started = false; }
-    int sampleRate() const override { return kRate; }
+    int sampleRate() const override { return rate; }
     int channels() const override { return m_channels; }
     qint64 latencyUs() const override { return m_latencyUs; }
 
@@ -99,6 +100,7 @@ public:
     }
 
     bool started = false;
+    int rate = kRate;
 
 private:
     int m_channels;
@@ -1002,6 +1004,48 @@ private slots:
         Project again;
         QVERIFY(again.load(file));
         QVERIFY(again.timeline()->data().adrCues == f.data().adrCues);
+    }
+    void anotherSampleRateIsRecordedAsItIs()
+    {
+        Fixture f;
+        QVERIFY(f.vo->arm(f.a1()));
+        f.input->rate = 44100;
+        QVERIFY(f.vo->startRecording());
+        for (int i = 0; i < 100; ++i)
+            f.input->feedConstant(0.2f, 441);
+        f.vo->stopRecording();
+        const auto take = f.vo->lastTake();
+        QCOMPARE(take.sampleRate, 44100);
+        QCOMPARE(Fixture::readWav(take.path).rate, 44100);
+        QCOMPARE(take.clipDuration, f.data().fps.num / f.data().fps.den); // one second
+    }
+
+    void aSilentlyGoneMicrophoneKeepsTheTake()
+    {
+        Fixture f;
+        QSignalSpy messages(f.vo.get(), &VoiceOverController::message);
+        QVERIFY(f.vo->arm(f.a1()));
+        QVERIFY(f.vo->startRecording());
+        f.input->feedTone(1.0);
+        QTRY_VERIFY_WITH_TIMEOUT(!f.vo->isRecording(), 8000); // no more blocks arrive
+        QVERIFY(f.vo->lastTake().clipId);
+        QVERIFY(!messages.isEmpty());
+    }
+
+    void panelWithoutAnyMicrophoneSaysSo()
+    {
+        Fixture f;
+        f.devices = false;
+        const size_t tracks = f.data().audioTracks.size();
+        VoiceOverPanel panel(f.ctx);
+        panel.show();
+        auto* status = panel.findChild<QLabel*>(QStringLiteral("VoiceOverStatus"));
+        QVERIFY(status && status->text().contains(QLatin1String("No microphone")));
+        auto* target = panel.findChild<QComboBox*>(QStringLiteral("VoiceOverTrack"));
+        target->setCurrentIndex(0);
+        panel.findChild<QPushButton*>(QStringLiteral("VoiceOverRecord"))->click();
+        QCOMPARE(f.data().audioTracks.size(), tracks);
+        QVERIFY(!f.vo->isRecording());
     }
 };
 

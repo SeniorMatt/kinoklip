@@ -500,12 +500,17 @@ void VoiceOverController::decay()
         m_peak = 0.0f;
     if (m_peak != before)
         emit levelChanged();
+    // Some devices just stop delivering when they are unplugged.
+    if (m_state == State::Recording && m_lastBlock.isValid()
+        && m_lastBlock.elapsed() > kSilentInputMs)
+        onInputFailed(tr("The microphone stopped delivering sound. What was recorded is kept."));
 }
 
 void VoiceOverController::onSamples(const std::vector<float>& block)
 {
     if (block.empty())
         return;
+    m_lastBlock.start();
     float peak = 0.0f;
     for (const float s : block)
         peak = std::max(peak, std::fabs(s));
@@ -751,6 +756,7 @@ void VoiceOverController::beginTake()
             [this] { followCue(m_ctx.project->timeline()->playhead()); });
     }
     m_syncSeconds.clear();
+    m_lastBlock.start();
     if (QSettings().value(QLatin1String(prefs::kVoiceOverMute), false).toBool()) {
         m_muteBefore = MonitorControls::shared().mute();
         m_muteChanged = true;

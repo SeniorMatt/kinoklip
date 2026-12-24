@@ -173,6 +173,12 @@ public:
     /// unknown. Default: the playback engine; tests give their own.
     void setHeardSource(std::function<std::optional<double>()> heard) { m_heard = std::move(heard); }
 
+    /// The delays measured from what was heard during the last (or running) recording, in
+    /// seconds; their median is used (tests and diagnostics).
+    [[nodiscard]] const std::vector<double>& syncEstimates() const { return m_syncSeconds; }
+    /// An input that delivers nothing for this long while recording counts as gone.
+    static constexpr int kSilentInputMs = 3000;
+
     // ---- Level ----
 
     /// Peak of the armed input, 0..1 linear, falling back after the sound stops.
@@ -273,6 +279,7 @@ private:
     QElapsedTimer m_clipTimer;
     QTimer m_decayTimer;
     QElapsedTimer m_levelEmit;
+    QElapsedTimer m_lastBlock; ///< since the input last delivered
 
     /// The count-in is timed by a clock, not by counting timer ticks: a late tick (a busy event
     /// loop) must not push the start of the take later and later.
