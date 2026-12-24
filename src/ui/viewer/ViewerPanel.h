@@ -35,6 +35,7 @@ class GuideOverlay;
 class ViewerRuler;
 class EffectOverlay;
 class MaskOverlay;
+class MatteBrushOverlay;
 class TransformOverlay;
 class DynamicZoomOverlay;
 class MulticamOverlay;
@@ -205,6 +206,7 @@ public:
     [[nodiscard]] TransformOverlay* transformOverlay() const { return m_transformOverlay; }
     [[nodiscard]] EffectOverlay* effectOverlay() const { return m_effectOverlay; }
     [[nodiscard]] MaskOverlay* maskOverlay() const { return m_maskOverlay; }
+    [[nodiscard]] MatteBrushOverlay* matteBrushOverlay() const { return m_matteBrushOverlay; }
     [[nodiscard]] DynamicZoomOverlay* dynamicZoomOverlay() const { return m_dynamicZoomOverlay; }
     /// The guides / safe areas / grid layer over the picture (both modes; spec 41).
     [[nodiscard]] GuideOverlay* guideOverlay() const { return m_guideOverlay; }
@@ -385,6 +387,7 @@ private:
     QMetaObject::Connection m_tlChanged, m_tlPlayhead;
     ViewerSurface* m_surface = nullptr;
     EffectOverlay* m_effectOverlay = nullptr; ///< Timeline mode: Transform / Feathered Crop effect handles
+    MatteBrushOverlay* m_matteBrushOverlay = nullptr; ///< Timeline mode: matte brush
     MaskOverlay* m_maskOverlay = nullptr; ///< Timeline mode: on-screen mask controls
     ColorPickOverlay* m_colorPickOverlay = nullptr; ///< Timeline mode: colour eyedropper
     MulticamOverlay* m_multicamOverlay = nullptr; ///< Source mode: angle grid chrome

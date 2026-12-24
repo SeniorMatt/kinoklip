@@ -7,6 +7,7 @@
 #include "core/Project.h"
 #include "core/VideoEffectKeys.h"
 #include "matting/MatteService.h"
+#include "matting/MatteStrokes.h"
 #include "render/Compositor.h"
 #include "render/GlEffects.h"
 
@@ -60,11 +61,14 @@ class TestBackgroundRemoval : public QObject
 
     bool gpuReady() const { return m_gpu && m_gpu->isGpu(); }
 
-    QImage render(const QString& output, double threshold = 50, bool wait = true)
+    QImage render(const QString& output, double threshold = 50, bool wait = true,
+        const QString& strokes = {})
     {
         TimelineData tl = emptyTimeline(kW, kH);
         ClipData clip = mediaClip(tl, QStringLiteral("v"), 0, 40);
         clip.effects = {effect(tl, output, threshold)};
+        if (!strokes.isEmpty())
+            clip.effects.first().params.setStatic(k::BgStrokes, strokes);
         addClip(tl, TrackType::Video, 0, std::move(clip));
         RenderRequest rq {snap(tl), nullptr, 5, {}, Quality::Full, OutputImage};
         rq.waitForAi = wait;
@@ -160,6 +164,32 @@ private slots:
         const QImage matte = render(fxchoice::BgMatte);
         QVERIFY(qGray(matte.pixel(kW / 4, kH / 2)) > 240);
         QVERIFY(qGray(matte.pixel(kW * 3 / 4, kH / 2)) < 15);
+    }
+
+    void brushStrokesCorrectTheMatte()
+    {
+        if (!gpuReady())
+            QSKIP("no OpenGL");
+        BrushStroke remove;
+        remove.tool = BrushStroke::Tool::Remove;
+        remove.range = BrushStroke::Range::Clip;
+        remove.size = 0.2;
+        remove.points = {{0.25, 0.5}};
+        BrushStroke keep = remove;
+        keep.tool = BrushStroke::Tool::Keep;
+        keep.points = {{0.75, 0.5}};
+        const QImage img
+            = render(fxchoice::BgForeground, 50, true, strokesToText({remove, keep}));
+        QCOMPARE(img.pixelColor(kW / 4, kH / 2).alpha(), 0);
+        QCOMPARE(img.pixelColor(kW * 3 / 4, kH / 2).alpha(), 255);
+        // Outside the strokes the model's matte stands.
+        QCOMPARE(img.pixelColor(kW / 4, 5).alpha(), 255);
+        QCOMPARE(img.pixelColor(kW * 3 / 4, 5).alpha(), 0);
+        // Frame 5 of a 25 fps clip is 0.2 s: a stroke of another frame only is not applied.
+        remove.range = BrushStroke::Range::Frame;
+        remove.timeUs = 1000000;
+        const QImage other = render(fxchoice::BgForeground, 50, true, strokesToText({remove}));
+        QCOMPARE(other.pixelColor(kW / 4, kH / 2).alpha(), 255);
     }
 
     void aHighThresholdStillKeepsASolidMatte()

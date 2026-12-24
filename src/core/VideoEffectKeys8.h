@@ -19,6 +19,8 @@ inline const QString BgShrinkGrow = QStringLiteral("bgShrinkGrow");
 inline const QString BgFeather = QStringLiteral("bgFeather");
 inline const QString BgQuality = QStringLiteral("bgQuality");
 inline const QString BgModel = QStringLiteral("bgModel");
+/// Hidden: the Keep / Remove brush strokes (matting/MatteStrokes.h, spec 375).
+inline const QString BgStrokes = QStringLiteral("bgStrokes");
 } // namespace fxkeys
 
 namespace fxchoice {

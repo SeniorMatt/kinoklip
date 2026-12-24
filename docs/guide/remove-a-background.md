@@ -39,6 +39,19 @@ For a still picture the steps are the same; Kinoklip picks the any-subject model
 6. Check the edges. Set **Output** to **Matte Only** to see what stays (white) and what is removed
    (black), then set it back to **Foreground**.
 
+## Correct the cut-out by hand
+
+1. In the effect's settings press **Keep** (paint what must stay) or **Remove** (paint what must
+   go) next to **Brush**.
+2. Choose **Stroke Applies To**: **This Frame**, **Until Next Correction** (from this frame up to
+   the next frame where you paint again) or **Whole Clip**.
+3. Drag over the picture in the viewer. Green strokes are kept, red strokes are removed. The
+   mouse wheel and **[** **]** change the brush size.
+4. **Eraser** takes your strokes away again where you paint. **Ctrl+Z** undoes one stroke,
+   **Clear Strokes** removes them all, **Esc** leaves the brush.
+
+The strokes do not follow things that move: paint again where the subject has moved to.
+
 ## Settings
 
 | Setting | What it does |

@@ -45,6 +45,20 @@ struct ColorPickTarget
     friend bool operator==(const ColorPickTarget&, const ColorPickTarget&) = default;
 };
 
+/// The Keep / Remove brush of Background Removal (spec 375): the effect it paints on (clipId 0 =
+/// off) and the settings of the next stroke.
+struct MatteBrush
+{
+    quint64 clipId = 0;
+    quint64 effectId = 0; ///< EffectInstance::id
+    int tool = 0; ///< 0 keep, 1 remove, 2 erase
+    int range = 1; ///< 0 this frame, 1 until the next correction, 2 whole clip
+    double size = 0.05; ///< diameter, fraction of the picture width
+
+    [[nodiscard]] bool isActive() const { return clipId != 0; }
+    friend bool operator==(const MatteBrush&, const MatteBrush&) = default;
+};
+
 /// Holds the selected clip ids (ordered by selection time), selected keyframes and selected
 /// timeline ruler markers.
 /// Ids of clips that no longer exist are harmless; call prune() after big edits if needed.
@@ -134,6 +148,9 @@ public:
     [[nodiscard]] const ColorPickTarget& colorPicker() const { return m_colorPicker; }
     /// Sets colorPicker() (emits colorPickerChanged() when it changes).
     void setColorPicker(const ColorPickTarget& target);
+    [[nodiscard]] const MatteBrush& matteBrush() const { return m_matteBrush; }
+    /// Sets matteBrush() (emits matteBrushChanged() when it changes); the size is clamped.
+    void setMatteBrush(MatteBrush brush);
 
 signals:
     /// The selection changed.
@@ -144,6 +161,8 @@ signals:
     void activeEffectChanged(quint64 effectId);
     /// colorPicker() changed.
     void colorPickerChanged();
+    /// matteBrush() changed.
+    void matteBrushChanged();
 
 private:
     QVector<quint64> m_clips;
@@ -153,6 +172,7 @@ private:
     quint64 m_activeMask = 0;
     quint64 m_activeEffect = 0;
     ColorPickTarget m_colorPicker;
+    MatteBrush m_matteBrush;
 };
 
 } // namespace kk

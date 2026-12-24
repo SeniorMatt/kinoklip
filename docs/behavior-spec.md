@@ -4979,3 +4979,15 @@ One direction only, folder to project: Kinoklip never writes, renames, copies or
 | 372.2 | Each effect section of the Effects palette has a reset button: the effect's values go back to their defaults and their keyframes are removed. | Done |
 | 372.3 | A node takes no effect that reads other frames of its clip (Echo, Strobe, Motion Trails, Smear, Frame Replacer, Motion Blur, Temporal Noise Reduction, Deflicker, Color Stabilizer, Dirt and Object Removal, Dust Buster): it would do nothing there. They are not listed, dropped or added. | Done (test_colorpageui effectsPalette) |
 | 372.4 | The keyframes of a node's effects are part of the node's row in the Keyframes palette: they are shown, moved, deleted and retimed with it. **Add Keyframe** also keys the effect values that are animated already. | Done (test_graderender nodeEffectKeysAreOnTheNodeRow) |
+## 375. Correcting Background Removal by hand; editing Planar Tracker shapes
+
+The brush is the usual keep / remove stroke of cut-out tools; strokes correct the matte of the model, they are not given to it.
+
+| # | Requirement | Status |
+|---|---|---|
+| 375.1 | Background Removal has Brush buttons Keep, Remove and Eraser in the Inspector. While one is on and the playhead is on the clip, a drag in the timeline viewer paints one stroke (one undo step), shown green (Keep) or red (Remove). Esc or the button again leaves the brush. | Done (`test_mattebrush` paintingInTheViewer) |
+| 375.2 | Brush Size (percent of the picture width), changed in the Inspector, with [ and ] and with the plain mouse wheel over the viewer (with a modifier the wheel still zooms). Clear Strokes removes all strokes of the effect. | Done (`test_mattebrush`) |
+| 375.3 | Stroke Applies To: This Frame, Until Next Correction (to the next later frame that has a stroke; the default) or Whole Clip. Frames are source frames, so strokes stay on their footage when the clip is moved or trimmed. | Done (`test_mattebrush` strokesApplyOnTheirRange) |
+| 375.4 | Keep blends the matte to kept and Remove to removed with a soft edge; the Eraser gives the model's own matte back. Applied to the matte before Threshold, Shrink / Grow and Feather, so viewer, render cache and export are the same. Without a matte (no model) the picture stays as it is, strokes included. | Done (`test_backgroundremoval` brushStrokesCorrectTheMatte) |
+| 375.5 | Saved with the project as a hidden text value of the effect; older projects have none. | Done (`test_mattebrush`) |
+| 375.6 | Open: strokes do not follow motion (Magic Mask's model finds whole objects, not the painted area). | Open |

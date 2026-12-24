@@ -3,20 +3,26 @@
 // of the Background Removal effect (spec 78): Download Model, Process Whole Clip, Cancel, a
 // progress bar and a status line. Part of InspectorPanel. The mattes themselves are made by the
 // MatteService on its own thread; nothing here waits for them.
+#include "core/EditOps.h"
 #include "core/MediaPool.h"
 #include "core/Project.h"
+#include "core/SelectionModel.h"
 #include "core/Timeline.h"
 #include "core/VideoEffectKeys.h"
 #include "matting/MatteService.h"
+#include "matting/MatteStrokes.h"
 #include "ui/common/AppContext.h"
 #include "ui/dialogs/AiModelDialog.h"
 #include "ui/inspector/InspectorPanel.h"
 #include "ui/inspector/ParamGroupBox.h"
 
+#include <QComboBox>
+#include <QDoubleSpinBox>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QProgressBar>
 #include <QPushButton>
+#include <QSignalBlocker>
 
 #include <algorithm>
 
@@ -58,6 +64,8 @@ void InspectorPanel::buildBackgroundRemovalControls(
     status->setObjectName(QStringLiteral("BgStatus"));
     status->setWordWrap(true);
     group->addWidgetRow(QString(), status);
+
+    buildMatteBrushControls(group, clipId, effectId);
 
     // The model this effect uses now: its Model choice, and for Automatic the clip's media type.
     auto modelOf = [this, clipId, effectId]() {
@@ -133,6 +141,107 @@ void InspectorPanel::buildBackgroundRemovalControls(
         if (status->text() != text)
             status->setText(text);
     });
+}
+
+void InspectorPanel::buildMatteBrushControls(
+    ParamGroupBox* group, quint64 clipId, quint64 effectId)
+{
+    SelectionModel* selection = m_ctx.selection;
+    if (!selection)
+        return;
+    // The strokes of this effect as they are now.
+    auto strokes = [this, clipId, effectId] {
+        QVector<matting::BrushStroke> out;
+        if (const ClipData* c = clip(clipId))
+            for (const EffectInstance& x : c->effects)
+                if (x.id == effectId)
+                    out = matting::strokesFromText(
+                        x.params.staticValue(fxkeys::BgStrokes).toString());
+        return out;
+    };
+
+    auto* tools = new QWidget;
+    auto* row = new QHBoxLayout(tools);
+    row->setContentsMargins(0, 0, 0, 0);
+    const QString names[] = {tr("Keep"), tr("Remove"), tr("Eraser")};
+    const QString tips[] = {tr("Paint what must stay, in the viewer."),
+        tr("Paint what must go, in the viewer."),
+        tr("Paint over your strokes to give the model's answer back.")};
+    const char* const ids[] = {"BgBrushKeep", "BgBrushRemove", "BgBrushErase"};
+    QVector<QPushButton*> buttons;
+    for (int tool = 0; tool < 3; ++tool) {
+        auto* b = new QPushButton(names[tool]);
+        b->setObjectName(QLatin1String(ids[tool]));
+        b->setToolTip(tips[tool]);
+        b->setCheckable(true);
+        row->addWidget(b);
+        buttons.push_back(b);
+        connect(b, &QPushButton::clicked, this, [selection, clipId, effectId, tool](bool on) {
+            MatteBrush brush = selection->matteBrush();
+            brush.clipId = on ? clipId : 0;
+            brush.effectId = on ? effectId : 0;
+            brush.tool = tool;
+            selection->setMatteBrush(brush);
+        });
+    }
+    row->addStretch(1);
+    group->addWidgetRow(tr("Brush"), tools);
+
+    auto* size = new QDoubleSpinBox;
+    size->setObjectName(QStringLiteral("BgBrushSize"));
+    size->setRange(0.5, 50.0);
+    size->setDecimals(1);
+    size->setSuffix(QStringLiteral(" %"));
+    size->setToolTip(tr("Width of the brush, in percent of the picture width. Over the viewer "
+                        "the mouse wheel and [ ] change it."));
+    size->setFocusPolicy(Qt::StrongFocus);
+    connect(size, &QDoubleSpinBox::valueChanged, this, [selection](double value) {
+        MatteBrush brush = selection->matteBrush();
+        brush.size = value / 100.0;
+        selection->setMatteBrush(brush);
+    });
+    group->addWidgetRow(tr("Brush Size"), size);
+
+    auto* range = new QComboBox;
+    range->setObjectName(QStringLiteral("BgBrushRange"));
+    range->addItems({tr("This Frame"), tr("Until Next Correction"), tr("Whole Clip")});
+    range->setToolTip(tr("The frames the next stroke applies to."));
+    range->setFocusPolicy(Qt::StrongFocus);
+    connect(range, &QComboBox::activated, this, [selection](int index) {
+        MatteBrush brush = selection->matteBrush();
+        brush.range = index;
+        selection->setMatteBrush(brush);
+    });
+    group->addWidgetRow(tr("Stroke Applies To"), range);
+
+    auto* clear = new QPushButton(tr("Clear Strokes"));
+    clear->setObjectName(QStringLiteral("BgBrushClear"));
+    clear->setToolTip(tr("Removes every brush stroke of this effect."));
+    connect(clear, &QPushButton::clicked, this, [this, clipId, effectId] {
+        m_ctx.project->beginEdit(tr("Clear Brush Strokes"));
+        if (ClipData* c
+            = editops::clipById(m_ctx.project->timeline()->mutableData(), clipId)) {
+            for (EffectInstance& x : c->effects)
+                if (x.id == effectId)
+                    x.params.setStatic(fxkeys::BgStrokes, QString());
+        }
+        m_ctx.project->timeline()->notifyChanged();
+        m_ctx.project->endEdit();
+    });
+    group->addWidgetRow(QString(), clear);
+
+    auto sync = [selection, strokes, buttons, size, range, clear, effectId] {
+        const MatteBrush& brush = selection->matteBrush();
+        for (int tool = 0; tool < buttons.size(); ++tool)
+            buttons[tool]->setChecked(brush.effectId == effectId && brush.tool == tool);
+        const QSignalBlocker block(size);
+        size->setValue(brush.size * 100.0);
+        range->setCurrentIndex(brush.range);
+        clear->setEnabled(!strokes().isEmpty());
+    };
+    connect(selection, &SelectionModel::matteBrushChanged, group, sync);
+    group->addHeaderRefresh([sync](const ClipData&) { sync(); });
+    sync();
 }
 
 } // namespace kk

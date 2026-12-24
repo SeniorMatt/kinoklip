@@ -27,6 +27,7 @@
 #include "ui/viewer/GuideOverlay.h"
 #include "ui/viewer/EffectOverlay.h"
 #include "ui/viewer/MaskOverlay.h"
+#include "ui/viewer/MatteBrushOverlay.h"
 #include "ui/viewer/MulticamOverlay.h"
 #include "ui/viewer/PlaybackResolution.h"
 #include "ui/viewer/RecordOverlay.h"
@@ -285,6 +286,9 @@ ViewerPanel::ViewerPanel(Mode mode, AppContext& ctx, QWidget* parent)
         // button is checked; above the other overlays.
         m_colorPickOverlay = new ColorPickOverlay(m_ctx, m_surface);
         connect(m_colorPickOverlay, &ColorPickOverlay::pressed, this, [this] { activate(); });
+        // Keep / Remove brush of Background Removal (spec 375).
+        m_matteBrushOverlay = new MatteBrushOverlay(m_ctx, m_surface);
+        connect(m_matteBrushOverlay, &MatteBrushOverlay::pressed, this, [this] { activate(); });
         setupEditingAids();
         if (m_ctx.voiceOver) {
             // Count-in numbers and the REC mark of the voice-over (spec 75).
