@@ -283,7 +283,7 @@ media::LoadedImage develop(const QString& file, const CameraRaw& settings, bool 
 QImage draw(Compositor& compositor, const QString& path, const CameraRaw& settings,
     int64_t frame = 0, double exposureEffect = 0, bool exporting = true)
 {
-    TimelineData tl = emptyTimeline(kWidth, kHeight);
+    TimelineData tl = emptyTimeline(kWidth, kHeight, {24000, 1001}); // one frame each
     ClipData clip = mediaClip(tl, QStringLiteral("raw"), 0, 10, 0, 400000);
     clip.attributes.cameraRaw = settings;
     if (exposureEffect != 0) {

@@ -345,7 +345,7 @@ void developRaw(std::vector<float>& rgb, int width, int height, const CameraRaw&
         if (high != 0.0f || low != 0.0f) {
             const float luma = (0.2126f * v[0] + 0.7152f * v[1] + 0.0722f * v[2]) * gain;
             const float s = std::sqrt(std::clamp(luma, 0.0f, 1.0f));
-            k *= std::pow(2.0f, high * smooth(0.5f, 1.0f, s) + low * (1.0f - smooth(0.0f, 0.5f, s)));
+            k *= std::pow(2.0f, high * smooth(0.5f, 1.0f, s) + low * (1.0f - smooth(0.2f, 0.75f, s)));
         }
         for (int c = 0; c < 3; ++c) {
             const float x = std::max(v[c] * k, 0.0f);
