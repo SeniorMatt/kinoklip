@@ -29,6 +29,8 @@
 #include <QPainter>
 #include <QPushButton>
 #include <QSettings>
+#include <QSignalBlocker>
+#include <functional>
 #include <QToolButton>
 #include <QTreeWidget>
 #include <QUrl>

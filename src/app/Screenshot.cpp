@@ -8,6 +8,7 @@
 #include "app/ScreenshotAudio.h"
 #include "app/ScreenshotGeometry.h"
 #include "app/WelcomeDialog.h"
+#include "app/pages/AudioPage.h"
 #include "app/pages/ColorPage.h"
 #include "app/pages/CompositingPage.h"
 #include "compositing/tracking/TrackStore.h"
