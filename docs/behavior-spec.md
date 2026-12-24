@@ -4927,3 +4927,11 @@ Fusion's Camera Tracker, from its public documentation; the solver is our own (d
 | 367.4 | Delete and Backspace remove the selected markers in one undo step; selected clips go in the same step (lifted or ripple deleted as before). With only markers selected the marked range is left alone. Copy, cut and the other clip commands never act on markers. | Done (p4 spec367_rectangleSelectsAndDeleteRemoves) |
 | 367.5 | Right-click on a marker selects it if it was not; with several selected: Delete Markers and Marker Color. | Done (p4 spec367_selectedMarkersMoveAndRecolourTogether for the colour; the menu itself is not tested) |
 | 367.6 | The selection follows undo and edits and is cleared on another timeline or project. In the Edit Index, a timeline marker's row selects it and a selected marker's row becomes current. | Done (p4 spec367_selectedMarkersMoveAndRecolourTogether; Edit Index not tested) |
+## 369. Imported transitions by name; errors in large OTIO files (#88)
+
+| # | Behaviour | Status |
+| --- | --- | --- |
+| 369.1 | FCPXML, OTIO and EDL import use one table: a transition Kinoklip has, by its English name (also "Edge Wipe" for Wipe, "Box", "Triangle Left", with a direction as in "Push Up"), or by its SMPTE wipe pattern in an EDL, arrives as that transition. Audio transitions are unchanged. | Done (test_timelineformats transitionNames) |
+| 369.2 | Direction, border, softness, feather, angle and reverse written as parameters of an FCPXML transition are applied where the transition has the setting. OTIO and EDL files give only what the name or pattern says. | Done (test_timelineformats transitionNames) |
+| 369.3 | Other names stay a cross dissolve (EDL: an unknown wipe pattern a plain wipe) and are listed after the import. | Done (test_timelineformats transitionNames) |
+| 369.4 | The reader of large .otio files says whether the file ends too early (with the byte where it ends) or has an unexpected character (which one and at which byte, counted from 0), and gives the same result however the reads are cut. | Done (test_timelineformats prunedJsonChunkBorders) |

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// JsonStream implementation: a plain recursive-descent reader over a 1 MB window.
+// JsonStream implementation: a plain recursive-descent reader over a window (1 MB).
 #include "export/JsonStream.h"
 
 #include <QByteArray>
@@ -8,11 +8,12 @@
 #include <QJsonArray>
 #include <QJsonObject>
 
+#include <algorithm>
+
 namespace kk {
 
 namespace {
 
-constexpr int kChunk = 1 << 20;
 constexpr int kMaxDepth = 512;
 /// Longest string kept (names, paths, ids); longer ones are cut.
 constexpr qsizetype kMaxString = 1 << 20;
@@ -21,9 +22,12 @@ constexpr qint64 kMaxValues = 8'000'000;
 
 class Parser
 {
+    Q_DECLARE_TR_FUNCTIONS(kk::Json)
+
 public:
-    explicit Parser(QIODevice& device)
+    Parser(QIODevice& device, qsizetype chunk)
         : m_device(device)
+        , m_chunk(std::max<qsizetype>(chunk, 1))
     { }
 
     bool document(QJsonValue* out)
@@ -38,29 +42,49 @@ public:
         if (!value(out, 0))
             return false;
         space();
-        return peek() < 0 || fail("data after the end");
+        return peek() < 0 || unexpected(peek(), at());
     }
 
-    QString error() const
-    {
-        return QStringLiteral("%1 at byte %2")
-            .arg(QString::fromLatin1(m_error))
-            .arg(m_offset + m_pos);
-    }
+    QString error() const { return m_error; }
 
 private:
-    bool fail(const char* what)
+    /// Bytes read so far: the position of the next one.
+    [[nodiscard]] qint64 at() const { return m_offset + m_pos; }
+
+    bool fail(const QString& what)
     {
         if (m_error.isEmpty())
             m_error = what;
         return false;
+    }
+    /// @p c, found at byte @p where, does not belong there; c < 0 = nothing was found because
+    /// the file (or its reading) stopped.
+    bool unexpected(int c, qint64 where)
+    {
+        if (c < 0) {
+            if (!m_device.isSequential() && m_device.pos() < m_device.size())
+                return fail(tr("reading stopped at byte %1: %2")
+                                .arg(at())
+                                .arg(m_device.errorString()));
+            return fail(tr("the file ends too early, at byte %1: it is not complete").arg(at()));
+        }
+        const QString shown = c > ' ' && c < 0x7f
+            ? QStringLiteral("'%1'").arg(QLatin1Char(char(c)))
+            : QStringLiteral("0x%1").arg(c, 2, 16, QLatin1Char('0'));
+        return fail(tr("unexpected character %1 at byte %2").arg(shown).arg(where));
+    }
+    /// Takes the next byte, which has to be @p wanted.
+    bool expect(int wanted)
+    {
+        const int c = take();
+        return c == wanted || unexpected(c, at() - 1);
     }
 
     int peek()
     {
         if (m_pos >= m_buffer.size()) {
             m_offset += m_buffer.size();
-            m_buffer = m_device.read(kChunk);
+            m_buffer = m_device.read(m_chunk);
             m_pos = 0;
             if (m_buffer.isEmpty())
                 return -1;
@@ -90,7 +114,7 @@ private:
                 : c >= 'A' && c <= 'F'             ? c - 'A' + 10
                                                    : -1;
             if (digit < 0)
-                return fail("bad \\u escape");
+                return unexpected(c, at() - 1);
             v = v * 16 + uint(digit);
         }
         *out = v;
@@ -102,7 +126,7 @@ private:
     {
         for (;;) {
             if (peek() < 0)
-                return fail("unterminated string");
+                return unexpected(-1, at());
             // Take the plain run in one go.
             const char* data = m_buffer.constData();
             qsizetype end = m_pos;
@@ -134,8 +158,8 @@ private:
                 if (code >= 0xd800 && code < 0xdc00 && peek() == '\\') {
                     take();
                     uint low = 0;
-                    if (take() != 'u' || !hex4(&low))
-                        return fail("bad \\u escape");
+                    if (!expect('u') || !hex4(&low))
+                        return false;
                     point = 0x10000 + ((code - 0xd800) << 10) + (low - 0xdc00);
                 }
                 if (out && out->size() < kMaxString)
@@ -143,7 +167,7 @@ private:
                 continue;
             }
             default:
-                return fail("bad escape");
+                return unexpected(e, at() - 1);
             }
             if (out && out->size() < kMaxString)
                 out->append(plain);
@@ -153,8 +177,8 @@ private:
     bool word(const char* rest)
     {
         for (; *rest; ++rest) {
-            if (take() != *rest)
-                return fail("illegal value");
+            if (!expect(*rest))
+                return false;
         }
         return true;
     }
@@ -163,9 +187,9 @@ private:
     bool value(QJsonValue* out, int depth)
     {
         if (depth > kMaxDepth)
-            return fail("nested too deeply");
+            return fail(tr("nested too deeply at byte %1").arg(at()));
         if (out && ++m_values > kMaxValues)
-            return fail("too many values");
+            return fail(tr("too many values at byte %1").arg(at()));
         space();
         const int c = peek();
         if (c == '{')
@@ -199,6 +223,7 @@ private:
             return true;
         }
         // Numbers, with the NaN / Infinity OpenTimelineIO may write.
+        const qint64 start = at();
         QByteArray number;
         for (int d = peek(); (d >= '0' && d <= '9') || d == '-' || d == '+' || d == '.'
              || d == 'e' || d == 'E';
@@ -216,7 +241,7 @@ private:
         bool ok = false;
         const double v = number.toDouble(&ok);
         if (!ok)
-            return fail(c < 0 ? "unexpected end" : "illegal number");
+            return unexpected(peek() < 0 ? -1 : c, start);
         if (out)
             *out = v;
         return true;
@@ -240,14 +265,14 @@ private:
         } else {
             for (;;) {
                 space();
-                if (take() != '"')
-                    return fail("unterminated object");
+                if (!expect('"'))
+                    return false;
                 QByteArray key;
                 if (!string(&key))
                     return false;
                 space();
-                if (take() != ':')
-                    return fail("missing ':'");
+                if (!expect(':'))
+                    return false;
                 space();
                 const bool keep = out && (!metadata || key == "kinoklip");
                 other = other || (metadata && key != "kinoklip");
@@ -265,7 +290,7 @@ private:
                 if (next == '}')
                     break;
                 if (next != ',')
-                    return fail("unterminated object");
+                    return unexpected(next, at() - 1);
             }
         }
         if (out) {
@@ -295,7 +320,7 @@ private:
                 if (next == ']')
                     break;
                 if (next != ',')
-                    return fail("unterminated array");
+                    return unexpected(next, at() - 1);
             }
         }
         if (out)
@@ -304,18 +329,19 @@ private:
     }
 
     QIODevice& m_device;
+    qsizetype m_chunk;
     QByteArray m_buffer;
     qsizetype m_pos = 0;
     qint64 m_offset = 0;
     qint64 m_values = 0;
-    QByteArray m_error;
+    QString m_error;
 };
 
 } // namespace
 
-bool readPrunedJson(QIODevice& device, QJsonValue* out, QString* error)
+bool readPrunedJson(QIODevice& device, QJsonValue* out, QString* error, qsizetype chunk)
 {
-    Parser parser(device);
+    Parser parser(device, chunk);
     if (parser.document(out))
         return true;
     if (error)

@@ -2,8 +2,11 @@
 // File > Import > Timeline for other editors' files (spec 346): FCPXML, .fcpxmld bundles,
 // CMX3600 EDL, very large .otio files and Resolve project files.
 #include "core/EditOps.h"
+#include "core/EffectRegistry.h"
+#include "core/VideoEffectKeys.h"
 #include "core/ParamKeys.h"
 #include "export/EdlExport.h"
+#include "export/ImportTransitions.h"
 #include "export/JsonStream.h"
 #include "export/TimelineFile.h"
 
@@ -30,6 +33,8 @@ private Q_SLOTS:
     void edl();
     void edlMarkerList();
     void prunedJson();
+    void prunedJsonChunkBorders();
+    void transitionNames();
     void largeOtio();
     void resolveProject();
 };
@@ -249,6 +254,125 @@ void TestTimelineFormats::prunedJson()
     QBuffer bad(&broken);
     QVERIFY(bad.open(QIODevice::ReadOnly));
     QVERIFY(!readPrunedJson(bad, &value, &error));
+}
+
+// Every way of cutting a document into reads gives the same result, and a cut or a wrong
+// character is told apart.
+void TestTimelineFormats::prunedJsonChunkBorders()
+{
+    const QByteArray text = "\xef\xbb\xbf {\"k\\\"ey\" : \"a\\\\\\\"b\\u00e9\\ud83d\\ude00\\n\",\n"
+                            "\"n\":[-12.5e+2,true,false,null,nan,NaN,Infinity,-Infinity,\"\",{},[]],"
+                            "\"metadata\":{\"other\":{\"s\":\"}]\\\"{\",\"v\":[NaN,-1.5]},"
+                            "\"kinoklip\":{\"k\":1}}} \n";
+    const auto read = [](QByteArray json, qsizetype chunk, QJsonValue* out, QString* error) {
+        QBuffer buffer(&json);
+        return buffer.open(QIODevice::ReadOnly) && readPrunedJson(buffer, out, error, chunk);
+    };
+    QJsonValue whole;
+    QString error;
+    QVERIFY2(read(text, 1 << 20, &whole, &error), qPrintable(error));
+    QCOMPARE(whole.toObject().value(QLatin1String("k\"ey")).toString(),
+        QString::fromUtf8("a\\\"b\xc3\xa9\xf0\x9f\x98\x80\n"));
+    QCOMPARE(whole.toObject().value(QLatin1String("n")).toArray().size(), 11);
+    for (qsizetype chunk = 1; chunk <= text.size(); ++chunk) {
+        QJsonValue value;
+        QVERIFY2(read(text, chunk, &value, &error),
+            qPrintable(QStringLiteral("chunk %1: %2").arg(chunk).arg(error)));
+        QCOMPARE(value, whole);
+    }
+    // Cut anywhere before the last brace: "too early", at the length of what is there.
+    const qsizetype closed = text.lastIndexOf('}') + 1;
+    for (qsizetype length = 4; length < closed; ++length) {
+        for (const qsizetype chunk : {qsizetype(1), qsizetype(7), qsizetype(1 << 20)}) {
+            QJsonValue value;
+            error.clear();
+            QVERIFY2(!read(text.left(length), chunk, &value, &error),
+                qPrintable(QString::number(length)));
+            QVERIFY2(error.contains(QStringLiteral("too early, at byte %1:").arg(length)),
+                qPrintable(QStringLiteral("cut at %1: %2").arg(length).arg(error)));
+        }
+    }
+    // A wrong character is named with its place.
+    const struct
+    {
+        const char* json;
+        const char* said;
+    } kWrong[] = {{"{\"a\":1 \"b\":2}", "'\"' at byte 7"}, {"{\"a\":1,}", "'}' at byte 7"},
+        {"{\"a\" 1}", "'1' at byte 5"}, {"[1 2]", "'2' at byte 3"}, {"[tru1]", "'1' at byte 4"},
+        {"{\"a\":1}x", "'x' at byte 7"}, {"[\"\\q\"]", "'q' at byte 3"}};
+    for (const auto& wrong : kWrong) {
+        for (qsizetype chunk = 1; chunk < 8; ++chunk) {
+            QJsonValue value;
+            error.clear();
+            QVERIFY(!read(wrong.json, chunk, &value, &error));
+            QVERIFY2(error.endsWith(QLatin1String(wrong.said)), qPrintable(error));
+        }
+    }
+    QJsonValue value;
+    QVERIFY(!read(QByteArray("[1,\0\0", 5), 2, &value, &error));
+    QVERIFY2(error.endsWith(QLatin1String("0x00 at byte 3")), qPrintable(error));
+}
+
+// The names other editors use for transitions Kinoklip has (spec 369).
+void TestTimelineFormats::transitionNames()
+{
+    using timelinefile::transitionByName;
+    // Every video transition is found by its English name.
+    for (const EffectDescriptor& d : EffectRegistry::instance().all()) {
+        if (d.category != EffectCategory::Transition || d.id == QLatin1String("fusion_composition")
+            || d.id == QLatin1String(fxid::DctlTransition))
+            continue;
+        const auto found = transitionByName(d.name);
+        QVERIFY2(found && found->type == d.id, qPrintable(d.name));
+    }
+    // The list of the report.
+    for (const char* name : {"Barn Door", "Box", "Center Wipe", "Clock Wipe", "Diamond Iris",
+             "Edge Wipe", "Hexagon Iris", "Oval Iris", "Push", "Slide", "Square Iris",
+             "Triangle Iris", "Triangle Left"}) {
+        const auto found = transitionByName(QLatin1String(name));
+        QVERIFY2(found && EffectRegistry::instance().find(found->type), name);
+    }
+    QVERIFY(!transitionByName(QStringLiteral("Page Peel")));
+    QCOMPARE(transitionByName(QStringLiteral("Push Up"))->settings.value(QStringLiteral("direction"))
+                 .toString(),
+        QStringLiteral("up"));
+    QCOMPARE(transitionByName(QStringLiteral("Slide Left"))->type, QStringLiteral("slide_left"));
+
+    // FCPXML, with settings from the file.
+    QByteArray xml(kFcpxml);
+    xml.replace(R"(<transition name="Cross Dissolve" offset="90088/25s" duration="1s"/>)",
+        R"(<transition name="Edge Wipe" offset="90088/25s" duration="1s"><filter-video ref="r5">)"
+        R"(<param name="Direction" value="Up"/><param name="Border" value="12"/>)"
+        R"(<param name="Softness" value="500"/></filter-video></transition>)");
+    const otio::TimelineImport f = timelinefile::readFcpxml(xml, options());
+    QVERIFY2(f.ok, qPrintable(f.error));
+    QVERIFY(f.timeline.videoTracks[0].clips[1].transitionIn.has_value());
+    const TransitionData wipe = *f.timeline.videoTracks[0].clips[1].transitionIn;
+    QCOMPARE(wipe.type, QStringLiteral("wipe"));
+    QCOMPARE(wipe.params.staticValue(QStringLiteral("direction")).toString(), QStringLiteral("up"));
+    QCOMPARE(wipe.params.value(QStringLiteral("border"), 0, -1.0), 12.0);
+    QCOMPARE(wipe.params.value(QStringLiteral("softness"), 0, -1.0), 100.0);
+    QVERIFY(!f.skipped.join(QLatin1Char('\n')).contains(QStringLiteral("cross dissolve")));
+
+    // EDL wipe patterns: a known one, and one Kinoklip has no shape for.
+    const auto edl = [](const char* pattern) {
+        const QByteArray text = QByteArray("001  TAPE1    V     C        01:00:00:00 "
+                                           "01:00:04:00 01:00:00:00 01:00:04:00\n"
+                                           "002  TAPE1    V     C        01:00:04:00 "
+                                           "01:00:04:00 01:00:04:00 01:00:04:00\n"
+                                           "002  TAPE2    V     ")
+            + pattern + " 025 02:00:10:00 02:00:14:00 01:00:04:00 01:00:08:00\n";
+        return timelinefile::readEdl(text, options());
+    };
+    const otio::TimelineImport clock = edl("W202");
+    QCOMPARE(clock.timeline.videoTracks[0].clips[1].transitionIn->type,
+        QStringLiteral("clock_wipe"));
+    QCOMPARE(clock.timeline.videoTracks[0].clips[1].transitionIn->params.value(
+                 QStringLiteral("angle"), 0, -1.0),
+        90.0);
+    const otio::TimelineImport unknown = edl("W305");
+    QCOMPARE(unknown.timeline.videoTracks[0].clips[1].transitionIn->type, QStringLiteral("wipe"));
+    QVERIFY(unknown.skipped.join(QLatin1Char('\n')).contains(QStringLiteral("W305")));
 }
 
 // A file like Resolve's for a large project: beyond what QJsonDocument can hold.

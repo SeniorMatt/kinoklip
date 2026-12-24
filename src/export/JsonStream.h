@@ -12,7 +12,10 @@ class QIODevice;
 
 namespace kk {
 
-/// The pruned document of @p device in @p out. False with @p error set on malformed JSON.
-[[nodiscard]] bool readPrunedJson(QIODevice& device, QJsonValue* out, QString* error);
+/// The pruned document of @p device in @p out, read @p chunk bytes at a time. False with
+/// @p error set on malformed JSON: it says whether the file stops too early or has a character
+/// that does not belong there, and at which byte (counted from 0).
+[[nodiscard]] bool readPrunedJson(
+    QIODevice& device, QJsonValue* out, QString* error, qsizetype chunk = 1 << 20);
 
 } // namespace kk

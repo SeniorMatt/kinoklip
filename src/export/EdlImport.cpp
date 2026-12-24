@@ -4,6 +4,7 @@
 // follow OpenTimelineIO's cmx_3600 adapter (Apache-2.0).
 #include "core/AudioTransitions.h"
 #include "core/EffectRegistry.h"
+#include "export/ImportTransitions.h"
 #include "export/TimelineBuilder.h"
 #include "export/TimelineFile.h"
 
@@ -356,15 +357,23 @@ otio::TimelineImport readEdl(const QByteArray& bytes, const otio::ImportOptions&
         TransitionData wanted;
         if (transition && line.length > 0) {
             QString type = QStringLiteral("cross_dissolve");
+            QVariantMap settings;
             if (line.edit.startsWith(QLatin1Char('W'))) {
-                type = QStringLiteral("wipe");
-                builder.skip(said("wipe pattern %1 (imported as a plain wipe)").arg(line.edit));
+                if (const auto known = transitionByWipeCode(line.edit.mid(1).toInt())) {
+                    type = known->type;
+                    settings = known->settings;
+                } else {
+                    type = QStringLiteral("wipe");
+                    builder.skip(
+                        said("wipe pattern %1 (imported as a plain wipe)").arg(line.edit));
+                }
             } else if (line.edit != QLatin1String("D")) {
                 builder.skip(said("key edit %1 (imported as a cut)").arg(line.edit));
                 type.clear();
             }
             if (!type.isEmpty()) {
                 wanted = EffectRegistry::instance().createTransition(type, line.length);
+                applyTransitionSettings(wanted, settings);
                 wanted.alignment = TransitionAlignment::StartOnCut;
             }
         }

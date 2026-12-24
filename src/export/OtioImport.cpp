@@ -3,6 +3,7 @@
 #include "core/EditOps.h"
 #include "core/EffectRegistry.h"
 #include "core/Serialization.h"
+#include "export/ImportTransitions.h"
 #include "export/JsonStream.h"
 #include "export/Otio.h"
 
@@ -123,6 +124,7 @@ private:
         int64_t before = 0, after = 0; ///< frames before / after the cut
         QString type;
         std::optional<ParamSet> params; ///< from metadata.kinoklip.params (a Kinoklip file)
+        QVariantMap settings;
     };
 
     void skip(const QString& what) { ++m_skipped[what]; }
@@ -396,8 +398,9 @@ private:
         p.nextChild = childIndex + 1;
         p.before = std::max<int64_t>(0, frames(inSeconds));
         p.after = std::max<int64_t>(0, frames(outSeconds));
-        // SMPTE_Dissolve is the cross dissolve; a Kinoklip type written by timelineToOtio() comes
-        // back as it was; every other type is imported as a cross dissolve and reported.
+        // A Kinoklip type written by timelineToOtio() comes back as it was. Else the name or the
+        // type may be one Kinoklip has (spec 369); SMPTE_Dissolve is the cross dissolve; every
+        // other type is imported as a cross dissolve and reported.
         const QString otioType = item.value(QLatin1String("transition_type")).toString();
         const QJsonObject ownData = item.value(QLatin1String("metadata"))
                                         .toObject()
@@ -410,8 +413,19 @@ private:
             if (ownData.contains(QLatin1String("params")))
                 p.params = serialization::paramSetFromJson(
                     ownData.value(QLatin1String("params")).toObject());
-        } else if (!otioType.isEmpty() && !sameText(otioType, "SMPTE_Dissolve"))
-            skip(QStringLiteral("transition type %1 (imported as a cross dissolve)").arg(otioType));
+        } else {
+            auto known = timelinefile::transitionByName(
+                item.value(QLatin1String("name")).toString());
+            if (!known)
+                known = timelinefile::transitionByName(otioType);
+            if (known) {
+                p.type = known->type;
+                p.settings = known->settings;
+            } else if (!otioType.isEmpty() && !sameText(otioType, "SMPTE_Dissolve")) {
+                skip(QStringLiteral("transition type %1 (imported as a cross dissolve)")
+                        .arg(otioType));
+            }
+        }
         m_transitions.push_back(p);
     }
 
@@ -434,6 +448,7 @@ private:
             TransitionData t = EffectRegistry::instance().createTransition(p.type, length);
             if (p.params)
                 t.params = *p.params;
+            timelinefile::applyTransitionSettings(t, p.settings);
             t.alignment = p.before == 0 ? TransitionAlignment::StartOnCut
                 : p.after == 0          ? TransitionAlignment::EndOnCut
                                         : TransitionAlignment::Centre;

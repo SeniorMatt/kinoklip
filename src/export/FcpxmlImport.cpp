@@ -9,6 +9,7 @@
 #include "core/AudioTransitions.h"
 #include "core/EffectRegistry.h"
 #include "core/ParamKeys.h"
+#include "export/ImportTransitions.h"
 #include "export/TimelineBuilder.h"
 #include "export/TimelineFile.h"
 
@@ -134,6 +135,7 @@ struct Transition
     int lane;
     double from, to;
     QString name;
+    QVariantMap settings; ///< from its <param> elements
 };
 
 class FcpxmlReader
@@ -287,8 +289,10 @@ private:
             walkChildren(e, inner);
         } else if (e.tag == QLatin1String("transition")) {
             const double from = context.base + seconds(e.attr("offset"));
-            m_transitions.push_back(
-                {context.lane, from, from + seconds(e.attr("duration")), e.attr("name")});
+            QVariantMap settings;
+            transitionParams(e, &settings, 0);
+            m_transitions.push_back({context.lane, from, from + seconds(e.attr("duration")),
+                e.attr("name"), settings});
         } else if (e.tag == QLatin1String("audition")) {
             for (const auto& c : e.children) {
                 if (isStory(c->tag)) {
@@ -804,6 +808,32 @@ private:
 
     // ---- Transitions ----
 
+    /// The settings a transition writes as <param name="..." value="..."> below it (in its
+    /// video filter), under Kinoklip's parameter keys.
+    static void transitionParams(const Node& node, QVariantMap* out, int depth)
+    {
+        static const QHash<QString, QString> keys {{QStringLiteral("direction"),
+                                                       QStringLiteral("direction")},
+            {QStringLiteral("border"), QStringLiteral("border")},
+            {QStringLiteral("borderwidth"), QStringLiteral("border")},
+            {QStringLiteral("softness"), QStringLiteral("softness")},
+            {QStringLiteral("edgesoftness"), QStringLiteral("softness")},
+            {QStringLiteral("feather"), QStringLiteral("feather")},
+            {QStringLiteral("angle"), QStringLiteral("angle")},
+            {QStringLiteral("reverse"), QStringLiteral("reverse")}};
+        for (const auto& c : node.children) {
+            if (c->tag == QLatin1String("filter-audio") || depth > 8)
+                continue;
+            if (c->tag == QLatin1String("param") && c->has("value")) {
+                const QString key
+                    = keys.value(c->attr("name").toLower().remove(QLatin1Char(' ')));
+                if (!key.isEmpty())
+                    out->insert(key, c->attr("value"));
+            }
+            transitionParams(*c, out, depth + 1);
+        }
+    }
+
     void applyTransitions()
     {
         for (const Transition& t : m_transitions) {
@@ -811,15 +841,20 @@ private:
             const int64_t to = m_builder.frames(t.to);
             if (to - from < 1)
                 continue;
-            const bool dissolve = t.name.isEmpty()
-                || t.name.contains(QLatin1String("dissolve"), Qt::CaseInsensitive);
-            const bool dip = t.name.contains(QLatin1String("dip"), Qt::CaseInsensitive)
-                || t.name.contains(QLatin1String("fade to"), Qt::CaseInsensitive);
-            const QString video = dip ? QStringLiteral("dip_to_color")
-                                      : QStringLiteral("cross_dissolve");
-            if (!dissolve && !dip)
+            QString video = QStringLiteral("cross_dissolve");
+            QVariantMap settings;
+            if (const auto known = transitionByName(t.name)) {
+                video = known->type;
+                settings = known->settings;
+            } else if (t.name.contains(QLatin1String("dip"), Qt::CaseInsensitive)
+                || t.name.contains(QLatin1String("fade to"), Qt::CaseInsensitive)) {
+                video = QStringLiteral("dip_to_color");
+            } else if (!t.name.isEmpty()
+                && !t.name.contains(QLatin1String("dissolve"), Qt::CaseInsensitive)) {
                 m_builder.skip(
                     said("transition \"%1\" (imported as a cross dissolve)").arg(t.name));
+            }
+            settings.insert(t.settings); // what the file says wins over what the name says
             bool used = false;
             for (const TrackType type : {TrackType::Video, TrackType::Audio}) {
                 // The clip that starts inside the transition, else the one that ends in it.
@@ -838,6 +873,8 @@ private:
                     continue;
                 TransitionData data = EffectRegistry::instance().createTransition(
                     type == TrackType::Audio ? audiotransitions::defaultId() : video, to - from);
+                if (type == TrackType::Video)
+                    applyTransitionSettings(data, settings);
                 const int64_t cut = in ? in->clip.start : out->clip.end();
                 data.alignment = cut <= from ? TransitionAlignment::StartOnCut
                     : cut >= to            ? TransitionAlignment::EndOnCut

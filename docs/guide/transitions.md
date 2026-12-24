@@ -92,5 +92,11 @@ for it and the morph then looks like a dissolve.
 When you export the timeline as OpenTimelineIO (**File > Export**, see
 [Move a timeline to another editor](move-a-timeline-to-another-editor.md)), every transition is
 written as a transition with its name and settings. The same Kinoklip reads it back as it was.
-Another program that does not know it shows a custom transition, and a transition from another
-program that Kinoklip does not know becomes a cross dissolve.
+Another program that does not know it shows a custom transition.
+
+When you import an FCPXML, OpenTimelineIO or EDL file from another editor, transitions that
+Kinoklip also has (Push, Slide, Barn Door, Clock Wipe, Square Iris, Edge Wipe and so on) are
+found by their names, or in an EDL by their wipe pattern numbers. Direction, border and softness
+are taken over when the file says them. A transition that Kinoklip does not have becomes a cross
+dissolve (in an EDL, an unknown wipe pattern becomes a plain wipe), and the message after the
+import lists it.
