@@ -313,6 +313,12 @@ void TimelinePainter::paint(QPainter& p, const TimelinePaintInput& in)
     if (wants(QRectF(0, 0, view.width(), rulerHeight())))
         paintRuler(p, in);
     enter(TimelinePaintStats::Overlays);
+    // Above the ruler: the selection rectangle reaches up to the markers.
+    if (const QRect band = in.overlay->rubberBand; !band.isEmpty()) {
+        p.fillRect(band, withAlpha(m_accent, 40));
+        p.setPen(m_accent);
+        p.drawRect(band.adjusted(0, 0, -1, -1));
+    }
     if (in.playheadLine)
         paintPlayhead(p, in);
     enter(TimelinePaintStats::Background);
@@ -1602,11 +1608,6 @@ void TimelinePainter::paintOverlays(QPainter& p, const TimelinePaintInput& in)
         p.setPen(QPen(sc().snap, 1));
         p.drawLine(QPointF(x, rulerHeight()), QPointF(x, view.height()));
     }
-    if (!o.rubberBand.isEmpty()) {
-        p.fillRect(o.rubberBand, withAlpha(m_accent, 40));
-        p.setPen(m_accent);
-        p.drawRect(o.rubberBand.adjusted(0, 0, -1, -1));
-    }
     draginfo::paint(p, o.dragInfo, m_smallFont,
         QRect(
             m_headerWidth, rulerHeight(), view.width() - m_headerWidth, view.height() - rulerHeight()));
@@ -2166,6 +2167,14 @@ void TimelinePainter::paintRuler(QPainter& p, const TimelinePaintInput& in)
             continue;
         const QPointF pts[5] = {{x - 5, rulerHeight() - 14.0}, {x + 5, rulerHeight() - 14.0},
             {x + 5, rulerHeight() - 6.0}, {x, rulerHeight() - 1.0}, {x - 5, rulerHeight() - 6.0}};
+        if (in.selectedMarkers.contains(m.frame)) {
+            // A white ring inside a dark one: visible on light and dark rulers.
+            p.setBrush(Qt::NoBrush);
+            p.setPen(QPen(Qt::black, 5));
+            p.drawConvexPolygon(pts, 5);
+            p.setPen(QPen(Qt::white, 3));
+            p.drawConvexPolygon(pts, 5);
+        }
         p.setPen(m.color.darker(160));
         p.setBrush(m.color);
         p.drawConvexPolygon(pts, 5);

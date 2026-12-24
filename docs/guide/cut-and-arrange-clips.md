@@ -90,6 +90,18 @@ start with Sync Lock off, untick **Sync Lock on new tracks** in **Preferences > 
 tracks keep their setting. **Auto Select** only decides which tracks cuts and other edits at the
 playhead reach. **Ctrl+Shift+[** and **Ctrl+Shift+]** trim to the playhead the same way.
 
+## Markers
+
+Press **M** to put a marker on the ruler at the playhead (with a clip selected, on the clip).
+Drag a marker's flag to move it, and double-click it to give it a name, colour and note.
+
+- Click a ruler marker to select it. **Ctrl** or **Shift**+click selects more.
+- A selection rectangle dragged in the tracks can reach up into the ruler and takes the markers
+  too.
+- Drag one selected marker to move them all. **Delete** or **Backspace** removes them, together
+  with any selected clips.
+- Right-click a selected group for **Delete Markers** and **Marker Color**.
+
 ## Cut out the silent parts
 
 Select the clips and choose **Edit > Ripple Delete Silence**. The parts that will be cut are red on

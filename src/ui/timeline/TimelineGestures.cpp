@@ -7,6 +7,7 @@
 #include "core/EditBehaviour.h"
 #include "core/EditOps.h"
 #include "core/Project.h"
+#include "core/SelectionModel.h"
 #include "core/Timeline.h"
 #include "ui/common/AppContext.h"
 #include "ui/common/TimecodeFormat.h"
@@ -15,6 +16,7 @@
 #include "ui/timeline/TimelineWidget.h"
 
 #include <QHelpEvent>
+#include <QSet>
 #include <QToolTip>
 
 #include <algorithm>
@@ -258,17 +260,45 @@ bool TimelineWidget::pressRulerMarker(QPointF pos, Qt::KeyboardModifiers modifie
     if (frame < 0)
         frame = markerEndNear(pos);
     if (frame >= 0) {
+        if (!m_ctx.selection->isMarkerSelected(frame))
+            selectOnlyMarker(frame);
         m_drag.markerFrame = frame;
         startDrag(DragMode::MarkerDuration);
         return true;
     }
     if (flag < 0)
         return false;
-    // A plain press on a flag: a drag moves the marker, a click jumps to it.
+    // Ctrl/Shift adds or removes, as for clips. A plain press on a flag selects it: a drag
+    // moves the selected markers, a click jumps to it.
+    if (modifiers & (Qt::ShiftModifier | Qt::ControlModifier)) {
+        m_ctx.selection->toggleMarker(markerOn(flag));
+        if (!m_ctx.selection->isMarkerSelected(flag))
+            return true;
+        m_drag.markerToggled = true;
+    } else if (m_ctx.selection->isMarkerSelected(flag)) {
+        m_drag.markerSelectOnRelease = true; // keep the group for dragging
+    } else {
+        selectOnlyMarker(flag);
+    }
     m_drag.markerFrame = flag;
     m_drag.pending = DragMode::MarkerMove;
     m_drag.mode = DragMode::Pending;
     return true;
+}
+
+Marker TimelineWidget::markerOn(int64_t frame) const
+{
+    for (const Marker& m : m_ctx.project->timeline()->data().markers) {
+        if (m.frame == frame)
+            return m;
+    }
+    return {};
+}
+
+void TimelineWidget::selectOnlyMarker(int64_t frame)
+{
+    m_ctx.selection->clear();
+    m_ctx.selection->setMarkers({markerOn(frame)});
 }
 
 void TimelineWidget::updateMarkerMove(QPointF pos)
@@ -282,22 +312,31 @@ void TimelineWidget::updateMarkerMove(QPointF pos)
         target = *s;
         m_overlay.snapFrame = *s;
     }
-    QVector<Marker>& markers = m_ctx.project->timeline()->mutableData().markers;
-    m_drag.markerNow = m_drag.markerFrame;
-    const bool taken = std::any_of(markers.cbegin(), markers.cend(),
-        [&](const Marker& m) { return m.frame == target && m.frame != m_drag.markerFrame; });
-    if (!taken) {
-        for (Marker& m : markers) {
-            if (m.frame == m_drag.markerFrame) {
-                m.frame = target;
-                break;
-            }
-        }
-        m_drag.markerNow = target;
-        std::stable_sort(markers.begin(), markers.end(),
-            [](const Marker& a, const Marker& b) { return a.frame < b.frame; });
+    QSet<int64_t> moving;
+    int64_t first = m_drag.markerFrame;
+    for (const Marker& m : std::as_const(m_drag.markers)) {
+        moving.insert(m.frame);
+        first = std::min(first, m.frame);
     }
+    // The group keeps its distances: the earliest one stops at the timeline start.
+    const int64_t by = std::max(target - m_drag.markerFrame, -first);
+    QVector<Marker>& markers = m_ctx.project->timeline()->mutableData().markers;
+    const bool taken = std::any_of(markers.cbegin(), markers.cend(), [&](const Marker& m) {
+        return !moving.contains(m.frame) && moving.contains(m.frame - by);
+    });
+    QVector<Marker> moved;
+    for (Marker& m : markers) {
+        if (!moving.contains(m.frame))
+            continue;
+        if (!taken)
+            m.frame += by;
+        moved.append(m);
+    }
+    m_drag.markerNow = m_drag.markerFrame + (taken ? 0 : by);
+    std::stable_sort(markers.begin(), markers.end(),
+        [](const Marker& a, const Marker& b) { return a.frame < b.frame; });
     m_ctx.project->timeline()->notifyChanged();
+    m_ctx.selection->setMarkers(moved);
 }
 
 void TimelineWidget::updateMarkerDuration(QPointF pos)

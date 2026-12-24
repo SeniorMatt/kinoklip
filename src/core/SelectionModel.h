@@ -2,6 +2,8 @@
 // SelectionModel — which clips (and keyframes) the user has selected.
 #pragma once
 
+#include "core/TimelineData.h"
+
 #include <QObject>
 #include <QSet>
 #include <QString>
@@ -43,7 +45,8 @@ struct ColorPickTarget
     friend bool operator==(const ColorPickTarget&, const ColorPickTarget&) = default;
 };
 
-/// Holds the selected clip ids (ordered by selection time) and selected keyframes.
+/// Holds the selected clip ids (ordered by selection time), selected keyframes and selected
+/// timeline ruler markers.
 /// Ids of clips that no longer exist are harmless; call prune() after big edits if needed.
 /// Thread-safety: GUI thread only.
 class SelectionModel : public QObject
@@ -57,15 +60,15 @@ public:
     [[nodiscard]] const QVector<quint64>& clips() const { return m_clips; }
     /// True if @p clipId is selected.
     [[nodiscard]] bool isSelected(quint64 clipId) const { return m_clips.contains(clipId); }
-    /// True if no clip, keyframe or transition is selected.
+    /// True if no clip, keyframe, transition or marker is selected.
     [[nodiscard]] bool isEmpty() const
     {
-        return m_clips.isEmpty() && m_keyframes.isEmpty() && !m_transition;
+        return m_clips.isEmpty() && m_keyframes.isEmpty() && !m_transition && m_markers.isEmpty();
     }
     /// Most recently selected clip (the one the Inspector shows), or 0.
     [[nodiscard]] quint64 currentClip() const { return m_clips.isEmpty() ? 0 : m_clips.back(); }
 
-    /// Replaces the clip selection (also clears selected keyframes and the transition).
+    /// Replaces the clip selection (also clears keyframes, the transition and markers).
     void setClips(const QVector<quint64>& clipIds);
     /// Selects exactly one clip (0 = clear).
     void selectClip(quint64 clipId)
@@ -92,7 +95,25 @@ public:
     /// Selects only the transition @p ref (clipId 0 = clear the selection).
     void selectTransition(const TransitionRef& ref);
 
-    /// Clears clips, keyframes and the transition.
+    /// The selected timeline ruler markers (copies; a marker is identified by its frame).
+    /// Selected clips may stay selected with them; keyframes and a transition may not.
+    [[nodiscard]] const QVector<Marker>& markers() const { return m_markers; }
+    /// True if the ruler marker starting at @p frame is selected.
+    [[nodiscard]] bool isMarkerSelected(int64_t frame) const;
+    /// Replaces the marker selection, keeping the clips.
+    void setMarkers(const QVector<Marker>& markers);
+    /// Replaces the clip and the marker selection at once (the selection rectangle).
+    void setClipsAndMarkers(const QVector<quint64>& clipIds, const QVector<Marker>& markers);
+    /// Adds @p marker if unselected, removes it otherwise.
+    void toggleMarker(const Marker& marker);
+    /// Finds the selected markers again after the timeline's marker list changed to
+    /// @p current: the same marker, else the only one with its name, colour, note and length
+    /// (it moved), else the one on its frame (it was modified). Others are deselected.
+    void syncMarkers(const QVector<Marker>& current);
+    /// Deselects the markers only.
+    void clearMarkers() { setMarkers({}); }
+
+    /// Clears clips, keyframes, the transition and markers.
     void clear();
 
     /// The mask being edited (MaskData::id of a mask of the current clip; 0 = none). Set by
@@ -127,6 +148,7 @@ signals:
 private:
     QVector<quint64> m_clips;
     QVector<KeyframeRef> m_keyframes;
+    QVector<Marker> m_markers;
     std::optional<TransitionRef> m_transition;
     quint64 m_activeMask = 0;
     quint64 m_activeEffect = 0;

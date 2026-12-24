@@ -28,6 +28,7 @@
 #include "ui/timeline/KeyframeLanes.h"
 #include "ui/timeline/NestedPreview.h"
 #include "ui/timeline/TimelineController.h"
+#include "ui/timeline/TimelineDialogs.h"
 
 #include <QContextMenuEvent>
 #include <QHideEvent>
@@ -399,11 +400,16 @@ void TimelineWidget::onSelectionChanged()
     const QSet<quint64> changed = (selected - m_selected) + (m_selected - selected);
     m_selected = selected;
     m_scene.invalidate();
+    // Marker outlines are on the ruler.
+    const QVector<Marker>& markers = m_ctx.selection->markers();
+    const bool markersChanged = markers != m_seenMarkers;
+    m_seenMarkers = markers;
     // A few clips gaining or losing their outline: only they are painted again. Anything else
     // the selection holds (keys, a transition) may have changed too: then all of it.
     const auto transition = m_ctx.selection->transition();
     const QVector<KeyframeRef>& keys = m_ctx.selection->keyframes();
-    const bool clipsOnly = !changed.isEmpty() && changed.size() <= 32 && transition == m_seenTransition
+    const bool clipsOnly = (!changed.isEmpty() || markersChanged) && changed.size() <= 32
+        && transition == m_seenTransition
         && keys == m_seenKeys
         && viewport()->devicePixelRatioF() == std::floor(viewport()->devicePixelRatioF());
     m_seenTransition = transition;
@@ -413,6 +419,8 @@ void TimelineWidget::onSelectionChanged()
         return;
     }
     const TimelineData& data = m_ctx.project->timeline()->data();
+    if (markersChanged)
+        viewport()->update(0, 0, viewport()->width(), rulerHeight());
     for (const quint64 id : changed) {
         const auto loc = editops::findClip(data, id);
         const int row = loc ? m_layout.rowOf(loc->track) : -1;
@@ -565,6 +573,10 @@ void TimelineWidget::paintEvent(QPaintEvent* event)
         const TimelineController::VimOverlay& vim = m_controller->vimOverlay();
         in.vim = {vim.cursor, vim.cursorTrack, vim.visual, vim.frameFrom, vim.frameTo,
             vim.trackFrom, vim.trackTo};
+    }
+    if (!m_options.readOnly) {
+        for (const Marker& m : m_ctx.selection->markers())
+            in.selectedMarkers.append(m.frame);
     }
     in.thumbnails = m_thumbMode;
     in.waveforms = m_showWaveforms;
@@ -1651,24 +1663,32 @@ void TimelineWidget::contextMenuEvent(QContextMenuEvent* event)
             m_ctx.project->timeline()->setPlayhead(frame);
             m_controller->addMarker();
         });
-        // A marker within a few pixels can be deleted.
-        int markerIndex = -1;
-        for (int i = 0; i < data.markers.size(); ++i) {
-            if (std::abs(m_layout.frameToX(double(data.markers[i].frame)) - event->pos().x()) < 6)
-                markerIndex = i;
-        }
-        if (markerIndex >= 0) {
-            // Name, colour and note (the marker editor, as a double-click on it).
-            const int64_t markerFrame = data.markers[markerIndex].frame;
-            menu.addAction(tr("Modify Marker…"), this,
-                [this, markerFrame] { m_controller->editTimelineMarker(markerFrame); });
-            menu.addAction(tr("Delete Marker"), this, [this, markerIndex] {
-                m_ctx.project->beginEdit(tr("Delete Marker"));
-                auto& markers = m_ctx.project->timeline()->mutableData().markers;
-                if (markerIndex < markers.size())
-                    markers.removeAt(markerIndex);
-                m_ctx.project->endEdit();
-            });
+        // A marker within a few pixels can be changed; a right click selects it, as for clips.
+        if (const int64_t markerFrame = markerFlagNear(event->pos()); markerFrame >= 0) {
+            if (!m_ctx.selection->isMarkerSelected(markerFrame))
+                selectOnlyMarker(markerFrame);
+            if (m_ctx.selection->markers().size() > 1) {
+                menu.addAction(tr("Delete Markers"), m_controller,
+                    &TimelineController::deleteSelectedMarkers);
+                QMenu* colors = menu.addMenu(tr("Marker Color"));
+                colors->setObjectName(QStringLiteral("SelectedMarkerColorMenu"));
+                for (const auto& [name, color] : timelinedialogs::markerColors()) {
+                    QPixmap swatch(12, 12);
+                    swatch.fill(color); // user data: the marker's colour
+                    colors->addAction(QIcon(swatch), name, m_controller,
+                        [this, color = color] { m_controller->setSelectedMarkersColor(color); });
+                }
+            } else {
+                // Name, colour and note (the marker editor, as a double-click on it).
+                menu.addAction(tr("Modify Marker…"), this,
+                    [this, markerFrame] { m_controller->editTimelineMarker(markerFrame); });
+                menu.addAction(tr("Delete Marker"), this, [this, markerFrame] {
+                    m_ctx.project->beginEdit(tr("Delete Marker"));
+                    m_ctx.project->timeline()->mutableData().markers.removeIf(
+                        [markerFrame](const Marker& m) { return m.frame == markerFrame; });
+                    m_ctx.project->endEdit();
+                });
+            }
         }
         menu.addSeparator();
         addAction("mark.in");

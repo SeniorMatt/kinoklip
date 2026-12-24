@@ -393,6 +393,10 @@ private:
         KeyframeRef levelKey; ///< LevelKey: the key at the press (origin)
         int64_t markerFrame = -1; ///< MarkerDuration / MarkerMove: Marker::frame at the press
         int64_t markerNow = -1; ///< MarkerMove: where the marker is now
+        QVector<Marker> markers; ///< MarkerMove: the selected markers at the press
+        bool markerToggled = false; ///< a Ctrl/Shift press: no jump of the playhead
+        bool markerSelectOnRelease = false; ///< a click on one of several selected markers
+        QVector<Marker> baseMarkers; ///< RubberBand: the markers selected before it
         double levelKeyDb = 0.0; ///< LevelKey: its value at the press
         /// Scrub: the playhead's head itself was grabbed (it does not jump to the pointer);
         /// scrubGrabPx = pointer x minus the playhead frame's x at the press (spec 48.1).
@@ -459,13 +463,17 @@ private:
     /// (MarkerMove, spec 18.14; a click without moving jumps to it). Returns true if the
     /// press was taken.
     bool pressRulerMarker(QPointF pos, Qt::KeyboardModifiers modifiers);
+    /// Selects only the ruler marker at @p frame (no clips, edit point or gap).
+    void selectOnlyMarker(int64_t frame);
+    /// The timeline marker starting at @p frame, or a default one.
+    [[nodiscard]] Marker markerOn(int64_t frame) const;
     /// The clip marker whose diamond is under @p pos (in the clip's name band): its clip and
     /// clip-local frame.
     [[nodiscard]] std::optional<std::pair<quint64, int64_t>> clipMarkerNear(QPointF pos) const;
     /// Tool tip text of @p marker (name, timecode, duration of a ranged one, notes).
     [[nodiscard]] QString markerToolTip(const Marker& marker, int64_t timelineFrame) const;
-    /// MarkerMove drag: the marker follows the pointer by whole frames (snapping); it never
-    /// lands on another marker's frame.
+    /// MarkerMove drag: the selected markers follow the pointer by whole frames (snapping the
+    /// grabbed one); none moves if one of them would land on an unselected marker's frame.
     void updateMarkerMove(QPointF pos);
     /// MarkerDuration drag: the marker's end follows the pointer (snapping), at least 1 frame.
     void updateMarkerDuration(QPointF pos);
@@ -596,6 +604,7 @@ private:
     QPointF m_dragPos; ///< last DragMove position of that drag (re-planned after a probe)
     Qt::KeyboardModifiers m_dragModifiers;
     QVector<CacheBarRange> m_cacheBar; ///< render cache status on the ruler
+    QVector<Marker> m_seenMarkers; ///< as last painted
     QSet<quint64> m_selected; ///< mirror of the SelectionModel for O(1) lookups while painting
     Drag m_drag;
     QTimer m_autoScroll;

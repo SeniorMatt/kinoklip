@@ -141,6 +141,9 @@ void TimelineWidget::mousePressEvent(QMouseEvent* event)
     case TimelineHit::Area::Ruler:
         if (pressRulerMarker(pos, event->modifiers()))
             return;
+        // A click elsewhere on the ruler deselects the markers (the clips stay).
+        if (!(event->modifiers() & (Qt::ShiftModifier | Qt::ControlModifier)))
+            m_ctx.selection->clearMarkers();
         pressRuler(pos);
         return;
     case TimelineHit::Area::Header:
@@ -162,6 +165,7 @@ void TimelineWidget::mousePressEvent(QMouseEvent* event)
                 m_controller->setSelectedEdit({});
             }
             m_drag.baseSelection = m_ctx.selection->clips();
+            m_drag.baseMarkers = m_ctx.selection->markers();
             m_drag.pending = DragMode::RubberBand;
             m_drag.mode = DragMode::Pending;
         }
@@ -223,6 +227,7 @@ void TimelineWidget::mousePressEvent(QMouseEvent* event)
             m_controller->selectGapAt(hit.track, int64_t(std::floor(hit.frame)));
         }
         m_drag.baseSelection = m_ctx.selection->clips();
+        m_drag.baseMarkers = m_ctx.selection->markers();
         m_drag.pending = DragMode::RubberBand;
         m_drag.mode = DragMode::Pending;
         return;
@@ -363,8 +368,11 @@ void TimelineWidget::mouseReleaseEvent(QMouseEvent* event)
         return;
     if (m_drag.mode == DragMode::Pending) {
         // A click on a ruler marker (no drag) moves the playhead to it, like a scrub click.
-        if (m_drag.pending == DragMode::MarkerMove)
+        if (m_drag.pending == DragMode::MarkerMove && !m_drag.markerToggled) {
+            if (m_drag.markerSelectOnRelease)
+                selectOnlyMarker(m_drag.markerFrame);
             m_ctx.project->timeline()->setPlayhead(m_drag.markerFrame);
+        }
         // A ruler click with "jump at once" off (spec 48.1).
         if (m_drag.rulerClick) {
             m_drag.snaps = scrubSnapCandidates();
@@ -550,11 +558,17 @@ void TimelineWidget::startDrag(DragMode mode)
         viewport()->setCursor(Qt::SizeHorCursor);
         openEdit(tr("Change Marker Duration"));
         return;
-    case DragMode::MarkerMove:
-        m_drag.snaps = ops::snapCandidates(data, playhead);
+    case DragMode::MarkerMove: {
+        m_drag.markers = m_ctx.selection->markers();
+        // The moving markers are not snap targets.
+        TimelineData others = data;
+        others.markers.removeIf(
+            [&](const Marker& m) { return m_ctx.selection->isMarkerSelected(m.frame); });
+        m_drag.snaps = ops::snapCandidates(others, playhead);
         viewport()->setCursor(Qt::SizeHorCursor);
-        openEdit(tr("Move Marker"));
+        openEdit(m_drag.markers.size() > 1 ? tr("Move Markers") : tr("Move Marker"));
         return;
+    }
     case DragMode::TransitionCopy:
         viewport()->setCursor(Qt::DragCopyCursor);
         openEdit(tr("Copy Transition"));
@@ -840,7 +854,9 @@ void TimelineWidget::cancelDrag()
         m_ctx.project->cancelEdit();
     }
     if (m_drag.mode == DragMode::RubberBand)
-        m_ctx.selection->setClips(m_drag.baseSelection);
+        m_ctx.selection->setClipsAndMarkers(m_drag.baseSelection, m_drag.baseMarkers);
+    else if (m_drag.mode == DragMode::MarkerMove)
+        m_ctx.selection->setMarkers(m_drag.markers);
     m_drag = Drag {};
     clearDragInfo();
     m_overlay.snapFrame.reset();
@@ -1191,15 +1207,16 @@ void TimelineWidget::updateSlipSlide(QPointF pos)
 void TimelineWidget::updateRubberBand(QPointF pos)
 {
     const QRect band = QRectF(m_drag.pressPos, pos).normalized().toRect();
-    m_overlay.rubberBand = band.intersected(QRect(
-        m_layout.headerWidth(), rulerHeight(), viewport()->width() - m_layout.headerWidth(), viewport()->height()));
+    m_overlay.rubberBand = band.intersected(QRect(m_layout.headerWidth(), 0,
+        viewport()->width() - m_layout.headerWidth(), viewport()->height()));
     const TimelineData& data = m_ctx.project->timeline()->data();
     const double f0 = m_layout.xToFrame(band.left());
     const double f1 = m_layout.xToFrame(band.right());
     QVector<quint64> ids = m_drag.baseSelection;
     for (int row = 0; row < int(m_layout.rows().size()); ++row) {
         const QRect r = m_layout.rowRect(row);
-        if (r.bottom() < band.top() || r.top() > band.bottom())
+        // Rows scrolled under the ruler are not reached through it.
+        if (r.bottom() < std::max(band.top(), rulerHeight()) || r.top() > band.bottom())
             continue;
         const TrackData* track = data.track(m_layout.rows()[size_t(row)].ref);
         if (track->locked)
@@ -1210,7 +1227,18 @@ void TimelineWidget::updateRubberBand(QPointF pos)
                 ids.append(track->clips[i].id);
         }
     }
-    m_ctx.selection->setClips(m_controller->withLinks(ids));
+    // Reaching into the ruler takes the markers it covers: the flag, or a ranged one's band.
+    QVector<Marker> markers = m_drag.baseMarkers;
+    if (band.top() < rulerHeight() - 1) {
+        for (const Marker& m : data.markers) {
+            const double x = m_layout.frameToX(double(m.frame));
+            const double end
+                = m.duration > 1 ? std::max(x + 5, m_layout.frameToX(double(m.end()))) : x + 5;
+            if (end >= band.left() && x - 5 <= band.right() && !markers.contains(m))
+                markers.append(m);
+        }
+    }
+    m_ctx.selection->setClipsAndMarkers(m_controller->withLinks(ids), markers);
 }
 
 void TimelineWidget::bladeAt(const TimelineHit& hit)

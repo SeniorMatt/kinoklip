@@ -47,6 +47,15 @@ bool TimelineController::hasMarkedRange() const
 // ---- Delete, ripple delete, ripple cut ----
 
 namespace {
+/// Removes the ruler markers on the frames of @p selected. Returns whether any was there.
+bool removeMarkers(TimelineData& data, const QVector<Marker>& selected)
+{
+    return data.markers.removeIf([&](const Marker& m) {
+        return std::any_of(selected.cbegin(), selected.cend(),
+            [&](const Marker& s) { return s.frame == m.frame; });
+    }) > 0;
+}
+
 /// Where the playhead goes when [in, out) is ripple deleted with nothing selected: it stays on
 /// the same picture (earlier: unchanged; later: moves left with it; inside: the cut point), so
 /// a stale In/Out range somewhere else does not throw it across the timeline.
@@ -75,10 +84,17 @@ void TimelineController::deleteSelection()
         return;
     }
     const QVector<quint64> ids = effectiveSelection();
+    const QVector<Marker> markers = m_ctx.selection->markers();
     if (!ids.isEmpty()) {
-        runEdit(project(), tr("Delete"),
-            [&](TimelineData& data) { return ops::liftClips(data, ids) > 0; });
+        runEdit(project(), tr("Delete"), [&](TimelineData& data) {
+            const bool removed = removeMarkers(data, markers);
+            return ops::liftClips(data, ids) > 0 || removed;
+        });
         m_ctx.selection->clear();
+        return;
+    }
+    if (!markers.isEmpty()) {
+        deleteSelectedMarkers();
         return;
     }
     // Nothing selected: the marked range on the auto-select tracks (spec 10.7). The marks
@@ -110,13 +126,19 @@ void TimelineController::rippleDeleteSelection()
         return;
     }
     const QVector<quint64> ids = effectiveSelection();
+    const QVector<Marker> markers = m_ctx.selection->markers();
     if (!ids.isEmpty()) {
         // Later clips on the tracks of the deleted clips close up; the other auto-select
         // tracks follow where they have room, keeping sync (spec 10.2-10.4).
         runEdit(project(), tr("Ripple Delete"), [&](TimelineData& data) {
-            return ops::rippleDeleteClips(data, ids, ops::RippleScope::AllTracks) > 0;
+            const bool removed = removeMarkers(data, markers);
+            return ops::rippleDeleteClips(data, ids, ops::RippleScope::AllTracks) > 0 || removed;
         });
         m_ctx.selection->clear();
+        return;
+    }
+    if (!markers.isEmpty()) {
+        deleteSelectedMarkers();
         return;
     }
     if (hasMarkedRange()) {
@@ -515,6 +537,29 @@ void TimelineController::deleteMarkerAtPlayhead()
         const auto before = data.markers.size();
         data.markers.removeIf([f](const Marker& m) { return m.frame == f; });
         return data.markers.size() != before;
+    });
+}
+
+void TimelineController::deleteSelectedMarkers()
+{
+    const QVector<Marker> markers = m_ctx.selection->markers();
+    if (markers.isEmpty())
+        return;
+    runEdit(project(), markers.size() > 1 ? tr("Delete Markers") : tr("Delete Marker"),
+        [&](TimelineData& data) { return removeMarkers(data, markers); });
+}
+
+void TimelineController::setSelectedMarkersColor(const QColor& color)
+{
+    runEdit(project(), tr("Change Marker Color"), [&](TimelineData& data) {
+        bool changed = false;
+        for (Marker& m : data.markers) {
+            if (m.color != color && m_ctx.selection->isMarkerSelected(m.frame)) {
+                m.color = color;
+                changed = true;
+            }
+        }
+        return changed;
     });
 }
 

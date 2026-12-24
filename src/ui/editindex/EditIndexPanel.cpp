@@ -265,14 +265,33 @@ void EditIndexPanel::activateRow(int row)
     m_syncing = true; // our own selection change must not move the table
     if (clipId && m_ctx.selection)
         m_ctx.selection->selectClip(clipId);
+    // A timeline marker's row selects it, as a click on the ruler does.
+    if (!clipId && mode() == EditIndexModel::Mode::Markers && m_ctx.selection) {
+        const qint64 stored = index.data(EditIndexModel::StoredFrameRole).toLongLong();
+        for (const Marker& m : m_ctx.project->timeline()->data().markers) {
+            if (m.frame == stored) {
+                m_ctx.selection->clear();
+                m_ctx.selection->setMarkers({m});
+                break;
+            }
+        }
+    }
     m_ctx.project->timeline()->setPlayhead(frame);
     m_syncing = false;
 }
 
 void EditIndexPanel::syncFromSelection()
 {
-    if (m_syncing || !m_ctx.selection || mode() != EditIndexModel::Mode::Edits)
+    if (m_syncing || !m_ctx.selection)
         return;
+    if (mode() == EditIndexModel::Mode::Markers) {
+        if (!m_ctx.selection->markers().isEmpty()) {
+            m_syncing = true;
+            selectKey(0, m_ctx.selection->markers().constLast().frame);
+            m_syncing = false;
+        }
+        return;
+    }
     const quint64 clipId = m_ctx.selection->currentClip();
     m_syncing = true;
     if (!clipId || !selectKey(clipId, 0))

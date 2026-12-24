@@ -89,12 +89,22 @@ TimelineController::TimelineController(AppContext& ctx, QObject* parent)
     if (m_ctx.selection)
         connect(m_ctx.selection, &SelectionModel::changed, this,
             &TimelineController::onClipSelectionChanged);
+    // Selected ruler markers follow edits and undo, and belong to one timeline.
+    if (m_ctx.project && m_ctx.selection) {
+        SelectionModel* selection = m_ctx.selection;
+        connect(m_ctx.project->timeline(), &Timeline::changed, this, [this, selection] {
+            selection->syncMarkers(m_ctx.project->timeline()->data().markers);
+        });
+        connect(m_ctx.project, &Project::activeTimelineAboutToChange, selection,
+            &SelectionModel::clearMarkers);
+        connect(m_ctx.project, &Project::projectReset, selection, &SelectionModel::clearMarkers);
+    }
 }
 
 void TimelineController::onClipSelectionChanged()
 {
-    // Clips, an edit point and a gap are mutually exclusive selections (spec 7.6, 10.5).
-    if (m_ctx.selection->clips().isEmpty())
+    // Clips and markers on one side, an edit point or a gap on the other (spec 7.6, 10.5).
+    if (m_ctx.selection->clips().isEmpty() && m_ctx.selection->markers().isEmpty())
         return;
     if (m_selectedEdit.isEmpty() && !m_selectedGap)
         return;

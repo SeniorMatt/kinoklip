@@ -483,6 +483,10 @@ public slots:
     void toggleAutoSelectByNumber(TrackType type, int number);
     /// Alt+M: deletes the timeline marker at the playhead.
     void deleteMarkerAtPlayhead();
+    /// Removes the selected ruler markers. One undo step.
+    void deleteSelectedMarkers();
+    /// Gives every selected ruler marker @p color. One undo step.
+    void setSelectedMarkersColor(const QColor& color);
     /// Mark > Delete All Markers: removes every timeline marker. One undo step.
     void deleteAllMarkers();
     /// Trim > Slip / Slide Clip Left / Right One Frame (any tool): slips or slides the selected

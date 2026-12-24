@@ -187,6 +187,7 @@ struct TimelinePaintInput
     bool sourceTimecode = false;
     /// Vim mode: the cursor track and the VISUAL selection.
     VimPaint vim;
+    QVector<int64_t> selectedMarkers; ///< frames of the outlined ruler markers
     /// Silent areas shown red over the clips while Ripple Delete Silence is open; may be null.
     const SilenceHighlight* silence = nullptr;
     const SilenceAnchors* silenceAnchors = nullptr;

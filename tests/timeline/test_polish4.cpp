@@ -124,6 +124,109 @@ private slots:
         QCOMPARE(v.undoCount(), before);
     }
 
+    // ---- Selecting ruler markers (spec 367) ----
+
+    void spec367_clicksSelectMarkers()
+    {
+        View v;
+        v.addMarker(20);
+        v.addMarker(50);
+        const auto selected = [&] {
+            QList<int64_t> frames;
+            for (const Marker& m : v.f.selection.markers())
+                frames << m.frame;
+            std::sort(frames.begin(), frames.end());
+            return frames;
+        };
+        const auto click = [&](double frame, Qt::KeyboardModifiers mods) {
+            QTest::mouseClick(v.vp(), Qt::LeftButton, mods, v.ruler(frame));
+        };
+        click(20, {});
+        QCOMPARE(selected(), QList<int64_t>({20}));
+        QCOMPARE(v.f.project.timeline()->playhead(), int64_t(20));
+        click(50, Qt::ControlModifier);
+        QCOMPARE(selected(), QList<int64_t>({20, 50}));
+        QCOMPARE(v.f.project.timeline()->playhead(), int64_t(20)); // no jump
+        click(20, Qt::ShiftModifier);
+        QCOMPARE(selected(), QList<int64_t>({50}));
+        click(20, Qt::ControlModifier);
+        click(20, {}); // a plain click on one of the group selects just it
+        QCOMPARE(selected(), QList<int64_t>({20}));
+        click(80, {}); // elsewhere on the ruler
+        QVERIFY(selected().isEmpty());
+    }
+
+    void spec367_rectangleSelectsAndDeleteRemoves()
+    {
+        View v;
+        v.f.project.beginEdit(QStringLiteral("setup"));
+        const quint64 id
+            = ops::overwriteClip(v.f.data(), {TrackType::Video, 0}, solidClip(0, 40));
+        v.f.project.endEdit();
+        v.addMarker(10);
+        v.addMarker(30);
+        v.addMarker(90);
+        const TimelineLayout& L = v.w.layout();
+        const QRectF r = L.clipRect(L.rowOf({TrackType::Video, 0}), *ops::clipById(v.f.view(), id));
+        v.drag(QPoint(int(L.frameToX(60)), int(r.center().y())), v.ruler(5), {});
+        QCOMPARE(v.f.selection.clips(), QVector<quint64>({id}));
+        QCOMPARE(v.f.selection.markers().size(), 2);
+        const int before = v.undoCount();
+        v.f.actions.action(QStringLiteral("edit.delete"))->trigger();
+        QCOMPARE(v.undoCount(), before + 1);
+        QVERIFY(!ops::clipById(v.f.view(), id));
+        QCOMPARE(v.f.view().markers.size(), 1);
+        QVERIFY(v.f.selection.isEmpty());
+        v.f.project.undo();
+        QCOMPARE(v.f.view().markers.size(), 3);
+        // Markers alone: the marked range is left alone by either delete key.
+        v.f.project.beginEdit(QStringLiteral("marks"));
+        v.f.data().markIn = 0;
+        v.f.data().markOut = 20;
+        v.f.project.endEdit();
+        QTest::mouseClick(v.vp(), Qt::LeftButton, {}, v.ruler(90));
+        v.f.actions.action(QStringLiteral("edit.ripple_delete"))->trigger();
+        QCOMPARE(v.f.view().markers.size(), 2);
+        QVERIFY(ops::clipById(v.f.view(), id));
+        QCOMPARE(v.f.project.undoStack()->undoText(), QStringLiteral("Delete Marker"));
+    }
+
+    void spec367_selectedMarkersMoveAndRecolourTogether()
+    {
+        View v;
+        v.addMarker(10);
+        v.addMarker(20);
+        v.addMarker(40);
+        const auto frames = [&] {
+            QList<int64_t> out;
+            for (const Marker& m : v.f.view().markers)
+                out << m.frame;
+            return out;
+        };
+        QTest::mouseClick(v.vp(), Qt::LeftButton, {}, v.ruler(10));
+        QTest::mouseClick(v.vp(), Qt::LeftButton, Qt::ControlModifier, v.ruler(20));
+        const int before = v.undoCount();
+        v.drag(v.ruler(10), v.ruler(15), {});
+        QCOMPARE(frames(), QList<int64_t>({15, 25, 40}));
+        QCOMPARE(v.undoCount(), before + 1);
+        QCOMPARE(v.f.project.undoStack()->undoText(), QStringLiteral("Move Markers"));
+        v.drag(v.ruler(15), v.ruler(30), {}); // 25 would land on 40: nothing moves
+        QCOMPARE(frames(), QList<int64_t>({15, 25, 40}));
+        v.drag(v.ruler(25), v.ruler(2), {}); // the first stops at the start
+        QCOMPARE(frames(), QList<int64_t>({0, 10, 40}));
+        v.f.project.undo();
+        QCOMPARE(frames(), QList<int64_t>({15, 25, 40}));
+        QVERIFY(v.f.selection.isMarkerSelected(15) && v.f.selection.isMarkerSelected(25));
+        const QColor red(0xe0, 0x20, 0x20);
+        v.c.setSelectedMarkersColor(red);
+        QCOMPARE(v.f.view().markers[0].color, red);
+        QCOMPARE(v.f.view().markers[1].color, red);
+        QVERIFY(v.f.view().markers[2].color != red);
+        QCOMPARE(v.f.selection.markers().size(), 2);
+        v.c.deleteAllMarkers();
+        QVERIFY(v.f.selection.markers().isEmpty());
+    }
+
     void spec18_15_clipMarkerDoubleClickOpensTheEditor()
     {
         View v;
