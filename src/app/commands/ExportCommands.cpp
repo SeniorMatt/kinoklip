@@ -10,7 +10,11 @@
 #include "export/ExportPresets.h"
 #include "export/RenderCommand.h"
 
+#include <QFile>
 #include <QFileInfo>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 
 namespace kk::commands {
 
