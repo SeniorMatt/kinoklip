@@ -6,9 +6,11 @@
 // One job: each source (a folder or a file) is read once; every block read goes to every
 // destination and into the checksum. After that each copy is read back and its checksum is
 // compared with the source's (Verify). A checksum list "<source name>.<algorithm>" in the
-// md5sum / sha1sum / sha256sum format is written next to each copy (`md5sum -c` checks it).
+// md5sum / sha1sum / sha256sum / xxhsum format is written next to each copy (`md5sum -c` checks it).
 // Nothing is overwritten: a file that already exists in a destination counts as failed.
 #pragma once
+
+#include "media/Checksum.h"
 
 #include <QList>
 #include <QString>
@@ -18,19 +20,6 @@
 
 namespace kk::clone {
 
-enum class Checksum {
-    Md5,
-    Sha1,
-    Sha256,
-    Crc32
-};
-
-/// "MD5", "SHA-1", "SHA-256", "CRC-32" (the list in the dialog) and the list file suffix.
-[[nodiscard]] QString checksumName(Checksum c);
-[[nodiscard]] QString checksumSuffix(Checksum c);
-/// The command line spelling ("md5", "sha1", "sha256", "crc32"); false when unknown.
-[[nodiscard]] bool parseChecksum(const QString& text, Checksum& out);
-
 struct Job
 {
     QStringList sources; ///< folders and files
@@ -38,6 +27,9 @@ struct Job
     Checksum checksum = Checksum::Md5;
     bool verify = true; ///< read every copy back and compare
     bool writeList = true; ///< write the checksum list next to each copy
+    /// ASC MHL: a new generation in "<copy>/ascmhl" of every source folder instead of the list;
+    /// the copies are always verified, and a history the source already has is checked.
+    bool mhl = false;
 };
 
 struct FileResult
@@ -70,8 +62,5 @@ using Progress = std::function<bool(qint64 done, qint64 total)>;
 
 /// Runs the job on the calling thread (call it from a worker thread in the GUI).
 Result run(const Job& job, const Progress& progress = {});
-
-/// The checksum of a file as lower-case hex, empty when it cannot be read.
-[[nodiscard]] QString fileChecksum(const QString& path, Checksum c);
 
 } // namespace kk::clone

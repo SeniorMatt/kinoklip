@@ -77,3 +77,11 @@ was checked and the project was saved. Files that are read-only, or used by anot
 library project, are kept.
 
 **Export Project Archive** and **Pack Project** have the same two choices.
+
+## Copy camera cards safely
+
+The **Clone Tool** (the **...** menu of Media Storage on the Media page) copies cards and folders to one or more drives and proves every copy with a checksum.
+
+1. Add the card under **Source** and the drives under **Destination**, then press **Clone**. Nothing that is already there is overwritten.
+2. For several cards, fill in the first and press **Add to Queue**, then the next one. **Clone** runs them one after another; select a job to read its result. **Pause** and **Cancel** act on the running job.
+3. Turn on **Write ASC MHL history** to get an `ascmhl` folder in every copied folder, the hand-over format of many film sets. **Verify ASC MHL...** reads such a folder again later and names every file that changed or went missing.

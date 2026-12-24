@@ -5,6 +5,7 @@
 #include "core/MediaMetadataCsv.h"
 #include "core/MediaPool.h"
 #include "export/EdlExport.h"
+#include "media/AscMhl.h"
 #include "media/CloneTool.h"
 #include "core/Project.h"
 #include "ui/common/TimecodeFormat.h"
@@ -162,7 +163,11 @@ CommandResult runClone(CommandContext&, const CommandArgs& args)
         job.destinations << QFileInfo(d).absoluteFilePath();
     if (args.has(QStringLiteral("checksum"))
         && !clone::parseChecksum(args.string(QStringLiteral("checksum")), job.checksum))
-        return fail("bad_checksum", QStringLiteral("checksum must be md5, sha1, sha256 or crc32"));
+        return fail("bad_checksum",
+            QStringLiteral("checksum must be md5, sha1, sha256, crc32, xxh64 or c4"));
+    job.mhl = args.boolean(QStringLiteral("mhl"));
+    if (job.mhl && !args.has(QStringLiteral("checksum")))
+        job.checksum = clone::Checksum::XxHash64;
     job.verify = !args.boolean(QStringLiteral("no-verify"));
     const clone::Result result = clone::run(job);
     if (!result.error.isEmpty())
@@ -188,6 +193,24 @@ CommandResult runClone(CommandContext&, const CommandArgs& args)
             .arg(result.verified));
 }
 
+CommandResult runVerifyMhl(CommandContext&, const CommandArgs& args)
+{
+    const mhl::Report report
+        = mhl::verify(QFileInfo(args.string(QStringLiteral("folder"))).absoluteFilePath());
+    if (!report.ok)
+        return fail("mhl_failed",
+            QStringLiteral("%1 problem(s): %2")
+                .arg(report.failures.size())
+                .arg(report.failures.join(QStringLiteral("; "))));
+    return CommandResult::success(
+        {{QStringLiteral("files"), report.checked},
+            {QStringLiteral("generations"), report.generations},
+            {QStringLiteral("new"), QJsonArray::fromStringList(report.newFiles)}},
+        QStringLiteral("%1 file(s) match the history, %2 new file(s) are not in it")
+            .arg(report.checked)
+            .arg(report.newFiles.size()));
+}
+
 } // namespace
 
 void registerMediaCommands(CommandRegistry& registry)
@@ -195,7 +218,8 @@ void registerMediaCommands(CommandRegistry& registry)
     registry.add({{QStringLiteral("media.clone"),
                       QStringLiteral("Clone Tool: copy folders or files (a camera card) to one or "
                                      "more destinations and verify every copy with a checksum; "
-                                     "writes <name>.md5 (or .sha1 ...) next to each copy."),
+                                     "writes <name>.md5 (or .sha1 ...) next to each copy, or an "
+                                     "ASC MHL history with --mhl."),
                       {{QStringLiteral("source"), ParamType::StringList,
                            QStringLiteral("folder or file to copy (repeat the option for more)"),
                            true, {}, {}},
@@ -203,14 +227,26 @@ void registerMediaCommands(CommandRegistry& registry)
                               QStringLiteral("folder to copy into (repeat for more copies)"), true,
                               {}, {}},
                           {QStringLiteral("checksum"), ParamType::String,
-                              QStringLiteral("checksum type"), false, QStringLiteral("md5"),
+                              QStringLiteral("checksum type (md5, or xxh64 with --mhl)"), false,
+                              {},
                               {QStringLiteral("md5"), QStringLiteral("sha1"),
-                                  QStringLiteral("sha256"), QStringLiteral("crc32")}},
+                                  QStringLiteral("sha256"), QStringLiteral("crc32"),
+                                  QStringLiteral("xxh64"), QStringLiteral("c4")}},
+                          {QStringLiteral("mhl"), ParamType::Boolean,
+                              QStringLiteral("write ASC MHL histories (ascmhl folders)"), false,
+                              QStringLiteral("false"), {}},
                           {QStringLiteral("no-verify"), ParamType::Boolean,
                               QStringLiteral("skip reading the copies back"), false,
                               QStringLiteral("false"), {}}},
                       ProjectUse::None, false},
         runClone});
+    registry.add({{QStringLiteral("media.verify-mhl"),
+                      QStringLiteral("Read every file of a folder again and compare it with the "
+                                     "folder's ASC MHL history (its ascmhl folder)."),
+                      {{QStringLiteral("folder"), ParamType::Path,
+                          QStringLiteral("folder with an ascmhl folder"), true, {}, {}}},
+                      ProjectUse::None, false},
+        runVerifyMhl});
     registry.add({{QStringLiteral("media.export-metadata"),
                       QStringLiteral("Write the clip metadata of the media pool to a CSV file."),
                       {{QStringLiteral("file"), ParamType::Path, QStringLiteral("CSV file to write"),
