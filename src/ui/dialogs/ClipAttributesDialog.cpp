@@ -256,6 +256,8 @@ QWidget* ClipAttributesDialog::buildVideoTab(const MediaItem& item)
         const bool on = m_superScale->currentData().toInt() != 0;
         m_sharpness->setEnabled(on);
         scaleStatus->setVisible(on);
+        if (isVisible())
+            adjustSize(); // the note below needs its room
     };
     connect(m_superScale, &QComboBox::currentIndexChanged, this, syncScale);
     syncScale();
