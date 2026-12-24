@@ -5,6 +5,7 @@
 #include "ui/common/StyleTokens.h"
 
 #include "ui/color/ColorNodeOps.h"
+#include "core/EffectRegistry.h"
 #include "ui/color/ColorSession.h"
 #include "ui/common/ActionRegistry.h"
 #include "ui/common/DragMime.h"
@@ -15,6 +16,7 @@
 #include <QDragEnterEvent>
 #include <QDragMoveEvent>
 #include <QDropEvent>
+#include <QHash>
 #include <QMimeData>
 #include <QInputDialog>
 #include <QKeyEvent>
@@ -1138,6 +1140,36 @@ QMenu* ColorNodeEditor::buildContextMenu(QPointF pos, QWidget* parent)
         if (s)
             s->toggleNodeBypass();
     })->setEnabled(onNode);
+    // Color page Effects palette, from the node itself: the library's folders as submenus.
+    const bool takesEffects = onNode && current && !current->isMixer();
+    QMenu* addFx = menu->addMenu(tr("Add Effect"));
+    addFx->setObjectName(QStringLiteral("color.add_effect"));
+    addFx->setEnabled(takesEffects);
+    if (takesEffects) {
+        QHash<QString, QMenu*> folders;
+        const EffectRegistry& registry = EffectRegistry::instance();
+        const QVector<const EffectDescriptor*> effects = ColorSession::nodeEffects();
+        for (const QString& group : registry.groups(EffectCategory::VideoEffect)) {
+            if (std::any_of(effects.cbegin(), effects.cend(),
+                    [&group](const EffectDescriptor* d) { return d->group == group; }))
+                folders.insert(group, addFx->addMenu(EffectRegistry::groupName(group)));
+        }
+        for (const EffectDescriptor* d : effects) {
+            QAction* a = folders.value(d->group, addFx)->addAction(d->name);
+            a->setData(d->id);
+            connect(a, &QAction::triggered, this, [s, type = d->id] {
+                if (s)
+                    s->addEffect(0, type);
+            });
+        }
+    }
+    QAction* removeFx = menu->addAction(tr("Remove Effects"));
+    removeFx->setObjectName(QStringLiteral("color.remove_effects"));
+    removeFx->setEnabled(takesEffects && !current->effects.isEmpty());
+    connect(removeFx, &QAction::triggered, this, [s] {
+        if (s && s->currentNode())
+            s->setEffects(s->currentNode()->id, {}, tr("Remove Effects"));
+    });
     add("color.reset_node", tr("Reset Node Grade"), [s] {
         if (s)
             s->resetNode();
@@ -1183,7 +1215,9 @@ bool dropsOnNode(const ColorNodeEditor& editor, const QMimeData* mimeData, QPoin
     if (hit.kind != ColorNodeEditor::Hit::Kind::Tile)
         return false;
     const GradeNode* n = session ? session->grade().node(hit.node) : nullptr;
-    if (!n || n->isMixer())
+    if (!n || n->isMixer()
+        || !ColorSession::isNodeEffect(
+            QString::fromUtf8(mimeData->data(QLatin1String(mime::Effect)))))
         return false;
     *node = n->id;
     return true;

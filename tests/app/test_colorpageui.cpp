@@ -1505,6 +1505,33 @@ private slots:
         remove->click();
         QCOMPARE(f.session()->currentNode()->effects.size(), qsizetype(1));
         QCOMPARE(panel->sections().size(), qsizetype(1));
+        // Effects that read other frames of the clip cannot go on a node.
+        QCOMPARE(f.session()->addEffect(0, QString::fromLatin1(fxid::Echo)), quint64(0));
+        // The node's context menu adds and removes effects too, one step each.
+        {
+            const std::unique_ptr<QMenu> menu(editor->buildContextMenu(at, nullptr));
+            QAction* blur = nullptr;
+            for (QAction* a : menu->findChildren<QAction*>())
+                if (a->data().toString() == QLatin1String("gaussian_blur"))
+                    blur = a;
+            QVERIFY(blur);
+            blur->trigger();
+            QCOMPARE(f.session()->currentNode()->effects.size(), qsizetype(2));
+        }
+        {
+            const std::unique_ptr<QMenu> menu(editor->buildContextMenu(at, nullptr));
+            auto* removeAll = menu->findChild<QAction*>(QStringLiteral("color.remove_effects"));
+            QVERIFY(removeAll && removeAll->isEnabled());
+            removeAll->trigger();
+            QVERIFY(f.session()->currentNode()->effects.isEmpty());
+            f.project.undoStack()->undo();
+            QCOMPARE(f.session()->currentNode()->effects.size(), qsizetype(2));
+        }
+        // Copy and paste of the grade takes the effects along.
+        QVERIFY(f.session()->copyCurrentGrade());
+        QCOMPARE(f.session()->pasteGrade({f.clips[1]}), 1);
+        QCOMPARE(f.project.timeline()->clip(f.clips[1])->grade.nodes[0].effects,
+            f.session()->currentNode()->effects);
     }
 
     void blurPalette()

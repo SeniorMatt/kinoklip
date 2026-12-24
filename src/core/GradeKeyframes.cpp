@@ -41,6 +41,8 @@ keyrows::ConstSlices rowOf(const GradeNode& node)
     row.push_back({&node.params, {}});
     for (const GradeWindow& w : node.windows)
         row.push_back({&w.params, {}});
+    for (const EffectInstance& e : node.effects)
+        row.push_back({&e.params, {}});
     return row;
 }
 
@@ -50,6 +52,8 @@ keyrows::Slices rowOf(GradeNode& node)
     row.push_back({&node.params, {}});
     for (GradeWindow& w : node.windows)
         row.push_back({&w.params, {}});
+    for (EffectInstance& e : node.effects)
+        row.push_back({&e.params, {}});
     return row;
 }
 
@@ -96,6 +100,17 @@ int addKeys(GradeNode& node, int64_t frame)
             w.shapeKeys.insert(frame, it.value());
             ++n;
         }
+    }
+    // Effects: only the parameters that are animated already (an effect's other values, such
+    // as a menu choice, stay plain; its own keyframe buttons start animating one).
+    for (EffectInstance& e : node.effects) {
+        QStringList animated;
+        for (auto it = e.params.values.cbegin(); it != e.params.values.cend(); ++it) {
+            if (it->isAnimated())
+                animated.append(it.key());
+        }
+        if (!animated.isEmpty())
+            n += keyrows::addKeys({{&e.params, animated}}, frame, nullptr);
     }
     return n;
 }

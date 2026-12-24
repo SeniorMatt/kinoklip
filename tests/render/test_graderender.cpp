@@ -5,6 +5,7 @@
 // timeline grade over the composite, "bypass all grades", and the render cache keys. Small
 // frames (64 x 36): the machine runs llvmpipe. GPU cases skip without OpenGL.
 #include "RenderTestUtil.h"
+#include "core/GradeKeyframes.h"
 #include "core/EffectRegistry.h"
 #include "core/GradeMath.h"
 #include "core/Serialization.h"
@@ -1016,6 +1017,23 @@ private slots:
             const QImage plain = render(*m_gpu, timelineWith({}));
             QVERIFY(maxDiff(render(*m_gpu, timelineWith(whole)), plain) > 40);
         }
+    }
+
+    void nodeEffectKeysAreOnTheNodeRow()
+    {
+        // The Color Keyframes palette's row of a node holds its effects' keys too.
+        ClipGrade g = effectGrade(false);
+        GradeNode* n = g.node(g.nodes[0].id);
+        QVERIFY(!n->effects[0].params.values.isEmpty());
+        const QString key = n->effects[0].params.values.firstKey();
+        n->effects[0].params.animated(key, 0.0).setKey(10, 0.5);
+        QVERIFY(gradekeyframes::frames(*n).contains(10));
+        QVERIFY(gradekeyframes::addKeys(*n, 20) > 0);
+        QVERIFY(n->effects[0].params.values.value(key).hasKeyAt(20));
+        QVERIFY(gradekeyframes::moveKeys(*n, 20, 30) > 0);
+        QVERIFY(n->effects[0].params.values.value(key).hasKeyAt(30));
+        QVERIFY(gradekeyframes::deleteKeys(*n, 30) > 0);
+        QVERIFY(!n->effects[0].params.values.value(key).hasKeyAt(30));
     }
 
     void blurWindowOnlyBlursInside()

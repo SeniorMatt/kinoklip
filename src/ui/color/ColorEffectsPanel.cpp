@@ -2,12 +2,13 @@
 #include "ui/color/ColorEffectsPanel.h"
 
 #include "core/EffectRegistry.h"
-#include "core/VideoEffectKeys.h"
 #include "ui/color/ColorSession.h"
 #include "ui/common/DragMime.h"
 #include "ui/common/Metrics.h"
 #include "ui/inspector/InspectorGlyphs.h"
+#include "ui/inspector/ParamAccess.h"
 #include "ui/inspector/ParamGroupBox.h"
+#include "ui/inspector/ParamRows.h"
 
 #include <QCheckBox>
 #include <QColorDialog>
@@ -115,9 +116,7 @@ void ColorEffectsPanel::fillLibrary(const QString& filter)
     const EffectRegistry& registry = EffectRegistry::instance();
     const QStringList words = filter.toLower().split(QLatin1Char(' '), Qt::SkipEmptyParts);
     m_library->clear();
-    QVector<const EffectDescriptor*> effects = registry.byCategory(EffectCategory::VideoEffect);
-    // The Mask effect belongs to a clip's stack (it carries its own shape), not to a node.
-    effects.removeIf([](const EffectDescriptor* d) { return d->id == QLatin1String(fxid::Mask); });
+    const QVector<const EffectDescriptor*> effects = ColorSession::nodeEffects();
     QHash<QString, QTreeWidgetItem*> folders;
     for (const QString& group : registry.groups(EffectCategory::VideoEffect)) {
         auto* folder = new QTreeWidgetItem(m_library, {EffectRegistry::groupName(group)});
@@ -221,6 +220,7 @@ void ColorEffectsPanel::rebuild()
         });
         QToolButton* up = box->addHeaderButton(InspectorGlyph::MoveUp, tr("Move up"));
         QToolButton* down = box->addHeaderButton(InspectorGlyph::MoveDown, tr("Move down"));
+        QToolButton* reset = box->addHeaderButton(InspectorGlyph::Reset, tr("Reset effect"));
         QToolButton* remove = box->addHeaderButton(InspectorGlyph::Remove, tr("Remove effect"));
         up->setEnabled(i > 0);
         down->setEnabled(i + 1 < m_proxy.effects.size());
@@ -237,6 +237,15 @@ void ColorEffectsPanel::rebuild()
         };
         connect(up, &QToolButton::clicked, this, [move] { move(-1); });
         connect(down, &QToolButton::clicked, this, [move] { move(+1); });
+        connect(reset, &QToolButton::clicked, this, [this, box] {
+            QVector<std::pair<ParamRef, ParamDescriptor>> params;
+            for (const ParamRow* row : box->rows())
+                params.append({row->ref(), row->descriptor()});
+            editClip(tr("Reset Effect"), kProxyClipId, [params](ClipData& c) {
+                for (const auto& [ref, p] : params)
+                    paramaccess::reset(c, ref, p);
+            });
+        });
         connect(remove, &QToolButton::clicked, this, [this, id] {
             editClip(tr("Remove Effect"), kProxyClipId, [id](ClipData& c) {
                 for (qsizetype k = 0; k < c.effects.size(); ++k)
