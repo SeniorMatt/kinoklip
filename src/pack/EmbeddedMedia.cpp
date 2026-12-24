@@ -130,6 +130,29 @@ bool locateEmbedded(const QString& path, EntryLocation* out, QString* error)
     return locateEntry(container, entry, out, error);
 }
 
+QStringList embeddedNames(const QString& folderPath)
+{
+    QString container;
+    QString folder;
+    if (!splitEmbeddedPath(folderPath, &container, &folder))
+        return {};
+    // Fills the index cache of this container (the entry itself does not exist).
+    EntryLocation unused;
+    locateEntry(container, folder, &unused, nullptr);
+    const QString prefix = folder + QLatin1Char('/');
+    QStringList names;
+    IndexCache& cache = indexCache();
+    QMutexLocker lock(&cache.mutex);
+    const auto index = cache.containers.constFind(container);
+    if (index == cache.containers.cend())
+        return names;
+    for (auto it = index->entries.cbegin(); it != index->entries.cend(); ++it) {
+        if (it.key().startsWith(prefix) && it.key().indexOf(QLatin1Char('/'), prefix.size()) < 0)
+            names.append(it.key().mid(prefix.size()));
+    }
+    return names;
+}
+
 void invalidateIndexCache(const QString& containerPath)
 {
     IndexCache& cache = indexCache();

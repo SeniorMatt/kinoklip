@@ -9,6 +9,7 @@
 #include "media/VideoDecoder.h"
 #include "pack/MediaSelection.h"
 #include "pack/ProjectArchive.h"
+#include "pack/ProjectPackage.h"
 
 #include "../media/MediaTestUtil.h"
 
@@ -266,6 +267,61 @@ private Q_SLOTS:
         QVERIFY(QDir(m_dir.path()).entryList({"full.dra*"}, QDir::Dirs).isEmpty());
         QVERIFY(QFileInfo(source).isFile());
 #endif
+    }
+
+    void singleFileHoldsImageSequences()
+    {
+        const QDir dir(m_dir.filePath("seq"));
+        QVERIFY(dir.mkpath("."));
+        for (int i = 1; i <= 4; ++i) {
+            QImage frame(64, 48, QImage::Format_RGB32);
+            frame.fill(qRgb(i * 40, 0, 0));
+            QVERIFY(frame.save(dir.filePath(QStringLiteral("f_%1.png").arg(i, 3, 10, QLatin1Char('0')))));
+        }
+        const QString pattern = dir.filePath("f_%03d.png") + QStringLiteral("#fps=30");
+        const QJsonObject root
+            = document({fileItem("s", pattern), fileItem("a", test::fixture("h264_25fps.mp4"))},
+                {timeline(1, {clip(1, "s", 0, 3, 0)})});
+        const QString project = m_dir.filePath("seq.kkproj");
+        QFile out(project);
+        QVERIFY(out.open(QIODevice::WriteOnly));
+        out.write(QJsonDocument(root).toJson());
+        out.close();
+
+        SelectionOptions options;
+        options.usedOnly = true;
+        const QString packed = m_dir.filePath("seq.kinoklip");
+        const PackResult result = packProject(project, packed, {}, options);
+        QVERIFY2(result.status == Status::Ok, qPrintable(result.error));
+        QCOMPARE(result.removedMedia, 1);
+        QVERIFY(result.skipped.isEmpty());
+
+        const auto embedded = [&]() {
+            const auto package = ProjectPackage::open(packed, false, nullptr);
+            const QJsonObject doc = QJsonDocument::fromJson(package->document()).object();
+            return doc.value("mediaPool").toObject().value("items").toArray()
+                .at(0).toObject().value("path").toString();
+        };
+        const QString inside = embedded();
+        QVERIFY(inside.startsWith(packed + QLatin1Char('/')));
+        QVERIFY(inside.endsWith("f_%03d.png#fps=30"));
+        QCOMPARE(sequenceFiles(inside).size(), 4);
+        media::VideoDecoder decoder;
+        QString error;
+        QVERIFY2(decoder.open(inside, &error), qPrintable(error));
+        QCOMPARE(qRed(decoder.frameAt(0).pixel(10, 10)), 40);
+
+        // Compact keeps every frame; Verify finds nothing wrong.
+        QCOMPARE(compactProject(packed).status, Status::Ok);
+        QCOMPARE(sequenceFiles(embedded()).size(), 4);
+        const VerifyResult verified = verifyContainer(packed);
+        QVERIFY2(verified.ok, qPrintable(verified.problems.join(QLatin1Char('\n'))));
+        QVERIFY(verified.notes.isEmpty());
+
+        // Unpack and archive write the frames out again.
+        const UnpackResult unpacked = unpackProject(packed, m_dir.filePath("unpacked"));
+        QVERIFY2(unpacked.status == Status::Ok, qPrintable(unpacked.error));
+        QCOMPARE(unpacked.extracted, 4);
     }
 };
 

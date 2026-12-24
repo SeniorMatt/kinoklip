@@ -13,7 +13,6 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
-#include <QRegularExpression>
 #include <QSaveFile>
 #include <QTemporaryDir>
 
@@ -105,28 +104,6 @@ qint64 sizeOf(const QString& source)
     return in.openPath(source, nullptr) ? in.size() : 0;
 }
 
-/// Frames of an image sequence pattern "/dir/name_%04d.png" that exist.
-QStringList sequenceFrames(const QString& pattern)
-{
-    const QFileInfo info(pattern);
-    static const QRegularExpression digits(QStringLiteral("%0?\\d*d"));
-    const QString name = info.fileName();
-    const QRegularExpressionMatch m = digits.match(name);
-    if (!m.hasMatch())
-        return {};
-    const QRegularExpression frame(QLatin1Char('^')
-        + QRegularExpression::escape(name.left(m.capturedStart()))
-        + QStringLiteral("\\d+")
-        + QRegularExpression::escape(name.mid(m.capturedEnd())) + QLatin1Char('$'));
-    QStringList frames;
-    const QDir dir(info.absolutePath());
-    for (const QString& f : dir.entryList(QDir::Files, QDir::Name)) {
-        if (frame.match(f).hasMatch())
-            frames.append(dir.absoluteFilePath(f));
-    }
-    return frames;
-}
-
 /// One file to copy into the archive.
 struct Job
 {
@@ -206,7 +183,7 @@ QString existingSource(const QString& path, const QString& relative, const QDir&
         if (p.isEmpty())
             return false;
         if (p.contains(QLatin1Char('%')))
-            return !sequenceFrames(p).isEmpty();
+            return !sequenceFiles(p).isEmpty();
         return QFileInfo(p).isFile() || (mayBeEmbeddedPath(p) && splitEmbeddedPath(p, nullptr, nullptr));
     };
     if (usable(path))
@@ -221,8 +198,11 @@ QString existingSource(const QString& path, const QString& relative, const QDir&
 
 QString addSource(Plan& plan, const QString& group, const QString& source)
 {
-    if (source.contains(QLatin1Char('%')))
-        return plan.addSequence(group, source, sequenceFrames(source));
+    QString pattern;
+    const QStringList frames
+        = QFileInfo(source).isFile() ? QStringList() : sequenceFiles(source, &pattern);
+    if (!frames.isEmpty()) // the frame rate suffix "#fps=N" stays on the path
+        return plan.addSequence(group, pattern, frames) + source.mid(pattern.size());
     return plan.addFile(group, source);
 }
 

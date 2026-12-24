@@ -419,8 +419,9 @@ bool ProjectController::storeMedia(QStringList& paths, QWidget* parent)
         if (pack::splitEmbeddedPath(p, &owner, &entry)
             && QFileInfo(owner).absoluteFilePath() == container)
             continue; // already inside this project
-        // Folders and image sequence patterns cannot be stored: they stay linked.
-        if (!pack::mayBeEmbeddedPath(p) && !QFileInfo(p).isFile())
+        // Folders cannot be stored: they stay linked. Image sequences go in frame by frame.
+        if (!pack::mayBeEmbeddedPath(p) && !QFileInfo(p).isFile()
+            && pack::sequenceFiles(p).isEmpty())
             continue;
         sources.append(pack::mayBeEmbeddedPath(p) ? p : QFileInfo(p).absoluteFilePath());
         positions.append(i);
@@ -651,11 +652,23 @@ void ProjectController::packProject()
             tr("%1 is open in another window or program.").arg(native(target)));
         return;
     }
+    QDialog dialog(m_window);
+    dialog.setWindowTitle(tr("Pack Project"));
+    auto* layout = new QVBoxLayout(&dialog);
+    auto* selection = new MediaSelectionWidget(QStringLiteral("pack"), &dialog);
+    layout->addWidget(selection);
+    auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
+    connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+    connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    layout->addWidget(buttons);
+    if (dialog.exec() != QDialog::Accepted)
+        return;
+    const pack::SelectionOptions choices = selection->options();
     pack::PackResult result;
     runWithProgress(m_window, tr("Pack Project"),
         tr("Copying the project and its media into %1…").arg(QFileInfo(target).fileName()),
         [&](const TaskProgress& progress) {
-            result = pack::packProject(source, target, progress);
+            result = pack::packProject(source, target, progress, choices);
         });
     if (result.status == pack::Status::Cancelled)
         return;
@@ -675,6 +688,13 @@ void ProjectController::packProject()
                                    tr("%n media files stay linked (not stored in the file):"))
             + QLatin1Char('\n') + shortList(result.skipped));
         box.setDetailedText(result.skipped.join(QLatin1Char('\n')));
+    }
+    const QString report
+        = selectionReport(result.removedMedia, result.trimmedMedia, result.notes).trimmed();
+    if (!report.isEmpty()) {
+        box.setInformativeText(box.informativeText().isEmpty()
+                ? report
+                : box.informativeText() + QLatin1String("\n\n") + report);
     }
     QPushButton* open = box.addButton(tr("&Open Packed Project"), QMessageBox::AcceptRole);
     box.addButton(tr("&Close"), QMessageBox::RejectRole);

@@ -633,12 +633,14 @@ private slots:
         const QString packed = path(QStringLiteral("Trip.kinoklip"));
         answerFileDialogs({packed});
         cancelProgress(true);
+        answerNextDialog({}, true); // the "which media" choices
         app.trigger("file.pack_project");
         cancelProgress(false);
         QVERIFY(!QFileInfo::exists(packed));
         QCOMPARE(app.project.filePath(), linked);
         // Pack and open the packed file.
         answerNextMessageBox(QStringLiteral("Open Packed Project"));
+        answerNextDialog({}, true);
         app.trigger("file.pack_project");
         QCOMPARE(app.project.filePath(), packed);
         QVERIFY(app.controller()->isSingleFile());
