@@ -571,8 +571,15 @@ private slots:
         QVERIFY(std::abs(x(0) - 3) < 1e-3f);
         c.node(node)->params.setBase(k::AnimationSpeed, 1.0);
         QVERIFY(std::abs(x(100) - 3) < 1e-3f);
-        c.node(node)->params.setBase(k::AnimationNumber, 99); // the last one
+        c.node(node)->params.setStatic(k::AnimationClip, "99"); // the last one
         QVERIFY(std::abs(x(100) - 1) < 1e-3f);
+        // By name, also when the number no longer fits.
+        const auto model = m3::load(path);
+        QCOMPARE(m3::animationIndex(*model, ""), 0);
+        QCOMPARE(m3::animationIndex(*model, "3:slide"), 0);
+        QCOMPARE(m3::animationIndex(*model, "slide"), 0);
+        QCOMPARE(m3::animationIndex(*model, "2:"), 1);
+        QCOMPARE(m3::animationIndex(*model, "7:gone"), 2);
         c.node(node)->params.setStatic(k::PlayAnimation, false);
         QVERIFY(std::abs(x(100) - 1) < 1e-3f);
     }

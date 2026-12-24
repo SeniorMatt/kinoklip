@@ -375,8 +375,8 @@ void addModel(BuildCtx& cx, const CompNode& n, const QMatrix4x4& parent)
     double seconds = 0;
     const bool loop = n.params.staticValue(k::LoopAnimation, true).toBool();
     if (animate) {
-        animation = std::clamp(int(std::lround(num(n.params, k::AnimationNumber, cx.frame, 1.0))) - 1,
-            0, int(model->animations.size()) - 1);
+        animation = model3d::animationIndex(
+            *model, n.params.staticValue(k::AnimationClip).toString());
         const double speed
             = std::clamp(num(n.params, k::AnimationSpeed, 0, 1.0), -100.0, 100.0);
         seconds = (double(cx.frame) * speed + num(n.params, k::AnimationOffset, cx.frame, 0.0))
