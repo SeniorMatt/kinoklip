@@ -6,6 +6,7 @@
 #include "ui/common/FolderImport.h"
 #include "ui/common/SmoothWheelScroller.h"
 #include "ui/common/Icons.h"
+#include "platform/FileManager.h"
 #include "ui/common/MediaImport.h"
 #include "ui/common/PanelInfo.h"
 #include "ui/common/PanelSplitter.h"
@@ -549,6 +550,8 @@ MediaBrowserPanel::MediaBrowserPanel(AppContext& ctx, QWidget* parent)
         QMenu menu(this);
         menu.addAction(icon(QStringLiteral("import")), tr("Add to Media Pool"), this,
             [this] { addSelectedToMediaPool(); });
+        menu.addAction(tr("Show in File Manager"), this,
+            [this] { platform::showInFileManager(selectedFiles().value(0)); });
         menu.exec(static_cast<QAbstractScrollArea*>(view)->viewport()->mapToGlobal(pos));
     };
     connect(m_list, &QWidget::customContextMenuRequested, this,

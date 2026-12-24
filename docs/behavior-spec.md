@@ -5003,3 +5003,14 @@ The brush is the usual keep / remove stroke of cut-out tools; strokes correct th
 | 374.3 | Fisheye lenses (equidistant, equisolid, stereographic, orthographic) become rectilinear with Straighten Fisheye (on). Each correction has a strength, 0 to 200 %. Auto Scale (on) hides empty borders; Scale zooms on top. Direction > Add Lens Distortion is the inverse, accurate to under 0.1 px. | Done (straightensFisheye, inverseUndoesTheCorrection) |
 | 374.4 | Camera and lens are chosen from searchable lists (lenses limited to the camera's mount unless asked), or guessed from the file (video tags, GoPro firmware, JPEG/TIFF EXIF) when the effect is added and with Fill In From File. | Done (readsTheProfiles, readsExif) |
 | 374.5 | GPU, CPU renderer and export use the same table over the radius. Without a lens, or with every correction off, the picture is bit for bit unchanged. Projects from before load unchanged. | Done (gpuEqualsCpu, neutralChangesNothing, savesAndLoads) |
+## 380. Polish for 0.20: narrow panels, long translations, empty views
+
+| # | Behaviour | Status |
+|---|---|---|
+| 380.1 | Audio page Analyzer: when the panel is too narrow for one row, the boxes over the spectrum (source, Peak hold, slope, smoothing) take two rows, so their texts can be read. | Done (test_analyzerui theSpectrumBoxesKeepTheirTextInANarrowPanel) |
+| 380.2 | Deliver page, render settings: with a longer translation the label column above the tabs grows, long labels wrap, and Browse, Test Hardware Encoders and Add to Render Queue are as wide as their text. | Done (not tested) |
+| 380.3 | Color page, Resolve look: when the curve title with the mode name is too long for the header line, it shows the palette name alone; the checked mode button shows the mode. | Done (not tested) |
+| 380.4 | Color page Gallery: an empty album says that Grab Still adds one. | Done (test_colorpageui) |
+| 380.5 | Colour number fields and channel buttons use darker text in a light colour scheme. | Done (not tested) |
+| 380.6 | Project Manager: an empty folder, an empty Recent list or a search without a match says so. | Done (test_projectmanager anEmptyViewShowsAHint) |
+| 380.7 | Media Storage: right-click a file > Show in File Manager. | Done (not tested) |
