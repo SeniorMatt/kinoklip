@@ -1,7 +1,7 @@
 # Maintainer: SeniorMatt <https://github.com/SeniorMatt>
 pkgname=kinoklip-bin
 _name=kinoklip
-pkgver=0.18.0
+pkgver=0.19.0
 pkgrel=1
 epoch=1 # 0.18.0 follows 1.17.3
 pkgdesc='Video editor with the layout and shortcuts of DaVinci Resolve (release AppImage, extracted)'
@@ -21,8 +21,8 @@ options=('!strip' '!debug')
 source_x86_64=("${_name}-${pkgver}-x86_64.AppImage::${url}/releases/download/v${pkgver}/Kinoklip-x86_64.AppImage")
 source_aarch64=("${_name}-${pkgver}-aarch64.AppImage::${url}/releases/download/v${pkgver}/Kinoklip-aarch64.AppImage")
 # From the release's SHA256SUMS.txt
-sha256sums_x86_64=('5356ffe5dbc933ef8a0b5058c6b7d28276dca5767cb6fa18dd25fc3a778edbba')
-sha256sums_aarch64=('457b079c0b5b7ebc94a66f38735a25a322c83d3b5c6ef0f2caab4531b74f507c')
+sha256sums_x86_64=('8656f4d67e7e4cc279e69b93275c4c213363f4b273455163a65ac267ccd35655')
+sha256sums_aarch64=('53b3ea1f92e8f25d3a05f08d4986557c6267748b617c30811dd804ce19108f38')
 
 prepare() {
     # --appimage-extract needs no FUSE; it writes squashfs-root/ in the current directory.
