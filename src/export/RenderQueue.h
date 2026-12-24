@@ -59,7 +59,7 @@ public:
         std::shared_ptr<const ProxyMap> proxies;
         Status status = Status::Queued;
         /// Set: the job renders on another computer (RemoteRender), not here.
-        std::shared_ptr<const remote::Task> remote;
+        std::shared_ptr<const remote::Task> remoteTask;
         ExportProgress progress;
         ExportResult result; ///< valid once finished
         bool resumable = true; ///< false: an "individual clips" job

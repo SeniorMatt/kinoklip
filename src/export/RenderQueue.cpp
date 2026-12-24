@@ -67,7 +67,7 @@ bool RenderQueue::updateJob(quint64 id, const QString& name, const ExportSetting
         job->framesKept = 0;
     }
     job->keepBefore = -1;
-    job->remote.reset(); // it holds the project of before; the page sets it again
+    job->remoteTask.reset(); // it holds the project of before; the page sets it again
     job->name = name;
     job->settings = settings;
     job->timeline = std::move(timeline);
@@ -170,12 +170,12 @@ void RenderQueue::cancelRunning()
 void RenderQueue::setRemote(quint64 id, std::shared_ptr<const remote::Task> task)
 {
     if (Job* job = findJob(id); job && job->status != Status::Rendering) {
-        job->remote = std::move(task);
-        if (job->remote) {
+        job->remoteTask = std::move(task);
+        if (job->remoteTask) {
             job->resumable = false;
             //: a render job and the computer it renders on
             job->name = QCoreApplication::translate("kk::RenderQueue", "%1 (on %2)")
-                            .arg(job->name, job->remote->computer.name);
+                            .arg(job->name, job->remoteTask->computer.name);
         }
         Q_EMIT jobChanged(id);
     }
@@ -308,7 +308,7 @@ void RenderQueue::startRemoteJob(Job& next)
     m_remoteCancel = std::make_shared<std::atomic<bool>>(false);
     const quint64 id = next.id;
     QPointer<RenderQueue> self(this);
-    m_thread = QThread::create([task = next.remote, settings = next.settings,
+    m_thread = QThread::create([task = next.remoteTask, settings = next.settings,
                                    cancel = m_remoteCancel, id, self] {
         const ExportResult result = remote::render(
             *task, settings,
@@ -340,7 +340,7 @@ void RenderQueue::startRemoteJob(Job& next)
 
 void RenderQueue::startJob(Job& jobToStart)
 {
-    if (jobToStart.remote) {
+    if (jobToStart.remoteTask) {
         startRemoteJob(jobToStart);
         return;
     }
