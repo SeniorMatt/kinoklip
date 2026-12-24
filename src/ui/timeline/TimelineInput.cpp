@@ -1332,8 +1332,14 @@ void TimelineWidget::headerClick(const TimelineHit& hit)
         // controller's message() signal.
         if (m_ctx.voiceOver) {
             if (const TrackData* t = m_ctx.project->timeline()->data().track(hit.track);
-                t && hit.track.type == TrackType::Audio)
-                m_ctx.voiceOver->toggleArm(t->id);
+                t && hit.track.type == TrackType::Audio) {
+                // Shift+click arms this track together with the armed ones (spec 377).
+                if ((QApplication::keyboardModifiers() & Qt::ShiftModifier)
+                    && !m_ctx.voiceOver->isArmed(t->id))
+                    m_ctx.voiceOver->armAlso(t->id);
+                else
+                    m_ctx.voiceOver->toggleArm(t->id);
+            }
         }
         break;
     case HeaderButton::Automation:

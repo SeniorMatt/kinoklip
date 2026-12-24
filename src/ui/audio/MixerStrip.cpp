@@ -24,6 +24,7 @@
 #include "ui/common/UiFonts.h"
 #include "ui/dialogs/NormalizeMixDialog.h"
 
+#include <QApplication>
 #include <QComboBox>
 #include <QPushButton>
 #include <QCoreApplication>
@@ -588,7 +589,11 @@ MixerStrip::MixerStrip(
         m_arm->installEventFilter(this); // the tooltip text is made when it is shown
         if (VoiceOverController* vo = m_controller->voiceOver()) {
             connect(m_arm, &QToolButton::clicked, this, [this, vo] {
-                vo->toggleArm(m_target.id);
+                if ((QApplication::keyboardModifiers() & Qt::ShiftModifier)
+                    && !vo->isArmed(m_target.id))
+                    vo->armAlso(m_target.id);
+                else
+                    vo->toggleArm(m_target.id);
                 m_arm->setChecked(vo->isArmed(m_target.id)); // a refused arm stays off
             });
             connect(m_arm, &QToolButton::customContextMenuRequested, this, [this, vo](QPoint pos) {

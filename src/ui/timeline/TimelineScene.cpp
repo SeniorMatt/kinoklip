@@ -167,7 +167,7 @@ void TimelineScene::paint(QPainter& widget, TimelinePainter& painter, TimelinePa
         m_offset = ((m_offset + dx) % width + width) % width;
         QRegion dirty = staleAfterScroll(in, dx);
         // Header meters and the voice-over level change on their own.
-        if (in.headerMeter || in.voiceOver.armedTrack)
+        if (in.headerMeter || !in.voiceOver.armedTracks.empty())
             dirty += QRect(0, 0, left, view.height());
         paintInto(painter, in, dirty);
     } else {

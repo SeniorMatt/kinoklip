@@ -46,6 +46,32 @@ void fillVoiceOverInputMenu(QMenu& menu, VoiceOverController* controller, quint6
         QObject::connect(a, &QAction::triggered, controller,
             [controller, trackId, id] { controller->setInputFor(trackId, id); });
     }
+    menu.addSeparator();
+    if (controller->isArmed(trackId) && controller->inputChannels() > 1) {
+        QMenu* channels = menu.addMenu(tr("Input Channel"));
+        auto* channelGroup = new QActionGroup(channels);
+        const int current = controller->channelFor(trackId);
+        for (int c = -1; c < controller->inputChannels(); ++c) {
+            if (c < 0 && controller->armedTracks().size() > 1)
+                continue;
+            QAction* a = channels->addAction(c < 0 ? tr("All Channels") : tr("Channel %1").arg(c + 1));
+            a->setCheckable(true);
+            a->setChecked(c == current);
+            channelGroup->addAction(a);
+            QObject::connect(a, &QAction::triggered, controller,
+                [controller, trackId, c] { controller->setChannelFor(trackId, c); });
+        }
+    }
+    if (!controller->isArmed(trackId) && controller->armedTrackId()) {
+        QAction* also = menu.addAction(tr("Arm Together with the Armed Tracks"));
+        QObject::connect(also, &QAction::triggered, controller,
+            [controller, trackId] { controller->armAlso(trackId); });
+    }
+    QAction* monitor = menu.addAction(tr("Monitor Input (Use Headphones)"));
+    monitor->setCheckable(true);
+    monitor->setChecked(controller->monitoring());
+    QObject::connect(monitor, &QAction::toggled, controller,
+        [controller](bool on) { controller->setMonitoring(on); });
 }
 
 QString voiceOverArmTooltip(const VoiceOverController* controller, quint64 trackId)

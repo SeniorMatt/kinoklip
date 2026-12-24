@@ -3,6 +3,7 @@
 
 #include <QAudioDevice>
 #include <QAudioFormat>
+#include <QAudioSink>
 #include <QAudioSource>
 #include <QCoreApplication>
 #include <QIODevice>
@@ -178,7 +179,50 @@ private:
     QIODevice* m_io = nullptr;
 };
 
+class QtAudioMonitor final : public AudioMonitor
+{
+public:
+    QtAudioMonitor(const QAudioDevice& device, const QAudioFormat& format)
+        : m_sink(device, format)
+    {
+        // About 20 ms: short enough to sing against.
+        m_sink.setBufferSize(format.sampleRate() / 50 * format.bytesPerFrame());
+        m_io = m_sink.start();
+    }
+    void write(const std::vector<float>& block) override
+    {
+        if (!m_io)
+            return;
+        const qsizetype bytes = qsizetype(block.size() * sizeof(float));
+        m_io->write(reinterpret_cast<const char*>(block.data()),
+            std::min(bytes, m_sink.bytesFree() / qsizetype(sizeof(float)) * qsizetype(sizeof(float))));
+    }
+    [[nodiscard]] bool isOpen() const { return m_io != nullptr; }
+
+private:
+    QAudioSink m_sink;
+    QIODevice* m_io = nullptr;
+};
+
 } // namespace
+
+AudioMonitorFactory qtAudioMonitorFactory()
+{
+    return [](int sampleRate, int channels) -> std::unique_ptr<AudioMonitor> {
+        const QAudioDevice device = QMediaDevices::defaultAudioOutput();
+        QAudioFormat format;
+        format.setSampleRate(sampleRate);
+        format.setChannelCount(channels);
+        format.setSampleFormat(QAudioFormat::Float);
+        if (device.isNull() || qEnvironmentVariableIsSet("KK_NO_AUDIO")
+            || !device.isFormatSupported(format))
+            return nullptr;
+        auto monitor = std::make_unique<QtAudioMonitor>(device, format);
+        if (!monitor->isOpen())
+            return nullptr;
+        return monitor;
+    };
+}
 
 AudioInputFactory qtAudioInputFactory()
 {

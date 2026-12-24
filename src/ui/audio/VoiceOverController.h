@@ -13,6 +13,7 @@
 #include <QString>
 #include <QTimer>
 
+#include <algorithm>
 #include <cstdint>
 #include <functional>
 #include <memory>
@@ -29,9 +30,10 @@ struct AppContext;
 
 /// The voice-over tool.
 ///
-/// * **Arm**: one audio track at a time (arming another moves the arm). An armed track opens
-///   its input device and meters it (peak, with a clip indicator), nothing is recorded and
-///   nothing is played back from the microphone (no monitoring: no feedback).
+/// * **Arm**: arming a track moves the arm there; armAlso() arms more tracks on the same input,
+///   one input channel each (spec 377). An armed track opens its input device and meters it
+///   (peak, with a clip indicator); nothing is recorded, and the input is only heard when
+///   monitoring is switched on (off by default: no feedback).
 /// * **Record**: startRecording() counts in (Preferences, 0 = none), then plays the timeline from
 ///   the playhead (when the application has a playback engine) and writes the input to a WAV file.
 ///   stopRecording() (also: playback stopping, Space, Stop, the end of the timeline) ends it.
@@ -62,6 +64,7 @@ public:
         QString mediaId; ///< its media pool item ("" if it was not imported)
         quint64 clipId = 0; ///< the clip placed on the track (0 = none)
         QString trackName;
+        quint64 trackId = 0;
         int number = 0; ///< the N of "<track> take N"
         int64_t startFrame = 0; ///< playhead frame recording started at
         int64_t clipStart = 0; ///< frame the clip starts at (= startFrame)
@@ -94,7 +97,30 @@ public:
     bool arm(quint64 trackId);
     void disarm();
     [[nodiscard]] quint64 armedTrackId() const { return m_armedTrack; }
-    [[nodiscard]] bool isArmed(quint64 trackId) const { return trackId && trackId == m_armedTrack; }
+    [[nodiscard]] bool isArmed(quint64 trackId) const
+    {
+        return trackId
+            && (trackId == m_armedTrack
+                || std::find(m_also.begin(), m_also.end(), trackId) != m_also.end());
+    }
+    /// Arms @p trackId beside the armed tracks. False (and lastMessage()) when the input has
+    /// no channel left for it or the track records from another input.
+    bool armAlso(quint64 trackId);
+    /// Every armed track, the first one armed first.
+    [[nodiscard]] std::vector<quint64> armedTracks() const;
+    /// Channels of the open input (0 while none is open).
+    [[nodiscard]] int inputChannels() const { return m_input ? m_input->channels() : 0; }
+    /// The input channel @p trackId records (0-based); -1 = all channels, the default of a
+    /// single armed track. With several armed tracks each records one channel.
+    [[nodiscard]] int channelFor(quint64 trackId) const;
+    void setChannelFor(quint64 trackId, int channel);
+
+    // ---- Monitoring ----
+
+    /// Plays the open input on the default output device (off by default; per session).
+    void setMonitoring(bool on);
+    [[nodiscard]] bool monitoring() const { return m_monitoring; }
+    void setMonitorFactory(AudioMonitorFactory factory) { m_monitorFactory = std::move(factory); }
     /// Arms @p trackId, or disarms it when it is the armed track (the button's behaviour).
     bool toggleArm(quint64 trackId);
 
@@ -159,6 +185,8 @@ public:
     [[nodiscard]] int countInRemaining() const { return m_countRemaining; }
 
     [[nodiscard]] const Take& lastTake() const { return m_lastTake; }
+    /// The takes of the last recording, one per armed track.
+    [[nodiscard]] const std::vector<Take>& lastTakes() const { return m_lastTakes; }
     /// The last explanation shown to the user (a refusal or a failure); empty after a success.
     [[nodiscard]] QString lastMessage() const { return m_lastMessage; }
 
@@ -180,6 +208,17 @@ Q_SIGNALS:
     void message(const QString& text, bool error);
 
 private:
+    /// What one armed track records.
+    struct Writer
+    {
+        quint64 trackId = 0;
+        int channel = -1; ///< input channel, -1 = all
+        int number = 0;
+        QString base;
+        QString path;
+        std::unique_ptr<media::WavWriter> wav;
+    };
+    void openMonitor();
     void openInput();
     void measureSync();
     void restoreMute();
@@ -189,6 +228,7 @@ private:
     void tickCountIn();
     void beginTake();
     void finishTake();
+    void placeTake(Take& take);
     void abortTake(const QString& text);
     void setState(State state);
     void refuse(const QString& text);
@@ -227,9 +267,12 @@ private:
     int m_countTotal = 0; ///< seconds the count-in started with
     int m_countRemaining = 0;
 
-    std::unique_ptr<media::WavWriter> m_writer;
-    QString m_takePath;
-    int m_takeNumber = 0;
+    std::vector<quint64> m_also; ///< armed besides m_armedTrack
+    QHash<quint64, int> m_channels;
+    std::vector<Writer> m_writers;
+    bool m_monitoring = false;
+    AudioMonitorFactory m_monitorFactory;
+    std::unique_ptr<AudioMonitor> m_monitor;
     int64_t m_startFrame = 0;
     bool m_finishing = false;
     bool m_preview = false; ///< the input is open for the panel's meter
@@ -240,6 +283,7 @@ private:
     QMetaObject::Connection m_rateConnection;
 
     Take m_lastTake;
+    std::vector<Take> m_lastTakes;
     QString m_lastMessage;
 };
 

@@ -582,9 +582,9 @@ public:
                               "24-bit keeps more detail; 16-bit makes smaller files."));
         form->addRow(tr("Voice-over WAV format"), m_bits);
         hint(form, tr("Voice-over records onto an armed audio track (the R button of the track) "
-                    "while the timeline plays. The input is never played back through the "
-                    "speakers, so use headphones for the timeline's sound. Kinoklip adds the "
-                    "size of the input's buffer to the extra latency to line the take up with "
+                    "while the timeline plays. The input is only heard if you switch on "
+                    "Monitor Input (right-click R), so use headphones. Kinoklip measures the "
+                    "delay of the sound devices to line the take up with "
                     "the picture; raise the extra latency if your voice comes in late."));
         if (SettingsPage::indexing(parent))
             return;

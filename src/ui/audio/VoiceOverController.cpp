@@ -48,6 +48,7 @@ VoiceOverController::VoiceOverController(
     , m_factory(std::move(factory))
     , m_lister(&systemAudioInputs)
     , m_problemCheck(&systemAudioInputProblem)
+    , m_monitorFactory(qtAudioMonitorFactory())
 {
     ctx.voiceOver = this;
     if (ctx.playback)
@@ -68,9 +69,9 @@ VoiceOverController::~VoiceOverController()
     if (m_state != State::Idle) {
         m_countTimer.stop();
         restoreMute();
-        if (m_writer) {
-            m_writer->close();
-            QFile::remove(m_takePath);
+        for (Writer& w : m_writers) {
+            w.wav->close();
+            QFile::remove(w.path);
         }
     }
     if (m_ctx.voiceOver == this)
@@ -150,7 +151,7 @@ bool VoiceOverController::arm(quint64 trackId)
         refuse(tr("Stop the recording before arming another track."));
         return false;
     }
-    if (trackId == m_armedTrack && m_input)
+    if (trackId == m_armedTrack && m_input && m_also.empty())
         return true;
     const TimelineData& data = m_ctx.project->timeline()->data();
     const TrackData* track = nullptr;
@@ -173,6 +174,7 @@ bool VoiceOverController::arm(quint64 trackId)
         return false;
     }
     const quint64 previous = m_armedTrack;
+    m_also.clear();
     m_armedTrack = trackId;
     m_armedTimeline = m_ctx.project->activeTimelineUid();
     openInput();
@@ -199,6 +201,7 @@ void VoiceOverController::disarm()
     closeInput();
     m_armedTrack = 0;
     m_armedTimeline = 0;
+    m_also.clear();
     if (m_preview)
         openInput();
     emit armedChanged();
@@ -243,8 +246,106 @@ quint64 VoiceOverController::addRecordingTrack()
     return id;
 }
 
+std::vector<quint64> VoiceOverController::armedTracks() const
+{
+    std::vector<quint64> tracks;
+    if (m_armedTrack) {
+        tracks.push_back(m_armedTrack);
+        tracks.insert(tracks.end(), m_also.begin(), m_also.end());
+    }
+    return tracks;
+}
+
+bool VoiceOverController::armAlso(quint64 trackId)
+{
+    if (!m_armedTrack || !m_input)
+        return arm(trackId);
+    if (isArmed(trackId))
+        return true;
+    if (m_state != State::Idle) {
+        refuse(tr("Stop the recording before arming another track."));
+        return false;
+    }
+    const TrackData* track = nullptr;
+    for (const TrackData& t : m_ctx.project->timeline()->data().audioTracks) {
+        if (t.id == trackId)
+            track = &t;
+    }
+    if (!track || track->locked) {
+        refuse(track ? tr("The track is locked. Unlock it to record onto it.")
+                     : tr("Only audio tracks can be armed."));
+        return false;
+    }
+    if (inputFor(trackId) != inputFor(m_armedTrack)) {
+        refuse(tr("Tracks recorded at the same time must use the same input."));
+        return false;
+    }
+    const int count = int(m_also.size()) + 2;
+    if (count > m_input->channels()) {
+        refuse(tr("The input has %n channel(s): it cannot record that many tracks at once.",
+            nullptr, m_input->channels()));
+        return false;
+    }
+    m_also.push_back(trackId);
+    m_lastMessage.clear();
+    emit armedChanged();
+    return true;
+}
+
+int VoiceOverController::channelFor(quint64 trackId) const
+{
+    const int channels = m_input ? m_input->channels() : 0;
+    const int chosen = m_channels.value(trackId, -1);
+    if (chosen >= 0 && chosen < channels)
+        return chosen;
+    if (m_also.empty())
+        return -1;
+    const std::vector<quint64> tracks = armedTracks();
+    const auto it = std::find(tracks.begin(), tracks.end(), trackId);
+    return it == tracks.end() ? -1 : int(it - tracks.begin()) % std::max(1, channels);
+}
+
+void VoiceOverController::setChannelFor(quint64 trackId, int channel)
+{
+    if (channel < 0)
+        m_channels.remove(trackId);
+    else
+        m_channels.insert(trackId, channel);
+    emit inputChanged();
+}
+
+void VoiceOverController::setMonitoring(bool on)
+{
+    if (m_monitoring == on)
+        return;
+    m_monitoring = on;
+    openMonitor();
+    emit inputChanged();
+}
+
+void VoiceOverController::openMonitor()
+{
+    m_monitor.reset();
+    if (!m_monitoring || !m_input || !m_monitorFactory)
+        return;
+    m_monitor = m_monitorFactory(m_input->sampleRate(), std::max(1, m_input->channels()));
+    if (!m_monitor)
+        refuse(tr("The input cannot be played on the output device."));
+}
+
 bool VoiceOverController::toggleArm(quint64 trackId)
 {
+    if (isArmed(trackId) && trackId != m_armedTrack) {
+        m_also.erase(std::remove(m_also.begin(), m_also.end(), trackId), m_also.end());
+        emit armedChanged();
+        return true;
+    }
+    if (isArmed(trackId) && !m_also.empty() && m_state == State::Idle) {
+        m_armedTrack = m_also.front();
+        m_also.erase(m_also.begin());
+        emit armedChanged();
+        return true;
+    }
     if (isArmed(trackId)) {
         disarm();
         return true;
@@ -258,8 +359,20 @@ void VoiceOverController::checkArmedTrack()
         return;
     const auto ref = armedRef();
     const TrackData* track = ref ? m_ctx.project->timeline()->data().track(*ref) : nullptr;
-    if (!track || track->locked)
+    if (!track || track->locked) {
         disarm();
+        return;
+    }
+    const auto gone = [this](quint64 id) {
+        const auto& tracks = m_ctx.project->timeline()->data().audioTracks;
+        return std::none_of(tracks.begin(), tracks.end(),
+            [id](const TrackData& t) { return t.id == id && !t.locked; });
+    };
+    const auto end = std::remove_if(m_also.begin(), m_also.end(), gone);
+    if (end != m_also.end()) {
+        m_also.erase(end, m_also.end());
+        emit armedChanged();
+    }
 }
 
 // ---- Input ----
@@ -333,11 +446,13 @@ void VoiceOverController::openInput()
         return;
     }
     m_decayTimer.start();
+    openMonitor();
 }
 
 void VoiceOverController::closeInput()
 {
     m_decayTimer.stop();
+    m_monitor.reset();
     if (m_input) {
         m_input->disconnect(this);
         m_input->stop();
@@ -363,6 +478,7 @@ void VoiceOverController::onInputFailed(const QString& text)
         closeInput();
         m_armedTrack = 0;
         m_armedTimeline = 0;
+        m_also.clear();
         emit armedChanged();
         refuse(text);
     }
@@ -397,12 +513,24 @@ void VoiceOverController::onSamples(const std::vector<float>& block)
     m_peak = std::max(m_peak, peak);
     if (peak >= 0.99f)
         m_clipTimer.start();
-    if (m_state == State::Recording && m_writer && m_input) {
+    if (m_monitor)
+        m_monitor->write(block);
+    if (m_state == State::Recording && !m_writers.empty() && m_input) {
         const int channels = std::max(1, m_input->channels());
         const int64_t frames = int64_t(block.size()) / channels;
-        if (!m_writer->write(block.data(), frames)) {
-            abortTake(tr("The recording could not be written: %1").arg(m_writer->error()));
-            return;
+        std::vector<float> one;
+        for (Writer& w : m_writers) {
+            const float* data = block.data();
+            if (w.channel >= 0) {
+                one.resize(size_t(frames));
+                for (int64_t i = 0; i < frames; ++i)
+                    one[size_t(i)] = block[size_t(i * channels + w.channel)];
+                data = one.data();
+            }
+            if (!w.wav->write(data, frames)) {
+                abortTake(tr("The recording could not be written: %1").arg(w.wav->error()));
+                return;
+            }
         }
         measureSync();
     }
@@ -419,12 +547,12 @@ void VoiceOverController::measureSync()
     // The newest sample was captured `latency` ago and is framesWritten/rate into the file;
     // playback has been heard for E seconds: the take's head before the playback started is
     // their difference. Several blocks, the median of them (blocks arrive with jitter).
-    if (!m_heard || m_syncSeconds.size() >= 64 || !m_writer || !m_input)
+    if (!m_heard || m_syncSeconds.size() >= 64 || m_writers.empty() || !m_input)
         return;
     const auto heard = m_heard();
     if (!heard || *heard < 0.05)
         return;
-    m_syncSeconds.push_back(double(m_writer->framesWritten()) / m_input->sampleRate()
+    m_syncSeconds.push_back(double(m_writers.front().wav->framesWritten()) / m_input->sampleRate()
         + double(m_input->latencyUs()) / 1e6 - *heard);
 }
 
@@ -583,24 +711,36 @@ QString VoiceOverController::nextTakeFileName(quint64 trackId) const
 
 void VoiceOverController::beginTake()
 {
-    const QString base = takeBaseName(m_armedTrack);
-    m_takeNumber = nextTakeNumber(base);
     const QString folder = takeFolder();
     if (!QDir().mkpath(folder)) {
         setState(State::Idle);
         refuse(tr("The folder for the take could not be created: %1").arg(folder));
         return;
     }
-    m_takePath
-        = QDir(folder).filePath(QStringLiteral("%1 take %2.wav").arg(base).arg(m_takeNumber));
-    m_writer = std::make_unique<media::WavWriter>();
-    if (!m_writer->open(m_takePath, m_input->sampleRate(), std::max(1, m_input->channels()),
-            prefs::voiceOverBits())) {
-        const QString why = m_writer->error();
-        m_writer.reset();
-        setState(State::Idle);
-        refuse(tr("The take could not be created: %1").arg(why));
-        return;
+    m_writers.clear();
+    QHash<QString, int> used; // two armed tracks may have the same name
+    for (const quint64 trackId : armedTracks()) {
+        Writer w;
+        w.trackId = trackId;
+        w.channel = channelFor(trackId);
+        w.base = takeBaseName(trackId);
+        w.number = std::max(nextTakeNumber(w.base), used.value(w.base) + 1);
+        used.insert(w.base, w.number);
+        w.path = QDir(folder).filePath(QStringLiteral("%1 take %2.wav").arg(w.base).arg(w.number));
+        w.wav = std::make_unique<media::WavWriter>();
+        const int channels = w.channel >= 0 ? 1 : std::max(1, m_input->channels());
+        if (!w.wav->open(w.path, m_input->sampleRate(), channels, prefs::voiceOverBits())) {
+            const QString why = w.wav->error();
+            for (Writer& made : m_writers) {
+                made.wav->close();
+                QFile::remove(made.path);
+            }
+            m_writers.clear();
+            setState(State::Idle);
+            refuse(tr("The take could not be created: %1").arg(why));
+            return;
+        }
+        m_writers.push_back(std::move(w));
     }
     m_startFrame = m_ctx.project->timeline()->playhead();
     m_finishing = false;
@@ -664,12 +804,12 @@ void VoiceOverController::abortTake(const QString& text)
     QObject::disconnect(m_rateConnection);
     if (m_ctx.playback && m_ctx.playback->isPlaying())
         m_ctx.playback->stop();
-    if (m_writer) {
-        m_writer->close();
-        m_writer.reset();
-    }
     restoreMute();
-    QFile::remove(m_takePath);
+    for (Writer& w : m_writers) {
+        w.wav->close();
+        QFile::remove(w.path);
+    }
+    m_writers.clear();
     setState(State::Idle);
     m_finishing = false;
     refuse(text);
@@ -678,7 +818,7 @@ void VoiceOverController::abortTake(const QString& text)
 void VoiceOverController::finishTake()
 {
     const int rate = m_input ? m_input->sampleRate() : 48000;
-    const int channels = m_input ? std::max(1, m_input->channels()) : 1;
+    const int inputChannels = m_input ? std::max(1, m_input->channels()) : 1;
     int64_t measuredUs = m_input ? m_input->latencyUs() : 0;
     if (!m_syncSeconds.empty()) {
         auto middle = m_syncSeconds.begin() + m_syncSeconds.size() / 2;
@@ -686,47 +826,53 @@ void VoiceOverController::finishTake()
         measuredUs = std::llround(*middle * 1e6);
     }
     const int64_t latencyUs = measuredUs + int64_t(prefs::voiceOverLatencyMs()) * 1000;
-    const bool closed = m_writer && m_writer->close();
-    const int64_t sampleFrames = m_writer ? m_writer->framesWritten() : 0;
-    const QString writeError = m_writer ? m_writer->error() : QString();
-    m_writer.reset();
+    std::vector<Take> takes;
+    QString problem;
+    for (Writer& w : m_writers) {
+        Take take;
+        take.path = w.path;
+        take.number = w.number;
+        take.trackName = w.base;
+        take.trackId = w.trackId;
+        take.startFrame = m_startFrame;
+        take.sampleRate = rate;
+        take.channels = w.channel >= 0 ? 1 : inputChannels;
+        take.latencyUs = latencyUs;
+        const bool closed = w.wav->close();
+        take.sampleFrames = w.wav->framesWritten();
+        if (!closed || take.sampleFrames < 1) {
+            QFile::remove(w.path);
+            problem = closed ? tr("Nothing was recorded: the microphone delivered no sound.")
+                             : tr("The take could not be saved: %1").arg(w.wav->error());
+            continue;
+        }
+        takes.push_back(take);
+    }
+    m_writers.clear();
     setState(State::Idle);
-
-    if (!closed || sampleFrames < 1) {
-        QFile::remove(m_takePath);
-        const QString text = closed ? tr("Nothing was recorded: the microphone delivered no sound.")
-                                    : tr("The take could not be saved: %1").arg(writeError);
-        refuse(text);
+    if (takes.empty()) {
+        refuse(problem);
         return;
     }
 
-    Take take;
-    take.path = m_takePath;
-    take.number = m_takeNumber;
-    take.startFrame = m_startFrame;
-    take.sampleFrames = sampleFrames;
-    take.sampleRate = rate;
-    take.channels = channels;
-    take.latencyUs = latencyUs;
-    take.trackName = takeBaseName(m_armedTrack);
-
-    // A single-file project keeps its media inside the file: copy the take in first.
-    QStringList paths {m_takePath};
+    // A single-file project keeps its media inside the file: copy the takes in first.
     if (m_ctx.mediaStore && m_ctx.mediaStore->storesMedia()) {
-        if (!m_ctx.mediaStore->storeMedia(paths, QApplication::activeWindow())) {
-            m_lastTake = take;
-            refuse(tr("The take was recorded but not added to the project. It is saved as %1")
-                       .arg(QDir::toNativeSeparators(m_takePath)));
-            return;
+        for (Take& take : takes) {
+            QStringList paths {take.path};
+            if (!m_ctx.mediaStore->storeMedia(paths, QApplication::activeWindow())) {
+                m_lastTake = take;
+                refuse(tr("The take was recorded but not added to the project. It is saved as %1")
+                           .arg(QDir::toNativeSeparators(take.path)));
+                return;
+            }
+            if (paths.first() != take.path)
+                QFile::remove(take.path);
+            take.path = paths.first();
         }
-        take.path = paths.first();
-        if (take.path != m_takePath)
-            QFile::remove(m_takePath);
     }
 
     Project* project = m_ctx.project;
     MediaPool* pool = project->mediaPool();
-    const auto ref = armedRef();
     project->beginEdit(tr("Voice Over"));
     QString binId;
     for (const Bin& b : pool->bins()) {
@@ -737,52 +883,70 @@ void VoiceOverController::finishTake()
     }
     if (binId.isEmpty())
         binId = pool->addBin(QString::fromLatin1(kBinName));
-    const ImportResult imported = project->importMedia({take.path}, binId);
-    if (imported.importedIds.isEmpty()) {
-        project->cancelEdit();
-        m_lastTake = take;
-        refuse(tr("The take could not be added to the media pool: %1")
-                   .arg(imported.warnings.join(QLatin1Char(' '))));
-        return;
-    }
-    take.mediaId = imported.importedIds.first();
-    const MediaItem* item = pool->item(take.mediaId);
-    const TimelineData& data = project->timeline()->data();
-    if (item && ref && data.track(*ref) && !data.track(*ref)->locked) {
-        const Rational fps = data.fps;
-        const int64_t mediaUs
-            = item->info.durationUs > 0 ? item->info.durationUs : sampleFrames * 1000000 / rate;
-        // The sound reaches the file `latency` after it happened: skip that much at the head
-        // so the voice sits where it was spoken against the picture (sub-frame exact).
-        int64_t skipUs = std::clamp<int64_t>(latencyUs, -60'000'000, std::max<int64_t>(0, mediaUs - 1));
-        // A negative delay (a negative manual offset): the take starts later on the timeline.
-        int64_t lateFrames = 0;
-        if (skipUs < 0) {
-            lateFrames = usToFramesCeil(-skipUs, fps);
-            skipUs += framesToUs(lateFrames, fps);
+    bool placedAll = true;
+    for (Take& take : takes) {
+        const ImportResult imported = project->importMedia({take.path}, binId);
+        if (imported.importedIds.isEmpty()) {
+            project->cancelEdit();
+            m_lastTake = take;
+            refuse(tr("The take could not be added to the media pool: %1")
+                       .arg(imported.warnings.join(QLatin1Char(' '))));
+            return;
         }
-        ClipData clip;
-        clip.kind = ClipKind::Media;
-        clip.mediaId = take.mediaId;
-        clip.name = QFileInfo(take.path).completeBaseName();
-        clip.start = take.startFrame + lateFrames;
-        clip.sourceInUs = skipUs;
-        clip.sourceDurationUs = item->info.durationUs;
-        clip.duration = std::max<int64_t>(1, usToFrames(mediaUs - skipUs, fps));
-        TimelineData& edit = project->timeline()->mutableData();
-        take.clipId = editops::overwriteClip(edit, *ref, clip);
-        take.clipStart = clip.start;
-        take.clipDuration = clip.duration;
-        take.sourceInUs = skipUs;
+        take.mediaId = imported.importedIds.first();
+        placeTake(take);
+        placedAll = placedAll && take.clipId;
     }
     project->endEdit();
-    m_lastTake = take;
-    if (!take.clipId)
+    m_lastTakes = takes;
+    m_lastTake = takes.front();
+    if (!placedAll)
         emit message(
             tr("The take was added to the media pool; its track is gone or locked."), true);
     else
         m_lastMessage.clear();
-    emit takeFinished(take);
+    for (const Take& take : takes)
+        emit takeFinished(take);
+}
+
+void VoiceOverController::placeTake(Take& take)
+{
+    Project* project = m_ctx.project;
+    const MediaItem* item = project->mediaPool()->item(take.mediaId);
+    const TimelineData& data = project->timeline()->data();
+    std::optional<TrackRef> ref;
+    for (size_t i = 0; i < data.audioTracks.size(); ++i) {
+        if (data.audioTracks[i].id == take.trackId)
+            ref = TrackRef {TrackType::Audio, int(i)};
+    }
+    if (!item || !ref || data.track(*ref)->locked
+        || project->activeTimelineUid() != m_armedTimeline)
+        return;
+    const Rational fps = data.fps;
+    const int64_t mediaUs
+        = item->info.durationUs > 0 ? item->info.durationUs : take.sampleFrames * 1000000 / take.sampleRate;
+    // The sound reaches the file `latency` after it happened: skip that much at the head
+    // so the voice sits where it was spoken against the picture (sub-frame exact).
+    int64_t skipUs = std::clamp<int64_t>(take.latencyUs, -60'000'000, std::max<int64_t>(0, mediaUs - 1));
+    // A negative delay (a negative manual offset): the take starts later on the timeline.
+    int64_t lateFrames = 0;
+    if (skipUs < 0) {
+        lateFrames = usToFramesCeil(-skipUs, fps);
+        skipUs += framesToUs(lateFrames, fps);
+    }
+    ClipData clip;
+    clip.kind = ClipKind::Media;
+    clip.mediaId = take.mediaId;
+    clip.name = QFileInfo(take.path).completeBaseName();
+    clip.start = take.startFrame + lateFrames;
+    clip.sourceInUs = skipUs;
+    clip.sourceDurationUs = item->info.durationUs;
+    clip.duration = std::max<int64_t>(1, usToFrames(mediaUs - skipUs, fps));
+    TimelineData& edit = project->timeline()->mutableData();
+    take.clipId = editops::overwriteClip(edit, *ref, clip);
+    take.clipStart = clip.start;
+    take.clipDuration = clip.duration;
+    take.sourceInUs = skipUs;
 }
 
 } // namespace kk
