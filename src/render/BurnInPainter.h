@@ -10,10 +10,6 @@
 #include <QSize>
 #include <QVector>
 
-namespace kk {
-using BurnInPaths = QHash<QString, QString>;
-}
-
 namespace kk::render {
 
 struct BurnInBox
