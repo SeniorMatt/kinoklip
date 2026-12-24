@@ -7,6 +7,12 @@
 #include "render/CompScene3D.h"
 #include "render/Model3D.h"
 
+#include <meshoptimizer.h>
+#ifdef KK_HAVE_DRACO
+#include <draco/compression/encode.h>
+#include <draco/mesh/triangle_soup_mesh_builder.h>
+#endif
+
 #include <QDir>
 #include <QFile>
 #include <QImage>
@@ -213,6 +219,103 @@ bool near(const QVector3D& a, const QVector3D& b)
     return (a - b).length() < 0.02f; // weights are stored in bytes
 }
 
+/// A quad whose numbers are small whole ones (KHR_mesh_quantization), packed with
+/// EXT_meshopt_compression; the node and the texture transform give them their size again.
+QJsonObject meshoptJson(int cut = 0)
+{
+    const short positions[] = {0, 0, 0, 0, 100, 0, 0, 0, 100, 100, 0, 0, 0, 100, 0, 0};
+    std::vector<unsigned char> v(meshopt_encodeVertexBufferBound(4, 8));
+    v.resize(meshopt_encodeVertexBuffer(v.data(), v.size(), positions, 4, 8));
+    std::vector<unsigned char> i(meshopt_encodeIndexBufferBound(6, 4));
+    unsigned int wide[] = {0, 1, 2, 2, 1, 3};
+    i.resize(meshopt_encodeIndexBuffer(i.data(), i.size(), wide, 6));
+    const QByteArray packedV(reinterpret_cast<const char*>(v.data()), qsizetype(v.size()));
+    QByteArray data = packedV.left(packedV.size() - cut);
+    const int second = int(data.size());
+    data += QByteArray(reinterpret_cast<const char*>(i.data()), qsizetype(i.size()));
+    const auto view = [](int offset, int length, int count, int stride, const char* mode) {
+        return QJsonObject {{"buffer", 1}, {"byteLength", count * stride},
+            {"extensions",
+                QJsonObject {{"EXT_meshopt_compression",
+                    QJsonObject {{"buffer", 0}, {"byteOffset", offset}, {"byteLength", length},
+                        {"count", count}, {"byteStride", stride}, {"mode", mode}}}}}};
+    };
+    QJsonObject first = view(0, second, 4, 8, "ATTRIBUTES");
+    first["byteStride"] = 8;
+    return QJsonObject {
+        {"asset", QJsonObject {{"version", "2.0"}}},
+        {"extensionsRequired",
+            QJsonArray {"KHR_mesh_quantization", "EXT_meshopt_compression"}},
+        {"extensionsUsed", QJsonArray {"KHR_mesh_quantization", "EXT_meshopt_compression"}},
+        {"scene", 0},
+        {"scenes", QJsonArray {QJsonObject {{"nodes", QJsonArray {0}}}}},
+        {"nodes",
+            QJsonArray {QJsonObject {{"mesh", 0}, {"scale", QJsonArray {0.01, 0.01, 0.01}}}}},
+        {"meshes",
+            QJsonArray {QJsonObject {{"primitives",
+                QJsonArray {QJsonObject {
+                    {"attributes", QJsonObject {{"POSITION", 0}}}, {"indices", 1}}}}}}},
+        // The fallback buffer is not there at all.
+        {"buffers",
+            QJsonArray {QJsonObject {{"byteLength", int(data.size())},
+                            {"uri",
+                                QString::fromLatin1("data:application/octet-stream;base64,"
+                                    + data.toBase64())}},
+                QJsonObject {{"byteLength", 56},
+                    {"extensions",
+                        QJsonObject {{"EXT_meshopt_compression",
+                            QJsonObject {{"fallback", true}}}}}}}},
+        {"bufferViews",
+            QJsonArray {first, view(second, int(data.size()) - second, 6, 4, "TRIANGLES")}},
+        {"accessors",
+            QJsonArray {QJsonObject {{"bufferView", 0}, {"componentType", 5122}, {"count", 4},
+                            {"type", "VEC3"}},
+                QJsonObject {{"bufferView", 1}, {"componentType", 5125}, {"count", 6},
+                    {"type", "SCALAR"}}}},
+    };
+}
+
+#ifdef KK_HAVE_DRACO
+/// One triangle compressed with Draco.
+QJsonObject dracoJson(bool damaged = false)
+{
+    draco::TriangleSoupMeshBuilder builder;
+    builder.Start(1);
+    const int at = builder.AddAttribute(draco::GeometryAttribute::POSITION, 3, draco::DT_FLOAT32);
+    const float corners[3][3] = {{0, 0, 0}, {1, 0, 0}, {0, 1, 0}};
+    builder.SetAttributeValuesForFace(
+        at, draco::FaceIndex(0), corners[0], corners[1], corners[2]);
+    const std::unique_ptr<draco::Mesh> mesh = builder.Finalize();
+    draco::EncoderBuffer buffer;
+    draco::Encoder encoder;
+    if (!mesh || !encoder.EncodeMeshToBuffer(*mesh, &buffer).ok())
+        return {};
+    QByteArray data(buffer.data(), qsizetype(buffer.size()));
+    if (damaged)
+        data.truncate(data.size() / 2);
+    Gltf g;
+    g.view(data);
+    g.accessors << QJsonObject {{"componentType", 5126}, {"count", 3}, {"type", "VEC3"}};
+    g.accessors << QJsonObject {{"componentType", 5123}, {"count", 3}, {"type", "SCALAR"}};
+    const int id = int(mesh->attribute(at)->unique_id());
+    return g.finish(QJsonObject {
+        {"extensionsRequired", QJsonArray {"KHR_draco_mesh_compression"}},
+        {"extensionsUsed", QJsonArray {"KHR_draco_mesh_compression"}},
+        {"scene", 0},
+        {"scenes", QJsonArray {QJsonObject {{"nodes", QJsonArray {0}}}}},
+        {"nodes", QJsonArray {QJsonObject {{"mesh", 0}}}},
+        {"meshes",
+            QJsonArray {QJsonObject {{"primitives",
+                QJsonArray {QJsonObject {{"attributes", QJsonObject {{"POSITION", 0}}},
+                    {"indices", 1},
+                    {"extensions",
+                        QJsonObject {{"KHR_draco_mesh_compression",
+                            QJsonObject {{"bufferView", 0},
+                                {"attributes", QJsonObject {{"POSITION", id}}}}}}}}}}}}},
+    });
+}
+#endif
+
 } // namespace
 
 class TestModel3D : public QObject
@@ -385,6 +488,31 @@ private slots:
         QCOMPARE(t.videoTracks[0].clips[0].composition->node(node)->params
                      .staticValue(k::ModelPath).toString(),
             dir.filePath("new/models/a.gltf"));
+    }
+
+    void compressedModels()
+    {
+        QTemporaryDir tmp;
+        const QDir dir(tmp.path());
+        const m3::Model packed = m3::read(write(dir, "m.gltf", json(meshoptJson())));
+        QVERIFY2(packed.error.isEmpty(), qPrintable(packed.error));
+        QVERIFY(packed.warnings.isEmpty());
+        QCOMPARE(packed.parts.size(), 1);
+        QVERIFY(near(packed.min, {0, 0, 0}));
+        QVERIFY(near(packed.max, {1, 1, 0}));
+        QVERIFY(!m3::read(write(dir, "cut.gltf", json(meshoptJson(5)))).error.isEmpty());
+#ifdef KK_HAVE_DRACO
+        const m3::Model draco = m3::read(write(dir, "d.gltf", json(dracoJson())));
+        QVERIFY2(draco.error.isEmpty(), qPrintable(draco.error));
+        QCOMPARE(draco.parts.size(), 1);
+        QCOMPARE(draco.parts[0].mesh.indices.size(), 3);
+        QVERIFY(near(draco.max, {1, 1, 0}));
+        QVERIFY(!m3::read(write(dir, "dd.gltf", json(dracoJson(true)))).error.isEmpty());
+#endif
+        QJsonObject basis = triangleJson();
+        basis["extensionsRequired"] = QJsonArray {"KHR_texture_basisu"};
+        const m3::Model refused = m3::read(write(dir, "k.gltf", json(basis)));
+        QVERIFY(refused.error.contains("KHR_texture_basisu"));
     }
 
     void damagedAndUnfriendlyFilesAreRefused()

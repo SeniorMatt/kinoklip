@@ -33,6 +33,11 @@ let
     url = "https://github.com/ggml-org/whisper.cpp/archive/refs/tags/v1.9.6.tar.gz";
     sha256 = "7ab15dc88022d2425ad94dcffd8abbf1b6d7018089b4e48d6b40780738e0b445";
   };
+  # Draco-compressed 3D models: the release CMakeLists.txt pins.
+  draco = fetchurl {
+    url = "https://github.com/google/draco/archive/refs/tags/1.5.7.tar.gz";
+    sha256 = "bf6b105b79223eab2b86795363dfe5e5356050006a96521477973aba8f036fe1";
+  };
 in
 stdenv.mkDerivation {
   pname = "kinoklip";
@@ -72,6 +77,8 @@ stdenv.mkDerivation {
   postPatch = ''
     mkdir -p third_party/whisper.cpp
     tar xf ${whisper} -C third_party/whisper.cpp --strip-components=1
+    mkdir -p third_party/draco
+    tar xf ${draco} -C third_party/draco --strip-components=1
   '';
 
   cmakeFlags = [

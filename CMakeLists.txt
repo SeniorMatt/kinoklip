@@ -274,6 +274,62 @@ target_include_directories(kinoklip_core PRIVATE ${CMAKE_SOURCE_DIR}/third_party
 # cgltf (MIT, third_party/cgltf/LICENSE): reads glTF / GLB models (spec 352).
 target_include_directories(kinoklip_core PRIVATE ${CMAKE_SOURCE_DIR}/third_party/cgltf)
 
+# meshoptimizer's decoders (MIT, third_party/meshoptimizer/LICENSE.md): glTF files made with
+# EXT_meshopt_compression (spec 384). The encoders in the same files are used by the tests.
+add_library(kk_meshopt STATIC
+  third_party/meshoptimizer/vertexcodec.cpp
+  third_party/meshoptimizer/indexcodec.cpp
+  third_party/meshoptimizer/vertexfilter.cpp)
+target_include_directories(kk_meshopt PUBLIC third_party/meshoptimizer)
+target_compile_options(kk_meshopt PRIVATE -w -O2)
+set_target_properties(kk_meshopt PROPERTIES POSITION_INDEPENDENT_CODE ON)
+target_link_libraries(kinoklip_core PRIVATE kk_meshopt)
+
+# Draco (Apache-2.0): glTF files made with KHR_draco_mesh_compression. A pinned release, taken
+# from KK_DRACO_SOURCE_DIR, third_party/draco (packages built without network put it there) or
+# downloaded. Off: such a model says that its compression is not supported.
+option(KK_WITH_DRACO "3D models: read Draco-compressed glTF" ON)
+set(KK_DRACO_URL "https://github.com/google/draco/archive/refs/tags/1.5.7.tar.gz")
+set(KK_DRACO_SHA256 "bf6b105b79223eab2b86795363dfe5e5356050006a96521477973aba8f036fe1")
+set(KK_DRACO_SOURCE_DIR "" CACHE PATH "Draco source tree (empty: third_party/draco or download)")
+if(KK_WITH_DRACO)
+  if(NOT KK_DRACO_SOURCE_DIR AND EXISTS ${CMAKE_SOURCE_DIR}/third_party/draco/src/draco)
+    set(KK_DRACO_SOURCE_DIR ${CMAKE_SOURCE_DIR}/third_party/draco)
+  endif()
+  if(NOT KK_DRACO_SOURCE_DIR)
+    include(FetchContent)
+    FetchContent_Declare(kk_draco_src URL ${KK_DRACO_URL} URL_HASH SHA256=${KK_DRACO_SHA256}
+      DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
+    FetchContent_GetProperties(kk_draco_src)
+    if(NOT kk_draco_src_POPULATED)
+      FetchContent_Populate(kk_draco_src)
+    endif()
+    set(KK_DRACO_SOURCE_DIR ${kk_draco_src_SOURCE_DIR})
+  endif()
+  # Only the codec itself; Draco's own build makes tools and install rules we do not want.
+  set(KK_DRACO_GLOBS "")
+  foreach(dir core attributes compression mesh metadata point_cloud)
+    list(APPEND KK_DRACO_GLOBS ${KK_DRACO_SOURCE_DIR}/src/draco/${dir}/*.cc)
+  endforeach()
+  file(GLOB_RECURSE KK_DRACO_SOURCES ${KK_DRACO_GLOBS})
+  list(FILTER KK_DRACO_SOURCES EXCLUDE REGEX "(_test|_test_utils|_test_base)\\.cc$")
+  set(KK_DRACO_FEATURES "#pragma once\n")
+  foreach(feature MESH_COMPRESSION POINT_CLOUD_COMPRESSION NORMAL_ENCODING STANDARD_EDGEBREAKER
+      PREDICTIVE_EDGEBREAKER BACKWARDS_COMPATIBILITY ATTRIBUTE_INDICES_DEDUPLICATION
+      ATTRIBUTE_VALUES_DEDUPLICATION)
+    string(APPEND KK_DRACO_FEATURES "#define DRACO_${feature}_SUPPORTED\n")
+  endforeach()
+  file(CONFIGURE OUTPUT ${CMAKE_BINARY_DIR}/kk_draco/draco/draco_features.h
+    CONTENT "${KK_DRACO_FEATURES}")
+  add_library(kk_draco STATIC ${KK_DRACO_SOURCES})
+  target_include_directories(kk_draco SYSTEM PUBLIC ${KK_DRACO_SOURCE_DIR}/src
+    ${CMAKE_BINARY_DIR}/kk_draco)
+  target_compile_options(kk_draco PRIVATE -w -O2)
+  set_target_properties(kk_draco PROPERTIES POSITION_INDEPENDENT_CODE ON AUTOMOC OFF)
+  target_link_libraries(kinoklip_core PRIVATE kk_draco)
+  target_compile_definitions(kinoklip_core PUBLIC KK_HAVE_DRACO=1)
+endif()
+
 # qt-libadwaita (GPL-2.0-or-later, third_party/qt-libadwaita/readme.md): the optional
 # "Libadwaita (GNOME look)" widget style, built in so it needs no plugin path.
 file(GLOB KK_ADWAITA_SOURCES CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/third_party/qt-libadwaita/src/*.cpp)
@@ -529,6 +585,13 @@ foreach(test_src ${KK_TESTS})
   endif()
   set_tests_properties(${test_name} PROPERTIES ENVIRONMENT "${KK_TEST_ENV}" TIMEOUT ${KK_TEST_TIMEOUT})
 endforeach()
+# The compressed models of this test are made with the encoders.
+if(TARGET test_model3d)
+  target_link_libraries(test_model3d PRIVATE kk_meshopt)
+  if(TARGET kk_draco)
+    target_link_libraries(test_model3d PRIVATE kk_draco)
+  endif()
+endif()
 
 # Test OpenFX plugins (tests/ofx/kk_test_ofx.cpp): the plain plugin, one that aborts while loading and one that
 # hangs while loading, each as a bundle in <build>/ofx-test (what tests/ofx/test_ofx.cpp and test_ofxrender.cpp scan).

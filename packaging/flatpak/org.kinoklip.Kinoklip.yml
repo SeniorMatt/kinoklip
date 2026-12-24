@@ -277,3 +277,8 @@ modules:
         url: https://github.com/ggml-org/whisper.cpp/archive/refs/tags/v1.9.6.tar.gz
         sha256: 7ab15dc88022d2425ad94dcffd8abbf1b6d7018089b4e48d6b40780738e0b445
         dest: third_party/whisper.cpp
+      # Draco-compressed 3D models (the release CMakeLists.txt pins).
+      - type: archive
+        url: https://github.com/google/draco/archive/refs/tags/1.5.7.tar.gz
+        sha256: bf6b105b79223eab2b86795363dfe5e5356050006a96521477973aba8f036fe1
+        dest: third_party/draco

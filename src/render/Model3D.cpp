@@ -5,6 +5,10 @@
 
 #define CGLTF_IMPLEMENTATION
 #include <cgltf.h>
+#include <meshoptimizer.h>
+#ifdef KK_HAVE_DRACO
+#include <draco/compression/decode.h>
+#endif
 
 #include <QBuffer>
 #include <QColor>
@@ -22,6 +26,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstdlib>
 #include <cstring>
 #include <mutex>
 #include <optional>
@@ -457,6 +462,140 @@ QVector<T> remapped(const QVector<T>& values, const QVector<quint32>& from, int 
     return out;
 }
 
+#ifdef KK_HAVE_DRACO
+/// The values the primitive's Draco data holds for @p wanted, one element per point.
+QVector<float> dracoFloats(const draco::Mesh& mesh, const cgltf_primitive& p,
+    const cgltf_data* data, const cgltf_attribute& wanted, int components)
+{
+    for (cgltf_size i = 0; i < p.draco_mesh_compression.attributes_count; ++i) {
+        const cgltf_attribute& a = p.draco_mesh_compression.attributes[i];
+        if (a.type != wanted.type || a.index != wanted.index || !a.data)
+            continue;
+        // cgltf keeps the Draco id where an accessor number would be.
+        const draco::PointAttribute* att
+            = mesh.GetAttributeByUniqueId(uint32_t(a.data - data->accessors));
+        if (!att || att->num_components() != components)
+            return {};
+        const cgltf_accessor* type = wanted.data;
+        float scale = 1;
+        if (type && type->normalized && !att->normalized()) {
+            if (type->component_type == cgltf_component_type_r_8u)
+                scale = 1.0f / 255;
+            else if (type->component_type == cgltf_component_type_r_16u)
+                scale = 1.0f / 65535;
+            else if (type->component_type == cgltf_component_type_r_8)
+                scale = 1.0f / 127;
+            else if (type->component_type == cgltf_component_type_r_16)
+                scale = 1.0f / 32767;
+        }
+        QVector<float> out(qsizetype(mesh.num_points()) * components);
+        for (uint32_t v = 0; v < mesh.num_points(); ++v) {
+            float* to = out.data() + qsizetype(v) * components;
+            const draco::AttributeValueIndex at = att->mapped_index(draco::PointIndex(v));
+            if (at.value() >= att->size()
+                || !att->ConvertValue<float>(at, int8_t(components), to))
+                return {};
+            for (int k = 0; k < components; ++k)
+                to[k] = std::isfinite(to[k]) ? to[k] * scale : 0.0f;
+        }
+        return out;
+    }
+    return {};
+}
+#endif
+
+/// Where the vertex data of one primitive comes from: its accessors, or its Draco data.
+struct Vertices
+{
+    const cgltf_primitive& p;
+    const cgltf_data* data;
+#ifdef KK_HAVE_DRACO
+    std::unique_ptr<draco::Mesh> packed;
+#endif
+
+    /// Attribute @p type number @p index, @p components numbers each; empty when there is none.
+    QVector<float> floats(cgltf_attribute_type type, int index, int components) const
+    {
+        for (cgltf_size i = 0; i < p.attributes_count; ++i) {
+            const cgltf_attribute& a = p.attributes[i];
+            if (a.type != type || a.index != index)
+                continue;
+#ifdef KK_HAVE_DRACO
+            if (packed) {
+                QVector<float> out = dracoFloats(*packed, p, data, a, components);
+                if (!out.isEmpty())
+                    return out;
+            }
+#endif
+            return floatsOf(a.data, kMaxTriangles * 3, components);
+        }
+        return {};
+    }
+
+    /// The vertex numbers of the triangles (or strip, or fan); false when damaged.
+    bool order(quint32 count, QVector<quint32>& out) const
+    {
+#ifdef KK_HAVE_DRACO
+        if (packed) {
+            out.reserve(qsizetype(packed->num_faces()) * 3);
+            for (uint32_t f = 0; f < packed->num_faces(); ++f) {
+                for (const draco::PointIndex v : packed->face(draco::FaceIndex(f))) {
+                    if (v.value() >= count)
+                        return false;
+                    out << v.value();
+                }
+            }
+            return true;
+        }
+#endif
+        if (!p.indices) {
+            for (quint32 i = 0; i < count; ++i)
+                out << i;
+            return true;
+        }
+        if (!accessorFits(p.indices, kMaxTriangles * 3))
+            return false;
+        QVector<quint32> read(qsizetype(p.indices->count));
+        if (p.indices->is_sparse || !p.indices->buffer_view)
+            return false;
+        out.reserve(read.size());
+        for (cgltf_size i = 0; i < p.indices->count; ++i) {
+            const cgltf_size v = cgltf_accessor_read_index(p.indices, i);
+            if (v >= count)
+                return false;
+            out << quint32(v);
+        }
+        return true;
+    }
+
+    /// Unpacks the Draco data, if the primitive has any; false when it cannot be read.
+    bool unpack()
+    {
+        if (!p.has_draco_mesh_compression)
+            return true;
+#ifdef KK_HAVE_DRACO
+        const cgltf_buffer_view* v = p.draco_mesh_compression.buffer_view;
+        if (!viewFits(v, 0, 1, 1, v ? v->size : 0) || v->size == 0)
+            return false;
+        draco::DecoderBuffer buffer;
+        buffer.Init(reinterpret_cast<const char*>(cgltf_buffer_view_data(v)), v->size);
+        try {
+            draco::Decoder decoder;
+            auto decoded = decoder.DecodeMeshFromBuffer(&buffer);
+            if (!decoded.ok())
+                return false;
+            packed = std::move(decoded).value();
+        } catch (const std::exception&) {
+            return false; // a damaged file may ask for more memory than there is
+        }
+        return packed && packed->num_faces() <= kMaxTriangles
+            && packed->num_points() <= 3 * kMaxTriangles;
+#else
+        return false;
+#endif
+    }
+};
+
 struct GltfReader
 {
     cgltf_data* data = nullptr;
@@ -478,9 +617,8 @@ struct GltfReader
             return *it;
         QByteArray bytes;
         if (const cgltf_buffer_view* v = image->buffer_view) {
-            if (v->buffer && v->buffer->data && v->offset <= v->buffer->size
-                && v->size <= v->buffer->size - v->offset && v->size <= cgltf_size(kMaxFileBytes))
-                bytes = QByteArray(static_cast<const char*>(v->buffer->data) + v->offset,
+            if (v->size <= cgltf_size(kMaxFileBytes) && viewFits(v, 0, 1, 1, v->size))
+                bytes = QByteArray(reinterpret_cast<const char*>(cgltf_buffer_view_data(v)),
                     qsizetype(v->size));
         } else if (image->uri) {
             if (QByteArray(image->uri).startsWith("data:")) {
@@ -552,25 +690,14 @@ struct GltfReader
         }
     }
 
-    /// The bone numbers and weights of the @p count vertices of @p p into @p part.
-    static void bindings(const cgltf_primitive& p, quint32 count, qint64 maxVertices, Part& part)
+    /// The bone numbers and weights of the @p count vertices of @p from into @p part.
+    static void bindings(const Vertices& from, quint32 count, Part& part)
     {
-        const cgltf_accessor* joints[2] = {};
-        const cgltf_accessor* weights[2] = {};
-        for (cgltf_size i = 0; i < p.attributes_count; ++i) {
-            const cgltf_attribute& a = p.attributes[i];
-            if (a.index < 0 || a.index > 1)
-                continue;
-            if (a.type == cgltf_attribute_type_joints)
-                joints[a.index] = a.data;
-            else if (a.type == cgltf_attribute_type_weights)
-                weights[a.index] = a.data;
-        }
         QVector<float> j[2], w[2];
         int sets = 0;
-        for (; sets < 2 && joints[sets] && weights[sets]; ++sets) {
-            j[sets] = floatsOf(joints[sets], maxVertices, 4);
-            w[sets] = floatsOf(weights[sets], maxVertices, 4);
+        for (; sets < 2; ++sets) {
+            j[sets] = from.floats(cgltf_attribute_type_joints, sets, 4);
+            w[sets] = from.floats(cgltf_attribute_type_weights, sets, 4);
             if (j[sets].size() != qsizetype(count) * 4 || w[sets].size() != j[sets].size())
                 break;
         }
@@ -617,45 +744,41 @@ struct GltfReader
         }
     }
 
+    /// KHR_texture_transform of the base colour picture (exporters that store small whole
+    /// numbers use it to give them their size again): offset * turn * scale.
+    static void transformUvs(const cgltf_material* m, QVector<float>& uv)
+    {
+        if (!m || !m->has_pbr_metallic_roughness
+            || !m->pbr_metallic_roughness.base_color_texture.has_transform)
+            return;
+        const cgltf_texture_transform& t = m->pbr_metallic_roughness.base_color_texture.transform;
+        const float c = std::cos(t.rotation), s = std::sin(t.rotation);
+        for (qsizetype i = 0; i + 1 < uv.size(); i += 2) {
+            const float u = uv[i] * t.scale[0], v = uv[i + 1] * t.scale[1];
+            uv[i] = c * u - s * v + t.offset[0];
+            uv[i + 1] = s * u + c * v + t.offset[1];
+        }
+    }
+
     bool primitive(const cgltf_primitive& p, int node, int skin)
     {
         if (p.type != cgltf_primitive_type_triangles && p.type != cgltf_primitive_type_triangle_strip
             && p.type != cgltf_primitive_type_triangle_fan)
             return true; // points and lines are not drawn
-        const cgltf_accessor* position = nullptr;
-        const cgltf_accessor* normal = nullptr;
-        const cgltf_accessor* uv = nullptr;
-        for (cgltf_size i = 0; i < p.attributes_count; ++i) {
-            const cgltf_attribute& a = p.attributes[i];
-            if (a.type == cgltf_attribute_type_position)
-                position = a.data;
-            else if (a.type == cgltf_attribute_type_normal)
-                normal = a.data;
-            else if (a.type == cgltf_attribute_type_texcoord && a.index == 0)
-                uv = a.data;
-        }
+        Vertices from {p, data};
+        if (!from.unpack())
+            return false;
         const qint64 maxVertices = kMaxTriangles * 3;
-        const QVector<float> pos = floatsOf(position, maxVertices, 3);
+        const QVector<float> pos = from.floats(cgltf_attribute_type_position, 0, 3);
         if (pos.isEmpty())
             return false;
         const quint32 count = quint32(pos.size() / 3);
-        const QVector<float> nor = normal ? floatsOf(normal, maxVertices, 3) : QVector<float>();
-        const QVector<float> tex = uv ? floatsOf(uv, maxVertices, 2) : QVector<float>();
+        const QVector<float> nor = from.floats(cgltf_attribute_type_normal, 0, 3);
+        QVector<float> tex = from.floats(cgltf_attribute_type_texcoord, 0, 2);
+        transformUvs(p.material, tex);
         QVector<quint32> order;
-        if (p.indices) {
-            if (!accessorFits(p.indices, maxVertices))
-                return false;
-            order.reserve(qsizetype(p.indices->count));
-            for (cgltf_size i = 0; i < p.indices->count; ++i) {
-                const cgltf_size v = cgltf_accessor_read_index(p.indices, i);
-                if (v >= count)
-                    return false;
-                order << quint32(v);
-            }
-        } else {
-            for (quint32 i = 0; i < count; ++i)
-                order << i;
-        }
+        if (!from.order(count, order))
+            return false;
         scene3d::Mesh mesh;
         const bool hasNormals = nor.size() == pos.size();
         for (quint32 i = 0; i < count; ++i) {
@@ -667,7 +790,7 @@ struct GltfReader
                     ? QVector2D(tex[i * 2], 1 - tex[i * 2 + 1])
                     : QVector2D());
         }
-        if (p.type == cgltf_primitive_type_triangles) {
+        if (p.type == cgltf_primitive_type_triangles || p.has_draco_mesh_compression) {
             mesh.indices = order.mid(0, order.size() / 3 * 3);
         } else {
             for (qsizetype i = 2; i < order.size(); ++i) {
@@ -686,7 +809,7 @@ struct GltfReader
         }
         Part part;
         part.node = node;
-        bindings(p, count, maxVertices, part);
+        bindings(from, count, part);
         part.skin = part.influences > 0 ? skin : -1;
         if (part.skin < 0) {
             part.influences = 0;
@@ -826,6 +949,56 @@ struct GltfReader
     }
 };
 
+/// Unpacks the buffer views of EXT_meshopt_compression; false when one is damaged.
+bool unpackMeshopt(cgltf_data* parsed)
+{
+    cgltf_size total = 0;
+    for (cgltf_size i = 0; i < parsed->buffer_views_count; ++i) {
+        cgltf_buffer_view& v = parsed->buffer_views[i];
+        if (!v.has_meshopt_compression)
+            continue;
+        const cgltf_meshopt_compression& c = v.meshopt_compression;
+        if (!c.buffer || !c.buffer->data || c.offset > c.buffer->size
+            || c.size > c.buffer->size - c.offset || c.stride == 0 || c.stride > 256
+            || c.count == 0 || c.count > cgltf_size(kMaxTriangles) * 12
+            || c.count * c.stride != v.size)
+            return false;
+        total += v.size;
+        if (total > cgltf_size(2 * kMaxFileBytes))
+            return false;
+        v.data = std::malloc(v.size); // freed by cgltf_free
+        if (!v.data)
+            return false;
+        const auto* from = static_cast<const unsigned char*>(c.buffer->data) + c.offset;
+        const bool wholeIndex = c.stride == 2 || c.stride == 4;
+        int failed = -1;
+        if (c.mode == cgltf_meshopt_compression_mode_attributes && c.stride % 4 == 0)
+            failed = meshopt_decodeVertexBuffer(v.data, c.count, c.stride, from, c.size);
+        else if (c.mode == cgltf_meshopt_compression_mode_triangles && wholeIndex
+            && c.count % 3 == 0)
+            failed = meshopt_decodeIndexBuffer(v.data, c.count, c.stride, from, c.size);
+        else if (c.mode == cgltf_meshopt_compression_mode_indices && wholeIndex)
+            failed = meshopt_decodeIndexSequence(v.data, c.count, c.stride, from, c.size);
+        if (failed != 0)
+            return false;
+        const bool attributes = c.mode == cgltf_meshopt_compression_mode_attributes;
+        if (c.filter == cgltf_meshopt_compression_filter_none)
+            continue;
+        if (attributes && c.filter == cgltf_meshopt_compression_filter_octahedral
+            && (c.stride == 4 || c.stride == 8))
+            meshopt_decodeFilterOct(v.data, c.count, c.stride);
+        else if (attributes && c.filter == cgltf_meshopt_compression_filter_quaternion
+            && c.stride == 8)
+            meshopt_decodeFilterQuat(v.data, c.count, c.stride);
+        else if (attributes && c.filter == cgltf_meshopt_compression_filter_exponential
+            && c.stride % 4 == 0)
+            meshopt_decodeFilterExp(v.data, c.count, c.stride);
+        else
+            return false;
+    }
+    return true;
+}
+
 void readGltf(const QByteArray& data, const QString& folder, Model& out)
 {
     cgltf_options options {};
@@ -839,7 +1012,12 @@ void readGltf(const QByteArray& data, const QString& folder, Model& out)
     const std::unique_ptr<cgltf_data, CgltfFree> holder(parsed);
     for (cgltf_size i = 0; i < parsed->extensions_required_count; ++i) {
         const QByteArray name(parsed->extensions_required[i]);
-        if (name.contains("draco") || name.contains("meshopt") || name.contains("basisu")) {
+#ifdef KK_HAVE_DRACO
+        const bool unsupported = name.contains("basisu");
+#else
+        const bool unsupported = name.contains("basisu") || name.contains("draco");
+#endif
+        if (unsupported) {
             out.error = tr("This model is compressed (%1), which is not supported. Export it "
                            "without compression.")
                             .arg(QString::fromLatin1(name));
@@ -853,8 +1031,19 @@ void readGltf(const QByteArray& data, const QString& folder, Model& out)
     }
     QVector<QByteArray> buffers(qsizetype(parsed->buffers_count));
     qint64 total = 0;
+    // A buffer only meshopt's unpacked views name (its "fallback") need not be there.
+    QVector<bool> needed(qsizetype(parsed->buffers_count), false);
+    for (cgltf_size i = 0; i < parsed->buffer_views_count; ++i) {
+        const cgltf_buffer_view& v = parsed->buffer_views[i];
+        const cgltf_buffer* used
+            = v.has_meshopt_compression ? v.meshopt_compression.buffer : v.buffer;
+        if (used)
+            needed[qsizetype(used - parsed->buffers)] = true;
+    }
     for (cgltf_size i = 0; i < parsed->buffers_count; ++i) {
         cgltf_buffer& b = parsed->buffers[i];
+        if (!needed[qsizetype(i)])
+            continue;
         const void* bytes = nullptr;
         cgltf_size size = 0;
         if (!b.uri && i == 0 && parsed->bin) {
@@ -879,6 +1068,10 @@ void readGltf(const QByteArray& data, const QString& folder, Model& out)
         }
         b.data = const_cast<void*>(bytes);
         b.data_free_method = cgltf_data_free_method_none;
+    }
+    if (!unpackMeshopt(parsed)) {
+        out.error = damaged;
+        return;
     }
     if (cgltf_validate(parsed) != cgltf_result_success) {
         out.error = damaged;
