@@ -5034,4 +5034,21 @@ Adds to section 75. Tests: `tests/app/test_voiceover.cpp` (vo).
 | 377.13 | ADR: the "ADR" button of the Audio page's transport row opens the cue list of the active timeline (in, out, character, line, takes). Add Cue uses the in / out marks, else three seconds from the playhead. Adding, editing and removing are undo steps; cues are saved with the timeline. | Done (vo adrCueTakesAreRecordedChosenAndSaved) |
 | 377.14 | Record Cue needs an armed track: playback starts the pre-roll (0 to 20 s, default 4) before the cue, three 1 kHz beeps sound 3, 2 and 1 s before it (can be switched off), recording stops half a second after the out point, and the clip covers the cue only (the file keeps the pre-roll). | Done (same test); beeps and live playback not verified on a device |
 | 377.15 | Every recording of a cue is a take; the newest is chosen. Choosing another puts it back on the cue's range (one undo step). | Done (same test) |
+| 377.16 | The sync is proven end to end on a sound server with a loopback of the output (`tests/app/test_audioe2e.cpp`, run by linux-build.yml): recorded clicks against the timeline's, one and two tracks, ADR beeps outside the clip, monitoring on / off, a source unplugged while recording. | See the test's printed errors |
+| 377.17 | A microphone that is unplugged, or delivers nothing for 3 s while recording, ends the take; what was recorded is kept and a message says so. | Done (vo aSilentlyGoneMicrophoneKeepsTheTake) |
+| 377.18 | The Voice-Over window and the cue list are also in the Audio menu ("Voice-Over Panel…", "ADR Cues…"). | Done |
 | 377.9 | macOS: the app declares why it uses the microphone and asks on first use. The Flatpak already has the `pulseaudio` socket, which covers recording. | Not verified on a Mac |
+
+## 378. Sound Library
+
+Tests: `tests/app/test_voiceover.cpp` (soundLibraryListsSearchesAndInserts).
+
+| # | Behaviour | Status |
+|---|-----------|--------|
+| 378.1 | Audio menu > Sound Library (and the button in the Audio page's transport row) shows a column at the left of the Audio page; hidden by default, its visibility is part of the page layout. | Done |
+| 378.2 | The user adds folders; their audio files (subfolders too, at most 20000) are listed by name, read in the background. Removing a folder deletes nothing. | Done |
+| 378.3 | Search shows files whose name or folder holds every word; a star marks favourites, "Favourites only" lists them. | Done |
+| 378.4 | The selected sound shows its waveform; Play previews it; a click on the waveform sets the sync point. | Done; preview not verified on a device |
+| 378.5 | Insert (button, double click) puts the sound on the armed audio track, else the first with room, else a new one, with the sync point on the playhead, in one undo step, through the bin "Sound Library". A head before the timeline's start is left off. | Done |
+| 378.6 | Rows can be dragged onto a timeline like files from a file manager (the sync point applies to Insert only). | Not verified |
+| 378.7 | Folders, favourites and sync points belong to the user, not to the project. | Done |

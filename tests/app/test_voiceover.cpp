@@ -17,6 +17,7 @@
 #include "playback/MonitorControls.h"
 #include "ui/audio/VoiceOverPanel.h"
 #include "ui/audio/AdrPanel.h"
+#include "ui/audio/SoundLibraryPanel.h"
 #include "ui/audio/MixerPanel.h"
 #include "ui/audio/MixerStrip.h"
 #include "ui/audio/VoiceOverController.h"
@@ -33,6 +34,7 @@
 #include <QComboBox>
 #include <QElapsedTimer>
 #include <QLabel>
+#include <QLineEdit>
 #include <QPushButton>
 #include <QSpinBox>
 #include <QFile>
@@ -1046,6 +1048,50 @@ private slots:
         panel.findChild<QPushButton*>(QStringLiteral("VoiceOverRecord"))->click();
         QCOMPARE(f.data().audioTracks.size(), tracks);
         QVERIFY(!f.vo->isRecording());
+    }
+    void soundLibraryListsSearchesAndInserts()
+    {
+        Fixture f;
+        QTemporaryDir sounds;
+        QDir(sounds.path()).mkpath(QStringLiteral("doors"));
+        const QString door = sounds.filePath(QStringLiteral("doors/slam.wav"));
+        const QString rain = sounds.filePath(QStringLiteral("rain.wav"));
+        for (const QString& path : {door, rain}) {
+            media::WavWriter w;
+            QVERIFY(w.open(path, kRate, 1, 16));
+            const std::vector<float> block(kRate, 0.2f);
+            w.write(block.data(), kRate);
+            w.write(block.data(), kRate);
+        }
+        SoundLibraryPanel library(f.ctx);
+        library.addFolder(sounds.path());
+        QTRY_COMPARE(library.listed().size(), 2);
+        library.findChild<QLineEdit*>(QStringLiteral("SoundSearch"))->setText(QStringLiteral("door"));
+        QCOMPARE(library.listed(), QStringList {door});
+        library.findChild<QLineEdit*>(QStringLiteral("SoundSearch"))->clear();
+        library.setFavourite(rain, true);
+        library.findChild<QCheckBox*>(QStringLiteral("SoundOnlyFavourites"))->setChecked(true);
+        QCOMPARE(library.listed(), QStringList {rain});
+
+        const int64_t second = f.frameOfUs(1000000);
+        f.project.timeline()->setPlayhead(5 * second);
+        library.setSyncPointUs(door, 1000000); // lands on the playhead
+        const int steps = f.steps();
+        QVERIFY(library.insert(door));
+        QCOMPARE(f.steps(), steps + 1);
+        QCOMPARE(f.data().audioTracks[0].clips.size(), size_t(1));
+        QCOMPARE(f.data().audioTracks[0].clips.front().start, 4 * second);
+        QVERIFY(library.insert(door)); // no room on A1: another track, the same pool item
+        QCOMPARE(f.data().audioTracks[1].clips.size(), size_t(1));
+        f.project.undo();
+        f.project.undo();
+        QVERIFY(f.data().audioTracks[0].clips.empty());
+
+        // Favourites and sync points are kept for the user.
+        SoundLibraryPanel again(f.ctx);
+        QVERIFY(again.isFavourite(rain));
+        QCOMPARE(again.syncPointUs(door), qint64(1000000));
+        QCOMPARE(again.folders(), QStringList {sounds.path()});
     }
 };
 

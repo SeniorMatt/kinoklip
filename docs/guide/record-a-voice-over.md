@@ -85,3 +85,10 @@ The file is updated as it is written: after a crash you lose about a second of i
 - **Nothing was recorded.** The microphone delivered no sound. Check the chosen input and the
   system's input volume.
 - **The track is locked.** Unlock it first.
+
+## Sound Library
+
+**Audio > Sound Library** opens a list of your own sounds on the Audio page. **Add Folder…**, then
+search, select a sound, **Play** it, and click its waveform where the important moment is (the
+sync point). **Insert** puts it on the timeline with that moment on the playhead. The star keeps
+favourites.

@@ -271,6 +271,17 @@ MainWindow::MainWindow(AppContext& ctx, const MainWindowOptions& options, QWidge
         connect(ctx.actions->action(QStringLiteral("transport.adr_cues")), &QAction::triggered,
             this, [this, &ctx] { openAdrPanel(ctx, this); });
     }
+    {
+        // The Sound Library is a column of the Audio page: showing it goes there (spec 378).
+        QAction* library = ctx.actions->action(QStringLiteral("view.toggle_sound_library"));
+        library->setCheckable(true);
+        connect(library, &QAction::triggered, this, [this](bool on) {
+            if (on)
+                setCurrentPage(QStringLiteral("audio"));
+            if (audioPage())
+                audioPage()->setSoundLibraryVisible(on);
+        });
+    }
     connectTimelineExportActions(ctx, this); // File > Export (EDL, OTIO, marker lists)
     connectQuickExport(ctx, this, [this] { return deliverPage()->renderQueue(); }); // File > Export > Quick Export
     connectMediaMetadataActions(ctx, this); // File > Import / Export > Metadata (CSV)

@@ -157,6 +157,15 @@ AudioTransportRow::AudioTransportRow(AppContext& ctx, MixerController* mixer, QW
         });
         buttons->addWidget(adr);
     }
+    if (ctx.actions && ctx.actions->contains(QStringLiteral("view.toggle_sound_library"))) {
+        auto* library = new QToolButton(row);
+        library->setObjectName(QStringLiteral("AudioSoundLibraryButton"));
+        library->setDefaultAction(
+            ctx.actions->action(QStringLiteral("view.toggle_sound_library")));
+        library->setAutoRaise(true);
+        library->setFocusPolicy(Qt::NoFocus);
+        buttons->addWidget(library);
+    }
     h->addLayout(buttons);
     h->addStretch(1);
 

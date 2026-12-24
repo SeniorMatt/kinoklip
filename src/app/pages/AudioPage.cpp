@@ -8,6 +8,7 @@
 #include "core/Timeline.h"
 #include "playback/PlaybackEngine.h"
 #include "ui/audio/AudioTransportRow.h"
+#include "ui/audio/SoundLibraryPanel.h"
 #include "ui/audio/AutomationBar.h"
 #include "ui/audio/AnalyzerPanel.h"
 #include "ui/audio/LoudnessPanel.h"
@@ -219,7 +220,15 @@ AudioPage::AudioPage(AppContext& ctx, TimelineController* controller, QWidget* p
     m_inspector->hide();
     m_outer = new PanelSplitter(Qt::Horizontal);
     m_outer->addWidget(m_effects);
-    m_outer->addWidget(m_main);
+    // The Sound Library shares the centre's slot, so stored splitter states keep fitting.
+    auto* centre = new PanelSplitter(Qt::Horizontal);
+    m_library = new SoundLibraryPanel(ctx);
+    m_library->hide();
+    centre->addWidget(m_library);
+    centre->addWidget(m_main);
+    centre->setStretchFactor(1, 1);
+    centre->setSizes({260, kCentreWidth});
+    m_outer->addWidget(centre);
     m_outer->addWidget(m_inspector);
     m_outer->setStretchFactor(1, 1);
     m_outer->setSizes({kEffectsWidth, kCentreWidth, kInspectorWidth});
@@ -348,8 +357,16 @@ bool AudioPage::isPanelVisible(PanelId id) const
     return panel && !panel->isHidden();
 }
 
+void AudioPage::setSoundLibraryVisible(bool visible)
+{
+    m_library->setVisible(visible);
+    if (QAction* a = registryAction(m_ctx, "view.toggle_sound_library"))
+        a->setChecked(visible);
+}
+
 void AudioPage::saveLayout(QSettings& settings) const
 {
+    settings.setValue(QStringLiteral("soundLibraryVisible"), !m_library->isHidden());
     settings.setValue(QStringLiteral("outer"), m_outer->saveState());
     settings.setValue(QStringLiteral("main"), m_main->saveState());
     saveSplitter(settings, QStringLiteral("topRow"), m_topRow);
@@ -360,6 +377,7 @@ void AudioPage::saveLayout(QSettings& settings) const
 
 void AudioPage::restoreLayout(const QSettings& settings)
 {
+    setSoundLibraryVisible(settings.value(QStringLiteral("soundLibraryVisible"), false).toBool());
     m_outer->restoreState(settings.value(QStringLiteral("outer")).toByteArray());
     m_main->restoreState(settings.value(QStringLiteral("main")).toByteArray());
     restoreSplitter(settings, QStringLiteral("topRow"), m_topRow);

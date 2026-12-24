@@ -16,6 +16,7 @@
 #include "core/NodeRegistry.h"
 #include "playback/AudioInput.h"
 #include "ui/audio/AdrPanel.h"
+#include "ui/audio/SoundLibraryPanel.h"
 #include "ui/audio/VoiceOverController.h"
 #include "ui/audio/VoiceOverPanel.h"
 #include "ui/common/PanelFrame.h"
@@ -1343,6 +1344,19 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
             dialog = std::make_unique<AdrPanel>(ctx, &window);
         }
         delayMs = kDialogSettleDelayMs;
+    } else if (target == QLatin1String("sound-library")) {
+        // Spec 378: the Audio page with the Sound Library over KK_SCREENSHOT_SOUNDS=<folder>.
+        window.setCurrentPage(QStringLiteral("audio"));
+        window.audioPage()->setSoundLibraryVisible(true);
+        SoundLibraryPanel* library = window.audioPage()->soundLibrary();
+        library->addFolder(qEnvironmentVariable("KK_SCREENSHOT_SOUNDS"));
+        QElapsedTimer wait;
+        wait.start();
+        while (library->listed().isEmpty() && wait.elapsed() < 5000)
+            QCoreApplication::processEvents(QEventLoop::AllEvents, 50);
+        if (!library->listed().isEmpty())
+            library->select(library->listed().first());
+        delayMs = kDialogSettleDelayMs;
     } else if (target == QLatin1String("ripple-silence")) {
         // Edit > Ripple Delete Silence of every audio clip of the timeline (user guide).
         QVector<quint64> ids;
@@ -1993,7 +2007,7 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
         std::fprintf(stderr,
             "unknown screenshot target '%s' (use media[:<item>], cut[:tape|clip|strip], edit, "
             "audio[:eq|dynamics], deliver, ripple-silence, ripple-silence-timeline, "
-            "preferences[:section], voiceover, adr, "
+            "preferences[:section], voiceover, adr, sound-library, "
             "project-settings[:section], keyboard, inspector, keyframes[:curves|narrow], "
             "keyframes-window, masks[:inspector|viewer], subtitles[:inspector], "
             "multicam[:viewer|timeline], "
