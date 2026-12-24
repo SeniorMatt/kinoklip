@@ -304,7 +304,8 @@ bool ReferenceMatchDialog::apply(QString* error)
         return false;
     const quint64 uid = m_project->activeTimelineUid();
     const quint64 clip = m_session->clipId();
-    ClipGrade grade = m_project->clipGrade(uid, clip);
+    const ClipGrade before = m_project->clipGrade(uid, clip);
+    ClipGrade grade = before;
     shotmatch::removeLastNode(grade, nodeLabel());
     if (grade.isEmpty())
         gradeops::initialize(grade);
@@ -316,7 +317,8 @@ bool ReferenceMatchDialog::apply(QString* error)
     n->label = nodeLabel();
     n->lutPath = path;
     n->params.setBase(gradekeys::Mix, m_strength->value() / 100.0);
-    if (m_project->setClipGrades(uid, {clip}, grade, nodeLabel()) != 1) {
+    // The same match again changes nothing, which is fine.
+    if (grade != before && m_project->setClipGrades(uid, {clip}, grade, nodeLabel()) != 1) {
         fail(error, tr("The clip cannot be changed (is its track locked?)."));
         return false;
     }
