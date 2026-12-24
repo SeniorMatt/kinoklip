@@ -368,6 +368,23 @@ private slots:
             QVERIFY(t.xy[0] >= 160);
     }
 
+    // The same frame drawn again, also after others, is the same picture (the pictures on the
+    // planes once came from an earlier frame on software OpenGL).
+    void aFrameIsTheSamePictureEveryTime()
+    {
+        quint64 footage = 0;
+        const Composition c = filmedSet(Motion::Orbit, &footage);
+        const auto source = frames(c, footage);
+        const RenderedFramePtr first = source(0).get();
+        QVERIFY(first && first->ok);
+        for (int f : {0, 1, 2, 0, 1, 0}) {
+            const RenderedFramePtr again = source(f).get();
+            QVERIFY(again && again->ok);
+            if (f == 0)
+                QVERIFY(again->image == first->image);
+        }
+    }
+
     void theRendererBendsLikeTheLens()
     {
         quint64 footage = 0;

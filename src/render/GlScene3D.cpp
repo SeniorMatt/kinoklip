@@ -428,6 +428,12 @@ bool wanted(const QByteArray& renderer)
     const QByteArray env = qgetenv("KK_GPU3D");
     if (env == "0")
         return false;
+#ifdef Q_OS_MACOS
+    // Not compared on a real Mac yet; Apple's software renderer draws parts of these pictures
+    // differently. The rasterizer is right everywhere.
+    if (env != "1")
+        return false;
+#endif
     // Software OpenGL is slower than the rasterizer: only on request (tests).
     return env == "1" || !graphicscheck::isSoftwareRenderer(QString::fromLatin1(renderer));
 }
@@ -474,8 +480,6 @@ struct GlScene3D::Impl
         if (tried)
             return ready;
         tried = true;
-        const auto* name = reinterpret_cast<const char*>(gl->glGetString(GL_RENDERER));
-        renderer = name ? name : "";
         gl->glGetIntegerv(GL_MAX_TEXTURE_SIZE, &maxTexture);
         gl->glGetIntegerv(GL_MAX_RENDERBUFFER_SIZE, &maxRenderbuffer);
         gl->glGetIntegerv(GL_MAX_ARRAY_TEXTURE_LAYERS, &maxLayers);
@@ -499,6 +503,16 @@ struct GlScene3D::Impl
         gl->glGenBuffers(1, &sortedIndices);
         ready = true;
         return true;
+    }
+
+    /// Not switched off, and no software OpenGL.
+    bool allowed(GlFunctions* gl)
+    {
+        if (renderer.isNull()) {
+            const auto* name = reinterpret_cast<const char*>(gl->glGetString(GL_RENDERER));
+            renderer = QByteArray(name ? name : "");
+        }
+        return wanted(renderer);
     }
 
     MeshBuffers* buffersOf(GlFunctions* gl, const s3::Mesh& m)
@@ -1203,6 +1217,11 @@ int64_t GlScene3D::drawnCount()
     return g_drawn.load();
 }
 
+bool GlScene3D::isAvailable(GlKit& kit)
+{
+    return d->allowed(kit.gl()) && d->initialize(kit.gl());
+}
+
 PooledTarget GlScene3D::render(GlKit& kit, const s3::Scene& scene, const s3::Camera& camera,
     QSize size, const s3::RenderOptions& options, const NodeTextureFn& nodeTexture)
 {
@@ -1215,11 +1234,10 @@ PooledTarget GlScene3D::render(GlKit& kit, const s3::Scene& scene, const s3::Cam
     };
     GLint vao = 0;
     gl->glGetIntegerv(GL_VERTEX_ARRAY_BINDING, &vao);
-    const bool ready = !size.isEmpty() && d->initialize(gl);
-    if (!ready)
-        return refuse(QStringLiteral("no shaders"));
-    if (!wanted(d->renderer))
+    if (!d->allowed(gl))
         return refuse(QStringLiteral("switched off or software OpenGL"));
+    if (size.isEmpty() || !d->initialize(gl))
+        return refuse(QStringLiteral("no shaders"));
 
     d->quadVao = GLuint(vao);
     // A scene that did not change since the last frame is not drawn again.

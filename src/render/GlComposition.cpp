@@ -995,6 +995,9 @@ GLuint GlComposition::sceneTexture(quint64 key) const
 
 QImage GlComposition::sceneImage(GlKit& kit, quint64 key)
 {
+    const auto read = m_sprites[size_t(m_depth)].constFind(key);
+    if (read != m_sprites[size_t(m_depth)].constEnd())
+        return *read;
     return readBack(kit, m_scenePictures[size_t(m_depth)].value(key, -1));
 }
 
@@ -1076,14 +1079,23 @@ void GlComposition::particleNode(GlKit& kit, const CompEval& ev, int index)
         }
         release(owner);
     } else if (scene3d::isSceneNode(n.type)) {
-        // The pictures on planes and shapes stay until the evaluation ends: the scene reads them
-        // as textures, or back into memory for the software rasterizer (spec 130, 371).
+        // The pictures on planes and shapes stay until the evaluation ends, for GlScene3D to read
+        // as textures (spec 371). When only the rasterizer draws they are read back here, right
+        // after they were drawn, and their targets go back to the pool. Mesa's llvmpipe also
+        // returned older contents when they were read later, after other targets were drawn.
+        const bool keep = m_scene3d.isAvailable(kit);
         for (const scene3d::TextureSlot slot :
             {scene3d::ColourSlot, scene3d::RoughnessSlot, scene3d::NormalSlot}) {
             const quint64 key = scene3d::textureKey(n.id, slot);
             const int owner = inputOwner(n, scene3d::textureInput(key).second);
-            if (owner >= 0 && targetOf(owner))
+            if (owner < 0 || !targetOf(owner))
+                continue;
+            if (keep) {
                 m_scenePictures[size_t(m_depth)].insert(key, owner);
+            } else {
+                m_sprites[size_t(m_depth)].insert(key, readBack(kit, owner));
+                release(owner);
+            }
         }
         if (index + 1 == int(list.size())) {
             // The node a viewer asked for: the orbit view of the scene.

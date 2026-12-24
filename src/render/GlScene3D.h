@@ -28,6 +28,10 @@ public:
     GlScene3D();
     ~GlScene3D();
 
+    /// False when every scene is left to the rasterizer (switched off, software OpenGL, macOS, no
+    /// shaders): its pictures are then read back at once instead of being kept as textures.
+    [[nodiscard]] bool isAvailable(GlKit& kit);
+
     /// @p scene seen by @p camera over transparent black, in a new RGBA16F target of @p size:
     /// what scene3d::rasterize() draws (with the lens distortion of @p options.lensK1). Empty
     /// handle: draw it with the rasterizer instead. Leaves depth testing and blending off and the

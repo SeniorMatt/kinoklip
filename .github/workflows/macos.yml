@@ -108,7 +108,7 @@ jobs:
           # Renderer", which does not give the same picture twice (differences of 1, tests ask for 0), takes more
           # than 5 minutes for the big effect tests, and drops frames in playback. They run one at a time and are
           # reported, but do not fail the job; on a real Mac they should be run by hand.
-          LOOSE='^(test_cameratracker|test_compexport|test_compfilters|test_comprender|test_effectorder|test_effects5|test_effectsb|test_effectsgap|test_gpuyuv|test_looks|test_playbackengine|test_everyframe|test_shaderfx|test_transitions|test_trimtwoup|test_videoeffects|test_videoeffects2)$'
+          LOOSE='^(test_cameratracker|test_compexport|test_compfilters|test_comprender|test_effectorder|test_effects5|test_effectsb|test_effectsgap|test_glscene3d|test_gpuyuv|test_looks|test_playbackengine|test_everyframe|test_shaderfx|test_transitions|test_trimtwoup|test_videoeffects|test_videoeffects2)$'
           show() { grep -E '^FAIL!|^ +(Actual|Expected|Loc)|\*\*\*|tests passed|tests failed|^Total' "$1" | cut -c1-400; }
           ctest --test-dir build -L quick -E "$SKIP|$LOOSE" -j3 --timeout 300 --repeat until-pass:2 --output-on-failure >tests.log 2>&1 && ok=1 || ok=0
           show tests.log
