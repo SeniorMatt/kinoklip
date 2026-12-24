@@ -6,6 +6,7 @@
 #include "pack/Crc32.h"
 #include "pack/EmbeddedMedia.h"
 #include "pack/FontFiles.h"
+#include "media/ImageSequence.h"
 
 #include <QCoreApplication>
 #include <QCryptographicHash>
@@ -16,11 +17,13 @@
 #include <QJsonDocument>
 #include <QRandomGenerator>
 #include <QSet>
+#include <QTemporaryDir>
 
 #include <algorithm>
 #include <cstring>
 #include <filesystem>
 #include <functional>
+#include <optional>
 #include <vector>
 
 namespace kk::pack {
@@ -229,6 +232,24 @@ QString generator()
 }
 
 } // namespace
+
+QStringList sequenceFiles(const QString& path, QString* pattern)
+{
+    QString parsed;
+    if (!media::ImageSequence::parsePath(path, &parsed, nullptr))
+        return {};
+    if (pattern)
+        *pattern = parsed;
+    const media::SequenceInfo info = media::ImageSequence::scan(parsed);
+    QStringList files;
+    if (info.fileCount <= 0)
+        return files;
+    for (int n = info.firstNumber; n <= info.lastNumber; ++n) {
+        if (!info.missing.contains(n))
+            files.append(media::ImageSequence::fileForNumber(parsed, n));
+    }
+    return files;
+}
 
 bool isContainerFile(const QString& path)
 {
@@ -555,6 +576,25 @@ bool ProjectPackage::saveDocument(const QByteArray& runtimeDocument, QString* er
 
 namespace {
 
+/// The folder of a sequence entry ("media/<id>/"), empty for an ordinary entry.
+QString sequenceFolder(const QString& entry)
+{
+    return media::ImageSequence::isSequencePath(entry)
+        ? entry.left(entry.lastIndexOf(QLatin1Char('/')) + 1)
+        : QString();
+}
+
+/// True if @p entry is one of @p used, or a frame of a sequence among them.
+bool isUsedEntry(const QString& entry, const QStringList& used)
+{
+    if (used.contains(entry))
+        return true;
+    return std::any_of(used.cbegin(), used.cend(), [&entry](const QString& u) {
+        const QString folder = sequenceFolder(u);
+        return !folder.isEmpty() && entry.startsWith(folder);
+    });
+}
+
 /// Removes the proxy / optimized-media links of embedded items: they are caches outside the
 /// file (and their absolute paths would reveal the user's folders); the application finds
 /// proxies again in its proxy folder after loading.
@@ -639,8 +679,18 @@ Status ProjectPackage::addMedia(
     qint64 total = 0;
     for (const QString& path : sources) {
         Source s;
-        if (!resolveSource(path, &s, error))
+        const QStringList frames = QFileInfo(path).isFile() ? QStringList() : sequenceFiles(path);
+        if (!frames.isEmpty()) {
+            for (const QString& frame : frames) {
+                Source one;
+                if (!resolveSource(frame, &one, error))
+                    return Status::Failed;
+                s.size += one.size;
+            }
+            s.identity = path;
+        } else if (!resolveSource(path, &s, error)) {
             return Status::Failed;
+        }
         resolved.append(s);
         total += s.size;
     }
@@ -666,6 +716,14 @@ Status ProjectPackage::addMedia(
         const Source& s = resolved[i];
         Added a;
         a.source = sources[i];
+        a.bytes = s.size;
+        if (s.filePath.isEmpty()) { // an image sequence
+            const Status st = addSequence(sources[i], &a, &done, total, progress, error);
+            if (st != Status::Ok)
+                return fail(st);
+            results.append(a);
+            continue;
+        }
         // Already in this very project?
         QString ownContainer;
         QString ownEntry;
@@ -741,12 +799,70 @@ Status ProjectPackage::addMedia(
     return Status::Ok;
 }
 
+Status ProjectPackage::addSequence(const QString& source, Added* a, qint64* done, qint64 total,
+    const Progress& progress, QString* error)
+{
+    QString pattern;
+    const QStringList frames = sequenceFiles(source, &pattern);
+    const QString suffix = source.mid(pattern.size()); // "#fps=30"
+    const QString patternName = QFileInfo(pattern).fileName();
+    QVector<Source> resolved(frames.size());
+    QStringList keys;
+    for (qsizetype i = 0; i < frames.size(); ++i) {
+        if (!resolveSource(frames[i], &resolved[i], error))
+            return Status::Failed;
+        keys.append(sourceKey(resolved[i].identity, resolved[i].size, resolved[i].modifiedMs));
+    }
+    // Every frame stored already, in one folder: the same sequence again.
+    QString folder;
+    qsizetype known = 0;
+    for (qsizetype i = 0; i < frames.size(); ++i) {
+        for (const MediaRecord& r : std::as_const(m_media)) {
+            const QString in = r.entry.left(r.entry.lastIndexOf(QLatin1Char('/')) + 1);
+            if (r.sourceKey == keys[i] && (folder.isEmpty() || folder == in)) {
+                folder = in;
+                ++known;
+                break;
+            }
+        }
+    }
+    a->duplicate = known == frames.size() && !frames.isEmpty();
+    if (a->duplicate) {
+        *done += a->bytes;
+    } else {
+        folder = uniqueEntryName(patternName);
+        folder.truncate(folder.lastIndexOf(QLatin1Char('/')) + 1);
+        for (qsizetype i = 0; i < frames.size(); ++i) {
+            const Source& s = resolved[i];
+            const QString entry = folder + s.fileName;
+            uint32_t crc = 0;
+            const Status st = m_container->addFile(entry, s.filePath,
+                QDateTime::fromMSecsSinceEpoch(s.modifiedMs), progress, error, s.offset, s.size,
+                &crc, *done, total);
+            if (st != Status::Ok)
+                return st;
+            *done += s.size;
+            MediaRecord r;
+            r.entry = entry;
+            r.sourceKey = keys[i];
+            r.size = s.size;
+            r.modifiedMs = s.modifiedMs;
+            r.crc32 = crc;
+            r.addedMs = QDateTime::currentMSecsSinceEpoch();
+            m_media.append(r);
+        }
+    }
+    a->entry = folder + patternName + suffix;
+    a->path = embeddedPath(m_path, a->entry);
+    return Status::Ok;
+}
+
 QStringList ProjectPackage::unusedMedia() const
 {
     const QStringList used = embeddedEntries(storedDocument());
     QStringList unused;
     for (const ContainerEntry& e : m_container->entries()) {
-        if (e.name.startsWith(QLatin1String(kMediaPrefix)) && !used.contains(e.name))
+        if (e.name.startsWith(QLatin1String(kMediaPrefix)) && !isUsedEntry(e.name, used))
             unused.append(e.name);
     }
     return unused;
@@ -763,8 +879,8 @@ qint64 ProjectPackage::compactedSizeEstimate() const
 
 // ---- Pack --------------------------------------------------------------------------------------
 
-PackResult packProject(
-    const QString& projectFile, const QString& containerPath, const Progress& progress)
+PackResult packProject(const QString& projectFile, const QString& containerPath,
+    const Progress& progress, const SelectionOptions& selection)
 {
     PackResult result;
     QFile file(projectFile);
@@ -774,6 +890,35 @@ PackResult packProject(
     }
     QByteArray json = file.readAll();
     const QDir projectDir = QFileInfo(projectFile).absoluteDir();
+    // "Only used media" / "Trim used media": the document changes first; trimmed files wait in
+    // a folder next to the target until they are inside it.
+    std::optional<QTemporaryDir> staging;
+    Progress copyProgress = progress;
+    if (!selection.changesNothing()) {
+        staging.emplace(absolute(containerPath) + QStringLiteral(".cut-XXXXXX"));
+        if (!staging->isValid()) {
+            result.error = QStringLiteral("Cannot write %1").arg(containerPath);
+            return result;
+        }
+        const PreparedMedia prepared = prepareMedia(json, projectDir.absolutePath(), selection,
+            staging->path(), [&](qint64 done, qint64 total) {
+                return !progress || progress(done, 2 * total);
+            });
+        if (prepared.status != Status::Ok) {
+            result.status = prepared.status;
+            result.error = prepared.error;
+            return result;
+        }
+        json = prepared.json;
+        result.removedMedia = prepared.removed;
+        result.trimmedMedia = prepared.trimmed;
+        result.notes = prepared.notes;
+        if (progress && prepared.trimmed > 0) {
+            copyProgress = [&progress](qint64 done, qint64 total) {
+                return progress(total + done, 2 * total);
+            };
+        }
+    }
     if (const QJsonDocument parsed = QJsonDocument::fromJson(json); parsed.isObject()) {
         QStringList restricted;
         json = QJsonDocument(fontfiles::withFonts(parsed.object(), {}, projectDir, &restricted)).toJson();
@@ -790,12 +935,16 @@ PackResult packProject(
         const QString name = item.value(QLatin1String("name")).toString(path);
         if (path.isEmpty())
             return;
-        if (path.contains(QLatin1Char('%'))) {
-            // TODO(pack): image sequences (one entry per frame + sequence routing over entries).
-            result.skipped.append(QStringLiteral("%1: image sequence (stays linked)").arg(name));
-            return;
-        }
         QString source;
+        const bool sequence = !QFileInfo(path).isFile() && media::ImageSequence::isSequencePath(path);
+        if (sequence) {
+            // All frames are stored; the item keeps its "#fps=N".
+            const QString rel = item.value(QLatin1String("relativePath")).toString();
+            if (!sequenceFiles(path).isEmpty())
+                source = path;
+            else if (!rel.isEmpty() && !sequenceFiles(projectDir.absoluteFilePath(rel)).isEmpty())
+                source = projectDir.absoluteFilePath(rel);
+        } else
         if (QFileInfo(path).isFile()
             || (mayBeEmbeddedPath(path) && splitEmbeddedPath(path, nullptr, nullptr))) {
             source = path;
@@ -849,7 +998,7 @@ PackResult packProject(
         if (!package)
             return result;
         QVector<ProjectPackage::Added> added;
-        result.status = package->addMedia(sources, &added, progress, &result.error);
+        result.status = package->addMedia(sources, &added, copyProgress, &result.error);
         if (result.status != Status::Ok) {
             package.reset();
             QFile::remove(temp);
@@ -860,7 +1009,7 @@ PackResult packProject(
             entryOfSource.insert(a.source, a.entry);
             if (!a.duplicate) {
                 result.embedded += fontfiles::isFontFile(a.entry) ? 0 : 1;
-                result.bytesCopied += package->container().find(a.entry)->size;
+                result.bytesCopied += a.bytes;
             }
         }
         const QByteArray stored = rewriteItems(json, [&](QJsonObject& item) {
@@ -1075,7 +1224,7 @@ CompactResult compactProject(const QString& containerPath, const Progress& progr
                 || e.name == QLatin1String(kDocumentEntry)) {
                 continue; // written fresh below
             }
-            if (e.name.startsWith(QLatin1String(kMediaPrefix)) && !used.contains(e.name)) {
+            if (e.name.startsWith(QLatin1String(kMediaPrefix)) && !isUsedEntry(e.name, used)) {
                 result.removedMedia.append(e.name);
                 continue;
             }
@@ -1106,7 +1255,7 @@ CompactResult compactProject(const QString& containerPath, const Progress& progr
         }
         QVector<MediaRecord> records;
         for (const MediaRecord& r : source->media()) {
-            if (used.contains(r.entry))
+            if (isUsedEntry(r.entry, used))
                 records.append(r);
         }
         out->setMediaRecords(records, source->salt());
@@ -1168,7 +1317,12 @@ VerifyResult verifyContainer(const QString& containerPath, bool checkData, const
     } else {
         used = embeddedEntries(stored);
         for (const QString& entry : std::as_const(used)) {
-            if (!c.find(entry))
+            const QString frames = sequenceFolder(entry);
+            const bool there = frames.isEmpty()
+                ? c.find(entry) != nullptr
+                : std::any_of(c.entries().cbegin(), c.entries().cend(),
+                      [&frames](const ContainerEntry& e) { return e.name.startsWith(frames); });
+            if (!there)
                 v.problems.append(QStringLiteral("Missing media: %1").arg(entry));
         }
     }
@@ -1180,7 +1334,7 @@ VerifyResult verifyContainer(const QString& containerPath, bool checkData, const
             v.notes.append(QStringLiteral("%1 is not listed in the manifest").arg(e.name));
         else if (r->size != e.size || r->crc32 != e.crc32)
             v.problems.append(QStringLiteral("%1 does not match its manifest record").arg(e.name));
-        if (package->hasDocument() && !used.contains(e.name))
+        if (package->hasDocument() && !isUsedEntry(e.name, used))
             v.notes.append(
                 QStringLiteral("%1 is not used by the project (Compact removes it)").arg(e.name));
     }

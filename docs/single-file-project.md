@@ -116,7 +116,7 @@ single-file project has one extra field:
   unzip tool opens as an ordinary linked project (the loader's relative-path fall-back finds
   `media/...` next to `project.kkproj`), even in builds older than this feature (they ignore the
   unknown field).
-* Linked media in a single-file project (offline at Pack time, image sequences) keep their normal
+* Linked media in a single-file project (offline at Pack time) keep their normal
   absolute `path` / `relativePath` and no `embedded` field.
 * **Runtime form.** `documentToRuntime()` turns every embedded item's path into an *embedded path*
   `<absolute container path>/<entry>`, e.g. `/home/me/film.kinoklip/media/3fa9c2d1/clip.mp4`;
@@ -175,7 +175,7 @@ or home directory appears in entry names, extra fields, the manifest or the docu
 * Proxy and optimised-media links of embedded items (absolute paths into the user's cache) are
   dropped when the document is stored; they are caches and are found again in the proxy folder.
 * The only absolute paths a single-file project can hold are those of media the user keeps
-  **linked** on purpose (offline at Pack time, image sequences): a link needs its path. Pack
+  **linked** on purpose (offline at Pack time): a link needs its path. Pack
   reports them. There is no option to keep original paths: nothing needs them (re-import
   detection uses `sourceKey`, Unpack uses names and times).
 * Test: `test_projectpackage storesNoPaths` packs media from a folder with a distinctive name and
@@ -207,7 +207,7 @@ copy in 8 MiB chunks. Cancelling, failing or crashing never leaves the file inva
 |---|---|---|
 | Save | `ProjectPackage::saveDocument()` | appends document + manifest, commits |
 | Add media (import) | `ProjectPackage::addMedia()` | copies files in and commits once; the same file is stored once (same salted `sourceKey` of path, size and time; or same size, CRC and bytes); runs of zeros stay holes (sparse) |
-| Pack | `packProject(kkproj, out.kinoklip)` | copies every used media file; writes `out.kinoklip.part`, renames when complete; offline media and image sequences stay linked and are reported |
+| Pack | `packProject(kkproj, out.kinoklip)` | copies every used media file; writes `out.kinoklip.part`, renames when complete; offline media stay linked and are reported; image sequences are stored frame by frame |
 | Unpack | `unpackProject(container, folder)` | media to `folder/media/<id>/<name>` (original names, CRC checked, modification times restored) and `folder/<name>.kkproj`; never overwrites |
 | Compact | `compactProject(container)` | rewrites without unreferenced media and old documents into `.<name>.compact-<pid>.part` in the same folder, fsync, atomic rename; CRC-checks everything it copies; reports size before / after; `compactedSizeEstimate()` previews |
 | Project archive | `exportArchive()` / `restoreArchive()` (`src/pack/ProjectArchive.h`) | not a container: the `.dra` folder of File > Project Tools > Export / Restore Project Archive (spec 175) |
@@ -216,10 +216,7 @@ copy in 8 MiB chunks. Cancelling, failing or crashing never leaves the file inva
 
 Compact keeps media referenced by any media pool item. Media in the pool but on no timeline is
 kept; the UI can first offer "Remove Unused Clips" from the Media Pool.
-TODO(pack): Pack with trimming (only the used ranges of long clips plus handles) needs
-re-muxing per container format and keyframe-aware cut points; not done.
-TODO(pack): image sequences inside the container (one entry per frame, sequence scanning over
-entry names).
+Pack can leave out unused media and trim the used part (behavior-spec 378).
 TODO(pack): Compact on Windows must close every open reader first (rename over an open file
 fails there); on POSIX readers keep reading the old inode until they reopen. The File menu's
 Compact (app/ProjectPackaging.cpp) stops playback, drops the preview decoders and closes the

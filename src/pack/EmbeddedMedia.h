@@ -7,6 +7,7 @@
 
 #include <QIODevice>
 #include <QString>
+#include <QStringList>
 
 #include <cstdint>
 #include <memory>
@@ -47,6 +48,10 @@ bool locateEntry(const QString& containerPath, const QString& entryName, EntryLo
     QString* error = nullptr);
 /// locateEntry() for an embedded path.
 bool locateEmbedded(const QString& path, EntryLocation* out, QString* error = nullptr);
+
+/// File names of the entries directly in the embedded folder @p folderPath
+/// ("film.kinoklip/media/<id>"): the frames of an image sequence.
+QStringList embeddedNames(const QString& folderPath);
 /// Drops the cached index of @p containerPath (after this process wrote it).
 void invalidateIndexCache(const QString& containerPath);
 

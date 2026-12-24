@@ -5077,3 +5077,5 @@ Adds to section 75. Tests: `tests/app/test_voiceover.cpp` (vo).
 | 378.3 | Cancel or a full disk leaves no archive and no temporary folder. Trimmed files are written next to the target and moved into it. | Done (test_mediaselection) |
 | 378.4 | A linked bin (spec 366) keeps working after a restore: its files are stored below `Media/Linked/<n>/` and the restored bin is linked to that folder. | Not tested |
 | 378.5 | The Project Manager's menu on empty space has **Restore Project Archive…**: the archive is restored into a new folder of the shown library folder. | Not tested |
+| 378.6 | Pack Project asks the same two choices (only used media, trim with handles) before it writes. | Done (test_mediaselection, test_singlefile) |
+| 378.7 | A single-file project holds image sequences (EXR, DNG, PNG... folders): every frame is an entry, the item's path is the pattern inside the file, frame rate included; Pack, import into a single-file project, Compact, Verify and Unpack handle them. | Done (test_mediaselection) |

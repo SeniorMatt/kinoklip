@@ -6,6 +6,7 @@
 #pragma once
 
 #include "pack/Container.h"
+#include "pack/MediaSelection.h"
 
 #include <QByteArray>
 #include <QJsonArray>
@@ -38,6 +39,11 @@ struct MediaRecord
     uint32_t crc32 = 0;
     qint64 addedMs = 0; ///< when it was copied in
 };
+
+/// The existing frame files of the image sequence @p path ("/dir/name_%04d.exr", with or without
+/// "#fps=N"; plain or embedded), in order; empty when it is no sequence or nothing is there.
+/// @p pattern gets the path without the frame rate suffix.
+QStringList sequenceFiles(const QString& path, QString* pattern = nullptr);
 
 /// True if @p path ends in ".kinoklip" (any case): the file is a single-file project.
 bool isContainerFile(const QString& path);
@@ -98,6 +104,7 @@ public:
         QString entry; ///< entry name inside this project
         QString path; ///< embedded path to use in the project (media pool item path)
         bool duplicate = false; ///< the file was already stored: nothing copied
+        qint64 bytes = 0; ///< size of the file, or of all frames of an image sequence
     };
     /// Copies media files into the project (import into a self-contained project) and commits.
     /// A file already stored (same original path, size and time, or identical content) is not
@@ -132,6 +139,10 @@ private:
     bool loadManifest(QString* error);
     QByteArray manifestJson() const;
     QString uniqueEntryName(const QString& fileName) const;
+    /// addMedia() for one image sequence: all frames into one folder; a.entry = the pattern
+    /// below it. Appends without committing.
+    Status addSequence(const QString& source, Added* a, qint64* done, qint64 total,
+        const Progress& progress, QString* error);
     /// @p runtimeDocument with the LUT files it names outside the container copied in.
     QByteArray withLutsStored(const QByteArray& runtimeDocument, QString* error);
     /// @p runtimeDocument with the files of the fonts it uses copied in and listed. A font that
@@ -153,13 +164,16 @@ struct PackResult
     Status status = Status::Failed;
     QString error;
     int embedded = 0; ///< media files copied in (duplicates counted once)
-    QStringList skipped; ///< media left linked: offline files, image sequences (with reason)
+    QStringList skipped; ///< media left linked: offline files (with reason)
     qint64 bytesCopied = 0;
+    int removedMedia = 0; ///< left out because nothing uses it
+    int trimmedMedia = 0; ///< files cut down to the used part
+    QStringList notes; ///< files copied whole although trimming was asked for
 };
 /// Pack: linked project file (.kkproj) + every media file it uses -> one single-file project
 /// at @p containerPath (written to a temporary file next to it, renamed when complete).
-PackResult packProject(
-    const QString& projectFile, const QString& containerPath, const Progress& progress = {});
+PackResult packProject(const QString& projectFile, const QString& containerPath,
+    const Progress& progress = {}, const SelectionOptions& selection = {});
 
 struct UnpackResult
 {

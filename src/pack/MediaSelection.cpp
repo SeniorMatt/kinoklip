@@ -6,6 +6,7 @@
 #include "media/MediaInfo.h"
 #include "media/StreamTrim.h"
 #include "pack/EmbeddedMedia.h"
+#include "pack/ProjectPackage.h"
 
 #include <QCoreApplication>
 #include <QDir>
@@ -143,7 +144,8 @@ QString sourceOf(const QJsonObject& item, const QDir& baseDir)
     const auto usable = [](const QString& p) {
         return !p.isEmpty()
             && (QFileInfo(p).isFile()
-                || (mayBeEmbeddedPath(p) && splitEmbeddedPath(p, nullptr, nullptr)));
+                || (mayBeEmbeddedPath(p) && splitEmbeddedPath(p, nullptr, nullptr))
+                || !sequenceFiles(p).isEmpty());
     };
     const QString path = item.value(QLatin1String("path")).toString();
     if (usable(path))

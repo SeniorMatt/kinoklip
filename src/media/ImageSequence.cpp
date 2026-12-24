@@ -3,6 +3,7 @@
 #include "media/ImageSequence.h"
 
 #include "media/RawDevelop.h"
+#include "pack/EmbeddedMedia.h"
 
 #include <QDir>
 #include <QFileInfo>
@@ -137,7 +138,11 @@ SequenceInfo scanParsed(const ParsedPattern& p, const QString& pattern)
     if (!p.prefix.contains(kWildcards) && !p.suffix.contains(kWildcards)) {
         filters << p.prefix + QLatin1Char('*') + p.suffix;
     }
-    const QStringList names = QDir(p.directory).entryList(filters, QDir::Files | QDir::Hidden);
+    // A sequence inside a single-file project has its frames as entries, not as files.
+    const QStringList names
+        = !QDir(p.directory).exists() && pack::mayBeEmbeddedPath(p.directory + QStringLiteral("/x"))
+        ? pack::embeddedNames(p.directory)
+        : QDir(p.directory).entryList(filters, QDir::Files | QDir::Hidden);
     std::vector<int> numbers;
     numbers.reserve(size_t(names.size()));
     for (const QString& name : names) {
