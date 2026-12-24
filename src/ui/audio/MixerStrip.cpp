@@ -441,7 +441,7 @@ MixerStrip::MixerStrip(
     if (!bus) {
         // Voice Isolation (spec 141): one click keeps only the voice of this track; the
         // right-click menu sets the Amount.
-        m_voice = toggleButton(tr("Voice Isolation"),
+        m_voice = toggleButton(tr("Voice"), // the strip is too narrow for the full name
             tr("Voice Isolation (Optional AI): keeps the voice of this track and takes out noise, "
                "music and room sound. Runs on this computer with the built-in RNNoise model; "
                "nothing is downloaded. Right-click to set the Amount."));
