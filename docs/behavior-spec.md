@@ -4889,6 +4889,7 @@ Fusion's Camera Tracker, from its public documentation; the solver is our own (d
 | 363.1 | Beside other panels every panel keeps a usable width (Inspector 392 px, Render Settings 360, Mixer 160, others 240), whatever is dragged, opened or restored. In a window without room for all of them the viewers and the timeline give way first. | Done (test_pagepanels panelsStayUsableAtEveryWindowSize, theInspectorsRowsFitItsNarrowestWidth) |
 | 363.2 | A closed panel keeps its size while other panels are dragged or the viewer mode changes, and opens with it. | Done (test_pagepanels aClosedPanelKeepsItsWidth) |
 | 363.3 | A layout stored with a squeezed panel opens with the usable width. | Done (test_pagepanels aStoredSqueezedInspectorIsWidened) |
+| 363.4 | A width the user dragged is there again after a restart (issue 114). | Done (test_pagepanels aDraggedInspectorWidthSurvivesARestart) |
 
 ## 364. SVG and PNG in Online Resources
 
@@ -4898,3 +4899,12 @@ Fusion's Camera Tracker, from its public documentation; the solver is our own (d
 | 364.2 | Icons of one colour come in white, or black when chosen; logos in several colours keep theirs. | Done (test_online iconifyAnswers) |
 | 364.3 | Photos have a File type filter (PNG, JPEG) on Commons and Openverse. | Done (test_online pngFilterIsSent) |
 | 364.4 | Thumbnails and previews of pictures without a background are drawn on a grey checkerboard, so white and black ones both show. | Done (test_online svgIsSearchedShownAndImported) |
+
+## 370. User reports of 23 and 24 December
+
+| # | Behaviour | Status |
+| --- | --- | --- |
+| 370.1 | Adding, changing and deleting a transition with Overlap clips moves the linked sound with its picture, also with Linked Selection off. Sound whose edge is not on the cut stays (issue 45). | Done (test_transitiontrim overlapMovesTheSoundWithLinkedSelectionOff) |
+| 370.2 | The timeline's markers show in their colours on the bar under the viewer, ranged ones as a bar. A click on one goes exactly to its frame; the tooltip shows its name and note (issue 108). | Done (test_viewerpanel scrubBarShowsMarkers) |
+| 370.3 | The Inspector's Audio tab has Speed Change (direction, speed, duration, ripple, pitch correction, loop). A linked picture and sound keep one speed, so both tabs show the same; unlinked sound has its own (issue 111). | Done (test_bughunt7 audioTabChangesTheSpeed) |
+| 370.4 | Deliver: the quality number is always visible beside the level, called CRF for H.264, H.265, AV1 and VP9. A number that belongs to no level makes it Custom (issue 86). | Done (test_deliverpage) |

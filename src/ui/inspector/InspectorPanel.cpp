@@ -1154,6 +1154,9 @@ void InspectorPanel::rebuild()
                 if (const EffectDescriptor* d = registry.find(QLatin1String(id)))
                     addDescriptorGroup(AudioTab, *d, ParamScope::Audio, m_audioClipId);
             }
+            if (const ClipData* sound = clip(m_audioClipId); sound
+                && (sound->kind == ClipKind::Media || sound->kind == ClipKind::Nested))
+                buildSpeedChange(*sound, AudioTab);
             buildVoiceIsolationSection(m_audioClipId);
         } else {
             addPlaceholder(AudioTab, tr("This clip has no audio."));

@@ -579,7 +579,7 @@ bool TimelineWidget::executeDrop(const DropPlan& plan)
             }
             // One transition per cut: placeTransition also clears a stale one on the left clip.
             if (ops::placeTransitionOverlap(
-                    data, g.id, g.head, g.transition, m_controller->linkedSelection())) {
+                    data, g.id, g.head, g.transition, ops::kOverlapLinked)) {
                 if (trim)
                     ops::trimForTransition(data, g.id, g.head, m_controller->linkedSelection());
                 ++placed;

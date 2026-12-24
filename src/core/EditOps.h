@@ -425,6 +425,12 @@ bool placeTransitionOverlap(TimelineData& data, quint64 clipId, bool head,
 /// Removes the transition at that edge; with "Overlap transitions" on the frames of its overlap
 /// go back to the clips (as far as their media allows) and later clips ripple back. Returns
 /// false when there is none or the track is locked.
+/// The frames an overlapping transition takes from its clips, or gives back, always count for the
+/// linked sound too, whatever the Linked Selection switch says: a transition added with the switch
+/// in one state and deleted with it in the other left a hole in the sound (issue 45). Linked clips
+/// whose edge is not on the cut (J and L cuts) are left alone.
+inline constexpr bool kOverlapLinked = true;
+
 bool removeTransitionOverlap(TimelineData& data, quint64 clipId, bool head, bool linked);
 /// Changes the alignment of the transition at that edge (shortened if it no longer fits the
 /// clips). Returns whether anything changed.

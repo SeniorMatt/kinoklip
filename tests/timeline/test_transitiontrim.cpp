@@ -401,6 +401,32 @@ private slots:
         QVERIFY(!ops::clipById(t.f.view(), vb)->transitionIn);
     }
 
+    // Issue 45: with Linked Selection off, deleting (or changing) an overlapping transition gave
+    // the frames back to the picture only and left a hole in the linked sound.
+    void overlapMovesTheSoundWithLinkedSelectionOff()
+    {
+        QSettings().setValue(QStringLiteral("edit/overlapTransitions"), true);
+        Ctl t;
+        const quint64 va = t.put(kV1, bareClip(0, 40));
+        const quint64 vb = t.put(kV1, bareClip(40, 40));
+        const quint64 aa = t.put(kA1, bareClip(0, 40));
+        const quint64 ab = t.put(kA1, bareClip(40, 40));
+        t.link({va, aa});
+        t.link({vb, ab});
+        t.c.setLinkedSelection(false);
+        QVERIFY(effectactions::applyTransition(
+            t.f.project, vb, QStringLiteral("cross_dissolve"), true, 10));
+        QCOMPARE(layout(t.f.view(), kV1), QStringLiteral("0:35 35:35"));
+        QCOMPARE(layout(t.f.view(), kA1), QStringLiteral("0:35 35:35"));
+        QVERIFY(t.c.setTransitionDuration(vb, true, 20));
+        QCOMPARE(layout(t.f.view(), kV1), QStringLiteral("0:30 30:30"));
+        QCOMPARE(layout(t.f.view(), kA1), QStringLiteral("0:30 30:30"));
+        QVERIFY(t.c.deleteTransition(TransitionRef {vb, true}));
+        QCOMPARE(layout(t.f.view(), kV1), QStringLiteral("0:40 40:40"));
+        QCOMPARE(layout(t.f.view(), kA1), QStringLiteral("0:40 40:40"));
+        QCOMPARE(ops::clipById(t.f.view(), ab)->sourceInUs, int64_t(0));
+    }
+
     // Spec 275: dropping a transition on an existing one keeps its length, so no new ripple; a
     // changed alignment keeps the overlap equal to the length.
     void overlapSurvivesRetypeAndAlignment()

@@ -147,7 +147,7 @@ bool TimelineController::addTransition(const QString& typeId)
                 e.frames);
             if (EditBehaviour::overlapTransitions())
                 ops::overlapAfterPlace(
-                    data, e.clip, e.head, 0, TransitionAlignment::Centre, m_linked);
+                    data, e.clip, e.head, 0, TransitionAlignment::Centre, ops::kOverlapLinked);
             else if (choice == HandleChoice::TrimClips && e.needsTrim)
                 ops::trimForTransition(data, e.clip, e.head, m_linked);
             changed = true;
@@ -222,7 +222,7 @@ bool TimelineController::pasteTransition()
         for (const auto& [clipId, head] : std::as_const(todo)) {
             const bool trim = choice == HandleChoice::TrimClips
                 && ops::transitionNeedsTrim(data, clipId, head, board);
-            if (ops::placeTransitionOverlap(data, clipId, head, board, m_linked)) {
+            if (ops::placeTransitionOverlap(data, clipId, head, board, ops::kOverlapLinked)) {
                 if (trim)
                     ops::trimForTransition(data, clipId, head, m_linked);
                 placed.append({clipId, head});
@@ -251,14 +251,14 @@ bool TimelineController::setTransitionDuration(quint64 clipId, bool head, int64_
                                 : std::optional<TransitionData> {};
         const int64_t before = slot ? slot->duration : 0;
         return before > 0
-            && ops::setTransitionDurationOverlap(data, clipId, head, frames, m_linked) != before;
+            && ops::setTransitionDurationOverlap(data, clipId, head, frames, ops::kOverlapLinked) != before;
     });
 }
 
 bool TimelineController::setTransitionOverlap(quint64 clipId, bool head, bool on)
 {
     return runEdit(project(), tr("Overlap Clips"), [&](TimelineData& data) {
-        return ops::setTransitionOverlap(data, clipId, head, on, m_linked);
+        return ops::setTransitionOverlap(data, clipId, head, on, ops::kOverlapLinked);
     });
 }
 
@@ -283,7 +283,7 @@ bool TimelineController::deleteTransition(const TransitionRef& ref)
             return false;
         if (!(ref.head ? clip->transitionIn : clip->transitionOut))
             return false;
-        return ops::removeTransitionOverlap(data, ref.clipId, ref.head, m_linked);
+        return ops::removeTransitionOverlap(data, ref.clipId, ref.head, ops::kOverlapLinked);
     });
     if (changed && m_ctx.selection->transition() == ref)
         m_ctx.selection->clear();

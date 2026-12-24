@@ -3,6 +3,9 @@
 // move the playhead.
 #pragma once
 
+#include "core/TimelineData.h"
+
+#include <QVector>
 #include <QWidget>
 
 #include <cstdint>
@@ -34,6 +37,9 @@ public:
     void setMarks(int64_t in, int64_t out);
     [[nodiscard]] int64_t markIn() const { return m_in; }
     [[nodiscard]] int64_t markOut() const { return m_out; }
+    /// The timeline's markers, drawn in their colours; a click on one goes exactly to its frame.
+    void setMarkers(const QVector<Marker>& markers);
+    [[nodiscard]] const QVector<Marker>& markers() const { return m_markers; }
     /// Zoom: the bar shows frames [first, first + frames) of the duration (frames <= 0 or at
     /// least the duration = the whole clip). The Clip Monitor's waveform follows it.
     void setViewRange(int64_t first, int64_t frames);
@@ -58,6 +64,7 @@ Q_SIGNALS:
     void viewChanged(int64_t first, int64_t frames);
 
 protected:
+    bool event(QEvent* event) override;
     void paintEvent(QPaintEvent* event) override;
     void mousePressEvent(QMouseEvent* event) override;
     void mouseMoveEvent(QMouseEvent* event) override;
@@ -67,7 +74,10 @@ protected:
 
 private:
     [[nodiscard]] QRect trackRect() const;
+    /// The marker under widget x @p x, nullptr = none.
+    [[nodiscard]] const Marker* markerAt(int x) const;
 
+    QVector<Marker> m_markers;
     int64_t m_duration = 0;
     int64_t m_position = 0;
     int64_t m_in = -1;

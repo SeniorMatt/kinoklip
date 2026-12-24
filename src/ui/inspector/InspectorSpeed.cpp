@@ -116,9 +116,12 @@ void InspectorPanel::applySpeed(quint64 clipId, const std::function<void(rops::S
         project->cancelEdit();
 }
 
-void InspectorPanel::buildSpeedSections(const ClipData& c)
+void InspectorPanel::buildSpeedChange(const ClipData& c, Tab tab)
 {
-    const quint64 clipId = m_clipId;
+    // On the Audio tab (issue 111) the same settings change the sound; a linked picture and its
+    // sound keep one speed, so both tabs show the same values then.
+    const bool audioTab = tab == AudioTab;
+    const quint64 clipId = c.id;
     const TimelineData& data = m_ctx.project->timeline()->data();
     const Rational fps = data.fps;
     double sourceFps = fps.toDouble();
@@ -128,9 +131,11 @@ void InspectorPanel::buildSpeedSections(const ClipData& c)
     }
 
     // ---- Speed Change ----
-    ParamGroupBox* speed
-        = addGroup(VideoTab, QStringLiteral("speed_change"), tr("Speed Change"), clipId);
-    speed->setObjectName(QStringLiteral("SpeedChangeGroup"));
+    ParamGroupBox* speed = addGroup(tab,
+        audioTab ? QStringLiteral("speed_change_audio") : QStringLiteral("speed_change"),
+        tr("Speed Change"), clipId);
+    speed->setObjectName(audioTab ? QStringLiteral("AudioSpeedChangeGroup")
+                                  : QStringLiteral("SpeedChangeGroup"));
     auto* direction = new QComboBox;
     direction->setObjectName(QStringLiteral("SpeedDirection"));
     direction->addItem(tr("Forward"));
@@ -138,7 +143,12 @@ void InspectorPanel::buildSpeedSections(const ClipData& c)
     speed->addWidgetRow(tr("Direction"), direction);
     auto* freeze = new QCheckBox(tr("Freeze Frame"));
     freeze->setObjectName(QStringLiteral("SpeedFreeze"));
-    speed->addWidgetRow(QString(), freeze);
+    if (audioTab) {
+        freeze->setParent(speed); // a frozen frame has no sound: not offered here
+        freeze->hide();
+    } else {
+        speed->addWidgetRow(QString(), freeze);
+    }
     auto* percent = new QDoubleSpinBox;
     percent->setObjectName(QStringLiteral("SpeedPercent"));
     percent->setRange(kMinPercent, kMaxPercent);
@@ -151,7 +161,12 @@ void InspectorPanel::buildSpeedSections(const ClipData& c)
     perSecond->setRange(sourceFps * kMinPercent / 100.0, sourceFps * kMaxPercent / 100.0);
     perSecond->setDecimals(3);
     perSecond->setKeyboardTracking(false);
-    speed->addWidgetRow(tr("Frames per second"), perSecond);
+    if (audioTab) {
+        perSecond->setParent(speed);
+        perSecond->hide();
+    } else {
+        speed->addWidgetRow(tr("Frames per second"), perSecond);
+    }
     auto* duration = new QLineEdit;
     duration->setObjectName(QStringLiteral("SpeedDuration"));
     speed->addWidgetRow(tr("Duration"), duration);
@@ -278,6 +293,12 @@ void InspectorPanel::buildSpeedSections(const ClipData& c)
         if (loop->isChecked() != cd.loop)
             loop->setChecked(cd.loop);
     });
+}
+
+void InspectorPanel::buildSpeedSections(const ClipData& c)
+{
+    const quint64 clipId = c.id;
+    buildSpeedChange(c, VideoTab);
 
     // ---- Stabilization (between Speed Change and Retime and Scaling, like Resolve) ----
     buildStabilizationSection(c);

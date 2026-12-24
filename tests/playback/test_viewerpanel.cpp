@@ -633,6 +633,40 @@ private Q_SLOTS:
         QVERIFY(!wave->isVisible());
     }
 
+    // Issue 108: markers on the bar under the viewer, and a click near one goes to its frame.
+    void scrubBarShowsMarkers()
+    {
+        ScrubBar bar;
+        bar.resize(416, bar.height()); // 400 px of track
+        bar.setDuration(4000);
+        bar.setPosition(3900);
+        Marker one;
+        one.frame = 1003;
+        one.color = QColor(250, 10, 240);
+        Marker range = one;
+        range.frame = 2000;
+        range.duration = 500;
+        range.color = QColor(10, 250, 20);
+        bar.setMarkers({one, range});
+        const QImage image = bar.grab().toImage();
+        const auto count = [&image](QColor c) {
+            int n = 0;
+            for (int y = 0; y < image.height(); ++y)
+                for (int x = 0; x < image.width(); ++x)
+                    n += (std::abs(image.pixelColor(x, y).red() - c.red()) < 8
+                        && std::abs(image.pixelColor(x, y).green() - c.green()) < 8
+                        && std::abs(image.pixelColor(x, y).blue() - c.blue()) < 8);
+            return n;
+        };
+        QVERIFY(count(one.color) >= 8);
+        QVERIFY(count(range.color) > count(one.color) + 40); // the bar over its frames
+        QSignalSpy spy(&bar, &ScrubBar::scrubbed);
+        QTest::mouseClick(&bar, Qt::LeftButton, {}, QPoint(int(bar.xOf(1003)) + 3, 10));
+        QCOMPARE(spy.takeFirst().at(0).toLongLong(), 1003LL);
+        QTest::mouseClick(&bar, Qt::LeftButton, {}, QPoint(int(bar.xOf(1500)), 10));
+        QVERIFY(std::abs(spy.takeFirst().at(0).toLongLong() - 1500) <= 10);
+    }
+
     void transportFollowsActiveViewer()
     {
         QString why;

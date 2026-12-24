@@ -943,7 +943,7 @@ void TimelineWidget::updateTransitionCopy(QPointF pos)
             }
         }
         TimelineData& data = m_ctx.project->timeline()->mutableData();
-        if (ops::placeTransitionOverlap(data, id, head, *slot, m_controller->linkedSelection()))
+        if (ops::placeTransitionOverlap(data, id, head, *slot, ops::kOverlapLinked))
             m_drag.copyTarget = TransitionRef {id, head};
     }
     m_ctx.project->timeline()->notifyChanged();

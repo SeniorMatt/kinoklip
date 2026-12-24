@@ -296,6 +296,17 @@ private Q_SLOTS:
             RenderSettingsPanel::qualityValue(
                 QStringLiteral("h264"), RenderSettingsPanel::QualityLevel::Best));
         QCOMPARE(panel->currentPresetId(), QString()); // a manual change leaves the preset
+        // Issue 86: the number is there with a named level too, called CRF; another number
+        // makes the level Custom, a level's own number names it again.
+        auto* quality = panel->findChild<QSpinBox*>(QStringLiteral("RenderQualityValue"));
+        QVERIFY(!quality->isHidden() && quality->isEnabled());
+        QCOMPARE(quality->prefix(), QStringLiteral("CRF "));
+        quality->setValue(30);
+        QCOMPARE(panel->settings().video.quality, 30);
+        QCOMPARE(level->currentData().toInt(), int(RenderSettingsPanel::QualityLevel::Custom));
+        QVERIFY(!quality->isHidden());
+        quality->setValue(18);
+        QCOMPARE(level->currentData().toInt(), int(RenderSettingsPanel::QualityLevel::High));
         panel->findChild<QRadioButton*>(QStringLiteral("RenderQualityRestrict"))->setChecked(true);
         QCOMPARE(panel->settings().video.rateControl, RateControl::Bitrate);
         panel->findChild<QSpinBox*>(QStringLiteral("RenderBitrate"))->setValue(12000);

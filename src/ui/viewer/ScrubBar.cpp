@@ -4,8 +4,10 @@
 
 #include "ui/common/SchemeColors.h"
 
+#include <QHelpEvent>
 #include <QMouseEvent>
 #include <QPainter>
+#include <QToolTip>
 #include <QWheelEvent>
 
 #include <algorithm>
@@ -18,6 +20,9 @@ constexpr int kHeight = 20; ///< widget height (px)
 constexpr int kSideMargin = 8; ///< track inset, matches the picture margin
 constexpr int kTrackHeight = 4;
 constexpr int kHeadSize = 5; ///< playhead triangle half-width
+constexpr double kMarkerHalf = 2.5; ///< half width of a marker (px)
+constexpr int kMarkerGrabPx = 4; ///< a click this near goes to the marker
+constexpr int kMarkerTop = 13; ///< markers stand under the track, clear of the playhead's head
 constexpr int kRangeAlpha = 90; ///< in/out band: the focus colour, translucent
 } // namespace
 
@@ -103,6 +108,45 @@ void ScrubBar::setMarks(int64_t in, int64_t out)
     }
 }
 
+void ScrubBar::setMarkers(const QVector<Marker>& markers)
+{
+    if (markers != m_markers) {
+        m_markers = markers;
+        update();
+    }
+}
+
+const Marker* ScrubBar::markerAt(int x) const
+{
+    const Marker* best = nullptr;
+    double nearest = kMarkerGrabPx + 0.5;
+    if (m_duration <= 0) {
+        return nullptr;
+    }
+    for (const Marker& m : m_markers) {
+        const double d = std::abs(xOf(m.frame) - x);
+        if (m.frame < m_duration && d < nearest) {
+            nearest = d;
+            best = &m;
+        }
+    }
+    return best;
+}
+
+bool ScrubBar::event(QEvent* event)
+{
+    if (event->type() == QEvent::ToolTip) {
+        const auto* help = static_cast<QHelpEvent*>(event);
+        if (const Marker* m = markerAt(help->pos().x()); m && !(m->name.isEmpty() && m->note.isEmpty())) {
+            QToolTip::showText(help->globalPos(),
+                m->note.isEmpty() ? m->name : m->name.isEmpty() ? m->note : m->name + QLatin1Char('\n') + m->note,
+                this);
+            return true;
+        }
+    }
+    return QWidget::event(event);
+}
+
 QRect ScrubBar::trackRect() const
 {
     return QRect(kSideMargin, 0, std::max(1, width() - 2 * kSideMargin), height());
@@ -158,6 +202,19 @@ void ScrubBar::paintEvent(QPaintEvent*)
             p.drawLine(QPointF(x1 - 1, height() - 2), QPointF(x1 - 5, height() - 2));
         }
     }
+    // Markers, under the track: a ranged one is a bar over its frames.
+    p.setPen(Qt::NoPen);
+    for (const Marker& m : m_markers) {
+        if (m.end() <= m_viewFirst || m.frame >= m_viewFirst + viewFrames()) {
+            continue;
+        }
+        const double x = xOf(m.frame);
+        p.setBrush(m.color);
+        if (m.duration > 1) {
+            p.drawRect(QRectF(x, kMarkerTop + 1.5, std::max(1.0, xOf(m.end()) - x), 2));
+        }
+        p.drawRoundedRect(QRectF(x - kMarkerHalf, kMarkerTop, 2 * kMarkerHalf, height() - kMarkerTop - 1), 1.5, 1.5);
+    }
     // Playhead: centred on its frame.
     const double frameWidth = double(t.width()) / double(viewFrames());
     const double x = xOf(m_position) + std::min(frameWidth, 4.0) / 2.0;
@@ -177,7 +234,9 @@ void ScrubBar::mousePressEvent(QMouseEvent* event)
     }
     m_dragging = true;
     Q_EMIT scrubStarted();
-    Q_EMIT scrubbed(frameAt(int(event->position().x())));
+    const int x = int(event->position().x());
+    const Marker* marker = markerAt(x);
+    Q_EMIT scrubbed(marker ? marker->frame : frameAt(x));
 }
 
 void ScrubBar::mouseMoveEvent(QMouseEvent* event)

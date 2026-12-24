@@ -165,7 +165,7 @@ void TimelineWidget::updateTransitionEdge(QPointF pos)
         = ops::maxTransitionDuration(m_drag.origin, t.clipId, t.head, slot->alignment,
             EditBehaviour::limitTransitionsByHandles());
     frames = std::clamp<int64_t>(frames, 1, std::max(handles, slot->duration));
-    ops::setTransitionDurationOverlap(data, t.clipId, t.head, frames, m_controller->linkedSelection());
+    ops::setTransitionDurationOverlap(data, t.clipId, t.head, frames, ops::kOverlapLinked);
     m_ctx.project->timeline()->notifyChanged();
 }
 

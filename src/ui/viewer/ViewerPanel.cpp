@@ -686,6 +686,7 @@ void ViewerPanel::onTimelineChanged()
         m_multicamOverlay->refresh();
     m_scrub->setDuration(d.duration());
     m_scrub->setMarks(d.markIn, d.markOut);
+    m_scrub->setMarkers(d.markers);
     if (m_waveform) {
         m_waveform->setTimeline(d.duration(), d.fps);
         m_waveform->setMarks(d.markIn, d.markOut);

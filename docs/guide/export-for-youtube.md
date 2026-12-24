@@ -36,6 +36,8 @@ afterwards.
   set to **Auto (hardware if available)**, so Kinoklip uses your graphics chip when it can.
 - **Better quality or a smaller file:** on the **Video** tab, **Quality** sets how good the
   picture is. **High** is a good choice for YouTube; **Best** gives a bigger file.
+  The number beside it is the CRF that other programs use: lower is better and bigger. Type your
+  own number and the level says **Custom**.
 - **Frame rate:** the video is exported at the frame rate of your timeline. To change it, use
   **File > Project Settings** (**Shift+9**) before you start editing.
 - **Only the sound:** the **Audio MP3** or **Audio WAV** presets export just the audio.

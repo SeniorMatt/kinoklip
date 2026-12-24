@@ -103,6 +103,13 @@ constexpr QualityLevels kQualityLevels[] = {
 /// Codecs not in the table: offsets from the codec's default value.
 constexpr int kQualityOffsets[] = {-4, 0, 4, 9};
 
+/// The encoder's quality number is the one other programs call CRF (issue 86).
+bool qualityIsCrf(const QString& codecId)
+{
+    return codecId == QLatin1String("h264") || codecId == QLatin1String("hevc")
+        || codecId == QLatin1String("av1") || codecId == QLatin1String("vp9");
+}
+
 // QSettings keys of the file naming options (UI state of this panel, not export settings).
 constexpr char kNameUsesTimelineKey[] = "deliver/fileNameUsesTimeline";
 constexpr char kUseSubfolderKey[] = "deliver/useSubfolder";
@@ -1718,8 +1725,9 @@ void RenderSettingsPanel::updateVisibility()
             ? tr("Target average bitrate")
             : tr("This codec has no bitrate control"));
     m_qualityLevel->setEnabled(!restrict && hasQuality);
-    m_quality->setVisible(
-        QualityLevel(m_qualityLevel->currentData().toInt()) == QualityLevel::Custom);
+    // The number is always there (issue 86): typing one that is no named level makes it Custom.
+    m_quality->setVisible(hasQuality);
+    m_quality->setPrefix(codec && qualityIsCrf(codec->id) ? QStringLiteral("CRF ") : QString());
     m_quality->setEnabled(!restrict && hasQuality);
     m_bitrate->setEnabled(restrict);
     m_videoForm->setRowVisible(m_speed, interFrame);

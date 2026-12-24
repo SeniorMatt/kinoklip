@@ -971,6 +971,40 @@ private slots:
         QCOMPARE(problems(page, f.window.get()), QString());
     }
 
+    // Issue 114: the width the user dragged is there again after a restart.
+    void aDraggedInspectorWidthSurvivesARestart()
+    {
+        QSettings settings(QStringLiteral("kk-test"), QStringLiteral("dragged114"));
+        settings.clear();
+        int width = 0;
+        {
+            Fixture f;
+            QVERIFY(f.showPage("view.page_edit", 1914));
+            EditPage* page = f.window->editPage();
+            page->setPanelVisible(PanelId::Inspector, true);
+            QCoreApplication::processEvents();
+            auto* row = qobject_cast<QSplitter*>(page->timelineViewer()->parentWidget());
+            QVERIFY(row);
+            const int before = page->inspector()->width();
+            QSplitterHandle* handle = row->handle(row->count() - 1); // the right column's
+            const QPoint c = handle->rect().center();
+            drag(handle, c, c - QPoint(90, 0));
+            QCoreApplication::processEvents();
+            width = page->inspector()->width();
+            QVERIFY2(width > before + 60, qPrintable(QStringLiteral("%1 -> %2").arg(before).arg(width)));
+            page->saveLayout(settings);
+        }
+        {
+            Fixture f;
+            f.window->editPage()->restoreLayout(settings); // before the window shows, as at a start
+            QVERIFY(f.showPage("view.page_edit", 1914));
+            QCoreApplication::processEvents();
+            const int now = f.window->editPage()->inspector()->width();
+            QVERIFY2(qAbs(now - width) <= 3, qPrintable(QStringLiteral("%1, was %2").arg(now).arg(width)));
+        }
+        settings.clear();
+    }
+
     // A layout that already has the squeezed width opens usable.
     void aStoredSqueezedInspectorIsWidened()
     {

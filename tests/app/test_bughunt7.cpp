@@ -202,6 +202,53 @@ private slots:
         QCOMPARE(undo->text(undo->index() - 1), QStringLiteral("Swap Dynamic Zoom"));
     }
 
+    // Issue 111: the Audio tab has Speed Change too; linked clips keep one speed, sound alone
+    // has its own.
+    void audioTabChangesTheSpeed()
+    {
+        Fixture f(1, true);
+        quint64 sound = 0;
+        {
+            f.project.beginEdit(QStringLiteral("Add Sound"));
+            TimelineData& tl = f.project.timeline()->mutableData();
+            ClipData clip = *editops::clipById(tl, f.clips[0]);
+            clip.id = 0;
+            clip.linkGroup = 77;
+            sound = editops::overwriteClip(tl, TrackRef {TrackType::Audio, 0}, clip);
+            editops::clipById(tl, f.clips[0])->linkGroup = 77;
+            f.project.endEdit();
+        }
+        QVERIFY(sound);
+        const auto speedOf = [&f](quint64 id) {
+            return editops::clipById(f.project.timeline()->data(), id)->speed;
+        };
+        f.show();
+        f.selection.setClips({f.clips[0], sound});
+        QCoreApplication::processEvents();
+        ParamGroupBox* onAudio = f.group("AudioSpeedChangeGroup");
+        ParamGroupBox* onVideo = f.group("SpeedChangeGroup");
+        QVERIFY(onAudio && onVideo);
+        QVERIFY(onAudio->findChild<QCheckBox*>(QStringLiteral("SpeedFreeze"))->isHidden());
+        onAudio->findChild<QDoubleSpinBox*>(QStringLiteral("SpeedPercent"))->setValue(200.0);
+        QCOMPARE(speedOf(sound), 2.0);
+        QCOMPARE(speedOf(f.clips[0]), 2.0);
+        QCOMPARE(onVideo->findChild<QDoubleSpinBox*>(QStringLiteral("SpeedPercent"))->value(), 200.0);
+
+        // Unlinked: the sound alone.
+        f.project.beginEdit(QStringLiteral("Unlink"));
+        editops::clipById(f.project.timeline()->mutableData(), f.clips[0])->linkGroup = 0;
+        editops::clipById(f.project.timeline()->mutableData(), sound)->linkGroup = 0;
+        f.project.endEdit();
+        f.selection.setClips({sound});
+        QCoreApplication::processEvents();
+        onAudio = f.group("AudioSpeedChangeGroup");
+        QVERIFY(onAudio);
+        QVERIFY(!f.group("SpeedChangeGroup"));
+        onAudio->findChild<QDoubleSpinBox*>(QStringLiteral("SpeedPercent"))->setValue(50.0);
+        QCOMPARE(speedOf(sound), 0.5);
+        QCOMPARE(speedOf(f.clips[0]), 2.0);
+    }
+
     // Spec 24.21: the Inspector's Speed Change and Retime and Scaling sections edit the clip
     // like the Change Clip Speed dialog: speed, frames per second and duration are linked,
     // Ripple Sequence (on by default) moves the later clips, Freeze Frame and Direction, the

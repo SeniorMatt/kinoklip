@@ -259,6 +259,8 @@ private:
     // ---- Dynamic Zoom, Speed Change, Retime and Scaling (InspectorSpeed.cpp) ----
     void buildDynamicZoomSection(quint64 clipId);
     void buildSpeedSections(const ClipData& clip);
+    /// The Speed Change section on the Video tab, or on the Audio tab for the clip's sound.
+    void buildSpeedChange(const ClipData& clip, Tab tab);
     // ---- Tracking effects (InspectorTrack.cpp, spec 70) ----
     /// Adds the Track buttons, progress and status line under the parameters of a tracking
     /// effect (Match Move; Surface Tracker); other effects get nothing.
