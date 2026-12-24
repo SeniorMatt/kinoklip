@@ -91,7 +91,11 @@ public:
     [[nodiscard]] QToolButton* monoButton() const { return m_mono; }
     [[nodiscard]] QToolButton* muteButton() const { return m_mute; }
 
+protected:
+    bool eventFilter(QObject* watched, QEvent* event) override;
+
 private:
+    void arrangeOptions(bool twoRows);
     void syncSources();
     void applySource();
     void onMeters();
@@ -102,6 +106,8 @@ private:
     MeterModel* m_meters;
     SpectrumDisplay m_display;
     SpectrumView* m_view = nullptr;
+    QWidget* m_options = nullptr; ///< the boxes over the spectrum: one row, two when narrow
+    bool m_twoRows = false;
     QComboBox* m_source = nullptr;
     QCheckBox* m_hold = nullptr;
     QComboBox* m_slope = nullptr;

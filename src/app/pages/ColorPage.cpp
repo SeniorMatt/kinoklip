@@ -1108,7 +1108,16 @@ void ColorPage::updateColumnTitle(int col)
     default:
         break;
     }
-    m_columnTitle[col]->setText(mode.isEmpty() ? text : tr("%1 - %2").arg(text, mode));
+    QString title = mode.isEmpty() ? text : tr("%1 - %2").arg(text, mode);
+    // A long translated curve title leaves no room for the curve mode buttons in the same line
+    // (spec 380.3): the title is then the palette name alone, the checked button shows the mode.
+    if (p == Palette::Curves && style::resolveLook()) {
+        const QLabel* label = m_columnTitle[col];
+        const int header = label->parentWidget()->width();
+        if (header > 0 && QFontMetrics(label->font()).horizontalAdvance(title) * 3 > header)
+            title = text;
+    }
+    m_columnTitle[col]->setText(title);
 }
 
 void ColorPage::syncPaletteBar()
@@ -1560,7 +1569,10 @@ bool ColorPage::eventFilter(QObject* watched, QEvent* event)
     if (event->type() == QEvent::Resize && (watched == m_leftFrame || watched == m_centreFrame))
         syncPaletteBar();
     if (event->type() == QEvent::Resize && watched == m_centreFrame && m_curves)
-        QTimer::singleShot(0, m_curves, [c = m_curves] { c->fitModeNames(); }); // after the layout
+        QTimer::singleShot(0, m_curves, [this] { // after the layout
+            updateColumnTitle(1);
+            m_curves->fitModeNames();
+        });
     // The page claims the keys of its commands while focus is on it (scope widget:color_page):
     // ShortcutOverride keeps the window shortcuts from taking them, the key press triggers.
     // A text field keeps its own keys (Ctrl+C copies text there, Backspace deletes).

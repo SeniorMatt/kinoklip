@@ -32,6 +32,7 @@
 #include <QDir>
 #include <QEvent>
 #include <QFileInfo>
+#include <QFontMetrics>
 #include <QFormLayout>
 #include <QHBoxLayout>
 #include <QInputDialog>
@@ -213,6 +214,16 @@ void sizeField(QWidget* field, bool capWidth)
     }
 }
 
+/// The header's label column: kHeaderLabelWidth, wider for a translation with longer words
+/// (spec 380.2). The texts are the ones given to addField, already translated.
+int headerLabelWidth(const QFont& font, std::initializer_list<QString> texts)
+{
+    int width = kHeaderLabelWidth;
+    for (const QString& text : texts)
+        width = std::max(width, QFontMetrics(font).horizontalAdvance(text) + 2);
+    return std::min(width, kLabelWidth);
+}
+
 /// A form with the spacing scale and labels in one aligned column.
 QFormLayout* makeForm(QWidget* page)
 {
@@ -243,6 +254,7 @@ void addField(QFormLayout* form, const QString& text, QWidget* field, int labelW
     }
     auto* label = new QLabel(text);
     label->setFixedWidth(labelWidth);
+    label->setWordWrap(true); // a long translation takes a second line, it is not cut
     label->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
     deliver::dimLabel(label);
     sizeField(field, capWidth);
@@ -408,7 +420,8 @@ void RenderSettingsPanel::buildResolvePresetBand(QVBoxLayout* layout)
     presetLayout->setContentsMargins(kSideMargin, 14, 0, 15);
     presetLayout->setSpacing(kHeaderGap);
     auto* presetLabel = new QLabel(tr("Preset"));
-    presetLabel->setFixedWidth(kHeaderLabelWidth);
+    presetLabel->setFixedWidth(
+        headerLabelWidth(font(), {tr("Preset"), tr("Filename"), tr("Location")}));
     presetLabel->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
     deliver::dimLabel(presetLabel);
     m_presetButton = new deliver::PresetButton;
@@ -520,7 +533,7 @@ RenderSettingsPanel::RenderSettingsPanel(AppContext& ctx, ExportPresets* presets
         footer->setLines(true, false);
         footer->setFixedHeight(kFooterHeight);
         auto* bottom = new QHBoxLayout(footer);
-        bottom->setContentsMargins(30, 13, 20, 13);
+        bottom->setContentsMargins(20, 13, 16, 13);
         bottom->setSpacing(10);
         auto* sizeLabel = new QLabel(tr("Estimated File Size"));
         deliver::dimLabel(sizeLabel);
@@ -541,7 +554,7 @@ RenderSettingsPanel::RenderSettingsPanel(AppContext& ctx, ExportPresets* presets
         bottom->addWidget(m_cancelEdit);
         m_addButton = new deliver::PillButton(tr("Add to Render Queue"));
         m_addButton->setObjectName(QStringLiteral("RenderAddToQueue"));
-        m_addButton->setFixedWidth(172);
+        m_addButton->setFixedWidth(std::max(172, m_addButton->sizeHint().width() - 12));
         m_addButton->setDefault(true);
         bottom->addWidget(m_addButton);
         layout->addWidget(footer);
@@ -703,18 +716,20 @@ QWidget* RenderSettingsPanel::buildResolveHeader()
     m_fileName = new QLineEdit;
     m_fileName->setObjectName(QStringLiteral("RenderFileName"));
     m_fileName->setMaximumWidth(kHeaderFieldWidth);
-    addField(fileForm, tr("Filename"), m_fileName, kHeaderLabelWidth, false);
+    const int headerWidth
+        = headerLabelWidth(font(), {tr("Preset"), tr("Filename"), tr("Location")});
+    addField(fileForm, tr("Filename"), m_fileName, headerWidth, false);
     m_location = new QLineEdit;
     m_location->setObjectName(QStringLiteral("RenderLocation"));
     sizeField(m_location, false);
     m_location->setMaximumWidth(kHeaderFieldWidth);
     auto* browse = new deliver::PillButton(tr("Browse"));
-    browse->setFixedSize(70, 22);
+    browse->setFixedSize(std::max(70, browse->sizeHint().width() - 16), 22);
     browse->setToolTip(tr("Choose the render location"));
     auto* locationRow = row({m_location, browse}, false);
     locationRow->layout()->setSpacing(kHeaderGap - 1);
     static_cast<QHBoxLayout*>(locationRow->layout())->setStretch(0, 1);
-    addField(fileForm, tr("Location"), locationRow, kHeaderLabelWidth, false);
+    addField(fileForm, tr("Location"), locationRow, headerWidth, false);
     connect(browse, &QPushButton::clicked, this, &RenderSettingsPanel::browseLocation);
     connect(m_fileName, &QLineEdit::textChanged, this, &RenderSettingsPanel::updateResultPath);
     connect(m_location, &QLineEdit::textChanged, this, &RenderSettingsPanel::updateResultPath);
@@ -802,7 +817,7 @@ QWidget* RenderSettingsPanel::buildVideoTab()
     m_hwTest->setObjectName(QStringLiteral("RenderTestHardware"));
     if (style::resolveLook()) {
         m_hwTest->setFixedHeight(kFieldHeight);
-        m_hwTest->setMaximumWidth(kFieldWidth);
+        m_hwTest->setMaximumWidth(std::max(kFieldWidth, m_hwTest->sizeHint().width()));
     }
     m_hwTest->setToolTip(tr("Tries every hardware encoder again in a separate process, so a "
                             "faulty graphics driver cannot take Kinoklip down."));

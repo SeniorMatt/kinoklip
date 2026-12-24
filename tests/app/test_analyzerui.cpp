@@ -159,6 +159,24 @@ private slots:
         QVERIFY(!m.mute());
     }
 
+    // 380.1: in a narrow panel the boxes over the spectrum go to two rows, so their texts
+    // can still be read.
+    void theSpectrumBoxesKeepTheirTextInANarrowPanel()
+    {
+        Fixture f;
+        f.showAudio();
+        AnalyzerPanel* p = f.audio()->analyzer();
+        QVERIFY(p);
+        p->setFixedWidth(1100);
+        QTRY_COMPARE(p->slopeBox()->y(), p->sourceBox()->y());
+        p->setFixedWidth(470);
+        QTRY_VERIFY(p->slopeBox()->y() > p->sourceBox()->y());
+        for (QComboBox* box : {p->sourceBox(), p->slopeBox(), p->smoothingBox()})
+            QVERIFY2(box->width()
+                    >= box->fontMetrics().horizontalAdvance(box->currentText()) + 16,
+                qPrintable(box->objectName()));
+    }
+
     void aReadingMovesTheDisplays()
     {
         Fixture f;

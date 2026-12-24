@@ -115,6 +115,7 @@ private:
     QPointer<ColorSession> m_session;
     Project* m_project = nullptr;
     QListWidget* m_list = nullptr;
+    class QLabel* m_emptyHint = nullptr; ///< over the list while an album is empty
     QTreeWidget* m_albums = nullptr;
     Source m_source = Source::Project;
     quint64 m_albumId = 1;

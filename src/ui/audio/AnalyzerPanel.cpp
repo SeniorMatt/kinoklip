@@ -175,6 +175,36 @@ void GoniometerView::paintEvent(QPaintEvent*)
 
 // ---- AnalyzerPanel ----
 
+void AnalyzerPanel::arrangeOptions(bool twoRows)
+{
+    auto* grid = static_cast<QGridLayout*>(m_options->layout());
+    const QList<QWidget*> widgets {m_source, m_hold, m_slope, m_smoothing};
+    for (QWidget* w : widgets)
+        grid->removeWidget(w);
+    for (int i = 0; i < widgets.size(); ++i)
+        grid->addWidget(widgets[i], twoRows ? i / 2 : 0, twoRows ? i % 2 : i);
+    for (int c = 0; c <= widgets.size(); ++c)
+        grid->setColumnStretch(c, c == (twoRows ? 2 : widgets.size()) ? 1 : 0);
+}
+
+bool AnalyzerPanel::eventFilter(QObject* watched, QEvent* event)
+{
+    // In a narrow panel one row squeezes the boxes until no text can be read: two rows then
+    // (spec 380.1).
+    if (watched == m_options && event->type() == QEvent::Resize) {
+        const auto* grid = static_cast<QGridLayout*>(m_options->layout());
+        const int need = m_source->sizeHint().width() + m_hold->sizeHint().width()
+            + m_slope->sizeHint().width() + m_smoothing->sizeHint().width()
+            + 3 * grid->horizontalSpacing();
+        const bool twoRows = m_options->width() < need;
+        if (twoRows != m_twoRows) {
+            m_twoRows = twoRows;
+            arrangeOptions(twoRows);
+        }
+    }
+    return PanelFrame::eventFilter(watched, event);
+}
+
 AnalyzerPanel::AnalyzerPanel(
     AppContext& ctx, MixerController* controller, MeterModel* meters, QWidget* parent)
     : PanelFrame(tr("Analyzer"), parent)
@@ -203,7 +233,9 @@ AnalyzerPanel::AnalyzerPanel(
 
     // Left: spectrum with its options.
     auto* left = new QVBoxLayout;
-    auto* options = new QHBoxLayout;
+    m_options = new QWidget;
+    auto* options = new QGridLayout(m_options);
+    options->setContentsMargins(0, 0, 0, 0);
     m_source = new QComboBox;
     m_source->setObjectName(QStringLiteral("SpectrumSource"));
     m_source->setToolTip(tr("What the spectrum shows: the main mix, or one track or bus on its "
@@ -230,12 +262,9 @@ AnalyzerPanel::AnalyzerPanel(
     m_smoothing->setCurrentIndex(int(m_display.smoothing()));
     m_smoothing->setToolTip(tr("How much the bars lag behind the sound: slow is calmer to read, "
                                "none shows every change."));
-    options->addWidget(m_source);
-    options->addWidget(m_hold);
-    options->addWidget(m_slope);
-    options->addWidget(m_smoothing);
-    options->addStretch(1);
-    left->addLayout(options);
+    arrangeOptions(false);
+    m_options->installEventFilter(this);
+    left->addWidget(m_options);
     m_view = new SpectrumView(&m_display);
     left->addWidget(m_view, 1);
     layout->addLayout(left, 3);

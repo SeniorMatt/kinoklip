@@ -948,9 +948,14 @@ private slots:
         QCOMPARE(tree->topLevelItem(0)->childCount(), 1);
         QCOMPARE(tree->topLevelItem(0)->child(0)->text(0), QStringLiteral("Night"));
         QCOMPARE(gal->list()->count(), 0);
+        // 380.4: an empty album says what to do, a filled one does not.
+        auto* hint = gal->findChild<QLabel*>(QStringLiteral("ColorGalleryHint"));
+        QVERIFY(hint);
+        QVERIFY(!hint->isHidden());
         // Moving between albums (what dropping a still on an album does).
         QCOMPARE(gal->dropStill(id, ColorGallery::Source::Project, album), id);
         QCOMPARE(gal->list()->count(), 1); // the list shows the album being viewed
+        QVERIFY(hint->isHidden());
         gal->selectAlbum(ColorGallery::Source::Project, album);
         QCOMPARE(gal->list()->count(), 1);
         gal->selectAlbum(ColorGallery::Source::Project, 1);

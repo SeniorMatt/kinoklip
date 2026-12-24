@@ -298,6 +298,17 @@ ColorGallery::ColorGallery(ColorSession* session, Project* project, QWidget* par
     m_list->setToolTip(tr("Double-click a still to wipe the viewer with it, middle-click to "
                           "apply its grade; right-click for more"));
     m_list->viewport()->installEventFilter(this);
+    // An empty album says what to do (spec 380.4).
+    auto* hintLayout = new QVBoxLayout(m_list->viewport());
+    m_emptyHint = new QLabel(tr("No stills yet. Grab Still keeps the current frame and its "
+                                "grade here."),
+        m_list->viewport());
+    m_emptyHint->setObjectName(QStringLiteral("ColorGalleryHint"));
+    m_emptyHint->setWordWrap(true);
+    m_emptyHint->setAlignment(Qt::AlignCenter);
+    m_emptyHint->setForegroundRole(QPalette::PlaceholderText);
+    m_emptyHint->setAttribute(Qt::WA_TransparentForMouseEvents);
+    hintLayout->addWidget(m_emptyHint);
     m_list->setContextMenuPolicy(Qt::CustomContextMenu);
     layout->addWidget(m_list, 1);
 
@@ -856,6 +867,8 @@ void ColorGallery::refresh()
     const quint64 current = m_source == Source::Memories ? 0 : currentStill();
     const int currentRow = m_list->currentRow();
     m_list->clear();
+    m_emptyHint->setVisible(m_source != Source::Memories
+        && gallery(m_source)->stillsIn(m_albumId).empty());
     if (m_wipeStill && !stillFor(m_wipeStill)) {
         m_wipeStill = 0;
         emit wipeStillChanged(0);
