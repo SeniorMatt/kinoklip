@@ -22,7 +22,6 @@ Version 0.20.0:
 - [ ] Audio: playback on real 5.1 and 7.1 speakers (today a stereo mix is played), and loudness of 5.1 measured with the surround weights
 - [ ] Plugins: point parameters with on-screen handles, a second input and mask inputs, multi-pass effects (a puppet-pin warp, trackers) in plugin API 2
 - [x] Color: Color Match palette: Shot Match to another clip, and a colour chart (spec 315)
-- [ ] Background Removal: Keep / Remove brush to correct the model by hand
 - [ ] Media: tutorials for newcomers: a start-here series in the guide and on the website (user request: "there is almost no tutorials for Kinoklip")
 - [ ] Platform: a Flathub submission (a Kinoklip Flatpak repository already exists)
 - [ ] Platform: fewer dropped frames on the first play of 4K HEVC
@@ -72,7 +71,6 @@ Version 0.20.0:
 - [ ] Compositing: Magic Mask / Object Removal in the node graph (optional local open model); not started: Background Removal's matting code (`src/matting`) only makes a whole-picture foreground matte of a media file and has no point or stroke prompts and no inpainting, so it cannot be reused with modest effort
 - [ ] Compositing: 3D: models with bones (skinned and morph animation), compressed glTF and FBX (user request, #82)
 - [ ] Media: reading Resolve project files (.drp) directly, at least cuts and clips (user request, #88)
-- [ ] Tracking: add and remove points of a Planar Tracker shape after it was drawn (user request, #92)
 
 ### Color
 
@@ -143,6 +141,8 @@ Version 0.20.0:
 
 ## Done
 
+- [x] Tracking: add and remove points of a Planar Tracker shape after it was drawn (user request, #92)
+- [x] Background Removal: Keep / Remove brush to correct the model by hand
 - [x] Color: effects on a node, limited by its window or qualifier, with keyframes (specs 233, 372)
 - [x] Platform: nightly builds every day from the latest code for Linux, ARM, Windows and the Flatpak nightly branch, published only when the full tests pass
 - [x] Platform: opt-in updater on Windows (Check for Updates, download, verify, restart); the one for macOS is part of the macOS line
