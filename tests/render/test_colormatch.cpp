@@ -19,7 +19,7 @@
 
 using namespace kk;
 using namespace kk::test;
-namespace cm = kk::colormatch;
+namespace colormatcher = kk::colormatch;
 namespace go = kk::gradeops;
 namespace gk = kk::gradekeys;
 
@@ -68,15 +68,15 @@ QImage shot(const QImage& source, std::array<double, 3> gain, double power = 1.0
     return out;
 }
 
-std::array<double, 3> labOf(const cm::Rgb& encoded)
+std::array<double, 3> labOf(const colormatcher::Rgb& encoded)
 {
-    cm::Rgb linear;
+    colormatcher::Rgb linear;
     for (int k = 0; k < 3; ++k)
         linear[size_t(k)] = grademath::chartDecode(grademath::ChartGamma::SRgb, encoded[size_t(k)]);
-    return cm::labOfLinear(linear);
+    return colormatcher::labOfLinear(linear);
 }
 
-cm::Rgb rgbAt(const QImage& image, int x, int y)
+colormatcher::Rgb rgbAt(const QImage& image, int x, int y)
 {
     const QRgb c = image.pixel(x, y);
     return {qRed(c) / 255.0f, qGreen(c) / 255.0f, qBlue(c) / 255.0f};
@@ -89,24 +89,24 @@ double meanError(const QImage& a, const QImage& b)
     int n = 0;
     for (int y = 12; y < 88; y += 3)
         for (int x = 2; x < a.width(); x += 3, ++n)
-            sum += cm::deltaE(labOf(rgbAt(a, x, y)), labOf(rgbAt(b, x, y)));
+            sum += colormatcher::deltaE(labOf(rgbAt(a, x, y)), labOf(rgbAt(b, x, y)));
     return sum / n;
 }
 
 /// @p target with the match to @p reference applied, through a real corrector node.
-QImage matched(const QImage& target, const QImage& reference, cm::Correction* out = nullptr)
+QImage matched(const QImage& target, const QImage& reference, colormatcher::Correction* out = nullptr)
 {
-    std::vector<cm::Rgb> t, r;
-    cm::addFrame(target, t);
-    cm::addFrame(reference, r);
-    const cm::Correction c = cm::solve(t, r);
+    std::vector<colormatcher::Rgb> t, r;
+    colormatcher::addFrame(target, t);
+    colormatcher::addFrame(reference, r);
+    const colormatcher::Correction c = colormatcher::solve(t, r);
     if (out)
         *out = c;
     QImage image = target.convertToFormat(QImage::Format_ARGB32_Premultiplied);
     if (!c.valid)
         return image;
     ClipGrade grade;
-    cm::write(c, *grade.node(go::initialize(grade)));
+    colormatcher::write(c, *grade.node(go::initialize(grade)));
     render::applyGrade(grade, 0, image);
     return image;
 }
@@ -212,7 +212,7 @@ private slots:
         // The same light on both: the forest must not turn the face green (or magenta).
         const QImage face = scene(kFace);
         const QImage forest = scene(kForest);
-        cm::Correction c;
+        colormatcher::Correction c;
         const QImage out = matched(face, forest, &c);
         double worst = 0;
         for (int x = 5; x < 160; x += 20) {
@@ -230,7 +230,7 @@ private slots:
     {
         QImage black(64, 36, QImage::Format_RGB32);
         black.fill(Qt::black);
-        cm::Correction c;
+        colormatcher::Correction c;
         matched(black, scene(kStreet), &c);
         QVERIFY(!c.valid);
     }
@@ -246,7 +246,7 @@ private slots:
         for (int y = 20; y < 180; ++y) {
             for (int x = 40; x < 280; ++x) {
                 const int patch = ((y - 20) / 40) * 6 + (x - 40) / 40;
-                const cm::Rgb ref = cm::referenceLinear(patch);
+                const colormatcher::Rgb ref = colormatcher::referenceLinear(patch);
                 int v[3];
                 for (int k = 0; k < 3; ++k) {
                     const double l = camera[k * 3] * ref[0] + camera[k * 3 + 1] * ref[1]
@@ -258,26 +258,26 @@ private slots:
                 picture.setPixel(x, y, qRgb(v[0], v[1], v[2]));
             }
         }
-        const cm::Quad quad {QPointF(40 / 320.0, 0.1), QPointF(280 / 320.0, 0.1),
+        const colormatcher::Quad quad {QPointF(40 / 320.0, 0.1), QPointF(280 / 320.0, 0.1),
             QPointF(280 / 320.0, 0.9), QPointF(40 / 320.0, 0.9)};
         const auto g24 = grademath::ChartGamma::Gamma24;
-        const cm::ChartSolve s = cm::solveChart(cm::samplePatches(picture, quad), g24, g24);
+        const colormatcher::ChartSolve s = colormatcher::solveChart(colormatcher::samplePatches(picture, quad), g24, g24);
         QVERIFY(s.valid);
         double before = 0, after = 0;
-        for (int i = 0; i < cm::kPatches; ++i) {
-            before += s.errorBefore[size_t(i)] / cm::kPatches;
-            after += s.errorAfter[size_t(i)] / cm::kPatches;
+        for (int i = 0; i < colormatcher::kPatches; ++i) {
+            before += s.errorBefore[size_t(i)] / colormatcher::kPatches;
+            after += s.errorAfter[size_t(i)] / colormatcher::kPatches;
         }
         qInfo("chart mean Delta E %.2f -> %.2f, exposure %.2f", before, after, s.exposure);
         QVERIFY(after < 2.0 && after < 0.3 * before);
         QVERIFY(s.exposure > 0.3);
         // The node does what the solve says.
         ClipGrade grade;
-        cm::write(s, g24, g24, *grade.node(go::initialize(grade)));
+        colormatcher::write(s, g24, g24, *grade.node(go::initialize(grade)));
         QImage out = picture.convertToFormat(QImage::Format_ARGB32_Premultiplied);
         render::applyGrade(grade, 0, out);
-        const auto patches = cm::samplePatches(out, quad);
-        for (int i = 0; i < cm::kPatches; ++i)
+        const auto patches = colormatcher::samplePatches(out, quad);
+        for (int i = 0; i < colormatcher::kPatches; ++i)
             for (int k = 0; k < 3; ++k)
                 QVERIFY(std::fabs(patches[size_t(i)][size_t(k)]
                             - std::clamp(s.after[size_t(i)][size_t(k)], 0.0f, 1.0f))
@@ -286,11 +286,11 @@ private slots:
 
     void perspectiveGrid()
     {
-        const cm::Quad q {QPointF(0.1, 0.1), QPointF(0.8, 0.2), QPointF(0.7, 0.9),
+        const colormatcher::Quad q {QPointF(0.1, 0.1), QPointF(0.8, 0.2), QPointF(0.7, 0.9),
             QPointF(0.2, 0.7)};
         const double uv[4][2] = {{0, 0}, {1, 0}, {1, 1}, {0, 1}};
         for (int i = 0; i < 4; ++i)
-            QVERIFY(QLineF(cm::gridPoint(q, uv[i][0], uv[i][1]), q[size_t(i)]).length() < 1e-9);
+            QVERIFY(QLineF(colormatcher::gridPoint(q, uv[i][0], uv[i][1]), q[size_t(i)]).length() < 1e-9);
     }
 
     void shotMatchOfClips()
