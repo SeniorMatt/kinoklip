@@ -227,7 +227,7 @@ AudioPage::AudioPage(AppContext& ctx, TimelineController* controller, QWidget* p
     // A clicked strip shows its track's effects in the Inspector; a double-clicked slot opens
     // its controls there.
     connect(m_mixer, &MixerPanel::stripSelected, this, [this](const MixTarget& target) {
-        if (!target.isBus())
+        if (target.isTrack())
             m_inspector->showTrack(target.id);
     });
     connect(m_mixer, &MixerPanel::effectOpenRequested, this,
@@ -266,6 +266,14 @@ void AudioPage::connectActions()
         connect(add, &QAction::triggered, this, [this] {
             m_mixerController->edit(tr("Add Bus"), [](TimelineData& d) {
                 mixerops::addBus(d, false);
+                return true;
+            });
+        });
+    }
+    if (QAction* add = registryAction(m_ctx, "audio.add_vca")) {
+        connect(add, &QAction::triggered, this, [this] {
+            m_mixerController->edit(tr("Add VCA Group"), [](TimelineData& d) {
+                mixerops::addVca(d);
                 return true;
             });
         });

@@ -16,7 +16,8 @@ struct MixTarget
 {
     enum class Kind {
         Track,
-        Bus
+        Bus,
+        Vca ///< a VCA group (spec 386)
     };
     Kind kind = Kind::Track;
     quint64 id = 0;
@@ -25,7 +26,11 @@ struct MixTarget
     [[nodiscard]] static MixTarget track(quint64 trackId) { return {Kind::Track, trackId}; }
     /// The bus with BusData::id @p busId.
     [[nodiscard]] static MixTarget bus(int busId) { return {Kind::Bus, quint64(busId)}; }
+    /// The VCA group with VcaData::id @p vcaId.
+    [[nodiscard]] static MixTarget vca(int vcaId) { return {Kind::Vca, quint64(vcaId)}; }
     [[nodiscard]] bool isBus() const { return kind == Kind::Bus; }
+    [[nodiscard]] bool isTrack() const { return kind == Kind::Track; }
+    [[nodiscard]] bool isVca() const { return kind == Kind::Vca; }
 
     friend bool operator==(const MixTarget&, const MixTarget&) = default;
 };
@@ -74,6 +79,38 @@ bool setTrackMono(TimelineData& data, quint64 trackId, bool mono);
 bool setTrackSurround(TimelineData& data, quint64 trackId, const SurroundPan& pan);
 /// Sets the automation mode of track @p trackId. Returns whether anything changed.
 bool setAutomationMode(TimelineData& data, quint64 trackId, AutomationMode mode);
+
+// ---- VCA groups (spec 386) ----
+
+/// The VCA group with id @p vcaId, or nullptr.
+[[nodiscard]] VcaData* vca(TimelineData& data, int vcaId);
+/// The VCA group with id @p vcaId, or nullptr (const).
+[[nodiscard]] const VcaData* vca(const TimelineData& data, int vcaId);
+/// The id under which the fader and mute curves of VCA @p vcaId are addressed by the automation
+/// functions below that take a track id (writeAutomation(), trimAutomation(), clearAutomation(),
+/// setAutomationMode()).
+[[nodiscard]] quint64 vcaAutomationId(int vcaId);
+/// Adds an empty VCA group and returns its id.
+int addVca(TimelineData& data);
+/// Deletes VCA group @p vcaId; its tracks are no longer in a group. Returns whether anything
+/// changed.
+bool removeVca(TimelineData& data, int vcaId);
+/// Renames VCA group @p vcaId (empty = automatic name). Returns whether anything changed.
+bool renameVca(TimelineData& data, int vcaId, const QString& name);
+/// Puts track @p trackId into VCA group @p vcaId (0 = none). A track is in one group at most.
+/// Returns whether anything changed.
+bool setTrackVca(TimelineData& data, quint64 trackId, int vcaId);
+/// Ids of the tracks in VCA group @p vcaId, in track order.
+[[nodiscard]] QVector<quint64> vcaTracks(const TimelineData& data, int vcaId);
+/// Level (dB) VCA group @p vca adds at timeline frame @p frame (its curve while read, else the
+/// static fader); kFaderMinDb means silence.
+[[nodiscard]] double vcaDbAt(const VcaData& vca, double frame);
+/// True if @p vca is muted at timeline frame @p frame (Mute curve while read).
+[[nodiscard]] bool vcaMutedAt(const VcaData& vca, double frame);
+/// The VCA group of @p track, or nullptr.
+[[nodiscard]] const VcaData* vcaOf(const TimelineData& data, const TrackData& track);
+/// True if a track or a VCA group with tracks is soloed.
+[[nodiscard]] bool anySolo(const TimelineData& data);
 
 // ---- Sends, aux buses, phase invert (spec 137) ----
 

@@ -43,6 +43,9 @@ public:
     [[nodiscard]] std::optional<MixTarget> selectedTarget() const { return m_selected; }
     /// Selects @p target (draws its frame; emits stripSelected() when it changed).
     void selectTarget(const MixTarget& target);
+    /// Shows only VCA group @p vcaId, its tracks and the buses (0 = every strip again).
+    void setSpill(int vcaId);
+    [[nodiscard]] int spill() const { return m_spill; }
 
 signals:
     /// A strip was clicked: the Inspector should show that track's effects.
@@ -64,6 +67,7 @@ private:
     QVector<MixerStrip*> m_strips;
     QVector<MixTarget> m_targets; ///< what m_strips show, in order
     std::optional<MixTarget> m_selected;
+    int m_spill = 0; ///< the VCA group shown alone (view state, not saved)
 };
 
 } // namespace kk

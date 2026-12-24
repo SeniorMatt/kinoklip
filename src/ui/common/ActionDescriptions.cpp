@@ -787,6 +787,8 @@ const Description kDescriptions[] = {
         QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Color page: pastes the copied grade onto the current clip.")},
     {"audio.add_bus",
         QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Adds a stereo audio bus to the mixer.")},
+    {"audio.add_vca",
+        QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Adds a VCA group to the mixer: one fader that moves the level of several tracks together.")},
     {"audio.reset_loudness",
         QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Restarts the loudness measurement.")},
     {"audio.float_viewer",

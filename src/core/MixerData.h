@@ -187,6 +187,7 @@ struct TrackMix
     /// stereo pan is then bypassed.
     SurroundPan surround;
     QVector<int> buses {kMainBusId}; ///< bus ids the track feeds (none = not heard)
+    int vca = 0; ///< the VCA group the track is in (VcaData::id), 0 = none
     AutomationMode automation = AutomationMode::Read;
     /// The effect slots of the track (spec 133): audio effects of the same registry and
     /// processors as a clip's, run in list order on the whole track after its clips (and their
@@ -214,6 +215,22 @@ struct BusData
     friend bool operator==(const BusData&, const BusData&) = default;
 };
 
+/// A VCA group (spec 386): one fader that moves the level of several tracks together. No sound
+/// runs through it: its level in dB is added to the fader of every member track (TrackMix::vca),
+/// so the levels between the members stay, and its mute and solo act on all of them.
+struct VcaData
+{
+    int id = 0; ///< stable, unique within the timeline (> 0)
+    QString name; ///< empty = automatic ("VCA <id>")
+    bool muted = false;
+    bool solo = false;
+    /// Only the fader (strip.volumeDb), the automation mode and the curves "volumeDb" and
+    /// "mute" are used.
+    TrackMix mix;
+
+    friend bool operator==(const VcaData&, const VcaData&) = default;
+};
+
 /// The timeline's buses and output selection (TimelineData::mixer).
 struct MixerData
 {
@@ -222,6 +239,8 @@ struct MixerData
     /// Master bus format: Stereo (default) or 5.1. Stored in the project; old projects are stereo.
     BusFormat format = BusFormat::Stereo;
     int nextBusId = kMainBusId + 1;
+    std::vector<VcaData> vcas; ///< VCA groups (spec 386), in mixer order
+    int nextVcaId = 1;
 
     friend bool operator==(const MixerData&, const MixerData&) = default;
 };
@@ -240,6 +259,8 @@ inline const QString kEffectPrefix = QStringLiteral("fx.");
 
 /// Display name of @p bus ("Bus 2" when unnamed).
 [[nodiscard]] QString busDisplayName(const BusData& bus);
+/// Display name of @p vca ("VCA 1" when unnamed).
+[[nodiscard]] QString vcaDisplayName(const VcaData& vca);
 /// Stable string of an automation mode ("off", "read", "touch", "write", "latch", "trim").
 [[nodiscard]] QString automationModeToString(AutomationMode mode);
 /// Parses automationModeToString(); unknown text gives @p fallback.

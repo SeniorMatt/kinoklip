@@ -337,6 +337,44 @@ private slots:
         QCOMPARE(f.steps(), steps + 3);
     }
 
+    void vcaGroupStripAssignAndSpill()
+    {
+        Fixture f;
+        f.showAudio();
+        int steps = f.steps();
+        // A new group from a track's strip.
+        f.strip(MixTarget::track(f.a1()))->assignVca(-1);
+        QCOMPARE(int(f.data().mixer.vcas.size()), 1);
+        const int id = f.data().mixer.vcas[0].id;
+        QCOMPARE(f.data().audioTracks[0].mix.vca, id);
+        QCOMPARE(f.steps(), ++steps);
+        MixerStrip* s = f.strip(MixTarget::vca(id));
+        QVERIFY(s);
+        QVERIFY(s->spillButton());
+        QVERIFY(!s->panKnob());
+        QVERIFY(!s->openEq());
+        const QPoint cap = s->fader()->capRect().center();
+        drag(s->fader(), cap, cap + QPoint(0, 30));
+        QVERIFY(f.data().mixer.vcas[0].mix.strip.volumeDb < 0.0);
+        QCOMPARE(f.data().audioTracks[0].mix.strip.volumeDb, 0.0);
+        QCOMPARE(f.steps(), ++steps);
+        s->muteButton()->click();
+        QVERIFY(f.data().mixer.vcas[0].muted);
+        s->soloButton()->click();
+        QVERIFY(f.data().mixer.vcas[0].solo);
+        QCOMPARE(f.steps(), steps += 2);
+        // Spill shows the group, its track and the buses only; again brings all back.
+        const qsizetype all = f.audio()->mixer()->strips().size();
+        s->spillButton()->click();
+        QTRY_COMPARE(f.audio()->mixer()->spill(), id);
+        QCOMPARE(f.audio()->mixer()->strips().size(),
+            qsizetype(2 + f.data().mixer.buses.size()));
+        f.strip(MixTarget::vca(id))->spillButton()->click();
+        QTRY_COMPARE(f.audio()->mixer()->strips().size(), all);
+        f.action("audio.add_vca")->trigger();
+        QCOMPARE(int(f.data().mixer.vcas.size()), 2);
+    }
+
     void spec23_22_longTrackNamesElideInTheStrip()
     {
         Fixture f;

@@ -485,6 +485,7 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 | Entry | Shortcut (default Resolve keymap) | What it does |
 |---|---|---|
 | Add Bus |  | Adds a stereo audio bus to the mixer. |
+| Add VCA Group |  | Adds a VCA group to the mixer: one fader that moves the level of several tracks together. |
 | Reset Loudness Meter |  | Restarts the loudness measurement. |
 | Float Viewer (toggle) |  | Puts the small viewer of the Audio page in its own window, and back. |
 
@@ -1040,6 +1041,7 @@ Preferences > UI Settings > Menu layout offers the menus above (Resolve, the def
 | Audio Scrubbing (toggle) | Shift+S | Play a short piece of the sound while the playhead is dragged or stepped |
 | Mixer (toggle) |  | Shows or hides the Mixer panel. |
 | Add Bus |  | Adds a stereo audio bus to the mixer. |
+| Add VCA Group |  | Adds a VCA group to the mixer: one fader that moves the level of several tracks together. |
 | Reset Loudness Meter |  | Restarts the loudness measurement. |
 
 ## Streamlined Help

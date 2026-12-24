@@ -211,8 +211,7 @@ void AudioMixer::mixTimeline(const TimelineData& tl, const NestedTimelines& nest
         std::fill_n(m_tapDest, count, 0.0f);
 
     const qint64 now = m_clock.elapsed();
-    const bool anySolo = std::any_of(
-        tl.audioTracks.begin(), tl.audioTracks.end(), [](const TrackData& t) { return t.solo; });
+    const bool anySolo = mixerops::anySolo(tl);
     const double framesPerSample = double(tl.fps.num) / (double(kSampleRate) * tl.fps.den);
 
     // ---- Key (side chain) sources, spec 136 ----
@@ -454,10 +453,14 @@ void AudioMixer::mixTimeline(const TimelineData& tl, const NestedTimelines& nest
                 level->mono = track.mix.mono;
             }
             // Solo silences the other tracks; a Mute curve (spec 139) replaces the mute button.
-            const bool soloSilenced = anySolo && !track.solo;
+            // A VCA group (spec 386) adds its level and its mute and solo to its tracks.
+            const VcaData* vca = mixerops::vcaOf(tl, track);
+            const bool soloSilenced = anySolo && !track.solo && !(vca && vca->solo);
             const bool muteCurve = mixerops::readsAutomation(track.mix, mixkeys::kMute);
+            const bool vcaOff = vca && vca->muted
+                && !mixerops::readsAutomation(vca->mix, mixkeys::kMute);
             // A muted track is not decoded, except while its gain still glides down to 0.
-            const bool wanted = (!soloSilenced && (muteCurve || !track.muted))
+            const bool wanted = (!soloSilenced && !vcaOff && (muteCurve || !track.muted))
                 || proc.currentGain() > 0.0f;
             // Track effect slots (spec 133): the track's clips are summed, then run through the
             // slots. A slot that delays the sound (Noise Reduction) is compensated like a clip's:
@@ -516,6 +519,11 @@ void AudioMixer::mixTimeline(const TimelineData& tl, const NestedTimelines& nest
                 g.gain = !soloSilenced && !mixerops::mutedAt(track, frame)
                     ? dbToGain(mixerops::faderDbAt(track, frame))
                     : 0.0f;
+                if (vca) {
+                    g.gain *= !mixerops::vcaMutedAt(*vca, frame)
+                        ? dbToGain(mixerops::vcaDbAt(*vca, frame))
+                        : 0.0f;
+                }
                 if (m_surroundOut || monoBus)
                     g.left = g.right = 1.0f; // the room panner replaces the stereo pan; mono has none
                 else

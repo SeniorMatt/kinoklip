@@ -40,3 +40,16 @@ the same voice cancel each other and make it thin. The button is lit while it is
    name. Your presets are in the same menu; **Delete Preset** removes one.
 
 Choosing a preset is one undo step.
+
+## Move several tracks with one fader (VCA group)
+
+A VCA group is a fader without sound of its own: it lowers or raises all its tracks together
+and keeps the balance between them.
+
+1. On the **Audio** page, right-click the name of a track strip and choose **VCA Group > New VCA
+   Group**. Add the other tracks the same way, choosing the group's name.
+2. Move the group's fader. Its **M** and **S** buttons mute and solo all its tracks.
+3. **Spill** shows only the tracks of the group next to it. Press it again to see every strip.
+4. Right-click the group's name to rename it, choose its tracks or delete it.
+
+The group's fader can be automated like a track's (Read, Touch, Latch, Write, Trim).

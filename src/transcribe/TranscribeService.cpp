@@ -22,6 +22,7 @@ TimelineData onlyAudioTracks(const TimelineData& timeline, const QSet<int>& keep
         // The choice in the dialog decides what is heard: a solo on another track must not silence
         // a chosen one, and a chosen track is heard even if its mute is on.
         t.solo = false;
+        t.mix.vca = 0;
         if (keep.contains(int(i)))
             t.muted = false;
         else

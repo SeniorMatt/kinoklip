@@ -207,6 +207,8 @@ QJsonObject trackMixToJson(const TrackMix& mix)
     if (mix.strip != def.strip)
         o[key("strip")] = stripToJson(mix.strip);
     putIf(o, "mono", mix.mono, def.mono);
+    if (mix.vca != 0)
+        o[key("vca")] = mix.vca;
     if (mix.surround != def.surround)
         o[key("surround")] = QJsonObject {{key("x"), mix.surround.x}, {key("y"), mix.surround.y},
             {key("lfe"), mix.surround.lfe}};
@@ -236,6 +238,7 @@ TrackMix trackMixFromJson(const QJsonObject& o)
     TrackMix mix;
     mix.strip = stripFromJson(o.value(key("strip")).toObject());
     mix.mono = o.value(key("mono")).toBool(false);
+    mix.vca = std::max(0, o.value(key("vca")).toInt(0));
     if (o.contains(key("surround"))) {
         const QJsonObject so = o.value(key("surround")).toObject();
         mix.surround.x = std::clamp(so.value(key("x")).toDouble(0.0), -1.0, 1.0);
@@ -287,6 +290,20 @@ QJsonObject mixerToJson(const MixerData& mixer)
     if (mixer.format != BusFormat::Stereo)
         o[key("format")] = QString(QLatin1String(formatKey(mixer.format)));
     o[key("nextBusId")] = mixer.nextBusId;
+    // VCA groups: optional keys (an older build ignores them and plays without the group gains).
+    if (!mixer.vcas.empty() || mixer.nextVcaId != 1) {
+        QJsonArray vcas;
+        for (const VcaData& v : mixer.vcas) {
+            QJsonObject vo {{key("id"), v.id}, {key("mix"), trackMixToJson(v.mix)}};
+            if (!v.name.isEmpty())
+                vo[key("name")] = v.name;
+            putIf(vo, "muted", v.muted, false);
+            putIf(vo, "solo", v.solo, false);
+            vcas.append(vo);
+        }
+        o[key("vcas")] = vcas;
+        o[key("nextVcaId")] = mixer.nextVcaId;
+    }
     return o;
 }
 
@@ -326,6 +343,21 @@ MixerData mixerFromJson(const QJsonObject& o)
     for (const BusData& b : mixer.buses)
         maxId = std::max(maxId, b.id);
     mixer.nextBusId = std::max(o.value(key("nextBusId")).toInt(maxId + 1), maxId + 1);
+    for (const QJsonValue& v : o.value(key("vcas")).toArray()) {
+        const QJsonObject vo = v.toObject();
+        VcaData vca;
+        vca.id = vo.value(key("id")).toInt(0);
+        if (vca.id <= 0 || std::any_of(mixer.vcas.begin(), mixer.vcas.end(),
+                [&](const VcaData& other) { return other.id == vca.id; }))
+            continue;
+        vca.name = vo.value(key("name")).toString();
+        vca.muted = vo.value(key("muted")).toBool(false);
+        vca.solo = vo.value(key("solo")).toBool(false);
+        vca.mix = trackMixFromJson(vo.value(key("mix")).toObject());
+        mixer.vcas.push_back(vca);
+        mixer.nextVcaId = std::max(mixer.nextVcaId, vca.id + 1);
+    }
+    mixer.nextVcaId = std::max(o.value(key("nextVcaId")).toInt(mixer.nextVcaId), mixer.nextVcaId);
     // Bus sends only go to buses that exist, and never to the bus itself.
     for (BusData& b : mixer.buses) {
         b.strip.sends.erase(std::remove_if(b.strip.sends.begin(), b.strip.sends.end(),
@@ -355,6 +387,9 @@ void repairRoutes(const MixerData& mixer, std::vector<TrackData>& tracks)
                               }),
             t.mix.buses.end());
         dropSends(t.mix.strip);
+        if (std::none_of(mixer.vcas.begin(), mixer.vcas.end(),
+                [&](const VcaData& v) { return v.id == t.mix.vca; }))
+            t.mix.vca = 0;
     }
 }
 

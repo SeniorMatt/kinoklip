@@ -541,6 +541,7 @@ const ActionSpec kActions[] = {
 
     // ---- Audio page / mixer (own "Audio" menu) ----
     {"audio", "audio.add_bus",          QT_TRANSLATE_NOOP("kk::StandardActions", "Add &Bus"), "add"},
+    {"audio", "audio.add_vca",          QT_TRANSLATE_NOOP("kk::StandardActions", "Add &VCA Group")},
     {"audio", "audio.reset_loudness",   QT_TRANSLATE_NOOP("kk::StandardActions", "&Reset Loudness Meter")},
     {"audio", "-"},
     {"audio", "audio.float_viewer",     QT_TRANSLATE_NOOP("kk::StandardActions", "&Float Viewer"), "", true},

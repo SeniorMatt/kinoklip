@@ -26,6 +26,13 @@ QString busDisplayName(const BusData& bus)
     return QCoreApplication::translate("kk::Mixer", "Bus %1").arg(bus.id);
 }
 
+QString vcaDisplayName(const VcaData& vca)
+{
+    if (!vca.name.isEmpty())
+        return vca.name;
+    return QCoreApplication::translate("kk::Mixer", "VCA %1").arg(vca.id);
+}
+
 QString automationModeToString(AutomationMode mode)
 {
     switch (mode) {

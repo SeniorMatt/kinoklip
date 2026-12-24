@@ -5111,3 +5111,17 @@ Adds to section 75. Tests: `tests/app/test_voiceover.cpp` (vo).
 | 384.5 | Compressed glTF: KHR_mesh_quantization (with KHR_texture_transform of the colour picture), EXT_meshopt_compression and KHR_draco_mesh_compression are read. KTX2 / Basis pictures (KHR_texture_basisu) are not: a model that needs them says so. | Done (test_model3d) |
 | 384.6 | FBX (binary and text): meshes, materials with pictures (inside the file or in the model's folder), the node tree, skins, blend shapes and every animation, turned to metres with Y up. | Done (test_model3d) |
 | 384.7 | Export Project Archive copies 3D models with their data, material and picture files (into Models/) and Restore points at the copies. A single-file project keeps models linked. | Done (test_model3d) |
+
+## 386. Audio page: VCA groups, Elastic Wave, more effects (0.20.0 roadmap)
+
+Follows the public Fairlight manual (VCA groups and Spill, Elastic Wave); no code or texts copied.
+
+| # | Behaviour | Status |
+|---|---|---|
+| 386.1 | **VCA group**: a mixer strip between the tracks and the buses with its own fader, Mute, Solo, automation mode and Spill button. No sound runs through it: its level in dB is added to the fader of every member track, so the levels between the members stay. Its fader at the bottom silences the group. A track is in one group at most; buses are not members. The sends a track takes Pre fader are not changed. | Done (test_automation vcaFaderMovesItsTracksAndKeepsTheirBalance) |
+| 386.2 | **Members**: a track strip's name menu has **VCA Group** (None, each group, New VCA Group); the group's name menu has Rename, **Tracks** (checked list), Clear Automation and Delete. **Audio > Add VCA Group** adds an empty one. Deleting a group or a track keeps everything else; every change is one undo step. | Done (test_audiopage vcaGroupStripAssignAndSpill) |
+| 386.3 | **Mute and Solo** of a group act on all its tracks: a soloed group is heard as if each of its tracks were soloed. | Done (vcaSoloCurvesAndSaving) |
+| 386.4 | **Automation**: the group's fader and Mute record and play like a track's (Off, Read, Touch, Latch, Write, Trim), the same samples in any block size and in the render. The curves have no lane in the timeline. | Done (vcaSoloCurvesAndSaving) |
+| 386.5 | **Spill** shows only the group, its tracks and the buses; press it again for every strip. The view is not saved. | Done (vcaGroupStripAssignAndSpill) |
+| 386.6 | Saved in the project (`mixer.vcas`, a track's `mix.vca`), optional keys: files without groups are unchanged, an older build ignores them and plays without the group levels. | Done (vcaSoloCurvesAndSaving) |
+

@@ -125,8 +125,136 @@ const BusData* bus(const TimelineData& data, int busId)
     return bus(const_cast<TimelineData&>(data), busId);
 }
 
+namespace {
+
+constexpr quint64 kVcaIdBit = quint64(1) << 62;
+
+/// Runs @p edit on the track with id @p id, or, for a vcaAutomationId(), on a stand-in track
+/// holding the VCA group's mixer settings, which are then taken back.
+template<class Edit>
+bool editAutomated(TimelineData& data, quint64 id, const Edit& edit)
+{
+    if (!(id & kVcaIdBit)) {
+        TrackData* t = audioTrack(data, id);
+        return t && edit(*t);
+    }
+    VcaData* v = vca(data, int(id & ~kVcaIdBit));
+    if (!v)
+        return false;
+    TrackData stand;
+    stand.type = TrackType::Audio;
+    stand.mix = v->mix;
+    stand.muted = v->muted;
+    const bool changed = edit(stand);
+    v->mix = stand.mix;
+    return changed;
+}
+
+} // namespace
+
+VcaData* vca(TimelineData& data, int vcaId)
+{
+    for (VcaData& v : data.mixer.vcas) {
+        if (v.id == vcaId)
+            return &v;
+    }
+    return nullptr;
+}
+
+const VcaData* vca(const TimelineData& data, int vcaId)
+{
+    return vca(const_cast<TimelineData&>(data), vcaId);
+}
+
+quint64 vcaAutomationId(int vcaId)
+{
+    return kVcaIdBit | quint64(vcaId);
+}
+
+int addVca(TimelineData& data)
+{
+    VcaData v;
+    v.id = std::max(data.mixer.nextVcaId, 1);
+    while (vca(data, v.id))
+        ++v.id;
+    data.mixer.nextVcaId = v.id + 1;
+    data.mixer.vcas.push_back(v);
+    return v.id;
+}
+
+bool removeVca(TimelineData& data, int vcaId)
+{
+    if (!vca(data, vcaId))
+        return false;
+    std::erase_if(data.mixer.vcas, [vcaId](const VcaData& v) { return v.id == vcaId; });
+    for (TrackData& t : data.audioTracks) {
+        if (t.mix.vca == vcaId)
+            t.mix.vca = 0;
+    }
+    return true;
+}
+
+bool renameVca(TimelineData& data, int vcaId, const QString& name)
+{
+    VcaData* v = vca(data, vcaId);
+    if (!v || v->name == name)
+        return false;
+    v->name = name;
+    return true;
+}
+
+bool setTrackVca(TimelineData& data, quint64 trackId, int vcaId)
+{
+    TrackData* t = audioTrack(data, trackId);
+    if (!t || t->mix.vca == vcaId || (vcaId != 0 && !vca(data, vcaId)))
+        return false;
+    t->mix.vca = vcaId;
+    return true;
+}
+
+QVector<quint64> vcaTracks(const TimelineData& data, int vcaId)
+{
+    QVector<quint64> ids;
+    for (const TrackData& t : data.audioTracks) {
+        if (vcaId != 0 && t.mix.vca == vcaId)
+            ids.append(t.id);
+    }
+    return ids;
+}
+
+double vcaDbAt(const VcaData& v, double frame)
+{
+    if (readsAutomation(v.mix, mixkeys::kVolumeDb))
+        return v.mix.automationKeys.values.value(mixkeys::kVolumeDb).valueAtTime(frame);
+    return v.mix.strip.volumeDb;
+}
+
+bool vcaMutedAt(const VcaData& v, double frame)
+{
+    if (readsAutomation(v.mix, mixkeys::kMute))
+        return v.mix.automationKeys.values.value(mixkeys::kMute).valueAtTime(frame) >= 0.5;
+    return v.muted;
+}
+
+const VcaData* vcaOf(const TimelineData& data, const TrackData& track)
+{
+    return track.mix.vca == 0 ? nullptr : vca(data, track.mix.vca);
+}
+
+bool anySolo(const TimelineData& data)
+{
+    return std::any_of(data.audioTracks.begin(), data.audioTracks.end(), [&](const TrackData& t) {
+        const VcaData* v = vcaOf(data, t);
+        return t.solo || (v && v->solo);
+    });
+}
+
 ChannelStrip* strip(TimelineData& data, const MixTarget& target)
 {
+    if (target.isVca()) {
+        VcaData* v = vca(data, int(target.id));
+        return v ? &v->mix.strip : nullptr;
+    }
     if (target.isBus()) {
         BusData* b = bus(data, int(target.id));
         return b ? &b->strip : nullptr;
@@ -142,6 +270,10 @@ const ChannelStrip* strip(const TimelineData& data, const MixTarget& target)
 
 QString targetName(const TimelineData& data, const MixTarget& target)
 {
+    if (target.isVca()) {
+        const VcaData* v = vca(data, int(target.id));
+        return v ? vcaDisplayName(*v) : QString();
+    }
     if (target.isBus()) {
         const BusData* b = bus(data, int(target.id));
         return b ? busDisplayName(*b) : QString();
@@ -250,11 +382,12 @@ bool setTrackSurround(TimelineData& data, quint64 trackId, const SurroundPan& pa
 
 bool setAutomationMode(TimelineData& data, quint64 trackId, AutomationMode mode)
 {
-    TrackData* t = audioTrack(data, trackId);
-    if (!t || t->mix.automation == mode)
-        return false;
-    t->mix.automation = mode;
-    return true;
+    return editAutomated(data, trackId, [mode](TrackData& t) {
+        if (t.mix.automation == mode)
+            return false;
+        t.mix.automation = mode;
+        return true;
+    });
 }
 
 double staticFaderDb(const TimelineData& data, const MixTarget& target)
@@ -274,9 +407,10 @@ bool offsetFader(TimelineData& data, const MixTarget& target, double deltaDb)
     s->volumeDb = shifted(s->volumeDb);
     changed |= s->volumeDb != before;
     if (!target.isBus()) {
-        TrackData* t = audioTrack(data, target.id);
-        const auto it = t->mix.automationKeys.values.find(mixkeys::kVolumeDb);
-        if (it != t->mix.automationKeys.values.end()) {
+        ParamSet& keys = target.isVca() ? vca(data, int(target.id))->mix.automationKeys
+                                        : audioTrack(data, target.id)->mix.automationKeys;
+        const auto it = keys.values.find(mixkeys::kVolumeDb);
+        if (it != keys.values.end()) {
             const double base = it->base;
             it->base = shifted(it->base);
             changed |= it->base != base;
@@ -679,11 +813,11 @@ void markStepped(Keyframe& k, const QString& key)
 bool writeAutomation(TimelineData& data, quint64 trackId, const QString& key, int64_t frame,
     double value, int64_t eraseFrom)
 {
-    TrackData* t = audioTrack(data, trackId);
+    return editAutomated(data, trackId, [&](TrackData& t) {
     double lo = 0.0, hi = 0.0;
-    if (!t || frame < 0 || !rangeOfKey(*t, key, lo, hi))
+    if (frame < 0 || !rangeOfKey(t, key, lo, hi))
         return false;
-    AnimatedValue& curve = curveOf(*t, key);
+    AnimatedValue& curve = curveOf(t, key);
     const AnimatedValue before = curve;
     // Overwrite what the control passed over since the last write (either direction).
     const int64_t from = std::min(eraseFrom, frame);
@@ -706,15 +840,13 @@ bool writeAutomation(TimelineData& data, quint64 trackId, const QString& key, in
             markStepped(curve.keys[curve.indexOf(frame)], key);
     }
     return !(curve == before);
+    });
 }
 
 bool clearAutomation(TimelineData& data, quint64 trackId, const QString& key)
 {
-    TrackData* t = audioTrack(data, trackId);
-    if (!t || !t->mix.automationKeys.values.contains(key))
-        return false;
-    t->mix.automationKeys.values.remove(key);
-    return true;
+    return editAutomated(data, trackId,
+        [&](TrackData& t) { return t.mix.automationKeys.values.remove(key) > 0; });
 }
 
 bool addAutomationPoint(
@@ -802,11 +934,11 @@ bool moveAutomationSegment(TimelineData& data, quint64 trackId, const QString& k
 bool trimAutomation(TimelineData& data, quint64 trackId, const QString& key,
     const AnimatedValue& original, int64_t fromFrame, int64_t toFrame, double offset)
 {
-    TrackData* t = audioTrack(data, trackId);
+    return editAutomated(data, trackId, [&](TrackData& t) {
     double lo = 0.0, hi = 0.0;
-    if (!t || toFrame < 0 || !rangeOfKey(*t, key, lo, hi) || !std::isfinite(offset))
+    if (toFrame < 0 || !rangeOfKey(t, key, lo, hi) || !std::isfinite(offset))
         return false;
-    AnimatedValue& curve = curveOf(*t, key);
+    AnimatedValue& curve = curveOf(t, key);
     const AnimatedValue before = curve;
     const int64_t a = std::min(fromFrame, toFrame);
     const int64_t b = std::max(fromFrame, toFrame);
@@ -839,6 +971,7 @@ bool trimAutomation(TimelineData& data, quint64 trackId, const QString& key,
     if (a < b && !curve.hasKeyAt(a))
         putOffset(a);
     return !(curve == before);
+    });
 }
 
 EffectInstance* trackEffect(TimelineData& data, quint64 trackId, quint64 effectId)

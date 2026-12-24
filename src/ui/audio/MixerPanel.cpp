@@ -140,12 +140,28 @@ void MixerPanel::selectTarget(const MixTarget& target)
     emit stripSelected(target);
 }
 
+void MixerPanel::setSpill(int vcaId)
+{
+    if (m_spill == vcaId)
+        return;
+    m_spill = vcaId;
+    sync();
+}
+
 void MixerPanel::sync()
 {
     const TimelineData& d = m_controller->data();
     QVector<MixTarget> targets;
-    for (const TrackData& t : d.audioTracks)
-        targets.append(MixTarget::track(t.id));
+    if (m_spill != 0 && !mixerops::vca(d, m_spill))
+        m_spill = 0;
+    for (const TrackData& t : d.audioTracks) {
+        if (m_spill == 0 || t.mix.vca == m_spill)
+            targets.append(MixTarget::track(t.id));
+    }
+    for (const VcaData& v : d.mixer.vcas) {
+        if (m_spill == 0 || v.id == m_spill)
+            targets.append(MixTarget::vca(v.id));
+    }
     for (const BusData& b : d.mixer.buses)
         targets.append(MixTarget::bus(b.id));
     if (targets != m_targets) {
@@ -173,6 +189,9 @@ void MixerPanel::sync()
             connect(strip, &MixerStrip::effectOpenRequested, this, &MixerPanel::effectOpenRequested);
             if (m_labels)
                 connect(strip, &MixerStrip::rowsChanged, m_labels, qOverload<>(&QWidget::update));
+            // Queued: the strips are rebuilt, the clicked one among them.
+            connect(strip, &MixerStrip::spillRequested, this,
+                [this](int vcaId, bool on) { setSpill(on ? vcaId : 0); }, Qt::QueuedConnection);
             m_rowLayout->addWidget(strip);
             m_strips.append(strip);
         }
@@ -189,8 +208,10 @@ void MixerPanel::sync()
 void MixerPanel::refreshValues()
 {
     const int64_t frame = m_ctx.project->timeline()->playhead();
-    for (MixerStrip* s : std::as_const(m_strips))
+    for (MixerStrip* s : std::as_const(m_strips)) {
+        s->setSpilled(s->target().isVca() && int(s->target().id) == m_spill);
         s->refresh(frame);
+    }
 }
 
 } // namespace kk

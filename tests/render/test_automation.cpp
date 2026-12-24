@@ -3,6 +3,7 @@
 // parameter curves in the mixer (same samples in any block size), point edits, saving.
 #include "core/AudioEffectKeys.h"
 #include "core/MixerJson.h"
+#include "core/MixerJson.h"
 #include "core/MixerOps.h"
 #include "render/AudioMixer.h"
 
@@ -173,6 +174,60 @@ private slots:
         const Signal c = mixChunks(tl, 192000, 4096);
         QVERIFY2(maxDifference(a, b) < 1e-6, qPrintable(QString::number(maxDifference(a, b))));
         QVERIFY2(maxDifference(a, c) < 1e-6, qPrintable(QString::number(maxDifference(a, c))));
+    }
+
+    // ---- 386.1 - 386.4 VCA groups ----
+    void vcaFaderMovesItsTracksAndKeepsTheirBalance()
+    {
+        TimelineData tl = timeline();
+        tl.audioTracks[1].muted = false;
+        tl.audioTracks[1].mix.strip.volumeDb = -20.0; // -32 dBFS against -12 of the first
+        const quint64 a1 = tl.audioTracks[0].id, a2 = tl.audioTracks[1].id;
+        const Signal plain = mixChunks(tl, 96000, 512);
+        const int id = mixerops::addVca(tl);
+        QVERIFY(mixerops::setTrackVca(tl, a1, id));
+        QVERIFY(mixerops::setTrackVca(tl, a2, id));
+        QVERIFY(maxDifference(plain, mixChunks(tl, 96000, 512)) < 1e-7); // 0 dB changes nothing
+        mixerops::vca(tl, id)->mix.strip.volumeDb = -6.0;
+        const Signal lower = mixChunks(tl, 96000, 512);
+        QVERIFY(std::abs(sideDb(lower, 0, 0.5, 1.5) - sideDb(plain, 0, 0.5, 1.5) + 6.0) < 0.05);
+        // The fader at the bottom and the mute button silence the group.
+        mixerops::vca(tl, id)->mix.strip.volumeDb = kFaderMinDb;
+        QCOMPARE(peakOf(mixChunks(tl, 96000, 512), 0, 192000), 0.0f);
+        mixerops::vca(tl, id)->mix.strip.volumeDb = 0.0;
+        mixerops::vca(tl, id)->muted = true;
+        QCOMPARE(peakOf(mixChunks(tl, 96000, 512), 0, 192000), 0.0f);
+        // Deleting the group frees its tracks.
+        QVERIFY(mixerops::removeVca(tl, id));
+        QCOMPARE(tl.audioTracks[0].mix.vca, 0);
+        QVERIFY(maxDifference(plain, mixChunks(tl, 96000, 512)) < 1e-7);
+    }
+
+    void vcaSoloCurvesAndSaving()
+    {
+        TimelineData tl = timeline();
+        tl.audioTracks[1].muted = false;
+        const int id = mixerops::addVca(tl);
+        QVERIFY(mixerops::setTrackVca(tl, tl.audioTracks[1].id, id));
+        // Solo of the group: only its track plays (-12 dBFS, not the -6 of two tones).
+        mixerops::vca(tl, id)->solo = true;
+        QVERIFY(mixerops::anySolo(tl));
+        QVERIFY(std::abs(sideDb(mixChunks(tl, 96000, 512), 0, 0.5, 1.5) + 12.0) < 0.1);
+        // A curve on the group's fader, the same samples in any block size.
+        const quint64 owner = mixerops::vcaAutomationId(id);
+        QVERIFY(mixerops::writeAutomation(tl, owner, mixkeys::kVolumeDb, 0, 0.0, 0));
+        QVERIFY(mixerops::writeAutomation(tl, owner, mixkeys::kVolumeDb, 50, -20.0, 50));
+        const Signal a = mixChunks(tl, 96000, 512);
+        QVERIFY(maxDifference(a, mixChunks(tl, 96000, 4096)) < 1e-6);
+        QVERIFY(std::abs(sideDb(a, 0, 0.95, 1.05) + 22.0) < 0.5);
+        // Saved and loaded unchanged; a project without groups writes nothing new.
+        mixerops::renameVca(tl, id, QStringLiteral("Drums"));
+        const MixerData back = serialization::mixerFromJson(serialization::mixerToJson(tl.mixer));
+        QVERIFY(back == tl.mixer);
+        const TrackMix mix
+            = serialization::trackMixFromJson(serialization::trackMixToJson(tl.audioTracks[1].mix));
+        QCOMPARE(mix.vca, id);
+        QVERIFY(!serialization::trackMixToJson(tl.audioTracks[0].mix).contains(QLatin1String("vca")));
     }
 
     // ---- 138.4 pan curve ----

@@ -78,6 +78,10 @@ public:
     /// One-shot value change (double-click reset, typed value): one undo step.
     void setControl(const MixTarget& target, Control control, double value);
 
+    /// The id the automation functions below know @p target by: the track id, or the VCA group's
+    /// mixerops::vcaAutomationId(); 0 for a bus (buses have no automation).
+    [[nodiscard]] static quint64 automationId(const MixTarget& target);
+
     /// Press / move / release of any automatable parameter @p key (mixkeys: Mute, a send level,
     /// an effect parameter, or the fader / pan keys) of track @p trackId: the recording half of
     /// the control functions. Returns false from pressParam() when nothing records (stopped, or
@@ -91,6 +95,10 @@ public:
     /// Track header state shared with the timeline headers (one undo step each).
     void setTrackMuted(quint64 trackId, bool muted);
     void setTrackSolo(quint64 trackId, bool solo);
+    /// Mute and solo of a VCA group (spec 386; one undo step each, the mute written as a step
+    /// while its automation records).
+    void setVcaMuted(int vcaId, bool muted);
+    void setVcaSolo(int vcaId, bool solo);
 
     /// Replaces the transport probe (default: AppContext::playback->isPlaying()); tests and
     /// other transports use it, and call transportStateChanged() when it changes.
@@ -124,6 +132,10 @@ private:
     void onPlayheadChanged(int64_t frame);
     void onPlaybackState();
     void startWritePasses();
+    /// Mixer settings and mute button of the track or VCA group known as @p id, or nullptr.
+    [[nodiscard]] const TrackMix* mixOf(quint64 id, bool& muted) const;
+    /// Writes a Mute step at the playhead if automation of @p id records now; false otherwise.
+    bool recordMute(quint64 id, bool muted);
     void stopRecordings();
     void writeRecording(Recording& r, int64_t frame);
     [[nodiscard]] bool playing() const;

@@ -630,6 +630,7 @@ Menu audioMenu()
         S(),
         A("view.toggle_mixer", "Mixer"),
         A("audio.add_bus", "Add Bus"),
+        A("audio.add_vca", "Add VCA Group"),
         A("audio.reset_loudness", "Reset Loudness Meter"),
     });
 }

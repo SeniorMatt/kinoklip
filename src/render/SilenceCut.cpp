@@ -237,6 +237,7 @@ std::optional<TimelineData> soloTimeline(const TimelineData& snapshot, quint64 c
     track.type = TrackType::Audio;
     track.muted = false;
     track.solo = false;
+    track.mix.vca = 0; // a muted or lowered VCA group must not hide the clip's own sound
     clip.start = 0;
     clip.id = 1;
     clip.linkGroup = 0;

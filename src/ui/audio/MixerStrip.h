@@ -86,6 +86,11 @@ public:
     EqWindow* openEq();
     DynamicsWindow* openDynamics();
     SendsWindow* openSends();
+    /// VCA strips: the Spill button (shows only the group's tracks), else nullptr.
+    [[nodiscard]] QToolButton* spillButton() const { return m_spill; }
+    void setSpilled(bool spilled);
+    /// Puts this track into VCA group @p vcaId (0 = none), or into a new one (-1).
+    void assignVca(int vcaId);
     /// Opens (or raises) the 5.1 panner of a track strip; nullptr for a bus.
     SurroundPanWindow* openSurroundPan();
     [[nodiscard]] QPushButton* surroundPanButton() const { return m_surroundPan; }
@@ -124,6 +129,8 @@ signals:
     /// The strip was clicked (or one of its effect controls was used): the Inspector shows its
     /// track's effects.
     void selectRequested(const MixTarget& target);
+    /// The Spill button of a VCA strip was clicked.
+    void spillRequested(int vcaId, bool on);
     /// A slot was double-clicked: its controls should open (Inspector).
     void effectOpenRequested(const MixTarget& target, quint64 effectId);
 
@@ -137,9 +144,11 @@ protected:
 
 private:
     void fillEffectMenu();
+    void refreshVca(const TimelineData& d, int64_t frame);
     void rebuildSlots(const TimelineData& d);
     void fillBusMenu();
     void showNameMenu(const QPoint& globalPos);
+    void showVcaMenu(const QPoint& globalPos);
 
     MixerController* m_controller;
     MeterModel* m_meters;
@@ -151,6 +160,7 @@ private:
     QToolButton* m_bus = nullptr;
     QToolButton* m_sends = nullptr;
     QToolButton* m_invert = nullptr;
+    QToolButton* m_spill = nullptr; ///< VCA strips only
     QToolButton* m_voice = nullptr; ///< Voice Isolation (tracks only, spec 141)
     PanKnob* m_pan = nullptr;
     QPushButton* m_surroundPan = nullptr;

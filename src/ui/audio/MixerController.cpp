@@ -106,6 +106,10 @@ double MixerController::controlValue(const MixTarget& target, Control control, d
         const BusData* b = mixerops::bus(d, int(target.id));
         return !b ? 0.0 : control == Control::Fader ? b->strip.volumeDb : b->strip.pan;
     }
+    if (target.isVca()) {
+        const VcaData* v = mixerops::vca(d, int(target.id));
+        return v && control == Control::Fader ? mixerops::vcaDbAt(*v, frame) : 0.0;
+    }
     const TrackData* t = mixerops::audioTrack(d, target.id);
     if (!t)
         return 0.0;
@@ -118,13 +122,16 @@ bool MixerController::applyStatic(
     ChannelStrip* s = mixerops::strip(d, target);
     if (!s)
         return false;
-    if (!target.isBus()) {
-        const TrackData* t = mixerops::audioTrack(d, target.id);
-        if (mixerops::readsAutomation(t->mix, automationKey(control))) {
+    if (target.isVca() && control == Control::Pan)
+        return false; // a VCA group has no pan
+    if (const quint64 id = automationId(target)) {
+        const TrackData* t = mixerops::audioTrack(d, id);
+        const VcaData* v = target.isVca() ? mixerops::vca(d, int(target.id)) : nullptr;
+        const TrackMix* mix = v ? &v->mix : t ? &t->mix : nullptr;
+        if (mix && mixerops::readsAutomation(*mix, automationKey(control))) {
             // The curve plays: the control edits the key at the playhead.
             const int64_t frame = m_ctx.project->timeline()->playhead();
-            return mixerops::writeAutomation(
-                d, target.id, automationKey(control), frame, value, frame);
+            return mixerops::writeAutomation(d, id, automationKey(control), frame, value, frame);
         }
     }
     double& field = control == Control::Pan ? s->pan : s->volumeDb;
@@ -164,11 +171,34 @@ void MixerController::writeRecording(Recording& r, int64_t frame)
     r.lastFrame = frame;
 }
 
+quint64 MixerController::automationId(const MixTarget& target)
+{
+    if (target.isVca())
+        return mixerops::vcaAutomationId(int(target.id));
+    return target.isBus() ? 0 : target.id;
+}
+
+const TrackMix* MixerController::mixOf(quint64 id, bool& muted) const
+{
+    if (const TrackData* t = mixerops::audioTrack(data(), id)) {
+        muted = t->muted;
+        return &t->mix;
+    }
+    for (const VcaData& v : data().mixer.vcas) {
+        if (mixerops::vcaAutomationId(v.id) == id) {
+            muted = v.muted;
+            return &v.mix;
+        }
+    }
+    return nullptr;
+}
+
 bool MixerController::pressParam(quint64 trackId, const QString& key)
 {
-    const TrackData* t = mixerops::audioTrack(data(), trackId);
-    const AutomationMode mode = t ? t->mix.automation : AutomationMode::Off;
-    const bool records = t && playing() && mode != AutomationMode::Off
+    bool muted = false;
+    const TrackMix* mix = mixOf(trackId, muted);
+    const AutomationMode mode = mix ? mix->automation : AutomationMode::Off;
+    const bool records = mix && playing() && mode != AutomationMode::Off
         && mode != AutomationMode::Read;
     if (!records)
         return false;
@@ -185,14 +215,22 @@ bool MixerController::pressParam(quint64 trackId, const QString& key)
     r.trackId = trackId;
     r.key = key;
     r.mode = mode;
-    r.value = mixerops::automationValueAt(*t, key, double(frame));
+    // The value the control shows now: a track's own, or the VCA group's fader.
+    double staticValue = 0.0;
+    if (const TrackData* t = mixerops::audioTrack(data(), trackId)) {
+        staticValue = mixerops::staticAutomationValue(*t, key);
+        r.value = mixerops::automationValueAt(*t, key, double(frame));
+    } else {
+        staticValue = key == mixkeys::kMute ? (muted ? 1.0 : 0.0) : mix->strip.volumeDb;
+        r.value = mixerops::readsAutomation(*mix, key)
+            ? mix->automationKeys.values.value(key).valueAtTime(double(frame))
+            : staticValue;
+    }
     r.lastFrame = frame;
     r.touched = true;
     if (mode == AutomationMode::Trim) {
-        const auto it = t->mix.automationKeys.values.constFind(key);
-        r.original = it != t->mix.automationKeys.values.cend()
-            ? *it
-            : AnimatedValue(mixerops::staticAutomationValue(*t, key));
+        const auto it = mix->automationKeys.values.constFind(key);
+        r.original = it != mix->automationKeys.values.cend() ? *it : AnimatedValue(staticValue);
         r.startValue = r.value;
         // The trim starts here: a key one frame before the press keeps the curve as it was
         // before it (the first moved value is written at the press frame itself).
@@ -231,15 +269,17 @@ void MixerController::releaseParam(quint64 trackId, const QString& key)
 
 void MixerController::pressControl(const MixTarget& target, Control control)
 {
-    if (!target.isBus() && pressParam(target.id, automationKey(control)))
+    const quint64 id = automationId(target);
+    if (id != 0 && pressParam(id, automationKey(control)))
         return;
     beginGesture(control == Control::Pan ? tr("Pan") : tr("Fader"));
 }
 
 void MixerController::moveControl(const MixTarget& target, Control control, double value)
 {
-    if (!target.isBus() && isRecording(target.id, automationKey(control))) {
-        moveParam(target.id, automationKey(control), value);
+    const quint64 id = automationId(target);
+    if (id != 0 && isRecording(id, automationKey(control))) {
+        moveParam(id, automationKey(control), value);
         return;
     }
     updateGesture([&](TimelineData& d) { return applyStatic(d, target, control, value); });
@@ -247,8 +287,9 @@ void MixerController::moveControl(const MixTarget& target, Control control, doub
 
 void MixerController::releaseControl(const MixTarget& target, Control control)
 {
-    if (!target.isBus() && isRecording(target.id, automationKey(control))) {
-        releaseParam(target.id, automationKey(control));
+    const quint64 id = automationId(target);
+    if (id != 0 && isRecording(id, automationKey(control))) {
+        releaseParam(id, automationKey(control));
         return;
     }
     endGesture();
@@ -260,22 +301,53 @@ void MixerController::setControl(const MixTarget& target, Control control, doubl
         [&](TimelineData& d) { return applyStatic(d, target, control, value); });
 }
 
-void MixerController::setTrackMuted(quint64 trackId, bool muted)
+bool MixerController::recordMute(quint64 id, bool muted)
 {
     // Playing in Touch / Latch / Write / Trim: the click writes a Mute step at the playhead.
-    if (const TrackData* t = mixerops::audioTrack(data(), trackId);
-        t && playing() && t->mix.automation != AutomationMode::Off
-        && t->mix.automation != AutomationMode::Read) {
-        if (!m_recordEditOpen) {
-            m_ctx.project->beginEdit(tr("Write Automation"));
-            m_recordEditOpen = true;
-        }
-        const int64_t frame = m_ctx.project->timeline()->playhead();
-        if (mixerops::writeAutomation(m_ctx.project->timeline()->mutableData(), trackId,
-                mixkeys::kMute, frame, muted ? 1.0 : 0.0, frame))
-            m_ctx.project->timeline()->notifyChanged();
-        return;
+    bool was = false;
+    const TrackMix* mix = mixOf(id, was);
+    if (!mix || !playing() || mix->automation == AutomationMode::Off
+        || mix->automation == AutomationMode::Read)
+        return false;
+    if (!m_recordEditOpen) {
+        m_ctx.project->beginEdit(tr("Write Automation"));
+        m_recordEditOpen = true;
     }
+    const int64_t frame = m_ctx.project->timeline()->playhead();
+    if (mixerops::writeAutomation(m_ctx.project->timeline()->mutableData(), id, mixkeys::kMute,
+            frame, muted ? 1.0 : 0.0, frame))
+        m_ctx.project->timeline()->notifyChanged();
+    return true;
+}
+
+void MixerController::setVcaMuted(int vcaId, bool muted)
+{
+    if (recordMute(mixerops::vcaAutomationId(vcaId), muted))
+        return;
+    edit(muted ? tr("Mute VCA Group") : tr("Unmute VCA Group"), [&](TimelineData& d) {
+        VcaData* v = mixerops::vca(d, vcaId);
+        if (!v || v->muted == muted)
+            return false;
+        v->muted = muted;
+        return true;
+    });
+}
+
+void MixerController::setVcaSolo(int vcaId, bool solo)
+{
+    edit(solo ? tr("Solo VCA Group") : tr("Unsolo VCA Group"), [&](TimelineData& d) {
+        VcaData* v = mixerops::vca(d, vcaId);
+        if (!v || v->solo == solo)
+            return false;
+        v->solo = solo;
+        return true;
+    });
+}
+
+void MixerController::setTrackMuted(quint64 trackId, bool muted)
+{
+    if (recordMute(trackId, muted))
+        return;
     edit(muted ? tr("Mute Track") : tr("Unmute Track"), [&](TimelineData& d) {
         TrackData* t = mixerops::audioTrack(d, trackId);
         if (!t || t->muted == muted)
@@ -340,6 +412,23 @@ void MixerController::startWritePasses()
             m_recordings.append(r);
             writeRecording(m_recordings.back(), frame);
         }
+    }
+    for (const VcaData& v : data().mixer.vcas) {
+        const quint64 id = mixerops::vcaAutomationId(v.id);
+        if (v.mix.automation != AutomationMode::Write || recording(id, mixkeys::kVolumeDb))
+            continue;
+        if (!m_recordEditOpen) {
+            m_ctx.project->beginEdit(tr("Write Automation"));
+            m_recordEditOpen = true;
+        }
+        Recording r;
+        r.trackId = id;
+        r.key = mixkeys::kVolumeDb;
+        r.mode = AutomationMode::Write;
+        r.value = controlValue(MixTarget::vca(v.id), Control::Fader, double(frame));
+        r.lastFrame = frame;
+        m_recordings.append(r);
+        writeRecording(m_recordings.back(), frame);
     }
 }
 

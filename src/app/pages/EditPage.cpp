@@ -176,7 +176,7 @@ EditPage::EditPage(AppContext& ctx, QWidget* parent)
     m_mixer = mixerPanel;
     // A clicked strip shows its track's effects in the Inspector (spec 133).
     connect(mixerPanel, &MixerPanel::stripSelected, this, [this](const MixTarget& target) {
-        if (!target.isBus())
+        if (target.isTrack())
             m_inspector->showTrack(target.id);
     });
     connect(mixerPanel, &MixerPanel::effectOpenRequested, this,

@@ -176,9 +176,9 @@ protected:
 class StripColorBar final : public QWidget
 {
 public:
-    explicit StripColorBar(bool bus, QWidget* parent = nullptr)
+    explicit StripColorBar(MixTarget::Kind kind, QWidget* parent = nullptr)
         : QWidget(parent)
-        , m_bus(bus)
+        , m_kind(kind)
     {
         setFixedHeight(3);
     }
@@ -187,11 +187,14 @@ protected:
     void paintEvent(QPaintEvent*) override
     {
         const SchemeColors& sc = schemeColors();
-        QPainter(this).fillRect(rect(), m_bus ? sc.focus : sc.audioTrack);
+        QPainter(this).fillRect(rect(),
+            m_kind == MixTarget::Kind::Bus       ? sc.focus
+                : m_kind == MixTarget::Kind::Vca ? sc.neutral
+                                                 : sc.audioTrack);
     }
 
 private:
-    bool m_bus;
+    MixTarget::Kind m_kind;
 };
 
 /// The small picture button of the dynamics and EQ rows: a dark well with the transfer
@@ -322,7 +325,9 @@ MixerStrip::MixerStrip(
     , m_meters(meters)
     , m_target(target)
 {
-    setObjectName(target.isBus() ? QStringLiteral("BusStrip") : QStringLiteral("TrackStrip"));
+    setObjectName(target.isBus()       ? QStringLiteral("BusStrip")
+            : target.isVca() ? QStringLiteral("VcaStrip")
+                             : QStringLiteral("TrackStrip"));
     const bool r21 = style::resolveLook();
     setFixedWidth(stripWidth());
     auto* layout = new QVBoxLayout(this);
@@ -336,6 +341,8 @@ MixerStrip::MixerStrip(
         layout->setSpacing(metrics::kSpaceXs);
     }
     const bool bus = target.isBus();
+    const bool vca = target.isVca(); // the VCA group's strip: fader, mute, solo, automation
+    const bool track = target.isTrack();
     // Resolve 21's strip: a 3 px track colour bar, then rows separated by 1 px hairlines. A row
     // is a fixed-height box around its controls (rowBox); the last row (fader) takes the rest.
     auto rowBox = [this, layout](int height, QWidget* a, QWidget* b = nullptr) {
@@ -357,7 +364,7 @@ MixerStrip::MixerStrip(
     m_input = new QLabel;
     m_input->setAlignment(Qt::AlignCenter);
     if (r21) {
-        layout->addWidget(new StripColorBar(bus));
+        layout->addWidget(new StripColorBar(target.kind));
         // Header: the track's name (long names are elided; the bottom plate shows it as well).
         m_input->setObjectName(QStringLiteral("StripHead"));
         m_input->setFixedHeight(kHeadHeight);
@@ -438,7 +445,7 @@ MixerStrip::MixerStrip(
         });
     }
 
-    if (!bus) {
+    if (track) {
         // Voice Isolation (spec 141): one click keeps only the voice of this track; the
         // right-click menu sets the Amount.
         m_voice = toggleButton(tr("Voice"), // the strip is too narrow for the full name
@@ -482,7 +489,7 @@ MixerStrip::MixerStrip(
         });
     }
 
-    if (!bus) {
+    if (track) {
         // Effects section: slots of the track's effects, then the "+" button (spec 133).
         auto* fx = new QWidget;
         fx->setObjectName(QStringLiteral("StripEffects"));
@@ -523,7 +530,7 @@ MixerStrip::MixerStrip(
     m_bus->setPopupMode(QToolButton::InstantPopup);
     m_bus->setFocusPolicy(Qt::NoFocus);
     m_bus->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
-    if (!bus) {
+    if (!bus) { // tracks (hidden on a VCA strip)
         m_bus->setToolTip(tr("Bus assignment"));
         m_bus->setProperty("kkWell", true); // drawn like the Read combo box below it
         auto* menu = new QMenu(m_bus);
@@ -541,7 +548,7 @@ MixerStrip::MixerStrip(
         });
     }
 
-    {
+    if (!vca) {
         m_pan = new PanKnob;
         m_pan->setFixedHeight(r21 ? kPanHeight - 2 * kRowMarginY : 40);
         connect(m_pan, &PanKnob::pressed, this,
@@ -555,7 +562,7 @@ MixerStrip::MixerStrip(
             m_controller->setControl(m_target, MixerController::Control::Pan, v);
         });
         // A 5.1 timeline pans in a room: this button replaces the knob (see refresh()).
-        if (!bus) {
+        if (track) {
             m_surroundPan = new QPushButton(tr("5.1 Pan"));
             m_surroundPan->setObjectName(QStringLiteral("SurroundPanButton"));
             m_surroundPan->setToolTip(tr("5.1 Pan: place this track in the surround room, with "
@@ -564,6 +571,13 @@ MixerStrip::MixerStrip(
             m_surroundPan->setVisible(false);
             connect(m_surroundPan, &QPushButton::clicked, this, [this] { openSurroundPan(); });
         }
+    }
+    if (vca) {
+        m_spill = toggleButton(tr("Spill"),
+            tr("Spill: shows only the tracks of this VCA group next to it"));
+        m_spill->setObjectName(QStringLiteral("VcaSpill"));
+        connect(m_spill, &QToolButton::clicked, this,
+            [this](bool on) { emit spillRequested(int(m_target.id), on); });
     }
     if (!bus) {
         m_automation = new QComboBox;
@@ -578,11 +592,14 @@ MixerStrip::MixerStrip(
         connect(m_automation, &QComboBox::activated, this, [this](int index) {
             const auto mode = AutomationMode(m_automation->itemData(index).toInt());
             m_controller->edit(tr("Automation Mode"),
-                [&](TimelineData& d) { return mixerops::setAutomationMode(d, m_target.id, mode); });
+                [&](TimelineData& d) {
+                    return mixerops::setAutomationMode(
+                        d, MixerController::automationId(m_target), mode);
+                });
         });
     }
 
-    if (!bus) {
+    if (track) {
         m_arm = toggleButton(tr("R"), tr("Record arm (voice-over)"), StripButton::Look::Plate,
             schemeColors().negative);
         m_arm->setContextMenuPolicy(Qt::CustomContextMenu);
@@ -614,10 +631,18 @@ MixerStrip::MixerStrip(
     m_mute = toggleButton(tr("M"), tr("Mute"), StripButton::Look::Plate, schemeColors().muted);
     if (!bus) {
         m_solo = toggleButton(tr("S"), tr("Solo"), StripButton::Look::Plate, schemeColors().soloed);
-        connect(m_solo, &QToolButton::clicked, this,
-            [this](bool on) { m_controller->setTrackSolo(m_target.id, on); });
-        connect(m_mute, &QToolButton::clicked, this,
-            [this](bool on) { m_controller->setTrackMuted(m_target.id, on); });
+        connect(m_solo, &QToolButton::clicked, this, [this](bool on) {
+            if (m_target.isVca())
+                m_controller->setVcaSolo(int(m_target.id), on);
+            else
+                m_controller->setTrackSolo(m_target.id, on);
+        });
+        connect(m_mute, &QToolButton::clicked, this, [this](bool on) {
+            if (m_target.isVca())
+                m_controller->setVcaMuted(int(m_target.id), on);
+            else
+                m_controller->setTrackMuted(m_target.id, on);
+        });
     } else {
         connect(m_mute, &QToolButton::clicked, this, [this](bool on) {
             m_controller->edit(on ? tr("Mute Bus") : tr("Unmute Bus"), [&](TimelineData& d) {
@@ -659,40 +684,41 @@ MixerStrip::MixerStrip(
     if (r21) {
         // ---- assemble the rows, top to bottom ----
         m_rowWidgets.clear();
-        auto track = [this](const QString& label, QWidget* row) {
+        auto addRow = [this](const QString& label, QWidget* row) {
             m_rowWidgets.append({label, row});
         };
         // Input row: where the track records from (nothing while it is not armed); buses have none.
         m_inputName = new StripWell;
         m_inputName->setObjectName(QStringLiteral("StripInput"));
-        if (!bus)
+        if (track)
             m_inputName->setText(tr("No Input"));
-        track(tr("Input"), rowBox(kButtonRowHeight, m_inputName));
+        addRow(tr("Input"), rowBox(kButtonRowHeight, m_inputName));
         // Track FX row: Voice Isolation and Phase Invert.
         if (m_voice) {
             m_voice->setText(tr("Voice"));
-            track(tr("Track FX"), rowBox(kButtonRowHeight, m_voice, m_invert));
+            addRow(tr("Track FX"), rowBox(kButtonRowHeight, m_voice, m_invert));
         } else {
-            track(tr("Track FX"), rowBox(kButtonRowHeight, nullptr, m_invert));
+            addRow(tr("Track FX"), rowBox(kButtonRowHeight, nullptr, m_invert));
         }
-        track(tr("Output"), rowBox(kButtonRowHeight, m_bus));
+        addRow(tr("Output"), rowBox(kButtonRowHeight, m_bus, m_spill));
         if (m_fxBox) {
             QWidget* fx = rowBox(0, m_fxBox);
             fx->setMinimumHeight(kButtonRowHeight);
-            track(tr("Effects"), fx);
+            addRow(tr("Effects"), fx);
         }
-        track(tr("Dynamics"), rowBox(kDynamicsHeight, m_dynamics));
-        track(tr("EQ"), rowBox(kEqHeight, m_eq));
-        track(tr("Bus Sends"), rowBox(kButtonRowHeight, m_sends));
+        addRow(tr("Dynamics"), rowBox(kDynamicsHeight, m_dynamics));
+        addRow(tr("EQ"), rowBox(kEqHeight, m_eq));
+        addRow(tr("Bus Sends"), rowBox(kButtonRowHeight, m_sends));
         {
             QWidget* pan = rowBox(kPanHeight, nullptr);
             auto* h = static_cast<QHBoxLayout*>(pan->layout());
             h->addStretch(1);
-            h->addWidget(m_pan);
+            if (m_pan)
+                h->addWidget(m_pan);
             if (m_surroundPan)
                 h->addWidget(m_surroundPan);
             h->addStretch(1);
-            track(tr("Pan"), pan);
+            addRow(tr("Pan"), pan);
         }
         layout->addWidget(new StripSeparator);
         m_name->setFixedHeight(kHeadHeight);
@@ -742,7 +768,10 @@ MixerStrip::MixerStrip(
     } else {
         // Without the Resolve look the strip is a plain column of controls, top to bottom.
         layout->addWidget(m_bus);
-        layout->addWidget(m_pan, 0, Qt::AlignHCenter);
+        if (m_spill)
+            layout->addWidget(m_spill);
+        if (m_pan)
+            layout->addWidget(m_pan, 0, Qt::AlignHCenter);
         if (m_surroundPan)
             layout->addWidget(m_surroundPan);
         if (m_automation)
@@ -765,6 +794,14 @@ MixerStrip::MixerStrip(
         layout->addWidget(m_name);
     }
 
+    if (vca) {
+        // No sound runs through a VCA: everything but its fader, mute, solo and automation stays
+        // empty (the rows keep their height, so the faders line up with the other strips).
+        for (QWidget* w : {static_cast<QWidget*>(m_eq), static_cast<QWidget*>(m_dynamics),
+                 static_cast<QWidget*>(m_sends), static_cast<QWidget*>(m_invert),
+                 static_cast<QWidget*>(m_bus), static_cast<QWidget*>(m_meter)})
+            w->setVisible(false);
+    }
     refresh(0);
 }
 
@@ -776,6 +813,7 @@ void MixerStrip::refresh(int64_t frame)
     const ChannelStrip* s = mixerops::strip(d, m_target);
     if (!s)
         return;
+    const bool vca = m_target.isVca();
     const bool r21 = style::resolveLook();
     QPalette pal = m_name->palette();
     if (r21) {
@@ -783,7 +821,7 @@ void MixerStrip::refresh(int64_t frame)
         pal.setColor(QPalette::Window, sc.chromePanelTitle);
         pal.setColor(QPalette::WindowText, m_selected ? sc.neutral : sc.text);
     } else {
-        const QColor plate = m_target.isBus() ? sc.focus : sc.audioTrack;
+        const QColor plate = m_target.isBus() ? sc.focus : vca ? sc.neutral : sc.audioTrack;
         pal.setColor(QPalette::Window, plate);
         pal.setColor(QPalette::WindowText, sc.textOn(plate));
     }
@@ -791,6 +829,10 @@ void MixerStrip::refresh(int64_t frame)
 
     if (m_slotLayout)
         rebuildSlots(d);
+    if (vca) {
+        refreshVca(d, frame);
+        return;
+    }
     m_eq->setChecked(s->eq.enabled);
     m_invert->setChecked(s->invertLeft || s->invertRight);
     if (m_voice) {
@@ -834,6 +876,9 @@ void MixerStrip::refresh(int64_t frame)
             textfit::setElidedText(m_name,
                 QStringLiteral("%1\n%2").arg(name, t->mix.mono ? tr("Mono") : tr("Stereo")),
                 tr("Double-click to rename; right-click for the channel format"));
+        if (const VcaData* v = mixerops::vcaOf(d, *t))
+            m_input->setToolTip(tr("Input: the track's clips. In the VCA group %1")
+                    .arg(vcaDisplayName(*v)));
         QStringList buses;
         for (int id : t->mix.buses) {
             if (const BusData* b = mixerops::bus(d, id))
@@ -902,9 +947,49 @@ void MixerStrip::refresh(int64_t frame)
     }
 }
 
+void MixerStrip::refreshVca(const TimelineData& d, int64_t frame)
+{
+    const VcaData* v = mixerops::vca(d, int(m_target.id));
+    if (!v)
+        return;
+    const QString name = vcaDisplayName(*v);
+    const int count = int(mixerops::vcaTracks(d, v->id).size());
+    textfit::setElidedText(m_input, tr("VCA"),
+        tr("VCA group: its fader moves the level of all its tracks together. Right-click the name "
+           "to choose the tracks"));
+    textfit::setElidedText(m_name, name,
+        tr("%1. Double-click to rename; right-click for its tracks and delete").arg(name));
+    if (m_inputName)
+        textfit::setElidedText(m_inputName, tr("%n Track(s)", nullptr, count),
+            tr("Tracks in this VCA group"));
+    m_mute->setChecked(v->muted);
+    m_solo->setChecked(v->solo);
+    m_automation->setCurrentIndex(m_automation->findData(int(v->mix.automation)));
+    if (!m_fader->isDragging()) {
+        const double db = m_controller->controlValue(
+            m_target, MixerController::Control::Fader, double(frame));
+        m_fader->setValue(db);
+        m_value->setText(dbText(db));
+    }
+}
+
+void MixerStrip::setSpilled(bool spilled)
+{
+    if (m_spill)
+        m_spill->setChecked(spilled);
+}
+
+void MixerStrip::assignVca(int vcaId)
+{
+    m_controller->edit(tr("Assign to VCA Group"), [&](TimelineData& d) {
+        const int id = vcaId < 0 ? mixerops::addVca(d) : vcaId;
+        return mixerops::setTrackVca(d, m_target.id, id);
+    });
+}
+
 SurroundPanWindow* MixerStrip::openSurroundPan()
 {
-    if (m_target.isBus())
+    if (!m_target.isTrack())
         return nullptr;
     if (!m_surroundPanWindow) {
         m_surroundPanWindow = new SurroundPanWindow(m_controller, m_target.id, window());
@@ -918,6 +1003,8 @@ SurroundPanWindow* MixerStrip::openSurroundPan()
 
 EqWindow* MixerStrip::openEq()
 {
+    if (m_target.isVca())
+        return nullptr;
     if (!m_eqWindow) {
         m_eqWindow = new EqWindow(m_controller, m_target, window());
         m_eqWindow->resize(620, 460);
@@ -932,6 +1019,8 @@ EqWindow* MixerStrip::openEq()
 
 DynamicsWindow* MixerStrip::openDynamics()
 {
+    if (m_target.isVca())
+        return nullptr;
     if (!m_dynamicsWindow) {
         m_dynamicsWindow = new DynamicsWindow(m_controller, m_meters, m_target, window());
         m_dynamicsWindow->addActions(window()->actions()); // window-scoped shortcuts
@@ -944,6 +1033,8 @@ DynamicsWindow* MixerStrip::openDynamics()
 
 SendsWindow* MixerStrip::openSends()
 {
+    if (m_target.isVca())
+        return nullptr;
     if (!m_sendsWindow) {
         m_sendsWindow = new SendsWindow(m_controller, m_target, window());
         m_sendsWindow->addActions(window()->actions());
@@ -1023,7 +1114,7 @@ void MixerStrip::paintEvent(QPaintEvent* event)
 
 quint64 MixerStrip::addEffect(const QString& type)
 {
-    if (m_target.isBus())
+    if (!m_target.isTrack())
         return 0;
     quint64 added = 0;
     m_controller->edit(tr("Add Audio Effect"), [&](TimelineData& d) {
@@ -1163,7 +1254,7 @@ void MixerStrip::rebuildSlots(const TimelineData& d)
 
 void MixerStrip::dragEnterEvent(QDragEnterEvent* event)
 {
-    if (m_target.isBus() || !event->mimeData()->hasFormat(QLatin1String(mime::Effect)))
+    if (!m_target.isTrack() || !event->mimeData()->hasFormat(QLatin1String(mime::Effect)))
         return;
     const QString id = QString::fromUtf8(event->mimeData()->data(QLatin1String(mime::Effect)));
     const EffectDescriptor* d = EffectRegistry::instance().find(id);
@@ -1186,7 +1277,7 @@ void MixerStrip::dropEvent(QDropEvent* event)
 bool MixerStrip::eventFilter(QObject* watched, QEvent* event)
 {
     if (watched == m_arm && event->type() == QEvent::ToolTip) {
-        if (const VoiceOverController* vo = m_controller->voiceOver(); vo && !m_target.isBus())
+        if (const VoiceOverController* vo = m_controller->voiceOver(); vo && m_target.isTrack())
             m_arm->setToolTip(voiceOverArmTooltip(vo, m_target.id));
         return false;
     }
@@ -1212,15 +1303,15 @@ void MixerStrip::askRename()
 {
     const TimelineData& d = m_controller->data();
     const bool bus = m_target.isBus();
-    const QString current = bus ? busDisplayName(*mixerops::bus(d, int(m_target.id)))
-                                : mixerops::targetName(d, m_target);
+    const bool vca = m_target.isVca();
+    const QString current = mixerops::targetName(d, m_target);
     if (m_namePrompt) {
         if (const auto name = m_namePrompt(current))
             renameTarget(*name);
         return;
     }
     bool ok = false;
-    const QString name = QInputDialog::getText(this, bus ? tr("Rename Bus") : tr("Rename Track"),
+    const QString name = QInputDialog::getText(this, vca ? tr("Rename VCA Group") : bus ? tr("Rename Bus") : tr("Rename Track"),
         tr("Name:"), QLineEdit::Normal, current, &ok);
     if (ok)
         renameTarget(name);
@@ -1230,6 +1321,12 @@ void MixerStrip::renameTarget(const QString& name)
 {
     const bool bus = m_target.isBus();
     const QString trimmed = name.trimmed();
+    if (m_target.isVca()) {
+        m_controller->edit(tr("Rename VCA Group"), [&](TimelineData& data) {
+            return mixerops::renameVca(data, int(m_target.id), trimmed);
+        });
+        return;
+    }
     m_controller->edit(bus ? tr("Rename Bus") : tr("Rename Track"), [&](TimelineData& data) {
         if (bus)
             return mixerops::renameBus(data, int(m_target.id), trimmed);
@@ -1243,6 +1340,10 @@ void MixerStrip::renameTarget(const QString& name)
 
 void MixerStrip::showNameMenu(const QPoint& globalPos)
 {
+    if (m_target.isVca()) {
+        showVcaMenu(globalPos);
+        return;
+    }
     const TimelineData& d = m_controller->data();
     QMenu menu;
     const bool bus = m_target.isBus();
@@ -1260,6 +1361,21 @@ void MixerStrip::showNameMenu(const QPoint& globalPos)
     if (!bus) {
         menu.addSeparator();
         rename = menu.addAction(tr("Rename Track…"));
+        QMenu* groups = menu.addMenu(tr("VCA Group"));
+        const TrackData* t = mixerops::audioTrack(d, m_target.id);
+        auto entry = [&](const QString& text, int id) {
+            QAction* a = groups->addAction(text);
+            a->setCheckable(id >= 0);
+            a->setChecked(id >= 0 && t->mix.vca == id);
+            a->setData(id);
+        };
+        entry(tr("None"), 0);
+        for (const VcaData& v : d.mixer.vcas)
+            entry(vcaDisplayName(v), v.id);
+        groups->addSeparator();
+        entry(tr("New VCA Group"), -1);
+        connect(groups, &QMenu::triggered, this,
+            [this](QAction* a) { assignVca(a->data().toInt()); });
     } else {
         menu.addSeparator();
         rename = menu.addAction(tr("Rename Bus…"));
@@ -1279,7 +1395,7 @@ void MixerStrip::showNameMenu(const QPoint& globalPos)
     normalize->setToolTip(tr("Measure the whole mix of this channel and move its fader by one "
                              "gain so it reaches a loudness or peak target"));
     QAction* chosen = menu.exec(globalPos);
-    if (!chosen)
+    if (!chosen || (chosen->parent() != &menu)) // the VCA Group entries act by themselves
         return;
     if (chosen == normalize) {
         // The output bus is the main mix (what is heard and rendered).
@@ -1303,6 +1419,46 @@ void MixerStrip::showNameMenu(const QPoint& globalPos)
     } else if (chosen == remove) {
         m_controller->edit(tr("Delete Bus"),
             [&](TimelineData& data) { return mixerops::removeBus(data, int(m_target.id)); });
+    }
+}
+
+void MixerStrip::showVcaMenu(const QPoint& globalPos)
+{
+    const TimelineData& d = m_controller->data();
+    const int id = int(m_target.id);
+    QMenu menu;
+    QAction* rename = menu.addAction(tr("Rename VCA Group…"));
+    QMenu* tracks = menu.addMenu(tr("Tracks"));
+    for (const TrackData& t : d.audioTracks) {
+        QAction* a = tracks->addAction(mixerops::targetName(d, MixTarget::track(t.id)));
+        a->setCheckable(true);
+        a->setChecked(t.mix.vca == id);
+        const quint64 trackId = t.id;
+        connect(a, &QAction::triggered, this, [this, trackId, id](bool on) {
+            m_controller->edit(tr("Assign to VCA Group"), [&](TimelineData& data) {
+                return mixerops::setTrackVca(data, trackId, on ? id : 0);
+            });
+        });
+    }
+    tracks->setEnabled(!d.audioTracks.empty());
+    QAction* clear = menu.addAction(tr("Clear Automation"));
+    const VcaData* v = mixerops::vca(d, id);
+    clear->setEnabled(v && !v->mix.automationKeys.values.isEmpty());
+    menu.addSeparator();
+    QAction* remove = menu.addAction(tr("Delete VCA Group"));
+    QAction* chosen = menu.exec(globalPos);
+    if (chosen == rename) {
+        askRename();
+    } else if (chosen == clear) {
+        m_controller->edit(tr("Clear Automation"), [&](TimelineData& data) {
+            const quint64 owner = mixerops::vcaAutomationId(id);
+            const bool level = mixerops::clearAutomation(data, owner, mixkeys::kVolumeDb);
+            const bool mute = mixerops::clearAutomation(data, owner, mixkeys::kMute);
+            return level || mute;
+        });
+    } else if (chosen == remove) {
+        m_controller->edit(tr("Delete VCA Group"),
+            [&](TimelineData& data) { return mixerops::removeVca(data, id); });
     }
 }
 
