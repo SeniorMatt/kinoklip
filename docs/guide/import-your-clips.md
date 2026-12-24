@@ -56,3 +56,12 @@ Not sure how a clip was filmed? Open the **Metadata** panel and turn on **Show A
 **...** menu. It lists everything the file contains, including the tags only the camera writes.
 
 Next: [Cut and arrange clips](cut-and-arrange-clips.md).
+
+## Enlarge a small clip (Super Scale)
+
+A small clip in a bigger timeline looks soft. Right-click it in the Media Pool, choose **Clip
+Attributes...** and set **Super Scale (AI)** to **Auto** (or **2x**, **3x**, **4x**). A model on
+your computer enlarges the picture; **Sharpness** sets how crisp the edges are. Download the model
+once with **Download Model...** below the setting. It is far slower than playing: the clip is scaled
+the usual way until a frame is ready, and an export waits for all frames. To prepare a whole clip
+beforehand, turn on **Playback > Render Cache**.

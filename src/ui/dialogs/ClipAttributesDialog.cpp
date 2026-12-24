@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // ClipAttributesDialog implementation and the apply / edit helpers.
 #include "ui/dialogs/ClipAttributesDialog.h"
+
+#include "ui/inspector/AiFrameStatus.h"
 #include "ui/dialogs/ProjectSettingsDialog.h"
 
 #include "core/EditOps.h"
@@ -229,6 +231,35 @@ QWidget* ClipAttributesDialog::buildVideoTab(const MediaItem& item)
                                "already includes the alpha. Straight: it does not. None: the "
                                "picture is opaque. GPU renderer only."));
     form->addRow(tr("Alpha mode:"), m_alphaMode);
+    // Super Scale (spec 383): an AI model enlarges small clips.
+    m_superScale = new QComboBox;
+    m_superScale->setObjectName(QStringLiteral("SuperScale"));
+    m_superScale->addItem(tr("None"), 0);
+    m_superScale->addItem(tr("Auto"), kSuperScaleAuto);
+    for (const int times : {2, 3, 4})
+        m_superScale->addItem(tr("%1x").arg(times), times);
+    m_superScale->setCurrentIndex(std::max(0, m_superScale->findData(a.superScale)));
+    m_superScale->setToolTip(tr("AI tool: a model on this computer enlarges a small clip and "
+                                "rebuilds detail. Auto enlarges as much as the timeline needs."));
+    form->addRow(tr("Super Scale (AI):"), m_superScale);
+    m_sharpness = new QComboBox;
+    m_sharpness->setObjectName(QStringLiteral("SuperScaleSharpness"));
+    m_sharpness->addItem(tr("Low"), 0);
+    m_sharpness->addItem(tr("Medium"), 1);
+    m_sharpness->addItem(tr("High"), 2);
+    m_sharpness->setCurrentIndex(std::max(0, m_sharpness->findData(a.superScaleSharpness)));
+    m_sharpness->setToolTip(tr("How much the edges of the enlarged picture are sharpened."));
+    form->addRow(tr("Sharpness:"), m_sharpness);
+    auto* scaleStatus = new AiFrameStatus(aiframes::FrameModel::SuperScale);
+    form->addRow(QString(), scaleStatus);
+    const auto syncScale = [this, scaleStatus] {
+        const bool on = m_superScale->currentData().toInt() != 0;
+        m_sharpness->setEnabled(on);
+        scaleStatus->setVisible(on);
+    };
+    connect(m_superScale, &QComboBox::currentIndexChanged, this, syncScale);
+    syncScale();
+
     return page;
 }
 
@@ -373,6 +404,8 @@ ClipAttributes ClipAttributesDialog::result() const
     a.levels = DataLevels(std::max(0, m_levels->checkedId()));
     a.fieldOrder = FieldOrder(m_fieldOrder->currentData().toInt());
     a.deinterlace = m_deinterlace->isChecked();
+    a.superScale = m_superScale->currentData().toInt();
+    a.superScaleSharpness = m_sharpness->currentData().toInt();
     a.rotation = m_rotation->currentData().toInt();
     const QPoint rate = m_frameRate->currentData().toPoint();
     a.frameRate = rate.x() > 0 ? Rational {rate.x(), rate.y()} : Rational {0, 1};

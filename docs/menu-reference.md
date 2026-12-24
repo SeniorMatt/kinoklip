@@ -290,7 +290,7 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 | New Fusion Clip Using Selected Media |  | Makes a Fusion clip from the selected media pool clips, one layer per clip. |
 | Open in Timeline |  | Opens the timeline inside a compound or nested clip. |
 | Decompose in Place |  | Replaces a compound clip by the clips it contains, in the same place. |
-| Clip Attributes… |  | Opens the attributes of the selected clip (such as start timecode and audio levels). |
+| Clip Attributes… |  | Opens the attributes of the selected clip (such as Super Scale, start timecode and audio levels). |
 | Smart Reframe… |  | Zooms the selected video clips to fill the frame and keys their position so the picture follows the subject. |
 | Open in Compositing Page |  | Opens the selected clip on the Compositing page. |
 | Reset Composition |  | Removes the Compositing page node graph from the selected clips. |

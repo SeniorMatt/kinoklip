@@ -3,6 +3,7 @@
 // to RGB exactly as for Optical Flow, read back for the model only when its picture is not kept
 // yet, and the finished picture is drawn like the in-between pictures of retimed clips. The model
 // always gets the source's own size, so the viewer and an export share the same pictures.
+#include "aiframes/FrameMath.h"
 #include "aiframes/FrameService.h"
 #include "render/GlRenderer.h"
 
@@ -19,6 +20,10 @@ namespace {
 
 /// Largest long side handed to a frame model.
 constexpr int kMaxAiEdge = 4096;
+/// Super Scale: clips already larger than this are not "small", and the result has a limit too.
+constexpr int kMaxScaleSource = 2048;
+constexpr int kMaxScaleResult = 7680;
+constexpr float kSharpness[] = {0.0f, 0.35f, 0.7f};
 
 } // namespace
 
@@ -89,6 +94,63 @@ GLuint GlRenderer::speedWarpPicture(const DecodedClip& d, QSize size)
         [&] {
             auto [a, b] = retimeInputs(d, size);
             return std::pair(readPicture(*a), readPicture(*b));
+        },
+        m_waitForAi, m_aiCancelled.get());
+    return picture ? uploadPicture(*picture) : 0;
+}
+
+QSize GlRenderer::uprightSize(const media::VideoFrame& frame, const ClipData& clip)
+{
+    const QSize size(frame.width, frame.height);
+    return GlVideo::lookFor(frame, clip.attributes).rotation % 180 != 0 ? size.transposed() : size;
+}
+
+GLuint GlRenderer::superScalePicture(const DecodedClip& d, QSizeF source, QSizeF fitted)
+{
+    auto& service = aiframes::FrameService::instance();
+    const QSize size = uprightSize(*d.frame, *d.clip);
+    const ClipAttributes& attributes = d.clip->attributes;
+    const int factor
+        = aiframes::superScaleFactor(attributes.superScale, source.width(), fitted.width());
+    if (factor < 2 || std::max(size.width(), size.height()) > kMaxScaleSource
+        || !service.available(aiframes::FrameModel::SuperScale))
+        return 0;
+    const bool between = d.frameB && d.weightB > 0.0f;
+    const bool warp = between && d.process == RetimeProcess::SpeedWarp
+        && service.available(aiframes::FrameModel::SpeedWarp);
+    QByteArray key = sourceKey(d.path, *d.frame, *d.clip, size);
+    GLuint warped = 0;
+    if (between) {
+        key += QByteArray::number(qint64(d.frameB->ptsUs)) + ' '
+            + QByteArray::number(warp ? -1 : int(d.process)) + ' '
+            + QByteArray::number(double(d.weightB), 'f', 3);
+        // The model must not enlarge a stand-in for a Speed Warp picture still being made.
+        if (warp && !(warped = speedWarpPicture(d, size)))
+            return 0;
+    }
+    aiframes::FrameRequest request;
+    request.model = aiframes::FrameModel::SuperScale;
+    request.key = key;
+    request.outSize = size * factor;
+    if (std::max(request.outSize.width(), request.outSize.height()) > kMaxScaleResult)
+        request.outSize.scale(kMaxScaleResult, kMaxScaleResult, Qt::KeepAspectRatio);
+    request.sharpness = kSharpness[std::clamp(attributes.superScaleSharpness, 0, 2)];
+    const aiframes::FramePtr picture = service.frame(
+        request,
+        [&]() -> std::pair<QImage, QImage> {
+            if (warped)
+                return {readPicture(*m_retimeTargets.back()), QImage()};
+            if (between && retimedPicture(d, size))
+                return {readPicture(*m_retimeTargets.back()), QImage()};
+            const auto planes = std::static_pointer_cast<PlaneTextures>(d.entry->userData);
+            PooledTarget t = m_kit->acquire(size);
+            m_kit->bindTarget(*t);
+            m_kit->clearTransparent();
+            m_kit->setBlendOver(false);
+            m_video.draw(*m_kit, *planes, *d.frame,
+                GlKit::quadToNdc(QRectF(QPointF(0, 0), size), size), QRectF(0, 0, 1, 1), 1.0f,
+                GlVideo::lookFor(*d.frame, attributes));
+            return {readPicture(*t), QImage()};
         },
         m_waitForAi, m_aiCancelled.get());
     return picture ? uploadPicture(*picture) : 0;

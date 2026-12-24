@@ -266,6 +266,11 @@ private:
     /// Speed Warp (spec 383): the model's picture at @p size, or 0 while it is not ready (never
     /// for an export) or cannot be made.
     GLuint speedWarpPicture(const DecodedClip& d, QSize size);
+    /// Super Scale of the clip's picture, which fills @p fitted of the timeline with its
+    /// @p source size; 0 while it is not ready, not wanted or cannot be made.
+    GLuint superScalePicture(const DecodedClip& d, QSizeF source, QSizeF fitted);
+    /// The pixels of @p frame, turned as it is shown.
+    [[nodiscard]] static QSize uprightSize(const media::VideoFrame& frame, const ClipData& clip);
     /// The pixels of @p target (rows top-down), and a new target holding @p image until the
     /// next frame.
     QImage readPicture(const RenderTarget& target);

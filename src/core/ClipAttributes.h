@@ -54,6 +54,8 @@ inline constexpr int kMixAllChannels = -2;
 /// clip of that item by Project::syncDerived(), so render snapshots carry it without a media
 /// pool lookup. The audio channel routing may be overridden per timeline clip
 /// (ClipData::audioMapping); the mirror then carries the clip's own routing. Plain value type.
+inline constexpr int kSuperScaleAuto = 1;
+
 struct ClipAttributes
 {
     // ---- Video ----
@@ -76,6 +78,10 @@ struct ClipAttributes
     /// clip's node graph, on every viewer, thumbnail, render and export. Absolute path;
     /// empty = none. Saved as an optional key, so an older build simply ignores it.
     QString inputLut;
+    /// Super Scale (spec 383): a local AI model enlarges the picture. 0 = off (the default),
+    /// kSuperScaleAuto = as much as the timeline needs, 2 to 4 = that many times.
+    int superScale = 0;
+    int superScaleSharpness = 1; ///< 0 low, 1 medium, 2 high
 
     // ---- Audio ----
     ChannelFormat channelFormat = ChannelFormat::Auto;
@@ -98,7 +104,7 @@ struct ClipAttributes
     [[nodiscard]] bool affectsVideo() const
     {
         return pixelAspect.isValid() || levels != DataLevels::Auto || rotation != 0
-            || frameRate.isValid() || alphaMode != AlphaMode::Auto || (deinterlace && fieldOrder != FieldOrder::Progressive);
+            || frameRate.isValid() || alphaMode != AlphaMode::Auto || (deinterlace && fieldOrder != FieldOrder::Progressive) || superScale != 0;
     }
     /// True when an input LUT is set.
     [[nodiscard]] bool hasInputLut() const { return !inputLut.isEmpty(); }

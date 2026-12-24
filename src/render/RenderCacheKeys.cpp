@@ -86,6 +86,8 @@ unsigned staticClipReasons(const ClipData& clip, const QJsonObject& json)
     // And a stabilized clip (its keys include the camera path through the clip JSON).
     if (stabilize::isActive(clip.stabilization))
         r |= CacheEffects;
+    if (clip.attributes.superScale != 0) // an AI model enlarges it (spec 383)
+        r |= CacheEffects;
     if (clip.cacheOutput)
         r |= CacheUserClip;
     return r;
@@ -227,6 +229,9 @@ private:
         if (retime::isRetimed(clip)
             && aiframes::FrameService::instance().available(aiframes::FrameModel::SpeedWarp))
             h.addData(QByteArrayLiteral("speedwarp-model"));
+        if (clip.attributes.superScale != 0
+            && aiframes::FrameService::instance().available(aiframes::FrameModel::SuperScale))
+            h.addData(QByteArrayLiteral("superscale-model"));
         if (clip.kind == ClipKind::Media) {
             h.addData(m_mediaKeys.value(clip.mediaId, QByteArrayLiteral("unknown-media")));
         } else if (clip.kind == ClipKind::Nested) {

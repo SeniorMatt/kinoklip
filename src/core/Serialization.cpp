@@ -570,6 +570,10 @@ QJsonObject attributesToJson(const ClipAttributes& a)
         o[QLatin1String("alphaMode")] = alphaModeToString(a.alphaMode);
     if (!a.inputLut.isEmpty())
         o[QLatin1String("inputLut")] = a.inputLut;
+    if (a.superScale != d.superScale)
+        o[QLatin1String("superScale")] = a.superScale;
+    if (a.superScaleSharpness != d.superScaleSharpness)
+        o[QLatin1String("superScaleSharpness")] = a.superScaleSharpness;
     if (a.channelFormat != d.channelFormat) {
         o[QLatin1String("channelFormat")] = channelFormatToString(a.channelFormat);
         o[QLatin1String("left")] = a.left;
@@ -603,6 +607,8 @@ ClipAttributes attributesFromJson(const QJsonObject& o)
     }
     a.alphaMode = alphaModeFromString(o.value(QLatin1String("alphaMode")).toString());
     a.inputLut = o.value(QLatin1String("inputLut")).toString();
+    a.superScale = std::clamp(o.value(QLatin1String("superScale")).toInt(0), 0, 4);
+    a.superScaleSharpness = std::clamp(o.value(QLatin1String("superScaleSharpness")).toInt(1), 0, 2);
     a.channelFormat = channelFormatFromString(o.value(QLatin1String("channelFormat")).toString());
     a.left = o.value(QLatin1String("left")).toInt(0);
     a.right = o.value(QLatin1String("right")).toInt(1);
