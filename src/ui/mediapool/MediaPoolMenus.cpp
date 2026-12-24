@@ -34,6 +34,8 @@
 #include <QFileInfo>
 #include <QHeaderView>
 #include <QMenu>
+#include <QProgressDialog>
+#include <QCoreApplication>
 #include <QMessageBox>
 #include <QPainter>
 #include <QPixmap>
@@ -732,8 +734,26 @@ int MediaPoolPanel::relinkFromFolder(const QString& folder, const QStringList& o
             && project->mediaPool()->isOffline(m.id))
             wereOffline.append(m.id);
     }
+    // A big folder takes a while: show how far it is, and let it be cancelled.
+    QProgressDialog progress(tr("Looking for the files…"), tr("Cancel"), 0, 0, this);
+    progress.setObjectName(QStringLiteral("RelinkProgress"));
+    progress.setWindowTitle(tr("Relink Media"));
+    progress.setWindowModality(Qt::WindowModal);
+    progress.setMinimumDuration(400);
+    progress.setAutoReset(false);
+    progress.setAutoClose(false);
+    progress.setValue(0);
     project->beginEdit(tr("Relink Media"));
-    const int relinked = project->mediaPool()->relinkFromFolder(folder, onlyIds);
+    const int relinked = project->mediaPool()->relinkFromFolder(folder, onlyIds, [&](int scanned) {
+        progress.setLabelText(tr("Looking for the files… %1 files searched").arg(scanned));
+        QCoreApplication::processEvents();
+        return !progress.wasCanceled();
+    });
+    progress.close();
+    if (relinked < 0) {
+        project->cancelEdit();
+        return 0;
+    }
     project->endEdit();
     // A single-file project keeps its media inside: the found files are copied in.
     if (relinked > 0 && !wereOffline.isEmpty())

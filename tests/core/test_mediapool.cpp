@@ -28,6 +28,25 @@ class TestMediaPool : public QObject
 {
     Q_OBJECT
 private slots:
+    void relinkSearchCanBeCancelled()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        QFile file(dir.filePath(QStringLiteral("gone.mp4")));
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.close();
+        MediaPool pool;
+        MediaItem item;
+        item.path = QStringLiteral("/nonexistent/gone.mp4");
+        item.name = QStringLiteral("gone.mp4");
+        const QString id = pool.addItem(item);
+        QCOMPARE(pool.relinkFromFolder(dir.path(), {}, [](int) { return false; }), -1);
+        QCOMPARE(pool.item(id)->path, item.path);
+        int calls = 0;
+        QCOMPARE(pool.relinkFromFolder(dir.path(), {}, [&](int) { return ++calls > 0; }), 1);
+        QVERIFY(calls > 0);
+    }
+
     void addRenameRemove()
     {
         MediaPool pool;

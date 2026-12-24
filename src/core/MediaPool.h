@@ -98,8 +98,12 @@ public:
     /// whose file name exists in @p folder or one of its subfolders (the shallowest match;
     /// at most kMaxRelinkScanFiles files are looked at) points there afterwards. The cached
     /// probe result is kept: the media must be the same file, as with Resolve's "Relink
-    /// Clips". Returns the number relinked.
-    int relinkFromFolder(const QString& folder, const QStringList& onlyIds = {});
+    /// Clips". Returns the number relinked. @p progress (files looked at) is called every
+    /// kRelinkProgressStep files on the calling thread; returning false cancels the search:
+    /// nothing changes and the result is -1.
+    int relinkFromFolder(const QString& folder, const QStringList& onlyIds = {},
+        const std::function<bool(int scanned)>& progress = {});
+    static constexpr int kRelinkProgressStep = 100;
     /// Points file item @p id at @p path (relink, or the copy stored inside a single-file
     /// project); the probe result is kept. Call inside a Project edit. False if unknown.
     bool relinkItem(const QString& id, const QString& path);

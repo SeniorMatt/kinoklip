@@ -372,7 +372,8 @@ bool MediaPool::relinkItem(const QString& id, const QString& path)
     return true;
 }
 
-int MediaPool::relinkFromFolder(const QString& folder, const QStringList& onlyIds)
+int MediaPool::relinkFromFolder(const QString& folder, const QStringList& onlyIds,
+    const std::function<bool(int scanned)>& progress)
 {
     // The offline file names we look for (only those, so a big folder tree costs one walk).
     // A file whose name differs only in case is found too (Windows and macOS file systems
@@ -409,10 +410,14 @@ int MediaPool::relinkFromFolder(const QString& folder, const QStringList& onlyId
     int scanned = 0;
     while (it.hasNext() && scanned++ < kMaxRelinkScanFiles) {
         const QString path = it.next();
+        if (progress && scanned % kRelinkProgressStep == 0 && !progress(scanned))
+            return -1;
         const QString name = it.fileName();
         offer(exact, name, path);
         offer(folded, name.toCaseFolded(), path);
     }
+    if (progress && !progress(scanned))
+        return -1; // the last look: Cancel pressed during a slow final folder
     int relinked = 0;
     for (MediaItem& item : m_state.items) {
         if (item.isTimeline() || (!onlyIds.isEmpty() && !onlyIds.contains(item.id))
