@@ -737,6 +737,18 @@ bool Project::loadDocument(const QByteArray& json, const QString& documentPath, 
     return loadBytes(json, documentPath, documentPath, error);
 }
 
+bool Project::applyDocument(const QByteArray& json, QString* error)
+{
+    const QString path = filePath();
+    const QString base = path.isEmpty() ? QDir::current().absoluteFilePath(QStringLiteral("untitled"))
+                                        : path;
+    if (!loadBytes(json, base, base, error))
+        return false;
+    setFilePath(path);
+    setSettingsDirty(true);
+    return true;
+}
+
 bool Project::saveCopy(const QString& path, QString* error, const QJsonObject& extra) const
 {
     return writeSnapshot(captureSave(), path, error, extra);

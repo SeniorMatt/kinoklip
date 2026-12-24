@@ -30,6 +30,9 @@ struct SelectionOptions
     QVector<quint64> timelines;
     /// Only these media pool items (timeline items: what is inside them); empty = all.
     QSet<QString> items;
+    /// The used parts still come from every timeline (the originals are being replaced, so
+    /// clips outside the chosen timelines must keep their pictures).
+    bool rangesFromAll = false;
 
     [[nodiscard]] bool changesNothing() const
     {
@@ -51,6 +54,17 @@ struct Selection
     QHash<QString, ItemUse> uses; ///< by media pool item id (file items)
     QSet<QString> inScope; ///< file items the chosen timelines / items are about
 };
+
+/// Where a trimmed file lies in its original.
+struct MediaCut
+{
+    int64_t offsetUs = 0; ///< original time that is time 0 of the new file
+    int64_t durationUs = 0; ///< length of the new file
+};
+
+/// Moves the in points of the media clips of the items in @p cuts (by media pool item id) in
+/// the project document @p root, so the same pictures stay at the same timeline places.
+void applyCuts(QJsonObject& root, const QHash<QString, MediaCut>& cuts);
 
 /// What the project document @p root uses (read-only).
 [[nodiscard]] Selection analyzeSelection(const QJsonObject& root, const SelectionOptions& options);

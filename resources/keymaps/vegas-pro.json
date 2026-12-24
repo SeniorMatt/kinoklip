@@ -17,6 +17,7 @@
         "file.import_media_folder": [],
         "file.import_timeline": [],
         "file.export_archive": [],
+        "file.media_management": [],
         "file.restore_archive": [],
         "file.export_metadata": [],
         "file.copy_credits": [],

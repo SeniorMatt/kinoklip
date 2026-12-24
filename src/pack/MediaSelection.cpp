@@ -167,6 +167,40 @@ qint64 sizeOf(const QString& source)
 
 } // namespace
 
+void applyCuts(QJsonObject& root, const QHash<QString, MediaCut>& cuts)
+{
+    if (!cuts.isEmpty()) {
+        QJsonArray timelines = root.value(QLatin1String("timelines")).toArray();
+        for (qsizetype i = 0; i < timelines.size(); ++i) {
+            QJsonObject timeline = timelines.at(i).toObject();
+            for (const char* key : {"videoTracks", "audioTracks"}) {
+                QJsonArray tracks = timeline.value(QLatin1String(key)).toArray();
+                for (qsizetype t = 0; t < tracks.size(); ++t) {
+                    QJsonObject track = tracks.at(t).toObject();
+                    QJsonArray clips = track.value(QLatin1String("clips")).toArray();
+                    for (qsizetype c = 0; c < clips.size(); ++c) {
+                        QJsonObject clip = clips.at(c).toObject();
+                        const auto cut
+                            = cuts.constFind(clip.value(QLatin1String("mediaId")).toString());
+                        if (cut == cuts.constEnd() || clip.contains(QLatin1String("nestedUid")))
+                            continue;
+                        clip[QLatin1String("sourceInUs")] = qint64(
+                            clip.value(QLatin1String("sourceInUs")).toInteger() - cut->offsetUs);
+                        if (clip.value(QLatin1String("sourceDurationUs")).toInteger() > 0)
+                            clip[QLatin1String("sourceDurationUs")] = qint64(cut->durationUs);
+                        clips.replace(c, clip);
+                    }
+                    track[QLatin1String("clips")] = clips;
+                    tracks.replace(t, track);
+                }
+                timeline[QLatin1String(key)] = tracks;
+            }
+            timelines.replace(i, timeline);
+        }
+        root[QLatin1String("timelines")] = timelines;
+    }
+}
+
 Selection analyzeSelection(const QJsonObject& root, const SelectionOptions& options)
 {
     Selection selection;
@@ -201,6 +235,14 @@ Selection analyzeSelection(const QJsonObject& root, const SelectionOptions& opti
     }
     for (const quint64 uid : std::as_const(roots))
         walker.walk(uid);
+    QSet<QString> reached; // what the chosen roots use
+    for (auto it = selection.uses.cbegin(); it != selection.uses.cend(); ++it)
+        reached.insert(it.key());
+    // Chosen clips are trimmed to what any timeline uses of them.
+    if (options.rangesFromAll || !options.items.isEmpty()) {
+        for (const quint64 uid : std::as_const(all))
+            walker.walk(uid);
+    }
 
     // What the choice is about.
     if (!options.items.isEmpty()) {
@@ -208,11 +250,9 @@ Selection analyzeSelection(const QJsonObject& root, const SelectionOptions& opti
             if (walker.items.contains(id))
                 selection.inScope.insert(id);
         }
-        for (auto it = selection.uses.cbegin(); it != selection.uses.cend(); ++it)
-            selection.inScope.insert(it.key());
+        selection.inScope.unite(reached);
     } else if (!options.timelines.isEmpty()) {
-        for (auto it = selection.uses.cbegin(); it != selection.uses.cend(); ++it)
-            selection.inScope.insert(it.key());
+        selection.inScope = reached;
     } else {
         for (auto it = walker.items.cbegin(); it != walker.items.cend(); ++it)
             selection.inScope.insert(it.key());
@@ -276,12 +316,7 @@ PreparedMedia prepareMedia(const QByteArray& projectJson, const QString& baseDir
             total += sizeOf(sourceOf(v.toObject(), baseDir));
     }
 
-    struct Cut
-    {
-        int64_t offsetUs = 0;
-        int64_t durationUs = 0;
-    };
-    QHash<QString, Cut> cuts;
+    QHash<QString, MediaCut> cuts;
     QSet<QString> removed;
     QJsonArray kept;
     int number = 0;
@@ -352,37 +387,7 @@ PreparedMedia prepareMedia(const QByteArray& projectJson, const QString& baseDir
     pool[QLatin1String("items")] = kept;
     root[QLatin1String("mediaPool")] = pool;
 
-    // The clips of the trimmed media: the same pictures at the same places.
-    if (!cuts.isEmpty()) {
-        QJsonArray timelines = root.value(QLatin1String("timelines")).toArray();
-        for (qsizetype i = 0; i < timelines.size(); ++i) {
-            QJsonObject timeline = timelines.at(i).toObject();
-            for (const char* key : {"videoTracks", "audioTracks"}) {
-                QJsonArray tracks = timeline.value(QLatin1String(key)).toArray();
-                for (qsizetype t = 0; t < tracks.size(); ++t) {
-                    QJsonObject track = tracks.at(t).toObject();
-                    QJsonArray clips = track.value(QLatin1String("clips")).toArray();
-                    for (qsizetype c = 0; c < clips.size(); ++c) {
-                        QJsonObject clip = clips.at(c).toObject();
-                        const auto cut
-                            = cuts.constFind(clip.value(QLatin1String("mediaId")).toString());
-                        if (cut == cuts.constEnd() || clip.contains(QLatin1String("nestedUid")))
-                            continue;
-                        clip[QLatin1String("sourceInUs")] = qint64(
-                            clip.value(QLatin1String("sourceInUs")).toInteger() - cut->offsetUs);
-                        if (clip.value(QLatin1String("sourceDurationUs")).toInteger() > 0)
-                            clip[QLatin1String("sourceDurationUs")] = qint64(cut->durationUs);
-                        clips.replace(c, clip);
-                    }
-                    track[QLatin1String("clips")] = clips;
-                    tracks.replace(t, track);
-                }
-                timeline[QLatin1String(key)] = tracks;
-            }
-            timelines.replace(i, timeline);
-        }
-        root[QLatin1String("timelines")] = timelines;
-    }
+    applyCuts(root, cuts);
 
     // Proxy and optimized media of what is gone or cut do not fit any more.
     if (root.contains(QLatin1String("mediaLinks"))) {
