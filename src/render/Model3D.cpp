@@ -154,7 +154,7 @@ QString mapName(const QByteArray& line)
 }
 
 void readMtl(const QString& path, const QString& folder, QHash<QByteArray, ObjMaterial>& out,
-    qint64& budget, QStringList& warnings)
+    qint64& budget, QStringList& warnings, QStringList& files)
 {
     const auto data = readFile(path);
     if (!data) {
@@ -170,6 +170,8 @@ void readMtl(const QString& path, const QString& folder, QHash<QByteArray, ObjMa
             return *it;
         QImage image;
         const QString file = resolveInFolder(folder, name);
+        if (!file.isEmpty())
+            files << file;
         if (const auto bytes = file.isEmpty() ? std::nullopt : readFile(file))
             image = decodePicture(*bytes, budget);
         if (image.isNull())
@@ -283,8 +285,10 @@ void readObj(const QByteArray& data, const QString& folder, Model& out)
             const QString file = resolveInFolder(folder, QString::fromUtf8(line.mid(7).trimmed()));
             if (file.isEmpty())
                 out.warnings << tr("A material file could not be read.");
-            else
-                readMtl(file, folder, materials, budget, out.warnings);
+            else {
+                out.files << file;
+                readMtl(file, folder, materials, budget, out.warnings, out.files);
+            }
         } else if (line.startsWith("usemtl ")) {
             current = line.mid(7).trimmed();
         } else if (line.startsWith("f ")) {
@@ -633,8 +637,10 @@ struct GltfReader
                 bytes = dataUri(image->uri);
             } else {
                 const QString file = resolveInFolder(folder, uriName(image->uri));
-                if (!file.isEmpty())
+                if (!file.isEmpty()) {
+                    out.files << file;
                     bytes = readFile(file).value_or(QByteArray());
+                }
             }
         }
         const QImage decoded = bytes.isEmpty() ? QImage() : decodePicture(bytes, budget);
@@ -1063,8 +1069,10 @@ void readGltf(const QByteArray& data, const QString& folder, Model& out)
                 own = dataUri(b.uri);
             } else {
                 const QString file = resolveInFolder(folder, uriName(b.uri));
-                if (!file.isEmpty())
+                if (!file.isEmpty()) {
+                    out.files << file;
                     own = readFile(file).value_or(QByteArray());
+                }
             }
             total += own.size();
             bytes = own.constData();

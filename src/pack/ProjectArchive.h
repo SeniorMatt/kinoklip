@@ -52,7 +52,7 @@ struct ArchiveResult
 bool isArchiveFolder(const QString& folder);
 
 /// Export Project Archive: writes @p folder (created; must not exist or be empty) from the
-/// project document @p projectJson, whose relative media paths are resolved against
+/// project document @p projectJson (3D models go along with their data and pictures), whose relative media paths are resolved against
 /// @p baseDir (the folder of the project file). Media inside a single-file project are
 /// copied out. On failure or cancel the folder is removed again.
 ArchiveResult exportArchive(const QByteArray& projectJson, const QString& baseDir,

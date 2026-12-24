@@ -89,6 +89,7 @@ struct FbxReader
                 const QString file = resolveInFolder(folder, at);
                 if (file.isEmpty())
                     continue;
+                out.files << file;
                 bytes = readFile(file).value_or(QByteArray());
                 break;
             }

@@ -5107,6 +5107,7 @@ Adds to section 75. Tests: `tests/app/test_voiceover.cpp` (vo).
 | 384.1 | glTF animation: node move / turn / size, skins (JOINTS_0/1 and WEIGHTS_0/1, up to 8 bones per vertex) and morph targets (also sparse ones), with step, linear and cubic spline keys. | Done (test_model3d) |
 | 384.2 | Model 3D chooses the animation by number, its Speed (negative: backwards), Loop (off: the last pose is held) and Start Offset in frames (can be keyframed). Any frame gives the same pose in any order. Old projects play as before. | Done (test_model3d) |
 | 384.3 | Bones and shapes are applied on the processor, so both renderers draw the same arrays; the last moments are kept. | Done |
+| 384.4 | A project moved together with its models finds them again (their path is also kept relative to the project). | Done (test_model3d) |
 | 384.5 | Compressed glTF: KHR_mesh_quantization (with KHR_texture_transform of the colour picture), EXT_meshopt_compression and KHR_draco_mesh_compression are read. KTX2 / Basis pictures (KHR_texture_basisu) are not: a model that needs them says so. | Done (test_model3d) |
 | 384.6 | FBX (binary and text): meshes, materials with pictures (inside the file or in the model's folder), the node tree, skins, blend shapes and every animation, turned to metres with Y up. | Done (test_model3d) |
-| 384.4 | A project moved together with its models finds them again (their path is also kept relative to the project). | Done (test_model3d) |
+| 384.7 | Export Project Archive copies 3D models with their data, material and picture files (into Models/) and Restore points at the copies. A single-file project keeps models linked. | Done (test_model3d) |

@@ -3,6 +3,7 @@
 
 #include "pack/EmbeddedMedia.h"
 #include "pack/ProjectPackage.h"
+#include "render/Model3D.h"
 
 #include <QDateTime>
 #include <QDir>
@@ -153,6 +154,27 @@ public:
         for (const QString& f : frames)
             jobs.append({f, folder + QFileInfo(f).fileName()});
         const QString rel = folder + QFileInfo(pattern).fileName();
+        m_rel.insert(key, rel);
+        return rel;
+    }
+
+    /// A 3D model: the file and the data, materials and pictures beside it, keeping their
+    /// places relative to it.
+    QString addModel(const QString& source)
+    {
+        const QString key = QStringLiteral("Models\n") + source;
+        const auto it = m_rel.constFind(key);
+        if (it != m_rel.constEnd())
+            return it.value();
+        const QString folder = nextFolder(QStringLiteral("Models"));
+        const QString rel = folder + QFileInfo(source).fileName();
+        jobs.append({source, rel});
+        // The reader gives canonical paths, all inside the model's folder.
+        const QDir own(QFileInfo(QFileInfo(source).absolutePath()).canonicalFilePath());
+        QStringList files = render::model3d::read(source).files;
+        files.removeDuplicates();
+        for (const QString& file : std::as_const(files))
+            jobs.append({file, folder + own.relativeFilePath(file)});
         m_rel.insert(key, rel);
         return rel;
     }
@@ -375,6 +397,24 @@ ArchiveResult exportArchive(const QByteArray& projectJson, const QString& baseDi
         return result;
     }
 
+    // 3D models.
+    json = rewriteModelKeys(json, [&](QJsonObject& obj, const QString& key) {
+        const QString source = existingSource(obj.value(key).toString(),
+            obj.value(key + QLatin1String("Relative")).toString(), baseDir);
+        if (source.isEmpty()) {
+            result.skipped.append(QStringLiteral("%1: 3D model missing (stays linked)")
+                                      .arg(QFileInfo(obj.value(key).toString()).fileName()));
+            return;
+        }
+        const QString rel = plan.addModel(source);
+        obj[key] = folder.absoluteFilePath(rel);
+        obj[key + QLatin1String("Relative")] = rel;
+    });
+    if (json.isEmpty()) {
+        result.error = QStringLiteral("The project document is not valid JSON");
+        return result;
+    }
+
     // Render cache chunks.
     for (const QString& f : options.renderCacheFiles) {
         if (QFileInfo(f).isFile())
@@ -578,6 +618,11 @@ RestoreResult restoreArchive(const QString& archiveFolder, const QString& target
             if (rel.startsWith(QLatin1String("Luts/")))
                 obj[key] = target.absoluteFilePath(rel);
         });
+    json = rewriteModelKeys(json, [&](QJsonObject& obj, const QString& key) {
+        const QString rel = obj.value(key + QLatin1String("Relative")).toString();
+        if (rel.startsWith(QLatin1String("Models/")))
+            obj[key] = target.absoluteFilePath(rel);
+    });
     QSaveFile out(projectFile);
     if (json.isEmpty() || !out.open(QIODevice::WriteOnly) || out.write(json) != json.size()
         || !out.commit())

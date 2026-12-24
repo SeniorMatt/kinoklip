@@ -62,6 +62,9 @@ QByteArray documentToStorage(const QByteArray& runtime, const QString& container
 /// document; changes made to the object are kept. Empty result when @p json is not an object.
 QByteArray rewriteLutKeys(
     const QByteArray& json, const std::function<void(QJsonObject&, const QString&)>& fn);
+/// The same for the 3D model files of Model 3D nodes ("modelPath").
+QByteArray rewriteModelKeys(
+    const QByteArray& json, const std::function<void(QJsonObject&, const QString&)>& fn);
 /// Runtime document with the LUT and font files inside @p containerPath pointed at the same entry below
 /// @p folder (where an Unpack wrote them; the document becomes a linked project).
 QByteArray lutsToFolder(const QByteArray& runtime, const QString& containerPath, const QString& folder);

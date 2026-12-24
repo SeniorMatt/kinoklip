@@ -165,12 +165,13 @@ QByteArray rewriteItems(const QByteArray& json, const std::function<void(QJsonOb
 /// core/LutPaths.h. Stored form: "<key>" = entry name, "<key>Embedded" = entry name.
 constexpr const char* kLutKeys[] = {"lut", "inputLut"};
 
-QJsonValue walkLuts(const QJsonValue& value, const std::function<void(QJsonObject&, const QString&)>& fn)
+QJsonValue walkLuts(const QJsonValue& value, const std::function<void(QJsonObject&, const QString&)>& fn,
+    const QStringList& keys)
 {
     if (value.isArray()) {
         QJsonArray out;
         for (const QJsonValue& v : value.toArray())
-            out.append(walkLuts(v, fn));
+            out.append(walkLuts(v, fn, keys));
         return out;
     }
     if (!value.isObject())
@@ -178,9 +179,8 @@ QJsonValue walkLuts(const QJsonValue& value, const std::function<void(QJsonObjec
     QJsonObject in = value.toObject();
     QJsonObject obj;
     for (auto it = in.begin(); it != in.end(); ++it)
-        obj.insert(it.key(), walkLuts(it.value(), fn));
-    for (const char* key : kLutKeys) {
-        const QString k = QLatin1String(key);
+        obj.insert(it.key(), walkLuts(it.value(), fn, keys));
+    for (const QString& k : keys) {
         if (obj.value(k).isString() && !obj.value(k).toString().isEmpty())
             fn(obj, k);
     }
@@ -189,13 +189,14 @@ QJsonValue walkLuts(const QJsonValue& value, const std::function<void(QJsonObjec
 
 /// Calls @p fn(object, key) for every non-empty LUT key anywhere in the document; changes made
 /// to the object are kept. Empty result when @p json is not a JSON object.
-QByteArray rewriteLuts(
-    const QByteArray& json, const std::function<void(QJsonObject&, const QString&)>& fn)
+QByteArray rewriteLuts(const QByteArray& json,
+    const std::function<void(QJsonObject&, const QString&)>& fn,
+    const QStringList& keys = {QLatin1String(kLutKeys[0]), QLatin1String(kLutKeys[1])})
 {
     const QJsonDocument doc = QJsonDocument::fromJson(json);
     if (!doc.isObject())
         return {};
-    return QJsonDocument(walkLuts(doc.object(), fn).toObject()).toJson(QJsonDocument::Indented);
+    return QJsonDocument(walkLuts(doc.object(), fn, keys).toObject()).toJson(QJsonDocument::Indented);
 }
 
 /// Atomic replace of @p target by @p temp (same folder), then fsync of the folder.
@@ -311,6 +312,12 @@ QByteArray rewriteLutKeys(
     const QByteArray& json, const std::function<void(QJsonObject&, const QString&)>& fn)
 {
     return rewriteLuts(json, fn);
+}
+
+QByteArray rewriteModelKeys(
+    const QByteArray& json, const std::function<void(QJsonObject&, const QString&)>& fn)
+{
+    return rewriteLuts(json, fn, {QStringLiteral("modelPath")});
 }
 
 QByteArray lutsToFolder(const QByteArray& runtime, const QString& containerPath, const QString& folder)

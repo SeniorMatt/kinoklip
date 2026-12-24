@@ -91,6 +91,7 @@ struct Model
     QVector<Skin> skins;
     QVector<Animation> animations;
     QVector3D min, max; ///< around everything at rest
+    QStringList files; ///< the files beside the model it reads (data, materials, pictures)
     QString error; ///< why nothing (or not all) could be read, translated
     QStringList warnings;
 

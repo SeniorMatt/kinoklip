@@ -4,6 +4,7 @@
 #include "core/CompOps.h"
 #include "core/FileParams.h"
 #include "core/NodeRegistry.h"
+#include "pack/ProjectArchive.h"
 #include "render/CompScene3D.h"
 #include "render/Model3D.h"
 
@@ -644,6 +645,28 @@ private slots:
         basis["extensionsRequired"] = QJsonArray {"KHR_texture_basisu"};
         const m3::Model refused = m3::read(write(dir, "k.gltf", json(basis)));
         QVERIFY(refused.error.contains("KHR_texture_basisu"));
+    }
+
+    void archiveTakesTheModelAlong()
+    {
+        QTemporaryDir tmp;
+        QDir dir(tmp.path());
+        QVERIFY(dir.mkpath("src/model/pics"));
+        const QDir in(dir.filePath("src/model"));
+        QImage red(4, 4, QImage::Format_RGB32);
+        red.fill(Qt::red);
+        QVERIFY(red.save(in.filePath("pics/red.png")));
+        write(in, "a.mtl", "newmtl m\nmap_Kd pics/red.png\n");
+        const QString obj = write(in, "a.obj",
+            "mtllib a.mtl\nv 0 0 0\nv 1 0 0\nv 0 1 0\nusemtl m\nf 1 2 3\n");
+        const QJsonObject project {{"nodes",
+            QJsonArray {QJsonObject {{"statics", QJsonObject {{"modelPath", obj}}}}}}};
+        const auto archived = pack::exportArchive(
+            json(project), dir.filePath("src"), "p.kk", dir.filePath("out"), {});
+        QVERIFY2(archived.status == pack::Status::Ok, qPrintable(archived.error));
+        for (const char* file : {"out/Models/001/a.obj", "out/Models/001/a.mtl",
+                 "out/Models/001/pics/red.png"})
+            QVERIFY2(QFileInfo(dir.filePath(file)).isFile(), file);
     }
 
     void damagedAndUnfriendlyFilesAreRefused()
