@@ -13,9 +13,11 @@
 #include "core/Project.h"
 #include "core/Sizing.h"
 #include "core/Timeline.h"
+#include "core/VideoEffectKeys.h"
 #include "playback/PlaybackEngine.h"
 #include "render/GradeLut.h"
 #include "render/RenderTypes.h"
+#include "render/TimeEffects.h"
 #include "ui/common/AppContext.h"
 
 #include <QImage>
@@ -890,10 +892,27 @@ bool ColorSession::setLut(quint64 nodeId, const QString& path)
     return ok;
 }
 
+QVector<const EffectDescriptor*> ColorSession::nodeEffects()
+{
+    QVector<const EffectDescriptor*> effects
+        = EffectRegistry::instance().byCategory(EffectCategory::VideoEffect);
+    effects.removeIf([](const EffectDescriptor* d) {
+        return d->id == QLatin1String(fxid::Mask) || render::timefx::isTimeEffect(d->id);
+    });
+    return effects;
+}
+
+bool ColorSession::isNodeEffect(const QString& effectType)
+{
+    const EffectDescriptor* d = EffectRegistry::instance().find(effectType);
+    return d && d->category == EffectCategory::VideoEffect && effectType != QLatin1String(fxid::Mask)
+        && !render::timefx::isTimeEffect(effectType);
+}
+
 quint64 ColorSession::addEffect(quint64 nodeId, const QString& effectType)
 {
     const EffectDescriptor* desc = EffectRegistry::instance().find(effectType);
-    if (!hasGrade() || !desc || desc->category != EffectCategory::VideoEffect)
+    if (!hasGrade() || !desc || !isNodeEffect(effectType))
         return 0;
     quint64 node = 0;
     ClipGrade g = editableGrade(nodeId, &node);

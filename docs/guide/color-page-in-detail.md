@@ -36,6 +36,18 @@ curves, so you only have to drag it. **Soft Clip** (Custom curves) limits the pi
 **Low** and **High**, with **L.Soft** and **H.Soft** rounding the corners. **Sat vs Lum** makes
 strong colours brighter or darker.
 
+## Effects on a node
+
+An effect on a node works only where the node does: draw a window or pick colours with the
+qualifier, and Glow, a blur or Film Grain stays inside that area.
+
+- Open the **Effects** palette and double-click an effect, or drag it onto a node. You can
+  also right-click a node and choose **Add Effect**.
+- Each effect has its own switch, reset, move and remove buttons. A node can have several;
+  they run from top to bottom.
+- The diamond buttons set keyframes. They also show in the node's row of the **Keyframes**
+  palette.
+
 ## Scopes
 
 Besides the Waveform and Parade, the menu has **Waveform RGB**, a **Vectorscope** (how strong the colours are and which

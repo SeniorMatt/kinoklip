@@ -4970,3 +4970,12 @@ One direction only, folder to project: Kinoklip never writes, renames, copies or
 | 371.2 | The picture is the rasterizer's: in flat areas at most 0.1 % of the pixels differ by more than 4 of 255, over the whole picture (edges, shadow borders) at most 2 % by more than 16. Tested on llvmpipe. | Done (test_glscene3d) |
 | 371.3 | The rasterizer draws instead, for that scene, when: flat objects lie in the same place, more than 8 lights besides ambient ones, more than 24 shadow maps (a point light has six) or 256 MB of them, over 20 000 triangles with partly see-through pictures, a picture or frame too large for the card, a shader or framebuffer that does not work, or an OpenGL error such as out of memory. Software OpenGL also uses the rasterizer, and so does macOS for now (not compared on a real Mac yet). `KK_GPU3D=0` forces the rasterizer, `KK_GPU3D=1` the card (also a software one). | Done (test_glscene3d whatItCannotDrawIsRefused) |
 | 371.4 | Meshes and pictures stay on the card while they are drawn (256 MB at most, less on small machines); what was not drawn for 120 frames is freed, as are shadow maps. Shadow maps and unchanged pictures are kept as with the rasterizer. | Done |
+
+## 372. Effects on Color nodes, part two
+
+| # | Behaviour | Status |
+| --- | --- | --- |
+| 372.1 | The context menu of a corrector node has **Add Effect** (the Effects palette's effects, in their folders) and **Remove Effects**; each is one undo step. | Done (test_colorpageui effectsPalette) |
+| 372.2 | Each effect section of the Effects palette has a reset button: the effect's values go back to their defaults and their keyframes are removed. | Done |
+| 372.3 | A node takes no effect that reads other frames of its clip (Echo, Strobe, Motion Trails, Smear, Frame Replacer, Motion Blur, Temporal Noise Reduction, Deflicker, Color Stabilizer, Dirt and Object Removal, Dust Buster): it would do nothing there. They are not listed, dropped or added. | Done (test_colorpageui effectsPalette) |
+| 372.4 | The keyframes of a node's effects are part of the node's row in the Keyframes palette: they are shown, moved, deleted and retimed with it. **Add Keyframe** also keys the effect values that are animated already. | Done (test_graderender nodeEffectKeysAreOnTheNodeRow) |

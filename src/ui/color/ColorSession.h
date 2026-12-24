@@ -17,6 +17,7 @@
 
 namespace kk {
 
+struct EffectDescriptor;
 struct AppContext;
 
 /// The Color page's model of "what is being graded".
@@ -200,6 +201,13 @@ public:
     bool setWarp(quint64 nodeId, const GradeWarp& warp, const QString& label);
     /// Sets the LUT of node @p nodeId (0: selected; empty path removes it).
     bool setLut(quint64 nodeId, const QString& path);
+    /// The video effects a corrector node can take: those of the Effects Library (OpenFX and
+    /// plugins too) without the Mask effect (it carries its own shape in a clip's stack) and
+    /// without the effects that read other frames of their clip (Echo, Motion Trails, ...): a
+    /// node only has the current picture, so they would do nothing there.
+    [[nodiscard]] static QVector<const EffectDescriptor*> nodeEffects();
+    /// True if @p effectType is one of nodeEffects().
+    [[nodiscard]] static bool isNodeEffect(const QString& effectType);
     /// Adds video effect @p effectType (an EffectRegistry id: an Effects Library entry or an
     /// OpenFX / plugin effect) with its default values at the end of node @p nodeId's effects
     /// (0: selected; an empty grade gets node 01). Returns the new effect's id, 0 when it
