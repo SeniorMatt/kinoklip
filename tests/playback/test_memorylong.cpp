@@ -20,6 +20,10 @@
 #include <QTemporaryDir>
 #include <QTest>
 
+#ifdef __GLIBC__
+#include <malloc.h>
+#endif
+
 using namespace kk;
 
 namespace {
@@ -114,8 +118,17 @@ private slots:
                 double(s.targetBytes) / 1048576.0, s.outputSlots,
                 double(s.outputSlotBytes) / 1048576.0, int(RenderedFrame::aliveCount()));
         };
+        const auto heap = [](int at) {
+#ifdef __GLIBC__
+            const struct mallinfo2 h = mallinfo2();
+            qInfo("MEMLONG %4d s: heap in use %.0f MiB, free but kept %.0f MiB, mapped %.0f MiB",
+                at, double(h.uordblks) / 1048576.0, double(h.fordblks) / 1048576.0,
+                double(h.hblkhd) / 1048576.0);
+#endif
+        };
         QTest::qWait(3000);
         sample(0);
+        heap(0);
         QElapsedTimer t;
         t.start();
         qint64 next = 30000;
@@ -128,12 +141,14 @@ private slots:
             QTest::qWait(250);
             if (t.elapsed() >= next) {
                 sample(int(next / 1000));
+                heap(int(next / 1000));
                 next += 30000;
             }
         }
         engine.pause();
         QTest::qWait(20000);
         sample(seconds + 20);
+        heap(seconds + 20);
     }
 
     void cleanupTestCase() { media::MediaCache::instance().shutdown(); }
