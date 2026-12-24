@@ -26,7 +26,15 @@ Q_LOGGING_CATEGORY(lcFolderLinks, "kk.ui.folderlinks", QtInfoMsg)
 
 int g_settleMs = 2000;
 int g_debounceMs = 700;
-constexpr int kPollMs = 30000;
+#ifdef Q_OS_WIN
+// Windows keeps a watched folder locked: nobody could rename or move the folders above it, or
+// eject the drive. So the folders are only looked at regularly there.
+constexpr bool kWatchFolders = false;
+int g_pollMs = 10000;
+#else
+constexpr bool kWatchFolders = true;
+int g_pollMs = 30000;
+#endif
 constexpr int kMaxEntries = 100000; ///< a whole drive linked by mistake is given up on
 
 std::function<bool(int)>& confirmHandler()
@@ -156,6 +164,8 @@ void FolderLinks::setTimingForTests(int settleMs, int debounceMs)
 {
     g_settleMs = settleMs;
     g_debounceMs = debounceMs;
+    if (!kWatchFolders)
+        g_pollMs = 2 * settleMs;
 }
 
 void FolderLinks::setConfirmForTests(std::function<bool(int)> confirm)
@@ -169,9 +179,17 @@ FolderLinks::FolderLinks(const AppContext& ctx)
     , m_store(ctx.mediaStore)
 {
     m_timer.setSingleShot(true);
-    connect(&m_timer, &QTimer::timeout, this, &FolderLinks::startScan);
-    m_poll.setInterval(kPollMs);
-    connect(&m_poll, &QTimer::timeout, this, &FolderLinks::scheduleSync);
+    connect(&m_timer, &QTimer::timeout, this, [this] {
+        m_polled = false;
+        startScan();
+    });
+    m_poll.setInterval(g_pollMs);
+    connect(&m_poll, &QTimer::timeout, this, [this] {
+        if (m_timer.isActive() || m_busy || m_scan.isRunning())
+            return;
+        m_polled = true;
+        startScan();
+    });
     connect(&m_watcher, &QFileSystemWatcher::directoryChanged, this, &FolderLinks::scheduleSync);
     connect(&m_scan, &QFutureWatcher<QVector<folderlink::Scan>>::finished, this,
         &FolderLinks::scanned);
@@ -217,6 +235,7 @@ void FolderLinks::projectReset()
     m_pending.clear();
     m_failed.clear();
     m_declined.clear();
+    m_lastScans.clear();
     m_links.clear(); // scan the new project even with the same links
     poolChanged();
 }
@@ -240,6 +259,9 @@ void FolderLinks::watch(const QVector<folderlink::Scan>& scans)
     bool unwatched = false;
     for (const folderlink::Scan& scan : scans) {
         unwatched = unwatched || !scan.ok; // an unplugged drive may come back
+        unwatched = unwatched || !kWatchFolders;
+        if (!kWatchFolders)
+            continue;
         for (const QString& dir : scan.dirs)
             wanted.insert(dir);
     }
@@ -292,6 +314,9 @@ void FolderLinks::scanned()
         return;
     }
     const QVector<folderlink::Scan> scans = m_scan.result();
+    if (m_polled && !m_waiting && scans == m_lastScans)
+        return; // a regular look that found nothing new
+    m_lastScans = scans;
     MediaPool* pool = m_project->mediaPool();
     watch(scans);
     pool->recheckOffline(); // deleted files stay in the project, offline

@@ -72,7 +72,9 @@ private:
     class MediaStore* m_store;
     QFileSystemWatcher m_watcher;
     QTimer m_timer; ///< debounce and waiting for files to settle
-    QTimer m_poll; ///< only while a folder cannot be watched
+    QTimer m_poll; ///< only while a folder cannot be watched (always on Windows)
+    bool m_polled = false; ///< the running look was started by m_poll
+    QVector<folderlink::Scan> m_lastScans;
     QFutureWatcher<QVector<folderlink::Scan>> m_scan;
     QFutureWatcher<QList<PreparedMedia>> m_probe;
     folderlink::Findings m_found; ///< what is being imported

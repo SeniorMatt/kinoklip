@@ -19,6 +19,8 @@ struct File
     QString path;
     qint64 size = 0;
     qint64 modifiedMs = 0;
+
+    friend bool operator==(const File&, const File&) = default;
 };
 
 /// One look at the folder of a linked bin.
@@ -29,6 +31,8 @@ struct Scan
     bool ok = false; ///< false: the folder is not there (nothing is concluded from it)
     QStringList dirs; ///< the folder and every subfolder
     QVector<File> files; ///< the media files
+
+    friend bool operator==(const Scan&, const Scan&) = default;
 };
 
 /// A known item and the file it now stands for (changed, or renamed / moved).

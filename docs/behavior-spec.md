@@ -4950,6 +4950,7 @@ One direction only, folder to project: Kinoklip never writes, renames, copies or
 | 366.5 | Automatic imports and refreshes are not undo steps: undo and redo of the user's steps keep them (undoing the link step removes what it brought). They mark the project as modified. They wait while an edit (a drag) is in progress. | Done (test_folderimport) |
 | 366.6 | The link is saved in the project (optional keys, no new format version; older versions show ordinary bins). In a single-file project the files are copied into the project like other imports. A missing folder changes nothing. Where the system cannot watch a folder, it is looked at every 30 seconds; folders are also looked at when Kinoklip becomes the active window. | Partly (single-file copies, the watch limit and missing folders are not tested) |
 | 366.7 | The other direction (changes in the media pool written to the folder). | Missing |
+| 366.8 | On Windows the folders are looked at every 10 seconds (and when Kinoklip gets the focus) instead of being watched: a watched folder is locked there, so the folders above it could not be renamed or moved. | Done (test_folderimport linkedFolderRenamesKeepTheItem on Windows) |
 ## 365. Expand View / Shrink View: vertical video on the Edit page (#113, #94)
 
 | # | Behaviour | Status |
