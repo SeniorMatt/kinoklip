@@ -600,7 +600,9 @@ Result run(const QByteArray& projectJson, const QString& baseDir, const Options&
         const QHash<QString, QString> others = usedElsewhere(options.otherProjects);
         for (const Original& o : std::as_const(originals)) {
             const QString shown = QDir::toNativeSeparators(o.file);
-            if (!QFileInfo(o.file).isWritable())
+            const QFileInfo info(o.file);
+            // The permission bit too: an administrator may write to a locked file.
+            if (!info.isWritable() || !info.permission(QFileDevice::WriteOwner))
                 result.notes.append(tr("%1 stays: it is read-only").arg(shown));
             else if (others.contains(keyOf(o.file)))
                 result.notes.append(tr("%1 stays: the project “%2” uses it too")
