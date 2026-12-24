@@ -230,7 +230,8 @@ void SmartBinDialog::orderTabs()
     QWidget* previous = m_match;
     for (const RuleRow* row : std::as_const(m_rows)) {
         QList<QWidget*> fields {row->field, row->op, row->text, row->choice, row->date, row->days};
-        fields += row->widget->findChildren<QToolButton*>(Qt::FindDirectChildrenOnly);
+        for (QToolButton* b : row->widget->findChildren<QToolButton*>(Qt::FindDirectChildrenOnly))
+            fields.append(b); // Remove
         for (QWidget* w : std::as_const(fields)) {
             setTabOrder(previous, w);
             previous = w;
