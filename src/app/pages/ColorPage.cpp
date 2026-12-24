@@ -21,6 +21,7 @@
 #include "ui/color/ColorMagicMask.h"
 #include "ui/color/ColorTracker.h"
 #include "ui/color/ColorNodeEditor.h"
+#include "ui/color/CameraRawPanel.h"
 #include "ui/color/ColorMatchPanel.h"
 #include "ui/color/ColorPalettes.h"
 #include "ui/color/ColorSession.h"
@@ -813,6 +814,10 @@ void ColorPage::buildPalettes()
     setPanelInfo(m_colorMatch, tr("Color Match"),
         tr("Correct the picture from a ColorChecker chart in it: put the grid on the chart, "
            "choose the gammas and press Match."));
+    m_cameraRaw = new CameraRawPanel(m_ctx, m_session);
+    setPanelInfo(m_cameraRaw, tr("Camera Raw"),
+        tr("How the camera RAW clip is developed: white balance, exposure, highlights, shadows, "
+           "sharpness and decode quality."));
     m_rgbMixer = new RgbMixerPanel(m_session);
     setPanelInfo(m_rgbMixer, tr("RGB Mixer"),
         tr("Mix the red, green and blue channels of the current node, or make it monochrome."));
@@ -838,18 +843,19 @@ void ColorPage::buildPalettes()
     const QStringList names {tr("Primaries"), tr("Curves"), tr("Qualifier"), tr("Windows"),
         tr("LUTs"), tr("Blur"), tr("Tracker"), tr("RGB Mixer"), tr("AgX"), tr("Log"),
         tr("Color Warper"), tr("HDR"), tr("Sizing"), tr("Keyframes"), tr("Magic Mask"), tr("Effects"), tr("Motion Effects"),
-        tr("Color Match")};
+        tr("Color Match"), tr("Camera Raw")};
     const QList<ColorGlyph> glyphs {ColorGlyph::Primaries, ColorGlyph::Curves,
         ColorGlyph::Qualifier, ColorGlyph::Windows, ColorGlyph::Luts, ColorGlyph::Blur,
         ColorGlyph::Tracker, ColorGlyph::RgbMixer, ColorGlyph::Agx, ColorGlyph::Log,
         ColorGlyph::Warper, ColorGlyph::Hdr, ColorGlyph::Sizing, ColorGlyph::Keyframes,
         ColorGlyph::MagicMask, ColorGlyph::Blur, // (the Effects palette has no glyph of its own yet)
-        ColorGlyph::MotionEffects, ColorGlyph::ColorMatch};
+        ColorGlyph::MotionEffects, ColorGlyph::ColorMatch,
+        ColorGlyph::CameraRaw};
     // Resolve's icon bar in two groups above their own panels: the wheel palettes (left) and the
     // secondary tools (centre); keyframes sit with the scopes (right, built by the constructor).
     const QList<QList<int>> groups {
         {int(Palette::Primaries), int(Palette::RgbMixer), int(Palette::Log), int(Palette::Hdr),
-            int(Palette::Agx)},
+            int(Palette::Agx), int(Palette::CameraRaw)},
         {int(Palette::Curves), int(Palette::Warper), int(Palette::Qualifier),
             int(Palette::Windows), int(Palette::Tracker), int(Palette::Blur),
             int(Palette::Sizing), int(Palette::Luts), int(Palette::MagicMask), int(Palette::Effects),
@@ -862,7 +868,8 @@ void ColorPage::buildPalettes()
         {int(Palette::Log), m_log}, {int(Palette::Warper), m_warper}, {int(Palette::Hdr), m_hdr},
         {int(Palette::Sizing), m_sizing}, {int(Palette::MagicMask), m_magicMask},
         {int(Palette::Effects), m_effects}, {int(Palette::MotionEffects), m_motionEffects},
-        {int(Palette::ColorMatch), m_colorMatch}};
+        {int(Palette::ColorMatch), m_colorMatch},
+        {int(Palette::CameraRaw), m_cameraRaw}};
     PanelFrame* frames[2] {};
     for (int col = 0; col < 2; ++col) {
         auto* stack = new QStackedWidget;
@@ -878,7 +885,7 @@ void ColorPage::buildPalettes()
         auto* group = new QButtonGroup(this);
         // The icons sit in Resolve's order: Log, Primaries, HDR, RGB Mixer, AgX.
         const QList<int> barOrder = col == 0 && style::resolveLook()
-            ? QList<int> {int(Palette::Log), int(Palette::Primaries), int(Palette::Hdr),
+            ? QList<int> {int(Palette::CameraRaw), int(Palette::Log), int(Palette::Primaries), int(Palette::Hdr),
                   int(Palette::RgbMixer), int(Palette::Agx)}
             : groups[col];
         QWidget* bar = iconTabRow(group, names, glyphs, {barOrder},
@@ -953,7 +960,7 @@ QToolButton* ColorPage::makeReset(QWidget* parent, int column)
 ColorPage::Palette ColorPage::paletteOfColumn(int column) const
 {
     static const Palette kLeft[] {Palette::Primaries, Palette::RgbMixer, Palette::Log,
-        Palette::Hdr, Palette::Agx};
+        Palette::Hdr, Palette::Agx, Palette::CameraRaw};
     static const Palette kCentre[] {Palette::Curves, Palette::Warper, Palette::Qualifier,
         Palette::Windows, Palette::Tracker, Palette::Blur, Palette::Sizing, Palette::Luts,
         Palette::MagicMask, Palette::Effects, Palette::MotionEffects, Palette::ColorMatch};
@@ -1027,6 +1034,9 @@ void ColorPage::resetPalette(Palette p)
     case Palette::ColorMatch:
         m_colorMatch->resetAll();
         break;
+    case Palette::CameraRaw:
+        m_cameraRaw->resetAll();
+        break;
     }
 }
 
@@ -1045,7 +1055,7 @@ void ColorPage::showPalette(Palette palette)
         showRightPage(2);
     } else {
         static const QList<Palette> kLeft {Palette::Primaries, Palette::RgbMixer, Palette::Log,
-            Palette::Hdr, Palette::Agx};
+            Palette::Hdr, Palette::Agx, Palette::CameraRaw};
         static const QList<Palette> kCentre {Palette::Curves, Palette::Warper, Palette::Qualifier,
             Palette::Windows, Palette::Tracker, Palette::Blur, Palette::Sizing, Palette::Luts,
         Palette::MagicMask, Palette::Effects, Palette::MotionEffects, Palette::ColorMatch};

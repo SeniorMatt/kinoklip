@@ -2,6 +2,8 @@
 // ImageSequence — pattern parsing, directory scans and numbered-file detection.
 #include "media/ImageSequence.h"
 
+#include "media/RawDevelop.h"
+
 #include <QDir>
 #include <QFileInfo>
 #include <QRegularExpression>
@@ -173,9 +175,9 @@ bool ImageSequence::isSequencePath(const QString& path)
 
 bool ImageSequence::parsePath(const QString& sequencePath, QString* pattern, Rational* frameRate)
 {
-    QString base = sequencePath;
+    QString base = splitRawPath(sequencePath); // Camera Raw settings are not part of the name
     Rational rate = kDefaultFrameRate;
-    const QRegularExpressionMatch match = fpsSuffixRegex().match(sequencePath);
+    const QRegularExpressionMatch match = fpsSuffixRegex().match(base);
     if (match.hasMatch()) {
         const int num = match.captured(1).toInt();
         const int den = match.hasCaptured(2) ? match.captured(2).toInt() : 1;

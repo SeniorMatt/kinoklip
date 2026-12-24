@@ -21,6 +21,8 @@ class QTabWidget;
 
 namespace kk {
 
+class CameraRawForm;
+
 struct AppContext;
 class Project;
 
@@ -69,6 +71,7 @@ private:
     Rational m_tcRate;
     int m_channels = 0;
     ClipAttributes m_initial;
+    CameraRawForm* m_cameraRaw = nullptr; ///< camera RAW files only
     QTabWidget* m_tabs = nullptr;
     QComboBox* m_par = nullptr;
     QButtonGroup* m_levels = nullptr;

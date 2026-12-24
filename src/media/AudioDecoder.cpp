@@ -2,6 +2,8 @@
 // AudioDecoder — FFmpeg + libswresample decoding to 48 kHz stereo float with exact positioning.
 #include "media/AudioDecoder.h"
 
+#include "media/RawDevelop.h"
+
 #include "media/FFmpegUtil.h"
 #include "media/MediaLog.h"
 
@@ -386,7 +388,9 @@ bool AudioDecoder::open(const QString& path, QString* error, int audioTrack)
 {
     close();
     m_impl->audioOrdinal = audioTrack;
-    if (!m_impl->openFile(path, error)) {
+    // A CinemaDNG sequence's sound is the .wav beside it.
+    const QString wav = sidecarAudio(path);
+    if (!m_impl->openFile(wav.isEmpty() ? path : wav, error)) {
         close();
         return false;
     }

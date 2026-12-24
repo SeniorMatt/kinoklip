@@ -44,6 +44,41 @@ enum class ChannelFormat : quint8 {
     Mono ///< one source channel (`left`, or kMixAllChannels) on both outputs, centred
 };
 
+/// Camera Raw "Decode Using": what the camera wrote, or the clip's own settings.
+enum class RawDecode : quint8 { Metadata, Clip };
+/// Camera Raw white balance: as shot, a preset, or temperature and tint by hand.
+enum class RawWhiteBalance : quint8 {
+    AsShot,
+    Daylight,
+    Cloudy,
+    Shade,
+    Tungsten,
+    Fluorescent,
+    Flash,
+    Custom
+};
+/// Camera Raw decode quality. Auto: a frame sequence plays at half size and is otherwise full
+/// size, a single photo is half size (as always). Half: half size in the viewers, full on export.
+enum class RawQuality : quint8 { Auto, Full, Half };
+
+/// The Camera Raw settings of one media item (Color page and Clip Attributes). Everything but
+/// `decode` and `quality` counts only with RawDecode::Clip.
+struct CameraRaw
+{
+    RawDecode decode = RawDecode::Metadata;
+    RawWhiteBalance whiteBalance = RawWhiteBalance::AsShot;
+    int temperature = 6500; ///< kelvin (Custom)
+    int tint = 0; ///< -150 (green) ... 150 (magenta) (Custom)
+    double exposure = 0.0; ///< stops
+    int highlights = 0; ///< -100 ... 100
+    int shadows = 0; ///< -100 ... 100
+    bool highlightRecovery = false;
+    int sharpness = 0; ///< 0 (off) ... 100
+    RawQuality quality = RawQuality::Auto;
+
+    friend bool operator==(const CameraRaw&, const CameraRaw&) = default;
+};
+
 /// Source channel index meaning "no channel": the output is silent.
 inline constexpr int kMutedChannel = -1;
 /// Source channel index meaning "all channels mixed" (Mono format only).
@@ -76,6 +111,8 @@ struct ClipAttributes
     /// clip's node graph, on every viewer, thumbnail, render and export. Absolute path;
     /// empty = none. Saved as an optional key, so an older build simply ignores it.
     QString inputLut;
+    /// Camera RAW files (DNG and others): how they are developed.
+    CameraRaw cameraRaw;
 
     // ---- Audio ----
     ChannelFormat channelFormat = ChannelFormat::Auto;

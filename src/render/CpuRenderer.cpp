@@ -15,6 +15,7 @@
 #include "core/Sizing.h"
 #include "core/ParamKeys.h"
 #include "core/Retime.h"
+#include "media/RawDevelop.h"
 #include "render/CaptionRenderer.h"
 #include "render/CompMediaIn.h"
 #include "render/CpuComposition.h"
@@ -76,6 +77,8 @@ public:
         const QSize out = scaledRenderSize(requested, rq.quality);
         m_media = job.media.get();
         m_proxies = rq.proxies.get();
+        m_playing = rq.realtime;
+        m_exportDecode = rq.exportDecode;
         m_nested = &tl.nested;
         m_depth = 0;
         m_grades = !rq.bypassGrades;
@@ -593,11 +596,14 @@ private:
             const auto proxy
                 = m_proxies ? m_proxies->constFind(clip.mediaId) : ProxyMap::const_iterator();
             const bool useProxy = m_proxies && proxy != m_proxies->constEnd();
-            const QString path = useProxy ? proxy->path
-                : m_media                 ? m_media->value(clip.mediaId)
-                                          : QString();
+            QString path = useProxy ? proxy->path
+                : m_media           ? m_media->value(clip.mediaId)
+                                    : QString();
             if (path.isEmpty())
                 return false;
+            if (!useProxy) // Camera Raw settings travel to the decoder in the path
+                path = media::rawRenderPath(
+                    path, clip.attributes.cameraRaw, m_playing, m_exportDecode);
             const int64_t timeUs = clampedSourceTimeUs(clip, m_frame, m_timeline->fps);
             DecoderPool::Entry* entry = m_decoders.acquire(path, timeUs);
             if (!entry)
@@ -942,6 +948,8 @@ private:
     const TimelineData* m_timeline = nullptr;
     const MediaPathMap* m_media = nullptr;
     const ProxyMap* m_proxies = nullptr;
+    bool m_playing = false;
+    bool m_exportDecode = false;
     const NestedTimelines* m_nested = nullptr;
     int m_depth = 0;
     uint64_t m_sourceId = 0; ///< RenderedFrame::sourceId of the frame being drawn

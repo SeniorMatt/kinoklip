@@ -4,6 +4,7 @@
 #include "media/ImageLoader.h"
 
 #include "media/ImageBackends.h"
+#include "media/RawDevelop.h"
 #include "media/MediaLog.h"
 #include "media/MediaSource.h"
 #include "media/SupportedFormats.h"
@@ -154,7 +155,8 @@ StillCache& stillCache()
 /// Identity of a decoded still: absolute path + mtime + size (a changed file misses) + RAW mode.
 QString cacheKey(const QString& path)
 {
-    return MediaSource::resolve(path).identity()
+    const QString file = splitRawPath(path);
+    return MediaSource::resolve(file).identity() + path.mid(file.size())
         + (s_rawFullSize ? QLatin1String("|f") : QLatin1String("|h"));
 }
 
@@ -338,13 +340,22 @@ QString imageBackendName(ImageBackend backend)
 
 bool ImageLoader::handlesExtension(const QString& path)
 {
-    const MediaCategory category = SupportedFormats::categoryFor(path);
+    const MediaCategory category = SupportedFormats::categoryFor(splitRawPath(path));
     return category == MediaCategory::Image || category == MediaCategory::RawImage;
 }
 
 ImageHeader ImageLoader::readHeader(const QString& path)
 {
     ImageHeader header;
+    RawOptions raw;
+    bool isRaw = false;
+    const QString file = splitRawPath(path, &raw, &isRaw);
+    if (isRaw) {
+        // The size is the full one for a sequence, however small its frames are decoded.
+        if (!detail::readHeaderRaw(file, raw.frame || !raw.halfSize, header) && header.error.isEmpty())
+            header.error = QStringLiteral("Unsupported or damaged image");
+        return header;
+    }
     if (!mediaExists(path)) {
         header.error = QStringLiteral("File not found: %1").arg(path);
         return header;
@@ -363,6 +374,14 @@ ImageHeader ImageLoader::readHeader(const QString& path)
 LoadedImage ImageLoader::load(const QString& path)
 {
     LoadedImage result;
+    RawOptions raw;
+    bool isRaw = false;
+    const QString file = splitRawPath(path, &raw, &isRaw);
+    if (isRaw) {
+        if (!detail::developRawFile(file, raw, result))
+            result.image = QImage();
+        return result;
+    }
     if (!mediaExists(path)) {
         result.error = QStringLiteral("File not found: %1").arg(path);
         return result;

@@ -5,6 +5,7 @@
 
 #include "media/ImageBackends.h"
 #include "media/ImageSequence.h"
+#include "media/RawDevelop.h"
 #include "media/MediaLog.h"
 #include "media/MediaSource.h"
 
@@ -129,7 +130,11 @@ MediaInfo ImageFrameList::probeSequence(const QString& sequencePath)
         return info;
     }
     const QString first = ImageSequence::fileForNumber(pattern, sequence.firstNumber);
-    const ImageHeader header = ImageLoader::readHeader(first);
+    // Camera RAW frames report their full size, whatever size they are decoded at.
+    RawOptions raw;
+    raw.frame = true;
+    const bool isRaw = isRawPath(first);
+    const ImageHeader header = ImageLoader::readHeader(isRaw ? makeRawPath(first, raw) : first);
     if (!header.valid) {
         info.error = QStringLiteral("Cannot read the first image of the sequence (%1): %2")
                          .arg(first, header.error);
@@ -143,6 +148,20 @@ MediaInfo ImageFrameList::probeSequence(const QString& sequencePath)
     info.sequenceFirstNumber = sequence.firstNumber;
     info.sequenceLastNumber = sequence.lastNumber;
     info.sequenceMissingFrames = int(sequence.missing.size());
+    if (first.endsWith(QLatin1String(".dng"), Qt::CaseInsensitive)) {
+        info.startTimecode = readDngTags(first).timecode;
+        const QString wav = sidecarAudio(sequencePath);
+        if (!wav.isEmpty()) {
+            const MediaInfo sound = probe(wav);
+            if (sound.hasAudio) {
+                info.hasAudio = true;
+                info.audioCodec = sound.audioCodec;
+                info.audioChannels = sound.audioChannels;
+                info.audioSampleRate = sound.audioSampleRate;
+                info.audioStreams = sound.audioStreams;
+            }
+        }
+    }
     if (!sequence.missing.isEmpty()) {
         info.error = QString(sequence.missing.size() == 1
                 ? QStringLiteral("%1 missing frame in the sequence, first missing number %2")
@@ -187,6 +206,13 @@ bool ImageFrameList::openSequence(const QString& sequencePath, QString* error)
     }
     Rational rate;
     ImageSequence::parsePath(sequencePath, &m_pattern, &rate);
+    if (isRawPath(m_pattern)) {
+        RawOptions raw;
+        bool found = false;
+        (void)splitRawPath(sequencePath, &raw, &found);
+        raw.frame = true;
+        m_rawSuffix = makeRawPath({}, raw);
+    }
     const SequenceInfo sequence = ImageSequence::scan(m_pattern);
     m_isSequence = true;
     m_firstNumber = sequence.firstNumber;
@@ -271,7 +297,8 @@ QImage ImageFrameList::sequenceFrame(int index)
         return m_current;
     }
     // Uncached on purpose: a sequence would flush every real still out of the shared cache.
-    const LoadedImage loaded = ImageLoader::load(ImageSequence::fileForNumber(m_pattern, number));
+    const LoadedImage loaded = ImageLoader::load(
+        ImageSequence::fileForNumber(m_pattern, number) + m_rawSuffix);
     if (loaded.image.isNull()) {
         qCWarning(lcMedia) << "image sequence frame" << number << "failed:" << loaded.error;
         return {};

@@ -299,6 +299,7 @@ private:
 
     DecoderPool m_decoders;
     const ProxyMap* m_proxies = nullptr; ///< RenderRequest::proxies of the current frame
+    bool m_exportDecode = false; ///< RenderRequest::exportDecode of the current frame
     const MediaPathMap* m_media = nullptr; ///< media id -> path of the current frame (matte keys)
     bool m_waitForAi = false; ///< RenderRequest::waitForAi of the current frame
     QThreadPool m_decodeThreads; ///< parallel decoding of the clips visible in one frame

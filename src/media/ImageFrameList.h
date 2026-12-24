@@ -95,6 +95,7 @@ private:
 
     int m_currentIndex = -1;
     QImage m_current;
+    QString m_rawSuffix; ///< camera RAW frames: "#raw=..." appended to every file
     QImage m_extended; ///< of the sequence picture m_currentNumber
 };
 
