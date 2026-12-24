@@ -94,7 +94,7 @@ void CameraRawForm::setCompact()
     }
     for (QComboBox* box : findChildren<QComboBox*>()) {
         box->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
-        box->setMinimumContentsLength(8);
+        box->setMinimumContentsLength(14); // "Camera Metadata" in full
         box->setMaximumHeight(22);
     }
     for (QAbstractSpinBox* box : findChildren<QAbstractSpinBox*>()) {
