@@ -96,6 +96,8 @@ struct PreparedGrade
     int64_t frame = 0;
     double effectScale = 1.0;
     double fps = 25.0;
+    /// The picture may hold values above 1.0 (EffectInput::extended, set by the renderer).
+    bool extended = false;
 };
 
 /// Prepares @p grade at @p frame (clip-local for clip grades, timeline frame for the

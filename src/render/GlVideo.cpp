@@ -8,6 +8,7 @@
 #include "render/GlDmaBuf.h"
 #include "render/YuvMath.h"
 
+#include <QImage>
 #include <QOpenGLContext>
 
 #include <algorithm>
@@ -34,6 +35,7 @@ uniform float uOpacity;
 uniform int uKeepField;  // deinterlace: -1 off, 0 keep the top field (even rows), 1 the bottom
 uniform int uAlphaMode;  // Clip Attributes alpha mode: 0 auto, 1 premultiplied, 2 straight, 3 none
 uniform int uHdr;        // media::HdrMapping: 0 SDR, 1 HLG, 2 PQ, 3 BT.2020 SDR (hdrToSdr())
+uniform int uExtended;   // the plane is half float with highlights above 1.0: do not clamp them
 // Deinterlacing by field interpolation (Clip Attributes): only the rows of the kept field are
 // sampled, vertically interpolated between two rows of that field (2 rows apart), so the
 // other field's motion (combing) never shows. Rows are texel centres: row r at (r + 0.5) / h.
@@ -56,7 +58,7 @@ void main()
         // that already carried premultiplied colour, or one whose alpha is ignored, has the
         // alpha divided out again.
         if ((uAlphaMode == 1 || uAlphaMode == 3) && c.a > 0.0)
-            c.rgb = min(c.rgb / c.a, vec3(1.0));
+            c.rgb = uExtended != 0 ? c.rgb / c.a : min(c.rgb / c.a, vec3(1.0));
         if (uAlphaMode == 3)
             c.a = 1.0;
     } else {
@@ -130,6 +132,7 @@ bool GlVideo::initialize(GlKit& kit, QString* why)
     m_keepField = m_program.uniform(gl, "uKeepField");
     m_alphaMode = m_program.uniform(gl, "uAlphaMode");
     m_hdr = m_program.uniform(gl, "uHdr");
+    m_extended = m_program.uniform(gl, "uExtended");
     gl->glUseProgram(m_program.id);
     gl->glUniform1i(m_program.uniform(gl, "uPlane0"), 0);
     gl->glUniform1i(m_program.uniform(gl, "uPlane1"), 1);
@@ -261,6 +264,29 @@ void GlVideo::uploadPlanes(GlKit& kit, PlaneTextures& t, const media::VideoFrame
     gl->glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
 }
 
+void GlVideo::uploadExtended(GlKit& kit, PlaneTextures& t, const media::VideoFrame& frame)
+{
+    if (!frame.extended || t.extendedPicture == frame.extended)
+        return;
+    GlFunctions* gl = kit.gl();
+    if (!t.extended) {
+        gl->glGenTextures(1, &t.extended);
+        gl->glBindTexture(GL_TEXTURE_2D, t.extended);
+        gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+        gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    } else {
+        gl->glBindTexture(GL_TEXTURE_2D, t.extended);
+    }
+    const QImage& picture = *frame.extended;
+    gl->glPixelStorei(GL_UNPACK_ROW_LENGTH, GLint(picture.bytesPerLine() / 8));
+    gl->glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA16F, picture.width(), picture.height(), 0, GL_RGBA,
+        GL_HALF_FLOAT, picture.constBits());
+    gl->glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
+    t.extendedPicture = frame.extended;
+}
+
 bool GlVideo::pboUpload()
 {
     if (m_pboMode < 0) {
@@ -279,6 +305,10 @@ void GlVideo::release(GlKit& kit, PlaneTextures& t)
             kit.gl()->glDeleteTextures(1, &texture);
         texture = 0;
     }
+    if (t.extended)
+        kit.gl()->glDeleteTextures(1, &t.extended);
+    t.extended = 0;
+    t.extendedPicture.reset();
     t.uploaded.reset();
 }
 
@@ -337,8 +367,12 @@ void GlVideo::draw(GlKit& kit, const PlaneTextures& t, const media::VideoFrame& 
     gl->glUniform4f(
         m_crop, float(crop.left()), float(crop.top()), float(crop.right()), float(crop.bottom()));
     gl->glUniform1f(m_opacity, opacity);
+    const bool extended = look.extended && frame.extended && t.extendedPicture == frame.extended;
+    gl->glUniform1i(m_extended, extended ? 1 : 0);
     for (int p = 0; p < 3; ++p)
         kit.bindTexture(p, t.texture[p] ? t.texture[p] : kit.transparentTexture());
+    if (extended)
+        kit.bindTexture(0, t.extended);
     kit.drawQuad();
 }
 

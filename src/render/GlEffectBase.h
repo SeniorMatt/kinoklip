@@ -130,6 +130,7 @@ protected:
 /// texture, `uLut3d` (unit 2) for a 3D one.
 inline constexpr char kColorMain[] = R"(
 uniform sampler2D uTex;
+uniform int uOpen; // the result may stay above 1.0 (highlights of a float source, spec 368)
 vec3 apply(vec3 c);
 void main()
 {
@@ -138,7 +139,8 @@ void main()
         fragColor = vec4(0.0);
         return;
     }
-    fragColor = vec4(clamp(apply(straight(t)), 0.0, 1.0) * t.a, t.a);
+    vec3 c = apply(straight(t));
+    fragColor = vec4((uOpen != 0 ? max(c, 0.0) : clamp(c, 0.0, 1.0)) * t.a, t.a);
 }
 )";
 
@@ -152,8 +154,12 @@ public:
     using Setter = void (*)(GlKit& kit, const GLint* loc, const EffectInput& in);
     using Identity = bool (*)(const ParamSet& p, int64_t frame);
 
-    ColorEffect(const char* name, const char* body, Names names, Setter setter, Identity identity)
-        : m_name(name)
+    /// @p openRange: the effect works on values above 1.0 and keeps them (extendsRange()); its
+    /// shader reads uOpen itself where the formula differs.
+    ColorEffect(const char* name, const char* body, Names names, Setter setter, Identity identity,
+        bool openRange = false)
+        : m_openRange(openRange)
+        , m_name(name)
         , m_body(body)
         , m_names(names)
         , m_setter(setter)
@@ -167,6 +173,7 @@ public:
             return false;
         for (int i = 0; i < kMaxUniforms; ++i)
             m_loc[i] = m_names[size_t(i)] ? uniform(kit, m_names[size_t(i)]) : -1;
+        m_open = uniform(kit, "uOpen");
         return true;
     }
     bool isIdentity(const ParamSet& p, int64_t f) const override
@@ -177,11 +184,16 @@ public:
     {
         PooledTarget out = begin(kit, *in.layer);
         m_setter(kit, m_loc, in);
+        kit.gl()->glUniform1i(m_open, m_openRange && in.extended ? 1 : 0);
         draw(kit, *in.layer);
         return out;
     }
 
+    bool extendsRange() const override { return m_openRange; }
+
 private:
+    bool m_openRange;
+    GLint m_open = -1;
     const char* m_name;
     const char* m_body;
     Names m_names;

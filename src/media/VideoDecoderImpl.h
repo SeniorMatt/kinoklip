@@ -72,6 +72,7 @@ struct VideoDecoder::Impl
     // Still images: decoded once, scaled copies on demand.
     bool isStill = false;
     QImage still;
+    QImage stillExtended; ///< LoadedImage::extended of `still`
     QImage stillScaled;
     QSize stillScaledFor;
     std::shared_ptr<const VideoFrame> stillFrame;

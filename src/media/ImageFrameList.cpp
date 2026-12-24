@@ -277,6 +277,7 @@ QImage ImageFrameList::sequenceFrame(int index)
         return {};
     }
     m_currentNumber = number;
+    m_extended = loaded.extended;
     return loaded.image;
 }
 

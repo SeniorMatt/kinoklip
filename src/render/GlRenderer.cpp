@@ -150,6 +150,8 @@ struct GlRenderer::ClipSource
     /// The texture already has output resolution (adjustment clip source): layers never need
     /// more detail than that.
     bool outputSized = false;
+    /// Video: draw VideoFrame::extended, the highlights above 1.0 (spec 368).
+    bool extended = false;
     const DecodedClip* video = nullptr;
     PlaneTextures* planes = nullptr;
     GLuint texture = 0;
@@ -508,6 +510,17 @@ bool drawsWithOfx(const ClipData& clip)
     return false;
 }
 
+/// True if @p clip shows an EXR file (or sequence) through effects or a grade.
+bool mayExtendRange(const ClipData& clip, const QString& path)
+{
+    if (!path.section(QLatin1Char('#'), 0, 0).endsWith(QLatin1String(".exr"), Qt::CaseInsensitive))
+        return false;
+    bool effects = false;
+    for (const EffectInstance& e : clip.effects)
+        effects = effects || e.enabled;
+    return effects || !clip.grade.isEmpty();
+}
+
 } // namespace
 
 void GlRenderer::queueDecode(const ClipData* clip, int64_t frame, int64_t nextFrame,
@@ -566,6 +579,10 @@ void GlRenderer::queueSourceAt(const ClipData* clip, int64_t frame, int64_t next
         if (it != m_proxies->constEnd())
             proxy = &it.value();
     }
+    // An EXR clip with effects or a grade decodes the original: a proxy has no highlights above
+    // 1.0, and the preview would differ from the export (spec 368).
+    if (proxy && media && mayExtendRange(*clip, media->value(clip->mediaId)))
+        proxy = nullptr;
     const QString path = proxy ? proxy->path : media ? media->value(clip->mediaId) : QString();
     if (path.isEmpty())
         return; // unknown media id: the clip is offline and draws nothing
@@ -1450,10 +1467,14 @@ void GlRenderer::drawSource(
     const ClipSource& src, const QTransform& quadToNdc, const QRectF& crop, float opacity)
 {
     switch (src.kind) {
-    case ClipSource::Kind::Video:
-        m_video.draw(*m_kit, *src.planes, *src.video->frame, quadToNdc, crop, opacity,
-            GlVideo::lookFor(*src.video->frame, src.video->clip->attributes));
+    case ClipSource::Kind::Video: {
+        VideoLook look = GlVideo::lookFor(*src.video->frame, src.video->clip->attributes);
+        look.extended = src.extended;
+        if (look.extended)
+            m_video.uploadExtended(*m_kit, *src.planes, *src.video->frame);
+        m_video.draw(*m_kit, *src.planes, *src.video->frame, quadToNdc, crop, opacity, look);
         break;
+    }
     case ClipSource::Kind::Texture:
         m_kit->blit(src.texture, quadToNdc, opacity, crop);
         break;
@@ -1584,6 +1605,14 @@ void GlRenderer::drawClip(
     }
     layerSize = layerSize.expandedTo(QSize(1, 1));
 
+    // A float source with highlights (EXR): carried above 1.0 through the effects and the grade
+    // when one of them can bring the highlights back; clipped again before compositing.
+    if (src.kind == ClipSource::Kind::Video && src.video->frame->extended) {
+        src.extended = graded;
+        for (const GlEffect* effect : m_activeEffects)
+            src.extended = src.extended || effect->extendsRange();
+    }
+
     PooledTarget layer = m_kit->acquire(layerSize);
     m_kit->bindTarget(*layer);
     m_kit->clearTransparent();
@@ -1610,6 +1639,7 @@ void GlRenderer::drawClip(
         job.content = QSizeF(cw, ch);
         job.effects = m_activeEffects;
         job.instances = m_activeInstances;
+        job.extended = src.extended;
         applyEffects(job, local, job.effects.size(), layer);
     } else {
         for (size_t i = 0; i < m_activeEffects.size(); ++i) {
@@ -1626,6 +1656,7 @@ void GlRenderer::drawClip(
                 : 0.0;
             in.mediaPath = m_media ? m_media->value(clip.mediaId) : QString();
             in.waitForAi = m_waitForAi;
+            in.extended = src.extended;
             in.magicMask = firstMagicMask(clip);
             in.mask = m_activeInstances[i]->mask ? &*m_activeInstances[i]->mask : nullptr;
             std::vector<const MaskData*> maskRun;
@@ -1651,9 +1682,12 @@ void GlRenderer::drawClip(
             withGrade ? grade : ClipGrade {}, clip.attributes, local, g);
         prepared.effectScale = layerScale;
         prepared.fps = fc.timeline->fps.isValid() ? fc.timeline->fps.toDouble() : 25.0;
+        prepared.extended = src.extended;
         if (PooledTarget next = m_grade.apply(*m_kit, *layer, prepared))
             layer = std::move(next);
     }
+    if (src.extended)
+        layer = m_kit->clipHighlights(*layer);
     if (masked) {
         const MaskLayerGeometry geometry {QSizeF(cw, ch), layerScale, padPx};
         if (PooledTarget next = m_masks.apply(*m_kit, *layer, geometry, clip, local))
@@ -1710,6 +1744,7 @@ void GlRenderer::applyEffects(const LayerJob& job, int64_t at, size_t count, Poo
             : 0.0;
         in.mediaPath = m_media ? m_media->value(job.clip->mediaId) : QString();
         in.waitForAi = m_waitForAi;
+        in.extended = job.extended;
         in.magicMask = firstMagicMask(*job.clip);
         in.mask = job.instances[i]->mask ? &*job.instances[i]->mask : nullptr;
         std::vector<const MaskData*> maskRun;
@@ -1749,6 +1784,8 @@ PooledTarget GlRenderer::renderLayerAt(const LayerJob& job, int64_t at, size_t c
     const QRectF sourceRect(job.padPx + src.quad.x() * cw * job.scale,
         job.padPx + src.quad.y() * ch * job.scale, src.quad.width() * cw * job.scale,
         src.quad.height() * ch * job.scale);
+    src.extended = job.extended && src.kind == ClipSource::Kind::Video
+        && src.video->frame->extended != nullptr;
     drawSource(src, GlKit::quadToNdc(sourceRect, job.size), cropInQuad(crop, src.quad), 1.0f);
     applyEffects(job, at, count, layer);
     return layer;

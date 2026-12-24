@@ -91,10 +91,14 @@ const char* const kBlitFragment = R"(
 uniform sampler2D uTex;
 uniform float uOpacity;
 uniform vec4 uCrop; // visible rect in quad coordinates: x0, y0, x1, y1
+uniform int uClip;  // clipHighlights()
 void main()
 {
     vec2 inside = step(uCrop.xy, vQuad) * step(vQuad, uCrop.zw);
-    fragColor = texture(uTex, vUv) * (uOpacity * inside.x * inside.y * edgeCoverage());
+    vec4 c = texture(uTex, vUv);
+    if (uClip != 0)
+        c.rgb = clamp(c.rgb, vec3(0.0), vec3(c.a));
+    fragColor = c * (uOpacity * inside.x * inside.y * edgeCoverage());
 }
 )";
 
@@ -385,6 +389,7 @@ bool GlKit::initialize(QString* why)
         return false;
     m_blitOpacity = m_blit.uniform(m_gl, "uOpacity");
     m_blitCrop = m_blit.uniform(m_gl, "uCrop");
+    m_blitClip = m_blit.uniform(m_gl, "uClip");
     m_fillColor = m_fill.uniform(m_gl, "uColor");
     m_fillCrop = m_fill.uniform(m_gl, "uCrop");
     m_blurStep = m_blur.uniform(m_gl, "uStep");
@@ -537,6 +542,19 @@ void GlKit::blit(
     setCrop(m_blitCrop, crop);
     bindTexture(0, texture);
     drawQuad();
+}
+
+PooledTarget GlKit::clipHighlights(const RenderTarget& src)
+{
+    PooledTarget out = acquire(src.size, src.format);
+    bindTarget(*out);
+    setBlendOver(false);
+    m_gl->glUseProgram(m_blit.id);
+    m_gl->glUniform1i(m_blitClip, 1);
+    blit(src.texture, QTransform(2, 0, 0, 2, -1, -1));
+    m_gl->glUseProgram(m_blit.id);
+    m_gl->glUniform1i(m_blitClip, 0);
+    return out;
 }
 
 PooledTarget GlKit::resample(const RenderTarget& src, QSize size)

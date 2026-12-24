@@ -109,6 +109,7 @@ bool VideoDecoder::Impl::openStill(const QString& path, const ImageHeader& heade
     info.height = info.displayHeight = loaded.image.height();
     info.hasAlpha = loaded.hasAlpha;
     still = loaded.image;
+    stillExtended = loaded.extended;
     isStill = true;
     return true;
 }
@@ -694,7 +695,7 @@ std::shared_ptr<const VideoFrame> VideoDecoder::decodeFrame(int64_t timeUs, Accu
     }
     if (d.isStill) {
         if (!d.stillFrame) {
-            d.stillFrame = VideoFrameFactory::wrapImage(d.still, FrameMeta {});
+            d.stillFrame = VideoFrameFactory::wrapImage(d.still, FrameMeta {}, &d.stillExtended);
         }
         d.lastReturnedUs = 0;
         return d.stillFrame;
@@ -707,7 +708,8 @@ std::shared_ptr<const VideoFrame> VideoDecoder::decodeFrame(int64_t timeUs, Accu
             FrameMeta meta;
             meta.ptsUs = d.frameList->startUs(d.frameListIndex);
             meta.durationUs = d.frameList->durationUs(d.frameListIndex);
-            d.frameListVideo = VideoFrameFactory::wrapImage(d.frameListImage, meta);
+            d.frameListVideo = VideoFrameFactory::wrapImage(
+                d.frameListImage, meta, &d.frameList->extended());
         }
         d.lastReturnedUs = d.frameList->startUs(d.frameListIndex);
         return d.frameListVideo;

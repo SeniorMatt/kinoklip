@@ -222,6 +222,9 @@ public:
     /// @p crop (quad coordinates) is drawn. Blending as currently set.
     void blit(GLuint texture, const QTransform& quadToNdcMatrix, float opacity = 1.0f,
         const QRectF& crop = QRectF(0, 0, 1, 1));
+    /// Copy of the premultiplied @p src with every colour held to 0..alpha: a layer that carried
+    /// highlights above 1.0 is clipped before it is composited (spec 368).
+    [[nodiscard]] PooledTarget clipHighlights(const RenderTarget& src);
     /// Copies @p src to a new target of @p size (bilinear resample), no blending.
     [[nodiscard]] PooledTarget resample(const RenderTarget& src, QSize size);
     /// Fills the bound target area covered by @p quadToNdcMatrix with premultiplied @p rgba.
@@ -310,6 +313,7 @@ private:
     GlProgram m_blit;
     GLint m_blitOpacity = -1;
     GLint m_blitCrop = -1;
+    GLint m_blitClip = -1;
     GlProgram m_fill;
     GLint m_fillColor = -1;
     GLint m_fillCrop = -1;

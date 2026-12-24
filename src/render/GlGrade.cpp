@@ -1743,6 +1743,7 @@ PooledTarget GlGrade::effectStage(GlKit& kit, const PreparedGrade& grade,
     in.params = &effect.params;
     in.instance = (quint64(1) << 62) | effect.id;
     in.fps = grade.fps;
+    in.extended = grade.extended;
     return gpu->apply(kit, in);
 }
 

@@ -57,6 +57,8 @@ struct EffectInput
     /// Background Removal's mattes (spec 78).
     QString mediaPath;
     bool waitForAi = false;
+    /// The layer may hold values above 1.0 (a float source's highlights, spec 368).
+    bool extended = false;
     /// The clip's Magic Mask (the first node of its grade that has one), 0 without: Object
     /// Removal can remove that subject (spec 354).
     quint64 magicMask = 0;
@@ -104,6 +106,9 @@ public:
     }
     /// True if the effect reads EffectInput::channels (the node then fills them).
     [[nodiscard]] virtual bool wantsChannels() const { return false; }
+    /// True if the effect recovers highlights above 1.0: an EXR clip with it (or with a grade)
+    /// is drawn from its half-float picture (spec 368).
+    [[nodiscard]] virtual bool extendsRange() const { return false; }
     /// True if the effect leaves the picture unchanged with these parameters (skipped).
     [[nodiscard]] virtual bool isIdentity(const ParamSet& params, int64_t localFrame) const
     {

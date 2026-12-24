@@ -30,7 +30,18 @@ uniform float uInvGamma;
 vec3 apply(vec3 c)
 {
     vec3 lin = pow(max(c, 0.0), vec3(2.2)) * uGain;
-    return pow(clamp(pow(lin, vec3(1.0 / 2.2)), 0.0, 1.0), vec3(uInvGamma));
+    vec3 e = pow(lin, vec3(1.0 / 2.2));
+    if (uOpen != 0) {
+        // Highlights above 1.0 (EXR) by the sRGB curve they were encoded with, so that n stops
+        // down is the linear value / 2^n. Values up to 1.0 keep the formula of every picture
+        // (the frames of a sequence with and without highlights must match).
+        vec3 l = pow((max(c, 1.0) + 0.055) / 1.055, vec3(2.4)) * uGain;
+        vec3 high = mix(l * 12.92, 1.055 * pow(l, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, l));
+        e = mix(e, max(high, 0.0), vec3(greaterThan(c, vec3(1.0))));
+    } else {
+        e = clamp(e, 0.0, 1.0);
+    }
+    return pow(e, vec3(uInvGamma));
 }
 )";
 
@@ -46,7 +57,8 @@ std::unique_ptr<GlEffect> makeExposure()
         },
         [](const ParamSet& p, int64_t f) {
             return val(p, k::Exposure, f, 0) == 0.0 && val(p, k::Gamma, f, 1) == 1.0;
-        });
+        },
+        true);
 }
 
 // ---- temperature_tint ----

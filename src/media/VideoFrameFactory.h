@@ -78,7 +78,8 @@ public:
     [[nodiscard]] QString lastErrorString() const;
 
     /// Wraps a premultiplied ARGB32 image (stills) as a Bgra frame sharing its pixels.
-    static std::shared_ptr<const VideoFrame> wrapImage(const QImage& image, const FrameMeta& meta);
+    static std::shared_ptr<const VideoFrame> wrapImage(
+        const QImage& image, const FrameMeta& meta, const QImage* extended = nullptr);
 
 private:
     /// VAAPI: maps @p hwFrame and copies it into @p dst (allocated, same format) with

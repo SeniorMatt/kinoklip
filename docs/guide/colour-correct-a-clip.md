@@ -57,6 +57,14 @@ a **colour cast**. Things that should be white or grey show the cast best.
 Look at something that should be neutral, such as a white wall, a grey road or a white shirt:
 when it looks neutral, the cast is gone.
 
+## Bring back the highlights of an EXR render
+
+An EXR file from Blender or another 3D program can hold light brighter than white.
+To get it back, lower **Exposure** (Effects, Color folder) or the **Gain** wheel on the
+Color page: each stop down halves the light, and detail appears where the picture was
+plain white. Put Exposure before other colour effects, because most of them cut the
+highlights off. The export is still a normal (SDR) video.
+
 ## Read the waveform
 
 The eye gets used to a colour cast within seconds, and every monitor shows colours a little

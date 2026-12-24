@@ -12,9 +12,12 @@ extern "C" {
 }
 
 #include <algorithm>
+#include <QFloat16>
+
 #include <array>
 #include <cmath>
 #include <cstring>
+#include <vector>
 
 namespace kk::media::detail {
 
@@ -59,7 +62,8 @@ CodecContextPtr openStillDecoder(const AVStream* stream, QString* error)
 // EXR holds scene-linear light as planar float (gbrpf32 / gbrapf32, associated alpha). Showing it
 // needs the sRGB transfer curve; the decoder's own `apply_trc` option evaluates pow() per sample
 // (~250 ms for a 1080p frame), while this table lookup takes a few ms. Values are clamped to
-// 0..1 (no tone mapping yet). The table has kSrgbLutSize entries over linear 0..1: the steepest
+// 0..1 in the 8-bit picture (no tone mapping yet); a picture with values above 1.0 is also kept
+// as half float (convertExtended()). The table has kSrgbLutSize entries over linear 0..1: the steepest
 // part of the curve (the linear toe, slope 12.92) then advances < 1 output level per entry.
 
 constexpr int kSrgbLutSize = 16384;
@@ -96,8 +100,13 @@ bool isPlanarFloat(int format)
     return format == AV_PIX_FMT_GBRPF32LE || format == AV_PIX_FMT_GBRAPF32LE;
 }
 
-/// gbr(a)pf32le frame (linear, associated alpha) → premultiplied ARGB32 in sRGB.
-QImage convertLinearFloat(const AVFrame* frame)
+/// A colour value above this counts as a highlight worth keeping (a little over 1.0, so that
+/// rounding noise of a render does not cost the extra memory).
+constexpr float kOverRange = 1.002f;
+
+/// gbr(a)pf32le frame (linear, associated alpha) → premultiplied ARGB32 in sRGB. @p over is set
+/// when a visible pixel has a colour above 1.0.
+QImage convertLinearFloat(const AVFrame* frame, bool* over)
 {
     QImage image(frame->width, frame->height, QImage::Format_ARGB32_Premultiplied);
     if (image.isNull()) {
@@ -116,12 +125,13 @@ QImage convertLinearFloat(const AVFrame* frame)
         auto* out = reinterpret_cast<QRgb*>(image.scanLine(y));
         for (int x = 0; x < frame->width; ++x) {
             if (!a) {
+                *over = *over || r[x] > kOverRange || g[x] > kOverRange || b[x] > kOverRange;
                 out[x] = qRgb(lut[size_t(lutIndex(r[x]))], lut[size_t(lutIndex(g[x]))],
                     lut[size_t(lutIndex(b[x]))]);
                 continue;
             }
             // Un-premultiply in linear light, encode, re-premultiply in 8 bit.
-            const float av = std::clamp(a[x], 0.0f, 1.0f);
+            const float av = a[x] > 0.0f ? std::min(a[x], 1.0f) : 0.0f; // NaN → 0
             if (av <= 0.0f) {
                 out[x] = 0;
                 continue;
@@ -129,9 +139,71 @@ QImage convertLinearFloat(const AVFrame* frame)
             const float inv = 1.0f / av;
             const int a8 = int(av * 255.0f + 0.5f);
             const auto premul = [a8](int c) { return (c * a8 + 127) / 255; };
+            *over = *over || r[x] * inv > kOverRange || g[x] * inv > kOverRange
+                || b[x] * inv > kOverRange;
             out[x] = qRgba(premul(lut[size_t(lutIndex(r[x] * inv))]),
                 premul(lut[size_t(lutIndex(g[x] * inv))]),
                 premul(lut[size_t(lutIndex(b[x] * inv))]), a8);
+        }
+    }
+    return image;
+}
+
+/// The sRGB curve continued above 1.0. NaN and negatives give 0, huge values and +Inf are capped
+/// at the largest half float.
+float encodeExtended(float linear)
+{
+    if (!(linear > 0.0f)) {
+        return 0.0f;
+    }
+    linear = std::min(linear, 65504.0f);
+    return linear <= 0.0031308f ? 12.92f * linear
+                                : 1.055f * std::pow(linear, 1.0f / 2.4f) - 0.055f;
+}
+
+/// The same frame as convertLinearFloat() as premultiplied half float, nothing clipped above 1.0.
+QImage convertExtended(const AVFrame* frame)
+{
+    QImage image(frame->width, frame->height, QImage::Format_RGBA16FPx4_Premultiplied);
+    if (image.isNull()) {
+        return image;
+    }
+    // Most of a picture is in 0..1: a table for that part, pow() only for the highlights.
+    static const std::vector<float> kLut = [] {
+        std::vector<float> lut(kSrgbLutSize);
+        for (int i = 0; i < kSrgbLutSize; ++i) {
+            lut[size_t(i)] = encodeExtended(float(i) / (kSrgbLutSize - 1));
+        }
+        return lut;
+    }();
+    const auto encode = [](float v) {
+        return v > 1.0f ? encodeExtended(v) : kLut[size_t(lutIndex(v))];
+    };
+    const bool alpha = frame->format == AV_PIX_FMT_GBRAPF32LE;
+    for (int y = 0; y < frame->height; ++y) {
+        const auto* g = reinterpret_cast<const float*>(frame->data[0] + y * frame->linesize[0]);
+        const auto* b = reinterpret_cast<const float*>(frame->data[1] + y * frame->linesize[1]);
+        const auto* r = reinterpret_cast<const float*>(frame->data[2] + y * frame->linesize[2]);
+        const auto* a = alpha
+            ? reinterpret_cast<const float*>(frame->data[3] + y * frame->linesize[3])
+            : nullptr;
+        auto* out = reinterpret_cast<qfloat16*>(image.scanLine(y));
+        for (int x = 0; x < frame->width; ++x, out += 4) {
+            float av = 1.0f;
+            float inv = 1.0f;
+            if (a) {
+                av = a[x] > 0.0f ? std::min(a[x], 1.0f) : 0.0f;
+                if (av <= 0.0f) {
+                    out[0] = out[1] = out[2] = out[3] = qfloat16(0.0f);
+                    continue;
+                }
+                inv = 1.0f / av;
+                av = float(int(av * 255.0f + 0.5f)) / 255.0f; // the alpha of the 8-bit picture
+            }
+            out[0] = qfloat16(encode(r[x] * inv) * av);
+            out[1] = qfloat16(encode(g[x] * inv) * av);
+            out[2] = qfloat16(encode(b[x] * inv) * av);
+            out[3] = qfloat16(av);
         }
     }
     return image;
@@ -221,7 +293,11 @@ bool loadFFmpeg(const QString& path, LoadedImage& result)
         result.hasAlpha = (desc->flags & AV_PIX_FMT_FLAG_ALPHA) != 0;
     }
     if (isPlanarFloat(frame->format)) {
-        result.image = convertLinearFloat(frame.get()); // EXR: linear light → sRGB
+        bool over = false;
+        result.image = convertLinearFloat(frame.get(), &over); // EXR: linear light → sRGB
+        if (over && !result.image.isNull()) {
+            result.extended = convertExtended(frame.get()); // null when memory runs out
+        }
     } else {
         // swscale handles every other format these decoders emit.
         FrameConverter converter;

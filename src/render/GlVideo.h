@@ -14,6 +14,8 @@
 #include <memory>
 #include <vector>
 
+class QImage;
+
 namespace kk::render {
 
 class GlDmaBuf;
@@ -29,6 +31,8 @@ struct PlaneTextures
     GLenum internalFormat[3] = {0, 0, 0};
     std::shared_ptr<const media::VideoFrame> uploaded;
     std::vector<uint8_t> narrow; ///< scratch for the 8-bit copy of 16-bit planes (ES without norm16)
+    GLuint extended = 0; ///< VideoFrame::extended (RGBA16F), made when a clip asks for it
+    std::shared_ptr<const QImage> extendedPicture; ///< what `extended` holds
 };
 
 /// How a frame is shown: the frame's own metadata with the clip's Clip Attributes applied
@@ -39,6 +43,8 @@ struct VideoLook
     media::ColorRange range = media::ColorRange::Limited; ///< data levels used for YUV -> RGB
     int alphaMode = 0; ///< AlphaMode of the Clip Attributes (0 Auto, 1 Premultiplied, 2 Straight, 3 None)
     int keepField = -1; ///< deinterlacing: -1 off, 0 keep the top field, 1 the bottom field
+    /// Draw the half-float picture with the values above 1.0 (uploadExtended() first).
+    bool extended = false;
 };
 
 /// Converts and draws video frames. One instance per GL renderer (render thread).
@@ -64,6 +70,9 @@ public:
         GlKit& kit, PlaneTextures& textures, const std::shared_ptr<const media::VideoFrame>& frame);
     /// Deletes the textures of @p textures.
     static void release(GlKit& kit, PlaneTextures& textures);
+
+    /// Uploads VideoFrame::extended (draw() with VideoLook::extended reads it). No-op without one.
+    void uploadExtended(GlKit& kit, PlaneTextures& t, const media::VideoFrame& frame);
 
     /// Draws the uploaded frame into the bound target.
     /// @p quadToNdc places the unit quad (= the whole picture in DISPLAY orientation, i.e. after
@@ -102,6 +111,7 @@ private:
     GLint m_keepField = -1;
     GLint m_alphaMode = -1;
     GLint m_hdr = -1;
+    GLint m_extended = -1;
 };
 
 } // namespace kk::render

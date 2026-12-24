@@ -68,6 +68,8 @@ public:
     /// sequence gap the previous file's image is reused without decoding).
     /// @return a null image on failure.
     QImage frame(int index);
+    /// LoadedImage::extended of the last picture frame() returned (sequences; null otherwise).
+    [[nodiscard]] const QImage& extended() const { return m_extended; }
 
 private:
     QImage sequenceFrame(int index);
@@ -93,6 +95,7 @@ private:
 
     int m_currentIndex = -1;
     QImage m_current;
+    QImage m_extended; ///< of the sequence picture m_currentNumber
 };
 
 } // namespace kk::media::detail

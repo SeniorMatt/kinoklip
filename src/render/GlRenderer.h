@@ -207,6 +207,7 @@ private:
         QSizeF content; ///< content size (timeline px)
         std::vector<GlEffect*> effects; ///< active effects (a copy of m_activeEffects)
         std::vector<const EffectInstance*> instances;
+        bool extended = false; ///< drawn from the half-float picture (spec 368)
     };
     class JobHistory;
     /// Applies the first @p count effects of @p job at clip-local frame @p at to @p layer

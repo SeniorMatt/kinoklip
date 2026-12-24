@@ -546,7 +546,7 @@ std::shared_ptr<const VideoFrame> VideoFrameFactory::make(
 }
 
 std::shared_ptr<const VideoFrame> VideoFrameFactory::wrapImage(
-    const QImage& image, const FrameMeta& meta)
+    const QImage& image, const FrameMeta& meta, const QImage* extended)
 {
     auto storage = std::make_shared<QImage>(image.format() == QImage::Format_ARGB32_Premultiplied
             ? image
@@ -561,6 +561,8 @@ std::shared_ptr<const VideoFrame> VideoFrameFactory::wrapImage(
     frame->range = ColorRange::Full;
     applyMeta(*frame, meta);
     frame->storage = std::move(storage);
+    if (extended && !extended->isNull())
+        frame->extended = std::make_shared<const QImage>(*extended);
     return frame;
 }
 

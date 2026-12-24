@@ -10,6 +10,7 @@
 #include <memory>
 
 struct AVFrame;
+class QImage;
 
 namespace kk::media {
 
@@ -140,6 +141,9 @@ struct VideoFrame
     /// (render/GlDmaBuf.h) reads such frames; everything else gets them through
     /// `dmabuf->download()`.
     std::shared_ptr<const DmaBufFrame> dmabuf;
+    /// Bgra stills from scene-linear float files with highlights above 1.0: the same picture in
+    /// half float (LoadedImage::extended), else null. Read by the GL compositor only.
+    std::shared_ptr<const QImage> extended;
 
     /// Width/height of plane `plane` in samples (chroma planes are subsampled).
     int planeWidth(int plane) const;

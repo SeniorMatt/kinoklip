@@ -401,7 +401,7 @@ LoadedImage ImageLoader::loadCached(const QString& path)
     if (loaded.image.isNull()) {
         return loaded; // failures are not cached: the file may appear or be fixed later
     }
-    const int64_t bytes = loaded.image.sizeInBytes();
+    const int64_t bytes = loaded.image.sizeInBytes() + loaded.extended.sizeInBytes();
     QMutexLocker lock(&cache.mutex);
     if (bytes <= cache.limit && !cache.entries.contains(key)) {
         cache.lru.push_front(key);
