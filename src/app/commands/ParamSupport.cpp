@@ -169,7 +169,8 @@ std::optional<CommandResult> resolveParam(
         out.owner = d;
         return std::nullopt;
     }
-    for (const char* id : {groups::Transform, groups::Cropping, groups::Composite}) {
+    for (const char* id :
+        {groups::Transform, groups::Cropping, groups::LensCorrection, groups::Composite}) {
         const EffectDescriptor* d = registry.find(QLatin1String(id));
         if (const ParamDescriptor* p = findIn(d, key)) {
             out.ref = {clip.id, ParamScope::Transform, 0, key};

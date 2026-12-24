@@ -623,6 +623,28 @@
       ]
     },
     {
+      "id": "correct-a-lens",
+      "title": "Correct a lens",
+      "file": "correct-a-lens.md",
+      "summary": "Straighten bent lines, brighten dark corners and remove colour fringes with one slider or a camera and lens profile.",
+      "keywords": [
+        "lens correction",
+        "lens profile",
+        "distortion",
+        "fisheye",
+        "gopro",
+        "dji",
+        "vignetting",
+        "chromatic aberration",
+        "barrel",
+        "lensfun"
+      ],
+      "contexts": [
+        "effect:builtin.lens_correction",
+        "effect:lens_correction"
+      ]
+    },
+    {
       "id": "move-a-timeline-to-another-editor",
       "title": "Move a timeline to or from another editor",
       "file": "move-a-timeline-to-another-editor.md",

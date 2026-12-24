@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // GlDistortEffects — Lens Distortion, Ripple, Wave (Distort) and Feathered Crop (Transform)
 // on the GPU: one pass each, a coordinate remap (or an alpha ramp) per pixel.
+#include "core/LensWarp.h"
 #include "core/VideoEffectKeys.h"
 #include "render/GlEffectBase.h"
 
@@ -140,6 +141,111 @@ void main()
 private:
     GLint m_centre = -1, m_size = -1, m_norm = -1, m_k = -1, m_split = -1, m_invZoom = -1,
           m_edge = -1, m_content = -1;
+};
+
+// ---- lens_correction: lens profiles and the clip's Lens Correction ----
+
+/// The geometry is a table over the radius (core/LensWarp.h); the shader only looks it up.
+class LensCorrection final : public PassEffect
+{
+public:
+    bool initialize(GlKit& kit, QString* why) override
+    {
+        if (!build(kit, "lens_correction", R"(
+uniform sampler2D uTex;
+uniform sampler2D uSecond; // N x 1: red, green, blue factor and gain over the radius
+uniform vec2 uCentre;      // optical centre, uv
+uniform vec2 uSize;        // layer px
+uniform float uScale;      // table entries per layer px of radius
+uniform vec4 uContent;     // content rectangle in uv (x0, y0, x1, y1)
+uniform int uExtended;     // values above 1.0 are kept
+vec4 sampleAt(vec2 uv)
+{
+    vec2 half_ = 0.5 / uSize;
+    if (any(lessThan(uv, uContent.xy - half_)) || any(greaterThan(uv, uContent.zw + half_)))
+        return vec4(0.0);
+    return texture(uTex, clamp(uv, uContent.xy + half_, uContent.zw - half_));
+}
+void main()
+{
+    vec2 p = (vUv - uCentre) * uSize;
+    int n = textureSize(uSecond, 0).x;
+    float t = min(length(p) * uScale, float(n - 1));
+    int i = min(int(t), n - 2);
+    vec4 k = mix(texelFetch(uSecond, ivec2(i, 0), 0), texelFetch(uSecond, ivec2(i + 1, 0), 0),
+        t - float(i));
+    vec4 r = sampleAt(uCentre + p * k.r / uSize);
+    vec4 g = sampleAt(uCentre + p * k.g / uSize);
+    vec4 b = sampleAt(uCentre + p * k.b / uSize);
+    vec3 c = vec3(r.r, g.g, b.b);
+    vec3 v = c * k.a;
+    if (k.a > 1.0 && uExtended == 0)
+        v = max(c, min(v, vec3(r.a, g.a, b.a)));
+    fragColor = vec4(v, max(max(r.a, g.a), b.a));
+}
+)",
+                why))
+            return false;
+        m_centre = uniform(kit, "uCentre");
+        m_size = uniform(kit, "uSize");
+        m_scale = uniform(kit, "uScale");
+        m_content = uniform(kit, "uContent");
+        m_extended = uniform(kit, "uExtended");
+        GlFunctions* gl = kit.gl();
+        gl->glGenTextures(1, &m_table);
+        gl->glBindTexture(GL_TEXTURE_2D, m_table);
+        gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+        gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+        gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+        gl->glBindTexture(GL_TEXTURE_2D, 0);
+        return true;
+    }
+    void destroy(GlKit& kit) override
+    {
+        kit.gl()->glDeleteTextures(1, &m_table);
+        m_table = 0;
+        PassEffect::destroy(kit);
+    }
+    bool isIdentity(const ParamSet& p, int64_t f) const override
+    {
+        return lens::isNeutral(settings(p, f));
+    }
+    PooledTarget apply(GlKit& kit, const EffectInput& in) override
+    {
+        const LayerGeometry g = layerGeometry(in);
+        const QSizeF content((g.x1 - g.x0) * g.width, (g.y1 - g.y0) * g.height);
+        const lens::Warp warp = lens::makeWarp(settings(*in.params, in.localFrame), content);
+        if (warp.identity || warp.table.empty())
+            return {};
+        GlFunctions* gl = kit.gl();
+        gl->glBindTexture(GL_TEXTURE_2D, m_table);
+        gl->glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA32F, lens::kTableSize, 1, 0, GL_RGBA, GL_FLOAT,
+            warp.table.data());
+        gl->glBindTexture(GL_TEXTURE_2D, 0);
+        PooledTarget out = begin(kit, *in.layer);
+        gl->glUniform2f(m_centre, float(0.5 * (g.x0 + g.x1) + warp.centreX / g.width),
+            float(0.5 * (g.y0 + g.y1) + warp.centreY / g.height));
+        gl->glUniform2f(m_size, g.width, g.height);
+        gl->glUniform1f(m_scale,
+            float((lens::kTableSize - 1) / (warp.halfDiagonal * warp.maxRadius)));
+        gl->glUniform4f(m_content, g.x0, g.y0, g.x1, g.y1);
+        gl->glUniform1i(m_extended, in.extended ? 1 : 0);
+        draw(kit, *in.layer, m_table);
+        return out;
+    }
+
+private:
+    /// The clip's Lens Correction arrives as its transform, the effect as its own parameters.
+    static lens::Settings settings(const ParamSet& p, int64_t f)
+    {
+        return p.statics.contains(k::LensModel)
+            ? lens::settingsFrom(p, f, lens::Database::instance())
+            : lens::manualSettings(p, f);
+    }
+
+    GLuint m_table = 0;
+    GLint m_centre = -1, m_size = -1, m_scale = -1, m_content = -1, m_extended = -1;
 };
 
 // ---- ripple / wave: one displacement shader ----
@@ -290,6 +396,7 @@ private:
 
 const GlEffectFactory kDistortTable[] = {
     {fxid::LensDistortion, &make<LensDistortion>},
+    {fxid::LensCorrection, &make<LensCorrection>},
     {fxid::Ripple, [] { return std::unique_ptr<GlEffect>(std::make_unique<WaveEffect>(true)); }},
     {fxid::Wave, [] { return std::unique_ptr<GlEffect>(std::make_unique<WaveEffect>(false)); }},
     {fxid::FeatheredCrop, &make<FeatheredCrop>},

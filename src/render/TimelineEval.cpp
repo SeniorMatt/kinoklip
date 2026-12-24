@@ -272,6 +272,8 @@ bool hasIdentityFootprint(const ClipData& clip, int64_t localFrame, bool dynamic
         && dynamiczoom::at(clip, localFrame) != dynamiczoom::Rect {})
         return false;
     const ParamSet& p = clip.transform;
+    if (p.value(keys::LensDistortion, localFrame, 0.0) != 0.0)
+        return false;
     if (p.value(keys::PosX, localFrame) != 0.0 || p.value(keys::PosY, localFrame) != 0.0
         || p.value(keys::ZoomX, localFrame) != 1.0 || p.value(keys::ZoomY, localFrame) != 1.0
         || p.value(keys::Rotation, localFrame) != 0.0 || p.value(keys::Opacity, localFrame) < 100.0

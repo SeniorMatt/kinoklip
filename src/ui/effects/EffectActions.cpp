@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // EffectActions implementation.
+#include "core/LensDb.h"
+#include "media/LensMetadata.h"
+#include "core/MediaPool.h"
 #include "ui/effects/EffectActions.h"
 
 #include "core/AudioTransitions.h"
@@ -307,6 +310,24 @@ EffectInstance newClipEffect(
         const QSizeF content = clipContentSize(&project, clip, QSizeF(data.width, data.height));
         fx.mask->params.setBase(maskkeys::Width, std::max(1.0, content.width() * 0.5));
         fx.mask->params.setBase(maskkeys::Height, std::max(1.0, content.height() * 0.5));
+    }
+    // Lens Correction starts with the camera and lens the file names.
+    if (fx.type == QLatin1String(fxid::LensCorrection) && project.mediaPool()) {
+        if (const MediaItem* item = project.mediaPool()->item(clip.mediaId)) {
+            const lens::FileMeta meta = media::readLensMetadata(item->path);
+            const lens::Guess guess = lens::Database::instance().guess(meta);
+            if (guess.camera)
+                fx.params.setStatic(fxkeys::LensCamera, guess.camera->id());
+            if (guess.lens) {
+                fx.params.setStatic(fxkeys::LensModel, guess.lens->id());
+                if (meta.focal > 0)
+                    fx.params.setBase(fxkeys::FocalLength, meta.focal);
+                if (meta.aperture > 0)
+                    fx.params.setBase(fxkeys::Aperture, meta.aperture);
+                if (meta.distance > 0)
+                    fx.params.setBase(fxkeys::FocusDistance, meta.distance);
+            }
+        }
     }
     return fx;
 }

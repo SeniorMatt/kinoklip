@@ -277,6 +277,8 @@ private:
         ParamGroupBox* group, const EffectInstance& fx, quint64 clipId);
     /// Object Removal's AI fill: download, generate, status (InspectorObjectRemoval.cpp).
     void buildObjectRemovalControls(ParamGroupBox* group, const EffectInstance& fx, quint64 clipId);
+    /// Camera, lens and "Fill In From File" of Lens Correction (InspectorLens.cpp).
+    void buildLensControls(ParamGroupBox* group, const EffectInstance& fx, quint64 clipId);
     /// The AI label, Learn / Clear Profile buttons and status under Noise Reduction (spec 132);
     /// other effects get nothing (InspectorNoiseReduction.cpp).
     void buildNoiseReductionControls(ParamGroupBox* group, const EffectInstance& fx, quint64 clipId);

@@ -271,6 +271,30 @@ void EffectRegistry::registerVideoEffects()
             center(k::CenterX, tr("Center X")),
             center(k::CenterY, tr("Center Y")),
         }));
+    {
+        auto hidden = [](ParamDescriptor d) {
+            d.hidden = true;
+            return d;
+        };
+        add(effect(fxid::LensCorrection, tr("Lens Correction"), g::Distort,
+            tr("Removes distortion, dark corners and colour fringes of real lenses, using lens "
+               "profiles"),
+            {
+                hidden(text(k::LensCamera, tr("Camera"), QString())),
+                hidden(text(k::LensModel, tr("Lens"), QString())),
+                number(k::FocalLength, tr("Focal Length"), 0, 2000, 0, 0.1, QStringLiteral("mm")),
+                number(k::Aperture, tr("Aperture (f/)"), 0, 64, 0, 0.1),
+                number(k::FocusDistance, tr("Focus Distance"), 0, 1000, 0, 0.1, QStringLiteral("m")),
+                number(k::DistortionStrength, tr("Distortion"), 0, 200, 100, 1, kPercent),
+                number(k::VignettingStrength, tr("Vignetting"), 0, 200, 100, 1, kPercent),
+                number(k::ChromaStrength, tr("Chromatic Aberration"), 0, 200, 100, 1, kPercent),
+                choice(k::LensDirection, tr("Direction"), {c::LensCorrect, c::LensAdd},
+                    {tr("Correct the Lens"), tr("Add Lens Distortion")}, c::LensCorrect),
+                boolean(k::Rectilinear, tr("Straighten Fisheye"), true),
+                boolean(k::AutoScale, tr("Auto Scale"), true),
+                number(k::Zoom, tr("Scale"), 50, 200, 100, 0.5, kPercent),
+            }));
+    }
     add(effect(fxid::Ripple, tr("Ripple"), g::Distort, tr("Circular waves from a centre"),
         {
             number(k::Amplitude, tr("Amplitude"), 0, 200, 10, 0.5, kPx),

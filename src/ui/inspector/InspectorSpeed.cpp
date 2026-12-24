@@ -303,6 +303,11 @@ void InspectorPanel::buildSpeedSections(const ClipData& c)
     // ---- Stabilization (between Speed Change and Retime and Scaling, like Resolve) ----
     buildStabilizationSection(c);
 
+    // ---- Lens Correction (after Stabilization, like Resolve) ----
+    if (const EffectDescriptor* lensGroup
+        = EffectRegistry::instance().find(QLatin1String(groups::LensCorrection)))
+        addDescriptorGroup(VideoTab, *lensGroup, ParamScope::Transform, clipId);
+
     // ---- Retime and Scaling ----
     ParamGroupBox* retime
         = addGroup(VideoTab, QStringLiteral("retime_scaling"), tr("Retime and Scaling"), clipId);

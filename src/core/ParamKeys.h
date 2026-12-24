@@ -31,6 +31,8 @@ inline const QString AnchorY
 inline const QString Opacity = QStringLiteral("opacity"); ///< percent 0..100; default 100
 /// Static blend mode id of the clip over the tracks below (core/NodeRegistry.h blendmodes::;
 /// absent = "normal").
+/// Lens Correction > Distortion, -1..1 (positive corrects barrel distortion); default 0.
+inline const QString LensDistortion = QStringLiteral("lensDistortion");
 inline const QString CompositeMode = QStringLiteral("compositeMode");
 // ---- Cropping (ClipData::transform, animated) ----
 inline const QString CropL
