@@ -726,7 +726,7 @@ CstParams makeCompressor(Gamut gamut, Transfer tf, double hiThr, double hiLim, d
     return p;
 }
 
-void cstLinear(const CstParams& p, float lin[3], float t[3])
+void cstLinear(const CstParams& p, float (&lin)[3], float (&t)[3])
 {
     if (p.fwdOotf && p.inTf == int(Transfer::Hlg)) {
         // Rec. 2100 HLG OOTF: scene light to display light of a peakIn display.
