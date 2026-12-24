@@ -169,7 +169,12 @@ bool arrangeRemix(TimelineData& data, quint64 clipId, int64_t length, int varian
             span += tail;
         const int64_t endFrame = std::llround((at + span) / frameUs);
         ClipData c = f.song;
-        c.id = i == 0 ? f.song.id : data.allocateId();
+        // The pieces keep their ids from one arrangement to the next (the song's piece first).
+        if (i > 0) {
+            c.id = f.from + i < f.to ? f.track->clips[f.from + i].id : 0;
+            if (c.id == 0 || c.id == f.song.id)
+                c.id = data.allocateId();
+        }
         c.start = f.start + frame;
         c.duration = std::max<int64_t>(1, endFrame - frame);
         // The cut is on a frame, the sound stays on the musical grid: the source starts as
@@ -184,6 +189,15 @@ bool arrangeRemix(TimelineData& data, quint64 clipId, int64_t length, int varian
         p.firstBar = r.first;
         p.barCount = r.count;
         c.remix = p;
+        // The song's own fades stay at its two ends.
+        const ClipData& oldFirst = f.track->clips[f.from];
+        const ClipData& oldLast = f.track->clips[f.to - 1];
+        c.fadeInFrames = oldFirst.fadeInFrames;
+        c.fadeInCurve = oldFirst.fadeInCurve;
+        c.transitionIn = oldFirst.transitionIn;
+        c.fadeOutFrames = oldLast.fadeOutFrames;
+        c.fadeOutCurve = oldLast.fadeOutCurve;
+        c.transitionOut = oldLast.transitionOut;
         if (i > 0) {
             c.fadeInFrames = 0;
             TransitionData t;
@@ -234,13 +248,19 @@ bool restoreRemix(TimelineData& data, quint64 clipId)
     if (!find(data, clipId, f) || !data.fps.isValid())
         return false;
     ClipData c = f.song;
+    const ClipData& first = f.track->clips[f.from];
+    const ClipData& last = f.track->clips[f.to - 1];
+    c.fadeInFrames = first.fadeInFrames;
+    c.fadeInCurve = first.fadeInCurve;
+    c.transitionIn = first.transitionIn;
+    c.fadeOutFrames = last.fadeOutFrames;
+    c.fadeOutCurve = last.fadeOutCurve;
+    c.transitionOut = last.transitionOut;
     c.start = f.start;
     c.sourceInUs = c.remix->sourceInUs;
     c.duration = std::llround(
         double(c.remix->sourceEndUs - c.remix->sourceInUs) / retime::frameUs(data.fps));
     c.duration = std::min(c.duration, f.limit - f.start);
-    c.transitionIn.reset();
-    c.transitionOut.reset();
     c.remix.reset();
     replace(f, {c});
     return true;

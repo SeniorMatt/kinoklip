@@ -245,8 +245,19 @@ private slots:
         QCOMPARE(elastic::moveWarpPoint(tl, clip, 50, 15), 15);
         const Signal warped = mixChunks(tl, 192000, 512);
         QVERIFY(maxDifference(warped, mixChunks(tl, 192000, 4096)) < 1e-6);
-        QVERIFY(std::abs(sideDb(warped, 0, 0.5, 1.5) + 12.0) < 0.5);
-        QVERIFY(std::abs(sideDb(warped, 0, 2.8, 3.8) + 12.0) < 0.5);
+        // (The stretch splices the wave, so level and pitch are read without its phase.)
+        for (const double from : {0.5, 2.8}) {
+            const int a = int(from * kRate), b = a + int(kRate);
+            double energy = 0.0;
+            int crossings = 0;
+            for (int i = a; i < b; ++i) {
+                energy += double(warped[size_t(i) * 2]) * warped[size_t(i) * 2];
+                crossings += (warped[size_t(i) * 2] < 0) != (warped[size_t(i - 1) * 2] < 0);
+            }
+            const double peakDb = 10.0 * std::log10(2.0 * energy / (b - a));
+            QVERIFY2(std::abs(peakDb + 12.0) < 0.6, qPrintable(QString::number(peakDb)));
+            QVERIFY2(std::abs(crossings - 2000) < 60, qPrintable(QString::number(crossings)));
+        }
     }
 
     // ---- 138.4 pan curve ----
