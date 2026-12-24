@@ -275,6 +275,113 @@ QJsonObject meshoptJson(int cut = 0)
     };
 }
 
+/// A textured triangle in centimetres with Z up, sliding two metres along X in a second.
+QByteArray fbxText()
+{
+    return R"fbx(; FBX 7.4.0 project file
+FBXHeaderExtension:  {
+    FBXVersion: 7400
+}
+GlobalSettings:  {
+    Version: 1000
+    Properties70:  {
+        P: "UpAxis", "int", "Integer", "",2
+        P: "UpAxisSign", "int", "Integer", "",1
+        P: "FrontAxis", "int", "Integer", "",1
+        P: "FrontAxisSign", "int", "Integer", "",-1
+        P: "CoordAxis", "int", "Integer", "",0
+        P: "CoordAxisSign", "int", "Integer", "",1
+        P: "UnitScaleFactor", "double", "Number", "",1
+    }
+}
+Objects:  {
+    Geometry: 100, "Geometry::t", "Mesh" {
+        Vertices: *9 {
+            a: 0,0,0,100,0,0,0,0,100
+        }
+        PolygonVertexIndex: *3 {
+            a: 0,1,-3
+        }
+        GeometryVersion: 124
+        LayerElementUV: 0 {
+            Version: 101
+            Name: "UVMap"
+            MappingInformationType: "ByPolygonVertex"
+            ReferenceInformationType: "Direct"
+            UV: *6 {
+                a: 0,0,1,0,0,1
+            }
+        }
+        Layer: 0 {
+            Version: 100
+            LayerElement:  {
+                Type: "LayerElementUV"
+                TypedIndex: 0
+            }
+        }
+    }
+    Model: 200, "Model::tri", "Mesh" {
+        Version: 232
+    }
+    Material: 300, "Material::m", "" {
+        Version: 102
+        ShadingModel: "lambert"
+        Properties70:  {
+            P: "DiffuseColor", "Color", "", "A",0.5,0.5,0.5
+        }
+    }
+    Texture: 400, "Texture::red", "" {
+        FileName: "C:\\somewhere\\red.png"
+        RelativeFilename: "red.png"
+    }
+    AnimationStack: 500, "AnimStack::slide", "" {
+        Properties70:  {
+            P: "LocalStop", "KTime", "Time", "",46186158000
+            P: "ReferenceStop", "KTime", "Time", "",46186158000
+        }
+    }
+    AnimationLayer: 600, "AnimLayer::base", "" {
+    }
+    AnimationCurveNode: 700, "AnimCurveNode::T", "" {
+        Properties70:  {
+            P: "d|X", "Number", "", "A",0
+            P: "d|Y", "Number", "", "A",0
+            P: "d|Z", "Number", "", "A",0
+        }
+    }
+    AnimationCurve: 800, "AnimCurve::", "" {
+        Default: 0
+        KeyVer: 4008
+        KeyTime: *2 {
+            a: 0,46186158000
+        }
+        KeyValueFloat: *2 {
+            a: 0,200
+        }
+        KeyAttrFlags: *1 {
+            a: 260
+        }
+        KeyAttrDataFloat: *4 {
+            a: 0,0,0,0
+        }
+        KeyAttrRefCount: *1 {
+            a: 2
+        }
+    }
+}
+Connections:  {
+    C: "OO",200,0
+    C: "OO",100,200
+    C: "OO",300,200
+    C: "OP",400,300, "DiffuseColor"
+    C: "OO",600,500
+    C: "OO",700,600
+    C: "OP",700,200, "Lcl Translation"
+    C: "OP",800,700, "d|X"
+}
+)fbx";
+}
+
 #ifdef KK_HAVE_DRACO
 /// One triangle compressed with Draco.
 QJsonObject dracoJson(bool damaged = false)
@@ -488,6 +595,30 @@ private slots:
         QCOMPARE(t.videoTracks[0].clips[0].composition->node(node)->params
                      .staticValue(k::ModelPath).toString(),
             dir.filePath("new/models/a.gltf"));
+    }
+
+    void fbxWithAnimation()
+    {
+        QTemporaryDir tmp;
+        const QDir dir(tmp.path());
+        QImage red(4, 4, QImage::Format_RGB32);
+        red.fill(Qt::red);
+        QVERIFY(red.save(dir.filePath("red.png")));
+        const m3::Model model = m3::read(write(dir, "a.fbx", fbxText()));
+        QVERIFY2(model.error.isEmpty(), qPrintable(model.error));
+        QVERIFY2(model.warnings.isEmpty(), qPrintable(model.warnings.join(' ')));
+        QCOMPARE(model.parts.size(), 1);
+        QCOMPARE(model.parts[0].mesh.indices.size(), 3);
+        QVERIFY(model.parts[0].mesh.textured);
+        // Centimetres with Z up become metres with Y up.
+        QVERIFY(near(model.min, {0, 0, 0}));
+        QVERIFY(near(model.max, {1, 1, 0}));
+        QCOMPARE(model.animations.size(), 1);
+        QVERIFY(std::abs(model.animations[0].duration - 1) < 0.01f);
+        const auto moved = m3::posed(model, model.pose(0, 0.5)).at(0);
+        QVERIFY(near(moved.model.map(moved.positions.at(0)), {1, 0, 0}));
+        QVERIFY(!m3::read(write(dir, "cut.fbx", fbxText().left(300))).error.isEmpty()
+            || m3::read(dir.filePath("cut.fbx")).parts.isEmpty());
     }
 
     void compressedModels()

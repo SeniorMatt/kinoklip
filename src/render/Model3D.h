@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Model3D — reads OBJ (with MTL) and glTF 2.0 / GLB files into meshes, materials, pictures, a
+// Model3D — reads OBJ (with MTL), FBX and glTF 2.0 / GLB files into meshes, materials, pictures, a
 // node tree and node animation (spec 352). Files are untrusted: every size and index is checked,
 // and a file may only refer to files inside its own folder.
 #pragma once
@@ -26,6 +26,7 @@ struct Channel
     Path path = Move;
     bool step = false, cubic = false;
     int width = 3; ///< values per key: 3, 4 (a quaternion x y z w) or one per morph target
+    int first = 0; ///< Weights: the first morph target they are for
     QVector<float> times; ///< seconds, rising
     QVector<float> values; ///< @c width per key; cubic: in, value, out
 };

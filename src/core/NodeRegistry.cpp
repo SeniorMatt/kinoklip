@@ -958,12 +958,12 @@ NodeRegistry::NodeRegistry()
     {
         NodeDescriptor d = node(nodetypes::Model3D, tr("Model 3D"), QStringLiteral("Md3"),
             QStringLiteral("Model3D"), C::ThreeD,
-            tr("A 3D model read from an OBJ, glTF or GLB file"));
+            tr("A 3D model read from an OBJ, FBX, glTF or GLB file"));
         d.outputKind = PortKind::Scene3D;
         ParamDescriptor speed = number(k::AnimationSpeed, tr("Speed"), -100, 100, 1, 0.01);
         speed.animatable = false; // a keyframed speed would jump; keyframe Start Offset instead
         d.params = {tip(builders::file(k::ModelPath, tr("Model File"),
-                            tr("3D models (*.obj *.gltf *.glb)")),
+                            tr("3D models (*.obj *.fbx *.gltf *.glb)")),
                         tr("The model to show; its materials and pictures are read with it")),
             tip(boolean(k::FitModel, tr("Fit to Size"), true),
                 tr("On: the model is centred and its longest side is one unit, whatever units it was made in")),

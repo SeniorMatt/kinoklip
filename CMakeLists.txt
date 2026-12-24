@@ -285,6 +285,13 @@ target_compile_options(kk_meshopt PRIVATE -w -O2)
 set_target_properties(kk_meshopt PROPERTIES POSITION_INDEPENDENT_CODE ON)
 target_link_libraries(kinoklip_core PRIVATE kk_meshopt)
 
+# ufbx (MIT or public domain, third_party/ufbx/LICENSE): reads FBX models (spec 384).
+add_library(kk_ufbx STATIC third_party/ufbx/ufbx.c)
+target_include_directories(kk_ufbx SYSTEM PUBLIC third_party/ufbx)
+target_compile_options(kk_ufbx PRIVATE -w -O2)
+set_target_properties(kk_ufbx PROPERTIES POSITION_INDEPENDENT_CODE ON)
+target_link_libraries(kinoklip_core PRIVATE kk_ufbx)
+
 # Draco (Apache-2.0): glTF files made with KHR_draco_mesh_compression. A pinned release, taken
 # from KK_DRACO_SOURCE_DIR, third_party/draco (packages built without network put it there) or
 # downloaded. Off: such a model says that its compression is not supported.

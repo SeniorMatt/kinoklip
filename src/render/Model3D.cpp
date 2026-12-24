@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Model3D implementation (spec 352). glTF parsing is cgltf (MIT, third_party/cgltf); buffers,
 // pictures, bounds checks and the OBJ / MTL reader are Kinoklip's.
-#include "render/Model3D.h"
+#include "render/Model3DRead.h"
 
 #define CGLTF_IMPLEMENTATION
 #include <cgltf.h>
@@ -33,11 +33,7 @@
 
 namespace kk::render::model3d {
 
-namespace {
-
-constexpr int kMaxNodes = 20000;
-constexpr qsizetype kMaxLine = 1 << 16;
-constexpr qint64 kMaxPictureBytes = 512LL * 1024 * 1024; ///< decoded, all pictures together
+namespace detail {
 
 QString tr(const char* text)
 {
@@ -72,6 +68,18 @@ QImage decodePicture(const QByteArray& bytes, qint64& budget)
     budget -= image.sizeInBytes();
     return image.convertToFormat(QImage::Format_ARGB32_Premultiplied);
 }
+
+} // namespace detail
+
+using detail::decodePicture;
+using detail::kMaxNodes;
+using detail::kMaxPictureBytes;
+using detail::readFile;
+using detail::tr;
+
+namespace {
+
+constexpr qsizetype kMaxLine = 1 << 16;
 
 float toDisplay(float linear)
 {
@@ -1275,8 +1283,8 @@ Pose Model::pose(int animation, double seconds, bool loop) const
                 n.scale = {v[0], v[1], v[2]};
             else if (c.path == Channel::Turn)
                 std::copy(v.cbegin(), v.cbegin() + 4, n.rotation);
-            else
-                n.weights = v.mid(0, c.width);
+            else if (c.first >= 0 && c.first + c.width <= n.weights.size())
+                std::copy(v.cbegin(), v.cbegin() + c.width, n.weights.begin() + c.first);
         }
     }
     Pose out;
@@ -1371,8 +1379,9 @@ Model read(const QString& path)
     Model out;
     const QFileInfo info(path);
     const QString ext = info.suffix().toLower();
-    if (ext != QLatin1String("obj") && ext != QLatin1String("gltf") && ext != QLatin1String("glb")) {
-        out.error = tr("Only OBJ, glTF and GLB models can be read.");
+    if (ext != QLatin1String("obj") && ext != QLatin1String("gltf") && ext != QLatin1String("glb")
+        && ext != QLatin1String("fbx")) {
+        out.error = tr("Only OBJ, glTF, GLB and FBX models can be read.");
         return out;
     }
     const auto data = readFile(path);
@@ -1383,6 +1392,8 @@ Model read(const QString& path)
     }
     if (ext == QLatin1String("obj"))
         readObj(*data, info.absolutePath(), out);
+    else if (ext == QLatin1String("fbx"))
+        detail::readFbx(*data, info.absolutePath(), out);
     else
         readGltf(*data, info.absolutePath(), out);
     if (!out.error.isEmpty()) {
