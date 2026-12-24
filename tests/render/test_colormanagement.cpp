@@ -695,7 +695,7 @@ __DEVICE__ float3 transform(int p_Width, int p_Height, int p_X, int p_Y, float p
             s.video.quality = 12;
             if (qstrcmp(f.codec, "prores") == 0)
                 s.video.quality = 0;
-            s.audioEnabled = false;
+            s.audio.enabled = false;
             s.normalize();
             s.outputPath = dir.filePath(QStringLiteral("%1.%2").arg(
                 QLatin1String(f.codec), QLatin1String(f.container)));
