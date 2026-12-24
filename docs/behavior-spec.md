@@ -4479,7 +4479,7 @@ The Inspector's Transform, Cropping and Masks sections stay as they are (Resolve
 | 288.3 | The master meter shows six bars labelled L R C LFE Ls Rs in a 5.1 timeline. | done (surround) |
 | 288.4 | In a 5.1 timeline every bus carries six channels. EQ, dynamics, fader, mute, phase and sends of a bus work on all of them; the compressor and the limiter use one gain for the room, set by the loudest channel, so sounds keep their place. A send keeps the place of the sound. Only the stereo pan of a bus is switched off. | done (surround) |
 | 288.5 | Deliver offers 5.1 Surround or Stereo (downmix) when the timeline is 5.1 and the container has a codec for six channels, and lists only such codecs for 5.1. Otherwise the file is the stereo downmix and the panel says so. | done (surroundexport) |
-| 288.6 | A 5.1 file has the 5.1 channel layout and a sound panned to one speaker lands in that channel only. Normalize audio keeps the true peak of every channel under the limit; the loudness is measured on the stereo downmix, and Deliver says so. | done (surroundexport) |
+| 288.6 | A 5.1 file has the 5.1 channel layout and a sound panned to one speaker lands in that channel only. Normalize audio keeps the true peak of every channel under the limit and measures the loudness on the six channels (355.6). | done (surroundexport) |
 
 ## 289. Animated titles
 
@@ -4827,7 +4827,7 @@ Fusion's Camera Tracker, from its public documentation; the solver is our own (d
 | 355.3 | Mono is (L + R) / 2 of the mix with track, bus and send pans neutral, so a mono track keeps its level. Clip pan still applies before the average. | Done (test_surround71) |
 | 355.4 | Playback monitors in stereo: the ITU downmix of 5.1 / 7.1 (every speaker is heard, the LFE is not), mono on both sides. | Done (test_surround71) |
 | 355.5 | Deliver offers the timeline's format or stereo. 7.1 files can be AAC, Opus, FLAC or PCM, with the channels in each format's own order; AC-3 (FFmpeg's Dolby encoders stop at 5.1) and MP3 are not offered for 7.1, and the tool tip says why. A mono timeline gives a one-channel file. | Done (test_surroundexport) |
-| 355.6 | The loudness meter and Normalize audio measure 7.1 on its eight channels (BS.1770 weights: sides 1.41, rear and front 1, LFE left out) and mono on its one channel. 5.1 is still measured on the stereo downmix (288.6). | Done (test_surround71) |
+| 355.6 | The loudness meter and Normalize audio measure 7.1 on its eight channels (BS.1770 weights: sides 1.41, rear and front 1, LFE left out) and mono on its one channel. 5.1 is measured on its six channels the same way (surrounds 1.41, LFE left out; spec 386), in the meter, Normalize Audio Levels of the mix and Normalize audio on Deliver; EBU Tech 3341 case 6 reads -23.0 LUFS. | Done (test_surround71) |
 
 ## 356. Overlap Clips on one transition (#45)
 

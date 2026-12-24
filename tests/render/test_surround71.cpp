@@ -245,6 +245,24 @@ private slots:
         QVERIFY(std::abs(loudness(6, kSurLs) - front - side) < 0.01);
     }
 
+    // EBU Tech 3341 case 6: a 1 kHz tone at -28 dBFS front left / right, -24 centre and -30
+    // in both surrounds reads -23.0 LUFS (+-0.1) on the five channels of BS.1770.
+    void ebuSurroundReference()
+    {
+        constexpr int kFrames = 48000 * 20;
+        const double levels[6] = {-28.0, -28.0, -24.0, -200.0, -30.0, -30.0};
+        std::vector<float> x(size_t(kFrames) * 6);
+        for (int i = 0; i < kFrames; ++i) {
+            const double s = std::sin(2.0 * 3.14159265358979323846 * 1000.0 * i / 48000.0);
+            for (int c = 0; c < 6; ++c)
+                x[size_t(i) * 6 + size_t(c)] = float(s * std::pow(10.0, levels[c] / 20.0));
+        }
+        dsp::LoudnessMeter meter;
+        meter.process(x.data(), kFrames, 6);
+        QVERIFY2(std::abs(meter.integrated() - (-23.0)) < 0.1,
+            qPrintable(QString::number(meter.integrated())));
+    }
+
     void formatsAreSaved()
     {
         for (const BusFormat f : {BusFormat::Stereo, BusFormat::Mono, BusFormat::Surround51,

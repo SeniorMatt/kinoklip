@@ -1080,13 +1080,6 @@ QWidget* RenderSettingsPanel::buildAudioTab()
     m_normalizePeak->setToolTip(
         tr("True peak limit: peaks above it are limited (editable with Custom)"));
     addField(m_audioForm, tr("True peak limit"), m_normalizePeak);
-    m_surroundNote = new QLabel(
-        tr("The loudness of a 5.1 file is measured on its stereo downmix. The peak limit holds for "
-           "every channel."));
-    m_surroundNote->setObjectName(QStringLiteral("RenderSurroundNote"));
-    m_surroundNote->setWordWrap(true);
-    m_audioForm->addRow(m_surroundNote);
-
     auto changed = [this] { refresh(); };
     connect(m_audioEnabled, &QCheckBox::toggled, this, changed);
     connect(m_channels, &QComboBox::currentIndexChanged, this, changed);
@@ -1806,8 +1799,6 @@ void RenderSettingsPanel::updateVisibility()
     m_audioForm->setRowVisible(m_normalizeRow, audioOn);
     m_audioForm->setRowVisible(m_normalizeLufs, audioOn);
     m_audioForm->setRowVisible(m_normalizePeak, audioOn);
-    m_audioForm->setRowVisible(m_surroundNote,
-        audioOn && s.audio.normalize && s.audio.effectiveChannels(busFormat()) == 6);
     const bool customTarget = s.audio.normalizeTarget.standard == loudness::Standard::Custom;
     m_normalizeStandard->setEnabled(s.audio.normalize);
     m_normalizeLufs->setEnabled(s.audio.normalize && customTarget);

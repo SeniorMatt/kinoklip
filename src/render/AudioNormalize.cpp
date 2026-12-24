@@ -102,9 +102,9 @@ Measurement measureMix(const TimelineData& timeline, std::shared_ptr<const Media
     const int64_t total = last - first;
     AudioMixer mixer;
     mixer.setMediaPaths(std::move(media));
-    // The main mix of a mono or 7.1 bus is measured in its own channels, the rest in stereo.
+    // The main mix is measured in the bus's own channels (mono, 5.1, 7.1: BS.1770 weights).
     const BusFormat format = timeline.mixer.format;
-    const bool bus = !channel && (format == BusFormat::Mono || format == BusFormat::Surround71);
+    const bool bus = !channel && format != BusFormat::Stereo;
     const int ch = bus ? busChannels(format) : AudioMixer::kChannels;
     std::vector<float> out(size_t(kBlockFrames) * size_t(ch)),
         tap(size_t(kBlockFrames) * AudioMixer::kChannels);
@@ -159,7 +159,7 @@ NormalizePlan planNormalize(const TimelineData& timeline, std::shared_ptr<const 
     const int64_t first = framesToSamples48k(firstFrame, timeline.fps);
     const int64_t last = framesToSamples48k(endFrame, timeline.fps);
     const int64_t total = last - first;
-    const int ch = channels == 1 || channels == 8 ? channels : AudioMixer::kChannels;
+    const int ch = channels == 1 || channels == 6 || channels == 8 ? channels : AudioMixer::kChannels;
     AudioMixer mixer;
     mixer.setMediaPaths(std::move(media));
     std::vector<float> cache;

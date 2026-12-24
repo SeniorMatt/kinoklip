@@ -205,7 +205,6 @@ private:
     QComboBox* m_sampleRate = nullptr;
     QComboBox* m_bitDepth = nullptr;
     QComboBox* m_channels = nullptr;
-    QLabel* m_surroundNote = nullptr; ///< 5.1 + Normalize: no peak limiter
     BusFormat m_lastBusFormat = BusFormat::Stereo;
     QComboBox* m_audioBitrate = nullptr;
     QWidget* m_normalizeRow = nullptr;

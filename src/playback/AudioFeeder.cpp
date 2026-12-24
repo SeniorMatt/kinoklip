@@ -5,6 +5,7 @@
 #include "playback/AudioRing.h"
 #include "playback/VarispeedResampler.h"
 #include "render/AudioMixer.h"
+#include "core/Surround.h"
 #include "render/LoudnessMeter.h"
 #include "render/Spectrum.h"
 
@@ -259,7 +260,7 @@ void AudioFeeder::run()
     dsp::SpectrumAnalyzer spectrum;
     dsp::CorrelationMeter correlation;
     std::vector<float> tapBuffer(size_t(kChunkFrames) * ch);
-    // The eight channels of a 7.1 chunk, so its loudness is measured with the 7.1 weights.
+    // The channels of a 5.1 / 7.1 chunk, so its loudness is measured with the surround weights.
     std::vector<float> busChunk(size_t(kChunkFrames) * kMaxBusChannels);
     bool analysing = false;
     std::unique_lock lock(m_mutex);
@@ -388,9 +389,10 @@ void AudioFeeder::run()
                 if (tapped)
                     mixer.setTap(tapTarget, tapBuffer.data() + size_t(done) * ch);
                 mixer.mix(*timeline, position, count, chunk.data() + size_t(done) * ch);
-                if (timeline->mixer.format == BusFormat::Surround71 && count > 0) {
-                    std::copy_n(mixer.surroundMix(), size_t(count) * k71Channels,
-                        busChunk.data() + size_t(done) * k71Channels);
+                if (isSurround(timeline->mixer.format) && count > 0) {
+                    const auto n = size_t(busChannels(timeline->mixer.format));
+                    std::copy_n(mixer.surroundMix(), size_t(count) * n,
+                        busChunk.data() + size_t(done) * n);
                 }
                 chunkLevels->merge(*levels);
                 done += count;
@@ -427,10 +429,10 @@ void AudioFeeder::run()
         if (m_resetLoudness.exchange(false))
             loudness->reset();
         if (!m_loudnessPaused.load(std::memory_order_relaxed)) {
-            // 7.1 at normal speed: the bus itself; a mono timeline: one channel, as its file.
+            // Surround at normal speed: the bus itself; a mono timeline: one channel, as its file.
             const BusFormat format = timeline->mixer.format;
-            if (format == BusFormat::Surround71 && rate == 1.0) {
-                loudness->process(busChunk.data(), kChunkFrames, k71Channels);
+            if (isSurround(format) && rate == 1.0) {
+                loudness->process(busChunk.data(), kChunkFrames, busChannels(format));
             } else if (format == BusFormat::Mono) {
                 for (int k = 0; k < kChunkFrames; ++k)
                     busChunk[size_t(k)] = chunk[size_t(k) * ch];

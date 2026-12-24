@@ -46,6 +46,6 @@ Dim, Mono and the amount are remembered for you, not saved in the project.
 3. The master meter now has six bars (L R C LFE Ls Rs) or eight (L R C LFE Lb Rb Ls Rs). Playback is always a stereo downmix, so headphones hear every speaker.
 4. On the Deliver page, choose the surround format in Output channels and a codec that can carry it: AAC, Opus, FLAC or PCM, and for 5.1 also AC-3 (Dolby Digital stops at 5.1). Choose **Stereo (downmix)** for a normal stereo file.
 
-The buses work as in stereo: EQ, dynamics, faders and sends move all channels together. A bus has no pan of its own; place the tracks instead. Loudness in 7.1 is measured on the eight channels (ITU-R BS.1770 weights), in 5.1 on the stereo downmix.
+The buses work as in stereo: EQ, dynamics, faders and sends move all channels together. A bus has no pan of its own; place the tracks instead. Loudness in 5.1 and 7.1 is measured on all speakers with the ITU-R BS.1770 weights (the LFE is left out).
 
 With **Mono**, the two sides are averaged, the pans of tracks, buses and sends are switched off, and the file has one channel (or the same signal on both, if you choose **Stereo** on the Deliver page).

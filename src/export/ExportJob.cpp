@@ -553,11 +553,11 @@ ExportResult ExportJob::runStreams(const ProgressCallback& progress)
     double limitCeilingDb = -1.0;
     if (s.hasAudio() && s.audio.normalize) {
         const double ceiling = s.audio.normalizeTarget.truePeakDb();
-        // Mono and 7.1 files are measured as they are written; 5.1 on its stereo downmix.
+        // Mono, 5.1 and 7.1 files are measured as they are written (BS.1770 channel weights).
         const int fileChannels = s.audio.effectiveChannels(tl.mixer.format);
         const audionorm::NormalizePlan plan = audionorm::planNormalize(tl, m_media, first, end,
             s.audio.normalizeTarget.lufs(), std::max(ceiling, kLimiterMinCeilingDb), &m_cancel, {},
-            fileChannels == 6 ? 2 : fileChannels);
+            fileChannels);
         if (isCancelled()) {
             result.cancelled = true;
             result.error = tr("Cancelled.");
@@ -781,12 +781,6 @@ ExportResult ExportJob::runStreams(const ProgressCallback& progress)
     // A 5.1 / 7.1 master bus is rendered as six / eight channels when the codec can carry them;
     // otherwise (MP3, ...) AudioMixer::mix() gives the ITU stereo downmix. Mono is one channel.
     const int exportChannels = s.audio.effectiveChannels(tl.mixer.format);
-    // The plan was made on the stereo downmix; a single speaker of a 5.1 file can be louder than
-    // that. The limiter does nothing below the ceiling, so it always runs on a normalised 5.1 file.
-    if (exportChannels == 6 && s.hasAudio() && s.audio.normalize && normalizeGain != 1.0 && !normalizeLimit) {
-        normalizeLimit = true;
-        limitCeilingDb = std::max(s.audio.normalizeTarget.truePeakDb(), kLimiterMinCeilingDb);
-    }
     AudioEncoder audio;
     int audioStream = -1;
     if (s.hasAudio()) {
