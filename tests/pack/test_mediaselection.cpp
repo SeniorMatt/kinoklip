@@ -410,10 +410,104 @@ private Q_SLOTS:
         options.folder = dir.filePath("moved");
         r = transfer::run(json, dir.path(), options);
         QVERIFY2(r.status == Status::Ok, qPrintable(r.error));
+        QVERIFY(QFileInfo(source).isFile()); // until the caller has saved the new paths
+        transfer::removeOriginals(r);
         QVERIFY(!QFileInfo::exists(source));
+        QCOMPARE(r.removed, QStringList {source});
         QVERIFY(QFileInfo(other).isFile());
         QCOMPARE(bytes(dir.filePath("moved/clip.mp4")), original);
         QCOMPARE(item(r.json, 0), dir.filePath("moved/clip.mp4"));
+    }
+
+    void moveNeverLosesAFile()
+    {
+        const QDir dir(m_dir.filePath("safety"));
+        QVERIFY(dir.mkpath("a"));
+        QVERIFY(dir.mkpath("b"));
+        QVERIFY(dir.mkpath("target"));
+        const auto make = [&dir](const QString& name, char tag) {
+            const QString path = dir.filePath(name);
+            QFile::copy(test::fixture("h264_25fps.mp4"), path);
+            QFile f(path);
+            f.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
+            if (f.open(QIODevice::Append))
+                f.write(&tag, 1); // every file differs
+            return path;
+        };
+        const auto bytes = [](const QString& path) {
+            QFile f(path);
+            return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
+        };
+        const QString shared = make("a/shared.mp4", 'a'); // two items
+        const QString first = make("a/clip.mp4", 'b'); // two files of one name
+        const QString second = make("b/clip.mp4", 'c');
+        const QString inside = make("target/inside.mp4", 'd'); // already where it goes
+        const QString locked = make("a/locked.mp4", 'e'); // read-only
+        const QString used = make("a/used.mp4", 'f'); // another project has it too
+        QVERIFY(QFile::setPermissions(locked, QFileDevice::ReadOwner));
+        const QString otherProject = dir.filePath("Holiday.kkproj");
+        {
+            QFile f(otherProject);
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write(QJsonDocument(document({fileItem("x", used)}, {})).toJson());
+        }
+        const QStringList sources {shared, shared, first, second, inside, locked, used};
+        QJsonArray items;
+        for (int i = 0; i < sources.size(); ++i)
+            items.append(fileItem(QStringLiteral("m%1").arg(i), sources.at(i)));
+        const QByteArray json = QJsonDocument(document(items, {})).toJson();
+        QHash<QString, QByteArray> contents;
+        for (const QString& s : sources)
+            contents.insert(s, bytes(s));
+
+        transfer::Options options;
+        options.action = transfer::Action::Move;
+        options.folder = dir.filePath("target");
+        options.otherProjects = {otherProject};
+        transfer::Result r = transfer::run(json, dir.path(), options);
+        QVERIFY2(r.status == Status::Ok, qPrintable(r.error));
+        // Every item shows its own content, before and after the originals go.
+        const auto check = [&] {
+            const QJsonArray moved = QJsonDocument::fromJson(r.json).object()
+                                         .value("mediaPool").toObject().value("items").toArray();
+            for (int i = 0; i < sources.size(); ++i) {
+                const QString path = moved.at(i).toObject().value("path").toString();
+                QCOMPARE(bytes(path), contents.value(sources.at(i)));
+            }
+            QCOMPARE(moved.at(0).toObject().value("path"), moved.at(1).toObject().value("path"));
+            QCOMPARE(moved.at(4).toObject().value("path").toString(), inside);
+        };
+        check();
+        for (const QString& s : sources)
+            QVERIFY(QFileInfo(s).isFile());
+        QVERIFY(!QFileInfo::exists(dir.filePath("target/inside 2.mp4")));
+        transfer::removeOriginals(r);
+        check();
+        QVERIFY(!QFileInfo::exists(shared));
+        QVERIFY(!QFileInfo::exists(first));
+        QVERIFY(!QFileInfo::exists(second));
+        QCOMPARE(bytes(inside), contents.value(inside));
+        QCOMPARE(bytes(locked), contents.value(locked));
+        QCOMPARE(bytes(used), contents.value(used));
+        QVERIFY(r.notes.join(QLatin1Char(' ')).contains("Holiday"));
+
+        // A file changed after its copy was verified, or whose copy went, stays.
+        const QString changed = make("a/changed.mp4", 'g');
+        const QString lost = make("a/lost.mp4", 'h');
+        const QByteArray two = QJsonDocument(
+            document({fileItem("c", changed), fileItem("l", lost)}, {})).toJson();
+        r = transfer::run(two, dir.path(), options);
+        QCOMPARE(r.status, Status::Ok);
+        QFile grown(changed);
+        QVERIFY(grown.open(QIODevice::Append));
+        grown.write("more");
+        grown.close();
+        QVERIFY(QFile::remove(dir.filePath("target/lost.mp4")));
+        transfer::removeOriginals(r);
+        QVERIFY(QFileInfo(changed).isFile());
+        QVERIFY(QFileInfo(lost).isFile());
+        QVERIFY(r.removed.isEmpty());
+        QFile::setPermissions(locked, QFileDevice::ReadOwner | QFileDevice::WriteOwner);
     }
 };
 

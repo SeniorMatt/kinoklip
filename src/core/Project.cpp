@@ -745,6 +745,21 @@ bool Project::applyDocument(const QByteArray& json, QString* error)
     return true;
 }
 
+bool Project::applyDocumentAsEdit(const QByteArray& json, const QString& label, QString* error)
+{
+    const QString base = m_filePath.isEmpty()
+        ? QDir::current().absoluteFilePath(QStringLiteral("untitled"))
+        : m_filePath;
+    Project other;
+    if (!other.loadBytes(json, base, base, error))
+        return false;
+    beginEdit(label);
+    restoreProjectState(
+        other.currentSet(), other.m_mediaPool->state(), m_format, m_activeUid);
+    endEdit();
+    return true;
+}
+
 bool Project::saveCopy(const QString& path, QString* error, const QJsonObject& extra) const
 {
     return writeSnapshot(captureSave(), path, error, extra);

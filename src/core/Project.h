@@ -186,6 +186,10 @@ public:
     /// with other media files). The file name stays, the project counts as modified and the
     /// undo history is cleared, since its steps point at the old files.
     bool applyDocument(const QByteArray& json, QString* error = nullptr);
+    /// Takes the timelines and the media pool of @p json (a changed document of this project,
+    /// e.g. relinked and trimmed media) as one undo step named @p label.
+    bool applyDocumentAsEdit(
+        const QByteArray& json, const QString& label, QString* error = nullptr);
     /// The project file's JSON for the current state as save() would write it at @p path
     /// (a single-file project stores it inside the container instead of writing the file).
     [[nodiscard]] QByteArray documentJson(const QString& path) const;

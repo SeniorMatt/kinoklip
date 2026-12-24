@@ -161,6 +161,34 @@ QString freeName(const QDir& folder, const QString& fileName)
     return folder.absoluteFilePath(name);
 }
 
+/// The identity of a file, whatever path names it.
+QString keyOf(const QString& file)
+{
+    const QString canonical = QFileInfo(file).canonicalFilePath();
+    return canonical.isEmpty() ? file : canonical;
+}
+
+/// The files other projects use -> the name of one of them.
+QHash<QString, QString> usedElsewhere(const QStringList& projects)
+{
+    QHash<QString, QString> out;
+    for (const QString& path : projects) {
+        QByteArray json;
+        if (pack::isContainerFile(path)) {
+            if (const auto package = pack::ProjectPackage::open(path, false, nullptr))
+                json = package->document();
+        } else if (QFile file(path); file.open(QIODevice::ReadOnly)) {
+            json = file.readAll();
+        }
+        const QJsonObject root = QJsonDocument::fromJson(json).object();
+        for (const Entry& e : entries(root, QFileInfo(path).absoluteDir(), Options {})) {
+            for (const QString& file : e.files)
+                out.insert(keyOf(file), QFileInfo(path).completeBaseName());
+        }
+    }
+    return out;
+}
+
 struct Work
 {
     pack::Progress progress;
@@ -363,11 +391,18 @@ Result run(const QByteArray& projectJson, const QString& baseDir, const Options&
         return fail(Status::Failed, tr("Not enough free space in %1").arg(folder.absolutePath()));
     }
 
-    QHash<QString, QString> copied; // source -> new file, for items sharing a file
+    QHash<QString, QString> copied; // file (keyOf) -> new file, for items sharing a file
+    QHash<QString, QString> sequences; // sequence pattern -> new pattern
     QHash<QString, QString> newPaths; // item id -> new path
     QHash<QString, media::MediaInfo> newInfos; // items whose file is another one now
     QHash<QString, pack::MediaCut> cuts;
-    QStringList moveSources;
+    QVector<Original> originals;
+    const QString inFolder = keyOf(folder.absolutePath()) + QLatin1Char('/');
+    const auto original = [&](const QString& file, const QString& copy) {
+        const QFileInfo info(file);
+        originals.append(
+            {file, copy, info.size(), info.lastModified().toMSecsSinceEpoch()});
+    };
     std::unique_ptr<Compositor> own;
     Compositor* compositor = options.compositor;
     for (const Entry& e : list) {
@@ -381,18 +416,35 @@ Result run(const QByteArray& projectJson, const QString& baseDir, const Options&
             return fail(work.cancelled ? Status::Cancelled : Status::Failed, error);
         };
         const bool embedded = !QFileInfo(e.files.first()).isFile();
+        // A full copy of a file that is in the folder already would only double it.
+        const bool there = !embedded && keyOf(e.files.first()).startsWith(inFolder);
+        const auto leaveThere = [&] {
+            result.notes.append(tr("%1: already in the folder").arg(e.name));
+            work.done += e.bytes;
+        };
         if (isSequence(e)) {
+            if (there) {
+                leaveThere();
+                continue;
+            }
+            if (sequences.contains(e.pattern)) { // another item of the same frames
+                newPaths.insert(e.id, sequences.value(e.pattern) + e.source.mid(e.pattern.size()));
+                continue;
+            }
             const QString sub = freeName(folder, QFileInfo(e.files.first()).completeBaseName());
             if (!work.makeFolder(sub))
                 return fail(Status::Failed, tr("Cannot create %1").arg(sub));
             for (const QString& file : e.files) {
-                if (!verifiedCopy(file, sub + QLatin1Char('/') + QFileInfo(file).fileName(), work, &error))
+                const QString target = sub + QLatin1Char('/') + QFileInfo(file).fileName();
+                if (!verifiedCopy(file, target, work, &error))
                     return failed();
+                copied.insert(keyOf(file), target);
                 if (!embedded)
-                    moveSources.append(file);
+                    original(file, target);
             }
-            newPaths.insert(e.id, sub + QLatin1Char('/') + QFileInfo(e.pattern).fileName()
-                    + e.source.mid(e.pattern.size())); // "#fps=N"
+            const QString pattern = sub + QLatin1Char('/') + QFileInfo(e.pattern).fileName();
+            sequences.insert(e.pattern, pattern);
+            newPaths.insert(e.id, pattern + e.source.mid(e.pattern.size())); // "#fps=N"
             if (trim)
                 result.notes.append(tr("%1: copied whole (%2)").arg(e.name, tr("an image sequence")));
             continue;
@@ -463,14 +515,18 @@ Result run(const QByteArray& projectJson, const QString& baseDir, const Options&
             result.notes.append(tr("%1: copied whole (%2)").arg(e.name, why));
         }
         const QString source = e.files.first();
-        QString target = copied.value(source);
+        if (there) {
+            leaveThere();
+            continue;
+        }
+        QString target = copied.value(keyOf(source));
         if (target.isEmpty()) {
             target = freeName(folder, QFileInfo(source).fileName());
             if (!verifiedCopy(source, target, work, &error))
                 return failed();
-            copied.insert(source, target);
+            copied.insert(keyOf(source), target);
             if (!embedded)
-                moveSources.append(source);
+                original(source, target);
         }
         newPaths.insert(e.id, target);
     }
@@ -479,16 +535,24 @@ Result run(const QByteArray& projectJson, const QString& baseDir, const Options&
     result.written = work.written;
 
     if (relink) {
+        // A move takes every item of a moved file along, chosen or not.
+        if (move) {
+            for (const Entry& e : entries(root, QDir(baseDir), Options {})) {
+                if (newPaths.contains(e.id) || e.source.isEmpty())
+                    continue;
+                if (isSequence(e) && sequences.contains(e.pattern))
+                    newPaths.insert(e.id, sequences.value(e.pattern) + e.source.mid(e.pattern.size()));
+                else if (!isSequence(e) && copied.contains(keyOf(e.files.first())))
+                    newPaths.insert(e.id, copied.value(keyOf(e.files.first())));
+            }
+        }
         QJsonObject pool = root.value(QLatin1String("mediaPool")).toObject();
         QJsonArray items = pool.value(QLatin1String("items")).toArray();
         QStringList oldPaths;
         for (qsizetype i = 0; i < items.size(); ++i) {
             QJsonObject item = items.at(i).toObject();
             const QString id = item.value(QLatin1String("id")).toString();
-            QString target = newPaths.value(id);
-            // A move takes every item of the file along, chosen or not.
-            if (target.isEmpty() && move)
-                target = copied.value(item.value(QLatin1String("path")).toString());
+            const QString target = newPaths.value(id);
             if (target.isEmpty())
                 continue;
             oldPaths.append(item.value(QLatin1String("path")).toString());
@@ -530,17 +594,43 @@ Result run(const QByteArray& projectJson, const QString& baseDir, const Options&
         result.json = QJsonDocument(root).toJson(QJsonDocument::Indented);
     }
 
-    // Every copy is verified: only now the originals of a move go.
+    // Every copy is verified. The originals stay until the caller has saved the new paths
+    // (removeOriginals()).
     if (move) {
-        for (const QString& file : std::as_const(moveSources)) {
-            if (QFile::remove(file))
-                result.removed.append(file);
+        const QHash<QString, QString> others = usedElsewhere(options.otherProjects);
+        for (const Original& o : std::as_const(originals)) {
+            const QString shown = QDir::toNativeSeparators(o.file);
+            if (!QFileInfo(o.file).isWritable())
+                result.notes.append(tr("%1 stays: it is read-only").arg(shown));
+            else if (others.contains(keyOf(o.file)))
+                result.notes.append(tr("%1 stays: the project “%2” uses it too")
+                        .arg(shown, others.value(keyOf(o.file))));
             else
-                result.notes.append(tr("%1 could not be removed").arg(file));
+                result.originals.append(o);
         }
     }
     result.status = Status::Ok;
     return result;
+}
+
+void removeOriginals(Result& result)
+{
+    for (const Original& o : std::as_const(result.originals)) {
+        const QFileInfo source(o.file);
+        const QFileInfo copy(o.copy);
+        const QString shown = QDir::toNativeSeparators(o.file);
+        // Changed since it was copied, or the copy is gone: the original is all there is.
+        if (!source.exists())
+            continue;
+        if (source.size() != o.size || source.lastModified().toMSecsSinceEpoch() != o.modified
+            || !copy.isFile() || copy.size() != o.size)
+            result.notes.append(tr("%1 stays: it or its copy changed").arg(shown));
+        else if (QFile::remove(o.file))
+            result.removed.append(o.file);
+        else
+            result.notes.append(tr("%1 could not be removed").arg(shown));
+    }
+    result.originals.clear();
 }
 
 } // namespace kk::transfer

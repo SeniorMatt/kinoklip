@@ -5,8 +5,8 @@
 // on a saved document; the open project changes only when the caller applies the result.
 //
 // The originals are safe: nothing is overwritten, every copy is read back and compared by
-// checksum, and "move" removes a source only after every copy was verified. A cancelled or
-// failed run removes what it wrote.
+// checksum, and "move" removes a source only after every copy was verified and the project was
+// saved with the new paths (removeOriginals()). A cancelled or failed run removes what it wrote.
 #pragma once
 
 #include "pack/MediaSelection.h"
@@ -39,6 +39,8 @@ struct Options
     /// Renders a transcode; create it on the GUI thread. Null = run() makes its own (then run()
     /// must be on the GUI thread).
     Compositor* compositor = nullptr;
+    /// Other project files: a move keeps the originals they use.
+    QStringList otherProjects;
 };
 
 struct PlannedItem
@@ -60,12 +62,22 @@ struct Plan
 
 [[nodiscard]] Plan plan(const QByteArray& projectJson, const QString& baseDir, const Options& options);
 
+/// An original a move may remove, as it was when its copy was verified.
+struct Original
+{
+    QString file;
+    QString copy;
+    qint64 size = 0;
+    qint64 modified = 0;
+};
+
 struct Result
 {
     pack::Status status = pack::Status::Failed;
     QString error;
     QByteArray json; ///< the relinked document (empty without relink)
     QStringList written; ///< files in the destination
+    QVector<Original> originals; ///< what a move may remove (removeOriginals())
     QStringList removed; ///< originals removed by a move
     QStringList notes;
     qint64 bytes = 0; ///< size of the sources
@@ -74,5 +86,9 @@ struct Result
 
 Result run(const QByteArray& projectJson, const QString& baseDir, const Options& options,
     const pack::Progress& progress = {});
+
+/// The last step of a move, once the project is saved with the new paths: removes the
+/// originals, keeping any that changed since or whose copy did.
+void removeOriginals(Result& result);
 
 } // namespace kk::transfer

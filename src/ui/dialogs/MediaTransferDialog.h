@@ -46,6 +46,7 @@ private:
     QCheckBox* m_relink = nullptr;
     QLineEdit* m_folder = nullptr;
     QLabel* m_size = nullptr;
+    QLabel* m_undo = nullptr;
     QPushButton* m_start = nullptr;
 };
 
