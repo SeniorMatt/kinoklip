@@ -90,7 +90,6 @@ Version 0.20.0:
 ### Media
 
 - [ ] Media: stereo 3D: stereo footage support (clips with both eyes, a 3D viewer mode), then advanced stereo alignment for two-camera footage (vertical, rotation, scale and convergence correction, automatic from matched features, plus colour match between the eyes); builds on the tracker (user request)
-- [ ] Media: raw video: decode open raw formats (CinemaDNG, ProRes RAW where FFmpeg supports it) and a simple Darktable-style panel: exposure, white balance, highlights, shadows, and highlight recovery (user request)
 - [ ] Media: Clone Tool extras: ASC MHL reports, xxHash64, a queue of jobs
 - [ ] Media: face grouping of clips in the Media Pool (optional AI)
 
@@ -140,6 +139,7 @@ Version 0.20.0:
 
 ## Done
 
+- [x] Media: raw video: CinemaDNG folders as one clip, and a Camera Raw panel with exposure, white balance, highlights and shadows (user request, spec 376)
 - [x] Effects: lens correction with lensfun profiles: distortion, vignetting and chromatic aberration of real lenses
 - [x] Tracking: add and remove points of a Planar Tracker shape after it was drawn (user request, #92)
 - [x] Background Removal: Keep / Remove brush to correct the model by hand
