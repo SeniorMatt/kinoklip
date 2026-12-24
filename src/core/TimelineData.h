@@ -432,6 +432,28 @@ struct NestedTimelines
 };
 
 /// The complete, copyable state of a timeline (PLAN §5.2).
+/// One recorded take of an ADR cue: enough to put it on the timeline again.
+struct AdrTake
+{
+    QString mediaId;
+    quint64 trackId = 0;
+    int64_t sourceInUs = 0; ///< position in the file of the cue's first frame
+    friend bool operator==(const AdrTake&, const AdrTake&) = default;
+};
+
+/// A line to be re-recorded (dialogue replacement, spec 377): timeline frames, out exclusive.
+struct AdrCue
+{
+    quint64 id = 0;
+    int64_t in = 0;
+    int64_t out = 0;
+    QString character;
+    QString text;
+    std::vector<AdrTake> takes;
+    int chosen = -1; ///< index into takes, -1 = none yet
+    friend bool operator==(const AdrCue&, const AdrCue&) = default;
+};
+
 struct TimelineData
 {
     /// Project-unique, stable id of the timeline (referenced by ClipData::nestedUid and
@@ -473,6 +495,7 @@ struct TimelineData
     int64_t markIn = -1; ///< -1 = not set
     int64_t markOut = -1; ///< -1 = not set; exclusive end frame
     QVector<Marker> markers; ///< sorted by frame
+    std::vector<AdrCue> adrCues; ///< in the order of the cue list
     quint64 nextId = 1; ///< id allocator for clips, tracks and effect instances
     /// Buses and the output bus of the Audio page's mixer (core/MixerData.h).
     MixerData mixer;

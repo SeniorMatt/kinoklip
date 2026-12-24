@@ -115,6 +115,18 @@ public:
     [[nodiscard]] int channelFor(quint64 trackId) const;
     void setChannelFor(quint64 trackId, int channel);
 
+    // ---- ADR ----
+
+    /// Records cue @p cueId of the active timeline onto the armed track: playback starts the
+    /// pre-roll before the cue, three beeps count in (when switched on), the take stops by
+    /// itself after the cue's end and is placed on the cue's range. False with lastMessage().
+    bool recordCue(quint64 cueId);
+    /// Puts take @p index of cue @p cueId on the timeline and remembers it as the chosen one
+    /// (one undo step).
+    bool chooseTake(quint64 cueId, int index);
+    /// Number of count-in beeps played since the recording started.
+    [[nodiscard]] int beeps() const { return m_beeps; }
+
     // ---- Monitoring ----
 
     /// Plays the open input on the default output device (off by default; per session).
@@ -229,6 +241,8 @@ private:
     void beginTake();
     void finishTake();
     void placeTake(Take& take);
+    void followCue(int64_t playhead);
+    void playBeep();
     void abortTake(const QString& text);
     void setState(State state);
     void refuse(const QString& text);
@@ -270,6 +284,11 @@ private:
     std::vector<quint64> m_also; ///< armed besides m_armedTrack
     QHash<quint64, int> m_channels;
     std::vector<Writer> m_writers;
+    std::optional<AdrCue> m_cue; ///< the cue being recorded
+    int m_beeps = 0;
+    int64_t m_lastPlayhead = 0;
+    QMetaObject::Connection m_cueConnection;
+    std::unique_ptr<AudioMonitor> m_beeper;
     bool m_monitoring = false;
     AudioMonitorFactory m_monitorFactory;
     std::unique_ptr<AudioMonitor> m_monitor;

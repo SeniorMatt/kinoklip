@@ -16,6 +16,7 @@
 #include "playback/AudioInput.h"
 #include "playback/MonitorControls.h"
 #include "ui/audio/VoiceOverPanel.h"
+#include "ui/audio/AdrPanel.h"
 #include "ui/audio/MixerPanel.h"
 #include "ui/audio/MixerStrip.h"
 #include "ui/audio/VoiceOverController.h"
@@ -945,6 +946,53 @@ private slots:
         f.vo->setMonitoring(false);
         f.input->feedConstant(0.1f, 480);
         QCOMPARE(played, size_t(480));
+    }
+    void adrCueTakesAreRecordedChosenAndSaved()
+    {
+        QSettings().setValue(QStringLiteral("adr/preRollSeconds"), 4);
+        Fixture f;
+        size_t played = 0;
+        f.vo->setMonitorFactory([&played](int, int) -> std::unique_ptr<AudioMonitor> {
+            return std::make_unique<FakeMonitor>(&played);
+        });
+        const int64_t second = f.frameOfUs(1000000);
+        f.project.timeline()->setPlayhead(10 * second);
+        AdrPanel panel(f.ctx);
+        panel.addCue();
+        QCOMPARE(f.data().adrCues.size(), size_t(1));
+        const AdrCue cue = f.data().adrCues.front();
+        QCOMPARE(cue.in, 10 * second);
+        QCOMPARE(cue.out - cue.in, 3 * second);
+        QVERIFY(f.vo->arm(f.a1()));
+        for (int i = 0; i < 2; ++i) {
+            QVERIFY(f.vo->recordCue(cue.id)); // no count-in, from 4 s before the cue
+            QVERIFY(f.vo->isRecording());
+            QCOMPARE(f.project.timeline()->playhead(), 6 * second);
+            f.input->feedTone(8.0);
+            for (int64_t frame = 6 * second; frame <= 14 * second; frame += second / 2)
+                f.project.timeline()->setPlayhead(frame);
+            QCOMPARE(f.vo->beeps(), 3);
+            QTRY_VERIFY(!f.vo->isRecording()); // stopped by itself after the cue
+            const auto take = f.vo->lastTake();
+            QCOMPARE(take.clipStart, cue.in);
+            QCOMPARE(take.clipDuration, 3 * second);
+            QCOMPARE(take.sourceInUs, framesToUs(4 * second, f.data().fps));
+        }
+        QCOMPARE(f.data().adrCues.front().takes.size(), size_t(2));
+        QCOMPARE(f.data().adrCues.front().chosen, 1);
+        QVERIFY(f.vo->chooseTake(cue.id, 0));
+        QCOMPARE(f.data().adrCues.front().chosen, 0);
+        QCOMPARE(f.data().audioTracks[0].clips.size(), size_t(1));
+        QCOMPARE(f.data().audioTracks[0].clips.front().mediaId,
+            f.data().adrCues.front().takes.front().mediaId);
+        f.project.undo();
+        QCOMPARE(f.data().adrCues.front().chosen, 1);
+
+        const QString file = f.dir.filePath(QStringLiteral("film.kkproj"));
+        QVERIFY(f.project.save(file));
+        Project again;
+        QVERIFY(again.load(file));
+        QVERIFY(again.timeline()->data().adrCues == f.data().adrCues);
     }
 };
 

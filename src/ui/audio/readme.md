@@ -69,3 +69,4 @@ strip works on all of them, and the meter shows six or eight bars
 averaged to one channel. `mix()` is always stereo, for playback.
 
 `VoiceOverPanel` is the window behind the microphone button of the Edit and Cut tool bars (spec 377).
+`AdrPanel` is the cue list for re-recording dialogue (spec 377.13 to 377.15).

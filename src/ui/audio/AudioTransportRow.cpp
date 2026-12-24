@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // AudioTransportRow and AudioToolRow implementation.
+#include "ui/audio/AdrPanel.h"
 #include "ui/audio/AudioTransportRow.h"
 
 #include "core/Project.h"
@@ -143,6 +144,24 @@ AudioTransportRow::AudioTransportRow(AppContext& ctx, MixerController* mixer, QW
             connect(action, &QAction::changed, b, [b, action] { b->setToolTip(action->toolTip()); });
         }
         buttons->addWidget(b);
+    }
+    if (ctx.voiceOver) {
+        auto* adr = new QToolButton(row);
+        adr->setObjectName(QStringLiteral("AudioAdrButton"));
+        adr->setText(tr("ADR"));
+        adr->setToolTip(tr("Cue list for re-recording dialogue"));
+        adr->setAutoRaise(true);
+        adr->setFocusPolicy(Qt::NoFocus);
+        connect(adr, &QToolButton::clicked, adr, [&ctx, adr] {
+            QWidget* window = adr->window();
+            auto* panel = window->findChild<AdrPanel*>();
+            if (!panel)
+                panel = new AdrPanel(ctx, window);
+            panel->show();
+            panel->raise();
+            panel->activateWindow();
+        });
+        buttons->addWidget(adr);
     }
     h->addLayout(buttons);
     h->addStretch(1);
