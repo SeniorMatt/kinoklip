@@ -13,4 +13,7 @@ HDR files (PQ, HLG) and BT.2020 files are recognised on their own (**Automatic**
 
 **Tone mapping** rolls very bright light off softly. Turn it off to have it clipped instead.
 
+The exported file says which color space it is in, so players show it right. For **PQ** or **HLG**
+output pick H.265, AV1 or ProRes on the Deliver page: an 8-bit codec such as H.264 shows banding.
+
 **Kinoklip (unmanaged)**, the default, uses every picture as it is.
