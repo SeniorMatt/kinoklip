@@ -201,13 +201,16 @@ public:
     QtAudioMonitor(const QAudioDevice& device, const QAudioFormat& format)
         : m_sink(device, format)
     {
-        // About 20 ms: short enough to sing against.
-        m_sink.setBufferSize(format.sampleRate() / 50 * format.bytesPerFrame());
+        // Room for a count-in beep; what is monitored never queues up (see write()).
+        m_sink.setBufferSize(format.sampleRate() / 5 * format.bytesPerFrame());
+        m_bytesPerSecond = qsizetype(format.sampleRate()) * format.bytesPerFrame();
         m_io = m_sink.start();
     }
     void write(const std::vector<float>& block) override
     {
-        if (!m_io)
+        // More than 60 ms still waiting: drop the block, so the monitoring does not lag.
+        const qsizetype waiting = m_sink.bufferSize() - m_sink.bytesFree();
+        if (!m_io || waiting > m_bytesPerSecond * 60 / 1000)
             return;
         const qsizetype bytes = qsizetype(block.size() * sizeof(float));
         m_io->write(reinterpret_cast<const char*>(block.data()),
@@ -217,6 +220,7 @@ public:
 
 private:
     QAudioSink m_sink;
+    qsizetype m_bytesPerSecond = 0;
     QIODevice* m_io = nullptr;
 };
 

@@ -291,6 +291,7 @@ jobs:
           pactl load-module module-null-sink sink_name=kkroom
           pactl load-module module-remap-source source_name=kkloop master=kkout.monitor
           pactl load-module module-remap-source source_name=kkmic master=kkroom.monitor
+          pactl load-module module-remap-source source_name=kkusb master=kkroom.monitor
           pactl set-default-sink kkout
           pactl set-default-source kkloop
           cmake --build "$KK_BUILD_DIR" -j"$KK_JOBS" --target test_audioe2e

@@ -161,8 +161,9 @@ struct Rig
             return;
         }
         std::sort(estimates.begin(), estimates.end());
-        qInfo("sync estimates: %zu, min %.4f median %.4f max %.4f s", estimates.size(),
-            estimates.front(), estimates[estimates.size() / 2], estimates.back());
+        const auto at = [&](int percent) { return estimates[(estimates.size() - 1) * percent / 100]; };
+        qInfo("sync estimates: %zu, 0%% %.4f 25%% %.4f 50%% %.4f 75%% %.4f 90%% %.4f 100%% %.4f s",
+            estimates.size(), at(0), at(25), at(50), at(75), at(90), at(100));
     }
 };
 
@@ -233,7 +234,7 @@ private slots:
             r.vo->setInputFor(r.track(1), "kkloop");
             QVERIFY(r.vo->arm(r.track(1)));
             QVERIFY(r.vo->startRecording());
-            QTest::qWait(6500);
+            QTest::qWait(8000);
             r.vo->stopRecording();
             r.report();
             const auto errors = r.errorsMs(r.vo->lastTake(), "one track");
@@ -250,7 +251,7 @@ private slots:
         QVERIFY(r.vo->arm(r.track(1)));
         QVERIFY(r.vo->armAlso(r.track(2)));
         QVERIFY(r.vo->startRecording());
-        QTest::qWait(6500);
+        QTest::qWait(8000);
         r.vo->stopRecording();
         r.report();
         QCOMPARE(r.vo->lastTakes().size(), size_t(2));
@@ -302,10 +303,10 @@ private slots:
     {
         Rig r;
         QProcess room;
-        room.start(QStringLiteral("paplay"),
+        room.start(QStringLiteral("pacat"),
             {QStringLiteral("--raw"), QStringLiteral("--format=s16le"),
                 QStringLiteral("--rate=48000"), QStringLiteral("--channels=1"),
-                QStringLiteral("-d"), QStringLiteral("kkroom"), QStringLiteral("/dev/stdin")});
+                QStringLiteral("-d"), QStringLiteral("kkroom")});
         QVERIFY(room.waitForStarted());
         QByteArray tone(20 * kRate * 2, '\0');
         for (int i = 0; i < 20 * kRate; ++i) {
@@ -331,16 +332,19 @@ private slots:
 
     void unpluggingWhileRecordingKeepsTheTake()
     {
+        // The workflow loads "kkusb" as a second microphone; it is taken away mid-take.
         QProcess pactl;
         pactl.start(QStringLiteral("pactl"),
-            {QStringLiteral("load-module"), QStringLiteral("module-remap-source"),
-                QStringLiteral("source_name=kkusb"), QStringLiteral("master=kkroom.monitor")});
+            {QStringLiteral("list"), QStringLiteral("short"), QStringLiteral("modules")});
         QVERIFY(pactl.waitForFinished());
-        const QString module = QString::fromUtf8(pactl.readAllStandardOutput()).trimmed();
+        QString module;
+        const QStringList lines = QString::fromUtf8(pactl.readAllStandardOutput()).split('\n');
+        for (const QString& line : lines) {
+            if (line.contains(QLatin1String("source_name=kkusb")))
+                module = line.section('\t', 0, 0);
+        }
+        QVERIFY(!module.isEmpty());
         Rig r;
-        QTRY_VERIFY_WITH_TIMEOUT(std::any_of(r.vo->inputs().cbegin(), r.vo->inputs().cend(),
-                                     [](const AudioInputDevice& d) { return d.id == "kkusb"; }),
-            5000);
         r.vo->setInputFor(r.track(1), "kkusb");
         QVERIFY(r.vo->arm(r.track(1)));
         QVERIFY(r.vo->startRecording());

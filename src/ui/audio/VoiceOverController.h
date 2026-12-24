@@ -177,7 +177,7 @@ public:
     void setHeardSource(std::function<std::optional<double>()> heard) { m_heard = std::move(heard); }
 
     /// The delays measured from what was heard during the last (or running) recording, in
-    /// seconds; their median is used (tests and diagnostics).
+    /// seconds; their upper quartile is used (tests and diagnostics).
     [[nodiscard]] const std::vector<double>& syncEstimates() const { return m_syncSeconds; }
     /// An input that delivers nothing for this long while recording counts as gone.
     static constexpr int kSilentInputMs = 3000;
