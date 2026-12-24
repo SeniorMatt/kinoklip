@@ -5,6 +5,7 @@
 // surfaces for VAAPI encoders).
 #pragma once
 
+#include "core/ColorManagement.h"
 #include "core/Rational.h"
 #include "export/ExportFFmpeg.h"
 #include "export/ExportSettings.h"
@@ -40,6 +41,10 @@ struct VideoEncoderConfig
     /// Every GOP stands alone and is at most 5 s long, so the stream can be cut at key frames
     /// (resumable renders, spec 338).
     bool closedGop = false;
+    /// Colour managed project: the output color space the pictures are in, which the file is
+    /// tagged with (primaries, transfer, matrix; no mastering metadata). Null: unmanaged, the
+    /// tags follow settings.colorSpace / gamma as ever.
+    const cm::ColorSpace* space = nullptr;
 };
 
 /// Opens x264 / x265 with @p video's advanced settings, as the render would, and returns what

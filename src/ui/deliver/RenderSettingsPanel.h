@@ -4,6 +4,7 @@
 // tabs, render range and "Add to Render Queue". Edits an ExportSettings value.
 #pragma once
 
+#include "core/ColorManagement.h"
 #include "export/EncoderCatalog.h"
 #include "export/ExportSettings.h"
 #include "ui/common/PanelFrame.h"
@@ -144,6 +145,8 @@ private:
     bool m_updating = false;
     QList<HwEncoderStatus> m_hwStatus;
     QPushButton* m_hwTest = nullptr;
+    QLabel* m_bitDepthNote = nullptr; ///< 8-bit codec with a PQ / HLG output color space
+    cm::ColorManagement m_lastColors; ///< of the timeline the rows were last set up for
     QLabel* m_hwNote = nullptr; ///< hardware encoder state: not tested, testing, a failure reason
     bool m_hwTesting = false;
 

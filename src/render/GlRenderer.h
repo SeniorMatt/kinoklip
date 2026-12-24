@@ -274,6 +274,7 @@ private:
     GlMasks m_masks; ///< clip mask pass (applied on the layer path)
     ColorPipelinePass m_outputColors; ///< timeline color space to output color space
     cm::ColorManagement m_colors; ///< of the timeline being rendered
+    QMap<QString, QString> m_mediaSpaces; ///< TimelineData::mediaColorSpaces
     GlGrade m_grade; ///< Color page grade pass (clip layers and the timeline composite)
     GlGenerators m_generators; ///< generator patterns
     GlComposition m_comp; ///< Compositing page node graphs

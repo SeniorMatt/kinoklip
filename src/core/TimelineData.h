@@ -15,6 +15,7 @@
 #include "core/Stabilization.h"
 #include "core/ViewerGuides.h"
 
+#include <QMap>
 #include <QColor>
 #include <QHash>
 #include <QString>
@@ -473,6 +474,10 @@ struct TimelineData
     ToneMap toneMap;
     /// ProjectSettings::colorManagement (core/ColorManagement.h).
     cm::ColorManagement colorManagement;
+    /// Colour managed projects: Input Color Space by media pool item id, where one is chosen
+    /// (the Compositing page's MediaIn of another item). Mirrored from the media pool by
+    /// Project::syncDerived() like ClipData::attributes; not saved.
+    QMap<QString, QString> mediaColorSpaces;
     int64_t markIn = -1; ///< -1 = not set
     int64_t markOut = -1; ///< -1 = not set; exclusive end frame
     QVector<Marker> markers; ///< sorted by frame

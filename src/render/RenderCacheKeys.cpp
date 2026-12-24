@@ -341,6 +341,8 @@ std::vector<CacheChunk> renderCacheChunks(
     if (const cm::ColorManagement& m = timeline.colorManagement; m.managed)
         header.addData(QByteArrayLiteral(":cm:") + m.timeline.toUtf8() + ':' + m.output.toUtf8()
             + ':' + QByteArray::number(int(m.toneMapping)));
+    for (auto it = timeline.mediaColorSpaces.cbegin(); it != timeline.mediaColorSpaces.cend(); ++it)
+        header.addData(it.key().toUtf8() + '=' + it.value().toUtf8() + ';');
     // The output tone mapping changes every picture (absent while off: older keys stay).
     if (timeline.toneMap.agx)
         header.addData(QByteArrayLiteral(":agx:") + QByteArray::number(int(timeline.toneMap.look)));

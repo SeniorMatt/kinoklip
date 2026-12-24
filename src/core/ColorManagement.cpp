@@ -31,7 +31,7 @@ const QVector<ColorSpace>& colorSpaces()
         KK_SPACE("rec709-22", "Rec.709 Gamma 2.2", Rec709, Gamma22, 1.f, true),
         KK_SPACE("srgb", "sRGB", Rec709, Srgb, 1.f, true),
         KK_SPACE("rec2020", "Rec.2020 Gamma 2.4", Rec2020, Gamma24, 1.f, true),
-        KK_SPACE("p3d65", "P3-D65 Gamma 2.6", P3D65, Gamma26, 1.f, true),
+        KK_SPACE("p3d65", "P3-D65 Gamma 2.4", P3D65, Gamma24, 1.f, true),
         KK_SPACE("pq", "Rec.2100 PQ", Rec2020, Pq, 100.f, true),
         KK_SPACE("hlg", "Rec.2100 HLG", Rec2020, Hlg, 10.f, true),
         KK_SPACE("slog3", "Sony S-Gamut3.Cine / S-Log3", SGamut3Cine, SLog3, kLogPeak, false),

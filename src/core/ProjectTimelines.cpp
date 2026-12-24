@@ -228,7 +228,10 @@ void Project::syncDerived()
     //     carry them; the item is the single source of truth). One hash lookup per media
     //     clip; a timeline is only copied when one of its clips is out of date.
     QHash<QString, ClipAttributes> attributesOf;
+    QMap<QString, QString> spaces;
     for (const MediaItem& item : m_mediaPool->items()) {
+        if (m_format.colorManagement.managed && !item.attributes.inputColorSpace.isEmpty())
+            spaces.insert(item.id, item.attributes.inputColorSpace);
         if (!item.attributes.isDefault())
             attributesOf.insert(item.id, item.attributes);
     }
@@ -246,9 +249,10 @@ void Project::syncDerived()
                 }
             }
         }
-        return false;
+        return t.mediaColorSpaces != spaces;
     };
     const auto syncAttributes = [&](TimelineData& t) {
+        t.mediaColorSpaces = spaces;
         for (auto* tracks : {&t.videoTracks, &t.audioTracks}) {
             for (TrackData& track : *tracks) {
                 for (ClipData& c : track.clips) {

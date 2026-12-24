@@ -25,6 +25,9 @@ namespace kk {
 
 class Compositor;
 struct TimelineData;
+namespace cm {
+struct ColorSpace;
+}
 
 /// Progress of a running job.
 struct ExportProgress
@@ -191,6 +194,9 @@ private:
     void waitWhilePaused(ExportProgress& state, const ProgressCallback& progress);
 
     ExportSettings m_settings;
+    /// The color space a colour managed render is in and tagged with, else null.
+    [[nodiscard]] const cm::ColorSpace* outputSpace() const;
+
     std::shared_ptr<const TimelineData> m_timeline;
     std::shared_ptr<const MediaPathMap> m_media;
     std::shared_ptr<const ProxyMap> m_proxies;

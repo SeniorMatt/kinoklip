@@ -790,6 +790,7 @@ void GlRenderer::render(RenderJob& job)
     m_waitForAi = rq.waitForAi;
     m_decoders.setCatchUp(rq.catchUp);
     m_colors = tl.colorManagement;
+    m_mediaSpaces = tl.mediaColorSpaces;
     m_decoders.setRawColor(m_colors.managed);
     m_hurry = {};
     if (rq.nearAfterMs > 0 || rq.hurry) {
@@ -1860,6 +1861,7 @@ const ClipData* GlRenderer::compClip(const ClipData* owner, const CompNode& node
     c.clip.id = owner->id;
     c.clip.kind = ClipKind::Media;
     c.clip.mediaId = node.mediaId;
+    c.clip.attributes.inputColorSpace = m_mediaSpaces.value(node.mediaId);
     c.clip.start = owner->start;
     c.clip.duration = std::max<int64_t>(1, owner->duration);
     // sourceInUs 0, speed 1, sourceDurationUs 0 (unbounded: the decoder holds the last frame).

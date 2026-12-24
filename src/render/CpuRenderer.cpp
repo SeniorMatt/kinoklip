@@ -81,6 +81,7 @@ public:
         m_depth = 0;
         m_grades = !rq.bypassGrades;
         m_colors = tl.colorManagement;
+        m_mediaSpaces = tl.mediaColorSpaces;
         m_dynamicZoom = rq.dynamicZoom;
         m_decoders.beginFrame();
         m_decoders.setCatchUp(rq.catchUp);
@@ -797,8 +798,8 @@ private:
             entry->decoder->setRawColor(m_colors.managed);
             QImage img = entry->decoder->frameAt(framesToUs(shown, m_timeline->fps),
                 (content * scale).toSize().expandedTo(QSize(1, 1)));
-            // Another pool item: automatic input color space.
-            if (const auto input = cm::inputTransform(m_colors, {},
+            // Another pool item: its own input color space.
+            if (const auto input = cm::inputTransform(m_colors, m_mediaSpaces.value(n.mediaId),
                     media::sourceTag(media::HdrMapping(entry->decoder->lastImageMapping()))))
                 media::applyColorTransform(*input, img);
             p.drawImage(
@@ -967,6 +968,7 @@ private:
     uint64_t m_sourceId = 0; ///< RenderedFrame::sourceId of the frame being drawn
     bool m_grades = true; ///< apply grades (false: RenderRequest::bypassGrades)
     cm::ColorManagement m_colors; ///< of the timeline being rendered
+    QMap<QString, QString> m_mediaSpaces; ///< TimelineData::mediaColorSpaces
     bool m_dynamicZoom = true; ///< RenderRequest::dynamicZoom
     int64_t m_frame = 0;
     QSize m_out;
