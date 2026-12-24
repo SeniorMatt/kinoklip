@@ -63,7 +63,7 @@ The [benchmarks](docs/benchmarks/readme.md) page has the files, the raw data and
 ## Status
 
 <!-- status:start -->
-![Status: 85.17% of the roadmap items are done, 97.28% of the effects library works](docs/images/status.svg)
+![Status: 86.19% of the roadmap items are done, 97.28% of the effects library works](docs/images/status.svg)
 
 Green is done, grey is still to do. Details: [roadmap](docs/roadmap.md) and [effects library](docs/effects-library-status.md).
 <!-- status:end -->

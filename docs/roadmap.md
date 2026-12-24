@@ -6,12 +6,15 @@ Pages and features get their own names, and all work follows the [clean-room pol
 
 ## Now
 
-Version 0.18.0: the bugs and requests from GitHub, a new website, and these four features people asked for.
+Version 0.20.0:
 
-- Quick Export from every page
-- Easing presets for keyframes
-- Text animation presets for titles
-- Automatic subtitles
+- Color management and lens correction
+- Raw video (CinemaDNG)
+- Recording a voice into the timeline
+- A Keep / Remove brush for Background Removal
+- Media management, and archives with only the media that is used
+- Film looks and a look made from a reference picture
+- Speed, and polish on every page
 
 ## Next
 
@@ -26,8 +29,6 @@ Version 0.18.0: the bugs and requests from GitHub, a new website, and these four
 - [x] Color: Versions of a grade (Local and Remote), Groups with Pre-Clip and Post-Clip grades (spec 234, 315)
 
 - [ ] Platform: macOS version, rest: signing and notarization, Intel Macs, self-update, AI features, CLAP bundles (an Apple silicon preview is in the nightly builds) (owner, 2026-12-21)
-- [ ] Platform: nightly builds every day from the latest code for Linux, ARM, Windows and the Flatpak nightly branch, published only when the full tests pass
-- [ ] Platform: opt-in updater on Windows and macOS (Check for Updates, download, verify, restart)
 - [ ] Edit: cut to the beat: detect the beats of a music track as markers and snap or auto-cut clips to them
 - [ ] Effects: lens correction with lensfun profiles: distortion, vignetting and chromatic aberration of real lenses
 - [ ] Color: film emulation looks from open film profiles, and a LUT made from a reference picture
@@ -77,7 +78,6 @@ Version 0.18.0: the bugs and requests from GitHub, a new website, and these four
 
 - [ ] Color: Color Management in Project Settings (DaVinci YRGB Color Managed) and Input Color Space in Clip Attributes
 - [ ] Color: Face Refinement, Depth Map, Relight and Sky Replacement effects (optional local open models)
-- [ ] Color: Resolve FX palette: put an effect (Glow, Lens Blur, Film Grain, Halation, Film Look) on a node so its window or qualifier limits it
 - [ ] Color: Depth Map effect (Depth Anything V2 Small, optional AI) and CineFocus rack focus on top of it
 
 ### Deliver
@@ -110,7 +110,6 @@ Version 0.18.0: the bugs and requests from GitHub, a new website, and these four
 - [ ] Project: archive only the media the timelines use; restore into the Project Manager's library (spec 175.6)
 - [ ] Project: pack with trimming (only the used parts of long clips plus handles) and image sequences inside single-file projects
 - [ ] Project: a cloud / shared project library
-- [ ] Project: project website presenting Kinoklip as a free alternative to DaVinci Resolve: features, screenshots, downloads, roadmap, docs. It names Resolve only for comparison, uses no Blackmagic logos or screenshots, and claims only what the shipped build does
 - [ ] Project: version 1.0.0, released only when the owner decides; until then every build is an alpha or beta
 - [ ] Project: collaboration on one project (file-based merge through OpenTimelineIO)
 
@@ -144,6 +143,10 @@ Version 0.18.0: the bugs and requests from GitHub, a new website, and these four
 
 ## Done
 
+- [x] Color: effects on a node, limited by its window or qualifier, with keyframes (specs 233, 372)
+- [x] Platform: nightly builds every day from the latest code for Linux, ARM, Windows and the Flatpak nightly branch, published only when the full tests pass
+- [x] Platform: opt-in updater on Windows (Check for Updates, download, verify, restart); the one for macOS is part of the macOS line
+- [x] Project: project website presenting Kinoklip as a free alternative to DaVinci Resolve: features, screenshots, downloads, roadmap, docs. It names Resolve only for comparison, uses no Blackmagic logos or screenshots, and claims only what the shipped build does
 - [x] Edit: Smart Reframe: another picture shape that follows the subject
 - [x] Edit: edit by text: transcribe clips and cut the video by deleting words
 - [x] Interface: command palette: search and run any command by name (Ctrl+Shift+P)
