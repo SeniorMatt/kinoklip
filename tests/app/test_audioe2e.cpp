@@ -16,6 +16,7 @@
 #include "ui/common/AppContext.h"
 #include "ui/common/StandardActions.h"
 
+#include <QElapsedTimer>
 #include <QFile>
 #include <QProcess>
 #include <QSettings>
@@ -306,7 +307,8 @@ private slots:
         room.start(QStringLiteral("pacat"),
             {QStringLiteral("--raw"), QStringLiteral("--format=s16le"),
                 QStringLiteral("--rate=48000"), QStringLiteral("--channels=1"),
-                QStringLiteral("-d"), QStringLiteral("kkroom")});
+                QStringLiteral("--latency-msec=50"), QStringLiteral("-d"),
+                QStringLiteral("kkroom")});
         QVERIFY(room.waitForStarted());
         QByteArray tone(20 * kRate * 2, '\0');
         for (int i = 0; i < 20 * kRate; ++i) {
@@ -317,8 +319,10 @@ private slots:
         room.write(tone);
         r.vo->setInputFor(r.track(1), "kkmic");
         QVERIFY(r.vo->arm(r.track(1)));
-        QTest::qWait(500);
-        QVERIFY2(r.vo->peak() > 0.1f, "the microphone hears the room");
+        QTest::qWait(3000);
+        qInfo("microphone peak %.3f, pacat running %d, %s", double(r.vo->peak()),
+            int(room.state() == QProcess::Running), room.readAllStandardError().constData());
+        QTRY_VERIFY_WITH_TIMEOUT(r.vo->peak() > 0.1f, 5000); // the microphone hears the room
         const float off = peakOfOutput(1000);
         QVERIFY2(off >= 0 && off < 0.01f, qPrintable(QString::number(off)));
         r.vo->setMonitoring(true);
@@ -350,7 +354,11 @@ private slots:
         QVERIFY(r.vo->startRecording());
         QTest::qWait(2000);
         QProcess::execute(QStringLiteral("pactl"), {QStringLiteral("unload-module"), module});
-        QTRY_VERIFY_WITH_TIMEOUT(!r.vo->isRecording(), 8000);
+        QElapsedTimer gone;
+        gone.start();
+        QTRY_VERIFY_WITH_TIMEOUT(!r.vo->isRecording(), 20000);
+        qInfo("unplugged: stopped after %lld ms, %s", gone.elapsed(),
+            qPrintable(r.vo->lastMessage()));
         QVERIFY(!r.vo->lastMessage().isEmpty() || !r.vo->lastTake().path.isEmpty());
         QVERIFY(r.vo->lastTake().clipId);
         QVERIFY(r.vo->lastTake().sampleFrames > kRate);

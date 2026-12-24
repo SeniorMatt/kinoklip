@@ -552,7 +552,7 @@ void VoiceOverController::measureSync()
     // The newest sample was captured `latency` ago and is framesWritten/rate into the file;
     // playback has been heard for E seconds: the take's head before the playback started is
     // their difference. Many blocks, after the streams have settled (blocks arrive late, never
-    // early, which lowers the difference: an upper quartile of them is used).
+    // early, which lowers the difference: a high percentile of them is used).
     if (!m_heard || m_syncSeconds.size() >= 400 || m_writers.empty() || !m_input)
         return;
     const auto heard = m_heard();
@@ -951,7 +951,7 @@ void VoiceOverController::finishTake()
     const int inputChannels = m_input ? std::max(1, m_input->channels()) : 1;
     int64_t measuredUs = m_input ? m_input->latencyUs() : 0;
     if (!m_syncSeconds.empty()) {
-        auto middle = m_syncSeconds.begin() + m_syncSeconds.size() * 3 / 4;
+        auto middle = m_syncSeconds.begin() + (m_syncSeconds.size() - 1) * 9 / 10;
         std::nth_element(m_syncSeconds.begin(), middle, m_syncSeconds.end());
         measuredUs = std::llround(*middle * 1e6);
     }
