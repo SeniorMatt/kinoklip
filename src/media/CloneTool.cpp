@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "media/CloneTool.h"
 
-#include "pack/Crc32.h"
+#include "media/AscMhl.h"
 
-#include <QCryptographicHash>
 #include <QDateTime>
 #include <QDir>
 #include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
+#include <QHash>
 #include <QSaveFile>
 
 #include <algorithm>
@@ -26,45 +26,6 @@ QString msg(const char* text)
 {
     return QString::fromUtf8(text);
 }
-
-/// One running checksum of any of the algorithms.
-class Hasher
-{
-public:
-    explicit Hasher(Checksum c)
-    {
-        if (c != Checksum::Crc32)
-            m_hash = std::make_unique<QCryptographicHash>(algorithm(c));
-    }
-    void add(const char* data, qint64 size)
-    {
-        if (m_hash)
-            m_hash->addData(QByteArrayView(data, size));
-        else
-            m_crc = pack::crc32Update(m_crc, data, size_t(size));
-    }
-    [[nodiscard]] QString hex() const
-    {
-        if (m_hash)
-            return QString::fromLatin1(m_hash->resultView().toByteArray().toHex());
-        return QStringLiteral("%1").arg(m_crc, 8, 16, QLatin1Char('0'));
-    }
-
-private:
-    static QCryptographicHash::Algorithm algorithm(Checksum c)
-    {
-        switch (c) {
-        case Checksum::Sha1:
-            return QCryptographicHash::Sha1;
-        case Checksum::Sha256:
-            return QCryptographicHash::Sha256;
-        default:
-            return QCryptographicHash::Md5;
-        }
-    }
-    std::unique_ptr<QCryptographicHash> m_hash;
-    uint32_t m_crc = 0;
-};
 
 struct Item
 {
@@ -112,66 +73,6 @@ QList<Item> collect(const QStringList& sources, QStringList* roots, QString* err
 
 } // namespace
 
-QString checksumName(Checksum c)
-{
-    switch (c) {
-    case Checksum::Md5:
-        return QStringLiteral("MD5");
-    case Checksum::Sha1:
-        return QStringLiteral("SHA-1");
-    case Checksum::Sha256:
-        return QStringLiteral("SHA-256");
-    case Checksum::Crc32:
-        return QStringLiteral("CRC-32");
-    }
-    return {};
-}
-
-QString checksumSuffix(Checksum c)
-{
-    switch (c) {
-    case Checksum::Md5:
-        return QStringLiteral("md5");
-    case Checksum::Sha1:
-        return QStringLiteral("sha1");
-    case Checksum::Sha256:
-        return QStringLiteral("sha256");
-    case Checksum::Crc32:
-        return QStringLiteral("crc32");
-    }
-    return {};
-}
-
-bool parseChecksum(const QString& text, Checksum& out)
-{
-    const QString t = text.trimmed().toLower().remove(QLatin1Char('-'));
-    for (Checksum c : {Checksum::Md5, Checksum::Sha1, Checksum::Sha256, Checksum::Crc32}) {
-        if (t == checksumSuffix(c)) {
-            out = c;
-            return true;
-        }
-    }
-    return false;
-}
-
-QString fileChecksum(const QString& path, Checksum c)
-{
-    QFile f(path);
-    if (!f.open(QIODevice::ReadOnly))
-        return {};
-    Hasher h(c);
-    QByteArray buf(int(kBlock), Qt::Uninitialized);
-    for (;;) {
-        const qint64 n = f.read(buf.data(), buf.size());
-        if (n < 0)
-            return {};
-        if (n == 0)
-            break;
-        h.add(buf.constData(), n);
-    }
-    return h.hex();
-}
-
 QList<FileResult> plan(const Job& job, QString* error)
 {
     QList<FileResult> out;
@@ -198,12 +99,17 @@ Result run(const Job& job, const Progress& progress)
         result.error = error;
         return result;
     }
+    if (job.mhl && !usableInMhl(job.checksum)) {
+        result.error = msg("ASC MHL needs xxHash64, MD5, SHA-1 or C4.");
+        return result;
+    }
+    const bool verify = job.verify || job.mhl;
     qint64 sourceBytes = 0;
     for (const Item& i : items)
         sourceBytes += i.size;
     const qint64 copies = job.destinations.size();
     // Planned work: one read of the source + a write per destination + a read-back per copy.
-    const qint64 total = sourceBytes * (1 + copies + (job.verify ? copies : 0));
+    const qint64 total = sourceBytes * (1 + copies + (verify ? copies : 0));
     qint64 done = 0;
     auto report = [&](qint64 n) {
         done += n;
@@ -217,6 +123,30 @@ Result run(const Job& job, const Progress& progress)
             return result;
         }
     }
+
+    // ASC MHL histories the source folders already carry: every file must still match them.
+    QHash<QString, mhl::Entry> known; // by "<root>/<path>"
+    if (job.mhl) {
+        for (int s = 0; s < roots.size(); ++s) {
+            if (!QFileInfo(job.sources.at(s)).isDir() || !mhl::hasHistory(job.sources.at(s)))
+                continue;
+            const mhl::History history = mhl::load(job.sources.at(s));
+            for (const QString& e : history.errors)
+                result.failures << QStringLiteral("%1/ascmhl: %2").arg(roots.at(s), e);
+            for (const mhl::Entry& e : history.expected()) {
+                const QString path = roots.at(s) + QLatin1Char('/') + e.path;
+                known.insert(path, e);
+                if (!QFileInfo(job.sources.at(s) + QLatin1Char('/') + e.path).isFile())
+                    result.failures
+                        << msg("%1: in the ASC MHL history but not on the source").arg(path);
+            }
+        }
+    }
+    // What each destination's manifest will say, by destination and source.
+    QHash<QString, QList<mhl::Entry>> manifests;
+    auto manifestKey = [](const QString& destination, const QString& root) {
+        return QString(destination + QLatin1Char('\n') + root);
+    };
 
     struct Target
     {
@@ -254,7 +184,20 @@ Result run(const Job& job, const Progress& progress)
             }
             targets.push_back({d, path, std::move(file)});
         }
-        Hasher hash(job.checksum);
+        // The chosen checksum, then those of the history that are of another type.
+        QList<Checksum> types {job.checksum};
+        QList<mhl::HashValue> wanted = known.value(item.relative).hashes;
+        wanted.removeIf([&types](const mhl::HashValue& h) {
+            Checksum type {};
+            if (!parseChecksum(h.format, type))
+                return true;
+            if (!types.contains(type))
+                types << type;
+            return false;
+        });
+        std::vector<Hasher> hashers;
+        for (Checksum type : std::as_const(types))
+            hashers.emplace_back(type);
         bool readOk = true;
         for (;;) {
             const qint64 n = in.read(buf.data(), buf.size());
@@ -264,7 +207,8 @@ Result run(const Job& job, const Progress& progress)
             }
             if (n == 0)
                 break;
-            hash.add(buf.constData(), n);
+            for (Hasher& h : hashers)
+                h.add(buf.constData(), n);
             for (auto it = targets.begin(); it != targets.end();) {
                 if (it->file->write(buf.constData(), n) != n) {
                     fr.failures << msg("%1: write failed (%2)")
@@ -290,7 +234,19 @@ Result run(const Job& job, const Progress& progress)
             result.results.append(fr);
             continue;
         }
-        fr.checksum = hash.hex();
+        QStringList sums;
+        for (const Hasher& h : hashers)
+            sums << h.text();
+        fr.checksum = sums.first();
+        bool matchesHistory = true;
+        for (const mhl::HashValue& h : std::as_const(wanted)) {
+            Checksum type {};
+            (void)parseChecksum(h.format, type);
+            matchesHistory
+                &= sums.at(types.indexOf(type)).compare(h.value, Qt::CaseInsensitive) == 0;
+        }
+        if (!matchesHistory)
+            fr.failures << msg("source: differs from its ASC MHL history");
         // Commit (the rename of the finished file), keep the time of the source, read back.
         for (Target& t : targets) {
             if (!t.file->commit()) {
@@ -303,15 +259,32 @@ Result run(const Job& job, const Progress& progress)
                 copy.setFileTime(item.modified, QFileDevice::FileModificationTime);
                 copy.close();
             }
-            if (!job.verify)
+            if (!verify)
                 continue;
-            const QString again = fileChecksum(t.path, job.checksum);
-            if (!report(item.size))
+            const QStringList again
+                = fileChecksums(t.path, types, [&report](qint64 n) { return report(n); });
+            if (result.cancelled)
                 return result;
-            if (again == fr.checksum)
+            const bool same = again == sums;
+            if (same)
                 ++result.verified;
             else
                 fr.failures << msg("%1: checksum differs after copying").arg(t.destination);
+            // ASC MHL covers source folders (a history belongs to a folder).
+            const QString root = item.relative.section(QLatin1Char('/'), 0, 0);
+            const QString inside = item.relative.section(QLatin1Char('/'), 1);
+            if (!job.mhl || inside.isEmpty() || again.isEmpty() || mhl::isIgnored(inside, {}))
+                continue;
+            mhl::Entry entry;
+            entry.path = inside;
+            entry.size = item.size;
+            entry.modified = item.modified;
+            const QString action = !same || !matchesHistory ? QStringLiteral("failed")
+                : wanted.isEmpty()                          ? QStringLiteral("original")
+                                                            : QStringLiteral("verified");
+            for (int i = 0; i < types.size(); ++i)
+                entry.hashes.append({checksumSuffix(types.at(i)), again.at(i), action});
+            manifests[manifestKey(t.destination, root)].append(entry);
         }
         for (const QString& f : std::as_const(fr.failures))
             result.failures << QStringLiteral("%1: %2").arg(item.relative, f);
@@ -320,7 +293,25 @@ Result run(const Job& job, const Progress& progress)
         result.results.append(fr);
     }
 
+    if (job.mhl) {
+        for (int s = 0; s < roots.size(); ++s) {
+            const QString root = roots.at(s);
+            if (!QFileInfo(job.sources.at(s)).isDir())
+                continue;
+            for (const QString& d : job.destinations) {
+                const auto entries = manifests.constFind(manifestKey(d, root));
+                if (entries == manifests.constEnd())
+                    continue;
+                QString problem;
+                if (!mhl::writeGeneration(QDir(d).filePath(root), entries.value(),
+                        QStringLiteral("transfer"), &problem))
+                    result.failures << QStringLiteral("%1/ascmhl: %2").arg(root, problem);
+            }
+        }
+    }
+
     // The checksum list of each source next to its copy: "<hash>  <path inside the source>".
+    // With ASC MHL, only files (which have no history of their own) get one.
     if (job.writeList && !result.cancelled) {
         for (int s = 0; s < roots.size(); ++s) {
             const QString root = roots.at(s);
@@ -336,6 +327,8 @@ Result run(const Job& job, const Progress& progress)
             if (list.isEmpty())
                 continue;
             const bool isFolder = QFileInfo(job.sources.at(s)).isDir();
+            if (isFolder && job.mhl)
+                continue;
             for (const QString& d : job.destinations) {
                 const QString dir = isFolder ? QDir(d).filePath(root) : d;
                 QFile f(QDir(dir).filePath(root + QLatin1Char('.') + checksumSuffix(job.checksum)));
