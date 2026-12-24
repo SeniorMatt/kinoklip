@@ -38,6 +38,13 @@ to match. Click **Change**, so the video plays as smoothly as it was filmed. Onc
 the timeline this works differently; see
 [Change the frame rate of a timeline](change-the-frame-rate-of-a-timeline.md).
 
+## Camera raw video
+
+Import the folder of a CinemaDNG shot: its numbered .dng files become one clip, with the frame
+rate and timecode the camera wrote. A .wav in the folder named like the frames (or like the folder)
+is its sound. Single DNG photos import like other pictures. The **Camera Raw** palette of the Color
+page, or **Clip Attributes > Camera Raw**, sets how they are developed.
+
 ## Get a clip back out
 
 In a **single file** project the clips are inside the project. To get an original back, right-click

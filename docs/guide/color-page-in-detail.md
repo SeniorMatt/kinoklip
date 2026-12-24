@@ -97,6 +97,15 @@ is limited on purpose. White balance is only judged when both clips show somethi
 so a forest next to a face does not turn the face green. Shots of very different places may still
 need your eye.
 
+## Camera Raw
+
+For camera RAW clips. Set **Decode using** to **Clip** to change white balance (as shot, a preset,
+or temperature and tint), exposure, highlights, shadows, highlight recovery and sharpness (off
+until you raise it). **Decode quality** chooses full or half size; export is always full size for
+a sequence. Changes go to every clip of the same file, and to the raw clips selected in the clips
+strip. With **Highlight recovery** on, what is brighter than white can still be brought back by the
+grade.
+
 ## Color Match with a colour chart
 
 If you filmed a **ColorChecker Classic** (24 patches), open the **Color Match** palette. A grid

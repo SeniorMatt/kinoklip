@@ -598,6 +598,7 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 |---|---|
 | AgX | Tone map the current node with AgX, Blender's view transform. |
 | Blur | Blur, Sharpen and Mist the current node's picture; windows and the qualifier limit it. |
+| Camera Raw | How the camera RAW clip is developed: white balance, exposure, highlights, shadows, sharpness and decode quality. |
 | Clips | Every clip of the timeline as a thumbnail; click one to grade it. |
 | Color Match | Correct the picture from a ColorChecker chart in it: put the grid on the chart, choose the gammas and press Match. |
 | Color Warper | Drag pins on the Hue - Sat and Chroma - Luma grids to move colours smoothly. |
