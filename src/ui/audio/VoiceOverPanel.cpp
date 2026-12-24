@@ -11,6 +11,8 @@
 #include <QCheckBox>
 #include <QComboBox>
 #include <QFormLayout>
+#include <QHideEvent>
+#include <QShowEvent>
 #include <QLabel>
 #include <QPainter>
 #include <QProgressBar>
