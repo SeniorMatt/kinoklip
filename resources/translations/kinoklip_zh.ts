@@ -25597,6 +25597,22 @@ Import files with %1 or drop them here.</source>
         <source>Nothing to paste: the clipboard has no files or picture.</source>
         <translation>没有可粘贴的内容：剪贴板中没有文件或图片。</translation>
     </message>
+    <message>
+        <source>Link to Folder…</source>
+        <translation>链接到文件夹…</translation>
+    </message>
+    <message>
+        <source>Link to Folder</source>
+        <translation>链接到文件夹</translation>
+    </message>
+    <message>
+        <source>Unlink from Folder</source>
+        <translation>取消文件夹链接</translation>
+    </message>
+    <message>
+        <source>Show Folder</source>
+        <translation>显示文件夹</translation>
+    </message>
 </context>
 <context>
     <name>kk::MediaPoolStripDelegate</name>
@@ -46233,6 +46249,17 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>unexpected character %1 at byte %2</source>
         <translation>第 %2 字节处出现意外字符 %1</translation>
+    </message>
+</context>
+<context>
+    <name>kk::FolderLinks</name>
+    <message>
+        <source>Linked Folder</source>
+        <translation>链接的文件夹</translation>
+    </message>
+    <message>
+        <source>The linked folder has %1 new media files. Import them all?</source>
+        <translation>链接的文件夹中有 %1 个新媒体文件。全部导入？</translation>
     </message>
 </context>
 </TS>

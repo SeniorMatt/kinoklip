@@ -205,6 +205,11 @@ public:
     QString createBin(const QString& name, const QString& parentKey);
     /// Renames bin @p binKey.
     bool renameBin(const QString& binKey, const QString& name);
+    /// Links project bin @p binKey to @p folder, so that the folder's media appear in it (one
+    /// undo step; the imports that follow are not undo steps). False for another kind of bin.
+    bool linkBinToFolder(const QString& binKey, const QString& folder);
+    /// Ends the link of bin @p binKey; what was imported stays. False if it is not linked.
+    bool unlinkBin(const QString& binKey);
     /// Deletes bin @p binKey with its sub-bins and their media (Resolve), asking first when it
     /// is not empty if @p confirm. Timelines inside move to Master.
     bool deleteBin(const QString& binKey, bool confirm = false);
@@ -384,6 +389,7 @@ private:
         QMenu& menu, const QStringList& ids, const QString& current, bool power);
     void showBinMenu(QTreeWidgetItem* item, const QPoint& globalPos);
     /// Context menu of a folder (a sub-bin in the clip area) of @p view at @p index.
+    void addFolderLinkActions(QMenu* menu, const QString& binKey);
     void showFolderMenu(QAbstractItemView* view, const QModelIndex& index, const QPoint& globalPos);
     /// Bin id of the folder under @p pos (panel coordinates) in the shown view, or "" (none).
     [[nodiscard]] QString folderAt(const QPoint& pos) const;

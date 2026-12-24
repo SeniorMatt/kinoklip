@@ -453,6 +453,14 @@ public:
 
     // ---- Editing protocol ----
 
+    /// A change of the media pool the user did not make (a linked folder, core/FolderLink.h):
+    /// @p change runs on the pool states kept by the undo history, so that undo and redo keep
+    /// it and no step is added; the project counts as modified. The caller changes the live
+    /// pool itself. @p mediaChanged: a file of the pool changed, views reload it. Not while an
+    /// edit is open.
+    void amendPoolHistory(
+        const std::function<void(MediaPoolState&)>& change, bool mediaChanged);
+
     /// Starts an undoable edit labelled @p label (shown in Edit ▸ Undo). Nesting-safe.
     void beginEdit(const QString& label);
     /// Finishes the edit; the outermost call pushes one undo command if anything changed and

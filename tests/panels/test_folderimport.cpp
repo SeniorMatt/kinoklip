@@ -7,7 +7,9 @@
 #include "app/Theme.h"
 #include "PanelTestUtils.h"
 #include "core/MediaPool.h"
+#include "core/Serialization.h"
 #include "ui/common/FolderImport.h"
+#include "ui/common/FolderLinks.h"
 #include "ui/common/MediaImport.h"
 #include "ui/common/ProgressTask.h"
 #include "ui/common/Resources.h"
@@ -18,6 +20,8 @@
 #include <QDir>
 #include <QFile>
 #include <QImage>
+#include <QJsonArray>
+#include <QJsonObject>
 #include <QListView>
 #include <QMenu>
 #include <QMessageBox>
@@ -108,6 +112,26 @@ void closeSummary(bool* seen)
     box->accept();
 }
 
+/// A bin linked to @p folder as the bin's menu does it, followed by the background imports.
+QString linkedBin(PanelFixture& f, const QString& folder)
+{
+    FolderLinks::of(f.ctx);
+    f.project.beginEdit(QStringLiteral("Link to Folder"));
+    const QString bin = f.project.mediaPool()->addBin(QStringLiteral("Linked"));
+    f.project.mediaPool()->setBinFolder(bin, folder);
+    f.project.endEdit();
+    return bin;
+}
+
+const MediaItem* itemNamed(const MediaPool& pool, const QString& name)
+{
+    for (const MediaItem& m : pool.items()) {
+        if (m.name == name)
+            return &m;
+    }
+    return nullptr;
+}
+
 int fileItems(const MediaPool& pool)
 {
     int n = 0;
@@ -134,6 +158,7 @@ private slots:
         QCoreApplication::setApplicationName(QStringLiteral("test_folderimport"));
         QSettings().clear();
         initResources();
+        FolderLinks::setTimingForTests(150, 30);
     }
 
     void init()
@@ -168,6 +193,7 @@ private slots:
         setProgressDialogHookForTests({});
         setFolderImportOptionsHandlerForTests({});
         setFirstClipPromptHandlerForTests({});
+        FolderLinks::setConfirmForTests({});
         m_dir.reset();
     }
 
@@ -478,6 +504,165 @@ private slots:
             QVERIFY(pool.grab().save(dir + QStringLiteral("/mediapool-")
                 + QString::fromLatin1(c.name) + QStringLiteral(".png")));
         }
+    }
+
+    void linkedFolderImportsAndFollows()
+    {
+        PanelFixture f;
+        const MediaPool& pool = *f.project.mediaPool();
+        const QString bin = linkedBin(f, m_shoot);
+        QTRY_COMPARE_WITH_TIMEOUT(fileItems(pool), 5, 15000);
+        const Bin* day1 = findBin(pool, QStringLiteral("Day1"), bin);
+        QVERIFY(day1);
+        QVERIFY(findBin(pool, QStringLiteral("Cam B"), day1->id));
+        QVERIFY(f.project.isDirty());
+        QCOMPARE(f.project.undoStack()->count(), 1); // the link only
+
+        // New files and folders arrive by themselves.
+        copyMedia(path(QStringLiteral("Shoot/new.mp3")), "sine.mp3");
+        copyMedia(path(QStringLiteral("Shoot/Day2/take.mp3")), "sine.mp3");
+        QTRY_COMPARE_WITH_TIMEOUT(fileItems(pool), 7, 15000);
+        const Bin* day2 = findBin(pool, QStringLiteral("Day2"), bin);
+        QVERIFY(day2);
+        QCOMPARE(namesIn(pool, day2->id), QStringList {QStringLiteral("take.mp3")});
+        QCOMPARE(f.project.undoStack()->count(), 1);
+
+        // A file changed on disk refreshes its item.
+        writePng(path(QStringLiteral("Shoot/pic.png")));
+        QTRY_COMPARE_WITH_TIMEOUT(fileItems(pool), 8, 15000);
+        const QString pic = itemNamed(pool, QStringLiteral("pic.png"))->id;
+        QImage wider(64, 18, QImage::Format_RGB32);
+        wider.fill(Qt::blue);
+        QVERIFY(wider.save(path(QStringLiteral("Shoot/pic.tmp.png"))));
+        QVERIFY(QFile::remove(path(QStringLiteral("Shoot/pic.png"))));
+        QVERIFY(QFile::rename(
+            path(QStringLiteral("Shoot/pic.tmp.png")), path(QStringLiteral("Shoot/pic.png"))));
+        QTRY_COMPARE_WITH_TIMEOUT(pool.item(pic)->info.width, 64, 15000);
+        QCOMPARE(fileItems(pool), 8);
+
+        // A deleted file stays in the project, offline.
+        const QString gone = itemNamed(pool, QStringLiteral("new.mp3"))->id;
+        QVERIFY(QFile::remove(path(QStringLiteral("Shoot/new.mp3"))));
+        QTRY_VERIFY_WITH_TIMEOUT(pool.isOffline(gone), 15000);
+        QCOMPARE(fileItems(pool), 8);
+
+        // Undoing the link takes what it brought, redo gives it back.
+        f.project.undo();
+        QCOMPARE(fileItems(pool), 0);
+        f.project.redo();
+        QCOMPARE(fileItems(pool), 8);
+    }
+
+    void linkedFolderRenamesKeepTheItem()
+    {
+        PanelFixture f;
+        const MediaPool& pool = *f.project.mediaPool();
+        const QString bin = linkedBin(f, m_shoot);
+        QTRY_COMPARE_WITH_TIMEOUT(fileItems(pool), 5, 15000);
+        const QString clip = itemNamed(pool, QStringLiteral("clip2.mp4"))->id;
+        const QString tone = itemNamed(pool, QStringLiteral("tone.mp3"))->id;
+        const QString day1 = findBin(pool, QStringLiteral("Day1"), bin)->id;
+
+        QVERIFY(QFile::rename(path(QStringLiteral("Shoot/clip2.mp4")),
+            path(QStringLiteral("Shoot/best.mp4"))));
+        QVERIFY(QDir().rename(
+            path(QStringLiteral("Shoot/Day1")), path(QStringLiteral("Shoot/Monday"))));
+        QTRY_VERIFY_WITH_TIMEOUT(pool.item(clip)->path.endsWith(QStringLiteral("/best.mp4")), 15000);
+        QTRY_VERIFY_WITH_TIMEOUT(
+            pool.item(tone)->path.endsWith(QStringLiteral("/Monday/Cam B/tone.mp3")), 15000);
+        QCOMPARE(pool.item(clip)->name, QStringLiteral("best.mp4"));
+        QVERIFY(!pool.isOffline(clip));
+        QCOMPARE(fileItems(pool), 5);
+        QCOMPARE(pool.bin(day1)->name, QStringLiteral("Monday"));
+    }
+
+    void linkedFolderKeepsRemovalsAndUndoSteps()
+    {
+        PanelFixture f;
+        MediaPool& pool = *f.project.mediaPool();
+        const QString bin = linkedBin(f, m_shoot);
+        QTRY_COMPARE_WITH_TIMEOUT(fileItems(pool), 5, 15000);
+        f.project.beginEdit(QStringLiteral("Delete"));
+        QVERIFY(pool.removeItem(itemNamed(pool, QStringLiteral("clip2.mp4"))->id));
+        pool.removeBinWithContents(findBin(pool, QStringLiteral("Day1"), bin)->id);
+        f.project.endEdit();
+        QCOMPARE(fileItems(pool), 2);
+
+        // A new file arrives; the removed ones stay away, also a new one in the removed folder.
+        copyMedia(path(QStringLiteral("Shoot/Day1/later.mp3")), "sine.mp3");
+        copyMedia(path(QStringLiteral("Shoot/new.mp3")), "sine.mp3");
+        QTRY_COMPARE_WITH_TIMEOUT(fileItems(pool), 3, 15000);
+        QTest::qWait(600);
+        QCOMPARE(fileItems(pool), 3);
+
+        // Undo of the removal brings them back and keeps the file that arrived since.
+        f.project.undo();
+        QVERIFY(itemNamed(pool, QStringLiteral("clip2.mp4")));
+        QVERIFY(itemNamed(pool, QStringLiteral("new.mp3")));
+        f.project.redo();
+        QVERIFY(!itemNamed(pool, QStringLiteral("clip2.mp4")));
+        QVERIFY(itemNamed(pool, QStringLiteral("new.mp3")));
+
+        // Linking again forgets the removals.
+        f.project.beginEdit(QStringLiteral("Link to Folder"));
+        pool.setBinFolder(bin, m_shoot);
+        f.project.endEdit();
+        QTRY_VERIFY_WITH_TIMEOUT(itemNamed(pool, QStringLiteral("later.mp3")), 15000);
+        QVERIFY(itemNamed(pool, QStringLiteral("clip2.mp4")));
+    }
+
+    void linkedFolderSurvivesSaveAndLoad()
+    {
+        const QString file = path(QStringLiteral("linked.kkproj"));
+        QString clip;
+        {
+            PanelFixture f;
+            const MediaPool& pool = *f.project.mediaPool();
+            linkedBin(f, m_shoot);
+            QTRY_COMPARE_WITH_TIMEOUT(fileItems(pool), 5, 15000);
+            clip = itemNamed(pool, QStringLiteral("clip2.mp4"))->id;
+            QVERIFY(f.project.save(file));
+        }
+        // Renamed and added while the project was closed.
+        QVERIFY(QFile::rename(path(QStringLiteral("Shoot/clip2.mp4")),
+            path(QStringLiteral("Shoot/best.mp4"))));
+        copyMedia(path(QStringLiteral("Shoot/new.mp3")), "sine.mp3");
+        PanelFixture f;
+        const MediaPool& pool = *f.project.mediaPool();
+        FolderLinks::of(f.ctx);
+        QVERIFY(f.project.load(file));
+        QTRY_COMPARE_WITH_TIMEOUT(fileItems(pool), 6, 15000);
+        QTRY_VERIFY_WITH_TIMEOUT(pool.item(clip)->path.endsWith(QStringLiteral("/best.mp4")), 15000);
+        QTest::qWait(600);
+        QCOMPARE(fileItems(pool), 6);
+    }
+
+    void projectsWithoutLinksLoadOrdinaryBins()
+    {
+        const QJsonObject bin {{QStringLiteral("id"), QStringLiteral("a")},
+            {QStringLiteral("name"), QStringLiteral("Old")}};
+        const MediaPoolState state = serialization::mediaPoolFromJson(
+            {{QStringLiteral("bins"), QJsonArray {bin}}}, QDir(m_dir->path()));
+        QCOMPARE(state.bins.size(), 1);
+        QVERIFY(state.bins.front().folder.isEmpty());
+        QVERIFY(folderlink::links(state.bins).isEmpty());
+    }
+
+    void linkedFolderAsksBeforeManyFiles()
+    {
+        const QString many = path(QStringLiteral("Many"));
+        for (int i = 0; i <= FolderLinks::kAskAbove; ++i)
+            copyMedia(many + QStringLiteral("/%1.mp3").arg(i), "sine.mp3");
+        int asked = 0;
+        FolderLinks::setConfirmForTests([&asked](int files) {
+            asked = files;
+            return false;
+        });
+        PanelFixture f;
+        linkedBin(f, many);
+        QTRY_COMPARE_WITH_TIMEOUT(asked, FolderLinks::kAskAbove + 1, 15000);
+        QTest::qWait(600);
+        QCOMPARE(fileItems(*f.project.mediaPool()), 0);
     }
 
     void optionsHandlerAndTakeFolders()

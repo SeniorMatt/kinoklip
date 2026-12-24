@@ -20,6 +20,8 @@ bool operator==(const MediaItem& a, const MediaItem& b)
         && a.kind == b.kind && a.timelineUid == b.timelineUid && a.cues == b.cues
         && a.clipColor == b.clipColor && a.flags == b.flags && a.metadata == b.metadata && a.online == b.online
         && a.addedMs == b.addedMs && a.fileModifiedMs == b.fileModifiedMs
+        && a.linkSource == b.linkSource && a.linkSize == b.linkSize
+        && a.linkModifiedMs == b.linkModifiedMs
         && a.attributes == b.attributes && a.transcripts == b.transcripts && sameMediaInfo(a.info, b.info);
 }
 

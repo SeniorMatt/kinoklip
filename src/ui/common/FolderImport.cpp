@@ -55,22 +55,6 @@ std::function<bool(FolderImportOptions*)>& optionsHandler()
     return handler;
 }
 
-/// The extensions File > Import Media offers (mediaFileNamePatterns(), which also has the
-/// subtitle formats) plus every extension the media engine registers (HEIF, EXR, camera RAW
-/// ...): the folder scan is a pre-filter, probe() still decides.
-const QSet<QString>& importableExtensions()
-{
-    static const QSet<QString> set = [] {
-        QSet<QString> s;
-        for (const QString& pattern : mediaFileNamePatterns())
-            s.insert(pattern.mid(2).toLower()); // "*.mp4" -> "mp4"
-        for (const QString& ext : media::SupportedFormats::allExtensions())
-            s.insert(ext);
-        return s;
-    }();
-    return set;
-}
-
 /// A folder of the scan, flattened: the bin to create for it and where.
 struct FlatFolder
 {
@@ -115,6 +99,22 @@ QSet<QString> poolPaths(const MediaPool& pool)
 }
 
 } // namespace
+
+/// The extensions File > Import Media offers (mediaFileNamePatterns(), which also has the
+/// subtitle formats) plus every extension the media engine registers (HEIF, EXR, camera RAW
+/// ...): the folder scan is a pre-filter, probe() still decides.
+const QSet<QString>& importableExtensions()
+{
+    static const QSet<QString> set = [] {
+        QSet<QString> s;
+        for (const QString& pattern : mediaFileNamePatterns())
+            s.insert(pattern.mid(2).toLower()); // "*.mp4" -> "mp4"
+        for (const QString& ext : media::SupportedFormats::allExtensions())
+            s.insert(ext);
+        return s;
+    }();
+    return set;
+}
 
 QStringList takeFolders(QStringList& paths)
 {

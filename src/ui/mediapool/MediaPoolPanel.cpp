@@ -27,6 +27,7 @@
 #include "ui/common/SaveMediaCopy.h"
 #include "ui/common/SelectedRows.h"
 #include "ui/common/SmoothWheelScroller.h"
+#include "ui/common/FolderLinks.h"
 #include "ui/mediapool/BinList.h"
 #include "ui/mediapool/MediaHoverPreview.h"
 #include "ui/mediapool/MediaPoolDelegate.h"
@@ -488,6 +489,7 @@ MediaPoolPanel::MediaPoolPanel(AppContext& ctx, QWidget* parent)
         }
     });
     connectActions();
+    FolderLinks::of(m_ctx); // linked bins follow their folders from now on
 
     rebuildBins();
     connectMulticamActions();

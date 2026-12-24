@@ -83,6 +83,14 @@ public:
         emit m_project->editCommitted(false);
     }
 
+public:
+    /// Project::amendPoolHistory().
+    void amendPool(const std::function<void(MediaPoolState&)>& change)
+    {
+        change(m_poolBefore);
+        change(m_poolAfter);
+    }
+
 private:
     /// Packs every timeline of @p set against the entry of the same uid in @p reference.
     static PackedSet packSet(const Project::TimelineSet& set, const PackedSet* reference)
@@ -937,6 +945,25 @@ void Project::cancelEdit()
     applySet(m_editBefore);
     m_editBefore = {};
     m_editPoolBefore = {};
+}
+
+void Project::amendPoolHistory(
+    const std::function<void(MediaPoolState&)>& change, bool mediaChanged)
+{
+    if (isEditing()) {
+        qCWarning(lcCore) << "pool history not amended while an edit is open";
+        return;
+    }
+    for (int i = 0; i < m_undoStack->count(); ++i) {
+        // The stack hands out const commands; only their stored pool states change.
+        if (auto* step = dynamic_cast<const SnapshotCommand*>(m_undoStack->command(i)))
+            const_cast<SnapshotCommand*>(step)->amendPool(change);
+    }
+    setSettingsDirty(true);
+    if (mediaChanged) {
+        m_timeline->notifyChanged();
+        emit editCommitted(true);
+    }
 }
 
 void Project::undo()

@@ -5,6 +5,7 @@
 // Media page's storage browser.
 #pragma once
 
+#include <QSet>
 #include <QString>
 #include <QStringList>
 
@@ -74,6 +75,9 @@ bool askFolderImportOptions(QWidget* parent, const QString& folder, FolderImport
 /// Tests: while set, askFolderImportOptions() calls @p handler instead of showing the dialog
 /// (return false = cancelled). Pass an empty function to restore the dialog.
 void setFolderImportOptionsHandlerForTests(std::function<bool(FolderImportOptions*)> handler);
+
+/// Lower-case extensions (without dot) a folder import takes; probe() still decides.
+[[nodiscard]] const QSet<QString>& importableExtensions();
 
 /// Moves the existing folders out of @p paths (dropped or chosen paths) and returns them, in
 /// order; files stay in @p paths. One stat per path.

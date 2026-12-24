@@ -2,6 +2,7 @@
 // MediaPool — QObject holding the project's imported media items and bins.
 #pragma once
 
+#include "core/FolderLink.h"
 #include "core/MediaItem.h"
 
 #include <QHash>
@@ -122,6 +123,14 @@ public:
     /// only deleted explicitly. Returns the ids of the removed items (empty if the bin is
     /// unknown, which also leaves the pool unchanged).
     QStringList removeBinWithContents(const QString& id);
+
+    // ---- Bins linked to a folder (core/FolderLink.h) ----
+
+    /// Links bin @p id to @p folder (what was removed from an earlier link is forgotten), or
+    /// unlinks it and its sub-bins when @p folder is empty. False if the bin is unknown.
+    bool setBinFolder(const QString& id, const QString& folder);
+    /// Takes over what a look at the linked folders found (ui/common/FolderLinks.h).
+    void mergeLinked(const folderlink::Changes& changes);
 
     // ---- Clip colour, flags, metadata ----
 

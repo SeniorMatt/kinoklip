@@ -11,6 +11,7 @@
 #include "ui/common/ItemEditing.h"
 #include "ui/mediapool/MediaPoolModel.h"
 
+#include <QDir>
 #include <QDragEnterEvent>
 #include <QDropEvent>
 #include <QMimeData>
@@ -135,6 +136,11 @@ void BinList::rebuild(
                       visited.insert(b->id);
                       QTreeWidgetItem* row = addRow(
                           parentItem, b->name, prefix + b->id, kind, QStringLiteral("folder"));
+                      if (!b->folder.isEmpty()) {
+                          row->setToolTip(0, QDir::toNativeSeparators(b->folder));
+                          if (b->linkId == b->id) // the linked bin itself
+                              row->setIcon(0, icon(QStringLiteral("link")));
+                      }
                       add(b->id, row);
                   }
               };

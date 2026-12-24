@@ -12,6 +12,20 @@ several audio streams, such as game, microphone and chat, gets one audio clip fo
 
 To look at a clip without opening it, move the pointer across its thumbnail: the viewer follows.
 
+## Link a bin to a folder
+
+If you keep adding files to one folder (screen recordings, downloads, camera files), link a bin to
+it. Right-click the bin, choose **Link to Folder...** and pick the folder. Its media files appear in
+the bin, subfolders as bins inside it, and new files arrive by themselves once they are completely
+copied.
+
+- Renaming or moving a file inside the folder keeps its clips on the timeline.
+- A file you delete from the folder stays in the project and shows as offline.
+- A clip you remove from the media pool stays removed until you link the bin again.
+- It works one way: Kinoklip never changes anything in your folder.
+
+**Show Folder** opens the folder, **Unlink from Folder** ends the link and keeps the clips.
+
 ## Rename a clip
 
 Right-click a clip or bin in the media pool and choose **Rename**, type the new name and press

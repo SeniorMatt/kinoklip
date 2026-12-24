@@ -73,6 +73,12 @@ struct MediaItem
     /// Modification time of the file when it was imported / relinked (ms since the epoch,
     /// UTC); 0 = unknown or no file.
     qint64 fileModifiedMs = 0;
+    /// Items of a bin linked to a folder (core/FolderLink.h): the file in that folder (empty =
+    /// path; it differs in a single-file project, which holds a copy) and its size and time as
+    /// last seen there (0 = not seen yet). A renamed or moved file is recognised by the two.
+    QString linkSource {};
+    qint64 linkSize = 0;
+    qint64 linkModifiedMs = 0;
     /// File items: how the file is interpreted (Clip Attributes dialog); mirrored into the
     /// ClipData::attributes of its clips by Project::syncDerived().
     ClipAttributes attributes;
@@ -108,6 +114,12 @@ struct Bin
     QString id;
     QString name;
     QString parentId;
+    /// A bin that mirrors a folder on the computer (core/FolderLink.h): the folder (empty =
+    /// an ordinary bin) and the id of the bin the user linked (its own id on that bin).
+    QString folder {};
+    QString linkId {};
+    /// On the linked bin only: files and subfolders (relative to folder) the user removed.
+    QStringList excluded {};
 
     friend bool operator==(const Bin&, const Bin&) = default;
 };

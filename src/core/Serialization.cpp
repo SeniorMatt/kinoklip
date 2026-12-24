@@ -1298,8 +1298,16 @@ QJsonObject mediaPoolToJson(const MediaPoolState& state, const QDir& projectDir)
 {
     QJsonArray bins;
     for (const Bin& b : state.bins) {
-        bins.append(QJsonObject {{QLatin1String("id"), b.id}, {QLatin1String("name"), b.name},
-            {QLatin1String("parentId"), b.parentId}});
+        QJsonObject bin {{QLatin1String("id"), b.id}, {QLatin1String("name"), b.name},
+            {QLatin1String("parentId"), b.parentId}};
+        if (!b.folder.isEmpty()) { // a bin linked to a folder (optional keys)
+            bin[QLatin1String("folder")] = b.folder;
+            bin[QLatin1String("folderRelative")] = projectDir.relativeFilePath(b.folder);
+            bin[QLatin1String("linkId")] = b.linkId;
+            if (!b.excluded.isEmpty())
+                bin[QLatin1String("excluded")] = QJsonArray::fromStringList(b.excluded);
+        }
+        bins.append(bin);
     }
     QJsonArray items;
     for (const MediaItem& m : state.items) {
@@ -1332,6 +1340,15 @@ QJsonObject mediaPoolToJson(const MediaPoolState& state, const QDir& projectDir)
                 cues.append(QJsonArray {qint64(c.startUs), qint64(c.endUs), c.text});
             item[QLatin1String("cues")] = cues;
         }
+        if (m.linkSize > 0) {
+            if (!m.linkSource.isEmpty() && m.linkSource != m.path) {
+                item[QLatin1String("linkSource")] = m.linkSource;
+                item[QLatin1String("linkSourceRelative")]
+                    = projectDir.relativeFilePath(m.linkSource);
+            }
+            item[QLatin1String("linkSize")] = m.linkSize;
+            item[QLatin1String("linkModified")] = m.linkModifiedMs;
+        }
         writeItemExtras(m, item);
         items.append(item);
     }
@@ -1350,9 +1367,20 @@ MediaPoolState mediaPoolFromJson(const QJsonObject& json, const QDir& projectDir
     MediaPoolState state;
     for (const QJsonValue& v : json.value(QLatin1String("bins")).toArray()) {
         const QJsonObject b = v.toObject();
-        state.bins.append(
-            Bin {b.value(QLatin1String("id")).toString(), b.value(QLatin1String("name")).toString(),
-                b.value(QLatin1String("parentId")).toString()});
+        Bin bin {b.value(QLatin1String("id")).toString(), b.value(QLatin1String("name")).toString(),
+            b.value(QLatin1String("parentId")).toString()};
+        bin.folder = b.value(QLatin1String("folder")).toString();
+        if (!bin.folder.isEmpty()) {
+            // A project folder that was moved takes a linked folder inside it along.
+            const QString relative = b.value(QLatin1String("folderRelative")).toString();
+            if (!QFileInfo(bin.folder).isDir() && !relative.isEmpty()
+                && QFileInfo(projectDir.absoluteFilePath(relative)).isDir())
+                bin.folder = QDir::cleanPath(projectDir.absoluteFilePath(relative));
+            bin.linkId = b.value(QLatin1String("linkId")).toString();
+            for (const QJsonValue& e : b.value(QLatin1String("excluded")).toArray())
+                bin.excluded.append(e.toString());
+        }
+        state.bins.append(bin);
     }
     for (const QJsonValue& v : json.value(QLatin1String("items")).toArray()) {
         const QJsonObject o = v.toObject();
@@ -1402,6 +1430,17 @@ MediaPoolState mediaPoolFromJson(const QJsonObject& json, const QDir& projectDir
                 if (a.size() >= 3)
                     m.cues.append({a[0].toInteger(), a[1].toInteger(), a[2].toString()});
             }
+        }
+        m.linkSize = o.value(QLatin1String("linkSize")).toInteger(0);
+        m.linkModifiedMs = o.value(QLatin1String("linkModified")).toInteger(0);
+        if (m.linkSize > 0) {
+            m.linkSource = o.value(QLatin1String("linkSource")).toString();
+            const QString source = o.value(QLatin1String("linkSourceRelative")).toString();
+            if (m.linkSource.isEmpty())
+                m.linkSource = m.path;
+            else if (!QFileInfo::exists(m.linkSource) && !source.isEmpty()
+                && QFileInfo::exists(projectDir.absoluteFilePath(source)))
+                m.linkSource = QDir::cleanPath(projectDir.absoluteFilePath(source));
         }
         readItemExtras(o, m);
         state.items.append(m);

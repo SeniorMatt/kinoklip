@@ -24,6 +24,7 @@
 #include "ui/dialogs/RelinkDialog.h"
 #include "ui/mediapool/BinList.h"
 #include "ui/mediapool/MediaPoolPanel.h"
+#include "ui/common/FolderLinks.h"
 #include "ui/timeline/TimelineDialogs.h"
 
 #include <QAbstractItemView>
@@ -577,6 +578,7 @@ void MediaPoolPanel::showFolderMenu(
         [this] { createBin(tr("New Bin"), currentBinKey()); });
     menu.addAction(icon(QStringLiteral("import")), tr("Import Media Folder…"), this,
         [this, bin] { importFolderWithDialog(bin); });
+    addFolderLinkActions(&menu, bin);
     menu.addAction(icon(QStringLiteral("smart_bin")), tr("New Smart Bin…"), this,
         &MediaPoolPanel::newSmartBinWithDialog);
     menu.exec(globalPos);
@@ -631,6 +633,8 @@ void MediaPoolPanel::showBinMenu(QTreeWidgetItem* item, const QPoint& globalPos)
             menu.addAction(icon(QStringLiteral("remove")), tr("Delete Bin"), this,
                 [this, key] { deleteBin(key, true); });
         }
+        if (kind == BinList::RowKind::ProjectBin)
+            addFolderLinkActions(&menu, key);
         break;
     }
     menu.addSeparator();
@@ -639,6 +643,51 @@ void MediaPoolPanel::showBinMenu(QTreeWidgetItem* item, const QPoint& globalPos)
     toggle->setCheckable(true);
     toggle->setChecked(binsVisible());
     menu.exec(globalPos);
+}
+
+void MediaPoolPanel::addFolderLinkActions(QMenu* menu, const QString& binKey)
+{
+    const Bin* bin = m_ctx.project->mediaPool()->bin(binKey);
+    if (!bin)
+        return;
+    const QString folder = bin->folder;
+    const bool linked = !folder.isEmpty() && bin->linkId == bin->id;
+    menu->addAction(icon(QStringLiteral("link")), tr("Link to Folder…"), this, [this, binKey] {
+        const QString chosen = platform::getExistingDirectory(
+            this, tr("Link to Folder"), QStringLiteral("paths/lastLinkedDir"));
+        if (!chosen.isEmpty())
+            linkBinToFolder(binKey, chosen);
+    });
+    if (linked)
+        menu->addAction(tr("Unlink from Folder"), this, [this, binKey] { unlinkBin(binKey); });
+    if (!folder.isEmpty())
+        menu->addAction(tr("Show Folder"), this,
+            [folder] { platform::openUrl(QUrl::fromLocalFile(folder)); });
+}
+
+bool MediaPoolPanel::linkBinToFolder(const QString& binKey, const QString& folder)
+{
+    MediaPool* pool = m_ctx.project->mediaPool();
+    if (!pool->bin(binKey) || !QFileInfo(folder).isDir())
+        return false;
+    FolderLinks::of(m_ctx)->forgetDeclined();
+    m_ctx.project->beginEdit(tr("Link to Folder"));
+    pool->setBinFolder(binKey, QFileInfo(folder).absoluteFilePath());
+    m_ctx.project->endEdit();
+    FolderLinks::of(m_ctx)->scheduleSync();
+    return true;
+}
+
+bool MediaPoolPanel::unlinkBin(const QString& binKey)
+{
+    MediaPool* pool = m_ctx.project->mediaPool();
+    const Bin* bin = pool->bin(binKey);
+    if (!bin || bin->folder.isEmpty() || bin->linkId != bin->id)
+        return false;
+    m_ctx.project->beginEdit(tr("Unlink from Folder"));
+    pool->setBinFolder(binKey, {});
+    m_ctx.project->endEdit();
+    return true;
 }
 
 int MediaPoolPanel::relinkFromFolder(const QString& folder, const QStringList& onlyIds)

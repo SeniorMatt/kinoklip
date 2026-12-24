@@ -314,6 +314,7 @@ bool MediaPool::removeItem(const QString& id)
     m_offline.remove(id);
     if (!m_state.items[i].isTimeline() && !m_state.items[i].path.isEmpty())
         m_removedIds.insert(m_state.items[i].path, id);
+    folderlink::noteRemovedItem(m_state.bins, m_state.items[i]);
     m_state.items.remove(i);
     invalidateIndex();
     emit itemRemoved(id);
@@ -475,6 +476,7 @@ bool MediaPool::removeBin(const QString& id)
     if (i < 0)
         return false;
     const QString parent = m_state.bins[i].parentId;
+    folderlink::noteRemovedBin(m_state.bins, m_state.bins[i]);
     m_state.bins.remove(i);
     for (Bin& b : m_state.bins) {
         if (b.parentId == id)
@@ -534,6 +536,11 @@ QStringList MediaPool::removeBinWithContents(const QString& id)
         if (binIsInside(b.id, id))
             doomed.insert(b.id);
     }
+    // What is removed from a linked folder must not come straight back.
+    for (const Bin& b : std::as_const(m_state.bins)) {
+        if (doomed.contains(b.id) && !doomed.contains(b.linkId))
+            folderlink::noteRemovedBin(m_state.bins, b);
+    }
     QStringList removed;
     for (qsizetype i = m_state.items.size() - 1; i >= 0; --i) {
         MediaItem& m = m_state.items[i];
@@ -545,6 +552,7 @@ QStringList MediaPool::removeBinWithContents(const QString& id)
             continue;
         }
         removed.prepend(m.id);
+        folderlink::noteRemovedItem(m_state.bins, m);
         m_state.items.remove(i);
     }
     invalidateIndex();
@@ -554,6 +562,61 @@ QStringList MediaPool::removeBinWithContents(const QString& id)
     emit binsChanged();
     touch();
     return removed;
+}
+
+bool MediaPool::setBinFolder(const QString& id, const QString& folder)
+{
+    const int i = indexOfBin(id);
+    if (i < 0)
+        return false;
+    // An earlier link of this bin ends first: its sub-bins become ordinary bins.
+    for (Bin& b : m_state.bins) {
+        if (b.id == id || b.linkId == id) {
+            b.folder.clear();
+            b.linkId.clear();
+            b.excluded.clear();
+        }
+    }
+    if (!folder.isEmpty()) {
+        m_state.bins[i].folder = folderlink::cleanFolder(folder);
+        m_state.bins[i].linkId = id;
+    }
+    emit binsChanged();
+    touch();
+    return true;
+}
+
+void MediaPool::mergeLinked(const folderlink::Changes& changes)
+{
+    bool bins = !changes.newBins.isEmpty();
+    for (const Bin& moved : changes.movedBins) {
+        const int i = indexOfBin(moved.id);
+        if (i >= 0) {
+            m_state.bins[i] = moved;
+            bins = true;
+        }
+    }
+    m_state.bins += changes.newBins;
+    for (const folderlink::Exclusion& e : changes.excluded) {
+        const int i = indexOfBin(e.linkId);
+        if (i >= 0)
+            m_state.bins[i].excluded = e.excluded;
+    }
+    if (bins) {
+        emit binsChanged();
+        touch();
+    }
+    for (const folderlink::Update& u : changes.updates) {
+        const int i = indexOfItem(u.after.id);
+        if (i < 0)
+            continue;
+        m_state.items[i] = u.after;
+        emit itemChanged(u.after.id);
+        touch();
+    }
+    for (const folderlink::NewItem& n : changes.newItems)
+        addItem(n.item);
+    recheckOffline();
 }
 
 bool MediaPool::setClipColor(const QString& id, const QString& colorId)

@@ -25635,6 +25635,22 @@ Import files with %1 or drop them here.</source>
         <source>New Fusion Clip</source>
         <translation>Новый клип Fusion</translation>
     </message>
+    <message>
+        <source>Link to Folder…</source>
+        <translation>Связать с папкой…</translation>
+    </message>
+    <message>
+        <source>Link to Folder</source>
+        <translation>Связать с папкой</translation>
+    </message>
+    <message>
+        <source>Unlink from Folder</source>
+        <translation>Отвязать от папки</translation>
+    </message>
+    <message>
+        <source>Show Folder</source>
+        <translation>Показать папку</translation>
+    </message>
 </context>
 <context>
     <name>kk::MediaPoolStripDelegate</name>
@@ -46289,6 +46305,17 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>unexpected character %1 at byte %2</source>
         <translation>неожиданный символ %1 на байте %2</translation>
+    </message>
+</context>
+<context>
+    <name>kk::FolderLinks</name>
+    <message>
+        <source>Linked Folder</source>
+        <translation>Связанная папка</translation>
+    </message>
+    <message>
+        <source>The linked folder has %1 new media files. Import them all?</source>
+        <translation>В связанной папке новых медиафайлов: %1. Импортировать все?</translation>
     </message>
 </context>
 </TS>

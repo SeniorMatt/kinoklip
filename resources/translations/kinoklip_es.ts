@@ -25616,6 +25616,22 @@ Importar archivos con %1 o soltarlos aquí.</translation>
         <source>New Fusion Clip</source>
         <translation>Nuevo clip Fusion</translation>
     </message>
+    <message>
+        <source>Link to Folder…</source>
+        <translation>Vincular a una carpeta…</translation>
+    </message>
+    <message>
+        <source>Link to Folder</source>
+        <translation>Vincular a una carpeta</translation>
+    </message>
+    <message>
+        <source>Unlink from Folder</source>
+        <translation>Desvincular de la carpeta</translation>
+    </message>
+    <message>
+        <source>Show Folder</source>
+        <translation>Mostrar carpeta</translation>
+    </message>
 </context>
 <context>
     <name>kk::MediaPoolStripDelegate</name>
@@ -46261,6 +46277,17 @@ Los clips, marcadores y efectos se mantienen en el mismo momento y los fotograma
     <message>
         <source>unexpected character %1 at byte %2</source>
         <translation>carácter inesperado %1 en el byte %2</translation>
+    </message>
+</context>
+<context>
+    <name>kk::FolderLinks</name>
+    <message>
+        <source>Linked Folder</source>
+        <translation>Carpeta vinculada</translation>
+    </message>
+    <message>
+        <source>The linked folder has %1 new media files. Import them all?</source>
+        <translation>La carpeta vinculada tiene %1 archivos multimedia nuevos. ¿Importarlos todos?</translation>
     </message>
 </context>
 </TS>
