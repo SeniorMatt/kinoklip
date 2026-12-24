@@ -45837,6 +45837,10 @@ Los clips, marcadores y efectos se mantienen en el mismo momento y los fotograma
         <source>Download the SAM 2.1 model (83 MB), which follows the subject through the video. Nothing is downloaded until you ask.</source>
         <translation>Descarga el modelo SAM 2.1 (83 MB), que sigue al sujeto por el vídeo. No se descarga nada hasta que lo pidas.</translation>
     </message>
+    <message>
+        <source>Optional AI: outlines a person or object with a model that runs on this computer. Nothing is sent anywhere.</source>
+        <translation>IA opcional: recorta una persona u objeto con un modelo que funciona en este ordenador. No se envía nada a ninguna parte.</translation>
+    </message>
 </context>
 <context>
     <name>kk::PuppetPanel</name>

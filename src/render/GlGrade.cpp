@@ -721,8 +721,7 @@ void main()
     if (uMix > 0.0)
         g = correct(c);
     fragColor = vec4((c + (g - c) * uMix) * src.a, src.a);
-    return;
-#endif
+#else
     if (uMode == 2) {
         // The node's colour corrections on the whole picture (a blur follows, the key mixes).
         fragColor = vec4(correct(c) * src.a, src.a);
@@ -755,6 +754,7 @@ void main()
         g = correct(c);
     vec3 o = c + (g - c) * key;
     fragColor = vec4(o * src.a, src.a);
+#endif
 }
 )";
 

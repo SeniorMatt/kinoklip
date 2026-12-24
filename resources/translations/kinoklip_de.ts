@@ -45837,6 +45837,10 @@ Clips, Marker und Effekte bleiben zeitgleich und die Keyframes werden neu getakt
         <source>Download the SAM 2.1 model (83 MB), which follows the subject through the video. Nothing is downloaded until you ask.</source>
         <translation>Lädt das Modell SAM 2.1 (83 MB), das dem Motiv durch das Video folgt. Ohne deine Bitte wird nichts heruntergeladen.</translation>
     </message>
+    <message>
+        <source>Optional AI: outlines a person or object with a model that runs on this computer. Nothing is sent anywhere.</source>
+        <translation>Optionale KI: umrandet eine Person oder ein Objekt mit einem Modell, das auf diesem Computer läuft. Es wird nichts gesendet.</translation>
+    </message>
 </context>
 <context>
     <name>kk::PuppetPanel</name>

@@ -80,7 +80,7 @@ ColorMagicMaskPanel::ColorMagicMaskPanel(
     layout->setSpacing(3);
 
     m_ai = new QLabel(tr("Optional AI: outlines a person or object with a model that runs on this "
-                         "computer (MobileSAM). Nothing is sent anywhere."),
+                         "computer. Nothing is sent anywhere."),
         this);
     m_ai->setObjectName(QStringLiteral("MagicMaskAiNote"));
     m_ai->setWordWrap(true);

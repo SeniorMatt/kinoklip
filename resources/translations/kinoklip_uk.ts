@@ -45865,6 +45865,10 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
         <source>Download the SAM 2.1 model (83 MB), which follows the subject through the video. Nothing is downloaded until you ask.</source>
         <translation>Завантажити модель SAM 2.1 (83 МБ), яка стежить за об’єктом у всьому відео. Без вашого прохання нічого не завантажується.</translation>
     </message>
+    <message>
+        <source>Optional AI: outlines a person or object with a model that runs on this computer. Nothing is sent anywhere.</source>
+        <translation>Необов'язковий ШІ: виділяє людину або предмет моделлю, що працює на цьому комп'ютері. Нічого нікуди не надсилається.</translation>
+    </message>
 </context>
 <context>
     <name>kk::PuppetPanel</name>

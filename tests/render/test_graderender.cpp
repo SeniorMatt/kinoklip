@@ -18,6 +18,7 @@
 #include "render/RenderCacheKeys.h"
 #include "render/TimelineEval.h"
 
+#include <QRegularExpression>
 #include <QFile>
 #include <QPainter>
 #include <QTemporaryDir>
@@ -633,6 +634,13 @@ class TestGradeRender : public QObject
     }
 
 private slots:
+    // The small corrector programs fall back to the big one when they do not compile: the
+    // picture stays right, so only the warning shows that they are broken.
+    void init()
+    {
+        QTest::failOnWarning(QRegularExpression(QStringLiteral("corrector (variant|chain) failed")));
+    }
+
     void gradeLutMatchesTheGrade()
     {
         // Generate 3D LUT: the table, read back with the CUBE reader, gives the grade's colours
