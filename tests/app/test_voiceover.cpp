@@ -826,9 +826,18 @@ private slots:
         const std::vector<float> block(4800, 0.25f);
         for (int i = 0; i < 35; ++i) // 3.5 s, never closed
             QVERIFY(w.write(block.data(), 4800));
-        const Fixture::Wav wav = Fixture::readWav(path);
-        QVERIFY(wav.ok);
-        QVERIFY(wav.ch0.size() >= size_t(3 * kRate)); // at most the last second is lost
+        // What a crash would leave: the header describes what was there a moment ago.
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        const QByteArray bytes = file.readAll();
+        QVERIFY(bytes.size() >= 44);
+        QCOMPARE(bytes.left(4), QByteArray("RIFF"));
+        QCOMPARE(bytes.mid(36, 4), QByteArray("data"));
+        quint32 data = 0;
+        for (int i = 3; i >= 0; --i)
+            data = (data << 8) | quint8(bytes[40 + i]);
+        QVERIFY(data >= quint32(3 * kRate * 3)); // at most the last second is lost
+        QVERIFY(qsizetype(data) <= bytes.size() - 44);
     }
 
     void recordFolderOfTheProject()
