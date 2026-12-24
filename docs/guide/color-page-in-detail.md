@@ -54,7 +54,8 @@ numbers (0 - 1023, 0 - 255, percent or 0.0 - 1.0) and the **Gain**, the brightne
    a wipe in the viewer instead). The clip gets that grade.
 3. Right-click a still for more: **Apply Grade to Selected Clips**, **Append Node Graph** (adds
    the still's nodes after the clip's own instead of replacing them), **Display Node Graph**,
-   **Wipe with This Still** (compare the current clip with the still side by side; drag the line
+   **Match Clip Colors to This Still…** (see
+   [Use a LUT](use-a-lut.md#match-a-reference-picture)), **Wipe with This Still** (compare the current clip with the still side by side; drag the line
    in the viewer), **Move to Album**, **Copy to Album**, **Import Still…**, **Export Still…**
    (a PNG, TIFF, JPEG or DPX picture and a `.kkgrade` grade file beside it), **Rename…** and
    **Delete Still**.

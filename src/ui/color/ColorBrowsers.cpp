@@ -684,6 +684,11 @@ QMenu* ColorGallery::buildMenu(quint64 id, QWidget* parent)
     QAction* graph = menu->addAction(tr("Display Node Graph"));
     graph->setObjectName(QStringLiteral("GalleryDisplayGraph"));
     connect(graph, &QAction::triggered, this, [this, id] { displayNodeGraph(id); });
+    QAction* match = menu->addAction(tr("Match Clip Colors to This Still…"));
+    match->setObjectName(QStringLiteral("GalleryMatch"));
+    const GalleryStill* picture = stillFor(id);
+    match->setEnabled(picture && !picture->image.isNull() && m_session && m_session->hasGrade());
+    connect(match, &QAction::triggered, this, [this, id] { Q_EMIT matchRequested(id); });
     menu->addSeparator();
     QAction* wipe = menu->addAction(tr("Wipe with This Still"));
     wipe->setObjectName(QStringLiteral("GalleryWipe"));

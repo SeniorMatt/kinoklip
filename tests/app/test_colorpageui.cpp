@@ -35,6 +35,7 @@
 #include "ui/color/ColorSizing.h"
 #include "ui/color/ColorTracker.h"
 #include "ui/color/ColorPalettes.h"
+#include "ui/color/ReferenceMatchDialog.h"
 #include "ui/color/ColorSession.h"
 #include "ui/color/ColorViewerOverlay.h"
 #include "ui/color/ColorWidgets.h"
@@ -2104,9 +2105,9 @@ private slots:
         QCOMPARE(page->currentPalette(), ColorPage::Palette::Tracker);
     }
 
-    void filmLooksInTheLutList()
+    void filmLooksAndMatchReference()
     {
-        Fixture f(2);
+        Fixture f(2, true);
         f.showPage();
         LutBrowser* luts = f.page()->luts();
         f.page()->showPalette(ColorPage::Palette::Luts);
@@ -2114,6 +2115,32 @@ private slots:
         QCOMPARE(looks->childCount(), filmlooks::ids().size());
         Q_EMIT luts->tree()->itemDoubleClicked(looks->child(0), 0);
         QCOMPARE(f.grade(f.clips[0]).nodes[0].lutPath, filmlooks::path(filmlooks::ids().first()));
+        QVERIFY(luts->findChild<QToolButton*>(QStringLiteral("LutMatchReference")));
+
+        QTemporaryDir dir;
+        QImage orange(64, 36, QImage::Format_RGB32);
+        orange.fill(QColor(210, 140, 60));
+        const QString picture = dir.filePath(QStringLiteral("orange.png"));
+        QVERIFY(orange.save(picture));
+        ColorSession* session = f.page()->session();
+        ReferenceMatchDialog dialog(session, &f.project, f.page()->frames());
+        dialog.addFile(picture);
+        dialog.strengthSlider()->setValue(50);
+        QString error;
+        QVERIFY2(dialog.apply(&error), qPrintable(error));
+        ClipGrade grade = f.grade(f.clips[0]);
+        const GradeNode* n = grade.node(grade.output);
+        QVERIFY(n);
+        QCOMPARE(n->label, QStringLiteral("Reference Match"));
+        QCOMPARE(n->value(gradekeys::Mix, 0), 0.5);
+        QVERIFY(QFile::exists(n->lutPath));
+        const qsizetype nodes = grade.nodes.size();
+        // Again: the node is replaced, not stacked.
+        QVERIFY2(dialog.apply(&error), qPrintable(error));
+        QCOMPARE(f.grade(f.clips[0]).nodes.size(), nodes);
+        const QString out = dir.filePath(QStringLiteral("match.cube"));
+        QVERIFY2(dialog.exportLut(out, &error), qPrintable(error));
+        QVERIFY(render::loadCubeLut(out));
     }
 
     void lutBrowserAndKeyPanel()

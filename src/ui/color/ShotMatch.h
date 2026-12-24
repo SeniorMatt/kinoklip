@@ -4,6 +4,8 @@
 // corrector node with ordinary wheel and saturation values, all clips in one undo step.
 #pragma once
 
+#include "render/ColorMatch.h"
+
 #include <QImage>
 #include <QVector>
 
@@ -15,6 +17,7 @@ namespace kk {
 
 class Project;
 struct TimelineData;
+struct ClipGrade;
 
 namespace shotmatch {
 
@@ -33,6 +36,14 @@ struct Result
     int skipped = 0; ///< no picture, locked, too little to judge or already matching
     bool cancelled = false; ///< nothing was changed
 };
+
+/// Adds to @p samples the pixels of several frames of clip @p clipId as it enters a new node,
+/// without the node labelled @p label that an earlier match added. False: cancelled.
+bool sampleClip(const TimelineData& data, quint64 clipId, const QString& label,
+    const RenderFn& render, std::vector<colormatch::Rgb>& samples,
+    const std::function<bool()>& frameDone = {});
+/// Takes the node labelled @p label off the end of @p grade.
+void removeLastNode(ClipGrade& grade, const QString& label);
 
 /// Matches @p clipIds of timeline @p timelineUid to clip @p referenceId. A clip that was
 /// matched before gets its "Shot Match" node replaced.

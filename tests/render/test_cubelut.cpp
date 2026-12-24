@@ -6,6 +6,7 @@
 #include "core/FilmLooks.h"
 #include "core/Grade.h"
 #include "core/LutPaths.h"
+#include "render/ReferenceMatch.h"
 #include "render/CubeLut.h"
 #include "render/GradeEval.h"
 #include "ui/common/InputLutMenu.h"
@@ -323,6 +324,68 @@ private slots:
             grade.node(node)->lutPath);
     }
 
+    // ---- Match Reference (render/ReferenceMatch.h) ----
+
+    void referenceMatch()
+    {
+        std::vector<colormatch::Rgb> source, reference;
+        for (int i = 0; i < 4000; ++i) {
+            const float a = float(i % 41) / 40, b = float(i % 17) / 16, c = float(i % 29) / 28;
+            source.push_back({0.2f + 0.5f * a, 0.2f + 0.5f * b, 0.2f + 0.5f * c});
+            // Warmer, brighter, flatter.
+            reference.push_back({0.42f + 0.45f * a, 0.33f + 0.4f * b, 0.2f + 0.35f * c});
+        }
+        const QVector<float> table = refmatch::build(source, reference);
+        QCOMPARE(table.size(), qsizetype(refmatch::kSize) * refmatch::kSize * refmatch::kSize * 3);
+        const float step = largestStep(table, refmatch::kSize);
+        QVERIFY2(step < 0.2f, qPrintable(QString::number(step)));
+        CubeLut lut;
+        lut.set3d(refmatch::kSize, table, QStringLiteral("t"));
+        const auto mean = [](const std::vector<colormatch::Rgb>& s) {
+            colormatch::Rgb m {0, 0, 0};
+            for (const auto& v : s) {
+                const colormatch::Rgb lab = refmatch::oklab(v);
+                for (size_t c = 0; c < 3; ++c)
+                    m[c] += lab[c] / float(s.size());
+            }
+            return m;
+        };
+        const auto distance = [](const colormatch::Rgb& a, const colormatch::Rgb& b) {
+            return std::hypot(std::hypot(a[0] - b[0], a[1] - b[1]), a[2] - b[2]);
+        };
+        std::vector<colormatch::Rgb> moved = source;
+        for (auto& v : moved)
+            lut.apply(v.data());
+        const float before = distance(mean(source), mean(reference));
+        const float after = distance(mean(moved), mean(reference));
+        qInfo("mean distance %.4f -> %.4f", double(before), double(after));
+        QVERIFY(after < 0.3f * before);
+
+        // A picture matched to itself stays as it is.
+        const QVector<float> same = refmatch::build(source, source);
+        CubeLut identity;
+        identity.set3d(refmatch::kSize, same, QString());
+        for (const auto& v : {source[3], source[500], source[1234]}) {
+            float rgb[3] = {v[0], v[1], v[2]};
+            identity.apply(rgb);
+            for (int c = 0; c < 3; ++c)
+                QVERIFY(std::abs(rgb[c] - v[size_t(c)]) < 0.02f);
+        }
+
+        // The written file reads back; at strength 0 it is the identity.
+        QString error;
+        CubeLut read;
+        QVERIFY2(read.parse(refmatch::toCube(table, 1.0, QStringLiteral("a \"b\"")), &error),
+            qPrintable(error));
+        for (qsizetype i = 0; i < table.size(); ++i)
+            QVERIFY(std::abs(read.data()[i] - table[i]) < 2e-6f);
+        QVERIFY(read.parse(refmatch::toCube(table, 0.0, QString()), &error));
+        float rgb[3] = {0.25f, 0.5f, 0.75f};
+        read.apply(rgb);
+        QVERIFY(std::abs(rgb[0] - 0.25f) < 1e-5f && std::abs(rgb[2] - 0.75f) < 1e-5f);
+
+        QVERIFY(refmatch::build(source, {}).isEmpty());
+    }
 };
 
 QTEST_MAIN(TestCubeLut)
