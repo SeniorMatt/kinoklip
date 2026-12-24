@@ -5,6 +5,7 @@
 #include "core/FileParams.h"
 #include "core/NodeRegistry.h"
 #include "pack/ProjectArchive.h"
+#include "pack/ProjectPackage.h"
 #include "render/CompScene3D.h"
 #include "render/Model3D.h"
 
@@ -674,6 +675,62 @@ private slots:
         for (const char* file : {"out/Models/001/a.obj", "out/Models/001/a.mtl",
                  "out/Models/001/pics/red.png"})
             QVERIFY2(QFileInfo(dir.filePath(file)).isFile(), file);
+    }
+
+    void singleFileProjectCarriesTheModel()
+    {
+        QTemporaryDir tmp;
+        QDir dir(tmp.path());
+        QVERIFY(dir.mkpath("src/pics"));
+        const QDir in(dir.filePath("src"));
+        QImage red(4, 4, QImage::Format_RGB32);
+        red.fill(Qt::red);
+        QVERIFY(red.save(in.filePath("pics/red.png")));
+        write(in, "a.mtl", "newmtl m\nmap_Kd pics/red.png\n");
+        const QString obj = write(in, "a.obj",
+            "mtllib a.mtl\nv 0 0 0\nv 1 0 0\nv 0 1 0\nusemtl m\nf 1 2 3\n");
+        const QString linked = write(in, "p.kkproj",
+            json(QJsonObject {{"nodes",
+                QJsonArray {QJsonObject {{"statics", QJsonObject {{"modelPath", obj}}}}}}}));
+        const QString single = dir.filePath("p.kinoklip");
+        const auto packed = pack::packProject(linked, single);
+        QVERIFY2(packed.status == pack::Status::Ok, qPrintable(packed.error));
+        QVERIFY(packed.skipped.isEmpty());
+        QVERIFY(QDir(in.path()).removeRecursively());
+
+        const auto modelIn = [](const QByteArray& document) {
+            return QJsonDocument::fromJson(document)
+                .object()["nodes"]
+                .toArray()[0]
+                .toObject()["statics"]
+                .toObject()["modelPath"]
+                .toString();
+        };
+        const auto check = [&modelIn, &single] {
+            QString error;
+            const auto package = pack::ProjectPackage::open(single, false, &error);
+            QVERIFY2(package, qPrintable(error));
+            const QString path = modelIn(package->document());
+            const m3::Model model = m3::read(path);
+            QVERIFY2(model.error.isEmpty(), qPrintable(path + model.error));
+            QVERIFY2(model.warnings.isEmpty(), qPrintable(model.warnings.join(' ')));
+            QVERIFY(model.parts[0].mesh.textured);
+        };
+        check();
+        // Compact keeps the files beside the model.
+        const auto compacted = pack::compactProject(single);
+        QVERIFY2(compacted.status == pack::Status::Ok, qPrintable(compacted.error));
+        QVERIFY(compacted.removedMedia.isEmpty());
+        check();
+        QVERIFY(pack::verifyContainer(single).ok);
+        const auto unpacked = pack::unpackProject(single, dir.filePath("out"));
+        QVERIFY2(unpacked.status == pack::Status::Ok, qPrintable(unpacked.error));
+        QFile project(unpacked.projectFile);
+        QVERIFY(project.open(QIODevice::ReadOnly));
+        const QString entry = modelIn(project.readAll());
+        const m3::Model out = m3::read(QDir(dir.filePath("out")).filePath(entry));
+        QVERIFY2(out.error.isEmpty(), qPrintable(entry + out.error));
+        QVERIFY(out.parts[0].mesh.textured);
     }
 
     void damagedAndUnfriendlyFilesAreRefused()

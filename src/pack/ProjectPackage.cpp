@@ -6,6 +6,7 @@
 #include "pack/Crc32.h"
 #include "pack/EmbeddedMedia.h"
 #include "pack/FontFiles.h"
+#include "render/Model3D.h"
 #include "media/ImageSequence.h"
 
 #include <QCoreApplication>
@@ -165,6 +166,12 @@ QByteArray rewriteItems(const QByteArray& json, const std::function<void(QJsonOb
 /// core/LutPaths.h. Stored form: "<key>" = entry name, "<key>Embedded" = entry name.
 constexpr const char* kLutKeys[] = {"lut", "inputLut"};
 
+/// The keys whose files are stored like LUTs: the LUTs and the model of Model 3D nodes.
+QStringList storedFileKeys()
+{
+    return {QLatin1String(kLutKeys[0]), QLatin1String(kLutKeys[1]), QStringLiteral("modelPath")};
+}
+
 QJsonValue walkLuts(const QJsonValue& value, const std::function<void(QJsonObject&, const QString&)>& fn,
     const QStringList& keys)
 {
@@ -191,12 +198,21 @@ QJsonValue walkLuts(const QJsonValue& value, const std::function<void(QJsonObjec
 /// to the object are kept. Empty result when @p json is not a JSON object.
 QByteArray rewriteLuts(const QByteArray& json,
     const std::function<void(QJsonObject&, const QString&)>& fn,
-    const QStringList& keys = {QLatin1String(kLutKeys[0]), QLatin1String(kLutKeys[1])})
+    const QStringList& keys = storedFileKeys())
 {
     const QJsonDocument doc = QJsonDocument::fromJson(json);
     if (!doc.isObject())
         return {};
     return QJsonDocument(walkLuts(doc.object(), fn, keys).toObject()).toJson(QJsonDocument::Indented);
+}
+
+/// The model @p path and the files it reads, the model first.
+QStringList modelFiles(const QString& path)
+{
+    QStringList files = render::model3d::read(path).files;
+    files.removeDuplicates();
+    files.prepend(path);
+    return files;
 }
 
 /// Atomic replace of @p target by @p temp (same folder), then fsync of the folder.
@@ -311,7 +327,7 @@ QByteArray documentToStorage(const QByteArray& runtime, const QString& container
 QByteArray rewriteLutKeys(
     const QByteArray& json, const std::function<void(QJsonObject&, const QString&)>& fn)
 {
-    return rewriteLuts(json, fn);
+    return rewriteLuts(json, fn, {QLatin1String(kLutKeys[0]), QLatin1String(kLutKeys[1])});
 }
 
 QByteArray rewriteModelKeys(
@@ -591,13 +607,22 @@ QString sequenceFolder(const QString& entry)
         : QString();
 }
 
-/// True if @p entry is one of @p used, or a frame of a sequence among them.
+/// The folder whose entries belong to @p entry: a sequence's frames, or the data, materials
+/// and pictures of a 3D model ("media/<id>/").
+QString groupFolder(const QString& entry)
+{
+    return render::model3d::isModelFile(entry)
+        ? entry.section(QLatin1Char('/'), 0, 1) + QLatin1Char('/')
+        : sequenceFolder(entry);
+}
+
+/// True if @p entry is one of @p used, or a file that belongs to one of them.
 bool isUsedEntry(const QString& entry, const QStringList& used)
 {
     if (used.contains(entry))
         return true;
     return std::any_of(used.cbegin(), used.cend(), [&entry](const QString& u) {
-        const QString folder = sequenceFolder(u);
+        const QString folder = groupFolder(u);
         return !folder.isEmpty() && entry.startsWith(folder);
     });
 }
@@ -678,6 +703,62 @@ QString ProjectPackage::uniqueEntryName(const QString& fileName) const
     }
 }
 
+Status ProjectPackage::addModel(const QString& source, Added* a, qint64* done, qint64 total,
+    const Progress& progress, QString* error)
+{
+    const QStringList files = modelFiles(source);
+    QVector<Source> parts(files.size());
+    qint64 size = 0;
+    qint64 newest = 0;
+    for (qsizetype i = 0; i < files.size(); ++i) {
+        if (!resolveSource(files[i], &parts[i], error))
+            return Status::Failed;
+        size += parts[i].size;
+        newest = std::max(newest, parts[i].modifiedMs);
+    }
+    // The model and everything it reads, unchanged since it was stored: nothing to copy.
+    const QString key = sourceKey(parts[0].identity, size, newest);
+    for (const MediaRecord& r : std::as_const(m_media)) {
+        if (r.sourceKey == key) {
+            a->entry = r.entry;
+            a->path = embeddedPath(m_path, a->entry);
+            a->duplicate = true;
+            *done += size;
+            return Status::Ok;
+        }
+    }
+    // "media/<id>/model.gltf" with the other files at the same places beside it.
+    const QString main = uniqueEntryName(parts[0].fileName);
+    const QString folder = main.left(main.lastIndexOf(QLatin1Char('/')) + 1);
+    const QString directory = QFileInfo(files[0]).absolutePath();
+    const QString canonical = QFileInfo(directory).canonicalFilePath();
+    const QDir own(canonical.isEmpty() ? directory : canonical);
+    for (qsizetype i = 0; i < files.size(); ++i) {
+        const Source& s = parts[i];
+        const QString entry = i == 0 ? main : folder + own.relativeFilePath(files[i]);
+        uint32_t crc = 0;
+        const Status st = m_container->addFile(entry, s.filePath,
+            QDateTime::fromMSecsSinceEpoch(s.modifiedMs), progress, error, s.offset, s.size, &crc,
+            *done, total);
+        if (st != Status::Ok)
+            return st;
+        *done += s.size;
+        MediaRecord r;
+        r.entry = entry;
+        if (i == 0)
+            r.sourceKey = key;
+        r.size = s.size;
+        r.modifiedMs = s.modifiedMs;
+        r.crc32 = crc;
+        r.addedMs = QDateTime::currentMSecsSinceEpoch();
+        m_media.append(r);
+    }
+    a->entry = main;
+    a->path = embeddedPath(m_path, main);
+    a->bytes = size;
+    return Status::Ok;
+}
+
 Status ProjectPackage::addMedia(
     const QStringList& sources, QVector<Added>* added, const Progress& progress, QString* error)
 {
@@ -687,7 +768,15 @@ Status ProjectPackage::addMedia(
     for (const QString& path : sources) {
         Source s;
         const QStringList frames = QFileInfo(path).isFile() ? QStringList() : sequenceFiles(path);
-        if (!frames.isEmpty()) {
+        if (render::model3d::isModelFile(path)) {
+            for (const QString& file : modelFiles(path)) {
+                Source one;
+                if (!resolveSource(file, &one, error))
+                    return Status::Failed;
+                s.size += one.size;
+            }
+            s.identity = path;
+        } else if (!frames.isEmpty()) {
             for (const QString& frame : frames) {
                 Source one;
                 if (!resolveSource(frame, &one, error))
@@ -724,8 +813,10 @@ Status ProjectPackage::addMedia(
         Added a;
         a.source = sources[i];
         a.bytes = s.size;
-        if (s.filePath.isEmpty()) { // an image sequence
-            const Status st = addSequence(sources[i], &a, &done, total, progress, error);
+        if (s.filePath.isEmpty()) { // an image sequence or a 3D model
+            const Status st = render::model3d::isModelFile(sources[i])
+                ? addModel(sources[i], &a, &done, total, progress, error)
+                : addSequence(sources[i], &a, &done, total, progress, error);
             if (st != Status::Ok)
                 return fail(st);
             results.append(a);
@@ -992,7 +1083,9 @@ PackResult packProject(const QString& projectFile, const QString& containerPath,
             return; // built in, no file
         const QString source = lutSource(obj, key);
         if (source.isEmpty())
-            result.skipped.append(QStringLiteral("%1: LUT file missing (stays linked)")
+            result.skipped.append((key == QLatin1String("modelPath")
+                    ? QStringLiteral("%1: 3D model missing (stays linked)")
+                    : QStringLiteral("%1: LUT file missing (stays linked)"))
                                       .arg(QFileInfo(obj.value(key).toString()).fileName()));
         else if (!sources.contains(source))
             sources.append(source);
