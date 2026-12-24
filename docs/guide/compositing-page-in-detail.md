@@ -297,7 +297,7 @@ The same bar chooses the view: **Perspective**, **Top**, **Front**, **Right** or
 
 **Light and material.** Directional, Point and Spot lights have **Shadows** (off at first), **Shadow Softness** and **Shadow Quality**. A Shape3D or Text3D can use the **Standard (PBR)** material with **Metalness** and **Roughness**, glow with **Emission**, and a Shape3D takes pictures on **Roughness / Metal** (roughness in green, metalness in blue) and **Normal Map**.
 
-**Models and copies.** **Model 3D** reads OBJ (with its MTL), FBX, glTF and GLB files with their materials and pictures. A glTF or FBX model's animations play, also those made with bones or morph shapes: **Animation** picks one by number, **Speed** (negative: backwards), **Loop** and **Start Offset** say how it plays. Pictures and data must be in the model's folder or in the file. Models compressed with quantization, meshopt or Draco open too; KTX2 (Basis) pictures do not. **Duplicate 3D** repeats an object in a row, ring or stair. Shape3D also makes a torus.
+**Models and copies.** **Model 3D** reads OBJ (with its MTL), FBX, glTF and GLB files with their materials and pictures. A glTF or FBX model's animations play, also those made with bones or morph shapes: **Animation** picks one by name, **Speed** (negative: backwards), **Loop** and **Start Offset** say how it plays. Pictures and data must be in the model's folder or in the file. Models compressed with quantization, meshopt or Draco open too; KTX2 (Basis) pictures do not. **Duplicate 3D** repeats an object in a row, ring or stair. Shape3D also makes a torus.
 
 ## Paint
 

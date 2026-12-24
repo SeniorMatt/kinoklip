@@ -116,6 +116,16 @@ struct Model
 [[nodiscard]] std::shared_ptr<const QVector<scene3d::Mesh>> meshesAt(
     const std::shared_ptr<const Model>& model, int animation, double seconds, bool loop);
 
+/// The animation @p choice means: "2:Run" (place and name; the name wins when the file's
+/// order changed), "Run" or "2". Nothing, or nothing that fits: the first, or the nearest.
+[[nodiscard]] int animationIndex(const Model& model, const QString& choice);
+
+/// The choice string of animation @p i ("2:Run").
+[[nodiscard]] QString animationChoice(const Model& model, int i);
+
+/// True for the file names read() takes (by extension).
+[[nodiscard]] bool isModelFile(const QString& path);
+
 /// Reads the model at @p path now (tests; load() keeps what it read).
 [[nodiscard]] Model read(const QString& path);
 

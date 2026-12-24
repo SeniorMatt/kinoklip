@@ -27,8 +27,10 @@
 #include "ui/inspector/InspectorGlyphs.h"
 #include "ui/inspector/ParamGroupBox.h"
 #include "ui/inspector/ParamRows.h"
+#include "render/Model3D.h"
 #include "ui/common/UiFonts.h"
 
+#include <QCoreApplication>
 #include <QCheckBox>
 #include <QColorDialog>
 #include <QComboBox>
@@ -200,6 +202,28 @@ void CompInspector::syncProxy()
     m_proxy.effects.append(fx);
 }
 
+namespace {
+
+/// @p desc as a list of the animations of @p model, the stored @p chosen among them.
+ParamDescriptor animationList(
+    ParamDescriptor desc, const render::model3d::Model& model, const QString& chosen)
+{
+    desc.type = ParamType::Choice;
+    const int current = render::model3d::animationIndex(model, chosen);
+    for (int i = 0; i < model.animations.size(); ++i) {
+        const QString name = model.animations[i].name;
+        desc.choiceLabels << (name.isEmpty()
+                ? QCoreApplication::translate("kk::CompInspector", "Animation %1").arg(i + 1)
+                : name);
+        // The entry that plays carries the stored text, so the list shows it.
+        desc.choices << (i == current ? chosen : render::model3d::animationChoice(model, i));
+    }
+    desc.defStatic = desc.choices.value(0);
+    return desc;
+}
+
+} // namespace
+
 void CompInspector::rebuild()
 {
     const quint64 node = m_session ? m_session->currentNode() : 0;
@@ -208,6 +232,16 @@ void CompInspector::rebuild()
     syncProxy();
     // The Modifiers sections follow the modifiers (added, removed, connected elsewhere).
     QString signature;
+    // Model 3D lists the animations of its file: the list follows the file and the choice.
+    std::shared_ptr<const render::model3d::Model> model;
+    if (n && n->type == nodetypes::Model3D) {
+        const QString path = n->params.staticValue(nodekeys::ModelPath).toString();
+        if (!path.isEmpty())
+            model = render::model3d::load(path);
+        signature += path + n->params.staticValue(nodekeys::AnimationClip).toString();
+        for (int i = 0; model && i < model->animations.size(); ++i)
+            signature += render::model3d::animationChoice(*model, i);
+    }
     if (n) {
         signature += QString::number(n->instanceOf) + QLatin1Char('#') + (n->macro ? QLatin1Char('M') : QLatin1Char('-'));
         for (const MacroControl& c : n->controls)
@@ -299,6 +333,13 @@ void CompInspector::rebuild()
                     ref.scope = ParamScope::Effect;
                     ref.effectId = n->id;
                     ref.key = desc.key;
+                    if (model && !model->animations.isEmpty()
+                        && desc.key == nodekeys::AnimationClip) {
+                        box->addParam(ref, animationList(desc, *model,
+                                               n->params.staticValue(desc.key).toString()),
+                            *this);
+                        continue;
+                    }
                     box->addParam(ref, desc, *this);
                 }
             }

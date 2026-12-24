@@ -3,6 +3,8 @@
 // pictures, bounds checks and the OBJ / MTL reader are Kinoklip's.
 #include "render/Model3DRead.h"
 
+#include "pack/EmbeddedMedia.h"
+
 #define CGLTF_IMPLEMENTATION
 #include <cgltf.h>
 #include <meshoptimizer.h>
@@ -42,10 +44,19 @@ QString tr(const char* text)
 
 std::optional<QByteArray> readFile(const QString& path)
 {
-    QFile f(path);
-    if (!QFileInfo(path).isFile() || !f.open(QIODevice::ReadOnly) || f.size() > kMaxFileBytes)
+    if (QFileInfo(path).isFile()) {
+        QFile f(path);
+        if (!f.open(QIODevice::ReadOnly) || f.size() > kMaxFileBytes)
+            return std::nullopt;
+        return f.read(kMaxFileBytes);
+    }
+    pack::RangeFile in; // a file stored in a single-file project
+    if (!pack::mayBeEmbeddedPath(path) || !in.openPath(path) || in.size() > kMaxFileBytes)
         return std::nullopt;
-    return f.read(kMaxFileBytes);
+    QByteArray out(qsizetype(in.size()), Qt::Uninitialized);
+    if (in.read(0, out.data(), in.size()) != in.size())
+        return std::nullopt;
+    return out;
 }
 
 /// A picture from @p bytes, never larger than kMaxPictureSide, within the memory budget.
@@ -1114,6 +1125,35 @@ void readGltf(const QByteArray& data, const QString& folder, Model& out)
 
 } // namespace
 
+int animationIndex(const Model& model, const QString& choice)
+{
+    const int count = int(model.animations.size());
+    const qsizetype colon = choice.indexOf(QLatin1Char(':'));
+    bool isNumber = false;
+    const int number = (colon < 0 ? choice : choice.left(colon)).toInt(&isNumber);
+    const QString name = colon >= 0 && isNumber ? choice.mid(colon + 1)
+        : isNumber ? QString()
+                   : choice;
+    const int at = isNumber ? std::clamp(number - 1, 0, std::max(0, count - 1)) : 0;
+    if (!name.isEmpty() && at < count && model.animations[at].name != name)
+        for (int i = 0; i < count; ++i)
+            if (model.animations[i].name == name)
+                return i;
+    return at;
+}
+
+QString animationChoice(const Model& model, int i)
+{
+    return QString::number(i + 1) + QLatin1Char(':') + model.animations.value(i).name;
+}
+
+bool isModelFile(const QString& path)
+{
+    static const QStringList types {QStringLiteral("obj"), QStringLiteral("fbx"),
+        QStringLiteral("gltf"), QStringLiteral("glb")};
+    return types.contains(QFileInfo(path).suffix().toLower());
+}
+
 QString resolveInFolder(const QString& folder, const QString& name)
 {
     QString n = name;
@@ -1122,6 +1162,15 @@ QString resolveInFolder(const QString& folder, const QString& name)
     if (n.isEmpty() || n.startsWith(QLatin1Char('/')) || n.contains(QLatin1Char(':'))
         || n.contains(QChar(u'\0')))
         return {};
+    // Inside a single-file project the "folder" is a group of entries of the container.
+    if (pack::mayBeEmbeddedPath(folder + QLatin1Char('/')) && !QFileInfo(folder).isDir()) {
+        const QString inside = QDir::cleanPath(folder + QLatin1Char('/') + n);
+        pack::EntryLocation where;
+        return inside.startsWith(QDir::cleanPath(folder) + QLatin1Char('/'))
+                && pack::locateEmbedded(inside, &where)
+            ? inside
+            : QString();
+    }
     const QString root = QFileInfo(folder).canonicalFilePath();
     // canonicalFilePath() follows links and "..": what comes out must still be inside.
     const QString file = QFileInfo(QDir(folder).filePath(n)).canonicalFilePath();
@@ -1387,8 +1436,7 @@ Model read(const QString& path)
     Model out;
     const QFileInfo info(path);
     const QString ext = info.suffix().toLower();
-    if (ext != QLatin1String("obj") && ext != QLatin1String("gltf") && ext != QLatin1String("glb")
-        && ext != QLatin1String("fbx")) {
+    if (!isModelFile(path)) {
         out.error = tr("Only OBJ, glTF, GLB and FBX models can be read.");
         return out;
     }
@@ -1431,13 +1479,26 @@ Model read(const QString& path)
     return out;
 }
 
+namespace {
+
+/// When the file at @p path was last written, and its size (also inside a single-file project).
+std::pair<qint64, qint64> stampOf(const QString& path)
+{
+    const QFileInfo info(path);
+    pack::EntryLocation where;
+    if (!info.isFile() && pack::mayBeEmbeddedPath(path) && pack::locateEmbedded(path, &where))
+        return {where.modifiedMs, where.size};
+    return {info.lastModified().toMSecsSinceEpoch(), info.size()};
+}
+
+} // namespace
+
 std::shared_ptr<const Model> load(const QString& path)
 {
     struct Entry
     {
         QString path;
-        QDateTime modified;
-        qint64 size = 0;
+        std::pair<qint64, qint64> stamp;
         qint64 lookedAt = 0;
         std::shared_ptr<const Model> model;
     };
@@ -1451,16 +1512,14 @@ std::shared_ptr<const Model> load(const QString& path)
             continue;
         if (now - e.lookedAt < 2000)
             return e.model;
-        const QFileInfo info(path);
-        if (info.lastModified() == e.modified && info.size() == e.size) {
+        if (stampOf(path) == e.stamp) {
             e.lookedAt = now;
             return e.model;
         }
         cache.removeAt(i);
         break;
     }
-    const QFileInfo info(path);
-    Entry e {path, info.lastModified(), info.size(), now,
+    Entry e {path, stampOf(path), now,
         std::make_shared<const Model>(read(path))};
     cache.prepend(e);
     while (cache.size() > 6)
