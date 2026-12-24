@@ -4970,3 +4970,19 @@ One direction only, folder to project: Kinoklip never writes, renames, copies or
 | 371.2 | The picture is the rasterizer's: in flat areas at most 0.1 % of the pixels differ by more than 4 of 255, over the whole picture (edges, shadow borders) at most 2 % by more than 16. Tested on llvmpipe. | Done (test_glscene3d) |
 | 371.3 | The rasterizer draws instead, for that scene, when: flat objects lie in the same place, more than 8 lights besides ambient ones, more than 24 shadow maps (a point light has six) or 256 MB of them, over 20 000 triangles with partly see-through pictures, a picture or frame too large for the card, a shader or framebuffer that does not work, or an OpenGL error such as out of memory. Software OpenGL also uses the rasterizer, and so does macOS for now (not compared on a real Mac yet). `KK_GPU3D=0` forces the rasterizer, `KK_GPU3D=1` the card (also a software one). | Done (test_glscene3d whatItCannotDrawIsRefused) |
 | 371.4 | Meshes and pictures stay on the card while they are drawn (256 MB at most, less on small machines); what was not drawn for 120 frames is freed, as are shadow maps. Shadow maps and unchanged pictures are kept as with the rasterizer. | Done |
+
+## 377. Recording sound: the voice-over panel, sync, crash safety, the record folder
+
+Adds to section 75. Tests: `tests/app/test_voiceover.cpp` (vo).
+
+| # | Behaviour | Status |
+|---|-----------|--------|
+| 377.1 | A microphone button in the timeline tool bar of the Edit page and in the tool bar of the Cut page opens the Voice-Over panel: input, level meter, "Record onto" (an unlocked audio track or a new one), count-in, manual offset, "Mute the timeline while recording", Record / Stop. | Done (vo panelMetersRecordsAndAddsATrack) |
+| 377.2 | The input is open only while the panel is shown (for the meter) or a track is armed. Closing the panel releases what it opened; closing it while recording keeps the take. Nothing is recorded until Record is pressed. | Done (same test) |
+| 377.3 | "A new track" adds an audio track when Record is pressed (its own undo step, before the "Voice Over" step) and records onto it. | Done (same test) |
+| 377.4 | Sync: while recording, the delay is measured from what the sound device reports as heard: the head of the file before the first heard sample of the timeline is skipped (input delay included). Without a playing sound device the input's own delay is used, as in 75.16. | Done (vo delayIsMeasuredFromWhatIsHeard); true devices not measured |
+| 377.5 | The manual offset (-1000 to 1000 ms) is added to that. A negative total moves the clip later on the timeline. | Done (vo negativeOffsetStartsTheClipLater) |
+| 377.6 | "Mute the timeline while recording" silences the monitor output only and restores it afterwards. | Done (vo timelineIsMutedOnlyWhileRecording) |
+| 377.7 | The WAV header is brought up to date once a second of sound, so after a crash the file plays and at most about a second is lost. | Done (vo headerIsValidAfterAnAbort) |
+| 377.8 | Project Settings > General Options > "Record into" chooses the folder for takes (a plain name is a folder beside the project file; empty = "Voice Over" beside it). Saved in the project; a single-file project still copies takes into its file. | Done (vo recordFolderOfTheProject) |
+| 377.9 | macOS: the app declares why it uses the microphone and asks on first use. The Flatpak already has the `pulseaudio` socket, which covers recording. | Not verified on a Mac |

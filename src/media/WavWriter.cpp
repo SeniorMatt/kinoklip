@@ -52,6 +52,7 @@ bool WavWriter::open(const QString& path, int sampleRate, int channels, int bits
     close();
     m_error.clear();
     m_frames = 0;
+    m_headerFrames = 0;
     if (sampleRate < 1 || channels < 1 || (bits != 16 && bits != 24)) {
         m_error = QStringLiteral("Unsupported WAV format");
         return false;
@@ -99,7 +100,24 @@ bool WavWriter::write(const float* samples, int64_t frames)
         return false;
     }
     m_frames += frames;
+    // Once a second the header is brought up to date, so a crash leaves a file that plays.
+    if (m_frames - m_headerFrames >= m_rate && !patchHeader()) {
+        m_error = m_file.errorString();
+        return false;
+    }
     return true;
+}
+
+bool WavWriter::patchHeader()
+{
+    const quint64 dataBytes = std::min<quint64>(
+        quint64(m_frames) * quint64(m_channels * m_bits / 8), 0xffffffffull - 36);
+    const qint64 end = m_file.pos();
+    const bool ok = m_file.seek(0)
+        && m_file.write(header(m_rate, m_channels, m_bits, quint32(dataBytes))) >= 0
+        && m_file.seek(end) && m_file.flush();
+    m_headerFrames = m_frames;
+    return ok;
 }
 
 bool WavWriter::close()

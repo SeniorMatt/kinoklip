@@ -564,7 +564,7 @@ public:
         form->addRow(tr("Voice-over count-in"), m_countIn);
         m_latency = new QSpinBox;
         m_latency->setObjectName(QStringLiteral("VoiceOverLatency"));
-        m_latency->setRange(0, 1000);
+        m_latency->setRange(-1000, 1000);
         m_latency->setSuffix(tr(" ms"));
         m_latency->setValue(prefs::voiceOverLatencyMs());
         m_latency->setToolTip(tr("Milliseconds added on top of the input's own delay when a "

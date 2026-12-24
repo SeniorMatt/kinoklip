@@ -73,6 +73,18 @@ public:
     {
         if (m_source)
             return true;
+#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
+        // macOS asks the user the first time; the device is opened on the next try.
+        if (qApp->checkPermission(QMicrophonePermission {}) == Qt::PermissionStatus::Undetermined) {
+            qApp->requestPermission(QMicrophonePermission {}, qApp, [](const QPermission&) {});
+            if (qApp->checkPermission(QMicrophonePermission {})
+                != Qt::PermissionStatus::Granted) {
+                m_error = QCoreApplication::translate("kk::AudioInput",
+                    "Allow Kinoklip to use the microphone, then try again.");
+                return false;
+            }
+        }
+#endif
         m_source = new QAudioSource(m_device, m_format, this);
         m_io = m_source->start();
         if (!m_io || m_source->error() != QAudio::NoError) {

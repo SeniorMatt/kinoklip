@@ -22,6 +22,7 @@
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDialogButtonBox>
+#include <QFileDialog>
 #include <QFormLayout>
 #include <QFileInfo>
 #include <QHBoxLayout>
@@ -741,6 +742,22 @@ QWidget* ProjectSettingsDialog::buildGeneral()
     m_timelineStart->setToolTip(tr("Timecode of the first frame of new timelines. Each "
                                    "timeline keeps its own (Timeline Settings)."));
     form->addRow(tr("Timeline starting timecode"), m_timelineStart);
+    m_recordFolder = new QLineEdit;
+    m_recordFolder->setObjectName(QStringLiteral("RecordFolder"));
+    m_recordFolder->setPlaceholderText(tr("Voice Over (beside the project)"));
+    m_recordFolder->setToolTip(tr("The folder recorded sound is saved in. A name without a "
+                                  "path is a folder beside the project file."));
+    auto* browse = new QPushButton(tr("Browse…"));
+    connect(browse, &QPushButton::clicked, this, [this] {
+        const QString dir = QFileDialog::getExistingDirectory(
+            this, tr("Folder for Recordings"), m_recordFolder->text());
+        if (!dir.isEmpty())
+            m_recordFolder->setText(dir);
+    });
+    auto* folderRow = new QHBoxLayout;
+    folderRow->addWidget(m_recordFolder, 1);
+    folderRow->addWidget(browse);
+    form->addRow(tr("Record into"), folderRow);
     m_autosave = new QSpinBox;
     m_autosave->setObjectName(QStringLiteral("AutosaveMinutes"));
     m_autosave->setRange(0, kMaxAutosaveMinutes);
@@ -916,6 +933,7 @@ MediaCacheSettings ProjectSettingsDialog::cacheSettings() const
 ProjectSettings ProjectSettingsDialog::settings() const
 {
     ProjectSettings s;
+    s.recordFolder = m_recordFolder->text().trimmed();
     s.name = m_name->text().trimmed();
     if (s.name.isEmpty())
         s.name = m_project->name();
@@ -943,6 +961,7 @@ ProjectSettings ProjectSettingsDialog::settings() const
 void ProjectSettingsDialog::setSettings(const ProjectSettings& settings)
 {
     m_name->setText(settings.name);
+    m_recordFolder->setText(settings.recordFolder);
     m_width->setValue(settings.width);
     m_height->setValue(settings.height);
     selectResolutionPreset(m_preset, settings.width, settings.height);

@@ -14,6 +14,8 @@
 #include "core/Timeline.h"
 #include "media/WavWriter.h"
 #include "playback/AudioInput.h"
+#include "playback/MonitorControls.h"
+#include "ui/audio/VoiceOverPanel.h"
 #include "ui/audio/MixerPanel.h"
 #include "ui/audio/MixerStrip.h"
 #include "ui/audio/VoiceOverController.h"
@@ -26,7 +28,11 @@
 #include "ui/timeline/TimelinePanel.h"
 #include "ui/timeline/TimelineWidget.h"
 
+#include <QCheckBox>
+#include <QComboBox>
 #include <QElapsedTimer>
+#include <QPushButton>
+#include <QSpinBox>
 #include <QFile>
 #include <QMouseEvent>
 #include <QSettings>
@@ -761,6 +767,113 @@ private slots:
             QCOMPARE(text.count("\"Ctrl+Alt+R\""), 1);
             QVERIFY2(text.contains("\"transport.record\": [\"Ctrl+Alt+R\"]"), qPrintable(name));
         }
+    }
+    void delayIsMeasuredFromWhatIsHeard()
+    {
+        Fixture f;
+        f.latencyUs = 40000;
+        QVERIFY(f.vo->arm(f.a1()));
+        // Playback is first heard 0.1 s (4800 samples) after the take's first sample.
+        int64_t fed = 0;
+        f.vo->setHeardSource([&fed]() -> std::optional<double> {
+            const double heard = double(fed) / kRate + 0.04 - 0.1;
+            if (heard <= 0)
+                return std::nullopt;
+            return heard;
+        });
+        QVERIFY(f.vo->startRecording());
+        for (int i = 0; i < 100; ++i) {
+            fed += 480;
+            f.input->feedConstant(0.1f, 480);
+        }
+        f.vo->stopRecording();
+        const auto take = f.vo->lastTake();
+        QCOMPARE(take.sourceInUs, int64_t(100000));
+        QCOMPARE(take.clipStart, take.startFrame);
+    }
+
+    void negativeOffsetStartsTheClipLater()
+    {
+        QSettings().setValue(QLatin1String(prefs::kVoiceOverLatencyMs), -500);
+        Fixture f;
+        QVERIFY(f.recordTone(2.0));
+        const auto take = f.vo->lastTake();
+        const int64_t late = usToFramesCeil(500000, f.data().fps);
+        QCOMPARE(take.clipStart, take.startFrame + late);
+        QCOMPARE(take.sourceInUs, framesToUs(late, f.data().fps) - 500000);
+    }
+
+    void headerIsValidAfterAnAbort()
+    {
+        QTemporaryDir dir;
+        const QString path = dir.filePath(QStringLiteral("crash.wav"));
+        media::WavWriter w;
+        QVERIFY(w.open(path, kRate, 1, 24));
+        const std::vector<float> block(4800, 0.25f);
+        for (int i = 0; i < 35; ++i) // 3.5 s, never closed
+            QVERIFY(w.write(block.data(), 4800));
+        const Fixture::Wav wav = Fixture::readWav(path);
+        QVERIFY(wav.ok);
+        QVERIFY(wav.ch0.size() >= size_t(3 * kRate)); // at most the last second is lost
+    }
+
+    void recordFolderOfTheProject()
+    {
+        Fixture f;
+        ProjectSettings s = f.project.settings();
+        s.recordFolder = QStringLiteral("Takes");
+        f.project.setSettings(s);
+        QCOMPARE(f.vo->takeFolder(), f.dir.filePath(QStringLiteral("Takes")));
+        QVERIFY(f.recordTone(1.0));
+        QVERIFY(f.vo->lastTake().path.contains(QLatin1String("/Takes/")));
+        const QString file = f.dir.filePath(QStringLiteral("film.kkproj"));
+        QVERIFY(f.project.save(file));
+        Project again;
+        QVERIFY(again.load(file));
+        QCOMPARE(again.settings().recordFolder, QStringLiteral("Takes"));
+    }
+
+    void timelineIsMutedOnlyWhileRecording()
+    {
+        QSettings().setValue(QLatin1String(prefs::kVoiceOverMute), true);
+        Fixture f;
+        QVERIFY(!MonitorControls::shared().mute());
+        QVERIFY(f.vo->arm(f.a1()));
+        QVERIFY(f.vo->startRecording());
+        QVERIFY(MonitorControls::shared().mute());
+        f.input->feedTone(1.0);
+        f.vo->stopRecording();
+        QVERIFY(!MonitorControls::shared().mute());
+    }
+
+    void panelMetersRecordsAndAddsATrack()
+    {
+        Fixture f;
+        const size_t tracks = f.data().audioTracks.size();
+        {
+            VoiceOverPanel panel(f.ctx);
+            panel.show();
+            auto* target = panel.findChild<QComboBox*>(QStringLiteral("VoiceOverTrack"));
+            auto* record = panel.findChild<QPushButton*>(QStringLiteral("VoiceOverRecord"));
+            QVERIFY(target && record);
+            QVERIFY(f.vo->isArmed(f.a1())); // metered
+            target->setCurrentIndex(0); // a new track
+            emit target->activated(0);
+            QCOMPARE(f.vo->armedTrackId(), quint64(0));
+            QVERIFY(f.input && f.input->started);
+            record->click();
+            QVERIFY(f.vo->isRecording());
+            QCOMPARE(f.data().audioTracks.size(), tracks + 1);
+            f.input->feedTone(1.0);
+            record->click();
+            QVERIFY(f.vo->lastTake().clipId);
+            panel.hide();
+        }
+        QCOMPARE(f.vo->armedTrackId(), quint64(0));
+        QVERIFY(!f.input || !f.input->started);
+        f.project.undo(); // the take
+        f.project.undo(); // the track
+        QCOMPARE(f.data().audioTracks.size(), tracks);
     }
 };
 

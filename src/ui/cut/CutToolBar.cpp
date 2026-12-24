@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // CutToolBar implementation.
+#include "ui/audio/VoiceOverPanel.h"
 #include "ui/cut/CutToolBar.h"
 
 #include "ui/common/ActionRegistry.h"
@@ -116,6 +117,8 @@ CutToolBar::CutToolBar(AppContext& ctx, QWidget* parent)
             [b, transition] { b->setEnabled(transition->isEnabled()); });
         right->addWidget(b);
     }
+    if (m_ctx.voiceOver)
+        right->addWidget(makeVoiceOverButton(m_ctx, this, iconSize()));
     if (!r21) {
         m_bar->addSeparator();
         if (QToolButton* review = addActionButton("cut.fast_review", true))

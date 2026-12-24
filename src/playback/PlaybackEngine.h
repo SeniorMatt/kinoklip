@@ -345,6 +345,10 @@ public:
     [[nodiscard]] QualityMode qualityMode() const { return m_qualityMode; }
     /// Quality used for the next requests.
     [[nodiscard]] Quality currentQuality() const;
+    /// Seconds of the timeline heard since playback last started (sub-frame, latency
+    /// compensated); empty while stopped or until the sound device plays. Recording lines its
+    /// takes up with this.
+    [[nodiscard]] std::optional<double> heardSeconds() const;
     /// Mutes the sound (the clock becomes the wall clock).
     void setMuted(bool muted);
     [[nodiscard]] bool isMuted() const { return m_muted; }

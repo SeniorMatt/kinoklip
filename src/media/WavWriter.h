@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // WavWriter — writes a PCM WAV file from float samples, growing as samples arrive (voice-over
-// takes, spec 75). The sizes in the header are patched when the file is closed.
+// takes, spec 75). The sizes in the header are patched once a second of sound and when the file is closed.
 #pragma once
 
 #include <QFile>
@@ -36,11 +36,14 @@ public:
     [[nodiscard]] QString error() const { return m_error; }
 
 private:
+    bool patchHeader();
+
     QFile m_file;
     int m_rate = 48000;
     int m_channels = 1;
     int m_bits = 16;
     int64_t m_frames = 0;
+    int64_t m_headerFrames = 0; ///< frames the header on disk describes
     QString m_error;
 };
 

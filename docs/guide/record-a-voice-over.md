@@ -5,7 +5,14 @@ lined up with the picture. You need a microphone (or any audio input) connected 
 Use headphones for the timeline's sound: the microphone is never played back through the speakers,
 but the speakers' sound would reach the microphone.
 
-## Record
+## The microphone button
+
+On the **Edit** and **Cut** pages, click the microphone button in the timeline's tool bar. The
+small **Voice-Over** window shows the input with its level, the track to record onto (or **A new
+track**), the count-in, a manual offset and **Mute the timeline while recording**. Press
+**Record**, speak, press **Stop**. The microphone is only open while the window is shown.
+
+## Record from the track header
 
 1. Put the playhead where the narration starts. The timeline plays from there, so it must be
    before the end of the timeline.
@@ -32,6 +39,7 @@ covered.
 
 Every take is a WAV file called after the track and a number, for example **A1 take 1.wav**:
 
+- **Project Settings > General Options > Record into** chooses another folder.
 - In a normal project it is saved in a folder named **Voice Over** next to the project file.
 - In a single-file project it is copied into the project file, like any imported file.
 
@@ -49,11 +57,14 @@ Open **Preferences > System > Audio I/O**:
 
 ## If the voice comes in late
 
-A microphone and the computer need a moment to deliver the sound, so a recording is always a
-little behind what you said. Kinoklip subtracts the delay that the microphone reports, but many
-do not report it. If your voice is still late against the picture, raise **Voice-over extra
-latency** by 20 to 50 ms, record a short test and look again. The file keeps the whole
-recording, so you can also move the sound with **Slip**.
+A microphone and the computer need a moment to deliver the sound. Kinoklip measures that delay
+while it records and skips it. Not every sound device reports its delay correctly. If your voice
+is still late against the picture, raise the **Manual offset** (in the Voice-Over window, or
+**Voice-over extra latency** in Preferences) by 20 to 50 ms and record a short test; if it comes
+early, lower it below zero. The file keeps the whole recording, so you can also move the sound
+with **Slip**.
+
+The file is updated as it is written: after a crash you lose about a second of it at most.
 
 ## If something goes wrong
 
