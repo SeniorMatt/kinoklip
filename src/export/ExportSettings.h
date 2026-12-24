@@ -9,9 +9,11 @@
 #include "export/SubtitleExport.h"
 #include "render/LoudnessStandards.h"
 
+#include <QDateTime>
 #include <QJsonObject>
 #include <QSize>
 #include <QString>
+#include <QVector>
 
 #include <cstdint>
 
@@ -223,6 +225,9 @@ struct ExportSettings
     ClipNaming clipNaming = ClipNaming::ClipName;
     /// Individual clips: extra frames rendered before and after each clip (0..1000).
     int clipHandles = 0;
+    /// MP4, QuickTime, Matroska and WebM: the timeline markers of the rendered range become
+    /// chapters of the file (spec 380.14). Off by default and then not written to JSON.
+    bool chapters = false;
 
     /// The container descriptor (never null for a validated settings object).
     [[nodiscard]] const ContainerInfo* containerInfo() const { return findContainer(container); }
@@ -263,6 +268,25 @@ struct ExportSettings
 
     friend bool operator==(const ExportSettings&, const ExportSettings&) = default;
 };
+
+/// One chapter of a rendered file, in milliseconds from its start.
+struct ExportChapter
+{
+    int64_t startMs = 0;
+    int64_t endMs = 0;
+    QString title;
+};
+
+/// The chapters that the markers of @p timeline give the frames [@p first, @p end): one from each
+/// marker to the next, and one named "Start" before the first marker if it is not at the start
+/// (video sites ask for a chapter at 0:00). Empty without a marker in the range.
+[[nodiscard]] QVector<ExportChapter> markerChapters(
+    const TimelineData& timeline, int64_t first, int64_t end);
+
+/// The render file name with %{Project}, %{Timeline}, %{Date} (yyyy-MM-dd) and %{Time}
+/// (HH-mm) filled in; characters no file name can have become "-" (spec 380.13).
+[[nodiscard]] QString expandFileNameTokens(const QString& name, const QString& project,
+    const QString& timeline, const QDateTime& when);
 
 /// "/out/shot.png" → "/out/shot_%05d.png"; a path already containing "%" is returned as is.
 [[nodiscard]] QString sequencePattern(const QString& path);

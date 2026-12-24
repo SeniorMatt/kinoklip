@@ -116,6 +116,29 @@ bool MediaWriter::writeHeader(bool faststart, int startNumber, QString* error)
     return true;
 }
 
+void MediaWriter::addChapter(int64_t startMs, int64_t endMs, const QString& title)
+{
+    if (!m_fmt || m_headerWritten) {
+        return;
+    }
+    auto** chapters = static_cast<AVChapter**>(
+        av_realloc_array(m_fmt->chapters, m_fmt->nb_chapters + 1, sizeof(AVChapter*)));
+    if (!chapters) {
+        return;
+    }
+    m_fmt->chapters = chapters;
+    auto* chapter = static_cast<AVChapter*>(av_mallocz(sizeof(AVChapter)));
+    if (!chapter) {
+        return;
+    }
+    chapter->id = m_fmt->nb_chapters + 1;
+    chapter->time_base = AVRational {1, 1000};
+    chapter->start = startMs;
+    chapter->end = endMs;
+    av_dict_set(&chapter->metadata, "title", title.toUtf8().constData(), 0);
+    m_fmt->chapters[m_fmt->nb_chapters++] = chapter; // freed with the context
+}
+
 bool MediaWriter::write(
     AVPacket* packet, int streamIndex, AVRational encoderTimeBase, QString* error)
 {

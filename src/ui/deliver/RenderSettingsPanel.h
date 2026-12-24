@@ -220,6 +220,7 @@ private:
     QCheckBox* m_useSubfolder = nullptr;
     QLineEdit* m_subfolder = nullptr;
     QCheckBox* m_uniqueNames = nullptr;
+    QCheckBox* m_chapters = nullptr;
     QLabel* m_resultPath = nullptr;
     // File > Subtitle settings
     QFormLayout* m_fileForm = nullptr;

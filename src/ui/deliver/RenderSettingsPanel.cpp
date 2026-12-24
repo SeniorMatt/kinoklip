@@ -224,6 +224,12 @@ int headerLabelWidth(const QFont& font, std::initializer_list<QString> texts)
     return std::min(width, kLabelWidth);
 }
 
+QString fileNameTip()
+{
+    return RenderSettingsPanel::tr("The name of the rendered file. %{Project}, %{Timeline}, "
+                                   "%{Date} and %{Time} are filled in when the job is queued.");
+}
+
 /// A form with the spacing scale and labels in one aligned column.
 QFormLayout* makeForm(QWidget* page)
 {
@@ -654,6 +660,7 @@ QWidget* RenderSettingsPanel::buildClassicHeader()
 
     m_fileName = new QLineEdit;
     m_fileName->setObjectName(QStringLiteral("RenderFileName"));
+    m_fileName->setToolTip(fileNameTip());
     form->addRow(tr("Filename"), m_fileName);
     m_location = new QLineEdit;
     m_location->setObjectName(QStringLiteral("RenderLocation"));
@@ -715,6 +722,7 @@ QWidget* RenderSettingsPanel::buildResolveHeader()
 
     m_fileName = new QLineEdit;
     m_fileName->setObjectName(QStringLiteral("RenderFileName"));
+    m_fileName->setToolTip(fileNameTip());
     m_fileName->setMaximumWidth(kHeaderFieldWidth);
     const int headerWidth
         = headerLabelWidth(font(), {tr("Preset"), tr("Filename"), tr("Location")});
@@ -1135,6 +1143,11 @@ QWidget* RenderSettingsPanel::buildFileTab()
         tr("Adds _1, _2, ... to the name instead of overwriting an existing file."));
     m_uniqueNames->setChecked(settings.value(QLatin1String(kUniqueNamesKey), false).toBool());
     addField(form, QString(), m_uniqueNames);
+    m_chapters = new QCheckBox(tr("Chapters from markers"));
+    m_chapters->setObjectName(QStringLiteral("RenderChapters"));
+    m_chapters->setToolTip(tr("MP4, QuickTime, Matroska and WebM: every timeline marker in the "
+                              "range starts a chapter with the marker's name."));
+    addField(form, QString(), m_chapters);
 
     // Subtitle settings (Resolve's File tab): off by default; burn in, a separate file next
     // to the render, or a subtitle stream in the movie.
@@ -1440,7 +1453,10 @@ ExportSettings RenderSettingsPanel::settings() const
     if (m_subtitleCodec->currentIndex() >= 0)
         s.subtitles.embeddedCodec = m_subtitleCodec->currentData().toString();
 
-    QString name = m_fileName->text().trimmed();
+    s.chapters = m_chapters->isChecked();
+    QString name = expandFileNameTokens(m_fileName->text().trimmed(), m_ctx.project->name(),
+        m_ctx.project->timeline()->data().name, QDateTime::currentDateTime())
+                       .trimmed();
     if (name.isEmpty())
         name = tr("Untitled");
     QDir dir(m_location->text().trimmed());
@@ -1628,6 +1644,7 @@ void RenderSettingsPanel::setSettings(const ExportSettings& input)
     (s.individualClips ? m_individualClips : m_singleClip)->setChecked(true);
     selectData(m_clipNaming, int(s.clipNaming));
     m_clipHandles->setValue(s.clipHandles);
+    m_chapters->setChecked(s.chapters);
     m_subtitleExport->setChecked(s.subtitles.enabled);
     selectData(m_subtitleMode, int(s.subtitles.mode));
     selectData(m_subtitleFormat, int(s.subtitles.sidecarFormat));
