@@ -7,11 +7,14 @@
 //   KK_SESSION_SECONDS (default 20), then scrubbed for half as long (run it under a profiler).
 #include "../app/PerfUtil.h"
 #include "PlaybackTestUtil.h"
+#include "core/ParamKeys.h"
 #include "core/Project.h"
+#include "render/GlApi.h"
 #include "playback/PlaybackEngine.h"
 #include "render/Compositor.h"
 
 #include <QGuiApplication>
+#include <QStandardPaths>
 #include <QRandomGenerator>
 #include <QTemporaryDir>
 #include <QTest>
@@ -101,7 +104,7 @@ private Q_SLOTS:
                 const int64_t from = project.timeline()->playhead();
                 engine.play();
                 const bool moved = QTest::qWaitFor(
-                    [&] { return engine.currentFrame()->timelineFrame > from; }, 5000);
+                    [&] { return engine.currentFrame()->frame > from; }, 5000);
                 const qint64 movedMs = t.elapsed();
                 QTest::qWait(int(std::max<qint64>(0, 3000 - t.elapsed())));
                 const PlaybackEngine::Stats s = engine.stats();
@@ -114,7 +117,7 @@ private Q_SLOTS:
             engine.seek(180);
             project.timeline()->setPlayhead(180);
             QVERIFY(QTest::qWaitFor(
-                [&] { return engine.currentFrame()->timelineFrame == 180; }, 20000));
+                [&] { return engine.currentFrame()->frame == 180; }, 20000));
             QTest::qWait(300);
             play("3 s after a seek");
         }
@@ -191,8 +194,8 @@ private Q_SLOTS:
             engine.seek(frame);
             ++asked;
             QTest::qWait(16);
-            if (engine.currentFrame()->timelineFrame != last) {
-                last = engine.currentFrame()->timelineFrame;
+            if (engine.currentFrame()->frame != last) {
+                last = engine.currentFrame()->frame;
                 ++shown;
             }
         }
