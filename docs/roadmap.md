@@ -29,7 +29,6 @@ Version 0.20.0:
 
 - [ ] Platform: macOS version, rest: signing and notarization, Intel Macs, self-update, AI features, CLAP bundles (an Apple silicon preview is in the nightly builds) (owner, 2026-12-21)
 - [ ] Edit: cut to the beat: detect the beats of a music track as markers and snap or auto-cut clips to them
-- [ ] Effects: lens correction with lensfun profiles: distortion, vignetting and chromatic aberration of real lenses
 - [ ] Color: film emulation looks from open film profiles, and a LUT made from a reference picture
 - [ ] Audio: split a song into stems (vocals, drums, bass, other) with an open local model (optional AI)
 
@@ -141,6 +140,7 @@ Version 0.20.0:
 
 ## Done
 
+- [x] Effects: lens correction with lensfun profiles: distortion, vignetting and chromatic aberration of real lenses
 - [x] Tracking: add and remove points of a Planar Tracker shape after it was drawn (user request, #92)
 - [x] Background Removal: Keep / Remove brush to correct the model by hand
 - [x] Color: effects on a node, limited by its window or qualifier, with keyframes (specs 233, 372)
