@@ -103,6 +103,10 @@ start with Sync Lock off, untick **Sync Lock on new tracks** in **Preferences > 
 tracks keep their setting. **Auto Select** only decides which tracks cuts and other edits at the
 playhead reach. **Ctrl+Shift+[** and **Ctrl+Shift+]** trim to the playhead the same way.
 
+## Find boring shots
+
+**View > Boring Detector** washes clips that stay too long in red and very short jump cuts in yellow. **View > Boring Detector Limits…** sets both.
+
 ## Markers
 
 Press **M** to put a marker on the ruler at the playhead (with a clip selected, on the clip).

@@ -213,6 +213,8 @@ a("mark.delete_marker", "Delete Marker", ["Alt+M"], L)
 a("mark.delete_all_markers", "Delete All Markers", [], L, "Markers menu command without a default key")
 
 sec("Pages and view")
+a("view.boring_detector", "Boring Detector", [], U, "timeline view option in Resolve; no default key known")
+a("view.boring_detector_limits", "Boring Detector Limits", [], U, "no default key known")
 a("view.data_burn_in", "Data Burn-In", [], U, "Workspace > Data Burn-In in Resolve; no default key known")
 a("view.page_media", "Media Page", ["Shift+2"], S)
 a("view.page_cut", "Cut Page", ["Shift+3"], S)

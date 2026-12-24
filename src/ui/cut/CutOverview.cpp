@@ -12,6 +12,7 @@
 #include "ui/common/TimecodeFormat.h"
 #include "ui/common/UiAnimation.h"
 #include "ui/common/UiFonts.h"
+#include "ui/timeline/BoringDetector.h"
 #include "ui/timeline/TimelinePainter.h"
 
 #include "ui/common/ActionRegistry.h"
@@ -212,6 +213,9 @@ void CutOverview::paintEvent(QPaintEvent*)
             p.setPen(QPen(fill.darker(125), 1));
             p.setBrush(fill);
             p.drawRoundedRect(r, 3, 3);
+            if (const boring::Mark mark = boring::markOf(c.duration, d.fps, boring::limits());
+                mark != boring::Mark::None)
+                p.fillRect(r, boring::markColor(mark));
         }
     }
     p.setRenderHint(QPainter::Antialiasing, false);
@@ -276,6 +280,11 @@ void CutOverview::paintClassicTracks(QPainter& p) const
             const double x1 = std::max(x0 + 1.0, frameToX(double(c.end())));
             const QRectF r(x0, y + 1, x1 - x0, h - kRowGap - 2);
             p.fillRect(r, fill);
+            if (const boring::Mark mark = type == TrackType::Video
+                    ? boring::markOf(c.duration, d.fps, boring::limits())
+                    : boring::Mark::None;
+                mark != boring::Mark::None)
+                p.fillRect(r, boring::markColor(mark));
             // A thin edge so neighbouring clips stay apart at any zoom.
             p.fillRect(QRectF(x0, r.top(), 1, r.height()), mixColors(fill, sc.shadow, 0.5));
         }

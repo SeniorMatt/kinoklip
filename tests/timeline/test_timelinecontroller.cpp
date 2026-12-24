@@ -5,6 +5,7 @@
 #include "core/MediaPool.h"
 #include "core/Serialization.h"
 #include "ui/dialogs/SceneCutDialog.h"
+#include "ui/timeline/BoringDetector.h"
 #include "ui/timeline/TimelineController.h"
 
 #include <QAction>
@@ -451,6 +452,20 @@ private slots:
         t.f.project.undo();
         QCOMPARE(pool.items().size(), 2); // the clip and the timeline
         QVERIFY(pool.bins().isEmpty());
+    }
+
+    // Boring Detector: long clips and flash-short shots are marked, only while it is on.
+    void boringDetectorMarks()
+    {
+        boring::Limits l;
+        QCOMPARE(boring::markOf(1000, {25, 1}, l), boring::Mark::None); // off
+        l.on = true;
+        l.longSeconds = 8;
+        l.shortFrames = 15;
+        QCOMPARE(boring::markOf(201, {25, 1}, l), boring::Mark::Long);
+        QCOMPARE(boring::markOf(200, {25, 1}, l), boring::Mark::None);
+        QCOMPARE(boring::markOf(14, {25, 1}, l), boring::Mark::Short);
+        QCOMPARE(boring::markOf(15, {25, 1}, l), boring::Mark::None);
     }
 
     void stillsAndGenerators()

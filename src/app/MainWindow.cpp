@@ -3,6 +3,7 @@
 #include "app/MainWindow.h"
 #include "app/HoldTool.h"
 #include "ui/dialogs/BurnInDialog.h"
+#include "ui/timeline/BoringDetector.h"
 #include "ui/common/VimInput.h"
 #include "ui/common/VimOptions.h"
 #include "ui/timeline/TimelineController.h"
@@ -1262,6 +1263,23 @@ void MainWindow::connectAppActions()
             }
             dialog->show();
             dialog->raise();
+        });
+    QAction* boringAction = actions.action(QStringLiteral("view.boring_detector"));
+    boringAction->setChecked(boring::limits().on);
+    const auto repaintAll = [this] {
+        for (QWidget* w : findChildren<QWidget*>())
+            w->update();
+    };
+    connect(boringAction, &QAction::toggled, this, [repaintAll](bool on) {
+        boring::Limits l = boring::limits();
+        l.on = on;
+        boring::setLimits(l);
+        repaintAll();
+    });
+    connect(actions.action(QStringLiteral("view.boring_detector_limits")), &QAction::triggered,
+        this, [this, repaintAll] {
+            if (boring::editLimits(this))
+                repaintAll();
         });
     connect(actions.action(QStringLiteral("view.viewer_zoom_fit")), &QAction::triggered, this,
         [] { ViewerPanel::zoomTargetToFit(); });

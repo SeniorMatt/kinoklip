@@ -3,6 +3,7 @@
 // Rules for the hot loop: no QString formatting (names come from an elide cache), no
 // QPainterPath, no per-clip heap allocations (scratch buffers are members), cheap fillRect for
 // everything that can be a rectangle.
+#include "ui/timeline/BoringDetector.h"
 #include "ui/timeline/TimelinePainter.h"
 
 #include "core/ClipColors.h"
@@ -433,6 +434,14 @@ void TimelinePainter::paintRow(QPainter& p, const TimelinePaintInput& in, int ro
                 paintAnimatedClip(p, in, row, *track, track->clips[i]);
             else
                 paintClip(p, in, row, *track, track->clips[i]);
+            // Boring Detector: a wash over too long and too short shots.
+            if (track->type == TrackType::Video && boring::limits().on) {
+                const ClipData& c = track->clips[i];
+                const boring::Mark mark
+                    = boring::markOf(c.duration, in.data->fps, boring::limits());
+                if (mark != boring::Mark::None)
+                    p.fillRect(L.clipRect(row, c), boring::markColor(mark));
+            }
         }
         if (!m_ranges.empty() && from <= m_ranges.back().second + 2)
             m_ranges.back().second = range.second;

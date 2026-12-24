@@ -333,6 +333,8 @@ const ActionSpec kActions[] = {
     {"view", ">view.panels",          QT_TRANSLATE_NOOP("kk::StandardActions", "Show Panel in &Workspace")},
     {"view", "-"},
     {"view", ">view.viewer",          QT_TRANSLATE_NOOP("kk::StandardActions", "&Viewer")},
+    {"view", "view.boring_detector",  QT_TRANSLATE_NOOP("kk::StandardActions", "Bori&ng Detector"), "", true},
+    {"view", "view.boring_detector_limits", QT_TRANSLATE_NOOP("kk::StandardActions", "Boring Detector Limits…")},
     {"view", "view.data_burn_in",     QT_TRANSLATE_NOOP("kk::StandardActions", "Data &Burn-In…")},
     {"view", ">view.overlays",        QT_TRANSLATE_NOOP("kk::StandardActions", "Viewer &Overlays")},
     {"view.pages", "view.page_media",       QT_TRANSLATE_NOOP("kk::StandardActions", "&Media Page"), "page_media", true},
