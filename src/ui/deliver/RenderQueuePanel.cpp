@@ -13,9 +13,11 @@
 #include "ui/common/ThinProgressBar.h"
 #include "ui/common/VimRowOps.h"
 #include "ui/deliver/DeliverWidgets.h"
+#include "ui/dialogs/RemoteComputersDialog.h"
 #include "ui/common/UiFonts.h"
 
 #include <QApplication>
+#include <QComboBox>
 #include <QContextMenuEvent>
 #include <QCoreApplication>
 #include <QDir>
@@ -407,13 +409,37 @@ private:
     bool m_soundOnly = false;
 };
 
+std::optional<remote::Computer> RenderQueuePanel::computer() const
+{
+    for (const remote::Computer& c : remote::computers())
+        if (c.name == m_chosenComputer)
+            return c;
+    return std::nullopt;
+}
+
+void RenderQueuePanel::reloadComputers()
+{
+    m_renderOn->clear();
+    m_renderOn->addItem(tr("This Computer"), QString());
+    for (const remote::Computer& c : remote::computers())
+        m_renderOn->addItem(c.name, c.name);
+    m_renderOn->insertSeparator(m_renderOn->count());
+    // A name can never hold a line break: the mark of the entry that opens the dialog.
+    m_renderOn->addItem(tr("Set Up Computers..."), QStringLiteral("\n"));
+    const int found = m_renderOn->findData(m_chosenComputer);
+    if (found < 0)
+        m_chosenComputer.clear();
+    m_renderOn->setCurrentIndex(std::max(found, 0));
+}
+
 RenderQueuePanel::RenderQueuePanel(RenderQueue* queue, QWidget* parent)
     : PanelFrame(tr("Render Queue"), parent)
     , m_queue(queue)
 {
     markVimForm(this); // Vim mode: the buttons of the cards and of the panel are rows
     setPanelInfo(this, tr("Render Queue"),
-        tr("One card for each render job with its progress; Render All, Stop and Clear Finished."));
+        tr("One card for each render job with its progress; Render on chooses the computer; "
+           "Render All, Stop and Clear Finished."));
     setPanelKey(QStringLiteral("render_queue")); // in-app help: panel:render_queue
     m_r21 = style::resolveLook();
     if (m_r21)
@@ -473,6 +499,28 @@ RenderQueuePanel::RenderQueuePanel(RenderQueue* queue, QWidget* parent)
         m_summary->setContentsMargins(10, 0, 10, 6);
     m_summary->hide();
     layout->addWidget(m_summary);
+
+    // Where new jobs render: here, or on a computer the user set up (export/RemoteRender).
+    auto* where = new QHBoxLayout;
+    where->setContentsMargins(m_r21 ? 10 : 0, m_r21 ? 4 : 0, m_r21 ? 10 : 0, m_r21 ? 4 : 0);
+    auto* whereLabel = new QLabel(tr("Render on"));
+    m_renderOn = new QComboBox;
+    m_renderOn->setObjectName(QStringLiteral("renderOn"));
+    m_renderOn->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    m_renderOn->setMinimumContentsLength(10);
+    where->addWidget(whereLabel);
+    where->addWidget(m_renderOn, 1);
+    layout->addLayout(where);
+    reloadComputers();
+    connect(m_renderOn, &QComboBox::activated, this, [this](int i) {
+        if (m_renderOn->itemData(i).toString() != QLatin1String("\n")) {
+            m_chosenComputer = m_renderOn->itemData(i).toString();
+            return;
+        }
+        RemoteComputersDialog dialog(this);
+        dialog.exec();
+        reloadComputers();
+    });
 
     if (m_r21) {
         auto* footer = new deliver::Band(deliver::Band::Fill::Panel);

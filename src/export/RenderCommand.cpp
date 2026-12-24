@@ -111,7 +111,13 @@ RenderOutcome renderProject(Project& project, const QString& outPath, const QStr
     const TimelineData& tl = project.timeline()->data();
     settings.range
         = (tl.markIn >= 0 && tl.markOut > tl.markIn) ? RangeMode::InOut : RangeMode::Entire;
+    return renderProject(project, settings, progress);
+}
 
+RenderOutcome renderProject(Project& project, const ExportSettings& settings,
+    const ExportJob::ProgressCallback& progress)
+{
+    RenderOutcome outcome;
     std::unique_ptr<Compositor> compositor;
     if (settings.hasVideo()) {
         compositor = std::make_unique<Compositor>();

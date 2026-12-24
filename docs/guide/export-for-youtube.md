@@ -81,6 +81,18 @@ Press **Pause** on the job, fix the timeline, then press **Go Back…** on the j
 from the first change**). Only the part after that point is rendered again. **Stop** keeps what is
 rendered too, until you remove the job. This works for H.264 and H.265 movie files.
 
+## Render on another computer
+
+If you have a second computer that you can reach with SSH without typing a password, and
+Kinoklip is installed on it, a job can render there while you keep working here.
+
+1. Under the render queue, open **Render on** and choose **Set Up Computers...**. Add the computer and press **Test Connection**.
+2. Choose it under **Render on**, then press **Add to Render Queue** and **Render All**.
+
+The project and the media it uses are sent over, the finished file comes back to the place you
+chose, and the copy on the other computer is removed. Fonts, LUTs and plugins travel only as far
+as a single-file project takes them: install the plugins you use on both computers.
+
 ## If something goes wrong
 
 - **"Nothing to render: the timeline is empty."** Put some clips on the timeline first, on the

@@ -384,15 +384,24 @@ CommandResult CommandRegistry::execute(
             if (!QFileInfo(ctx.projectPath).isFile())
                 return CommandResult::failure(QStringLiteral("file_not_found"),
                     QStringLiteral("project file %1 does not exist").arg(ctx.projectPath));
-            if (pack::isContainerFile(ctx.projectPath))
+            // A single-file project is only read by `render` (remote rendering sends one).
+            const bool packed = pack::isContainerFile(ctx.projectPath);
+            if (packed && spec.name != QLatin1String("render"))
                 return CommandResult::failure(QStringLiteral("packed_project"),
                     QStringLiteral("%1 is a single-file project; the commands read ordinary "
                                    "project files only. Unpack it first (File > Unpack "
                                    "Project...) and use the .kkproj file it makes.")
                         .arg(ctx.projectPath));
             QString error;
-            if (!project.load(ctx.projectPath, &error))
+            if (packed) {
+                const auto package = pack::ProjectPackage::open(ctx.projectPath, false, &error);
+                const QByteArray document = package ? package->document(&error) : QByteArray();
+                if (document.isEmpty()
+                    || !project.loadDocument(document, ctx.projectPath, &error))
+                    return CommandResult::failure(QStringLiteral("project_error"), error);
+            } else if (!project.load(ctx.projectPath, &error)) {
                 return CommandResult::failure(QStringLiteral("project_error"), error);
+            }
             render::fonts::useProjectFonts(project.fontRecords(), ctx.projectPath);
         }
         if (spec.use == ProjectUse::Modify && typed.contains(QStringLiteral("output")))

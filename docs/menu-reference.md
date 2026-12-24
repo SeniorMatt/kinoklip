@@ -643,7 +643,7 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 
 | Panel | What it is |
 |---|---|
-| Render Queue | One card for each render job with its progress; Render All, Stop and Clear Finished. |
+| Render Queue | One card for each render job with its progress; Render on chooses the computer; Render All, Stop and Clear Finished. |
 | Render Settings | Preset, file name and location, video, audio and file options and render range of the export; Add to Render Queue is here. |
 | Timeline | The timeline that will be rendered; click the ruler to choose the frame shown in the viewer. |
 | Timeline Viewer | Shows the picture of the timeline at the playhead, with transport controls. |

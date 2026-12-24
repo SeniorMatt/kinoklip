@@ -70,7 +70,7 @@ the timeline. A minus sign makes it negative (`--delta -8` moves an edge 8 frame
 | `transition list`, `effect list` | The ids of the transitions, effects, generators and titles, for `transition add --type`; add `--id` for the settings of one. |
 | `settings export`, `settings import` | Write all your settings to one file, or read one back (see [Move your settings to another computer](move-your-settings-to-another-computer.md)). `settings import` can only be run by you at the command line, never with `--live`. |
 | `log export` | Write the log of that run (system facts, decoders, playback statistics, warnings) to a text file: `kinoklip log export --file log.txt` (see [Send a log file with a bug report](send-a-log-file-with-a-bug-report.md)). Like `settings import` it can only be run by you at the command line, never with `--live`. |
-| `render` | Render to a file with a preset from the Deliver page, for example `--preset youtube_1080p`; progress is shown on the error output. |
+| `render` | Render to a file with a preset from the Deliver page, for example `--preset youtube_1080p`, or with every setting from a JSON file (`--settings`); progress is shown on the error output. `render` also takes a single-file project (`.kinoklip`). |
 
 Commands that look at a timeline use the active one. Add `--timeline "Name"` (or its number
 from `timeline list`) to use another for that one command.

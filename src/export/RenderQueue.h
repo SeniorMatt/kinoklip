@@ -9,6 +9,7 @@
 #include <QObject>
 #include <QString>
 
+#include <atomic>
 #include <memory>
 
 class QThread;
@@ -16,6 +17,9 @@ class QThread;
 namespace kk {
 
 class Compositor;
+namespace remote {
+struct Task;
+}
 
 /// Sequential background render queue.
 ///
@@ -54,6 +58,8 @@ public:
         /// camera originals (the default).
         std::shared_ptr<const ProxyMap> proxies;
         Status status = Status::Queued;
+        /// Set: the job renders on another computer (RemoteRender), not here.
+        std::shared_ptr<const remote::Task> remote;
         ExportProgress progress;
         ExportResult result; ///< valid once finished
         bool resumable = true; ///< false: an "individual clips" job
@@ -79,6 +85,8 @@ public:
     /// Renders of this queue can be paused, taken back and continued (spec 338; the Deliver
     /// page's queue). Off by default: a cancelled render leaves nothing behind.
     void setResumable(bool resumable) { m_resumable = resumable; }
+    /// Job @p id renders with @p task on another computer: it cannot be paused or taken back.
+    void setRemote(quint64 id, std::shared_ptr<const remote::Task> task);
     /// Job @p id is not resumable ("individual clips").
     void setJobNotResumable(quint64 id);
     /// Pauses the rendering job @p id (no more frames are rendered until resume()).
@@ -145,6 +153,8 @@ private:
     Job* findJob(quint64 id);
     void startNext();
     void startJob(Job& job);
+    void startRemoteJob(Job& job);
+    void cancelRunning();
     static void discardParts(const Job& job);
     void onProgress(quint64 id, const ExportProgress& progress);
     void onFinished(quint64 id, const ExportResult& result);
@@ -155,6 +165,7 @@ private:
     quint64 m_onlyJob = 0; ///< start(id): render only this one
     QThread* m_thread = nullptr; ///< worker of the running job
     std::shared_ptr<ExportJob> m_running;
+    std::shared_ptr<std::atomic<bool>> m_remoteCancel; ///< set while a remote job runs
     quint64 m_runningId = 0;
     std::unique_ptr<Compositor> m_compositor;
     Compositor* m_external = nullptr; ///< setCompositor()
