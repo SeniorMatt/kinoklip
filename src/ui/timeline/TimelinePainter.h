@@ -79,7 +79,7 @@ struct VoiceOverPaint
 {
     bool present = false; ///< a voice-over controller exists (else the arm button is inert)
     bool available = false; ///< a microphone can be used (else the arm button is greyed out)
-    quint64 armedTrack = 0; ///< TrackData::id of the armed track, 0 = none
+    std::vector<quint64> armedTracks; ///< TrackData::id of the armed tracks
     bool recording = false; ///< count-in or recording under way
     float peak = 0.0f; ///< input level 0..1 linear
     bool clipped = false;

@@ -71,6 +71,17 @@ VoiceOverPanel::VoiceOverPanel(AppContext& ctx, QWidget* parent)
     m_mute = new QCheckBox(tr("Mute the timeline while recording"));
     m_mute->setObjectName(QStringLiteral("VoiceOverMute"));
     form->addRow(QString(), m_mute);
+    auto* monitor = new QCheckBox(tr("Hear the input (use headphones)"));
+    monitor->setObjectName(QStringLiteral("VoiceOverMonitor"));
+    form->addRow(QString(), monitor);
+    if (m_vo) {
+        monitor->setChecked(m_vo->monitoring());
+        connect(monitor, &QCheckBox::toggled, m_vo, &VoiceOverController::setMonitoring);
+        connect(m_vo, &VoiceOverController::inputChanged, monitor, [this, monitor] {
+            const QSignalBlocker block(monitor);
+            monitor->setChecked(m_vo->monitoring());
+        });
+    }
 
     m_status = new QLabel;
     m_status->setObjectName(QStringLiteral("VoiceOverStatus"));

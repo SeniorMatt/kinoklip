@@ -105,6 +105,19 @@ private:
 };
 
 /// Copies stored media to a "project file" folder, like a single-file project does.
+/// Remembers what input monitoring was asked to play.
+class FakeMonitor final : public AudioMonitor
+{
+public:
+    explicit FakeMonitor(size_t* played)
+        : m_played(played)
+    { }
+    void write(const std::vector<float>& block) override { *m_played += block.size(); }
+
+private:
+    size_t* m_played;
+};
+
 class FakeStore final : public MediaStore
 {
 public:
@@ -874,6 +887,64 @@ private slots:
         f.project.undo(); // the take
         f.project.undo(); // the track
         QCOMPARE(f.data().audioTracks.size(), tracks);
+    }
+    void twoTracksRecordOneChannelEach()
+    {
+        Fixture f;
+        f.channels = 2;
+        QVERIFY(f.vo->arm(f.a1()));
+        QVERIFY(f.vo->armAlso(f.a2()));
+        QCOMPARE(f.vo->channelFor(f.a1()), 0);
+        QCOMPARE(f.vo->channelFor(f.a2()), 1);
+        QVERIFY(f.vo->startRecording());
+        std::vector<float> block(9600);
+        for (size_t i = 0; i < 4800; ++i) {
+            block[i * 2] = 0.25f;
+            block[i * 2 + 1] = -0.5f;
+        }
+        for (int i = 0; i < 10; ++i)
+            emit f.input->samples(block);
+        const int steps = f.steps();
+        f.vo->stopRecording();
+        QCOMPARE(f.steps(), steps + 1);
+        const auto takes = f.vo->lastTakes();
+        QCOMPARE(takes.size(), size_t(2));
+        const Fixture::Wav one = Fixture::readWav(takes[0].path);
+        const Fixture::Wav two = Fixture::readWav(takes[1].path);
+        QCOMPARE(one.channels, 1);
+        QCOMPARE(two.channels, 1);
+        QVERIFY(std::abs(one.ch0.front() - 0.25f) < 0.001f);
+        QVERIFY(std::abs(two.ch0.front() + 0.5f) < 0.001f);
+        QVERIFY(takes[0].clipId && takes[1].clipId);
+        f.project.undo();
+        QVERIFY(f.data().audioTracks[1].clips.empty());
+    }
+
+    void oneChannelCannotRecordTwoTracks()
+    {
+        Fixture f;
+        QVERIFY(f.vo->arm(f.a1()));
+        QVERIFY(!f.vo->armAlso(f.a2()));
+        QVERIFY(!f.vo->isArmed(f.a2()));
+        QVERIFY(f.vo->isArmed(f.a1()));
+    }
+
+    void monitoringIsOffUntilAskedFor()
+    {
+        Fixture f;
+        size_t played = 0;
+        f.vo->setMonitorFactory([&played](int, int) -> std::unique_ptr<AudioMonitor> {
+            return std::make_unique<FakeMonitor>(&played);
+        });
+        QVERIFY(f.vo->arm(f.a1()));
+        f.input->feedConstant(0.1f, 480);
+        QCOMPARE(played, size_t(0));
+        f.vo->setMonitoring(true);
+        f.input->feedConstant(0.1f, 480);
+        QCOMPARE(played, size_t(480));
+        f.vo->setMonitoring(false);
+        f.input->feedConstant(0.1f, 480);
+        QCOMPARE(played, size_t(480));
     }
 };
 

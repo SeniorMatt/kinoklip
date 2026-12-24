@@ -564,7 +564,7 @@ void TimelineWidget::paintEvent(QPaintEvent* event)
     if (const VoiceOverController* vo = m_ctx.voiceOver) {
         in.voiceOver.present = true;
         in.voiceOver.available = vo->problemForDisplay().isEmpty();
-        in.voiceOver.armedTrack = vo->armedTrackId();
+        in.voiceOver.armedTracks = vo->armedTracks();
         in.voiceOver.recording = vo->state() != VoiceOverController::State::Idle;
         in.voiceOver.peak = vo->peak();
         in.voiceOver.clipped = vo->clipped();

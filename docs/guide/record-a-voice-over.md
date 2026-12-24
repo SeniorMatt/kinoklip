@@ -2,8 +2,8 @@
 
 Speak your narration while the video plays, and Kinoklip puts the recording on an audio track,
 lined up with the picture. You need a microphone (or any audio input) connected to the computer.
-Use headphones for the timeline's sound: the microphone is never played back through the speakers,
-but the speakers' sound would reach the microphone.
+Use headphones for the timeline's sound, or the speakers will reach the microphone. To hear
+yourself while recording, switch on **Monitor Input** (right-click **R**); it is off by default.
 
 ## The microphone button
 
@@ -28,8 +28,9 @@ track**), the count-in, a manual offset and **Mute the timeline while recording*
    end, the timeline plays and **REC** shows in the corner of the picture. Speak.
 5. Press **Space** (or **Stop**) to end the take.
 
-Only one track can be armed at a time: arming another track moves the red button. Click the red
-**R** again to disarm. Arming is not saved with the project.
+A click on another **R** moves the arm there. If your input has several channels (an audio
+interface with two microphones), **Shift+click** another **R** to record both at once, one channel
+each; right-click **R** > **Input Channel** chooses which. Click a red **R** again to disarm. Arming is not saved with the project.
 
 The recording is added to the track at the place where you pressed Record, over whatever was
 there, as one step: **Ctrl+Z** takes the whole take away again and restores the clips it

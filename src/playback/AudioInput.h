@@ -72,6 +72,21 @@ protected:
 using AudioInputFactory
     = std::function<std::unique_ptr<AudioInput>(const QByteArray& deviceId, QString* error)>;
 
+/// Where input monitoring sends the armed input (the default output device).
+class AudioMonitor
+{
+public:
+    virtual ~AudioMonitor() = default;
+    /// Plays a block of interleaved samples in the input's format; drops what does not fit.
+    virtual void write(const std::vector<float>& block) = 0;
+};
+
+/// Creates a monitor for input of @p sampleRate and @p channels; nullptr if it cannot.
+using AudioMonitorFactory = std::function<std::unique_ptr<AudioMonitor>(int sampleRate, int channels)>;
+
+/// QAudioSink on the default output with a short buffer.
+[[nodiscard]] AudioMonitorFactory qtAudioMonitorFactory();
+
 /// The factory for real hardware: QAudioSource on the chosen (or default) input device.
 [[nodiscard]] AudioInputFactory qtAudioInputFactory();
 

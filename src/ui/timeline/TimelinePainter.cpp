@@ -1826,7 +1826,9 @@ void TimelinePainter::paintHeaders(QPainter& p, const TimelinePaintInput& in)
                 onColor = toggledFace;
                 break;
             case HeaderButton::Arm:
-                on = in.voiceOver.armedTrack == track.id && track.id != 0;
+                on = std::find(in.voiceOver.armedTracks.begin(), in.voiceOver.armedTracks.end(),
+                         track.id)
+                != in.voiceOver.armedTracks.end();
                 onColor = in.voiceOver.recording ? sc().negative : sc().negative.darker(130);
                 break;
             default:
