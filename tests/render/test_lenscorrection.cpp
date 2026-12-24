@@ -288,7 +288,7 @@ private slots:
         clip.transform.setBase(keys::LensDistortion, -0.25);
         EffectInstance e = lensEffect(tl, QStringLiteral("Maker|Body"), QStringLiteral("Maker|Fish 8mm"));
         e.params.setStatic(k::LensDirection, fxchoice::LensAdd);
-        e.params.setBase(k::FocalLength, 8);
+        e.params.setBase(k::LensFocal, 8);
         clip.effects.append(e);
         const ClipData back = clipFromJson(clipToJson(clip));
         QCOMPARE(back.transform.value(keys::LensDistortion, 0), -0.25);

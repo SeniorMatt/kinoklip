@@ -130,9 +130,9 @@ void InspectorPanel::buildLensControls(
             if (!lensId.isEmpty())
                 e->params.setStatic(k::LensModel, lensId);
             if (focal > 0)
-                e->params.setBase(k::FocalLength, focal);
+                e->params.setBase(k::LensFocal, focal);
             if (aperture > 0)
-                e->params.setBase(k::Aperture, aperture);
+                e->params.setBase(k::LensAperture, aperture);
             if (distance > 0)
                 e->params.setBase(k::FocusDistance, distance);
         });

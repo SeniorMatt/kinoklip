@@ -146,7 +146,7 @@ Model makeModel(const Settings& s)
     auto hugin = [&](const CalibrationSet& c) {
         return realFocal / (kDiagonal35 / c.crop / std::hypot(c.aspect, 1.0) / 2.0);
     };
-    if (hasDistortion && s.distortion != 0) {
+    if (hasDistortion && s.distortion != 0 && d.k != std::array<double, 3> {}) {
         const double h = hugin(*set);
         m.distortion = s.distortion;
         m.dist = d.model;
@@ -202,8 +202,8 @@ Settings settingsFrom(const ParamSet& p, int64_t f, const Database& db)
     Settings s;
     s.camera = db.camera(p.statics.value(k::LensCamera).toString());
     s.lens = db.lens(p.statics.value(k::LensModel).toString());
-    s.focal = p.value(k::FocalLength, f, 0);
-    s.aperture = p.value(k::Aperture, f, 0);
+    s.focal = p.value(k::LensFocal, f, 0);
+    s.aperture = p.value(k::LensAperture, f, 0);
     s.distance = p.value(k::FocusDistance, f, 0);
     s.distortion = p.value(k::DistortionStrength, f, 100) / 100;
     s.vignetting = p.value(k::VignettingStrength, f, 100) / 100;
@@ -266,7 +266,8 @@ Warp makeWarp(const Settings& s, QSizeF size)
                         if (r < 0)
                             return false;
                         const double factor = r / q;
-                        if (std::abs(w.centreX + x * factor) > hw + 1e-6
+                        if (factor <= 0 // the polynomial folded over
+                            || std::abs(w.centreX + x * factor) > hw + 1e-6
                             || std::abs(w.centreY + y * factor) > hh + 1e-6)
                             return false;
                     }
@@ -274,8 +275,21 @@ Warp makeWarp(const Settings& s, QSizeF size)
             }
             return true;
         };
-        double lo = 0.2, hi = 5;
-        for (int i = 0; i < 30; ++i) {
+        // Walk from 1 to the first zoom on the other side, then halve: far outside its
+        // calibrated radius a polynomial may come back inside, which must not count.
+        double lo = 1, hi = 1;
+        if (inside(1)) {
+            while (lo > 0.2 && inside(lo)) {
+                hi = lo;
+                lo /= 1.05;
+            }
+        } else {
+            while (hi < 5 && !inside(hi)) {
+                lo = hi;
+                hi *= 1.05;
+            }
+        }
+        for (int i = 0; i < 20; ++i) {
             const double mid = 0.5 * (lo + hi);
             (inside(mid) ? hi : lo) = mid;
         }

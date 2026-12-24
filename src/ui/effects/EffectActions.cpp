@@ -321,9 +321,9 @@ EffectInstance newClipEffect(
             if (guess.lens) {
                 fx.params.setStatic(fxkeys::LensModel, guess.lens->id());
                 if (meta.focal > 0)
-                    fx.params.setBase(fxkeys::FocalLength, meta.focal);
+                    fx.params.setBase(fxkeys::LensFocal, meta.focal);
                 if (meta.aperture > 0)
-                    fx.params.setBase(fxkeys::Aperture, meta.aperture);
+                    fx.params.setBase(fxkeys::LensAperture, meta.aperture);
                 if (meta.distance > 0)
                     fx.params.setBase(fxkeys::FocusDistance, meta.distance);
             }

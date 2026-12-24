@@ -282,8 +282,8 @@ void EffectRegistry::registerVideoEffects()
             {
                 hidden(text(k::LensCamera, tr("Camera"), QString())),
                 hidden(text(k::LensModel, tr("Lens"), QString())),
-                number(k::FocalLength, tr("Focal Length"), 0, 2000, 0, 0.1, QStringLiteral("mm")),
-                number(k::Aperture, tr("Aperture (f/)"), 0, 64, 0, 0.1),
+                number(k::LensFocal, tr("Focal Length"), 0, 2000, 0, 0.1, QStringLiteral("mm")),
+                number(k::LensAperture, tr("Aperture (f/)"), 0, 64, 0, 0.1),
                 number(k::FocusDistance, tr("Focus Distance"), 0, 1000, 0, 0.1, QStringLiteral("m")),
                 number(k::DistortionStrength, tr("Distortion"), 0, 200, 100, 1, kPercent),
                 number(k::VignettingStrength, tr("Vignetting"), 0, 200, 100, 1, kPercent),

@@ -16,7 +16,7 @@
 #include <vector>
 
 namespace kk {
-class ParamSet;
+struct ParamSet;
 }
 
 namespace kk::lens {

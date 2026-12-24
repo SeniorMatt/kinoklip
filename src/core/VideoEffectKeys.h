@@ -257,8 +257,8 @@ inline const QString HazeColor = QStringLiteral("hazeColor");
 namespace fxkeys {
 inline const QString LensCamera = QStringLiteral("lensCamera"); ///< "Maker|Model"
 inline const QString LensModel = QStringLiteral("lensModel"); ///< "Maker|Model"
-inline const QString FocalLength = QStringLiteral("focalLength"); ///< mm, 0 = shortest
-inline const QString Aperture = QStringLiteral("lensAperture"); ///< f-number, 0 = widest
+inline const QString LensFocal = QStringLiteral("focalLength"); ///< mm, 0 = shortest
+inline const QString LensAperture = QStringLiteral("lensAperture"); ///< f-number, 0 = widest
 inline const QString FocusDistance = QStringLiteral("focusDistance"); ///< m, 0 = far
 inline const QString DistortionStrength = QStringLiteral("distortionStrength");
 inline const QString VignettingStrength = QStringLiteral("vignettingStrength");
