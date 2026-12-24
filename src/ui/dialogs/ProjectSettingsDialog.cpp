@@ -2,6 +2,7 @@
 // ProjectSettingsDialog implementation.
 #include "ui/dialogs/ProjectSettingsDialog.h"
 
+#include "core/ColorManagement.h"
 #include "core/EffectRegistry.h"
 #include "core/Preferences.h"
 #include "core/Project.h"
@@ -698,6 +699,45 @@ QWidget* ProjectSettingsDialog::buildColor()
     auto* layout = new QVBoxLayout(page);
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(metrics::kSpaceL);
+    layout->addWidget(subHeading(tr("Color Space")));
+    QFormLayout* managed = makeForm();
+    m_colorScience = new QComboBox;
+    m_colorScience->setObjectName(QStringLiteral("ColorScience"));
+    m_colorScience->addItem(tr("Kinoklip (unmanaged)"), false);
+    m_colorScience->addItem(tr("Color managed"), true);
+    m_colorScience->setToolTip(tr("Unmanaged uses every picture as it is. Color managed converts "
+                                  "each clip from its input color space to the timeline color "
+                                  "space, and the finished picture to the output color space."));
+    managed->addRow(tr("Color science"), m_colorScience);
+    auto spaceBox = [this](const char* name) {
+        auto* box = new QComboBox;
+        box->setObjectName(QLatin1String(name));
+        for (const cm::ColorSpace& space : cm::colorSpaces()) {
+            if (space.timeline)
+                box->addItem(cm::colorSpaceName(space), QString::fromLatin1(space.id));
+        }
+        return box;
+    };
+    m_timelineSpace = spaceBox("TimelineColorSpace");
+    m_timelineSpace->setToolTip(tr("The color space effects and grades work in."));
+    managed->addRow(tr("Timeline color space"), m_timelineSpace);
+    m_outputSpace = spaceBox("OutputColorSpace");
+    m_outputSpace->setToolTip(tr("The color space of the viewer and of rendered files."));
+    managed->addRow(tr("Output color space"), m_outputSpace);
+    m_spaceToneMapping = new QCheckBox(tr("Tone mapping"));
+    m_spaceToneMapping->setObjectName(QStringLiteral("ColorSpaceToneMapping"));
+    m_spaceToneMapping->setToolTip(tr("When a wide range (log, HDR) is converted to a smaller one, "
+                                      "bright light rolls off softly instead of clipping."));
+    managed->addRow(QString(), m_spaceToneMapping);
+    auto enable = [this] {
+        const bool on = m_colorScience->currentData().toBool();
+        m_timelineSpace->setEnabled(on);
+        m_outputSpace->setEnabled(on);
+        m_spaceToneMapping->setEnabled(on);
+    };
+    connect(m_colorScience, &QComboBox::currentIndexChanged, this, enable);
+    enable();
+    layout->addWidget(formWidget(managed));
     layout->addWidget(subHeading(tr("Output Tone Mapping")));
     QFormLayout* form = makeForm();
     m_toneMap = new QComboBox;
@@ -926,6 +966,10 @@ ProjectSettings ProjectSettingsDialog::settings() const
     s.retimeProcess = RetimeProcess(m_retimeProcess->currentData().toInt());
     s.toneMap.agx = m_toneMap->currentData().toInt() == 1;
     s.toneMap.look = s.toneMap.agx ? AgxLook(m_agxLook->currentData().toInt()) : AgxLook::None;
+    s.colorManagement.managed = m_colorScience->currentData().toBool();
+    s.colorManagement.timeline = m_timelineSpace->currentData().toString();
+    s.colorManagement.output = m_outputSpace->currentData().toString();
+    s.colorManagement.toneMapping = m_spaceToneMapping->isChecked();
     // The typed starting timecode, in frames of the chosen rate; unchanged text keeps the
     // current value (Project::setSettings() carries it over to a new rate).
     const ProjectSettings current = m_project->settings();
@@ -960,6 +1004,11 @@ void ProjectSettingsDialog::setSettings(const ProjectSettings& settings)
     m_toneMap->setCurrentIndex(settings.toneMap.agx ? 1 : 0);
     m_agxLook->setCurrentIndex(std::max(0, m_agxLook->findData(int(settings.toneMap.look))));
     m_agxLook->setEnabled(settings.toneMap.agx);
+    const cm::ColorManagement& colors = settings.colorManagement;
+    m_colorScience->setCurrentIndex(colors.managed ? 1 : 0);
+    m_timelineSpace->setCurrentIndex(std::max(0, m_timelineSpace->findData(colors.timeline)));
+    m_outputSpace->setCurrentIndex(std::max(0, m_outputSpace->findData(colors.output)));
+    m_spaceToneMapping->setChecked(colors.toneMapping);
     m_timelineStart->setText(timecode::format(settings.timelineStart, settings.fps));
     m_stdVideo->setCurrentIndex(std::max(0, m_stdVideo->findData(settings.stdVideoTransition)));
     m_stdAudio->setCurrentIndex(std::max(0, m_stdAudio->findData(settings.stdAudioTransition)));

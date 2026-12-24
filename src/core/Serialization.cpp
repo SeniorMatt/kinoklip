@@ -548,6 +548,22 @@ void animatedPathFromJson(const QJsonObject& o, AnimatedPath& path)
     }
 }
 
+QJsonObject colorManagementToJson(const cm::ColorManagement& m)
+{
+    return {{QLatin1String("managed"), m.managed}, {QLatin1String("timeline"), m.timeline},
+        {QLatin1String("output"), m.output}, {QLatin1String("toneMapping"), m.toneMapping}};
+}
+
+cm::ColorManagement colorManagementFromJson(const QJsonObject& o)
+{
+    cm::ColorManagement m;
+    m.managed = o.value(QLatin1String("managed")).toBool(false);
+    m.timeline = o.value(QLatin1String("timeline")).toString(m.timeline);
+    m.output = o.value(QLatin1String("output")).toString(m.output);
+    m.toneMapping = o.value(QLatin1String("toneMapping")).toBool(true);
+    return m;
+}
+
 QJsonObject attributesToJson(const ClipAttributes& a)
 {
     // Only what differs from the default is written (most items have no attributes).
@@ -570,6 +586,8 @@ QJsonObject attributesToJson(const ClipAttributes& a)
         o[QLatin1String("alphaMode")] = alphaModeToString(a.alphaMode);
     if (!a.inputLut.isEmpty())
         o[QLatin1String("inputLut")] = a.inputLut;
+    if (!a.inputColorSpace.isEmpty())
+        o[QLatin1String("inputColorSpace")] = a.inputColorSpace;
     if (a.channelFormat != d.channelFormat) {
         o[QLatin1String("channelFormat")] = channelFormatToString(a.channelFormat);
         o[QLatin1String("left")] = a.left;
@@ -603,6 +621,7 @@ ClipAttributes attributesFromJson(const QJsonObject& o)
     }
     a.alphaMode = alphaModeFromString(o.value(QLatin1String("alphaMode")).toString());
     a.inputLut = o.value(QLatin1String("inputLut")).toString();
+    a.inputColorSpace = o.value(QLatin1String("inputColorSpace")).toString();
     a.channelFormat = channelFormatFromString(o.value(QLatin1String("channelFormat")).toString());
     a.left = o.value(QLatin1String("left")).toInt(0);
     a.right = o.value(QLatin1String("right")).toInt(1);
@@ -914,6 +933,8 @@ QJsonObject timelineToJson(const TimelineData& data)
         o[QLatin1String("retimeProcess")] = retime::processToString(data.retimeProcess);
     if (data.toneMap.agx) // format 22
         o[QLatin1String("toneMap")] = toneMapToJson(data.toneMap);
+    if (!(data.colorManagement == cm::ColorManagement {}))
+        o[QLatin1String("colorManagement")] = colorManagementToJson(data.colorManagement);
     o[QLatin1String("markIn")] = qint64(data.markIn);
     o[QLatin1String("markOut")] = qint64(data.markOut);
     o[QLatin1String("nextId")] = qint64(data.nextId);
@@ -988,6 +1009,8 @@ bool timelineFromJson(
     if (data.retimeProcess == RetimeProcess::ProjectDefault)
         data.retimeProcess = RetimeProcess::Nearest;
     data.toneMap = toneMapFromJson(o.value(QLatin1String("toneMap")).toObject());
+    data.colorManagement
+        = colorManagementFromJson(o.value(QLatin1String("colorManagement")).toObject());
     auto fail = [error](const QString& why) {
         if (error)
             *error = QStringLiteral("invalid timeline: %1").arg(why);

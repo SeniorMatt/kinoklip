@@ -102,6 +102,9 @@ private:
     int m_lastError = 0;
     QString m_lastErrorText; ///< first FFmpeg error message of the last failed download
     FrameConverter m_converter; ///< for formats outside PixelFormat → Bgra
+public:
+    void setKeepHdr(bool keep) { m_converter.setKeepHdr(keep); }
+private:
 };
 
 } // namespace kk::media::detail

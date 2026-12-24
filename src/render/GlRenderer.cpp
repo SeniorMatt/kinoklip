@@ -450,6 +450,7 @@ void GlRenderer::shutdown()
         m_video.destroy(*m_kit);
         m_masks.destroy(*m_kit);
         m_grade.destroy(*m_kit);
+        m_outputColors.destroy(*m_kit);
         m_generators.destroy(*m_kit);
         m_comp.destroy(*m_kit);
         m_generated.clear();
@@ -788,6 +789,8 @@ void GlRenderer::render(RenderJob& job)
     m_media = job.media.get();
     m_waitForAi = rq.waitForAi;
     m_decoders.setCatchUp(rq.catchUp);
+    m_colors = tl.colorManagement;
+    m_decoders.setRawColor(m_colors.managed);
     m_hurry = {};
     if (rq.nearAfterMs > 0 || rq.hurry) {
         QElapsedTimer since;
@@ -883,6 +886,11 @@ void GlRenderer::render(RenderJob& job)
                 m_kit->blit(node->texture, kFullscreenNdc);
             }
         }
+        if (const auto outputColors = cm::outputTransform(m_colors)) {
+            if (PooledTarget converted
+                = m_outputColors.apply(*m_kit, *accumulator, *outputColors))
+                accumulator = std::move(converted);
+        }
     } else {
         accumulator = compositeTimeline(fc);
         // Output tone mapping (Project Settings > Color Management): after the timeline grade,
@@ -895,6 +903,11 @@ void GlRenderer::render(RenderJob& job)
             if (PooledTarget mapped
                 = m_grade.apply(*m_kit, *accumulator, prepareGrade(toneMap, fc.frame, g)))
                 accumulator = std::move(mapped);
+        }
+        // Output color space (colour managed projects), before the sizing and the captions.
+        if (const auto out = cm::outputTransform(m_colors)) {
+            if (PooledTarget converted = m_outputColors.apply(*m_kit, *accumulator, *out))
+                accumulator = std::move(converted);
         }
         // Output Sizing (Color page > Sizing): pan, tilt, zoom, rotation and flip of the whole
         // picture, before the captions; nothing is touched while it is off.
@@ -1451,7 +1464,7 @@ GLuint GlRenderer::retimedPicture(const DecodedClip& d, QSize size)
         m_kit->clearTransparent();
         m_kit->setBlendOver(false);
         m_video.draw(*m_kit, planes, frame, GlKit::quadToNdc(QRectF(QPointF(0, 0), size), size),
-            QRectF(0, 0, 1, 1), 1.0f, GlVideo::lookFor(frame, d.clip->attributes));
+            QRectF(0, 0, 1, 1), 1.0f, GlVideo::lookFor(frame, d.clip->attributes, m_colors));
         return t;
     };
     PooledTarget a = toRgb(*planesA, *d.frame);
@@ -1471,7 +1484,8 @@ void GlRenderer::drawSource(
 {
     switch (src.kind) {
     case ClipSource::Kind::Video: {
-        VideoLook look = GlVideo::lookFor(*src.video->frame, src.video->clip->attributes);
+        VideoLook look
+            = GlVideo::lookFor(*src.video->frame, src.video->clip->attributes, m_colors);
         look.extended = src.extended;
         if (look.extended)
             m_video.uploadExtended(*m_kit, *src.planes, *src.video->frame);

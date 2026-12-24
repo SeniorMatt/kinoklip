@@ -182,6 +182,12 @@ public:
     /// @return a null QImage on decoding failure or if nothing is open.
     QImage frameAt(int64_t timeUs, QSize maxSize = {}, Accuracy accuracy = Accuracy::Exact);
 
+    /// Colour managed projects (core/ColorManagement.h): frameAt() and converted frames keep
+    /// the code values of HDR and BT.2020 files instead of mapping them to SDR BT.709.
+    void setRawColor(bool raw);
+    /// int(HdrMapping) of the picture the last frameAt() returned (media/HdrToSdr.h).
+    int lastImageMapping() const;
+
     /// Media time (µs) at which the frame returned by the last frameAt() starts,
     /// or -1 if no frame has been returned yet. Always 0 for still images.
     int64_t lastFrameTimeUs() const;

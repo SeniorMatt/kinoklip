@@ -51,6 +51,9 @@ struct ProjectSettings
     /// Output tone mapping (Project Settings > Color Management), mirrored into every
     /// timeline's TimelineData::toneMap. Off by default (also in files before format 22).
     ToneMap toneMap;
+    /// Color science and color spaces (Project Settings > Color Management), mirrored into
+    /// every timeline's TimelineData::colorManagement. Unmanaged by default.
+    cm::ColorManagement colorManagement;
 
     friend bool operator==(const ProjectSettings&, const ProjectSettings&) = default;
 };
@@ -511,6 +514,7 @@ public:
         QString stdAudioTransition; ///< ProjectSettings::stdAudioTransition (empty = default)
         int64_t stdTransitionFrames = 0; ///< ProjectSettings::stdTransitionFrames
         ToneMap toneMap; ///< ProjectSettings::toneMap
+        cm::ColorManagement colorManagement; ///< ProjectSettings::colorManagement
         friend bool operator==(const Format&, const Format&) = default;
     };
     /// Restores a complete state (undo commands). @p primary: the timeline the step was made

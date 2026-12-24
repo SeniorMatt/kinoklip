@@ -5,6 +5,7 @@
 
 #include "core/Animation.h"
 #include "core/ClipAttributes.h"
+#include "core/ColorManagement.h"
 #include "core/Composition.h"
 #include "core/EffectInstance.h"
 #include "core/Grade.h"
@@ -470,6 +471,8 @@ struct TimelineData
     /// Output tone mapping (Project Settings > Color Management; Project::setSettings() keeps
     /// every timeline in sync): over the composite after the timeline grade, before the captions.
     ToneMap toneMap;
+    /// ProjectSettings::colorManagement (core/ColorManagement.h).
+    cm::ColorManagement colorManagement;
     int64_t markIn = -1; ///< -1 = not set
     int64_t markOut = -1; ///< -1 = not set; exclusive end frame
     QVector<Marker> markers; ///< sorted by frame

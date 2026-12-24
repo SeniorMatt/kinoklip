@@ -185,7 +185,7 @@ HdrMapping hdrMappingOf(const AVFrame* frame)
 HdrMapping hdrMappingOf(const VideoFrame& frame)
 {
     if (frame.format == PixelFormat::Bgra)
-        return HdrMapping::None; // already converted (stills, rare layouts via FrameConverter)
+        return HdrMapping(frame.convertedFrom); // already converted (stills, rare layouts via FrameConverter)
     switch (frame.transfer) {
     case ColorTransfer::Hlg:
         return HdrMapping::Hlg;

@@ -2,6 +2,7 @@
 // JSON (de)serialization of the core value types, used by project files and the clipboard.
 #pragma once
 
+#include "core/ColorManagement.h"
 #include "core/MediaItem.h"
 #include "core/TimelineData.h"
 
@@ -169,6 +170,10 @@ inline constexpr int kFormatVersionWithoutGroups = 24;
 /// The "toneMap" object of a project or timeline, and back (unknown or missing = none).
 [[nodiscard]] QJsonObject toneMapToJson(const ToneMap& map);
 [[nodiscard]] ToneMap toneMapFromJson(const QJsonObject& o);
+/// The "colorManagement" object of a project or timeline, and back (absent = unmanaged with the
+/// default spaces; it is written only when something differs from that).
+[[nodiscard]] QJsonObject colorManagementToJson(const cm::ColorManagement& management);
+[[nodiscard]] cm::ColorManagement colorManagementFromJson(const QJsonObject& o);
 
 /// Encodes one keyframe: {"frame", "value"} plus "in" / "out" / "hold" when not default.
 [[nodiscard]] QJsonObject keyframeToJson(const Keyframe& key);

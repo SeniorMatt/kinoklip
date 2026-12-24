@@ -147,7 +147,7 @@ QImage FrameConverter::convert(const AVFrame* frame, QSize outSize)
     sws_scale(sws, frame->data, frame->linesize, 0, frame->height, dstData, dstLinesize);
     if (hasAlpha) {
         image.convertTo(QImage::Format_ARGB32_Premultiplied);
-    } else if (!srcIsRgb) {
+    } else if (!srcIsRgb && !m_keepHdr) {
         // HLG / PQ / BT.2020 → SDR BT.709, as the GPU shader does (media/HdrToSdr.h).
         mapImageToSdr(&image, hdrMappingOf(frame));
     }

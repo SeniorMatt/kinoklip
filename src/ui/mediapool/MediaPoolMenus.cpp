@@ -2,6 +2,7 @@
 // MediaPoolPanel context menus: items (clip colour, flags, usage commands, proxies), bins,
 // list header (columns), clip colour filter; plus the dialogs they open.
 #include "core/ClipColors.h"
+#include "core/ColorManagement.h"
 #include "core/MediaPool.h"
 #include "core/Plural.h"
 #include "core/PowerBins.h"
@@ -272,6 +273,24 @@ void MediaPoolPanel::addInputLutMenu(QMenu& menu, const QStringList& ids, const 
     const MediaItem* item = m_model->item(current);
     if (!item || item->kind != MediaItemKind::File || !item->info.hasVideo)
         return;
+    // Colour managed projects: what the files were recorded in.
+    if (m_ctx.project->settings().colorManagement.managed) {
+        QMenu* spaces = menu.addMenu(tr("Input Color Space"));
+        auto add = [&](const QString& id, const QString& name) {
+            QAction* action = spaces->addAction(name, this, [this, ids, current, id] {
+                const QStringList projectIds
+                    = ensureInProject(ids.contains(current) ? ids : QStringList {current});
+                if (!projectIds.isEmpty())
+                    clipattributes::setInputColorSpace(*m_ctx.project, projectIds, id);
+            });
+            action->setCheckable(true);
+            action->setChecked(item->attributes.inputColorSpace == id);
+        };
+        add(QString(), tr("Automatic (from the file)"));
+        spaces->addSeparator();
+        for (const cm::ColorSpace& space : cm::colorSpaces())
+            add(QString::fromLatin1(space.id), cm::colorSpaceName(space));
+    }
     // Resolve's right-click > 3D LUT: an input LUT applied before the node graph. Power bin
     // items are copied into the project first, like for Clip Attributes.
     QMenu* lut = menu.addMenu(tr("3D LUT"));

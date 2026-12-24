@@ -21,6 +21,9 @@ public:
     /// Converts `frame` to an image of exactly `outSize` pixels (no rotation is applied).
     /// @return the image, or a null QImage if the frame cannot be converted.
     QImage convert(const AVFrame* frame, QSize outSize);
+    /// Colour managed projects: HDR and BT.2020 pictures keep their own code values instead of
+    /// being mapped to SDR BT.709.
+    void setKeepHdr(bool keep) { m_keepHdr = keep; }
 
 private:
     SwsContextPtr m_sws;
@@ -32,6 +35,7 @@ private:
     int m_swsFlags = 0; ///< flags m_sws really has (swscale adds some, see convert())
     int m_colorspace = -1;
     bool m_fullRange = false;
+    bool m_keepHdr = false;
 };
 
 } // namespace kk::media::detail

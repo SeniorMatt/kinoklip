@@ -2,6 +2,8 @@
 // MediaCache — asynchronous, cached thumbnails, poster frames and waveforms for the UI.
 #pragma once
 
+#include "core/ColorManagement.h"
+
 #include "media/ColorStripData.h"
 #include "media/WaveformData.h"
 
@@ -116,6 +118,15 @@ public:
     /// Forgets everything cached in memory for `path` (call after the file changed).
     void invalidate(const QString& path);
 
+    /// Colour management of the open project (core/ColorManagement.h): thumbnails, posters and
+    /// exact frames are converted from each file's input color space (@p inputSpaces: path ->
+    /// Clip Attributes choice, absent = automatic) to the output color space. A change drops
+    /// the pictures in memory and emits colorManagementChanged().
+    void setColorManagement(
+        const cm::ColorManagement& management, const QHash<QString, QString>& inputSpaces);
+    /// Grows with every change of setColorManagement() (keys of picture caches of views).
+    [[nodiscard]] int colorRevision() const;
+
     /// How the preview decoders (thumbnails, posters, exact frames) decode.
     enum class PreviewDecoding {
         Software,
@@ -170,6 +181,8 @@ public:
     void shutdown();
 
 signals:
+    /// Pictures asked for earlier are out of date: ask and draw again.
+    void colorManagementChanged();
     /// A thumbnail for `path` became available; call thumbnail() again.
     void thumbnailReady(const QString& path);
     /// A poster frame for `path` became available; call posterFrame() again.
@@ -198,6 +211,7 @@ private:
         /// Set by the job when it starts while the program plays: the nearest keyframe on a
         /// software decoder instead of the exact frame (see setPlaybackActive()).
         bool approximate = false;
+        int colorRevision = 0; ///< colorRevision() the job ran with
     };
 
     explicit MediaCache(QObject* parent = nullptr);
@@ -207,7 +221,8 @@ private:
     void submit(QThreadPool& pool, const QString& key, std::function<void()> job);
     QImage requestImage(const ImageRequest& request);
     void runImageJob(const ImageRequest& request);
-    QImage renderImage(const ImageRequest& request, bool* hasAlpha);
+    QImage renderImage(const ImageRequest& request, bool* hasAlpha,
+        const cm::ColorManagement& colors, const QString& inputSpace);
     void finishImage(const ImageRequest& request, const QImage& image);
     void dropApproximateImages();
     void runWaveformJob(const QString& path);
@@ -230,6 +245,9 @@ private:
     QHash<QString, std::shared_ptr<const ColorStripData>> m_partialColorStrips;
     /// Waveforms still being computed: the part done so far (drawn until the job ends), m_mutex.
     QHash<QString, std::shared_ptr<const WaveformData>> m_partialWaveforms;
+    cm::ColorManagement m_colors; ///< setColorManagement(), guarded by m_mutex
+    QHash<QString, QString> m_inputSpaces;
+    int m_colorRevision = 0;
     QHash<QString, QString> m_approximate; ///< memory-cache key -> path of approximate tiles
     QSet<QString> m_failed;
     QString m_cacheDirectory;

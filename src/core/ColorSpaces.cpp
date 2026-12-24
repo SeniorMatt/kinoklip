@@ -19,6 +19,16 @@ struct Primaries
 constexpr Chromaticity kD65 {0.3127, 0.3290};
 constexpr Chromaticity kD60 {0.32168, 0.33767};
 
+// ARRI LogC4 constants, derived as in the specification.
+constexpr float kLogC4A = (262144.f - 16.f) / 117.45f;
+constexpr float kLogC4B = (1023.f - 95.f) / 1023.f;
+constexpr float kLogC4C = 95.f / 1023.f;
+// s = 7 ln2 2^(7 - 14c/b) / (a b), t = (2^(14 (-c/b) + 6) - 64) / a
+constexpr float kLogC4S = 0.1135972f;
+constexpr float kLogC4T = -0.0180570f;
+/// Apple Log: the code value where the parabola ends, c (Rt - R0)^2.
+constexpr float kAppleLogPt = 0.20855532f;
+
 constexpr Entry kGamutEntries[] = {
     {"rec709", QT_TRANSLATE_NOOP("kk::BuiltinVideoEffects", "Rec.709 / sRGB")},
     {"rec2020", QT_TRANSLATE_NOOP("kk::BuiltinVideoEffects", "Rec.2020")},
@@ -34,6 +44,8 @@ constexpr Entry kGamutEntries[] = {
     {"sgamut3cine", QT_TRANSLATE_NOOP("kk::BuiltinVideoEffects", "Sony S-Gamut3.Cine")},
     {"vgamut", QT_TRANSLATE_NOOP("kk::BuiltinVideoEffects", "Panasonic V-Gamut")},
     {"redwide", QT_TRANSLATE_NOOP("kk::BuiltinVideoEffects", "REDWideGamutRGB")},
+    {"cinemagamut", QT_TRANSLATE_NOOP("kk::BuiltinVideoEffects", "Canon Cinema Gamut")},
+    {"alexawide4", QT_TRANSLATE_NOOP("kk::BuiltinVideoEffects", "ARRI Wide Gamut 4")},
 };
 static_assert(std::size(kGamutEntries) == size_t(Gamut::Count));
 
@@ -53,6 +65,10 @@ constexpr Entry kTransferEntries[] = {
     {"slog3", QT_TRANSLATE_NOOP("kk::BuiltinVideoEffects", "Sony S-Log3")},
     {"vlog", QT_TRANSLATE_NOOP("kk::BuiltinVideoEffects", "Panasonic V-Log")},
     {"log3g10", QT_TRANSLATE_NOOP("kk::BuiltinVideoEffects", "RED Log3G10")},
+    {"canonlog3", QT_TRANSLATE_NOOP("kk::BuiltinVideoEffects", "Canon Log 3")},
+    {"logc4", QT_TRANSLATE_NOOP("kk::BuiltinVideoEffects", "ARRI LogC4")},
+    {"flog2", QT_TRANSLATE_NOOP("kk::BuiltinVideoEffects", "Fujifilm F-Log2")},
+    {"applelog", QT_TRANSLATE_NOOP("kk::BuiltinVideoEffects", "Apple Log")},
 };
 static_assert(std::size(kTransferEntries) == size_t(Transfer::Count));
 
@@ -124,6 +140,10 @@ Primaries primariesOf(Gamut g)
         return {{0.730, 0.280}, {0.165, 0.840}, {0.100, -0.030}, kD65};
     case Gamut::RedWide:
         return {{0.780308, 0.304253}, {0.121595, 1.493994}, {0.095612, -0.084589}, kD65};
+    case Gamut::CinemaGamut: // Canon, "Canon Log Gamma Curves"
+        return {{0.740, 0.270}, {0.170, 1.140}, {0.080, -0.100}, kD65};
+    case Gamut::AlexaWide4: // ARRI LogC4 specification
+        return {{0.7347, 0.2653}, {0.1424, 0.8576}, {0.0991, -0.0308}, kD65};
     case Gamut::Rec709:
     case Gamut::Count:
         break;
@@ -392,6 +412,35 @@ float decode(Transfer t, float x)
             return x / g - c;
         return (std::pow(10.f, x / a) - 1.f) / b - c;
     }
+    case Transfer::CanonLog3: {
+        // Canon, "Canon Log Gamma Curves" (Canon Log 3, version 1.2): code value / 1023 of a
+        // reflection / 0.9.
+        float r;
+        if (x < 0.09746547f)
+            r = -(std::pow(10.f, (0.12783901f - x) / 0.36726845f) - 1.f) / 14.98325f;
+        else if (x <= 0.15277891f)
+            r = (x - 0.12512219f) / 1.9754798f;
+        else
+            r = (std::pow(10.f, (x - 0.12240537f) / 0.36726845f) - 1.f) / 14.98325f;
+        return r * 0.9f;
+    }
+    case Transfer::LogC4: {
+        // ARRI, "ARRI LogC4 Logarithmic Color Space Specification" (2022).
+        if (x < 0.f)
+            return x * kLogC4S + kLogC4T;
+        return (std::exp2(14.f * (x - kLogC4C) / kLogC4B + 6.f) - 64.f) / kLogC4A;
+    }
+    case Transfer::FLog2:
+        // Fujifilm, "F-Log2 Data Sheet".
+        if (x >= 0.100686685f)
+            return (std::pow(10.f, (x - 0.384316f) / 0.245281f) - 0.064829f) / 5.555556f;
+        return (x - 0.092864f) / 8.799461f;
+    case Transfer::AppleLog: {
+        // Apple, "Apple Log Profile White Paper" (2023).
+        if (x >= kAppleLogPt)
+            return std::exp2((x - 0.69336945f) / 0.08550479f) - 0.00964052f;
+        return std::sqrt(std::max(x, 0.f) / 47.28711236f) - 0.05641088f;
+    }
     case Transfer::Count:
         break;
     }
@@ -451,6 +500,28 @@ float encode(Transfer t, float x)
         constexpr float a = 0.224282f, b = 155.975327f, c = 0.01f, g = 15.1927f;
         const float v = x + c;
         return v < 0.f ? v * g : a * std::log10(v * b + 1.f);
+    }
+    case Transfer::CanonLog3: {
+        const float r = x / 0.9f;
+        if (r < -0.014f)
+            return -0.36726845f * std::log10(1.f - 14.98325f * r) + 0.12783901f;
+        if (r <= 0.014f)
+            return 1.9754798f * r + 0.12512219f;
+        return 0.36726845f * std::log10(14.98325f * r + 1.f) + 0.12240537f;
+    }
+    case Transfer::LogC4:
+        if (x < kLogC4T)
+            return (x - kLogC4T) / kLogC4S;
+        return (std::log2(kLogC4A * x + 64.f) - 6.f) / 14.f * kLogC4B + kLogC4C;
+    case Transfer::FLog2:
+        return x >= 0.000889f ? 0.245281f * std::log10(5.555556f * x + 0.064829f) + 0.384316f
+                              : 8.799461f * x + 0.092864f;
+    case Transfer::AppleLog: {
+        constexpr float r0 = -0.05641088f, rt = 0.01f;
+        if (x >= rt)
+            return 0.08550479f * std::log2(x + 0.00964052f) + 0.69336945f;
+        const float d = std::max(x - r0, 0.f);
+        return 47.28711236f * d * d;
     }
     case Transfer::Count:
         break;

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // VideoFrame — plane geometry helpers + VideoFrameFactory (decoder output → VideoFrame).
+#include "media/HdrToSdr.h"
 #include "media/VideoFrame.h"
 
 #include "media/DecodeStats.h"
@@ -524,7 +525,12 @@ std::shared_ptr<const VideoFrame> VideoFrameFactory::make(
     if (!format) {
         // Rare layouts (alpha, 12-bit, RGB codecs...): convert once to premultiplied BGRA.
         const QImage image = m_converter.convert(owned.get(), QSize(owned->width, owned->height));
-        return image.isNull() ? nullptr : wrapImage(image, meta);
+        if (image.isNull())
+            return nullptr;
+        auto wrapped = wrapImage(image, meta);
+        std::const_pointer_cast<VideoFrame>(wrapped)->convertedFrom
+            = int(hdrMappingOf(owned.get()));
+        return wrapped;
     }
     auto frame = std::make_shared<VideoFrame>();
     frame->format = *format;

@@ -122,7 +122,8 @@ QJsonObject toJson(const Preset& preset)
         {QLatin1String("stdVideoTransition"), s.stdVideoTransition},
         {QLatin1String("stdAudioTransition"), s.stdAudioTransition},
         {QLatin1String("stdTransitionFrames"), qint64(s.stdTransitionFrames)},
-        {QLatin1String("toneMap"), serialization::toneMapToJson(s.toneMap)}};
+        {QLatin1String("toneMap"), serialization::toneMapToJson(s.toneMap)},
+        {QLatin1String("colorManagement"), serialization::colorManagementToJson(s.colorManagement)}};
     if (!preset.storage.isEmpty())
         settings.insert(QLatin1String("storage"), preset.storage);
     return {{QLatin1String("format"), QLatin1String(kFormatName)},
@@ -171,6 +172,8 @@ std::optional<Preset> fromJson(const QJsonObject& json, QString* error)
     s.stdTransitionFrames
         = intIn("stdTransitionFrames", 0, 100000, int(s.stdTransitionFrames));
     s.toneMap = serialization::toneMapFromJson(o.value(QLatin1String("toneMap")).toObject());
+    s.colorManagement = serialization::colorManagementFromJson(
+        o.value(QLatin1String("colorManagement")).toObject());
     const QString storage = o.value(QLatin1String("storage")).toString();
     if (storage == QLatin1String("single") || storage == QLatin1String("linked"))
         preset.storage = storage;

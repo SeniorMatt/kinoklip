@@ -189,6 +189,11 @@ DecoderPool::Entry* DecoderPool::acquire(const QString& path, int64_t timeUs)
         chosen->decoder->setSkipNonReference(m_catchUp);
         chosen->skipNonReference = m_catchUp;
     }
+    if (chosen->rawColor != m_rawColor) {
+        chosen->waitAhead();
+        chosen->decoder->setRawColor(m_rawColor);
+        chosen->rawColor = m_rawColor;
+    }
     chosen->busy = true;
     chosen->previousTimeUs = chosen->lastTimeUs;
     chosen->lastTimeUs = timeUs;

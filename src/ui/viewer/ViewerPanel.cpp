@@ -612,6 +612,17 @@ void ViewerPanel::ensurePlayer()
                 engine->setSubstitutes(std::move(proxies), nullptr);
             });
     }
+    // Colour managed projects: the source viewer converts like the program does.
+    if (Project* project = m_ctx.project) {
+        const auto colors = [this, project] {
+            m_player->setColorManagement(project->settings().colorManagement);
+        };
+        connect(project, &Project::editCommitted, m_player, colors);
+        connect(project, &Project::projectReset, m_player, colors);
+        connect(project, &Project::timelinesChanged, m_player, colors);
+        connect(project->timeline(), &Timeline::changed, m_player, colors);
+        colors();
+    }
     bindEngine(m_player->engine());
     bindTimeline(m_player->timeline());
     connect(m_player, &SourcePlayer::marksChanged, this, &ViewerPanel::updateMarksLabel);

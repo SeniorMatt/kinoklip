@@ -179,6 +179,8 @@ public:
     [[nodiscard]] QSize posterSize() const { return m_posterSize; }
     /// A poster frame for @p path became available: drops the pending mark and repaints rows.
     void thumbnailReady(const QString& path);
+    /// Posters drawn before are out of date (colour management changed).
+    void clearPosters();
     /// Re-checks which files are offline (e.g. when the application becomes active).
     void recheckOffline();
     /// Sets where proxy / optimized media status comes from (src/ui/common/MediaManagement;

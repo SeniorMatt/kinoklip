@@ -76,6 +76,9 @@ struct ClipAttributes
     /// clip's node graph, on every viewer, thumbnail, render and export. Absolute path;
     /// empty = none. Saved as an optional key, so an older build simply ignores it.
     QString inputLut;
+    /// Input Color Space in a colour managed project (core/ColorManagement.h id). Empty =
+    /// automatic, from the file's metadata. Saved as an optional key; unmanaged ignores it.
+    QString inputColorSpace;
 
     // ---- Audio ----
     ChannelFormat channelFormat = ChannelFormat::Auto;

@@ -123,6 +123,8 @@ void addGradeLuts(QCryptographicHash& h, const ClipGrade& grade)
 /// Adds the identity (path, size, modification time) of the input LUT of @p attributes.
 void addInputLut(QCryptographicHash& h, const ClipAttributes& attributes)
 {
+    if (!attributes.inputColorSpace.isEmpty())
+        h.addData(QByteArrayLiteral("inputspace:") + attributes.inputColorSpace.toUtf8());
     if (!attributes.hasInputLut())
         return;
     const QFileInfo info(attributes.inputLut);
@@ -335,6 +337,10 @@ std::vector<CacheChunk> renderCacheChunks(
     // of every retimed clip that follows the project default. The clips' own retime state
     // (speed, curve, process, pitch) is part of their JSON.
     header.addData(QByteArrayLiteral(":retime:") + QByteArray::number(int(timeline.retimeProcess)));
+    // Colour management changes every picture (absent while unmanaged: older keys stay).
+    if (const cm::ColorManagement& m = timeline.colorManagement; m.managed)
+        header.addData(QByteArrayLiteral(":cm:") + m.timeline.toUtf8() + ':' + m.output.toUtf8()
+            + ':' + QByteArray::number(int(m.toneMapping)));
     // The output tone mapping changes every picture (absent while off: older keys stay).
     if (timeline.toneMap.agx)
         header.addData(QByteArrayLiteral(":agx:") + QByteArray::number(int(timeline.toneMap.look)));

@@ -43,6 +43,8 @@ enum class Gamut {
     SGamut3Cine,
     VGamut,
     RedWide,
+    CinemaGamut, ///< Canon
+    AlexaWide4, ///< ARRI Wide Gamut 4
     Count
 };
 
@@ -62,6 +64,10 @@ enum class Transfer {
     SLog3,
     VLog,
     Log3G10,
+    CanonLog3,
+    LogC4,
+    FLog2,
+    AppleLog,
     Count
 };
 

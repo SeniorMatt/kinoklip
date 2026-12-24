@@ -5,9 +5,11 @@
 // the CPU, the DCTL translator (supported files, clear errors) and DCTL files drawn on the GPU.
 // GPU cases skip without OpenGL.
 #include "RenderTestUtil.h"
+#include "core/ColorManagement.h"
 #include "core/DctlTranslator.h"
 #include "core/EffectRegistry.h"
 #include "core/Project.h"
+#include "core/Serialization.h"
 #include "core/Timeline.h"
 #include "core/VideoEffectKeys.h"
 #include "render/ColorManagementFx.h"
@@ -439,6 +441,103 @@ __DEVICE__ float3 transform(int p_Width, int p_Height, int p_X, int p_Y, float p
         const Px left = px(img, 10, 18), right = px(img, 54, 18);
         QVERIFY2(left.r > 150 && left.b < 50, qPrintable(QStringLiteral("%1 %2 %3").arg(left.r).arg(left.g).arg(left.b)));
         QVERIFY2(right.b > 150 && right.r < 50, qPrintable(QStringLiteral("%1 %2 %3").arg(right.r).arg(right.g).arg(right.b)));
+    }
+
+    // ---- Color managed projects (section 373) ----
+
+    void managedClips_data()
+    {
+        QTest::addColumn<QString>("space");
+        for (const cm::ColorSpace& space : cm::colorSpaces())
+            QTest::newRow(space.id) << QString::fromLatin1(space.id);
+    }
+
+    /// A still read as every input color space: the GPU draws what the CPU draws, both as the
+    /// maths says, and an unmanaged project ignores the choice.
+    void managedClips()
+    {
+        QFETCH(QString, space);
+        QTemporaryDir dir;
+        const QString path = dir.filePath(QStringLiteral("card.png"));
+        const QColor card(105, 120, 140);
+        QImage picture(64, 36, QImage::Format_RGB32);
+        picture.fill(card);
+        QVERIFY(picture.save(path));
+        auto media = std::make_shared<MediaPathMap>();
+        media->insert(QStringLiteral("card"), path);
+        TimelineData tl = emptyTimeline(64, 36);
+        ClipData clip = mediaClip(tl, QStringLiteral("card"), 0, 10, 0, 400000);
+        clip.attributes.inputColorSpace = space;
+        addClip(tl, TrackType::Video, 0, clip);
+        auto draw = [&](Compositor& comp) {
+            RenderRequest rq;
+            rq.timeline = snap(tl);
+            rq.outputs = OutputImage;
+            rq.media = media;
+            const RenderedFramePtr f = comp.renderAsync(std::move(rq)).get();
+            return f && f->ok ? px(f->image.convertToFormat(QImage::Format_ARGB32_Premultiplied),
+                                    32, 18)
+                              : Px {};
+        };
+        // Unmanaged (the default): the picture as it is.
+        const Px plain = draw(*m_cpu);
+        QVERIFY2(near(plain, card.red(), card.green(), card.blue(), 255, 1), describe(plain));
+
+        tl.colorManagement.managed = true;
+        const auto params = cm::inputTransform(tl.colorManagement, space, cm::SourceTag::Sdr);
+        float in[3] {card.red() / 255.f, card.green() / 255.f, card.blue() / 255.f};
+        float out[3] {in[0], in[1], in[2]};
+        if (params)
+            cm::cstApply(*params, in, out);
+        int want[3];
+        for (int i = 0; i < 3; ++i)
+            want[i] = int(std::lround(std::clamp(out[i], 0.f, 1.f) * 255.f));
+        const Px cpu = draw(*m_cpu);
+        QVERIFY2(near(cpu, want[0], want[1], want[2], 255, 2), describe(cpu));
+        if (!gpuReady())
+            QSKIP("no OpenGL");
+        const Px gpu = draw(*m_gpu);
+        QVERIFY2(near(gpu, cpu.r, cpu.g, cpu.b, 255, 3), describe(gpu));
+    }
+
+    void managedOutputAndMixedClips()
+    {
+        TimelineData tl = emptyTimeline(64, 36);
+        addClip(tl, TrackType::Video, 0, solidClip(tl, QColor(128, 128, 128), 0, 10));
+        tl.colorManagement.managed = true;
+        tl.colorManagement.output = QStringLiteral("srgb");
+        float in[3] {128 / 255.f, 128 / 255.f, 128 / 255.f};
+        float out[3];
+        cm::cstApply(*cm::outputTransform(tl.colorManagement), in, out);
+        const int want = int(std::lround(out[0] * 255.f));
+        const Px cpu = px(render(*m_cpu, tl), 32, 18);
+        QVERIFY2(near(cpu, want, want, want, 255, 2), describe(cpu));
+        if (!gpuReady())
+            QSKIP("no OpenGL");
+        const Px gpu = px(render(*m_gpu, tl), 32, 18);
+        QVERIFY2(near(gpu, want, want, want, 255, 2), describe(gpu));
+    }
+
+    void managedSettingsSaveAndLoad()
+    {
+        Project project;
+        ProjectSettings s = project.settings();
+        s.colorManagement.managed = true;
+        s.colorManagement.output = QStringLiteral("srgb");
+        s.colorManagement.toneMapping = false;
+        project.setSettings(s);
+        QCOMPARE(project.timeline()->data().colorManagement, s.colorManagement);
+        QTemporaryDir dir;
+        const QString file = dir.filePath(QStringLiteral("cm.kk"));
+        QVERIFY(project.save(file));
+        Project loaded;
+        QVERIFY(loaded.load(file));
+        QCOMPARE(loaded.settings().colorManagement, s.colorManagement);
+        QCOMPARE(loaded.timeline()->data().colorManagement, s.colorManagement);
+
+        ClipAttributes a;
+        a.inputColorSpace = QStringLiteral("logc4");
+        QCOMPARE(serialization::attributesFromJson(serialization::attributesToJson(a)), a);
     }
 };
 

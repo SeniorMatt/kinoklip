@@ -15,6 +15,7 @@
 #include "core/Sizing.h"
 #include "core/ParamKeys.h"
 #include "core/Retime.h"
+#include "media/ColorApply.h"
 #include "render/CaptionRenderer.h"
 #include "render/CompMediaIn.h"
 #include "render/CpuComposition.h"
@@ -79,6 +80,7 @@ public:
         m_nested = &tl.nested;
         m_depth = 0;
         m_grades = !rq.bypassGrades;
+        m_colors = tl.colorManagement;
         m_dynamicZoom = rq.dynamicZoom;
         m_decoders.beginFrame();
         m_decoders.setCatchUp(rq.catchUp);
@@ -86,12 +88,17 @@ public:
         QImage image;
         if (rq.compositionNode) {
             image = compositionNodeImage(tl, *rq.compositionNode, out);
+            if (const auto converted = cm::outputTransform(m_colors))
+                media::applyColorTransform(*converted, image);
         } else {
             image = renderTimeline(tl, rq.frame, out);
             // Output tone mapping (Project Settings > Color Management): after the timeline
             // grade, before the captions; nothing is touched while it is off.
             if (m_grades && tl.toneMap.agx)
                 applyGrade(gradeops::toneMapGrade(tl.toneMap), rq.frame, image);
+            // Output color space (colour managed projects).
+            if (const auto converted = cm::outputTransform(m_colors))
+                media::applyColorTransform(*converted, image);
             // Output Sizing (Color page > Sizing): pan, tilt, zoom, rotation and flip of the
             // whole picture, before the captions; nothing is touched while it is off.
             if (const QTransform sized = sizing::outputTransform(
@@ -623,7 +630,9 @@ private:
             QSize want = (content * outScale * zoom).toSize().boundedTo(sourcePx.toSize());
             if (extraRotation % 180)
                 want.transpose(); // decoded in the file's orientation, turned below
+            entry->decoder->setRawColor(m_colors.managed);
             picture = entry->decoder->frameAt(timeUs, want.expandedTo(QSize(1, 1)));
+            const int tags = entry->decoder->lastImageMapping();
             if (entry->decoder->lastFrameTimeUs() > 0) // 0: a still image, or the first frame
                 m_sourceId = mixSourceId(m_sourceId, entry->decoder->lastFrameTimeUs());
             // Frame Blend / Optical Flow (no flow on the CPU: blended): mix in the next source
@@ -636,6 +645,8 @@ private:
                 DecoderPool::Entry* next = w > kMinBlend && w < 1.0 - kMinBlend
                     ? m_decoders.acquire(path, ptsUs + frameUs)
                     : nullptr;
+                if (next)
+                    next->decoder->setRawColor(m_colors.managed);
                 const QImage b
                     = next ? next->decoder->frameAt(ptsUs + frameUs, picture.size()) : QImage();
                 if (!b.isNull() && next->decoder->lastFrameTimeUs() > ptsUs) {
@@ -644,6 +655,10 @@ private:
                     blend.drawImage(QRect(QPoint(0, 0), picture.size()), b);
                 }
             }
+            // Input color space to timeline color space, before anything else sees the picture.
+            if (const auto input = cm::inputTransform(m_colors, attributes.inputColorSpace,
+                    media::sourceTag(media::HdrMapping(tags))))
+                media::applyColorTransform(*input, picture);
             if (extraRotation != 0 && !picture.isNull())
                 picture = picture.transformed(QTransform().rotate(extraRotation));
             pictureRect = QRectF(
@@ -779,8 +794,13 @@ private:
             const media::MediaInfo& info = entry->decoder->info();
             const QSizeF content
                 = fitSize(QSizeF(info.displayWidth, info.displayHeight), frameSize);
-            const QImage img = entry->decoder->frameAt(framesToUs(shown, m_timeline->fps),
+            entry->decoder->setRawColor(m_colors.managed);
+            QImage img = entry->decoder->frameAt(framesToUs(shown, m_timeline->fps),
                 (content * scale).toSize().expandedTo(QSize(1, 1)));
+            // Another pool item: automatic input color space.
+            if (const auto input = cm::inputTransform(m_colors, {},
+                    media::sourceTag(media::HdrMapping(entry->decoder->lastImageMapping()))))
+                media::applyColorTransform(*input, img);
             p.drawImage(
                 QRectF((frameSize.width() - content.width()) / 2,
                     (frameSize.height() - content.height()) / 2, content.width(), content.height()),
@@ -946,6 +966,7 @@ private:
     int m_depth = 0;
     uint64_t m_sourceId = 0; ///< RenderedFrame::sourceId of the frame being drawn
     bool m_grades = true; ///< apply grades (false: RenderRequest::bypassGrades)
+    cm::ColorManagement m_colors; ///< of the timeline being rendered
     bool m_dynamicZoom = true; ///< RenderRequest::dynamicZoom
     int64_t m_frame = 0;
     QSize m_out;

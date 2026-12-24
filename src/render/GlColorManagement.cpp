@@ -5,10 +5,12 @@
 // on the GPU against the CPU path).
 #include "core/VideoEffectKeys.h"
 #include "render/ColorManagementFx.h"
+#include "render/GlColorPipeline.h"
 #include "render/GlEffectBase.h"
 
 #include <algorithm>
 #include <cmath>
+#include <string>
 
 namespace kk::render {
 
@@ -16,8 +18,7 @@ namespace {
 
 using namespace fx;
 
-const char* const kCmShader = R"(
-uniform sampler2D uTex;
+const char* const kCmLibrary = R"(
 uniform mat3 uM1;
 uniform mat3 uM2;
 uniform mat3 uM3;
@@ -81,6 +82,25 @@ float tfDecode(int t, float x)
         if (x < 0.0) return x / 15.1927 - 0.01;
         return (pow(10.0, x / 0.224282) - 1.0) / 155.975327 - 0.01;
     }
+    if (t == 15) {
+        float r;
+        if (x < 0.09746547) r = -(pow(10.0, (0.12783901 - x) / 0.36726845) - 1.0) / 14.98325;
+        else if (x <= 0.15277891) r = (x - 0.12512219) / 1.9754798;
+        else r = (pow(10.0, (x - 0.12240537) / 0.36726845) - 1.0) / 14.98325;
+        return r * 0.9;
+    }
+    if (t == 16) {
+        if (x < 0.0) return x * 0.1135972 - 0.0180570;
+        return (exp2(14.0 * (x - 95.0 / 1023.0) / (928.0 / 1023.0) + 6.0) - 64.0) / 2231.82633;
+    }
+    if (t == 17) {
+        if (x >= 0.100686685) return (pow(10.0, (x - 0.384316) / 0.245281) - 0.064829) / 5.555556;
+        return (x - 0.092864) / 8.799461;
+    }
+    if (t == 18) {
+        if (x >= 0.20855532) return exp2((x - 0.69336945) / 0.08550479) - 0.00964052;
+        return sqrt(max(x, 0.0) / 47.28711236) - 0.05641088;
+    }
     return x;
 }
 
@@ -122,6 +142,24 @@ float tfEncode(int t, float x)
     if (t == 14) {
         float v = x + 0.01;
         return v < 0.0 ? v * 15.1927 : 0.224282 * log(v * 155.975327 + 1.0) / log(10.0);
+    }
+    if (t == 15) {
+        float r = x / 0.9;
+        if (r < -0.014) return -0.36726845 * log(1.0 - 14.98325 * r) / log(10.0) + 0.12783901;
+        if (r <= 0.014) return 1.9754798 * r + 0.12512219;
+        return 0.36726845 * log(14.98325 * r + 1.0) / log(10.0) + 0.12240537;
+    }
+    if (t == 16) {
+        if (x < -0.0180570) return (x + 0.0180570) / 0.1135972;
+        return (log2(2231.82633 * x + 64.0) - 6.0) / 14.0 * (928.0 / 1023.0) + 95.0 / 1023.0;
+    }
+    if (t == 17)
+        return x >= 0.000889 ? 0.245281 * log(5.555556 * x + 0.064829) / log(10.0) + 0.384316
+                             : 8.799461 * x + 0.092864;
+    if (t == 18) {
+        if (x >= 0.01) return 0.08550479 * log2(x + 0.00964052) + 0.69336945;
+        float d = max(x + 0.05641088, 0.0);
+        return 47.28711236 * d * d;
     }
     return x;
 }
@@ -226,6 +264,11 @@ vec3 apply(vec3 c)
     return mix(c, o, uOpt4.w);
 }
 
+)";
+
+
+const char* const kCmMain = R"(
+uniform sampler2D uTex;
 void main()
 {
     vec4 t = texture(uTex, vUv);
@@ -247,13 +290,10 @@ public:
 
     bool initialize(GlKit& kit, QString* why) override
     {
-        if (!build(kit, "color_management", kCmShader, why, true))
+        static const std::string source = std::string(kCmLibrary) + kCmMain;
+        if (!build(kit, "color_management", source.c_str(), why, true))
             return false;
-        static const char* const names[] = {"uM1", "uM2", "uM3", "uFitTo", "uFitFrom",
-            "uFitToInv", "uFitFromInv", "uOpt1", "uOpt2", "uOpt3", "uOpt4", "uLumaIn",
-            "uLumaOut"};
-        for (size_t i = 0; i < std::size(names); ++i)
-            m_loc[i] = uniform(kit, names[i]);
+        m_uniforms.locate(kit.gl(), m_program);
         return true;
     }
     bool isIdentity(const ParamSet& p, int64_t f) const override
@@ -263,29 +303,23 @@ public:
     PooledTarget apply(GlKit& kit, const EffectInput& in) override
     {
         const cm::CstParams cp = fxmath::colorManagementParams(m_type, *in.params, in.localFrame);
-        float fit[4][9];
-        cm::fitMatrices(fit[0], fit[1], fit[2], fit[3]);
         PooledTarget out = begin(kit, *in.layer);
-        GlFunctions* gl = kit.gl();
-        gl->glUniformMatrix3fv(m_loc[0], 1, GL_TRUE, cp.m);
-        gl->glUniformMatrix3fv(m_loc[1], 1, GL_TRUE, cp.m2);
-        gl->glUniformMatrix3fv(m_loc[2], 1, GL_TRUE, cp.m3);
-        for (int i = 0; i < 4; ++i)
-            gl->glUniformMatrix3fv(m_loc[3 + i], 1, GL_TRUE, fit[i]);
-        gl->glUniform4f(m_loc[7], float(cp.inTf), float(cp.outTf), float(cp.tone), float(cp.gmap));
-        gl->glUniform4f(m_loc[8], cp.peakIn, cp.peakOut, cp.fwdOotf ? 1.f : 0.f,
-            cp.invOotf ? 1.f : 0.f);
-        gl->glUniform4f(m_loc[9], float(cp.rrt), cp.gmThr, cp.gmLim, cp.gmPwr);
-        gl->glUniform4f(m_loc[10], cp.hiThr, cp.hiLim, cp.hiPwr, cp.amount);
-        gl->glUniform3fv(m_loc[11], 1, cp.lumaIn);
-        gl->glUniform3fv(m_loc[12], 1, cp.lumaOut);
+        m_uniforms.set(kit.gl(), cp);
         draw(kit, *in.layer);
+        return out;
+    }
+
+    PooledTarget run(GlKit& kit, const RenderTarget& layer, const cm::CstParams& cp)
+    {
+        PooledTarget out = begin(kit, layer);
+        m_uniforms.set(kit.gl(), cp);
+        draw(kit, layer);
         return out;
     }
 
 private:
     QString m_type;
-    GLint m_loc[13] {};
+    ColorPipelineUniforms m_uniforms;
 };
 
 template<const char* kId>
@@ -303,6 +337,66 @@ const GlEffectFactory kTable[] = {
 };
 
 } // namespace
+
+const char* colorPipelineGlsl()
+{
+    return kCmLibrary;
+}
+
+void ColorPipelineUniforms::locate(GlFunctions* gl, const GlProgram& program)
+{
+    static const char* const names[] = {"uM1", "uM2", "uM3", "uFitTo", "uFitFrom", "uFitToInv",
+        "uFitFromInv", "uOpt1", "uOpt2", "uOpt3", "uOpt4", "uLumaIn", "uLumaOut"};
+    for (size_t i = 0; i < std::size(names); ++i)
+        m_loc[i] = program.uniform(gl, names[i]);
+}
+
+void ColorPipelineUniforms::set(GlFunctions* gl, const cm::CstParams& cp) const
+{
+    float fit[4][9];
+    cm::fitMatrices(fit[0], fit[1], fit[2], fit[3]);
+    gl->glUniformMatrix3fv(m_loc[0], 1, GL_TRUE, cp.m);
+    gl->glUniformMatrix3fv(m_loc[1], 1, GL_TRUE, cp.m2);
+    gl->glUniformMatrix3fv(m_loc[2], 1, GL_TRUE, cp.m3);
+    for (int i = 0; i < 4; ++i)
+        gl->glUniformMatrix3fv(m_loc[3 + i], 1, GL_TRUE, fit[i]);
+    gl->glUniform4f(m_loc[7], float(cp.inTf), float(cp.outTf), float(cp.tone), float(cp.gmap));
+    gl->glUniform4f(
+        m_loc[8], cp.peakIn, cp.peakOut, cp.fwdOotf ? 1.f : 0.f, cp.invOotf ? 1.f : 0.f);
+    gl->glUniform4f(m_loc[9], float(cp.rrt), cp.gmThr, cp.gmLim, cp.gmPwr);
+    gl->glUniform4f(m_loc[10], cp.hiThr, cp.hiLim, cp.hiPwr, cp.amount);
+    gl->glUniform3fv(m_loc[11], 1, cp.lumaIn);
+    gl->glUniform3fv(m_loc[12], 1, cp.lumaOut);
+}
+
+ColorPipelinePass::ColorPipelinePass() = default;
+ColorPipelinePass::~ColorPipelinePass() = default;
+
+PooledTarget ColorPipelinePass::apply(
+    GlKit& kit, const RenderTarget& in, const cm::CstParams& params)
+{
+    if (!m_effect && !m_failed) {
+        auto effect = std::make_unique<ColorManagementEffect>("");
+        QString why;
+        if (effect->initialize(kit, &why)) {
+            m_effect = std::move(effect);
+        } else {
+            qWarning("output color space shader failed: %s", qPrintable(why));
+            m_failed = true;
+        }
+    }
+    if (!m_effect)
+        return {};
+    return static_cast<ColorManagementEffect*>(m_effect.get())->run(kit, in, params);
+}
+
+void ColorPipelinePass::destroy(GlKit& kit)
+{
+    if (m_effect)
+        m_effect->destroy(kit);
+    m_effect.reset();
+    m_failed = false;
+}
 
 std::span<const GlEffectFactory> colorManagementGlEffects()
 {
