@@ -5228,3 +5228,4 @@ Tests: `tests/app/test_voiceover.cpp` (soundLibraryListsSearchesAndInserts).
 | 378.5 | Insert (button, double click) puts the sound on the armed audio track, else the first with room, else a new one, with the sync point on the playhead, in one undo step, through the bin "Sound Library". A head before the timeline's start is left off. | Done |
 | 378.6 | Rows can be dragged onto a timeline like files from a file manager (the sync point applies to Insert only). | Not verified |
 | 378.7 | Folders, favourites and sync points belong to the user, not to the project. | Done |
+| 379.3 | With "Trim view shows effects and transforms" the two pictures are drawn by a compositor of their own, so they neither wait behind the program viewer's still frames nor move its decoders to the two ends of the cut. It gives its memory back when idle. | Done (test_trimtwoup rollDragCost, both renderers) |
