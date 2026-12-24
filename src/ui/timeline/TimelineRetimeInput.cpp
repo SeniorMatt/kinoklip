@@ -173,6 +173,7 @@ void TimelineWidget::showSpeedMenu(quint64 clipId, int segment, QPoint pos)
         {RetimeProcess::Nearest, tr("Nearest")},
         {RetimeProcess::FrameBlend, tr("Frame Blend")},
         {RetimeProcess::OpticalFlow, tr("Optical Flow")},
+        {RetimeProcess::SpeedWarp, tr("Speed Warp (AI)")},
     };
     for (const auto& [value, text] : processes) {
         QAction* a = process->addAction(

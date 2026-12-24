@@ -5089,3 +5089,12 @@ Adds to section 75. Tests: `tests/app/test_voiceover.cpp` (vo).
 | 380.12 | Detect Scene Cuts: Cancel leaves the timeline unchanged. | Done (test_timelinecontroller) |
 | 380.13 | Deliver: %{Project}, %{Timeline}, %{Date} and %{Time} in the file name are filled in when the job is queued. | Done (test_export fileNameTokensAreFilledIn) |
 | 380.14 | Deliver: "Chapters from markers" writes the timeline markers of the range as chapters (MP4, QuickTime, Matroska, WebM), with a "Start" chapter at 0 when the first marker is later. | Done (test_export markersBecomeChapters) |
+## 383. Speed Warp and Super Scale (optional AI, frames made by local models)
+
+| # | Behaviour | Status |
+| --- | --- | --- |
+| 383.1 | **Speed Warp (AI)** is a fifth choice of Retime Process (Project Settings > Master, the Inspector, the clip's context menu). Between two source frames a local RIFE model (Practical-RIFE 4.25 lite, MIT; `attribution.md`) makes the frame. Without the model, or without the AI runtime, the clip looks as with Optical Flow. | Done (test_aiframes speedWarpViewerAndExport; the real model is not run by tests) |
+| 383.2 | The model is downloaded only from the button under the setting or Preferences > System > AI Models, after the consent dialog; the URL is pinned to one revision and the file is checked by size and SHA-256. | Done |
+| 383.3 | Pictures are made by a lowest-priority worker in tiles with cross-faded overlaps. The viewer and playback show Optical Flow until a picture is ready and only queue the newest ones. An export and the render cache wait for every picture; the render cache prepares a whole clip with its usual progress. A clip's cached render is redone when the model is installed or removed. The Inspector shows what is being made, with Cancel. | Done (test_aiframes cacheKeysAndDisk, cancelEndsAWait) |
+| 383.4 | The model always gets the source frames at their own size (at most 4096 pixels on the long side), so the viewer and an export use the same pictures. They are kept in `AiFrameCache` in the cache folder, at most 4 GB (oldest removed first); AI Models can clear it. | Done |
+| 383.5 | Not made by the models: the renderer without OpenGL (frames are blended there, and there is no Super Scale). | Open |

@@ -600,6 +600,7 @@ void GlRenderer::queueSourceAt(const ClipData* clip, int64_t frame, int64_t next
     DecodedClip d;
     d.clip = clip;
     d.entry = entry;
+    d.path = path;
     d.timeUs = timeUs;
     d.nextTimeUs = clampedSourceTimeUs(*clip, nextFrame, tl.fps);
     if (proxy) // decode the proxy, keep the original's geometry (crop units, fit)
@@ -794,6 +795,7 @@ void GlRenderer::render(RenderJob& job)
     m_media = job.media.get();
     m_waitForAi = rq.waitForAi;
     m_exportDecode = rq.exportDecode;
+    m_aiCancelled = rq.cancelled;
     m_decoders.setCatchUp(rq.catchUp);
     m_hurry = {};
     if (rq.nearAfterMs > 0 || rq.hurry) {
@@ -1343,7 +1345,12 @@ bool GlRenderer::resolveSource(const ClipData& clip, int64_t localFrame, const F
             const double scale = std::max(fc.sx, fc.sy) * targetZoom(maxZoomValue, 8.0);
             QSize size = (src.content * scale).toSize().boundedTo(src.sourcePx.toSize());
             size = size.boundedTo(QSize(kMaxTargetEdge, kMaxTargetEdge)).expandedTo(QSize(1, 1));
-            if (const GLuint texture = retimedPicture(*d, size)) {
+            GLuint texture = d->process == RetimeProcess::SpeedWarp
+                ? speedWarpPicture(*d, src.sourcePx.toSize())
+                : 0;
+            if (!texture)
+                texture = retimedPicture(*d, size);
+            if (texture) {
                 src.kind = ClipSource::Kind::Texture;
                 src.texture = texture;
                 src.video = nullptr;
@@ -1434,7 +1441,7 @@ bool GlRenderer::resolveSource(const ClipData& clip, int64_t localFrame, const F
     return false;
 }
 
-GLuint GlRenderer::retimedPicture(const DecodedClip& d, QSize size)
+std::pair<PooledTarget, PooledTarget> GlRenderer::retimeInputs(const DecodedClip& d, QSize size)
 {
     auto planesOf = [](DecoderPool::Entry* e) {
         auto planes = std::static_pointer_cast<PlaneTextures>(e->userData);
@@ -1463,9 +1470,16 @@ GLuint GlRenderer::retimedPicture(const DecodedClip& d, QSize size)
     };
     PooledTarget a = toRgb(*planesA, *d.frame);
     PooledTarget b = toRgb(*planesB, *d.frameB);
-    PooledTarget out = d.process == RetimeProcess::OpticalFlow
-        ? m_retime.interpolate(*m_kit, *a, *b, d.weightB)
-        : m_retime.blend(*m_kit, *a, *b, d.weightB);
+    return {std::move(a), std::move(b)};
+}
+
+GLuint GlRenderer::retimedPicture(const DecodedClip& d, QSize size)
+{
+    auto [a, b] = retimeInputs(d, size);
+    // Speed Warp without its picture (yet) looks like Optical Flow.
+    PooledTarget out = d.process == RetimeProcess::FrameBlend
+        ? m_retime.blend(*m_kit, *a, *b, d.weightB)
+        : m_retime.interpolate(*m_kit, *a, *b, d.weightB);
     if (!out)
         return 0;
     const GLuint texture = out->texture;

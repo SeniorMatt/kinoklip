@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "ui/dialogs/AiModelDialog.h"
 
+#include "aiframes/FrameModels.h"
+#include "aiframes/FrameService.h"
+
 #include "reframe/SubjectDetector.h"
 
 #include "magicmask/MagicMaskModels.h"
@@ -365,6 +368,46 @@ public:
                 refresh();
             });
         }
+        // Speed Warp and Super Scale (spec 383).
+        for (const auto model :
+            {aiframes::FrameModel::SpeedWarp, aiframes::FrameModel::SuperScale}) {
+            const matting::ModelInfo& info = aiframes::frameModel(model);
+            const bool warp = model == aiframes::FrameModel::SpeedWarp;
+            const QString suffix = warp ? QStringLiteral("Warp") : QStringLiteral("Scale");
+            auto* row = new QHBoxLayout;
+            auto* download = new QPushButton(tr("Download %1...").arg(info.name));
+            download->setObjectName(QStringLiteral("Ai%1ModelDownload").arg(suffix));
+            download->setToolTip(info.description);
+            auto* remove = new QPushButton(tr("Remove %1").arg(info.name));
+            remove->setObjectName(QStringLiteral("Ai%1ModelRemove").arg(suffix));
+            remove->setToolTip(tr("Delete the downloaded %1 model to free its disk space. "
+                                  "Download it again to use it.").arg(info.name));
+            row->addWidget(download);
+            row->addWidget(remove);
+            row->addStretch(1);
+            layout->addLayout(row);
+            connect(download, &QPushButton::clicked, this, [this, &info] {
+                ModelDownloadDialog::run(this, info);
+                aiframes::FrameService::instance().unload();
+                refresh();
+            });
+            connect(remove, &QPushButton::clicked, this, [this, &info] {
+                aiframes::FrameService::instance().unload();
+                matting::removeModel(info);
+                refresh();
+            });
+            (warp ? m_downloadWarp : m_downloadScale) = download;
+            (warp ? m_removeWarp : m_removeScale) = remove;
+        }
+        m_clearFrames = new QPushButton(tr("Clear AI Picture Cache"));
+        m_clearFrames->setObjectName(QStringLiteral("AiFrameClear"));
+        m_clearFrames->setToolTip(tr("Delete the saved Speed Warp and Super Scale pictures. They "
+                                     "are made again when needed."));
+        layout->addWidget(m_clearFrames);
+        connect(m_clearFrames, &QPushButton::clicked, this, [this] {
+            aiframes::FrameService::instance().clearCache();
+            refresh();
+        });
         m_clear = new QPushButton(tr("Clear Matte Cache"));
         m_clear->setObjectName(QStringLiteral("AiMatteClear"));
         m_clear->setToolTip(tr("Delete the saved cut-outs. A clip is cut out again the next "
@@ -413,6 +456,23 @@ private:
             text += QStringLiteral("<p><b>%1</b> (%2)</p><p>%3</p>")
                         .arg(tr("AI tool: Smart Reframe"), tr("optional"),
                             m.description.toHtmlEscaped());
+            text += QStringLiteral("<p>%1 %2<br>%3 %4, %5 %6<br>%7 %8<br>%9 %10</p>")
+                        .arg(tr("Model:"), m.name.toHtmlEscaped(), tr("Size:"),
+                            matting::sizeText(m.sizeBytes), tr("Licence:"),
+                            m.licence.toHtmlEscaped(), tr("Source:"), link(m.sourceUrl),
+                            tr("Model file:"),
+                            matting::isInstalled(m)
+                                ? tr("installed (%1)")
+                                      .arg(matting::sizeText(matting::installedBytes(m)))
+                                : tr("not installed"));
+        }
+        for (const auto model :
+            {aiframes::FrameModel::SpeedWarp, aiframes::FrameModel::SuperScale}) {
+            const matting::ModelInfo& m = aiframes::frameModel(model);
+            text += QStringLiteral("<p><b>%1</b> (%2)</p><p>%3</p>")
+                        .arg(model == aiframes::FrameModel::SpeedWarp ? tr("AI tool: Speed Warp")
+                                                                      : tr("AI tool: Super Scale"),
+                            tr("optional"), m.description.toHtmlEscaped());
             text += QStringLiteral("<p>%1 %2<br>%3 %4, %5 %6<br>%7 %8<br>%9 %10</p>")
                         .arg(tr("Model:"), m.name.toHtmlEscaped(), tr("Size:"),
                             matting::sizeText(m.sizeBytes), tr("Licence:"),
@@ -502,6 +562,13 @@ private:
         m_downloadMagic->setEnabled(!magicmask::mobileSamInstalled() && status.runtimeCompiled);
         m_removeMagic->setEnabled(matting::installedBytes(magicmask::encoderModel()) > 0
             || matting::installedBytes(magicmask::decoderModel()) > 0);
+        const auto& warpModel = aiframes::frameModel(aiframes::FrameModel::SpeedWarp);
+        const auto& scaleModel = aiframes::frameModel(aiframes::FrameModel::SuperScale);
+        m_downloadWarp->setEnabled(!matting::isInstalled(warpModel) && status.runtimeCompiled);
+        m_removeWarp->setEnabled(matting::installedBytes(warpModel) > 0);
+        m_downloadScale->setEnabled(!matting::isInstalled(scaleModel) && status.runtimeCompiled);
+        m_removeScale->setEnabled(matting::installedBytes(scaleModel) > 0);
+        m_clearFrames->setEnabled(aiframes::FrameService::instance().cacheBytes() > 0);
         const qint64 bytes = matting::MatteService::instance().cache().sizeBytes();
         m_cache->setText(tr("Matte cache: %1 (kept so a clip is cut out only once)")
                 .arg(matting::sizeText(bytes)));
@@ -523,6 +590,11 @@ private:
     QPushButton* m_downloadMagic = nullptr;
     QPushButton* m_removeMagic = nullptr;
     QPushButton* m_clear = nullptr;
+    QPushButton* m_downloadWarp = nullptr;
+    QPushButton* m_removeWarp = nullptr;
+    QPushButton* m_downloadScale = nullptr;
+    QPushButton* m_removeScale = nullptr;
+    QPushButton* m_clearFrames = nullptr;
 };
 
 } // namespace

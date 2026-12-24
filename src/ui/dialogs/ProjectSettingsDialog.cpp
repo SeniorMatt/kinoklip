@@ -634,6 +634,7 @@ QWidget* ProjectSettingsDialog::buildMaster()
     m_retimeProcess->addItem(tr("Nearest"), int(RetimeProcess::Nearest));
     m_retimeProcess->addItem(tr("Frame Blend"), int(RetimeProcess::FrameBlend));
     m_retimeProcess->addItem(tr("Optical Flow"), int(RetimeProcess::OpticalFlow));
+    m_retimeProcess->addItem(tr("Speed Warp (AI)"), int(RetimeProcess::SpeedWarp));
     m_retimeProcess->setToolTip(tr("How clips playing at another speed make the frames "
                                    "between two source frames, unless a clip chooses its own."));
     m_retimeProcess->setItemData(0, tr("Repeats the nearest source frame. Fast, but motion can "

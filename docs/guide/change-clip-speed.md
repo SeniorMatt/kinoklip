@@ -51,9 +51,13 @@ To start over, choose **Reset Clip** in the speed menu.
   the playhead. More in [Freeze a frame](freeze-a-frame.md).
 - **Smoother slow motion:** footage slowed down a lot can look jerky, because every frame is
   shown several times. In the speed menu, choose **Retime Process > Frame Blend** (mixes
-  neighbouring frames) or **Optical Flow** (creates new in-between frames; best for smooth
-  motion, slower to play). Slow motion looks best when it was filmed at a high frame rate
-  (50 or 60 frames per second and up).
+  neighbouring frames), **Optical Flow** (creates new in-between frames; best for smooth
+  motion, slower to play) or **Speed Warp (AI)**. Slow motion looks best when it was filmed at a
+  high frame rate (50 or 60 frames per second and up).
+- **Speed Warp (AI):** a model on your computer makes the in-between frames. Download it once
+  with **Download Model...** in the Inspector. It is far slower than playing: you see Optical
+  Flow until a frame is ready, and an export waits for all of them. To prepare a whole clip
+  beforehand, turn on **Playback > Render Cache**.
 - **Play a clip backwards:** tick **Reverse speed** in **Change Clip Speed**, or choose **Reverse
   Segment** in the speed menu for only one part.
 

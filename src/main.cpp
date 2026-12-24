@@ -31,6 +31,7 @@
 #include "export/RenderCommand.h"
 #include "media/HwAccel.h"
 #include "magicmask/MagicMaskStore.h"
+#include "aiframes/FrameService.h"
 #include "matting/MatteService.h"
 #include "removal/FillService.h"
 #include "media/MediaCache.h"
@@ -545,6 +546,12 @@ int main(int argc, char** argv)
     QObject::connect(matteRedraw, &QTimer::timeout, &playback, &kk::PlaybackEngine::redrawStill);
     QObject::connect(&kk::matting::MatteService::instance(), &kk::matting::MatteService::matteComputed,
         matteRedraw, [matteRedraw] {
+            if (!matteRedraw->isActive())
+                matteRedraw->start();
+        });
+    // The same for a Speed Warp or Super Scale picture (spec 383).
+    QObject::connect(&kk::aiframes::FrameService::instance(),
+        &kk::aiframes::FrameService::frameComputed, matteRedraw, [matteRedraw] {
             if (!matteRedraw->isActive())
                 matteRedraw->start();
         });

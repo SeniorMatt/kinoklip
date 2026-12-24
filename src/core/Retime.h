@@ -110,7 +110,8 @@ struct Segment
 /// The process that applies to @p clip in @p timeline (ProjectDefault resolved). A clip at a
 /// constant 100 % always uses Nearest (nothing to interpolate).
 [[nodiscard]] RetimeProcess effectiveProcess(const ClipData& clip, const TimelineData& timeline);
-/// Stable id stored in project files: "default", "nearest", "frameBlend", "opticalFlow".
+/// Stable id stored in project files: "default", "nearest", "frameBlend", "opticalFlow",
+/// "speedWarp".
 [[nodiscard]] QString processToString(RetimeProcess process);
 /// Parses processToString(); unknown text yields @p fallback.
 [[nodiscard]] RetimeProcess processFromString(
