@@ -17,10 +17,19 @@ namespace kk::media {
 namespace {
 
 /// The transform as a 3D table over the 8-bit input, 64 cells a side: a 1080p frame then costs
-/// a few integer operations per pixel instead of the curves, matrices and tone mapping.
+/// a few operations per pixel instead of the curves, matrices and tone mapping. The table holds
+/// linear light (before the output curve, not clipped), so clipping and the steep foot of the
+/// curve do not get interpolated; the output curve is a 1D table applied afterwards, over the
+/// fourth root of the light, where it is nearly straight.
 constexpr int kLutSize = 65;
-/// Output values in 1/256 steps.
-using Lut = std::vector<std::array<uint16_t, 3>>;
+constexpr int kSteps = 4096;
+
+struct Lut
+{
+    std::vector<std::array<float, 3>> cube; ///< 1.0 = the light that encodes to 1.0
+    std::array<float, kSteps + 2> encode; ///< 0..255
+    float black = 0.f;
+};
 
 std::shared_ptr<const Lut> lutFor(const cm::CstParams& params)
 {
@@ -32,19 +41,29 @@ std::shared_ptr<const Lut> lutFor(const cm::CstParams& params)
         if (std::memcmp(&key, &params, sizeof params) == 0)
             return lut;
     }
-    auto lut = std::make_shared<Lut>(size_t(kLutSize) * kLutSize * kLutSize);
+    auto lut = std::make_shared<Lut>();
+    const auto inCurve = cm::Transfer(params.inTf);
+    const auto outCurve = cm::Transfer(params.outTf);
+    const float top = std::max(cm::decode(outCurve, 1.f), 1e-6f);
+    for (int i = 0; i <= kSteps; ++i) {
+        const float u = float(i) / kSteps;
+        lut->encode[size_t(i)]
+            = std::clamp(cm::encode(outCurve, u * u * u * u * top), 0.f, 1.f) * 255.f;
+    }
+    lut->encode[kSteps + 1] = lut->encode[kSteps];
+    lut->black = std::clamp(cm::encode(outCurve, 0.f), 0.f, 1.f) * 255.f;
+    std::array<float, kLutSize> decoded;
+    for (int i = 0; i < kLutSize; ++i)
+        decoded[size_t(i)] = cm::decode(inCurve, float(i) / (kLutSize - 1));
+    lut->cube.resize(size_t(kLutSize) * kLutSize * kLutSize);
     size_t n = 0;
     for (int r = 0; r < kLutSize; ++r) {
         for (int g = 0; g < kLutSize; ++g) {
             for (int b = 0; b < kLutSize; ++b) {
-                const float in[3] {float(r) / (kLutSize - 1), float(g) / (kLutSize - 1),
-                    float(b) / (kLutSize - 1)};
+                float lin[3] {decoded[size_t(r)], decoded[size_t(g)], decoded[size_t(b)]};
                 float out[3];
-                cm::cstApply(params, in, out);
-                for (int c = 0; c < 3; ++c)
-                    (*lut)[n][size_t(c)]
-                        = uint16_t(std::clamp(out[c], 0.f, 1.f) * 255.f * 256.f + 0.5f);
-                ++n;
+                cm::cstLinear(params, lin, out);
+                lut->cube[n++] = {out[0] / top, out[1] / top, out[2] / top};
             }
         }
     }
@@ -83,13 +102,22 @@ inline void lookUp(const Lut& lut, int r, int g, int b, int (&out)[3])
         std::swap(f1, f2);
         std::swap(s1, s2);
     }
-    const auto& v0 = lut[size_t(base)];
-    const auto& v1 = lut[size_t(base + s1)];
-    const auto& v2 = lut[size_t(base + s1 + s2)];
-    const auto& v3 = lut[size_t(base + s1 + s2 + s3)];
+    const auto& v0 = lut.cube[size_t(base)];
+    const auto& v1 = lut.cube[size_t(base + s1)];
+    const auto& v2 = lut.cube[size_t(base + s1 + s2)];
+    const auto& v3 = lut.cube[size_t(base + s1 + s2 + s3)];
+    const float w0 = float(256 - f1), w1 = float(f1 - f2), w2 = float(f2 - f3), w3 = float(f3);
     for (size_t c = 0; c < 3; ++c) {
-        out[c] = ((256 - f1) * v0[c] + (f1 - f2) * v1[c] + (f2 - f3) * v2[c] + f3 * v3[c] + 32768)
-            >> 16;
+        const float light
+            = (w0 * v0[c] + w1 * v1[c] + w2 * v2[c] + w3 * v3[c]) * (1.f / 256.f);
+        float value = lut.black;
+        if (light > 0.f) {
+            const float u = std::sqrt(std::sqrt(std::min(light, 1.f))) * kSteps;
+            const int i = int(u);
+            value = lut.encode[size_t(i)]
+                + (lut.encode[size_t(i) + 1] - lut.encode[size_t(i)]) * (u - float(i));
+        }
+        out[c] = int(value + 0.5f);
     }
 }
 

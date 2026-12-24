@@ -163,6 +163,9 @@ struct CstParams
     ToneMap tone, GamutMap gmap, bool fwdOotf, bool invOotf, bool adapt, double inNits,
     double outNits, Cat cat = Cat::Bradford);
 void cstApply(const CstParams& p, const float in[3], float out[3]);
+/// The part of cstApply() between the input curve and the output curve: decoded light in
+/// (changed in place), light to encode out. For callers that keep the curves in tables.
+void cstLinear(const CstParams& p, float (&lin)[3], float (&out)[3]);
 
 /// ACES Transform: @p input into ACES and out through @p output; @p invert treats a display
 /// @p input as the output of an ACES output transform and undoes it.

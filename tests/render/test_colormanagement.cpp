@@ -700,6 +700,7 @@ __DEVICE__ float3 transform(int p_Width, int p_Height, int p_X, int p_Y, float p
             s.outputPath = dir.filePath(QStringLiteral("%1.%2").arg(
                 QLatin1String(f.codec), QLatin1String(f.container)));
             ExportJob job(s, snap(tl), std::make_shared<MediaPathMap>());
+            job.setCompositor(gpuReady() ? m_gpu.get() : m_cpu.get());
             const ExportResult result = job.run({});
             QVERIFY2(result.ok, qPrintable(result.error));
             AVFormatContext* format = nullptr;

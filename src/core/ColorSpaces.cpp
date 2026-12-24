@@ -726,11 +726,8 @@ CstParams makeCompressor(Gamut gamut, Transfer tf, double hiThr, double hiLim, d
     return p;
 }
 
-void cstApply(const CstParams& p, const float in[3], float out[3])
+void cstLinear(const CstParams& p, float (&lin)[3], float (&t)[3])
 {
-    float lin[3];
-    for (int i = 0; i < 3; ++i)
-        lin[i] = decode(Transfer(p.inTf), in[i]);
     if (p.fwdOotf && p.inTf == int(Transfer::Hlg)) {
         // Rec. 2100 HLG OOTF: scene light to display light of a peakIn display.
         const float ys = std::max(dot3(p.lumaIn, lin), 0.f);
@@ -738,7 +735,6 @@ void cstApply(const CstParams& p, const float in[3], float out[3])
         for (float& v : lin)
             v *= k;
     }
-    float t[3];
     multiply3(p.m, lin, t);
     if (p.rrt == 1) {
         float d[3];
@@ -780,6 +776,14 @@ void cstApply(const CstParams& p, const float in[3], float out[3])
         float u[3] {t[0], t[1], t[2]};
         multiply3(p.m3, u, t);
     }
+}
+
+void cstApply(const CstParams& p, const float in[3], float out[3])
+{
+    float lin[3], t[3];
+    for (int i = 0; i < 3; ++i)
+        lin[i] = decode(Transfer(p.inTf), in[i]);
+    cstLinear(p, lin, t);
     for (int i = 0; i < 3; ++i)
         out[i] = in[i] + (encode(Transfer(p.outTf), t[i]) - in[i]) * p.amount;
 }
