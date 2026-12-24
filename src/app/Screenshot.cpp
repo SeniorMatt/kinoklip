@@ -2023,6 +2023,12 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
             });
         }
     }
+    // KK_SCREENSHOT_MARKERS=N: the first N timeline markers are selected.
+    if (const int count = qEnvironmentVariableIntValue("KK_SCREENSHOT_MARKERS"); count > 0) {
+        QTimer::singleShot(0, ctx.selection, [&ctx, count] {
+            ctx.selection->setMarkers(ctx.project->timeline()->data().markers.mid(0, count));
+        });
+    }
     // KK_SCREENSHOT_DELAY_MS: a longer settle time (thumbnails and posters are made in the
     // background; the user guide waits for them; slow machines, software GL).
     if (qEnvironmentVariableIsSet("KK_SCREENSHOT_DELAY_MS"))
