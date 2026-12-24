@@ -18,6 +18,7 @@
 #include "render/GlScene3D.h"
 #include "render/TitleRenderer.h"
 
+#include <atomic>
 #include <QHash>
 #include <QSet>
 #include <QSize>
@@ -73,9 +74,23 @@ public:
     bool initialize(GlKit& kit, QString* why);
     void destroy(GlKit& kit);
     /// Once per frame, and when the renderer gives up its memory: the caches of the 3D scenes.
-    void trim(GlKit& kit) { m_scene3d.trim(kit); }
-    void releaseCaches(GlKit& kit) { m_scene3d.releaseCaches(kit); }
-    void dropPictures() { m_scene3d.dropPictures(); }
+    void trim(GlKit& kit)
+    {
+        m_scene3d.trim(kit);
+        trimNodeCache();
+    }
+    void releaseCaches(GlKit& kit)
+    {
+        m_scene3d.releaseCaches(kit);
+        m_kept.clear();
+    }
+    void dropPictures()
+    {
+        m_scene3d.dropPictures();
+        m_kept.clear();
+    }
+    /// Node pictures taken from the cache instead of being drawn again, in this process (tests).
+    [[nodiscard]] static int keptPictureUses() { return s_keptUses; }
     /// The renderer's effect lookup (descriptor id -> effect, nullptr when there is none; the
     /// renderer builds an effect on its first use), masks and generators (owned by the
     /// renderer, alive while this is used).
@@ -106,7 +121,35 @@ private:
         PooledTarget own; ///< the node's own target (empty: aliased or transparent)
         int owner = -1; ///< slot whose target is this node's image (-1 = transparent)
         int refs = 0; ///< remaining reads of `own` (counted on the owner slot)
+        const RenderTarget* kept = nullptr; ///< a target of the node cache, instead of `own`
+        [[nodiscard]] const RenderTarget* target() const { return own ? own.get() : kept; }
     };
+
+    /// A node's picture kept from an earlier frame (spec 379): a node that neither has an
+    /// animated parameter nor anything that changes with time above it draws the same every
+    /// time, so it is drawn once. Only the last such node before a changing one is kept.
+    struct Kept
+    {
+        quint64 owner = 0;
+        quint64 node = 0;
+        QSize size;
+        QSizeF frame;
+        double scale = 1.0;
+        double fps = 25.0;
+        int fonts = 0;
+        std::vector<CompNode> nodes; ///< the node and everything above it, as drawn
+        PooledTarget target;
+        int64_t used = 0; ///< m_frame of the last use
+    };
+    /// Which slots of the current list are drawn, taken from the cache, or kept after drawing.
+    struct CachePlan
+    {
+        std::vector<char> needed, store;
+        std::vector<std::vector<const CompNode*>> above; ///< per stored or taken slot
+    };
+    CachePlan planNodeCache(const CompEval& ev);
+    void keepNodePicture(const CompEval& ev, const std::vector<const CompNode*>& above, int index);
+    void trimNodeCache();
 
     void evalNode(GlKit& kit, const CompEval& ev, int index);
     /// Index into m_slots of node @p id, or -1.
@@ -224,6 +267,9 @@ private:
     /// Per depth: scene3d::textureKey() -> the slot whose target is that picture (kept until
     /// the evaluation ends).
     std::vector<QHash<quint64, int>> m_scenePictures;
+    std::vector<Kept> m_kept;
+    int64_t m_frame = 0; ///< trim() calls so far
+    static inline std::atomic<int> s_keptUses {0};
     int m_depth = 0; ///< current list (0 = unused, 1 = outermost evaluation)
     ClipData m_maskClip; ///< carries one MaskData for GlMasks::apply()
     QSet<QString> m_warned; ///< node types without a GPU implementation, reported once

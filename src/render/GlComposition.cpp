@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // GlComposition implementation: the node passes of the Compositing page on the GPU.
 #include "render/GlComposition.h"
+#include "render/FontReload.h"
 
 #include "render/CompLoader.h"
 #include "render/CompPaint.h"
@@ -390,6 +391,7 @@ void GlComposition::destroy(GlKit& kit)
     m_stack.clear();
     m_sprites.clear();
     m_scenePictures.clear();
+    m_kept.clear();
     m_scene3d.destroy(kit);
 }
 
@@ -419,14 +421,14 @@ GLuint GlComposition::textureOf(GlKit& kit, int owner) const
     if (owner < 0)
         return kit.transparentTexture();
     const Slot& s = m_stack[size_t(m_depth)][size_t(owner)];
-    return s.own ? s.own->texture : kit.transparentTexture();
+    return s.target() ? s.target()->texture : kit.transparentTexture();
 }
 
 const RenderTarget* GlComposition::targetOf(int owner) const
 {
     if (owner < 0)
         return nullptr;
-    return m_stack[size_t(m_depth)][size_t(owner)].own.get();
+    return m_stack[size_t(m_depth)][size_t(owner)].target();
 }
 
 void GlComposition::release(int owner)
@@ -480,9 +482,13 @@ PooledTarget GlComposition::evaluate(GlKit& kit, const CompEval& ev, quint64 nod
     const QVector<quint64> order = compops::evaluationOrder(*ev.comp, nodeId);
     for (quint64 id : order)
         list.push_back(Slot {id, {}, -1, 0});
+    const CachePlan plan = planNodeCache(ev);
     // Reads: every connected input of every node in the pull (disabled nodes read only
     // their main input), plus the final read of the pulled node.
     for (quint64 id : order) {
+        const int at = slotOf(id);
+        if (!plan.needed[size_t(at)] || list[size_t(at)].kept)
+            continue; // not drawn: it reads nothing
         const CompNode* n = ev.comp->node(id);
         const auto count = [&](const NodeLink& l) {
             const int s = slotOf(l.nodeId);
@@ -502,17 +508,178 @@ PooledTarget GlComposition::evaluate(GlKit& kit, const CompEval& ev, quint64 nod
     PooledTarget result;
     if (!order.isEmpty()) {
         ++list.back().refs;
-        for (int i = 0; i < int(order.size()); ++i)
+        for (int i = 0; i < int(order.size()); ++i) {
+            if (list[size_t(i)].kept) {
+                list[size_t(i)].owner = i;
+                continue;
+            }
+            if (!plan.needed[size_t(i)])
+                continue;
             evalNode(kit, ev, i);
+            if (plan.store[size_t(i)])
+                keepNodePicture(ev, plan.above[size_t(i)], i);
+        }
         const Slot& last = list.back();
-        if (last.owner >= 0)
-            result = std::move(list[size_t(last.owner)].own);
+        if (last.owner >= 0) {
+            Slot& s = list[size_t(last.owner)];
+            if (s.own) {
+                result = std::move(s.own);
+            } else if (s.kept) {
+                // The caller owns what it gets: an exact copy, the kept picture stays.
+                result = mixPass(kit, ev, s.kept->texture, s.kept->texture, 0, 0.0f);
+            }
+        }
     }
     list.clear();
     --m_depth;
     if (!result)
         result = newTarget(kit, ev, true);
     return result;
+}
+
+namespace {
+/// True if the node's own picture is the same on every frame for the same inputs: a node type
+/// known to depend on nothing but its parameters, with none of them animated.
+bool sameEveryFrame(const CompNode& n, const CompEval& ev)
+{
+    static const QSet<QString> types {nodetypes::MediaOut, nodetypes::Background, nodetypes::Text,
+        nodetypes::FastNoise, nodetypes::Merge, nodetypes::Dissolve, nodetypes::Transform,
+        nodetypes::Crop, nodetypes::Resize, nodetypes::Letterbox, nodetypes::ColorCorrector,
+        nodetypes::ChannelBooleans, nodetypes::BrightnessContrast, nodetypes::AlphaMultiply,
+        nodetypes::AlphaDivide, QStringLiteral("fx:gaussian_blur")};
+    if (!types.contains(n.type) || n.path.isAnimated() || (n.type == nodetypes::Text && !ev.sources))
+        return false;
+    for (const AnimatedValue& v : n.params.values) {
+        if (v.isAnimated() || !v.modifiers.isEmpty())
+            return false;
+    }
+    // Seething noise moves with no keyframe.
+    return n.type != nodetypes::FastNoise
+        || compmath::noiseParams(n.params, ev.compFrame, ev.frame, ev.fps).time == 0.0;
+}
+
+constexpr int64_t kKeptBytes = int64_t(256) << 20;
+} // namespace
+
+GlComposition::CachePlan GlComposition::planNodeCache(const CompEval& ev)
+{
+    std::vector<Slot>& list = m_stack[size_t(m_depth)];
+    const size_t count = list.size();
+    CachePlan plan {std::vector<char>(count, 0), std::vector<char>(count, 0),
+        std::vector<std::vector<const CompNode*>>(count)};
+    if (count == 0)
+        return plan;
+    std::vector<const CompNode*> nodes(count);
+    std::vector<std::vector<int>> inputs(count);
+    std::vector<char> still(count, 0), passes(count, 0), exposed(count, 0);
+    for (size_t i = 0; i < count; ++i) {
+        const CompNode& n = *ev.comp->node(list[i].id);
+        nodes[i] = &n;
+        passes[i] = !n.enabled || n.type == nodetypes::MediaOut || commonSkips(n, ev.compFrame);
+        if (passes[i]) {
+            const NodeLink* main = compops::mainInputLink(n);
+            if (main && slotOf(main->nodeId) >= 0)
+                inputs[i].push_back(slotOf(main->nodeId));
+        } else if (!compops::isTimeNode(n.type)) {
+            for (const NodeLink& l : n.inputs) {
+                const int s = slotOf(l.nodeId);
+                if (s >= 0)
+                    inputs[i].push_back(s);
+            }
+        }
+        still[i] = (passes[i] || sameEveryFrame(n, ev))
+            && std::all_of(inputs[i].begin(), inputs[i].end(),
+                [&](int s) { return size_t(s) < i && still[size_t(s)]; });
+    }
+    // Kept: the pictures that a changing node (or the caller) reads from a still branch.
+    exposed[count - 1] = 1;
+    for (size_t i = count; i-- > 0;) {
+        for (int s : inputs[i]) {
+            if (!still[i] || (passes[i] && exposed[i]))
+                exposed[size_t(s)] = 1;
+        }
+    }
+    const int fontGeneration = fonts::fontGeneration();
+    plan.needed[count - 1] = 1;
+    for (size_t i = count; i-- > 0;) {
+        if (!plan.needed[i])
+            continue;
+        if (still[i] && exposed[i] && !passes[i]) {
+            std::vector<char> up(count, 0);
+            up[i] = 1;
+            for (size_t j = i + 1; j-- > 0;) {
+                if (!up[j])
+                    continue;
+                plan.above[i].push_back(nodes[j]);
+                for (int s : inputs[j])
+                    up[size_t(s)] = 1;
+            }
+            for (Kept& k : m_kept) {
+                if (k.owner == ev.owner && k.node == nodes[i]->id && k.size == ev.size
+                    && k.frame == ev.frame && k.scale == ev.scale && k.fps == ev.fps
+                    && k.fonts == fontGeneration
+                    && std::equal(k.nodes.begin(), k.nodes.end(), plan.above[i].begin(),
+                        plan.above[i].end(),
+                        [](const CompNode& a, const CompNode* b) { return a == *b; })) {
+                    k.used = m_frame;
+                    list[i].kept = k.target.get();
+                    ++s_keptUses;
+                    break;
+                }
+            }
+            if (list[i].kept)
+                continue; // nothing above it has to be drawn for this one
+            plan.store[i] = 1;
+        }
+        for (int s : inputs[i])
+            plan.needed[size_t(s)] = 1;
+    }
+    return plan;
+}
+
+void GlComposition::keepNodePicture(
+    const CompEval& ev, const std::vector<const CompNode*>& above, int index)
+{
+    Slot& slot = m_stack[size_t(m_depth)][size_t(index)];
+    if (slot.owner != index || !slot.own)
+        return; // passed its input through
+    const auto bytesOf = [](const Kept& k) { return targetBytes(k.size, k.target->format); };
+    int64_t bytes = targetBytes(ev.size, slot.own->format);
+    if (bytes > kKeptBytes)
+        return;
+    // A picture used in this frame may be referenced by a slot: it is neither replaced nor
+    // evicted.
+    for (auto it = m_kept.begin(); it != m_kept.end();) {
+        if (it->owner == ev.owner && it->node == slot.id && it->size == ev.size) {
+            if (it->used == m_frame)
+                return;
+            it = m_kept.erase(it);
+        } else {
+            bytes += bytesOf(*it);
+            ++it;
+        }
+    }
+    while (bytes > kKeptBytes) {
+        const auto oldest = std::min_element(m_kept.begin(), m_kept.end(),
+            [](const Kept& a, const Kept& b) { return a.used < b.used; });
+        if (oldest == m_kept.end() || oldest->used == m_frame)
+            return;
+        bytes -= bytesOf(*oldest);
+        m_kept.erase(oldest);
+    }
+    Kept k {ev.owner, slot.id, ev.size, ev.frame, ev.scale, ev.fps, fonts::fontGeneration(), {},
+        std::move(slot.own), m_frame};
+    for (const CompNode* n : above)
+        k.nodes.push_back(*n);
+    slot.kept = k.target.get();
+    m_kept.push_back(std::move(k));
+}
+
+void GlComposition::trimNodeCache()
+{
+    ++m_frame;
+    constexpr int64_t kIdleFrames = 120;
+    std::erase_if(m_kept, [this](const Kept& k) { return m_frame - k.used > kIdleFrames; });
 }
 
 void GlComposition::evalNode(GlKit& kit, const CompEval& ev, int index)
@@ -1359,10 +1526,10 @@ PooledTarget GlComposition::effectNode(GlKit& kit, const CompEval& ev, const Com
     if (effect->isIdentity(n.params, ev.compFrame))
         return {};
     const Slot& s = m_stack[size_t(m_depth)][size_t(input)];
-    if (!s.own)
+    if (!s.target())
         return {};
     EffectInput in;
-    in.layer = s.own.get();
+    in.layer = s.target();
     in.scale = ev.scale;
     in.localFrame = ev.compFrame;
     in.params = &n.params;

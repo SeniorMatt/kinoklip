@@ -7,6 +7,7 @@
 #include "core/CompOps.h"
 #include "core/NodeRegistry.h"
 #include "render/CompMath.h"
+#include "render/GlComposition.h"
 #include "render/Compositor.h"
 #include "render/RenderCacheKeys.h"
 
@@ -116,6 +117,41 @@ private slots:
         const TimelineData comp = compTimeline(co::defaultComposition());
         QCOMPARE(gpu(comp), gpu(plain));
         QCOMPARE(cpu(comp), cpu(plain));
+    }
+
+    void keptNodePicturesAreExact()
+    {
+        // MediaIn under a still branch (Fast Noise into a blur) merged with a keyed Blend:
+        // the branch is drawn once, and every frame is what a compositor without it draws.
+        if (!m_gpu->isGpu())
+            QSKIP("no OpenGL");
+        quint64 noise = 0, merge = 0;
+        Composition c = after(nodetypes::FastNoise, &noise, &merge);
+        c.node(noise)->params.setBase(nodekeys::Scale, 40.0);
+        QVERIFY(co::addNodeAfter(c, QStringLiteral("fx:gaussian_blur"), noise).node != 0);
+        AnimatedValue& blend = c.node(merge)->params.values[nodekeys::Opacity];
+        blend.setKey(0, 0.2);
+        blend.setKey(4, 0.9);
+        const auto check = [&](const Composition& comp) {
+            const TimelineData tl = compTimeline(comp);
+            for (int frame = 0; frame < 4; ++frame) {
+                Compositor fresh;
+                QCOMPARE(gpu(tl, frame), fresh.renderImage(snap(tl), frame));
+            }
+        };
+        const int uses = render::GlComposition::keptPictureUses();
+        check(c);
+        QVERIFY(render::GlComposition::keptPictureUses() >= uses + 3);
+        // A change above the branch is drawn anew.
+        c.node(noise)->params.setBase(nodekeys::Scale, 90.0);
+        check(c);
+        // The whole composition still: the pulled picture itself is the kept one.
+        c.node(merge)->params.values[nodekeys::Opacity] = AnimatedValue {};
+        c.node(merge)->params.setBase(nodekeys::Opacity, 0.5);
+        check(c);
+        // Seething noise moves without a keyframe: nothing of it is kept.
+        c.node(noise)->params.setBase(nodekeys::Seethe, 2.0);
+        check(c);
     }
 
     void mergeHalfTransparentForeground()
