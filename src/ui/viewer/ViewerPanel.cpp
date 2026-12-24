@@ -1042,15 +1042,16 @@ void ViewerPanel::fitTitleBar()
         if (popOut)
             popOut->setVisible(level < 2);
         m_zoomBox->setVisible(level < 3);
+        m_qualityBox->setVisible(level < 4); // Playback > Playback Resolution has it too
         titleBar()->layout()->invalidate();
         return titleBar()->layout()->minimumSize().width() <= width();
     };
     int level = 0;
-    while (level <= 3 && !set(level))
+    while (level <= 4 && !set(level))
         ++level;
     // What the hidden parts left over goes to the quality box first: "Full Res" stays whole.
     const int spare = width() - titleBar()->layout()->minimumSize().width();
-    if (level > 0 && spare > 0)
+    if (level > 0 && level < 4 && spare > 0)
         m_qualityBox->setMinimumWidth(std::max(kNarrowTitleCombo,
             std::min(m_qualityBox->sizeHint().width(), kNarrowTitleCombo + spare)));
 }

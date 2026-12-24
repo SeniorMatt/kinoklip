@@ -14,6 +14,9 @@
 #include <QEvent>
 #include <QGridLayout>
 #include <QHBoxLayout>
+#include <QHelpEvent>
+#include <QToolTip>
+#include <QStyle>
 #include <QLabel>
 #include <QLineEdit>
 #include <QMenu>
@@ -26,6 +29,52 @@
 #include <QVBoxLayout>
 
 namespace kk {
+
+namespace {
+/// A panel's name: when the header is too narrow it ends in "..." instead of being cut at both
+/// ends, and the tooltip has the whole name (spec 380.8). text() stays the full name.
+class TitleLabel : public QLabel
+{
+public:
+    using QLabel::QLabel;
+
+    [[nodiscard]] QSize minimumSizeHint() const override
+    {
+        const QSize full = QLabel::minimumSizeHint();
+        return {std::min(full.width(), kShortestTitle), full.height()};
+    }
+
+protected:
+    bool event(QEvent* e) override
+    {
+        if (e->type() == QEvent::ToolTip && toolTip().isEmpty() && elided()) {
+            QToolTip::showText(static_cast<QHelpEvent*>(e)->globalPos(), text(), this);
+            return true;
+        }
+        return QLabel::event(e);
+    }
+
+    void paintEvent(QPaintEvent* e) override
+    {
+        if (!elided()) {
+            QLabel::paintEvent(e);
+            return;
+        }
+        QPainter p(this);
+        const QRect r = contentsRect();
+        style()->drawItemText(&p, r, Qt::AlignVCenter | Qt::AlignLeft, palette(), isEnabled(),
+            fontMetrics().elidedText(text(), Qt::ElideRight, r.width()), foregroundRole());
+    }
+
+private:
+    static constexpr int kShortestTitle = 90;
+
+    [[nodiscard]] bool elided() const
+    {
+        return fontMetrics().horizontalAdvance(text()) > contentsRect().width();
+    }
+};
+} // namespace
 
 namespace {
 constexpr int kTitleBarHeight = metrics::kPanelTitleHeight;
@@ -283,7 +332,7 @@ PanelFrame::PanelFrame(const QString& title, QWidget* parent)
     m_titleBar->setObjectName(QStringLiteral("PanelTitleBar"));
     applyTitleHeight();
 
-    m_titleLabel = new QLabel(title, m_titleBar);
+    m_titleLabel = new TitleLabel(title, m_titleBar);
     m_titleLabel->setObjectName(QStringLiteral("PanelTitle"));
     uifonts::bindLabel(m_titleLabel, uifonts::Role::PanelTitle);
 
