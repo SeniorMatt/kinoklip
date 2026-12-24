@@ -290,7 +290,7 @@ private slots:
         e.params.setStatic(k::LensDirection, fxchoice::LensAdd);
         e.params.setBase(k::LensFocal, 8);
         clip.effects.append(e);
-        const ClipData back = clipFromJson(clipToJson(clip));
+        const ClipData back = serialization::clipFromJson(serialization::clipToJson(clip));
         QCOMPARE(back.transform.value(keys::LensDistortion, 0), -0.25);
         QCOMPARE(back.effects.size(), 1);
         const lens::Settings s = lens::settingsFrom(back.effects[0].params, 0, m_db);
