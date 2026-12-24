@@ -1,4 +1,4 @@
-465 menu entries in 13 menus; 70 panels
+468 menu entries in 13 menus; 70 panels
 
 # Menu and panel reference
 
@@ -451,6 +451,9 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 | Stop | K | Stops playback. |
 | Shuttle Forward | L | Plays forwards; each further press doubles the speed. |
 | Record Voice-Over | Ctrl+Alt+R | Counts in, then plays the timeline from the playhead and records the microphone onto the armed audio track. Press Space or Stop to end the take. |
+| Voice-Over Panel |  | Opens the Voice-Over window: input, level, target track, count-in and the Record button. |
+| ADR Cues |  | Opens the cue list for re-recording dialogue: lines with in and out points, recorded one at a time in takes. |
+| Sound Library (toggle) |  | Shows the Sound Library on the Audio page: the sounds of your folders, to search, preview and insert at the playhead. |
 | Previous Frame | Left | Moves the playhead back one frame. |
 | Next Frame | Right | Moves the playhead forward one frame. |
 | Back One Second | Shift+Left | Moves the playhead back one second. |
@@ -645,7 +648,7 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 
 # Streamlined menu layout
 
-Preferences > UI Settings > Menu layout offers the menus above (Resolve, the default) or this arrangement (Streamlined): 465 commands in 15 tables (menus, page menus and the last table), no menu longer than 12 entries, grouped by task, with plain names. The commands, their keys and descriptions are the same in both. The page menu (Cut, Nodes or Grade) is shown on its page only; the tables below list all three. Commands that are on no menu are in the last table.
+Preferences > UI Settings > Menu layout offers the menus above (Resolve, the default) or this arrangement (Streamlined): 468 commands in 15 tables (menus, page menus and the last table), no menu longer than 12 entries, grouped by task, with plain names. The commands, their keys and descriptions are the same in both. The page menu (Cut, Nodes or Grade) is shown on its page only; the tables below list all three. Commands that are on no menu are in the last table.
 
 ## Streamlined Kinoklip
 
@@ -1033,6 +1036,9 @@ Preferences > UI Settings > Menu layout offers the menus above (Resolve, the def
 | Entry | Shortcut (default Resolve keymap) | What it does |
 |---|---|---|
 | Record Voice-Over… | Ctrl+Alt+R | Counts in, then plays the timeline from the playhead and records the microphone onto the armed audio track. Press Space or Stop to end the take. |
+| Voice-Over Panel… |  | Opens the Voice-Over window: input, level, target track, count-in and the Record button. |
+| ADR Cues… |  | Opens the cue list for re-recording dialogue: lines with in and out points, recorded one at a time in takes. |
+| Sound Library (toggle) |  | Shows the Sound Library on the Audio page: the sounds of your folders, to search, preview and insert at the playhead. |
 | Normalize Levels… |  | Opens a box to change the sound level of the selected clips to a target level. |
 | Audio Scrubbing (toggle) | Shift+S | Play a short piece of the sound while the playhead is dragged or stepped |
 | Mixer (toggle) |  | Shows or hides the Mixer panel. |
