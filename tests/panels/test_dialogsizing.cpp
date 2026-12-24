@@ -73,6 +73,36 @@ QString scrollBarProblem(QWidget* dialog)
     return {};
 }
 
+/// Places where Tab goes back up (spec 380.11), of every dialog checked here.
+QStringList g_tabProblems;
+
+/// Walks the focus chain of @p dialog: from one field to the next, Tab may go down, right or to
+/// the top of a column further right, but not up and to the left.
+void checkTabOrder(QWidget* dialog, const QString& name)
+{
+    QList<QWidget*> fields;
+    for (QWidget* w = dialog->nextInFocusChain(); w && w != dialog; w = w->nextInFocusChain()) {
+        if ((w->focusPolicy() & Qt::TabFocus) && w->isVisibleTo(dialog) && w->isEnabled()
+            && !w->focusProxy() && dialog->isAncestorOf(w))
+            fields.append(w);
+    }
+    for (int i = 1; i < fields.size(); ++i) {
+        const QRect a(fields[i - 1]->mapTo(dialog, QPoint()), fields[i - 1]->size());
+        const QRect b(fields[i]->mapTo(dialog, QPoint()), fields[i]->size());
+        if (b.bottom() < a.top() && b.left() <= a.left()) {
+            auto describe = [](QWidget* w) {
+                QString text = w->property("text").toString();
+                if (text.isEmpty())
+                    text = w->objectName();
+                return QStringLiteral("%1 \"%2\"").arg(
+                    QLatin1String(w->metaObject()->className()), text.left(40));
+            };
+            g_tabProblems << QStringLiteral("%1: %2 -> %3")
+                                 .arg(name, describe(fields[i - 1]), describe(fields[i]));
+        }
+    }
+}
+
 /// Shows @p dialog and checks it fits the screen and the first page needs no scroll bar.
 void verifyOpens(QDialog& dialog, const char* name)
 {
@@ -92,6 +122,7 @@ void verifyOpens(QDialog& dialog, const char* name)
         dialog.width() >= dialog.minimumWidth() && dialog.height() >= dialog.minimumHeight(), name);
     const QString problem = scrollBarProblem(&dialog);
     QVERIFY2(problem.isEmpty(), qPrintable(QLatin1String(name) + QStringLiteral(": ") + problem));
+    checkTabOrder(&dialog, QLatin1String(name));
     qInfo("%s opens at %dx%d (minimum %dx%d)", name, dialog.width(), dialog.height(),
         dialog.minimumWidth(), dialog.minimumHeight());
 }
@@ -126,6 +157,7 @@ private slots:
             const QString problem = scrollBarProblem(&dialog);
             QVERIFY2(problem.isEmpty(),
                 qPrintable(sections->item(row)->text() + QStringLiteral(": ") + problem));
+            checkTabOrder(&dialog, sections->item(row)->text());
         }
     }
     void projectSettingsIsNotTiny()
@@ -258,6 +290,7 @@ private slots:
         QVERIFY(dialogsizing::restoreGeometryIfFits(&window, fine, QSize(800, 500)));
         QCOMPARE(window.size(), QSize(700, 450));
     }
+    // Last: reports what every dialog above collected.
     void sizeIsCappedToTheScreen()
     {
         QWidget window;
@@ -266,6 +299,11 @@ private slots:
         const QSize limit = dialogsizing::screenLimit(&window);
         QCOMPARE(initial, limit);
         QVERIFY(window.minimumWidth() <= limit.width());
+    }
+    // Declared last: it reports what the dialogs above collected (spec 380.11).
+    void tabOrderFollowsTheLayout()
+    {
+        QVERIFY2(g_tabProblems.isEmpty(), qPrintable(g_tabProblems.join(QLatin1Char('\n'))));
     }
 };
 
