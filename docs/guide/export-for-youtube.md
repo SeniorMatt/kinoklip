@@ -104,3 +104,7 @@ as a single-file project takes them: install the plugins you use on both compute
 - **The export failed.** The job shows the reason. Often the folder cannot be written to, or
   the disk is full: choose another **Location** and add the job again. (If a hardware encoder
   fails, Kinoklip already switches to the normal software encoder by itself.)
+
+## Timecode or a logo in the picture
+
+**View > Data Burn-In…** draws the timecode, clip name, date, your own text or a logo over the picture, for the whole project or one clip. It shows in the viewer and in the export; untick **Data burn-in as in the project** on the Deliver page to export without it.

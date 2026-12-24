@@ -656,10 +656,11 @@ std::future<RenderedFramePtr> PlaybackEngine::renderCompositionNode(
 }
 
 std::future<RenderedFramePtr> PlaybackEngine::renderImage(
-    int64_t frame, QSize outSize, ImageGrades grades) const
+    int64_t frame, QSize outSize, ImageGrades grades, bool still) const
 {
     RenderRequest request;
     request.timeline = m_videoSnapshot ? m_videoSnapshot : m_snapshot;
+    request.burnIn = still && request.timeline && request.timeline->burnIn.inStills;
     if (grades == ImageGrades::ClipsOnly && request.timeline
         && !request.timeline->grade.isEmpty()) {
         auto copy = std::make_shared<TimelineData>(*request.timeline);

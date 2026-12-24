@@ -6,6 +6,7 @@
 // in m_timeline (slot.data == nullptr); every other slot holds an immutable shared copy. A
 // change to an inactive timeline replaces its pointer, so undo snapshots (TimelineSet) share
 // unchanged timelines and compare them by pointer.
+#include "core/Multicam.h"
 #include "core/CompoundOps.h"
 #include "core/EditOps.h"
 #include "core/Logging.h"
@@ -316,6 +317,62 @@ void Project::syncDerived()
         } else {
             auto copy = std::make_shared<TimelineData>(*s.data);
             syncGroups(*copy);
+            s.data = std::move(copy);
+        }
+    }
+    // 1d. Every timeline holds the same data burn-in (a new one takes it over), and clips
+    //     know their source timecode while it is shown.
+    BurnInSettings burnIn;
+    bool wantsSourceTimecode = false;
+    for (const TimelineSlot& s : m_slots) {
+        const TimelineData& t = *lookup(s.uid);
+        if (burnIn == BurnInSettings {})
+            burnIn = t.burnIn;
+        wantsSourceTimecode = wantsSourceTimecode || t.burnIn.field(BurnInItem::SourceTimecode).on;
+        for (const TrackData& track : t.videoTracks) {
+            for (const ClipData& c : track.clips) {
+                wantsSourceTimecode = wantsSourceTimecode
+                    || (c.burnIn && c.burnIn->field(BurnInItem::SourceTimecode).on);
+            }
+        }
+    }
+    const auto timecodeOf = [&](const ClipData& c) -> int64_t {
+        if (!wantsSourceTimecode || c.kind != ClipKind::Media)
+            return 0;
+        const MediaItem* item = m_mediaPool->item(c.mediaId);
+        if (!item || !item->info.frameRate.isValid())
+            return 0;
+        const Rational fps = item->info.frameRate;
+        if (item->attributes.overrideTimecode)
+            return framesToUs(item->attributes.startTimecodeFrames, fps);
+        return multicam::timecodeToUs(item->info.startTimecode, fps).value_or(0);
+    };
+    const auto burnInOutdated = [&](const TimelineData& t) {
+        if (t.burnIn != burnIn)
+            return true;
+        for (const TrackData& track : t.videoTracks) {
+            for (const ClipData& c : track.clips) {
+                if (c.sourceTimecodeUs != timecodeOf(c))
+                    return true;
+            }
+        }
+        return false;
+    };
+    const auto syncBurnIn = [&](TimelineData& t) {
+        t.burnIn = burnIn;
+        for (TrackData& track : t.videoTracks) {
+            for (ClipData& c : track.clips)
+                c.sourceTimecodeUs = timecodeOf(c);
+        }
+    };
+    for (TimelineSlot& s : m_slots) {
+        if (!burnInOutdated(*lookup(s.uid)))
+            continue;
+        if (s.uid == m_activeUid) {
+            syncBurnIn(m_timeline->mutableData());
+        } else {
+            auto copy = std::make_shared<TimelineData>(*s.data);
+            syncBurnIn(*copy);
             s.data = std::move(copy);
         }
     }

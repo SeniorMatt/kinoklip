@@ -108,6 +108,11 @@ class Project : public QObject
 {
     Q_OBJECT
 public:
+    /// Data burn-in of the project (every timeline) and of one clip of the active timeline
+    /// (unset = the project's); one undo step each.
+    void setBurnIn(const BurnInSettings& settings);
+    [[nodiscard]] BurnInSettings burnIn() const;
+    void setClipBurnIn(quint64 clipId, const std::optional<BurnInSettings>& settings);
     /// A new pool item showing [@p inUs, @p outUs) of file item @p sourceId, in the same bin,
     /// as one undo step (Make Subclip). Empty for stills, timelines, offline or unprobed files
     /// and an empty range. @p name empty = "<source> Subclip"; @p binId null = the source's bin.

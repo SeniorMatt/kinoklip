@@ -20,6 +20,7 @@
 #include "media/RawDevelop.h"
 #include "media/ColorApply.h"
 #include "matting/DepthMap.h"
+#include "render/BurnInPainter.h"
 #include "render/CaptionRenderer.h"
 #include "render/CompMediaIn.h"
 #include "render/CpuComposition.h"
@@ -133,6 +134,11 @@ public:
                 p.fillRect(QRect(0, keep.bottom() + 1, out.width(), out.height() - keep.bottom() - 1), black);
                 p.fillRect(QRect(0, keep.top(), keep.left(), keep.height()), black);
                 p.fillRect(QRect(keep.right() + 1, keep.top(), out.width() - keep.right() - 1, keep.height()), black);
+            }
+            if (rq.burnIn) {
+                QPainter p(&image);
+                for (const BurnInBox& box : burnInBoxes(tl, rq.frame, out, job.media.get()))
+                    p.drawImage(box.at, box.image);
             }
         }
         m_decoders.collectIdle();

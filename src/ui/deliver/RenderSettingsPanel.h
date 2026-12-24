@@ -223,6 +223,7 @@ private:
     QLineEdit* m_subfolder = nullptr;
     QCheckBox* m_uniqueNames = nullptr;
     QCheckBox* m_chapters = nullptr;
+    QCheckBox* m_burnIn = nullptr;
     QLabel* m_resultPath = nullptr;
     // File > Subtitle settings
     QFormLayout* m_fileForm = nullptr;

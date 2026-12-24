@@ -2,6 +2,7 @@
 // MainWindow implementation: window chrome, page switching, panel toggles, persistence.
 #include "app/MainWindow.h"
 #include "app/HoldTool.h"
+#include "ui/dialogs/BurnInDialog.h"
 #include "ui/common/VimInput.h"
 #include "ui/common/VimOptions.h"
 #include "ui/timeline/TimelineController.h"
@@ -1251,6 +1252,17 @@ void MainWindow::connectAppActions()
         else
             showNormal();
     });
+    connect(actions.action(QStringLiteral("view.data_burn_in")), &QAction::triggered, this,
+        [this] {
+            // One panel, kept beside the viewer.
+            auto* dialog = findChild<BurnInDialog*>();
+            if (!dialog) {
+                dialog = new BurnInDialog(*m_ctx.project, m_ctx.selection, this);
+                dialog->setAttribute(Qt::WA_DeleteOnClose);
+            }
+            dialog->show();
+            dialog->raise();
+        });
     connect(actions.action(QStringLiteral("view.viewer_zoom_fit")), &QAction::triggered, this,
         [] { ViewerPanel::zoomTargetToFit(); });
     QAction* singleViewer = actions.action(QStringLiteral("view.single_viewer"));

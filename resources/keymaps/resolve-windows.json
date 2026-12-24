@@ -213,6 +213,7 @@
         "mark.modify_marker": ["Ctrl+M"],
         "mark.delete_marker": ["Alt+M"],
         "mark.delete_all_markers": [],
+        "view.data_burn_in": [],
         "view.page_media": ["Shift+2"],
         "view.page_cut": ["Shift+3"],
         "view.page_edit": ["Shift+4"],

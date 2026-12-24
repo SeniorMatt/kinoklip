@@ -10,7 +10,7 @@ Resolve's documentation).
 - **likely**: believed correct, not verified against a running Resolve;
 - **unsure**: best guess; please correct in the keymap file (and here) if it differs.
 
-Counts: 454 commands; sure 108, likely 138, unsure 208.
+Counts: 455 commands; sure 108, likely 138, unsure 209.
 
 Mouse (EditBehaviour, Preferences > Editing): wheel scrolls the tracks vertically, Ctrl+wheel
 scrolls the timeline horizontally, Alt+wheel zooms the timeline (around the playhead by default;
@@ -269,6 +269,7 @@ that every command has an entry and that no key is used twice.
 
 | Command | Action id | Key | Confidence | Note |
 |---|---|---|---|---|
+| Data Burn-In | `view.data_burn_in` | (none) | unsure | Workspace > Data Burn-In in Resolve; no default key known |
 | Media Page | `view.page_media` | `Shift+2` | sure |  |
 | Cut Page | `view.page_cut` | `Shift+3` | sure |  |
 | Edit Page | `view.page_edit` | `Shift+4` | sure |  |

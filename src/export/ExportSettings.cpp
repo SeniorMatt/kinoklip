@@ -528,6 +528,9 @@ QJsonObject ExportSettings::toJson() const
             o[QStringLiteral("clipHandles")] = clipHandles;
         }
     }
+    if (!burnIn) {
+        o[QStringLiteral("burnIn")] = false;
+    }
     if (chapters) {
         o[QStringLiteral("chapters")] = true;
     }
@@ -626,6 +629,7 @@ ExportSettings ExportSettings::fromJson(const QJsonObject& o, const ExportSettin
     }
     s.clipHandles = std::clamp(int(num(o, "clipHandles", s.clipHandles)), 0, 1000);
     s.chapters = o.value(QLatin1String("chapters")).toBool(false);
+    s.burnIn = o.value(QLatin1String("burnIn")).toBool(true);
     return s;
 }
 

@@ -67,6 +67,7 @@ std::future<RenderedFramePtr> FrameScheduler::issue(
     request.nearAfterMs = nearAfterMs;
     request.hurry = std::move(hurry);
     request.timeline = m_params.timeline;
+    request.burnIn = true; // the viewer
     request.media = m_params.media;
     request.proxies = m_params.proxies;
     request.renderCache = m_params.renderCache;

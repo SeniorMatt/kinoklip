@@ -195,6 +195,7 @@ Menu viewMenu()
                 A("view.toggle_scopes"),
             }),
         }),
+        A("view.data_burn_in", "Data Burn-In…"),
         M("Viewer", {
             A("view.single_viewer", "Single Viewer"),
             A("view.toggle_source_timeline", "Source / Timeline"),

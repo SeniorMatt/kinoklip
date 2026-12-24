@@ -333,6 +333,7 @@ const ActionSpec kActions[] = {
     {"view", ">view.panels",          QT_TRANSLATE_NOOP("kk::StandardActions", "Show Panel in &Workspace")},
     {"view", "-"},
     {"view", ">view.viewer",          QT_TRANSLATE_NOOP("kk::StandardActions", "&Viewer")},
+    {"view", "view.data_burn_in",     QT_TRANSLATE_NOOP("kk::StandardActions", "Data &Burn-In…")},
     {"view", ">view.overlays",        QT_TRANSLATE_NOOP("kk::StandardActions", "Viewer &Overlays")},
     {"view.pages", "view.page_media",       QT_TRANSLATE_NOOP("kk::StandardActions", "&Media Page"), "page_media", true},
     {"view.pages", "view.page_cut",         QT_TRANSLATE_NOOP("kk::StandardActions", "C&ut Page"), "page_cut", true},

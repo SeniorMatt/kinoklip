@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // TimelineEval — transition windows, per-track evaluation and clip geometry (pure functions).
+#include "render/BurnInPainter.h"
 #include "render/TimelineEval.h"
 
 #include "core/MatchMove.h"
@@ -409,6 +410,9 @@ std::vector<const ClipData*> clipsIn(const TrackData* track, int64_t from, int64
 
 bool samePictures(const TimelineData& a, const TimelineData& b)
 {
+    // A burn-in also shows names: any change may show.
+    if ((hasBurnIn(a) || hasBurnIn(b)) && !(a == b))
+        return false;
     return a.uid == b.uid && a.fps == b.fps && a.width == b.width && a.height == b.height
         && a.retimeProcess == b.retimeProcess && a.toneMap == b.toneMap && a.colorManagement == b.colorManagement && a.mediaColorSpaces == b.mediaColorSpaces && a.outputBlanking == b.outputBlanking && a.outputSizing == b.outputSizing && samePictureTracks(a.videoTracks, b.videoTracks)
         && a.subtitleTracks == b.subtitleTracks && a.grade == b.grade

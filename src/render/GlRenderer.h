@@ -99,6 +99,7 @@ private:
         /// timeline grade (the Compositing page viewer of an adjustment clip, issue #19).
         int tracksBelow = -1;
         bool subtitles = false; ///< draw the subtitle tracks (root timeline only)
+        bool burnIn = false; ///< draw the data burn-in (root timeline only)
         bool grades = true; ///< apply clip and timeline grades (false: RenderRequest::bypassGrades)
         bool dynamicZoom = true; ///< RenderRequest::dynamicZoom
     };
@@ -258,6 +259,7 @@ private:
     const RenderTarget* generatorTarget(
         const ClipData& clip, int64_t localFrame, const FrameContext& fc, double zoom);
     /// Draws the caption of every enabled subtitle track at fc.frame over @p target.
+    void drawBurnIn(const FrameContext& fc, const RenderTarget& target);
     void drawSubtitles(const FrameContext& fc, const RenderTarget& target);
     /// Frame blend / optical flow of a decoded clip with a frameB: converts both frames to RGB
     /// at display orientation (at most @p maxSize) and returns the in-between picture's

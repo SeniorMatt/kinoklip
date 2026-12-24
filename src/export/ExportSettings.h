@@ -231,6 +231,9 @@ struct ExportSettings
     /// MP4, QuickTime, Matroska and WebM: the timeline markers of the rendered range become
     /// chapters of the file (spec 380.14). Off by default and then not written to JSON.
     bool chapters = false;
+    /// The project's data burn-in is drawn into the video (core/BurnIn.h). Off = never for this
+    /// job; on is the default and then not written to JSON.
+    bool burnIn = true;
 
     /// The container descriptor (never null for a validated settings object).
     [[nodiscard]] const ContainerInfo* containerInfo() const { return findContainer(container); }

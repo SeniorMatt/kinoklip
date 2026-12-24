@@ -736,6 +736,10 @@ QJsonObject clipToJson(const ClipData& clip)
     o[QLatin1String("duration")] = qint64(clip.duration);
     o[QLatin1String("sourceInUs")] = qint64(clip.sourceInUs);
     o[QLatin1String("sourceDurationUs")] = qint64(clip.sourceDurationUs);
+    if (clip.sourceTimecodeUs != 0)
+        o[QLatin1String("sourceTimecodeUs")] = qint64(clip.sourceTimecodeUs);
+    if (clip.burnIn)
+        o[QLatin1String("burnIn")] = burnInToJson(*clip.burnIn);
     if (clip.sourceStartUs > 0)
         o[QLatin1String("sourceStartUs")] = qint64(clip.sourceStartUs);
     if (retime::isRetimed(clip) || clip.retime != ParamSet {}
@@ -886,6 +890,9 @@ ClipData clipFromJson(const QJsonObject& o)
     c.duration = o.value(QLatin1String("duration")).toInteger();
     c.sourceInUs = o.value(QLatin1String("sourceInUs")).toInteger();
     c.sourceDurationUs = o.value(QLatin1String("sourceDurationUs")).toInteger();
+    c.sourceTimecodeUs = o.value(QLatin1String("sourceTimecodeUs")).toInteger();
+    if (o.contains(QLatin1String("burnIn")))
+        c.burnIn = burnInFromJson(o.value(QLatin1String("burnIn")).toObject());
     c.sourceStartUs = std::max<qint64>(0, o.value(QLatin1String("sourceStartUs")).toInteger());
     if (o.contains(QLatin1String("retime"))) {
         const QJsonObject r = o.value(QLatin1String("retime")).toObject();
@@ -1080,6 +1087,8 @@ QJsonObject timelineToJson(const TimelineData& data)
     }
     // Output Blanking: an optional number, omitted while Off (no format bump: an older build
     // ignores it and shows the full picture).
+    if (data.burnIn != BurnInSettings {})
+        o[QLatin1String("burnIn")] = burnInToJson(data.burnIn);
     if (data.outputBlanking > 0.0)
         o[QLatin1String("outputBlanking")] = data.outputBlanking;
     // Output Sizing (Color page): an optional parameter set, omitted while empty (no format
@@ -1162,6 +1171,7 @@ bool timelineFromJson(
     repairRoutes(data.mixer, data.audioTracks);
     // Format 14: viewer guides (absent = none, what every older timeline has).
     data.guides = guides::fromJson(o.value(QLatin1String("guides")).toArray());
+    data.burnIn = burnInFromJson(o.value(QLatin1String("burnIn")).toObject());
     data.outputBlanking = std::clamp(o.value(QLatin1String("outputBlanking")).toDouble(0.0), 0.0, 10.0);
     if (o.contains(QLatin1String("outputSizing")))
         data.outputSizing = paramSetFromJson(o.value(QLatin1String("outputSizing")).toObject());

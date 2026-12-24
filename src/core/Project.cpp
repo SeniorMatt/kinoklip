@@ -1124,6 +1124,42 @@ bool Project::setSubclipLimits(const QString& mediaId, int64_t inUs, int64_t out
     return changed;
 }
 
+void Project::setBurnIn(const BurnInSettings& settings)
+{
+    if (burnIn() == settings)
+        return;
+    beginEdit(tr("Data Burn-In"));
+    // All of them at once: syncDerived() takes over any that is not the default.
+    for (TimelineSlot& s : m_slots) {
+        if (s.uid == m_activeUid) {
+            m_timeline->mutableData().burnIn = settings;
+        } else {
+            auto copy = std::make_shared<TimelineData>(*s.data);
+            copy->burnIn = settings;
+            s.data = std::move(copy);
+        }
+    }
+    m_timeline->notifyChanged();
+    endEdit();
+}
+
+BurnInSettings Project::burnIn() const
+{
+    return m_timeline->data().burnIn;
+}
+
+void Project::setClipBurnIn(quint64 clipId, const std::optional<BurnInSettings>& settings)
+{
+    const ClipData* clip = editops::clipById(m_timeline->data(), clipId);
+    if (!clip || clip->burnIn == settings)
+        return;
+    beginEdit(tr("Data Burn-In"));
+    if (ClipData* c = editops::clipById(m_timeline->mutableData(), clipId))
+        c->burnIn = settings;
+    m_timeline->notifyChanged();
+    endEdit();
+}
+
 void Project::restoreState(const TimelineData& timeline, const MediaPoolState& pool)
 {
     if (!(m_timeline->data() == timeline)) {

@@ -1150,6 +1150,12 @@ QWidget* RenderSettingsPanel::buildFileTab()
     m_chapters->setToolTip(tr("MP4, QuickTime, Matroska and WebM: every timeline marker in the "
                               "range starts a chapter with the marker's name."));
     addField(form, QString(), m_chapters);
+    m_burnIn = new QCheckBox(tr("Data burn-in as in the project"));
+    m_burnIn->setObjectName(QStringLiteral("RenderBurnIn"));
+    m_burnIn->setToolTip(tr("Draws what Workspace > Data Burn-In switched on into the video. "
+                            "Off: this job has none."));
+    m_burnIn->setChecked(true);
+    addField(form, QString(), m_burnIn);
 
     // Subtitle settings (Resolve's File tab): off by default; burn in, a separate file next
     // to the render, or a subtitle stream in the movie.
@@ -1456,6 +1462,7 @@ ExportSettings RenderSettingsPanel::settings() const
         s.subtitles.embeddedCodec = m_subtitleCodec->currentData().toString();
 
     s.chapters = m_chapters->isChecked();
+    s.burnIn = m_burnIn->isChecked();
     QString name = expandFileNameTokens(m_fileName->text().trimmed(), m_ctx.project->name(),
         m_ctx.project->timeline()->data().name, QDateTime::currentDateTime())
                        .trimmed();
@@ -1647,6 +1654,7 @@ void RenderSettingsPanel::setSettings(const ExportSettings& input)
     selectData(m_clipNaming, int(s.clipNaming));
     m_clipHandles->setValue(s.clipHandles);
     m_chapters->setChecked(s.chapters);
+    m_burnIn->setChecked(s.burnIn);
     m_subtitleExport->setChecked(s.subtitles.enabled);
     selectData(m_subtitleMode, int(s.subtitles.mode));
     selectData(m_subtitleFormat, int(s.subtitles.sidecarFormat));

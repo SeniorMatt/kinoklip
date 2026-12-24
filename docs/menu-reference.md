@@ -388,6 +388,7 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 | Switch to Page > Color Page (choice) | Shift+6 | Switches to the Color page. |
 | Switch to Page > Audio Page (choice) | Shift+7 | Switches to the Audio page. |
 | Switch to Page > Deliver Page (choice) | Shift+8 | Switches to the Deliver page. |
+| Data Burn-In… |  | Draws timecode, names, the date, text or a logo over the viewer and the export. |
 | Show Panel in Workspace > Media Pool (toggle) |  | Shows or hides the Media Pool panel. |
 | Show Panel in Workspace > Full Height Left Column (toggle) |  | Gives the left column (Media Pool, Effects, Edit Index, Keyframes) the full height of the Edit page, or only the height above the timeline. |
 | Show Panel in Workspace > Full Height Right Column (toggle) |  | Gives the right column (Inspector, Metadata, Mixer) the full height of the Edit page, or only the height above the timeline. |

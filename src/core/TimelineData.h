@@ -4,6 +4,7 @@
 #pragma once
 
 #include "core/RemixData.h"
+#include "core/BurnIn.h"
 #include "core/Animation.h"
 #include "core/ClipAttributes.h"
 #include "core/ColorManagement.h"
@@ -217,6 +218,11 @@ struct ClipData
     /// Lowest source time the clip may be trimmed or slipped to: the in point of the subclip it
     /// was made from (sourceDurationUs is then its out point). 0 for every other clip.
     int64_t sourceStartUs = 0;
+    /// Source timecode of the media's first frame (µs), kept by the Project while a data
+    /// burn-in shows source timecode; 0 otherwise.
+    int64_t sourceTimecodeUs = 0;
+    /// Data burn-in of this clip in place of the project's (unset = the project's).
+    std::optional<BurnInSettings> burnIn;
     /// Constant playback speed used while the clip has no retime curve (core/Retime.h):
     /// 1 = normal, 0.5 = half speed, < 0 = reverse, 0 = freeze frame. Finite.
     double speed = 1.0;
@@ -528,6 +534,8 @@ struct TimelineData
     /// black bars outside it (core/OutputBlanking.h); 0 = Off. Per timeline, saved with it,
     /// drawn by every renderer last (viewers, renders, exports).
     double outputBlanking = 0.0;
+    /// The project's data burn-in (core/BurnIn.h); the Project keeps every timeline equal.
+    BurnInSettings burnIn;
     /// Color page > Sizing > Output Sizing (core/Sizing.h): pan, tilt, zoom, rotation and flip of
     /// the composite after the timeline grade, before the captions. Keyframes in timeline
     /// frames. Empty = off (renders exactly as before; omitted from the file).

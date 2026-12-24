@@ -172,6 +172,9 @@ struct RenderRequest
     /// Draw the captions of the enabled subtitle tracks over the picture (viewer; export
     /// with "burn into video"). Only the root timeline's subtitle tracks are drawn.
     bool subtitles = true;
+    /// Draw the data burn-in of the timeline (core/BurnIn.h) over the picture, last: the
+    /// viewer and export. Off for thumbnails, analysis and (unless chosen) stills.
+    bool burnIn = false;
     /// Video substitutes (proxy / optimized media); nullptr = camera originals (export).
     std::shared_ptr<const ProxyMap> proxies = nullptr;
     /// Render cache of `timeline`; nullptr or a view of another snapshot = render normally.

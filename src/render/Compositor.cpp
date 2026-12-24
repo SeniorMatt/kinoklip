@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Compositor — request queue + render thread around a RenderBackend (GPU or CPU).
+#include "render/BurnInPainter.h"
 #include "render/Compositor.h"
 
 #include "core/MemoryBudget.h"
@@ -314,7 +315,9 @@ std::future<RenderedFramePtr> Compositor::renderAsync(RenderRequest request)
     // an edit (= new snapshot) can never show an outdated picture.
     if (const RenderCacheView* view = job.request.renderCache.get(); view && view->snapshot
         && !job.request.prepare && view->snapshot == job.request.timeline
-        && !job.request.compositionNode && !job.request.bypassGrades && job.request.dynamicZoom) {
+        && !job.request.compositionNode && !job.request.bypassGrades && job.request.dynamicZoom
+        && !(job.request.burnIn && job.request.timeline
+            && render::hasBurnIn(*job.request.timeline))) { // names come from the real clips
         if (const RenderCacheChunk* chunk = view->find(job.request.frame)) {
             job.request.timeline = chunk->timeline;
             job.request.media = chunk->media;

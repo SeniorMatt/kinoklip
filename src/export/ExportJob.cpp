@@ -436,6 +436,7 @@ ExportResult ExportJob::runStill()
     RenderRequest request {m_timeline, m_media, first, pictureSize, Quality::Full, OutputImage};
     request.exportDecode = true;
     request.subtitles = m_settings.burnsInSubtitles();
+    request.burnIn = m_settings.burnIn;
     request.proxies = m_proxies;
     request.waitForAi = true;
     const RenderedFramePtr frame = m_compositor->renderAsync(std::move(request)).get();
@@ -505,6 +506,7 @@ bool ExportJob::analysePass(const QString& statsFile, bool globalHeader,
             RenderRequest request {m_timeline, m_media, first + requested, pictureSize,
                 Quality::Full, OutputImage};
             request.subtitles = s.burnsInSubtitles();
+            request.burnIn = s.burnIn;
             request.proxies = m_proxies;
             request.waitForAi = true;
             request.exportDecode = true;
@@ -1046,6 +1048,7 @@ ExportResult ExportJob::runStreams(const ProgressCallback& progress)
                     gpuYuv != YuvFormat::None ? OutputYuv : OutputImage};
                 request.yuv = gpuYuv;
                 request.subtitles = s.burnsInSubtitles();
+            request.burnIn = s.burnIn;
                 request.proxies = m_proxies; // nullptr unless "Use proxy media" was chosen
                 request.waitForAi = true;
                 request.exportDecode = true;

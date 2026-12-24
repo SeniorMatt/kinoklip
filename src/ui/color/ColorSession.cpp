@@ -1374,7 +1374,8 @@ QImage ColorSession::currentPicture()
         const TimelineData& data = m_ctx.project->timeline()->data();
         const QSize size(kStillRenderWidth,
             std::max(1, int(std::lround(double(kStillRenderWidth) * data.height / data.width))));
-        auto future = m_ctx.playback->renderImage(m_ctx.project->timeline()->playhead(), size);
+        auto future = m_ctx.playback->renderImage(m_ctx.project->timeline()->playhead(), size,
+            PlaybackEngine::ImageGrades::Viewer, /*still=*/true);
         if (future.wait_for(kStillTimeout) == std::future_status::ready) {
             const RenderedFramePtr frame = future.get();
             if (frame && frame->ok)

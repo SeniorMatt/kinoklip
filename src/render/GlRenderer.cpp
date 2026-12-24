@@ -28,6 +28,7 @@
 #include "core/NodeRegistry.h"
 #include "core/ParamKeys.h"
 #include "core/Retime.h"
+#include "render/BurnInPainter.h"
 #include "render/CaptionRenderer.h"
 #include "render/CompMediaIn.h"
 #include "matting/DepthMap.h"
@@ -788,6 +789,7 @@ void GlRenderer::render(RenderJob& job)
 
     fc.nested = &tl.nested;
     fc.subtitles = rq.subtitles;
+    fc.burnIn = rq.burnIn;
     fc.grades = !rq.bypassGrades;
     fc.dynamicZoom = rq.dynamicZoom;
 
@@ -946,6 +948,8 @@ void GlRenderer::render(RenderJob& job)
             m_kit->bindTarget(*accumulator);
             m_kit->blankOutside(outputblanking::pictureRect(fc.outSize, tl.outputBlanking), fc.outSize);
         }
+        if (fc.burnIn)
+            drawBurnIn(fc, *accumulator);
     }
     m_nested.clear(); // the nested composites were consumed by the draws above
     m_generated.clear();
@@ -2079,6 +2083,31 @@ void GlRenderer::drawSubtitles(const FrameContext& fc, const RenderTarget& targe
         m_kit->bindTarget(target);
         m_kit->setBlendOver(true);
         m_kit->blit(texture, GlKit::quadToNdc(rect, fc.outSize));
+    }
+}
+
+void GlRenderer::drawBurnIn(const FrameContext& fc, const RenderTarget& target)
+{
+    // Small pictures painted on the processor (the same ones the CPU renderer draws), one
+    // texture each, not kept: timecode changes every frame.
+    for (const BurnInBox& box :
+        burnInBoxes(*fc.timeline, fc.frame, fc.outSize, m_media)) {
+        GLuint texture = 0;
+        m_gl->glGenTextures(1, &texture);
+        m_gl->glBindTexture(GL_TEXTURE_2D, texture);
+        m_gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+        m_gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+        m_gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        m_gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+        m_gl->glPixelStorei(GL_UNPACK_ROW_LENGTH, GLint(box.image.bytesPerLine() / 4));
+        m_gl->glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, box.image.width(), box.image.height(), 0,
+            bgraUploadFormat(m_gl), GL_UNSIGNED_BYTE, box.image.constBits());
+        m_gl->glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
+        m_kit->bindTarget(target);
+        m_kit->setBlendOver(true);
+        m_kit->blit(texture,
+            GlKit::quadToNdc(QRectF(box.at, QSizeF(box.image.size())), fc.outSize));
+        m_gl->glDeleteTextures(1, &texture);
     }
 }
 

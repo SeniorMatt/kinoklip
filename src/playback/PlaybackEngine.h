@@ -249,7 +249,8 @@ public:
     /// Color page's qualifier picker, highlight and node thumbnails grade the input picture
     /// themselves). Any thread may wait on the future.
     [[nodiscard]] std::future<RenderedFramePtr> renderImage(
-        int64_t frame, QSize outSize, ImageGrades grades = ImageGrades::Viewer) const;
+        int64_t frame, QSize outSize, ImageGrades grades = ImageGrades::Viewer,
+        bool still = false) const; ///< @p still: a grabbed still (burn-in if chosen for stills)
     [[nodiscard]] bool bypassGrades() const { return m_bypassGrades; }
     /// Tracking effects (spec 70): renders frame @p frame of @p timeline (a private, modified
     /// copy of the current snapshot) as an image of @p outSize, with the engine's media table and
