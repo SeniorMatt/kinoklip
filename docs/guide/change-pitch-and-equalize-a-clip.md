@@ -38,3 +38,13 @@ track's strip on the Audio page.
 ```
 kinoklip clip set --project my.kkproj --clip 12 --pitch 3 --eq on --eq2-freq 800 --eq2-gain 5
 ```
+
+## Move beats and words inside a sound clip (Elastic Wave)
+
+1. Right-click a sound clip and choose **Speed and Duration > Elastic Wave**. Short ticks mark
+   where sounds start.
+2. Double-click a tick to put a warp point there. Add one on each side of the part you want to
+   move as well: those hold the rest still.
+3. Drag the point. The sound before and after it is stretched or squeezed, the pitch stays.
+4. Right-click a point to remove it, or to remove all of them.
+

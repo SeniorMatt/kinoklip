@@ -157,6 +157,10 @@ struct TimelinePaintInput
     const QVector<CacheBarRange>* cache = nullptr;
     /// Clips showing their retime controls (Ctrl+R); nullptr = none.
     const QSet<quint64>* retimeShown = nullptr;
+    /// Audio clips showing their warp points (Elastic Wave, spec 386); nullptr = none.
+    const QSet<quint64>* elasticShown = nullptr;
+    /// The attacks of a clip's sound as clip-local frames, drawn as ticks in Elastic Wave.
+    const std::function<std::vector<double>(const ClipData&)>* transients = nullptr;
     /// Clip under the mouse (its fade handles are shown); 0 = none.
     quint64 hoverClip = 0;
     /// Selected keyframes (volume keys on the level lines are drawn selected); may be null.
@@ -256,10 +260,12 @@ public:
     [[nodiscard]] static QColor clipColor(
         const ClipData& clip, TrackType type, const MediaItem* item);
 
-private:
+    [[nodiscard]] const WaveformProvider& waveforms() const { return m_waveforms; }
     /// Media path (or nested-preview pseudo path) of @p clip for the thumbnail / waveform
     /// providers.
     [[nodiscard]] static QString clipPreviewPath(const ClipData& clip, const MediaItem* item);
+
+private:
     void paintTrackArea(QPainter& p, const TimelinePaintInput& in);
     void paintDivider(QPainter& p, const QRect& r);
     void paintRow(QPainter& p, const TimelinePaintInput& in, int row);
@@ -287,6 +293,9 @@ private:
     /// The fade wedges and, on the hovered clip, the fade handles.
     void paintFades(QPainter& p, const TimelinePaintInput& in, const ClipData& clip,
         const QRectF& clipRect, const QRectF& visible);
+    /// Warp points and attack ticks of a clip in Elastic Wave.
+    void paintElastic(QPainter& p, const TimelinePaintInput& in, const ClipData& clip,
+        const QRectF& rect, const QRectF& visible);
     /// The speed bar, speed points and handles of a clip with retime controls (RetimeBar.h).
     void paintRetime(QPainter& p, const TimelinePaintInput& in, const ClipData& clip,
         const QRectF& rect, const QRectF& visible);

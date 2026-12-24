@@ -744,6 +744,8 @@ void TimelinePainter::paintClip(QPainter& p, const TimelinePaintInput& in, int r
         paintKeyframes(p, in, clip, r);
     if (in.retimeShown && in.retimeShown->contains(clip.id))
         paintRetime(p, in, clip, r, visible);
+    if (in.elasticShown && in.elasticShown->contains(clip.id))
+        paintElastic(p, in, clip, r, visible);
 
     // Clip markers (spec 18.4): small coloured diamonds in the name band. Markers are
     // clip-local frames; only those inside the visible part of the clip are drawn.
@@ -955,6 +957,52 @@ QColor speedColor(const retime::Segment& s)
     return s.speed < 1.0 ? sc().speedSlow : sc().speedFast;
 }
 } // namespace
+
+void TimelinePainter::paintElastic(QPainter& p, const TimelinePaintInput& in,
+    const ClipData& clip, const QRectF& rect, const QRectF& visible)
+{
+    const TimelineLayout& L = *in.layout;
+    p.save();
+    p.setClipRect(visible, Qt::IntersectClip);
+    const double start = double(clip.start);
+    // The attacks: short ticks from the top and the bottom edge.
+    if (in.transients && *in.transients) {
+        const double h = std::min(7.0, rect.height() / 5.0);
+        p.setPen(withAlpha(sc().text, 190));
+        for (double local : (*in.transients)(clip)) {
+            const double x = std::floor(L.frameToX(start + local)) + 0.5;
+            p.drawLine(QPointF(x, rect.top() + 1), QPointF(x, rect.top() + 1 + h));
+            p.drawLine(QPointF(x, rect.bottom() - 1 - h), QPointF(x, rect.bottom() - 1));
+        }
+    }
+    // Warp points: a line through the clip with a triangle at the top; between them the speed
+    // of the stretch where it is not 100 %.
+    p.setFont(m_smallFont);
+    const QFontMetrics fm(m_smallFont);
+    for (const retime::Segment& seg : retime::segments(clip)) {
+        const double x0 = L.frameToX(start + double(seg.startLocal));
+        const double x1 = L.frameToX(start + double(seg.endLocal));
+        if (std::abs(seg.speed - 1.0) > 0.001) {
+            const QString text = retime::formatPercent(seg.speed);
+            const QRectF field = QRectF(x0, rect.top(), x1 - x0, rect.height()).intersected(visible);
+            if (field.width() > fm.horizontalAdvance(text) + 10 && field.height() >= fm.height())
+                p.setPen(sc().text),
+                p.drawText(field.adjusted(5, 0, -5, -2), Qt::AlignHCenter | Qt::AlignBottom, text);
+        }
+        if (seg.startKey >= 0 && seg.startLocal > 0) {
+            const double x = std::floor(x0) + 0.5;
+            p.setPen(QPen(sc().keyframe, 1));
+            p.drawLine(QPointF(x, rect.top()), QPointF(x, rect.bottom()));
+            const QPointF tri[3] = {{x - 5, rect.top()}, {x + 5, rect.top()}, {x, rect.top() + 7}};
+            p.setRenderHint(QPainter::Antialiasing, true);
+            p.setPen(Qt::NoPen);
+            p.setBrush(sc().keyframe);
+            p.drawConvexPolygon(tri, 3);
+            p.setRenderHint(QPainter::Antialiasing, false);
+        }
+    }
+    p.restore();
+}
 
 void TimelinePainter::paintRetime(QPainter& p, const TimelinePaintInput& in, const ClipData& clip,
     const QRectF& rect, const QRectF& visible)

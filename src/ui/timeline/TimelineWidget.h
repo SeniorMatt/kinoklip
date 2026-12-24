@@ -22,6 +22,7 @@
 #include <QTimer>
 
 #include <cstdint>
+#include <QHash>
 #include <functional>
 #include <optional>
 #include <vector>
@@ -322,6 +323,7 @@ private:
         Pan,
         TransitionEdge, ///< dragging an outer edge of a transition changes its length (13.9)
         RetimePoint, ///< a speed point / clip end handle of the retime controls (31.4)
+        WarpPoint, ///< a warp point of an audio clip in Elastic Wave (spec 386)
         Shuffle, ///< Ctrl+Shift drag: swap / shuffle insert within the track (21.6)
         Fade, ///< a fade handle at a clip's top corner (spec 31.4)
         FadeCurve, ///< the dot on a fade line: the fade's shape (spec 59.2)
@@ -382,6 +384,8 @@ private:
         std::optional<TransitionRef> copyTarget; ///< TransitionCopy: where the copy is now
         retimebar::Hit retime; ///< RetimePoint: which handle
         quint64 retimeClip = 0;
+        quint64 warpClip = 0; ///< WarpPoint: the clip and the point's clip-local frame
+        int64_t warpPoint = 0;
         // Fade / LevelLine / LevelKey (TimelineLevelsInput.cpp)
         quint64 levelClip = 0;
         bool fadeHead = true; ///< Fade / FadeCurve: the fade-in handle (else the fade-out)
@@ -438,6 +442,27 @@ private:
         QPointF pos, const TimelineHit& hit) const;
     /// Right-click on a volume key: its menu (Delete Keyframe). Returns whether one was there.
     bool levelKeyMenu(QPointF pos, QPoint globalPos);
+    // ---- Elastic Wave (TimelineElastic.cpp) ----
+    /// The sound clip in Elastic Wave under @p pos, or nullptr.
+    [[nodiscard]] const ClipData* warpClipAt(QPointF pos) const;
+    /// The clip-local frame of the warp point under @p pos (its clip in @p clipId).
+    [[nodiscard]] std::optional<int64_t> warpPointAt(QPointF pos, quint64* clipId) const;
+    bool pressWarp(QPointF pos); ///< starts a drag of the warp point under @p pos
+    void updateWarpDrag(QPointF pos);
+    bool addWarpAt(QPointF pos); ///< double-click: a new point, snapped to a near attack
+    bool warpMenu(QPoint pos, QPoint globalPos);
+    /// The attacks of @p clip's sound as clip-local frames (cached per clip).
+    std::vector<double> warpTransients(const ClipData& clip);
+    struct TransientCache
+    {
+        QString path;
+        int64_t fromUs = 0;
+        int hops = 0;
+        std::vector<double> sourceUs;
+    };
+    QHash<quint64, TransientCache> m_transients;
+    std::function<std::vector<double>(const ClipData&)> m_transientSource;
+
     // ---- Retime controls (TimelineRetimeInput.cpp) ----
     /// The retime control under @p pos (clip id in @p clipId), Kind::None if there is none.
     [[nodiscard]] retimebar::Hit retimeHitAt(QPointF pos, quint64* clipId) const;

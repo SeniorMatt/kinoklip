@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // TimelineController, part 6: retiming — Change Clip Speed, retime controls (Ctrl+R), freeze
 // frame (Shift+R), the speed bar commands and the retime curve request (spec section 29).
+#include "core/ElasticWave.h"
 #include "core/Project.h"
 #include "core/Retime.h"
 #include "core/RetimeOps.h"
@@ -72,11 +73,45 @@ void TimelineController::toggleRetimeControls()
     emit retimeControlsChanged();
 }
 
+void TimelineController::toggleElasticWave()
+{
+    // The selected clips and their linked sound, else the sound clips under the playhead.
+    const TimelineData& data = timeline()->data();
+    QVector<quint64> ids = withLinks(effectiveSelection());
+    if (ids.isEmpty()) {
+        for (const TrackData& t : data.audioTracks) {
+            if (const ClipData* c = t.clipAt(timeline()->playhead()); c && t.autoSelect)
+                ids.append(c->id);
+        }
+    }
+    ids.removeIf([&](quint64 id) { return !elastic::canWarp(data, id); });
+    if (ids.isEmpty())
+        return;
+    const bool show = !m_elasticShown.contains(ids.front());
+    for (quint64 id : ids) {
+        if (show)
+            m_elasticShown.insert(id);
+        else
+            m_elasticShown.remove(id);
+    }
+    emit retimeControlsChanged();
+}
+
+void TimelineController::setElasticShown(quint64 clipId, bool shown)
+{
+    const bool changed = shown ? !m_elasticShown.contains(clipId) : m_elasticShown.remove(clipId);
+    if (shown)
+        m_elasticShown.insert(clipId);
+    if (changed)
+        emit retimeControlsChanged();
+}
+
 void TimelineController::clearRetimeControls()
 {
-    if (m_retimeShown.isEmpty())
+    if (m_retimeShown.isEmpty() && m_elasticShown.isEmpty())
         return;
     m_retimeShown.clear();
+    m_elasticShown.clear();
     emit retimeControlsChanged();
 }
 

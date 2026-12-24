@@ -518,6 +518,11 @@ public slots:
     void toggleRetimeControls();
     /// Clips showing their retime controls.
     const QSet<quint64>& retimeControls() const { return m_retimeShown; }
+    /// Elastic Wave (spec 386): shows / hides the warp points of the targeted sound clips.
+    void toggleElasticWave();
+    [[nodiscard]] const QSet<quint64>& elasticClips() const { return m_elasticShown; }
+    [[nodiscard]] bool elasticShown(quint64 clipId) const { return m_elasticShown.contains(clipId); }
+    void setElasticShown(quint64 clipId, bool shown);
     /// Hides every speed bar (another timeline became active).
     void clearRetimeControls();
     /// True if clip @p clipId shows its retime controls.
@@ -786,6 +791,7 @@ private:
     std::function<QString()> m_binProvider;
     std::function<QStringList()> m_mediaSelectionProvider;
     QSet<quint64> m_retimeShown; ///< clips showing their speed bar (view state)
+    QSet<quint64> m_elasticShown; ///< sound clips in Elastic Wave (view state)
     bool m_dynamicTrim = false;
     bool m_dynamicSuspended = false;
     bool m_dynamicOpen = false; ///< an undoable dynamic-trim run is in progress

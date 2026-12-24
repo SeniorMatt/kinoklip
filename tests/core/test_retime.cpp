@@ -3,6 +3,7 @@
 // RetimeOps (ripple, partners), trims / splits / joins of retimed clips, serialization.
 #include "CoreTestUtils.h"
 #include "core/EditOps.h"
+#include "core/ElasticWave.h"
 #include "core/ParamKeys.h"
 #include "core/Project.h"
 #include "core/Retime.h"
@@ -44,6 +45,54 @@ class TestRetime : public QObject
 {
     Q_OBJECT
 private slots:
+    // ---- Elastic Wave (spec 386) ----
+    void warpPointsPinTheSoundAndKeepTheLength()
+    {
+        TimelineData d
+            = makeDefaultTimeline(QStringLiteral("warp"), Rational {25, 1}, 1920, 1080, 1, 1);
+        const auto [v, a] = placePair(d, mediaClip(0, 100, 0, 1000));
+        QVERIFY(!elastic::canWarp(d, v)); // sound clips only
+        QVERIFY(elastic::addWarpPoint(d, a, 50));
+        QVERIFY(!elastic::addWarpPoint(d, a, 50));
+        QVERIFY(!elastic::addWarpPoint(d, a, 0));
+        const ClipData* c = ops::clipById(d, a);
+        QCOMPARE(srcFrame(*c, 50), 50); // nothing moved yet
+        QCOMPARE(elastic::moveWarpPoint(d, a, 50, 10), 10);
+        c = ops::clipById(d, a);
+        QCOMPARE(c->duration, 100);
+        QCOMPARE(srcFrame(*c, 60), 50); // the sound at the point went with it
+        QCOMPARE(srcFrame(*c, 0), 0);
+        QCOMPARE(srcFrame(*c, 99), 98);
+        QVERIFY(c->pitchCorrection);
+        QVERIFY(!retime::hasCurve(*ops::clipById(d, v))); // the linked video stays as it was
+        QVERIFY(std::abs(elastic::localFrameOfSource(*c, 50.0 * kUsPerFrame25, d.fps) - 60.0) < 1e-6);
+        // Neither side gets faster than 4x or slower than a quarter.
+        QCOMPARE(elastic::moveWarpPoint(d, a, 60, 1000), 27); // 50 source frames in >= 13
+        c = ops::clipById(d, a);
+        QCOMPARE(retime::speedPoints(*c), (QVector<int64_t> {87}));
+        QVERIFY(elastic::removeWarpPoint(d, a, 87));
+        c = ops::clipById(d, a);
+        QVERIFY(!retime::hasCurve(*c));
+        QCOMPARE(c->speed, 1.0);
+        QVERIFY(elastic::addWarpPoint(d, a, 20));
+        QVERIFY(elastic::addWarpPoint(d, a, 70));
+        QVERIFY(elastic::clearWarpPoints(d, a));
+        QVERIFY(!retime::isRetimed(*ops::clipById(d, a)));
+    }
+
+    void transientsAreTheAttacks()
+    {
+        std::vector<float> env(400, 0.01f);
+        for (int at : {50, 200, 300}) {
+            for (int i = 0; i < 40; ++i)
+                env[size_t(at + i)] = 0.8f * float(40 - i) / 40.0f;
+        }
+        QCOMPARE(elastic::findTransients(env.data(), int(env.size())),
+            (std::vector<int> {50, 200, 300}));
+        const std::vector<float> flat(400, 0.5f);
+        QCOMPARE(elastic::findTransients(flat.data() + 0, 400).size(), size_t(1)); // the start
+    }
+
     // ---- Mapping maths ----
     void constantSpeedMatchesPlanFormula()
     {

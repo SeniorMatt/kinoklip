@@ -556,6 +556,12 @@ void TimelineWidget::paintEvent(QPaintEvent* event)
     in.hasFocus = hasFocus();
     in.cache = &m_cacheBar;
     in.retimeShown = &m_controller->retimeControls();
+    in.elasticShown = &m_controller->elasticClips();
+    if (!m_controller->elasticClips().isEmpty()) {
+        if (!m_transientSource)
+            m_transientSource = [this](const ClipData& c) { return warpTransients(c); };
+        in.transients = &m_transientSource;
+    }
     in.hoverClip = m_hoverClip;
     in.automationOpen = &m_automationLanes->openTracks();
     in.selectedKeys = &m_ctx.selection->keyframes();
@@ -1357,6 +1363,8 @@ void TimelineWidget::streamlinedClipMenu(QMenu& menu, const TimelineHit& hit)
     speed->addSeparator();
     add(*speed, "clip.retime_controls", tr("Retime Controls"));
     add(*speed, "clip.retime_curve", tr("Retime Curve"));
+    if (hit.track.type == TrackType::Audio)
+        add(*speed, "clip.elastic_wave", tr("Elastic Wave"));
     add(*speed, "clip.freeze_frame", tr("Freeze Frame"));
     if (clip && clip->linkGroup != 0)
         add(menu, "clip.unlink", tr("Unlink"));
@@ -1437,6 +1445,8 @@ void TimelineWidget::contextMenuEvent(QContextMenuEvent* event)
         showSpeedMenu(retimeClip, rh.segment, event->pos());
         return;
     }
+    if (warpMenu(event->pos(), event->globalPos()))
+        return; // a warp point (Elastic Wave, spec 386)
     if (levelKeyMenu(event->pos(), event->globalPos()))
         return; // a volume key on a level line (spec 31.2)
     const TimelineData& data = m_ctx.project->timeline()->data();

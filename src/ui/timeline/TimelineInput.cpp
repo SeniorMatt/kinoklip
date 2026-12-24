@@ -118,6 +118,8 @@ void TimelineWidget::mousePressEvent(QMouseEvent* event)
     // Retime controls (Ctrl+R) win over the clip body under them.
     if (event->button() == Qt::LeftButton && pressRetime(pos))
         return;
+    if (event->button() == Qt::LeftButton && pressWarp(pos))
+        return;
     const TimelineData& data = m_ctx.project->timeline()->data();
     m_drag = Drag {};
     m_drag.pressPos = pos;
@@ -321,6 +323,7 @@ void TimelineWidget::mouseMoveEvent(QMouseEvent* event)
         const bool trim = m_drag.pending == DragMode::TrimHead
             || m_drag.pending == DragMode::TrimTail || m_drag.pending == DragMode::TrimMulti || m_drag.pending == DragMode::Roll
             || m_drag.pending == DragMode::TransitionEdge || m_drag.pending == DragMode::RetimePoint
+            || m_drag.pending == DragMode::WarpPoint
             || m_drag.pending == DragMode::Fade || m_drag.pending == DragMode::FadeCurve
             || m_drag.pending == DragMode::LevelLine || m_drag.pending == DragMode::LevelKey;
         const int threshold = trim ? kTrimThresholdPx : QApplication::startDragDistance();
@@ -421,6 +424,10 @@ void TimelineWidget::mouseDoubleClickEvent(QMouseEvent* event)
             return;
         }
     }
+    // Elastic Wave (spec 386): a double-click on the sound adds a warp point there.
+    if (event->button() == Qt::LeftButton && m_drag.mode == DragMode::None
+        && m_controller->tool() != TimelineTool::Blade && addWarpAt(event->position()))
+        return;
     // A double-click on a transition opens it in the Inspector (spec 13.10).
     if (event->button() == Qt::LeftButton && m_drag.mode == DragMode::None
         && m_controller->tool() != TimelineTool::Blade) {
@@ -540,6 +547,10 @@ void TimelineWidget::startDrag(DragMode mode)
     case DragMode::RetimePoint:
         openEdit(m_drag.retime.kind == retimebar::Hit::Kind::PointTop ? tr("Move Speed Point")
                                                                       : tr("Change Speed"));
+        return;
+    case DragMode::WarpPoint:
+        m_drag.snaps = ops::snapCandidates(data, playhead);
+        openEdit(tr("Move Warp Point"));
         return;
     case DragMode::Fade:
         openEdit(m_drag.fadeHead ? tr("Fade In") : tr("Fade Out"));
@@ -739,6 +750,9 @@ void TimelineWidget::updateDrag(QPointF pos)
         break;
     case DragMode::RetimePoint:
         updateRetimeDrag(pos);
+        break;
+    case DragMode::WarpPoint:
+        updateWarpDrag(pos);
         break;
     case DragMode::Shuffle:
         updateShuffle(pos);
@@ -1374,12 +1388,16 @@ void TimelineWidget::updateHover(QPointF pos)
     int bladeRow = -1;
     quint64 retimeClip = 0;
     const retimebar::Hit::Kind retimeKind = retimeHitAt(pos, &retimeClip).kind;
+    quint64 warpClip = 0;
+    const bool onWarp = warpPointAt(pos, &warpClip).has_value();
     if (hit.area == TimelineHit::Area::HeaderResize || hit.area == TimelineHit::Area::Divider) {
         shape = Qt::SizeVerCursor;
     } else if (retimeKind == retimebar::Hit::Kind::PointTop
         || retimeKind == retimebar::Hit::Kind::PointBottom
         || retimeKind == retimebar::Hit::Kind::EndHandle) {
         shape = Qt::SizeHorCursor; // speed point / retime handle (spec 29.4)
+    } else if (onWarp) {
+        shape = Qt::SizeHorCursor; // a warp point (spec 386)
     } else if (tool != TimelineTool::Blade && transitionEdgeAt(pos)) {
         shape = Qt::SizeHorCursor; // transition length (spec 13.9)
     } else if (tool != TimelineTool::Blade && transitionAt(pos)) {

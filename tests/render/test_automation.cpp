@@ -2,7 +2,7 @@
 // Automation lanes (docs/behavior-spec.md section 138): volume, pan, mute, send and effect
 // parameter curves in the mixer (same samples in any block size), point edits, saving.
 #include "core/AudioEffectKeys.h"
-#include "core/MixerJson.h"
+#include "core/ElasticWave.h"
 #include "core/MixerJson.h"
 #include "core/MixerOps.h"
 #include "render/AudioMixer.h"
@@ -228,6 +228,25 @@ private slots:
             = serialization::trackMixFromJson(serialization::trackMixToJson(tl.audioTracks[1].mix));
         QCOMPARE(mix.vca, id);
         QVERIFY(!serialization::trackMixToJson(tl.audioTracks[0].mix).contains(QLatin1String("vca")));
+    }
+
+    // ---- 386 Elastic Wave ----
+    void warpPointStretchesTheSoundBetween()
+    {
+        TimelineData tl = timeline();
+        const quint64 clip = tl.audioTracks[0].clips[0].id;
+        const Signal plain = mixChunks(tl, 192000, 512);
+        // A point that has not moved changes (next to) nothing.
+        QVERIFY(elastic::addWarpPoint(tl, clip, 50));
+        const Signal pinned = mixChunks(tl, 192000, 512);
+        QVERIFY2(maxDifference(plain, pinned) < 0.02,
+            qPrintable(QString::number(maxDifference(plain, pinned))));
+        // Moved: the same pitch and level on both sides, the same samples in any block size.
+        QCOMPARE(elastic::moveWarpPoint(tl, clip, 50, 15), 15);
+        const Signal warped = mixChunks(tl, 192000, 512);
+        QVERIFY(maxDifference(warped, mixChunks(tl, 192000, 4096)) < 1e-6);
+        QVERIFY(std::abs(sideDb(warped, 0, 0.5, 1.5) + 12.0) < 0.5);
+        QVERIFY(std::abs(sideDb(warped, 0, 2.8, 3.8) + 12.0) < 0.5);
     }
 
     // ---- 138.4 pan curve ----

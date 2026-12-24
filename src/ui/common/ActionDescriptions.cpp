@@ -265,6 +265,8 @@ const Description kDescriptions[] = {
         QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Opens a box to set the speed of the selected clips.")},
     {"clip.retime_controls",
         QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Shows the retime controls on the selected clips for changing speed along the clip.")},
+    {"clip.elastic_wave",
+        QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Shows warp points on the selected sound clips: drag them to stretch or squeeze the sound without changing its pitch.")},
     {"clip.speed_increase",
         QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Makes the selected clips 10 percentage points faster.")},
     {"clip.speed_decrease",

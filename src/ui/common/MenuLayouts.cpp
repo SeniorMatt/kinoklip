@@ -383,6 +383,7 @@ Menu clipMenu()
             A("clip.speed_decrease", "Speed -10%"),
             S(),
             A("clip.retime_controls", "Retime Controls"),
+            A("clip.elastic_wave", "Elastic Wave"),
             A("clip.retime_curve", "Retime Curve"),
             A("clip.freeze_frame", "Freeze Frame"),
             A("clip.reset_speed", "Reset Speed"),

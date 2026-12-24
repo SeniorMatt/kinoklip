@@ -280,6 +280,7 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 | Change Clip Duration… | Ctrl+D | Opens a box to set the length of the selected clips. |
 | Change Clip Speed… | R | Opens a box to set the speed of the selected clips. |
 | Retime > Retime Controls | Ctrl+R | Shows the retime controls on the selected clips for changing speed along the clip. |
+| Retime > Elastic Wave |  | Shows warp points on the selected sound clips: drag them to stretch or squeeze the sound without changing its pitch. |
 | Retime > Increase Clip Speed by 10% |  | Makes the selected clips 10 percentage points faster. |
 | Retime > Decrease Clip Speed by 10% |  | Makes the selected clips 10 percentage points slower. |
 | Retime > Freeze Frame | Shift+R | Makes the selected clips hold the frame under the playhead as a still. |
@@ -874,6 +875,7 @@ Preferences > UI Settings > Menu layout offers the menus above (Resolve, the def
 | Speed and Duration > Speed +10% |  | Makes the selected clips 10 percentage points faster. |
 | Speed and Duration > Speed -10% |  | Makes the selected clips 10 percentage points slower. |
 | Speed and Duration > Retime Controls | Ctrl+R | Shows the retime controls on the selected clips for changing speed along the clip. |
+| Speed and Duration > Elastic Wave |  | Shows warp points on the selected sound clips: drag them to stretch or squeeze the sound without changing its pitch. |
 | Speed and Duration > Retime Curve | Ctrl+Shift+R | Opens the retime curve of the selected clip, to change its speed over time. |
 | Speed and Duration > Freeze Frame | Shift+R | Makes the selected clips hold the frame under the playhead as a still. |
 | Speed and Duration > Reset Speed |  | Sets the selected clips back to normal speed (100 %, forward), removing speed changes, ramps and freezes. |
