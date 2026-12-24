@@ -64,8 +64,8 @@ Found a bug or something that works differently from Resolve? Please
 ## macOS (preview)
 
 There is an early macOS preview. It is built and tested automatically, but it has had very little use on real Macs, so expect
-problems and keep backups of your projects. It needs macOS 15 or newer. Until a release carries the file, take the
-`KinoklipNightly-macos-arm64.dmg` from the [nightly release](https://github.com/SeniorMatt/kinoklip/releases/tag/nightly)
+problems and keep backups of your projects. It needs macOS 15 or newer. Take
+[Kinoklip-macos-arm64.dmg](https://github.com/SeniorMatt/kinoklip/releases/latest/download/Kinoklip-macos-arm64.dmg)
 (Apple silicon).
 
 The app is **not notarized** by Apple, so macOS blocks it the first time:

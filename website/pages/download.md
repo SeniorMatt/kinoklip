@@ -9,6 +9,7 @@ The current version is {{version}}. The [release notes](releases.md) say what ch
 | Linux, Flatpak | [See below](#flatpak) |
 | Windows, installer (preview) | [Kinoklip-windows-x86_64-setup.exe]({{dl}}/Kinoklip-windows-x86_64-setup.exe) |
 | Windows, no installer (preview) | [Kinoklip-windows-x86_64.zip]({{dl}}/Kinoklip-windows-x86_64.zip) |
+| Mac with Apple silicon (preview) | [Kinoklip-macos-arm64.dmg]({{dl}}/Kinoklip-macos-arm64.dmg) |
 
 Kinoklip is free, with no account and no ads. If it is useful to you, you can [support it on Ko-fi](https://ko-fi.com/seniormatthew).
 
@@ -48,10 +49,9 @@ The Windows version is a preview and gets less testing than the Linux one. The i
 
 ## macOS (preview)
 
-An early preview for Apple silicon Macs with macOS 15 or newer is part of the
-[nightly builds](https://github.com/SeniorMatt/kinoklip/releases/tag/nightly): `KinoklipNightly-macos-arm64.dmg`. On a day
-when the Mac build did not work out, the file is missing there. It has had very little use on real Macs, so keep backups of
-your projects.
+The macOS version is an early preview for Macs with Apple silicon and macOS 15 or newer. It has had very little use on real
+Macs, so keep backups of your projects. Newer builds are often in the
+[nightly builds](https://github.com/SeniorMatt/kinoklip/releases/tag/nightly) as `KinoklipNightly-macos-arm64.dmg`.
 
 The app is not notarized by Apple, so macOS blocks it the first time. Drag Kinoklip to Applications, start it once, then
 open System Settings > Privacy & Security and choose **Open Anyway** next to the message about Kinoklip. It does not update
