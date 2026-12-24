@@ -7,6 +7,7 @@
 #include "core/MediaPool.h"
 #include "core/Project.h"
 #include "core/VideoEffectKeys.h"
+#include "ui/common/AppContext.h"
 #include "media/LensMetadata.h"
 #include "ui/effects/EffectActions.h"
 #include "ui/inspector/ParamAccess.h"
@@ -21,7 +22,7 @@
 #include <QPushButton>
 #include <QVBoxLayout>
 
-namespace kk::ui {
+namespace kk {
 
 namespace {
 
@@ -193,4 +194,4 @@ void InspectorPanel::buildLensControls(
     });
 }
 
-} // namespace kk::ui
+} // namespace kk
