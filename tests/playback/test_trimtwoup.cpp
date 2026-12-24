@@ -77,7 +77,10 @@ struct Rig
 
     bool build(QString* why)
     {
-        if (!test::ensureFixtures(why) || !buildPair(project, test::fixture("perf_1080p.mp4"))) {
+        // KK_TRIM_CLIP: a clip of at least 20 s to measure with away from the source tree.
+        const QString own = qEnvironmentVariable("KK_TRIM_CLIP");
+        if ((own.isEmpty() && !test::ensureFixtures(why))
+            || !buildPair(project, own.isEmpty() ? test::fixture("perf_1080p.mp4") : own)) {
             if (why->isEmpty())
                 *why = QStringLiteral("perf_1080p.mp4 missing");
             return false;
