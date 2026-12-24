@@ -20,17 +20,10 @@ QString nodeLabel()
     return QCoreApplication::translate("kk::ShotMatch", "Shot Match");
 }
 
-/// Takes the node of an earlier match (the grade's last one) out of @p grade.
-void removeMatchNode(ClipGrade& grade)
-{
-    const GradeNode* last = grade.node(grade.output);
-    if (last && last->label == nodeLabel())
-        gradeops::removeNode(grade, last->id);
-}
-
 /// The clip's own picture as it enters the new node: its Group Pre-Clip and clip grades,
 /// without the Group Post-Clip and timeline grades that come after.
-std::shared_ptr<const TimelineData> judged(const TimelineData& data, quint64 clipId)
+std::shared_ptr<const TimelineData> judged(
+    const TimelineData& data, quint64 clipId, const QString& label)
 {
     const auto isolated = ColorFrameSource::isolatedTimeline(data, clipId);
     if (!isolated)
@@ -44,13 +37,39 @@ std::shared_ptr<const TimelineData> judged(const TimelineData& data, quint64 cli
     for (TrackData& track : copy->videoTracks) {
         for (ClipData& c : track.clips) {
             if (c.id == clipId)
-                removeMatchNode(c.grade);
+                removeLastNode(c.grade, label);
         }
     }
     return copy;
 }
 
 } // namespace
+
+void removeLastNode(ClipGrade& grade, const QString& label)
+{
+    const GradeNode* last = grade.node(grade.output);
+    if (last && last->label == label)
+        gradeops::removeNode(grade, last->id);
+}
+
+bool sampleClip(const TimelineData& data, quint64 clipId, const QString& label,
+    const RenderFn& render, std::vector<colormatch::Rgb>& samples,
+    const std::function<bool()>& frameDone)
+{
+    const ClipData* c = editops::clipById(data, clipId);
+    const auto timeline = c ? judged(data, clipId, label) : nullptr;
+    for (int i = 0; i < colormatch::kFramesPerClip; ++i) {
+        if (frameDone && !frameDone())
+            return false;
+        if (!timeline)
+            continue;
+        // Spread over the clip, away from its very ends (fades, transitions).
+        const int64_t frame
+            = c->start + c->duration * (2 * i + 1) / (2 * colormatch::kFramesPerClip);
+        colormatch::addFrame(render(timeline, frame), samples);
+    }
+    return true;
+}
 
 Result run(Project& project, quint64 timelineUid, quint64 referenceId,
     const QVector<quint64>& clipIds, const RenderFn& render, const ProgressFn& progress)
@@ -64,19 +83,8 @@ Result run(Project& project, quint64 timelineUid, quint64 referenceId,
     const int total = int(targets.size() + 1) * colormatch::kFramesPerClip;
     int done = 0;
     const auto sample = [&](quint64 id, std::vector<colormatch::Rgb>& out) {
-        const ClipData* c = editops::clipById(*data, id);
-        const auto timeline = c ? judged(*data, id) : nullptr;
-        for (int i = 0; i < colormatch::kFramesPerClip; ++i, ++done) {
-            if (progress && !progress(done, total))
-                return false;
-            if (!timeline)
-                continue;
-            // Spread over the clip, away from its very ends (fades, transitions).
-            const int64_t frame
-                = c->start + c->duration * (2 * i + 1) / (2 * colormatch::kFramesPerClip);
-            colormatch::addFrame(render(timeline, frame), out);
-        }
-        return true;
+        return sampleClip(*data, id, nodeLabel(), render, out,
+            [&] { return !progress || progress(done++, total); });
     };
     std::vector<colormatch::Rgb> reference;
     if (!sample(referenceId, reference)) {
@@ -96,7 +104,7 @@ Result run(Project& project, quint64 timelineUid, quint64 referenceId,
             continue;
         }
         ClipGrade grade = project.clipGrade(timelineUid, id);
-        removeMatchNode(grade);
+        removeLastNode(grade, nodeLabel());
         if (grade.isEmpty())
             gradeops::initialize(grade);
         const quint64 node = gradeops::addSerialNode(grade, grade.output);

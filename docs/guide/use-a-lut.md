@@ -10,7 +10,7 @@ one. There are two common kinds:
   teal and orange.
 
 Kinoklip reads LUTs in the common **.cube** format (1D and 3D). It brings its own
-[film looks](#film-looks).
+[film looks](#film-looks) and can [make a LUT from a reference picture](#match-a-reference-picture).
 For everything else, such as camera LUTs, use the ones from your camera's maker, ones you bought or made, or one of the many free LUT
 packs on the internet (check that its licence lets you use it in your videos).
 
@@ -50,6 +50,21 @@ three black and white stocks. Double-click one like any other LUT.
 On the Edit page the same looks are the **Film Look** effect (**Video Effects > Color**). Choose
 the **Look**, set its **Strength**, and add **Halation** (the reddish glow around bright edges)
 and **Film Grain** if you like.
+
+## Match a reference picture
+
+To give a clip the colors of another picture:
+
+1. On the Color page put the playhead on the clip and open the **LUTs** palette.
+2. Click **Match Reference…**.
+3. Choose the **Reference**: a gallery still, a clip of the media pool, or any picture or video
+   with **Browse…**.
+4. Set the **Strength** and click **Apply to Clip**. The clip gets a node named **Reference
+   Match** with the made LUT. Its **Mix** is the strength, and you can change it later.
+
+A still's menu has the same window as **Match Clip Colors to This Still…**. **Export LUT…**
+writes the match as a .cube file, at the chosen strength, for use elsewhere. Correct exposure and
+white balance first: the closer the two pictures are, the more natural the result.
 
 ## Where to put the LUT
 

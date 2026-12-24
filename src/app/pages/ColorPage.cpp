@@ -11,6 +11,7 @@
 #include "core/Timeline.h"
 #include "playback/PlaybackEngine.h"
 #include "ui/common/Icons.h"
+#include "ui/color/ReferenceMatchDialog.h"
 #include "ui/color/ColorBrowsers.h"
 #include "ui/color/ColorFrameSource.h"
 #include "ui/color/ColorGlyphs.h"
@@ -778,6 +779,13 @@ void ColorPage::buildPalettes()
         tr("Circle, linear, polygon and gradient windows that limit the current node to part of "
            "the picture."));
     m_luts = new LutBrowser(m_session);
+    const auto matchReference = [this](quint64 still) {
+        ReferenceMatchDialog dialog(m_session, m_ctx.project, m_frames, still, window());
+        dialog.exec();
+        m_luts->rescan();
+    };
+    connect(m_luts, &LutBrowser::matchRequested, this, [matchReference] { matchReference(0); });
+    connect(m_gallery, &ColorGallery::matchRequested, this, matchReference);
     setPanelInfo(
         m_luts, tr("LUTs"), tr("Browser of .cube look-up tables; apply one to the current node."));
     m_blur = new BlurPanel(m_session);

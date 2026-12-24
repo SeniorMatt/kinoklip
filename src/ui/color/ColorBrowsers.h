@@ -100,6 +100,8 @@ public:
 
 Q_SIGNALS:
     void wipeStillChanged(quint64 id);
+    /// Match Colors to This Still.
+    void matchRequested(quint64 id);
 
 protected:
     bool eventFilter(QObject* watched, QEvent* event) override;

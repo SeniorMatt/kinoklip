@@ -197,6 +197,8 @@ offset) is written from the behaviour.
 
 **Film looks (spec 381).** `src/core/FilmLooks.*`: Kinoklip's own recipes (dye crosstalk matrix, an S-shaped tone curve per channel, print black and white, saturation, tinted shadows and highlights), built from the general published ideas of film sensitometry. No film was measured and no LUT, HaldCLUT or other data of anyone else is used or shipped; the names describe the look and name no maker.
 
+**Match Reference (spec 381).** `src/render/ReferenceMatch.*`: the linear Monge-Kantorovich colour transfer of F. Pitié and A. Kokaram ("The linear Monge-Kantorovitch linear colour mapping for example-based colour transfer", CVMP 2007) in Björn Ottosson's Oklab colour space (published as public domain / MIT), with quantile matching of lightness. Written for Kinoklip from those descriptions; no code was copied.
+
 ## In the release bundles
 The Linux bundles also contain third-party libraries and data, each under its own licence: Qt
 (LGPL-3.0), KDE Frameworks and the Breeze widget style and icons (LGPL-2.0/2.1/3.0-or-later),

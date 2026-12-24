@@ -1255,6 +1255,11 @@ LutBrowser::LutBrowser(ColorSession* session, QWidget* parent)
     bar->addWidget(loadFile);
     bar->addWidget(refreshButton);
     bar->addWidget(m_remove);
+    auto* match = toolButton(tr("Match Reference…"), this);
+    match->setObjectName(QStringLiteral("LutMatchReference"));
+    match->setToolTip(tr("Gives the current clip the colors of a still, a media file or a picture"));
+    connect(match, &QToolButton::clicked, this, &LutBrowser::matchRequested);
+    bar->addWidget(match);
     layout->addWidget(bar);
     tools->addWidget(new QLabel(tr("Interpolation"), this));
     tools->addWidget(m_interpolation);

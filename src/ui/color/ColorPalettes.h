@@ -187,6 +187,10 @@ public:
     /// The default LUT folder (created when missing).
     [[nodiscard]] static QString defaultFolder();
 
+Q_SIGNALS:
+    /// The Match Reference button.
+    void matchRequested();
+
 private:
     void refresh();
     void applyItem(QTreeWidgetItem* item);

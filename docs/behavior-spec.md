@@ -5055,3 +5055,10 @@ Adds to section 75. Tests: `tests/app/test_voiceover.cpp` (vo).
   the Halation effect before the look, grain the Film Grain effect after it; like those effects
   they need the graphics card (the CPU fallback draws the look only). Strength 0 with no
   halation and grain leaves the picture bit for bit.
+- **Match Reference** (LUTs palette button; a still's **Match Clip Colors to This Still…**). The
+  reference is a gallery still, a media pool item or a picture or video file. Several frames of
+  the clip as it enters the new node are judged against it; lightness by quantiles with a
+  limited slope, colour by the Monge-Kantorovich linear transfer in Oklab, so there is no
+  banding. The clip gets a **Reference Match** node with a 33 point LUT in the LUT folder
+  ("Reference Match"), Mix = Strength, in one undo step; matching again replaces the node.
+  **Export LUT…** writes a .cube at the chosen strength.
