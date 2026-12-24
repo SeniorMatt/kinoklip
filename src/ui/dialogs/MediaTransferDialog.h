@@ -23,6 +23,8 @@ class MediaSelectionWidget;
 
 class MediaTransferDialog : public QDialog
 {
+    Q_OBJECT
+
 public:
     /// @p json the project document, @p selected the ids selected in the media pool.
     MediaTransferDialog(const QByteArray& json, const QString& baseDir,
