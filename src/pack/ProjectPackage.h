@@ -146,7 +146,12 @@ private:
     /// below it. Appends without committing.
     Status addSequence(const QString& source, Added* a, qint64* done, qint64 total,
         const Progress& progress, QString* error);
-    /// @p runtimeDocument with the LUT files it names outside the container copied in.
+    /// addMedia() for one 3D model: the model and the files it reads into one folder, at the
+    /// same places beside each other. Appends without committing.
+    Status addModel(const QString& source, Added* a, qint64* done, qint64 total,
+        const Progress& progress, QString* error);
+    /// @p runtimeDocument with the LUT and 3D model files it names outside the container
+    /// copied in.
     QByteArray withLutsStored(const QByteArray& runtimeDocument, QString* error);
     /// @p runtimeDocument with the files of the fonts it uses copied in and listed. A font that
     /// cannot be read or stored never stops a save: it is left out.

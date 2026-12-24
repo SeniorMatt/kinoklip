@@ -5110,4 +5110,5 @@ Adds to section 75. Tests: `tests/app/test_voiceover.cpp` (vo).
 | 384.4 | A project moved together with its models finds them again (their path is also kept relative to the project). | Done (test_model3d) |
 | 384.5 | Compressed glTF: KHR_mesh_quantization (with KHR_texture_transform of the colour picture), EXT_meshopt_compression and KHR_draco_mesh_compression are read. KTX2 / Basis pictures (KHR_texture_basisu) are not: a model that needs them says so. | Done (test_model3d) |
 | 384.6 | FBX (binary and text): meshes, materials with pictures (inside the file or in the model's folder), the node tree, skins, blend shapes and every animation, turned to metres with Y up. | Done (test_model3d) |
-| 384.7 | Export Project Archive copies 3D models with their data, material and picture files (into Models/) and Restore points at the copies. A single-file project keeps models linked. | Done (test_model3d) |
+| 384.7 | Export Project Archive copies 3D models with their data, material and picture files (into Models/) and Restore points at the copies. | Done (test_model3d) |
+| 384.8 | Single-file projects store models with all their files (Pack, saving, Compact, Verify, Unpack) and read them from inside the file. | Done (test_model3d) |
