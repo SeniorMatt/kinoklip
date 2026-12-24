@@ -80,13 +80,13 @@ CameraRawForm::CameraRawForm(QWidget* parent)
                               "keeps what is brighter than white for the grade."));
     connect(m_recovery, &QCheckBox::clicked, this, &CameraRawForm::read);
     right->addRow(QString(), m_recovery);
-    show();
+    showValues();
 }
 
 void CameraRawForm::setSettings(const CameraRaw& settings)
 {
     m_settings = settings;
-    show();
+    showValues();
 }
 
 void CameraRawForm::read()
@@ -118,11 +118,11 @@ void CameraRawForm::read()
     if (r == m_settings)
         return;
     m_settings = r;
-    show();
+    showValues();
     Q_EMIT changed(r);
 }
 
-void CameraRawForm::show()
+void CameraRawForm::showValues()
 {
     m_showing = true;
     const CameraRaw& r = m_settings;

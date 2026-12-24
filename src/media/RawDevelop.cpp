@@ -7,6 +7,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QFloat16>
 #include <QRegularExpression>
 #include <QStringList>
 #include <QtEndian>
