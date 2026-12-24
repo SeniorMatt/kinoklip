@@ -7,6 +7,7 @@
 #include "ui/dialogs/CloneToolDialog.h"
 
 #include <QCheckBox>
+#include <QComboBox>
 #include <QCryptographicHash>
 #include <QDirIterator>
 #include <QFile>
@@ -293,6 +294,9 @@ private slots:
         const QString card = dir.filePath(QStringLiteral("card"));
         makeCard(card);
         CloneToolDialog dialog;
+        // ASC MHL has no SHA-256: turning it on picks xxHash64.
+        auto* types = dialog.findChild<QComboBox*>(QStringLiteral("cloneChecksum"));
+        types->setCurrentIndex(types->findData(int(clone::Checksum::Sha256)));
         dialog.findChild<QCheckBox*>(QStringLiteral("cloneMhl"))->setChecked(true);
         QCOMPARE(dialog.job().checksum, clone::Checksum::XxHash64);
         dialog.addSource(card);
