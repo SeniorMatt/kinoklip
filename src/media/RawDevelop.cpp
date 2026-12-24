@@ -164,7 +164,9 @@ float smooth(float a, float b, float x)
 
 bool isRawPath(const QString& path)
 {
-    return SupportedFormats::categoryFor(fileOf(path)) == MediaCategory::RawImage;
+    // (By the extension: categoryFor() calls every sequence path an image sequence.)
+    static const QStringList kExtensions = SupportedFormats::extensions(MediaCategory::RawImage);
+    return kExtensions.contains(QFileInfo(fileOf(path)).suffix().toLower());
 }
 
 QString splitRawPath(const QString& path, RawOptions* options, bool* found)

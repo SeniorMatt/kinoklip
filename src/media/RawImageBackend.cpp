@@ -110,7 +110,8 @@ bool developRawFile(const QString& path, const RawOptions& options, LoadedImage&
     params.gamm[0] = params.gamm[1] = 1.0; // linear
     params.no_auto_bright = 1;
     params.adjust_maximum_thr = 0.0f; // the white level of the file, the same for every frame
-    params.highlight = settings.highlightRecovery ? 2 : 1; // blend, or keep every channel
+    params.highlight = 1; // keep every channel: nothing is clipped by LibRaw
+    params.output_color = 0; // camera colours: clipped channels are handled before the matrix
     const libraw_colordata_t& color = raw->imgdata.color;
     std::array<float, 3> mul {color.cam_mul[0], color.cam_mul[1], color.cam_mul[2]};
     if (settings.whiteBalance != RawWhiteBalance::AsShot) {
@@ -141,15 +142,34 @@ bool developRawFile(const QString& path, const RawOptions& options, LoadedImage&
     }
     // LibRaw scales by the largest white balance multiplier so that nothing clips; bring white
     // back to 1.0. The room above it is the highlights.
+    // LibRaw scales by the largest white balance multiplier so that nothing clips; bring white
+    // back to 1.0 for the channel with the smallest one. The others have room above it.
     const float low = std::min({mul[0], mul[1], mul[2]});
-    const float scale = low > 0.0f ? std::max({mul[0], mul[1], mul[2]}) / low : 1.0f;
-    const size_t values = size_t(processed->width) * processed->height * 3;
+    const std::array<float, 3> top {low > 0.0f ? mul[0] / low : 1.0f,
+        low > 0.0f ? mul[1] / low : 1.0f, low > 0.0f ? mul[2] / low : 1.0f};
+    const float scale = std::max({top[0], top[1], top[2]});
+    const size_t pixels = size_t(processed->width) * processed->height;
     const auto* in = reinterpret_cast<const ushort*>(processed->data);
-    std::vector<float> rgb(values);
+    std::vector<float> rgb(pixels * 3);
     const float unit = scale / 65535.0f;
-    for (size_t i = 0; i < values; ++i) {
-        const float v = float(in[i]) * unit;
-        rgb[i] = settings.highlightRecovery ? v : std::min(v, 1.0f);
+    constexpr float kClipped = 0.995f; // of the sensor's white level
+    for (size_t p = 0; p < pixels; ++p) {
+        std::array<float, 3> camera {};
+        for (int c = 0; c < 3; ++c)
+            camera[size_t(c)] = float(in[p * 3 + size_t(c)]) * unit;
+        const float largest = std::max({camera[0], camera[1], camera[2]});
+        for (int c = 0; c < 3; ++c) {
+            float& v = camera[size_t(c)];
+            if (!settings.highlightRecovery)
+                v = std::min(v, 1.0f); // white clips here, neutral
+            else if (v >= kClipped * top[size_t(c)])
+                v = largest; // a clipped channel is rebuilt from the brightest one
+        }
+        for (int i = 0; i < 3; ++i) {
+            rgb[p * 3 + size_t(i)] = std::max(0.0f,
+                color.rgb_cam[i][0] * camera[0] + color.rgb_cam[i][1] * camera[1]
+                    + color.rgb_cam[i][2] * camera[2]);
+        }
     }
     const QString file = MediaSource::resolve(path).isEmbedded() ? QString() : path;
     const double baseline = file.isEmpty() ? 0.0 : readDngTags(file).baselineExposure;
