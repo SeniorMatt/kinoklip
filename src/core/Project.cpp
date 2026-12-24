@@ -1034,7 +1034,8 @@ ImportResult Project::importMedia(const QStringList& paths, const QString& binId
     return result;
 }
 
-QString Project::makeSubclip(const QString& sourceId, int64_t inUs, int64_t outUs)
+QString Project::makeSubclip(const QString& sourceId, int64_t inUs, int64_t outUs,
+    const QString& wanted, const std::optional<QString>& binId)
 {
     const MediaItem* source = m_mediaPool->item(sourceId);
     if (!source || source->kind != MediaItemKind::File || source->info.isStillImage
@@ -1053,7 +1054,9 @@ QString Project::makeSubclip(const QString& sourceId, int64_t inUs, int64_t outU
     item.addedMs = QDateTime::currentMSecsSinceEpoch();
     item.subInUs = inUs;
     item.subOutUs = outUs;
-    const QString base = tr("%1 Subclip").arg(source->name);
+    if (binId)
+        item.binId = *binId;
+    const QString base = wanted.isEmpty() ? tr("%1 Subclip").arg(source->name) : wanted;
     QString name = base;
     const auto taken = [this](const QString& n) {
         return std::any_of(m_mediaPool->items().cbegin(), m_mediaPool->items().cend(),

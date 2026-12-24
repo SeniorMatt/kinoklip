@@ -33,6 +33,10 @@ A subclip is a part of a clip that behaves like a clip of its own.
 
 On the timeline a subclip cannot be trimmed or slipped past its limits. To change them, right-click it in the media pool > **Edit Subclip…**. There you can also remove the limits.
 
+### Split a file into its scenes
+
+Right-click a video clip in the media pool > **Detect Scene Cuts…**, then **Detect**. Remove wrong cuts or add missing ones by timecode, then press **Add Subclips** or **Add to a New Bin**.
+
 ## See what is inside your clips
 
 In **Timeline View Options** (above the timeline), **Color Strip** draws a thin band of colours

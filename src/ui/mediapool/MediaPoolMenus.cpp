@@ -23,6 +23,7 @@
 #include "ui/common/SaveMediaCopy.h"
 #include "ui/dialogs/ClipAttributesDialog.h"
 #include "ui/dialogs/RelinkDialog.h"
+#include "ui/dialogs/SceneCutDialog.h"
 #include "ui/dialogs/SubclipDialog.h"
 #include "ui/mediapool/BinList.h"
 #include "ui/mediapool/MediaPoolPanel.h"
@@ -361,6 +362,14 @@ void MediaPoolPanel::fillStreamlinedItemMenu(QMenu& menu)
         }
         menu.addSeparator();
         // About the media.
+        if (currentItem && !power && currentItem->kind == MediaItemKind::File
+            && currentItem->info.hasVideo && !currentItem->info.isStillImage
+            && currentItem->lengthUs() > 0) {
+            menu.addAction(tr("Detect Scene Cuts…"), this, [this, current] {
+                SceneCutDialog dialog(*m_ctx.project, current, this);
+                dialog.exec();
+            })->setObjectName(QStringLiteral("SourceSceneCuts"));
+        }
         if (currentItem && currentItem->kind == MediaItemKind::File) {
             menu.addAction(tr("Clip Attributes…"), this, [this, ids, current] {
                 const QStringList projectIds

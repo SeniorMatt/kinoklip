@@ -110,8 +110,9 @@ class Project : public QObject
 public:
     /// A new pool item showing [@p inUs, @p outUs) of file item @p sourceId, in the same bin,
     /// as one undo step (Make Subclip). Empty for stills, timelines, offline or unprobed files
-    /// and an empty range.
-    QString makeSubclip(const QString& sourceId, int64_t inUs, int64_t outUs);
+    /// and an empty range. @p name empty = "<source> Subclip"; @p binId null = the source's bin.
+    QString makeSubclip(const QString& sourceId, int64_t inUs, int64_t outUs,
+        const QString& name = {}, const std::optional<QString>& binId = std::nullopt);
     /// Changes the limits of a subclip, or lifts them with @p outUs <= @p inUs, as one undo
     /// step; clips of it in every timeline follow (what they already show stays).
     bool setSubclipLimits(const QString& mediaId, int64_t inUs, int64_t outUs);

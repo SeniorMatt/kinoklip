@@ -4,6 +4,7 @@
 #include "TimelineTestUtils.h"
 #include "core/MediaPool.h"
 #include "core/Serialization.h"
+#include "ui/dialogs/SceneCutDialog.h"
 #include "ui/timeline/TimelineController.h"
 
 #include <QAction>
@@ -423,6 +424,33 @@ private slots:
         t.f.project.undo();
         QVERIFY(pool.item(sub)->isSubclip());
         QCOMPARE(t.f.view().track(kV1)->clips.front().sourceStartUs, 2'000'000);
+    }
+
+    // Detect Scene Cuts on a pool clip: the list is corrected by hand, then every scene is a
+    // subclip in a bin of its own, as one undo step.
+    void sourceSceneCutsBecomeSubclips()
+    {
+        Ctl t;
+        const QString id = addMedia(t.f.project);
+        SceneCutDialog dialog(t.f.project, id);
+        dialog.setCutsUs({6'000'000, 2'000'000, 20'000'000});
+        QVERIFY(dialog.addCutUs(8'000'000));
+        QVERIFY(!dialog.addCutUs(8'000'000));
+        dialog.removeCutUs(6'000'000);
+        QCOMPARE(dialog.cutsUs(), (QVector<int64_t> {2'000'000, 8'000'000}));
+        const int before = t.undoCount();
+        const QStringList ids = dialog.createSubclips(true);
+        QCOMPARE(ids.size(), 3);
+        QCOMPARE(t.undoCount(), before + 1);
+        const MediaPool& pool = *t.f.project.mediaPool();
+        QCOMPARE(pool.item(ids[1])->startUs(), 2'000'000);
+        QCOMPARE(pool.item(ids[1])->endUs(), 8'000'000);
+        QCOMPARE(pool.item(ids[2])->endUs(), 10'000'000);
+        QCOMPARE(pool.item(ids[0])->binId, pool.item(ids[2])->binId);
+        QVERIFY(!pool.item(ids[0])->binId.isEmpty());
+        t.f.project.undo();
+        QCOMPARE(pool.items().size(), 2); // the clip and the timeline
+        QVERIFY(pool.bins().isEmpty());
     }
 
     void stillsAndGenerators()
