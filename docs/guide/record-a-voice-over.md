@@ -36,6 +36,14 @@ The recording is added to the track at the place where you pressed Record, over 
 there, as one step: **Ctrl+Z** takes the whole take away again and restores the clips it
 covered.
 
+## Re-record dialogue (ADR)
+
+On the **Audio** page click **ADR** beside the transport buttons. **Add Cue** makes a line from
+the in and out marks (or three seconds from the playhead); type the character and the line. Arm a
+track, select the cue and press **Record Cue**: the timeline plays a pre-roll, three beeps count
+you in, and recording stops after the line. Each attempt is a take; pick the best one in the
+**Take** list.
+
 ## Where the takes go
 
 Every take is a WAV file called after the track and a number, for example **A1 take 1.wav**:

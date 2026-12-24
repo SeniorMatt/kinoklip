@@ -918,6 +918,22 @@ QJsonObject timelineToJson(const TimelineData& data)
     o[QLatin1String("markOut")] = qint64(data.markOut);
     o[QLatin1String("nextId")] = qint64(data.nextId);
     o[QLatin1String("markers")] = markersToJson(data.markers);
+    if (!data.adrCues.empty()) {
+        QJsonArray cues;
+        for (const AdrCue& c : data.adrCues) {
+            QJsonArray takes;
+            for (const AdrTake& t : c.takes) {
+                takes.append(QJsonObject {{QLatin1String("mediaId"), t.mediaId},
+                    {QLatin1String("trackId"), qint64(t.trackId)},
+                    {QLatin1String("sourceInUs"), qint64(t.sourceInUs)}});
+            }
+            cues.append(QJsonObject {{QLatin1String("id"), qint64(c.id)},
+                {QLatin1String("in"), qint64(c.in)}, {QLatin1String("out"), qint64(c.out)},
+                {QLatin1String("character"), c.character}, {QLatin1String("text"), c.text},
+                {QLatin1String("takes"), takes}, {QLatin1String("chosen"), c.chosen}});
+        }
+        o[QLatin1String("adrCues")] = cues;
+    }
     QJsonArray video;
     for (const TrackData& t : data.videoTracks)
         video.append(trackToJson(t));
@@ -1002,6 +1018,24 @@ bool timelineFromJson(
     data.markOut = o.value(QLatin1String("markOut")).toInteger(-1);
     data.nextId = quint64(o.value(QLatin1String("nextId")).toInteger(1));
     data.markers = markersFromJson(o.value(QLatin1String("markers")).toArray());
+    for (const QJsonValue& v : o.value(QLatin1String("adrCues")).toArray()) {
+        const QJsonObject c = v.toObject();
+        AdrCue cue;
+        cue.id = quint64(c.value(QLatin1String("id")).toInteger());
+        cue.in = std::max<qint64>(0, c.value(QLatin1String("in")).toInteger());
+        cue.out = std::max<qint64>(cue.in + 1, c.value(QLatin1String("out")).toInteger());
+        cue.character = c.value(QLatin1String("character")).toString();
+        cue.text = c.value(QLatin1String("text")).toString();
+        for (const QJsonValue& tv : c.value(QLatin1String("takes")).toArray()) {
+            const QJsonObject t = tv.toObject();
+            cue.takes.push_back({t.value(QLatin1String("mediaId")).toString(),
+                quint64(t.value(QLatin1String("trackId")).toInteger()),
+                t.value(QLatin1String("sourceInUs")).toInteger()});
+        }
+        cue.chosen = std::clamp(c.value(QLatin1String("chosen")).toInt(-1), -1,
+            int(cue.takes.size()) - 1);
+        data.adrCues.push_back(std::move(cue));
+    }
     for (const QJsonValue& v : o.value(QLatin1String("videoTracks")).toArray())
         data.videoTracks.push_back(trackFromJson(v.toObject(), TrackType::Video));
     for (const QJsonValue& v : o.value(QLatin1String("audioTracks")).toArray())

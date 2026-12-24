@@ -612,7 +612,7 @@ bool VoiceOverController::startRecording()
         }
     }
     m_lastMessage.clear();
-    m_countRemaining = prefs::voiceOverCountInSeconds();
+    m_countRemaining = m_cue ? 0 : prefs::voiceOverCountInSeconds();
     if (m_countRemaining <= 0) {
         m_countRemaining = 0;
         beginTake();
@@ -744,6 +744,12 @@ void VoiceOverController::beginTake()
     }
     m_startFrame = m_ctx.project->timeline()->playhead();
     m_finishing = false;
+    m_beeps = 0;
+    m_lastPlayhead = m_startFrame - 1;
+    if (m_cue) {
+        m_cueConnection = connect(m_ctx.project->timeline(), &Timeline::playheadChanged, this,
+            [this] { followCue(m_ctx.project->timeline()->playhead()); });
+    }
     m_syncSeconds.clear();
     if (QSettings().value(QLatin1String(prefs::kVoiceOverMute), false).toBool()) {
         m_muteBefore = MonitorControls::shared().mute();
@@ -760,6 +766,117 @@ void VoiceOverController::beginTake()
               });
         m_ctx.playback->play();
     }
+}
+
+bool VoiceOverController::recordCue(quint64 cueId)
+{
+    if (m_state != State::Idle) {
+        refuse(tr("A recording is already under way."));
+        return false;
+    }
+    std::optional<AdrCue> cue;
+    for (const AdrCue& c : m_ctx.project->timeline()->data().adrCues) {
+        if (c.id == cueId)
+            cue = c;
+    }
+    if (!cue)
+        return false;
+    const double fps = m_ctx.project->timeline()->data().fps.toDouble();
+    const int preRoll = std::clamp(
+        QSettings().value(QStringLiteral("adr/preRollSeconds"), 4).toInt(), 0, 20);
+    m_ctx.project->timeline()->setPlayhead(
+        std::max<int64_t>(0, cue->in - std::llround(preRoll * fps)));
+    m_cue = cue;
+    if (!startRecording()) {
+        m_cue.reset();
+        return false;
+    }
+    return true;
+}
+
+void VoiceOverController::followCue(int64_t playhead)
+{
+    if (!m_cue || m_state != State::Recording || m_finishing)
+        return;
+    const double fps = m_ctx.project->timeline()->data().fps.toDouble();
+    if (QSettings().value(QStringLiteral("adr/beeps"), true).toBool()) {
+        // Three beeps, one second apart, the last one a second before the cue.
+        for (int second = 3; second >= 1; --second) {
+            const int64_t at = m_cue->in - std::llround(second * fps);
+            if (at >= m_startFrame && m_lastPlayhead < at && playhead >= at)
+                playBeep();
+        }
+    }
+    m_lastPlayhead = playhead;
+    // Half a second more than the cue: the input delivers late. The clip ends at the cue.
+    if (playhead >= m_cue->out + std::llround(fps / 2)) {
+        // Queued: this is called from the playback engine's own tick.
+        QMetaObject::invokeMethod(
+            this,
+            [this] {
+                if (m_cue && m_state == State::Recording)
+                    stopRecording();
+            },
+            Qt::QueuedConnection);
+    }
+}
+
+void VoiceOverController::playBeep()
+{
+    ++m_beeps;
+    if (!m_beeper && m_monitorFactory)
+        m_beeper = m_monitorFactory(48000, 1);
+    if (!m_beeper)
+        return;
+    std::vector<float> tone(4800); // 100 ms of 1 kHz
+    for (size_t i = 0; i < tone.size(); ++i)
+        tone[i] = 0.3f * float(std::sin(2.0 * 3.14159265358979 * 1000.0 * double(i) / 48000.0));
+    m_beeper->write(tone);
+}
+
+bool VoiceOverController::chooseTake(quint64 cueId, int index)
+{
+    Project* project = m_ctx.project;
+    if (m_state != State::Idle)
+        return false;
+    const TimelineData& data = project->timeline()->data();
+    const AdrCue* cue = nullptr;
+    for (const AdrCue& c : data.adrCues) {
+        if (c.id == cueId)
+            cue = &c;
+    }
+    if (!cue || index < 0 || index >= int(cue->takes.size()))
+        return false;
+    const AdrTake take = cue->takes[size_t(index)];
+    const MediaItem* item = project->mediaPool()->item(take.mediaId);
+    std::optional<TrackRef> ref;
+    for (size_t i = 0; i < data.audioTracks.size(); ++i) {
+        if (data.audioTracks[i].id == take.trackId && !data.audioTracks[i].locked)
+            ref = TrackRef {TrackType::Audio, int(i)};
+    }
+    if (!item || !ref) {
+        refuse(tr("That take or its track is gone or locked."));
+        return false;
+    }
+    const Rational fps = data.fps;
+    ClipData clip;
+    clip.kind = ClipKind::Media;
+    clip.mediaId = take.mediaId;
+    clip.name = item->name;
+    clip.start = cue->in;
+    clip.sourceInUs = take.sourceInUs;
+    clip.sourceDurationUs = item->info.durationUs;
+    clip.duration = std::clamp<int64_t>(usToFrames(item->info.durationUs - take.sourceInUs, fps), 1,
+        std::max<int64_t>(1, cue->out - cue->in));
+    project->beginEdit(tr("Choose Take"));
+    TimelineData& edit = project->timeline()->mutableData();
+    for (AdrCue& c : edit.adrCues) {
+        if (c.id == cueId)
+            c.chosen = index;
+    }
+    editops::overwriteClip(edit, *ref, clip);
+    project->endEdit();
+    return true;
 }
 
 bool VoiceOverController::cancelCountIn()
@@ -791,10 +908,13 @@ void VoiceOverController::stopRecording()
     }
     m_finishing = true;
     QObject::disconnect(m_rateConnection);
+    QObject::disconnect(m_cueConnection);
     if (m_ctx.playback && m_ctx.playback->isPlaying())
         m_ctx.playback->stop();
     restoreMute();
     finishTake();
+    m_cue.reset();
+    m_beeper.reset();
     m_finishing = false;
 }
 
@@ -810,6 +930,9 @@ void VoiceOverController::abortTake(const QString& text)
         QFile::remove(w.path);
     }
     m_writers.clear();
+    QObject::disconnect(m_cueConnection);
+    m_cue.reset();
+    m_beeper.reset();
     setState(State::Idle);
     m_finishing = false;
     refuse(text);
@@ -927,7 +1050,9 @@ void VoiceOverController::placeTake(Take& take)
         = item->info.durationUs > 0 ? item->info.durationUs : take.sampleFrames * 1000000 / take.sampleRate;
     // The sound reaches the file `latency` after it happened: skip that much at the head
     // so the voice sits where it was spoken against the picture (sub-frame exact).
-    int64_t skipUs = std::clamp<int64_t>(take.latencyUs, -60'000'000, std::max<int64_t>(0, mediaUs - 1));
+    // An ADR take starts at its cue; what was recorded in the pre-roll stays in the file.
+    const int64_t origin = m_cue ? m_cue->in : take.startFrame;
+    int64_t skipUs = std::clamp<int64_t>(take.latencyUs + framesToUs(origin - take.startFrame, fps), -60'000'000, std::max<int64_t>(0, mediaUs - 1));
     // A negative delay (a negative manual offset): the take starts later on the timeline.
     int64_t lateFrames = 0;
     if (skipUs < 0) {
@@ -938,15 +1063,25 @@ void VoiceOverController::placeTake(Take& take)
     clip.kind = ClipKind::Media;
     clip.mediaId = take.mediaId;
     clip.name = QFileInfo(take.path).completeBaseName();
-    clip.start = take.startFrame + lateFrames;
+    clip.start = origin + lateFrames;
     clip.sourceInUs = skipUs;
     clip.sourceDurationUs = item->info.durationUs;
     clip.duration = std::max<int64_t>(1, usToFrames(mediaUs - skipUs, fps));
+    if (m_cue)
+        clip.duration = std::clamp<int64_t>(m_cue->out - clip.start, 1, clip.duration);
     TimelineData& edit = project->timeline()->mutableData();
     take.clipId = editops::overwriteClip(edit, *ref, clip);
     take.clipStart = clip.start;
     take.clipDuration = clip.duration;
     take.sourceInUs = skipUs;
+    if (m_cue) {
+        for (AdrCue& c : edit.adrCues) {
+            if (c.id == m_cue->id) {
+                c.takes.push_back({take.mediaId, take.trackId, skipUs});
+                c.chosen = int(c.takes.size()) - 1;
+            }
+        }
+    }
 }
 
 } // namespace kk
