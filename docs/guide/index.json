@@ -660,6 +660,19 @@
       ]
     },
     {
+      "id": "work-on-a-project-with-someone",
+      "title": "Work on a project with someone",
+      "file": "work-on-a-project-with-someone.md",
+      "summary": "Two people edit copies of a project; File > Merge Project Changes puts the work together.",
+      "keywords": [
+        "collaboration",
+        "merge",
+        "team",
+        "share a project",
+        "conflict"
+      ]
+    },
+    {
       "id": "move-a-timeline-to-another-editor",
       "title": "Move a timeline to or from another editor",
       "file": "move-a-timeline-to-another-editor.md",

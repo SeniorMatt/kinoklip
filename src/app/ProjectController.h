@@ -170,6 +170,8 @@ public slots:
     /// File > Restore Project Archive...: copies an archive folder to a new folder and opens
     /// the project in it.
     void restoreArchive();
+    /// File > Merge Project Changes: one undo step.
+    void mergeChanges();
     /// File > Media Management (spec 378).
     void manageMedia();
     /// The options dialogs of Pack Project and Export Project Archive (also --screenshot).

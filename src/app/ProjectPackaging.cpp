@@ -24,6 +24,7 @@
 #include "ui/common/AppContext.h"
 #include "ui/common/MediaManagement.h"
 #include "ui/common/ProgressTask.h"
+#include "ui/dialogs/MergeProjectDialog.h"
 #include "ui/dialogs/MediaSelectionWidget.h"
 #include "ui/dialogs/MediaTransferDialog.h"
 
@@ -882,6 +883,23 @@ void ProjectController::verifyProject()
     notify(m_window, tr("Repair Project File"),
         tr("“%1” was repaired. Verify it again to check every byte.")
             .arg(QFileInfo(path).fileName()));
+}
+
+// ---- File menu: Merge Project Changes ----
+
+void ProjectController::mergeChanges()
+{
+    // Paths are compared relative to the project's folder (an unsaved project: the current one).
+    const QString path = m_ctx.project->filePath().isEmpty()
+        ? QDir::current().absoluteFilePath(QStringLiteral("untitled"))
+        : m_ctx.project->filePath();
+    MergeProjectDialog dialog(m_ctx.project->documentJson(path), path, m_window);
+    if (dialog.exec() != QDialog::Accepted)
+        return;
+    QString error;
+    if (!m_ctx.project->applyDocumentAsEdit(
+            dialog.result().document, tr("Merge Project Changes"), &error))
+        QMessageBox::warning(m_window, tr("Merge Project Changes"), error);
 }
 
 // ---- File menu: Export / Restore Project Archive ----

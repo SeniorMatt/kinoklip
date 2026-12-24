@@ -85,5 +85,5 @@ set(KK_TESTS_QUICK
   test_vimedit test_vimforms test_vimgrammar test_vimkeyframes test_vimkeymap test_vimkeystab test_vimmacros
   test_vimnodes test_vimtransitions test_waveforms test_wayland test_windowtrack test_writeon
   test_kinoklipstyle test_widgetstates test_outputblanking test_colorviewer
-  test_clonetool test_trimeditor test_projectlibraries test_remoterender
+  test_clonetool test_trimeditor test_projectlibraries test_remoterender test_projectmerge
 )

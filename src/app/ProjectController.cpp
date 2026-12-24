@@ -114,6 +114,8 @@ ProjectController::ProjectController(AppContext& ctx, QWidget* window)
         &ProjectController::exportArchive);
     connect(actions.action(QStringLiteral("file.restore_archive")), &QAction::triggered, this,
         &ProjectController::restoreArchive);
+    connect(actions.action(QStringLiteral("file.merge_changes")), &QAction::triggered, this,
+        &ProjectController::mergeChanges);
     ctx.mediaStore = this;
     // Colour managed projects: thumbnails and posters show each file as the timeline does.
     const auto colors = [this] {
