@@ -212,6 +212,7 @@ void SmartBinDialog::addRule(const SmartRule& rule)
     m_rows.append(row);
     row->setRule(rule);
     connect(row->widget, &QObject::destroyed, this, [row] { delete row; });
+    orderTabs();
     updateOk();
 }
 
@@ -220,6 +221,23 @@ void SmartBinDialog::removeRow(RuleRow* row)
     m_rows.removeAll(row);
     row->widget->deleteLater(); // deletes the RuleRow too
     updateOk();
+}
+
+/// Rows are made after the buttons under them: Tab still goes through them from the top (380.11).
+void SmartBinDialog::orderTabs()
+{
+    auto* add = findChild<QPushButton*>(QStringLiteral("SmartBinAddRule"));
+    QWidget* previous = m_match;
+    for (const RuleRow* row : std::as_const(m_rows)) {
+        QList<QWidget*> fields {row->field, row->op, row->text, row->choice, row->date, row->days};
+        fields += row->widget->findChildren<QToolButton*>(Qt::FindDirectChildrenOnly);
+        for (QWidget* w : std::as_const(fields)) {
+            setTabOrder(previous, w);
+            previous = w;
+        }
+    }
+    if (add)
+        setTabOrder(previous, add);
 }
 
 void SmartBinDialog::updateOk()
