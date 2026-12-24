@@ -642,9 +642,14 @@ GlComposition::CachePlan GlComposition::planNodeCache(const CompEval& ev)
 void GlComposition::keepNodePicture(
     const CompEval& ev, const std::vector<const CompNode*>& above, int index)
 {
-    Slot& slot = m_stack[size_t(m_depth)][size_t(index)];
-    if (slot.owner != index || !slot.own)
-        return; // passed its input through
+    std::vector<Slot>& list = m_stack[size_t(m_depth)];
+    const quint64 node = list[size_t(index)].id;
+    if (list[size_t(index)].owner < 0)
+        return;
+    // A node that passed its input through (an identity effect) keeps that input's picture.
+    Slot& slot = list[size_t(list[size_t(index)].owner)];
+    if (!slot.own)
+        return;
     const auto bytesOf = [](const Kept& k) { return targetBytes(k.size, k.target->format); };
     int64_t bytes = targetBytes(ev.size, slot.own->format);
     if (bytes > kKeptBytes)
@@ -652,7 +657,7 @@ void GlComposition::keepNodePicture(
     // A picture used in this frame may be referenced by a slot: it is neither replaced nor
     // evicted.
     for (auto it = m_kept.begin(); it != m_kept.end();) {
-        if (it->owner == ev.owner && it->node == slot.id && it->size == ev.size) {
+        if (it->owner == ev.owner && it->node == node && it->size == ev.size) {
             if (it->used == m_frame)
                 return;
             it = m_kept.erase(it);
@@ -669,7 +674,7 @@ void GlComposition::keepNodePicture(
         bytes -= bytesOf(*oldest);
         m_kept.erase(oldest);
     }
-    Kept k {ev.owner, slot.id, ev.size, ev.frame, ev.scale, ev.fps, fonts::fontGeneration(), {},
+    Kept k {ev.owner, node, ev.size, ev.frame, ev.scale, ev.fps, fonts::fontGeneration(), {},
         std::move(slot.own), m_frame};
     for (const CompNode* n : above)
         k.nodes.push_back(*n);

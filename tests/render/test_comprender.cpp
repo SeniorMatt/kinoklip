@@ -139,6 +139,9 @@ private slots:
                 QCOMPARE(gpu(tl, frame), fresh.renderImage(snap(tl), frame));
             }
         };
+        // An identity Color Corrector at the end of the branch keeps the picture it passes on.
+        const quint64 blur = c.node(merge)->inputs.value(nodeports::Foreground).nodeId;
+        QVERIFY(co::addNodeAfter(c, nodetypes::ColorCorrector, blur).node != 0);
         const int uses = render::GlComposition::keptPictureUses();
         check(c);
         QVERIFY(render::GlComposition::keptPictureUses() >= uses + 3);
@@ -173,6 +176,7 @@ private slots:
         addClip(tl, TrackType::Video, 0, clip);
         const auto s = snap(tl);
         double ms[2] = {0, 0};
+        const int uses = render::GlComposition::keptPictureUses();
         for (const bool keep : {false, true}) {
             render::GlComposition::setKeepNodePictures(keep);
             (void)m_gpu->render(s, 0, {}, Quality::Full, OutputTexture); // warm up
@@ -184,6 +188,7 @@ private slots:
             ms[keep] = double(timer.nsecsElapsed()) / 11e6;
         }
         render::GlComposition::setKeepNodePictures(true);
+        QVERIFY(render::GlComposition::keptPictureUses() >= uses + 10);
         qInfo("1080p, still branch of 3 nodes: %.1f ms/frame drawn every time, %.1f ms kept",
             ms[0], ms[1]);
     }
