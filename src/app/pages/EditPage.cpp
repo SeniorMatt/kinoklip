@@ -1324,6 +1324,7 @@ void EditPage::saveLayout(QSettings& settings) const
     m_mediaPool->saveSplitterSizes(settings, QStringLiteral("mediaPoolPanel/"));
     m_effects->saveSplitterSizes(settings, QStringLiteral("effectsPanel/"));
     m_keyframes->saveState(settings, QStringLiteral("keyframes/"));
+    settings.setValue(QStringLiteral("inspectorTab"), int(m_inspector->currentTab()));
     for (PanelId id : kAllPanels)
         settings.setValue(QStringLiteral("visible/") + panelIdToString(id), isPanelVisible(id));
 }
@@ -1357,11 +1358,12 @@ void EditPage::restoreLayout(const QSettings& settings)
     // Expand View (spec 365; older layouts: shrunk). The stored top row belongs to the widgets
     // it had then, so an expanded layout takes its shape before the splitter states.
     const bool expanded = settings.value(QStringLiteral("viewerExpanded"), false).toBool();
-    if (expanded) {
+    if (expanded)
         setSingleViewer(settings.value(QStringLiteral("singleViewer"), false).toBool());
-        setLeftColumnFullHeight(settings.value(QStringLiteral("leftColumnFullHeight"), false).toBool());
-        setRightColumnFullHeight(settings.value(QStringLiteral("rightColumnFullHeight"), false).toBool());
-    }
+    // The same for a column of full height, which is not in the top row: restored into a row that
+    // still had it, every stored width went to the panel beside its own (issue 114).
+    setLeftColumnFullHeight(settings.value(QStringLiteral("leftColumnFullHeight"), false).toBool());
+    setRightColumnFullHeight(settings.value(QStringLiteral("rightColumnFullHeight"), false).toBool());
     setViewerExpanded(expanded);
     // The panel order first: the stored column states belong to it.
     if (settings.contains(QStringLiteral("slots/left")))
@@ -1391,8 +1393,6 @@ void EditPage::restoreLayout(const QSettings& settings)
         if (settings.contains(key))
             setPanelVisible(id, settings.value(key).toBool());
     }
-    setLeftColumnFullHeight(settings.value(QStringLiteral("leftColumnFullHeight"), false).toBool());
-    setRightColumnFullHeight(settings.value(QStringLiteral("rightColumnFullHeight"), false).toBool());
     updateColumns();
     if ((leftColumnFullHeight() || rightColumnFullHeight() || m_viewerExpanded) && !legacyPanels
         && settings.contains(QStringLiteral("effectsColumn"))) {
@@ -1401,6 +1401,7 @@ void EditPage::restoreLayout(const QSettings& settings)
     }
     setSingleViewer(settings.value(QStringLiteral("singleViewer"), false).toBool());
     m_keyframes->restoreState(settings, QStringLiteral("keyframes/"));
+    m_inspector->restoreTab(settings.value(QStringLiteral("inspectorTab"), 0).toInt());
     // Layouts from before spec 320 stored the floating Keyframes panel here.
     if (!settings.contains(QStringLiteral("popout/keyframes/floating"))
         && settings.value(QStringLiteral("keyframes/floating"), false).toBool())

@@ -92,6 +92,10 @@ public:
     void inspectTrackEffect(quint64 trackId, quint64 effectId);
     /// Shows @p clipId on tab @p tab (a selected transition, the fx badge on the timeline).
     void inspect(quint64 clipId, Tab tab);
+    /// The tab in front, and the one a stored layout had (spec 363.6). The Title tab belongs to
+    /// a selected title, so the Video tab comes back instead of it.
+    [[nodiscard]] Tab currentTab() const;
+    void restoreTab(int tab);
 
     /// The tab widget (tests switch tabs and inspect the groups).
     [[nodiscard]] QTabWidget* tabs() const { return m_tabs; }
@@ -159,6 +163,8 @@ public:
 
 protected:
     void changeEvent(QEvent* event) override;
+    /// The usable width has room for all tab titles in this font and style (spec 363.5).
+    void fitTabs();
     void showEvent(QShowEvent* event) override;
     void dragEnterEvent(QDragEnterEvent* event) override;
     void dragMoveEvent(QDragMoveEvent* event) override;

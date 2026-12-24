@@ -27,6 +27,7 @@
 #include "ui/common/StandardActions.h"
 #include "ui/dialogs/PreferencesDialog.h"
 
+#include <QTabBar>
 #include <QAction>
 #include <QApplication>
 #include <QComboBox>
@@ -1180,6 +1181,90 @@ private slots:
             QCoreApplication::processEvents();
             const int now = f.window->editPage()->inspector()->width();
             QVERIFY2(qAbs(now - width) <= 3, qPrintable(QStringLiteral("%1, was %2").arg(now).arg(width)));
+        }
+        settings.clear();
+    }
+
+    // Issue 114: the same with the left or right column at full height, which is not in that row.
+    void draggedWidthsSurviveWithAFullHeightColumn_data()
+    {
+        QTest::addColumn<bool>("leftFull");
+        QTest::addColumn<bool>("single");
+        QTest::newRow("left, one viewer") << true << true;
+        QTest::newRow("left, two viewers") << true << false;
+        QTest::newRow("right, one viewer") << false << true;
+    }
+    void draggedWidthsSurviveWithAFullHeightColumn()
+    {
+        QFETCH(bool, leftFull);
+        QFETCH(bool, single);
+        QSettings settings(QStringLiteral("kk-test"), QStringLiteral("draggedfull114"));
+        settings.clear();
+        int inspector = 0, left = 0;
+        const auto leftWidth = [](EditPage* page) { return page->effectsPanel()->width(); };
+        {
+            Fixture f;
+            QVERIFY(f.showPage("view.page_edit", 1914));
+            EditPage* page = f.window->editPage();
+            page->setPanelVisible(PanelId::Effects, true);
+            page->setPanelVisible(PanelId::Inspector, true);
+            page->setSingleViewer(single);
+            if (leftFull)
+                page->setLeftColumnFullHeight(true);
+            else
+                page->setRightColumnFullHeight(true);
+            QCoreApplication::processEvents();
+            auto* row = qobject_cast<QSplitter*>(page->timelineViewer()->parentWidget());
+            QVERIFY(row);
+            // The column that is still in the row: the Inspector's, or the Effects panel's.
+            QSplitterHandle* handle = row->handle(leftFull ? row->count() - 1 : 1);
+            const QPoint c = handle->rect().center();
+            const int before = leftFull ? page->inspector()->width() : leftWidth(page);
+            drag(handle, c, c + QPoint(leftFull ? -90 : 90, 0));
+            QCoreApplication::processEvents();
+            inspector = page->inspector()->width();
+            left = leftWidth(page);
+            QVERIFY2((leftFull ? inspector : left) > before + 60, qPrintable(QString::number(before)));
+            page->saveLayout(settings);
+        }
+        {
+            Fixture f;
+            f.window->editPage()->restoreLayout(settings);
+            QVERIFY(f.showPage("view.page_edit", 1914));
+            QCoreApplication::processEvents();
+            EditPage* page = f.window->editPage();
+            QVERIFY2(qAbs(page->inspector()->width() - inspector) <= 3,
+                qPrintable(QStringLiteral("%1, was %2").arg(page->inspector()->width()).arg(inspector)));
+            QVERIFY2(qAbs(leftWidth(page) - left) <= 3,
+                qPrintable(QStringLiteral("%1, was %2").arg(leftWidth(page)).arg(left)));
+        }
+        settings.clear();
+    }
+
+    // Issue 114: the Inspector opens on the tab it had, with every tab title in view.
+    void theInspectorKeepsItsTab()
+    {
+        QSettings settings(QStringLiteral("kk-test"), QStringLiteral("inspectortab114"));
+        settings.clear();
+        {
+            Fixture f;
+            f.window->editPage()->inspector()->restoreTab(InspectorPanel::TransitionTab);
+            f.window->editPage()->saveLayout(settings);
+        }
+        {
+            Fixture f;
+            f.window->editPage()->restoreLayout(settings);
+            QCOMPARE(int(f.window->editPage()->inspector()->currentTab()), int(InspectorPanel::TransitionTab));
+            QVERIFY(f.showPage("view.page_edit", 1914));
+            EditPage* page = f.window->editPage();
+            page->setPanelVisible(PanelId::Inspector, true);
+            QCoreApplication::processEvents();
+            auto* bar = page->inspector()->findChild<QTabBar*>();
+            QVERIFY(bar);
+            QVERIFY2(bar->tabRect(bar->count() - 1).right() < bar->width(),
+                qPrintable(QStringLiteral("%1 of %2").arg(bar->tabRect(bar->count() - 1).right()).arg(bar->width())));
+            page->inspector()->restoreTab(InspectorPanel::TitleTab); // belongs to a selected title
+            QCOMPARE(int(page->inspector()->currentTab()), int(InspectorPanel::VideoTab));
         }
         settings.clear();
     }

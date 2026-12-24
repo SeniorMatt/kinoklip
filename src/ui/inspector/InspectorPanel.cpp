@@ -60,6 +60,7 @@
 #include <QScrollBar>
 #include <QSet>
 #include <QSignalBlocker>
+#include <QTabBar>
 #include <QTabWidget>
 #include <QTextCursor>
 #include <QTimer>
@@ -272,6 +273,7 @@ InspectorPanel::InspectorPanel(AppContext& ctx, QWidget* parent)
     }
 
     rebuild();
+    fitTabs();
 }
 
 InspectorPanel::~InspectorPanel()
@@ -390,6 +392,31 @@ void InspectorPanel::inspect(quint64 clipId, Tab tab)
     showClip(clipId);
     if ((m_clipId == clipId || m_structure.transitionClipId == clipId) && clipId != 0)
         m_tabs->setCurrentIndex(tab);
+}
+
+InspectorPanel::Tab InspectorPanel::currentTab() const
+{
+    return Tab(m_tabs->currentIndex());
+}
+
+void InspectorPanel::restoreTab(int tab)
+{
+    m_tabs->setCurrentIndex(tab > 0 && tab < kTabCount && tab != TitleTab ? tab : int(VideoTab));
+}
+
+void InspectorPanel::fitTabs()
+{
+    constexpr int kWidest = 480; // long words of a translation scroll instead
+    m_tabs->tabBar()->ensurePolished();
+    const int width = std::clamp(
+        m_tabs->tabBar()->sizeHint().width() + 2, metrics::kInspectorUsableWidth, kWidest);
+    if (PanelSplitter::usableWidth(this) == width)
+        return;
+    PanelSplitter::setUsableWidth(this, width);
+    for (QWidget* w = parentWidget(); w; w = w->parentWidget()) {
+        if (qobject_cast<PanelSplitter*>(w)) // they fit their panels again
+            QCoreApplication::postEvent(w, new QEvent(QEvent::LayoutRequest));
+    }
 }
 
 void InspectorPanel::toggleKeyframeOnActiveParam()
@@ -1929,6 +1956,8 @@ void InspectorPanel::updateHeader()
 void InspectorPanel::changeEvent(QEvent* event)
 {
     PanelFrame::changeEvent(event);
+    if ((event->type() == QEvent::StyleChange || event->type() == QEvent::FontChange) && m_tabs)
+        QMetaObject::invokeMethod(this, &InspectorPanel::fitTabs, Qt::QueuedConnection);
     // The style sheet is generated from the palette: regenerate it after a colour scheme
     // switch. Only when the text differs, because setStyleSheet() re-polishes every child.
     //

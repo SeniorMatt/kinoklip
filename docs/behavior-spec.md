@@ -4889,7 +4889,9 @@ Fusion's Camera Tracker, from its public documentation; the solver is our own (d
 | 363.1 | Beside other panels every panel keeps a usable width (Inspector 392 px, Render Settings 360, Mixer 160, others 240), whatever is dragged, opened or restored. In a window without room for all of them the viewers and the timeline give way first. | Done (test_pagepanels panelsStayUsableAtEveryWindowSize, theInspectorsRowsFitItsNarrowestWidth) |
 | 363.2 | A closed panel keeps its size while other panels are dragged or the viewer mode changes, and opens with it. | Done (test_pagepanels aClosedPanelKeepsItsWidth) |
 | 363.3 | A layout stored with a squeezed panel opens with the usable width. | Done (test_pagepanels aStoredSqueezedInspectorIsWidened) |
-| 363.4 | A width the user dragged is there again after a restart (issue 114). | Done (test_pagepanels aDraggedInspectorWidthSurvivesARestart) |
+| 363.4 | A width the user dragged is there again after a restart, also with a side column at full height (issue 114). | Done (test_pagepanels aDraggedInspectorWidthSurvivesARestart, draggedWidthsSurviveWithAFullHeightColumn) |
+| 363.5 | The Inspector is at least wide enough for the titles of all its tabs in the current font and style (up to 480 px). | Done (test_pagepanels theInspectorKeepsItsTab) |
+| 363.6 | The Inspector opens on the tab it had when Kinoklip was closed (Video instead of Title, which belongs to a selected title). | Done (test_pagepanels theInspectorKeepsItsTab) |
 
 ## 364. SVG and PNG in Online Resources
 
