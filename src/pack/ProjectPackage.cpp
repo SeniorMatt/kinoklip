@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "pack/ProjectPackage.h"
 
+#include "core/FilmLooks.h"
+
 #include "pack/Crc32.h"
 #include "pack/EmbeddedMedia.h"
 #include "pack/FontFiles.h"
@@ -830,6 +832,8 @@ PackResult packProject(
             : QString();
     };
     rewriteLuts(json, [&](QJsonObject& obj, const QString& key) {
+        if (filmlooks::isLookPath(obj.value(key).toString()))
+            return; // built in, no file
         const QString source = lutSource(obj, key);
         if (source.isEmpty())
             result.skipped.append(QStringLiteral("%1: LUT file missing (stays linked)")

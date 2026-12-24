@@ -195,6 +195,8 @@ Relative (Blackmagic Fusion manual). Natron's keyframe extrapolation (GPL-2.0-or
 idea. No code from any of them was copied; the maths (period, floor division, mirrored odd repeats, a per-period
 offset) is written from the behaviour.
 
+**Film looks (spec 381).** `src/core/FilmLooks.*`: Kinoklip's own recipes (dye crosstalk matrix, an S-shaped tone curve per channel, print black and white, saturation, tinted shadows and highlights), built from the general published ideas of film sensitometry. No film was measured and no LUT, HaldCLUT or other data of anyone else is used or shipped; the names describe the look and name no maker.
+
 ## In the release bundles
 The Linux bundles also contain third-party libraries and data, each under its own licence: Qt
 (LGPL-3.0), KDE Frameworks and the Breeze widget style and icons (LGPL-2.0/2.1/3.0-or-later),

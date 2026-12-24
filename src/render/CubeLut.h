@@ -25,6 +25,8 @@ public:
     /// Parses .cube text. @return false with a reason in @p error (malformed line, missing
     /// size, wrong number of rows, size out of range).
     bool parse(const QByteArray& text, QString* error);
+    /// Takes a 3D table built in memory: @p size³ rows of r, g, b over 0..1.
+    void set3d(int size, const QVector<float>& data, const QString& title);
 
     [[nodiscard]] bool is3d() const { return m_size3d > 0; }
     /// Entries per axis (3D) or entries (1D).

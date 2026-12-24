@@ -2,6 +2,8 @@
 // LutPaths implementation.
 #include "core/LutPaths.h"
 
+#include "core/FilmLooks.h"
+
 #include <QFileInfo>
 #include <QJsonArray>
 
@@ -47,7 +49,7 @@ QJsonObject encodeObject(const QJsonObject& in, const QDir& dir)
         out.insert(it.key(), encode(it.value(), dir));
     for (const char* key : kKeys) {
         const QString path = in.value(QLatin1String(key)).toString();
-        if (!path.isEmpty() && QDir::isAbsolutePath(path))
+        if (!path.isEmpty() && !filmlooks::isLookPath(path) && QDir::isAbsolutePath(path))
             out.insert(QLatin1String(key) + QLatin1String("Relative"), dir.relativeFilePath(path));
     }
     return out;

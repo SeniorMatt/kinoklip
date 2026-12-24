@@ -5046,3 +5046,12 @@ Adds to section 75. Tests: `tests/app/test_voiceover.cpp` (vo).
 | 376.5 | Demosaicing and development run on the processor (PPG for sequences, AHD for photos), so the graphics card and the processor renderer show the same picture. With highlight recovery, clipped channels are rebuilt from the brightest one and values above white are kept in a half-float copy for the clip's effects and grade, as in 368. | Done (test_cameraraw cardAndProcessorAgree) |
 | 376.6 | The Source viewer, thumbnails and the Compositing page show the default development, not the clip's settings. ProRes RAW, BRAW and R3D do not use this panel. | Open |
 | 376.7 | Every image sequence: on a timeline of the same rate each frame is shown once; at 24 or 23.976 fps some frames came one frame late. | Done (test_cameraraw sequenceWithRateTimecodeGapAndSound) |
+## 381. Film looks and Match Reference
+
+- **Film looks.** 17 looks computed by Kinoklip (core/FilmLooks.h, no files, no downloads), in
+  the LUTs palette's **Film Looks** folder. Their LUT path is `:/filmlooks/<id>.cube`: saved
+  with the project as it is, never packed or made relative.
+- **Film Look effect** (Video Effects > Color): Look, Strength, Halation, Film Grain. Halation is
+  the Halation effect before the look, grain the Film Grain effect after it; like those effects
+  they need the graphics card (the CPU fallback draws the look only). Strength 0 with no
+  halation and grain leaves the picture bit for bit.

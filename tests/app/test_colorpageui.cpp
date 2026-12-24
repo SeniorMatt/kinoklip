@@ -8,6 +8,8 @@
 #include "../media/MediaTestUtil.h"
 #include "app/MainWindow.h"
 #include "app/pages/ColorPage.h"
+#include "core/FilmLooks.h"
+#include "render/CubeLut.h"
 #include "core/EditOps.h"
 #include "core/GalleryStillFiles.h"
 #include "core/GradeGallery.h"
@@ -2132,6 +2134,18 @@ private slots:
         QVERIFY(!page->overlay()->windowControls());
         page->restoreLayout(settings);
         QCOMPARE(page->currentPalette(), ColorPage::Palette::Tracker);
+    }
+
+    void filmLooksInTheLutList()
+    {
+        Fixture f(2);
+        f.showPage();
+        LutBrowser* luts = f.page()->luts();
+        f.page()->showPalette(ColorPage::Palette::Luts);
+        QTreeWidgetItem* looks = luts->tree()->topLevelItem(0);
+        QCOMPARE(looks->childCount(), filmlooks::ids().size());
+        Q_EMIT luts->tree()->itemDoubleClicked(looks->child(0), 0);
+        QCOMPARE(f.grade(f.clips[0]).nodes[0].lutPath, filmlooks::path(filmlooks::ids().first()));
     }
 
     void lutBrowserAndKeyPanel()

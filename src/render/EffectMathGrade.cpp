@@ -4,6 +4,7 @@
 // twin in GlGradeEffects.cpp / GlTimeEffects.cpp; keep them in step.
 #include "core/CurveParam.h"
 #include "core/VideoEffectKeys.h"
+#include "core/FilmLooks.h"
 #include "render/CubeLut.h"
 #include "render/EffectMath.h"
 
@@ -309,7 +310,7 @@ void forEachPixel(QImage& image, Fn&& fn)
 bool isGradeEffect(const QString& type)
 {
     static const char* const kTypes[] = {fxid::Curves, fxid::HslAdjust, fxid::ApplyLut,
-        fxid::Vibrance, fxid::ChannelMixer, fxid::Duotone, fxid::Flicker};
+        fxid::FilmLook,        fxid::Vibrance, fxid::ChannelMixer, fxid::Duotone, fxid::Flicker};
     for (const char* t : kTypes) {
         if (type == QLatin1String(t))
             return true;
@@ -330,6 +331,14 @@ bool applyGradeEffect(
     } else if (type == QLatin1String(fxid::ApplyLut)) {
         const std::shared_ptr<const CubeLut> lut
             = loadCubeLut(params.staticValue(k::LutFile).toString());
+        if (!lut)
+            return false;
+        const float amount = clamp01(value(params, k::Amount, localFrame, 100) / 100.f);
+        forEachPixel(image, [&](const Rgb& c) { return applyLut(*lut, amount, c); });
+    } else if (type == QLatin1String(fxid::FilmLook)) {
+        // Halation and grain are the graphics card's (like the effects of those names).
+        const std::shared_ptr<const CubeLut> lut = loadCubeLut(filmlooks::path(
+            params.staticValue(k::Look, filmlooks::ids().first()).toString()));
         if (!lut)
             return false;
         const float amount = clamp01(value(params, k::Amount, localFrame, 100) / 100.f);
