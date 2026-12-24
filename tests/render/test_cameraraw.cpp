@@ -280,7 +280,7 @@ media::LoadedImage develop(const QString& file, const CameraRaw& settings, bool 
     return media::ImageLoader::load(media::makeRawPath(file, o));
 }
 
-QImage render(Compositor& compositor, const QString& path, const CameraRaw& settings,
+QImage draw(Compositor& compositor, const QString& path, const CameraRaw& settings,
     int64_t frame = 0, double exposureEffect = 0, bool exporting = true)
 {
     TimelineData tl = emptyTimeline(kWidth, kHeight);
@@ -499,17 +499,17 @@ private slots:
         QVERIFY(std::abs(read[0] - 0.25f) < 0.01f);
 
         Compositor cpu(Compositor::Options {.forceCpu = true});
-        const QImage second = render(cpu, path, {}, 1);
+        const QImage second = draw(cpu, path, {}, 1);
         QVERIFY(near(strip(second, 0), {0.3, 0.3, 0.3}));
-        QVERIFY(near(strip(render(cpu, path, {}, 3), 0), {0.7, 0.7, 0.7}));
-        QCOMPARE(render(cpu, path, {}, 2), second); // the gap holds the frame before
+        QVERIFY(near(strip(draw(cpu, path, {}, 3), 0), {0.7, 0.7, 0.7}));
+        QCOMPARE(draw(cpu, path, {}, 2), second); // the gap holds the frame before
         // Half-size decoding keeps the clip's size.
         CameraRaw half;
         half.quality = RawQuality::Half;
         media::VideoDecoder decoder;
         QVERIFY(decoder.open(media::rawRenderPath(path, half, false, false)));
         QCOMPARE(decoder.info().displayWidth, kWidth);
-        QVERIFY(near(strip(render(cpu, path, half, 1, 0, false), 0), {0.3, 0.3, 0.3}));
+        QVERIFY(near(strip(draw(cpu, path, half, 1, 0, false), 0), {0.3, 0.3, 0.3}));
     }
 
     void cardAndProcessorAgree()
@@ -527,8 +527,8 @@ private slots:
         r.exposure = -0.5;
         r.shadows = 30;
         r.quality = RawQuality::Full;
-        const QImage a = render(gpu, path, r);
-        const QImage b = render(cpu, path, r);
+        const QImage a = draw(gpu, path, r);
+        const QImage b = draw(cpu, path, r);
         QVERIFY(!a.isNull() && !b.isNull());
         for (int i = 0; i < 4; ++i) {
             const QRgb x = strip(a, i), y = strip(b, i);
@@ -539,8 +539,8 @@ private slots:
         r = clipSettings();
         r.highlightRecovery = true;
         r.quality = RawQuality::Full;
-        QVERIFY(std::abs(qRed(strip(render(gpu, path, r), 0)) - 255) <= 1);
-        QVERIFY(std::abs(qRed(strip(render(gpu, path, r, 0, -2), 0)) - srgb8(0.4)) <= 2);
+        QVERIFY(std::abs(qRed(strip(draw(gpu, path, r), 0)) - 255) <= 1);
+        QVERIFY(std::abs(qRed(strip(draw(gpu, path, r, 0, -2), 0)) - srgb8(0.4)) <= 2);
     }
 
     void formShowsAndChanges()
