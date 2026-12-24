@@ -3888,6 +3888,10 @@ The program was probably closed by the system because the computer ran out of me
         <source>Shows or hides the Online Resources panel, which searches free video, photos, audio and SVG icons.</source>
         <translation>显示或隐藏在线资源面板，用于搜索免费的视频、照片、音频和 SVG 图标。</translation>
     </message>
+    <message>
+        <source>Expand View gives the timeline viewer the full height of the Edit page, beside the timeline (for vertical video); Shrink View puts it back above the timeline.</source>
+        <translation>“展开视图”让时间线检视器占满剪辑页面的高度，位于时间线旁边（适合竖屏视频）；“收起视图”将其放回时间线上方。</translation>
+    </message>
 </context>
 <context>
     <name>kk::ActionRegistry</name>
@@ -24390,6 +24394,14 @@ You can also double-click the header, or drag the header out of the panel.</sour
         <source>None</source>
         <translation>无</translation>
     </message>
+    <message>
+        <source>Expand View</source>
+        <translation>展开视图</translation>
+    </message>
+    <message>
+        <source>Shrink View</source>
+        <translation>收起视图</translation>
+    </message>
 </context>
 <context>
     <name>kk::MakeMacroDialog</name>
@@ -38647,6 +38659,10 @@ Restart Kinoklip to apply them.</source>
         <source>&amp;Video Clean Feed</source>
         <translation>视频净画面输出(&amp;V)</translation>
     </message>
+    <message>
+        <source>Expand View</source>
+        <translation>展开视图</translation>
+    </message>
 </context>
 <context>
     <name>kk::StoragePage</name>
@@ -40819,6 +40835,14 @@ Open a multicam clip from the media pool or move the playhead over one.</source>
     <message>
         <source>Show Audio Waveform on Video Clips</source>
         <translation>在视频片段上显示音频波形</translation>
+    </message>
+    <message>
+        <source>Zoom Out for Handles</source>
+        <translation>缩小以显示控制柄</translation>
+    </message>
+    <message>
+        <source>Zoom Out for Handles: show the picture smaller, with room around the frame for on-screen controls</source>
+        <translation>缩小以显示控制柄：缩小显示画面，在画框周围留出屏幕控件的空间</translation>
     </message>
 </context>
 <context>

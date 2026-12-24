@@ -3904,6 +3904,10 @@ The program was probably closed by the system because the computer ran out of me
         <source>Shows or hides the Online Resources panel, which searches free video, photos, audio and SVG icons.</source>
         <translation>Показывает или скрывает панель «Интернет-ресурсы» для поиска бесплатных видео, фото, аудио и значков SVG.</translation>
     </message>
+    <message>
+        <source>Expand View gives the timeline viewer the full height of the Edit page, beside the timeline (for vertical video); Shrink View puts it back above the timeline.</source>
+        <translation>«Развернуть просмотр» даёт окну просмотра таймлайна всю высоту страницы монтажа рядом с таймлайном (для вертикального видео); «Свернуть просмотр» возвращает его над таймлайном.</translation>
+    </message>
 </context>
 <context>
     <name>kk::ActionRegistry</name>
@@ -24424,6 +24428,14 @@ You can also double-click the header, or drag the header out of the panel.</sour
         <source>None</source>
         <translation>Нет</translation>
     </message>
+    <message>
+        <source>Expand View</source>
+        <translation>Развернуть просмотр</translation>
+    </message>
+    <message>
+        <source>Shrink View</source>
+        <translation>Свернуть просмотр</translation>
+    </message>
 </context>
 <context>
     <name>kk::MakeMacroDialog</name>
@@ -38699,6 +38711,10 @@ Restart Kinoklip to apply them.</source>
         <source>&amp;Video Clean Feed</source>
         <translation>&amp;Чистое видео на экран</translation>
     </message>
+    <message>
+        <source>Expand View</source>
+        <translation>Развернуть просмотр</translation>
+    </message>
 </context>
 <context>
     <name>kk::StoragePage</name>
@@ -40871,6 +40887,14 @@ Open a multicam clip from the media pool or move the playhead over one.</source>
     <message>
         <source>Show Audio Waveform on Video Clips</source>
         <translation>Показывать звуковую волну на видеоклипах</translation>
+    </message>
+    <message>
+        <source>Zoom Out for Handles</source>
+        <translation>Уменьшить для рычагов</translation>
+    </message>
+    <message>
+        <source>Zoom Out for Handles: show the picture smaller, with room around the frame for on-screen controls</source>
+        <translation>Уменьшить для рычагов: картинка меньше, вокруг кадра есть место для элементов управления</translation>
     </message>
 </context>
 <context>

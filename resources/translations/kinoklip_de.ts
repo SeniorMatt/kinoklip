@@ -3896,6 +3896,10 @@ Das Programm wurde wahrscheinlich vom System beendet, weil der Arbeitsspeicher d
         <source>Shows or hides the Online Resources panel, which searches free video, photos, audio and SVG icons.</source>
         <translation>Blendet das Fenster „Online-Medien“ ein oder aus, das freie Videos, Fotos, Audiodateien und SVG-Symbole sucht.</translation>
     </message>
+    <message>
+        <source>Expand View gives the timeline viewer the full height of the Edit page, beside the timeline (for vertical video); Shrink View puts it back above the timeline.</source>
+        <translation>Ansicht erweitern gibt dem Timeline-Viewer die ganze Höhe der Edit-Seite neben der Timeline (für Hochkantvideos); Ansicht verkleinern setzt ihn wieder über die Timeline.</translation>
+    </message>
 </context>
 <context>
     <name>kk::ActionRegistry</name>
@@ -24407,6 +24411,14 @@ Auch ein Doppelklick auf die Kopfzeile oder Herausziehen der Kopfzeile aus dem P
         <source>None</source>
         <translation>Keiner</translation>
     </message>
+    <message>
+        <source>Expand View</source>
+        <translation>Ansicht erweitern</translation>
+    </message>
+    <message>
+        <source>Shrink View</source>
+        <translation>Ansicht verkleinern</translation>
+    </message>
 </context>
 <context>
     <name>kk::MakeMacroDialog</name>
@@ -38673,6 +38685,10 @@ Kinoklip neu starten, um sie anzuwenden.</translation>
         <source>&amp;Video Clean Feed</source>
         <translation>&amp;Reines Videobild</translation>
     </message>
+    <message>
+        <source>Expand View</source>
+        <translation>Ansicht erweitern</translation>
+    </message>
 </context>
 <context>
     <name>kk::StoragePage</name>
@@ -40845,6 +40861,14 @@ Einen Multicam-Clip aus dem Medienpool öffnen oder den Abspielkopf über einen 
     <message>
         <source>Show Audio Waveform on Video Clips</source>
         <translation>Audio-Wellenform auf Videoclips anzeigen</translation>
+    </message>
+    <message>
+        <source>Zoom Out for Handles</source>
+        <translation>Für Griffe verkleinern</translation>
+    </message>
+    <message>
+        <source>Zoom Out for Handles: show the picture smaller, with room around the frame for on-screen controls</source>
+        <translation>Für Griffe verkleinern: zeigt das Bild kleiner, mit Platz um den Rahmen für die Bedienelemente im Bild</translation>
     </message>
 </context>
 <context>

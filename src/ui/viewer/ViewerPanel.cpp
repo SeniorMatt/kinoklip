@@ -1041,7 +1041,14 @@ void ViewerPanel::fitTitleBar()
         titleBar()->layout()->invalidate();
         return titleBar()->layout()->minimumSize().width() <= width();
     };
-    for (int level = 0; level <= 3 && !set(level); ++level) { }
+    int level = 0;
+    while (level <= 3 && !set(level))
+        ++level;
+    // What the hidden parts left over goes to the quality box first: "Full Res" stays whole.
+    const int spare = width() - titleBar()->layout()->minimumSize().width();
+    if (level > 0 && spare > 0)
+        m_qualityBox->setMinimumWidth(std::max(kNarrowTitleCombo,
+            std::min(m_qualityBox->sizeHint().width(), kNarrowTitleCombo + spare)));
 }
 
 void ViewerPanel::mergeToolRowIntoTitle(int titleHeight)

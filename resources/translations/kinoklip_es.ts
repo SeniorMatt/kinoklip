@@ -3896,6 +3896,10 @@ Probablemente el sistema cerró el programa porque el equipo se quedó sin memor
         <source>Shows or hides the Online Resources panel, which searches free video, photos, audio and SVG icons.</source>
         <translation>Muestra u oculta el panel Recursos en línea, que busca vídeos, fotos, audio e iconos SVG gratuitos.</translation>
     </message>
+    <message>
+        <source>Expand View gives the timeline viewer the full height of the Edit page, beside the timeline (for vertical video); Shrink View puts it back above the timeline.</source>
+        <translation>Ampliar vista da al visor de la línea de tiempo toda la altura de la página de edición, junto a la línea de tiempo (para vídeo vertical); Reducir vista lo devuelve encima de la línea de tiempo.</translation>
+    </message>
 </context>
 <context>
     <name>kk::ActionRegistry</name>
@@ -24407,6 +24411,14 @@ También se puede hacer doble clic en el encabezado o arrastrarlo fuera del pane
         <source>None</source>
         <translation>Ninguna</translation>
     </message>
+    <message>
+        <source>Expand View</source>
+        <translation>Ampliar vista</translation>
+    </message>
+    <message>
+        <source>Shrink View</source>
+        <translation>Reducir vista</translation>
+    </message>
 </context>
 <context>
     <name>kk::MakeMacroDialog</name>
@@ -38673,6 +38685,10 @@ Reiniciar Kinoklip para aplicarlos.</translation>
         <source>&amp;Video Clean Feed</source>
         <translation>&amp;Señal de vídeo limpia</translation>
     </message>
+    <message>
+        <source>Expand View</source>
+        <translation>Ampliar vista</translation>
+    </message>
 </context>
 <context>
     <name>kk::StoragePage</name>
@@ -40845,6 +40861,14 @@ Abrir un clip multicámara del panel de medios o mover el cabezal de reproducci�
     <message>
         <source>Show Audio Waveform on Video Clips</source>
         <translation>Mostrar la forma de onda del audio en los clips de vídeo</translation>
+    </message>
+    <message>
+        <source>Zoom Out for Handles</source>
+        <translation>Alejar para ver los controles</translation>
+    </message>
+    <message>
+        <source>Zoom Out for Handles: show the picture smaller, with room around the frame for on-screen controls</source>
+        <translation>Alejar para ver los controles: muestra la imagen más pequeña, con espacio alrededor para los controles en pantalla</translation>
     </message>
 </context>
 <context>
