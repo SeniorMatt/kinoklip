@@ -215,7 +215,7 @@ QJsonObject skinnedJson(int sparseIndex = 2)
     });
 }
 
-bool near(const QVector3D& a, const QVector3D& b)
+bool isNear(const QVector3D& a, const QVector3D& b)
 {
     return (a - b).length() < 0.02f; // weights are stored in bytes
 }
@@ -523,17 +523,17 @@ private slots:
             return m3::meshesAt(model, animation, seconds, loop)->at(0).positions.at(vertex);
         };
         // At rest the bones decide where the mesh is, not its node.
-        QVERIFY(near(corner(-1, 0, 1), {1, 0, 0}));
+        QVERIFY(isNear(corner(-1, 0, 1), {1, 0, 0}));
         QCOMPARE(model->max, QVector3D(1, 1, 0));
-        QVERIFY(near(corner(0, 0.5, 0), {0, 0, 0}));
-        QVERIFY(near(corner(0, 0.5, 1), {2, 0, 0}));
-        QVERIFY(near(corner(0, 0.5, 2), {0.5f, 1, 2})); // the shape, then half of each bone
-        QVERIFY(near(corner(0, 0.25, 2), {0.25f, 1, 1})); // seeking backwards
-        QVERIFY(near(corner(0, 1.25, 1), {1.5f, 0, 0})); // repeats
-        QVERIFY(near(corner(0, 7, 1, false), {3, 0, 0})); // holds the end
-        QVERIFY(near(corner(1, 0.9, 1), {1, 0, 0})); // step
-        QVERIFY(near(corner(1, 1.5, 1), {1, 3, 0}));
-        QVERIFY(near(corner(2, 0.5, 1), {1, 0, 1})); // cubic spline
+        QVERIFY(isNear(corner(0, 0.5, 0), {0, 0, 0}));
+        QVERIFY(isNear(corner(0, 0.5, 1), {2, 0, 0}));
+        QVERIFY(isNear(corner(0, 0.5, 2), {0.5f, 1, 2})); // the shape, then half of each bone
+        QVERIFY(isNear(corner(0, 0.25, 2), {0.25f, 1, 1})); // seeking backwards
+        QVERIFY(isNear(corner(0, 1.25, 1), {1.5f, 0, 0})); // repeats
+        QVERIFY(isNear(corner(0, 7, 1, false), {3, 0, 0})); // holds the end
+        QVERIFY(isNear(corner(1, 0.9, 1), {1, 0, 0})); // step
+        QVERIFY(isNear(corner(1, 1.5, 1), {1, 3, 0}));
+        QVERIFY(isNear(corner(2, 0.5, 1), {1, 0, 1})); // cubic spline
         // The same moment again has the very same arrays.
         const auto first = m3::meshesAt(model, 0, 0.5, true);
         m3::meshesAt(model, 0, 0.75, true);
@@ -612,12 +612,12 @@ private slots:
         QCOMPARE(model.parts[0].mesh.indices.size(), 3);
         QVERIFY(model.parts[0].mesh.textured);
         // Centimetres with Z up become metres with Y up.
-        QVERIFY(near(model.min, {0, 0, 0}));
-        QVERIFY(near(model.max, {1, 1, 0}));
+        QVERIFY(isNear(model.min, {0, 0, 0}));
+        QVERIFY(isNear(model.max, {1, 1, 0}));
         QCOMPARE(model.animations.size(), 1);
         QVERIFY(std::abs(model.animations[0].duration - 1) < 0.01f);
         const auto moved = m3::posed(model, model.pose(0, 0.5)).at(0);
-        QVERIFY(near(moved.model.map(moved.positions.at(0)), {1, 0, 0}));
+        QVERIFY(isNear(moved.model.map(moved.positions.at(0)), {1, 0, 0}));
         QVERIFY(!m3::read(write(dir, "cut.fbx", fbxText().left(300))).error.isEmpty()
             || m3::read(dir.filePath("cut.fbx")).parts.isEmpty());
     }
@@ -630,15 +630,15 @@ private slots:
         QVERIFY2(packed.error.isEmpty(), qPrintable(packed.error));
         QVERIFY(packed.warnings.isEmpty());
         QCOMPARE(packed.parts.size(), 1);
-        QVERIFY(near(packed.min, {0, 0, 0}));
-        QVERIFY(near(packed.max, {1, 1, 0}));
+        QVERIFY(isNear(packed.min, {0, 0, 0}));
+        QVERIFY(isNear(packed.max, {1, 1, 0}));
         QVERIFY(!m3::read(write(dir, "cut.gltf", json(meshoptJson(5)))).error.isEmpty());
 #ifdef KK_HAVE_DRACO
         const m3::Model draco = m3::read(write(dir, "d.gltf", json(dracoJson())));
         QVERIFY2(draco.error.isEmpty(), qPrintable(draco.error));
         QCOMPARE(draco.parts.size(), 1);
         QCOMPARE(draco.parts[0].mesh.indices.size(), 3);
-        QVERIFY(near(draco.max, {1, 1, 0}));
+        QVERIFY(isNear(draco.max, {1, 1, 0}));
         QVERIFY(!m3::read(write(dir, "dd.gltf", json(dracoJson(true)))).error.isEmpty());
 #endif
         QJsonObject basis = triangleJson();
