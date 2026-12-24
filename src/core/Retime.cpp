@@ -259,6 +259,8 @@ QString processToString(RetimeProcess process)
         return QStringLiteral("frameBlend");
     case RetimeProcess::OpticalFlow:
         return QStringLiteral("opticalFlow");
+    case RetimeProcess::SpeedWarp:
+        return QStringLiteral("speedWarp");
     }
     return QStringLiteral("default");
 }
@@ -266,7 +268,7 @@ QString processToString(RetimeProcess process)
 RetimeProcess processFromString(const QString& text, RetimeProcess fallback)
 {
     for (RetimeProcess p : {RetimeProcess::ProjectDefault, RetimeProcess::Nearest,
-             RetimeProcess::FrameBlend, RetimeProcess::OpticalFlow}) {
+             RetimeProcess::FrameBlend, RetimeProcess::OpticalFlow, RetimeProcess::SpeedWarp}) {
         if (text == processToString(p))
             return p;
     }

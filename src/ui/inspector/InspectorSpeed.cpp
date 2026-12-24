@@ -13,6 +13,7 @@
 #include "core/Timeline.h"
 #include "ui/common/AppContext.h"
 #include "ui/common/TimecodeFormat.h"
+#include "ui/inspector/AiFrameStatus.h"
 #include "ui/inspector/InspectorPanel.h"
 #include "ui/inspector/ParamGroupBox.h"
 #include "ui/inspector/ParamRows.h"
@@ -314,6 +315,7 @@ void InspectorPanel::buildSpeedSections(const ClipData& c)
         {RetimeProcess::Nearest, tr("Nearest")},
         {RetimeProcess::FrameBlend, tr("Frame Blend")},
         {RetimeProcess::OpticalFlow, tr("Optical Flow")},
+        {RetimeProcess::SpeedWarp, tr("Speed Warp (AI)")},
     };
     for (const auto& [value, text] : processes)
         process->addItem(text, int(value));
@@ -333,7 +335,17 @@ void InspectorPanel::buildSpeedSections(const ClipData& c)
         else
             project->cancelEdit();
     });
-    retime->setHeaderRefresh([process](const ClipData& cd) {
+    auto* warpStatus = new AiFrameStatus(aiframes::FrameModel::SpeedWarp);
+    warpStatus->setObjectName(QStringLiteral("SpeedWarpStatus"));
+    retime->addWidgetRow(QString(), warpStatus);
+    warpStatus->setVisible(false);
+    retime->setHeaderRefresh([this, process, warpStatus](const ClipData& cd) {
+        const TimelineData& data = m_ctx.project->timeline()->data();
+        const RetimeProcess chosen = cd.retimeProcess == RetimeProcess::ProjectDefault
+            ? data.retimeProcess
+            : cd.retimeProcess;
+        warpStatus->setVisible(chosen == RetimeProcess::SpeedWarp);
+        warpStatus->refresh();
         const int index = process->findData(int(cd.retimeProcess));
         if (index >= 0 && process->currentIndex() != index) {
             const QSignalBlocker block(process);

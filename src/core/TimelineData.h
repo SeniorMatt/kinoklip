@@ -105,7 +105,10 @@ enum class RetimeProcess : quint8 {
     ProjectDefault, ///< clips only: use the timeline's (project's) default
     Nearest, ///< the source frame covering the source time (no interpolation)
     FrameBlend, ///< cross-fade of the two source frames around the source time
-    OpticalFlow ///< motion-compensated interpolation (GPU block-matching flow, render/GlRetime)
+    OpticalFlow, ///< motion-compensated interpolation (GPU block-matching flow, render/GlRetime)
+    /// Frames made by a local AI model (RIFE, src/aiframes); Optical Flow until one is ready
+    /// (spec 383).
+    SpeedWarp
 };
 
 /// What a title layer draws (spec section 68).

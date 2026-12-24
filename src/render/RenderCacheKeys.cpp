@@ -7,6 +7,7 @@
 #include "core/MediaItem.h"
 #include "core/NodeRegistry.h"
 #include "core/ParamKeys.h"
+#include "aiframes/FrameService.h"
 #include "core/Retime.h"
 #include "core/Serialization.h"
 #include "magicmask/MagicMaskStore.h"
@@ -222,6 +223,10 @@ private:
             addGradeLuts(h, joined);
         }
         addInputLut(h, clip.attributes); // the same for the media's input LUT
+        // A retimed clip looks different once the Speed Warp model is there (spec 383).
+        if (retime::isRetimed(clip)
+            && aiframes::FrameService::instance().available(aiframes::FrameModel::SpeedWarp))
+            h.addData(QByteArrayLiteral("speedwarp-model"));
         if (clip.kind == ClipKind::Media) {
             h.addData(m_mediaKeys.value(clip.mediaId, QByteArrayLiteral("unknown-media")));
         } else if (clip.kind == ClipKind::Nested) {

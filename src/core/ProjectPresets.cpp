@@ -160,7 +160,8 @@ std::optional<Preset> fromJson(const QJsonObject& json, QString* error)
     }
     const int process = intIn("retimeProcess", 0, 255, 0);
     if (process == int(RetimeProcess::Nearest) || process == int(RetimeProcess::FrameBlend)
-        || process == int(RetimeProcess::OpticalFlow))
+        || process == int(RetimeProcess::OpticalFlow)
+        || process == int(RetimeProcess::SpeedWarp))
         s.retimeProcess = RetimeProcess(process);
     s.timelineStart = oneHourTimecode(s.fps);
     if (o.value(QLatin1String("timelineStart")).isDouble())

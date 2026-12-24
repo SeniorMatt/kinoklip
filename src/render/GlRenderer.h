@@ -107,6 +107,7 @@ private:
         int64_t timeUs = 0;
         int64_t nextTimeUs = 0; ///< source time of the next frame (decode-ahead)
         std::shared_ptr<const media::VideoFrame> frame;
+        QString path; ///< the file decoded (original or proxy)
         /// Proxy decoded instead of the original: the original's display size (crop units).
         QSizeF displayOverride;
         /// Retimed clips with Frame Blend / Optical Flow: the following source frame (own
@@ -258,6 +259,15 @@ private:
     /// at display orientation (at most @p maxSize) and returns the in-between picture's
     /// texture, kept alive until the end of the frame. 0 on failure.
     GLuint retimedPicture(const DecodedClip& d, QSize maxSize);
+    /// The two source frames of @p d as upright premultiplied RGBA targets of @p size.
+    std::pair<PooledTarget, PooledTarget> retimeInputs(const DecodedClip& d, QSize size);
+    /// Speed Warp (spec 383): the model's picture at @p size, or 0 while it is not ready (never
+    /// for an export) or cannot be made.
+    GLuint speedWarpPicture(const DecodedClip& d, QSize size);
+    /// The pixels of @p target (rows top-down), and a new target holding @p image until the
+    /// next frame.
+    QImage readPicture(const RenderTarget& target);
+    GLuint uploadPicture(const QImage& image);
     const TitleTexture* titleTexture(const TitleStyle& style);
     void trimTitleCache();
 
@@ -301,6 +311,7 @@ private:
     const ProxyMap* m_proxies = nullptr; ///< RenderRequest::proxies of the current frame
     const MediaPathMap* m_media = nullptr; ///< media id -> path of the current frame (matte keys)
     bool m_waitForAi = false; ///< RenderRequest::waitForAi of the current frame
+    std::shared_ptr<const std::atomic<bool>> m_aiCancelled; ///< RenderRequest::cancelled of it
     QThreadPool m_decodeThreads; ///< parallel decoding of the clips visible in one frame
     std::deque<DecodedClip> m_decoded; ///< per-frame scratch (capacity reused)
     bool m_playbackRequest = false; ///< the frame being rendered is for playback / the viewer (not final)
