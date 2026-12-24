@@ -235,7 +235,7 @@ private slots:
         QVERIFY(run(trem, in, 77) == out);
         Signal lr = noise(0.1);
         EffectInstance fix = make(afxid::StereoFix);
-        fix.params.setBase(QLatin1String(afxkeys::DistMode), QLatin1String(afxchoice::FixSwap));
+        fix.params.setStatic(QLatin1String(afxkeys::DistMode), QLatin1String(afxchoice::FixSwap));
         const Signal swapped = run(fix, lr);
         QCOMPARE(swapped[0], lr[1]);
         QCOMPARE(swapped[1], lr[0]);
