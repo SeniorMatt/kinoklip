@@ -461,6 +461,28 @@ QJsonObject mergeTimeline(Context& ctx, const QString& key, const QJsonObject& b
     return out;
 }
 
+/// The media pool of @p doc with one item per timeline and nothing derived from the timeline in
+/// it: a timeline item's "info" (length, size) follows the edit and is worked out again on load,
+/// so it must never count as a change.
+void settlePool(QJsonObject& doc)
+{
+    QJsonObject pool = doc.value(QLatin1String("mediaPool")).toObject();
+    QJsonArray items;
+    QSet<quint64> seen;
+    for (const QJsonValue& v : pool.value(QLatin1String("items")).toArray()) {
+        QJsonObject item = v.toObject();
+        if (const quint64 uid = asId(item.value(QLatin1String("timelineUid")))) {
+            if (seen.contains(uid))
+                continue;
+            seen << uid;
+            item.remove(QLatin1String("info"));
+        }
+        items.append(item);
+    }
+    pool.insert(QLatin1String("items"), items);
+    doc.insert(QLatin1String("mediaPool"), pool);
+}
+
 // ---- Ids both sides gave to different things ------------------------------------------------
 
 /// Both sides count from where base stopped: a new clip, track, link group of theirs that has the
@@ -603,15 +625,17 @@ Result merge(const QByteArray& base, const QByteArray& mine, const QByteArray& t
     const Choices& choices)
 {
     Result result;
-    const QJsonObject b = QJsonDocument::fromJson(base).object();
-    const QJsonObject m = QJsonDocument::fromJson(mine).object();
+    QJsonObject b = QJsonDocument::fromJson(base).object();
+    QJsonObject m = QJsonDocument::fromJson(mine).object();
     QJsonObject t = QJsonDocument::fromJson(theirs).object();
-    for (const QJsonObject* doc : {&b, &m, static_cast<const QJsonObject*>(&t)}) {
+    for (const QJsonObject* doc : {&b, &m, &t}) {
         if (!doc->value(QLatin1String("timelines")).isArray()) {
             result.error = tr("One of the files is not a Kinoklip project.");
             return result;
         }
     }
+    for (QJsonObject* doc : {&b, &m, &t})
+        settlePool(*doc);
     Context ctx {choices, result};
 
     // New timelines of both sides with the same number.
