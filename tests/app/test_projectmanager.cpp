@@ -26,6 +26,7 @@
 #include <QElapsedTimer>
 #include <QHeaderView>
 #include <QLineEdit>
+#include <QLabel>
 #include <QListView>
 #include <QMessageBox>
 #include <QMimeData>
@@ -189,6 +190,20 @@ private slots:
         m_window->cardSizeSlider()->setValue(300);
         QCOMPARE(m_window->cardDelegate()->cardWidth(), 300);
         QCOMPARE(m_window->cardView()->gridSize().width(), 310);
+    }
+
+    // 380.6: an empty library or a search without a match says what to do.
+    void anEmptyViewShowsAHint()
+    {
+        open();
+        auto* hint = m_window->cardView()->findChild<QLabel*>(QStringLiteral("ProjectsHint"));
+        QVERIFY(hint);
+        m_window->setSearchText(QStringLiteral("nothing"));
+        QVERIFY(!hint->isHidden());
+        QVERIFY(hint->text().contains(QStringLiteral("search")));
+        m_window->setSearchText({});
+        QVERIFY(!hint->isHidden()); // the library is empty
+        QVERIFY(hint->text().contains(QStringLiteral("New Project")));
     }
 
     void detailsAndBrokenCards()

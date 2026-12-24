@@ -290,6 +290,16 @@ void ProjectManagerWindow::buildUi()
         v->setDefaultDropAction(Qt::MoveAction);
         v->setEditTriggers(QAbstractItemView::EditKeyPressed);
         v->setContextMenuPolicy(Qt::CustomContextMenu);
+        // An empty folder or search says what to do (spec 380.6); updateActions sets the text.
+        auto* hintLayout = new QVBoxLayout(v->viewport());
+        auto* hint = new QLabel(v->viewport());
+        hint->setObjectName(QStringLiteral("ProjectsHint"));
+        hint->setWordWrap(true);
+        hint->setAlignment(Qt::AlignCenter);
+        hint->setForegroundRole(QPalette::PlaceholderText);
+        hint->setAttribute(Qt::WA_TransparentForMouseEvents);
+        hint->hide();
+        hintLayout->addWidget(hint);
         v->installEventFilter(this);
         connect(v, &QAbstractItemView::doubleClicked, this, [this](const QModelIndex& i) {
             openPath(i.data(ProjectLibraryModel::PathRole).toString());
@@ -654,6 +664,14 @@ void ProjectManagerWindow::updateActions()
     if (folders > 0)
         text += plural(folders, tr(", %n folder"), tr(", %n folders"));
     m_status->setText(text);
+    const QString hintText = !m_search->text().isEmpty() ? tr("No project matches the search.")
+        : m_model->isRecent()                           ? tr("No recent projects yet.")
+                                                        : tr("No projects here yet. Press New "
+                                                             "Project, or Import a project file.");
+    for (QLabel* hint : m_views->findChildren<QLabel*>(QStringLiteral("ProjectsHint"))) {
+        hint->setText(hintText);
+        hint->setVisible(projects + folders == 0);
+    }
 }
 
 // ---- Operations ----
