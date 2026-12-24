@@ -29,11 +29,13 @@
 #include "ui/common/ActionRegistry.h"
 #include "ui/common/AppContext.h"
 #include "ui/common/FolderImport.h"
+#include "ui/common/FolderLinks.h"
 #include "ui/common/MediaImport.h"
 #include "ui/common/ProgressTask.h"
 #include "ui/common/Resources.h"
 #include "ui/common/SaveMediaCopy.h"
 #include "ui/common/StandardActions.h"
+#include "ui/dialogs/MediaTransferDialog.h"
 #include "ui/dialogs/ProjectSettingsDialog.h"
 #include "ui/mediapool/MediaPoolModel.h"
 #include "ui/mediapool/MediaPoolPanel.h"
@@ -50,10 +52,15 @@
 #include <QDialog>
 #include <QDir>
 #include <QFile>
+#include <QLabel>
+#include <QLineEdit>
 #include <QListView>
+#include <QListWidget>
 #include <QMenu>
 #include <QMessageBox>
 #include <QProgressDialog>
+#include <QPushButton>
+#include <QRadioButton>
 #include <QSettings>
 #include <QSignalSpy>
 #include <QStandardPaths>
@@ -219,6 +226,19 @@ void answerNextDialog(const QStringList& ticked, bool accept)
             dialog->accept();
         else
             dialog->reject();
+    });
+}
+
+/// Calls @p fn with the Media Management dialog once it is shown.
+void onMediaDialog(std::function<void(MediaTransferDialog*)> fn)
+{
+    QTimer::singleShot(10, qApp, [fn] {
+        auto* dialog = qobject_cast<MediaTransferDialog*>(QApplication::activeModalWidget());
+        if (!dialog) {
+            onMediaDialog(fn);
+            return;
+        }
+        fn(dialog);
     });
 }
 
@@ -1117,6 +1137,191 @@ private slots:
         app.trigger("file.restore_archive");
         QCOMPARE(app.project.filePath(), restored);
         answerFileDialogs({});
+    }
+
+    void mediaManagementThroughTheDialog()
+    {
+        prefs::setProjectLibraryDirectory(path(QStringLiteral("mm-library")));
+        QDir().mkpath(path(QStringLiteral("mm-library")));
+        const QString linked = path(QStringLiteral("mm/Edit.kkproj"));
+        QDir().mkpath(QFileInfo(linked).absolutePath());
+        test::ProjectSpec spec;
+        spec.mediaFile = copyMedia(QStringLiteral("mm/clip.mp4"));
+        QVERIFY(test::writeProject(linked, spec));
+        App app;
+        QVERIFY(app.controller()->openFile(linked, false));
+        const QString id = firstFile(app.project).id;
+        const auto where = [&app, &id] { return app.project.mediaPool()->item(id)->path; };
+
+        // The choices, and Cancel.
+        bool seen = false;
+        onMediaDialog([&](MediaTransferDialog* d) {
+            auto* timelines = d->findChild<QRadioButton*>(QStringLiteral("manageTimelines"));
+            auto* list = d->findChild<QListWidget*>(QStringLiteral("manageTimelineList"));
+            auto* action = d->findChild<QComboBox*>(QStringLiteral("manageAction"));
+            auto* format = d->findChild<QComboBox*>(QStringLiteral("manageFormat"));
+            auto* relink = d->findChild<QCheckBox*>(QStringLiteral("manageRelink"));
+            auto* trim = d->findChild<QCheckBox*>(QStringLiteral("manageTrim"));
+            auto* undo = d->findChild<QLabel*>(QStringLiteral("manageUndo"));
+            auto* size = d->findChild<QLabel*>(QStringLiteral("manageSize"));
+            auto* start = d->findChild<QPushButton*>(QStringLiteral("manageStart"));
+            QVERIFY(!d->findChild<QRadioButton*>(QStringLiteral("manageClips"))->isEnabled());
+            QVERIFY(!list->isEnabled());
+            QVERIFY(!format->isEnabled());
+            QVERIFY(undo->isHidden());
+            QVERIFY(!start->isEnabled()); // no folder yet
+            QVERIFY(size->text().startsWith(QStringLiteral("Before: ")));
+            const QString all = size->text();
+            timelines->setChecked(true);
+            QVERIFY(list->isEnabled());
+            list->item(0)->setCheckState(Qt::Unchecked);
+            QVERIFY(size->text() != all); // nothing ticked: nothing
+            list->item(0)->setCheckState(Qt::Checked);
+            QCOMPARE(size->text(), all);
+            relink->setChecked(false);
+            action->setCurrentIndex(action->findText(QStringLiteral("Move")));
+            QVERIFY(relink->isChecked());
+            QVERIFY(!relink->isEnabled());
+            QVERIFY(!trim->isEnabled());
+            QVERIFY(!undo->isHidden());
+            action->setCurrentIndex(action->findText(QStringLiteral("Transcode")));
+            QVERIFY(format->isEnabled());
+            QVERIFY(size->text() != all); // ProRes is bigger
+            d->findChild<QLineEdit*>(QStringLiteral("manageFolder"))
+                ->setText(path(QStringLiteral("mm-cancelled")));
+            QVERIFY(start->isEnabled());
+            seen = true;
+            d->reject();
+        });
+        app.trigger("file.media_management");
+        QVERIFY(seen);
+        QVERIFY(!QFileInfo::exists(path(QStringLiteral("mm-cancelled"))));
+        QCOMPARE(where(), spec.mediaFile);
+
+        const auto start = [&](const QString& action, const QString& folder) {
+            onMediaDialog([action, folder](MediaTransferDialog* d) {
+                auto* box = d->findChild<QComboBox*>(QStringLiteral("manageAction"));
+                box->setCurrentIndex(box->findText(action));
+                d->findChild<QLineEdit*>(QStringLiteral("manageFolder"))->setText(folder);
+                d->accept();
+            });
+            app.trigger("file.media_management");
+        };
+
+        // Copy and relink: one undo step.
+        start(QStringLiteral("Copy"), path(QStringLiteral("mm-copy")));
+        QTRY_COMPARE(int(notices().size()), 1);
+        closeNotices();
+        QCOMPARE(where(), path(QStringLiteral("mm-copy/clip.mp4")));
+        app.project.undoStack()->undo();
+        QCOMPARE(where(), spec.mediaFile);
+        app.project.undoStack()->redo();
+        QCOMPARE(where(), path(QStringLiteral("mm-copy/clip.mp4")));
+        app.project.undoStack()->undo();
+        QVERIFY(app.controller()->save());
+
+        // A move whose project cannot be saved keeps the originals.
+        QVERIFY(QFile::remove(linked));
+        QVERIFY(QDir().mkpath(linked));
+        onNextMessageBox([](QMessageBox* confirm) {
+            for (QAbstractButton* b : confirm->buttons()) {
+                if (b->text().remove(QLatin1Char('&')) == QLatin1String("Move")) {
+                    onNextMessageBox([](QMessageBox* error) { error->accept(); });
+                    b->click();
+                    return;
+                }
+            }
+            confirm->reject();
+        });
+        start(QStringLiteral("Move"), path(QStringLiteral("mm-moved1")));
+        QTRY_COMPARE(int(notices().size()), 1);
+        QVERIFY(notices().front()->text().contains(QStringLiteral("not saved")));
+        closeNotices();
+        QVERIFY(QFileInfo(spec.mediaFile).isFile());
+        QCOMPARE(where(), path(QStringLiteral("mm-moved1/clip.mp4")));
+        QVERIFY(QFileInfo(where()).isFile());
+        QCOMPARE(app.project.undoStack()->count(), 0);
+
+        // Saved: the files moved from are gone, the saved project names the new ones. A file a
+        // library project uses stays.
+        QVERIFY(QDir().rmdir(linked));
+        answerNextMessageBox(QStringLiteral("Move"));
+        start(QStringLiteral("Move"), path(QStringLiteral("mm-moved2")));
+        QTRY_COMPARE(int(notices().size()), 1);
+        closeNotices();
+        QVERIFY(!QFileInfo::exists(path(QStringLiteral("mm-moved1/clip.mp4"))));
+        QVERIFY(QFileInfo(path(QStringLiteral("mm-moved2/clip.mp4"))).isFile());
+        QVERIFY(readAll(linked).contains("mm-moved2"));
+
+        test::ProjectSpec other;
+        other.mediaFile = where();
+        QVERIFY(test::writeProject(path(QStringLiteral("mm-library/Other.kkproj")), other));
+        answerNextMessageBox(QStringLiteral("Move"));
+        start(QStringLiteral("Move"), path(QStringLiteral("mm-moved3")));
+        QTRY_COMPARE(int(notices().size()), 1);
+        QVERIFY(notices().front()->text().contains(QStringLiteral("Other")));
+        closeNotices();
+        QVERIFY(QFileInfo(other.mediaFile).isFile());
+        QVERIFY(QFileInfo(where()).isFile());
+    }
+
+    void restoreIntoTheLibraryKeepsLinkedBins()
+    {
+        const QString library = path(QStringLiteral("pm-library"));
+        QDir().mkpath(library);
+        prefs::setProjectLibraryDirectory(library);
+        const QString footage = path(QStringLiteral("pm/Footage"));
+        copyMedia(QStringLiteral("pm/Footage/one.mp4"));
+        const QString linked = path(QStringLiteral("pm/Trip.kkproj"));
+        QVERIFY(test::writeProject(linked, {}));
+        const QString archive = path(QStringLiteral("pm/Trip.dra"));
+        const auto files = [](const Project& project) {
+            int n = 0;
+            for (const MediaItem& m : project.mediaPool()->items())
+                n += m.kind == MediaItemKind::File ? 1 : 0;
+            return n;
+        };
+        {
+            App app;
+            QVERIFY(app.controller()->openFile(linked, false));
+            FolderLinks::of(app.ctx);
+            app.project.beginEdit(QStringLiteral("Link to Folder"));
+            const QString bin = app.project.mediaPool()->addBin(QStringLiteral("Footage"));
+            app.project.mediaPool()->setBinFolder(bin, footage);
+            app.project.endEdit();
+            QTRY_COMPARE_WITH_TIMEOUT(files(app.project), 1, 15000);
+            QVERIFY(app.controller()->save());
+            const pack::ArchiveResult made = app.controller()->exportArchiveTo(archive, {});
+            QVERIFY2(made.status == pack::Status::Ok, qPrintable(made.error));
+        }
+        QVERIFY(QDir(footage).removeRecursively()); // the restored project needs none of it
+
+        App app;
+        app.controller()->showProjectManager();
+        ProjectManagerWindow* manager = app.controller()->projectManager();
+        QVERIFY(manager);
+        answerFileDialogs({archive});
+        manager->restoreArchive();
+        answerFileDialogs({});
+        const QString restored = library + QStringLiteral("/Trip/Trip.kkproj");
+        QVERIFY(QFileInfo(restored).isFile());
+        manager->hide();
+        FolderLinks::of(app.ctx);
+        QVERIFY(app.controller()->openFile(restored, false));
+        QTest::qWait(1500); // the folder sync
+        QCOMPARE(files(app.project), 1);
+        const MediaItem clip = firstFile(app.project);
+        QVERIFY2(clip.path.startsWith(library + QStringLiteral("/Trip/Media/Linked/")),
+            qPrintable(clip.path));
+        QVERIFY(!app.project.mediaPool()->isOffline(clip.id));
+        bool bin = false;
+        for (const Bin& b : app.project.mediaPool()->bins())
+            bin = bin || b.folder == QFileInfo(clip.path).absolutePath();
+        QVERIFY(bin);
+        // A file put into the restored folder arrives like in any linked bin.
+        QVERIFY(QFile::copy(testMedia("sine.mp3"),
+            QFileInfo(clip.path).absolutePath() + QStringLiteral("/new.mp3")));
+        QTRY_COMPARE_WITH_TIMEOUT(files(app.project), 2, 20000);
     }
 };
 

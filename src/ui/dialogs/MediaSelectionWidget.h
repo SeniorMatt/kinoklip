@@ -14,6 +14,8 @@ namespace kk {
 
 class MediaSelectionWidget : public QWidget
 {
+    Q_OBJECT
+
 public:
     /// Object names of the controls start with @p prefix ("archive" -> "archiveUsedOnly",
     /// "archiveTrim", "archiveHandles").

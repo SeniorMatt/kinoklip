@@ -13,6 +13,7 @@
 #include <functional>
 #include <memory>
 
+class QDialog;
 class QMenu;
 class QWidget;
 
@@ -171,6 +172,11 @@ public slots:
     void restoreArchive();
     /// File > Media Management (spec 378).
     void manageMedia();
+    /// The options dialogs of Pack Project and Export Project Archive (also --screenshot).
+    [[nodiscard]] static std::unique_ptr<QDialog> packDialog(QWidget* parent);
+    [[nodiscard]] static std::unique_ptr<QDialog> archiveDialog(QWidget* parent);
+    /// The recent and library projects, without the open one (a move keeps their media).
+    [[nodiscard]] QStringList otherProjectFiles() const;
 
 signals:
     /// The open project became single-file / linked or read-only / writable.

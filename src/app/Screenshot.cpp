@@ -48,6 +48,7 @@
 #include "ui/cut/CutViewer.h"
 #include "ui/deliver/RenderSettingsPanel.h"
 #include "ui/common/InputLutMenu.h"
+#include "ui/dialogs/MediaTransferDialog.h"
 #include "ui/dialogs/ClipAttributesDialog.h"
 #include "ui/dialogs/KeyboardCustomizationDialog.h"
 #include "ui/dialogs/NormalizeAudioDialog.h"
@@ -586,6 +587,25 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
     } else if (target == QLatin1String("new-project")) {
         // The Project Manager's New Project dialog (name and kind).
         dialog = std::make_unique<NewProjectDialog>(QStringLiteral("Untitled Project"), &window);
+    } else if (target == QLatin1String("export-archive")) {
+        dialog = ProjectController::archiveDialog(&window);
+    } else if (target == QLatin1String("pack-project")) {
+        dialog = ProjectController::packDialog(&window);
+    } else if (base == QLatin1String("media-management")) {
+        // File > Media Management; "media-management:move" shows Move with its undo note.
+        const QString file = ctx.project->filePath();
+        const QString baseDir
+            = file.isEmpty() ? QDir::currentPath() : QFileInfo(file).absolutePath();
+        auto manage = std::make_unique<MediaTransferDialog>(
+            ctx.project->documentJson(
+                file.isEmpty() ? baseDir + QStringLiteral("/untitled") : file),
+            baseDir, QStringList(), &window);
+        if (section == QLatin1String("move")) {
+            auto* action = manage->findChild<QComboBox*>(QStringLiteral("manageAction"));
+            action->setCurrentIndex(action->findData(int(transfer::Action::Move)));
+        }
+        dialog = std::move(manage);
+        delayMs = kDialogSettleDelayMs;
     } else if (target == QLatin1String("bug-report")) {
         // Help > Report a Bug or Inconsistency (what this machine would share).
         dialog = std::make_unique<BugReportDialog>(bugreport::collect(), &window);

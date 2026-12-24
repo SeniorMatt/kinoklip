@@ -108,6 +108,11 @@ MediaTransferDialog::MediaTransferDialog(const QByteArray& json, const QString& 
     m_size->setWordWrap(true);
     layout->addWidget(m_size);
 
+    m_undo = new QLabel(tr("Moving cannot be undone: it clears the undo history."), this);
+    m_undo->setObjectName(QStringLiteral("manageUndo"));
+    m_undo->setWordWrap(true);
+    layout->addWidget(m_undo);
+
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Cancel, this);
     m_start = buttons->addButton(tr("Start"), QDialogButtonBox::AcceptRole);
     m_start->setObjectName(QStringLiteral("manageStart"));
@@ -170,6 +175,7 @@ void MediaTransferDialog::refresh()
     m_list->setEnabled(m_timelines->isChecked());
     m_format->setEnabled(action == transfer::Action::Transcode);
     m_relink->setEnabled(!move);
+    m_undo->setVisible(move);
     if (move)
         m_relink->setChecked(true);
     // Trimming and moving would throw away the rest of the original.

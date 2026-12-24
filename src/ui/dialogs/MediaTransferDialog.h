@@ -23,6 +23,8 @@ class MediaSelectionWidget;
 
 class MediaTransferDialog : public QDialog
 {
+    Q_OBJECT
+
 public:
     /// @p json the project document, @p selected the ids selected in the media pool.
     MediaTransferDialog(const QByteArray& json, const QString& baseDir,
@@ -46,6 +48,7 @@ private:
     QCheckBox* m_relink = nullptr;
     QLineEdit* m_folder = nullptr;
     QLabel* m_size = nullptr;
+    QLabel* m_undo = nullptr;
     QPushButton* m_start = nullptr;
 };
 

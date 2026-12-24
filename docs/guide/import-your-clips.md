@@ -70,6 +70,10 @@ Next: [Cut and arrange clips](cut-and-arrange-clips.md).
 project, some timelines or the clips selected in the media pool, then **Copy**, **Move** or
 **Transcode**. **Only Media Used in Timelines** and **Trim Used Media** keep the copy small;
 the dialog shows the size before and after. With **Relink the Project to the New Files** the
-project uses them from then on. A move removes an original only after every copy was checked.
+project uses them from then on. Undo takes a copy or transcode back.
+
+A move cannot be undone and clears the undo history. It removes an original only after its copy
+was checked and the project was saved. Files that are read-only, or used by another recent or
+library project, are kept.
 
 **Export Project Archive** and **Pack Project** have the same two choices.

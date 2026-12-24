@@ -34,6 +34,7 @@
 #include <QVBoxLayout>
 #include <QCoreApplication>
 #include <QDir>
+#include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
 #include <QJsonArray>
@@ -655,17 +656,10 @@ void ProjectController::packProject()
             tr("%1 is open in another window or program.").arg(native(target)));
         return;
     }
-    QDialog dialog(m_window);
-    dialog.setWindowTitle(tr("Pack Project"));
-    auto* layout = new QVBoxLayout(&dialog);
-    auto* selection = new MediaSelectionWidget(QStringLiteral("pack"), &dialog);
-    layout->addWidget(selection);
-    auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
-    connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
-    connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
-    layout->addWidget(buttons);
-    if (dialog.exec() != QDialog::Accepted)
+    const std::unique_ptr<QDialog> dialog = packDialog(m_window);
+    if (dialog->exec() != QDialog::Accepted)
         return;
+    auto* selection = dialog->findChild<MediaSelectionWidget*>();
     const pack::SelectionOptions choices = selection->options();
     pack::PackResult result;
     runWithProgress(m_window, tr("Pack Project"),
@@ -927,28 +921,52 @@ pack::ArchiveResult ProjectController::exportArchiveTo(
         baseDir, name, folder, options, progress);
 }
 
-void ProjectController::exportArchive()
+std::unique_ptr<QDialog> ProjectController::packDialog(QWidget* parent)
 {
-    QDialog dialog(m_window);
-    dialog.setWindowTitle(tr("Export Project Archive"));
-    auto* layout = new QVBoxLayout(&dialog);
-    auto* proxies = new QCheckBox(tr("Include Proxy Media"), &dialog);
-    auto* optimized = new QCheckBox(tr("Include Optimized Media"), &dialog);
-    auto* cache = new QCheckBox(tr("Include Render Cache"), &dialog);
+    auto dialog = std::make_unique<QDialog>(parent);
+    dialog->setWindowTitle(tr("Pack Project"));
+    auto* layout = new QVBoxLayout(dialog.get());
+    layout->addWidget(new MediaSelectionWidget(QStringLiteral("pack"), dialog.get()));
+    auto* buttons
+        = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, dialog.get());
+    connect(buttons, &QDialogButtonBox::accepted, dialog.get(), &QDialog::accept);
+    connect(buttons, &QDialogButtonBox::rejected, dialog.get(), &QDialog::reject);
+    layout->addWidget(buttons);
+    return dialog;
+}
+
+std::unique_ptr<QDialog> ProjectController::archiveDialog(QWidget* parent)
+{
+    auto dialog = std::make_unique<QDialog>(parent);
+    dialog->setWindowTitle(tr("Export Project Archive"));
+    auto* layout = new QVBoxLayout(dialog.get());
+    auto* proxies = new QCheckBox(tr("Include Proxy Media"), dialog.get());
+    auto* optimized = new QCheckBox(tr("Include Optimized Media"), dialog.get());
+    auto* cache = new QCheckBox(tr("Include Render Cache"), dialog.get());
     proxies->setObjectName(QStringLiteral("archiveProxies"));
     optimized->setObjectName(QStringLiteral("archiveOptimized"));
     cache->setObjectName(QStringLiteral("archiveRenderCache"));
-    auto* selection = new MediaSelectionWidget(QStringLiteral("archive"), &dialog);
-    layout->addWidget(selection);
+    layout->addWidget(new MediaSelectionWidget(QStringLiteral("archive"), dialog.get()));
     layout->addWidget(proxies);
     layout->addWidget(optimized);
     layout->addWidget(cache);
-    auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
-    connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
-    connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    auto* buttons
+        = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, dialog.get());
+    connect(buttons, &QDialogButtonBox::accepted, dialog.get(), &QDialog::accept);
+    connect(buttons, &QDialogButtonBox::rejected, dialog.get(), &QDialog::reject);
     layout->addWidget(buttons);
-    if (dialog.exec() != QDialog::Accepted)
+    return dialog;
+}
+
+void ProjectController::exportArchive()
+{
+    const std::unique_ptr<QDialog> dialog = archiveDialog(m_window);
+    if (dialog->exec() != QDialog::Accepted)
         return;
+    auto* selection = dialog->findChild<MediaSelectionWidget*>();
+    auto* proxies = dialog->findChild<QCheckBox*>(QStringLiteral("archiveProxies"));
+    auto* optimized = dialog->findChild<QCheckBox*>(QStringLiteral("archiveOptimized"));
+    auto* cache = dialog->findChild<QCheckBox*>(QStringLiteral("archiveRenderCache"));
     QString target = platform::getSaveFileName(m_window, tr("Export Project Archive"),
         archiveFilter(), QLatin1String(kLastProjectDirKey),
         m_ctx.project->settings().name + QLatin1Char('.') + QLatin1String(pack::kArchiveSuffix));
@@ -987,6 +1005,24 @@ void ProjectController::exportArchive()
     notify(m_window, tr("Export Project Archive"), text);
 }
 
+QStringList ProjectController::otherProjectFiles() const
+{
+    QStringList files = recentProjects();
+    QDirIterator it(prefs::projectLibraryDirectory(),
+        {QStringLiteral("*.kkproj"), QLatin1Char('*') + QLatin1String(pack::kContainerSuffix)},
+        QDir::Files, QDirIterator::Subdirectories);
+    while (it.hasNext())
+        files.append(it.next());
+    const QString current = QFileInfo(m_ctx.project->filePath()).canonicalFilePath();
+    QStringList out;
+    for (const QString& file : std::as_const(files)) {
+        const QString path = QFileInfo(file).canonicalFilePath();
+        if (!path.isEmpty() && path != current && !out.contains(path))
+            out.append(path);
+    }
+    return out;
+}
+
 void ProjectController::manageMedia()
 {
     const QString file = m_ctx.project->filePath();
@@ -1013,7 +1049,10 @@ void ProjectController::manageMedia()
                    "every copy has been verified."))
                 .arg(native(options.folder)),
             QMessageBox::Cancel, m_window);
-        box.setInformativeText(tr("Other projects that use them will not find them any more.")
+        box.setInformativeText(
+            tr("Files that a recent project or one in the project library uses too are kept. "
+               "Other projects will not find the moved files any more. The undo history is "
+               "cleared.")
             + QLatin1String("\n\n") + shortList(files));
         box.setDetailedText(files.join(QLatin1Char('\n')));
         QPushButton* move = box.addButton(tr("&Move"), QMessageBox::AcceptRole);
@@ -1030,6 +1069,8 @@ void ProjectController::manageMedia()
         compositor = std::make_unique<Compositor>(Compositor::Options {.background = true});
         options.compositor = compositor.get();
     }
+    if (options.action == transfer::Action::Move)
+        options.otherProjects = otherProjectFiles();
     transfer::Result result;
     runWithProgress(m_window, tr("Media Management"),
         tr("Writing the media into %1…").arg(native(options.folder)),
@@ -1045,15 +1086,25 @@ void ProjectController::manageMedia()
     }
     if (!result.json.isEmpty()) {
         media::MediaCache::instance().clearMemoryCache();
+        const bool move = options.action == transfer::Action::Move;
         QString error;
-        if (!m_ctx.project->applyDocument(result.json, &error)) {
+        // A move removes files the old paths name, so it cannot be an undo step.
+        const bool applied = move
+            ? m_ctx.project->applyDocument(result.json, &error)
+            : m_ctx.project->applyDocumentAsEdit(result.json, tr("Media Management"), &error);
+        if (!applied) {
             QMessageBox::critical(m_window, tr("Media Management"),
                 tr("The project could not be relinked: %1").arg(error));
             return;
         }
-        // The originals are gone: the saved project must point at the new places.
-        if (!result.removed.isEmpty() && !m_ctx.project->filePath().isEmpty())
-            save();
+        // The originals go only once a saved project points at the new places.
+        if (move && !result.originals.isEmpty()) {
+            if (save())
+                transfer::removeOriginals(result);
+            else
+                result.notes.prepend(
+                    tr("The project was not saved, so the original files were kept."));
+        }
     }
     QString text = plural(result.written.size(), tr("%n file was written to %1."),
         tr("%n files were written to %1."))
