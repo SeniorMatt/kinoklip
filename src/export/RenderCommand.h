@@ -33,6 +33,9 @@ struct RenderOutcome
 /// command (app/commands) are built on it.
 [[nodiscard]] RenderOutcome renderProject(Project& project, const QString& outPath,
     const QString& presetId, const ExportJob::ProgressCallback& progress);
+/// The same with every Deliver setting given (`render --settings`, remote rendering).
+RenderOutcome renderProject(Project& project, const ExportSettings& settings,
+    const ExportJob::ProgressCallback& progress);
 
 /// Loads @p projectPath and renders its timeline (whole timeline, or in/out if both marks
 /// are set) to @p outPath with preset @p presetId (empty = settingsForOutputFile()).

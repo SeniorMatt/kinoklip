@@ -26,6 +26,7 @@
 #include "ui/timeline/TimelineWidget.h"
 #include "ui/viewer/ViewerPanel.h"
 
+#include <QFile>
 #include <QFileInfo>
 #include <QFutureWatcher>
 #include <QInputDialog>
@@ -408,12 +409,44 @@ quint64 DeliverPage::addCurrentToQueue(bool confirmOverwrite)
     const quint64 id = m_queue->addJob(
         job->name, job->settings, job->timeline, job->media, std::move(job->proxies));
     m_jobMediaChoice.insert(id, {job->useProxies, job->useOptimized});
+    if (!applyComputer(id)) {
+        m_queue->removeJob(id);
+        return 0;
+    }
     return id;
+}
+
+bool DeliverPage::applyComputer(quint64 id)
+{
+    const std::optional<remote::Computer> computer = m_queuePanel->computer();
+    if (!computer)
+        return true;
+    // The project as it is now, like the job's copy of the timeline.
+    const std::shared_ptr<remote::Task> task = remote::makeTask(*computer);
+    bool written = false;
+    if (task) {
+        QFile file(task->projectFile());
+        const QByteArray document = m_ctx.project->documentJson(task->projectFile());
+        written = file.open(QIODevice::WriteOnly) && file.write(document) == document.size();
+    }
+    if (!written) {
+        QMessageBox::warning(this, tr("Add to Render Queue"),
+            tr("The project cannot be written to the temporary folder."));
+        return false;
+    }
+    m_queue->setRemote(id, task);
+    return true;
 }
 
 quint64 DeliverPage::addIndividualClipsToQueue(bool confirmOverwrite)
 {
     const QString title = tr("Add to Render Queue");
+    if (m_queuePanel->computer()) {
+        QMessageBox::warning(this, title,
+            tr("Individual clips render on this computer only. Choose This Computer under "
+               "\"Render on\"."));
+        return 0;
+    }
     std::optional<PreparedJob> job = prepareJob(title, false);
     if (!job)
         return 0;
@@ -501,6 +534,7 @@ bool DeliverPage::updateEditedJob(bool confirmOverwrite)
             id, job->name, job->settings, job->timeline, job->media, std::move(job->proxies)))
         return false;
     m_jobMediaChoice.insert(id, {job->useProxies, job->useOptimized});
+    applyComputer(id);
     leaveEditMode(false);
     return true;
 }

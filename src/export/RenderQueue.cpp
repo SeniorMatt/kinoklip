@@ -2,6 +2,8 @@
 // RenderQueue — job bookkeeping on the GUI thread, rendering on a worker QThread.
 #include "export/RenderQueue.h"
 
+#include "export/RemoteRender.h"
+
 #include "core/MemoryReport.h"
 #include "core/ThreadNice.h"
 #include "export/ExportLog.h"
@@ -27,9 +29,7 @@ RenderQueue::RenderQueue(QObject* parent)
 RenderQueue::~RenderQueue()
 {
     m_processAll = false;
-    if (m_running) {
-        m_running->cancel();
-    }
+    cancelRunning();
     if (m_thread) {
         m_thread->wait();
         delete m_thread;
@@ -67,6 +67,7 @@ bool RenderQueue::updateJob(quint64 id, const QString& name, const ExportSetting
         job->framesKept = 0;
     }
     job->keepBefore = -1;
+    job->remote.reset(); // it holds the project of before; the page sets it again
     job->name = name;
     job->settings = settings;
     job->timeline = std::move(timeline);
@@ -140,10 +141,10 @@ void RenderQueue::cancel(quint64 id)
     if (!job) {
         return;
     }
-    if (job->status == Status::Rendering && m_running && m_runningId == id) {
+    if (job->status == Status::Rendering && m_runningId == id) {
         if (m_rewinding == id)
             m_rewinding = 0;
-        m_running->cancel(); // onFinished() updates the status
+        cancelRunning(); // onFinished() updates the status
     } else if (job->status == Status::Queued) {
         job->status = Status::Cancelled;
         Q_EMIT jobChanged(id);
@@ -154,8 +155,29 @@ void RenderQueue::stop()
 {
     m_processAll = false;
     m_rewinding = 0;
+    cancelRunning();
+}
+
+void RenderQueue::cancelRunning()
+{
     if (m_running) {
         m_running->cancel();
+    }
+    if (m_remoteCancel)
+        m_remoteCancel->store(true);
+}
+
+void RenderQueue::setRemote(quint64 id, std::shared_ptr<const remote::Task> task)
+{
+    if (Job* job = findJob(id); job && job->status != Status::Rendering) {
+        job->remote = std::move(task);
+        if (job->remote) {
+            job->resumable = false;
+            //: a render job and the computer it renders on
+            job->name = QCoreApplication::translate("kk::RenderQueue", "%1 (on %2)")
+                            .arg(job->name, job->remote->computer.name);
+        }
+        Q_EMIT jobChanged(id);
     }
 }
 
@@ -275,8 +297,53 @@ void RenderQueue::startNext()
     startJob(*next);
 }
 
+void RenderQueue::startRemoteJob(Job& next)
+{
+    const bool wasIdle = !m_thread;
+    next.status = Status::Rendering;
+    next.progress = {};
+    next.paused = false;
+    next.keepBefore = -1;
+    m_runningId = next.id;
+    m_remoteCancel = std::make_shared<std::atomic<bool>>(false);
+    const quint64 id = next.id;
+    QPointer<RenderQueue> self(this);
+    m_thread = QThread::create([task = next.remote, settings = next.settings,
+                                   cancel = m_remoteCancel, id, self] {
+        const ExportResult result = remote::render(
+            *task, settings,
+            [&](const ExportProgress& p) {
+                QMetaObject::invokeMethod(
+                    self,
+                    [self, id, p] {
+                        if (self)
+                            self->onProgress(id, p);
+                    },
+                    Qt::QueuedConnection);
+            },
+            *cancel);
+        QMetaObject::invokeMethod(
+            self,
+            [self, id, result] {
+                if (self)
+                    self->onFinished(id, result);
+            },
+            Qt::QueuedConnection);
+    });
+    m_thread->setObjectName(QStringLiteral("kk-remote-render"));
+    m_thread->start();
+    Q_EMIT jobChanged(id);
+    if (wasIdle) {
+        Q_EMIT runningChanged(true);
+    }
+}
+
 void RenderQueue::startJob(Job& jobToStart)
 {
+    if (jobToStart.remote) {
+        startRemoteJob(jobToStart);
+        return;
+    }
     Job* next = &jobToStart;
     const bool wasIdle = !m_running;
     if (next->settings.hasVideo() && !m_compositor && !m_external) {
@@ -356,6 +423,7 @@ void RenderQueue::onFinished(quint64 id, const ExportResult& result)
         m_thread = nullptr;
     }
     m_running.reset();
+    m_remoteCancel.reset();
     m_runningId = 0;
     const bool rewinding = std::exchange(m_rewinding, 0) == id;
     qCInfo(lcExport).noquote() << "memory after the render"

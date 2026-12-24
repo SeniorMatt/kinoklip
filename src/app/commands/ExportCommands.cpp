@@ -87,15 +87,30 @@ CommandResult runRender(CommandContext& ctx, const CommandArgs& args)
         : output;
     if (ctx.project->timeline()->data().duration() == 0)
         return fail("empty_timeline", QStringLiteral("the timeline has no clips to render"));
-    const RenderOutcome outcome = renderProject(
-        *ctx.project, target, args.string(QStringLiteral("preset")), [&](const ExportProgress& p) {
-            if (ctx.progress)
-                ctx.progress(p.fraction(),
-                    QStringLiteral("%1/%2 frames, %3 fps")
-                        .arg(p.framesDone)
-                        .arg(p.totalFrames)
-                        .arg(p.fps, 0, 'f', 1));
-        });
+    const auto report = [&](const ExportProgress& p) {
+        if (ctx.progress)
+            ctx.progress(p.fraction(),
+                QStringLiteral("%1/%2 frames, %3 fps")
+                    .arg(p.framesDone)
+                    .arg(p.totalFrames)
+                    .arg(p.fps, 0, 'f', 1));
+    };
+    RenderOutcome outcome;
+    if (const QString file = args.string(QStringLiteral("settings")); file.isEmpty()) {
+        outcome = renderProject(
+            *ctx.project, target, args.string(QStringLiteral("preset")), report);
+    } else {
+        QFile f(file);
+        const QJsonDocument json = f.open(QIODevice::ReadOnly)
+            ? QJsonDocument::fromJson(f.readAll())
+            : QJsonDocument();
+        if (!json.isObject())
+            return fail("bad_settings",
+                QStringLiteral("%1 is not a settings file").arg(QFileInfo(file).absoluteFilePath()));
+        ExportSettings settings = ExportSettings::fromJson(json.object(), ExportSettings {});
+        settings.outputPath = target;
+        outcome = renderProject(*ctx.project, settings, report);
+    }
     if (!outcome.ok)
         return fail("render_failed", outcome.error);
     const ExportResult& r = outcome.result;
@@ -158,6 +173,9 @@ void registerExportCommands(CommandRegistry& registry)
                   {}},
                  {QStringLiteral("preset"), ParamType::String,
                      QStringLiteral("Deliver preset id (default: chosen by the file extension)"),
+                     false, {}, {}},
+                 {QStringLiteral("settings"), ParamType::Path,
+                     QStringLiteral("JSON file with all Deliver settings (instead of a preset)"),
                      false, {}, {}}},
              ProjectUse::Read, true, false, true, true},
             runRender});

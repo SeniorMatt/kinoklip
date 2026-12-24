@@ -3,11 +3,15 @@
 // progress bar, speed/ETA, edit / cancel / reveal / remove) and Render All / Stop / Clear Finished.
 #pragma once
 
+#include "export/RemoteRender.h"
 #include "ui/common/PanelFrame.h"
 
 #include <QHash>
 #include <QVector>
 
+#include <optional>
+
+class QComboBox;
 class QLabel;
 class QPushButton;
 class QVBoxLayout;
@@ -28,6 +32,10 @@ public:
     [[nodiscard]] QString summaryText() const;
     /// Marks the card of job @p id as the one being edited (0: none).
     void setEditingJob(quint64 id);
+    /// "Render on": the computer new jobs render on; empty = this one.
+    [[nodiscard]] std::optional<remote::Computer> computer() const;
+    /// Reads the computers of the settings into "Render on" again, keeping the choice.
+    void reloadComputers();
     /// Where "Go Back…" of a paused or stopped job goes (spec 338).
     enum class GoBack {
         FirstChange, ///< the first frame whose picture changed since the job was queued
@@ -58,6 +66,8 @@ private:
     QHash<quint64, RenderJobCard*> m_cards;
     QVBoxLayout* m_list = nullptr;
     QLabel* m_empty = nullptr;
+    QComboBox* m_renderOn = nullptr;
+    QString m_chosenComputer; ///< its name; empty = this computer
     bool m_r21 = false; ///< the Resolve look
     static constexpr int kFooterHeight = 53; ///< the line over it and the Render All row
     QLabel* m_summary = nullptr; ///< result of the last run ("Render complete: 1 job rendered")

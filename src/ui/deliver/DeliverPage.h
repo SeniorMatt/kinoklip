@@ -119,6 +119,9 @@ private:
     /// Validates the settings (messages titled @p title) and snapshots the timeline.
     /// "Individual clips": one queued job per clip of the range. @return the first job's id.
     quint64 addIndividualClipsToQueue(bool confirmOverwrite);
+    /// Makes job @p id render on the computer chosen under "Render on" (none: here). @return
+    /// false when the project cannot be written for it.
+    bool applyComputer(quint64 id);
     std::optional<PreparedJob> prepareJob(const QString& title, bool confirmOverwrite);
     void leaveEditMode(bool restoreSettings);
     /// Proxy / optimized media of the project for a job; null when neither is wanted.
