@@ -18,6 +18,7 @@
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDoubleSpinBox>
+#include <QEvent>
 #include <QGridLayout>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -195,7 +196,7 @@ bool AnalyzerPanel::eventFilter(QObject* watched, QEvent* event)
         const auto* grid = static_cast<QGridLayout*>(m_options->layout());
         const int need = m_source->sizeHint().width() + m_hold->sizeHint().width()
             + m_slope->sizeHint().width() + m_smoothing->sizeHint().width()
-            + 3 * grid->horizontalSpacing();
+            + 3 * std::max(0, grid->horizontalSpacing());
         const bool twoRows = m_options->width() < need;
         if (twoRows != m_twoRows) {
             m_twoRows = twoRows;
