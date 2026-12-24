@@ -93,6 +93,7 @@
 #include <QSplitter>
 #include <QStandardPaths>
 #include <QCollator>
+#include <QTemporaryDir>
 #include <QTest>
 #include <QToolBar>
 #include <QWheelEvent>
@@ -1281,6 +1282,133 @@ private slots:
         panel->analyzeButton()->click();
         panel->stop();
         QVERIFY(!panel->isRunning());
+    }
+
+    void planarShapePointsAreAddedRemovedAndBoxMoved()
+    {
+        // Spec 375.7 - 375.10: a press on the outline of a tracked shape adds a point that rides
+        // the track already made, a box selects points that then move together, Delete removes
+        // them; every change is one undo step and is saved.
+        Fixture f(true, true);
+        f.project.timeline()->setPlayhead(20);
+        f.showPage();
+        f.session()->setSelection({f.nodeNamed(QStringLiteral("MediaIn1"))});
+        const quint64 t = f.session()->addNode(nodetypes::PlanarTracker);
+        f.session()->setSelection({t});
+        CompViewerOverlay* overlay = f.page()->viewer(1)->controls();
+        TrackerPanel* panel = f.page()->inspector()->trackerPanel();
+        auto send = [overlay](QEvent::Type type, QPointF p,
+                        Qt::KeyboardModifiers mods = Qt::NoModifier) {
+            QMouseEvent e(type, p, overlay->mapToGlobal(p),
+                type == QEvent::MouseMove ? Qt::NoButton : Qt::LeftButton,
+                type == QEvent::MouseButtonRelease ? Qt::NoButton : Qt::LeftButton, mods);
+            QApplication::sendEvent(overlay, &e);
+        };
+        auto click = [&](QPointF p) {
+            send(QEvent::MouseButtonPress, p);
+            send(QEvent::MouseButtonRelease, p);
+        };
+        auto key = [overlay](int code) {
+            QKeyEvent e(QEvent::KeyPress, code, Qt::NoModifier);
+            QApplication::sendEvent(overlay, &e);
+        };
+        auto layer = [&] {
+            return tracking::decodeLayers(f.comp().node(t)->params
+                    .staticValue(nodekeys::PlanarLayerList, QString()).toString()).value(0);
+        };
+        panel->drawShapeButton()->click();
+        const QPointF mid = QRectF(overlay->rect()).center();
+        const double r = QRectF(overlay->rect()).height() / 8;
+        const QVector<QPointF> drawn {mid + QPointF(-r, -r), mid + QPointF(r, -r),
+            mid + QPointF(r, r), mid + QPointF(-r, r)};
+        for (const QPointF& p : drawn)
+            click(p);
+        key(Qt::Key_Return);
+        QCOMPARE(int(layer().points.size()), 4);
+
+        // A track as an analysis would leave it: moved 0.1 of the picture to the right.
+        const int64_t frame = f.session()->compFrame();
+        f.session()->edit(QStringLiteral("Track"), [t, frame](Composition& c) {
+            CompNode* n = c.node(t);
+            tracking::PlanarLayers layers = tracking::decodeLayers(
+                n->params.staticValue(nodekeys::PlanarLayerList, QString()).toString());
+            layers[0].box = tracking::shapeBox(layers[0]);
+            const auto [l, b, right, top] = layers[0].box;
+            layers[0].track[frame]
+                = {l + 0.1, top, right + 0.1, top, right + 0.1, b, l + 0.1, b};
+            n->params.setStatic(nodekeys::PlanarLayerList, tracking::encodeLayers(layers));
+            return true;
+        });
+        const auto track = layer().track;
+        const auto before = layer().points;
+        auto at = [overlay](int shapePoint) {
+            return *overlay->handlePos(CompViewerOverlay::Handle::Point, 4 + shapePoint);
+        };
+        const QPointF shift = at(0) - drawn[0];
+        QVERIFY(shift.x() > 5);
+
+        // A box around the two upper points (Shift: it may start on the surface).
+        send(QEvent::MouseButtonPress, mid + shift + QPointF(-1.6 * r, -1.6 * r), Qt::ShiftModifier);
+        send(QEvent::MouseMove, mid + shift + QPointF(1.6 * r, -0.5 * r), Qt::ShiftModifier);
+        send(QEvent::MouseButtonRelease, mid + shift + QPointF(1.6 * r, -0.5 * r),
+            Qt::ShiftModifier);
+        QCOMPARE(overlay->selectedShapePoints(), (QSet<int> {0, 1}));
+        int steps = f.steps();
+        const QPointF first = at(0), second = at(1), third = at(2);
+        send(QEvent::MouseButtonPress, first);
+        send(QEvent::MouseMove, first + QPointF(10, -6));
+        send(QEvent::MouseButtonRelease, first + QPointF(10, -6));
+        QCOMPARE(f.steps(), steps + 1);
+        QVERIFY(QLineF(at(0), first + QPointF(10, -6)).length() < 1.5);
+        QVERIFY(QLineF(at(1), second + QPointF(10, -6)).length() < 1.5);
+        QVERIFY(QLineF(at(2), third).length() < 1.5);
+        f.project.undoStack()->undo();
+        QCOMPARE(layer().points, before);
+
+        // A press on the outline, half way along the first side, adds a point there.
+        const QPointF side = tracking::splinePolygon(drawn).at(8) + shift;
+        QCOMPARE(overlay->handleAt(side), CompViewerOverlay::Handle::Segment);
+        // (The index: the undone drag is still in the stack's count.)
+        steps = f.project.undoStack()->index();
+        click(side);
+        QCOMPARE(f.project.undoStack()->index(), steps + 1);
+        QCOMPARE(int(layer().points.size()), 5);
+        QCOMPARE(overlay->selectedShapePoints(), (QSet<int> {1}));
+        QVERIFY(QLineF(at(1), side).length() < 1.5); // where it was clicked, on the track
+        QVERIFY(layer().track == track);
+        QCOMPARE(layer().points[0], before[0]);
+
+        // Delete takes it out again, but a shape keeps three points.
+        steps = f.steps();
+        key(Qt::Key_Delete);
+        QCOMPARE(f.steps(), steps + 1);
+        QCOMPARE(layer().points, before);
+        QVERIFY(layer().track == track);
+        click(at(0));
+        send(QEvent::MouseButtonPress, at(1), Qt::ShiftModifier);
+        QCOMPARE(overlay->selectedShapePoints(), (QSet<int> {0, 1}));
+        key(Qt::Key_Delete);
+        QCOMPARE(int(layer().points.size()), 4);
+        click(at(3));
+        key(Qt::Key_Delete);
+        QCOMPARE(int(layer().points.size()), 3);
+        f.project.undoStack()->undo();
+        QCOMPARE(int(layer().points.size()), 4);
+
+        // Saved with the project.
+        QTemporaryDir dir;
+        const QString path = dir.filePath(QStringLiteral("planar.kinoklip"));
+        const QString text
+            = f.comp().node(t)->params.staticValue(nodekeys::PlanarLayerList).toString();
+        QVERIFY(f.project.save(path));
+        Project loaded;
+        QVERIFY(loaded.load(path));
+        QCOMPARE(int(tracking::decodeLayers(text).value(0).points.size()), 4);
+        const ClipData* saved = editops::clipById(loaded.timeline()->data(), f.clipId);
+        QVERIFY(saved && saved->composition);
+        QCOMPARE(saved->composition->node(t)->params.staticValue(nodekeys::PlanarLayerList)
+                     .toString(),
+            text);
     }
 
     void gridWarpViewerPointsAreDragged()

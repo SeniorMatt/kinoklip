@@ -92,3 +92,7 @@ shape. Put the four corners where a picture should sit, then press **Analyze Cli
 passes in front, draw a second shape around it: the layer in front is left out of the ones behind.
 Turn on **Show Grid** to check that the surface sticks, and drag a corner where it drifts. Choose
 **Corner Pin**, **Stabilised View** or **Shape Mask** as Output.
+
+To change a shape afterwards, press on its outline to add a point, and drag points where they
+belong. Shift-click or drag a box to select several; they move together, and **Delete** removes
+them. What was already tracked stays, and new points move with it.
