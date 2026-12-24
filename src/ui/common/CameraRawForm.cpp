@@ -83,6 +83,27 @@ CameraRawForm::CameraRawForm(QWidget* parent)
     showValues();
 }
 
+void CameraRawForm::setCompact()
+{
+    layout()->setContentsMargins(0, 0, 0, 0);
+    static_cast<QHBoxLayout*>(layout())->setSpacing(8);
+    for (QFormLayout* form : findChildren<QFormLayout*>()) {
+        form->setContentsMargins(0, 0, 0, 0);
+        form->setVerticalSpacing(1);
+        form->setHorizontalSpacing(4);
+    }
+    for (QComboBox* box : findChildren<QComboBox*>()) {
+        box->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+        box->setMinimumContentsLength(8);
+        box->setMaximumHeight(22);
+    }
+    for (QAbstractSpinBox* box : findChildren<QAbstractSpinBox*>()) {
+        box->setButtonSymbols(QAbstractSpinBox::NoButtons); // wheel and keys still step
+        box->setMaximumHeight(22);
+        box->setMaximumWidth(64);
+    }
+}
+
 void CameraRawForm::setSettings(const CameraRaw& settings)
 {
     m_settings = settings;

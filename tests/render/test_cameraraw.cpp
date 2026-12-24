@@ -10,6 +10,7 @@
 #include "media/FolderScan.h"
 #include "media/ImageLoader.h"
 #include "media/MediaCache.h"
+#include "media/MediaSource.h"
 #include "media/MediaInfo.h"
 #include "media/RawDevelop.h"
 #include "media/VideoDecoder.h"
@@ -579,6 +580,8 @@ private slots:
             QVERIFY(wav.close());
         }
         const QString path = shot.filePath(QStringLiteral("a_%03d.dng")) + QStringLiteral("#fps=24000/1001");
+
+        QVERIFY(media::mediaExists(path)); // a sequence is not "offline"
 
         MediaItem item;
         item.id = QStringLiteral("m");

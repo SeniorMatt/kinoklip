@@ -31,6 +31,7 @@ CameraRawPanel::CameraRawPanel(AppContext& ctx, ColorSession* session, QWidget* 
     scroll->setFrameShape(QFrame::NoFrame);
     scroll->setWidgetResizable(true);
     m_form = new CameraRawForm;
+    m_form->setCompact();
     scroll->setWidget(m_form);
     scroll->viewport()->setAutoFillBackground(false);
     m_form->setAutoFillBackground(false);
