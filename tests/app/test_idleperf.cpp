@@ -9,6 +9,7 @@
 #include "core/Project.h"
 #include "core/SelectionModel.h"
 #include "playback/PlaybackEngine.h"
+#include "render/Compositor.h"
 #include "ui/common/ActionRegistry.h"
 #include "ui/common/AppContext.h"
 #include "ui/common/Resources.h"
