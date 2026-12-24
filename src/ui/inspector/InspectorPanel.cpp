@@ -1590,6 +1590,7 @@ void InspectorPanel::buildEffectSection(
         buildBackgroundRemovalControls(group, fx, clipId);
         buildObjectRemovalControls(group, fx, clipId);
         buildNoiseReductionControls(group, fx, clipId);
+        buildAudioCurve(group, fx);
         if (fx.mask && clipId == m_clipId)
             buildMaskEffectControls(group, c, fx);
     }

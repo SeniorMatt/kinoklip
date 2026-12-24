@@ -174,6 +174,73 @@ class TestModFx : public QObject
     Q_OBJECT
 
 private slots:
+    // ---- 386: De-Hummer, Multiband Compressor, Modulation, Stereo Fixer ----
+    void newEffectsAreNeutralAtTheirDefaults()
+    {
+        const Signal in = noise(0.5);
+        for (const char* id : {afxid::DeHummerFx, afxid::Multiband, afxid::ModulationFx,
+                 afxid::StereoFix}) {
+            QVERIFY2(EffectRegistry::instance().find(QLatin1String(id)), id);
+            QVERIFY2(run(make(id), in) == in, id);
+        }
+    }
+
+    void deHummerCutsTheHumAndItsOvertonesOnly()
+    {
+        Signal in = sine(2.0, 50, 0.2);
+        const Signal second = sine(2.0, 150, 0.2), voice = sine(2.0, 1000, 0.2);
+        for (size_t i = 0; i < in.size(); ++i)
+            in[i] += second[i] + voice[i];
+        const EffectInstance e = make(afxid::DeHummerFx, {{afxkeys::DeAmount, 100}});
+        const Signal out = run(e, in);
+        const int from = int(kRate), to = int(2 * kRate);
+        QVERIFY(componentDb(out, 50, from, to) < componentDb(in, 50, from, to) - 30);
+        QVERIFY(componentDb(out, 150, from, to) < componentDb(in, 150, from, to) - 30);
+        QVERIFY(std::abs(componentDb(out, 1000, from, to) - componentDb(in, 1000, from, to)) < 0.3);
+        QVERIFY(run(e, in, 100) == out);
+    }
+
+    void multibandCompressesOnlyTheLoudBand()
+    {
+        Signal in = sine(2.0, 80, 0.5);
+        const Signal high = sine(2.0, 8000, 0.05);
+        for (size_t i = 0; i < in.size(); ++i)
+            in[i] += high[i];
+        const EffectInstance e = make(afxid::Multiband,
+            {{afxkeys::LowThreshDb, -30}, {afxkeys::LowRatio, 10}, {afxkeys::ReleaseMs, 500}});
+        const Signal out = run(e, in);
+        const int from = int(kRate), to = int(2 * kRate);
+        QVERIFY(componentDb(out, 80, from, to) < componentDb(in, 80, from, to) - 15);
+        QVERIFY(std::abs(componentDb(out, 8000, from, to) - componentDb(in, 8000, from, to)) < 0.5);
+        QVERIFY(run(e, in, 333) == out);
+        // The bands add up flat: a threshold the signal never reaches changes no level.
+        const EffectInstance idle = make(afxid::Multiband, {{afxkeys::MidGainDb, 0.0001}});
+        for (double hz : {60.0, 200.0, 1000.0, 3000.0, 10000.0}) {
+            const Signal tone = sine(1.0, hz, 0.3);
+            const double change = componentDb(run(idle, tone), hz, 24000, 48000)
+                - componentDb(tone, hz, 24000, 48000);
+            QVERIFY2(std::abs(change) < 0.1, qPrintable(QString::number(hz)));
+        }
+    }
+
+    void modulationAndStereoFixer()
+    {
+        const Signal in = sine(1.0, 1000, 0.4);
+        const EffectInstance trem = make(afxid::ModulationFx,
+            {{afxkeys::DepthPercent, 100}, {afxkeys::RateHz, 1}});
+        const Signal out = run(trem, in);
+        // At a quarter of a second the wave is at its top: silence.
+        QVERIFY(std::abs(out[2 * 12012]) < 0.01f);
+        QVERIFY(std::abs(out[2 * 36012]) > 0.35f);
+        QVERIFY(run(trem, in, 77) == out);
+        Signal lr = noise(0.1);
+        EffectInstance fix = make(afxid::StereoFix);
+        fix.params.setBase(QLatin1String(afxkeys::DistMode), QLatin1String(afxchoice::FixSwap));
+        const Signal swapped = run(fix, lr);
+        QCOMPARE(swapped[0], lr[1]);
+        QCOMPARE(swapped[1], lr[0]);
+    }
+
     void registeredWithTooltips()
     {
         for (const char* id : kAllFx) {

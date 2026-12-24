@@ -161,7 +161,8 @@ private slots:
         QStringList expectedIds {"audio_gain", "audio_eq", "audio_compressor", "audio_limiter",
                 "audio_highpass", "audio_lowpass", "audio_delay", "audio_reverb", "audio_chorus",
                 "audio_flanger", "audio_distortion", "audio_stereo_width", "audio_noise_reduction", "audio_deesser", "audio_dialogue_leveler",
-                "audio_voice_isolation"};
+                "audio_voice_isolation", "audio_dehummer", "audio_multiband", "audio_modulation",
+                "audio_stereo_fixer"};
         expectedIds.sort();
         QCOMPARE(ids, expectedIds);
     }

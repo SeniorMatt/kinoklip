@@ -204,6 +204,60 @@ void EffectRegistry::registerAudioEffects()
             tip(value(k::NrOutputDb, tr("Output"), -24, 24, 0, 0.1, kDb),
                 tr("Level of the result.")),
         }));
+    add(effect(DeHummerFx, tr("De-Hummer"), tr("Take mains hum and its overtones out of a recording"),
+        {
+            tip(value(k::FrequencyHz, tr("Frequency"), 20, 500, 50, 0.1, kHz),
+                tr("The pitch of the hum: 50 Hz in Europe and much of Asia, 60 Hz in America.")),
+            tip(value(k::Harmonics, tr("Harmonics"), 1, 8, 4, 1),
+                tr("How many overtones are cut as well. A buzzing hum needs more.")),
+            tip(value(k::DeAmount, tr("Amount"), 0, 100, 0, 1, kPercent),
+                tr("How deep the cuts are. 0 leaves the sound as it is.")),
+        }));
+    add(effect(Multiband, tr("Multiband Compressor"),
+        tr("Compress the lows, mids and highs each on their own"),
+        {
+            tip(value(k::LowCrossHz, tr("Low / Mid"), 40, 1000, 200, 1, kHz),
+                tr("Where the low band ends.")),
+            tip(value(k::HighCrossHz, tr("Mid / High"), 1200, 12000, 3000, 10, kHz),
+                tr("Where the high band begins.")),
+            value(k::LowThreshDb, tr("Low Threshold"), -60, 0, 0, 0.5, kDb),
+            value(k::LowRatio, tr("Low Ratio"), 1, 20, 4, 0.1),
+            value(k::LowGainDb, tr("Low Gain"), -24, 24, 0, 0.1, kDb),
+            value(k::MidThreshDb, tr("Mid Threshold"), -60, 0, 0, 0.5, kDb),
+            value(k::MidRatio, tr("Mid Ratio"), 1, 20, 4, 0.1),
+            value(k::MidGainDb, tr("Mid Gain"), -24, 24, 0, 0.1, kDb),
+            value(k::HighThreshDb, tr("High Threshold"), -60, 0, 0, 0.5, kDb),
+            value(k::HighRatio, tr("High Ratio"), 1, 20, 4, 0.1),
+            value(k::HighGainDb, tr("High Gain"), -24, 24, 0, 0.1, kDb),
+            value(k::AttackMs, tr("Attack"), 0.1, 200, 10, 0.1, kMs),
+            value(k::ReleaseMs, tr("Release"), 5, 2000, 150, 1, kMs),
+        }));
+    add(effect(ModulationFx, tr("Modulation"), tr("Tremolo, auto pan or vibrato"),
+        {
+            tip(choice(QLatin1String(k::DistMode), tr("Mode"),
+                    {QLatin1String(afxchoice::ModTremolo), QLatin1String(afxchoice::ModAutoPan),
+                        QLatin1String(afxchoice::ModVibrato)},
+                    {tr("Tremolo"), tr("Auto Pan"), tr("Vibrato")},
+                    QLatin1String(afxchoice::ModTremolo)),
+                tr("Tremolo moves the level, Auto Pan moves the sound from side to side, "
+                   "Vibrato wobbles the pitch.")),
+            tip(value(k::RateHz, tr("Rate"), 0.05, 20, 5, 0.05, kHz), tr("Waves per second.")),
+            tip(value(k::DepthPercent, tr("Depth"), 0, 100, 0, 1, kPercent),
+                tr("How strong the effect is. 0 leaves the sound as it is.")),
+        }));
+    add(effect(StereoFix, tr("Stereo Fixer"), tr("Repair how the left and right channels are used"),
+        {
+            tip(choice(QLatin1String(k::DistMode), tr("Channels"),
+                    {QLatin1String(afxchoice::FixStereo), QLatin1String(afxchoice::FixSwap),
+                        QLatin1String(afxchoice::FixLeft), QLatin1String(afxchoice::FixRight),
+                        QLatin1String(afxchoice::FixMono)},
+                    {tr("Stereo"), tr("Swap Left and Right"), tr("Left on Both Sides"),
+                        tr("Right on Both Sides"), tr("Mono")},
+                    QLatin1String(afxchoice::FixStereo)),
+                tr("Use one side for both when a microphone was recorded on one channel only.")),
+            tip(value(k::Balance, tr("Balance"), -100, 100, 0, 1, kPercent),
+                tr("Lowers one side: below 0 the right one, above 0 the left one.")),
+        }));
     add(effect(NoiseReduction, tr("Noise Reduction"),
         tr("Take hiss, hum and room noise out of speech (the RNNoise model is optional AI; a "
            "spectral gate always works)"),

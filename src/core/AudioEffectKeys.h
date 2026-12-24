@@ -24,6 +24,10 @@ inline constexpr char Flanger[] = "audio_flanger";
 inline constexpr char Distortion[] = "audio_distortion";
 inline constexpr char StereoWidth[] = "audio_stereo_width";
 inline constexpr char VoiceIsolation[] = "audio_voice_isolation"; ///< Amount is DeAmount ("amount")
+inline constexpr char DeHummerFx[] = "audio_dehummer";
+inline constexpr char Multiband[] = "audio_multiband";
+inline constexpr char ModulationFx[] = "audio_modulation";
+inline constexpr char StereoFix[] = "audio_stereo_fixer";
 } // namespace afxid
 
 /// Parameter keys (stored in EffectInstance::params). All audio effect parameters are plain
@@ -91,6 +95,17 @@ inline constexpr char Tone[] = "tone"; ///< percent
 inline constexpr char DistMode[] = "mode"; ///< afxchoice::DistSoft / DistHard / DistCrush / DistTube
 inline constexpr char Oversampling[] = "oversampling"; ///< afxchoice::OsOff / Os2 / Os4 (Distortion)
 inline constexpr char MonoBelowHz[] = "mono_below_hz"; ///< 0 = off
+// De-Hummer, Multiband Compressor and Stereo Fixer (spec 386).
+inline constexpr char Harmonics[] = "harmonics";
+inline constexpr char LowCrossHz[] = "low_cross_hz";
+inline constexpr char HighCrossHz[] = "high_cross_hz";
+inline constexpr char LowThreshDb[] = "low_threshold_db";
+inline constexpr char MidThreshDb[] = "mid_threshold_db";
+inline constexpr char HighThreshDb[] = "high_threshold_db";
+inline constexpr char LowRatio[] = "low_ratio";
+inline constexpr char MidRatio[] = "mid_ratio";
+inline constexpr char HighRatio[] = "high_ratio";
+inline constexpr char Balance[] = "balance"; ///< percent, -100 left ... +100 right
 } // namespace afxkeys
 
 /// Choice values of the Noise Reduction effect.
@@ -99,6 +114,14 @@ inline constexpr char NrAuto[] = "auto";
 inline constexpr char NrLearn[] = "learn";
 inline constexpr char NrRnnoise[] = "rnnoise";
 inline constexpr char NrGate[] = "gate";
+inline constexpr char ModTremolo[] = "tremolo";
+inline constexpr char ModAutoPan[] = "autopan";
+inline constexpr char ModVibrato[] = "vibrato";
+inline constexpr char FixStereo[] = "stereo";
+inline constexpr char FixSwap[] = "swap";
+inline constexpr char FixLeft[] = "left";
+inline constexpr char FixRight[] = "right";
+inline constexpr char FixMono[] = "mono";
 inline constexpr char LvSlow[] = "slow";
 inline constexpr char LvMedium[] = "medium";
 inline constexpr char LvFast[] = "fast";

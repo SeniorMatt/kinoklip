@@ -47,3 +47,15 @@ a reverb in a **track slot** also rings out after the last clip.
 Mix at 0 leaves the sound untouched. Hover a control to see what it does.
 
 Buses have no slots yet.
+
+## De-Hummer, Multiband Compressor, Modulation and Stereo Fixer
+
+They change nothing until you move a control.
+
+- **De-Hummer**: set Frequency to the mains frequency (50 Hz or 60 Hz), then raise **Amount**.
+  Use more Harmonics for a buzz. The curve shows what is cut.
+- **Multiband Compressor**: lows, mids and highs each have a Threshold, Ratio and Gain. Lower
+  one Threshold to hold that part down; the curves show level in against level out.
+- **Modulation**: Tremolo, Auto Pan or Vibrato, with Rate and Depth.
+- **Stereo Fixer**: swap the channels, use one side on both (a microphone recorded on one
+  channel only), mix to mono, or move the Balance.

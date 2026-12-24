@@ -15,6 +15,7 @@
 #include "render/Dynamics.h"
 #include "render/Equalizer.h"
 #include "render/ModFx.h"
+#include "render/MoreFx.h"
 #include "render/NoiseReduction.h"
 
 #include <algorithm>
@@ -376,6 +377,32 @@ private:
     StereoWidth m_width;
 };
 
+// ---- De-Hummer, Multiband Compressor, Modulation, Stereo Fixer (render/MoreFx.h) ----
+
+/// A processor with settings read from the parameters (Settings::from()).
+template<class Processor, class Settings>
+class SettingsEffect final : public ClipEffect
+{
+public:
+    void configure(const ParamSet& p) override { m_fx.configure(Settings::from(p)); }
+    void reset() override { m_fx.reset(); }
+    void process(float* io, int frames) override { m_fx.process(io, frames); }
+
+private:
+    Processor m_fx;
+};
+
+class StereoFixEffect final : public ClipEffect
+{
+public:
+    void configure(const ParamSet& p) override { m_s = StereoFixSettings::from(p); }
+    void reset() override { }
+    void process(float* io, int frames) override { m_s.process(io, frames); }
+
+private:
+    StereoFixSettings m_s;
+};
+
 // ---- Noise Reduction: RNNoise or the spectral gate (render/NoiseReduction.h) ----
 
 class NoiseReductionEffect final : public ClipEffect
@@ -610,6 +637,14 @@ std::unique_ptr<ClipEffect> create(const QString& type)
         return std::make_unique<DistortionEffect>();
     if (type == QLatin1String(afxid::StereoWidth))
         return std::make_unique<StereoWidthEffect>();
+    if (type == QLatin1String(DeHummerFx))
+        return std::make_unique<SettingsEffect<DeHummer, DeHummerSettings>>();
+    if (type == QLatin1String(Multiband))
+        return std::make_unique<SettingsEffect<MultibandCompressor, MultibandSettings>>();
+    if (type == QLatin1String(ModulationFx))
+        return std::make_unique<SettingsEffect<Modulation, ModulationSettings>>();
+    if (type == QLatin1String(StereoFix))
+        return std::make_unique<StereoFixEffect>();
     return nullptr;
 }
 

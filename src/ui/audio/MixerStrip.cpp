@@ -1215,6 +1215,8 @@ void MixerStrip::rebuildSlots(const TimelineData& d)
             slotText = tr("Denoise");
         else if (fx.type == QLatin1String(afxid::StereoWidth))
             slotText = tr("Width");
+        else if (fx.type == QLatin1String(afxid::Multiband))
+            slotText = tr("Multiband");
         textfit::setElidedText(label, slotText,
             tr("%1: double-click to open its controls in the Inspector").arg(name));
         if (!fx.enabled) { // bypassed: italic (a disabled label would take no double-click)
