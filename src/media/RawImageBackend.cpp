@@ -162,11 +162,14 @@ bool binMosaic(LibRaw& raw, LinearRaw& out)
     if (!count[0] || !count[1] || !count[2]) {
         return false;
     }
+    const std::array<float, 3> share {
+        1.0f / float(count[0]), 1.0f / float(count[1]), 1.0f / float(count[2])};
     const size_t pitch = sizes.raw_pitch / sizeof(ushort);
     const ushort* first = mosaic + size_t(sizes.top_margin) * pitch + sizes.left_margin;
     out.camera.resize(size_t(out.width) * out.height * 3);
-    ushort* to = out.camera.data();
-    for (int y = 0; y < out.height; ++y) {
+    rawInBands(out.height, [&](int firstRow, int endRow) {
+    ushort* to = out.camera.data() + size_t(firstRow) * out.width * 3;
+    for (int y = firstRow; y < endRow; ++y) {
         const ushort* top = first + size_t(2 * y) * pitch;
         const ushort* bottom = top + pitch;
         for (int x = 0; x < out.width; ++x, to += 3) {
@@ -179,10 +182,11 @@ bool binMosaic(LibRaw& raw, LinearRaw& out)
                         65535.0f);
             }
             for (int c = 0; c < 3; ++c) {
-                to[c] = ushort(sum[size_t(c)] / float(count[size_t(c)]) + 0.5f);
+                to[c] = ushort(sum[size_t(c)] * share[size_t(c)] + 0.5f);
             }
         }
     }
+    });
     return true;
 }
 
@@ -322,7 +326,8 @@ bool developRawFile(const QString& path, const RawOptions& options, LoadedImage&
     std::vector<float> rgb(pixels * 3);
     const std::array<float, 3> gain {top[0] / 65535.0f, top[1] / 65535.0f, top[2] / 65535.0f};
     const auto& m = linear->toRgb;
-    for (size_t p = 0; p < pixels; ++p) {
+    rawInBands(linear->height, [&](int firstRow, int endRow) {
+    for (size_t p = size_t(firstRow) * linear->width; p < size_t(endRow) * linear->width; ++p) {
         const ushort* in = linear->camera.data() + p * 3;
         std::array<float, 3> camera {
             float(in[0]) * gain[0], float(in[1]) * gain[1], float(in[2]) * gain[2]};
@@ -341,6 +346,7 @@ bool developRawFile(const QString& path, const RawOptions& options, LoadedImage&
                 0.0f, m[i][0] * camera[0] + m[i][1] * camera[1] + m[i][2] * camera[2]);
         }
     }
+    });
     developRaw(rgb, linear->width, linear->height, settings, linear->baselineExposure,
         &result.image, &result.extended);
     result.backend = ImageBackend::Raw;

@@ -683,6 +683,26 @@ private slots:
         }
     }
 
+    void benchmarkParts()
+    {
+        std::vector<float> rgb(size_t(1920) * 1080 * 3, 0.3f);
+        QImage picture, extended;
+        QElapsedTimer timer;
+        timer.start();
+        media::developRaw(rgb, 1920, 1080, clipSettings(), 0.0, &picture, &extended);
+        qInfo("BENCH development of 1080p alone: %.1f ms", double(timer.nsecsElapsed()) / 1e6);
+        QTemporaryDir dir;
+        Dng dng;
+        dng.width = 3840;
+        dng.height = 2160;
+        dng.bits = 12;
+        const QString file = dir.filePath(QStringLiteral("a.dng"));
+        QVERIFY(writeDng(file, dng));
+        timer.restart();
+        QVERIFY(!develop(file, clipSettings(), true).image.isNull());
+        qInfo("BENCH 4K packed, half frame, first read: %.1f ms", double(timer.nsecsElapsed()) / 1e6);
+    }
+
     void formShowsAndChanges()
     {
         CameraRawForm form;

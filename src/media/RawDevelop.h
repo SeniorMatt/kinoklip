@@ -11,6 +11,7 @@
 #include <QString>
 
 #include <array>
+#include <functional>
 #include <vector>
 
 namespace kk::media {
@@ -66,6 +67,9 @@ struct DngTags
 
 /// Temperature and tint of the preset @p wb (Custom and As Shot: @p settings' own values).
 [[nodiscard]] std::array<int, 2> rawPresetWhite(const CameraRaw& settings);
+
+/// Runs @p work over [0, rows) in bands on several threads (the caller's one of them).
+void rawInBands(int rows, const std::function<void(int first, int end)>& work);
 
 /// Develops a demosaiced linear picture (@p rgb: width * height * 3 values, 1.0 = white, sRGB
 /// primaries): exposure, highlights, shadows, sRGB curve, sharpening. @p picture gets the 8-bit
