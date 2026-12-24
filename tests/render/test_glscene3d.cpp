@@ -16,7 +16,11 @@
 #include "render/GlScene3D.h"
 #include "render/TimelineEval.h"
 
+#include <QElapsedTimer>
 #include <QFile>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QOffscreenSurface>
 #include <QOpenGLContext>
 #include <QTemporaryDir>
@@ -253,6 +257,101 @@ Case caseNamed(const QString& name)
     return c;
 }
 
+constexpr int kSide = 224, kBones = 60; ///< 50,176 vertices
+
+/// A tall strip of kSide x kSide vertices on a chain of kBones bones that curls up and back.
+QByteArray characterGltf()
+{
+    QByteArray data;
+    QJsonArray views, accessors;
+    const auto add = [&](const void* bytes, qsizetype size, int componentType, int count,
+                         const char* type) {
+        while (data.size() % 4)
+            data += '\0';
+        views << QJsonObject {{"buffer", 0}, {"byteOffset", int(data.size())},
+            {"byteLength", int(size)}};
+        data.append(static_cast<const char*>(bytes), size);
+        accessors << QJsonObject {{"bufferView", int(views.size()) - 1},
+            {"componentType", componentType}, {"count", count}, {"type", type}};
+        return int(accessors.size()) - 1;
+    };
+    const float step = 1.0f / kBones;
+    std::vector<float> pos, nor, weights;
+    std::vector<quint8> joints;
+    std::vector<quint32> indices;
+    for (int y = 0; y < kSide; ++y) {
+        for (int x = 0; x < kSide; ++x) {
+            const float u = float(x) / (kSide - 1), v = float(y) / (kSide - 1);
+            pos.insert(pos.end(), {(u - 0.5f) * 0.3f, v - 0.5f, 0.02f * std::sin(u * 9)});
+            nor.insert(nor.end(), {0, 0, 1});
+            const float bone = std::min(v * kBones, float(kBones) - 1.001f);
+            const int a = int(bone), b = std::min(a + 1, kBones - 1);
+            joints.insert(joints.end(), {quint8(a), quint8(b), 0, 0});
+            weights.insert(weights.end(), {1 - (bone - a), bone - a, 0, 0});
+            if (x + 1 < kSide && y + 1 < kSide) {
+                const quint32 i = quint32(y * kSide + x);
+                indices.insert(indices.end(),
+                    {i, i + 1, i + kSide + 1, i, i + kSide + 1, i + kSide});
+            }
+        }
+    }
+    const int n = kSide * kSide;
+    const int aPos = add(pos.data(), qsizetype(pos.size() * 4), 5126, n, "VEC3");
+    const int aNor = add(nor.data(), qsizetype(nor.size() * 4), 5126, n, "VEC3");
+    const int aJoints = add(joints.data(), qsizetype(joints.size()), 5121, n, "VEC4");
+    const int aWeights = add(weights.data(), qsizetype(weights.size() * 4), 5126, n, "VEC4");
+    const int aIndices = add(
+        indices.data(), qsizetype(indices.size() * 4), 5125, int(indices.size()), "SCALAR");
+    std::vector<float> inverse;
+    for (int j = 0; j < kBones; ++j)
+        inverse.insert(inverse.end(),
+            {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0.5f - j * step, 0, 1});
+    const int aInverse
+        = add(inverse.data(), qsizetype(inverse.size() * 4), 5126, kBones, "MAT4");
+    const float times[] = {0, 0.5f, 1};
+    const int aTimes = add(times, sizeof times, 5126, 3, "SCALAR");
+    const float half = float(std::sin(0.02)), full = float(std::cos(0.02));
+    const float turns[] = {0, 0, 0, 1, 0, 0, half, full, 0, 0, 0, 1};
+    const int aTurns = add(turns, sizeof turns, 5126, 3, "VEC4");
+
+    QJsonArray nodes {QJsonObject {{"mesh", 0}, {"skin", 0}}};
+    QJsonArray bones, channels;
+    for (int j = 0; j < kBones; ++j) {
+        QJsonObject node {{"translation", QJsonArray {0, j ? step : -0.5f, 0}}};
+        if (j + 1 < kBones)
+            node["children"] = QJsonArray {j + 2};
+        nodes << node;
+        bones << j + 1;
+        channels << QJsonObject {{"sampler", 0},
+            {"target", QJsonObject {{"node", j + 1}, {"path", "rotation"}}}};
+    }
+    return QJsonDocument(QJsonObject {
+        {"asset", QJsonObject {{"version", "2.0"}}},
+        {"scene", 0},
+        {"scenes", QJsonArray {QJsonObject {{"nodes", QJsonArray {0, 1}}}}},
+        {"nodes", nodes},
+        {"skins", QJsonArray {QJsonObject {{"joints", bones}, {"inverseBindMatrices", aInverse}}}},
+        {"meshes",
+            QJsonArray {QJsonObject {{"primitives",
+                QJsonArray {QJsonObject {{"attributes",
+                                             QJsonObject {{"POSITION", aPos}, {"NORMAL", aNor},
+                                                 {"JOINTS_0", aJoints}, {"WEIGHTS_0", aWeights}}},
+                    {"indices", aIndices}}}}}}},
+        {"animations",
+            QJsonArray {QJsonObject {{"channels", channels},
+                {"samplers",
+                    QJsonArray {QJsonObject {{"input", aTimes}, {"output", aTurns}}}}}}},
+        {"buffers",
+            QJsonArray {QJsonObject {{"byteLength", int(data.size())},
+                {"uri",
+                    QString::fromLatin1(
+                        "data:application/octet-stream;base64," + data.toBase64())}}}},
+        {"bufferViews", views},
+        {"accessors", accessors},
+    })
+        .toJson(QJsonDocument::Compact);
+}
+
 } // namespace
 
 class TestGlScene3D : public QObject
@@ -387,6 +486,59 @@ private slots:
                            << light(s3::LightType::Directional);
             compareBoth(c);
         }
+    }
+
+    /// Spec 384: a skinned character with 50,000 vertices and 60 bones: the card and the
+    /// rasterizer give the same moving picture, and its bones are quick to apply.
+    void skinnedCharacter()
+    {
+        QTemporaryDir tmp;
+        QFile file(tmp.filePath("character.gltf"));
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write(characterGltf());
+        file.close();
+        Composition comp;
+        const quint64 node = co::addNode(comp, nodetypes::Model3D, {});
+        comp.node(node)->params.setStatic(k::ModelPath, file.fileName());
+        const auto at = [&](int frame) {
+            Case c;
+            c.options.samples = 1;
+            c.scene = s3::buildScene(comp, node, frame, kSize, QSizeF(kSize), 1.0, 25.0);
+            c.scene.lights << light(s3::LightType::Ambient, 0.3f)
+                           << light(s3::LightType::Directional);
+            return c;
+        };
+        const Case first = at(3);
+        QVERIFY2(first.scene.errors.isEmpty(), qPrintable(first.scene.errors.join(' ')));
+        QCOMPARE(first.scene.meshes.value(0).positions.size(), qsizetype(kSide) * kSide);
+        compareBoth(first);
+        const Case bent = at(12);
+        compareBoth(bent);
+        QVERIFY(gpu(first) != gpu(bent));
+
+        // Frames that were not drawn before: bones, upload and drawing.
+        QElapsedTimer clock;
+        double bones = 0, card = 0;
+        constexpr int kFrames = 8;
+        for (int i = 0; i < kFrames; ++i) {
+            clock.start();
+            const Case c = at(14 + i);
+            bones += clock.nsecsElapsed() / 1e6;
+            clock.start();
+            QVERIFY(!gpu(c).isNull());
+            card += clock.nsecsElapsed() / 1e6;
+        }
+        clock.start();
+        QVERIFY(!cpu(at(23)).isNull());
+        const double soft = clock.nsecsElapsed() / 1e6;
+        const QString times = QStringLiteral("per frame: scene with bones %1 ms, card path %2 ms, "
+                                             "processor path (with bones) %3 ms")
+                                  .arg(bones / kFrames)
+                                  .arg(card / kFrames)
+                                  .arg(soft);
+        qInfo("%s", qPrintable(times));
+        // Applying the bones alone must leave a frame at 25 fps plenty of time.
+        QVERIFY2(bones / kFrames < 40, qPrintable(times));
     }
 
     void whatItCannotDrawIsRefused()
