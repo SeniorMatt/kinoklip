@@ -30,7 +30,7 @@ Q_SIGNALS:
 
 private:
     void read();
-    void show();
+    void showValues();
 
     CameraRaw m_settings;
     bool m_showing = false;
