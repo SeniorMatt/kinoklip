@@ -29,6 +29,11 @@ struct Lut
     std::vector<std::array<float, 3>> cube; ///< 1.0 = the light that encodes to 1.0
     std::array<float, kSteps + 2> encode; ///< 0..255
     float black = 0.f;
+    /// The gamut map clips (a kink no table follows well): it and the matrix after it are
+    /// left out of the cube and done for every pixel.
+    bool map = false;
+    float m3[9];
+    float luma[3];
 };
 
 std::shared_ptr<const Lut> lutFor(const cm::CstParams& params)
@@ -45,6 +50,17 @@ std::shared_ptr<const Lut> lutFor(const cm::CstParams& params)
     const auto inCurve = cm::Transfer(params.inTf);
     const auto outCurve = cm::Transfer(params.outTf);
     const float top = std::max(cm::decode(outCurve, 1.f), 1e-6f);
+    // (Not for HLG output, whose inverse OOTF sits between the two.)
+    cm::CstParams cube = params;
+    lut->map = params.gmap == int(cm::GamutMap::Saturation)
+        && !(params.invOotf && outCurve == cm::Transfer::Hlg);
+    if (lut->map) {
+        cube.gmap = int(cm::GamutMap::None);
+        const float identity[9] {1, 0, 0, 0, 1, 0, 0, 0, 1};
+        std::copy_n(identity, 9, cube.m3);
+        std::copy_n(params.m3, 9, lut->m3);
+        std::copy_n(params.lumaOut, 3, lut->luma);
+    }
     for (int i = 0; i <= kSteps; ++i) {
         const float u = float(i) / kSteps;
         lut->encode[size_t(i)]
@@ -62,7 +78,7 @@ std::shared_ptr<const Lut> lutFor(const cm::CstParams& params)
             for (int b = 0; b < kLutSize; ++b) {
                 float lin[3] {decoded[size_t(r)], decoded[size_t(g)], decoded[size_t(b)]};
                 float out[3];
-                cm::cstLinear(params, lin, out);
+                cm::cstLinear(cube, lin, out);
                 lut->cube[n++] = {out[0] / top, out[1] / top, out[2] / top};
             }
         }
@@ -107,9 +123,26 @@ inline void lookUp(const Lut& lut, int r, int g, int b, int (&out)[3])
     const auto& v2 = lut.cube[size_t(base + s1 + s2)];
     const auto& v3 = lut.cube[size_t(base + s1 + s2 + s3)];
     const float w0 = float(256 - f1), w1 = float(f1 - f2), w2 = float(f2 - f3), w3 = float(f3);
+    float t[3];
+    for (size_t c = 0; c < 3; ++c)
+        t[c] = (w0 * v0[c] + w1 * v1[c] + w2 * v2[c] + w3 * v3[c]) * (1.f / 256.f);
+    if (lut.map) {
+        const float lo = std::min({t[0], t[1], t[2]});
+        if (lo < 0.f) { // desaturate towards the luma until nothing is negative
+            const float y
+                = std::max(lut.luma[0] * t[0] + lut.luma[1] * t[1] + lut.luma[2] * t[2], 0.f);
+            const float s = y / (y - lo);
+            for (float& v : t)
+                v = y + s * (v - y);
+        }
+        const float u[3] {t[0], t[1], t[2]};
+        for (int row = 0; row < 3; ++row) {
+            t[row] = lut.m3[row * 3] * u[0] + lut.m3[row * 3 + 1] * u[1]
+                + lut.m3[row * 3 + 2] * u[2];
+        }
+    }
     for (size_t c = 0; c < 3; ++c) {
-        const float light
-            = (w0 * v0[c] + w1 * v1[c] + w2 * v2[c] + w3 * v3[c]) * (1.f / 256.f);
+        const float light = t[c];
         float value = lut.black;
         if (light > 0.f) {
             const float u = std::sqrt(std::sqrt(std::min(light, 1.f))) * kSteps;

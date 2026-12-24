@@ -62,6 +62,18 @@ const QColor kSwatches[] = {QColor(200, 100, 50), QColor(230, 166, 128), QColor(
 
 } // namespace
 
+/// The same colour, as light: within 2 code values, or within 0.6 % of white in linear light
+/// (near black a gamma curve turns that into many code values, which the CPU renderer's 3D
+/// table does not hold).
+static bool sameLight(const Px& a, const Px& b)
+{
+    const auto close = [](int x, int y) {
+        return std::abs(x - y) <= 2
+            || std::abs(std::pow(x / 255.f, 2.4f) - std::pow(y / 255.f, 2.4f)) <= 0.006f;
+    };
+    return close(a.r, b.r) && close(a.g, b.g) && close(a.b, b.b) && a.a == b.a;
+}
+
 class TestColorManagement : public QObject
 {
     Q_OBJECT
@@ -503,11 +515,11 @@ __DEVICE__ float3 transform(int p_Width, int p_Height, int p_X, int p_Y, float p
         for (int i = 0; i < 3; ++i)
             want[i] = int(std::lround(std::clamp(out[i], 0.f, 1.f) * 255.f));
         const Px cpu = draw(*m_cpu);
-        QVERIFY2(near(cpu, want[0], want[1], want[2], 255, 2), describe(cpu));
+        QVERIFY2(sameLight(cpu, {want[0], want[1], want[2], 255}), describe(cpu));
         if (!gpuReady())
             QSKIP("no OpenGL");
         const Px gpu = draw(*m_gpu);
-        QVERIFY2(near(gpu, cpu.r, cpu.g, cpu.b, 255, 3), describe(gpu));
+        QVERIFY2(sameLight(gpu, cpu), describe(gpu));
     }
 
     void managedOutputAndMixedClips()
@@ -760,9 +772,12 @@ __DEVICE__ float3 transform(int p_Width, int p_Height, int p_X, int p_Y, float p
             float out[3];
             cm::cstApply(*params, in, out);
             const QRgb got = fast.pixel(x, 500);
-            QVERIFY(std::abs(qRed(got) - std::clamp(out[0], 0.f, 1.f) * 255.f) <= 2.f);
-            QVERIFY(std::abs(qGreen(got) - std::clamp(out[1], 0.f, 1.f) * 255.f) <= 2.f);
-            QVERIFY(std::abs(qBlue(got) - std::clamp(out[2], 0.f, 1.f) * 255.f) <= 2.f);
+            const auto byte = [](float v) {
+                return int(std::lround(std::clamp(v, 0.f, 1.f) * 255.f));
+            };
+            const Px exact {byte(out[0]), byte(out[1]), byte(out[2]), 255};
+            const Px table {qRed(got), qGreen(got), qBlue(got), 255};
+            QVERIFY2(sameLight(table, exact), describe(table) + " / " + describe(exact));
         }
         qInfo("CPU conversion, 1920x1080: %.1f ms", cpuMs);
         QVERIFY(cpuMs < 2000.0);
