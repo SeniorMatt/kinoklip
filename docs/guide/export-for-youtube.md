@@ -67,6 +67,14 @@ another program), choose **Individual clips** next to **Render** on the Deliver 
 - **In/Out Range** works too: only clips inside it are rendered, cut at its edges.
 - **Add to Render Queue** adds one job for every clip, so the queue shows how far each clip is.
 
+## Chapters and file names
+
+- Put a marker (**M**) where each part starts and name it, then tick **Chapters from markers** on
+  the **File** tab. The video gets one chapter per marker; a "Start" chapter covers the time
+  before the first one. For YouTube, also write the times into the description.
+- The **Filename** can contain `%{Project}`, `%{Timeline}`, `%{Date}` and `%{Time}`; they are
+  filled in when the job is added to the queue.
+
 ## Fix a mistake during a long render
 
 Press **Pause** on the job, fix the timeline, then press **Go Back…** on the job (or **Continue

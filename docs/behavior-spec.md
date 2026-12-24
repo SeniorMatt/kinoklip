@@ -5014,3 +5014,10 @@ The brush is the usual keep / remove stroke of cut-out tools; strokes correct th
 | 380.5 | Colour number fields and channel buttons use darker text in a light colour scheme. | Done (not tested) |
 | 380.6 | Project Manager: an empty folder, an empty Recent list or a search without a match says so. | Done (test_projectmanager anEmptyViewShowsAHint) |
 | 380.7 | Media Storage: right-click a file > Show in File Manager. | Done (not tested) |
+| 380.8 | A panel name too long for its header ends in "..." (the tooltip has all of it); a very narrow viewer header also drops the quality box; the Analyzer box says "Hold" when narrow; the mixer button says "Voice". | Done (not tested) |
+| 380.9 | Preferences > Plugins: the buttons are in two rows, so a long translation does not widen the window past a small screen. | Done (not tested) |
+| 380.10 | Dialogs are measured after their widgets are polished, so long texts in the look's font get their width. | Done (test_dialogsizing) |
+| 380.11 | In dialogs Tab goes down, or to the next column, not back up. | Done (test_dialogsizing tabOrderFollowsTheLayout) |
+| 380.12 | Detect Scene Cuts: Cancel leaves the timeline unchanged. | Done (test_timelinecontroller) |
+| 380.13 | Deliver: %{Project}, %{Timeline}, %{Date} and %{Time} in the file name are filled in when the job is queued. | Done (test_export fileNameTokensAreFilledIn) |
+| 380.14 | Deliver: "Chapters from markers" writes the timeline markers of the range as chapters (MP4, QuickTime, Matroska, WebM), with a "Start" chapter at 0 when the first marker is later. | Done (test_export markersBecomeChapters) |
