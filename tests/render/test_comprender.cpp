@@ -154,6 +154,40 @@ private slots:
         check(c);
     }
 
+    void keptNodePicturesTiming()
+    {
+        // The same job, with and without the kept pictures: a still branch of three nodes
+        // at 1080p under a keyed Blend. Printed, never failing on speed.
+        if (!m_gpu->isGpu())
+            QSKIP("no OpenGL");
+        quint64 noise = 0, merge = 0;
+        Composition c = after(nodetypes::FastNoise, &noise, &merge);
+        const quint64 blur = co::addNodeAfter(c, QStringLiteral("fx:gaussian_blur"), noise).node;
+        QVERIFY(co::addNodeAfter(c, nodetypes::ColorCorrector, blur).node != 0);
+        AnimatedValue& blend = c.node(merge)->params.values[nodekeys::Opacity];
+        blend.setKey(0, 0.2);
+        blend.setKey(40, 0.9);
+        TimelineData tl = emptyTimeline(1920, 1080);
+        ClipData clip = solidClip(tl, QColor(255, 0, 0), 0, 50);
+        clip.composition = c;
+        addClip(tl, TrackType::Video, 0, clip);
+        const auto s = snap(tl);
+        double ms[2] = {0, 0};
+        for (const bool keep : {false, true}) {
+            render::GlComposition::setKeepNodePictures(keep);
+            (void)m_gpu->render(s, 0, {}, Quality::Full, OutputTexture); // warm up
+            QElapsedTimer timer;
+            timer.start();
+            for (int f = 1; f <= 10; ++f)
+                (void)m_gpu->render(s, f, {}, Quality::Full, OutputTexture);
+            (void)m_gpu->renderImage(s, 11); // waits for the card
+            ms[keep] = double(timer.nsecsElapsed()) / 11e6;
+        }
+        render::GlComposition::setKeepNodePictures(true);
+        qInfo("1080p, still branch of 3 nodes: %.1f ms/frame drawn every time, %.1f ms kept",
+            ms[0], ms[1]);
+    }
+
     void mergeHalfTransparentForeground()
     {
         // Background (blue, alpha 50 %) merged over the clip's red picture.

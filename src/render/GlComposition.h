@@ -91,6 +91,8 @@ public:
     }
     /// Node pictures taken from the cache instead of being drawn again, in this process (tests).
     [[nodiscard]] static int keptPictureUses() { return s_keptUses; }
+    /// Off: every node is drawn every time (tests and measurements).
+    static void setKeepNodePictures(bool on) { s_keep = on; }
     /// The renderer's effect lookup (descriptor id -> effect, nullptr when there is none; the
     /// renderer builds an effect on its first use), masks and generators (owned by the
     /// renderer, alive while this is used).
@@ -270,6 +272,7 @@ private:
     std::vector<Kept> m_kept;
     int64_t m_frame = 0; ///< trim() calls so far
     static inline std::atomic<int> s_keptUses {0};
+    static inline std::atomic<bool> s_keep {true};
     int m_depth = 0; ///< current list (0 = unused, 1 = outermost evaluation)
     ClipData m_maskClip; ///< carries one MaskData for GlMasks::apply()
     QSet<QString> m_warned; ///< node types without a GPU implementation, reported once

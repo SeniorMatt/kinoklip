@@ -567,8 +567,10 @@ GlComposition::CachePlan GlComposition::planNodeCache(const CompEval& ev)
     const size_t count = list.size();
     CachePlan plan {std::vector<char>(count, 0), std::vector<char>(count, 0),
         std::vector<std::vector<const CompNode*>>(count)};
-    if (count == 0)
+    if (count == 0 || !s_keep) {
+        std::fill(plan.needed.begin(), plan.needed.end(), char(1));
         return plan;
+    }
     std::vector<const CompNode*> nodes(count);
     std::vector<std::vector<int>> inputs(count);
     std::vector<char> still(count, 0), passes(count, 0), exposed(count, 0);
