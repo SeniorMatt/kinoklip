@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // AudioFeeder — mixer thread keeping the audio ring full.
+#include "playback/Metronome.h"
 #include "playback/AudioFeeder.h"
 
 #include "playback/AudioRing.h"
@@ -454,6 +455,11 @@ void AudioFeeder::run()
             m_meters[size_t(m_meterHead)] = *frame;
             m_meterHead = (m_meterHead + 1) % kMeterFrames;
         }
+
+        // The metronome clicks on what is heard, after the meters; export never passes here.
+        if (rate == 1.0)
+            Metronome::shared().addTo(
+                chunk.data(), kChunkFrames, int(ch), chunkStart, render::AudioMixer::kSampleRate);
 
         lock.lock();
         m_busy = false;
