@@ -560,18 +560,18 @@ private slots:
         };
         QVERIFY(std::abs(x(0) - 1) < 1e-3f);
         QVERIFY(std::abs(x(31) - 1.48f) < 1e-3f);
-        c.node(node)->params.setStatic(k::AnimationOffset, 5);
+        c.node(node)->params.setBase(k::AnimationOffset, 5);
         QVERIFY(std::abs(x(0) - 1.4f) < 1e-3f);
-        c.node(node)->params.setStatic(k::AnimationOffset, 0);
-        c.node(node)->params.setStatic(k::AnimationSpeed, 0.5);
+        c.node(node)->params.setBase(k::AnimationOffset, 0);
+        c.node(node)->params.setBase(k::AnimationSpeed, 0.5);
         QVERIFY(std::abs(x(25) - 2) < 1e-3f);
-        c.node(node)->params.setStatic(k::AnimationSpeed, -1.0);
+        c.node(node)->params.setBase(k::AnimationSpeed, -1.0);
         QVERIFY(std::abs(x(6) - 2.52f) < 1e-3f);
         c.node(node)->params.setStatic(k::LoopAnimation, false);
         QVERIFY(std::abs(x(0) - 3) < 1e-3f);
-        c.node(node)->params.setStatic(k::AnimationSpeed, 1.0);
+        c.node(node)->params.setBase(k::AnimationSpeed, 1.0);
         QVERIFY(std::abs(x(100) - 3) < 1e-3f);
-        c.node(node)->params.setStatic(k::AnimationNumber, 99); // the last one
+        c.node(node)->params.setBase(k::AnimationNumber, 99); // the last one
         QVERIFY(std::abs(x(100) - 1) < 1e-3f);
         c.node(node)->params.setStatic(k::PlayAnimation, false);
         QVERIFY(std::abs(x(100) - 1) < 1e-3f);
