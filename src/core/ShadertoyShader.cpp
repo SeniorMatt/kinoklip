@@ -316,10 +316,6 @@ Source sourceFromId(const QString& id)
 
 namespace {
 
-/// Default of a channel that nothing was chosen for. The Image reads the first buffer that has
-/// code on iChannel0 (the usual wiring), else the clip there; iChannel1-3 are the pictures. A buffer
-/// reads itself on iChannel0 (feedback) unless the text came from an export, which names every
-/// input; the other channels of a buffer are empty.
 /// True when the text names its short readers A to D after the channels they read
 /// ("#define B(U) texture(iChannel1, ...)"): such a shader is wired Buffer A on iChannel0,
 /// Buffer B on iChannel1 and so on in every pass.
@@ -348,6 +344,10 @@ bool isKeyboard(const QString& text, int channel)
     return text.contains(re);
 }
 
+/// Default of a channel that nothing was chosen for. The Image reads the first buffer that has
+/// code on iChannel0 (the usual wiring), else the clip there; iChannel1-3 are the pictures. A buffer
+/// reads itself on iChannel0 (feedback) unless the text came from an export, which names every
+/// input; the other channels of a buffer are empty.
 Source resolved(Source s, int pass, int channel, const bool used[5], bool fromExport,
     bool byLetter)
 {

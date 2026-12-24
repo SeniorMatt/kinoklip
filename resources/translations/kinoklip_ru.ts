@@ -14745,6 +14745,10 @@ Thank you for watching</source>
         <source>Shape %1</source>
         <translation>Фигура %1</translation>
     </message>
+    <message>
+        <source>Shadertoy Mouse</source>
+        <translation>Мышь Shadertoy</translation>
+    </message>
 </context>
 <context>
     <name>kk::CompositingPage</name>
@@ -39320,6 +39324,14 @@ Restart Kinoklip to apply them.</source>
         <source>Overlap Clips</source>
         <translation>Наложить клипы</translation>
     </message>
+    <message>
+        <source>Change Marker Color</source>
+        <translation>Изменить цвет маркера</translation>
+    </message>
+    <message>
+        <source>Delete Markers</source>
+        <translation>Удалить маркеры</translation>
+    </message>
 </context>
 <context>
     <name>kk::TimelineDialogs</name>
@@ -40335,6 +40347,18 @@ Restart Kinoklip to apply them.</source>
     <message>
         <source>Overlap Clips</source>
         <translation>Наложить клипы</translation>
+    </message>
+    <message>
+        <source>Delete Markers</source>
+        <translation>Удалить маркеры</translation>
+    </message>
+    <message>
+        <source>Marker Color</source>
+        <translation>Цвет маркера</translation>
+    </message>
+    <message>
+        <source>Move Markers</source>
+        <translation>Переместить маркеры</translation>
     </message>
 </context>
 <context>
@@ -44229,6 +44253,10 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
         <source>Edit Transform Effect</source>
         <translation>Изменить эффект «Трансформация»</translation>
     </message>
+    <message>
+        <source>Shadertoy Mouse</source>
+        <translation>Мышь Shadertoy</translation>
+    </message>
 </context>
 <context>
     <name>kk::RippleDeleteSilenceDialog</name>
@@ -46238,6 +46266,29 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>The encoder does not accept the advanced settings: %1</source>
         <translation>Кодировщик не принимает расширенные настройки: %1</translation>
+    </message>
+</context>
+<context>
+    <name>kk::Json</name>
+    <message>
+        <source>nested too deeply at byte %1</source>
+        <translation>слишком глубокая вложенность на байте %1</translation>
+    </message>
+    <message>
+        <source>reading stopped at byte %1: %2</source>
+        <translation>чтение остановилось на байте %1: %2</translation>
+    </message>
+    <message>
+        <source>the file ends too early, at byte %1: it is not complete</source>
+        <translation>файл обрывается слишком рано, на байте %1: он неполный</translation>
+    </message>
+    <message>
+        <source>too many values at byte %1</source>
+        <translation>слишком много значений на байте %1</translation>
+    </message>
+    <message>
+        <source>unexpected character %1 at byte %2</source>
+        <translation>неожиданный символ %1 на байте %2</translation>
     </message>
 </context>
 </TS>

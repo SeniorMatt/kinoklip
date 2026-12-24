@@ -14733,6 +14733,10 @@ Gracias por ver</translation>
         <source>Shape %1</source>
         <translation>Forma %1</translation>
     </message>
+    <message>
+        <source>Shadertoy Mouse</source>
+        <translation>Ratón de Shadertoy</translation>
+    </message>
 </context>
 <context>
     <name>kk::CompositingPage</name>
@@ -39294,6 +39298,14 @@ Reiniciar Kinoklip para aplicarlos.</translation>
         <source>Overlap Clips</source>
         <translation>Superponer clips</translation>
     </message>
+    <message>
+        <source>Change Marker Color</source>
+        <translation>Cambiar color del marcador</translation>
+    </message>
+    <message>
+        <source>Delete Markers</source>
+        <translation>Eliminar marcadores</translation>
+    </message>
 </context>
 <context>
     <name>kk::TimelineDialogs</name>
@@ -40309,6 +40321,18 @@ Reiniciar Kinoklip para aplicarlos.</translation>
     <message>
         <source>Overlap Clips</source>
         <translation>Superponer clips</translation>
+    </message>
+    <message>
+        <source>Delete Markers</source>
+        <translation>Eliminar marcadores</translation>
+    </message>
+    <message>
+        <source>Marker Color</source>
+        <translation>Color del marcador</translation>
+    </message>
+    <message>
+        <source>Move Markers</source>
+        <translation>Mover marcadores</translation>
     </message>
 </context>
 <context>
@@ -44202,6 +44226,10 @@ Los clips, marcadores y efectos se mantienen en el mismo momento y los fotograma
         <source>Edit Transform Effect</source>
         <translation>Editar efecto Transformar</translation>
     </message>
+    <message>
+        <source>Shadertoy Mouse</source>
+        <translation>Ratón de Shadertoy</translation>
+    </message>
 </context>
 <context>
     <name>kk::RippleDeleteSilenceDialog</name>
@@ -46210,6 +46238,29 @@ Los clips, marcadores y efectos se mantienen en el mismo momento y los fotograma
     <message>
         <source>The encoder does not accept the advanced settings: %1</source>
         <translation>El codificador no acepta los ajustes avanzados: %1</translation>
+    </message>
+</context>
+<context>
+    <name>kk::Json</name>
+    <message>
+        <source>nested too deeply at byte %1</source>
+        <translation>demasiados niveles anidados en el byte %1</translation>
+    </message>
+    <message>
+        <source>reading stopped at byte %1: %2</source>
+        <translation>la lectura se detuvo en el byte %1: %2</translation>
+    </message>
+    <message>
+        <source>the file ends too early, at byte %1: it is not complete</source>
+        <translation>el archivo termina demasiado pronto, en el byte %1: no está completo</translation>
+    </message>
+    <message>
+        <source>too many values at byte %1</source>
+        <translation>demasiados valores en el byte %1</translation>
+    </message>
+    <message>
+        <source>unexpected character %1 at byte %2</source>
+        <translation>carácter inesperado %1 en el byte %2</translation>
     </message>
 </context>
 </TS>

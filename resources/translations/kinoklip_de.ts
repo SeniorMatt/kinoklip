@@ -14733,6 +14733,10 @@ Danke fürs Zuschauen</translation>
         <source>Shape %1</source>
         <translation>Form %1</translation>
     </message>
+    <message>
+        <source>Shadertoy Mouse</source>
+        <translation>Shadertoy-Maus</translation>
+    </message>
 </context>
 <context>
     <name>kk::CompositingPage</name>
@@ -39294,6 +39298,14 @@ Kinoklip neu starten, um sie anzuwenden.</translation>
         <source>Overlap Clips</source>
         <translation>Clips überlappen</translation>
     </message>
+    <message>
+        <source>Change Marker Color</source>
+        <translation>Markerfarbe ändern</translation>
+    </message>
+    <message>
+        <source>Delete Markers</source>
+        <translation>Marker löschen</translation>
+    </message>
 </context>
 <context>
     <name>kk::TimelineDialogs</name>
@@ -40309,6 +40321,18 @@ Kinoklip neu starten, um sie anzuwenden.</translation>
     <message>
         <source>Overlap Clips</source>
         <translation>Clips überlappen</translation>
+    </message>
+    <message>
+        <source>Delete Markers</source>
+        <translation>Marker löschen</translation>
+    </message>
+    <message>
+        <source>Marker Color</source>
+        <translation>Markerfarbe</translation>
+    </message>
+    <message>
+        <source>Move Markers</source>
+        <translation>Marker verschieben</translation>
     </message>
 </context>
 <context>
@@ -44202,6 +44226,10 @@ Clips, Marker und Effekte bleiben zeitgleich und die Keyframes werden neu getakt
         <source>Edit Transform Effect</source>
         <translation>Transformationseffekt bearbeiten</translation>
     </message>
+    <message>
+        <source>Shadertoy Mouse</source>
+        <translation>Shadertoy-Maus</translation>
+    </message>
 </context>
 <context>
     <name>kk::RippleDeleteSilenceDialog</name>
@@ -46210,6 +46238,29 @@ Clips, Marker und Effekte bleiben zeitgleich und die Keyframes werden neu getakt
     <message>
         <source>The encoder does not accept the advanced settings: %1</source>
         <translation>Der Encoder akzeptiert die erweiterten Einstellungen nicht: %1</translation>
+    </message>
+</context>
+<context>
+    <name>kk::Json</name>
+    <message>
+        <source>nested too deeply at byte %1</source>
+        <translation>zu tief verschachtelt bei Byte %1</translation>
+    </message>
+    <message>
+        <source>reading stopped at byte %1: %2</source>
+        <translation>Lesen bei Byte %1 abgebrochen: %2</translation>
+    </message>
+    <message>
+        <source>the file ends too early, at byte %1: it is not complete</source>
+        <translation>die Datei endet zu früh, bei Byte %1: Sie ist nicht vollständig</translation>
+    </message>
+    <message>
+        <source>too many values at byte %1</source>
+        <translation>zu viele Werte bei Byte %1</translation>
+    </message>
+    <message>
+        <source>unexpected character %1 at byte %2</source>
+        <translation>unerwartetes Zeichen %1 bei Byte %2</translation>
     </message>
 </context>
 </TS>

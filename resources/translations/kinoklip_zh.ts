@@ -14721,6 +14721,10 @@ Thank you for watching</source>
         <source>Shape %1</source>
         <translation>形状 %1</translation>
     </message>
+    <message>
+        <source>Shadertoy Mouse</source>
+        <translation>Shadertoy 鼠标</translation>
+    </message>
 </context>
 <context>
     <name>kk::CompositingPage</name>
@@ -39268,6 +39272,14 @@ Restart Kinoklip to apply them.</source>
         <source>Overlap Clips</source>
         <translation>重叠片段</translation>
     </message>
+    <message>
+        <source>Change Marker Color</source>
+        <translation>更改标记颜色</translation>
+    </message>
+    <message>
+        <source>Delete Markers</source>
+        <translation>删除标记</translation>
+    </message>
 </context>
 <context>
     <name>kk::TimelineDialogs</name>
@@ -40283,6 +40295,18 @@ Restart Kinoklip to apply them.</source>
     <message>
         <source>Overlap Clips</source>
         <translation>重叠片段</translation>
+    </message>
+    <message>
+        <source>Delete Markers</source>
+        <translation>删除标记</translation>
+    </message>
+    <message>
+        <source>Marker Color</source>
+        <translation>标记颜色</translation>
+    </message>
+    <message>
+        <source>Move Markers</source>
+        <translation>移动标记</translation>
     </message>
 </context>
 <context>
@@ -44175,6 +44199,10 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
         <source>Edit Transform Effect</source>
         <translation>编辑变换效果</translation>
     </message>
+    <message>
+        <source>Shadertoy Mouse</source>
+        <translation>Shadertoy 鼠标</translation>
+    </message>
 </context>
 <context>
     <name>kk::RippleDeleteSilenceDialog</name>
@@ -46182,6 +46210,29 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>The encoder does not accept the advanced settings: %1</source>
         <translation>编码器不接受高级设置：%1</translation>
+    </message>
+</context>
+<context>
+    <name>kk::Json</name>
+    <message>
+        <source>nested too deeply at byte %1</source>
+        <translation>在第 %1 字节处嵌套过深</translation>
+    </message>
+    <message>
+        <source>reading stopped at byte %1: %2</source>
+        <translation>读取在第 %1 字节处停止：%2</translation>
+    </message>
+    <message>
+        <source>the file ends too early, at byte %1: it is not complete</source>
+        <translation>文件在第 %1 字节处过早结束：文件不完整</translation>
+    </message>
+    <message>
+        <source>too many values at byte %1</source>
+        <translation>在第 %1 字节处值过多</translation>
+    </message>
+    <message>
+        <source>unexpected character %1 at byte %2</source>
+        <translation>第 %2 字节处出现意外字符 %1</translation>
     </message>
 </context>
 </TS>
