@@ -1581,6 +1581,7 @@ void InspectorPanel::buildEffectSection(
                         : tr("Unknown effect type “%1”.").arg(fx.type)));
             continue;
         }
+        buildLensControls(group, fx, clipId); // camera and lens come first
         for (const ParamDescriptor& p : d->params) {
             if (!p.hidden)
                 group->addParam(ParamRef {clipId, ParamScope::Effect, effectId, p.key}, p, *this);
@@ -1589,7 +1590,6 @@ void InspectorPanel::buildEffectSection(
         buildBackgroundRemovalControls(group, fx, clipId);
         buildObjectRemovalControls(group, fx, clipId);
         buildNoiseReductionControls(group, fx, clipId);
-        buildLensControls(group, fx, clipId);
         if (fx.mask && clipId == m_clipId)
             buildMaskEffectControls(group, c, fx);
     }
