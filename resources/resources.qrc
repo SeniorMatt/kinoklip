@@ -81,6 +81,8 @@
         <file>icons/kinoklip/panel_keyframes.svg</file>
         <file>icons/kinoklip/panel_media_pool.svg</file>
         <file>icons/kinoklip/left_column_full.svg</file>
+        <file>icons/kinoklip/viewer_expand.svg</file>
+        <file>icons/kinoklip/viewer_shrink.svg</file>
         <file>icons/kinoklip/right_column_full.svg</file>
         <file>icons/kinoklip/left_column_half.svg</file>
         <file>icons/kinoklip/right_column_half.svg</file>
@@ -243,6 +245,8 @@
         <file>icons/panel_inspector.svg</file>
         <file>icons/panel_media_pool.svg</file>
         <file>icons/left_column_full.svg</file>
+        <file>icons/viewer_expand.svg</file>
+        <file>icons/viewer_shrink.svg</file>
         <file>icons/right_column_full.svg</file>
         <file>icons/left_column_half.svg</file>
         <file>icons/right_column_half.svg</file>

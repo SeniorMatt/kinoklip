@@ -18,6 +18,10 @@ Best do this at the start, before you edit.
 
 3. Click **Save**. The viewer now shows a tall, narrow picture.
 
+For a bigger picture, click **Expand View** at the right end of the timeline's tool bar (also in
+**Workspace > Show Panel in Workspace**, or the **Viewer** menu in the Streamlined menus). The timeline viewer then takes the full height of the page, with the
+timeline beside it. **Shrink View**, the same button, puts it back above the timeline.
+
 ## 2. Fill the frame
 
 Most clips are filmed in landscape. In a vertical timeline Kinoklip shows the whole of such a

@@ -747,6 +747,13 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
     } else if (target == QLatin1String("edit-single") || target == QLatin1String("edit-dual")) {
         // The viewer mode button in the viewer headers (spec 24.4).
         window.editPage()->setSingleViewer(target == QLatin1String("edit-single"));
+    } else if (target == QLatin1String("edit-expanded")) {
+        // Spec 365: the timeline viewer at the full height of the page, on a 1080x1920 timeline.
+        ProjectSettings vertical = ctx.project->settings();
+        vertical.width = 1080;
+        vertical.height = 1920;
+        ctx.project->setSettings(vertical);
+        window.editPage()->setViewerExpanded(true);
     } else if (target == QLatin1String("edit-left")) {
         // Spec 262: the left column of the Edit page. KK_SCREENSHOT_LEFT=full|half (the toggle
         // left of the Media Pool button), KK_SCREENSHOT_LEFT_PANELS=a comma list of mediapool,

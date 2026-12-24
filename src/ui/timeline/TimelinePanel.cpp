@@ -28,6 +28,7 @@
 #include "ui/timeline/TimelineTabs.h"
 #include "ui/timeline/TimelineWidget.h"
 
+#include <QHBoxLayout>
 #include <QAction>
 #include <QActionGroup>
 #include <QApplication>
@@ -615,6 +616,34 @@ void TimelinePanel::addColorMenu(const char* actionId, std::span<const PaletteCo
         });
     button->setMenu(menu);
     button->setPopupMode(QToolButton::MenuButtonPopup);
+}
+
+void TimelinePanel::addCornerAction(QAction* action)
+{
+    auto* layout = qobject_cast<QBoxLayout*>(m_toolBar->parentWidget()->layout());
+    if (!layout || !action)
+        return;
+    auto* corner = new QToolBar(m_toolBar->parentWidget());
+    corner->setObjectName(QStringLiteral("TimelineCornerBar"));
+    corner->setIconSize(m_toolBar->iconSize());
+    corner->setToolButtonStyle(Qt::ToolButtonIconOnly);
+    corner->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
+    corner->addAction(action);
+    if (style::resolveLook()) {
+        corner->setFixedHeight(style::kTimelineToolbarHeight);
+        if (auto* button = qobject_cast<QToolButton*>(corner->widgetForAction(action))) {
+            button->setFixedSize(40, style::kTimelineToolbarHeight - 2);
+            button->setProperty("kkFrameless", true);
+        }
+    }
+    const int index = layout->indexOf(m_toolBar);
+    layout->removeWidget(m_toolBar);
+    auto* row = new QHBoxLayout;
+    row->setContentsMargins(0, 0, 0, 0);
+    row->setSpacing(0);
+    row->addWidget(m_toolBar, 1);
+    row->addWidget(corner);
+    layout->insertLayout(index, row);
 }
 
 QWidget* TimelinePanel::makeViewOptionsButton()

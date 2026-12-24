@@ -169,7 +169,7 @@ void ViewerPanel::zoomToFit()
 }
 
 namespace {
-/// Shrink View shows the picture at this fraction of the fitted size (issue #94).
+/// Zoom Out for Handles shows the picture at this fraction of the fitted size (issue #94).
 constexpr double kShrinkViewFactor = 0.7;
 } // namespace
 
@@ -199,7 +199,7 @@ void ViewerPanel::applyView(double zoom, QPointF pan)
 {
     const QRect before = m_surface->pictureRect();
     m_surface->setView(zoom, pan);
-    // A zoom other than the one Shrink View chose (preset, wheel, Fit) ends the mode.
+    // A zoom other than the one Zoom Out for Handles chose (preset, wheel, Fit) ends the mode.
     if (m_shrinkZoom > 0.0 && std::abs(zoomFactor() - m_shrinkZoom) > 1e-9)
         m_shrinkZoom = 0.0;
     updateZoomBox();

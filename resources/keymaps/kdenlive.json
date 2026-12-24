@@ -237,6 +237,7 @@
         "view.single_viewer": [],
         "view.left_column_full_height": [],
         "view.right_column_full_height": [],
+        "view.expand_viewer": [],
         "view.toggle_source_timeline": ["Q"],
         "view.fullscreen_viewer": ["Ctrl+F"],
         "view.viewer_zoom_fit": ["Z"],

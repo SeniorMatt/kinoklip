@@ -499,7 +499,7 @@ ViewerPanel::ViewerPanel(Mode mode, AppContext& ctx, QWidget* parent)
         m_dragAudio = makeHandle(QStringLiteral("ViewerDragAudio"), QStringLiteral("waveform"),
             tr("Drag the audio of the marked range to the timeline"), SourcePart::Audio);
     }
-    // Shrink View: a toggle at the right end of the transport row (an icon, so it needs little room).
+    // Zoom Out for Handles (spec 284): a toggle at the right end of the transport row (an icon, so it needs little room).
     bar->addSpacing(metrics::kSpaceM);
     m_shrinkButton = new QToolButton;
     m_shrinkButton->setObjectName(QStringLiteral("ViewerShrinkView"));
@@ -508,9 +508,9 @@ ViewerPanel::ViewerPanel(Mode mode, AppContext& ctx, QWidget* parent)
     m_shrinkButton->setFocusPolicy(Qt::NoFocus);
     m_shrinkButton->setIconSize(QSize(transportIconSize(), transportIconSize()));
     m_shrinkButton->setIcon(icon(QStringLiteral("shrink_view")));
-    m_shrinkButton->setToolTip(tr("Shrink View: show the picture smaller, with room around the "
-                                  "frame for on-screen controls"));
-    m_shrinkButton->setAccessibleName(tr("Shrink View"));
+    m_shrinkButton->setToolTip(tr("Zoom Out for Handles: show the picture smaller, with room "
+                                  "around the frame for on-screen controls"));
+    m_shrinkButton->setAccessibleName(tr("Zoom Out for Handles"));
     connect(m_shrinkButton, &QToolButton::clicked, this, [this](bool on) { setShrinkView(on); });
     bar->addWidget(m_shrinkButton);
     m_rateLabel = new QLabel;
@@ -796,7 +796,7 @@ void ViewerPanel::fitMarksLabel()
 {
     // On a narrow viewer (two viewers side by side on a 1366 px screen) the buttons first move
     // closer together, then whole items give way instead of being squeezed over each other: the
-    // marks and duration, then Shrink View, then the on-screen controls menu.
+    // marks and duration, then Zoom Out for Handles, then the on-screen controls menu.
     if (!m_marksLabel || !m_transport || !m_transport->layout())
         return;
     QLayout* bar = m_transport->layout();

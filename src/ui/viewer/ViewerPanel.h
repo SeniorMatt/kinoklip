@@ -149,7 +149,7 @@ public:
     [[nodiscard]] QPointF pan() const;
     /// Fit to window (Shift+Z with focus in the viewer, the header's Fit, middle double-click).
     void zoomToFit();
-    /// Shrink View (issue #94): shows the picture at 70 % of its fitted size, centred, so the
+    /// Zoom Out for Handles (issue #94): shows the picture at 70 % of its fitted size, centred, so the
     /// handles of the on-screen controls and the area around the frame stay within reach (vertical
     /// video, transforms that leave the frame). Off returns to Fit. Any other zoom or pan change
     /// turns it off.
@@ -428,8 +428,8 @@ private:
     QLabel* m_marksLabel = nullptr;
     QComboBox* m_zoomBox = nullptr;
     QToolButton* m_onScreenButton = nullptr; ///< on-screen controls menu (timeline viewer)
-    QToolButton* m_shrinkButton = nullptr; ///< Shrink View toggle in the transport row
-    double m_shrinkZoom = 0.0;             ///< the zoom factor Shrink View set (0: off)
+    QToolButton* m_shrinkButton = nullptr; ///< Zoom Out for Handles toggle in the transport row
+    double m_shrinkZoom = 0.0;             ///< the zoom factor Zoom Out for Handles set (0: off)
     QComboBox* m_qualityBox = nullptr;
     QToolButton* m_playButton = nullptr;
     QToolButton* m_reverseButton = nullptr;

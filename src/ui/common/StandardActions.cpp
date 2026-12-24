@@ -339,6 +339,7 @@ const ActionSpec kActions[] = {
     {"view.panels", "view.toggle_media_pool", QT_TRANSLATE_NOOP("kk::StandardActions", "Media Pool"), "panel_media_pool", true},
     {"view.panels", "view.left_column_full_height", QT_TRANSLATE_NOOP("kk::StandardActions", "Full Height Left Column"), "left_column_full", true},
     {"view.panels", "view.right_column_full_height", QT_TRANSLATE_NOOP("kk::StandardActions", "Full Height Right Column"), "right_column_full", true},
+    {"view.panels", "view.expand_viewer", QT_TRANSLATE_NOOP("kk::StandardActions", "Expand View"), "viewer_expand", false},
     {"view.panels", "view.toggle_effects",   QT_TRANSLATE_NOOP("kk::StandardActions", "Effects"), "panel_effects", true},
     {"view.panels", "view.toggle_edit_index", QT_TRANSLATE_NOOP("kk::StandardActions", "Edit Index"), "panel_edit_index", true},
     {"view.panels", "view.toggle_transcript", QT_TRANSLATE_NOOP("kk::StandardActions", "Transcript"), "panel_transcript", true},

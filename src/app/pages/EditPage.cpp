@@ -85,6 +85,11 @@ constexpr int kRowsLayoutVersion = 3; ///< oldest version whose row heights are 
 int topRowHeight() { return style::resolveLook() ? 486 : 474; }
 int bottomRowHeight() { return style::resolveLook() ? 487 : 506; }
 constexpr int kMixerWidth = 260;
+// Expand View (spec 365): the viewer's title and transport rows, its narrowest default width
+// (the transport buttons fit) and the most of the page it takes by default.
+constexpr int kViewerChromeHeight = 90;
+constexpr int kExpandedViewerMinWidth = 360;
+constexpr int kExpandedViewerMaxPercent = 45;
 constexpr int kKeyframesMinDockHeight = 160; ///< below this a shown docked panel is resized
 /// Room kept for two viewers next to the default columns. A constant, not the viewers' size
 /// hints: those change while a viewer is hidden, and the columns must match in both modes.
@@ -236,6 +241,12 @@ EditPage::EditPage(AppContext& ctx, QWidget* parent)
     m_outer->addWidget(m_main);
     m_outer->setStretchFactor(0, 1);
     layout->addWidget(m_outer);
+    m_viewerColumn = makeSplitter(Qt::Vertical);
+    m_viewerColumn->setObjectName(QStringLiteral("EditViewerColumn"));
+    m_viewerColumn->setParent(this);
+    m_viewerColumn->hide();
+    if (ctx.actions && ctx.actions->contains(QStringLiteral("view.expand_viewer")))
+        m_timeline->addCornerAction(ctx.actions->action(QStringLiteral("view.expand_viewer")));
 
     m_panels = {
         {PanelId::MediaPool, m_mediaPool},
@@ -476,11 +487,23 @@ void EditPage::showSourceInSingleViewer(bool source)
 
 void EditPage::updateViewers()
 {
+    placeViewers(); // single mode: the source viewer joins the expanded column
     const bool hasClip = !m_sourceViewer->sourceMedia().isEmpty();
     const bool showSource = !m_singleViewer || (m_singleShowsSource && hasClip);
     const bool showTimeline = !m_singleViewer || !showSource;
     if (showSource == !m_sourceViewer->isHidden() && showTimeline == !m_timelineViewer->isHidden())
         return;
+    if (m_viewerExpanded) {
+        m_rowBeforeExpand.clear(); // made for other viewers
+        m_sourceViewer->setVisible(showSource);
+        m_timelineViewer->setVisible(showTimeline);
+        updateColumns();
+        if (m_defaultWidths && m_topRowLaidOut)
+            applyDefaultWidths();
+        if (showSource && !showTimeline && ViewerPanel::activeViewer() == m_timelineViewer)
+            m_sourceViewer->activate();
+        return;
+    }
     // Before the first layout (a stored single viewer mode restored at start-up) the sizes are
     // not known yet: only the visibility changes, and the side columns get their stored or
     // default widths when the row is laid out.
@@ -523,6 +546,8 @@ void EditPage::showEvent(QShowEvent* event)
         if (!m_heightsRestored)
             applyDefaultHeights();
     }
+    if (m_viewerNeedsWidth)
+        applyViewerWidth();
 }
 
 void EditPage::applyDefaultWidths()
@@ -531,8 +556,10 @@ void EditPage::applyDefaultWidths()
     if (width <= 0)
         return;
     static_cast<PanelSplitter*>(m_topRow)->fitPanels(); // the minimums still belong to the old width
+    // With the viewer expanded the columns keep the widths they have on the whole page.
+    const int page = m_viewerExpanded ? std::max(width, m_outer->width()) : width;
     const auto scaled
-        = [width](int reference) { return int(qint64(reference) * width / kReferenceWidth); };
+        = [page](int reference) { return int(qint64(reference) * page / kReferenceWidth); };
     // The left column is wider while the docked Keyframes panel is in it (curve editor room).
     const bool keyframesDocked = !PopOut::floating(m_keyframes) && m_keyframesShown;
     int left = scaled(keyframesDocked ? kKeyframesMinColumnWidth : kLeftColumnWidth);
@@ -547,7 +574,8 @@ void EditPage::applyDefaultWidths()
         right = 0;
     const int sides
         = (m_leftColumn->isHidden() ? 0 : left) + (m_rightColumn->isHidden() ? 0 : right);
-    const int excess = sides + kTwoViewersMinWidth - width;
+    const int excess
+        = sides + (m_viewerExpanded ? kTwoViewersMinWidth / 2 : kTwoViewersMinWidth) - width;
     if (excess > 0 && sides > 0) {
         // In a small window the media pool must still show whole thumbnails; the viewers' tool rows
         // close up and drop items there (ViewerPanel::fitMarksLabel()).
@@ -556,16 +584,20 @@ void EditPage::applyDefaultWidths()
         right = std::max(0, right - int(qint64(right) * excess / sides));
     }
     // The viewers share the rest; a hidden viewer (single viewer mode) gets nothing.
-    const bool source = !PopOut::gone(m_sourceViewer);
-    const bool program = !PopOut::gone(m_timelineViewer);
+    const int sourceIndex = m_topRow->indexOf(PopOut::slot(m_sourceViewer));
+    const int programIndex = m_topRow->indexOf(PopOut::slot(m_timelineViewer));
+    const bool source = sourceIndex >= 0 && !PopOut::gone(m_sourceViewer);
+    const bool program = programIndex >= 0 && !PopOut::gone(m_timelineViewer);
     const int viewers = std::max(0, width - left - right);
     const int sourceWidth = source ? (program ? viewers / 2 : viewers) : 0;
     const int programWidth = program ? viewers - sourceWidth : 0;
     QList<int> sizes(m_topRow->count(), 0);
     if (leftInRow)
         sizes[m_topRow->indexOf(m_leftColumn)] = left;
-    sizes[m_topRow->indexOf(PopOut::slot(m_sourceViewer))] = sourceWidth;
-    sizes[m_topRow->indexOf(PopOut::slot(m_timelineViewer))] = programWidth;
+    if (sourceIndex >= 0)
+        sizes[sourceIndex] = sourceWidth;
+    if (programIndex >= 0)
+        sizes[programIndex] = programWidth;
     if (rightInRow)
         sizes[m_topRow->indexOf(m_rightColumn)] = right;
     m_topRow->setSizes(sizes);
@@ -595,6 +627,8 @@ void EditPage::setPanelVisible(PanelId id, bool visible)
     if (!panel || panel->isHidden() == !visible)
         return;
     panel->setVisible(visible);
+    if (m_viewerExpanded)
+        m_rowBeforeExpand.clear(); // sized for other panels
     // With the right column at full height the Mixer opens inside it, like the Inspector (#69).
     if (id == PanelId::Mixer && visible && m_rightFullHeight && !mixerInRightColumn()) {
         placeMixer(true);
@@ -885,6 +919,86 @@ void EditPage::placeMixer(bool inRightColumn)
     }
 }
 
+void EditPage::setViewerExpanded(bool expanded)
+{
+    if (expanded == m_viewerExpanded)
+        return;
+    m_viewerExpanded = expanded;
+    if (expanded) {
+        m_rowBeforeExpand = m_topRowLaidOut ? m_topRow->sizes() : QList<int>();
+        m_outerBeforeExpand = m_outer->sizes();
+        m_outer->insertWidget(m_outer->indexOf(m_main) + 1, m_viewerColumn);
+        m_outer->setStretchFactor(m_outer->indexOf(m_viewerColumn), 0);
+        m_viewerColumn->show();
+        placeViewers();
+        updateColumns();
+        m_viewerNeedsWidth = true;
+        applyViewerWidth();
+    } else {
+        placeViewers();
+        m_viewerNeedsWidth = false;
+        m_viewerColumn->hide();
+        m_viewerColumn->setParent(this); // out of m_outer, whose saved states do not count it
+        m_topRow->show();
+        updateColumns();
+        if (m_outerBeforeExpand.size() == m_outer->count())
+            PanelSplitter::setOpenSizes(m_outer, m_outerBeforeExpand);
+        if (m_topRowLaidOut) {
+            if (m_rowBeforeExpand.size() == m_topRow->count())
+                PanelSplitter::setOpenSizes(m_topRow, m_rowBeforeExpand);
+            else
+                applyDefaultWidths();
+        }
+    }
+    Q_EMIT viewerExpandedChanged(expanded);
+}
+
+void EditPage::placeViewers()
+{
+    // The slots move: a floating viewer's placeholder, so that it docks where it belongs now.
+    QWidget* source = PopOut::slot(m_sourceViewer);
+    QWidget* program = PopOut::slot(m_timelineViewer);
+    const int first = m_topRow->indexOf(m_leftColumn) >= 0 ? 1 : 0;
+    if (m_viewerExpanded && m_singleViewer) {
+        if (source->parentWidget() != m_viewerColumn)
+            m_viewerColumn->insertWidget(0, source);
+    } else if (source->parentWidget() != m_topRow) {
+        m_topRow->insertWidget(first, source);
+    }
+    if (m_viewerExpanded) {
+        if (program->parentWidget() != m_viewerColumn)
+            m_viewerColumn->addWidget(program);
+    } else if (program->parentWidget() != m_topRow) {
+        m_topRow->insertWidget(first + 1, program);
+    }
+}
+
+void EditPage::applyViewerWidth()
+{
+    const int total = m_outer->width();
+    const int index = m_outer->indexOf(m_viewerColumn);
+    if (!isVisible() || index < 0 || total <= 0)
+        return; // showEvent()
+    m_viewerNeedsWidth = false;
+    const TimelineData& data = m_ctx.project->timeline()->data();
+    const double aspect = data.height > 0 ? double(data.width) / data.height : 16.0 / 9.0;
+    const int picture = int(std::lround((m_outer->height() - kViewerChromeHeight) * aspect));
+    const int most = total * kExpandedViewerMaxPercent / 100;
+    const int width = std::clamp(picture, std::min(most, kExpandedViewerMinWidth), most);
+    QList<int> sizes = m_outer->sizes();
+    const int main = m_outer->indexOf(m_main);
+    sizes[main] = std::max(0, sizes[main] + sizes[index] - width);
+    sizes[index] = width;
+    PanelSplitter::setOpenSizes(m_outer, sizes);
+}
+
+void EditPage::floatingChanged()
+{
+    updateColumns();
+    if (m_viewerExpanded)
+        m_viewerColumn->refresh(); // a viewer that docked back into the collapsed column
+}
+
 void EditPage::placeColumns()
 {
     // Like Resolve (issues 55, 69, spec 262): the left column (Media Pool, Effects, Edit Index,
@@ -919,12 +1033,17 @@ void EditPage::placeColumns()
     }
     if (!moved)
         return;
+    m_outerBeforeExpand.clear(); // sized for other columns
+    m_rowBeforeExpand.clear();
     m_outer->setStretchFactor(m_outer->indexOf(m_main), 1);
     QList<int> sizes(m_outer->count(), 0);
     int rest = total;
     for (int i = 0; i < m_outer->count(); ++i) {
         QWidget* w = m_outer->widget(i);
-        sizes[i] = w == m_leftColumn ? leftWidth : w == m_rightColumn ? rightWidth : 0;
+        sizes[i] = w == m_leftColumn   ? leftWidth
+            : w == m_rightColumn       ? rightWidth
+            : w == m_viewerColumn      ? std::max(w->width(), kExpandedViewerMinWidth)
+                                       : 0;
         rest -= sizes[i];
     }
     sizes[m_outer->indexOf(m_main)] = rest;
@@ -946,6 +1065,20 @@ void EditPage::updateColumns()
         || anyVisible({m_mediaPool, m_editIndex, m_transcript, m_online}) || !PopOut::gone(m_effects));
     m_rightColumn->setVisible(anyVisible({m_inspector, m_metadata})
         || (mixerInRightColumn() && !PopOut::gone(m_mixer)));
+    if (m_viewerExpanded) {
+        const auto shown = [this](QWidget* viewer) {
+            return PopOut::slot(viewer)->parentWidget() == m_viewerColumn && !PopOut::gone(viewer);
+        };
+        m_viewerColumn->setVisible(shown(m_sourceViewer) || shown(m_timelineViewer));
+        // Single viewer mode can leave nothing above the timeline: it gets the whole height.
+        const bool source = PopOut::slot(m_sourceViewer)->parentWidget() == m_topRow
+            && !PopOut::gone(m_sourceViewer);
+        m_topRow->setVisible(source
+            || (m_topRow->indexOf(m_leftColumn) >= 0 && !m_leftColumn->isHidden())
+            || (m_topRow->indexOf(m_rightColumn) >= 0 && !m_rightColumn->isHidden()));
+    } else {
+        m_viewerColumn->hide(); // docking a viewer back may have shown it again (PopOut)
+    }
 }
 
 // ---- Keyframes panel ----
@@ -1010,7 +1143,7 @@ void EditPage::ensureKeyframesHeight()
     int need = minWidth - row[col];
     for (QWidget* viewer : {m_sourceViewer, m_timelineViewer}) {
         const int i = m_topRow->indexOf(viewer);
-        if (viewer->isHidden() || need <= 0)
+        if (i < 0 || viewer->isHidden() || need <= 0)
             continue;
         const int take = std::min(need, std::max(0, row[i] - 200));
         row[i] -= take;
@@ -1143,6 +1276,8 @@ void EditPage::setSingleViewer(bool single)
     if (single)
         m_singleShowsSource = ViewerPanel::activeViewer() == m_sourceViewer;
     updateViewers();
+    if (m_viewerExpanded)
+        updateColumns();
     updateViewerModeButtons();
     emit singleViewerChanged(single);
 }
@@ -1164,7 +1299,8 @@ void EditPage::saveLayout(QSettings& settings) const
     settings.setValue(QStringLiteral("main"), m_main->saveState());
     settings.setValue(QStringLiteral("leftColumnFullHeight"), m_leftFullHeight);
     settings.setValue(QStringLiteral("rightColumnFullHeight"), m_rightFullHeight);
-    if (leftColumnFullHeight() || rightColumnFullHeight())
+    settings.setValue(QStringLiteral("viewerExpanded"), m_viewerExpanded);
+    if (leftColumnFullHeight() || rightColumnFullHeight() || m_viewerExpanded)
         settings.setValue(QStringLiteral("effectsColumn"), m_outer->saveState());
     settings.setValue(QStringLiteral("topRow"), m_topRow->saveState());
     settings.setValue(QStringLiteral("columnsDragged"), !m_defaultWidths);
@@ -1176,7 +1312,8 @@ void EditPage::saveLayout(QSettings& settings) const
     settings.setValue(QStringLiteral("rightColumn"), m_rightColumn->saveState());
     settings.setValue(QStringLiteral("singleViewer"), isSingleViewer());
     double sourceShare = m_sourceViewerShare;
-    if (m_topRowLaidOut && !PopOut::gone(m_sourceViewer) && !PopOut::gone(m_timelineViewer)) {
+    if (m_topRowLaidOut && !m_viewerExpanded && !PopOut::gone(m_sourceViewer)
+        && !PopOut::gone(m_timelineViewer)) {
         const QList<int> sizes = m_topRow->sizes();
         const int source = sizes[m_topRow->indexOf(m_sourceViewer)];
         const int program = sizes[m_topRow->indexOf(m_timelineViewer)];
@@ -1217,6 +1354,15 @@ void EditPage::restoreLayout(const QSettings& settings)
         && settings.value(QStringLiteral("slots/right")).toStringList().contains(panelIdToString(PanelId::Mixer))
         && settings.value(QStringLiteral("visible/") + panelIdToString(PanelId::Mixer), false).toBool())
         placeMixer(true);
+    // Expand View (spec 365; older layouts: shrunk). The stored top row belongs to the widgets
+    // it had then, so an expanded layout takes its shape before the splitter states.
+    const bool expanded = settings.value(QStringLiteral("viewerExpanded"), false).toBool();
+    if (expanded) {
+        setSingleViewer(settings.value(QStringLiteral("singleViewer"), false).toBool());
+        setLeftColumnFullHeight(settings.value(QStringLiteral("leftColumnFullHeight"), false).toBool());
+        setRightColumnFullHeight(settings.value(QStringLiteral("rightColumnFullHeight"), false).toBool());
+    }
+    setViewerExpanded(expanded);
     // The panel order first: the stored column states belong to it.
     if (settings.contains(QStringLiteral("slots/left")))
         applyColumnOrder(m_leftColumn, settings.value(QStringLiteral("slots/left")).toStringList());
@@ -1248,9 +1394,11 @@ void EditPage::restoreLayout(const QSettings& settings)
     setLeftColumnFullHeight(settings.value(QStringLiteral("leftColumnFullHeight"), false).toBool());
     setRightColumnFullHeight(settings.value(QStringLiteral("rightColumnFullHeight"), false).toBool());
     updateColumns();
-    if ((leftColumnFullHeight() || rightColumnFullHeight()) && !legacyPanels
-        && settings.contains(QStringLiteral("effectsColumn")))
+    if ((leftColumnFullHeight() || rightColumnFullHeight() || m_viewerExpanded) && !legacyPanels
+        && settings.contains(QStringLiteral("effectsColumn"))) {
         m_outer->restoreState(settings.value(QStringLiteral("effectsColumn")).toByteArray());
+        m_viewerNeedsWidth = false; // the stored width
+    }
     setSingleViewer(settings.value(QStringLiteral("singleViewer"), false).toBool());
     m_keyframes->restoreState(settings, QStringLiteral("keyframes/"));
     // Layouts from before spec 320 stored the floating Keyframes panel here.
@@ -1264,6 +1412,7 @@ void EditPage::restoreLayout(const QSettings& settings)
 void EditPage::resetLayout()
 {
     dockAll();
+    setViewerExpanded(false);
     setSingleViewer(false);
     setLeftColumnFullHeight(false);
     setRightColumnFullHeight(false);

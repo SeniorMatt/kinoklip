@@ -4442,11 +4442,11 @@ The Inspector's Transform, Cropping and Masks sections stay as they are (Resolve
 | 283.5 | The Media Pool's thumbnails in the Resolve look show a selection as a clear light frame with a soft fill (as the Media Storage thumbnails do), not a faint tint. | Done (checked in screenshots, test_folderimport screenshots) |
 | 283.6 | The Color page's Curves mode names (Hue vs Hue, Hue vs Sat, ...) no longer run together in a narrow window (1366 x 768): when the full names do not fit the bar they turn into H-H, H-S, H-L, L-S, S-S, S-L (Custom stays), with the full name in the tooltip. | Done (test_colorpage curveModeNamesFitASmallWindow) |
 
-## 284. Shrink View in the viewers (#94)
+## 284. Zoom Out for Handles in the viewers (#94)
 
 | # | Behaviour | Status |
 |---|---|---|
-| 284.1 | Every viewer has a Shrink View toggle (an icon with a tooltip, at the right end of the transport row). On, the picture is shown at 70 % of its fitted size, centred, so the handles of the on-screen controls and the area around the frame stay within reach (vertical video, transforms that leave the frame). Off returns to Fit. Choosing any other zoom (the zoom box, the wheel, Fit) switches it off again. | Done (test_viewerpanel shrinkViewButton) |
+| 284.1 | Every viewer has a Zoom Out for Handles toggle (named Shrink View before spec 365) (an icon with a tooltip, at the right end of the transport row). On, the picture is shown at 70 % of its fitted size, centred, so the handles of the on-screen controls and the area around the frame stay within reach (vertical video, transforms that leave the frame). Off returns to Fit. Choosing any other zoom (the zoom box, the wheel, Fit) switches it off again. | Done (test_viewerpanel shrinkViewButton) |
 
 ## 285. Compositing viewer header as icons (#84)
 
@@ -4950,3 +4950,11 @@ One direction only, folder to project: Kinoklip never writes, renames, copies or
 | 366.5 | Automatic imports and refreshes are not undo steps: undo and redo of the user's steps keep them (undoing the link step removes what it brought). They mark the project as modified. They wait while an edit (a drag) is in progress. | Done (test_folderimport) |
 | 366.6 | The link is saved in the project (optional keys, no new format version; older versions show ordinary bins). In a single-file project the files are copied into the project like other imports. A missing folder changes nothing. Where the system cannot watch a folder, it is looked at every 30 seconds; folders are also looked at when Kinoklip becomes the active window. | Partly (single-file copies, the watch limit and missing folders are not tested) |
 | 366.7 | The other direction (changes in the media pool written to the folder). | Missing |
+## 365. Expand View / Shrink View: vertical video on the Edit page (#113, #94)
+
+| # | Behaviour | Status |
+|---|---|---|
+| 365.1 | A button at the right end of the Edit page's timeline tool bar, also Workspace > Show Panel in Workspace > "Expand View", Viewer menu in the Streamlined menus (no default shortcut): the timeline viewer takes the full height of the page at the right of the viewers above and the timeline (with the Mixer). The button and the menu entry then read "Shrink View" and put the layout back as it was. It works with every timeline shape and never switches by itself. | Done (test_pagepanels expandViewGivesTheTimelineViewerTheFullHeight) |
+| 365.2 | The expanded viewer starts as wide as the picture needs to fill the height (at least 360 px, at most 45 % of the page); the handle beside it resizes it. Media Pool, Effects, Inspector and the other columns open, close, float and take full height as before. The button stays in sight in a narrow timeline. | Done (same test) |
+| 365.3 | In single viewer mode the one viewer is the expanded one. A floating viewer docks where the current view puts it. | Done (test_pagepanels expandViewWithSingleViewerAndAFloatingViewer) |
+| 365.4 | The state is saved with the layout and the layout presets; older layouts open shrunk; Reset UI Layout shrinks. | Done (test_pagepanels expandViewIsSavedWithTheLayout) |

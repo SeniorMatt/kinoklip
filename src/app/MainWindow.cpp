@@ -706,6 +706,14 @@ void MainWindow::connectPageSignals()
     QAction* singleViewer = m_ctx.actions->action(QStringLiteral("view.single_viewer"));
     // The page also leaves / enters the mode itself (viewer header button, restored layout).
     connect(m_editPage, &EditPage::singleViewerChanged, singleViewer, &QAction::setChecked);
+    connect(m_editPage, &EditPage::viewerExpandedChanged, this, [this](bool expanded) {
+        QAction* a = m_ctx.actions->action(QStringLiteral("view.expand_viewer"));
+        a->setText(expanded ? tr("Shrink View") : tr("Expand View"));
+        a->setIcon(kk::icon(
+            expanded ? QStringLiteral("viewer_shrink") : QStringLiteral("viewer_expand")));
+        a->setProperty("kkIconName",
+            expanded ? QStringLiteral("viewer_shrink") : QStringLiteral("viewer_expand"));
+    });
     connect(m_editPage, &EditPage::leftColumnFullHeightChanged,
         m_ctx.actions->action(QLatin1String(kFullHeightAction)), &QAction::setChecked);
     connect(m_editPage, &EditPage::rightColumnFullHeightChanged,
@@ -1252,6 +1260,9 @@ void MainWindow::connectAppActions()
         [this](bool on) { m_editPage->setLeftColumnFullHeight(on); });
     connect(actions.action(QLatin1String(kRightFullHeightAction)), &QAction::triggered, this,
         [this](bool on) { m_editPage->setRightColumnFullHeight(on); });
+    QAction* expandViewer = actions.action(QStringLiteral("view.expand_viewer"));
+    connect(expandViewer, &QAction::triggered, this,
+        [this] { m_editPage->setViewerExpanded(!m_editPage->viewerExpanded()); });
     connect(actions.action(QLatin1String(kInterfaceToolbarAction)), &QAction::triggered, this,
         [this](bool on) { setInterfaceToolbarShown(on); });
 
@@ -1426,6 +1437,7 @@ void MainWindow::syncPanelToggles()
     rightFullHeight->setEnabled(page == m_editPage);
     rightFullHeight->setChecked(m_editPage->rightColumnFullHeight());
     m_interfaceBar->setActionShown(rightFullHeight, page == m_editPage);
+    m_ctx.actions->action(QStringLiteral("view.expand_viewer"))->setEnabled(page == m_editPage);
     QAction* singleViewer = m_ctx.actions->action(QStringLiteral("view.single_viewer"));
     singleViewer->setEnabled(page == m_editPage);
     singleViewer->setChecked(m_editPage->isSingleViewer());

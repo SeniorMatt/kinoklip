@@ -11,6 +11,7 @@
 class QMenu;
 class QSlider;
 class QSplitter;
+class QAction;
 class QToolBar;
 
 namespace kk {
@@ -38,6 +39,9 @@ public:
 
     /// The tool bar, so other modules can append buttons.
     [[nodiscard]] QToolBar* toolBar() const { return m_toolBar; }
+    /// Adds a button at the right end of the tool bar row, outside the tool bar: it stays in
+    /// sight when a narrow timeline moves tool bar buttons into the overflow menu.
+    void addCornerAction(QAction* action);
     /// Commands, tool state and track targeting.
     [[nodiscard]] TimelineController* controller() const { return m_controller; }
     /// The track view.

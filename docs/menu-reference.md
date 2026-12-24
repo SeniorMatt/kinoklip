@@ -1,4 +1,4 @@
-464 menu entries in 13 menus; 70 panels
+466 menu entries in 13 menus; 70 panels
 
 # Menu and panel reference
 
@@ -386,6 +386,7 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 | Show Panel in Workspace > Media Pool (toggle) |  | Shows or hides the Media Pool panel. |
 | Show Panel in Workspace > Full Height Left Column (toggle) |  | Gives the left column (Media Pool, Effects, Edit Index, Keyframes) the full height of the Edit page, or only the height above the timeline. |
 | Show Panel in Workspace > Full Height Right Column (toggle) |  | Gives the right column (Inspector, Metadata, Mixer) the full height of the Edit page, or only the height above the timeline. |
+| Show Panel in Workspace > Expand View |  | Expand View gives the timeline viewer the full height of the Edit page, beside the timeline (for vertical video); Shrink View puts it back above the timeline. |
 | Show Panel in Workspace > Effects (toggle) |  | Shows or hides the Effects library panel. |
 | Show Panel in Workspace > Edit Index (toggle) |  | Shows or hides the Edit Index panel. |
 | Show Panel in Workspace > Transcript (toggle) |  | Shows or hides the Transcript panel: edit the video by editing the text of what is said. |
@@ -750,6 +751,7 @@ Preferences > UI Settings > Menu layout offers the menus above (Resolve, the def
 | Viewer > Single Viewer (toggle) |  | Shows one viewer instead of the source and timeline viewers side by side. |
 | Viewer > Source / Timeline | Q | Switches the single viewer between the source clip and the timeline. |
 | Viewer > Multicam Angles (toggle) |  | Makes the source viewer show all angles of the multicam clip. |
+| Viewer > Expand View |  | Expand View gives the timeline viewer the full height of the Edit page, beside the timeline (for vertical video); Shrink View puts it back above the timeline. |
 | Viewer > Zoom to Fit | Z | Fits the picture to the viewer. |
 | Viewer > Full-Screen Viewer | Ctrl+F | Shows the viewer picture full screen. |
 | Viewer > Float Viewer (toggle) |  | Puts the small viewer of the Audio page in its own window, and back. |

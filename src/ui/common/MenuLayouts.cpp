@@ -197,6 +197,7 @@ Menu viewMenu()
             A("view.single_viewer", "Single Viewer"),
             A("view.toggle_source_timeline", "Source / Timeline"),
             A("view.multicam_viewer", "Multicam Angles"),
+            A("view.expand_viewer"),
             S(),
             A("view.viewer_zoom_fit", "Zoom to Fit"),
             A("view.fullscreen_viewer", "Full-Screen Viewer"),

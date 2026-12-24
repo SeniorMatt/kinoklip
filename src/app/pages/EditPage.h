@@ -90,6 +90,8 @@ signals:
     void leftColumnFullHeightChanged(bool full);
     /// The same for the right column (Inspector, Metadata, Mixer).
     void rightColumnFullHeightChanged(bool full);
+    /// Expand View / Shrink View was switched (the main window renames its action).
+    void viewerExpandedChanged(bool expanded);
     /// Single viewer mode was switched on or off (the main window syncs its menu entry).
     void singleViewerChanged(bool single);
     /// "Open in Compositing Page" on a transition of the timeline (see
@@ -119,6 +121,11 @@ public:
     /// take the page's full height at the right of the viewers and the timeline (spec 272).
     [[nodiscard]] bool rightColumnFullHeight() const;
     void setRightColumnFullHeight(bool full);
+    /// Expand View (spec 365): the timeline viewer takes the page's full height beside the
+    /// timeline, for vertical video. In single viewer mode the one viewer does. Saved with the
+    /// layout; Shrink View puts the viewer back above the timeline.
+    [[nodiscard]] bool viewerExpanded() const { return m_viewerExpanded; }
+    void setViewerExpanded(bool expanded);
     /// True while the Mixer sits in the right column (switched in through a title drop-down)
     /// instead of beside the timeline.
     [[nodiscard]] bool mixerInRightColumn() const;
@@ -142,7 +149,7 @@ public:
 protected:
     void showEvent(QShowEvent* event) override;
     bool eventFilter(QObject* watched, QEvent* event) override;
-    void floatingChanged() override { updateColumns(); }
+    void floatingChanged() override;
 
 private:
     void updateColumns();
@@ -153,6 +160,10 @@ private:
     void applyColumnOrder(QSplitter* column, const QStringList& order);
     /// Moves the left and right column between the top row and the full-height slots of m_outer.
     void placeColumns();
+    /// Moves the viewers between the top row and the full-height viewer column.
+    void placeViewers();
+    /// The default width of the expanded viewer: the picture fills the page's height.
+    void applyViewerWidth();
     /// Moves the Mixer between the bottom row (beside the timeline) and the right column.
     void placeMixer(bool inRightColumn);
     /// Shows / hides the two viewers for the current mode.
@@ -195,11 +206,16 @@ private:
 
     bool m_leftFullHeight = false;
     bool m_rightFullHeight = false;
+    bool m_viewerExpanded = false;
+    bool m_viewerNeedsWidth = false; ///< expanded before the page had a size
+    QList<int> m_rowBeforeExpand;    ///< top row and outer sizes before Expand View
+    QList<int> m_outerBeforeExpand;
+    QSplitter* m_viewerColumn = nullptr; ///< the expanded viewer, in m_outer only while expanded
     bool m_mixerNeedsWidth = false; ///< the Mixer returned to the bottom row: set its width when it shows
     QAction* m_fullHeightAction = nullptr;
     QAction* m_leftTitleAction = nullptr; ///< Full Height button in the left panels' title bars
     QAction* m_rightTitleAction = nullptr; ///< ... and the right panels'
-    QSplitter* m_outer = nullptr; ///< [left column, when full height |] main [| right column, ditto]
+    QSplitter* m_outer = nullptr; ///< [left column, when full height |] main [| viewer] [| right column]
     QSplitter* m_main = nullptr; ///< vertical: top row, Keyframes (docked), bottom row
     QSplitter* m_topRow = nullptr; ///< left column | source | timeline viewer | right column
     QSplitter* m_leftColumn = nullptr; ///< media pool / effects / edit index

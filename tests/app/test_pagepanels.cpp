@@ -23,6 +23,7 @@
 #include "ui/common/Metrics.h"
 #include "ui/common/PanelFrame.h"
 #include "ui/common/PanelSplitter.h"
+#include "ui/common/PopOut.h"
 #include "ui/common/StandardActions.h"
 #include "ui/dialogs/PreferencesDialog.h"
 
@@ -110,12 +111,25 @@ QString problems(Page* page, QWidget* window)
                 used += s->orientation() == Qt::Horizontal ? s->widget(i)->width()
                                                            : s->widget(i)->height();
         const int total = s->orientation() == Qt::Horizontal ? s->width() : s->height();
-        if (used > total)
+        if (used > total) {
             out += QStringLiteral("splitter(%1 kids, %2 min) children %3 > %4; ")
                        .arg(s->count())
                        .arg(s->minimumSizeHint().width())
                        .arg(used)
                        .arg(total);
+            out += QStringLiteral("[%1 in %2:").arg(s->objectName(),
+                QLatin1String(s->parentWidget()->metaObject()->className()));
+            for (int i = 0; i < s->count(); ++i) {
+                QWidget* w = s->widget(i);
+                out += QStringLiteral(" %1 %2x%3 min %4%5,")
+                           .arg(QLatin1String(w->metaObject()->className()))
+                           .arg(w->width())
+                           .arg(w->height())
+                           .arg(w->minimumWidth())
+                           .arg(w->isHidden() ? QStringLiteral(" hidden") : QString());
+            }
+            out += QStringLiteral("] ");
+        }
     }
     return out;
 }
@@ -932,6 +946,171 @@ private slots:
         QVERIFY(top(page->timeline()) > top(fx));
         QCOMPARE(problems(page, f.window.get()), QString());
         settings.clear();
+    }
+
+    // ---- Spec 365: Expand View / Shrink View (issues 113, 94) ----
+
+    void expandViewGivesTheTimelineViewerTheFullHeight_data()
+    {
+        QTest::addColumn<QSize>("size");
+        QTest::newRow("1920x1000") << QSize(1920, 1000);
+        QTest::newRow("1366x768") << QSize(1366, 768);
+        QTest::newRow("1024x700") << QSize(1024, 700);
+    }
+
+    void expandViewGivesTheTimelineViewerTheFullHeight()
+    {
+        QFETCH(QSize, size);
+        Fixture f;
+        QVERIFY(f.showPage("view.page_edit", size.width()));
+        f.window->resize(size);
+        QCoreApplication::processEvents();
+        EditPage* page = f.window->editPage();
+        QAction* action = f.actions.action(QStringLiteral("view.expand_viewer"));
+        QCOMPARE(action->text(), QStringLiteral("Expand View"));
+        QWidget* viewer = page->timelineViewer();
+        QWidget* timeline = page->timeline();
+        const auto rect = [page](QWidget* w) { return QRect(w->mapTo(page, QPoint()), w->size()); };
+        page->setPanelVisible(PanelId::Inspector, true);
+        QCoreApplication::processEvents();
+        const QList<QWidget*> watched {viewer, page->sourceViewer(), timeline, page->inspector(),
+            page->mediaPool()};
+        QList<QRect> before;
+        for (QWidget* w : watched)
+            before << rect(w);
+
+        action->trigger();
+        QCoreApplication::processEvents();
+        QVERIFY(page->viewerExpanded());
+        QCOMPARE(action->text(), QStringLiteral("Shrink View"));
+        QVERIFY(rect(viewer).top() <= 1);
+        QVERIFY(qAbs(viewer->height() - page->height()) <= 1);
+        QVERIFY(rect(timeline).right() < rect(viewer).left());
+        QVERIFY(rect(page->sourceViewer()).right() < rect(viewer).left());
+        QVERIFY(viewer->width() <= page->width() * 46 / 100);
+        QCOMPARE(problems(page, f.window.get()), QString());
+        auto* corner = page->timeline()->findChild<QWidget*>(QStringLiteral("TimelineCornerBar"));
+        QVERIFY(corner && corner->isVisible());
+        QVERIFY(rect(timeline).contains(rect(corner)));
+
+        action->trigger();
+        QCoreApplication::processEvents();
+        QVERIFY(!page->viewerExpanded());
+        QCOMPARE(action->text(), QStringLiteral("Expand View"));
+        for (int i = 0; i < watched.size(); ++i) {
+            const QRect now = rect(watched[i]);
+            QVERIFY2(qAbs(now.x() - before[i].x()) <= 4 && qAbs(now.width() - before[i].width()) <= 4
+                    && now.y() == before[i].y() && now.height() == before[i].height(),
+                qPrintable(QStringLiteral("widget %1: %2,%3 %4x%5, was %6,%7 %8x%9")
+                        .arg(i).arg(now.x()).arg(now.y()).arg(now.width()).arg(now.height())
+                        .arg(before[i].x()).arg(before[i].y()).arg(before[i].width())
+                        .arg(before[i].height())));
+        }
+        QCOMPARE(problems(page, f.window.get()), QString());
+
+        action->trigger();
+        QCoreApplication::processEvents();
+        // The columns keep working.
+        for (const PanelId id : {PanelId::Inspector, PanelId::MediaPool}) {
+            page->setPanelVisible(id, false);
+            QCoreApplication::processEvents();
+            QCOMPARE(problems(page, f.window.get()), QString());
+            page->setPanelVisible(id, true);
+            QCoreApplication::processEvents();
+            QCOMPARE(problems(page, f.window.get()), QString());
+        }
+        page->setLeftColumnFullHeight(true);
+        page->setRightColumnFullHeight(true);
+        QCoreApplication::processEvents();
+        QVERIFY(qAbs(viewer->height() - page->height()) <= 1);
+        // The Media Pool brings its bin list back with the next layout pass.
+        QTRY_COMPARE(problems(page, f.window.get()), QString());
+        page->setLeftColumnFullHeight(false);
+        page->setRightColumnFullHeight(false);
+        QCoreApplication::processEvents();
+
+        action->trigger();
+        QCoreApplication::processEvents();
+        QCOMPARE(problems(page, f.window.get()), QString());
+    }
+
+    void expandViewWithSingleViewerAndAFloatingViewer()
+    {
+        Fixture f;
+        QVERIFY(f.showPage("view.page_edit", 1920));
+        EditPage* page = f.window->editPage();
+        QWidget* program = page->timelineViewer();
+        page->setViewerExpanded(true);
+        page->setSingleViewer(true);
+        QCoreApplication::processEvents();
+        QVERIFY(program->isVisible() && !page->sourceViewer()->isVisible());
+        QVERIFY(qAbs(program->height() - page->height()) <= 1);
+        QCOMPARE(problems(page, f.window.get()), QString());
+        page->setSingleViewer(false);
+        QCoreApplication::processEvents();
+        QVERIFY(page->sourceViewer()->isVisible() && program->isVisible());
+        QVERIFY(program->height() > page->sourceViewer()->height());
+
+        PopOut* popOut = page->popOut(QStringLiteral("timelineViewer"));
+        popOut->setFloating(true);
+        QCoreApplication::processEvents();
+        QCOMPARE(problems(page, f.window.get()), QString());
+        page->setViewerExpanded(false);
+        popOut->setFloating(false);
+        QCoreApplication::processEvents();
+        QVERIFY(program->isVisible());
+        QCOMPARE(program->height(), page->sourceViewer()->height());
+        QCOMPARE(problems(page, f.window.get()), QString());
+        page->setViewerExpanded(true);
+        popOut->setFloating(true);
+        popOut->setFloating(false);
+        QCoreApplication::processEvents();
+        QVERIFY2(qAbs(program->height() - page->height()) <= 1,
+            qPrintable(QStringLiteral("viewer %1, column %2 (%3), page %4, visible %5")
+                    .arg(program->height())
+                    .arg(program->parentWidget()->height())
+                    .arg(program->parentWidget()->objectName())
+                    .arg(page->height())
+                    .arg(program->isVisible())));
+    }
+
+    void expandViewIsSavedWithTheLayout()
+    {
+        QSettings settings(QStringLiteral("kk-test"), QStringLiteral("expandview"));
+        QSettings old(QStringLiteral("kk-test"), QStringLiteral("expandview-old"));
+        settings.clear();
+        old.clear();
+        int width = 0;
+        {
+            Fixture f;
+            QVERIFY(f.showPage("view.page_edit", 1920));
+            EditPage* page = f.window->editPage();
+            page->saveLayout(old);
+            old.remove(QStringLiteral("viewerExpanded")); // as stored before this version
+            page->setViewerExpanded(true);
+            QCoreApplication::processEvents();
+            width = page->timelineViewer()->width();
+            page->saveLayout(settings);
+        }
+        Fixture f;
+        QVERIFY(f.showPage("view.page_edit", 1920));
+        EditPage* page = f.window->editPage();
+        page->restoreLayout(settings);
+        QCoreApplication::processEvents();
+        QVERIFY(page->viewerExpanded());
+        QVERIFY(qAbs(page->timelineViewer()->width() - width) <= 4);
+        QVERIFY(qAbs(page->timelineViewer()->height() - page->height()) <= 1);
+        page->restoreLayout(old);
+        QCoreApplication::processEvents();
+        QVERIFY(!page->viewerExpanded());
+        QCOMPARE(page->timelineViewer()->height(), page->sourceViewer()->height());
+        page->restoreLayout(settings);
+        page->resetLayout();
+        QCoreApplication::processEvents();
+        QVERIFY(!page->viewerExpanded());
+        QCOMPARE(problems(page, f.window.get()), QString());
+        settings.clear();
+        old.clear();
     }
 
     // ---- Spec 363: a panel never gets too narrow to use ----
