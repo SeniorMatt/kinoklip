@@ -66,6 +66,8 @@ const Description kDescriptions[] = {
         QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Copies the project and every media file it uses into one archive folder (.dra): all media or only what the timelines use, trimmed with handles if you wish, with the proxy media, optimized media and render cache if you ask for them.")},
     {"file.restore_archive",
         QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Copies a project archive folder (.dra) to a new folder and opens the project in it.")},
+    {"file.merge_changes",
+        QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Brings the changes another person made to a copy of this project into it; where both changed the same thing, you choose.")},
     {"file.import_media",
         QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Adds media files to the media pool.")},
     {"file.import_media_folder",

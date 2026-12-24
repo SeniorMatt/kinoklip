@@ -98,6 +98,7 @@ Menu fileMenu()
             S(),
             A("file.export_archive", "Export Project Archive…"),
             A("file.restore_archive", "Restore Project Archive…"),
+            A("file.merge_changes", "Merge Project Changes…"),
             S(),
             A("file.media_management", "Media Management…"),
             A("mediapool.remove_unused", "Remove Unused Clips…"),

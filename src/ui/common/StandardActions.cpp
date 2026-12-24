@@ -64,6 +64,7 @@ const ActionSpec kActions[] = {
     {"file", "file.media_management", QT_TRANSLATE_NOOP("kk::StandardActions", "Media Mana&gement…")},
     {"file", "file.export_archive",   QT_TRANSLATE_NOOP("kk::StandardActions", "&Export Project Archive…")},
     {"file", "file.restore_archive",  QT_TRANSLATE_NOOP("kk::StandardActions", "&Restore Project Archive…")},
+    {"file", "file.merge_changes",    QT_TRANSLATE_NOOP("kk::StandardActions", "Merge Project C&hanges…")},
     {"file", "-"},
     // File > Import, as in Resolve (Media, Subtitle; Media Folder is our own).
     {"file", ">file.import",          QT_TRANSLATE_NOOP("kk::StandardActions", "&Import")},

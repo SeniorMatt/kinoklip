@@ -52,6 +52,7 @@ Also early: [Add a title](add-a-title.md) and [Transitions between clips](transi
 - [Sharpen, repair, damage and paint effects](sharpen-repair-and-damage-effects.md)
 - [Effects that use the frames around a frame](effects-that-use-other-frames.md) (trails, motion blur, deflicker, dust)
 - [Move a timeline to or from another editor](move-a-timeline-to-another-editor.md) (OpenTimelineIO)
+- [Work on a project with someone](work-on-a-project-with-someone.md) (merge two copies)
 - [Control Kinoklip from the command line](control-kinoklip-from-the-command-line.md)
 - [Control Kinoklip from an AI assistant (MCP)](control-kinoklip-from-an-ai-assistant.md)
 - [Zoom, crop and picture-in-picture](zoom-crop-and-picture-in-picture.md)

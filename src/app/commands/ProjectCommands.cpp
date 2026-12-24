@@ -4,6 +4,7 @@
 #include "app/commands/Command.h"
 #include "app/commands/CommandSupport.h"
 #include "core/EditOps.h"
+#include "core/ProjectMerge.h"
 #include "core/Project.h"
 #include "core/SelectionModel.h"
 #include "core/Timeline.h"
@@ -241,10 +242,70 @@ CommandResult runProjectRestoreArchive(CommandContext&, const CommandArgs& args)
         QStringLiteral("restored the archive to %1").arg(result.projectFile));
 }
 
+CommandResult runProjectMerge(CommandContext& ctx, const CommandArgs& args)
+{
+    const QString prefer = args.string(QStringLiteral("prefer"), QStringLiteral("mine"));
+    QString error;
+    const QByteArray base = merge::readDocument(
+        QFileInfo(args.string(QStringLiteral("base"))).absoluteFilePath(), ctx.projectPath, &error);
+    const QByteArray theirs = base.isEmpty()
+        ? QByteArray()
+        : merge::readDocument(QFileInfo(args.string(QStringLiteral("theirs"))).absoluteFilePath(),
+              ctx.projectPath, &error);
+    if (base.isEmpty() || theirs.isEmpty())
+        return fail("project_error", error);
+    const QByteArray mine = ctx.project->documentJson(ctx.projectPath);
+    merge::Result result = merge::merge(base, mine, theirs);
+    if (result.ok && prefer == QLatin1String("theirs")) {
+        // Taking theirs can uncover further conflicts, so ask until none is new.
+        merge::Choices choices;
+        for (bool again = true; again;) {
+            again = false;
+            for (const merge::Conflict& c : std::as_const(result.conflicts)) {
+                if (!choices.contains(c.id)) {
+                    choices.insert(c.id, true);
+                    again = true;
+                }
+            }
+            if (again)
+                result = merge::merge(base, mine, theirs, choices);
+        }
+    }
+    if (!result.ok || !ctx.project->applyDocumentAsEdit(
+                          result.document, QStringLiteral("Merge Project Changes"), &error))
+        return fail("merge_failed", result.ok ? error : result.error);
+    QJsonArray conflicts;
+    for (const merge::Conflict& c : std::as_const(result.conflicts))
+        conflicts.append(QJsonObject {{QStringLiteral("where"), c.where},
+            {QStringLiteral("mine"), c.mine}, {QStringLiteral("theirs"), c.theirs}});
+    return CommandResult::success(
+        {{QStringLiteral("changes"), QJsonArray::fromStringList(result.changes)},
+            {QStringLiteral("conflicts"), conflicts}},
+        QStringLiteral("merged %1 change(s), %2 conflict(s) taken from %3")
+            .arg(result.changes.size())
+            .arg(result.conflicts.size())
+            .arg(prefer));
+}
+
 } // namespace
 
 void registerProjectCommands(CommandRegistry& registry)
 {
+    registry.add({{QStringLiteral("project.merge"),
+                      QStringLiteral("Merge Project Changes: bring what another copy of the "
+                                     "project (--theirs) changed since the common --base into "
+                                     "this one."),
+                      {{QStringLiteral("base"), ParamType::Path,
+                           QStringLiteral("the project file both copies started from"), true, {},
+                           {}},
+                          {QStringLiteral("theirs"), ParamType::Path,
+                              QStringLiteral("the other copy"), true, {}, {}},
+                          {QStringLiteral("prefer"), ParamType::String,
+                              QStringLiteral("which side wins a conflict"), false,
+                              QStringLiteral("mine"),
+                              {QStringLiteral("mine"), QStringLiteral("theirs")}}},
+                      ProjectUse::Modify, false},
+        runProjectMerge});
     registry.add({{QStringLiteral("project.archive"),
                       QStringLiteral("Export Project Archive: copy the project and every media "
                                      "file it uses into a new archive folder (.dra)."),
