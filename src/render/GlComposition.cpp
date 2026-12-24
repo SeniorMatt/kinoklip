@@ -556,7 +556,9 @@ PooledTarget GlComposition::evaluate(GlKit& kit, const CompEval& ev, quint64 nod
 
 namespace {
 /// True if the node's own picture is the same on every frame for the same inputs: a node type
-/// known to depend on nothing but its parameters, with none of them animated.
+/// known to depend on nothing but its parameters, with none of them animated. None of these
+/// types reads a file (LUT, picture, footage), so a file changed on disk cannot leave an old
+/// picture; a type that does must keep the file's time stamp in Kept.
 bool sameEveryFrame(const CompNode& n, const CompEval& ev)
 {
     static const QSet<QString> types {nodetypes::MediaOut, nodetypes::Background, nodetypes::Text,
@@ -637,6 +639,7 @@ GlComposition::CachePlan GlComposition::planNodeCache(const CompEval& ev)
                 if (k.owner == ev.owner && k.node == nodes[i]->id && k.size == ev.size
                     && k.frame == ev.frame && k.scale == ev.scale && k.fps == ev.fps
                     && k.fonts == fontGeneration && k.stores == storeGeneration()
+                    && k.format == k.target->format && k.format == GL_RGBA16F
                     && std::equal(k.nodes.begin(), k.nodes.end(), plan.above[i].begin(),
                         plan.above[i].end(),
                         [](const CompNode& a, const CompNode* b) { return a == *b; })) {
@@ -691,8 +694,8 @@ void GlComposition::keepNodePicture(
         bytes -= bytesOf(*oldest);
         m_kept.erase(oldest);
     }
-    Kept k {ev.owner, node, ev.size, ev.frame, ev.scale, ev.fps, fonts::fontGeneration(), {},
-        std::move(slot.own), m_frame, storeGeneration()};
+    Kept k {ev.owner, node, ev.size, ev.frame, ev.scale, ev.fps, fonts::fontGeneration(),
+        slot.own->format, {}, std::move(slot.own), m_frame, storeGeneration()};
     for (const CompNode* n : above)
         k.nodes.push_back(*n);
     slot.kept = k.target.get();

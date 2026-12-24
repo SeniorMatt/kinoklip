@@ -219,7 +219,15 @@ private slots:
             QSKIP("no GPU compositor");
         dragRoll(rig, TrimTwoUpView::Pictures::Source); // warm up decoders and caches
         const DragStats source = dragRoll(rig, TrimTwoUpView::Pictures::Source);
+        rig.twoUp()->setSharedRenderer(true);
+        dragRoll(rig, TrimTwoUpView::Pictures::Program); // warm up
+        const DragStats shared = dragRoll(rig, TrimTwoUpView::Pictures::Program);
+        rig.twoUp()->setSharedRenderer(false);
+        dragRoll(rig, TrimTwoUpView::Pictures::Program);
         const DragStats program = dragRoll(rig, TrimTwoUpView::Pictures::Program);
+        qInfo("  program on the viewer's renderer: GUI %.2f ms/step, up to date after %.0f %% of "
+              "steps, settle %.0f ms",
+            shared.guiMsPerStep, shared.upToDateShare * 100, shared.settleMs);
         qInfo("two-up roll drag, 40 steps at 16 ms, 1080p h264:");
         qInfo("  source : GUI %.2f ms/step, up to date after %.0f %% of steps, settle %.0f ms",
             source.guiMsPerStep, source.upToDateShare * 100, source.settleMs);

@@ -80,6 +80,8 @@ TrimTwoUpView::TrimTwoUpView(QWidget* host, const MediaPool* pool)
     hide();
 }
 
+TrimTwoUpView::~TrimTwoUpView() = default;
+
 void TrimTwoUpView::setProgramSource(PlaybackEngine* engine, Timeline* timeline)
 {
     m_engine = engine;
@@ -175,13 +177,22 @@ void TrimTwoUpView::renderSide(int i)
     request.outSize = QSize(std::max(1, int(h * aspect)), h);
     request.outputs = OutputImage;
     request.subtitles = false;
-    s.future = m_engine->compositor()->renderAsync(std::move(request));
+    s.future = renderer().renderAsync(std::move(request));
     s.rendering = true;
     s.renderingClip = s.wantedClip;
     s.renderingFrame = s.wantedFrame;
     s.renderingRevision = s.wantedRevision;
     if (!m_poll->isActive())
         m_poll->start();
+}
+
+Compositor& TrimTwoUpView::renderer()
+{
+    if (m_shared)
+        return *m_engine->compositor();
+    if (!m_renderer)
+        m_renderer = std::make_unique<Compositor>(); // gives its memory back when idle
+    return *m_renderer;
 }
 
 void TrimTwoUpView::collectRenders()

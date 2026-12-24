@@ -139,6 +139,7 @@ private:
         double scale = 1.0;
         double fps = 25.0;
         int fonts = 0;
+        GLenum format = 0; ///< of the target: what the passes draw into
         std::vector<CompNode> nodes; ///< the node and everything above it, as drawn
         PooledTarget target;
         int64_t used = 0; ///< m_frame of the last use

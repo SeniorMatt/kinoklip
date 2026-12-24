@@ -11,6 +11,7 @@
 #include <QWidget>
 
 #include <future>
+#include <memory>
 
 class QTimer;
 
@@ -18,6 +19,7 @@ namespace kk {
 
 class MediaPool;
 class PlaybackEngine;
+class Compositor;
 class Timeline;
 class ViewerSurface;
 
@@ -44,17 +46,20 @@ public:
     TrimTwoUpView(ViewerSurface* surface, const MediaPool* pool);
     /// The same over any widget @p host (the Trim Editor window, spec 197): the view fills it.
     TrimTwoUpView(QWidget* host, const MediaPool* pool);
+    ~TrimTwoUpView() override;
 
     /// How the sides are pictured.
     enum class Pictures {
         Source,
         Program
     };
-    /// Renders Program pictures through @p engine's compositor (shared; GPU only, else the
+    /// Renders Program pictures with @p engine's paths and proxies (GPU only, else the
     /// view stays in Source mode) from @p timeline's snapshot. Either null = Source only.
     void setProgramSource(PlaybackEngine* engine, Timeline* timeline);
     /// Chooses the picture mode (Program falls back to Source without a GPU compositor).
     void setPictures(Pictures pictures);
+    /// Benchmarks: the program pictures on the program's own compositor, as before spec 379.3.
+    void setSharedRenderer(bool shared) { m_shared = shared; }
     /// The mode in effect.
     [[nodiscard]] Pictures pictures() const;
 
@@ -71,6 +76,11 @@ protected:
     bool eventFilter(QObject* watched, QEvent* event) override;
 
 private:
+    /// The compositor of the program pictures: its own, so they neither queue behind the
+    /// program viewer's stills nor pull its decoders to the two ends of the cut.
+    [[nodiscard]] Compositor& renderer();
+    std::unique_ptr<Compositor> m_renderer;
+    bool m_shared = false;
     struct Side
     {
         QString path; ///< media file of the wanted frame (empty: none)
