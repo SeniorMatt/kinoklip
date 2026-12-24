@@ -48,3 +48,13 @@ kinoklip clip set --project my.kkproj --clip 12 --pitch 3 --eq on --eq2-freq 800
 3. Drag the point. The sound before and after it is stretched or squeezed, the pitch stays.
 4. Right-click a point to remove it, or to remove all of them.
 
+
+## Make a song longer or shorter (Remix Music)
+
+1. Put the music on an audio track and select the clip (not linked to a picture).
+2. Choose **Clip > Remix Music**. Kinoklip listens to it and finds the bars.
+3. Drag the end of the clip. Whole bars are repeated or left out, and the song still ends the
+   way it ends. The strip on each piece shows which bars it plays.
+4. Right-click a piece and open **Remix** for **Another Version** or **Restore Original Song**.
+
+It needs music with a steady beat in 4/4.

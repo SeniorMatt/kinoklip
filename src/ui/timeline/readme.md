@@ -35,6 +35,7 @@ the clip name; `TimelinePainter::sourceTimecodeText()` caches the text per clip
 | `TimelineRetime.cpp` | controller part 6: retime targets, Change Clip Speed, Ctrl+R retime controls state, Shift+R freeze frame, speed bar commands |
 | `RetimeBar.h` | pure geometry / hit-testing of the retime controls (speed bar fields, speed point handles, end handle) |
 | `TimelineRetimeInput.cpp` | widget part: speed bar presses, handle drags (`DragMode::RetimePoint`), the speed menu and speed point menu, Retime Curve (curve lane with only the retime curve) |
+| `TimelineRemix.cpp` | Music Remixer: the Remix Music command (analysis on a worker thread), dragging a remixed song's end, the Remix menu |
 | `ChangeSpeedDialog.h` | the R dialog: speed / fps / duration linked, reverse, freeze, ripple, pitch correction |
 | `TimelineLayout.h` | pure geometry: frame <-> x, rows, header buttons, clip ranges, hit-testing (unit-tested) |
 | `TimelinePainter.h` | draws ruler, headers, clips, transitions, overlays for one paint event |

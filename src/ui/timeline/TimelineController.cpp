@@ -1577,6 +1577,7 @@ void TimelineController::connectActions()
     on("edit.join", &TimelineController::joinSelection);
     on("clip.retime_controls", &TimelineController::toggleRetimeControls);
     on("clip.elastic_wave", &TimelineController::toggleElasticWave);
+    on("clip.remix_music", &TimelineController::remixMusic);
     on("clip.speed_increase", [this] { nudgeSelectionSpeed(kSpeedNudgePercent); });
     on("clip.speed_decrease", [this] { nudgeSelectionSpeed(-kSpeedNudgePercent); });
     on("clip.freeze_frame", &TimelineController::freezeFrame);

@@ -324,6 +324,7 @@ private:
         TransitionEdge, ///< dragging an outer edge of a transition changes its length (13.9)
         RetimePoint, ///< a speed point / clip end handle of the retime controls (31.4)
         WarpPoint, ///< a warp point of an audio clip in Elastic Wave (spec 386)
+        RemixEnd, ///< the end of a song in remix mode (spec 386)
         Shuffle, ///< Ctrl+Shift drag: swap / shuffle insert within the track (21.6)
         Fade, ///< a fade handle at a clip's top corner (spec 31.4)
         FadeCurve, ///< the dot on a fade line: the fade's shape (spec 59.2)
@@ -386,6 +387,9 @@ private:
         quint64 retimeClip = 0;
         quint64 warpClip = 0; ///< WarpPoint: the clip and the point's clip-local frame
         int64_t warpPoint = 0;
+        quint64 remixClip = 0; ///< RemixEnd: a piece of the song, its length and version
+        int64_t remixLength = 0;
+        int remixVariant = 0;
         // Fade / LevelLine / LevelKey (TimelineLevelsInput.cpp)
         quint64 levelClip = 0;
         bool fadeHead = true; ///< Fade / FadeCurve: the fade-in handle (else the fade-out)
@@ -442,6 +446,12 @@ private:
         QPointF pos, const TimelineHit& hit) const;
     /// Right-click on a volume key: its menu (Delete Keyframe). Returns whether one was there.
     bool levelKeyMenu(QPointF pos, QPoint globalPos);
+    // ---- Music Remixer (TimelineRemix.cpp) ----
+    bool pressRemixEnd(QPointF pos); ///< starts a drag of a remixed song's end
+    void updateRemixDrag(QPointF pos);
+    /// Adds Remix Music, or the Remix submenu of a remixed song, to a clip's menu.
+    void addRemixMenu(QMenu& menu, quint64 clipId);
+
     // ---- Elastic Wave (TimelineElastic.cpp) ----
     /// The sound clip in Elastic Wave under @p pos, or nullptr.
     [[nodiscard]] const ClipData* warpClipAt(QPointF pos) const;

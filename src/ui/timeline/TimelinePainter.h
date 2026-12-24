@@ -159,6 +159,8 @@ struct TimelinePaintInput
     const QSet<quint64>* retimeShown = nullptr;
     /// Audio clips showing their warp points (Elastic Wave, spec 386); nullptr = none.
     const QSet<quint64>* elasticShown = nullptr;
+    /// Remixed songs in remix mode (their end has a grip); nullptr = none.
+    const QSet<quint64>* remixModes = nullptr;
     /// The attacks of a clip's sound as clip-local frames, drawn as ticks in Elastic Wave.
     const std::function<std::vector<double>(const ClipData&)>* transients = nullptr;
     /// Clip under the mouse (its fade handles are shown); 0 = none.
@@ -293,6 +295,9 @@ private:
     /// The fade wedges and, on the hovered clip, the fade handles.
     void paintFades(QPainter& p, const TimelinePaintInput& in, const ClipData& clip,
         const QRectF& clipRect, const QRectF& visible);
+    /// The parts strip of a piece of a remixed song.
+    void paintRemix(QPainter& p, const TimelinePaintInput& in, const ClipData& clip,
+        const QRectF& rect, const QRectF& visible);
     /// Warp points and attack ticks of a clip in Elastic Wave.
     void paintElastic(QPainter& p, const TimelinePaintInput& in, const ClipData& clip,
         const QRectF& rect, const QRectF& visible);

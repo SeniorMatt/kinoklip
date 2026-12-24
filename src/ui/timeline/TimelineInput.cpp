@@ -120,6 +120,8 @@ void TimelineWidget::mousePressEvent(QMouseEvent* event)
         return;
     if (event->button() == Qt::LeftButton && pressWarp(pos))
         return;
+    if (event->button() == Qt::LeftButton && pressRemixEnd(pos))
+        return;
     const TimelineData& data = m_ctx.project->timeline()->data();
     m_drag = Drag {};
     m_drag.pressPos = pos;
@@ -323,7 +325,7 @@ void TimelineWidget::mouseMoveEvent(QMouseEvent* event)
         const bool trim = m_drag.pending == DragMode::TrimHead
             || m_drag.pending == DragMode::TrimTail || m_drag.pending == DragMode::TrimMulti || m_drag.pending == DragMode::Roll
             || m_drag.pending == DragMode::TransitionEdge || m_drag.pending == DragMode::RetimePoint
-            || m_drag.pending == DragMode::WarpPoint
+            || m_drag.pending == DragMode::WarpPoint || m_drag.pending == DragMode::RemixEnd
             || m_drag.pending == DragMode::Fade || m_drag.pending == DragMode::FadeCurve
             || m_drag.pending == DragMode::LevelLine || m_drag.pending == DragMode::LevelKey;
         const int threshold = trim ? kTrimThresholdPx : QApplication::startDragDistance();
@@ -548,6 +550,9 @@ void TimelineWidget::startDrag(DragMode mode)
         openEdit(m_drag.retime.kind == retimebar::Hit::Kind::PointTop ? tr("Move Speed Point")
                                                                       : tr("Change Speed"));
         return;
+    case DragMode::RemixEnd:
+        openEdit(tr("Change Remix Length"));
+        return;
     case DragMode::WarpPoint:
         m_drag.snaps = ops::snapCandidates(data, playhead);
         openEdit(tr("Move Warp Point"));
@@ -753,6 +758,9 @@ void TimelineWidget::updateDrag(QPointF pos)
         break;
     case DragMode::WarpPoint:
         updateWarpDrag(pos);
+        break;
+    case DragMode::RemixEnd:
+        updateRemixDrag(pos);
         break;
     case DragMode::Shuffle:
         updateShuffle(pos);

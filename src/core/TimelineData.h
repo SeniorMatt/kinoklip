@@ -3,6 +3,7 @@
 // These are copied freely (undo snapshots, render snapshots); keep them cheap and logic-free.
 #pragma once
 
+#include "core/RemixData.h"
 #include "core/Animation.h"
 #include "core/ClipAttributes.h"
 #include "core/Composition.h"
@@ -227,6 +228,8 @@ struct ClipData
     /// time and the audio read it modulo sourceDurationUs.
     bool loop = false;
     bool enabled = true;
+    /// Set on the pieces of a remixed song (spec 386, core/RemixOps.h).
+    std::optional<RemixPart> remix;
     /// Audio clips of media with several audio tracks: the track (0-based among the file's
     /// audio streams) this clip plays. -1 = the file's primary stream (single-stream files and
     /// every project saved before this existed).

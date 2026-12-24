@@ -233,6 +233,7 @@ const ActionSpec kActions[] = {
     {"clip", "clip.open_in_compositing", QT_TRANSLATE_NOOP("kk::StandardActions", "Open in Com&positing Page"), "page_compositing"},
     {"clip", "clip.reset_composition", QT_TRANSLATE_NOOP("kk::StandardActions", "Reset Compos&ition")},
     {"clip", "clip.normalize_audio",  QT_TRANSLATE_NOOP("kk::StandardActions", "&Normalize Audio Levels…")},
+    {"clip", "clip.remix_music",      QT_TRANSLATE_NOOP("kk::StandardActions", "Remi&x Music")},
     {"clip", "clip.render_cache_output", QT_TRANSLATE_NOOP("kk::StandardActions", "Render Cache Clip O&utput"), "", true},
     {"clip", "-"},
     // Multicam clips (media pool commands in src/ui/mediapool/MediaPoolMulticam.cpp, angle

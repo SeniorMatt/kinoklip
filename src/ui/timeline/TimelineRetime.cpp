@@ -108,10 +108,11 @@ void TimelineController::setElasticShown(quint64 clipId, bool shown)
 
 void TimelineController::clearRetimeControls()
 {
-    if (m_retimeShown.isEmpty() && m_elasticShown.isEmpty())
+    if (m_retimeShown.isEmpty() && m_elasticShown.isEmpty() && m_remixMode.isEmpty())
         return;
     m_retimeShown.clear();
     m_elasticShown.clear();
+    m_remixMode.clear();
     emit retimeControlsChanged();
 }
 

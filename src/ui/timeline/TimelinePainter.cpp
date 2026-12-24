@@ -746,6 +746,8 @@ void TimelinePainter::paintClip(QPainter& p, const TimelinePaintInput& in, int r
         paintRetime(p, in, clip, r, visible);
     if (in.elasticShown && in.elasticShown->contains(clip.id))
         paintElastic(p, in, clip, r, visible);
+    if (clip.remix && r.height() >= 24)
+        paintRemix(p, in, clip, r, visible);
 
     // Clip markers (spec 18.4): small coloured diamonds in the name band. Markers are
     // clip-local frames; only those inside the visible part of the clip are drawn.
@@ -957,6 +959,36 @@ QColor speedColor(const retime::Segment& s)
     return s.speed < 1.0 ? sc().speedSlow : sc().speedFast;
 }
 } // namespace
+
+void TimelinePainter::paintRemix(QPainter& p, const TimelinePaintInput& in, const ClipData& clip,
+    const QRectF& rect, const QRectF& visible)
+{
+    const RemixPart& part = *clip.remix;
+    p.save();
+    p.setClipRect(visible, Qt::IntersectClip);
+    p.setFont(m_smallFont);
+    // A strip along the top: a colour for each stretch of eight bars of the song, so a part
+    // that comes twice shows the same colour, and the bars played.
+    const QFontMetrics fm(m_smallFont);
+    const double h = std::min<double>(fm.height(), rect.height() / 3.0);
+    const QRectF strip(rect.left() + 1, rect.top() + 1, rect.width() - 2, h);
+    const QColor color = QColor::fromHsv((part.firstBar / 8 * 77 + 200) % 360, 140, 190);
+    p.fillRect(strip, color);
+    const QRectF shown = strip.intersected(visible);
+    const QString text = part.barCount > 0
+        ? qtr("Bars %1-%2").arg(part.firstBar + 1).arg(part.firstBar + part.barCount)
+        : QString();
+    if (h >= 8 && shown.width() > fm.horizontalAdvance(text) + 8) {
+        p.setPen(Qt::black);
+        p.drawText(shown.adjusted(4, 0, -4, 0), Qt::AlignVCenter | Qt::AlignLeft, text);
+    }
+    // Remix mode: a grip at the clip's end.
+    if (in.remixModes && in.remixModes->contains(part.group)) {
+        p.fillRect(QRectF(rect.right() - 4, rect.top(), 4, rect.height()), color);
+        p.fillRect(QRectF(rect.right() - 3, rect.center().y() - 6, 1, 12), Qt::black);
+    }
+    p.restore();
+}
 
 void TimelinePainter::paintElastic(QPainter& p, const TimelinePaintInput& in,
     const ClipData& clip, const QRectF& rect, const QRectF& visible)

@@ -523,6 +523,13 @@ public slots:
     [[nodiscard]] const QSet<quint64>& elasticClips() const { return m_elasticShown; }
     [[nodiscard]] bool elasticShown(quint64 clipId) const { return m_elasticShown.contains(clipId); }
     void setElasticShown(quint64 clipId, bool shown);
+    /// Music Remixer (spec 386): listens to the targeted music clip and turns its remix mode
+    /// on; on a remixed song it switches the mode.
+    void remixMusic();
+    [[nodiscard]] bool remixBusy() const { return m_remixBusy; }
+    /// The remixes (RemixPart::group) whose end can be dragged to a new length.
+    [[nodiscard]] const QSet<quint64>& remixModes() const { return m_remixMode; }
+    void setRemixMode(quint64 group, bool on);
     /// Hides every speed bar (another timeline became active).
     void clearRetimeControls();
     /// True if clip @p clipId shows its retime controls.
@@ -792,6 +799,9 @@ private:
     std::function<QStringList()> m_mediaSelectionProvider;
     QSet<quint64> m_retimeShown; ///< clips showing their speed bar (view state)
     QSet<quint64> m_elasticShown; ///< sound clips in Elastic Wave (view state)
+    void analyzeForRemix(quint64 clipId);
+    QSet<quint64> m_remixMode; ///< remix groups in remix mode (view state)
+    bool m_remixBusy = false; ///< a song is being read on a worker thread
     bool m_dynamicTrim = false;
     bool m_dynamicSuspended = false;
     bool m_dynamicOpen = false; ///< an undoable dynamic-trim run is in progress

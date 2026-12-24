@@ -299,6 +299,8 @@ const Description kDescriptions[] = {
         QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Removes the Compositing page node graph from the selected clips.")},
     {"clip.normalize_audio",
         QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Opens a box to change the sound level of the selected clips to a target level.")},
+    {"clip.remix_music",
+        QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Finds the bars of the selected music clip so its end can be dragged to a new length.")},
     {"clip.render_cache_output",
         QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Marks the selected clips to be rendered into the cache when the render cache is set to User.")},
     {"mediapool.new_multicam",

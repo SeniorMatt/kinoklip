@@ -627,6 +627,7 @@ Menu audioMenu()
         A("transport.record", "Record Voice-Over…"),
         S(),
         A("clip.normalize_audio", "Normalize Levels…"),
+        A("clip.remix_music", "Remix Music"),
         A("timeline.audio_scrubbing", "Audio Scrubbing"),
         S(),
         A("view.toggle_mixer", "Mixer"),

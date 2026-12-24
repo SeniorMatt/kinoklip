@@ -649,6 +649,56 @@ ClipAttributes attributesFromJson(const QJsonObject& o)
     return a;
 }
 
+namespace {
+
+QJsonObject remixToJson(const RemixPart& r)
+{
+    QJsonObject o {{QLatin1String("group"), qint64(r.group)}, {QLatin1String("bar"), r.firstBar},
+        {QLatin1String("bars"), r.barCount}};
+    if (r.barsUs.isEmpty())
+        return o;
+    QJsonArray lines;
+    for (qint64 us : r.barsUs)
+        lines.append(us);
+    // The features as bytes (0 ... 1 and a loudness: three decimals are enough to compare bars).
+    QByteArray bytes(r.features.size() * 2, '\0');
+    for (qsizetype i = 0; i < r.features.size(); ++i) {
+        const auto v = quint16(std::clamp(r.features[i] * 4000.0f, 0.0f, 65535.0f));
+        bytes[i * 2] = char(v & 0xff);
+        bytes[i * 2 + 1] = char(v >> 8);
+    }
+    o[QLatin1String("lines")] = lines;
+    o[QLatin1String("features")] = QString::fromLatin1(bytes.toBase64());
+    o[QLatin1String("bpm")] = r.bpm;
+    o[QLatin1String("sourceInUs")] = r.sourceInUs;
+    o[QLatin1String("sourceEndUs")] = r.sourceEndUs;
+    o[QLatin1String("variant")] = r.variant;
+    return o;
+}
+
+RemixPart remixFromJson(const QJsonObject& o)
+{
+    RemixPart r;
+    r.group = quint64(o.value(QLatin1String("group")).toInteger());
+    r.firstBar = o.value(QLatin1String("bar")).toInt();
+    r.barCount = o.value(QLatin1String("bars")).toInt();
+    for (const QJsonValue& v : o.value(QLatin1String("lines")).toArray())
+        r.barsUs.append(v.toInteger());
+    const QByteArray bytes
+        = QByteArray::fromBase64(o.value(QLatin1String("features")).toString().toLatin1());
+    for (qsizetype i = 0; i + 1 < bytes.size(); i += 2) {
+        r.features.append(
+            float(quint8(bytes[i]) | (quint16(quint8(bytes[i + 1])) << 8)) / 4000.0f);
+    }
+    r.bpm = o.value(QLatin1String("bpm")).toDouble();
+    r.sourceInUs = o.value(QLatin1String("sourceInUs")).toInteger();
+    r.sourceEndUs = o.value(QLatin1String("sourceEndUs")).toInteger();
+    r.variant = o.value(QLatin1String("variant")).toInt();
+    return r;
+}
+
+} // namespace
+
 QJsonObject clipToJson(const ClipData& clip)
 {
     QJsonObject o;
@@ -680,6 +730,8 @@ QJsonObject clipToJson(const ClipData& clip)
     }
     if (clip.loop)
         o[QLatin1String("loop")] = true;
+    if (clip.remix) // optional key: an older build plays the pieces as ordinary clips
+        o[QLatin1String("remix")] = remixToJson(*clip.remix);
     o[QLatin1String("enabled")] = clip.enabled;
     if (clip.linkGroup != 0)
         o[QLatin1String("linkGroup")] = qint64(clip.linkGroup);
@@ -826,6 +878,8 @@ ClipData clipFromJson(const QJsonObject& o)
         c.pitchCorrection = c.speed == 1.0;
     }
     c.loop = o.value(QLatin1String("loop")).toBool(false);
+    if (o.contains(QLatin1String("remix")))
+        c.remix = remixFromJson(o.value(QLatin1String("remix")).toObject());
     c.enabled = o.value(QLatin1String("enabled")).toBool(true);
     c.linkGroup = quint64(o.value(QLatin1String("linkGroup")).toInteger());
     c.audioStream = o.value(QLatin1String("audioStream")).toInt(-1);

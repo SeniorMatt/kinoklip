@@ -297,6 +297,7 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 | Open in Compositing Page |  | Opens the selected clip on the Compositing page. |
 | Reset Composition |  | Removes the Compositing page node graph from the selected clips. |
 | Normalize Audio Levels… |  | Opens a box to change the sound level of the selected clips to a target level. |
+| Remix Music |  | Finds the bars of the selected music clip so its end can be dragged to a new length. |
 | Render Cache Clip Output (toggle) |  | Marks the selected clips to be rendered into the cache when the render cache is set to User. |
 | New Multicam Clip Using Selected Clips… |  | Makes a multicam clip from the selected media pool clips, one angle per clip. |
 | Sync and Place on Timeline > Based on Waveform |  | Lines up the selected clips by matching their sound and places them on the timeline. |
@@ -1040,6 +1041,7 @@ Preferences > UI Settings > Menu layout offers the menus above (Resolve, the def
 |---|---|---|
 | Record Voice-Over… | Ctrl+Alt+R | Counts in, then plays the timeline from the playhead and records the microphone onto the armed audio track. Press Space or Stop to end the take. |
 | Normalize Levels… |  | Opens a box to change the sound level of the selected clips to a target level. |
+| Remix Music |  | Finds the bars of the selected music clip so its end can be dragged to a new length. |
 | Audio Scrubbing (toggle) | Shift+S | Play a short piece of the sound while the playhead is dragged or stepped |
 | Mixer (toggle) |  | Shows or hides the Mixer panel. |
 | Add Bus |  | Adds a stereo audio bus to the mixer. |

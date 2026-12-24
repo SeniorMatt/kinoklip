@@ -557,6 +557,7 @@ void TimelineWidget::paintEvent(QPaintEvent* event)
     in.cache = &m_cacheBar;
     in.retimeShown = &m_controller->retimeControls();
     in.elasticShown = &m_controller->elasticClips();
+    in.remixModes = &m_controller->remixModes();
     if (!m_controller->elasticClips().isEmpty()) {
         if (!m_transientSource)
             m_transientSource = [this](const ClipData& c) { return warpTransients(c); };
@@ -1365,6 +1366,8 @@ void TimelineWidget::streamlinedClipMenu(QMenu& menu, const TimelineHit& hit)
     add(*speed, "clip.retime_curve", tr("Retime Curve"));
     if (hit.track.type == TrackType::Audio)
         add(*speed, "clip.elastic_wave", tr("Elastic Wave"));
+    if (hit.track.type == TrackType::Audio)
+        addRemixMenu(menu, hit.clipId);
     add(*speed, "clip.freeze_frame", tr("Freeze Frame"));
     if (clip && clip->linkGroup != 0)
         add(menu, "clip.unlink", tr("Unlink"));
