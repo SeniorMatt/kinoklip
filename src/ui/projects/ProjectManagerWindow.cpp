@@ -526,6 +526,7 @@ void ProjectManagerWindow::rebuildCrumbs()
             }
         }
     }
+    QWidget* previous = m_upButton;
     for (int i = 0; i < parts.size(); ++i) {
         if (i > 0) {
             auto* sep = new QLabel(QStringLiteral(" / "));
@@ -542,9 +543,13 @@ void ProjectManagerWindow::rebuildCrumbs()
         const QString folder = folders[i];
         connect(b, &QToolButton::clicked, this, [this, folder] { showFolder(folder); });
         m_crumbLayout->addWidget(b);
+        // Made after the rest of the window: Tab reaches them before the search box (380.11).
+        setTabOrder(previous, b);
+        previous = b;
     }
     m_crumbLayout->addStretch(1);
     m_upButton->setEnabled(!m_model->isRecent() && m_model->folder() != m_library->root());
+    setTabOrder(previous, m_search);
 }
 
 // ---- View options ----

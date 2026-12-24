@@ -36,6 +36,7 @@ private:
     struct RuleRow;
     void removeRow(RuleRow* row);
     void updateOk();
+    void orderTabs();
 
     QString m_id;
     QLineEdit* m_name = nullptr;
