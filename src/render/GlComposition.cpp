@@ -14,6 +14,8 @@
 #include "render/Generators.h"
 #include "render/RenderLog.h"
 
+#include <QPainter>
+
 #include <algorithm>
 #include <cmath>
 
@@ -370,6 +372,7 @@ bool GlComposition::initialize(GlKit& kit, QString* why)
     m_maskClip.masks.resize(1);
     m_stack.resize(kMaxDepth);
     m_sprites.resize(kMaxDepth);
+    m_scenePictures.resize(kMaxDepth);
     for (auto& s : m_stack)
         s.reserve(16);
     return true;
@@ -386,6 +389,8 @@ void GlComposition::destroy(GlKit& kit)
     m_fxMatte.destroy(kit);
     m_stack.clear();
     m_sprites.clear();
+    m_scenePictures.clear();
+    m_scene3d.destroy(kit);
 }
 
 // ---- Evaluation ----
@@ -471,6 +476,7 @@ PooledTarget GlComposition::evaluate(GlKit& kit, const CompEval& ev, quint64 nod
     std::vector<Slot>& list = m_stack[size_t(m_depth)];
     list.clear();
     m_sprites[size_t(m_depth)].clear();
+    m_scenePictures[size_t(m_depth)].clear();
     const QVector<quint64> order = compops::evaluationOrder(*ev.comp, nodeId);
     for (quint64 id : order)
         list.push_back(Slot {id, {}, -1, 0});
@@ -981,12 +987,78 @@ PooledTarget GlComposition::paintNode(GlKit& kit, const CompEval& ev, const Comp
     return uploadedImage(kit, ev, render::paint::drawStrokes(strokes, ev.compFrame, ev.size, input));
 }
 
+GLuint GlComposition::sceneTexture(quint64 key) const
+{
+    const RenderTarget* t = targetOf(m_scenePictures[size_t(m_depth)].value(key, -1));
+    return t ? t->texture : 0;
+}
+
+QImage GlComposition::sceneImage(GlKit& kit, quint64 key)
+{
+    return readBack(kit, m_scenePictures[size_t(m_depth)].value(key, -1));
+}
+
 PooledTarget GlComposition::sceneRender(GlKit& kit, const CompEval& ev, const CompNode& n)
 {
-    const QHash<quint64, QImage>& sprites = m_sprites[size_t(m_depth)];
-    const QImage image = scene3d::renderNode(*ev.comp, n, ev.compFrame, ev.size, ev.frame, ev.scale,
-        [&sprites](quint64 node) { return sprites.value(node); }, ev.fps);
-    return uploadedImage(kit, ev, image);
+    const std::optional<scene3d::Drawing> d
+        = scene3d::drawingOf(*ev.comp, n, ev.compFrame, ev.size, ev.frame, ev.scale, ev.fps);
+    if (!d)
+        return newTarget(kit, ev, true);
+    PooledTarget out = m_scene3d.render(kit, d->scene, d->camera, ev.size, d->options,
+        [this](quint64 key) { return sceneTexture(key); });
+    if (out)
+        return out;
+    return uploadedImage(kit, ev,
+        scene3d::rasterizeDrawing(*d, ev.size, [this, &kit](quint64 key) { return sceneImage(kit, key); }));
+}
+
+void GlComposition::paintOver(GlKit& kit, const RenderTarget& target, const QImage& image)
+{
+    GlFunctions* gl = kit.gl();
+    GLuint texture = 0;
+    gl->glGenTextures(1, &texture);
+    kit.bindTexture(1, texture);
+    gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    gl->glPixelStorei(GL_UNPACK_ROW_LENGTH, GLint(image.bytesPerLine() / 4));
+    gl->glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, image.width(), image.height(), 0,
+        bgraUploadFormat(gl), GL_UNSIGNED_BYTE, image.constBits());
+    gl->glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
+    kit.bindTarget(target);
+    kit.setBlendOver(true);
+    kit.blit(texture, GlKit::quadToNdc(QRectF(QPointF(0, 0), QSizeF(target.size)), target.size));
+    kit.setBlendOver(false);
+    gl->glDeleteTextures(1, &texture);
+}
+
+PooledTarget GlComposition::sceneView(GlKit& kit, const CompEval& ev, const CompNode& n)
+{
+    const scene3d::Orbit orbit = scene3d::viewerOrbit();
+    const scene3d::Drawing d = scene3d::viewerDrawing(
+        *ev.comp, n.id, ev.compFrame, ev.size, ev.frame, ev.scale, orbit, ev.fps);
+    const PooledTarget drawn = m_scene3d.render(kit, d.scene, d.camera, ev.size, d.options,
+        [this](quint64 key) { return sceneTexture(key); });
+    if (!drawn) {
+        return uploadedImage(kit, ev,
+            scene3d::viewerNode(*ev.comp, n.id, ev.compFrame, ev.size, ev.frame, ev.scale, orbit,
+                [this, &kit](quint64 key) { return sceneImage(kit, key); }, ev.fps));
+    }
+    PooledTarget out = uploadedImage(kit, ev, scene3d::viewerBackground(d, ev.size, orbit));
+    kit.bindTarget(*out);
+    kit.setBlendOver(true);
+    kit.blit(drawn->texture, GlKit::quadToNdc(QRectF(QPointF(0, 0), QSizeF(ev.size)), ev.size));
+    kit.setBlendOver(false);
+    if (!d.scene.errors.isEmpty() || !d.scene.clouds.isEmpty()) {
+        QImage over(ev.size, QImage::Format_ARGB32_Premultiplied);
+        over.fill(Qt::transparent);
+        QPainter p(&over);
+        scene3d::paintViewerOverlay(p, d, ev.size);
+        p.end();
+        paintOver(kit, *out, over);
+    }
+    return out;
 }
 
 void GlComposition::particleNode(GlKit& kit, const CompEval& ev, int index)
@@ -1004,25 +1076,18 @@ void GlComposition::particleNode(GlKit& kit, const CompEval& ev, int index)
         }
         release(owner);
     } else if (scene3d::isSceneNode(n.type)) {
-        // The picture on a plane or shape is read back for the software rasterizer (spec 130).
+        // The pictures on planes and shapes stay until the evaluation ends: the scene reads them
+        // as textures, or back into memory for the software rasterizer (spec 130, 371).
         for (const scene3d::TextureSlot slot :
             {scene3d::ColourSlot, scene3d::RoughnessSlot, scene3d::NormalSlot}) {
             const quint64 key = scene3d::textureKey(n.id, slot);
             const int owner = inputOwner(n, scene3d::textureInput(key).second);
-            if (owner >= 0) {
-                const QImage image = readBack(kit, owner);
-                if (!image.isNull())
-                    m_sprites[size_t(m_depth)].insert(key, image);
-            }
-            release(owner);
+            if (owner >= 0 && targetOf(owner))
+                m_scenePictures[size_t(m_depth)].insert(key, owner);
         }
         if (index + 1 == int(list.size())) {
             // The node a viewer asked for: the orbit view of the scene.
-            const QHash<quint64, QImage>& sprites = m_sprites[size_t(m_depth)];
-            list[size_t(index)].own = uploadedImage(kit, ev,
-                scene3d::viewerNode(*ev.comp, n.id, ev.compFrame, ev.size, ev.frame, ev.scale,
-                    scene3d::viewerOrbit(), [&sprites](quint64 node) { return sprites.value(node); },
-                    ev.fps));
+            list[size_t(index)].own = sceneView(kit, ev, n);
             list[size_t(index)].owner = index;
             return;
         }

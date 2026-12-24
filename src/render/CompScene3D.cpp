@@ -1373,12 +1373,7 @@ QVector<quint64> textureNodes(const Composition& comp, quint64 sceneNode)
 
 // ---- Rendering ----
 
-namespace {
-
-/// Identity of a drawing: everything rasterize() reads, with the mesh arrays by address. The
-/// cache entry keeps a copy of the scene (sharing the arrays), so an address can only mean the
-/// same content. Empty when the scene reads another node's picture (it changes with the frame).
-QByteArray drawingKey(const Scene& scene, const Camera& camera, QSize size, const RenderOptions& o)
+QByteArray sceneKey(const Scene& scene, const Camera& camera, QSize size, const RenderOptions& o)
 {
     QByteArray key;
     const auto put = [&key](const void* data, qsizetype n) {
@@ -1420,6 +1415,8 @@ QByteArray drawingKey(const Scene& scene, const Camera& camera, QSize size, cons
     }
     return key;
 }
+
+namespace {
 
 struct DrawnScene
 {
@@ -1517,7 +1514,7 @@ std::vector<Shadow> shadowsOf(const Scene& scene, const QVector<MeshCtx>& meshes
     // The maps do not depend on the camera: kept while lights and objects stay.
     Camera none;
     none.model = QMatrix4x4();
-    const QByteArray key = drawingKey(scene, none, QSize(), RenderOptions());
+    const QByteArray key = sceneKey(scene, none, QSize(), RenderOptions());
     if (!key.isEmpty()) {
         const std::lock_guard<std::mutex> g(g_shadowLock);
         for (const CachedShadows& c : std::as_const(g_shadowCache))
@@ -1613,7 +1610,7 @@ QImage rasterize(const Scene& scene, const Camera& camera, QSize size, const Ren
 {
     // A scene that did not change since the last frame (static 3D text over a moving video) is
     // not drawn again.
-    const QByteArray key = drawingKey(scene, camera, size, options);
+    const QByteArray key = sceneKey(scene, camera, size, options);
     if (!key.isEmpty()) {
         const std::lock_guard<std::mutex> g(g_drawnLock);
         for (const DrawnScene& d : std::as_const(g_drawn)) {
@@ -1901,20 +1898,36 @@ QImage distorted(const Scene& scene, Camera camera, QSize size, const RenderOpti
 
 } // namespace
 
+std::optional<Drawing> drawingOf(const Composition& comp, const CompNode& renderer, int64_t frame,
+    QSize size, QSizeF frameSize, double scale, double fps)
+{
+    const NodeLink link = renderer.inputs.value(nodeports::Input);
+    if (!link.isConnected() || size.isEmpty())
+        return std::nullopt;
+    Drawing d;
+    d.scene = buildScene(comp, link.nodeId, frame, size, frameSize, scale, fps);
+    d.camera = d.scene.cameras.isEmpty() ? defaultCamera() : d.scene.cameras.first();
+    d.options = optionsOf(renderer);
+    return d;
+}
+
+QImage rasterizeDrawing(const Drawing& d, QSize size, const TextureFn& texture)
+{
+    if (d.options.lensK1 != 0)
+        return distorted(d.scene, d.camera, size, d.options, texture);
+    return rasterize(d.scene, d.camera, size, d.options, texture);
+}
+
 QImage renderNode(const Composition& comp, const CompNode& renderer, int64_t frame, QSize size,
     QSizeF frameSize, double scale, const TextureFn& texture, double fps)
 {
+    const std::optional<Drawing> d
+        = drawingOf(comp, renderer, frame, size, frameSize, scale, fps);
+    if (d)
+        return rasterizeDrawing(*d, size, texture);
     QImage blank(size, QImage::Format_ARGB32_Premultiplied);
     blank.fill(Qt::transparent);
-    const NodeLink link = renderer.inputs.value(nodeports::Input);
-    if (!link.isConnected() || size.isEmpty())
-        return blank;
-    const Scene scene = buildScene(comp, link.nodeId, frame, size, frameSize, scale, fps);
-    const Camera camera = scene.cameras.isEmpty() ? defaultCamera() : scene.cameras.first();
-    RenderOptions options = optionsOf(renderer);
-    if (options.lensK1 != 0)
-        return distorted(scene, camera, size, options, texture);
-    return rasterize(scene, camera, size, options, texture);
+    return blank;
 }
 
 // ---- The 3D viewer ----
@@ -2113,15 +2126,24 @@ void setViewerOrbit(const Orbit& o)
     g_orbit = o;
 }
 
-QImage viewerNode(const Composition& comp, quint64 sceneNode, int64_t frame, QSize size,
-    QSizeF frameSize, double scale, const Orbit& orbit, const TextureFn& texture, double fps)
+Drawing viewerDrawing(const Composition& comp, quint64 sceneNode, int64_t frame, QSize size,
+    QSizeF frameSize, double scale, const Orbit& orbit, double fps)
+{
+    Drawing d;
+    d.scene = buildScene(comp, sceneNode, frame, size, frameSize, scale, fps);
+    d.camera = viewerCamera(d.scene, orbit);
+    d.options.lighting = true;
+    d.options.samples = 2;
+    return d;
+}
+
+QImage viewerBackground(const Drawing& drawing, QSize size, const Orbit& orbit)
 {
     QImage out(size, QImage::Format_ARGB32_Premultiplied);
     out.fill(QColor(36, 36, 40));
     if (size.isEmpty())
         return out;
-    const Scene scene = buildScene(comp, sceneNode, frame, size, frameSize, scale, fps);
-    const Camera camera = viewerCamera(scene, orbit);
+    const Camera& camera = drawing.camera;
     const QMatrix4x4 viewProj
         = projectionMatrix(camera, double(size.width()) / size.height()) * viewMatrix(camera);
     {
@@ -2163,12 +2185,15 @@ QImage viewerNode(const Composition& comp, quint64 sceneNode, int64_t frame, QSi
                 i != 0 ? grid : view == RightView ? blue : red);
         }
     }
-    RenderOptions options;
-    options.lighting = true;
-    options.samples = 2;
-    const QImage drawn = rasterize(scene, camera, size, options, texture);
-    QPainter p(&out);
-    p.drawImage(0, 0, drawn);
+    return out;
+}
+
+void paintViewerOverlay(QPainter& p, const Drawing& drawing, QSize size)
+{
+    const Scene& scene = drawing.scene;
+    const Camera& camera = drawing.camera;
+    const QMatrix4x4 viewProj
+        = projectionMatrix(camera, double(size.width()) / size.height()) * viewMatrix(camera);
     p.setRenderHint(QPainter::Antialiasing);
     if (!scene.errors.isEmpty()) {
         QFont font = p.font();
@@ -2189,6 +2214,20 @@ QImage viewerNode(const Composition& comp, quint64 sceneNode, int64_t frame, QSi
             }
         }
     }
+}
+
+QImage viewerNode(const Composition& comp, quint64 sceneNode, int64_t frame, QSize size,
+    QSizeF frameSize, double scale, const Orbit& orbit, const TextureFn& texture, double fps)
+{
+    if (size.isEmpty())
+        return QImage(size, QImage::Format_ARGB32_Premultiplied);
+    const Drawing d
+        = viewerDrawing(comp, sceneNode, frame, size, frameSize, scale, orbit, fps);
+    QImage out = viewerBackground(d, size, orbit);
+    const QImage drawn = rasterize(d.scene, d.camera, size, d.options, texture);
+    QPainter p(&out);
+    p.drawImage(0, 0, drawn);
+    paintViewerOverlay(p, d, size);
     return out;
 }
 

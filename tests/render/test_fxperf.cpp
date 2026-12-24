@@ -13,10 +13,15 @@
 #include "core/NodeRegistry.h"
 #include "core/Project.h"
 #include "render/Compositor.h"
+#include "render/GlScene3D.h"
 
 #include <QElapsedTimer>
+#include <QFile>
+#include <QTemporaryDir>
 
+#include <cmath>
 #include <deque>
+#include <numbers>
 
 using namespace kk;
 using namespace kk::test;
@@ -162,6 +167,57 @@ TimelineData dissolve()
     return tl;
 }
 
+/// An imported model (a ball of 20 000 triangles) on a floor, with a shadow.
+TimelineData model3d()
+{
+    static QTemporaryDir folder;
+    const QString path = folder.filePath(QStringLiteral("ball.obj"));
+    QFile file(path);
+    if (file.open(QIODevice::WriteOnly)) {
+        const int seg = 100, rings = 100;
+        for (int j = 0; j <= rings; ++j) {
+            for (int i = 0; i <= seg; ++i) {
+                const double t = std::numbers::pi * j / rings, p = 2 * std::numbers::pi * i / seg;
+                file.write(QStringLiteral("v %1 %2 %3\n").arg(std::sin(t) * std::sin(p))
+                               .arg(std::cos(t)).arg(std::sin(t) * std::cos(p)).toLatin1());
+            }
+        }
+        for (int j = 0; j < rings; ++j) {
+            for (int i = 0; i < seg; ++i) {
+                const int a = j * (seg + 1) + i + 1, c = a + seg + 1;
+                file.write(QStringLiteral("f %1 %2 %3 %4\n").arg(a).arg(c).arg(c + 1).arg(a + 1)
+                               .toLatin1());
+            }
+        }
+        file.close();
+    }
+    TimelineData tl = base();
+    ClipData c = video(tl);
+    Composition comp = co::defaultComposition();
+    const quint64 ball = co::addNode(comp, nodetypes::Model3D, {});
+    comp.node(ball)->params.setStatic(nodekeys::ModelPath, path);
+    comp.node(ball)->params.setBase(nodekeys::ScaleUniform, 0.5);
+    comp.node(ball)->params.animated(nodekeys::RotateY, 0).setKey(0, 0.0);
+    comp.node(ball)->params.animated(nodekeys::RotateY, 0).setKey(200, 180.0);
+    const quint64 floor = co::addNode(comp, nodetypes::Shape3D, {});
+    comp.node(floor)->params.setStatic(nodekeys::Shape, shapes3d::Cube);
+    comp.node(floor)->params.setBase(nodekeys::Size, 0.8);
+    comp.node(floor)->params.setBase(nodekeys::TranslateY, -0.7);
+    const quint64 sun = co::addNode(comp, nodetypes::DirectionalLight, {});
+    comp.node(sun)->params.setBase(nodekeys::RotateX, -60);
+    comp.node(sun)->params.setStatic(nodekeys::Shadows, true);
+    const quint64 mg = co::addNode(comp, nodetypes::Merge3D, {});
+    const quint64 rn = co::addNode(comp, nodetypes::Renderer3D, {});
+    co::connect(comp, ball, 0, mg, nodeports::Scene1);
+    co::connect(comp, floor, 0, mg, nodeports::Scene2);
+    co::connect(comp, sun, 0, mg, nodeports::Scene3);
+    co::connect(comp, mg, 0, rn, nodeports::Input);
+    co::connect(comp, rn, 0, comp.mediaOutId, nodeports::Input);
+    c.composition = comp;
+    addClip(tl, TrackType::Video, 0, c);
+    return tl;
+}
+
 struct Row
 {
     const char* name;
@@ -171,7 +227,7 @@ struct Row
 std::vector<Row> rows()
 {
     return {{"plain", plain, 0}, {"grade x4", grade, 0}, {"title 2D", title2d, 0},
-        {"node graph", nodes, 0}, {"3D text", [] { return text3d(); }, 0}, {"3D spin", text3dSpin, 0}, {"dissolve", dissolve, 60}};
+        {"node graph", nodes, 0}, {"3D text", [] { return text3d(); }, 0}, {"3D spin", text3dSpin, 0}, {"3D model", model3d, 0}, {"dissolve", dissolve, 60}};
 }
 
 
@@ -222,7 +278,7 @@ private slots:
             && qEnvironmentVariableIsEmpty("KK_FX_SWEEP"))
             QSKIP("measurement; set KK_PERF_FX=1");
         QString why;
-        if (!ensureFixtures(&why))
+        if (qEnvironmentVariableIsEmpty("KK_FX_MEDIA") && !ensureFixtures(&why))
             QSKIP(qPrintable(why));
         if (const int n = qEnvironmentVariableIntValue("KK_FX_FRAMES"); n > 0)
             m_frames = n;
@@ -311,6 +367,22 @@ private slots:
             if (!only.isEmpty() && !QString::fromLatin1(r.name).contains(only))
                 continue;
             const auto tl = snap(r.make());
+            if (QByteArray(r.name).startsWith("3D")) {
+                // The same scene with the rasterizer and with the graphics card (spec 371).
+                for (const char* gpu : {"0", "1"}) {
+                    qputenv("KK_GPU3D", gpu);
+                    const int64_t before = render::GlScene3D::drawnCount();
+                    const double texture = measure(tl, OutputTexture, 1, r.from);
+                    const double exportMs = measure(tl, OutputImage, 3, r.from);
+                    QVERIFY(texture > 0 && exportMs > 0);
+                    qInfo("FX %-12s %s texture %7.2f ms | export (readback x3) %7.2f ms (%lld GPU "
+                          "drawings)",
+                        r.name, *gpu == '1' ? "3D on GPU" : "3D on CPU", texture, exportMs,
+                        static_cast<long long>(render::GlScene3D::drawnCount() - before));
+                }
+                qunsetenv("KK_GPU3D");
+                continue;
+            }
             const double texture = measure(tl, OutputTexture, 1, r.from);
             const double exportMs = measure(tl, OutputImage, 3, r.from);
             QVERIFY(texture > 0 && exportMs > 0);

@@ -289,6 +289,8 @@ The **3D** folder of the Nodes library builds a small 3D scene and turns it into
 
 Show a scene node (anything but the Renderer3D) in a viewer to see it from outside: drag to orbit, middle-drag to pan, turn the wheel to zoom. The grid is the ground. This view does not change the Renderer3D picture. 3D lines only connect to 3D inputs; Renderer3D is the way back to pictures. For solid letters, raise the extrusion depth of the Text3D node.
 
+The graphics card draws the 3D scenes. A few scenes are drawn by the processor instead, which is slower but looks the same: for example two flat objects in exactly the same place (move one a little along Z), or more than eight lights besides ambient ones.
+
 **Moving things in the viewer.** With a 3D node shown in a viewer, select an object, camera or light in the node editor (or click a camera or light icon in the picture). Arrows, planes, rings or boxes appear on it: pick **Move**, **Rotate** or **Scale** in the bar under the picture, and **Local** to work along the object's own axes. Hold **Ctrl** to snap. Each drag is one undo step, and an animated value gets a keyframe.
 
 The same bar chooses the view: **Perspective**, **Top**, **Front**, **Right** or through one of the scene's cameras, where orbiting, panning and the wheel move that camera. **Frame Selection** brings the selected object into view.

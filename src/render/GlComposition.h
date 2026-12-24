@@ -15,6 +15,7 @@
 #include "render/GlGenerators.h"
 #include "render/GlKit.h"
 #include "render/GlMasks.h"
+#include "render/GlScene3D.h"
 #include "render/TitleRenderer.h"
 
 #include <QHash>
@@ -71,6 +72,10 @@ public:
     /// Compiles the programs. False with a reason.
     bool initialize(GlKit& kit, QString* why);
     void destroy(GlKit& kit);
+    /// Once per frame, and when the renderer gives up its memory: the caches of the 3D scenes.
+    void trim(GlKit& kit) { m_scene3d.trim(kit); }
+    void releaseCaches(GlKit& kit) { m_scene3d.releaseCaches(kit); }
+    void dropPictures() { m_scene3d.dropPictures(); }
     /// The renderer's effect lookup (descriptor id -> effect, nullptr when there is none; the
     /// renderer builds an effect on its first use), masks and generators (owned by the
     /// renderer, alive while this is used).
@@ -153,7 +158,16 @@ private:
     /// Paint (spec 131): the strokes drawn by render/CompPaint over the input read back; empty
     /// (the input passes through) when no stroke is visible at the frame.
     PooledTarget paintNode(GlKit& kit, const CompEval& ev, const CompNode& n, int mainOwner);
-    /// Renderer3D: the scene drawn by the software rasterizer (spec 130), uploaded into a new target.
+    /// The node picture a scene object reads (scene3d::textureKey()): its texture, or 0.
+    [[nodiscard]] GLuint sceneTexture(quint64 key) const;
+    /// The same, read back for the software rasterizer.
+    [[nodiscard]] QImage sceneImage(GlKit& kit, quint64 key);
+    /// The 3D viewer's picture of scene node @p node: grid, scene, clouds and errors.
+    PooledTarget sceneView(GlKit& kit, const CompEval& ev, const CompNode& node);
+    /// @p image (premultiplied ARGB32 of the target's size) drawn over the bound @p target.
+    void paintOver(GlKit& kit, const RenderTarget& target, const QImage& image);
+    /// Renderer3D: the scene drawn by GlScene3D (spec 371), or by the software rasterizer (spec
+    /// 130) and uploaded, into a new target.
     PooledTarget sceneRender(GlKit& kit, const CompEval& ev, const CompNode& n);
     /// Time Speed / Time Stretcher: the input pulled again at the mapped frame (and the next
     /// one, mixed, with Blend interpolation).
@@ -178,6 +192,7 @@ private:
     GlCompPuppet m_puppet;
     GlCompColor m_fxColor;
     GlCompMatte m_fxMatte;
+    GlScene3D m_scene3d;
     GlProgram m_merge;
     GLint m_mergeFgMatrix = -1, m_mergeMode = -1, m_mergeOpacity = -1, m_mergeHasFg = -1,
           m_mergeHasMask = -1;
@@ -206,6 +221,9 @@ private:
     static constexpr int kMaxDepth = 18;
     std::vector<std::vector<Slot>> m_stack;
     std::vector<QHash<quint64, QImage>> m_sprites; ///< per depth: pEmitter id -> its Sprite picture
+    /// Per depth: scene3d::textureKey() -> the slot whose target is that picture (kept until
+    /// the evaluation ends).
+    std::vector<QHash<quint64, int>> m_scenePictures;
     int m_depth = 0; ///< current list (0 = unused, 1 = outermost evaluation)
     ClipData m_maskClip; ///< carries one MaskData for GlMasks::apply()
     QSet<QString> m_warned; ///< node types without a GPU implementation, reported once

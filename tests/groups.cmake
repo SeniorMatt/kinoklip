@@ -31,7 +31,7 @@ set(KK_TESTS_FULL
 set(KK_TESTS_QUICK
   test_quicktools
   test_objectremoval
-  test_gizmo3d test_materials3d test_model3d
+  test_gizmo3d test_materials3d test_model3d test_glscene3d
   test_wheelguard test_toggleclarity
   test_mediaintiming
   test_cliploop

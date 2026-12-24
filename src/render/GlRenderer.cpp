@@ -423,6 +423,7 @@ void GlRenderer::releaseIdle()
     for (const TitleTexture& t : std::as_const(m_titles))
         m_gl->glDeleteTextures(1, &t.texture);
     m_titles.clear();
+    m_comp.releaseCaches(*m_kit);
     m_kit->targets().trimAll();
     m_gl->glFlush();
 }
@@ -458,6 +459,7 @@ void GlRenderer::shutdown()
     m_effects.clear();
     m_transitions.clear();
     m_output.reset();
+    m_comp.dropPictures(); // also when the context could not be made current above
     m_kit.reset();
     m_context.reset();
 }
@@ -964,6 +966,7 @@ void GlRenderer::render(RenderJob& job)
     }
 
     // Housekeeping (cheap loops; actual deletions are rare).
+    m_comp.trim(*m_kit);
     m_kit->targets().trim();
     m_decoders.collectIdle();
     trimTitleCache();

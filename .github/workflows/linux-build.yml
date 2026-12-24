@@ -218,14 +218,14 @@ jobs:
         if: ${{ inputs.perf }}
         run: |
           set -eu
-          cmake --build "$KK_BUILD_DIR" -j"$KK_JOBS" --target test_projectperf test_scrubnear test_aimodelsreal
+          cmake --build "$KK_BUILD_DIR" -j"$KK_JOBS" --target test_projectperf test_scrubnear test_aimodelsreal test_fxperf
           P="$RUNNER_TEMP/perf"; rm -rf "$P"; mkdir -p "$P"
           (cd "$P" && "$KK_DIST_DIR/$KK_IMG-x86_64.AppImage" --appimage-extract >/dev/null && mv squashfs-root app)
           # AppRun runs $KK_BIN instead of usr/bin/kinoklip when it is set (bench wrappers only)
           sed -i 's|^BIN="\$HERE/usr/bin/kinoklip"|BIN="${KK_BIN:-$HERE/usr/bin/kinoklip}"|' "$P/app/AppRun"
           grep -q 'KK_BIN' "$P/app/AppRun"
-          cp "$KK_BUILD_DIR/test_projectperf" "$KK_BUILD_DIR/test_scrubnear" "$KK_BUILD_DIR/test_aimodelsreal" "$P/app/usr/bin/"
-          patchelf --set-rpath '$ORIGIN/../lib:$ORIGIN/../lib/fallback-active' "$P/app/usr/bin/test_projectperf" "$P/app/usr/bin/test_scrubnear" "$P/app/usr/bin/test_aimodelsreal"
+          cp "$KK_BUILD_DIR/test_projectperf" "$KK_BUILD_DIR/test_scrubnear" "$KK_BUILD_DIR/test_aimodelsreal" "$KK_BUILD_DIR/test_fxperf" "$P/app/usr/bin/"
+          patchelf --set-rpath '$ORIGIN/../lib:$ORIGIN/../lib/fallback-active' "$P/app/usr/bin/test_projectperf" "$P/app/usr/bin/test_scrubnear" "$P/app/usr/bin/test_aimodelsreal" "$P/app/usr/bin/test_fxperf"
           # Qt libs the test needs that the app does not bundle (QtTest): copy the build image's own, same Qt version
           LD_LIBRARY_PATH="$P/app/usr/lib/qt:$P/app/usr/lib" ldd "$P/app/usr/bin/test_projectperf" | awk '/=> \/(usr\/)?lib/ && /libQt6/{print $1, $3}' | while read -r n f; do
             [ -e "$P/app/usr/lib/qt/$n" ] || { cp -L "$f" "$P/app/usr/lib/qt/$n"; echo "added $n"; }
@@ -234,7 +234,8 @@ jobs:
           printf '#!/bin/bash\nD=$(dirname "$(readlink -f "$0")")\nKK_BIN="$D/app/usr/bin/test_projectperf" exec "$D/app/AppRun" "$@"\n' > "$P/test_projectperf"
           sed 's/test_projectperf/test_scrubnear/' "$P/test_projectperf" > "$P/test_scrubnear"
           sed 's/test_projectperf/test_aimodelsreal/' "$P/test_projectperf" > "$P/test_aimodelsreal"
-          chmod +x "$P/kinoklip" "$P/test_projectperf" "$P/test_scrubnear" "$P/test_aimodelsreal"
+          sed 's/test_projectperf/test_fxperf/' "$P/test_projectperf" > "$P/test_fxperf"
+          chmod +x "$P/kinoklip" "$P/test_projectperf" "$P/test_scrubnear" "$P/test_aimodelsreal" "$P/test_fxperf"
           cp "$KK_DIST_DIR/version.txt" "$P/"
           tar -C "$P" -cf - . | zstd -3 -T0 -o "$RUNNER_TEMP/kinoklip-perf-x86_64.tar.zst"
           ls -l "$RUNNER_TEMP/kinoklip-perf-x86_64.tar.zst"

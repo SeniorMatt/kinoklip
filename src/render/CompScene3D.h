@@ -19,6 +19,8 @@
 #include <QVector2D>
 #include <QVector3D>
 
+class QPainter;
+
 #include <cstdint>
 #include <functional>
 #include <optional>
@@ -188,6 +190,12 @@ using TextureFn = std::function<QImage(quint64 node)>;
 [[nodiscard]] QImage rasterize(const Scene& scene, const Camera& camera, QSize size,
     const RenderOptions& options, const TextureFn& texture);
 
+/// Identity of a drawing: everything rasterize() reads, with the mesh arrays by address (keep a
+/// copy of the scene beside the key, so an address can only mean the same content). Empty when the
+/// scene reads another node's picture, which changes with the frame.
+[[nodiscard]] QByteArray sceneKey(const Scene& scene, const Camera& camera, QSize size,
+    const RenderOptions& options);
+
 /// Pictures rasterize() returned from its memory of the last drawings instead of drawing again
 /// (a scene identical to a recent one; tests, measurements). Thread-safe.
 [[nodiscard]] int64_t rasterizeCacheHits();
@@ -197,6 +205,21 @@ using TextureFn = std::function<QImage(quint64 node)>;
 
 /// RenderOptions of a Renderer3D node's parameters.
 [[nodiscard]] RenderOptions optionsOf(const CompNode& renderer);
+
+/// What a renderer draws for a 3D node.
+struct Drawing
+{
+    Scene scene;
+    Camera camera;
+    RenderOptions options;
+};
+
+/// What Renderer3D node @p renderer draws at @p frame; nullopt when nothing is connected.
+[[nodiscard]] std::optional<Drawing> drawingOf(const Composition& comp, const CompNode& renderer,
+    int64_t frame, QSize size, QSizeF frameSize, double scale, double fps = 25.0);
+
+/// @p drawing by the rasterizer, with its lens distortion.
+[[nodiscard]] QImage rasterizeDrawing(const Drawing& drawing, QSize size, const TextureFn& texture);
 
 /// The picture of Renderer3D node @p renderer at @p frame: its scene drawn at @p size through the
 /// first camera in the scene. Transparent when nothing is connected.
@@ -266,6 +289,13 @@ struct SceneBox
 
 /// @p o moved so that @p box fills the view of a picture of @p aspect = width / height.
 [[nodiscard]] Orbit framed(Orbit o, const SceneBox& box, double aspect);
+
+/// The three parts of the viewer's picture: what it draws (the scene), the background with the
+/// ground grid below it and what lies over it (point clouds, errors).
+[[nodiscard]] Drawing viewerDrawing(const Composition& comp, quint64 sceneNode, int64_t frame,
+    QSize size, QSizeF frameSize, double scale, const Orbit& orbit, double fps = 25.0);
+[[nodiscard]] QImage viewerBackground(const Drawing& drawing, QSize size, const Orbit& orbit);
+void paintViewerOverlay(QPainter& painter, const Drawing& drawing, QSize size);
 
 /// What a viewer shows for a 3D node: the scene under @p sceneNode through the orbit camera
 /// @p orbit on a dark background with a ground grid; lit only when the scene has lights.

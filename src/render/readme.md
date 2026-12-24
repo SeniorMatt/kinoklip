@@ -629,3 +629,7 @@ Add it in `media::PixelFormat` (see `src/media/readme.md`), map plane formats in
   re-decodes from the exact sample and clears the retime source cache).
 
 * **Colour management** (spec 205 to 207): `ColorManagementFx.cpp` resolves Color Space Transform / ACES Transform / Gamut Mapping / Chromatic Adaptation / Color Compressor into `cm::CstParams` (maths in `core/ColorSpaces.cpp`) and runs the CPU path; `GlColorManagement.cpp` is the one shader that runs the same pipeline on the GPU (its GLSL curves are twins of `ColorSpaces.cpp`). `GlDctl.cpp` compiles the GLSL that `core/DctlTranslator.cpp` makes from a `.dctl` file (effect and transition). `GlShadertoy.cpp` runs a pasted Shadertoy shader (`core/ShadertoyShader.cpp` wraps it with the uniforms, spec 241): iChannel0 is the layer, iChannel1-3 pictures; GPU only.
+
+## 3D scenes on the graphics card (spec 371)
+
+`GlScene3D.*` draws `CompScene3D` scenes with OpenGL and mirrors the rasterizer step by step: change both together. It returns nothing for what it cannot draw the same way, and `GlComposition` then uses the rasterizer. `test_glscene3d` compares the two; `KK_PERF_FX=1 KK_FX_ONLY=3D test_fxperf` times them.
