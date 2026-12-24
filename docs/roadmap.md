@@ -69,7 +69,7 @@ Version 0.18.0: the bugs and requests from GitHub, a new website, and these four
 ### Compositing
 
 - [ ] Compositing: Magic Mask / Object Removal in the node graph (optional local open model); not started: Background Removal's matting code (`src/matting`) only makes a whole-picture foreground matte of a media file and has no point or stroke prompts and no inpainting, so it cannot be reused with modest effort
-- [ ] Compositing: 3D: models with bones (skinned and morph animation), compressed glTF, FBX, and drawing 3D on the graphics card (user request, #82)
+- [ ] Compositing: 3D: models with bones (skinned and morph animation), compressed glTF and FBX (user request, #82)
 - [ ] Media: reading Resolve project files (.drp) directly, at least cuts and clips (user request, #88)
 - [ ] Tracking: add and remove points of a Planar Tracker shape after it was drawn (user request, #92)
 
@@ -409,6 +409,7 @@ Version 0.18.0: the bugs and requests from GitHub, a new website, and these four
 - [x] Compositing: Planar Tracker Track Mask input, several trackers in one Tracker node (rotation and scale from two patterns), and Follow Track for size and angle
 - [x] Compositing: Puppet: pins bend a picture like a puppet, animated, turned and stiffened (user request, #83; spec 347)
 - [x] Compositing: 3D: move, rotate and scale handles, fixed views and looking through cameras in the viewer, shadows, physically based materials, OBJ and glTF models, Torus and Duplicate 3D (user request, #82; specs 349 to 352)
+- [x] Compositing: 3D scenes drawn on the graphics card (user request, #82; spec 371)
 - [x] Compositing: Object Removal with a local AI fill that uses the real background first, and a Magic Mask as its mask; Magic Mask follows with SAM 2.1 (user request, #98; specs 353, 354)
 - [x] Compositing: Ultra Keyer, Delta Keyer advanced tabs (Pre-Matte Blur, Erode / Dilate, Matte Blur, Fringe, Replace Mode), Matte Control (Garbage and Solid masks, Restore Fringe) and a Clean Plate input
 - [x] Compositing: Light Wrap and Soft Glow nodes
@@ -563,3 +564,7 @@ Version 0.18.0: the bugs and requests from GitHub, a new website, and these four
 - [x] Media: Online Resources: free stock video, photos and music from Wikimedia Commons, Openverse and Pexels inside the Media and Edit pages (user request, #102)
 - [x] Media: search SVG icons and logos (Iconify, Wikimedia Commons) and PNG pictures in Online Resources (user request; spec 364)
 - [x] Media: import of FCPXML (1.9 to 1.14) and EDL timelines, and OTIO files of any size (user request, #88; spec 346)
+- [x] Media: bins linked to a folder on the computer (user request, #112; spec 366)
+- [x] Media: EXR highlights above 1.0 for Exposure and the Color page grade (user request, #109; spec 368)
+- [x] Edit page: Expand View, the timeline viewer at full height beside the timeline (user request, #113; spec 365)
+- [x] Timeline: several markers selected, moved, coloured and deleted together (user request, #110; spec 367)
