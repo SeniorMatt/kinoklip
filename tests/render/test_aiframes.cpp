@@ -12,6 +12,7 @@
 
 #include <QElapsedTimer>
 #include <QProcess>
+#include <QRegion>
 #include <QTemporaryDir>
 
 using namespace kk;
@@ -205,7 +206,7 @@ private slots:
         // The size limit removes files.
         s.setCacheLimit(1);
         QVERIFY(eventually(warpRequest("k3", 0.5f), inputs));
-        QCOMPARE(s.cacheBytes(), 0);
+        QCOMPARE(s.cacheBytes(), qint64(0));
     }
 
     void cancelEndsAWait()
