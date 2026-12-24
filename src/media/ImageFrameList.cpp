@@ -113,7 +113,12 @@ MediaRoute routeFor(const QString& path, ImageHeader* header)
 }
 
 ImageFrameList::ImageFrameList() = default;
-ImageFrameList::~ImageFrameList() = default;
+ImageFrameList::~ImageFrameList()
+{
+    for (auto& f : m_ahead) {
+        f.cancel(); // nobody will ask for them
+    }
+}
 
 // ---- Probing --------------------------------------------------------------------------------
 
