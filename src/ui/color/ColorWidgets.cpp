@@ -125,6 +125,15 @@ QColor channelColour(int channel)
     }
 }
 
+/// channelColour() for text on the widgets' own background: darker in a light colour scheme,
+/// where the pale Y (and the other channels) could not be read (spec 380.5).
+QColor channelTextColour(int channel, const QPalette& pal)
+{
+    if (pal.color(QPalette::Base).lightness() < 128)
+        return channelColour(channel);
+    return channel == 3 ? pal.color(QPalette::Text) : channelColour(channel).darker(160);
+}
+
 
 /// A value well (20 px high) with Resolve's 3 px gradient bar under it.
 class UnderlinedField : public QWidget
@@ -1115,7 +1124,7 @@ PrimariesPanel::PrimariesPanel(ColorSession* session, QWidget* parent, Kind kind
                     cell->hide();
             } else {
                 QPalette pal = f->palette();
-                pal.setColor(QPalette::Link, channelColour(c)); // ValueField draws its value in Link
+                pal.setColor(QPalette::Link, channelTextColour(c, pal)); // ValueField draws its value in Link
                 f->setPalette(pal);
                 m_wheelFields.append(f); // minimum width: applyFit()
                 grid->addWidget(f, 1);
@@ -1580,7 +1589,7 @@ HdrPanel::HdrPanel(ColorSession* session, QWidget* parent)
                                                          : tr("%1 exposure (stops)").arg(label))
                                  : gk::label(key));
             QPalette pal = f->palette();
-            pal.setColor(QPalette::Link, channelColour(c));
+            pal.setColor(QPalette::Link, channelTextColour(c, pal));
             f->setPalette(pal);
             f->setCompact(true);
             f->setMinimumWidth(valueFieldMinWidth(f));
@@ -2070,7 +2079,7 @@ ColorCurvesPanel::ColorCurvesPanel(ColorSession* session, QWidget* parent)
             QToolButton* b = modeButton(text, m_channelRow);
             b->setObjectName(QStringLiteral("CurveChannel_") + text);
             QPalette pal = b->palette();
-            pal.setColor(QPalette::ButtonText, channelColour(c));
+            pal.setColor(QPalette::ButtonText, channelTextColour(c, pal));
             b->setPalette(pal);
             c = (c + 1) % 4;
             m_channels->addButton(b, int(curve));
