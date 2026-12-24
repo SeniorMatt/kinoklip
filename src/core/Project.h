@@ -182,6 +182,10 @@ public:
     /// against its folder and filePath() becomes @p documentPath. Same rules as load().
     bool loadDocument(
         const QByteArray& json, const QString& documentPath, QString* error = nullptr);
+    /// Replaces the contents with the document @p json (Media Management: the same project
+    /// with other media files). The file name stays, the project counts as modified and the
+    /// undo history is cleared, since its steps point at the old files.
+    bool applyDocument(const QByteArray& json, QString* error = nullptr);
     /// The project file's JSON for the current state as save() would write it at @p path
     /// (a single-file project stores it inside the container instead of writing the file).
     [[nodiscard]] QByteArray documentJson(const QString& path) const;

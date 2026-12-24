@@ -61,6 +61,7 @@ const ActionSpec kActions[] = {
     {"file", "file.unpack_project",   QT_TRANSLATE_NOOP("kk::StandardActions", "U&npack Project…")},
     {"file", "file.compact_project",  QT_TRANSLATE_NOOP("kk::StandardActions", "Co&mpact Project…")},
     {"file", "file.verify_project",   QT_TRANSLATE_NOOP("kk::StandardActions", "&Verify Project File")},
+    {"file", "file.media_management", QT_TRANSLATE_NOOP("kk::StandardActions", "Media Mana&gement…")},
     {"file", "file.export_archive",   QT_TRANSLATE_NOOP("kk::StandardActions", "&Export Project Archive…")},
     {"file", "file.restore_archive",  QT_TRANSLATE_NOOP("kk::StandardActions", "&Restore Project Archive…")},
     {"file", "-"},

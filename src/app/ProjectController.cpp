@@ -107,6 +107,8 @@ ProjectController::ProjectController(AppContext& ctx, QWidget* window)
         &ProjectController::compactProject);
     connect(actions.action(QStringLiteral("file.verify_project")), &QAction::triggered, this,
         &ProjectController::verifyProject);
+    connect(actions.action(QStringLiteral("file.media_management")), &QAction::triggered, this,
+        &ProjectController::manageMedia);
     connect(actions.action(QStringLiteral("file.export_archive")), &QAction::triggered, this,
         &ProjectController::exportArchive);
     connect(actions.action(QStringLiteral("file.restore_archive")), &QAction::triggered, this,

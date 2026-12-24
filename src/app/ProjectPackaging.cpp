@@ -9,6 +9,7 @@
 #include "core/Plural.h"
 #include "core/Preferences.h"
 #include "core/Project.h"
+#include "export/MediaTransfer.h"
 #include "export/RenderCacheManager.h"
 #include "media/MediaCache.h"
 #include "pack/EmbeddedMedia.h"
@@ -18,11 +19,13 @@
 #include "platform/FileDialogs.h"
 #include "playback/PlaybackEngine.h"
 #include "projects/ProjectLock.h"
+#include "render/Compositor.h"
 #include "ui/common/ActionRegistry.h"
 #include "ui/common/AppContext.h"
 #include "ui/common/MediaManagement.h"
 #include "ui/common/ProgressTask.h"
 #include "ui/dialogs/MediaSelectionWidget.h"
+#include "ui/dialogs/MediaTransferDialog.h"
 
 #include <QAction>
 #include <QCheckBox>
@@ -982,6 +985,84 @@ void ProjectController::exportArchive()
     }
     text += selectionReport(result.removedMedia, result.trimmedMedia, result.notes);
     notify(m_window, tr("Export Project Archive"), text);
+}
+
+void ProjectController::manageMedia()
+{
+    const QString file = m_ctx.project->filePath();
+    const QString baseDir = file.isEmpty() ? QDir::currentPath() : QFileInfo(file).absolutePath();
+    const QByteArray json = m_ctx.project->documentJson(
+        file.isEmpty() ? baseDir + QStringLiteral("/untitled") : file);
+    const QAction* selected = m_ctx.actions->action(QStringLiteral("mediapool.generate_proxy"));
+    MediaTransferDialog dialog(
+        json, baseDir, selected ? selected->data().toStringList() : QStringList(), m_window);
+    if (dialog.exec() != QDialog::Accepted)
+        return;
+    transfer::Options options = dialog.options();
+    if (options.action == transfer::Action::Move) {
+        QStringList files;
+        for (const transfer::PlannedItem& item : transfer::plan(json, baseDir, options).items) {
+            for (const QString& f : item.files)
+                files.append(native(f));
+        }
+        QMessageBox box(QMessageBox::Warning, tr("Media Management"),
+            plural(files.size(),
+                tr("%n file is moved into %1. It is removed from its old place after the copy "
+                   "has been verified."),
+                tr("%n files are moved into %1. They are removed from their old places after "
+                   "every copy has been verified."))
+                .arg(native(options.folder)),
+            QMessageBox::Cancel, m_window);
+        box.setInformativeText(tr("Other projects that use them will not find them any more.")
+            + QLatin1String("\n\n") + shortList(files));
+        box.setDetailedText(files.join(QLatin1Char('\n')));
+        QPushButton* move = box.addButton(tr("&Move"), QMessageBox::AcceptRole);
+        box.setDefaultButton(QMessageBox::Cancel);
+        box.exec();
+        if (box.clickedButton() != move)
+            return;
+    }
+    if (m_ctx.playback)
+        m_ctx.playback->stop();
+    // On the GUI thread (QOffscreenSurface); the transcode itself runs on the worker.
+    std::unique_ptr<Compositor> compositor;
+    if (options.action == transfer::Action::Transcode) {
+        compositor = std::make_unique<Compositor>(Compositor::Options {.background = true});
+        options.compositor = compositor.get();
+    }
+    transfer::Result result;
+    runWithProgress(m_window, tr("Media Management"),
+        tr("Writing the media into %1…").arg(native(options.folder)),
+        [&](const TaskProgress& progress) {
+            result = transfer::run(json, baseDir, options, progress);
+        });
+    if (result.status == pack::Status::Cancelled)
+        return;
+    if (result.status != pack::Status::Ok) {
+        QMessageBox::critical(m_window, tr("Media Management"),
+            tr("The media could not be written: %1").arg(result.error));
+        return;
+    }
+    if (!result.json.isEmpty()) {
+        media::MediaCache::instance().clearMemoryCache();
+        QString error;
+        if (!m_ctx.project->applyDocument(result.json, &error)) {
+            QMessageBox::critical(m_window, tr("Media Management"),
+                tr("The project could not be relinked: %1").arg(error));
+            return;
+        }
+        // The originals are gone: the saved project must point at the new places.
+        if (!result.removed.isEmpty() && !m_ctx.project->filePath().isEmpty())
+            save();
+    }
+    QString text = plural(result.written.size(), tr("%n file was written to %1."),
+        tr("%n files were written to %1."))
+                       .arg(native(options.folder));
+    text += QLatin1String("\n\n")
+        + tr("Before: %1. After: %2.").arg(sizeText(result.bytes), sizeText(result.bytesAfter));
+    if (!result.notes.isEmpty())
+        text += QLatin1String("\n\n") + shortList(result.notes);
+    notify(m_window, tr("Media Management"), text);
 }
 
 void ProjectController::restoreArchive()

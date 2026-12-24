@@ -4,6 +4,7 @@
 // timeline places), cancelling and a full disk.
 #include "core/Serialization.h"
 #include "core/TimelineData.h"
+#include "export/MediaTransfer.h"
 #include "media/MediaInfo.h"
 #include "media/StreamTrim.h"
 #include "media/VideoDecoder.h"
@@ -18,6 +19,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QProcess>
 #include <QTemporaryDir>
 #include <QTest>
 
@@ -140,11 +142,18 @@ private Q_SLOTS:
         QFETCH(QString, name);
         QFETCH(qint64, from);
         QFETCH(qint64, to);
-        const QString source = test::fixture(name.toLatin1().constData());
+        QString source = test::fixture(name.toLatin1().constData());
+        if (name.startsWith("vfr")) {
+            // The fixture has one key frame: the same pictures and times with one every 10.
+            const QString keyed = m_dir.filePath("vfr_keys.mp4");
+            QCOMPARE(QProcess::execute(QStringLiteral("ffmpeg"),
+                         {"-v", "error", "-y", "-i", source, "-c:v", "libx264", "-preset",
+                             "veryfast", "-g", "10", "-fps_mode", "passthrough", keyed}),
+                0);
+            source = keyed;
+        }
         const QString cut = m_dir.filePath(QStringLiteral("cut_") + name);
         const media::TrimResult r = media::trimFile(source, cut, from, to);
-        if (r.status == media::TrimResult::Status::WholeFile && name.startsWith("vfr"))
-            QSKIP(qPrintable(r.reason)); // one key frame only
         QVERIFY2(r.status == media::TrimResult::Status::Trimmed, qPrintable(r.reason));
         QVERIFY(r.offsetUs > 0);
         QVERIFY(r.offsetUs <= from);
@@ -305,7 +314,7 @@ private Q_SLOTS:
         const QString inside = embedded();
         QVERIFY(inside.startsWith(packed + QLatin1Char('/')));
         QVERIFY(inside.endsWith("f_%03d.png#fps=30"));
-        QCOMPARE(sequenceFiles(inside).size(), 4);
+        QCOMPARE(int(sequenceFiles(inside).size()), 4);
         media::VideoDecoder decoder;
         QString error;
         QVERIFY2(decoder.open(inside, &error), qPrintable(error));
@@ -313,7 +322,7 @@ private Q_SLOTS:
 
         // Compact keeps every frame; Verify finds nothing wrong.
         QCOMPARE(compactProject(packed).status, Status::Ok);
-        QCOMPARE(sequenceFiles(embedded()).size(), 4);
+        QCOMPARE(int(sequenceFiles(embedded()).size()), 4);
         const VerifyResult verified = verifyContainer(packed);
         QVERIFY2(verified.ok, qPrintable(verified.problems.join(QLatin1Char('\n'))));
         QVERIFY(verified.notes.isEmpty());
@@ -322,6 +331,89 @@ private Q_SLOTS:
         const UnpackResult unpacked = unpackProject(packed, m_dir.filePath("unpacked"));
         QVERIFY2(unpacked.status == Status::Ok, qPrintable(unpacked.error));
         QCOMPARE(unpacked.extracted, 4);
+    }
+
+    void mediaManagementCopiesMovesAndTranscodes()
+    {
+        const QDir dir(m_dir.filePath("manage"));
+        QVERIFY(dir.mkpath("src"));
+        const QString source = dir.filePath("src/clip.mp4");
+        const QString other = dir.filePath("src/unused.mp4");
+        QVERIFY(QFile::copy(test::fixture("h264_25fps.mp4"), source));
+        QVERIFY(QFile::copy(test::fixture("h264_25fps.mp4"), other));
+        const QJsonObject root = document({fileItem("a", source), fileItem("u", other)},
+            {timeline(1, {clip(1, "a", 0, 25, 6'000'000)})});
+        const QByteArray json = QJsonDocument(root).toJson();
+        const auto item = [](const QByteArray& doc, int i) {
+            return QJsonDocument::fromJson(doc).object().value("mediaPool").toObject()
+                .value("items").toArray().at(i).toObject().value("path").toString();
+        };
+        const auto bytes = [](const QString& path) {
+            QFile f(path);
+            return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
+        };
+
+        // Copy all, not relinked: the originals and the document stay.
+        transfer::Options options;
+        options.relink = false;
+        options.folder = dir.filePath("copy");
+        QCOMPARE(int(transfer::plan(json, dir.path(), options).items.size()), 2);
+        transfer::Result r = transfer::run(json, dir.path(), options);
+        QVERIFY2(r.status == Status::Ok, qPrintable(r.error));
+        QVERIFY(r.json.isEmpty());
+        QCOMPARE(bytes(dir.filePath("copy/clip.mp4")), bytes(source));
+        QCOMPARE(int(r.written.size()), 2);
+
+        // A second run never overwrites.
+        r = transfer::run(json, dir.path(), options);
+        QCOMPARE(r.status, Status::Ok);
+        QVERIFY(QFileInfo(dir.filePath("copy/clip 2.mp4")).isFile());
+
+        // Used only and trimmed, relinked.
+        options.relink = true;
+        options.selection.usedOnly = true;
+        options.selection.trim = true;
+        options.folder = dir.filePath("trim");
+        r = transfer::run(json, dir.path(), options);
+        QVERIFY2(r.status == Status::Ok, qPrintable(r.error));
+        QCOMPARE(int(r.written.size()), 1);
+        QVERIFY(r.bytesAfter < r.bytes);
+        QCOMPARE(item(r.json, 0), dir.filePath("trim/clip.mp4"));
+        QCOMPARE(item(r.json, 1), other);
+
+        // Cancelled: nothing is left, not even the folder.
+        options.folder = dir.filePath("cancelled");
+        r = transfer::run(json, dir.path(), options, [](qint64, qint64) { return false; });
+        QCOMPARE(r.status, Status::Cancelled);
+        QVERIFY(!QFileInfo::exists(dir.filePath("cancelled")));
+
+        // Transcode the used part: the picture at the clip's first frame stays.
+        options.action = transfer::Action::Transcode;
+        options.folder = dir.filePath("transcode");
+        r = transfer::run(json, dir.path(), options);
+        QVERIFY2(r.status == Status::Ok, qPrintable(r.error));
+        const QString mov = dir.filePath("transcode/clip.mov");
+        QCOMPARE(item(r.json, 0), mov);
+        TimelineData after;
+        QString error;
+        QVERIFY(serialization::timelineFromJson(QJsonDocument::fromJson(r.json).object()
+                .value("timelines").toArray().at(0).toObject(), after, &error));
+        media::VideoDecoder decoder;
+        QVERIFY(decoder.open(mov));
+        QCOMPARE(test::readFrameIndex(decoder.frameAt(
+                     after.videoTracks[0].clips[0].sourceInUs)),
+            150);
+
+        // Move: verified, then the sources go; unused media stays with "used only".
+        const QByteArray original = bytes(source);
+        options.action = transfer::Action::Move;
+        options.folder = dir.filePath("moved");
+        r = transfer::run(json, dir.path(), options);
+        QVERIFY2(r.status == Status::Ok, qPrintable(r.error));
+        QVERIFY(!QFileInfo::exists(source));
+        QVERIFY(QFileInfo(other).isFile());
+        QCOMPARE(bytes(dir.filePath("moved/clip.mp4")), original);
+        QCOMPARE(item(r.json, 0), dir.filePath("moved/clip.mp4"));
     }
 };
 

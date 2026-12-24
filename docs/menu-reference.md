@@ -1,4 +1,4 @@
-465 menu entries in 13 menus; 70 panels
+466 menu entries in 13 menus; 70 panels
 
 # Menu and panel reference
 
@@ -34,6 +34,7 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 | Unpack Project… |  | Writes the media of a single-file project to a folder and continues with a linked project. |
 | Compact Project… |  | Rewrites a single-file project without unused media and old versions, to make it smaller. |
 | Verify Project File |  | Checks every byte of a single-file project and offers to repair a damaged one. |
+| Media Management… |  | Copies, moves or transcodes the media of the project, of timelines or of selected clips into a folder, all of it or only what is used. |
 | Export Project Archive… |  | Copies the project and every media file it uses into one archive folder (.dra): all media or only what the timelines use, trimmed with handles if you wish, with the proxy media, optimized media and render cache if you ask for them. |
 | Restore Project Archive… |  | Copies a project archive folder (.dra) to a new folder and opens the project in it. |
 | Import > Media… | Ctrl+I | Adds media files to the media pool. |
@@ -645,7 +646,7 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 
 # Streamlined menu layout
 
-Preferences > UI Settings > Menu layout offers the menus above (Resolve, the default) or this arrangement (Streamlined): 465 commands in 15 tables (menus, page menus and the last table), no menu longer than 12 entries, grouped by task, with plain names. The commands, their keys and descriptions are the same in both. The page menu (Cut, Nodes or Grade) is shown on its page only; the tables below list all three. Commands that are on no menu are in the last table.
+Preferences > UI Settings > Menu layout offers the menus above (Resolve, the default) or this arrangement (Streamlined): 466 commands in 15 tables (menus, page menus and the last table), no menu longer than 12 entries, grouped by task, with plain names. The commands, their keys and descriptions are the same in both. The page menu (Cut, Nodes or Grade) is shown on its page only; the tables below list all three. Commands that are on no menu are in the last table.
 
 ## Streamlined Kinoklip
 
@@ -685,6 +686,7 @@ Preferences > UI Settings > Menu layout offers the menus above (Resolve, the def
 | Project Tools > Verify Project File |  | Checks every byte of a single-file project and offers to repair a damaged one. |
 | Project Tools > Export Project Archive… |  | Copies the project and every media file it uses into one archive folder (.dra): all media or only what the timelines use, trimmed with handles if you wish, with the proxy media, optimized media and render cache if you ask for them. |
 | Project Tools > Restore Project Archive… |  | Copies a project archive folder (.dra) to a new folder and opens the project in it. |
+| Project Tools > Media Management… |  | Copies, moves or transcodes the media of the project, of timelines or of selected clips into a folder, all of it or only what is used. |
 | Project Tools > Remove Unused Clips… |  | Removes the media pool clips that no timeline uses, after asking. |
 | Project Tools > Proxies and Optimized Media > Generate Proxies |  | Creates proxy media (small, fast copies) for the selected clips. |
 | Project Tools > Proxies and Optimized Media > Generate Optimized Media |  | Creates optimized media (a file that is easier to play) for the selected clips. |

@@ -169,6 +169,8 @@ public slots:
     /// File > Restore Project Archive...: copies an archive folder to a new folder and opens
     /// the project in it.
     void restoreArchive();
+    /// File > Media Management (spec 378).
+    void manageMedia();
 
 signals:
     /// The open project became single-file / linked or read-only / writable.

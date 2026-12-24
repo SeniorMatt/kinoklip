@@ -56,3 +56,13 @@ Not sure how a clip was filmed? Open the **Metadata** panel and turn on **Show A
 **...** menu. It lists everything the file contains, including the tags only the camera writes.
 
 Next: [Cut and arrange clips](cut-and-arrange-clips.md).
+
+## Gather, move or convert the media
+
+**File > Media Management** puts the media of your project into one folder. Choose the entire
+project, some timelines or the clips selected in the media pool, then **Copy**, **Move** or
+**Transcode**. **Only Media Used in Timelines** and **Trim Used Media** keep the copy small;
+the dialog shows the size before and after. With **Relink the Project to the New Files** the
+project uses them from then on. A move removes an original only after every copy was checked.
+
+**Export Project Archive** and **Pack Project** have the same two choices.

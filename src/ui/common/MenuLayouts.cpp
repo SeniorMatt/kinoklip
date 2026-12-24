@@ -99,6 +99,7 @@ Menu fileMenu()
             A("file.export_archive", "Export Project Archive…"),
             A("file.restore_archive", "Restore Project Archive…"),
             S(),
+            A("file.media_management", "Media Management…"),
             A("mediapool.remove_unused", "Remove Unused Clips…"),
             S(),
             M("Proxies and Optimized Media", {
