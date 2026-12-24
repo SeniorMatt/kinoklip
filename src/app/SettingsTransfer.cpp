@@ -100,7 +100,8 @@ const QVector<Rule>& rules()
                 "playback/stopOnPlayheadMove", "playback/stopOnEdit", "playback/everyFrame"})
             add(k, Kind::Bool);
         add("voiceOver/countInSeconds", Kind::Int, 0, 10);
-        add("voiceOver/latencyOffsetMs", Kind::Int, 0, 1000);
+        add("voiceOver/latencyOffsetMs", Kind::Int, -1000, 1000);
+        add("voiceOver/muteTimeline", Kind::Bool);
         add("voiceOver/bitDepth", Kind::Int, 16, 24);
         add("edit/zoomAnchor", Kind::Choice, 0, 0, {"playhead", "mouse"});
         for (const char* k :

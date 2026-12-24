@@ -211,7 +211,7 @@ int voiceOverCountInSeconds()
 
 int voiceOverLatencyMs()
 {
-    return std::clamp(QSettings().value(QLatin1String(kVoiceOverLatencyMs), 0).toInt(), 0, 1000);
+    return std::clamp(QSettings().value(QLatin1String(kVoiceOverLatencyMs), 0).toInt(), -1000, 1000);
 }
 
 int voiceOverBits()

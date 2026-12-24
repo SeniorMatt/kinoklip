@@ -7,6 +7,7 @@
 #include "core/Project.h"
 #include "core/Timeline.h"
 #include "media/WavWriter.h"
+#include "playback/MonitorControls.h"
 #include "playback/PlaybackEngine.h"
 #include "ui/common/AppContext.h"
 #include "ui/common/MediaStore.h"
@@ -16,6 +17,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QRegularExpression>
+#include <QSettings>
 #include <QStandardPaths>
 
 #include <algorithm>
@@ -48,6 +50,8 @@ VoiceOverController::VoiceOverController(
     , m_problemCheck(&systemAudioInputProblem)
 {
     ctx.voiceOver = this;
+    if (ctx.playback)
+        m_heard = [engine = ctx.playback] { return engine->heardSeconds(); };
     m_decayTimer.setInterval(kDecayMs);
     connect(&m_decayTimer, &QTimer::timeout, this, &VoiceOverController::decay);
     m_countTimer.setSingleShot(true);
@@ -63,6 +67,7 @@ VoiceOverController::~VoiceOverController()
 {
     if (m_state != State::Idle) {
         m_countTimer.stop();
+        restoreMute();
         if (m_writer) {
             m_writer->close();
             QFile::remove(m_takePath);
@@ -194,7 +199,48 @@ void VoiceOverController::disarm()
     closeInput();
     m_armedTrack = 0;
     m_armedTimeline = 0;
+    if (m_preview)
+        openInput();
     emit armedChanged();
+}
+
+bool VoiceOverController::startPreview()
+{
+    m_preview = true;
+    if (m_input)
+        return true;
+    m_deviceProblem.clear();
+    const QString why = problem();
+    if (why.isEmpty())
+        openInput();
+    if (!m_input) {
+        refuse(why.isEmpty() ? m_deviceProblem : why);
+        return false;
+    }
+    m_lastMessage.clear();
+    return true;
+}
+
+void VoiceOverController::stopPreview()
+{
+    m_preview = false;
+    if (!m_armedTrack)
+        closeInput();
+}
+
+quint64 VoiceOverController::addRecordingTrack()
+{
+    Project* project = m_ctx.project;
+    project->beginEdit(tr("Add Track"));
+    const int index = editops::addTrack(project->timeline()->mutableData(), TrackType::Audio);
+    project->endEdit();
+    const auto& tracks = project->timeline()->data().audioTracks;
+    if (index < 0 || index >= int(tracks.size()))
+        return 0;
+    const quint64 id = tracks[size_t(index)].id;
+    if (m_inputs.contains(0))
+        m_inputs.insert(id, m_inputs.value(0));
+    return id;
 }
 
 bool VoiceOverController::toggleArm(quint64 trackId)
@@ -238,6 +284,12 @@ void VoiceOverController::setInputFor(quint64 trackId, const QByteArray& deviceI
     else
         m_inputs.insert(trackId, deviceId);
     emit inputChanged();
+    if (!trackId && !m_armedTrack && m_preview) {
+        openInput();
+        if (!m_input)
+            refuse(m_deviceProblem);
+        return;
+    }
     if (isArmed(trackId) && m_state == State::Idle) {
         openInput();
         if (!m_input) {
@@ -352,6 +404,7 @@ void VoiceOverController::onSamples(const std::vector<float>& block)
             abortTake(tr("The recording could not be written: %1").arg(m_writer->error()));
             return;
         }
+        measureSync();
     }
     if (!m_levelEmit.isValid() || m_levelEmit.elapsed() >= kDecayMs) {
         m_levelEmit.start();
@@ -360,6 +413,27 @@ void VoiceOverController::onSamples(const std::vector<float>& block)
 }
 
 // ---- Recording ----
+
+void VoiceOverController::measureSync()
+{
+    // The newest sample was captured `latency` ago and is framesWritten/rate into the file;
+    // playback has been heard for E seconds: the take's head before the playback started is
+    // their difference. Several blocks, the median of them (blocks arrive with jitter).
+    if (!m_heard || m_syncSeconds.size() >= 64 || !m_writer || !m_input)
+        return;
+    const auto heard = m_heard();
+    if (!heard || *heard < 0.05)
+        return;
+    m_syncSeconds.push_back(double(m_writer->framesWritten()) / m_input->sampleRate()
+        + double(m_input->latencyUs()) / 1e6 - *heard);
+}
+
+void VoiceOverController::restoreMute()
+{
+    if (m_muteChanged)
+        MonitorControls::shared().setMute(m_muteBefore);
+    m_muteChanged = false;
+}
 
 void VoiceOverController::setState(State state)
 {
@@ -454,6 +528,13 @@ QString VoiceOverController::takeFolder() const
             + QStringLiteral("/kinoklip-voice-over");
     }
     const QString project = m_ctx.project ? m_ctx.project->filePath() : QString();
+    const QString own = m_ctx.project ? m_ctx.project->settings().recordFolder : QString();
+    if (!own.isEmpty()) {
+        if (QDir::isAbsolutePath(own))
+            return own;
+        if (!project.isEmpty())
+            return QFileInfo(project).absolutePath() + QLatin1Char('/') + own;
+    }
     if (!project.isEmpty())
         return QFileInfo(project).absolutePath() + QStringLiteral("/Voice Over");
     // Never saved: the application's data folder (Save As moves nothing; relink if needed).
@@ -523,6 +604,12 @@ void VoiceOverController::beginTake()
     }
     m_startFrame = m_ctx.project->timeline()->playhead();
     m_finishing = false;
+    m_syncSeconds.clear();
+    if (QSettings().value(QLatin1String(prefs::kVoiceOverMute), false).toBool()) {
+        m_muteBefore = MonitorControls::shared().mute();
+        m_muteChanged = true;
+        MonitorControls::shared().setMute(true);
+    }
     setState(State::Recording);
     emit countInTick(0);
     if (m_ctx.playback) {
@@ -566,6 +653,7 @@ void VoiceOverController::stopRecording()
     QObject::disconnect(m_rateConnection);
     if (m_ctx.playback && m_ctx.playback->isPlaying())
         m_ctx.playback->stop();
+    restoreMute();
     finishTake();
     m_finishing = false;
 }
@@ -580,6 +668,7 @@ void VoiceOverController::abortTake(const QString& text)
         m_writer->close();
         m_writer.reset();
     }
+    restoreMute();
     QFile::remove(m_takePath);
     setState(State::Idle);
     m_finishing = false;
@@ -590,8 +679,13 @@ void VoiceOverController::finishTake()
 {
     const int rate = m_input ? m_input->sampleRate() : 48000;
     const int channels = m_input ? std::max(1, m_input->channels()) : 1;
-    const int64_t latencyUs
-        = (m_input ? m_input->latencyUs() : 0) + int64_t(prefs::voiceOverLatencyMs()) * 1000;
+    int64_t measuredUs = m_input ? m_input->latencyUs() : 0;
+    if (!m_syncSeconds.empty()) {
+        auto middle = m_syncSeconds.begin() + m_syncSeconds.size() / 2;
+        std::nth_element(m_syncSeconds.begin(), middle, m_syncSeconds.end());
+        measuredUs = std::llround(*middle * 1e6);
+    }
+    const int64_t latencyUs = measuredUs + int64_t(prefs::voiceOverLatencyMs()) * 1000;
     const bool closed = m_writer && m_writer->close();
     const int64_t sampleFrames = m_writer ? m_writer->framesWritten() : 0;
     const QString writeError = m_writer ? m_writer->error() : QString();
@@ -660,12 +754,18 @@ void VoiceOverController::finishTake()
             = item->info.durationUs > 0 ? item->info.durationUs : sampleFrames * 1000000 / rate;
         // The sound reaches the file `latency` after it happened: skip that much at the head
         // so the voice sits where it was spoken against the picture (sub-frame exact).
-        const int64_t skipUs = std::clamp<int64_t>(latencyUs, 0, std::max<int64_t>(0, mediaUs - 1));
+        int64_t skipUs = std::clamp<int64_t>(latencyUs, -60'000'000, std::max<int64_t>(0, mediaUs - 1));
+        // A negative delay (a negative manual offset): the take starts later on the timeline.
+        int64_t lateFrames = 0;
+        if (skipUs < 0) {
+            lateFrames = usToFramesCeil(-skipUs, fps);
+            skipUs += framesToUs(lateFrames, fps);
+        }
         ClipData clip;
         clip.kind = ClipKind::Media;
         clip.mediaId = take.mediaId;
         clip.name = QFileInfo(take.path).completeBaseName();
-        clip.start = take.startFrame;
+        clip.start = take.startFrame + lateFrames;
         clip.sourceInUs = skipUs;
         clip.sourceDurationUs = item->info.durationUs;
         clip.duration = std::max<int64_t>(1, usToFrames(mediaUs - skipUs, fps));

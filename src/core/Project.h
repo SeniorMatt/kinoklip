@@ -51,6 +51,9 @@ struct ProjectSettings
     /// Output tone mapping (Project Settings > Color Management), mirrored into every
     /// timeline's TimelineData::toneMap. Off by default (also in files before format 22).
     ToneMap toneMap;
+    /// Folder sound is recorded into (Project Settings > General Options); relative paths
+    /// start at the project file's folder. Empty = "Voice Over" beside the project.
+    QString recordFolder;
 
     friend bool operator==(const ProjectSettings&, const ProjectSettings&) = default;
 };
@@ -511,6 +514,7 @@ public:
         QString stdAudioTransition; ///< ProjectSettings::stdAudioTransition (empty = default)
         int64_t stdTransitionFrames = 0; ///< ProjectSettings::stdTransitionFrames
         ToneMap toneMap; ///< ProjectSettings::toneMap
+        QString recordFolder; ///< ProjectSettings::recordFolder
         friend bool operator==(const Format&, const Format&) = default;
     };
     /// Restores a complete state (undo commands). @p primary: the timeline the step was made

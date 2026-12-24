@@ -67,3 +67,5 @@ values are one `edit`). `AudioMixer::mixBus` mixes the bus in its own channels; 
 strip works on all of them, and the meter shows six or eight bars
 (`MeterModel::surroundOutput`, `LevelMeter`). Mono is the stereo graph with neutral pans,
 averaged to one channel. `mix()` is always stereo, for playback.
+
+`VoiceOverPanel` is the window behind the microphone button of the Edit and Cut tool bars (spec 377).

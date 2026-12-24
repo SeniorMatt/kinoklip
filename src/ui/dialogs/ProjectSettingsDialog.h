@@ -139,6 +139,7 @@ private:
     QComboBox* m_agxLook = nullptr; ///< Color Management > AgX look
     QSpinBox* m_autosave = nullptr;
     QComboBox* m_storage = nullptr; ///< General Options > project storage (Linked / Single File)
+    QLineEdit* m_recordFolder = nullptr;
     QLineEdit* m_timelineStart = nullptr; ///< General Options > starting timecode
     QComboBox* m_stdVideo = nullptr; ///< General Options > standard video transition
     QComboBox* m_stdAudio = nullptr; ///< General Options > standard audio transition

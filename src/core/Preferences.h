@@ -50,6 +50,8 @@ inline constexpr char kAudioInputDevice[] = "system/audioInputDevice";
 inline constexpr char kVoiceOverCountIn[] = "voiceOver/countInSeconds";
 /// int ms added to the input's reported latency when a voice-over take is placed, default 0.
 inline constexpr char kVoiceOverLatencyMs[] = "voiceOver/latencyOffsetMs";
+/// bool: the timeline's sound is muted while a voice-over take records, default false.
+inline constexpr char kVoiceOverMute[] = "voiceOver/muteTimeline";
 /// int bit depth of voice-over WAV files: 16 or 24 (default).
 inline constexpr char kVoiceOverBits[] = "voiceOver/bitDepth";
 /// Playback resolution (Playback > Playback Resolution, the viewers' resolution combo,
@@ -196,7 +198,7 @@ void setStartupShowsProjectManager(bool show);
 [[nodiscard]] QString audioInputDevice();
 /// Voice-over count-in in seconds (0 to 10, default 3).
 [[nodiscard]] int voiceOverCountInSeconds();
-/// Extra voice-over latency in ms (0 to 1000, default 0).
+/// Manual voice-over offset in ms (-1000 to 1000, default 0): added to the measured delay.
 [[nodiscard]] int voiceOverLatencyMs();
 /// Voice-over WAV bit depth: 16 or 24 (default).
 [[nodiscard]] int voiceOverBits();

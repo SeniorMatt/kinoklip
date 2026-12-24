@@ -9,6 +9,7 @@
 #include "core/Preferences.h"
 #include "core/Project.h"
 #include "playback/PlaybackEngine.h"
+#include "ui/audio/VoiceOverPanel.h"
 #include "ui/common/ActionRegistry.h"
 #include "ui/common/AppContext.h"
 #include "ui/common/SchemeColors.h"
@@ -186,6 +187,8 @@ TimelinePanel::TimelinePanel(AppContext& ctx, QWidget* parent)
         }
     }
     addMarkerColorMenu();
+    if (ctx.voiceOver)
+        m_toolBar->addWidget(makeVoiceOverButton(ctx, m_toolBar, style::resolveLook() ? 24 : 16));
     auto* spacer = new QWidget(m_toolBar);
     spacer->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
     m_toolBar->addWidget(spacer);

@@ -121,6 +121,20 @@ public:
     /// Name of the input @p trackId records from ("Default (Name)" style text for the menu).
     [[nodiscard]] QString inputName(quint64 trackId) const;
 
+    // ---- Panel support ----
+
+    /// Opens the input of track 0 ("a new track") for metering only, while the voice-over
+    /// panel is open and no track is armed. False with lastMessage() when it cannot.
+    bool startPreview();
+    void stopPreview();
+    /// Adds an audio track (one undo step) that records from the input chosen for track 0.
+    /// Returns its id.
+    quint64 addRecordingTrack();
+
+    /// Where playback is heard, in seconds since the take's playback started; empty when
+    /// unknown. Default: the playback engine; tests give their own.
+    void setHeardSource(std::function<std::optional<double>()> heard) { m_heard = std::move(heard); }
+
     // ---- Level ----
 
     /// Peak of the armed input, 0..1 linear, falling back after the sound stops.
@@ -167,6 +181,8 @@ Q_SIGNALS:
 
 private:
     void openInput();
+    void measureSync();
+    void restoreMute();
     void closeInput();
     void onSamples(const std::vector<float>& block);
     void onInputFailed(const QString& text);
@@ -216,6 +232,11 @@ private:
     int m_takeNumber = 0;
     int64_t m_startFrame = 0;
     bool m_finishing = false;
+    bool m_preview = false; ///< the input is open for the panel's meter
+    std::function<std::optional<double>()> m_heard;
+    std::vector<double> m_syncSeconds; ///< measured head of the take before playback started
+    bool m_muteChanged = false;
+    bool m_muteBefore = false;
     QMetaObject::Connection m_rateConnection;
 
     Take m_lastTake;

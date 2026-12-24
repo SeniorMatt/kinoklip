@@ -712,6 +712,24 @@ Quality PlaybackEngine::currentQuality() const
     return isPlaying() ? m_auto.quality() : Quality::Full;
 }
 
+std::optional<double> PlaybackEngine::heardSeconds() const
+{
+    if (!isPlaying() || m_parked || m_prerollUntilUs > 0 || m_rate != 1.0) {
+        return std::nullopt;
+    }
+    if (!m_clock.isAudioMaster()) {
+        return std::nullopt; // no sound is heard: nothing to line up with
+    }
+    int64_t played = -1;
+    int64_t playedAt = -1;
+    m_audio->playedFrames(&played, &playedAt);
+    if (played <= 0 || playedAt < 0) {
+        return std::nullopt;
+    }
+    return double(played) / PlaybackClock::kSampleRate
+        + double(monotonicUs() - playedAt) / 1'000'000.0;
+}
+
 void PlaybackEngine::setMuted(bool muted)
 {
     if (muted == m_muted) {

@@ -218,7 +218,8 @@ ProjectSettings Project::settings() const
 {
     return ProjectSettings {m_name, m_format.width, m_format.height, m_format.fps,
         m_format.retimeProcess, m_format.timelineStart, standardTransitionId(false),
-        standardTransitionId(true), standardTransitionFrames(), m_format.toneMap};
+        standardTransitionId(true), standardTransitionFrames(), m_format.toneMap,
+        m_format.recordFolder};
 }
 
 namespace {
@@ -287,7 +288,7 @@ void Project::setSettings(const ProjectSettings& settings)
         settings.stdTransitionFrames == standardTransitionFrames()
             ? scaledTransitionFrames(m_format.stdTransitionFrames, m_format.fps, fps)
             : std::max<int64_t>(0, settings.stdTransitionFrames),
-        settings.toneMap};
+        settings.toneMap, settings.recordFolder.trimmed()};
     if (format == m_format)
         return;
     const Rational oldFps = m_format.fps;
@@ -476,6 +477,8 @@ QJsonObject Project::toJson(const SaveSnapshot& snap, const QString& path)
             p[QLatin1String("stdAudioTransition")] = snap.format.stdAudioTransition;
         if (snap.format.stdTransitionFrames > 0)
             p[QLatin1String("stdTransitionFrames")] = qint64(snap.format.stdTransitionFrames);
+        if (!snap.format.recordFolder.isEmpty())
+            p[QLatin1String("recordFolder")] = snap.format.recordFolder;
         root[QLatin1String("project")] = p;
     }
     root[QLatin1String("mediaPool")] = serialization::mediaPoolToJson(snap.pool, projectDir);
@@ -619,6 +622,7 @@ bool Project::fromJson(const QJsonObject& storedRoot, int version, const QDir& p
             = std::max<qint64>(0, project.value(QLatin1String("stdTransitionFrames")).toInteger(0));
         // Format <= 21: no output tone mapping.
         format.toneMap = serialization::toneMapFromJson(project.value(QLatin1String("toneMap")).toObject());
+        format.recordFolder = project.value(QLatin1String("recordFolder")).toString();
     }
     for (const QJsonValue& v : root.value(QLatin1String("timelineViews")).toArray()) {
         const QJsonObject o = v.toObject();
