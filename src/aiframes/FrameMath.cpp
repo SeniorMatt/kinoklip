@@ -92,6 +92,15 @@ QImage runTiled(QSize size, int tile, int overlap, int scale,
     return out;
 }
 
+int superScaleFactor(int choice, double source, double fitted)
+{
+    if (choice >= 2)
+        return std::min(choice, 4);
+    if (choice != 1 || source <= 0)
+        return 1;
+    return std::clamp(int(std::ceil(fitted / source - 0.01)), 1, 4);
+}
+
 QImage sharpened(const QImage& image, float amount)
 {
     if (amount <= 0.0f || image.isNull())

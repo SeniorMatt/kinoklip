@@ -77,3 +77,12 @@ was checked and the project was saved. Files that are read-only, or used by anot
 library project, are kept.
 
 **Export Project Archive** and **Pack Project** have the same two choices.
+
+## Enlarge a small clip (Super Scale)
+
+A small clip in a bigger timeline looks soft. Right-click it in the Media Pool, choose **Clip
+Attributes...** and set **Super Scale (AI)** to **Auto** (or **2x**, **3x**, **4x**). A model on
+your computer enlarges the picture; **Sharpness** sets how crisp the edges are. Download the model
+once with **Download Model...** below the setting. It is far slower than playing: the clip is scaled
+the usual way until a frame is ready, and an export waits for all frames. To prepare a whole clip
+beforehand, turn on **Playback > Render Cache**.

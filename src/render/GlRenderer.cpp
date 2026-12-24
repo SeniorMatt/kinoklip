@@ -1339,23 +1339,28 @@ bool GlRenderer::resolveSource(const ClipData& clip, int64_t localFrame, const F
         src.content = fitSize(src.sourcePx, frameSize);
         src.video = d;
         src.planes = planes.get();
-        if (d->frameB && d->weightB > 0.0f) {
+        // Super Scale (which makes a retimed clip's in-between picture itself), else the
+        // in-between picture of a retimed clip; either is drawn like a texture.
+        GLuint texture = 0;
+        if (attributes.superScale != 0 && !d->nearby && d->displayOverride.isEmpty()
+            && !f.extended)
+            texture = superScalePicture(*d, src.sourcePx, src.content);
+        if (!texture && d->frameB && d->weightB > 0.0f) {
             // Retimed between two source frames: the in-between picture at the size the clip
-            // covers in the output (never above the source), then drawn like a texture.
+            // covers in the output (never above the source).
             const double scale = std::max(fc.sx, fc.sy) * targetZoom(maxZoomValue, 8.0);
             QSize size = (src.content * scale).toSize().boundedTo(src.sourcePx.toSize());
             size = size.boundedTo(QSize(kMaxTargetEdge, kMaxTargetEdge)).expandedTo(QSize(1, 1));
-            GLuint texture = d->process == RetimeProcess::SpeedWarp
-                ? speedWarpPicture(*d, src.sourcePx.toSize())
-                : 0;
+            if (d->process == RetimeProcess::SpeedWarp)
+                texture = speedWarpPicture(*d, uprightSize(f, clip));
             if (!texture)
                 texture = retimedPicture(*d, size);
-            if (texture) {
-                src.kind = ClipSource::Kind::Texture;
-                src.texture = texture;
-                src.video = nullptr;
-                src.planes = nullptr;
-            }
+        }
+        if (texture) {
+            src.kind = ClipSource::Kind::Texture;
+            src.texture = texture;
+            src.video = nullptr;
+            src.planes = nullptr;
         }
         return true;
     }

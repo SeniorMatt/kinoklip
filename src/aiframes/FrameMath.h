@@ -22,6 +22,10 @@ namespace kk::aiframes {
 [[nodiscard]] QImage runTiled(QSize size, int tile, int overlap, int scale,
     const std::function<QImage(const QRect&)>& run, const std::function<bool(int, int)>& step);
 
+/// The times Super Scale enlarges a picture @p source wide that fills @p fitted of the timeline:
+/// @p choice is ClipAttributes::superScale. 1 = leave it alone.
+[[nodiscard]] int superScaleFactor(int choice, double source, double fitted);
+
 /// Unsharp mask over the colour channels; @p amount 0 returns the picture unchanged.
 [[nodiscard]] QImage sharpened(const QImage& image, float amount);
 

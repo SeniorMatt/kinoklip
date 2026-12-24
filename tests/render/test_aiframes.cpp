@@ -262,6 +262,59 @@ private slots:
         QCOMPARE(FrameService::instance().runs(), runs);
     }
 
+    void superScaleFactors()
+    {
+        QCOMPARE(aiframes::superScaleFactor(0, 640, 1920), 1);
+        QCOMPARE(aiframes::superScaleFactor(kSuperScaleAuto, 640, 1920), 3);
+        QCOMPARE(aiframes::superScaleFactor(kSuperScaleAuto, 720, 1920), 3);
+        QCOMPARE(aiframes::superScaleFactor(kSuperScaleAuto, 1920, 1920), 1);
+        QCOMPARE(aiframes::superScaleFactor(kSuperScaleAuto, 100, 1920), 4);
+        QCOMPARE(aiframes::superScaleFactor(2, 1920, 1920), 2);
+    }
+
+    void superScaleViewerAndExport()
+    {
+        Compositor gpu;
+        if (!gpu.isGpu() || m_boxVideo.isEmpty())
+            QSKIP("no OpenGL or no ffmpeg");
+        TimelineData tl = emptyTimeline(640, 360);
+        ClipData c = mediaClip(tl, QStringLiteral("v"), 0, 20, 0, 1'000'000);
+        c.attributes.superScale = kSuperScaleAuto;
+        c.attributes.superScaleSharpness = 0;
+        addClip(tl, TrackType::Video, 0, c);
+        auto media = std::make_shared<MediaPathMap>();
+        media->insert(QStringLiteral("v"), m_boxVideo);
+        const auto shot = snap(tl);
+        const auto midGreys = [](const QImage& image) {
+            int n = 0;
+            for (int x = 0; x < image.width(); ++x) {
+                const int g = qGray(image.pixel(x, 180));
+                n += g > 30 && g < 225;
+            }
+            return n;
+        };
+        const int runs = FrameService::instance().runs();
+        const QImage exported = rendered(gpu, shot, media, 3, true);
+        QVERIFY(FrameService::instance().runs() > runs); // 320x180 goes to the model in parts
+        QCOMPARE(midGreys(exported), 0); // the stand-in repeats pixels: hard edges
+        QCOMPARE(rendered(gpu, shot, media, 3, false), exported);
+        // Without the model the clip is scaled as before (soft edges).
+        FrameService::instance().setBackendFactory({});
+        if (!FrameService::instance().available(FrameModel::SuperScale))
+            QVERIFY(midGreys(rendered(gpu, shot, media, 3, true)) > 0);
+    }
+
+    void superScaleIsSaved()
+    {
+        TimelineData tl = emptyTimeline();
+        ClipData c = mediaClip(tl, QStringLiteral("v"), 0, 20, 0, 1'000'000);
+        QVERIFY(!serialization::clipToJson(c).contains(QLatin1String("attributes")));
+        c.attributes.superScale = 3;
+        c.attributes.superScaleSharpness = 2;
+        const ClipData back = serialization::clipFromJson(serialization::clipToJson(c));
+        QCOMPARE(back.attributes, c.attributes);
+    }
+
     void speedWarpIsSavedAndUndone()
     {
         Project p;
