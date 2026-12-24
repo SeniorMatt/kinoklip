@@ -359,7 +359,7 @@ Objects:  {
             a: 0,200
         }
         KeyAttrFlags: *1 {
-            a: 260
+            a: 4
         }
         KeyAttrDataFloat: *4 {
             a: 0,0,0,0
