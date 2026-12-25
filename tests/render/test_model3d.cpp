@@ -754,8 +754,8 @@ private slots:
         const m3::Model model = m3::read(dir.filePath("turned.gltf"));
         std::setlocale(LC_NUMERIC, before.constData());
         QVERIFY2(model.error.isEmpty(), qPrintable(model.error));
-        QVERIFY(isNear(model.max.x() - model.min.x(), 3.0f));
-        QVERIFY(isNear(model.max.y() - model.min.y(), 1.5f));
+        QVERIFY(std::abs(model.max.x() - model.min.x() - 3.0f) < 0.01f);
+        QVERIFY(std::abs(model.max.y() - model.min.y() - 1.5f) < 0.01f);
     }
 
     void damagedAndUnfriendlyFilesAreRefused()
