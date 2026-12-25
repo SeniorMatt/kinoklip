@@ -127,7 +127,9 @@ jobs:
             libkf6colorscheme-dev libkf6iconthemes-dev breeze breeze-icon-theme \
             libavformat-dev libavcodec-dev libavutil-dev libswscale-dev libswresample-dev \
             libavfilter-dev libheif-dev libraw-dev liblilv-dev lv2-dev \
-            ffmpeg kde-style-breeze-data
+            ffmpeg kde-style-breeze-data locales
+          # A locale with a decimal comma for the tests that check numbers in files are read the same.
+          localedef -i de_DE -f UTF-8 de_DE.UTF-8
           # ONNX Runtime (Background Removal): Microsoft's release (MIT, CPU), pinned and checked.
           # Debian's libonnxruntime-dev loads onnx twice (libonnx.so + its own copy) and aborts at
           # start with a protobuf descriptor error, so it is not used.

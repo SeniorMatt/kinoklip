@@ -5,6 +5,11 @@
 
 #include "pack/EmbeddedMedia.h"
 
+#include <QByteArray>
+
+// cgltf reads numbers with atof(), which in a locale with a decimal comma (German, Russian...)
+// stops at the dot: 0.7 became 0 and models lost their turns and sizes.
+#define CGLTF_ATOF(str) QByteArray(str).toDouble()
 #define CGLTF_IMPLEMENTATION
 #include <cgltf.h>
 #include <meshoptimizer.h>
