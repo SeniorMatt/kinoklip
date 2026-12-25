@@ -215,6 +215,7 @@ jobs:
           foreach ($e in "kinoklip-ofx-probe","kinoklip-audio-probe","kinoklip-hwenc-probe") {
             & "$bin\$e.exe" 2>&1 | Out-Null; "$e exit code $LASTEXITCODE"
           }
+          exit 0  # the probes answer 2 without arguments; only the lines above matter
 
       - name: Smoke test (the packaged program, from the plain Windows shell)
         if: ${{ !cancelled() && inputs.focus == '' }}

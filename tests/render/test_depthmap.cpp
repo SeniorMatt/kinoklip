@@ -212,7 +212,8 @@ private slots:
         const QImage nearFocus = render({e});
         QCOMPARE(meanDiff(nearFocus, plain, left), 0);
         QVERIFY(meanDiff(nearFocus, plain, right) > 0);
-        QCOMPARE(render({e}), nearFocus);
+        // Again: the same picture (Apple's software OpenGL repeats a blur within a level only).
+        QCOMPARE(meanDiff(render({e}), nearFocus, plain.rect()), 0);
         e.params.setBase(k::FocusDistance, 100);
         const QImage farFocus = render({e});
         QCOMPARE(meanDiff(farFocus, plain, right), 0);
