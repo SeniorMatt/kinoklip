@@ -7,7 +7,9 @@
 #include "core/Timeline.h"
 #include "playback/AudioFeeder.h"
 #include "playback/AudioOutput.h"
+#include "core/Surround.h"
 #include "playback/AudioRing.h"
+#include "playback/AudioRouting.h"
 #include "playback/PlaybackLog.h"
 #include "render/AudioMixer.h"
 #include "render/Compositor.h"
@@ -1340,6 +1342,7 @@ void PlaybackEngine::startAudioClock(double fromFrame)
         loop.start = framesToSamples48k(m_rangeStart, fps());
         loop.end = framesToSamples48k(m_rangeEnd, fps());
     }
+    setSpeakerLayout();
     m_feeder->start(soundTimeline(), startSample, loop, m_rate);
     // A short pre-roll so the device does not start with an underrun.
     (void)m_feeder->waitForFill(kPrerollFrames, kPrerollTimeoutMs);
@@ -1352,6 +1355,23 @@ void PlaybackEngine::startAudioClock(double fromFrame)
     }
     m_audioStartUs = monotonicUs();
     m_clock.startAudio(fromFrame, m_audioStartUs, m_rate);
+}
+
+void PlaybackEngine::setSpeakerLayout()
+{
+    // Surround timelines go to surround speakers unless Preferences say stereo. The audio
+    // threads are stopped here (every start follows a stop).
+    const auto timeline = soundTimeline();
+    int channels = 2;
+    if (timeline && isSurround(timeline->mixer.format)
+        && QSettings().value(QLatin1String(kSpeakerSetting)).toString() != QLatin1String("stereo"))
+        channels = speakerChannels(busChannels(timeline->mixer.format), m_audio->maxChannels());
+    if (channels != m_ring->channels()) {
+        m_audio->stop(); // (a scrub may still have the device)
+        m_feeder->stop();
+        m_scrubActive = false;
+        m_ring->setChannels(channels);
+    }
 }
 
 void PlaybackEngine::stopAudio()
@@ -1425,6 +1445,7 @@ void PlaybackEngine::scrubAudio(int64_t frame)
         return;
     if (!m_scrubActive) {
         // Open the device once per scrub gesture; snippets then only feed the ring.
+        setSpeakerLayout();
         m_feeder->startScrub(soundTimeline());
         if (!m_audio->start(m_ring.get())) {
             m_feeder->stop();

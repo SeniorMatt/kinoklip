@@ -79,11 +79,27 @@ private:
     RingPuller m_puller;
 };
 
-/// 48 kHz stereo (front left / right) float, or int16 when @p device rejects float.
-QAudioFormat formatFor(const QAudioDevice& device)
+/// 48 kHz float, or int16 when @p device rejects float: stereo, or 5.1 / 7.1 when @p wanted
+/// says so and the device takes it.
+QAudioFormat formatFor(const QAudioDevice& device, int wanted = kChannels)
 {
     QAudioFormat format;
     format.setSampleRate(kSampleRate);
+    if (wanted > kChannels && !device.isNull()) {
+        // The channel positions name the speakers, so the sound server maps them in its own
+        // order (PulseAudio / PipeWire, WASAPI, CoreAudio).
+        const int channels = speakerChannels(wanted, device.maximumChannelCount());
+        if (channels > kChannels) {
+            format.setChannelCount(channels);
+            format.setChannelConfig(channels == 8 ? QAudioFormat::ChannelConfigSurround7Dot1
+                                                  : QAudioFormat::ChannelConfigSurround5Dot1);
+            format.setSampleFormat(QAudioFormat::Float);
+            if (!device.isFormatSupported(format))
+                format.setSampleFormat(QAudioFormat::Int16);
+            if (device.isFormatSupported(format))
+                return format;
+        }
+    }
     format.setChannelCount(kChannels);
     // Named stereo positions: without them Qt's PipeWire backend opens the stream with unmapped
     // channels (AUX0 / AUX1), which PipeWire routes to the aux ports of a multi-channel interface,
@@ -141,6 +157,12 @@ public:
         return describe(m_device, m_format);
     }
 
+    int maxChannels() const override
+    {
+        ensureInitialised();
+        return m_device.isNull() ? kChannels : m_device.maximumChannelCount();
+    }
+
     bool start(AudioRing* ring) override
     {
         ensureInitialised();
@@ -153,6 +175,8 @@ public:
         bool ok = false;
         // Blocking: creating a stream takes a few ms; afterwards the device pulls on its own.
         const QAudioDevice device = m_device;
+        m_wantedChannels = ring->channels();
+        m_format = formatFor(device, m_wantedChannels);
         const QAudioFormat format = m_format;
         QMetaObject::invokeMethod(
             &m_context,
@@ -230,7 +254,7 @@ private:
         }
         const QString from = describe(m_device, m_format);
         m_device = device;
-        m_format = formatFor(device);
+        m_format = formatFor(device, m_wantedChannels);
         if (!m_running) {
             return;
         }
@@ -279,6 +303,7 @@ private:
     {
         m_sinkFormat = format;
         m_ringDevice->puller().setInt16(format.sampleFormat() == QAudioFormat::Int16);
+        m_ringDevice->puller().setChannels(format.channelCount());
         // The new stream's processedUSecs() starts at 0 at this ring frame.
         m_tracker.beginStream(m_ringDevice->puller().pulled());
         if (!m_ringDevice->isOpen()) {
@@ -360,6 +385,7 @@ private:
     QAudioFormat m_format;
     QObject m_guiContext; ///< receiver of AudioDeviceMonitor signals (GUI thread)
     std::atomic<float> m_volume {1.0f};
+    int m_wantedChannels = kChannels; ///< the ring's layout at the last start()
     QThread m_thread;
     QObject m_context; ///< lives on m_thread; target of invokeMethod()
     // Audio-thread objects:

@@ -12,11 +12,15 @@ namespace kk {
 
 class AudioRing;
 
+/// QSettings key of Preferences > System > Audio I/O > Speakers: "" = automatic, "stereo".
+inline constexpr char kSpeakerSetting[] = "audio/speakers";
+
 /// Monotonic wall clock in microseconds (std::chrono::steady_clock); the common time base of
 /// the playback clock, the audio device position stamps and the engine's tick.
 [[nodiscard]] int64_t monotonicUs();
 
-/// A sound output pulling 48 kHz interleaved stereo float frames from an AudioRing.
+/// A sound output pulling 48 kHz interleaved float frames from an AudioRing (stereo, or the
+/// ring's 5.1 / 7.1).
 ///
 /// Contract:
 /// * start() begins pulling from the ring (the device may start a few ms later); stop() stops
@@ -35,6 +39,8 @@ public:
 
     /// True if a real device exists (false: the engine uses its free-running clock).
     [[nodiscard]] virtual bool isAvailable() const = 0;
+    /// Speakers of the current device (2 for a stereo one or none).
+    [[nodiscard]] virtual int maxChannels() const { return 2; }
     /// Starts pulling from @p ring (not owned; must outlive stop()). False if it failed.
     virtual bool start(AudioRing* ring) = 0;
     /// Stops pulling; afterwards the ring may be cleared.

@@ -45,7 +45,9 @@ class MonitorProcessor
 {
 public:
     /// Processes @p frames frames in place. With every control off the block is untouched.
-    void process(const MonitorControls& controls, float* io, int frames);
+    /// With @p channels 6 or 8 Dim and Mute act on every speaker, and Mono plays the fold-down
+    /// of all of them from the front pair.
+    void process(const MonitorControls& controls, float* io, int frames, int channels = 2);
     /// Forgets the ramp (the next block starts at its target).
     void reset() { m_fresh = true; }
 

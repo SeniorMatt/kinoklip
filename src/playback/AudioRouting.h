@@ -89,6 +89,15 @@ private:
     int64_t m_played = 0;
 };
 
+/// Copies @p frames frames of a mix of @p inChannels (2, or a 5.1 / 7.1 bus in the order of
+/// core/Surround.h) to speakers of @p outChannels (2, 6 or 8, the same order): missing
+/// speakers are silent, 7.1 on six speakers folds its rear and side pairs together, and
+/// anything on two speakers is the ITU downmix.
+void mapToSpeakers(const float* in, int inChannels, float* out, int outChannels, int frames);
+
+/// The speakers to open for a mix of @p busChannels on a device with @p deviceChannels.
+[[nodiscard]] int speakerChannels(int busChannels, int deviceChannels);
+
 /// The pull side of the device: hands ring frames to the device, pads underruns with silence
 /// and later skips as many ring frames, so device frame n always carries ring frame n. It is
 /// kept across a device switch (with the ring), so the next device continues exactly where the
@@ -98,20 +107,21 @@ private:
 class RingPuller
 {
 public:
-    static constexpr int kChannels = 2;
-
     /// @p ring: not owned. @p int16: produce int16 samples instead of float.
     RingPuller(AudioRing* ring, bool int16);
 
-    /// Fills @p frames frames into @p out (float or int16 interleaved stereo, see setInt16()).
+    /// Fills @p frames frames into @p out (float or int16, interleaved, channels() of them).
     /// Always produces all @p frames (silence where the ring is empty).
     void pull(char* out, size_t frames);
     /// Sample format of the next pull() (a device switch may change it).
     void setInt16(bool int16);
     [[nodiscard]] bool isInt16() const { return m_int16; }
+    /// Speakers of the device stream (2, 6 or 8); ring frames are mapped to them.
+    void setChannels(int channels);
+    [[nodiscard]] int channels() const { return m_channels; }
     [[nodiscard]] int bytesPerFrame() const
     {
-        return kChannels * (m_int16 ? int(sizeof(int16_t)) : int(sizeof(float)));
+        return m_channels * (m_int16 ? int(sizeof(int16_t)) : int(sizeof(float)));
     }
     /// Frames handed out so far, silence padding included.
     [[nodiscard]] int64_t pulled() const { return m_pulled; }
@@ -126,7 +136,9 @@ private:
     const MonitorControls* m_monitor = nullptr;
     MonitorProcessor m_monitorProcessor;
     bool m_int16 = false;
-    std::vector<float> m_scratch;
+    int m_channels = 2;
+    std::vector<float> m_scratch; ///< float output before the int16 conversion
+    std::vector<float> m_frames; ///< ring frames before the mapping to the speakers
     int64_t m_pulled = 0;
     int64_t m_skipDebt = 0;
 };

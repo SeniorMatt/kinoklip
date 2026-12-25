@@ -3,6 +3,7 @@
 #include "playback/AudioFeeder.h"
 
 #include "playback/AudioRing.h"
+#include "playback/AudioRouting.h"
 #include "playback/VarispeedResampler.h"
 #include "render/AudioMixer.h"
 #include "core/Surround.h"
@@ -262,6 +263,8 @@ void AudioFeeder::run()
     std::vector<float> tapBuffer(size_t(kChunkFrames) * ch);
     // The channels of a 5.1 / 7.1 chunk, so its loudness is measured with the surround weights.
     std::vector<float> busChunk(size_t(kChunkFrames) * kMaxBusChannels);
+    // What goes into a ring of more than two channels (surround speakers).
+    std::vector<float> speakers(size_t(kChunkFrames) * kMaxBusChannels);
     bool analysing = false;
     std::unique_lock lock(m_mutex);
     while (!m_quit) {
@@ -340,10 +343,13 @@ void AudioFeeder::run()
                         chunk[size_t(k) * ch + c] *= std::min(1.0f, g);
                 }
             }
+            if (m_ring->channels() > ch)
+                mapToSpeakers(chunk.data(), ch, speakers.data(), m_ring->channels(), kChunkFrames);
             lock.lock();
             m_busy = false;
             if (m_running && m_scrub) {
-                m_ring->write(chunk.data(), size_t(kChunkFrames));
+                m_ring->write(m_ring->channels() > ch ? speakers.data() : chunk.data(),
+                    size_t(kChunkFrames));
                 if (m_scrubTarget < 0 && m_scrubPos == scrubPos) {
                     m_scrubPos += count;
                     m_scrubLeft = scrubLeft - count;
@@ -408,6 +414,21 @@ void AudioFeeder::run()
             for (int c = 0; c < ch; ++c)
                 chunk[size_t(k) * ch + size_t(c)] *= gain;
         }
+        // Surround speakers get the bus itself (at normal speed), else the front pair the mix.
+        if (const int out = m_ring->channels(); out > ch) {
+            const BusFormat format = timeline->mixer.format;
+            if (isSurround(format) && rate == 1.0) {
+                const int n = busChannels(format);
+                mapToSpeakers(busChunk.data(), n, speakers.data(), out, kChunkFrames);
+                for (int k = 0; k < m_fadeInLeft && k < kChunkFrames; ++k) {
+                    const float gain = float(k + 1) / float(kRemixFadeFrames + 1);
+                    for (int c = 0; c < out; ++c)
+                        speakers[size_t(k) * size_t(out) + size_t(c)] *= gain;
+                }
+            } else {
+                mapToSpeakers(chunk.data(), ch, speakers.data(), out, kChunkFrames);
+            }
+        }
         m_fadeInLeft = 0;
 
         if (tapped)
@@ -459,7 +480,8 @@ void AudioFeeder::run()
         m_busy = false;
         if (m_running) {
             // The ring had room for a chunk when we started and only the consumer ran since.
-            m_ring->write(chunk.data(), size_t(kChunkFrames));
+            m_ring->write(m_ring->channels() > ch ? speakers.data() : chunk.data(),
+                size_t(kChunkFrames));
             m_position = position;
         }
         m_filled.notify_all();

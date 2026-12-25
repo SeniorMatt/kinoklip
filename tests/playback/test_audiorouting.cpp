@@ -9,7 +9,9 @@
 
 #include <QTest>
 
+#include <cmath>
 #include <deque>
+#include <vector>
 
 using namespace kk;
 
@@ -78,6 +80,55 @@ class TestAudioRouting : public QObject
     Q_OBJECT
 
 private Q_SLOTS:
+    // ---- 386: surround speakers ----
+    void surroundMixesReachTheirSpeakers()
+    {
+        QCOMPARE(speakerChannels(6, 8), 6);
+        QCOMPARE(speakerChannels(8, 8), 8);
+        QCOMPARE(speakerChannels(8, 6), 6);
+        QCOMPARE(speakerChannels(6, 2), 2);
+        QCOMPARE(speakerChannels(2, 8), 2);
+        const float bus71[8] = {0.1f, 0.2f, 0.3f, 0.4f, 0.01f, 0.02f, 0.03f, 0.04f};
+        float six[6], eight[8];
+        mapToSpeakers(bus71, 8, six, 6, 1);
+        QCOMPARE(six[2], 0.3f);
+        QCOMPARE(six[4], 0.01f + 0.03f);
+        QCOMPARE(six[5], 0.02f + 0.04f);
+        const float bus51[6] = {0.1f, 0.2f, 0.3f, 0.4f, 0.5f, 0.6f};
+        mapToSpeakers(bus51, 6, eight, 8, 1);
+        QCOMPARE(eight[3], 0.4f);
+        QCOMPARE(eight[4], 0.0f);
+        QCOMPARE(eight[6], 0.5f);
+        QCOMPARE(eight[7], 0.6f);
+        const float stereo[2] = {0.5f, -0.5f};
+        mapToSpeakers(stereo, 2, six, 6, 1);
+        QCOMPARE(six[0], 0.5f);
+        QCOMPARE(six[1], -0.5f);
+        QCOMPARE(six[2], 0.0f);
+    }
+
+    void ringOfSixChannelsPlaysOnSixAndOnTwo()
+    {
+        AudioRing ring(64);
+        ring.setChannels(6);
+        std::vector<float> frames(6 * 8, 0.0f);
+        for (int i = 0; i < 8; ++i)
+            frames[size_t(i) * 6 + 2] = 0.5f; // the centre
+        QCOMPARE(ring.write(frames.data(), 8), size_t(8));
+        RingPuller six(&ring, false);
+        six.setChannels(6);
+        QCOMPARE(six.bytesPerFrame(), 24);
+        std::vector<float> out(6 * 4);
+        six.pull(reinterpret_cast<char*>(out.data()), 4);
+        QCOMPARE(out[2], 0.5f);
+        QCOMPARE(out[0], 0.0f);
+        // The device changed to a stereo one: the rest comes as the downmix.
+        six.setChannels(2);
+        six.pull(reinterpret_cast<char*>(out.data()), 4);
+        QVERIFY(std::abs(out[0] - 0.5f * 0.70710678f) < 1e-5f);
+        QCOMPARE(out[0], out[1]);
+    }
+
     void automaticFollowsTheSystemDefault()
     {
         const std::vector<AudioDeviceInfo> both {kSpeakers, kAirPods};

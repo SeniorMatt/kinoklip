@@ -11,6 +11,7 @@
 #include "platform/FileDialogs.h"
 #include "render/GlKit.h"
 #include "playback/AudioDeviceMonitor.h"
+#include "playback/AudioOutput.h"
 #include "playback/AudioInput.h"
 #include "playback/PlaybackEngine.h"
 #include "ui/common/ActionRegistry.h"
@@ -547,6 +548,17 @@ public:
         if (!SettingsPage::indexing(parent))
             fillDevices(prefs::audioOutputDevice());
 
+        m_speakers = new QComboBox;
+        m_speakers->setObjectName(QStringLiteral("AudioSpeakers"));
+        m_speakers->addItem(tr("Automatic"), QString());
+        m_speakers->addItem(tr("Stereo"), QStringLiteral("stereo"));
+        m_speakers->setCurrentIndex(std::max(
+            0, m_speakers->findData(QSettings().value(QLatin1String(kSpeakerSetting)).toString())));
+        m_speakers->setToolTip(tr("Automatic plays a 5.1 or 7.1 timeline on 5.1 or 7.1 speakers "
+                                  "when the output device has them. Stereo always plays a "
+                                  "stereo mix."));
+        form->addRow(tr("Speakers"), m_speakers);
+
         // Voice-over (spec 75).
         m_input = new QComboBox;
         m_input->setObjectName(QStringLiteral("AudioInputDevice"));
@@ -597,6 +609,7 @@ public:
     void apply() override
     {
         QSettings().setValue(QLatin1String(prefs::kAudioOutputDevice), m_device->currentData());
+        QSettings().setValue(QLatin1String(kSpeakerSetting), m_speakers->currentData());
         QSettings s;
         s.setValue(QLatin1String(prefs::kAudioInputDevice), m_input->currentData());
         s.setValue(QLatin1String(prefs::kVoiceOverCountIn), m_countIn->value());
@@ -646,6 +659,7 @@ private:
         m_input->setCurrentIndex(std::max(0, index));
     }
 
+    QComboBox* m_speakers = nullptr;
     QComboBox* m_device = nullptr;
     QComboBox* m_input = nullptr;
     QSpinBox* m_countIn = nullptr;

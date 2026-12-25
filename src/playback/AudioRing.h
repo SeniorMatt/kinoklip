@@ -41,7 +41,19 @@ public:
             cap <<= 1;
         }
         m_mask = cap - 1;
-        m_data.assign(cap * kChannels, 0.0f);
+        m_data.assign(cap * size_t(kChannels), 0.0f);
+    }
+
+    /// Floats per frame: 2, or 6 / 8 while a surround timeline plays on surround speakers.
+    [[nodiscard]] int channels() const { return m_channels; }
+    /// Changes the frame layout (emptying the ring). Only while producer and consumer are idle.
+    void setChannels(int channels)
+    {
+        if (channels != m_channels) {
+            m_channels = channels;
+            m_data.assign(capacity() * size_t(channels), 0.0f);
+            clear();
+        }
     }
 
     /// Capacity in sample frames.
@@ -121,8 +133,8 @@ private:
         const uint64_t fade = std::min<uint64_t>(newWrite - r, kRewindFadeFrames);
         for (uint64_t i = 0; i < fade; ++i) {
             const float gain = float(fade - i) / float(fade + 1);
-            const size_t slot = size_t((newWrite - fade + i) & m_mask) * kChannels;
-            for (int c = 0; c < kChannels; ++c) {
+            const size_t slot = size_t((newWrite - fade + i) & m_mask) * size_t(m_channels);
+            for (int c = 0; c < m_channels; ++c) {
                 m_data[slot + size_t(c)] *= gain;
             }
         }
@@ -136,25 +148,26 @@ private:
     {
         const size_t start = size_t(pos & m_mask);
         const size_t first = std::min(frames, capacity() - start);
-        std::memcpy(&m_data[start * kChannels], src, first * kChannels * sizeof(float));
+        std::memcpy(&m_data[start * size_t(m_channels)], src, first * size_t(m_channels) * sizeof(float));
         if (frames > first) {
-            std::memcpy(m_data.data(), src + first * kChannels,
-                (frames - first) * kChannels * sizeof(float));
+            std::memcpy(m_data.data(), src + first * size_t(m_channels),
+                (frames - first) * size_t(m_channels) * sizeof(float));
         }
     }
     void copyOut(uint64_t pos, float* dst, size_t frames) const
     {
         const size_t start = size_t(pos & m_mask);
         const size_t first = std::min(frames, capacity() - start);
-        std::memcpy(dst, &m_data[start * kChannels], first * kChannels * sizeof(float));
+        std::memcpy(dst, &m_data[start * size_t(m_channels)], first * size_t(m_channels) * sizeof(float));
         if (frames > first) {
-            std::memcpy(dst + first * kChannels, m_data.data(),
-                (frames - first) * kChannels * sizeof(float));
+            std::memcpy(dst + first * size_t(m_channels), m_data.data(),
+                (frames - first) * size_t(m_channels) * sizeof(float));
         }
     }
 
     std::vector<float> m_data;
     size_t m_mask = 0;
+    int m_channels = kChannels;
     // Separate cache lines: the two threads each write one counter.
     alignas(64) std::atomic<uint64_t> m_write {0};
     alignas(64) std::atomic<uint64_t> m_read {0};

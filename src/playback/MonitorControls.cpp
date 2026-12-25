@@ -2,6 +2,8 @@
 // MonitorControls implementation.
 #include "playback/MonitorControls.h"
 
+#include "core/Surround.h"
+
 #include <QSettings>
 
 #include <algorithm>
@@ -41,7 +43,8 @@ void MonitorControls::load()
     setMute(false);
 }
 
-void MonitorProcessor::process(const MonitorControls& controls, float* io, int frames)
+void MonitorProcessor::process(
+    const MonitorControls& controls, float* io, int frames, int channels)
 {
     const float targetGain = controls.mute()
         ? 0.0f
@@ -62,11 +65,15 @@ void MonitorProcessor::process(const MonitorControls& controls, float* io, int f
             m_gain = targetGain;
         if (std::fabs(targetMono - m_mono) < 1e-6f)
             m_mono = targetMono;
-        float& l = io[size_t(i) * 2];
-        float& r = io[size_t(i) * 2 + 1];
-        const float mid = 0.5f * (l + r);
-        l = (l + (mid - l) * m_mono) * m_gain;
-        r = (r + (mid - r) * m_mono) * m_gain;
+        float* frame = io + size_t(i) * size_t(channels);
+        float mono[2] = {frame[0], frame[1]};
+        if (channels > 2 && m_mono > 0.0f) // every speaker folded down, as headphones hear it
+            surround::downmixToStereo(frame, mono, 1, channels);
+        const float mid = 0.5f * (mono[0] + mono[1]);
+        frame[0] = (frame[0] + (mid - frame[0]) * m_mono) * m_gain;
+        frame[1] = (frame[1] + (mid - frame[1]) * m_mono) * m_gain;
+        for (int c = 2; c < channels; ++c)
+            frame[c] *= (1.0f - m_mono) * m_gain;
     }
 }
 

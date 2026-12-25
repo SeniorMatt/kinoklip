@@ -523,6 +523,8 @@ private:
     std::shared_ptr<Compositor> m_compositor;
     std::unique_ptr<AudioOutput> m_audio;
     std::unique_ptr<AudioRing> m_ring;
+    /// Frame layout of the ring for the next start: stereo, or the device's 5.1 / 7.1.
+    void setSpeakerLayout();
     std::unique_ptr<AudioFeeder> m_feeder;
     FrameScheduler m_scheduler;
     PlaybackClock m_clock;
