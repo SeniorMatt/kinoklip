@@ -7,7 +7,8 @@
 # Usage: build_appimage_runtime.sh <out-file>
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-OUT="$(realpath -m "${1:?usage: build_appimage_runtime.sh <out-file>}")"
+OUT="${1:?usage: build_appimage_runtime.sh <out-file>}"
+case "$OUT" in /*) ;; *) OUT="$PWD/$OUT" ;; esac # busybox realpath has no -m
 TAG=20251108
 COMMIT_DIR="$(mktemp -d)"
 trap 'rm -rf "$COMMIT_DIR"' EXIT
