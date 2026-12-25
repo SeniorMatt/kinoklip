@@ -73,7 +73,6 @@ Version 0.20.0:
 ### Deliver
 
 - [ ] Deliver: HDR export, rest: the render path keeps HDR footage HDR (half-float or 10-bit pipeline; today an SDR picture is placed in the PQ / HLG container at 203 nits white), MaxCLL / MaxFALL measured from the render, hardware 10-bit encoders (P010), the timeline colour space in Project Settings, a viewer that shows the HDR picture on an HDR monitor (Wayland colour management) or tone-maps it for SDR, scopes in nits (PQ scale)
-- [ ] Deliver: remote rendering on another computer through the command-line interface
 
 ### Plugins
 
@@ -83,7 +82,6 @@ Version 0.20.0:
 ### Media
 
 - [ ] Media: stereo 3D: stereo footage support (clips with both eyes, a 3D viewer mode), then advanced stereo alignment for two-camera footage (vertical, rotation, scale and convergence correction, automatic from matched features, plus colour match between the eyes); builds on the tracker (user request)
-- [ ] Media: Clone Tool extras: ASC MHL reports, xxHash64, a queue of jobs
 - [ ] Media: face grouping of clips in the Media Pool (optional AI)
 
 ### Tracking
@@ -96,7 +94,6 @@ Version 0.20.0:
 
 - [ ] Project: a cloud / shared project library
 - [ ] Project: version 1.0.0, released only when the owner decides; until then every build is an alpha or beta
-- [ ] Project: collaboration on one project (file-based merge through OpenTimelineIO)
 
 ### Pages
 
@@ -126,6 +123,9 @@ Version 0.20.0:
 
 ## Done
 
+- [x] Project: collaboration on one project: a three-way merge of two copies (File > Merge Project Changes, spec 385)
+- [x] Media: Clone Tool extras: ASC MHL reports, xxHash64, a queue of jobs
+- [x] Deliver: remote rendering on another computer over SSH (spec 385)
 - [x] Compositing: Magic Mask / Object Removal in the node graph (optional local open model); not started: Background Removal's matting code (`src/matting`) only makes a whole-picture foreground matte of a media file and has no point or stroke prompts and no inpainting, so it cannot be reused with modest effort
 - [x] Effects: Object Removal for moving cameras and a region that follows the object by itself (a mask or tracker input), filling from a chosen clean plate frame
 - [x] Tracking: easy adaptable masks, rest: the same one-click Track for the masks of the Compositing page, tracking a Color page node without a window, perspective (3D) following, keeping the mask's own keys
