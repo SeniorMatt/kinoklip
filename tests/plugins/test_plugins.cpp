@@ -326,6 +326,29 @@ private slots:
         }
     }
 
+    void apiTwoParametersAndPasses()
+    {
+        const QByteArray two = R"({"id":"test.two","name":"T","version":"1.0","author":"A",
+            "license":"MIT","api":2,"effects":[{"id":"fx","name":"Fx",
+            "passes":[{"file":"a.glsl","name":"small","scale":0.5},{"file":"b.glsl"}],
+            "params":[{"key":"at","type":"point","default":[0.25,0.75]},
+                      {"key":"second","type":"image"},{"key":"area","type":"mask"}]}]})";
+        const ParseResult r = parseManifest(two);
+        QVERIFY2(r.ok, qPrintable(r.problems.value(0).text()));
+        QCOMPARE(r.manifest.effects[0].passes.size(), 2);
+        QCOMPARE(r.manifest.effects[0].params[0].defY, 0.75);
+        QCOMPARE(r.manifest.files(), (QStringList {"a.glsl", "b.glsl"}));
+        // The same in an API 1 manifest is refused.
+        QByteArray one = two;
+        one.replace("\"api\":2", "\"api\":1");
+        const ParseResult old = parseManifest(one);
+        QVERIFY(!old.ok);
+        // A half-size last pass cannot draw the result.
+        QByteArray small = two;
+        small.replace("{\"file\":\"b.glsl\"}", "{\"file\":\"b.glsl\",\"scale\":0.5}");
+        QVERIFY(!parseManifest(small).ok);
+    }
+
     // ---- The .kkplugin package ----
 
     void zipRoundTripAndHostileNames()

@@ -104,8 +104,8 @@ public:
         Q_UNUSED(contentPx);
         return paddingPx(params, localFrame);
     }
-    /// True if the effect reads EffectInput::channels (the node then fills them).
-    [[nodiscard]] virtual bool wantsChannels() const { return false; }
+    /// The node ports whose pictures go into EffectInput::channels, in that order (at most 3).
+    [[nodiscard]] virtual QStringList channelPorts() const { return {}; }
     /// True if the effect recovers highlights above 1.0: an EXR clip with it (or with a grade)
     /// is drawn from its half-float picture (spec 368).
     [[nodiscard]] virtual bool extendsRange() const { return false; }

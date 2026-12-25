@@ -95,6 +95,16 @@ class TestPluginRender : public QObject
     std::unique_ptr<Compositor> m_gpu;
     QImage m_chart;
 
+    void install(const char* name)
+    {
+        PluginRegistry& reg = PluginRegistry::instance();
+        if (reg.find(QLatin1String(name)))
+            return;
+        QString error;
+        QVERIFY2(reg.install(examplesDir() + QLatin1Char('/') + QLatin1String(name), &error),
+            qPrintable(error));
+    }
+
     bool gpuReady() const { return m_gl && m_gpu && m_gpu->isGpu(); }
 
 private slots:
@@ -432,6 +442,97 @@ private slots:
         QVERIFY2(emptyBad.isEmpty(), qPrintable(emptyBad.join(QLatin1Char(' '))));
         QVERIFY(reg.uninstall(QStringLiteral("dev.kinoklip.gl-transitions"), &error));
         QVERIFY(reg.uninstall(QStringLiteral("dev.kinoklip.gl-transitions-2"), &error));
+    }
+
+    // Plugin API 2: a point, a second picture and a mask, passes, several points.
+    void pointParameterMovesTheSpot()
+    {
+        if (!m_gl)
+            QSKIP("no OpenGL");
+        install("dev.kinoklip.spotlight");
+        const QString id = QStringLiteral("plugin:dev.kinoklip.spotlight/spotlight");
+        QImage white(320, 180, QImage::Format_RGBA8888);
+        white.fill(Qt::white);
+        ParamSet p;
+        p.setBase(QStringLiteral("centerX"), 0.2);
+        p.setBase(QStringLiteral("centerY"), 0.25);
+        p.setBase(QStringLiteral("darkness"), 100.0);
+        p.setBase(QStringLiteral("size"), 10.0);
+        QString why;
+        const QImage out = m_rig.renderEffect(id, p, white, 0, 25, &why);
+        QVERIFY2(!out.isNull(), qPrintable(why));
+        QVERIFY(out.pixelColor(64, 45).red() > 250); // lit at the point (top left origin)
+        QVERIFY(out.pixelColor(256, 135).red() < 5);
+    }
+
+    void imageAndMaskFilesAreRead()
+    {
+        if (!m_gl)
+            QSKIP("no OpenGL");
+        install("dev.kinoklip.picture-blend");
+        const QString id = QStringLiteral("plugin:dev.kinoklip.picture-blend/picture_blend");
+        QImage red(32, 32, QImage::Format_RGB32);
+        red.fill(Qt::red);
+        QImage half(32, 32, QImage::Format_RGB32); // white left half, black right half
+        half.fill(Qt::black);
+        for (int y = 0; y < 32; ++y) {
+            for (int x = 0; x < 16; ++x)
+                half.setPixelColor(x, y, Qt::white);
+        }
+        const QString redPath = m_dir.filePath(QStringLiteral("red.png"));
+        const QString maskPath = m_dir.filePath(QStringLiteral("half.png"));
+        QVERIFY(red.save(redPath));
+        QVERIFY(half.save(maskPath));
+        QString why;
+        ParamSet p;
+        // Nothing chosen: the picture stays.
+        QImage out = m_rig.renderEffect(id, p, m_chart, 0, 25, &why);
+        QVERIFY2(!out.isNull(), qPrintable(why));
+        QCOMPARE(out.pixelColor(40, 40).rgb(), m_chart.pixelColor(40, 40).rgb());
+        p.setStatic(QStringLiteral("picture"), redPath);
+        p.setStatic(QStringLiteral("where"), maskPath);
+        out = m_rig.renderEffect(id, p, m_chart, 0, 25, &why);
+        QCOMPARE(out.pixelColor(40, 90).rgb(), qRgb(255, 0, 0));
+        QCOMPARE(out.pixelColor(280, 90).rgb(), m_chart.pixelColor(280, 90).rgb());
+    }
+
+    void passesRunInOrder()
+    {
+        if (!m_gl)
+            QSKIP("no OpenGL");
+        install("dev.kinoklip.soft-bloom");
+        const QString id = QStringLiteral("plugin:dev.kinoklip.soft-bloom/soft_bloom");
+        QImage spot(320, 180, QImage::Format_RGBA8888);
+        spot.fill(Qt::black);
+        for (int y = 80; y < 100; ++y) {
+            for (int x = 150; x < 170; ++x)
+                spot.setPixelColor(x, y, Qt::white);
+        }
+        QString why;
+        ParamSet p;
+        const QImage out = m_rig.renderEffect(id, p, spot, 0, 25, &why);
+        QVERIFY2(!out.isNull(), qPrintable(why));
+        QCOMPARE(out.size(), spot.size());
+        QVERIFY(out.pixelColor(160, 90).red() > 250); // the source stays
+        QVERIFY(out.pixelColor(178, 90).red() > 3); // glow beside the square
+        QCOMPARE(out.pixelColor(10, 10).red(), 0);
+        QCOMPARE(m_rig.renderEffect(id, p, spot, 0, 25, &why), out); // the same every time
+    }
+
+    void pinWarpMovesOnlyWithItsPins()
+    {
+        if (!m_gl)
+            QSKIP("no OpenGL");
+        install("dev.kinoklip.pin-warp");
+        const QString id = QStringLiteral("plugin:dev.kinoklip.pin-warp/pin_warp");
+        QString why;
+        ParamSet p;
+        const QImage still = m_rig.renderEffect(id, p, m_chart, 0, 25, &why);
+        QVERIFY2(!still.isNull(), qPrintable(why));
+        QCOMPARE(still.pixelColor(96, 54).rgb(), m_chart.pixelColor(96, 54).rgb());
+        p.setBase(QStringLiteral("to1X"), 0.4);
+        const QImage bent = m_rig.renderEffect(id, p, m_chart, 0, 25, &why);
+        QVERIFY(bent != still);
     }
 
     void everyExampleCompilesForBothApis()

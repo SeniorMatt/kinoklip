@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/kinoklip/kinoklip/docs/plugins/plugin.schema.json",
-  "title": "Kinoklip plugin manifest (plugin.json), plugin API 1",
+  "title": "Kinoklip plugin manifest (plugin.json), plugin API 1 and 2",
   "description": "The manifest of a Kinoklip plugin. Kinoklip itself validates with the same rules and names the failing field; this file lets an editor or an AI check the file before installing.",
   "type": "object",
   "required": ["id", "name", "version", "author", "license", "api"],
@@ -20,7 +20,7 @@
     "license": { "type": "string", "minLength": 1, "description": "SPDX identifier, e.g. MIT or GPL-3.0-or-later." },
     "description": { "type": "string" },
     "homepage": { "type": "string" },
-    "api": { "type": "integer", "minimum": 1, "maximum": 1, "description": "Plugin API version the plugin was written for." },
+    "api": { "type": "integer", "minimum": 1, "maximum": 2, "description": "Plugin API version the plugin was written for. 2: passes and the point, image and mask parameter types." },
     "permissions": {
       "type": "array",
       "uniqueItems": true,
@@ -37,8 +37,25 @@
     "params": { "type": "array", "maxItems": 32, "items": { "$ref": "#/$defs/param" } },
     "effect": {
       "type": "object",
-      "required": ["id", "name", "file"],
+      "required": ["id", "name"],
+      "oneOf": [{ "required": ["file"] }, { "required": ["passes"] }],
       "properties": {
+        "passes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "description": "API 2. Instead of file: shaders run one after the other.",
+          "items": {
+            "type": "object",
+            "required": ["file"],
+            "properties": {
+              "file": { "allOf": [{ "$ref": "#/$defs/relativePath" }, { "pattern": "\\.(glsl|frag)$" }] },
+              "name": { "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9]{0,31}$" },
+              "scale": { "type": "number", "minimum": 0.05, "maximum": 1 },
+              "repeat": { "type": "integer", "minimum": 1, "maximum": 32 }
+            }
+          }
+        },
         "id": { "$ref": "#/$defs/itemId" },
         "name": { "type": "string", "minLength": 1 },
         "description": { "type": "string" },
@@ -98,7 +115,7 @@
         "label": { "type": "string" },
         "tooltip": { "type": "string" },
         "unit": { "type": "string" },
-        "type": { "enum": ["number", "integer", "boolean", "color", "choice", "string"] },
+        "type": { "enum": ["number", "integer", "boolean", "color", "choice", "string", "point", "image", "mask"] },
         "keyframable": { "type": "boolean", "default": true },
         "min": { "type": "number" },
         "max": { "type": "number" },

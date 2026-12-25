@@ -96,8 +96,46 @@ ParamDescriptor toDescriptor(const PluginParam& p)
         d.defStatic = p.stringDefault;
         d.animatable = false;
         break;
+    case ParamKind::Image:
+    case ParamKind::Mask:
+        d.type = ParamType::File;
+        d.defStatic = QString();
+        d.mediaPoolPicker = true;
+        d.maskPicture = p.type == ParamKind::Mask;
+        d.fileFilter = QCoreApplication::translate(
+            "kk::plugins", "Pictures (*.png *.jpg *.jpeg *.webp *.bmp *.tif *.tiff)");
+        d.animatable = false;
+        break;
+    case ParamKind::Point:
+        break; // two numbers: see toDescriptors()
     }
     return d;
+}
+
+/// The descriptors of one manifest parameter (a point is two).
+QVector<ParamDescriptor> toDescriptors(const PluginParam& p)
+{
+    if (p.type != ParamKind::Point)
+        return {toDescriptor(p)};
+    QVector<ParamDescriptor> out;
+    for (int axis = 0; axis < 2; ++axis) {
+        ParamDescriptor d;
+        const QString letter = axis == 0 ? QStringLiteral("X") : QStringLiteral("Y");
+        d.key = p.key + letter;
+        d.label = p.label + QLatin1Char(' ') + letter;
+        d.tooltip = p.tooltip;
+        d.type = ParamType::Double;
+        d.min = -1.0;
+        d.max = 2.0;
+        d.softMin = 0.0;
+        d.softMax = 1.0;
+        d.def = axis == 0 ? p.defX : p.defY;
+        d.step = 0.001;
+        d.animatable = p.keyframable;
+        d.pointAxis = axis + 1;
+        out.append(d);
+    }
+    return out;
 }
 
 /// True if the two descriptors show the same to the user and to project data.
@@ -113,7 +151,8 @@ bool sameDescriptor(const EffectDescriptor& a, const EffectDescriptor& b)
         if (p.key != q.key || p.label != q.label || p.type != q.type || p.min != q.min
             || p.max != q.max || p.def != q.def || p.step != q.step || p.unit != q.unit
             || p.choices != q.choices || p.choiceLabels != q.choiceLabels
-            || p.defStatic != q.defStatic || p.animatable != q.animatable || p.tooltip != q.tooltip)
+            || p.defStatic != q.defStatic || p.animatable != q.animatable || p.tooltip != q.tooltip
+            || p.pointAxis != q.pointAxis)
             return false;
     }
     return true;
@@ -367,8 +406,14 @@ void PluginRegistry::checkFiles(const QString& dir, const PluginManifest& manife
             }
         }
     };
-    for (int i = 0; i < manifest.effects.size(); ++i)
-        check(QStringLiteral("effects[%1]").arg(i), manifest.effects[i].file, false, true);
+    for (int i = 0; i < manifest.effects.size(); ++i) {
+        const PluginEffectDef& e = manifest.effects[i];
+        if (e.passes.isEmpty())
+            check(QStringLiteral("effects[%1]").arg(i), e.file, false, true);
+        for (int j = 0; j < e.passes.size(); ++j)
+            check(QStringLiteral("effects[%1].passes[%2]").arg(i).arg(j), e.passes[j].file, false,
+                true);
+    }
     for (int i = 0; i < manifest.transitions.size(); ++i)
         check(QStringLiteral("transitions[%1]").arg(i), manifest.transitions[i].file, false, true);
     for (int i = 0; i < manifest.presets.size(); ++i)
@@ -397,18 +442,23 @@ void PluginRegistry::registerAll()
     for (const LoadedPlugin& p : std::as_const(m_plugins)) {
         if (!p.active())
             continue;
+        const auto readShader = [&](const QString& file, QString* text) {
+            QString why;
+            const QString full = p.dir + QLatin1Char('/') + file;
+            if (const auto cached = m_shaderTextCache.constFind(full);
+                cached != m_shaderTextCache.constEnd()) {
+                *text = *cached;
+                return true;
+            }
+            return readTextFile(full, kMaxShaderBytes, text, &why);
+        };
         const auto addSpec
             = [&](const QString& fullId, bool transition, const QString& file, const QString& entry,
-                  const QVector<PluginParam>& params, double padding) {
+                  const QVector<PluginParam>& params, double padding,
+                  const QVector<PluginPass>& passes) {
                   QString text;
-                  QString why;
-                  const QString full = p.dir + QLatin1Char('/') + file;
-                  if (const auto cached = m_shaderTextCache.constFind(full);
-                      cached != m_shaderTextCache.constEnd()) {
-                      text = *cached;
-                  } else if (!readTextFile(full, kMaxShaderBytes, &text, &why)) {
+                  if (!readShader(file, &text))
                       return false;
-                  }
                   auto spec = std::make_shared<PluginShaderSpec>();
                   spec->fullId = fullId;
                   spec->pluginId = p.manifest.id;
@@ -418,6 +468,18 @@ void PluginRegistry::registerAll()
                   spec->source = text;
                   spec->file = file;
                   spec->paddingPx = padding;
+                  for (const PluginPass& pass : passes) {
+                      PluginShaderPass out {pass.file, {}, pass.name, pass.scale, pass.repeat};
+                      if (!readShader(pass.file, &out.source))
+                          return false;
+                      contentHash.addData(out.source.toUtf8());
+                      contentHash.addData(QStringLiteral("%1:%2:%3")
+                                              .arg(pass.name)
+                                              .arg(pass.scale)
+                                              .arg(pass.repeat)
+                                              .toUtf8());
+                      spec->passes.append(out);
+                  }
                   specs.insert(fullId, spec);
                   contentHash.addData(fullId.toUtf8());
                   contentHash.addData(text.toUtf8());
@@ -431,7 +493,7 @@ void PluginRegistry::registerAll()
                   return true;
               };
         for (const PluginEffectDef& e : p.manifest.effects) {
-            if (!addSpec(e.fullId, false, e.file, e.entry, e.params, e.paddingPx))
+            if (!addSpec(e.fullId, false, e.file, e.entry, e.params, e.paddingPx, e.passes))
                 continue;
             EffectDescriptor d;
             d.id = e.fullId;
@@ -441,13 +503,13 @@ void PluginRegistry::registerAll()
             d.group = folderFor(e.group, false);
             d.plugin = p.manifest.id;
             for (const PluginParam& param : e.params)
-                d.params.append(toDescriptor(param));
+                d.params.append(toDescriptors(param));
             const bool changed = registerDescriptor(registry, d);
             if (changed || !NodeRegistry::instance().find(NodeRegistry::effectNodeType(d.id)))
                 NodeRegistry::registerEffectNode(*registry.find(d.id));
         }
         for (const PluginTransitionDef& t : p.manifest.transitions) {
-            if (!addSpec(t.fullId, true, t.file, {}, t.params, 0.0))
+            if (!addSpec(t.fullId, true, t.file, {}, t.params, 0.0, {}))
                 continue;
             EffectDescriptor d;
             d.id = t.fullId;

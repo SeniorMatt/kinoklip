@@ -5,6 +5,7 @@
 // the Inspector. A shader that does not compile leaves the picture as it is and writes the
 // compiler's message to the log once. Reference for the uniforms and conventions: Shadertoy
 // (shadertoy.com/howto) and Natron's Shadertoy plugin (openfx-misc, GPL).
+#include "core/NodeRegistry.h"
 #include "core/ShadertoyShader.h"
 #include "core/VideoEffectKeys.h"
 #include "media/ImageLoader.h"
@@ -73,7 +74,10 @@ public:
         }
     }
 
-    bool wantsChannels() const override { return true; }
+    QStringList channelPorts() const override
+    {
+        return {nodeports::iChannel(1), nodeports::iChannel(2), nodeports::iChannel(3)};
+    }
 
     bool isIdentity(const ParamSet& p, int64_t) const override
     {

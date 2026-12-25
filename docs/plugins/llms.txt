@@ -9,7 +9,7 @@ This is the short version. A plugin is a folder with plugin.json and the files i
                   [entry=main|color] [group=color] [param=key:number:min:max:default[:label] ...]
    -> writes and installs a working plugin, returns the file paths. Edit the shader file.
    param forms: key:integer:min:max:default  key:boolean:true  key:color:#rrggbb
-                key:choice:a|b|c:default
+                key:choice:a|b|c:default  key:point:0.5:0.5  key:image  key:mask
 2. (edit files)    then plugin_reload
 3. plugin_validate target=<plugin id>   -> valid yes/no, problems with file + line, opengl33 and
                   opengles30 compile state. Repeat 2-3 until valid.
@@ -18,7 +18,7 @@ This is the short version. A plugin is a folder with plugin.json and the files i
 5. effect_add clip=<id> type=plugin:<plugin id>/<item id> to use an effect; plugin_pack to share.
 Copy a built-in to change it: plugin_copy_builtin builtin=invert|posterize|dip_to_color id=...
 
-## plugin.json (required: id, name, version, author, license, api=1, and one list)
+## plugin.json (required: id, name, version, author, license, api=1 (2 for passes and point/image/mask params), and one list)
 
 { "id": "com.example.name", "name": "Name", "version": "1.0.0", "author": "A", "license": "MIT",
   "api": 1,
@@ -28,6 +28,14 @@ Copy a built-in to change it: plugin_copy_builtin builtin=invert|posterize|dip_t
 
 Lists: effects, transitions (same without entry), presets {id,name,file,target:clip|playhead},
 scripts {id,name,file,permissions}. Param types: number, integer, boolean, color, choice.
+
+API 2 (effects only, "api": 2):
+- param type point {key, default:[x,y]}: a handle in the viewer; uniform vec2 u_<key> in uv.
+- param type image / mask {key}: a picture file (node input on the Compositing page); read with
+  vec4 input_<key>(uv) (transparent when empty) / float mask_<key>(uv) (1 when empty). At most 3.
+- "passes": [{"file":"a.glsl","scale":0.5,"name":"small","repeat":2}, {"file":"b.glsl"}] instead
+  of "file". Each is vec4 effect(vec2 uv); uTex = the previous pass, uSource = the clip's picture,
+  buf_<name> = a named pass, uIteration = 0,1,.. At most 8 passes, 3 names; the last has scale 1.
 Item ids: a-z 0-9 _ . Param keys: letter then letters/digits (no underscore). Plugin id: a-z 0-9 . - _
 
 ## Shaders (GLSL, must compile for desktop GL 3.3 AND OpenGL ES 3.0)

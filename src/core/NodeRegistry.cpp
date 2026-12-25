@@ -461,6 +461,16 @@ void NodeRegistry::registerEffectNode(const EffectDescriptor& e)
     d.effectId = e.id;
     d.inputs = {inputPort(), maskPort()};
     addShadertoyPorts(d);
+    // Plugin effects: an image or mask parameter (a picture file on the Edit page) is a node
+    // input too; a wired node wins over the file.
+    if (!e.plugin.isEmpty()) {
+        for (const ParamDescriptor& p : e.params) {
+            if (p.type == ParamType::File && p.mediaPoolPicker)
+                d.inputs.insert(d.inputs.size() - 1,
+                    port(nodeports::pluginInput(p.key), p.label,
+                        p.maskPicture ? PortKind::Mask : PortKind::Image, false));
+        }
+    }
     d.mainInput = nodeports::Input;
     d.params = e.params;
     if (const auto it = self.m_index.constFind(d.id); it != self.m_index.constEnd())

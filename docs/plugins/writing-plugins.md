@@ -1,6 +1,6 @@
 # Writing Kinoklip plugins
 
-Everything needed to write a working plugin for Kinoklip (plugin API 1) without reading the
+Everything needed to write a working plugin for Kinoklip (plugin API 1 and 2) without reading the
 source: a person can follow it, and so can an AI assistant (point it at this file, or at the
 shorter [llms.txt](llms.txt)). Design background: [design.md](design.md). Installing:
 [installing-plugins.md](installing-plugins.md).
@@ -9,6 +9,7 @@ shorter [llms.txt](llms.txt)). Design background: [design.md](design.md). Instal
 - [What a plugin is](#what-a-plugin-is)
 - [The manifest, plugin.json](#the-manifest-pluginjson)
 - [Effects](#effects)
+- [Plugin API 2](#plugin-api-2)
 - [Transitions](#transitions)
 - [Presets](#presets)
 - [Scripts](#scripts)
@@ -86,7 +87,7 @@ Top level:
 | `version` | string | yes | `1.0`, `1.2.3`, `1.0.0-beta1` |
 | `author` | string | yes | who wrote it |
 | `license` | string | yes | SPDX id of the licence, e.g. `MIT`, `GPL-3.0-or-later` |
-| `api` | integer | yes | plugin API version the plugin is written for: `1`. A higher number than the running Kinoklip knows is refused with "update Kinoklip" |
+| `api` | integer | yes | plugin API version the plugin is written for: `1`, or `2` for [passes and the point, image and mask parameters](#plugin-api-2). A higher number than the running Kinoklip knows is refused with "update Kinoklip" |
 | `description` | string | no | one or two sentences |
 | `homepage` | string | no | URL (shown, never fetched) |
 | `permissions` | string list | no | what the plugin may do, shown before a plugin with scripts is enabled: `project.read`, `project.edit`, `files.read`, `files.write`, `network`, `processes`. Only the first two are enforced by Kinoklip (for scripts); the others are the author's honest declaration |
@@ -126,7 +127,7 @@ Parameter (`params` of an effect or transition):
 | `key` | identifier; the shader uniform is `u_<key>` |
 | `label` | name in the Inspector (default: the key) |
 | `tooltip` | help text |
-| `type` | `number`, `integer`, `boolean`, `color`, `choice` (`string` only for presets, a shader cannot read it) |
+| `type` | `number`, `integer`, `boolean`, `color`, `choice`; API 2 also `point`, `image`, `mask` (`string` only for presets, a shader cannot read it) |
 | `min`, `max`, `default` | required for number and integer; `min < max`, default inside; integers need whole numbers |
 | `step` | slider / spin box step (default 0.01, integers 1) |
 | `unit` | text after the value: `%`, `px`, `deg`, ... (display only) |
@@ -292,6 +293,60 @@ vec3 apply(vec3 c)
 ```
 
 An effect with the `main` entry and an integer parameter: `plugins/examples/dev.kinoklip.posterize`.
+
+## Plugin API 2
+
+Put `"api": 2` in the manifest to use the abilities below. API 1 plugins work as before. They are
+for effects; transitions keep the API 1 parameter types.
+
+### Point parameters
+
+```json
+{ "key": "center", "label": "Centre", "type": "point", "default": [0.5, 0.5] }
+```
+
+The shader gets `uniform vec2 u_center`, a uv position (`[0, 0]` is the top left of the picture).
+The Inspector shows Center X and Center Y (keyframable), and the point has a handle you can drag
+in the viewer: on the Edit page while the effect is the active one in the Inspector, on the
+Compositing page while its node is selected. Example: `plugins/examples/dev.kinoklip.spotlight`.
+Several points bend a picture: `plugins/examples/dev.kinoklip.pin-warp` is a small puppet-pin
+warp.
+
+### A second picture and masks
+
+```json
+{ "key": "picture", "label": "Picture", "type": "image" },
+{ "key": "where",   "label": "Mask",    "type": "mask" }
+```
+
+The Inspector asks for a picture file (or a still of the Media Pool). On the Compositing page the
+node also has an input of that name, and a wired node wins over the file. In the shader:
+`vec4 input_picture(vec2 uv)` (premultiplied; transparent when nothing is there) and
+`float mask_where(vec2 uv)` (0 to 1; 1 everywhere when nothing is there). A mask file counts by
+its brightness times its alpha, a mask node by its alpha. `u_picture` is the sampler itself and
+`u_pictureConnected` tells if there is one. The other picture is stretched over the clip's
+picture. At most 3 image and mask parameters. Example:
+`plugins/examples/dev.kinoklip.picture-blend`.
+
+### Several passes
+
+Instead of `file`, an effect can name `passes`, run in order:
+
+```json
+"passes": [
+  { "file": "bright.glsl", "scale": 0.5 },
+  { "file": "blur_x.glsl", "scale": 0.5, "repeat": 2 },
+  { "file": "blur_y.glsl", "scale": 0.5, "repeat": 2 },
+  { "file": "add.glsl" }
+]
+```
+
+Every pass is a `vec4 effect(vec2 uv)` with all the parameters. `uTex` is the result of the pass
+before (the clip's picture for the first), `uSource` the clip's picture as it came in. A pass with
+a `name` can be read by later passes as `buf_<name>` (at most 3 names). `scale` (0.05 to 1) draws
+a pass smaller; then `uResolution` and `uScale` describe that smaller picture, and the last pass
+must be at 1. `repeat` (up to 32) runs a pass on its own result, `uIteration` counts from 0.
+At most 8 passes. Example: `plugins/examples/dev.kinoklip.soft-bloom`.
 
 ## Transitions
 

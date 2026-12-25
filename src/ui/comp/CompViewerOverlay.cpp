@@ -381,6 +381,11 @@ std::optional<CompViewerOverlay::State> CompViewerOverlay::state() const
             }
         }
     }
+    if (s.keys.kind == compadapter::ViewerControl::Points) {
+        // Stored from the top left; the overlay's normalised space has y up.
+        for (const auto& [x, y] : std::as_const(s.keys.points))
+            s.points.append(QPointF(value(x, 0.5), 1.0 - value(y, 0.5)));
+    }
     if (s.keys.kind == compadapter::ViewerControl::Puppet) {
         for (int i = 0; i < nodekeys::kPuppetPins; ++i) {
             if (!n->params.staticValue(nodekeys::puppetPin(i, "On"), false).toBool())
@@ -691,7 +696,8 @@ std::optional<QPointF> CompViewerOverlay::handlePos(Handle handle, int pointInde
                 + rotation(s->pinAngles[sel]).map(QPointF(0, -kKnobDistancePx));
         return std::nullopt;
     }
-    if (s->keys.kind == compadapter::ViewerControl::Grid) {
+    if (s->keys.kind == compadapter::ViewerControl::Grid
+        || s->keys.kind == compadapter::ViewerControl::Points) {
         if (handle != Handle::Point || pointIndex < 0 || pointIndex >= s->points.size())
             return std::nullopt;
         return toWidget(s->points[pointIndex]);
@@ -813,7 +819,8 @@ CompViewerOverlay::Handle CompViewerOverlay::handleAt(QPointF pos, int* pointInd
         }
         return Handle::None;
     }
-    if (s->keys.kind == compadapter::ViewerControl::Grid) {
+    if (s->keys.kind == compadapter::ViewerControl::Grid
+        || s->keys.kind == compadapter::ViewerControl::Points) {
         int best = -1;
         double bestDistance = kHandleHitPx;
         for (int i = 0; i < s->points.size(); ++i) {
@@ -1017,6 +1024,18 @@ void CompViewerOverlay::paintEvent(QPaintEvent*)
     }
     if (s->keys.kind == compadapter::ViewerControl::Puppet) {
         paintPuppet(p, *s);
+        return;
+    }
+    if (s->keys.kind == compadapter::ViewerControl::Points) {
+        for (const QPointF& n : s->points) {
+            const QPointF at = toWidget(n);
+            p.setBrush(Qt::NoBrush);
+            p.setPen(QPen(QColor(0, 0, 0, 150), 3.0));
+            p.drawEllipse(at, 6.0, 6.0);
+            p.setPen(QPen(QColor(255, 255, 255, 235), 1.4));
+            p.drawEllipse(at, 6.0, 6.0);
+            p.drawPoint(at);
+        }
         return;
     }
     if (s->keys.kind == compadapter::ViewerControl::Grid) {
@@ -1535,6 +1554,15 @@ void CompViewerOverlay::applyDrag(QPointF pos)
         break;
     }
     case Handle::Point: {
+        if (s0.keys.kind == compadapter::ViewerControl::Points) {
+            if (m_dragPoint >= 0 && m_dragPoint < s0.points.size()) {
+                const QPointF n = toNormalised(toWidget(s0.points[m_dragPoint]) + pos - m_pressPos);
+                scalars.insert(s0.keys.points[m_dragPoint].first, std::clamp(n.x(), -1.0, 2.0));
+                scalars.insert(
+                    s0.keys.points[m_dragPoint].second, std::clamp(1.0 - n.y(), -1.0, 2.0));
+            }
+            break;
+        }
         if (s0.keys.kind == compadapter::ViewerControl::Puppet) {
             const int at = int(s0.pinSlots.indexOf(m_dragPoint));
             if (at >= 0) {

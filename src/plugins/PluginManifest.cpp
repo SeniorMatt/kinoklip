@@ -192,16 +192,32 @@ void parseParam(Walker& w, const QJsonObject& o, const QString& path, PluginPara
         p.type = ParamKind::String;
         p.keyframable = false;
         p.stringDefault = def.toString();
+    } else if (type == QLatin1String("point")) {
+        p.type = ParamKind::Point;
+        if (!def.isUndefined()) {
+            const QJsonArray a = def.toArray();
+            if (a.size() != 2 || !a[0].isDouble() || !a[1].isDouble() || a[0].toDouble() < -1.0
+                || a[0].toDouble() > 2.0 || a[1].toDouble() < -1.0 || a[1].toDouble() > 2.0) {
+                w.add(path + QStringLiteral(".default"),
+                    QStringLiteral("must be [x, y] in fractions of the picture, like [0.5, 0.5]"));
+            } else {
+                p.defX = a[0].toDouble();
+                p.defY = a[1].toDouble();
+            }
+        }
+    } else if (type == QLatin1String("image") || type == QLatin1String("mask")) {
+        p.type = type == QLatin1String("image") ? ParamKind::Image : ParamKind::Mask;
+        p.keyframable = false;
     } else if (!type.isEmpty()) {
         w.add(path + QStringLiteral(".type"),
             QStringLiteral("\"%1\" is not a parameter type (number, integer, boolean, color, "
-                           "choice, string)")
+                           "choice, string, point, image, mask)")
                 .arg(type));
     }
 }
 
-void parseParams(
-    Walker& w, const QJsonObject& item, const QString& path, QVector<PluginParam>& out, bool shader)
+void parseParams(Walker& w, const QJsonObject& item, const QString& path,
+    QVector<PluginParam>& out, bool shader, bool api2 = false)
 {
     const QJsonValue list = item.value(QLatin1String("params"));
     if (list.isUndefined())
@@ -215,6 +231,7 @@ void parseParams(
         w.add(path + QStringLiteral(".params"),
             QStringLiteral("has %1 entries; at most %2").arg(array.size()).arg(kMaxParams));
     QSet<QString> keys;
+    int inputs = 0;
     for (int i = 0; i < array.size() && i < kMaxParams; ++i) {
         const QString where = QStringLiteral("%1.params[%2]").arg(path).arg(i);
         if (!array[i].isObject()) {
@@ -227,6 +244,25 @@ void parseParams(
             w.add(
                 where + QStringLiteral(".key"), QStringLiteral("\"%1\" is used twice").arg(p.key));
         keys.insert(p.key);
+        if (p.type == ParamKind::Point || p.type == ParamKind::Image || p.type == ParamKind::Mask) {
+            if (!api2)
+                w.add(where + QStringLiteral(".type"),
+                    QStringLiteral("point, image and mask parameters need \"api\": 2 and are for "
+                                   "effects only"));
+            if (p.type == ParamKind::Point) {
+                // A point is stored as two numbers, <key>X and <key>Y.
+                for (const QString& k : {p.key + QLatin1Char('X'), p.key + QLatin1Char('Y')}) {
+                    if (keys.contains(k))
+                        w.add(where + QStringLiteral(".key"),
+                            QStringLiteral("\"%1\" is used twice (a point uses <key>X and <key>Y)")
+                                .arg(k));
+                    keys.insert(k);
+                }
+            } else if (++inputs == kMaxInputParams + 1) {
+                w.add(where + QStringLiteral(".type"),
+                    QStringLiteral("at most %1 image and mask parameters").arg(kMaxInputParams));
+            }
+        }
         if (shader && p.type == ParamKind::String)
             w.add(where + QStringLiteral(".type"),
                 QStringLiteral("a shader cannot read a string parameter; use choice"));
@@ -266,6 +302,54 @@ void checkFile(Walker& w, const QString& path, const QString& file, const char* 
     if (!ok)
         w.add(path + QStringLiteral(".file"),
             QStringLiteral("\"%1\" must end in %2").arg(file, QString::fromLatin1(suffixes)));
+}
+
+void parsePasses(Walker& w, const QJsonObject& item, const QString& path, PluginEffectDef& d)
+{
+    const QJsonValue list = item.value(QLatin1String("passes"));
+    const QJsonArray array = list.toArray();
+    if (!list.isArray() || array.isEmpty() || array.size() > kMaxPasses) {
+        w.add(path + QStringLiteral(".passes"),
+            QStringLiteral("must be a list of 1 to %1 passes").arg(kMaxPasses));
+        return;
+    }
+    QSet<QString> names;
+    for (int i = 0; i < array.size(); ++i) {
+        const QString where = QStringLiteral("%1.passes[%2]").arg(path).arg(i);
+        const QJsonObject o = array[i].toObject();
+        PluginPass pass;
+        pass.file = w.requiredString(o, where, "file");
+        checkFile(w, where, pass.file, ".glsl .frag");
+        pass.name = w.optionalString(o, where, "name");
+        if (!pass.name.isEmpty()) {
+            if (!isValidParamKey(pass.name))
+                w.add(where + QStringLiteral(".name"),
+                    QStringLiteral("letters and digits only, starting with a letter"));
+            names.insert(pass.name);
+        }
+        double value = 0.0;
+        if (!o.value(QLatin1String("scale")).isUndefined()) {
+            if (!readNumber(o, "scale", &value) || value < 0.05 || value > 1.0)
+                w.add(where + QStringLiteral(".scale"), QStringLiteral("must be 0.05 to 1"));
+            else
+                pass.scale = value;
+        }
+        if (!o.value(QLatin1String("repeat")).isUndefined()) {
+            if (!readNumber(o, "repeat", &value) || value < 1 || value > 32
+                || value != std::floor(value))
+                w.add(where + QStringLiteral(".repeat"),
+                    QStringLiteral("must be a whole number from 1 to 32"));
+            else
+                pass.repeat = int(value);
+        }
+        d.passes.append(pass);
+    }
+    if (names.size() > kMaxNamedPasses)
+        w.add(path + QStringLiteral(".passes"),
+            QStringLiteral("at most %1 pass names").arg(kMaxNamedPasses));
+    if (d.passes.last().scale != 1.0)
+        w.add(path + QStringLiteral(".passes"),
+            QStringLiteral("the last pass draws the result: its scale must be 1"));
 }
 
 template<typename Def>
@@ -406,8 +490,12 @@ QStringList PluginManifest::kinds() const
 QStringList PluginManifest::files() const
 {
     QStringList f;
-    for (const auto& e : effects)
-        f << e.file;
+    for (const auto& e : effects) {
+        if (e.passes.isEmpty())
+            f << e.file;
+        for (const PluginPass& pass : e.passes)
+            f << pass.file;
+    }
     for (const auto& t : transitions)
         f << t.file;
     for (const auto& p : presets)
@@ -485,17 +573,32 @@ ParseResult parseManifest(const QByteArray& json)
 
     parseList<PluginEffectDef>(
         w, root, "effects",
-        [&w](const QJsonObject& o, const QString& path, PluginEffectDef& d, QSet<QString>& ids) {
+        [&w, &m](const QJsonObject& o, const QString& path, PluginEffectDef& d, QSet<QString>& ids) {
             parseItemHead(w, o, path, d, ids);
             d.group = w.optionalString(o, path, "group");
-            d.file = w.requiredString(o, path, "file");
-            checkFile(w, path, d.file, ".glsl .frag");
+            const bool passes = !o.value(QLatin1String("passes")).isUndefined();
+            if (passes) {
+                if (m.api < 2)
+                    w.add(path + QStringLiteral(".passes"), QStringLiteral("needs \"api\": 2"));
+                if (!o.value(QLatin1String("file")).isUndefined())
+                    w.add(path + QStringLiteral(".file"),
+                        QStringLiteral("leave it out: every pass names its own file"));
+                parsePasses(w, o, path, d);
+                if (!d.passes.isEmpty())
+                    d.file = d.passes.first().file;
+            } else {
+                d.file = w.requiredString(o, path, "file");
+                checkFile(w, path, d.file, ".glsl .frag");
+            }
             d.entry = w.optionalString(o, path, "entry");
             if (d.entry.isEmpty())
                 d.entry = QStringLiteral("main");
             if (d.entry != QLatin1String("main") && d.entry != QLatin1String("color"))
                 w.add(path + QStringLiteral(".entry"),
                     QStringLiteral("\"%1\" is not an entry kind (main, color)").arg(d.entry));
+            else if (passes && d.entry != QLatin1String("main"))
+                w.add(path + QStringLiteral(".entry"),
+                    QStringLiteral("passes use the \"main\" entry: vec4 effect(vec2 uv)"));
             d.portedFrom = w.optionalString(o, path, "ported_from");
             double pad = 0.0;
             if (readNumber(o, "padding_px", &pad)) {
@@ -505,7 +608,7 @@ ParseResult parseManifest(const QByteArray& json)
                 else
                     d.paddingPx = pad;
             }
-            parseParams(w, o, path, d.params, true);
+            parseParams(w, o, path, d.params, true, m.api >= 2);
         },
         m.effects);
     parseList<PluginTransitionDef>(

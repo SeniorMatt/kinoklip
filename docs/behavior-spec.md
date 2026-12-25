@@ -5166,3 +5166,20 @@ Open-source basis: Depth Anything V2 Small (Apache-2.0; the Base and Large weigh
 | 376.8 | Speed: while playing or scrubbing, a sequence is read at half size straight from the Bayer mosaic (other mosaics through LibRaw), the next frames are decoded ahead on several threads, and the linear picture of the last frames is kept, so a changed setting does not read the file again. Thumbnails are never developed in full. Export is always full quality. 4K 12-bit on a 4-thread CI runner: about 20 fps packed, 12 fps lossless JPEG (test_cameraraw prints the times). | Partial |
 | 384.7 | Export Project Archive copies 3D models with their data, material and picture files (into Models/) and Restore points at the copies. | Done (test_model3d) |
 | 384.8 | Single-file projects store models with all their files (Pack, saving, Compact, Verify, Unpack) and read them from inside the file. | Done (test_model3d) |
+
+## 389. Plugin API 2: point, image and mask parameters, passes (0.20.0 roadmap; docs/plugins)
+
+1. A manifest with `"api": 2` may use the abilities below; API 1 manifests behave as before. A
+   Kinoklip that only knows API 1 refuses the plugin ("update Kinoklip").
+2. Parameter type `point`: stored as two keyframable numbers `<key>X` and `<key>Y`, fractions of
+   the picture from its top left (-1 to 2). The shader gets a `vec2` in uv. The viewer shows a
+   handle per point (Edit page: the active effect of the current clip; Compositing page: the
+   selected node); a drag is one undo step.
+3. Parameter types `image` and `mask` (at most 3 together): a picture file chosen in the
+   Inspector (relative to the project like every file parameter); on the Compositing page also a
+   node input, which wins over the file. Empty: the image is transparent, the mask is 1.
+4. `passes`: up to 8 shaders in order, with `scale`, `repeat` and `name` (read later as
+   `buf_<name>`); the last pass has scale 1.
+5. Not for transitions. Trackers as plugins are not part of this: a point parameter is keyframed
+   by hand.
+6. `plugin create --param` takes `key:point:x:y`, `key:image` and `key:mask`.

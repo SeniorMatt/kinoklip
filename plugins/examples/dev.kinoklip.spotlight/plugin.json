@@ -1,0 +1,24 @@
+{
+  "id": "dev.kinoklip.spotlight",
+  "name": "Spotlight (example plugin)",
+  "version": "1.0.0",
+  "author": "The Kinoklip contributors",
+  "license": "GPL-3.0-or-later",
+  "description": "A point parameter: drag the handle in the viewer to move the light.",
+  "api": 2,
+  "effects": [
+    {
+      "id": "spotlight",
+      "name": "Spotlight",
+      "description": "Darkens everything away from a point you drag in the viewer",
+      "group": "light",
+      "entry": "main",
+      "file": "spotlight.glsl",
+      "params": [
+        { "key": "center", "label": "Centre", "type": "point", "default": [0.5, 0.5] },
+        { "key": "size", "label": "Size", "type": "number", "min": 0, "max": 100, "default": 25, "unit": "%" },
+        { "key": "darkness", "label": "Darkness", "type": "number", "min": 0, "max": 100, "default": 80, "unit": "%" }
+      ]
+    }
+  ]
+}

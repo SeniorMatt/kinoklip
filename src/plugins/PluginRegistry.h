@@ -43,6 +43,16 @@ struct LoadedPlugin
     [[nodiscard]] bool active() const { return valid && enabled; }
 };
 
+/// One pass of a multi-pass effect with its shader text.
+struct PluginShaderPass
+{
+    QString file;
+    QString source;
+    QString name;
+    double scale = 1.0;
+    int repeat = 1;
+};
+
 /// What the renderer needs of one shader effect or transition; immutable once published.
 struct PluginShaderSpec
 {
@@ -54,6 +64,7 @@ struct PluginShaderSpec
     QString source; ///< the author's GLSL
     QString file; ///< file name, for messages
     double paddingPx = 0.0;
+    QVector<PluginShaderPass> passes; ///< empty = `source` alone
 };
 
 /// A preset or script of an enabled plugin, for the Effects Library and the Scripts menu.

@@ -101,7 +101,10 @@ bool parseParamSpec(const QString& text, ScaffoldParam& out, QString* error)
         *error = QStringLiteral("param \"%1\": %2").arg(text, why);
         return false;
     };
-    if (f.size() < 3)
+    const QString kindOfParam = f.value(1);
+    const bool needsMore = kindOfParam != QLatin1String("point")
+        && kindOfParam != QLatin1String("image") && kindOfParam != QLatin1String("mask");
+    if (f.size() < 2 || (needsMore && f.size() < 3))
         return bad(QStringLiteral("use key:type:... (number key:number:min:max:default, "
                                   "boolean key:boolean:true, color key:color:#rrggbb, choice "
                                   "key:choice:a|b|c:default)"));
@@ -137,8 +140,18 @@ bool parseParamSpec(const QString& text, ScaffoldParam& out, QString* error)
             return bad(QStringLiteral("a choice needs key:choice:a|b|c:default (default one of "
                                       "the list)"));
         out.label = f.value(4);
+    } else if (out.type == QLatin1String("point")) {
+        // key:point[:x:y[:label]]
+        out.min = f.value(2, QStringLiteral("0.5"));
+        out.max = f.value(3, QStringLiteral("0.5"));
+        if (!number(out.min) || !number(out.max))
+            return bad(QStringLiteral("a point is key:point:x:y (fractions, 0.5:0.5 = centre)"));
+        out.label = f.value(4);
+    } else if (out.type == QLatin1String("image") || out.type == QLatin1String("mask")) {
+        out.label = f.value(2);
     } else {
-        return bad(QStringLiteral("type must be number, integer, boolean, color or choice"));
+        return bad(QStringLiteral(
+            "type must be number, integer, boolean, color, choice, point, image or mask"));
     }
     if (out.label.isEmpty()) {
         out.label = out.key;
@@ -161,7 +174,9 @@ QString paramJson(const ScaffoldParam& p, const QString& indent)
         lines << QStringLiteral("\"default\": %1").arg(p.def);
     } else if (p.type == QLatin1String("color")) {
         lines << QStringLiteral("\"default\": %1").arg(jsonString(p.def));
-    } else {
+    } else if (p.type == QLatin1String("point")) {
+        lines << QStringLiteral("\"default\": [%1, %2]").arg(p.min, p.max);
+    } else if (p.type == QLatin1String("choice")) {
         QStringList c;
         for (const QString& v : p.choices)
             c << jsonString(v);
@@ -180,7 +195,11 @@ QString uniformComment(const QVector<ScaffoldParam>& params)
         QString type = p.type == QLatin1String("number") ? QStringLiteral("float")
             : p.type == QLatin1String("color")   ? QStringLiteral("vec4, straight RGBA 0..1")
             : p.type == QLatin1String("boolean") ? QStringLiteral("bool")
-                                                 : QStringLiteral("int");
+            : p.type == QLatin1String("point")   ? QStringLiteral("vec2, a uv position")
+            : p.type == QLatin1String("image")
+            ? QStringLiteral("a picture: vec4 input_%1(uv)").arg(p.key)
+            : p.type == QLatin1String("mask") ? QStringLiteral("a mask: float mask_%1(uv)").arg(p.key)
+                                              : QStringLiteral("int");
         out += QStringLiteral("//   u_%1  (%2)\n").arg(p.key, type);
     }
     return out;
@@ -208,6 +227,17 @@ QString slug(const QString& name)
     while (s.endsWith(QLatin1Char('_')))
         s.chop(1);
     return s.isEmpty() ? QStringLiteral("item") : s.left(40);
+}
+
+/// 2 when a parameter needs it, else 1 (older Kinoklip versions can then load the plugin).
+int apiNeeded(const QVector<ScaffoldParam>& params)
+{
+    for (const ScaffoldParam& p : params) {
+        if (p.type == QLatin1String("point") || p.type == QLatin1String("image")
+            || p.type == QLatin1String("mask"))
+            return 2;
+    }
+    return 1;
 }
 
 CommandResult runCreate(CommandContext&, const CommandArgs& args)
@@ -337,7 +367,7 @@ CommandResult runCreate(CommandContext&, const CommandArgs& args)
             "{\n  \"id\": %1,\n  \"name\": %2,\n  \"version\": \"1.0.0\",\n  \"author\": %3,\n  "
             "\"license\": %4,\n  \"description\": %5,\n  \"api\": %6%7\n}\n")
               .arg(jsonString(id), jsonString(name), jsonString(author), jsonString(license),
-                  jsonString(description), QString::number(plugins::kApiVersion), section);
+                  jsonString(description), QString::number(apiNeeded(params)), section);
     QString error;
     if (!writeFile(dir + QStringLiteral("/plugin.json"), manifest, &error)
         || !writeFile(dir + QLatin1Char('/') + fileName, fileText, &error))
@@ -851,7 +881,8 @@ void registerPluginCommands(CommandRegistry& r)
                    {QStringLiteral("param"), ParamType::StringList,
                        QStringLiteral("a parameter: key:number:min:max:default[:label], "
                                       "key:integer:min:max:default, key:boolean:true, "
-                                      "key:color:#rrggbb, key:choice:a|b|c:default (repeat)"),
+                                      "key:color:#rrggbb, key:choice:a|b|c:default, "
+                                      "key:point:x:y, key:image, key:mask (repeat)"),
                        false, {}, {}},
                    {QStringLiteral("overwrite"), ParamType::Boolean,
                        QStringLiteral("replace an existing plugin folder with this id"), false, {},

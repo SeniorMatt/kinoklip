@@ -99,7 +99,15 @@ std::optional<EffectOverlay::View> EffectOverlay::view() const
     const bool transform = effect->type == QLatin1String(fxid::Transform);
     const bool crop = effect->type == QLatin1String(fxid::FeatheredCrop);
     const bool shader = effect->type == QLatin1String(fxid::Shadertoy);
-    if (!transform && !crop && !shader)
+    QVector<QPair<const ParamDescriptor*, const ParamDescriptor*>> points;
+    if (const EffectDescriptor* desc = EffectRegistry::instance().find(effect->type);
+        desc && !desc->plugin.isEmpty()) {
+        for (qsizetype i = 0; i + 1 < desc->params.size(); ++i) {
+            if (desc->params[i].pointAxis == 1)
+                points.append({&desc->params[i], &desc->params[i + 1]});
+        }
+    }
+    if (!transform && !crop && !shader && points.isEmpty())
         return std::nullopt;
     const int64_t playhead = m_ctx.project->timeline()->playhead();
     if (!clip.contains(playhead))
@@ -112,6 +120,7 @@ std::optional<EffectOverlay::View> EffectOverlay::view() const
     v.effect = effect;
     v.crop = crop;
     v.shader = shader;
+    v.points = points;
     v.local = clip.localFrame(playhead);
     v.content = clipContentSize(m_ctx.project, clip, QSizeF(data.width, data.height));
     v.toWidget = render::clipTransform(
@@ -215,6 +224,15 @@ std::optional<QPointF> EffectOverlay::handleAt(const View& v, Part part, int ind
 {
     if (v.shader)
         return std::nullopt;
+    if (!v.points.isEmpty()) {
+        if (part != Part::Point || index < 0 || index >= v.points.size())
+            return std::nullopt;
+        const auto& [px, py] = v.points[index];
+        const double x = scalar(v.effect->params, px->key, v.local, px->def);
+        const double y = scalar(v.effect->params, py->key, v.local, py->def);
+        return v.toWidget.map(
+            QPointF((x - 0.5) * v.content.width(), (y - 0.5) * v.content.height()));
+    }
     const QRectF whole(-v.content.width() / 2, -v.content.height() / 2, v.content.width(),
         v.content.height());
     if (v.crop) {
@@ -266,6 +284,8 @@ std::optional<QPointF> EffectOverlay::handlePosition(int part, int index) const
         return handleAt(*v, Part::Pivot, 0);
     case 5:
         return handleAt(*v, Part::Edge, index);
+    case 6:
+        return handleAt(*v, Part::Point, index);
     default:
         return std::nullopt;
     }
@@ -282,6 +302,13 @@ EffectOverlay::Hit EffectOverlay::hitTest(const View& v, QPointF pos) const
             v.content.height());
         if (whole.contains(v.toContent.map(pos)))
             return {Part::Pointer, 0};
+        return {};
+    }
+    if (!v.points.isEmpty()) {
+        for (int i = int(v.points.size()) - 1; i >= 0; --i) {
+            if (near(Part::Point, i))
+                return {Part::Point, i};
+        }
         return {};
     }
     if (v.crop) {
@@ -360,6 +387,28 @@ void EffectOverlay::paintEvent(QPaintEvent*)
         p.setBrush(kLine);
         p.drawRect(r);
     };
+    if (!v->points.isEmpty()) {
+        for (int i = 0; i < v->points.size(); ++i) {
+            const QPointF at = *handleAt(*v, Part::Point, i);
+            p.setBrush(Qt::NoBrush);
+            p.setPen(QPen(kHalo, 3.0));
+            p.drawEllipse(at, 6.0, 6.0);
+            p.setPen(QPen(kLine, 1.4));
+            p.drawEllipse(at, 6.0, 6.0);
+            p.setPen(QPen(kHalo, 1.0));
+            p.setBrush(kLine);
+            p.drawEllipse(at, 2.0, 2.0);
+            // The parameter's name without its " X", when there is more than one point.
+            if (v->points.size() > 1) {
+                const QString label = v->points[i].first->label.chopped(2);
+                p.setPen(kHalo);
+                p.drawText(at + QPointF(10, -5), label);
+                p.setPen(kLine);
+                p.drawText(at + QPointF(9, -6), label);
+            }
+        }
+        return;
+    }
     if (v->crop) {
         const CropValues c = cropValues(*v);
         outline(v->toWidget.map(QPolygonF(whole)), QPen(QColor(255, 255, 255, 120), 1.0, Qt::DashLine));
@@ -427,6 +476,16 @@ void EffectOverlay::mousePressEvent(QMouseEvent* event)
     m_pressContent = v->toContent.map(event->position());
     m_startT = transformValues(*v);
     m_startC = cropValues(*v);
+    m_pointKeyX.clear();
+    if (hit.part == Part::Point) {
+        const auto& [px, py] = v->points[hit.index];
+        m_pointKeyX = px->key;
+        m_pointKeyY = py->key;
+        m_startPoint = QPointF(scalar(v->effect->params, px->key, v->local, px->def),
+            scalar(v->effect->params, py->key, v->local, py->def));
+        m_ctx.project->beginEdit(tr("Move Effect Point"));
+        return;
+    }
     if (m_pointing) {
         m_ctx.project->beginEdit(tr("Shadertoy Mouse"));
         point(event->position(), true);
@@ -477,6 +536,15 @@ void EffectOverlay::dragTo(QPointF pos, Qt::KeyboardModifiers mods)
         return;
     }
     const QPointF c = m_toContent.map(pos);
+    if (m_dragHit.part == Part::Point) {
+        if (m_content.isEmpty())
+            return;
+        const QPointF d = c - m_pressContent;
+        write(m_pointKeyX, std::clamp(m_startPoint.x() + d.x() / m_content.width(), -1.0, 2.0));
+        write(m_pointKeyY, std::clamp(m_startPoint.y() + d.y() / m_content.height(), -1.0, 2.0));
+        m_ctx.project->timeline()->notifyChanged();
+        return;
+    }
     if (m_cropGesture) {
         const double w = m_content.width();
         const double h = m_content.height();
@@ -576,6 +644,7 @@ void EffectOverlay::mouseMoveEvent(QMouseEvent* event)
     case Part::Rotate:
     case Part::Pivot:
     case Part::Pointer:
+    case Part::Point:
         setCursor(Qt::CrossCursor);
         break;
     default:

@@ -13,7 +13,7 @@ namespace kk::plugins {
 
 /// The plugin API version this build implements (manifest field "api"). A plugin that asks for
 /// a higher one is refused with a clear message; lower ones keep working.
-inline constexpr int kApiVersion = 1;
+inline constexpr int kApiVersion = 2;
 
 /// Name of the manifest file inside a plugin folder.
 inline constexpr char kManifestFile[] = "plugin.json";
@@ -28,8 +28,20 @@ enum class ParamKind {
     Boolean,
     Color,
     Choice,
-    String
+    String,
+    /// API 2: a point of the picture (two keyframable numbers), dragged in the viewer.
+    Point,
+    /// API 2: a second picture (a node input on the Compositing page, else a picture file).
+    Image,
+    /// API 2: like Image, read as a mask (its alpha; a file's brightness).
+    Mask
 };
+
+/// Most image and mask parameters of one effect.
+inline constexpr int kMaxInputParams = 3;
+/// Most passes of one effect, and most of them that keep their picture under a name.
+inline constexpr int kMaxPasses = 8;
+inline constexpr int kMaxNamedPasses = 3;
 
 /// One parameter of an effect or transition. Number and Integer are keyframable (unless
 /// `keyframable` is false); the other kinds are static values.
@@ -50,6 +62,16 @@ struct PluginParam
     QStringList choices; ///< stored values; the shader gets the index
     QStringList choiceLabels; ///< parallel to choices
     QString stringDefault; ///< String default, Choice default value
+    double defX = 0.5, defY = 0.5; ///< Point default, fractions of the picture from the top left
+};
+
+/// One pass of a multi-pass effect (API 2).
+struct PluginPass
+{
+    QString file;
+    QString name; ///< later passes read its picture as buf_<name>; may be empty
+    double scale = 1.0; ///< size of the pass's picture relative to the clip's
+    int repeat = 1; ///< how many times it runs, each on the previous result
 };
 
 struct PluginEffectDef
@@ -63,6 +85,7 @@ struct PluginEffectDef
     QString portedFrom; ///< id of the built-in effect this one is a port of (templates)
     double paddingPx = 0.0; ///< transparent margin the effect needs around the picture
     QVector<PluginParam> params;
+    QVector<PluginPass> passes; ///< API 2; empty = the single shader in `file`
     /// "plugin:<plugin id>/<item id>"; filled by the parser.
     QString fullId;
 };

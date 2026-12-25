@@ -1,0 +1,28 @@
+{
+  "id": "dev.kinoklip.pin-warp",
+  "name": "Pin Warp (example plugin)",
+  "version": "1.0.0",
+  "author": "The Kinoklip contributors",
+  "license": "GPL-3.0-or-later",
+  "description": "A small puppet-pin warp: three pins that bend the picture when their handles are dragged.",
+  "api": 2,
+  "effects": [
+    {
+      "id": "pin_warp",
+      "name": "Pin Warp",
+      "description": "Bends the picture by dragging three pins; the corners stay",
+      "group": "distort",
+      "entry": "main",
+      "file": "pin_warp.glsl",
+      "params": [
+        { "key": "pin1", "label": "Pin 1 at", "type": "point", "default": [0.3, 0.3], "keyframable": false },
+        { "key": "to1", "label": "Pin 1", "type": "point", "default": [0.3, 0.3] },
+        { "key": "pin2", "label": "Pin 2 at", "type": "point", "default": [0.7, 0.3], "keyframable": false },
+        { "key": "to2", "label": "Pin 2", "type": "point", "default": [0.7, 0.3] },
+        { "key": "pin3", "label": "Pin 3 at", "type": "point", "default": [0.5, 0.75], "keyframable": false },
+        { "key": "to3", "label": "Pin 3", "type": "point", "default": [0.5, 0.75] },
+        { "key": "stiffness", "label": "Stiffness", "type": "number", "min": 10, "max": 400, "default": 200, "unit": "%" }
+      ]
+    }
+  ]
+}

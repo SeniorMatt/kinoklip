@@ -309,6 +309,10 @@ inline const QString Scene2 = QStringLiteral("scene2");
 inline const QString Scene3 = QStringLiteral("scene3");
 inline const QString Scene4 = QStringLiteral("scene4");
 /// Shadertoy node (spec 254): the pictures of iChannel1 to iChannel3 ("ichannel1" ..).
+[[nodiscard]] inline QString pluginInput(const QString& key)
+{
+    return QStringLiteral("in_") + key;
+}
 [[nodiscard]] inline QString iChannel(int i)
 {
     return QStringLiteral("ichannel%1").arg(i);

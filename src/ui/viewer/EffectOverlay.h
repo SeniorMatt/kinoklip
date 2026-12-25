@@ -17,6 +17,7 @@ namespace kk {
 
 struct AppContext;
 class ViewerSurface;
+struct ParamDescriptor;
 
 /// Transparent child of a timeline viewer's picture surface (an additive layer, like MaskOverlay).
 /// The effect works on the clip's picture before the clip's own transform, so the handles sit on
@@ -30,6 +31,7 @@ class ViewerSurface;
 ///   Bottom (percent of the clip's size); the feather is drawn as a dotted inner frame.
 /// * Shadertoy effect: pressing and dragging on the picture is the shader's mouse (iMouse); no
 ///   handles are drawn.
+/// * Plugin effects with point parameters (plugin API 2): a round handle per point.
 ///
 /// Every gesture is one undo step; a parameter that has keyframes gets a key at the playhead (the
 /// Inspector's rule, paramaccess::setScalar()). Shown while the active effect belongs to the
@@ -50,7 +52,7 @@ public:
     [[nodiscard]] std::optional<QTransform> contentToWidget() const;
     /// Where the handle of kind @p part (index @p index) is, in widget coordinates (tests).
     /// Parts: 1 body centre, 2 corner (0..3 clockwise from the top left), 3 rotate, 4 pivot,
-    /// 5 edge (0..3: top, right, bottom, left).
+    /// 5 edge (0..3: top, right, bottom, left), 6 a plugin's point (in manifest order).
     [[nodiscard]] std::optional<QPointF> handlePosition(int part, int index = 0) const;
     /// Re-evaluates visibility and repaints.
     void refresh();
@@ -67,7 +69,7 @@ protected:
     void mouseReleaseEvent(QMouseEvent* event) override;
 
 private:
-    enum class Part { None, Body, Corner, Rotate, Pivot, Edge, Pointer };
+    enum class Part { None, Body, Corner, Rotate, Pivot, Edge, Pointer, Point };
     struct Hit
     {
         Part part = Part::None;
@@ -90,6 +92,8 @@ private:
         const EffectInstance* effect = nullptr;
         bool crop = false; ///< Feathered Crop (else Transform)
         bool shader = false; ///< Shadertoy (else one of the two above)
+        /// A plugin effect's point parameters: the keys of each X and Y (else empty).
+        QVector<QPair<const ParamDescriptor*, const ParamDescriptor*>> points;
         int64_t local = 0;
         QSizeF content; ///< the clip's picture, timeline px
         QTransform toWidget; ///< content → widget
@@ -120,6 +124,8 @@ private:
     quint64 m_effectId = 0;
     bool m_cropGesture = false;
     bool m_pointing = false; ///< the gesture is the Shadertoy mouse
+    QString m_pointKeyX, m_pointKeyY; ///< the point being dragged
+    QPointF m_startPoint;
     int64_t m_local = 0;
     QPointF m_pressContent;
     QTransform m_toContent;

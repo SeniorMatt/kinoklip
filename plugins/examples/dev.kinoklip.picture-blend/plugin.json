@@ -1,0 +1,24 @@
+{
+  "id": "dev.kinoklip.picture-blend",
+  "name": "Picture Blend (example plugin)",
+  "version": "1.0.0",
+  "author": "The Kinoklip contributors",
+  "license": "GPL-3.0-or-later",
+  "description": "A second picture and a mask: files from the Media Pool, or node inputs on the Compositing page.",
+  "api": 2,
+  "effects": [
+    {
+      "id": "picture_blend",
+      "name": "Picture Blend",
+      "description": "Lays a second picture over the clip, where a mask allows it",
+      "group": "stylize",
+      "entry": "main",
+      "file": "picture_blend.glsl",
+      "params": [
+        { "key": "picture", "label": "Picture", "type": "image" },
+        { "key": "where", "label": "Mask", "type": "mask" },
+        { "key": "amount", "label": "Amount", "type": "number", "min": 0, "max": 100, "default": 100, "unit": "%" }
+      ]
+    }
+  ]
+}

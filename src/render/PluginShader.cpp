@@ -40,6 +40,25 @@ std::string paramUniforms(const QVector<PluginParam>& params)
         case ParamKind::Color:
             type = "vec4";
             break;
+        case ParamKind::Point:
+            type = "vec2";
+            break;
+        case ParamKind::Image:
+        case ParamKind::Mask: {
+            const std::string name = uniformName(p.key).toStdString();
+            const std::string key = p.key.toStdString();
+            out += "uniform sampler2D " + name + ";\nuniform bool " + name + "Connected;\n";
+            // The picture covers the clip's picture rectangle, whatever its own size.
+            const std::string at
+                = "texture(" + name + ", (uv - uContent.xy) / (uContent.zw - uContent.xy))";
+            if (p.type == ParamKind::Image)
+                out += "vec4 input_" + key + "(vec2 uv) { return " + name + "Connected ? " + at
+                    + " : vec4(0.0); }\n";
+            else
+                out += "float mask_" + key + "(vec2 uv) { return " + name + "Connected ? " + at
+                    + ".a : 1.0; }\n";
+            break;
+        }
         case ParamKind::String:
             break;
         }
@@ -121,6 +140,17 @@ std::string composeEffect(const plugins::PluginShaderSpec& spec)
     s += fx::kGlslHash;
     s += kEffectPrelude;
     s += paramUniforms(spec.params);
+    if (!spec.passes.isEmpty()) {
+        s += "uniform sampler2D uSource; // the clip's picture as it came in\n"
+             "uniform float uIteration;  // 0, 1, ... of a repeated pass\n";
+        QSet<QString> names;
+        for (const plugins::PluginShaderPass& pass : spec.passes) {
+            if (!pass.name.isEmpty() && !names.contains(pass.name)) {
+                names.insert(pass.name);
+                s += "uniform sampler2D buf_" + pass.name.toStdString() + ";\n";
+            }
+        }
+    }
     s += spec.entry == QLatin1String("color") ? "vec3 apply(vec3 c);\n" : "vec4 effect(vec2 uv);\n";
     s += "#line 1\n";
     s += spec.source.toStdString();
@@ -155,6 +185,24 @@ std::string composeTransition(const plugins::PluginShaderSpec& spec)
 std::string compose(const plugins::PluginShaderSpec& spec)
 {
     return spec.transition ? composeTransition(spec) : composeEffect(spec);
+}
+
+plugins::PluginShaderSpec passSpec(const plugins::PluginShaderSpec& spec, int i)
+{
+    plugins::PluginShaderSpec out = spec;
+    out.source = spec.passes[i].source;
+    out.file = spec.passes[i].file;
+    return out;
+}
+
+QVector<plugins::PluginShaderSpec> passSpecs(const plugins::PluginShaderSpec& spec)
+{
+    if (spec.passes.isEmpty())
+        return {spec};
+    QVector<plugins::PluginShaderSpec> out;
+    for (int i = 0; i < spec.passes.size(); ++i)
+        out.append(passSpec(spec, i));
+    return out;
 }
 
 QVector<Problem> lint(const plugins::PluginShaderSpec& spec)

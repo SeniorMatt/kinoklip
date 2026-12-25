@@ -92,7 +92,8 @@ enum class ViewerControl {
     Bezier, ///< closed Bezier path with tangent handles plus the Transform keys of the shape
     TextPath, ///< Transform controls of the Text node, plus its path when the layout is Path
     Paint, ///< brush strokes drawn by dragging in the viewer (Paint, spec 131)
-    CameraTracker ///< the track points: click or box to select, Delete removes them
+    CameraTracker, ///< the track points: click or box to select, Delete removes them
+    Points ///< the point parameters of a plugin effect (plugin API 2)
 };
 
 /// Parameter keys behind the on-viewer controls of a node type (empty = no such handle).
@@ -103,6 +104,8 @@ struct ViewerControlKeys
 {
     ViewerControl kind = ViewerControl::None;
     QString centerX, centerY, size, width, height, angle, pivotX, pivotY;
+    /// Points: the X key and the Y key of each point (fractions from the top left).
+    QVector<QPair<QString, QString>> points;
 };
 
 /// The on-viewer controls of node type @p type.

@@ -34,25 +34,40 @@ PluginValidation validatePluginFolder(const QString& dir, bool compile)
     plugins::PluginRegistry::checkFiles(dir, m, &v.problems);
 
     const auto check = [&](const QString& fullId, bool transition, const QString& file,
-                           const QString& entry, const QVector<plugins::PluginParam>& params) {
+                           const QString& entry, const QVector<plugins::PluginParam>& params,
+                           const QVector<plugins::PluginPass>& passes) {
         ValidatedItem item;
         item.fullId = fullId;
         item.kind = transition ? QStringLiteral("transition") : QStringLiteral("effect");
         item.file = file;
         item.desktop = item.gles = QStringLiteral("skipped");
-        QFile f(dir + QLatin1Char('/') + file);
-        if (!f.open(QIODevice::ReadOnly) || f.size() > kMaxShaderBytes) {
-            v.items.append(item);
-            return; // checkFiles() already said why
+        const auto read = [&](const QString& name, QString* text) {
+            QFile f(dir + QLatin1Char('/') + name);
+            if (!f.open(QIODevice::ReadOnly) || f.size() > kMaxShaderBytes)
+                return false;
+            *text = QString::fromUtf8(f.readAll());
+            return true;
+        };
+        plugins::PluginShaderSpec whole;
+        whole.fullId = fullId;
+        whole.pluginId = m.id;
+        whole.transition = transition;
+        whole.entry = entry;
+        whole.params = params;
+        whole.file = file;
+        for (const plugins::PluginPass& pass : passes) {
+            plugins::PluginShaderPass out {pass.file, {}, pass.name, pass.scale, pass.repeat};
+            if (!read(pass.file, &out.source)) {
+                v.items.append(item);
+                return; // checkFiles() already said why
+            }
+            whole.passes.append(out);
         }
-        plugins::PluginShaderSpec spec;
-        spec.fullId = fullId;
-        spec.pluginId = m.id;
-        spec.transition = transition;
-        spec.entry = entry;
-        spec.params = params;
-        spec.source = QString::fromUtf8(f.readAll());
-        spec.file = file;
+        if (passes.isEmpty() && !read(file, &whole.source)) {
+            v.items.append(item);
+            return;
+        }
+        for (const plugins::PluginShaderSpec& spec : pluginshader::passSpecs(whole)) {
         const QVector<plugins::Problem> lint = pluginshader::lint(spec);
         v.problems += lint;
         if (compile) {
@@ -62,12 +77,14 @@ PluginValidation validatePluginFolder(const QString& dir, bool compile)
             const auto report
                 = [&](const pluginshader::CompileCheck& c, QString* state, const char* name) {
                       if (!c.attempted) {
-                          *state = QStringLiteral("skipped");
+                          if (state->isEmpty() || *state != QLatin1String("error"))
+                              *state = QStringLiteral("skipped");
                           if (v.note.isEmpty())
                               v.note = QStringLiteral("%1: %2").arg(QLatin1String(name), c.note);
                           return;
                       }
-                      *state = c.compiled ? QStringLiteral("ok") : QStringLiteral("error");
+                      if (*state != QLatin1String("error"))
+                          *state = c.compiled ? QStringLiteral("ok") : QStringLiteral("error");
                       for (plugins::Problem p : c.problems) {
                           p.message = QStringLiteral("[%1] %2").arg(QLatin1String(name), p.message);
                           // The lint usually said the same: keep the compiler's text once.
@@ -77,12 +94,13 @@ PluginValidation validatePluginFolder(const QString& dir, bool compile)
             report(desktop, &item.desktop, "OpenGL 3.3");
             report(es, &item.gles, "OpenGL ES 3.0");
         }
+        }
         v.items.append(item);
     };
     for (const plugins::PluginEffectDef& e : m.effects)
-        check(e.fullId, false, e.file, e.entry, e.params);
+        check(e.fullId, false, e.file, e.entry, e.params, e.passes);
     for (const plugins::PluginTransitionDef& t : m.transitions)
-        check(t.fullId, true, t.file, {}, t.params);
+        check(t.fullId, true, t.file, {}, t.params, {});
 
     v.valid = true;
     for (const plugins::Problem& p : std::as_const(v.problems))

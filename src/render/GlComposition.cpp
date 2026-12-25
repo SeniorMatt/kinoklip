@@ -1544,10 +1544,9 @@ PooledTarget GlComposition::effectNode(GlKit& kit, const CompEval& ev, const Com
     // (a Shadertoy node's buffers, #46).
     in.instance = (quint64(1) << 63) | ((ev.owner & 0x3fffffff) << 32) | (quint64(n.id) & 0xffffffff);
     in.fps = ev.fps;
-    if (effect->wantsChannels()) {
-        for (int i = 1; i <= 3; ++i)
-            in.channels[i - 1] = targetOf(inputOwner(n, nodeports::iChannel(i)));
-    }
+    const QStringList ports = effect->channelPorts();
+    for (int i = 0; i < ports.size() && i < 3; ++i)
+        in.channels[i] = targetOf(inputOwner(n, ports[i]));
     // Time effects (Echo, Strobe) get no history inside a composition: they show the
     // current frame (documented gap).
     return effect->apply(kit, in);

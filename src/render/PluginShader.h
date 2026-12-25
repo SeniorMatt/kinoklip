@@ -25,6 +25,10 @@ namespace kk::render::pluginshader {
 [[nodiscard]] std::string composeTransition(const plugins::PluginShaderSpec& spec);
 /// composeEffect() or composeTransition() by the kind of @p spec.
 [[nodiscard]] std::string compose(const plugins::PluginShaderSpec& spec);
+/// The spec of pass @p i of a multi-pass effect: `source` and `file` are that pass's.
+[[nodiscard]] plugins::PluginShaderSpec passSpec(const plugins::PluginShaderSpec& spec, int i);
+/// The specs to lint and compile: every pass, or @p spec itself.
+[[nodiscard]] QVector<plugins::PluginShaderSpec> passSpecs(const plugins::PluginShaderSpec& spec);
 
 /// The uniform name of parameter @p key: "u_<key>".
 [[nodiscard]] QString uniformName(const QString& key);

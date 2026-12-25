@@ -1,0 +1,29 @@
+{
+  "id": "dev.kinoklip.soft-bloom",
+  "name": "Soft Bloom (example plugin)",
+  "version": "1.0.0",
+  "author": "The Kinoklip contributors",
+  "license": "GPL-3.0-or-later",
+  "description": "A multi-pass effect: bright parts, two blurs at half size, then added back.",
+  "api": 2,
+  "effects": [
+    {
+      "id": "soft_bloom",
+      "name": "Soft Bloom",
+      "description": "A glow of the bright parts, made in four passes",
+      "group": "light",
+      "entry": "main",
+      "passes": [
+        {"file": "bright.glsl", "scale": 0.5},
+        {"file": "blur_x.glsl", "scale": 0.5, "repeat": 2},
+        {"file": "blur_y.glsl", "scale": 0.5, "repeat": 2},
+        {"file": "add.glsl"}
+      ],
+      "params": [
+        { "key": "threshold", "label": "Threshold", "type": "number", "min": 0, "max": 100, "default": 60, "unit": "%" },
+        { "key": "radius", "label": "Radius", "type": "number", "min": 0, "max": 100, "default": 24, "unit": "px" },
+        { "key": "strength", "label": "Strength", "type": "number", "min": 0, "max": 200, "default": 80, "unit": "%" }
+      ]
+    }
+  ]
+}

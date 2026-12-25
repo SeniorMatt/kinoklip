@@ -87,6 +87,11 @@ struct ParamDescriptor
     /// String only: the Inspector shows a tall text box with a fixed-width font (program text,
     /// e.g. the Shadertoy effect's GLSL) instead of a one-line field.
     bool multiline = false;
+    /// Double only: 1 = the X of a point whose Y is the next parameter, 2 = that Y. The point is
+    /// a fraction of the picture from its top left; the viewers show a handle for it.
+    int pointAxis = 0;
+    /// File only: a picture that is read as a mask (a plugin's "mask" parameter).
+    bool maskPicture = false;
     /// What the control does (translated, optional): the Inspector shows it as the tooltip of
     /// the label and the editor. Nodes of the Compositing page fill it (spec 123).
     QString tooltip;

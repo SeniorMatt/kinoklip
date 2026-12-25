@@ -195,6 +195,16 @@ ViewerControlKeys viewerControls(const QString& type)
 {
     const NodeDescriptor* d = NodeRegistry::instance().find(type);
     ViewerControlKeys k;
+    if (d && type.startsWith(QLatin1String("fx:plugin:"))) {
+        // The point parameters of a plugin effect (plugin API 2) get handles.
+        for (qsizetype i = 0; i + 1 < d->params.size(); ++i) {
+            if (d->params[i].pointAxis == 1)
+                k.points.append({d->params[i].key, d->params[i + 1].key});
+        }
+        if (!k.points.isEmpty())
+            k.kind = ViewerControl::Points;
+        return k;
+    }
     if (!d || d->controls == ViewerControls::None)
         return k;
     auto has = [d](const QString& key) { return d->param(key) ? key : QString(); };
