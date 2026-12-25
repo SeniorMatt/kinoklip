@@ -5,6 +5,7 @@
 #include "../app/PerfUtil.h"
 #include "../render/RenderTestUtil.h"
 #include "app/MainWindow.h"
+#include "core/MemoryBudget.h"
 #include "core/Project.h"
 #include "core/SelectionModel.h"
 #include "media/MediaCache.h"
@@ -156,6 +157,7 @@ private slots:
 
 int main(int argc, char** argv)
 {
+    kk::membudget::tuneAllocator(); // as the application does (main.cpp)
     return kk::test::glTestMain<TestMemoryLong, QApplication>(argc, argv);
 }
 
