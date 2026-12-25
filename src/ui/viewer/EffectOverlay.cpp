@@ -106,7 +106,7 @@ std::optional<EffectOverlay::View> EffectOverlay::view() const
         desc && !desc->plugin.isEmpty()) {
         for (qsizetype i = 0; i + 1 < desc->params.size(); ++i) {
             if (desc->params[i].pointAxis == 1)
-                points.append({&desc->params[i], &desc->params[i + 1]});
+                points.emplace_back(&desc->params[i], &desc->params[i + 1]);
         }
     }
     const bool ofx = OfxOverlay::hasOverlay(effect->type);

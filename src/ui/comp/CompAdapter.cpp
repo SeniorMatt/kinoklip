@@ -204,7 +204,7 @@ ViewerControlKeys viewerControls(const QString& type)
         // The point parameters of a plugin effect (plugin API 2) get handles.
         for (qsizetype i = 0; i + 1 < d->params.size(); ++i) {
             if (d->params[i].pointAxis == 1)
-                k.points.append({d->params[i].key, d->params[i + 1].key});
+                k.points.emplace_back(d->params[i].key, d->params[i + 1].key);
         }
         if (!k.points.isEmpty())
             k.kind = ViewerControl::Points;
