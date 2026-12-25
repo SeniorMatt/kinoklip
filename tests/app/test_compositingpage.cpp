@@ -9,7 +9,11 @@
 #include "app/Theme.h"
 #include "app/pages/CompositingPage.h"
 #include "compositing/tracking/TrackStore.h"
+#include "magicmask/MagicMaskModels.h"
 #include "magicmask/MagicMaskStore.h"
+#include "matting/MatteService.h"
+#include "matting/ModelCatalog.h"
+#include "removal/FillModel.h"
 #include "removal/FillService.h"
 #include "removal/FillStore.h"
 #include "render/CompMath.h"
@@ -1743,6 +1747,69 @@ private slots:
         QVERIFY(clear->isEnabled());
         clear->click();
         QCOMPARE(render::compmath::magicMaskId(*f.comp().node(node)), quint64(0));
+    }
+
+    // Spec 388 with the real models: only when KK_AI_DIR names a folder that holds them (the
+    // one test_magicmaskreal and the AI job use). SAM 2.1 outlines a disc through the Magic
+    // Mask node's Track button, and the fill model removes it through Generate AI Fill.
+    void realModelsInTheNodes()
+    {
+        const QString models = qEnvironmentVariable("KK_AI_DIR");
+        if (models.isEmpty())
+            QSKIP("KK_AI_DIR is not set");
+        matting::setModelsDirectoryForTests(models);
+        const auto restore = qScopeGuard([] { matting::setModelsDirectoryForTests({}); });
+        if (!magicmask::runtimeCompiledIn() || !magicmask::sam2Installed())
+            QSKIP("SAM 2.1 is not in KK_AI_DIR");
+        const auto picture = [](int, const std::atomic<bool>&) {
+            QImage img(640, 360, QImage::Format_RGB888);
+            img.fill(QColor(70, 110, 80));
+            QPainter p(&img);
+            p.setRenderHint(QPainter::Antialiasing);
+            p.setPen(Qt::NoPen);
+            p.setBrush(QColor(225, 40, 30));
+            p.drawEllipse(QPoint(320, 180), 60, 60);
+            return img;
+        };
+        QTemporaryDir cache;
+        magicmask::MagicMaskStore::instance().setRoot(cache.filePath(QStringLiteral("masks")));
+        removal::FillStore::instance().setRoot(cache.filePath(QStringLiteral("fills")));
+        Fixture f;
+        f.showPage();
+        f.session()->setSelection({f.nodeNamed(QStringLiteral("MediaIn1"))});
+        const quint64 mask = f.session()->addNode(nodetypes::MagicMask);
+        f.session()->setSelection({mask});
+        CompMagicMaskPanel* magic = f.page()->inspector()->magicMaskPanel();
+        magic->setFramesOverride(picture);
+        QVERIFY(magic->track());
+        QTRY_VERIFY_WITH_TIMEOUT(!magic->isRunning(), 600000);
+        const quint64 id = render::compmath::magicMaskId(*f.comp().node(mask));
+        const auto found = magicmask::MagicMaskStore::instance().get(id, 0);
+        QVERIFY2(found, qPrintable(magic->statusText()));
+        const QImage m = found->scaled(640, 360);
+        QVERIFY(qGray(m.pixel(320, 180)) > 200);
+        QVERIFY(qGray(m.pixel(30, 30)) < 50);
+
+        if (!matting::isInstalled(removal::fillModel()))
+            QSKIP("the fill model is not in KK_AI_DIR (Magic Mask passed)");
+        f.session()->setSelection({f.nodeNamed(QStringLiteral("MediaIn1"))});
+        const quint64 node = f.session()->addNode(
+            NodeRegistry::effectNodeType(QLatin1String(fxid::ObjectRemoval)));
+        f.session()->edit(QStringLiteral("Mode"), [node](Composition& c) {
+            c.node(node)->params.setStatic(fxkeys::FillMode, QString(fxkeys::FillAi));
+            c.node(node)->params.setBase(fxkeys::Width, 400.0);
+            c.node(node)->params.setBase(fxkeys::Height, 400.0);
+            return true;
+        });
+        f.session()->setSelection({node});
+        CompRemovalPanel* removalPanel = f.page()->inspector()->removalPanel();
+        removalPanel->setFramesOverride(picture);
+        QVERIFY2(removalPanel->generate(), qPrintable(removalPanel->statusText()));
+        auto& service = removal::FillService::instance();
+        QTRY_VERIFY_WITH_TIMEOUT(!service.isRunning(), 600000);
+        const quint64 fill
+            = f.comp().node(node)->params.staticValue(fxkeys::FillId).toString().toULongLong();
+        QCOMPARE(removal::FillStore::instance().count(fill), 50);
     }
 
     void viewerMaskAndPolygonHandles()

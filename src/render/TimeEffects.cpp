@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // TimeEffects implementation.
-#include "removal/FillHoles.h"
 #include "render/TimeEffects.h"
 
 #include "core/VideoEffectKeys.h"
+#include "removal/FillHoles.h"
 
 #include <algorithm>
 #include <cmath>
