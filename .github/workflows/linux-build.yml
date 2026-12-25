@@ -42,6 +42,10 @@ on:
         description: "Also upload kinoklip-perf-x86_64 (extracted AppImage + test_projectperf with wrapper scripts) for scripts/bench_perf.sh on a local GPU"
         type: boolean
         default: false
+      packages:
+        description: "Also make a .deb and an .rpm and install and start them in clean Debian, Ubuntu and Fedora containers (nothing is published)"
+        type: boolean
+        default: false
       release:
         description: "Build the release package (Kinoklip-x86_64.AppImage, release update channel) instead of a nightly one; never published here, scripts/publish_release.sh does that"
         type: boolean
@@ -74,6 +78,10 @@ on:
         default: false
       perf:
         description: "Also upload kinoklip-perf-x86_64 (extracted AppImage + test_projectperf with wrapper scripts) for scripts/bench_perf.sh on a local GPU"
+        type: boolean
+        default: false
+      packages:
+        description: "Also make a .deb and an .rpm and install and start them in clean Debian, Ubuntu and Fedora containers (nothing is published)"
         type: boolean
         default: false
       release:
@@ -413,3 +421,60 @@ jobs:
             dist/nightly/smoke-edit.png
           if-no-files-found: warn
           retention-days: 14
+
+  packages:
+    needs: build
+    if: ${{ inputs.packages }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    container:
+      image: debian:trixie
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends git ca-certificates rpm zstd file
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+          fetch-depth: 1
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.release && 'Kinoklip' || 'KinoklipNightly' }}-x86_64
+          path: appimage
+      - run: scripts/package_distro.sh appimage/*.AppImage packages
+      - uses: actions/upload-artifact@v4
+        with:
+          name: distro-packages
+          path: packages/*
+          compression-level: 0
+          retention-days: 3
+
+  packages-test:
+    needs: packages
+    if: ${{ inputs.packages }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ["debian:trixie", "ubuntu:24.04", "fedora:42"]
+    container:
+      image: ${{ matrix.image }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: distro-packages
+          path: packages
+      - name: Install and start
+        run: |
+          set -eu
+          if command -v apt-get >/dev/null; then
+            apt-get update
+            DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ./packages/*.deb
+          else
+            dnf install -y ./packages/*.rpm
+          fi
+          export HOME="$RUNNER_TEMP/home" QT_QPA_PLATFORM=offscreen KK_NO_WELCOME=1
+          mkdir -p "$HOME"
+          kinoklip --version
+          kinoklip --screenshot edit "$HOME/edit.png"
+          test -s "$HOME/edit.png"
+          test ! -e "$HOME/.local/share/applications/org.kinoklip.Kinoklip.desktop"

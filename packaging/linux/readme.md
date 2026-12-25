@@ -613,3 +613,10 @@ start, into `~/.cache/kinoklip/appimage/<size>-<mtime>` (about 500 MB, only when
 from that copy from then on (`KINOKLIP_CACHE_COPY=1` marks it). An updated AppImage has another size / time:
 its copy is made and the old one removed. `KINOKLIP_NO_CACHE_COPY=1` switches the copy off; the folder can be
 deleted at any time.
+
+## .deb and .rpm
+
+`scripts/package_distro.sh <AppImage> <folder>` wraps a built AppImage's bundle into a `.deb` and an
+`.rpm` (`/opt/kinoklip`, started by `/usr/bin/kinoklip`). The "Linux build" workflow does it with
+`packages` ticked, then installs and starts both in clean Debian, Ubuntu and Fedora containers.
+They are not published yet.
