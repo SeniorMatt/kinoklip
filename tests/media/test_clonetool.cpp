@@ -11,6 +11,7 @@
 #include <QCryptographicHash>
 #include <QDirIterator>
 #include <QFile>
+#include <QListWidget>
 #include <QProcess>
 #include <QPushButton>
 #include <QSignalSpy>
@@ -303,6 +304,9 @@ private slots:
         dialog.addDestination(dir.filePath(QStringLiteral("first")));
         QVERIFY(dialog.addToQueue());
         QVERIFY(dialog.job().sources.isEmpty()); // ready for the next card
+        // The next card goes to another drive: the cancelled job may have finished a small file.
+        dialog.findChild<QListWidget*>(QStringLiteral("cloneDestinations"))->clear();
+        dialog.addDestination(dir.filePath(QStringLiteral("second")));
         dialog.addSource(card);
         QSignalSpy spy(&dialog, &CloneToolDialog::cloneFinished);
         QVERIFY(dialog.start()); // queues the second and runs the first
@@ -320,7 +324,7 @@ private slots:
         QCOMPARE(dialog.jobState(1), CloneToolDialog::State::Done);
         QVERIFY(!dialog.running());
         // A check is a job like any other.
-        dialog.verifyMhl(dir.filePath(QStringLiteral("first/card")));
+        dialog.verifyMhl(dir.filePath(QStringLiteral("second/card")));
         QVERIFY(spy.wait(20000));
         QCOMPARE(dialog.jobState(2), CloneToolDialog::State::Done);
         QCOMPARE(dialog.report().checked, 3);
