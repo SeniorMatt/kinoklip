@@ -69,8 +69,7 @@ Version 0.20.0:
 
 ### Color
 
-- [ ] Color: Face Refinement, Depth Map, Relight and Sky Replacement effects (optional local open models)
-- [ ] Color: Depth Map effect (Depth Anything V2 Small, optional AI) and CineFocus rack focus on top of it
+- [ ] Color: Face Refinement and Sky Replacement effects (optional local open models)
 
 ### Deliver
 
@@ -130,6 +129,7 @@ Version 0.20.0:
 
 ## Done
 
+- [x] Color: Depth Map, Rack Focus and Relight effects and a Depth Range on nodes (Depth Anything V2 Small, optional AI, spec 382)
 - [x] Color: color management in Project Settings, with an Input Color Space per clip and matching colour tags in exports (spec 373)
 - [x] Audio: Music Remixer: fit a music track to a given length by rearranging bars
 - [x] Audio: elastic wave, console mapping, VCAs, more effects
