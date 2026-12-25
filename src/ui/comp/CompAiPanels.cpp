@@ -359,7 +359,8 @@ CompRemovalPanel::CompRemovalPanel(AppContext& ctx, CompSession* session, QWidge
            "when you press Download there."));
     m_plate = button(QStringLiteral("CompFillPlate"), tr("Use Frame at Playhead as Plate"),
         tr("The clean plate is a frame of the clip that shows the background without the "
-           "object. For a steady camera."));
+           "object. If the camera moves, turn on Plate Follows Camera and press Generate "
+           "Fill."));
     layout->addWidget(m_download, 0, Qt::AlignLeft);
     layout->addWidget(m_plate, 0, Qt::AlignLeft);
     m_status = note(QStringLiteral("CompFillStatus"), QString());
@@ -413,7 +414,10 @@ void CompRemovalPanel::refresh()
     const QString mode = n
         ? n->params.staticValue(fxkeys::FillMode, fxkeys::FillFrames).toString()
         : QString();
-    const bool ai = mode == fxkeys::FillAi, camera = mode == fxkeys::FillCamera;
+    const bool ai = mode == fxkeys::FillAi;
+    // Made from real pictures only, so no model: Moving Camera, and a plate that follows it.
+    const bool camera = mode == fxkeys::FillCamera
+        || (n && removal::followingPlate(n->params) >= 0);
     const quint64 fill = n ? n->params.staticValue(fxkeys::FillId).toString().toULongLong() : 0;
     const bool runtime = matting::runtimeCompiledIn() || service.hasStandInModel();
     const bool installed
@@ -469,7 +473,8 @@ bool CompRemovalPanel::generate()
     removal::FillRequest request;
     // A new id per run (one undo step): Undo goes back to the fill made before.
     request.fillId = QRandomGenerator::global()->generate64() | 1;
-    request.useModel = mode != fxkeys::FillCamera;
+    request.plate = removal::followingPlate(n->params);
+    request.useModel = mode != fxkeys::FillCamera && request.plate < 0;
     const Composition& comp = m_session->composition();
     request.hole = removal::removalHoles(
         n->params, render::compmath::magicMaskInput(comp, *n), m_session->frameSize());

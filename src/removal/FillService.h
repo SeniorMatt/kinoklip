@@ -27,6 +27,8 @@ struct FillRequest
     std::function<QImage(int i, QSize size)> hole;
     /// False: only background that some frame shows, carried with the camera (no model needed).
     bool useModel = true;
+    /// >= 0: fill from this frame of the list, moved with the camera (FillJobInput::plate).
+    int plate = -1;
     /// Frame @p i of the list from elsewhere than the media file (a Compositing node's input);
     /// called on the worker, which may be asked to stop.
     std::function<QImage(int i, const std::atomic<bool>& cancel)> frame;

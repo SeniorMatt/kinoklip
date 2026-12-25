@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "removal/FillMath.h"
 
+#include "compositing/tracking/Homography.h"
+
 #include "removal/FillModel.h"
 
 #include <QCoreApplication>
@@ -117,22 +119,11 @@ QTransform fitSimilarity(const std::vector<Match>& m, const std::vector<char>& u
     return QTransform(a, b, -b, a, tx, ty);
 }
 
-} // namespace
-
-QTransform estimateMotion(const QImage& from, const QImage& to, const QImage& excluded)
+/// Where textured blocks of @p a are in @p b (both Grayscale8 of one size). Blocks that touch a
+/// set pixel of @p hole are left out.
+std::vector<Match> matchBlocks(const QImage& a, const QImage& b, const QImage& hole)
 {
-    if (from.isNull() || from.size() != to.size())
-        return {};
-    const double scale = std::min(1.0, double(kMotionWidth) / from.width());
-    const QSize size(std::max(1, int(from.width() * scale)), std::max(1, int(from.height() * scale)));
-    auto small = [&](const QImage& i, Qt::TransformationMode mode) {
-        return i.scaled(size, Qt::IgnoreAspectRatio, mode)
-            .convertToFormat(QImage::Format_Grayscale8);
-    };
-    const QImage a = small(from, Qt::SmoothTransformation), b = small(to, Qt::SmoothTransformation);
-    const QImage hole = excluded.isNull() ? QImage() : small(excluded, Qt::FastTransformation);
-    const int w = size.width(), h = size.height();
-
+    const int w = a.width(), h = a.height();
     std::vector<Match> matches;
     constexpr int kSpan = 2 * kSearch + 1;
     for (int y0 = kSearch; y0 + kBlock + kSearch <= h; y0 += kStep) {
@@ -182,6 +173,26 @@ QTransform estimateMotion(const QImage& from, const QImage& to, const QImage& ex
             matches.push_back({px, py, px + bx + sx, py + by + sy});
         }
     }
+    return matches;
+}
+
+} // namespace
+
+QTransform estimateMotion(const QImage& from, const QImage& to, const QImage& excluded)
+{
+    if (from.isNull() || from.size() != to.size())
+        return {};
+    const double scale = std::min(1.0, double(kMotionWidth) / from.width());
+    const QSize size(std::max(1, int(from.width() * scale)), std::max(1, int(from.height() * scale)));
+    auto small = [&](const QImage& i, Qt::TransformationMode mode) {
+        return i.scaled(size, Qt::IgnoreAspectRatio, mode)
+            .convertToFormat(QImage::Format_Grayscale8);
+    };
+    const QImage a = small(from, Qt::SmoothTransformation), b = small(to, Qt::SmoothTransformation);
+    const QImage hole = excluded.isNull() ? QImage() : small(excluded, Qt::FastTransformation);
+    const int w = size.width(), h = size.height();
+
+    const std::vector<Match> matches = matchBlocks(a, b, hole);
     if (matches.empty())
         return {};
     std::vector<char> use(matches.size(), 1);
@@ -426,6 +437,130 @@ bool paintMissing(Inpainter& model, QImage& picture, const QImage& missing)
 
 } // namespace
 
+namespace {
+
+/// @p picture moved by @p to, on a transparent picture of the same size.
+QImage warped(const QImage& picture, const QTransform& to)
+{
+    QImage out(picture.size(), QImage::Format_ARGB32_Premultiplied);
+    out.fill(0);
+    QPainter p(&out);
+    p.setRenderHint(QPainter::SmoothPixmapTransform);
+    p.setTransform(to);
+    p.drawImage(0, 0, picture);
+    return out;
+}
+
+/// Improves @p predicted (plate pixels -> pixels of @p picture) by matching the moved plate
+/// against the picture and fitting a homography to what is left over. False when the two have
+/// too little in common to say.
+bool refineOnPlate(
+    const QImage& plate, const QImage& picture, const QImage& hole, QTransform* predicted)
+{
+    const double scale = std::min(1.0, double(kMotionWidth) / picture.width());
+    const QSize size(std::max(1, int(picture.width() * scale)),
+        std::max(1, int(picture.height() * scale)));
+    const QImage moved = warped(plate, *predicted);
+    const QImage a = moved.scaled(size, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+    QImage excluded
+        = hole.scaled(size, Qt::IgnoreAspectRatio, Qt::FastTransformation)
+              .convertToFormat(QImage::Format_Grayscale8);
+    for (int y = 0; y < size.height(); ++y) {
+        uchar* m = excluded.scanLine(y);
+        for (int x = 0; x < size.width(); ++x)
+            if (qAlpha(a.pixel(x, y)) < 255)
+                m[x] = 255;
+    }
+    const std::vector<Match> matches = matchBlocks(a.convertToFormat(QImage::Format_Grayscale8),
+        picture.scaled(size, Qt::IgnoreAspectRatio, Qt::SmoothTransformation)
+            .convertToFormat(QImage::Format_Grayscale8),
+        excluded);
+    std::vector<tracking::Vec2> from, to;
+    const double back = double(picture.width()) / size.width();
+    for (const Match& m : matches) {
+        from.push_back({m.x * back, m.y * back});
+        to.push_back({m.u * back, m.v * back});
+    }
+    tracking::RansacSettings settings;
+    settings.inlierThreshold = back;
+    const auto fit = tracking::estimateHomography(from, to, settings);
+    if (!fit || fit->inlierCount < 10)
+        return false;
+    const auto& h = fit->h.m;
+    *predicted = *predicted * QTransform(h[0], h[3], h[6], h[1], h[4], h[7], h[2], h[5], h[8]);
+    return true;
+}
+
+/// The clean plate of a moving camera: the plate frame is laid over every frame the way the
+/// camera saw the background there, and fills the hole as far as it reaches.
+bool plateSequence(const FillJobInput& in, QString* why)
+{
+    auto fail = [why](const QString& text) {
+        if (why)
+            *why = text;
+        return false;
+    };
+    auto tr = [](const char* text) {
+        return QCoreApplication::translate("kk::removal", text);
+    };
+    const int plateAt = std::clamp(in.plate, 0, in.count - 1);
+    QImage plate = in.frame(plateAt);
+    if (plate.isNull())
+        return fail(tr("A frame of the clip could not be decoded."));
+    plate = plate.convertToFormat(QImage::Format_RGB32);
+    const QSize size = plate.size();
+    int done = 0;
+    // Outwards from the plate, forwards and then backwards: each frame starts from where its
+    // neighbour put the plate, so the camera may move further than the plate and a frame share.
+    for (const int direction : {1, -1}) {
+        QTransform placed;
+        QImage previous = plate, previousHole = in.hole(plateAt, size);
+        for (int t = direction > 0 ? plateAt : plateAt - 1; t >= 0 && t < in.count;
+            t += direction) {
+            QImage picture = in.frame(t);
+            if (picture.isNull())
+                return fail(tr("A frame of the clip could not be decoded."));
+            picture = picture.convertToFormat(QImage::Format_RGB32);
+            if (picture.size() != size)
+                picture = picture.scaled(size, Qt::IgnoreAspectRatio, Qt::SmoothTransformation)
+                              .convertToFormat(QImage::Format_RGB32);
+            const QImage hole = in.hole(t, size);
+            if (hole.size() != size || previousHole.size() != size)
+                return fail(tr("The mask of a frame is missing."));
+            if (t != plateAt) {
+                placed = placed
+                    * estimateMotion(previous, picture, unionMask(previousHole, hole));
+                // Twice: the second round starts close and fits more exactly.
+                if (refineOnPlate(plate, picture, hole, &placed))
+                    refineOnPlate(plate, picture, hole, &placed);
+            }
+            const QImage moved = t == plateAt ? plate.convertToFormat(
+                                     QImage::Format_ARGB32_Premultiplied)
+                                              : warped(plate, placed);
+            QImage out(size, QImage::Format_ARGB32);
+            out.fill(0);
+            for (int y = 0; y < size.height(); ++y) {
+                const uchar* m = hole.constScanLine(y);
+                const QRgb* s = reinterpret_cast<const QRgb*>(moved.constScanLine(y));
+                QRgb* d = reinterpret_cast<QRgb*>(out.scanLine(y));
+                for (int x = 0; x < size.width(); ++x)
+                    if (m[x] >= 128 && qAlpha(s[x]) == 255)
+                        d[x] = s[x];
+            }
+            if (!in.output(t, out))
+                return fail(tr("The fill could not be written to disk."));
+            previous = picture;
+            previousHole = hole;
+            done += 2; // as much work as both passes of the other fills
+            if (in.progress && !in.progress(done, in.count * 2))
+                return fail({});
+        }
+    }
+    return true;
+}
+
+} // namespace
+
 bool fillSequence(const FillJobInput& in, QString* why)
 {
     auto fail = [why](const QString& text) {
@@ -438,6 +573,8 @@ bool fillSequence(const FillJobInput& in, QString* why)
     };
     if (in.count < 1 || !in.frame || !in.hole || !in.output)
         return fail(tr("There is nothing to fill."));
+    if (in.plate >= 0)
+        return plateSequence(in, why);
     const int total = in.count * 2;
     int done = 0;
     auto step = [&] {

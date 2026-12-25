@@ -15,6 +15,7 @@
 #include "magicmask/MagicMaskStore.h"
 #include "matting/MatteService.h"
 #include "removal/FillMath.h"
+#include "removal/FillHoles.h"
 #include "removal/FillStore.h"
 #include "render/GlTemporalBase.h"
 #include "render/TimeEffects.h"
@@ -515,7 +516,8 @@ public:
         const bool magic = choiceParam(p, k::RemovalMask, k::RemovalMaskShape)
             == k::RemovalMaskMagic;
         const QString fillMode = choiceParam(p, k::FillMode, k::FillFrames);
-        if (fillMode == k::FillAi || fillMode == k::FillCamera) {
+        if (fillMode == k::FillAi || fillMode == k::FillCamera
+            || removal::followingPlate(p) >= 0) {
             const quint64 id = p.staticValue(k::FillId).toString().toULongLong();
             if (id != 0) {
                 const removal::FillPtr fill = removal::FillStore::instance().get(

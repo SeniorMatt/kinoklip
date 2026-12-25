@@ -85,6 +85,7 @@ bool FillService::start(FillRequest request)
             bool open = false;
             FillJobInput in;
             in.count = int(request.ms.size());
+            in.plate = request.plate;
             in.workDirectory = work.path();
             in.inpainter = model.get();
             in.frame = [&](int i) -> QImage {

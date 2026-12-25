@@ -29,6 +29,9 @@ class Inpainter;
 struct FillJobInput
 {
     int count = 0; ///< frames, all of the same size
+    /// >= 0: the clean plate is this frame, laid over every frame following the camera (no
+    /// model, nothing taken from other frames).
+    int plate = -1;
     /// Frame @p i (any RGB format); null = cannot be decoded (the job stops).
     std::function<QImage(int i)> frame;
     /// What to remove on frame @p i: Grayscale8 of @p size, 128 and above = remove.

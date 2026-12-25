@@ -48,7 +48,8 @@ QString fillModeOf(const EffectInstance& fx)
 
 bool cameraFill(const EffectInstance& fx)
 {
-    return fillModeOf(fx) == fxkeys::FillCamera;
+    // Made from real pictures only, so no model: Moving Camera, and a plate that follows it.
+    return fillModeOf(fx) == fxkeys::FillCamera || removal::followingPlate(fx.params) >= 0;
 }
 
 } // namespace
@@ -81,7 +82,8 @@ void InspectorPanel::buildRegionFollowRows(
     auto* plate = new QPushButton(tr("Use Frame at Playhead as Plate"));
     plate->setObjectName(QStringLiteral("RemovalPlate"));
     plate->setToolTip(tr("The clean plate is a frame of the clip that shows the background "
-                         "without the object. For a steady camera."));
+                         "without the object. If the camera moves, turn on Plate Follows "
+                         "Camera and press Generate Fill."));
     group->addWidgetRow(QString(), plate);
 
     connect(stop, &QPushButton::clicked, this, [this] { m_effectTracker->stop(); });
@@ -244,7 +246,10 @@ void InspectorPanel::buildObjectRemovalControls(
         request.hole = removal::removalHoles(
             e->params, magicMaskOf(*c), QSize(data.width, data.height));
         request.useModel = !cameraFill(*e);
-        const QString mode = request.useModel ? fxkeys::FillAi : fxkeys::FillCamera;
+        request.plate = removal::followingPlate(e->params);
+        const QString mode = request.plate >= 0 ? fxkeys::FillPlate
+            : request.useModel                  ? fxkeys::FillAi
+                                                : fxkeys::FillCamera;
         const QString id = QString::number(request.fillId);
         // Choosing to generate also chooses to show the result.
         editClip(tr("Generate Fill"), clipId, [effectId, id, mode](ClipData& clipData) {
@@ -297,8 +302,11 @@ void InspectorPanel::buildObjectRemovalControls(
             text = QObject::tr("Filling the clip...");
         else if (camera && service.message(id).isEmpty()
             && (id == 0 || removal::FillStore::instance().count(id) == 0))
-            text = QObject::tr("Press Generate Fill. Background that other frames show is "
-                               "carried along with the camera; no model is used.");
+            text = removal::followingPlate(e->params) >= 0
+                ? QObject::tr("Press Generate Fill. The plate frame is moved with the camera "
+                              "into every frame; no model is used.")
+                : QObject::tr("Press Generate Fill. Background that other frames show is "
+                              "carried along with the camera; no model is used.");
         else if (camera)
             text = !service.message(id).isEmpty() ? service.message(id)
                                                   : QObject::tr("The fill is ready.");

@@ -77,8 +77,10 @@ A few things hold for all of them:
   **Fill** chooses where the hidden background comes from. **Surrounding Frames** needs a steady
   picture. **Moving Camera** works when the camera pans or zooms: press **Generate Fill** and
   background that other frames show is carried along, with no model. **Clean Plate** takes the
-  region from one frame that shows the empty background (**Use Frame at Playhead as Plate**), for
-  a steady camera.
+  region from one frame that shows the empty background (**Use Frame at Playhead as Plate**). If
+  the camera pans, tilts or zooms, also turn on **Plate Follows Camera** and press **Generate
+  Fill**: the plate is moved with the camera into every frame. It works best when the background
+  is far away or flat.
   To remove a person, make a [Magic Mask](follow-a-person-with-magic-mask.md) of them and set
   **Remove** to **The Magic Mask Subject**. For a better result set **Fill** to **AI Fill**,
   download its model once (optional, 93 MB, runs on your computer) and press **Generate AI

@@ -218,6 +218,61 @@ private slots:
         service.setFrameSource({});
     }
 
+    // Plate Follows Camera (spec 388): a pan with a zoom, the plate in the middle of the clip.
+    void aCleanPlateFollowsAPanAndZoom()
+    {
+        constexpr int kFrames = 9, kPlate = 4;
+        const auto seen = [](int t) {
+            QImage i(kW, kH, QImage::Format_RGB32);
+            i.fill(Qt::black);
+            QPainter p(&i);
+            p.setRenderHint(QPainter::SmoothPixmapTransform);
+            const double zoom = 1.0 + 0.025 * t;
+            p.translate(kW / 2.0, kH / 2.0);
+            p.scale(zoom, zoom);
+            p.translate(-kW / 2.0 - 9 * t, -kH / 2.0);
+            p.drawImage(0, 0, wall());
+            return i;
+        };
+        const QRect object(140, 70, 40, 40), hole = object.adjusted(-4, -4, 4, 4);
+        std::vector<QImage> fills(kFrames);
+        FillJobInput in;
+        in.count = kFrames;
+        in.plate = kPlate;
+        in.frame = [&](int t) {
+            QImage i = seen(t);
+            if (t != kPlate) {
+                QPainter p(&i);
+                p.fillRect(object, Qt::red);
+            }
+            return i;
+        };
+        in.hole = [&](int, QSize) { return mask(hole); };
+        in.output = [&](int t, const QImage& fill) {
+            fills[size_t(t)] = fill;
+            return true;
+        };
+        QString why;
+        QVERIFY2(fillSequence(in, &why), qPrintable(why));
+        for (int t = 0; t < kFrames; ++t) {
+            const QImage truth = seen(t);
+            double error = 0;
+            int pixels = 0;
+            for (int y = hole.top(); y <= hole.bottom(); ++y)
+                for (int x = hole.left(); x <= hole.right(); ++x) {
+                    const QColor a = fills[size_t(t)].pixelColor(x, y);
+                    const QColor b = truth.pixelColor(x, y);
+                    QCOMPARE(a.alpha(), 255);
+                    error += std::abs(a.red() - b.red()) + std::abs(a.green() - b.green())
+                        + std::abs(a.blue() - b.blue());
+                    pixels += 3;
+                }
+            QVERIFY2(error / pixels < 14.0,
+                qPrintable(QStringLiteral("frame %1: %2").arg(t).arg(error / pixels)));
+            QCOMPARE(fills[size_t(t)].pixelColor(5, 5).alpha(), 0);
+        }
+    }
+
     // Moving Camera (spec 388): real background only, no model is asked for.
     void theServiceFillsAMovingCameraWithoutAModel()
     {

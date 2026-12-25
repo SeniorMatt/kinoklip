@@ -13,6 +13,10 @@
 
 namespace kk::removal {
 
+/// The clip frame of the clean plate when the plate is to be moved with the camera (Clean Plate
+/// with Plate Follows Camera: made like a fill, with Generate Fill), else -1.
+[[nodiscard]] int followingPlate(const ParamSet& params);
+
 /// The hole of frame @p frame at @p size (Grayscale8). The region's pixels are those of a
 /// @p timeline sized picture that the source fits into; @p magic is the Magic Mask to use when
 /// the parameters ask for its subject. Safe to call from the fill's worker thread.

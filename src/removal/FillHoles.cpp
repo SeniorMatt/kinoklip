@@ -12,6 +12,14 @@
 
 namespace kk::removal {
 
+int followingPlate(const ParamSet& params)
+{
+    if (params.staticValue(fxkeys::FillMode).toString() != fxkeys::FillPlate
+        || !params.staticValue(fxkeys::PlateFollows, false).toBool())
+        return -1;
+    return int(std::max(0.0, std::round(params.value(fxkeys::PlateFrame, 0, 0.0))));
+}
+
 std::function<QImage(int, QSize)> removalHoles(
     const ParamSet& params, quint64 magic, QSize timeline)
 {

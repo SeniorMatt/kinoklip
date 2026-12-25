@@ -61,6 +61,8 @@ inline const QString FillCamera = QStringLiteral("camera"); ///< surrounding fra
 inline const QString FillPlate = QStringLiteral("plate"); ///< a clean plate frame
 /// The clip-local frame of the clean plate.
 inline const QString PlateFrame = QStringLiteral("plateFrame");
+/// Clean Plate: the plate is moved with the camera (a fill that has to be made first).
+inline const QString PlateFollows = QStringLiteral("plateFollows");
 inline const QString FillId = QStringLiteral("fillId");
 } // namespace fxkeys
 

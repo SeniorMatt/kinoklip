@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // TimeEffects implementation.
+#include "removal/FillHoles.h"
 #include "render/TimeEffects.h"
 
 #include "core/VideoEffectKeys.h"
@@ -96,7 +97,8 @@ void framesRead(const QString& type, const ParamSet& p, int64_t f, std::vector<i
             return;
         // A made fill needs no other frames (spec 354).
         const QString fill = p.staticValue(fxkeys::FillMode, fxkeys::FillFrames).toString();
-        if ((fill == fxkeys::FillAi || fill == fxkeys::FillCamera)
+        if ((fill == fxkeys::FillAi || fill == fxkeys::FillCamera
+                || removal::followingPlate(p) >= 0)
             && !p.staticValue(fxkeys::FillId).toString().isEmpty())
             return;
         // The clean plate is one frame, listed twice: the median of equal frames is that frame.

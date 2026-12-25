@@ -181,6 +181,7 @@ void EffectRegistry::registerVideoEffects5()
             px(k::Feather, tr("Feather"), 0, 500, 20),
             fixedInt(k::FrameStep, tr("Frame Step"), 1, 250, 12, kFrames),
             fixedInt(k::PlateFrame, tr("Plate Frame"), 0, 1000000, 0, kFrames),
+            boolean(k::PlateFollows, tr("Plate Follows Camera"), false),
             percent(k::Amount, tr("Strength"), 0, 100, 100),
             fillData(),
         }));
