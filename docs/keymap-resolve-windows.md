@@ -10,7 +10,7 @@ Resolve's documentation).
 - **likely**: believed correct, not verified against a running Resolve;
 - **unsure**: best guess; please correct in the keymap file (and here) if it differs.
 
-Counts: 457 commands; sure 108, likely 138, unsure 211.
+Counts: 459 commands; sure 108, likely 139, unsure 212.
 
 Mouse (EditBehaviour, Preferences > Editing): wheel scrolls the tracks vertically, Ctrl+wheel
 scrolls the timeline horizontally, Alt+wheel zooms the timeline (around the playhead by default;
@@ -42,6 +42,7 @@ that every command has an entry and that no key is used twice.
 | Export Project Archive (the project and its media into one .dra folder) | `file.export_archive` | (none) | likely | File > Project Tools in Resolve; no default key known |
 | Restore Project Archive (copy an archive folder back and open it) | `file.restore_archive` | (none) | likely | File > Project Tools in Resolve; no default key known |
 | Merge Project Changes (bring in what another copy of the project changed) | `file.merge_changes` | (none) | likely | Kinoklip's own |
+| Media Management (copy, move or transcode the media of the project) | `file.media_management` | (none) | likely | File > Media Management in Resolve; no default key known |
 | Export Metadata (clip metadata of the media pool to a CSV file) | `file.export_metadata` | (none) | likely | File > Export > Metadata in Resolve; no default key known |
 | Copy Credits (author and licence of the online media in the timeline) | `file.copy_credits` | (none) | unsure | Kinoklip's own; no default key |
 | Import Metadata (clip metadata of the media pool from a CSV file) | `file.import_metadata` | (none) | likely | File > Import > Metadata in Resolve; no default key known |
@@ -271,6 +272,7 @@ that every command has an entry and that no key is used twice.
 |---|---|---|---|---|
 | Boring Detector | `view.boring_detector` | (none) | unsure | timeline view option in Resolve; no default key known |
 | Boring Detector Limits | `view.boring_detector_limits` | (none) | unsure | no default key known |
+| Expand View (the timeline viewer over the full height) | `view.expand_viewer` | (none) | unsure | no default key known |
 | Data Burn-In | `view.data_burn_in` | (none) | unsure | Workspace > Data Burn-In in Resolve; no default key known |
 | Media Page | `view.page_media` | `Shift+2` | sure |  |
 | Cut Page | `view.page_cut` | `Shift+3` | sure |  |

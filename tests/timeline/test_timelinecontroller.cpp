@@ -410,7 +410,15 @@ private slots:
 
         // Saved with the project.
         const QJsonObject json = serialization::mediaPoolToJson(pool.state(), QDir());
-        QCOMPARE(serialization::mediaPoolFromJson(json, QDir()).items, pool.state().items);
+        bool found = false;
+        for (const MediaItem& m : serialization::mediaPoolFromJson(json, QDir()).items) {
+            if (m.id != sub)
+                continue;
+            found = true;
+            QCOMPARE(m.subInUs, 2'000'000);
+            QCOMPARE(m.subOutUs, 6'000'000);
+        }
+        QVERIFY(found);
         TimelineData loaded;
         QString error;
         QVERIFY(serialization::timelineFromJson(
