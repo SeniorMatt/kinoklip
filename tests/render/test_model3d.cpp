@@ -750,8 +750,8 @@ private slots:
             + positions.toBase64()
             + R"("}],"bufferViews":[{"buffer":0,"byteLength":36}],)"
               R"("accessors":[{"bufferView":0,"componentType":5126,"count":3,"type":"VEC3"}]})";
-        write(dir.filePath("turned.gltf"), gltf);
-        const m3::Model model = m3::read(dir.filePath("turned.gltf"));
+        const QString turned = write(QDir(dir.path()), "turned.gltf", gltf);
+        const m3::Model model = m3::read(turned);
         std::setlocale(LC_NUMERIC, before.constData());
         QVERIFY2(model.error.isEmpty(), qPrintable(model.error));
         QVERIFY(std::abs(model.max.x() - model.min.x() - 3.0f) < 0.01f);
