@@ -252,7 +252,7 @@ jobs:
           file smoke-edit.png | grep -q 'PNG image data, 1920 x 1080'
           # This container has no FUSE: a plain start says so and still works.
           test ! -e /dev/fuse
-          $IMG --version > nofuse.txt 2> nofuse.err
+          $IMG --version > nofuse.txt 2> nofuse.err || { cat nofuse.err; exit 1; }
           grep -q 'FUSE is missing' nofuse.err
           cmp nofuse.txt version.txt
 

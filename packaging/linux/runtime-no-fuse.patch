@@ -1,5 +1,5 @@
 --- a/src/runtime/runtime.c	2026-12-25 07:26:00.657196216 +0500
-+++ b/src/runtime/runtime.c	2026-12-25 07:26:00.675435595 +0500
++++ b/src/runtime/runtime.c	2026-12-25 08:23:58.159401650 +0500
 @@ -1463,6 +1463,27 @@
      }
  }
@@ -47,3 +47,12 @@
      if (getenv("APPIMAGE_EXTRACT_AND_RUN") != NULL || (arg && strcmp(arg, "appimage-extract-and-run") == 0)) {
          char* hexlified_digest = NULL;
  
+@@ -1628,7 +1661,7 @@
+             strcat(apprun_path, apprun_fname);
+ 
+             // create copy of argument list without the --appimage-extract-and-run parameter
+-            char* new_argv[argc];
++            char* new_argv[argc + 1]; /* Kinoklip: room for the NULL when started through the variable */
+             int new_argc = 0;
+             new_argv[new_argc++] = strdup(apprun_path);
+             for (int i = 1; i < argc; ++i) {
