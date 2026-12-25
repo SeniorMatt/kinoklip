@@ -6,6 +6,7 @@
 #include <QCryptographicHash>
 #include <QFile>
 
+#include <algorithm>
 #include <array>
 #include <vector>
 
@@ -90,6 +91,24 @@ bool parseChecksum(const QString& text, Checksum& out)
         }
     }
     return false;
+}
+
+QByteArray digestBytes(Checksum c, const QString& text)
+{
+    if (c != Checksum::C4)
+        return QByteArray::fromHex(text.toLatin1());
+    static const QString alphabet
+        = QStringLiteral("123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz");
+    QByteArray number(64, 0);
+    for (qsizetype i = 2; i < text.size(); ++i) { // after "c4"
+        unsigned carry = unsigned(std::max<qsizetype>(alphabet.indexOf(text.at(i)), 0));
+        for (int pos = 63; pos >= 0; --pos) {
+            const unsigned value = unsigned(static_cast<unsigned char>(number.at(pos))) * 58 + carry;
+            number[pos] = char(value & 0xff);
+            carry = value >> 8;
+        }
+    }
+    return number;
 }
 
 bool usableInMhl(Checksum c)

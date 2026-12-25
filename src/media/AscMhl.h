@@ -47,9 +47,11 @@ struct History
 [[nodiscard]] History load(const QString& folder);
 
 /// Writes the next generation (and the chain file) under "<folder>/ascmhl".
-/// @p process is "transfer", "in-place" or "flatten".
-bool writeGeneration(
-    const QString& folder, const QList<Entry>& entries, const QString& process, QString* error);
+/// @p process is "transfer", "in-place" or "flatten". With @p directoryHashes (@p entries are
+/// every file of the folder) the manifest also gets the content and structure hash of the folder
+/// and of each sub-folder.
+bool writeGeneration(const QString& folder, const QList<Entry>& entries, const QString& process,
+    QString* error, bool directoryHashes = true);
 
 /// Whether @p relative is left out of a history (the ascmhl folder itself, .DS_Store, patterns).
 [[nodiscard]] bool isIgnored(const QString& relative, const QStringList& patterns);

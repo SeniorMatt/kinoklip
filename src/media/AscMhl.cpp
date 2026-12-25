@@ -151,6 +151,71 @@ void listFiles(const QString& folder, const QString& under, const QStringList& i
     }
 }
 
+/// The two hashes of a folder: of its children's content hashes, and of (name + hash) of each.
+struct FolderHash
+{
+    QString content;
+    QString structure;
+};
+
+QString hashOfList(clone::Checksum type, QStringList texts)
+{
+    texts.sort();
+    clone::Hasher h(type);
+    for (const QString& text : std::as_const(texts)) {
+        const QByteArray bytes = clone::digestBytes(type, text);
+        h.add(bytes.constData(), bytes.size());
+    }
+    return h.text();
+}
+
+/// The hashes of every folder of @p files ("" is the root); @p files maps a path to its hash.
+QMap<QString, FolderHash> folderHashes(clone::Checksum type, const QMap<QString, QString>& files)
+{
+    struct Children
+    {
+        QStringList content;
+        QStringList structure;
+    };
+    QMap<QString, Children> folders;
+    folders[QString()];
+    auto parentOf = [](const QString& path) {
+        const qsizetype slash = path.lastIndexOf(QLatin1Char('/'));
+        return slash < 0 ? QString() : path.left(slash);
+    };
+    auto child = [&](const QString& path, const QString& content, const QString& structure) {
+        const QByteArray bytes = path.section(QLatin1Char('/'), -1).toUtf8()
+            + clone::digestBytes(type, structure);
+        clone::Hasher h(type);
+        h.add(bytes.constData(), bytes.size());
+        Children& parent = folders[parentOf(path)];
+        parent.content << content;
+        parent.structure << h.text();
+    };
+    for (auto it = files.cbegin(); it != files.cend(); ++it) {
+        for (QString folder = parentOf(it.key()); !folder.isEmpty(); folder = parentOf(folder))
+            folders[folder];
+        child(it.key(), it.value(), it.value());
+    }
+    QStringList paths = folders.keys();
+    // The deepest first: a folder's hashes are its parent's children.
+    std::sort(paths.begin(), paths.end(), [](const QString& a, const QString& b) {
+        const auto depth = [](const QString& p) {
+            return p.isEmpty() ? 0 : p.count(QLatin1Char('/')) + 1;
+        };
+        return depth(a) > depth(b);
+    });
+    QMap<QString, FolderHash> out;
+    for (const QString& path : std::as_const(paths)) {
+        const Children c = folders.value(path);
+        const FolderHash hash {hashOfList(type, c.content), hashOfList(type, c.structure)};
+        out.insert(path, hash);
+        if (!path.isEmpty())
+            child(path, hash.content, hash.structure);
+    }
+    return out;
+}
+
 } // namespace
 
 bool hasHistory(const QString& folder)
@@ -248,8 +313,8 @@ QList<Entry> History::expected() const
     return files.values();
 }
 
-bool writeGeneration(
-    const QString& folder, const QList<Entry>& entries, const QString& process, QString* error)
+bool writeGeneration(const QString& folder, const QList<Entry>& entries, const QString& process,
+    QString* error, bool directoryHashes)
 {
     auto fail = [error](const QString& text) {
         if (error)
@@ -293,6 +358,43 @@ bool writeGeneration(
     xml.writeEndElement();
     xml.writeStartElement(QStringLiteral("processinfo"));
     xml.writeTextElement(QStringLiteral("process"), process);
+    // Folder hashes, one set per checksum type that every file has.
+    QMap<QString, QMap<QString, FolderHash>> folders; // type name (schema order by name) -> folders
+    if (directoryHashes && !entries.isEmpty()) {
+        for (const QString& format : kFormats) {
+            clone::Checksum type {};
+            if (!clone::parseChecksum(format, type))
+                continue;
+            QMap<QString, QString> files;
+            for (const Entry& e : entries)
+                for (const HashValue& h : e.hashes)
+                    if (h.format == format)
+                        files.insert(e.path, h.value);
+            if (files.size() == entries.size())
+                folders.insert(format, folderHashes(type, files));
+        }
+    }
+    auto writeFolder = [&](const QString& path) {
+        for (const char* part : {"content", "structure"}) {
+            xml.writeStartElement(QLatin1String(part));
+            for (const QString& format : kFormats) {
+                if (!folders.contains(format))
+                    continue;
+                const FolderHash hash = folders.value(format).value(path);
+                xml.writeStartElement(format);
+                xml.writeAttribute(QStringLiteral("hashdate"), isoTime(now));
+                xml.writeCharacters(
+                    qstrcmp(part, "content") == 0 ? hash.content : hash.structure);
+                xml.writeEndElement();
+            }
+            xml.writeEndElement();
+        }
+    };
+    if (!folders.isEmpty()) {
+        xml.writeStartElement(QStringLiteral("roothash"));
+        writeFolder(QString());
+        xml.writeEndElement();
+    }
     xml.writeStartElement(QStringLiteral("ignore"));
     for (const char* pattern : {".DS_Store", "ascmhl", "ascmhl/"})
         xml.writeTextElement(QStringLiteral("pattern"), QLatin1String(pattern));
@@ -300,7 +402,35 @@ bool writeGeneration(
     xml.writeEndElement();
     if (!entries.isEmpty()) {
         xml.writeStartElement(QStringLiteral("hashes"));
-        for (const Entry& e : entries) {
+        // Each folder's own element follows everything inside it.
+        QStringList open; // the folders around the file being written, outermost first
+        auto closeUpTo = [&](const QString& path) {
+            while (!open.isEmpty() && !path.startsWith(open.last() + QLatin1Char('/'))) {
+                const QString done = open.takeLast();
+                if (folders.isEmpty())
+                    continue;
+                xml.writeStartElement(QStringLiteral("directoryhash"));
+                xml.writeStartElement(QStringLiteral("path"));
+                const QDateTime modified = QFileInfo(folder + QLatin1Char('/') + done).lastModified();
+                if (modified.isValid())
+                    xml.writeAttribute(
+                        QStringLiteral("lastmodificationdate"), isoTime(modified));
+                xml.writeCharacters(done);
+                xml.writeEndElement();
+                writeFolder(done);
+                xml.writeEndElement();
+            }
+        };
+        QList<Entry> sorted = entries;
+        std::sort(sorted.begin(), sorted.end(), [](const Entry& a, const Entry& b) {
+            // By name, part by part, so a folder's files stay together.
+            return a.path.split(QLatin1Char('/')) < b.path.split(QLatin1Char('/'));
+        });
+        for (const Entry& e : std::as_const(sorted)) {
+            closeUpTo(e.path);
+            const QStringList parts = e.path.split(QLatin1Char('/'));
+            for (qsizetype i = open.size(); i + 1 < parts.size(); ++i)
+                open << parts.mid(0, i + 1).join(QLatin1Char('/'));
             xml.writeStartElement(QStringLiteral("hash"));
             xml.writeStartElement(QStringLiteral("path"));
             xml.writeAttribute(QStringLiteral("size"), QString::number(e.size));
@@ -321,6 +451,7 @@ bool writeGeneration(
             }
             xml.writeEndElement();
         }
+        closeUpTo(QString());
         xml.writeEndElement();
     }
     xml.writeEndElement();

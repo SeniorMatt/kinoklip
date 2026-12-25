@@ -303,8 +303,9 @@ Result run(const Job& job, const Progress& progress)
                 if (entries == manifests.constEnd())
                     continue;
                 QString problem;
+                // Folder hashes only when the manifest has every file of the folder.
                 if (!mhl::writeGeneration(QDir(d).filePath(root), entries.value(),
-                        QStringLiteral("transfer"), &problem))
+                        QStringLiteral("transfer"), &problem, result.failures.isEmpty()))
                     result.failures << QStringLiteral("%1/ascmhl: %2").arg(root, problem);
             }
         }

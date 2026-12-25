@@ -607,6 +607,23 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
         }
         dialog = std::move(manage);
         delayMs = kDialogSettleDelayMs;
+    } else if (target == QLatin1String("clone-tool")) {
+        dialog = std::make_unique<CloneToolDialog>(&window);
+        delayMs = kDialogSettleDelayMs;
+    } else if (target == QLatin1String("remote-computers")) {
+        dialog = std::make_unique<RemoteComputersDialog>(&window);
+        delayMs = kDialogSettleDelayMs;
+    } else if (target == QLatin1String("merge-changes")) {
+        // KK_SCREENSHOT_MERGE=<base.kkproj>,<theirs.kkproj> fills the list.
+        const QString file = ctx.project->filePath();
+        auto merge = std::make_unique<MergeProjectDialog>(
+            ctx.project->documentJson(file), file, &window);
+        const QStringList pair = qEnvironmentVariable("KK_SCREENSHOT_MERGE")
+                                     .split(QLatin1Char(','), Qt::SkipEmptyParts);
+        if (pair.size() == 2)
+            merge->setFiles(pair.at(0), pair.at(1));
+        dialog = std::move(merge);
+        delayMs = kDialogSettleDelayMs;
     } else if (target == QLatin1String("bug-report")) {
         // Help > Report a Bug or Inconsistency (what this machine would share).
         dialog = std::make_unique<BugReportDialog>(bugreport::collect(), &window);

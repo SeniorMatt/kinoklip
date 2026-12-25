@@ -229,6 +229,41 @@ private slots:
         QVERIFY(mhl::load(root).errors.join('\n').contains(QStringLiteral("was changed")));
     }
 
+    void folderHashesMatchTheReferenceTool()
+    {
+        QTemporaryDir dir;
+        const QString root = dir.filePath(QStringLiteral("A002R2EC"));
+        copySample(root);
+        const mhl::History history = mhl::load(root);
+        QString error;
+        QVERIFY2(mhl::writeGeneration(
+                     root, history.expected(), QStringLiteral("in-place"), &error),
+            qPrintable(error));
+        const QStringList manifests = QDir(root + QStringLiteral("/ascmhl"))
+                                          .entryList({QStringLiteral("0003_*.mhl")});
+        QCOMPARE(manifests.size(), 1);
+        const QByteArray text = readFile(root + QStringLiteral("/ascmhl/") + manifests.first());
+        // The values the reference tool wrote for the same files.
+        const qsizetype rootAt = text.indexOf("<roothash>");
+        const qsizetype folderAt = text.indexOf("<directoryhash>");
+        QVERIFY(rootAt > 0 && folderAt > rootAt);
+        const QByteArray rootPart = text.mid(rootAt, text.indexOf("</roothash>") - rootAt);
+        QVERIFY2(rootPart.contains("8d02114c32e28cbe"), rootPart.constData());
+        QVERIFY2(rootPart.contains("f557f8ca8e5a88ef"), rootPart.constData());
+        const QByteArray folderPart
+            = text.mid(folderAt, text.indexOf("</directoryhash>") - folderAt);
+        QVERIFY(folderPart.contains(">Clips</path>"));
+        QVERIFY2(folderPart.contains("4c226b42e27d7af3"), folderPart.constData());
+        QVERIFY2(folderPart.contains("906faa843d591a9f"), folderPart.constData());
+        QVERIFY(mhl::load(root).errors.isEmpty());
+        QVERIFY(mhl::verify(root).ok);
+        // A C4 ID goes back to its bytes (folder hashes of a C4 history).
+        const QString c4 = QStringLiteral("c459dsjfscH38cYeXXYogktxf4Cd9ibshE3BHUo6a58hBXmRQdZr"
+                                          "AkZzsWcbWtDg5oQstpDuni4Hirj75GEmTc1sFT");
+        QCOMPARE(clone::digestBytes(clone::Checksum::C4, c4),
+            QCryptographicHash::hash({}, QCryptographicHash::Sha512));
+    }
+
     void transferWritesGenerations()
     {
         QTemporaryDir dir;

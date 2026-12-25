@@ -5,6 +5,7 @@
 
 #include "media/XxHash64.h"
 
+#include <QByteArray>
 #include <QList>
 #include <QString>
 #include <QStringList>
@@ -31,6 +32,8 @@ enum class Checksum {
 [[nodiscard]] QString checksumSuffix(Checksum c);
 /// The command line spelling (a suffix, "SHA-256" or "xxhash64"); false when unknown.
 [[nodiscard]] bool parseChecksum(const QString& text, Checksum& out);
+/// The bytes of a checksum's text form (hex, or the base 58 of a C4 ID).
+[[nodiscard]] QByteArray digestBytes(Checksum c, const QString& text);
 /// ASC MHL knows these: xxHash64, MD5, SHA-1 and C4.
 [[nodiscard]] bool usableInMhl(Checksum c);
 
