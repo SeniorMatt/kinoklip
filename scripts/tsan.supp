@@ -1,0 +1,7 @@
+# ThreadSanitizer: the libraries are not built with it, so what it sees of their own locking is
+# not to be trusted. Findings with our code in the stack stay.
+called_from_lib:libQt6Core.so
+called_from_lib:libQt6Gui.so
+called_from_lib:libQt6DBus.so
+called_from_lib:libonnxruntime.so
+called_from_lib:libgallium

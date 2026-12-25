@@ -25,6 +25,13 @@
    Kinoklip has no telemetry, analytics, automatic crash reports or update pings, and makes no
    network requests; see [privacy.md](privacy.md).
 
+## Undefined behaviour and data races
+`scripts/check_sanitizer.sh undefined` and `scripts/check_sanitizer.sh thread` build the tests with
+UndefinedBehaviorSanitizer or ThreadSanitizer, run them and list each finding once. On GitHub:
+run the "Linux build" workflow with `tests` = `ubsan` or `tsan` (`only` picks other tests).
+Libraries are not built with ThreadSanitizer; `scripts/tsan.supp` leaves out what it reports
+about them.
+
 ## Memory leaks
 Kinoklip plays long sessions (hours of editing, slow-motion playback, full-screen toggles, page
 switches), so a leak is a bug that ends in an out-of-memory kill (GitHub issue #8). Two checks

@@ -32,7 +32,7 @@ endif()
 # Sanitizers (docs/contributing.md, "Memory leaks"): -DKK_SANITIZE=address or address,undefined
 # adds -fsanitize to the application, the library and every test. Use a separate build folder
 # (build-asan); scripts/check_leaks.sh configures and runs it.
-set(KK_SANITIZE "" CACHE STRING "Sanitizers to build with: address, undefined or address,undefined")
+set(KK_SANITIZE "" CACHE STRING "Sanitizers to build with: address, undefined, address,undefined or thread")
 if(KK_SANITIZE)
   add_compile_options(-fsanitize=${KK_SANITIZE} -fno-omit-frame-pointer -fno-optimize-sibling-calls)
   add_link_options(-fsanitize=${KK_SANITIZE})

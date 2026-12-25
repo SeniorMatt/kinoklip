@@ -23,7 +23,8 @@ on:
         type: choice
         # leaks: the release checks of docs/contributing.md that full leaves out: the soak tests
         # (ctest -L soak) and LeakSanitizer (scripts/check_leaks.sh, its own build-asan build).
-        options: [none, quick, full, leaks]
+        # ubsan, tsan: scripts/check_sanitizer.sh, its own build.
+        options: [none, quick, full, leaks, ubsan, tsan]
         default: quick
       only:
         description: "Run only the ctest targets matching this regex (empty = the whole selection)"
@@ -115,9 +116,10 @@ jobs:
   build:
     needs: runtime
     runs-on: ubuntu-24.04
-    timeout-minutes: ${{ inputs.tests == 'leaks' && 330 || 150 }}
+    timeout-minutes: ${{ (inputs.tests == 'leaks' || inputs.tests == 'ubsan' || inputs.tests == 'tsan') && 330 || 150 }}
     container:
       image: debian:trixie
+      options: --security-opt seccomp=unconfined # ThreadSanitizer turns address randomisation off
       env:
         DEBIAN_FRONTEND: noninteractive
     outputs:
@@ -290,7 +292,7 @@ jobs:
       - name: Tests
         if: ${{ inputs.tests != 'none' }}
         run: |
-          cmake --build "$KK_BUILD_DIR" -j"$KK_JOBS"
+          case "${{ inputs.tests }}" in ubsan|tsan) ;; *) cmake --build "$KK_BUILD_DIR" -j"$KK_JOBS" ;; esac
           # tests/data holds only generated media (not in git); tests reach the sources through it ("tests/data/../..").
           mkdir -p tests/data/generated
           scripts/make_test_media.sh # some tests use the fixtures without a ctest fixture dependency
@@ -300,6 +302,13 @@ jobs:
             QT_QPA_PLATFORM=offscreen KK_JOBS="$KK_JOBS" scripts/check_leaks.sh "$GITHUB_WORKSPACE/build-asan"
             exit 0
           fi
+          case "${{ inputs.tests }}" in
+            ubsan|tsan)
+              rm -rf "$KK_BUILD_DIR" # disk room for the sanitizer build
+              SAN=$([ "${{ inputs.tests }}" = ubsan ] && echo undefined || echo thread)
+              KK_JOBS="$KK_JOBS" scripts/check_sanitizer.sh "$SAN" "$GITHUB_WORKSPACE/build-san" ${{ inputs.only && format('"{0}"', inputs.only) || '' }}
+              exit 0 ;;
+          esac
           if [ "${{ inputs.tests }}" = full ]; then SEL="-LE release"; else SEL="-L quick"; fi
           if [ -n "${{ inputs.only }}" ]; then SEL="-R ${{ inputs.only }}"; fi
           # Skipped: expect the Arch build's KDE Frameworks / Breeze / FreeType (the colour-scheme list and
@@ -316,7 +325,7 @@ jobs:
           fi
 
       - name: Timeline speed numbers
-        if: ${{ !cancelled() && inputs.tests != 'none' }}
+        if: ${{ !cancelled() && contains(fromJSON('["quick","full"]'), inputs.tests) }}
         continue-on-error: true
         env:
           QT_QPA_PLATFORM: offscreen
@@ -328,7 +337,7 @@ jobs:
       - name: OpenGL tests on an X server (Mesa llvmpipe)
         # "offscreen" has no OpenGL in this container, so the tests with the ctest label gl skip their graphics
         # cases above; here they run them on Mesa's software OpenGL.
-        if: ${{ !cancelled() && inputs.tests != 'none' && inputs.tests != 'leaks' }}
+        if: ${{ !cancelled() && contains(fromJSON('["quick","full"]'), inputs.tests) }}
         env:
           GALLIUM_DRIVER: llvmpipe
           LIBGL_ALWAYS_SOFTWARE: 1
@@ -342,7 +351,7 @@ jobs:
               -j2 --timeout 600 --no-tests=ignore --output-on-failure
 
       - name: Fractional display scales on an X server
-        if: ${{ !cancelled() && inputs.tests != 'none' }}
+        if: ${{ !cancelled() && contains(fromJSON('["quick","full"]'), inputs.tests) }}
         run: |
           cd "$KK_BUILD_DIR"
           status=0
@@ -357,7 +366,7 @@ jobs:
           exit $status
 
       - name: Speech engine speed (baseline CPU variant against the chosen one)
-        if: ${{ !cancelled() && inputs.tests != 'none' }}
+        if: ${{ !cancelled() && contains(fromJSON('["quick","full"]'), inputs.tests) }}
         continue-on-error: true
         env:
           QT_QPA_PLATFORM: offscreen
