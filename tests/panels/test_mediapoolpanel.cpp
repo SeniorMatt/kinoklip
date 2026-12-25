@@ -8,12 +8,16 @@
 #include "ui/common/Resources.h"
 #include "ui/mediapool/MediaPoolModel.h"
 #include "ui/mediapool/MediaPoolPanel.h"
+#include "media/MediaInfo.h"
+#include "ui/dialogs/SceneCutDialog.h"
 
 #include <QApplication>
 #include <QElapsedTimer>
 #include <QFile>
 #include <QLineEdit>
 #include <QListView>
+#include <QListWidget>
+#include <QProcess>
 #include <QMimeData>
 #include <QPainter>
 #include <QSettings>
@@ -401,6 +405,48 @@ private slots:
         QCOMPARE(files(f.project, panel.visibleMediaIds()).size(), 111); // 19, 190-199, 1900-1999
         qInfo("search filter over 2000 items: %lld ms", filterMs);
         QVERIFY(filterMs < 500);
+    }
+
+    // Detect Scene Cuts on a source clip: stopped and closed while it reads, then read to
+    // the end with a picture of every scene.
+    void sceneCutDialogReadsOnAThread()
+    {
+        if (QStandardPaths::findExecutable(QStringLiteral("ffmpeg")).isEmpty())
+            QSKIP("ffmpeg CLI not found; cannot make the test clip");
+        QTemporaryDir dir;
+        const QString path = dir.filePath(QStringLiteral("shots.mp4"));
+        QCOMPARE(QProcess::execute(QStringLiteral("ffmpeg"),
+                     {"-hide_banner", "-loglevel", "error", "-nostdin", "-y", "-f", "lavfi", "-i",
+                         "color=c=red:s=160x90:r=25:d=2", "-f", "lavfi", "-i",
+                         "testsrc2=s=160x90:r=25:d=2", "-f", "lavfi", "-i",
+                         "color=c=blue:s=160x90:r=25:d=2", "-filter_complex",
+                         "[0][1][2]concat=n=3:v=1:a=0", "-c:v", "libx264", "-g", "50",
+                         "-pix_fmt", "yuv420p", path}),
+            0);
+        PanelFixture f;
+        MediaItem item;
+        item.path = path;
+        item.name = QStringLiteral("Shots");
+        item.info = media::probe(path);
+        const QString id = f.project.mediaPool()->addItem(item);
+        {
+            SceneCutDialog dialog(f.project, id);
+            dialog.detect();
+            QVERIFY(dialog.isDetecting());
+            dialog.cancelDetection();
+            QTRY_VERIFY(!dialog.isDetecting());
+            QVERIFY(dialog.cutsUs().isEmpty()); // stopped: the list stays as it was
+            dialog.detect();
+        } // closed while reading
+        SceneCutDialog dialog(f.project, id);
+        dialog.detect();
+        QTRY_COMPARE_WITH_TIMEOUT(dialog.cutsUs().size(), 2, 30000);
+        auto* list = dialog.findChild<QListWidget*>(QStringLiteral("sceneList"));
+        QVERIFY(list);
+        QCOMPARE(list->count(), 3);
+        for (int i = 0; i < list->count(); ++i)
+            QTRY_VERIFY_WITH_TIMEOUT(!list->item(i)->icon().isNull(), 30000);
+        QCOMPARE(dialog.createSubclips(true).size(), 3);
     }
 };
 

@@ -426,6 +426,20 @@ private slots:
         QVERIFY(mc::isMulticamClip(f.clip(f.video), lk));
     }
 
+    void syncBinShowsEveryCameraAtThePlayhead()
+    {
+        Fixture f;
+        const auto lk = f.project.timelineLookup();
+        // Frame 100 (4 s): A is 4 s in, B started 2 s after A, C has no picture.
+        const QVector<mc::SyncedShot> shots = mc::syncedShots(f.data(), 100, lk);
+        QCOMPARE(shots.size(), 2);
+        QCOMPARE(shots[0].mediaId, QStringLiteral("a"));
+        QCOMPARE(shots[1].mediaId, QStringLiteral("b"));
+        QCOMPARE(shots[0].inUs - shots[1].inUs, int64_t(2'000'000));
+        QVERIFY(shots[0].outUs > shots[0].inUs);
+        QVERIFY(mc::syncedShots(f.data(), 100000, lk).isEmpty());
+    }
+
     void flatten()
     {
         Fixture f;

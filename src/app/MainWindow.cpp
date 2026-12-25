@@ -2,6 +2,8 @@
 // MainWindow implementation: window chrome, page switching, panel toggles, persistence.
 #include "app/MainWindow.h"
 #include "app/HoldTool.h"
+#include "playback/Metronome.h"
+#include "ui/audio/MetronomeDialog.h"
 #include "ui/dialogs/BurnInDialog.h"
 #include "ui/timeline/BoringDetector.h"
 #include "ui/common/VimInput.h"
@@ -1253,6 +1255,12 @@ void MainWindow::connectAppActions()
         else
             showNormal();
     });
+    // The metronome is there before the Audio page is built.
+    Metronome::shared().load();
+    connect(actions.action(QStringLiteral("audio.metronome")), &QAction::toggled, this,
+        [](bool on) { Metronome::shared().setOn(on); });
+    connect(actions.action(QStringLiteral("audio.metronome_settings")), &QAction::triggered,
+        this, [this] { metronome::editSettings(this); });
     connect(actions.action(QStringLiteral("view.data_burn_in")), &QAction::triggered, this,
         [this] {
             // One panel, kept beside the viewer.

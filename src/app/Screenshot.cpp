@@ -15,6 +15,11 @@
 #include "core/CompOps.h"
 #include "core/NodeRegistry.h"
 #include "render/Model3D.h"
+#include "ui/audio/MetronomeDialog.h"
+#include "ui/dialogs/BurnInDialog.h"
+#include "ui/dialogs/SceneCutDialog.h"
+#include "ui/dialogs/SubclipDialog.h"
+#include "ui/timeline/BoringDetector.h"
 #include "ui/common/PanelFrame.h"
 #include "ui/common/FontPicker.h"
 #include "ui/comp/NodeEditor.h"
@@ -590,6 +595,83 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
         dialog = std::make_unique<NewProjectDialog>(QStringLiteral("Untitled Project"), &window);
     } else if (target == QLatin1String("export-archive")) {
         dialog = ProjectController::archiveDialog(&window);
+    } else if (target == QLatin1String("edit-subclip") || target == QLatin1String("scene-cuts")) {
+        // Edit Subclip / Detect Scene Cuts of the first video file of the media pool.
+        QString video;
+        for (const MediaItem& m : ctx.project->mediaPool()->state().items) {
+            if (video.isEmpty() && m.kind == MediaItemKind::Video && !m.isSubclip())
+                video = m.id;
+        }
+        if (video.isEmpty()) {
+            std::fprintf(stderr, "%s: needs a project with a video file\n", qPrintable(target));
+            return 2;
+        }
+        if (target == QLatin1String("edit-subclip")) {
+            const int64_t length = ctx.project->mediaPool()->item(video)->info.durationUs;
+            const QString sub = ctx.project->makeSubclip(video, length / 4, length / 2);
+            dialog = subclip::makeDialog(*ctx.project, sub, &window);
+            delayMs = kDialogSettleDelayMs;
+        } else {
+            auto cuts = std::make_unique<SceneCutDialog>(*ctx.project, video, &window);
+            cuts->detect();
+            dialog = std::move(cuts);
+            delayMs = kDialogSettleDelayMs * 4; // the search, then the pictures
+        }
+    } else if (target == QLatin1String("burn-in")) {
+        BurnInSettings burn = ctx.project->burnIn();
+        burn.items[0].on = true;
+        burn.items[3].on = true;
+        ctx.project->setBurnIn(burn);
+        dialog = std::make_unique<BurnInDialog>(*ctx.project, ctx.selection, &window);
+        delayMs = kDialogSettleDelayMs;
+    } else if (target == QLatin1String("edit-checks")) {
+        // The Edit page with the burn-in in the viewer and the Boring Detector's marks.
+        window.setCurrentPage(QStringLiteral("edit"));
+        BurnInSettings burn = ctx.project->burnIn();
+        for (const int i : {0, 3, 4})
+            burn.items[i].on = true;
+        ctx.project->setBurnIn(burn);
+        ctx.actions->action(QStringLiteral("view.boring_detector"))->setChecked(true);
+        delayMs = kDialogSettleDelayMs * 2;
+    } else if (target == QLatin1String("cut-syncbin")) {
+        // The Cut page's Sync Bin over a multicam clip of the project's video files.
+        QVector<multicam::AngleSource> sources;
+        for (const MediaItem& m : ctx.project->mediaPool()->state().items) {
+            if (m.kind == MediaItemKind::Video && !m.isSubclip() && sources.size() < 4)
+                sources.append({m.id, multicam::defaultAngleName(m.name), m.info, 0, 0});
+        }
+        const ProjectSettings settings = ctx.project->settings();
+        const quint64 uid = sources.isEmpty()
+            ? 0
+            : ctx.project->createMulticamClip(sources, QStringLiteral("Multicam"), settings.fps,
+                  settings.width, settings.height);
+        const auto lookup = ctx.project->timelineLookup();
+        const TimelineData* mc = uid ? lookup(uid) : nullptr;
+        if (!mc) {
+            std::fprintf(stderr, "cut-syncbin: needs a project with video files\n");
+            return 2;
+        }
+        ClipData clip = multicam::makeMulticamClip(*mc, ctx.project->timelineItemId(uid), 0);
+        clip.id = 1'000'000;
+        TimelineData data = ctx.project->timeline()->data();
+        for (auto* tracks : {&data.videoTracks, &data.audioTracks}) {
+            for (TrackData& track : *tracks)
+                track.clips.clear();
+        }
+        data.videoTracks[0].clips = {clip};
+        ctx.project->beginEdit(QStringLiteral("Screenshot"));
+        ctx.project->timeline()->mutableData() = std::move(data);
+        ctx.project->endEdit();
+        window.setCurrentPage(QStringLiteral("cut"));
+        ctx.project->timeline()->setPlayhead(clip.duration / 2);
+        ctx.actions->action(QStringLiteral("cut.sync_bin"))->setChecked(true);
+        delayMs = kDialogSettleDelayMs * 3;
+    } else if (target == QLatin1String("boring-limits")) {
+        dialog = boring::makeLimitsDialog(&window);
+        delayMs = kDialogSettleDelayMs;
+    } else if (target == QLatin1String("metronome")) {
+        dialog = metronome::makeDialog(&window);
+        delayMs = kDialogSettleDelayMs;
     } else if (target == QLatin1String("pack-project")) {
         dialog = ProjectController::packDialog(&window);
     } else if (base == QLatin1String("media-management")) {

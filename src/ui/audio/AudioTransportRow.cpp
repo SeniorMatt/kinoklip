@@ -18,7 +18,6 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QPainter>
-#include "playback/Metronome.h"
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QDoubleSpinBox>
@@ -27,7 +26,6 @@
 #include <QSlider>
 #include <QSpinBox>
 #include <cmath>
-#include <QCoreApplication>
 #include <QToolButton>
 #include <QVBoxLayout>
 
@@ -81,45 +79,6 @@ QToolButton* actionButton(QWidget* parent, const AppContext& ctx, const char* id
     b->setProperty("kkFrameless", true); // no plate: the icon alone, lit while on
     b->setFixedSize(kButtonSize, kButtonSize);
     return b;
-}
-
-/// Tempo, bar and level of the metronome; applied while they are changed.
-void editMetronome(QWidget* parent)
-{
-    const auto tr = [](const char* text) {
-        return QCoreApplication::translate("kk::AudioTransportRow", text);
-    };
-    Metronome& m = Metronome::shared();
-    QDialog dialog(parent);
-    dialog.setObjectName(QStringLiteral("MetronomeDialog"));
-    dialog.setWindowTitle(tr("Metronome"));
-    auto* form = new QFormLayout(&dialog);
-    auto* tempo = new QDoubleSpinBox(&dialog);
-    tempo->setObjectName(QStringLiteral("metronomeBpm"));
-    tempo->setRange(Metronome::kMinBpm, Metronome::kMaxBpm);
-    tempo->setValue(m.bpm());
-    auto* beats = new QSpinBox(&dialog);
-    beats->setObjectName(QStringLiteral("metronomeBeats"));
-    beats->setRange(1, Metronome::kMaxBeats);
-    beats->setValue(m.beatsPerBar());
-    auto* level = new QSlider(Qt::Horizontal, &dialog);
-    level->setObjectName(QStringLiteral("metronomeLevel"));
-    level->setRange(0, 100);
-    level->setValue(int(std::lround(m.level() * 100)));
-    form->addRow(tr("Beats per minute"), tempo);
-    form->addRow(tr("Beats per bar"), beats);
-    form->addRow(tr("Level"), level);
-    auto* buttons = new QDialogButtonBox(QDialogButtonBox::Close, &dialog);
-    form->addRow(buttons);
-    QObject::connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
-    QObject::connect(tempo, &QDoubleSpinBox::valueChanged, &dialog,
-        [&m](double v) { m.setBpm(v); });
-    QObject::connect(beats, &QSpinBox::valueChanged, &dialog,
-        [&m](int v) { m.setBeatsPerBar(v); });
-    QObject::connect(level, &QSlider::valueChanged, &dialog,
-        [&m](int v) { m.setLevel(v / 100.0); });
-    dialog.exec();
-    m.save();
 }
 
 } // namespace
@@ -212,24 +171,23 @@ AudioTransportRow::AudioTransportRow(AppContext& ctx, MixerController* mixer, QW
         });
         buttons->addWidget(adr);
     }
-    {
-        // Metronome: clicks on the beats while the timeline plays; never exported.
-        Metronome::shared().load();
+    if (ctx.actions && ctx.actions->contains(QStringLiteral("audio.metronome"))) {
+        // Metronome: the registry's command as a button, its settings in the button's menu.
+        QAction* action = ctx.actions->action(QStringLiteral("audio.metronome"));
         auto* click = new QToolButton(row);
         click->setObjectName(QStringLiteral("AudioMetronomeButton"));
         click->setText(tr("Click"));
         click->setToolTip(tr("Metronome: clicks on the beats while the timeline plays"));
         click->setCheckable(true);
-        click->setChecked(Metronome::shared().on());
+        click->setChecked(action->isChecked());
         click->setAutoRaise(true);
         click->setFocusPolicy(Qt::NoFocus);
         click->setPopupMode(QToolButton::MenuButtonPopup);
         auto* menu = new QMenu(click);
-        menu->addAction(tr("Metronome Settings…"), click,
-            [click] { editMetronome(click->window()); });
+        menu->addAction(ctx.actions->action(QStringLiteral("audio.metronome_settings")));
         click->setMenu(menu);
-        connect(click, &QToolButton::toggled, click,
-            [](bool on) { Metronome::shared().setOn(on); });
+        connect(click, &QToolButton::toggled, action, &QAction::setChecked);
+        connect(action, &QAction::toggled, click, &QToolButton::setChecked);
         buttons->addWidget(click);
     }
     h->addLayout(buttons);

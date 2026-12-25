@@ -186,8 +186,12 @@ void applyCuts(QJsonObject& root, const QHash<QString, MediaCut>& cuts)
                             continue;
                         clip[QLatin1String("sourceInUs")] = qint64(
                             clip.value(QLatin1String("sourceInUs")).toInteger() - cut->offsetUs);
-                        if (clip.value(QLatin1String("sourceDurationUs")).toInteger() > 0)
-                            clip[QLatin1String("sourceDurationUs")] = qint64(cut->durationUs);
+                        // The upper bound: the end of the cut file, or a subclip's limit.
+                        const qint64 bound
+                            = clip.value(QLatin1String("sourceDurationUs")).toInteger();
+                        if (bound > 0)
+                            clip[QLatin1String("sourceDurationUs")] = std::min<qint64>(
+                                cut->durationUs, bound - cut->offsetUs);
                         if (clip.contains(QLatin1String("sourceStartUs")))
                             clip[QLatin1String("sourceStartUs")] = qint64(std::max<qint64>(0,
                                 clip.value(QLatin1String("sourceStartUs")).toInteger()

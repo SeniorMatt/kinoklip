@@ -225,6 +225,37 @@ bool isMulticamClip(const ClipData& clip, const compound::TimelineLookup& lookup
     return multicamOf(clip, lookup) != nullptr;
 }
 
+QVector<SyncedShot> syncedShots(
+    const TimelineData& data, int64_t frame, const compound::TimelineLookup& lookup)
+{
+    QVector<SyncedShot> shots;
+    const quint64 id = multicamClipAt(data, frame, lookup);
+    if (id == 0)
+        return shots;
+    const ClipData* outer = editops::clipById(data, id);
+    const TimelineData* mc = outer ? lookup(outer->nestedUid) : nullptr;
+    if (!mc)
+        return shots;
+    const int64_t inside = nestedFrameAt(*outer, frame, data.fps, mc->fps);
+    const int64_t leftUs = framesToUs(outer->start + outer->duration - frame, data.fps);
+    for (int angle = 0; angle < int(mc->videoTracks.size()); ++angle) {
+        for (const ClipData& c : mc->videoTracks[angle].clips) {
+            if (c.kind != ClipKind::Media || inside < c.start || inside >= c.start + c.duration)
+                continue;
+            SyncedShot shot;
+            shot.angle = angle;
+            shot.name = angleName(*mc, angle);
+            shot.mediaId = c.mediaId;
+            shot.inUs = c.sourceTimeUsAt(inside, mc->fps);
+            shot.outUs = shot.inUs
+                + std::min(leftUs, framesToUs(c.start + c.duration - inside, mc->fps));
+            shots.append(shot);
+            break;
+        }
+    }
+    return shots;
+}
+
 quint64 multicamClipAt(const TimelineData& data, int64_t frame,
     const compound::TimelineLookup& lookup, bool preferAudio)
 {

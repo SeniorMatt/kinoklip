@@ -61,35 +61,43 @@ QColor markColor(Mark mark)
                               : QColor(0, 0, 0, 0);
 }
 
-bool editLimits(QWidget* parent)
+std::unique_ptr<QDialog> makeLimitsDialog(QWidget* parent)
 {
     const auto tr = [](const char* text) {
         return QCoreApplication::translate("kk::BoringDetector", text);
     };
-    Limits l = limits();
-    QDialog dialog(parent);
-    dialog.setObjectName(QStringLiteral("BoringDetectorDialog"));
-    dialog.setWindowTitle(tr("Boring Detector"));
-    auto* form = new QFormLayout(&dialog);
-    auto* longer = new QDoubleSpinBox(&dialog);
+    const Limits l = limits();
+    auto dialog = std::make_unique<QDialog>(parent);
+    dialog->setObjectName(QStringLiteral("BoringDetectorDialog"));
+    dialog->setWindowTitle(tr("Boring Detector"));
+    auto* form = new QFormLayout(dialog.get());
+    auto* longer = new QDoubleSpinBox(dialog.get());
     longer->setObjectName(QStringLiteral("boringLong"));
     longer->setRange(0.5, 3600);
     longer->setValue(l.longSeconds);
-    auto* shorter = new QSpinBox(&dialog);
+    auto* shorter = new QSpinBox(dialog.get());
     shorter->setObjectName(QStringLiteral("boringShort"));
     shorter->setRange(1, 1000);
     shorter->setValue(l.shortFrames);
     form->addRow(tr("Mark clips longer than (seconds)"), longer);
     form->addRow(tr("Mark jump cuts shorter than (frames)"), shorter);
     auto* buttons
-        = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
+        = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, dialog.get());
     form->addRow(buttons);
-    QObject::connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
-    QObject::connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
-    if (dialog.exec() != QDialog::Accepted)
+    QObject::connect(buttons, &QDialogButtonBox::accepted, dialog.get(), &QDialog::accept);
+    QObject::connect(buttons, &QDialogButtonBox::rejected, dialog.get(), &QDialog::reject);
+    return dialog;
+}
+
+bool editLimits(QWidget* parent)
+{
+    const auto dialog = makeLimitsDialog(parent);
+    if (dialog->exec() != QDialog::Accepted)
         return false;
-    l.longSeconds = longer->value();
-    l.shortFrames = shorter->value();
+    Limits l;
+    l.longSeconds
+        = dialog->findChild<QDoubleSpinBox*>(QStringLiteral("boringLong"))->value();
+    l.shortFrames = dialog->findChild<QSpinBox*>(QStringLiteral("boringShort"))->value();
     setLimits(l);
     return true;
 }

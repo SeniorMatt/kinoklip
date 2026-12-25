@@ -2,6 +2,8 @@
 // CutPage layout and wiring.
 #include "app/pages/CutPage.h"
 
+#include "ui/cut/SyncBinView.h"
+
 #include "core/MediaPool.h"
 #include "core/Project.h"
 #include "core/Timeline.h"
@@ -96,6 +98,11 @@ CutPage::CutPage(AppContext& ctx, TimelineController* controller, QWidget* paren
     m_editor = new CutEditor(ctx, controller, this);
     m_review = new FastReview(ctx, this);
 
+    m_syncBin = new SyncBinView(ctx, controller);
+    m_syncBin->hide();
+    setPanelInfo(m_syncBin, tr("Sync Bin"),
+        tr("All cameras of the multicam clip under the playhead, at the same moment."));
+
     const Sizes size = sizes();
     m_topRow = new PanelSplitter(Qt::Horizontal);
     m_timelines = new PanelSplitter(Qt::Vertical);
@@ -107,6 +114,7 @@ CutPage::CutPage(AppContext& ctx, TimelineController* controller, QWidget* paren
         poolLayout->setContentsMargins(0, 0, 0, 0);
         poolLayout->setSpacing(0);
         poolLayout->addWidget(m_mediaPool, 1);
+        poolLayout->addWidget(m_syncBin, 1);
         poolLayout->addWidget(m_toolBar);
         m_topRow->addWidget(poolColumn);
         // The detail timeline under its 38 px tool row.
@@ -121,7 +129,12 @@ CutPage::CutPage(AppContext& ctx, TimelineController* controller, QWidget* paren
         m_main->addWidget(m_topRow);
         m_main->addWidget(m_timelines);
     } else {
-        m_topRow->addWidget(m_mediaPool);
+        auto* left = new QWidget;
+        auto* leftLayout = new QVBoxLayout(left);
+        leftLayout->setContentsMargins(0, 0, 0, 0);
+        leftLayout->addWidget(m_mediaPool, 1);
+        leftLayout->addWidget(m_syncBin, 1);
+        m_topRow->addWidget(left);
         m_timelines->addWidget(m_overview);
         m_timelines->addWidget(m_lower);
         auto* bottom = new QWidget;
@@ -153,6 +166,11 @@ CutPage::CutPage(AppContext& ctx, TimelineController* controller, QWidget* paren
 
     // ---- Smart edits ----
     m_editor->setMaterialProvider([this]() -> QVector<SourceSelection> {
+        if (!m_syncBin->isHidden()) {
+            const QVector<SourceSelection> camera = m_syncBin->material();
+            if (!camera.isEmpty())
+                return camera;
+        }
         QVector<SourceSelection> material = m_viewer->sourceMaterial();
         if (material.isEmpty() && m_viewer->mode() == CutViewer::Mode::Timeline) {
             // Timeline mode: the media pool selection, whole clips, in view order.
@@ -253,6 +271,13 @@ void CutPage::connectActions()
             m_review->setActive(on);
         });
         connect(m_review, &FastReview::activeChanged, review, &QAction::setChecked);
+    }
+    if (QAction* sync = registryAction(m_ctx, "cut.sync_bin")) {
+        // The Sync Bin takes the media pool's place.
+        connect(sync, &QAction::toggled, this, [this](bool on) {
+            m_syncBin->setVisible(on);
+            m_mediaPool->setVisible(!on);
+        });
     }
     // The registry zoom keys zoom the lower timeline here (the Edit page's view stays put).
     for (const auto& [id, zoomIn] :

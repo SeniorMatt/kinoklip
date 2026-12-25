@@ -278,6 +278,87 @@ private Q_SLOTS:
 #endif
     }
 
+    // A subclip and its file: an archive and Media Management cut to what is used, the
+    // limits move with the cut and the clips show the same frames.
+    void trimmedSubclipsShowTheSameFrames_data()
+    {
+        QTest::addColumn<bool>("archive");
+        QTest::newRow("archive") << true;
+        QTest::newRow("media management") << false;
+    }
+
+    void trimmedSubclipsShowTheSameFrames()
+    {
+        QFETCH(bool, archive);
+        QTemporaryDir dir;
+        QVERIFY(QDir(dir.path()).mkpath("src"));
+        const QString source = dir.filePath("src/clip.mp4");
+        QVERIFY(QFile::copy(test::fixture("h264_25fps.mp4"), source));
+        QJsonObject sub = fileItem("s", source);
+        sub.insert(QStringLiteral("subInUs"), 5'000'000);
+        sub.insert(QStringLiteral("subOutUs"), 9'000'000);
+        ClipData used = clip(1, "s", 0, 25, 6'000'000);
+        used.sourceStartUs = 5'000'000;
+        used.sourceDurationUs = 9'000'000;
+        const QJsonObject root = document({fileItem("a", source), sub}, {timeline(1, {used})});
+        const QByteArray json = QJsonDocument(root).toJson();
+
+        SelectionOptions selection;
+        selection.usedOnly = true;
+        selection.trim = true;
+        selection.handleFrames = 5;
+        QJsonObject stored;
+        QString cut;
+        if (archive) {
+            ArchiveOptions options;
+            options.selection = selection;
+            const ArchiveResult result = exportArchive(
+                json, dir.path(), "p", dir.filePath("p.dra"), options);
+            QVERIFY2(result.status == Status::Ok, qPrintable(result.error));
+            QCOMPARE(result.trimmedMedia, 1);
+            QFile project(result.projectFile);
+            QVERIFY(project.open(QIODevice::ReadOnly));
+            stored = QJsonDocument::fromJson(project.readAll()).object();
+            cut = QDir(dir.filePath("p.dra")).filePath(stored.value("mediaPool").toObject()
+                    .value("items").toArray().at(0).toObject().value("relativePath").toString());
+        } else {
+            transfer::Options options;
+            options.relink = true;
+            options.selection = selection;
+            options.folder = dir.filePath("moved");
+            const transfer::Result result = transfer::run(json, dir.path(), options);
+            QVERIFY2(result.status == Status::Ok, qPrintable(result.error));
+            stored = QJsonDocument::fromJson(result.json).object();
+            cut = stored.value("mediaPool").toObject().value("items").toArray().at(0)
+                      .toObject().value("path").toString();
+            if (QFileInfo(cut).isRelative())
+                cut = dir.filePath(cut);
+        }
+        const QJsonArray items = stored.value("mediaPool").toObject().value("items").toArray();
+        const QJsonObject kept = items.at(0).toObject();
+        QCOMPARE(kept.value("id").toString(), QStringLiteral("s")); // the unused file is gone
+        QVERIFY(QFileInfo(cut).size() < QFileInfo(source).size());
+        TimelineData after;
+        QString error;
+        QVERIFY(serialization::timelineFromJson(
+            stored.value("timelines").toArray().at(0).toObject(), after, &error));
+        const ClipData& now = after.videoTracks[0].clips[0];
+        const qint64 offset = used.sourceInUs - now.sourceInUs;
+        QVERIFY(offset > 0);
+        QCOMPARE(now.sourceStartUs, std::max<qint64>(0, 5'000'000 - offset));
+        QVERIFY(now.sourceDurationUs <= 9'000'000 - offset);
+        QCOMPARE(kept.value("subInUs").toInteger(), now.sourceStartUs);
+        QVERIFY(kept.value("subOutUs").toInteger() > now.sourceInUs);
+        media::VideoDecoder a;
+        media::VideoDecoder b;
+        QVERIFY(a.open(source));
+        QVERIFY2(b.open(cut), qPrintable(cut));
+        for (int64_t f = 0; f < 25; ++f)
+            QVERIFY2(a.frameAt(used.sourceTimeUsAt(f, kFps))
+                    == b.frameAt(now.sourceTimeUsAt(f, kFps)),
+                qPrintable(QStringLiteral("frame %1").arg(f)));
+    }
+
     void singleFileHoldsImageSequences()
     {
         const QDir dir(m_dir.filePath("seq"));

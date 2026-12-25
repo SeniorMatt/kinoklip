@@ -9,6 +9,8 @@ class QSplitter;
 
 namespace kk {
 
+class SyncBinView;
+
 struct AppContext;
 class CutEditor;
 class CutOverview;
@@ -77,6 +79,7 @@ private:
     AppContext& m_ctx;
     TimelineController* m_controller = nullptr;
     MediaPoolPanel* m_mediaPool = nullptr;
+    SyncBinView* m_syncBin = nullptr;
     CutViewer* m_viewer = nullptr;
     CutToolBar* m_toolBar = nullptr;
     CutOverview* m_overview = nullptr;

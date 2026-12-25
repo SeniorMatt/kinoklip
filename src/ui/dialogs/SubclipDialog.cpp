@@ -15,39 +15,50 @@
 
 namespace kk::subclip {
 
-bool edit(Project& project, const QString& mediaId, QWidget* parent)
+namespace {
+
+QString translated(const char* text)
 {
-    const auto tr = [](const char* text) {
-        return QCoreApplication::translate("kk::SubclipDialog", text);
-    };
+    return QCoreApplication::translate("kk::SubclipDialog", text);
+}
+
+Rational rateOf(const MediaItem& item)
+{
+    return item.info.frameRate.isValid() ? item.info.frameRate : Rational {25, 1};
+}
+
+} // namespace
+
+std::unique_ptr<QDialog> makeDialog(Project& project, const QString& mediaId, QWidget* parent)
+{
     const MediaItem* item = project.mediaPool()->item(mediaId);
     if (!item || !item->isSubclip())
-        return false;
-    const Rational fps
-        = item->info.frameRate.isValid() ? item->info.frameRate : Rational {25, 1};
-    const QString oldIn = timecode::format(usToFrames(item->startUs(), fps), fps);
-    const QString oldOut = timecode::format(usToFrames(item->endUs(), fps), fps);
-
-    QDialog dialog(parent);
-    dialog.setObjectName(QStringLiteral("SubclipDialog"));
-    dialog.setWindowTitle(tr("Edit Subclip"));
-    auto* form = new QFormLayout(&dialog);
-    auto* in = new QLineEdit(oldIn, &dialog);
+        return nullptr;
+    const Rational fps = rateOf(*item);
+    auto dialog = std::make_unique<QDialog>(parent);
+    dialog->setObjectName(QStringLiteral("SubclipDialog"));
+    dialog->setWindowTitle(translated("Edit Subclip"));
+    auto* form = new QFormLayout(dialog.get());
+    auto* in = new QLineEdit(
+        timecode::format(usToFrames(item->startUs(), fps), fps), dialog.get());
     in->setObjectName(QStringLiteral("subclipIn"));
-    auto* out = new QLineEdit(oldOut, &dialog);
+    auto* out
+        = new QLineEdit(timecode::format(usToFrames(item->endUs(), fps), fps), dialog.get());
     out->setObjectName(QStringLiteral("subclipOut"));
-    auto* lift = new QCheckBox(tr("Remove the limits (use the whole clip)"), &dialog);
+    auto* lift
+        = new QCheckBox(translated("Remove the limits (use the whole clip)"), dialog.get());
     lift->setObjectName(QStringLiteral("subclipLift"));
-    form->addRow(tr("In"), in);
-    form->addRow(tr("Out"), out);
+    form->addRow(translated("In"), in);
+    form->addRow(translated("Out"), out);
     form->addRow(lift);
     auto* buttons
-        = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
+        = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, dialog.get());
     form->addRow(buttons);
-    QObject::connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
-    QObject::connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    QDialog* d = dialog.get();
+    QObject::connect(buttons, &QDialogButtonBox::accepted, d, &QDialog::accept);
+    QObject::connect(buttons, &QDialogButtonBox::rejected, d, &QDialog::reject);
     // OK only with two timecodes in the right order.
-    const auto validate = [&] {
+    const auto validate = [=] {
         const auto a = timecode::parse(in->text(), fps);
         const auto b = timecode::parse(out->text(), fps);
         buttons->button(QDialogButtonBox::Ok)
@@ -55,17 +66,30 @@ bool edit(Project& project, const QString& mediaId, QWidget* parent)
         in->setEnabled(!lift->isChecked());
         out->setEnabled(!lift->isChecked());
     };
-    QObject::connect(in, &QLineEdit::textChanged, &dialog, validate);
-    QObject::connect(out, &QLineEdit::textChanged, &dialog, validate);
-    QObject::connect(lift, &QCheckBox::toggled, &dialog, validate);
+    QObject::connect(in, &QLineEdit::textChanged, d, validate);
+    QObject::connect(out, &QLineEdit::textChanged, d, validate);
+    QObject::connect(lift, &QCheckBox::toggled, d, validate);
     validate();
-    if (dialog.exec() != QDialog::Accepted)
+    return dialog;
+}
+
+bool edit(Project& project, const QString& mediaId, QWidget* parent)
+{
+    const auto dialog = makeDialog(project, mediaId, parent);
+    if (!dialog)
         return false;
-    if (lift->isChecked())
+    const auto* in = dialog->findChild<QLineEdit*>(QStringLiteral("subclipIn"));
+    const auto* out = dialog->findChild<QLineEdit*>(QStringLiteral("subclipOut"));
+    const QString oldIn = in->text();
+    const QString oldOut = out->text();
+    if (dialog->exec() != QDialog::Accepted)
+        return false;
+    if (dialog->findChild<QCheckBox*>(QStringLiteral("subclipLift"))->isChecked())
         return project.setSubclipLimits(mediaId, 0, 0);
-    item = project.mediaPool()->item(mediaId);
+    const MediaItem* item = project.mediaPool()->item(mediaId);
     if (!item)
         return false;
+    const Rational fps = rateOf(*item);
     // An untouched field keeps its exact time (timecode rounds to whole frames).
     const int64_t inUs = in->text() == oldIn
         ? item->startUs()

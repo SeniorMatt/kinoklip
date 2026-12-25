@@ -463,6 +463,7 @@ const ActionSpec kActions[] = {
     {"cut", "cut.place_on_top",       QT_TRANSLATE_NOOP("kk::StandardActions", "Place on &Top"), "place_on_top"},
     {"cut", "cut.source_overwrite",   QT_TRANSLATE_NOOP("kk::StandardActions", "&Source Overwrite"), "source_overwrite"},
     {"cut", "-"},
+    {"cut", "cut.sync_bin",           QT_TRANSLATE_NOOP("kk::StandardActions", "S&ync Bin"), "", true},
     {"cut", "cut.fast_review",        QT_TRANSLATE_NOOP("kk::StandardActions", "&Fast Review"), "fast_review", true},
     {"cut", "-"},
     {"cut", "cut.viewer_source_clip", QT_TRANSLATE_NOOP("kk::StandardActions", "Viewer: Source &Clip"), "source_clip", true},
@@ -548,6 +549,8 @@ const ActionSpec kActions[] = {
     {"audio", "audio.add_vca",          QT_TRANSLATE_NOOP("kk::StandardActions", "Add &VCA Group")},
     {"audio", "audio.reset_loudness",   QT_TRANSLATE_NOOP("kk::StandardActions", "&Reset Loudness Meter")},
     {"audio", "-"},
+    {"audio", "audio.metronome",          QT_TRANSLATE_NOOP("kk::StandardActions", "Met&ronome"), "", true},
+    {"audio", "audio.metronome_settings", QT_TRANSLATE_NOOP("kk::StandardActions", "Metronome Settin&gs…")},
     {"audio", "audio.float_viewer",     QT_TRANSLATE_NOOP("kk::StandardActions", "&Float Viewer"), "", true},
 
     {"mediapool", "mediapool.generate_optimized", QT_TRANSLATE_NOOP("kk::StandardActions", "Generate Optimized Media")},

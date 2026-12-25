@@ -10,7 +10,7 @@ Resolve's documentation).
 - **likely**: believed correct, not verified against a running Resolve;
 - **unsure**: best guess; please correct in the keymap file (and here) if it differs.
 
-Counts: 463 commands; sure 108, likely 140, unsure 215.
+Counts: 466 commands; sure 108, likely 140, unsure 218.
 
 Mouse (EditBehaviour, Preferences > Editing): wheel scrolls the tracks vertically, Ctrl+wheel
 scrolls the timeline horizontally, Alt+wheel zooms the timeline (around the playhead by default;
@@ -275,6 +275,9 @@ that every command has an entry and that no key is used twice.
 | Boring Detector | `view.boring_detector` | (none) | unsure | timeline view option in Resolve; no default key known |
 | Boring Detector Limits | `view.boring_detector_limits` | (none) | unsure | no default key known |
 | Expand View (the timeline viewer over the full height) | `view.expand_viewer` | (none) | unsure | no default key known |
+| Sync Bin (all cameras at the playhead, Cut page) | `cut.sync_bin` | (none) | unsure | a button in Resolve's Cut page; no default key known |
+| Metronome on / off (Fairlight) | `audio.metronome` | (none) | unsure | no default key known |
+| Metronome Settings | `audio.metronome_settings` | (none) | unsure | no default key known |
 | Data Burn-In | `view.data_burn_in` | (none) | unsure | Workspace > Data Burn-In in Resolve; no default key known |
 | Media Page | `view.page_media` | `Shift+2` | sure |  |
 | Cut Page | `view.page_cut` | `Shift+3` | sure |  |

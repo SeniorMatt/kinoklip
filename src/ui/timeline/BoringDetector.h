@@ -11,6 +11,10 @@
 
 class QWidget;
 
+#include <memory>
+
+class QDialog;
+
 namespace kk::boring {
 
 enum class Mark { None, Long, Short };
@@ -29,6 +33,9 @@ struct Limits
 void setLimits(const Limits& limits);
 /// Translucent fill over a marked clip.
 [[nodiscard]] QColor markColor(Mark mark);
+/// The dialog of both limits (accept it, then read "boringLong" and "boringShort").
+[[nodiscard]] std::unique_ptr<QDialog> makeLimitsDialog(QWidget* parent);
+
 /// Asks for both limits; false when cancelled.
 bool editLimits(QWidget* parent);
 

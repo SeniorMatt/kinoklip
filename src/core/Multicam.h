@@ -144,6 +144,20 @@ QVector<quint64> cutToAngle(TimelineData& data, int64_t frame, int angle, AngleT
 /// when the cell is empty.
 [[nodiscard]] int angleAtCell(int angles, int columns, int page, int column, int row);
 
+/// One angle of the multicam clip under a frame, at the synchronised source time (Sync Bin).
+struct SyncedShot
+{
+    int angle = 0; ///< 0-based
+    QString name;
+    QString mediaId; ///< the angle's media pool clip
+    int64_t inUs = 0; ///< its media time at the frame
+    int64_t outUs = 0; ///< exclusive: where the multicam clip (or the angle) ends
+};
+/// The pictures of all cameras for the multicam clip under @p frame of @p data (see
+/// multicamClipAt()); angles without a media clip there are left out. Empty without one.
+[[nodiscard]] QVector<SyncedShot> syncedShots(
+    const TimelineData& data, int64_t frame, const compound::TimelineLookup& lookup);
+
 // ---- Sync offsets ----
 
 /// Parses an SMPTE timecode "HH:MM:SS:FF" (or "HH:MM:SS;FF" / "HH;MM;SS;FF" = drop frame,

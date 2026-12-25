@@ -17,6 +17,8 @@
 
 #include <QApplication>
 #include <QImage>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QListView>
 #include <QMimeData>
 #include <QSettings>
@@ -162,6 +164,41 @@ private slots:
         const Answers own = sendDrag(&panel, &items, pos);
         QVERIFY(!own.move);
         QVERIFY(!own.drop);
+    }
+
+    void sourceViewerDragMakesASubclip()
+    {
+        PanelFixture f;
+        MediaPoolPanel panel(f.ctx);
+        panel.resize(600, 400);
+        panel.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&panel));
+        MediaItem item;
+        item.path = QCoreApplication::applicationFilePath();
+        item.name = QStringLiteral("Take");
+        item.info.durationUs = 10'000'000;
+        item.info.hasVideo = true;
+        const QString id = f.project.mediaPool()->addItem(item);
+        auto* grid = panel.findChild<QListView*>();
+        QVERIFY(grid);
+        const QPoint pos = grid->viewport()->mapTo(&panel, grid->viewport()->rect().center());
+        const auto drop = [&](qint64 in, qint64 out) {
+            QMimeData mime;
+            mime.setData(QLatin1String(mime::SourceRange),
+                QJsonDocument(QJsonObject {{QStringLiteral("mediaId"), id},
+                                  {QStringLiteral("inUs"), in}, {QStringLiteral("outUs"), out}})
+                    .toJson());
+            return sendDrag(&panel, &mime, pos);
+        };
+        const auto before = f.project.mediaPool()->items().size();
+        QVERIFY(!drop(0, 10'000'000).drop); // the whole clip is no subclip
+        QCOMPARE(f.project.mediaPool()->items().size(), before);
+        QVERIFY(drop(2'000'000, 4'000'000).drop);
+        QCOMPARE(f.project.mediaPool()->items().size(), before + 1);
+        const MediaItem& made = f.project.mediaPool()->items().last();
+        QVERIFY(made.isSubclip());
+        QCOMPARE(made.startUs(), 2'000'000);
+        QCOMPARE(made.endUs(), 4'000'000);
     }
 
     void binTreeTakesItemsAndFiles()
