@@ -64,7 +64,6 @@ Version 0.20.0:
 
 ### Compositing
 
-- [ ] Compositing: Magic Mask / Object Removal in the node graph (optional local open model); not started: Background Removal's matting code (`src/matting`) only makes a whole-picture foreground matte of a media file and has no point or stroke prompts and no inpainting, so it cannot be reused with modest effort
 - [ ] Media: reading Resolve project files (.drp) directly, at least cuts and clips (user request, #88)
 
 ### Color
@@ -89,11 +88,9 @@ Version 0.20.0:
 
 ### Tracking
 
-- [ ] Tracking: easy adaptable masks, rest: the same one-click Track for the masks of the Compositing page, tracking a Color page node without a window, perspective (3D) following, keeping the mask's own keys
 
 ### Effects
 
-- [ ] Effects: Object Removal for moving cameras and a region that follows the object by itself (a mask or tracker input), filling from a chosen clean plate frame
 
 ### Project
 
@@ -129,6 +126,9 @@ Version 0.20.0:
 
 ## Done
 
+- [x] Compositing: Magic Mask / Object Removal in the node graph (optional local open model); not started: Background Removal's matting code (`src/matting`) only makes a whole-picture foreground matte of a media file and has no point or stroke prompts and no inpainting, so it cannot be reused with modest effort
+- [x] Effects: Object Removal for moving cameras and a region that follows the object by itself (a mask or tracker input), filling from a chosen clean plate frame
+- [x] Tracking: easy adaptable masks, rest: the same one-click Track for the masks of the Compositing page, tracking a Color page node without a window, perspective (3D) following, keeping the mask's own keys
 - [x] Color: Depth Map, Rack Focus and Relight effects and a Depth Range on nodes (Depth Anything V2 Small, optional AI, spec 382)
 - [x] Color: color management in Project Settings, with an Input Color Space per clip and matching colour tags in exports (spec 373)
 - [x] Audio: Music Remixer: fit a music track to a given length by rearranging bars
