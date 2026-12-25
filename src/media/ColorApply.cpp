@@ -213,6 +213,8 @@ cm::SourceTag sourceTag(HdrMapping mapping)
         return cm::SourceTag::Hlg;
     case HdrMapping::WideGamut:
         return cm::SourceTag::WideGamut;
+    case HdrMapping::CameraRaw:
+        return cm::SourceTag::CameraRaw;
     case HdrMapping::None:
         break;
     }

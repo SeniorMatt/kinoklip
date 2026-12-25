@@ -590,8 +590,9 @@ void GlRenderer::queueSourceAt(const ClipData* clip, int64_t frame, int64_t next
     // 1.0, and the preview would differ from the export (spec 368).
     if (proxy && media && mayExtendRange(*clip, media->value(clip->mediaId)))
         proxy = nullptr;
-    // A proxy is made with the default development: the clip's own settings need the original.
-    if (proxy && media && clip->attributes.cameraRaw.decode == RawDecode::Clip
+    // A proxy is made with the default development and read as Rec.709 video: the clip's own
+    // settings and colour management need the original.
+    if (proxy && media && (m_colors.managed || clip->attributes.cameraRaw.decode == RawDecode::Clip)
         && media::isRawPath(media->value(clip->mediaId)))
         proxy = nullptr;
     QString path = proxy ? proxy->path : media ? media->value(clip->mediaId) : QString();

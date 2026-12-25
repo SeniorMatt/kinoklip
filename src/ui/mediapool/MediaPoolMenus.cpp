@@ -3,6 +3,7 @@
 // list header (columns), clip colour filter; plus the dialogs they open.
 #include "core/ClipColors.h"
 #include "core/ColorManagement.h"
+#include "media/RawDevelop.h"
 #include "core/MediaPool.h"
 #include "core/Plural.h"
 #include "core/PowerBins.h"
@@ -286,7 +287,8 @@ void MediaPoolPanel::addInputLutMenu(QMenu& menu, const QStringList& ids, const 
             action->setCheckable(true);
             action->setChecked(item->attributes.inputColorSpace == id);
         };
-        add(QString(), tr("Automatic (from the file)"));
+        add(QString(), media::isRawPath(item->path) ? tr("Automatic (sRGB, from Camera Raw)")
+                                                    : tr("Automatic (from the file)"));
         spaces->addSeparator();
         for (const cm::ColorSpace& space : cm::colorSpaces())
             add(QString::fromLatin1(space.id), cm::colorSpaceName(space));

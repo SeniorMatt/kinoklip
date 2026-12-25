@@ -2,6 +2,7 @@
 #include "media/RawDevelop.h"
 
 #include "media/ImageSequence.h"
+#include "media/MediaSource.h"
 #include "media/SupportedFormats.h"
 
 #include <QDir>
@@ -280,11 +281,22 @@ QString sidecarAudio(const QString& sequencePath)
     for (const QString& name : std::as_const(names)) {
         for (const char* ext : {".wav", ".WAV"}) {
             const QString file = dir.filePath(name + QLatin1String(ext));
-            if (QFileInfo(file).isFile())
+            if (mediaExists(file)) // also inside a single-file project
                 return file;
         }
     }
     return {};
+}
+
+QString sidecarAudioName(
+    const QString& wav, const QString& sequencePath, const QString& folderName)
+{
+    QString pattern;
+    const QFileInfo file(wav);
+    if (ImageSequence::parsePath(sequencePath, &pattern, nullptr)
+        && file.completeBaseName() == QFileInfo(pattern).dir().dirName())
+        return folderName + QLatin1Char('.') + file.suffix();
+    return file.fileName();
 }
 
 void rawInBands(int rows, const std::function<void(int first, int end)>& work)

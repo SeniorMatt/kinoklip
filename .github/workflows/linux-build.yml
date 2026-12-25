@@ -276,12 +276,6 @@ jobs:
           # what the pack tests found (the numbers of the real plugin packs)
           QT_QPA_PLATFORM=offscreen ctest --test-dir "$KK_BUILD_DIR" -R '^(test_ofx|test_pluginrender|test_colormanagement)$' -V | grep -E "PASS |SKIP|Totals|1920x1080|openfx-misc:|G.MIC-OFX|gl-transitions rendered|SKIP" || true
           QT_QPA_PLATFORM=offscreen ctest --test-dir "$KK_BUILD_DIR" $SEL -E "$SKIP" -j2 --output-on-failure
-          # The offscreen platform has no OpenGL without a display, so GPU cases skip above: Camera
-          # Raw runs once more on a virtual display (it also prints its 4K decode times).
-          if [ -x "$KK_BUILD_DIR/test_cameraraw" ]; then
-            KK_REQUIRE_GL=1 QT_QPA_PLATFORM=xcb xvfb-run -a -s '-screen 0 1920x1080x24' \
-              "$KK_BUILD_DIR/test_cameraraw"
-          fi
 
       - name: Timeline speed numbers
         if: ${{ !cancelled() && inputs.tests != 'none' }}
@@ -301,6 +295,7 @@ jobs:
           GALLIUM_DRIVER: llvmpipe
           LIBGL_ALWAYS_SOFTWARE: 1
           QT_QPA_PLATFORM: xcb
+          KK_REQUIRE_GL: 1
         run: |
           apt-get install -y --no-install-recommends libgl1-mesa-dri > /dev/null
           SEL="-L quick -L gl"

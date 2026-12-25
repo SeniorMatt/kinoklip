@@ -157,12 +157,8 @@ public:
         // The .wav recorded with a DNG sequence goes along, under a name the copy is found by.
         const QString wav = media::sidecarAudio(pattern);
         if (!wav.isEmpty()) {
-            const bool byFolder = QFileInfo(wav).completeBaseName()
-                == QFileInfo(pattern).absoluteDir().dirName();
-            jobs.append({wav,
-                folder
-                    + (byFolder ? QDir(folder).dirName() + QStringLiteral(".wav")
-                                : QFileInfo(wav).fileName())});
+            jobs.append(
+                {wav, folder + media::sidecarAudioName(wav, pattern, QDir(folder).dirName())});
         }
         const QString rel = folder + QFileInfo(pattern).fileName();
         m_rel.insert(key, rel);

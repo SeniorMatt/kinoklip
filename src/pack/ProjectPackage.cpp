@@ -7,6 +7,7 @@
 #include "pack/EmbeddedMedia.h"
 #include "pack/FontFiles.h"
 #include "media/ImageSequence.h"
+#include "media/RawDevelop.h"
 
 #include <QCoreApplication>
 #include <QCryptographicHash>
@@ -694,6 +695,12 @@ Status ProjectPackage::addMedia(
                     return Status::Failed;
                 s.size += one.size;
             }
+            if (const QString wav = media::sidecarAudio(path); !wav.isEmpty()) {
+                Source one;
+                if (!resolveSource(wav, &one, error))
+                    return Status::Failed;
+                s.size += one.size;
+            }
             s.identity = path;
         } else if (!resolveSource(path, &s, error)) {
             return Status::Failed;
@@ -852,6 +859,32 @@ Status ProjectPackage::addSequence(const QString& source, Added* a, qint64* done
             MediaRecord r;
             r.entry = entry;
             r.sourceKey = keys[i];
+            r.size = s.size;
+            r.modifiedMs = s.modifiedMs;
+            r.crc32 = crc;
+            r.addedMs = QDateTime::currentMSecsSinceEpoch();
+            m_media.append(r);
+        }
+    }
+    // The sound recorded with a DNG sequence is stored beside the frames.
+    const QString wav = media::sidecarAudio(source);
+    if (!wav.isEmpty()) {
+        const QString entry = folder
+            + media::sidecarAudioName(wav, source, folder.section(QLatin1Char('/'), -2, -2));
+        if (!record(entry)) {
+            Source s;
+            if (!resolveSource(wav, &s, error))
+                return Status::Failed;
+            uint32_t crc = 0;
+            const Status st = m_container->addFile(entry, s.filePath,
+                QDateTime::fromMSecsSinceEpoch(s.modifiedMs), progress, error, s.offset, s.size,
+                &crc, *done, total);
+            if (st != Status::Ok)
+                return st;
+            *done += s.size;
+            MediaRecord r;
+            r.entry = entry;
+            r.sourceKey = sourceKey(s.identity, s.size, s.modifiedMs);
             r.size = s.size;
             r.modifiedMs = s.modifiedMs;
             r.crc32 = crc;

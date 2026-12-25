@@ -70,6 +70,8 @@ QString automaticSpace(SourceTag tag)
         return QStringLiteral("hlg");
     case SourceTag::WideGamut:
         return QStringLiteral("rec2020");
+    case SourceTag::CameraRaw:
+        return QStringLiteral("srgb");
     case SourceTag::Sdr:
         break;
     }

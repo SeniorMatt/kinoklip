@@ -203,7 +203,9 @@ QWidget* ClipAttributesDialog::buildVideoTab(const MediaItem& item)
     form->addRow(tr("Rotation:"), m_rotation);
     m_colorSpace = new QComboBox;
     m_colorSpace->setObjectName(QStringLiteral("InputColorSpace"));
-    m_colorSpace->addItem(tr("Automatic (from the file)"), QString());
+    m_colorSpace->addItem(media::isRawPath(item.path) ? tr("Automatic (sRGB, from Camera Raw)")
+                                                      : tr("Automatic (from the file)"),
+        QString());
     for (const cm::ColorSpace& space : cm::colorSpaces())
         m_colorSpace->addItem(cm::colorSpaceName(space), QString::fromLatin1(space.id));
     m_colorSpace->setCurrentIndex(std::max(0, m_colorSpace->findData(a.inputColorSpace)));

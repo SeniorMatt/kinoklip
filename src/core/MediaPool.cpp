@@ -3,12 +3,14 @@
 #include "core/MediaPool.h"
 
 #include "core/Logging.h"
+#include "media/ImageSequence.h"
 #include "media/MediaSource.h"
 
 #include <QDateTime>
 #include <QDir>
 #include <QDirIterator>
 #include <QFileInfo>
+#include <QRegularExpression>
 #include <QSet>
 #include <QThreadPool>
 #include <QUuid>
@@ -375,11 +377,34 @@ int MediaPool::relinkFromFolder(const QString& folder, const QStringList& onlyId
         if (slot->path.isEmpty() || d < slot->depth)
             *slot = {path, d};
     };
+    // An image sequence is looked for by any of its frames: pattern name -> what a frame is.
+    QHash<QString, QRegularExpression> sequences;
+    // The name to look for, and what follows the pattern in the item's path ("#fps=24").
+    auto wanted = [](const QString& path, QString* suffix) {
+        QString pattern;
+        if (!media::ImageSequence::parsePath(path, &pattern, nullptr))
+            return QFileInfo(path).fileName();
+        if (suffix)
+            *suffix = path.mid(pattern.size());
+        return QFileInfo(pattern).fileName();
+    };
     for (const MediaItem& item : m_state.items) {
         if (item.isTimeline() || (!onlyIds.isEmpty() && !onlyIds.contains(item.id))
             || media::mediaExists(item.path))
             continue;
-        const QString name = QFileInfo(item.path).fileName();
+        const QString name = wanted(item.path, nullptr);
+        if (media::ImageSequence::isSequencePath(item.path)) {
+            const qsizetype at = name.lastIndexOf(QLatin1Char('%'));
+            const qsizetype end = name.indexOf(QLatin1Char('d'), at);
+            if (at >= 0 && end > at) {
+                sequences.insert(name,
+                    QRegularExpression(QRegularExpression::anchoredPattern(
+                                           QRegularExpression::escape(name.left(at))
+                                           + QStringLiteral("\\d+")
+                                           + QRegularExpression::escape(name.mid(end + 1))),
+                        QRegularExpression::CaseInsensitiveOption));
+            }
+        }
         exact.insert(name, {});
         folded.insert(name.toCaseFolded(), {});
     }
@@ -394,19 +419,24 @@ int MediaPool::relinkFromFolder(const QString& folder, const QStringList& onlyId
         const QString name = it.fileName();
         offer(exact, name, path);
         offer(folded, name.toCaseFolded(), path);
+        for (auto s = sequences.cbegin(); s != sequences.cend(); ++s) {
+            if (s.value().match(name).hasMatch())
+                offer(exact, s.key(), it.fileInfo().path() + QLatin1Char('/') + s.key());
+        }
     }
     int relinked = 0;
     for (MediaItem& item : m_state.items) {
         if (item.isTimeline() || (!onlyIds.isEmpty() && !onlyIds.contains(item.id))
             || media::mediaExists(item.path))
             continue;
-        const QString name = QFileInfo(item.path).fileName();
+        QString suffix;
+        const QString name = wanted(item.path, &suffix);
         QString candidate = exact.value(name).path;
         if (candidate.isEmpty())
             candidate = folded.value(name.toCaseFolded()).path;
         if (candidate.isEmpty())
             continue;
-        item.path = QFileInfo(candidate).absoluteFilePath();
+        item.path = QFileInfo(candidate).absoluteFilePath() + suffix;
         item.info.path = item.path;
         item.fileModifiedMs = fileModifiedMs(item.path);
         emit itemChanged(item.id);

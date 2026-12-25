@@ -45,7 +45,9 @@ struct ColorSpace
 [[nodiscard]] QString colorSpaceName(const ColorSpace& space);
 
 /// What a file says about its own light (its transfer and primaries tags).
-enum class SourceTag { Sdr, Pq, Hlg, WideGamut };
+enum class SourceTag { Sdr, Pq, Hlg, WideGamut,
+    CameraRaw ///< developed by Camera Raw: linear Rec.709 behind the sRGB curve
+};
 /// The input color space "Automatic" stands for: Rec.2100 PQ / HLG, Rec.2020, else Rec.709.
 [[nodiscard]] QString automaticSpace(SourceTag tag);
 
