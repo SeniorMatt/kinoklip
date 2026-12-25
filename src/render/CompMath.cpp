@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // CompMath implementation: node geometry and the pointwise colour formulas.
 #include "compositing/tracking/PlanarLayers.h"
+#include "render/CompFilterMath.h"
 #include "render/CompMath.h"
 
 #include "magicmask/MagicMaskStore.h"

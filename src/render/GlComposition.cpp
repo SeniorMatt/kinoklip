@@ -738,15 +738,12 @@ void GlComposition::evalNode(GlKit& kit, const CompEval& ev, int index)
             --list[size_t(mainOwner)].refs;
         return;
     }
-    int maskOwner = d->input(nodeports::Mask) ? inputOwner(n, nodeports::Mask) : -1;
+    const int maskOwner = d->input(nodeports::Mask) ? inputOwner(n, nodeports::Mask) : -1;
     // Object Removal of the Magic Mask subject: the mask input says what to take out, it does
     // not limit where the effect works (spec 388).
-    if (maskOwner >= 0 && d->effectId == QLatin1String(fxid::ObjectRemoval)
+    const bool subjectMask = d->effectId == QLatin1String(fxid::ObjectRemoval)
         && n.params.staticValue(fxkeys::RemovalMask, fxkeys::RemovalMaskShape).toString()
-            == fxkeys::RemovalMaskMagic) {
-        release(inputOwner(n, nodeports::Mask));
-        maskOwner = -1;
-    }
+            == fxkeys::RemovalMaskMagic;
     PooledTarget out;
     bool handledMask = false;
     const bool common = NodeRegistry::instance().hasCommonControls(n.type);
@@ -820,6 +817,7 @@ void GlComposition::evalNode(GlKit& kit, const CompEval& ev, int index)
         out = filterNode(kit, ev, n, mainOwner);
     } else if (!d->effectId.isEmpty()) {
         out = effectNode(kit, ev, n, mainOwner);
+        handledMask = subjectMask;
     }
     if (!out) {
         // Identity (or nothing to do): pass the main input through.
@@ -837,7 +835,7 @@ void GlComposition::evalNode(GlKit& kit, const CompEval& ev, int index)
     if (commonPass) {
         const GLuint input = d->mainInput.isEmpty() ? 0 : textureOf(kit, mainOwner);
         out = commonPassOf(kit, ev, cp, input, out->texture,
-            maskOwner >= 0 ? textureOf(kit, maskOwner) : 0);
+            maskOwner >= 0 && !subjectMask ? textureOf(kit, maskOwner) : 0);
     } else if (maskOwner >= 0 && !handledMask) {
         // "The effect applies only inside the mask": mix(input, effect, mask).
         const GLuint input = d->mainInput.isEmpty() ? 0 : textureOf(kit, mainOwner);

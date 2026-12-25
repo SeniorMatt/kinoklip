@@ -170,12 +170,12 @@ void registerMaskCommands(CommandRegistry& registry)
                      QStringLiteral("timeline frame the mask is placed on, inside the clip "
                                     "(default: the first frame of the clip)"),
                      false, {}, {}},
-                 {QStringLiteral("perspective"), ParamType::Bool,
+                 {QStringLiteral("perspective"), ParamType::Boolean,
                      QStringLiteral("follow in perspective (3D): every point of the shape moves "
                                     "with the tracked plane; a rectangle or ellipse becomes a "
                                     "Bezier shape"),
                      false, {}, {}},
-                 {QStringLiteral("keep-keys"), ParamType::Bool,
+                 {QStringLiteral("keep-keys"), ParamType::Boolean,
                      QStringLiteral("add the track to the keys the mask already has instead of "
                                     "replacing them"),
                      false, {}, {}}},

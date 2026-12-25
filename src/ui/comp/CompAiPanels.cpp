@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "ui/comp/CompAiPanels.h"
 
+#include "core/NodeRegistry.h"
 #include "core/Project.h"
 #include "core/Timeline.h"
 #include "core/VideoEffectKeys.h"

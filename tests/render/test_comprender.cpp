@@ -14,6 +14,7 @@
 #include "core/VideoEffectKeys.h"
 #include "magicmask/MagicMaskStore.h"
 #include <QElapsedTimer>
+#include <cstring>
 #include <QTemporaryDir>
 #include <QTest>
 
