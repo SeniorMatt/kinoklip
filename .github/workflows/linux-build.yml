@@ -94,7 +94,26 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # The AppImage's own runtime, with our message for a system without FUSE.
+  runtime:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    container:
+      image: alpine:3.21
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+          fetch-depth: 1
+      - run: sh -c 'apk add --no-cache bash && bash scripts/build_appimage_runtime.sh runtime-x86_64'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: appimage-runtime
+          path: runtime-x86_64
+          retention-days: 1
+
   build:
+    needs: runtime
     runs-on: ubuntu-24.04
     timeout-minutes: ${{ inputs.tests == 'leaks' && 330 || 150 }}
     container:
@@ -186,8 +205,14 @@ jobs:
           echo "KK_OFX_GMIC_DIR=$GITHUB_WORKSPACE/ofx-gmic" >> "$GITHUB_ENV"
           du -sh "$GITHUB_WORKSPACE/ofx-gmic/GMIC.ofx.bundle" | tee -a "$GITHUB_STEP_SUMMARY"
 
+      - uses: actions/download-artifact@v4
+        with:
+          name: appimage-runtime
+          path: ${{ runner.temp }}/runtime
+
       - name: Build and package
         run: |
+          export KK_RUNTIME_FILE="$RUNNER_TEMP/runtime/runtime-x86_64"
           ccache -z
           scripts/package_linux.sh
           rm -rf "$KK_DIST_DIR/kinoklip-x86_64"
@@ -215,6 +240,11 @@ jobs:
           xvfb-run -a -s '-screen 0 1920x1080x24' \
             $IMG --appimage-extract-and-run --screenshot edit "$PWD/smoke-edit.png"
           file smoke-edit.png | grep -q 'PNG image data, 1920 x 1080'
+          # This container has no FUSE: a plain start says so and still works.
+          test ! -e /dev/fuse
+          $IMG --version > nofuse.txt 2> nofuse.err
+          grep -q 'FUSE is missing' nofuse.err
+          cmp nofuse.txt version.txt
 
       - name: Perf bundle (extracted AppImage + test_projectperf, for local benchmarks)
         if: ${{ inputs.perf }}

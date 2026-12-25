@@ -1,0 +1,49 @@
+--- a/src/runtime/runtime.c	2026-12-25 07:26:00.657196216 +0500
++++ b/src/runtime/runtime.c	2026-12-25 07:26:00.675435595 +0500
+@@ -1463,6 +1463,27 @@
+     }
+ }
+ 
++/* Kinoklip: the message of a start without FUSE, on stderr and as a desktop message. */
++static void warn_no_fuse(void) {
++    static const char* text = "FUSE is missing, so Kinoklip starts from a temporary copy "
++                              "(slow). Install the fuse3 package (or libfuse2) to fix this.";
++    fprintf(stderr, "Kinoklip: %s\n", text);
++    if (getenv("DISPLAY") == NULL && getenv("WAYLAND_DISPLAY") == NULL)
++        return;
++    pid_t child = fork();
++    if (child == 0) {
++        if (fork() == 0) { /* not waited for: the app must start at once */
++            execlp("notify-send", "notify-send", "-a", "Kinoklip", "Kinoklip", text, (char*) NULL);
++            execlp("kdialog", "kdialog", "--title", "Kinoklip", "--passivepopup", text, "15", (char*) NULL);
++            execlp("zenity", "zenity", "--warning", "--title=Kinoklip", "--width=420", "--text", text, (char*) NULL);
++            execlp("xmessage", "xmessage", "-center", text, (char*) NULL);
++        }
++        _exit(0);
++    }
++    if (child > 0)
++        waitpid(child, NULL, 0);
++}
++
+ int main(int argc, char* argv[]) {
+     const bool verbose = (getenv("VERBOSE") != NULL);
+     if (verbose) {
+@@ -1577,6 +1598,18 @@
+         free(abspath);
+     }
+ 
++    /* Kinoklip: without FUSE the image cannot be mounted. Say so where the user can see it
++     * (a double click has no terminal) and run from an extracted copy instead of failing. */
++    if (getenv("APPIMAGE_EXTRACT_AND_RUN") == NULL && !(arg && strncmp(arg, "appimage-", 9) == 0)) {
++        const char* prog = getenv("FUSERMOUNT_PROG");
++        char* found = prog == NULL ? find_fusermount(false) : NULL;
++        if (access("/dev/fuse", R_OK | W_OK) != 0 || (prog == NULL && found == NULL && geteuid() != 0)) {
++            warn_no_fuse();
++            setenv("APPIMAGE_EXTRACT_AND_RUN", "1", 1);
++        }
++        free(found);
++    }
++
+     if (getenv("APPIMAGE_EXTRACT_AND_RUN") != NULL || (arg && strcmp(arg, "appimage-extract-and-run") == 0)) {
+         char* hexlified_digest = NULL;
+ 

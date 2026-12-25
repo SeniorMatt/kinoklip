@@ -785,8 +785,15 @@ if [ "$DO_APPIMAGE" = 1 ]; then
     RUNTIME="$TOOLS/runtime-$RUNTIME_VERSION-$ARCH"
     fetch "https://github.com/AppImage/appimagetool/releases/download/$APPIMAGETOOL_VERSION/appimagetool-$ARCH.AppImage" \
         "$APPIMAGETOOL_SHA256" "$TOOL"
-    fetch "https://github.com/AppImage/type2-runtime/releases/download/$RUNTIME_VERSION/runtime-$ARCH" \
-        "$RUNTIME_SHA256" "$RUNTIME"
+    # KK_RUNTIME_FILE: our build of the same tag (scripts/build_appimage_runtime.sh), which says so
+    # when FUSE is missing and starts from an extracted copy.
+    if [ -n "${KK_RUNTIME_FILE:-}" ]; then
+        RUNTIME="$KK_RUNTIME_FILE"
+        [ -s "$RUNTIME" ] || die "KK_RUNTIME_FILE $RUNTIME is missing"
+    else
+        fetch "https://github.com/AppImage/type2-runtime/releases/download/$RUNTIME_VERSION/runtime-$ARCH" \
+            "$RUNTIME_SHA256" "$RUNTIME"
+    fi
     log "making $APPIMAGE"
     # APPIMAGE_EXTRACT_AND_RUN: appimagetool is itself an AppImage and containers have no FUSE.
     # SOURCE_DATE_EPOCH (honoured by mksquashfs): file times from the commit, so unchanged

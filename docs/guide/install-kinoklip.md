@@ -20,9 +20,8 @@ asks a few short questions; see [Getting started](getting-started.md).
 
 ## If it does not start
 
-- Your system may be missing FUSE, a small helper for AppImages. Install `fuse3` (or `libfuse2` on
-  older distributions), or run `./Kinoklip-x86_64.AppImage --appimage-extract-and-run` in a
-  terminal.
+- Your system may be missing FUSE, a small helper for AppImages. Kinoklip then says so and starts
+  from a temporary copy, which is slow. Install `fuse3` (or `libfuse2` on older distributions).
 - Kinoklip needs a graphics chip that supports OpenGL 3.3. Almost every computer from the last ten
   years has one, integrated graphics included.
 - Still stuck? [Send a log file with a bug report](send-a-log-file-with-a-bug-report.md).
