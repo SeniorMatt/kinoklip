@@ -9,6 +9,7 @@
 #pragma once
 
 #include "compositing/tracking/EffectTrackJob.h"
+#include "compositing/tracking/TrackFollow.h"
 #include "core/Rational.h"
 
 #include <QRectF>
@@ -43,9 +44,11 @@ struct MaskTrackPlan
 
 /// Writes the mask's Position, Scale and Rotation keys (a key at every frame of the clip) from
 /// @p samples, the frames found by one or both runs made with plans of the same playhead. The
-/// mask keeps its place at the playhead. False if the mask or clip is missing or there are too
+/// mask keeps its place at the playhead. @p options' perspective makes shape keys instead (the
+/// plane's full movement) and keepKeys adds the track to the mask's own keys. False if the mask or clip is missing or there are too
 /// few samples.
 bool storeMaskTrack(ClipData& clip, const MaskTrackPlan& plan,
-    const std::vector<TrackSample>& samples, QSizeF frameSize, Rational fps);
+    const std::vector<TrackSample>& samples, QSizeF frameSize, Rational fps,
+    const FollowOptions& options = {});
 
 } // namespace kk::tracking

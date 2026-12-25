@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "compositing/tracking/MaskTrackJob.h"
 
-#include "compositing/tracking/TrackFollow.h"
 #include "core/EffectRegistry.h"
 #include "core/EffectTrack.h"
 #include "core/Mask.h"
@@ -137,7 +136,8 @@ std::optional<MaskTrackPlan> planMaskTrack(const TimelineData& tl, quint64 clipI
 }
 
 bool storeMaskTrack(ClipData& clip, const MaskTrackPlan& plan,
-    const std::vector<TrackSample>& samples, QSizeF frameSize, Rational fps)
+    const std::vector<TrackSample>& samples, QSizeF frameSize, Rational fps,
+    const FollowOptions& options)
 {
     if (samples.size() < 2)
         return false;
@@ -152,8 +152,9 @@ bool storeMaskTrack(ClipData& clip, const MaskTrackPlan& plan,
     EffectInstance fx;
     fx.type = QLatin1String(fxid::MatchMove);
     fx.params.setStatic(k::TrackData, efftrack::encode(*table));
-    FollowOptions o;
+    FollowOptions o = options;
     o.position = o.size = o.angle = true;
+    o.points = false;
     return followMatchMove(*mask, clip, fx, plan.offsetFrame, frameSize, fps, o);
 }
 

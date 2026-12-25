@@ -128,12 +128,15 @@ CommandResult runMaskFollow(CommandContext& ctx, const CommandArgs& args)
                                                "needs texture that stays visible")
                               : problem);
 
+    tracking::FollowOptions options;
+    options.perspective = args.boolean(QStringLiteral("perspective"));
+    options.keepKeys = args.boolean(QStringLiteral("keep-keys"));
     bool stored = false;
     runEdit(&project, QStringLiteral("Follow Subject"), [&](TimelineData& data) {
         ClipData* clip = editops::clipById(data, clipId);
         stored = clip
             && tracking::storeMaskTrack(
-                *clip, *first, all, QSizeF(data.width, data.height), data.fps);
+                *clip, *first, all, QSizeF(data.width, data.height), data.fps, options);
         return stored;
     });
     if (!stored)
@@ -166,6 +169,15 @@ void registerMaskCommands(CommandRegistry& registry)
                  {QStringLiteral("at"), ParamType::Time,
                      QStringLiteral("timeline frame the mask is placed on, inside the clip "
                                     "(default: the first frame of the clip)"),
+                     false, {}, {}},
+                 {QStringLiteral("perspective"), ParamType::Bool,
+                     QStringLiteral("follow in perspective (3D): every point of the shape moves "
+                                    "with the tracked plane; a rectangle or ellipse becomes a "
+                                    "Bezier shape"),
+                     false, {}, {}},
+                 {QStringLiteral("keep-keys"), ParamType::Bool,
+                     QStringLiteral("add the track to the keys the mask already has instead of "
+                                    "replacing them"),
                      false, {}, {}}},
              ProjectUse::Modify, true},
             runMaskFollow});

@@ -2001,11 +2001,9 @@ private slots:
         QVERIFY(!tr->zoomBox()->isChecked() && !tr->rotateBox()->isChecked()
             && !tr->perspectiveBox()->isChecked());
         QVERIFY(tr->clipModeButton()->isChecked() && !tr->frameModeButton()->isChecked());
-        // Nothing to track without a window.
-        QVERIFY(!tr->forwardButton()->isEnabled() && !tr->reverseButton()->isEnabled());
+        // Without a window the node can be tracked too (spec 388).
+        QVERIFY(tr->forwardButton()->isEnabled() && tr->reverseButton()->isEnabled());
         QVERIFY(!tr->clearButton()->isEnabled());
-        QVERIFY(!tr->trackFromPlayhead(true));
-        QVERIFY(!tr->status().isEmpty());
 
         f.session()->addWindow(GradeWindowShape::Circle);
         const quint64 clip = f.clips[0];

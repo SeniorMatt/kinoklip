@@ -39,33 +39,30 @@ double len(P a)
     return std::hypot(a.x, a.y);
 }
 
-} // namespace
-
-std::optional<WindowTrackPlan> planWindowTrack(const GradeNode& node, const GradeWindow& w,
-    int64_t startFrame, int64_t endFrame, double aspect, QString* why)
+/// The plan for a region @p g of the picture; @p planar follows it as a plane.
+std::optional<WindowTrackPlan> planRegion(const GradeNode& node,
+    const grademath::WindowGeometry& g, bool planar, int64_t startFrame, int64_t endFrame,
+    double aspect, QString* why)
 {
     auto fail = [&](const QString& text) -> std::optional<WindowTrackPlan> {
         if (why)
             *why = text;
         return std::nullopt;
     };
-    if (w.shape == GradeWindowShape::Gradient)
-        return fail(QObject::tr("a gradient window has no subject to follow"));
     if (aspect <= 0.0)
         return fail(QObject::tr("the picture has no size"));
     WindowTrackPlan plan;
     plan.aspect = aspect;
     plan.hadData = node.track.hasData();
     plan.base = plan.hadData ? node.track.at(startFrame) : GradeTrackSample {};
-    plan.start = grademath::trackedWindowGeometry(node, w, startFrame, aspect);
-    const grademath::WindowGeometry& g = plan.start;
+    plan.start = g;
     const double width = std::abs(g.width), height = std::abs(g.height);
     if (width < 0.01 || height < 0.01)
         return fail(QObject::tr("the window is too small"));
     if (g.cx < 0 || g.cx > 1 || g.cy < 0 || g.cy > 1)
         return fail(QObject::tr("the window is outside the picture"));
     plan.pivot = plan.hadData ? node.track.pivot : QPointF(g.cx, g.cy);
-    plan.planar = node.track.zoom || node.track.rotate || node.track.perspective;
+    plan.planar = planar;
 
     TrackJob& job = plan.job;
     job.firstFrame = startFrame;
@@ -94,6 +91,29 @@ std::optional<WindowTrackPlan> planWindowTrack(const GradeNode& node, const Grad
         job.searchFraction = std::clamp(job.patternFraction * 3.0, 0.12, 0.4);
     }
     return plan;
+}
+
+} // namespace
+
+std::optional<WindowTrackPlan> planWindowTrack(const GradeNode& node, const GradeWindow& w,
+    int64_t startFrame, int64_t endFrame, double aspect, QString* why)
+{
+    if (w.shape == GradeWindowShape::Gradient) {
+        if (why)
+            *why = QObject::tr("a gradient window has no subject to follow");
+        return std::nullopt;
+    }
+    return planRegion(node, grademath::trackedWindowGeometry(node, w, startFrame, aspect),
+        node.track.zoom || node.track.rotate || node.track.perspective, startFrame, endFrame,
+        aspect, why);
+}
+
+std::optional<WindowTrackPlan> planNodeTrack(const GradeNode& node, int64_t startFrame,
+    int64_t endFrame, double aspect, QString* why)
+{
+    grademath::WindowGeometry g;
+    g.width = g.height = 0.6;
+    return planRegion(node, g, true, startFrame, endFrame, aspect, why);
 }
 
 GradeTrackSample absoluteSample(const WindowTrackPlan& plan, const TrackSample& s)

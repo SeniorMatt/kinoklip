@@ -11,6 +11,8 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <optional>
+#include <set>
 
 namespace kk::tracking {
 
@@ -94,7 +96,151 @@ MaskPath mapped(const MaskPath& shape, const QTransform& m)
     return out;
 }
 
+/// The plane's movement from the corners @p a to @p b (normalised, y up) in picture px (y down).
+std::optional<QTransform> planeTransform(
+    const std::array<float, 8>& a, const std::array<float, 8>& b, QSizeF size)
+{
+    QPolygonF from, to;
+    for (int i = 0; i < 4; ++i) {
+        from << QPointF(a[size_t(2 * i)] * size.width(), (1.0 - a[size_t(2 * i + 1)]) * size.height());
+        to << QPointF(b[size_t(2 * i)] * size.width(), (1.0 - b[size_t(2 * i + 1)]) * size.height());
+    }
+    QTransform t;
+    if (!QTransform::quadToQuad(from, to, t))
+        return std::nullopt;
+    return t;
+}
+
+/// The frames of @p frames plus every frame @p node has a key of its own on.
+std::vector<int64_t> withOwnKeys(const std::vector<int64_t>& frames, const CompNode& node)
+{
+    std::set<int64_t> all(frames.begin(), frames.end());
+    QStringList keys {nk::CenterX, nk::CenterY, nk::Angle, nk::Size, nk::Width, nk::Height};
+    for (const QString& key : std::as_const(keys)) {
+        const auto it = node.params.values.constFind(key);
+        if (it == node.params.values.constEnd())
+            continue;
+        for (const Keyframe& k : it->keys)
+            all.insert(k.frame);
+    }
+    for (const Keyframe& k : node.path.timing.keys)
+        all.insert(k.frame);
+    return {all.begin(), all.end()};
+}
+
+bool isParametricMask(const CompNode& node)
+{
+    return node.type == nodetypes::RectangleMask || node.type == nodetypes::EllipseMask;
+}
+
+/// The perspective following of a node: every point of the shape moves with the plane.
+bool followPlane(CompNode& target, const CompNode& source, int64_t offsetFrame, QSizeF size,
+    const std::vector<int64_t>& frames, const FollowOptions& o)
+{
+    if (source.type != nodetypes::PlanarTracker || !canFollowPerspective(target))
+        return false;
+    const CompNode own = target;
+    const bool parametric = isParametricMask(own);
+    const std::array<float, 8> ref = cornersAt(source.params, offsetFrame);
+    bool ok = true;
+    const AnimatedPath path = pathKeys(frames, [&](int64_t f) {
+        const int64_t at = o.keepKeys ? f : offsetFrame;
+        // Mask-local -> picture px, as the node is drawn at frame `at`.
+        const auto localAt = [&](int64_t frame) {
+            QTransform t;
+            const QPointF c = centrePx(own, frame, size);
+            t.translate(c.x(), c.y());
+            t.rotate(-own.params.value(nk::Angle, frame, 0.0));
+            if (!parametric) {
+                const double s = own.params.value(nk::Size, frame, 1.0);
+                t.scale(s, s);
+            }
+            return t;
+        };
+        MaskPath base;
+        if (parametric) {
+            const double w = std::max(0.0, own.params.value(nk::Width, at, 0.5)) * size.width();
+            const double h = std::max(0.0, own.params.value(nk::Height, at, 0.5)) * size.height();
+            const double r = own.type == nodetypes::RectangleMask
+                ? std::clamp(own.params.value(nk::CornerRadius, at, 0.0), 0.0, 1.0)
+                    * std::min(w, h) / 2
+                : 0.0;
+            base = parametricShapePath(own.type == nodetypes::EllipseMask, w, h, r);
+        } else {
+            base = own.path.at(double(at));
+        }
+        const auto plane = planeTransform(ref, cornersAt(source.params, f), size);
+        // The node's own Center, Size and Angle stay as they are on frame f.
+        bool invertible = false;
+        const QTransform back = localAt(f).inverted(&invertible);
+        if (!plane || !invertible) {
+            ok = false;
+            return base;
+        }
+        return mapped(base, localAt(at) * *plane * back);
+    });
+    if (!ok)
+        return false;
+    target.path = path;
+    if (parametric) {
+        target.type = nodetypes::BezierMask;
+        target.params.values.remove(nk::Width);
+        target.params.values.remove(nk::Height);
+        target.params.values.remove(nk::CornerRadius);
+        target.params.setBase(nk::Size, 1.0);
+    }
+    return true;
+}
+
 } // namespace
+
+MaskPath parametricShapePath(bool ellipse, double width, double height, double radius)
+{
+    constexpr double kKappa = 0.5522847498;
+    const double hw = width / 2, hh = height / 2;
+    MaskPath out;
+    const auto add = [&](double x, double y, double inX, double inY, double outX, double outY) {
+        MaskPoint p;
+        p.x = x;
+        p.y = y;
+        p.inX = inX;
+        p.inY = inY;
+        p.outX = outX;
+        p.outY = outY;
+        out.push_back(p);
+    };
+    if (ellipse) {
+        const double kx = hw * kKappa, ky = hh * kKappa;
+        add(0, -hh, -kx, 0, kx, 0);
+        add(hw, 0, 0, -ky, 0, ky);
+        add(0, hh, kx, 0, -kx, 0);
+        add(-hw, 0, 0, ky, 0, -ky);
+        return out;
+    }
+    const double r = std::clamp(radius, 0.0, std::min(hw, hh));
+    if (r <= 0.0) {
+        add(-hw, -hh, 0, 0, 0, 0);
+        add(hw, -hh, 0, 0, 0, 0);
+        add(hw, hh, 0, 0, 0, 0);
+        add(-hw, hh, 0, 0, 0, 0);
+        return out;
+    }
+    const double k = r * kKappa;
+    add(-hw + r, -hh, -k, 0, 0, 0);
+    add(hw - r, -hh, 0, 0, k, 0);
+    add(hw, -hh + r, 0, -k, 0, 0);
+    add(hw, hh - r, 0, 0, 0, k);
+    add(hw - r, hh, k, 0, 0, 0);
+    add(-hw + r, hh, 0, 0, -k, 0);
+    add(-hw, hh - r, 0, k, 0, 0);
+    add(-hw, -hh + r, 0, 0, 0, -k);
+    return out;
+}
+
+bool canFollowPerspective(const CompNode& node)
+{
+    return isParametricMask(node) || hasPathPoints(node);
+}
 
 matchmove::Motion sourceMotion(
     const CompNode& source, int64_t refFrame, int64_t frame, QSizeF frameSize)
@@ -184,9 +330,16 @@ bool followTrack(CompNode& target, const CompNode& source, int64_t offsetFrame, 
     if (target.locked || source.locked || !canFollowTrack(target) || !isTrackSource(source)
         || frameSize.isEmpty())
         return false;
-    const std::vector<int64_t> frames = trackFrames(source);
+    std::vector<int64_t> frames = trackFrames(source);
     if (frames.empty())
         return false;
+    if (o.keepKeys)
+        frames = withOwnKeys(frames, target);
+    if (o.perspective)
+        return followPlane(target, source, offsetFrame, frameSize, frames, o);
+    // The mask as it was: its own values are read at every frame when its keys are kept.
+    const CompNode own = target;
+    const auto at = [&](int64_t f) { return o.keepKeys ? f : offsetFrame; };
     const QPointF c0 = centrePx(target, offsetFrame, frameSize);
 
     if (o.points) {
@@ -194,48 +347,61 @@ bool followTrack(CompNode& target, const CompNode& source, int64_t offsetFrame, 
             return false;
         // Local point -> picture pixel: centre + R(-angle) * (size * point); the path is then
         // mapped by the track's motion and back.
-        const double size0 = target.params.value(nk::Size, offsetFrame, 1.0);
-        const double angle0 = target.params.value(nk::Angle, offsetFrame, 0.0);
-        QTransform local;
-        local.translate(c0.x(), c0.y());
-        local.rotate(-angle0);
-        local.scale(size0, size0);
-        bool invertible = false;
-        const QTransform back = local.inverted(&invertible);
-        if (!invertible)
-            return false;
-        const MaskPath base = target.path.at(double(offsetFrame));
-        target.path = pathKeys(frames, [&](int64_t f) {
+        const auto localAt = [&](int64_t f) {
+            QTransform local;
+            const QPointF c = centrePx(own, f, frameSize);
+            local.translate(c.x(), c.y());
+            local.rotate(-own.params.value(nk::Angle, f, 0.0));
+            const double size = own.params.value(nk::Size, f, 1.0);
+            local.scale(size, size);
+            return local;
+        };
+        bool ok = true;
+        const AnimatedPath moved = pathKeys(frames, [&](int64_t f) {
             const matchmove::Motion m = sourceMotion(source, offsetFrame, f, frameSize);
-            return mapped(base, local * motionTransform(m, o, c0) * back);
+            const MaskPath base = own.path.at(double(at(f)));
+            bool invertible = false;
+            const QTransform back = localAt(f).inverted(&invertible);
+            if (!invertible) {
+                ok = false;
+                return base;
+            }
+            const QPointF pivot = centrePx(own, at(f), frameSize);
+            return mapped(base, localAt(at(f)) * motionTransform(m, o, pivot) * back);
         });
+        if (!ok)
+            return false;
+        target.path = moved;
         return true;
     }
 
     const auto motionAt = [&](int64_t f) { return sourceMotion(source, offsetFrame, f, frameSize); };
     if (o.position) {
         target.params.animated(nk::CenterX, 0.5) = keysAt(frames, [&](int64_t f) {
-            const QPointF p = motionTransform(motionAt(f), o, c0).map(c0);
+            const QPointF c = centrePx(own, at(f), frameSize);
+            const QPointF p = motionTransform(motionAt(f), o, c).map(c);
             return p.x() / frameSize.width();
         });
         target.params.animated(nk::CenterY, 0.5) = keysAt(frames, [&](int64_t f) {
-            const QPointF p = motionTransform(motionAt(f), o, c0).map(c0);
+            const QPointF c = centrePx(own, at(f), frameSize);
+            const QPointF p = motionTransform(motionAt(f), o, c).map(c);
             return 1.0 - p.y() / frameSize.height();
         });
     }
     if (o.size) {
         for (const QString& key : sizeKeys(target)) {
-            const double v0 = target.params.value(key, offsetFrame, 1.0);
+            const double v0 = own.params.value(key, offsetFrame, 1.0);
             target.params.animated(key, v0) = keysAt(frames, [&](int64_t f) {
-                return v0 * std::max(motionAt(f).scale, 1e-6);
+                return own.params.value(key, at(f), 1.0) * std::max(motionAt(f).scale, 1e-6);
             });
         }
     }
     if (o.angle && canFollowAngle(target)) {
-        const double a0 = target.params.value(nk::Angle, offsetFrame, 0.0);
+        const double a0 = own.params.value(nk::Angle, offsetFrame, 0.0);
         // The track turns clockwise on the screen, the node's angle counter-clockwise.
-        target.params.animated(nk::Angle, 0.0) = keysAt(
-            frames, [&](int64_t f) { return a0 - motionAt(f).angleDeg; });
+        target.params.animated(nk::Angle, 0.0) = keysAt(frames, [&](int64_t f) {
+            return own.params.value(nk::Angle, at(f), 0.0) - motionAt(f).angleDeg;
+        });
     }
     return true;
 }
@@ -282,64 +448,107 @@ bool followMatchMove(MaskData& mask, const ClipData& clip, const EffectInstance&
     const int stride = table ? table->stride() : 0;
     if (!table || (stride != matchmove::kPointStride && stride != matchmove::kRegionStride))
         return false;
-    if (o.points && !mask.isPathShape())
+    if (o.points && !o.perspective && !mask.isPathShape())
+        return false;
+    if (o.perspective && stride != matchmove::kRegionStride)
         return false;
     const auto secondOf = [&](int64_t local) {
         return double(clip.sourceTimeUsAt(clip.start + local, fps)) / 1e6;
     };
     std::array<float, 8> ref {};
     table->at(secondOf(offsetFrame), ref.data());
-    const auto motionAt = [&](int64_t local) {
+    const auto cornersOf = [&](int64_t local) {
         std::array<float, 8> cur {};
         table->at(secondOf(local), cur.data());
+        return cur;
+    };
+    const auto motionAt = [&](int64_t local) {
+        const std::array<float, 8> cur = cornersOf(local);
         return matchmove::motionBetween(ref.data(), cur.data(), stride, frameSize);
     };
     std::vector<int64_t> frames;
     for (int64_t t = 0; t < clip.duration; ++t)
         frames.push_back(t);
     const QPointF half(frameSize.width() / 2, frameSize.height() / 2);
+    // The mask as it was: its own values are read at every frame when its keys are kept.
+    const MaskData own = mask;
+    const auto at = [&](int64_t f) { return o.keepKeys ? f : offsetFrame; };
+    const auto centreAt = [&](int64_t f) {
+        return half + QPointF(own.value(maskkeys::PosX, f), own.value(maskkeys::PosY, f));
+    };
     // Mask-local -> picture pixels: the clip centre, the mask position, rotation and scale.
-    const double px = mask.value(maskkeys::PosX, offsetFrame);
-    const double py = mask.value(maskkeys::PosY, offsetFrame);
-    const double sx = mask.value(maskkeys::ScaleX, offsetFrame);
-    const double sy = mask.value(maskkeys::ScaleY, offsetFrame);
-    const double rot = mask.value(maskkeys::Rotation, offsetFrame);
-    const QPointF c0 = half + QPointF(px, py);
-
-    if (o.points) {
+    const auto localAt = [&](int64_t f) {
         QTransform local;
-        local.translate(c0.x(), c0.y());
-        local.rotate(rot);
-        local.scale(sx, sy);
-        bool invertible = false;
-        const QTransform back = local.inverted(&invertible);
-        if (!invertible)
-            return false;
-        const MaskPath base = mask.path.at(double(offsetFrame));
-        mask.path = pathKeys(frames, [&](int64_t f) {
-            return mapped(base, local * motionTransform(motionAt(f), o, c0) * back);
+        const QPointF c = centreAt(f);
+        local.translate(c.x(), c.y());
+        local.rotate(own.value(maskkeys::Rotation, f));
+        local.scale(own.value(maskkeys::ScaleX, f), own.value(maskkeys::ScaleY, f));
+        return local;
+    };
+
+    if (o.points || o.perspective) {
+        const bool parametric = !own.isPathShape();
+        const auto baseAt = [&](int64_t f) {
+            if (!parametric)
+                return own.path.at(double(f));
+            return parametricShapePath(own.shape == MaskShape::Ellipse,
+                own.value(maskkeys::Width, f), own.value(maskkeys::Height, f),
+                own.shape == MaskShape::Rectangle ? own.value(maskkeys::CornerRadius, f) : 0.0);
+        };
+        bool ok = true;
+        const AnimatedPath moved = pathKeys(frames, [&](int64_t f) {
+            const MaskPath base = baseAt(at(f));
+            bool invertible = false;
+            // The mask's own position, scale and rotation stay as they are on frame f.
+            const QTransform back = localAt(f).inverted(&invertible);
+            std::optional<QTransform> move;
+            if (o.perspective)
+                move = planeTransform(ref, cornersOf(f), frameSize);
+            else
+                move = motionTransform(motionAt(f), o, centreAt(at(f)));
+            if (!invertible || !move) {
+                ok = false;
+                return base;
+            }
+            return mapped(base, localAt(at(f)) * *move * back);
         });
+        if (!ok)
+            return false;
+        mask.path = moved;
+        if (parametric) {
+            mask.shape = MaskShape::Bezier;
+            mask.closed = true;
+            mask.params.values.remove(maskkeys::Width);
+            mask.params.values.remove(maskkeys::Height);
+            mask.params.values.remove(maskkeys::CornerRadius);
+        }
         return true;
     }
     if (o.position) {
+        const double px = own.value(maskkeys::PosX, offsetFrame);
+        const double py = own.value(maskkeys::PosY, offsetFrame);
         mask.params.animated(maskkeys::PosX, px) = keysAt(frames, [&](int64_t f) {
-            return motionTransform(motionAt(f), o, c0).map(c0).x() - half.x();
+            const QPointF c = centreAt(at(f));
+            return motionTransform(motionAt(f), o, c).map(c).x() - half.x();
         });
         mask.params.animated(maskkeys::PosY, py) = keysAt(frames, [&](int64_t f) {
-            return motionTransform(motionAt(f), o, c0).map(c0).y() - half.y();
+            const QPointF c = centreAt(at(f));
+            return motionTransform(motionAt(f), o, c).map(c).y() - half.y();
         });
     }
     if (o.size) {
-        const auto scaleKeys = [&](const QString& key, double v0) {
-            mask.params.animated(key, v0) = keysAt(
-                frames, [&](int64_t f) { return v0 * std::max(motionAt(f).scale, 1e-6); });
-        };
-        scaleKeys(maskkeys::ScaleX, sx);
-        scaleKeys(maskkeys::ScaleY, sy);
+        for (const QString& key : {maskkeys::ScaleX, maskkeys::ScaleY}) {
+            mask.params.animated(key, own.value(key, offsetFrame))
+                = keysAt(frames, [&](int64_t f) {
+                      return own.value(key, at(f)) * std::max(motionAt(f).scale, 1e-6);
+                  });
+        }
     }
     if (o.angle) {
-        mask.params.animated(maskkeys::Rotation, rot) = keysAt(
-            frames, [&](int64_t f) { return rot + motionAt(f).angleDeg; });
+        mask.params.animated(maskkeys::Rotation, own.value(maskkeys::Rotation, offsetFrame))
+            = keysAt(frames, [&](int64_t f) {
+                  return own.value(maskkeys::Rotation, at(f)) + motionAt(f).angleDeg;
+              });
     }
     return true;
 }

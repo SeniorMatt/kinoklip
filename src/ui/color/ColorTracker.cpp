@@ -500,8 +500,8 @@ bool ColorTrackerPanel::trackFromPlayhead(bool forward)
         return false;
     const GradeNode* n = m_session->currentNode();
     const GradeWindow* w = m_session->window();
-    if (!n || n->isMixer() || !w) {
-        setStatus(tr("Add a window to the node first (Windows palette), then track it."));
+    if (!n || n->isMixer() || (!w && !n->windows.isEmpty())) {
+        setStatus(tr("Select a corrector node and one of its windows to track."));
         return false;
     }
     int64_t first = 0, last = 0, offset = 0;
@@ -529,7 +529,9 @@ bool ColorTrackerPanel::trackFromPlayhead(bool forward)
     const TimelineData& data = m_project->timeline()->data();
     const double aspect = m_session->pictureAspect();
     QString why;
-    auto plan = tracking::planWindowTrack(*n, *w, frame, end, aspect, &why);
+    // Without a window the middle of the picture is followed; windows added later move with it.
+    auto plan = w ? tracking::planWindowTrack(*n, *w, frame, end, aspect, &why)
+                  : tracking::planNodeTrack(*n, frame, end, aspect, &why);
     if (!plan) {
         setStatus(tr("Cannot track: %1.").arg(why));
         return false;
@@ -621,7 +623,7 @@ void ColorTrackerPanel::refresh()
             box->setChecked(value);
         box->setEnabled(corrector && !running);
     }
-    const bool hasWindow = corrector && m_session->window();
+    const bool hasWindow = corrector && (m_session->window() || n->windows.isEmpty());
     m_forward->setEnabled(hasWindow && !running);
     m_reverse->setEnabled(hasWindow && !running);
     m_stop->setEnabled(running);

@@ -139,9 +139,12 @@ void InspectorPanel::finishMaskTrack(tracking::TrackOutcome outcome, const QStri
         const Rational fps = tl.fps;
         const auto plan = state->plan;
         const auto samples = state->samples;
+        tracking::FollowOptions options;
+        options.perspective = m_maskFollow3d;
+        options.keepKeys = m_maskFollowKeep;
         bool stored = false;
         editClip(tr("Follow Subject"), state->clipId, [&](ClipData& target) {
-            stored = tracking::storeMaskTrack(target, *plan, samples, frameSize, fps);
+            stored = tracking::storeMaskTrack(target, *plan, samples, frameSize, fps, options);
         });
         message = !stored ? tr("The mask could not be keyed.")
             : outcome == tracking::TrackOutcome::Stopped

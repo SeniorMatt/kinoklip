@@ -422,6 +422,8 @@ private:
         std::vector<tracking::TrackSample> samples;
     };
     std::shared_ptr<MaskTrackState> m_maskTrack;
+    bool m_maskFollow3d = false; ///< "3D" of the mask tracking rows
+    bool m_maskFollowKeep = false; ///< "Keep Keys" of the mask tracking rows
     QString m_maskTrackMessage; ///< last result line, shown in the mask m_maskTrackMessageMask
     quint64 m_maskTrackMessageMask = 0;
     QString m_trackMessage; ///< last result line, shown in the effect m_trackPlan names

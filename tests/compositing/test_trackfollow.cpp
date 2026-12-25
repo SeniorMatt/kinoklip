@@ -4,7 +4,9 @@
 // Move effect's track) on the Edit page; Roto Assist snaps a point to the nearest edge.
 #include "../render/RenderTestUtil.h"
 #include "compositing/RotoAssist.h"
+#include "compositing/tracking/CompMaskTrack.h"
 #include "compositing/tracking/TrackFollow.h"
+#include "compositing/tracking/WindowTrack.h"
 #include "compositing/tracking/TrackStore.h"
 #include "core/CompOps.h"
 #include "core/EffectTrack.h"
@@ -15,9 +17,11 @@
 
 #include <QImage>
 #include <QPainter>
+#include <QSignalSpy>
 #include <QTest>
 
 #include <cmath>
+#include <random>
 
 using namespace kk;
 using namespace kk::test;
@@ -49,6 +53,65 @@ TrackSample squareAt(int64_t frame, double degrees, double scale, QPointF move)
     }
     s.u = (c.x() + move.x()) / kW;
     s.v = 1.0 - (c.y() + move.y()) / kH;
+    return s;
+}
+
+/// A picture of random plane waves sliding 1.5 px right and 0.5 px down every frame (in
+/// timeline pixels), at whatever size is asked for.
+std::function<std::future<RenderedFramePtr>(int64_t)> slidingWaves(QSize size)
+{
+    std::vector<std::array<double, 3>> waves;
+    std::mt19937 rng(99);
+    std::uniform_real_distribution<double> wl(5.0, 20.0), dir(0.0, 2 * M_PI);
+    for (int i = 0; i < 30; ++i) {
+        const double k = 2 * M_PI / wl(rng), a = dir(rng);
+        waves.push_back({k * std::cos(a), k * std::sin(a), dir(rng)});
+    }
+    return [waves, size](int64_t frame) {
+        QImage img(size, QImage::Format_ARGB32_Premultiplied);
+        const double k = double(size.width()) / kW;
+        for (int y = 0; y < size.height(); ++y) {
+            auto* row = reinterpret_cast<QRgb*>(img.scanLine(y));
+            for (int x = 0; x < size.width(); ++x) {
+                const double px = x / k - 1.5 * frame, py = y / k - 0.5 * frame;
+                double v = 0.5;
+                for (const auto& w : waves)
+                    v += 0.07 * std::sin(w[0] * px + w[1] * py + w[2]);
+                const int g = std::clamp(int(v * 255.0), 0, 255);
+                row[x] = qRgb(g, g, g);
+            }
+        }
+        auto fr = std::make_shared<RenderedFrame>();
+        fr->frame = frame;
+        fr->size = size;
+        fr->ok = true;
+        fr->image = img;
+        std::promise<RenderedFramePtr> p;
+        p.set_value(fr);
+        return p.get_future();
+    };
+}
+
+std::vector<TrackSample> runTracker(TrackJob job)
+{
+    TrackerRunner runner;
+    QSignalSpy done(&runner, &TrackerRunner::finished);
+    if (!runner.start(std::move(job)) || !done.wait(60000))
+        return {};
+    return runner.samples();
+}
+
+/// A plane whose right edge comes nearer: corners of a 160 x 90 region in picture px.
+TrackSample tilted(int64_t frame, double grow)
+{
+    TrackSample s;
+    s.frame = frame;
+    s.planar = true;
+    const QPointF corner[4] = {{80, 45}, {240, 45 - grow}, {240, 135 + grow}, {80, 135}};
+    for (int i = 0; i < 4; ++i) {
+        s.corners[size_t(2 * i)] = corner[i].x() / kW;
+        s.corners[size_t(2 * i + 1)] = 1.0 - corner[i].y() / kH;
+    }
     return s;
 }
 
@@ -300,6 +363,155 @@ private slots:
             maxR = std::max(maxR, std::hypot(p.x(), p.y()));
         }
         QVERIFY(minR > 210 && maxR < 222);
+    }
+
+    void perspectiveMovesEveryPointWithThePlane()
+    {
+        Composition c = co::defaultComposition();
+        const quint64 pt = co::addNode(c, nodetypes::PlanarTracker, {});
+        const quint64 rect = co::addNode(c, nodetypes::RectangleMask, {});
+        QVERIFY(storeTrack(*c.node(pt), {tilted(0, 0), tilted(10, 20)}, 0));
+        // A rectangle exactly on the plane's region.
+        c.node(rect)->params.setBase(nodekeys::Width, 0.5);
+        c.node(rect)->params.setBase(nodekeys::Height, 0.5);
+        FollowOptions o;
+        o.perspective = true;
+        QVERIFY(canFollowPerspective(*c.node(rect)));
+        QVERIFY(followTrack(*c.node(rect), *c.node(pt), 0, kFrame, o));
+        const CompNode& n = *c.node(rect);
+        QCOMPARE(n.type, QString(nodetypes::BezierMask));
+        QCOMPARE(n.path.pointCount(), 4);
+        // Points are about the node's centre (160, 90).
+        const MaskPath start = n.path.at(0), end = n.path.at(10);
+        QVERIFY(std::abs(start[1].x - 80) < 0.01 && std::abs(start[1].y - -45) < 0.01);
+        QVERIFY2(std::abs(end[1].y - -65) < 0.01, qPrintable(QString::number(end[1].y)));
+        QVERIFY(std::abs(end[2].y - 65) < 0.01);
+        QVERIFY(std::abs(end[0].y - -45) < 0.01 && std::abs(end[3].y - 45) < 0.01);
+        // A Tracker's single point has no plane.
+        const quint64 point = co::addNode(c, nodetypes::Tracker, {});
+        const quint64 other = co::addNode(c, nodetypes::RectangleMask, {});
+        TrackSample a, b;
+        b.frame = 10;
+        b.u = 0.6;
+        QVERIFY(storeTrack(*c.node(point), {a, b}, 0));
+        QVERIFY(!followTrack(*c.node(other), *c.node(point), 0, kFrame, o));
+    }
+
+    void keepKeysAddsTheTrackToTheMasksOwnMovement()
+    {
+        Composition c = co::defaultComposition();
+        const quint64 point = co::addNode(c, nodetypes::Tracker, {});
+        const quint64 rect = co::addNode(c, nodetypes::RectangleMask, {});
+        TrackSample a, b;
+        b.frame = 10;
+        b.u = 0.6; // 32 px to the right
+        QVERIFY(storeTrack(*c.node(point), {a, b}, 0));
+        AnimatedValue& own = c.node(rect)->params.animated(nodekeys::CenterX, 0.5);
+        own.setKey(0, 0.2, Interp::Linear);
+        own.setKey(10, 0.3, Interp::Linear);
+        CompNode replaced = *c.node(rect);
+        QVERIFY(followTrack(replaced, *c.node(point), 0, kFrame, {}));
+        QVERIFY(std::abs(replaced.params.value(nodekeys::CenterX, 10, 0.5) - 0.3) < 1e-6);
+        FollowOptions o;
+        o.keepKeys = true;
+        QVERIFY(followTrack(*c.node(rect), *c.node(point), 0, kFrame, o));
+        const double x = c.node(rect)->params.value(nodekeys::CenterX, 10, 0.5);
+        QVERIFY2(std::abs(x - 0.4) < 1e-6, qPrintable(QString::number(x)));
+    }
+
+    void anEditPageMaskKeepsItsKeysAndFollowsInPerspective()
+    {
+        TimelineData tl = emptyTimeline(kW, kH);
+        ClipData clip = solidClip(tl, QColor(0, 0, 0), 0, 11);
+        EffectInstance fx;
+        fx.id = tl.allocateId();
+        fx.type = QLatin1String(fxid::MatchMove);
+        std::vector<float> values;
+        for (const TrackSample& s : {tilted(0, 0), tilted(10, 20)}) {
+            for (const double v : s.corners)
+                values.push_back(float(v));
+        }
+        const efftrack::Table table(matchmove::signature(fx.params), 0.0,
+            matchmove::kRegionStride, {0.0, 0.4}, values);
+        fx.params.setStatic(fxkeys::TrackData, efftrack::encode(table));
+        clip.effects.push_back(fx);
+
+        MaskData mask = makeMask(MaskShape::Ellipse, 1, QSizeF(160, 90));
+        FollowOptions o;
+        o.perspective = true;
+        MaskData bent = mask;
+        QVERIFY(followMatchMove(bent, clip, clip.effects.front(), 0, kFrame, tl.fps, o));
+        QCOMPARE(bent.shape, MaskShape::Bezier);
+        QCOMPARE(bent.path.pointCount(), 4);
+        // At frame 0 it is the ellipse it was; later its right point stays in the middle
+        // of the growing right edge.
+        QVERIFY(std::abs(bent.path.at(0)[0].y - -45) < 0.05);
+        QVERIFY(std::abs(bent.path.at(10)[1].y) < 1.0);
+        QVERIFY(bent.path.at(10)[1].x > 75);
+
+        // Keys of its own stay: the track (nothing but the grow) does not replace them.
+        mask.params.animated(maskkeys::PosX, 0).setKey(0, 0, Interp::Linear);
+        mask.params.animated(maskkeys::PosX, 0).setKey(10, 30, Interp::Linear);
+        FollowOptions keep;
+        keep.keepKeys = true;
+        QVERIFY(followMatchMove(mask, clip, clip.effects.front(), 0, kFrame, tl.fps, keep));
+        QVERIFY(mask.value(maskkeys::PosX, 10) > 29.0);
+    }
+
+    void aCompMaskFollowsThePictureItIsUsedOn()
+    {
+        Composition c = co::defaultComposition();
+        const quint64 merge = co::addNode(c, nodetypes::Merge, {});
+        const quint64 rect = co::addNode(c, nodetypes::RectangleMask, {});
+        quint64 mediaIn = 0;
+        for (const CompNode& n : c.nodes) {
+            if (n.type == nodetypes::MediaIn)
+                mediaIn = n.id;
+        }
+        QVERIFY(mediaIn);
+        QCOMPARE(maskSubjectSource(c, rect), mediaIn); // nothing uses the mask yet
+        // The picture is the one the node with the mask works on.
+        const quint64 text = co::addNode(c, nodetypes::Text, {});
+        co::connect(c, text, 0, merge, nodeports::Background);
+        co::connect(c, mediaIn, 0, merge, nodeports::Foreground);
+        co::connect(c, rect, 0, merge, nodeports::Mask);
+        QCOMPARE(maskSubjectSource(c, rect), text);
+        co::connect(c, mediaIn, 0, merge, nodeports::Background);
+        c.node(rect)->params.setBase(nodekeys::Width, 0.3);
+        c.node(rect)->params.setBase(nodekeys::Height, 0.4);
+        QString why;
+        const auto plan
+            = planCompMaskTrack(c, rect, 0, 21, QSize(kW, kH), true, &why);
+        QVERIFY2(plan, qPrintable(why));
+        QVERIFY(plan->job.planar);
+        QCOMPARE(plan->sourceNode, mediaIn);
+        QVERIFY(!planCompMaskTrack(c, rect, 0, 21, QSize(kW, kH), false, &why));
+        QVERIFY(!planCompMaskTrack(c, merge, 0, 21, QSize(kW, kH), true, &why));
+        TrackJob job = plan->job;
+        job.source = slidingWaves(QSize(kW, kH));
+        const auto samples = runTracker(job);
+        QCOMPARE(samples.size(), size_t(21));
+        QVERIFY(storeCompMaskTrack(*c.node(rect), samples, 0, QSize(kW, kH), {}));
+        const ParamSet& p = c.node(rect)->params;
+        const double x = p.value(nodekeys::CenterX, 20, 0.5);
+        const double y = p.value(nodekeys::CenterY, 20, 0.5);
+        QVERIFY2(std::abs(x - (0.5 + 30.0 / kW)) < 0.008, qPrintable(QString::number(x)));
+        QVERIFY2(std::abs(y - (0.5 - 10.0 / kH)) < 0.012, qPrintable(QString::number(y)));
+    }
+
+    void aColorNodeWithoutAWindowIsTrackedByItsMiddle()
+    {
+        GradeNode node;
+        const auto plan = planNodeTrack(node, 0, 20, double(kW) / kH, nullptr);
+        QVERIFY(plan);
+        QVERIFY(plan->planar);
+        TrackJob job = plan->job;
+        job.source = slidingWaves(QSize(kW, kH));
+        mergeSamples(node.track, *plan, runTracker(job));
+        QVERIFY(node.track.hasData());
+        const GradeTrackSample end = node.track.at(20);
+        QVERIFY2(std::abs(end.dx - 30.0 / kW) < 0.008, qPrintable(QString::number(end.dx)));
+        QVERIFY(std::abs(end.dy - 10.0 / kH) < 0.012);
     }
 
     void rotoAssistSnapsToTheNearestEdge()

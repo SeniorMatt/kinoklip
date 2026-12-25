@@ -286,6 +286,8 @@ void InspectorPanel::buildMaskControls(
                     o.size = size->isChecked();
                     o.angle = angle->isChecked();
                     o.points = points && points->isChecked();
+                    o.perspective = m_maskFollow3d;
+                    o.keepKeys = m_maskFollowKeep;
                     const int64_t frame = localFrame(clipId);
                     const TimelineData& tl = m_ctx.project->timeline()->data();
                     const QSizeF frameSize(tl.width, tl.height);
@@ -332,6 +334,29 @@ void InspectorPanel::buildMaskControls(
         connect(followGo, &QToolButton::clicked, this,
             [this, clipId, maskId] { startMaskTrack(clipId, maskId); });
         connect(followStop, &QToolButton::clicked, this, [this] { m_effectTracker->stop(); });
+
+        // What Follow Subject and Follow Track do with the shape.
+        auto* how = new QWidget;
+        auto* howLayout = new QHBoxLayout(how);
+        howLayout->setContentsMargins(0, 0, 0, 0);
+        const auto option = [&](const QString& name, const QString& text, const QString& tip,
+                                bool* value) {
+            auto* box = new QCheckBox(text, how);
+            box->setObjectName(name.arg(maskId));
+            box->setToolTip(tip);
+            box->setChecked(*value);
+            howLayout->addWidget(box);
+            connect(box, &QCheckBox::toggled, this, [value](bool on) { *value = on; });
+        };
+        option(QStringLiteral("mask-follow-3d:%1"), tr("3D"),
+            tr("Follow in perspective: every point of the shape moves with the tracked surface "
+               "(a rectangle or ellipse becomes a Bezier shape)"),
+            &m_maskFollow3d);
+        option(QStringLiteral("mask-follow-keep:%1"), tr("Keep Keys"),
+            tr("Add the track to the keyframes the mask already has instead of replacing them"),
+            &m_maskFollowKeep);
+        howLayout->addStretch(1);
+        group->addWidgetRow(tr("Follow Options"), how);
     }
 
     group->addHeaderRefresh([this, enable, edit, diamond, shapeInfo, shapeKey, keyed, clipId,

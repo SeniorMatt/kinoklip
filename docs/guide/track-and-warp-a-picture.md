@@ -44,11 +44,16 @@ A mask you drew once can follow the thing under it by itself, without adding Mat
 3. The area under the mask is followed from the playhead to the end of the clip, then back to its
    start. A status line counts the frames; **Cancel** stops, and the mask keeps the keys found so
    far.
+   On the Compositing page, select a mask node and press **Track** in its **Follow Subject** row.
 4. The mask's position, scale and rotation now have a key on every frame, one undo step. It stays
    where you put it at the playhead frame, and you can still move, key or delete the keys by hand.
 
 Choose a thing with some detail on it; a flat colour cannot be followed. The clip is tracked
-without its masks. From the command line: `kinoklip mask follow --clip 3 --mask 7 --at 00:00:02:00`.
+without its masks. From the command line: `kinoklip mask follow --clip 3 --mask 7 --at 00:00:02:00` (add `--perspective` or
+`--keep-keys`).
+Tick **3D** when the surface turns away from the camera: the points of the shape then move in
+perspective (a rectangle or ellipse becomes a Bezier shape). Tick **Keep Keys** if you have already
+animated the mask by hand and want the track added to that.
 To follow with a different track (a Match Move you made on purpose), use the **Follow Track**
 row under it instead.
 

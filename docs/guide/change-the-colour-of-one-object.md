@@ -153,7 +153,8 @@ The **Stabilizer** button at the top of the palette steadies the whole clip inst
 
 - **The node marks:** nodes with a qualifier show **Q**, nodes with a window **W**.
 - **Undo** any step with **Ctrl+Z**. To remove a node, select it and press **Delete**.
-- **A window follows movement** with the Tracker palette (see above). If the tracking is lost
+- **A window follows movement** with the Tracker palette (see above). You can also track first and
+  add the window afterwards: without a window the middle of the picture is followed. If the tracking is lost
   (a hand in front of the face), track up to there, place the window again and track on.
 - **Other node types:** **Alt+P** adds a parallel node (two nodes that both work on the same
   picture, their results mixed equally) and **Alt+L** a layer node (each node's change laid

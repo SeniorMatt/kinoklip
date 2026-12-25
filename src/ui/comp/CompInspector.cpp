@@ -2,6 +2,8 @@
 // CompInspector implementation: the stand-in clip, the header and the edit protocol.
 #include "ui/comp/CompInspector.h"
 
+#include "ui/comp/CompMaskTrack.h"
+
 #include "compositing/tracking/TrackFollow.h"
 #include "compositing/tracking/TrackLink.h"
 #include "core/CompGroups.h"
@@ -140,6 +142,8 @@ CompInspector::CompInspector(AppContext& ctx, CompSession* session, QWidget* par
     setContentWidget(body);
     m_tracker = new TrackerPanel(ctx, session, this);
     m_tracker->hide();
+    m_maskTrack = new CompMaskTrackPanel(ctx, session, this);
+    m_maskTrack->hide();
     m_cameraTracker = new CameraTrackerPanel(ctx, session, this);
     m_cameraTracker->hide();
     m_puppet = new PuppetPanel(ctx, session, this);
@@ -264,6 +268,8 @@ void CompInspector::rebuild()
         m_cameraTracker->hide();
         m_tracker->setParent(this); // survives the rebuild: a track may be running
         m_tracker->hide();
+        m_maskTrack->setParent(this); // likewise
+        m_maskTrack->hide();
         m_puppet->setParent(this);
         m_puppet->hide();
         delete m_scroll->takeWidget();
@@ -507,9 +513,16 @@ void CompInspector::rebuild()
                         tr("Move the points of the shape (shape keyframes) and leave the node's "
                            "own Center, Size and Angle alone"),
                         false);
+                // Shape masks have these in their Follow Subject rows below.
+                auto* keep = tracking::isShapeMaskNode(*n)
+                    ? nullptr
+                    : tick(QStringLiteral("CompFollowKeep"), tr("Keep Keys"),
+                          tr("Add the track to the keyframes the node already has instead of "
+                             "replacing them"),
+                          false);
                 wh->addStretch(1);
                 l->addWidget(what);
-                connect(m_followButton, &QToolButton::clicked, this, [this] {
+                connect(m_followButton, &QToolButton::clicked, this, [this, keep] {
                     if (!m_session || !m_follow || m_follow->currentData().isNull())
                         return;
                     const quint64 target = m_node;
@@ -521,6 +534,12 @@ void CompInspector::rebuild()
                     o.size = m_followSize && m_followSize->isChecked();
                     o.angle = m_followAngle && m_followAngle->isChecked();
                     o.points = m_followPoints && m_followPoints->isChecked();
+                    const CompNode* shape = m_session->composition().node(target);
+                    const bool mask = shape && tracking::isShapeMaskNode(*shape);
+                    o.perspective = mask && m_maskTrack->perspectiveBox()->isChecked()
+                        && from && from->type == nodetypes::PlanarTracker;
+                    o.keepKeys = keep ? keep->isChecked()
+                                      : mask && m_maskTrack->keepKeysBox()->isChecked();
                     const QSize frameSize = m_session->frameSize();
                     m_session->edit(tr("Connect to %1").arg(from ? from->name : QString()),
                         [=](Composition& c) {
@@ -530,6 +549,11 @@ void CompInspector::rebuild()
                                 && tracking::followTrack(*t, *s, frame, QSizeF(frameSize), o);
                         });
                 });
+            }
+            if (tracking::isShapeMaskNode(*n)) {
+                m_maskTrack->setNode(n->id);
+                l->addWidget(m_maskTrack);
+                m_maskTrack->show();
             }
             l->addStretch(1);
             m_scroll->setWidget(holder);

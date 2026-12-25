@@ -25,7 +25,20 @@ struct FollowOptions
     bool size = false;
     bool angle = false;
     bool points = false;
+    /// Full perspective (3D) following: the points of the shape are moved by the plane's
+    /// homography (needs a planar track). A rectangle or ellipse becomes a Bezier shape first.
+    bool perspective = false;
+    /// Keep the mask's own keys: the track is added to the movement the mask already has
+    /// instead of replacing it.
+    bool keepKeys = false;
 };
+
+/// A rectangle (with rounded corners of @p radius) or an ellipse of @p width x @p height about
+/// the origin as a closed Bezier path, the same outline the mask draws.
+[[nodiscard]] MaskPath parametricShapePath(
+    bool ellipse, double width, double height, double radius);
+/// True if @p node can follow a track with perspective: a path shape, a Rectangle or an Ellipse.
+[[nodiscard]] bool canFollowPerspective(const CompNode& node);
 
 /// What a track did between comp frames @p refFrame and @p frame, in picture pixels (y down):
 /// a Tracker's point moves the pivot, a Planar Tracker's region also turns and scales it, and a

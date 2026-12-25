@@ -38,6 +38,11 @@ struct WindowTrackPlan
 [[nodiscard]] std::optional<WindowTrackPlan> planWindowTrack(const GradeNode& node,
     const GradeWindow& w, int64_t startFrame, int64_t endFrame, double aspect, QString* why);
 
+/// Tracking a node without a window (spec 388): the middle of the picture is followed as a
+/// plane; windows added later move with it.
+[[nodiscard]] std::optional<WindowTrackPlan> planNodeTrack(const GradeNode& node,
+    int64_t startFrame, int64_t endFrame, double aspect, QString* why);
+
 /// The track sample (relative to the track start) of a found position: @p sample of a run made
 /// with @p plan.
 [[nodiscard]] GradeTrackSample absoluteSample(const WindowTrackPlan& plan, const TrackSample& sample);
