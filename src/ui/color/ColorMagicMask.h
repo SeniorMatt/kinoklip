@@ -27,6 +27,7 @@ class QCheckBox;
 class QLabel;
 class QProgressBar;
 class QToolButton;
+class QVBoxLayout;
 
 namespace kk {
 
@@ -88,7 +89,11 @@ public:
     /// Number of prompts held for the playhead frame.
     [[nodiscard]] int promptCount() const;
     /// Sets the controls back (Reset of the palette): same as Clear.
-    void resetAll() { clearMask(); }
+    void resetAll()
+    {
+        clearMask();
+        setNodeDepth(tr("Reset Depth Range"), [](GradeDepthRange& d) { d = GradeDepthRange {}; });
+    }
 
     [[nodiscard]] QToolButton* addButton() const { return m_add; }
     [[nodiscard]] QToolButton* removeButton() const { return m_remove; }
@@ -102,6 +107,8 @@ public:
     [[nodiscard]] QCheckBox* refineBox() const { return m_refine; }
     [[nodiscard]] ValueField* softnessField() const { return m_softness; }
     [[nodiscard]] QProgressBar* progressBar() const { return m_progress; }
+    [[nodiscard]] QCheckBox* depthBox() const { return m_depthOn; }
+    [[nodiscard]] ValueField* depthFarField() const { return m_depthFar; }
 
 signals:
     /// The viewer tool was switched on or off (the page turns the viewer's pick mode on or off).
@@ -111,6 +118,10 @@ signals:
 
 private:
     struct Run;
+    /// The Depth Range rows under the Magic Mask controls (spec 382).
+    void buildDepthRows(QVBoxLayout* layout);
+    void refreshDepth();
+    void setNodeDepth(const QString& label, const std::function<void(GradeDepthRange&)>& edit);
     void refresh();
     void setStatus(const QString& text);
     [[nodiscard]] QString statusText() const;
@@ -141,6 +152,13 @@ private:
     QProgressBar* m_progress = nullptr;
     QLabel* m_status = nullptr;
     QLabel* m_ai = nullptr;
+    QCheckBox* m_depthOn = nullptr;
+    QCheckBox* m_depthInvert = nullptr;
+    ValueField* m_depthNear = nullptr;
+    ValueField* m_depthFar = nullptr;
+    ValueField* m_depthSoft = nullptr;
+    QToolButton* m_depthDownload = nullptr;
+    QLabel* m_depthStatus = nullptr;
 
     // Prompts of the frame they were given on (fractions of the program frame).
     struct PromptFraction

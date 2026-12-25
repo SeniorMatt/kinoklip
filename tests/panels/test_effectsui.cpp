@@ -142,7 +142,7 @@ private slots:
         // The folder lists its effects alphabetically (user issue #29).
         QStringList expectedKeyers {QStringLiteral("Chroma Key"), QStringLiteral("Luma Key"),
             QStringLiteral("HSL Key"), QStringLiteral("Alpha Matte Shrink and Grow"),
-            QStringLiteral("3D Keyer"), QStringLiteral("Background Removal")};
+            QStringLiteral("3D Keyer"), QStringLiteral("Background Removal"), QStringLiteral("Depth Map")};
         QCollator collator;
         collator.setCaseSensitivity(Qt::CaseInsensitive);
         std::sort(expectedKeyers.begin(), expectedKeyers.end(),

@@ -18,10 +18,12 @@ enum class MatteQuality {
     Full = 1 ///< large input: finer edges, slower; for the final render
 };
 
-/// The two models Background Removal can run (spec 78.9). Both are separate downloads.
+/// The models the matte service can run; all are separate downloads. Video and Image are the two
+/// Background Removal models (spec 78.9); Depth is not a matte but a depth map (spec 382).
 enum class MatteModel {
     Video = 0, ///< Robust Video Matting: people in video, keeps its state from frame to frame
-    Image = 1 ///< BiRefNet: any subject on any background, every frame on its own
+    Image = 1, ///< BiRefNet: any subject on any background, every frame on its own
+    Depth = 2 ///< Depth Anything V2 Small: how near every point is (255 = nearest)
 };
 
 /// Longest edge of the picture handed to the model.
@@ -62,6 +64,9 @@ using BackendFactory
 /// The BiRefNet session of @p modelPath (any-subject model, fixed 1024 x 1024 input), or nullptr
 /// with @p why.
 [[nodiscard]] std::unique_ptr<MatteBackend> createBirefnetBackend(
+    const QString& modelPath, QString* why);
+/// The Depth Anything V2 session of @p modelPath (any input size), or nullptr with @p why.
+[[nodiscard]] std::unique_ptr<MatteBackend> createDepthBackend(
     const QString& modelPath, QString* why);
 /// The session of @p model's file.
 [[nodiscard]] std::unique_ptr<MatteBackend> createBackend(

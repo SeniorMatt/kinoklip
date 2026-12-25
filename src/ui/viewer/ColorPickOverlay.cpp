@@ -3,6 +3,8 @@
 // render (the clip's picture before the target effect) and the undoable write.
 #include "ui/viewer/ColorPickOverlay.h"
 
+#include "matting/DepthMap.h"
+
 #include "core/EditOps.h"
 #include "core/EffectRegistry.h"
 #include "core/Project.h"
@@ -146,9 +148,19 @@ QImage ColorPickOverlay::renderSource(int64_t frame) const
     // The clip's picture as it enters the target effect: that effect and the ones after it
     // switched off in a private copy of the timeline.
     auto copy = std::make_shared<TimelineData>(*m_ctx.project->timeline()->snapshot());
+    const bool depth = target.key == fxkeys::FocusDistance;
     if (ClipData* clip = editops::clipById(*copy, target.clipId)) {
         bool after = false;
         for (EffectInstance& e : clip->effects) {
+            // Rack Focus's picker reads the depth: the effect shows its map instead (spec 382),
+            // so the click lands on the same point whatever the clip's transform is.
+            if (depth && e.id == target.effectId) {
+                e.type = QLatin1String(fxid::DepthMap);
+                e.params.setStatic(
+                    fxkeys::DepthOutput, QVariant::fromValue(fxchoice::DepthShowMap));
+                after = true;
+                continue;
+            }
             after = after || e.id == target.effectId;
             if (after)
                 e.enabled = false;
@@ -165,6 +177,7 @@ QImage ColorPickOverlay::renderSource(int64_t frame) const
     rq.frame = frame;
     rq.outputs = OutputImage;
     rq.subtitles = false;
+    rq.waitForAi = depth; // the click needs the map now
     const RenderedFramePtr result = m_ctx.playback->compositor()->renderAsync(rq).get();
     return result && result->ok ? result->image : QImage();
 }
@@ -198,6 +211,10 @@ void ColorPickOverlay::pick(QPoint a, QPoint b)
     if (!color.isValid())
         return;
 
+    if (target.key == fxkeys::FocusDistance) {
+        setFocusDistance(target, matting::depthDistance(color.red()));
+        return;
+    }
     m_ctx.project->beginEdit(tr("Pick Color"));
     if (ClipData* clip
         = editops::clipById(m_ctx.project->timeline()->mutableData(), target.clipId)) {
@@ -230,6 +247,29 @@ void ColorPickOverlay::pick(QPoint a, QPoint b)
     m_ctx.project->timeline()->notifyChanged();
     m_ctx.project->endEdit();
     m_ctx.selection->setColorPicker({}); // one pick per button press
+}
+
+void ColorPickOverlay::setFocusDistance(const ColorPickTarget& target, double percent)
+{
+    m_ctx.project->beginEdit(tr("Pick Focus"));
+    Timeline* timeline = m_ctx.project->timeline();
+    if (ClipData* clip = editops::clipById(timeline->mutableData(), target.clipId)) {
+        for (EffectInstance& e : clip->effects) {
+            const EffectDescriptor* fx = EffectRegistry::instance().find(e.type);
+            const ParamDescriptor* param = fx ? fx->param(target.key) : nullptr;
+            if (e.id != target.effectId || !param)
+                continue;
+            // A key at the playhead when the focus is animated, else the constant value.
+            AnimatedValue& value = e.params.animated(target.key, param->def);
+            if (value.isAnimated())
+                value.setKey(clip->localFrame(timeline->playhead()), percent);
+            else
+                e.params.setBase(target.key, percent);
+        }
+    }
+    timeline->notifyChanged();
+    m_ctx.project->endEdit();
+    m_ctx.selection->setColorPicker({});
 }
 
 QColor ColorPickOverlay::averageColor(const QImage& source, const QRect& area)

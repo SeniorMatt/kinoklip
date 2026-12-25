@@ -23,6 +23,8 @@ namespace kk::matting {
 
 int inputEdge(MatteQuality quality, MatteModel model)
 {
+    if (model == MatteModel::Depth)
+        return quality == MatteQuality::Full ? 1036 : 518;
     if (model == MatteModel::Image)
         return quality == MatteQuality::Full ? 2048 : 1024;
     return quality == MatteQuality::Full ? 1280 : 512;

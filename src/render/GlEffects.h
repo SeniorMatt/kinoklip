@@ -177,5 +177,7 @@ struct GlEffectFactory
 [[nodiscard]] std::span<const GlEffectFactory> meshGlEffects();
 /// Background Removal (GlBackgroundRemoval.cpp, spec 78).
 [[nodiscard]] std::span<const GlEffectFactory> backgroundRemovalGlEffects();
+/// Depth Map, Rack Focus and Relight (GlDepthEffects.cpp, spec 382).
+[[nodiscard]] std::span<const GlEffectFactory> depthGlEffects();
 
 } // namespace kk::render

@@ -34,6 +34,7 @@ Also early: [Add a title](add-a-title.md) and [Transitions between clips](transi
 - [Use free stock media](use-free-stock-media.md): video, photos and audio from the web
 - [Remove a green screen](remove-a-green-screen.md)
 - [Remove a background with the AI tool](remove-a-background.md)
+- [Focus, light and select by distance](blur-and-light-by-distance.md) (Depth Map, Rack Focus, Relight)
 - [Speed up or slow down a clip](change-clip-speed.md)
 - [Fade audio in and out, and add music](fade-audio-and-add-music.md)
 - [Fade to or from black](fade-to-black.md)

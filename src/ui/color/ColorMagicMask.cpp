@@ -4,6 +4,7 @@
 #include "core/EditOps.h"
 #include "core/Project.h"
 #include "core/Timeline.h"
+#include "matting/MatteService.h"
 #include "magicmask/MagicMaskModels.h"
 #include "magicmask/MagicMaskStore.h"
 #include "magicmask/MaskPropagation.h"
@@ -22,6 +23,7 @@
 #include <QLabel>
 #include <QMetaObject>
 #include <QProgressBar>
+#include <QScrollArea>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QThread>
@@ -75,7 +77,16 @@ ColorMagicMaskPanel::ColorMagicMaskPanel(
         magicmask::MagicMaskStore::instance().setRoot(
             QStandardPaths::writableLocation(QStandardPaths::CacheLocation)
             + QStringLiteral("/MagicMask"));
-    auto* layout = new QVBoxLayout(this);
+    // The rows scroll when the palette area is lower than they are (small windows).
+    auto* outer = new QVBoxLayout(this);
+    outer->setContentsMargins(0, 0, 0, 0);
+    auto* scroll = new QScrollArea(this);
+    scroll->setFrameShape(QFrame::NoFrame);
+    scroll->setWidgetResizable(true);
+    outer->addWidget(scroll);
+    auto* content = new QWidget;
+    scroll->setWidget(content);
+    auto* layout = new QVBoxLayout(content);
     layout->setContentsMargins(6, 2, 6, 4);
     layout->setSpacing(3);
 
@@ -171,6 +182,7 @@ ColorMagicMaskPanel::ColorMagicMaskPanel(
     m_download->setToolTip(tr("Download the SAM 2.1 model (83 MB), which follows the subject "
                               "through the video. Nothing is downloaded until you ask."));
     layout->addWidget(m_download, 0, Qt::AlignLeft);
+    buildDepthRows(layout);
     layout->addStretch(1);
 
     connect(m_forward, &QToolButton::clicked, this, [this] { trackFromPlayhead(true); });
@@ -275,7 +287,99 @@ void ColorMagicMaskPanel::refresh()
                           ? tr("This build of Kinoklip has no AI runtime (ONNX Runtime).")
                           : tr("The Magic Mask models are not installed.")));
     }
+    refreshDepth();
     m_refreshing = false;
+}
+
+void ColorMagicMaskPanel::buildDepthRows(QVBoxLayout* layout)
+{
+    auto* top = new QHBoxLayout;
+    m_depthOn = new QCheckBox(tr("Depth Range"), this);
+    m_depthOn->setObjectName(QStringLiteral("DepthRangeOn"));
+    m_depthOn->setToolTip(tr("Optional AI: limit the node to what lies between two distances"));
+    m_depthInvert = new QCheckBox(tr("Invert Depth"), this);
+    m_depthInvert->setObjectName(QStringLiteral("DepthRangeInvert"));
+    m_depthInvert->setToolTip(tr("Limit the node to everything outside the range"));
+    m_depthDownload = toolButton(tr("Download Depth Model..."), this);
+    m_depthDownload->setObjectName(QStringLiteral("DepthRangeDownload"));
+    m_depthDownload->setToolTip(tr("Shows what is downloaded, from where and under which "
+                                   "licence. Nothing is downloaded until you ask."));
+    top->addWidget(m_depthOn);
+    top->addWidget(m_depthInvert);
+    top->addWidget(m_depthDownload);
+    top->addStretch(1);
+    layout->addLayout(top);
+
+    auto* row = new QHBoxLayout;
+    auto field = [this, row](const QString& label, const QString& name, const QString& tip,
+                     double GradeDepthRange::*member) {
+        row->addWidget(new QLabel(label, this));
+        auto* f = new ValueField(this);
+        f->setObjectName(name);
+        f->setRange(0.0, 100.0);
+        f->setStep(1.0);
+        f->setDecimals(0);
+        f->setToolTip(tip);
+        row->addWidget(f);
+        connect(f, &ValueField::valueCommitted, this, [this, label, member](double v) {
+            setNodeDepth(label, [v, member](GradeDepthRange& d) { d.*member = v; });
+        });
+        return f;
+    };
+    m_depthNear = field(tr("Near Limit"), QStringLiteral("DepthRangeNear"),
+        tr("0 is the nearest point of the picture, 100 the farthest"), &GradeDepthRange::nearLimit);
+    m_depthFar = field(tr("Far Limit"), QStringLiteral("DepthRangeFar"),
+        tr("0 is the nearest point of the picture, 100 the farthest"), &GradeDepthRange::farLimit);
+    m_depthSoft = field(tr("Softness"), QStringLiteral("DepthRangeSoftness"),
+        tr("Softens the two limits"), &GradeDepthRange::softness);
+    row->addStretch(1);
+    layout->addLayout(row);
+    m_depthStatus = new QLabel(this);
+    m_depthStatus->setObjectName(QStringLiteral("DepthRangeStatus"));
+    m_depthStatus->setWordWrap(true);
+    layout->addWidget(m_depthStatus);
+
+    connect(m_depthOn, &QCheckBox::clicked, this, [this](bool on) {
+        setNodeDepth(on ? tr("Depth Range On") : tr("Depth Range Off"),
+            [on](GradeDepthRange& d) { d.enabled = on; });
+    });
+    connect(m_depthInvert, &QCheckBox::clicked, this, [this](bool on) {
+        setNodeDepth(tr("Invert Depth"), [on](GradeDepthRange& d) { d.invert = on; });
+    });
+    connect(m_depthDownload, &QToolButton::clicked, this, [this] {
+        ModelDownloadDialog::run(this, matting::depthModel());
+        refresh();
+    });
+}
+
+void ColorMagicMaskPanel::refreshDepth()
+{
+    const GradeDepthRange depth = m_session ? m_session->depthRange() : GradeDepthRange {};
+    const auto status = matting::MatteService::instance().status(matting::MatteModel::Depth);
+    m_depthOn->setChecked(depth.enabled);
+    m_depthInvert->setChecked(depth.invert);
+    m_depthNear->setValue(depth.nearLimit);
+    m_depthFar->setValue(depth.farLimit);
+    m_depthSoft->setValue(depth.softness);
+    for (QWidget* w : std::initializer_list<QWidget*> {
+             m_depthInvert, m_depthNear, m_depthFar, m_depthSoft})
+        w->setEnabled(depth.enabled);
+    m_depthDownload->setVisible(!status.modelInstalled && status.runtimeCompiled);
+    m_depthStatus->setVisible(depth.enabled && !status.ready);
+    m_depthStatus->setText(status.ready
+            ? QString()
+            : tr("Not available: %1 The node changes nothing.").arg(status.reason));
+}
+
+void ColorMagicMaskPanel::setNodeDepth(
+    const QString& label, const std::function<void(GradeDepthRange&)>& edit)
+{
+    if (m_refreshing || !m_session)
+        return;
+    GradeDepthRange d = m_session->depthRange();
+    edit(d);
+    if (m_session->setDepthRange(d, label))
+        emit maskChanged();
 }
 
 void ColorMagicMaskPanel::setNodeMask(

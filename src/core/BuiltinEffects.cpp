@@ -244,6 +244,7 @@ void EffectRegistry::registerBuiltins()
     registerVideoEffects9(); // colour management effects (spec 205)
     registerVideoEffects10(); // the Mask effect (issue 48)
     registerVideoEffects11(); // Shader FX (issue 51)
+    registerVideoEffects12(); // Depth Map, Rack Focus, Relight (spec 382)
     registerAudioEffects(); // gain, EQ, dynamics, filters, delay, reverb
 
     // ---- Transitions (ClipData::transitionIn / transitionOut) ----

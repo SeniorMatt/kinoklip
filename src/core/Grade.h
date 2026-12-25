@@ -621,6 +621,19 @@ struct GradeMagicMask
     friend bool operator==(const GradeMagicMask&, const GradeMagicMask&) = default;
 };
 
+/// A Depth Range limiting a corrector node (spec 382): only what lies between two distances,
+/// as an AI model estimates them in the clip's source picture, is corrected. It multiplies the
+/// node's key like a window does. Distances are percent: 0 = nearest, 100 = farthest.
+struct GradeDepthRange
+{
+    bool enabled = false;
+    bool invert = false;
+    double nearLimit = 0.0;
+    double farLimit = 50.0;
+    double softness = 10.0;
+    friend bool operator==(const GradeDepthRange&, const GradeDepthRange&) = default;
+};
+
 /// One node of a grade.
 struct GradeNode
 {
@@ -635,6 +648,7 @@ struct GradeNode
     QVector<GradeWindow> windows;
     GradeTrack track; ///< tracker data: the windows follow the subject
     GradeMagicMask magic; ///< Magic Mask: the matte of a followed subject limits the node
+    GradeDepthRange depth; ///< Depth Range: the distances the node is limited to
     /// Video effects (Effects Library entries, OpenFX plugins) applied to the node's picture after
     /// its corrections, in order; the node's windows, qualifier and key limit them like the
     /// corrections (Color page Effects palette). EffectInstance::id is unique within the node.

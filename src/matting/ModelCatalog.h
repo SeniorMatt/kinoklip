@@ -33,6 +33,9 @@ struct ModelInfo
 [[nodiscard]] const ModelInfo& defaultModel();
 /// The any-subject model: BiRefNet (general, Swin-T backbone), float32 ONNX, 1024 x 1024 input.
 [[nodiscard]] const ModelInfo& imageModel();
+/// The depth model of the Depth Map, Rack Focus and Relight effects (spec 382): Depth Anything V2
+/// Small (Apache-2.0; the larger ones have a non-commercial licence and are not used).
+[[nodiscard]] const ModelInfo& depthModel();
 /// The model file of @p model (videoModel == defaultModel()).
 [[nodiscard]] const ModelInfo& modelInfo(MatteModel model);
 

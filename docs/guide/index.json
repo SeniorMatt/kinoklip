@@ -274,6 +274,21 @@
       ]
     },
     {
+      "id": "blur-and-light-by-distance",
+      "title": "Focus, light and select by distance",
+      "file": "blur-and-light-by-distance.md",
+      "summary": "Rack Focus, Relight, Depth Map and the Color page's Depth Range: the optional AI depth model, its download and the settings.",
+      "keywords": [
+        "depth map",
+        "rack focus",
+        "depth of field",
+        "bokeh",
+        "relight",
+        "blur background",
+        "ai"
+      ]
+    },
+    {
       "id": "remove-a-background",
       "title": "Remove a background with the AI tool",
       "file": "remove-a-background.md",

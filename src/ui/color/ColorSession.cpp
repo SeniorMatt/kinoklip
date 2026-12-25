@@ -1193,6 +1193,27 @@ bool ColorSession::setMagicMask(quint64 nodeId, const GradeMagicMask& magic, con
     return commit(g, label);
 }
 
+GradeDepthRange ColorSession::depthRange() const
+{
+    const GradeNode* n = m_grade.node(m_selected);
+    return n ? n->depth : GradeDepthRange {};
+}
+
+bool ColorSession::setDepthRange(const GradeDepthRange& depth, const QString& label)
+{
+    if (!hasGrade())
+        return false;
+    quint64 node = 0;
+    ClipGrade g = editableGrade(0, &node);
+    GradeNode* n = g.node(node);
+    if (!n || n->isMixer())
+        return false;
+    n->depth = depth;
+    if (g == m_grade)
+        return false;
+    return commit(g, label);
+}
+
 bool ColorSession::trackRange(int64_t* firstFrame, int64_t* lastFrame, int64_t* timelineOffset) const
 {
     if (!hasGrade())

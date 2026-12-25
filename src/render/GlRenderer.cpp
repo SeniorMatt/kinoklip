@@ -30,6 +30,7 @@
 #include "core/Retime.h"
 #include "render/CaptionRenderer.h"
 #include "render/CompMediaIn.h"
+#include "matting/DepthMap.h"
 #include "media/HwAccel.h"
 #include "render/GlApi.h"
 #include "render/GlInfo.h"
@@ -1737,6 +1738,16 @@ void GlRenderer::drawClip(
         prepared.effectScale = layerScale;
         prepared.fps = fc.timeline->fps.isValid() ? fc.timeline->fps.toDouble() : 25.0;
         prepared.extended = src.extended;
+        if (usesDepth(prepared)) {
+            // Spec 382: the depth of the clip's source frame limits those nodes.
+            const QString path = m_media ? m_media->value(clip.mediaId) : QString();
+            std::shared_ptr<const QImage> map;
+            if (!path.isEmpty() && fc.timeline->fps.isValid())
+                map = matting::depthMap(path,
+                    double(clip.sourceTimeUsAt(clip.start + local, fc.timeline->fps)) / 1e6,
+                    prepared.fps, 0.5, false, m_waitForAi);
+            applyDepthRanges(prepared, map, g);
+        }
         if (PooledTarget next = m_grade.apply(*m_kit, *layer, prepared))
             layer = std::move(next);
     }

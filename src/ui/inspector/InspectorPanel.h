@@ -277,6 +277,9 @@ private:
         ParamGroupBox* group, const EffectInstance& fx, quint64 clipId);
     /// The Keep / Remove brush rows of Background Removal (spec 375).
     void buildMatteBrushControls(ParamGroupBox* group, quint64 clipId, quint64 effectId);
+    /// The AI rows of Depth Map, Rack Focus and Relight (spec 382); other effects get nothing
+    /// (InspectorDepth.cpp).
+    void buildDepthControls(ParamGroupBox* group, const EffectInstance& fx, quint64 clipId);
     /// Object Removal's AI fill: download, generate, status (InspectorObjectRemoval.cpp).
     void buildObjectRemovalControls(ParamGroupBox* group, const EffectInstance& fx, quint64 clipId);
     /// Camera, lens and "Fill In From File" of Lens Correction (InspectorLens.cpp).

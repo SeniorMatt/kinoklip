@@ -65,8 +65,35 @@ const ModelInfo& imageModel()
     return model;
 }
 
+const ModelInfo& depthModel()
+{
+    static const ModelInfo model = [] {
+        ModelInfo m;
+        m.id = QStringLiteral("depth-anything-v2-small-fp32");
+        m.name = QStringLiteral("Depth Anything V2 Small");
+        m.description = QCoreApplication::translate("kk::matting",
+            "An AI model that estimates how far away every point of a picture is. It runs on "
+            "your computer; nothing is sent anywhere.");
+        m.fileName = QStringLiteral("depth_anything_v2_small.onnx");
+        m.sizeBytes = 99060839;
+        m.sha256
+            = QStringLiteral("afb6a5c28f3b6bf1618c6e43f02073ef9dfdc70e937502d51603e57b0a1df10c");
+        m.url = QUrl(QStringLiteral(
+            "https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/"
+            "4472b7362082ad9968fee890ca0f1e5aca36b93d/onnx/model.onnx"));
+        m.licence = QStringLiteral("Apache-2.0");
+        m.licenceUrl = QUrl(
+            QStringLiteral("https://huggingface.co/depth-anything/Depth-Anything-V2-Small"));
+        m.sourceUrl = QUrl(QStringLiteral("https://github.com/DepthAnything/Depth-Anything-V2"));
+        return m;
+    }();
+    return model;
+}
+
 const ModelInfo& modelInfo(MatteModel model)
 {
+    if (model == MatteModel::Depth)
+        return depthModel();
     return model == MatteModel::Image ? imageModel() : defaultModel();
 }
 

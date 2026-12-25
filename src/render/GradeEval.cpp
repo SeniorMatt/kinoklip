@@ -4,6 +4,7 @@
 #include "render/GradeEval.h"
 
 #include "magicmask/MagicMaskStore.h"
+#include "matting/DepthMap.h"
 #include "magicmask/MaskPropagation.h"
 #include "render/EffectMath.h"
 #include "render/RenderLog.h"
@@ -59,6 +60,47 @@ float magicKey(const PreparedGradeNode& n, float px, float py)
 }
 
 } // namespace
+
+bool usesDepth(const PreparedGrade& grade)
+{
+    return std::any_of(grade.nodes.begin(), grade.nodes.end(),
+        [](const PreparedGradeNode& n) { return n.depth.enabled; });
+}
+
+void applyDepthRanges(PreparedGrade& grade, const std::shared_ptr<const QImage>& map,
+    const PictureGeometry& geometry)
+{
+    for (PreparedGradeNode& n : grade.nodes) {
+        if (!n.depth.enabled)
+            continue;
+        if (!map || map->isNull()) {
+            n.mix = 0.0f;
+            continue;
+        }
+        QImage mask = matting::depthRangeMask(*map, n.depth.nearLimit, n.depth.farLimit,
+            n.depth.softness, n.depth.invert);
+        if (n.magic) {
+            const QImage subject = n.magic->scaled(mask.size(), Qt::IgnoreAspectRatio,
+                                             Qt::SmoothTransformation)
+                                       .convertToFormat(QImage::Format_Grayscale8);
+            for (int y = 0; y < mask.height(); ++y) {
+                uchar* line = mask.scanLine(y);
+                const uchar* other = subject.constScanLine(y);
+                for (int x = 0; x < mask.width(); ++x) {
+                    const int k = n.magicInvert ? 255 - other[x] : other[x];
+                    line[x] = uchar((int(line[x]) * k + 127) / 255);
+                }
+            }
+        }
+        n.magic = std::make_shared<const QImage>(std::move(mask));
+        n.magicInvert = false;
+        n.magicRect[0] = geometry.originX;
+        n.magicRect[1] = geometry.originY;
+        n.magicRect[2] = geometry.width;
+        n.magicRect[3] = geometry.height;
+        n.keyed = true;
+    }
+}
 
 PreparedGrade prepareGrade(const ClipGrade& grade, int64_t frame, const PictureGeometry& geometry)
 {
@@ -157,6 +199,7 @@ PreparedGrade prepareGrade(const ClipGrade& grade, int64_t frame, const PictureG
                 }
                 p.blurs = p.mix > 0.0f && (p.blur.active() || !p.effects.empty());
                 p.qualifier = n.qualifier;
+                p.depth = n.depth;
                 p.windows = evaluateWindows(n, frame, geometry);
                 if (n.magic.active()) {
                     // Spec 226: the followed subject's matte at this frame (held at the ends).

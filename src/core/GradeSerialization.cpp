@@ -405,6 +405,13 @@ QJsonObject gradeToJson(const ClipGrade& grade)
         }
         if (n.track != GradeTrack {})
             o[QLatin1String("track")] = trackToJson(n.track);
+        if (n.depth != GradeDepthRange {})
+            o[QLatin1String("depthRange")]
+                = QJsonObject {{QLatin1String("enabled"), n.depth.enabled},
+                    {QLatin1String("invert"), n.depth.invert},
+                    {QLatin1String("near"), n.depth.nearLimit},
+                    {QLatin1String("far"), n.depth.farLimit},
+                    {QLatin1String("softness"), n.depth.softness}};
         if (n.magic != GradeMagicMask {})
             o[QLatin1String("magicMask")]
                 = QJsonObject {{QLatin1String("id"), QString::number(n.magic.id)},
@@ -467,6 +474,17 @@ ClipGrade gradeFromJson(const QJsonObject& json)
             n.magic.enabled = m.value(QLatin1String("enabled")).toBool(true);
             n.magic.invert = m.value(QLatin1String("invert")).toBool(false);
             n.magic.softness = std::clamp(m.value(QLatin1String("softness")).toDouble(0.0), 0.0, 100.0);
+        }
+        {
+            const QJsonObject m = o.value(QLatin1String("depthRange")).toObject();
+            const auto percent = [&m](const char* key, double fallback) {
+                return std::clamp(m.value(QLatin1String(key)).toDouble(fallback), 0.0, 100.0);
+            };
+            n.depth.enabled = m.value(QLatin1String("enabled")).toBool(false);
+            n.depth.invert = m.value(QLatin1String("invert")).toBool(false);
+            n.depth.nearLimit = percent("near", 0.0);
+            n.depth.farLimit = percent("far", 50.0);
+            n.depth.softness = percent("softness", 10.0);
         }
         for (const QJsonValue& e : o.value(QLatin1String("effects")).toArray()) {
             const QJsonObject fo = e.toObject();

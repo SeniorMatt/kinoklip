@@ -66,6 +66,7 @@ struct PreparedGradeNode
     /// the key like a window. `magicRect` is the picture's rectangle in grid pixels (x, y,
     /// width, height) that the mask covers; outside it the mask's edge pixels continue.
     std::shared_ptr<const QImage> magic;
+    GradeDepthRange depth; ///< applyDepthRanges() turns it into part of `magic`
     bool magicInvert = false;
     double magicRect[4] = {0, 0, 1, 1};
     /// The Blur palette of the node (radii in pixels of the prepared grid), applied after the
@@ -105,6 +106,15 @@ struct PreparedGrade
 /// an unreadable file is skipped with a warning).
 [[nodiscard]] PreparedGrade prepareGrade(
     const ClipGrade& grade, int64_t frame, const grademath::PictureGeometry& geometry);
+
+/// Limits the nodes that have a Depth Range (spec 382) to it, with the depth map @p map of the
+/// clip's source frame (null: not ready or no model, those nodes change nothing). The range
+/// becomes the node's subject matte over @p geometry's picture, times its Magic Mask.
+void applyDepthRanges(PreparedGrade& grade, const std::shared_ptr<const QImage>& map,
+    const grademath::PictureGeometry& geometry);
+
+/// True if a node of @p grade has a Depth Range, so applyDepthRanges() needs a map.
+[[nodiscard]] bool usesDepth(const PreparedGrade& grade);
 
 /// Puts the input LUT of @p attributes (core/ClipAttributes.h) in front of @p grade: a leading
 /// corrector node holding the LUT that every node reading the grade's input now reads, so the

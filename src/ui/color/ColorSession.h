@@ -349,6 +349,9 @@ public:
     /// Sets the Magic Mask of node @p nodeId (0: selected), one undo step labelled @p label. An
     /// ungraded clip gets node 01.
     bool setMagicMask(quint64 nodeId, const GradeMagicMask& magic, const QString& label);
+    /// The selected node's Depth Range (spec 382), and setting it (one undo step).
+    [[nodiscard]] GradeDepthRange depthRange() const;
+    bool setDepthRange(const GradeDepthRange& depth, const QString& label);
 
     // ---- Clips strip ----
 

@@ -3,6 +3,7 @@
 #include "export/ExportEstimate.h"
 
 #include "core/EffectRegistry.h"
+#include "core/VideoEffectKeys.h"
 #include "core/VideoEffectKeys8.h"
 #include "render/TimelineEval.h"
 
@@ -34,7 +35,9 @@ double clipCost(const ClipData& clip, const Weights& w)
         if (!e.enabled)
             continue;
         const EffectDescriptor* d = registry.find(e.type);
-        if (e.type == QLatin1String(fxid::BackgroundRemoval))
+        if (e.type == QLatin1String(fxid::BackgroundRemoval)
+            || e.type == QLatin1String(fxid::DepthMap) || e.type == QLatin1String(fxid::RackFocus)
+            || e.type == QLatin1String(fxid::Relight))
             cost += w.heavyEffect;
         else if (d && d->group == QLatin1String(effectgroups::Key))
             cost += w.keyEffect;

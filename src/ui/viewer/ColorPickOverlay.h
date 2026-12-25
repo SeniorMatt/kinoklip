@@ -18,6 +18,7 @@ namespace kk {
 struct AppContext;
 struct TimelineData;
 class ViewerSurface;
+struct ColorPickTarget;
 
 /// Transparent child of a timeline viewer's picture surface (an additive layer like
 /// MaskOverlay). Active while SelectionModel::colorPicker() names an effect of a video clip
@@ -72,6 +73,8 @@ private:
     /// Picks over the widget rectangle spanned by @p a and @p b and writes the result.
     void pick(QPoint a, QPoint b);
     [[nodiscard]] QImage renderSource(int64_t frame) const;
+    /// Rack Focus's picker (spec 382): writes the distance under the click.
+    void setFocusDistance(const ColorPickTarget& target, double percent);
 
     AppContext& m_ctx;
     ViewerSurface* m_surface;

@@ -19,6 +19,7 @@
 #include "core/Retime.h"
 #include "media/RawDevelop.h"
 #include "media/ColorApply.h"
+#include "matting/DepthMap.h"
 #include "render/CaptionRenderer.h"
 #include "render/CompMediaIn.h"
 #include "render/CpuComposition.h"
@@ -87,6 +88,7 @@ public:
         m_grades = !rq.bypassGrades;
         m_colors = tl.colorManagement;
         m_mediaSpaces = tl.mediaColorSpaces;
+        m_waitForAi = rq.waitForAi;
         m_dynamicZoom = rq.dynamicZoom;
         m_decoders.beginFrame();
         m_decoders.setCatchUp(rq.catchUp);
@@ -881,7 +883,7 @@ private:
     /// masks and transform), the twin of the GPU layer pass: picture fractions map onto the
     /// content box (@p content, centred). A solid becomes an image first: a small one when the
     /// grade has no windows (uniform result), else one at the output resolution.
-    static void gradePicture(const ClipData& clip, const ClipGrade& grade, bool withGrade,
+    void gradePicture(const ClipData& clip, const ClipGrade& grade, bool withGrade,
         int64_t local, QSizeF content,
         double outScale, QImage& picture, QRectF& pictureRect, QColor& solid)
     {
@@ -910,8 +912,20 @@ private:
         g.originY = (-content.height() / 2 - pictureRect.y()) * py;
         g.width = content.width() * px;
         g.height = content.height() * py;
-        applyGrade(prepareClipGrade(withGrade ? grade : ClipGrade {}, clip.attributes, local, g),
-            picture);
+        PreparedGrade prepared = prepareClipGrade(
+            withGrade ? grade : ClipGrade {}, clip.attributes, local, g);
+        if (usesDepth(prepared)) {
+            // Spec 382: the depth of the clip's source frame limits those nodes.
+            const QString path = m_media ? m_media->value(clip.mediaId) : QString();
+            const Rational fps = m_timeline->fps;
+            std::shared_ptr<const QImage> map;
+            if (!path.isEmpty() && fps.isValid())
+                map = matting::depthMap(path,
+                    double(clip.sourceTimeUsAt(clip.start + local, fps)) / 1e6, fps.toDouble(),
+                    0.5, false, m_waitForAi);
+            applyDepthRanges(prepared, map, g);
+        }
+        applyGrade(prepared, picture);
     }
 
     static bool showsAdjustment(const TrackFrame& tf)
@@ -998,6 +1012,7 @@ private:
     int m_tracksBelow = -1; ///< >= 0: the root timeline draws only the tracks below this index
     const TimelineData* m_timeline = nullptr;
     const MediaPathMap* m_media = nullptr;
+    bool m_waitForAi = false; ///< RenderRequest::waitForAi of the current frame
     const ProxyMap* m_proxies = nullptr;
     bool m_playing = false;
     bool m_exportDecode = false;

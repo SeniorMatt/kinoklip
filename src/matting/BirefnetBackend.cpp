@@ -124,6 +124,8 @@ std::unique_ptr<MatteBackend> createBirefnetBackend(const QString&, QString* why
 std::unique_ptr<MatteBackend> createBackend(
     MatteModel model, const QString& modelPath, QString* why)
 {
+    if (model == MatteModel::Depth)
+        return createDepthBackend(modelPath, why);
     return model == MatteModel::Image ? createBirefnetBackend(modelPath, why)
                                       : createRvmBackend(modelPath, why);
 }

@@ -23,3 +23,6 @@ Inspector part is `ui/inspector/InspectorBackgroundRemoval.cpp`; Preferences > S
 
 The Keep / Remove brush (spec 375) is `MatteStrokes.h` (strokes and their rasteriser) and
 `ui/viewer/MatteBrushOverlay.h`; `GlBackgroundRemoval.cpp` paints the strokes onto the matte.
+Depth (spec 382): `DepthBackend.cpp` (Depth Anything V2 Small) is a third model of the same service
+(`MatteModel::Depth`, its "matte" is the depth map); `DepthMap.{h,cpp}` adds the smoothing over time and
+the range mask. Users: `render/GlDepthEffects.cpp` and the grade's Depth Range.

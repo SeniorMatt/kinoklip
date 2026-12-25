@@ -1588,6 +1588,7 @@ void InspectorPanel::buildEffectSection(
         }
         buildTrackingControls(group, fx, clipId);
         buildBackgroundRemovalControls(group, fx, clipId);
+        buildDepthControls(group, fx, clipId);
         buildObjectRemovalControls(group, fx, clipId);
         buildNoiseReductionControls(group, fx, clipId);
         buildAudioCurve(group, fx);
