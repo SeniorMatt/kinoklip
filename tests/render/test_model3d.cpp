@@ -742,14 +742,16 @@ private slots:
             QSKIP("no locale with a decimal comma");
         QTemporaryDir dir;
         const QByteArray positions = floats({0, 0, 0, 1, 0, 0, 0, 2, 0});
-        const QByteArray gltf = R"({"asset":{"version":"2.0"},"scene":0,"scenes":[{"nodes":[0]}],)"
-                                R"("nodes":[{"mesh":0,"rotation":[0,0,0.70710678,0.70710678],)"
-                                R"("scale":[1.5,1.5,1.5]}],)"
-                                R"("meshes":[{"primitives":[{"attributes":{"POSITION":0}}]}],)"
-                                R"("buffers":[{"byteLength":36,"uri":"data:application/octet-stream;base64,)"
+        // (No raw string literals here: moc loses its place in them.)
+        QByteArray gltf = "{'asset':{'version':'2.0'},'scene':0,'scenes':[{'nodes':[0]}],"
+                          "'nodes':[{'mesh':0,'rotation':[0,0,0.70710678,0.70710678],"
+                          "'scale':[1.5,1.5,1.5]}],"
+                          "'meshes':[{'primitives':[{'attributes':{'POSITION':0}}]}],"
+                          "'buffers':[{'byteLength':36,'uri':'data:application/octet-stream;base64,"
             + positions.toBase64()
-            + R"("}],"bufferViews":[{"buffer":0,"byteLength":36}],)"
-              R"("accessors":[{"bufferView":0,"componentType":5126,"count":3,"type":"VEC3"}]})";
+            + "'}],'bufferViews':[{'buffer':0,'byteLength':36}],"
+              "'accessors':[{'bufferView':0,'componentType':5126,'count':3,'type':'VEC3'}]}";
+        gltf.replace('\'', '"');
         const QString turned = write(QDir(dir.path()), "turned.gltf", gltf);
         const m3::Model model = m3::read(turned);
         std::setlocale(LC_NUMERIC, before.constData());
