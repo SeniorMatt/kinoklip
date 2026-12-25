@@ -43,6 +43,11 @@ struct RawOptions
 [[nodiscard]] QString rawRenderPath(
     const QString& path, const CameraRaw& settings, bool playing, bool exporting);
 
+/// True if @p path (with or without its "#raw=" suffix) is developed by Camera Raw: a sequence,
+/// or a photo decoded with the clip's settings. Its picture is exactly sRGB over linear light; a
+/// photo "as the camera has it" is an ordinary picture.
+[[nodiscard]] bool isDevelopedRaw(const QString& path);
+
 /// The path for a thumbnail of @p path: always decoded at half size.
 [[nodiscard]] QString rawThumbnailPath(const QString& path, const CameraRaw& settings);
 

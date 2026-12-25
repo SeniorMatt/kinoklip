@@ -716,8 +716,9 @@ private slots:
     void colourManaged()
     {
         QTemporaryDir dir;
-        const QString path = dir.filePath(QStringLiteral("m.dng"));
-        QVERIFY(writeDng(path, Dng {}));
+        for (const int n : {0, 1})
+            QVERIFY(writeDng(dir.filePath(QStringLiteral("m_%1.dng").arg(n)), Dng {}));
+        const QString path = dir.filePath(QStringLiteral("m_%d.dng")) + QStringLiteral("#fps=24000/1001");
         const auto matches = [](const QImage& image) {
             for (const int i : {1, 2}) {
                 const int expected = int(std::lround(255.0 * std::pow(kGreys[i][1], 1.0 / 2.4)));

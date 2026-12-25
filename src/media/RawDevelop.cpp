@@ -246,6 +246,17 @@ QString rawRenderPath(const QString& path, const CameraRaw& settings, bool playi
     return makeRawPath(path, o);
 }
 
+bool isDevelopedRaw(const QString& path)
+{
+    RawOptions options;
+    bool found = false;
+    const QString file = splitRawPath(path, &options, &found);
+    if (!isRawPath(file))
+        return false;
+    return ImageSequence::isSequencePath(file)
+        || (found && options.settings.decode == RawDecode::Clip);
+}
+
 QString rawThumbnailPath(const QString& path, const CameraRaw& settings)
 {
     if (!isRawPath(path))
