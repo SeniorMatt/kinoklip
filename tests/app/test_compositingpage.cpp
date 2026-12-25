@@ -9,6 +9,12 @@
 #include "app/Theme.h"
 #include "app/pages/CompositingPage.h"
 #include "compositing/tracking/TrackStore.h"
+#include "magicmask/MagicMaskStore.h"
+#include "removal/FillService.h"
+#include "removal/FillStore.h"
+#include "render/CompMath.h"
+#include "ui/comp/CompAiPanels.h"
+#include "ui/comp/CompMaskTrack.h"
 #include "core/VideoEffectKeys.h"
 #include "core/CompGroups.h"
 #include "core/CompLinks.h"
@@ -1538,6 +1544,205 @@ private slots:
         // The trackers themselves have no such row.
         f.session()->setSelection({tracker});
         QVERIFY(!inspector->followPicker());
+    }
+
+    // Spec 388: the Follow Subject rows of a mask node. The picture moves 1.5 px a frame to the
+    // right at 320 px wide; a second run with Keep Keys adds that to the mask's own keys.
+    void trackButtonOfAMaskNode()
+    {
+        Fixture f;
+        f.project.timeline()->setPlayhead(10);
+        f.showPage();
+        f.session()->setSelection({f.nodeNamed(QStringLiteral("MediaIn1"))});
+        const quint64 mask = f.session()->addNode(nodetypes::RectangleMask);
+        QVERIFY(mask);
+        f.session()->edit(QStringLiteral("Size"), [mask](Composition& c) {
+            c.node(mask)->params.setBase(nodekeys::Width, 0.2);
+            c.node(mask)->params.setBase(nodekeys::Height, 0.3);
+            return true;
+        });
+        f.session()->setSelection({mask});
+        f.session()->seekCompFrame(0);
+        CompMaskTrackPanel* panel = f.page()->inspector()->maskTrackPanel();
+        QVERIFY(panel);
+        panel->setFrameSourceOverride([](quint64, int64_t frame, QSize size) {
+            QImage img(size, QImage::Format_ARGB32_Premultiplied);
+            const double k = size.width() / 320.0;
+            for (int y = 0; y < size.height(); ++y) {
+                auto* row = reinterpret_cast<QRgb*>(img.scanLine(y));
+                for (int x = 0; x < size.width(); ++x) {
+                    const double px = x / k - 1.5 * double(frame), py = y / k;
+                    const double v = 0.5 + 0.14 * std::sin(0.71 * px + 0.23 * py)
+                        + 0.12 * std::sin(-0.31 * px + 0.53 * py)
+                        + 0.11 * std::sin(0.13 * px - 0.41 * py)
+                        + 0.10 * std::sin(0.47 * px + 0.61 * py);
+                    const int g = std::clamp(int(v * 255), 0, 255);
+                    row[x] = qRgb(g, g, g);
+                }
+            }
+            auto r = std::make_shared<RenderedFrame>();
+            r->frame = frame;
+            r->size = size;
+            r->ok = true;
+            r->image = img;
+            std::promise<RenderedFramePtr> promise;
+            promise.set_value(r);
+            return promise.get_future();
+        });
+        QVERIFY(panel->trackButton()->isEnabled());
+        int steps = f.steps();
+        panel->trackButton()->click();
+        QTRY_VERIFY_WITH_TIMEOUT(!panel->isRunning(), 60000);
+        QCOMPARE(f.steps(), steps + 1); // "Follow Subject", both directions
+        const double moved = 30 * 1.5 / 320.0;
+        const auto x = [&](int64_t at) {
+            return f.comp().node(mask)->params.value(nodekeys::CenterX, at, 0.5);
+        };
+        QVERIFY2(std::abs(x(30) - (0.5 + moved)) < 0.012, qPrintable(panel->statusText()));
+        QVERIFY(!panel->statusText().isEmpty());
+        f.project.undo();
+        QVERIFY(!f.comp().node(mask)->params.values.value(nodekeys::CenterX).isAnimated());
+
+        // Keep Keys: the mask's own movement to the left stays under the track.
+        f.session()->edit(QStringLiteral("Animate"), [mask](Composition& c) {
+            AnimatedValue& own = c.node(mask)->params.animated(nodekeys::CenterX, 0.5);
+            own.setKey(0, 0.5, Interp::Linear);
+            own.setKey(30, 0.4, Interp::Linear);
+            return true;
+        });
+        f.session()->seekCompFrame(0);
+        panel->keepKeysBox()->setChecked(true);
+        steps = f.steps();
+        panel->trackButton()->click();
+        QTRY_VERIFY_WITH_TIMEOUT(!panel->isRunning(), 60000);
+        QCOMPARE(f.steps(), steps + 1);
+        QVERIFY2(std::abs(x(30) - (0.4 + moved)) < 0.012, qPrintable(QString::number(x(30))));
+    }
+
+    // Spec 388: Keep Keys of the Follow Track row of a node that is not a mask.
+    void followTrackKeepKeys()
+    {
+        Fixture f;
+        f.project.timeline()->setPlayhead(10);
+        f.showPage();
+        f.session()->setSelection({f.nodeNamed(QStringLiteral("MediaIn1"))});
+        const quint64 tracker = f.session()->addNode(nodetypes::Tracker);
+        const quint64 xf = f.session()->addNode(nodetypes::Transform);
+        f.session()->edit(QStringLiteral("Track"), [tracker, xf](Composition& c) {
+            std::vector<tracking::TrackSample> samples;
+            for (int i = 0; i <= 6; ++i)
+                samples.push_back({i, 0.3 + 0.05 * i, 0.6, 1.0});
+            AnimatedValue& own = c.node(xf)->params.animated(nodekeys::CenterX, 0.5);
+            own.setKey(0, 0.5, Interp::Linear);
+            own.setKey(6, 0.2, Interp::Linear);
+            return tracking::storeTrack(*c.node(tracker), samples, 0);
+        });
+        f.session()->setSelection({xf});
+        f.session()->seekCompFrame(0);
+        CompInspector* inspector = f.page()->inspector();
+        auto* keep = inspector->findChild<QCheckBox*>(QStringLiteral("CompFollowKeep"));
+        QVERIFY(keep);
+        keep->setChecked(true);
+        inspector->followButton()->click();
+        const double x = f.comp().node(xf)->params.value(nodekeys::CenterX, 6, -1);
+        QVERIFY2(std::abs(x - (0.2 + 0.3)) < 1e-9, qPrintable(QString::number(x)));
+    }
+
+    // Spec 388: Generate Fill of an Object Removal node (Moving Camera asks for no model).
+    void generateFillButtonOfAnObjectRemovalNode()
+    {
+        QTemporaryDir cache;
+        removal::FillStore::instance().setRoot(cache.path());
+        Fixture f;
+        f.showPage();
+        f.session()->setSelection({f.nodeNamed(QStringLiteral("MediaIn1"))});
+        const quint64 node = f.session()->addNode(
+            NodeRegistry::effectNodeType(QLatin1String(fxid::ObjectRemoval)));
+        QVERIFY(node);
+        f.session()->edit(QStringLiteral("Mode"), [node](Composition& c) {
+            c.node(node)->params.setStatic(fxkeys::FillMode, QString(fxkeys::FillCamera));
+            return true;
+        });
+        f.session()->setSelection({node});
+        CompRemovalPanel* panel = f.page()->inspector()->removalPanel();
+        QVERIFY(panel);
+        panel->setFramesOverride([](int, const std::atomic<bool>&) {
+            QImage img(160, 90, QImage::Format_RGB888);
+            img.fill(QColor(90, 120, 150));
+            return img;
+        });
+        auto* generate = panel->findChild<QPushButton*>(QStringLiteral("CompFillGenerate"));
+        QVERIFY(generate && generate->isEnabled());
+        const int steps = f.steps();
+        generate->click();
+        auto& service = removal::FillService::instance();
+        QTRY_VERIFY_WITH_TIMEOUT(!service.isRunning(), 60000);
+        QCOMPARE(f.steps(), steps + 1);
+        const quint64 fill
+            = f.comp().node(node)->params.staticValue(fxkeys::FillId).toString().toULongLong();
+        QVERIFY(fill != 0);
+        QCOMPARE(removal::FillStore::instance().count(fill), 50);
+        QVERIFY(!panel->statusText().isEmpty());
+    }
+
+    // Spec 388: Track of a Magic Mask node with a stand-in model (the subject is the red square).
+    void trackButtonOfAMagicMaskNode()
+    {
+        class Stand final : public magicmask::MaskSegmenter
+        {
+        public:
+            bool setImage(const QImage& rgb) override
+            {
+                m_image = rgb;
+                return !rgb.isNull();
+            }
+            QImage mask(const magicmask::PromptSet&, const QImage&) override
+            {
+                QImage m(m_image.size(), QImage::Format_Grayscale8);
+                m.fill(0);
+                for (int y = 0; y < m.height(); ++y)
+                    for (int x = 0; x < m.width(); ++x)
+                        if (m_image.pixelColor(x, y) == QColor(220, 20, 20))
+                            m.scanLine(y)[x] = 255;
+                return m;
+            }
+
+        private:
+            QImage m_image;
+        };
+        QTemporaryDir cache;
+        magicmask::MagicMaskStore::instance().setRoot(cache.path());
+        Fixture f;
+        f.project.timeline()->setPlayhead(10);
+        f.showPage();
+        f.session()->setSelection({f.nodeNamed(QStringLiteral("MediaIn1"))});
+        const quint64 node = f.session()->addNode(nodetypes::MagicMask);
+        QVERIFY(node);
+        f.session()->setSelection({node});
+        f.session()->seekCompFrame(0);
+        CompMagicMaskPanel* panel = f.page()->inspector()->magicMaskPanel();
+        QVERIFY(panel);
+        panel->setSegmenterFactory([](QString*) { return std::make_unique<Stand>(); });
+        panel->setFramesOverride([](int frame, const std::atomic<bool>&) {
+            QImage img(320, 180, QImage::Format_RGB888);
+            img.fill(QColor(90, 90, 90));
+            QPainter p(&img);
+            p.fillRect(QRect(130 + frame / 2, 70, 40, 40), QColor(220, 20, 20));
+            return img;
+        });
+        auto* track = panel->findChild<QPushButton*>(QStringLiteral("CompMagicTrack"));
+        QVERIFY(track && track->isEnabled());
+        const int steps = f.steps();
+        track->click();
+        QTRY_VERIFY_WITH_TIMEOUT(!panel->isRunning(), 60000);
+        QCOMPARE(f.steps(), steps + 1);
+        const quint64 id = render::compmath::magicMaskId(*f.comp().node(node));
+        QVERIFY(id != 0);
+        QCOMPARE(magicmask::MagicMaskStore::instance().count(id), 50);
+        auto* clear = panel->findChild<QPushButton*>(QStringLiteral("CompMagicClear"));
+        QVERIFY(clear->isEnabled());
+        clear->click();
+        QCOMPARE(render::compmath::magicMaskId(*f.comp().node(node)), quint64(0));
     }
 
     void viewerMaskAndPolygonHandles()
