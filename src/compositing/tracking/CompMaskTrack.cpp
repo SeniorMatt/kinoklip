@@ -30,7 +30,7 @@ quint64 pictureInput(const CompNode& node)
     const NodeLink main = node.inputs.value(d->mainInput);
     if (main.isConnected())
         return main.nodeId;
-    for (const PortDescriptor& port : d->inputs) {
+    for (const NodePort& port : d->inputs) {
         if (port.kind == PortKind::Image && node.inputs.value(port.id).isConnected())
             return node.inputs.value(port.id).nodeId;
     }
