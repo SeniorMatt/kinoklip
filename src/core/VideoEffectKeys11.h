@@ -22,7 +22,7 @@ inline const QString DepthFar = QStringLiteral("depthFar");
 inline const QString DepthSoftness = QStringLiteral("depthSoftness");
 inline const QString DepthInvert = QStringLiteral("depthInvert");
 // Rack Focus
-inline const QString FocusDistance = QStringLiteral("focusDistance");
+// FocusDistance: the key of Lens Correction (VideoEffectKeys.h) serves here too.
 inline const QString FocusDepth = QStringLiteral("focusDepth");
 inline const QString FocusBlur = QStringLiteral("focusBlur");
 inline const QString FocusAperture = QStringLiteral("focusAperture");
