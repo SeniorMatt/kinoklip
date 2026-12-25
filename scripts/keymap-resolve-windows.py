@@ -149,7 +149,9 @@ a("clip.match_frame", "Match Frame (load the source at this frame)", ["F"], S)
 a("clip.change_duration", "Change Clip Duration", ["Ctrl+D"], S)
 a("clip.change_speed", "Change Clip Speed", ["R"], L)
 a("clip.retime_controls", "Retime Controls (speed bar on the selected clips)", ["Ctrl+R"], S)
+a("clip.elastic_wave", "Elastic Wave (stretch parts of a sound on the clip)", [], U, "right-click a clip in Resolve; no default key known")
 a("clip.normalize_audio", "Normalize Audio Levels (sample peak, true peak or BS.1770 loudness; relative or independent)", [], L, "Resolve's clip context menu / Clip menu command; no default key known")
+a("clip.remix_music", "Remix Music (shorten or lengthen a song at its own beats)", [], U, "Kinoklip's own; no default key")
 a("clip.speed_increase", "Increase Clip Speed by 10% (percentage points: 100 % -> 110 %)", [], U, "no Resolve default key is known; assign one in Keyboard Customization")
 a("clip.speed_decrease", "Decrease Clip Speed by 10% (percentage points, at least 10 %)", [], U, "no Resolve default key is known; assign one in Keyboard Customization")
 a("clip.freeze_frame", "Freeze Frame (the clip shows the frame at the playhead)", ["Shift+R"], S)
@@ -466,6 +468,7 @@ a("timeline.blanking_2_40", "Output Blanking: 2.40", [], U, "Timeline > Output B
 
 sec("Audio page")
 a("audio.add_bus", "Add Bus (stereo; mono from the bus strip's menu)", [], U, "Audio page mixer command; no default key known, none assigned")
+a("audio.add_vca", "Add VCA Group (one fader for several tracks)", [], U, "Audio page mixer command; no default key known")
 a("audio.reset_loudness", "Reset Loudness Meter (integrated loudness, true peak max)", [], U, "loudness meter reset button; no default key known, none assigned")
 a("audio.float_viewer", "Float Viewer (Audio page)", [], U, "the Audio page viewer as a small floating window; no default key known, none assigned")
 

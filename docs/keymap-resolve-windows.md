@@ -10,7 +10,7 @@ Resolve's documentation).
 - **likely**: believed correct, not verified against a running Resolve;
 - **unsure**: best guess; please correct in the keymap file (and here) if it differs.
 
-Counts: 460 commands; sure 108, likely 140, unsure 212.
+Counts: 463 commands; sure 108, likely 140, unsure 215.
 
 Mouse (EditBehaviour, Preferences > Editing): wheel scrolls the tracks vertically, Ctrl+wheel
 scrolls the timeline horizontally, Alt+wheel zooms the timeline (around the playhead by default;
@@ -200,7 +200,9 @@ that every command has an entry and that no key is used twice.
 | Change Clip Duration | `clip.change_duration` | `Ctrl+D` | sure |  |
 | Change Clip Speed | `clip.change_speed` | `R` | likely |  |
 | Retime Controls (speed bar on the selected clips) | `clip.retime_controls` | `Ctrl+R` | sure |  |
+| Elastic Wave (stretch parts of a sound on the clip) | `clip.elastic_wave` | (none) | unsure | right-click a clip in Resolve; no default key known |
 | Normalize Audio Levels (sample peak, true peak or BS.1770 loudness; relative or independent) | `clip.normalize_audio` | (none) | likely | Resolve's clip context menu / Clip menu command; no default key known |
+| Remix Music (shorten or lengthen a song at its own beats) | `clip.remix_music` | (none) | unsure | Kinoklip's own; no default key |
 | Increase Clip Speed by 10% (percentage points: 100 % -> 110 %) | `clip.speed_increase` | (none) | unsure | no Resolve default key is known; assign one in Keyboard Customization |
 | Decrease Clip Speed by 10% (percentage points, at least 10 %) | `clip.speed_decrease` | (none) | unsure | no Resolve default key is known; assign one in Keyboard Customization |
 | Freeze Frame (the clip shows the frame at the playhead) | `clip.freeze_frame` | `Shift+R` | sure |  |
@@ -542,6 +544,7 @@ that every command has an entry and that no key is used twice.
 | Command | Action id | Key | Confidence | Note |
 |---|---|---|---|---|
 | Add Bus (stereo; mono from the bus strip's menu) | `audio.add_bus` | (none) | unsure | Audio page mixer command; no default key known, none assigned |
+| Add VCA Group (one fader for several tracks) | `audio.add_vca` | (none) | unsure | Audio page mixer command; no default key known |
 | Reset Loudness Meter (integrated loudness, true peak max) | `audio.reset_loudness` | (none) | unsure | loudness meter reset button; no default key known, none assigned |
 | Float Viewer (Audio page) | `audio.float_viewer` | (none) | unsure | the Audio page viewer as a small floating window; no default key known, none assigned |
 
