@@ -412,7 +412,7 @@ jobs:
           export KK_AI_DIR="$GITHUB_WORKSPACE/ai-files/models" KK_AI_CLIP="$GITHUB_WORKSPACE/ai-files/tos.mkv"
           export KK_AI_OUT="$GITHUB_WORKSPACE/ai-out" QT_QPA_PLATFORM=xcb QTEST_FUNCTION_TIMEOUT=1800000
           set -o pipefail
-          nproc; free -h
+          nproc; grep MemTotal /proc/meminfo
           xvfb-run -a -s '-screen 0 1920x1080x24' bundle/test_aireal 2>&1 | tee ai-out/log.txt
         shell: bash
       - uses: actions/upload-artifact@v4
