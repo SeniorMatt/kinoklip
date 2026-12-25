@@ -637,6 +637,41 @@ private slots:
         QCOMPARE(renderMix(mixTimeline({off}), 96000, 997), plain);
     }
 
+    void aSideChainInputHearsTheTracksKeySource_data() { discoveryListsThePluginsAsAudioEffects_data(); }
+    void aSideChainInputHearsTheTracksKeySource()
+    {
+        QFETCH(QString, format);
+        const Keys k = keysOf(format);
+        QVERIFY(writeWav(m_dir.filePath(QStringLiteral("mix.wav")), 4));
+        const QString side = format == kLv2 ? QStringLiteral("audio_lv2:urn:kinoklip:test:side")
+                                            : QStringLiteral("audio_clap:org.kinoklip.test.side");
+        const EffectInstance plugin = make(side, 0.0, false, k.gain, k.invert);
+        // In the chain: the plugin adds the key; no key is silence, for one call only.
+        ClipEffectChain chain;
+        const Signal in = noise(2000), key = noise(2000, 9);
+        Signal keyed = in;
+        chain.process({plugin}, keyed.data(), 2000, key.data());
+        Signal expected = in;
+        for (size_t i = 0; i < expected.size(); ++i)
+            expected[i] += key[i];
+        QVERIFY2(maxDiff(keyed, expected) < 1e-6, qPrintable(QString::number(maxDiff(keyed, expected))));
+        Signal alone = in;
+        chain.process({plugin}, alone.data(), 2000);
+        QVERIFY(maxDiff(alone, in) < 1e-6);
+        // In the mixer: track 1 keys from track 2, so track 2 is heard twice.
+        TimelineData tl = mixTimeline({plugin});
+        ClipData other = kk::test::mediaClip(tl, kMixMedia, 0, 100, 0, 4'000'000);
+        kk::test::addClip(tl, TrackType::Audio, 1, other);
+        const auto unkeyed = renderMix(tl, 48000, 997);
+        QVERIFY(mixerops::setKeySource(
+            tl, MixTarget::track(tl.audioTracks[0].id), KeyKind::Track, tl.audioTracks[1].id));
+        const auto out = renderMix(tl, 48000, 997);
+        std::vector<float> thrice(unkeyed.size());
+        for (size_t i = 0; i < thrice.size(); ++i)
+            thrice[i] = unkeyed[i] * 1.5f; // two equal tracks, one of them counted twice
+        QVERIFY2(maxDiff(out, thrice) < 2e-3, qPrintable(QString::number(maxDiff(out, thrice))));
+    }
+
     void theMixerCompensatesThePluginsLatency_data() { discoveryListsThePluginsAsAudioEffects_data(); }
     void theMixerCompensatesThePluginsLatency()
     {

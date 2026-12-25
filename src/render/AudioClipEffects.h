@@ -22,6 +22,9 @@ public:
     virtual void reset() = 0;
     /// Processes @p frames interleaved stereo frames in place.
     virtual void process(float* io, int frames) = 0;
+    /// The side-chain signal of the next process() call (interleaved stereo, as many frames;
+    /// null = none). Only plugins listen.
+    virtual void setSidechain(const float* key) { Q_UNUSED(key); }
     /// The delay of the processed sound for the current parameters, in frames (after
     /// configure()). The chain's owner reads this many frames ahead to cancel it.
     [[nodiscard]] virtual int latencyFrames() const { return 0; }
@@ -47,7 +50,9 @@ public:
 
     /// Processes @p frames frames of @p io through the enabled effects of @p effects.
     /// Returns false (and leaves @p io alone) if none is enabled and known.
-    bool process(const QVector<EffectInstance>& effects, float* io, int frames);
+    /// @p key: the side-chain signal of a track's effect slots (the strip's Key source), or null.
+    bool process(const QVector<EffectInstance>& effects, float* io, int frames,
+        const float* key = nullptr);
     /// The total delay (frames) of the enabled effects of @p effects; configures them first, so
     /// it is valid for the next process() call with the same list.
     [[nodiscard]] int latencyFrames(const QVector<EffectInstance>& effects);

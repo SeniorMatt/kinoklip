@@ -466,6 +466,8 @@ public:
                 const auto& main = isIn ? info.audioInPorts : info.audioOutPorts;
                 if (!main.contains(i))
                     lilv_instance_connect_port(m_instance, i, isIn ? m_silence.data() : m_scratch.data());
+                if (isIn && lilv_port_has_property(pl, port, n.sideChain) && m_sidePorts.size() < 2)
+                    m_sidePorts.push_back(i);
             }
         }
         lilv_instance_activate(m_instance);
@@ -503,8 +505,19 @@ public:
                 c < 2 ? const_cast<float*>(in[std::min(c, 1)]) : m_silence.data());
         for (int c = 0; c < outCh; ++c)
             lilv_instance_connect_port(m_instance, m_info.audioOutPorts[c], c < 2 ? out[std::min(c, 1)] : m_scratch.data());
+        for (size_t c = 0; c < m_sidePorts.size(); ++c) {
+            const float* side = m_side[c];
+            lilv_instance_connect_port(m_instance, m_sidePorts[c],
+                side ? const_cast<float*>(side) : m_silence.data());
+        }
         lilv_instance_run(m_instance, uint32_t(frames));
         readLatency();
+    }
+
+    void setSidechain(const float* left, const float* right) override
+    {
+        m_side[0] = left;
+        m_side[1] = right;
     }
 
     void reset() override
@@ -558,6 +571,8 @@ private:
     std::vector<float> m_ctl;
     std::vector<float> m_silence, m_scratch;
     std::vector<std::vector<uint64_t>> m_atoms; ///< 8-byte aligned atom buffers by port index
+    std::vector<uint32_t> m_sidePorts; ///< side-chain audio inputs (at most 2 are fed)
+    const float* m_side[2] = {nullptr, nullptr};
     std::vector<int> m_atomIsInput; ///< port index (input) or -index-1 (output) of the atom ports
     UridMap m_urids;
     LV2_URID m_atomSequence = 0, m_atomChunk = 0;

@@ -4,6 +4,7 @@
 //   plain         urn:kinoklip:test:gain      a mono gain
 //   KK_LV2_CRASH  urn:kinoklip:test:crash     aborts when it is instantiated
 //   KK_LV2_DELAY  urn:kinoklip:test:delay     a 32 frame delay that reports its latency
+//   KK_LV2_SIDE   urn:kinoklip:test:side      a gain that adds its side-chain input (port 5)
 #include <lv2/core/lv2.h>
 
 #include <cmath>
@@ -16,6 +17,8 @@
 #define KK_URI "urn:kinoklip:test:crash"
 #elif defined(KK_LV2_DELAY)
 #define KK_URI "urn:kinoklip:test:delay"
+#elif defined(KK_LV2_SIDE)
+#define KK_URI "urn:kinoklip:test:side"
 #else
 #define KK_URI "urn:kinoklip:test:gain"
 #endif
@@ -31,6 +34,7 @@ struct Gain
     const float* gainDb = nullptr;
     const float* invert = nullptr;
     float* latency = nullptr;
+    const float* side = nullptr;
     std::vector<float> line = std::vector<float>(kDelayFrames, 0.0f);
     int pos = 0;
 };
@@ -52,6 +56,7 @@ void connectPort(LV2_Handle h, uint32_t port, void* data)
     case 2: g->gainDb = static_cast<const float*>(data); break;
     case 3: g->invert = static_cast<const float*>(data); break;
     case 4: g->latency = static_cast<float*>(data); break;
+    case 5: g->side = static_cast<const float*>(data); break;
     default: break;
     }
 }
@@ -80,7 +85,11 @@ void run(LV2_Handle h, uint32_t n)
     if (g->latency)
         *g->latency = 0.0f;
     for (uint32_t i = 0; i < n; ++i)
+#ifdef KK_LV2_SIDE
+        g->out[i] = g->in[i] * factor + g->side[i];
+#else
         g->out[i] = g->in[i] * factor;
+#endif
 #endif
 }
 

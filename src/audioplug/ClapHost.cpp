@@ -199,6 +199,10 @@ public:
             m_inBuffers[p].data32 = m_inPtrs[p].data();
         for (size_t p = 0; p < m_outBuffers.size(); ++p)
             m_outBuffers[p].data32 = m_outPtrs[p].data();
+        for (size_t p = 0; p < m_inBuffers.size() && m_sidePort < 0; ++p) {
+            if (int(p) != mainIn && inPortChannels[p] > 0)
+                m_sidePort = int(p);
+        }
         if (const auto* lat = static_cast<const clap_plugin_latency_t*>(
                 m_plugin->get_extension(m_plugin, CLAP_EXT_LATENCY)))
             m_latencyExt = lat;
@@ -254,6 +258,12 @@ public:
             e.value = v;
             m_events.events.push_back(e);
         }
+        // the side chain: the first input port that is not the main one
+        if (m_sidePort >= 0) {
+            auto& ptrs = m_inPtrs[size_t(m_sidePort)];
+            for (size_t c = 0; c < std::min<size_t>(ptrs.size(), 2); ++c)
+                ptrs[c] = m_side[c] ? const_cast<float*>(m_side[c]) : m_silence.data();
+        }
         // main ports: the host's channels (the rest of a wider port stays silent / scratch)
         const int usedIn = std::min(m_inCh, 2);
         const int usedOut = std::min(m_outCh, 2);
@@ -288,6 +298,12 @@ public:
             m_latency = int(std::min<uint32_t>(m_latencyExt->get(m_plugin), 1u << 20));
     }
 
+    void setSidechain(const float* left, const float* right) override
+    {
+        m_side[0] = left;
+        m_side[1] = right;
+    }
+
     void reset() override
     {
         if (m_plugin->reset)
@@ -302,6 +318,8 @@ private:
     QVector<ParamInfo> m_params;
     int m_inCh, m_outCh;
     int m_mainIn, m_mainOut;
+    int m_sidePort = -1;
+    const float* m_side[2] = {nullptr, nullptr};
     std::vector<double> m_sent;
     std::vector<float> m_silence, m_scratch;
     std::vector<std::vector<float*>> m_inPtrs, m_outPtrs;

@@ -21,6 +21,8 @@ ChannelAdapter::ChannelAdapter(std::vector<std::unique_ptr<Core>> cores, int inC
     , m_in1(Instance::kMaxBlock)
     , m_out0(Instance::kMaxBlock)
     , m_out1(Instance::kMaxBlock)
+    , m_side0(Instance::kMaxBlock)
+    , m_side1(Instance::kMaxBlock)
 {
     for (size_t i = 0; i < m_values.size() && i < defaults.size(); ++i)
         m_values[i] = defaults[i];
@@ -34,6 +36,19 @@ void ChannelAdapter::process(float* io, int frames)
         for (int i = 0; i < n; ++i) {
             m_in0[size_t(i)] = p[size_t(i) * 2];
             m_in1[size_t(i)] = p[size_t(i) * 2 + 1];
+        }
+        if (m_key) {
+            const float* k = m_key + size_t(off) * 2;
+            for (int i = 0; i < n; ++i) {
+                m_side0[size_t(i)] = k[size_t(i) * 2];
+                m_side1[size_t(i)] = k[size_t(i) * 2 + 1];
+            }
+        }
+        // A mono plugin run twice keys each copy from its own side.
+        for (size_t c = 0; c < m_cores.size(); ++c) {
+            const float* left = m_dual && c == 1 ? m_side1.data() : m_side0.data();
+            const float* right = m_dual ? left : m_side1.data();
+            m_cores[c]->setSidechain(m_key ? left : nullptr, m_key ? right : nullptr);
         }
         if (m_dual) {
             const float* in0[1] = {m_in0.data()};
@@ -61,6 +76,7 @@ void ChannelAdapter::process(float* io, int frames)
         }
         off += n;
     }
+    m_key = nullptr; // for one call only
 }
 
 void ChannelAdapter::reset()

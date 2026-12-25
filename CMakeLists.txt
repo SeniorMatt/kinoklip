@@ -647,7 +647,7 @@ endforeach()
 # 32 frame delay that reports its latency, each as an LV2 bundle in <build>/audioplug-test/lv2 and a CLAP file in
 # <build>/audioplug-test/clap (what tests/audioplug/test_audioplug.cpp scans).
 set(KK_AP_DIR "${CMAKE_BINARY_DIR}/audioplug-test")
-foreach(variant IN ITEMS gain crash delay)
+foreach(variant IN ITEMS gain crash delay side)
   string(TOUPPER ${variant} VARIANT)
   add_library(kk_test_clap_${variant} MODULE tests/audioplug/kk_test_clap.cpp)
   target_include_directories(kk_test_clap_${variant} PRIVATE ${CMAKE_SOURCE_DIR}/third_party/clap/include)
@@ -664,6 +664,12 @@ foreach(variant IN ITEMS gain crash delay)
     set_target_properties(kk_test_lv2_${variant} PROPERTIES PREFIX "" OUTPUT_NAME "kk_test_${variant}"
       LIBRARY_OUTPUT_DIRECTORY "${KK_AP_DIR}/lv2/kk-test-${variant}.lv2" CXX_VISIBILITY_PRESET hidden)
     set(uri "urn:kinoklip:test:${variant}")
+    set(sidePort "")
+    if(variant STREQUAL "side")
+      set(sidePort " ,
+    [ a lv2:InputPort , lv2:AudioPort ; lv2:index 5 ; lv2:symbol \"side\" ; lv2:name \"Side\" ;
+      lv2:portProperty lv2:isSideChain ]")
+    endif()
     file(WRITE "${KK_AP_DIR}/lv2/kk-test-${variant}.lv2/manifest.ttl"
 "@prefix lv2:  <http://lv2plug.in/ns/lv2core#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
@@ -683,16 +689,16 @@ foreach(variant IN ITEMS gain crash delay)
     [ a lv2:InputPort , lv2:ControlPort ; lv2:index 3 ; lv2:symbol \"invert\" ; lv2:name \"Invert\" ;
       lv2:default 0 ; lv2:minimum 0 ; lv2:maximum 1 ; lv2:portProperty lv2:toggled ] ,
     [ a lv2:OutputPort , lv2:ControlPort ; lv2:index 4 ; lv2:symbol \"latency\" ; lv2:name \"Latency\" ;
-      lv2:designation lv2:latency ; lv2:portProperty lv2:reportsLatency ] .
+      lv2:designation lv2:latency ; lv2:portProperty lv2:reportsLatency ]${sidePort} .
 ")
   endif()
 endforeach()
 if(TARGET test_audioplug)
   target_compile_definitions(test_audioplug PRIVATE KK_AUDIOPLUG_TEST_DIR="${KK_AP_DIR}"
     KK_AUDIO_PROBE_PATH="$<TARGET_FILE:kinoklip-audio-probe>" KK_AUDIOPLUG_HAVE_LV2=$<BOOL:${LILV_FOUND}>)
-  add_dependencies(test_audioplug kinoklip-audio-probe kk_test_clap_gain kk_test_clap_crash kk_test_clap_delay)
+  add_dependencies(test_audioplug kinoklip-audio-probe kk_test_clap_gain kk_test_clap_crash kk_test_clap_delay kk_test_clap_side)
   if(LILV_FOUND)
-    add_dependencies(test_audioplug kk_test_lv2_gain kk_test_lv2_crash kk_test_lv2_delay)
+    add_dependencies(test_audioplug kk_test_lv2_gain kk_test_lv2_crash kk_test_lv2_delay kk_test_lv2_side)
   endif()
 endif()
 

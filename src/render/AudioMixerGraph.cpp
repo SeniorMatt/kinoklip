@@ -390,7 +390,8 @@ void AudioMixer::mixTimeline(const TimelineData& tl, const NestedTimelines& nest
     // The track's effect slots over this block. An effect parameter with an automation curve
     // (spec 139) takes its value at the start of the 256-sample chunk of the absolute sample grid
     // the sample lies in, so the same range sounds the same in any block size.
-    auto runTrackEffects = [&](Channel& channel, const TrackData& track, float* buffer) {
+    auto runTrackEffects = [&](Channel& channel, const TrackData& track, float* buffer,
+                               const float* key) {
         const auto& curves = track.mix.automationKeys.values;
         bool automated = false;
         if (track.mix.automation != AutomationMode::Off) {
@@ -398,7 +399,7 @@ void AudioMixer::mixTimeline(const TimelineData& tl, const NestedTimelines& nest
                 automated = it.key().startsWith(mixkeys::kEffectPrefix) && it->isAnimated();
         }
         if (!automated) {
-            channel.effects.process(track.mix.effects, buffer, frames);
+            channel.effects.process(track.mix.effects, buffer, frames, key);
             return;
         }
         constexpr int kChunk = 256;
@@ -416,7 +417,8 @@ void AudioMixer::mixTimeline(const TimelineData& tl, const NestedTimelines& nest
                         fx.params.values[param] = AnimatedValue(it->valueAtTime(frame));
                 }
             }
-            channel.effects.process(channel.effectsAuto, buffer + size_t(off) * 2, len);
+            channel.effects.process(channel.effectsAuto, buffer + size_t(off) * 2, len,
+                key ? key + size_t(off) * 2 : nullptr);
             off += len;
         }
     };
@@ -504,7 +506,7 @@ void AudioMixer::mixTimeline(const TimelineData& tl, const NestedTimelines& nest
                         channel.effects.process(
                             track.mix.effects, m_trackPrimeBuffer.data(), latency);
                 }
-                runTrackEffects(channel, track, trackBuffer);
+                runTrackEffects(channel, track, trackBuffer, key);
             }
             channel.effectsPrimed = fxOn;
             channel.effectsLatency = latency;

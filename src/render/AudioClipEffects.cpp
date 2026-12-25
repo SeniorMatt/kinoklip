@@ -559,10 +559,12 @@ public:
         if (m_instance)
             m_instance->reset();
     }
+    void setSidechain(const float* key) override { m_key = key; }
     void process(float* io, int frames) override
     {
         if (!m_instance)
             return;
+        m_instance->setSidechain(m_key);
         m_instance->process(io, frames);
         if (!m_confirmed) { // the plugin came through its first block: it is not a crasher
             m_confirmed = true;
@@ -592,6 +594,7 @@ private:
     }
 
     QString m_type;
+    const float* m_key = nullptr;
     quint64 m_generation = 0;
     std::shared_ptr<const plugins::AudioPluginEntry> m_entry;
     std::unique_ptr<audioplug::Instance> m_instance;
@@ -774,7 +777,8 @@ int ClipEffectChain::latencyFrames(const QVector<EffectInstance>& effects)
     return total;
 }
 
-bool ClipEffectChain::process(const QVector<EffectInstance>& effects, float* io, int frames)
+bool ClipEffectChain::process(
+    const QVector<EffectInstance>& effects, float* io, int frames, const float* key)
 {
     prepare(effects);
     bool any = false;
@@ -790,6 +794,7 @@ bool ClipEffectChain::process(const QVector<EffectInstance>& effects, float* io,
         if (!slot)
             continue;
         slot->effect->configure(fx.params);
+        slot->effect->setSidechain(key);
         slot->effect->process(io, frames);
         slot->wasOn = true;
         any = true;

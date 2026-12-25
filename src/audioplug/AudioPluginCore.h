@@ -19,6 +19,12 @@ public:
     /// pointers (a mono plugin gets one); the plugin's other inputs get silence and its other
     /// outputs go to scratch. @p values: the parameter values by index (plugin units).
     virtual void run(const float* const* in, float* const* out, int frames, const double* values) = 0;
+    /// The planar side-chain channels of the next run() (@p right may be @p left), null = silence.
+    virtual void setSidechain(const float* left, const float* right)
+    {
+        Q_UNUSED(left);
+        Q_UNUSED(right);
+    }
     virtual void reset() = 0;
     [[nodiscard]] virtual int latencyFrames() const = 0;
 };
@@ -37,6 +43,7 @@ public:
             m_values[size_t(index)] = value;
     }
     void process(float* io, int frames) override;
+    void setSidechain(const float* key) override { m_key = key; }
     void reset() override;
     [[nodiscard]] int latencyFrames() const override;
 
@@ -46,6 +53,8 @@ private:
     int m_in, m_out;
     std::vector<double> m_values;
     std::vector<float> m_in0, m_in1, m_out0, m_out1; ///< kMaxBlock each
+    std::vector<float> m_side0, m_side1; ///< kMaxBlock each
+    const float* m_key = nullptr; ///< setSidechain(), interleaved
 };
 
 } // namespace kk::audioplug

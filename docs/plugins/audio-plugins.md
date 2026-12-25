@@ -65,8 +65,12 @@ Results of the checks are in "Tested plugins" at the end of this page.
 - Sound is 48 kHz stereo float. A **stereo** plugin gets both channels; a **mono** plugin is run
   twice (left, right); a mono-in / stereo-out plugin gets the sum of both channels; a stereo-in /
   mono-out plugin's output goes to both channels. Plugins with more than two channels get the first
-  two and silence on the others; **side-chain** inputs get silence (the side chain of the
-  built-in Compressor is a separate feature). Surround plugins are not supported.
+  two and silence on the others. Surround plugins are not supported.
+- **Side-chain** inputs (a ducking compressor, a gate keyed by another sound): on a **mixer track**,
+  choose the **Key source** of the track's Dynamics panel; the plugin's side-chain input hears that
+  track or bus, after its fader, like the built-in gate and compressor. A clip effect has no side
+  chain (silence). LV2: the ports marked `isSideChain`; CLAP: the first input port that is not the
+  main one.
 - Plugin parameters change at the start of each block; a changing parameter (automation) makes
   Kinoklip hand the plugin 256 frame chunks. LV2: control ports are written into the port memory;
   CLAP: parameter value events. The plugin's own smoothing makes the changes click-free.
@@ -118,7 +122,7 @@ unchanged and start to work when the scan is done).
   transport and tempo information, LV2 patch properties (parameters that are not control ports),
   the LV2 worker and state extensions, CLAP state and presets: a plugin that needs a host feature
   that Kinoklip does not offer is listed as "not used" with the feature's name.
-- Side-chain inputs and outputs, surround channel layouts, more than one audio output bus.
+- Side-chain outputs, surround channel layouts, more than one audio output bus.
 - Windows and macOS builds of the formats (the hosts load Linux plugins).
 
 ## Build notes

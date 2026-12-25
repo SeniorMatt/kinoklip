@@ -4,6 +4,7 @@
 //   plain          org.kinoklip.test.gain   a stereo gain
 //   KK_CLAP_CRASH  org.kinoklip.test.crash  aborts in its init
 //   KK_CLAP_DELAY  org.kinoklip.test.delay  a 32 frame delay that reports its latency
+//   KK_CLAP_SIDE   org.kinoklip.test.side   a gain that adds what its side-chain input hears
 #ifdef _WIN32
 #define KK_TEST_EXPORT __declspec(dllexport)
 #else
@@ -24,6 +25,9 @@
 #elif defined(KK_CLAP_DELAY)
 #define KK_ID "org.kinoklip.test.delay"
 #define KK_NAME "Kinoklip Test Delay"
+#elif defined(KK_CLAP_SIDE)
+#define KK_ID "org.kinoklip.test.side"
+#define KK_NAME "Kinoklip Test Side"
 #else
 #define KK_ID "org.kinoklip.test.gain"
 #define KK_NAME "Kinoklip Test Gain"
@@ -106,14 +110,22 @@ void paramsFlush(const clap_plugin_t* p, const clap_input_events_t* in, const cl
 const clap_plugin_params_t kParams = {paramsCount, paramsGetInfo, paramsGetValue, paramsValueToText, paramsTextToValue, paramsFlush};
 
 // ---- audio ports: one stereo in, one stereo out ----
-uint32_t portsCount(const clap_plugin_t*, bool) { return 1; }
-bool portsGet(const clap_plugin_t*, uint32_t index, bool isInput, clap_audio_port_info_t* info)
+uint32_t portsCount(const clap_plugin_t*, bool isInput)
 {
-    if (index != 0)
+#ifdef KK_CLAP_SIDE
+    return isInput ? 2 : 1;
+#else
+    (void)isInput;
+    return 1;
+#endif
+}
+bool portsGet(const clap_plugin_t* p, uint32_t index, bool isInput, clap_audio_port_info_t* info)
+{
+    if (index >= portsCount(p, isInput))
         return false;
-    info->id = isInput ? 0 : 1;
-    std::strcpy(info->name, isInput ? "In" : "Out");
-    info->flags = CLAP_AUDIO_PORT_IS_MAIN;
+    info->id = index ? 2 : isInput ? 0 : 1;
+    std::strcpy(info->name, index ? "Side" : isInput ? "In" : "Out");
+    info->flags = index ? 0 : CLAP_AUDIO_PORT_IS_MAIN;
     info->channel_count = 2;
     info->port_type = CLAP_PORT_STEREO;
     info->in_place_pair = CLAP_INVALID_ID;
@@ -172,6 +184,9 @@ clap_process_status process(const clap_plugin_t* p, const clap_process_t* pr)
             out[i] = delayed * factor;
 #else
             out[i] = in[i] * factor;
+#endif
+#ifdef KK_CLAP_SIDE
+            out[i] += pr->audio_inputs[1].data32[c][i];
 #endif
         }
         if (c == 1)

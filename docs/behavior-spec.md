@@ -5183,3 +5183,7 @@ Open-source basis: Depth Anything V2 Small (Apache-2.0; the Base and Large weigh
 5. Not for transitions. Trackers as plugins are not part of this: a point parameter is keyframed
    by hand.
 6. `plugin create --param` takes `key:point:x:y`, `key:image` and `key:mask`.
+7. LV2 / CLAP side chain: a plugin with a side-chain input in a mixer track's effect slots hears
+   the track's Key source (Dynamics, spec 136), after that source's fader. No Key source, a clip
+   effect, or priming a delayed plugin: silence (test_audioplug
+   aSideChainInputHearsTheTracksKeySource).

@@ -5,7 +5,8 @@
 //   Instance          one running plugin that filters interleaved stereo float in place, the
 //                     shape of dsp::ClipEffect (render/AudioClipEffects.h)
 // Mono plugins run as two instances (left, right); plugins with more than two channels get the
-// first two, silence on the others; side-chain inputs get silence. No plugin user interface.
+// first two, silence on the others; side-chain inputs get silence unless setSidechain() gave them
+// a signal. No plugin user interface.
 #pragma once
 
 #include "audioplug/AudioPluginInfo.h"
@@ -41,6 +42,9 @@ public:
     virtual void setParam(int index, double value) = 0;
     /// Filters @p frames interleaved stereo frames in place. No allocation, no lock of our own.
     virtual void process(float* io, int frames) = 0;
+    /// The signal for the plugin's side-chain input during the next process() call: as many
+    /// interleaved stereo frames as that call's, or null for silence. Real-time safe.
+    virtual void setSidechain(const float* key) = 0;
     /// Clears the plugin's memory (deactivates and activates it again).
     virtual void reset() = 0;
     /// The delay the plugin reports, in frames.
