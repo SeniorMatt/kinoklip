@@ -13,6 +13,7 @@
 #include "ui/dialogs/PreferencesDialog.h"
 #include "ui/dialogs/ProjectSettingsDialog.h"
 #include "ui/dialogs/RippleDeleteSilenceDialog.h"
+#include "ui/dialogs/ScriptTimelineDialog.h"
 #include "ui/timeline/AutoAlignUi.h"
 
 #include <QAction>
@@ -100,6 +101,22 @@ void connectDialogActions(
             dialog->show();
             dialog->raise();
         });
+    // Media Pool > New Timeline from Script: the selected media pool clips.
+    if (actions.contains(QStringLiteral("mediapool.timeline_from_script"))) {
+        QAction* script = actions.action(QStringLiteral("mediapool.timeline_from_script"));
+        QObject::connect(script, &QAction::triggered, window, [&ctx, window, script] {
+            ScriptTimelineDialog dialog(ctx.project, script->data().toStringList(), window);
+            // The Transcript panel does the transcribing (it asks for the model).
+            QObject::connect(&dialog, &ScriptTimelineDialog::transcribeRequested, window,
+                [&ctx](const QStringList& ids) {
+                    QAction* a = ctx.actions->action(QStringLiteral("mediapool.transcribe"));
+                    a->setData(ids);
+                    a->setEnabled(true);
+                    a->trigger();
+                });
+            dialog.exec();
+        });
+    }
     // Clip > Auto Align Clips (issue 16): the selected clips against the reference clip.
     for (const auto& [id, method] : {std::pair {"clip.auto_align_waveform", autoalign::Method::Waveform},
              std::pair {"clip.auto_align_timecode", autoalign::Method::Timecode}}) {

@@ -800,6 +800,7 @@ QList<HiddenAction> hiddenActions()
         {"mediapool.new_smart_bin", "In the Media Pool's menus"},
         {"mediapool.select_in_timeline", "In the Media Pool's item menu"},
         {"mediapool.transcribe", "In the Media Pool's item menu"},
+        {"mediapool.timeline_from_script", "In the Media Pool's item menu"},
         {"mediapool.save_copy", "In the Media Pool's item menu (media stored in the project)"},
         {"settings.vim_mode",
             "Preferences > Keyboard (owner: switched rarely, no menu entry); its shortcut still "

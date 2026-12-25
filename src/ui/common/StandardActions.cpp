@@ -563,6 +563,7 @@ const ActionSpec kActions[] = {
 
     // ---- Media pool organisation (File > Media Pool; MediaPoolPanel acts on its selection) ----
     {"mediapool.organize", "mediapool.transcribe", QT_TRANSLATE_NOOP("kk::StandardActions", "Transcribe")},
+    {"mediapool.organize", "mediapool.timeline_from_script", QT_TRANSLATE_NOOP("kk::StandardActions", "New Timeline from Script…")},
     {"mediapool.organize", "mediapool.select_in_timeline", QT_TRANSLATE_NOOP("kk::StandardActions", "Select Clips in &Timeline")},
     {"mediapool.organize", "mediapool.save_copy", QT_TRANSLATE_NOOP("kk::StandardActions", "Save a &Copy to Computer…")},
     {"mediapool.organize", "mediapool.remove_unused", QT_TRANSLATE_NOOP("kk::StandardActions", "Remove &Unused Clips…")},

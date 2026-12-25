@@ -7,6 +7,7 @@
 #include "media/WavWriter.h"
 #include "playback/SourcePlayer.h"
 #include "transcribe/TranscriptionQueue.h"
+#include "ui/dialogs/ScriptTimelineDialog.h"
 #include "ui/transcript/FillerDialog.h"
 #include "ui/transcript/TranscriptPanel.h"
 #include "ui/transcript/TranscriptView.h"
@@ -15,6 +16,8 @@
 #include <QElapsedTimer>
 #include <QLineEdit>
 #include <QListWidget>
+#include <QPlainTextEdit>
+#include <QPushButton>
 #include <QScrollBar>
 #include <QStandardPaths>
 #include <QTemporaryDir>
@@ -352,6 +355,38 @@ private Q_SLOTS:
         QVERIFY2(timer.elapsed() < 3000, "scrolling");
         QCOMPARE(view.find(QStringLiteral("word499"), 1), 40);
     }
+    void scriptDialogMakesATimeline()
+    {
+        Fixture f;
+        QVERIFY(f.setUp());
+        {
+            ScriptTimelineDialog early(&f.project, {f.mediaId});
+            QCOMPARE(early.untranscribed(), QStringList {f.mediaId});
+            QVERIFY(!early.findChild<QPushButton*>(QStringLiteral("ScriptCreate"))->isEnabled());
+        }
+        QVERIFY(f.transcribe());
+        const quint64 before = f.project.activeTimelineUid();
+        ScriptTimelineDialog dialog(&f.project, {f.mediaId});
+        QVERIFY(dialog.untranscribed().isEmpty());
+        dialog.findChild<QPlainTextEdit*>()->setPlainText(QStringLiteral("Something else entirely here."));
+        QCOMPARE(dialog.create(), quint64(0));
+        const QString script = f.dir.filePath(QStringLiteral("cut.txt"));
+        QFile file(script);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write("Four, five.\n\nOne two three!\n");
+        file.close();
+        QVERIFY(dialog.loadScript(script));
+        const quint64 uid = dialog.create();
+        QVERIFY(uid != 0 && uid != before);
+        QCOMPARE(f.project.activeTimelineUid(), uid);
+        const TimelineData& data = f.project.timeline()->data();
+        QCOMPARE(data.name, QStringLiteral("cut"));
+        const auto& clips = data.audioTracks[0].clips;
+        QCOMPARE(int(clips.size()), 2);
+        QVERIFY(clips[0].sourceInUs > clips[1].sourceInUs); // script order, not recording order
+        QVERIFY(data.videoTracks[0].clips.empty());
+    }
+
 };
 
 QTEST_MAIN(TestTranscriptPanel)

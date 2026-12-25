@@ -58,6 +58,7 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 | Proxy and Optimized Media > Delete Proxy Media… |  | Deletes the proxy files of the selected clips after asking. |
 | Proxy and Optimized Media > Delete Optimized Media… |  | Deletes the optimized media files of the selected clips after asking. |
 | Media Pool > Transcribe |  | Writes down what is said in the selected clips, one after another, for the Transcript panel. |
+| Media Pool > New Timeline from Script… |  | Builds a timeline in the order of a written script from the transcribed clips: the best take of every line, other takes above it. |
 | Media Pool > Select Clips in Timeline |  | Selects the timeline clips that come from the selected media pool clips. |
 | Media Pool > Save a Copy to Computer… |  | Saves the original file of media stored in the project file to your computer; the project stays as it is. |
 | Media Pool > Remove Unused Clips… |  | Removes the media pool clips that no timeline uses, after asking. |
@@ -1177,6 +1178,7 @@ Preferences > UI Settings > Menu layout offers the menus above (Resolve, the def
 | Delete Nodes | Del, Backspace | Compositing page: deletes the selected nodes. |
 | Select All Nodes | Ctrl+A | Compositing page: selects all nodes. |
 | Transcribe |  | Writes down what is said in the selected clips, one after another, for the Transcript panel. |
+| New Timeline from Script… |  | Builds a timeline in the order of a written script from the transcribed clips: the best take of every line, other takes above it. |
 | Select Clips in Timeline |  | Selects the timeline clips that come from the selected media pool clips. |
 | Save a Copy to Computer… |  | Saves the original file of media stored in the project file to your computer; the project stays as it is. |
 | Video Destination V1 | Alt+1 | Makes video track V1 the destination of source edits. |

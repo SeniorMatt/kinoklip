@@ -6,6 +6,7 @@
 #include "core/MediaPool.h"
 #include "core/Project.h"
 #include "core/Retime.h"
+#include "core/ScriptMatch.h"
 #include "core/Serialization.h"
 #include "core/TranscriptEdit.h"
 #include "media/WavWriter.h"
@@ -375,6 +376,142 @@ private Q_SLOTS:
         QVERIFY(texts(tokens).size() < 20000);
         qInfo() << "20 edits of 20,000 words:" << timer.elapsed() << "ms";
         QVERIFY(timer.elapsed() < 6000);
+    }
+    void scriptIsSplitIntoSpokenLines()
+    {
+        QCOMPARE(script::parseScript(QStringLiteral("One two three. Four five six!\r\n\r\nSeven eight"), QStringLiteral("txt")),
+            (QStringList {QStringLiteral("One two three."), QStringLiteral("Four five six!"), QStringLiteral("Seven eight")}));
+        // A short sentence stays with its neighbour.
+        QCOMPARE(script::parseScript(QStringLiteral("Hi. We are back again. Good."), {}),
+            (QStringList {QStringLiteral("Hi. We are back again. Good.")}));
+        const QString fountain = QStringLiteral("Title: Test\n\nINT. ROOM - DAY\n\nShe sits down.\n\n"
+                                                "ANNA\n(quietly)\nI told you *never* to come.\n\nCUT TO:\n\n"
+                                                "BEN\nBut here I am. [[note]]\n");
+        QCOMPARE(script::parseScript(fountain, QStringLiteral("fountain")),
+            (QStringList {QStringLiteral("I told you never to come."), QStringLiteral("But here I am.")}));
+        const QString srt = QStringLiteral("1\n00:00:01,000 --> 00:00:02,000\n<i>This sentence runs</i>\n\n"
+                                           "2\n00:00:02,000 --> 00:00:03,000\nover two cues.\n");
+        QCOMPARE(script::parseScript(srt, QStringLiteral("srt")),
+            (QStringList {QStringLiteral("This sentence runs over two cues.")}));
+        QCOMPARE(script::decodeScript(QByteArray("Gr\xfc\xdf")), QString::fromUtf8("Grüß"));
+    }
+
+    void scriptLinesFindTheirTakes()
+    {
+        // One word per half second.
+        const auto say = [](const QString& id, const QString& text) {
+            script::Source src;
+            src.mediaId = id;
+            src.name = id;
+            src.hasVideo = true;
+            int64_t at = 1'000'000;
+            for (const QString& w : text.split(QLatin1Char(' '))) {
+                src.words.append({w, at, at + 400'000});
+                at += 500'000;
+            }
+            src.durationUs = at + 1'000'000;
+            return src;
+        };
+        const QVector<script::Source> sources {
+            // 0-6 a take with a wrong word, then a flub, then a clean take.
+            say(QStringLiteral("a"), QString::fromUtf8("Welcome back to the wood shop everybody um today we "
+                "build today we build a small shelf")),
+            // German with a misheard umlaut, Russian with other punctuation and ё.
+            say(QStringLiteral("b"), QString::fromUtf8("welcome back to the workshop, everybody. Wir bauen heute ein "
+                "kleines Regal fur die Strasse. Все еще, впереди - много работы")),
+        };
+        const QStringList lines {
+            QStringLiteral("Welcome back to the workshop, everybody!"),
+            QStringLiteral("Today we build a small shelf."),
+            QStringLiteral("This line was never recorded at all."),
+            QString::fromUtf8("Wir bauen heute ein kleines Regal für die Straße."),
+            QString::fromUtf8("Всё ещё впереди много работы…"),
+        };
+        const auto takes = script::matchTakes(lines, sources);
+        QCOMPARE(takes.size(), 5);
+        // The exact take of "b" wins over "a" ("wood shop").
+        QCOMPARE(takes[0].size(), 2);
+        QCOMPARE(takes[0][0].source, 1);
+        QCOMPARE(takes[0][0].firstWord, 0);
+        QCOMPARE(takes[0][0].lastWord, 5);
+        QCOMPARE(takes[0][1].source, 0);
+        QCOMPARE(takes[0][1].firstWord, 0);
+        // The clean repeat is best.
+        QVERIFY(!takes[1].isEmpty());
+        QCOMPARE(takes[1][0].source, 0);
+        QCOMPARE(sources[0].words[takes[1][0].firstWord].text, QStringLiteral("today"));
+        QCOMPARE(takes[1][0].firstWord, 11);
+        QCOMPARE(takes[1][0].lastWord, 16);
+        QVERIFY(takes[2].isEmpty());
+        QCOMPARE(takes[3].size(), 1);
+        QCOMPARE(takes[3][0].source, 1);
+        QCOMPARE(takes[3][0].firstWord, 6);
+        QCOMPARE(takes[3][0].lastWord, 14);
+        QCOMPARE(takes[4].size(), 1);
+        QCOMPARE(takes[4][0].firstWord, 15);
+
+        script::BuildOptions options;
+        options.name = QStringLiteral("Script");
+        options.missingName = QStringLiteral("Missing line");
+        const TimelineData tl = script::buildTimeline(lines, takes, sources, options);
+        const auto& best = tl.videoTracks[0].clips;
+        QCOMPARE(int(best.size()), 4);
+        QCOMPARE(best[0].mediaId, QStringLiteral("b"));
+        QCOMPARE(best[0].start, 0);
+        QCOMPARE(best[1].start, best[0].end());
+        for (const ClipData& c : best)
+            QVERIFY(c.enabled);
+        QVERIFY(tl.videoTracks.size() >= 2);
+        QCOMPARE(tl.videoTracks.size(), tl.audioTracks.size());
+        for (size_t t = 1; t < tl.videoTracks.size(); ++t) {
+            for (const ClipData& c : tl.videoTracks[t].clips)
+                QVERIFY(!c.enabled);
+        }
+        QCOMPARE(tl.videoTracks[1].clips.front().start, 0);
+        QCOMPARE(int(tl.audioTracks[0].clips.size()), 4);
+        QCOMPARE(tl.markers.size(), 1);
+        QCOMPARE(tl.markers[0].note, lines[2]);
+        QCOMPARE(tl.markers[0].frame, best[1].end());
+        QCOMPARE(best[2].start, tl.markers[0].frame + tl.markers[0].duration);
+        options.gaps = false;
+        const TimelineData tight = script::buildTimeline(lines, takes, sources, options);
+        QCOMPARE(tight.videoTracks[0].clips[2].start, tight.videoTracks[0].clips[1].end());
+    }
+
+    void longScriptsMatchQuickly()
+    {
+        std::mt19937 random(7);
+        const auto word = [&random] {
+            QString w;
+            for (int i = 0, n = 3 + int(random() % 6); i < n; ++i)
+                w += QChar(u'a' + int(random() % 26));
+            return w;
+        };
+        script::Source src;
+        src.mediaId = QStringLiteral("a");
+        QStringList lines;
+        for (int l = 0; l < 300; ++l) {
+            QStringList line;
+            for (int i = 0; i < 12; ++i)
+                line.append(word());
+            lines.append(line.join(QLatin1Char(' ')));
+            for (int take = 0; take < 3; ++take) {
+                for (int i = 0; i < 12; ++i) {
+                    // Every take has one wrong word.
+                    const int64_t at = src.words.size() * 400'000;
+                    src.words.append({i == take + 2 ? word() : line[i], at, at + 300'000});
+                }
+            }
+        }
+        QElapsedTimer timer;
+        timer.start();
+        const auto takes = script::matchTakes(lines, {src});
+        qInfo() << "300 lines against 10,800 words:" << timer.elapsed() << "ms";
+        for (int l = 0; l < lines.size(); ++l) {
+            QCOMPARE(takes[l].size(), 3);
+            QCOMPARE(takes[l][0].firstWord, l * 36 + 24);
+        }
+        QVERIFY(timer.elapsed() < 20000);
     }
 };
 

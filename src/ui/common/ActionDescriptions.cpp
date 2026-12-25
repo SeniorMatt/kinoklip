@@ -833,6 +833,8 @@ const Description kDescriptions[] = {
         QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Deletes the optimized media files of the selected clips after asking.")},
     {"mediapool.transcribe",
         QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Writes down what is said in the selected clips, one after another, for the Transcript panel.")},
+    {"mediapool.timeline_from_script",
+        QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Builds a timeline in the order of a written script from the transcribed clips: the best take of every line, other takes above it.")},
     {"mediapool.select_in_timeline",
         QT_TRANSLATE_NOOP("kk::ActionDescriptions", "Selects the timeline clips that come from the selected media pool clips.")},
     {"mediapool.save_copy",

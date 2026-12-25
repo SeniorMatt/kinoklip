@@ -46,3 +46,16 @@ Double-click a word and type the right one. Only the text changes, not the video
 
 Set the list at the top to **Source Clip** and double-click a clip in the media pool. Selecting
 words sets In and Out around them, so you can insert just that part.
+
+## Build a timeline from a script
+
+If you read from a script, Kinoklip can put the takes in order for you.
+
+1. Transcribe the recordings (see above).
+2. Select them in the media pool, right-click and choose **New Timeline from Script…**.
+3. Paste the script, or open a `.txt`, `.fountain` or `.srt` file, and click **Create**.
+
+The best take of every sentence is on track 1. Other takes of the same sentence are above it,
+disabled: enable one (and disable the one below) to use it. A red marker shows each sentence that
+was not found.
+

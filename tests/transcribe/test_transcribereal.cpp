@@ -5,6 +5,7 @@
 #include "core/EditOps.h"
 #include "core/MediaPool.h"
 #include "core/Project.h"
+#include "core/ScriptMatch.h"
 #include "core/Timeline.h"
 #include "transcribe/ApplySubtitles.h"
 #include "transcribe/TranscribeService.h"
@@ -72,6 +73,23 @@ private slots:
         QVERIFY2(lower.contains(QStringLiteral("country")), qPrintable(all));
         QVERIFY2(lower.contains(QStringLiteral("ask")), qPrintable(all));
         QVERIFY(words > 10);
+
+        // The same recording against its script (spec 390).
+        script::Source source;
+        source.mediaId = item->id;
+        source.durationUs = item->info.durationUs;
+        for (const Segment& s : res.transcript.segments) {
+            for (const Word& w : s.words)
+                source.words.append({w.text, w.startUs, w.endUs});
+        }
+        const QStringList lines {QStringLiteral("Ask not what your country can do for you."),
+            QStringLiteral("Ask what you can do for your country."),
+            QStringLiteral("The moon is made of green cheese.")};
+        const auto takes = script::matchTakes(lines, {source});
+        QVERIFY2(!takes[0].isEmpty(), qPrintable(all));
+        QVERIFY2(!takes[1].isEmpty(), qPrintable(all));
+        QVERIFY(takes[2].isEmpty());
+        QVERIFY(takes[0][0].lastWord < takes[1][0].firstWord);
 
         const size_t before = project.timeline()->data().subtitleTracks.size();
         const quint64 first = addSubtitleTrackFromTranscript(

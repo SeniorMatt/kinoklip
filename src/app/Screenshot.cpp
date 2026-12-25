@@ -60,6 +60,7 @@
 #include "ui/dialogs/KeyboardCustomizationDialog.h"
 #include "ui/dialogs/NormalizeAudioDialog.h"
 #include "ui/dialogs/RippleDeleteSilenceDialog.h"
+#include "ui/dialogs/ScriptTimelineDialog.h"
 #include "ui/dialogs/PreferencesDialog.h"
 #include "ui/dialogs/ProjectSettingsDialog.h"
 #include "ui/dialogs/RelinkDialog.h"
@@ -105,6 +106,7 @@
 #include <QTabBar>
 #include <QMenuBar>
 #include <QPainter>
+#include <QPlainTextEdit>
 #include <QPixmap>
 #include <QPushButton>
 #include <QScreen>
@@ -1353,6 +1355,18 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
         auto d = std::make_unique<NormalizeAudioDialog>(
             ctx.project, normalizeTargets(*ctx.project, *ctx.selection), &window);
         d->adjustSize();
+        dialog = std::move(d);
+        delayMs = kDialogSettleDelayMs;
+    } else if (target == QLatin1String("script-timeline")) {
+        // Media Pool > New Timeline from Script of every clip of the pool, with a short script.
+        QStringList ids;
+        for (const MediaItem& m : ctx.project->mediaPool()->state().items)
+            ids.append(m.id);
+        auto d = std::make_unique<ScriptTimelineDialog>(ctx.project, ids, &window);
+        if (auto* text = d->findChild<QPlainTextEdit*>(QStringLiteral("ScriptText")))
+            text->setPlainText(QStringLiteral("Welcome back to the workshop.\n"
+                                              "Today we build a small wooden shelf.\n"
+                                              "You only need three boards and a saw."));
         dialog = std::move(d);
         delayMs = kDialogSettleDelayMs;
     } else if (target == QLatin1String("voiceover") || target == QLatin1String("adr")) {

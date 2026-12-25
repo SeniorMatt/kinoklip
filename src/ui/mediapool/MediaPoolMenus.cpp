@@ -432,6 +432,7 @@ void MediaPoolPanel::fillStreamlinedItemMenu(QMenu& menu)
         addRegistered(*tools, reg, "mediapool.select_in_timeline");
         publishSelection();
         addRegistered(*tools, reg, "mediapool.transcribe");
+        addRegistered(*tools, reg, "mediapool.timeline_from_script");
     }
     if (onItem && currentItem && currentItem->kind == MediaItemKind::File)
         addInputLutMenu(*tools, ids, current);
@@ -523,6 +524,7 @@ void MediaPoolPanel::showItemMenu(const QPoint& globalPos)
             addRegistered(menu, reg, "mediapool.select_in_timeline");
             publishSelection();
             addRegistered(menu, reg, "mediapool.transcribe");
+            addRegistered(menu, reg, "mediapool.timeline_from_script");
             if (!reg)
                 menu.addAction(tr("Select Clips in Timeline"), this,
                     [this, ids] { selectClipsInTimeline(ids); });

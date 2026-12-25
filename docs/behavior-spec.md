@@ -5228,3 +5228,13 @@ Tests: `tests/app/test_voiceover.cpp` (soundLibraryListsSearchesAndInserts).
 | 378.5 | Insert (button, double click) puts the sound on the armed audio track, else the first with room, else a new one, with the sync point on the playhead, in one undo step, through the bin "Sound Library". A head before the timeline's start is left off. | Done |
 | 378.6 | Rows can be dragged onto a timeline like files from a file manager (the sync point applies to Insert only). | Not verified |
 | 378.7 | Folders, favourites and sync points belong to the user, not to the project. | Done |
+
+## 390. New Timeline from Script, song stems and Motion Deblur
+
+### New Timeline from Script
+- Media Pool item menu > New Timeline from Script…: the script is pasted or opened (.txt, .fountain, .srt; UTF-8, UTF-16 or Latin-1) and matched against the stored transcripts of the selected clips. Clips without a (current) transcript are counted in the dialog, with a Transcribe button.
+- The script is cut into sentences (under three words they stay with their neighbour). Fountain: the dialogue; a screenplay without dialogue: every line that is not markup. SRT: the cue texts, joined until a sentence ends.
+- Matching is plain text comparison of words: case, punctuation and apostrophes do not count, ß = ss, ё = е, a misspelt or misheard word counts in part, left out and extra words are allowed (about 40% of a long line, less of a short one). Every place a line is said is a take.
+- New timeline (frame rate and size of the current one), lines in script order. The best take (most exact; of equally good ones the last recorded) is on V1 / A1; the others start at the same frame on the tracks above and are disabled. A take keeps 0.15 s before and 0.25 s after its words, never a neighbouring word.
+- A line that is not said gets a red marker with its text, and with "Leave a gap for lines that are not said" (default on) room of its spoken length. No line found: nothing is created.
+
