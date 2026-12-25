@@ -132,11 +132,32 @@ private slots:
         AnimatedValue& blend = c.node(merge)->params.values[nodekeys::Opacity];
         blend.setKey(0, 0.2);
         blend.setKey(4, 0.9);
+        // Apple's software OpenGL (the macOS CI machines) does not draw the same picture twice,
+        // cache or no cache: some pixels differ by one level there.
+        const bool exact = !m_gpu->backendDescription().contains(QLatin1String("Apple Software"));
+        const auto withinOne = [](const QImage& x, const QImage& y) {
+            if (x.size() != y.size())
+                return false;
+            for (int j = 0; j < x.height(); ++j) {
+                for (int i = 0; i < x.width(); ++i) {
+                    const QRgb p = x.pixel(i, j), q = y.pixel(i, j);
+                    if (std::abs(qRed(p) - qRed(q)) > 1 || std::abs(qGreen(p) - qGreen(q)) > 1
+                        || std::abs(qBlue(p) - qBlue(q)) > 1 || std::abs(qAlpha(p) - qAlpha(q)) > 1)
+                        return false;
+                }
+            }
+            return true;
+        };
         const auto check = [&](const Composition& comp) {
             const TimelineData tl = compTimeline(comp);
             for (int frame = 0; frame < 4; ++frame) {
                 Compositor fresh;
-                QCOMPARE(gpu(tl, frame), fresh.renderImage(snap(tl), frame));
+                const QImage kept = gpu(tl, frame), drawn = fresh.renderImage(snap(tl), frame);
+                if (!exact) {
+                    QVERIFY(withinOne(kept, drawn));
+                } else {
+                    QCOMPARE(kept, drawn);
+                }
             }
         };
         // An identity Color Corrector at the end of the branch keeps the picture it passes on.
