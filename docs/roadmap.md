@@ -69,7 +69,6 @@ Version 0.20.0:
 
 ### Color
 
-- [ ] Color: Color Management in Project Settings (DaVinci YRGB Color Managed) and Input Color Space in Clip Attributes
 - [ ] Color: Face Refinement, Depth Map, Relight and Sky Replacement effects (optional local open models)
 - [ ] Color: Depth Map effect (Depth Anything V2 Small, optional AI) and CineFocus rack focus on top of it
 
@@ -131,6 +130,7 @@ Version 0.20.0:
 
 ## Done
 
+- [x] Color: color management in Project Settings, with an Input Color Space per clip and matching colour tags in exports (spec 373)
 - [x] Audio: Music Remixer: fit a music track to a given length by rearranging bars
 - [x] Audio: elastic wave, console mapping, VCAs, more effects
 - [x] Compositing: 3D: models with bones (skinned and morph animation), compressed glTF and FBX (user request, #82)
