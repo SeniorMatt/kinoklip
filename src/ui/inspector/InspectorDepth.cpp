@@ -14,7 +14,6 @@
 #include "ui/inspector/InspectorPanel.h"
 #include "ui/inspector/ParamGroupBox.h"
 
-#include <QHBoxLayout>
 #include <QLabel>
 #include <QProgressBar>
 #include <QPushButton>
@@ -56,9 +55,6 @@ void InspectorPanel::buildDepthControls(
         group->addWidgetRow(QString(), pick);
     }
 
-    auto* buttons = new QWidget;
-    auto* layout = new QHBoxLayout(buttons);
-    layout->setContentsMargins(0, 0, 0, 0);
     auto* download = new QPushButton(tr("Download Model..."));
     download->setObjectName(QStringLiteral("DepthDownload"));
     download->setToolTip(tr("Shows what is downloaded, from where and under which licence, and "
@@ -69,11 +65,10 @@ void InspectorPanel::buildDepthControls(
                            "playback and the final render find it ready."));
     auto* cancel = new QPushButton(tr("Cancel"));
     cancel->setObjectName(QStringLiteral("DepthCancel"));
-    layout->addWidget(download);
-    layout->addWidget(process);
-    layout->addWidget(cancel);
-    layout->addStretch(1);
-    group->addWidgetRow(QString(), buttons);
+    // A row each: side by side they are wider than a narrow Inspector.
+    group->addWidgetRow(QString(), download);
+    group->addWidgetRow(QString(), process);
+    group->addWidgetRow(QString(), cancel);
     auto* progress = new QProgressBar;
     progress->setObjectName(QStringLiteral("DepthProgress"));
     group->addWidgetRow(QString(), progress);

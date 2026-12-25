@@ -192,6 +192,11 @@ struct FrameService::Impl
 #endif
         std::unique_lock<std::mutex> lock(mutex);
         while (!stop) {
+            // unload(): the models' memory is given back at once, not at the next picture.
+            if (queue.empty() && resetBackends.exchange(false)) {
+                backend[0].reset();
+                backend[1].reset();
+            }
             if (queue.empty()) {
                 done.notify_all();
                 wake.wait(lock);
@@ -454,6 +459,7 @@ void FrameService::unload()
     d->error[0].clear();
     d->error[1].clear();
     d->resetBackends = true;
+    d->wake.notify_all();
 }
 
 qint64 FrameService::cacheBytes() const

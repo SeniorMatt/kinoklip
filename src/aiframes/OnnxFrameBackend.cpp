@@ -66,6 +66,56 @@ QImage imageOf(const float* data, int w, int h, QSize size)
     return out;
 }
 
+/// The upscaling model paints on its own: it was trained on damaged pictures and on a clean one it
+/// invents contrast and features (measured: further from the true picture than plain resizing).
+/// Its result is mixed half with the plainly resized source and then twice corrected until it
+/// shrinks back to the source, which keeps the sharp edges and drops the invented tones.
+void keepToSource(QImage& out, const QImage& source)
+{
+    constexpr float kModelShare = 0.5f;
+    constexpr int kCorrections = 2;
+    const int sw = source.width(), sh = source.height(), w = out.width(), h = out.height();
+    if (w != sw * kModelScale || h != sh * kModelScale)
+        return;
+    const std::vector<float> small = tensorOf(source, sw, sh);
+    std::vector<float> big = tensorOf(out, w, h);
+    // Bilinear sample of a source sized plane at the output pixel (x, y).
+    const auto up = [&](const float* plane, int x, int y) {
+        const float fx = std::clamp((x + 0.5f) / kModelScale - 0.5f, 0.f, float(sw - 1));
+        const float fy = std::clamp((y + 0.5f) / kModelScale - 0.5f, 0.f, float(sh - 1));
+        const int x0 = int(fx), y0 = int(fy);
+        const int x1 = std::min(x0 + 1, sw - 1), y1 = std::min(y0 + 1, sh - 1);
+        const float ax = fx - float(x0), ay = fy - float(y0);
+        const float top = plane[y0 * sw + x0] * (1.f - ax) + plane[y0 * sw + x1] * ax;
+        const float bottom = plane[y1 * sw + x0] * (1.f - ax) + plane[y1 * sw + x1] * ax;
+        return top * (1.f - ay) + bottom * ay;
+    };
+    std::vector<float> rest(size_t(sw) * size_t(sh));
+    for (int c = 0; c < 3; ++c) {
+        const float* from = small.data() + size_t(c) * size_t(sw) * size_t(sh);
+        float* to = big.data() + size_t(c) * size_t(w) * size_t(h);
+        for (int y = 0; y < h; ++y)
+            for (int x = 0; x < w; ++x)
+                to[y * w + x] = kModelShare * to[y * w + x] + (1.f - kModelShare) * up(from, x, y);
+        for (int step = 0; step < kCorrections; ++step) {
+            for (int y = 0; y < sh; ++y) {
+                for (int x = 0; x < sw; ++x) {
+                    float sum = 0.f;
+                    for (int j = 0; j < kModelScale; ++j)
+                        for (int i = 0; i < kModelScale; ++i)
+                            sum += to[(y * kModelScale + j) * w + x * kModelScale + i];
+                    rest[size_t(y) * size_t(sw) + size_t(x)]
+                        = from[y * sw + x] - sum / float(kModelScale * kModelScale);
+                }
+            }
+            for (int y = 0; y < h; ++y)
+                for (int x = 0; x < w; ++x)
+                    to[y * w + x] += up(rest.data(), x, y);
+        }
+    }
+    out = imageOf(big.data(), w, h, out.size());
+}
+
 class OnnxFrameBackend final : public FrameBackend
 {
 public:
@@ -131,7 +181,11 @@ public:
         Ort::Value value = Ort::Value::CreateTensor<float>(
             mem, data.data(), data.size(), shape.data(), shape.size());
         const char* names[] = {"input"};
-        return run(names, &value, 1, w * kModelScale, h * kModelScale, image.size() * kModelScale);
+        QImage out
+            = run(names, &value, 1, w * kModelScale, h * kModelScale, image.size() * kModelScale);
+        if (!out.isNull())
+            keepToSource(out, image);
+        return out;
     }
 
 private:

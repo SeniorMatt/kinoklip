@@ -41,6 +41,10 @@ on:
         description: "Also upload kinoklip-perf-x86_64 (extracted AppImage + test_projectperf with wrapper scripts) for scripts/bench_perf.sh on a local GPU"
         type: boolean
         default: false
+      ai:
+        description: "Also run the AI tools with their real models (test_aireal, a job of its own; contact sheets are an artifact)"
+        type: boolean
+        default: false
       release:
         description: "Build the release package (Kinoklip-x86_64.AppImage, release update channel) instead of a nightly one; never published here, scripts/publish_release.sh does that"
         type: boolean
@@ -217,17 +221,17 @@ jobs:
           file smoke-edit.png | grep -q 'PNG image data, 1920 x 1080'
 
       - name: Perf bundle (extracted AppImage + test_projectperf, for local benchmarks)
-        if: ${{ inputs.perf }}
+        if: ${{ inputs.perf || inputs.ai }}
         run: |
           set -eu
-          cmake --build "$KK_BUILD_DIR" -j"$KK_JOBS" --target test_projectperf test_scrubnear test_aimodelsreal test_fxperf
+          cmake --build "$KK_BUILD_DIR" -j"$KK_JOBS" --target test_projectperf test_scrubnear test_aimodelsreal test_fxperf test_aireal
           P="$RUNNER_TEMP/perf"; rm -rf "$P"; mkdir -p "$P"
           (cd "$P" && "$KK_DIST_DIR/$KK_IMG-x86_64.AppImage" --appimage-extract >/dev/null && mv squashfs-root app)
           # AppRun runs $KK_BIN instead of usr/bin/kinoklip when it is set (bench wrappers only)
           sed -i 's|^BIN="\$HERE/usr/bin/kinoklip"|BIN="${KK_BIN:-$HERE/usr/bin/kinoklip}"|' "$P/app/AppRun"
           grep -q 'KK_BIN' "$P/app/AppRun"
-          cp "$KK_BUILD_DIR/test_projectperf" "$KK_BUILD_DIR/test_scrubnear" "$KK_BUILD_DIR/test_aimodelsreal" "$KK_BUILD_DIR/test_fxperf" "$P/app/usr/bin/"
-          patchelf --set-rpath '$ORIGIN/../lib:$ORIGIN/../lib/fallback-active' "$P/app/usr/bin/test_projectperf" "$P/app/usr/bin/test_scrubnear" "$P/app/usr/bin/test_aimodelsreal" "$P/app/usr/bin/test_fxperf"
+          cp "$KK_BUILD_DIR/test_projectperf" "$KK_BUILD_DIR/test_scrubnear" "$KK_BUILD_DIR/test_aimodelsreal" "$KK_BUILD_DIR/test_fxperf" "$KK_BUILD_DIR/test_aireal" "$P/app/usr/bin/"
+          patchelf --set-rpath '$ORIGIN/../lib:$ORIGIN/../lib/fallback-active' "$P/app/usr/bin/test_projectperf" "$P/app/usr/bin/test_scrubnear" "$P/app/usr/bin/test_aimodelsreal" "$P/app/usr/bin/test_fxperf" "$P/app/usr/bin/test_aireal"
           # Qt libs the test needs that the app does not bundle (QtTest): copy the build image's own, same Qt version
           LD_LIBRARY_PATH="$P/app/usr/lib/qt:$P/app/usr/lib" ldd "$P/app/usr/bin/test_projectperf" | awk '/=> \/(usr\/)?lib/ && /libQt6/{print $1, $3}' | while read -r n f; do
             [ -e "$P/app/usr/lib/qt/$n" ] || { cp -L "$f" "$P/app/usr/lib/qt/$n"; echo "added $n"; }
@@ -237,13 +241,14 @@ jobs:
           sed 's/test_projectperf/test_scrubnear/' "$P/test_projectperf" > "$P/test_scrubnear"
           sed 's/test_projectperf/test_aimodelsreal/' "$P/test_projectperf" > "$P/test_aimodelsreal"
           sed 's/test_projectperf/test_fxperf/' "$P/test_projectperf" > "$P/test_fxperf"
-          chmod +x "$P/kinoklip" "$P/test_projectperf" "$P/test_scrubnear" "$P/test_aimodelsreal" "$P/test_fxperf"
+          sed 's/test_projectperf/test_aireal/' "$P/test_projectperf" > "$P/test_aireal"
+          chmod +x "$P/test_aireal" "$P/kinoklip" "$P/test_projectperf" "$P/test_scrubnear" "$P/test_aimodelsreal" "$P/test_fxperf"
           cp "$KK_DIST_DIR/version.txt" "$P/"
           tar -C "$P" -cf - . | zstd -3 -T0 -o "$RUNNER_TEMP/kinoklip-perf-x86_64.tar.zst"
           ls -l "$RUNNER_TEMP/kinoklip-perf-x86_64.tar.zst"
 
       - uses: actions/upload-artifact@v4
-        if: ${{ inputs.perf }}
+        if: ${{ inputs.perf || inputs.ai }}
         with:
           name: kinoklip-perf-x86_64
           path: ${{ runner.temp }}/kinoklip-perf-x86_64.tar.zst
@@ -394,3 +399,52 @@ jobs:
             dist/nightly/smoke-edit.png
           if-no-files-found: warn
           retention-days: 14
+
+  ai:
+    name: AI tools with the real models
+    needs: build
+    if: ${{ inputs.ai }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    container:
+      image: debian:trixie
+      env:
+        DEBIAN_FRONTEND: noninteractive
+    steps:
+      - name: Install what the bundle does not carry
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates curl zstd ffmpeg xvfb xauth \
+            libgl1 libgl1-mesa-dri libegl1 libfontconfig1 libfreetype6 libx11-6 libxcb1 libx11-xcb1 \
+            libxcb-cursor0 libxcb-icccm4 libxcb-keysyms1 libxcb-shape0 libxcb-xinerama0 libxkbcommon-x11-0 \
+            libdbus-1-3 libwayland-client0 fonts-dejavu-core
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+          fetch-depth: 1
+      - uses: actions/download-artifact@v4
+        with:
+          name: kinoklip-perf-x86_64
+      - name: Restore models and clip
+        uses: actions/cache@v4
+        with:
+          path: ai-files
+          key: ai-files-${{ hashFiles('src/matting/ModelCatalog.cpp', 'src/aiframes/FrameModels.cpp', 'src/magicmask/MagicMaskModels.cpp', 'scripts/fetch_ai_test_clip.sh') }}
+      - name: Run
+        env:
+          GALLIUM_DRIVER: llvmpipe
+          LIBGL_ALWAYS_SOFTWARE: 1
+        run: |
+          scripts/fetch_ai_test_clip.sh "$GITHUB_WORKSPACE/ai-files"
+          mkdir -p bundle ai-out && zstd -dc kinoklip-perf-x86_64.tar.zst | tar -C bundle -xf -
+          export KK_AI_DIR="$GITHUB_WORKSPACE/ai-files/models" KK_AI_CLIP="$GITHUB_WORKSPACE/ai-files/tos.mkv"
+          export KK_AI_OUT="$GITHUB_WORKSPACE/ai-out" QT_QPA_PLATFORM=xcb QTEST_FUNCTION_TIMEOUT=1800000
+          set -o pipefail
+          nproc; grep MemTotal /proc/meminfo
+          xvfb-run -a -s '-screen 0 1920x1080x24' bundle/test_aireal 2>&1 | tee ai-out/log.txt
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: kinoklip-ai-results
+          path: ai-out

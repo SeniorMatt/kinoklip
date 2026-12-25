@@ -367,10 +367,19 @@ void main()
         return;
     }
     vec2 t = (vUv - uContent.xy) / (uContent.zw - uContent.xy);
-    // Slope of the nearness, per unit of picture height.
-    float dx = (depthAt(t + vec2(uStep.x, 0.0)) - depthAt(t - vec2(uStep.x, 0.0)))
+    // Slope of the nearness, per unit of picture height. A silhouette is a step, not a slope:
+    // without this the background beside a person turns away from the light and gets a dark rim.
+    float d0 = depthAt(t);
+    float jump = 0.0;
+    for (int i = 1; i <= 2; ++i) {
+        vec2 s = uStep * float(i);
+        jump = max(jump, max(abs(depthAt(t + vec2(s.x, 0.0)) - d0), abs(depthAt(t - vec2(s.x, 0.0)) - d0)));
+        jump = max(jump, max(abs(depthAt(t + vec2(0.0, s.y)) - d0), abs(depthAt(t - vec2(0.0, s.y)) - d0)));
+    }
+    float flatten = 1.0 - smoothstep(0.05, 0.15, jump);
+    float dx = flatten * (depthAt(t + vec2(uStep.x, 0.0)) - depthAt(t - vec2(uStep.x, 0.0)))
         / (2.0 * uStep.x * uAspect);
-    float dy = (depthAt(t + vec2(0.0, uStep.y)) - depthAt(t - vec2(0.0, uStep.y)))
+    float dy = flatten * (depthAt(t + vec2(0.0, uStep.y)) - depthAt(t - vec2(0.0, uStep.y)))
         / (2.0 * uStep.y);
     vec3 n = normalize(vec3(-dx * uRelief, -dy * uRelief, 1.0));
     vec3 here = vec3(t.x * uAspect, t.y, depthAt(t) * 0.5);
