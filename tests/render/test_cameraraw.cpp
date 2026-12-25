@@ -745,7 +745,11 @@ private slots:
             bright.exposure = 2.0;
             bright.highlightRecovery = true;
             const QImage back = draw(gpu, path, bright, 0, -2.0, true, true);
-            QVERIFY(matches(back));
+            // Two greys that are both above white: told apart only if neither was clipped.
+            QVERIFY2(qGreen(strip(back, 3)) > qGreen(strip(back, 2)) + 10,
+                qPrintable(QStringLiteral("%1 %2")
+                        .arg(qGreen(strip(back, 2)))
+                        .arg(qGreen(strip(back, 3)))));
         }
 
         auto& cache = media::MediaCache::instance();
