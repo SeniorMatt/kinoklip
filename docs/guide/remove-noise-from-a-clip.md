@@ -62,3 +62,11 @@ sound stays in sync with the picture.
   one thing it removes poorly; try the spectral gate or Manual Learn for that.
 - Very strong settings can make a voice sound underwater. Lower **Sensitivity** or
   **Reduction** a little.
+
+## Split a song into vocals, drums, bass and the rest
+
+Select the song's clip on the timeline and choose **Audio > Separate Stems (AI)…** (or right-click a
+file in the media pool). The first time, Kinoklip asks to download the model (142 MB, MIT licence);
+it runs on your computer and nothing is uploaded. Four new tracks appear under the song, in time with
+it, and the original clip is switched off. Turn tracks down or mute them to get an instrumental or
+only the voice. The separation is not perfect: listen for leftovers.

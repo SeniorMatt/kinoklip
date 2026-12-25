@@ -7,6 +7,7 @@
 #include "reframe/SubjectDetector.h"
 
 #include "magicmask/MagicMaskModels.h"
+#include "stems/Stems.h"
 #include "removal/FillModel.h"
 #include "transcribe/WhisperModels.h"
 #include "matting/MatteService.h"
@@ -340,6 +341,9 @@ public:
         // Depth Map, Rack Focus, Relight and the Color page's Depth Range (spec 382).
         addSet(matting::depthModel(), {matting::depthModel()}, QStringLiteral("AiDepth"),
             m_downloadDepth, m_removeDepth);
+        // Separate Stems (spec 390).
+        addSet(stems::model(), {stems::model()}, QStringLiteral("AiStems"), m_downloadStems,
+            m_removeStems);
         // Subtitles from audio: one download / remove pair per speech model.
         for (const matting::ModelInfo& model : transcribe::whisperModels()) {
             auto* row = new QHBoxLayout;
@@ -516,6 +520,10 @@ private:
                     .arg(tr("AI tool: Depth Map, Rack Focus and Relight"), tr("optional"),
                         matting::depthModel().description.toHtmlEscaped());
         text += facts(matting::depthModel(), matting::isInstalled(matting::depthModel()));
+        text += QStringLiteral("<p><b>%1</b><br>%2</p>")
+                    .arg(stems::model().name.toHtmlEscaped(),
+                        stems::model().description.toHtmlEscaped());
+        text += facts(stems::model(), matting::isInstalled(stems::model()));
         text += QStringLiteral("<p><b>%1</b> (%2)</p><p>%3</p>")
                     .arg(tr("AI tool: Subtitles from Audio"), tr("optional"),
                         tr("Writes down what is said in the timeline's audio with a speech "
@@ -566,6 +574,9 @@ private:
         m_downloadDepth->setEnabled(
             !matting::isInstalled(matting::depthModel()) && status.runtimeCompiled);
         m_removeDepth->setEnabled(matting::installedBytes(matting::depthModel()) > 0);
+        m_downloadStems->setEnabled(
+            !matting::isInstalled(stems::model()) && status.runtimeCompiled);
+        m_removeStems->setEnabled(matting::installedBytes(stems::model()) > 0);
         m_downloadFill->setEnabled(
             !matting::isInstalled(removal::fillModel()) && status.runtimeCompiled);
         m_removeFill->setEnabled(matting::installedBytes(removal::fillModel()) > 0);
@@ -597,6 +608,8 @@ private:
     QPushButton* m_removeSam2 = nullptr;
     QPushButton* m_downloadFill = nullptr;
     QPushButton* m_removeFill = nullptr;
+    QPushButton* m_downloadStems = nullptr;
+    QPushButton* m_removeStems = nullptr;
     QPushButton* m_downloadDepth = nullptr;
     QPushButton* m_removeDepth = nullptr;
     QPushButton* m_downloadMagic = nullptr;

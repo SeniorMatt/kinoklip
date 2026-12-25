@@ -5238,3 +5238,10 @@ Tests: `tests/app/test_voiceover.cpp` (soundLibraryListsSearchesAndInserts).
 - New timeline (frame rate and size of the current one), lines in script order. The best take (most exact; of equally good ones the last recorded) is on V1 / A1; the others start at the same frame on the tracks above and are disabled. A take keeps 0.15 s before and 0.25 s after its words, never a neighbouring word.
 - A line that is not said gets a red marker with its text, and with "Leave a gap for lines that are not said" (default on) room of its spoken length. No line found: nothing is created.
 
+### Separate Stems (optional AI)
+- Clip > Separate Stems (AI)… (also the timeline clip menu and Audio menu): the selected audio clips, or the sound of the selected video clips. Media Pool item menu: the selected files.
+- Model: Open-Unmix UMX-HQ (MIT weights; attribution.md), one 142 MB ONNX file, downloaded only after the usual consent dialog; also in Preferences > System > AI Models. Runs on the CPU with ONNX Runtime; builds without it say so.
+- Four 48 kHz 24-bit WAV files "<name> - Vocals / Drums / Bass / Other", as long as the source's sound and in time with it to the sample. Every frequency is shared by the power the model gives each stem, and Other is what the three leave, so the four add up to the original. Pieces of 30 s with 2 s of context and a 0.5 s cross-fade: memory does not grow with the song.
+- The files go to the application data folder, keyed by path, size, time and audio track, and are reused. They are added to the source's bin. For timeline clips: four new audio tracks named after the stems, each clip repeated there with the same times, speed, levels and effects (no transitions), the original switched off. One undo step. Progress dialog with Cancel; nothing is left behind by a cancel.
+- Limits: a small model; expect bleed between the stems (quiet vocals in Other, cymbals in Vocals).
+

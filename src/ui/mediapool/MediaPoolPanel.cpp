@@ -689,6 +689,7 @@ void MediaPoolPanel::publishSelection()
     }
     const std::pair<const char*, bool> enabled[] = {{"mediapool.generate_optimized", anyFile},
         {"mediapool.transcribe", anyFile}, {"mediapool.timeline_from_script", anyFile},
+        {"mediapool.separate_stems", anyFile},
         {"mediapool.generate_proxy", anyFile}, {"mediapool.stop_generation", anyPending},
         {"mediapool.link_proxy", anyFile && ids.size() == 1}, {"mediapool.unlink_proxy", anyProxy},
         {"mediapool.delete_proxy", anyProxy}, {"mediapool.delete_optimized", anyOptimized}};

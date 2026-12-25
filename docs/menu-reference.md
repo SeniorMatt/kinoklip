@@ -58,6 +58,7 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 | Proxy and Optimized Media > Delete Proxy Media… |  | Deletes the proxy files of the selected clips after asking. |
 | Proxy and Optimized Media > Delete Optimized Media… |  | Deletes the optimized media files of the selected clips after asking. |
 | Media Pool > Transcribe |  | Writes down what is said in the selected clips, one after another, for the Transcript panel. |
+| Media Pool > Separate Stems (AI)… |  | Makes vocals, drums, bass and the rest of the selected clips as new sound files in the media pool, with an optional local AI model. |
 | Media Pool > New Timeline from Script… |  | Builds a timeline in the order of a written script from the transcribed clips: the best take of every line, other takes above it. |
 | Media Pool > Select Clips in Timeline |  | Selects the timeline clips that come from the selected media pool clips. |
 | Media Pool > Save a Copy to Computer… |  | Saves the original file of media stored in the project file to your computer; the project stays as it is. |
@@ -300,6 +301,7 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 | Reset Composition |  | Removes the Compositing page node graph from the selected clips. |
 | Normalize Audio Levels… |  | Opens a box to change the sound level of the selected clips to a target level. |
 | Remix Music |  | Finds the bars of the selected music clip so its end can be dragged to a new length. |
+| Separate Stems (AI)… |  | Splits the sound of the selected clips into vocals, drums, bass and the rest on four new audio tracks, with an optional local AI model. |
 | Render Cache Clip Output (toggle) |  | Marks the selected clips to be rendered into the cache when the render cache is set to User. |
 | New Multicam Clip Using Selected Clips… |  | Makes a multicam clip from the selected media pool clips, one angle per clip. |
 | Sync and Place on Timeline > Based on Waveform |  | Lines up the selected clips by matching their sound and places them on the timeline. |
@@ -1059,6 +1061,7 @@ Preferences > UI Settings > Menu layout offers the menus above (Resolve, the def
 | Sound Library (toggle) |  | Shows the Sound Library on the Audio page: the sounds of your folders, to search, preview and insert at the playhead. |
 | Normalize Levels… |  | Opens a box to change the sound level of the selected clips to a target level. |
 | Remix Music |  | Finds the bars of the selected music clip so its end can be dragged to a new length. |
+| Separate Stems (AI)… |  | Splits the sound of the selected clips into vocals, drums, bass and the rest on four new audio tracks, with an optional local AI model. |
 | Audio Scrubbing (toggle) | Shift+S | Play a short piece of the sound while the playhead is dragged or stepped |
 | Mixer (toggle) |  | Shows or hides the Mixer panel. |
 | Add Bus |  | Adds a stereo audio bus to the mixer. |
@@ -1178,6 +1181,7 @@ Preferences > UI Settings > Menu layout offers the menus above (Resolve, the def
 | Delete Nodes | Del, Backspace | Compositing page: deletes the selected nodes. |
 | Select All Nodes | Ctrl+A | Compositing page: selects all nodes. |
 | Transcribe |  | Writes down what is said in the selected clips, one after another, for the Transcript panel. |
+| Separate Stems (AI)… |  | Makes vocals, drums, bass and the rest of the selected clips as new sound files in the media pool, with an optional local AI model. |
 | New Timeline from Script… |  | Builds a timeline in the order of a written script from the transcribed clips: the best take of every line, other takes above it. |
 | Select Clips in Timeline |  | Selects the timeline clips that come from the selected media pool clips. |
 | Save a Copy to Computer… |  | Saves the original file of media stored in the project file to your computer; the project stays as it is. |

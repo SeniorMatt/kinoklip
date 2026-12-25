@@ -14,6 +14,8 @@
 #include "ui/dialogs/ProjectSettingsDialog.h"
 #include "ui/dialogs/RippleDeleteSilenceDialog.h"
 #include "ui/dialogs/ScriptTimelineDialog.h"
+#include "ui/dialogs/AiModelDialog.h"
+#include "ui/dialogs/StemsDialog.h"
 #include "ui/timeline/AutoAlignUi.h"
 
 #include <QAction>
@@ -117,6 +119,36 @@ void connectDialogActions(
             dialog.exec();
         });
     }
+    // Separate Stems (spec 390): the selected media pool clips, or the selected audio clips of
+    // the timeline. The model is downloaded only after the user says so.
+    const auto separate = [&ctx, window](const QStringList& media, const QVector<quint64>& clips) {
+        StemsDialog dialog(ctx.project, media, clips, window);
+        if (dialog.isEmpty()) {
+            QMessageBox::information(window, StemsDialog::tr("Separate Stems"),
+                StemsDialog::tr("Select one or more clips with sound."));
+            return;
+        }
+        if (!stems::available()) {
+            QMessageBox::information(window, StemsDialog::tr("Separate Stems"),
+                StemsDialog::tr("This build cannot run AI models."));
+            return;
+        }
+        if (!stems::hasTestBackend() && !matting::isInstalled(stems::model())
+            && !ModelDownloadDialog::run(window, stems::model()))
+            return;
+        dialog.start();
+        dialog.exec();
+    };
+    if (actions.contains(QStringLiteral("mediapool.separate_stems"))) {
+        QAction* a = actions.action(QStringLiteral("mediapool.separate_stems"));
+        QObject::connect(a, &QAction::triggered, window,
+            [a, separate] { separate(a->data().toStringList(), {}); });
+    }
+    QObject::connect(actions.action(QStringLiteral("clip.separate_stems")), &QAction::triggered,
+        window, [&ctx, separate] {
+            separate({},
+                ctx.selection ? normalizeTargets(*ctx.project, *ctx.selection) : QVector<quint64>());
+        });
     // Clip > Auto Align Clips (issue 16): the selected clips against the reference clip.
     for (const auto& [id, method] : {std::pair {"clip.auto_align_waveform", autoalign::Method::Waveform},
              std::pair {"clip.auto_align_timecode", autoalign::Method::Timecode}}) {

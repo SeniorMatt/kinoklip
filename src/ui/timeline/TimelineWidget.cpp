@@ -1390,6 +1390,7 @@ void TimelineWidget::streamlinedClipMenu(QMenu& menu, const TimelineHit& hit)
     addClipColorMenus(*more, m_ctx, m_ctx.selection->clips(), this);
     if (hit.track.type == TrackType::Audio || (clip && clip->linkGroup != 0))
         add(*more, "clip.normalize_audio", tr("Normalize Audio…"));
+        add(*more, "clip.separate_stems", tr("Separate Stems (AI)…"));
     if (clipboardFull)
         add(*more, "edit.paste_attributes", tr("Paste Attributes…"));
     if (clip && clip->kind == ClipKind::Media)
@@ -1589,6 +1590,7 @@ void TimelineWidget::contextMenuEvent(QContextMenuEvent* event)
         }
         menu.addSeparator();
         addAction("clip.normalize_audio");
+        addAction("clip.separate_stems");
         addAction("clip.smart_reframe");
         menu.addSeparator();
         addAction("clip.link");

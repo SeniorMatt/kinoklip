@@ -233,6 +233,7 @@ const ActionSpec kActions[] = {
     // Compositions (src/app/pages/CompositingPage): open the clip's node graph, remove it.
     {"clip", "clip.open_in_compositing", QT_TRANSLATE_NOOP("kk::StandardActions", "Open in Com&positing Page"), "page_compositing"},
     {"clip", "clip.reset_composition", QT_TRANSLATE_NOOP("kk::StandardActions", "Reset Compos&ition")},
+    {"clip", "clip.separate_stems",   QT_TRANSLATE_NOOP("kk::StandardActions", "Separate Stems (AI)…")},
     {"clip", "clip.normalize_audio",  QT_TRANSLATE_NOOP("kk::StandardActions", "&Normalize Audio Levels…")},
     {"clip", "clip.remix_music",      QT_TRANSLATE_NOOP("kk::StandardActions", "Remi&x Music")},
     {"clip", "clip.render_cache_output", QT_TRANSLATE_NOOP("kk::StandardActions", "Render Cache Clip O&utput"), "", true},
@@ -564,6 +565,7 @@ const ActionSpec kActions[] = {
     // ---- Media pool organisation (File > Media Pool; MediaPoolPanel acts on its selection) ----
     {"mediapool.organize", "mediapool.transcribe", QT_TRANSLATE_NOOP("kk::StandardActions", "Transcribe")},
     {"mediapool.organize", "mediapool.timeline_from_script", QT_TRANSLATE_NOOP("kk::StandardActions", "New Timeline from Script…")},
+    {"mediapool.organize", "mediapool.separate_stems", QT_TRANSLATE_NOOP("kk::StandardActions", "Separate Stems (AI)…")},
     {"mediapool.organize", "mediapool.select_in_timeline", QT_TRANSLATE_NOOP("kk::StandardActions", "Select Clips in &Timeline")},
     {"mediapool.organize", "mediapool.save_copy", QT_TRANSLATE_NOOP("kk::StandardActions", "Save a &Copy to Computer…")},
     {"mediapool.organize", "mediapool.remove_unused", QT_TRANSLATE_NOOP("kk::StandardActions", "Remove &Unused Clips…")},
