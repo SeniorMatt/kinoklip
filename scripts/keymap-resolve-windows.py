@@ -29,6 +29,7 @@ a("file.import_media_folder", "Import Media Folder (a folder and optionally its 
 a("file.import_timeline", "Import Timeline (OpenTimelineIO .otio file as a new timeline)", [], L, "File > Import > Timeline in Resolve (AAF, EDL, XML, OTIO among the formats); no default key known")
 a("file.export_archive", "Export Project Archive (the project and its media into one .dra folder)", [], L, "File > Project Tools in Resolve; no default key known")
 a("file.restore_archive", "Restore Project Archive (copy an archive folder back and open it)", [], L, "File > Project Tools in Resolve; no default key known")
+a("file.merge_changes", "Merge Project Changes (bring in what another copy of the project changed)", [], L, "Kinoklip's own")
 a("file.export_metadata", "Export Metadata (clip metadata of the media pool to a CSV file)", [], L, "File > Export > Metadata in Resolve; no default key known")
 a("file.copy_credits", "Copy Credits (author and licence of the online media in the timeline)", [], U, "Kinoklip's own; no default key")
 a("file.import_metadata", "Import Metadata (clip metadata of the media pool from a CSV file)", [], L, "File > Import > Metadata in Resolve; no default key known")

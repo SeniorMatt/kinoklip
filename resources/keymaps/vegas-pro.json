@@ -19,6 +19,7 @@
         "file.export_archive": [],
         "file.media_management": [],
         "file.restore_archive": [],
+        "file.merge_changes": [],
         "file.export_metadata": [],
         "file.copy_credits": [],
         "file.import_metadata": [],
