@@ -113,7 +113,7 @@ bool VideoDecoder::Impl::openStill(const QString& path, const ImageHeader& heade
         info.height = info.displayHeight = loaded.image.height();
     }
     info.hasAlpha = loaded.hasAlpha;
-    pictureMapping = isRawPath(path) ? int(HdrMapping::CameraRaw) : 0;
+    pictureMapping = isDevelopedRaw(path) ? int(HdrMapping::CameraRaw) : 0;
     still = loaded.image;
     stillExtended = loaded.extended;
     isStill = true;
@@ -131,7 +131,7 @@ bool VideoDecoder::Impl::openFrameList(
     }
     info = list->info();
     frameList = std::move(list);
-    pictureMapping = isRawPath(path) ? int(HdrMapping::CameraRaw) : 0;
+    pictureMapping = isDevelopedRaw(path) ? int(HdrMapping::CameraRaw) : 0;
     // Decode frame 0 now, like openVideo(): validates the source and fixes the real size.
     if (!frameListPosition(0)) {
         setError(error, QStringLiteral("Cannot decode the first frame"));

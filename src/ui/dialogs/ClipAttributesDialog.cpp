@@ -2,6 +2,7 @@
 // ClipAttributesDialog implementation and the apply / edit helpers.
 #include "ui/dialogs/ClipAttributesDialog.h"
 
+#include "media/ImageSequence.h"
 #include "media/RawDevelop.h"
 #include "ui/common/CameraRawForm.h"
 #include "ui/inspector/AiFrameStatus.h"
@@ -92,7 +93,9 @@ ClipAttributesDialog::ClipAttributesDialog(const MediaItem& item, int count, QWi
     m_tabs->addTab(buildVideoTab(item), tr("Video"));
     m_tabs->addTab(buildAudioTab(item), tr("Audio"));
     m_tabs->addTab(buildTimecodeTab(item), tr("Timecode"));
-    if (media::isRawPath(item.path)) {
+    if ((media::isRawPath(item.path)
+                              && (media::ImageSequence::isSequencePath(item.path)
+                                  || item.attributes.cameraRaw.decode == RawDecode::Clip))) {
         m_cameraRaw = new CameraRawForm;
         m_cameraRaw->setSettings(item.attributes.cameraRaw);
         m_tabs->addTab(m_cameraRaw, tr("Camera Raw"));
