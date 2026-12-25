@@ -12,6 +12,7 @@
 #include <QImage>
 #include <QOffscreenSurface>
 #include <QOpenGLContext>
+#include <QSurfaceFormat>
 #include <QOpenGLVersionFunctionsFactory>
 
 #include <map>
@@ -30,8 +31,14 @@ public:
     /// Creates the context and the toolkit. @return false (with @p why) without OpenGL 3.3.
     bool initialize(QString* why)
     {
+        // What the compositor asks for: without it GLX may give an old version.
+        QSurfaceFormat format;
+        format.setVersion(3, 3);
+        format.setProfile(QSurfaceFormat::CoreProfile);
+        m_surface.setFormat(format);
         m_surface.create();
         m_context = std::make_unique<QOpenGLContext>();
+        m_context->setFormat(format);
         if (!m_context->create() || !m_context->makeCurrent(&m_surface)) {
             *why = QStringLiteral("no OpenGL context");
             return false;
@@ -89,7 +96,7 @@ public:
     {
         if (!m_context)
             return;
-        if (m_context->makeCurrent(&m_surface)) {
+        if (m_kit && m_context->makeCurrent(&m_surface)) {
             for (auto& [id, transition] : m_built)
                 transition->destroy(*m_kit);
             m_built.clear();
