@@ -281,6 +281,7 @@ private:
     /// (InspectorDepth.cpp).
     void buildDepthControls(ParamGroupBox* group, const EffectInstance& fx, quint64 clipId);
     /// Object Removal's AI fill: download, generate, status (InspectorObjectRemoval.cpp).
+    void buildRegionFollowRows(ParamGroupBox* group, const EffectInstance& fx, quint64 clipId);
     void buildObjectRemovalControls(ParamGroupBox* group, const EffectInstance& fx, quint64 clipId);
     /// Camera, lens and "Fill In From File" of Lens Correction (InspectorLens.cpp).
     void buildLensControls(ParamGroupBox* group, const EffectInstance& fx, quint64 clipId);
@@ -420,8 +421,16 @@ private:
         std::shared_ptr<tracking::MaskTrackPlan> plan; ///< the first plan (the table's frame)
         std::shared_ptr<tracking::MaskTrackPlan> current;
         std::vector<tracking::TrackSample> samples;
+        /// Tracking the region of this Object Removal effect (0 = a mask): planned on a copy of
+        /// the timeline that has a mask of the region's size.
+        quint64 regionEffect = 0;
+        std::shared_ptr<const TimelineData> regionTimeline;
     };
     std::shared_ptr<MaskTrackState> m_maskTrack;
+    /// "Follow" of Object Removal: tracks the region and keys it.
+    void startRegionTrack(quint64 clipId, quint64 effectId);
+    QString m_regionMessage; ///< last result line of the Follow row of m_regionMessageEffect
+    quint64 m_regionMessageEffect = 0;
     bool m_maskFollow3d = false; ///< "3D" of the mask tracking rows
     bool m_maskFollowKeep = false; ///< "Keep Keys" of the mask tracking rows
     QString m_maskTrackMessage; ///< last result line, shown in the mask m_maskTrackMessageMask

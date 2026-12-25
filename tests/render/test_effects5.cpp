@@ -1037,6 +1037,28 @@ private slots:
         QVERIFY(timefx::isTimeEffect(QLatin1String(fxid::ObjectRemoval)));
     }
 
+    void objectRemovalTakesACleanPlate()
+    {
+        TimelineData tl = emptyT();
+        const EffectInstance e = effect(tl, fxid::ObjectRemoval, {{k::PlateFrame, 3.0}},
+            {{k::FillMode, k::FillPlate}});
+        std::vector<int64_t> read;
+        timefx::framesRead(QLatin1String(fxid::ObjectRemoval), e.params, 30, &read);
+        QCOMPARE(read, (std::vector<int64_t> {3, 3}));
+        if (!gpuReady())
+            QSKIP("no OpenGL");
+        // Frame 0 has the square elsewhere: the region of frame 20 takes its background.
+        const int bg = grey(footage(QStringLiteral("motion"), {}, 0), 175, 90);
+        const QImage clean = footage(QStringLiteral("motion"),
+            {effect(tl, fxid::ObjectRemoval,
+                {{k::CenterX, 15.0}, {k::CenterY, 0.0}, {k::Width, 30.0}, {k::Height, 60.0},
+                    {k::Feather, 0.0}, {k::PlateFrame, 0.0}},
+                {{k::FillMode, k::FillPlate}})},
+            20);
+        QVERIFY2(std::abs(grey(clean, 175, 90) - bg) <= 3,
+            qPrintable(QString::number(grey(clean, 175, 90))));
+    }
+
     void objectRemovalFillsTheRegionFromOtherFrames()
     {
         if (!gpuReady())

@@ -57,6 +57,10 @@ inline const QString RemovalGrow = QStringLiteral("removalGrow");
 inline const QString FillMode = QStringLiteral("fillMode");
 inline const QString FillFrames = QStringLiteral("frames");
 inline const QString FillAi = QStringLiteral("ai");
+inline const QString FillCamera = QStringLiteral("camera"); ///< surrounding frames, moving camera
+inline const QString FillPlate = QStringLiteral("plate"); ///< a clean plate frame
+/// The clip-local frame of the clean plate.
+inline const QString PlateFrame = QStringLiteral("plateFrame");
 inline const QString FillId = QStringLiteral("fillId");
 } // namespace fxkeys
 

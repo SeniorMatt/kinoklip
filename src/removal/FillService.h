@@ -24,6 +24,8 @@ struct FillRequest
     std::vector<int64_t> ms; ///< source time of every frame of the clip, in clip order
     /// What to remove on frame @p i of the list, at @p size (Grayscale8). Runs on the worker.
     std::function<QImage(int i, QSize size)> hole;
+    /// False: only background that some frame shows, carried with the camera (no model needed).
+    bool useModel = true;
 };
 
 class FillService : public QObject

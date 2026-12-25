@@ -5,6 +5,8 @@
 // (off the UI thread) over pictures the playback engine renders from a private copy of the
 // timeline; the finished track is stored with the effect in one undo step.
 #include "compositing/tracking/EffectTrackJob.h"
+#include "compositing/tracking/RegionFollow.h"
+#include "core/EditOps.h"
 #include "core/EffectTrack.h"
 #include "core/MatchMove.h"
 #include "core/Project.h"
@@ -68,7 +70,10 @@ bool InspectorPanel::startMaskRun(bool forward)
 {
     const auto state = m_maskTrack;
     QString why;
-    auto plan = tracking::planMaskTrack(m_ctx.project->timeline()->data(), state->clipId,
+    auto plan = tracking::planMaskTrack(state->regionTimeline
+            ? *state->regionTimeline
+            : m_ctx.project->timeline()->data(),
+        state->clipId,
         state->maskId, state->playhead, forward, &why);
     if (!plan) {
         if (state->samples.empty())
@@ -113,6 +118,46 @@ void InspectorPanel::startMaskTrack(quint64 clipId, quint64 maskId)
     refreshValues();
 }
 
+void InspectorPanel::startRegionTrack(quint64 clipId, quint64 effectId)
+{
+    m_regionMessageEffect = effectId;
+    m_regionMessage.clear();
+    if (m_effectTracker->isRunning())
+        return;
+    const ClipData* cd = clip(clipId);
+    if (!m_ctx.playback || !cd) {
+        m_regionMessage = tr("Cannot track: there is no playback engine.");
+        refreshValues();
+        return;
+    }
+    const int64_t playhead = m_ctx.project->timeline()->playhead();
+    auto copy = std::make_shared<TimelineData>(m_ctx.project->timeline()->data());
+    const quint64 maskId = copy->allocateId();
+    ClipData* target = editops::clipById(*copy, clipId);
+    const EffectInstance* fx = target ? paramaccess::effect(*cd, effectId) : nullptr;
+    if (!fx || !target->contains(playhead)) {
+        m_regionMessage = tr("Move the playhead into the clip first.");
+        refreshValues();
+        return;
+    }
+    target->masks = {tracking::regionMask(*fx, target->localFrame(playhead), maskId)};
+    for (EffectInstance& e : target->effects) {
+        if (e.id == effectId)
+            e.enabled = false; // track the object, not the fill over it
+    }
+    m_maskTrack = std::make_shared<MaskTrackState>();
+    m_maskTrack->clipId = clipId;
+    m_maskTrack->maskId = maskId;
+    m_maskTrack->playhead = playhead;
+    m_maskTrack->regionEffect = effectId;
+    m_maskTrack->regionTimeline = copy;
+    if (!startMaskRun(true) && !startMaskRun(false)) {
+        m_regionMessage = tr("Cannot track: nothing to track.");
+        m_maskTrack.reset();
+    }
+    refreshValues();
+}
+
 void InspectorPanel::finishMaskTrack(tracking::TrackOutcome outcome, const QString& reason)
 {
     const auto state = m_maskTrack;
@@ -127,6 +172,36 @@ void InspectorPanel::finishMaskTrack(tracking::TrackOutcome outcome, const QStri
     m_maskTrack.reset();
     QString message;
     const ClipData* cd = clip(state->clipId);
+    if (state->regionEffect != 0) {
+        bool stored = false;
+        if (state->samples.size() >= 2 && cd) {
+            const TimelineData& tl = m_ctx.project->timeline()->data();
+            const QSizeF frameSize(tl.width, tl.height);
+            const Rational fps = tl.fps;
+            const ClipData* planned
+                = editops::clipById(*state->regionTimeline, state->clipId);
+            const auto plan = state->plan;
+            const auto samples = state->samples;
+            const quint64 effectId = state->regionEffect;
+            editClip(tr("Follow Object"), state->clipId, [&](ClipData& target) {
+                ClipData temp = *planned;
+                if (!tracking::storeMaskTrack(temp, *plan, samples, frameSize, fps))
+                    return;
+                for (EffectInstance& e : target.effects) {
+                    if (e.id == effectId)
+                        stored = tracking::regionFromMask(e, temp.masks.first(), target.duration);
+                }
+            });
+        }
+        m_regionMessage = stored
+            ? tr("The region follows the object (%1 frames tracked).").arg(state->samples.size())
+            : outcome == tracking::TrackOutcome::Stopped
+            ? tr("Tracking cancelled. The region is unchanged.")
+            : tr("Tracking failed: %1").arg(reason.isEmpty() ? tr("nothing was found.") : reason);
+        m_regionMessageEffect = state->regionEffect;
+        refreshValues();
+        return;
+    }
     if (state->samples.size() < 2) {
         message = outcome == tracking::TrackOutcome::Stopped
             ? tr("Tracking cancelled. The mask is unchanged.")

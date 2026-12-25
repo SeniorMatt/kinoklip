@@ -2,6 +2,9 @@
 // InspectorObjectRemoval — the AI label, the buttons and the status under the parameters of the
 // Object Removal effect (spec 354): Download Model, Generate AI Fill, Cancel. Part of
 // InspectorPanel. The fill is made by removal::FillService on its own thread.
+#include "compositing/tracking/RegionFollow.h"
+#include "core/EditOps.h"
+#include "core/MatchMove.h"
 #include "core/MediaPool.h"
 #include "core/Project.h"
 #include "core/Timeline.h"
@@ -17,6 +20,7 @@
 #include "ui/inspector/ParamAccess.h"
 #include "ui/inspector/ParamGroupBox.h"
 
+#include <QComboBox>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QPainter>
@@ -83,7 +87,142 @@ std::function<QImage(int, QSize)> removalHoles(const ClipData& clip, const Effec
     };
 }
 
+QString fillModeOf(const EffectInstance& fx)
+{
+    return fx.params.staticValue(fxkeys::FillMode, fxkeys::FillFrames).toString();
+}
+
+bool cameraFill(const EffectInstance& fx)
+{
+    return fillModeOf(fx) == fxkeys::FillCamera;
+}
+
 } // namespace
+
+void InspectorPanel::buildRegionFollowRows(
+    ParamGroupBox* group, const EffectInstance& fx, quint64 clipId)
+{
+    const quint64 effectId = fx.id;
+    auto* row = new QWidget;
+    auto* layout = new QHBoxLayout(row);
+    layout->setContentsMargins(0, 0, 0, 0);
+    auto* source = new QComboBox(row);
+    source->setObjectName(QStringLiteral("RemovalFollowSource"));
+    source->setToolTip(tr("What the region follows: a track of the object under it, a Match "
+                          "Move effect of the clip, or one of its masks"));
+    auto* follow = new QPushButton(tr("Follow"), row);
+    follow->setObjectName(QStringLiteral("RemovalFollow"));
+    follow->setToolTip(tr("Key Center, Width and Height on every frame. The region keeps its "
+                          "place at the playhead and follows from there."));
+    auto* stop = new QPushButton(tr("Cancel"), row);
+    stop->setObjectName(QStringLiteral("RemovalFollowCancel"));
+    layout->addWidget(source, 1);
+    layout->addWidget(follow);
+    layout->addWidget(stop);
+    group->addWidgetRow(tr("Follow"), row);
+    auto* status = new QLabel;
+    status->setObjectName(QStringLiteral("RemovalFollowStatus"));
+    status->setWordWrap(true);
+    group->addWidgetRow(QString(), status);
+    auto* plate = new QPushButton(tr("Use Frame at Playhead as Plate"));
+    plate->setObjectName(QStringLiteral("RemovalPlate"));
+    plate->setToolTip(tr("The clean plate is a frame of the clip that shows the background "
+                         "without the object. For a steady camera."));
+    group->addWidgetRow(QString(), plate);
+
+    connect(stop, &QPushButton::clicked, this, [this] { m_effectTracker->stop(); });
+    connect(plate, &QPushButton::clicked, this, [this, clipId, effectId] {
+        const int64_t frame = localFrame(clipId);
+        editClip(tr("Clean Plate Frame"), clipId, [effectId, frame](ClipData& c) {
+            for (EffectInstance& e : c.effects)
+                if (e.id == effectId)
+                    e.params.setBase(fxkeys::PlateFrame, double(frame));
+        });
+    });
+    connect(follow, &QPushButton::clicked, this, [this, clipId, effectId, source] {
+        const QString kind = source->currentData().toStringList().value(0);
+        const quint64 other = source->currentData().toStringList().value(1).toULongLong();
+        if (kind.isEmpty() || !m_ctx.project)
+            return;
+        if (kind == QLatin1String("track")) {
+            startRegionTrack(clipId, effectId);
+            return;
+        }
+        const TimelineData& tl = m_ctx.project->timeline()->data();
+        const QSizeF frameSize(tl.width, tl.height);
+        const Rational fps = tl.fps;
+        const int64_t frame = localFrame(clipId);
+        bool stored = false;
+        editClip(tr("Follow Object"), clipId, [&](ClipData& c) {
+            EffectInstance* removal = nullptr;
+            const EffectInstance* match = nullptr;
+            for (EffectInstance& e : c.effects) {
+                if (e.id == effectId)
+                    removal = &e;
+                else if (e.id == other)
+                    match = &e;
+            }
+            if (!removal)
+                return;
+            if (kind == QLatin1String("mask")) {
+                const MaskData* mask = paramaccess::mask(c, other);
+                stored = mask && tracking::regionFromMask(*removal, *mask, c.duration);
+            } else if (match) {
+                stored = tracking::regionFromTrack(
+                    *removal, c, *match, frame, frameSize, fps);
+            }
+        });
+        m_regionMessageEffect = effectId;
+        m_regionMessage = stored ? tr("The region follows.") : tr("There is nothing to follow.");
+        refreshValues();
+    });
+
+    group->addHeaderRefresh(
+        [this, effectId, source, follow, stop, status, plate](const ClipData& cd) {
+            const EffectInstance* e = paramaccess::effect(cd, effectId);
+            if (!e)
+                return;
+            QList<std::pair<QString, QStringList>> items;
+            items.append({tr("The Object in the Region"), {QStringLiteral("track"), QString()}});
+            int number = 0;
+            for (const EffectInstance& other : cd.effects) {
+                if (other.type != QLatin1String(fxid::MatchMove))
+                    continue;
+                ++number;
+                if (matchmove::isActive(other))
+                    items.append({tr("Match Move %1").arg(number),
+                        {QStringLiteral("match"), QString::number(other.id)}});
+            }
+            for (int i = 0; i < cd.masks.size(); ++i)
+                items.append({maskDisplayName(cd.masks[i], i),
+                    {QStringLiteral("mask"), QString::number(cd.masks[i].id)}});
+            bool same = source->count() == items.size();
+            for (int i = 0; same && i < items.size(); ++i)
+                same = source->itemText(i) == items[i].first
+                    && source->itemData(i).toStringList() == items[i].second;
+            if (!same) {
+                const QStringList chosen = source->currentData().toStringList();
+                source->clear();
+                for (const auto& item : std::as_const(items))
+                    source->addItem(item.first, item.second);
+                source->setCurrentIndex(std::max(0, source->findData(chosen)));
+            }
+            const bool running = m_effectTracker->isRunning();
+            const bool mine = running && m_maskTrack && m_maskTrack->regionEffect == effectId;
+            follow->setEnabled(!running);
+            stop->setVisible(mine);
+            plate->setVisible(fillModeOf(*e) == fxkeys::FillPlate);
+            QString text;
+            if (mine)
+                text = tr("Tracking... %1 frames")
+                           .arg(m_maskTrack->samples.size() + m_effectTracker->samples().size());
+            else if (m_regionMessageEffect == effectId)
+                text = m_regionMessage;
+            status->setVisible(!text.isEmpty());
+            if (status->text() != text)
+                status->setText(text);
+        });
+}
 
 void InspectorPanel::buildObjectRemovalControls(
     ParamGroupBox* group, const EffectInstance& fx, quint64 clipId)
@@ -91,6 +230,7 @@ void InspectorPanel::buildObjectRemovalControls(
     if (fx.type != QLatin1String(fxid::ObjectRemoval))
         return;
     const quint64 effectId = fx.id;
+    buildRegionFollowRows(group, fx, clipId);
     auto* badge = new QLabel(
         tr("AI Fill is an AI tool. The model runs on this computer; nothing is uploaded."));
     badge->setObjectName(QStringLiteral("AiLabel"));
@@ -148,13 +288,15 @@ void InspectorPanel::buildObjectRemovalControls(
             request.ms.push_back(matting::matteKeyMs(
                 double(c->sourceTimeUsAt(c->start + f, data.fps)) / 1e6));
         request.hole = removalHoles(*c, *e, QSize(data.width, data.height));
+        request.useModel = !cameraFill(*e);
+        const QString mode = request.useModel ? fxkeys::FillAi : fxkeys::FillCamera;
         const QString id = QString::number(request.fillId);
         // Choosing to generate also chooses to show the result.
-        editClip(tr("Generate AI Fill"), clipId, [effectId, id](ClipData& clipData) {
+        editClip(tr("Generate Fill"), clipId, [effectId, id, mode](ClipData& clipData) {
             for (EffectInstance& x : clipData.effects)
                 if (x.id == effectId) {
                     x.params.setStatic(fxkeys::FillId, id);
-                    x.params.setStatic(fxkeys::FillMode, fxkeys::FillAi);
+                    x.params.setStatic(fxkeys::FillMode, mode);
                 }
         });
         removal::FillService::instance().start(std::move(request));
@@ -180,8 +322,12 @@ void InspectorPanel::buildObjectRemovalControls(
                                .toString()
             == fxkeys::RemovalMaskMagic;
         const bool noMask = magic && magicMaskOf(cd) == 0;
-        download->setVisible(!installed && runtime);
-        generate->setEnabled(installed && runtime && !noMask && !service.isRunning());
+        // The fill of a moving camera takes real background only: no model.
+        const bool camera = cameraFill(*e);
+        download->setVisible(!camera && !installed && runtime);
+        generate->setText(camera ? QObject::tr("Generate Fill") : QObject::tr("Generate AI Fill"));
+        generate->setEnabled(
+            (camera || (installed && runtime)) && !noMask && !service.isRunning());
         cancel->setVisible(mine);
         progress->setVisible(mine);
         if (mine) {
@@ -194,6 +340,13 @@ void InspectorPanel::buildObjectRemovalControls(
                                "palette of the Color page.");
         else if (mine)
             text = QObject::tr("Filling the clip...");
+        else if (camera && service.message(id).isEmpty()
+            && (id == 0 || removal::FillStore::instance().count(id) == 0))
+            text = QObject::tr("Press Generate Fill. Background that other frames show is "
+                               "carried along with the camera; no model is used.");
+        else if (camera)
+            text = !service.message(id).isEmpty() ? service.message(id)
+                                                  : QObject::tr("The fill is ready.");
         else if (!runtime)
             text = QObject::tr("AI Fill is not part of this build.");
         else if (!installed)

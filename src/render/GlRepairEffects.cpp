@@ -514,7 +514,8 @@ public:
             = float(std::clamp(val(p, k::Amount, in.localFrame, 100) / 100.0, 0.0, 1.0));
         const bool magic = choiceParam(p, k::RemovalMask, k::RemovalMaskShape)
             == k::RemovalMaskMagic;
-        if (choiceParam(p, k::FillMode, k::FillFrames) == k::FillAi) {
+        const QString fillMode = choiceParam(p, k::FillMode, k::FillFrames);
+        if (fillMode == k::FillAi || fillMode == k::FillCamera) {
             const quint64 id = p.staticValue(k::FillId).toString().toULongLong();
             if (id != 0) {
                 const removal::FillPtr fill = removal::FillStore::instance().get(

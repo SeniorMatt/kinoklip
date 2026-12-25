@@ -217,6 +217,31 @@ private slots:
         service.setInpainterFactory({});
         service.setFrameSource({});
     }
+
+    // Moving Camera (spec 388): real background only, no model is asked for.
+    void theServiceFillsAMovingCameraWithoutAModel()
+    {
+        QTemporaryDir dir;
+        FillStore::instance().setRoot(dir.path());
+        FillService& service = FillService::instance();
+        int models = 0;
+        service.setInpainterFactory([&models](QString*) {
+            ++models;
+            return std::unique_ptr<Inpainter>();
+        });
+        service.setFrameSource([](const QString&, int64_t) { return view(0); });
+        FillRequest request;
+        request.fillId = 10;
+        request.ms = {0, 40, 80};
+        request.hole = [](int, QSize) { return mask(QRect(10, 10, 20, 20)); };
+        request.useModel = false;
+        QVERIFY(service.start(request));
+        QTRY_VERIFY_WITH_TIMEOUT(!service.isRunning(), 20000);
+        QCOMPARE(models, 0);
+        QCOMPARE(FillStore::instance().count(10), 3);
+        service.setInpainterFactory({});
+        service.setFrameSource({});
+    }
 };
 
 QTEST_MAIN(TestObjectRemoval)

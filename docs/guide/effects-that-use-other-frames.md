@@ -70,8 +70,15 @@ A few things hold for all of them:
   moved on. **Frame Step** is how many frames apart those frames are: choose it so the object has
   left the spot by then (a walking person needs about half a second, 12 frames at 25 fps). Four
   frames are read, two on each side, so the object must be gone from at least three of them.
-  **Strength** mixes the result with the original. The picture must be steady (a tripod shot, or
-  stabilize the clip first); keyframe **Center X / Y** to move the region with the object.
+  **Strength** mixes the result with the original.
+  The region can follow the object by itself: in **Follow** pick **The Object in the Region**, a
+  Match Move effect of the clip or one of its masks, put the playhead on a frame where the region
+  sits right and press **Follow**.
+  **Fill** chooses where the hidden background comes from. **Surrounding Frames** needs a steady
+  picture. **Moving Camera** works when the camera pans or zooms: press **Generate Fill** and
+  background that other frames show is carried along, with no model. **Clean Plate** takes the
+  region from one frame that shows the empty background (**Use Frame at Playhead as Plate**), for
+  a steady camera.
   To remove a person, make a [Magic Mask](follow-a-person-with-magic-mask.md) of them and set
   **Remove** to **The Magic Mask Subject**. For a better result set **Fill** to **AI Fill**,
   download its model once (optional, 93 MB, runs on your computer) and press **Generate AI

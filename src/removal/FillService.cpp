@@ -73,12 +73,13 @@ bool FillService::start(FillRequest request)
     d->thread = std::thread([this, source, factory, request = std::move(request)] {
         QThread::currentThread()->setPriority(QThread::LowPriority);
         QString why;
-        std::unique_ptr<Inpainter> model = factory
-            ? factory(&why)
-            : createLamaInpainter(matting::modelPath(fillModel()), &why);
+        std::unique_ptr<Inpainter> model;
+        if (request.useModel)
+            model = factory ? factory(&why)
+                            : createLamaInpainter(matting::modelPath(fillModel()), &why);
         QTemporaryDir work;
         bool ok = false;
-        if (model && work.isValid()) {
+        if ((model || !request.useModel) && work.isValid()) {
             FillStore::instance().remove(request.fillId);
             media::VideoDecoder decoder;
             bool open = false;
@@ -112,7 +113,10 @@ bool FillService::start(FillRequest request)
             };
             ok = fillSequence(in, &why);
         }
-        const QString message = ok ? QString()
+        const QString message = ok
+            ? (request.useModel
+                      ? QCoreApplication::translate("kk::removal", "The AI fill is ready.")
+                      : QCoreApplication::translate("kk::removal", "The fill is ready."))
             : why.isEmpty()        ? QCoreApplication::translate("kk::removal", "Stopped.")
                                    : why;
         QMetaObject::invokeMethod(
@@ -127,10 +131,7 @@ void FillService::finish(const QString& message)
     d->running = false;
     if (d->thread.joinable())
         d->thread.join();
-    d->messages.insert(d->id,
-        message.isEmpty()
-            ? QCoreApplication::translate("kk::removal", "The AI fill is ready.")
-            : message);
+    d->messages.insert(d->id, message);
     emit changed();
 }
 

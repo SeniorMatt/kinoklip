@@ -5,10 +5,12 @@
 #include "../render/RenderTestUtil.h"
 #include "compositing/RotoAssist.h"
 #include "compositing/tracking/CompMaskTrack.h"
+#include "compositing/tracking/RegionFollow.h"
 #include "compositing/tracking/TrackFollow.h"
 #include "compositing/tracking/WindowTrack.h"
 #include "compositing/tracking/TrackStore.h"
 #include "core/CompOps.h"
+#include "core/EffectRegistry.h"
 #include "core/EffectTrack.h"
 #include "core/MatchMove.h"
 #include "core/NodeRegistry.h"
@@ -512,6 +514,40 @@ private slots:
         const GradeTrackSample end = node.track.at(20);
         QVERIFY2(std::abs(end.dx - 30.0 / kW) < 0.008, qPrintable(QString::number(end.dx)));
         QVERIFY(std::abs(end.dy - 10.0 / kH) < 0.012);
+    }
+
+    void theRemovalRegionFollowsAMaskOrATrack()
+    {
+        TimelineData tl = emptyTimeline(kW, kH);
+        ClipData clip = solidClip(tl, QColor(0, 0, 0), 0, 11);
+        EffectInstance removal = EffectRegistry::instance().createEffect(
+            QLatin1String(fxid::ObjectRemoval), tl.allocateId());
+        removal.params.setBase(fxkeys::CenterX, -20);
+        removal.params.setBase(fxkeys::Width, 60);
+        removal.params.setBase(fxkeys::Height, 40);
+
+        MaskData mask = makeMask(MaskShape::Rectangle, 7, QSizeF(50, 30));
+        mask.params.animated(maskkeys::PosX, 0).setKey(0, 0, Interp::Linear);
+        mask.params.animated(maskkeys::PosX, 0).setKey(10, 40, Interp::Linear);
+        EffectInstance byMask = removal;
+        QVERIFY(regionFromMask(byMask, mask, clip.duration));
+        QVERIFY(std::abs(byMask.params.value(fxkeys::CenterX, 10, 0) - 40) < 1e-6);
+        QVERIFY(std::abs(byMask.params.value(fxkeys::Width, 5, 0) - 50) < 1e-6);
+        QVERIFY(!regionFromMask(byMask, makeMask(MaskShape::Polygon, 8, {}), clip.duration));
+
+        EffectInstance fx;
+        fx.id = tl.allocateId();
+        fx.type = QLatin1String(fxid::MatchMove);
+        std::vector<float> values {float(100.0 / kW), float(1.0 - 60.0 / kH),
+            float(140.0 / kW), float(1.0 - 80.0 / kH)};
+        const efftrack::Table table(matchmove::signature(fx.params), 0.0,
+            matchmove::kPointStride, {0.0, 0.4}, values);
+        fx.params.setStatic(fxkeys::TrackData, efftrack::encode(table));
+        EffectInstance byTrack = removal;
+        QVERIFY(regionFromTrack(byTrack, clip, fx, 0, kFrame, tl.fps));
+        QVERIFY(std::abs(byTrack.params.value(fxkeys::CenterX, 10, 0) - 20) < 1e-3);
+        QVERIFY(std::abs(byTrack.params.value(fxkeys::CenterY, 10, 0) - 20) < 1e-3);
+        QVERIFY(std::abs(byTrack.params.value(fxkeys::Height, 10, 0) - 40) < 1e-3);
     }
 
     void rotoAssistSnapsToTheNearestEdge()
