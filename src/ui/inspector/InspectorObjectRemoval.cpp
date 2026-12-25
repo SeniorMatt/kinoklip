@@ -11,7 +11,7 @@
 #include "core/VideoEffectKeys.h"
 #include "magicmask/MagicMaskStore.h"
 #include "matting/MatteService.h"
-#include "removal/FillMath.h"
+#include "removal/FillHoles.h"
 #include "removal/FillService.h"
 #include "removal/FillStore.h"
 #include "ui/common/AppContext.h"
@@ -23,13 +23,11 @@
 #include <QComboBox>
 #include <QHBoxLayout>
 #include <QLabel>
-#include <QPainter>
 #include <QProgressBar>
 #include <QPushButton>
 #include <QRandomGenerator>
 
 #include <algorithm>
-#include <cmath>
 
 namespace kk {
 
@@ -41,50 +39,6 @@ quint64 magicMaskOf(const ClipData& clip)
         if (n.magic.id != 0)
             return n.magic.id;
     return 0;
-}
-
-/// The mask of what to remove on each frame of the clip, as the effect's parameters say: the
-/// region (timeline pixels, on a picture that fits the timeline) or the Magic Mask's subject.
-std::function<QImage(int, QSize)> removalHoles(const ClipData& clip, const EffectInstance& fx,
-    QSize timeline)
-{
-    const ParamSet params = fx.params;
-    const quint64 magic = magicMaskOf(clip);
-    const bool useMagic = params.staticValue(fxkeys::RemovalMask, fxkeys::RemovalMaskShape)
-                              .toString()
-        == fxkeys::RemovalMaskMagic;
-    return [params, magic, useMagic, timeline](int frame, QSize size) {
-        QImage hole(size, QImage::Format_Grayscale8);
-        hole.fill(0);
-        if (useMagic) {
-            const auto mask = magicmask::MagicMaskStore::instance().get(magic, frame);
-            if (!mask)
-                return hole;
-            const QImage fitted
-                = mask->scaled(size, Qt::IgnoreAspectRatio, Qt::SmoothTransformation)
-                      .convertToFormat(QImage::Format_Grayscale8);
-            const double grow = params.value(fxkeys::RemovalGrow, frame, 10);
-            return removal::grownMask(
-                fitted, int(std::lround(grow * size.width() / std::max(1, mask->width()))));
-        }
-        // Source pixels per timeline pixel: the picture is fitted into the timeline.
-        const double scale = std::max(double(size.width()) / std::max(1, timeline.width()),
-            double(size.height()) / std::max(1, timeline.height()));
-        const double w = std::max(1.0, params.value(fxkeys::Width, frame, 400)) * scale;
-        const double h = std::max(1.0, params.value(fxkeys::Height, frame, 300)) * scale;
-        const QPointF centre(
-            size.width() / 2.0 + params.value(fxkeys::CenterX, frame, 0) * scale,
-            size.height() / 2.0 + params.value(fxkeys::CenterY, frame, 0) * scale);
-        const QRectF box(centre.x() - w / 2, centre.y() - h / 2, w, h);
-        QPainter painter(&hole);
-        painter.setPen(Qt::NoPen);
-        painter.setBrush(Qt::white);
-        if (params.staticValue(fxkeys::Shape).toString() == QLatin1String("ellipse"))
-            painter.drawEllipse(box);
-        else
-            painter.drawRect(box);
-        return hole;
-    };
 }
 
 QString fillModeOf(const EffectInstance& fx)
@@ -287,7 +241,8 @@ void InspectorPanel::buildObjectRemovalControls(
         for (int64_t f = 0; f < c->duration; ++f)
             request.ms.push_back(matting::matteKeyMs(
                 double(c->sourceTimeUsAt(c->start + f, data.fps)) / 1e6));
-        request.hole = removalHoles(*c, *e, QSize(data.width, data.height));
+        request.hole = removal::removalHoles(
+            e->params, magicMaskOf(*c), QSize(data.width, data.height));
         request.useModel = !cameraFill(*e);
         const QString mode = request.useModel ? fxkeys::FillAi : fxkeys::FillCamera;
         const QString id = QString::number(request.fillId);

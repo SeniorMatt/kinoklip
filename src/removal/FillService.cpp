@@ -89,6 +89,8 @@ bool FillService::start(FillRequest request)
             in.inpainter = model.get();
             in.frame = [&](int i) -> QImage {
                 const int64_t ms = request.ms[size_t(i)];
+                if (request.frame)
+                    return request.frame(i, d->cancel);
                 if (source)
                     return source(request.mediaPath, ms);
                 QString error;

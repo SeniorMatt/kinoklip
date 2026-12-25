@@ -26,7 +26,9 @@ class CompSession;
 struct CompNode;
 class ParamGroupBox;
 class PuppetPanel;
+class CompMagicMaskPanel;
 class CompMaskTrackPanel;
+class CompRemovalPanel;
 class TrackerPanel;
 class CameraTrackerPanel;
 
@@ -80,6 +82,8 @@ public:
     /// The Tracker controls (a Tracker node must be shown to see them).
     [[nodiscard]] TrackerPanel* trackerPanel() const { return m_tracker; }
     [[nodiscard]] CompMaskTrackPanel* maskTrackPanel() const { return m_maskTrack; }
+    [[nodiscard]] CompMagicMaskPanel* magicMaskPanel() const { return m_magicMask; }
+    [[nodiscard]] CompRemovalPanel* removalPanel() const { return m_removal; }
     [[nodiscard]] CameraTrackerPanel* cameraTrackerPanel() const { return m_cameraTracker; }
     /// The Modifiers sections: one ParamGroupBox per modifier of the shown node, in node order
     /// (objectName "CompModifier:<id>"). Empty when the node has no modifiers.
@@ -169,6 +173,8 @@ private:
     CameraTrackerPanel* m_cameraTracker = nullptr; ///< like m_tracker
     TrackerPanel* m_tracker = nullptr; ///< owned by the inspector, shown inside the scroll area
     CompMaskTrackPanel* m_maskTrack = nullptr;
+    CompMagicMaskPanel* m_magicMask = nullptr;
+    CompRemovalPanel* m_removal = nullptr;
     PuppetPanel* m_puppet = nullptr;
     int m_openEdits = 0;
 };

@@ -197,6 +197,13 @@ private:
             json[QLatin1String("composition")]
                 = serialization::compositionToJson(*clip.composition, true);
             for (const CompNode& n : clip.composition->nodes) {
+                // Magic Mask and Object Removal nodes draw pictures kept outside the project.
+                if (n.type == nodetypes::MagicMask
+                    || n.type == nodetypes::EffectPrefix + QLatin1String(fxid::ObjectRemoval))
+                    h.addData(QByteArrayLiteral("comp-ai:")
+                        + QByteArray::number(removal::FillStore::instance().generation()) + ':'
+                        + QByteArray::number(
+                            magicmask::MagicMaskStore::instance().generation()));
                 if (!n.mediaId.isEmpty())
                     h.addData(m_mediaKeys.value(n.mediaId, QByteArrayLiteral("unknown-media")));
             }

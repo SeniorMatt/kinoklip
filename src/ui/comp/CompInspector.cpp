@@ -2,6 +2,8 @@
 // CompInspector implementation: the stand-in clip, the header and the edit protocol.
 #include "ui/comp/CompInspector.h"
 
+#include "core/VideoEffectKeys.h"
+#include "ui/comp/CompAiPanels.h"
 #include "ui/comp/CompMaskTrack.h"
 
 #include "compositing/tracking/TrackFollow.h"
@@ -144,6 +146,10 @@ CompInspector::CompInspector(AppContext& ctx, CompSession* session, QWidget* par
     m_tracker->hide();
     m_maskTrack = new CompMaskTrackPanel(ctx, session, this);
     m_maskTrack->hide();
+    m_magicMask = new CompMagicMaskPanel(ctx, session, this);
+    m_magicMask->hide();
+    m_removal = new CompRemovalPanel(ctx, session, this);
+    m_removal->hide();
     m_cameraTracker = new CameraTrackerPanel(ctx, session, this);
     m_cameraTracker->hide();
     m_puppet = new PuppetPanel(ctx, session, this);
@@ -270,6 +276,10 @@ void CompInspector::rebuild()
         m_tracker->hide();
         m_maskTrack->setParent(this); // likewise
         m_maskTrack->hide();
+        m_magicMask->setParent(this);
+        m_magicMask->hide();
+        m_removal->setParent(this);
+        m_removal->hide();
         m_puppet->setParent(this);
         m_puppet->hide();
         delete m_scroll->takeWidget();
@@ -554,6 +564,16 @@ void CompInspector::rebuild()
                 m_maskTrack->setNode(n->id);
                 l->addWidget(m_maskTrack);
                 m_maskTrack->show();
+            }
+            if (n->type == nodetypes::MagicMask) {
+                m_magicMask->setNode(n->id);
+                l->addWidget(m_magicMask);
+                m_magicMask->show();
+            }
+            if (n->type == NodeRegistry::effectNodeType(QLatin1String(fxid::ObjectRemoval))) {
+                m_removal->setNode(n->id);
+                l->addWidget(m_removal);
+                m_removal->show();
             }
             l->addStretch(1);
             m_scroll->setWidget(holder);

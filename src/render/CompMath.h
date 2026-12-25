@@ -93,6 +93,15 @@ extern const char* const kResampleGlsl;
 /// renderers reuse its maths: content = the frame (timeline px, origin at its centre).
 /// Soft edge = feather in + out of soft · width / 2 each; Level = opacity.
 [[nodiscard]] MaskData maskOf(const CompNode& node, int64_t frame, QSizeF frameSize);
+/// The mask pictures' id of a Magic Mask node (0: none yet, or another node type).
+[[nodiscard]] quint64 magicMaskId(const CompNode& node);
+/// The id of the Magic Mask node connected to @p node's mask input (0: none).
+[[nodiscard]] quint64 magicMaskInput(const Composition& comp, const CompNode& node);
+/// The picture of a Magic Mask node at @p frame (premultiplied, coverage in all channels), with
+/// its Soft Edge, Invert and Level; @p size the render size, @p scale render px per frame px.
+/// Transparent without a mask. The GPU and CPU renderers both draw exactly this.
+[[nodiscard]] QImage magicMaskImage(
+    const CompNode& node, int64_t frame, QSize size, QSizeF frameSize, double scale);
 
 /// Paint Mode of a mask node (paintmodes:: index): the matte @p m of a mask joined with the
 /// matte @p incoming that was plugged into it (both 0..1). The GLSL of GlComposition computes

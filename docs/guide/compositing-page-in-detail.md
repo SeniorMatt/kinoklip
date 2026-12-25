@@ -191,6 +191,11 @@ move looks the same with Motion Blur on or off.
   the tracker in **Follow Track** and tick what should follow (**Position**, **Size**, **Angle**, or **Points** to move
   the points of the shape instead of the mask), then press **Connect**. On the Edit page the same row sits in each
   mask's group (**Track Mask**) and uses a tracked Match Move effect of the clip.
+- **Magic Mask** (Mask): put the box over a person or object and press **Track**. The node's mask follows the subject
+  through the clip; connect it to the mask input of any node. It is an optional AI tool that runs on your computer, with
+  the same models as the Color page.
+- **Object Removal** (Effects > Revival): connect the picture to its input. To take a person out, connect a **Magic
+  Mask** node to its mask input and set **Remove** to **The Magic Mask Subject**.
 - **Tracker with several patterns:** set **Patterns** to 2, 3 or 4, pick one with **Active Pattern** (or click its box in
   the viewer), put each on a corner or edge of the moving object and track each one. The Tracker then also turns and
   scales the picture the way the patterns moved; **Match Position**, **Match Rotation** and **Match Scale** switch the

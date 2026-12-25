@@ -1633,6 +1633,22 @@ NodeRegistry::NodeRegistry()
     add(shapeMask(nodetypes::EllipseMask, tr("Ellipse"), QStringLiteral("Elp"),
         QStringLiteral("Ellipse"), tr("An elliptical mask")));
     {
+        // The box is what the model is shown; the mask is the subject it finds in it.
+        NodeDescriptor d = shapeMask(nodetypes::MagicMask, tr("Magic Mask"),
+            QStringLiteral("MMk"), QStringLiteral("MagicMask"),
+            tr("A mask of the person or object in the box, followed through the clip by an "
+               "optional model on this computer"));
+        ParamDescriptor id;
+        id.key = k::MagicMaskId;
+        id.label = tr("Magic Mask");
+        id.type = ParamType::String;
+        id.defStatic = QString();
+        id.animatable = false;
+        id.hidden = true;
+        d.params += id;
+        add(d);
+    }
+    {
         NodeDescriptor d = node(nodetypes::PolygonMask, tr("Polygon"), QStringLiteral("Ply"),
             QStringLiteral("Polygon"), C::Mask, tr("A mask from a closed polygon"));
         d.inputs = {port(nodeports::Mask, tr("Mask"), PortKind::Mask, false)};

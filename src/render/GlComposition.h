@@ -142,6 +142,7 @@ private:
         std::vector<CompNode> nodes; ///< the node and everything above it, as drawn
         PooledTarget target;
         int64_t used = 0; ///< m_frame of the last use
+        quint64 stores = 0; ///< generation of the Magic Mask and fill stores
     };
     /// Which slots of the current list are drawn, taken from the cache, or kept after drawing.
     struct CachePlan

@@ -10,6 +10,7 @@
 #include <QObject>
 #include <QString>
 
+#include <atomic>
 #include <cstdint>
 #include <functional>
 #include <memory>
@@ -26,6 +27,9 @@ struct FillRequest
     std::function<QImage(int i, QSize size)> hole;
     /// False: only background that some frame shows, carried with the camera (no model needed).
     bool useModel = true;
+    /// Frame @p i of the list from elsewhere than the media file (a Compositing node's input);
+    /// called on the worker, which may be asked to stop.
+    std::function<QImage(int i, const std::atomic<bool>& cancel)> frame;
 };
 
 class FillService : public QObject

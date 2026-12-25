@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // GlComposition implementation: the node passes of the Compositing page on the GPU.
 #include "render/GlComposition.h"
+
+#include "core/VideoEffectKeys.h"
+#include "magicmask/MagicMaskStore.h"
+#include "removal/FillStore.h"
 #include "render/FontReload.h"
 
 #include "render/CompLoader.h"
@@ -459,6 +463,19 @@ PooledTarget GlComposition::newTarget(GlKit& kit, const CompEval& ev, bool clear
 }
 
 namespace {
+struct CompHistory final : LayerHistory
+{
+    std::function<PooledTarget(int64_t)> at;
+    PooledTarget layerAt(int64_t localFrame) override { return at(localFrame); }
+};
+
+/// Mask and fill pictures kept outside the composition: cached node pictures follow them.
+quint64 storeGeneration()
+{
+    return magicmask::MagicMaskStore::instance().generation()
+        + removal::FillStore::instance().generation();
+}
+
 /// True if the Common Controls skip the node (Blend 0 with Process When Blend Is 0.0 off).
 bool commonSkips(const CompNode& n, int64_t frame)
 {
@@ -619,7 +636,7 @@ GlComposition::CachePlan GlComposition::planNodeCache(const CompEval& ev)
             for (Kept& k : m_kept) {
                 if (k.owner == ev.owner && k.node == nodes[i]->id && k.size == ev.size
                     && k.frame == ev.frame && k.scale == ev.scale && k.fps == ev.fps
-                    && k.fonts == fontGeneration
+                    && k.fonts == fontGeneration && k.stores == storeGeneration()
                     && std::equal(k.nodes.begin(), k.nodes.end(), plan.above[i].begin(),
                         plan.above[i].end(),
                         [](const CompNode& a, const CompNode* b) { return a == *b; })) {
@@ -675,7 +692,7 @@ void GlComposition::keepNodePicture(
         m_kept.erase(oldest);
     }
     Kept k {ev.owner, node, ev.size, ev.frame, ev.scale, ev.fps, fonts::fontGeneration(), {},
-        std::move(slot.own), m_frame};
+        std::move(slot.own), m_frame, storeGeneration()};
     for (const CompNode* n : above)
         k.nodes.push_back(*n);
     slot.kept = k.target.get();
@@ -721,7 +738,15 @@ void GlComposition::evalNode(GlKit& kit, const CompEval& ev, int index)
             --list[size_t(mainOwner)].refs;
         return;
     }
-    const int maskOwner = d->input(nodeports::Mask) ? inputOwner(n, nodeports::Mask) : -1;
+    int maskOwner = d->input(nodeports::Mask) ? inputOwner(n, nodeports::Mask) : -1;
+    // Object Removal of the Magic Mask subject: the mask input says what to take out, it does
+    // not limit where the effect works (spec 388).
+    if (maskOwner >= 0 && d->effectId == QLatin1String(fxid::ObjectRemoval)
+        && n.params.staticValue(fxkeys::RemovalMask, fxkeys::RemovalMaskShape).toString()
+            == fxkeys::RemovalMaskMagic) {
+        release(inputOwner(n, nodeports::Mask));
+        maskOwner = -1;
+    }
     PooledTarget out;
     bool handledMask = false;
     const bool common = NodeRegistry::instance().hasCommonControls(n.type);
@@ -1361,7 +1386,10 @@ PooledTarget GlComposition::maskNode(GlKit& kit, const CompEval& ev, const CompN
     const float white[4] = {1, 1, 1, 1};
     kit.fill(kFullscreenNdc, white);
     m_maskClip.masks[0] = compmath::maskOf(n, ev.compFrame, ev.frame);
-    if (m_masks && m_maskClip.masks[0].isRenderable()) {
+    if (n.type == nodetypes::MagicMask) {
+        out = uploadedImage(kit, ev,
+            compmath::magicMaskImage(n, ev.compFrame, ev.size, ev.frame, ev.scale));
+    } else if (m_masks && m_maskClip.masks[0].isRenderable()) {
         const MaskLayerGeometry geometry {ev.frame, ev.scale, 0.0};
         if (PooledTarget matte = m_masks->apply(kit, *out, geometry, m_maskClip, ev.compFrame))
             out = std::move(matte);
@@ -1548,8 +1576,21 @@ PooledTarget GlComposition::effectNode(GlKit& kit, const CompEval& ev, const Com
         for (int i = 1; i <= 3; ++i)
             in.channels[i - 1] = targetOf(inputOwner(n, nodeports::iChannel(i)));
     }
-    // Time effects (Echo, Strobe) get no history inside a composition: they show the
-    // current frame (documented gap).
+    // Effects that read other frames (Object Removal, Echo): the node's input drawn again at
+    // that frame, like the Time Speed node does.
+    CompHistory history;
+    if (const NodeLink* link = compops::mainInputLink(n); link && link->outputIndex == 0) {
+        const quint64 source = link->nodeId;
+        history.at = [this, &kit, &ev, source](int64_t frame) {
+            CompEval sub = ev;
+            sub.compFrame = std::max<int64_t>(0, frame);
+            return evaluate(kit, sub, source);
+        };
+        in.history = &history;
+    }
+    in.sourceSeconds = ev.fps > 0.0 ? double(ev.compFrame) / ev.fps : 0.0;
+    if (ev.comp)
+        in.magicMask = compmath::magicMaskInput(*ev.comp, n);
     return effect->apply(kit, in);
 }
 

@@ -3,6 +3,8 @@
 #include "compositing/tracking/PlanarLayers.h"
 #include "render/CompMath.h"
 
+#include "magicmask/MagicMaskStore.h"
+
 #include "compositing/tracking/Homography.h"
 #include "core/CompOps.h"
 #include "core/NodeRegistry.h"
@@ -436,6 +438,58 @@ MaskData maskOf(const CompNode& node, int64_t frame, QSizeF frameSize)
         }
     }
     return m;
+}
+
+quint64 magicMaskId(const CompNode& node)
+{
+    if (node.type != nodetypes::MagicMask)
+        return 0;
+    return node.params.staticValue(k::MagicMaskId).toString().toULongLong();
+}
+
+quint64 magicMaskInput(const Composition& comp, const CompNode& node)
+{
+    const CompNode* n = comp.node(node.inputs.value(nodeports::Mask).nodeId);
+    return n ? magicMaskId(*n) : 0;
+}
+
+QImage magicMaskImage(
+    const CompNode& node, int64_t frame, QSize size, QSizeF frameSize, double scale)
+{
+    QImage out(size, QImage::Format_ARGB32_Premultiplied);
+    out.fill(Qt::transparent);
+    const quint64 id = magicMaskId(node);
+    const magicmask::MaskPtr mask
+        = id ? magicmask::MagicMaskStore::instance().get(id, frame) : magicmask::MaskPtr();
+    if (!mask)
+        return out;
+    QImage cov(size, QImage::Format_ARGB32_Premultiplied);
+    const QImage grey = mask->scaled(size, Qt::IgnoreAspectRatio, Qt::SmoothTransformation)
+                            .convertToFormat(QImage::Format_Grayscale8);
+    for (int y = 0; y < size.height(); ++y) {
+        const uchar* g = grey.constScanLine(y);
+        QRgb* c = reinterpret_cast<QRgb*>(cov.scanLine(y));
+        for (int x = 0; x < size.width(); ++x)
+            c[x] = qRgba(g[x], g[x], g[x], g[x]);
+    }
+    const double soft = std::max(0.0, num(node.params, k::SoftEdge, frame, 0.0))
+        * frameSize.width() * scale;
+    if (soft > 0.0) {
+        const double sigma = std::max(0.5, soft / 3.76);
+        cov = toImage(gaussian(toFloat(cov), sigma, sigma));
+    }
+    const bool invert = node.params.staticValue(k::Invert, false).toBool();
+    const double level = std::clamp(num(node.params, k::Level, frame, 1.0), 0.0, 1.0);
+    for (int y = 0; y < size.height(); ++y) {
+        const QRgb* c = reinterpret_cast<const QRgb*>(cov.constScanLine(y));
+        QRgb* p = reinterpret_cast<QRgb*>(out.scanLine(y));
+        for (int x = 0; x < size.width(); ++x) {
+            const int a = invert ? 255 - qAlpha(c[x]) : qAlpha(c[x]);
+            const int v = int(std::lround(a * level));
+            p[x] = qRgba(v, v, v, v);
+        }
+    }
+    return out;
 }
 
 float paintMask(int mode, float M, float m)

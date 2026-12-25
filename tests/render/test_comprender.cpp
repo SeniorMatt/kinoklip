@@ -11,7 +11,10 @@
 #include "render/Compositor.h"
 #include "render/RenderCacheKeys.h"
 
+#include "core/VideoEffectKeys.h"
+#include "magicmask/MagicMaskStore.h"
 #include <QElapsedTimer>
+#include <QTemporaryDir>
 #include <QTest>
 
 #include <memory>
@@ -117,6 +120,74 @@ private slots:
         const TimelineData comp = compTimeline(co::defaultComposition());
         QCOMPARE(gpu(comp), gpu(plain));
         QCOMPARE(cpu(comp), cpu(plain));
+    }
+
+    void aMagicMaskNodeLimitsAnEffect()
+    {
+        // The mask pictures of a tracked Magic Mask: the left half on frame 0, the right
+        // half on frame 1, on a Merge of black over red.
+        QTemporaryDir dir;
+        magicmask::MagicMaskStore::instance().setRoot(dir.path());
+        for (int f = 0; f < 2; ++f) {
+            QImage mask(160, 90, QImage::Format_Grayscale8);
+            mask.fill(0);
+            for (int y = 0; y < 90; ++y)
+                std::memset(mask.scanLine(y) + (f ? 80 : 0), 255, 80);
+            magicmask::MagicMaskStore::instance().put(4242, f, mask);
+        }
+        Composition c = co::defaultComposition();
+        const quint64 black = co::addNode(c, nodetypes::Background, {});
+        const quint64 merge = co::addNode(c, nodetypes::Merge, {});
+        const quint64 magic = co::addNode(c, nodetypes::MagicMask, {});
+        co::connect(c, mediaIn(c), 0, merge, nodeports::Background);
+        co::connect(c, black, 0, merge, nodeports::Foreground);
+        co::connect(c, magic, 0, merge, nodeports::Mask);
+        co::connect(c, merge, 0, c.mediaOutId, nodeports::Input);
+        // Nothing tracked yet: the mask is empty, the picture stays red.
+        QVERIFY(gpu(compTimeline(c)).pixelColor(80, 90).red() > 235);
+        c.node(magic)->params.setStatic(nodekeys::MagicMaskId, QStringLiteral("4242"));
+        const TimelineData tl = compTimeline(c);
+        for (const bool software : {false, true}) {
+            for (int f = 0; f < 2; ++f) {
+                const QImage out = software ? cpu(tl, f) : gpu(tl, f);
+                const QColor in = out.pixelColor(f ? 240 : 80, 90);
+                const QColor outside = out.pixelColor(f ? 80 : 240, 90);
+                QVERIFY2(in.red() < 20, qPrintable(in.name()));
+                QVERIFY2(outside.red() > 235,
+                    qPrintable(outside.name()));
+            }
+        }
+    }
+
+    void objectRemovalRunsAsANode()
+    {
+        if (!m_gpu->isGpu())
+            QSKIP("no OpenGL");
+        // A black box only on frame 10, inside the region: the frames around show red.
+        Composition c = co::defaultComposition();
+        const quint64 box = co::addNode(c, nodetypes::Background, {});
+        const quint64 rect = co::addNode(c, nodetypes::RectangleMask, {});
+        c.node(rect)->params.setBase(nodekeys::Width, 0.2);
+        c.node(rect)->params.setBase(nodekeys::Height, 0.2);
+        const quint64 merge = co::addNode(c, nodetypes::Merge, {});
+        AnimatedValue& blend = c.node(merge)->params.animated(nodekeys::Opacity, 0.0);
+        blend.setKey(9, 0.0, Interp::Hold);
+        blend.setKey(10, 1.0, Interp::Hold);
+        blend.setKey(11, 0.0, Interp::Hold);
+        co::connect(c, mediaIn(c), 0, merge, nodeports::Background);
+        co::connect(c, box, 0, merge, nodeports::Foreground);
+        co::connect(c, rect, 0, merge, nodeports::Mask);
+        const quint64 removal = co::addNode(
+            c, NodeRegistry::effectNodeType(QLatin1String(fxid::ObjectRemoval)), {});
+        ParamSet& p = c.node(removal)->params;
+        p.setBase(fxkeys::Width, 100);
+        p.setBase(fxkeys::Height, 60);
+        p.setBase(fxkeys::Feather, 0);
+        p.setBase(fxkeys::FrameStep, 3);
+        co::connect(c, merge, 0, removal, nodeports::Input);
+        co::connect(c, removal, 0, c.mediaOutId, nodeports::Input);
+        const QColor at = gpu(compTimeline(c), 10).pixelColor(kW / 2, kH / 2);
+        QVERIFY2(at.red() > 235, qPrintable(at.name()));
     }
 
     void keptNodePicturesAreExact()

@@ -157,6 +157,7 @@ inline const QString EllipseMask = QStringLiteral("ellipse_mask");
 inline const QString PolygonMask = QStringLiteral("polygon_mask");
 inline const QString BSplineMask = QStringLiteral("bspline_mask");
 inline const QString BezierMask = QStringLiteral("bezier_mask");
+inline const QString MagicMask = QStringLiteral("magic_mask");
 inline const QString LumaKeyer = QStringLiteral("luma_keyer");
 inline const QString DeltaKeyer = QStringLiteral("delta_keyer");
 inline const QString CornerPositioner = QStringLiteral("corner_positioner");
@@ -515,6 +516,8 @@ inline const QString StepRotateY = QStringLiteral("stepRotateY");
 inline const QString StepRotateZ = QStringLiteral("stepRotateZ");
 inline const QString StepScale = QStringLiteral("stepScale");
 inline const QString ModelPath = QStringLiteral("modelPath");
+/// Magic Mask node: the id of its mask pictures (MagicMaskStore), a string.
+inline const QString MagicMaskId = QStringLiteral("magicId");
 inline const QString FitModel = QStringLiteral("fitModel");
 inline const QString PlayAnimation = QStringLiteral("playAnimation");
 inline const QString AnimationClip = QStringLiteral("animationClip");

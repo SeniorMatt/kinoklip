@@ -747,7 +747,10 @@ private:
         const QSize size = m_ev.size;
         const MaskData m = compmath::maskOf(n, m_ev.compFrame, m_ev.frame);
         QImage out = blank(size);
-        if (m.isRenderable()) {
+        if (n.type == nodetypes::MagicMask) {
+            out = compmath::magicMaskImage(n, m_ev.compFrame, size, m_ev.frame, m_ev.scale)
+                      .convertToFormat(out.format());
+        } else if (m.isRenderable()) {
             QImage cov = blank(size);
             {
                 QPainter p(&cov);
