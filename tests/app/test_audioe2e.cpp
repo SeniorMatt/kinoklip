@@ -356,7 +356,14 @@ private slots:
         QVERIFY(r.vo->startRecording());
         QTest::qWait(2000);
         QSignalSpy messages(r.vo.get(), &VoiceOverController::message);
-        QProcess::execute(QStringLiteral("pactl"), {QStringLiteral("unload-module"), module});
+        const int unloaded = QProcess::execute(
+            QStringLiteral("pactl"), {QStringLiteral("unload-module"), module});
+        QProcess sources;
+        sources.start(QStringLiteral("pactl"),
+            {QStringLiteral("list"), QStringLiteral("short"), QStringLiteral("sources")});
+        QVERIFY(sources.waitForFinished());
+        qInfo("unload-module %s: %d, sources now: %s", qPrintable(module), unloaded,
+            sources.readAllStandardOutput().simplified().constData());
         QElapsedTimer gone;
         gone.start();
         QTRY_VERIFY_WITH_TIMEOUT(!r.vo->isRecording(), 20000);
