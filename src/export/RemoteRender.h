@@ -19,6 +19,7 @@
 #include <atomic>
 #include <memory>
 
+class QLockFile;
 class QTemporaryDir;
 
 namespace kk::remote {
@@ -52,17 +53,24 @@ void setComputers(const QList<Computer>& list);
 struct Task
 {
     Computer computer;
-    /// The project as it was when the job was queued: project.kkproj in this folder.
+    /// The project as it was when the job was queued: project.kkproj in this folder (on disk,
+    /// below workRoot(); it goes away with the task).
     std::shared_ptr<QTemporaryDir> work;
+    std::shared_ptr<QLockFile> lock; ///< held while the task lives; declared after work
     QString ssh = QStringLiteral("ssh"); ///< the programs (tests put fakes here)
     QString scp = QStringLiteral("scp");
+    qint64 freeBytes = -1; ///< tests: pretend this much is free for packing
 
     /// The file the queued project document is written to.
     [[nodiscard]] QString projectFile() const;
 };
 
-/// Makes the task and writes @p document (Project::documentJson() of projectFile()) later:
-/// returns a task with an empty work folder, or nullptr when no folder can be made.
+/// Where the jobs of this computer are packed: the cache folder, on disk (a temporary folder is
+/// memory on many systems, and a project can be tens of gigabytes).
+[[nodiscard]] QString workRoot();
+
+/// A task with an empty work folder (the caller writes projectFile()), or nullptr when no folder
+/// can be made. Folders left by a run that crashed are removed first.
 [[nodiscard]] std::shared_ptr<Task> makeTask(const Computer& computer);
 
 /// Connects and asks for Kinoklip's version there: "" and the version in @p version, or why not.

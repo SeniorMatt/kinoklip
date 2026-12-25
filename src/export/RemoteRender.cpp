@@ -1,20 +1,28 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "export/RemoteRender.h"
 
+#include "pack/MediaSelection.h"
 #include "pack/ProjectPackage.h"
 #include "platform/ChildProcessEnv.h"
 
 #include <QCoreApplication>
+#include <QDateTime>
 #include <QDir>
 #include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QLocale>
+#include <QLockFile>
 #include <QProcess>
 #include <QRandomGenerator>
 #include <QRegularExpression>
+#include <QScopeGuard>
 #include <QSettings>
+#include <QStandardPaths>
+#include <QStorageInfo>
 #include <QTemporaryDir>
 
 namespace kk::remote {
@@ -122,7 +130,61 @@ QString reason(const Run& r, const Computer& computer)
     return tr("%1: %2").arg(computer.name, text);
 }
 
+const char* const kLockName = "lock";
+
+/// Removes the work folders whose Kinoklip is gone (a crash); one in use holds its lock.
+void removeLeftovers(const QString& root)
+{
+    const QFileInfoList folders = QDir(root).entryInfoList(
+        {QStringLiteral("job-*")}, QDir::Dirs | QDir::NoDotAndDotDot | QDir::NoSymLinks);
+    for (const QFileInfo& folder : folders) {
+        QLockFile lock(folder.filePath() + QLatin1Char('/') + QLatin1String(kLockName));
+        lock.setStaleLockTime(0); // stale only when its process is gone
+        // A folder without a lock that was made just now may be another window's, still empty.
+        if (!QFileInfo::exists(lock.fileName())
+            && folder.lastModified().secsTo(QDateTime::currentDateTime()) < 60)
+            continue;
+        if (!lock.tryLock(0))
+            continue;
+        lock.unlock();
+        QDir(folder.filePath()).removeRecursively();
+    }
+}
+
+/// Bytes the packed project will take, about: the files the timelines use.
+qint64 packedSize(const QString& projectFile)
+{
+    QFile f(projectFile);
+    if (!f.open(QIODevice::ReadOnly))
+        return 0;
+    const QJsonObject root = QJsonDocument::fromJson(f.readAll()).object();
+    pack::SelectionOptions options;
+    options.usedOnly = true;
+    const pack::Selection selection = pack::analyzeSelection(root, options);
+    const QDir folder = QFileInfo(projectFile).absoluteDir();
+    qint64 bytes = 0;
+    for (const QJsonValue& v : root.value(QStringLiteral("mediaPool"))
+                                   .toObject()
+                                   .value(QStringLiteral("items"))
+                                   .toArray()) {
+        const QJsonObject item = v.toObject();
+        if (!selection.uses.value(item.value(QStringLiteral("id")).toString()).used)
+            continue;
+        const QFileInfo media(
+            folder.absoluteFilePath(item.value(QStringLiteral("path")).toString()));
+        if (media.isFile())
+            bytes += media.size();
+    }
+    return bytes;
+}
+
 } // namespace
+
+QString workRoot()
+{
+    return QStandardPaths::writableLocation(QStandardPaths::CacheLocation)
+        + QStringLiteral("/remote-render");
+}
 
 QString Computer::problem() const
 {
@@ -199,9 +261,16 @@ std::shared_ptr<Task> makeTask(const Computer& computer)
 {
     auto task = std::make_shared<Task>();
     task->computer = computer;
-    task->work = std::make_shared<QTemporaryDir>(
-        QDir::tempPath() + QStringLiteral("/kinoklip-remote-XXXXXX"));
-    return task->work->isValid() ? task : nullptr;
+    const QString root = workRoot();
+    if (!QDir().mkpath(root))
+        return nullptr;
+    removeLeftovers(root);
+    task->work = std::make_shared<QTemporaryDir>(root + QStringLiteral("/job-XXXXXX"));
+    if (!task->work->isValid())
+        return nullptr;
+    task->lock = std::make_shared<QLockFile>(task->work->filePath(QLatin1String(kLockName)));
+    task->lock->setStaleLockTime(0);
+    return task->lock->tryLock(0) ? task : nullptr;
 }
 
 QString check(const Task& task, QString* version)
@@ -249,6 +318,17 @@ ExportResult render(const Task& task, const ExportSettings& settings,
     // Pack: one file with only the media the timelines use.
     say(tr("Packing the project"));
     const QString packed = task.work->filePath(QStringLiteral("project.kinoklip"));
+    // The job card stays in the queue: the packed copy must not stay with it.
+    const auto dropPacked = qScopeGuard([&packed] { QFile::remove(packed); });
+    const qint64 need = packedSize(task.projectFile());
+    const qint64 free = task.freeBytes >= 0
+        ? task.freeBytes
+        : QStorageInfo(task.work->path()).bytesAvailable();
+    if (free >= 0 && free < need + need / 20 + 64 * 1024 * 1024)
+        return fail(tr("Not enough free space to pack the project: about %1 is needed and %2 is "
+                       "free in %3.")
+                        .arg(QLocale().formattedDataSize(need), QLocale().formattedDataSize(free),
+                            QDir::toNativeSeparators(workRoot())));
     pack::SelectionOptions selection;
     selection.usedOnly = true;
     const pack::PackResult pr = pack::packProject(
@@ -316,6 +396,14 @@ ExportResult render(const Task& task, const ExportSettings& settings,
         }
     }
 
+    // Closing the connection does not stop the render there: end the process of this job
+    // (the [r] keeps the pattern from matching the shell that runs it).
+    auto stopRender = [&] {
+        QString pattern = id;
+        pattern.replace(QStringLiteral("render"), QStringLiteral("rende[r]"));
+        sshRun(task, QStringLiteral("pkill -f -- ") + quoted(pattern), nullptr);
+    };
+
     say(tr("Rendering on %1").arg(computer.name));
     static const QRegularExpression progressLine(
         QStringLiteral("(\\d+)/(\\d+) frames, ([0-9.]+) fps"));
@@ -337,15 +425,13 @@ ExportResult render(const Task& task, const ExportSettings& settings,
             say(state.note);
         });
     if (r.cancelled) {
-        // Closing the connection does not stop the render there: end the process of this job
-        // (the [r] keeps the pattern from matching the shell that runs it).
-        QString pattern = id;
-        pattern.replace(QStringLiteral("render"), QStringLiteral("rende[r]"));
-        sshRun(task, QStringLiteral("pkill -f -- ") + quoted(pattern), nullptr);
+        stopRender();
         cleanUp();
         return fail({});
     }
     if (r.code != 0) {
+        // The connection may be what failed, with the render still going there.
+        stopRender();
         cleanUp();
         return fail(reason(r, computer));
     }
@@ -356,38 +442,54 @@ ExportResult render(const Task& task, const ExportSettings& settings,
               .toObject();
 
     say(tr("Fetching the result"));
+    // The render is finished: when it cannot be brought here, it stays there.
+    auto keep = [&](const QString& why) {
+        QString where = here + QStringLiteral("/out");
+        if (!computer.shared()) {
+            sshRun(task,
+                QStringLiteral("rm -f -- ")
+                    + words({there + QStringLiteral("/project.kinoklip"),
+                        there + QStringLiteral("/settings.json")}),
+                nullptr);
+            where = computer.host + QLatin1Char(':') + there + QStringLiteral("/out");
+        } else {
+            QFile::remove(here + QStringLiteral("/project.kinoklip"));
+        }
+        return fail(tr("%1 The finished render is kept in %2.").arg(why, where));
+    };
+    // Fetched into a folder on the output's disk: no second copy, and no room used in the cache.
+    const bool folderThere = QDir().mkpath(output.absolutePath());
+    QTemporaryDir fetched(output.absolutePath() + QStringLiteral("/.kinoklip-fetch-XXXXXX"));
+    if (!folderThere || !fetched.isValid())
+        return keep(tr("Cannot write to %1.").arg(output.absolutePath()));
     QString from = here + QStringLiteral("/out");
     if (!computer.shared()) {
-        const QString fetched = task.work->filePath(id);
-        QDir().mkpath(fetched);
         const Run get = run(task.scp,
             options() + QStringList {QStringLiteral("-q"), QStringLiteral("-r"),
                 QStringLiteral("--"), computer.host + QLatin1Char(':') + there
-                    + QStringLiteral("/out"), fetched},
+                    + QStringLiteral("/out"), fetched.path()},
             &cancelled);
-        if (get.cancelled || get.code != 0) {
+        if (get.cancelled) {
             cleanUp();
-            return fail(reason(get, computer));
+            return fail({});
         }
-        from = fetched + QStringLiteral("/out");
+        if (get.code != 0)
+            return keep(reason(get, computer));
+        from = fetched.filePath(QStringLiteral("out"));
     }
     // Move the files next to the job's output (overwriting was confirmed when it was queued).
-    QDir().mkpath(output.absolutePath());
     const QDir source(from);
     const QStringList files = source.entryList(QDir::Files | QDir::Hidden, QDir::Name);
     for (const QString& file : files) {
         const QString target = output.absolutePath() + QLatin1Char('/') + file;
         const QString part = target + QStringLiteral(".part");
         QFile::remove(part);
-        if (!QFile::rename(source.filePath(file), part)
-            && !QFile::copy(source.filePath(file), part)) {
-            cleanUp();
-            return fail(tr("Cannot write %1").arg(target));
-        }
-        QFile::remove(target);
-        if (!QFile::rename(part, target)) {
-            cleanUp();
-            return fail(tr("Cannot write %1").arg(target));
+        const bool moved = computer.shared() ? QFile::copy(source.filePath(file), part)
+                                             : QFile::rename(source.filePath(file), part);
+        if (!moved || (QFileInfo::exists(target) && !QFile::remove(target))
+            || !QFile::rename(part, target)) {
+            QFile::remove(part);
+            return keep(tr("Cannot write %1.").arg(target));
         }
         result.files << target;
     }
