@@ -22,7 +22,6 @@ inline const QString DepthFar = QStringLiteral("depthFar");
 inline const QString DepthSoftness = QStringLiteral("depthSoftness");
 inline const QString DepthInvert = QStringLiteral("depthInvert");
 // Rack Focus
-inline const QString FocusDistance = QStringLiteral("focusDistance");
 inline const QString FocusDepth = QStringLiteral("focusDepth");
 inline const QString FocusBlur = QStringLiteral("focusBlur");
 inline const QString FocusAperture = QStringLiteral("focusAperture");
