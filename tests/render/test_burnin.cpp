@@ -28,7 +28,7 @@ TimelineData solidTimeline()
     return t;
 }
 
-QImage render(Compositor& compositor, const TimelineData& t, int64_t frame, bool burnIn)
+QImage draw(Compositor& compositor, const TimelineData& t, int64_t frame, bool burnIn)
 {
     RenderRequest request;
     request.timeline = std::make_shared<TimelineData>(t);
@@ -60,11 +60,11 @@ private slots:
         const TimelineData t = solidTimeline();
         Compositor gpu;
         Compositor cpu(Compositor::Options {true});
-        const QImage off = render(cpu, t, 3, false);
+        const QImage off = draw(cpu, t, 3, false);
         QVERIFY(!off.isNull());
         QCOMPARE(lit(off), 0);
-        const QImage a = render(cpu, t, 3, true);
-        const QImage b = render(gpu, t, 3, true);
+        const QImage a = draw(cpu, t, 3, true);
+        const QImage b = draw(gpu, t, 3, true);
         QVERIFY(lit(a) > 20);
         QCOMPARE(b.size(), a.size());
         int different = 0;
@@ -73,7 +73,7 @@ private slots:
                 different += std::abs(qGreen(a.pixel(x, y)) - qGreen(b.pixel(x, y))) > 2;
         }
         QCOMPARE(different, 0);
-        QVERIFY(render(cpu, t, 4, true) != a); // the timecode moves on
+        QVERIFY(draw(cpu, t, 4, true) != a); // the timecode moves on
     }
 
     void aClipsOwnSettingsReplaceTheProjects()
