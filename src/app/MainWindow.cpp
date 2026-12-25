@@ -258,6 +258,11 @@ MainWindow::MainWindow(AppContext& ctx, const MainWindowOptions& options, QWidge
     layout->addWidget(m_stack, 1);
     createBars();
     setCentralWidget(central);
+    // The status bar is there only while it says something: Qt makes it with the first message
+    // and would leave it open, taking a row from the pages (#116).
+    statusBar()->hide();
+    connect(statusBar(), &QStatusBar::messageChanged, this,
+        [this](const QString& message) { statusBar()->setVisible(!message.isEmpty()); });
 
     m_projectController = new ProjectController(ctx, this);
     startuptrace::mark("MainWindow: ProjectController done");
@@ -1557,6 +1562,13 @@ void MainWindow::dropEvent(QDropEvent* event)
         for (const QString& path : timelines)
             m_ctx.importTimelineFile(path, importTargetBin(m_ctx));
     });
+}
+
+bool MainWindow::event(QEvent* event)
+{
+    if (event->type() == QEvent::StatusTip)
+        return true;
+    return QMainWindow::event(event);
 }
 
 void MainWindow::closeEvent(QCloseEvent* event)

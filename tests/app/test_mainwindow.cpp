@@ -32,6 +32,8 @@
 #include <QMenuBar>
 #include <QScreen>
 #include <QSettings>
+#include <QStatusBar>
+#include <QStatusTipEvent>
 #include <QSplitter>
 #include <QStandardPaths>
 #include <QTabBar>
@@ -237,6 +239,15 @@ private slots:
         window.show();
         QVERIFY(QTest::qWaitForWindowExposed(&window));
         QVERIFY(window.hasUnbuiltPages());
+        // The status bar shows a message and goes away again; menu entries never open it (#116).
+        QStatusBar* bar = window.statusBar();
+        QVERIFY(!bar->isVisible());
+        QStatusTipEvent tip(QStringLiteral("What a menu entry does"));
+        QCoreApplication::sendEvent(&window, &tip);
+        QVERIFY(!bar->isVisible());
+        bar->showMessage(QStringLiteral("Preset saved"), 200);
+        QVERIFY(bar->isVisible());
+        QTRY_VERIFY(!bar->isVisible());
         const QString dir = qEnvironmentVariable("KK_LOOKSHOT_DIR");
         const auto shot = [&](const char* name) {
             QTest::qWait(300);

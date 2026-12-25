@@ -171,6 +171,8 @@ public:
     static QString importLayoutPreset(const QString& path, QString* error = nullptr);
 
 protected:
+    /// Ignores the status tips of menu entries: the bar is for messages only (#116).
+    bool event(QEvent* event) override;
     void closeEvent(QCloseEvent* event) override;
     void changeEvent(QEvent* event) override;
     /// A .kkplugin file dropped on the window installs the plugin (Preferences > Plugins).
