@@ -28,7 +28,8 @@ bool parseCommandLine(const QStringList& arguments, CommandLineOptions& options,
             "change-speed, timeline, deliver:inout, deliver:queue, import-dialog (whole "
             "screen with File > Import Media open), menu-color-theme, "
             "menu-style, menu-playback-resolution, clip:<track>[:<tab>], "
-            "menu:<category>[:<submenu>], normalize-audio. Usage: --screenshot "
+            "menu:<category>[:<submenu>], normalize-audio, clone-tool, remote-computers, "
+            "merge-changes. Usage: --screenshot "
             "edit out.png [project]"),
         QStringLiteral("target"));
     const QCommandLineOption resetLayout(QStringLiteral("reset-layout"),

@@ -10,7 +10,7 @@ Resolve's documentation).
 - **likely**: believed correct, not verified against a running Resolve;
 - **unsure**: best guess; please correct in the keymap file (and here) if it differs.
 
-Counts: 454 commands; sure 107, likely 139, unsure 208.
+Counts: 459 commands; sure 107, likely 144, unsure 208.
 
 Mouse (EditBehaviour, Preferences > Editing): wheel scrolls the tracks vertically, Ctrl+wheel
 scrolls the timeline horizontally, Alt+wheel zooms the timeline (around the playhead by default;
@@ -40,6 +40,7 @@ that every command has an entry and that no key is used twice.
 | Import Media Folder (a folder and optionally its subfolders, as bins) | `file.import_media_folder` | (none) | likely | Resolve offers Add Folder (and SubFolders) into Media Pool from its media storage and media pool menus; no default key known |
 | Import Timeline (OpenTimelineIO .otio file as a new timeline) | `file.import_timeline` | (none) | likely | File > Import > Timeline in Resolve (AAF, EDL, XML, OTIO among the formats); no default key known |
 | Export Project Archive (the project and its media into one .dra folder) | `file.export_archive` | (none) | likely | File > Project Tools in Resolve; no default key known |
+| Media Management (copy, move or transcode the project's media) | `file.media_management` | (none) | likely | File > Media Management in Resolve; no default key known |
 | Restore Project Archive (copy an archive folder back and open it) | `file.restore_archive` | (none) | likely | File > Project Tools in Resolve; no default key known |
 | Merge Project Changes (bring in what another copy of the project changed) | `file.merge_changes` | (none) | likely | Kinoklip's own |
 | Export Metadata (clip metadata of the media pool to a CSV file) | `file.export_metadata` | (none) | likely | File > Export > Metadata in Resolve; no default key known |
@@ -199,7 +200,9 @@ that every command has an entry and that no key is used twice.
 | Change Clip Duration | `clip.change_duration` | `Ctrl+D` | sure |  |
 | Change Clip Speed | `clip.change_speed` | `R` | likely |  |
 | Retime Controls (speed bar on the selected clips) | `clip.retime_controls` | `Ctrl+R` | sure |  |
+| Elastic Wave (retime audio inside the clip) | `clip.elastic_wave` | (none) | likely | Resolve has it in the clip menu; no default key known |
 | Normalize Audio Levels (sample peak, true peak or BS.1770 loudness; relative or independent) | `clip.normalize_audio` | (none) | likely | Resolve's clip context menu / Clip menu command; no default key known |
+| Remix music to a new length | `clip.remix_music` | (none) | likely | no default key known |
 | Increase Clip Speed by 10% (percentage points: 100 % -> 110 %) | `clip.speed_increase` | (none) | unsure | no Resolve default key is known; assign one in Keyboard Customization |
 | Decrease Clip Speed by 10% (percentage points, at least 10 %) | `clip.speed_decrease` | (none) | unsure | no Resolve default key is known; assign one in Keyboard Customization |
 | Freeze Frame (the clip shows the frame at the playhead) | `clip.freeze_frame` | `Shift+R` | sure |  |
@@ -296,6 +299,7 @@ that every command has an entry and that no key is used twice.
 | Single Viewer Mode | `view.single_viewer` | (none) | unsure |  |
 | Full Height Left Column | `view.left_column_full_height` | (none) | unsure |  |
 | Full Height Right Column | `view.right_column_full_height` | (none) | unsure |  |
+| Expand Viewer (the timeline viewer at the full height of the page) | `view.expand_viewer` | (none) | likely | Resolve has no default key known |
 | Toggle Source / Timeline Viewer | `view.toggle_source_timeline` | `Q` | sure |  |
 | Viewer Full Screen | `view.fullscreen_viewer` | `Ctrl+F` | likely |  |
 | Viewer Zoom to Fit (the viewer under the pointer, else the one with focus, else all) | `view.viewer_zoom_fit` | `Z` | unsure | owner request on 0.4.1; Shift+Z (Zoom to Fit) also fits a viewer that has focus. |
@@ -536,6 +540,7 @@ that every command has an entry and that no key is used twice.
 | Command | Action id | Key | Confidence | Note |
 |---|---|---|---|---|
 | Add Bus (stereo; mono from the bus strip's menu) | `audio.add_bus` | (none) | unsure | Audio page mixer command; no default key known, none assigned |
+| Add VCA Group | `audio.add_vca` | (none) | likely | Resolve has no default key known |
 | Reset Loudness Meter (integrated loudness, true peak max) | `audio.reset_loudness` | (none) | unsure | loudness meter reset button; no default key known, none assigned |
 | Float Viewer (Audio page) | `audio.float_viewer` | (none) | unsure | the Audio page viewer as a small floating window; no default key known, none assigned |
 
