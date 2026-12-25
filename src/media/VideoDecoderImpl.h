@@ -95,6 +95,8 @@ struct VideoDecoder::Impl
     std::vector<detail::FramePtr> spareFrames; ///< recycled AVFrame structs (no per-frame malloc)
     detail::FrameConverter converter;
     detail::VideoFrameFactory factory;
+    bool rawColor = false; ///< setRawColor()
+    int imageMapping = 0; ///< lastImageMapping()
     int64_t originTs = 0; ///< stream timestamp of media time 0
     int64_t firstTs = 0; ///< earliest timestamp of the stream (seek lower bound)
     int64_t firstFrameTs = 0; ///< pts of the first decodable frame (clamp lower bound)

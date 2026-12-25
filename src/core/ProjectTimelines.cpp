@@ -228,7 +228,10 @@ void Project::syncDerived()
     //     carry them; the item is the single source of truth). One hash lookup per media
     //     clip; a timeline is only copied when one of its clips is out of date.
     QHash<QString, ClipAttributes> attributesOf;
+    QMap<QString, QString> spaces;
     for (const MediaItem& item : m_mediaPool->items()) {
+        if (m_format.colorManagement.managed && !item.attributes.inputColorSpace.isEmpty())
+            spaces.insert(item.id, item.attributes.inputColorSpace);
         if (!item.attributes.isDefault())
             attributesOf.insert(item.id, item.attributes);
     }
@@ -246,9 +249,10 @@ void Project::syncDerived()
                 }
             }
         }
-        return false;
+        return t.mediaColorSpaces != spaces;
     };
     const auto syncAttributes = [&](TimelineData& t) {
+        t.mediaColorSpaces = spaces;
         for (auto* tracks : {&t.videoTracks, &t.audioTracks}) {
             for (TrackData& track : *tracks) {
                 for (ClipData& c : track.clips) {
@@ -609,6 +613,7 @@ quint64 Project::createTimeline(const QString& name, const QString& binId, int v
     t.uid = m_nextTimelineUid++;
     t.retimeProcess = m_format.retimeProcess;
     t.toneMap = m_format.toneMap;
+    t.colorManagement = m_format.colorManagement;
     if (monoAudio) {
         for (TrackData& track : t.audioTracks)
             track.mix.mono = true;
@@ -634,6 +639,7 @@ quint64 Project::importTimeline(TimelineData data, const QString& binId)
     data.height = m_format.height;
     data.retimeProcess = m_format.retimeProcess;
     data.toneMap = m_format.toneMap;
+    data.colorManagement = m_format.colorManagement;
     data.useProjectSettings = data.fps == m_format.fps;
     const quint64 uid = data.uid;
     beginEdit(tr("Import Timeline"));

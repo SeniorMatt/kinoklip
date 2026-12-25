@@ -1125,6 +1125,28 @@
       ]
     },
     {
+      "id": "use-log-footage",
+      "title": "Use log and HDR footage with color management",
+      "file": "use-log-footage.md",
+      "summary": "Make log footage (S-Log3, V-Log, LogC and others) and HDR files look right without a LUT, with a color managed project.",
+      "keywords": [
+        "log",
+        "s-log3",
+        "v-log",
+        "canon log",
+        "logc",
+        "f-log2",
+        "apple log",
+        "color management",
+        "color space",
+        "hdr",
+        "rec.709"
+      ],
+      "contexts": [
+        "page:color"
+      ]
+    },
+    {
       "id": "use-agx",
       "title": "Use AgX to tame bright highlights",
       "file": "use-agx.md",

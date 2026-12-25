@@ -1006,6 +1006,10 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
         // "stacked": a second timeline with the clip, View > Stacked Timelines on;
         // "clip-attributes[:audio|timecode]": the Clip Attributes dialog of the item.
         auto* timelinePanel = window.findChild<TimelinePanel*>();
+        const QStringList importPaths = qEnvironmentVariable("KK_SCREENSHOT_IMPORT")
+                                            .split(QLatin1Char(':'), Qt::SkipEmptyParts);
+        if (!importPaths.isEmpty())
+            ctx.project->importMedia(importPaths);
         const MediaItem* item = nullptr;
         for (const MediaItem& m : ctx.project->mediaPool()->items()) {
             if (!item && m.kind == MediaItemKind::File && m.info.hasVideo && m.info.hasAudio)

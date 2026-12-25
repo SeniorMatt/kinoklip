@@ -54,6 +54,9 @@ struct ProjectSettings
     /// Folder sound is recorded into (Project Settings > General Options); relative paths
     /// start at the project file's folder. Empty = "Voice Over" beside the project.
     QString recordFolder;
+    /// Color science and color spaces (Project Settings > Color Management), mirrored into
+    /// every timeline's TimelineData::colorManagement. Unmanaged by default.
+    cm::ColorManagement colorManagement;
 
     friend bool operator==(const ProjectSettings&, const ProjectSettings&) = default;
 };
@@ -523,6 +526,7 @@ public:
         int64_t stdTransitionFrames = 0; ///< ProjectSettings::stdTransitionFrames
         ToneMap toneMap; ///< ProjectSettings::toneMap
         QString recordFolder; ///< ProjectSettings::recordFolder
+        cm::ColorManagement colorManagement; ///< ProjectSettings::colorManagement
         friend bool operator==(const Format&, const Format&) = default;
     };
     /// Restores a complete state (undo commands). @p primary: the timeline the step was made

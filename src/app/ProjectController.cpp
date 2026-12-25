@@ -3,6 +3,7 @@
 #include "app/ProjectController.h"
 
 #include "export/TimelineFile.h"
+#include "media/MediaCache.h"
 #include "core/StartupTrace.h"
 
 #include "app/AppInfo.h"
@@ -114,6 +115,25 @@ ProjectController::ProjectController(AppContext& ctx, QWidget* window)
     connect(actions.action(QStringLiteral("file.restore_archive")), &QAction::triggered, this,
         &ProjectController::restoreArchive);
     ctx.mediaStore = this;
+    // Colour managed projects: thumbnails and posters show each file as the timeline does.
+    const auto colors = [this] {
+        const cm::ColorManagement management = m_ctx.project->settings().colorManagement;
+        QHash<QString, QString> spaces;
+        if (management.managed) {
+            for (const MediaItem& item : m_ctx.project->mediaPool()->items()) {
+                if (!item.attributes.inputColorSpace.isEmpty())
+                    spaces.insert(item.path, item.attributes.inputColorSpace);
+            }
+        }
+        media::MediaCache::instance().setColorManagement(management, spaces);
+    };
+    connect(ctx.project, &Project::editCommitted, this, colors);
+    connect(ctx.project, &Project::projectReset, this, colors);
+    connect(ctx.project, &Project::timelinesChanged, this, colors);
+    connect(ctx.project->timeline(), &Timeline::changed, this, colors);
+    connect(ctx.project->mediaPool(), &MediaPool::itemChanged, this, colors);
+    connect(ctx.project->mediaPool(), &MediaPool::reset, this, colors);
+    colors();
     updatePackageActions();
 }
 

@@ -3,6 +3,7 @@
 // media (in parallel), and composites everything with OpenGL 3.3 core passes.
 #pragma once
 
+#include "render/GlColorPipeline.h"
 #include "media/VideoFrame.h"
 #include "render/DecoderPool.h"
 #include "render/GlComposition.h"
@@ -289,6 +290,9 @@ private:
     std::shared_ptr<std::atomic<bool>> m_zeroCopyGate; ///< decoders export DMA-BUFs while true
     bool m_loggedFirstImport = false;
     GlMasks m_masks; ///< clip mask pass (applied on the layer path)
+    ColorPipelinePass m_outputColors; ///< timeline color space to output color space
+    cm::ColorManagement m_colors; ///< of the timeline being rendered
+    QMap<QString, QString> m_mediaSpaces; ///< TimelineData::mediaColorSpaces
     GlGrade m_grade; ///< Color page grade pass (clip layers and the timeline composite)
     GlGenerators m_generators; ///< generator patterns
     GlComposition m_comp; ///< Compositing page node graphs

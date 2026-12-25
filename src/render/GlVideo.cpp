@@ -2,6 +2,7 @@
 // GlVideo — plane texture management and the YUV → RGB conversion shader.
 #include "render/GlVideo.h"
 
+#include "media/ColorApply.h"
 #include "media/HdrToSdr.h"
 #include "media/HwAccel.h"
 #include "render/GlApi.h"
@@ -71,6 +72,12 @@ void main()
         c = vec4(hdrToSdr(clamp(uYuvMatrix * (yuv * uSampleScale - uYuvOffset), 0.0, 1.0), uHdr),
             1.0);
     }
+#ifdef KK_MANAGED
+    // Colour management: the file's values into the timeline color space (premultiplied in,
+    // premultiplied out).
+    if (c.a > 0.0)
+        c.rgb = clamp(apply(c.rgb / c.a), vec3(0.0), vec3(60000.0)) * c.a;
+#endif
     vec2 inside = step(uCrop.xy, vQuad) * step(vQuad, uCrop.zw);
     fragColor = c * (uOpacity * inside.x * inside.y * edgeCoverage());
 }
@@ -116,29 +123,38 @@ int layoutOf(media::PixelFormat format)
 
 } // namespace
 
-bool GlVideo::initialize(GlKit& kit, QString* why)
+bool GlVideo::buildProgram(
+    GlKit& kit, GlProgram& program, Locations& out, bool managed, QString* why)
 {
     GlFunctions* gl = kit.gl();
     // HDR / BT.2020 frames are mapped to SDR BT.709 in the same pass (media/HdrToSdr.h).
-    static const std::string source = std::string(media::hdrToSdrGlsl()) + kYuvFragment;
-    if (!m_program.build(gl, "yuv", source.c_str(), why))
+    std::string source = media::hdrToSdrGlsl();
+    if (managed)
+        source += std::string("#define KK_MANAGED\n") + colorPipelineGlsl();
+    source += kYuvFragment;
+    if (!program.build(gl, managed ? "yuv_managed" : "yuv", source.c_str(), why))
         return false;
-    m_layout = m_program.uniform(gl, "uLayout");
-    m_yuvMatrix = m_program.uniform(gl, "uYuvMatrix");
-    m_yuvOffset = m_program.uniform(gl, "uYuvOffset");
-    m_sampleScale = m_program.uniform(gl, "uSampleScale");
-    m_crop = m_program.uniform(gl, "uCrop");
-    m_opacity = m_program.uniform(gl, "uOpacity");
-    m_keepField = m_program.uniform(gl, "uKeepField");
-    m_alphaMode = m_program.uniform(gl, "uAlphaMode");
-    m_hdr = m_program.uniform(gl, "uHdr");
-    m_extended = m_program.uniform(gl, "uExtended");
-    gl->glUseProgram(m_program.id);
-    gl->glUniform1i(m_program.uniform(gl, "uPlane0"), 0);
-    gl->glUniform1i(m_program.uniform(gl, "uPlane1"), 1);
-    gl->glUniform1i(m_program.uniform(gl, "uPlane2"), 2);
+    out.layout = program.uniform(gl, "uLayout");
+    out.yuvMatrix = program.uniform(gl, "uYuvMatrix");
+    out.yuvOffset = program.uniform(gl, "uYuvOffset");
+    out.sampleScale = program.uniform(gl, "uSampleScale");
+    out.crop = program.uniform(gl, "uCrop");
+    out.opacity = program.uniform(gl, "uOpacity");
+    out.keepField = program.uniform(gl, "uKeepField");
+    out.alphaMode = program.uniform(gl, "uAlphaMode");
+    out.hdr = program.uniform(gl, "uHdr");
+    out.extended = program.uniform(gl, "uExtended");
+    gl->glUseProgram(program.id);
+    gl->glUniform1i(program.uniform(gl, "uPlane0"), 0);
+    gl->glUniform1i(program.uniform(gl, "uPlane1"), 1);
+    gl->glUniform1i(program.uniform(gl, "uPlane2"), 2);
     gl->glUseProgram(0);
     return true;
+}
+
+bool GlVideo::initialize(GlKit& kit, QString* why)
+{
+    return buildProgram(kit, m_program, m_locations, false, why);
 }
 
 void GlVideo::destroy(GlKit& kit)
@@ -150,6 +166,8 @@ void GlVideo::destroy(GlKit& kit)
     }
     std::fill(std::begin(m_stagingSize), std::end(m_stagingSize), size_t(0));
     m_program.destroy(kit.gl());
+    m_managedProgram.destroy(kit.gl());
+    m_managedFailed = false;
 }
 
 void GlVideo::upload(
@@ -328,7 +346,8 @@ QTransform GlVideo::rotationUv(int rotation)
     }
 }
 
-VideoLook GlVideo::lookFor(const media::VideoFrame& frame, const ClipAttributes& a)
+VideoLook GlVideo::lookFor(const media::VideoFrame& frame, const ClipAttributes& a,
+    const cm::ColorManagement& management)
 {
     VideoLook look;
     look.rotation = normalizedRotation(frame.rotation + a.rotation);
@@ -338,6 +357,10 @@ VideoLook GlVideo::lookFor(const media::VideoFrame& frame, const ClipAttributes&
     if (a.deinterlace && a.fieldOrder != FieldOrder::Progressive)
         look.keepField = a.fieldOrder == FieldOrder::LowerFirst ? 1 : 0;
     look.alphaMode = int(a.alphaMode);
+    look.managed = management.managed;
+    if (management.managed)
+        look.input = cm::inputTransform(
+            management, a.inputColorSpace, media::sourceTag(media::hdrMappingOf(frame)));
     return look;
 }
 
@@ -345,30 +368,45 @@ void GlVideo::draw(GlKit& kit, const PlaneTextures& t, const media::VideoFrame& 
     const QTransform& quadToNdc, const QRectF& crop, float opacity, const VideoLook& look)
 {
     GlFunctions* gl = kit.gl();
-    gl->glUseProgram(m_program.id);
-    kit.setMatrix(m_program.posMatrix, quadToNdc);
-    kit.setMatrix(m_program.uvMatrix, rotationUv(look.rotation));
-    gl->glUniform1i(m_keepField, look.keepField);
-    gl->glUniform1i(m_alphaMode, look.alphaMode);
+    bool convert = look.input.has_value() && !m_managedFailed;
+    if (convert && !m_managedProgram.id) {
+        QString why;
+        if (buildProgram(kit, m_managedProgram, m_managedLocations, true, &why)) {
+            m_pipeline.locate(gl, m_managedProgram);
+        } else {
+            qWarning("colour management shader failed: %s", qPrintable(why));
+            m_managedFailed = true;
+            convert = false;
+        }
+    }
+    const GlProgram& program = convert ? m_managedProgram : m_program;
+    const Locations& at = convert ? m_managedLocations : m_locations;
+    gl->glUseProgram(program.id);
+    if (convert)
+        m_pipeline.set(gl, *look.input);
+    kit.setMatrix(program.posMatrix, quadToNdc);
+    kit.setMatrix(program.uvMatrix, rotationUv(look.rotation));
+    gl->glUniform1i(at.keepField, look.keepField);
+    gl->glUniform1i(at.alphaMode, look.alphaMode);
     const int layout = layoutOf(frame.format);
-    gl->glUniform1i(m_layout, layout);
+    gl->glUniform1i(at.layout, layout);
     if (layout != 0) {
         const YuvCoefficients c = yuvCoefficients(frame.matrix, look.range, frame.format);
-        gl->glUniformMatrix3fv(m_yuvMatrix, 1, GL_FALSE, c.matrix.data());
-        gl->glUniform3fv(m_yuvOffset, 1, c.offset.data());
+        gl->glUniformMatrix3fv(at.yuvMatrix, 1, GL_FALSE, c.matrix.data());
+        gl->glUniform3fv(at.yuvOffset, 1, c.offset.data());
         const bool narrowed = (frame.format == media::PixelFormat::P010
                                   || frame.format == media::PixelFormat::Yuv420p10
                                   || frame.format == media::PixelFormat::Yuv422p10
                                   || frame.format == media::PixelFormat::Yuv444p10)
             && !hasNorm16(QOpenGLContext::currentContext());
-        gl->glUniform1f(m_sampleScale, narrowed ? 1.0f : c.sampleScale);
-        gl->glUniform1i(m_hdr, int(media::hdrMappingOf(frame)));
+        gl->glUniform1f(at.sampleScale, narrowed ? 1.0f : c.sampleScale);
+        gl->glUniform1i(at.hdr, look.managed ? 0 : int(media::hdrMappingOf(frame)));
     }
     gl->glUniform4f(
-        m_crop, float(crop.left()), float(crop.top()), float(crop.right()), float(crop.bottom()));
-    gl->glUniform1f(m_opacity, opacity);
+        at.crop, float(crop.left()), float(crop.top()), float(crop.right()), float(crop.bottom()));
+    gl->glUniform1f(at.opacity, opacity);
     const bool extended = look.extended && frame.extended && t.extendedPicture == frame.extended;
-    gl->glUniform1i(m_extended, extended ? 1 : 0);
+    gl->glUniform1i(at.extended, extended ? 1 : 0);
     for (int p = 0; p < 3; ++p)
         kit.bindTexture(p, t.texture[p] ? t.texture[p] : kit.transparentTexture());
     if (extended)

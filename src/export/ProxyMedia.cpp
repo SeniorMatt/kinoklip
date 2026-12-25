@@ -90,6 +90,7 @@ ExportSettings intermediateSettings(const IntermediateFormat& f, QSize size, boo
     ExportSettings s;
     s.container = QStringLiteral("mov");
     s.videoEnabled = true;
+    s.colorTags = false;
     s.video.codec = f.codec;
     s.video.profile = f.profile;
     s.video.encoder = EncoderBackend::Auto; // hardware H.264 where it works

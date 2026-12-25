@@ -222,6 +222,9 @@ struct ExportSettings
     /// Render every clip of the range to its own file in the folder of outputPath (see
     /// export/IndividualClips.h). Off by default and then not written to JSON.
     bool individualClips = false;
+    /// Colour managed timelines: tag the file with the output color space. Off for render
+    /// cache and proxy files, which are read back as they are. Not written to JSON.
+    bool colorTags = true;
     ClipNaming clipNaming = ClipNaming::ClipName;
     /// Individual clips: extra frames rendered before and after each clip (0..1000).
     int clipHandles = 0;

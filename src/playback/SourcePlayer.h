@@ -61,6 +61,8 @@ public:
     /// Loads @p item (copied; nullptr = unload). Restores the marks and position it had the
     /// last time it was loaded. Stops playback.
     void setMedia(const MediaItem* item);
+    /// The project's colour management, applied to whatever is loaded (now and later).
+    void setColorManagement(const cm::ColorManagement& management);
     /// Loads @p item shown through the given private timeline @p content instead of the
     /// one-clip timeline (the multicam viewer's angle grid, a multicam clip's angle), with
     /// @p media for the clips inside and @p resolver for its nested timelines. Marks and
@@ -122,6 +124,7 @@ private:
 
     PlaybackEngine* m_engine = nullptr;
     Timeline* m_timeline = nullptr;
+    cm::ColorManagement m_colors;
     MediaItem m_item;
     QHash<QString, Memory> m_memory;
 };

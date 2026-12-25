@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // VideoDecoder — opening files (software or hardware decoding, with fall-back), turning the
 // current frame into a VideoFrame/QImage, and the public API. Seeking: VideoDecoderSeek.cpp.
+#include "media/HdrToSdr.h"
 #include "media/VideoDecoder.h"
 
 #include "media/RawDevelop.h"
@@ -491,6 +492,7 @@ QImage VideoDecoder::Impl::convertFrame(const AVFrame* frame, QSize maxSize)
         display.transpose();
     }
     const QSize out = fitSize(display, maxSize);
+    imageMapping = int(hdrMappingOf(frame));
     QImage image = converter.convert(frame, quarterTurn ? out.transposed() : out);
     if (!image.isNull() && info.rotation != 0) {
         // QTransform::rotate() turns clockwise in Qt's y-down image coordinates.
@@ -504,6 +506,7 @@ QImage VideoDecoder::Impl::convertFrame(const AVFrame* frame, QSize maxSize)
 
 QImage VideoDecoder::Impl::bgraImage(const VideoFrame& video, QSize maxSize)
 {
+    imageMapping = video.convertedFrom;
     const QImage view(video.data[0], video.width, video.height, video.linesize[0],
         QImage::Format_ARGB32_Premultiplied);
     const AVRational sar {info.sampleAspectRatio.num, info.sampleAspectRatio.den};
@@ -842,6 +845,23 @@ QImage VideoDecoder::frameAt(int64_t timeUs, QSize maxSize, Accuracy accuracy)
         d.lastReturnedUs = std::max<int64_t>(0, d.tsToUs(d.cur.pts));
     }
     return image;
+}
+
+void VideoDecoder::setRawColor(bool raw)
+{
+    Impl& d = *m_impl;
+    if (raw == d.rawColor)
+        return;
+    d.rawColor = raw;
+    d.converter.setKeepHdr(raw);
+    d.factory.setKeepHdr(raw);
+    d.curImageValid = false;
+    d.cur.video.reset();
+}
+
+int VideoDecoder::lastImageMapping() const
+{
+    return m_impl->imageMapping;
 }
 
 int64_t VideoDecoder::lastFrameTimeUs() const

@@ -618,8 +618,12 @@ RenderSettingsPanel::RenderSettingsPanel(AppContext& ctx, ExportPresets* presets
     if (m_ctx.project && m_ctx.project->timeline()) {
         // The main bus format (Timeline Settings) decides the channel choices.
         connect(m_ctx.project->timeline(), &Timeline::changed, this, [this] {
-            if (!m_updating && busFormat() != m_lastBusFormat)
+            const cm::ColorManagement colors
+                = m_ctx.project->timeline()->data().colorManagement;
+            if (!m_updating && (busFormat() != m_lastBusFormat || colors != m_lastColors)) {
+                m_lastColors = colors;
                 setSettings(m_settings);
+            }
         });
     }
     if (r21 && m_ctx.project && m_ctx.project->timeline()) {
@@ -835,6 +839,11 @@ QWidget* RenderSettingsPanel::buildVideoTab()
     m_hwNote->setObjectName(QStringLiteral("RenderHardwareNote"));
     m_hwNote->setWordWrap(true);
     addField(m_videoForm, QString(), m_hwNote);
+    m_bitDepthNote = new QLabel(tr("This codec writes 8-bit video: PQ and HLG will show banding. "
+                                   "Use H.265, AV1 or ProRes."));
+    m_bitDepthNote->setObjectName(QStringLiteral("RenderBitDepthNote"));
+    m_bitDepthNote->setWordWrap(true);
+    addField(m_videoForm, QString(), m_bitDepthNote);
     m_profile = new QComboBox;
     m_profile->setObjectName(QStringLiteral("RenderProfile"));
     addField(m_videoForm, tr("Encoding profile"), m_profile);
@@ -1778,6 +1787,23 @@ void RenderSettingsPanel::updateVisibility()
         m_masterPrimaries, videoOn && hdrCodec && s.video.gamma == GammaTag::Pq);
     m_videoForm->setRowVisible(m_maxCll, videoOn && hdrCodec && s.video.gamma == GammaTag::Pq);
     m_videoForm->setRowVisible(m_maxFall, videoOn && hdrCodec && s.video.gamma == GammaTag::Pq);
+    // Colour managed: the file takes the project's output color space.
+    const cm::ColorManagement colors
+        = m_ctx.project ? m_ctx.project->timeline()->data().colorManagement : cm::ColorManagement {};
+    const cm::ColorSpace* space = colors.managed ? cm::colorSpace(colors.output) : nullptr;
+    if (colors.managed) {
+        for (QComboBox* combo : {m_colorSpace, m_gamma}) {
+            combo->setEnabled(false);
+            combo->setToolTip(tr("Set by the project's Output color space (Project Settings > "
+                                 "Color Management)."));
+        }
+    }
+    const bool eightBit = codec && codec->id != QLatin1String("ffv1")
+        && codec->id != QLatin1String("exr")
+        && !(codec->id == QLatin1String("dnxhr") && s.video.profile == QLatin1String("hqx"))
+        && !codecCarriesHdr(codec->id);
+    m_videoForm->setRowVisible(m_bitDepthNote,
+        videoOn && eightBit && space && cm::isDisplayReferred(space->transfer));
     const bool x26x = videoOn && codec
         && (codec->id == QLatin1String("h264") || codec->id == QLatin1String("hevc"));
     m_videoForm->setRowVisible(m_showTuning, x26x);
@@ -1863,7 +1889,11 @@ void RenderSettingsPanel::updateVisibility()
         // HDR (Rec.2020 / PQ / HLG) is 10-bit: only the software encoder can write it.
         const bool hardware
             = backend != EncoderBackend::Auto && backend != EncoderBackend::Software;
-        const bool blocked = hardware && s.video.wideGamut();
+        const bool blocked = hardware
+            && (s.video.wideGamut()
+                || (m_lastColors.managed && codecCarriesHdr(s.video.codec)
+                    && (m_lastColors.output == QLatin1String("pq")
+                        || m_lastColors.output == QLatin1String("hlg"))));
         if (blocked)
             text += tr(" (not for HDR)");
         if (auto* model = qobject_cast<QStandardItemModel*>(m_encoder->model())) {

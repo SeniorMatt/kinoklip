@@ -6,6 +6,7 @@
 #include "core/RemixData.h"
 #include "core/Animation.h"
 #include "core/ClipAttributes.h"
+#include "core/ColorManagement.h"
 #include "core/Composition.h"
 #include "core/EffectInstance.h"
 #include "core/Grade.h"
@@ -15,6 +16,7 @@
 #include "core/Stabilization.h"
 #include "core/ViewerGuides.h"
 
+#include <QMap>
 #include <QColor>
 #include <QHash>
 #include <QString>
@@ -498,6 +500,12 @@ struct TimelineData
     /// Output tone mapping (Project Settings > Color Management; Project::setSettings() keeps
     /// every timeline in sync): over the composite after the timeline grade, before the captions.
     ToneMap toneMap;
+    /// ProjectSettings::colorManagement (core/ColorManagement.h).
+    cm::ColorManagement colorManagement;
+    /// Colour managed projects: Input Color Space by media pool item id, where one is chosen
+    /// (the Compositing page's MediaIn of another item). Mirrored from the media pool by
+    /// Project::syncDerived() like ClipData::attributes; not saved.
+    QMap<QString, QString> mediaColorSpaces;
     int64_t markIn = -1; ///< -1 = not set
     int64_t markOut = -1; ///< -1 = not set; exclusive end frame
     QVector<Marker> markers; ///< sorted by frame

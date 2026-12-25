@@ -169,6 +169,8 @@ MediaPoolPanel::MediaPoolPanel(AppContext& ctx, QWidget* parent)
     });
     connect(&media::MediaCache::instance(), &media::MediaCache::posterFrameReady, m_model,
         &MediaPoolModel::thumbnailReady);
+    connect(&media::MediaCache::instance(), &media::MediaCache::colorManagementChanged, m_model,
+        &MediaPoolModel::clearPosters);
     // Proxy / optimized media badges and columns.
     if (MediaManagement* mm = ctx.media) {
         m_model->setLinkStatusProvider([mm](const QString& id) { return mm->status(id); });

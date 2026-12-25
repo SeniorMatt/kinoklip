@@ -144,6 +144,9 @@ struct VideoFrame
     /// Bgra stills from scene-linear float files with highlights above 1.0: the same picture in
     /// half float (LoadedImage::extended), else null. Read by the GL compositor only.
     std::shared_ptr<const QImage> extended;
+    /// Bgra frames converted from a decoded picture: what that picture was tagged as
+    /// (int(HdrMapping), media/HdrToSdr.h), for the automatic input color space.
+    int convertedFrom = 0;
 
     /// Width/height of plane `plane` in samples (chroma planes are subsampled).
     int planeWidth(int plane) const;

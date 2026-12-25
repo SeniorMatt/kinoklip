@@ -78,6 +78,7 @@ private:
     QComboBox* m_par = nullptr;
     QButtonGroup* m_levels = nullptr;
     QComboBox* m_fieldOrder = nullptr;
+    QComboBox* m_colorSpace = nullptr;
     QCheckBox* m_deinterlace = nullptr;
     QComboBox* m_rotation = nullptr;
     QComboBox* m_frameRate = nullptr;
@@ -108,6 +109,9 @@ namespace clipattributes {
 /// Applies @p attributes to the items @p ids as one undo step ("Clip Attributes"); their
 /// clips follow (Project::syncDerived()). Returns whether anything changed.
 bool apply(Project& project, const QStringList& ids, const ClipAttributes& attributes);
+/// Sets the Input Color Space of @p ids (empty = automatic) as one undo step, leaving their
+/// other attributes. @return false if nothing changed.
+bool setInputColorSpace(Project& project, const QStringList& ids, const QString& space);
 /// Sets the input LUT (.cube path, empty = none) of the items @p ids as one undo step ("Input
 /// LUT"); their clips follow. Returns whether anything changed.
 bool setInputLut(Project& project, const QStringList& ids, const QString& path);

@@ -89,6 +89,38 @@ AVPixelFormat profileFormat(const QString& profile)
 }
 
 /// Preferred software-side pixel formats for a codec, best first.
+/// PQ or HLG output of a colour managed project.
+bool managedHdr(const VideoEncoderConfig& c)
+{
+    return c.space && cm::isDisplayReferred(c.space->transfer);
+}
+
+/// The CICP tags of @p space.
+void tagSpace(AVCodecContext* ctx, const cm::ColorSpace& space)
+{
+    ctx->color_primaries = space.gamut == cm::Gamut::Rec2020 ? AVCOL_PRI_BT2020
+        : space.gamut == cm::Gamut::P3D65                    ? AVCOL_PRI_SMPTE432
+                                                             : AVCOL_PRI_BT709;
+    switch (space.transfer) {
+    case cm::Transfer::Gamma22:
+        ctx->color_trc = AVCOL_TRC_GAMMA22;
+        break;
+    case cm::Transfer::Srgb:
+        ctx->color_trc = AVCOL_TRC_IEC61966_2_1;
+        break;
+    case cm::Transfer::Pq:
+        ctx->color_trc = AVCOL_TRC_SMPTE2084;
+        break;
+    case cm::Transfer::Hlg:
+        ctx->color_trc = AVCOL_TRC_ARIB_STD_B67;
+        break;
+    default: // gamma 2.4 is what players show for BT.709
+        ctx->color_trc
+            = space.gamut == cm::Gamut::Rec2020 ? AVCOL_TRC_BT2020_10 : AVCOL_TRC_BT709;
+        break;
+    }
+}
+
 std::vector<AVPixelFormat> preferredFormats(const VideoEncoderConfig& c)
 {
     const QString& codec = c.settings.codec;
@@ -102,10 +134,10 @@ std::vector<AVPixelFormat> preferredFormats(const VideoEncoderConfig& c)
     if (c.settings.usesTuning()) {
         const AVPixelFormat wanted = profileFormat(c.settings.tuning.profile);
         // HDR stays 10-bit: an 8-bit profile is then refused by the encoder, with a message.
-        if (wanted != AV_PIX_FMT_NONE && !c.settings.wideGamut())
+        if (wanted != AV_PIX_FMT_NONE && !c.settings.wideGamut() && !managedHdr(c))
             return {wanted};
     }
-    if (c.settings.wideGamut() && codecCarriesHdr(codec) && codec != QLatin1String("prores")) {
+    if ((c.settings.wideGamut() || managedHdr(c)) && codecCarriesHdr(codec) && codec != QLatin1String("prores")) {
         return {AV_PIX_FMT_YUV420P10LE}; // Main 10 / AV1 10-bit (ProRes is 10-bit below)
     }
     if (codec == QLatin1String("prores")) {
@@ -559,6 +591,16 @@ bool VideoEncoder::open(const VideoEncoderConfig& config, QString* error)
             = codecId == QLatin1String("exr") ? AVCOL_TRC_LINEAR : AVCOL_TRC_IEC61966_2_1;
     }
 
+    // Colour managed: the tags of the output color space; the YUV matrix follows the
+    // primaries (BT.2020 non-constant luminance), JPEG keeps BT.601.
+    const bool matrix2020
+        = config.space && config.space->gamut == cm::Gamut::Rec2020 && !jpeg;
+    if (config.space) {
+        tagSpace(ctx, *config.space);
+        if (matrix2020 && isYuvCodec(codecId))
+            ctx->colorspace = AVCOL_SPC_BT2020_NCL;
+    }
+
     if (config.backend == EncoderBackend::Vaapi) {
         if (!config.hwDevice) {
             return fail(QStringLiteral("no VAAPI device"));
@@ -639,11 +681,17 @@ bool VideoEncoder::open(const VideoEncoderConfig& config, QString* error)
             const double v = i / 255.0;
             m_srgbToLinear[size_t(i)]
                 = float(v <= 0.04045 ? v / 12.92 : std::pow((v + 0.055) / 1.055, 2.4));
+            // Colour managed: the output space's curve, 1.0 = its white.
+            if (config.space) {
+                const float white = cm::isDisplayReferred(config.space->transfer) ? 2.03f : 1.f;
+                m_srgbToLinear[size_t(i)]
+                    = cm::decode(config.space->transfer, float(v)) / white;
+            }
         }
         return true;
     }
 
-    m_fastYuv = !hdrOut && (m_swFormat == AV_PIX_FMT_YUV420P || m_swFormat == AV_PIX_FMT_NV12) && !jpeg
+    m_fastYuv = !hdrOut && !matrix2020 && (m_swFormat == AV_PIX_FMT_YUV420P || m_swFormat == AV_PIX_FMT_NV12) && !jpeg
         && !config.alpha && ctx->width % 2 == 0 && ctx->height % 2 == 0;
     if (m_fastYuv) {
         m_pool = std::make_unique<QThreadPool>();
@@ -651,7 +699,7 @@ bool VideoEncoder::open(const VideoEncoderConfig& config, QString* error)
         return true;
     }
 
-    if (!hdrOut && openBands(ctx, jpeg)) {
+    if (!hdrOut && !matrix2020 && openBands(ctx, jpeg)) {
         return true;
     }
 
@@ -675,7 +723,7 @@ bool VideoEncoder::open(const VideoEncoderConfig& config, QString* error)
     if (isYuvCodec(codecId)) {
         const int* srcMatrix = sws_getCoefficients(SWS_CS_DEFAULT);
         const int* dstMatrix = sws_getCoefficients(
-            hdrOut ? SWS_CS_BT2020 : jpeg ? SWS_CS_ITU601 : SWS_CS_ITU709);
+            hdrOut || matrix2020 ? SWS_CS_BT2020 : jpeg ? SWS_CS_ITU601 : SWS_CS_ITU709);
         // brightness 0, contrast 1.0, saturation 1.0 in 16.16 fixed point
         sws_setColorspaceDetails(sws, srcMatrix, 1, dstMatrix, jpeg ? 1 : 0, 0, 1 << 16, 1 << 16);
     }
@@ -992,6 +1040,13 @@ bool VideoEncoder::encodeYuv(
 bool VideoEncoder::submit(AVFrame* frame, int64_t pts, const PacketSink& sink, QString* error)
 {
     frame->pts = pts;
+    // ProRes writes the frame's tags into its own header.
+    if (m_config.space) {
+        frame->color_primaries = m_ctx->color_primaries;
+        frame->color_trc = m_ctx->color_trc;
+        frame->colorspace = m_ctx->colorspace;
+        frame->color_range = m_ctx->color_range;
+    }
     AVFrame* toSend = frame;
     if (m_hwFrame) {
         av_frame_unref(m_hwFrame.get());
@@ -1007,6 +1062,12 @@ bool VideoEncoder::submit(AVFrame* frame, int64_t pts, const PacketSink& sink, Q
         }
         m_hwFrame->pts = pts;
         toSend = m_hwFrame.get();
+        if (m_config.space) {
+            toSend->color_primaries = frame->color_primaries;
+            toSend->color_trc = frame->color_trc;
+            toSend->colorspace = frame->colorspace;
+            toSend->color_range = frame->color_range;
+        }
     }
     return sendFrame(toSend, sink, error);
 }

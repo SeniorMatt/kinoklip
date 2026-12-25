@@ -551,6 +551,14 @@ void MediaPoolModel::setLinkStatusProvider(
     linkStatusChanged();
 }
 
+void MediaPoolModel::clearPosters()
+{
+    m_posters.clear();
+    m_pending.clear();
+    if (!m_rows.isEmpty())
+        emit dataChanged(index(0, 0), index(int(m_rows.size()) - 1, ColumnCount - 1));
+}
+
 void MediaPoolModel::fillLinks(Row& row) const
 {
     // A few stat() calls per item, only when its status may have changed (never per paint).

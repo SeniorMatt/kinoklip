@@ -3,6 +3,7 @@
 // matrices built from primaries against published values, chromatic adaptation, the transfer
 // curves at their well-known points and as round trips, ACES RRT + ODT fit and its inverse,
 // tone mapping, gamut compression.
+#include "core/ColorManagement.h"
 #include "core/ColorSpaces.h"
 
 #include <QTest>
@@ -87,6 +88,46 @@ private slots:
         const Mat3 a = adaptation(Cat::Bradford, whiteOf(WhitePoint::D65), whiteOf(WhitePoint::D50));
         const Mat3 b = adaptation(Cat::VonKries, whiteOf(WhitePoint::D65), whiteOf(WhitePoint::D50));
         QVERIFY(std::abs(a[0] - b[0]) > 1e-3);
+    }
+
+    void cameraLogCurves()
+    {
+        // 18 % grey as the makers publish it: Canon Log 3 (CV 351), LogC4, F-Log2 (CV 400),
+        // Apple Log.
+        near(encode(Transfer::CanonLog3, 0.18f), 0.34339, 1e-4, "Canon Log 3");
+        near(encode(Transfer::LogC4, 0.18f), 0.278396, 1e-4, "LogC4");
+        near(encode(Transfer::FLog2, 0.18f), 0.391007, 1e-4, "F-Log2");
+        near(encode(Transfer::AppleLog, 0.18f), 0.488272, 1e-4, "Apple Log");
+        for (Transfer t : {Transfer::CanonLog3, Transfer::LogC4, Transfer::FLog2,
+                 Transfer::AppleLog}) {
+            for (float v : {0.02f, 0.1f, 0.3f, 0.5f, 0.75f, 1.f})
+                near(encode(t, decode(t, v)), double(v), 2e-4, "round trip");
+        }
+    }
+
+    void managedSpaces()
+    {
+        ColorManagement m;
+        QVERIFY(!inputTransform(m, QStringLiteral("slog3"), SourceTag::Sdr)); // unmanaged
+        QVERIFY(!outputTransform(m));
+        m.managed = true;
+        // Rec.709 material on a Rec.709 timeline is left alone.
+        QVERIFY(!inputTransform(m, {}, SourceTag::Sdr));
+        QVERIFY(!outputTransform(m));
+        QVERIFY(inputTransform(m, {}, SourceTag::Pq));
+        // An S-Log3 grey card becomes Rec.709 gamma 2.4 grey.
+        const auto p = inputTransform(m, QStringLiteral("slog3"), SourceTag::Sdr);
+        QVERIFY(p);
+        const float in[3] {420.f / 1023.f, 420.f / 1023.f, 420.f / 1023.f};
+        float out[3];
+        cstApply(*p, in, out);
+        for (float v : out)
+            near(v, std::pow(0.18, 1.0 / 2.4), 2e-3, "grey");
+        // HDR reference white (203 cd/m2 in PQ) lands high but below clipping.
+        const float white = encode(Transfer::Pq, 2.03f);
+        const float hdr[3] {white, white, white};
+        cstApply(*inputTransform(m, {}, SourceTag::Pq), hdr, out);
+        QVERIFY2(out[1] > 0.9f && out[1] < 0.99f, qPrintable(QString::number(out[1])));
     }
 
     void transferPoints()

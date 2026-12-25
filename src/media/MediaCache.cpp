@@ -6,6 +6,7 @@
 #include "media/FFmpegUtil.h"
 #include "media/MediaLog.h"
 #include "media/MediaSource.h"
+#include "media/ColorApply.h"
 #include "media/VideoDecoder.h"
 
 #include <QCoreApplication>
@@ -344,6 +345,33 @@ void MediaCache::setCacheDirectory(const QString& directory)
     m_cacheDirectory = directory;
 }
 
+void MediaCache::setColorManagement(
+    const cm::ColorManagement& management, const QHash<QString, QString>& inputSpaces)
+{
+    {
+        const QMutexLocker lock(&m_mutex);
+        // Unmanaged pictures do not depend on anything else.
+        if (management == m_colors && (!management.managed || inputSpaces == m_inputSpaces))
+            return;
+        const bool visible = management.managed || m_colors.managed;
+        m_colors = management;
+        m_inputSpaces = inputSpaces;
+        if (!visible)
+            return;
+        ++m_colorRevision;
+        m_images.clear();
+        m_approximate.clear();
+        m_failed.clear();
+    }
+    emit colorManagementChanged();
+}
+
+int MediaCache::colorRevision() const
+{
+    const QMutexLocker lock(&m_mutex);
+    return m_colorRevision;
+}
+
 void MediaCache::clearMemoryCache()
 {
     {
@@ -562,6 +590,14 @@ void MediaCache::runImageJob(const ImageRequest& jobRequest)
 {
     ImageRequest request = jobRequest;
     request.approximate = request.kind == ImageKind::Thumbnail && m_playbackActive;
+    cm::ColorManagement colors;
+    QString inputSpace;
+    {
+        const QMutexLocker lock(&m_mutex);
+        colors = m_colors;
+        inputSpace = m_inputSpaces.value(request.path);
+        request.colorRevision = m_colorRevision;
+    }
     QImage image;
     if (!m_cancelled) {
         // Exact frames are transient previews: memory cache only.
@@ -573,11 +609,17 @@ void MediaCache::runImageJob(const ImageRequest& jobRequest)
                 + (request.kind == ImageKind::Poster
                         ? QStringLiteral("/poster_%1").arg(request.height)
                         : QStringLiteral("/%1_%2").arg(request.height).arg(request.timeUs / 1000));
+            // Converted pictures are kept under a name of their own.
+            if (colors.managed)
+                basePath += QStringLiteral("_cm_%1_%2_%3_%4")
+                                .arg(colors.timeline, colors.output)
+                                .arg(int(colors.toneMapping))
+                                .arg(inputSpace);
             image = loadDiskImage(basePath);
         }
         if (image.isNull() && !m_cancelled) {
             bool hasAlpha = false;
-            image = renderImage(request, &hasAlpha);
+            image = renderImage(request, &hasAlpha, colors, inputSpace);
             if (!image.isNull() && !basePath.isEmpty() && !request.approximate) {
                 saveDiskImage(basePath, image, hasAlpha);
             }
@@ -587,7 +629,8 @@ void MediaCache::runImageJob(const ImageRequest& jobRequest)
         this, [this, request, image] { finishImage(request, image); }, Qt::QueuedConnection);
 }
 
-QImage MediaCache::renderImage(const ImageRequest& request, bool* hasAlpha)
+QImage MediaCache::renderImage(const ImageRequest& request, bool* hasAlpha,
+    const cm::ColorManagement& colors, const QString& inputSpace)
 {
     std::unique_ptr<VideoDecoder> decoder = acquireDecoder(request.path, request.approximate);
     if (!decoder) {
@@ -598,9 +641,15 @@ QImage MediaCache::renderImage(const ImageRequest& request, bool* hasAlpha)
     if (request.kind == ImageKind::Poster) {
         timeUs = info.isStillImage ? 0 : info.durationUs / kPosterPositionDivisor;
     }
-    const QImage image = decoder->frameAt(timeUs, QSize(0, request.height),
+    decoder->setRawColor(colors.managed);
+    QImage image = decoder->frameAt(timeUs, QSize(0, request.height),
         request.approximate ? VideoDecoder::Accuracy::NearestKeyframe
                             : VideoDecoder::Accuracy::Exact);
+    if (const auto input = cm::inputTransform(
+            colors, inputSpace, sourceTag(HdrMapping(decoder->lastImageMapping()))))
+        applyColorTransform(*input, image);
+    if (const auto output = cm::outputTransform(colors))
+        applyColorTransform(*output, image);
     *hasAlpha = info.hasAlpha;
     releaseDecoder(request.path, std::move(decoder));
     return image;
@@ -611,13 +660,16 @@ void MediaCache::finishImage(const ImageRequest& request, const QImage& image)
     {
         const QMutexLocker lock(&m_mutex);
         m_inFlight.remove(request.key);
-        if (image.isNull()) {
+        if (request.colorRevision != m_colorRevision) {
+            // Made with the previous colour settings: not kept; the view asks again.
+        } else if (image.isNull()) {
             m_failed.insert(request.key);
             return;
         }
         // A keyframe tile that finished after playback stopped is not kept: the view asks again
         // and gets the exact frame.
-        if (!request.approximate || m_playbackActive) {
+        if (request.colorRevision == m_colorRevision
+            && (!request.approximate || m_playbackActive)) {
             m_images.insert(request.key, new QImage(image), imageCostKb(image));
             if (request.approximate) {
                 m_approximate.insert(request.key, request.path);

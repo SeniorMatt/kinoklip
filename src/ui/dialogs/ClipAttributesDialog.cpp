@@ -8,6 +8,7 @@
 #include "ui/dialogs/ProjectSettingsDialog.h"
 
 #include "core/EditOps.h"
+#include "core/ColorManagement.h"
 #include "core/MediaPool.h"
 #include "core/Plural.h"
 #include "core/Project.h"
@@ -200,6 +201,16 @@ QWidget* ClipAttributesDialog::buildVideoTab(const MediaItem& item)
         m_rotation->setToolTip(
             tr("Added to the file's own rotation (%1 degrees).").arg(info.rotation));
     form->addRow(tr("Rotation:"), m_rotation);
+    m_colorSpace = new QComboBox;
+    m_colorSpace->setObjectName(QStringLiteral("InputColorSpace"));
+    m_colorSpace->addItem(tr("Automatic (from the file)"), QString());
+    for (const cm::ColorSpace& space : cm::colorSpaces())
+        m_colorSpace->addItem(cm::colorSpaceName(space), QString::fromLatin1(space.id));
+    m_colorSpace->setCurrentIndex(std::max(0, m_colorSpace->findData(a.inputColorSpace)));
+    m_colorSpace->setToolTip(tr("What the file was recorded in. Used when the project's color "
+                                "science is Color managed (Project Settings > Color "
+                                "Management)."));
+    form->addRow(tr("Input color space:"), m_colorSpace);
 
     // Video frame rate: the file's frames are played at this rate (60 fps file as 24 fps).
     m_frameRate = new QComboBox;
@@ -416,6 +427,7 @@ ClipAttributes ClipAttributesDialog::result() const
     a.superScale = m_superScale->currentData().toInt();
     a.superScaleSharpness = m_sharpness->currentData().toInt();
     a.rotation = m_rotation->currentData().toInt();
+    a.inputColorSpace = m_colorSpace->currentData().toString();
     const QPoint rate = m_frameRate->currentData().toPoint();
     a.frameRate = rate.x() > 0 ? Rational {rate.x(), rate.y()} : Rational {0, 1};
     a.alphaMode = AlphaMode(m_alphaMode->currentData().toInt());
@@ -507,6 +519,27 @@ bool apply(Project& project, const QStringList& ids, const ClipAttributes& attri
         const MediaItem* item = project.mediaPool()->item(id);
         if (item && !(item->attributes == attributes)) {
             project.mediaPool()->setItemAttributes(id, attributes);
+            changed = true;
+        }
+    }
+    if (changed)
+        project.endEdit();
+    else
+        project.cancelEdit();
+    return changed;
+}
+
+bool setInputColorSpace(Project& project, const QStringList& ids, const QString& space)
+{
+    const QStringList items = editableItems(project, ids);
+    bool changed = false;
+    project.beginEdit(QObject::tr("Input Color Space"));
+    for (const QString& id : items) {
+        const MediaItem* item = project.mediaPool()->item(id);
+        if (item && item->attributes.inputColorSpace != space) {
+            ClipAttributes a = item->attributes;
+            a.inputColorSpace = space;
+            project.mediaPool()->setItemAttributes(id, a);
             changed = true;
         }
     }

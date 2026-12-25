@@ -114,6 +114,18 @@ Rational SourcePlayer::fps() const
     return m_timeline->data().fps;
 }
 
+void SourcePlayer::setColorManagement(const cm::ColorManagement& management)
+{
+    if (management == m_colors)
+        return;
+    m_colors = management;
+    if (hasMedia()) {
+        TimelineData tl = m_timeline->data();
+        tl.colorManagement = m_colors;
+        m_timeline->setData(std::move(tl));
+    }
+}
+
 void SourcePlayer::remember()
 {
     if (hasMedia()) {
@@ -139,6 +151,7 @@ void SourcePlayer::setMedia(const MediaItem* item)
     }
     m_item = *item;
     TimelineData tl = makeSourceTimeline(m_item);
+    tl.colorManagement = m_colors;
     const Memory memory = m_memory.value(m_item.id);
     tl.markIn = memory.markIn;
     tl.markOut = memory.markOut;
@@ -158,6 +171,7 @@ void SourcePlayer::setMedia(const MediaItem* item)
 void SourcePlayer::setContent(const MediaItem& item, TimelineData content,
     std::shared_ptr<const MediaPathMap> media, Timeline::NestedResolver resolver)
 {
+    content.colorManagement = m_colors;
     const bool same = item.id == m_item.id;
     if (same) {
         // Same item, new content (grid page, angle, edited multicam clip): keep the marks,

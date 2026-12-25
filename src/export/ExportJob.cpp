@@ -315,7 +315,22 @@ ExportJob::ExportJob(ExportSettings settings, std::shared_ptr<const TimelineData
     : m_settings(std::move(settings))
     , m_timeline(std::move(timeline))
     , m_media(std::move(media))
-{ }
+{
+    // Colour managed: the project's output color space decides the file's colours, not the
+    // Deliver page's color space tag and gamma (which would convert the picture again).
+    if (outputSpace()) {
+        m_settings.video.colorSpace = ColorSpaceTag::Rec709;
+        m_settings.video.gamma = GammaTag::Rec709;
+    }
+}
+
+const cm::ColorSpace* ExportJob::outputSpace() const
+{
+    if (!m_timeline || !m_settings.colorTags || !m_timeline->colorManagement.managed)
+        return nullptr;
+    const cm::ColorSpace* space = cm::colorSpace(m_timeline->colorManagement.output);
+    return space ? space : cm::colorSpace(QStringLiteral("rec709"));
+}
 
 ExportJob::~ExportJob() = default;
 
@@ -460,6 +475,7 @@ bool ExportJob::analysePass(const QString& statsFile, bool globalHeader,
                                                                 : QStringLiteral("libx265");
     config.backend = EncoderBackend::Software;
     config.settings = s.video;
+    config.space = outputSpace();
     config.size = size;
     config.fps = tl.fps;
     config.globalHeader = globalHeader;
@@ -676,9 +692,11 @@ ExportResult ExportJob::runStreams(const ProgressCallback& progress)
         // Rec.2020 / PQ / HLG are 10-bit: software encoders only for now (hardware encoders
         // write 8-bit NV12; 10-bit P010 is a later slice of the 1.13 HDR export).
         // The advanced settings are x264's and x265's own.
+        const cm::ColorSpace* space = outputSpace();
+        const bool tenBit = s.video.wideGamut()
+            || (space && cm::isDisplayReferred(space->transfer) && codecCarriesHdr(s.video.codec));
         QList<EncoderChoice> choices = EncoderCatalog::candidates(s.video.codec,
-            s.video.wideGamut() || s.video.usesTuning() ? EncoderBackend::Software
-                                                        : s.video.encoder);
+            tenBit || s.video.usesTuning() ? EncoderBackend::Software : s.video.encoder);
         if (choices.isEmpty()) {
             result.error = tr("No encoder for %1 is available.").arg(s.video.codec);
             return result;
@@ -706,6 +724,7 @@ ExportResult ExportJob::runStreams(const ProgressCallback& progress)
             config.encoderName = choice.encoderName;
             config.backend = choice.backend;
             config.settings = s.video;
+            config.space = outputSpace();
             config.size = size;
             config.fps = tl.fps;
             if (twoPasses) {

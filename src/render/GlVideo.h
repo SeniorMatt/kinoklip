@@ -5,6 +5,8 @@
 #pragma once
 
 #include "core/ClipAttributes.h"
+#include "core/ColorManagement.h"
+#include "render/GlColorPipeline.h"
 #include "media/VideoFrame.h"
 #include "render/GlKit.h"
 
@@ -12,6 +14,7 @@
 #include <QTransform>
 
 #include <memory>
+#include <optional>
 #include <vector>
 
 class QImage;
@@ -45,6 +48,10 @@ struct VideoLook
     int keepField = -1; ///< deinterlacing: -1 off, 0 keep the top field, 1 the bottom field
     /// Draw the half-float picture with the values above 1.0 (uploadExtended() first).
     bool extended = false;
+    /// Colour managed project: HDR files are not mapped to SDR here (input does it).
+    bool managed = false;
+    /// Input color space to timeline color space; empty = the picture is already in it.
+    std::optional<cm::CstParams> input;
 };
 
 /// Converts and draws video frames. One instance per GL renderer (render thread).
@@ -83,7 +90,8 @@ public:
         const QTransform& quadToNdc, const QRectF& crop, float opacity, const VideoLook& look);
     /// The look of @p frame with Clip Attributes @p attributes applied.
     [[nodiscard]] static VideoLook lookFor(
-        const media::VideoFrame& frame, const ClipAttributes& attributes);
+        const media::VideoFrame& frame, const ClipAttributes& attributes,
+        const cm::ColorManagement& management = {});
 
     /// Texture-coordinate transform (quad in display orientation → coded texture uv) for a
     /// clockwise display @p rotation of 0/90/180/270 degrees.
@@ -102,16 +110,19 @@ private:
     int64_t m_fallbacks = 0;
     QString m_importError;
     GlProgram m_program;
-    GLint m_layout = -1;
-    GLint m_yuvMatrix = -1;
-    GLint m_yuvOffset = -1;
-    GLint m_sampleScale = -1;
-    GLint m_crop = -1;
-    GLint m_opacity = -1;
-    GLint m_keepField = -1;
-    GLint m_alphaMode = -1;
-    GLint m_hdr = -1;
-    GLint m_extended = -1;
+    /// The same shader with the input color space conversion, built when first needed.
+    GlProgram m_managedProgram;
+    bool m_managedFailed = false;
+    ColorPipelineUniforms m_pipeline;
+    /// The uniforms of one of the two programs.
+    struct Locations
+    {
+        GLint layout = -1, yuvMatrix = -1, yuvOffset = -1, sampleScale = -1, crop = -1,
+              opacity = -1, keepField = -1, alphaMode = -1, hdr = -1, extended = -1;
+    };
+    bool buildProgram(GlKit& kit, GlProgram& program, Locations& out, bool managed, QString* why);
+    Locations m_locations;
+    Locations m_managedLocations;
 };
 
 } // namespace kk::render

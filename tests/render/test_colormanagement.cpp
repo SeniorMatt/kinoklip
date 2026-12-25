@@ -5,17 +5,29 @@
 // the CPU, the DCTL translator (supported files, clear errors) and DCTL files drawn on the GPU.
 // GPU cases skip without OpenGL.
 #include "RenderTestUtil.h"
+#include "core/ColorManagement.h"
 #include "core/DctlTranslator.h"
 #include "core/EffectRegistry.h"
 #include "core/Project.h"
+#include "core/Serialization.h"
 #include "core/Timeline.h"
 #include "core/VideoEffectKeys.h"
+#include "export/ExportJob.h"
+#include "media/ColorApply.h"
+#include "media/MediaCache.h"
+#include "media/VideoDecoder.h"
+#include "playback/SourcePlayer.h"
 #include "render/ColorManagementFx.h"
 #include "render/Compositor.h"
 #include "render/GlEffects.h"
 #include "render/GlTransitions.h"
 
+extern "C" {
+#include <libavformat/avformat.h>
+}
+
 #include <QDir>
+#include <QElapsedTimer>
 #include <QFileInfo>
 #include <QTemporaryDir>
 
@@ -49,6 +61,18 @@ const QColor kSwatches[] = {QColor(200, 100, 50), QColor(230, 166, 128), QColor(
     QColor(90, 160, 220), QColor(250, 40, 160), QColor(10, 250, 120)};
 
 } // namespace
+
+/// The same colour, as light: within 2 code values, or within 0.6 % of white in linear light
+/// (near black a gamma curve turns that into many code values, which the CPU renderer's 3D
+/// table does not hold).
+static bool sameLight(const Px& a, const Px& b)
+{
+    const auto close = [](int x, int y) {
+        return std::abs(x - y) <= 2
+            || std::abs(std::pow(x / 255.f, 2.4f) - std::pow(y / 255.f, 2.4f)) <= 0.006f;
+    };
+    return close(a.r, b.r) && close(a.g, b.g) && close(a.b, b.b) && a.a == b.a;
+}
 
 class TestColorManagement : public QObject
 {
@@ -439,6 +463,365 @@ __DEVICE__ float3 transform(int p_Width, int p_Height, int p_X, int p_Y, float p
         const Px left = px(img, 10, 18), right = px(img, 54, 18);
         QVERIFY2(left.r > 150 && left.b < 50, qPrintable(QStringLiteral("%1 %2 %3").arg(left.r).arg(left.g).arg(left.b)));
         QVERIFY2(right.b > 150 && right.r < 50, qPrintable(QStringLiteral("%1 %2 %3").arg(right.r).arg(right.g).arg(right.b)));
+    }
+
+    // ---- Color managed projects (section 373) ----
+
+    void managedClips_data()
+    {
+        QTest::addColumn<QString>("space");
+        for (const cm::ColorSpace& space : cm::colorSpaces())
+            QTest::newRow(space.id) << QString::fromLatin1(space.id);
+    }
+
+    /// A still read as every input color space: the GPU draws what the CPU draws, both as the
+    /// maths says, and an unmanaged project ignores the choice.
+    void managedClips()
+    {
+        QFETCH(QString, space);
+        QTemporaryDir dir;
+        const QString path = dir.filePath(QStringLiteral("card.png"));
+        const QColor card(105, 120, 140);
+        QImage picture(64, 36, QImage::Format_RGB32);
+        picture.fill(card);
+        QVERIFY(picture.save(path));
+        auto media = std::make_shared<MediaPathMap>();
+        media->insert(QStringLiteral("card"), path);
+        TimelineData tl = emptyTimeline(64, 36);
+        ClipData clip = mediaClip(tl, QStringLiteral("card"), 0, 10, 0, 400000);
+        clip.attributes.inputColorSpace = space;
+        addClip(tl, TrackType::Video, 0, clip);
+        auto draw = [&](Compositor& comp) {
+            RenderRequest rq;
+            rq.timeline = snap(tl);
+            rq.outputs = OutputImage;
+            rq.media = media;
+            const RenderedFramePtr f = comp.renderAsync(std::move(rq)).get();
+            return f && f->ok ? px(f->image.convertToFormat(QImage::Format_ARGB32_Premultiplied),
+                                    32, 18)
+                              : Px {};
+        };
+        // Unmanaged (the default): the picture as it is.
+        const Px plain = draw(*m_cpu);
+        QVERIFY2(near(plain, card.red(), card.green(), card.blue(), 255, 1), describe(plain));
+
+        tl.colorManagement.managed = true;
+        const auto params = cm::inputTransform(tl.colorManagement, space, cm::SourceTag::Sdr);
+        float in[3] {card.red() / 255.f, card.green() / 255.f, card.blue() / 255.f};
+        float out[3] {in[0], in[1], in[2]};
+        if (params)
+            cm::cstApply(*params, in, out);
+        int want[3];
+        for (int i = 0; i < 3; ++i)
+            want[i] = int(std::lround(std::clamp(out[i], 0.f, 1.f) * 255.f));
+        const Px cpu = draw(*m_cpu);
+        QVERIFY2(sameLight(cpu, {want[0], want[1], want[2], 255}), describe(cpu));
+        if (!gpuReady())
+            QSKIP("no OpenGL");
+        const Px gpu = draw(*m_gpu);
+        QVERIFY2(sameLight(gpu, cpu), describe(gpu));
+    }
+
+    void managedOutputAndMixedClips()
+    {
+        TimelineData tl = emptyTimeline(64, 36);
+        addClip(tl, TrackType::Video, 0, solidClip(tl, QColor(128, 128, 128), 0, 10));
+        tl.colorManagement.managed = true;
+        tl.colorManagement.output = QStringLiteral("srgb");
+        float in[3] {128 / 255.f, 128 / 255.f, 128 / 255.f};
+        float out[3];
+        cm::cstApply(*cm::outputTransform(tl.colorManagement), in, out);
+        const int want = int(std::lround(out[0] * 255.f));
+        const Px cpu = px(render(*m_cpu, tl), 32, 18);
+        QVERIFY2(near(cpu, want, want, want, 255, 2), describe(cpu));
+        if (!gpuReady())
+            QSKIP("no OpenGL");
+        const Px gpu = px(render(*m_gpu, tl), 32, 18);
+        QVERIFY2(near(gpu, want, want, want, 255, 2), describe(gpu));
+    }
+
+    void managedSettingsSaveAndLoad()
+    {
+        Project project;
+        ProjectSettings s = project.settings();
+        s.colorManagement.managed = true;
+        s.colorManagement.output = QStringLiteral("srgb");
+        s.colorManagement.toneMapping = false;
+        project.setSettings(s);
+        QCOMPARE(project.timeline()->data().colorManagement, s.colorManagement);
+        QTemporaryDir dir;
+        const QString file = dir.filePath(QStringLiteral("cm.kk"));
+        QVERIFY(project.save(file));
+        Project loaded;
+        QVERIFY(loaded.load(file));
+        QCOMPARE(loaded.settings().colorManagement, s.colorManagement);
+        QCOMPARE(loaded.timeline()->data().colorManagement, s.colorManagement);
+
+        ClipAttributes a;
+        a.inputColorSpace = QStringLiteral("logc4");
+        QCOMPARE(serialization::attributesFromJson(serialization::attributesToJson(a)), a);
+    }
+
+    /// Thumbnails, posters and the source viewer show a clip as the timeline viewer does.
+    void managedThumbnailsAndSourceViewer()
+    {
+        QTemporaryDir dir;
+        const QString path = dir.filePath(QStringLiteral("card.png"));
+        QImage picture(64, 36, QImage::Format_RGB32);
+        picture.fill(QColor(105, 120, 140));
+        QVERIFY(picture.save(path));
+        Project project;
+        const ImportResult imported = project.importMedia({path});
+        QCOMPARE(imported.importedIds.size(), 1);
+        const QString id = imported.importedIds.first();
+        ProjectSettings settings = project.settings();
+        settings.width = 64;
+        settings.height = 36;
+        settings.colorManagement.managed = true;
+        settings.colorManagement.output = QStringLiteral("srgb");
+        project.setSettings(settings);
+        ClipAttributes attributes;
+        attributes.inputColorSpace = QStringLiteral("slog3");
+        project.mediaPool()->setItemAttributes(id, attributes);
+        const MediaItem item = *project.mediaPool()->item(id);
+
+        // The timeline viewer's picture.
+        TimelineData tl = emptyTimeline(64, 36);
+        tl.colorManagement = settings.colorManagement;
+        ClipData clip = mediaClip(tl, id, 0, 10, 0, 400000);
+        clip.attributes = attributes;
+        addClip(tl, TrackType::Video, 0, clip);
+        auto media = std::make_shared<MediaPathMap>();
+        media->insert(id, path);
+        Compositor& comp = gpuReady() ? *m_gpu : *m_cpu;
+        auto draw = [&](const TimelineData& data) {
+            RenderRequest rq;
+            rq.timeline = snap(data);
+            rq.outputs = OutputImage;
+            rq.media = media;
+            const RenderedFramePtr f = comp.renderAsync(std::move(rq)).get();
+            return f && f->ok ? px(f->image.convertToFormat(QImage::Format_ARGB32_Premultiplied),
+                                    32, 18)
+                              : Px {};
+        };
+        const Px viewer = draw(tl);
+        QVERIFY2(!near(viewer, 105, 120, 140, 255, 4), describe(viewer)); // converted
+
+        // Source viewer.
+        PlaybackEngine::Options options;
+        options.noAudio = true;
+        SourcePlayer player(std::move(options));
+        player.setColorManagement(settings.colorManagement);
+        player.setMedia(&item);
+        QCOMPARE(player.timeline()->data().colorManagement, settings.colorManagement);
+        const Px source = draw(player.timeline()->data());
+        QVERIFY2(near(source, viewer.r, viewer.g, viewer.b, 255, 1), describe(source));
+
+        // Poster and thumbnail.
+        media::MediaCache& cache = media::MediaCache::instance();
+        cache.setCacheDirectory(dir.filePath(QStringLiteral("cache")));
+        cache.setColorManagement(settings.colorManagement, {{path, attributes.inputColorSpace}});
+        QTRY_VERIFY(!cache.posterFrame(path, 32).isNull());
+        QTRY_VERIFY(!cache.thumbnail(path, 0, 32).isNull());
+        for (const QImage& image : {cache.posterFrame(path, 32), cache.thumbnail(path, 0, 32)}) {
+            const Px p = px(image.convertToFormat(QImage::Format_ARGB32_Premultiplied),
+                image.width() / 2, image.height() / 2);
+            QVERIFY2(near(p, viewer.r, viewer.g, viewer.b, 255, 3), describe(p));
+        }
+        // Back to unmanaged: the picture as it is.
+        cache.setColorManagement({}, {});
+        QTRY_VERIFY(!cache.posterFrame(path, 32).isNull());
+        const Px plain = px(
+            cache.posterFrame(path, 32).convertToFormat(QImage::Format_ARGB32_Premultiplied), 8, 8);
+        QVERIFY2(near(plain, 105, 120, 140, 255, 2), describe(plain));
+    }
+
+    /// A Compositing MediaIn of another pool item reads it with that item's input space.
+    void managedMediaInOfAnotherItem()
+    {
+        Project project;
+        ProjectSettings settings = project.settings();
+        settings.colorManagement.managed = true;
+        project.setSettings(settings);
+        QTemporaryDir dir;
+        const QString path = dir.filePath(QStringLiteral("card.png"));
+        QImage picture(64, 36, QImage::Format_RGB32);
+        picture.fill(Qt::gray);
+        QVERIFY(picture.save(path));
+        const QString id = project.importMedia({path}).importedIds.value(0);
+        ClipAttributes attributes;
+        attributes.inputColorSpace = QStringLiteral("vlog");
+        project.beginEdit(QStringLiteral("attributes"));
+        project.mediaPool()->setItemAttributes(id, attributes);
+        project.endEdit();
+        QCOMPARE(project.timeline()->data().mediaColorSpaces.value(id), QStringLiteral("vlog"));
+    }
+
+    /// Every output color space: the file's tags, and its pixels read back with them.
+    void managedExportTags_data()
+    {
+        QTest::addColumn<QString>("output");
+        QTest::addColumn<int>("primaries");
+        QTest::addColumn<int>("transfer");
+        QTest::addColumn<int>("matrix");
+        QTest::newRow("rec709") << "rec709" << int(AVCOL_PRI_BT709) << int(AVCOL_TRC_BT709)
+                                << int(AVCOL_SPC_BT709);
+        QTest::newRow("rec709-22") << "rec709-22" << int(AVCOL_PRI_BT709)
+                                   << int(AVCOL_TRC_GAMMA22) << int(AVCOL_SPC_BT709);
+        QTest::newRow("srgb") << "srgb" << int(AVCOL_PRI_BT709) << int(AVCOL_TRC_IEC61966_2_1)
+                              << int(AVCOL_SPC_BT709);
+        QTest::newRow("rec2020") << "rec2020" << int(AVCOL_PRI_BT2020)
+                                 << int(AVCOL_TRC_BT2020_10) << int(AVCOL_SPC_BT2020_NCL);
+        QTest::newRow("p3d65") << "p3d65" << int(AVCOL_PRI_SMPTE432) << int(AVCOL_TRC_BT709)
+                               << int(AVCOL_SPC_BT709);
+        QTest::newRow("pq") << "pq" << int(AVCOL_PRI_BT2020) << int(AVCOL_TRC_SMPTE2084)
+                            << int(AVCOL_SPC_BT2020_NCL);
+        QTest::newRow("hlg") << "hlg" << int(AVCOL_PRI_BT2020) << int(AVCOL_TRC_ARIB_STD_B67)
+                             << int(AVCOL_SPC_BT2020_NCL);
+    }
+
+    void managedExportTags()
+    {
+        QFETCH(QString, output);
+        QFETCH(int, primaries);
+        QFETCH(int, transfer);
+        QFETCH(int, matrix);
+        QTemporaryDir dir;
+        TimelineData tl = emptyTimeline(128, 72);
+        addClip(tl, TrackType::Video, 0, solidClip(tl, QColor(190, 90, 60), 0, 3));
+        tl.colorManagement.managed = true;
+        tl.colorManagement.output = output;
+        const Px want = px(render(gpuReady() ? *m_gpu : *m_cpu, tl), 64, 36);
+        const struct
+        {
+            const char *codec, *container, *profile;
+        } files[] = {{"h264", "mp4", ""}, {"h264", "mkv", ""}, {"hevc", "mp4", ""},
+            {"prores", "mov", "hq"}};
+        for (const auto& f : files) {
+            ExportSettings s;
+            s.container = QLatin1String(f.container);
+            s.video.codec = QLatin1String(f.codec);
+            if (*f.profile)
+                s.video.profile = QLatin1String(f.profile);
+            s.video.encoder = EncoderBackend::Software;
+            s.video.quality = 12;
+            if (qstrcmp(f.codec, "prores") == 0)
+                s.video.quality = 0;
+            s.audio.enabled = false;
+            s.normalize();
+            s.outputPath = dir.filePath(QStringLiteral("%1.%2").arg(
+                QLatin1String(f.codec), QLatin1String(f.container)));
+            ExportJob job(s, snap(tl), std::make_shared<MediaPathMap>());
+            job.setCompositor(gpuReady() ? m_gpu.get() : m_cpu.get());
+            const ExportResult result = job.run({});
+            QVERIFY2(result.ok, qPrintable(result.error));
+            AVFormatContext* format = nullptr;
+            QCOMPARE(avformat_open_input(&format, s.outputPath.toUtf8().constData(), nullptr,
+                         nullptr),
+                0);
+            QVERIFY(avformat_find_stream_info(format, nullptr) >= 0);
+            const AVCodecParameters* par = format->streams[0]->codecpar;
+            const QByteArray tags = QStringLiteral("%1 %2: %3 %4 %5")
+                                        .arg(QLatin1String(f.codec), QLatin1String(f.container))
+                                        .arg(int(par->color_primaries))
+                                        .arg(int(par->color_trc))
+                                        .arg(int(par->color_space))
+                                        .toUtf8();
+            const bool ok = int(par->color_primaries) == primaries
+                && int(par->color_trc) == transfer && int(par->color_space) == matrix;
+            avformat_close_input(&format);
+            QVERIFY2(ok, tags.constData());
+            // The YUV matrix matches the tag: the colour comes back.
+            media::VideoDecoder decoder;
+            QVERIFY(decoder.open(s.outputPath));
+            decoder.setRawColor(true);
+            const QImage back = decoder.frameAt(0).convertToFormat(
+                QImage::Format_ARGB32_Premultiplied);
+            const Px got = px(back, 64, 36);
+            QVERIFY2(near(got, want.r, want.g, want.b, 255, 6), describe(got));
+        }
+    }
+
+    /// The cost at 1080p, printed for the CI log; only absurd values fail.
+    void managedCost()
+    {
+        cm::ColorManagement management;
+        management.managed = true;
+        const auto params = cm::inputTransform(management, QStringLiteral("slog3"),
+            cm::SourceTag::Sdr);
+        QImage picture(1920, 1080, QImage::Format_ARGB32_Premultiplied);
+        for (int y = 0; y < picture.height(); ++y) {
+            auto* line = reinterpret_cast<QRgb*>(picture.scanLine(y));
+            for (int x = 0; x < picture.width(); ++x)
+                line[x] = qRgb(x % 256, y % 256, (x + y) % 256);
+        }
+        QImage fast = picture;
+        QElapsedTimer timer;
+        timer.start();
+        media::applyColorTransform(*params, fast); // builds the table
+        const double firstMs = double(timer.nsecsElapsed()) / 1e6;
+        fast = picture;
+        timer.restart();
+        media::applyColorTransform(*params, fast);
+        const double cpuMs = double(timer.nsecsElapsed()) / 1e6;
+        qInfo("CPU conversion, 1920x1080, first frame with the table: %.1f ms", firstMs);
+        // The 3D table agrees with the maths.
+        for (int x = 3; x < 1920; x += 97) {
+            const QRgb px0 = picture.pixel(x, 500);
+            const float in[3] {qRed(px0) / 255.f, qGreen(px0) / 255.f, qBlue(px0) / 255.f};
+            float out[3];
+            cm::cstApply(*params, in, out);
+            const QRgb got = fast.pixel(x, 500);
+            const auto byte = [](float v) {
+                return int(std::lround(std::clamp(v, 0.f, 1.f) * 255.f));
+            };
+            const Px exact {byte(out[0]), byte(out[1]), byte(out[2]), 255};
+            const Px table {qRed(got), qGreen(got), qBlue(got), 255};
+            QVERIFY2(sameLight(table, exact), describe(table) + " / " + describe(exact));
+        }
+        qInfo("CPU conversion, 1920x1080: %.1f ms", cpuMs);
+        QVERIFY(cpuMs < 2000.0);
+
+        QTemporaryDir dir;
+        const QString path = dir.filePath(QStringLiteral("big.png"));
+        QVERIFY(picture.save(path));
+        auto media = std::make_shared<MediaPathMap>();
+        media->insert(QStringLiteral("big"), path);
+        TimelineData tl = emptyTimeline(1920, 1080);
+        ClipData clip = mediaClip(tl, QStringLiteral("big"), 0, 100, 0, 4000000);
+        clip.attributes.inputColorSpace = QStringLiteral("slog3");
+        addClip(tl, TrackType::Video, 0, clip);
+        auto time = [&](Compositor& comp) {
+            auto draw = [&](int64_t frame) {
+                RenderRequest rq;
+                rq.timeline = snap(tl);
+                rq.frame = frame;
+                rq.outputs = OutputImage;
+                rq.media = media;
+                (void)comp.renderAsync(std::move(rq)).get();
+            };
+            draw(0); // decoder and shaders
+            QElapsedTimer t;
+            t.start();
+            for (int i = 1; i <= 10; ++i)
+                draw(i);
+            return double(t.nsecsElapsed()) / 1e7;
+        };
+        for (Compositor* comp : {m_cpu.get(), m_gpu.get()}) {
+            tl.colorManagement.managed = false;
+            const double plain = time(*comp);
+            tl.colorManagement.managed = true;
+            const double managed = time(*comp);
+            qInfo("%s compositor, 1920x1080 frame: unmanaged %.1f ms, managed %.1f ms",
+                comp->isGpu() ? "OpenGL" : "CPU", plain, managed);
+        }
+    }
+
+    void openGlRuns()
+    {
+        // CI draws with software OpenGL under xvfb: the GPU cases must not be skipped there.
+        if (qEnvironmentVariableIsSet("GITHUB_ACTIONS"))
+            QVERIFY(gpuReady());
     }
 };
 

@@ -119,6 +119,9 @@ struct ClipAttributes
     /// kSuperScaleAuto = as much as the timeline needs, 2 to 4 = that many times.
     int superScale = 0;
     int superScaleSharpness = 1; ///< 0 low, 1 medium, 2 high
+    /// Input Color Space in a colour managed project (core/ColorManagement.h id). Empty =
+    /// automatic, from the file's metadata. Saved as an optional key; unmanaged ignores it.
+    QString inputColorSpace;
 
     // ---- Audio ----
     ChannelFormat channelFormat = ChannelFormat::Auto;
