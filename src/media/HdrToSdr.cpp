@@ -81,6 +81,7 @@ double linearise(double e, HdrMapping mapping)
     case HdrMapping::WideGamut:
         return std::pow(std::clamp(e, 0.0, 1.0), kDisplayGamma);
     case HdrMapping::None:
+    case HdrMapping::CameraRaw:
         break;
     }
     return e;
@@ -201,7 +202,7 @@ HdrMapping hdrMappingOf(const VideoFrame& frame)
 
 std::array<float, 3> mapToSdr(std::array<float, 3> rgb, HdrMapping mapping)
 {
-    if (mapping == HdrMapping::None)
+    if (mapping == HdrMapping::None || mapping == HdrMapping::CameraRaw)
         return rgb;
     double lin[3];
     for (int i = 0; i < 3; ++i)
@@ -224,7 +225,7 @@ std::array<float, 3> mapToSdr(std::array<float, 3> rgb, HdrMapping mapping)
 
 void mapImageToSdr(QImage* image, HdrMapping mapping)
 {
-    if (!image || image->isNull() || mapping == HdrMapping::None)
+    if (!image || image->isNull() || mapping == HdrMapping::None || mapping == HdrMapping::CameraRaw)
         return;
     if (image->format() != QImage::Format_ARGB32
         && image->format() != QImage::Format_ARGB32_Premultiplied

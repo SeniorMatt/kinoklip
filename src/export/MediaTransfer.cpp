@@ -6,6 +6,7 @@
 #include "core/TimelineData.h"
 #include "export/ExportJob.h"
 #include "export/ProxyMedia.h"
+#include "media/RawDevelop.h"
 #include "media/MediaInfo.h"
 #include "media/StreamTrim.h"
 #include "render/Compositor.h"
@@ -103,6 +104,12 @@ QVector<Entry> entries(const QJsonObject& root, const QDir& baseDir, const Optio
                 e.source = candidate;
                 break;
             }
+        }
+        // The sound recorded with a DNG sequence is one of its files: copied, verified and (by a
+        // move) removed with the frames.
+        if (!e.pattern.isEmpty()) {
+            if (const QString wav = media::sidecarAudio(e.source); !wav.isEmpty())
+                e.files.append(wav);
         }
         for (const QString& f : std::as_const(e.files))
             e.bytes += sizeOf(f);
@@ -437,8 +444,12 @@ Result run(const QByteArray& projectJson, const QString& baseDir, const Options&
             const QString sub = freeName(folder, QFileInfo(e.files.first()).completeBaseName());
             if (!work.makeFolder(sub))
                 return fail(Status::Failed, tr("Cannot create %1").arg(sub));
+            const QString wav = media::sidecarAudio(e.source);
             for (const QString& file : e.files) {
-                const QString target = sub + QLatin1Char('/') + QFileInfo(file).fileName();
+                const QString target = sub + QLatin1Char('/')
+                    + (file == wav
+                            ? media::sidecarAudioName(wav, e.source, QFileInfo(sub).fileName())
+                            : QFileInfo(file).fileName());
                 if (!verifiedCopy(file, target, work, &error))
                     return failed();
                 copied.insert(keyOf(file), target);
@@ -601,12 +612,23 @@ Result run(const QByteArray& projectJson, const QString& baseDir, const Options&
     // (removeOriginals()).
     if (move) {
         const QHash<QString, QString> others = usedElsewhere(options.otherProjects);
+        // Two sequences of one folder may share its sound: it stays for the one that stays.
+        QSet<QString> needed;
+        for (const Entry& e : entries(QJsonDocument::fromJson(projectJson).object(),
+                 QDir(baseDir), Options {})) {
+            if (isSequence(e) && !newPaths.contains(e.id)) {
+                if (const QString wav = media::sidecarAudio(e.source); !wav.isEmpty())
+                    needed.insert(keyOf(wav));
+            }
+        }
         for (const Original& o : std::as_const(originals)) {
             const QString shown = QDir::toNativeSeparators(o.file);
             const QFileInfo info(o.file);
             // The permission bit too: an administrator may write to a locked file.
             if (!info.isWritable() || !info.permission(QFileDevice::WriteOwner))
                 result.notes.append(tr("%1 stays: it is read-only").arg(shown));
+            else if (needed.contains(keyOf(o.file)))
+                result.notes.append(tr("%1 stays: another clip uses it").arg(shown));
             else if (others.contains(keyOf(o.file)))
                 result.notes.append(tr("%1 stays: the project “%2” uses it too")
                         .arg(shown, others.value(keyOf(o.file))));

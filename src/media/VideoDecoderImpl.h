@@ -97,6 +97,13 @@ struct VideoDecoder::Impl
     detail::VideoFrameFactory factory;
     bool rawColor = false; ///< setRawColor()
     int imageMapping = 0; ///< lastImageMapping()
+    int pictureMapping = 0; ///< HdrMapping::CameraRaw for stills and sequences of camera RAW
+    /// Marks a wrapped picture with pictureMapping (for the automatic input color space).
+    void tag(const std::shared_ptr<const VideoFrame>& frame) const
+    {
+        if (frame && pictureMapping)
+            std::const_pointer_cast<VideoFrame>(frame)->convertedFrom = pictureMapping;
+    }
     int64_t originTs = 0; ///< stream timestamp of media time 0
     int64_t firstTs = 0; ///< earliest timestamp of the stream (seek lower bound)
     int64_t firstFrameTs = 0; ///< pts of the first decodable frame (clamp lower bound)

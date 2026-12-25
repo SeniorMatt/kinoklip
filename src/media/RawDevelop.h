@@ -60,6 +60,11 @@ struct DngTags
 /// like the frames or like the folder. Empty when there is none or the path is something else.
 [[nodiscard]] QString sidecarAudio(const QString& sequencePath);
 
+/// The name a copy of @p wav (sidecarAudio() of @p sequencePath) needs in the folder
+/// @p folderName so that it is found again: one named like the old folder follows the new one.
+[[nodiscard]] QString sidecarAudioName(
+    const QString& wav, const QString& sequencePath, const QString& folderName);
+
 /// Camera-neutral multipliers (green = 1) for a light of @p kelvin and @p tint, for a camera
 /// whose XYZ to camera matrix is @p xyzToCamera (row major).
 [[nodiscard]] std::array<float, 3> rawWhiteMultipliers(

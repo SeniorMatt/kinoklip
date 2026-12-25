@@ -113,6 +113,7 @@ bool VideoDecoder::Impl::openStill(const QString& path, const ImageHeader& heade
         info.height = info.displayHeight = loaded.image.height();
     }
     info.hasAlpha = loaded.hasAlpha;
+    pictureMapping = isRawPath(path) ? int(HdrMapping::CameraRaw) : 0;
     still = loaded.image;
     stillExtended = loaded.extended;
     isStill = true;
@@ -130,6 +131,7 @@ bool VideoDecoder::Impl::openFrameList(
     }
     info = list->info();
     frameList = std::move(list);
+    pictureMapping = isRawPath(path) ? int(HdrMapping::CameraRaw) : 0;
     // Decode frame 0 now, like openVideo(): validates the source and fixes the real size.
     if (!frameListPosition(0)) {
         setError(error, QStringLiteral("Cannot decode the first frame"));
@@ -706,6 +708,7 @@ std::shared_ptr<const VideoFrame> VideoDecoder::decodeFrame(int64_t timeUs, Accu
     if (d.isStill) {
         if (!d.stillFrame) {
             d.stillFrame = VideoFrameFactory::wrapImage(d.still, FrameMeta {}, &d.stillExtended);
+            d.tag(d.stillFrame);
         }
         d.lastReturnedUs = 0;
         return d.stillFrame;
@@ -720,6 +723,7 @@ std::shared_ptr<const VideoFrame> VideoDecoder::decodeFrame(int64_t timeUs, Accu
             meta.durationUs = d.frameList->durationUs(d.frameListIndex);
             d.frameListVideo = VideoFrameFactory::wrapImage(
                 d.frameListImage, meta, &d.frameList->extended());
+            d.tag(d.frameListVideo);
         }
         d.lastReturnedUs = d.frameList->startUs(d.frameListIndex);
         return d.frameListVideo;
@@ -797,6 +801,7 @@ QImage VideoDecoder::frameAt(int64_t timeUs, QSize maxSize, Accuracy accuracy)
     }
     if (d.isStill) {
         d.lastReturnedUs = 0;
+        d.imageMapping = d.pictureMapping;
         return d.stillAt(maxSize);
     }
     if (d.frameList) {
@@ -804,6 +809,7 @@ QImage VideoDecoder::frameAt(int64_t timeUs, QSize maxSize, Accuracy accuracy)
             return {};
         }
         d.lastReturnedUs = d.frameList->startUs(d.frameListIndex);
+        d.imageMapping = d.pictureMapping;
         return Impl::scaledCopy(d.frameListImage, maxSize, d.frameListScaled, d.frameListScaledFor);
     }
     if (!d.readAhead.empty() && accuracy == Accuracy::Exact) {

@@ -4,18 +4,22 @@
 #include "RenderTestUtil.h"
 #include "core/EffectRegistry.h"
 #include "core/MediaItem.h"
+#include "export/MediaTransfer.h"
+#include "core/MediaPool.h"
 #include "core/Serialization.h"
 #include "core/VideoEffectKeys.h"
 #include "media/AudioDecoder.h"
 #include "media/FolderScan.h"
 #include "media/ImageLoader.h"
 #include "media/MediaCache.h"
+#include "media/MediaInfo.h"
 #include "media/MediaSource.h"
 #include "media/MediaInfo.h"
 #include "media/RawDevelop.h"
 #include "media/VideoDecoder.h"
 #include "media/WavWriter.h"
 #include "pack/ProjectArchive.h"
+#include "pack/ProjectPackage.h"
 #include "render/Compositor.h"
 #include "ui/common/CameraRawForm.h"
 
@@ -295,9 +299,10 @@ media::LoadedImage develop(const QString& file, const CameraRaw& settings, bool 
 }
 
 QImage draw(Compositor& compositor, const QString& path, const CameraRaw& settings,
-    int64_t frame = 0, double exposureEffect = 0, bool exporting = true)
+    int64_t frame = 0, double exposureEffect = 0, bool exporting = true, bool managed = false)
 {
     TimelineData tl = emptyTimeline(kWidth, kHeight, {24000, 1001}); // one frame each
+    tl.colorManagement.managed = managed;
     ClipData clip = mediaClip(tl, QStringLiteral("raw"), 0, 10, 0, 400000);
     clip.attributes.cameraRaw = settings;
     if (exposureEffect != 0) {
@@ -704,6 +709,122 @@ private slots:
         timer.restart();
         QVERIFY(!develop(file, clipSettings(), true).image.isNull());
         qInfo("BENCH 4K packed, half frame, first read: %.1f ms", double(timer.nsecsElapsed()) / 1e6);
+    }
+
+    /// A colour managed project reads the developed picture as linear light: grey 18 % comes
+    /// out as 0.18^(1/2.4) in the Rec.709 gamma 2.4 timeline and output space.
+    void colourManaged()
+    {
+        QTemporaryDir dir;
+        const QString path = dir.filePath(QStringLiteral("m.dng"));
+        QVERIFY(writeDng(path, Dng {}));
+        const auto matches = [](const QImage& image) {
+            for (const int i : {1, 2}) {
+                const int expected = int(std::lround(255.0 * std::pow(kGreys[i][1], 1.0 / 2.4)));
+                if (std::abs(qGreen(strip(image, i)) - expected) > 3)
+                    return false;
+            }
+            return true;
+        };
+        Compositor cpu(Compositor::Options {.forceCpu = true});
+        Compositor gpu;
+        if (!gpu.isGpu() && qEnvironmentVariableIsSet("KK_REQUIRE_GL"))
+            QFAIL("no OpenGL, though this run is meant to have it");
+        for (Compositor* c : {&cpu, &gpu}) {
+            for (const bool exporting : {true, false}) {
+                const QImage image
+                    = draw(*c, path, CameraRaw {}, 0, 0, exporting, /*managed*/ true);
+                QVERIFY2(matches(image), exporting ? "export" : "viewer");
+            }
+            QVERIFY(near(strip(draw(*c, path, CameraRaw {}), 2), kGreys[2])); // unmanaged as before
+        }
+        // Brighter than white is still there for an effect to bring back (graphics card).
+        if (gpu.isGpu()) {
+            CameraRaw bright = clipSettings();
+            bright.exposure = 2.0;
+            bright.highlightRecovery = true;
+            const QImage back = draw(gpu, path, bright, 0, -2.0, true, true);
+            QVERIFY(matches(back));
+        }
+
+        auto& cache = media::MediaCache::instance();
+        cache.setCacheDirectory(dir.filePath(QStringLiteral("cache")));
+        cm::ColorManagement managed;
+        managed.managed = true;
+        cache.setColorManagement(managed, {});
+        QImage thumbnail;
+        QTest::qWaitFor([&] { return !(thumbnail = cache.thumbnail(path, 0, 32)).isNull(); }, 10000);
+        cache.setColorManagement({}, {});
+        QVERIFY(matches(thumbnail));
+    }
+
+    /// The sound of a DNG folder is stored in single-file projects, copied and moved by Media
+    /// Management and found again after relinking.
+    void soundGoesAlong()
+    {
+        QTemporaryDir dir;
+        QVERIFY(QDir(dir.path()).mkpath(QStringLiteral("card/shot")));
+        const QDir shot(dir.filePath(QStringLiteral("card/shot")));
+        for (const int n : {0, 1, 2})
+            QVERIFY(writeDng(shot.filePath(QStringLiteral("a_%1.dng").arg(n, 3, 10, QLatin1Char('0'))), Dng {}));
+        {
+            media::WavWriter wav;
+            QVERIFY(wav.open(shot.filePath(QStringLiteral("shot.wav")), 48000, 1, 16));
+            const std::vector<float> samples(4800, 0.25f);
+            QVERIFY(wav.write(samples.data(), 4800));
+            QVERIFY(wav.close());
+        }
+        const QString path = shot.filePath(QStringLiteral("a_%03d.dng")) + QStringLiteral("#fps=24");
+
+        QString error;
+        auto package = pack::ProjectPackage::create(dir.filePath(QStringLiteral("p.kinoklip")), &error);
+        QVERIFY2(package, qPrintable(error));
+        QVector<pack::ProjectPackage::Added> added;
+        QCOMPARE(package->addMedia({path}, &added, {}, &error), pack::Status::Ok);
+        QVERIFY(!media::sidecarAudio(added[0].path).isEmpty());
+        QVERIFY(media::mediaExists(added[0].path));
+        QVERIFY(media::probe(added[0].path).hasAudio);
+
+        MediaItem item;
+        item.id = QStringLiteral("m");
+        item.name = QStringLiteral("a");
+        item.path = path;
+        item.info = media::probe(path);
+        QVERIFY(item.info.hasAudio);
+        const QJsonObject stored {{QStringLiteral("id"), item.id}, {QStringLiteral("path"), path}};
+        const QByteArray json = QJsonDocument(QJsonObject {{QStringLiteral("mediaPool"),
+                                    QJsonObject {{QStringLiteral("items"), QJsonArray {stored}}}}})
+                                    .toJson();
+        const auto pathIn = [](const QByteArray& document) {
+            return QJsonDocument::fromJson(document).object()
+                .value(QLatin1String("mediaPool")).toObject()
+                .value(QLatin1String("items")).toArray().at(0).toObject()
+                .value(QLatin1String("path")).toString();
+        };
+        transfer::Options options;
+        options.folder = dir.filePath(QStringLiteral("copy"));
+        transfer::Result copied = transfer::run(json, dir.path(), options);
+        QVERIFY2(copied.status == pack::Status::Ok, qPrintable(copied.error));
+        QVERIFY(!media::sidecarAudio(pathIn(copied.json)).isEmpty());
+        QVERIFY(QFileInfo::exists(shot.filePath(QStringLiteral("shot.wav"))));
+
+        options.action = transfer::Action::Move;
+        options.folder = dir.filePath(QStringLiteral("moved"));
+        transfer::Result moved = transfer::run(json, dir.path(), options);
+        QVERIFY2(moved.status == pack::Status::Ok, qPrintable(moved.error));
+        transfer::removeOriginals(moved);
+        const QString there = pathIn(moved.json);
+        QVERIFY(!QFileInfo::exists(shot.filePath(QStringLiteral("shot.wav"))));
+        QVERIFY(!media::sidecarAudio(there).isEmpty());
+
+        // The folder is moved by hand: relinking finds the frames, and with them the sound.
+        QVERIFY(QDir(dir.path()).rename(QStringLiteral("moved"), QStringLiteral("elsewhere")));
+        MediaPool pool;
+        item.path = there;
+        const QString id = pool.addItem(item);
+        QCOMPARE(pool.relinkFromFolder(dir.filePath(QStringLiteral("elsewhere"))), 1);
+        QVERIFY(pool.item(id)->path.endsWith(QStringLiteral("#fps=24")));
+        QVERIFY(!media::sidecarAudio(pool.item(id)->path).isEmpty());
     }
 
     void formShowsAndChanges()

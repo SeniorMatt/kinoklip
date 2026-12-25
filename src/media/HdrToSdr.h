@@ -19,6 +19,7 @@ enum class HdrMapping {
     Hlg, ///< BT.2100 HLG, BT.2020 primaries (phones: iPhone "HDR video", Android HDR10+ HLG)
     Pq, ///< BT.2100 PQ (HDR10), BT.2020 primaries
     WideGamut, ///< SDR transfer with BT.2020 primaries: gamut conversion only
+    CameraRaw, ///< developed camera RAW: sRGB curve over linear Rec.709, shown as is
 };
 
 /// The mapping a frame needs: HLG / PQ by its transfer tag, WideGamut for SDR frames tagged
