@@ -19,7 +19,7 @@ Version 0.20.0:
 ## Next
 
 - [ ] Audio: recording and ADR, plugins, sound library
-- [ ] Audio: playback on real 5.1 and 7.1 speakers (today a stereo mix is played), and loudness of 5.1 measured with the surround weights
+- [ ] Audio: playback on real 5.1 and 7.1 speakers (today a stereo mix is played)
 - [ ] Plugins: point parameters with on-screen handles, a second input and mask inputs, multi-pass effects (a puppet-pin warp, trackers) in plugin API 2
 - [x] Color: Color Match palette: Shot Match to another clip, and a colour chart (spec 315)
 - [ ] Media: tutorials for newcomers: a start-here series in the guide and on the website (user request: "there is almost no tutorials for Kinoklip")
@@ -112,8 +112,6 @@ Version 0.20.0:
 
 ### Audio
 
-- [ ] Audio: elastic wave, console mapping, VCAs, more effects
-- [ ] Audio: Music Remixer: fit a music track to a given length by rearranging bars
 
 ### Interface
 
@@ -133,6 +131,8 @@ Version 0.20.0:
 
 ## Done
 
+- [x] Audio: Music Remixer: fit a music track to a given length by rearranging bars
+- [x] Audio: elastic wave, console mapping, VCAs, more effects
 - [x] Compositing: 3D: models with bones (skinned and morph animation), compressed glTF and FBX (user request, #82)
 - [x] Edit: Super Scale: Real-ESRGAN upscaling 2x to 4x (optional AI)
 - [x] Edit: Speed Warp: frame interpolation with a local RIFE model for retime (optional AI; Optical Flow exists)
