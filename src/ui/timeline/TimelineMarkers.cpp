@@ -215,8 +215,7 @@ void TimelineController::pasteAttributesInteractive()
 
 bool TimelineController::pasteAttributes(const PasteAttributeSet& attributes)
 {
-    const QVector<quint64> ids = effectiveSelection();
-    if (m_clipboard.isEmpty() || ids.isEmpty() || !attributes.any())
+    if (m_clipboard.isEmpty())
         return false;
     // The first copied clip of each type is the source of that type's attributes.
     const ClipData* sourceVideo = nullptr;
@@ -227,7 +226,36 @@ bool TimelineController::pasteAttributes(const PasteAttributeSet& attributes)
         if (c.type == TrackType::Audio && !sourceAudio)
             sourceAudio = &c.clip;
     }
-    return runEdit(project(), tr("Paste Attributes"), [&](TimelineData& data) {
+    return applyAttributes(attributes, sourceVideo, sourceAudio, tr("Paste Attributes"));
+}
+
+void TimelineController::removeAttributesInteractive()
+{
+    if (effectiveSelection().isEmpty())
+        return;
+    PasteAttributeSet attributes;
+    if (m_removePrompt) {
+        const auto chosen = m_removePrompt();
+        if (!chosen)
+            return;
+        attributes = *chosen;
+    }
+    removeAttributes(attributes);
+}
+
+bool TimelineController::removeAttributes(const PasteAttributeSet& attributes)
+{
+    const ClipData fresh;
+    return applyAttributes(attributes, &fresh, &fresh, tr("Remove Attributes"));
+}
+
+bool TimelineController::applyAttributes(const PasteAttributeSet& attributes,
+    const ClipData* sourceVideo, const ClipData* sourceAudio, const QString& label)
+{
+    const QVector<quint64> ids = effectiveSelection();
+    if (ids.isEmpty() || !attributes.any())
+        return false;
+    return runEdit(project(), label, [&](TimelineData& data) {
         bool changed = false;
         // Speed: each clip's own track ripples with it; the other sync-locked tracks follow
         // once per group of linked clips with the same end and length change (spec 97.15).

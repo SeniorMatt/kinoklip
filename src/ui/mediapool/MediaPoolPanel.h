@@ -285,6 +285,10 @@ public:
 
     /// Opens timeline @p uid in a tab (Project::openTab) and emits timelineOpened().
     void openTimeline(quint64 uid);
+    /// Create New Timeline Using Selected Clips: a timeline @p name in the current bin with the
+    /// media of @p ids one after the other, as one undo step, then opened. Returns its uid,
+    /// or 0 when none of @p ids can be placed.
+    quint64 newTimelineFromClips(const QStringList& ids, const QString& name);
 
 protected:
     bool eventFilter(QObject* watched, QEvent* event) override;

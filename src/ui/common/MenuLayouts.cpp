@@ -132,6 +132,7 @@ Menu editMenu()
         M("Paste Special", {
             A("edit.paste_insert", "Paste Insert"),
             A("edit.paste_attributes", "Paste Attributes…"),
+            A("edit.remove_attributes", "Remove Attributes…"),
         }),
         S(),
         A("edit.delete", "Delete"),
@@ -736,6 +737,10 @@ Menu pageMenu(const QString& pageId)
             S(),
             A("color.copy_grade", "Copy Grade"),
             A("color.paste_grade", "Paste Grade"),
+            M("Grade from Earlier Clip", {
+                A("color.grade_prior_1", "One Clip Before"),
+                A("color.grade_prior_2", "Two Clips Before"),
+            }),
             M("Reset", {
                 A("color.reset_node", "Node Grade"),
                 A("color.reset_grade", "Clip Grade"),

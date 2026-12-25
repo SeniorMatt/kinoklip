@@ -10,7 +10,7 @@ Resolve's documentation).
 - **likely**: believed correct, not verified against a running Resolve;
 - **unsure**: best guess; please correct in the keymap file (and here) if it differs.
 
-Counts: 466 commands; sure 108, likely 140, unsure 218.
+Counts: 469 commands; sure 108, likely 143, unsure 218.
 
 Mouse (EditBehaviour, Preferences > Editing): wheel scrolls the tracks vertically, Ctrl+wheel
 scrolls the timeline horizontally, Alt+wheel zooms the timeline (around the playhead by default;
@@ -278,6 +278,9 @@ that every command has an entry and that no key is used twice.
 | Sync Bin (all cameras at the playhead, Cut page) | `cut.sync_bin` | (none) | unsure | a button in Resolve's Cut page; no default key known |
 | Metronome on / off (Fairlight) | `audio.metronome` | (none) | unsure | no default key known |
 | Metronome Settings | `audio.metronome_settings` | (none) | unsure | no default key known |
+| Remove Attributes | `edit.remove_attributes` | (none) | likely | Edit > Remove Attributes in Resolve; no default key known |
+| Apply Grade from One Clip Prior | `color.grade_prior_1` | `=` | likely | Resolve's Color page key |
+| Apply Grade from Two Clips Prior | `color.grade_prior_2` | `-` | likely | Resolve's Color page key |
 | Data Burn-In | `view.data_burn_in` | (none) | unsure | Workspace > Data Burn-In in Resolve; no default key known |
 | Media Page | `view.page_media` | `Shift+2` | sure |  |
 | Cut Page | `view.page_cut` | `Shift+3` | sure |  |

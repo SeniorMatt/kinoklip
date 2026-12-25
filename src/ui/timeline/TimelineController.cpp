@@ -1662,6 +1662,7 @@ void TimelineController::connectActions()
     on("mark.add_marker", &TimelineController::addMarkerAtPlayhead);
     on("mark.modify_marker", &TimelineController::addAndModifyMarker);
     on("edit.paste_attributes", &TimelineController::pasteAttributesInteractive);
+    on("edit.remove_attributes", &TimelineController::removeAttributesInteractive);
     toggle("trim.dynamic", [this](bool on) { setDynamicTrim(on); });
     // Dynamic trim follows the playhead while the program engine plays (spec 8.17).
     connect(timeline(), &Timeline::playheadChanged, this, &TimelineController::onPlayheadMoved);

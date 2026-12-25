@@ -1226,6 +1226,8 @@ void ColorPage::connectActions()
     }
     on("color.copy_grade", [this] { m_session->copyCurrentGrade(); });
     on("color.paste_grade", [this] { m_session->pasteGrade(); });
+    on("color.grade_prior_1", [this] { m_session->applyGradeFromPrior(1); });
+    on("color.grade_prior_2", [this] { m_session->applyGradeFromPrior(2); });
     auto checkable = [this](const char* id, auto&& setter, auto&& changed) {
         QAction* a = registryAction(m_ctx, QLatin1String(id));
         if (!a)

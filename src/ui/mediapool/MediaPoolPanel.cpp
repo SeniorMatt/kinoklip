@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // MediaPoolPanel implementation: construction, views, bin list, per-bin view state, drops.
 // Context menus live in MediaPoolMenus.cpp, the undoable operations in MediaPoolOrganize.cpp.
+#include "ui/timeline/TimelineController.h"
 #include "ui/mediapool/MediaPoolPanel.h"
 #include "ui/online/OnlineImport.h"
 
@@ -1645,6 +1646,26 @@ void MediaPoolPanel::openTimeline(quint64 uid)
 {
     if (m_ctx.project->openTab(uid))
         emit timelineOpened(uid);
+}
+
+quint64 MediaPoolPanel::newTimelineFromClips(const QStringList& ids, const QString& name)
+{
+    Project* project = m_ctx.project;
+    QVector<SourceSelection> sources;
+    for (const QString& id : ids) {
+        const MediaItem* item = project->mediaPool()->item(id);
+        if (item && !item->isTimeline() && !item->isSubtitle())
+            sources.append(SourceSelection {id, 0, 0});
+    }
+    if (sources.isEmpty())
+        return 0;
+    project->beginEdit(tr("New Timeline Using Selected Clips"));
+    const quint64 uid = project->createTimeline(name, currentBin());
+    project->openTab(uid);
+    TimelineController(m_ctx).editSources(sources, SourceEditMode::AppendAtEnd);
+    project->endEdit();
+    emit timelineOpened(uid);
+    return uid;
 }
 
 // ---- OS drops onto the item area ----

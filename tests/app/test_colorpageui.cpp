@@ -1540,6 +1540,16 @@ private slots:
         QCOMPARE(f.session()->pasteGrade({f.clips[1]}), 1);
         QCOMPARE(editops::clipById(f.project.timeline()->data(), f.clips[1])->grade.nodes[0].effects,
             f.session()->currentNode()->effects);
+        // Apply Grade from One Clip Before: the next clip of the strip takes it over.
+        const QVector<quint64> strip = f.session()->stripClips();
+        QVERIFY(strip.size() > 1);
+        f.session()->gradeClip(strip[0]);
+        QVERIFY(!f.session()->applyGradeFromPrior(1)); // nothing before the first clip
+        f.session()->gradeClip(strip[1]);
+        QVERIFY(f.session()->applyGradeFromPrior(1));
+        const quint64 timeline = f.project.activeTimelineUid();
+        QVERIFY(f.project.clipGrade(timeline, strip[1])
+            == f.project.clipGrade(timeline, strip[0]));
     }
 
     void blurPalette()

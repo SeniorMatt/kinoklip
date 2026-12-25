@@ -13,6 +13,7 @@ Project through the Edit page's `TimelineController`.
 | `CutOverview.h` | the upper half of the dual timeline: the whole timeline fitted to the width, the lower timeline's range as a band, the playhead with its head in the ruler strip; click / drag moves the playhead (a click glides the playhead line, `uianim::PlayheadGlide`), with scrub audio only from the ruler strip (spec 1.28) |
 | `CutToolBar.h` | the tool bar above the dual timeline: six labelled smart edit buttons, split / ripple delete / snapping, the quick dissolve button, Fast Review, a message line, zoom |
 | `CutEditor.h` | runs a `CutEdit` (smart insert, append, ripple overwrite, close up, place on top, source overwrite) with the material of the viewer: builds the clip groups with `TimelineController::makeMediaClips()`, applies `cutedits::*` in one undo step, selects the new clips and moves the playhead to their end; `handleSourceEdit()` maps the Edit page's F9 / Shift+F10 / F12 / Shift+F12 onto the Cut versions |
+| `SyncBinView.h` | the Sync Bin: every camera of the multicam clip under the playhead in the media pool's place (`cut.sync_bin`); the selected one is what Source Overwrite places, a double-click switches the angle |
 | `FastReview.h` | Fast Review on the program engine: per-shot rate from `cutedits::fastReviewRate()`, ends on any other transport command |
 
 ## Data flow

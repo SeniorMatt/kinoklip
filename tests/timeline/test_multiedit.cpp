@@ -362,6 +362,22 @@ private slots:
         KK_VERIFY_INVARIANTS(t.f.view());
     }
 
+    void removeAttributesResetsTheChosenGroups()
+    {
+        Ctl t;
+        const quint64 v = t.put(kV1, mediaClip(0, 20));
+        t.f.project.beginEdit(QStringLiteral("speed"));
+        ops::clipById(t.f.data(), v)->speed = 2.0;
+        t.f.project.endEdit();
+        t.f.selection.setClips({v});
+        PasteAttributeSet set;
+        QVERIFY(!t.c.removeAttributes(set)); // speed is not chosen, the rest is as new
+        set.speed = true;
+        QVERIFY(t.c.removeAttributes(set));
+        QCOMPARE(ops::clipById(t.f.view(), v)->speed, 1.0);
+        KK_VERIFY_INVARIANTS(t.f.view());
+    }
+
     // Paste Attributes > Speed with Ripple: a linked pair shifts the other tracks once.
     void pasteSpeedRipplesLinkedGroupOnce()
     {

@@ -101,6 +101,7 @@ const ActionSpec kActions[] = {
     {"edit", "edit.paste",            QT_TRANSLATE_NOOP("kk::StandardActions", "&Paste")},
     {"edit", "edit.paste_insert",     QT_TRANSLATE_NOOP("kk::StandardActions", "Paste &Insert")},
     {"edit", "edit.paste_attributes", QT_TRANSLATE_NOOP("kk::StandardActions", "Paste Attri&butes…")},
+    {"edit", "edit.remove_attributes", QT_TRANSLATE_NOOP("kk::StandardActions", "Remove Attribu&tes…")},
     {"edit", "edit.ripple_cut",       QT_TRANSLATE_NOOP("kk::StandardActions", "Ripple Cu&t")},
     {"edit", "-"},
     {"edit", "edit.delete",           QT_TRANSLATE_NOOP("kk::StandardActions", "&Delete Selected")},
@@ -543,6 +544,8 @@ const ActionSpec kActions[] = {
     {"color", "-"},
     {"color", "color.copy_grade",     QT_TRANSLATE_NOOP("kk::StandardActions", "&Copy Grade")},
     {"color", "color.paste_grade",    QT_TRANSLATE_NOOP("kk::StandardActions", "&Paste Grade")},
+    {"color", "color.grade_prior_1",  QT_TRANSLATE_NOOP("kk::StandardActions", "Grade from &One Clip Before")},
+    {"color", "color.grade_prior_2",  QT_TRANSLATE_NOOP("kk::StandardActions", "Grade from T&wo Clips Before")},
 
     // ---- Audio page / mixer (own "Audio" menu) ----
     {"audio", "audio.add_bus",          QT_TRANSLATE_NOOP("kk::StandardActions", "Add &Bus"), "add"},

@@ -13,9 +13,9 @@ Kinoklip's matching panels; its workspaces (Alt+Shift+1 ...) switch Kinoklip's p
 - **likely**: believed correct, not checked against the program;
 - **unsure**: best guess; please correct it in `scripts/keymap-presets.py` if it differs.
 
-Counts: 466 commands; 87 mapped to Premiere Pro's key (sure 58, likely 22,
-unsure 7); 125 keep the default (Resolve) key; 7 have no key because
-Premiere Pro uses it for something else; 247 have no key in either.
+Counts: 469 commands; 87 mapped to Premiere Pro's key (sure 58, likely 22,
+unsure 7); 127 keep the default (Resolve) key; 7 have no key because
+Premiere Pro uses it for something else; 248 have no key in either.
 
 To change a key: edit the preset's section in `scripts/keymap-presets.py` and run it (it writes
 the JSON file and this page and stops when a key is used twice in one scope);
@@ -195,6 +195,8 @@ shares with a Premiere Pro command was removed, see the note).
 | Next Keyframe | `clip.next_keyframe` | `]` |  |
 | Make Subclip (the marked part of the source clip) | `mark.make_subclip` | `Alt+B` |  |
 | Delete Marker | `mark.delete_marker` | `Alt+M` |  |
+| Apply Grade from One Clip Prior | `color.grade_prior_1` | `=` |  |
+| Apply Grade from Two Clips Prior | `color.grade_prior_2` | `-` |  |
 | Viewer Zoom to Fit (the viewer under the pointer, else the one with focus, else all) | `view.viewer_zoom_fit` | `Z` |  |
 | Full Screen Window | `view.fullscreen` | `Ctrl+Shift+F` |  |
 | Play Reverse | `transport.play_reverse` | `Shift+Space` |  |

@@ -407,6 +407,31 @@ private slots:
         QVERIFY(filterMs < 500);
     }
 
+    void newTimelineFromSelectedClips()
+    {
+        PanelFixture f;
+        MediaPoolPanel panel(f.ctx);
+        QStringList ids;
+        for (const char* name : {"one", "two"}) {
+            MediaItem item;
+            item.path = QCoreApplication::applicationFilePath() + QLatin1String(name);
+            item.name = QLatin1String(name);
+            item.info.durationUs = 2'000'000;
+            item.info.hasVideo = true;
+            item.info.frameRate = {25, 1};
+            ids.append(f.project.mediaPool()->addItem(item));
+        }
+        const quint64 before = f.project.activeTimelineUid();
+        QCOMPARE(panel.newTimelineFromClips({}, QStringLiteral("x")), quint64(0));
+        const quint64 uid = panel.newTimelineFromClips(ids, QStringLiteral("Rushes"));
+        QVERIFY(uid != 0 && uid != before);
+        QCOMPARE(f.project.activeTimelineUid(), uid);
+        const auto& clips = f.project.timeline()->data().videoTracks[0].clips;
+        QCOMPARE(clips.size(), 2u);
+        QCOMPARE(clips[0].mediaId, ids[0]);
+        QCOMPARE(clips[1].start, clips[0].end());
+    }
+
     // Detect Scene Cuts on a source clip: stopped and closed while it reads, then read to
     // the end with a picture of every scene.
     void sceneCutDialogReadsOnAThread()

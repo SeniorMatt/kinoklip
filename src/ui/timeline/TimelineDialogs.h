@@ -37,7 +37,8 @@ namespace kk::timelinedialogs {
 bool editMarker(QWidget* parent, Marker& marker, bool clipMarker, Rational fps);
 
 /// Paste attributes: check boxes per attribute group. std::nullopt when cancelled.
-[[nodiscard]] std::optional<PasteAttributeSet> askPasteAttributes(QWidget* parent);
+[[nodiscard]] std::optional<PasteAttributeSet> askPasteAttributes(
+    QWidget* parent, bool remove = false);
 
 /// A name question in Resolve's style (New Compound Clip, New Timeline, Rename): one field
 /// prefilled with @p suggestion and selected, Cancel / @p okText. std::nullopt when cancelled.

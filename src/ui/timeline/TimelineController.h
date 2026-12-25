@@ -218,6 +218,10 @@ public:
     /// Asks which attributes to paste (Alt+V); std::nullopt = cancelled. Wired by the panel;
     /// without it every default group is pasted.
     using PasteAttributesPrompt = std::function<std::optional<PasteAttributeSet>()>;
+    void setRemoveAttributesPrompt(PasteAttributesPrompt prompt)
+    {
+        m_removePrompt = std::move(prompt);
+    }
     void setPasteAttributesPrompt(PasteAttributesPrompt prompt)
     {
         m_pastePrompt = std::move(prompt);
@@ -655,6 +659,11 @@ public slots:
     /// linked parts: video groups onto video clips, audio groups onto audio clips). One undo
     /// step. Returns whether anything changed.
     bool pasteAttributes(const PasteAttributeSet& attributes);
+    /// Remove Attributes: asks for the groups, then resets them on the selected clips.
+    void removeAttributesInteractive();
+    /// Resets the chosen attribute groups of the selected clips (with linked parts) to those
+    /// of a new clip. One undo step. Returns whether anything changed.
+    bool removeAttributes(const PasteAttributeSet& attributes);
     /// W (spec 8.17): dynamic trim mode. While on and an edit point is selected, playback
     /// (J/K/L, Space) drags the edit point along with the playhead: a roll, or a ripple trim in
     /// the trim tool. With clips selected instead it slides them (selection tool) or slips
@@ -735,6 +744,12 @@ signals:
     void multicamAngleChosen();
 
 private:
+    /// Copies the chosen groups of @p video / @p audio (either may be null) onto the
+    /// selected clips, as one undo step @p label.
+    bool applyAttributes(const PasteAttributeSet& attributes, const ClipData* video,
+        const ClipData* audio, const QString& label);
+
+private:
     void setPlayheadClamped(int64_t frame);
     /// True if the timeline has both an in and an out mark (out > in).
     [[nodiscard]] bool hasMarkedRange() const;
@@ -788,6 +803,7 @@ private:
     MatchFrameHandler m_matchFrame;
     MarkerEditor m_markerEditor;
     PasteAttributesPrompt m_pastePrompt;
+    PasteAttributesPrompt m_removePrompt;
     std::function<bool()> m_playing;
     NamePrompt m_namePrompt;
     NewTimelinePrompt m_newTimelinePrompt;

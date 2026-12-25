@@ -137,10 +137,10 @@ bool editMarker(QWidget* parent, Marker& marker, bool clipMarker, Rational fps)
     return true;
 }
 
-std::optional<PasteAttributeSet> askPasteAttributes(QWidget* parent)
+std::optional<PasteAttributeSet> askPasteAttributes(QWidget* parent, bool remove)
 {
     QDialog dialog(parent);
-    dialog.setWindowTitle(tr("Paste Attributes"));
+    dialog.setWindowTitle(remove ? tr("Remove Attributes") : tr("Paste Attributes"));
     const PasteAttributeSet defaults;
     auto* videoBox = new QGroupBox(tr("Video Attributes"));
     auto* transform = new QCheckBox(tr("Transform, Cropping and Composite"));
@@ -164,7 +164,7 @@ std::optional<PasteAttributeSet> askPasteAttributes(QWidget* parent)
     audioBox->layout()->addWidget(audioEffects);
     (new QVBoxLayout(otherBox))->addWidget(speed);
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
-    buttons->button(QDialogButtonBox::Ok)->setText(tr("Apply"));
+    buttons->button(QDialogButtonBox::Ok)->setText(remove ? tr("Remove") : tr("Apply"));
     QObject::connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
     QObject::connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
     auto* layout = new QVBoxLayout(&dialog);

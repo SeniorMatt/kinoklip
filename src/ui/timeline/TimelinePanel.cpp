@@ -142,6 +142,8 @@ TimelinePanel::TimelinePanel(AppContext& ctx, QWidget* parent)
     });
     m_controller->setPasteAttributesPrompt(
         [this] { return timelinedialogs::askPasteAttributes(this); });
+    m_controller->setRemoveAttributesPrompt(
+        [this] { return timelinedialogs::askPasteAttributes(this, true); });
     m_controller->setNamePrompt([this](const QString& title, const QString& label,
                                     const QString& suggestion, const QString& okText) {
         return timelinedialogs::askName(this, title, label, suggestion, okText);

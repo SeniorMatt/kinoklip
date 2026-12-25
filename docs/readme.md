@@ -23,6 +23,7 @@
 - [agent-guide.md](agent-guide.md): rules for coding agents
 - [behavior-spec.md](behavior-spec.md): how every feature behaves, with the tests that cover it
 - Design notes: [compositing-page.md](compositing-page.md), [color-page.md](color-page.md), [single-file-project.md](single-file-project.md)
+- [page-gaps.md](page-gaps.md): what the pages still lack compared with Resolve
 - Planning notes: [color-audio-gaps.md](color-audio-gaps.md) (Color, Audio and Compositing tutorial gaps), [bughunt-1-7.md](bughunt-1-7.md), [website-tutorial-candidates.md](website-tutorial-candidates.md) (draft, not on the website), [notes/](notes/next-color-items.md)
 - Measurements: [hw-decode-test.md](hw-decode-test.md), [resize-performance.md](resize-performance.md)
 

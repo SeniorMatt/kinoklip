@@ -34,6 +34,8 @@
 #include <QFileInfo>
 #include <QHeaderView>
 #include <QMenu>
+#include <QLineEdit>
+#include <QInputDialog>
 #include <QProgressDialog>
 #include <QCoreApplication>
 #include <QMessageBox>
@@ -498,6 +500,18 @@ void MediaPoolPanel::showItemMenu(const QPoint& globalPos)
             stored ? tr("Reveal Project File in File Manager") : tr("Reveal in File Manager"), this,
             [this, current] { revealInFileManager(current); });
         addFileRepairCommands(menu, ids, current, power);
+        if (currentItem && !currentItem->isTimeline() && !currentItem->isSubtitle()) {
+            menu.addAction(tr("New Timeline Using Selected Clips…"), this, [this, ids, current] {
+                const QStringList chosen
+                    = ensureInProject(ids.contains(current) ? ids : QStringList {current});
+                bool ok = false;
+                const QString name = QInputDialog::getText(this, tr("New Timeline"),
+                    tr("Timeline name"), QLineEdit::Normal,
+                    tr("Timeline %1").arg(m_ctx.project->timelineUids().size() + 1), &ok);
+                if (ok && !name.trimmed().isEmpty())
+                    newTimelineFromClips(chosen, name.trimmed());
+            });
+        }
         // Clip Attributes (attrs branch) of the selected file items; power bin items are
         // copied into the project first, the dialog edits project items only.
         if (currentItem && currentItem->kind == MediaItemKind::File) {

@@ -1319,6 +1319,20 @@ int ColorSession::pasteGrade(const QVector<quint64>& clipIds)
     return n;
 }
 
+bool ColorSession::applyGradeFromPrior(int back)
+{
+    const QVector<quint64> strip = stripClips();
+    const qsizetype i = strip.indexOf(clipId());
+    if (back < 1 || i < back)
+        return false;
+    const quint64 timeline = m_ctx.project->activeTimelineUid();
+    const ClipGrade grade = m_ctx.project->clipGrade(timeline, strip[i - back]);
+    const int n = m_ctx.project->setClipGrades(
+        timeline, {strip[i]}, grade, tr("Apply Grade from Earlier Clip"));
+    reload();
+    return n > 0;
+}
+
 void ColorSession::beginGesture(const QString& label)
 {
     ++m_gesture;

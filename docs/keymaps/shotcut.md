@@ -14,9 +14,9 @@ keep Kinoklip's keys or are left free where Shotcut uses the letter.
 - **likely**: believed correct, not checked against the program;
 - **unsure**: best guess; please correct it in `scripts/keymap-presets.py` if it differs.
 
-Counts: 466 commands; 32 mapped to Shotcut's key (sure 21, likely 11,
-unsure 0); 175 keep the default (Resolve) key; 8 have no key because
-Shotcut uses it for something else; 251 have no key in either.
+Counts: 469 commands; 32 mapped to Shotcut's key (sure 21, likely 11,
+unsure 0); 177 keep the default (Resolve) key; 8 have no key because
+Shotcut uses it for something else; 252 have no key in either.
 
 To change a key: edit the preset's section in `scripts/keymap-presets.py` and run it (it writes
 the JSON file and this page and stops when a key is used twice in one scope);
@@ -176,6 +176,8 @@ shares with a Shotcut command was removed, see the note).
 | Go to Out | `mark.go_to_out` | `Shift+O` |  |
 | Add and Modify Marker | `mark.modify_marker` | `Ctrl+M` |  |
 | Delete Marker | `mark.delete_marker` | `Alt+M` |  |
+| Apply Grade from One Clip Prior | `color.grade_prior_1` | `=` |  |
+| Apply Grade from Two Clips Prior | `color.grade_prior_2` | `-` |  |
 | Media Page | `view.page_media` | `Shift+2` |  |
 | Cut Page | `view.page_cut` | `Shift+3` |  |
 | Edit Page | `view.page_edit` | `Shift+4` |  |

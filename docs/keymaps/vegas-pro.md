@@ -14,9 +14,9 @@ the page keys keep Kinoklip's (Resolve's) keys.
 - **likely**: believed correct, not checked against the program;
 - **unsure**: best guess; please correct it in `scripts/keymap-presets.py` if it differs.
 
-Counts: 466 commands; 39 mapped to Vegas Pro's key (sure 17, likely 20,
-unsure 2); 170 keep the default (Resolve) key; 7 have no key because
-Vegas Pro uses it for something else; 250 have no key in either.
+Counts: 469 commands; 39 mapped to Vegas Pro's key (sure 17, likely 20,
+unsure 2); 172 keep the default (Resolve) key; 7 have no key because
+Vegas Pro uses it for something else; 251 have no key in either.
 
 To change a key: edit the preset's section in `scripts/keymap-presets.py` and run it (it writes
 the JSON file and this page and stops when a key is used twice in one scope);
@@ -182,6 +182,8 @@ shares with a Vegas Pro command was removed, see the note).
 | Go to Out | `mark.go_to_out` | `Shift+O` |  |
 | Add and Modify Marker | `mark.modify_marker` | `Ctrl+M` |  |
 | Delete Marker | `mark.delete_marker` | `Alt+M` |  |
+| Apply Grade from One Clip Prior | `color.grade_prior_1` | `=` |  |
+| Apply Grade from Two Clips Prior | `color.grade_prior_2` | `-` |  |
 | Media Page | `view.page_media` | `Shift+2` |  |
 | Cut Page | `view.page_cut` | `Shift+3` |  |
 | Edit Page | `view.page_edit` | `Shift+4` |  |

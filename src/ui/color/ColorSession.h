@@ -371,6 +371,9 @@ public:
     /// Ctrl+V: gives the copied grade to @p clipIds (empty: the strip selection, else the
     /// current clip), one undo step. Returns the number of clips changed.
     int pasteGrade(const QVector<quint64>& clipIds = {});
+    /// Gives the current clip the grade of the clip @p back places before it in the strip.
+    /// False without such a clip.
+    bool applyGradeFromPrior(int back);
 
     /// Starts / ends a drag: the commits in between are one undo step labelled @p label.
     void beginGesture(const QString& label);
