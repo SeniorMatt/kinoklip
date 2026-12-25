@@ -638,6 +638,7 @@ private slots:
         const qint64 first = timer.restart();
         (void)render(c, 6, size);
         const qint64 perFrame = timer.restart();
+        QTRY_VERIFY_WITH_TIMEOUT(!service.busy(), 60000); // the frames ahead are made as well
         const int runs = service.runs();
         service.unload();
         QCOMPARE(render(c, 6, size).isNull(), false);
