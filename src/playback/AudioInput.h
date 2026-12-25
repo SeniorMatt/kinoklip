@@ -81,8 +81,10 @@ public:
     virtual void write(const std::vector<float>& block) = 0;
 };
 
-/// Creates a monitor for input of @p sampleRate and @p channels; nullptr if it cannot.
-using AudioMonitorFactory = std::function<std::unique_ptr<AudioMonitor>(int sampleRate, int channels)>;
+/// Creates a monitor for sound of @p sampleRate and @p channels with @p bufferMs of buffer
+/// (the sound starts once that much was written); nullptr if it cannot.
+using AudioMonitorFactory = std::function<std::unique_ptr<AudioMonitor>(
+    int sampleRate, int channels, int bufferMs)>;
 
 /// QAudioSink on the default output with a short buffer.
 [[nodiscard]] AudioMonitorFactory qtAudioMonitorFactory();

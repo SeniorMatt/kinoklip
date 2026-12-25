@@ -947,7 +947,7 @@ private slots:
     {
         Fixture f;
         size_t played = 0;
-        f.vo->setMonitorFactory([&played](int, int) -> std::unique_ptr<AudioMonitor> {
+        f.vo->setMonitorFactory([&played](int, int, int) -> std::unique_ptr<AudioMonitor> {
             return std::make_unique<FakeMonitor>(&played);
         });
         QVERIFY(f.vo->arm(f.a1()));
@@ -965,7 +965,7 @@ private slots:
         QSettings().setValue(QStringLiteral("adr/preRollSeconds"), 4);
         Fixture f;
         size_t played = 0;
-        f.vo->setMonitorFactory([&played](int, int) -> std::unique_ptr<AudioMonitor> {
+        f.vo->setMonitorFactory([&played](int, int, int) -> std::unique_ptr<AudioMonitor> {
             return std::make_unique<FakeMonitor>(&played);
         });
         const int64_t second = f.frameOfUs(1000000);
@@ -1092,6 +1092,18 @@ private slots:
         QVERIFY(again.isFavourite(rain));
         QCOMPARE(again.syncPointUs(door), qint64(1000000));
         QCOMPARE(again.folders(), QStringList {sounds.path()});
+    }
+    void anUnpluggedMicrophoneEndsTheTake()
+    {
+        Fixture f;
+        QSignalSpy messages(f.vo.get(), &VoiceOverController::message);
+        QVERIFY(f.vo->arm(f.a1()));
+        QVERIFY(f.vo->startRecording());
+        f.input->feedTone(1.0);
+        f.devices = false; // gone from the list, though the stream does not say so
+        QTRY_VERIFY_WITH_TIMEOUT(!f.vo->isRecording(), 2000);
+        QVERIFY(f.vo->lastTake().clipId);
+        QVERIFY(messages.first().first().toString().contains(QLatin1String("disconnected")));
     }
 };
 

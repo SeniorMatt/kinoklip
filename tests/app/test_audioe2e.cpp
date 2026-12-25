@@ -19,6 +19,7 @@
 #include <QElapsedTimer>
 #include <QFile>
 #include <QProcess>
+#include <QSignalSpy>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QTemporaryDir>
@@ -190,7 +191,7 @@ float peakOfOutput(int ms)
     capture.terminate();
     capture.waitForFinished();
     const QByteArray bytes = capture.readAllStandardOutput();
-    int peak = bytes.isEmpty() ? -1 : 0;
+    int peak = 0; // an idle sink's monitor may deliver nothing at all: silence
     for (qsizetype i = 0; i + 1 < bytes.size(); i += 2) {
         const auto v = qint16(quint8(bytes[i]) | quint8(bytes[i + 1]) << 8);
         peak = std::max(peak, std::abs(int(v)));
@@ -290,6 +291,7 @@ private slots:
         int beepSamples = 0;
         for (size_t i = 0; i < from && i < w.ch0.size(); ++i)
             beepSamples += std::fabs(w.ch0[i]) > 0.1f && std::fabs(w.ch0[i]) < 0.5f;
+        qInfo("beep samples in the pre-roll: %d", beepSamples);
         QVERIFY2(beepSamples > w.rate / 10, qPrintable(QString::number(beepSamples)));
         // ... and the clip holds nothing but the timeline: silence and two short clicks.
         const size_t to = std::min(
@@ -353,12 +355,19 @@ private slots:
         QVERIFY(r.vo->arm(r.track(1)));
         QVERIFY(r.vo->startRecording());
         QTest::qWait(2000);
+        QSignalSpy messages(r.vo.get(), &VoiceOverController::message);
         QProcess::execute(QStringLiteral("pactl"), {QStringLiteral("unload-module"), module});
         QElapsedTimer gone;
         gone.start();
         QTRY_VERIFY_WITH_TIMEOUT(!r.vo->isRecording(), 20000);
-        qInfo("unplugged: stopped after %lld ms, %s", gone.elapsed(),
-            qPrintable(r.vo->lastMessage()));
+        QStringList inputs;
+        for (const AudioInputDevice& d : r.vo->inputs())
+            inputs << QString::fromUtf8(d.id);
+        qInfo("unplugged: stopped after %lld ms, message \"%s\", inputs left: %s", gone.elapsed(),
+            qPrintable(messages.isEmpty() ? QString() : messages.first().first().toString()),
+            qPrintable(inputs.join(QLatin1Char(' '))));
+        QVERIFY(gone.elapsed() < 6000);
+        QVERIFY(!messages.isEmpty());
         QVERIFY(!r.vo->lastMessage().isEmpty() || !r.vo->lastTake().path.isEmpty());
         QVERIFY(r.vo->lastTake().clipId);
         QVERIFY(r.vo->lastTake().sampleFrames > kRate);

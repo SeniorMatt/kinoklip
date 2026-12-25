@@ -240,6 +240,8 @@ private:
         std::unique_ptr<media::WavWriter> wav;
     };
     void openMonitor();
+    void openBeeper();
+    void checkDevicePresent();
     void openInput();
     void measureSync();
     void restoreMute();
@@ -282,6 +284,8 @@ private:
     QElapsedTimer m_clipTimer;
     QTimer m_decayTimer;
     QElapsedTimer m_levelEmit;
+    QByteArray m_openDevice; ///< id of the device the open input records from
+    QElapsedTimer m_presentChecked;
     QElapsedTimer m_lastBlock; ///< since the input last delivered
 
     /// The count-in is timed by a clock, not by counting timer ticks: a late tick (a busy event

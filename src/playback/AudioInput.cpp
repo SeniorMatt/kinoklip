@@ -199,11 +199,10 @@ private:
 class QtAudioMonitor final : public AudioMonitor
 {
 public:
-    QtAudioMonitor(const QAudioDevice& device, const QAudioFormat& format)
+    QtAudioMonitor(const QAudioDevice& device, const QAudioFormat& format, int bufferMs)
         : m_sink(device, format)
     {
-        // Room for a count-in beep; what is monitored never queues up (see write()).
-        m_sink.setBufferSize(format.sampleRate() / 5 * format.bytesPerFrame());
+        m_sink.setBufferSize(format.sampleRate() * bufferMs / 1000 * format.bytesPerFrame());
         m_bytesPerSecond = qsizetype(format.sampleRate()) * format.bytesPerFrame();
         m_io = m_sink.start();
         m_clock.start();
@@ -236,7 +235,7 @@ private:
 
 AudioMonitorFactory qtAudioMonitorFactory()
 {
-    return [](int sampleRate, int channels) -> std::unique_ptr<AudioMonitor> {
+    return [](int sampleRate, int channels, int bufferMs) -> std::unique_ptr<AudioMonitor> {
         const QAudioDevice device = QMediaDevices::defaultAudioOutput();
         QAudioFormat format;
         format.setSampleRate(sampleRate);
@@ -245,7 +244,7 @@ AudioMonitorFactory qtAudioMonitorFactory()
         if (device.isNull() || qEnvironmentVariableIsSet("KK_NO_AUDIO")
             || !device.isFormatSupported(format))
             return nullptr;
-        auto monitor = std::make_unique<QtAudioMonitor>(device, format);
+        auto monitor = std::make_unique<QtAudioMonitor>(device, format, bufferMs);
         if (!monitor->isOpen())
             return nullptr;
         return monitor;

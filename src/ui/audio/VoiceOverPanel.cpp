@@ -135,7 +135,10 @@ VoiceOverPanel::VoiceOverPanel(AppContext& ctx, QWidget* parent)
         [this](const QString& text) { m_status->setText(text); });
     connect(m_vo, &VoiceOverController::takeFinished, this,
         [this](const VoiceOverController::Take& take) {
-            m_status->setText(tr("Take %1 added.").arg(take.number));
+            // A take cut short by the device keeps saying why.
+            const QString problem = m_vo->problem();
+            m_status->setText(
+                problem.isEmpty() ? tr("Take %1 added.").arg(take.number) : problem);
         });
     if (ctx.project && ctx.project->timeline()) {
         connect(ctx.project->timeline(), &Timeline::changed, this, [this] {

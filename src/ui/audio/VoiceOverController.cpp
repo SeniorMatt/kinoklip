@@ -29,6 +29,7 @@ namespace {
 
 constexpr int kDecayMs = 33;
 constexpr int kClipHoldMs = 2000;
+constexpr int kBeepBufferMs = 150;
 constexpr const char* kBinName = "Voice Over";
 
 QString safeFileName(QString name)
@@ -328,7 +329,7 @@ void VoiceOverController::openMonitor()
     m_monitor.reset();
     if (!m_monitoring || !m_input || !m_monitorFactory)
         return;
-    m_monitor = m_monitorFactory(m_input->sampleRate(), std::max(1, m_input->channels()));
+    m_monitor = m_monitorFactory(m_input->sampleRate(), std::max(1, m_input->channels()), 40);
     if (!m_monitor)
         refuse(tr("The input cannot be played on the output device."));
 }
@@ -445,6 +446,12 @@ void VoiceOverController::openInput()
         m_input.reset();
         return;
     }
+    m_openDevice = inputFor(m_armedTrack);
+    if (m_openDevice.isEmpty()) {
+        const QList<AudioInputDevice> devices = inputs();
+        if (!devices.isEmpty())
+            m_openDevice = devices.first().id;
+    }
     m_decayTimer.start();
     openMonitor();
 }
@@ -500,6 +507,8 @@ void VoiceOverController::decay()
         m_peak = 0.0f;
     if (m_peak != before)
         emit levelChanged();
+    if (m_state == State::Recording)
+        checkDevicePresent();
     // Some devices just stop delivering when they are unplugged.
     if (m_state == State::Recording && m_lastBlock.isValid()
         && m_lastBlock.elapsed() > kSilentInputMs)
@@ -794,6 +803,8 @@ bool VoiceOverController::recordCue(quint64 cueId)
     m_ctx.project->timeline()->setPlayhead(
         std::max<int64_t>(0, cue->in - std::llround(preRoll * fps)));
     m_cue = cue;
+    if (QSettings().value(QStringLiteral("adr/beeps"), true).toBool())
+        openBeeper(); // open before the first beep is due
     if (!startRecording()) {
         m_cue.reset();
         return false;
@@ -831,14 +842,34 @@ void VoiceOverController::followCue(int64_t playhead)
 void VoiceOverController::playBeep()
 {
     ++m_beeps;
-    if (!m_beeper && m_monitorFactory)
-        m_beeper = m_monitorFactory(48000, 1);
+    openBeeper();
     if (!m_beeper)
         return;
-    std::vector<float> tone(4800); // 100 ms of 1 kHz
-    for (size_t i = 0; i < tone.size(); ++i)
+    // 100 ms of 1 kHz, then silence up to the buffer's length: a sound server starts playing
+    // only when the buffer is full.
+    std::vector<float> tone(48000 * kBeepBufferMs / 1000, 0.0f);
+    for (size_t i = 0; i < 4800; ++i)
         tone[i] = 0.3f * float(std::sin(2.0 * 3.14159265358979 * 1000.0 * double(i) / 48000.0));
     m_beeper->write(tone);
+}
+
+void VoiceOverController::openBeeper()
+{
+    if (!m_beeper && m_monitorFactory)
+        m_beeper = m_monitorFactory(48000, 1, kBeepBufferMs);
+}
+
+void VoiceOverController::checkDevicePresent()
+{
+    // A sound server may move the stream of a microphone that was unplugged to another one
+    // without a word: look for the device itself.
+    if (m_openDevice.isEmpty() || (m_presentChecked.isValid() && m_presentChecked.elapsed() < 500))
+        return;
+    m_presentChecked.start();
+    const QList<AudioInputDevice> devices = inputs();
+    if (std::none_of(devices.begin(), devices.end(),
+            [this](const AudioInputDevice& d) { return d.id == m_openDevice; }))
+        onInputFailed(tr("The microphone was disconnected. What was recorded is kept."));
 }
 
 bool VoiceOverController::chooseTake(quint64 cueId, int index)
