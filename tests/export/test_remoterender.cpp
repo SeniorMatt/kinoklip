@@ -9,6 +9,7 @@
 #include "ui/dialogs/RemoteComputersDialog.h"
 
 #include <QDir>
+#include <QElapsedTimer>
 #include <QFile>
 #include <QJsonDocument>
 #include <QLineEdit>
