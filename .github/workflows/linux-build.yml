@@ -248,6 +248,22 @@ jobs:
           compression-level: 0
           retention-days: 3
 
+      - name: Raw playback against v0.19.0
+        run: |
+          git config --global --add safe.directory '*'
+          git fetch -q --depth 1 origin tag v0.19.0
+          git worktree add -q /tmp/old v0.19.0
+          cp tests/render/test_rawplayback.cpp /tmp/old/tests/render/
+          sed -i 's/set(KK_TESTS_QUICK/set(KK_TESTS_QUICK test_rawplayback/' /tmp/old/tests/groups.cmake
+          TYPE=$(grep '^CMAKE_BUILD_TYPE' "$KK_BUILD_DIR/CMakeCache.txt" | cut -d= -f2)
+          cmake -S /tmp/old -B /tmp/old-build -G Ninja -DCMAKE_BUILD_TYPE=$TYPE > /dev/null
+          cmake --build /tmp/old-build -j4 --target test_rawplayback | tail -3
+          cmake --build "$KK_BUILD_DIR" -j4 --target test_rawplayback | tail -3
+          for i in 1 2; do
+            QT_QPA_PLATFORM=offscreen /tmp/old-build/test_rawplayback | grep BENCH
+            QT_QPA_PLATFORM=offscreen "$KK_BUILD_DIR/test_rawplayback" | grep BENCH
+          done
+
       - name: Speech test files
         if: ${{ inputs.tests != 'none' }}
         run: |
