@@ -10,7 +10,7 @@ Resolve's documentation).
 - **likely**: believed correct, not verified against a running Resolve;
 - **unsure**: best guess; please correct in the keymap file (and here) if it differs.
 
-Counts: 463 commands; sure 108, likely 140, unsure 215.
+Counts: 466 commands; sure 108, likely 140, unsure 218.
 
 Mouse (EditBehaviour, Preferences > Editing): wheel scrolls the tracks vertically, Ctrl+wheel
 scrolls the timeline horizontally, Alt+wheel zooms the timeline (around the playhead by default;
@@ -547,6 +547,9 @@ that every command has an entry and that no key is used twice.
 | Add VCA Group (one fader for several tracks) | `audio.add_vca` | (none) | unsure | Audio page mixer command; no default key known |
 | Reset Loudness Meter (integrated loudness, true peak max) | `audio.reset_loudness` | (none) | unsure | loudness meter reset button; no default key known, none assigned |
 | Float Viewer (Audio page) | `audio.float_viewer` | (none) | unsure | the Audio page viewer as a small floating window; no default key known, none assigned |
+| Voice-Over Panel | `transport.voiceover_panel` | (none) | unsure | Kinoklip's own; no default key |
+| ADR Cues (list of lines to record again) | `transport.adr_cues` | (none) | unsure | no default key known |
+| Sound Library (Audio page) | `view.toggle_sound_library` | (none) | unsure | no default key known |
 
 ## Help
 

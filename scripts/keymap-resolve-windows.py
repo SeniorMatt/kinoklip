@@ -471,6 +471,9 @@ a("audio.add_bus", "Add Bus (stereo; mono from the bus strip's menu)", [], U, "A
 a("audio.add_vca", "Add VCA Group (one fader for several tracks)", [], U, "Audio page mixer command; no default key known")
 a("audio.reset_loudness", "Reset Loudness Meter (integrated loudness, true peak max)", [], U, "loudness meter reset button; no default key known, none assigned")
 a("audio.float_viewer", "Float Viewer (Audio page)", [], U, "the Audio page viewer as a small floating window; no default key known, none assigned")
+a("transport.voiceover_panel", "Voice-Over Panel", [], U, "Kinoklip's own; no default key")
+a("transport.adr_cues", "ADR Cues (list of lines to record again)", [], U, "no default key known")
+a("view.toggle_sound_library", "Sound Library (Audio page)", [], U, "no default key known")
 
 sec("Help")
 a("help.guide_context", "Help for This (opens the user guide's article for the effect, panel or page you are on)", ["F1"], U, "Kinoklip's in-app help; F1 is the usual help key and is free in Resolve's Windows defaults as we know them")

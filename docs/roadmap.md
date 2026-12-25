@@ -18,7 +18,6 @@ Version 0.20.0:
 
 ## Next
 
-- [ ] Audio: recording and ADR, plugins, sound library
 - [ ] Audio: playback on real 5.1 and 7.1 speakers (today a stereo mix is played)
 - [ ] Plugins: point parameters with on-screen handles, a second input and mask inputs, multi-pass effects (a puppet-pin warp, trackers) in plugin API 2
 - [x] Color: Color Match palette: Shot Match to another clip, and a colour chart (spec 315)
@@ -124,6 +123,7 @@ Version 0.20.0:
 
 ## Done
 
+- [x] Audio: voice recording and ADR, LV2 and CLAP plugins, Sound Library (spec 377, 378)
 - [x] Project: collaboration on one project: a three-way merge of two copies (File > Merge Project Changes, spec 385)
 - [x] Media: Clone Tool extras: ASC MHL reports, xxHash64, a queue of jobs
 - [x] Deliver: remote rendering on another computer over SSH (spec 385)
