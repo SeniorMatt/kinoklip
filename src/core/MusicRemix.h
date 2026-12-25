@@ -15,17 +15,22 @@ namespace kk::remix {
 struct Analysis
 {
     double bpm = 0.0; ///< 0: no steady beat found
+    int beatsPerBar = 4; ///< 3 or 4
+    /// 0 ... 1: how well the whole song keeps to the grid (a free tempo scores low).
+    double confidence = 0.0;
+    [[nodiscard]] bool unsure() const { return confidence < kSureConfidence; }
     QVector<qint64> barStarts; ///< samples (48 kHz) of every bar line, the last bar's end last
     QVector<float> features; ///< kFeatures values per bar
     [[nodiscard]] int bars() const { return int(barStarts.size()) - 1; }
     [[nodiscard]] bool valid() const { return bpm > 0.0 && bars() >= 4; }
+    static constexpr double kSureConfidence = 0.6;
 };
 
-/// Values per bar: for each of its four beats 12 pitch classes, 4 band levels and the loudness.
+/// Values per bar: for each quarter of it 12 pitch classes, 4 band levels and the loudness.
 inline constexpr int kFeatures = 4 * 17;
 
-/// Tempo, bar lines (four beats to the bar) and bar features of @p frames frames of 48 kHz
-/// interleaved stereo.
+/// Tempo, bar lines (3/4 or 4/4) and bar features of @p frames frames of 48 kHz interleaved
+/// stereo. An opening or an ending without the beat is left outside the bars.
 [[nodiscard]] Analysis analyze(const float* stereo, int64_t frames);
 
 /// How differently bars @p a and @p b sound (0 = alike, about 1 or more = unrelated).
