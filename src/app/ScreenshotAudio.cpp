@@ -5,6 +5,11 @@
 #include "app/MainWindow.h"
 #include "app/pages/AudioPage.h"
 #include "app/pages/EditPage.h"
+#include "core/AudioEffectKeys.h"
+#include "core/EditOps.h"
+#include "core/EffectRegistry.h"
+#include "core/ElasticWave.h"
+#include "core/RemixOps.h"
 #include "core/MediaPool.h"
 #include "core/MixerOps.h"
 #include "core/Project.h"
@@ -36,6 +41,75 @@ namespace kk {
 namespace {
 constexpr int64_t kDemoLengthUs = 12'000'000; ///< at most this much of each file
 constexpr int kMeterSeconds = 3; ///< offline reading: the mix before the playhead
+
+/// The sections of spec 386: "audio:vca" (a group of A1 and A2), "audio:elastic" (A1 in Elastic
+/// Wave with moved points), "audio:remix" (A1 remixed longer) and "audio:dehummer", "multiband",
+/// "modulation", "fixer" (that effect on A1's clip, shown in the Inspector of the Edit page).
+/// The remix and elastic ones need sound-only media (their clips must not be linked).
+void prepareAudioTools(MainWindow& window, const QString& section)
+{
+    AppContext& ctx = window.context();
+    Timeline* timeline = ctx.project->timeline();
+    if (timeline->data().audioTracks.empty() || timeline->data().audioTracks[0].clips.empty())
+        return;
+    const quint64 clip = timeline->data().audioTracks[0].clips.front().id;
+    TimelineController* tc = window.audioPage()->timeline()->controller();
+    const QStringList effects {QStringLiteral("dehummer"), QStringLiteral("multiband"),
+        QStringLiteral("modulation"), QStringLiteral("fixer")};
+    ctx.project->beginEdit(QStringLiteral("Demo Audio Tools"));
+    TimelineData& d = timeline->mutableData();
+    quint64 remixGroup = 0;
+    if (section == QLatin1String("vca")) {
+        const int vca = mixerops::addVca(d);
+        for (size_t i = 0; i < 2 && i < d.audioTracks.size(); ++i)
+            (void)mixerops::setTrackVca(d, d.audioTracks[i].id, vca);
+    } else if (section == QLatin1String("elastic")) {
+        const int64_t length = editops::clipById(d, clip)->duration;
+        (void)elastic::addWarpPoint(d, clip, length / 3);
+        (void)elastic::addWarpPoint(d, clip, length * 2 / 3);
+        (void)elastic::moveWarpPoint(d, clip, length / 3, length / 12);
+    } else if (section == QLatin1String("remix")) {
+        // A made-up analysis (bars of two seconds): the picture does not depend on the sound.
+        remix::Analysis analysis;
+        analysis.bpm = 120.0;
+        analysis.confidence = 1.0;
+        const ClipData* c = editops::clipById(d, clip);
+        const int bars = int(double(c->duration) * d.fps.den / d.fps.num / 2.0);
+        for (int i = 0; i <= bars; ++i)
+            analysis.barStarts.append(qint64(i) * 96000);
+        analysis.features = QVector<float>(bars * remix::kFeatures, 0.5f);
+        if (remix::startRemix(d, clip, analysis)) {
+            remixGroup = editops::clipById(d, clip)->remix->group;
+            (void)remix::arrangeRemix(d, clip, c->duration * 3 / 2, 0);
+        }
+    } else if (effects.contains(section)) {
+        const std::pair<const char*, std::pair<const char*, double>> table[]
+            = {{afxid::DeHummerFx, {afxkeys::DeAmount, 80.0}},
+                {afxid::Multiband, {afxkeys::LowThreshDb, -28.0}},
+                {afxid::ModulationFx, {afxkeys::DepthPercent, 60.0}},
+                {afxid::StereoFix, {afxkeys::Balance, 25.0}}};
+        const auto& [id, value] = table[effects.indexOf(section)];
+        EffectInstance e
+            = EffectRegistry::instance().createEffect(QLatin1String(id), d.allocateId());
+        e.params.setBase(QLatin1String(value.first), value.second);
+        editops::clipById(d, clip)->effects.append(e);
+    }
+    ctx.project->endEdit();
+    ctx.project->undoStack()->setClean();
+    if (section == QLatin1String("elastic"))
+        tc->setElasticShown(clip, true);
+    if (remixGroup != 0)
+        tc->setRemixMode(remixGroup, true);
+    if (effects.contains(section)) {
+        window.setCurrentPage(QStringLiteral("edit"));
+        window.editPage()->setPanelVisible(PanelId::Inspector, true);
+        TimelineWidget* edit = window.editPage()->timeline()->timelineWidget();
+        ctx.selection->selectClip(clip);
+        QTimer::singleShot(200, edit, [edit, clip] {
+            emit edit->inspectRequested(clip, TimelineWidget::InspectTarget::Effects);
+        });
+    }
+}
 } // namespace
 
 QWidget* prepareAudioScreenshot(MainWindow& window, const QString& section, QString* error)
@@ -140,6 +214,7 @@ QWidget* prepareAudioScreenshot(MainWindow& window, const QString& section, QStr
     }
     TimelineWidget* w = page->timeline();
     QTimer::singleShot(0, w, [w] { w->zoomToFit(); });
+    prepareAudioTools(window, section);
 
     if (timeline->data().audioTracks.empty())
         return nullptr;
