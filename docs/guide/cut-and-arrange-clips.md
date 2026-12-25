@@ -107,6 +107,20 @@ playhead reach. **Ctrl+Shift+[** and **Ctrl+Shift+]** trim to the playhead the s
 
 **View > Boring Detector** washes clips that stay too long in red and very short jump cuts in yellow. **View > Boring Detector Limits…** sets both.
 
+## Start a timeline from chosen clips
+
+Select clips in the media pool, right-click and choose **New Timeline Using Selected
+Clips…**. They are placed one after the other.
+
+To clear what you changed on a clip, select it and choose **Edit > Remove Attributes…**, then
+tick what goes back to normal.
+
+## Choose a camera with the Sync Bin
+
+On the Cut page, **Cut > Sync Bin** shows every camera of the multicam clip under the
+playhead, each at that moment. Double-click one to switch the clip to it, or select it and
+use **Source Overwrite** to lay it on top.
+
 ## Markers
 
 Press **M** to put a marker on the ruler at the playhead (with a clip selected, on the clip).

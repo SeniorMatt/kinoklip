@@ -57,6 +57,11 @@ triangles and the D65 white point). **Settings** beside the menu sets the **Scal
 numbers (0 - 1023, 0 - 255, percent or 0.0 - 1.0) and the **Gain**, the brightness of the trace. To see two scopes in a separate window on any page, choose
 **View > Show Panel in Workspace > Video Scopes** (**Ctrl+Shift+W**).
 
+## Take the grade of an earlier clip
+
+Press **=** to give the current clip the grade of the clip before it, or **-** for the clip
+two before.
+
 ## Stills, albums and memories
 
 **Gallery stills** keep a grade for later, even after you have changed the clip again:
