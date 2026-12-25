@@ -6,6 +6,7 @@
 #include <QAudioSink>
 #include <QAudioSource>
 #include <QCoreApplication>
+#include <QElapsedTimer>
 #include <QIODevice>
 #include <QMediaDevices>
 #include <QtGlobal>
@@ -96,6 +97,20 @@ public:
             return false;
         }
         connect(m_io, &QIODevice::readyRead, this, &QtAudioInput::drain);
+        // Unplugged: not every sound server reports it through the stream.
+        connect(&m_devices, &QMediaDevices::audioInputsChanged, this, [this] {
+            if (!m_source)
+                return;
+            for (const QAudioDevice& d : QMediaDevices::audioInputs()) {
+                if (d.id() == m_device.id())
+                    return;
+            }
+            m_error = QCoreApplication::translate(
+                "kk::AudioInput", "The microphone was disconnected (%1).")
+                          .arg(m_device.description());
+            stop();
+            emit failed(m_error);
+        });
         connect(m_source, &QAudioSource::stateChanged, this, [this](QAudio::State state) {
             if (state == QAudio::StoppedState && m_source && m_source->error() != QAudio::NoError) {
                 m_error = QCoreApplication::translate(
@@ -116,6 +131,7 @@ public:
         m_source = nullptr;
         m_io = nullptr;
         source->disconnect(this);
+        m_devices.disconnect(this);
         source->stop();
         source->deleteLater();
     }
@@ -173,6 +189,7 @@ private:
         emit samples(block);
     }
 
+    QMediaDevices m_devices;
     QAudioDevice m_device;
     QAudioFormat m_format;
     QAudioSource* m_source = nullptr;
@@ -182,25 +199,35 @@ private:
 class QtAudioMonitor final : public AudioMonitor
 {
 public:
-    QtAudioMonitor(const QAudioDevice& device, const QAudioFormat& format)
+    QtAudioMonitor(const QAudioDevice& device, const QAudioFormat& format, int bufferMs)
         : m_sink(device, format)
     {
-        // About 20 ms: short enough to sing against.
-        m_sink.setBufferSize(format.sampleRate() / 50 * format.bytesPerFrame());
+        m_sink.setBufferSize(format.sampleRate() * bufferMs / 1000 * format.bytesPerFrame());
+        m_bytesPerSecond = qsizetype(format.sampleRate()) * format.bytesPerFrame();
         m_io = m_sink.start();
+        m_clock.start();
     }
     void write(const std::vector<float>& block) override
     {
+        // More than 60 ms still waiting: drop the block, so the monitoring does not lag.
+        // (Counted by the clock: bytesFree() does not tell that on every sound server.)
         if (!m_io)
+            return;
+        const qint64 now = m_clock.elapsed() * 1000;
+        if (m_queuedUntilUs - now > 60'000)
             return;
         const qsizetype bytes = qsizetype(block.size() * sizeof(float));
         m_io->write(reinterpret_cast<const char*>(block.data()),
             std::min(bytes, m_sink.bytesFree() / qsizetype(sizeof(float)) * qsizetype(sizeof(float))));
+        m_queuedUntilUs = std::max(m_queuedUntilUs, now) + bytes * 1'000'000 / m_bytesPerSecond;
     }
     [[nodiscard]] bool isOpen() const { return m_io != nullptr; }
 
 private:
     QAudioSink m_sink;
+    qsizetype m_bytesPerSecond = 0;
+    QElapsedTimer m_clock;
+    qint64 m_queuedUntilUs = 0; ///< on m_clock: when what was written has played
     QIODevice* m_io = nullptr;
 };
 
@@ -208,7 +235,7 @@ private:
 
 AudioMonitorFactory qtAudioMonitorFactory()
 {
-    return [](int sampleRate, int channels) -> std::unique_ptr<AudioMonitor> {
+    return [](int sampleRate, int channels, int bufferMs) -> std::unique_ptr<AudioMonitor> {
         const QAudioDevice device = QMediaDevices::defaultAudioOutput();
         QAudioFormat format;
         format.setSampleRate(sampleRate);
@@ -217,7 +244,7 @@ AudioMonitorFactory qtAudioMonitorFactory()
         if (device.isNull() || qEnvironmentVariableIsSet("KK_NO_AUDIO")
             || !device.isFormatSupported(format))
             return nullptr;
-        auto monitor = std::make_unique<QtAudioMonitor>(device, format);
+        auto monitor = std::make_unique<QtAudioMonitor>(device, format, bufferMs);
         if (!monitor->isOpen())
             return nullptr;
         return monitor;

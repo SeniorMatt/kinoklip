@@ -47,4 +47,7 @@ private:
     bool m_loading = false;
 };
 
+/// Shows the cue list of @p window (one per window).
+void openAdrPanel(AppContext& ctx, QWidget* window);
+
 } // namespace kk

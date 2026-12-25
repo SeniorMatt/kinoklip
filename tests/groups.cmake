@@ -30,6 +30,7 @@ set(KK_TESTS_FULL
 # Fast pure-logic and UI tests.
 set(KK_TESTS_QUICK
   test_quicktools
+  test_audioe2e
   test_objectremoval
   test_gizmo3d test_materials3d test_model3d test_glscene3d
   test_wheelguard test_toggleclarity

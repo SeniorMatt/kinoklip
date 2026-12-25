@@ -47,7 +47,9 @@
 #include "ui/effects/EffectActions.h"
 #include "render/FontReload.h"
 #include "render/ProjectFonts.h"
+#include "ui/audio/AdrPanel.h"
 #include "ui/audio/VoiceOverController.h"
+#include "ui/audio/VoiceOverPanel.h"
 #include "ui/common/ActionRegistry.h"
 #include "ui/common/AppContext.h"
 #include "app/Theme.h"
@@ -266,6 +268,21 @@ MainWindow::MainWindow(AppContext& ctx, const MainWindowOptions& options, QWidge
             ctx.voiceOver, &VoiceOverController::message, this, [this](const QString& text, bool) {
                 QMessageBox::warning(this, tr("Voice-Over"), text);
             });
+        connect(ctx.actions->action(QStringLiteral("transport.voiceover_panel")),
+            &QAction::triggered, this, [this, &ctx] { openVoiceOverPanel(ctx, this); });
+        connect(ctx.actions->action(QStringLiteral("transport.adr_cues")), &QAction::triggered,
+            this, [this, &ctx] { openAdrPanel(ctx, this); });
+    }
+    {
+        // The Sound Library is a column of the Audio page: showing it goes there (spec 378).
+        QAction* library = ctx.actions->action(QStringLiteral("view.toggle_sound_library"));
+        library->setCheckable(true);
+        connect(library, &QAction::triggered, this, [this](bool on) {
+            if (on)
+                setCurrentPage(QStringLiteral("audio"));
+            if (audioPage())
+                audioPage()->setSoundLibraryVisible(on);
+        });
     }
     connectTimelineExportActions(ctx, this); // File > Export (EDL, OTIO, marker lists)
     connectQuickExport(ctx, this, [this] { return deliverPage()->renderQueue(); }); // File > Export > Quick Export

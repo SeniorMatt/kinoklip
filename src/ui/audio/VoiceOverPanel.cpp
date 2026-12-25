@@ -47,6 +47,7 @@ VoiceOverPanel::VoiceOverPanel(AppContext& ctx, QWidget* parent)
     m_input->setObjectName(QStringLiteral("VoiceOverInput"));
     m_input->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
     m_input->setMinimumContentsLength(24);
+    m_input->setToolTip(tr("The microphone or line input to record from."));
     form->addRow(tr("Input"), m_input);
     m_level = new QProgressBar;
     m_level->setObjectName(QStringLiteral("VoiceOverLevel"));
@@ -56,12 +57,15 @@ VoiceOverPanel::VoiceOverPanel(AppContext& ctx, QWidget* parent)
     form->addRow(tr("Level"), m_level);
     m_track = new QComboBox;
     m_track->setObjectName(QStringLiteral("VoiceOverTrack"));
+    m_track->setToolTip(tr("The audio track the take is put on, from the playhead. A new track "
+                           "leaves the others as they are."));
     form->addRow(tr("Record onto"), m_track);
     m_countIn = new QSpinBox;
     m_countIn->setObjectName(QStringLiteral("VoiceOverPanelCountIn"));
     m_countIn->setRange(0, 10);
     m_countIn->setSuffix(tr(" s"));
     m_countIn->setSpecialValueText(tr("None"));
+    m_countIn->setToolTip(tr("Seconds counted down before the recording starts."));
     form->addRow(tr("Count-in"), m_countIn);
     m_offset = new QSpinBox;
     m_offset->setObjectName(QStringLiteral("VoiceOverPanelOffset"));
@@ -72,9 +76,13 @@ VoiceOverPanel::VoiceOverPanel(AppContext& ctx, QWidget* parent)
     form->addRow(tr("Manual offset"), m_offset);
     m_mute = new QCheckBox(tr("Mute the timeline while recording"));
     m_mute->setObjectName(QStringLiteral("VoiceOverMute"));
+    m_mute->setToolTip(tr("Silences the speakers or headphones while you speak. The project "
+                          "is not changed."));
     form->addRow(QString(), m_mute);
     auto* monitor = new QCheckBox(tr("Hear the input (use headphones)"));
     monitor->setObjectName(QStringLiteral("VoiceOverMonitor"));
+    monitor->setToolTip(tr("Plays what the input hears while this window is open. Use "
+                           "headphones, or the sound feeds back."));
     form->addRow(QString(), monitor);
     if (m_vo) {
         monitor->setChecked(m_vo->monitoring());
@@ -92,6 +100,7 @@ VoiceOverPanel::VoiceOverPanel(AppContext& ctx, QWidget* parent)
     m_record = new QPushButton;
     m_record->setObjectName(QStringLiteral("VoiceOverRecord"));
     m_record->setAutoDefault(false);
+    m_record->setToolTip(tr("Starts the count-in and the recording, or stops it."));
     layout->addWidget(m_record);
 
     connect(m_countIn, &QSpinBox::valueChanged, this,
@@ -126,7 +135,10 @@ VoiceOverPanel::VoiceOverPanel(AppContext& ctx, QWidget* parent)
         [this](const QString& text) { m_status->setText(text); });
     connect(m_vo, &VoiceOverController::takeFinished, this,
         [this](const VoiceOverController::Take& take) {
-            m_status->setText(tr("Take %1 added.").arg(take.number));
+            // A take cut short by the device keeps saying why.
+            const QString problem = m_vo->problem();
+            m_status->setText(
+                problem.isEmpty() ? tr("Take %1 added.").arg(take.number) : problem);
         });
     if (ctx.project && ctx.project->timeline()) {
         connect(ctx.project->timeline(), &Timeline::changed, this, [this] {
@@ -269,6 +281,16 @@ void VoiceOverPanel::hideEvent(QHideEvent* event)
     QDialog::hideEvent(event);
 }
 
+void openVoiceOverPanel(AppContext& ctx, QWidget* window)
+{
+    auto* panel = window->findChild<VoiceOverPanel*>();
+    if (!panel)
+        panel = new VoiceOverPanel(ctx, window);
+    panel->show();
+    panel->raise();
+    panel->activateWindow();
+}
+
 QToolButton* makeVoiceOverButton(AppContext& ctx, QWidget* parent, int iconSize)
 {
     auto* button = new QToolButton(parent);
@@ -292,13 +314,7 @@ QToolButton* makeVoiceOverButton(AppContext& ctx, QWidget* parent, int iconSize)
             p.drawLine(QPointF(w * 0.34, h * 0.9), QPointF(w * 0.66, h * 0.9));
         }));
     QObject::connect(button, &QToolButton::clicked, button, [&ctx, button] {
-        QWidget* window = button->window();
-        auto* panel = window->findChild<VoiceOverPanel*>();
-        if (!panel)
-            panel = new VoiceOverPanel(ctx, window);
-        panel->show();
-        panel->raise();
-        panel->activateWindow();
+        openVoiceOverPanel(ctx, button->window());
     });
     return button;
 }

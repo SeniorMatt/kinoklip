@@ -10,6 +10,7 @@ class QSplitter;
 namespace kk {
 
 struct AppContext;
+class SoundLibraryPanel;
 class AudioTransportRow;
 class AutomationBar;
 class EffectsLibraryPanel;
@@ -44,6 +45,9 @@ class AudioPage : public Page
 {
     Q_OBJECT
 public:
+    /// Shows or hides the Sound Library (spec 378); remembered with the page layout.
+    void setSoundLibraryVisible(bool visible);
+    [[nodiscard]] SoundLibraryPanel* soundLibrary() const { return m_library; }
     /// Builds the page; @p controller is the Edit page's timeline controller (not owned).
     AudioPage(AppContext& ctx, TimelineController* controller, QWidget* parent = nullptr);
     ~AudioPage() override;
@@ -101,6 +105,7 @@ private:
     AutomationBar* m_automationBar = nullptr; ///< Off / Read / Touch / Latch / Write / Trim
     EffectsLibraryPanel* m_effects = nullptr;
     InspectorPanel* m_inspector = nullptr;
+    SoundLibraryPanel* m_library = nullptr; ///< left of the rest, hidden until asked for
     QSplitter* m_outer = nullptr; ///< horizontal: Effects Library | the rest | Inspector
     QSplitter* m_main = nullptr; ///< vertical: top row | bottom row
     QSplitter* m_topRow = nullptr; ///< viewer | meters

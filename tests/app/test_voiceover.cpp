@@ -17,6 +17,7 @@
 #include "playback/MonitorControls.h"
 #include "ui/audio/VoiceOverPanel.h"
 #include "ui/audio/AdrPanel.h"
+#include "ui/audio/SoundLibraryPanel.h"
 #include "ui/audio/MixerPanel.h"
 #include "ui/audio/MixerStrip.h"
 #include "ui/audio/VoiceOverController.h"
@@ -32,6 +33,8 @@
 #include <QCheckBox>
 #include <QComboBox>
 #include <QElapsedTimer>
+#include <QLabel>
+#include <QLineEdit>
 #include <QPushButton>
 #include <QSpinBox>
 #include <QFile>
@@ -70,7 +73,7 @@ public:
         return true;
     }
     void stop() override { started = false; }
-    int sampleRate() const override { return kRate; }
+    int sampleRate() const override { return rate; }
     int channels() const override { return m_channels; }
     qint64 latencyUs() const override { return m_latencyUs; }
 
@@ -99,6 +102,7 @@ public:
     }
 
     bool started = false;
+    int rate = kRate;
 
 private:
     int m_channels;
@@ -943,7 +947,7 @@ private slots:
     {
         Fixture f;
         size_t played = 0;
-        f.vo->setMonitorFactory([&played](int, int) -> std::unique_ptr<AudioMonitor> {
+        f.vo->setMonitorFactory([&played](int, int, int) -> std::unique_ptr<AudioMonitor> {
             return std::make_unique<FakeMonitor>(&played);
         });
         QVERIFY(f.vo->arm(f.a1()));
@@ -961,7 +965,7 @@ private slots:
         QSettings().setValue(QStringLiteral("adr/preRollSeconds"), 4);
         Fixture f;
         size_t played = 0;
-        f.vo->setMonitorFactory([&played](int, int) -> std::unique_ptr<AudioMonitor> {
+        f.vo->setMonitorFactory([&played](int, int, int) -> std::unique_ptr<AudioMonitor> {
             return std::make_unique<FakeMonitor>(&played);
         });
         const int64_t second = f.frameOfUs(1000000);
@@ -1002,6 +1006,104 @@ private slots:
         Project again;
         QVERIFY(again.load(file));
         QVERIFY(again.timeline()->data().adrCues == f.data().adrCues);
+    }
+    void anotherSampleRateIsRecordedAsItIs()
+    {
+        Fixture f;
+        QVERIFY(f.vo->arm(f.a1()));
+        f.input->rate = 44100;
+        QVERIFY(f.vo->startRecording());
+        for (int i = 0; i < 100; ++i)
+            f.input->feedConstant(0.2f, 441);
+        f.vo->stopRecording();
+        const auto take = f.vo->lastTake();
+        QCOMPARE(take.sampleRate, 44100);
+        QCOMPARE(Fixture::readWav(take.path).rate, 44100);
+        QCOMPARE(take.clipDuration, f.data().fps.num / f.data().fps.den); // one second
+    }
+
+    void aSilentlyGoneMicrophoneKeepsTheTake()
+    {
+        Fixture f;
+        QSignalSpy messages(f.vo.get(), &VoiceOverController::message);
+        QVERIFY(f.vo->arm(f.a1()));
+        QVERIFY(f.vo->startRecording());
+        f.input->feedTone(1.0);
+        QTRY_VERIFY_WITH_TIMEOUT(!f.vo->isRecording(), 8000); // no more blocks arrive
+        QVERIFY(f.vo->lastTake().clipId);
+        QVERIFY(!messages.isEmpty());
+    }
+
+    void panelWithoutAnyMicrophoneSaysSo()
+    {
+        Fixture f;
+        f.devices = false;
+        const size_t tracks = f.data().audioTracks.size();
+        VoiceOverPanel panel(f.ctx);
+        panel.show();
+        auto* status = panel.findChild<QLabel*>(QStringLiteral("VoiceOverStatus"));
+        QVERIFY(status && status->text().contains(QLatin1String("No microphone")));
+        auto* target = panel.findChild<QComboBox*>(QStringLiteral("VoiceOverTrack"));
+        target->setCurrentIndex(0);
+        panel.findChild<QPushButton*>(QStringLiteral("VoiceOverRecord"))->click();
+        QCOMPARE(f.data().audioTracks.size(), tracks);
+        QVERIFY(!f.vo->isRecording());
+    }
+    void soundLibraryListsSearchesAndInserts()
+    {
+        Fixture f;
+        QTemporaryDir sounds;
+        QDir(sounds.path()).mkpath(QStringLiteral("doors"));
+        const QString door = sounds.filePath(QStringLiteral("doors/slam.wav"));
+        const QString rain = sounds.filePath(QStringLiteral("rain.wav"));
+        for (const QString& path : {door, rain}) {
+            media::WavWriter w;
+            QVERIFY(w.open(path, kRate, 1, 16));
+            const std::vector<float> block(kRate, 0.2f);
+            w.write(block.data(), kRate);
+            w.write(block.data(), kRate);
+        }
+        SoundLibraryPanel library(f.ctx);
+        library.addFolder(sounds.path());
+        QTRY_COMPARE(library.listed().size(), 2);
+        library.findChild<QLineEdit*>(QStringLiteral("SoundSearch"))->setText(QStringLiteral("door"));
+        QCOMPARE(library.listed(), QStringList {door});
+        library.findChild<QLineEdit*>(QStringLiteral("SoundSearch"))->clear();
+        library.setFavourite(rain, true);
+        library.findChild<QCheckBox*>(QStringLiteral("SoundOnlyFavourites"))->setChecked(true);
+        QCOMPARE(library.listed(), QStringList {rain});
+
+        const int64_t second = f.frameOfUs(1000000);
+        f.project.timeline()->setPlayhead(5 * second);
+        library.setSyncPointUs(door, 1000000); // lands on the playhead
+        const int steps = f.steps();
+        QVERIFY(library.insert(door));
+        QCOMPARE(f.steps(), steps + 1);
+        QCOMPARE(f.data().audioTracks[0].clips.size(), size_t(1));
+        QCOMPARE(f.data().audioTracks[0].clips.front().start, 4 * second);
+        QVERIFY(library.insert(door)); // no room on A1: another track, the same pool item
+        QCOMPARE(f.data().audioTracks[1].clips.size(), size_t(1));
+        f.project.undo();
+        f.project.undo();
+        QVERIFY(f.data().audioTracks[0].clips.empty());
+
+        // Favourites and sync points are kept for the user.
+        SoundLibraryPanel again(f.ctx);
+        QVERIFY(again.isFavourite(rain));
+        QCOMPARE(again.syncPointUs(door), qint64(1000000));
+        QCOMPARE(again.folders(), QStringList {sounds.path()});
+    }
+    void anUnpluggedMicrophoneEndsTheTake()
+    {
+        Fixture f;
+        QSignalSpy messages(f.vo.get(), &VoiceOverController::message);
+        QVERIFY(f.vo->arm(f.a1()));
+        QVERIFY(f.vo->startRecording());
+        f.input->feedTone(1.0);
+        f.devices = false; // gone from the list, though the stream does not say so
+        QTRY_VERIFY_WITH_TIMEOUT(!f.vo->isRecording(), 2000);
+        QVERIFY(f.vo->lastTake().clipId);
+        QVERIFY(messages.first().first().toString().contains(QLatin1String("disconnected")));
     }
 };
 

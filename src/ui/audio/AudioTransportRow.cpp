@@ -202,13 +202,7 @@ AudioTransportRow::AudioTransportRow(AppContext& ctx, MixerController* mixer, QW
         adr->setAutoRaise(true);
         adr->setFocusPolicy(Qt::NoFocus);
         connect(adr, &QToolButton::clicked, adr, [&ctx, adr] {
-            QWidget* window = adr->window();
-            auto* panel = window->findChild<AdrPanel*>();
-            if (!panel)
-                panel = new AdrPanel(ctx, window);
-            panel->show();
-            panel->raise();
-            panel->activateWindow();
+            openAdrPanel(ctx, adr->window());
         });
         buttons->addWidget(adr);
     }
@@ -231,6 +225,15 @@ AudioTransportRow::AudioTransportRow(AppContext& ctx, MixerController* mixer, QW
         connect(click, &QToolButton::toggled, click,
             [](bool on) { Metronome::shared().setOn(on); });
         buttons->addWidget(click);
+    }
+    if (ctx.actions && ctx.actions->contains(QStringLiteral("view.toggle_sound_library"))) {
+        auto* library = new QToolButton(row);
+        library->setObjectName(QStringLiteral("AudioSoundLibraryButton"));
+        library->setDefaultAction(
+            ctx.actions->action(QStringLiteral("view.toggle_sound_library")));
+        library->setAutoRaise(true);
+        library->setFocusPolicy(Qt::NoFocus);
+        buttons->addWidget(library);
     }
     h->addLayout(buttons);
     h->addStretch(1);

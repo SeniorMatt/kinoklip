@@ -53,6 +53,9 @@ private:
     bool m_armedByPanel = false;
 };
 
+/// Shows the panel of @p window (one per window).
+void openVoiceOverPanel(AppContext& ctx, QWidget* window);
+
 /// The microphone button of a timeline tool bar: opens the panel (one per window).
 [[nodiscard]] QToolButton* makeVoiceOverButton(AppContext& ctx, QWidget* parent, int iconSize);
 

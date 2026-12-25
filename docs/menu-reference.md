@@ -456,6 +456,9 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 | Stop | K | Stops playback. |
 | Shuttle Forward | L | Plays forwards; each further press doubles the speed. |
 | Record Voice-Over | Ctrl+Alt+R | Counts in, then plays the timeline from the playhead and records the microphone onto the armed audio track. Press Space or Stop to end the take. |
+| Voice-Over Panel |  | Opens the Voice-Over window: input, level, target track, count-in and the Record button. |
+| ADR Cues |  | Opens the cue list for re-recording dialogue: lines with in and out points, recorded one at a time in takes. |
+| Sound Library (toggle) |  | Shows the Sound Library on the Audio page: the sounds of your folders, to search, preview and insert at the playhead. |
 | Previous Frame | Left | Moves the playhead back one frame. |
 | Next Frame | Right | Moves the playhead forward one frame. |
 | Back One Second | Shift+Left | Moves the playhead back one second. |
@@ -1050,6 +1053,9 @@ Preferences > UI Settings > Menu layout offers the menus above (Resolve, the def
 | Entry | Shortcut (default Resolve keymap) | What it does |
 |---|---|---|
 | Record Voice-Over… | Ctrl+Alt+R | Counts in, then plays the timeline from the playhead and records the microphone onto the armed audio track. Press Space or Stop to end the take. |
+| Voice-Over Panel… |  | Opens the Voice-Over window: input, level, target track, count-in and the Record button. |
+| ADR Cues… |  | Opens the cue list for re-recording dialogue: lines with in and out points, recorded one at a time in takes. |
+| Sound Library (toggle) |  | Shows the Sound Library on the Audio page: the sounds of your folders, to search, preview and insert at the playhead. |
 | Normalize Levels… |  | Opens a box to change the sound level of the selected clips to a target level. |
 | Remix Music |  | Finds the bars of the selected music clip so its end can be dragged to a new length. |
 | Audio Scrubbing (toggle) | Shift+S | Play a short piece of the sound while the playhead is dragged or stepped |

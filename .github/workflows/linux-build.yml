@@ -127,7 +127,7 @@ jobs:
             libkf6colorscheme-dev libkf6iconthemes-dev breeze breeze-icon-theme \
             libavformat-dev libavcodec-dev libavutil-dev libswscale-dev libswresample-dev \
             libavfilter-dev libheif-dev libraw-dev liblilv-dev lv2-dev \
-            ffmpeg kde-style-breeze-data locales
+            ffmpeg kde-style-breeze-data locales pulseaudio pulseaudio-utils
           # A locale with a decimal comma for the tests that check numbers in files are read the same.
           localedef -i de_DE -f UTF-8 de_DE.UTF-8
           # ONNX Runtime (Background Removal): Microsoft's release (MIT, CPU), pinned and checked.
@@ -284,6 +284,26 @@ jobs:
             KK_REQUIRE_GL=1 QT_QPA_PLATFORM=xcb xvfb-run -a -s '-screen 0 1920x1080x24' \
               "$KK_BUILD_DIR/test_cameraraw"
           fi
+
+      # Recording through the real audio path (spec 377.16): a sound server with two null sinks.
+      # "kkloop" hears the speakers (the monitor of kkout), "kkmic" hears another room (kkroom).
+      - name: Recording sync on a sound server
+        if: ${{ !cancelled() && inputs.tests != 'none' && inputs.tests != 'leaks' }}
+        run: |
+          export XDG_RUNTIME_DIR=/tmp/kk-pulse HOME=/tmp/kk-pulse
+          mkdir -m 700 -p "$XDG_RUNTIME_DIR"
+          pulseaudio -n --exit-idle-time=-1 -L module-native-protocol-unix > /tmp/kk-pulse.log 2>&1 &
+          export PULSE_SERVER="unix:$XDG_RUNTIME_DIR/pulse/native"
+          timeout 30 sh -c 'until pactl info >/dev/null 2>&1; do sleep 1; done' || { cat /tmp/kk-pulse.log; exit 1; }
+          pactl load-module module-null-sink sink_name=kkout
+          pactl load-module module-null-sink sink_name=kkroom
+          pactl load-module module-remap-source source_name=kkloop master=kkout.monitor
+          pactl load-module module-remap-source source_name=kkmic master=kkroom.monitor
+          pactl load-module module-remap-source source_name=kkusb master=kkroom.monitor
+          pactl set-default-sink kkout
+          pactl set-default-source kkloop
+          cmake --build "$KK_BUILD_DIR" -j"$KK_JOBS" --target test_audioe2e
+          KK_AUDIO_E2E=1 QT_QPA_PLATFORM=offscreen ctest --test-dir "$KK_BUILD_DIR" -R '^test_audioe2e$' -V
 
       - name: Timeline speed numbers
         if: ${{ !cancelled() && inputs.tests != 'none' }}
