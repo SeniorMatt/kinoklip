@@ -599,7 +599,7 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
         // Edit Subclip / Detect Scene Cuts of the first video file of the media pool.
         QString video;
         for (const MediaItem& m : ctx.project->mediaPool()->state().items) {
-            if (video.isEmpty() && m.kind == MediaItemKind::Video && !m.isSubclip())
+            if (video.isEmpty() && m.kind == MediaItemKind::File && m.info.hasVideo && !m.info.isStillImage && !m.isSubclip())
                 video = m.id;
         }
         if (video.isEmpty()) {
@@ -637,7 +637,7 @@ int runScreenshot(MainWindow& window, const QString& target, const QString& pngP
         // The Cut page's Sync Bin over a multicam clip of the project's video files.
         QVector<multicam::AngleSource> sources;
         for (const MediaItem& m : ctx.project->mediaPool()->state().items) {
-            if (m.kind == MediaItemKind::Video && !m.isSubclip() && sources.size() < 4)
+            if (m.kind == MediaItemKind::File && m.info.hasVideo && !m.info.isStillImage && !m.isSubclip() && sources.size() < 4)
                 sources.append({m.id, multicam::defaultAngleName(m.name), m.info, 0, 0});
         }
         const ProjectSettings settings = ctx.project->settings();
