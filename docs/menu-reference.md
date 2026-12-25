@@ -420,8 +420,6 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 | Viewer > On-Screen Mask Controls (toggle) |  | Shows controls in the viewer to edit the masks of the selected clip. |
 | Viewer > On-Screen Crop Controls (toggle) |  | Shows controls in the viewer to crop the selected clip. |
 | Viewer > On-Screen Dynamic Zoom Controls (toggle) |  | Shows controls in the viewer to set the start and end framing of dynamic zoom. |
-| Boring Detector (toggle) |  | Marks clips that stay too long and jump cuts that are too short in the timeline. |
-| Boring Detector Limits… |  | Sets how long a clip may stay and how short a shot may be before it is marked. |
 | Viewer Overlays > Show Rulers (toggle) |  | Shows rulers along the top and left edges of the viewer picture; new guides are dragged out of them. |
 | Viewer Overlays > Guides > Show Guides (toggle) |  | Shows or hides the guides over the viewer picture. |
 | Viewer Overlays > Guides > Lock Guides (toggle) |  | Locks the guides so they cannot be moved by accident. |
@@ -502,6 +500,8 @@ Shortcuts are the defaults of the Resolve keymap (Windows); another keyboard pro
 | Full Screen Window (toggle) | Ctrl+Shift+F | Makes the window fill the whole screen. |
 | Reset UI Layout |  | Puts the panels of every page back to their default places and sizes. |
 | Data Burn-In… |  | Draws timecode, names, the date, text or a logo over the viewer and the export. |
+| Boring Detector (toggle) |  | Marks clips that stay too long and jump cuts that are too short in the timeline. |
+| Boring Detector Limits… |  | Sets how long a clip may stay and how short a shot may be before it is marked. |
 | Floating Panels |  | Lists the panels of this page; choosing one opens it in its own window or docks it again. |
 | Dual Screen > On (toggle) |  | Floats the viewers and scopes of every page onto the second screen; the timeline and the media pool stay on the first. |
 | Dual Screen > Off (toggle) |  | Docks every floating panel back into its page. |

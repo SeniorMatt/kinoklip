@@ -14,9 +14,9 @@ the page keys keep Kinoklip's (Resolve's) keys.
 - **likely**: believed correct, not checked against the program;
 - **unsure**: best guess; please correct it in `scripts/keymap-presets.py` if it differs.
 
-Counts: 453 commands; 39 mapped to Vegas Pro's key (sure 17, likely 20,
-unsure 2); 169 keep the default (Resolve) key; 7 have no key because
-Vegas Pro uses it for something else; 238 have no key in either.
+Counts: 459 commands; 39 mapped to Vegas Pro's key (sure 17, likely 20,
+unsure 2); 170 keep the default (Resolve) key; 7 have no key because
+Vegas Pro uses it for something else; 243 have no key in either.
 
 To change a key: edit the preset's section in `scripts/keymap-presets.py` and run it (it writes
 the JSON file and this page and stops when a key is used twice in one scope);
@@ -174,6 +174,7 @@ shares with a Vegas Pro command was removed, see the note).
 | Next Keyframe | `clip.next_keyframe` | `]` |  |
 | Mark Clip | `mark.clip` | `X` |  |
 | Mark Selection | `mark.selection` | `Shift+A` |  |
+| Make Subclip (the marked part of the source clip) | `mark.make_subclip` | `Alt+B` |  |
 | Clear In | `mark.clear_in` | `Alt+I` |  |
 | Clear Out | `mark.clear_out` | `Alt+O` |  |
 | Clear In and Out | `mark.clear_both` | `Alt+X` |  |

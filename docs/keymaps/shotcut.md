@@ -14,9 +14,9 @@ keep Kinoklip's keys or are left free where Shotcut uses the letter.
 - **likely**: believed correct, not checked against the program;
 - **unsure**: best guess; please correct it in `scripts/keymap-presets.py` if it differs.
 
-Counts: 453 commands; 32 mapped to Shotcut's key (sure 21, likely 11,
-unsure 0); 174 keep the default (Resolve) key; 8 have no key because
-Shotcut uses it for something else; 239 have no key in either.
+Counts: 459 commands; 32 mapped to Shotcut's key (sure 21, likely 11,
+unsure 0); 175 keep the default (Resolve) key; 8 have no key because
+Shotcut uses it for something else; 244 have no key in either.
 
 To change a key: edit the preset's section in `scripts/keymap-presets.py` and run it (it writes
 the JSON file and this page and stops when a key is used twice in one scope);
@@ -168,6 +168,7 @@ shares with a Shotcut command was removed, see the note).
 | Previous Keyframe | `clip.prev_keyframe` | `[` |  |
 | Next Keyframe | `clip.next_keyframe` | `]` |  |
 | Mark Selection | `mark.selection` | `Shift+A` |  |
+| Make Subclip (the marked part of the source clip) | `mark.make_subclip` | `Alt+B` |  |
 | Clear In | `mark.clear_in` | `Alt+I` |  |
 | Clear Out | `mark.clear_out` | `Alt+O` |  |
 | Clear In and Out | `mark.clear_both` | `Alt+X` |  |

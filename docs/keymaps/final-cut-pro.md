@@ -16,9 +16,9 @@ leaves a gap.
 - **likely**: believed correct, not checked against the program;
 - **unsure**: best guess; please correct it in `scripts/keymap-presets.py` if it differs.
 
-Counts: 453 commands; 88 mapped to Final Cut Pro's key (sure 75, likely 12,
-unsure 1); 124 keep the default (Resolve) key; 9 have no key because
-Final Cut Pro uses it for something else; 232 have no key in either.
+Counts: 459 commands; 88 mapped to Final Cut Pro's key (sure 75, likely 12,
+unsure 1); 125 keep the default (Resolve) key; 9 have no key because
+Final Cut Pro uses it for something else; 237 have no key in either.
 
 To change a key: edit the preset's section in `scripts/keymap-presets.py` and run it (it writes
 the JSON file and this page and stops when a key is used twice in one scope);
@@ -198,6 +198,7 @@ shares with a Final Cut Pro command was removed, see the note).
 | Retime Curve (opens the clip's retime curve in the curve editor) | `clip.retime_curve` | `Ctrl+Shift+R` |  |
 | Link / Unlink Clips | `clip.link` | `Ctrl+Alt+L` |  |
 | Mark Selection | `mark.selection` | `Shift+A` |  |
+| Make Subclip (the marked part of the source clip) | `mark.make_subclip` | `Alt+B` |  |
 | Media Page | `view.page_media` | `Shift+2` |  |
 | Cut Page | `view.page_cut` | `Shift+3` |  |
 | Edit Page | `view.page_edit` | `Shift+4` |  |

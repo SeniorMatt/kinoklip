@@ -14,9 +14,9 @@ X extracts, V splices in, B overwrites) and M , . / trim. I and O mark too.
 - **likely**: believed correct, not checked against the program;
 - **unsure**: best guess; please correct it in `scripts/keymap-presets.py` if it differs.
 
-Counts: 453 commands; 43 mapped to Media Composer's key (sure 35, likely 6,
-unsure 2); 157 keep the default (Resolve) key; 13 have no key because
-Media Composer uses it for something else; 240 have no key in either.
+Counts: 459 commands; 43 mapped to Media Composer's key (sure 35, likely 6,
+unsure 2); 158 keep the default (Resolve) key; 13 have no key because
+Media Composer uses it for something else; 245 have no key in either.
 
 To change a key: edit the preset's section in `scripts/keymap-presets.py` and run it (it writes
 the JSON file and this page and stops when a key is used twice in one scope);
@@ -176,6 +176,7 @@ shares with a Media Composer command was removed, see the note).
 | Previous Keyframe | `clip.prev_keyframe` | `[` |  |
 | Next Keyframe | `clip.next_keyframe` | `]` |  |
 | Mark Selection | `mark.selection` | `Shift+A` |  |
+| Make Subclip (the marked part of the source clip) | `mark.make_subclip` | `Alt+B` |  |
 | Add and Modify Marker | `mark.modify_marker` | `Ctrl+M` |  |
 | Delete Marker | `mark.delete_marker` | `Alt+M` |  |
 | Media Page | `view.page_media` | `Shift+2` |  |
