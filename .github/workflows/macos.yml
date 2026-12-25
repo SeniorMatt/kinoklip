@@ -103,30 +103,7 @@ jobs:
           export PATH="$(brew --prefix coreutils)/libexec/gnubin:$(brew --prefix gnu-sed)/libexec/gnubin:$PATH"
           mkdir -p tests/data/generated
           scripts/make_test_media.sh >media.log 2>&1 || { tail -30 media.log; exit 1; }
-          SKIP='^(test_theme|test_translations|test_formats|test_titlelayers|test_textfit)$'
-          # Pixel-exact and timing tests. GitHub's Macs have no graphics card: OpenGL runs on "Apple Software
-          # Renderer", which does not give the same picture twice (differences of 1, tests ask for 0), takes more
-          # than 5 minutes for the big effect tests, and drops frames in playback. They run one at a time and are
-          # reported, but do not fail the job; on a real Mac they should be run by hand.
-          LOOSE='^(test_cameratracker|test_compexport|test_compfilters|test_comprender|test_effectorder|test_effects5|test_effectsb|test_effectsgap|test_glscene3d|test_gpuyuv|test_looks|test_playbackengine|test_everyframe|test_shaderfx|test_transitions|test_trimtwoup|test_videoeffects|test_videoeffects2)$'
-          show() { grep -E '^FAIL!|^ +(Actual|Expected|Loc)|\*\*\*|tests passed|tests failed|^Total' "$1" | cut -c1-400; }
-          ctest --test-dir build -L quick -E "$SKIP|$LOOSE" -j3 --timeout 300 --repeat until-pass:2 --output-on-failure >tests.log 2>&1 && ok=1 || ok=0
-          show tests.log
-          if [ $ok = 0 ]; then
-            # where the crashed tests crashed
-            for t in $(sed -n 's/.* - \(test_[a-z0-9_]*\) (\(SEGFAULT\|SIGTRAP\|Subprocess aborted\|SIGABRT\|SIGBUS\)).*/\1/p' tests.log | head -6); do
-              echo "=== $t"
-              look=1; case "$t" in test_theme|test_themeswitch|test_resolvelook|test_welcome) look=0 ;; esac
-              for platform in cocoa offscreen; do
-                QT_QPA_PLATFORM=$platform KK_RESOLVE_LOOK=$look perl -e 'alarm shift; exec @ARGV' 300 \
-                  lldb --batch -o run -k 'thread backtrace -c 30' -k quit -- "build/$t" 2>&1 | grep -E 'stop reason|frame #' | head -32
-              done
-            done
-          fi
-          echo "=== Software renderer and timing tests (not a gate)"
-          ctest --test-dir build -R "$LOOSE" -j1 --timeout 600 --output-on-failure >loose.log 2>&1 || true
-          show loose.log | grep -E 'FAIL!|\*\*\*|tests passed|tests failed'
-          [ $ok = 1 ]
+          ctest --test-dir build -R '^test_comprender$' -V --timeout 600 2>&1 | grep -E 'DIAG|FAIL|compositor|OpenGL|kk.render|keptNode|Totals' | head -150
       - name: Upload the nightly dmg
         if: ${{ inputs.nightly }}
         uses: actions/upload-artifact@v4

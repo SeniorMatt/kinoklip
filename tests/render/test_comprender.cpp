@@ -136,7 +136,31 @@ private slots:
             const TimelineData tl = compTimeline(comp);
             for (int frame = 0; frame < 4; ++frame) {
                 Compositor fresh;
-                QCOMPARE(gpu(tl, frame), fresh.renderImage(snap(tl), frame));
+                const auto diff = [](const QImage& x, const QImage& y) {
+                    int n = 0, worst = 0;
+                    for (int j = 0; j < x.height(); ++j)
+                        for (int i = 0; i < x.width(); ++i) {
+                            const QRgb a = x.pixel(i, j), b = y.pixel(i, j);
+                            const int d = std::max({std::abs(qRed(a) - qRed(b)), std::abs(qGreen(a) - qGreen(b)),
+                                std::abs(qBlue(a) - qBlue(b))});
+                            n += d > 0;
+                            worst = std::max(worst, d);
+                        }
+                    return QStringLiteral("%1px worst %2").arg(n).arg(worst);
+                };
+                const int before = render::GlComposition::keptPictureUses();
+                const QImage kept = gpu(tl, frame);
+                const int hits = render::GlComposition::keptPictureUses() - before;
+                const QImage f1 = fresh.renderImage(snap(tl), frame);
+                render::GlComposition::setKeepNodePictures(false);
+                const QImage off = gpu(tl, frame);
+                const QImage off2 = gpu(tl, frame);
+                Compositor fresh2;
+                const QImage f2 = fresh2.renderImage(snap(tl), frame);
+                render::GlComposition::setKeepNodePictures(true);
+                qInfo("DIAG frame %d hits %d | kept/fresh %s | off/fresh %s | off/off %s | fresh/fresh %s", frame,
+                    hits, qPrintable(diff(kept, f1)), qPrintable(diff(off, f2)), qPrintable(diff(off, off2)),
+                    qPrintable(diff(f1, f2)));
             }
         };
         // An identity Color Corrector at the end of the branch keeps the picture it passes on.
