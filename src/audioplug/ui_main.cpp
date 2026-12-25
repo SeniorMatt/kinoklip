@@ -9,6 +9,7 @@
 // the project's values change and {"quit":true}. On stdout: {"params":{..}} for what the user
 // turned (plugin units), "end":true with it once a knob is let go, {"state":base64},
 // {"opened":true} and {"error":text}. Closing the window or stdin ends the program.
+#include "audioplug/AudioPluginHost.h"
 #include "audioplug/PluginUi.h"
 
 #include <QApplication>
