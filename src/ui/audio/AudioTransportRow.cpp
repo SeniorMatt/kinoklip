@@ -27,6 +27,7 @@
 #include <QSlider>
 #include <QSpinBox>
 #include <cmath>
+#include <QCoreApplication>
 #include <QToolButton>
 #include <QVBoxLayout>
 
