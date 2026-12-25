@@ -500,6 +500,11 @@ bool ColorTrackerPanel::trackFromPlayhead(bool forward)
         return false;
     const GradeNode* n = m_session->currentNode();
     const GradeWindow* w = m_session->window();
+    // An ungraded clip has no node yet: tracking it makes the first one, like adding a window.
+    const GradeNode fresh;
+    const bool ungraded = !n && m_session->hasGrade();
+    if (ungraded)
+        n = &fresh;
     if (!n || n->isMixer() || (!w && !n->windows.isEmpty())) {
         setStatus(tr("Select a corrector node and one of its windows to track."));
         return false;
@@ -551,7 +556,7 @@ bool ColorTrackerPanel::trackFromPlayhead(bool forward)
         return engine->renderImage(f + offset, size, grades);
     };
     m_plan = std::move(plan);
-    m_runNode = n->id;
+    m_runNode = ungraded ? 0 : n->id;
     m_runOffset = offset;
     m_progress->setValue(0);
     if (!m_runner->start(std::move(job))) {
@@ -593,10 +598,11 @@ void ColorTrackerPanel::onFinished(tracking::TrackOutcome outcome, const QString
             ? tr("Tracking cancelled. The track is unchanged.")
             : tr("Tracking failed: %1")
                   .arg(reason.isEmpty() ? tr("nothing was found.") : reason);
-    } else if (!m_session || !m_session->grade().node(m_runNode)) {
+    } else if (!m_session || (m_runNode != 0 && !m_session->grade().node(m_runNode))) {
         message = tr("The node was removed; the track was dropped.");
     } else {
-        GradeTrack t = m_session->grade().node(m_runNode)->track;
+        const GradeNode* target = m_session->grade().node(m_runNode);
+        GradeTrack t = target ? target->track : GradeTrack {};
         tracking::mergeSamples(t, plan, samples);
         m_session->setTrack(m_runNode, t, tr("Track Window"));
         message = outcome == tracking::TrackOutcome::Finished
@@ -623,7 +629,8 @@ void ColorTrackerPanel::refresh()
             box->setChecked(value);
         box->setEnabled(corrector && !running);
     }
-    const bool hasWindow = corrector && (m_session->window() || n->windows.isEmpty());
+    const bool hasWindow = (corrector && (m_session->window() || n->windows.isEmpty()))
+        || (!n && m_session && m_session->hasGrade());
     m_forward->setEnabled(hasWindow && !running);
     m_reverse->setEnabled(hasWindow && !running);
     m_stop->setEnabled(running);
