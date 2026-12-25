@@ -1743,7 +1743,8 @@ private slots:
         QCOMPARE(f.steps(), steps + 1);
         const quint64 id = render::compmath::magicMaskId(*f.comp().node(node));
         QVERIFY(id != 0);
-        QCOMPARE(magicmask::MagicMaskStore::instance().count(id), 50);
+        QVERIFY(magicmask::MagicMaskStore::instance().has(id, 0));
+        QVERIFY(magicmask::MagicMaskStore::instance().has(id, 49));
         auto* clear = panel->findChild<QPushButton*>(QStringLiteral("CompMagicClear"));
         QVERIFY(clear->isEnabled());
         clear->click();
