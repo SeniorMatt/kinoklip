@@ -11,7 +11,11 @@
 #include <QPointer>
 #include <QSet>
 #include <QVariant>
+#include "ui/viewer/OfxOverlay.h"
+
 #include <QWidget>
+
+#include <memory>
 
 #include <functional>
 #include <optional>
@@ -116,6 +120,7 @@ protected:
     void leaveEvent(QEvent* event) override;
     void contextMenuEvent(QContextMenuEvent* event) override;
     void keyPressEvent(QKeyEvent* event) override;
+    void keyReleaseEvent(QKeyEvent* event) override;
     bool eventFilter(QObject* watched, QEvent* event) override;
 
 private:
@@ -125,6 +130,19 @@ private:
     void point(QPointF pos, bool press);
     /// Lets the button go and ends the gesture.
     void stopPointing();
+    // ---- OpenFX overlays ----
+    /// The OpenFX node whose overlay this viewer shows, else nullptr.
+    [[nodiscard]] const CompNode* ofxNode() const;
+    /// Its overlay with the node's values at the comp frame.
+    [[nodiscard]] OfxOverlay* ofxOverlay(const CompNode& n);
+    /// Canonical (plugin) positions, frame pixels with y down → widget.
+    [[nodiscard]] QTransform ofxToWidget() const;
+    bool ofxPen(int event, QPointF pos);
+    bool ofxKey(int event, const QKeyEvent& key);
+    void ofxWrite(quint64 node, const QVector<OfxOverlay::Change>& changes);
+    std::unique_ptr<OfxOverlay> m_ofx;
+    quint64 m_ofxFor = 0; ///< the node m_ofx was made for
+    quint64 m_ofxDrag = 0; ///< the node whose overlay holds the pen
     quint64 m_pointNode = 0; ///< the Shadertoy node being dragged on
     /// The Camera Tracker node whose points this viewer shows, else nullptr.
     [[nodiscard]] const CompNode* cameraNode() const;

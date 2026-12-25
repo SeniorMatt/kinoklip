@@ -2,6 +2,7 @@
 // CompAdapter implementation: thin wrappers over core/NodeRegistry, core/CompOps and
 // Project::setClipComposition() (all compositions live in ClipData::composition).
 #include "ui/comp/CompAdapter.h"
+#include "ui/viewer/OfxOverlay.h"
 
 #include "core/CompOps.h"
 #include "core/EditOps.h"
@@ -196,6 +197,10 @@ ViewerControlKeys viewerControls(const QString& type)
     const NodeDescriptor* d = NodeRegistry::instance().find(type);
     ViewerControlKeys k;
     if (d && type.startsWith(QLatin1String("fx:plugin:"))) {
+        if (OfxOverlay::hasOverlay(d->effectId)) {
+            k.kind = ViewerControl::Ofx;
+            return k;
+        }
         // The point parameters of a plugin effect (plugin API 2) get handles.
         for (qsizetype i = 0; i + 1 < d->params.size(); ++i) {
             if (d->params[i].pointAxis == 1)

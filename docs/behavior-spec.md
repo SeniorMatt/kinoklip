@@ -5194,3 +5194,8 @@ Open-source basis: Depth Anything V2 Small (Apache-2.0; the Base and Large weigh
    (`plugin_state`) and given to every instance; undoing it closes the window. LV2 state, presets
    without a window, MIDI, instruments and surround plugins are not done (test_audioplug
    thePluginsStateIsGivenToItsInstance, aPluginWindowWritesBackIntoTheEffect).
+9. OpenFX: a plugin with up to three inputs besides the clip's is offered; each is a picture file
+   parameter and a node input (a wired node wins), masks as single-channel pictures. An OpenFX
+   overlay (OfxInteract) is drawn over the Edit page viewer (active effect) and the Compositing
+   viewer (selected node) and takes the mouse and keys; a drag is one undo step (test_ofxrender
+   severalInputsAndAnOverlay).

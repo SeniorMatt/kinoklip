@@ -9,6 +9,7 @@
 #include "plugins/OfxRegistry.h"
 #include "render/Compositor.h"
 #include "render/PluginPreview.h"
+#include "ui/viewer/OfxOverlay.h"
 
 #include <QDir>
 #include <QFile>
@@ -136,6 +137,69 @@ private slots:
         const QImage out = m_rig.renderEffect(kGain, p, src, 0, 25, &why);
         QVERIFY2(!out.isNull(), qPrintable(why));
         QVERIFY(channelDiff(out.pixelColor(10, 10), QColor(100, 50, 25)) <= 2);
+    }
+
+    // Spec 389: further inputs are picture pickers / node ports, and the overlay moves a point.
+    void severalInputsAndAnOverlay()
+    {
+        const QString dir = m_dir.filePath(QStringLiteral("merge"));
+        QDir().mkpath(dir);
+        QVERIFY(kktest::linkOrCopy(QStringLiteral(KK_OFX_TEST_DIR "/KkTestMerge.ofx.bundle"),
+            dir + QStringLiteral("/KkTestMerge.ofx.bundle")));
+        OfxRegistry& reg = OfxRegistry::instance();
+        const QStringList before = reg.searchDirs();
+        reg.setSearchDirs({before.value(0), dir});
+        reg.reload();
+        const QString merge = QStringLiteral("ofx:org.kinoklip.test.Merge");
+        const auto entry = reg.plugin(merge);
+        QVERIFY(entry);
+        QCOMPARE(entry->inputs, (QStringList {QStringLiteral("A"), QStringLiteral("Mask")}));
+        const EffectDescriptor* d = EffectRegistry::instance().find(merge);
+        QVERIFY(d && d->param(QStringLiteral("ofxclip_A")) && d->param(QStringLiteral("ofxclip_Mask")));
+        QVERIFY(d->param(QStringLiteral("ofxclip_Mask"))->maskPicture);
+        QVERIFY(entry->info.overlay);
+
+        auto overlay = OfxOverlay::create(merge);
+        QVERIFY(overlay);
+        overlay->setState(ParamSet(), 0, QSizeF(160, 90));
+        const QImage drawn = overlay->render(QSize(160, 90), QTransform(), 1.0);
+        if (!drawn.isNull()) {
+            QCOMPARE(drawn.pixelColor(80, 45), QColor(0, 255, 0));
+            QCOMPARE(drawn.pixelColor(20, 20).alpha(), 0);
+        }
+        QVector<OfxOverlay::Change> changes;
+        bool redraw = false;
+        QVERIFY(!overlay->send(ofx::OverlayEvent::PenDown, {5, 5}, 1.0, &changes, &redraw));
+        QVERIFY(overlay->send(ofx::OverlayEvent::PenDown, {80, 45}, 1.0, &changes, &redraw));
+        QVERIFY(overlay->send(ofx::OverlayEvent::PenMotion, {40, 30}, 1.0, &changes, &redraw));
+        QCOMPARE(changes.size(), 2);
+        QCOMPARE(changes[0].number, 0.25);
+        QCOMPARE(changes[1].number, 30.0 / 90.0);
+        QVERIFY(redraw);
+
+        if (!gpuReady())
+            return;
+        QImage blue(160, 90, QImage::Format_RGB32);
+        blue.fill(QColor(0, 0, 255));
+        const QString second = m_dir.filePath(QStringLiteral("blue.png"));
+        QVERIFY(blue.save(second));
+        QImage half(160, 90, QImage::Format_RGB32);
+        half.fill(Qt::black);
+        for (int y = 0; y < 90; ++y) {
+            for (int x = 0; x < 80; ++x)
+                half.setPixelColor(x, y, Qt::white);
+        }
+        const QString mask = m_dir.filePath(QStringLiteral("mask.png"));
+        QVERIFY(half.save(mask));
+        TimelineData tl = build(merge, 1);
+        ParamSet& set = tl.videoTracks[0].clips[0].effects[0].params;
+        set.setStatic(QStringLiteral("ofxclip_A"), second);
+        const QImage mixed = m_gpu->renderImage(snap(tl), 0);
+        QVERIFY(channelDiff(mixed.pixelColor(40, 45), QColor(100, 50, 152)) <= 3);
+        set.setStatic(QStringLiteral("ofxclip_Mask"), mask);
+        const QImage masked = m_gpu->renderImage(snap(tl), 0);
+        QVERIFY(channelDiff(masked.pixelColor(40, 45), QColor(0, 0, 255)) <= 3);
+        QVERIFY(channelDiff(masked.pixelColor(120, 45), QColor(200, 100, 50)) <= 3);
     }
 
     void aMissingPluginRendersAsBypass()

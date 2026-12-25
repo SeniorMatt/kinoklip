@@ -60,6 +60,8 @@ struct ClipInfo
     [[nodiscard]] static ClipInfo fromJson(const QJsonObject& o);
 };
 
+inline constexpr int kMaxExtraInputs = 3;
+
 /// What describeInContext() of one context (Filter, General, ...) told.
 struct ContextInfo
 {
@@ -70,6 +72,12 @@ struct ContextInfo
     /// only mandatory input is Source).
     bool usable = false;
     QString whyNot;
+    /// The input clip that gets the clip's own picture: "Source", else "B" (merges), else the
+    /// first that is no mask. Empty for a generator.
+    [[nodiscard]] QString mainInput() const;
+    /// The other inputs a picture can be given to (at most kMaxExtraInputs): the required ones,
+    /// then masks, then optional ones.
+    [[nodiscard]] QStringList extraInputs() const;
     [[nodiscard]] QJsonObject toJson() const;
     [[nodiscard]] static ContextInfo fromJson(const QJsonObject& o);
 };
@@ -85,6 +93,7 @@ struct PluginInfo
     bool multiResolution = false;
     bool tiles = false;
     bool temporalAccess = false;
+    bool overlay = false; ///< it has an on-screen control (OfxInteract) for the viewer
     QVector<ContextInfo> contexts;
     QString error; ///< why describing failed (the plugin is not usable)
 
@@ -123,9 +132,18 @@ struct ParamValue
     QString s;
 };
 
+/// A picture for one of the extra inputs (RGBA float like the source). A mask clip gets its
+/// alpha channel.
+struct InputImage
+{
+    QString clip;
+    const float* pixels = nullptr;
+};
+
 /// What the plugin gets for one render.
 struct RenderArgs
 {
+    QVector<InputImage> inputs; ///< extra inputs that are connected
     double time = 0.0; ///< the frame (clip-local), OFX time
     double fps = 25.0;
     int width = 0, height = 0; ///< size of the buffers in pixels (also the render window)
@@ -144,6 +162,18 @@ enum class RenderResult {
     Identity, ///< the plugin changes nothing with these values: dst is not written
     Failed ///< see error
 };
+
+/// What a viewer overlay (OfxInteract) is told. Positions are canonical coordinates, in the
+/// orientation of the picture buffers (row 0 is y = 0).
+struct OverlayView
+{
+    double time = 0.0;
+    double projectWidth = 0.0, projectHeight = 0.0;
+    double pixelScale = 1.0; ///< canonical units per screen pixel
+    int viewportWidth = 0, viewportHeight = 0;
+};
+
+enum class OverlayEvent { Draw, PenMotion, PenDown, PenUp, KeyDown, KeyUp, GainFocus, LoseFocus };
 
 /// A plugin instance (one effect on one clip). Methods may be used from any thread, but one
 /// instance renders one frame at a time; the plugin's thread-safety flag decides how many of
@@ -185,6 +215,15 @@ public:
     /// grow the picture (blurs, glows) return a larger rectangle.
     [[nodiscard]] bool regionOfDefinition(
         double time, double fps, double width, double height, double out[4]);
+
+    /// Sends @p event to the plugin's viewer overlay (made on first use). Draw needs a current
+    /// OpenGL context with the projection set to canonical coordinates. @p x, @p y: the pen;
+    /// @p keySym, @p text: the key (X11 keysym). True when the plugin took the event;
+    /// @p redraw says the overlay wants to be drawn again. False without an overlay.
+    [[nodiscard]] bool overlayEvent(OverlayEvent event, const OverlayView& view, double x,
+        double y, int keySym, const QString& text, bool* redraw);
+    /// The parameters the plugin wrote since the last call (its overlay moves them).
+    [[nodiscard]] QStringList takeWrittenParams();
 
     /// The last message the plugin showed (message suite), for the Plugins page.
     [[nodiscard]] QString lastMessage() const;

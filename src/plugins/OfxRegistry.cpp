@@ -37,7 +37,7 @@ namespace kk::plugins {
 
 namespace {
 
-constexpr int kCacheVersion = 1;
+constexpr int kCacheVersion = 2; // 2: plugins with several inputs are usable
 constexpr double kHugeRange = 1.0e6;
 constexpr double kFallbackRange = 1.0e4;
 
@@ -120,6 +120,14 @@ bool sameDescriptor(const EffectDescriptor& a, const EffectDescriptor& b)
 }
 
 } // namespace
+
+QString ofxInputKey(const QString& clip)
+{
+    QString key = QStringLiteral("ofxclip_");
+    for (const QChar c : clip)
+        key += c.isLetterOrNumber() ? c : QLatin1Char('_');
+    return key;
+}
 
 ofx::BundleInfo OfxPluginEntry::bundleInfo() const
 {
@@ -843,6 +851,23 @@ void OfxRegistry::registerAll()
             }
             QVector<ParamDescriptor> params;
             mapParams(*ctx, &params, &entry.params);
+            // The other inputs (masks, a second picture): a picture file on the Edit page, a node
+            // input on the Compositing page.
+            for (const QString& clip : ctx->extraInputs()) {
+                ParamDescriptor d;
+                d.key = ofxInputKey(clip);
+                d.label = clip;
+                d.type = ParamType::File;
+                d.defStatic = QString();
+                d.mediaPoolPicker = true;
+                d.maskPicture = std::any_of(ctx->clips.begin(), ctx->clips.end(),
+                    [&](const ofx::ClipInfo& c) { return c.name == clip && c.mask; });
+                d.fileFilter = QCoreApplication::translate(
+                    "kk::plugins", "Pictures (*.png *.jpg *.jpeg *.webp *.bmp *.tif *.tiff)");
+                d.animatable = false;
+                params.append(d);
+                entry.inputs.append(clip);
+            }
             const bool transition = info.isTransition();
             if (transition) {
                 // "Transition" is the progress the host sets: not a control of the Inspector.

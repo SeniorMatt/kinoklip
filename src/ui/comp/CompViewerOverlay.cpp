@@ -447,6 +447,100 @@ std::optional<CompViewerOverlay::State> CompViewerOverlay::state() const
     return s;
 }
 
+const CompNode* CompViewerOverlay::ofxNode() const
+{
+    if (!m_session || !m_session->composition().node(m_session->viewerNode(m_viewerIndex)))
+        return nullptr;
+    const CompNode* n = m_session->composition().node(m_session->currentNode());
+    return n && compadapter::viewerControls(n->type).kind == compadapter::ViewerControl::Ofx ? n
+                                                                                            : nullptr;
+}
+
+OfxOverlay* CompViewerOverlay::ofxOverlay(const CompNode& n)
+{
+    const NodeDescriptor* d = NodeRegistry::instance().find(n.type);
+    if (!d)
+        return nullptr;
+    if (!m_ofx || m_ofxFor != n.id || m_ofx->type() != d->effectId) {
+        m_ofx = OfxOverlay::create(d->effectId);
+        m_ofxFor = n.id;
+    }
+    if (m_ofx)
+        m_ofx->setState(n.params, double(m_session->compFrame()), QSizeF(m_session->frameSize()));
+    return m_ofx.get();
+}
+
+QTransform CompViewerOverlay::ofxToWidget() const
+{
+    const QRectF p = m_surface->pictureRect();
+    return QTransform::fromScale(pixelScale(), pixelScale())
+        * QTransform::fromTranslate(p.left(), p.top());
+}
+
+void CompViewerOverlay::ofxWrite(quint64 node, const QVector<OfxOverlay::Change>& changes)
+{
+    const int64_t frame = m_session->compFrame();
+    m_session->modifyLive([&](Composition& comp) {
+        CompNode* n = comp.node(node);
+        if (!n || n->locked)
+            return false;
+        for (const OfxOverlay::Change& c : changes) {
+            if (!c.isNumber)
+                n->params.setStatic(c.key, c.value);
+            else if (AnimatedValue& value = n->params.animated(c.key, c.number); value.isAnimated())
+                value.setKey(frame, c.number);
+            else
+                n->params.setBase(c.key, c.number);
+        }
+        return true;
+    });
+}
+
+bool CompViewerOverlay::ofxPen(int event, QPointF pos)
+{
+    const CompNode* n = ofxNode();
+    OfxOverlay* o = n && !n->locked ? ofxOverlay(*n) : nullptr;
+    if (!o)
+        return false;
+    const quint64 id = n->id;
+    QVector<OfxOverlay::Change> changes;
+    bool redraw = false;
+    const bool taken = o->send(static_cast<ofx::OverlayEvent>(event),
+        ofxToWidget().inverted().map(pos), 1.0 / std::max(1e-6, pixelScale()), &changes, &redraw);
+    if (m_ofxDrag && !changes.isEmpty())
+        ofxWrite(id, changes);
+    if (redraw || !changes.isEmpty())
+        update();
+    return taken;
+}
+
+bool CompViewerOverlay::ofxKey(int event, const QKeyEvent& key)
+{
+    const CompNode* n = ofxNode();
+    OfxOverlay* o = n && !n->locked ? ofxOverlay(*n) : nullptr;
+    if (!o)
+        return false;
+    const quint64 id = n->id;
+    QVector<OfxOverlay::Change> changes;
+    bool redraw = false;
+    const bool taken
+        = o->sendKey(static_cast<ofx::OverlayEvent>(event), key, &changes, &redraw);
+    if (!changes.isEmpty() && !m_ofxDrag) {
+        m_session->beginGesture(tr("Move Effect Control"));
+        ofxWrite(id, changes);
+        m_session->endGesture();
+    }
+    if (redraw || !changes.isEmpty())
+        update();
+    return taken;
+}
+
+void CompViewerOverlay::keyReleaseEvent(QKeyEvent* event)
+{
+    if (!ofxKey(int(ofx::OverlayEvent::KeyUp), *event))
+        QWidget::keyReleaseEvent(event);
+}
+
 bool CompViewerOverlay::hasControls() const
 {
     return cameraNode() || shaderNode() || state().has_value();
@@ -553,7 +647,8 @@ void CompViewerOverlay::refresh()
     const bool on = hasControls();
     setAttribute(Qt::WA_TransparentForMouseEvents, !on);
     const std::optional<State> st = state();
-    setMouseTracking(m_drawing || (st && st->keys.kind == compadapter::ViewerControl::Paint));
+    setMouseTracking(m_drawing || (st && st->keys.kind == compadapter::ViewerControl::Paint)
+        || (st && st->keys.kind == compadapter::ViewerControl::Ofx));
     update();
 }
 
@@ -898,6 +993,13 @@ CompViewerOverlay::Handle CompViewerOverlay::handleAt(QPointF pos, int* pointInd
 
 void CompViewerOverlay::paintEvent(QPaintEvent*)
 {
+    if (const CompNode* n = ofxNode()) {
+        if (OfxOverlay* o = ofxOverlay(*n)) {
+            QPainter p(this);
+            p.drawImage(QPointF(0, 0), o->render(size(), ofxToWidget(), devicePixelRatioF()));
+        }
+        return;
+    }
     if (cameraNode()) {
         QPainter p(this);
         p.setRenderHint(QPainter::Antialiasing);
@@ -1286,6 +1388,23 @@ void CompViewerOverlay::paintEvent(QPaintEvent*)
 
 void CompViewerOverlay::mousePressEvent(QMouseEvent* event)
 {
+    if (const CompNode* n = ofxNode()) {
+        if (event->button() != Qt::LeftButton || n->locked) {
+            event->ignore();
+            return;
+        }
+        m_ofxDrag = n->id;
+        m_session->beginGesture(tr("Move Effect Control"));
+        if (!ofxPen(int(ofx::OverlayEvent::PenDown), event->position())) {
+            m_ofxDrag = 0;
+            m_session->cancelGesture();
+            event->ignore();
+            return;
+        }
+        setFocus(Qt::MouseFocusReason);
+        event->accept();
+        return;
+    }
     if (const CompNode* shader = shaderNode()) {
         if (event->button() != Qt::LeftButton
             || !m_surface->pictureRect().contains(event->position().toPoint())) {
@@ -1436,6 +1555,11 @@ void CompViewerOverlay::mousePressEvent(QMouseEvent* event)
 
 void CompViewerOverlay::mouseMoveEvent(QMouseEvent* event)
 {
+    if (ofxNode()) {
+        (void)ofxPen(int(ofx::OverlayEvent::PenMotion), event->position());
+        event->accept();
+        return;
+    }
     if (m_pointNode && m_session) {
         point(event->position(), false);
         event->accept();
@@ -1929,6 +2053,13 @@ void CompViewerOverlay::wheelEvent(QWheelEvent* event)
 
 void CompViewerOverlay::mouseReleaseEvent(QMouseEvent* event)
 {
+    if (m_ofxDrag && m_session) {
+        (void)ofxPen(int(ofx::OverlayEvent::PenUp), event->position());
+        m_ofxDrag = 0;
+        m_session->endGesture();
+        event->accept();
+        return;
+    }
     if (m_pointNode && m_session) {
         stopPointing();
         event->accept();
@@ -1998,6 +2129,16 @@ void CompViewerOverlay::mouseReleaseEvent(QMouseEvent* event)
 
 void CompViewerOverlay::keyPressEvent(QKeyEvent* event)
 {
+    if (m_ofxDrag && m_session && event->key() == Qt::Key_Escape) {
+        m_ofxDrag = 0;
+        m_session->cancelGesture();
+        event->accept();
+        return;
+    }
+    if (ofxKey(int(ofx::OverlayEvent::KeyDown), *event)) {
+        event->accept();
+        return;
+    }
     if (m_pointNode && m_session && event->key() == Qt::Key_Escape) {
         m_pointNode = 0;
         m_session->cancelGesture();

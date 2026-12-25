@@ -158,6 +158,39 @@ ContextInfo ContextInfo::fromJson(const QJsonObject& o)
     return c;
 }
 
+QString ContextInfo::mainInput() const
+{
+    if (context == QLatin1String("Transition"))
+        return {};
+    QString first;
+    bool hasB = false;
+    for (const ClipInfo& c : clips) {
+        if (c.name == QLatin1String("Source"))
+            return c.name;
+        hasB = hasB || c.name == QLatin1String("B");
+        if (first.isEmpty() && !c.mask && c.name != QLatin1String("Output"))
+            first = c.name;
+    }
+    return hasB ? QStringLiteral("B") : first;
+}
+
+QStringList ContextInfo::extraInputs() const
+{
+    QStringList out;
+    if (context == QLatin1String("Transition"))
+        return out;
+    const QString main = mainInput();
+    for (int pass = 0; pass < 3; ++pass) {
+        for (const ClipInfo& c : clips) {
+            const int rank = !c.optional ? 0 : c.mask ? 1 : 2;
+            if (rank == pass && c.name != main && c.name != QLatin1String("Output")
+                && out.size() < kMaxExtraInputs)
+                out.append(c.name);
+        }
+    }
+    return out;
+}
+
 const ContextInfo* PluginInfo::usableContext() const
 {
     for (const char* want : {"Filter", "General", "Transition"}) {
@@ -192,6 +225,7 @@ QJsonObject PluginInfo::toJson() const
     o[QLatin1String("multiResolution")] = multiResolution;
     o[QLatin1String("tiles")] = tiles;
     o[QLatin1String("temporalAccess")] = temporalAccess;
+    o[QLatin1String("overlay")] = overlay;
     QJsonArray c;
     for (const ContextInfo& ctx : contexts)
         c.append(ctx.toJson());
@@ -217,6 +251,7 @@ PluginInfo PluginInfo::fromJson(const QJsonObject& o)
     p.multiResolution = o[QLatin1String("multiResolution")].toBool();
     p.tiles = o[QLatin1String("tiles")].toBool();
     p.temporalAccess = o[QLatin1String("temporalAccess")].toBool();
+    p.overlay = o[QLatin1String("overlay")].toBool();
     for (const QJsonValue& v : o[QLatin1String("contexts")].toArray())
         p.contexts.append(ContextInfo::fromJson(v.toObject()));
     p.error = o[QLatin1String("error")].toString();

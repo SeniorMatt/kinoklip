@@ -11,6 +11,8 @@
 #include "ofxCore.h"
 #include "ofxGPURender.h"
 #include "ofxImageEffect.h"
+#include "ofxInteract.h"
+#include "ofxKeySyms.h"
 #include "ofxMemory.h"
 #include "ofxMessage.h"
 #include "ofxMultiThread.h"
@@ -149,6 +151,7 @@ struct OfxParamStruct
     OfxPropertySetStruct props;
     kk::ofx::ParamValue value;
     std::string cache; ///< storage for a string handed to the plugin
+    bool written = false; ///< the plugin set it (takeWrittenParams())
     struct OfxParamSetStruct* set = nullptr;
 };
 
@@ -573,6 +576,36 @@ int hostThreadCount()
     return std::max(1, int(std::thread::hardware_concurrency()));
 }
 
+// ---- overlay interact ----
+
+struct OfxInteract
+{
+    OfxPropertySetStruct props;
+    bool redraw = false;
+};
+
+namespace {
+OfxStatus itSwap(OfxInteractHandle)
+{
+    return kOfxStatOK;
+}
+OfxStatus itRedraw(OfxInteractHandle h)
+{
+    if (!h)
+        return kOfxStatErrBadHandle;
+    reinterpret_cast<OfxInteract*>(h)->redraw = true;
+    return kOfxStatOK;
+}
+OfxStatus itProps(OfxInteractHandle h, OfxPropertySetHandle* p)
+{
+    if (!h)
+        return kOfxStatErrBadHandle;
+    *p = &reinterpret_cast<OfxInteract*>(h)->props;
+    return kOfxStatOK;
+}
+const OfxInteractSuiteV1 kInteractSuite = {itSwap, itRedraw, itProps};
+} // namespace
+
 // ---- the instance's private state (needed by the suites) ----
 
 struct Instance::Impl
@@ -587,6 +620,10 @@ struct Instance::Impl
     std::set<OfxPropertySetStruct*> images;
     std::set<OfxImageMemoryStruct*> memories;
     std::string chosenDepth = kOfxBitDepthFloat;
+    std::string mainClip; ///< the input that gets the source picture
+    OfxPluginEntryPoint* overlayEntry = nullptr;
+    OfxInteract overlay;
+    bool overlayMade = false;
 
     // the render in progress
     struct Current
@@ -597,6 +634,16 @@ struct Instance::Impl
         float* dstFloat = nullptr;
         std::vector<unsigned char> srcByte, srcToByte, dstByte;
         bool byte = false;
+        /// The extra inputs in the depth and components of their clips.
+        struct Extra
+        {
+            std::string clip;
+            bool alpha = false;
+            const void* data = nullptr;
+            std::vector<float> floats;
+            std::vector<unsigned char> bytes;
+        };
+        std::vector<Extra> extras;
     };
     Current* current = nullptr;
 };
@@ -649,11 +696,12 @@ void initHost()
         h.setI(kOfxPropAPIVersion, 5, 1);
         h.setS(kOfxPropType, kOfxTypeImageEffectHost);
         h.setI(kOfxImageEffectHostPropIsBackground, 0);
-        h.setI(kOfxImageEffectPropSupportsOverlays, 0);
+        h.setI(kOfxImageEffectPropSupportsOverlays, 1);
         h.setI(kOfxImageEffectPropSupportsMultiResolution, 1);
         h.setI(kOfxImageEffectPropSupportsTiles, 0);
         h.setI(kOfxImageEffectPropTemporalClipAccess, 0);
         h.setS(kOfxImageEffectPropSupportedComponents, kOfxImageComponentRGBA, 0);
+        h.setS(kOfxImageEffectPropSupportedComponents, kOfxImageComponentAlpha, 1); // masks
         h.setS(kOfxImageEffectPropSupportedContexts, kOfxImageEffectContextFilter, 0);
         h.setS(kOfxImageEffectPropSupportedContexts, kOfxImageEffectContextGeneral, 1);
         h.setS(kOfxImageEffectPropSupportedContexts, kOfxImageEffectContextTransition, 2);
@@ -920,7 +968,7 @@ Described* describe(Binary& bin, int idx)
             continue;
         }
         bool hasSource = false, hasOutput = false, hasFrom = false, hasTo = false;
-        QStringList blockers;
+        QStringList required;
         for (const auto& clip : ctxEffect->clips) {
             ClipInfo c;
             c.name = qs(clip->name);
@@ -937,14 +985,20 @@ Described* describe(Binary& bin, int idx)
             else if (clip->name == kOfxImageEffectTransitionSourceToClipName)
                 hasTo = true;
             else if (!c.optional)
-                blockers.append(c.name);
+                required.append(c.name);
         }
+        if (const Prop* p = ctxEffect->props.find(kOfxImageEffectPluginPropOverlayInteractV1))
+            info.overlay = info.overlay || (!p->p.empty() && p->p[0]);
         for (const auto& p : ctxEffect->params.list) {
             ParamInfo pi;
             readParamInfo(*p, &pi);
             ci.params.append(pi);
         }
         const bool transition = ci.context == QLatin1String("Transition");
+        // One picture is the clip's own; the other required ones come from files or nodes.
+        required.removeOne(ci.mainInput());
+        const QStringList blockers
+            = required.size() > (transition ? 0 : kMaxExtraInputs) ? required : QStringList();
         ci.usable = hasOutput
             && (transition ? (hasFrom && hasTo) : (hasSource || ci.context == QLatin1String("General")))
             && blockers.isEmpty();
@@ -955,7 +1009,7 @@ Described* describe(Binary& bin, int idx)
         else if (!hasSource && ci.context == QLatin1String("Filter"))
             ci.whyNot = QStringLiteral("no Source clip");
         else if (!blockers.isEmpty())
-            ci.whyNot = QStringLiteral("needs more than one input (%1)").arg(blockers.join(QLatin1String(", ")));
+            ci.whyNot = QStringLiteral("needs too many inputs (%1)").arg(blockers.join(QLatin1String(", ")));
         descIdx = int(d->contexts.size());
         d->contexts.push_back(std::move(ctxEffect));
         info.contexts.append(ci);
@@ -1195,6 +1249,7 @@ OfxStatus writeValue(OfxParamHandle p, va_list args)
         return kOfxStatErrBadHandle;
     const std::string& t = p->type;
     const int dims = dimsOf(t);
+    p->written = true;
     if (isStringType(t)) {
         const char* s = va_arg(args, const char*);
         p->value.s = QString::fromUtf8(s ? s : "");
@@ -1354,15 +1409,25 @@ OfxStatus ieClipGetImage(OfxImageClipHandle c, OfxTime, const OfxRectD*, OfxProp
     Instance::Impl::Current* cur = impl->current;
     const bool isOutput = c->name == kOfxImageEffectOutputClipName;
     const bool isTo = c->name == kOfxImageEffectTransitionSourceToClipName;
-    const bool isSource = c->name == kOfxImageEffectSimpleSourceClipName
+    const bool isSource = c->name == impl->mainClip
         || c->name == kOfxImageEffectTransitionSourceFromClipName || isTo;
-    if (!cur || !(isOutput || isSource))
+    const Instance::Impl::Current::Extra* extra = nullptr;
+    if (cur) {
+        for (const auto& e : cur->extras) {
+            if (e.clip == c->name)
+                extra = &e;
+        }
+    }
+    if (!cur || !(isOutput || isSource || extra))
         return kOfxStatFailed; // not connected: the plugin carries on without
     const RenderArgs& a = cur->args;
     auto* img = new OfxPropertySetStruct;
-    const int bytesPerPixel = cur->byte ? 4 : 16;
+    const int channels = extra && extra->alpha ? 1 : 4;
+    const int bytesPerPixel = channels * (cur->byte ? 1 : 4);
     void* data = nullptr;
-    if (cur->byte)
+    if (extra)
+        data = const_cast<void*>(extra->data);
+    else if (cur->byte)
         data = isOutput ? static_cast<void*>(cur->dstByte.data())
             : isTo      ? static_cast<void*>(cur->srcToByte.data())
                         : static_cast<void*>(cur->srcByte.data());
@@ -1374,7 +1439,8 @@ OfxStatus ieClipGetImage(OfxImageClipHandle c, OfxTime, const OfxRectD*, OfxProp
     const int y1 = int(std::lround(a.originY * a.scale));
     img->setS(kOfxPropType, "OfxTypeImage");
     img->setS(kOfxImageEffectPropPixelDepth, depthName(cur->byte));
-    img->setS(kOfxImageEffectPropComponents, kOfxImageComponentRGBA);
+    img->setS(kOfxImageEffectPropComponents,
+        channels == 1 ? kOfxImageComponentAlpha : kOfxImageComponentRGBA);
     img->setS(kOfxImageEffectPropPreMultiplication, kOfxImagePreMultiplied);
     img->setD(kOfxImageEffectPropRenderScale, a.scale, 0);
     img->setD(kOfxImageEffectPropRenderScale, a.scale, 1);
@@ -1387,7 +1453,11 @@ OfxStatus ieClipGetImage(OfxImageClipHandle c, OfxTime, const OfxRectD*, OfxProp
     }
     img->setI(kOfxImagePropRowBytes, a.width * bytesPerPixel);
     img->setS(kOfxImagePropField, kOfxImageFieldNone);
-    img->setS(kOfxImagePropUniqueIdentifier, isOutput ? "kk-output" : isTo ? "kk-source-to" : "kk-source");
+    img->setS(kOfxImagePropUniqueIdentifier,
+        isOutput     ? std::string("kk-output")
+            : extra  ? "kk-input-" + c->name
+            : isTo   ? std::string("kk-source-to")
+                     : std::string("kk-source"));
     img->setP("kk.impl", impl);
     impl->images.insert(img);
     *out = img;
@@ -1491,6 +1561,8 @@ const void* fetchSuiteImpl(const char* name, int version)
         return &kMessageSuite;
     if (n == kOfxProgressSuite && version == 1)
         return &kProgressSuite;
+    if (n == kOfxInteractSuite && version == 1)
+        return &kInteractSuite;
     if (n == kOfxTimeLineSuite && version == 1)
         return &kTimeLineSuite;
     return nullptr;
@@ -1504,6 +1576,8 @@ Instance::Instance() = default;
 
 Instance::~Instance()
 {
+    if (d && d->overlayMade)
+        d->overlayEntry(kOfxActionDestroyInstance, &d->overlay, nullptr, nullptr);
     if (d && d->plugin) {
         callPlugin(d->plugin, kOfxActionDestroyInstance, &d->effect);
     }
@@ -1592,10 +1666,13 @@ std::unique_ptr<Instance> Instance::create(const BundleInfo& bundle, int pluginI
     im.info = desc->info;
     im.ctx = &im.info.contexts[ctxPos];
     im.plugin = bin->plugins[size_t(pluginIndex)];
+    im.mainClip = ss(ctx->mainInput());
     im.effect.implPtr = &im;
     im.effect.instance = inst.get();
     im.effect.props = src.props;
     OfxPropertySetStruct& pr = im.effect.props;
+    if (const Prop* p = pr.find(kOfxImageEffectPluginPropOverlayInteractV1); p && !p->p.empty())
+        im.overlayEntry = reinterpret_cast<OfxPluginEntryPoint*>(p->p[0]);
     pr.setS(kOfxPropType, kOfxTypeImageEffectInstance);
     pr.setP(kOfxPropInstanceData, nullptr);
     pr.setI(kOfxPropIsInteractive, 0);
@@ -1632,16 +1709,24 @@ std::unique_ptr<Instance> Instance::create(const BundleInfo& bundle, int pluginI
         c->name = sc->name;
         c->effect = &im.effect;
         c->props = sc->props;
-        const bool connected = sc->name == kOfxImageEffectSimpleSourceClipName
-            || sc->name == kOfxImageEffectOutputClipName
+        const bool connected = sc->name == im.mainClip || sc->name == kOfxImageEffectOutputClipName
             || sc->name == kOfxImageEffectTransitionSourceFromClipName
             || sc->name == kOfxImageEffectTransitionSourceToClipName;
         c->props.setS(kOfxPropType, kOfxTypeClip);
         c->props.setI(kOfxImageClipPropConnected, connected ? 1 : 0);
         c->props.setS(kOfxImageEffectPropPixelDepth, im.chosenDepth);
         c->props.setS(kOfxImageClipPropUnmappedPixelDepth, im.chosenDepth);
-        c->props.setS(kOfxImageEffectPropComponents, kOfxImageComponentRGBA);
-        c->props.setS(kOfxImageClipPropUnmappedComponents, kOfxImageComponentRGBA);
+        // A mask that takes single-channel pictures gets one; everything else RGBA.
+        const char* components = kOfxImageComponentRGBA;
+        if (c->props.getI(kOfxImageClipPropIsMask, 0)) {
+            for (int k = 0; k < c->props.count(kOfxImageEffectPropSupportedComponents); ++k) {
+                if (c->props.getS(kOfxImageEffectPropSupportedComponents, {}, k)
+                    == kOfxImageComponentAlpha)
+                    components = kOfxImageComponentAlpha;
+            }
+        }
+        c->props.setS(kOfxImageEffectPropComponents, components);
+        c->props.setS(kOfxImageClipPropUnmappedComponents, components);
         c->props.setS(kOfxImageEffectPropPreMultiplication, kOfxImagePreMultiplied);
         c->props.setD(kOfxImagePropPixelAspectRatio, 1.0);
         c->props.setD(kOfxImageEffectPropFrameRate, 25.0);
@@ -1710,6 +1795,55 @@ RenderResult Instance::render(
         cur.srcToFloat = srcTo;
         cur.dstFloat = dst;
     }
+    cur.extras.reserve(size_t(a.inputs.size()));
+    for (const auto& clip : im.effect.clips) {
+        if (clip->name == im.mainClip || clip->name == kOfxImageEffectOutputClipName
+            || clip->name == kOfxImageEffectTransitionSourceFromClipName
+            || clip->name == kOfxImageEffectTransitionSourceToClipName)
+            continue;
+        const float* from = nullptr;
+        for (const InputImage& in : a.inputs) {
+            if (ss(in.clip) == clip->name)
+                from = in.pixels;
+        }
+        if (from) {
+            Impl::Current::Extra& e = cur.extras.emplace_back();
+            e.clip = clip->name;
+            e.alpha = clip->props.getS(kOfxImageEffectPropComponents) == kOfxImageComponentAlpha;
+            const size_t channels = e.alpha ? 1 : 4;
+            if (cur.byte) {
+                e.bytes.resize(pixels * channels);
+                for (size_t k = 0; k < pixels * channels; ++k) {
+                    const float v = from[e.alpha ? k * 4 + 3 : k];
+                    e.bytes[k] = static_cast<unsigned char>(
+                        std::lround(std::clamp(v, 0.0f, 1.0f) * 255.0f));
+                }
+                e.data = e.bytes.data();
+            } else if (e.alpha) {
+                e.floats.resize(pixels);
+                for (size_t k = 0; k < pixels; ++k)
+                    e.floats[k] = from[k * 4 + 3];
+                e.data = e.floats.data();
+            } else {
+                e.data = from;
+            }
+        }
+        // Tell the plugin when a picture was plugged in or out.
+        const int connected = from ? 1 : 0;
+        if (clip->props.getI(kOfxImageClipPropConnected, 0) != connected) {
+            clip->props.setI(kOfxImageClipPropConnected, connected);
+            OfxPropertySetStruct in;
+            in.setS(kOfxPropType, kOfxTypeClip);
+            in.setS(kOfxPropName, clip->name);
+            in.setS(kOfxPropChangeReason, kOfxChangeUserEdited);
+            in.setD(kOfxPropTime, a.time);
+            in.setD(kOfxImageEffectPropRenderScale, a.scale, 0);
+            in.setD(kOfxImageEffectPropRenderScale, a.scale, 1);
+            callPlugin(im.plugin, kOfxActionBeginInstanceChanged, &im.effect, &in);
+            callPlugin(im.plugin, kOfxActionInstanceChanged, &im.effect, &in);
+            callPlugin(im.plugin, kOfxActionEndInstanceChanged, &im.effect, &in);
+        }
+    }
     {
         std::lock_guard<std::mutex> lock(im.stateMutex);
         im.current = &cur;
@@ -1742,6 +1876,7 @@ RenderResult Instance::render(
     };
 
     RenderResult result = RenderResult::Rendered;
+    bool copied = false;
     // identity check
     {
         OfxPropertySetStruct in, out;
@@ -1749,11 +1884,22 @@ RenderResult Instance::render(
         out.setS(kOfxPropName, "");
         out.setD(kOfxPropTime, a.time);
         const OfxStatus st = callPlugin(im.plugin, kOfxImageEffectActionIsIdentity, &im.effect, &in, &out);
-        if (st == kOfxStatOK && out.getS(kOfxPropName) == kOfxImageEffectSimpleSourceClipName
-            && out.getD(kOfxPropTime, a.time) == a.time)
-            result = RenderResult::Identity;
+        if (st == kOfxStatOK && out.getD(kOfxPropTime, a.time) == a.time) {
+            const std::string name = out.getS(kOfxPropName);
+            if (name == im.mainClip)
+                result = RenderResult::Identity;
+            else {
+                // "The output is my other input": copy it, the plugin expects no render.
+                for (const InputImage& input : a.inputs) {
+                    if (ss(input.clip) == name && input.pixels) {
+                        std::memcpy(dst, input.pixels, pixels * 4 * sizeof(float));
+                        copied = true;
+                    }
+                }
+            }
+        }
     }
-    if (result == RenderResult::Rendered) {
+    if (result == RenderResult::Rendered && !copied) {
         OfxPropertySetStruct in;
         windowArgs(in);
         const OfxStatus st = callPlugin(im.plugin, kOfxImageEffectActionRender, &im.effect, &in);
@@ -1767,11 +1913,95 @@ RenderResult Instance::render(
             delete img; // images the plugin forgot to release
         im.images.clear();
     }
-    if (result == RenderResult::Rendered && cur.byte) {
+    if (result == RenderResult::Rendered && cur.byte && !copied) {
         for (size_t k = 0; k < pixels * 4; ++k)
             dst[k] = cur.dstByte[k] / 255.0f;
     }
     return result;
+}
+
+QStringList Instance::takeWrittenParams()
+{
+    QStringList out;
+    for (const auto& p : d->effect.params.list) {
+        if (p->written)
+            out.append(qs(p->name));
+        p->written = false;
+    }
+    return out;
+}
+
+bool Instance::overlayEvent(OverlayEvent event, const OverlayView& view, double x, double y,
+    int keySym, const QString& text, bool* redraw)
+{
+    Impl& im = *d;
+    if (redraw)
+        *redraw = false;
+    if (!im.overlayEntry)
+        return false;
+    std::lock_guard<std::mutex> instanceLock(im.renderMutex);
+    // What the overlay asks the effect about: the size and the time.
+    OfxPropertySetStruct& pr = im.effect.props;
+    pr.setD(kOfxImageEffectPropProjectSize, view.projectWidth, 0);
+    pr.setD(kOfxImageEffectPropProjectSize, view.projectHeight, 1);
+    pr.setD(kOfxImageEffectPropProjectExtent, view.projectWidth, 0);
+    pr.setD(kOfxImageEffectPropProjectExtent, view.projectHeight, 1);
+    OfxInteract& it = im.overlay;
+    const auto common = [&](OfxPropertySetStruct& in) {
+        in.setP(kOfxPropEffectInstance, &im.effect);
+        in.setD(kOfxPropTime, view.time);
+        in.setD(kOfxImageEffectPropRenderScale, 1.0, 0);
+        in.setD(kOfxImageEffectPropRenderScale, 1.0, 1);
+        in.setD(kOfxInteractPropPixelScale, view.pixelScale, 0);
+        in.setD(kOfxInteractPropPixelScale, view.pixelScale, 1);
+        for (int k = 0; k < 3; ++k)
+            in.setD(kOfxInteractPropBackgroundColour, 0.0, k);
+        in.setI("OfxInteractPropViewport", view.viewportWidth, 0); // OFX 1.0 plugins
+        in.setI("OfxInteractPropViewport", view.viewportHeight, 1);
+    };
+    if (!im.overlayMade) {
+        it.props.setP(kOfxPropEffectInstance, &im.effect);
+        it.props.setP(kOfxPropInstanceData, nullptr);
+        it.props.setI(kOfxInteractPropHasAlpha, 1);
+        it.props.setI(kOfxInteractPropBitDepth, 8);
+        it.props.setD(kOfxInteractPropPixelScale, view.pixelScale, 0);
+        it.props.setD(kOfxInteractPropPixelScale, view.pixelScale, 1);
+        for (int k = 0; k < 3; ++k)
+            it.props.setD(kOfxInteractPropBackgroundColour, 0.0, k);
+        if (failed(im.overlayEntry(kOfxActionDescribeInteract, &it, nullptr, nullptr))
+            || failed(im.overlayEntry(kOfxActionCreateInstance, &it, nullptr, nullptr))) {
+            im.overlayEntry = nullptr;
+            return false;
+        }
+        im.overlayMade = true;
+    }
+    it.props.setD(kOfxInteractPropPixelScale, view.pixelScale, 0);
+    it.props.setD(kOfxInteractPropPixelScale, view.pixelScale, 1);
+    it.redraw = false;
+    OfxPropertySetStruct in;
+    common(in);
+    const char* action = kOfxInteractActionDraw;
+    switch (event) {
+    case OverlayEvent::Draw: break;
+    case OverlayEvent::PenMotion: action = kOfxInteractActionPenMotion; break;
+    case OverlayEvent::PenDown: action = kOfxInteractActionPenDown; break;
+    case OverlayEvent::PenUp: action = kOfxInteractActionPenUp; break;
+    case OverlayEvent::KeyDown: action = kOfxInteractActionKeyDown; break;
+    case OverlayEvent::KeyUp: action = kOfxInteractActionKeyUp; break;
+    case OverlayEvent::GainFocus: action = kOfxInteractActionGainFocus; break;
+    case OverlayEvent::LoseFocus: action = kOfxInteractActionLoseFocus; break;
+    }
+    in.setD(kOfxInteractPropPenPosition, x, 0);
+    in.setD(kOfxInteractPropPenPosition, y, 1);
+    in.setI(kOfxInteractPropPenViewportPosition, int(std::lround(x / view.pixelScale)), 0);
+    in.setI(kOfxInteractPropPenViewportPosition, int(std::lround(y / view.pixelScale)), 1);
+    in.setD(kOfxInteractPropPenPressure, event == OverlayEvent::PenUp ? 0.0 : 1.0);
+    in.setI(kOfxPropKeySym, keySym);
+    in.setS(kOfxPropKeyString, ss(text));
+    const OfxStatus st = im.overlayEntry(action, &it, &in, nullptr);
+    if (redraw)
+        *redraw = it.redraw;
+    return st == kOfxStatOK;
 }
 
 bool Instance::regionOfDefinition(

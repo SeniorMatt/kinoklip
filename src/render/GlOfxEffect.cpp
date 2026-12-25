@@ -2,8 +2,13 @@
 // GlOfxEffect — see GlOfxEffect.h.
 #include "render/GlOfxEffect.h"
 
+#include "core/NodeRegistry.h"
+#include "media/ImageLoader.h"
 #include "plugins/OfxRegistry.h"
 
+#include <QDateTime>
+#include <QFileInfo>
+#include <QImage>
 #include <QLoggingCategory>
 
 #include <algorithm>
@@ -42,6 +47,15 @@ public:
 
     void destroy(GlKit&) override { m_instance.reset(); }
 
+    /// Node inputs for the extra clips (spec 389).
+    QStringList channelPorts() const override
+    {
+        QStringList ports;
+        for (const QString& clip : m_entry->inputs)
+            ports << nodeports::pluginInput(plugins::ofxInputKey(clip));
+        return ports;
+    }
+
     PooledTarget apply(GlKit& kit, const EffectInput& in) override
     {
         if (!m_instance || m_failedFrames > kGiveUpAfter)
@@ -71,6 +85,7 @@ public:
         const ParamSet& set = *in.params;
         const double pw = args.projectWidth, ph = args.projectHeight;
         bind(set, args.time, pw, ph);
+        args.inputs = inputPictures(kit, in);
         QString error;
         const ofx::RenderResult result = m_instance->render(args, m_src.data(), m_dst.data(), &error);
         m_instance->setEvaluator({});
@@ -134,6 +149,88 @@ private:
         });
     }
 
+    /// The pictures of the connected extra inputs, at the layer's size: a wired node wins over
+    /// the file. A required input with neither gets a transparent picture.
+    QVector<ofx::InputImage> inputPictures(GlKit& kit, const EffectInput& in)
+    {
+        QVector<ofx::InputImage> out;
+        const QStringList& clips = m_entry->inputs;
+        if (clips.isEmpty())
+            return out;
+        GlFunctions* gl = kit.gl();
+        const QSize size = in.layer->size;
+        const size_t floats = size_t(size.width()) * size_t(size.height()) * 4;
+        const ofx::ContextInfo* ctx = m_entry->info.usableContext();
+        for (int k = 0; k < clips.size() && k < ofx::kMaxExtraInputs; ++k) {
+            bool mask = false, optional = true;
+            for (const ofx::ClipInfo& c : ctx->clips) {
+                if (c.name == clips[k]) {
+                    mask = c.mask;
+                    optional = c.optional;
+                }
+            }
+            std::vector<float>& buffer = m_inputs[size_t(k)];
+            const QString path
+                = in.params->statics.value(plugins::ofxInputKey(clips[k])).toString();
+            if (in.channels[k]) {
+                const PooledTarget sized = kit.resample(*in.channels[k], size);
+                buffer.resize(floats);
+                gl->glBindFramebuffer(GL_READ_FRAMEBUFFER, sized->fbo);
+                gl->glReadPixels(0, 0, size.width(), size.height(), GL_RGBA, GL_FLOAT, buffer.data());
+                gl->glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
+                m_inputKeys[size_t(k)].clear();
+            } else if (!path.isEmpty() && loadPicture(k, path, size, in.paddingPx, mask)) {
+                // loaded (or kept from the frame before)
+            } else if (!optional) {
+                buffer.assign(floats, 0.0f);
+                m_inputKeys[size_t(k)].clear();
+            } else {
+                continue;
+            }
+            out.append({clips[k], buffer.data()});
+        }
+        return out;
+    }
+
+    /// The picture file of input @p k over the clip's rectangle of a @p size layer (rows
+    /// top-down like every picture here), premultiplied; a mask's coverage is its brightness
+    /// times its alpha, kept in the alpha channel like a mask node's.
+    bool loadPicture(int k, const QString& path, QSize size, double padding, bool mask)
+    {
+        const QFileInfo info(path);
+        const int pad = std::max(0, int(std::lround(padding)));
+        const QString key = QStringLiteral("%1|%2|%3x%4|%5")
+                                .arg(path)
+                                .arg(info.lastModified().toMSecsSinceEpoch())
+                                .arg(size.width())
+                                .arg(size.height())
+                                .arg(pad);
+        if (m_inputKeys[size_t(k)] == key)
+            return true;
+        QImage image = media::ImageLoader::loadCached(path).image;
+        const QSize content(size.width() - 2 * pad, size.height() - 2 * pad);
+        if (image.isNull() || content.isEmpty())
+            return false;
+        image = image.scaled(content, Qt::IgnoreAspectRatio, Qt::SmoothTransformation)
+                    .convertToFormat(QImage::Format_RGBA8888_Premultiplied);
+        std::vector<float>& buffer = m_inputs[size_t(k)];
+        buffer.assign(size_t(size.width()) * size_t(size.height()) * 4, 0.0f);
+        for (int y = 0; y < image.height(); ++y) {
+            const uchar* line = image.constScanLine(y);
+            float* to = buffer.data() + (size_t(y + pad) * size_t(size.width()) + size_t(pad)) * 4;
+            for (int x = 0; x < image.width(); ++x, line += 4, to += 4) {
+                for (int c = 0; c < 4; ++c)
+                    to[c] = line[c] / 255.0f;
+                if (mask)
+                    to[3] = (line[0] * 54 + line[1] * 183 + line[2] * 19) / (256.0f * 255.0f);
+            }
+        }
+        m_inputKeys[size_t(k)] = key;
+        return true;
+    }
+
+    std::vector<float> m_inputs[ofx::kMaxExtraInputs];
+    QString m_inputKeys[ofx::kMaxExtraInputs]; ///< which file is in m_inputs
     static constexpr double kMaxPaddingPx = 1000.0;
     static constexpr int kGiveUpAfter = 30; ///< consecutive failed frames before the effect is bypassed
     std::shared_ptr<const plugins::OfxPluginEntry> m_entry;

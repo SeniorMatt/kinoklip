@@ -93,7 +93,8 @@ enum class ViewerControl {
     TextPath, ///< Transform controls of the Text node, plus its path when the layout is Path
     Paint, ///< brush strokes drawn by dragging in the viewer (Paint, spec 131)
     CameraTracker, ///< the track points: click or box to select, Delete removes them
-    Points ///< the point parameters of a plugin effect (plugin API 2)
+    Points, ///< the point parameters of a plugin effect (plugin API 2)
+    Ofx, ///< an OpenFX effect's own overlay (OfxOverlay)
 };
 
 /// Parameter keys behind the on-viewer controls of a node type (empty = no such handle).

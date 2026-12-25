@@ -5,10 +5,14 @@
 #pragma once
 
 #include "core/TimelineData.h"
+#include "ui/viewer/OfxOverlay.h"
 
 #include <QPointF>
 #include <QTransform>
+
 #include <QWidget>
+
+#include <memory>
 
 #include <cstdint>
 #include <optional>
@@ -32,6 +36,7 @@ struct ParamDescriptor;
 /// * Shadertoy effect: pressing and dragging on the picture is the shader's mouse (iMouse); no
 ///   handles are drawn.
 /// * Plugin effects with point parameters (plugin API 2): a round handle per point.
+/// * OpenFX effects with an overlay (OfxInteract): the plugin's own control (OfxOverlay).
 ///
 /// Every gesture is one undo step; a parameter that has keyframes gets a key at the playhead (the
 /// Inspector's rule, paramaccess::setScalar()). Shown while the active effect belongs to the
@@ -67,6 +72,8 @@ protected:
     void mousePressEvent(QMouseEvent* event) override;
     void mouseMoveEvent(QMouseEvent* event) override;
     void mouseReleaseEvent(QMouseEvent* event) override;
+    void keyPressEvent(QKeyEvent* event) override;
+    void keyReleaseEvent(QKeyEvent* event) override;
 
 private:
     enum class Part { None, Body, Corner, Rotate, Pivot, Edge, Pointer, Point };
@@ -92,6 +99,7 @@ private:
         const EffectInstance* effect = nullptr;
         bool crop = false; ///< Feathered Crop (else Transform)
         bool shader = false; ///< Shadertoy (else one of the two above)
+        bool ofx = false; ///< an OpenFX effect with its own overlay
         /// A plugin effect's point parameters: the keys of each X and Y (else empty).
         QVector<QPair<const ParamDescriptor*, const ParamDescriptor*>> points;
         int64_t local = 0;
@@ -113,10 +121,20 @@ private:
     /// The Shadertoy mouse at widget position @p pos; @p press = the button goes down.
     void point(QPointF pos, bool press);
     void finishGesture();
+    /// The plugin overlay of @p v's effect with its values, or null.
+    [[nodiscard]] OfxOverlay* ofxOverlay(const View& v);
+    /// Canonical (plugin) positions → widget.
+    [[nodiscard]] static QTransform canonicalToWidget(const View& v);
+    /// Sends a pen event to the plugin and writes what it moved (inside the open gesture).
+    bool ofxPen(const View& v, int event, QPointF pos);
+    void ofxKey(int event, QKeyEvent* key);
+    void writeChanges(const QVector<OfxOverlay::Change>& changes);
 
     AppContext& m_ctx;
     ViewerSurface* m_surface;
     bool m_editing = false;
+    std::unique_ptr<OfxOverlay> m_ofx;
+    quint64 m_ofxEffect = 0; ///< the effect m_ofx was made for
 
     bool m_gesture = false;
     Hit m_dragHit;

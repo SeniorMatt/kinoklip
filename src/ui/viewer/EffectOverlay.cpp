@@ -2,6 +2,7 @@
 // EffectOverlay implementation: mapping (viewer picture rect x clip transform), painting of the
 // Transform / Feathered Crop effect handles, hit testing and the undoable drags.
 #include "ui/viewer/EffectOverlay.h"
+#include "ui/viewer/OfxOverlay.h"
 
 #include "core/EditOps.h"
 #include "core/EffectRegistry.h"
@@ -16,6 +17,7 @@
 #include "ui/inspector/ParamAccess.h"
 #include "ui/viewer/ViewerSurface.h"
 
+#include <QKeyEvent>
 #include <QMouseEvent>
 #include <QPainter>
 #include <QPainterPath>
@@ -107,7 +109,8 @@ std::optional<EffectOverlay::View> EffectOverlay::view() const
                 points.append({&desc->params[i], &desc->params[i + 1]});
         }
     }
-    if (!transform && !crop && !shader && points.isEmpty())
+    const bool ofx = OfxOverlay::hasOverlay(effect->type);
+    if (!transform && !crop && !shader && !ofx && points.isEmpty())
         return std::nullopt;
     const int64_t playhead = m_ctx.project->timeline()->playhead();
     if (!clip.contains(playhead))
@@ -120,6 +123,7 @@ std::optional<EffectOverlay::View> EffectOverlay::view() const
     v.effect = effect;
     v.crop = crop;
     v.shader = shader;
+    v.ofx = ofx;
     v.points = points;
     v.local = clip.localFrame(playhead);
     v.content = clipContentSize(m_ctx.project, clip, QSizeF(data.width, data.height));
@@ -222,7 +226,7 @@ QPointF edgeOf(const QRectF& r, int i)
 
 std::optional<QPointF> EffectOverlay::handleAt(const View& v, Part part, int index) const
 {
-    if (v.shader)
+    if (v.shader || v.ofx)
         return std::nullopt;
     if (!v.points.isEmpty()) {
         if (part != Part::Point || index < 0 || index >= v.points.size())
@@ -304,6 +308,8 @@ EffectOverlay::Hit EffectOverlay::hitTest(const View& v, QPointF pos) const
             return {Part::Pointer, 0};
         return {};
     }
+    if (v.ofx)
+        return {}; // the plugin says itself (mousePressEvent)
     if (!v.points.isEmpty()) {
         for (int i = int(v.points.size()) - 1; i >= 0; --i) {
             if (near(Part::Point, i))
@@ -371,6 +377,11 @@ void EffectOverlay::paintEvent(QPaintEvent*)
     QPainter p(this);
     p.setRenderHint(QPainter::Antialiasing);
     p.setClipRect(m_surface->pictureRect().adjusted(-40, -40, 40, 40));
+    if (v->ofx) {
+        if (OfxOverlay* o = ofxOverlay(*v))
+            p.drawImage(QPointF(0, 0), o->render(size(), canonicalToWidget(*v), devicePixelRatioF()));
+        return;
+    }
     const QRectF whole(-v->content.width() / 2, -v->content.height() / 2, v->content.width(),
         v->content.height());
     auto outline = [&](const QPolygonF& poly, const QPen& pen) {
@@ -456,6 +467,27 @@ void EffectOverlay::mousePressEvent(QMouseEvent* event)
     const auto v = view();
     if (!v || event->button() != Qt::LeftButton) {
         event->ignore();
+        return;
+    }
+    if (v->ofx) {
+        m_clipId = v->clip->id;
+        m_effectId = v->effect->id;
+        m_local = v->local;
+        m_toContent = v->toContent;
+        m_content = v->content;
+        m_pointing = false;
+        m_cropGesture = false;
+        m_dragHit = {};
+        m_ctx.project->beginEdit(tr("Move Effect Control"));
+        m_gesture = true;
+        if (!ofxPen(*v, int(ofx::OverlayEvent::PenDown), event->position())) {
+            m_gesture = false;
+            m_ctx.project->cancelEdit(); // nothing changed: no undo step
+            event->ignore();
+            return;
+        }
+        emit pressed();
+        setFocus(Qt::MouseFocusReason);
         return;
     }
     const Hit hit = hitTest(*v, event->position());
@@ -626,6 +658,12 @@ void EffectOverlay::dragTo(QPointF pos, Qt::KeyboardModifiers mods)
 
 void EffectOverlay::mouseMoveEvent(QMouseEvent* event)
 {
+    if (const auto v = view(); v && v->ofx) {
+        (void)ofxPen(*v, int(ofx::OverlayEvent::PenMotion), event->position());
+        if (!m_gesture)
+            event->ignore();
+        return;
+    }
     if (m_gesture) {
         dragTo(event->position(), event->modifiers());
         return;
@@ -655,10 +693,103 @@ void EffectOverlay::mouseMoveEvent(QMouseEvent* event)
 
 void EffectOverlay::mouseReleaseEvent(QMouseEvent* event)
 {
-    if (m_gesture && event->button() == Qt::LeftButton)
+    if (m_gesture && event->button() == Qt::LeftButton) {
+        if (const auto v = view(); v && v->ofx)
+            (void)ofxPen(*v, int(ofx::OverlayEvent::PenUp), event->position());
         finishGesture();
+    }
     else
         event->ignore();
+}
+
+QTransform EffectOverlay::canonicalToWidget(const View& v)
+{
+    return QTransform::fromTranslate(-v.content.width() / 2, -v.content.height() / 2) * v.toWidget;
+}
+
+OfxOverlay* EffectOverlay::ofxOverlay(const View& v)
+{
+    if (!m_ofx || m_ofxEffect != v.effect->id || m_ofx->type() != v.effect->type) {
+        m_ofx = OfxOverlay::create(v.effect->type);
+        m_ofxEffect = v.effect->id;
+    }
+    if (m_ofx)
+        m_ofx->setState(v.effect->params, double(v.local), v.content);
+    return m_ofx.get();
+}
+
+bool EffectOverlay::ofxPen(const View& v, int event, QPointF pos)
+{
+    OfxOverlay* o = ofxOverlay(v);
+    if (!o)
+        return false;
+    const QTransform to = canonicalToWidget(v);
+    const double pixelScale = 1.0 / std::max(1e-6, std::hypot(to.m11(), to.m12()));
+    QVector<OfxOverlay::Change> changes;
+    bool redraw = false;
+    const bool taken = o->send(static_cast<ofx::OverlayEvent>(event), to.inverted().map(pos),
+        pixelScale, &changes, &redraw);
+    if (m_gesture)
+        writeChanges(changes);
+    if (redraw || !changes.isEmpty())
+        update();
+    return taken;
+}
+
+void EffectOverlay::ofxKey(int event, QKeyEvent* key)
+{
+    const auto v = view();
+    OfxOverlay* o = v && v->ofx ? ofxOverlay(*v) : nullptr;
+    if (!o) {
+        key->ignore();
+        return;
+    }
+    QVector<OfxOverlay::Change> changes;
+    bool redraw = false;
+    const bool taken
+        = o->sendKey(static_cast<ofx::OverlayEvent>(event), *key, &changes, &redraw);
+    if (!changes.isEmpty() && !m_gesture) {
+        m_clipId = v->clip->id;
+        m_effectId = v->effect->id;
+        m_local = v->local;
+        m_ctx.project->beginEdit(tr("Move Effect Control"));
+        writeChanges(changes);
+        m_ctx.project->endEdit();
+    }
+    if (redraw || !changes.isEmpty())
+        update();
+    if (!taken)
+        key->ignore();
+}
+
+void EffectOverlay::writeChanges(const QVector<OfxOverlay::Change>& changes)
+{
+    if (changes.isEmpty())
+        return;
+    Timeline* timeline = m_ctx.project->timeline();
+    for (const OfxOverlay::Change& c : changes) {
+        if (c.isNumber) {
+            write(c.key, c.number);
+            continue;
+        }
+        if (ClipData* clip = editops::clipById(timeline->mutableData(), m_clipId)) {
+            for (EffectInstance& fx : clip->effects) {
+                if (fx.id == m_effectId)
+                    fx.params.setStatic(c.key, c.value);
+            }
+        }
+    }
+    timeline->notifyChanged();
+}
+
+void EffectOverlay::keyPressEvent(QKeyEvent* event)
+{
+    ofxKey(int(ofx::OverlayEvent::KeyDown), event);
+}
+
+void EffectOverlay::keyReleaseEvent(QKeyEvent* event)
+{
+    ofxKey(int(ofx::OverlayEvent::KeyUp), event);
 }
 
 void EffectOverlay::finishGesture()

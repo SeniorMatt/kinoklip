@@ -37,13 +37,30 @@ Folders one level down are scanned too, so a pack unpacked into a folder of its 
 |---|---|---|
 | [openfx-misc](https://github.com/NatronGitHub/openfx-misc) (filters, keyers, transforms, colour tools) | GPL-2.0-or-later (the OpenFX headers inside it are BSD-3-Clause) | works. Checked 2026-11-25 with the build of commit a047cbd (Misc.ofx.bundle, CImg and Shadertoy parts not built): 185 plugin entries in the bundle, 113 effects offered (the rest are older versions of the same plugins, generators, transitions, several-input merges, retimers and plugins that need parametric parameters), 112 of them render with their default values (the keyer PIK needs its optional inputs), Multiply and Saturation give the expected pixels. Size: 31 MB binary (4.6 MB compressed) and 1.3 MB of icons |
 | [openfx-gmic](https://github.com/NatronGitHub/openfx-gmic) (G'MIC filters, 1200 plugins in one bundle) | dual: CeCILL-C or CeCILL v2.0 (the CeCILL v2.0 option is GPL-compatible); some community filters inside carry other licences | loads like any bundle; a Filter-context plugin works. Not tested here (its build takes G'MIC's source and a long compile) |
-| openfx-arena (text, particles, ...) | GPL-2.0-or-later | not tested; plugins that need more than one input or the OpenGL suite do not run |
+| openfx-arena (text, particles, ...) | GPL-2.0-or-later | not tested; plugins that need the OpenGL suite do not run |
 | Natron's other free packs, commercial plugins you own | their own | any plugin that follows the rules below can work; Kinoklip does not check licences of what you install |
 
-Only the **Filter** context (one input, one output) and the **General** context where the only
-required input is "Source" are used. Generators, transitions, retimers, paint plugins, plugins with
-several required inputs, plugins that need OpenGL rendering or on-screen overlays are listed in
+The **Filter** context, the **General** context and the **Transition** context are used.
+Generators, retimers, paint plugins and plugins that need OpenGL rendering are listed in
 Preferences > Plugins with the reason ("not used: ...") and are not offered as effects.
+
+## Several inputs and masks
+
+A plugin may take up to three pictures besides the clip's own (masks first after the required
+ones): the clip goes to "Source" (merges without one: "B"). Each other input has a picture file
+picker in the Inspector, named like the plugin's input, and on the Compositing page it is a node
+input; a connected node wins over the file. A picture is stretched over the clip. A mask is the
+picture's brightness times its opacity (a mask node's matte on the Compositing page). A required
+input with nothing on it gets a transparent picture. A plugin with more than three required extra
+inputs is not offered.
+
+## Controls in the viewer
+
+A plugin with an on-screen control (OpenFX overlay: a centre cross, a rectangle, corner points)
+shows it on the Edit page viewer while its effect is the active one, and on the Compositing page
+while its node is selected. Drag it, or use its keys after clicking it; each drag is one undo
+step and a keyframed value gets a key at the playhead. It needs desktop OpenGL (compatibility
+profile); without it no control is drawn.
 
 ## What you see
 
@@ -117,9 +134,9 @@ GPL build contains community filters under other licences. Copy `GMIC.ofx.bundle
 
 ## Not supported (yet)
 
-- Generator, retimer and paint contexts; several required inputs; mask inputs.
-- On-screen controls (overlays) in the viewer; keyframe editing by the plugin; custom and
-  parametric parameters; string-choice parameters.
+- Generator, retimer and paint contexts.
+- Keyframe editing by the plugin; overlays of single parameters (custom interacts) and the OpenFX
+  draw suite; custom and parametric parameters; string-choice parameters.
 - OpenGL rendering and OpenCL / CUDA / Metal suites (everything runs on the CPU).
   This is why the Shadertoy plugin of openfx-misc (Natron's Shadertoy, `net.sf.openfx.Shadertoy`) is not built (`-DBUILD_SHADERTOY=OFF`): it needs the host's OpenGL render suite. Shadertoy shaders run through the built-in Shadertoy effect instead (Effects library > Stylize, spec 241).
 - Tiled rendering; effects that read other frames (temporal clip access) get the current frame.

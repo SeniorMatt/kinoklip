@@ -10,6 +10,7 @@
 #endif
 #include "ofxCore.h"
 #include "ofxImageEffect.h"
+#include "ofxInteract.h"
 #include "ofxMultiThread.h"
 #include "ofxParam.h"
 #include "ofxProperty.h"
@@ -22,6 +23,9 @@
 #include <set>
 #include <thread>
 #include <unistd.h>
+#ifndef _WIN32
+#include <dlfcn.h>
+#endif
 
 namespace {
 
@@ -387,11 +391,166 @@ OfxStatus transitionMain(const char* action, OfxImageEffectHandle effect, OfxPro
 }
 #endif
 
+#ifdef KK_OFX_MERGE
+// The General context with a required second picture "A", an optional single-channel "Mask" and
+// an overlay: Source mixed with A by the mask (half and half without one); the overlay is a square
+// at "centre" that the pen drags.
+const OfxInteractSuiteV1* g_interact = nullptr;
+bool g_dragging = false;
+
+OfxParamHandle centreOf(OfxImageEffectHandle effect)
+{
+    OfxParamSetHandle set;
+    g_effect->getParamSet(effect, &set);
+    OfxParamHandle h = nullptr;
+    g_param->paramGetHandle(set, "centre", &h, nullptr);
+    return h;
+}
+
+void drawSquare(double x, double y)
+{
+#ifndef _WIN32
+    void* gl = dlopen("libGL.so.1", RTLD_NOW | RTLD_GLOBAL);
+    if (!gl)
+        return;
+    auto begin = reinterpret_cast<void (*)(unsigned)>(dlsym(gl, "glBegin"));
+    auto end = reinterpret_cast<void (*)()>(dlsym(gl, "glEnd"));
+    auto vertex = reinterpret_cast<void (*)(double, double)>(dlsym(gl, "glVertex2d"));
+    auto colour = reinterpret_cast<void (*)(float, float, float)>(dlsym(gl, "glColor3f"));
+    if (!begin || !end || !vertex || !colour)
+        return;
+    colour(0.0f, 1.0f, 0.0f);
+    begin(0x0007 /* GL_QUADS */);
+    vertex(x - 6, y - 6);
+    vertex(x + 6, y - 6);
+    vertex(x + 6, y + 6);
+    vertex(x - 6, y + 6);
+    end();
+#endif
+}
+
+OfxStatus interactMain(const char* action, const void* handle, OfxPropertySetHandle in, OfxPropertySetHandle)
+{
+    if (!std::strcmp(action, kOfxActionDescribe) || !std::strcmp(action, kOfxActionCreateInstance)
+        || !std::strcmp(action, kOfxActionDestroyInstance))
+        return kOfxStatOK;
+    OfxPropertySetHandle props = nullptr;
+    auto it = reinterpret_cast<OfxInteractHandle>(const_cast<void*>(handle));
+    g_interact->interactGetPropertySet(it, &props);
+    void* effect = nullptr;
+    g_prop->propGetPointer(props, kOfxPropEffectInstance, 0, &effect);
+    OfxParamHandle centre = centreOf(static_cast<OfxImageEffectHandle>(effect));
+    double x = 0, y = 0;
+    g_param->paramGetValue(centre, &x, &y);
+    if (!std::strcmp(action, kOfxInteractActionDraw)) {
+        drawSquare(x, y);
+        return kOfxStatOK;
+    }
+    double pen[2] = {0, 0};
+    g_prop->propGetDoubleN(in, kOfxInteractPropPenPosition, 2, pen);
+    if (!std::strcmp(action, kOfxInteractActionPenDown)) {
+        g_dragging = std::fabs(pen[0] - x) < 10 && std::fabs(pen[1] - y) < 10;
+        return g_dragging ? kOfxStatOK : kOfxStatReplyDefault;
+    }
+    if (!std::strcmp(action, kOfxInteractActionPenMotion) && g_dragging) {
+        g_param->paramSetValue(centre, pen[0], pen[1]);
+        g_interact->interactRedraw(it);
+        return kOfxStatOK;
+    }
+    if (!std::strcmp(action, kOfxInteractActionPenUp) && g_dragging) {
+        g_dragging = false;
+        return kOfxStatOK;
+    }
+    return kOfxStatReplyDefault;
+}
+
+OfxStatus mergeRender(OfxImageEffectHandle effect, OfxPropertySetHandle in)
+{
+    double time = 0;
+    int window[4] = {0, 0, 0, 0};
+    g_prop->propGetDouble(in, kOfxPropTime, 0, &time);
+    g_prop->propGetIntN(in, kOfxImageEffectPropRenderWindow, 4, window);
+    const int width = window[2] - window[0], height = window[3] - window[1];
+    const char* names[4] = {kOfxImageEffectSimpleSourceClipName, "A", "Mask", kOfxImageEffectOutputClipName};
+    OfxPropertySetHandle image[4] = {};
+    float* data[4] = {};
+    int row[4] = {};
+    for (int k = 0; k < 4; ++k) {
+        OfxImageClipHandle clip = nullptr;
+        OfxPropertySetHandle clipProps = nullptr;
+        g_effect->clipGetHandle(effect, names[k], &clip, &clipProps);
+        int connected = 0;
+        g_prop->propGetInt(clipProps, kOfxImageClipPropConnected, 0, &connected);
+        if (!connected || g_effect->clipGetImage(clip, time, nullptr, &image[k]) != kOfxStatOK)
+            continue;
+        void* p = nullptr;
+        g_prop->propGetPointer(image[k], kOfxImagePropData, 0, &p);
+        g_prop->propGetInt(image[k], kOfxImagePropRowBytes, 0, &row[k]);
+        data[k] = static_cast<float*>(p);
+    }
+    const OfxStatus result = data[0] && data[1] && data[3] ? kOfxStatOK : kOfxStatFailed;
+    for (int y = 0; result == kOfxStatOK && y < height; ++y) {
+        const auto line = [&](int k) { return data[k] + std::int64_t(y) * (row[k] / 4); };
+        for (int x = 0; x < width; ++x) {
+            const float m = data[2] ? line(2)[x] : 0.5f;
+            for (int c = 0; c < 4; ++c)
+                line(3)[x * 4 + c] = line(0)[x * 4 + c] * (1 - m) + line(1)[x * 4 + c] * m;
+        }
+    }
+    for (OfxPropertySetHandle h : image) {
+        if (h)
+            g_effect->clipReleaseImage(h);
+    }
+    return result;
+}
+
+OfxStatus mergeMain(const char* action, OfxImageEffectHandle effect, OfxPropertySetHandle in)
+{
+    OfxPropertySetHandle p = nullptr;
+    if (!std::strcmp(action, kOfxActionDescribe)) {
+        g_effect->getPropertySet(effect, &p);
+        g_prop->propSetString(p, kOfxPropLabel, 0, "Kinoklip Test Merge");
+        g_prop->propSetString(p, kOfxImageEffectPluginPropGrouping, 0, "Kinoklip Test");
+        g_prop->propSetString(p, kOfxImageEffectPropSupportedContexts, 0, kOfxImageEffectContextGeneral);
+        g_prop->propSetString(p, kOfxImageEffectPropSupportedPixelDepths, 0, kOfxBitDepthFloat);
+        g_prop->propSetPointer(p, kOfxImageEffectPluginPropOverlayInteractV1, 0,
+            reinterpret_cast<void*>(interactMain));
+        return kOfxStatOK;
+    }
+    if (!std::strcmp(action, kOfxImageEffectActionDescribeInContext)) {
+        for (const char* name : {"A", kOfxImageEffectSimpleSourceClipName, "Mask", kOfxImageEffectOutputClipName}) {
+            g_effect->clipDefine(effect, name, &p);
+            const bool mask = !std::strcmp(name, "Mask");
+            g_prop->propSetString(p, kOfxImageEffectPropSupportedComponents, 0,
+                mask ? kOfxImageComponentAlpha : kOfxImageComponentRGBA);
+            g_prop->propSetInt(p, kOfxImageClipPropOptional, 0, mask ? 1 : 0);
+            g_prop->propSetInt(p, kOfxImageClipPropIsMask, 0, mask ? 1 : 0);
+        }
+        OfxParamSetHandle set;
+        g_effect->getParamSet(effect, &set);
+        g_param->paramDefine(set, kOfxParamTypeDouble2D, "centre", &p);
+        g_prop->propSetString(p, kOfxPropLabel, 0, "Centre");
+        g_prop->propSetString(p, kOfxParamPropDoubleType, 0, kOfxParamDoubleTypeXYAbsolute);
+        g_prop->propSetString(p, kOfxParamPropDefaultCoordinateSystem, 0, kOfxParamCoordinatesNormalised);
+        g_prop->propSetDouble(p, kOfxParamPropDefault, 0, 0.5);
+        g_prop->propSetDouble(p, kOfxParamPropDefault, 1, 0.5);
+        return kOfxStatOK;
+    }
+    if (!std::strcmp(action, kOfxImageEffectActionRender))
+        return mergeRender(effect, in);
+    return kOfxStatReplyDefault;
+}
+#endif
+
 OfxStatus mainEntry(const char* action, const void* handle, OfxPropertySetHandle in, OfxPropertySetHandle out)
 {
 #ifdef KK_OFX_TRANSITION
     if (std::strcmp(action, kOfxActionLoad))
         return transitionMain(action, reinterpret_cast<OfxImageEffectHandle>(const_cast<void*>(handle)), in);
+#endif
+#ifdef KK_OFX_MERGE
+    if (std::strcmp(action, kOfxActionLoad))
+        return mergeMain(action, reinterpret_cast<OfxImageEffectHandle>(const_cast<void*>(handle)), in);
 #endif
     auto effect = reinterpret_cast<OfxImageEffectHandle>(const_cast<void*>(handle));
     if (!std::strcmp(action, kOfxActionLoad)) {
@@ -436,9 +595,15 @@ void setHost(OfxHost* host)
     g_param = static_cast<const OfxParameterSuiteV1*>(host->fetchSuite(host->host, kOfxParameterSuite, 1));
     g_thread = static_cast<const OfxMultiThreadSuiteV1*>(
         host->fetchSuite(host->host, kOfxMultiThreadSuite, 1));
+#ifdef KK_OFX_MERGE
+    g_interact = static_cast<const OfxInteractSuiteV1*>(
+        host->fetchSuite(host->host, kOfxInteractSuite, 1));
+#endif
 }
 
-#ifdef KK_OFX_TRANSITION
+#if defined(KK_OFX_MERGE)
+OfxPlugin g_plugin = {kOfxImageEffectPluginApi, 1, "org.kinoklip.test.Merge", 1, 0, setHost, mainEntry};
+#elif defined(KK_OFX_TRANSITION)
 OfxPlugin g_plugin = {kOfxImageEffectPluginApi, 1, "org.kinoklip.test.Dissolve", 1, 0, setHost, mainEntry};
 #else
 OfxPlugin g_plugin = {kOfxImageEffectPluginApi, 1, "org.kinoklip.test.Gain", 1, 2, setHost, mainEntry};

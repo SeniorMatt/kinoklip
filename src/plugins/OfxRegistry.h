@@ -37,6 +37,9 @@ struct OfxParamMap
     bool spatial = false; ///< XY / X / Y: stored as a fraction of the clip size
 };
 
+/// The ParamSet key of the picture file of input @p clip (also the node port "in_<key>").
+[[nodiscard]] QString ofxInputKey(const QString& clip);
+
 /// One OpenFX plugin as the host lists it.
 struct OfxPluginEntry
 {
@@ -46,6 +49,7 @@ struct OfxPluginEntry
     QString binary;
     QString source; ///< "bundled", "user", "OFX_PLUGIN_PATH", "system"
     QVector<OfxParamMap> params; ///< value parameters in display order
+    QStringList inputs; ///< the extra input clips (ofx::ContextInfo::extraInputs())
     [[nodiscard]] ofx::BundleInfo bundleInfo() const; ///< what ofx::Instance::create() needs
 };
 
