@@ -58,6 +58,8 @@ struct AppContext;
 /// Audio of a video clip: the Audio tab edits the first linked clip on an audio track.
 ///
 /// Thread-safety: GUI thread only.
+class PluginWindows;
+
 class InspectorPanel : public PanelFrame, private ParamEditHost
 {
     Q_OBJECT
@@ -258,6 +260,8 @@ private:
     /// Type of the track holding clip @p clipId (Video if it is not found).
     [[nodiscard]] TrackType trackTypeOfClip(quint64 clipId) const;
     void addTransitionGroup(const ClipData& clip, quint64 clipId, bool atHead);
+    /// "Open Plugin Window" of an LV2 / CLAP effect that has one.
+    void buildPluginWindowRow(ParamGroupBox* group, const EffectInstance& fx, quint64 clipId);
     void moveEffect(quint64 clipId, quint64 effectId, int delta);
     void removeEffect(quint64 clipId, quint64 effectId);
     /// Adds audio effect @p descriptorId to the end of track @p trackId's slots (one undo step).
@@ -396,6 +400,7 @@ private:
     QHash<QString, bool> m_collapsed; ///< group key → collapsed, survives rebuilds
     int m_rebuildCount = 0;
     bool m_stale = false; ///< a change arrived while the panel was hidden
+    PluginWindows* m_pluginWindows = nullptr; ///< LV2 / CLAP plugins' own windows
     int m_openEdits = 0; ///< beginParamEdit() calls not yet closed
 
     std::optional<ParamRef> m_activeRef;

@@ -4,6 +4,7 @@
 
 #include "audioplug/ClapHost.h"
 #include "audioplug/Lv2Host.h"
+#include "audioplug/PluginUi.h"
 
 #include <algorithm>
 #include <cmath>
@@ -108,8 +109,8 @@ BundleInfo describeBundle(const QString& format, const QString& path)
     return b;
 }
 
-std::unique_ptr<Instance> Instance::create(
-    const PluginInfo& plugin, const QString& bundlePath, double sampleRate, QString* error)
+std::unique_ptr<Instance> Instance::create(const PluginInfo& plugin, const QString& bundlePath,
+    double sampleRate, QString* error, const QByteArray& state)
 {
     QString local;
     QString* why = error ? error : &local;
@@ -120,8 +121,19 @@ std::unique_ptr<Instance> Instance::create(
     if (plugin.format == QLatin1String(kFormatLv2))
         return lv2::create(plugin, bundlePath, sampleRate, why);
     if (plugin.format == QLatin1String(kFormatClap))
-        return clap::create(plugin, bundlePath, sampleRate, why);
+        return clap::create(plugin, bundlePath, sampleRate, why, state);
     *why = QStringLiteral("unknown plugin format");
+    return nullptr;
+}
+
+std::unique_ptr<PluginUi> PluginUi::create(const PluginInfo& plugin, const QString& bundlePath,
+    const QByteArray& state, Events events, QString* error)
+{
+    if (plugin.format == QLatin1String(kFormatLv2))
+        return lv2::createUi(plugin, bundlePath, std::move(events), error);
+    if (plugin.format == QLatin1String(kFormatClap))
+        return clap::createUi(plugin, bundlePath, state, std::move(events), error);
+    *error = QStringLiteral("unknown plugin format");
     return nullptr;
 }
 

@@ -537,6 +537,7 @@ public:
             const bool same = entry && m_entry && entry->bundlePath == m_entry->bundlePath
                 && entry->info.id == m_entry->info.id;
             if (!same) {
+                m_stateText = QString();
                 m_instance.reset();
                 m_failed = false;
                 m_entry = std::move(entry);
@@ -545,6 +546,18 @@ public:
         }
         if (!m_entry)
             return;
+        // A new state from the plugin's window: start the plugin again with it.
+        if (const auto it = p.statics.constFind(QLatin1String(audioplug::kStateKey));
+            it != p.statics.constEnd()) {
+            const QString* text = it->typeId() == QMetaType::QString
+                ? static_cast<const QString*>(it->constData())
+                : nullptr;
+            if (text && *text != m_stateText) { // shared data: no allocation when unchanged
+                m_stateText = *text;
+                m_instance.reset();
+                m_failed = false;
+            }
+        }
         for (size_t i = 0; i < m_values.size(); ++i)
             m_values[i] = plugins::AudioPluginRegistry::valueFor(m_entry->info.params[int(i)], p);
         if (!m_instance && !m_failed)
@@ -582,7 +595,8 @@ private:
         auto& registry = plugins::AudioPluginRegistry::instance();
         registry.markLoading(m_entry->bundlePath);
         QString error;
-        m_instance = audioplug::Instance::create(m_entry->info, m_entry->bundlePath, kRate, &error);
+        m_instance = audioplug::Instance::create(m_entry->info, m_entry->bundlePath, kRate, &error,
+            QByteArray::fromBase64(m_stateText.toLatin1()));
         if (!m_instance) {
             m_failed = true;
             registry.markLoaded(m_entry->bundlePath);
@@ -594,6 +608,7 @@ private:
     }
 
     QString m_type;
+    QString m_stateText; ///< the plugin state the instance was made with
     const float* m_key = nullptr;
     quint64 m_generation = 0;
     std::shared_ptr<const plugins::AudioPluginEntry> m_entry;

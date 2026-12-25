@@ -3493,7 +3493,7 @@ Resolve's node editor has more than serial, parallel and layer nodes: Add Node >
 | 159.9 | A project that uses a plugin that is not installed, is on the bad list or whose format is switched off keeps the effect with all settings (it saves unchanged), the Inspector says "Missing plugin", and the sound goes through unchanged; when the plugin comes back the same effect starts to work. | Done (test_audioplug aMissingPluginKeepsItsDataAndPassesTheSoundThrough) |
 | 159.10 | Preferences > Plugins lists every LV2 folder and CLAP file (path, source, effect count, state "looking..." / bad plugin), its plugins with state or the reason "not used: ...", the last start problem of a plugin, a Retry button for bad plugins, a switch per format, Open LV2 Folder, Open CLAP Folder, Get Free Audio Plugins (opens docs/plugins/audio-plugins.md), and a note while scanning. | Done (test_audioplug aCrashingPluginIsOnTheBadList) |
 | 159.11 | Real free plugins: the LSP plugins (198 plugins, LV2 and CLAP), ZAM (compressor, tube; LV2 and CLAP) and x42 (fil4 equalizer, limiter; LV2) are found, create, run on noise in blocks and give finite, non-silent sound, also with every parameter at its maximum. Calf (48 of 52 effects instantiate; the others are instruments or analysers) was probed. | Done when the packs are installed (/usr/lib/lv2, /usr/lib/clap or KK_AUDIO_PACKS_ROOT), otherwise the test skips (test_audioplug theFreePacksWork) |
-| 159.12 | Not done: plugin windows (LV2 UI, CLAP GUI), MIDI / instrument plugins, LV2 worker, state and patch properties, CLAP state and presets, side-chain inputs of plugins, surround layouts, Windows and macOS. | Open |
+| 159.12 | Windows, state and side chain: spec 389. Not done: MIDI / instrument plugins, LV2 worker, state and patch properties, CLAP presets, surround layouts, Windows and macOS. | Open |
 
 ## 160. Hardware encoder detection survives a crashing driver (issue 18)
 
@@ -5187,3 +5187,10 @@ Open-source basis: Depth Anything V2 Small (Apache-2.0; the Base and Large weigh
    the track's Key source (Dynamics, spec 136), after that source's fader. No Key source, a clip
    effect, or priming a delayed plugin: silence (test_audioplug
    aSideChainInputHearsTheTracksKeySource).
+8. LV2 (X11UI) and CLAP (x11 gui) plugins with a window have "Open Plugin Window" in the
+   Inspector. The window runs in `kinoklip-plugin-ui`, a process of its own; a crash or hang of it
+   leaves the editor and project alone. Changes there are one undo step per gesture; Inspector
+   edits and undo show in the window. A CLAP plugin's state is stored in the effect
+   (`plugin_state`) and given to every instance; undoing it closes the window. LV2 state, presets
+   without a window, MIDI, instruments and surround plugins are not done (test_audioplug
+   thePluginsStateIsGivenToItsInstance, aPluginWindowWritesBackIntoTheEffect).

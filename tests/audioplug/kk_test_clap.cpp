@@ -44,6 +44,8 @@ struct Gain
     double invert = 0.0;
     std::vector<float> line[2];
     int pos = 0;
+    float stateGain = 1.0f; ///< what only the plugin's state holds (its window sets 0.5)
+    bool turn = false; ///< the window was just opened: the "user" turns the gain
 };
 
 const char* const kFeatures[] = {CLAP_PLUGIN_FEATURE_AUDIO_EFFECT, CLAP_PLUGIN_FEATURE_UTILITY, nullptr};
@@ -103,9 +105,29 @@ void applyEvents(Gain* g, const clap_input_events_t* events)
         }
     }
 }
-void paramsFlush(const clap_plugin_t* p, const clap_input_events_t* in, const clap_output_events_t*)
+void paramsFlush(const clap_plugin_t* p, const clap_input_events_t* in, const clap_output_events_t* out)
 {
-    applyEvents(self(p), in);
+    Gain* g = self(p);
+    applyEvents(g, in);
+    if (!g->turn || !out)
+        return;
+    // The window's "user": -6 dB on the knob, and something only the state knows.
+    g->turn = false;
+    g->gainDb = -6.0;
+    g->stateGain = 0.5f;
+    clap_event_param_value_t e {};
+    e.header.size = sizeof(e);
+    e.header.space_id = CLAP_CORE_EVENT_SPACE_ID;
+    e.header.type = CLAP_EVENT_PARAM_VALUE;
+    e.param_id = 1;
+    e.value = -6.0;
+    out->try_push(out, &e.header);
+    clap_event_param_gesture_t end {};
+    end.header.size = sizeof(end);
+    end.header.space_id = CLAP_CORE_EVENT_SPACE_ID;
+    end.header.type = CLAP_EVENT_PARAM_GESTURE_END;
+    end.param_id = 1;
+    out->try_push(out, &end.header);
 }
 const clap_plugin_params_t kParams = {paramsCount, paramsGetInfo, paramsGetValue, paramsValueToText, paramsTextToValue, paramsFlush};
 
@@ -143,6 +165,52 @@ uint32_t latencyGet(const clap_plugin_t*)
 }
 const clap_plugin_latency_t kLatency = {latencyGet};
 
+// ---- state and a window that draws nothing ----
+bool stateSave(const clap_plugin_t* p, const clap_ostream_t* s)
+{
+    return s->write(s, &self(p)->stateGain, sizeof(float)) == sizeof(float);
+}
+bool stateLoad(const clap_plugin_t* p, const clap_istream_t* s)
+{
+    return s->read(s, &self(p)->stateGain, sizeof(float)) == sizeof(float);
+}
+const clap_plugin_state_t kState = {stateSave, stateLoad};
+
+bool guiSupported(const clap_plugin_t*, const char* api, bool floating)
+{
+    return !floating && !std::strcmp(api, CLAP_WINDOW_API_X11);
+}
+bool guiPreferred(const clap_plugin_t*, const char** api, bool* floating)
+{
+    *api = CLAP_WINDOW_API_X11;
+    *floating = false;
+    return true;
+}
+bool guiCreate(const clap_plugin_t*, const char*, bool) { return true; }
+void guiDestroy(const clap_plugin_t*) { }
+bool guiSetScale(const clap_plugin_t*, double) { return false; }
+bool guiGetSize(const clap_plugin_t*, uint32_t* w, uint32_t* h)
+{
+    *w = 200;
+    *h = 100;
+    return true;
+}
+bool guiCanResize(const clap_plugin_t*) { return false; }
+bool guiHints(const clap_plugin_t*, clap_gui_resize_hints_t*) { return false; }
+bool guiAdjust(const clap_plugin_t*, uint32_t*, uint32_t*) { return false; }
+bool guiSetSize(const clap_plugin_t*, uint32_t, uint32_t) { return false; }
+bool guiSetParent(const clap_plugin_t* p, const clap_window_t* window)
+{
+    self(p)->turn = window->x11 != 0;
+    return true;
+}
+bool guiTransient(const clap_plugin_t*, const clap_window_t*) { return false; }
+void guiTitle(const clap_plugin_t*, const char*) { }
+bool guiShow(const clap_plugin_t*) { return true; }
+bool guiHide(const clap_plugin_t*) { return true; }
+const clap_plugin_gui_t kGui = {guiSupported, guiPreferred, guiCreate, guiDestroy, guiSetScale, guiGetSize,
+    guiCanResize, guiHints, guiAdjust, guiSetSize, guiSetParent, guiTransient, guiTitle, guiShow, guiHide};
+
 // ---- plugin ----
 bool init(const clap_plugin_t*)
 {
@@ -171,7 +239,8 @@ clap_process_status process(const clap_plugin_t* p, const clap_process_t* pr)
 {
     Gain* g = self(p);
     applyEvents(g, pr->in_events);
-    const float factor = float(std::pow(10.0, g->gainDb / 20.0) * (g->invert >= 0.5 ? -1.0 : 1.0));
+    const float factor = float(std::pow(10.0, g->gainDb / 20.0) * (g->invert >= 0.5 ? -1.0 : 1.0))
+        * g->stateGain;
     for (uint32_t c = 0; c < 2; ++c) {
         const float* in = pr->audio_inputs[0].data32[c];
         float* out = pr->audio_outputs[0].data32[c];
@@ -202,6 +271,12 @@ const void* getExtension(const clap_plugin_t*, const char* id)
         return &kPorts;
     if (!std::strcmp(id, CLAP_EXT_LATENCY))
         return &kLatency;
+    if (!std::strcmp(id, CLAP_EXT_STATE))
+        return &kState;
+#ifdef KK_CLAP_PLAIN
+    if (!std::strcmp(id, CLAP_EXT_GUI))
+        return &kGui;
+#endif
     return nullptr;
 }
 void onMainThread(const clap_plugin_t*) { }

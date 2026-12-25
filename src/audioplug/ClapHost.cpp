@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // ClapHost — see ClapHost.h. A host for CLAP effects: audio ports (the main port gets the clip's
 // stereo sound, the others silence), parameters (changes go in as parameter events at the start
-// of a block), latency and tail. No plugin GUI, no note ports, no state.
+// of a block), latency and tail. No note ports. The plugin's own state and window (createUi) are for kinoklip-plugin-ui.
 #include "audioplug/ClapHost.h"
 
 #include "audioplug/AudioPluginCore.h"
+#include "audioplug/PluginUi.h"
 
 #include <clap/clap.h>
 
@@ -12,6 +13,8 @@
 #include <QHash>
 #include <QMutex>
 #include <QMutexLocker>
+#include <QSocketNotifier>
+#include <QTimer>
 
 #include <algorithm>
 #include <cmath>
@@ -371,10 +374,55 @@ Ports readPorts(const clap_plugin_t* plugin)
     return ports;
 }
 
-const clap_plugin_t* createPlugin(Library& lib, const QString& id, QString* error)
+// ---- state (what a plugin saves of itself beyond its parameters) ----
+
+struct ReadCursor
+{
+    const QByteArray* data;
+    qsizetype at = 0;
+};
+
+void loadState(const clap_plugin_t* plugin, const QByteArray& state)
+{
+    const auto* ext = static_cast<const clap_plugin_state_t*>(
+        plugin->get_extension(plugin, CLAP_EXT_STATE));
+    if (!ext || state.isEmpty())
+        return;
+    ReadCursor cursor {&state};
+    const clap_istream_t in = {&cursor,
+        [](const clap_istream_t* s, void* buffer, uint64_t size) -> int64_t {
+            auto* c = static_cast<ReadCursor*>(s->ctx);
+            const qsizetype n = std::min<qsizetype>(qsizetype(size), c->data->size() - c->at);
+            std::memcpy(buffer, c->data->constData() + c->at, size_t(n));
+            c->at += n;
+            return n;
+        }};
+    ext->load(plugin, &in);
+}
+
+QByteArray saveState(const clap_plugin_t* plugin)
+{
+    QByteArray data;
+    const auto* ext = static_cast<const clap_plugin_state_t*>(
+        plugin->get_extension(plugin, CLAP_EXT_STATE));
+    if (!ext)
+        return data;
+    const clap_ostream_t out = {&data,
+        [](const clap_ostream_t* s, const void* buffer, uint64_t size) -> int64_t {
+            auto* d = static_cast<QByteArray*>(s->ctx);
+            if (size > 8u << 20 || d->size() > 8 << 20) // a project file is no sample library
+                return -1;
+            d->append(static_cast<const char*>(buffer), qsizetype(size));
+            return int64_t(size);
+        }};
+    return ext->save(plugin, &out) ? data : QByteArray();
+}
+
+const clap_plugin_t* createPlugin(
+    Library& lib, const QString& id, QString* error, const clap_host_t* host = &kHost)
 {
     const QByteArray idUtf8 = id.toUtf8();
-    const clap_plugin_t* plugin = lib.factory->create_plugin(lib.factory, &kHost, idUtf8.constData());
+    const clap_plugin_t* plugin = lib.factory->create_plugin(lib.factory, host, idUtf8.constData());
     if (!plugin) {
         *error = QStringLiteral("the plugin could not be created");
         return nullptr;
@@ -419,6 +467,9 @@ BundleInfo describe(const QString& clapFile)
             bundle.plugins.append(info);
             continue;
         }
+        if (const auto* gui = static_cast<const clap_plugin_gui_t*>(
+                plugin->get_extension(plugin, CLAP_EXT_GUI)))
+            info.hasUi = gui->is_api_supported(plugin, CLAP_WINDOW_API_X11, false);
         const Ports ports = readPorts(plugin);
         info.inChannels = ports.mainIn >= 0 ? int(ports.in[size_t(ports.mainIn)]) : 0;
         info.outChannels = ports.mainOut >= 0 ? int(ports.out[size_t(ports.mainOut)]) : 0;
@@ -532,8 +583,8 @@ BundleInfo describe(const QString& clapFile)
     return bundle;
 }
 
-std::unique_ptr<Instance> create(
-    const PluginInfo& info, const QString& clapFile, double sampleRate, QString* error)
+std::unique_ptr<Instance> create(const PluginInfo& info, const QString& clapFile,
+    double sampleRate, QString* error, const QByteArray& state)
 {
     Library& lib = openLibrary(clapFile);
     if (!lib.factory) {
@@ -550,6 +601,7 @@ std::unique_ptr<Instance> create(
         const clap_plugin_t* plugin = createPlugin(lib, info.id, error);
         if (!plugin)
             return nullptr;
+        loadState(plugin, state);
         const Ports ports = readPorts(plugin);
         auto core = std::make_unique<ClapCore>(plugin, info, info.inChannels, info.outChannels, ports.in,
             ports.out, ports.mainIn, ports.mainOut);
@@ -562,5 +614,257 @@ std::unique_ptr<Instance> create(
     return std::make_unique<ChannelAdapter>(
         std::move(cores), info.inChannels, info.outChannels, int(info.params.size()), defaults);
 }
+
+#if defined(__linux__)
+// ---- the plugin's own window (kinoklip-plugin-ui only) ----
+
+namespace {
+
+/// The host of one plugin window: its parameter changes come out, its timers and file
+/// descriptors are served by the Qt event loop. The plugin is never activated here.
+class ClapUi final : public PluginUi
+{
+public:
+    ClapUi(PluginInfo info, Events events)
+        : m_info(std::move(info))
+        , m_events(std::move(events))
+    {
+        m_host = kHost;
+        m_host.host_data = this;
+        m_host.get_extension = &ClapUi::extension;
+        m_host.request_callback = [](const clap_host_t* h) { of(h)->m_callback = true; };
+    }
+
+    ~ClapUi() override
+    {
+        if (m_plugin) {
+            if (m_created)
+                m_gui->destroy(m_plugin);
+            m_plugin->destroy(m_plugin);
+        }
+        qDeleteAll(m_timers);
+        for (auto& list : m_notifiers)
+            qDeleteAll(list);
+    }
+
+    bool load(const QString& file, const QByteArray& state, QString* error)
+    {
+        Library& lib = openLibrary(file);
+        if (!lib.factory) {
+            *error = lib.error;
+            return false;
+        }
+        m_plugin = createPlugin(lib, m_info.id, error, &m_host);
+        if (!m_plugin)
+            return false;
+        loadState(m_plugin, state);
+        m_gui = static_cast<const clap_plugin_gui_t*>(
+            m_plugin->get_extension(m_plugin, CLAP_EXT_GUI));
+        m_params = static_cast<const clap_plugin_params_t*>(
+            m_plugin->get_extension(m_plugin, CLAP_EXT_PARAMS));
+        if (!m_gui || !m_gui->is_api_supported(m_plugin, CLAP_WINDOW_API_X11, false)) {
+            *error = QStringLiteral("the plugin has no window for X11");
+            return false;
+        }
+        return true;
+    }
+
+    bool attach(quintptr parent, QSize* size, QString* error) override
+    {
+        m_created = m_gui->create(m_plugin, CLAP_WINDOW_API_X11, false);
+        if (!m_created) {
+            *error = QStringLiteral("the plugin could not make its window");
+            return false;
+        }
+        uint32_t w = 0, h = 0;
+        if (m_gui->get_size(m_plugin, &w, &h) && w && h)
+            *size = QSize(int(w), int(h));
+        clap_window_t window {};
+        window.api = CLAP_WINDOW_API_X11;
+        window.x11 = static_cast<clap_xwnd>(parent);
+        if (!m_gui->set_parent(m_plugin, &window)) {
+            *error = QStringLiteral("the plugin would not put its window here");
+            return false;
+        }
+        m_gui->show(m_plugin);
+        return true;
+    }
+
+    void setParam(int index, double value) override
+    {
+        if (index < 0 || index >= m_info.params.size())
+            return;
+        EventList events;
+        clap_event_param_value_t e {};
+        e.header.size = sizeof(e);
+        e.header.space_id = CLAP_CORE_EVENT_SPACE_ID;
+        e.header.type = CLAP_EVENT_PARAM_VALUE;
+        e.param_id = m_info.params[index].id;
+        e.note_id = e.port_index = e.channel = e.key = -1;
+        e.value = value;
+        events.events.push_back(e);
+        flush(events);
+    }
+
+    QByteArray state() override { return saveState(m_plugin); }
+
+    void idle() override
+    {
+        if (m_callback) {
+            m_callback = false;
+            m_plugin->on_main_thread(m_plugin);
+        }
+        // What the user turned in the window comes out of a flush.
+        EventList events;
+        flush(events);
+    }
+
+private:
+    static ClapUi* of(const clap_host_t* h) { return static_cast<ClapUi*>(h->host_data); }
+
+    void flush(EventList& events)
+    {
+        if (!m_params)
+            return;
+        events.out.ctx = this;
+        events.out.try_push = [](const clap_output_events_t* l, const clap_event_header_t* h) {
+            static_cast<ClapUi*>(l->ctx)->received(h);
+            return true;
+        };
+        m_params->flush(m_plugin, &events.in, &events.out);
+    }
+
+    void received(const clap_event_header_t* h)
+    {
+        if (h->space_id != CLAP_CORE_EVENT_SPACE_ID)
+            return;
+        if (h->type == CLAP_EVENT_PARAM_GESTURE_END) {
+            m_events.gestureEnd();
+        } else if (h->type == CLAP_EVENT_PARAM_VALUE) {
+            const auto* e = reinterpret_cast<const clap_event_param_value_t*>(h);
+            for (int i = 0; i < m_info.params.size(); ++i) {
+                if (m_info.params[i].id == e->param_id)
+                    m_events.param(i, e->value);
+            }
+        }
+    }
+
+    static const void* extension(const clap_host_t*, const char* id)
+    {
+        static const clap_host_gui_t gui = {[](const clap_host_t*) { },
+            [](const clap_host_t* h, uint32_t w, uint32_t height) {
+                of(h)->m_events.resize(QSize(int(w), int(height)));
+                return true;
+            },
+            [](const clap_host_t*) { return false; }, [](const clap_host_t*) { return false; },
+            [](const clap_host_t* h, bool) { of(h)->m_events.closed(); }};
+        static const clap_host_timer_support_t timers = {
+            [](const clap_host_t* h, uint32_t ms, clap_id* out) {
+                ClapUi* self = of(h);
+                const clap_id timer = self->m_nextTimer++;
+                auto* t = new QTimer;
+                QObject::connect(t, &QTimer::timeout, t, [self, timer] {
+                    const auto* ext = static_cast<const clap_plugin_timer_support_t*>(
+                        self->m_plugin->get_extension(self->m_plugin, CLAP_EXT_TIMER_SUPPORT));
+                    if (ext)
+                        ext->on_timer(self->m_plugin, timer);
+                });
+                t->start(int(std::max<uint32_t>(ms, 10)));
+                self->m_timers.insert(timer, t);
+                *out = timer;
+                return true;
+            },
+            [](const clap_host_t* h, clap_id timer) {
+                QTimer* t = of(h)->m_timers.take(timer);
+                if (t)
+                    t->deleteLater();
+                return t != nullptr;
+            }};
+        static const clap_host_posix_fd_support_t fds = {
+            [](const clap_host_t* h, int fd, clap_posix_fd_flags_t flags) {
+                of(h)->watch(fd, flags);
+                return true;
+            },
+            [](const clap_host_t* h, int fd, clap_posix_fd_flags_t flags) {
+                of(h)->watch(fd, flags);
+                return true;
+            },
+            [](const clap_host_t* h, int fd) {
+                of(h)->watch(fd, 0);
+                return true;
+            }};
+        static const clap_host_state_t stateHost
+            = {[](const clap_host_t* h) { of(h)->m_events.stateDirty(); }};
+        if (!id)
+            return nullptr;
+        if (!std::strcmp(id, CLAP_EXT_GUI))
+            return &gui;
+        if (!std::strcmp(id, CLAP_EXT_TIMER_SUPPORT))
+            return &timers;
+        if (!std::strcmp(id, CLAP_EXT_POSIX_FD_SUPPORT))
+            return &fds;
+        if (!std::strcmp(id, CLAP_EXT_STATE))
+            return &stateHost;
+        if (!std::strcmp(id, CLAP_EXT_PARAMS))
+            return &kHostParams;
+        if (!std::strcmp(id, CLAP_EXT_LOG))
+            return &kHostLog;
+        return nullptr;
+    }
+
+    void watch(int fd, clap_posix_fd_flags_t flags)
+    {
+        for (QSocketNotifier* n : m_notifiers.take(fd)) {
+            n->setEnabled(false);
+            n->deleteLater();
+        }
+        const auto add = [&](QSocketNotifier::Type type, clap_posix_fd_flags_t flag) {
+            if (!(flags & flag))
+                return;
+            auto* n = new QSocketNotifier(fd, type);
+            QObject::connect(n, &QSocketNotifier::activated, n, [this, fd, flag] {
+                const auto* ext = static_cast<const clap_plugin_posix_fd_support_t*>(
+                    m_plugin->get_extension(m_plugin, CLAP_EXT_POSIX_FD_SUPPORT));
+                if (ext)
+                    ext->on_fd(m_plugin, fd, flag);
+            });
+            m_notifiers[fd].append(n);
+        };
+        add(QSocketNotifier::Read, CLAP_POSIX_FD_READ);
+        add(QSocketNotifier::Write, CLAP_POSIX_FD_WRITE);
+        add(QSocketNotifier::Exception, CLAP_POSIX_FD_ERROR);
+    }
+
+    PluginInfo m_info;
+    Events m_events;
+    clap_host_t m_host {};
+    const clap_plugin_t* m_plugin = nullptr;
+    const clap_plugin_gui_t* m_gui = nullptr;
+    const clap_plugin_params_t* m_params = nullptr;
+    bool m_created = false;
+    bool m_callback = false;
+    clap_id m_nextTimer = 1;
+    QHash<clap_id, QTimer*> m_timers;
+    QHash<int, QList<QSocketNotifier*>> m_notifiers;
+};
+
+} // namespace
+
+std::unique_ptr<PluginUi> createUi(const PluginInfo& info, const QString& file,
+    const QByteArray& state, PluginUi::Events events, QString* error)
+{
+    auto ui = std::make_unique<ClapUi>(info, std::move(events));
+    if (!ui->load(file, state, error))
+        return nullptr;
+    return ui;
+}
+#else
+std::unique_ptr<PluginUi> createUi(const PluginInfo&, const QString&, const QByteArray&,
+    PluginUi::Events, QString* error)
+{
+    *error = QStringLiteral("plugin windows are shown on Linux only");
+    return nullptr;
+}
+#endif
 
 } // namespace kk::audioplug::clap

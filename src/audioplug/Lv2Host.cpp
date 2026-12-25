@@ -8,6 +8,7 @@
 #include "audioplug/Lv2Host.h"
 
 #include "audioplug/AudioPluginCore.h"
+#include "audioplug/PluginUi.h"
 
 #include <QCoreApplication>
 #include <QDir>
@@ -26,6 +27,10 @@
 #include <lv2/core/lv2.h>
 #include <lv2/log/log.h>
 #include <lv2/options/options.h>
+#if defined(__linux__)
+#include <lv2/ui/ui.h>
+#include <dlfcn.h>
+#endif
 #include <lv2/parameters/parameters.h>
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations" // the old uri-map is what old plugins ask for
 #include <lv2/uri-map/uri-map.h>
@@ -56,6 +61,13 @@ BundleInfo describe(const QString& bundleFolder)
 }
 
 std::unique_ptr<Instance> create(const PluginInfo&, const QString&, double, QString* error)
+{
+    *error = QStringLiteral("this build of Kinoklip has no LV2 support");
+    return nullptr;
+}
+
+std::unique_ptr<PluginUi> createUi(
+    const PluginInfo&, const QString&, PluginUi::Events, QString* error)
 {
     *error = QStringLiteral("this build of Kinoklip has no LV2 support");
     return nullptr;
@@ -341,6 +353,15 @@ PluginInfo describePlugin(const Nodes& n, const LilvPlugin* plugin)
     else if (cat.contains(QLatin1String("delay")) || cat.contains(QLatin1String("echo")))
         info.tailSeconds = 3.0;
     uniqueKeys(&info);
+#if defined(__linux__)
+    if (LilvUIs* uis = lilv_plugin_get_uis(plugin)) {
+        LilvNode* x11 = lilv_new_uri(n.w, LV2_UI__X11UI);
+        LILV_FOREACH (uis, i, uis)
+            info.hasUi = info.hasUi || lilv_ui_is_a(lilv_uis_get(uis, i), x11);
+        lilv_node_free(x11);
+        lilv_uis_free(uis);
+    }
+#endif
     return info;
 }
 
@@ -657,6 +678,185 @@ std::unique_ptr<Instance> create(
     return std::make_unique<ChannelAdapter>(
         std::move(cores), info.inChannels, info.outChannels, int(info.params.size()), defaults);
 }
+
+#if defined(__linux__)
+namespace {
+
+/// The X11 window of an LV2 plugin (ui:X11UI). Only the control ports are spoken: windows that
+/// need atoms from their DSP half (meters, graphs) show none.
+class Lv2Ui final : public PluginUi
+{
+public:
+    Lv2Ui(PluginInfo info, Events events)
+        : m_info(std::move(info))
+        , m_events(std::move(events))
+        , m_sent(size_t(m_info.params.size()), std::nanf(""))
+    { }
+
+    ~Lv2Ui() override
+    {
+        if (m_handle && m_descriptor->cleanup)
+            m_descriptor->cleanup(m_handle);
+        // The library stays loaded: toolkits inside it may have left timers behind.
+    }
+
+    bool load(const QString& bundleFolder, QString* error)
+    {
+        QMutexLocker lock(&gWorldMutex);
+        loadBundle(bundleFolder);
+        LilvNode* uri = lilv_new_uri(world(), m_info.id.toUtf8().constData());
+        const LilvPlugin* plugin
+            = lilv_plugins_get_by_uri(lilv_world_get_all_plugins(world()), uri);
+        lilv_node_free(uri);
+        LilvUIs* uis = plugin ? lilv_plugin_get_uis(plugin) : nullptr;
+        if (!uis) {
+            *error = QStringLiteral("the plugin has no window");
+            return false;
+        }
+        LilvNode* x11 = lilv_new_uri(world(), LV2_UI__X11UI);
+        LILV_FOREACH (uis, i, uis) {
+            const LilvUI* ui = lilv_uis_get(uis, i);
+            if (!lilv_ui_is_a(ui, x11))
+                continue;
+            m_uiUri = lilv_node_as_uri(lilv_ui_get_uri(ui));
+            auto path = [](const LilvNode* n) {
+                char* local = lilv_file_uri_parse(lilv_node_as_uri(n), nullptr);
+                const QByteArray p(local ? local : "");
+                lilv_free(local);
+                return p;
+            };
+            m_binary = path(lilv_ui_get_binary_uri(ui));
+            m_bundle = path(lilv_ui_get_bundle_uri(ui));
+            break;
+        }
+        lilv_node_free(x11);
+        lilv_uis_free(uis);
+        if (m_binary.isEmpty()) {
+            *error = QStringLiteral("the plugin has no window for X11");
+            return false;
+        }
+        void* library = dlopen(m_binary.constData(), RTLD_NOW | RTLD_LOCAL);
+        auto entry = library ? reinterpret_cast<LV2UI_DescriptorFunction>(
+                         dlsym(library, "lv2ui_descriptor"))
+                             : nullptr;
+        for (uint32_t i = 0; entry && !m_descriptor; ++i) {
+            const LV2UI_Descriptor* d = entry(i);
+            if (!d)
+                break;
+            if (m_uiUri == d->URI)
+                m_descriptor = d;
+        }
+        if (!m_descriptor) {
+            const char* why = library ? nullptr : dlerror();
+            *error = QStringLiteral("the plugin's window could not be loaded: %1")
+                         .arg(QString::fromLocal8Bit(why ? why : "no UI descriptor"));
+            return false;
+        }
+        return true;
+    }
+
+    bool attach(quintptr parent, QSize* size, QString* error) override
+    {
+        const LV2_URID kFloat = m_urids.id(LV2_ATOM__Float);
+        m_rate = 48000.0f;
+        m_options[0] = {LV2_OPTIONS_INSTANCE, 0, m_urids.id(LV2_PARAMETERS__sampleRate),
+            sizeof(float), kFloat, &m_rate};
+        m_options[1] = {};
+        m_resize.handle = this;
+        m_resize.ui_resize = [](LV2UI_Feature_Handle h, int w, int height) {
+            auto* self = static_cast<Lv2Ui*>(h);
+            self->m_size = QSize(w, height);
+            self->m_events.resize(self->m_size);
+            return 0;
+        };
+        const LV2_Feature map {LV2_URID__map, &m_urids.map};
+        const LV2_Feature unmap {LV2_URID__unmap, &m_urids.unmap};
+        const LV2_Feature options {LV2_OPTIONS__options, m_options};
+        const LV2_Feature parentFeature {LV2_UI__parent, reinterpret_cast<void*>(parent)};
+        const LV2_Feature resize {LV2_UI__resize, &m_resize};
+        const LV2_Feature idleFeature {LV2_UI__idleInterface, nullptr};
+        const LV2_Feature* features[]
+            = {&map, &unmap, &options, &parentFeature, &resize, &idleFeature, nullptr};
+        LV2UI_Widget widget = nullptr;
+        m_handle = m_descriptor->instantiate(m_descriptor, m_info.id.toUtf8().constData(),
+            m_bundle.constData(), &Lv2Ui::write, this, &widget, features);
+        if (!m_handle) {
+            *error = QStringLiteral("the plugin could not make its window");
+            return false;
+        }
+        if (m_descriptor->extension_data) {
+            m_idle = static_cast<const LV2UI_Idle_Interface*>(
+                m_descriptor->extension_data(LV2_UI__idleInterface));
+        }
+        *size = m_size;
+        return true;
+    }
+
+    void setParam(int index, double value) override
+    {
+        if (!m_handle || !m_descriptor->port_event || index < 0 || index >= m_info.params.size())
+            return;
+        const float v = float(value);
+        m_sent[size_t(index)] = v;
+        m_descriptor->port_event(m_handle, m_info.params[index].id, sizeof(v), 0, &v);
+    }
+
+    void idle() override
+    {
+        if (m_handle && m_idle && m_idle->idle(m_handle) != 0)
+            m_events.closed();
+    }
+
+private:
+    static void write(LV2UI_Controller controller, uint32_t port, uint32_t size,
+        uint32_t protocol, const void* buffer)
+    {
+        auto* self = static_cast<Lv2Ui*>(controller);
+        if (protocol != 0 || size != sizeof(float))
+            return;
+        const float v = *static_cast<const float*>(buffer);
+        for (int i = 0; i < self->m_info.params.size(); ++i) {
+            // Windows echo what they were just shown; that is no change of the user's.
+            if (self->m_info.params[i].id == port && self->m_sent[size_t(i)] != v) {
+                self->m_sent[size_t(i)] = v;
+                self->m_events.param(i, double(v));
+            }
+        }
+    }
+
+    PluginInfo m_info;
+    Events m_events;
+    std::vector<float> m_sent;
+    UridMap m_urids;
+    std::string m_uiUri;
+    QByteArray m_binary, m_bundle;
+    float m_rate = 48000.0f;
+    LV2_Options_Option m_options[2] {};
+    LV2UI_Resize m_resize {};
+    const LV2UI_Descriptor* m_descriptor = nullptr;
+    const LV2UI_Idle_Interface* m_idle = nullptr;
+    LV2UI_Handle m_handle = nullptr;
+    QSize m_size;
+};
+
+} // namespace
+
+std::unique_ptr<PluginUi> createUi(const PluginInfo& info, const QString& bundle,
+    PluginUi::Events events, QString* error)
+{
+    auto ui = std::make_unique<Lv2Ui>(info, std::move(events));
+    if (!ui->load(bundle, error))
+        return nullptr;
+    return ui;
+}
+#else
+std::unique_ptr<PluginUi> createUi(
+    const PluginInfo&, const QString&, PluginUi::Events, QString* error)
+{
+    *error = QStringLiteral("plugin windows are shown on Linux only");
+    return nullptr;
+}
+#endif
 
 #endif // KK_HAVE_LV2
 

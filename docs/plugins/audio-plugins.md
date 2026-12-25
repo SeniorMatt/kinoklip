@@ -49,7 +49,7 @@ Results of the checks are in "Tested plugins" at the end of this page.
   audio clip; on the Audio page use a track's **Add effect** menu.
 - **Inspector**: the plugin's own parameters: numbers with their range and unit (dB, Hz, ms, ...),
   switches, lists of choices, integers. Parameters of CLAP plugins have the names and groups the
-  plugin gives them. A plugin's own window is not shown (see "Not supported").
+  plugin gives them. **Open Plugin Window** shows the plugin's own window (see below).
 - **Automation**: on a track, every number parameter of a plugin has an automation lane (Read,
   Touch, Latch, Trim) like the built-in effects. Clip effects take one value per block.
 - **Preferences > Plugins**: each LV2 folder and CLAP file with its plugins and state, **Retry**
@@ -59,6 +59,20 @@ Results of the checks are in "Tested plugins" at the end of this page.
   settings, the Inspector says "Missing plugin", and the sound goes through it unchanged (bypass).
   Install the plugin and it works again. The effect id is `audio_lv2:<URI>` or `audio_clap:<id>`,
   for example `audio_lv2:http://lsp-plug.in/plugins/lv2/compressor_stereo`.
+
+## The plugin's own window
+
+An LV2 plugin with an X11 window (`ui:X11UI`) or a CLAP plugin whose `clap.gui` supports X11 has an
+**Open Plugin Window** button in the Inspector (Linux; on Wayland the window goes through
+XWayland). The window runs in a program of its own, `kinoklip-plugin-ui`: if the window crashes or
+hangs, the editor and the project are not touched.
+
+What you turn there is written into the effect (one undo step per gesture) and heard as usual;
+changes made in the Inspector, or by undo, show in the window. A CLAP plugin's own state (what it
+saves beyond its parameters, such as a loaded sample or a preset chosen in its window) is kept in
+the project. Limits: the window gets no audio, so meters and spectrum displays in it stay still;
+LV2 windows are told the control ports only (no atom messages, no LV2 state); Gtk and Qt LV2
+windows are not shown; undoing a change of the plugin's state closes the window.
 
 ## How a plugin is run
 
@@ -117,10 +131,10 @@ unchanged and start to work when the scan is done).
 
 ## Not supported (yet)
 
-- Plugin windows (LV2 UIs, CLAP GUIs): every parameter has the same generic Kinoklip control.
+- LV2 windows other than X11 ones, floating-only CLAP windows.
 - MIDI and instrument plugins (they have no audio input and are listed as "not used"), note ports,
   transport and tempo information, LV2 patch properties (parameters that are not control ports),
-  the LV2 worker and state extensions, CLAP state and presets: a plugin that needs a host feature
+  the LV2 worker and state extensions, CLAP presets: a plugin that needs a host feature
   that Kinoklip does not offer is listed as "not used" with the feature's name.
 - Side-chain outputs, surround channel layouts, more than one audio output bus.
 - Windows and macOS builds of the formats (the hosts load Linux plugins).

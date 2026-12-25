@@ -32,7 +32,7 @@ namespace kk::plugins {
 
 namespace {
 
-constexpr int kCacheVersion = 1;
+constexpr int kCacheVersion = 2; // 2: whether a plugin has a window
 
 bool isLv2(const QString& format)
 {

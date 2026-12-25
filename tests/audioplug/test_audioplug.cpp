@@ -9,6 +9,8 @@
 #include "audioplug/AudioPluginHost.h"
 #include "core/AudioEffectKeys.h"
 #include "core/MixerOps.h"
+#include "ui/inspector/PluginWindows.h"
+#include <QSignalSpy>
 #include "render/AudioMixer.h"
 #include "core/EffectRegistry.h"
 #include "core/Serialization.h"
@@ -670,6 +672,53 @@ private slots:
         for (size_t i = 0; i < thrice.size(); ++i)
             thrice[i] = unkeyed[i] * 1.5f; // two equal tracks, one of them counted twice
         QVERIFY2(maxDiff(out, thrice) < 2e-3, qPrintable(QString::number(maxDiff(out, thrice))));
+    }
+
+    void thePluginsStateIsGivenToItsInstance()
+    {
+        EffectInstance plugin = make(kClapGain, 0.0, false, QStringLiteral("p1"), QStringLiteral("p2"));
+        const float half = 0.5f;
+        plugin.params.setStatic(QLatin1String(audioplug::kStateKey),
+            QString::fromLatin1(QByteArray(reinterpret_cast<const char*>(&half), 4).toBase64()));
+        ClipEffectChain chain;
+        const Signal in = noise(2000);
+        const Signal out = run(chain, {plugin}, in, 512);
+        QVERIFY(std::fabs(out[100] - in[100] * 0.5f) < 1e-6);
+    }
+
+    // The plugin's window runs in kinoklip-plugin-ui; what is turned there lands in the effect
+    // in one edit, with the plugin's state.
+    void aPluginWindowWritesBackIntoTheEffect()
+    {
+#ifndef KK_PLUGIN_UI_PATH
+        QSKIP("no plugin window program on this platform");
+#else
+        if (qEnvironmentVariableIsEmpty("DISPLAY"))
+            QSKIP("no X11 display");
+        QVERIFY(PluginWindows::hasWindow(kClapGain));
+        std::optional<EffectInstance> effect
+            = make(kClapGain, 3.0, false, QStringLiteral("p1"), QStringLiteral("p2"));
+        int begins = 0, ends = 0;
+        PluginWindows windows;
+        windows.setProgram(QStringLiteral(KK_PLUGIN_UI_PATH));
+        QSignalSpy failed(&windows, &PluginWindows::failed);
+        PluginWindows::Access access;
+        access.read = [&] { return effect; };
+        access.write = [&](const std::function<void(EffectInstance&)>& fn) { fn(*effect); };
+        access.beginEdit = [&] { ++begins; };
+        access.endEdit = [&] { ++ends; };
+        QVERIFY(windows.open(1, *effect, access));
+        QTRY_VERIFY_WITH_TIMEOUT(ends == 1 || !failed.isEmpty(), 30000);
+        QVERIFY2(failed.isEmpty(), qPrintable(failed.value(0).value(0).toString()));
+        QCOMPARE(begins, 1);
+        QCOMPARE(effect->params.value(QStringLiteral("p1"), 0, 0.0), -6.0);
+        QVERIFY(!effect->params.statics.value(QLatin1String(audioplug::kStateKey)).toString().isEmpty());
+        windows.sync(); // nothing changed by hand: the window stays
+        QCOMPARE(windows.count(), 1);
+        effect.reset(); // the effect is removed
+        windows.sync();
+        QCOMPARE(windows.count(), 0);
+#endif
     }
 
     void theMixerCompensatesThePluginsLatency_data() { discoveryListsThePluginsAsAudioEffects_data(); }

@@ -11,6 +11,8 @@
 
 #include "audioplug/AudioPluginInfo.h"
 
+#include <QByteArray>
+
 #include <memory>
 
 namespace kk::audioplug {
@@ -34,8 +36,10 @@ public:
 
     /// Creates and activates @p plugin of the bundle at @p bundlePath. On failure returns null
     /// and says why in @p error. Loads the plugin's library: may take a moment, allocates.
+    /// @p state: what the plugin saved of itself in its window (CLAP), or empty.
     [[nodiscard]] static std::unique_ptr<Instance> create(const PluginInfo& plugin,
-        const QString& bundlePath, double sampleRate, QString* error);
+        const QString& bundlePath, double sampleRate, QString* error,
+        const QByteArray& state = {});
 
     /// The value of parameter @p index (index into PluginInfo::params), in the plugin's units.
     /// Real-time safe: stores the value; the next process() hands it to the plugin.

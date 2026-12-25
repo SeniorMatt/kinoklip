@@ -6,6 +6,7 @@
 #include "compositing/tracking/StabilizeJob.h"
 #include "core/AudioTransitions.h"
 #include "plugins/AudioPluginRegistry.h"
+#include "ui/inspector/PluginWindows.h"
 #include "plugins/PluginRegistry.h"
 #include "core/EditBehaviour.h"
 #include "core/EditOps.h"
@@ -52,6 +53,7 @@
 #include <QListWidget>
 #include <QFontMetrics>
 #include <QMenu>
+#include <QMessageBox>
 #include <QMimeData>
 #include <QPlainTextEdit>
 #include <QPointer>
@@ -167,6 +169,19 @@ InspectorPanel::InspectorPanel(AppContext& ctx, QWidget* parent)
     setAcceptDrops(true);
     setStyleSheet(inspectorStyleSheet(QApplication::palette()));
     m_effectTracker = new tracking::TrackerRunner(this);
+    m_pluginWindows = new PluginWindows(this);
+    connect(m_pluginWindows, &PluginWindows::failed, this, [this](const QString& message) {
+        auto* box = new QMessageBox(QMessageBox::Warning, tr("Plugin Window"), message,
+            QMessageBox::Ok, window());
+        box->setObjectName(QStringLiteral("PluginWindowError"));
+        box->setAttribute(Qt::WA_DeleteOnClose);
+        box->open();
+    });
+    connect(m_ctx.project->timeline(), &Timeline::changed, m_pluginWindows, &PluginWindows::sync);
+    connect(m_ctx.project, &Project::aboutToSave, m_pluginWindows, &PluginWindows::finishEdits);
+    connect(m_ctx.project, &Project::projectReset, m_pluginWindows, &PluginWindows::closeAll);
+    connect(m_ctx.project, &Project::activeTimelineAboutToChange, m_pluginWindows,
+        &PluginWindows::closeAll);
     connect(m_effectTracker, &tracking::TrackerRunner::finished, this,
         &InspectorPanel::onEffectTrackFinished);
     connect(m_effectTracker, &tracking::TrackerRunner::progress, this,
@@ -1581,6 +1596,7 @@ void InspectorPanel::buildEffectSection(
                         : tr("Unknown effect type “%1”.").arg(fx.type)));
             continue;
         }
+        buildPluginWindowRow(group, fx, clipId);
         buildLensControls(group, fx, clipId); // camera and lens come first
         for (const ParamDescriptor& p : d->params) {
             if (!p.hidden)
@@ -1595,6 +1611,44 @@ void InspectorPanel::buildEffectSection(
         if (fx.mask && clipId == m_clipId)
             buildMaskEffectControls(group, c, fx);
     }
+}
+
+void InspectorPanel::buildPluginWindowRow(
+    ParamGroupBox* group, const EffectInstance& fx, quint64 clipId)
+{
+    if (!PluginWindows::hasWindow(fx.type))
+        return;
+    auto* open = new QPushButton(tr("Open Plugin Window"));
+    open->setObjectName(QStringLiteral("plugin-window:%1").arg(fx.id));
+    const quint64 effectId = fx.id;
+    connect(open, &QPushButton::clicked, this, [this, clipId, effectId] {
+        const auto find = [this, clipId, effectId]() -> std::optional<EffectInstance> {
+            if (const ClipData* c = clip(clipId)) {
+                for (const EffectInstance& e : c->effects) {
+                    if (e.id == effectId)
+                        return e;
+                }
+            }
+            return std::nullopt;
+        };
+        const std::optional<EffectInstance> effect = find();
+        if (!effect)
+            return;
+        PluginWindows::Access access;
+        access.read = find;
+        access.write = [this, clipId, effectId](const std::function<void(EffectInstance&)>& fn) {
+            modifyClip(clipId, [&](ClipData& c) {
+                for (EffectInstance& e : c.effects) {
+                    if (e.id == effectId)
+                        fn(e);
+                }
+            });
+        };
+        access.beginEdit = [this] { beginParamEdit(tr("Plugin Window")); };
+        access.endEdit = [this] { endParamEdit(); };
+        m_pluginWindows->open(clipId, *effect, access);
+    });
+    group->addWidgetRow({}, open);
 }
 
 void InspectorPanel::moveEffect(quint64 clipId, quint64 effectId, int delta)

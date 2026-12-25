@@ -241,7 +241,7 @@ install(TARGETS kinoklip-hwenc-probe RUNTIME DESTINATION bin)
 add_library(kk_audioplug STATIC
   src/audioplug/AudioPluginInfo.cpp src/audioplug/AudioPluginHost.cpp src/audioplug/Lv2Host.cpp
   src/audioplug/ClapHost.cpp src/audioplug/AudioPluginInfo.h src/audioplug/AudioPluginHost.h
-  src/audioplug/AudioPluginCore.h src/audioplug/Lv2Host.h src/audioplug/ClapHost.h)
+  src/audioplug/AudioPluginCore.h src/audioplug/Lv2Host.h src/audioplug/ClapHost.h src/audioplug/PluginUi.h)
 target_include_directories(kk_audioplug PUBLIC ${CMAKE_SOURCE_DIR}/src
   PRIVATE ${CMAKE_SOURCE_DIR}/third_party/clap/include)
 target_link_libraries(kk_audioplug PUBLIC Qt6::Core ${CMAKE_DL_LIBS})
@@ -255,6 +255,12 @@ target_link_libraries(kinoklip_core PUBLIC kk_audioplug)
 add_executable(kinoklip-audio-probe src/audioplug/probe_main.cpp)
 target_link_libraries(kinoklip-audio-probe PRIVATE kk_audioplug)
 install(TARGETS kinoklip-audio-probe RUNTIME DESTINATION bin)
+# kinoklip-plugin-ui: a plugin's own window in a process of its own (X11 / XWayland).
+if(UNIX AND NOT APPLE)
+  add_executable(kinoklip-plugin-ui src/audioplug/ui_main.cpp)
+  target_link_libraries(kinoklip-plugin-ui PRIVATE kk_audioplug Qt6::Widgets)
+  install(TARGETS kinoklip-plugin-ui RUNTIME DESTINATION bin)
+endif()
 
 # RNNoise (BSD-3-Clause, third_party/rnnoise/readme.md): the neural noise suppressor of the Noise
 # Reduction audio effect. Plain C, unchanged, built with warnings off.
@@ -696,6 +702,10 @@ endforeach()
 if(TARGET test_audioplug)
   target_compile_definitions(test_audioplug PRIVATE KK_AUDIOPLUG_TEST_DIR="${KK_AP_DIR}"
     KK_AUDIO_PROBE_PATH="$<TARGET_FILE:kinoklip-audio-probe>" KK_AUDIOPLUG_HAVE_LV2=$<BOOL:${LILV_FOUND}>)
+  if(TARGET kinoklip-plugin-ui)
+    target_compile_definitions(test_audioplug PRIVATE KK_PLUGIN_UI_PATH="$<TARGET_FILE:kinoklip-plugin-ui>")
+    add_dependencies(test_audioplug kinoklip-plugin-ui)
+  endif()
   add_dependencies(test_audioplug kinoklip-audio-probe kk_test_clap_gain kk_test_clap_crash kk_test_clap_delay kk_test_clap_side)
   if(LILV_FOUND)
     add_dependencies(test_audioplug kk_test_lv2_gain kk_test_lv2_crash kk_test_lv2_delay kk_test_lv2_side)

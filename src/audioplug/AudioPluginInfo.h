@@ -13,6 +13,8 @@ namespace kk::audioplug {
 
 inline constexpr char kFormatLv2[] = "lv2";
 inline constexpr char kFormatClap[] = "clap";
+/// The ParamSet static (base64) that keeps what a plugin saved of itself in its window.
+inline constexpr char kStateKey[] = "plugin_state";
 
 /// One parameter of a plugin: an LV2 control input port or a CLAP parameter.
 struct ParamInfo
@@ -56,6 +58,7 @@ struct PluginInfo
     quint32 portCount = 0; ///< LV2: the number of ports
     double tailSeconds = 0.0; ///< how long the sound goes on after the input stops (0 = none known)
     QVector<ParamInfo> params;
+    bool hasUi = false; ///< it has a window of its own that kinoklip-plugin-ui can show
     QString error; ///< empty = usable; otherwise why Kinoklip does not offer it
 
     [[nodiscard]] QJsonObject toJson() const;

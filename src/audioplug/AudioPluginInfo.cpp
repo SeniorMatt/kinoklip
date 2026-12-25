@@ -105,6 +105,7 @@ QJsonObject PluginInfo::toJson() const
     o[QLatin1String("latencyPort")] = latencyPort;
     o[QLatin1String("portCount")] = double(portCount);
     o[QLatin1String("tail")] = finite(tailSeconds);
+    o[QLatin1String("ui")] = hasUi;
     o[QLatin1String("error")] = error;
     QJsonArray ps;
     for (const ParamInfo& p : params)
@@ -132,6 +133,7 @@ PluginInfo PluginInfo::fromJson(const QJsonObject& o)
     p.latencyPort = o[QLatin1String("latencyPort")].toInt(-1);
     p.portCount = quint32(o[QLatin1String("portCount")].toDouble());
     p.tailSeconds = o[QLatin1String("tail")].toDouble();
+    p.hasUi = o[QLatin1String("ui")].toBool();
     p.error = o[QLatin1String("error")].toString();
     for (const QJsonValue& v : o[QLatin1String("params")].toArray())
         p.params.append(ParamInfo::fromJson(v.toObject()));

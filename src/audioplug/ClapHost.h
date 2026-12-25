@@ -8,6 +8,7 @@ namespace kk::audioplug::clap {
 
 BundleInfo describe(const QString& clapFile);
 std::unique_ptr<Instance> create(
-    const PluginInfo& plugin, const QString& clapFile, double sampleRate, QString* error);
+    const PluginInfo& plugin, const QString& clapFile, double sampleRate, QString* error,
+    const QByteArray& state = {});
 
 } // namespace kk::audioplug::clap
