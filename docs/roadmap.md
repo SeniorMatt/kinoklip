@@ -98,6 +98,7 @@ Version 0.20.0:
 ### Pages
 
 - [ ] Pages: compare the Media, Cut, Compositing, Color, Audio and Deliver pages with Resolve and add what is missing
+- [x] Pages: subclips, scene cut detection on a source clip, data burn-in, Boring Detector, a metronome, progress when relinking (spec 387)
 
 ### Titles
 
