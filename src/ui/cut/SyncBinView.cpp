@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "ui/cut/SyncBinView.h"
 
-#include "app/AppContext.h"
+#include "ui/common/AppContext.h"
 #include "core/MediaPool.h"
 #include "core/Project.h"
 #include "core/Timeline.h"
