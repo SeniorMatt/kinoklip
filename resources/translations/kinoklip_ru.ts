@@ -812,6 +812,90 @@ The program was probably closed by the system because the computer ran out of me
         <source>Press Generate AI Fill. Background that other frames show is used first; only the rest is painted by the model.</source>
         <translation>Нажмите «Создать заливку ИИ». Сначала берётся фон, видимый в других кадрах; модель рисует только остальное.</translation>
     </message>
+    <message>
+        <source>%n unused media pool item was left out.</source>
+        <translation>Пропущено неиспользуемых элементов медиапула: %n.</translation>
+    </message>
+    <message>
+        <source>%n unused media pool items were left out.</source>
+        <translation>Пропущено неиспользуемых элементов медиапула: %n.</translation>
+    </message>
+    <message>
+        <source>%n file was trimmed without recoding.</source>
+        <translation>Обрезано без перекодирования файлов: %n.</translation>
+    </message>
+    <message>
+        <source>%n files were trimmed without recoding.</source>
+        <translation>Обрезано без перекодирования файлов: %n.</translation>
+    </message>
+    <message>
+        <source>Input Color Space</source>
+        <translation>Входное цветовое пространство</translation>
+    </message>
+    <message>
+        <source>Vim edit</source>
+        <translation>Правка Vim</translation>
+    </message>
+    <message>
+        <source>only shape masks can follow a subject</source>
+        <translation>следовать за объектом могут только фигурные маски</translation>
+    </message>
+    <message>
+        <source>the node is locked</source>
+        <translation>нод заблокирован</translation>
+    </message>
+    <message>
+        <source>there are no frames in that direction</source>
+        <translation>в этом направлении нет кадров</translation>
+    </message>
+    <message>
+        <source>there is no picture to follow</source>
+        <translation>нет изображения для слежения</translation>
+    </message>
+    <message>
+        <source>the mask has no shape yet</source>
+        <translation>у маски ещё нет формы</translation>
+    </message>
+    <message>
+        <source>Generate Fill</source>
+        <translation>Создать заливку</translation>
+    </message>
+    <message>
+        <source>Generate AI Fill</source>
+        <translation>Создать заливку ИИ</translation>
+    </message>
+    <message>
+        <source>Press Generate Fill. Background that other frames show is carried along with the camera; no model is used.</source>
+        <translation>Нажмите «Создать заливку». Фон, видимый в других кадрах, переносится вместе с камерой; модель не используется.</translation>
+    </message>
+    <message>
+        <source>The fill is ready.</source>
+        <translation>Заливка готова.</translation>
+    </message>
+    <message>
+        <source>No project is open.</source>
+        <translation>Нет открытого проекта.</translation>
+    </message>
+    <message>
+        <source>Unknown export preset.</source>
+        <translation>Неизвестный пресет экспорта.</translation>
+    </message>
+    <message>
+        <source>Choose a file name and a folder.</source>
+        <translation>Выберите имя файла и папку.</translation>
+    </message>
+    <message>
+        <source>Nothing to render: the timeline is empty.</source>
+        <translation>Нечего рендерить: таймлайн пуст.</translation>
+    </message>
+    <message>
+        <source>Estimating the depth of the clip in the background...</source>
+        <translation>Оценка глубины клипа в фоне...</translation>
+    </message>
+    <message>
+        <source>Ready. Frames not estimated yet show the unprocessed picture and fill in while you work; the final render waits for every frame.</source>
+        <translation>Готово. Ещё не оценённые кадры показывают необработанное изображение и заполняются по ходу работы; финальный рендер ждёт все кадры.</translation>
+    </message>
 </context>
 <context>
     <name>TimelineRepair</name>
@@ -2264,6 +2348,282 @@ The program was probably closed by the system because the computer ran out of me
     <message>
         <source>Online Resources</source>
         <translation>Интернет-ресурсы</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation>Печать</translation>
+    </message>
+    <message>
+        <source>Fade</source>
+        <translation>Проявление</translation>
+    </message>
+    <message>
+        <source>Rise</source>
+        <translation>Подъём</translation>
+    </message>
+    <message>
+        <source>Fall</source>
+        <translation>Падение</translation>
+    </message>
+    <message>
+        <source>Slide</source>
+        <translation>Сдвиг</translation>
+    </message>
+    <message>
+        <source>Pop</source>
+        <translation>Всплытие</translation>
+    </message>
+    <message>
+        <source>Bounce</source>
+        <translation>Отскок</translation>
+    </message>
+    <message>
+        <source>Spin</source>
+        <translation>Вращение</translation>
+    </message>
+    <message>
+        <source>s</source>
+        <translation>с</translation>
+    </message>
+    <message>
+        <source>Animate In</source>
+        <translation>Анимация появления</translation>
+    </message>
+    <message>
+        <source>In Length</source>
+        <translation>Длина появления</translation>
+    </message>
+    <message>
+        <source>Animate Out</source>
+        <translation>Анимация исчезновения</translation>
+    </message>
+    <message>
+        <source>Out Length</source>
+        <translation>Длина исчезновения</translation>
+    </message>
+    <message>
+        <source>Animate By</source>
+        <translation>Анимировать по</translation>
+    </message>
+    <message>
+        <source>Letter</source>
+        <translation>Буквам</translation>
+    </message>
+    <message>
+        <source>Word</source>
+        <translation>Словам</translation>
+    </message>
+    <message>
+        <source>Line</source>
+        <translation>Линия</translation>
+    </message>
+    <message>
+        <source>Order</source>
+        <translation>Порядок</translation>
+    </message>
+    <message>
+        <source>Forward</source>
+        <translation>Вперёд</translation>
+    </message>
+    <message>
+        <source>Backward</source>
+        <translation>Назад</translation>
+    </message>
+    <message>
+        <source>From the Center</source>
+        <translation>От центра</translation>
+    </message>
+    <message>
+        <source>Random</source>
+        <translation>Случайно</translation>
+    </message>
+    <message>
+        <source>Material</source>
+        <translation>Материал</translation>
+    </message>
+    <message>
+        <source>Basic</source>
+        <translation>Простой</translation>
+    </message>
+    <message>
+        <source>Standard (PBR)</source>
+        <translation>Стандартный (PBR)</translation>
+    </message>
+    <message>
+        <source>Basic is the plain surface with a highlight; Standard is physically based, with metalness and roughness</source>
+        <translation>Простой — обычная поверхность с бликом; Стандартный — физически корректный, с металличностью и шероховатостью</translation>
+    </message>
+    <message>
+        <source>Metalness</source>
+        <translation>Металличность</translation>
+    </message>
+    <message>
+        <source>Standard material: 0 is plastic or wood, 1 is bare metal</source>
+        <translation>Стандартный материал: 0 — пластик или дерево, 1 — голый металл</translation>
+    </message>
+    <message>
+        <source>Roughness</source>
+        <translation>Шероховатость</translation>
+    </message>
+    <message>
+        <source>Standard material: a low number is polished, a high number is matt</source>
+        <translation>Стандартный материал: малое значение — полированный, большое — матовый</translation>
+    </message>
+    <message>
+        <source>Emission Color</source>
+        <translation>Цвет свечения</translation>
+    </message>
+    <message>
+        <source>The colour of the light the surface gives off itself</source>
+        <translation>Цвет света, который излучает сама поверхность</translation>
+    </message>
+    <message>
+        <source>Emission</source>
+        <translation>Свечение</translation>
+    </message>
+    <message>
+        <source>How strongly the surface glows by itself; it shows without any light</source>
+        <translation>Насколько сильно поверхность светится сама; видно без всякого света</translation>
+    </message>
+    <message>
+        <source>Foreground</source>
+        <translation>Передний план</translation>
+    </message>
+    <message>
+        <source>Channel</source>
+        <translation>Канал</translation>
+    </message>
+    <message>
+        <source>Luma</source>
+        <translation>Яркость</translation>
+    </message>
+    <message>
+        <source>Red</source>
+        <translation>Красный</translation>
+    </message>
+    <message>
+        <source>Green</source>
+        <translation>Зелёный</translation>
+    </message>
+    <message>
+        <source>Blue</source>
+        <translation>Синий</translation>
+    </message>
+    <message>
+        <source>Normalize</source>
+        <translation>Нормализовать</translation>
+    </message>
+    <message>
+        <source>Black Point</source>
+        <translation>Точка чёрного</translation>
+    </message>
+    <message>
+        <source>White Point</source>
+        <translation>Точка белого</translation>
+    </message>
+    <message>
+        <source>Black and White</source>
+        <translation>Чёрно-белое</translation>
+    </message>
+    <message>
+        <source>Threshold</source>
+        <translation>Порог</translation>
+    </message>
+    <message>
+        <source>Show Pre-processed</source>
+        <translation>Показать предобработанное</translation>
+    </message>
+    <message>
+        <source>Pre-process</source>
+        <translation>Предобработка</translation>
+    </message>
+    <message>
+        <source>The colour channel the tracker matches on</source>
+        <translation>Цветовой канал, по которому трекер ищет совпадения</translation>
+    </message>
+    <message>
+        <source>Subtracts the local brightness and divides by the local contrast, so lighting changes and shadows do not pull the track</source>
+        <translation>Вычитает локальную яркость и делит на локальный контраст, чтобы смена освещения и тени не сбивали трекинг</translation>
+    </message>
+    <message>
+        <source>Match on a black and white picture: values at or above Threshold are white</source>
+        <translation>Сопоставление по чёрно-белому изображению: значения не ниже порога становятся белыми</translation>
+    </message>
+    <message>
+        <source>The viewer shows the picture the tracker sees; the output is unchanged</source>
+        <translation>Просмотр показывает изображение, которое видит трекер; выход не меняется</translation>
+    </message>
+    <message>
+        <source>Dolby Digital (AC-3)</source>
+        <translation>Dolby Digital (AC-3)</translation>
+    </message>
+    <message>
+        <source>AMD AMF</source>
+        <translation>AMD AMF</translation>
+    </message>
+    <message>
+        <source>Windows Media Foundation</source>
+        <translation>Windows Media Foundation</translation>
+    </message>
+    <message>
+        <source>Apple VideoToolbox</source>
+        <translation>Apple VideoToolbox</translation>
+    </message>
+    <message>
+        <source>The extra parameter &quot;%1&quot; is not allowed: it reads or writes a file.</source>
+        <translation>Дополнительный параметр «%1» не разрешён: он читает или записывает файл.</translation>
+    </message>
+    <message>
+        <source>Input Channel</source>
+        <translation>Входной канал</translation>
+    </message>
+    <message>
+        <source>All Channels</source>
+        <translation>Все каналы</translation>
+    </message>
+    <message>
+        <source>Channel %1</source>
+        <translation>Канал %1</translation>
+    </message>
+    <message>
+        <source>Arm Together with the Armed Tracks</source>
+        <translation>Ставить на запись вместе с готовыми дорожками</translation>
+    </message>
+    <message>
+        <source>Monitor Input (Use Headphones)</source>
+        <translation>Мониторинг входа (в наушниках)</translation>
+    </message>
+    <message>
+        <source>Timelines (*.otio *.fcpxml *.edl *.drp *.drt *.OTIO *.FCPXML *.EDL *.DRP *.DRT);;OpenTimelineIO (*.otio *.OTIO);;FCPXML (*.fcpxml *.FCPXML);;CMX3600 EDL (*.edl *.EDL);;All files (*)</source>
+        <translation>Таймлайны (*.otio *.fcpxml *.edl *.drp *.drt *.OTIO *.FCPXML *.EDL *.DRP *.DRT);;OpenTimelineIO (*.otio *.OTIO);;FCPXML (*.fcpxml *.FCPXML);;CMX3600 EDL (*.edl *.EDL);;Все файлы (*)</translation>
+    </message>
+    <message>
+        <source>Change Project Resolution</source>
+        <translation>Изменить разрешение проекта</translation>
+    </message>
+    <message>
+        <source>Change the project frame rate to %1 fps and the resolution to %2 to match them? Once a timeline has clips, its frame rate cannot change.</source>
+        <translation>Изменить частоту кадров проекта на %1 fps и разрешение на %2, чтобы они совпадали? Когда на таймлайне есть клипы, его частоту кадров уже нельзя изменить.</translation>
+    </message>
+    <message>
+        <source>Change the project resolution to %1 to match them?</source>
+        <translation>Изменить разрешение проекта на %1, чтобы оно совпадало?</translation>
+    </message>
+    <message>
+        <source>Steady over Time</source>
+        <translation>Стабильность во времени</translation>
+    </message>
+    <message>
+        <source>Depth Quality</source>
+        <translation>Качество глубины</translation>
+    </message>
+    <message>
+        <source>Preview (fast)</source>
+        <translation>Предпросмотр (быстро)</translation>
+    </message>
+    <message>
+        <source>Full (slow)</source>
+        <translation>Полное качество (медленно)</translation>
     </message>
 </context>
 <context>
@@ -3908,6 +4268,62 @@ The program was probably closed by the system because the computer ran out of me
         <source>Expand View gives the timeline viewer the full height of the Edit page, beside the timeline (for vertical video); Shrink View puts it back above the timeline.</source>
         <translation>«Развернуть просмотр» даёт окну просмотра таймлайна всю высоту страницы монтажа рядом с таймлайном (для вертикального видео); «Свернуть просмотр» возвращает его над таймлайном.</translation>
     </message>
+    <message>
+        <source>Copies, moves or transcodes the media of the project, of timelines or of selected clips into a folder, all of it or only what is used.</source>
+        <translation>Копирует, перемещает или транскодирует медиа проекта, таймлайнов или выбранных клипов в папку: всё или только используемое.</translation>
+    </message>
+    <message>
+        <source>Copies the project and every media file it uses into one archive folder (.dra): all media or only what the timelines use, trimmed with handles if you wish, with the proxy media, optimized media and render cache if you ask for them.</source>
+        <translation>Копирует проект и все используемые им файлы в одну архивную папку (.dra): все медиа или только используемое в таймлайнах, при желании обрезанное с запасом, а также прокси, оптимизированные медиа и кэш рендера, если выбрать.</translation>
+    </message>
+    <message>
+        <source>Brings the changes another person made to a copy of this project into it; where both changed the same thing, you choose.</source>
+        <translation>Переносит изменения, сделанные другим человеком в копии этого проекта; если оба изменили одно и то же, выбираете вы.</translation>
+    </message>
+    <message>
+        <source>Renders the timeline with a preset to a file name and folder you choose, without opening the Deliver page.</source>
+        <translation>Рендерит таймлайн с пресетом в выбранные файл и папку, не открывая страницу «Вывод».</translation>
+    </message>
+    <message>
+        <source>Shows warp points on the selected sound clips: drag them to stretch or squeeze the sound without changing its pitch.</source>
+        <translation>Показывает точки деформации на выбранных звуковых клипах: перетаскивайте их, чтобы растянуть или сжать звук без изменения высоты тона.</translation>
+    </message>
+    <message>
+        <source>Finds the bars of the selected music clip so its end can be dragged to a new length.</source>
+        <translation>Находит такты выбранного музыкального клипа, чтобы его конец можно было тянуть до новой длины.</translation>
+    </message>
+    <message>
+        <source>Draws the whole program like DaVinci Resolve 21: the Kinoklip widget style, colour scheme and icons with Resolve&apos;s page layouts. Off keeps your own style, colours and icons. Applies after a restart.</source>
+        <translation>Оформляет всю программу как DaVinci Resolve 21: стиль виджетов, цветовую схему и значки Kinoklip с расположением страниц как в Resolve. Если выключено, остаются ваши стиль, цвета и значки. Применяется после перезапуска.</translation>
+    </message>
+    <message>
+        <source>Adds a VCA group to the mixer: one fader that moves the level of several tracks together.</source>
+        <translation>Добавляет в микшер VCA-группу: один фейдер, меняющий уровень нескольких дорожек сразу.</translation>
+    </message>
+    <message>
+        <source>Shows or hides the page navigation (the bar at the bottom or the switcher in the menu bar) to give the pages more room; the page shortcuts keep working.</source>
+        <translation>Показывает или скрывает навигацию по страницам (панель внизу или переключатель в строке меню), чтобы дать страницам больше места; горячие клавиши страниц продолжают работать.</translation>
+    </message>
+    <message>
+        <source>Shows an icon and the name for every page in the page bar.</source>
+        <translation>Показывает значок и название каждой страницы на панели страниц.</translation>
+    </message>
+    <message>
+        <source>Shows only the icons in the page bar, which makes the bar much shorter.</source>
+        <translation>Показывает на панели страниц только значки, и панель становится гораздо короче.</translation>
+    </message>
+    <message>
+        <source>Puts the page buttons in a bar at the bottom of the window, as in DaVinci Resolve.</source>
+        <translation>Размещает кнопки страниц на панели внизу окна, как в DaVinci Resolve.</translation>
+    </message>
+    <message>
+        <source>Puts a drop-down page switcher at the right end of the menu bar and removes the bar at the bottom, so the timeline gets the height. Not available with a global (desktop) menu bar.</source>
+        <translation>Размещает выпадающий переключатель страниц справа в строке меню и убирает нижнюю панель, так что таймлайн получает её высоту. Недоступно с глобальной строкой меню.</translation>
+    </message>
+    <message>
+        <source>Opens the Kinoklip page on Ko-fi, where you can support the project, in the web browser.</source>
+        <translation>Открывает в браузере страницу Kinoklip на Ko-fi, где можно поддержать проект.</translation>
+    </message>
 </context>
 <context>
     <name>kk::ActionRegistry</name>
@@ -4265,6 +4681,26 @@ The program was probably closed by the system because the computer ran out of me
         <source>AI tool: Object Removal fill</source>
         <translation>Инструмент ИИ: заливка при удалении объектов</translation>
     </message>
+    <message>
+        <source>AI tool: Depth Map, Rack Focus and Relight</source>
+        <translation>ИИ-инструмент: карта глубины, перевод фокуса и переосвещение</translation>
+    </message>
+    <message>
+        <source>AI tool: Speed Warp</source>
+        <translation>ИИ-инструмент: Speed Warp</translation>
+    </message>
+    <message>
+        <source>AI tool: Super Scale</source>
+        <translation>ИИ-инструмент: Super Scale</translation>
+    </message>
+    <message>
+        <source>Clear AI Picture Cache</source>
+        <translation>Очистить кэш ИИ-кадров</translation>
+    </message>
+    <message>
+        <source>Delete the saved Speed Warp and Super Scale pictures. They are made again when needed.</source>
+        <translation>Удалить сохранённые кадры Speed Warp и Super Scale. При необходимости они создаются заново.</translation>
+    </message>
 </context>
 <context>
     <name>kk::AiModelsPage</name>
@@ -4396,6 +4832,74 @@ The program was probably closed by the system because the computer ran out of me
         <source>AI tool: Smart Reframe</source>
         <translation>ИИ-инструмент: Smart Reframe</translation>
     </message>
+    <message>
+        <source>AI tool: Depth Map, Rack Focus and Relight</source>
+        <translation>ИИ-инструмент: карта глубины, перевод фокуса и переосвещение</translation>
+    </message>
+    <message>
+        <source>AI tool: Speed Warp</source>
+        <translation>ИИ-инструмент: Speed Warp</translation>
+    </message>
+    <message>
+        <source>AI tool: Super Scale</source>
+        <translation>ИИ-инструмент: Super Scale</translation>
+    </message>
+    <message>
+        <source>Clear AI Picture Cache</source>
+        <translation>Очистить кэш ИИ-кадров</translation>
+    </message>
+    <message>
+        <source>Delete the saved Speed Warp and Super Scale pictures. They are made again when needed.</source>
+        <translation>Удалить сохранённые кадры Speed Warp и Super Scale. При необходимости они создаются заново.</translation>
+    </message>
+    <message>
+        <source>Download Magic Mask Models...</source>
+        <translation>Скачать модели Magic Mask...</translation>
+    </message>
+    <message>
+        <source>Download the two MobileSAM files Magic Mask needs. They are only downloaded when you ask.</source>
+        <translation>Скачать два файла MobileSAM, нужные для Magic Mask. Они скачиваются только по вашей просьбе.</translation>
+    </message>
+    <message>
+        <source>Remove Magic Mask Models</source>
+        <translation>Удалить модели Magic Mask</translation>
+    </message>
+    <message>
+        <source>Delete the downloaded Magic Mask models to free their disk space.</source>
+        <translation>Удалить скачанные модели Magic Mask, чтобы освободить место на диске.</translation>
+    </message>
+    <message>
+        <source>Remove Models</source>
+        <translation>Удалить модели</translation>
+    </message>
+    <message>
+        <source>Remove the downloaded Magic Mask models? Magic Mask stops working until they are downloaded again.</source>
+        <translation>Удалить скачанные модели Magic Mask? Magic Mask перестанет работать, пока они не будут скачаны снова.</translation>
+    </message>
+    <message>
+        <source>Download the %1 model to this computer. It is only downloaded when you ask.</source>
+        <translation>Скачать модель %1 на этот компьютер. Она скачивается только по вашей просьбе.</translation>
+    </message>
+    <message>
+        <source>Remove the downloaded %1 model?</source>
+        <translation>Удалить скачанную модель %1?</translation>
+    </message>
+    <message>
+        <source>AI tool: Magic Mask</source>
+        <translation>ИИ-инструмент: Magic Mask</translation>
+    </message>
+    <message>
+        <source>Outlines a person or object that you click on and follows it through the clip, with a model that runs on this computer (two files).</source>
+        <translation>Выделяет человека или объект, на который вы щёлкнули, и прослеживает его по клипу моделью, которая работает на этом компьютере (два файла).</translation>
+    </message>
+    <message>
+        <source>installed</source>
+        <translation>установлена</translation>
+    </message>
+    <message>
+        <source>AI tool: Object Removal fill</source>
+        <translation>Инструмент ИИ: заливка при удалении объектов</translation>
+    </message>
 </context>
 <context>
     <name>kk::AnalyzerPanel</name>
@@ -4507,6 +5011,10 @@ The program was probably closed by the system because the computer ran out of me
         <source>Correlation %1</source>
         <translation>Корреляция %1</translation>
     </message>
+    <message>
+        <source>Hold</source>
+        <translation>Удержание</translation>
+    </message>
 </context>
 <context>
     <name>kk::AudioBounce</name>
@@ -4580,6 +5088,10 @@ The program was probably closed by the system because the computer ran out of me
     <message>
         <source>The microphone stopped delivering sound (%1).</source>
         <translation>Микрофон перестал передавать звук (%1).</translation>
+    </message>
+    <message>
+        <source>Allow Kinoklip to use the microphone, then try again.</source>
+        <translation>Разрешите Kinoklip использовать микрофон и повторите попытку.</translation>
     </message>
 </context>
 <context>
@@ -4672,6 +5184,10 @@ The program was probably closed by the system because the computer ran out of me
         <source>Automatic (no input device)</source>
         <translation>Автоматически (нет устройства ввода)</translation>
     </message>
+    <message>
+        <source>Voice-over records onto an armed audio track (the R button of the track) while the timeline plays. The input is only heard if you switch on Monitor Input (right-click R), so use headphones. Kinoklip measures the delay of the sound devices to line the take up with the picture; raise the extra latency if your voice comes in late.</source>
+        <translation>Закадровый голос записывается на готовую к записи аудиодорожку (кнопка R дорожки) во время воспроизведения таймлайна. Вход слышен только при включённом мониторинге входа (правый щелчок по R), поэтому используйте наушники. Kinoklip измеряет задержку звуковых устройств, чтобы совместить дубль с изображением; если голос запаздывает, увеличьте дополнительную задержку.</translation>
+    </message>
 </context>
 <context>
     <name>kk::AudioPage</name>
@@ -4706,6 +5222,10 @@ The program was probably closed by the system because the computer ran out of me
     <message>
         <source>Timeline</source>
         <translation>Таймлайн</translation>
+    </message>
+    <message>
+        <source>Add VCA Group</source>
+        <translation>Добавить VCA-группу</translation>
     </message>
 </context>
 <context>
@@ -5801,6 +6321,174 @@ The program was probably closed by the system because the computer ran out of me
     <message>
         <source>Add grit and overdrive, or crush the sound</source>
         <translation>Добавить грубость и перегруз или раздавить звук</translation>
+    </message>
+    <message>
+        <source>Above this level the band is turned down. 0 is never reached.</source>
+        <translation>Выше этого уровня полоса приглушается. 0 никогда не достигается.</translation>
+    </message>
+    <message>
+        <source>Auto Pan</source>
+        <translation>Автопанорама</translation>
+    </message>
+    <message>
+        <source>Balance</source>
+        <translation>Баланс</translation>
+    </message>
+    <message>
+        <source>Channels</source>
+        <translation>Каналы</translation>
+    </message>
+    <message>
+        <source>Compress the lows, mids and highs each on their own</source>
+        <translation>Сжимает низы, середину и верхи по отдельности</translation>
+    </message>
+    <message>
+        <source>De-Hummer</source>
+        <translation>Подавление гула</translation>
+    </message>
+    <message>
+        <source>Harmonics</source>
+        <translation>Гармоники</translation>
+    </message>
+    <message>
+        <source>High Ratio</source>
+        <translation>Коэффициент ВЧ</translation>
+    </message>
+    <message>
+        <source>High Threshold</source>
+        <translation>Порог ВЧ</translation>
+    </message>
+    <message>
+        <source>How deep the cuts are. 0 leaves the sound as it is.</source>
+        <translation>Глубина вырезов. 0 оставляет звук без изменений.</translation>
+    </message>
+    <message>
+        <source>How fast the bands are turned down.</source>
+        <translation>Насколько быстро приглушаются полосы.</translation>
+    </message>
+    <message>
+        <source>How fast they come back.</source>
+        <translation>Насколько быстро они восстанавливаются.</translation>
+    </message>
+    <message>
+        <source>How many overtones are cut as well. A buzzing hum needs more.</source>
+        <translation>Сколько гармоник вырезать дополнительно. Жужжащему гулу нужно больше.</translation>
+    </message>
+    <message>
+        <source>How strong the effect is. 0 leaves the sound as it is.</source>
+        <translation>Сила эффекта. 0 оставляет звук без изменений.</translation>
+    </message>
+    <message>
+        <source>How strongly the band is held back above the threshold.</source>
+        <translation>Насколько сильно полоса сдерживается выше порога.</translation>
+    </message>
+    <message>
+        <source>Left on Both Sides</source>
+        <translation>Левый на обе стороны</translation>
+    </message>
+    <message>
+        <source>Level of the band after compression.</source>
+        <translation>Уровень полосы после сжатия.</translation>
+    </message>
+    <message>
+        <source>Low / Mid</source>
+        <translation>Низ / середина</translation>
+    </message>
+    <message>
+        <source>Low Ratio</source>
+        <translation>Коэффициент НЧ</translation>
+    </message>
+    <message>
+        <source>Low Threshold</source>
+        <translation>Порог НЧ</translation>
+    </message>
+    <message>
+        <source>Lowers one side: below 0 the right one, above 0 the left one.</source>
+        <translation>Приглушает одну сторону: ниже 0 правую, выше 0 левую.</translation>
+    </message>
+    <message>
+        <source>Mid / High</source>
+        <translation>Середина / верх</translation>
+    </message>
+    <message>
+        <source>Mid Ratio</source>
+        <translation>Коэффициент СЧ</translation>
+    </message>
+    <message>
+        <source>Mid Threshold</source>
+        <translation>Порог СЧ</translation>
+    </message>
+    <message>
+        <source>Modulation</source>
+        <translation>Модуляция</translation>
+    </message>
+    <message>
+        <source>Mono</source>
+        <translation>Моно</translation>
+    </message>
+    <message>
+        <source>Multiband Compressor</source>
+        <translation>Многополосный компрессор</translation>
+    </message>
+    <message>
+        <source>Repair how the left and right channels are used</source>
+        <translation>Исправляет использование левого и правого каналов</translation>
+    </message>
+    <message>
+        <source>Right on Both Sides</source>
+        <translation>Правый на обе стороны</translation>
+    </message>
+    <message>
+        <source>Stereo</source>
+        <translation>Стерео</translation>
+    </message>
+    <message>
+        <source>Stereo Fixer</source>
+        <translation>Исправление стерео</translation>
+    </message>
+    <message>
+        <source>Swap Left and Right</source>
+        <translation>Поменять местами левый и правый</translation>
+    </message>
+    <message>
+        <source>Take mains hum and its overtones out of a recording</source>
+        <translation>Убирает из записи сетевой гул и его гармоники</translation>
+    </message>
+    <message>
+        <source>The pitch of the hum: 50 Hz in Europe and much of Asia, 60 Hz in America.</source>
+        <translation>Частота гула: 50 Гц в Европе и большей части Азии, 60 Гц в Америке.</translation>
+    </message>
+    <message>
+        <source>Tremolo</source>
+        <translation>Тремоло</translation>
+    </message>
+    <message>
+        <source>Tremolo moves the level, Auto Pan moves the sound from side to side, Vibrato wobbles the pitch.</source>
+        <translation>Тремоло меняет уровень, автопанорама двигает звук из стороны в сторону, вибрато колеблет высоту тона.</translation>
+    </message>
+    <message>
+        <source>Tremolo, auto pan or vibrato</source>
+        <translation>Тремоло, автопанорама или вибрато</translation>
+    </message>
+    <message>
+        <source>Use one side for both when a microphone was recorded on one channel only.</source>
+        <translation>Использует одну сторону для обеих, если микрофон записан только в один канал.</translation>
+    </message>
+    <message>
+        <source>Vibrato</source>
+        <translation>Вибрато</translation>
+    </message>
+    <message>
+        <source>Waves per second.</source>
+        <translation>Волн в секунду.</translation>
+    </message>
+    <message>
+        <source>Where the high band begins.</source>
+        <translation>Где начинается полоса ВЧ.</translation>
+    </message>
+    <message>
+        <source>Where the low band ends.</source>
+        <translation>Где заканчивается полоса НЧ.</translation>
     </message>
 </context>
 <context>
@@ -7176,6 +7864,18 @@ Thank you for watching</source>
     <message>
         <source>Name and role slide in at the lower left, and out again</source>
         <translation>Имя и роль въезжают слева внизу и уезжают обратно</translation>
+    </message>
+    <message>
+        <source>Distortion</source>
+        <translation>Искажение</translation>
+    </message>
+    <message>
+        <source>Lens Correction</source>
+        <translation>Коррекция объектива</translation>
+    </message>
+    <message>
+        <source>Straighten lines bent by the lens</source>
+        <translation>Выпрямляет линии, искривлённые объективом</translation>
     </message>
 </context>
 <context>
@@ -11283,6 +11983,178 @@ Thank you for watching</source>
         <source>Opaque shows the colours as shadertoy.com does. From the shader makes the picture transparent where the shader says so. Automatic takes the shader&apos;s alpha when the Image reads the clip, else it is opaque</source>
         <translation>«Непрозрачно» показывает цвета как shadertoy.com. «Из шейдера» делает картинку прозрачной там, где так велит шейдер. «Автоматически» берёт альфу шейдера, когда Image читает клип, иначе непрозрачно</translation>
     </message>
+    <message>
+        <source>Steady over Time</source>
+        <translation>Стабильность во времени</translation>
+    </message>
+    <message>
+        <source>Depth Quality</source>
+        <translation>Качество глубины</translation>
+    </message>
+    <message>
+        <source>Lens Correction</source>
+        <translation>Коррекция объектива</translation>
+    </message>
+    <message>
+        <source>6 Blades</source>
+        <translation>6 лепестков</translation>
+    </message>
+    <message>
+        <source>8 Blades</source>
+        <translation>8 лепестков</translation>
+    </message>
+    <message>
+        <source>AI tool: adds a light that falls on the shapes of the picture</source>
+        <translation>ИИ-инструмент: добавляет свет, ложащийся на формы в кадре</translation>
+    </message>
+    <message>
+        <source>AI tool: blurs by distance, with a focus distance and a depth of field you can animate</source>
+        <translation>ИИ-инструмент: размытие по расстоянию, с анимируемыми дистанцией фокуса и глубиной резкости</translation>
+    </message>
+    <message>
+        <source>AI tool: shows how far away every point is, or keeps only a range of distances</source>
+        <translation>ИИ-инструмент: показывает удалённость каждой точки или оставляет только диапазон расстояний</translation>
+    </message>
+    <message>
+        <source>Add Lens Distortion</source>
+        <translation>Добавить дисторсию объектива</translation>
+    </message>
+    <message>
+        <source>Aperture</source>
+        <translation>Диафрагма</translation>
+    </message>
+    <message>
+        <source>Auto Scale</source>
+        <translation>Автомасштаб</translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <translation>Камера</translation>
+    </message>
+    <message>
+        <source>Clean Plate</source>
+        <translation>Чистая подложка</translation>
+    </message>
+    <message>
+        <source>Correct the Lens</source>
+        <translation>Исправить объектив</translation>
+    </message>
+    <message>
+        <source>Depth Map</source>
+        <translation>Карта глубины</translation>
+    </message>
+    <message>
+        <source>Depth of Field</source>
+        <translation>Глубина резкости</translation>
+    </message>
+    <message>
+        <source>Far Limit</source>
+        <translation>Дальняя граница</translation>
+    </message>
+    <message>
+        <source>Film Look</source>
+        <translation>Киновид</translation>
+    </message>
+    <message>
+        <source>Film emulation looks: the colours and tones of negative, slide and cinema film</source>
+        <translation>Эмуляция плёнки: цвета и тона негативной, слайдовой и киноплёнки</translation>
+    </message>
+    <message>
+        <source>Focal Length</source>
+        <translation>Фокусное расстояние</translation>
+    </message>
+    <message>
+        <source>Focus Distance</source>
+        <translation>Дистанция фокуса</translation>
+    </message>
+    <message>
+        <source>Keep the Range</source>
+        <translation>Оставить диапазон</translation>
+    </message>
+    <message>
+        <source>Lens</source>
+        <translation>Объектив</translation>
+    </message>
+    <message>
+        <source>Light Color</source>
+        <translation>Цвет света</translation>
+    </message>
+    <message>
+        <source>Light Distance</source>
+        <translation>Расстояние света</translation>
+    </message>
+    <message>
+        <source>Look</source>
+        <translation>Внешний вид</translation>
+    </message>
+    <message>
+        <source>Mask of the Range</source>
+        <translation>Маска диапазона</translation>
+    </message>
+    <message>
+        <source>Moving Camera</source>
+        <translation>Движущаяся камера</translation>
+    </message>
+    <message>
+        <source>Near Limit</source>
+        <translation>Ближняя граница</translation>
+    </message>
+    <message>
+        <source>Plate Frame</source>
+        <translation>Кадр подложки</translation>
+    </message>
+    <message>
+        <source>Rack Focus</source>
+        <translation>Перевод фокуса</translation>
+    </message>
+    <message>
+        <source>Reach</source>
+        <translation>Охват</translation>
+    </message>
+    <message>
+        <source>Relight</source>
+        <translation>Переосвещение</translation>
+    </message>
+    <message>
+        <source>Removes distortion, dark corners and colour fringes of real lenses, using lens profiles</source>
+        <translation>Убирает дисторсию, тёмные углы и цветные ореолы реальных объективов по профилям объективов</translation>
+    </message>
+    <message>
+        <source>Round</source>
+        <translation>Круглая</translation>
+    </message>
+    <message>
+        <source>Straighten Fisheye</source>
+        <translation>Выпрямить фишай</translation>
+    </message>
+    <message>
+        <source>Vignetting</source>
+        <translation>Виньетирование</translation>
+    </message>
+    <message>
+        <source>Canon Cinema Gamut</source>
+        <translation>Canon Cinema Gamut</translation>
+    </message>
+    <message>
+        <source>ARRI Wide Gamut 4</source>
+        <translation>ARRI Wide Gamut 4</translation>
+    </message>
+    <message>
+        <source>Canon Log 3</source>
+        <translation>Canon Log 3</translation>
+    </message>
+    <message>
+        <source>ARRI LogC4</source>
+        <translation>ARRI LogC4</translation>
+    </message>
+    <message>
+        <source>Fujifilm F-Log2</source>
+        <translation>Fujifilm F-Log2</translation>
+    </message>
+    <message>
+        <source>Apple Log</source>
+        <translation>Apple Log</translation>
+    </message>
 </context>
 <context>
     <name>kk::ChangeSpeedDialog</name>
@@ -11609,6 +12481,54 @@ Thank you for watching</source>
         <source>Start timecode:</source>
         <translation>Начальный таймкод:</translation>
     </message>
+    <message>
+        <source>Sharpness:</source>
+        <translation>Резкость:</translation>
+    </message>
+    <message>
+        <source>Camera Raw</source>
+        <translation>Camera Raw</translation>
+    </message>
+    <message>
+        <source>Automatic (from the file)</source>
+        <translation>Автоматически (из файла)</translation>
+    </message>
+    <message>
+        <source>What the file was recorded in. Used when the project&apos;s color science is Color managed (Project Settings &gt; Color Management).</source>
+        <translation>Формат, в котором записан файл. Используется, когда в проекте включено управление цветом (Параметры проекта &gt; Управление цветом).</translation>
+    </message>
+    <message>
+        <source>Input color space:</source>
+        <translation>Входное цветовое пространство:</translation>
+    </message>
+    <message>
+        <source>%1x</source>
+        <translation>%1x</translation>
+    </message>
+    <message>
+        <source>AI tool: a model on this computer enlarges a small clip and rebuilds detail. Auto enlarges as much as the timeline needs.</source>
+        <translation>ИИ-инструмент: модель на этом компьютере увеличивает маленький клип и восстанавливает детали. Авто увеличивает настолько, насколько нужно таймлайну.</translation>
+    </message>
+    <message>
+        <source>Super Scale (AI):</source>
+        <translation>Super Scale (ИИ):</translation>
+    </message>
+    <message>
+        <source>Low</source>
+        <translation>Низкий</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <translation>Medium</translation>
+    </message>
+    <message>
+        <source>High</source>
+        <translation>Высокий</translation>
+    </message>
+    <message>
+        <source>How much the edges of the enlarged picture are sharpened.</source>
+        <translation>Насколько повышается резкость краёв увеличенного изображения.</translation>
+    </message>
 </context>
 <context>
     <name>kk::ClipColorMenu</name>
@@ -11844,6 +12764,94 @@ Thank you for watching</source>
     <message>
         <source>Cloned with problems:</source>
         <translation>Клонировано с ошибками:</translation>
+    </message>
+    <message>
+        <source>Cancelled</source>
+        <translation>Отменено</translation>
+    </message>
+    <message>
+        <source>Write ASC MHL history (ascmhl folder)</source>
+        <translation>Вести историю ASC MHL (папка ascmhl)</translation>
+    </message>
+    <message>
+        <source>ASC MHL needs xxHash64, MD5, SHA-1 or C4; its copies are always verified</source>
+        <translation>ASC MHL требует xxHash64, MD5, SHA-1 или C4; его копии всегда проверяются</translation>
+    </message>
+    <message>
+        <source>Queue</source>
+        <translation>Очередь</translation>
+    </message>
+    <message>
+        <source>Job</source>
+        <translation>Задание</translation>
+    </message>
+    <message>
+        <source>Status</source>
+        <translation>Статус</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Удалить</translation>
+    </message>
+    <message>
+        <source>Verify ASC MHL...</source>
+        <translation>Проверить ASC MHL...</translation>
+    </message>
+    <message>
+        <source>Add to Queue</source>
+        <translation>Добавить в очередь</translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation>Пауза</translation>
+    </message>
+    <message>
+        <source>Clone Tool: Folder to Verify</source>
+        <translation>Clone Tool: папка для проверки</translation>
+    </message>
+    <message>
+        <source>Verified %n file; it matches the history.</source>
+        <translation>Проверено файлов: %n; совпадают с историей.</translation>
+    </message>
+    <message>
+        <source>Verified %n files; all match the history.</source>
+        <translation>Проверено файлов: %n; все совпадают с историей.</translation>
+    </message>
+    <message>
+        <source>Verified with problems:</source>
+        <translation>Проверено с ошибками:</translation>
+    </message>
+    <message>
+        <source>Not in the history:</source>
+        <translation>Нет в истории:</translation>
+    </message>
+    <message>
+        <source>Verify %1</source>
+        <translation>Проверка %1</translation>
+    </message>
+    <message>
+        <source>Waiting</source>
+        <translation>Ожидает</translation>
+    </message>
+    <message>
+        <source>Paused %1%</source>
+        <translation>Пауза %1%</translation>
+    </message>
+    <message>
+        <source>Running %1%</source>
+        <translation>Выполняется %1%</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Готово</translation>
+    </message>
+    <message>
+        <source>Failed</source>
+        <translation>Ошибка</translation>
+    </message>
+    <message>
+        <source>Resume</source>
+        <translation>Продолжить</translation>
     </message>
 </context>
 <context>
@@ -12107,6 +13115,18 @@ Thank you for watching</source>
         <source>Reset Soft Clip</source>
         <translation>Сбросить мягкое ограничение</translation>
     </message>
+    <message>
+        <source>Edit</source>
+        <translation>Изменить</translation>
+    </message>
+    <message>
+        <source>L.S.</source>
+        <translation>L.S.</translation>
+    </message>
+    <message>
+        <source>H.S.</source>
+        <translation>H.S.</translation>
+    </message>
 </context>
 <context>
     <name>kk::ColorGallery</name>
@@ -12293,6 +13313,14 @@ Thank you for watching</source>
             <numerusform>Стоп-кадр %1: %n ноды</numerusform>
             <numerusform>Стоп-кадр %1: %n нод</numerusform>
         </translation>
+    </message>
+    <message>
+        <source>No stills yet. Grab Still keeps the current frame and its grade here.</source>
+        <translation>Стоп-кадров пока нет. «Захватить стоп-кадр» сохраняет здесь текущий кадр и его градацию.</translation>
+    </message>
+    <message>
+        <source>Match Clip Colors to This Still…</source>
+        <translation>Подогнать цвета клипа под этот стоп-кадр…</translation>
     </message>
 </context>
 <context>
@@ -12695,6 +13723,14 @@ Thank you for watching</source>
         <comment>video effects marker</comment>
         <translation>FX</translation>
     </message>
+    <message>
+        <source>Add Effect</source>
+        <translation>Добавить эффект</translation>
+    </message>
+    <message>
+        <source>Remove Effects</source>
+        <translation>Удалить эффекты</translation>
+    </message>
 </context>
 <context>
     <name>kk::ColorPage</name>
@@ -13018,12 +14054,32 @@ Thank you for watching</source>
         <source>Correct the picture from a ColorChecker chart in it: put the grid on the chart, choose the gammas and press Match.</source>
         <translation>Коррекция по мишени ColorChecker в кадре: наложите сетку на мишень, выберите гаммы и нажмите «Подогнать».</translation>
     </message>
+    <message>
+        <source>Camera Raw</source>
+        <translation>Camera Raw</translation>
+    </message>
+    <message>
+        <source>Magic Mask</source>
+        <translation>Magic Mask</translation>
+    </message>
+    <message>
+        <source>Outline a person or object (Optional AI) and follow it through the clip; the mask limits the current node.</source>
+        <translation>Обозначьте человека или объект (необязательный ИИ) и отследите по клипу; маска ограничивает текущий нод.</translation>
+    </message>
+    <message>
+        <source>How the camera RAW clip is developed: white balance, exposure, highlights, shadows, sharpness and decode quality.</source>
+        <translation>Как проявляется RAW-клип камеры: баланс белого, экспозиция, света, тени, резкость и качество декодирования.</translation>
+    </message>
 </context>
 <context>
     <name>kk::ColorPickOverlay</name>
     <message>
         <source>Pick Color</source>
         <translation>Выбрать цвет</translation>
+    </message>
+    <message>
+        <source>Pick Focus</source>
+        <translation>Выбрать фокус</translation>
     </message>
 </context>
 <context>
@@ -13621,6 +14677,10 @@ Thank you for watching</source>
         <source>Gaussian blur in pixels, to calm noise</source>
         <translation>Размытие по Гауссу в пикселях, чтобы подавить шум</translation>
     </message>
+    <message>
+        <source>Select a corrector node and one of its windows to track.</source>
+        <translation>Выберите нод коррекции и одно из его окон для трекинга.</translation>
+    </message>
 </context>
 <context>
     <name>kk::ColorViewerOverlay</name>
@@ -14165,6 +15225,30 @@ Thank you for watching</source>
         <source>Position (Center X and Y)</source>
         <translation>Позиция (Центр X и Y)</translation>
     </message>
+    <message>
+        <source>Lock the node: a locked node cannot be changed</source>
+        <translation>Заблокировать нод: заблокированный нод нельзя изменить</translation>
+    </message>
+    <message>
+        <source>Tools</source>
+        <translation>Инструменты</translation>
+    </message>
+    <message>
+        <source>Modifiers</source>
+        <translation>Модификаторы</translation>
+    </message>
+    <message>
+        <source>Animation %1</source>
+        <translation>Анимация %1</translation>
+    </message>
+    <message>
+        <source>Keep Keys</source>
+        <translation>Сохранить ключи</translation>
+    </message>
+    <message>
+        <source>Add the track to the keyframes the node already has instead of replacing them</source>
+        <translation>Добавить трек к имеющимся ключевым кадрам нода, а не заменять их</translation>
+    </message>
 </context>
 <context>
     <name>kk::CompSession</name>
@@ -14402,6 +15486,34 @@ Thank you for watching</source>
     <message>
         <source>At the end of the clip range: Loop, Ping-pong or play Once (click to change)</source>
         <translation>В конце диапазона клипа: повтор, пинг-понг или однократное воспроизведение (нажмите для смены)</translation>
+    </message>
+    <message>
+        <source>First frame of the clip range</source>
+        <translation>Первый кадр диапазона клипа</translation>
+    </message>
+    <message>
+        <source>Last frame of the clip range</source>
+        <translation>Последний кадр диапазона клипа</translation>
+    </message>
+    <message>
+        <source>Go to the first frame of the clip range</source>
+        <translation>К первому кадру диапазона клипа</translation>
+    </message>
+    <message>
+        <source>Play the clip range backwards</source>
+        <translation>Воспроизвести диапазон клипа назад</translation>
+    </message>
+    <message>
+        <source>Go to the last frame of the clip range</source>
+        <translation>К последнему кадру диапазона клипа</translation>
+    </message>
+    <message>
+        <source>Viewer quality: HiQ, Motion Blur, Proxy, Auto Proxy, Cache</source>
+        <translation>Качество просмотра: HiQ, размытие в движении, прокси, автопрокси, кэш</translation>
+    </message>
+    <message>
+        <source>At the end of the clip range: Loop, Ping-pong or play Once (click to change). Now: %1</source>
+        <translation>В конце диапазона клипа: цикл, пинг-понг или один раз (щёлкните, чтобы изменить). Сейчас: %1</translation>
     </message>
 </context>
 <context>
@@ -14666,6 +15778,22 @@ Thank you for watching</source>
         <source>Front</source>
         <translation>Спереди</translation>
     </message>
+    <message>
+        <source>Channels</source>
+        <translation>Каналы</translation>
+    </message>
+    <message>
+        <source>[Main]: %1x%2</source>
+        <translation>[Основной]: %1x%2</translation>
+    </message>
+    <message>
+        <source>More viewer options</source>
+        <translation>Другие параметры просмотра</translation>
+    </message>
+    <message>
+        <source>Buffer</source>
+        <translation>Буфер</translation>
+    </message>
 </context>
 <context>
     <name>kk::CompViewerOverlay</name>
@@ -14752,6 +15880,14 @@ Thank you for watching</source>
     <message>
         <source>Shadertoy Mouse</source>
         <translation>Мышь Shadertoy</translation>
+    </message>
+    <message>
+        <source>Delete Points</source>
+        <translation>Удалить точки</translation>
+    </message>
+    <message>
+        <source>Draw Polygon</source>
+        <translation>Нарисовать многоугольник</translation>
     </message>
 </context>
 <context>
@@ -14867,6 +16003,10 @@ Thank you for watching</source>
     <message>
         <source>Nodes</source>
         <translation>Ноды</translation>
+    </message>
+    <message>
+        <source>More node options</source>
+        <translation>Другие параметры нода</translation>
     </message>
 </context>
 <context>
@@ -15279,6 +16419,22 @@ Thank you for watching</source>
     <message>
         <source>&quot;%1&quot; is not a timecode.</source>
         <translation>«%1» — не таймкод.</translation>
+    </message>
+    <message>
+        <source>Timeline</source>
+        <translation>Таймлайн</translation>
+    </message>
+    <message>
+        <source>The timeline that will be rendered; click the ruler to choose the frame shown in the viewer.</source>
+        <translation>Таймлайн для рендера; щёлкните по линейке, чтобы выбрать кадр в окне просмотра.</translation>
+    </message>
+    <message>
+        <source>The project cannot be written to the temporary folder.</source>
+        <translation>Не удаётся записать проект во временную папку.</translation>
+    </message>
+    <message>
+        <source>Individual clips render on this computer only. Choose This Computer under &quot;Render on&quot;.</source>
+        <translation>Отдельные клипы рендерятся только на этом компьютере. Выберите «Этот компьютер» в поле &quot;Рендерить на&quot;.</translation>
     </message>
 </context>
 <context>
@@ -15769,6 +16925,14 @@ Thank you for watching</source>
         <source>Keyframes</source>
         <translation>Ключевые кадры</translation>
     </message>
+    <message>
+        <source>Transcript</source>
+        <translation>Расшифровка</translation>
+    </message>
+    <message>
+        <source>Online Resources</source>
+        <translation>Интернет-ресурсы</translation>
+    </message>
 </context>
 <context>
     <name>kk::EditingPage</name>
@@ -15995,6 +17159,26 @@ Thank you for watching</source>
     <message>
         <source>On: the length of a transition is an overlap of the two clips. Making it longer pulls the second clip and everything after it to the left, making it shorter pushes them to the right, while you drag the edge or change the duration in the Inspector. Off: the length changes only the transition, as in DaVinci Resolve.</source>
         <translation>Включено: длина перехода - это наложение двух клипов. Удлинение сдвигает второй клип и всё после него влево, укорочение сдвигает вправо - при перетаскивании края и при смене длительности в инспекторе. Выключено: длина меняет только переход, как в DaVinci Resolve.</translation>
+    </message>
+    <message>
+        <source>Tools</source>
+        <translation>Инструменты</translation>
+    </message>
+    <message>
+        <source>Holding a tool key switches back on release</source>
+        <translation>Удерживаемая клавиша инструмента возвращает прежний инструмент при отпускании</translation>
+    </message>
+    <message>
+        <source>On: a short press of a tool&apos;s key selects the tool; holding the key uses it only until you let go. Off: every press selects the tool.</source>
+        <translation>Вкл.: короткое нажатие клавиши инструмента выбирает его; при удержании он действует только до отпускания. Выкл.: каждое нажатие выбирает инструмент.</translation>
+    </message>
+    <message>
+        <source>Zoom (wheel zooms, Ctrl scrolls time, Alt scrolls tracks)</source>
+        <translation>Масштаб (колесо: масштаб, Ctrl: по времени, Alt: по дорожкам)</translation>
+    </message>
+    <message>
+        <source>The wheel alone zooms the timeline; Ctrl scrolls in time, Alt scrolls the tracks, Shift changes the track height.</source>
+        <translation>Колесо без клавиш масштабирует таймлайн; Ctrl прокручивает по времени, Alt: по дорожкам, Shift меняет высоту дорожек.</translation>
     </message>
 </context>
 <context>
@@ -20813,6 +21997,866 @@ Thank you for watching</source>
         <source>Long horizontal blue streaks and faint ghosts from the bright lights, like an anamorphic lens</source>
         <translation>Длинные горизонтальные синие полосы и слабые призраки от ярких источников света, как у анаморфного объектива</translation>
     </message>
+    <message>
+        <source>Roughness</source>
+        <translation>Шероховатость</translation>
+    </message>
+    <message>
+        <source>Above this level the band is turned down. 0 is never reached.</source>
+        <translation>Выше этого уровня полоса приглушается. 0 никогда не достигается.</translation>
+    </message>
+    <message>
+        <source>Auto Pan</source>
+        <translation>Автопанорама</translation>
+    </message>
+    <message>
+        <source>Balance</source>
+        <translation>Баланс</translation>
+    </message>
+    <message>
+        <source>Channels</source>
+        <translation>Каналы</translation>
+    </message>
+    <message>
+        <source>Compress the lows, mids and highs each on their own</source>
+        <translation>Сжимает низы, середину и верхи по отдельности</translation>
+    </message>
+    <message>
+        <source>De-Hummer</source>
+        <translation>Подавление гула</translation>
+    </message>
+    <message>
+        <source>Harmonics</source>
+        <translation>Гармоники</translation>
+    </message>
+    <message>
+        <source>High Ratio</source>
+        <translation>Коэффициент ВЧ</translation>
+    </message>
+    <message>
+        <source>High Threshold</source>
+        <translation>Порог ВЧ</translation>
+    </message>
+    <message>
+        <source>How deep the cuts are. 0 leaves the sound as it is.</source>
+        <translation>Глубина вырезов. 0 оставляет звук без изменений.</translation>
+    </message>
+    <message>
+        <source>How fast the bands are turned down.</source>
+        <translation>Насколько быстро приглушаются полосы.</translation>
+    </message>
+    <message>
+        <source>How fast they come back.</source>
+        <translation>Насколько быстро они восстанавливаются.</translation>
+    </message>
+    <message>
+        <source>How many overtones are cut as well. A buzzing hum needs more.</source>
+        <translation>Сколько гармоник вырезать дополнительно. Жужжащему гулу нужно больше.</translation>
+    </message>
+    <message>
+        <source>How strong the effect is. 0 leaves the sound as it is.</source>
+        <translation>Сила эффекта. 0 оставляет звук без изменений.</translation>
+    </message>
+    <message>
+        <source>How strongly the band is held back above the threshold.</source>
+        <translation>Насколько сильно полоса сдерживается выше порога.</translation>
+    </message>
+    <message>
+        <source>Left on Both Sides</source>
+        <translation>Левый на обе стороны</translation>
+    </message>
+    <message>
+        <source>Level of the band after compression.</source>
+        <translation>Уровень полосы после сжатия.</translation>
+    </message>
+    <message>
+        <source>Low / Mid</source>
+        <translation>Низ / середина</translation>
+    </message>
+    <message>
+        <source>Low Ratio</source>
+        <translation>Коэффициент НЧ</translation>
+    </message>
+    <message>
+        <source>Low Threshold</source>
+        <translation>Порог НЧ</translation>
+    </message>
+    <message>
+        <source>Lowers one side: below 0 the right one, above 0 the left one.</source>
+        <translation>Приглушает одну сторону: ниже 0 правую, выше 0 левую.</translation>
+    </message>
+    <message>
+        <source>Mid / High</source>
+        <translation>Середина / верх</translation>
+    </message>
+    <message>
+        <source>Mid Ratio</source>
+        <translation>Коэффициент СЧ</translation>
+    </message>
+    <message>
+        <source>Mid Threshold</source>
+        <translation>Порог СЧ</translation>
+    </message>
+    <message>
+        <source>Modulation</source>
+        <translation>Модуляция</translation>
+    </message>
+    <message>
+        <source>Mono</source>
+        <translation>Моно</translation>
+    </message>
+    <message>
+        <source>Multiband Compressor</source>
+        <translation>Многополосный компрессор</translation>
+    </message>
+    <message>
+        <source>Repair how the left and right channels are used</source>
+        <translation>Исправляет использование левого и правого каналов</translation>
+    </message>
+    <message>
+        <source>Right on Both Sides</source>
+        <translation>Правый на обе стороны</translation>
+    </message>
+    <message>
+        <source>Stereo</source>
+        <translation>Стерео</translation>
+    </message>
+    <message>
+        <source>Stereo Fixer</source>
+        <translation>Исправление стерео</translation>
+    </message>
+    <message>
+        <source>Swap Left and Right</source>
+        <translation>Поменять местами левый и правый</translation>
+    </message>
+    <message>
+        <source>Take mains hum and its overtones out of a recording</source>
+        <translation>Убирает из записи сетевой гул и его гармоники</translation>
+    </message>
+    <message>
+        <source>The pitch of the hum: 50 Hz in Europe and much of Asia, 60 Hz in America.</source>
+        <translation>Частота гула: 50 Гц в Европе и большей части Азии, 60 Гц в Америке.</translation>
+    </message>
+    <message>
+        <source>Tremolo</source>
+        <translation>Тремоло</translation>
+    </message>
+    <message>
+        <source>Tremolo moves the level, Auto Pan moves the sound from side to side, Vibrato wobbles the pitch.</source>
+        <translation>Тремоло меняет уровень, автопанорама двигает звук из стороны в сторону, вибрато колеблет высоту тона.</translation>
+    </message>
+    <message>
+        <source>Tremolo, auto pan or vibrato</source>
+        <translation>Тремоло, автопанорама или вибрато</translation>
+    </message>
+    <message>
+        <source>Use one side for both when a microphone was recorded on one channel only.</source>
+        <translation>Использует одну сторону для обеих, если микрофон записан только в один канал.</translation>
+    </message>
+    <message>
+        <source>Vibrato</source>
+        <translation>Вибрато</translation>
+    </message>
+    <message>
+        <source>Waves per second.</source>
+        <translation>Волн в секунду.</translation>
+    </message>
+    <message>
+        <source>Where the high band begins.</source>
+        <translation>Где начинается полоса ВЧ.</translation>
+    </message>
+    <message>
+        <source>Where the low band ends.</source>
+        <translation>Где заканчивается полоса НЧ.</translation>
+    </message>
+    <message>
+        <source>Lens Correction</source>
+        <translation>Коррекция объектива</translation>
+    </message>
+    <message>
+        <source>Straighten lines bent by the lens</source>
+        <translation>Выпрямляет линии, искривлённые объективом</translation>
+    </message>
+    <message>
+        <source>6 Blades</source>
+        <translation>6 лепестков</translation>
+    </message>
+    <message>
+        <source>8 Blades</source>
+        <translation>8 лепестков</translation>
+    </message>
+    <message>
+        <source>AI tool: adds a light that falls on the shapes of the picture</source>
+        <translation>ИИ-инструмент: добавляет свет, ложащийся на формы в кадре</translation>
+    </message>
+    <message>
+        <source>AI tool: blurs by distance, with a focus distance and a depth of field you can animate</source>
+        <translation>ИИ-инструмент: размытие по расстоянию, с анимируемыми дистанцией фокуса и глубиной резкости</translation>
+    </message>
+    <message>
+        <source>AI tool: shows how far away every point is, or keeps only a range of distances</source>
+        <translation>ИИ-инструмент: показывает удалённость каждой точки или оставляет только диапазон расстояний</translation>
+    </message>
+    <message>
+        <source>Add Lens Distortion</source>
+        <translation>Добавить дисторсию объектива</translation>
+    </message>
+    <message>
+        <source>Aperture</source>
+        <translation>Диафрагма</translation>
+    </message>
+    <message>
+        <source>Auto Scale</source>
+        <translation>Автомасштаб</translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <translation>Камера</translation>
+    </message>
+    <message>
+        <source>Clean Plate</source>
+        <translation>Чистая подложка</translation>
+    </message>
+    <message>
+        <source>Correct the Lens</source>
+        <translation>Исправить объектив</translation>
+    </message>
+    <message>
+        <source>Depth Map</source>
+        <translation>Карта глубины</translation>
+    </message>
+    <message>
+        <source>Depth of Field</source>
+        <translation>Глубина резкости</translation>
+    </message>
+    <message>
+        <source>Far Limit</source>
+        <translation>Дальняя граница</translation>
+    </message>
+    <message>
+        <source>Film Look</source>
+        <translation>Киновид</translation>
+    </message>
+    <message>
+        <source>Film emulation looks: the colours and tones of negative, slide and cinema film</source>
+        <translation>Эмуляция плёнки: цвета и тона негативной, слайдовой и киноплёнки</translation>
+    </message>
+    <message>
+        <source>Focal Length</source>
+        <translation>Фокусное расстояние</translation>
+    </message>
+    <message>
+        <source>Focus Distance</source>
+        <translation>Дистанция фокуса</translation>
+    </message>
+    <message>
+        <source>Keep the Range</source>
+        <translation>Оставить диапазон</translation>
+    </message>
+    <message>
+        <source>Lens</source>
+        <translation>Объектив</translation>
+    </message>
+    <message>
+        <source>Light Color</source>
+        <translation>Цвет света</translation>
+    </message>
+    <message>
+        <source>Light Distance</source>
+        <translation>Расстояние света</translation>
+    </message>
+    <message>
+        <source>Look</source>
+        <translation>Внешний вид</translation>
+    </message>
+    <message>
+        <source>Mask of the Range</source>
+        <translation>Маска диапазона</translation>
+    </message>
+    <message>
+        <source>Moving Camera</source>
+        <translation>Движущаяся камера</translation>
+    </message>
+    <message>
+        <source>Near Limit</source>
+        <translation>Ближняя граница</translation>
+    </message>
+    <message>
+        <source>Plate Frame</source>
+        <translation>Кадр подложки</translation>
+    </message>
+    <message>
+        <source>Rack Focus</source>
+        <translation>Перевод фокуса</translation>
+    </message>
+    <message>
+        <source>Reach</source>
+        <translation>Охват</translation>
+    </message>
+    <message>
+        <source>Relight</source>
+        <translation>Переосвещение</translation>
+    </message>
+    <message>
+        <source>Removes distortion, dark corners and colour fringes of real lenses, using lens profiles</source>
+        <translation>Убирает дисторсию, тёмные углы и цветные ореолы реальных объективов по профилям объективов</translation>
+    </message>
+    <message>
+        <source>Round</source>
+        <translation>Круглая</translation>
+    </message>
+    <message>
+        <source>Straighten Fisheye</source>
+        <translation>Выпрямить фишай</translation>
+    </message>
+    <message>
+        <source>Vignetting</source>
+        <translation>Виньетирование</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Удалить</translation>
+    </message>
+    <message>
+        <source>Rising Text</source>
+        <translation>Всплывающий текст</translation>
+    </message>
+    <message>
+        <source>The letters come up one after another, and fade at the end</source>
+        <translation>Буквы поднимаются одна за другой, а в конце растворяются</translation>
+    </message>
+    <message>
+        <source>Words that pop</source>
+        <translation>Слова выпрыгивают</translation>
+    </message>
+    <message>
+        <source>Popping Words</source>
+        <translation>Выпрыгивающие слова</translation>
+    </message>
+    <message>
+        <source>One word pops up after another</source>
+        <translation>Слова выскакивают одно за другим</translation>
+    </message>
+    <message>
+        <source>Sliding Lower Third</source>
+        <translation>Выезжающая плашка</translation>
+    </message>
+    <message>
+        <source>Name and role slide in at the lower left, and out again</source>
+        <translation>Имя и роль въезжают слева внизу и уезжают обратно</translation>
+    </message>
+    <message>
+        <source>Noise Texture</source>
+        <translation>Текстура шума</translation>
+    </message>
+    <message>
+        <source>Perlin, simplex, Worley or value noise with layered detail, as colors, grey or an alpha matte; it drifts on its own and Evolution animates it further</source>
+        <translation>Шум Перлина, симплекс, Ворлея или значений с несколькими слоями детализации: цветом, серым или как альфа-маска; он меняется сам, а «Изменение» анимирует его дальше</translation>
+    </message>
+    <message>
+        <source>Noise Type</source>
+        <translation>Тип шума</translation>
+    </message>
+    <message>
+        <source>Perlin</source>
+        <translation>Перлин</translation>
+    </message>
+    <message>
+        <source>Simplex</source>
+        <translation>Симплекс</translation>
+    </message>
+    <message>
+        <source>Worley (Cells)</source>
+        <translation>Ворлей (ячейки)</translation>
+    </message>
+    <message>
+        <source>Value</source>
+        <translation>Значения</translation>
+    </message>
+    <message>
+        <source>Color Ramp</source>
+        <translation>Цветовая шкала</translation>
+    </message>
+    <message>
+        <source>Two Colors</source>
+        <translation>Два цвета</translation>
+    </message>
+    <message>
+        <source>Grey (Matte)</source>
+        <translation>Серый (маска)</translation>
+    </message>
+    <message>
+        <source>Alpha (Matte)</source>
+        <translation>Альфа (маска)</translation>
+    </message>
+    <message>
+        <source>Low Color</source>
+        <translation>Тёмный цвет</translation>
+    </message>
+    <message>
+        <source>Middle Color</source>
+        <translation>Средний цвет</translation>
+    </message>
+    <message>
+        <source>High Color</source>
+        <translation>Светлый цвет</translation>
+    </message>
+    <message>
+        <source>Octaves</source>
+        <translation>Октавы</translation>
+    </message>
+    <message>
+        <source>Evolve Speed</source>
+        <translation>Скорость изменения</translation>
+    </message>
+    <message>
+        <source>Luma Wipe</source>
+        <translation>Люма-вайп</translation>
+    </message>
+    <message>
+        <source>A grayscale picture decides the order in which the next clip appears: dark parts first</source>
+        <translation>Изображение в оттенках серого определяет порядок появления следующего клипа: сначала тёмные области</translation>
+    </message>
+    <message>
+        <source>Pattern</source>
+        <translation>Узор</translation>
+    </message>
+    <message>
+        <source>Radial</source>
+        <translation>Радиальный</translation>
+    </message>
+    <message>
+        <source>Clock</source>
+        <translation>Часы</translation>
+    </message>
+    <message>
+        <source>Diamond</source>
+        <translation>Ромб</translation>
+    </message>
+    <message>
+        <source>Bars</source>
+        <translation>Полосы</translation>
+    </message>
+    <message>
+        <source>Image File</source>
+        <translation>Файл изображения</translation>
+    </message>
+    <message>
+        <source>Image</source>
+        <translation>Изображение</translation>
+    </message>
+    <message>
+        <source>Pictures (*.png *.jpg *.jpeg *.bmp *.tif *.tiff *.webp *.svg);;All files (*)</source>
+        <translation>Изображения (*.png *.jpg *.jpeg *.bmp *.tif *.tiff *.webp *.svg);;Все файлы (*)</translation>
+    </message>
+    <message>
+        <source>Lens Flare Wipe</source>
+        <translation>Шторка с бликом объектива</translation>
+    </message>
+    <message>
+        <source>A lens flare runs across the frame and uncovers the next clip behind it</source>
+        <translation>Блик объектива проходит по кадру и открывает за собой следующий клип</translation>
+    </message>
+    <message>
+        <source>Flare Brightness</source>
+        <translation>Яркость блика</translation>
+    </message>
+    <message>
+        <source>Flare Size</source>
+        <translation>Размер блика</translation>
+    </message>
+    <message>
+        <source>Flare Offset</source>
+        <translation>Смещение блика</translation>
+    </message>
+    <message>
+        <source>Flare Color</source>
+        <translation>Цвет блика</translation>
+    </message>
+    <message>
+        <source>Ripple Dissolve</source>
+        <translation>Волновое растворение</translation>
+    </message>
+    <message>
+        <source>The next clip spreads from a point as ripples that bend both pictures</source>
+        <translation>Следующий клип расходится от точки волнами, которые искажают оба изображения</translation>
+    </message>
+    <message>
+        <source>Ripple Strength</source>
+        <translation>Сила волн</translation>
+    </message>
+    <message>
+        <source>Ripples</source>
+        <translation>Волны</translation>
+    </message>
+    <message>
+        <source>Light Leak</source>
+        <translation>Засветка плёнки</translation>
+    </message>
+    <message>
+        <source>Warm light leaks in over the cut and fades away, like film struck by daylight</source>
+        <translation>Тёплый свет засвечивает стык и угасает, как на плёнке, на которую попал дневной свет</translation>
+    </message>
+    <message>
+        <source>Leak Color</source>
+        <translation>Цвет засветки</translation>
+    </message>
+    <message>
+        <source>Data Glitch</source>
+        <translation>Сбой данных</translation>
+    </message>
+    <message>
+        <source>Strips and blocks of the picture jump and split into colors while the clips swap</source>
+        <translation>Полосы и блоки изображения прыгают и расщепляются на цвета, пока клипы сменяют друг друга</translation>
+    </message>
+    <message>
+        <source>Strips</source>
+        <translation>Полосы</translation>
+    </message>
+    <message>
+        <source>Blur Symmetry</source>
+        <translation>Симметрия размытия</translation>
+    </message>
+    <message>
+        <source>Symmetric</source>
+        <translation>Симметрично</translation>
+    </message>
+    <message>
+        <source>Anti-Clockwise</source>
+        <translation>Против часовой стрелки</translation>
+    </message>
+    <message>
+        <source>Center Exclusion</source>
+        <translation>Исключение центра</translation>
+    </message>
+    <message>
+        <source>A colored border around the clip&apos;s shape (titles, keyed or scaled-down clips), round at any width; optional gradient colors and animated noise on its edge for fire-like looks</source>
+        <translation>Цветная обводка по форме клипа (титры, клипы после кеинга или уменьшенные), круглая при любой ширине; по желанию градиент из нескольких цветов и анимированный шум на краю для эффекта огня</translation>
+    </message>
+    <message>
+        <source>Gang</source>
+        <translation>Связать</translation>
+    </message>
+    <message>
+        <source>Red Distortion</source>
+        <translation>Искажение красного</translation>
+    </message>
+    <message>
+        <source>Blue Distortion</source>
+        <translation>Искажение синего</translation>
+    </message>
+    <message>
+        <source>Fine Adjustment</source>
+        <translation>Точная настройка</translation>
+    </message>
+    <message>
+        <source>Color Mode</source>
+        <translation>Режим цвета</translation>
+    </message>
+    <message>
+        <source>Solid</source>
+        <translation>Сплошной</translation>
+    </message>
+    <message>
+        <source>Gradient</source>
+        <translation>Градиент</translation>
+    </message>
+    <message>
+        <source>Gradient Direction</source>
+        <translation>Направление градиента</translation>
+    </message>
+    <message>
+        <source>Across the width</source>
+        <translation>Поперёк ширины</translation>
+    </message>
+    <message>
+        <source>Along the stroke</source>
+        <translation>Вдоль обводки</translation>
+    </message>
+    <message>
+        <source>Gradient Angle</source>
+        <translation>Угол градиента</translation>
+    </message>
+    <message>
+        <source>Gradient Offset</source>
+        <translation>Смещение градиента</translation>
+    </message>
+    <message>
+        <source>Gradient Colors</source>
+        <translation>Цвета градиента</translation>
+    </message>
+    <message>
+        <source>Color 4</source>
+        <translation>Цвет 4</translation>
+    </message>
+    <message>
+        <source>Noise Amount</source>
+        <translation>Величина шума</translation>
+    </message>
+    <message>
+        <source>Noise Size</source>
+        <translation>Размер шума</translation>
+    </message>
+    <message>
+        <source>Noise Speed</source>
+        <translation>Скорость шума</translation>
+    </message>
+    <message>
+        <source>Noise Detail</source>
+        <translation>Детализация шума</translation>
+    </message>
+    <message>
+        <source>Noise Seed</source>
+        <translation>Зерно шума</translation>
+    </message>
+    <message>
+        <source>Edge Behavior</source>
+        <translation>Поведение краёв</translation>
+    </message>
+    <message>
+        <source>Black</source>
+        <translation>Чёрный</translation>
+    </message>
+    <message>
+        <source>Reflect</source>
+        <translation>Отражение</translation>
+    </message>
+    <message>
+        <source>Wrap Around</source>
+        <translation>Закольцовывание</translation>
+    </message>
+    <message>
+        <source>Replicate</source>
+        <translation>Повтор</translation>
+    </message>
+    <message>
+        <source>Anamorphic Flare</source>
+        <translation>Анаморфный блик</translation>
+    </message>
+    <message>
+        <source>Lens Water Drops</source>
+        <translation>Капли воды на объективе</translation>
+    </message>
+    <message>
+        <source>Water drops on the lens: each one shows the picture upside down, the picture around them is out of focus, and they can run down the glass</source>
+        <translation>Капли воды на объективе: каждая показывает картинку вверх ногами, изображение вокруг размыто, а капли могут стекать по стеклу</translation>
+    </message>
+    <message>
+        <source>Size Variation</source>
+        <translation>Разброс размеров</translation>
+    </message>
+    <message>
+        <source>Refraction</source>
+        <translation>Преломление</translation>
+    </message>
+    <message>
+        <source>Blur Behind</source>
+        <translation>Размытие вокруг</translation>
+    </message>
+    <message>
+        <source>Slide Down</source>
+        <translation>Сдвиг вниз</translation>
+    </message>
+    <message>
+        <source>Slide Speed</source>
+        <translation>Скорость стекания</translation>
+    </message>
+    <message>
+        <source>Color Variation</source>
+        <translation>Вариация цвета</translation>
+    </message>
+    <message>
+        <source>Axis Rotation</source>
+        <translation>Поворот оси</translation>
+    </message>
+    <message>
+        <source>Blur Direction</source>
+        <translation>Направление размытия</translation>
+    </message>
+    <message>
+        <source>Both Directions</source>
+        <translation>Оба направления</translation>
+    </message>
+    <message>
+        <source>From Previous Frame</source>
+        <translation>От предыдущего кадра</translation>
+    </message>
+    <message>
+        <source>Towards Next Frame</source>
+        <translation>К следующему кадру</translation>
+    </message>
+    <message>
+        <source>Motion Range</source>
+        <translation>Диапазон движения</translation>
+    </message>
+    <message>
+        <source>Small</source>
+        <translation>Малый</translation>
+    </message>
+    <message>
+        <source>Large</source>
+        <translation>Большой</translation>
+    </message>
+    <message>
+        <source>Temporal Noise Reduction</source>
+        <translation>Временное шумоподавление</translation>
+    </message>
+    <message>
+        <source>Averages the frame with the frames around it where they agree, so noise that changes from frame to frame fades and moving edges stay sharp</source>
+        <translation>Усредняет кадр с соседними кадрами там, где они совпадают: шум, меняющийся от кадра к кадру, исчезает, а движущиеся края остаются чёткими</translation>
+    </message>
+    <message>
+        <source>Frames</source>
+        <translation>Кадры</translation>
+    </message>
+    <message>
+        <source>Faster</source>
+        <translation>Быстрее</translation>
+    </message>
+    <message>
+        <source>Better</source>
+        <translation>Лучше</translation>
+    </message>
+    <message>
+        <source>The Region Below</source>
+        <translation>Область ниже</translation>
+    </message>
+    <message>
+        <source>The Magic Mask Subject</source>
+        <translation>Объект Magic Mask</translation>
+    </message>
+    <message>
+        <source>Grow Magic Mask</source>
+        <translation>Расширить Magic Mask</translation>
+    </message>
+    <message>
+        <source>Surrounding Frames</source>
+        <translation>Соседние кадры</translation>
+    </message>
+    <message>
+        <source>AI Fill</source>
+        <translation>Заливка ИИ</translation>
+    </message>
+    <message>
+        <source>Shader</source>
+        <translation>Шейдер</translation>
+    </message>
+    <message>
+        <source>The tabs of a Shadertoy: Image, Common and Buffer A to D, each with the source of its iChannel0 to iChannel3. Paste the text of a tab into it, or a whole Shadertoy JSON export into the Image tab to fill every tab</source>
+        <translation>Вкладки Shadertoy: Image, Common и Buffer A–D, у каждой источники её каналов iChannel0–iChannel3. Вставьте текст вкладки в вкладку с тем же именем или весь JSON-экспорт Shadertoy во вкладку Image, чтобы заполнить все вкладки</translation>
+    </message>
+    <message>
+        <source>Mouse X</source>
+        <translation>Мышь X</translation>
+    </message>
+    <message>
+        <source>Mouse Y</source>
+        <translation>Мышь Y</translation>
+    </message>
+    <message>
+        <source>Mouse Pressed</source>
+        <translation>Мышь нажата</translation>
+    </message>
+    <message>
+        <source>Time Speed</source>
+        <translation>Скорость времени</translation>
+    </message>
+    <message>
+        <source>Time Offset</source>
+        <translation>Смещение по времени</translation>
+    </message>
+    <message>
+        <source>Alpha</source>
+        <translation>Альфа</translation>
+    </message>
+    <message>
+        <source>Opaque</source>
+        <translation>Непрозрачно</translation>
+    </message>
+    <message>
+        <source>From the shader</source>
+        <translation>Из шейдера</translation>
+    </message>
+    <message>
+        <source>Opaque shows the colours as shadertoy.com does. From the shader makes the picture transparent where the shader says so. Automatic takes the shader&apos;s alpha when the Image reads the clip, else it is opaque</source>
+        <translation>«Непрозрачно» показывает цвета как shadertoy.com. «Из шейдера» делает картинку прозрачной там, где так велит шейдер. «Автоматически» берёт альфу шейдера, когда Image читает клип, иначе непрозрачно</translation>
+    </message>
+    <message>
+        <source>iChannel%1 Picture</source>
+        <translation>Изображение iChannel%1</translation>
+    </message>
+    <message>
+        <source>Pictures (*.png *.jpg *.jpeg *.bmp *.tif *.tiff *.webp *.exr);;All files (*)</source>
+        <translation>Изображения (*.png *.jpg *.jpeg *.bmp *.tif *.tiff *.webp *.exr);;Все файлы (*)</translation>
+    </message>
+    <message>
+        <source>A picture file or a still of the media pool for iChannel%1; empty is black. On the Compositing page a picture connected to the iChannel%1 input of the node is used instead</source>
+        <translation>Файл изображения или кадр из медиапула для iChannel%1; пусто значит чёрный. На странице Композитинг вместо него берётся картинка, подключённая ко входу iChannel%1 ноды</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>По умолчанию</translation>
+    </message>
+    <message>
+        <source>Picture 1</source>
+        <translation>Картинка 1</translation>
+    </message>
+    <message>
+        <source>Picture 2</source>
+        <translation>Картинка 2</translation>
+    </message>
+    <message>
+        <source>Picture 3</source>
+        <translation>Картинка 3</translation>
+    </message>
+    <message>
+        <source>Buffer A</source>
+        <translation>Буфер A</translation>
+    </message>
+    <message>
+        <source>Buffer B</source>
+        <translation>Буфер B</translation>
+    </message>
+    <message>
+        <source>Buffer C</source>
+        <translation>Буфер C</translation>
+    </message>
+    <message>
+        <source>Buffer D</source>
+        <translation>Буфер D</translation>
+    </message>
+    <message>
+        <source>Common</source>
+        <translation>Общий код</translation>
+    </message>
+    <message>
+        <source>The text of the Common tab: code added in front of every pass</source>
+        <translation>Текст вкладки Common: код, добавляемый перед каждым проходом</translation>
+    </message>
+    <message>
+        <source>Buffer %1</source>
+        <translation>Буфер %1</translation>
+    </message>
+    <message>
+        <source>The text of a Buffer tab: a mainImage function drawn into a float picture of the layer&apos;s size, every frame, before the Image. Empty: the buffer is not used. A buffer that reads itself or a later buffer sees the previous frame (feedback)</source>
+        <translation>Текст вкладки Buffer: функция mainImage, которая на каждом кадре перед Image рисуется в float-картинку размера слоя. Пусто: буфер не используется. Буфер, читающий себя или более поздний буфер, видит предыдущий кадр (обратная связь)</translation>
+    </message>
+    <message>
+        <source>%1 iChannel%2</source>
+        <translation>%1 iChannel%2</translation>
+    </message>
+    <message>
+        <source>What this channel of the pass reads. Default: the clip and the pictures for the Image, nothing for a buffer</source>
+        <translation>Что читает этот канал прохода. По умолчанию: клип и картинки для Image, ничего для буфера</translation>
+    </message>
+    <message>
+        <source>Shadertoy</source>
+        <translation>Shadertoy</translation>
+    </message>
+    <message>
+        <source>Runs a shader pasted from shadertoy.com on the clip (iChannel0) with Shadertoy&apos;s uniforms: iResolution, iTime, iMouse and three more pictures. Buffer A to D and Common tabs work too. Preview and export use the GPU</source>
+        <translation>Запускает на клипе (iChannel0) шейдер, вставленный с shadertoy.com, с uniform-переменными Shadertoy: iResolution, iTime, iMouse и тремя дополнительными картинками. Вкладки Buffer A–D и Common тоже работают. Просмотр и экспорт используют GPU</translation>
+    </message>
 </context>
 <context>
     <name>kk::EffectsLibraryPanel</name>
@@ -23086,6 +25130,250 @@ Drag one from the Effects library onto the clip, or add one here.</source>
         <source>Presets for %1: save In and Out together, or apply a saved set</source>
         <translation>Пресеты для «%1»: сохранить начало и конец вместе или применить сохранённый набор</translation>
     </message>
+    <message>
+        <source>Generate Fill</source>
+        <translation>Создать заливку</translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <translation>Камера</translation>
+    </message>
+    <message>
+        <source>Lens</source>
+        <translation>Объектив</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Удалить</translation>
+    </message>
+    <message>
+        <source>Keep Keys</source>
+        <translation>Сохранить ключи</translation>
+    </message>
+    <message>
+        <source>3D</source>
+        <translation>3D</translation>
+    </message>
+    <message>
+        <source>Follow in perspective: every point of the shape moves with the tracked surface (a rectangle or ellipse becomes a Bezier shape)</source>
+        <translation>Следовать в перспективе: каждая точка формы движется вместе с поверхностью (прямоугольник или эллипс становится кривой Безье)</translation>
+    </message>
+    <message>
+        <source>Add the track to the keyframes the mask already has instead of replacing them</source>
+        <translation>Добавить трек к имеющимся ключевым кадрам маски, а не заменять их</translation>
+    </message>
+    <message>
+        <source>Use Frame at Playhead as Plate</source>
+        <translation>Кадр на указателе как подложка</translation>
+    </message>
+    <message>
+        <source>The clean plate is a frame of the clip that shows the background without the object. For a steady camera.</source>
+        <translation>Чистая подложка: кадр клипа с фоном без объекта. Для неподвижной камеры.</translation>
+    </message>
+    <message>
+        <source>Clean Plate Frame</source>
+        <translation>Кадр чистой подложки</translation>
+    </message>
+    <message>
+        <source>Keep</source>
+        <translation>Оставить</translation>
+    </message>
+    <message>
+        <source>Eraser</source>
+        <translation>Ластик</translation>
+    </message>
+    <message>
+        <source>Paint what must stay, in the viewer.</source>
+        <translation>Закрасьте в окне просмотра то, что должно остаться.</translation>
+    </message>
+    <message>
+        <source>Paint what must go, in the viewer.</source>
+        <translation>Закрасьте в окне просмотра то, что должно исчезнуть.</translation>
+    </message>
+    <message>
+        <source>Paint over your strokes to give the model&apos;s answer back.</source>
+        <translation>Проведите по своим мазкам, чтобы вернуть ответ модели.</translation>
+    </message>
+    <message>
+        <source>Brush</source>
+        <translation>Кисть</translation>
+    </message>
+    <message>
+        <source>Width of the brush, in percent of the picture width. Over the viewer the mouse wheel and [ ] change it.</source>
+        <translation>Ширина кисти в процентах от ширины кадра. Над окном просмотра её меняют колесо мыши и [ ].</translation>
+    </message>
+    <message>
+        <source>Brush Size</source>
+        <translation>Размер кисти</translation>
+    </message>
+    <message>
+        <source>This Frame</source>
+        <translation>Этот кадр</translation>
+    </message>
+    <message>
+        <source>Until Next Correction</source>
+        <translation>До следующей правки</translation>
+    </message>
+    <message>
+        <source>Whole Clip</source>
+        <translation>Весь клип</translation>
+    </message>
+    <message>
+        <source>The frames the next stroke applies to.</source>
+        <translation>Кадры, к которым применяется следующий мазок.</translation>
+    </message>
+    <message>
+        <source>Stroke Applies To</source>
+        <translation>Мазок действует на</translation>
+    </message>
+    <message>
+        <source>Clear Strokes</source>
+        <translation>Удалить мазки</translation>
+    </message>
+    <message>
+        <source>Removes every brush stroke of this effect.</source>
+        <translation>Удаляет все мазки кисти этого эффекта.</translation>
+    </message>
+    <message>
+        <source>Clear Brush Strokes</source>
+        <translation>Удалить мазки кисти</translation>
+    </message>
+    <message>
+        <source>Follow Options</source>
+        <translation>Параметры слежения</translation>
+    </message>
+    <message>
+        <source>Transform</source>
+        <translation>Трансформация</translation>
+    </message>
+    <message>
+        <source>Cropping</source>
+        <translation>Кадрирование</translation>
+    </message>
+    <message>
+        <source>Audio Transitions</source>
+        <translation>Аудиопереходы</translation>
+    </message>
+    <message>
+        <source>Video Transitions</source>
+        <translation>Видеопереходы</translation>
+    </message>
+    <message>
+        <source>Loop</source>
+        <translation>Цикл</translation>
+    </message>
+    <message>
+        <source>Repeat the clip&apos;s media when it is longer than the media, so it can be extended.</source>
+        <translation>Повторять медиа клипа, когда он длиннее медиа, чтобы его можно было удлинить.</translation>
+    </message>
+    <message>
+        <source>Loop Clip</source>
+        <translation>Зациклить клип</translation>
+    </message>
+    <message>
+        <source>Speed Warp (AI)</source>
+        <translation>Speed Warp (ИИ)</translation>
+    </message>
+    <message>
+        <source>Move the playhead into the clip first.</source>
+        <translation>Сначала переместите указатель в клип.</translation>
+    </message>
+    <message>
+        <source>The region follows the object (%1 frames tracked).</source>
+        <translation>Область следует за объектом (отслежено кадров: %1).</translation>
+    </message>
+    <message>
+        <source>Tracking cancelled. The region is unchanged.</source>
+        <translation>Отслеживание отменено. Область не изменена.</translation>
+    </message>
+    <message>
+        <source>What the region follows: a track of the object under it, a Match Move effect of the clip, or one of its masks</source>
+        <translation>За чем следует область: трек объекта под ней, эффект Match Move клипа или одна из его масок</translation>
+    </message>
+    <message>
+        <source>Follow</source>
+        <translation>Следовать</translation>
+    </message>
+    <message>
+        <source>Key Center, Width and Height on every frame. The region keeps its place at the playhead and follows from there.</source>
+        <translation>Ставит ключи центра, ширины и высоты на каждом кадре. На указателе область остаётся на месте и следует оттуда.</translation>
+    </message>
+    <message>
+        <source>Follow Object</source>
+        <translation>Следовать за объектом</translation>
+    </message>
+    <message>
+        <source>The region follows.</source>
+        <translation>Область следует.</translation>
+    </message>
+    <message>
+        <source>There is nothing to follow.</source>
+        <translation>Следовать не за чем.</translation>
+    </message>
+    <message>
+        <source>The Object in the Region</source>
+        <translation>Объект в области</translation>
+    </message>
+    <message>
+        <source>Level out against level in: low (red), mid (green) and high (blue) band</source>
+        <translation>Выходной уровень от входного: низкая (красный), средняя (зелёный) и высокая (синий) полосы</translation>
+    </message>
+    <message>
+        <source>What the filter cuts, from 20 Hz to 2 kHz</source>
+        <translation>Что срезает фильтр, от 20 Гц до 2 кГц</translation>
+    </message>
+    <message>
+        <source>Pick Focus in Viewer</source>
+        <translation>Выбрать фокус в окне просмотра</translation>
+    </message>
+    <message>
+        <source>Click something in the viewer to focus on it</source>
+        <translation>Щёлкните по объекту в окне просмотра, чтобы навести на него фокус</translation>
+    </message>
+    <message>
+        <source>Estimate the depth of every frame of the clip in the background, so playback and the final render find it ready.</source>
+        <translation>Оценить глубину каждого кадра клипа в фоне, чтобы воспроизведение и финальный рендер получили её готовой.</translation>
+    </message>
+    <message>
+        <source>Search by name</source>
+        <translation>Поиск по названию</translation>
+    </message>
+    <message>
+        <source>Show lenses of every mount</source>
+        <translation>Показывать объективы всех байонетов</translation>
+    </message>
+    <message>
+        <source>Fill In From File</source>
+        <translation>Заполнить из файла</translation>
+    </message>
+    <message>
+        <source>Set camera, lens, focal length and aperture from what the clip&apos;s file says about itself</source>
+        <translation>Задать камеру, объектив, фокусное расстояние и диафрагму по данным файла клипа</translation>
+    </message>
+    <message>
+        <source>Choose...</source>
+        <translation>Выбрать...</translation>
+    </message>
+    <message>
+        <source>Choose a lens to correct the picture.</source>
+        <translation>Выберите объектив для коррекции изображения.</translation>
+    </message>
+    <message>
+        <source>Lens Profile</source>
+        <translation>Профиль объектива</translation>
+    </message>
+    <message>
+        <source>Choose Camera</source>
+        <translation>Выбор камеры</translation>
+    </message>
+    <message>
+        <source>Choose Lens</source>
+        <translation>Выбор объектива</translation>
+    </message>
+    <message>
+        <source>The file does not name a camera or lens that has a profile.</source>
+        <translation>В файле не указаны камера или объектив с профилем.</translation>
+    </message>
 </context>
 <context>
     <name>kk::InterfaceBar</name>
@@ -23618,6 +25906,10 @@ Assign it to “%3” instead?</source>
         <source>Stretch Keyframes in Time</source>
         <translation>Растянуть ключевые кадры во времени</translation>
     </message>
+    <message>
+        <source>Apply Keyframe Easing</source>
+        <translation>Применить сглаживание ключевых кадров</translation>
+    </message>
 </context>
 <context>
     <name>kk::KeyframeItems</name>
@@ -24047,6 +26339,30 @@ You can also double-click the header, or drag the header out of the panel.</sour
             <numerusform>%1 + ещё %n</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Easing</source>
+        <translation>Сглаживание</translation>
+    </message>
+    <message>
+        <source>Easing library: apply a curve shape to the selected keyframes, or save your own</source>
+        <translation>Библиотека сглаживания: примените форму кривой к выбранным ключевым кадрам или сохраните свою</translation>
+    </message>
+    <message>
+        <source>Easing library</source>
+        <translation>Библиотека сглаживания</translation>
+    </message>
+    <message>
+        <source>Save Easing Preset</source>
+        <translation>Сохранить пресет сглаживания</translation>
+    </message>
+    <message>
+        <source>Name of the new preset:</source>
+        <translation>Название нового пресета:</translation>
+    </message>
+    <message>
+        <source>My Easing</source>
+        <translation>Моё сглаживание</translation>
+    </message>
 </context>
 <context>
     <name>kk::KeymapChoiceBanner</name>
@@ -24281,6 +26597,18 @@ You can also double-click the header, or drag the header out of the panel.</sour
         <source>The current node has no LUT</source>
         <translation>У текущей ноды нет LUT</translation>
     </message>
+    <message>
+        <source>Match Reference…</source>
+        <translation>Подогнать под эталон…</translation>
+    </message>
+    <message>
+        <source>Gives the current clip the colors of a still, a media file or a picture</source>
+        <translation>Придаёт текущему клипу цвета стоп-кадра, медиафайла или изображения</translation>
+    </message>
+    <message>
+        <source>Film Looks</source>
+        <translation>Киновиды</translation>
+    </message>
 </context>
 <context>
     <name>kk::MainWindow</name>
@@ -24436,6 +26764,18 @@ You can also double-click the header, or drag the header out of the panel.</sour
         <source>Shrink View</source>
         <translation>Свернуть просмотр</translation>
     </message>
+    <message>
+        <source>Not available with the desktop&apos;s global menu bar.</source>
+        <translation>Недоступно с глобальной строкой меню рабочего стола.</translation>
+    </message>
+    <message>
+        <source>Full Height: the column spans the page, click for the condensed look</source>
+        <translation>Полная высота: колонка на всю страницу, щёлкните для компактного вида</translation>
+    </message>
+    <message>
+        <source>Condensed: the column sits above the timeline, click for full height</source>
+        <translation>Компактный вид: колонка над таймлайном, щёлкните для полной высоты</translation>
+    </message>
 </context>
 <context>
     <name>kk::MakeMacroDialog</name>
@@ -24565,6 +26905,14 @@ You can also double-click the header, or drag the header out of the panel.</sour
         <source>Change Mask Point</source>
         <translation>Изменить точку маски</translation>
     </message>
+    <message>
+        <source>On-screen controls: Off</source>
+        <translation>Экранные элементы управления: выкл.</translation>
+    </message>
+    <message>
+        <source>On-screen controls: %1</source>
+        <translation>Экранные элементы управления: %1</translation>
+    </message>
 </context>
 <context>
     <name>kk::MediaBrowserPanel</name>
@@ -24623,6 +26971,62 @@ You can also double-click the header, or drag the header out of the panel.</sour
     <message>
         <source>Add %1 Files to Media Pool</source>
         <translation>Добавить файлы (%1) в медиапул</translation>
+    </message>
+    <message>
+        <source>Forward</source>
+        <translation>Вперёд</translation>
+    </message>
+    <message>
+        <source>Show or hide the folder list</source>
+        <translation>Показать или скрыть список папок</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>Назад</translation>
+    </message>
+    <message>
+        <source>Thumbnail size</source>
+        <translation>Размер эскизов</translation>
+    </message>
+    <message>
+        <source>Sort by</source>
+        <translation>Сортировать по</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Название</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Размер</translation>
+    </message>
+    <message>
+        <source>Date Modified</source>
+        <translation>Дата изменения</translation>
+    </message>
+    <message>
+        <source>Descending</source>
+        <translation>По убыванию</translation>
+    </message>
+    <message>
+        <source>Thumbnail view</source>
+        <translation>Миниатюры</translation>
+    </message>
+    <message>
+        <source>List view</source>
+        <translation>Список</translation>
+    </message>
+    <message>
+        <source>Search</source>
+        <translation>Поиск</translation>
+    </message>
+    <message>
+        <source>Media Storage options</source>
+        <translation>Параметры хранилища медиа</translation>
+    </message>
+    <message>
+        <source>Show in File Manager</source>
+        <translation>Показать в файловом менеджере</translation>
     </message>
 </context>
 <context>
@@ -25662,6 +28066,18 @@ Import files with %1 or drop them here.</source>
     <message>
         <source>Show Folder</source>
         <translation>Показать папку</translation>
+    </message>
+    <message>
+        <source>Input Color Space</source>
+        <translation>Входное цветовое пространство</translation>
+    </message>
+    <message>
+        <source>Automatic (from the file)</source>
+        <translation>Автоматически (из файла)</translation>
+    </message>
+    <message>
+        <source>Bins</source>
+        <translation>Папки</translation>
     </message>
 </context>
 <context>
@@ -27452,6 +29868,26 @@ Import files with %1 or drop them here.</source>
         <source>Video Clean Feed</source>
         <translation>Чистое видео на экран</translation>
     </message>
+    <message>
+        <source>Add VCA Group</source>
+        <translation>Добавить VCA-группу</translation>
+    </message>
+    <message>
+        <source>Elastic Wave</source>
+        <translation>Упругая волна</translation>
+    </message>
+    <message>
+        <source>Media Management…</source>
+        <translation>Управление медиа…</translation>
+    </message>
+    <message>
+        <source>Merge Project Changes…</source>
+        <translation>Объединить изменения проекта…</translation>
+    </message>
+    <message>
+        <source>Remix Music</source>
+        <translation>Ремикс музыки</translation>
+    </message>
 </context>
 <context>
     <name>kk::MenuSearchBox</name>
@@ -27769,6 +30205,10 @@ Import files with %1 or drop them here.</source>
         <source>Bus %1</source>
         <translation>Шина %1</translation>
     </message>
+    <message>
+        <source>VCA %1</source>
+        <translation>VCA %1</translation>
+    </message>
 </context>
 <context>
     <name>kk::MixerController</name>
@@ -27799,6 +30239,22 @@ Import files with %1 or drop them here.</source>
     <message>
         <source>Unsolo Track</source>
         <translation>Снять соло дорожки</translation>
+    </message>
+    <message>
+        <source>Mute VCA Group</source>
+        <translation>Выключить звук VCA-группы</translation>
+    </message>
+    <message>
+        <source>Unmute VCA Group</source>
+        <translation>Включить звук VCA-группы</translation>
+    </message>
+    <message>
+        <source>Solo VCA Group</source>
+        <translation>Соло VCA-группы</translation>
+    </message>
+    <message>
+        <source>Unsolo VCA Group</source>
+        <translation>Снять соло VCA-группы</translation>
     </message>
 </context>
 <context>
@@ -28170,6 +30626,126 @@ Import files with %1 or drop them here.</source>
         <source>7.1 Pan: place this track in the surround room, with its LFE send</source>
         <translation>Панорама 7.1: разместить дорожку в объёмной комнате, с посылом на LFE</translation>
     </message>
+    <message>
+        <source>Spill</source>
+        <translation>Spill</translation>
+    </message>
+    <message>
+        <source>Spill: shows only the tracks of this VCA group next to it</source>
+        <translation>Spill: показывает рядом только дорожки этой VCA-группы</translation>
+    </message>
+    <message>
+        <source>No Input</source>
+        <translation>Нет входа</translation>
+    </message>
+    <message>
+        <source>Input</source>
+        <translation>Вход</translation>
+    </message>
+    <message>
+        <source>Track FX</source>
+        <translation>FX дорожки</translation>
+    </message>
+    <message>
+        <source>Effects</source>
+        <translation>Эффекты</translation>
+    </message>
+    <message>
+        <source>Dynamics</source>
+        <translation>Динамика</translation>
+    </message>
+    <message>
+        <source>Bus Sends</source>
+        <translation>Посылы на шины</translation>
+    </message>
+    <message>
+        <source>Pan</source>
+        <translation>Панорама</translation>
+    </message>
+    <message>
+        <source>%1. Double-click to rename; right-click for the channel format and delete</source>
+        <translation>%1. Двойной щелчок: переименовать; правый щелчок: формат каналов и удаление</translation>
+    </message>
+    <message>
+        <source>%1. Double-click to rename; right-click for the channel format</source>
+        <translation>%1. Двойной щелчок: переименовать; правый щелчок: формат каналов</translation>
+    </message>
+    <message>
+        <source>Input: the track&apos;s clips. In the VCA group %1</source>
+        <translation>Вход: клипы дорожки. В VCA-группе %1</translation>
+    </message>
+    <message>
+        <source>Input: the microphone the track records from while it is armed (R)</source>
+        <translation>Вход: микрофон, с которого пишет дорожка, пока она готова к записи (R)</translation>
+    </message>
+    <message>
+        <source>VCA</source>
+        <translation>VCA</translation>
+    </message>
+    <message>
+        <source>VCA group: its fader moves the level of all its tracks together. Right-click the name to choose the tracks</source>
+        <translation>VCA-группа: её фейдер меняет уровень всех её дорожек сразу. Щёлкните правой кнопкой по названию, чтобы выбрать дорожки</translation>
+    </message>
+    <message>
+        <source>%1. Double-click to rename; right-click for its tracks and delete</source>
+        <translation>%1. Двойной щелчок: переименовать; правый щелчок: дорожки и удаление</translation>
+    </message>
+    <message>
+        <source>Tracks in this VCA group</source>
+        <translation>Дорожки в этой VCA-группе</translation>
+    </message>
+    <message>
+        <source>Assign to VCA Group</source>
+        <translation>Назначить в VCA-группу</translation>
+    </message>
+    <message>
+        <source>Multiband</source>
+        <translation>Многополосный</translation>
+    </message>
+    <message>
+        <source>Rename VCA Group</source>
+        <translation>Переименовать VCA-группу</translation>
+    </message>
+    <message>
+        <source>VCA Group</source>
+        <translation>VCA-группа</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Нет</translation>
+    </message>
+    <message>
+        <source>New VCA Group</source>
+        <translation>Новая VCA-группа</translation>
+    </message>
+    <message>
+        <source>Rename VCA Group…</source>
+        <translation>Переименовать VCA-группу…</translation>
+    </message>
+    <message>
+        <source>Tracks</source>
+        <translation>Дорожки</translation>
+    </message>
+    <message>
+        <source>Clear Automation</source>
+        <translation>Очистить автоматизацию</translation>
+    </message>
+    <message>
+        <source>Delete VCA Group</source>
+        <translation>Удалить VCA-группу</translation>
+    </message>
+    <message>
+        <source>Voice</source>
+        <translation>Голос</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n Track(s)</source>
+        <translation>
+            <numerusform>%n дорожка</numerusform>
+            <numerusform>%n дорожки</numerusform>
+            <numerusform>%n дорожек</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>kk::ModelDownloadDialog</name>
@@ -28196,6 +30772,10 @@ Import files with %1 or drop them here.</source>
     <message>
         <source>Starting the download...</source>
         <translation>Запуск скачивания...</translation>
+    </message>
+    <message>
+        <source>Both files are downloaded together.</source>
+        <translation>Оба файла скачиваются вместе.</translation>
     </message>
 </context>
 <context>
@@ -31953,6 +34533,46 @@ Import files with %1 or drop them here.</source>
         <source>The colour of the light the surface gives off itself</source>
         <translation>Цвет света, который излучает сама поверхность</translation>
     </message>
+    <message>
+        <source>Magic Mask</source>
+        <translation>Magic Mask</translation>
+    </message>
+    <message>
+        <source>A 3D model read from an OBJ, FBX, glTF or GLB file</source>
+        <translation>3D-модель из файла OBJ, FBX, glTF или GLB</translation>
+    </message>
+    <message>
+        <source>3D models (*.obj *.fbx *.gltf *.glb)</source>
+        <translation>3D-модели (*.obj *.fbx *.gltf *.glb)</translation>
+    </message>
+    <message>
+        <source>Move the parts, bones and shapes of a model as an animation in its file says</source>
+        <translation>Двигать части, кости и формы модели так, как задано анимацией в её файле</translation>
+    </message>
+    <message>
+        <source>Which animation of the file plays; the list has the names the file gives them</source>
+        <translation>Какая анимация из файла воспроизводится; в списке имена из файла</translation>
+    </message>
+    <message>
+        <source>1 plays at the normal speed, 0.5 at half speed, a negative number backwards</source>
+        <translation>1: обычная скорость, 0.5: половинная, отрицательное число: назад</translation>
+    </message>
+    <message>
+        <source>On: the animation starts again when it ends; off: it holds its last pose</source>
+        <translation>Вкл.: анимация начинается заново; выкл.: держит последнюю позу</translation>
+    </message>
+    <message>
+        <source>Start Offset</source>
+        <translation>Смещение начала</translation>
+    </message>
+    <message>
+        <source>Frames into the animation at the first frame</source>
+        <translation>Позиция в анимации (в кадрах) на первом кадре</translation>
+    </message>
+    <message>
+        <source>A mask of the person or object in the box, followed through the clip by an optional model on this computer</source>
+        <translation>Маска человека или объекта в рамке, отслеживаемого по клипу необязательной моделью на этом компьютере</translation>
+    </message>
 </context>
 <context>
     <name>kk::NormalizeAudioDialog</name>
@@ -33038,6 +35658,26 @@ Only enable plugins from people you trust.</source>
         <comment>short for Auto</comment>
         <translation>А</translation>
     </message>
+    <message>
+        <source>Mid/Detail</source>
+        <translation>Средние/детали</translation>
+    </message>
+    <message>
+        <source>Color Boost</source>
+        <translation>Цветовой буст</translation>
+    </message>
+    <message>
+        <source>Shadows</source>
+        <translation>Тени</translation>
+    </message>
+    <message>
+        <source>Highlights</source>
+        <translation>Светлые участки</translation>
+    </message>
+    <message>
+        <source>Saturation</source>
+        <translation>Насыщенность</translation>
+    </message>
 </context>
 <context>
     <name>kk::PrimaryBars</name>
@@ -33626,6 +36266,62 @@ The previous project file %2 was left in place.</source>
         <source>The licence of these fonts does not allow storing them in the project file. Install them on every computer that opens it:</source>
         <translation>Лицензия этих шрифтов не разрешает хранить их в файле проекта. Установите их на каждом компьютере, где открывается проект:</translation>
     </message>
+    <message>
+        <source>Media Management</source>
+        <translation>Управление медиа</translation>
+    </message>
+    <message>
+        <source>Merge Project Changes</source>
+        <translation>Объединить изменения проекта</translation>
+    </message>
+    <message>
+        <source>Removing unused media from %1…</source>
+        <translation>Удаление неиспользуемых медиа из %1…</translation>
+    </message>
+    <message>
+        <source>%n file is moved into %1. It is removed from its old place after the copy has been verified.</source>
+        <translation>В %1 перемещается файлов: %n. Из старого места они удаляются после проверки копии.</translation>
+    </message>
+    <message>
+        <source>%n files are moved into %1. They are removed from their old places after every copy has been verified.</source>
+        <translation>В %1 перемещается файлов: %n. Из старого места они удаляются после проверки всех копий.</translation>
+    </message>
+    <message>
+        <source>Files that a recent project or one in the project library uses too are kept. Other projects will not find the moved files any more. The undo history is cleared.</source>
+        <translation>Файлы, используемые также недавним проектом или проектом из библиотеки, остаются. Другие проекты больше не найдут перемещённые файлы. История отмены очищается.</translation>
+    </message>
+    <message>
+        <source>&amp;Move</source>
+        <translation>&amp;Переместить</translation>
+    </message>
+    <message>
+        <source>Writing the media into %1…</source>
+        <translation>Запись медиа в %1…</translation>
+    </message>
+    <message>
+        <source>The media could not be written: %1</source>
+        <translation>Не удалось записать медиа: %1</translation>
+    </message>
+    <message>
+        <source>The project could not be relinked: %1</source>
+        <translation>Не удалось перепривязать проект: %1</translation>
+    </message>
+    <message>
+        <source>The project was not saved, so the original files were kept.</source>
+        <translation>Проект не сохранён, поэтому исходные файлы оставлены.</translation>
+    </message>
+    <message>
+        <source>%n file was written to %1.</source>
+        <translation>В %1 записано файлов: %n.</translation>
+    </message>
+    <message>
+        <source>%n files were written to %1.</source>
+        <translation>В %1 записано файлов: %n.</translation>
+    </message>
+    <message>
+        <source>Before: %1. After: %2.</source>
+        <translation>До: %1. После: %2.</translation>
+    </message>
 </context>
 <context>
     <name>kk::ProjectKinds</name>
@@ -34101,6 +36797,42 @@ The previous project file %2 was left in place.</source>
     <message>
         <source>&amp;Import…</source>
         <translation>&amp;Импорт…</translation>
+    </message>
+    <message>
+        <source>No project matches the search.</source>
+        <translation>Нет проектов, подходящих под поиск.</translation>
+    </message>
+    <message>
+        <source>No recent projects yet.</source>
+        <translation>Недавних проектов пока нет.</translation>
+    </message>
+    <message>
+        <source>No projects here yet. Press New Project, or Import a project file.</source>
+        <translation>Здесь пока нет проектов. Нажмите «Новый проект» или импортируйте файл проекта.</translation>
+    </message>
+    <message>
+        <source>Restore Project Archive: Choose the Archive Folder</source>
+        <translation>Восстановление архива проекта: выберите папку архива</translation>
+    </message>
+    <message>
+        <source>Restore Project Archive</source>
+        <translation>Восстановление архива проекта</translation>
+    </message>
+    <message>
+        <source>%1 is not a project archive.</source>
+        <translation>%1 не является архивом проекта.</translation>
+    </message>
+    <message>
+        <source>Copying the archive into %1…</source>
+        <translation>Архив копируется в %1…</translation>
+    </message>
+    <message>
+        <source>The project archive could not be restored: %1</source>
+        <translation>Не удалось восстановить архив проекта: %1</translation>
+    </message>
+    <message>
+        <source>Restore Project &amp;Archive…</source>
+        <translation>Восстановить &amp;архив проекта…</translation>
     </message>
 </context>
 <context>
@@ -34884,6 +37616,78 @@ The timelines that use the project settings are converted: clips, markers and ef
         <source>How this project is stored. Changing it converts the project the next time you save: the new file is written next to the old one, which stays in place.</source>
         <translation>Как хранится этот проект. Изменение преобразует проект при следующем сохранении: новый файл записывается рядом со старым, который остаётся на месте.</translation>
     </message>
+    <message>
+        <source>Browse…</source>
+        <translation>Обзор…</translation>
+    </message>
+    <message>
+        <source>Speed Warp (AI)</source>
+        <translation>Speed Warp (ИИ)</translation>
+    </message>
+    <message>
+        <source>Color Space</source>
+        <translation>Цветовое пространство</translation>
+    </message>
+    <message>
+        <source>Kinoklip (unmanaged)</source>
+        <translation>Kinoklip (без управления)</translation>
+    </message>
+    <message>
+        <source>Color managed</source>
+        <translation>С управлением цветом</translation>
+    </message>
+    <message>
+        <source>Unmanaged uses every picture as it is. Color managed converts each clip from its input color space to the timeline color space, and the finished picture to the output color space.</source>
+        <translation>Без управления каждое изображение используется как есть. С управлением цветом каждый клип переводится из входного пространства в пространство таймлайна, а готовое изображение переводится в выходное.</translation>
+    </message>
+    <message>
+        <source>Color science</source>
+        <translation>Управление цветом</translation>
+    </message>
+    <message>
+        <source>The color space effects and grades work in.</source>
+        <translation>Цветовое пространство, в котором работают эффекты и грейдинг.</translation>
+    </message>
+    <message>
+        <source>Timeline color space</source>
+        <translation>Цветовое пространство таймлайна</translation>
+    </message>
+    <message>
+        <source>The color space of the viewer and of rendered files.</source>
+        <translation>Цветовое пространство окна просмотра и готовых файлов.</translation>
+    </message>
+    <message>
+        <source>Output color space</source>
+        <translation>Выходное цветовое пространство</translation>
+    </message>
+    <message>
+        <source>Tone mapping</source>
+        <translation>Тональная компрессия</translation>
+    </message>
+    <message>
+        <source>When a wide range (log, HDR) is converted to a smaller one, bright light rolls off softly instead of clipping.</source>
+        <translation>При переводе широкого диапазона (log, HDR) в меньший яркий свет плавно сжимается, а не обрезается.</translation>
+    </message>
+    <message>
+        <source>Voice Over (beside the project)</source>
+        <translation>Voice Over (рядом с проектом)</translation>
+    </message>
+    <message>
+        <source>The folder recorded sound is saved in. A name without a path is a folder beside the project file.</source>
+        <translation>Папка для записанного звука. Имя без пути означает папку рядом с файлом проекта.</translation>
+    </message>
+    <message>
+        <source>Choose the folder recorded sound is saved in.</source>
+        <translation>Выберите папку для записанного звука.</translation>
+    </message>
+    <message>
+        <source>Folder for Recordings</source>
+        <translation>Папка для записей</translation>
+    </message>
+    <message>
+        <source>Record into</source>
+        <translation>Записывать в</translation>
+    </message>
 </context>
 <context>
     <name>kk::ProxyMedia</name>
@@ -35404,6 +38208,10 @@ The timelines that use the project settings are converted: clips, markers and ef
         <source>To a Timecode…</source>
         <translation>К таймкоду…</translation>
     </message>
+    <message>
+        <source>Job %1</source>
+        <translation>Задание %1</translation>
+    </message>
 </context>
 <context>
     <name>kk::RenderPresetRow</name>
@@ -35470,6 +38278,10 @@ The timelines that use the project settings are converted: clips, markers and ef
         <source>This job cannot be taken back.</source>
         <translation>Это задание нельзя вернуть назад.</translation>
     </message>
+    <message>
+        <source>%1 (on %2)</source>
+        <translation>%1 (на %2)</translation>
+    </message>
 </context>
 <context>
     <name>kk::RenderQueuePanel</name>
@@ -35520,6 +38332,26 @@ The timelines that use the project settings are converted: clips, markers and ef
     <message>
         <source>Render complete: %1</source>
         <translation>Рендер завершён: %1</translation>
+    </message>
+    <message>
+        <source>This Computer</source>
+        <translation>Этот компьютер</translation>
+    </message>
+    <message>
+        <source>Set Up Computers...</source>
+        <translation>Настроить компьютеры...</translation>
+    </message>
+    <message>
+        <source>One card for each render job with its progress; Render on chooses the computer; Render All, Stop and Clear Finished.</source>
+        <translation>По карточке на задание рендера с прогрессом; «Рендерить на» выбирает компьютер; «Рендерить все», «Стоп» и очистка готовых.</translation>
+    </message>
+    <message>
+        <source>No jobs in queue</source>
+        <translation>В очереди нет заданий</translation>
+    </message>
+    <message>
+        <source>Render on</source>
+        <translation>Рендерить на</translation>
     </message>
 </context>
 <context>
@@ -36255,6 +39087,58 @@ The timelines that use the project settings are converted: clips, markers and ef
         <source>Advanced encoder settings</source>
         <translation>Расширенные настройки кодировщика</translation>
     </message>
+    <message>
+        <source>Preset</source>
+        <translation>Пресет</translation>
+    </message>
+    <message>
+        <source>The name of the rendered file. %{Project}, %{Timeline}, %{Date} and %{Time} are filled in when the job is queued.</source>
+        <translation>Имя готового файла. %{Project}, %{Timeline}, %{Date} и %{Time} подставляются при добавлении задания в очередь.</translation>
+    </message>
+    <message>
+        <source>Choose a render preset</source>
+        <translation>Выберите пресет рендера</translation>
+    </message>
+    <message>
+        <source>Estimated File Size</source>
+        <translation>Примерный размер файла</translation>
+    </message>
+    <message>
+        <source>This codec writes 8-bit video: PQ and HLG will show banding. Use H.265, AV1 or ProRes.</source>
+        <translation>Этот кодек пишет 8-битное видео: PQ и HLG дадут полосы. Используйте H.265, AV1 или ProRes.</translation>
+    </message>
+    <message>
+        <source>Advanced Settings</source>
+        <translation>Дополнительные настройки</translation>
+    </message>
+    <message>
+        <source>Chapters from markers</source>
+        <translation>Главы из маркеров</translation>
+    </message>
+    <message>
+        <source>MP4, QuickTime, Matroska and WebM: every timeline marker in the range starts a chapter with the marker&apos;s name.</source>
+        <translation>MP4, QuickTime, Matroska и WebM: каждый маркер таймлайна в диапазоне начинает главу с именем маркера.</translation>
+    </message>
+    <message>
+        <source>Render Settings - %1</source>
+        <translation>Настройки рендера - %1</translation>
+    </message>
+    <message>
+        <source>%1 GB</source>
+        <translation>%1 ГБ</translation>
+    </message>
+    <message>
+        <source>%1 MB</source>
+        <translation>%1 МБ</translation>
+    </message>
+    <message>
+        <source>%1 KB</source>
+        <translation>%1 КБ</translation>
+    </message>
+    <message>
+        <source>Set by the project&apos;s Output color space (Project Settings &gt; Color Management).</source>
+        <translation>Задано выходным цветовым пространством проекта (Параметры проекта &gt; Управление цветом).</translation>
+    </message>
 </context>
 <context>
     <name>kk::RgbMixerPanel</name>
@@ -36395,6 +39279,10 @@ The timelines that use the project settings are converted: clips, markers and ef
     <message>
         <source>Gain</source>
         <translation>Усиление</translation>
+    </message>
+    <message>
+        <source>Scopes</source>
+        <translation>Скопы</translation>
     </message>
 </context>
 <context>
@@ -38715,6 +41603,62 @@ Restart Kinoklip to apply them.</source>
         <source>Expand View</source>
         <translation>Развернуть просмотр</translation>
     </message>
+    <message>
+        <source>Media Mana&amp;gement…</source>
+        <translation>Управление м&amp;едиа…</translation>
+    </message>
+    <message>
+        <source>Merge Project C&amp;hanges…</source>
+        <translation>Объединить и&amp;зменения проекта…</translation>
+    </message>
+    <message>
+        <source>&amp;Quick Export…</source>
+        <translation>&amp;Быстрый экспорт…</translation>
+    </message>
+    <message>
+        <source>&amp;Elastic Wave</source>
+        <translation>&amp;Упругая волна</translation>
+    </message>
+    <message>
+        <source>Remi&amp;x Music</source>
+        <translation>Реми&amp;кс музыки</translation>
+    </message>
+    <message>
+        <source>Add &amp;VCA Group</source>
+        <translation>Добавить &amp;VCA-группу</translation>
+    </message>
+    <message>
+        <source>Show Page &amp;Navigation</source>
+        <translation>Показывать &amp;навигацию по страницам</translation>
+    </message>
+    <message>
+        <source>Page &amp;Bar</source>
+        <translation>&amp;Панель страниц</translation>
+    </message>
+    <message>
+        <source>Show Icons and &amp;Labels</source>
+        <translation>Показывать значки и &amp;подписи</translation>
+    </message>
+    <message>
+        <source>Show &amp;Icons Only</source>
+        <translation>Только &amp;значки</translation>
+    </message>
+    <message>
+        <source>Page Bar at the &amp;Bottom</source>
+        <translation>Панель страниц вни&amp;зу</translation>
+    </message>
+    <message>
+        <source>Page Switcher in the &amp;Menu Bar</source>
+        <translation>Переключатель страниц в строке &amp;меню</translation>
+    </message>
+    <message>
+        <source>&amp;Resolve Look</source>
+        <translation>Вид &amp;Resolve</translation>
+    </message>
+    <message>
+        <source>&amp;Support Kinoklip on Ko-fi</source>
+        <translation>П&amp;оддержать Kinoklip на Ko-fi</translation>
+    </message>
 </context>
 <context>
     <name>kk::StoragePage</name>
@@ -39364,6 +42308,30 @@ Restart Kinoklip to apply them.</source>
         <source>Delete Markers</source>
         <translation>Удалить маркеры</translation>
     </message>
+    <message>
+        <source>Remix Music</source>
+        <translation>Ремикс музыки</translation>
+    </message>
+    <message>
+        <source>Remix Music needs a music clip on an audio track that is not linked to a picture and plays at normal speed.</source>
+        <translation>Для ремикса нужен музыкальный клип на аудиодорожке, не связанный с изображением и воспроизводимый с обычной скоростью.</translation>
+    </message>
+    <message>
+        <source>The clip&apos;s sound file was not found.</source>
+        <translation>Звуковой файл клипа не найден.</translation>
+    </message>
+    <message>
+        <source>Listening to the music to find its bars…</source>
+        <translation>Поиск тактов в музыке…</translation>
+    </message>
+    <message>
+        <source>No steady beat was found in this clip, so it cannot be remixed.</source>
+        <translation>В этом клипе не найден ровный ритм, ремикс невозможен.</translation>
+    </message>
+    <message>
+        <source>%1 bars at %2 beats per minute. Drag the end of the clip to change its length.</source>
+        <translation>Тактов: %1, %2 ударов в минуту. Потяните конец клипа, чтобы изменить длину.</translation>
+    </message>
 </context>
 <context>
     <name>kk::TimelineDialogs</name>
@@ -39623,6 +42591,10 @@ Restart Kinoklip to apply them.</source>
         <source>S</source>
         <translation>К</translation>
     </message>
+    <message>
+        <source>Bars %1-%2</source>
+        <translation>Такты %1-%2</translation>
+    </message>
 </context>
 <context>
     <name>kk::TimelinePanel</name>
@@ -39709,6 +42681,18 @@ Restart Kinoklip to apply them.</source>
     <message>
         <source>Bass red, mids green, highs blue</source>
         <translation>Низкие красные, средние зелёные, высокие синие</translation>
+    </message>
+    <message>
+        <source>Tracks</source>
+        <translation>Дорожки</translation>
+    </message>
+    <message>
+        <source>Hide Audio Tracks</source>
+        <translation>Скрыть аудиодорожки</translation>
+    </message>
+    <message>
+        <source>Gives the room of the audio tracks to the video tracks; saved with the timeline</source>
+        <translation>Отдаёт место аудиодорожек видеодорожкам; сохраняется с таймлайном</translation>
     </message>
 </context>
 <context>
@@ -40391,6 +43375,70 @@ Restart Kinoklip to apply them.</source>
     <message>
         <source>Move Markers</source>
         <translation>Переместить маркеры</translation>
+    </message>
+    <message>
+        <source>Speed Warp (AI)</source>
+        <translation>Speed Warp (ИИ)</translation>
+    </message>
+    <message>
+        <source>Elastic Wave</source>
+        <translation>Упругая волна</translation>
+    </message>
+    <message>
+        <source>Remix Music</source>
+        <translation>Ремикс музыки</translation>
+    </message>
+    <message>
+        <source>Change Remix Length</source>
+        <translation>Изменить длину ремикса</translation>
+    </message>
+    <message>
+        <source>Move Warp Point</source>
+        <translation>Переместить точку деформации</translation>
+    </message>
+    <message>
+        <source>Add Warp Point</source>
+        <translation>Добавить точку деформации</translation>
+    </message>
+    <message>
+        <source>Remove Warp Point</source>
+        <translation>Удалить точку деформации</translation>
+    </message>
+    <message>
+        <source>Remove All Warp Points</source>
+        <translation>Удалить все точки деформации</translation>
+    </message>
+    <message>
+        <source>Hide Elastic Wave</source>
+        <translation>Скрыть упругую волну</translation>
+    </message>
+    <message>
+        <source>Remix</source>
+        <translation>Ремикс</translation>
+    </message>
+    <message>
+        <source>Remix Mode</source>
+        <translation>Режим ремикса</translation>
+    </message>
+    <message>
+        <source>While on, dragging the end of the song rearranges its bars</source>
+        <translation>Когда включено, перетаскивание конца песни переставляет её такты</translation>
+    </message>
+    <message>
+        <source>Another Version</source>
+        <translation>Другой вариант</translation>
+    </message>
+    <message>
+        <source>Another Remix Version</source>
+        <translation>Другой вариант ремикса</translation>
+    </message>
+    <message>
+        <source>There is no other version at this length.</source>
+        <translation>Для этой длины других вариантов нет.</translation>
+    </message>
+    <message>
+        <source>Restore Original Song</source>
+        <translation>Восстановить исходную песню</translation>
     </message>
 </context>
 <context>
@@ -41284,6 +44332,14 @@ Open a multicam clip from the media pool or move the playhead over one.</source>
         <source>Command palette</source>
         <translation>Палитра команд</translation>
     </message>
+    <message>
+        <source>Fill the gap with</source>
+        <translation>Заполнить промежуток</translation>
+    </message>
+    <message>
+        <source>%1 placed in the gap</source>
+        <translation>%1 помещён в промежуток</translation>
+    </message>
 </context>
 <context>
     <name>kk::VimKeymap</name>
@@ -41621,6 +44677,22 @@ Open a multicam clip from the media pool or move the playhead over one.</source>
         <source>No command line has run yet</source>
         <translation>Командная строка ещё не выполнялась</translation>
     </message>
+    <message>
+        <source>PASS</source>
+        <translation>PASS</translation>
+    </message>
+    <message>
+        <source>No clip to edit here</source>
+        <translation>Здесь нет клипа для правки</translation>
+    </message>
+    <message>
+        <source>Nothing to repeat here</source>
+        <translation>Здесь нечего повторять</translation>
+    </message>
+    <message>
+        <source>Cannot add a track here</source>
+        <translation>Здесь нельзя добавить дорожку</translation>
+    </message>
 </context>
 <context>
     <name>kk::VimModeLine</name>
@@ -41722,6 +44794,34 @@ Open a multicam clip from the media pool or move the playhead over one.</source>
         <source>The take was added to the media pool; its track is gone or locked.</source>
         <translation>Дубль добавлен в медиапул; его дорожка исчезла или заблокирована.</translation>
     </message>
+    <message>
+        <source>Add Track</source>
+        <translation>Добавить дорожку</translation>
+    </message>
+    <message>
+        <source>Tracks recorded at the same time must use the same input.</source>
+        <translation>Дорожки, записываемые одновременно, должны использовать один вход.</translation>
+    </message>
+    <message>
+        <source>The input cannot be played on the output device.</source>
+        <translation>Вход нельзя воспроизвести на устройстве вывода.</translation>
+    </message>
+    <message>
+        <source>That take or its track is gone or locked.</source>
+        <translation>Этот дубль или его дорожка исчезли или заблокированы.</translation>
+    </message>
+    <message>
+        <source>Choose Take</source>
+        <translation>Выбрать дубль</translation>
+    </message>
+    <message numerus="yes">
+        <source>The input has %n channel(s): it cannot record that many tracks at once.</source>
+        <translation>
+            <numerusform>У входа %n канал: столько дорожек одновременно записать нельзя.</numerusform>
+            <numerusform>У входа %n канала: столько дорожек одновременно записать нельзя.</numerusform>
+            <numerusform>У входа %n каналов: столько дорожек одновременно записать нельзя.</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>kk::VoiceOverMenu</name>
@@ -41752,6 +44852,26 @@ Open a multicam clip from the media pool or move the playhead over one.</source>
     <message>
         <source>Voice-over is not available</source>
         <translation>Запись закадрового голоса недоступна</translation>
+    </message>
+    <message>
+        <source>Input Channel</source>
+        <translation>Входной канал</translation>
+    </message>
+    <message>
+        <source>All Channels</source>
+        <translation>Все каналы</translation>
+    </message>
+    <message>
+        <source>Channel %1</source>
+        <translation>Канал %1</translation>
+    </message>
+    <message>
+        <source>Arm Together with the Armed Tracks</source>
+        <translation>Ставить на запись вместе с готовыми дорожками</translation>
+    </message>
+    <message>
+        <source>Monitor Input (Use Headphones)</source>
+        <translation>Мониторинг входа (в наушниках)</translation>
     </message>
 </context>
 <context>
@@ -42118,6 +45238,14 @@ Open a multicam clip from the media pool or move the playhead over one.</source>
         <source>Restart %1 to apply: %2.</source>
         <translation>Перезапустите %1, чтобы применить: %2.</translation>
     </message>
+    <message>
+        <source>Zoom (wheel zooms, Ctrl scrolls time, Alt scrolls tracks)</source>
+        <translation>Масштаб (колесо: масштаб, Ctrl: по времени, Alt: по дорожкам)</translation>
+    </message>
+    <message>
+        <source>The wheel alone zooms the timeline.</source>
+        <translation>Колесо без клавиш масштабирует таймлайн.</translation>
+    </message>
 </context>
 <context>
     <name>kk::WindowsPanel</name>
@@ -42192,6 +45320,14 @@ Open a multicam clip from the media pool or move the playhead over one.</source>
     <message>
         <source>inverted</source>
         <translation>инвертировано</translation>
+    </message>
+    <message>
+        <source>Softness</source>
+        <translation>Мягкость</translation>
+    </message>
+    <message>
+        <source>Transform</source>
+        <translation>Трансформация</translation>
     </message>
 </context>
 <context>
@@ -43204,6 +46340,10 @@ Open a multicam clip from the media pool or move the playhead over one.</source>
         <source> MB</source>
         <translation> MB</translation>
     </message>
+    <message>
+        <source>An AI model that estimates how far away every point of a picture is. It runs on your computer; nothing is sent anywhere.</source>
+        <translation>Модель ИИ, оценивающая удалённость каждой точки изображения. Работает на вашем компьютере, ничего не отправляется.</translation>
+    </message>
 </context>
 <context>
     <name>kk::matting::MatteService</name>
@@ -43839,6 +46979,62 @@ Open a multicam clip from the media pool or move the playhead over one.</source>
         <source>Appearance</source>
         <translation>Внешний вид</translation>
     </message>
+    <message>
+        <source>The Resolve look is on and uses the Kinoklip style and colours. Turn it off to choose your own.</source>
+        <translation>Вид Resolve включён и использует стиль и цвета Kinoklip. Выключите, чтобы выбрать свои.</translation>
+    </message>
+    <message>
+        <source>Icons and labels</source>
+        <translation>Значки и подписи</translation>
+    </message>
+    <message>
+        <source>Icons only</source>
+        <translation>Только значки</translation>
+    </message>
+    <message>
+        <source>Hidden</source>
+        <translation>Скрыто</translation>
+    </message>
+    <message>
+        <source>What the page navigation shows. Icons only makes it much shorter; Hidden removes it (the page shortcuts and Workspace &gt; Switch to Page still work).</source>
+        <translation>Что показывает навигация по страницам. «Только значки» делает её гораздо короче; «Скрыто» убирает её (горячие клавиши и Рабочее пространство &gt; Перейти на страницу продолжают работать).</translation>
+    </message>
+    <message>
+        <source>Page navigation</source>
+        <translation>Навигация по страницам</translation>
+    </message>
+    <message>
+        <source>Bar at the bottom</source>
+        <translation>Панель внизу</translation>
+    </message>
+    <message>
+        <source>Menu bar (drop-down)</source>
+        <translation>Строка меню (список)</translation>
+    </message>
+    <message>
+        <source>Where the page switcher sits. The bar at the bottom is as in DaVinci Resolve; the menu bar puts a small drop-down at the right end of the menus and gives the timeline the height of the bar. Not available with a global (desktop) menu bar.</source>
+        <translation>Где находится переключатель страниц. Панель внизу, как в DaVinci Resolve; в строке меню появляется небольшой список справа от меню, а таймлайн получает высоту панели. Недоступно с глобальной строкой меню.</translation>
+    </message>
+    <message>
+        <source>Page switcher</source>
+        <translation>Переключатель страниц</translation>
+    </message>
+    <message>
+        <source>Resolve look</source>
+        <translation>Вид Resolve</translation>
+    </message>
+    <message>
+        <source>Draws everything like DaVinci Resolve 21: the Kinoklip widget style, colour scheme and icons together with Resolve&apos;s page layouts and bar sizes. Off keeps your own widget style, colours and icons.</source>
+        <translation>Оформляет всё как DaVinci Resolve 21: стиль виджетов, цветовую схему и значки Kinoklip вместе с расположением страниц и размерами панелей Resolve. Если выключено, остаются ваши стиль, цвета и значки.</translation>
+    </message>
+    <message>
+        <source>The Resolve look uses the Kinoklip colour scheme, widget style and icons. Your own choices above come back when it is off.</source>
+        <translation>Вид Resolve использует цветовую схему, стиль виджетов и значки Kinoklip. Ваш выбор выше вернётся, когда он выключен.</translation>
+    </message>
+    <message>
+        <source>Resolve Look</source>
+        <translation>Вид Resolve</translation>
+    </message>
 </context>
 <context>
     <name>kk::timelinedialogs</name>
@@ -44174,6 +47370,14 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>Edit Effect</source>
         <translation>Изменить эффект</translation>
+    </message>
+    <message>
+        <source>Reset effect</source>
+        <translation>Сбросить эффект</translation>
+    </message>
+    <message>
+        <source>Reset Effect</source>
+        <translation>Сбросить эффект</translation>
     </message>
 </context>
 <context>
@@ -44594,6 +47798,26 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>Cancelling...</source>
         <translation>Отмена...</translation>
+    </message>
+    <message>
+        <source> frames</source>
+        <translation> кадров</translation>
+    </message>
+    <message>
+        <source>Audio tracks:</source>
+        <translation>Аудиодорожки:</translation>
+    </message>
+    <message>
+        <source>Create</source>
+        <translation>Создать</translation>
+    </message>
+    <message>
+        <source>%1 (%2)</source>
+        <translation>%1 (%2)</translation>
+    </message>
+    <message>
+        <source>Cancelled.</source>
+        <translation>Отменено.</translation>
     </message>
 </context>
 <context>
@@ -45649,6 +48873,10 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
         <source>Wikimedia Commons search is busy. Try again in a moment.</source>
         <translation>Поиск Wikimedia Commons перегружен. Повторите чуть позже.</translation>
     </message>
+    <message>
+        <source>File type</source>
+        <translation>Тип файла</translation>
+    </message>
 </context>
 <context>
     <name>kk::online::ImportJob</name>
@@ -45738,6 +48966,10 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>Under 30 seconds</source>
         <translation>Меньше 30 секунд</translation>
+    </message>
+    <message>
+        <source>File type</source>
+        <translation>Тип файла</translation>
     </message>
 </context>
 <context>
@@ -45911,12 +49143,32 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
         <source>Optional AI for Object Removal: paints background that no frame of the clip ever shows. It runs on your computer; nothing is sent anywhere.</source>
         <translation>Необязательный ИИ для удаления объектов: дорисовывает фон, которого нет ни в одном кадре клипа. Работает на вашем компьютере; ничего никуда не отправляется.</translation>
     </message>
+    <message>
+        <source>The fill is ready.</source>
+        <translation>Заливка готова.</translation>
+    </message>
 </context>
 <context>
     <name>kk::magicmask</name>
     <message>
         <source>Optional AI for Magic Mask: follows the subject you click on through the video, remembering what it looked like. It runs on your computer; nothing is sent anywhere.</source>
         <translation>Необязательный ИИ для Magic Mask: следит за выбранным объектом по всему видео, запоминая, как он выглядел. Работает на вашем компьютере; ничего никуда не отправляется.</translation>
+    </message>
+    <message>
+        <source>This build of Kinoklip has no AI runtime (ONNX Runtime).</source>
+        <translation>В этой сборке Kinoklip нет среды выполнения ИИ (ONNX Runtime).</translation>
+    </message>
+    <message>
+        <source>Optional AI for Magic Mask: looks at a picture so the subject you click on can be found. It runs on your computer; nothing is sent anywhere.</source>
+        <translation>Необязательный ИИ для Magic Mask: изучает изображение, чтобы найти объект, по которому вы щёлкнули. Работает на вашем компьютере, ничего не отправляется.</translation>
+    </message>
+    <message>
+        <source>Optional AI for Magic Mask: turns your clicks into the outline of the subject.</source>
+        <translation>Необязательный ИИ для Magic Mask: превращает ваши щелчки в контур объекта.</translation>
+    </message>
+    <message>
+        <source>The model could not be loaded: %1</source>
+        <translation>Не удалось загрузить модель: %1</translation>
     </message>
 </context>
 <context>
@@ -45936,6 +49188,250 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>Optional AI: outlines a person or object with a model that runs on this computer. Nothing is sent anywhere.</source>
         <translation>Необязательный ИИ: выделяет человека или предмет моделью, которая работает на этом компьютере. Ничего никуда не отправляется.</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Стоп</translation>
+    </message>
+    <message>
+        <source>Far Limit</source>
+        <translation>Дальняя граница</translation>
+    </message>
+    <message>
+        <source>Near Limit</source>
+        <translation>Ближняя граница</translation>
+    </message>
+    <message>
+        <source>Add Point</source>
+        <translation>Добавить точку</translation>
+    </message>
+    <message>
+        <source>Click on the person or object in the viewer</source>
+        <translation>Щёлкните по человеку или объекту в окне просмотра</translation>
+    </message>
+    <message>
+        <source>Remove Point</source>
+        <translation>Удалить точку</translation>
+    </message>
+    <message>
+        <source>Click on what the outline wrongly includes</source>
+        <translation>Щёлкните по тому, что контур захватил по ошибке</translation>
+    </message>
+    <message>
+        <source>Draw Box</source>
+        <translation>Нарисовать рамку</translation>
+    </message>
+    <message>
+        <source>Drag a box around the person or object in the viewer</source>
+        <translation>Обведите рамкой человека или объект в окне просмотра</translation>
+    </message>
+    <message>
+        <source>Track Reverse</source>
+        <translation>Трекинг назад</translation>
+    </message>
+    <message>
+        <source>Follow the subject back to the start of the clip</source>
+        <translation>Отследить объект назад до начала клипа</translation>
+    </message>
+    <message>
+        <source>Track Forward</source>
+        <translation>Трекинг вперёд</translation>
+    </message>
+    <message>
+        <source>Follow the subject to the end of the clip</source>
+        <translation>Отследить объект до конца клипа</translation>
+    </message>
+    <message>
+        <source>Clear Mask</source>
+        <translation>Очистить маску</translation>
+    </message>
+    <message>
+        <source>Remove the mask of the node</source>
+        <translation>Удалить маску нода</translation>
+    </message>
+    <message>
+        <source>Invert</source>
+        <translation>Инвертировать</translation>
+    </message>
+    <message>
+        <source>Limit the node to everything except the subject</source>
+        <translation>Ограничить нод всем, кроме объекта</translation>
+    </message>
+    <message>
+        <source>Edge Softness</source>
+        <translation>Мягкость краев</translation>
+    </message>
+    <message>
+        <source>Softens the edge of the mask</source>
+        <translation>Смягчает край маски</translation>
+    </message>
+    <message>
+        <source>Download Models...</source>
+        <translation>Скачать модели...</translation>
+    </message>
+    <message>
+        <source>Magic Mask Invert</source>
+        <translation>Инвертировать Magic Mask</translation>
+    </message>
+    <message>
+        <source>Magic Mask Invert Off</source>
+        <translation>Выключить инверсию Magic Mask</translation>
+    </message>
+    <message>
+        <source>Magic Mask Softness</source>
+        <translation>Мягкость Magic Mask</translation>
+    </message>
+    <message>
+        <source>Click on the person or object in the viewer, or drag a box around it.</source>
+        <translation>Щёлкните по человеку или объекту в окне просмотра или обведите его рамкой.</translation>
+    </message>
+    <message>
+        <source>This build of Kinoklip has no AI runtime (ONNX Runtime).</source>
+        <translation>В этой сборке Kinoklip нет среды выполнения ИИ (ONNX Runtime).</translation>
+    </message>
+    <message>
+        <source>The Magic Mask models are not installed.</source>
+        <translation>Модели Magic Mask не установлены.</translation>
+    </message>
+    <message>
+        <source>Depth Range</source>
+        <translation>Диапазон глубины</translation>
+    </message>
+    <message>
+        <source>Optional AI: limit the node to what lies between two distances</source>
+        <translation>Необязательный ИИ: ограничить нод тем, что лежит между двумя расстояниями</translation>
+    </message>
+    <message>
+        <source>Invert Depth</source>
+        <translation>Инвертировать глубину</translation>
+    </message>
+    <message>
+        <source>Limit the node to everything outside the range</source>
+        <translation>Ограничить нод всем вне диапазона</translation>
+    </message>
+    <message>
+        <source>Download Depth Model...</source>
+        <translation>Скачать модель глубины...</translation>
+    </message>
+    <message>
+        <source>Shows what is downloaded, from where and under which licence. Nothing is downloaded until you ask.</source>
+        <translation>Показывает, что скачивается, откуда и под какой лицензией. Ничего не скачивается без вашего запроса.</translation>
+    </message>
+    <message>
+        <source>0 is the nearest point of the picture, 100 the farthest</source>
+        <translation>0: ближайшая точка кадра, 100: самая дальняя</translation>
+    </message>
+    <message>
+        <source>Softness</source>
+        <translation>Мягкость</translation>
+    </message>
+    <message>
+        <source>Softens the two limits</source>
+        <translation>Смягчает обе границы</translation>
+    </message>
+    <message>
+        <source>Depth Range On</source>
+        <translation>Включить диапазон глубины</translation>
+    </message>
+    <message>
+        <source>Depth Range Off</source>
+        <translation>Выключить диапазон глубины</translation>
+    </message>
+    <message>
+        <source>Not available: %1 The node changes nothing.</source>
+        <translation>Недоступно: %1 Нод ничего не меняет.</translation>
+    </message>
+    <message>
+        <source>The Magic Mask models are not installed. Use Download Models.</source>
+        <translation>Модели Magic Mask не установлены. Нажмите «Скачать модели».</translation>
+    </message>
+    <message>
+        <source>Clear Magic Mask</source>
+        <translation>Очистить Magic Mask</translation>
+    </message>
+    <message>
+        <source>Mask cleared.</source>
+        <translation>Маска очищена.</translation>
+    </message>
+    <message>
+        <source>Drag a box around the subject.</source>
+        <translation>Обведите объект рамкой.</translation>
+    </message>
+    <message>
+        <source>Click on the subject or drag a box around it first.</source>
+        <translation>Сначала щёлкните по объекту или обведите его рамкой.</translation>
+    </message>
+    <message>
+        <source>There is no clip to follow the subject in.</source>
+        <translation>Нет клипа, в котором можно отслеживать объект.</translation>
+    </message>
+    <message>
+        <source>Move the playhead onto the clip.</source>
+        <translation>Переместите указатель воспроизведения на клип.</translation>
+    </message>
+    <message>
+        <source>The playhead is on the last frame; there is nothing to follow.</source>
+        <translation>Указатель на последнем кадре; отслеживать нечего.</translation>
+    </message>
+    <message>
+        <source>The playhead is on the first frame; there is nothing to follow.</source>
+        <translation>Указатель на первом кадре; отслеживать нечего.</translation>
+    </message>
+    <message>
+        <source>Outline the subject on this frame first (Add Point or Draw Box).</source>
+        <translation>Сначала обозначьте объект на этом кадре («Добавить точку» или «Нарисовать рамку»).</translation>
+    </message>
+    <message>
+        <source>Cannot follow: there is no playback engine.</source>
+        <translation>Отслеживание невозможно: нет движка воспроизведения.</translation>
+    </message>
+    <message>
+        <source>Magic Mask</source>
+        <translation>Magic Mask</translation>
+    </message>
+    <message>
+        <source>Cannot add a mask to this node.</source>
+        <translation>К этому ноду нельзя добавить маску.</translation>
+    </message>
+    <message>
+        <source>Stopped.</source>
+        <translation>Остановлено.</translation>
+    </message>
+    <message>
+        <source>Outlining the subject...</source>
+        <translation>Выделение объекта...</translation>
+    </message>
+    <message>
+        <source>Following forward...</source>
+        <translation>Отслеживание вперёд...</translation>
+    </message>
+    <message>
+        <source>Following in reverse...</source>
+        <translation>Отслеживание назад...</translation>
+    </message>
+    <message>
+        <source>The model found no subject there. Try another point or a box.</source>
+        <translation>Модель не нашла там объект. Попробуйте другую точку или рамку.</translation>
+    </message>
+    <message>
+        <source>Reset Depth Range</source>
+        <translation>Сбросить диапазон глубины</translation>
+    </message>
+    <message numerus="yes">
+        <source>Mask made on %n frame(s).</source>
+        <translation>
+            <numerusform>Маска создана на %n кадре.</numerusform>
+            <numerusform>Маска создана на %n кадрах.</numerusform>
+            <numerusform>Маска создана на %n кадрах.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%1 Mask made on %n frame(s).</source>
+        <translation>
+            <numerusform>%1 Маска создана на %n кадре.</numerusform>
+            <numerusform>%1 Маска создана на %n кадрах.</numerusform>
+            <numerusform>%1 Маска создана на %n кадрах.</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -46034,6 +49530,14 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>This model is compressed (%1), which is not supported. Export it without compression.</source>
         <translation>Модель сжата (%1), это не поддерживается. Экспортируйте её без сжатия.</translation>
+    </message>
+    <message>
+        <source>Only OBJ, glTF, GLB and FBX models can be read.</source>
+        <translation>Читаются только модели OBJ, glTF, GLB и FBX.</translation>
+    </message>
+    <message>
+        <source>The model has too many morph shapes; some are left out.</source>
+        <translation>В модели слишком много морф-форм; часть пропущена.</translation>
     </message>
 </context>
 <context>
@@ -46340,6 +49844,2201 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>The linked folder has %1 new media files. Import them all?</source>
         <translation>В связанной папке новых медиафайлов: %1. Импортировать все?</translation>
+    </message>
+</context>
+<context>
+    <name>Easing</name>
+    <message>
+        <source>Linear</source>
+        <translation>Линейная</translation>
+    </message>
+    <message>
+        <source>Ease In (soft)</source>
+        <translation>Плавное начало (мягко)</translation>
+    </message>
+    <message>
+        <source>Ease In</source>
+        <translation>Плавное начало</translation>
+    </message>
+    <message>
+        <source>Ease In (strong)</source>
+        <translation>Плавное начало (сильно)</translation>
+    </message>
+    <message>
+        <source>Ease Out (soft)</source>
+        <translation>Плавный конец (мягко)</translation>
+    </message>
+    <message>
+        <source>Ease Out</source>
+        <translation>Плавный конец</translation>
+    </message>
+    <message>
+        <source>Ease Out (strong)</source>
+        <translation>Плавный конец (сильно)</translation>
+    </message>
+    <message>
+        <source>Ease In-Out (soft)</source>
+        <translation>Плавные начало и конец (мягко)</translation>
+    </message>
+    <message>
+        <source>Ease In-Out</source>
+        <translation>Плавные начало и конец</translation>
+    </message>
+    <message>
+        <source>Ease In-Out (strong)</source>
+        <translation>Плавные начало и конец (сильно)</translation>
+    </message>
+    <message>
+        <source>Back In</source>
+        <translation>С замахом в начале</translation>
+    </message>
+    <message>
+        <source>Back Out (overshoot)</source>
+        <translation>С перелётом в конце</translation>
+    </message>
+    <message>
+        <source>Back In-Out</source>
+        <translation>С замахом и перелётом</translation>
+    </message>
+    <message>
+        <source>Elastic Out</source>
+        <translation>Упругий конец</translation>
+    </message>
+    <message>
+        <source>Elastic In</source>
+        <translation>Упругое начало</translation>
+    </message>
+    <message>
+        <source>Spring</source>
+        <translation>Пружина</translation>
+    </message>
+    <message>
+        <source>Bounce Out</source>
+        <translation>Отскок в конце</translation>
+    </message>
+    <message>
+        <source>Bounce In</source>
+        <translation>Отскок в начале</translation>
+    </message>
+</context>
+<context>
+    <name>GpuCrashGuard</name>
+    <message>
+        <source>Graphics driver crash</source>
+        <translation>Сбой графического драйвера</translation>
+    </message>
+    <message>
+        <source>Kinoklip closed last time because the graphics driver crashed%1. It now uses the software renderer, which works everywhere but is much slower.</source>
+        <translation>В прошлый раз Kinoklip закрылся из-за сбоя графического драйвера%1. Теперь используется программный рендеринг: он работает везде, но гораздо медленнее.</translation>
+    </message>
+    <message>
+        <source>On a laptop with two GPUs, open Windows Settings &gt; System &gt; Display &gt; Graphics, set Kinoklip to &quot;High performance&quot;, or update the graphics driver. Then try the GPU again.</source>
+        <translation>На ноутбуке с двумя GPU откройте в Windows Параметры &gt; Система &gt; Дисплей &gt; Графика и выберите для Kinoklip &quot;Высокая производительность&quot; или обновите графический драйвер. Затем снова попробуйте GPU.</translation>
+    </message>
+    <message>
+        <source>Use the GPU next time</source>
+        <translation>В следующий раз использовать GPU</translation>
+    </message>
+    <message>
+        <source>Keep the software renderer</source>
+        <translation>Оставить программный рендеринг</translation>
+    </message>
+</context>
+<context>
+    <name>MediaSelection</name>
+    <message>
+        <source>%1: copied whole (%2)</source>
+        <translation>%1: скопирован целиком (%2)</translation>
+    </message>
+    <message>
+        <source>a composition reads it</source>
+        <translation>его читает композиция</translation>
+    </message>
+    <message>
+        <source>a looped clip uses it</source>
+        <translation>он используется зацикленным клипом</translation>
+    </message>
+    <message>
+        <source>a stabilized clip uses it</source>
+        <translation>он используется стабилизированным клипом</translation>
+    </message>
+    <message>
+        <source>a still picture</source>
+        <translation>это неподвижное изображение</translation>
+    </message>
+    <message>
+        <source>an image sequence</source>
+        <translation>это секвенция изображений</translation>
+    </message>
+    <message>
+        <source>it has a transcript</source>
+        <translation>есть расшифровка</translation>
+    </message>
+    <message>
+        <source>its frame rate or timecode is set in Clip Attributes</source>
+        <translation>частота кадров или таймкод заданы в атрибутах клипа</translation>
+    </message>
+    <message>
+        <source>the cut file cannot be read</source>
+        <translation>обрезанный файл не читается</translation>
+    </message>
+</context>
+<context>
+    <name>MediaTransfer</name>
+    <message>
+        <source>%1: copied whole (%2)</source>
+        <translation>%1: скопирован целиком (%2)</translation>
+    </message>
+    <message>
+        <source>an image sequence</source>
+        <translation>это секвенция изображений</translation>
+    </message>
+    <message>
+        <source>the cut file cannot be read</source>
+        <translation>обрезанный файл не читается</translation>
+    </message>
+    <message>
+        <source>%1 could not be removed</source>
+        <translation>Не удалось удалить %1</translation>
+    </message>
+    <message>
+        <source>%1 stays: it is read-only</source>
+        <translation>%1 остаётся: только для чтения</translation>
+    </message>
+    <message>
+        <source>%1 stays: it or its copy changed</source>
+        <translation>%1 остаётся: он или копия изменились</translation>
+    </message>
+    <message>
+        <source>%1 stays: the project “%2” uses it too</source>
+        <translation>%1 остаётся: его использует и проект “%2”</translation>
+    </message>
+    <message>
+        <source>%1: already in the folder</source>
+        <translation>%1: уже в папке</translation>
+    </message>
+    <message>
+        <source>%1: copied, not transcoded (several audio tracks or an unknown frame rate)</source>
+        <translation>%1: скопирован без транскодирования (несколько аудиодорожек или неизвестная частота кадров)</translation>
+    </message>
+    <message>
+        <source>%1: media offline</source>
+        <translation>%1: медиа офлайн</translation>
+    </message>
+    <message>
+        <source>Cancelled</source>
+        <translation>Отменено</translation>
+    </message>
+    <message>
+        <source>Cannot create %1</source>
+        <translation>Не удалось создать %1</translation>
+    </message>
+    <message>
+        <source>Cannot read %1</source>
+        <translation>Не удалось прочитать %1</translation>
+    </message>
+    <message>
+        <source>Cannot write %1</source>
+        <translation>Не удалось записать %1</translation>
+    </message>
+    <message>
+        <source>Cannot write %1: %2</source>
+        <translation>Не удалось записать %1: %2</translation>
+    </message>
+    <message>
+        <source>Not enough free space in %1</source>
+        <translation>Недостаточно свободного места в %1</translation>
+    </message>
+    <message>
+        <source>The bin “%1” is no longer linked to its folder</source>
+        <translation>Папка “%1” больше не связана со своим каталогом</translation>
+    </message>
+    <message>
+        <source>The copy of %1 does not match the original</source>
+        <translation>Копия %1 не совпадает с оригиналом</translation>
+    </message>
+    <message>
+        <source>The project document is not valid</source>
+        <translation>Документ проекта недействителен</translation>
+    </message>
+    <message>
+        <source>Unknown format %1</source>
+        <translation>Неизвестный формат %1</translation>
+    </message>
+</context>
+<context>
+    <name>kk::pack</name>
+    <message>
+        <source>%1: copied whole (%2)</source>
+        <translation>%1: скопирован целиком (%2)</translation>
+    </message>
+    <message>
+        <source>a still picture</source>
+        <translation>это неподвижное изображение</translation>
+    </message>
+    <message>
+        <source>an image sequence</source>
+        <translation>это секвенция изображений</translation>
+    </message>
+    <message>
+        <source>it has a transcript</source>
+        <translation>есть расшифровка</translation>
+    </message>
+    <message>
+        <source>its frame rate or timecode is set in Clip Attributes</source>
+        <translation>частота кадров или таймкод заданы в атрибутах клипа</translation>
+    </message>
+    <message>
+        <source>the cut file cannot be read</source>
+        <translation>обрезанный файл не читается</translation>
+    </message>
+</context>
+<context>
+    <name>kk::transfer</name>
+    <message>
+        <source>%1: copied whole (%2)</source>
+        <translation>%1: скопирован целиком (%2)</translation>
+    </message>
+    <message>
+        <source>an image sequence</source>
+        <translation>это секвенция изображений</translation>
+    </message>
+    <message>
+        <source>the cut file cannot be read</source>
+        <translation>обрезанный файл не читается</translation>
+    </message>
+    <message>
+        <source>%1 could not be removed</source>
+        <translation>Не удалось удалить %1</translation>
+    </message>
+    <message>
+        <source>%1 stays: it is read-only</source>
+        <translation>%1 остаётся: только для чтения</translation>
+    </message>
+    <message>
+        <source>%1 stays: it or its copy changed</source>
+        <translation>%1 остаётся: он или копия изменились</translation>
+    </message>
+    <message>
+        <source>%1 stays: the project “%2” uses it too</source>
+        <translation>%1 остаётся: его использует и проект “%2”</translation>
+    </message>
+    <message>
+        <source>%1: already in the folder</source>
+        <translation>%1: уже в папке</translation>
+    </message>
+    <message>
+        <source>%1: copied, not transcoded (several audio tracks or an unknown frame rate)</source>
+        <translation>%1: скопирован без транскодирования (несколько аудиодорожек или неизвестная частота кадров)</translation>
+    </message>
+    <message>
+        <source>%1: media offline</source>
+        <translation>%1: медиа офлайн</translation>
+    </message>
+    <message>
+        <source>Cancelled</source>
+        <translation>Отменено</translation>
+    </message>
+    <message>
+        <source>Cannot create %1</source>
+        <translation>Не удалось создать %1</translation>
+    </message>
+    <message>
+        <source>Cannot read %1</source>
+        <translation>Не удалось прочитать %1</translation>
+    </message>
+    <message>
+        <source>Cannot write %1</source>
+        <translation>Не удалось записать %1</translation>
+    </message>
+    <message>
+        <source>Cannot write %1: %2</source>
+        <translation>Не удалось записать %1: %2</translation>
+    </message>
+    <message>
+        <source>Not enough free space in %1</source>
+        <translation>Недостаточно свободного места в %1</translation>
+    </message>
+    <message>
+        <source>The bin “%1” is no longer linked to its folder</source>
+        <translation>Папка “%1” больше не связана со своим каталогом</translation>
+    </message>
+    <message>
+        <source>The copy of %1 does not match the original</source>
+        <translation>Копия %1 не совпадает с оригиналом</translation>
+    </message>
+    <message>
+        <source>The project document is not valid</source>
+        <translation>Документ проекта недействителен</translation>
+    </message>
+    <message>
+        <source>Unknown format %1</source>
+        <translation>Неизвестный формат %1</translation>
+    </message>
+</context>
+<context>
+    <name>kk::pack::Walker</name>
+    <message>
+        <source>a composition reads it</source>
+        <translation>его читает композиция</translation>
+    </message>
+    <message>
+        <source>a looped clip uses it</source>
+        <translation>он используется зацикленным клипом</translation>
+    </message>
+    <message>
+        <source>a stabilized clip uses it</source>
+        <translation>он используется стабилизированным клипом</translation>
+    </message>
+</context>
+<context>
+    <name>MediaSelectionWidget</name>
+    <message>
+        <source>Files are cut without recoding, at key frames. A file that cannot be cut that way is copied whole.</source>
+        <translation>Файлы обрезаются без перекодирования по ключевым кадрам. Если файл так обрезать нельзя, он копируется целиком.</translation>
+    </message>
+    <message>
+        <source>Only Media Used in Timelines</source>
+        <translation>Только медиа из таймлайнов</translation>
+    </message>
+    <message>
+        <source>Trim Used Media, Keep</source>
+        <translation>Обрезать медиа, оставить</translation>
+    </message>
+    <message>
+        <source>frame handles</source>
+        <translation>кадров запаса</translation>
+    </message>
+</context>
+<context>
+    <name>kk::MediaSelectionWidget</name>
+    <message>
+        <source>Files are cut without recoding, at key frames. A file that cannot be cut that way is copied whole.</source>
+        <translation>Файлы обрезаются без перекодирования по ключевым кадрам. Если файл так обрезать нельзя, он копируется целиком.</translation>
+    </message>
+    <message>
+        <source>Only Media Used in Timelines</source>
+        <translation>Только медиа из таймлайнов</translation>
+    </message>
+    <message>
+        <source>Trim Used Media, Keep</source>
+        <translation>Обрезать медиа, оставить</translation>
+    </message>
+    <message>
+        <source>frame handles</source>
+        <translation>кадров запаса</translation>
+    </message>
+</context>
+<context>
+    <name>kk::remote</name>
+    <message>
+        <source>Cannot create %1</source>
+        <translation>Не удалось создать %1</translation>
+    </message>
+    <message>
+        <source>Cannot write %1</source>
+        <translation>Не удалось записать %1</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1: %2</translation>
+    </message>
+    <message>
+        <source>%1 cannot be started: %2</source>
+        <translation>Не удаётся запустить %1: %2</translation>
+    </message>
+    <message>
+        <source>exit code %1</source>
+        <translation>код выхода %1</translation>
+    </message>
+    <message>
+        <source>Packing the project</source>
+        <translation>Упаковка проекта</translation>
+    </message>
+    <message>
+        <source>Media cannot be sent: %1</source>
+        <translation>Не удаётся отправить медиа: %1</translation>
+    </message>
+    <message>
+        <source>Sending to %1</source>
+        <translation>Отправка на %1</translation>
+    </message>
+    <message>
+        <source>Cannot copy the project to %1</source>
+        <translation>Не удаётся скопировать проект на %1</translation>
+    </message>
+    <message>
+        <source>Rendering on %1</source>
+        <translation>Рендер на %1</translation>
+    </message>
+    <message>
+        <source>Fetching the result</source>
+        <translation>Получение результата</translation>
+    </message>
+    <message>
+        <source>%1 made no file.</source>
+        <translation>%1 не создал файл.</translation>
+    </message>
+    <message>
+        <source>A shared folder needs its path here and there.</source>
+        <translation>Для общей папки нужен путь здесь и там.</translation>
+    </message>
+    <message>
+        <source>Give the computer a name.</source>
+        <translation>Дайте компьютеру имя.</translation>
+    </message>
+    <message>
+        <source>Give the path of Kinoklip on that computer.</source>
+        <translation>Укажите путь к Kinoklip на том компьютере.</translation>
+    </message>
+    <message>
+        <source>The host is a name from your ssh config or user@address.</source>
+        <translation>Хост: это имя из вашей конфигурации SSH или user@address.</translation>
+    </message>
+    <message>
+        <source>The paths of a shared folder must be absolute.</source>
+        <translation>Пути общей папки должны быть абсолютными.</translation>
+    </message>
+    <message>
+        <source>The work folder may contain only letters, digits, and _ . - /</source>
+        <translation>Рабочая папка может содержать только буквы, цифры и _ . - /</translation>
+    </message>
+</context>
+<context>
+    <name>MediaTransferDialog</name>
+    <message>
+        <source>Before: %1. After: about %2.</source>
+        <translation>До: %1. После: около %2.</translation>
+    </message>
+    <message>
+        <source>Offline, left out: %1.</source>
+        <translation>Офлайн, пропущено: %1.</translation>
+    </message>
+    <message>
+        <source>Action</source>
+        <translation>Действие</translation>
+    </message>
+    <message>
+        <source>Browse…</source>
+        <translation>Обзор…</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Копировать</translation>
+    </message>
+    <message>
+        <source>Entire Project</source>
+        <translation>Весь проект</translation>
+    </message>
+    <message>
+        <source>Folder</source>
+        <translation>Папка</translation>
+    </message>
+    <message>
+        <source>Format</source>
+        <translation>Формат</translation>
+    </message>
+    <message>
+        <source>Media Management</source>
+        <translation>Управление медиа</translation>
+    </message>
+    <message>
+        <source>Media Management: Choose the Folder</source>
+        <translation>Управление медиа: выбор папки</translation>
+    </message>
+    <message>
+        <source>Move</source>
+        <translation>Перемещение</translation>
+    </message>
+    <message>
+        <source>Moving cannot be undone: it clears the undo history.</source>
+        <translation>Перемещение нельзя отменить: история отмены очищается.</translation>
+    </message>
+    <message>
+        <source>Relink the Project to the New Files</source>
+        <translation>Привязать проект к новым файлам</translation>
+    </message>
+    <message>
+        <source>Selected Clips in the Media Pool (%1)</source>
+        <translation>Выбранные клипы в медиапуле (%1)</translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation>Старт</translation>
+    </message>
+    <message>
+        <source>Timelines</source>
+        <translation>Таймлайны</translation>
+    </message>
+    <message>
+        <source>Transcode</source>
+        <translation>Транскодировать</translation>
+    </message>
+</context>
+<context>
+    <name>kk::MediaTransferDialog</name>
+    <message>
+        <source>Action</source>
+        <translation>Действие</translation>
+    </message>
+    <message>
+        <source>Browse…</source>
+        <translation>Обзор…</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Копировать</translation>
+    </message>
+    <message>
+        <source>Entire Project</source>
+        <translation>Весь проект</translation>
+    </message>
+    <message>
+        <source>Folder</source>
+        <translation>Папка</translation>
+    </message>
+    <message>
+        <source>Format</source>
+        <translation>Формат</translation>
+    </message>
+    <message>
+        <source>Media Management</source>
+        <translation>Управление медиа</translation>
+    </message>
+    <message>
+        <source>Media Management: Choose the Folder</source>
+        <translation>Управление медиа: выбор папки</translation>
+    </message>
+    <message>
+        <source>Move</source>
+        <translation>Переместить</translation>
+    </message>
+    <message>
+        <source>Moving cannot be undone: it clears the undo history.</source>
+        <translation>Перемещение нельзя отменить: история отмены очищается.</translation>
+    </message>
+    <message>
+        <source>Relink the Project to the New Files</source>
+        <translation>Привязать проект к новым файлам</translation>
+    </message>
+    <message>
+        <source>Selected Clips in the Media Pool (%1)</source>
+        <translation>Выбранные клипы в медиапуле (%1)</translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation>Старт</translation>
+    </message>
+    <message>
+        <source>Timelines</source>
+        <translation>Таймлайны</translation>
+    </message>
+    <message>
+        <source>Transcode</source>
+        <translation>Транскодировать</translation>
+    </message>
+</context>
+<context>
+    <name>kk::QuickExportDialog</name>
+    <message>
+        <source>Browse…</source>
+        <translation>Обзор…</translation>
+    </message>
+    <message>
+        <source>Folder</source>
+        <translation>Папка</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Стоп</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Отмена</translation>
+    </message>
+    <message>
+        <source>Quick Export</source>
+        <translation>Быстрый экспорт</translation>
+    </message>
+    <message>
+        <source>File name</source>
+        <translation>Имя файла</translation>
+    </message>
+    <message>
+        <source>Export</source>
+        <translation>Экспорт</translation>
+    </message>
+    <message>
+        <source>Preset</source>
+        <translation>Пресет</translation>
+    </message>
+    <message>
+        <source>Export Folder</source>
+        <translation>Папка экспорта</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Закрыть</translation>
+    </message>
+</context>
+<context>
+    <name>kk::ReferenceMatchDialog</name>
+    <message>
+        <source>Browse…</source>
+        <translation>Обзор…</translation>
+    </message>
+    <message>
+        <source>Reference Match</source>
+        <translation>Подгонка по эталону</translation>
+    </message>
+    <message>
+        <source>Match Reference</source>
+        <translation>Подогнать под эталон</translation>
+    </message>
+    <message>
+        <source>Gives the current clip the colors of a reference picture.</source>
+        <translation>Придаёт текущему клипу цвета эталонного изображения.</translation>
+    </message>
+    <message>
+        <source>Reference</source>
+        <translation>Эталон</translation>
+    </message>
+    <message>
+        <source>Strength</source>
+        <translation>Сила</translation>
+    </message>
+    <message>
+        <source>%1 %</source>
+        <translation>%1 %</translation>
+    </message>
+    <message>
+        <source>Apply to Clip</source>
+        <translation>Применить к клипу</translation>
+    </message>
+    <message>
+        <source>Export LUT…</source>
+        <translation>Экспорт LUT…</translation>
+    </message>
+    <message>
+        <source>Still %1</source>
+        <translation>Стоп-кадр %1</translation>
+    </message>
+    <message>
+        <source>Reference Picture</source>
+        <translation>Эталонное изображение</translation>
+    </message>
+    <message>
+        <source>Pictures and videos (*.png *.jpg *.jpeg *.tif *.tiff *.bmp *.webp *.mp4 *.mov *.mkv *.webm);;All files (*)</source>
+        <translation>Изображения и видео (*.png *.jpg *.jpeg *.tif *.tiff *.bmp *.webp *.mp4 *.mov *.mkv *.webm);;Все файлы (*)</translation>
+    </message>
+    <message>
+        <source>Export LUT</source>
+        <translation>Экспорт LUT</translation>
+    </message>
+    <message>
+        <source>Cube LUT (*.cube)</source>
+        <translation>Cube LUT (*.cube)</translation>
+    </message>
+    <message>
+        <source>No picture</source>
+        <translation>Нет изображения</translation>
+    </message>
+    <message>
+        <source>Put the playhead on a clip first.</source>
+        <translation>Сначала поставьте указатель на клип.</translation>
+    </message>
+    <message>
+        <source>The reference picture cannot be read or has too little to judge.</source>
+        <translation>Эталонное изображение не читается или в нём слишком мало данных для оценки.</translation>
+    </message>
+    <message>
+        <source>The clip&apos;s picture has too little to judge.</source>
+        <translation>В изображении клипа слишком мало данных для оценки.</translation>
+    </message>
+    <message>
+        <source>The node could not be added.</source>
+        <translation>Не удалось добавить нод.</translation>
+    </message>
+    <message>
+        <source>The clip cannot be changed (is its track locked?).</source>
+        <translation>Клип нельзя изменить (дорожка заблокирована?).</translation>
+    </message>
+</context>
+<context>
+    <name>kk::exporter</name>
+    <message>
+        <source>Start</source>
+        <translation>Старт</translation>
+    </message>
+    <message>
+        <source>Chapter %1</source>
+        <translation>Глава %1</translation>
+    </message>
+</context>
+<context>
+    <name>kk::CompRemovalPanel</name>
+    <message>
+        <source>Generate Fill</source>
+        <translation>Создать заливку</translation>
+    </message>
+    <message>
+        <source>Generate AI Fill</source>
+        <translation>Создать заливку ИИ</translation>
+    </message>
+    <message>
+        <source>The fill is ready.</source>
+        <translation>Заливка готова.</translation>
+    </message>
+    <message>
+        <source>Download Model...</source>
+        <translation>Скачать модель...</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Отмена</translation>
+    </message>
+    <message>
+        <source>Shows what is downloaded, from where and under which licence, and only downloads it when you press Download there.</source>
+        <translation>Показывает, что скачано, откуда и по какой лицензии; скачивание начинается только при нажатии «Скачать».</translation>
+    </message>
+    <message>
+        <source>For The Magic Mask Subject, connect a Magic Mask node to the mask input. AI Fill is an AI tool: the model runs on this computer; nothing is uploaded.</source>
+        <translation>Для варианта «Объект Magic Mask» подключите нод Magic Mask ко входу маски. Заливка ИИ (это ИИ-инструмент): модель работает на этом компьютере, ничего не загружается в сеть.</translation>
+    </message>
+    <message>
+        <source>Fill the removed object on every frame of the clip. Generate again after changing the region, the mask or the input.</source>
+        <translation>Заполнить место удалённого объекта на всех кадрах клипа. После изменения области, маски или входа создайте заново.</translation>
+    </message>
+    <message>
+        <source>Stop filling</source>
+        <translation>Остановить заливку</translation>
+    </message>
+    <message>
+        <source>Use Frame at Playhead as Plate</source>
+        <translation>Кадр на указателе как подложка</translation>
+    </message>
+    <message>
+        <source>The clean plate is a frame of the clip that shows the background without the object. For a steady camera.</source>
+        <translation>Чистая подложка: кадр клипа с фоном без объекта. Для неподвижной камеры.</translation>
+    </message>
+    <message>
+        <source>Clean Plate Frame</source>
+        <translation>Кадр чистой подложки</translation>
+    </message>
+    <message>
+        <source>Connect a Magic Mask node with a mask to the mask input.</source>
+        <translation>Подключите ко входу маски нод Magic Mask с маской.</translation>
+    </message>
+    <message>
+        <source>Filling the clip... %1 of %2</source>
+        <translation>Заливка клипа... %1 из %2</translation>
+    </message>
+    <message>
+        <source>AI Fill is not part of this build.</source>
+        <translation>Заливки ИИ нет в этой сборке.</translation>
+    </message>
+    <message>
+        <source>AI Fill needs its model.</source>
+        <translation>Заливке ИИ нужна её модель.</translation>
+    </message>
+    <message>
+        <source>Connect a picture to the node&apos;s input first.</source>
+        <translation>Сначала подключите изображение ко входу нода.</translation>
+    </message>
+    <message>
+        <source>The fill needs the playback engine.</source>
+        <translation>Для заливки нужен движок воспроизведения.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::AdrPanel</name>
+    <message>
+        <source>Line</source>
+        <translation>Реплика</translation>
+    </message>
+    <message>
+        <source>ADR Cues</source>
+        <translation>Реплики ADR</translation>
+    </message>
+    <message>
+        <source>In</source>
+        <translation>Вход</translation>
+    </message>
+    <message>
+        <source>Out</source>
+        <translation>Выход</translation>
+    </message>
+    <message>
+        <source>Character</source>
+        <translation>Персонаж</translation>
+    </message>
+    <message>
+        <source>Takes</source>
+        <translation>Дубли</translation>
+    </message>
+    <message>
+        <source>Add Cue</source>
+        <translation>Добавить реплику</translation>
+    </message>
+    <message>
+        <source>Remove Cue</source>
+        <translation>Удалить реплику</translation>
+    </message>
+    <message>
+        <source>Take</source>
+        <translation>Дубль</translation>
+    </message>
+    <message>
+        <source>Pre-roll</source>
+        <translation>Предзапуск</translation>
+    </message>
+    <message>
+        <source> s</source>
+        <translation> с</translation>
+    </message>
+    <message>
+        <source>Count-in beeps</source>
+        <translation>Сигналы отсчёта</translation>
+    </message>
+    <message>
+        <source>Record Cue</source>
+        <translation>Записать реплику</translation>
+    </message>
+    <message>
+        <source>Arm an audio track (R), select a cue and press Record Cue. Use headphones: the beeps and the old line must not reach the microphone.</source>
+        <translation>Поставьте аудиодорожку на запись (R), выберите реплику и нажмите «Записать реплику». Используйте наушники: сигналы и старая реплика не должны попадать в микрофон.</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Стоп</translation>
+    </message>
+    <message>
+        <source>Edit Cue</source>
+        <translation>Изменить реплику</translation>
+    </message>
+    <message>
+        <source>(missing)</source>
+        <translation>(отсутствует)</translation>
+    </message>
+</context>
+<context>
+    <name>kk::VoiceOverPanel</name>
+    <message>
+        <source> s</source>
+        <translation> с</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Стоп</translation>
+    </message>
+    <message>
+        <source>Input</source>
+        <translation>Вход</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Нет</translation>
+    </message>
+    <message>
+        <source>Voice-Over</source>
+        <translation>Закадровый голос</translation>
+    </message>
+    <message>
+        <source>Level of the input</source>
+        <translation>Уровень входа</translation>
+    </message>
+    <message>
+        <source>Level</source>
+        <translation>Уровень</translation>
+    </message>
+    <message>
+        <source>Record onto</source>
+        <translation>Записывать на</translation>
+    </message>
+    <message>
+        <source>Count-in</source>
+        <translation>Отсчёт</translation>
+    </message>
+    <message>
+        <source> ms</source>
+        <translation> мс</translation>
+    </message>
+    <message>
+        <source>Kinoklip measures the delay of the sound devices. Raise this if your voice still comes in late, lower it if it comes early.</source>
+        <translation>Kinoklip измеряет задержку звуковых устройств. Увеличьте, если голос всё ещё запаздывает, уменьшите, если опережает.</translation>
+    </message>
+    <message>
+        <source>Manual offset</source>
+        <translation>Ручное смещение</translation>
+    </message>
+    <message>
+        <source>Mute the timeline while recording</source>
+        <translation>Отключать звук таймлайна при записи</translation>
+    </message>
+    <message>
+        <source>Hear the input (use headphones)</source>
+        <translation>Слышать вход (в наушниках)</translation>
+    </message>
+    <message>
+        <source>Recording in %1…</source>
+        <translation>Запись через %1…</translation>
+    </message>
+    <message>
+        <source>Take %1 added.</source>
+        <translation>Дубль %1 добавлен.</translation>
+    </message>
+    <message>
+        <source>Default (%1)</source>
+        <translation>По умолчанию (%1)</translation>
+    </message>
+    <message>
+        <source>A new track</source>
+        <translation>Новая дорожка</translation>
+    </message>
+    <message>
+        <source>Record</source>
+        <translation>Запись</translation>
+    </message>
+    <message>
+        <source>Recording…</source>
+        <translation>Запись…</translation>
+    </message>
+    <message>
+        <source>Record a voice-over</source>
+        <translation>Записать закадровый голос</translation>
+    </message>
+</context>
+<context>
+    <name>kk::AiFrameStatus</name>
+    <message>
+        <source>Download Model...</source>
+        <translation>Скачать модель...</translation>
+    </message>
+    <message>
+        <source>Download the AI model. It is only downloaded when you ask.</source>
+        <translation>Скачать модель ИИ. Она скачивается только по вашему запросу.</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Отмена</translation>
+    </message>
+    <message>
+        <source>Stop making the AI pictures of the viewer. An export still waits for its own.</source>
+        <translation>Прекратить создание ИИ-кадров для окна просмотра. Экспорт всё равно дождётся своих.</translation>
+    </message>
+    <message>
+        <source>Optical Flow is used until then.</source>
+        <translation>Пока используется оптический поток.</translation>
+    </message>
+    <message>
+        <source>The clip is scaled the usual way until then.</source>
+        <translation>Пока клип масштабируется обычным способом.</translation>
+    </message>
+    <message>
+        <source>Part %1 of %2.</source>
+        <translation>Часть %1 из %2.</translation>
+    </message>
+    <message>
+        <source>AI tool: made in the background, far slower than real time, and shown once ready. Exports wait for it. To prepare a whole clip, turn on Playback &gt; Render Cache.</source>
+        <translation>ИИ-инструмент: считается в фоне, намного медленнее реального времени, и показывается по готовности. Экспорт его дожидается. Чтобы подготовить весь клип, включите Воспроизведение &gt; Кэш рендера.</translation>
+    </message>
+    <message numerus="yes">
+        <source>Making AI pictures: %n waiting.</source>
+        <translation>
+            <numerusform>Создание ИИ-кадров: ожидает %n кадр.</numerusform>
+            <numerusform>Создание ИИ-кадров: ожидают %n кадра.</numerusform>
+            <numerusform>Создание ИИ-кадров: ожидают %n кадров.</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>kk::CompMagicMaskPanel</name>
+    <message>
+        <source>Cancel</source>
+        <translation>Отмена</translation>
+    </message>
+    <message>
+        <source>Clear Mask</source>
+        <translation>Очистить маску</translation>
+    </message>
+    <message>
+        <source>Download Models...</source>
+        <translation>Скачать модели...</translation>
+    </message>
+    <message>
+        <source>This build of Kinoklip has no AI runtime (ONNX Runtime).</source>
+        <translation>В этой сборке Kinoklip нет среды выполнения ИИ (ONNX Runtime).</translation>
+    </message>
+    <message>
+        <source>The Magic Mask models are not installed. Use Download Models.</source>
+        <translation>Модели Magic Mask не установлены. Нажмите «Скачать модели».</translation>
+    </message>
+    <message>
+        <source>Clear Magic Mask</source>
+        <translation>Очистить Magic Mask</translation>
+    </message>
+    <message>
+        <source>Cannot follow: there is no playback engine.</source>
+        <translation>Отслеживание невозможно: нет движка воспроизведения.</translation>
+    </message>
+    <message>
+        <source>Magic Mask</source>
+        <translation>Magic Mask</translation>
+    </message>
+    <message>
+        <source>Cannot add a mask to this node.</source>
+        <translation>К этому ноду нельзя добавить маску.</translation>
+    </message>
+    <message>
+        <source>Stopped.</source>
+        <translation>Остановлено.</translation>
+    </message>
+    <message>
+        <source>Optional AI: outlines a person or object with a model that runs on this computer. Nothing is sent anywhere. Put the box over the subject, then press Track.</source>
+        <translation>Необязательный ИИ: выделяет человека или объект моделью на этом компьютере. Ничего никуда не отправляется. Наведите рамку на объект и нажмите «Отследить».</translation>
+    </message>
+    <message>
+        <source>Track</source>
+        <translation>Дорожка</translation>
+    </message>
+    <message>
+        <source>Outline the subject in the box at the playhead and follow it to the end and the start of the clip</source>
+        <translation>Выделить объект в рамке на указателе и отследить его до конца и начала клипа</translation>
+    </message>
+    <message>
+        <source>Stop following</source>
+        <translation>Остановить отслеживание</translation>
+    </message>
+    <message>
+        <source>Remove the mask from this node</source>
+        <translation>Удалить маску из этого нода</translation>
+    </message>
+    <message>
+        <source>Shows what is downloaded, from where and under which licence, and only downloads it when you press Download there.</source>
+        <translation>Показывает, что скачано, откуда и по какой лицензии; скачивание начинается только при нажатии «Скачать».</translation>
+    </message>
+    <message>
+        <source>Following...</source>
+        <translation>Отслеживание...</translation>
+    </message>
+    <message>
+        <source>There is no picture to follow.</source>
+        <translation>Нет изображения для отслеживания.</translation>
+    </message>
+    <message>
+        <source>The model found no subject there. Move or resize the box.</source>
+        <translation>Модель не нашла там объект. Переместите рамку или измените её размер.</translation>
+    </message>
+    <message numerus="yes">
+        <source>Mask made on %n frame(s).</source>
+        <translation>
+            <numerusform>Маска создана на %n кадре.</numerusform>
+            <numerusform>Маска создана на %n кадрах.</numerusform>
+            <numerusform>Маска создана на %n кадрах.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%1 Mask made on %n frame(s).</source>
+        <translation>
+            <numerusform>%1 Маска создана на %n кадре.</numerusform>
+            <numerusform>%1 Маска создана на %n кадрах.</numerusform>
+            <numerusform>%1 Маска создана на %n кадрах.</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>kk::CompMaskTrackPanel</name>
+    <message>
+        <source>Cancel</source>
+        <translation>Отмена</translation>
+    </message>
+    <message>
+        <source>Keep Keys</source>
+        <translation>Сохранить ключи</translation>
+    </message>
+    <message>
+        <source>Track</source>
+        <translation>Дорожка</translation>
+    </message>
+    <message>
+        <source>Follow Subject</source>
+        <translation>Следовать за объектом</translation>
+    </message>
+    <message>
+        <source>Make this mask follow the subject under it: tracks from the playhead to the end of the clip and back to its start, then keys the mask</source>
+        <translation>Привязать маску к объекту под ней: трекинг от указателя до конца клипа и назад к началу, затем ключи маски</translation>
+    </message>
+    <message>
+        <source>3D</source>
+        <translation>3D</translation>
+    </message>
+    <message>
+        <source>Follow in perspective: every point of the shape moves with the tracked surface (a rectangle or ellipse becomes a Bezier shape)</source>
+        <translation>Следовать в перспективе: каждая точка формы движется вместе с поверхностью (прямоугольник или эллипс становится кривой Безье)</translation>
+    </message>
+    <message>
+        <source>Add the track to the keyframes the mask already has instead of replacing them</source>
+        <translation>Добавить трек к имеющимся ключевым кадрам маски, а не заменять их</translation>
+    </message>
+    <message>
+        <source>Tracking... %1 frames</source>
+        <translation>Отслеживание... %1 кадров</translation>
+    </message>
+    <message>
+        <source>Tracking needs the playback engine.</source>
+        <translation>Для трекинга необходим движок воспроизведения.</translation>
+    </message>
+    <message>
+        <source>Cannot track: %1.</source>
+        <translation>Невозможно отследить: %1.</translation>
+    </message>
+    <message>
+        <source>nothing to track</source>
+        <translation>нечего отслеживать</translation>
+    </message>
+    <message>
+        <source>Tracking cancelled. The mask is unchanged.</source>
+        <translation>Отслеживание отменено. Маска не изменена.</translation>
+    </message>
+    <message>
+        <source>Tracking failed: %1</source>
+        <translation>Не удалось отследить: %1</translation>
+    </message>
+    <message>
+        <source>nothing was found.</source>
+        <translation>ничего не найдено.</translation>
+    </message>
+    <message>
+        <source>The mask could not be keyed.</source>
+        <translation>Не удалось поставить ключи на маску.</translation>
+    </message>
+    <message>
+        <source>Tracking stopped. Keys up to there: %1 frames.</source>
+        <translation>Отслеживание остановлено. Ключи до этого места: %1 кадров.</translation>
+    </message>
+    <message>
+        <source>The mask follows its subject (%1 frames tracked).</source>
+        <translation>Маска следует за объектом (отслежено кадров: %1).</translation>
+    </message>
+</context>
+<context>
+    <name>kk::AudioToolRow</name>
+    <message>
+        <source>In point</source>
+        <translation>Точка входа</translation>
+    </message>
+    <message>
+        <source>Out point</source>
+        <translation>Точка выхода</translation>
+    </message>
+</context>
+<context>
+    <name>kk::AudioTransportRow</name>
+    <message>
+        <source>Current timecode</source>
+        <translation>Текущий таймкод</translation>
+    </message>
+    <message>
+        <source>ADR</source>
+        <translation>ADR</translation>
+    </message>
+    <message>
+        <source>Cue list for re-recording dialogue</source>
+        <translation>Список реплик для переозвучивания диалога</translation>
+    </message>
+</context>
+<context>
+    <name>kk::CameraRawForm</name>
+    <message>
+        <source>Camera Metadata</source>
+        <translation>Метаданные камеры</translation>
+    </message>
+    <message>
+        <source>Clip</source>
+        <translation>Клип</translation>
+    </message>
+    <message>
+        <source>Camera Metadata: as the camera wrote it. Clip: the settings below.</source>
+        <translation>Метаданные камеры: как записала камера. Клип: настройки ниже.</translation>
+    </message>
+    <message>
+        <source>Decode using:</source>
+        <translation>Декодировать по:</translation>
+    </message>
+    <message>
+        <source>As Shot</source>
+        <translation>Как снято</translation>
+    </message>
+    <message>
+        <source>Daylight</source>
+        <translation>Дневной свет</translation>
+    </message>
+    <message>
+        <source>Cloudy</source>
+        <translation>Облачно</translation>
+    </message>
+    <message>
+        <source>Shade</source>
+        <translation>Тень</translation>
+    </message>
+    <message>
+        <source>Tungsten</source>
+        <translation>Лампа накаливания</translation>
+    </message>
+    <message>
+        <source>Fluorescent</source>
+        <translation>Люминесцентный</translation>
+    </message>
+    <message>
+        <source>Flash</source>
+        <translation>Вспышка</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Свой</translation>
+    </message>
+    <message>
+        <source>The light the white balance corrects for.</source>
+        <translation>Свет, под который корректируется баланс белого.</translation>
+    </message>
+    <message>
+        <source>White balance:</source>
+        <translation>Баланс белого:</translation>
+    </message>
+    <message>
+        <source>Colour temperature in kelvin.</source>
+        <translation>Цветовая температура в кельвинах.</translation>
+    </message>
+    <message>
+        <source>Color temp:</source>
+        <translation>Цвет. темп.:</translation>
+    </message>
+    <message>
+        <source>Negative is greener, positive more magenta.</source>
+        <translation>Отрицательные значения зеленее, положительные пурпурнее.</translation>
+    </message>
+    <message>
+        <source>Tint:</source>
+        <translation>Оттенок:</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Автоматически</translation>
+    </message>
+    <message>
+        <source>Full</source>
+        <translation>Полный</translation>
+    </message>
+    <message>
+        <source>Half for playback</source>
+        <translation>Половина при воспроизведении</translation>
+    </message>
+    <message>
+        <source>Automatic: a frame sequence plays at half size and is full size when paused and exported; a photo is half size.</source>
+        <translation>Автоматически: секвенция кадров воспроизводится в половинном размере, а на паузе и при экспорте в полном; фото в половинном.</translation>
+    </message>
+    <message>
+        <source>Decode quality:</source>
+        <translation>Качество декодирования:</translation>
+    </message>
+    <message>
+        <source>Exposure in stops.</source>
+        <translation>Экспозиция в ступенях.</translation>
+    </message>
+    <message>
+        <source>Exposure:</source>
+        <translation>Экспозиция:</translation>
+    </message>
+    <message>
+        <source>Darkens or brightens the bright parts.</source>
+        <translation>Затемняет или осветляет светлые участки.</translation>
+    </message>
+    <message>
+        <source>Highlights:</source>
+        <translation>Света:</translation>
+    </message>
+    <message>
+        <source>Darkens or brightens the dark parts.</source>
+        <translation>Затемняет или осветляет тёмные участки.</translation>
+    </message>
+    <message>
+        <source>Shadows:</source>
+        <translation>Тени:</translation>
+    </message>
+    <message>
+        <source>Sharpening. 0 is off.</source>
+        <translation>Повышение резкости. 0: выключено.</translation>
+    </message>
+    <message>
+        <source>Sharpness:</source>
+        <translation>Резкость:</translation>
+    </message>
+    <message>
+        <source>Highlight recovery</source>
+        <translation>Восстановление светов</translation>
+    </message>
+    <message>
+        <source>Rebuilds highlights where only some colour channels clipped and keeps what is brighter than white for the grade.</source>
+        <translation>Восстанавливает света, где отсечены лишь некоторые цветовые каналы, и сохраняет для грейдинга то, что ярче белого.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::CameraRawPanel</name>
+    <message>
+        <source>The current clip is not a camera RAW file.</source>
+        <translation>Текущий клип не является RAW-файлом камеры.</translation>
+    </message>
+    <message>
+        <source>Camera Raw</source>
+        <translation>Camera Raw</translation>
+    </message>
+    <message numerus="yes">
+        <source>Changes apply to %n raw file(s).</source>
+        <translation>
+            <numerusform>Изменения применяются к %n RAW-файлу.</numerusform>
+            <numerusform>Изменения применяются к %n RAW-файлам.</numerusform>
+            <numerusform>Изменения применяются к %n RAW-файлам.</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>kk::RemoteComputersDialog</name>
+    <message>
+        <source>Remove</source>
+        <translation>Удалить</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation>Добавить</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Название</translation>
+    </message>
+    <message>
+        <source>Computers for Rendering</source>
+        <translation>Компьютеры для рендера</translation>
+    </message>
+    <message>
+        <source>Jobs can render on a computer of yours that you can reach with SSH without typing a password (a key or an SSH agent), with Kinoklip installed. Connect to it once in a terminal first, so SSH knows it.</source>
+        <translation>Задания можно рендерить на вашем компьютере, доступном по SSH без ввода пароля (ключ или SSH-агент), с установленным Kinoklip. Сначала один раз подключитесь в терминале, чтобы SSH его знал.</translation>
+    </message>
+    <message>
+        <source>Host</source>
+        <translation>Хост</translation>
+    </message>
+    <message>
+        <source>Kinoklip there</source>
+        <translation>Kinoklip там</translation>
+    </message>
+    <message>
+        <source>Work folder there</source>
+        <translation>Рабочая папка там</translation>
+    </message>
+    <message>
+        <source>Shared folder here</source>
+        <translation>Общая папка здесь</translation>
+    </message>
+    <message>
+        <source>Shared folder there</source>
+        <translation>Общая папка там</translation>
+    </message>
+    <message>
+        <source>Tower</source>
+        <translation>Tower</translation>
+    </message>
+    <message>
+        <source>A host of your SSH config, or user@address</source>
+        <translation>Хост из вашей конфигурации SSH или user@address</translation>
+    </message>
+    <message>
+        <source>Optional: a folder both computers see</source>
+        <translation>Необязательно: папка, видимая обоим компьютерам</translation>
+    </message>
+    <message>
+        <source>The same folder as that computer sees it</source>
+        <translation>Та же папка, как её видит тот компьютер</translation>
+    </message>
+    <message>
+        <source>Test Connection</source>
+        <translation>Проверить соединение</translation>
+    </message>
+    <message>
+        <source>Computer %1</source>
+        <translation>Компьютер %1</translation>
+    </message>
+    <message>
+        <source>Connecting...</source>
+        <translation>Подключение...</translation>
+    </message>
+    <message>
+        <source>It works: Kinoklip %1 is there.</source>
+        <translation>Работает: там есть Kinoklip %1.</translation>
+    </message>
+    <message>
+        <source>Two computers have the same name.</source>
+        <translation>У двух компьютеров одинаковое имя.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::CompPointsBox</name>
+    <message>
+        <source>Add Point</source>
+        <translation>Добавить точку</translation>
+    </message>
+    <message>
+        <source>Points</source>
+        <translation>Точки</translation>
+    </message>
+    <message>
+        <source>The point to edit. Clicking a point in the viewer selects it here.</source>
+        <translation>Редактируемая точка. Щелчок по точке в окне просмотра выбирает её здесь.</translation>
+    </message>
+    <message>
+        <source>Point</source>
+        <translation>Точка</translation>
+    </message>
+    <message>
+        <source> px</source>
+        <translation> px</translation>
+    </message>
+    <message>
+        <source>Horizontal position of the point, in pixels from the shape&apos;s centre</source>
+        <translation>Горизонтальная позиция точки в пикселях от центра фигуры</translation>
+    </message>
+    <message>
+        <source>Vertical position of the point, in pixels from the shape&apos;s centre (up is positive)</source>
+        <translation>Вертикальная позиция точки в пикселях от центра фигуры (вверх: плюс)</translation>
+    </message>
+    <message>
+        <source>X</source>
+        <translation>X</translation>
+    </message>
+    <message>
+        <source>Y</source>
+        <translation>Y</translation>
+    </message>
+    <message>
+        <source>Draw</source>
+        <translation>Рисовать</translation>
+    </message>
+    <message>
+        <source>Draw a new shape in the viewer: click to place points, click the first point (or press Enter) to close it, hold Shift to keep a side horizontal, vertical or at 45 degrees. This replaces the current shape and its shape keyframes.</source>
+        <translation>Нарисуйте новую фигуру в окне просмотра: щелчками ставьте точки, щёлкните по первой (или нажмите Enter), чтобы замкнуть; с Shift сторона идёт горизонтально, вертикально или под 45 градусов. Заменяет текущую фигуру и её ключевые кадры.</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation>Добавить</translation>
+    </message>
+    <message>
+        <source>Add a point in the middle of the side after the selected point. You can also click a side in the viewer.</source>
+        <translation>Добавить точку в середине стороны после выбранной точки. Можно также щёлкнуть по стороне в окне просмотра.</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Удалить</translation>
+    </message>
+    <message>
+        <source>Delete the selected point (a shape keeps at least three). In the viewer: select a point and press Delete.</source>
+        <translation>Удалить выбранную точку (у фигуры остаётся минимум три). В окне просмотра: выберите точку и нажмите Delete.</translation>
+    </message>
+    <message>
+        <source>Move Point</source>
+        <translation>Перемещение точки</translation>
+    </message>
+    <message>
+        <source>Delete Point</source>
+        <translation>Удалить точку</translation>
+    </message>
+</context>
+<context>
+    <name>kk::EasingLibrary</name>
+    <message>
+        <source>Delete</source>
+        <translation>Удалить</translation>
+    </message>
+    <message>
+        <source>Easing presets</source>
+        <translation>Пресеты сглаживания</translation>
+    </message>
+    <message>
+        <source>Save curve as preset...</source>
+        <translation>Сохранить кривую как пресет...</translation>
+    </message>
+    <message>
+        <source>Save the selected keyframe curve as an easing preset</source>
+        <translation>Сохранить выбранную кривую ключевых кадров как пресет сглаживания</translation>
+    </message>
+    <message>
+        <source>Saves the curve of the selected keyframe segment as your own preset</source>
+        <translation>Сохраняет кривую выбранного отрезка ключевых кадров как ваш пресет</translation>
+    </message>
+    <message>
+        <source>Rename...</source>
+        <translation>Переименовать...</translation>
+    </message>
+    <message>
+        <source>Rename Preset</source>
+        <translation>Переименовать пресет</translation>
+    </message>
+    <message>
+        <source>Name:</source>
+        <translation>Имя:</translation>
+    </message>
+</context>
+<context>
+    <name>kk::DeliverTimelineBar</name>
+    <message>
+        <source>Zoom the timeline to fit</source>
+        <translation>Уместить таймлайн целиком</translation>
+    </message>
+    <message>
+        <source>Render</source>
+        <translation>Рендер</translation>
+    </message>
+    <message>
+        <source>Zoom out</source>
+        <translation>Уменьшить</translation>
+    </message>
+    <message>
+        <source>Timeline zoom</source>
+        <translation>Масштаб таймлайна</translation>
+    </message>
+    <message>
+        <source>Zoom in</source>
+        <translation>Увеличить</translation>
+    </message>
+</context>
+<context>
+    <name>kk::DeliverViewerInfoRow</name>
+    <message>
+        <source>IN</source>
+        <translation>IN</translation>
+    </message>
+    <message>
+        <source>OUT</source>
+        <translation>OUT</translation>
+    </message>
+    <message>
+        <source>DURATION</source>
+        <translation>ДЛИТЕЛЬНОСТЬ</translation>
+    </message>
+</context>
+<context>
+    <name>kk::EmbeddedAudioPanel</name>
+    <message>
+        <source>Embedded Audio</source>
+        <translation>Встроенный звук</translation>
+    </message>
+    <message>
+        <source>Meters and waveform of the audio inside the clip shown in the source viewer.</source>
+        <translation>Индикаторы и форма волны звука клипа в окне источника.</translation>
+    </message>
+    <message>
+        <source>Meters</source>
+        <translation>Индикаторы</translation>
+    </message>
+    <message>
+        <source>Waveform</source>
+        <translation>Форма волны</translation>
+    </message>
+    <message>
+        <source>Monitor</source>
+        <translation>Мониторинг</translation>
+    </message>
+    <message>
+        <source>The waveform appears while the clip plays.</source>
+        <translation>Форма волны появляется при воспроизведении клипа.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::FilmLooks</name>
+    <message>
+        <source>Warm Portrait Negative</source>
+        <translation>Тёплый портретный негатив</translation>
+    </message>
+    <message>
+        <source>Soft Pastel Negative</source>
+        <translation>Мягкий пастельный негатив</translation>
+    </message>
+    <message>
+        <source>Golden Consumer Negative</source>
+        <translation>Золотистый любительский негатив</translation>
+    </message>
+    <message>
+        <source>Cool Daylight Negative</source>
+        <translation>Холодный дневной негатив</translation>
+    </message>
+    <message>
+        <source>Vivid Slide</source>
+        <translation>Сочный слайд</translation>
+    </message>
+    <message>
+        <source>Saturated Landscape Slide</source>
+        <translation>Насыщенный пейзажный слайд</translation>
+    </message>
+    <message>
+        <source>Soft Slide</source>
+        <translation>Мягкий слайд</translation>
+    </message>
+    <message>
+        <source>Cool Slide</source>
+        <translation>Холодный слайд</translation>
+    </message>
+    <message>
+        <source>Warm Cinema Print</source>
+        <translation>Тёплая кинокопия</translation>
+    </message>
+    <message>
+        <source>Teal and Amber Print</source>
+        <translation>Копия teal and amber</translation>
+    </message>
+    <message>
+        <source>Tungsten Night</source>
+        <translation>Ночь с лампами накаливания</translation>
+    </message>
+    <message>
+        <source>Bleach Bypass</source>
+        <translation>Без отбеливания</translation>
+    </message>
+    <message>
+        <source>Cross Processed</source>
+        <translation>Кросс-процесс</translation>
+    </message>
+    <message>
+        <source>Faded Archive</source>
+        <translation>Выцветший архив</translation>
+    </message>
+    <message>
+        <source>Classic Black and White</source>
+        <translation>Классический чёрно-белый</translation>
+    </message>
+    <message>
+        <source>High Contrast Black and White</source>
+        <translation>Контрастный чёрно-белый</translation>
+    </message>
+    <message>
+        <source>Soft Black and White</source>
+        <translation>Мягкий чёрно-белый</translation>
+    </message>
+</context>
+<context>
+    <name>kk::MergeProjectDialog</name>
+    <message>
+        <source>Choose...</source>
+        <translation>Выбрать...</translation>
+    </message>
+    <message>
+        <source>Merge Project Changes</source>
+        <translation>Объединить изменения проекта</translation>
+    </message>
+    <message>
+        <source>Brings another person&apos;s changes into the open project. Choose the version you both started from, and their project file.</source>
+        <translation>Переносит изменения другого человека в открытый проект. Выберите версию, с которой вы оба начинали, и файл проекта этого человека.</translation>
+    </message>
+    <message>
+        <source>Kinoklip projects (*.kkproj)</source>
+        <translation>Проекты Kinoklip (*.kkproj)</translation>
+    </message>
+    <message>
+        <source>Common start</source>
+        <translation>Общая основа</translation>
+    </message>
+    <message>
+        <source>Merge: the Version You Both Started From</source>
+        <translation>Объединение: общая исходная версия</translation>
+    </message>
+    <message>
+        <source>Their project</source>
+        <translation>Чужой проект</translation>
+    </message>
+    <message>
+        <source>Merge: Their Project</source>
+        <translation>Объединение: чужой проект</translation>
+    </message>
+    <message>
+        <source>Conflict</source>
+        <translation>Конфликт</translation>
+    </message>
+    <message>
+        <source>Mine</source>
+        <translation>Моё</translation>
+    </message>
+    <message>
+        <source>Theirs</source>
+        <translation>Чужое</translation>
+    </message>
+    <message>
+        <source>Use</source>
+        <translation>Использовать</translation>
+    </message>
+    <message>
+        <source>Their changes</source>
+        <translation>Чужие изменения</translation>
+    </message>
+    <message>
+        <source>Merge</source>
+        <translation>Объединение</translation>
+    </message>
+    <message>
+        <source>Their project has nothing that yours does not.</source>
+        <translation>В чужом проекте нет ничего, чего нет в вашем.</translation>
+    </message>
+    <message>
+        <source>No conflicts.</source>
+        <translation>Конфликтов нет.</translation>
+    </message>
+    <message>
+        <source>Choose a side for each conflict.</source>
+        <translation>Выберите сторону для каждого конфликта.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::MatteBrushOverlay</name>
+    <message>
+        <source>Paint Keep Stroke</source>
+        <translation>Мазок «оставить»</translation>
+    </message>
+    <message>
+        <source>Paint Remove Stroke</source>
+        <translation>Мазок «удалить»</translation>
+    </message>
+    <message>
+        <source>Erase Brush Strokes</source>
+        <translation>Стереть мазки кисти</translation>
+    </message>
+</context>
+<context>
+    <name>kk::render::model3d</name>
+    <message>
+        <source>Only OBJ, glTF, GLB and FBX models can be read.</source>
+        <translation>Читаются только модели OBJ, glTF, GLB и FBX.</translation>
+    </message>
+    <message>
+        <source>A material file could not be read.</source>
+        <translation>Не удалось прочитать файл материалов.</translation>
+    </message>
+    <message>
+        <source>A picture of the model could not be read: %1</source>
+        <translation>Не удалось прочитать изображение модели: %1</translation>
+    </message>
+    <message>
+        <source>The model has too many triangles (more than a million).</source>
+        <translation>В модели слишком много треугольников (больше миллиона).</translation>
+    </message>
+    <message>
+        <source>The file is not a glTF model or is damaged.</source>
+        <translation>Файл не является моделью glTF или повреждён.</translation>
+    </message>
+    <message>
+        <source>This model is compressed (%1), which is not supported. Export it without compression.</source>
+        <translation>Модель сжата (%1), это не поддерживается. Экспортируйте её без сжатия.</translation>
+    </message>
+    <message>
+        <source>A data file of the model is missing or too short.</source>
+        <translation>Файл данных модели отсутствует или обрезан.</translation>
+    </message>
+    <message>
+        <source>The model file is too large (over 256 MB).</source>
+        <translation>Файл модели слишком велик (больше 256 МБ).</translation>
+    </message>
+    <message>
+        <source>The model file could not be read.</source>
+        <translation>Не удалось прочитать файл модели.</translation>
+    </message>
+    <message>
+        <source>The file has no triangles to show.</source>
+        <translation>В файле нет треугольников для показа.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::render::model3d::GltfReader</name>
+    <message>
+        <source>The model has too many morph shapes; some are left out.</source>
+        <translation>В модели слишком много морф-форм; часть пропущена.</translation>
+    </message>
+    <message>
+        <source>A picture of the model could not be read: %1</source>
+        <translation>Не удалось прочитать изображение модели: %1</translation>
+    </message>
+    <message>
+        <source>The model has too many triangles (more than a million).</source>
+        <translation>В модели слишком много треугольников (больше миллиона).</translation>
+    </message>
+    <message>
+        <source>A damaged part of the model is left out.</source>
+        <translation>Повреждённая часть модели пропущена.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::PageBar</name>
+    <message>
+        <source>Switch page</source>
+        <translation>Сменить страницу</translation>
+    </message>
+</context>
+<context>
+    <name>kk::update::UpdateDialog</name>
+    <message>
+        <source>Close</source>
+        <translation>Закрыть</translation>
+    </message>
+    <message>
+        <source>Check for Updates</source>
+        <translation>Проверить обновления</translation>
+    </message>
+    <message>
+        <source>Check for updates automatically</source>
+        <translation>Проверять обновления автоматически</translation>
+    </message>
+    <message>
+        <source>Off by default. When on, Kinoklip asks GitHub once a day, a few seconds after start.</source>
+        <translation>По умолчанию выключено. Если включено, Kinoklip раз в день, через несколько секунд после запуска, спрашивает GitHub.</translation>
+    </message>
+    <message>
+        <source>Update and Restart</source>
+        <translation>Обновить и перезапустить</translation>
+    </message>
+    <message>
+        <source>Open Release Page</source>
+        <translation>Открыть страницу выпуска</translation>
+    </message>
+    <message>
+        <source>Checking for a newer version…</source>
+        <translation>Проверка новой версии…</translation>
+    </message>
+    <message>
+        <source>Could not check for updates: %1</source>
+        <translation>Не удалось проверить обновления: %1</translation>
+    </message>
+    <message>
+        <source>no release found</source>
+        <translation>выпуск не найден</translation>
+    </message>
+    <message>
+        <source>Kinoklip is up to date (%1).</source>
+        <translation>У вас последняя версия Kinoklip (%1).</translation>
+    </message>
+    <message>
+        <source>A newer version is available: %1.</source>
+        <translation>Доступна новая версия: %1.</translation>
+    </message>
+    <message>
+        <source>Your own files are in Kinoklip&apos;s folder, so it is not updated from here. Move them out, or download the new version from the release page.</source>
+        <translation>В папке Kinoklip есть ваши файлы, поэтому она не обновляется отсюда. Переместите их или скачайте новую версию со страницы выпуска.</translation>
+    </message>
+    <message>
+        <source>This release has no checksummed package, so it cannot be installed from here.</source>
+        <translation>В этом выпуске нет пакета с контрольной суммой, поэтому установить его отсюда нельзя.</translation>
+    </message>
+    <message>
+        <source>On Linux, update the AppImage with Gear Lever or AppImageUpdate; other systems: open the release page.</source>
+        <translation>В Linux обновляйте AppImage через Gear Lever или AppImageUpdate; в других системах откройте страницу выпуска.</translation>
+    </message>
+    <message>
+        <source>Downloading %1…</source>
+        <translation>Скачивание %1…</translation>
+    </message>
+    <message>
+        <source>The update was not installed: %1</source>
+        <translation>Обновление не установлено: %1</translation>
+    </message>
+    <message>
+        <source>Update cancelled. The downloaded file is checked and ready; run Update and Restart again.</source>
+        <translation>Обновление отменено. Скачанный файл проверен и готов; снова выберите «Обновить и перезапустить».</translation>
+    </message>
+    <message>
+        <source>Could not start the update helper. Install the downloaded file by hand: %1</source>
+        <translation>Не удалось запустить помощник обновления. Установите скачанный файл вручную: %1</translation>
+    </message>
+</context>
+<context>
+    <name>kk::aiframes</name>
+    <message>
+        <source>Makes the frames between two frames for smooth slow motion.</source>
+        <translation>Создаёт кадры между двумя кадрами для плавной замедленной съёмки.</translation>
+    </message>
+    <message>
+        <source>Far slower than real time on most computers. The file is a conversion of the authors&apos; model, published on Hugging Face by another person.</source>
+        <translation>На большинстве компьютеров намного медленнее реального времени. Файл: конверсия модели авторов, опубликованная на Hugging Face другим человеком.</translation>
+    </message>
+    <message>
+        <source>Enlarges a small clip and rebuilds its detail.</source>
+        <translation>Увеличивает маленький клип и восстанавливает детали.</translation>
+    </message>
+    <message>
+        <source>The AI model could not make the picture.</source>
+        <translation>Модель ИИ не смогла создать кадр.</translation>
+    </message>
+    <message>
+        <source>The AI model cannot be loaded: %1</source>
+        <translation>Не удаётся загрузить модель ИИ: %1</translation>
+    </message>
+    <message>
+        <source>This build of Kinoklip has no AI runtime.</source>
+        <translation>В этой сборке Kinoklip нет среды выполнения ИИ.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::aiframes::FrameService</name>
+    <message>
+        <source>This build of Kinoklip has no AI runtime.</source>
+        <translation>В этой сборке Kinoklip нет среды выполнения ИИ.</translation>
+    </message>
+    <message>
+        <source>The AI model is not installed.</source>
+        <translation>Модель ИИ не установлена.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::merge</name>
+    <message>
+        <source>position or length</source>
+        <translation>позиция или длина</translation>
+    </message>
+    <message>
+        <source>grade</source>
+        <translation>градация</translation>
+    </message>
+    <message>
+        <source>effects</source>
+        <translation>эффекты</translation>
+    </message>
+    <message>
+        <source>name</source>
+        <translation>название</translation>
+    </message>
+    <message>
+        <source>changed: %1</source>
+        <translation>изменено: %1</translation>
+    </message>
+    <message>
+        <source>%1: removed</source>
+        <translation>%1: удалено</translation>
+    </message>
+    <message>
+        <source>%1: added</source>
+        <translation>%1: добавлено</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1: %2</translation>
+    </message>
+    <message>
+        <source>removed</source>
+        <translation>удалено</translation>
+    </message>
+    <message>
+        <source>added</source>
+        <translation>добавлено</translation>
+    </message>
+    <message>
+        <source>%1, clip &quot;%2&quot; at frame %3</source>
+        <translation>%1, клип &quot;%2&quot; на кадре %3</translation>
+    </message>
+    <message>
+        <source>keep my clip in this place</source>
+        <translation>оставить здесь мой клип</translation>
+    </message>
+    <message>
+        <source>keep their clip in this place</source>
+        <translation>оставить здесь чужой клип</translation>
+    </message>
+    <message>
+        <source>%1, track %2</source>
+        <translation>%1, дорожка %2</translation>
+    </message>
+    <message>
+        <source>changed</source>
+        <translation>изменено</translation>
+    </message>
+    <message>
+        <source>%1, marker at frame %2</source>
+        <translation>%1, маркер на кадре %2</translation>
+    </message>
+    <message>
+        <source>A single-file project cannot be merged; unpack it first.</source>
+        <translation>Проект в одном файле нельзя объединить; сначала распакуйте его.</translation>
+    </message>
+    <message>
+        <source>One of the files is not a Kinoklip project.</source>
+        <translation>Один из файлов не является проектом Kinoklip.</translation>
+    </message>
+    <message>
+        <source>Bin &quot;%1&quot;</source>
+        <translation>Папка &quot;%1&quot;</translation>
+    </message>
+    <message>
+        <source>Media &quot;%1&quot;</source>
+        <translation>Медиафайл &quot;%1&quot;</translation>
+    </message>
+    <message>
+        <source>Smart bin &quot;%1&quot;</source>
+        <translation>Умная папка &quot;%1&quot;</translation>
+    </message>
+</context>
+<context>
+    <name>kk::online::Iconify</name>
+    <message>
+        <source>One-color icons: White</source>
+        <translation>Одноцветные значки: белые</translation>
+    </message>
+    <message>
+        <source>Color of one-color icons</source>
+        <translation>Цвет одноцветных значков</translation>
+    </message>
+    <message>
+        <source>One-color icons: Black</source>
+        <translation>Одноцветные значки: чёрные</translation>
+    </message>
+    <message>
+        <source>The service sent an answer Kinoklip could not read.</source>
+        <translation>Сервис прислал ответ, который Kinoklip не смог прочитать.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::remote::Computer</name>
+    <message>
+        <source>A shared folder needs its path here and there.</source>
+        <translation>Для общей папки нужен путь здесь и там.</translation>
+    </message>
+    <message>
+        <source>Give the computer a name.</source>
+        <translation>Дайте компьютеру имя.</translation>
+    </message>
+    <message>
+        <source>Give the path of Kinoklip on that computer.</source>
+        <translation>Укажите путь к Kinoklip на том компьютере.</translation>
+    </message>
+    <message>
+        <source>The host is a name from your ssh config or user@address.</source>
+        <translation>Хост: это имя из вашей конфигурации SSH или user@address.</translation>
+    </message>
+    <message>
+        <source>The paths of a shared folder must be absolute.</source>
+        <translation>Пути общей папки должны быть абсолютными.</translation>
+    </message>
+    <message>
+        <source>The work folder may contain only letters, digits, and _ . - /</source>
+        <translation>Рабочая папка может содержать только буквы, цифры и _ . - /</translation>
+    </message>
+</context>
+<context>
+    <name>kk::render::model3d::detail::FbxReader</name>
+    <message>
+        <source>A picture of the model could not be read: %1</source>
+        <translation>Не удалось прочитать изображение модели: %1</translation>
+    </message>
+    <message>
+        <source>The model has too many triangles (more than a million).</source>
+        <translation>В модели слишком много треугольников (больше миллиона).</translation>
+    </message>
+</context>
+<context>
+    <name>kk::render::model3d::detail</name>
+    <message>
+        <source>The file is not an FBX model or is damaged.</source>
+        <translation>Файл не является моделью FBX или повреждён.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::support</name>
+    <message>
+        <source>Support Kinoklip</source>
+        <translation>Поддержать Kinoklip</translation>
+    </message>
+    <message>
+        <source>Kinoklip is free and made by one person. If it helps you, a small tip on Ko-fi keeps it going.</source>
+        <translation>Kinoklip бесплатен и создаётся одним человеком. Если он вам помогает, небольшие чаевые на Ko-fi поддержат его.</translation>
+    </message>
+    <message>
+        <source>Support on Ko-fi</source>
+        <translation>Поддержать на Ko-fi</translation>
+    </message>
+    <message>
+        <source>Not Now</source>
+        <translation>Не сейчас</translation>
+    </message>
+    <message>
+        <source>Never Remind Me Again</source>
+        <translation>Больше не напоминать</translation>
+    </message>
+</context>
+<context>
+    <name>kk::textexpr::Program</name>
+    <message>
+        <source>The formula is empty</source>
+        <translation>Формула пуста</translation>
+    </message>
+    <message>
+        <source>The formula is too long</source>
+        <translation>Формула слишком длинная</translation>
+    </message>
+    <message>
+        <source>The formula is not valid</source>
+        <translation>Формула недопустима</translation>
+    </message>
+</context>
+<context>
+    <name>kk::textexpr::TextParser</name>
+    <message>
+        <source>The formula is empty</source>
+        <translation>Формула пуста</translation>
+    </message>
+    <message>
+        <source>The formula is nested too deeply</source>
+        <translation>Формула слишком глубоко вложена</translation>
+    </message>
+    <message>
+        <source>A piece between &quot;..&quot; is empty</source>
+        <translation>Часть между &quot;..&quot; пуста</translation>
+    </message>
+    <message>
+        <source>A quoted text is not closed</source>
+        <translation>Текст в кавычках не закрыт</translation>
+    </message>
+    <message>
+        <source>%1 takes %2 to %3 arguments</source>
+        <translation>%1 принимает от %2 до %3 аргументов</translation>
+    </message>
+    <message>
+        <source>%1 needs a quoted format first, like &quot;%.1f&quot;</source>
+        <translation>%1 сначала требует формат в кавычках, например &quot;%.1f&quot;</translation>
+    </message>
+    <message>
+        <source>The second argument of timer is &quot;down&quot; or &quot;up&quot;</source>
+        <translation>Второй аргумент timer: &quot;down&quot; или &quot;up&quot;</translation>
+    </message>
+    <message>
+        <source>Unknown conversion in the format; use %d %f %e %g %x %s or %%</source>
+        <translation>Неизвестное преобразование в формате; используйте %d %f %e %g %x %s или %%</translation>
+    </message>
+    <message>
+        <source>The format has %1 value(s) but %2 are given</source>
+        <translation>В формате %1 значений, а задано %2</translation>
+    </message>
+</context>
+<context>
+    <name>kk::update::Updater</name>
+    <message>
+        <source>The answer of the update server could not be read.</source>
+        <translation>Не удалось прочитать ответ сервера обновлений.</translation>
+    </message>
+    <message>
+        <source>This release has no checksum file, so the download cannot be verified.</source>
+        <translation>В этом выпуске нет файла контрольных сумм, поэтому загрузку нельзя проверить.</translation>
+    </message>
+    <message>
+        <source>The checksum file could not be read.</source>
+        <translation>Не удалось прочитать файл контрольных сумм.</translation>
+    </message>
+    <message>
+        <source>The file could not be saved.</source>
+        <translation>Не удалось сохранить файл.</translation>
+    </message>
+    <message>
+        <source>The download does not match its checksum and was discarded.</source>
+        <translation>Загрузка не совпала с контрольной суммой и была удалена.</translation>
     </message>
 </context>
 </TS>

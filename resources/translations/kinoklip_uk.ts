@@ -812,6 +812,90 @@ The program was probably closed by the system because the computer ran out of me
         <source>Press Generate AI Fill. Background that other frames show is used first; only the rest is painted by the model.</source>
         <translation>Натисніть «Створити заповнення ШІ». Спочатку береться тло, видиме в інших кадрах; модель малює лише решту.</translation>
     </message>
+    <message>
+        <source>%n unused media pool item was left out.</source>
+        <translation>Пропущено невикористаних елементів медіапулу: %n.</translation>
+    </message>
+    <message>
+        <source>%n unused media pool items were left out.</source>
+        <translation>Пропущено невикористаних елементів медіапулу: %n.</translation>
+    </message>
+    <message>
+        <source>%n file was trimmed without recoding.</source>
+        <translation>Обрізано без перекодування файлів: %n.</translation>
+    </message>
+    <message>
+        <source>%n files were trimmed without recoding.</source>
+        <translation>Обрізано без перекодування файлів: %n.</translation>
+    </message>
+    <message>
+        <source>Input Color Space</source>
+        <translation>Вхідний колірний простір</translation>
+    </message>
+    <message>
+        <source>Vim edit</source>
+        <translation>Правка Vim</translation>
+    </message>
+    <message>
+        <source>only shape masks can follow a subject</source>
+        <translation>стежити за об’єктом можуть лише фігурні маски</translation>
+    </message>
+    <message>
+        <source>the node is locked</source>
+        <translation>нод заблоковано</translation>
+    </message>
+    <message>
+        <source>there are no frames in that direction</source>
+        <translation>у цьому напрямку немає кадрів</translation>
+    </message>
+    <message>
+        <source>there is no picture to follow</source>
+        <translation>немає зображення для стеження</translation>
+    </message>
+    <message>
+        <source>the mask has no shape yet</source>
+        <translation>маска ще не має форми</translation>
+    </message>
+    <message>
+        <source>Generate Fill</source>
+        <translation>Створити заливку</translation>
+    </message>
+    <message>
+        <source>Generate AI Fill</source>
+        <translation>Створити заповнення ШІ</translation>
+    </message>
+    <message>
+        <source>Press Generate Fill. Background that other frames show is carried along with the camera; no model is used.</source>
+        <translation>Натисніть «Створити заливку». Тло, видиме в інших кадрах, переноситься разом із камерою; модель не використовується.</translation>
+    </message>
+    <message>
+        <source>The fill is ready.</source>
+        <translation>Заливку готово.</translation>
+    </message>
+    <message>
+        <source>No project is open.</source>
+        <translation>Немає відкритого проєкту.</translation>
+    </message>
+    <message>
+        <source>Unknown export preset.</source>
+        <translation>Невідомий пресет експорту.</translation>
+    </message>
+    <message>
+        <source>Choose a file name and a folder.</source>
+        <translation>Виберіть ім’я файлу й теку.</translation>
+    </message>
+    <message>
+        <source>Nothing to render: the timeline is empty.</source>
+        <translation>Нічого рендерити: таймлайн порожній.</translation>
+    </message>
+    <message>
+        <source>Estimating the depth of the clip in the background...</source>
+        <translation>Оцінювання глибини кліпу у фоні...</translation>
+    </message>
+    <message>
+        <source>Ready. Frames not estimated yet show the unprocessed picture and fill in while you work; the final render waits for every frame.</source>
+        <translation>Готово. Ще не оцінені кадри показують необроблене зображення й заповнюються під час роботи; фінальний рендер чекає на всі кадри.</translation>
+    </message>
 </context>
 <context>
     <name>TimelineRepair</name>
@@ -2264,6 +2348,282 @@ The program was probably closed by the system because the computer ran out of me
     <message>
         <source>Online Resources</source>
         <translation>Інтернет-ресурси</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation>Друк</translation>
+    </message>
+    <message>
+        <source>Fade</source>
+        <translation>Проява</translation>
+    </message>
+    <message>
+        <source>Rise</source>
+        <translation>Підйом</translation>
+    </message>
+    <message>
+        <source>Fall</source>
+        <translation>Падіння</translation>
+    </message>
+    <message>
+        <source>Slide</source>
+        <translation>Зсув</translation>
+    </message>
+    <message>
+        <source>Pop</source>
+        <translation>Сплеск</translation>
+    </message>
+    <message>
+        <source>Bounce</source>
+        <translation>Відскок</translation>
+    </message>
+    <message>
+        <source>Spin</source>
+        <translation>Обертання</translation>
+    </message>
+    <message>
+        <source>s</source>
+        <translation>с</translation>
+    </message>
+    <message>
+        <source>Animate In</source>
+        <translation>Анімація появи</translation>
+    </message>
+    <message>
+        <source>In Length</source>
+        <translation>Тривалість появи</translation>
+    </message>
+    <message>
+        <source>Animate Out</source>
+        <translation>Анімація зникнення</translation>
+    </message>
+    <message>
+        <source>Out Length</source>
+        <translation>Тривалість зникнення</translation>
+    </message>
+    <message>
+        <source>Animate By</source>
+        <translation>Анімувати за</translation>
+    </message>
+    <message>
+        <source>Letter</source>
+        <translation>Літерами</translation>
+    </message>
+    <message>
+        <source>Word</source>
+        <translation>Словами</translation>
+    </message>
+    <message>
+        <source>Line</source>
+        <translation>Лінія</translation>
+    </message>
+    <message>
+        <source>Order</source>
+        <translation>Порядок</translation>
+    </message>
+    <message>
+        <source>Forward</source>
+        <translation>Вперед</translation>
+    </message>
+    <message>
+        <source>Backward</source>
+        <translation>Назад</translation>
+    </message>
+    <message>
+        <source>From the Center</source>
+        <translation>Від центру</translation>
+    </message>
+    <message>
+        <source>Random</source>
+        <translation>Випадково</translation>
+    </message>
+    <message>
+        <source>Material</source>
+        <translation>Матеріал</translation>
+    </message>
+    <message>
+        <source>Basic</source>
+        <translation>Простий</translation>
+    </message>
+    <message>
+        <source>Standard (PBR)</source>
+        <translation>Стандартний (PBR)</translation>
+    </message>
+    <message>
+        <source>Basic is the plain surface with a highlight; Standard is physically based, with metalness and roughness</source>
+        <translation>Простий — звичайна поверхня з відблиском; Стандартний — фізично коректний, з металевістю та шорсткістю</translation>
+    </message>
+    <message>
+        <source>Metalness</source>
+        <translation>Металевість</translation>
+    </message>
+    <message>
+        <source>Standard material: 0 is plastic or wood, 1 is bare metal</source>
+        <translation>Стандартний матеріал: 0 — пластик чи дерево, 1 — голий метал</translation>
+    </message>
+    <message>
+        <source>Roughness</source>
+        <translation>Шорсткість</translation>
+    </message>
+    <message>
+        <source>Standard material: a low number is polished, a high number is matt</source>
+        <translation>Стандартний матеріал: мале значення — полірований, велике — матовий</translation>
+    </message>
+    <message>
+        <source>Emission Color</source>
+        <translation>Колір світіння</translation>
+    </message>
+    <message>
+        <source>The colour of the light the surface gives off itself</source>
+        <translation>Колір світла, яке випромінює сама поверхня</translation>
+    </message>
+    <message>
+        <source>Emission</source>
+        <translation>Світіння</translation>
+    </message>
+    <message>
+        <source>How strongly the surface glows by itself; it shows without any light</source>
+        <translation>Наскільки сильно поверхня світиться сама; видно без жодного світла</translation>
+    </message>
+    <message>
+        <source>Foreground</source>
+        <translation>Передній план</translation>
+    </message>
+    <message>
+        <source>Channel</source>
+        <translation>Канал</translation>
+    </message>
+    <message>
+        <source>Luma</source>
+        <translation>Яскравість</translation>
+    </message>
+    <message>
+        <source>Red</source>
+        <translation>Червоний</translation>
+    </message>
+    <message>
+        <source>Green</source>
+        <translation>Зелений</translation>
+    </message>
+    <message>
+        <source>Blue</source>
+        <translation>Синій</translation>
+    </message>
+    <message>
+        <source>Normalize</source>
+        <translation>Нормалізувати</translation>
+    </message>
+    <message>
+        <source>Black Point</source>
+        <translation>Точка чорного</translation>
+    </message>
+    <message>
+        <source>White Point</source>
+        <translation>Точка білого</translation>
+    </message>
+    <message>
+        <source>Black and White</source>
+        <translation>Чорно-біле</translation>
+    </message>
+    <message>
+        <source>Threshold</source>
+        <translation>Поріг</translation>
+    </message>
+    <message>
+        <source>Show Pre-processed</source>
+        <translation>Показати попередньо оброблене</translation>
+    </message>
+    <message>
+        <source>Pre-process</source>
+        <translation>Попередня обробка</translation>
+    </message>
+    <message>
+        <source>The colour channel the tracker matches on</source>
+        <translation>Колірний канал, за яким трекер шукає збіги</translation>
+    </message>
+    <message>
+        <source>Subtracts the local brightness and divides by the local contrast, so lighting changes and shadows do not pull the track</source>
+        <translation>Віднімає локальну яскравість і ділить на локальний контраст, щоб зміна освітлення і тіні не збивали трекінг</translation>
+    </message>
+    <message>
+        <source>Match on a black and white picture: values at or above Threshold are white</source>
+        <translation>Зіставлення за чорно-білим зображенням: значення не нижче порога стають білими</translation>
+    </message>
+    <message>
+        <source>The viewer shows the picture the tracker sees; the output is unchanged</source>
+        <translation>Перегляд показує зображення, яке бачить трекер; вихід не змінюється</translation>
+    </message>
+    <message>
+        <source>Dolby Digital (AC-3)</source>
+        <translation>Dolby Digital (AC-3)</translation>
+    </message>
+    <message>
+        <source>AMD AMF</source>
+        <translation>AMD AMF</translation>
+    </message>
+    <message>
+        <source>Windows Media Foundation</source>
+        <translation>Windows Media Foundation</translation>
+    </message>
+    <message>
+        <source>Apple VideoToolbox</source>
+        <translation>Apple VideoToolbox</translation>
+    </message>
+    <message>
+        <source>The extra parameter &quot;%1&quot; is not allowed: it reads or writes a file.</source>
+        <translation>Додатковий параметр «%1» не дозволено: він читає або записує файл.</translation>
+    </message>
+    <message>
+        <source>Input Channel</source>
+        <translation>Вхідний канал</translation>
+    </message>
+    <message>
+        <source>All Channels</source>
+        <translation>Усі канали</translation>
+    </message>
+    <message>
+        <source>Channel %1</source>
+        <translation>Канал %1</translation>
+    </message>
+    <message>
+        <source>Arm Together with the Armed Tracks</source>
+        <translation>Ставити на запис разом із готовими доріжками</translation>
+    </message>
+    <message>
+        <source>Monitor Input (Use Headphones)</source>
+        <translation>Моніторинг входу (у навушниках)</translation>
+    </message>
+    <message>
+        <source>Timelines (*.otio *.fcpxml *.edl *.drp *.drt *.OTIO *.FCPXML *.EDL *.DRP *.DRT);;OpenTimelineIO (*.otio *.OTIO);;FCPXML (*.fcpxml *.FCPXML);;CMX3600 EDL (*.edl *.EDL);;All files (*)</source>
+        <translation>Таймлайни (*.otio *.fcpxml *.edl *.drp *.drt *.OTIO *.FCPXML *.EDL *.DRP *.DRT);;OpenTimelineIO (*.otio *.OTIO);;FCPXML (*.fcpxml *.FCPXML);;CMX3600 EDL (*.edl *.EDL);;Усі файли (*)</translation>
+    </message>
+    <message>
+        <source>Change Project Resolution</source>
+        <translation>Змінити роздільність проєкту</translation>
+    </message>
+    <message>
+        <source>Change the project frame rate to %1 fps and the resolution to %2 to match them? Once a timeline has clips, its frame rate cannot change.</source>
+        <translation>Змінити частоту кадрів проєкту на %1 fps і роздільність на %2, щоб вони збігалися? Коли на таймлайні є кліпи, його частоту кадрів уже не можна змінити.</translation>
+    </message>
+    <message>
+        <source>Change the project resolution to %1 to match them?</source>
+        <translation>Змінити роздільність проєкту на %1, щоб вона збігалася?</translation>
+    </message>
+    <message>
+        <source>Steady over Time</source>
+        <translation>Стабільність у часі</translation>
+    </message>
+    <message>
+        <source>Depth Quality</source>
+        <translation>Якість глибини</translation>
+    </message>
+    <message>
+        <source>Preview (fast)</source>
+        <translation>Перегляд (швидко)</translation>
+    </message>
+    <message>
+        <source>Full (slow)</source>
+        <translation>Повна (повільно)</translation>
     </message>
 </context>
 <context>
@@ -3908,6 +4268,62 @@ The program was probably closed by the system because the computer ran out of me
         <source>Expand View gives the timeline viewer the full height of the Edit page, beside the timeline (for vertical video); Shrink View puts it back above the timeline.</source>
         <translation>«Розгорнути перегляд» дає вікну перегляду таймлайна всю висоту сторінки монтажу поруч із таймлайном (для вертикального відео); «Згорнути перегляд» повертає його над таймлайн.</translation>
     </message>
+    <message>
+        <source>Copies, moves or transcodes the media of the project, of timelines or of selected clips into a folder, all of it or only what is used.</source>
+        <translation>Копіює, переміщує або транскодує медіа проєкту, таймлайнів чи вибраних кліпів у теку: усе або лише використане.</translation>
+    </message>
+    <message>
+        <source>Copies the project and every media file it uses into one archive folder (.dra): all media or only what the timelines use, trimmed with handles if you wish, with the proxy media, optimized media and render cache if you ask for them.</source>
+        <translation>Копіює проєкт і всі його медіафайли в одну архівну теку (.dra): усі медіа або лише використані в таймлайнах, за бажанням обрізані із запасом, а також проксі, оптимізовані медіа й кеш рендеру, якщо вибрати.</translation>
+    </message>
+    <message>
+        <source>Brings the changes another person made to a copy of this project into it; where both changed the same thing, you choose.</source>
+        <translation>Переносить зміни, зроблені іншою людиною в копії цього проєкту; якщо обидва змінили те саме, вибираєте ви.</translation>
+    </message>
+    <message>
+        <source>Renders the timeline with a preset to a file name and folder you choose, without opening the Deliver page.</source>
+        <translation>Рендерить таймлайн із пресетом у вибрані файл і теку, не відкриваючи сторінку «Виведення».</translation>
+    </message>
+    <message>
+        <source>Shows warp points on the selected sound clips: drag them to stretch or squeeze the sound without changing its pitch.</source>
+        <translation>Показує точки деформації на вибраних звукових кліпах: перетягуйте їх, щоб розтягнути чи стиснути звук без зміни висоти тону.</translation>
+    </message>
+    <message>
+        <source>Finds the bars of the selected music clip so its end can be dragged to a new length.</source>
+        <translation>Знаходить такти вибраного музичного кліпу, щоб його кінець можна було тягнути до нової довжини.</translation>
+    </message>
+    <message>
+        <source>Draws the whole program like DaVinci Resolve 21: the Kinoklip widget style, colour scheme and icons with Resolve&apos;s page layouts. Off keeps your own style, colours and icons. Applies after a restart.</source>
+        <translation>Оформлює всю програму як DaVinci Resolve 21: стиль віджетів, колірну схему та значки Kinoklip із розташуванням сторінок як у Resolve. Якщо вимкнено, лишаються ваші стиль, кольори та значки. Застосовується після перезапуску.</translation>
+    </message>
+    <message>
+        <source>Adds a VCA group to the mixer: one fader that moves the level of several tracks together.</source>
+        <translation>Додає в мікшер VCA-групу: один фейдер, що змінює рівень кількох доріжок разом.</translation>
+    </message>
+    <message>
+        <source>Shows or hides the page navigation (the bar at the bottom or the switcher in the menu bar) to give the pages more room; the page shortcuts keep working.</source>
+        <translation>Показує або приховує навігацію сторінками (панель унизу чи перемикач у рядку меню), щоб дати сторінкам більше місця; гарячі клавіші сторінок і далі працюють.</translation>
+    </message>
+    <message>
+        <source>Shows an icon and the name for every page in the page bar.</source>
+        <translation>Показує значок і назву кожної сторінки на панелі сторінок.</translation>
+    </message>
+    <message>
+        <source>Shows only the icons in the page bar, which makes the bar much shorter.</source>
+        <translation>Показує на панелі сторінок лише значки, і панель стає значно коротшою.</translation>
+    </message>
+    <message>
+        <source>Puts the page buttons in a bar at the bottom of the window, as in DaVinci Resolve.</source>
+        <translation>Розміщує кнопки сторінок на панелі внизу вікна, як у DaVinci Resolve.</translation>
+    </message>
+    <message>
+        <source>Puts a drop-down page switcher at the right end of the menu bar and removes the bar at the bottom, so the timeline gets the height. Not available with a global (desktop) menu bar.</source>
+        <translation>Розміщує випадний перемикач сторінок праворуч у рядку меню та прибирає нижню панель, тож таймлайн отримує її висоту. Недоступно з глобальним рядком меню.</translation>
+    </message>
+    <message>
+        <source>Opens the Kinoklip page on Ko-fi, where you can support the project, in the web browser.</source>
+        <translation>Відкриває в браузері сторінку Kinoklip на Ko-fi, де можна підтримати проєкт.</translation>
+    </message>
 </context>
 <context>
     <name>kk::ActionRegistry</name>
@@ -4265,6 +4681,26 @@ The program was probably closed by the system because the computer ran out of me
         <source>AI tool: Object Removal fill</source>
         <translation>Інструмент ШІ: заповнення при видаленні об’єктів</translation>
     </message>
+    <message>
+        <source>AI tool: Depth Map, Rack Focus and Relight</source>
+        <translation>ШІ-інструмент: карта глибини, переведення фокуса та переосвітлення</translation>
+    </message>
+    <message>
+        <source>AI tool: Speed Warp</source>
+        <translation>ШІ-інструмент: Speed Warp</translation>
+    </message>
+    <message>
+        <source>AI tool: Super Scale</source>
+        <translation>ШІ-інструмент: Super Scale</translation>
+    </message>
+    <message>
+        <source>Clear AI Picture Cache</source>
+        <translation>Очистити кеш ШІ-кадрів</translation>
+    </message>
+    <message>
+        <source>Delete the saved Speed Warp and Super Scale pictures. They are made again when needed.</source>
+        <translation>Видалити збережені кадри Speed Warp і Super Scale. За потреби вони створюються знову.</translation>
+    </message>
 </context>
 <context>
     <name>kk::AiModelsPage</name>
@@ -4396,6 +4832,74 @@ The program was probably closed by the system because the computer ran out of me
         <source>AI tool: Smart Reframe</source>
         <translation>Інструмент ШІ: Smart Reframe</translation>
     </message>
+    <message>
+        <source>AI tool: Depth Map, Rack Focus and Relight</source>
+        <translation>ШІ-інструмент: карта глибини, переведення фокуса та переосвітлення</translation>
+    </message>
+    <message>
+        <source>AI tool: Speed Warp</source>
+        <translation>ШІ-інструмент: Speed Warp</translation>
+    </message>
+    <message>
+        <source>AI tool: Super Scale</source>
+        <translation>ШІ-інструмент: Super Scale</translation>
+    </message>
+    <message>
+        <source>Clear AI Picture Cache</source>
+        <translation>Очистити кеш ШІ-кадрів</translation>
+    </message>
+    <message>
+        <source>Delete the saved Speed Warp and Super Scale pictures. They are made again when needed.</source>
+        <translation>Видалити збережені кадри Speed Warp і Super Scale. За потреби вони створюються знову.</translation>
+    </message>
+    <message>
+        <source>Download Magic Mask Models...</source>
+        <translation>Завантажити моделі Magic Mask...</translation>
+    </message>
+    <message>
+        <source>Download the two MobileSAM files Magic Mask needs. They are only downloaded when you ask.</source>
+        <translation>Завантажити два файли MobileSAM, потрібні для Magic Mask. Вони завантажуються лише на ваше прохання.</translation>
+    </message>
+    <message>
+        <source>Remove Magic Mask Models</source>
+        <translation>Видалити моделі Magic Mask</translation>
+    </message>
+    <message>
+        <source>Delete the downloaded Magic Mask models to free their disk space.</source>
+        <translation>Видалити завантажені моделі Magic Mask, щоб звільнити місце на диску.</translation>
+    </message>
+    <message>
+        <source>Remove Models</source>
+        <translation>Видалити моделі</translation>
+    </message>
+    <message>
+        <source>Remove the downloaded Magic Mask models? Magic Mask stops working until they are downloaded again.</source>
+        <translation>Видалити завантажені моделі Magic Mask? Magic Mask перестане працювати, доки їх не буде завантажено знову.</translation>
+    </message>
+    <message>
+        <source>Download the %1 model to this computer. It is only downloaded when you ask.</source>
+        <translation>Завантажити модель %1 на цей комп’ютер. Вона завантажується лише на ваше прохання.</translation>
+    </message>
+    <message>
+        <source>Remove the downloaded %1 model?</source>
+        <translation>Видалити завантажену модель %1?</translation>
+    </message>
+    <message>
+        <source>AI tool: Magic Mask</source>
+        <translation>ШІ-інструмент: Magic Mask</translation>
+    </message>
+    <message>
+        <source>Outlines a person or object that you click on and follows it through the clip, with a model that runs on this computer (two files).</source>
+        <translation>Виділяє людину або об&apos;єкт, на який ви клацнули, і стежить за ним у кліпі моделлю, що працює на цьому комп&apos;ютері (два файли).</translation>
+    </message>
+    <message>
+        <source>installed</source>
+        <translation>встановлена</translation>
+    </message>
+    <message>
+        <source>AI tool: Object Removal fill</source>
+        <translation>Інструмент ШІ: заповнення при видаленні об’єктів</translation>
+    </message>
 </context>
 <context>
     <name>kk::AnalyzerPanel</name>
@@ -4507,6 +5011,10 @@ The program was probably closed by the system because the computer ran out of me
         <source>Correlation %1</source>
         <translation>Кореляція %1</translation>
     </message>
+    <message>
+        <source>Hold</source>
+        <translation>Утримання</translation>
+    </message>
 </context>
 <context>
     <name>kk::AudioBounce</name>
@@ -4580,6 +5088,10 @@ The program was probably closed by the system because the computer ran out of me
     <message>
         <source>The microphone stopped delivering sound (%1).</source>
         <translation>Мікрофон перестав передавати звук (%1).</translation>
+    </message>
+    <message>
+        <source>Allow Kinoklip to use the microphone, then try again.</source>
+        <translation>Дозвольте Kinoklip використовувати мікрофон і спробуйте ще раз.</translation>
     </message>
 </context>
 <context>
@@ -4672,6 +5184,10 @@ The program was probably closed by the system because the computer ran out of me
         <source>Automatic (no input device)</source>
         <translation>Автоматично (без пристрою введення)</translation>
     </message>
+    <message>
+        <source>Voice-over records onto an armed audio track (the R button of the track) while the timeline plays. The input is only heard if you switch on Monitor Input (right-click R), so use headphones. Kinoklip measures the delay of the sound devices to line the take up with the picture; raise the extra latency if your voice comes in late.</source>
+        <translation>Закадровий голос записується на готову до запису аудіодоріжку (кнопка R доріжки) під час відтворення таймлайна. Вхід чути лише з увімкненим моніторингом входу (клацніть R правою кнопкою), тож користуйтеся навушниками. Kinoklip вимірює затримку звукових пристроїв, щоб сумістити дубль із зображенням; якщо голос запізнюється, збільште додаткову затримку.</translation>
+    </message>
 </context>
 <context>
     <name>kk::AudioPage</name>
@@ -4706,6 +5222,10 @@ The program was probably closed by the system because the computer ran out of me
     <message>
         <source>Timeline</source>
         <translation>Таймлайн</translation>
+    </message>
+    <message>
+        <source>Add VCA Group</source>
+        <translation>Додати VCA-групу</translation>
     </message>
 </context>
 <context>
@@ -5801,6 +6321,174 @@ The program was probably closed by the system because the computer ran out of me
     <message>
         <source>Add grit and overdrive, or crush the sound</source>
         <translation>Додати грубість і перевантаження або роздушити звук</translation>
+    </message>
+    <message>
+        <source>Above this level the band is turned down. 0 is never reached.</source>
+        <translation>Вище цього рівня смуга приглушується. 0 ніколи не досягається.</translation>
+    </message>
+    <message>
+        <source>Auto Pan</source>
+        <translation>Автопанорама</translation>
+    </message>
+    <message>
+        <source>Balance</source>
+        <translation>Баланс</translation>
+    </message>
+    <message>
+        <source>Channels</source>
+        <translation>Канали</translation>
+    </message>
+    <message>
+        <source>Compress the lows, mids and highs each on their own</source>
+        <translation>Стискає низи, середину та верхи окремо</translation>
+    </message>
+    <message>
+        <source>De-Hummer</source>
+        <translation>Придушення гулу</translation>
+    </message>
+    <message>
+        <source>Harmonics</source>
+        <translation>Гармоніки</translation>
+    </message>
+    <message>
+        <source>High Ratio</source>
+        <translation>Співвідношення ВЧ</translation>
+    </message>
+    <message>
+        <source>High Threshold</source>
+        <translation>Поріг ВЧ</translation>
+    </message>
+    <message>
+        <source>How deep the cuts are. 0 leaves the sound as it is.</source>
+        <translation>Глибина вирізів. 0 залишає звук без змін.</translation>
+    </message>
+    <message>
+        <source>How fast the bands are turned down.</source>
+        <translation>Наскільки швидко приглушуються смуги.</translation>
+    </message>
+    <message>
+        <source>How fast they come back.</source>
+        <translation>Наскільки швидко вони відновлюються.</translation>
+    </message>
+    <message>
+        <source>How many overtones are cut as well. A buzzing hum needs more.</source>
+        <translation>Скільки гармонік вирізати додатково. Дзижчачому гулу потрібно більше.</translation>
+    </message>
+    <message>
+        <source>How strong the effect is. 0 leaves the sound as it is.</source>
+        <translation>Сила ефекту. 0 залишає звук без змін.</translation>
+    </message>
+    <message>
+        <source>How strongly the band is held back above the threshold.</source>
+        <translation>Наскільки сильно смуга стримується вище порогу.</translation>
+    </message>
+    <message>
+        <source>Left on Both Sides</source>
+        <translation>Лівий на обидва боки</translation>
+    </message>
+    <message>
+        <source>Level of the band after compression.</source>
+        <translation>Рівень смуги після компресії.</translation>
+    </message>
+    <message>
+        <source>Low / Mid</source>
+        <translation>Низ / середина</translation>
+    </message>
+    <message>
+        <source>Low Ratio</source>
+        <translation>Співвідношення НЧ</translation>
+    </message>
+    <message>
+        <source>Low Threshold</source>
+        <translation>Поріг НЧ</translation>
+    </message>
+    <message>
+        <source>Lowers one side: below 0 the right one, above 0 the left one.</source>
+        <translation>Приглушує один бік: нижче 0 правий, вище 0 лівий.</translation>
+    </message>
+    <message>
+        <source>Mid / High</source>
+        <translation>Середина / верх</translation>
+    </message>
+    <message>
+        <source>Mid Ratio</source>
+        <translation>Співвідношення СЧ</translation>
+    </message>
+    <message>
+        <source>Mid Threshold</source>
+        <translation>Поріг СЧ</translation>
+    </message>
+    <message>
+        <source>Modulation</source>
+        <translation>Модуляція</translation>
+    </message>
+    <message>
+        <source>Mono</source>
+        <translation>Моно</translation>
+    </message>
+    <message>
+        <source>Multiband Compressor</source>
+        <translation>Багатосмуговий компресор</translation>
+    </message>
+    <message>
+        <source>Repair how the left and right channels are used</source>
+        <translation>Виправляє використання лівого та правого каналів</translation>
+    </message>
+    <message>
+        <source>Right on Both Sides</source>
+        <translation>Правий на обидва боки</translation>
+    </message>
+    <message>
+        <source>Stereo</source>
+        <translation>Стерео</translation>
+    </message>
+    <message>
+        <source>Stereo Fixer</source>
+        <translation>Виправлення стерео</translation>
+    </message>
+    <message>
+        <source>Swap Left and Right</source>
+        <translation>Поміняти лівий і правий</translation>
+    </message>
+    <message>
+        <source>Take mains hum and its overtones out of a recording</source>
+        <translation>Прибирає із запису мережевий гул і його гармоніки</translation>
+    </message>
+    <message>
+        <source>The pitch of the hum: 50 Hz in Europe and much of Asia, 60 Hz in America.</source>
+        <translation>Частота гулу: 50 Гц у Європі та більшій частині Азії, 60 Гц в Америці.</translation>
+    </message>
+    <message>
+        <source>Tremolo</source>
+        <translation>Тремоло</translation>
+    </message>
+    <message>
+        <source>Tremolo moves the level, Auto Pan moves the sound from side to side, Vibrato wobbles the pitch.</source>
+        <translation>Тремоло змінює рівень, автопанорама рухає звук з боку в бік, вібрато коливає висоту тону.</translation>
+    </message>
+    <message>
+        <source>Tremolo, auto pan or vibrato</source>
+        <translation>Тремоло, автопанорама чи вібрато</translation>
+    </message>
+    <message>
+        <source>Use one side for both when a microphone was recorded on one channel only.</source>
+        <translation>Використовує один бік для обох, якщо мікрофон записано лише в один канал.</translation>
+    </message>
+    <message>
+        <source>Vibrato</source>
+        <translation>Вібрато</translation>
+    </message>
+    <message>
+        <source>Waves per second.</source>
+        <translation>Хвиль за секунду.</translation>
+    </message>
+    <message>
+        <source>Where the high band begins.</source>
+        <translation>Де починається смуга ВЧ.</translation>
+    </message>
+    <message>
+        <source>Where the low band ends.</source>
+        <translation>Де закінчується смуга НЧ.</translation>
     </message>
 </context>
 <context>
@@ -7176,6 +7864,18 @@ Thank you for watching</source>
     <message>
         <source>Name and role slide in at the lower left, and out again</source>
         <translation>Ім’я та роль заїжджають ліворуч унизу й виїжджають назад</translation>
+    </message>
+    <message>
+        <source>Distortion</source>
+        <translation>Спотворення</translation>
+    </message>
+    <message>
+        <source>Lens Correction</source>
+        <translation>Корекція об’єктива</translation>
+    </message>
+    <message>
+        <source>Straighten lines bent by the lens</source>
+        <translation>Випрямляє лінії, викривлені об’єктивом</translation>
     </message>
 </context>
 <context>
@@ -11283,6 +11983,178 @@ Thank you for watching</source>
         <source>Opaque shows the colours as shadertoy.com does. From the shader makes the picture transparent where the shader says so. Automatic takes the shader&apos;s alpha when the Image reads the clip, else it is opaque</source>
         <translation>«Непрозоро» показує кольори як shadertoy.com. «Із шейдера» робить картинку прозорою там, де так задає шейдер. «Автоматично» бере альфу шейдера, коли Image читає кліп, інакше непрозоро</translation>
     </message>
+    <message>
+        <source>Steady over Time</source>
+        <translation>Стабільність у часі</translation>
+    </message>
+    <message>
+        <source>Depth Quality</source>
+        <translation>Якість глибини</translation>
+    </message>
+    <message>
+        <source>Lens Correction</source>
+        <translation>Корекція об’єктива</translation>
+    </message>
+    <message>
+        <source>6 Blades</source>
+        <translation>6 пелюсток</translation>
+    </message>
+    <message>
+        <source>8 Blades</source>
+        <translation>8 пелюсток</translation>
+    </message>
+    <message>
+        <source>AI tool: adds a light that falls on the shapes of the picture</source>
+        <translation>ШІ-інструмент: додає світло, що лягає на форми в кадрі</translation>
+    </message>
+    <message>
+        <source>AI tool: blurs by distance, with a focus distance and a depth of field you can animate</source>
+        <translation>ШІ-інструмент: розмиття за відстанню з анімованими дистанцією фокуса та глибиною різкості</translation>
+    </message>
+    <message>
+        <source>AI tool: shows how far away every point is, or keeps only a range of distances</source>
+        <translation>ШІ-інструмент: показує віддаленість кожної точки або залишає лише діапазон відстаней</translation>
+    </message>
+    <message>
+        <source>Add Lens Distortion</source>
+        <translation>Додати дисторсію об’єктива</translation>
+    </message>
+    <message>
+        <source>Aperture</source>
+        <translation>Діафрагма</translation>
+    </message>
+    <message>
+        <source>Auto Scale</source>
+        <translation>Автомасштаб</translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <translation>Камера</translation>
+    </message>
+    <message>
+        <source>Clean Plate</source>
+        <translation>Чиста підкладка</translation>
+    </message>
+    <message>
+        <source>Correct the Lens</source>
+        <translation>Виправити об’єктив</translation>
+    </message>
+    <message>
+        <source>Depth Map</source>
+        <translation>Карта глибини</translation>
+    </message>
+    <message>
+        <source>Depth of Field</source>
+        <translation>Глибина різкості</translation>
+    </message>
+    <message>
+        <source>Far Limit</source>
+        <translation>Дальня межа</translation>
+    </message>
+    <message>
+        <source>Film Look</source>
+        <translation>Кіновигляд</translation>
+    </message>
+    <message>
+        <source>Film emulation looks: the colours and tones of negative, slide and cinema film</source>
+        <translation>Емуляція плівки: кольори й тони негативної, слайдової та кіноплівки</translation>
+    </message>
+    <message>
+        <source>Focal Length</source>
+        <translation>Фокусна відстань</translation>
+    </message>
+    <message>
+        <source>Focus Distance</source>
+        <translation>Дистанція фокуса</translation>
+    </message>
+    <message>
+        <source>Keep the Range</source>
+        <translation>Залишити діапазон</translation>
+    </message>
+    <message>
+        <source>Lens</source>
+        <translation>Об’єктив</translation>
+    </message>
+    <message>
+        <source>Light Color</source>
+        <translation>Колір світла</translation>
+    </message>
+    <message>
+        <source>Light Distance</source>
+        <translation>Відстань світла</translation>
+    </message>
+    <message>
+        <source>Look</source>
+        <translation>Вигляд</translation>
+    </message>
+    <message>
+        <source>Mask of the Range</source>
+        <translation>Маска діапазону</translation>
+    </message>
+    <message>
+        <source>Moving Camera</source>
+        <translation>Рухома камера</translation>
+    </message>
+    <message>
+        <source>Near Limit</source>
+        <translation>Ближня межа</translation>
+    </message>
+    <message>
+        <source>Plate Frame</source>
+        <translation>Кадр підкладки</translation>
+    </message>
+    <message>
+        <source>Rack Focus</source>
+        <translation>Переведення фокуса</translation>
+    </message>
+    <message>
+        <source>Reach</source>
+        <translation>Охоплення</translation>
+    </message>
+    <message>
+        <source>Relight</source>
+        <translation>Переосвітлення</translation>
+    </message>
+    <message>
+        <source>Removes distortion, dark corners and colour fringes of real lenses, using lens profiles</source>
+        <translation>Прибирає дисторсію, темні кути та кольорові ореоли реальних об’єктивів за профілями об’єктивів</translation>
+    </message>
+    <message>
+        <source>Round</source>
+        <translation>Кругла</translation>
+    </message>
+    <message>
+        <source>Straighten Fisheye</source>
+        <translation>Випрямити фішай</translation>
+    </message>
+    <message>
+        <source>Vignetting</source>
+        <translation>Віньєтування</translation>
+    </message>
+    <message>
+        <source>Canon Cinema Gamut</source>
+        <translation>Canon Cinema Gamut</translation>
+    </message>
+    <message>
+        <source>ARRI Wide Gamut 4</source>
+        <translation>ARRI Wide Gamut 4</translation>
+    </message>
+    <message>
+        <source>Canon Log 3</source>
+        <translation>Canon Log 3</translation>
+    </message>
+    <message>
+        <source>ARRI LogC4</source>
+        <translation>ARRI LogC4</translation>
+    </message>
+    <message>
+        <source>Fujifilm F-Log2</source>
+        <translation>Fujifilm F-Log2</translation>
+    </message>
+    <message>
+        <source>Apple Log</source>
+        <translation>Apple Log</translation>
+    </message>
 </context>
 <context>
     <name>kk::ChangeSpeedDialog</name>
@@ -11609,6 +12481,54 @@ Thank you for watching</source>
         <source>Start timecode:</source>
         <translation>Початковий таймкод:</translation>
     </message>
+    <message>
+        <source>Sharpness:</source>
+        <translation>Різкість:</translation>
+    </message>
+    <message>
+        <source>Camera Raw</source>
+        <translation>Camera Raw</translation>
+    </message>
+    <message>
+        <source>Automatic (from the file)</source>
+        <translation>Автоматично (з файлу)</translation>
+    </message>
+    <message>
+        <source>What the file was recorded in. Used when the project&apos;s color science is Color managed (Project Settings &gt; Color Management).</source>
+        <translation>Формат, у якому записано файл. Використовується, коли в проєкті ввімкнено керування кольором (Параметри проєкту &gt; Керування кольором).</translation>
+    </message>
+    <message>
+        <source>Input color space:</source>
+        <translation>Вхідний колірний простір:</translation>
+    </message>
+    <message>
+        <source>%1x</source>
+        <translation>%1x</translation>
+    </message>
+    <message>
+        <source>AI tool: a model on this computer enlarges a small clip and rebuilds detail. Auto enlarges as much as the timeline needs.</source>
+        <translation>ШІ-інструмент: модель на цьому комп’ютері збільшує малий кліп і відновлює деталі. Авто збільшує настільки, наскільки потрібно таймлайну.</translation>
+    </message>
+    <message>
+        <source>Super Scale (AI):</source>
+        <translation>Super Scale (ШІ):</translation>
+    </message>
+    <message>
+        <source>Low</source>
+        <translation>Низька</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <translation>Medium</translation>
+    </message>
+    <message>
+        <source>High</source>
+        <translation>Висока</translation>
+    </message>
+    <message>
+        <source>How much the edges of the enlarged picture are sharpened.</source>
+        <translation>Наскільки підвищується різкість країв збільшеного зображення.</translation>
+    </message>
 </context>
 <context>
     <name>kk::ClipColorMenu</name>
@@ -11844,6 +12764,94 @@ Thank you for watching</source>
     <message>
         <source>Cloned with problems:</source>
         <translation>Клоновано з помилками:</translation>
+    </message>
+    <message>
+        <source>Cancelled</source>
+        <translation>Скасовано</translation>
+    </message>
+    <message>
+        <source>Write ASC MHL history (ascmhl folder)</source>
+        <translation>Вести історію ASC MHL (тека ascmhl)</translation>
+    </message>
+    <message>
+        <source>ASC MHL needs xxHash64, MD5, SHA-1 or C4; its copies are always verified</source>
+        <translation>ASC MHL потребує xxHash64, MD5, SHA-1 або C4; його копії завжди перевіряються</translation>
+    </message>
+    <message>
+        <source>Queue</source>
+        <translation>Черга</translation>
+    </message>
+    <message>
+        <source>Job</source>
+        <translation>Завдання</translation>
+    </message>
+    <message>
+        <source>Status</source>
+        <translation>Стан</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Видалити</translation>
+    </message>
+    <message>
+        <source>Verify ASC MHL...</source>
+        <translation>Перевірити ASC MHL...</translation>
+    </message>
+    <message>
+        <source>Add to Queue</source>
+        <translation>Додати в чергу</translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation>Пауза</translation>
+    </message>
+    <message>
+        <source>Clone Tool: Folder to Verify</source>
+        <translation>Clone Tool: тека для перевірки</translation>
+    </message>
+    <message>
+        <source>Verified %n file; it matches the history.</source>
+        <translation>Перевірено файлів: %n; збігаються з історією.</translation>
+    </message>
+    <message>
+        <source>Verified %n files; all match the history.</source>
+        <translation>Перевірено файлів: %n; усі збігаються з історією.</translation>
+    </message>
+    <message>
+        <source>Verified with problems:</source>
+        <translation>Перевірено з помилками:</translation>
+    </message>
+    <message>
+        <source>Not in the history:</source>
+        <translation>Немає в історії:</translation>
+    </message>
+    <message>
+        <source>Verify %1</source>
+        <translation>Перевірка %1</translation>
+    </message>
+    <message>
+        <source>Waiting</source>
+        <translation>Очікує</translation>
+    </message>
+    <message>
+        <source>Paused %1%</source>
+        <translation>Пауза %1%</translation>
+    </message>
+    <message>
+        <source>Running %1%</source>
+        <translation>Виконується %1%</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Готово</translation>
+    </message>
+    <message>
+        <source>Failed</source>
+        <translation>Помилка</translation>
+    </message>
+    <message>
+        <source>Resume</source>
+        <translation>Продовжити</translation>
     </message>
 </context>
 <context>
@@ -12107,6 +13115,18 @@ Thank you for watching</source>
         <source>Reset Soft Clip</source>
         <translation>Скинути м&apos;яке обмеження</translation>
     </message>
+    <message>
+        <source>Edit</source>
+        <translation>Змінити</translation>
+    </message>
+    <message>
+        <source>L.S.</source>
+        <translation>L.S.</translation>
+    </message>
+    <message>
+        <source>H.S.</source>
+        <translation>H.S.</translation>
+    </message>
 </context>
 <context>
     <name>kk::ColorGallery</name>
@@ -12293,6 +13313,14 @@ Thank you for watching</source>
             <numerusform>Стоп-кадр %1: %n ноди</numerusform>
             <numerusform>Стоп-кадр %1: %n нод</numerusform>
         </translation>
+    </message>
+    <message>
+        <source>No stills yet. Grab Still keeps the current frame and its grade here.</source>
+        <translation>Стоп-кадрів поки немає. «Захопити стоп-кадр» зберігає тут поточний кадр і його градацію.</translation>
+    </message>
+    <message>
+        <source>Match Clip Colors to This Still…</source>
+        <translation>Підігнати кольори кліпу під цей стоп-кадр…</translation>
     </message>
 </context>
 <context>
@@ -12695,6 +13723,14 @@ Thank you for watching</source>
         <comment>video effects marker</comment>
         <translation>FX</translation>
     </message>
+    <message>
+        <source>Add Effect</source>
+        <translation>Додати ефект</translation>
+    </message>
+    <message>
+        <source>Remove Effects</source>
+        <translation>Видалити ефекти</translation>
+    </message>
 </context>
 <context>
     <name>kk::ColorPage</name>
@@ -13018,12 +14054,32 @@ Thank you for watching</source>
         <source>Correct the picture from a ColorChecker chart in it: put the grid on the chart, choose the gammas and press Match.</source>
         <translation>Корекція за мішенню ColorChecker у кадрі: накладіть сітку на мішень, виберіть гами та натисніть «Підігнати».</translation>
     </message>
+    <message>
+        <source>Camera Raw</source>
+        <translation>Camera Raw</translation>
+    </message>
+    <message>
+        <source>Magic Mask</source>
+        <translation>Magic Mask</translation>
+    </message>
+    <message>
+        <source>Outline a person or object (Optional AI) and follow it through the clip; the mask limits the current node.</source>
+        <translation>Позначте людину чи об’єкт (необов’язковий ШІ) і відстежте по кліпу; маска обмежує поточний нод.</translation>
+    </message>
+    <message>
+        <source>How the camera RAW clip is developed: white balance, exposure, highlights, shadows, sharpness and decode quality.</source>
+        <translation>Як проявляється RAW-кліп камери: баланс білого, експозиція, світла, тіні, різкість і якість декодування.</translation>
+    </message>
 </context>
 <context>
     <name>kk::ColorPickOverlay</name>
     <message>
         <source>Pick Color</source>
         <translation>Вибрати колір</translation>
+    </message>
+    <message>
+        <source>Pick Focus</source>
+        <translation>Вибрати фокус</translation>
     </message>
 </context>
 <context>
@@ -13621,6 +14677,10 @@ Thank you for watching</source>
         <source>Gaussian blur in pixels, to calm noise</source>
         <translation>Розмиття за Гауссом у пікселях, щоб приглушити шум</translation>
     </message>
+    <message>
+        <source>Select a corrector node and one of its windows to track.</source>
+        <translation>Виберіть нод корекції та одне з його вікон для трекінгу.</translation>
+    </message>
 </context>
 <context>
     <name>kk::ColorViewerOverlay</name>
@@ -14165,6 +15225,30 @@ Thank you for watching</source>
         <source>Position (Center X and Y)</source>
         <translation>Позиція (Центр X і Y)</translation>
     </message>
+    <message>
+        <source>Lock the node: a locked node cannot be changed</source>
+        <translation>Заблокувати нод: заблокований нод не можна змінити</translation>
+    </message>
+    <message>
+        <source>Tools</source>
+        <translation>Інструменти</translation>
+    </message>
+    <message>
+        <source>Modifiers</source>
+        <translation>Модифікатори</translation>
+    </message>
+    <message>
+        <source>Animation %1</source>
+        <translation>Анімація %1</translation>
+    </message>
+    <message>
+        <source>Keep Keys</source>
+        <translation>Зберегти ключі</translation>
+    </message>
+    <message>
+        <source>Add the track to the keyframes the node already has instead of replacing them</source>
+        <translation>Додати трек до наявних ключових кадрів нода, а не замінювати їх</translation>
+    </message>
 </context>
 <context>
     <name>kk::CompSession</name>
@@ -14402,6 +15486,34 @@ Thank you for watching</source>
     <message>
         <source>At the end of the clip range: Loop, Ping-pong or play Once (click to change)</source>
         <translation>Наприкінці діапазону кліпу: Цикл, Туди-сюди або Один раз (клацніть, щоб змінити)</translation>
+    </message>
+    <message>
+        <source>First frame of the clip range</source>
+        <translation>Перший кадр діапазону кліпу</translation>
+    </message>
+    <message>
+        <source>Last frame of the clip range</source>
+        <translation>Останній кадр діапазону кліпу</translation>
+    </message>
+    <message>
+        <source>Go to the first frame of the clip range</source>
+        <translation>До першого кадру діапазону кліпу</translation>
+    </message>
+    <message>
+        <source>Play the clip range backwards</source>
+        <translation>Відтворити діапазон кліпу назад</translation>
+    </message>
+    <message>
+        <source>Go to the last frame of the clip range</source>
+        <translation>До останнього кадру діапазону кліпу</translation>
+    </message>
+    <message>
+        <source>Viewer quality: HiQ, Motion Blur, Proxy, Auto Proxy, Cache</source>
+        <translation>Якість перегляду: HiQ, розмиття в русі, проксі, автопроксі, кеш</translation>
+    </message>
+    <message>
+        <source>At the end of the clip range: Loop, Ping-pong or play Once (click to change). Now: %1</source>
+        <translation>У кінці діапазону кліпу: цикл, пінг-понг або один раз (клацніть, щоб змінити). Зараз: %1</translation>
     </message>
 </context>
 <context>
@@ -14666,6 +15778,22 @@ Thank you for watching</source>
         <source>Front</source>
         <translation>Спереду</translation>
     </message>
+    <message>
+        <source>Channels</source>
+        <translation>Канали</translation>
+    </message>
+    <message>
+        <source>[Main]: %1x%2</source>
+        <translation>[Основний]: %1x%2</translation>
+    </message>
+    <message>
+        <source>More viewer options</source>
+        <translation>Інші параметри перегляду</translation>
+    </message>
+    <message>
+        <source>Buffer</source>
+        <translation>Буфер</translation>
+    </message>
 </context>
 <context>
     <name>kk::CompViewerOverlay</name>
@@ -14752,6 +15880,14 @@ Thank you for watching</source>
     <message>
         <source>Shadertoy Mouse</source>
         <translation>Миша Shadertoy</translation>
+    </message>
+    <message>
+        <source>Delete Points</source>
+        <translation>Видалити точки</translation>
+    </message>
+    <message>
+        <source>Draw Polygon</source>
+        <translation>Намалювати багатокутник</translation>
     </message>
 </context>
 <context>
@@ -14867,6 +16003,10 @@ Thank you for watching</source>
     <message>
         <source>Nodes</source>
         <translation>Ноди</translation>
+    </message>
+    <message>
+        <source>More node options</source>
+        <translation>Інші параметри нода</translation>
     </message>
 </context>
 <context>
@@ -15279,6 +16419,22 @@ Thank you for watching</source>
     <message>
         <source>&quot;%1&quot; is not a timecode.</source>
         <translation>«%1» — не таймкод.</translation>
+    </message>
+    <message>
+        <source>Timeline</source>
+        <translation>Таймлайн</translation>
+    </message>
+    <message>
+        <source>The timeline that will be rendered; click the ruler to choose the frame shown in the viewer.</source>
+        <translation>Таймлайн для рендеру; клацніть лінійку, щоб вибрати кадр у вікні перегляду.</translation>
+    </message>
+    <message>
+        <source>The project cannot be written to the temporary folder.</source>
+        <translation>Не вдається записати проєкт у тимчасову теку.</translation>
+    </message>
+    <message>
+        <source>Individual clips render on this computer only. Choose This Computer under &quot;Render on&quot;.</source>
+        <translation>Окремі кліпи рендеряться лише на цьому комп’ютері. Виберіть «Цей комп’ютер» у полі &quot;Рендерити на&quot;.</translation>
     </message>
 </context>
 <context>
@@ -15769,6 +16925,14 @@ Thank you for watching</source>
         <source>Keyframes</source>
         <translation>Ключові кадри</translation>
     </message>
+    <message>
+        <source>Transcript</source>
+        <translation>Розшифровка</translation>
+    </message>
+    <message>
+        <source>Online Resources</source>
+        <translation>Інтернет-ресурси</translation>
+    </message>
 </context>
 <context>
     <name>kk::EditingPage</name>
@@ -15995,6 +17159,26 @@ Thank you for watching</source>
     <message>
         <source>On: the length of a transition is an overlap of the two clips. Making it longer pulls the second clip and everything after it to the left, making it shorter pushes them to the right, while you drag the edge or change the duration in the Inspector. Off: the length changes only the transition, as in DaVinci Resolve.</source>
         <translation>Увімкнено: довжина переходу - це накладання двох кліпів. Подовження зсуває другий кліп і все після нього вліво, скорочення зсуває вправо - під час перетягування краю та зміни тривалості в інспекторі. Вимкнено: довжина змінює лише перехід, як у DaVinci Resolve.</translation>
+    </message>
+    <message>
+        <source>Tools</source>
+        <translation>Інструменти</translation>
+    </message>
+    <message>
+        <source>Holding a tool key switches back on release</source>
+        <translation>Утримувана клавіша інструмента повертає попередній інструмент після відпускання</translation>
+    </message>
+    <message>
+        <source>On: a short press of a tool&apos;s key selects the tool; holding the key uses it only until you let go. Off: every press selects the tool.</source>
+        <translation>Увімк.: коротке натискання клавіші інструмента вибирає його; під час утримання він діє лише до відпускання. Вимк.: кожне натискання вибирає інструмент.</translation>
+    </message>
+    <message>
+        <source>Zoom (wheel zooms, Ctrl scrolls time, Alt scrolls tracks)</source>
+        <translation>Масштаб (коліщатко: масштаб, Ctrl: за часом, Alt: доріжками)</translation>
+    </message>
+    <message>
+        <source>The wheel alone zooms the timeline; Ctrl scrolls in time, Alt scrolls the tracks, Shift changes the track height.</source>
+        <translation>Коліщатко без клавіш масштабує таймлайн; Ctrl прокручує за часом, Alt: доріжками, Shift змінює висоту доріжок.</translation>
     </message>
 </context>
 <context>
@@ -20813,6 +21997,866 @@ Thank you for watching</source>
         <source>Long horizontal blue streaks and faint ghosts from the bright lights, like an anamorphic lens</source>
         <translation>Довгі горизонтальні сині смуги та слабкі привиди від яскравих джерел світла, як в анаморфного об’єктива</translation>
     </message>
+    <message>
+        <source>Roughness</source>
+        <translation>Шорсткість</translation>
+    </message>
+    <message>
+        <source>Above this level the band is turned down. 0 is never reached.</source>
+        <translation>Вище цього рівня смуга приглушується. 0 ніколи не досягається.</translation>
+    </message>
+    <message>
+        <source>Auto Pan</source>
+        <translation>Автопанорама</translation>
+    </message>
+    <message>
+        <source>Balance</source>
+        <translation>Баланс</translation>
+    </message>
+    <message>
+        <source>Channels</source>
+        <translation>Канали</translation>
+    </message>
+    <message>
+        <source>Compress the lows, mids and highs each on their own</source>
+        <translation>Стискає низи, середину та верхи окремо</translation>
+    </message>
+    <message>
+        <source>De-Hummer</source>
+        <translation>Придушення гулу</translation>
+    </message>
+    <message>
+        <source>Harmonics</source>
+        <translation>Гармоніки</translation>
+    </message>
+    <message>
+        <source>High Ratio</source>
+        <translation>Співвідношення ВЧ</translation>
+    </message>
+    <message>
+        <source>High Threshold</source>
+        <translation>Поріг ВЧ</translation>
+    </message>
+    <message>
+        <source>How deep the cuts are. 0 leaves the sound as it is.</source>
+        <translation>Глибина вирізів. 0 залишає звук без змін.</translation>
+    </message>
+    <message>
+        <source>How fast the bands are turned down.</source>
+        <translation>Наскільки швидко приглушуються смуги.</translation>
+    </message>
+    <message>
+        <source>How fast they come back.</source>
+        <translation>Наскільки швидко вони відновлюються.</translation>
+    </message>
+    <message>
+        <source>How many overtones are cut as well. A buzzing hum needs more.</source>
+        <translation>Скільки гармонік вирізати додатково. Дзижчачому гулу потрібно більше.</translation>
+    </message>
+    <message>
+        <source>How strong the effect is. 0 leaves the sound as it is.</source>
+        <translation>Сила ефекту. 0 залишає звук без змін.</translation>
+    </message>
+    <message>
+        <source>How strongly the band is held back above the threshold.</source>
+        <translation>Наскільки сильно смуга стримується вище порогу.</translation>
+    </message>
+    <message>
+        <source>Left on Both Sides</source>
+        <translation>Лівий на обидва боки</translation>
+    </message>
+    <message>
+        <source>Level of the band after compression.</source>
+        <translation>Рівень смуги після компресії.</translation>
+    </message>
+    <message>
+        <source>Low / Mid</source>
+        <translation>Низ / середина</translation>
+    </message>
+    <message>
+        <source>Low Ratio</source>
+        <translation>Співвідношення НЧ</translation>
+    </message>
+    <message>
+        <source>Low Threshold</source>
+        <translation>Поріг НЧ</translation>
+    </message>
+    <message>
+        <source>Lowers one side: below 0 the right one, above 0 the left one.</source>
+        <translation>Приглушує один бік: нижче 0 правий, вище 0 лівий.</translation>
+    </message>
+    <message>
+        <source>Mid / High</source>
+        <translation>Середина / верх</translation>
+    </message>
+    <message>
+        <source>Mid Ratio</source>
+        <translation>Співвідношення СЧ</translation>
+    </message>
+    <message>
+        <source>Mid Threshold</source>
+        <translation>Поріг СЧ</translation>
+    </message>
+    <message>
+        <source>Modulation</source>
+        <translation>Модуляція</translation>
+    </message>
+    <message>
+        <source>Mono</source>
+        <translation>Моно</translation>
+    </message>
+    <message>
+        <source>Multiband Compressor</source>
+        <translation>Багатосмуговий компресор</translation>
+    </message>
+    <message>
+        <source>Repair how the left and right channels are used</source>
+        <translation>Виправляє використання лівого та правого каналів</translation>
+    </message>
+    <message>
+        <source>Right on Both Sides</source>
+        <translation>Правий на обидва боки</translation>
+    </message>
+    <message>
+        <source>Stereo</source>
+        <translation>Стерео</translation>
+    </message>
+    <message>
+        <source>Stereo Fixer</source>
+        <translation>Виправлення стерео</translation>
+    </message>
+    <message>
+        <source>Swap Left and Right</source>
+        <translation>Поміняти лівий і правий</translation>
+    </message>
+    <message>
+        <source>Take mains hum and its overtones out of a recording</source>
+        <translation>Прибирає із запису мережевий гул і його гармоніки</translation>
+    </message>
+    <message>
+        <source>The pitch of the hum: 50 Hz in Europe and much of Asia, 60 Hz in America.</source>
+        <translation>Частота гулу: 50 Гц у Європі та більшій частині Азії, 60 Гц в Америці.</translation>
+    </message>
+    <message>
+        <source>Tremolo</source>
+        <translation>Тремоло</translation>
+    </message>
+    <message>
+        <source>Tremolo moves the level, Auto Pan moves the sound from side to side, Vibrato wobbles the pitch.</source>
+        <translation>Тремоло змінює рівень, автопанорама рухає звук з боку в бік, вібрато коливає висоту тону.</translation>
+    </message>
+    <message>
+        <source>Tremolo, auto pan or vibrato</source>
+        <translation>Тремоло, автопанорама чи вібрато</translation>
+    </message>
+    <message>
+        <source>Use one side for both when a microphone was recorded on one channel only.</source>
+        <translation>Використовує один бік для обох, якщо мікрофон записано лише в один канал.</translation>
+    </message>
+    <message>
+        <source>Vibrato</source>
+        <translation>Вібрато</translation>
+    </message>
+    <message>
+        <source>Waves per second.</source>
+        <translation>Хвиль за секунду.</translation>
+    </message>
+    <message>
+        <source>Where the high band begins.</source>
+        <translation>Де починається смуга ВЧ.</translation>
+    </message>
+    <message>
+        <source>Where the low band ends.</source>
+        <translation>Де закінчується смуга НЧ.</translation>
+    </message>
+    <message>
+        <source>Lens Correction</source>
+        <translation>Корекція об’єктива</translation>
+    </message>
+    <message>
+        <source>Straighten lines bent by the lens</source>
+        <translation>Випрямляє лінії, викривлені об’єктивом</translation>
+    </message>
+    <message>
+        <source>6 Blades</source>
+        <translation>6 пелюсток</translation>
+    </message>
+    <message>
+        <source>8 Blades</source>
+        <translation>8 пелюсток</translation>
+    </message>
+    <message>
+        <source>AI tool: adds a light that falls on the shapes of the picture</source>
+        <translation>ШІ-інструмент: додає світло, що лягає на форми в кадрі</translation>
+    </message>
+    <message>
+        <source>AI tool: blurs by distance, with a focus distance and a depth of field you can animate</source>
+        <translation>ШІ-інструмент: розмиття за відстанню з анімованими дистанцією фокуса та глибиною різкості</translation>
+    </message>
+    <message>
+        <source>AI tool: shows how far away every point is, or keeps only a range of distances</source>
+        <translation>ШІ-інструмент: показує віддаленість кожної точки або залишає лише діапазон відстаней</translation>
+    </message>
+    <message>
+        <source>Add Lens Distortion</source>
+        <translation>Додати дисторсію об’єктива</translation>
+    </message>
+    <message>
+        <source>Aperture</source>
+        <translation>Діафрагма</translation>
+    </message>
+    <message>
+        <source>Auto Scale</source>
+        <translation>Автомасштаб</translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <translation>Камера</translation>
+    </message>
+    <message>
+        <source>Clean Plate</source>
+        <translation>Чиста підкладка</translation>
+    </message>
+    <message>
+        <source>Correct the Lens</source>
+        <translation>Виправити об’єктив</translation>
+    </message>
+    <message>
+        <source>Depth Map</source>
+        <translation>Карта глибини</translation>
+    </message>
+    <message>
+        <source>Depth of Field</source>
+        <translation>Глибина різкості</translation>
+    </message>
+    <message>
+        <source>Far Limit</source>
+        <translation>Дальня межа</translation>
+    </message>
+    <message>
+        <source>Film Look</source>
+        <translation>Кіновигляд</translation>
+    </message>
+    <message>
+        <source>Film emulation looks: the colours and tones of negative, slide and cinema film</source>
+        <translation>Емуляція плівки: кольори й тони негативної, слайдової та кіноплівки</translation>
+    </message>
+    <message>
+        <source>Focal Length</source>
+        <translation>Фокусна відстань</translation>
+    </message>
+    <message>
+        <source>Focus Distance</source>
+        <translation>Дистанція фокуса</translation>
+    </message>
+    <message>
+        <source>Keep the Range</source>
+        <translation>Залишити діапазон</translation>
+    </message>
+    <message>
+        <source>Lens</source>
+        <translation>Об’єктив</translation>
+    </message>
+    <message>
+        <source>Light Color</source>
+        <translation>Колір світла</translation>
+    </message>
+    <message>
+        <source>Light Distance</source>
+        <translation>Відстань світла</translation>
+    </message>
+    <message>
+        <source>Look</source>
+        <translation>Вигляд</translation>
+    </message>
+    <message>
+        <source>Mask of the Range</source>
+        <translation>Маска діапазону</translation>
+    </message>
+    <message>
+        <source>Moving Camera</source>
+        <translation>Рухома камера</translation>
+    </message>
+    <message>
+        <source>Near Limit</source>
+        <translation>Ближня межа</translation>
+    </message>
+    <message>
+        <source>Plate Frame</source>
+        <translation>Кадр підкладки</translation>
+    </message>
+    <message>
+        <source>Rack Focus</source>
+        <translation>Переведення фокуса</translation>
+    </message>
+    <message>
+        <source>Reach</source>
+        <translation>Охоплення</translation>
+    </message>
+    <message>
+        <source>Relight</source>
+        <translation>Переосвітлення</translation>
+    </message>
+    <message>
+        <source>Removes distortion, dark corners and colour fringes of real lenses, using lens profiles</source>
+        <translation>Прибирає дисторсію, темні кути та кольорові ореоли реальних об’єктивів за профілями об’єктивів</translation>
+    </message>
+    <message>
+        <source>Round</source>
+        <translation>Кругла</translation>
+    </message>
+    <message>
+        <source>Straighten Fisheye</source>
+        <translation>Випрямити фішай</translation>
+    </message>
+    <message>
+        <source>Vignetting</source>
+        <translation>Віньєтування</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Видалити</translation>
+    </message>
+    <message>
+        <source>Rising Text</source>
+        <translation>Текст, що піднімається</translation>
+    </message>
+    <message>
+        <source>The letters come up one after another, and fade at the end</source>
+        <translation>Літери піднімаються одна за одною, а наприкінці зникають</translation>
+    </message>
+    <message>
+        <source>Words that pop</source>
+        <translation>Слова вистрибують</translation>
+    </message>
+    <message>
+        <source>Popping Words</source>
+        <translation>Слова, що вистрибують</translation>
+    </message>
+    <message>
+        <source>One word pops up after another</source>
+        <translation>Слова вискакують одне за одним</translation>
+    </message>
+    <message>
+        <source>Sliding Lower Third</source>
+        <translation>Плашка, що виїжджає</translation>
+    </message>
+    <message>
+        <source>Name and role slide in at the lower left, and out again</source>
+        <translation>Ім’я та роль заїжджають ліворуч унизу й виїжджають назад</translation>
+    </message>
+    <message>
+        <source>Noise Texture</source>
+        <translation>Текстура шуму</translation>
+    </message>
+    <message>
+        <source>Perlin, simplex, Worley or value noise with layered detail, as colors, grey or an alpha matte; it drifts on its own and Evolution animates it further</source>
+        <translation>Шум Перліна, симплекс, Ворлея або значень із кількома шарами деталізації: кольором, сірим або як альфа-маска; він змінюється сам, а «Зміна» анімує його далі</translation>
+    </message>
+    <message>
+        <source>Noise Type</source>
+        <translation>Тип шуму</translation>
+    </message>
+    <message>
+        <source>Perlin</source>
+        <translation>Перлін</translation>
+    </message>
+    <message>
+        <source>Simplex</source>
+        <translation>Симплекс</translation>
+    </message>
+    <message>
+        <source>Worley (Cells)</source>
+        <translation>Ворлей (комірки)</translation>
+    </message>
+    <message>
+        <source>Value</source>
+        <translation>Значень</translation>
+    </message>
+    <message>
+        <source>Color Ramp</source>
+        <translation>Колірна шкала</translation>
+    </message>
+    <message>
+        <source>Two Colors</source>
+        <translation>Два кольори</translation>
+    </message>
+    <message>
+        <source>Grey (Matte)</source>
+        <translation>Сірий (маска)</translation>
+    </message>
+    <message>
+        <source>Alpha (Matte)</source>
+        <translation>Альфа (маска)</translation>
+    </message>
+    <message>
+        <source>Low Color</source>
+        <translation>Темний колір</translation>
+    </message>
+    <message>
+        <source>Middle Color</source>
+        <translation>Середній колір</translation>
+    </message>
+    <message>
+        <source>High Color</source>
+        <translation>Світлий колір</translation>
+    </message>
+    <message>
+        <source>Octaves</source>
+        <translation>Октави</translation>
+    </message>
+    <message>
+        <source>Evolve Speed</source>
+        <translation>Швидкість зміни</translation>
+    </message>
+    <message>
+        <source>Luma Wipe</source>
+        <translation>Люма-вайп</translation>
+    </message>
+    <message>
+        <source>A grayscale picture decides the order in which the next clip appears: dark parts first</source>
+        <translation>Зображення в відтінках сірого визначає порядок появи наступного кліпу: спершу темні ділянки</translation>
+    </message>
+    <message>
+        <source>Pattern</source>
+        <translation>Візерунок</translation>
+    </message>
+    <message>
+        <source>Radial</source>
+        <translation>Радіальний</translation>
+    </message>
+    <message>
+        <source>Clock</source>
+        <translation>Годинник</translation>
+    </message>
+    <message>
+        <source>Diamond</source>
+        <translation>Ромб</translation>
+    </message>
+    <message>
+        <source>Bars</source>
+        <translation>Смуги</translation>
+    </message>
+    <message>
+        <source>Image File</source>
+        <translation>Файл зображення</translation>
+    </message>
+    <message>
+        <source>Image</source>
+        <translation>Зображення</translation>
+    </message>
+    <message>
+        <source>Pictures (*.png *.jpg *.jpeg *.bmp *.tif *.tiff *.webp *.svg);;All files (*)</source>
+        <translation>Зображення (*.png *.jpg *.jpeg *.bmp *.tif *.tiff *.webp *.svg);;Усі файли (*)</translation>
+    </message>
+    <message>
+        <source>Lens Flare Wipe</source>
+        <translation>Шторка з відблиском об’єктива</translation>
+    </message>
+    <message>
+        <source>A lens flare runs across the frame and uncovers the next clip behind it</source>
+        <translation>Відблиск об’єктива проходить кадром і відкриває за собою наступний кліп</translation>
+    </message>
+    <message>
+        <source>Flare Brightness</source>
+        <translation>Яскравість відблиску</translation>
+    </message>
+    <message>
+        <source>Flare Size</source>
+        <translation>Розмір відблиску</translation>
+    </message>
+    <message>
+        <source>Flare Offset</source>
+        <translation>Зміщення відблиску</translation>
+    </message>
+    <message>
+        <source>Flare Color</source>
+        <translation>Колір відблиску</translation>
+    </message>
+    <message>
+        <source>Ripple Dissolve</source>
+        <translation>Хвильове розчинення</translation>
+    </message>
+    <message>
+        <source>The next clip spreads from a point as ripples that bend both pictures</source>
+        <translation>Наступний кліп розходиться від точки хвилями, що спотворюють обидва зображення</translation>
+    </message>
+    <message>
+        <source>Ripple Strength</source>
+        <translation>Сила хвиль</translation>
+    </message>
+    <message>
+        <source>Ripples</source>
+        <translation>Хвилі</translation>
+    </message>
+    <message>
+        <source>Light Leak</source>
+        <translation>Засвітка плівки</translation>
+    </message>
+    <message>
+        <source>Warm light leaks in over the cut and fades away, like film struck by daylight</source>
+        <translation>Тепле світло засвічує стик і згасає, як на плівці, на яку потрапило денне світло</translation>
+    </message>
+    <message>
+        <source>Leak Color</source>
+        <translation>Колір засвітки</translation>
+    </message>
+    <message>
+        <source>Data Glitch</source>
+        <translation>Збій даних</translation>
+    </message>
+    <message>
+        <source>Strips and blocks of the picture jump and split into colors while the clips swap</source>
+        <translation>Смуги та блоки зображення стрибають і розщеплюються на кольори, поки кліпи змінюють один одного</translation>
+    </message>
+    <message>
+        <source>Strips</source>
+        <translation>Смуги</translation>
+    </message>
+    <message>
+        <source>Blur Symmetry</source>
+        <translation>Симетрія розмиття</translation>
+    </message>
+    <message>
+        <source>Symmetric</source>
+        <translation>Симетрично</translation>
+    </message>
+    <message>
+        <source>Anti-Clockwise</source>
+        <translation>Проти годинникової стрілки</translation>
+    </message>
+    <message>
+        <source>Center Exclusion</source>
+        <translation>Виключення центру</translation>
+    </message>
+    <message>
+        <source>A colored border around the clip&apos;s shape (titles, keyed or scaled-down clips), round at any width; optional gradient colors and animated noise on its edge for fire-like looks</source>
+        <translation>Кольорове обведення за формою кліпу (титри, кліпи після кеїнгу або зменшені), кругле за будь-якої ширини; за бажанням градієнт із кількох кольорів і анімований шум на краю для ефекту вогню</translation>
+    </message>
+    <message>
+        <source>Gang</source>
+        <translation>Зв’язати</translation>
+    </message>
+    <message>
+        <source>Red Distortion</source>
+        <translation>Спотворення червоного</translation>
+    </message>
+    <message>
+        <source>Blue Distortion</source>
+        <translation>Спотворення синього</translation>
+    </message>
+    <message>
+        <source>Fine Adjustment</source>
+        <translation>Точне налаштування</translation>
+    </message>
+    <message>
+        <source>Color Mode</source>
+        <translation>Режим кольору</translation>
+    </message>
+    <message>
+        <source>Solid</source>
+        <translation>Суцільний</translation>
+    </message>
+    <message>
+        <source>Gradient</source>
+        <translation>Градієнт</translation>
+    </message>
+    <message>
+        <source>Gradient Direction</source>
+        <translation>Напрямок градієнта</translation>
+    </message>
+    <message>
+        <source>Across the width</source>
+        <translation>Впоперек ширини</translation>
+    </message>
+    <message>
+        <source>Along the stroke</source>
+        <translation>Уздовж обведення</translation>
+    </message>
+    <message>
+        <source>Gradient Angle</source>
+        <translation>Кут градієнта</translation>
+    </message>
+    <message>
+        <source>Gradient Offset</source>
+        <translation>Зсув градієнта</translation>
+    </message>
+    <message>
+        <source>Gradient Colors</source>
+        <translation>Кольори градієнта</translation>
+    </message>
+    <message>
+        <source>Color 4</source>
+        <translation>Колір 4</translation>
+    </message>
+    <message>
+        <source>Noise Amount</source>
+        <translation>Величина шуму</translation>
+    </message>
+    <message>
+        <source>Noise Size</source>
+        <translation>Розмір шуму</translation>
+    </message>
+    <message>
+        <source>Noise Speed</source>
+        <translation>Швидкість шуму</translation>
+    </message>
+    <message>
+        <source>Noise Detail</source>
+        <translation>Деталізація шуму</translation>
+    </message>
+    <message>
+        <source>Noise Seed</source>
+        <translation>Зерно шуму</translation>
+    </message>
+    <message>
+        <source>Edge Behavior</source>
+        <translation>Поведінка країв</translation>
+    </message>
+    <message>
+        <source>Black</source>
+        <translation>Чорний</translation>
+    </message>
+    <message>
+        <source>Reflect</source>
+        <translation>Відображення</translation>
+    </message>
+    <message>
+        <source>Wrap Around</source>
+        <translation>Закільцювання</translation>
+    </message>
+    <message>
+        <source>Replicate</source>
+        <translation>Повтор</translation>
+    </message>
+    <message>
+        <source>Anamorphic Flare</source>
+        <translation>Анаморфний відблиск</translation>
+    </message>
+    <message>
+        <source>Lens Water Drops</source>
+        <translation>Краплі води на об’єктиві</translation>
+    </message>
+    <message>
+        <source>Water drops on the lens: each one shows the picture upside down, the picture around them is out of focus, and they can run down the glass</source>
+        <translation>Краплі води на об’єктиві: кожна показує картинку догори ногами, зображення навколо розмите, а краплі можуть стікати по склу</translation>
+    </message>
+    <message>
+        <source>Size Variation</source>
+        <translation>Розкид розмірів</translation>
+    </message>
+    <message>
+        <source>Refraction</source>
+        <translation>Заломлення</translation>
+    </message>
+    <message>
+        <source>Blur Behind</source>
+        <translation>Розмиття навколо</translation>
+    </message>
+    <message>
+        <source>Slide Down</source>
+        <translation>Зсув униз</translation>
+    </message>
+    <message>
+        <source>Slide Speed</source>
+        <translation>Швидкість стікання</translation>
+    </message>
+    <message>
+        <source>Color Variation</source>
+        <translation>Варіація кольору</translation>
+    </message>
+    <message>
+        <source>Axis Rotation</source>
+        <translation>Поворот осі</translation>
+    </message>
+    <message>
+        <source>Blur Direction</source>
+        <translation>Напрямок розмиття</translation>
+    </message>
+    <message>
+        <source>Both Directions</source>
+        <translation>Обидва напрямки</translation>
+    </message>
+    <message>
+        <source>From Previous Frame</source>
+        <translation>Від попереднього кадру</translation>
+    </message>
+    <message>
+        <source>Towards Next Frame</source>
+        <translation>До наступного кадру</translation>
+    </message>
+    <message>
+        <source>Motion Range</source>
+        <translation>Діапазон руху</translation>
+    </message>
+    <message>
+        <source>Small</source>
+        <translation>Малий</translation>
+    </message>
+    <message>
+        <source>Large</source>
+        <translation>Великий</translation>
+    </message>
+    <message>
+        <source>Temporal Noise Reduction</source>
+        <translation>Часове шумозаглушення</translation>
+    </message>
+    <message>
+        <source>Averages the frame with the frames around it where they agree, so noise that changes from frame to frame fades and moving edges stay sharp</source>
+        <translation>Усереднює кадр із сусідніми кадрами там, де вони збігаються: шум, що змінюється від кадру до кадру, зникає, а рухомі краї залишаються чіткими</translation>
+    </message>
+    <message>
+        <source>Frames</source>
+        <translation>Кадри</translation>
+    </message>
+    <message>
+        <source>Faster</source>
+        <translation>Швидше</translation>
+    </message>
+    <message>
+        <source>Better</source>
+        <translation>Краще</translation>
+    </message>
+    <message>
+        <source>The Region Below</source>
+        <translation>Область нижче</translation>
+    </message>
+    <message>
+        <source>The Magic Mask Subject</source>
+        <translation>Об’єкт Magic Mask</translation>
+    </message>
+    <message>
+        <source>Grow Magic Mask</source>
+        <translation>Розширити Magic Mask</translation>
+    </message>
+    <message>
+        <source>Surrounding Frames</source>
+        <translation>Сусідні кадри</translation>
+    </message>
+    <message>
+        <source>AI Fill</source>
+        <translation>Заповнення ШІ</translation>
+    </message>
+    <message>
+        <source>Shader</source>
+        <translation>Шейдер</translation>
+    </message>
+    <message>
+        <source>The tabs of a Shadertoy: Image, Common and Buffer A to D, each with the source of its iChannel0 to iChannel3. Paste the text of a tab into it, or a whole Shadertoy JSON export into the Image tab to fill every tab</source>
+        <translation>Вкладки Shadertoy: Image, Common і Buffer A–D, у кожної джерела її каналів iChannel0–iChannel3. Вставте текст вкладки у вкладку з тією ж назвою або весь JSON-експорт Shadertoy у вкладку Image, щоб заповнити всі вкладки</translation>
+    </message>
+    <message>
+        <source>Mouse X</source>
+        <translation>Миша X</translation>
+    </message>
+    <message>
+        <source>Mouse Y</source>
+        <translation>Миша Y</translation>
+    </message>
+    <message>
+        <source>Mouse Pressed</source>
+        <translation>Миша натиснута</translation>
+    </message>
+    <message>
+        <source>Time Speed</source>
+        <translation>Швидкість часу</translation>
+    </message>
+    <message>
+        <source>Time Offset</source>
+        <translation>Зсув у часі</translation>
+    </message>
+    <message>
+        <source>Alpha</source>
+        <translation>Альфа</translation>
+    </message>
+    <message>
+        <source>Opaque</source>
+        <translation>Непрозоро</translation>
+    </message>
+    <message>
+        <source>From the shader</source>
+        <translation>Із шейдера</translation>
+    </message>
+    <message>
+        <source>Opaque shows the colours as shadertoy.com does. From the shader makes the picture transparent where the shader says so. Automatic takes the shader&apos;s alpha when the Image reads the clip, else it is opaque</source>
+        <translation>«Непрозоро» показує кольори як shadertoy.com. «Із шейдера» робить картинку прозорою там, де так задає шейдер. «Автоматично» бере альфу шейдера, коли Image читає кліп, інакше непрозоро</translation>
+    </message>
+    <message>
+        <source>iChannel%1 Picture</source>
+        <translation>Зображення iChannel%1</translation>
+    </message>
+    <message>
+        <source>Pictures (*.png *.jpg *.jpeg *.bmp *.tif *.tiff *.webp *.exr);;All files (*)</source>
+        <translation>Зображення (*.png *.jpg *.jpeg *.bmp *.tif *.tiff *.webp *.exr);;Усі файли (*)</translation>
+    </message>
+    <message>
+        <source>A picture file or a still of the media pool for iChannel%1; empty is black. On the Compositing page a picture connected to the iChannel%1 input of the node is used instead</source>
+        <translation>Файл зображення або кадр з медіапулу для iChannel%1; порожньо означає чорний. На сторінці Композитинг замість нього береться картинка, підключена до входу iChannel%1 ноди</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>За замовчуванням</translation>
+    </message>
+    <message>
+        <source>Picture 1</source>
+        <translation>Картинка 1</translation>
+    </message>
+    <message>
+        <source>Picture 2</source>
+        <translation>Картинка 2</translation>
+    </message>
+    <message>
+        <source>Picture 3</source>
+        <translation>Картинка 3</translation>
+    </message>
+    <message>
+        <source>Buffer A</source>
+        <translation>Буфер A</translation>
+    </message>
+    <message>
+        <source>Buffer B</source>
+        <translation>Буфер B</translation>
+    </message>
+    <message>
+        <source>Buffer C</source>
+        <translation>Буфер C</translation>
+    </message>
+    <message>
+        <source>Buffer D</source>
+        <translation>Буфер D</translation>
+    </message>
+    <message>
+        <source>Common</source>
+        <translation>Загальний код</translation>
+    </message>
+    <message>
+        <source>The text of the Common tab: code added in front of every pass</source>
+        <translation>Текст вкладки Common: код, що додається перед кожним проходом</translation>
+    </message>
+    <message>
+        <source>Buffer %1</source>
+        <translation>Буфер %1</translation>
+    </message>
+    <message>
+        <source>The text of a Buffer tab: a mainImage function drawn into a float picture of the layer&apos;s size, every frame, before the Image. Empty: the buffer is not used. A buffer that reads itself or a later buffer sees the previous frame (feedback)</source>
+        <translation>Текст вкладки Buffer: функція mainImage, яка на кожному кадрі перед Image малюється у float-картинку розміру шару. Порожньо: буфер не використовується. Буфер, що читає себе або пізніший буфер, бачить попередній кадр (зворотний зв&apos;язок)</translation>
+    </message>
+    <message>
+        <source>%1 iChannel%2</source>
+        <translation>%1 iChannel%2</translation>
+    </message>
+    <message>
+        <source>What this channel of the pass reads. Default: the clip and the pictures for the Image, nothing for a buffer</source>
+        <translation>Що читає цей канал проходу. За замовчуванням: кліп і картинки для Image, нічого для буфера</translation>
+    </message>
+    <message>
+        <source>Shadertoy</source>
+        <translation>Shadertoy</translation>
+    </message>
+    <message>
+        <source>Runs a shader pasted from shadertoy.com on the clip (iChannel0) with Shadertoy&apos;s uniforms: iResolution, iTime, iMouse and three more pictures. Buffer A to D and Common tabs work too. Preview and export use the GPU</source>
+        <translation>Запускає на кліпі (iChannel0) шейдер, вставлений із shadertoy.com, з uniform-змінними Shadertoy: iResolution, iTime, iMouse і трьома додатковими картинками. Вкладки Buffer A–D і Common теж працюють. Перегляд і експорт використовують GPU</translation>
+    </message>
 </context>
 <context>
     <name>kk::EffectsLibraryPanel</name>
@@ -23086,6 +25130,250 @@ Drag one from the Effects library onto the clip, or add one here.</source>
         <source>Presets for %1: save In and Out together, or apply a saved set</source>
         <translation>Пресети для «%1»: зберегти початок і кінець разом або застосувати збережений набір</translation>
     </message>
+    <message>
+        <source>Generate Fill</source>
+        <translation>Створити заливку</translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <translation>Камера</translation>
+    </message>
+    <message>
+        <source>Lens</source>
+        <translation>Об’єктив</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Видалити</translation>
+    </message>
+    <message>
+        <source>Keep Keys</source>
+        <translation>Зберегти ключі</translation>
+    </message>
+    <message>
+        <source>3D</source>
+        <translation>3D</translation>
+    </message>
+    <message>
+        <source>Follow in perspective: every point of the shape moves with the tracked surface (a rectangle or ellipse becomes a Bezier shape)</source>
+        <translation>Стежити в перспективі: кожна точка форми рухається разом із поверхнею (прямокутник чи еліпс стає формою Безьє)</translation>
+    </message>
+    <message>
+        <source>Add the track to the keyframes the mask already has instead of replacing them</source>
+        <translation>Додати трек до наявних ключових кадрів маски, а не замінювати їх</translation>
+    </message>
+    <message>
+        <source>Use Frame at Playhead as Plate</source>
+        <translation>Кадр на вказівнику як підкладка</translation>
+    </message>
+    <message>
+        <source>The clean plate is a frame of the clip that shows the background without the object. For a steady camera.</source>
+        <translation>Чиста підкладка: кадр кліпу з тлом без об’єкта. Для нерухомої камери.</translation>
+    </message>
+    <message>
+        <source>Clean Plate Frame</source>
+        <translation>Кадр чистої підкладки</translation>
+    </message>
+    <message>
+        <source>Keep</source>
+        <translation>Залишити</translation>
+    </message>
+    <message>
+        <source>Eraser</source>
+        <translation>Гумка</translation>
+    </message>
+    <message>
+        <source>Paint what must stay, in the viewer.</source>
+        <translation>Зафарбуйте у вікні перегляду те, що має залишитися.</translation>
+    </message>
+    <message>
+        <source>Paint what must go, in the viewer.</source>
+        <translation>Зафарбуйте у вікні перегляду те, що має зникнути.</translation>
+    </message>
+    <message>
+        <source>Paint over your strokes to give the model&apos;s answer back.</source>
+        <translation>Проведіть по своїх мазках, щоб повернути відповідь моделі.</translation>
+    </message>
+    <message>
+        <source>Brush</source>
+        <translation>Пензель</translation>
+    </message>
+    <message>
+        <source>Width of the brush, in percent of the picture width. Over the viewer the mouse wheel and [ ] change it.</source>
+        <translation>Ширина пензля у відсотках ширини кадру. Над вікном перегляду її змінюють коліщатко миші та [ ].</translation>
+    </message>
+    <message>
+        <source>Brush Size</source>
+        <translation>Розмір пензля</translation>
+    </message>
+    <message>
+        <source>This Frame</source>
+        <translation>Цей кадр</translation>
+    </message>
+    <message>
+        <source>Until Next Correction</source>
+        <translation>До наступної правки</translation>
+    </message>
+    <message>
+        <source>Whole Clip</source>
+        <translation>Увесь кліп</translation>
+    </message>
+    <message>
+        <source>The frames the next stroke applies to.</source>
+        <translation>Кадри, до яких застосовується наступний мазок.</translation>
+    </message>
+    <message>
+        <source>Stroke Applies To</source>
+        <translation>Мазок діє на</translation>
+    </message>
+    <message>
+        <source>Clear Strokes</source>
+        <translation>Видалити мазки</translation>
+    </message>
+    <message>
+        <source>Removes every brush stroke of this effect.</source>
+        <translation>Видаляє всі мазки пензля цього ефекту.</translation>
+    </message>
+    <message>
+        <source>Clear Brush Strokes</source>
+        <translation>Видалити мазки пензля</translation>
+    </message>
+    <message>
+        <source>Follow Options</source>
+        <translation>Параметри стеження</translation>
+    </message>
+    <message>
+        <source>Transform</source>
+        <translation>Трансформація</translation>
+    </message>
+    <message>
+        <source>Cropping</source>
+        <translation>Кадрування</translation>
+    </message>
+    <message>
+        <source>Audio Transitions</source>
+        <translation>Аудіопереходи</translation>
+    </message>
+    <message>
+        <source>Video Transitions</source>
+        <translation>Відеопереходи</translation>
+    </message>
+    <message>
+        <source>Loop</source>
+        <translation>Цикл</translation>
+    </message>
+    <message>
+        <source>Repeat the clip&apos;s media when it is longer than the media, so it can be extended.</source>
+        <translation>Повторювати медіа кліпу, коли він довший за медіа, щоб його можна було подовжити.</translation>
+    </message>
+    <message>
+        <source>Loop Clip</source>
+        <translation>Зациклити кліп</translation>
+    </message>
+    <message>
+        <source>Speed Warp (AI)</source>
+        <translation>Speed Warp (ШІ)</translation>
+    </message>
+    <message>
+        <source>Move the playhead into the clip first.</source>
+        <translation>Спочатку перемістіть вказівник у кліп.</translation>
+    </message>
+    <message>
+        <source>The region follows the object (%1 frames tracked).</source>
+        <translation>Область стежить за об’єктом (відстежено кадрів: %1).</translation>
+    </message>
+    <message>
+        <source>Tracking cancelled. The region is unchanged.</source>
+        <translation>Відстеження скасовано. Область не змінено.</translation>
+    </message>
+    <message>
+        <source>What the region follows: a track of the object under it, a Match Move effect of the clip, or one of its masks</source>
+        <translation>За чим стежить область: трек об’єкта під нею, ефект Match Move кліпу або одна з його масок</translation>
+    </message>
+    <message>
+        <source>Follow</source>
+        <translation>Стежити</translation>
+    </message>
+    <message>
+        <source>Key Center, Width and Height on every frame. The region keeps its place at the playhead and follows from there.</source>
+        <translation>Ставить ключі центру, ширини та висоти на кожному кадрі. На вказівнику область лишається на місці й стежить звідти.</translation>
+    </message>
+    <message>
+        <source>Follow Object</source>
+        <translation>Стежити за об’єктом</translation>
+    </message>
+    <message>
+        <source>The region follows.</source>
+        <translation>Область стежить.</translation>
+    </message>
+    <message>
+        <source>There is nothing to follow.</source>
+        <translation>Стежити нема за чим.</translation>
+    </message>
+    <message>
+        <source>The Object in the Region</source>
+        <translation>Об’єкт в області</translation>
+    </message>
+    <message>
+        <source>Level out against level in: low (red), mid (green) and high (blue) band</source>
+        <translation>Вихідний рівень від вхідного: низька (червоний), середня (зелений) і висока (синій) смуги</translation>
+    </message>
+    <message>
+        <source>What the filter cuts, from 20 Hz to 2 kHz</source>
+        <translation>Що зрізає фільтр, від 20 Гц до 2 кГц</translation>
+    </message>
+    <message>
+        <source>Pick Focus in Viewer</source>
+        <translation>Вибрати фокус у вікні перегляду</translation>
+    </message>
+    <message>
+        <source>Click something in the viewer to focus on it</source>
+        <translation>Клацніть щось у вікні перегляду, щоб сфокусуватися на ньому</translation>
+    </message>
+    <message>
+        <source>Estimate the depth of every frame of the clip in the background, so playback and the final render find it ready.</source>
+        <translation>Оцінити глибину кожного кадру кліпу у фоні, щоб відтворення й фінальний рендер отримали її готовою.</translation>
+    </message>
+    <message>
+        <source>Search by name</source>
+        <translation>Пошук за назвою</translation>
+    </message>
+    <message>
+        <source>Show lenses of every mount</source>
+        <translation>Показувати об’єктиви всіх байонетів</translation>
+    </message>
+    <message>
+        <source>Fill In From File</source>
+        <translation>Заповнити з файлу</translation>
+    </message>
+    <message>
+        <source>Set camera, lens, focal length and aperture from what the clip&apos;s file says about itself</source>
+        <translation>Задати камеру, об’єктив, фокусну відстань і діафрагму за даними файлу кліпу</translation>
+    </message>
+    <message>
+        <source>Choose...</source>
+        <translation>Вибрати...</translation>
+    </message>
+    <message>
+        <source>Choose a lens to correct the picture.</source>
+        <translation>Виберіть об’єктив для корекції зображення.</translation>
+    </message>
+    <message>
+        <source>Lens Profile</source>
+        <translation>Профіль об’єктива</translation>
+    </message>
+    <message>
+        <source>Choose Camera</source>
+        <translation>Вибір камери</translation>
+    </message>
+    <message>
+        <source>Choose Lens</source>
+        <translation>Вибір об’єктива</translation>
+    </message>
+    <message>
+        <source>The file does not name a camera or lens that has a profile.</source>
+        <translation>У файлі не вказано камеру чи об’єктив із профілем.</translation>
+    </message>
 </context>
 <context>
     <name>kk::InterfaceBar</name>
@@ -23618,6 +25906,10 @@ Assign it to “%3” instead?</source>
         <source>Stretch Keyframes in Time</source>
         <translation>Розтягнути ключові кадри в часі</translation>
     </message>
+    <message>
+        <source>Apply Keyframe Easing</source>
+        <translation>Застосувати згладжування ключових кадрів</translation>
+    </message>
 </context>
 <context>
     <name>kk::KeyframeItems</name>
@@ -24047,6 +26339,30 @@ You can also double-click the header, or drag the header out of the panel.</sour
             <numerusform>%1 + ще %n</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Easing</source>
+        <translation>Плавність</translation>
+    </message>
+    <message>
+        <source>Easing library: apply a curve shape to the selected keyframes, or save your own</source>
+        <translation>Бібліотека згладжування: застосуйте форму кривої до вибраних ключових кадрів або збережіть свою</translation>
+    </message>
+    <message>
+        <source>Easing library</source>
+        <translation>Бібліотека згладжування</translation>
+    </message>
+    <message>
+        <source>Save Easing Preset</source>
+        <translation>Зберегти пресет згладжування</translation>
+    </message>
+    <message>
+        <source>Name of the new preset:</source>
+        <translation>Назва нового пресету:</translation>
+    </message>
+    <message>
+        <source>My Easing</source>
+        <translation>Моє згладжування</translation>
+    </message>
 </context>
 <context>
     <name>kk::KeymapChoiceBanner</name>
@@ -24281,6 +26597,18 @@ You can also double-click the header, or drag the header out of the panel.</sour
         <source>The current node has no LUT</source>
         <translation>У поточної ноди немає LUT</translation>
     </message>
+    <message>
+        <source>Match Reference…</source>
+        <translation>Підігнати під еталон…</translation>
+    </message>
+    <message>
+        <source>Gives the current clip the colors of a still, a media file or a picture</source>
+        <translation>Надає поточному кліпу кольори стоп-кадру, медіафайлу або зображення</translation>
+    </message>
+    <message>
+        <source>Film Looks</source>
+        <translation>Кіновигляди</translation>
+    </message>
 </context>
 <context>
     <name>kk::MainWindow</name>
@@ -24436,6 +26764,18 @@ You can also double-click the header, or drag the header out of the panel.</sour
         <source>Shrink View</source>
         <translation>Згорнути перегляд</translation>
     </message>
+    <message>
+        <source>Not available with the desktop&apos;s global menu bar.</source>
+        <translation>Недоступно з глобальним рядком меню стільниці.</translation>
+    </message>
+    <message>
+        <source>Full Height: the column spans the page, click for the condensed look</source>
+        <translation>Повна висота: стовпець на всю сторінку, клацніть для компактного вигляду</translation>
+    </message>
+    <message>
+        <source>Condensed: the column sits above the timeline, click for full height</source>
+        <translation>Компактний вигляд: стовпець над таймлайном, клацніть для повної висоти</translation>
+    </message>
 </context>
 <context>
     <name>kk::MakeMacroDialog</name>
@@ -24565,6 +26905,14 @@ You can also double-click the header, or drag the header out of the panel.</sour
         <source>Change Mask Point</source>
         <translation>Змінити точку маски</translation>
     </message>
+    <message>
+        <source>On-screen controls: Off</source>
+        <translation>Екранні елементи керування: вимк.</translation>
+    </message>
+    <message>
+        <source>On-screen controls: %1</source>
+        <translation>Екранні елементи керування: %1</translation>
+    </message>
 </context>
 <context>
     <name>kk::MediaBrowserPanel</name>
@@ -24623,6 +26971,62 @@ You can also double-click the header, or drag the header out of the panel.</sour
     <message>
         <source>Add %1 Files to Media Pool</source>
         <translation>Додати файлів до медіапулу: %1</translation>
+    </message>
+    <message>
+        <source>Forward</source>
+        <translation>Вперед</translation>
+    </message>
+    <message>
+        <source>Show or hide the folder list</source>
+        <translation>Показати або приховати список тек</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>Назад</translation>
+    </message>
+    <message>
+        <source>Thumbnail size</source>
+        <translation>Розмір мініатюр</translation>
+    </message>
+    <message>
+        <source>Sort by</source>
+        <translation>Сортувати за</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Назва</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Розмір</translation>
+    </message>
+    <message>
+        <source>Date Modified</source>
+        <translation>Дата зміни</translation>
+    </message>
+    <message>
+        <source>Descending</source>
+        <translation>За спаданням</translation>
+    </message>
+    <message>
+        <source>Thumbnail view</source>
+        <translation>Вигляд мініатюр</translation>
+    </message>
+    <message>
+        <source>List view</source>
+        <translation>Вигляд списку</translation>
+    </message>
+    <message>
+        <source>Search</source>
+        <translation>Пошук</translation>
+    </message>
+    <message>
+        <source>Media Storage options</source>
+        <translation>Параметри сховища медіа</translation>
+    </message>
+    <message>
+        <source>Show in File Manager</source>
+        <translation>Показати у файловому менеджері</translation>
     </message>
 </context>
 <context>
@@ -25662,6 +28066,18 @@ Import files with %1 or drop them here.</source>
     <message>
         <source>Show Folder</source>
         <translation>Показати папку</translation>
+    </message>
+    <message>
+        <source>Input Color Space</source>
+        <translation>Вхідний колірний простір</translation>
+    </message>
+    <message>
+        <source>Automatic (from the file)</source>
+        <translation>Автоматично (з файлу)</translation>
+    </message>
+    <message>
+        <source>Bins</source>
+        <translation>Теки</translation>
     </message>
 </context>
 <context>
@@ -27452,6 +29868,26 @@ Import files with %1 or drop them here.</source>
         <source>Video Clean Feed</source>
         <translation>Чисте відео на екран</translation>
     </message>
+    <message>
+        <source>Add VCA Group</source>
+        <translation>Додати VCA-групу</translation>
+    </message>
+    <message>
+        <source>Elastic Wave</source>
+        <translation>Пружна хвиля</translation>
+    </message>
+    <message>
+        <source>Media Management…</source>
+        <translation>Керування медіа…</translation>
+    </message>
+    <message>
+        <source>Merge Project Changes…</source>
+        <translation>Об’єднати зміни проєкту…</translation>
+    </message>
+    <message>
+        <source>Remix Music</source>
+        <translation>Ремікс музики</translation>
+    </message>
 </context>
 <context>
     <name>kk::MenuSearchBox</name>
@@ -27769,6 +30205,10 @@ Import files with %1 or drop them here.</source>
         <source>Bus %1</source>
         <translation>Шина %1</translation>
     </message>
+    <message>
+        <source>VCA %1</source>
+        <translation>VCA %1</translation>
+    </message>
 </context>
 <context>
     <name>kk::MixerController</name>
@@ -27799,6 +30239,22 @@ Import files with %1 or drop them here.</source>
     <message>
         <source>Unsolo Track</source>
         <translation>Зняти соло доріжки</translation>
+    </message>
+    <message>
+        <source>Mute VCA Group</source>
+        <translation>Вимкнути звук VCA-групи</translation>
+    </message>
+    <message>
+        <source>Unmute VCA Group</source>
+        <translation>Увімкнути звук VCA-групи</translation>
+    </message>
+    <message>
+        <source>Solo VCA Group</source>
+        <translation>Соло VCA-групи</translation>
+    </message>
+    <message>
+        <source>Unsolo VCA Group</source>
+        <translation>Зняти соло VCA-групи</translation>
     </message>
 </context>
 <context>
@@ -28170,6 +30626,126 @@ Import files with %1 or drop them here.</source>
         <source>7.1 Pan: place this track in the surround room, with its LFE send</source>
         <translation>Панорама 7.1: розмістити доріжку в об’ємній кімнаті, з посилом на LFE</translation>
     </message>
+    <message>
+        <source>Spill</source>
+        <translation>Spill</translation>
+    </message>
+    <message>
+        <source>Spill: shows only the tracks of this VCA group next to it</source>
+        <translation>Spill: показує поруч лише доріжки цієї VCA-групи</translation>
+    </message>
+    <message>
+        <source>No Input</source>
+        <translation>Немає входу</translation>
+    </message>
+    <message>
+        <source>Input</source>
+        <translation>Вхід</translation>
+    </message>
+    <message>
+        <source>Track FX</source>
+        <translation>FX доріжки</translation>
+    </message>
+    <message>
+        <source>Effects</source>
+        <translation>Ефекти</translation>
+    </message>
+    <message>
+        <source>Dynamics</source>
+        <translation>Динаміка</translation>
+    </message>
+    <message>
+        <source>Bus Sends</source>
+        <translation>Посили на шини</translation>
+    </message>
+    <message>
+        <source>Pan</source>
+        <translation>Панорама</translation>
+    </message>
+    <message>
+        <source>%1. Double-click to rename; right-click for the channel format and delete</source>
+        <translation>%1. Подвійне клацання: перейменувати; правою кнопкою: формат каналів і видалення</translation>
+    </message>
+    <message>
+        <source>%1. Double-click to rename; right-click for the channel format</source>
+        <translation>%1. Подвійне клацання: перейменувати; правою кнопкою: формат каналів</translation>
+    </message>
+    <message>
+        <source>Input: the track&apos;s clips. In the VCA group %1</source>
+        <translation>Вхід: кліпи доріжки. У VCA-групі %1</translation>
+    </message>
+    <message>
+        <source>Input: the microphone the track records from while it is armed (R)</source>
+        <translation>Вхід: мікрофон, з якого пише доріжка, поки вона готова до запису (R)</translation>
+    </message>
+    <message>
+        <source>VCA</source>
+        <translation>VCA</translation>
+    </message>
+    <message>
+        <source>VCA group: its fader moves the level of all its tracks together. Right-click the name to choose the tracks</source>
+        <translation>VCA-група: її фейдер змінює рівень усіх її доріжок разом. Клацніть назву правою кнопкою, щоб вибрати доріжки</translation>
+    </message>
+    <message>
+        <source>%1. Double-click to rename; right-click for its tracks and delete</source>
+        <translation>%1. Подвійне клацання: перейменувати; правою кнопкою: доріжки та видалення</translation>
+    </message>
+    <message>
+        <source>Tracks in this VCA group</source>
+        <translation>Доріжки в цій VCA-групі</translation>
+    </message>
+    <message>
+        <source>Assign to VCA Group</source>
+        <translation>Призначити до VCA-групи</translation>
+    </message>
+    <message>
+        <source>Multiband</source>
+        <translation>Багатосмуговий</translation>
+    </message>
+    <message>
+        <source>Rename VCA Group</source>
+        <translation>Перейменувати VCA-групу</translation>
+    </message>
+    <message>
+        <source>VCA Group</source>
+        <translation>VCA-група</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Немає</translation>
+    </message>
+    <message>
+        <source>New VCA Group</source>
+        <translation>Нова VCA-група</translation>
+    </message>
+    <message>
+        <source>Rename VCA Group…</source>
+        <translation>Перейменувати VCA-групу…</translation>
+    </message>
+    <message>
+        <source>Tracks</source>
+        <translation>Доріжки</translation>
+    </message>
+    <message>
+        <source>Clear Automation</source>
+        <translation>Очистити автоматизацію</translation>
+    </message>
+    <message>
+        <source>Delete VCA Group</source>
+        <translation>Видалити VCA-групу</translation>
+    </message>
+    <message>
+        <source>Voice</source>
+        <translation>Голос</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n Track(s)</source>
+        <translation>
+            <numerusform>%n доріжка</numerusform>
+            <numerusform>%n доріжки</numerusform>
+            <numerusform>%n доріжок</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>kk::ModelDownloadDialog</name>
@@ -28196,6 +30772,10 @@ Import files with %1 or drop them here.</source>
     <message>
         <source>Starting the download...</source>
         <translation>Початок завантаження...</translation>
+    </message>
+    <message>
+        <source>Both files are downloaded together.</source>
+        <translation>Обидва файли завантажуються разом.</translation>
     </message>
 </context>
 <context>
@@ -31953,6 +34533,46 @@ Import files with %1 or drop them here.</source>
         <source>The colour of the light the surface gives off itself</source>
         <translation>Колір світла, яке випромінює сама поверхня</translation>
     </message>
+    <message>
+        <source>Magic Mask</source>
+        <translation>Magic Mask</translation>
+    </message>
+    <message>
+        <source>A 3D model read from an OBJ, FBX, glTF or GLB file</source>
+        <translation>3D-модель із файлу OBJ, FBX, glTF або GLB</translation>
+    </message>
+    <message>
+        <source>3D models (*.obj *.fbx *.gltf *.glb)</source>
+        <translation>3D-моделі (*.obj *.fbx *.gltf *.glb)</translation>
+    </message>
+    <message>
+        <source>Move the parts, bones and shapes of a model as an animation in its file says</source>
+        <translation>Рухати частини, кістки та форми моделі так, як задано анімацією в її файлі</translation>
+    </message>
+    <message>
+        <source>Which animation of the file plays; the list has the names the file gives them</source>
+        <translation>Яка анімація з файлу відтворюється; у списку назви з файлу</translation>
+    </message>
+    <message>
+        <source>1 plays at the normal speed, 0.5 at half speed, a negative number backwards</source>
+        <translation>1: звичайна швидкість, 0.5: половинна, від’ємне число: назад</translation>
+    </message>
+    <message>
+        <source>On: the animation starts again when it ends; off: it holds its last pose</source>
+        <translation>Увімк.: анімація починається знову; вимк.: тримає останню позу</translation>
+    </message>
+    <message>
+        <source>Start Offset</source>
+        <translation>Зсув початку</translation>
+    </message>
+    <message>
+        <source>Frames into the animation at the first frame</source>
+        <translation>Позиція в анімації (у кадрах) на першому кадрі</translation>
+    </message>
+    <message>
+        <source>A mask of the person or object in the box, followed through the clip by an optional model on this computer</source>
+        <translation>Маска людини чи об’єкта в рамці, що відстежується по кліпу необов’язковою моделлю на цьому комп’ютері</translation>
+    </message>
 </context>
 <context>
     <name>kk::NormalizeAudioDialog</name>
@@ -33038,6 +35658,26 @@ Only enable plugins from people you trust.</source>
         <comment>short for Auto</comment>
         <translation>А</translation>
     </message>
+    <message>
+        <source>Mid/Detail</source>
+        <translation>Середні/деталі</translation>
+    </message>
+    <message>
+        <source>Color Boost</source>
+        <translation>Колірний буст</translation>
+    </message>
+    <message>
+        <source>Shadows</source>
+        <translation>Тіні</translation>
+    </message>
+    <message>
+        <source>Highlights</source>
+        <translation>Світла</translation>
+    </message>
+    <message>
+        <source>Saturation</source>
+        <translation>Насиченість</translation>
+    </message>
 </context>
 <context>
     <name>kk::PrimaryBars</name>
@@ -33626,6 +36266,62 @@ The previous project file %2 was left in place.</source>
         <source>The licence of these fonts does not allow storing them in the project file. Install them on every computer that opens it:</source>
         <translation>Ліцензія цих шрифтів не дозволяє зберігати їх у файлі проєкту. Установіть їх на кожному комп'ютері, де відкривається проєкт:</translation>
     </message>
+    <message>
+        <source>Media Management</source>
+        <translation>Керування медіа</translation>
+    </message>
+    <message>
+        <source>Merge Project Changes</source>
+        <translation>Об’єднати зміни проєкту</translation>
+    </message>
+    <message>
+        <source>Removing unused media from %1…</source>
+        <translation>Видалення невикористаних медіа з %1…</translation>
+    </message>
+    <message>
+        <source>%n file is moved into %1. It is removed from its old place after the copy has been verified.</source>
+        <translation>До %1 переміщується файлів: %n. Зі старого місця вони видаляються після перевірки копії.</translation>
+    </message>
+    <message>
+        <source>%n files are moved into %1. They are removed from their old places after every copy has been verified.</source>
+        <translation>До %1 переміщується файлів: %n. Зі старого місця вони видаляються після перевірки всіх копій.</translation>
+    </message>
+    <message>
+        <source>Files that a recent project or one in the project library uses too are kept. Other projects will not find the moved files any more. The undo history is cleared.</source>
+        <translation>Файли, які використовує також нещодавній проєкт чи проєкт із бібліотеки, залишаються. Інші проєкти більше не знайдуть переміщені файли. Історію скасувань буде очищено.</translation>
+    </message>
+    <message>
+        <source>&amp;Move</source>
+        <translation>&amp;Перемістити</translation>
+    </message>
+    <message>
+        <source>Writing the media into %1…</source>
+        <translation>Запис медіа в %1…</translation>
+    </message>
+    <message>
+        <source>The media could not be written: %1</source>
+        <translation>Не вдалося записати медіа: %1</translation>
+    </message>
+    <message>
+        <source>The project could not be relinked: %1</source>
+        <translation>Не вдалося перепривʼязати проєкт: %1</translation>
+    </message>
+    <message>
+        <source>The project was not saved, so the original files were kept.</source>
+        <translation>Проєкт не збережено, тому вихідні файли залишено.</translation>
+    </message>
+    <message>
+        <source>%n file was written to %1.</source>
+        <translation>До %1 записано файлів: %n.</translation>
+    </message>
+    <message>
+        <source>%n files were written to %1.</source>
+        <translation>До %1 записано файлів: %n.</translation>
+    </message>
+    <message>
+        <source>Before: %1. After: %2.</source>
+        <translation>До: %1. Після: %2.</translation>
+    </message>
 </context>
 <context>
     <name>kk::ProjectKinds</name>
@@ -34101,6 +36797,42 @@ The previous project file %2 was left in place.</source>
     <message>
         <source>&amp;Import…</source>
         <translation>&amp;Імпортувати…</translation>
+    </message>
+    <message>
+        <source>No project matches the search.</source>
+        <translation>Немає проєктів, що відповідають пошуку.</translation>
+    </message>
+    <message>
+        <source>No recent projects yet.</source>
+        <translation>Нещодавніх проєктів поки немає.</translation>
+    </message>
+    <message>
+        <source>No projects here yet. Press New Project, or Import a project file.</source>
+        <translation>Тут поки немає проєктів. Натисніть «Новий проєкт» або імпортуйте файл проєкту.</translation>
+    </message>
+    <message>
+        <source>Restore Project Archive: Choose the Archive Folder</source>
+        <translation>Відновлення архіву проєкту: виберіть теку архіву</translation>
+    </message>
+    <message>
+        <source>Restore Project Archive</source>
+        <translation>Відновлення архіву проєкту</translation>
+    </message>
+    <message>
+        <source>%1 is not a project archive.</source>
+        <translation>%1 не є архівом проєкту.</translation>
+    </message>
+    <message>
+        <source>Copying the archive into %1…</source>
+        <translation>Архів копіюється до %1…</translation>
+    </message>
+    <message>
+        <source>The project archive could not be restored: %1</source>
+        <translation>Не вдалося відновити архів проєкту: %1</translation>
+    </message>
+    <message>
+        <source>Restore Project &amp;Archive…</source>
+        <translation>Відновити &amp;архів проєкту…</translation>
     </message>
 </context>
 <context>
@@ -34884,6 +37616,78 @@ The timelines that use the project settings are converted: clips, markers and ef
         <source>How this project is stored. Changing it converts the project the next time you save: the new file is written next to the old one, which stays in place.</source>
         <translation>Як зберігається цей проєкт. Зміна перетворює проєкт під час наступного збереження: новий файл записується поруч зі старим, який залишається на місці.</translation>
     </message>
+    <message>
+        <source>Browse…</source>
+        <translation>Огляд…</translation>
+    </message>
+    <message>
+        <source>Speed Warp (AI)</source>
+        <translation>Speed Warp (ШІ)</translation>
+    </message>
+    <message>
+        <source>Color Space</source>
+        <translation>Колірний простір</translation>
+    </message>
+    <message>
+        <source>Kinoklip (unmanaged)</source>
+        <translation>Kinoklip (без керування)</translation>
+    </message>
+    <message>
+        <source>Color managed</source>
+        <translation>З керуванням кольором</translation>
+    </message>
+    <message>
+        <source>Unmanaged uses every picture as it is. Color managed converts each clip from its input color space to the timeline color space, and the finished picture to the output color space.</source>
+        <translation>Без керування кожне зображення використовується як є. З керуванням кольором кожен кліп перетворюється з вхідного простору в простір таймлайна, а готове зображення перетворюється у вихідний.</translation>
+    </message>
+    <message>
+        <source>Color science</source>
+        <translation>Колірна наука</translation>
+    </message>
+    <message>
+        <source>The color space effects and grades work in.</source>
+        <translation>Колірний простір, у якому працюють ефекти й ґрейдинг.</translation>
+    </message>
+    <message>
+        <source>Timeline color space</source>
+        <translation>Колірний простір таймлайна</translation>
+    </message>
+    <message>
+        <source>The color space of the viewer and of rendered files.</source>
+        <translation>Колірний простір вікна перегляду та відрендерених файлів.</translation>
+    </message>
+    <message>
+        <source>Output color space</source>
+        <translation>Вихідний колірний простір</translation>
+    </message>
+    <message>
+        <source>Tone mapping</source>
+        <translation>Тональна компресія</translation>
+    </message>
+    <message>
+        <source>When a wide range (log, HDR) is converted to a smaller one, bright light rolls off softly instead of clipping.</source>
+        <translation>Під час переведення широкого діапазону (log, HDR) у менший яскраве світло плавно стискається, а не обрізається.</translation>
+    </message>
+    <message>
+        <source>Voice Over (beside the project)</source>
+        <translation>Voice Over (поруч із проєктом)</translation>
+    </message>
+    <message>
+        <source>The folder recorded sound is saved in. A name without a path is a folder beside the project file.</source>
+        <translation>Тека для записаного звуку. Ім’я без шляху означає теку поруч із файлом проєкту.</translation>
+    </message>
+    <message>
+        <source>Choose the folder recorded sound is saved in.</source>
+        <translation>Виберіть теку для записаного звуку.</translation>
+    </message>
+    <message>
+        <source>Folder for Recordings</source>
+        <translation>Тека для записів</translation>
+    </message>
+    <message>
+        <source>Record into</source>
+        <translation>Записувати в</translation>
+    </message>
 </context>
 <context>
     <name>kk::ProxyMedia</name>
@@ -35404,6 +38208,10 @@ The timelines that use the project settings are converted: clips, markers and ef
         <source>To a Timecode…</source>
         <translation>До таймкоду…</translation>
     </message>
+    <message>
+        <source>Job %1</source>
+        <translation>Завдання %1</translation>
+    </message>
 </context>
 <context>
     <name>kk::RenderPresetRow</name>
@@ -35470,6 +38278,10 @@ The timelines that use the project settings are converted: clips, markers and ef
         <source>This job cannot be taken back.</source>
         <translation>Це завдання не можна повернути назад.</translation>
     </message>
+    <message>
+        <source>%1 (on %2)</source>
+        <translation>%1 (на %2)</translation>
+    </message>
 </context>
 <context>
     <name>kk::RenderQueuePanel</name>
@@ -35520,6 +38332,26 @@ The timelines that use the project settings are converted: clips, markers and ef
     <message>
         <source>Render complete: %1</source>
         <translation>Рендер завершено: %1</translation>
+    </message>
+    <message>
+        <source>This Computer</source>
+        <translation>Цей комп’ютер</translation>
+    </message>
+    <message>
+        <source>Set Up Computers...</source>
+        <translation>Налаштувати комп’ютери...</translation>
+    </message>
+    <message>
+        <source>One card for each render job with its progress; Render on chooses the computer; Render All, Stop and Clear Finished.</source>
+        <translation>По картці на кожне завдання рендеру з поступом; «Рендерити на» вибирає комп’ютер; «Рендерити все», «Стоп» і очищення готових.</translation>
+    </message>
+    <message>
+        <source>No jobs in queue</source>
+        <translation>У черзі немає завдань</translation>
+    </message>
+    <message>
+        <source>Render on</source>
+        <translation>Рендерити на</translation>
     </message>
 </context>
 <context>
@@ -36255,6 +39087,58 @@ The timelines that use the project settings are converted: clips, markers and ef
         <source>Advanced encoder settings</source>
         <translation>Розширені налаштування кодувальника</translation>
     </message>
+    <message>
+        <source>Preset</source>
+        <translation>Пресет</translation>
+    </message>
+    <message>
+        <source>The name of the rendered file. %{Project}, %{Timeline}, %{Date} and %{Time} are filled in when the job is queued.</source>
+        <translation>Ім’я готового файлу. %{Project}, %{Timeline}, %{Date} і %{Time} підставляються під час додавання завдання в чергу.</translation>
+    </message>
+    <message>
+        <source>Choose a render preset</source>
+        <translation>Виберіть пресет рендеру</translation>
+    </message>
+    <message>
+        <source>Estimated File Size</source>
+        <translation>Орієнтовний розмір файлу</translation>
+    </message>
+    <message>
+        <source>This codec writes 8-bit video: PQ and HLG will show banding. Use H.265, AV1 or ProRes.</source>
+        <translation>Цей кодек записує 8-бітне відео: PQ і HLG дадуть смуги. Використовуйте H.265, AV1 або ProRes.</translation>
+    </message>
+    <message>
+        <source>Advanced Settings</source>
+        <translation>Додаткові параметри</translation>
+    </message>
+    <message>
+        <source>Chapters from markers</source>
+        <translation>Розділи з маркерів</translation>
+    </message>
+    <message>
+        <source>MP4, QuickTime, Matroska and WebM: every timeline marker in the range starts a chapter with the marker&apos;s name.</source>
+        <translation>MP4, QuickTime, Matroska і WebM: кожен маркер таймлайна в діапазоні починає розділ із назвою маркера.</translation>
+    </message>
+    <message>
+        <source>Render Settings - %1</source>
+        <translation>Параметри рендеру - %1</translation>
+    </message>
+    <message>
+        <source>%1 GB</source>
+        <translation>%1 ГБ</translation>
+    </message>
+    <message>
+        <source>%1 MB</source>
+        <translation>%1 МБ</translation>
+    </message>
+    <message>
+        <source>%1 KB</source>
+        <translation>%1 КБ</translation>
+    </message>
+    <message>
+        <source>Set by the project&apos;s Output color space (Project Settings &gt; Color Management).</source>
+        <translation>Задано вихідним колірним простором проєкту (Параметри проєкту &gt; Керування кольором).</translation>
+    </message>
 </context>
 <context>
     <name>kk::RgbMixerPanel</name>
@@ -36395,6 +39279,10 @@ The timelines that use the project settings are converted: clips, markers and ef
     <message>
         <source>Gain</source>
         <translation>Підсилення</translation>
+    </message>
+    <message>
+        <source>Scopes</source>
+        <translation>Скопи</translation>
     </message>
 </context>
 <context>
@@ -38715,6 +41603,62 @@ Restart Kinoklip to apply them.</source>
         <source>Expand View</source>
         <translation>Розгорнути перегляд</translation>
     </message>
+    <message>
+        <source>Media Mana&amp;gement…</source>
+        <translation>Керування м&amp;едіа…</translation>
+    </message>
+    <message>
+        <source>Merge Project C&amp;hanges…</source>
+        <translation>Об’єднати з&amp;міни проєкту…</translation>
+    </message>
+    <message>
+        <source>&amp;Quick Export…</source>
+        <translation>&amp;Швидкий експорт…</translation>
+    </message>
+    <message>
+        <source>&amp;Elastic Wave</source>
+        <translation>&amp;Пружна хвиля</translation>
+    </message>
+    <message>
+        <source>Remi&amp;x Music</source>
+        <translation>Ремі&amp;кс музики</translation>
+    </message>
+    <message>
+        <source>Add &amp;VCA Group</source>
+        <translation>Додати &amp;VCA-групу</translation>
+    </message>
+    <message>
+        <source>Show Page &amp;Navigation</source>
+        <translation>Показувати &amp;навігацію сторінками</translation>
+    </message>
+    <message>
+        <source>Page &amp;Bar</source>
+        <translation>&amp;Панель сторінок</translation>
+    </message>
+    <message>
+        <source>Show Icons and &amp;Labels</source>
+        <translation>Показувати значки та &amp;підписи</translation>
+    </message>
+    <message>
+        <source>Show &amp;Icons Only</source>
+        <translation>Лише &amp;значки</translation>
+    </message>
+    <message>
+        <source>Page Bar at the &amp;Bottom</source>
+        <translation>Панель сторінок уни&amp;зу</translation>
+    </message>
+    <message>
+        <source>Page Switcher in the &amp;Menu Bar</source>
+        <translation>Перемикач сторінок у рядку &amp;меню</translation>
+    </message>
+    <message>
+        <source>&amp;Resolve Look</source>
+        <translation>Вигляд &amp;Resolve</translation>
+    </message>
+    <message>
+        <source>&amp;Support Kinoklip on Ko-fi</source>
+        <translation>Під&amp;тримати Kinoklip на Ko-fi</translation>
+    </message>
 </context>
 <context>
     <name>kk::StoragePage</name>
@@ -39364,6 +42308,30 @@ Restart Kinoklip to apply them.</source>
         <source>Delete Markers</source>
         <translation>Видалити маркери</translation>
     </message>
+    <message>
+        <source>Remix Music</source>
+        <translation>Ремікс музики</translation>
+    </message>
+    <message>
+        <source>Remix Music needs a music clip on an audio track that is not linked to a picture and plays at normal speed.</source>
+        <translation>Для реміксу потрібен музичний кліп на аудіодоріжці, не зв’язаний із зображенням і зі звичайною швидкістю.</translation>
+    </message>
+    <message>
+        <source>The clip&apos;s sound file was not found.</source>
+        <translation>Звуковий файл кліпу не знайдено.</translation>
+    </message>
+    <message>
+        <source>Listening to the music to find its bars…</source>
+        <translation>Пошук тактів у музиці…</translation>
+    </message>
+    <message>
+        <source>No steady beat was found in this clip, so it cannot be remixed.</source>
+        <translation>У цьому кліпі не знайдено рівного ритму, ремікс неможливий.</translation>
+    </message>
+    <message>
+        <source>%1 bars at %2 beats per minute. Drag the end of the clip to change its length.</source>
+        <translation>Тактів: %1, %2 ударів на хвилину. Потягніть кінець кліпу, щоб змінити довжину.</translation>
+    </message>
 </context>
 <context>
     <name>kk::TimelineDialogs</name>
@@ -39623,6 +42591,10 @@ Restart Kinoklip to apply them.</source>
         <source>S</source>
         <translation>S</translation>
     </message>
+    <message>
+        <source>Bars %1-%2</source>
+        <translation>Такти %1-%2</translation>
+    </message>
 </context>
 <context>
     <name>kk::TimelinePanel</name>
@@ -39709,6 +42681,18 @@ Restart Kinoklip to apply them.</source>
     <message>
         <source>Bass red, mids green, highs blue</source>
         <translation>Низькі червоні, середні зелені, високі сині</translation>
+    </message>
+    <message>
+        <source>Tracks</source>
+        <translation>Доріжки</translation>
+    </message>
+    <message>
+        <source>Hide Audio Tracks</source>
+        <translation>Приховати аудіодоріжки</translation>
+    </message>
+    <message>
+        <source>Gives the room of the audio tracks to the video tracks; saved with the timeline</source>
+        <translation>Віддає місце аудіодоріжок відеодоріжкам; зберігається з таймлайном</translation>
     </message>
 </context>
 <context>
@@ -40391,6 +43375,70 @@ Restart Kinoklip to apply them.</source>
     <message>
         <source>Move Markers</source>
         <translation>Перемістити маркери</translation>
+    </message>
+    <message>
+        <source>Speed Warp (AI)</source>
+        <translation>Speed Warp (ШІ)</translation>
+    </message>
+    <message>
+        <source>Elastic Wave</source>
+        <translation>Пружна хвиля</translation>
+    </message>
+    <message>
+        <source>Remix Music</source>
+        <translation>Ремікс музики</translation>
+    </message>
+    <message>
+        <source>Change Remix Length</source>
+        <translation>Змінити довжину реміксу</translation>
+    </message>
+    <message>
+        <source>Move Warp Point</source>
+        <translation>Перемістити точку деформації</translation>
+    </message>
+    <message>
+        <source>Add Warp Point</source>
+        <translation>Додати точку деформації</translation>
+    </message>
+    <message>
+        <source>Remove Warp Point</source>
+        <translation>Видалити точку деформації</translation>
+    </message>
+    <message>
+        <source>Remove All Warp Points</source>
+        <translation>Видалити всі точки деформації</translation>
+    </message>
+    <message>
+        <source>Hide Elastic Wave</source>
+        <translation>Приховати пружну хвилю</translation>
+    </message>
+    <message>
+        <source>Remix</source>
+        <translation>Ремікс</translation>
+    </message>
+    <message>
+        <source>Remix Mode</source>
+        <translation>Режим реміксу</translation>
+    </message>
+    <message>
+        <source>While on, dragging the end of the song rearranges its bars</source>
+        <translation>Коли ввімкнено, перетягування кінця пісні переставляє її такти</translation>
+    </message>
+    <message>
+        <source>Another Version</source>
+        <translation>Інший варіант</translation>
+    </message>
+    <message>
+        <source>Another Remix Version</source>
+        <translation>Інший варіант реміксу</translation>
+    </message>
+    <message>
+        <source>There is no other version at this length.</source>
+        <translation>Для цієї довжини інших варіантів немає.</translation>
+    </message>
+    <message>
+        <source>Restore Original Song</source>
+        <translation>Відновити оригінальну пісню</translation>
     </message>
 </context>
 <context>
@@ -41284,6 +44332,14 @@ Open a multicam clip from the media pool or move the playhead over one.</source>
         <source>Command palette</source>
         <translation>Палітра команд</translation>
     </message>
+    <message>
+        <source>Fill the gap with</source>
+        <translation>Заповнити проміжок</translation>
+    </message>
+    <message>
+        <source>%1 placed in the gap</source>
+        <translation>%1 поміщено в проміжок</translation>
+    </message>
 </context>
 <context>
     <name>kk::VimKeymap</name>
@@ -41621,6 +44677,22 @@ Open a multicam clip from the media pool or move the playhead over one.</source>
         <source>No command line has run yet</source>
         <translation>Жодного командного рядка ще не виконано</translation>
     </message>
+    <message>
+        <source>PASS</source>
+        <translation>PASS</translation>
+    </message>
+    <message>
+        <source>No clip to edit here</source>
+        <translation>Тут немає кліпу для редагування</translation>
+    </message>
+    <message>
+        <source>Nothing to repeat here</source>
+        <translation>Тут нічого повторювати</translation>
+    </message>
+    <message>
+        <source>Cannot add a track here</source>
+        <translation>Тут не можна додати доріжку</translation>
+    </message>
 </context>
 <context>
     <name>kk::VimModeLine</name>
@@ -41722,6 +44794,34 @@ Open a multicam clip from the media pool or move the playhead over one.</source>
         <source>The take was added to the media pool; its track is gone or locked.</source>
         <translation>Дубль додано до медіапулу; його доріжку видалено або заблоковано.</translation>
     </message>
+    <message>
+        <source>Add Track</source>
+        <translation>Додати доріжку</translation>
+    </message>
+    <message>
+        <source>Tracks recorded at the same time must use the same input.</source>
+        <translation>Доріжки, що записуються одночасно, мають використовувати один вхід.</translation>
+    </message>
+    <message>
+        <source>The input cannot be played on the output device.</source>
+        <translation>Вхід неможливо відтворити на пристрої виведення.</translation>
+    </message>
+    <message>
+        <source>That take or its track is gone or locked.</source>
+        <translation>Цей дубль або його доріжка зникли чи заблоковані.</translation>
+    </message>
+    <message>
+        <source>Choose Take</source>
+        <translation>Вибрати дубль</translation>
+    </message>
+    <message numerus="yes">
+        <source>The input has %n channel(s): it cannot record that many tracks at once.</source>
+        <translation>
+            <numerusform>Вхід має %n канал: стільки доріжок одночасно записати не можна.</numerusform>
+            <numerusform>Вхід має %n канали: стільки доріжок одночасно записати не можна.</numerusform>
+            <numerusform>Вхід має %n каналів: стільки доріжок одночасно записати не можна.</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>kk::VoiceOverMenu</name>
@@ -41752,6 +44852,26 @@ Open a multicam clip from the media pool or move the playhead over one.</source>
     <message>
         <source>Voice-over is not available</source>
         <translation>Озвучення недоступне</translation>
+    </message>
+    <message>
+        <source>Input Channel</source>
+        <translation>Вхідний канал</translation>
+    </message>
+    <message>
+        <source>All Channels</source>
+        <translation>Усі канали</translation>
+    </message>
+    <message>
+        <source>Channel %1</source>
+        <translation>Канал %1</translation>
+    </message>
+    <message>
+        <source>Arm Together with the Armed Tracks</source>
+        <translation>Ставити на запис разом із готовими доріжками</translation>
+    </message>
+    <message>
+        <source>Monitor Input (Use Headphones)</source>
+        <translation>Моніторинг входу (у навушниках)</translation>
     </message>
 </context>
 <context>
@@ -42118,6 +45238,14 @@ Open a multicam clip from the media pool or move the playhead over one.</source>
         <source>Restart %1 to apply: %2.</source>
         <translation>Перезапустіть %1, щоб застосувати: %2.</translation>
     </message>
+    <message>
+        <source>Zoom (wheel zooms, Ctrl scrolls time, Alt scrolls tracks)</source>
+        <translation>Масштаб (коліщатко: масштаб, Ctrl: за часом, Alt: доріжками)</translation>
+    </message>
+    <message>
+        <source>The wheel alone zooms the timeline.</source>
+        <translation>Коліщатко без клавіш масштабує таймлайн.</translation>
+    </message>
 </context>
 <context>
     <name>kk::WindowsPanel</name>
@@ -42192,6 +45320,14 @@ Open a multicam clip from the media pool or move the playhead over one.</source>
     <message>
         <source>inverted</source>
         <translation>інвертовано</translation>
+    </message>
+    <message>
+        <source>Softness</source>
+        <translation>М’якість</translation>
+    </message>
+    <message>
+        <source>Transform</source>
+        <translation>Трансформація</translation>
     </message>
 </context>
 <context>
@@ -43204,6 +46340,10 @@ Open a multicam clip from the media pool or move the playhead over one.</source>
         <source> MB</source>
         <translation> МБ</translation>
     </message>
+    <message>
+        <source>An AI model that estimates how far away every point of a picture is. It runs on your computer; nothing is sent anywhere.</source>
+        <translation>Модель ШІ, що оцінює віддаленість кожної точки зображення. Працює на вашому комп’ютері, нічого не надсилається.</translation>
+    </message>
 </context>
 <context>
     <name>kk::matting::MatteService</name>
@@ -43839,6 +46979,62 @@ Open a multicam clip from the media pool or move the playhead over one.</source>
         <source>Appearance</source>
         <translation>Вигляд</translation>
     </message>
+    <message>
+        <source>The Resolve look is on and uses the Kinoklip style and colours. Turn it off to choose your own.</source>
+        <translation>Вигляд Resolve увімкнено, і він використовує стиль та кольори Kinoklip. Вимкніть, щоб вибрати свої.</translation>
+    </message>
+    <message>
+        <source>Icons and labels</source>
+        <translation>Значки та підписи</translation>
+    </message>
+    <message>
+        <source>Icons only</source>
+        <translation>Лише значки</translation>
+    </message>
+    <message>
+        <source>Hidden</source>
+        <translation>Приховано</translation>
+    </message>
+    <message>
+        <source>What the page navigation shows. Icons only makes it much shorter; Hidden removes it (the page shortcuts and Workspace &gt; Switch to Page still work).</source>
+        <translation>Що показує навігація сторінками. «Лише значки» робить її значно коротшою; «Приховано» прибирає її (гарячі клавіші та Робочий простір &gt; Перейти на сторінку працюють і далі).</translation>
+    </message>
+    <message>
+        <source>Page navigation</source>
+        <translation>Навігація сторінками</translation>
+    </message>
+    <message>
+        <source>Bar at the bottom</source>
+        <translation>Панель унизу</translation>
+    </message>
+    <message>
+        <source>Menu bar (drop-down)</source>
+        <translation>Рядок меню (список)</translation>
+    </message>
+    <message>
+        <source>Where the page switcher sits. The bar at the bottom is as in DaVinci Resolve; the menu bar puts a small drop-down at the right end of the menus and gives the timeline the height of the bar. Not available with a global (desktop) menu bar.</source>
+        <translation>Де розташований перемикач сторінок. Панель унизу, як у DaVinci Resolve; у рядку меню з’являється невеликий список праворуч від меню, а таймлайн отримує висоту панелі. Недоступно з глобальним рядком меню.</translation>
+    </message>
+    <message>
+        <source>Page switcher</source>
+        <translation>Перемикач сторінок</translation>
+    </message>
+    <message>
+        <source>Resolve look</source>
+        <translation>Вигляд Resolve</translation>
+    </message>
+    <message>
+        <source>Draws everything like DaVinci Resolve 21: the Kinoklip widget style, colour scheme and icons together with Resolve&apos;s page layouts and bar sizes. Off keeps your own widget style, colours and icons.</source>
+        <translation>Оформлює все як DaVinci Resolve 21: стиль віджетів, колірну схему та значки Kinoklip разом із розташуванням сторінок і розмірами панелей Resolve. Якщо вимкнено, лишаються ваші стиль, кольори та значки.</translation>
+    </message>
+    <message>
+        <source>The Resolve look uses the Kinoklip colour scheme, widget style and icons. Your own choices above come back when it is off.</source>
+        <translation>Вигляд Resolve використовує колірну схему, стиль віджетів і значки Kinoklip. Ваш вибір вище повернеться, коли його вимкнено.</translation>
+    </message>
+    <message>
+        <source>Resolve Look</source>
+        <translation>Вигляд Resolve</translation>
+    </message>
 </context>
 <context>
     <name>kk::timelinedialogs</name>
@@ -44174,6 +47370,14 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>Edit Effect</source>
         <translation>Змінити ефект</translation>
+    </message>
+    <message>
+        <source>Reset effect</source>
+        <translation>Скинути ефект</translation>
+    </message>
+    <message>
+        <source>Reset Effect</source>
+        <translation>Скинути ефект</translation>
     </message>
 </context>
 <context>
@@ -44594,6 +47798,26 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>Cancelling...</source>
         <translation>Скасування...</translation>
+    </message>
+    <message>
+        <source> frames</source>
+        <translation> кадрів</translation>
+    </message>
+    <message>
+        <source>Audio tracks:</source>
+        <translation>Аудіодоріжки:</translation>
+    </message>
+    <message>
+        <source>Create</source>
+        <translation>Створити</translation>
+    </message>
+    <message>
+        <source>%1 (%2)</source>
+        <translation>%1 (%2)</translation>
+    </message>
+    <message>
+        <source>Cancelled.</source>
+        <translation>Скасовано.</translation>
     </message>
 </context>
 <context>
@@ -45649,6 +48873,10 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
         <source>Wikimedia Commons search is busy. Try again in a moment.</source>
         <translation>Пошук Wikimedia Commons перевантажений. Спробуйте трохи згодом.</translation>
     </message>
+    <message>
+        <source>File type</source>
+        <translation>Тип файлу</translation>
+    </message>
 </context>
 <context>
     <name>kk::online::ImportJob</name>
@@ -45738,6 +48966,10 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>Under 30 seconds</source>
         <translation>Менше 30 секунд</translation>
+    </message>
+    <message>
+        <source>File type</source>
+        <translation>Тип файлу</translation>
     </message>
 </context>
 <context>
@@ -45911,12 +49143,32 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
         <source>Optional AI for Object Removal: paints background that no frame of the clip ever shows. It runs on your computer; nothing is sent anywhere.</source>
         <translation>Необов’язковий ШІ для видалення об’єктів: домальовує тло, якого немає в жодному кадрі кліпу. Працює на вашому комп’ютері; нічого нікуди не надсилається.</translation>
     </message>
+    <message>
+        <source>The fill is ready.</source>
+        <translation>Заливку готово.</translation>
+    </message>
 </context>
 <context>
     <name>kk::magicmask</name>
     <message>
         <source>Optional AI for Magic Mask: follows the subject you click on through the video, remembering what it looked like. It runs on your computer; nothing is sent anywhere.</source>
         <translation>Необов’язковий ШІ для Magic Mask: стежить за вибраним об’єктом у всьому відео, запам’ятовуючи його вигляд. Працює на вашому комп’ютері; нічого нікуди не надсилається.</translation>
+    </message>
+    <message>
+        <source>This build of Kinoklip has no AI runtime (ONNX Runtime).</source>
+        <translation>У цій збірці Kinoklip немає середовища виконання ШІ (ONNX Runtime).</translation>
+    </message>
+    <message>
+        <source>Optional AI for Magic Mask: looks at a picture so the subject you click on can be found. It runs on your computer; nothing is sent anywhere.</source>
+        <translation>Необов’язковий ШІ для Magic Mask: вивчає зображення, щоб знайти об’єкт, який ви клацнули. Працює на вашому комп’ютері, нічого не надсилається.</translation>
+    </message>
+    <message>
+        <source>Optional AI for Magic Mask: turns your clicks into the outline of the subject.</source>
+        <translation>Необов’язковий ШІ для Magic Mask: перетворює ваші клацання на контур об’єкта.</translation>
+    </message>
+    <message>
+        <source>The model could not be loaded: %1</source>
+        <translation>Не вдалося завантажити модель: %1</translation>
     </message>
 </context>
 <context>
@@ -45936,6 +49188,250 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>Optional AI: outlines a person or object with a model that runs on this computer. Nothing is sent anywhere.</source>
         <translation>Необов'язковий ШІ: виділяє людину або предмет моделлю, що працює на цьому комп'ютері. Нічого нікуди не надсилається.</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Стоп</translation>
+    </message>
+    <message>
+        <source>Far Limit</source>
+        <translation>Дальня межа</translation>
+    </message>
+    <message>
+        <source>Near Limit</source>
+        <translation>Ближня межа</translation>
+    </message>
+    <message>
+        <source>Add Point</source>
+        <translation>Додати точку</translation>
+    </message>
+    <message>
+        <source>Click on the person or object in the viewer</source>
+        <translation>Клацніть людину чи об’єкт у вікні перегляду</translation>
+    </message>
+    <message>
+        <source>Remove Point</source>
+        <translation>Видалити точку</translation>
+    </message>
+    <message>
+        <source>Click on what the outline wrongly includes</source>
+        <translation>Клацніть те, що контур захопив помилково</translation>
+    </message>
+    <message>
+        <source>Draw Box</source>
+        <translation>Намалювати рамку</translation>
+    </message>
+    <message>
+        <source>Drag a box around the person or object in the viewer</source>
+        <translation>Обведіть рамкою людину чи об’єкт у вікні перегляду</translation>
+    </message>
+    <message>
+        <source>Track Reverse</source>
+        <translation>Трекінг назад</translation>
+    </message>
+    <message>
+        <source>Follow the subject back to the start of the clip</source>
+        <translation>Відстежити об’єкт назад до початку кліпу</translation>
+    </message>
+    <message>
+        <source>Track Forward</source>
+        <translation>Трекінг уперед</translation>
+    </message>
+    <message>
+        <source>Follow the subject to the end of the clip</source>
+        <translation>Відстежити об’єкт до кінця кліпу</translation>
+    </message>
+    <message>
+        <source>Clear Mask</source>
+        <translation>Очистити маску</translation>
+    </message>
+    <message>
+        <source>Remove the mask of the node</source>
+        <translation>Видалити маску нода</translation>
+    </message>
+    <message>
+        <source>Invert</source>
+        <translation>Інвертувати</translation>
+    </message>
+    <message>
+        <source>Limit the node to everything except the subject</source>
+        <translation>Обмежити нод усім, крім об’єкта</translation>
+    </message>
+    <message>
+        <source>Edge Softness</source>
+        <translation>М’якість краю</translation>
+    </message>
+    <message>
+        <source>Softens the edge of the mask</source>
+        <translation>Пом’якшує край маски</translation>
+    </message>
+    <message>
+        <source>Download Models...</source>
+        <translation>Завантажити моделі...</translation>
+    </message>
+    <message>
+        <source>Magic Mask Invert</source>
+        <translation>Інвертувати Magic Mask</translation>
+    </message>
+    <message>
+        <source>Magic Mask Invert Off</source>
+        <translation>Вимкнути інверсію Magic Mask</translation>
+    </message>
+    <message>
+        <source>Magic Mask Softness</source>
+        <translation>М’якість Magic Mask</translation>
+    </message>
+    <message>
+        <source>Click on the person or object in the viewer, or drag a box around it.</source>
+        <translation>Клацніть людину чи об’єкт у вікні перегляду або обведіть рамкою.</translation>
+    </message>
+    <message>
+        <source>This build of Kinoklip has no AI runtime (ONNX Runtime).</source>
+        <translation>У цій збірці Kinoklip немає середовища виконання ШІ (ONNX Runtime).</translation>
+    </message>
+    <message>
+        <source>The Magic Mask models are not installed.</source>
+        <translation>Моделі Magic Mask не встановлено.</translation>
+    </message>
+    <message>
+        <source>Depth Range</source>
+        <translation>Діапазон глибини</translation>
+    </message>
+    <message>
+        <source>Optional AI: limit the node to what lies between two distances</source>
+        <translation>Необов’язковий ШІ: обмежити нод тим, що лежить між двома відстанями</translation>
+    </message>
+    <message>
+        <source>Invert Depth</source>
+        <translation>Інвертувати глибину</translation>
+    </message>
+    <message>
+        <source>Limit the node to everything outside the range</source>
+        <translation>Обмежити нод усім поза діапазоном</translation>
+    </message>
+    <message>
+        <source>Download Depth Model...</source>
+        <translation>Завантажити модель глибини...</translation>
+    </message>
+    <message>
+        <source>Shows what is downloaded, from where and under which licence. Nothing is downloaded until you ask.</source>
+        <translation>Показує, що завантажується, звідки та за якою ліцензією. Без вашого запиту нічого не завантажується.</translation>
+    </message>
+    <message>
+        <source>0 is the nearest point of the picture, 100 the farthest</source>
+        <translation>0: найближча точка кадру, 100: найдальша</translation>
+    </message>
+    <message>
+        <source>Softness</source>
+        <translation>М’якість</translation>
+    </message>
+    <message>
+        <source>Softens the two limits</source>
+        <translation>Пом’якшує обидві межі</translation>
+    </message>
+    <message>
+        <source>Depth Range On</source>
+        <translation>Увімкнути діапазон глибини</translation>
+    </message>
+    <message>
+        <source>Depth Range Off</source>
+        <translation>Вимкнути діапазон глибини</translation>
+    </message>
+    <message>
+        <source>Not available: %1 The node changes nothing.</source>
+        <translation>Недоступно: %1 Нод нічого не змінює.</translation>
+    </message>
+    <message>
+        <source>The Magic Mask models are not installed. Use Download Models.</source>
+        <translation>Моделі Magic Mask не встановлено. Натисніть «Завантажити моделі».</translation>
+    </message>
+    <message>
+        <source>Clear Magic Mask</source>
+        <translation>Очистити Magic Mask</translation>
+    </message>
+    <message>
+        <source>Mask cleared.</source>
+        <translation>Маску очищено.</translation>
+    </message>
+    <message>
+        <source>Drag a box around the subject.</source>
+        <translation>Обведіть об’єкт рамкою.</translation>
+    </message>
+    <message>
+        <source>Click on the subject or drag a box around it first.</source>
+        <translation>Спочатку клацніть об’єкт або обведіть його рамкою.</translation>
+    </message>
+    <message>
+        <source>There is no clip to follow the subject in.</source>
+        <translation>Немає кліпу, в якому можна відстежувати об’єкт.</translation>
+    </message>
+    <message>
+        <source>Move the playhead onto the clip.</source>
+        <translation>Перемістіть вказівник відтворення на кліп.</translation>
+    </message>
+    <message>
+        <source>The playhead is on the last frame; there is nothing to follow.</source>
+        <translation>Вказівник на останньому кадрі; відстежувати нічого.</translation>
+    </message>
+    <message>
+        <source>The playhead is on the first frame; there is nothing to follow.</source>
+        <translation>Вказівник на першому кадрі; відстежувати нічого.</translation>
+    </message>
+    <message>
+        <source>Outline the subject on this frame first (Add Point or Draw Box).</source>
+        <translation>Спочатку позначте об’єкт на цьому кадрі («Додати точку» або «Намалювати рамку»).</translation>
+    </message>
+    <message>
+        <source>Cannot follow: there is no playback engine.</source>
+        <translation>Відстеження неможливе: немає рушія відтворення.</translation>
+    </message>
+    <message>
+        <source>Magic Mask</source>
+        <translation>Magic Mask</translation>
+    </message>
+    <message>
+        <source>Cannot add a mask to this node.</source>
+        <translation>До цього нода не можна додати маску.</translation>
+    </message>
+    <message>
+        <source>Stopped.</source>
+        <translation>Зупинено.</translation>
+    </message>
+    <message>
+        <source>Outlining the subject...</source>
+        <translation>Виділення об’єкта...</translation>
+    </message>
+    <message>
+        <source>Following forward...</source>
+        <translation>Відстеження вперед...</translation>
+    </message>
+    <message>
+        <source>Following in reverse...</source>
+        <translation>Відстеження назад...</translation>
+    </message>
+    <message>
+        <source>The model found no subject there. Try another point or a box.</source>
+        <translation>Модель не знайшла там об’єкта. Спробуйте іншу точку чи рамку.</translation>
+    </message>
+    <message>
+        <source>Reset Depth Range</source>
+        <translation>Скинути діапазон глибини</translation>
+    </message>
+    <message numerus="yes">
+        <source>Mask made on %n frame(s).</source>
+        <translation>
+            <numerusform>Маску створено на %n кадрі.</numerusform>
+            <numerusform>Маску створено на %n кадрах.</numerusform>
+            <numerusform>Маску створено на %n кадрах.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%1 Mask made on %n frame(s).</source>
+        <translation>
+            <numerusform>%1 Маску створено на %n кадрі.</numerusform>
+            <numerusform>%1 Маску створено на %n кадрах.</numerusform>
+            <numerusform>%1 Маску створено на %n кадрах.</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -46034,6 +49530,14 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>This model is compressed (%1), which is not supported. Export it without compression.</source>
         <translation>Модель стиснута (%1), це не підтримується. Експортуйте її без стиснення.</translation>
+    </message>
+    <message>
+        <source>Only OBJ, glTF, GLB and FBX models can be read.</source>
+        <translation>Читаються лише моделі OBJ, glTF, GLB та FBX.</translation>
+    </message>
+    <message>
+        <source>The model has too many morph shapes; some are left out.</source>
+        <translation>У моделі забагато морф-форм; частину пропущено.</translation>
     </message>
 </context>
 <context>
@@ -46340,6 +49844,2201 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>The linked folder has %1 new media files. Import them all?</source>
         <translation>У зв'язаній папці нових медіафайлів: %1. Імпортувати всі?</translation>
+    </message>
+</context>
+<context>
+    <name>Easing</name>
+    <message>
+        <source>Linear</source>
+        <translation>Лінійна</translation>
+    </message>
+    <message>
+        <source>Ease In (soft)</source>
+        <translation>Плавний початок (м’яко)</translation>
+    </message>
+    <message>
+        <source>Ease In</source>
+        <translation>Плавний початок</translation>
+    </message>
+    <message>
+        <source>Ease In (strong)</source>
+        <translation>Плавний початок (сильно)</translation>
+    </message>
+    <message>
+        <source>Ease Out (soft)</source>
+        <translation>Плавний кінець (м’яко)</translation>
+    </message>
+    <message>
+        <source>Ease Out</source>
+        <translation>Плавний кінець</translation>
+    </message>
+    <message>
+        <source>Ease Out (strong)</source>
+        <translation>Плавний кінець (сильно)</translation>
+    </message>
+    <message>
+        <source>Ease In-Out (soft)</source>
+        <translation>Плавні початок і кінець (м’яко)</translation>
+    </message>
+    <message>
+        <source>Ease In-Out</source>
+        <translation>Плавні початок і кінець</translation>
+    </message>
+    <message>
+        <source>Ease In-Out (strong)</source>
+        <translation>Плавні початок і кінець (сильно)</translation>
+    </message>
+    <message>
+        <source>Back In</source>
+        <translation>Із замахом на початку</translation>
+    </message>
+    <message>
+        <source>Back Out (overshoot)</source>
+        <translation>З перельотом у кінці</translation>
+    </message>
+    <message>
+        <source>Back In-Out</source>
+        <translation>Із замахом і перельотом</translation>
+    </message>
+    <message>
+        <source>Elastic Out</source>
+        <translation>Пружний кінець</translation>
+    </message>
+    <message>
+        <source>Elastic In</source>
+        <translation>Пружний початок</translation>
+    </message>
+    <message>
+        <source>Spring</source>
+        <translation>Пружина</translation>
+    </message>
+    <message>
+        <source>Bounce Out</source>
+        <translation>Відскок у кінці</translation>
+    </message>
+    <message>
+        <source>Bounce In</source>
+        <translation>Відскок на початку</translation>
+    </message>
+</context>
+<context>
+    <name>GpuCrashGuard</name>
+    <message>
+        <source>Graphics driver crash</source>
+        <translation>Збій графічного драйвера</translation>
+    </message>
+    <message>
+        <source>Kinoklip closed last time because the graphics driver crashed%1. It now uses the software renderer, which works everywhere but is much slower.</source>
+        <translation>Минулого разу Kinoklip закрився через збій графічного драйвера%1. Тепер використовується програмний рендеринг: він працює всюди, але значно повільніше.</translation>
+    </message>
+    <message>
+        <source>On a laptop with two GPUs, open Windows Settings &gt; System &gt; Display &gt; Graphics, set Kinoklip to &quot;High performance&quot;, or update the graphics driver. Then try the GPU again.</source>
+        <translation>На ноутбуці з двома GPU відкрийте у Windows Параметри &gt; Система &gt; Дисплей &gt; Графіка й виберіть для Kinoklip &quot;Висока продуктивність&quot; або оновіть графічний драйвер. Потім спробуйте GPU знову.</translation>
+    </message>
+    <message>
+        <source>Use the GPU next time</source>
+        <translation>Наступного разу використати GPU</translation>
+    </message>
+    <message>
+        <source>Keep the software renderer</source>
+        <translation>Залишити програмний рендеринг</translation>
+    </message>
+</context>
+<context>
+    <name>MediaSelection</name>
+    <message>
+        <source>%1: copied whole (%2)</source>
+        <translation>%1: скопійовано повністю (%2)</translation>
+    </message>
+    <message>
+        <source>a composition reads it</source>
+        <translation>його читає композиція</translation>
+    </message>
+    <message>
+        <source>a looped clip uses it</source>
+        <translation>його використовує зациклений кліп</translation>
+    </message>
+    <message>
+        <source>a stabilized clip uses it</source>
+        <translation>його використовує стабілізований кліп</translation>
+    </message>
+    <message>
+        <source>a still picture</source>
+        <translation>це нерухоме зображення</translation>
+    </message>
+    <message>
+        <source>an image sequence</source>
+        <translation>це послідовність зображень</translation>
+    </message>
+    <message>
+        <source>it has a transcript</source>
+        <translation>є розшифровка</translation>
+    </message>
+    <message>
+        <source>its frame rate or timecode is set in Clip Attributes</source>
+        <translation>частоту кадрів або таймкод задано в атрибутах кліпу</translation>
+    </message>
+    <message>
+        <source>the cut file cannot be read</source>
+        <translation>обрізаний файл не читається</translation>
+    </message>
+</context>
+<context>
+    <name>MediaTransfer</name>
+    <message>
+        <source>%1: copied whole (%2)</source>
+        <translation>%1: скопійовано повністю (%2)</translation>
+    </message>
+    <message>
+        <source>an image sequence</source>
+        <translation>це послідовність зображень</translation>
+    </message>
+    <message>
+        <source>the cut file cannot be read</source>
+        <translation>обрізаний файл не читається</translation>
+    </message>
+    <message>
+        <source>%1 could not be removed</source>
+        <translation>Не вдалося видалити %1</translation>
+    </message>
+    <message>
+        <source>%1 stays: it is read-only</source>
+        <translation>%1 залишається: лише для читання</translation>
+    </message>
+    <message>
+        <source>%1 stays: it or its copy changed</source>
+        <translation>%1 залишається: він або копія змінилися</translation>
+    </message>
+    <message>
+        <source>%1 stays: the project “%2” uses it too</source>
+        <translation>%1 залишається: його використовує й проєкт “%2”</translation>
+    </message>
+    <message>
+        <source>%1: already in the folder</source>
+        <translation>%1: уже в теці</translation>
+    </message>
+    <message>
+        <source>%1: copied, not transcoded (several audio tracks or an unknown frame rate)</source>
+        <translation>%1: скопійовано без транскодування (кілька аудіодоріжок або невідома частота кадрів)</translation>
+    </message>
+    <message>
+        <source>%1: media offline</source>
+        <translation>%1: медіа офлайн</translation>
+    </message>
+    <message>
+        <source>Cancelled</source>
+        <translation>Скасовано</translation>
+    </message>
+    <message>
+        <source>Cannot create %1</source>
+        <translation>Не вдалося створити %1</translation>
+    </message>
+    <message>
+        <source>Cannot read %1</source>
+        <translation>Не вдалося прочитати %1</translation>
+    </message>
+    <message>
+        <source>Cannot write %1</source>
+        <translation>Не вдалося записати %1</translation>
+    </message>
+    <message>
+        <source>Cannot write %1: %2</source>
+        <translation>Не вдалося записати %1: %2</translation>
+    </message>
+    <message>
+        <source>Not enough free space in %1</source>
+        <translation>Недостатньо вільного місця в %1</translation>
+    </message>
+    <message>
+        <source>The bin “%1” is no longer linked to its folder</source>
+        <translation>Тека “%1” більше не пов’язана зі своїм каталогом</translation>
+    </message>
+    <message>
+        <source>The copy of %1 does not match the original</source>
+        <translation>Копія %1 не збігається з оригіналом</translation>
+    </message>
+    <message>
+        <source>The project document is not valid</source>
+        <translation>Документ проєкту недійсний</translation>
+    </message>
+    <message>
+        <source>Unknown format %1</source>
+        <translation>Невідомий формат %1</translation>
+    </message>
+</context>
+<context>
+    <name>kk::pack</name>
+    <message>
+        <source>%1: copied whole (%2)</source>
+        <translation>%1: скопійовано повністю (%2)</translation>
+    </message>
+    <message>
+        <source>a still picture</source>
+        <translation>це нерухоме зображення</translation>
+    </message>
+    <message>
+        <source>an image sequence</source>
+        <translation>це послідовність зображень</translation>
+    </message>
+    <message>
+        <source>it has a transcript</source>
+        <translation>є розшифровка</translation>
+    </message>
+    <message>
+        <source>its frame rate or timecode is set in Clip Attributes</source>
+        <translation>частоту кадрів або таймкод задано в атрибутах кліпу</translation>
+    </message>
+    <message>
+        <source>the cut file cannot be read</source>
+        <translation>обрізаний файл не читається</translation>
+    </message>
+</context>
+<context>
+    <name>kk::transfer</name>
+    <message>
+        <source>%1: copied whole (%2)</source>
+        <translation>%1: скопійовано повністю (%2)</translation>
+    </message>
+    <message>
+        <source>an image sequence</source>
+        <translation>це послідовність зображень</translation>
+    </message>
+    <message>
+        <source>the cut file cannot be read</source>
+        <translation>обрізаний файл не читається</translation>
+    </message>
+    <message>
+        <source>%1 could not be removed</source>
+        <translation>Не вдалося видалити %1</translation>
+    </message>
+    <message>
+        <source>%1 stays: it is read-only</source>
+        <translation>%1 залишається: лише для читання</translation>
+    </message>
+    <message>
+        <source>%1 stays: it or its copy changed</source>
+        <translation>%1 залишається: він або копія змінилися</translation>
+    </message>
+    <message>
+        <source>%1 stays: the project “%2” uses it too</source>
+        <translation>%1 залишається: його використовує й проєкт “%2”</translation>
+    </message>
+    <message>
+        <source>%1: already in the folder</source>
+        <translation>%1: уже в теці</translation>
+    </message>
+    <message>
+        <source>%1: copied, not transcoded (several audio tracks or an unknown frame rate)</source>
+        <translation>%1: скопійовано без транскодування (кілька аудіодоріжок або невідома частота кадрів)</translation>
+    </message>
+    <message>
+        <source>%1: media offline</source>
+        <translation>%1: медіа офлайн</translation>
+    </message>
+    <message>
+        <source>Cancelled</source>
+        <translation>Скасовано</translation>
+    </message>
+    <message>
+        <source>Cannot create %1</source>
+        <translation>Не вдалося створити %1</translation>
+    </message>
+    <message>
+        <source>Cannot read %1</source>
+        <translation>Не вдалося прочитати %1</translation>
+    </message>
+    <message>
+        <source>Cannot write %1</source>
+        <translation>Не вдалося записати %1</translation>
+    </message>
+    <message>
+        <source>Cannot write %1: %2</source>
+        <translation>Не вдалося записати %1: %2</translation>
+    </message>
+    <message>
+        <source>Not enough free space in %1</source>
+        <translation>Недостатньо вільного місця в %1</translation>
+    </message>
+    <message>
+        <source>The bin “%1” is no longer linked to its folder</source>
+        <translation>Тека “%1” більше не пов’язана зі своїм каталогом</translation>
+    </message>
+    <message>
+        <source>The copy of %1 does not match the original</source>
+        <translation>Копія %1 не збігається з оригіналом</translation>
+    </message>
+    <message>
+        <source>The project document is not valid</source>
+        <translation>Документ проєкту недійсний</translation>
+    </message>
+    <message>
+        <source>Unknown format %1</source>
+        <translation>Невідомий формат %1</translation>
+    </message>
+</context>
+<context>
+    <name>kk::pack::Walker</name>
+    <message>
+        <source>a composition reads it</source>
+        <translation>його читає композиція</translation>
+    </message>
+    <message>
+        <source>a looped clip uses it</source>
+        <translation>його використовує зациклений кліп</translation>
+    </message>
+    <message>
+        <source>a stabilized clip uses it</source>
+        <translation>його використовує стабілізований кліп</translation>
+    </message>
+</context>
+<context>
+    <name>MediaSelectionWidget</name>
+    <message>
+        <source>Files are cut without recoding, at key frames. A file that cannot be cut that way is copied whole.</source>
+        <translation>Файли обрізаються без перекодування по ключових кадрах. Якщо файл так обрізати неможливо, він копіюється повністю.</translation>
+    </message>
+    <message>
+        <source>Only Media Used in Timelines</source>
+        <translation>Лише медіа з таймлайнів</translation>
+    </message>
+    <message>
+        <source>Trim Used Media, Keep</source>
+        <translation>Обрізати медіа, залишити</translation>
+    </message>
+    <message>
+        <source>frame handles</source>
+        <translation>кадрів запасу</translation>
+    </message>
+</context>
+<context>
+    <name>kk::MediaSelectionWidget</name>
+    <message>
+        <source>Files are cut without recoding, at key frames. A file that cannot be cut that way is copied whole.</source>
+        <translation>Файли обрізаються без перекодування по ключових кадрах. Якщо файл так обрізати неможливо, він копіюється повністю.</translation>
+    </message>
+    <message>
+        <source>Only Media Used in Timelines</source>
+        <translation>Лише медіа з таймлайнів</translation>
+    </message>
+    <message>
+        <source>Trim Used Media, Keep</source>
+        <translation>Обрізати медіа, залишити</translation>
+    </message>
+    <message>
+        <source>frame handles</source>
+        <translation>кадрів запасу</translation>
+    </message>
+</context>
+<context>
+    <name>kk::remote</name>
+    <message>
+        <source>Cannot create %1</source>
+        <translation>Не вдалося створити %1</translation>
+    </message>
+    <message>
+        <source>Cannot write %1</source>
+        <translation>Не вдалося записати %1</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1: %2</translation>
+    </message>
+    <message>
+        <source>%1 cannot be started: %2</source>
+        <translation>Не вдається запустити %1: %2</translation>
+    </message>
+    <message>
+        <source>exit code %1</source>
+        <translation>код виходу %1</translation>
+    </message>
+    <message>
+        <source>Packing the project</source>
+        <translation>Пакування проєкту</translation>
+    </message>
+    <message>
+        <source>Media cannot be sent: %1</source>
+        <translation>Не вдається надіслати медіа: %1</translation>
+    </message>
+    <message>
+        <source>Sending to %1</source>
+        <translation>Надсилання на %1</translation>
+    </message>
+    <message>
+        <source>Cannot copy the project to %1</source>
+        <translation>Не вдається скопіювати проєкт на %1</translation>
+    </message>
+    <message>
+        <source>Rendering on %1</source>
+        <translation>Рендер на %1</translation>
+    </message>
+    <message>
+        <source>Fetching the result</source>
+        <translation>Отримання результату</translation>
+    </message>
+    <message>
+        <source>%1 made no file.</source>
+        <translation>%1 не створив файл.</translation>
+    </message>
+    <message>
+        <source>A shared folder needs its path here and there.</source>
+        <translation>Для спільної теки потрібен шлях тут і там.</translation>
+    </message>
+    <message>
+        <source>Give the computer a name.</source>
+        <translation>Дайте комп’ютеру назву.</translation>
+    </message>
+    <message>
+        <source>Give the path of Kinoklip on that computer.</source>
+        <translation>Укажіть шлях до Kinoklip на тому комп’ютері.</translation>
+    </message>
+    <message>
+        <source>The host is a name from your ssh config or user@address.</source>
+        <translation>Хост: це ім’я з вашої конфігурації SSH або user@address.</translation>
+    </message>
+    <message>
+        <source>The paths of a shared folder must be absolute.</source>
+        <translation>Шляхи спільної теки мають бути абсолютними.</translation>
+    </message>
+    <message>
+        <source>The work folder may contain only letters, digits, and _ . - /</source>
+        <translation>Робоча тека може містити лише літери, цифри та _ . - /</translation>
+    </message>
+</context>
+<context>
+    <name>MediaTransferDialog</name>
+    <message>
+        <source>Before: %1. After: about %2.</source>
+        <translation>До: %1. Після: близько %2.</translation>
+    </message>
+    <message>
+        <source>Offline, left out: %1.</source>
+        <translation>Офлайн, пропущено: %1.</translation>
+    </message>
+    <message>
+        <source>Action</source>
+        <translation>Дія</translation>
+    </message>
+    <message>
+        <source>Browse…</source>
+        <translation>Огляд…</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Копіювати</translation>
+    </message>
+    <message>
+        <source>Entire Project</source>
+        <translation>Увесь проєкт</translation>
+    </message>
+    <message>
+        <source>Folder</source>
+        <translation>Тека</translation>
+    </message>
+    <message>
+        <source>Format</source>
+        <translation>Формат</translation>
+    </message>
+    <message>
+        <source>Media Management</source>
+        <translation>Керування медіа</translation>
+    </message>
+    <message>
+        <source>Media Management: Choose the Folder</source>
+        <translation>Керування медіа: вибір теки</translation>
+    </message>
+    <message>
+        <source>Move</source>
+        <translation>Переміщення</translation>
+    </message>
+    <message>
+        <source>Moving cannot be undone: it clears the undo history.</source>
+        <translation>Переміщення не можна скасувати: історію скасувань буде очищено.</translation>
+    </message>
+    <message>
+        <source>Relink the Project to the New Files</source>
+        <translation>Прив’язати проєкт до нових файлів</translation>
+    </message>
+    <message>
+        <source>Selected Clips in the Media Pool (%1)</source>
+        <translation>Вибрані кліпи в медіапулі (%1)</translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation>Старт</translation>
+    </message>
+    <message>
+        <source>Timelines</source>
+        <translation>Таймлайни</translation>
+    </message>
+    <message>
+        <source>Transcode</source>
+        <translation>Транскодувати</translation>
+    </message>
+</context>
+<context>
+    <name>kk::MediaTransferDialog</name>
+    <message>
+        <source>Action</source>
+        <translation>Дія</translation>
+    </message>
+    <message>
+        <source>Browse…</source>
+        <translation>Огляд…</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Копіювати</translation>
+    </message>
+    <message>
+        <source>Entire Project</source>
+        <translation>Увесь проєкт</translation>
+    </message>
+    <message>
+        <source>Folder</source>
+        <translation>Тека</translation>
+    </message>
+    <message>
+        <source>Format</source>
+        <translation>Формат</translation>
+    </message>
+    <message>
+        <source>Media Management</source>
+        <translation>Керування медіа</translation>
+    </message>
+    <message>
+        <source>Media Management: Choose the Folder</source>
+        <translation>Керування медіа: вибір теки</translation>
+    </message>
+    <message>
+        <source>Move</source>
+        <translation>Перемістити</translation>
+    </message>
+    <message>
+        <source>Moving cannot be undone: it clears the undo history.</source>
+        <translation>Переміщення не можна скасувати: історію скасувань буде очищено.</translation>
+    </message>
+    <message>
+        <source>Relink the Project to the New Files</source>
+        <translation>Прив’язати проєкт до нових файлів</translation>
+    </message>
+    <message>
+        <source>Selected Clips in the Media Pool (%1)</source>
+        <translation>Вибрані кліпи в медіапулі (%1)</translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation>Старт</translation>
+    </message>
+    <message>
+        <source>Timelines</source>
+        <translation>Таймлайни</translation>
+    </message>
+    <message>
+        <source>Transcode</source>
+        <translation>Транскодувати</translation>
+    </message>
+</context>
+<context>
+    <name>kk::QuickExportDialog</name>
+    <message>
+        <source>Browse…</source>
+        <translation>Огляд…</translation>
+    </message>
+    <message>
+        <source>Folder</source>
+        <translation>Тека</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Стоп</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Скасувати</translation>
+    </message>
+    <message>
+        <source>Quick Export</source>
+        <translation>Швидкий експорт</translation>
+    </message>
+    <message>
+        <source>File name</source>
+        <translation>Ім’я файлу</translation>
+    </message>
+    <message>
+        <source>Export</source>
+        <translation>Експортувати</translation>
+    </message>
+    <message>
+        <source>Preset</source>
+        <translation>Пресет</translation>
+    </message>
+    <message>
+        <source>Export Folder</source>
+        <translation>Тека експорту</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Закрити</translation>
+    </message>
+</context>
+<context>
+    <name>kk::ReferenceMatchDialog</name>
+    <message>
+        <source>Browse…</source>
+        <translation>Огляд…</translation>
+    </message>
+    <message>
+        <source>Reference Match</source>
+        <translation>Підгонка за еталоном</translation>
+    </message>
+    <message>
+        <source>Match Reference</source>
+        <translation>Підігнати під еталон</translation>
+    </message>
+    <message>
+        <source>Gives the current clip the colors of a reference picture.</source>
+        <translation>Надає поточному кліпу кольори еталонного зображення.</translation>
+    </message>
+    <message>
+        <source>Reference</source>
+        <translation>Еталон</translation>
+    </message>
+    <message>
+        <source>Strength</source>
+        <translation>Сила</translation>
+    </message>
+    <message>
+        <source>%1 %</source>
+        <translation>%1 %</translation>
+    </message>
+    <message>
+        <source>Apply to Clip</source>
+        <translation>Застосувати до кліпу</translation>
+    </message>
+    <message>
+        <source>Export LUT…</source>
+        <translation>Експорт LUT…</translation>
+    </message>
+    <message>
+        <source>Still %1</source>
+        <translation>Стоп-кадр %1</translation>
+    </message>
+    <message>
+        <source>Reference Picture</source>
+        <translation>Еталонне зображення</translation>
+    </message>
+    <message>
+        <source>Pictures and videos (*.png *.jpg *.jpeg *.tif *.tiff *.bmp *.webp *.mp4 *.mov *.mkv *.webm);;All files (*)</source>
+        <translation>Зображення та відео (*.png *.jpg *.jpeg *.tif *.tiff *.bmp *.webp *.mp4 *.mov *.mkv *.webm);;Усі файли (*)</translation>
+    </message>
+    <message>
+        <source>Export LUT</source>
+        <translation>Експорт LUT</translation>
+    </message>
+    <message>
+        <source>Cube LUT (*.cube)</source>
+        <translation>Cube LUT (*.cube)</translation>
+    </message>
+    <message>
+        <source>No picture</source>
+        <translation>Немає зображення</translation>
+    </message>
+    <message>
+        <source>Put the playhead on a clip first.</source>
+        <translation>Спочатку поставте вказівник на кліп.</translation>
+    </message>
+    <message>
+        <source>The reference picture cannot be read or has too little to judge.</source>
+        <translation>Еталонне зображення не читається або в ньому замало даних для оцінки.</translation>
+    </message>
+    <message>
+        <source>The clip&apos;s picture has too little to judge.</source>
+        <translation>У зображенні кліпу замало даних для оцінки.</translation>
+    </message>
+    <message>
+        <source>The node could not be added.</source>
+        <translation>Не вдалося додати нод.</translation>
+    </message>
+    <message>
+        <source>The clip cannot be changed (is its track locked?).</source>
+        <translation>Кліп не можна змінити (доріжку заблоковано?).</translation>
+    </message>
+</context>
+<context>
+    <name>kk::exporter</name>
+    <message>
+        <source>Start</source>
+        <translation>Старт</translation>
+    </message>
+    <message>
+        <source>Chapter %1</source>
+        <translation>Розділ %1</translation>
+    </message>
+</context>
+<context>
+    <name>kk::CompRemovalPanel</name>
+    <message>
+        <source>Generate Fill</source>
+        <translation>Створити заливку</translation>
+    </message>
+    <message>
+        <source>Generate AI Fill</source>
+        <translation>Створити заповнення ШІ</translation>
+    </message>
+    <message>
+        <source>The fill is ready.</source>
+        <translation>Заливку готово.</translation>
+    </message>
+    <message>
+        <source>Download Model...</source>
+        <translation>Завантажити модель...</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Скасувати</translation>
+    </message>
+    <message>
+        <source>Shows what is downloaded, from where and under which licence, and only downloads it when you press Download there.</source>
+        <translation>Показує, що завантажено, звідки й за якою ліцензією, і завантажує лише тоді, коли ви натиснете «Завантажити» там.</translation>
+    </message>
+    <message>
+        <source>For The Magic Mask Subject, connect a Magic Mask node to the mask input. AI Fill is an AI tool: the model runs on this computer; nothing is uploaded.</source>
+        <translation>Для варіанта «Об’єкт Magic Mask» під’єднайте нод Magic Mask до входу маски. Заливка ШІ (це ШІ-інструмент): модель працює на цьому комп’ютері, нічого не вивантажується.</translation>
+    </message>
+    <message>
+        <source>Fill the removed object on every frame of the clip. Generate again after changing the region, the mask or the input.</source>
+        <translation>Заповнити місце видаленого об’єкта на всіх кадрах кліпу. Після зміни області, маски чи входу створіть знову.</translation>
+    </message>
+    <message>
+        <source>Stop filling</source>
+        <translation>Зупинити заливку</translation>
+    </message>
+    <message>
+        <source>Use Frame at Playhead as Plate</source>
+        <translation>Кадр на вказівнику як підкладка</translation>
+    </message>
+    <message>
+        <source>The clean plate is a frame of the clip that shows the background without the object. For a steady camera.</source>
+        <translation>Чиста підкладка: кадр кліпу з тлом без об’єкта. Для нерухомої камери.</translation>
+    </message>
+    <message>
+        <source>Clean Plate Frame</source>
+        <translation>Кадр чистої підкладки</translation>
+    </message>
+    <message>
+        <source>Connect a Magic Mask node with a mask to the mask input.</source>
+        <translation>Під’єднайте до входу маски нод Magic Mask із маскою.</translation>
+    </message>
+    <message>
+        <source>Filling the clip... %1 of %2</source>
+        <translation>Заливка кліпу... %1 з %2</translation>
+    </message>
+    <message>
+        <source>AI Fill is not part of this build.</source>
+        <translation>Заповнення ШІ немає в цій збірці.</translation>
+    </message>
+    <message>
+        <source>AI Fill needs its model.</source>
+        <translation>Заливці ШІ потрібна її модель.</translation>
+    </message>
+    <message>
+        <source>Connect a picture to the node&apos;s input first.</source>
+        <translation>Спочатку під’єднайте зображення до входу нода.</translation>
+    </message>
+    <message>
+        <source>The fill needs the playback engine.</source>
+        <translation>Для заливки потрібен рушій відтворення.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::AdrPanel</name>
+    <message>
+        <source>Line</source>
+        <translation>Репліка</translation>
+    </message>
+    <message>
+        <source>ADR Cues</source>
+        <translation>Репліки ADR</translation>
+    </message>
+    <message>
+        <source>In</source>
+        <translation>Вхід</translation>
+    </message>
+    <message>
+        <source>Out</source>
+        <translation>Вихід</translation>
+    </message>
+    <message>
+        <source>Character</source>
+        <translation>Персонаж</translation>
+    </message>
+    <message>
+        <source>Takes</source>
+        <translation>Дублі</translation>
+    </message>
+    <message>
+        <source>Add Cue</source>
+        <translation>Додати репліку</translation>
+    </message>
+    <message>
+        <source>Remove Cue</source>
+        <translation>Видалити репліку</translation>
+    </message>
+    <message>
+        <source>Take</source>
+        <translation>Дубль</translation>
+    </message>
+    <message>
+        <source>Pre-roll</source>
+        <translation>Передвідтворення</translation>
+    </message>
+    <message>
+        <source> s</source>
+        <translation> с</translation>
+    </message>
+    <message>
+        <source>Count-in beeps</source>
+        <translation>Сигнали відліку</translation>
+    </message>
+    <message>
+        <source>Record Cue</source>
+        <translation>Записати репліку</translation>
+    </message>
+    <message>
+        <source>Arm an audio track (R), select a cue and press Record Cue. Use headphones: the beeps and the old line must not reach the microphone.</source>
+        <translation>Поставте аудіодоріжку на запис (R), виберіть репліку й натисніть «Записати репліку». Користуйтеся навушниками: сигнали та стара репліка не повинні потрапляти в мікрофон.</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Стоп</translation>
+    </message>
+    <message>
+        <source>Edit Cue</source>
+        <translation>Змінити репліку</translation>
+    </message>
+    <message>
+        <source>(missing)</source>
+        <translation>(відсутнє)</translation>
+    </message>
+</context>
+<context>
+    <name>kk::VoiceOverPanel</name>
+    <message>
+        <source> s</source>
+        <translation> с</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Стоп</translation>
+    </message>
+    <message>
+        <source>Input</source>
+        <translation>Вхід</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Немає</translation>
+    </message>
+    <message>
+        <source>Voice-Over</source>
+        <translation>Озвучення</translation>
+    </message>
+    <message>
+        <source>Level of the input</source>
+        <translation>Рівень входу</translation>
+    </message>
+    <message>
+        <source>Level</source>
+        <translation>Рівень</translation>
+    </message>
+    <message>
+        <source>Record onto</source>
+        <translation>Записувати на</translation>
+    </message>
+    <message>
+        <source>Count-in</source>
+        <translation>Відлік</translation>
+    </message>
+    <message>
+        <source> ms</source>
+        <translation> мс</translation>
+    </message>
+    <message>
+        <source>Kinoklip measures the delay of the sound devices. Raise this if your voice still comes in late, lower it if it comes early.</source>
+        <translation>Kinoklip вимірює затримку звукових пристроїв. Збільште, якщо голос усе ще запізнюється, зменште, якщо випереджає.</translation>
+    </message>
+    <message>
+        <source>Manual offset</source>
+        <translation>Ручний зсув</translation>
+    </message>
+    <message>
+        <source>Mute the timeline while recording</source>
+        <translation>Вимикати звук таймлайна під час запису</translation>
+    </message>
+    <message>
+        <source>Hear the input (use headphones)</source>
+        <translation>Чути вхід (у навушниках)</translation>
+    </message>
+    <message>
+        <source>Recording in %1…</source>
+        <translation>Запис через %1…</translation>
+    </message>
+    <message>
+        <source>Take %1 added.</source>
+        <translation>Дубль %1 додано.</translation>
+    </message>
+    <message>
+        <source>Default (%1)</source>
+        <translation>Типовий (%1)</translation>
+    </message>
+    <message>
+        <source>A new track</source>
+        <translation>Нова доріжка</translation>
+    </message>
+    <message>
+        <source>Record</source>
+        <translation>Записати</translation>
+    </message>
+    <message>
+        <source>Recording…</source>
+        <translation>Запис…</translation>
+    </message>
+    <message>
+        <source>Record a voice-over</source>
+        <translation>Записати закадровий голос</translation>
+    </message>
+</context>
+<context>
+    <name>kk::AiFrameStatus</name>
+    <message>
+        <source>Download Model...</source>
+        <translation>Завантажити модель...</translation>
+    </message>
+    <message>
+        <source>Download the AI model. It is only downloaded when you ask.</source>
+        <translation>Завантажити модель ШІ. Вона завантажується лише на ваш запит.</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Скасувати</translation>
+    </message>
+    <message>
+        <source>Stop making the AI pictures of the viewer. An export still waits for its own.</source>
+        <translation>Припинити створення ШІ-кадрів для вікна перегляду. Експорт усе одно дочекається своїх.</translation>
+    </message>
+    <message>
+        <source>Optical Flow is used until then.</source>
+        <translation>Доти використовується оптичний потік.</translation>
+    </message>
+    <message>
+        <source>The clip is scaled the usual way until then.</source>
+        <translation>Доти кліп масштабується звичайним способом.</translation>
+    </message>
+    <message>
+        <source>Part %1 of %2.</source>
+        <translation>Частина %1 з %2.</translation>
+    </message>
+    <message>
+        <source>AI tool: made in the background, far slower than real time, and shown once ready. Exports wait for it. To prepare a whole clip, turn on Playback &gt; Render Cache.</source>
+        <translation>ШІ-інструмент: обчислюється у фоні, значно повільніше за реальний час, і показується, щойно готовий. Експорт його чекає. Щоб підготувати весь кліп, увімкніть Відтворення &gt; Кеш рендеру.</translation>
+    </message>
+    <message numerus="yes">
+        <source>Making AI pictures: %n waiting.</source>
+        <translation>
+            <numerusform>Створення ШІ-кадрів: очікує %n кадр.</numerusform>
+            <numerusform>Створення ШІ-кадрів: очікують %n кадри.</numerusform>
+            <numerusform>Створення ШІ-кадрів: очікують %n кадрів.</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>kk::CompMagicMaskPanel</name>
+    <message>
+        <source>Cancel</source>
+        <translation>Скасувати</translation>
+    </message>
+    <message>
+        <source>Clear Mask</source>
+        <translation>Очистити маску</translation>
+    </message>
+    <message>
+        <source>Download Models...</source>
+        <translation>Завантажити моделі...</translation>
+    </message>
+    <message>
+        <source>This build of Kinoklip has no AI runtime (ONNX Runtime).</source>
+        <translation>У цій збірці Kinoklip немає середовища виконання ШІ (ONNX Runtime).</translation>
+    </message>
+    <message>
+        <source>The Magic Mask models are not installed. Use Download Models.</source>
+        <translation>Моделі Magic Mask не встановлено. Натисніть «Завантажити моделі».</translation>
+    </message>
+    <message>
+        <source>Clear Magic Mask</source>
+        <translation>Очистити Magic Mask</translation>
+    </message>
+    <message>
+        <source>Cannot follow: there is no playback engine.</source>
+        <translation>Відстеження неможливе: немає рушія відтворення.</translation>
+    </message>
+    <message>
+        <source>Magic Mask</source>
+        <translation>Magic Mask</translation>
+    </message>
+    <message>
+        <source>Cannot add a mask to this node.</source>
+        <translation>До цього нода не можна додати маску.</translation>
+    </message>
+    <message>
+        <source>Stopped.</source>
+        <translation>Зупинено.</translation>
+    </message>
+    <message>
+        <source>Optional AI: outlines a person or object with a model that runs on this computer. Nothing is sent anywhere. Put the box over the subject, then press Track.</source>
+        <translation>Необов’язковий ШІ: виділяє людину чи об’єкт моделлю на цьому комп’ютері. Нічого нікуди не надсилається. Наведіть рамку на об’єкт і натисніть «Відстежити».</translation>
+    </message>
+    <message>
+        <source>Track</source>
+        <translation>Доріжка</translation>
+    </message>
+    <message>
+        <source>Outline the subject in the box at the playhead and follow it to the end and the start of the clip</source>
+        <translation>Виділити об’єкт у рамці на вказівнику й відстежити його до кінця та початку кліпу</translation>
+    </message>
+    <message>
+        <source>Stop following</source>
+        <translation>Зупинити відстеження</translation>
+    </message>
+    <message>
+        <source>Remove the mask from this node</source>
+        <translation>Видалити маску з цього нода</translation>
+    </message>
+    <message>
+        <source>Shows what is downloaded, from where and under which licence, and only downloads it when you press Download there.</source>
+        <translation>Показує, що завантажено, звідки й за якою ліцензією, і завантажує лише тоді, коли ви натиснете «Завантажити» там.</translation>
+    </message>
+    <message>
+        <source>Following...</source>
+        <translation>Відстеження...</translation>
+    </message>
+    <message>
+        <source>There is no picture to follow.</source>
+        <translation>Немає зображення для відстеження.</translation>
+    </message>
+    <message>
+        <source>The model found no subject there. Move or resize the box.</source>
+        <translation>Модель не знайшла там об’єкта. Перемістіть рамку або змініть її розмір.</translation>
+    </message>
+    <message numerus="yes">
+        <source>Mask made on %n frame(s).</source>
+        <translation>
+            <numerusform>Маску створено на %n кадрі.</numerusform>
+            <numerusform>Маску створено на %n кадрах.</numerusform>
+            <numerusform>Маску створено на %n кадрах.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%1 Mask made on %n frame(s).</source>
+        <translation>
+            <numerusform>%1 Маску створено на %n кадрі.</numerusform>
+            <numerusform>%1 Маску створено на %n кадрах.</numerusform>
+            <numerusform>%1 Маску створено на %n кадрах.</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>kk::CompMaskTrackPanel</name>
+    <message>
+        <source>Cancel</source>
+        <translation>Скасувати</translation>
+    </message>
+    <message>
+        <source>Keep Keys</source>
+        <translation>Зберегти ключі</translation>
+    </message>
+    <message>
+        <source>Track</source>
+        <translation>Доріжка</translation>
+    </message>
+    <message>
+        <source>Follow Subject</source>
+        <translation>Слідувати за об’єктом</translation>
+    </message>
+    <message>
+        <source>Make this mask follow the subject under it: tracks from the playhead to the end of the clip and back to its start, then keys the mask</source>
+        <translation>Прив’язати маску до об’єкта під нею: трекінг від вказівника до кінця кліпу й назад до початку, потім ключі маски</translation>
+    </message>
+    <message>
+        <source>3D</source>
+        <translation>3D</translation>
+    </message>
+    <message>
+        <source>Follow in perspective: every point of the shape moves with the tracked surface (a rectangle or ellipse becomes a Bezier shape)</source>
+        <translation>Стежити в перспективі: кожна точка форми рухається разом із поверхнею (прямокутник чи еліпс стає формою Безьє)</translation>
+    </message>
+    <message>
+        <source>Add the track to the keyframes the mask already has instead of replacing them</source>
+        <translation>Додати трек до наявних ключових кадрів маски, а не замінювати їх</translation>
+    </message>
+    <message>
+        <source>Tracking... %1 frames</source>
+        <translation>Відстеження... %1 кадрів</translation>
+    </message>
+    <message>
+        <source>Tracking needs the playback engine.</source>
+        <translation>Для відстеження потрібен рушій відтворення.</translation>
+    </message>
+    <message>
+        <source>Cannot track: %1.</source>
+        <translation>Неможливо відстежити: %1.</translation>
+    </message>
+    <message>
+        <source>nothing to track</source>
+        <translation>нічого відстежувати</translation>
+    </message>
+    <message>
+        <source>Tracking cancelled. The mask is unchanged.</source>
+        <translation>Відстеження скасовано. Маску не змінено.</translation>
+    </message>
+    <message>
+        <source>Tracking failed: %1</source>
+        <translation>Не вдалося відстежити: %1</translation>
+    </message>
+    <message>
+        <source>nothing was found.</source>
+        <translation>нічого не знайдено.</translation>
+    </message>
+    <message>
+        <source>The mask could not be keyed.</source>
+        <translation>Не вдалося поставити ключі на маску.</translation>
+    </message>
+    <message>
+        <source>Tracking stopped. Keys up to there: %1 frames.</source>
+        <translation>Відстеження зупинено. Ключі до цього місця: %1 кадрів.</translation>
+    </message>
+    <message>
+        <source>The mask follows its subject (%1 frames tracked).</source>
+        <translation>Маска слідує за об’єктом (відстежено кадрів: %1).</translation>
+    </message>
+</context>
+<context>
+    <name>kk::AudioToolRow</name>
+    <message>
+        <source>In point</source>
+        <translation>Точка входу</translation>
+    </message>
+    <message>
+        <source>Out point</source>
+        <translation>Точка виходу</translation>
+    </message>
+</context>
+<context>
+    <name>kk::AudioTransportRow</name>
+    <message>
+        <source>Current timecode</source>
+        <translation>Поточний таймкод</translation>
+    </message>
+    <message>
+        <source>ADR</source>
+        <translation>ADR</translation>
+    </message>
+    <message>
+        <source>Cue list for re-recording dialogue</source>
+        <translation>Список реплік для переозвучення діалогу</translation>
+    </message>
+</context>
+<context>
+    <name>kk::CameraRawForm</name>
+    <message>
+        <source>Camera Metadata</source>
+        <translation>Метадані камери</translation>
+    </message>
+    <message>
+        <source>Clip</source>
+        <translation>Кліп</translation>
+    </message>
+    <message>
+        <source>Camera Metadata: as the camera wrote it. Clip: the settings below.</source>
+        <translation>Метадані камери: як записала камера. Кліп: параметри нижче.</translation>
+    </message>
+    <message>
+        <source>Decode using:</source>
+        <translation>Декодувати за:</translation>
+    </message>
+    <message>
+        <source>As Shot</source>
+        <translation>Як знято</translation>
+    </message>
+    <message>
+        <source>Daylight</source>
+        <translation>Денне світло</translation>
+    </message>
+    <message>
+        <source>Cloudy</source>
+        <translation>Хмарно</translation>
+    </message>
+    <message>
+        <source>Shade</source>
+        <translation>Тінь</translation>
+    </message>
+    <message>
+        <source>Tungsten</source>
+        <translation>Лампа розжарювання</translation>
+    </message>
+    <message>
+        <source>Fluorescent</source>
+        <translation>Люмінесцентний</translation>
+    </message>
+    <message>
+        <source>Flash</source>
+        <translation>Спалах</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Власний</translation>
+    </message>
+    <message>
+        <source>The light the white balance corrects for.</source>
+        <translation>Світло, під яке коригується баланс білого.</translation>
+    </message>
+    <message>
+        <source>White balance:</source>
+        <translation>Баланс білого:</translation>
+    </message>
+    <message>
+        <source>Colour temperature in kelvin.</source>
+        <translation>Колірна температура в кельвінах.</translation>
+    </message>
+    <message>
+        <source>Color temp:</source>
+        <translation>Кол. темп.:</translation>
+    </message>
+    <message>
+        <source>Negative is greener, positive more magenta.</source>
+        <translation>Від’ємні значення зеленіші, додатні пурпуровіші.</translation>
+    </message>
+    <message>
+        <source>Tint:</source>
+        <translation>Відтінок:</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Автоматично</translation>
+    </message>
+    <message>
+        <source>Full</source>
+        <translation>Повний</translation>
+    </message>
+    <message>
+        <source>Half for playback</source>
+        <translation>Половина під час відтворення</translation>
+    </message>
+    <message>
+        <source>Automatic: a frame sequence plays at half size and is full size when paused and exported; a photo is half size.</source>
+        <translation>Автоматично: послідовність кадрів відтворюється в половинному розмірі, а на паузі та під час експорту в повному; фото в половинному.</translation>
+    </message>
+    <message>
+        <source>Decode quality:</source>
+        <translation>Якість декодування:</translation>
+    </message>
+    <message>
+        <source>Exposure in stops.</source>
+        <translation>Експозиція в ступенях.</translation>
+    </message>
+    <message>
+        <source>Exposure:</source>
+        <translation>Експозиція:</translation>
+    </message>
+    <message>
+        <source>Darkens or brightens the bright parts.</source>
+        <translation>Затемнює або освітлює світлі ділянки.</translation>
+    </message>
+    <message>
+        <source>Highlights:</source>
+        <translation>Світла:</translation>
+    </message>
+    <message>
+        <source>Darkens or brightens the dark parts.</source>
+        <translation>Затемнює або освітлює темні ділянки.</translation>
+    </message>
+    <message>
+        <source>Shadows:</source>
+        <translation>Тіні:</translation>
+    </message>
+    <message>
+        <source>Sharpening. 0 is off.</source>
+        <translation>Підвищення різкості. 0: вимкнено.</translation>
+    </message>
+    <message>
+        <source>Sharpness:</source>
+        <translation>Різкість:</translation>
+    </message>
+    <message>
+        <source>Highlight recovery</source>
+        <translation>Відновлення світел</translation>
+    </message>
+    <message>
+        <source>Rebuilds highlights where only some colour channels clipped and keeps what is brighter than white for the grade.</source>
+        <translation>Відновлює світла, де обрізано лише деякі колірні канали, і зберігає для ґрейдингу те, що яскравіше за біле.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::CameraRawPanel</name>
+    <message>
+        <source>The current clip is not a camera RAW file.</source>
+        <translation>Поточний кліп не є RAW-файлом камери.</translation>
+    </message>
+    <message>
+        <source>Camera Raw</source>
+        <translation>Camera Raw</translation>
+    </message>
+    <message numerus="yes">
+        <source>Changes apply to %n raw file(s).</source>
+        <translation>
+            <numerusform>Зміни застосовуються до %n RAW-файлу.</numerusform>
+            <numerusform>Зміни застосовуються до %n RAW-файлів.</numerusform>
+            <numerusform>Зміни застосовуються до %n RAW-файлів.</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>kk::RemoteComputersDialog</name>
+    <message>
+        <source>Remove</source>
+        <translation>Видалити</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation>Додати</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Назва</translation>
+    </message>
+    <message>
+        <source>Computers for Rendering</source>
+        <translation>Комп’ютери для рендеру</translation>
+    </message>
+    <message>
+        <source>Jobs can render on a computer of yours that you can reach with SSH without typing a password (a key or an SSH agent), with Kinoklip installed. Connect to it once in a terminal first, so SSH knows it.</source>
+        <translation>Завдання можна рендерити на вашому комп’ютері, доступному через SSH без введення пароля (ключ або SSH-агент), із встановленим Kinoklip. Спочатку один раз під’єднайтеся в терміналі, щоб SSH його знав.</translation>
+    </message>
+    <message>
+        <source>Host</source>
+        <translation>Хост</translation>
+    </message>
+    <message>
+        <source>Kinoklip there</source>
+        <translation>Kinoklip там</translation>
+    </message>
+    <message>
+        <source>Work folder there</source>
+        <translation>Робоча тека там</translation>
+    </message>
+    <message>
+        <source>Shared folder here</source>
+        <translation>Спільна тека тут</translation>
+    </message>
+    <message>
+        <source>Shared folder there</source>
+        <translation>Спільна тека там</translation>
+    </message>
+    <message>
+        <source>Tower</source>
+        <translation>Tower</translation>
+    </message>
+    <message>
+        <source>A host of your SSH config, or user@address</source>
+        <translation>Хост із вашої конфігурації SSH або user@address</translation>
+    </message>
+    <message>
+        <source>Optional: a folder both computers see</source>
+        <translation>Необов’язково: тека, яку бачать обидва комп’ютери</translation>
+    </message>
+    <message>
+        <source>The same folder as that computer sees it</source>
+        <translation>Та сама тека, як її бачить той комп’ютер</translation>
+    </message>
+    <message>
+        <source>Test Connection</source>
+        <translation>Перевірити з’єднання</translation>
+    </message>
+    <message>
+        <source>Computer %1</source>
+        <translation>Комп’ютер %1</translation>
+    </message>
+    <message>
+        <source>Connecting...</source>
+        <translation>Під’єднання...</translation>
+    </message>
+    <message>
+        <source>It works: Kinoklip %1 is there.</source>
+        <translation>Працює: там є Kinoklip %1.</translation>
+    </message>
+    <message>
+        <source>Two computers have the same name.</source>
+        <translation>Два комп’ютери мають однакову назву.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::CompPointsBox</name>
+    <message>
+        <source>Add Point</source>
+        <translation>Додати точку</translation>
+    </message>
+    <message>
+        <source>Points</source>
+        <translation>Точки</translation>
+    </message>
+    <message>
+        <source>The point to edit. Clicking a point in the viewer selects it here.</source>
+        <translation>Редагована точка. Клацання по точці у вікні перегляду вибирає її тут.</translation>
+    </message>
+    <message>
+        <source>Point</source>
+        <translation>Гострий</translation>
+    </message>
+    <message>
+        <source> px</source>
+        <translation> px</translation>
+    </message>
+    <message>
+        <source>Horizontal position of the point, in pixels from the shape&apos;s centre</source>
+        <translation>Горизонтальна позиція точки в пікселях від центру фігури</translation>
+    </message>
+    <message>
+        <source>Vertical position of the point, in pixels from the shape&apos;s centre (up is positive)</source>
+        <translation>Вертикальна позиція точки в пікселях від центру фігури (вгору: плюс)</translation>
+    </message>
+    <message>
+        <source>X</source>
+        <translation>X</translation>
+    </message>
+    <message>
+        <source>Y</source>
+        <translation>Y</translation>
+    </message>
+    <message>
+        <source>Draw</source>
+        <translation>Малювати</translation>
+    </message>
+    <message>
+        <source>Draw a new shape in the viewer: click to place points, click the first point (or press Enter) to close it, hold Shift to keep a side horizontal, vertical or at 45 degrees. This replaces the current shape and its shape keyframes.</source>
+        <translation>Намалюйте нову фігуру у вікні перегляду: клацанням ставте точки, клацніть першу (або натисніть Enter), щоб замкнути; із Shift сторона йде горизонтально, вертикально чи під 45 градусів. Замінює поточну фігуру та її ключові кадри.</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation>Додати</translation>
+    </message>
+    <message>
+        <source>Add a point in the middle of the side after the selected point. You can also click a side in the viewer.</source>
+        <translation>Додати точку посередині сторони після вибраної точки. Можна також клацнути сторону у вікні перегляду.</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Видалити</translation>
+    </message>
+    <message>
+        <source>Delete the selected point (a shape keeps at least three). In the viewer: select a point and press Delete.</source>
+        <translation>Видалити вибрану точку (у фігури лишається щонайменше три). У вікні перегляду: виберіть точку й натисніть Delete.</translation>
+    </message>
+    <message>
+        <source>Move Point</source>
+        <translation>Перемістити точку</translation>
+    </message>
+    <message>
+        <source>Delete Point</source>
+        <translation>Видалити точку</translation>
+    </message>
+</context>
+<context>
+    <name>kk::EasingLibrary</name>
+    <message>
+        <source>Delete</source>
+        <translation>Видалити</translation>
+    </message>
+    <message>
+        <source>Easing presets</source>
+        <translation>Пресети згладжування</translation>
+    </message>
+    <message>
+        <source>Save curve as preset...</source>
+        <translation>Зберегти криву як пресет...</translation>
+    </message>
+    <message>
+        <source>Save the selected keyframe curve as an easing preset</source>
+        <translation>Зберегти вибрану криву ключових кадрів як пресет згладжування</translation>
+    </message>
+    <message>
+        <source>Saves the curve of the selected keyframe segment as your own preset</source>
+        <translation>Зберігає криву вибраного відрізка ключових кадрів як ваш пресет</translation>
+    </message>
+    <message>
+        <source>Rename...</source>
+        <translation>Перейменувати...</translation>
+    </message>
+    <message>
+        <source>Rename Preset</source>
+        <translation>Перейменувати пресет</translation>
+    </message>
+    <message>
+        <source>Name:</source>
+        <translation>Назва:</translation>
+    </message>
+</context>
+<context>
+    <name>kk::DeliverTimelineBar</name>
+    <message>
+        <source>Zoom the timeline to fit</source>
+        <translation>Вмістити весь таймлайн</translation>
+    </message>
+    <message>
+        <source>Render</source>
+        <translation>Рендер</translation>
+    </message>
+    <message>
+        <source>Zoom out</source>
+        <translation>Зменшити</translation>
+    </message>
+    <message>
+        <source>Timeline zoom</source>
+        <translation>Масштаб таймлайну</translation>
+    </message>
+    <message>
+        <source>Zoom in</source>
+        <translation>Збільшити</translation>
+    </message>
+</context>
+<context>
+    <name>kk::DeliverViewerInfoRow</name>
+    <message>
+        <source>IN</source>
+        <translation>IN</translation>
+    </message>
+    <message>
+        <source>OUT</source>
+        <translation>OUT</translation>
+    </message>
+    <message>
+        <source>DURATION</source>
+        <translation>ТРИВАЛІСТЬ</translation>
+    </message>
+</context>
+<context>
+    <name>kk::EmbeddedAudioPanel</name>
+    <message>
+        <source>Embedded Audio</source>
+        <translation>Вбудований звук</translation>
+    </message>
+    <message>
+        <source>Meters and waveform of the audio inside the clip shown in the source viewer.</source>
+        <translation>Індикатори та хвиля звуку кліпу у вікні джерела.</translation>
+    </message>
+    <message>
+        <source>Meters</source>
+        <translation>Індикатори</translation>
+    </message>
+    <message>
+        <source>Waveform</source>
+        <translation>Хвиля</translation>
+    </message>
+    <message>
+        <source>Monitor</source>
+        <translation>Моніторинг</translation>
+    </message>
+    <message>
+        <source>The waveform appears while the clip plays.</source>
+        <translation>Хвиля з’являється під час відтворення кліпу.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::FilmLooks</name>
+    <message>
+        <source>Warm Portrait Negative</source>
+        <translation>Теплий портретний негатив</translation>
+    </message>
+    <message>
+        <source>Soft Pastel Negative</source>
+        <translation>М’який пастельний негатив</translation>
+    </message>
+    <message>
+        <source>Golden Consumer Negative</source>
+        <translation>Золотавий аматорський негатив</translation>
+    </message>
+    <message>
+        <source>Cool Daylight Negative</source>
+        <translation>Холодний денний негатив</translation>
+    </message>
+    <message>
+        <source>Vivid Slide</source>
+        <translation>Соковитий слайд</translation>
+    </message>
+    <message>
+        <source>Saturated Landscape Slide</source>
+        <translation>Насичений пейзажний слайд</translation>
+    </message>
+    <message>
+        <source>Soft Slide</source>
+        <translation>М’який слайд</translation>
+    </message>
+    <message>
+        <source>Cool Slide</source>
+        <translation>Холодний слайд</translation>
+    </message>
+    <message>
+        <source>Warm Cinema Print</source>
+        <translation>Тепла кінокопія</translation>
+    </message>
+    <message>
+        <source>Teal and Amber Print</source>
+        <translation>Копія teal and amber</translation>
+    </message>
+    <message>
+        <source>Tungsten Night</source>
+        <translation>Ніч із лампами розжарювання</translation>
+    </message>
+    <message>
+        <source>Bleach Bypass</source>
+        <translation>Без відбілювання</translation>
+    </message>
+    <message>
+        <source>Cross Processed</source>
+        <translation>Крос-процес</translation>
+    </message>
+    <message>
+        <source>Faded Archive</source>
+        <translation>Вицвілий архів</translation>
+    </message>
+    <message>
+        <source>Classic Black and White</source>
+        <translation>Класичний чорно-білий</translation>
+    </message>
+    <message>
+        <source>High Contrast Black and White</source>
+        <translation>Контрастний чорно-білий</translation>
+    </message>
+    <message>
+        <source>Soft Black and White</source>
+        <translation>М’який чорно-білий</translation>
+    </message>
+</context>
+<context>
+    <name>kk::MergeProjectDialog</name>
+    <message>
+        <source>Choose...</source>
+        <translation>Вибрати...</translation>
+    </message>
+    <message>
+        <source>Merge Project Changes</source>
+        <translation>Об’єднати зміни проєкту</translation>
+    </message>
+    <message>
+        <source>Brings another person&apos;s changes into the open project. Choose the version you both started from, and their project file.</source>
+        <translation>Переносить зміни іншої людини у відкритий проєкт. Виберіть версію, з якої ви обоє починали, і файл проєкту цієї людини.</translation>
+    </message>
+    <message>
+        <source>Kinoklip projects (*.kkproj)</source>
+        <translation>Проєкти Kinoklip (*.kkproj)</translation>
+    </message>
+    <message>
+        <source>Common start</source>
+        <translation>Спільна основа</translation>
+    </message>
+    <message>
+        <source>Merge: the Version You Both Started From</source>
+        <translation>Об’єднання: спільна початкова версія</translation>
+    </message>
+    <message>
+        <source>Their project</source>
+        <translation>Чужий проєкт</translation>
+    </message>
+    <message>
+        <source>Merge: Their Project</source>
+        <translation>Об’єднання: чужий проєкт</translation>
+    </message>
+    <message>
+        <source>Conflict</source>
+        <translation>Конфлікт</translation>
+    </message>
+    <message>
+        <source>Mine</source>
+        <translation>Моє</translation>
+    </message>
+    <message>
+        <source>Theirs</source>
+        <translation>Чуже</translation>
+    </message>
+    <message>
+        <source>Use</source>
+        <translation>Використати</translation>
+    </message>
+    <message>
+        <source>Their changes</source>
+        <translation>Чужі зміни</translation>
+    </message>
+    <message>
+        <source>Merge</source>
+        <translation>Об’єднання</translation>
+    </message>
+    <message>
+        <source>Their project has nothing that yours does not.</source>
+        <translation>У чужому проєкті немає нічого, чого немає у вашому.</translation>
+    </message>
+    <message>
+        <source>No conflicts.</source>
+        <translation>Конфліктів немає.</translation>
+    </message>
+    <message>
+        <source>Choose a side for each conflict.</source>
+        <translation>Виберіть сторону для кожного конфлікту.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::MatteBrushOverlay</name>
+    <message>
+        <source>Paint Keep Stroke</source>
+        <translation>Мазок «залишити»</translation>
+    </message>
+    <message>
+        <source>Paint Remove Stroke</source>
+        <translation>Мазок «видалити»</translation>
+    </message>
+    <message>
+        <source>Erase Brush Strokes</source>
+        <translation>Стерти мазки пензля</translation>
+    </message>
+</context>
+<context>
+    <name>kk::render::model3d</name>
+    <message>
+        <source>Only OBJ, glTF, GLB and FBX models can be read.</source>
+        <translation>Читаються лише моделі OBJ, glTF, GLB та FBX.</translation>
+    </message>
+    <message>
+        <source>A material file could not be read.</source>
+        <translation>Не вдалося прочитати файл матеріалів.</translation>
+    </message>
+    <message>
+        <source>A picture of the model could not be read: %1</source>
+        <translation>Не вдалося прочитати зображення моделі: %1</translation>
+    </message>
+    <message>
+        <source>The model has too many triangles (more than a million).</source>
+        <translation>У моделі забагато трикутників (понад мільйон).</translation>
+    </message>
+    <message>
+        <source>The file is not a glTF model or is damaged.</source>
+        <translation>Файл не є моделлю glTF або пошкоджений.</translation>
+    </message>
+    <message>
+        <source>This model is compressed (%1), which is not supported. Export it without compression.</source>
+        <translation>Модель стиснута (%1), це не підтримується. Експортуйте її без стиснення.</translation>
+    </message>
+    <message>
+        <source>A data file of the model is missing or too short.</source>
+        <translation>Файл даних моделі відсутній або обрізаний.</translation>
+    </message>
+    <message>
+        <source>The model file is too large (over 256 MB).</source>
+        <translation>Файл моделі завеликий (понад 256 МБ).</translation>
+    </message>
+    <message>
+        <source>The model file could not be read.</source>
+        <translation>Не вдалося прочитати файл моделі.</translation>
+    </message>
+    <message>
+        <source>The file has no triangles to show.</source>
+        <translation>У файлі немає трикутників для показу.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::render::model3d::GltfReader</name>
+    <message>
+        <source>The model has too many morph shapes; some are left out.</source>
+        <translation>У моделі забагато морф-форм; частину пропущено.</translation>
+    </message>
+    <message>
+        <source>A picture of the model could not be read: %1</source>
+        <translation>Не вдалося прочитати зображення моделі: %1</translation>
+    </message>
+    <message>
+        <source>The model has too many triangles (more than a million).</source>
+        <translation>У моделі забагато трикутників (понад мільйон).</translation>
+    </message>
+    <message>
+        <source>A damaged part of the model is left out.</source>
+        <translation>Пошкоджену частину моделі пропущено.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::PageBar</name>
+    <message>
+        <source>Switch page</source>
+        <translation>Змінити сторінку</translation>
+    </message>
+</context>
+<context>
+    <name>kk::update::UpdateDialog</name>
+    <message>
+        <source>Close</source>
+        <translation>Закрити</translation>
+    </message>
+    <message>
+        <source>Check for Updates</source>
+        <translation>Перевірити оновлення</translation>
+    </message>
+    <message>
+        <source>Check for updates automatically</source>
+        <translation>Перевіряти оновлення автоматично</translation>
+    </message>
+    <message>
+        <source>Off by default. When on, Kinoklip asks GitHub once a day, a few seconds after start.</source>
+        <translation>Типово вимкнено. Якщо ввімкнено, Kinoklip раз на день, за кілька секунд після запуску, запитує GitHub.</translation>
+    </message>
+    <message>
+        <source>Update and Restart</source>
+        <translation>Оновити та перезапустити</translation>
+    </message>
+    <message>
+        <source>Open Release Page</source>
+        <translation>Відкрити сторінку випуску</translation>
+    </message>
+    <message>
+        <source>Checking for a newer version…</source>
+        <translation>Перевірка нової версії…</translation>
+    </message>
+    <message>
+        <source>Could not check for updates: %1</source>
+        <translation>Не вдалося перевірити оновлення: %1</translation>
+    </message>
+    <message>
+        <source>no release found</source>
+        <translation>випуск не знайдено</translation>
+    </message>
+    <message>
+        <source>Kinoklip is up to date (%1).</source>
+        <translation>У вас остання версія Kinoklip (%1).</translation>
+    </message>
+    <message>
+        <source>A newer version is available: %1.</source>
+        <translation>Доступна новіша версія: %1.</translation>
+    </message>
+    <message>
+        <source>Your own files are in Kinoklip&apos;s folder, so it is not updated from here. Move them out, or download the new version from the release page.</source>
+        <translation>У теці Kinoklip є ваші файли, тому вона не оновлюється звідси. Перемістіть їх або завантажте нову версію зі сторінки випуску.</translation>
+    </message>
+    <message>
+        <source>This release has no checksummed package, so it cannot be installed from here.</source>
+        <translation>У цьому випуску немає пакета з контрольною сумою, тому встановити його звідси не можна.</translation>
+    </message>
+    <message>
+        <source>On Linux, update the AppImage with Gear Lever or AppImageUpdate; other systems: open the release page.</source>
+        <translation>У Linux оновлюйте AppImage через Gear Lever або AppImageUpdate; в інших системах відкрийте сторінку випуску.</translation>
+    </message>
+    <message>
+        <source>Downloading %1…</source>
+        <translation>Завантаження %1…</translation>
+    </message>
+    <message>
+        <source>The update was not installed: %1</source>
+        <translation>Оновлення не встановлено: %1</translation>
+    </message>
+    <message>
+        <source>Update cancelled. The downloaded file is checked and ready; run Update and Restart again.</source>
+        <translation>Оновлення скасовано. Завантажений файл перевірений і готовий; знову виберіть «Оновити та перезапустити».</translation>
+    </message>
+    <message>
+        <source>Could not start the update helper. Install the downloaded file by hand: %1</source>
+        <translation>Не вдалося запустити помічник оновлення. Установіть завантажений файл вручну: %1</translation>
+    </message>
+</context>
+<context>
+    <name>kk::aiframes</name>
+    <message>
+        <source>Makes the frames between two frames for smooth slow motion.</source>
+        <translation>Створює кадри між двома кадрами для плавного сповільнення.</translation>
+    </message>
+    <message>
+        <source>Far slower than real time on most computers. The file is a conversion of the authors&apos; model, published on Hugging Face by another person.</source>
+        <translation>На більшості комп’ютерів значно повільніше за реальний час. Файл: конверсія моделі авторів, опублікована на Hugging Face іншою людиною.</translation>
+    </message>
+    <message>
+        <source>Enlarges a small clip and rebuilds its detail.</source>
+        <translation>Збільшує малий кліп і відновлює деталі.</translation>
+    </message>
+    <message>
+        <source>The AI model could not make the picture.</source>
+        <translation>Модель ШІ не змогла створити кадр.</translation>
+    </message>
+    <message>
+        <source>The AI model cannot be loaded: %1</source>
+        <translation>Не вдається завантажити модель ШІ: %1</translation>
+    </message>
+    <message>
+        <source>This build of Kinoklip has no AI runtime.</source>
+        <translation>У цій збірці Kinoklip немає середовища виконання ШІ.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::aiframes::FrameService</name>
+    <message>
+        <source>This build of Kinoklip has no AI runtime.</source>
+        <translation>У цій збірці Kinoklip немає середовища виконання ШІ.</translation>
+    </message>
+    <message>
+        <source>The AI model is not installed.</source>
+        <translation>Модель ШІ не встановлено.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::merge</name>
+    <message>
+        <source>position or length</source>
+        <translation>позиція або довжина</translation>
+    </message>
+    <message>
+        <source>grade</source>
+        <translation>градація</translation>
+    </message>
+    <message>
+        <source>effects</source>
+        <translation>ефекти</translation>
+    </message>
+    <message>
+        <source>name</source>
+        <translation>назва</translation>
+    </message>
+    <message>
+        <source>changed: %1</source>
+        <translation>змінено: %1</translation>
+    </message>
+    <message>
+        <source>%1: removed</source>
+        <translation>%1: видалено</translation>
+    </message>
+    <message>
+        <source>%1: added</source>
+        <translation>%1: додано</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1: %2</translation>
+    </message>
+    <message>
+        <source>removed</source>
+        <translation>видалено</translation>
+    </message>
+    <message>
+        <source>added</source>
+        <translation>додано</translation>
+    </message>
+    <message>
+        <source>%1, clip &quot;%2&quot; at frame %3</source>
+        <translation>%1, кліп &quot;%2&quot; на кадрі %3</translation>
+    </message>
+    <message>
+        <source>keep my clip in this place</source>
+        <translation>залишити тут мій кліп</translation>
+    </message>
+    <message>
+        <source>keep their clip in this place</source>
+        <translation>залишити тут чужий кліп</translation>
+    </message>
+    <message>
+        <source>%1, track %2</source>
+        <translation>%1, доріжка %2</translation>
+    </message>
+    <message>
+        <source>changed</source>
+        <translation>змінено</translation>
+    </message>
+    <message>
+        <source>%1, marker at frame %2</source>
+        <translation>%1, маркер на кадрі %2</translation>
+    </message>
+    <message>
+        <source>A single-file project cannot be merged; unpack it first.</source>
+        <translation>Проєкт в одному файлі не можна об’єднати; спочатку розпакуйте його.</translation>
+    </message>
+    <message>
+        <source>One of the files is not a Kinoklip project.</source>
+        <translation>Один із файлів не є проєктом Kinoklip.</translation>
+    </message>
+    <message>
+        <source>Bin &quot;%1&quot;</source>
+        <translation>Тека &quot;%1&quot;</translation>
+    </message>
+    <message>
+        <source>Media &quot;%1&quot;</source>
+        <translation>Медіафайл &quot;%1&quot;</translation>
+    </message>
+    <message>
+        <source>Smart bin &quot;%1&quot;</source>
+        <translation>Розумна тека &quot;%1&quot;</translation>
+    </message>
+</context>
+<context>
+    <name>kk::online::Iconify</name>
+    <message>
+        <source>One-color icons: White</source>
+        <translation>Одноколірні значки: білі</translation>
+    </message>
+    <message>
+        <source>Color of one-color icons</source>
+        <translation>Колір одноколірних значків</translation>
+    </message>
+    <message>
+        <source>One-color icons: Black</source>
+        <translation>Одноколірні значки: чорні</translation>
+    </message>
+    <message>
+        <source>The service sent an answer Kinoklip could not read.</source>
+        <translation>Сервіс надіслав відповідь, яку Kinoklip не зміг прочитати.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::remote::Computer</name>
+    <message>
+        <source>A shared folder needs its path here and there.</source>
+        <translation>Для спільної теки потрібен шлях тут і там.</translation>
+    </message>
+    <message>
+        <source>Give the computer a name.</source>
+        <translation>Дайте комп’ютеру назву.</translation>
+    </message>
+    <message>
+        <source>Give the path of Kinoklip on that computer.</source>
+        <translation>Укажіть шлях до Kinoklip на тому комп’ютері.</translation>
+    </message>
+    <message>
+        <source>The host is a name from your ssh config or user@address.</source>
+        <translation>Хост: це ім’я з вашої конфігурації SSH або user@address.</translation>
+    </message>
+    <message>
+        <source>The paths of a shared folder must be absolute.</source>
+        <translation>Шляхи спільної теки мають бути абсолютними.</translation>
+    </message>
+    <message>
+        <source>The work folder may contain only letters, digits, and _ . - /</source>
+        <translation>Робоча тека може містити лише літери, цифри та _ . - /</translation>
+    </message>
+</context>
+<context>
+    <name>kk::render::model3d::detail::FbxReader</name>
+    <message>
+        <source>A picture of the model could not be read: %1</source>
+        <translation>Не вдалося прочитати зображення моделі: %1</translation>
+    </message>
+    <message>
+        <source>The model has too many triangles (more than a million).</source>
+        <translation>У моделі забагато трикутників (понад мільйон).</translation>
+    </message>
+</context>
+<context>
+    <name>kk::render::model3d::detail</name>
+    <message>
+        <source>The file is not an FBX model or is damaged.</source>
+        <translation>Файл не є моделлю FBX або пошкоджений.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::support</name>
+    <message>
+        <source>Support Kinoklip</source>
+        <translation>Підтримати Kinoklip</translation>
+    </message>
+    <message>
+        <source>Kinoklip is free and made by one person. If it helps you, a small tip on Ko-fi keeps it going.</source>
+        <translation>Kinoklip безкоштовний і створюється однією людиною. Якщо він вам допомагає, невеликі чайові на Ko-fi підтримають його.</translation>
+    </message>
+    <message>
+        <source>Support on Ko-fi</source>
+        <translation>Підтримати на Ko-fi</translation>
+    </message>
+    <message>
+        <source>Not Now</source>
+        <translation>Не зараз</translation>
+    </message>
+    <message>
+        <source>Never Remind Me Again</source>
+        <translation>Більше не нагадувати</translation>
+    </message>
+</context>
+<context>
+    <name>kk::textexpr::Program</name>
+    <message>
+        <source>The formula is empty</source>
+        <translation>Формула порожня</translation>
+    </message>
+    <message>
+        <source>The formula is too long</source>
+        <translation>Формула надто довга</translation>
+    </message>
+    <message>
+        <source>The formula is not valid</source>
+        <translation>Формула недійсна</translation>
+    </message>
+</context>
+<context>
+    <name>kk::textexpr::TextParser</name>
+    <message>
+        <source>The formula is empty</source>
+        <translation>Формула порожня</translation>
+    </message>
+    <message>
+        <source>The formula is nested too deeply</source>
+        <translation>Формула занадто глибоко вкладена</translation>
+    </message>
+    <message>
+        <source>A piece between &quot;..&quot; is empty</source>
+        <translation>Частина між &quot;..&quot; порожня</translation>
+    </message>
+    <message>
+        <source>A quoted text is not closed</source>
+        <translation>Текст у лапках не закрито</translation>
+    </message>
+    <message>
+        <source>%1 takes %2 to %3 arguments</source>
+        <translation>%1 приймає від %2 до %3 аргументів</translation>
+    </message>
+    <message>
+        <source>%1 needs a quoted format first, like &quot;%.1f&quot;</source>
+        <translation>%1 спочатку потребує формат у лапках, наприклад &quot;%.1f&quot;</translation>
+    </message>
+    <message>
+        <source>The second argument of timer is &quot;down&quot; or &quot;up&quot;</source>
+        <translation>Другий аргумент timer: &quot;down&quot; або &quot;up&quot;</translation>
+    </message>
+    <message>
+        <source>Unknown conversion in the format; use %d %f %e %g %x %s or %%</source>
+        <translation>Невідоме перетворення у форматі; використовуйте %d %f %e %g %x %s або %%</translation>
+    </message>
+    <message>
+        <source>The format has %1 value(s) but %2 are given</source>
+        <translation>У форматі %1 значень, а задано %2</translation>
+    </message>
+</context>
+<context>
+    <name>kk::update::Updater</name>
+    <message>
+        <source>The answer of the update server could not be read.</source>
+        <translation>Не вдалося прочитати відповідь сервера оновлень.</translation>
+    </message>
+    <message>
+        <source>This release has no checksum file, so the download cannot be verified.</source>
+        <translation>У цьому випуску немає файлу контрольних сум, тому завантаження не можна перевірити.</translation>
+    </message>
+    <message>
+        <source>The checksum file could not be read.</source>
+        <translation>Не вдалося прочитати файл контрольних сум.</translation>
+    </message>
+    <message>
+        <source>The file could not be saved.</source>
+        <translation>Не вдалося зберегти файл.</translation>
+    </message>
+    <message>
+        <source>The download does not match its checksum and was discarded.</source>
+        <translation>Завантаження не збіглося з контрольною сумою та було відкинуте.</translation>
     </message>
 </context>
 </TS>

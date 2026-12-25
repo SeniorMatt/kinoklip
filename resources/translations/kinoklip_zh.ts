@@ -806,6 +806,90 @@ The program was probably closed by the system because the computer ran out of me
         <source>Press Generate AI Fill. Background that other frames show is used first; only the rest is painted by the model.</source>
         <translation>点击“生成 AI 填充”。优先使用其他帧中露出的背景，其余部分才由模型绘制。</translation>
     </message>
+    <message>
+        <source>%n unused media pool item was left out.</source>
+        <translation>已略过 %n 个未使用的媒体池项目。</translation>
+    </message>
+    <message>
+        <source>%n unused media pool items were left out.</source>
+        <translation>已略过 %n 个未使用的媒体池项目。</translation>
+    </message>
+    <message>
+        <source>%n file was trimmed without recoding.</source>
+        <translation>已无重编码裁剪 %n 个文件。</translation>
+    </message>
+    <message>
+        <source>%n files were trimmed without recoding.</source>
+        <translation>已无重编码裁剪 %n 个文件。</translation>
+    </message>
+    <message>
+        <source>Input Color Space</source>
+        <translation>输入色彩空间</translation>
+    </message>
+    <message>
+        <source>Vim edit</source>
+        <translation>Vim 编辑</translation>
+    </message>
+    <message>
+        <source>only shape masks can follow a subject</source>
+        <translation>只有形状遮罩可以跟随主体</translation>
+    </message>
+    <message>
+        <source>the node is locked</source>
+        <translation>节点已锁定</translation>
+    </message>
+    <message>
+        <source>there are no frames in that direction</source>
+        <translation>该方向没有帧</translation>
+    </message>
+    <message>
+        <source>there is no picture to follow</source>
+        <translation>没有可跟随的画面</translation>
+    </message>
+    <message>
+        <source>the mask has no shape yet</source>
+        <translation>遮罩还没有形状</translation>
+    </message>
+    <message>
+        <source>Generate Fill</source>
+        <translation>生成填充</translation>
+    </message>
+    <message>
+        <source>Generate AI Fill</source>
+        <translation>生成 AI 填充</translation>
+    </message>
+    <message>
+        <source>Press Generate Fill. Background that other frames show is carried along with the camera; no model is used.</source>
+        <translation>按“生成填充”。其他帧中可见的背景会随摄像机一起移动；不使用任何模型。</translation>
+    </message>
+    <message>
+        <source>The fill is ready.</source>
+        <translation>填充已完成。</translation>
+    </message>
+    <message>
+        <source>No project is open.</source>
+        <translation>没有打开的项目。</translation>
+    </message>
+    <message>
+        <source>Unknown export preset.</source>
+        <translation>未知的导出预设。</translation>
+    </message>
+    <message>
+        <source>Choose a file name and a folder.</source>
+        <translation>请选择文件名和文件夹。</translation>
+    </message>
+    <message>
+        <source>Nothing to render: the timeline is empty.</source>
+        <translation>没有可渲染的内容：时间线为空。</translation>
+    </message>
+    <message>
+        <source>Estimating the depth of the clip in the background...</source>
+        <translation>正在后台估算片段深度...</translation>
+    </message>
+    <message>
+        <source>Ready. Frames not estimated yet show the unprocessed picture and fill in while you work; the final render waits for every frame.</source>
+        <translation>就绪。尚未估算的帧显示未处理的画面，并在工作时逐步补齐；最终渲染会等待所有帧。</translation>
+    </message>
 </context>
 <context>
     <name>TimelineRepair</name>
@@ -2248,6 +2332,282 @@ The program was probably closed by the system because the computer ran out of me
     <message>
         <source>Online Resources</source>
         <translation>在线资源</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation>打字</translation>
+    </message>
+    <message>
+        <source>Fade</source>
+        <translation>淡化</translation>
+    </message>
+    <message>
+        <source>Rise</source>
+        <translation>上升</translation>
+    </message>
+    <message>
+        <source>Fall</source>
+        <translation>下落</translation>
+    </message>
+    <message>
+        <source>Slide</source>
+        <translation>滑动</translation>
+    </message>
+    <message>
+        <source>Pop</source>
+        <translation>弹出</translation>
+    </message>
+    <message>
+        <source>Bounce</source>
+        <translation>弹跳</translation>
+    </message>
+    <message>
+        <source>Spin</source>
+        <translation>旋转</translation>
+    </message>
+    <message>
+        <source>s</source>
+        <translation>秒</translation>
+    </message>
+    <message>
+        <source>Animate In</source>
+        <translation>入场动画</translation>
+    </message>
+    <message>
+        <source>In Length</source>
+        <translation>入场时长</translation>
+    </message>
+    <message>
+        <source>Animate Out</source>
+        <translation>出场动画</translation>
+    </message>
+    <message>
+        <source>Out Length</source>
+        <translation>出场时长</translation>
+    </message>
+    <message>
+        <source>Animate By</source>
+        <translation>动画单位</translation>
+    </message>
+    <message>
+        <source>Letter</source>
+        <translation>字母</translation>
+    </message>
+    <message>
+        <source>Word</source>
+        <translation>单词</translation>
+    </message>
+    <message>
+        <source>Line</source>
+        <translation>线条</translation>
+    </message>
+    <message>
+        <source>Order</source>
+        <translation>顺序</translation>
+    </message>
+    <message>
+        <source>Forward</source>
+        <translation>正向</translation>
+    </message>
+    <message>
+        <source>Backward</source>
+        <translation>反向</translation>
+    </message>
+    <message>
+        <source>From the Center</source>
+        <translation>从中间</translation>
+    </message>
+    <message>
+        <source>Random</source>
+        <translation>随机</translation>
+    </message>
+    <message>
+        <source>Material</source>
+        <translation>材质</translation>
+    </message>
+    <message>
+        <source>Basic</source>
+        <translation>基础</translation>
+    </message>
+    <message>
+        <source>Standard (PBR)</source>
+        <translation>标准 (PBR)</translation>
+    </message>
+    <message>
+        <source>Basic is the plain surface with a highlight; Standard is physically based, with metalness and roughness</source>
+        <translation>基础为带高光的普通表面；标准为基于物理的材质，含金属度和粗糙度</translation>
+    </message>
+    <message>
+        <source>Metalness</source>
+        <translation>金属度</translation>
+    </message>
+    <message>
+        <source>Standard material: 0 is plastic or wood, 1 is bare metal</source>
+        <translation>标准材质：0 为塑料或木头，1 为裸金属</translation>
+    </message>
+    <message>
+        <source>Roughness</source>
+        <translation>粗糙度</translation>
+    </message>
+    <message>
+        <source>Standard material: a low number is polished, a high number is matt</source>
+        <translation>标准材质：数值小为抛光，数值大为哑光</translation>
+    </message>
+    <message>
+        <source>Emission Color</source>
+        <translation>自发光颜色</translation>
+    </message>
+    <message>
+        <source>The colour of the light the surface gives off itself</source>
+        <translation>表面自身发出的光的颜色</translation>
+    </message>
+    <message>
+        <source>Emission</source>
+        <translation>自发光</translation>
+    </message>
+    <message>
+        <source>How strongly the surface glows by itself; it shows without any light</source>
+        <translation>表面自身发光的强度；无灯光时也可见</translation>
+    </message>
+    <message>
+        <source>Foreground</source>
+        <translation>前景</translation>
+    </message>
+    <message>
+        <source>Channel</source>
+        <translation>声道</translation>
+    </message>
+    <message>
+        <source>Luma</source>
+        <translation>亮度</translation>
+    </message>
+    <message>
+        <source>Red</source>
+        <translation>红色</translation>
+    </message>
+    <message>
+        <source>Green</source>
+        <translation>绿色</translation>
+    </message>
+    <message>
+        <source>Blue</source>
+        <translation>蓝色</translation>
+    </message>
+    <message>
+        <source>Normalize</source>
+        <translation>归一化</translation>
+    </message>
+    <message>
+        <source>Black Point</source>
+        <translation>黑点</translation>
+    </message>
+    <message>
+        <source>White Point</source>
+        <translation>白点</translation>
+    </message>
+    <message>
+        <source>Black and White</source>
+        <translation>黑白</translation>
+    </message>
+    <message>
+        <source>Threshold</source>
+        <translation>阈值</translation>
+    </message>
+    <message>
+        <source>Show Pre-processed</source>
+        <translation>显示预处理画面</translation>
+    </message>
+    <message>
+        <source>Pre-process</source>
+        <translation>预处理</translation>
+    </message>
+    <message>
+        <source>The colour channel the tracker matches on</source>
+        <translation>跟踪器用于匹配的颜色通道</translation>
+    </message>
+    <message>
+        <source>Subtracts the local brightness and divides by the local contrast, so lighting changes and shadows do not pull the track</source>
+        <translation>减去局部亮度并除以局部对比度，使光线变化和阴影不会干扰跟踪</translation>
+    </message>
+    <message>
+        <source>Match on a black and white picture: values at or above Threshold are white</source>
+        <translation>在黑白画面上匹配：不低于阈值的值为白色</translation>
+    </message>
+    <message>
+        <source>The viewer shows the picture the tracker sees; the output is unchanged</source>
+        <translation>查看器显示跟踪器看到的画面；输出不变</translation>
+    </message>
+    <message>
+        <source>Dolby Digital (AC-3)</source>
+        <translation>Dolby Digital (AC-3)</translation>
+    </message>
+    <message>
+        <source>AMD AMF</source>
+        <translation>AMD AMF</translation>
+    </message>
+    <message>
+        <source>Windows Media Foundation</source>
+        <translation>Windows Media Foundation</translation>
+    </message>
+    <message>
+        <source>Apple VideoToolbox</source>
+        <translation>Apple VideoToolbox</translation>
+    </message>
+    <message>
+        <source>The extra parameter &quot;%1&quot; is not allowed: it reads or writes a file.</source>
+        <translation>不允许使用附加参数“%1”：它会读取或写入文件。</translation>
+    </message>
+    <message>
+        <source>Input Channel</source>
+        <translation>输入声道</translation>
+    </message>
+    <message>
+        <source>All Channels</source>
+        <translation>所有声道</translation>
+    </message>
+    <message>
+        <source>Channel %1</source>
+        <translation>声道 %1</translation>
+    </message>
+    <message>
+        <source>Arm Together with the Armed Tracks</source>
+        <translation>与已预备的轨道一起预备录音</translation>
+    </message>
+    <message>
+        <source>Monitor Input (Use Headphones)</source>
+        <translation>监听输入（请使用耳机）</translation>
+    </message>
+    <message>
+        <source>Timelines (*.otio *.fcpxml *.edl *.drp *.drt *.OTIO *.FCPXML *.EDL *.DRP *.DRT);;OpenTimelineIO (*.otio *.OTIO);;FCPXML (*.fcpxml *.FCPXML);;CMX3600 EDL (*.edl *.EDL);;All files (*)</source>
+        <translation>时间线 (*.otio *.fcpxml *.edl *.drp *.drt *.OTIO *.FCPXML *.EDL *.DRP *.DRT);;OpenTimelineIO (*.otio *.OTIO);;FCPXML (*.fcpxml *.FCPXML);;CMX3600 EDL (*.edl *.EDL);;所有文件 (*)</translation>
+    </message>
+    <message>
+        <source>Change Project Resolution</source>
+        <translation>更改项目分辨率</translation>
+    </message>
+    <message>
+        <source>Change the project frame rate to %1 fps and the resolution to %2 to match them? Once a timeline has clips, its frame rate cannot change.</source>
+        <translation>要将项目帧率更改为 %1 fps、分辨率更改为 %2 来匹配吗？时间线一旦有片段，帧率就无法更改。</translation>
+    </message>
+    <message>
+        <source>Change the project resolution to %1 to match them?</source>
+        <translation>要将项目分辨率更改为 %1 来匹配吗？</translation>
+    </message>
+    <message>
+        <source>Steady over Time</source>
+        <translation>时间稳定性</translation>
+    </message>
+    <message>
+        <source>Depth Quality</source>
+        <translation>深度质量</translation>
+    </message>
+    <message>
+        <source>Preview (fast)</source>
+        <translation>预览（快速）</translation>
+    </message>
+    <message>
+        <source>Full (slow)</source>
+        <translation>完整（慢速）</translation>
     </message>
 </context>
 <context>
@@ -3892,6 +4252,62 @@ The program was probably closed by the system because the computer ran out of me
         <source>Expand View gives the timeline viewer the full height of the Edit page, beside the timeline (for vertical video); Shrink View puts it back above the timeline.</source>
         <translation>“展开视图”让时间线检视器占满剪辑页面的高度，位于时间线旁边（适合竖屏视频）；“收起视图”将其放回时间线上方。</translation>
     </message>
+    <message>
+        <source>Copies, moves or transcodes the media of the project, of timelines or of selected clips into a folder, all of it or only what is used.</source>
+        <translation>将项目、时间线或所选片段的媒体复制、移动或转码到一个文件夹，可选全部或仅已使用部分。</translation>
+    </message>
+    <message>
+        <source>Copies the project and every media file it uses into one archive folder (.dra): all media or only what the timelines use, trimmed with handles if you wish, with the proxy media, optimized media and render cache if you ask for them.</source>
+        <translation>将项目及其使用的所有媒体文件复制到一个归档文件夹（.dra）：全部媒体或仅时间线所用部分，可按需带余量裁剪，并可选择包含代理、优化媒体和渲染缓存。</translation>
+    </message>
+    <message>
+        <source>Brings the changes another person made to a copy of this project into it; where both changed the same thing, you choose.</source>
+        <translation>将他人在本项目副本中所做的更改合并进来；双方改了同一处时，由你选择。</translation>
+    </message>
+    <message>
+        <source>Renders the timeline with a preset to a file name and folder you choose, without opening the Deliver page.</source>
+        <translation>使用预设将时间线渲染到所选的文件名和文件夹，无需打开交付页面。</translation>
+    </message>
+    <message>
+        <source>Shows warp points on the selected sound clips: drag them to stretch or squeeze the sound without changing its pitch.</source>
+        <translation>在所选声音片段上显示变速点：拖动它们可在不改变音高的情况下拉伸或压缩声音。</translation>
+    </message>
+    <message>
+        <source>Finds the bars of the selected music clip so its end can be dragged to a new length.</source>
+        <translation>识别所选音乐片段的小节，以便将其结尾拖到新的长度。</translation>
+    </message>
+    <message>
+        <source>Draws the whole program like DaVinci Resolve 21: the Kinoklip widget style, colour scheme and icons with Resolve&apos;s page layouts. Off keeps your own style, colours and icons. Applies after a restart.</source>
+        <translation>让整个程序呈现 DaVinci Resolve 21 的样式：Kinoklip 控件风格、配色和图标，搭配 Resolve 的页面布局。关闭则保留你自己的风格、颜色和图标。重启后生效。</translation>
+    </message>
+    <message>
+        <source>Adds a VCA group to the mixer: one fader that moves the level of several tracks together.</source>
+        <translation>向混音器添加 VCA 编组：一个推子同时控制多条轨道的电平。</translation>
+    </message>
+    <message>
+        <source>Shows or hides the page navigation (the bar at the bottom or the switcher in the menu bar) to give the pages more room; the page shortcuts keep working.</source>
+        <translation>显示或隐藏页面导航（底部栏或菜单栏中的切换器），让页面有更多空间；页面快捷键仍然有效。</translation>
+    </message>
+    <message>
+        <source>Shows an icon and the name for every page in the page bar.</source>
+        <translation>在页面栏中显示每个页面的图标和名称。</translation>
+    </message>
+    <message>
+        <source>Shows only the icons in the page bar, which makes the bar much shorter.</source>
+        <translation>页面栏只显示图标，长度大大缩短。</translation>
+    </message>
+    <message>
+        <source>Puts the page buttons in a bar at the bottom of the window, as in DaVinci Resolve.</source>
+        <translation>像 DaVinci Resolve 一样，将页面按钮放在窗口底部的栏中。</translation>
+    </message>
+    <message>
+        <source>Puts a drop-down page switcher at the right end of the menu bar and removes the bar at the bottom, so the timeline gets the height. Not available with a global (desktop) menu bar.</source>
+        <translation>在菜单栏右端放置下拉页面切换器并移除底部栏，让时间线获得更多高度。使用全局（桌面）菜单栏时不可用。</translation>
+    </message>
+    <message>
+        <source>Opens the Kinoklip page on Ko-fi, where you can support the project, in the web browser.</source>
+        <translation>在浏览器中打开 Kinoklip 的 Ko-fi 页面，你可以在那里支持本项目。</translation>
+    </message>
 </context>
 <context>
     <name>kk::ActionRegistry</name>
@@ -4249,6 +4665,26 @@ The program was probably closed by the system because the computer ran out of me
         <source>AI tool: Object Removal fill</source>
         <translation>AI 工具：对象移除填充</translation>
     </message>
+    <message>
+        <source>AI tool: Depth Map, Rack Focus and Relight</source>
+        <translation>AI 工具：深度图、移焦和重新打光</translation>
+    </message>
+    <message>
+        <source>AI tool: Speed Warp</source>
+        <translation>AI 工具：Speed Warp</translation>
+    </message>
+    <message>
+        <source>AI tool: Super Scale</source>
+        <translation>AI 工具：Super Scale</translation>
+    </message>
+    <message>
+        <source>Clear AI Picture Cache</source>
+        <translation>清除 AI 画面缓存</translation>
+    </message>
+    <message>
+        <source>Delete the saved Speed Warp and Super Scale pictures. They are made again when needed.</source>
+        <translation>删除已保存的 Speed Warp 和 Super Scale 画面。需要时会重新生成。</translation>
+    </message>
 </context>
 <context>
     <name>kk::AiModelsPage</name>
@@ -4380,6 +4816,74 @@ The program was probably closed by the system because the computer ran out of me
         <source>AI tool: Smart Reframe</source>
         <translation>AI 工具：智能重构图</translation>
     </message>
+    <message>
+        <source>AI tool: Depth Map, Rack Focus and Relight</source>
+        <translation>AI 工具：深度图、移焦和重新打光</translation>
+    </message>
+    <message>
+        <source>AI tool: Speed Warp</source>
+        <translation>AI 工具：Speed Warp</translation>
+    </message>
+    <message>
+        <source>AI tool: Super Scale</source>
+        <translation>AI 工具：Super Scale</translation>
+    </message>
+    <message>
+        <source>Clear AI Picture Cache</source>
+        <translation>清除 AI 画面缓存</translation>
+    </message>
+    <message>
+        <source>Delete the saved Speed Warp and Super Scale pictures. They are made again when needed.</source>
+        <translation>删除已保存的 Speed Warp 和 Super Scale 画面。需要时会重新生成。</translation>
+    </message>
+    <message>
+        <source>Download Magic Mask Models...</source>
+        <translation>下载 Magic Mask 模型...</translation>
+    </message>
+    <message>
+        <source>Download the two MobileSAM files Magic Mask needs. They are only downloaded when you ask.</source>
+        <translation>下载 Magic Mask 所需的两个 MobileSAM 文件。只有你确认后才会下载。</translation>
+    </message>
+    <message>
+        <source>Remove Magic Mask Models</source>
+        <translation>移除 Magic Mask 模型</translation>
+    </message>
+    <message>
+        <source>Delete the downloaded Magic Mask models to free their disk space.</source>
+        <translation>删除已下载的 Magic Mask 模型以释放磁盘空间。</translation>
+    </message>
+    <message>
+        <source>Remove Models</source>
+        <translation>移除模型</translation>
+    </message>
+    <message>
+        <source>Remove the downloaded Magic Mask models? Magic Mask stops working until they are downloaded again.</source>
+        <translation>移除已下载的 Magic Mask 模型？在重新下载之前，Magic Mask 将无法使用。</translation>
+    </message>
+    <message>
+        <source>Download the %1 model to this computer. It is only downloaded when you ask.</source>
+        <translation>将 %1 模型下载到这台电脑。仅在你要求时下载。</translation>
+    </message>
+    <message>
+        <source>Remove the downloaded %1 model?</source>
+        <translation>要移除已下载的 %1 模型吗？</translation>
+    </message>
+    <message>
+        <source>AI tool: Magic Mask</source>
+        <translation>AI 工具：Magic Mask</translation>
+    </message>
+    <message>
+        <source>Outlines a person or object that you click on and follows it through the clip, with a model that runs on this computer (two files).</source>
+        <translation>勾勒出你点击的人物或物体，并用在本机运行的模型在整个片段中跟踪它（两个文件）。</translation>
+    </message>
+    <message>
+        <source>installed</source>
+        <translation>已安装</translation>
+    </message>
+    <message>
+        <source>AI tool: Object Removal fill</source>
+        <translation>AI 工具：对象移除填充</translation>
+    </message>
 </context>
 <context>
     <name>kk::AnalyzerPanel</name>
@@ -4491,6 +4995,10 @@ The program was probably closed by the system because the computer ran out of me
         <source>Correlation %1</source>
         <translation>相关性 %1</translation>
     </message>
+    <message>
+        <source>Hold</source>
+        <translation>保持</translation>
+    </message>
 </context>
 <context>
     <name>kk::AudioBounce</name>
@@ -4564,6 +5072,10 @@ The program was probably closed by the system because the computer ran out of me
     <message>
         <source>The microphone stopped delivering sound (%1).</source>
         <translation>麦克风停止输出声音（%1）。</translation>
+    </message>
+    <message>
+        <source>Allow Kinoklip to use the microphone, then try again.</source>
+        <translation>请允许 Kinoklip 使用麦克风，然后重试。</translation>
     </message>
 </context>
 <context>
@@ -4656,6 +5168,10 @@ The program was probably closed by the system because the computer ran out of me
         <source>Automatic (no input device)</source>
         <translation>自动（无输入设备）</translation>
     </message>
+    <message>
+        <source>Voice-over records onto an armed audio track (the R button of the track) while the timeline plays. The input is only heard if you switch on Monitor Input (right-click R), so use headphones. Kinoklip measures the delay of the sound devices to line the take up with the picture; raise the extra latency if your voice comes in late.</source>
+        <translation>旁白在时间线播放时录制到已预备录音的音轨（轨道的 R 按钮）。只有开启监听输入（右键单击 R）才能听到输入，因此请使用耳机。Kinoklip 会测量声音设备的延迟以使录音与画面对齐；如果声音偏晚，请增大附加延迟。</translation>
+    </message>
 </context>
 <context>
     <name>kk::AudioPage</name>
@@ -4690,6 +5206,10 @@ The program was probably closed by the system because the computer ran out of me
     <message>
         <source>Timeline</source>
         <translation>时间线</translation>
+    </message>
+    <message>
+        <source>Add VCA Group</source>
+        <translation>添加 VCA 编组</translation>
     </message>
 </context>
 <context>
@@ -5785,6 +6305,174 @@ The program was probably closed by the system because the computer ran out of me
     <message>
         <source>Width</source>
         <translation>宽度</translation>
+    </message>
+    <message>
+        <source>Above this level the band is turned down. 0 is never reached.</source>
+        <translation>超过此电平时该频段会衰减。0 永远达不到。</translation>
+    </message>
+    <message>
+        <source>Auto Pan</source>
+        <translation>自动声像</translation>
+    </message>
+    <message>
+        <source>Balance</source>
+        <translation>平衡</translation>
+    </message>
+    <message>
+        <source>Channels</source>
+        <translation>声道</translation>
+    </message>
+    <message>
+        <source>Compress the lows, mids and highs each on their own</source>
+        <translation>分别压缩低、中、高频</translation>
+    </message>
+    <message>
+        <source>De-Hummer</source>
+        <translation>去嗡声</translation>
+    </message>
+    <message>
+        <source>Harmonics</source>
+        <translation>谐波</translation>
+    </message>
+    <message>
+        <source>High Ratio</source>
+        <translation>高频比率</translation>
+    </message>
+    <message>
+        <source>High Threshold</source>
+        <translation>高频阈值</translation>
+    </message>
+    <message>
+        <source>How deep the cuts are. 0 leaves the sound as it is.</source>
+        <translation>衰减深度。0 表示声音保持原样。</translation>
+    </message>
+    <message>
+        <source>How fast the bands are turned down.</source>
+        <translation>频段衰减的速度。</translation>
+    </message>
+    <message>
+        <source>How fast they come back.</source>
+        <translation>恢复的速度。</translation>
+    </message>
+    <message>
+        <source>How many overtones are cut as well. A buzzing hum needs more.</source>
+        <translation>同时衰减的谐波数量。刺耳的嗡声需要更多。</translation>
+    </message>
+    <message>
+        <source>How strong the effect is. 0 leaves the sound as it is.</source>
+        <translation>效果强度。0 表示声音保持原样。</translation>
+    </message>
+    <message>
+        <source>How strongly the band is held back above the threshold.</source>
+        <translation>超过阈值时对该频段的抑制程度。</translation>
+    </message>
+    <message>
+        <source>Left on Both Sides</source>
+        <translation>左声道用于两侧</translation>
+    </message>
+    <message>
+        <source>Level of the band after compression.</source>
+        <translation>压缩后该频段的电平。</translation>
+    </message>
+    <message>
+        <source>Low / Mid</source>
+        <translation>低 / 中</translation>
+    </message>
+    <message>
+        <source>Low Ratio</source>
+        <translation>低频比率</translation>
+    </message>
+    <message>
+        <source>Low Threshold</source>
+        <translation>低频阈值</translation>
+    </message>
+    <message>
+        <source>Lowers one side: below 0 the right one, above 0 the left one.</source>
+        <translation>衰减一侧：小于 0 衰减右侧，大于 0 衰减左侧。</translation>
+    </message>
+    <message>
+        <source>Mid / High</source>
+        <translation>中 / 高</translation>
+    </message>
+    <message>
+        <source>Mid Ratio</source>
+        <translation>中频比率</translation>
+    </message>
+    <message>
+        <source>Mid Threshold</source>
+        <translation>中频阈值</translation>
+    </message>
+    <message>
+        <source>Modulation</source>
+        <translation>调制</translation>
+    </message>
+    <message>
+        <source>Mono</source>
+        <translation>单声道</translation>
+    </message>
+    <message>
+        <source>Multiband Compressor</source>
+        <translation>多段压缩器</translation>
+    </message>
+    <message>
+        <source>Repair how the left and right channels are used</source>
+        <translation>修复左右声道的使用方式</translation>
+    </message>
+    <message>
+        <source>Right on Both Sides</source>
+        <translation>右声道用于两侧</translation>
+    </message>
+    <message>
+        <source>Stereo</source>
+        <translation>立体声</translation>
+    </message>
+    <message>
+        <source>Stereo Fixer</source>
+        <translation>立体声修复</translation>
+    </message>
+    <message>
+        <source>Swap Left and Right</source>
+        <translation>交换左右</translation>
+    </message>
+    <message>
+        <source>Take mains hum and its overtones out of a recording</source>
+        <translation>从录音中去除电源嗡声及其谐波</translation>
+    </message>
+    <message>
+        <source>The pitch of the hum: 50 Hz in Europe and much of Asia, 60 Hz in America.</source>
+        <translation>嗡声的音高：欧洲和亚洲大部分地区为 50 Hz，美洲为 60 Hz。</translation>
+    </message>
+    <message>
+        <source>Tremolo</source>
+        <translation>颤音</translation>
+    </message>
+    <message>
+        <source>Tremolo moves the level, Auto Pan moves the sound from side to side, Vibrato wobbles the pitch.</source>
+        <translation>颤音改变电平，自动声像使声音左右移动，揉弦使音高抖动。</translation>
+    </message>
+    <message>
+        <source>Tremolo, auto pan or vibrato</source>
+        <translation>颤音、自动声像或揉弦</translation>
+    </message>
+    <message>
+        <source>Use one side for both when a microphone was recorded on one channel only.</source>
+        <translation>当麦克风只录到一个声道时，将一侧用于两侧。</translation>
+    </message>
+    <message>
+        <source>Vibrato</source>
+        <translation>揉弦</translation>
+    </message>
+    <message>
+        <source>Waves per second.</source>
+        <translation>每秒周期数。</translation>
+    </message>
+    <message>
+        <source>Where the high band begins.</source>
+        <translation>高频段起点。</translation>
+    </message>
+    <message>
+        <source>Where the low band ends.</source>
+        <translation>低频段终点。</translation>
     </message>
 </context>
 <context>
@@ -7160,6 +7848,18 @@ Thank you for watching</source>
     <message>
         <source>Name and role slide in at the lower left, and out again</source>
         <translation>姓名和职务从左下方滑入再滑出</translation>
+    </message>
+    <message>
+        <source>Distortion</source>
+        <translation>失真</translation>
+    </message>
+    <message>
+        <source>Lens Correction</source>
+        <translation>镜头校正</translation>
+    </message>
+    <message>
+        <source>Straighten lines bent by the lens</source>
+        <translation>拉直被镜头弯曲的线条</translation>
     </message>
 </context>
 <context>
@@ -11267,6 +11967,178 @@ Thank you for watching</source>
         <source>Opaque shows the colours as shadertoy.com does. From the shader makes the picture transparent where the shader says so. Automatic takes the shader&apos;s alpha when the Image reads the clip, else it is opaque</source>
         <translation>“不透明”按 shadertoy.com 的方式显示颜色。“来自着色器”按着色器的设置使画面透明。“自动”在 Image 读取片段时使用着色器的 alpha，否则不透明</translation>
     </message>
+    <message>
+        <source>Steady over Time</source>
+        <translation>时间稳定性</translation>
+    </message>
+    <message>
+        <source>Depth Quality</source>
+        <translation>深度质量</translation>
+    </message>
+    <message>
+        <source>Lens Correction</source>
+        <translation>镜头校正</translation>
+    </message>
+    <message>
+        <source>6 Blades</source>
+        <translation>6 叶片</translation>
+    </message>
+    <message>
+        <source>8 Blades</source>
+        <translation>8 叶片</translation>
+    </message>
+    <message>
+        <source>AI tool: adds a light that falls on the shapes of the picture</source>
+        <translation>AI 工具：添加一盏照在画面形体上的灯光</translation>
+    </message>
+    <message>
+        <source>AI tool: blurs by distance, with a focus distance and a depth of field you can animate</source>
+        <translation>AI 工具：按距离模糊，对焦距离和景深可做动画</translation>
+    </message>
+    <message>
+        <source>AI tool: shows how far away every point is, or keeps only a range of distances</source>
+        <translation>AI 工具：显示每个点的远近，或仅保留某一距离范围</translation>
+    </message>
+    <message>
+        <source>Add Lens Distortion</source>
+        <translation>添加镜头畸变</translation>
+    </message>
+    <message>
+        <source>Aperture</source>
+        <translation>光圈</translation>
+    </message>
+    <message>
+        <source>Auto Scale</source>
+        <translation>自动缩放</translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <translation>摄影机</translation>
+    </message>
+    <message>
+        <source>Clean Plate</source>
+        <translation>干净背景板</translation>
+    </message>
+    <message>
+        <source>Correct the Lens</source>
+        <translation>校正镜头</translation>
+    </message>
+    <message>
+        <source>Depth Map</source>
+        <translation>深度图</translation>
+    </message>
+    <message>
+        <source>Depth of Field</source>
+        <translation>景深</translation>
+    </message>
+    <message>
+        <source>Far Limit</source>
+        <translation>远端界限</translation>
+    </message>
+    <message>
+        <source>Film Look</source>
+        <translation>胶片风格</translation>
+    </message>
+    <message>
+        <source>Film emulation looks: the colours and tones of negative, slide and cinema film</source>
+        <translation>胶片模拟风格：负片、反转片和电影胶片的色彩与影调</translation>
+    </message>
+    <message>
+        <source>Focal Length</source>
+        <translation>焦距</translation>
+    </message>
+    <message>
+        <source>Focus Distance</source>
+        <translation>对焦距离</translation>
+    </message>
+    <message>
+        <source>Keep the Range</source>
+        <translation>保留范围</translation>
+    </message>
+    <message>
+        <source>Lens</source>
+        <translation>镜头</translation>
+    </message>
+    <message>
+        <source>Light Color</source>
+        <translation>灯光颜色</translation>
+    </message>
+    <message>
+        <source>Light Distance</source>
+        <translation>灯光距离</translation>
+    </message>
+    <message>
+        <source>Look</source>
+        <translation>外观</translation>
+    </message>
+    <message>
+        <source>Mask of the Range</source>
+        <translation>范围遮罩</translation>
+    </message>
+    <message>
+        <source>Moving Camera</source>
+        <translation>运动摄像机</translation>
+    </message>
+    <message>
+        <source>Near Limit</source>
+        <translation>近端界限</translation>
+    </message>
+    <message>
+        <source>Plate Frame</source>
+        <translation>底板帧</translation>
+    </message>
+    <message>
+        <source>Rack Focus</source>
+        <translation>移焦</translation>
+    </message>
+    <message>
+        <source>Reach</source>
+        <translation>作用范围</translation>
+    </message>
+    <message>
+        <source>Relight</source>
+        <translation>重新打光</translation>
+    </message>
+    <message>
+        <source>Removes distortion, dark corners and colour fringes of real lenses, using lens profiles</source>
+        <translation>使用镜头配置文件去除真实镜头的畸变、暗角和色散</translation>
+    </message>
+    <message>
+        <source>Round</source>
+        <translation>圆形</translation>
+    </message>
+    <message>
+        <source>Straighten Fisheye</source>
+        <translation>拉直鱼眼</translation>
+    </message>
+    <message>
+        <source>Vignetting</source>
+        <translation>暗角</translation>
+    </message>
+    <message>
+        <source>Canon Cinema Gamut</source>
+        <translation>Canon Cinema Gamut</translation>
+    </message>
+    <message>
+        <source>ARRI Wide Gamut 4</source>
+        <translation>ARRI Wide Gamut 4</translation>
+    </message>
+    <message>
+        <source>Canon Log 3</source>
+        <translation>Canon Log 3</translation>
+    </message>
+    <message>
+        <source>ARRI LogC4</source>
+        <translation>ARRI LogC4</translation>
+    </message>
+    <message>
+        <source>Fujifilm F-Log2</source>
+        <translation>Fujifilm F-Log2</translation>
+    </message>
+    <message>
+        <source>Apple Log</source>
+        <translation>Apple Log</translation>
+    </message>
 </context>
 <context>
     <name>kk::ChangeSpeedDialog</name>
@@ -11591,6 +12463,54 @@ Thank you for watching</source>
         <source>Start timecode:</source>
         <translation>起始时间码：</translation>
     </message>
+    <message>
+        <source>Sharpness:</source>
+        <translation>锐度：</translation>
+    </message>
+    <message>
+        <source>Camera Raw</source>
+        <translation>Camera Raw</translation>
+    </message>
+    <message>
+        <source>Automatic (from the file)</source>
+        <translation>自动（来自文件）</translation>
+    </message>
+    <message>
+        <source>What the file was recorded in. Used when the project&apos;s color science is Color managed (Project Settings &gt; Color Management).</source>
+        <translation>文件录制时使用的空间。当项目的色彩科学为色彩管理时使用（项目设置 &gt; 色彩管理）。</translation>
+    </message>
+    <message>
+        <source>Input color space:</source>
+        <translation>输入色彩空间：</translation>
+    </message>
+    <message>
+        <source>%1x</source>
+        <translation>%1x</translation>
+    </message>
+    <message>
+        <source>AI tool: a model on this computer enlarges a small clip and rebuilds detail. Auto enlarges as much as the timeline needs.</source>
+        <translation>AI 工具：本机上的模型放大小尺寸片段并重建细节。自动模式按时间线所需放大。</translation>
+    </message>
+    <message>
+        <source>Super Scale (AI):</source>
+        <translation>Super Scale (AI)：</translation>
+    </message>
+    <message>
+        <source>Low</source>
+        <translation>低</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <translation>中等</translation>
+    </message>
+    <message>
+        <source>High</source>
+        <translation>高</translation>
+    </message>
+    <message>
+        <source>How much the edges of the enlarged picture are sharpened.</source>
+        <translation>放大后画面边缘的锐化程度。</translation>
+    </message>
 </context>
 <context>
     <name>kk::ClipColorMenu</name>
@@ -11826,6 +12746,94 @@ Thank you for watching</source>
     <message>
         <source>Cloned with problems:</source>
         <translation>克隆完成但有问题：</translation>
+    </message>
+    <message>
+        <source>Cancelled</source>
+        <translation>已取消</translation>
+    </message>
+    <message>
+        <source>Write ASC MHL history (ascmhl folder)</source>
+        <translation>写入 ASC MHL 历史记录（ascmhl 文件夹）</translation>
+    </message>
+    <message>
+        <source>ASC MHL needs xxHash64, MD5, SHA-1 or C4; its copies are always verified</source>
+        <translation>ASC MHL 需要 xxHash64、MD5、SHA-1 或 C4；其副本总会校验</translation>
+    </message>
+    <message>
+        <source>Queue</source>
+        <translation>队列</translation>
+    </message>
+    <message>
+        <source>Job</source>
+        <translation>任务</translation>
+    </message>
+    <message>
+        <source>Status</source>
+        <translation>状态</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>移除</translation>
+    </message>
+    <message>
+        <source>Verify ASC MHL...</source>
+        <translation>校验 ASC MHL...</translation>
+    </message>
+    <message>
+        <source>Add to Queue</source>
+        <translation>添加到队列</translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation>暂停</translation>
+    </message>
+    <message>
+        <source>Clone Tool: Folder to Verify</source>
+        <translation>克隆工具：要校验的文件夹</translation>
+    </message>
+    <message>
+        <source>Verified %n file; it matches the history.</source>
+        <translation>已校验 %n 个文件，与历史记录一致。</translation>
+    </message>
+    <message>
+        <source>Verified %n files; all match the history.</source>
+        <translation>已校验 %n 个文件，全部与历史记录一致。</translation>
+    </message>
+    <message>
+        <source>Verified with problems:</source>
+        <translation>校验发现问题：</translation>
+    </message>
+    <message>
+        <source>Not in the history:</source>
+        <translation>历史记录中没有：</translation>
+    </message>
+    <message>
+        <source>Verify %1</source>
+        <translation>校验 %1</translation>
+    </message>
+    <message>
+        <source>Waiting</source>
+        <translation>等待中</translation>
+    </message>
+    <message>
+        <source>Paused %1%</source>
+        <translation>已暂停 %1%</translation>
+    </message>
+    <message>
+        <source>Running %1%</source>
+        <translation>进行中 %1%</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>完成</translation>
+    </message>
+    <message>
+        <source>Failed</source>
+        <translation>失败</translation>
+    </message>
+    <message>
+        <source>Resume</source>
+        <translation>继续</translation>
     </message>
 </context>
 <context>
@@ -12089,6 +13097,18 @@ Thank you for watching</source>
         <source>Reset Soft Clip</source>
         <translation>重置软切</translation>
     </message>
+    <message>
+        <source>Edit</source>
+        <translation>编辑</translation>
+    </message>
+    <message>
+        <source>L.S.</source>
+        <translation>L.S.</translation>
+    </message>
+    <message>
+        <source>H.S.</source>
+        <translation>H.S.</translation>
+    </message>
 </context>
 <context>
     <name>kk::ColorGallery</name>
@@ -12269,6 +13289,14 @@ Thank you for watching</source>
         <translation>
             <numerusform>静帧 %1：%n 个节点</numerusform>
         </translation>
+    </message>
+    <message>
+        <source>No stills yet. Grab Still keeps the current frame and its grade here.</source>
+        <translation>还没有静帧。“抓取静帧”会将当前帧及其调色保存在这里。</translation>
+    </message>
+    <message>
+        <source>Match Clip Colors to This Still…</source>
+        <translation>将片段颜色匹配到此静帧…</translation>
     </message>
 </context>
 <context>
@@ -12671,6 +13699,14 @@ Thank you for watching</source>
         <comment>video effects marker</comment>
         <translation>FX</translation>
     </message>
+    <message>
+        <source>Add Effect</source>
+        <translation>添加效果</translation>
+    </message>
+    <message>
+        <source>Remove Effects</source>
+        <translation>移除效果</translation>
+    </message>
 </context>
 <context>
     <name>kk::ColorPage</name>
@@ -12994,12 +14030,32 @@ Thank you for watching</source>
         <source>Correct the picture from a ColorChecker chart in it: put the grid on the chart, choose the gammas and press Match.</source>
         <translation>根据画面中的 ColorChecker 色卡校正：将网格放在色卡上，选择伽马后按“匹配”。</translation>
     </message>
+    <message>
+        <source>Camera Raw</source>
+        <translation>Camera Raw</translation>
+    </message>
+    <message>
+        <source>Magic Mask</source>
+        <translation>Magic Mask</translation>
+    </message>
+    <message>
+        <source>Outline a person or object (Optional AI) and follow it through the clip; the mask limits the current node.</source>
+        <translation>勾画人物或物体（可选 AI）并在片段中跟踪；遮罩限定当前节点。</translation>
+    </message>
+    <message>
+        <source>How the camera RAW clip is developed: white balance, exposure, highlights, shadows, sharpness and decode quality.</source>
+        <translation>摄像机 RAW 片段的显影方式：白平衡、曝光、高光、阴影、锐度和解码质量。</translation>
+    </message>
 </context>
 <context>
     <name>kk::ColorPickOverlay</name>
     <message>
         <source>Pick Color</source>
         <translation>拾取颜色</translation>
+    </message>
+    <message>
+        <source>Pick Focus</source>
+        <translation>拾取焦点</translation>
     </message>
 </context>
 <context>
@@ -13597,6 +14653,10 @@ Thank you for watching</source>
         <source>Gaussian blur in pixels, to calm noise</source>
         <translation>以像素为单位的高斯模糊，用于抑制噪点</translation>
     </message>
+    <message>
+        <source>Select a corrector node and one of its windows to track.</source>
+        <translation>请选择一个校正器节点及其要跟踪的窗口。</translation>
+    </message>
 </context>
 <context>
     <name>kk::ColorViewerOverlay</name>
@@ -14141,6 +15201,30 @@ Thank you for watching</source>
         <source>Position (Center X and Y)</source>
         <translation>位置（中心 X 和 Y）</translation>
     </message>
+    <message>
+        <source>Lock the node: a locked node cannot be changed</source>
+        <translation>锁定节点：锁定的节点无法更改</translation>
+    </message>
+    <message>
+        <source>Tools</source>
+        <translation>工具</translation>
+    </message>
+    <message>
+        <source>Modifiers</source>
+        <translation>修饰器</translation>
+    </message>
+    <message>
+        <source>Animation %1</source>
+        <translation>动画 %1</translation>
+    </message>
+    <message>
+        <source>Keep Keys</source>
+        <translation>保留关键帧</translation>
+    </message>
+    <message>
+        <source>Add the track to the keyframes the node already has instead of replacing them</source>
+        <translation>将跟踪结果添加到节点现有关键帧，而非替换</translation>
+    </message>
 </context>
 <context>
     <name>kk::CompSession</name>
@@ -14378,6 +15462,34 @@ Thank you for watching</source>
     <message>
         <source>At the end of the clip range: Loop, Ping-pong or play Once (click to change)</source>
         <translation>在片段范围末尾：循环、往复或单次播放（单击可更改）</translation>
+    </message>
+    <message>
+        <source>First frame of the clip range</source>
+        <translation>片段范围的第一帧</translation>
+    </message>
+    <message>
+        <source>Last frame of the clip range</source>
+        <translation>片段范围的最后一帧</translation>
+    </message>
+    <message>
+        <source>Go to the first frame of the clip range</source>
+        <translation>转到片段范围的第一帧</translation>
+    </message>
+    <message>
+        <source>Play the clip range backwards</source>
+        <translation>倒放片段范围</translation>
+    </message>
+    <message>
+        <source>Go to the last frame of the clip range</source>
+        <translation>转到片段范围的最后一帧</translation>
+    </message>
+    <message>
+        <source>Viewer quality: HiQ, Motion Blur, Proxy, Auto Proxy, Cache</source>
+        <translation>查看器质量：HiQ、运动模糊、代理、自动代理、缓存</translation>
+    </message>
+    <message>
+        <source>At the end of the clip range: Loop, Ping-pong or play Once (click to change). Now: %1</source>
+        <translation>片段范围结束时：循环、往返或播放一次（单击切换）。当前：%1</translation>
     </message>
 </context>
 <context>
@@ -14642,6 +15754,22 @@ Thank you for watching</source>
         <source>Front</source>
         <translation>前面</translation>
     </message>
+    <message>
+        <source>Channels</source>
+        <translation>声道</translation>
+    </message>
+    <message>
+        <source>[Main]: %1x%2</source>
+        <translation>[主]：%1x%2</translation>
+    </message>
+    <message>
+        <source>More viewer options</source>
+        <translation>更多查看器选项</translation>
+    </message>
+    <message>
+        <source>Buffer</source>
+        <translation>缓冲区</translation>
+    </message>
 </context>
 <context>
     <name>kk::CompViewerOverlay</name>
@@ -14728,6 +15856,14 @@ Thank you for watching</source>
     <message>
         <source>Shadertoy Mouse</source>
         <translation>Shadertoy 鼠标</translation>
+    </message>
+    <message>
+        <source>Delete Points</source>
+        <translation>删除点</translation>
+    </message>
+    <message>
+        <source>Draw Polygon</source>
+        <translation>绘制多边形</translation>
     </message>
 </context>
 <context>
@@ -14843,6 +15979,10 @@ Thank you for watching</source>
     <message>
         <source>Nodes</source>
         <translation>节点</translation>
+    </message>
+    <message>
+        <source>More node options</source>
+        <translation>更多节点选项</translation>
     </message>
 </context>
 <context>
@@ -15253,6 +16393,22 @@ Thank you for watching</source>
     <message>
         <source>&quot;%1&quot; is not a timecode.</source>
         <translation>“%1”不是时间码。</translation>
+    </message>
+    <message>
+        <source>Timeline</source>
+        <translation>时间线</translation>
+    </message>
+    <message>
+        <source>The timeline that will be rendered; click the ruler to choose the frame shown in the viewer.</source>
+        <translation>将要渲染的时间线；单击标尺选择查看器中显示的帧。</translation>
+    </message>
+    <message>
+        <source>The project cannot be written to the temporary folder.</source>
+        <translation>无法将项目写入临时文件夹。</translation>
+    </message>
+    <message>
+        <source>Individual clips render on this computer only. Choose This Computer under &quot;Render on&quot;.</source>
+        <translation>单独片段仅在本机渲染。请在&quot;渲染位置&quot;下选择“本机”。</translation>
     </message>
 </context>
 <context>
@@ -15743,6 +16899,14 @@ Thank you for watching</source>
         <source>Keyframes</source>
         <translation>关键帧</translation>
     </message>
+    <message>
+        <source>Transcript</source>
+        <translation>文字稿</translation>
+    </message>
+    <message>
+        <source>Online Resources</source>
+        <translation>在线资源</translation>
+    </message>
 </context>
 <context>
     <name>kk::EditingPage</name>
@@ -15969,6 +17133,26 @@ Thank you for watching</source>
     <message>
         <source>On: the length of a transition is an overlap of the two clips. Making it longer pulls the second clip and everything after it to the left, making it shorter pushes them to the right, while you drag the edge or change the duration in the Inspector. Off: the length changes only the transition, as in DaVinci Resolve.</source>
         <translation>开启：转场长度即两个片段的重叠。拖动边缘或在检查器中修改时长时，加长会把第二个片段及其后所有内容向左拉，缩短则向右推。关闭：长度只改变转场本身，与 DaVinci Resolve 相同。</translation>
+    </message>
+    <message>
+        <source>Tools</source>
+        <translation>工具</translation>
+    </message>
+    <message>
+        <source>Holding a tool key switches back on release</source>
+        <translation>按住工具快捷键，松开后切回原工具</translation>
+    </message>
+    <message>
+        <source>On: a short press of a tool&apos;s key selects the tool; holding the key uses it only until you let go. Off: every press selects the tool.</source>
+        <translation>开启：短按工具的快捷键会选中该工具；按住时仅在松开前使用它。关闭：每次按键都会选中该工具。</translation>
+    </message>
+    <message>
+        <source>Zoom (wheel zooms, Ctrl scrolls time, Alt scrolls tracks)</source>
+        <translation>缩放（滚轮缩放，Ctrl 按时间滚动，Alt 滚动轨道）</translation>
+    </message>
+    <message>
+        <source>The wheel alone zooms the timeline; Ctrl scrolls in time, Alt scrolls the tracks, Shift changes the track height.</source>
+        <translation>单独滚轮缩放时间线；Ctrl 按时间滚动，Alt 滚动轨道，Shift 调整轨道高度。</translation>
     </message>
 </context>
 <context>
@@ -20787,6 +21971,866 @@ Thank you for watching</source>
         <source>Long horizontal blue streaks and faint ghosts from the bright lights, like an anamorphic lens</source>
         <translation>来自明亮光源的水平蓝色长条纹和淡淡的重影，如同变形镜头</translation>
     </message>
+    <message>
+        <source>Roughness</source>
+        <translation>粗糙度</translation>
+    </message>
+    <message>
+        <source>Above this level the band is turned down. 0 is never reached.</source>
+        <translation>超过此电平时该频段会衰减。0 永远达不到。</translation>
+    </message>
+    <message>
+        <source>Auto Pan</source>
+        <translation>自动声像</translation>
+    </message>
+    <message>
+        <source>Balance</source>
+        <translation>平衡</translation>
+    </message>
+    <message>
+        <source>Channels</source>
+        <translation>声道</translation>
+    </message>
+    <message>
+        <source>Compress the lows, mids and highs each on their own</source>
+        <translation>分别压缩低、中、高频</translation>
+    </message>
+    <message>
+        <source>De-Hummer</source>
+        <translation>去嗡声</translation>
+    </message>
+    <message>
+        <source>Harmonics</source>
+        <translation>谐波</translation>
+    </message>
+    <message>
+        <source>High Ratio</source>
+        <translation>高频比率</translation>
+    </message>
+    <message>
+        <source>High Threshold</source>
+        <translation>高频阈值</translation>
+    </message>
+    <message>
+        <source>How deep the cuts are. 0 leaves the sound as it is.</source>
+        <translation>衰减深度。0 表示声音保持原样。</translation>
+    </message>
+    <message>
+        <source>How fast the bands are turned down.</source>
+        <translation>频段衰减的速度。</translation>
+    </message>
+    <message>
+        <source>How fast they come back.</source>
+        <translation>恢复的速度。</translation>
+    </message>
+    <message>
+        <source>How many overtones are cut as well. A buzzing hum needs more.</source>
+        <translation>同时衰减的谐波数量。刺耳的嗡声需要更多。</translation>
+    </message>
+    <message>
+        <source>How strong the effect is. 0 leaves the sound as it is.</source>
+        <translation>效果强度。0 表示声音保持原样。</translation>
+    </message>
+    <message>
+        <source>How strongly the band is held back above the threshold.</source>
+        <translation>超过阈值时对该频段的抑制程度。</translation>
+    </message>
+    <message>
+        <source>Left on Both Sides</source>
+        <translation>左声道用于两侧</translation>
+    </message>
+    <message>
+        <source>Level of the band after compression.</source>
+        <translation>压缩后该频段的电平。</translation>
+    </message>
+    <message>
+        <source>Low / Mid</source>
+        <translation>低 / 中</translation>
+    </message>
+    <message>
+        <source>Low Ratio</source>
+        <translation>低频比率</translation>
+    </message>
+    <message>
+        <source>Low Threshold</source>
+        <translation>低频阈值</translation>
+    </message>
+    <message>
+        <source>Lowers one side: below 0 the right one, above 0 the left one.</source>
+        <translation>衰减一侧：小于 0 衰减右侧，大于 0 衰减左侧。</translation>
+    </message>
+    <message>
+        <source>Mid / High</source>
+        <translation>中 / 高</translation>
+    </message>
+    <message>
+        <source>Mid Ratio</source>
+        <translation>中频比率</translation>
+    </message>
+    <message>
+        <source>Mid Threshold</source>
+        <translation>中频阈值</translation>
+    </message>
+    <message>
+        <source>Modulation</source>
+        <translation>调制</translation>
+    </message>
+    <message>
+        <source>Mono</source>
+        <translation>单声道</translation>
+    </message>
+    <message>
+        <source>Multiband Compressor</source>
+        <translation>多段压缩器</translation>
+    </message>
+    <message>
+        <source>Repair how the left and right channels are used</source>
+        <translation>修复左右声道的使用方式</translation>
+    </message>
+    <message>
+        <source>Right on Both Sides</source>
+        <translation>右声道用于两侧</translation>
+    </message>
+    <message>
+        <source>Stereo</source>
+        <translation>立体声</translation>
+    </message>
+    <message>
+        <source>Stereo Fixer</source>
+        <translation>立体声修复</translation>
+    </message>
+    <message>
+        <source>Swap Left and Right</source>
+        <translation>交换左右</translation>
+    </message>
+    <message>
+        <source>Take mains hum and its overtones out of a recording</source>
+        <translation>从录音中去除电源嗡声及其谐波</translation>
+    </message>
+    <message>
+        <source>The pitch of the hum: 50 Hz in Europe and much of Asia, 60 Hz in America.</source>
+        <translation>嗡声的音高：欧洲和亚洲大部分地区为 50 Hz，美洲为 60 Hz。</translation>
+    </message>
+    <message>
+        <source>Tremolo</source>
+        <translation>颤音</translation>
+    </message>
+    <message>
+        <source>Tremolo moves the level, Auto Pan moves the sound from side to side, Vibrato wobbles the pitch.</source>
+        <translation>颤音改变电平，自动声像使声音左右移动，揉弦使音高抖动。</translation>
+    </message>
+    <message>
+        <source>Tremolo, auto pan or vibrato</source>
+        <translation>颤音、自动声像或揉弦</translation>
+    </message>
+    <message>
+        <source>Use one side for both when a microphone was recorded on one channel only.</source>
+        <translation>当麦克风只录到一个声道时，将一侧用于两侧。</translation>
+    </message>
+    <message>
+        <source>Vibrato</source>
+        <translation>揉弦</translation>
+    </message>
+    <message>
+        <source>Waves per second.</source>
+        <translation>每秒周期数。</translation>
+    </message>
+    <message>
+        <source>Where the high band begins.</source>
+        <translation>高频段起点。</translation>
+    </message>
+    <message>
+        <source>Where the low band ends.</source>
+        <translation>低频段终点。</translation>
+    </message>
+    <message>
+        <source>Lens Correction</source>
+        <translation>镜头校正</translation>
+    </message>
+    <message>
+        <source>Straighten lines bent by the lens</source>
+        <translation>拉直被镜头弯曲的线条</translation>
+    </message>
+    <message>
+        <source>6 Blades</source>
+        <translation>6 叶片</translation>
+    </message>
+    <message>
+        <source>8 Blades</source>
+        <translation>8 叶片</translation>
+    </message>
+    <message>
+        <source>AI tool: adds a light that falls on the shapes of the picture</source>
+        <translation>AI 工具：添加一盏照在画面形体上的灯光</translation>
+    </message>
+    <message>
+        <source>AI tool: blurs by distance, with a focus distance and a depth of field you can animate</source>
+        <translation>AI 工具：按距离模糊，对焦距离和景深可做动画</translation>
+    </message>
+    <message>
+        <source>AI tool: shows how far away every point is, or keeps only a range of distances</source>
+        <translation>AI 工具：显示每个点的远近，或仅保留某一距离范围</translation>
+    </message>
+    <message>
+        <source>Add Lens Distortion</source>
+        <translation>添加镜头畸变</translation>
+    </message>
+    <message>
+        <source>Aperture</source>
+        <translation>光圈</translation>
+    </message>
+    <message>
+        <source>Auto Scale</source>
+        <translation>自动缩放</translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <translation>摄影机</translation>
+    </message>
+    <message>
+        <source>Clean Plate</source>
+        <translation>干净背景板</translation>
+    </message>
+    <message>
+        <source>Correct the Lens</source>
+        <translation>校正镜头</translation>
+    </message>
+    <message>
+        <source>Depth Map</source>
+        <translation>深度图</translation>
+    </message>
+    <message>
+        <source>Depth of Field</source>
+        <translation>景深</translation>
+    </message>
+    <message>
+        <source>Far Limit</source>
+        <translation>远端界限</translation>
+    </message>
+    <message>
+        <source>Film Look</source>
+        <translation>胶片风格</translation>
+    </message>
+    <message>
+        <source>Film emulation looks: the colours and tones of negative, slide and cinema film</source>
+        <translation>胶片模拟风格：负片、反转片和电影胶片的色彩与影调</translation>
+    </message>
+    <message>
+        <source>Focal Length</source>
+        <translation>焦距</translation>
+    </message>
+    <message>
+        <source>Focus Distance</source>
+        <translation>对焦距离</translation>
+    </message>
+    <message>
+        <source>Keep the Range</source>
+        <translation>保留范围</translation>
+    </message>
+    <message>
+        <source>Lens</source>
+        <translation>镜头</translation>
+    </message>
+    <message>
+        <source>Light Color</source>
+        <translation>灯光颜色</translation>
+    </message>
+    <message>
+        <source>Light Distance</source>
+        <translation>灯光距离</translation>
+    </message>
+    <message>
+        <source>Look</source>
+        <translation>外观</translation>
+    </message>
+    <message>
+        <source>Mask of the Range</source>
+        <translation>范围遮罩</translation>
+    </message>
+    <message>
+        <source>Moving Camera</source>
+        <translation>运动摄像机</translation>
+    </message>
+    <message>
+        <source>Near Limit</source>
+        <translation>近端界限</translation>
+    </message>
+    <message>
+        <source>Plate Frame</source>
+        <translation>底板帧</translation>
+    </message>
+    <message>
+        <source>Rack Focus</source>
+        <translation>移焦</translation>
+    </message>
+    <message>
+        <source>Reach</source>
+        <translation>作用范围</translation>
+    </message>
+    <message>
+        <source>Relight</source>
+        <translation>重新打光</translation>
+    </message>
+    <message>
+        <source>Removes distortion, dark corners and colour fringes of real lenses, using lens profiles</source>
+        <translation>使用镜头配置文件去除真实镜头的畸变、暗角和色散</translation>
+    </message>
+    <message>
+        <source>Round</source>
+        <translation>圆形</translation>
+    </message>
+    <message>
+        <source>Straighten Fisheye</source>
+        <translation>拉直鱼眼</translation>
+    </message>
+    <message>
+        <source>Vignetting</source>
+        <translation>暗角</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>移除</translation>
+    </message>
+    <message>
+        <source>Rising Text</source>
+        <translation>上升文字</translation>
+    </message>
+    <message>
+        <source>The letters come up one after another, and fade at the end</source>
+        <translation>字母依次上升，结尾淡出</translation>
+    </message>
+    <message>
+        <source>Words that pop</source>
+        <translation>弹出的文字</translation>
+    </message>
+    <message>
+        <source>Popping Words</source>
+        <translation>弹出单词</translation>
+    </message>
+    <message>
+        <source>One word pops up after another</source>
+        <translation>单词逐个弹出</translation>
+    </message>
+    <message>
+        <source>Sliding Lower Third</source>
+        <translation>滑动下三分之一字幕</translation>
+    </message>
+    <message>
+        <source>Name and role slide in at the lower left, and out again</source>
+        <translation>姓名和职务从左下方滑入再滑出</translation>
+    </message>
+    <message>
+        <source>Noise Texture</source>
+        <translation>噪声纹理</translation>
+    </message>
+    <message>
+        <source>Perlin, simplex, Worley or value noise with layered detail, as colors, grey or an alpha matte; it drifts on its own and Evolution animates it further</source>
+        <translation>Perlin、Simplex、Worley 或数值噪声，带多层细节，可输出为彩色、灰度或 Alpha 遮罩；它会自行变化，“演变”可进一步制作动画</translation>
+    </message>
+    <message>
+        <source>Noise Type</source>
+        <translation>噪声类型</translation>
+    </message>
+    <message>
+        <source>Perlin</source>
+        <translation>Perlin</translation>
+    </message>
+    <message>
+        <source>Simplex</source>
+        <translation>Simplex</translation>
+    </message>
+    <message>
+        <source>Worley (Cells)</source>
+        <translation>Worley（细胞）</translation>
+    </message>
+    <message>
+        <source>Value</source>
+        <translation>数值</translation>
+    </message>
+    <message>
+        <source>Color Ramp</source>
+        <translation>色彩渐变</translation>
+    </message>
+    <message>
+        <source>Two Colors</source>
+        <translation>双色</translation>
+    </message>
+    <message>
+        <source>Grey (Matte)</source>
+        <translation>灰度（遮罩）</translation>
+    </message>
+    <message>
+        <source>Alpha (Matte)</source>
+        <translation>Alpha（遮罩）</translation>
+    </message>
+    <message>
+        <source>Low Color</source>
+        <translation>低值颜色</translation>
+    </message>
+    <message>
+        <source>Middle Color</source>
+        <translation>中间颜色</translation>
+    </message>
+    <message>
+        <source>High Color</source>
+        <translation>高值颜色</translation>
+    </message>
+    <message>
+        <source>Octaves</source>
+        <translation>八度</translation>
+    </message>
+    <message>
+        <source>Evolve Speed</source>
+        <translation>演变速度</translation>
+    </message>
+    <message>
+        <source>Luma Wipe</source>
+        <translation>亮度擦除</translation>
+    </message>
+    <message>
+        <source>A grayscale picture decides the order in which the next clip appears: dark parts first</source>
+        <translation>由灰度图决定下一个片段出现的顺序：先出现较暗的部分</translation>
+    </message>
+    <message>
+        <source>Pattern</source>
+        <translation>图案</translation>
+    </message>
+    <message>
+        <source>Radial</source>
+        <translation>径向</translation>
+    </message>
+    <message>
+        <source>Clock</source>
+        <translation>时钟</translation>
+    </message>
+    <message>
+        <source>Diamond</source>
+        <translation>菱形</translation>
+    </message>
+    <message>
+        <source>Bars</source>
+        <translation>条纹</translation>
+    </message>
+    <message>
+        <source>Image File</source>
+        <translation>图像文件</translation>
+    </message>
+    <message>
+        <source>Image</source>
+        <translation>图像</translation>
+    </message>
+    <message>
+        <source>Pictures (*.png *.jpg *.jpeg *.bmp *.tif *.tiff *.webp *.svg);;All files (*)</source>
+        <translation>图片 (*.png *.jpg *.jpeg *.bmp *.tif *.tiff *.webp *.svg);;所有文件 (*)</translation>
+    </message>
+    <message>
+        <source>Lens Flare Wipe</source>
+        <translation>镜头光斑擦除</translation>
+    </message>
+    <message>
+        <source>A lens flare runs across the frame and uncovers the next clip behind it</source>
+        <translation>镜头光斑划过画面，在其身后显露下一个片段</translation>
+    </message>
+    <message>
+        <source>Flare Brightness</source>
+        <translation>光斑亮度</translation>
+    </message>
+    <message>
+        <source>Flare Size</source>
+        <translation>光斑大小</translation>
+    </message>
+    <message>
+        <source>Flare Offset</source>
+        <translation>光斑偏移</translation>
+    </message>
+    <message>
+        <source>Flare Color</source>
+        <translation>光斑颜色</translation>
+    </message>
+    <message>
+        <source>Ripple Dissolve</source>
+        <translation>涟漪溶解</translation>
+    </message>
+    <message>
+        <source>The next clip spreads from a point as ripples that bend both pictures</source>
+        <translation>下一个片段从一点以涟漪形式扩散，并使两幅画面产生扭曲</translation>
+    </message>
+    <message>
+        <source>Ripple Strength</source>
+        <translation>涟漪强度</translation>
+    </message>
+    <message>
+        <source>Ripples</source>
+        <translation>涟漪数</translation>
+    </message>
+    <message>
+        <source>Light Leak</source>
+        <translation>漏光</translation>
+    </message>
+    <message>
+        <source>Warm light leaks in over the cut and fades away, like film struck by daylight</source>
+        <translation>暖色光线漏过剪辑点后逐渐消退，如同胶片被日光照射</translation>
+    </message>
+    <message>
+        <source>Leak Color</source>
+        <translation>漏光颜色</translation>
+    </message>
+    <message>
+        <source>Data Glitch</source>
+        <translation>数据故障</translation>
+    </message>
+    <message>
+        <source>Strips and blocks of the picture jump and split into colors while the clips swap</source>
+        <translation>画面的条带和色块跳动并分离成不同颜色，同时两个片段切换</translation>
+    </message>
+    <message>
+        <source>Strips</source>
+        <translation>条带</translation>
+    </message>
+    <message>
+        <source>Blur Symmetry</source>
+        <translation>模糊对称性</translation>
+    </message>
+    <message>
+        <source>Symmetric</source>
+        <translation>对称</translation>
+    </message>
+    <message>
+        <source>Anti-Clockwise</source>
+        <translation>逆时针</translation>
+    </message>
+    <message>
+        <source>Center Exclusion</source>
+        <translation>中心排除</translation>
+    </message>
+    <message>
+        <source>A colored border around the clip&apos;s shape (titles, keyed or scaled-down clips), round at any width; optional gradient colors and animated noise on its edge for fire-like looks</source>
+        <translation>沿剪辑形状绘制的彩色边框（字幕、抠像或缩小的剪辑），任意宽度下都是圆角；可选渐变颜色和边缘上的动画噪点，做出火焰般的效果</translation>
+    </message>
+    <message>
+        <source>Gang</source>
+        <translation>联动</translation>
+    </message>
+    <message>
+        <source>Red Distortion</source>
+        <translation>红色畸变</translation>
+    </message>
+    <message>
+        <source>Blue Distortion</source>
+        <translation>蓝色畸变</translation>
+    </message>
+    <message>
+        <source>Fine Adjustment</source>
+        <translation>微调</translation>
+    </message>
+    <message>
+        <source>Color Mode</source>
+        <translation>颜色模式</translation>
+    </message>
+    <message>
+        <source>Solid</source>
+        <translation>纯色</translation>
+    </message>
+    <message>
+        <source>Gradient</source>
+        <translation>渐变</translation>
+    </message>
+    <message>
+        <source>Gradient Direction</source>
+        <translation>渐变方向</translation>
+    </message>
+    <message>
+        <source>Across the width</source>
+        <translation>沿宽度方向</translation>
+    </message>
+    <message>
+        <source>Along the stroke</source>
+        <translation>沿描边方向</translation>
+    </message>
+    <message>
+        <source>Gradient Angle</source>
+        <translation>渐变角度</translation>
+    </message>
+    <message>
+        <source>Gradient Offset</source>
+        <translation>渐变偏移</translation>
+    </message>
+    <message>
+        <source>Gradient Colors</source>
+        <translation>渐变颜色数</translation>
+    </message>
+    <message>
+        <source>Color 4</source>
+        <translation>颜色 4</translation>
+    </message>
+    <message>
+        <source>Noise Amount</source>
+        <translation>噪点强度</translation>
+    </message>
+    <message>
+        <source>Noise Size</source>
+        <translation>噪点大小</translation>
+    </message>
+    <message>
+        <source>Noise Speed</source>
+        <translation>噪点速度</translation>
+    </message>
+    <message>
+        <source>Noise Detail</source>
+        <translation>噪点细节</translation>
+    </message>
+    <message>
+        <source>Noise Seed</source>
+        <translation>噪点种子</translation>
+    </message>
+    <message>
+        <source>Edge Behavior</source>
+        <translation>边缘处理</translation>
+    </message>
+    <message>
+        <source>Black</source>
+        <translation>黑色</translation>
+    </message>
+    <message>
+        <source>Reflect</source>
+        <translation>反射</translation>
+    </message>
+    <message>
+        <source>Wrap Around</source>
+        <translation>环绕</translation>
+    </message>
+    <message>
+        <source>Replicate</source>
+        <translation>复制边缘</translation>
+    </message>
+    <message>
+        <source>Anamorphic Flare</source>
+        <translation>变形镜头光芒</translation>
+    </message>
+    <message>
+        <source>Lens Water Drops</source>
+        <translation>镜头水滴</translation>
+    </message>
+    <message>
+        <source>Water drops on the lens: each one shows the picture upside down, the picture around them is out of focus, and they can run down the glass</source>
+        <translation>镜头上的水滴：每颗水滴都显示倒置的画面，周围的画面失焦，水滴还可以顺着玻璃滑落</translation>
+    </message>
+    <message>
+        <source>Size Variation</source>
+        <translation>大小变化</translation>
+    </message>
+    <message>
+        <source>Refraction</source>
+        <translation>折射</translation>
+    </message>
+    <message>
+        <source>Blur Behind</source>
+        <translation>背景模糊</translation>
+    </message>
+    <message>
+        <source>Slide Down</source>
+        <translation>向下滑动</translation>
+    </message>
+    <message>
+        <source>Slide Speed</source>
+        <translation>滑落速度</translation>
+    </message>
+    <message>
+        <source>Color Variation</source>
+        <translation>颜色变化</translation>
+    </message>
+    <message>
+        <source>Axis Rotation</source>
+        <translation>轴旋转</translation>
+    </message>
+    <message>
+        <source>Blur Direction</source>
+        <translation>模糊方向</translation>
+    </message>
+    <message>
+        <source>Both Directions</source>
+        <translation>双向</translation>
+    </message>
+    <message>
+        <source>From Previous Frame</source>
+        <translation>来自上一帧</translation>
+    </message>
+    <message>
+        <source>Towards Next Frame</source>
+        <translation>朝向下一帧</translation>
+    </message>
+    <message>
+        <source>Motion Range</source>
+        <translation>运动范围</translation>
+    </message>
+    <message>
+        <source>Small</source>
+        <translation>小</translation>
+    </message>
+    <message>
+        <source>Large</source>
+        <translation>大</translation>
+    </message>
+    <message>
+        <source>Temporal Noise Reduction</source>
+        <translation>时间降噪</translation>
+    </message>
+    <message>
+        <source>Averages the frame with the frames around it where they agree, so noise that changes from frame to frame fades and moving edges stay sharp</source>
+        <translation>在相邻帧一致的位置与它们取平均：逐帧变化的噪点会消失，运动的边缘保持清晰</translation>
+    </message>
+    <message>
+        <source>Frames</source>
+        <translation>帧数</translation>
+    </message>
+    <message>
+        <source>Faster</source>
+        <translation>更快</translation>
+    </message>
+    <message>
+        <source>Better</source>
+        <translation>更好</translation>
+    </message>
+    <message>
+        <source>The Region Below</source>
+        <translation>下方区域</translation>
+    </message>
+    <message>
+        <source>The Magic Mask Subject</source>
+        <translation>Magic Mask 主体</translation>
+    </message>
+    <message>
+        <source>Grow Magic Mask</source>
+        <translation>扩展 Magic Mask</translation>
+    </message>
+    <message>
+        <source>Surrounding Frames</source>
+        <translation>周围帧</translation>
+    </message>
+    <message>
+        <source>AI Fill</source>
+        <translation>AI 填充</translation>
+    </message>
+    <message>
+        <source>Shader</source>
+        <translation>着色器</translation>
+    </message>
+    <message>
+        <source>The tabs of a Shadertoy: Image, Common and Buffer A to D, each with the source of its iChannel0 to iChannel3. Paste the text of a tab into it, or a whole Shadertoy JSON export into the Image tab to fill every tab</source>
+        <translation>Shadertoy 的标签页：Image、Common 以及 Buffer A 到 D，每个标签页都有其 iChannel0 到 iChannel3 的来源。把某个标签页的代码粘贴到同名标签页，或把完整的 Shadertoy JSON 导出粘贴到 Image 标签页以填充所有标签页</translation>
+    </message>
+    <message>
+        <source>Mouse X</source>
+        <translation>鼠标 X</translation>
+    </message>
+    <message>
+        <source>Mouse Y</source>
+        <translation>鼠标 Y</translation>
+    </message>
+    <message>
+        <source>Mouse Pressed</source>
+        <translation>鼠标按下</translation>
+    </message>
+    <message>
+        <source>Time Speed</source>
+        <translation>时间速度</translation>
+    </message>
+    <message>
+        <source>Time Offset</source>
+        <translation>时间偏移</translation>
+    </message>
+    <message>
+        <source>Alpha</source>
+        <translation>Alpha</translation>
+    </message>
+    <message>
+        <source>Opaque</source>
+        <translation>不透明</translation>
+    </message>
+    <message>
+        <source>From the shader</source>
+        <translation>来自着色器</translation>
+    </message>
+    <message>
+        <source>Opaque shows the colours as shadertoy.com does. From the shader makes the picture transparent where the shader says so. Automatic takes the shader&apos;s alpha when the Image reads the clip, else it is opaque</source>
+        <translation>“不透明”按 shadertoy.com 的方式显示颜色。“来自着色器”按着色器的设置使画面透明。“自动”在 Image 读取片段时使用着色器的 alpha，否则不透明</translation>
+    </message>
+    <message>
+        <source>iChannel%1 Picture</source>
+        <translation>iChannel%1 图片</translation>
+    </message>
+    <message>
+        <source>Pictures (*.png *.jpg *.jpeg *.bmp *.tif *.tiff *.webp *.exr);;All files (*)</source>
+        <translation>图片 (*.png *.jpg *.jpeg *.bmp *.tif *.tiff *.webp *.exr);;所有文件 (*)</translation>
+    </message>
+    <message>
+        <source>A picture file or a still of the media pool for iChannel%1; empty is black. On the Compositing page a picture connected to the iChannel%1 input of the node is used instead</source>
+        <translation>iChannel%1 使用的图片文件或媒体池中的静态图片;留空为黑色。在合成页面,连接到节点 iChannel%1 输入的图像会优先使用</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>默认</translation>
+    </message>
+    <message>
+        <source>Picture 1</source>
+        <translation>图片 1</translation>
+    </message>
+    <message>
+        <source>Picture 2</source>
+        <translation>图片 2</translation>
+    </message>
+    <message>
+        <source>Picture 3</source>
+        <translation>图片 3</translation>
+    </message>
+    <message>
+        <source>Buffer A</source>
+        <translation>缓冲 A</translation>
+    </message>
+    <message>
+        <source>Buffer B</source>
+        <translation>缓冲 B</translation>
+    </message>
+    <message>
+        <source>Buffer C</source>
+        <translation>缓冲 C</translation>
+    </message>
+    <message>
+        <source>Buffer D</source>
+        <translation>缓冲 D</translation>
+    </message>
+    <message>
+        <source>Common</source>
+        <translation>公共代码</translation>
+    </message>
+    <message>
+        <source>The text of the Common tab: code added in front of every pass</source>
+        <translation>Common 标签的文本:添加在每个渲染通道之前的代码</translation>
+    </message>
+    <message>
+        <source>Buffer %1</source>
+        <translation>缓冲 %1</translation>
+    </message>
+    <message>
+        <source>The text of a Buffer tab: a mainImage function drawn into a float picture of the layer&apos;s size, every frame, before the Image. Empty: the buffer is not used. A buffer that reads itself or a later buffer sees the previous frame (feedback)</source>
+        <translation>Buffer 标签的文本:一个 mainImage 函数,每帧在 Image 之前绘制到与图层同尺寸的浮点图像中。留空:不使用该缓冲。读取自身或后面缓冲的缓冲看到的是上一帧(反馈)</translation>
+    </message>
+    <message>
+        <source>%1 iChannel%2</source>
+        <translation>%1 iChannel%2</translation>
+    </message>
+    <message>
+        <source>What this channel of the pass reads. Default: the clip and the pictures for the Image, nothing for a buffer</source>
+        <translation>此通道读取的内容。默认:Image 为片段和图片,缓冲为空</translation>
+    </message>
+    <message>
+        <source>Shadertoy</source>
+        <translation>Shadertoy</translation>
+    </message>
+    <message>
+        <source>Runs a shader pasted from shadertoy.com on the clip (iChannel0) with Shadertoy&apos;s uniforms: iResolution, iTime, iMouse and three more pictures. Buffer A to D and Common tabs work too. Preview and export use the GPU</source>
+        <translation>在片段（iChannel0）上运行从 shadertoy.com 粘贴的着色器，使用 Shadertoy 的 uniform：iResolution、iTime、iMouse 以及另外三张图片。Buffer A 到 D 和 Common 标签页同样可用。预览和导出使用 GPU</translation>
+    </message>
 </context>
 <context>
     <name>kk::EffectsLibraryPanel</name>
@@ -23058,6 +25102,250 @@ Drag one from the Effects library onto the clip, or add one here.</source>
         <source>Presets for %1: save In and Out together, or apply a saved set</source>
         <translation>%1 的预设：将入点和出点一起保存，或应用已保存的设置</translation>
     </message>
+    <message>
+        <source>Generate Fill</source>
+        <translation>生成填充</translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <translation>摄影机</translation>
+    </message>
+    <message>
+        <source>Lens</source>
+        <translation>镜头</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>移除</translation>
+    </message>
+    <message>
+        <source>Keep Keys</source>
+        <translation>保留关键帧</translation>
+    </message>
+    <message>
+        <source>3D</source>
+        <translation>3D</translation>
+    </message>
+    <message>
+        <source>Follow in perspective: every point of the shape moves with the tracked surface (a rectangle or ellipse becomes a Bezier shape)</source>
+        <translation>透视跟随：形状的每个点随跟踪表面移动（矩形或椭圆变为贝塞尔形状）</translation>
+    </message>
+    <message>
+        <source>Add the track to the keyframes the mask already has instead of replacing them</source>
+        <translation>将跟踪结果添加到遮罩现有关键帧，而非替换</translation>
+    </message>
+    <message>
+        <source>Use Frame at Playhead as Plate</source>
+        <translation>将播放头处的帧用作底板</translation>
+    </message>
+    <message>
+        <source>The clean plate is a frame of the clip that shows the background without the object. For a steady camera.</source>
+        <translation>干净底板是片段中不含该物体、只显示背景的一帧。适用于固定机位。</translation>
+    </message>
+    <message>
+        <source>Clean Plate Frame</source>
+        <translation>干净底板帧</translation>
+    </message>
+    <message>
+        <source>Keep</source>
+        <translation>保留</translation>
+    </message>
+    <message>
+        <source>Eraser</source>
+        <translation>橡皮擦</translation>
+    </message>
+    <message>
+        <source>Paint what must stay, in the viewer.</source>
+        <translation>在查看器中涂抹必须保留的部分。</translation>
+    </message>
+    <message>
+        <source>Paint what must go, in the viewer.</source>
+        <translation>在查看器中涂抹必须去除的部分。</translation>
+    </message>
+    <message>
+        <source>Paint over your strokes to give the model&apos;s answer back.</source>
+        <translation>在你的笔画上涂抹即可恢复模型的结果。</translation>
+    </message>
+    <message>
+        <source>Brush</source>
+        <translation>画笔</translation>
+    </message>
+    <message>
+        <source>Width of the brush, in percent of the picture width. Over the viewer the mouse wheel and [ ] change it.</source>
+        <translation>画笔宽度，以画面宽度的百分比计。在查看器上用鼠标滚轮和 [ ] 调整。</translation>
+    </message>
+    <message>
+        <source>Brush Size</source>
+        <translation>画笔大小</translation>
+    </message>
+    <message>
+        <source>This Frame</source>
+        <translation>当前帧</translation>
+    </message>
+    <message>
+        <source>Until Next Correction</source>
+        <translation>直到下一次修正</translation>
+    </message>
+    <message>
+        <source>Whole Clip</source>
+        <translation>整个片段</translation>
+    </message>
+    <message>
+        <source>The frames the next stroke applies to.</source>
+        <translation>下一笔画作用的帧范围。</translation>
+    </message>
+    <message>
+        <source>Stroke Applies To</source>
+        <translation>笔画应用于</translation>
+    </message>
+    <message>
+        <source>Clear Strokes</source>
+        <translation>清除笔画</translation>
+    </message>
+    <message>
+        <source>Removes every brush stroke of this effect.</source>
+        <translation>移除此效果的所有画笔笔画。</translation>
+    </message>
+    <message>
+        <source>Clear Brush Strokes</source>
+        <translation>清除画笔笔画</translation>
+    </message>
+    <message>
+        <source>Follow Options</source>
+        <translation>跟随选项</translation>
+    </message>
+    <message>
+        <source>Transform</source>
+        <translation>变换</translation>
+    </message>
+    <message>
+        <source>Cropping</source>
+        <translation>裁剪</translation>
+    </message>
+    <message>
+        <source>Audio Transitions</source>
+        <translation>音频转场</translation>
+    </message>
+    <message>
+        <source>Video Transitions</source>
+        <translation>视频转场</translation>
+    </message>
+    <message>
+        <source>Loop</source>
+        <translation>循环</translation>
+    </message>
+    <message>
+        <source>Repeat the clip&apos;s media when it is longer than the media, so it can be extended.</source>
+        <translation>当片段比媒体长时重复其媒体，从而可以延长片段。</translation>
+    </message>
+    <message>
+        <source>Loop Clip</source>
+        <translation>循环片段</translation>
+    </message>
+    <message>
+        <source>Speed Warp (AI)</source>
+        <translation>Speed Warp (AI)</translation>
+    </message>
+    <message>
+        <source>Move the playhead into the clip first.</source>
+        <translation>请先将播放头移到片段内。</translation>
+    </message>
+    <message>
+        <source>The region follows the object (%1 frames tracked).</source>
+        <translation>区域跟随物体（已跟踪 %1 帧）。</translation>
+    </message>
+    <message>
+        <source>Tracking cancelled. The region is unchanged.</source>
+        <translation>跟踪已取消。区域未更改。</translation>
+    </message>
+    <message>
+        <source>What the region follows: a track of the object under it, a Match Move effect of the clip, or one of its masks</source>
+        <translation>区域跟随的对象：其下方物体的跟踪、片段的 Match Move 效果，或片段的某个遮罩</translation>
+    </message>
+    <message>
+        <source>Follow</source>
+        <translation>跟随</translation>
+    </message>
+    <message>
+        <source>Key Center, Width and Height on every frame. The region keeps its place at the playhead and follows from there.</source>
+        <translation>在每一帧为中心、宽度和高度打关键帧。区域在播放头处保持原位，并从该处开始跟随。</translation>
+    </message>
+    <message>
+        <source>Follow Object</source>
+        <translation>跟随物体</translation>
+    </message>
+    <message>
+        <source>The region follows.</source>
+        <translation>区域已跟随。</translation>
+    </message>
+    <message>
+        <source>There is nothing to follow.</source>
+        <translation>没有可跟随的内容。</translation>
+    </message>
+    <message>
+        <source>The Object in the Region</source>
+        <translation>区域内的物体</translation>
+    </message>
+    <message>
+        <source>Level out against level in: low (red), mid (green) and high (blue) band</source>
+        <translation>输出电平对输入电平：低（红）、中（绿）、高（蓝）频段</translation>
+    </message>
+    <message>
+        <source>What the filter cuts, from 20 Hz to 2 kHz</source>
+        <translation>滤波器切除的范围，20 Hz 至 2 kHz</translation>
+    </message>
+    <message>
+        <source>Pick Focus in Viewer</source>
+        <translation>在查看器中拾取焦点</translation>
+    </message>
+    <message>
+        <source>Click something in the viewer to focus on it</source>
+        <translation>在查看器中单击某处以对焦</translation>
+    </message>
+    <message>
+        <source>Estimate the depth of every frame of the clip in the background, so playback and the final render find it ready.</source>
+        <translation>在后台估算片段每一帧的深度，使播放和最终渲染时已准备就绪。</translation>
+    </message>
+    <message>
+        <source>Search by name</source>
+        <translation>按名称搜索</translation>
+    </message>
+    <message>
+        <source>Show lenses of every mount</source>
+        <translation>显示所有卡口的镜头</translation>
+    </message>
+    <message>
+        <source>Fill In From File</source>
+        <translation>从文件填充</translation>
+    </message>
+    <message>
+        <source>Set camera, lens, focal length and aperture from what the clip&apos;s file says about itself</source>
+        <translation>根据片段文件自带信息设置摄像机、镜头、焦距和光圈</translation>
+    </message>
+    <message>
+        <source>Choose...</source>
+        <translation>选择...</translation>
+    </message>
+    <message>
+        <source>Choose a lens to correct the picture.</source>
+        <translation>选择一个镜头以校正画面。</translation>
+    </message>
+    <message>
+        <source>Lens Profile</source>
+        <translation>镜头配置文件</translation>
+    </message>
+    <message>
+        <source>Choose Camera</source>
+        <translation>选择摄像机</translation>
+    </message>
+    <message>
+        <source>Choose Lens</source>
+        <translation>选择镜头</translation>
+    </message>
+    <message>
+        <source>The file does not name a camera or lens that has a profile.</source>
+        <translation>文件未指明有配置文件的摄像机或镜头。</translation>
+    </message>
 </context>
 <context>
     <name>kk::InterfaceBar</name>
@@ -23586,6 +25874,10 @@ Assign it to “%3” instead?</source>
         <source>Stretch Keyframes in Time</source>
         <translation>在时间上拉伸关键帧</translation>
     </message>
+    <message>
+        <source>Apply Keyframe Easing</source>
+        <translation>应用关键帧缓动</translation>
+    </message>
 </context>
 <context>
     <name>kk::KeyframeItems</name>
@@ -24013,6 +26305,30 @@ You can also double-click the header, or drag the header out of the panel.</sour
             <numerusform>%1 + 另外 %n 个</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Easing</source>
+        <translation>缓动</translation>
+    </message>
+    <message>
+        <source>Easing library: apply a curve shape to the selected keyframes, or save your own</source>
+        <translation>缓动库：将曲线形状应用到所选关键帧，或保存自己的</translation>
+    </message>
+    <message>
+        <source>Easing library</source>
+        <translation>缓动库</translation>
+    </message>
+    <message>
+        <source>Save Easing Preset</source>
+        <translation>保存缓动预设</translation>
+    </message>
+    <message>
+        <source>Name of the new preset:</source>
+        <translation>新预设名称：</translation>
+    </message>
+    <message>
+        <source>My Easing</source>
+        <translation>我的缓动</translation>
+    </message>
 </context>
 <context>
     <name>kk::KeymapChoiceBanner</name>
@@ -24247,6 +26563,18 @@ You can also double-click the header, or drag the header out of the panel.</sour
         <source>The current node has no LUT</source>
         <translation>当前节点没有 LUT</translation>
     </message>
+    <message>
+        <source>Match Reference…</source>
+        <translation>匹配参考…</translation>
+    </message>
+    <message>
+        <source>Gives the current clip the colors of a still, a media file or a picture</source>
+        <translation>让当前片段获得静帧、媒体文件或图片的色彩</translation>
+    </message>
+    <message>
+        <source>Film Looks</source>
+        <translation>胶片风格</translation>
+    </message>
 </context>
 <context>
     <name>kk::MainWindow</name>
@@ -24402,6 +26730,18 @@ You can also double-click the header, or drag the header out of the panel.</sour
         <source>Shrink View</source>
         <translation>收起视图</translation>
     </message>
+    <message>
+        <source>Not available with the desktop&apos;s global menu bar.</source>
+        <translation>使用桌面全局菜单栏时不可用。</translation>
+    </message>
+    <message>
+        <source>Full Height: the column spans the page, click for the condensed look</source>
+        <translation>全高：该栏贯穿整个页面，单击切换为紧凑布局</translation>
+    </message>
+    <message>
+        <source>Condensed: the column sits above the timeline, click for full height</source>
+        <translation>紧凑：该栏位于时间线上方，单击切换为全高</translation>
+    </message>
 </context>
 <context>
     <name>kk::MakeMacroDialog</name>
@@ -24531,6 +26871,14 @@ You can also double-click the header, or drag the header out of the panel.</sour
         <source>Change Mask Point</source>
         <translation>更改遮罩点</translation>
     </message>
+    <message>
+        <source>On-screen controls: Off</source>
+        <translation>屏幕控件：关</translation>
+    </message>
+    <message>
+        <source>On-screen controls: %1</source>
+        <translation>屏幕控件：%1</translation>
+    </message>
 </context>
 <context>
     <name>kk::MediaBrowserPanel</name>
@@ -24589,6 +26937,62 @@ You can also double-click the header, or drag the header out of the panel.</sour
     <message>
         <source>Add %1 Files to Media Pool</source>
         <translation>将 %1 个文件添加到媒体池</translation>
+    </message>
+    <message>
+        <source>Forward</source>
+        <translation>正向</translation>
+    </message>
+    <message>
+        <source>Show or hide the folder list</source>
+        <translation>显示或隐藏文件夹列表</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>返回</translation>
+    </message>
+    <message>
+        <source>Thumbnail size</source>
+        <translation>缩略图大小</translation>
+    </message>
+    <message>
+        <source>Sort by</source>
+        <translation>排序依据</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>名称</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>大小</translation>
+    </message>
+    <message>
+        <source>Date Modified</source>
+        <translation>修改日期</translation>
+    </message>
+    <message>
+        <source>Descending</source>
+        <translation>降序</translation>
+    </message>
+    <message>
+        <source>Thumbnail view</source>
+        <translation>缩略图视图</translation>
+    </message>
+    <message>
+        <source>List view</source>
+        <translation>列表视图</translation>
+    </message>
+    <message>
+        <source>Search</source>
+        <translation>搜索</translation>
+    </message>
+    <message>
+        <source>Media Storage options</source>
+        <translation>媒体存储选项</translation>
+    </message>
+    <message>
+        <source>Show in File Manager</source>
+        <translation>在文件管理器中显示</translation>
     </message>
 </context>
 <context>
@@ -25624,6 +28028,18 @@ Import files with %1 or drop them here.</source>
     <message>
         <source>Show Folder</source>
         <translation>显示文件夹</translation>
+    </message>
+    <message>
+        <source>Input Color Space</source>
+        <translation>输入色彩空间</translation>
+    </message>
+    <message>
+        <source>Automatic (from the file)</source>
+        <translation>自动（来自文件）</translation>
+    </message>
+    <message>
+        <source>Bins</source>
+        <translation>媒体夹</translation>
     </message>
 </context>
 <context>
@@ -27414,6 +29830,26 @@ Import files with %1 or drop them here.</source>
         <source>Video Clean Feed</source>
         <translation>视频净画面输出</translation>
     </message>
+    <message>
+        <source>Add VCA Group</source>
+        <translation>添加 VCA 编组</translation>
+    </message>
+    <message>
+        <source>Elastic Wave</source>
+        <translation>弹性波</translation>
+    </message>
+    <message>
+        <source>Media Management…</source>
+        <translation>媒体管理…</translation>
+    </message>
+    <message>
+        <source>Merge Project Changes…</source>
+        <translation>合并项目更改…</translation>
+    </message>
+    <message>
+        <source>Remix Music</source>
+        <translation>重混音乐</translation>
+    </message>
 </context>
 <context>
     <name>kk::MenuSearchBox</name>
@@ -27727,6 +30163,10 @@ Import files with %1 or drop them here.</source>
         <source>Bus %1</source>
         <translation>总线 %1</translation>
     </message>
+    <message>
+        <source>VCA %1</source>
+        <translation>VCA %1</translation>
+    </message>
 </context>
 <context>
     <name>kk::MixerController</name>
@@ -27757,6 +30197,22 @@ Import files with %1 or drop them here.</source>
     <message>
         <source>Unsolo Track</source>
         <translation>取消轨道独奏</translation>
+    </message>
+    <message>
+        <source>Mute VCA Group</source>
+        <translation>静音 VCA 编组</translation>
+    </message>
+    <message>
+        <source>Unmute VCA Group</source>
+        <translation>取消 VCA 编组静音</translation>
+    </message>
+    <message>
+        <source>Solo VCA Group</source>
+        <translation>独奏 VCA 编组</translation>
+    </message>
+    <message>
+        <source>Unsolo VCA Group</source>
+        <translation>取消 VCA 编组独奏</translation>
     </message>
 </context>
 <context>
@@ -28126,6 +30582,124 @@ Import files with %1 or drop them here.</source>
         <source>7.1 Pan: place this track in the surround room, with its LFE send</source>
         <translation>7.1 声像：在环绕声房间中放置此轨道，并设置 LFE 发送</translation>
     </message>
+    <message>
+        <source>Spill</source>
+        <translation>展开</translation>
+    </message>
+    <message>
+        <source>Spill: shows only the tracks of this VCA group next to it</source>
+        <translation>展开：在旁边仅显示此 VCA 编组的轨道</translation>
+    </message>
+    <message>
+        <source>No Input</source>
+        <translation>无输入</translation>
+    </message>
+    <message>
+        <source>Input</source>
+        <translation>输入</translation>
+    </message>
+    <message>
+        <source>Track FX</source>
+        <translation>轨道效果</translation>
+    </message>
+    <message>
+        <source>Effects</source>
+        <translation>特效</translation>
+    </message>
+    <message>
+        <source>Dynamics</source>
+        <translation>动态</translation>
+    </message>
+    <message>
+        <source>Bus Sends</source>
+        <translation>总线发送</translation>
+    </message>
+    <message>
+        <source>Pan</source>
+        <translation>声像</translation>
+    </message>
+    <message>
+        <source>%1. Double-click to rename; right-click for the channel format and delete</source>
+        <translation>%1。双击重命名；右键单击设置声道格式和删除</translation>
+    </message>
+    <message>
+        <source>%1. Double-click to rename; right-click for the channel format</source>
+        <translation>%1。双击重命名；右键单击设置声道格式</translation>
+    </message>
+    <message>
+        <source>Input: the track&apos;s clips. In the VCA group %1</source>
+        <translation>输入：轨道的片段。属于 VCA 编组 %1</translation>
+    </message>
+    <message>
+        <source>Input: the microphone the track records from while it is armed (R)</source>
+        <translation>输入：轨道处于预备录音状态 (R) 时录音所用的麦克风</translation>
+    </message>
+    <message>
+        <source>VCA</source>
+        <translation>VCA</translation>
+    </message>
+    <message>
+        <source>VCA group: its fader moves the level of all its tracks together. Right-click the name to choose the tracks</source>
+        <translation>VCA 编组：其推子同时控制组内所有轨道的电平。右键单击名称选择轨道</translation>
+    </message>
+    <message>
+        <source>%1. Double-click to rename; right-click for its tracks and delete</source>
+        <translation>%1。双击重命名；右键单击设置轨道和删除</translation>
+    </message>
+    <message>
+        <source>Tracks in this VCA group</source>
+        <translation>此 VCA 编组中的轨道</translation>
+    </message>
+    <message>
+        <source>Assign to VCA Group</source>
+        <translation>分配到 VCA 编组</translation>
+    </message>
+    <message>
+        <source>Multiband</source>
+        <translation>多段</translation>
+    </message>
+    <message>
+        <source>Rename VCA Group</source>
+        <translation>重命名 VCA 编组</translation>
+    </message>
+    <message>
+        <source>VCA Group</source>
+        <translation>VCA 编组</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>无</translation>
+    </message>
+    <message>
+        <source>New VCA Group</source>
+        <translation>新建 VCA 编组</translation>
+    </message>
+    <message>
+        <source>Rename VCA Group…</source>
+        <translation>重命名 VCA 编组…</translation>
+    </message>
+    <message>
+        <source>Tracks</source>
+        <translation>轨道</translation>
+    </message>
+    <message>
+        <source>Clear Automation</source>
+        <translation>清除自动化</translation>
+    </message>
+    <message>
+        <source>Delete VCA Group</source>
+        <translation>删除 VCA 编组</translation>
+    </message>
+    <message>
+        <source>Voice</source>
+        <translation>人声</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n Track(s)</source>
+        <translation>
+            <numerusform>%n 条轨道</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>kk::ModelDownloadDialog</name>
@@ -28152,6 +30726,10 @@ Import files with %1 or drop them here.</source>
     <message>
         <source>Starting the download...</source>
         <translation>正在开始下载…</translation>
+    </message>
+    <message>
+        <source>Both files are downloaded together.</source>
+        <translation>两个文件会一起下载。</translation>
     </message>
 </context>
 <context>
@@ -31909,6 +34487,46 @@ Import files with %1 or drop them here.</source>
         <source>The colour of the light the surface gives off itself</source>
         <translation>表面自身发出的光的颜色</translation>
     </message>
+    <message>
+        <source>Magic Mask</source>
+        <translation>Magic Mask</translation>
+    </message>
+    <message>
+        <source>A 3D model read from an OBJ, FBX, glTF or GLB file</source>
+        <translation>从 OBJ、FBX、glTF 或 GLB 文件读取的 3D 模型</translation>
+    </message>
+    <message>
+        <source>3D models (*.obj *.fbx *.gltf *.glb)</source>
+        <translation>3D 模型 (*.obj *.fbx *.gltf *.glb)</translation>
+    </message>
+    <message>
+        <source>Move the parts, bones and shapes of a model as an animation in its file says</source>
+        <translation>按模型文件中的动画移动其部件、骨骼和形状</translation>
+    </message>
+    <message>
+        <source>Which animation of the file plays; the list has the names the file gives them</source>
+        <translation>播放文件中的哪个动画；列表显示文件中给出的名称</translation>
+    </message>
+    <message>
+        <source>1 plays at the normal speed, 0.5 at half speed, a negative number backwards</source>
+        <translation>1 为正常速度，0.5 为半速，负数为倒放</translation>
+    </message>
+    <message>
+        <source>On: the animation starts again when it ends; off: it holds its last pose</source>
+        <translation>开：动画结束后重新开始；关：保持最后姿势</translation>
+    </message>
+    <message>
+        <source>Start Offset</source>
+        <translation>起始偏移</translation>
+    </message>
+    <message>
+        <source>Frames into the animation at the first frame</source>
+        <translation>第一帧时已进入动画的帧数</translation>
+    </message>
+    <message>
+        <source>A mask of the person or object in the box, followed through the clip by an optional model on this computer</source>
+        <translation>框内人物或物体的遮罩，由本机上的可选模型在片段中跟踪</translation>
+    </message>
 </context>
 <context>
     <name>kk::NormalizeAudioDialog</name>
@@ -32988,6 +35606,26 @@ Only enable plugins from people you trust.</source>
         <comment>short for Auto</comment>
         <translation>自</translation>
     </message>
+    <message>
+        <source>Mid/Detail</source>
+        <translation>中间调/细节</translation>
+    </message>
+    <message>
+        <source>Color Boost</source>
+        <translation>色彩增强</translation>
+    </message>
+    <message>
+        <source>Shadows</source>
+        <translation>阴影</translation>
+    </message>
+    <message>
+        <source>Highlights</source>
+        <translation>高光</translation>
+    </message>
+    <message>
+        <source>Saturation</source>
+        <translation>饱和度</translation>
+    </message>
 </context>
 <context>
     <name>kk::PrimaryBars</name>
@@ -33576,6 +36214,62 @@ The previous project file %2 was left in place.</source>
         <source>The licence of these fonts does not allow storing them in the project file. Install them on every computer that opens it:</source>
         <translation>这些字体的许可不允许将其存储在项目文件中。请在每台打开该项目的电脑上安装它们：</translation>
     </message>
+    <message>
+        <source>Media Management</source>
+        <translation>媒体管理</translation>
+    </message>
+    <message>
+        <source>Merge Project Changes</source>
+        <translation>合并项目更改</translation>
+    </message>
+    <message>
+        <source>Removing unused media from %1…</source>
+        <translation>正在从 %1 移除未使用的媒体…</translation>
+    </message>
+    <message>
+        <source>%n file is moved into %1. It is removed from its old place after the copy has been verified.</source>
+        <translation>%n 个文件将移动到 %1。副本校验通过后从原位置删除。</translation>
+    </message>
+    <message>
+        <source>%n files are moved into %1. They are removed from their old places after every copy has been verified.</source>
+        <translation>%n 个文件将移动到 %1。所有副本校验通过后从原位置删除。</translation>
+    </message>
+    <message>
+        <source>Files that a recent project or one in the project library uses too are kept. Other projects will not find the moved files any more. The undo history is cleared.</source>
+        <translation>最近项目或项目库中的项目也在使用的文件会保留。其他项目将找不到已移动的文件。撤销历史将被清除。</translation>
+    </message>
+    <message>
+        <source>&amp;Move</source>
+        <translation>移动(&amp;M)</translation>
+    </message>
+    <message>
+        <source>Writing the media into %1…</source>
+        <translation>正在将媒体写入 %1…</translation>
+    </message>
+    <message>
+        <source>The media could not be written: %1</source>
+        <translation>无法写入媒体：%1</translation>
+    </message>
+    <message>
+        <source>The project could not be relinked: %1</source>
+        <translation>无法重新链接项目：%1</translation>
+    </message>
+    <message>
+        <source>The project was not saved, so the original files were kept.</source>
+        <translation>项目未保存，因此保留了原文件。</translation>
+    </message>
+    <message>
+        <source>%n file was written to %1.</source>
+        <translation>已将 %n 个文件写入 %1。</translation>
+    </message>
+    <message>
+        <source>%n files were written to %1.</source>
+        <translation>已将 %n 个文件写入 %1。</translation>
+    </message>
+    <message>
+        <source>Before: %1. After: %2.</source>
+        <translation>之前：%1。之后：%2。</translation>
+    </message>
 </context>
 <context>
     <name>kk::ProjectKinds</name>
@@ -34051,6 +36745,42 @@ The previous project file %2 was left in place.</source>
     <message>
         <source>&amp;Import…</source>
         <translation>导入(&amp;I)…</translation>
+    </message>
+    <message>
+        <source>No project matches the search.</source>
+        <translation>没有匹配搜索的项目。</translation>
+    </message>
+    <message>
+        <source>No recent projects yet.</source>
+        <translation>暂无最近项目。</translation>
+    </message>
+    <message>
+        <source>No projects here yet. Press New Project, or Import a project file.</source>
+        <translation>这里还没有项目。请按“新建项目”或导入项目文件。</translation>
+    </message>
+    <message>
+        <source>Restore Project Archive: Choose the Archive Folder</source>
+        <translation>恢复项目归档：选择归档文件夹</translation>
+    </message>
+    <message>
+        <source>Restore Project Archive</source>
+        <translation>恢复项目归档</translation>
+    </message>
+    <message>
+        <source>%1 is not a project archive.</source>
+        <translation>%1 不是项目归档。</translation>
+    </message>
+    <message>
+        <source>Copying the archive into %1…</source>
+        <translation>正在将归档复制到 %1…</translation>
+    </message>
+    <message>
+        <source>The project archive could not be restored: %1</source>
+        <translation>无法恢复项目归档：%1</translation>
+    </message>
+    <message>
+        <source>Restore Project &amp;Archive…</source>
+        <translation>恢复项目归档(&amp;A)…</translation>
     </message>
 </context>
 <context>
@@ -34834,6 +37564,78 @@ The timelines that use the project settings are converted: clips, markers and ef
         <source>How this project is stored. Changing it converts the project the next time you save: the new file is written next to the old one, which stays in place.</source>
         <translation>此项目的存储方式。更改后将在下次保存时转换项目：新文件写在旧文件旁边，旧文件保持原样。</translation>
     </message>
+    <message>
+        <source>Browse…</source>
+        <translation>浏览…</translation>
+    </message>
+    <message>
+        <source>Speed Warp (AI)</source>
+        <translation>Speed Warp (AI)</translation>
+    </message>
+    <message>
+        <source>Color Space</source>
+        <translation>色彩空间</translation>
+    </message>
+    <message>
+        <source>Kinoklip (unmanaged)</source>
+        <translation>Kinoklip（非管理）</translation>
+    </message>
+    <message>
+        <source>Color managed</source>
+        <translation>色彩管理</translation>
+    </message>
+    <message>
+        <source>Unmanaged uses every picture as it is. Color managed converts each clip from its input color space to the timeline color space, and the finished picture to the output color space.</source>
+        <translation>非管理模式下每幅画面按原样使用。色彩管理模式将每个片段从输入色彩空间转换到时间线色彩空间，再将成片转换到输出色彩空间。</translation>
+    </message>
+    <message>
+        <source>Color science</source>
+        <translation>色彩科学</translation>
+    </message>
+    <message>
+        <source>The color space effects and grades work in.</source>
+        <translation>效果和调色所用的色彩空间。</translation>
+    </message>
+    <message>
+        <source>Timeline color space</source>
+        <translation>时间线色彩空间</translation>
+    </message>
+    <message>
+        <source>The color space of the viewer and of rendered files.</source>
+        <translation>查看器和渲染文件的色彩空间。</translation>
+    </message>
+    <message>
+        <source>Output color space</source>
+        <translation>输出色彩空间</translation>
+    </message>
+    <message>
+        <source>Tone mapping</source>
+        <translation>色调映射</translation>
+    </message>
+    <message>
+        <source>When a wide range (log, HDR) is converted to a smaller one, bright light rolls off softly instead of clipping.</source>
+        <translation>将宽动态范围（log、HDR）转换为较小范围时，强光会柔和过渡而不是被削波。</translation>
+    </message>
+    <message>
+        <source>Voice Over (beside the project)</source>
+        <translation>Voice Over（项目旁）</translation>
+    </message>
+    <message>
+        <source>The folder recorded sound is saved in. A name without a path is a folder beside the project file.</source>
+        <translation>录音的保存文件夹。不带路径的名称表示项目文件旁的文件夹。</translation>
+    </message>
+    <message>
+        <source>Choose the folder recorded sound is saved in.</source>
+        <translation>选择录音的保存文件夹。</translation>
+    </message>
+    <message>
+        <source>Folder for Recordings</source>
+        <translation>录音文件夹</translation>
+    </message>
+    <message>
+        <source>Record into</source>
+        <translation>录制到</translation>
+    </message>
 </context>
 <context>
     <name>kk::ProxyMedia</name>
@@ -35354,6 +38156,10 @@ The timelines that use the project settings are converted: clips, markers and ef
         <source>To a Timecode…</source>
         <translation>到时间码…</translation>
     </message>
+    <message>
+        <source>Job %1</source>
+        <translation>任务 %1</translation>
+    </message>
 </context>
 <context>
     <name>kk::RenderPresetRow</name>
@@ -35420,6 +38226,10 @@ The timelines that use the project settings are converted: clips, markers and ef
         <source>This job cannot be taken back.</source>
         <translation>此任务无法回退。</translation>
     </message>
+    <message>
+        <source>%1 (on %2)</source>
+        <translation>%1（在 %2）</translation>
+    </message>
 </context>
 <context>
     <name>kk::RenderQueuePanel</name>
@@ -35470,6 +38280,26 @@ The timelines that use the project settings are converted: clips, markers and ef
     <message>
         <source>Render complete: %1</source>
         <translation>渲染完成：%1</translation>
+    </message>
+    <message>
+        <source>This Computer</source>
+        <translation>本机</translation>
+    </message>
+    <message>
+        <source>Set Up Computers...</source>
+        <translation>设置计算机...</translation>
+    </message>
+    <message>
+        <source>One card for each render job with its progress; Render on chooses the computer; Render All, Stop and Clear Finished.</source>
+        <translation>每个渲染任务一张带进度的卡片；“渲染位置”选择计算机；全部渲染、停止和清除已完成。</translation>
+    </message>
+    <message>
+        <source>No jobs in queue</source>
+        <translation>队列中没有任务</translation>
+    </message>
+    <message>
+        <source>Render on</source>
+        <translation>渲染位置</translation>
     </message>
 </context>
 <context>
@@ -36205,6 +39035,58 @@ The timelines that use the project settings are converted: clips, markers and ef
         <source>Advanced encoder settings</source>
         <translation>编码器高级设置</translation>
     </message>
+    <message>
+        <source>Preset</source>
+        <translation>预设</translation>
+    </message>
+    <message>
+        <source>The name of the rendered file. %{Project}, %{Timeline}, %{Date} and %{Time} are filled in when the job is queued.</source>
+        <translation>渲染文件的名称。%{Project}、%{Timeline}、%{Date} 和 %{Time} 在任务加入队列时填入。</translation>
+    </message>
+    <message>
+        <source>Choose a render preset</source>
+        <translation>选择渲染预设</translation>
+    </message>
+    <message>
+        <source>Estimated File Size</source>
+        <translation>预计文件大小</translation>
+    </message>
+    <message>
+        <source>This codec writes 8-bit video: PQ and HLG will show banding. Use H.265, AV1 or ProRes.</source>
+        <translation>此编解码器输出 8 位视频：PQ 和 HLG 会出现色带。请使用 H.265、AV1 或 ProRes。</translation>
+    </message>
+    <message>
+        <source>Advanced Settings</source>
+        <translation>高级设置</translation>
+    </message>
+    <message>
+        <source>Chapters from markers</source>
+        <translation>从标记生成章节</translation>
+    </message>
+    <message>
+        <source>MP4, QuickTime, Matroska and WebM: every timeline marker in the range starts a chapter with the marker&apos;s name.</source>
+        <translation>MP4、QuickTime、Matroska 和 WebM：范围内的每个时间线标记都会以标记名称开始一个章节。</translation>
+    </message>
+    <message>
+        <source>Render Settings - %1</source>
+        <translation>渲染设置 - %1</translation>
+    </message>
+    <message>
+        <source>%1 GB</source>
+        <translation>%1 GB</translation>
+    </message>
+    <message>
+        <source>%1 MB</source>
+        <translation>%1 MB</translation>
+    </message>
+    <message>
+        <source>%1 KB</source>
+        <translation>%1 KB</translation>
+    </message>
+    <message>
+        <source>Set by the project&apos;s Output color space (Project Settings &gt; Color Management).</source>
+        <translation>由项目的输出色彩空间决定（项目设置 &gt; 色彩管理）。</translation>
+    </message>
 </context>
 <context>
     <name>kk::RgbMixerPanel</name>
@@ -36345,6 +39227,10 @@ The timelines that use the project settings are converted: clips, markers and ef
     <message>
         <source>Gain</source>
         <translation>增益</translation>
+    </message>
+    <message>
+        <source>Scopes</source>
+        <translation>示波器</translation>
     </message>
 </context>
 <context>
@@ -38663,6 +41549,62 @@ Restart Kinoklip to apply them.</source>
         <source>Expand View</source>
         <translation>展开视图</translation>
     </message>
+    <message>
+        <source>Media Mana&amp;gement…</source>
+        <translation>媒体管理(&amp;G)…</translation>
+    </message>
+    <message>
+        <source>Merge Project C&amp;hanges…</source>
+        <translation>合并项目更改(&amp;H)…</translation>
+    </message>
+    <message>
+        <source>&amp;Quick Export…</source>
+        <translation>快速导出(&amp;Q)…</translation>
+    </message>
+    <message>
+        <source>&amp;Elastic Wave</source>
+        <translation>弹性波(&amp;E)</translation>
+    </message>
+    <message>
+        <source>Remi&amp;x Music</source>
+        <translation>重混音乐(&amp;X)</translation>
+    </message>
+    <message>
+        <source>Add &amp;VCA Group</source>
+        <translation>添加 VCA 编组(&amp;V)</translation>
+    </message>
+    <message>
+        <source>Show Page &amp;Navigation</source>
+        <translation>显示页面导航(&amp;N)</translation>
+    </message>
+    <message>
+        <source>Page &amp;Bar</source>
+        <translation>页面栏(&amp;B)</translation>
+    </message>
+    <message>
+        <source>Show Icons and &amp;Labels</source>
+        <translation>显示图标和标签(&amp;L)</translation>
+    </message>
+    <message>
+        <source>Show &amp;Icons Only</source>
+        <translation>仅显示图标(&amp;I)</translation>
+    </message>
+    <message>
+        <source>Page Bar at the &amp;Bottom</source>
+        <translation>页面栏位于底部(&amp;B)</translation>
+    </message>
+    <message>
+        <source>Page Switcher in the &amp;Menu Bar</source>
+        <translation>页面切换器位于菜单栏(&amp;M)</translation>
+    </message>
+    <message>
+        <source>&amp;Resolve Look</source>
+        <translation>Resolve 外观(&amp;R)</translation>
+    </message>
+    <message>
+        <source>&amp;Support Kinoklip on Ko-fi</source>
+        <translation>在 Ko-fi 上支持 Kinoklip(&amp;S)</translation>
+    </message>
 </context>
 <context>
     <name>kk::StoragePage</name>
@@ -39312,6 +42254,30 @@ Restart Kinoklip to apply them.</source>
         <source>Delete Markers</source>
         <translation>删除标记</translation>
     </message>
+    <message>
+        <source>Remix Music</source>
+        <translation>重混音乐</translation>
+    </message>
+    <message>
+        <source>Remix Music needs a music clip on an audio track that is not linked to a picture and plays at normal speed.</source>
+        <translation>重混音乐需要音轨上一个未与画面链接且以正常速度播放的音乐片段。</translation>
+    </message>
+    <message>
+        <source>The clip&apos;s sound file was not found.</source>
+        <translation>未找到该片段的声音文件。</translation>
+    </message>
+    <message>
+        <source>Listening to the music to find its bars…</source>
+        <translation>正在聆听音乐以识别小节…</translation>
+    </message>
+    <message>
+        <source>No steady beat was found in this clip, so it cannot be remixed.</source>
+        <translation>此片段中未找到稳定节拍，无法重混。</translation>
+    </message>
+    <message>
+        <source>%1 bars at %2 beats per minute. Drag the end of the clip to change its length.</source>
+        <translation>%1 个小节，每分钟 %2 拍。拖动片段末尾以改变长度。</translation>
+    </message>
 </context>
 <context>
     <name>kk::TimelineDialogs</name>
@@ -39571,6 +42537,10 @@ Restart Kinoklip to apply them.</source>
         <source>S</source>
         <translation>S</translation>
     </message>
+    <message>
+        <source>Bars %1-%2</source>
+        <translation>小节 %1-%2</translation>
+    </message>
 </context>
 <context>
     <name>kk::TimelinePanel</name>
@@ -39657,6 +42627,18 @@ Restart Kinoklip to apply them.</source>
     <message>
         <source>Bass red, mids green, highs blue</source>
         <translation>低音红色，中音绿色，高音蓝色</translation>
+    </message>
+    <message>
+        <source>Tracks</source>
+        <translation>轨道</translation>
+    </message>
+    <message>
+        <source>Hide Audio Tracks</source>
+        <translation>隐藏音轨</translation>
+    </message>
+    <message>
+        <source>Gives the room of the audio tracks to the video tracks; saved with the timeline</source>
+        <translation>将音轨的空间让给视频轨道；随时间线保存</translation>
     </message>
 </context>
 <context>
@@ -40339,6 +43321,70 @@ Restart Kinoklip to apply them.</source>
     <message>
         <source>Move Markers</source>
         <translation>移动标记</translation>
+    </message>
+    <message>
+        <source>Speed Warp (AI)</source>
+        <translation>Speed Warp (AI)</translation>
+    </message>
+    <message>
+        <source>Elastic Wave</source>
+        <translation>弹性波</translation>
+    </message>
+    <message>
+        <source>Remix Music</source>
+        <translation>重混音乐</translation>
+    </message>
+    <message>
+        <source>Change Remix Length</source>
+        <translation>更改重混长度</translation>
+    </message>
+    <message>
+        <source>Move Warp Point</source>
+        <translation>移动变速点</translation>
+    </message>
+    <message>
+        <source>Add Warp Point</source>
+        <translation>添加变速点</translation>
+    </message>
+    <message>
+        <source>Remove Warp Point</source>
+        <translation>移除变速点</translation>
+    </message>
+    <message>
+        <source>Remove All Warp Points</source>
+        <translation>移除所有变速点</translation>
+    </message>
+    <message>
+        <source>Hide Elastic Wave</source>
+        <translation>隐藏弹性波</translation>
+    </message>
+    <message>
+        <source>Remix</source>
+        <translation>重混</translation>
+    </message>
+    <message>
+        <source>Remix Mode</source>
+        <translation>重混模式</translation>
+    </message>
+    <message>
+        <source>While on, dragging the end of the song rearranges its bars</source>
+        <translation>开启后，拖动歌曲末尾会重排其小节</translation>
+    </message>
+    <message>
+        <source>Another Version</source>
+        <translation>另一个版本</translation>
+    </message>
+    <message>
+        <source>Another Remix Version</source>
+        <translation>另一个重混版本</translation>
+    </message>
+    <message>
+        <source>There is no other version at this length.</source>
+        <translation>该长度下没有其他版本。</translation>
+    </message>
+    <message>
+        <source>Restore Original Song</source>
+        <translation>恢复原歌曲</translation>
     </message>
 </context>
 <context>
@@ -41232,6 +44278,14 @@ Open a multicam clip from the media pool or move the playhead over one.</source>
         <source>Command palette</source>
         <translation>命令面板</translation>
     </message>
+    <message>
+        <source>Fill the gap with</source>
+        <translation>填充间隙用</translation>
+    </message>
+    <message>
+        <source>%1 placed in the gap</source>
+        <translation>已将 %1 放入间隙</translation>
+    </message>
 </context>
 <context>
     <name>kk::VimKeymap</name>
@@ -41567,6 +44621,22 @@ Open a multicam clip from the media pool or move the playhead over one.</source>
         <source>No command line has run yet</source>
         <translation>尚未运行任何命令行</translation>
     </message>
+    <message>
+        <source>PASS</source>
+        <translation>PASS</translation>
+    </message>
+    <message>
+        <source>No clip to edit here</source>
+        <translation>此处没有可编辑的片段</translation>
+    </message>
+    <message>
+        <source>Nothing to repeat here</source>
+        <translation>此处没有可重复的操作</translation>
+    </message>
+    <message>
+        <source>Cannot add a track here</source>
+        <translation>此处无法添加轨道</translation>
+    </message>
 </context>
 <context>
     <name>kk::VimModeLine</name>
@@ -41668,6 +44738,32 @@ Open a multicam clip from the media pool or move the playhead over one.</source>
         <source>The take was added to the media pool; its track is gone or locked.</source>
         <translation>录制已添加到媒体池；其轨道已不存在或已锁定。</translation>
     </message>
+    <message>
+        <source>Add Track</source>
+        <translation>添加轨道</translation>
+    </message>
+    <message>
+        <source>Tracks recorded at the same time must use the same input.</source>
+        <translation>同时录制的轨道必须使用同一输入。</translation>
+    </message>
+    <message>
+        <source>The input cannot be played on the output device.</source>
+        <translation>无法在输出设备上播放该输入。</translation>
+    </message>
+    <message>
+        <source>That take or its track is gone or locked.</source>
+        <translation>该条次或其轨道已不存在或已锁定。</translation>
+    </message>
+    <message>
+        <source>Choose Take</source>
+        <translation>选择条次</translation>
+    </message>
+    <message numerus="yes">
+        <source>The input has %n channel(s): it cannot record that many tracks at once.</source>
+        <translation>
+            <numerusform>输入有 %n 个声道：无法同时录制这么多轨道。</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>kk::VoiceOverMenu</name>
@@ -41698,6 +44794,26 @@ Open a multicam clip from the media pool or move the playhead over one.</source>
     <message>
         <source>Voice-over is not available</source>
         <translation>旁白不可用</translation>
+    </message>
+    <message>
+        <source>Input Channel</source>
+        <translation>输入声道</translation>
+    </message>
+    <message>
+        <source>All Channels</source>
+        <translation>所有声道</translation>
+    </message>
+    <message>
+        <source>Channel %1</source>
+        <translation>声道 %1</translation>
+    </message>
+    <message>
+        <source>Arm Together with the Armed Tracks</source>
+        <translation>与已预备的轨道一起预备录音</translation>
+    </message>
+    <message>
+        <source>Monitor Input (Use Headphones)</source>
+        <translation>监听输入（请使用耳机）</translation>
     </message>
 </context>
 <context>
@@ -42064,6 +45180,14 @@ Open a multicam clip from the media pool or move the playhead over one.</source>
         <source>Restart %1 to apply: %2.</source>
         <translation>重启 %1 以应用：%2。</translation>
     </message>
+    <message>
+        <source>Zoom (wheel zooms, Ctrl scrolls time, Alt scrolls tracks)</source>
+        <translation>缩放（滚轮缩放，Ctrl 按时间滚动，Alt 滚动轨道）</translation>
+    </message>
+    <message>
+        <source>The wheel alone zooms the timeline.</source>
+        <translation>单独滚轮缩放时间线。</translation>
+    </message>
 </context>
 <context>
     <name>kk::WindowsPanel</name>
@@ -42138,6 +45262,14 @@ Open a multicam clip from the media pool or move the playhead over one.</source>
     <message>
         <source>inverted</source>
         <translation>已反转</translation>
+    </message>
+    <message>
+        <source>Softness</source>
+        <translation>柔和度</translation>
+    </message>
+    <message>
+        <source>Transform</source>
+        <translation>变换</translation>
     </message>
 </context>
 <context>
@@ -43150,6 +46282,10 @@ Open a multicam clip from the media pool or move the playhead over one.</source>
         <source> MB</source>
         <translation> MB</translation>
     </message>
+    <message>
+        <source>An AI model that estimates how far away every point of a picture is. It runs on your computer; nothing is sent anywhere.</source>
+        <translation>估算画面中每个点远近的 AI 模型。在你的计算机上运行，不发送任何内容。</translation>
+    </message>
 </context>
 <context>
     <name>kk::matting::MatteService</name>
@@ -43785,6 +46921,62 @@ Open a multicam clip from the media pool or move the playhead over one.</source>
         <source>Appearance</source>
         <translation>外观</translation>
     </message>
+    <message>
+        <source>The Resolve look is on and uses the Kinoklip style and colours. Turn it off to choose your own.</source>
+        <translation>Resolve 外观已开启，使用 Kinoklip 的风格和配色。关闭后可自行选择。</translation>
+    </message>
+    <message>
+        <source>Icons and labels</source>
+        <translation>图标和标签</translation>
+    </message>
+    <message>
+        <source>Icons only</source>
+        <translation>仅图标</translation>
+    </message>
+    <message>
+        <source>Hidden</source>
+        <translation>隐藏</translation>
+    </message>
+    <message>
+        <source>What the page navigation shows. Icons only makes it much shorter; Hidden removes it (the page shortcuts and Workspace &gt; Switch to Page still work).</source>
+        <translation>页面导航显示的内容。“仅图标”使其短得多；“隐藏”则移除它（页面快捷键和 工作区 &gt; 切换到页面 仍然有效）。</translation>
+    </message>
+    <message>
+        <source>Page navigation</source>
+        <translation>页面导航</translation>
+    </message>
+    <message>
+        <source>Bar at the bottom</source>
+        <translation>底部栏</translation>
+    </message>
+    <message>
+        <source>Menu bar (drop-down)</source>
+        <translation>菜单栏（下拉）</translation>
+    </message>
+    <message>
+        <source>Where the page switcher sits. The bar at the bottom is as in DaVinci Resolve; the menu bar puts a small drop-down at the right end of the menus and gives the timeline the height of the bar. Not available with a global (desktop) menu bar.</source>
+        <translation>页面切换器的位置。底部栏与 DaVinci Resolve 相同；菜单栏方式在菜单右端放一个小下拉框，并把底部栏的高度让给时间线。使用全局（桌面）菜单栏时不可用。</translation>
+    </message>
+    <message>
+        <source>Page switcher</source>
+        <translation>页面切换器</translation>
+    </message>
+    <message>
+        <source>Resolve look</source>
+        <translation>Resolve 外观</translation>
+    </message>
+    <message>
+        <source>Draws everything like DaVinci Resolve 21: the Kinoklip widget style, colour scheme and icons together with Resolve&apos;s page layouts and bar sizes. Off keeps your own widget style, colours and icons.</source>
+        <translation>让一切呈现 DaVinci Resolve 21 的样式：Kinoklip 控件风格、配色和图标，搭配 Resolve 的页面布局和栏尺寸。关闭则保留你自己的控件风格、颜色和图标。</translation>
+    </message>
+    <message>
+        <source>The Resolve look uses the Kinoklip colour scheme, widget style and icons. Your own choices above come back when it is off.</source>
+        <translation>Resolve 外观使用 Kinoklip 的配色、控件风格和图标。关闭后恢复你在上面的选择。</translation>
+    </message>
+    <message>
+        <source>Resolve Look</source>
+        <translation>Resolve 外观</translation>
+    </message>
 </context>
 <context>
     <name>kk::timelinedialogs</name>
@@ -44120,6 +47312,14 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>Edit Effect</source>
         <translation>编辑效果</translation>
+    </message>
+    <message>
+        <source>Reset effect</source>
+        <translation>重置效果</translation>
+    </message>
+    <message>
+        <source>Reset Effect</source>
+        <translation>重置效果</translation>
     </message>
 </context>
 <context>
@@ -44540,6 +47740,26 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>Cancelling...</source>
         <translation>正在取消……</translation>
+    </message>
+    <message>
+        <source> frames</source>
+        <translation> 帧</translation>
+    </message>
+    <message>
+        <source>Audio tracks:</source>
+        <translation>音频轨道：</translation>
+    </message>
+    <message>
+        <source>Create</source>
+        <translation>创建</translation>
+    </message>
+    <message>
+        <source>%1 (%2)</source>
+        <translation>%1（%2）</translation>
+    </message>
+    <message>
+        <source>Cancelled.</source>
+        <translation>已取消。</translation>
     </message>
 </context>
 <context>
@@ -45593,6 +48813,10 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
         <source>Wikimedia Commons search is busy. Try again in a moment.</source>
         <translation>Wikimedia Commons 搜索繁忙，请稍后再试。</translation>
     </message>
+    <message>
+        <source>File type</source>
+        <translation>文件类型</translation>
+    </message>
 </context>
 <context>
     <name>kk::online::ImportJob</name>
@@ -45682,6 +48906,10 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>Under 30 seconds</source>
         <translation>30 秒以内</translation>
+    </message>
+    <message>
+        <source>File type</source>
+        <translation>文件类型</translation>
     </message>
 </context>
 <context>
@@ -45855,12 +49083,32 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
         <source>Optional AI for Object Removal: paints background that no frame of the clip ever shows. It runs on your computer; nothing is sent anywhere.</source>
         <translation>用于对象移除的可选 AI：绘制片段中任何一帧都没有露出的背景。它在你的电脑上运行，不会向任何地方发送数据。</translation>
     </message>
+    <message>
+        <source>The fill is ready.</source>
+        <translation>填充已完成。</translation>
+    </message>
 </context>
 <context>
     <name>kk::magicmask</name>
     <message>
         <source>Optional AI for Magic Mask: follows the subject you click on through the video, remembering what it looked like. It runs on your computer; nothing is sent anywhere.</source>
         <translation>用于 Magic Mask 的可选 AI：在视频中跟踪你点击的主体，并记住它的样子。它在你的电脑上运行，不会向任何地方发送数据。</translation>
+    </message>
+    <message>
+        <source>This build of Kinoklip has no AI runtime (ONNX Runtime).</source>
+        <translation>此版本的 Kinoklip 没有 AI 运行时（ONNX Runtime）。</translation>
+    </message>
+    <message>
+        <source>Optional AI for Magic Mask: looks at a picture so the subject you click on can be found. It runs on your computer; nothing is sent anywhere.</source>
+        <translation>Magic Mask 的可选 AI：分析画面以找到你单击的主体。在你的计算机上运行，不发送任何内容。</translation>
+    </message>
+    <message>
+        <source>Optional AI for Magic Mask: turns your clicks into the outline of the subject.</source>
+        <translation>Magic Mask 的可选 AI：将你的单击转换为主体轮廓。</translation>
+    </message>
+    <message>
+        <source>The model could not be loaded: %1</source>
+        <translation>无法加载模型：%1</translation>
     </message>
 </context>
 <context>
@@ -45880,6 +49128,246 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>Optional AI: outlines a person or object with a model that runs on this computer. Nothing is sent anywhere.</source>
         <translation>可选 AI：使用在本机运行的模型勾勒人物或物体。不会发送任何数据。</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>停止</translation>
+    </message>
+    <message>
+        <source>Far Limit</source>
+        <translation>远端界限</translation>
+    </message>
+    <message>
+        <source>Near Limit</source>
+        <translation>近端界限</translation>
+    </message>
+    <message>
+        <source>Add Point</source>
+        <translation>添加点</translation>
+    </message>
+    <message>
+        <source>Click on the person or object in the viewer</source>
+        <translation>在查看器中单击人物或物体</translation>
+    </message>
+    <message>
+        <source>Remove Point</source>
+        <translation>移除点</translation>
+    </message>
+    <message>
+        <source>Click on what the outline wrongly includes</source>
+        <translation>单击轮廓中误包含的部分</translation>
+    </message>
+    <message>
+        <source>Draw Box</source>
+        <translation>绘制框</translation>
+    </message>
+    <message>
+        <source>Drag a box around the person or object in the viewer</source>
+        <translation>在查看器中拖框框住人物或物体</translation>
+    </message>
+    <message>
+        <source>Track Reverse</source>
+        <translation>反向跟踪</translation>
+    </message>
+    <message>
+        <source>Follow the subject back to the start of the clip</source>
+        <translation>向片段开头跟踪主体</translation>
+    </message>
+    <message>
+        <source>Track Forward</source>
+        <translation>正向跟踪</translation>
+    </message>
+    <message>
+        <source>Follow the subject to the end of the clip</source>
+        <translation>向片段结尾跟踪主体</translation>
+    </message>
+    <message>
+        <source>Clear Mask</source>
+        <translation>清除遮罩</translation>
+    </message>
+    <message>
+        <source>Remove the mask of the node</source>
+        <translation>移除节点的遮罩</translation>
+    </message>
+    <message>
+        <source>Invert</source>
+        <translation>反转</translation>
+    </message>
+    <message>
+        <source>Limit the node to everything except the subject</source>
+        <translation>将节点限定为主体以外的区域</translation>
+    </message>
+    <message>
+        <source>Edge Softness</source>
+        <translation>边缘柔和度</translation>
+    </message>
+    <message>
+        <source>Softens the edge of the mask</source>
+        <translation>柔化遮罩边缘</translation>
+    </message>
+    <message>
+        <source>Download Models...</source>
+        <translation>下载模型...</translation>
+    </message>
+    <message>
+        <source>Magic Mask Invert</source>
+        <translation>反转 Magic Mask</translation>
+    </message>
+    <message>
+        <source>Magic Mask Invert Off</source>
+        <translation>关闭 Magic Mask 反转</translation>
+    </message>
+    <message>
+        <source>Magic Mask Softness</source>
+        <translation>Magic Mask 柔和度</translation>
+    </message>
+    <message>
+        <source>Click on the person or object in the viewer, or drag a box around it.</source>
+        <translation>在查看器中单击人物或物体，或拖框框住它。</translation>
+    </message>
+    <message>
+        <source>This build of Kinoklip has no AI runtime (ONNX Runtime).</source>
+        <translation>此版本的 Kinoklip 没有 AI 运行时（ONNX Runtime）。</translation>
+    </message>
+    <message>
+        <source>The Magic Mask models are not installed.</source>
+        <translation>未安装 Magic Mask 模型。</translation>
+    </message>
+    <message>
+        <source>Depth Range</source>
+        <translation>深度范围</translation>
+    </message>
+    <message>
+        <source>Optional AI: limit the node to what lies between two distances</source>
+        <translation>可选 AI：将节点限定在两个距离之间的内容</translation>
+    </message>
+    <message>
+        <source>Invert Depth</source>
+        <translation>反转深度</translation>
+    </message>
+    <message>
+        <source>Limit the node to everything outside the range</source>
+        <translation>将节点限定为范围以外的内容</translation>
+    </message>
+    <message>
+        <source>Download Depth Model...</source>
+        <translation>下载深度模型...</translation>
+    </message>
+    <message>
+        <source>Shows what is downloaded, from where and under which licence. Nothing is downloaded until you ask.</source>
+        <translation>显示下载内容、来源和许可证。未经你要求不会下载任何内容。</translation>
+    </message>
+    <message>
+        <source>0 is the nearest point of the picture, 100 the farthest</source>
+        <translation>0 为画面中最近点，100 为最远点</translation>
+    </message>
+    <message>
+        <source>Softness</source>
+        <translation>柔和度</translation>
+    </message>
+    <message>
+        <source>Softens the two limits</source>
+        <translation>柔化两个界限</translation>
+    </message>
+    <message>
+        <source>Depth Range On</source>
+        <translation>开启深度范围</translation>
+    </message>
+    <message>
+        <source>Depth Range Off</source>
+        <translation>关闭深度范围</translation>
+    </message>
+    <message>
+        <source>Not available: %1 The node changes nothing.</source>
+        <translation>不可用：%1 该节点不做任何更改。</translation>
+    </message>
+    <message>
+        <source>The Magic Mask models are not installed. Use Download Models.</source>
+        <translation>未安装 Magic Mask 模型。请使用“下载模型”。</translation>
+    </message>
+    <message>
+        <source>Clear Magic Mask</source>
+        <translation>清除 Magic Mask</translation>
+    </message>
+    <message>
+        <source>Mask cleared.</source>
+        <translation>遮罩已清除。</translation>
+    </message>
+    <message>
+        <source>Drag a box around the subject.</source>
+        <translation>拖框框住主体。</translation>
+    </message>
+    <message>
+        <source>Click on the subject or drag a box around it first.</source>
+        <translation>请先单击主体或拖框框住它。</translation>
+    </message>
+    <message>
+        <source>There is no clip to follow the subject in.</source>
+        <translation>没有可跟踪主体的片段。</translation>
+    </message>
+    <message>
+        <source>Move the playhead onto the clip.</source>
+        <translation>请将播放头移到片段上。</translation>
+    </message>
+    <message>
+        <source>The playhead is on the last frame; there is nothing to follow.</source>
+        <translation>播放头位于最后一帧，没有可跟踪的内容。</translation>
+    </message>
+    <message>
+        <source>The playhead is on the first frame; there is nothing to follow.</source>
+        <translation>播放头位于第一帧，没有可跟踪的内容。</translation>
+    </message>
+    <message>
+        <source>Outline the subject on this frame first (Add Point or Draw Box).</source>
+        <translation>请先在此帧勾画主体（添加点或绘制框）。</translation>
+    </message>
+    <message>
+        <source>Cannot follow: there is no playback engine.</source>
+        <translation>无法跟踪：没有播放引擎。</translation>
+    </message>
+    <message>
+        <source>Magic Mask</source>
+        <translation>Magic Mask</translation>
+    </message>
+    <message>
+        <source>Cannot add a mask to this node.</source>
+        <translation>无法向此节点添加遮罩。</translation>
+    </message>
+    <message>
+        <source>Stopped.</source>
+        <translation>已停止。</translation>
+    </message>
+    <message>
+        <source>Outlining the subject...</source>
+        <translation>正在勾画主体...</translation>
+    </message>
+    <message>
+        <source>Following forward...</source>
+        <translation>正在向前跟踪...</translation>
+    </message>
+    <message>
+        <source>Following in reverse...</source>
+        <translation>正在向后跟踪...</translation>
+    </message>
+    <message>
+        <source>The model found no subject there. Try another point or a box.</source>
+        <translation>模型在该处未找到主体。请尝试其他点或框。</translation>
+    </message>
+    <message>
+        <source>Reset Depth Range</source>
+        <translation>重置深度范围</translation>
+    </message>
+    <message numerus="yes">
+        <source>Mask made on %n frame(s).</source>
+        <translation>
+            <numerusform>已在 %n 帧上生成遮罩。</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%1 Mask made on %n frame(s).</source>
+        <translation>
+            <numerusform>%1 已在 %n 帧上生成遮罩。</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -45978,6 +49466,14 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>This model is compressed (%1), which is not supported. Export it without compression.</source>
         <translation>此模型经过压缩（%1），不受支持。请导出为未压缩格式。</translation>
+    </message>
+    <message>
+        <source>Only OBJ, glTF, GLB and FBX models can be read.</source>
+        <translation>仅支持读取 OBJ、glTF、GLB 和 FBX 模型。</translation>
+    </message>
+    <message>
+        <source>The model has too many morph shapes; some are left out.</source>
+        <translation>模型的变形形状过多；部分已略去。</translation>
     </message>
 </context>
 <context>
@@ -46284,6 +49780,2193 @@ Clips, markers and effects stay at the same time and the keyframes are re-timed.
     <message>
         <source>The linked folder has %1 new media files. Import them all?</source>
         <translation>链接的文件夹中有 %1 个新媒体文件。全部导入？</translation>
+    </message>
+</context>
+<context>
+    <name>Easing</name>
+    <message>
+        <source>Linear</source>
+        <translation>线性</translation>
+    </message>
+    <message>
+        <source>Ease In (soft)</source>
+        <translation>缓入（柔和）</translation>
+    </message>
+    <message>
+        <source>Ease In</source>
+        <translation>缓入</translation>
+    </message>
+    <message>
+        <source>Ease In (strong)</source>
+        <translation>缓入（强）</translation>
+    </message>
+    <message>
+        <source>Ease Out (soft)</source>
+        <translation>缓出（柔和）</translation>
+    </message>
+    <message>
+        <source>Ease Out</source>
+        <translation>缓出</translation>
+    </message>
+    <message>
+        <source>Ease Out (strong)</source>
+        <translation>缓出（强）</translation>
+    </message>
+    <message>
+        <source>Ease In-Out (soft)</source>
+        <translation>缓入缓出（柔和）</translation>
+    </message>
+    <message>
+        <source>Ease In-Out</source>
+        <translation>缓入缓出</translation>
+    </message>
+    <message>
+        <source>Ease In-Out (strong)</source>
+        <translation>缓入缓出（强）</translation>
+    </message>
+    <message>
+        <source>Back In</source>
+        <translation>回拉缓入</translation>
+    </message>
+    <message>
+        <source>Back Out (overshoot)</source>
+        <translation>回拉缓出（过冲）</translation>
+    </message>
+    <message>
+        <source>Back In-Out</source>
+        <translation>回拉缓入缓出</translation>
+    </message>
+    <message>
+        <source>Elastic Out</source>
+        <translation>弹性缓出</translation>
+    </message>
+    <message>
+        <source>Elastic In</source>
+        <translation>弹性缓入</translation>
+    </message>
+    <message>
+        <source>Spring</source>
+        <translation>弹簧</translation>
+    </message>
+    <message>
+        <source>Bounce Out</source>
+        <translation>弹跳缓出</translation>
+    </message>
+    <message>
+        <source>Bounce In</source>
+        <translation>弹跳缓入</translation>
+    </message>
+</context>
+<context>
+    <name>GpuCrashGuard</name>
+    <message>
+        <source>Graphics driver crash</source>
+        <translation>显卡驱动崩溃</translation>
+    </message>
+    <message>
+        <source>Kinoklip closed last time because the graphics driver crashed%1. It now uses the software renderer, which works everywhere but is much slower.</source>
+        <translation>上次 Kinoklip 因显卡驱动崩溃而关闭%1。现在使用软件渲染器，它在任何设备上都能运行，但慢得多。</translation>
+    </message>
+    <message>
+        <source>On a laptop with two GPUs, open Windows Settings &gt; System &gt; Display &gt; Graphics, set Kinoklip to &quot;High performance&quot;, or update the graphics driver. Then try the GPU again.</source>
+        <translation>在带两个 GPU 的笔记本电脑上，打开 Windows 设置 &gt; 系统 &gt; 屏幕 &gt; 显示卡，将 Kinoklip 设为&quot;高性能&quot;，或更新显卡驱动，然后重新尝试使用 GPU。</translation>
+    </message>
+    <message>
+        <source>Use the GPU next time</source>
+        <translation>下次使用 GPU</translation>
+    </message>
+    <message>
+        <source>Keep the software renderer</source>
+        <translation>继续使用软件渲染器</translation>
+    </message>
+</context>
+<context>
+    <name>MediaSelection</name>
+    <message>
+        <source>%1: copied whole (%2)</source>
+        <translation>%1：完整复制（%2）</translation>
+    </message>
+    <message>
+        <source>a composition reads it</source>
+        <translation>有合成读取它</translation>
+    </message>
+    <message>
+        <source>a looped clip uses it</source>
+        <translation>循环片段使用它</translation>
+    </message>
+    <message>
+        <source>a stabilized clip uses it</source>
+        <translation>已稳定的片段使用它</translation>
+    </message>
+    <message>
+        <source>a still picture</source>
+        <translation>静态图片</translation>
+    </message>
+    <message>
+        <source>an image sequence</source>
+        <translation>图像序列</translation>
+    </message>
+    <message>
+        <source>it has a transcript</source>
+        <translation>带有转录文本</translation>
+    </message>
+    <message>
+        <source>its frame rate or timecode is set in Clip Attributes</source>
+        <translation>帧率或时间码在片段属性中设置</translation>
+    </message>
+    <message>
+        <source>the cut file cannot be read</source>
+        <translation>无法读取裁剪后的文件</translation>
+    </message>
+</context>
+<context>
+    <name>MediaTransfer</name>
+    <message>
+        <source>%1: copied whole (%2)</source>
+        <translation>%1：完整复制（%2）</translation>
+    </message>
+    <message>
+        <source>an image sequence</source>
+        <translation>图像序列</translation>
+    </message>
+    <message>
+        <source>the cut file cannot be read</source>
+        <translation>无法读取裁剪后的文件</translation>
+    </message>
+    <message>
+        <source>%1 could not be removed</source>
+        <translation>无法移除 %1</translation>
+    </message>
+    <message>
+        <source>%1 stays: it is read-only</source>
+        <translation>%1 保留：只读</translation>
+    </message>
+    <message>
+        <source>%1 stays: it or its copy changed</source>
+        <translation>%1 保留：原文件或副本已更改</translation>
+    </message>
+    <message>
+        <source>%1 stays: the project “%2” uses it too</source>
+        <translation>%1 保留：项目“%2”也在使用它</translation>
+    </message>
+    <message>
+        <source>%1: already in the folder</source>
+        <translation>%1：已在文件夹中</translation>
+    </message>
+    <message>
+        <source>%1: copied, not transcoded (several audio tracks or an unknown frame rate)</source>
+        <translation>%1：已复制，未转码（多条音轨或帧率未知）</translation>
+    </message>
+    <message>
+        <source>%1: media offline</source>
+        <translation>%1：媒体离线</translation>
+    </message>
+    <message>
+        <source>Cancelled</source>
+        <translation>已取消</translation>
+    </message>
+    <message>
+        <source>Cannot create %1</source>
+        <translation>无法创建 %1</translation>
+    </message>
+    <message>
+        <source>Cannot read %1</source>
+        <translation>无法读取 %1</translation>
+    </message>
+    <message>
+        <source>Cannot write %1</source>
+        <translation>无法写入 %1</translation>
+    </message>
+    <message>
+        <source>Cannot write %1: %2</source>
+        <translation>无法写入 %1：%2</translation>
+    </message>
+    <message>
+        <source>Not enough free space in %1</source>
+        <translation>%1 中可用空间不足</translation>
+    </message>
+    <message>
+        <source>The bin “%1” is no longer linked to its folder</source>
+        <translation>媒体夹“%1”不再链接到其文件夹</translation>
+    </message>
+    <message>
+        <source>The copy of %1 does not match the original</source>
+        <translation>%1 的副本与原文件不一致</translation>
+    </message>
+    <message>
+        <source>The project document is not valid</source>
+        <translation>项目文档无效</translation>
+    </message>
+    <message>
+        <source>Unknown format %1</source>
+        <translation>未知格式 %1</translation>
+    </message>
+</context>
+<context>
+    <name>kk::pack</name>
+    <message>
+        <source>%1: copied whole (%2)</source>
+        <translation>%1：完整复制（%2）</translation>
+    </message>
+    <message>
+        <source>a still picture</source>
+        <translation>静态图片</translation>
+    </message>
+    <message>
+        <source>an image sequence</source>
+        <translation>图像序列</translation>
+    </message>
+    <message>
+        <source>it has a transcript</source>
+        <translation>带有转录文本</translation>
+    </message>
+    <message>
+        <source>its frame rate or timecode is set in Clip Attributes</source>
+        <translation>帧率或时间码在片段属性中设置</translation>
+    </message>
+    <message>
+        <source>the cut file cannot be read</source>
+        <translation>无法读取裁剪后的文件</translation>
+    </message>
+</context>
+<context>
+    <name>kk::transfer</name>
+    <message>
+        <source>%1: copied whole (%2)</source>
+        <translation>%1：完整复制（%2）</translation>
+    </message>
+    <message>
+        <source>an image sequence</source>
+        <translation>图像序列</translation>
+    </message>
+    <message>
+        <source>the cut file cannot be read</source>
+        <translation>无法读取裁剪后的文件</translation>
+    </message>
+    <message>
+        <source>%1 could not be removed</source>
+        <translation>无法移除 %1</translation>
+    </message>
+    <message>
+        <source>%1 stays: it is read-only</source>
+        <translation>%1 保留：只读</translation>
+    </message>
+    <message>
+        <source>%1 stays: it or its copy changed</source>
+        <translation>%1 保留：原文件或副本已更改</translation>
+    </message>
+    <message>
+        <source>%1 stays: the project “%2” uses it too</source>
+        <translation>%1 保留：项目“%2”也在使用它</translation>
+    </message>
+    <message>
+        <source>%1: already in the folder</source>
+        <translation>%1：已在文件夹中</translation>
+    </message>
+    <message>
+        <source>%1: copied, not transcoded (several audio tracks or an unknown frame rate)</source>
+        <translation>%1：已复制，未转码（多条音轨或帧率未知）</translation>
+    </message>
+    <message>
+        <source>%1: media offline</source>
+        <translation>%1：媒体离线</translation>
+    </message>
+    <message>
+        <source>Cancelled</source>
+        <translation>已取消</translation>
+    </message>
+    <message>
+        <source>Cannot create %1</source>
+        <translation>无法创建 %1</translation>
+    </message>
+    <message>
+        <source>Cannot read %1</source>
+        <translation>无法读取 %1</translation>
+    </message>
+    <message>
+        <source>Cannot write %1</source>
+        <translation>无法写入 %1</translation>
+    </message>
+    <message>
+        <source>Cannot write %1: %2</source>
+        <translation>无法写入 %1：%2</translation>
+    </message>
+    <message>
+        <source>Not enough free space in %1</source>
+        <translation>%1 中可用空间不足</translation>
+    </message>
+    <message>
+        <source>The bin “%1” is no longer linked to its folder</source>
+        <translation>媒体夹“%1”不再链接到其文件夹</translation>
+    </message>
+    <message>
+        <source>The copy of %1 does not match the original</source>
+        <translation>%1 的副本与原文件不一致</translation>
+    </message>
+    <message>
+        <source>The project document is not valid</source>
+        <translation>项目文档无效</translation>
+    </message>
+    <message>
+        <source>Unknown format %1</source>
+        <translation>未知格式 %1</translation>
+    </message>
+</context>
+<context>
+    <name>kk::pack::Walker</name>
+    <message>
+        <source>a composition reads it</source>
+        <translation>有合成读取它</translation>
+    </message>
+    <message>
+        <source>a looped clip uses it</source>
+        <translation>循环片段使用它</translation>
+    </message>
+    <message>
+        <source>a stabilized clip uses it</source>
+        <translation>已稳定的片段使用它</translation>
+    </message>
+</context>
+<context>
+    <name>MediaSelectionWidget</name>
+    <message>
+        <source>Files are cut without recoding, at key frames. A file that cannot be cut that way is copied whole.</source>
+        <translation>文件在关键帧处裁剪，不重新编码。无法这样裁剪的文件会完整复制。</translation>
+    </message>
+    <message>
+        <source>Only Media Used in Timelines</source>
+        <translation>仅时间线中使用的媒体</translation>
+    </message>
+    <message>
+        <source>Trim Used Media, Keep</source>
+        <translation>裁剪已用媒体，保留</translation>
+    </message>
+    <message>
+        <source>frame handles</source>
+        <translation>帧余量</translation>
+    </message>
+</context>
+<context>
+    <name>kk::MediaSelectionWidget</name>
+    <message>
+        <source>Files are cut without recoding, at key frames. A file that cannot be cut that way is copied whole.</source>
+        <translation>文件在关键帧处裁剪，不重新编码。无法这样裁剪的文件会完整复制。</translation>
+    </message>
+    <message>
+        <source>Only Media Used in Timelines</source>
+        <translation>仅时间线中使用的媒体</translation>
+    </message>
+    <message>
+        <source>Trim Used Media, Keep</source>
+        <translation>裁剪已用媒体，保留</translation>
+    </message>
+    <message>
+        <source>frame handles</source>
+        <translation>帧余量</translation>
+    </message>
+</context>
+<context>
+    <name>kk::remote</name>
+    <message>
+        <source>Cannot create %1</source>
+        <translation>无法创建 %1</translation>
+    </message>
+    <message>
+        <source>Cannot write %1</source>
+        <translation>无法写入 %1</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1：%2</translation>
+    </message>
+    <message>
+        <source>%1 cannot be started: %2</source>
+        <translation>无法启动 %1：%2</translation>
+    </message>
+    <message>
+        <source>exit code %1</source>
+        <translation>退出代码 %1</translation>
+    </message>
+    <message>
+        <source>Packing the project</source>
+        <translation>正在打包项目</translation>
+    </message>
+    <message>
+        <source>Media cannot be sent: %1</source>
+        <translation>无法发送媒体：%1</translation>
+    </message>
+    <message>
+        <source>Sending to %1</source>
+        <translation>正在发送到 %1</translation>
+    </message>
+    <message>
+        <source>Cannot copy the project to %1</source>
+        <translation>无法将项目复制到 %1</translation>
+    </message>
+    <message>
+        <source>Rendering on %1</source>
+        <translation>正在 %1 上渲染</translation>
+    </message>
+    <message>
+        <source>Fetching the result</source>
+        <translation>正在取回结果</translation>
+    </message>
+    <message>
+        <source>%1 made no file.</source>
+        <translation>%1 未生成文件。</translation>
+    </message>
+    <message>
+        <source>A shared folder needs its path here and there.</source>
+        <translation>共享文件夹需要本机和对方的路径。</translation>
+    </message>
+    <message>
+        <source>Give the computer a name.</source>
+        <translation>请为计算机命名。</translation>
+    </message>
+    <message>
+        <source>Give the path of Kinoklip on that computer.</source>
+        <translation>请填写该计算机上 Kinoklip 的路径。</translation>
+    </message>
+    <message>
+        <source>The host is a name from your ssh config or user@address.</source>
+        <translation>主机应为 SSH 配置中的名称或 user@address。</translation>
+    </message>
+    <message>
+        <source>The paths of a shared folder must be absolute.</source>
+        <translation>共享文件夹的路径必须是绝对路径。</translation>
+    </message>
+    <message>
+        <source>The work folder may contain only letters, digits, and _ . - /</source>
+        <translation>工作文件夹只能包含字母、数字和 _ . - /</translation>
+    </message>
+</context>
+<context>
+    <name>MediaTransferDialog</name>
+    <message>
+        <source>Before: %1. After: about %2.</source>
+        <translation>之前：%1。之后：约 %2。</translation>
+    </message>
+    <message>
+        <source>Offline, left out: %1.</source>
+        <translation>离线，已略过：%1。</translation>
+    </message>
+    <message>
+        <source>Action</source>
+        <translation>操作</translation>
+    </message>
+    <message>
+        <source>Browse…</source>
+        <translation>浏览…</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>复制</translation>
+    </message>
+    <message>
+        <source>Entire Project</source>
+        <translation>整个项目</translation>
+    </message>
+    <message>
+        <source>Folder</source>
+        <translation>文件夹</translation>
+    </message>
+    <message>
+        <source>Format</source>
+        <translation>格式</translation>
+    </message>
+    <message>
+        <source>Media Management</source>
+        <translation>媒体管理</translation>
+    </message>
+    <message>
+        <source>Media Management: Choose the Folder</source>
+        <translation>媒体管理：选择文件夹</translation>
+    </message>
+    <message>
+        <source>Move</source>
+        <translation>移动</translation>
+    </message>
+    <message>
+        <source>Moving cannot be undone: it clears the undo history.</source>
+        <translation>移动无法撤销：撤销历史将被清除。</translation>
+    </message>
+    <message>
+        <source>Relink the Project to the New Files</source>
+        <translation>将项目重新链接到新文件</translation>
+    </message>
+    <message>
+        <source>Selected Clips in the Media Pool (%1)</source>
+        <translation>媒体池中所选片段（%1）</translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation>开始</translation>
+    </message>
+    <message>
+        <source>Timelines</source>
+        <translation>时间线</translation>
+    </message>
+    <message>
+        <source>Transcode</source>
+        <translation>转码</translation>
+    </message>
+</context>
+<context>
+    <name>kk::MediaTransferDialog</name>
+    <message>
+        <source>Action</source>
+        <translation>操作</translation>
+    </message>
+    <message>
+        <source>Browse…</source>
+        <translation>浏览…</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>复制</translation>
+    </message>
+    <message>
+        <source>Entire Project</source>
+        <translation>整个项目</translation>
+    </message>
+    <message>
+        <source>Folder</source>
+        <translation>文件夹</translation>
+    </message>
+    <message>
+        <source>Format</source>
+        <translation>格式</translation>
+    </message>
+    <message>
+        <source>Media Management</source>
+        <translation>媒体管理</translation>
+    </message>
+    <message>
+        <source>Media Management: Choose the Folder</source>
+        <translation>媒体管理：选择文件夹</translation>
+    </message>
+    <message>
+        <source>Move</source>
+        <translation>移动</translation>
+    </message>
+    <message>
+        <source>Moving cannot be undone: it clears the undo history.</source>
+        <translation>移动无法撤销：撤销历史将被清除。</translation>
+    </message>
+    <message>
+        <source>Relink the Project to the New Files</source>
+        <translation>将项目重新链接到新文件</translation>
+    </message>
+    <message>
+        <source>Selected Clips in the Media Pool (%1)</source>
+        <translation>媒体池中所选片段（%1）</translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation>开始</translation>
+    </message>
+    <message>
+        <source>Timelines</source>
+        <translation>时间线</translation>
+    </message>
+    <message>
+        <source>Transcode</source>
+        <translation>转码</translation>
+    </message>
+</context>
+<context>
+    <name>kk::QuickExportDialog</name>
+    <message>
+        <source>Browse…</source>
+        <translation>浏览…</translation>
+    </message>
+    <message>
+        <source>Folder</source>
+        <translation>文件夹</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>停止</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <source>Quick Export</source>
+        <translation>快速导出</translation>
+    </message>
+    <message>
+        <source>File name</source>
+        <translation>文件名</translation>
+    </message>
+    <message>
+        <source>Export</source>
+        <translation>导出</translation>
+    </message>
+    <message>
+        <source>Preset</source>
+        <translation>预设</translation>
+    </message>
+    <message>
+        <source>Export Folder</source>
+        <translation>导出文件夹</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>关闭</translation>
+    </message>
+</context>
+<context>
+    <name>kk::ReferenceMatchDialog</name>
+    <message>
+        <source>Browse…</source>
+        <translation>浏览…</translation>
+    </message>
+    <message>
+        <source>Reference Match</source>
+        <translation>参考匹配</translation>
+    </message>
+    <message>
+        <source>Match Reference</source>
+        <translation>匹配参考</translation>
+    </message>
+    <message>
+        <source>Gives the current clip the colors of a reference picture.</source>
+        <translation>让当前片段获得参考图片的色彩。</translation>
+    </message>
+    <message>
+        <source>Reference</source>
+        <translation>参考</translation>
+    </message>
+    <message>
+        <source>Strength</source>
+        <translation>强度</translation>
+    </message>
+    <message>
+        <source>%1 %</source>
+        <translation>%1 %</translation>
+    </message>
+    <message>
+        <source>Apply to Clip</source>
+        <translation>应用到片段</translation>
+    </message>
+    <message>
+        <source>Export LUT…</source>
+        <translation>导出 LUT…</translation>
+    </message>
+    <message>
+        <source>Still %1</source>
+        <translation>静帧 %1</translation>
+    </message>
+    <message>
+        <source>Reference Picture</source>
+        <translation>参考图片</translation>
+    </message>
+    <message>
+        <source>Pictures and videos (*.png *.jpg *.jpeg *.tif *.tiff *.bmp *.webp *.mp4 *.mov *.mkv *.webm);;All files (*)</source>
+        <translation>图片和视频 (*.png *.jpg *.jpeg *.tif *.tiff *.bmp *.webp *.mp4 *.mov *.mkv *.webm);;所有文件 (*)</translation>
+    </message>
+    <message>
+        <source>Export LUT</source>
+        <translation>导出 LUT</translation>
+    </message>
+    <message>
+        <source>Cube LUT (*.cube)</source>
+        <translation>Cube LUT (*.cube)</translation>
+    </message>
+    <message>
+        <source>No picture</source>
+        <translation>无画面</translation>
+    </message>
+    <message>
+        <source>Put the playhead on a clip first.</source>
+        <translation>请先将播放头放到某个片段上。</translation>
+    </message>
+    <message>
+        <source>The reference picture cannot be read or has too little to judge.</source>
+        <translation>参考图片无法读取，或内容太少无法判断。</translation>
+    </message>
+    <message>
+        <source>The clip&apos;s picture has too little to judge.</source>
+        <translation>片段画面内容太少，无法判断。</translation>
+    </message>
+    <message>
+        <source>The node could not be added.</source>
+        <translation>无法添加节点。</translation>
+    </message>
+    <message>
+        <source>The clip cannot be changed (is its track locked?).</source>
+        <translation>无法更改该片段（其轨道是否已锁定？）。</translation>
+    </message>
+</context>
+<context>
+    <name>kk::exporter</name>
+    <message>
+        <source>Start</source>
+        <translation>开始</translation>
+    </message>
+    <message>
+        <source>Chapter %1</source>
+        <translation>章节 %1</translation>
+    </message>
+</context>
+<context>
+    <name>kk::CompRemovalPanel</name>
+    <message>
+        <source>Generate Fill</source>
+        <translation>生成填充</translation>
+    </message>
+    <message>
+        <source>Generate AI Fill</source>
+        <translation>生成 AI 填充</translation>
+    </message>
+    <message>
+        <source>The fill is ready.</source>
+        <translation>填充已完成。</translation>
+    </message>
+    <message>
+        <source>Download Model...</source>
+        <translation>下载模型…</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <source>Shows what is downloaded, from where and under which licence, and only downloads it when you press Download there.</source>
+        <translation>显示已下载的内容、来源和许可证，且只有在其中按下“下载”时才会下载。</translation>
+    </message>
+    <message>
+        <source>For The Magic Mask Subject, connect a Magic Mask node to the mask input. AI Fill is an AI tool: the model runs on this computer; nothing is uploaded.</source>
+        <translation>要使用“Magic Mask 主体”，请将 Magic Mask 节点连接到遮罩输入。AI 填充是 AI 工具：模型在本机运行，不会上传任何内容。</translation>
+    </message>
+    <message>
+        <source>Fill the removed object on every frame of the clip. Generate again after changing the region, the mask or the input.</source>
+        <translation>在片段的每一帧上填充被移除的物体。更改区域、遮罩或输入后请重新生成。</translation>
+    </message>
+    <message>
+        <source>Stop filling</source>
+        <translation>停止填充</translation>
+    </message>
+    <message>
+        <source>Use Frame at Playhead as Plate</source>
+        <translation>将播放头处的帧用作底板</translation>
+    </message>
+    <message>
+        <source>The clean plate is a frame of the clip that shows the background without the object. For a steady camera.</source>
+        <translation>干净底板是片段中不含该物体、只显示背景的一帧。适用于固定机位。</translation>
+    </message>
+    <message>
+        <source>Clean Plate Frame</source>
+        <translation>干净底板帧</translation>
+    </message>
+    <message>
+        <source>Connect a Magic Mask node with a mask to the mask input.</source>
+        <translation>请将带遮罩的 Magic Mask 节点连接到遮罩输入。</translation>
+    </message>
+    <message>
+        <source>Filling the clip... %1 of %2</source>
+        <translation>正在填充片段... %1 / %2</translation>
+    </message>
+    <message>
+        <source>AI Fill is not part of this build.</source>
+        <translation>此版本不包含 AI 填充。</translation>
+    </message>
+    <message>
+        <source>AI Fill needs its model.</source>
+        <translation>AI 填充需要其模型。</translation>
+    </message>
+    <message>
+        <source>Connect a picture to the node&apos;s input first.</source>
+        <translation>请先将画面连接到节点输入。</translation>
+    </message>
+    <message>
+        <source>The fill needs the playback engine.</source>
+        <translation>填充需要播放引擎。</translation>
+    </message>
+</context>
+<context>
+    <name>kk::AdrPanel</name>
+    <message>
+        <source>Line</source>
+        <translation>台词</translation>
+    </message>
+    <message>
+        <source>ADR Cues</source>
+        <translation>ADR 提示点</translation>
+    </message>
+    <message>
+        <source>In</source>
+        <translation>入点</translation>
+    </message>
+    <message>
+        <source>Out</source>
+        <translation>出点</translation>
+    </message>
+    <message>
+        <source>Character</source>
+        <translation>角色</translation>
+    </message>
+    <message>
+        <source>Takes</source>
+        <translation>条次</translation>
+    </message>
+    <message>
+        <source>Add Cue</source>
+        <translation>添加提示点</translation>
+    </message>
+    <message>
+        <source>Remove Cue</source>
+        <translation>移除提示点</translation>
+    </message>
+    <message>
+        <source>Take</source>
+        <translation>条次</translation>
+    </message>
+    <message>
+        <source>Pre-roll</source>
+        <translation>预卷</translation>
+    </message>
+    <message>
+        <source> s</source>
+        <translation> s</translation>
+    </message>
+    <message>
+        <source>Count-in beeps</source>
+        <translation>倒计时提示音</translation>
+    </message>
+    <message>
+        <source>Record Cue</source>
+        <translation>录制提示点</translation>
+    </message>
+    <message>
+        <source>Arm an audio track (R), select a cue and press Record Cue. Use headphones: the beeps and the old line must not reach the microphone.</source>
+        <translation>将一条音轨置于预备录音状态（R），选择提示点并按“录制提示点”。请使用耳机：提示音和原台词不能进入麦克风。</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>停止</translation>
+    </message>
+    <message>
+        <source>Edit Cue</source>
+        <translation>编辑提示点</translation>
+    </message>
+    <message>
+        <source>(missing)</source>
+        <translation>（缺失）</translation>
+    </message>
+</context>
+<context>
+    <name>kk::VoiceOverPanel</name>
+    <message>
+        <source> s</source>
+        <translation> s</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>停止</translation>
+    </message>
+    <message>
+        <source>Input</source>
+        <translation>输入</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>无</translation>
+    </message>
+    <message>
+        <source>Voice-Over</source>
+        <translation>旁白</translation>
+    </message>
+    <message>
+        <source>Level of the input</source>
+        <translation>输入电平</translation>
+    </message>
+    <message>
+        <source>Level</source>
+        <translation>级别</translation>
+    </message>
+    <message>
+        <source>Record onto</source>
+        <translation>录制到</translation>
+    </message>
+    <message>
+        <source>Count-in</source>
+        <translation>倒计时</translation>
+    </message>
+    <message>
+        <source> ms</source>
+        <translation> ms</translation>
+    </message>
+    <message>
+        <source>Kinoklip measures the delay of the sound devices. Raise this if your voice still comes in late, lower it if it comes early.</source>
+        <translation>Kinoklip 会测量声音设备的延迟。如果声音仍然偏晚请调高，偏早请调低。</translation>
+    </message>
+    <message>
+        <source>Manual offset</source>
+        <translation>手动偏移</translation>
+    </message>
+    <message>
+        <source>Mute the timeline while recording</source>
+        <translation>录制时将时间线静音</translation>
+    </message>
+    <message>
+        <source>Hear the input (use headphones)</source>
+        <translation>收听输入（请使用耳机）</translation>
+    </message>
+    <message>
+        <source>Recording in %1…</source>
+        <translation>%1 后开始录制…</translation>
+    </message>
+    <message>
+        <source>Take %1 added.</source>
+        <translation>已添加条次 %1。</translation>
+    </message>
+    <message>
+        <source>Default (%1)</source>
+        <translation>默认（%1）</translation>
+    </message>
+    <message>
+        <source>A new track</source>
+        <translation>新轨道</translation>
+    </message>
+    <message>
+        <source>Record</source>
+        <translation>录制</translation>
+    </message>
+    <message>
+        <source>Recording…</source>
+        <translation>正在录制…</translation>
+    </message>
+    <message>
+        <source>Record a voice-over</source>
+        <translation>录制旁白</translation>
+    </message>
+</context>
+<context>
+    <name>kk::AiFrameStatus</name>
+    <message>
+        <source>Download Model...</source>
+        <translation>下载模型…</translation>
+    </message>
+    <message>
+        <source>Download the AI model. It is only downloaded when you ask.</source>
+        <translation>下载 AI 模型。仅在你要求时下载。</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <source>Stop making the AI pictures of the viewer. An export still waits for its own.</source>
+        <translation>停止为查看器生成 AI 画面。导出仍会等待其所需画面。</translation>
+    </message>
+    <message>
+        <source>Optical Flow is used until then.</source>
+        <translation>在此之前使用光流。</translation>
+    </message>
+    <message>
+        <source>The clip is scaled the usual way until then.</source>
+        <translation>在此之前按常规方式缩放片段。</translation>
+    </message>
+    <message>
+        <source>Part %1 of %2.</source>
+        <translation>第 %1 部分，共 %2 部分。</translation>
+    </message>
+    <message>
+        <source>AI tool: made in the background, far slower than real time, and shown once ready. Exports wait for it. To prepare a whole clip, turn on Playback &gt; Render Cache.</source>
+        <translation>AI 工具：在后台生成，远慢于实时，完成后显示。导出会等待它。要预处理整个片段，请开启 播放 &gt; 渲染缓存。</translation>
+    </message>
+    <message numerus="yes">
+        <source>Making AI pictures: %n waiting.</source>
+        <translation>
+            <numerusform>正在生成 AI 画面：%n 个等待中。</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>kk::CompMagicMaskPanel</name>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <source>Clear Mask</source>
+        <translation>清除遮罩</translation>
+    </message>
+    <message>
+        <source>Download Models...</source>
+        <translation>下载模型...</translation>
+    </message>
+    <message>
+        <source>This build of Kinoklip has no AI runtime (ONNX Runtime).</source>
+        <translation>此版本的 Kinoklip 没有 AI 运行时（ONNX Runtime）。</translation>
+    </message>
+    <message>
+        <source>The Magic Mask models are not installed. Use Download Models.</source>
+        <translation>未安装 Magic Mask 模型。请使用“下载模型”。</translation>
+    </message>
+    <message>
+        <source>Clear Magic Mask</source>
+        <translation>清除 Magic Mask</translation>
+    </message>
+    <message>
+        <source>Cannot follow: there is no playback engine.</source>
+        <translation>无法跟踪：没有播放引擎。</translation>
+    </message>
+    <message>
+        <source>Magic Mask</source>
+        <translation>Magic Mask</translation>
+    </message>
+    <message>
+        <source>Cannot add a mask to this node.</source>
+        <translation>无法向此节点添加遮罩。</translation>
+    </message>
+    <message>
+        <source>Stopped.</source>
+        <translation>已停止。</translation>
+    </message>
+    <message>
+        <source>Optional AI: outlines a person or object with a model that runs on this computer. Nothing is sent anywhere. Put the box over the subject, then press Track.</source>
+        <translation>可选 AI：使用本机运行的模型勾画人物或物体。不会发送任何内容。将框放在主体上，然后按“跟踪”。</translation>
+    </message>
+    <message>
+        <source>Track</source>
+        <translation>轨道</translation>
+    </message>
+    <message>
+        <source>Outline the subject in the box at the playhead and follow it to the end and the start of the clip</source>
+        <translation>勾画播放头处框内的主体，并跟踪到片段结尾和开头</translation>
+    </message>
+    <message>
+        <source>Stop following</source>
+        <translation>停止跟踪</translation>
+    </message>
+    <message>
+        <source>Remove the mask from this node</source>
+        <translation>从此节点移除遮罩</translation>
+    </message>
+    <message>
+        <source>Shows what is downloaded, from where and under which licence, and only downloads it when you press Download there.</source>
+        <translation>显示已下载的内容、来源和许可证，且只有在其中按下“下载”时才会下载。</translation>
+    </message>
+    <message>
+        <source>Following...</source>
+        <translation>正在跟踪...</translation>
+    </message>
+    <message>
+        <source>There is no picture to follow.</source>
+        <translation>没有可跟踪的画面。</translation>
+    </message>
+    <message>
+        <source>The model found no subject there. Move or resize the box.</source>
+        <translation>模型在该处未找到主体。请移动框或调整其大小。</translation>
+    </message>
+    <message numerus="yes">
+        <source>Mask made on %n frame(s).</source>
+        <translation>
+            <numerusform>已在 %n 帧上生成遮罩。</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%1 Mask made on %n frame(s).</source>
+        <translation>
+            <numerusform>%1 已在 %n 帧上生成遮罩。</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>kk::CompMaskTrackPanel</name>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <source>Keep Keys</source>
+        <translation>保留关键帧</translation>
+    </message>
+    <message>
+        <source>Track</source>
+        <translation>轨道</translation>
+    </message>
+    <message>
+        <source>Follow Subject</source>
+        <translation>跟随目标</translation>
+    </message>
+    <message>
+        <source>Make this mask follow the subject under it: tracks from the playhead to the end of the clip and back to its start, then keys the mask</source>
+        <translation>让遮罩跟随其下方的主体：从播放头跟踪到片段结尾再回到开头，然后为遮罩打关键帧</translation>
+    </message>
+    <message>
+        <source>3D</source>
+        <translation>3D</translation>
+    </message>
+    <message>
+        <source>Follow in perspective: every point of the shape moves with the tracked surface (a rectangle or ellipse becomes a Bezier shape)</source>
+        <translation>透视跟随：形状的每个点随跟踪表面移动（矩形或椭圆变为贝塞尔形状）</translation>
+    </message>
+    <message>
+        <source>Add the track to the keyframes the mask already has instead of replacing them</source>
+        <translation>将跟踪结果添加到遮罩现有关键帧，而非替换</translation>
+    </message>
+    <message>
+        <source>Tracking... %1 frames</source>
+        <translation>正在跟踪… %1 帧</translation>
+    </message>
+    <message>
+        <source>Tracking needs the playback engine.</source>
+        <translation>跟踪需要播放引擎。</translation>
+    </message>
+    <message>
+        <source>Cannot track: %1.</source>
+        <translation>无法跟踪：%1。</translation>
+    </message>
+    <message>
+        <source>nothing to track</source>
+        <translation>没有可跟踪的内容</translation>
+    </message>
+    <message>
+        <source>Tracking cancelled. The mask is unchanged.</source>
+        <translation>已取消跟踪。遮罩未更改。</translation>
+    </message>
+    <message>
+        <source>Tracking failed: %1</source>
+        <translation>跟踪失败：%1</translation>
+    </message>
+    <message>
+        <source>nothing was found.</source>
+        <translation>未找到任何内容。</translation>
+    </message>
+    <message>
+        <source>The mask could not be keyed.</source>
+        <translation>无法为遮罩打关键帧。</translation>
+    </message>
+    <message>
+        <source>Tracking stopped. Keys up to there: %1 frames.</source>
+        <translation>跟踪已停止。此前的关键帧：%1 帧。</translation>
+    </message>
+    <message>
+        <source>The mask follows its subject (%1 frames tracked).</source>
+        <translation>遮罩跟随其目标（已跟踪 %1 帧）。</translation>
+    </message>
+</context>
+<context>
+    <name>kk::AudioToolRow</name>
+    <message>
+        <source>In point</source>
+        <translation>入点</translation>
+    </message>
+    <message>
+        <source>Out point</source>
+        <translation>出点</translation>
+    </message>
+</context>
+<context>
+    <name>kk::AudioTransportRow</name>
+    <message>
+        <source>Current timecode</source>
+        <translation>当前时间码</translation>
+    </message>
+    <message>
+        <source>ADR</source>
+        <translation>ADR</translation>
+    </message>
+    <message>
+        <source>Cue list for re-recording dialogue</source>
+        <translation>用于重新录制对白的提示点列表</translation>
+    </message>
+</context>
+<context>
+    <name>kk::CameraRawForm</name>
+    <message>
+        <source>Camera Metadata</source>
+        <translation>摄像机元数据</translation>
+    </message>
+    <message>
+        <source>Clip</source>
+        <translation>片段</translation>
+    </message>
+    <message>
+        <source>Camera Metadata: as the camera wrote it. Clip: the settings below.</source>
+        <translation>摄像机元数据：按摄像机写入的值。片段：使用下方设置。</translation>
+    </message>
+    <message>
+        <source>Decode using:</source>
+        <translation>解码依据：</translation>
+    </message>
+    <message>
+        <source>As Shot</source>
+        <translation>拍摄时设置</translation>
+    </message>
+    <message>
+        <source>Daylight</source>
+        <translation>日光</translation>
+    </message>
+    <message>
+        <source>Cloudy</source>
+        <translation>阴天</translation>
+    </message>
+    <message>
+        <source>Shade</source>
+        <translation>阴影</translation>
+    </message>
+    <message>
+        <source>Tungsten</source>
+        <translation>钨丝灯</translation>
+    </message>
+    <message>
+        <source>Fluorescent</source>
+        <translation>荧光灯</translation>
+    </message>
+    <message>
+        <source>Flash</source>
+        <translation>闪光灯</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>自定义</translation>
+    </message>
+    <message>
+        <source>The light the white balance corrects for.</source>
+        <translation>白平衡所校正的光源。</translation>
+    </message>
+    <message>
+        <source>White balance:</source>
+        <translation>白平衡：</translation>
+    </message>
+    <message>
+        <source>Colour temperature in kelvin.</source>
+        <translation>色温（开尔文）。</translation>
+    </message>
+    <message>
+        <source>Color temp:</source>
+        <translation>色温：</translation>
+    </message>
+    <message>
+        <source>Negative is greener, positive more magenta.</source>
+        <translation>负值偏绿，正值偏品红。</translation>
+    </message>
+    <message>
+        <source>Tint:</source>
+        <translation>色调：</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>自动</translation>
+    </message>
+    <message>
+        <source>Full</source>
+        <translation>完整</translation>
+    </message>
+    <message>
+        <source>Half for playback</source>
+        <translation>播放时一半</translation>
+    </message>
+    <message>
+        <source>Automatic: a frame sequence plays at half size and is full size when paused and exported; a photo is half size.</source>
+        <translation>自动：帧序列播放时为一半尺寸，暂停和导出时为完整尺寸；照片为一半尺寸。</translation>
+    </message>
+    <message>
+        <source>Decode quality:</source>
+        <translation>解码质量：</translation>
+    </message>
+    <message>
+        <source>Exposure in stops.</source>
+        <translation>曝光（档）。</translation>
+    </message>
+    <message>
+        <source>Exposure:</source>
+        <translation>曝光：</translation>
+    </message>
+    <message>
+        <source>Darkens or brightens the bright parts.</source>
+        <translation>调暗或提亮亮部。</translation>
+    </message>
+    <message>
+        <source>Highlights:</source>
+        <translation>高光：</translation>
+    </message>
+    <message>
+        <source>Darkens or brightens the dark parts.</source>
+        <translation>调暗或提亮暗部。</translation>
+    </message>
+    <message>
+        <source>Shadows:</source>
+        <translation>阴影：</translation>
+    </message>
+    <message>
+        <source>Sharpening. 0 is off.</source>
+        <translation>锐化。0 为关闭。</translation>
+    </message>
+    <message>
+        <source>Sharpness:</source>
+        <translation>锐度：</translation>
+    </message>
+    <message>
+        <source>Highlight recovery</source>
+        <translation>高光恢复</translation>
+    </message>
+    <message>
+        <source>Rebuilds highlights where only some colour channels clipped and keeps what is brighter than white for the grade.</source>
+        <translation>重建仅部分颜色通道被削波的高光，并为调色保留超过白色的亮度。</translation>
+    </message>
+</context>
+<context>
+    <name>kk::CameraRawPanel</name>
+    <message>
+        <source>The current clip is not a camera RAW file.</source>
+        <translation>当前片段不是摄像机 RAW 文件。</translation>
+    </message>
+    <message>
+        <source>Camera Raw</source>
+        <translation>Camera Raw</translation>
+    </message>
+    <message numerus="yes">
+        <source>Changes apply to %n raw file(s).</source>
+        <translation>
+            <numerusform>更改应用于 %n 个 RAW 文件。</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>kk::RemoteComputersDialog</name>
+    <message>
+        <source>Remove</source>
+        <translation>移除</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation>添加</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>名称</translation>
+    </message>
+    <message>
+        <source>Computers for Rendering</source>
+        <translation>渲染用计算机</translation>
+    </message>
+    <message>
+        <source>Jobs can render on a computer of yours that you can reach with SSH without typing a password (a key or an SSH agent), with Kinoklip installed. Connect to it once in a terminal first, so SSH knows it.</source>
+        <translation>任务可在你的另一台计算机上渲染：需能免密码通过 SSH 访问（密钥或 SSH 代理）并已安装 Kinoklip。请先在终端中连接一次，让 SSH 认识它。</translation>
+    </message>
+    <message>
+        <source>Host</source>
+        <translation>主机</translation>
+    </message>
+    <message>
+        <source>Kinoklip there</source>
+        <translation>该机上的 Kinoklip</translation>
+    </message>
+    <message>
+        <source>Work folder there</source>
+        <translation>该机工作文件夹</translation>
+    </message>
+    <message>
+        <source>Shared folder here</source>
+        <translation>本机共享文件夹</translation>
+    </message>
+    <message>
+        <source>Shared folder there</source>
+        <translation>该机共享文件夹</translation>
+    </message>
+    <message>
+        <source>Tower</source>
+        <translation>Tower</translation>
+    </message>
+    <message>
+        <source>A host of your SSH config, or user@address</source>
+        <translation>SSH 配置中的主机，或 user@address</translation>
+    </message>
+    <message>
+        <source>Optional: a folder both computers see</source>
+        <translation>可选：两台计算机都能访问的文件夹</translation>
+    </message>
+    <message>
+        <source>The same folder as that computer sees it</source>
+        <translation>该计算机看到的同一文件夹</translation>
+    </message>
+    <message>
+        <source>Test Connection</source>
+        <translation>测试连接</translation>
+    </message>
+    <message>
+        <source>Computer %1</source>
+        <translation>计算机 %1</translation>
+    </message>
+    <message>
+        <source>Connecting...</source>
+        <translation>正在连接...</translation>
+    </message>
+    <message>
+        <source>It works: Kinoklip %1 is there.</source>
+        <translation>连接成功：那里有 Kinoklip %1。</translation>
+    </message>
+    <message>
+        <source>Two computers have the same name.</source>
+        <translation>有两台计算机同名。</translation>
+    </message>
+</context>
+<context>
+    <name>kk::CompPointsBox</name>
+    <message>
+        <source>Add Point</source>
+        <translation>添加点</translation>
+    </message>
+    <message>
+        <source>Points</source>
+        <translation>点</translation>
+    </message>
+    <message>
+        <source>The point to edit. Clicking a point in the viewer selects it here.</source>
+        <translation>要编辑的点。在查看器中单击某点即可在此选中。</translation>
+    </message>
+    <message>
+        <source>Point</source>
+        <translation>尖角</translation>
+    </message>
+    <message>
+        <source> px</source>
+        <translation> px</translation>
+    </message>
+    <message>
+        <source>Horizontal position of the point, in pixels from the shape&apos;s centre</source>
+        <translation>点的水平位置（距形状中心的像素数）</translation>
+    </message>
+    <message>
+        <source>Vertical position of the point, in pixels from the shape&apos;s centre (up is positive)</source>
+        <translation>点的垂直位置（距形状中心的像素数，向上为正）</translation>
+    </message>
+    <message>
+        <source>X</source>
+        <translation>X</translation>
+    </message>
+    <message>
+        <source>Y</source>
+        <translation>Y</translation>
+    </message>
+    <message>
+        <source>Draw</source>
+        <translation>绘制</translation>
+    </message>
+    <message>
+        <source>Draw a new shape in the viewer: click to place points, click the first point (or press Enter) to close it, hold Shift to keep a side horizontal, vertical or at 45 degrees. This replaces the current shape and its shape keyframes.</source>
+        <translation>在查看器中绘制新形状：单击放置点，单击第一个点（或按 Enter）闭合，按住 Shift 使边保持水平、垂直或 45 度。这会替换当前形状及其形状关键帧。</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation>添加</translation>
+    </message>
+    <message>
+        <source>Add a point in the middle of the side after the selected point. You can also click a side in the viewer.</source>
+        <translation>在所选点之后那条边的中点添加一个点。也可在查看器中单击某条边。</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>删除</translation>
+    </message>
+    <message>
+        <source>Delete the selected point (a shape keeps at least three). In the viewer: select a point and press Delete.</source>
+        <translation>删除所选点（形状至少保留三个点）。在查看器中：选中点后按 Delete。</translation>
+    </message>
+    <message>
+        <source>Move Point</source>
+        <translation>移动点</translation>
+    </message>
+    <message>
+        <source>Delete Point</source>
+        <translation>删除点</translation>
+    </message>
+</context>
+<context>
+    <name>kk::EasingLibrary</name>
+    <message>
+        <source>Delete</source>
+        <translation>删除</translation>
+    </message>
+    <message>
+        <source>Easing presets</source>
+        <translation>缓动预设</translation>
+    </message>
+    <message>
+        <source>Save curve as preset...</source>
+        <translation>将曲线存为预设...</translation>
+    </message>
+    <message>
+        <source>Save the selected keyframe curve as an easing preset</source>
+        <translation>将所选关键帧曲线存为缓动预设</translation>
+    </message>
+    <message>
+        <source>Saves the curve of the selected keyframe segment as your own preset</source>
+        <translation>将所选关键帧段的曲线存为你自己的预设</translation>
+    </message>
+    <message>
+        <source>Rename...</source>
+        <translation>重命名...</translation>
+    </message>
+    <message>
+        <source>Rename Preset</source>
+        <translation>重命名预设</translation>
+    </message>
+    <message>
+        <source>Name:</source>
+        <translation>名称：</translation>
+    </message>
+</context>
+<context>
+    <name>kk::DeliverTimelineBar</name>
+    <message>
+        <source>Zoom the timeline to fit</source>
+        <translation>缩放时间线以适应窗口</translation>
+    </message>
+    <message>
+        <source>Render</source>
+        <translation>渲染</translation>
+    </message>
+    <message>
+        <source>Zoom out</source>
+        <translation>缩小</translation>
+    </message>
+    <message>
+        <source>Timeline zoom</source>
+        <translation>时间线缩放</translation>
+    </message>
+    <message>
+        <source>Zoom in</source>
+        <translation>放大</translation>
+    </message>
+</context>
+<context>
+    <name>kk::DeliverViewerInfoRow</name>
+    <message>
+        <source>IN</source>
+        <translation>入点</translation>
+    </message>
+    <message>
+        <source>OUT</source>
+        <translation>出点</translation>
+    </message>
+    <message>
+        <source>DURATION</source>
+        <translation>时长</translation>
+    </message>
+</context>
+<context>
+    <name>kk::EmbeddedAudioPanel</name>
+    <message>
+        <source>Embedded Audio</source>
+        <translation>嵌入音频</translation>
+    </message>
+    <message>
+        <source>Meters and waveform of the audio inside the clip shown in the source viewer.</source>
+        <translation>源查看器中所示片段的音频电平表和波形。</translation>
+    </message>
+    <message>
+        <source>Meters</source>
+        <translation>电平表</translation>
+    </message>
+    <message>
+        <source>Waveform</source>
+        <translation>波形</translation>
+    </message>
+    <message>
+        <source>Monitor</source>
+        <translation>监听</translation>
+    </message>
+    <message>
+        <source>The waveform appears while the clip plays.</source>
+        <translation>波形会在片段播放时显示。</translation>
+    </message>
+</context>
+<context>
+    <name>kk::FilmLooks</name>
+    <message>
+        <source>Warm Portrait Negative</source>
+        <translation>暖调人像负片</translation>
+    </message>
+    <message>
+        <source>Soft Pastel Negative</source>
+        <translation>柔和粉彩负片</translation>
+    </message>
+    <message>
+        <source>Golden Consumer Negative</source>
+        <translation>金黄调民用负片</translation>
+    </message>
+    <message>
+        <source>Cool Daylight Negative</source>
+        <translation>冷调日光负片</translation>
+    </message>
+    <message>
+        <source>Vivid Slide</source>
+        <translation>鲜艳反转片</translation>
+    </message>
+    <message>
+        <source>Saturated Landscape Slide</source>
+        <translation>高饱和风光反转片</translation>
+    </message>
+    <message>
+        <source>Soft Slide</source>
+        <translation>柔和反转片</translation>
+    </message>
+    <message>
+        <source>Cool Slide</source>
+        <translation>冷调反转片</translation>
+    </message>
+    <message>
+        <source>Warm Cinema Print</source>
+        <translation>暖调电影拷贝</translation>
+    </message>
+    <message>
+        <source>Teal and Amber Print</source>
+        <translation>青橙电影拷贝</translation>
+    </message>
+    <message>
+        <source>Tungsten Night</source>
+        <translation>钨丝灯夜景</translation>
+    </message>
+    <message>
+        <source>Bleach Bypass</source>
+        <translation>跳漂白</translation>
+    </message>
+    <message>
+        <source>Cross Processed</source>
+        <translation>交叉冲洗</translation>
+    </message>
+    <message>
+        <source>Faded Archive</source>
+        <translation>褪色档案</translation>
+    </message>
+    <message>
+        <source>Classic Black and White</source>
+        <translation>经典黑白</translation>
+    </message>
+    <message>
+        <source>High Contrast Black and White</source>
+        <translation>高反差黑白</translation>
+    </message>
+    <message>
+        <source>Soft Black and White</source>
+        <translation>柔和黑白</translation>
+    </message>
+</context>
+<context>
+    <name>kk::MergeProjectDialog</name>
+    <message>
+        <source>Choose...</source>
+        <translation>选择...</translation>
+    </message>
+    <message>
+        <source>Merge Project Changes</source>
+        <translation>合并项目更改</translation>
+    </message>
+    <message>
+        <source>Brings another person&apos;s changes into the open project. Choose the version you both started from, and their project file.</source>
+        <translation>将他人的更改合并到当前项目。请选择双方共同的起始版本和对方的项目文件。</translation>
+    </message>
+    <message>
+        <source>Kinoklip projects (*.kkproj)</source>
+        <translation>Kinoklip 项目 (*.kkproj)</translation>
+    </message>
+    <message>
+        <source>Common start</source>
+        <translation>共同起点</translation>
+    </message>
+    <message>
+        <source>Merge: the Version You Both Started From</source>
+        <translation>合并：双方的起始版本</translation>
+    </message>
+    <message>
+        <source>Their project</source>
+        <translation>对方的项目</translation>
+    </message>
+    <message>
+        <source>Merge: Their Project</source>
+        <translation>合并：对方的项目</translation>
+    </message>
+    <message>
+        <source>Conflict</source>
+        <translation>冲突</translation>
+    </message>
+    <message>
+        <source>Mine</source>
+        <translation>我的</translation>
+    </message>
+    <message>
+        <source>Theirs</source>
+        <translation>对方的</translation>
+    </message>
+    <message>
+        <source>Use</source>
+        <translation>使用</translation>
+    </message>
+    <message>
+        <source>Their changes</source>
+        <translation>对方的更改</translation>
+    </message>
+    <message>
+        <source>Merge</source>
+        <translation>合并</translation>
+    </message>
+    <message>
+        <source>Their project has nothing that yours does not.</source>
+        <translation>对方项目中没有你项目里缺少的内容。</translation>
+    </message>
+    <message>
+        <source>No conflicts.</source>
+        <translation>没有冲突。</translation>
+    </message>
+    <message>
+        <source>Choose a side for each conflict.</source>
+        <translation>请为每个冲突选择一方。</translation>
+    </message>
+</context>
+<context>
+    <name>kk::MatteBrushOverlay</name>
+    <message>
+        <source>Paint Keep Stroke</source>
+        <translation>绘制保留笔画</translation>
+    </message>
+    <message>
+        <source>Paint Remove Stroke</source>
+        <translation>绘制去除笔画</translation>
+    </message>
+    <message>
+        <source>Erase Brush Strokes</source>
+        <translation>擦除画笔笔画</translation>
+    </message>
+</context>
+<context>
+    <name>kk::render::model3d</name>
+    <message>
+        <source>Only OBJ, glTF, GLB and FBX models can be read.</source>
+        <translation>仅支持读取 OBJ、glTF、GLB 和 FBX 模型。</translation>
+    </message>
+    <message>
+        <source>A material file could not be read.</source>
+        <translation>无法读取材质文件。</translation>
+    </message>
+    <message>
+        <source>A picture of the model could not be read: %1</source>
+        <translation>无法读取模型的图片：%1</translation>
+    </message>
+    <message>
+        <source>The model has too many triangles (more than a million).</source>
+        <translation>模型的三角形过多（超过一百万）。</translation>
+    </message>
+    <message>
+        <source>The file is not a glTF model or is damaged.</source>
+        <translation>该文件不是 glTF 模型或已损坏。</translation>
+    </message>
+    <message>
+        <source>This model is compressed (%1), which is not supported. Export it without compression.</source>
+        <translation>此模型经过压缩（%1），不受支持。请导出为未压缩格式。</translation>
+    </message>
+    <message>
+        <source>A data file of the model is missing or too short.</source>
+        <translation>模型的某个数据文件缺失或不完整。</translation>
+    </message>
+    <message>
+        <source>The model file is too large (over 256 MB).</source>
+        <translation>模型文件过大（超过 256 MB）。</translation>
+    </message>
+    <message>
+        <source>The model file could not be read.</source>
+        <translation>无法读取模型文件。</translation>
+    </message>
+    <message>
+        <source>The file has no triangles to show.</source>
+        <translation>文件中没有可显示的三角形。</translation>
+    </message>
+</context>
+<context>
+    <name>kk::render::model3d::GltfReader</name>
+    <message>
+        <source>The model has too many morph shapes; some are left out.</source>
+        <translation>模型的变形形状过多；部分已略去。</translation>
+    </message>
+    <message>
+        <source>A picture of the model could not be read: %1</source>
+        <translation>无法读取模型的图片：%1</translation>
+    </message>
+    <message>
+        <source>The model has too many triangles (more than a million).</source>
+        <translation>模型的三角形过多（超过一百万）。</translation>
+    </message>
+    <message>
+        <source>A damaged part of the model is left out.</source>
+        <translation>已忽略模型中损坏的部分。</translation>
+    </message>
+</context>
+<context>
+    <name>kk::PageBar</name>
+    <message>
+        <source>Switch page</source>
+        <translation>切换页面</translation>
+    </message>
+</context>
+<context>
+    <name>kk::update::UpdateDialog</name>
+    <message>
+        <source>Close</source>
+        <translation>关闭</translation>
+    </message>
+    <message>
+        <source>Check for Updates</source>
+        <translation>检查更新</translation>
+    </message>
+    <message>
+        <source>Check for updates automatically</source>
+        <translation>自动检查更新</translation>
+    </message>
+    <message>
+        <source>Off by default. When on, Kinoklip asks GitHub once a day, a few seconds after start.</source>
+        <translation>默认关闭。开启后，Kinoklip 每天在启动数秒后向 GitHub 查询一次。</translation>
+    </message>
+    <message>
+        <source>Update and Restart</source>
+        <translation>更新并重启</translation>
+    </message>
+    <message>
+        <source>Open Release Page</source>
+        <translation>打开发布页面</translation>
+    </message>
+    <message>
+        <source>Checking for a newer version…</source>
+        <translation>正在检查新版本…</translation>
+    </message>
+    <message>
+        <source>Could not check for updates: %1</source>
+        <translation>无法检查更新：%1</translation>
+    </message>
+    <message>
+        <source>no release found</source>
+        <translation>未找到发布版本</translation>
+    </message>
+    <message>
+        <source>Kinoklip is up to date (%1).</source>
+        <translation>Kinoklip 已是最新版本（%1）。</translation>
+    </message>
+    <message>
+        <source>A newer version is available: %1.</source>
+        <translation>有新版本可用：%1。</translation>
+    </message>
+    <message>
+        <source>Your own files are in Kinoklip&apos;s folder, so it is not updated from here. Move them out, or download the new version from the release page.</source>
+        <translation>Kinoklip 的文件夹中有你自己的文件，因此不在此更新。请将它们移出，或从发布页面下载新版本。</translation>
+    </message>
+    <message>
+        <source>This release has no checksummed package, so it cannot be installed from here.</source>
+        <translation>此发布版本没有带校验和的安装包，无法从这里安装。</translation>
+    </message>
+    <message>
+        <source>On Linux, update the AppImage with Gear Lever or AppImageUpdate; other systems: open the release page.</source>
+        <translation>Linux 上请用 Gear Lever 或 AppImageUpdate 更新 AppImage；其他系统请打开发布页面。</translation>
+    </message>
+    <message>
+        <source>Downloading %1…</source>
+        <translation>正在下载 %1…</translation>
+    </message>
+    <message>
+        <source>The update was not installed: %1</source>
+        <translation>未安装更新：%1</translation>
+    </message>
+    <message>
+        <source>Update cancelled. The downloaded file is checked and ready; run Update and Restart again.</source>
+        <translation>更新已取消。下载的文件已校验就绪，请再次执行“更新并重启”。</translation>
+    </message>
+    <message>
+        <source>Could not start the update helper. Install the downloaded file by hand: %1</source>
+        <translation>无法启动更新助手。请手动安装下载的文件：%1</translation>
+    </message>
+</context>
+<context>
+    <name>kk::aiframes</name>
+    <message>
+        <source>Makes the frames between two frames for smooth slow motion.</source>
+        <translation>生成两帧之间的画面，实现流畅慢动作。</translation>
+    </message>
+    <message>
+        <source>Far slower than real time on most computers. The file is a conversion of the authors&apos; model, published on Hugging Face by another person.</source>
+        <translation>在大多数计算机上远慢于实时。该文件是作者模型的转换版本，由他人发布在 Hugging Face 上。</translation>
+    </message>
+    <message>
+        <source>Enlarges a small clip and rebuilds its detail.</source>
+        <translation>放大小尺寸片段并重建细节。</translation>
+    </message>
+    <message>
+        <source>The AI model could not make the picture.</source>
+        <translation>AI 模型无法生成画面。</translation>
+    </message>
+    <message>
+        <source>The AI model cannot be loaded: %1</source>
+        <translation>无法加载 AI 模型：%1</translation>
+    </message>
+    <message>
+        <source>This build of Kinoklip has no AI runtime.</source>
+        <translation>此版本的 Kinoklip 没有 AI 运行时。</translation>
+    </message>
+</context>
+<context>
+    <name>kk::aiframes::FrameService</name>
+    <message>
+        <source>This build of Kinoklip has no AI runtime.</source>
+        <translation>此版本的 Kinoklip 没有 AI 运行时。</translation>
+    </message>
+    <message>
+        <source>The AI model is not installed.</source>
+        <translation>未安装 AI 模型。</translation>
+    </message>
+</context>
+<context>
+    <name>kk::merge</name>
+    <message>
+        <source>position or length</source>
+        <translation>位置或长度</translation>
+    </message>
+    <message>
+        <source>grade</source>
+        <translation>调色</translation>
+    </message>
+    <message>
+        <source>effects</source>
+        <translation>效果</translation>
+    </message>
+    <message>
+        <source>name</source>
+        <translation>名称</translation>
+    </message>
+    <message>
+        <source>changed: %1</source>
+        <translation>已更改：%1</translation>
+    </message>
+    <message>
+        <source>%1: removed</source>
+        <translation>%1：已移除</translation>
+    </message>
+    <message>
+        <source>%1: added</source>
+        <translation>%1：已添加</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1：%2</translation>
+    </message>
+    <message>
+        <source>removed</source>
+        <translation>已移除</translation>
+    </message>
+    <message>
+        <source>added</source>
+        <translation>已添加</translation>
+    </message>
+    <message>
+        <source>%1, clip &quot;%2&quot; at frame %3</source>
+        <translation>%1，第 %3 帧处的片段&quot;%2&quot;</translation>
+    </message>
+    <message>
+        <source>keep my clip in this place</source>
+        <translation>在此处保留我的片段</translation>
+    </message>
+    <message>
+        <source>keep their clip in this place</source>
+        <translation>在此处保留对方的片段</translation>
+    </message>
+    <message>
+        <source>%1, track %2</source>
+        <translation>%1，轨道 %2</translation>
+    </message>
+    <message>
+        <source>changed</source>
+        <translation>已更改</translation>
+    </message>
+    <message>
+        <source>%1, marker at frame %2</source>
+        <translation>%1，第 %2 帧处的标记</translation>
+    </message>
+    <message>
+        <source>A single-file project cannot be merged; unpack it first.</source>
+        <translation>单文件项目无法合并；请先解包。</translation>
+    </message>
+    <message>
+        <source>One of the files is not a Kinoklip project.</source>
+        <translation>其中一个文件不是 Kinoklip 项目。</translation>
+    </message>
+    <message>
+        <source>Bin &quot;%1&quot;</source>
+        <translation>媒体夹&quot;%1&quot;</translation>
+    </message>
+    <message>
+        <source>Media &quot;%1&quot;</source>
+        <translation>媒体&quot;%1&quot;</translation>
+    </message>
+    <message>
+        <source>Smart bin &quot;%1&quot;</source>
+        <translation>智能媒体夹&quot;%1&quot;</translation>
+    </message>
+</context>
+<context>
+    <name>kk::online::Iconify</name>
+    <message>
+        <source>One-color icons: White</source>
+        <translation>单色图标：白色</translation>
+    </message>
+    <message>
+        <source>Color of one-color icons</source>
+        <translation>单色图标的颜色</translation>
+    </message>
+    <message>
+        <source>One-color icons: Black</source>
+        <translation>单色图标：黑色</translation>
+    </message>
+    <message>
+        <source>The service sent an answer Kinoklip could not read.</source>
+        <translation>服务返回了 Kinoklip 无法读取的响应。</translation>
+    </message>
+</context>
+<context>
+    <name>kk::remote::Computer</name>
+    <message>
+        <source>A shared folder needs its path here and there.</source>
+        <translation>共享文件夹需要本机和对方的路径。</translation>
+    </message>
+    <message>
+        <source>Give the computer a name.</source>
+        <translation>请为计算机命名。</translation>
+    </message>
+    <message>
+        <source>Give the path of Kinoklip on that computer.</source>
+        <translation>请填写该计算机上 Kinoklip 的路径。</translation>
+    </message>
+    <message>
+        <source>The host is a name from your ssh config or user@address.</source>
+        <translation>主机应为 SSH 配置中的名称或 user@address。</translation>
+    </message>
+    <message>
+        <source>The paths of a shared folder must be absolute.</source>
+        <translation>共享文件夹的路径必须是绝对路径。</translation>
+    </message>
+    <message>
+        <source>The work folder may contain only letters, digits, and _ . - /</source>
+        <translation>工作文件夹只能包含字母、数字和 _ . - /</translation>
+    </message>
+</context>
+<context>
+    <name>kk::render::model3d::detail::FbxReader</name>
+    <message>
+        <source>A picture of the model could not be read: %1</source>
+        <translation>无法读取模型的图片：%1</translation>
+    </message>
+    <message>
+        <source>The model has too many triangles (more than a million).</source>
+        <translation>模型的三角形过多（超过一百万）。</translation>
+    </message>
+</context>
+<context>
+    <name>kk::render::model3d::detail</name>
+    <message>
+        <source>The file is not an FBX model or is damaged.</source>
+        <translation>该文件不是 FBX 模型或已损坏。</translation>
+    </message>
+</context>
+<context>
+    <name>kk::support</name>
+    <message>
+        <source>Support Kinoklip</source>
+        <translation>支持 Kinoklip</translation>
+    </message>
+    <message>
+        <source>Kinoklip is free and made by one person. If it helps you, a small tip on Ko-fi keeps it going.</source>
+        <translation>Kinoklip 免费，由一个人开发。如果它对你有帮助，在 Ko-fi 上给点小额赞助能让它继续下去。</translation>
+    </message>
+    <message>
+        <source>Support on Ko-fi</source>
+        <translation>在 Ko-fi 上支持</translation>
+    </message>
+    <message>
+        <source>Not Now</source>
+        <translation>暂不</translation>
+    </message>
+    <message>
+        <source>Never Remind Me Again</source>
+        <translation>不再提醒</translation>
+    </message>
+</context>
+<context>
+    <name>kk::textexpr::Program</name>
+    <message>
+        <source>The formula is empty</source>
+        <translation>公式为空</translation>
+    </message>
+    <message>
+        <source>The formula is too long</source>
+        <translation>公式过长</translation>
+    </message>
+    <message>
+        <source>The formula is not valid</source>
+        <translation>公式无效</translation>
+    </message>
+</context>
+<context>
+    <name>kk::textexpr::TextParser</name>
+    <message>
+        <source>The formula is empty</source>
+        <translation>公式为空</translation>
+    </message>
+    <message>
+        <source>The formula is nested too deeply</source>
+        <translation>公式嵌套层级过深</translation>
+    </message>
+    <message>
+        <source>A piece between &quot;..&quot; is empty</source>
+        <translation>&quot;..&quot; 之间的部分为空</translation>
+    </message>
+    <message>
+        <source>A quoted text is not closed</source>
+        <translation>引号中的文本未闭合</translation>
+    </message>
+    <message>
+        <source>%1 takes %2 to %3 arguments</source>
+        <translation>%1 需要 %2 到 %3 个参数</translation>
+    </message>
+    <message>
+        <source>%1 needs a quoted format first, like &quot;%.1f&quot;</source>
+        <translation>%1 的第一个参数必须是带引号的格式，例如 &quot;%.1f&quot;</translation>
+    </message>
+    <message>
+        <source>The second argument of timer is &quot;down&quot; or &quot;up&quot;</source>
+        <translation>timer 的第二个参数是 &quot;down&quot; 或 &quot;up&quot;</translation>
+    </message>
+    <message>
+        <source>Unknown conversion in the format; use %d %f %e %g %x %s or %%</source>
+        <translation>格式中有未知的转换；请使用 %d %f %e %g %x %s 或 %%</translation>
+    </message>
+    <message>
+        <source>The format has %1 value(s) but %2 are given</source>
+        <translation>格式包含 %1 个值，但提供了 %2 个</translation>
+    </message>
+</context>
+<context>
+    <name>kk::update::Updater</name>
+    <message>
+        <source>The answer of the update server could not be read.</source>
+        <translation>无法读取更新服务器的响应。</translation>
+    </message>
+    <message>
+        <source>This release has no checksum file, so the download cannot be verified.</source>
+        <translation>此发布版本没有校验和文件，无法验证下载内容。</translation>
+    </message>
+    <message>
+        <source>The checksum file could not be read.</source>
+        <translation>无法读取校验和文件。</translation>
+    </message>
+    <message>
+        <source>The file could not be saved.</source>
+        <translation>无法保存文件。</translation>
+    </message>
+    <message>
+        <source>The download does not match its checksum and was discarded.</source>
+        <translation>下载内容与校验和不符，已丢弃。</translation>
     </message>
 </context>
 </TS>

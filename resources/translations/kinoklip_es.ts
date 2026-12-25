@@ -809,6 +809,90 @@ Probablemente el sistema cerró el programa porque el equipo se quedó sin memor
         <source>Press Generate AI Fill. Background that other frames show is used first; only the rest is painted by the model.</source>
         <translation>Pulsa Generar relleno con IA. Primero se usa el fondo que muestran otros fotogramas; el modelo solo pinta el resto.</translation>
     </message>
+    <message>
+        <source>%n unused media pool item was left out.</source>
+        <translation>Se omitió %n elemento sin usar de Medios.</translation>
+    </message>
+    <message>
+        <source>%n unused media pool items were left out.</source>
+        <translation>Se omitieron %n elementos sin usar de Medios.</translation>
+    </message>
+    <message>
+        <source>%n file was trimmed without recoding.</source>
+        <translation>Se recortó %n archivo sin recodificar.</translation>
+    </message>
+    <message>
+        <source>%n files were trimmed without recoding.</source>
+        <translation>Se recortaron %n archivos sin recodificar.</translation>
+    </message>
+    <message>
+        <source>Input Color Space</source>
+        <translation>Espacio de color de entrada</translation>
+    </message>
+    <message>
+        <source>Vim edit</source>
+        <translation>Edición Vim</translation>
+    </message>
+    <message>
+        <source>only shape masks can follow a subject</source>
+        <translation>solo las máscaras de forma pueden seguir a un sujeto</translation>
+    </message>
+    <message>
+        <source>the node is locked</source>
+        <translation>el nodo está bloqueado</translation>
+    </message>
+    <message>
+        <source>there are no frames in that direction</source>
+        <translation>no hay fotogramas en esa dirección</translation>
+    </message>
+    <message>
+        <source>there is no picture to follow</source>
+        <translation>no hay imagen que seguir</translation>
+    </message>
+    <message>
+        <source>the mask has no shape yet</source>
+        <translation>la máscara aún no tiene forma</translation>
+    </message>
+    <message>
+        <source>Generate Fill</source>
+        <translation>Generar relleno</translation>
+    </message>
+    <message>
+        <source>Generate AI Fill</source>
+        <translation>Generar relleno con IA</translation>
+    </message>
+    <message>
+        <source>Press Generate Fill. Background that other frames show is carried along with the camera; no model is used.</source>
+        <translation>Pulsa Generar relleno. El fondo que muestran otros fotogramas se desplaza con la cámara; no se usa ningún modelo.</translation>
+    </message>
+    <message>
+        <source>The fill is ready.</source>
+        <translation>El relleno está listo.</translation>
+    </message>
+    <message>
+        <source>No project is open.</source>
+        <translation>No hay ningún proyecto abierto.</translation>
+    </message>
+    <message>
+        <source>Unknown export preset.</source>
+        <translation>Preajuste de exportación desconocido.</translation>
+    </message>
+    <message>
+        <source>Choose a file name and a folder.</source>
+        <translation>Elige un nombre de archivo y una carpeta.</translation>
+    </message>
+    <message>
+        <source>Nothing to render: the timeline is empty.</source>
+        <translation>Nada que renderizar: la línea de tiempo está vacía.</translation>
+    </message>
+    <message>
+        <source>Estimating the depth of the clip in the background...</source>
+        <translation>Estimando la profundidad del clip en segundo plano...</translation>
+    </message>
+    <message>
+        <source>Ready. Frames not estimated yet show the unprocessed picture and fill in while you work; the final render waits for every frame.</source>
+        <translation>Listo. Los fotogramas aún sin estimar muestran la imagen sin procesar y se completan mientras trabajas; el renderizado final espera a todos.</translation>
+    </message>
 </context>
 <context>
     <name>TimelineRepair</name>
@@ -2256,6 +2340,282 @@ Probablemente el sistema cerró el programa porque el equipo se quedó sin memor
     <message>
         <source>Online Resources</source>
         <translation>Recursos en línea</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation>Escribir</translation>
+    </message>
+    <message>
+        <source>Fade</source>
+        <translation>Fundido</translation>
+    </message>
+    <message>
+        <source>Rise</source>
+        <translation>Subir</translation>
+    </message>
+    <message>
+        <source>Fall</source>
+        <translation>Caer</translation>
+    </message>
+    <message>
+        <source>Slide</source>
+        <translation>Deslizar</translation>
+    </message>
+    <message>
+        <source>Pop</source>
+        <translation>Salto</translation>
+    </message>
+    <message>
+        <source>Bounce</source>
+        <translation>Rebote</translation>
+    </message>
+    <message>
+        <source>Spin</source>
+        <translation>Girar</translation>
+    </message>
+    <message>
+        <source>s</source>
+        <translation>s</translation>
+    </message>
+    <message>
+        <source>Animate In</source>
+        <translation>Animación de entrada</translation>
+    </message>
+    <message>
+        <source>In Length</source>
+        <translation>Duración de entrada</translation>
+    </message>
+    <message>
+        <source>Animate Out</source>
+        <translation>Animación de salida</translation>
+    </message>
+    <message>
+        <source>Out Length</source>
+        <translation>Duración de salida</translation>
+    </message>
+    <message>
+        <source>Animate By</source>
+        <translation>Animar por</translation>
+    </message>
+    <message>
+        <source>Letter</source>
+        <translation>Letra</translation>
+    </message>
+    <message>
+        <source>Word</source>
+        <translation>Palabra</translation>
+    </message>
+    <message>
+        <source>Line</source>
+        <translation>Línea</translation>
+    </message>
+    <message>
+        <source>Order</source>
+        <translation>Orden</translation>
+    </message>
+    <message>
+        <source>Forward</source>
+        <translation>Hacia delante</translation>
+    </message>
+    <message>
+        <source>Backward</source>
+        <translation>Hacia atrás</translation>
+    </message>
+    <message>
+        <source>From the Center</source>
+        <translation>Desde el centro</translation>
+    </message>
+    <message>
+        <source>Random</source>
+        <translation>Aleatorio</translation>
+    </message>
+    <message>
+        <source>Material</source>
+        <translation>Material</translation>
+    </message>
+    <message>
+        <source>Basic</source>
+        <translation>Básico</translation>
+    </message>
+    <message>
+        <source>Standard (PBR)</source>
+        <translation>Estándar (PBR)</translation>
+    </message>
+    <message>
+        <source>Basic is the plain surface with a highlight; Standard is physically based, with metalness and roughness</source>
+        <translation>Básico es la superficie sencilla con brillo; Estándar se basa en la física, con metalicidad y rugosidad</translation>
+    </message>
+    <message>
+        <source>Metalness</source>
+        <translation>Metalicidad</translation>
+    </message>
+    <message>
+        <source>Standard material: 0 is plastic or wood, 1 is bare metal</source>
+        <translation>Material estándar: 0 es plástico o madera, 1 es metal desnudo</translation>
+    </message>
+    <message>
+        <source>Roughness</source>
+        <translation>Rugosidad</translation>
+    </message>
+    <message>
+        <source>Standard material: a low number is polished, a high number is matt</source>
+        <translation>Material estándar: un número bajo es pulido, uno alto es mate</translation>
+    </message>
+    <message>
+        <source>Emission Color</source>
+        <translation>Color de emisión</translation>
+    </message>
+    <message>
+        <source>The colour of the light the surface gives off itself</source>
+        <translation>El color de la luz que emite la propia superficie</translation>
+    </message>
+    <message>
+        <source>Emission</source>
+        <translation>Emisión</translation>
+    </message>
+    <message>
+        <source>How strongly the surface glows by itself; it shows without any light</source>
+        <translation>Cuánto brilla la superficie por sí misma; se ve sin ninguna luz</translation>
+    </message>
+    <message>
+        <source>Foreground</source>
+        <translation>Primer plano</translation>
+    </message>
+    <message>
+        <source>Channel</source>
+        <translation>Canal</translation>
+    </message>
+    <message>
+        <source>Luma</source>
+        <translation>Luma</translation>
+    </message>
+    <message>
+        <source>Red</source>
+        <translation>Rojo</translation>
+    </message>
+    <message>
+        <source>Green</source>
+        <translation>Verde</translation>
+    </message>
+    <message>
+        <source>Blue</source>
+        <translation>Azul</translation>
+    </message>
+    <message>
+        <source>Normalize</source>
+        <translation>Normalizar</translation>
+    </message>
+    <message>
+        <source>Black Point</source>
+        <translation>Punto negro</translation>
+    </message>
+    <message>
+        <source>White Point</source>
+        <translation>Punto blanco</translation>
+    </message>
+    <message>
+        <source>Black and White</source>
+        <translation>Blanco y negro</translation>
+    </message>
+    <message>
+        <source>Threshold</source>
+        <translation>Umbral</translation>
+    </message>
+    <message>
+        <source>Show Pre-processed</source>
+        <translation>Mostrar preprocesado</translation>
+    </message>
+    <message>
+        <source>Pre-process</source>
+        <translation>Preprocesado</translation>
+    </message>
+    <message>
+        <source>The colour channel the tracker matches on</source>
+        <translation>El canal de color sobre el que sigue el rastreador</translation>
+    </message>
+    <message>
+        <source>Subtracts the local brightness and divides by the local contrast, so lighting changes and shadows do not pull the track</source>
+        <translation>Resta el brillo local y divide por el contraste local, para que los cambios de luz y las sombras no desvíen el seguimiento</translation>
+    </message>
+    <message>
+        <source>Match on a black and white picture: values at or above Threshold are white</source>
+        <translation>Seguir sobre una imagen en blanco y negro: los valores iguales o superiores al umbral son blancos</translation>
+    </message>
+    <message>
+        <source>The viewer shows the picture the tracker sees; the output is unchanged</source>
+        <translation>El visor muestra la imagen que ve el rastreador; la salida no cambia</translation>
+    </message>
+    <message>
+        <source>Dolby Digital (AC-3)</source>
+        <translation>Dolby Digital (AC-3)</translation>
+    </message>
+    <message>
+        <source>AMD AMF</source>
+        <translation>AMD AMF</translation>
+    </message>
+    <message>
+        <source>Windows Media Foundation</source>
+        <translation>Windows Media Foundation</translation>
+    </message>
+    <message>
+        <source>Apple VideoToolbox</source>
+        <translation>Apple VideoToolbox</translation>
+    </message>
+    <message>
+        <source>The extra parameter &quot;%1&quot; is not allowed: it reads or writes a file.</source>
+        <translation>El parámetro adicional «%1» no está permitido: lee o escribe un archivo.</translation>
+    </message>
+    <message>
+        <source>Input Channel</source>
+        <translation>Canal de entrada</translation>
+    </message>
+    <message>
+        <source>All Channels</source>
+        <translation>Todos los canales</translation>
+    </message>
+    <message>
+        <source>Channel %1</source>
+        <translation>Canal %1</translation>
+    </message>
+    <message>
+        <source>Arm Together with the Armed Tracks</source>
+        <translation>Armar junto con las pistas armadas</translation>
+    </message>
+    <message>
+        <source>Monitor Input (Use Headphones)</source>
+        <translation>Monitorizar entrada (usa auriculares)</translation>
+    </message>
+    <message>
+        <source>Timelines (*.otio *.fcpxml *.edl *.drp *.drt *.OTIO *.FCPXML *.EDL *.DRP *.DRT);;OpenTimelineIO (*.otio *.OTIO);;FCPXML (*.fcpxml *.FCPXML);;CMX3600 EDL (*.edl *.EDL);;All files (*)</source>
+        <translation>Líneas de tiempo (*.otio *.fcpxml *.edl *.drp *.drt *.OTIO *.FCPXML *.EDL *.DRP *.DRT);;OpenTimelineIO (*.otio *.OTIO);;FCPXML (*.fcpxml *.FCPXML);;CMX3600 EDL (*.edl *.EDL);;Todos los archivos (*)</translation>
+    </message>
+    <message>
+        <source>Change Project Resolution</source>
+        <translation>Cambiar la resolución del proyecto</translation>
+    </message>
+    <message>
+        <source>Change the project frame rate to %1 fps and the resolution to %2 to match them? Once a timeline has clips, its frame rate cannot change.</source>
+        <translation>¿Cambiar la velocidad de fotogramas del proyecto a %1 fps y la resolución a %2 para que coincidan? Cuando una línea de tiempo tiene clips, su velocidad de fotogramas ya no puede cambiar.</translation>
+    </message>
+    <message>
+        <source>Change the project resolution to %1 to match them?</source>
+        <translation>¿Cambiar la resolución del proyecto a %1 para que coincida?</translation>
+    </message>
+    <message>
+        <source>Steady over Time</source>
+        <translation>Estable en el tiempo</translation>
+    </message>
+    <message>
+        <source>Depth Quality</source>
+        <translation>Calidad de profundidad</translation>
+    </message>
+    <message>
+        <source>Preview (fast)</source>
+        <translation>Vista previa (rápido)</translation>
+    </message>
+    <message>
+        <source>Full (slow)</source>
+        <translation>Completo (lento)</translation>
     </message>
 </context>
 <context>
@@ -3900,6 +4260,62 @@ Probablemente el sistema cerró el programa porque el equipo se quedó sin memor
         <source>Expand View gives the timeline viewer the full height of the Edit page, beside the timeline (for vertical video); Shrink View puts it back above the timeline.</source>
         <translation>Ampliar vista da al visor de la línea de tiempo toda la altura de la página de edición, junto a la línea de tiempo (para vídeo vertical); Reducir vista lo devuelve encima de la línea de tiempo.</translation>
     </message>
+    <message>
+        <source>Copies, moves or transcodes the media of the project, of timelines or of selected clips into a folder, all of it or only what is used.</source>
+        <translation>Copia, mueve o transcodifica los medios del proyecto, de líneas de tiempo o de clips seleccionados a una carpeta, todos o solo los usados.</translation>
+    </message>
+    <message>
+        <source>Copies the project and every media file it uses into one archive folder (.dra): all media or only what the timelines use, trimmed with handles if you wish, with the proxy media, optimized media and render cache if you ask for them.</source>
+        <translation>Copia el proyecto y todos sus archivos de medios en una carpeta de archivo (.dra): todos o solo los usados en las líneas de tiempo, recortados con márgenes si quieres, con proxies, medios optimizados y caché de renderizado si los pides.</translation>
+    </message>
+    <message>
+        <source>Brings the changes another person made to a copy of this project into it; where both changed the same thing, you choose.</source>
+        <translation>Incorpora los cambios que otra persona hizo en una copia de este proyecto; donde ambos cambiaron lo mismo, tú eliges.</translation>
+    </message>
+    <message>
+        <source>Renders the timeline with a preset to a file name and folder you choose, without opening the Deliver page.</source>
+        <translation>Renderiza la línea de tiempo con un preajuste al nombre y carpeta que elijas, sin abrir la página Entrega.</translation>
+    </message>
+    <message>
+        <source>Shows warp points on the selected sound clips: drag them to stretch or squeeze the sound without changing its pitch.</source>
+        <translation>Muestra puntos de deformación en los clips de sonido seleccionados: arrástralos para estirar o comprimir el sonido sin cambiar el tono.</translation>
+    </message>
+    <message>
+        <source>Finds the bars of the selected music clip so its end can be dragged to a new length.</source>
+        <translation>Detecta los compases del clip de música seleccionado para que puedas arrastrar su final a una nueva duración.</translation>
+    </message>
+    <message>
+        <source>Draws the whole program like DaVinci Resolve 21: the Kinoklip widget style, colour scheme and icons with Resolve&apos;s page layouts. Off keeps your own style, colours and icons. Applies after a restart.</source>
+        <translation>Dibuja todo el programa como DaVinci Resolve 21: el estilo de widgets, la combinación de colores y los iconos de Kinoklip con las disposiciones de página de Resolve. Desactivado conserva tu estilo, colores e iconos. Se aplica tras reiniciar.</translation>
+    </message>
+    <message>
+        <source>Adds a VCA group to the mixer: one fader that moves the level of several tracks together.</source>
+        <translation>Añade un grupo VCA al mezclador: un fader que mueve el nivel de varias pistas a la vez.</translation>
+    </message>
+    <message>
+        <source>Shows or hides the page navigation (the bar at the bottom or the switcher in the menu bar) to give the pages more room; the page shortcuts keep working.</source>
+        <translation>Muestra u oculta la navegación de páginas (la barra inferior o el selector de la barra de menús) para dar más espacio a las páginas; los atajos siguen funcionando.</translation>
+    </message>
+    <message>
+        <source>Shows an icon and the name for every page in the page bar.</source>
+        <translation>Muestra un icono y el nombre de cada página en la barra de páginas.</translation>
+    </message>
+    <message>
+        <source>Shows only the icons in the page bar, which makes the bar much shorter.</source>
+        <translation>Muestra solo los iconos en la barra de páginas, que queda mucho más corta.</translation>
+    </message>
+    <message>
+        <source>Puts the page buttons in a bar at the bottom of the window, as in DaVinci Resolve.</source>
+        <translation>Pone los botones de página en una barra al pie de la ventana, como en DaVinci Resolve.</translation>
+    </message>
+    <message>
+        <source>Puts a drop-down page switcher at the right end of the menu bar and removes the bar at the bottom, so the timeline gets the height. Not available with a global (desktop) menu bar.</source>
+        <translation>Pone un selector desplegable de páginas al final derecho de la barra de menús y quita la barra inferior, así la línea de tiempo gana altura. No disponible con barra de menús global.</translation>
+    </message>
+    <message>
+        <source>Opens the Kinoklip page on Ko-fi, where you can support the project, in the web browser.</source>
+        <translation>Abre en el navegador la página de Kinoklip en Ko-fi, donde puedes apoyar el proyecto.</translation>
+    </message>
 </context>
 <context>
     <name>kk::ActionRegistry</name>
@@ -4257,6 +4673,26 @@ Probablemente el sistema cerró el programa porque el equipo se quedó sin memor
         <source>AI tool: Object Removal fill</source>
         <translation>Herramienta de IA: relleno al eliminar objetos</translation>
     </message>
+    <message>
+        <source>AI tool: Depth Map, Rack Focus and Relight</source>
+        <translation>Herramienta de IA: mapa de profundidad, cambio de foco y reiluminación</translation>
+    </message>
+    <message>
+        <source>AI tool: Speed Warp</source>
+        <translation>Herramienta de IA: Speed Warp</translation>
+    </message>
+    <message>
+        <source>AI tool: Super Scale</source>
+        <translation>Herramienta de IA: Super Scale</translation>
+    </message>
+    <message>
+        <source>Clear AI Picture Cache</source>
+        <translation>Vaciar caché de imágenes de IA</translation>
+    </message>
+    <message>
+        <source>Delete the saved Speed Warp and Super Scale pictures. They are made again when needed.</source>
+        <translation>Elimina las imágenes guardadas de Speed Warp y Super Scale. Se vuelven a crear cuando se necesitan.</translation>
+    </message>
 </context>
 <context>
     <name>kk::AiModelsPage</name>
@@ -4388,6 +4824,74 @@ Probablemente el sistema cerró el programa porque el equipo se quedó sin memor
         <source>AI tool: Smart Reframe</source>
         <translation>Herramienta de IA: Smart Reframe</translation>
     </message>
+    <message>
+        <source>AI tool: Depth Map, Rack Focus and Relight</source>
+        <translation>Herramienta de IA: mapa de profundidad, cambio de foco y reiluminación</translation>
+    </message>
+    <message>
+        <source>AI tool: Speed Warp</source>
+        <translation>Herramienta de IA: Speed Warp</translation>
+    </message>
+    <message>
+        <source>AI tool: Super Scale</source>
+        <translation>Herramienta de IA: Super Scale</translation>
+    </message>
+    <message>
+        <source>Clear AI Picture Cache</source>
+        <translation>Vaciar caché de imágenes de IA</translation>
+    </message>
+    <message>
+        <source>Delete the saved Speed Warp and Super Scale pictures. They are made again when needed.</source>
+        <translation>Elimina las imágenes guardadas de Speed Warp y Super Scale. Se vuelven a crear cuando se necesitan.</translation>
+    </message>
+    <message>
+        <source>Download Magic Mask Models...</source>
+        <translation>Descargar modelos de Magic Mask...</translation>
+    </message>
+    <message>
+        <source>Download the two MobileSAM files Magic Mask needs. They are only downloaded when you ask.</source>
+        <translation>Descargar los dos archivos de MobileSAM que necesita Magic Mask. Solo se descargan cuando usted lo pide.</translation>
+    </message>
+    <message>
+        <source>Remove Magic Mask Models</source>
+        <translation>Eliminar modelos de Magic Mask</translation>
+    </message>
+    <message>
+        <source>Delete the downloaded Magic Mask models to free their disk space.</source>
+        <translation>Eliminar los modelos de Magic Mask descargados para liberar espacio en disco.</translation>
+    </message>
+    <message>
+        <source>Remove Models</source>
+        <translation>Eliminar modelos</translation>
+    </message>
+    <message>
+        <source>Remove the downloaded Magic Mask models? Magic Mask stops working until they are downloaded again.</source>
+        <translation>¿Eliminar los modelos de Magic Mask descargados? Magic Mask dejará de funcionar hasta que se descarguen de nuevo.</translation>
+    </message>
+    <message>
+        <source>Download the %1 model to this computer. It is only downloaded when you ask.</source>
+        <translation>Descarga el modelo %1 en este equipo. Solo se descarga cuando tú lo pides.</translation>
+    </message>
+    <message>
+        <source>Remove the downloaded %1 model?</source>
+        <translation>¿Eliminar el modelo %1 descargado?</translation>
+    </message>
+    <message>
+        <source>AI tool: Magic Mask</source>
+        <translation>Herramienta de IA: Magic Mask</translation>
+    </message>
+    <message>
+        <source>Outlines a person or object that you click on and follows it through the clip, with a model that runs on this computer (two files).</source>
+        <translation>Perfila una persona u objeto sobre el que hace clic y lo sigue a lo largo del clip, con un modelo que se ejecuta en este equipo (dos archivos).</translation>
+    </message>
+    <message>
+        <source>installed</source>
+        <translation>instalado</translation>
+    </message>
+    <message>
+        <source>AI tool: Object Removal fill</source>
+        <translation>Herramienta de IA: relleno al eliminar objetos</translation>
+    </message>
 </context>
 <context>
     <name>kk::AnalyzerPanel</name>
@@ -4499,6 +5003,10 @@ Probablemente el sistema cerró el programa porque el equipo se quedó sin memor
         <source>Correlation %1</source>
         <translation>Correlación %1</translation>
     </message>
+    <message>
+        <source>Hold</source>
+        <translation>Mantenimiento</translation>
+    </message>
 </context>
 <context>
     <name>kk::AudioBounce</name>
@@ -4572,6 +5080,10 @@ Probablemente el sistema cerró el programa porque el equipo se quedó sin memor
     <message>
         <source>The microphone stopped delivering sound (%1).</source>
         <translation>El micrófono dejó de enviar sonido (%1).</translation>
+    </message>
+    <message>
+        <source>Allow Kinoklip to use the microphone, then try again.</source>
+        <translation>Permite que Kinoklip use el micrófono y vuelve a intentarlo.</translation>
     </message>
 </context>
 <context>
@@ -4664,6 +5176,10 @@ Probablemente el sistema cerró el programa porque el equipo se quedó sin memor
         <source>Automatic (no input device)</source>
         <translation>Automático (sin dispositivo de entrada)</translation>
     </message>
+    <message>
+        <source>Voice-over records onto an armed audio track (the R button of the track) while the timeline plays. The input is only heard if you switch on Monitor Input (right-click R), so use headphones. Kinoklip measures the delay of the sound devices to line the take up with the picture; raise the extra latency if your voice comes in late.</source>
+        <translation>La voz en off se graba en una pista de audio armada (botón R de la pista) mientras se reproduce la línea de tiempo. La entrada solo se oye si activas Monitorizar entrada (clic derecho en R), así que usa auriculares. Kinoklip mide el retardo de los dispositivos de sonido para alinear la toma con la imagen; aumenta la latencia adicional si tu voz llega tarde.</translation>
+    </message>
 </context>
 <context>
     <name>kk::AudioPage</name>
@@ -4698,6 +5214,10 @@ Probablemente el sistema cerró el programa porque el equipo se quedó sin memor
     <message>
         <source>Timeline</source>
         <translation>Línea de tiempo</translation>
+    </message>
+    <message>
+        <source>Add VCA Group</source>
+        <translation>Añadir grupo VCA</translation>
     </message>
 </context>
 <context>
@@ -5793,6 +6313,174 @@ Probablemente el sistema cerró el programa porque el equipo se quedó sin memor
     <message>
         <source>Add grit and overdrive, or crush the sound</source>
         <translation>Añadir aspereza y saturación, o aplastar el sonido</translation>
+    </message>
+    <message>
+        <source>Above this level the band is turned down. 0 is never reached.</source>
+        <translation>Por encima de este nivel se atenúa la banda. 0 nunca se alcanza.</translation>
+    </message>
+    <message>
+        <source>Auto Pan</source>
+        <translation>Auto Pan</translation>
+    </message>
+    <message>
+        <source>Balance</source>
+        <translation>Balance</translation>
+    </message>
+    <message>
+        <source>Channels</source>
+        <translation>Canales</translation>
+    </message>
+    <message>
+        <source>Compress the lows, mids and highs each on their own</source>
+        <translation>Comprime graves, medios y agudos por separado</translation>
+    </message>
+    <message>
+        <source>De-Hummer</source>
+        <translation>Eliminador de zumbido</translation>
+    </message>
+    <message>
+        <source>Harmonics</source>
+        <translation>Armónicos</translation>
+    </message>
+    <message>
+        <source>High Ratio</source>
+        <translation>Relación de agudos</translation>
+    </message>
+    <message>
+        <source>High Threshold</source>
+        <translation>Umbral de agudos</translation>
+    </message>
+    <message>
+        <source>How deep the cuts are. 0 leaves the sound as it is.</source>
+        <translation>Profundidad de los cortes. 0 deja el sonido como está.</translation>
+    </message>
+    <message>
+        <source>How fast the bands are turned down.</source>
+        <translation>Con qué rapidez se atenúan las bandas.</translation>
+    </message>
+    <message>
+        <source>How fast they come back.</source>
+        <translation>Con qué rapidez vuelven.</translation>
+    </message>
+    <message>
+        <source>How many overtones are cut as well. A buzzing hum needs more.</source>
+        <translation>Cuántos armónicos se cortan además. Un zumbido áspero necesita más.</translation>
+    </message>
+    <message>
+        <source>How strong the effect is. 0 leaves the sound as it is.</source>
+        <translation>La intensidad del efecto. 0 deja el sonido como está.</translation>
+    </message>
+    <message>
+        <source>How strongly the band is held back above the threshold.</source>
+        <translation>Cuánto se contiene la banda por encima del umbral.</translation>
+    </message>
+    <message>
+        <source>Left on Both Sides</source>
+        <translation>Izquierdo en ambos lados</translation>
+    </message>
+    <message>
+        <source>Level of the band after compression.</source>
+        <translation>Nivel de la banda tras la compresión.</translation>
+    </message>
+    <message>
+        <source>Low / Mid</source>
+        <translation>Graves / medios</translation>
+    </message>
+    <message>
+        <source>Low Ratio</source>
+        <translation>Relación de graves</translation>
+    </message>
+    <message>
+        <source>Low Threshold</source>
+        <translation>Umbral de graves</translation>
+    </message>
+    <message>
+        <source>Lowers one side: below 0 the right one, above 0 the left one.</source>
+        <translation>Atenúa un lado: por debajo de 0 el derecho, por encima de 0 el izquierdo.</translation>
+    </message>
+    <message>
+        <source>Mid / High</source>
+        <translation>Medios / agudos</translation>
+    </message>
+    <message>
+        <source>Mid Ratio</source>
+        <translation>Relación de medios</translation>
+    </message>
+    <message>
+        <source>Mid Threshold</source>
+        <translation>Umbral de medios</translation>
+    </message>
+    <message>
+        <source>Modulation</source>
+        <translation>Modulación</translation>
+    </message>
+    <message>
+        <source>Mono</source>
+        <translation>Mono</translation>
+    </message>
+    <message>
+        <source>Multiband Compressor</source>
+        <translation>Compresor multibanda</translation>
+    </message>
+    <message>
+        <source>Repair how the left and right channels are used</source>
+        <translation>Repara cómo se usan los canales izquierdo y derecho</translation>
+    </message>
+    <message>
+        <source>Right on Both Sides</source>
+        <translation>Derecho en ambos lados</translation>
+    </message>
+    <message>
+        <source>Stereo</source>
+        <translation>Estéreo</translation>
+    </message>
+    <message>
+        <source>Stereo Fixer</source>
+        <translation>Corrector estéreo</translation>
+    </message>
+    <message>
+        <source>Swap Left and Right</source>
+        <translation>Intercambiar izquierdo y derecho</translation>
+    </message>
+    <message>
+        <source>Take mains hum and its overtones out of a recording</source>
+        <translation>Quita de una grabación el zumbido de red y sus armónicos</translation>
+    </message>
+    <message>
+        <source>The pitch of the hum: 50 Hz in Europe and much of Asia, 60 Hz in America.</source>
+        <translation>El tono del zumbido: 50 Hz en Europa y gran parte de Asia, 60 Hz en América.</translation>
+    </message>
+    <message>
+        <source>Tremolo</source>
+        <translation>Trémolo</translation>
+    </message>
+    <message>
+        <source>Tremolo moves the level, Auto Pan moves the sound from side to side, Vibrato wobbles the pitch.</source>
+        <translation>El trémolo varía el nivel, Auto Pan mueve el sonido de lado a lado y el vibrato hace oscilar el tono.</translation>
+    </message>
+    <message>
+        <source>Tremolo, auto pan or vibrato</source>
+        <translation>Trémolo, auto pan o vibrato</translation>
+    </message>
+    <message>
+        <source>Use one side for both when a microphone was recorded on one channel only.</source>
+        <translation>Usa un lado para ambos cuando un micrófono se grabó en un solo canal.</translation>
+    </message>
+    <message>
+        <source>Vibrato</source>
+        <translation>Vibrato</translation>
+    </message>
+    <message>
+        <source>Waves per second.</source>
+        <translation>Ondas por segundo.</translation>
+    </message>
+    <message>
+        <source>Where the high band begins.</source>
+        <translation>Dónde empieza la banda de agudos.</translation>
+    </message>
+    <message>
+        <source>Where the low band ends.</source>
+        <translation>Dónde termina la banda de graves.</translation>
     </message>
 </context>
 <context>
@@ -7168,6 +7856,18 @@ Gracias por ver</translation>
     <message>
         <source>Name and role slide in at the lower left, and out again</source>
         <translation>El nombre y el cargo entran abajo a la izquierda y vuelven a salir</translation>
+    </message>
+    <message>
+        <source>Distortion</source>
+        <translation>Distorsión</translation>
+    </message>
+    <message>
+        <source>Lens Correction</source>
+        <translation>Corrección de lente</translation>
+    </message>
+    <message>
+        <source>Straighten lines bent by the lens</source>
+        <translation>Endereza las líneas curvadas por la lente</translation>
     </message>
 </context>
 <context>
@@ -11275,6 +11975,178 @@ Gracias por ver</translation>
         <source>Opaque shows the colours as shadertoy.com does. From the shader makes the picture transparent where the shader says so. Automatic takes the shader&apos;s alpha when the Image reads the clip, else it is opaque</source>
         <translation>Opaco muestra los colores como shadertoy.com. Del sombreador hace la imagen transparente donde el sombreador lo indica. Automático usa el alfa del sombreador cuando Image lee el clip; si no, es opaco</translation>
     </message>
+    <message>
+        <source>Steady over Time</source>
+        <translation>Estable en el tiempo</translation>
+    </message>
+    <message>
+        <source>Depth Quality</source>
+        <translation>Calidad de profundidad</translation>
+    </message>
+    <message>
+        <source>Lens Correction</source>
+        <translation>Corrección de lente</translation>
+    </message>
+    <message>
+        <source>6 Blades</source>
+        <translation>6 palas</translation>
+    </message>
+    <message>
+        <source>8 Blades</source>
+        <translation>8 palas</translation>
+    </message>
+    <message>
+        <source>AI tool: adds a light that falls on the shapes of the picture</source>
+        <translation>Herramienta de IA: añade una luz que cae sobre las formas de la imagen</translation>
+    </message>
+    <message>
+        <source>AI tool: blurs by distance, with a focus distance and a depth of field you can animate</source>
+        <translation>Herramienta de IA: desenfoca según la distancia, con distancia de enfoque y profundidad de campo animables</translation>
+    </message>
+    <message>
+        <source>AI tool: shows how far away every point is, or keeps only a range of distances</source>
+        <translation>Herramienta de IA: muestra a qué distancia está cada punto, o conserva solo un rango de distancias</translation>
+    </message>
+    <message>
+        <source>Add Lens Distortion</source>
+        <translation>Añadir distorsión de lente</translation>
+    </message>
+    <message>
+        <source>Aperture</source>
+        <translation>Apertura</translation>
+    </message>
+    <message>
+        <source>Auto Scale</source>
+        <translation>Escalado automático</translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <translation>Cámara</translation>
+    </message>
+    <message>
+        <source>Clean Plate</source>
+        <translation>Placa limpia</translation>
+    </message>
+    <message>
+        <source>Correct the Lens</source>
+        <translation>Corregir la lente</translation>
+    </message>
+    <message>
+        <source>Depth Map</source>
+        <translation>Mapa de profundidad</translation>
+    </message>
+    <message>
+        <source>Depth of Field</source>
+        <translation>Profundidad de campo</translation>
+    </message>
+    <message>
+        <source>Far Limit</source>
+        <translation>Límite lejano</translation>
+    </message>
+    <message>
+        <source>Film Look</source>
+        <translation>Aspecto de película</translation>
+    </message>
+    <message>
+        <source>Film emulation looks: the colours and tones of negative, slide and cinema film</source>
+        <translation>Emulación de película: colores y tonos de negativo, diapositiva y cine</translation>
+    </message>
+    <message>
+        <source>Focal Length</source>
+        <translation>Distancia focal</translation>
+    </message>
+    <message>
+        <source>Focus Distance</source>
+        <translation>Distancia de enfoque</translation>
+    </message>
+    <message>
+        <source>Keep the Range</source>
+        <translation>Conservar el rango</translation>
+    </message>
+    <message>
+        <source>Lens</source>
+        <translation>Lente</translation>
+    </message>
+    <message>
+        <source>Light Color</source>
+        <translation>Color de la luz</translation>
+    </message>
+    <message>
+        <source>Light Distance</source>
+        <translation>Distancia de la luz</translation>
+    </message>
+    <message>
+        <source>Look</source>
+        <translation>Aspecto</translation>
+    </message>
+    <message>
+        <source>Mask of the Range</source>
+        <translation>Máscara del rango</translation>
+    </message>
+    <message>
+        <source>Moving Camera</source>
+        <translation>Cámara en movimiento</translation>
+    </message>
+    <message>
+        <source>Near Limit</source>
+        <translation>Límite cercano</translation>
+    </message>
+    <message>
+        <source>Plate Frame</source>
+        <translation>Fotograma de la placa</translation>
+    </message>
+    <message>
+        <source>Rack Focus</source>
+        <translation>Cambio de foco</translation>
+    </message>
+    <message>
+        <source>Reach</source>
+        <translation>Alcance</translation>
+    </message>
+    <message>
+        <source>Relight</source>
+        <translation>Reiluminar</translation>
+    </message>
+    <message>
+        <source>Removes distortion, dark corners and colour fringes of real lenses, using lens profiles</source>
+        <translation>Quita la distorsión, las esquinas oscuras y los halos de color de lentes reales usando perfiles de lente</translation>
+    </message>
+    <message>
+        <source>Round</source>
+        <translation>Redondo</translation>
+    </message>
+    <message>
+        <source>Straighten Fisheye</source>
+        <translation>Enderezar ojo de pez</translation>
+    </message>
+    <message>
+        <source>Vignetting</source>
+        <translation>Viñeteado</translation>
+    </message>
+    <message>
+        <source>Canon Cinema Gamut</source>
+        <translation>Canon Cinema Gamut</translation>
+    </message>
+    <message>
+        <source>ARRI Wide Gamut 4</source>
+        <translation>ARRI Wide Gamut 4</translation>
+    </message>
+    <message>
+        <source>Canon Log 3</source>
+        <translation>Canon Log 3</translation>
+    </message>
+    <message>
+        <source>ARRI LogC4</source>
+        <translation>ARRI LogC4</translation>
+    </message>
+    <message>
+        <source>Fujifilm F-Log2</source>
+        <translation>Fujifilm F-Log2</translation>
+    </message>
+    <message>
+        <source>Apple Log</source>
+        <translation>Apple Log</translation>
+    </message>
 </context>
 <context>
     <name>kk::ChangeSpeedDialog</name>
@@ -11600,6 +12472,54 @@ Gracias por ver</translation>
         <source>Start timecode:</source>
         <translation>Código de tiempo inicial:</translation>
     </message>
+    <message>
+        <source>Sharpness:</source>
+        <translation>Nitidez:</translation>
+    </message>
+    <message>
+        <source>Camera Raw</source>
+        <translation>Camera Raw</translation>
+    </message>
+    <message>
+        <source>Automatic (from the file)</source>
+        <translation>Automático (del archivo)</translation>
+    </message>
+    <message>
+        <source>What the file was recorded in. Used when the project&apos;s color science is Color managed (Project Settings &gt; Color Management).</source>
+        <translation>En qué se grabó el archivo. Se usa cuando la ciencia de color del proyecto es con gestión de color (Ajustes del proyecto &gt; Gestión de color).</translation>
+    </message>
+    <message>
+        <source>Input color space:</source>
+        <translation>Espacio de color de entrada:</translation>
+    </message>
+    <message>
+        <source>%1x</source>
+        <translation>%1x</translation>
+    </message>
+    <message>
+        <source>AI tool: a model on this computer enlarges a small clip and rebuilds detail. Auto enlarges as much as the timeline needs.</source>
+        <translation>Herramienta de IA: un modelo en este equipo amplía un clip pequeño y reconstruye detalle. Auto amplía tanto como necesite la línea de tiempo.</translation>
+    </message>
+    <message>
+        <source>Super Scale (AI):</source>
+        <translation>Super Scale (IA):</translation>
+    </message>
+    <message>
+        <source>Low</source>
+        <translation>Bajo</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <translation>Medium</translation>
+    </message>
+    <message>
+        <source>High</source>
+        <translation>Alto</translation>
+    </message>
+    <message>
+        <source>How much the edges of the enlarged picture are sharpened.</source>
+        <translation>Cuánto se enfocan los bordes de la imagen ampliada.</translation>
+    </message>
 </context>
 <context>
     <name>kk::ClipColorMenu</name>
@@ -11835,6 +12755,94 @@ Gracias por ver</translation>
     <message>
         <source>Cloned with problems:</source>
         <translation>Clonado con problemas:</translation>
+    </message>
+    <message>
+        <source>Cancelled</source>
+        <translation>Cancelado</translation>
+    </message>
+    <message>
+        <source>Write ASC MHL history (ascmhl folder)</source>
+        <translation>Escribir historial ASC MHL (carpeta ascmhl)</translation>
+    </message>
+    <message>
+        <source>ASC MHL needs xxHash64, MD5, SHA-1 or C4; its copies are always verified</source>
+        <translation>ASC MHL necesita xxHash64, MD5, SHA-1 o C4; sus copias siempre se verifican</translation>
+    </message>
+    <message>
+        <source>Queue</source>
+        <translation>Cola</translation>
+    </message>
+    <message>
+        <source>Job</source>
+        <translation>Trabajo</translation>
+    </message>
+    <message>
+        <source>Status</source>
+        <translation>Estado</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Quitar</translation>
+    </message>
+    <message>
+        <source>Verify ASC MHL...</source>
+        <translation>Verificar ASC MHL...</translation>
+    </message>
+    <message>
+        <source>Add to Queue</source>
+        <translation>Añadir a la cola</translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation>Pausa</translation>
+    </message>
+    <message>
+        <source>Clone Tool: Folder to Verify</source>
+        <translation>Clone Tool: carpeta a verificar</translation>
+    </message>
+    <message>
+        <source>Verified %n file; it matches the history.</source>
+        <translation>Se verificó %n archivo; coincide con el historial.</translation>
+    </message>
+    <message>
+        <source>Verified %n files; all match the history.</source>
+        <translation>Se verificaron %n archivos; todos coinciden con el historial.</translation>
+    </message>
+    <message>
+        <source>Verified with problems:</source>
+        <translation>Verificado con problemas:</translation>
+    </message>
+    <message>
+        <source>Not in the history:</source>
+        <translation>No está en el historial:</translation>
+    </message>
+    <message>
+        <source>Verify %1</source>
+        <translation>Verificar %1</translation>
+    </message>
+    <message>
+        <source>Waiting</source>
+        <translation>En espera</translation>
+    </message>
+    <message>
+        <source>Paused %1%</source>
+        <translation>En pausa %1%</translation>
+    </message>
+    <message>
+        <source>Running %1%</source>
+        <translation>En curso %1%</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Hecho</translation>
+    </message>
+    <message>
+        <source>Failed</source>
+        <translation>Falló</translation>
+    </message>
+    <message>
+        <source>Resume</source>
+        <translation>Reanudar</translation>
     </message>
 </context>
 <context>
@@ -12098,6 +13106,18 @@ Gracias por ver</translation>
         <source>Reset Soft Clip</source>
         <translation>Restablecer Soft Clip</translation>
     </message>
+    <message>
+        <source>Edit</source>
+        <translation>Editar</translation>
+    </message>
+    <message>
+        <source>L.S.</source>
+        <translation>L.S.</translation>
+    </message>
+    <message>
+        <source>H.S.</source>
+        <translation>H.S.</translation>
+    </message>
 </context>
 <context>
     <name>kk::ColorGallery</name>
@@ -12281,6 +13301,14 @@ Gracias por ver</translation>
             <numerusform>Fotograma fijo %1: %n nodo</numerusform>
             <numerusform>Fotograma fijo %1: %n nodos</numerusform>
         </translation>
+    </message>
+    <message>
+        <source>No stills yet. Grab Still keeps the current frame and its grade here.</source>
+        <translation>Aún no hay imágenes fijas. Capturar imagen fija guarda aquí el fotograma actual y su etalonaje.</translation>
+    </message>
+    <message>
+        <source>Match Clip Colors to This Still…</source>
+        <translation>Igualar colores del clip a esta imagen fija…</translation>
     </message>
 </context>
 <context>
@@ -12683,6 +13711,14 @@ Gracias por ver</translation>
         <comment>video effects marker</comment>
         <translation>FX</translation>
     </message>
+    <message>
+        <source>Add Effect</source>
+        <translation>Añadir efecto</translation>
+    </message>
+    <message>
+        <source>Remove Effects</source>
+        <translation>Quitar efectos</translation>
+    </message>
 </context>
 <context>
     <name>kk::ColorPage</name>
@@ -13006,12 +14042,32 @@ Gracias por ver</translation>
         <source>Correct the picture from a ColorChecker chart in it: put the grid on the chart, choose the gammas and press Match.</source>
         <translation>Corrige la imagen a partir de una carta ColorChecker: coloque la rejilla sobre la carta, elija las gammas y pulse Igualar.</translation>
     </message>
+    <message>
+        <source>Camera Raw</source>
+        <translation>Camera Raw</translation>
+    </message>
+    <message>
+        <source>Magic Mask</source>
+        <translation>Magic Mask</translation>
+    </message>
+    <message>
+        <source>Outline a person or object (Optional AI) and follow it through the clip; the mask limits the current node.</source>
+        <translation>Delimita una persona u objeto (IA opcional) y síguelo por el clip; la máscara limita el nodo actual.</translation>
+    </message>
+    <message>
+        <source>How the camera RAW clip is developed: white balance, exposure, highlights, shadows, sharpness and decode quality.</source>
+        <translation>Cómo se revela el clip RAW de cámara: balance de blancos, exposición, altas luces, sombras, nitidez y calidad de decodificación.</translation>
+    </message>
 </context>
 <context>
     <name>kk::ColorPickOverlay</name>
     <message>
         <source>Pick Color</source>
         <translation>Elegir color</translation>
+    </message>
+    <message>
+        <source>Pick Focus</source>
+        <translation>Elegir foco</translation>
     </message>
 </context>
 <context>
@@ -13609,6 +14665,10 @@ Gracias por ver</translation>
         <source>Gaussian blur in pixels, to calm noise</source>
         <translation>Desenfoque gaussiano en píxeles, para calmar el ruido</translation>
     </message>
+    <message>
+        <source>Select a corrector node and one of its windows to track.</source>
+        <translation>Selecciona un nodo corrector y una de sus ventanas para hacer tracking.</translation>
+    </message>
 </context>
 <context>
     <name>kk::ColorViewerOverlay</name>
@@ -14153,6 +15213,30 @@ Gracias por ver</translation>
         <source>Position (Center X and Y)</source>
         <translation>Posición (Centro X e Y)</translation>
     </message>
+    <message>
+        <source>Lock the node: a locked node cannot be changed</source>
+        <translation>Bloquear el nodo: un nodo bloqueado no se puede cambiar</translation>
+    </message>
+    <message>
+        <source>Tools</source>
+        <translation>Herramientas</translation>
+    </message>
+    <message>
+        <source>Modifiers</source>
+        <translation>Modificadores</translation>
+    </message>
+    <message>
+        <source>Animation %1</source>
+        <translation>Animación %1</translation>
+    </message>
+    <message>
+        <source>Keep Keys</source>
+        <translation>Conservar claves</translation>
+    </message>
+    <message>
+        <source>Add the track to the keyframes the node already has instead of replacing them</source>
+        <translation>Añadir el tracking a los fotogramas clave que ya tiene el nodo en vez de sustituirlos</translation>
+    </message>
 </context>
 <context>
     <name>kk::CompSession</name>
@@ -14390,6 +15474,34 @@ Gracias por ver</translation>
     <message>
         <source>At the end of the clip range: Loop, Ping-pong or play Once (click to change)</source>
         <translation>Al final del rango del clip: Bucle, Ping-pong o reproducir Una vez (clic para cambiar)</translation>
+    </message>
+    <message>
+        <source>First frame of the clip range</source>
+        <translation>Primer fotograma del rango del clip</translation>
+    </message>
+    <message>
+        <source>Last frame of the clip range</source>
+        <translation>Último fotograma del rango del clip</translation>
+    </message>
+    <message>
+        <source>Go to the first frame of the clip range</source>
+        <translation>Ir al primer fotograma del rango del clip</translation>
+    </message>
+    <message>
+        <source>Play the clip range backwards</source>
+        <translation>Reproducir el rango del clip hacia atrás</translation>
+    </message>
+    <message>
+        <source>Go to the last frame of the clip range</source>
+        <translation>Ir al último fotograma del rango del clip</translation>
+    </message>
+    <message>
+        <source>Viewer quality: HiQ, Motion Blur, Proxy, Auto Proxy, Cache</source>
+        <translation>Calidad del visor: HiQ, desenfoque de movimiento, proxy, proxy auto, caché</translation>
+    </message>
+    <message>
+        <source>At the end of the clip range: Loop, Ping-pong or play Once (click to change). Now: %1</source>
+        <translation>Al final del rango del clip: bucle, ping-pong o una vez (clic para cambiar). Ahora: %1</translation>
     </message>
 </context>
 <context>
@@ -14654,6 +15766,22 @@ Gracias por ver</translation>
         <source>Front</source>
         <translation>Frente</translation>
     </message>
+    <message>
+        <source>Channels</source>
+        <translation>Canales</translation>
+    </message>
+    <message>
+        <source>[Main]: %1x%2</source>
+        <translation>[Principal]: %1x%2</translation>
+    </message>
+    <message>
+        <source>More viewer options</source>
+        <translation>Más opciones del visor</translation>
+    </message>
+    <message>
+        <source>Buffer</source>
+        <translation>Búfer</translation>
+    </message>
 </context>
 <context>
     <name>kk::CompViewerOverlay</name>
@@ -14740,6 +15868,14 @@ Gracias por ver</translation>
     <message>
         <source>Shadertoy Mouse</source>
         <translation>Ratón de Shadertoy</translation>
+    </message>
+    <message>
+        <source>Delete Points</source>
+        <translation>Eliminar puntos</translation>
+    </message>
+    <message>
+        <source>Draw Polygon</source>
+        <translation>Dibujar polígono</translation>
     </message>
 </context>
 <context>
@@ -14855,6 +15991,10 @@ Gracias por ver</translation>
     <message>
         <source>Nodes</source>
         <translation>Nodos</translation>
+    </message>
+    <message>
+        <source>More node options</source>
+        <translation>Más opciones de nodo</translation>
     </message>
 </context>
 <context>
@@ -15266,6 +16406,22 @@ Gracias por ver</translation>
     <message>
         <source>&quot;%1&quot; is not a timecode.</source>
         <translation>«%1» no es un código de tiempo.</translation>
+    </message>
+    <message>
+        <source>Timeline</source>
+        <translation>Línea de tiempo</translation>
+    </message>
+    <message>
+        <source>The timeline that will be rendered; click the ruler to choose the frame shown in the viewer.</source>
+        <translation>La línea de tiempo que se renderizará; haz clic en la regla para elegir el fotograma del visor.</translation>
+    </message>
+    <message>
+        <source>The project cannot be written to the temporary folder.</source>
+        <translation>No se puede escribir el proyecto en la carpeta temporal.</translation>
+    </message>
+    <message>
+        <source>Individual clips render on this computer only. Choose This Computer under &quot;Render on&quot;.</source>
+        <translation>Los clips individuales solo se renderizan en este equipo. Elige Este equipo en &quot;Renderizar en&quot;.</translation>
     </message>
 </context>
 <context>
@@ -15756,6 +16912,14 @@ Gracias por ver</translation>
         <source>Keyframes</source>
         <translation>Fotogramas clave</translation>
     </message>
+    <message>
+        <source>Transcript</source>
+        <translation>Transcripción</translation>
+    </message>
+    <message>
+        <source>Online Resources</source>
+        <translation>Recursos en línea</translation>
+    </message>
 </context>
 <context>
     <name>kk::EditingPage</name>
@@ -15982,6 +17146,26 @@ Gracias por ver</translation>
     <message>
         <source>On: the length of a transition is an overlap of the two clips. Making it longer pulls the second clip and everything after it to the left, making it shorter pushes them to the right, while you drag the edge or change the duration in the Inspector. Off: the length changes only the transition, as in DaVinci Resolve.</source>
         <translation>Activado: la duración de una transición es un solapamiento de los dos clips. Alargarla tira del segundo clip y de todo lo que sigue hacia la izquierda, acortarla los empuja hacia la derecha, al arrastrar el borde o al cambiar la duración en el Inspector. Desactivado: la duración solo cambia la transición, como en DaVinci Resolve.</translation>
+    </message>
+    <message>
+        <source>Tools</source>
+        <translation>Herramientas</translation>
+    </message>
+    <message>
+        <source>Holding a tool key switches back on release</source>
+        <translation>Mantener la tecla de una herramienta vuelve a la anterior al soltar</translation>
+    </message>
+    <message>
+        <source>On: a short press of a tool&apos;s key selects the tool; holding the key uses it only until you let go. Off: every press selects the tool.</source>
+        <translation>Activado: una pulsación breve de la tecla de una herramienta la selecciona; si mantiene la tecla, la usa solo hasta soltarla. Desactivado: cada pulsación selecciona la herramienta.</translation>
+    </message>
+    <message>
+        <source>Zoom (wheel zooms, Ctrl scrolls time, Alt scrolls tracks)</source>
+        <translation>Zoom (la rueda hace zoom, Ctrl desplaza el tiempo, Alt las pistas)</translation>
+    </message>
+    <message>
+        <source>The wheel alone zooms the timeline; Ctrl scrolls in time, Alt scrolls the tracks, Shift changes the track height.</source>
+        <translation>La rueda sola hace zoom en la línea de tiempo; Ctrl desplaza en el tiempo, Alt las pistas y Mayús cambia la altura de las pistas.</translation>
     </message>
 </context>
 <context>
@@ -20800,6 +21984,866 @@ Gracias por ver</translation>
         <source>Long horizontal blue streaks and faint ghosts from the bright lights, like an anamorphic lens</source>
         <translation>Largas franjas azules horizontales y reflejos tenues de las luces brillantes, como en una lente anamórfica</translation>
     </message>
+    <message>
+        <source>Roughness</source>
+        <translation>Rugosidad</translation>
+    </message>
+    <message>
+        <source>Above this level the band is turned down. 0 is never reached.</source>
+        <translation>Por encima de este nivel se atenúa la banda. 0 nunca se alcanza.</translation>
+    </message>
+    <message>
+        <source>Auto Pan</source>
+        <translation>Auto Pan</translation>
+    </message>
+    <message>
+        <source>Balance</source>
+        <translation>Balance</translation>
+    </message>
+    <message>
+        <source>Channels</source>
+        <translation>Canales</translation>
+    </message>
+    <message>
+        <source>Compress the lows, mids and highs each on their own</source>
+        <translation>Comprime graves, medios y agudos por separado</translation>
+    </message>
+    <message>
+        <source>De-Hummer</source>
+        <translation>Eliminador de zumbido</translation>
+    </message>
+    <message>
+        <source>Harmonics</source>
+        <translation>Armónicos</translation>
+    </message>
+    <message>
+        <source>High Ratio</source>
+        <translation>Relación de agudos</translation>
+    </message>
+    <message>
+        <source>High Threshold</source>
+        <translation>Umbral de agudos</translation>
+    </message>
+    <message>
+        <source>How deep the cuts are. 0 leaves the sound as it is.</source>
+        <translation>Profundidad de los cortes. 0 deja el sonido como está.</translation>
+    </message>
+    <message>
+        <source>How fast the bands are turned down.</source>
+        <translation>Con qué rapidez se atenúan las bandas.</translation>
+    </message>
+    <message>
+        <source>How fast they come back.</source>
+        <translation>Con qué rapidez vuelven.</translation>
+    </message>
+    <message>
+        <source>How many overtones are cut as well. A buzzing hum needs more.</source>
+        <translation>Cuántos armónicos se cortan además. Un zumbido áspero necesita más.</translation>
+    </message>
+    <message>
+        <source>How strong the effect is. 0 leaves the sound as it is.</source>
+        <translation>La intensidad del efecto. 0 deja el sonido como está.</translation>
+    </message>
+    <message>
+        <source>How strongly the band is held back above the threshold.</source>
+        <translation>Cuánto se contiene la banda por encima del umbral.</translation>
+    </message>
+    <message>
+        <source>Left on Both Sides</source>
+        <translation>Izquierdo en ambos lados</translation>
+    </message>
+    <message>
+        <source>Level of the band after compression.</source>
+        <translation>Nivel de la banda tras la compresión.</translation>
+    </message>
+    <message>
+        <source>Low / Mid</source>
+        <translation>Graves / medios</translation>
+    </message>
+    <message>
+        <source>Low Ratio</source>
+        <translation>Relación de graves</translation>
+    </message>
+    <message>
+        <source>Low Threshold</source>
+        <translation>Umbral de graves</translation>
+    </message>
+    <message>
+        <source>Lowers one side: below 0 the right one, above 0 the left one.</source>
+        <translation>Atenúa un lado: por debajo de 0 el derecho, por encima de 0 el izquierdo.</translation>
+    </message>
+    <message>
+        <source>Mid / High</source>
+        <translation>Medios / agudos</translation>
+    </message>
+    <message>
+        <source>Mid Ratio</source>
+        <translation>Relación de medios</translation>
+    </message>
+    <message>
+        <source>Mid Threshold</source>
+        <translation>Umbral de medios</translation>
+    </message>
+    <message>
+        <source>Modulation</source>
+        <translation>Modulación</translation>
+    </message>
+    <message>
+        <source>Mono</source>
+        <translation>Mono</translation>
+    </message>
+    <message>
+        <source>Multiband Compressor</source>
+        <translation>Compresor multibanda</translation>
+    </message>
+    <message>
+        <source>Repair how the left and right channels are used</source>
+        <translation>Repara cómo se usan los canales izquierdo y derecho</translation>
+    </message>
+    <message>
+        <source>Right on Both Sides</source>
+        <translation>Derecho en ambos lados</translation>
+    </message>
+    <message>
+        <source>Stereo</source>
+        <translation>Estéreo</translation>
+    </message>
+    <message>
+        <source>Stereo Fixer</source>
+        <translation>Corrector estéreo</translation>
+    </message>
+    <message>
+        <source>Swap Left and Right</source>
+        <translation>Intercambiar izquierdo y derecho</translation>
+    </message>
+    <message>
+        <source>Take mains hum and its overtones out of a recording</source>
+        <translation>Quita de una grabación el zumbido de red y sus armónicos</translation>
+    </message>
+    <message>
+        <source>The pitch of the hum: 50 Hz in Europe and much of Asia, 60 Hz in America.</source>
+        <translation>El tono del zumbido: 50 Hz en Europa y gran parte de Asia, 60 Hz en América.</translation>
+    </message>
+    <message>
+        <source>Tremolo</source>
+        <translation>Trémolo</translation>
+    </message>
+    <message>
+        <source>Tremolo moves the level, Auto Pan moves the sound from side to side, Vibrato wobbles the pitch.</source>
+        <translation>El trémolo varía el nivel, Auto Pan mueve el sonido de lado a lado y el vibrato hace oscilar el tono.</translation>
+    </message>
+    <message>
+        <source>Tremolo, auto pan or vibrato</source>
+        <translation>Trémolo, auto pan o vibrato</translation>
+    </message>
+    <message>
+        <source>Use one side for both when a microphone was recorded on one channel only.</source>
+        <translation>Usa un lado para ambos cuando un micrófono se grabó en un solo canal.</translation>
+    </message>
+    <message>
+        <source>Vibrato</source>
+        <translation>Vibrato</translation>
+    </message>
+    <message>
+        <source>Waves per second.</source>
+        <translation>Ondas por segundo.</translation>
+    </message>
+    <message>
+        <source>Where the high band begins.</source>
+        <translation>Dónde empieza la banda de agudos.</translation>
+    </message>
+    <message>
+        <source>Where the low band ends.</source>
+        <translation>Dónde termina la banda de graves.</translation>
+    </message>
+    <message>
+        <source>Lens Correction</source>
+        <translation>Corrección de lente</translation>
+    </message>
+    <message>
+        <source>Straighten lines bent by the lens</source>
+        <translation>Endereza las líneas curvadas por la lente</translation>
+    </message>
+    <message>
+        <source>6 Blades</source>
+        <translation>6 palas</translation>
+    </message>
+    <message>
+        <source>8 Blades</source>
+        <translation>8 palas</translation>
+    </message>
+    <message>
+        <source>AI tool: adds a light that falls on the shapes of the picture</source>
+        <translation>Herramienta de IA: añade una luz que cae sobre las formas de la imagen</translation>
+    </message>
+    <message>
+        <source>AI tool: blurs by distance, with a focus distance and a depth of field you can animate</source>
+        <translation>Herramienta de IA: desenfoca según la distancia, con distancia de enfoque y profundidad de campo animables</translation>
+    </message>
+    <message>
+        <source>AI tool: shows how far away every point is, or keeps only a range of distances</source>
+        <translation>Herramienta de IA: muestra a qué distancia está cada punto, o conserva solo un rango de distancias</translation>
+    </message>
+    <message>
+        <source>Add Lens Distortion</source>
+        <translation>Añadir distorsión de lente</translation>
+    </message>
+    <message>
+        <source>Aperture</source>
+        <translation>Apertura</translation>
+    </message>
+    <message>
+        <source>Auto Scale</source>
+        <translation>Escalado automático</translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <translation>Cámara</translation>
+    </message>
+    <message>
+        <source>Clean Plate</source>
+        <translation>Placa limpia</translation>
+    </message>
+    <message>
+        <source>Correct the Lens</source>
+        <translation>Corregir la lente</translation>
+    </message>
+    <message>
+        <source>Depth Map</source>
+        <translation>Mapa de profundidad</translation>
+    </message>
+    <message>
+        <source>Depth of Field</source>
+        <translation>Profundidad de campo</translation>
+    </message>
+    <message>
+        <source>Far Limit</source>
+        <translation>Límite lejano</translation>
+    </message>
+    <message>
+        <source>Film Look</source>
+        <translation>Aspecto de película</translation>
+    </message>
+    <message>
+        <source>Film emulation looks: the colours and tones of negative, slide and cinema film</source>
+        <translation>Emulación de película: colores y tonos de negativo, diapositiva y cine</translation>
+    </message>
+    <message>
+        <source>Focal Length</source>
+        <translation>Distancia focal</translation>
+    </message>
+    <message>
+        <source>Focus Distance</source>
+        <translation>Distancia de enfoque</translation>
+    </message>
+    <message>
+        <source>Keep the Range</source>
+        <translation>Conservar el rango</translation>
+    </message>
+    <message>
+        <source>Lens</source>
+        <translation>Lente</translation>
+    </message>
+    <message>
+        <source>Light Color</source>
+        <translation>Color de la luz</translation>
+    </message>
+    <message>
+        <source>Light Distance</source>
+        <translation>Distancia de la luz</translation>
+    </message>
+    <message>
+        <source>Look</source>
+        <translation>Aspecto</translation>
+    </message>
+    <message>
+        <source>Mask of the Range</source>
+        <translation>Máscara del rango</translation>
+    </message>
+    <message>
+        <source>Moving Camera</source>
+        <translation>Cámara en movimiento</translation>
+    </message>
+    <message>
+        <source>Near Limit</source>
+        <translation>Límite cercano</translation>
+    </message>
+    <message>
+        <source>Plate Frame</source>
+        <translation>Fotograma de la placa</translation>
+    </message>
+    <message>
+        <source>Rack Focus</source>
+        <translation>Cambio de foco</translation>
+    </message>
+    <message>
+        <source>Reach</source>
+        <translation>Alcance</translation>
+    </message>
+    <message>
+        <source>Relight</source>
+        <translation>Reiluminar</translation>
+    </message>
+    <message>
+        <source>Removes distortion, dark corners and colour fringes of real lenses, using lens profiles</source>
+        <translation>Quita la distorsión, las esquinas oscuras y los halos de color de lentes reales usando perfiles de lente</translation>
+    </message>
+    <message>
+        <source>Round</source>
+        <translation>Redondo</translation>
+    </message>
+    <message>
+        <source>Straighten Fisheye</source>
+        <translation>Enderezar ojo de pez</translation>
+    </message>
+    <message>
+        <source>Vignetting</source>
+        <translation>Viñeteado</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Quitar</translation>
+    </message>
+    <message>
+        <source>Rising Text</source>
+        <translation>Texto ascendente</translation>
+    </message>
+    <message>
+        <source>The letters come up one after another, and fade at the end</source>
+        <translation>Las letras suben una tras otra y se funden al final</translation>
+    </message>
+    <message>
+        <source>Words that pop</source>
+        <translation>Palabras que saltan</translation>
+    </message>
+    <message>
+        <source>Popping Words</source>
+        <translation>Palabras saltarinas</translation>
+    </message>
+    <message>
+        <source>One word pops up after another</source>
+        <translation>Las palabras aparecen de golpe una tras otra</translation>
+    </message>
+    <message>
+        <source>Sliding Lower Third</source>
+        <translation>Tercio inferior deslizante</translation>
+    </message>
+    <message>
+        <source>Name and role slide in at the lower left, and out again</source>
+        <translation>El nombre y el cargo entran abajo a la izquierda y vuelven a salir</translation>
+    </message>
+    <message>
+        <source>Noise Texture</source>
+        <translation>Textura de ruido</translation>
+    </message>
+    <message>
+        <source>Perlin, simplex, Worley or value noise with layered detail, as colors, grey or an alpha matte; it drifts on its own and Evolution animates it further</source>
+        <translation>Ruido Perlin, simplex, Worley o de valor con detalle en capas, en colores, gris o como matte alfa; evoluciona solo y Evolución lo anima aún más</translation>
+    </message>
+    <message>
+        <source>Noise Type</source>
+        <translation>Tipo de ruido</translation>
+    </message>
+    <message>
+        <source>Perlin</source>
+        <translation>Perlin</translation>
+    </message>
+    <message>
+        <source>Simplex</source>
+        <translation>Simplex</translation>
+    </message>
+    <message>
+        <source>Worley (Cells)</source>
+        <translation>Worley (celdas)</translation>
+    </message>
+    <message>
+        <source>Value</source>
+        <translation>Valor</translation>
+    </message>
+    <message>
+        <source>Color Ramp</source>
+        <translation>Rampa de color</translation>
+    </message>
+    <message>
+        <source>Two Colors</source>
+        <translation>Dos colores</translation>
+    </message>
+    <message>
+        <source>Grey (Matte)</source>
+        <translation>Gris (matte)</translation>
+    </message>
+    <message>
+        <source>Alpha (Matte)</source>
+        <translation>Alfa (matte)</translation>
+    </message>
+    <message>
+        <source>Low Color</source>
+        <translation>Color bajo</translation>
+    </message>
+    <message>
+        <source>Middle Color</source>
+        <translation>Color medio</translation>
+    </message>
+    <message>
+        <source>High Color</source>
+        <translation>Color alto</translation>
+    </message>
+    <message>
+        <source>Octaves</source>
+        <translation>Octavas</translation>
+    </message>
+    <message>
+        <source>Evolve Speed</source>
+        <translation>Velocidad de evolución</translation>
+    </message>
+    <message>
+        <source>Luma Wipe</source>
+        <translation>Cortinilla de luma</translation>
+    </message>
+    <message>
+        <source>A grayscale picture decides the order in which the next clip appears: dark parts first</source>
+        <translation>Una imagen en escala de grises decide el orden en que aparece el siguiente clip: primero las zonas oscuras</translation>
+    </message>
+    <message>
+        <source>Pattern</source>
+        <translation>Patrón</translation>
+    </message>
+    <message>
+        <source>Radial</source>
+        <translation>Radial</translation>
+    </message>
+    <message>
+        <source>Clock</source>
+        <translation>Reloj</translation>
+    </message>
+    <message>
+        <source>Diamond</source>
+        <translation>Rombo</translation>
+    </message>
+    <message>
+        <source>Bars</source>
+        <translation>Barras</translation>
+    </message>
+    <message>
+        <source>Image File</source>
+        <translation>Archivo de imagen</translation>
+    </message>
+    <message>
+        <source>Image</source>
+        <translation>Imagen</translation>
+    </message>
+    <message>
+        <source>Pictures (*.png *.jpg *.jpeg *.bmp *.tif *.tiff *.webp *.svg);;All files (*)</source>
+        <translation>Imágenes (*.png *.jpg *.jpeg *.bmp *.tif *.tiff *.webp *.svg);;Todos los archivos (*)</translation>
+    </message>
+    <message>
+        <source>Lens Flare Wipe</source>
+        <translation>Cortinilla con destello de lente</translation>
+    </message>
+    <message>
+        <source>A lens flare runs across the frame and uncovers the next clip behind it</source>
+        <translation>Un destello de lente cruza el cuadro y descubre el siguiente clip tras él</translation>
+    </message>
+    <message>
+        <source>Flare Brightness</source>
+        <translation>Brillo del destello</translation>
+    </message>
+    <message>
+        <source>Flare Size</source>
+        <translation>Tamaño del destello</translation>
+    </message>
+    <message>
+        <source>Flare Offset</source>
+        <translation>Desplazamiento del destello</translation>
+    </message>
+    <message>
+        <source>Flare Color</source>
+        <translation>Color del destello</translation>
+    </message>
+    <message>
+        <source>Ripple Dissolve</source>
+        <translation>Disolución con ondas</translation>
+    </message>
+    <message>
+        <source>The next clip spreads from a point as ripples that bend both pictures</source>
+        <translation>El siguiente clip se extiende desde un punto como ondas que deforman ambas imágenes</translation>
+    </message>
+    <message>
+        <source>Ripple Strength</source>
+        <translation>Fuerza de las ondas</translation>
+    </message>
+    <message>
+        <source>Ripples</source>
+        <translation>Ondas</translation>
+    </message>
+    <message>
+        <source>Light Leak</source>
+        <translation>Fuga de luz</translation>
+    </message>
+    <message>
+        <source>Warm light leaks in over the cut and fades away, like film struck by daylight</source>
+        <translation>Una luz cálida se filtra sobre el corte y se desvanece, como una película velada por la luz del día</translation>
+    </message>
+    <message>
+        <source>Leak Color</source>
+        <translation>Color de la fuga</translation>
+    </message>
+    <message>
+        <source>Data Glitch</source>
+        <translation>Glitch de datos</translation>
+    </message>
+    <message>
+        <source>Strips and blocks of the picture jump and split into colors while the clips swap</source>
+        <translation>Franjas y bloques de la imagen saltan y se separan en colores mientras cambian los clips</translation>
+    </message>
+    <message>
+        <source>Strips</source>
+        <translation>Franjas</translation>
+    </message>
+    <message>
+        <source>Blur Symmetry</source>
+        <translation>Simetría del desenfoque</translation>
+    </message>
+    <message>
+        <source>Symmetric</source>
+        <translation>Simétrico</translation>
+    </message>
+    <message>
+        <source>Anti-Clockwise</source>
+        <translation>En sentido antihorario</translation>
+    </message>
+    <message>
+        <source>Center Exclusion</source>
+        <translation>Exclusión del centro</translation>
+    </message>
+    <message>
+        <source>A colored border around the clip&apos;s shape (titles, keyed or scaled-down clips), round at any width; optional gradient colors and animated noise on its edge for fire-like looks</source>
+        <translation>Un borde de color alrededor de la forma del clip (títulos, clips con clave o reducidos), redondo con cualquier grosor; opcionalmente colores en degradado y ruido animado en el borde para efectos de fuego</translation>
+    </message>
+    <message>
+        <source>Gang</source>
+        <translation>Enlazar</translation>
+    </message>
+    <message>
+        <source>Red Distortion</source>
+        <translation>Distorsión del rojo</translation>
+    </message>
+    <message>
+        <source>Blue Distortion</source>
+        <translation>Distorsión del azul</translation>
+    </message>
+    <message>
+        <source>Fine Adjustment</source>
+        <translation>Ajuste fino</translation>
+    </message>
+    <message>
+        <source>Color Mode</source>
+        <translation>Modo de color</translation>
+    </message>
+    <message>
+        <source>Solid</source>
+        <translation>Sólido</translation>
+    </message>
+    <message>
+        <source>Gradient</source>
+        <translation>Degradado</translation>
+    </message>
+    <message>
+        <source>Gradient Direction</source>
+        <translation>Dirección del degradado</translation>
+    </message>
+    <message>
+        <source>Across the width</source>
+        <translation>A lo ancho</translation>
+    </message>
+    <message>
+        <source>Along the stroke</source>
+        <translation>A lo largo del trazo</translation>
+    </message>
+    <message>
+        <source>Gradient Angle</source>
+        <translation>Ángulo del degradado</translation>
+    </message>
+    <message>
+        <source>Gradient Offset</source>
+        <translation>Desplazamiento del degradado</translation>
+    </message>
+    <message>
+        <source>Gradient Colors</source>
+        <translation>Colores del degradado</translation>
+    </message>
+    <message>
+        <source>Color 4</source>
+        <translation>Color 4</translation>
+    </message>
+    <message>
+        <source>Noise Amount</source>
+        <translation>Cantidad de ruido</translation>
+    </message>
+    <message>
+        <source>Noise Size</source>
+        <translation>Tamaño del ruido</translation>
+    </message>
+    <message>
+        <source>Noise Speed</source>
+        <translation>Velocidad del ruido</translation>
+    </message>
+    <message>
+        <source>Noise Detail</source>
+        <translation>Detalle del ruido</translation>
+    </message>
+    <message>
+        <source>Noise Seed</source>
+        <translation>Semilla del ruido</translation>
+    </message>
+    <message>
+        <source>Edge Behavior</source>
+        <translation>Comportamiento del borde</translation>
+    </message>
+    <message>
+        <source>Black</source>
+        <translation>Negro</translation>
+    </message>
+    <message>
+        <source>Reflect</source>
+        <translation>Reflejar</translation>
+    </message>
+    <message>
+        <source>Wrap Around</source>
+        <translation>Envolver</translation>
+    </message>
+    <message>
+        <source>Replicate</source>
+        <translation>Replicar</translation>
+    </message>
+    <message>
+        <source>Anamorphic Flare</source>
+        <translation>Destello anamórfico</translation>
+    </message>
+    <message>
+        <source>Lens Water Drops</source>
+        <translation>Gotas de agua en la lente</translation>
+    </message>
+    <message>
+        <source>Water drops on the lens: each one shows the picture upside down, the picture around them is out of focus, and they can run down the glass</source>
+        <translation>Gotas de agua en la lente: cada una muestra la imagen al revés, la imagen a su alrededor está desenfocada y pueden resbalar por el cristal</translation>
+    </message>
+    <message>
+        <source>Size Variation</source>
+        <translation>Variación de tamaño</translation>
+    </message>
+    <message>
+        <source>Refraction</source>
+        <translation>Refracción</translation>
+    </message>
+    <message>
+        <source>Blur Behind</source>
+        <translation>Desenfoque detrás</translation>
+    </message>
+    <message>
+        <source>Slide Down</source>
+        <translation>Deslizar hacia abajo</translation>
+    </message>
+    <message>
+        <source>Slide Speed</source>
+        <translation>Velocidad de deslizamiento</translation>
+    </message>
+    <message>
+        <source>Color Variation</source>
+        <translation>Variación de color</translation>
+    </message>
+    <message>
+        <source>Axis Rotation</source>
+        <translation>Rotación del eje</translation>
+    </message>
+    <message>
+        <source>Blur Direction</source>
+        <translation>Dirección del desenfoque</translation>
+    </message>
+    <message>
+        <source>Both Directions</source>
+        <translation>Ambas direcciones</translation>
+    </message>
+    <message>
+        <source>From Previous Frame</source>
+        <translation>Desde el fotograma anterior</translation>
+    </message>
+    <message>
+        <source>Towards Next Frame</source>
+        <translation>Hacia el siguiente fotograma</translation>
+    </message>
+    <message>
+        <source>Motion Range</source>
+        <translation>Rango de movimiento</translation>
+    </message>
+    <message>
+        <source>Small</source>
+        <translation>Pequeño</translation>
+    </message>
+    <message>
+        <source>Large</source>
+        <translation>Grande</translation>
+    </message>
+    <message>
+        <source>Temporal Noise Reduction</source>
+        <translation>Reducción de ruido temporal</translation>
+    </message>
+    <message>
+        <source>Averages the frame with the frames around it where they agree, so noise that changes from frame to frame fades and moving edges stay sharp</source>
+        <translation>Promedia el fotograma con los fotogramas cercanos donde coinciden: el ruido que cambia de un fotograma a otro desaparece y los bordes en movimiento siguen nítidos</translation>
+    </message>
+    <message>
+        <source>Frames</source>
+        <translation>Fotogramas</translation>
+    </message>
+    <message>
+        <source>Faster</source>
+        <translation>Más rápido</translation>
+    </message>
+    <message>
+        <source>Better</source>
+        <translation>Mejor</translation>
+    </message>
+    <message>
+        <source>The Region Below</source>
+        <translation>La región de abajo</translation>
+    </message>
+    <message>
+        <source>The Magic Mask Subject</source>
+        <translation>El sujeto de la Magic Mask</translation>
+    </message>
+    <message>
+        <source>Grow Magic Mask</source>
+        <translation>Expandir Magic Mask</translation>
+    </message>
+    <message>
+        <source>Surrounding Frames</source>
+        <translation>Fotogramas cercanos</translation>
+    </message>
+    <message>
+        <source>AI Fill</source>
+        <translation>Relleno con IA</translation>
+    </message>
+    <message>
+        <source>Shader</source>
+        <translation>Shader</translation>
+    </message>
+    <message>
+        <source>The tabs of a Shadertoy: Image, Common and Buffer A to D, each with the source of its iChannel0 to iChannel3. Paste the text of a tab into it, or a whole Shadertoy JSON export into the Image tab to fill every tab</source>
+        <translation>Las pestañas de un Shadertoy: Image, Common y Buffer A a D, cada una con el origen de sus canales iChannel0 a iChannel3. Pegue el texto de una pestaña en la pestaña del mismo nombre, o una exportación JSON completa de Shadertoy en Image para rellenar todas las pestañas</translation>
+    </message>
+    <message>
+        <source>Mouse X</source>
+        <translation>Ratón X</translation>
+    </message>
+    <message>
+        <source>Mouse Y</source>
+        <translation>Ratón Y</translation>
+    </message>
+    <message>
+        <source>Mouse Pressed</source>
+        <translation>Ratón pulsado</translation>
+    </message>
+    <message>
+        <source>Time Speed</source>
+        <translation>Velocidad del tiempo</translation>
+    </message>
+    <message>
+        <source>Time Offset</source>
+        <translation>Desfase de tiempo</translation>
+    </message>
+    <message>
+        <source>Alpha</source>
+        <translation>Alfa</translation>
+    </message>
+    <message>
+        <source>Opaque</source>
+        <translation>Opaco</translation>
+    </message>
+    <message>
+        <source>From the shader</source>
+        <translation>Del sombreador</translation>
+    </message>
+    <message>
+        <source>Opaque shows the colours as shadertoy.com does. From the shader makes the picture transparent where the shader says so. Automatic takes the shader&apos;s alpha when the Image reads the clip, else it is opaque</source>
+        <translation>Opaco muestra los colores como shadertoy.com. Del sombreador hace la imagen transparente donde el sombreador lo indica. Automático usa el alfa del sombreador cuando Image lee el clip; si no, es opaco</translation>
+    </message>
+    <message>
+        <source>iChannel%1 Picture</source>
+        <translation>Imagen de iChannel%1</translation>
+    </message>
+    <message>
+        <source>Pictures (*.png *.jpg *.jpeg *.bmp *.tif *.tiff *.webp *.exr);;All files (*)</source>
+        <translation>Imágenes (*.png *.jpg *.jpeg *.bmp *.tif *.tiff *.webp *.exr);;Todos los archivos (*)</translation>
+    </message>
+    <message>
+        <source>A picture file or a still of the media pool for iChannel%1; empty is black. On the Compositing page a picture connected to the iChannel%1 input of the node is used instead</source>
+        <translation>Un archivo de imagen o una imagen fija del banco de medios para iChannel%1; vacío es negro. En la página Composición se usa en su lugar una imagen conectada a la entrada iChannel%1 del nodo</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>Predeterminado</translation>
+    </message>
+    <message>
+        <source>Picture 1</source>
+        <translation>Imagen 1</translation>
+    </message>
+    <message>
+        <source>Picture 2</source>
+        <translation>Imagen 2</translation>
+    </message>
+    <message>
+        <source>Picture 3</source>
+        <translation>Imagen 3</translation>
+    </message>
+    <message>
+        <source>Buffer A</source>
+        <translation>Buffer A</translation>
+    </message>
+    <message>
+        <source>Buffer B</source>
+        <translation>Buffer B</translation>
+    </message>
+    <message>
+        <source>Buffer C</source>
+        <translation>Buffer C</translation>
+    </message>
+    <message>
+        <source>Buffer D</source>
+        <translation>Buffer D</translation>
+    </message>
+    <message>
+        <source>Common</source>
+        <translation>Común</translation>
+    </message>
+    <message>
+        <source>The text of the Common tab: code added in front of every pass</source>
+        <translation>El texto de la pestaña Common: código añadido delante de cada pasada</translation>
+    </message>
+    <message>
+        <source>Buffer %1</source>
+        <translation>Buffer %1</translation>
+    </message>
+    <message>
+        <source>The text of a Buffer tab: a mainImage function drawn into a float picture of the layer&apos;s size, every frame, before the Image. Empty: the buffer is not used. A buffer that reads itself or a later buffer sees the previous frame (feedback)</source>
+        <translation>El texto de una pestaña Buffer: una función mainImage que dibuja en cada fotograma, antes de la Image, en una imagen float del tamaño de la capa. Vacío: el buffer no se usa. Un buffer que se lee a sí mismo o a uno posterior ve el fotograma anterior (retroalimentación)</translation>
+    </message>
+    <message>
+        <source>%1 iChannel%2</source>
+        <translation>%1 iChannel%2</translation>
+    </message>
+    <message>
+        <source>What this channel of the pass reads. Default: the clip and the pictures for the Image, nothing for a buffer</source>
+        <translation>Lo que lee este canal de la pasada. Predeterminado: el clip y las imágenes para la Image, nada para un buffer</translation>
+    </message>
+    <message>
+        <source>Shadertoy</source>
+        <translation>Shadertoy</translation>
+    </message>
+    <message>
+        <source>Runs a shader pasted from shadertoy.com on the clip (iChannel0) with Shadertoy&apos;s uniforms: iResolution, iTime, iMouse and three more pictures. Buffer A to D and Common tabs work too. Preview and export use the GPU</source>
+        <translation>Ejecuta sobre el clip (iChannel0) un shader pegado de shadertoy.com con los uniforms de Shadertoy: iResolution, iTime, iMouse y tres imágenes más. Las pestañas Buffer A a D y Common también funcionan. La vista previa y la exportación usan la GPU</translation>
+    </message>
 </context>
 <context>
     <name>kk::EffectsLibraryPanel</name>
@@ -23072,6 +25116,250 @@ Arrastrar una desde la biblioteca de efectos al clip, o añadir una aquí.</tran
         <source>Presets for %1: save In and Out together, or apply a saved set</source>
         <translation>Preajustes de %1: guardar la entrada y la salida juntas o aplicar un conjunto guardado</translation>
     </message>
+    <message>
+        <source>Generate Fill</source>
+        <translation>Generar relleno</translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <translation>Cámara</translation>
+    </message>
+    <message>
+        <source>Lens</source>
+        <translation>Lente</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Quitar</translation>
+    </message>
+    <message>
+        <source>Keep Keys</source>
+        <translation>Conservar claves</translation>
+    </message>
+    <message>
+        <source>3D</source>
+        <translation>3D</translation>
+    </message>
+    <message>
+        <source>Follow in perspective: every point of the shape moves with the tracked surface (a rectangle or ellipse becomes a Bezier shape)</source>
+        <translation>Seguir en perspectiva: cada punto de la forma se mueve con la superficie seguida (un rectángulo o elipse pasa a forma Bézier)</translation>
+    </message>
+    <message>
+        <source>Add the track to the keyframes the mask already has instead of replacing them</source>
+        <translation>Añadir el tracking a los fotogramas clave que ya tiene la máscara en vez de sustituirlos</translation>
+    </message>
+    <message>
+        <source>Use Frame at Playhead as Plate</source>
+        <translation>Usar fotograma del cabezal como placa</translation>
+    </message>
+    <message>
+        <source>The clean plate is a frame of the clip that shows the background without the object. For a steady camera.</source>
+        <translation>La placa limpia es un fotograma del clip que muestra el fondo sin el objeto. Para una cámara fija.</translation>
+    </message>
+    <message>
+        <source>Clean Plate Frame</source>
+        <translation>Fotograma de placa limpia</translation>
+    </message>
+    <message>
+        <source>Keep</source>
+        <translation>Conservar</translation>
+    </message>
+    <message>
+        <source>Eraser</source>
+        <translation>Borrador</translation>
+    </message>
+    <message>
+        <source>Paint what must stay, in the viewer.</source>
+        <translation>Pinta en el visor lo que debe quedar.</translation>
+    </message>
+    <message>
+        <source>Paint what must go, in the viewer.</source>
+        <translation>Pinta en el visor lo que debe quitarse.</translation>
+    </message>
+    <message>
+        <source>Paint over your strokes to give the model&apos;s answer back.</source>
+        <translation>Pinta sobre tus trazos para recuperar la respuesta del modelo.</translation>
+    </message>
+    <message>
+        <source>Brush</source>
+        <translation>Pincel</translation>
+    </message>
+    <message>
+        <source>Width of the brush, in percent of the picture width. Over the viewer the mouse wheel and [ ] change it.</source>
+        <translation>Ancho del pincel, en porcentaje del ancho de la imagen. Sobre el visor, la rueda y [ ] lo cambian.</translation>
+    </message>
+    <message>
+        <source>Brush Size</source>
+        <translation>Tamaño del pincel</translation>
+    </message>
+    <message>
+        <source>This Frame</source>
+        <translation>Este fotograma</translation>
+    </message>
+    <message>
+        <source>Until Next Correction</source>
+        <translation>Hasta la siguiente corrección</translation>
+    </message>
+    <message>
+        <source>Whole Clip</source>
+        <translation>Clip entero</translation>
+    </message>
+    <message>
+        <source>The frames the next stroke applies to.</source>
+        <translation>Los fotogramas a los que se aplica el siguiente trazo.</translation>
+    </message>
+    <message>
+        <source>Stroke Applies To</source>
+        <translation>El trazo se aplica a</translation>
+    </message>
+    <message>
+        <source>Clear Strokes</source>
+        <translation>Borrar trazos</translation>
+    </message>
+    <message>
+        <source>Removes every brush stroke of this effect.</source>
+        <translation>Quita todos los trazos de pincel de este efecto.</translation>
+    </message>
+    <message>
+        <source>Clear Brush Strokes</source>
+        <translation>Borrar trazos de pincel</translation>
+    </message>
+    <message>
+        <source>Follow Options</source>
+        <translation>Opciones de seguimiento</translation>
+    </message>
+    <message>
+        <source>Transform</source>
+        <translation>Transformar</translation>
+    </message>
+    <message>
+        <source>Cropping</source>
+        <translation>Recorte</translation>
+    </message>
+    <message>
+        <source>Audio Transitions</source>
+        <translation>Transiciones de audio</translation>
+    </message>
+    <message>
+        <source>Video Transitions</source>
+        <translation>Transiciones de vídeo</translation>
+    </message>
+    <message>
+        <source>Loop</source>
+        <translation>Bucle</translation>
+    </message>
+    <message>
+        <source>Repeat the clip&apos;s media when it is longer than the media, so it can be extended.</source>
+        <translation>Repite el medio del clip cuando es más largo que este, para poder extenderlo.</translation>
+    </message>
+    <message>
+        <source>Loop Clip</source>
+        <translation>Clip en bucle</translation>
+    </message>
+    <message>
+        <source>Speed Warp (AI)</source>
+        <translation>Speed Warp (IA)</translation>
+    </message>
+    <message>
+        <source>Move the playhead into the clip first.</source>
+        <translation>Primero mueve el cabezal dentro del clip.</translation>
+    </message>
+    <message>
+        <source>The region follows the object (%1 frames tracked).</source>
+        <translation>La región sigue al objeto (%1 fotogramas seguidos).</translation>
+    </message>
+    <message>
+        <source>Tracking cancelled. The region is unchanged.</source>
+        <translation>Tracking cancelado. La región no cambia.</translation>
+    </message>
+    <message>
+        <source>What the region follows: a track of the object under it, a Match Move effect of the clip, or one of its masks</source>
+        <translation>Lo que sigue la región: un tracking del objeto de debajo, un efecto Match Move del clip o una de sus máscaras</translation>
+    </message>
+    <message>
+        <source>Follow</source>
+        <translation>Seguir</translation>
+    </message>
+    <message>
+        <source>Key Center, Width and Height on every frame. The region keeps its place at the playhead and follows from there.</source>
+        <translation>Crea claves de Centro, Ancho y Alto en cada fotograma. La región conserva su sitio en el cabezal y sigue desde ahí.</translation>
+    </message>
+    <message>
+        <source>Follow Object</source>
+        <translation>Seguir objeto</translation>
+    </message>
+    <message>
+        <source>The region follows.</source>
+        <translation>La región sigue.</translation>
+    </message>
+    <message>
+        <source>There is nothing to follow.</source>
+        <translation>No hay nada que seguir.</translation>
+    </message>
+    <message>
+        <source>The Object in the Region</source>
+        <translation>El objeto de la región</translation>
+    </message>
+    <message>
+        <source>Level out against level in: low (red), mid (green) and high (blue) band</source>
+        <translation>Nivel de salida frente a entrada: banda grave (rojo), media (verde) y aguda (azul)</translation>
+    </message>
+    <message>
+        <source>What the filter cuts, from 20 Hz to 2 kHz</source>
+        <translation>Lo que corta el filtro, de 20 Hz a 2 kHz</translation>
+    </message>
+    <message>
+        <source>Pick Focus in Viewer</source>
+        <translation>Elegir foco en el visor</translation>
+    </message>
+    <message>
+        <source>Click something in the viewer to focus on it</source>
+        <translation>Haz clic en algo en el visor para enfocarlo</translation>
+    </message>
+    <message>
+        <source>Estimate the depth of every frame of the clip in the background, so playback and the final render find it ready.</source>
+        <translation>Estima en segundo plano la profundidad de cada fotograma del clip, para que la reproducción y el renderizado final la encuentren lista.</translation>
+    </message>
+    <message>
+        <source>Search by name</source>
+        <translation>Buscar por nombre</translation>
+    </message>
+    <message>
+        <source>Show lenses of every mount</source>
+        <translation>Mostrar lentes de todas las monturas</translation>
+    </message>
+    <message>
+        <source>Fill In From File</source>
+        <translation>Rellenar desde el archivo</translation>
+    </message>
+    <message>
+        <source>Set camera, lens, focal length and aperture from what the clip&apos;s file says about itself</source>
+        <translation>Toma cámara, lente, distancia focal y apertura de lo que dice el archivo del clip</translation>
+    </message>
+    <message>
+        <source>Choose...</source>
+        <translation>Elegir...</translation>
+    </message>
+    <message>
+        <source>Choose a lens to correct the picture.</source>
+        <translation>Elige una lente para corregir la imagen.</translation>
+    </message>
+    <message>
+        <source>Lens Profile</source>
+        <translation>Perfil de lente</translation>
+    </message>
+    <message>
+        <source>Choose Camera</source>
+        <translation>Elegir cámara</translation>
+    </message>
+    <message>
+        <source>Choose Lens</source>
+        <translation>Elegir lente</translation>
+    </message>
+    <message>
+        <source>The file does not name a camera or lens that has a profile.</source>
+        <translation>El archivo no indica una cámara o lente que tenga perfil.</translation>
+    </message>
 </context>
 <context>
     <name>kk::InterfaceBar</name>
@@ -23602,6 +25890,10 @@ Assign it to “%3” instead?</source>
         <source>Stretch Keyframes in Time</source>
         <translation>Estirar fotogramas clave en el tiempo</translation>
     </message>
+    <message>
+        <source>Apply Keyframe Easing</source>
+        <translation>Aplicar easing de fotogramas clave</translation>
+    </message>
 </context>
 <context>
     <name>kk::KeyframeItems</name>
@@ -24030,6 +26322,30 @@ También se puede hacer doble clic en el encabezado o arrastrarlo fuera del pane
             <numerusform>%1 + %n más</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Easing</source>
+        <translation>Suavizado</translation>
+    </message>
+    <message>
+        <source>Easing library: apply a curve shape to the selected keyframes, or save your own</source>
+        <translation>Biblioteca de easing: aplica una forma de curva a los fotogramas clave seleccionados o guarda la tuya</translation>
+    </message>
+    <message>
+        <source>Easing library</source>
+        <translation>Biblioteca de easing</translation>
+    </message>
+    <message>
+        <source>Save Easing Preset</source>
+        <translation>Guardar preajuste de easing</translation>
+    </message>
+    <message>
+        <source>Name of the new preset:</source>
+        <translation>Nombre del preajuste nuevo:</translation>
+    </message>
+    <message>
+        <source>My Easing</source>
+        <translation>Mi easing</translation>
+    </message>
 </context>
 <context>
     <name>kk::KeymapChoiceBanner</name>
@@ -24264,6 +26580,18 @@ También se puede hacer doble clic en el encabezado o arrastrarlo fuera del pane
         <source>The current node has no LUT</source>
         <translation>El nodo actual no tiene LUT</translation>
     </message>
+    <message>
+        <source>Match Reference…</source>
+        <translation>Igualar a referencia…</translation>
+    </message>
+    <message>
+        <source>Gives the current clip the colors of a still, a media file or a picture</source>
+        <translation>Da al clip actual los colores de una imagen fija, un archivo de medios o una foto</translation>
+    </message>
+    <message>
+        <source>Film Looks</source>
+        <translation>Aspectos de película</translation>
+    </message>
 </context>
 <context>
     <name>kk::MainWindow</name>
@@ -24419,6 +26747,18 @@ También se puede hacer doble clic en el encabezado o arrastrarlo fuera del pane
         <source>Shrink View</source>
         <translation>Reducir vista</translation>
     </message>
+    <message>
+        <source>Not available with the desktop&apos;s global menu bar.</source>
+        <translation>No disponible con la barra de menús global del escritorio.</translation>
+    </message>
+    <message>
+        <source>Full Height: the column spans the page, click for the condensed look</source>
+        <translation>Altura completa: la columna abarca la página; clic para la vista compacta</translation>
+    </message>
+    <message>
+        <source>Condensed: the column sits above the timeline, click for full height</source>
+        <translation>Compacta: la columna queda sobre la línea de tiempo; clic para altura completa</translation>
+    </message>
 </context>
 <context>
     <name>kk::MakeMacroDialog</name>
@@ -24548,6 +26888,14 @@ También se puede hacer doble clic en el encabezado o arrastrarlo fuera del pane
         <source>Change Mask Point</source>
         <translation>Cambiar punto de la máscara</translation>
     </message>
+    <message>
+        <source>On-screen controls: Off</source>
+        <translation>Controles en pantalla: desactivados</translation>
+    </message>
+    <message>
+        <source>On-screen controls: %1</source>
+        <translation>Controles en pantalla: %1</translation>
+    </message>
 </context>
 <context>
     <name>kk::MediaBrowserPanel</name>
@@ -24606,6 +26954,62 @@ También se puede hacer doble clic en el encabezado o arrastrarlo fuera del pane
     <message>
         <source>Add %1 Files to Media Pool</source>
         <translation>Añadir %1 archivos al panel de medios</translation>
+    </message>
+    <message>
+        <source>Forward</source>
+        <translation>Hacia delante</translation>
+    </message>
+    <message>
+        <source>Show or hide the folder list</source>
+        <translation>Mostrar u ocultar la lista de carpetas</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>Atrás</translation>
+    </message>
+    <message>
+        <source>Thumbnail size</source>
+        <translation>Tamaño de miniaturas</translation>
+    </message>
+    <message>
+        <source>Sort by</source>
+        <translation>Ordenar por</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Nombre</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Tamaño</translation>
+    </message>
+    <message>
+        <source>Date Modified</source>
+        <translation>Fecha de modificación</translation>
+    </message>
+    <message>
+        <source>Descending</source>
+        <translation>Descendente</translation>
+    </message>
+    <message>
+        <source>Thumbnail view</source>
+        <translation>Vista de miniaturas</translation>
+    </message>
+    <message>
+        <source>List view</source>
+        <translation>Vista de lista</translation>
+    </message>
+    <message>
+        <source>Search</source>
+        <translation>Buscar</translation>
+    </message>
+    <message>
+        <source>Media Storage options</source>
+        <translation>Opciones de almacenamiento de medios</translation>
+    </message>
+    <message>
+        <source>Show in File Manager</source>
+        <translation>Mostrar en el gestor de archivos</translation>
     </message>
 </context>
 <context>
@@ -25643,6 +28047,18 @@ Importar archivos con %1 o soltarlos aquí.</translation>
     <message>
         <source>Show Folder</source>
         <translation>Mostrar carpeta</translation>
+    </message>
+    <message>
+        <source>Input Color Space</source>
+        <translation>Espacio de color de entrada</translation>
+    </message>
+    <message>
+        <source>Automatic (from the file)</source>
+        <translation>Automático (del archivo)</translation>
+    </message>
+    <message>
+        <source>Bins</source>
+        <translation>Carpetas</translation>
     </message>
 </context>
 <context>
@@ -27433,6 +29849,26 @@ Importar archivos con %1 o soltarlos aquí.</translation>
         <source>Video Clean Feed</source>
         <translation>Señal de vídeo limpia</translation>
     </message>
+    <message>
+        <source>Add VCA Group</source>
+        <translation>Añadir grupo VCA</translation>
+    </message>
+    <message>
+        <source>Elastic Wave</source>
+        <translation>Onda elástica</translation>
+    </message>
+    <message>
+        <source>Media Management…</source>
+        <translation>Gestión de medios…</translation>
+    </message>
+    <message>
+        <source>Merge Project Changes…</source>
+        <translation>Fusionar cambios del proyecto…</translation>
+    </message>
+    <message>
+        <source>Remix Music</source>
+        <translation>Remezclar música</translation>
+    </message>
 </context>
 <context>
     <name>kk::MenuSearchBox</name>
@@ -27748,6 +30184,10 @@ Importar archivos con %1 o soltarlos aquí.</translation>
         <source>Bus %1</source>
         <translation>Bus %1</translation>
     </message>
+    <message>
+        <source>VCA %1</source>
+        <translation>VCA %1</translation>
+    </message>
 </context>
 <context>
     <name>kk::MixerController</name>
@@ -27778,6 +30218,22 @@ Importar archivos con %1 o soltarlos aquí.</translation>
     <message>
         <source>Unsolo Track</source>
         <translation>Quitar solo de pista</translation>
+    </message>
+    <message>
+        <source>Mute VCA Group</source>
+        <translation>Silenciar grupo VCA</translation>
+    </message>
+    <message>
+        <source>Unmute VCA Group</source>
+        <translation>Activar sonido del grupo VCA</translation>
+    </message>
+    <message>
+        <source>Solo VCA Group</source>
+        <translation>Solo del grupo VCA</translation>
+    </message>
+    <message>
+        <source>Unsolo VCA Group</source>
+        <translation>Quitar solo del grupo VCA</translation>
     </message>
 </context>
 <context>
@@ -28148,6 +30604,125 @@ Importar archivos con %1 o soltarlos aquí.</translation>
         <source>7.1 Pan: place this track in the surround room, with its LFE send</source>
         <translation>Panorama 7.1: coloca esta pista en la sala envolvente, con su envío LFE</translation>
     </message>
+    <message>
+        <source>Spill</source>
+        <translation>Spill</translation>
+    </message>
+    <message>
+        <source>Spill: shows only the tracks of this VCA group next to it</source>
+        <translation>Spill: muestra junto a él solo las pistas de este grupo VCA</translation>
+    </message>
+    <message>
+        <source>No Input</source>
+        <translation>Sin entrada</translation>
+    </message>
+    <message>
+        <source>Input</source>
+        <translation>Entrada</translation>
+    </message>
+    <message>
+        <source>Track FX</source>
+        <translation>FX de pista</translation>
+    </message>
+    <message>
+        <source>Effects</source>
+        <translation>Efectos</translation>
+    </message>
+    <message>
+        <source>Dynamics</source>
+        <translation>Dinámica</translation>
+    </message>
+    <message>
+        <source>Bus Sends</source>
+        <translation>Envíos a bus</translation>
+    </message>
+    <message>
+        <source>Pan</source>
+        <translation>Panorama</translation>
+    </message>
+    <message>
+        <source>%1. Double-click to rename; right-click for the channel format and delete</source>
+        <translation>%1. Doble clic para renombrar; clic derecho para el formato de canal y eliminar</translation>
+    </message>
+    <message>
+        <source>%1. Double-click to rename; right-click for the channel format</source>
+        <translation>%1. Doble clic para renombrar; clic derecho para el formato de canal</translation>
+    </message>
+    <message>
+        <source>Input: the track&apos;s clips. In the VCA group %1</source>
+        <translation>Entrada: los clips de la pista. En el grupo VCA %1</translation>
+    </message>
+    <message>
+        <source>Input: the microphone the track records from while it is armed (R)</source>
+        <translation>Entrada: el micrófono del que graba la pista mientras está armada (R)</translation>
+    </message>
+    <message>
+        <source>VCA</source>
+        <translation>VCA</translation>
+    </message>
+    <message>
+        <source>VCA group: its fader moves the level of all its tracks together. Right-click the name to choose the tracks</source>
+        <translation>Grupo VCA: su fader mueve a la vez el nivel de todas sus pistas. Clic derecho en el nombre para elegir las pistas</translation>
+    </message>
+    <message>
+        <source>%1. Double-click to rename; right-click for its tracks and delete</source>
+        <translation>%1. Doble clic para renombrar; clic derecho para sus pistas y eliminar</translation>
+    </message>
+    <message>
+        <source>Tracks in this VCA group</source>
+        <translation>Pistas de este grupo VCA</translation>
+    </message>
+    <message>
+        <source>Assign to VCA Group</source>
+        <translation>Asignar a grupo VCA</translation>
+    </message>
+    <message>
+        <source>Multiband</source>
+        <translation>Multibanda</translation>
+    </message>
+    <message>
+        <source>Rename VCA Group</source>
+        <translation>Renombrar grupo VCA</translation>
+    </message>
+    <message>
+        <source>VCA Group</source>
+        <translation>Grupo VCA</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Ninguno</translation>
+    </message>
+    <message>
+        <source>New VCA Group</source>
+        <translation>Grupo VCA nuevo</translation>
+    </message>
+    <message>
+        <source>Rename VCA Group…</source>
+        <translation>Renombrar grupo VCA…</translation>
+    </message>
+    <message>
+        <source>Tracks</source>
+        <translation>Pistas</translation>
+    </message>
+    <message>
+        <source>Clear Automation</source>
+        <translation>Borrar automatización</translation>
+    </message>
+    <message>
+        <source>Delete VCA Group</source>
+        <translation>Eliminar grupo VCA</translation>
+    </message>
+    <message>
+        <source>Voice</source>
+        <translation>Voz</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n Track(s)</source>
+        <translation>
+            <numerusform>%n pista</numerusform>
+            <numerusform>%n pistas</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>kk::ModelDownloadDialog</name>
@@ -28174,6 +30749,10 @@ Importar archivos con %1 o soltarlos aquí.</translation>
     <message>
         <source>Starting the download...</source>
         <translation>Iniciando la descarga...</translation>
+    </message>
+    <message>
+        <source>Both files are downloaded together.</source>
+        <translation>Ambos archivos se descargan juntos.</translation>
     </message>
 </context>
 <context>
@@ -31931,6 +34510,46 @@ Importar archivos con %1 o soltarlos aquí.</translation>
         <source>The colour of the light the surface gives off itself</source>
         <translation>El color de la luz que emite la propia superficie</translation>
     </message>
+    <message>
+        <source>Magic Mask</source>
+        <translation>Magic Mask</translation>
+    </message>
+    <message>
+        <source>A 3D model read from an OBJ, FBX, glTF or GLB file</source>
+        <translation>Un modelo 3D leído de un archivo OBJ, FBX, glTF o GLB</translation>
+    </message>
+    <message>
+        <source>3D models (*.obj *.fbx *.gltf *.glb)</source>
+        <translation>Modelos 3D (*.obj *.fbx *.gltf *.glb)</translation>
+    </message>
+    <message>
+        <source>Move the parts, bones and shapes of a model as an animation in its file says</source>
+        <translation>Mover las piezas, huesos y formas de un modelo según una animación de su archivo</translation>
+    </message>
+    <message>
+        <source>Which animation of the file plays; the list has the names the file gives them</source>
+        <translation>Qué animación del archivo se reproduce; la lista muestra los nombres que les da el archivo</translation>
+    </message>
+    <message>
+        <source>1 plays at the normal speed, 0.5 at half speed, a negative number backwards</source>
+        <translation>1 reproduce a velocidad normal, 0,5 a la mitad, un número negativo hacia atrás</translation>
+    </message>
+    <message>
+        <source>On: the animation starts again when it ends; off: it holds its last pose</source>
+        <translation>Activado: la animación vuelve a empezar al acabar; desactivado: mantiene la última pose</translation>
+    </message>
+    <message>
+        <source>Start Offset</source>
+        <translation>Desfase inicial</translation>
+    </message>
+    <message>
+        <source>Frames into the animation at the first frame</source>
+        <translation>Fotogramas de la animación en el primer fotograma</translation>
+    </message>
+    <message>
+        <source>A mask of the person or object in the box, followed through the clip by an optional model on this computer</source>
+        <translation>Una máscara de la persona u objeto del cuadro, seguido por el clip con un modelo opcional en este equipo</translation>
+    </message>
 </context>
 <context>
     <name>kk::NormalizeAudioDialog</name>
@@ -33013,6 +35632,26 @@ Active solo complementos de personas de confianza.</translation>
         <comment>short for Auto</comment>
         <translation>A</translation>
     </message>
+    <message>
+        <source>Mid/Detail</source>
+        <translation>Medios/Detalle</translation>
+    </message>
+    <message>
+        <source>Color Boost</source>
+        <translation>Color Boost</translation>
+    </message>
+    <message>
+        <source>Shadows</source>
+        <translation>Sombras</translation>
+    </message>
+    <message>
+        <source>Highlights</source>
+        <translation>Altas luces</translation>
+    </message>
+    <message>
+        <source>Saturation</source>
+        <translation>Saturación</translation>
+    </message>
 </context>
 <context>
     <name>kk::PrimaryBars</name>
@@ -33601,6 +36240,62 @@ El archivo de proyecto anterior %2 se dejó donde estaba.</translation>
         <source>The licence of these fonts does not allow storing them in the project file. Install them on every computer that opens it:</source>
         <translation>La licencia de estas fuentes no permite guardarlas en el archivo del proyecto. Instálalas en cada equipo que lo abra:</translation>
     </message>
+    <message>
+        <source>Media Management</source>
+        <translation>Gestión de medios</translation>
+    </message>
+    <message>
+        <source>Merge Project Changes</source>
+        <translation>Fusionar cambios del proyecto</translation>
+    </message>
+    <message>
+        <source>Removing unused media from %1…</source>
+        <translation>Quitando medios sin usar de %1…</translation>
+    </message>
+    <message>
+        <source>%n file is moved into %1. It is removed from its old place after the copy has been verified.</source>
+        <translation>%n archivo se mueve a %1. Se elimina de su sitio anterior cuando la copia se ha verificado.</translation>
+    </message>
+    <message>
+        <source>%n files are moved into %1. They are removed from their old places after every copy has been verified.</source>
+        <translation>%n archivos se mueven a %1. Se eliminan de su sitio anterior cuando todas las copias se han verificado.</translation>
+    </message>
+    <message>
+        <source>Files that a recent project or one in the project library uses too are kept. Other projects will not find the moved files any more. The undo history is cleared.</source>
+        <translation>Los archivos que también usa un proyecto reciente o uno de la biblioteca se conservan. Otros proyectos ya no encontrarán los archivos movidos. Se borra el historial de deshacer.</translation>
+    </message>
+    <message>
+        <source>&amp;Move</source>
+        <translation>&amp;Mover</translation>
+    </message>
+    <message>
+        <source>Writing the media into %1…</source>
+        <translation>Escribiendo los medios en %1…</translation>
+    </message>
+    <message>
+        <source>The media could not be written: %1</source>
+        <translation>No se pudieron escribir los medios: %1</translation>
+    </message>
+    <message>
+        <source>The project could not be relinked: %1</source>
+        <translation>No se pudo volver a vincular el proyecto: %1</translation>
+    </message>
+    <message>
+        <source>The project was not saved, so the original files were kept.</source>
+        <translation>El proyecto no se guardó, así que se conservaron los archivos originales.</translation>
+    </message>
+    <message>
+        <source>%n file was written to %1.</source>
+        <translation>Se escribió %n archivo en %1.</translation>
+    </message>
+    <message>
+        <source>%n files were written to %1.</source>
+        <translation>Se escribieron %n archivos en %1.</translation>
+    </message>
+    <message>
+        <source>Before: %1. After: %2.</source>
+        <translation>Antes: %1. Después: %2.</translation>
+    </message>
 </context>
 <context>
     <name>kk::ProjectKinds</name>
@@ -34076,6 +36771,42 @@ El archivo de proyecto anterior %2 se dejó donde estaba.</translation>
     <message>
         <source>&amp;Import…</source>
         <translation>&amp;Importar…</translation>
+    </message>
+    <message>
+        <source>No project matches the search.</source>
+        <translation>Ningún proyecto coincide con la búsqueda.</translation>
+    </message>
+    <message>
+        <source>No recent projects yet.</source>
+        <translation>Aún no hay proyectos recientes.</translation>
+    </message>
+    <message>
+        <source>No projects here yet. Press New Project, or Import a project file.</source>
+        <translation>Aún no hay proyectos aquí. Pulsa Proyecto nuevo o importa un archivo de proyecto.</translation>
+    </message>
+    <message>
+        <source>Restore Project Archive: Choose the Archive Folder</source>
+        <translation>Restaurar archivo de proyecto: elige la carpeta del archivo</translation>
+    </message>
+    <message>
+        <source>Restore Project Archive</source>
+        <translation>Restaurar archivo de proyecto</translation>
+    </message>
+    <message>
+        <source>%1 is not a project archive.</source>
+        <translation>%1 no es un archivo de proyecto.</translation>
+    </message>
+    <message>
+        <source>Copying the archive into %1…</source>
+        <translation>Copiando el archivo en %1…</translation>
+    </message>
+    <message>
+        <source>The project archive could not be restored: %1</source>
+        <translation>No se pudo restaurar el archivo de proyecto: %1</translation>
+    </message>
+    <message>
+        <source>Restore Project &amp;Archive…</source>
+        <translation>Restaurar &amp;archivo del proyecto…</translation>
     </message>
 </context>
 <context>
@@ -34859,6 +37590,78 @@ Las líneas de tiempo que usan los ajustes del proyecto se convierten: los clips
         <source>How this project is stored. Changing it converts the project the next time you save: the new file is written next to the old one, which stays in place.</source>
         <translation>Cómo se almacena este proyecto. Cambiarlo convierte el proyecto la próxima vez que guardes: el archivo nuevo se escribe junto al antiguo, que se queda donde está.</translation>
     </message>
+    <message>
+        <source>Browse…</source>
+        <translation>Examinar…</translation>
+    </message>
+    <message>
+        <source>Speed Warp (AI)</source>
+        <translation>Speed Warp (IA)</translation>
+    </message>
+    <message>
+        <source>Color Space</source>
+        <translation>Espacio de color</translation>
+    </message>
+    <message>
+        <source>Kinoklip (unmanaged)</source>
+        <translation>Kinoklip (sin gestión)</translation>
+    </message>
+    <message>
+        <source>Color managed</source>
+        <translation>Con gestión de color</translation>
+    </message>
+    <message>
+        <source>Unmanaged uses every picture as it is. Color managed converts each clip from its input color space to the timeline color space, and the finished picture to the output color space.</source>
+        <translation>Sin gestión usa cada imagen tal cual. Con gestión de color convierte cada clip de su espacio de entrada al de la línea de tiempo, y la imagen final al de salida.</translation>
+    </message>
+    <message>
+        <source>Color science</source>
+        <translation>Ciencia de color</translation>
+    </message>
+    <message>
+        <source>The color space effects and grades work in.</source>
+        <translation>El espacio de color en el que trabajan los efectos y el etalonaje.</translation>
+    </message>
+    <message>
+        <source>Timeline color space</source>
+        <translation>Espacio de color de la línea de tiempo</translation>
+    </message>
+    <message>
+        <source>The color space of the viewer and of rendered files.</source>
+        <translation>El espacio de color del visor y de los archivos renderizados.</translation>
+    </message>
+    <message>
+        <source>Output color space</source>
+        <translation>Espacio de color de salida</translation>
+    </message>
+    <message>
+        <source>Tone mapping</source>
+        <translation>Mapeo de tonos</translation>
+    </message>
+    <message>
+        <source>When a wide range (log, HDR) is converted to a smaller one, bright light rolls off softly instead of clipping.</source>
+        <translation>Al convertir un rango amplio (log, HDR) a uno menor, la luz intensa se atenúa suavemente en vez de recortarse.</translation>
+    </message>
+    <message>
+        <source>Voice Over (beside the project)</source>
+        <translation>Voice Over (junto al proyecto)</translation>
+    </message>
+    <message>
+        <source>The folder recorded sound is saved in. A name without a path is a folder beside the project file.</source>
+        <translation>La carpeta donde se guarda el sonido grabado. Un nombre sin ruta es una carpeta junto al archivo del proyecto.</translation>
+    </message>
+    <message>
+        <source>Choose the folder recorded sound is saved in.</source>
+        <translation>Elige la carpeta donde se guarda el sonido grabado.</translation>
+    </message>
+    <message>
+        <source>Folder for Recordings</source>
+        <translation>Carpeta de grabaciones</translation>
+    </message>
+    <message>
+        <source>Record into</source>
+        <translation>Grabar en</translation>
+    </message>
 </context>
 <context>
     <name>kk::ProxyMedia</name>
@@ -35379,6 +38182,10 @@ Las líneas de tiempo que usan los ajustes del proyecto se convierten: los clips
         <source>To a Timecode…</source>
         <translation>A un código de tiempo…</translation>
     </message>
+    <message>
+        <source>Job %1</source>
+        <translation>Trabajo %1</translation>
+    </message>
 </context>
 <context>
     <name>kk::RenderPresetRow</name>
@@ -35445,6 +38252,10 @@ Las líneas de tiempo que usan los ajustes del proyecto se convierten: los clips
         <source>This job cannot be taken back.</source>
         <translation>Este trabajo no se puede hacer retroceder.</translation>
     </message>
+    <message>
+        <source>%1 (on %2)</source>
+        <translation>%1 (en %2)</translation>
+    </message>
 </context>
 <context>
     <name>kk::RenderQueuePanel</name>
@@ -35495,6 +38306,26 @@ Las líneas de tiempo que usan los ajustes del proyecto se convierten: los clips
     <message>
         <source>Render complete: %1</source>
         <translation>Renderizado completado: %1</translation>
+    </message>
+    <message>
+        <source>This Computer</source>
+        <translation>Este equipo</translation>
+    </message>
+    <message>
+        <source>Set Up Computers...</source>
+        <translation>Configurar equipos...</translation>
+    </message>
+    <message>
+        <source>One card for each render job with its progress; Render on chooses the computer; Render All, Stop and Clear Finished.</source>
+        <translation>Una tarjeta por trabajo de renderizado con su progreso; Renderizar en elige el equipo; Renderizar todo, Detener y Borrar terminados.</translation>
+    </message>
+    <message>
+        <source>No jobs in queue</source>
+        <translation>No hay trabajos en cola</translation>
+    </message>
+    <message>
+        <source>Render on</source>
+        <translation>Renderizar en</translation>
     </message>
 </context>
 <context>
@@ -36230,6 +39061,58 @@ Las líneas de tiempo que usan los ajustes del proyecto se convierten: los clips
         <source>Advanced encoder settings</source>
         <translation>Ajustes avanzados del codificador</translation>
     </message>
+    <message>
+        <source>Preset</source>
+        <translation>Preajuste</translation>
+    </message>
+    <message>
+        <source>The name of the rendered file. %{Project}, %{Timeline}, %{Date} and %{Time} are filled in when the job is queued.</source>
+        <translation>El nombre del archivo renderizado. %{Project}, %{Timeline}, %{Date} y %{Time} se rellenan al poner el trabajo en cola.</translation>
+    </message>
+    <message>
+        <source>Choose a render preset</source>
+        <translation>Elige un preajuste de renderizado</translation>
+    </message>
+    <message>
+        <source>Estimated File Size</source>
+        <translation>Tamaño estimado del archivo</translation>
+    </message>
+    <message>
+        <source>This codec writes 8-bit video: PQ and HLG will show banding. Use H.265, AV1 or ProRes.</source>
+        <translation>Este códec escribe vídeo de 8 bits: PQ y HLG mostrarán banding. Usa H.265, AV1 o ProRes.</translation>
+    </message>
+    <message>
+        <source>Advanced Settings</source>
+        <translation>Ajustes avanzados</translation>
+    </message>
+    <message>
+        <source>Chapters from markers</source>
+        <translation>Capítulos desde marcadores</translation>
+    </message>
+    <message>
+        <source>MP4, QuickTime, Matroska and WebM: every timeline marker in the range starts a chapter with the marker&apos;s name.</source>
+        <translation>MP4, QuickTime, Matroska y WebM: cada marcador de la línea de tiempo dentro del rango inicia un capítulo con el nombre del marcador.</translation>
+    </message>
+    <message>
+        <source>Render Settings - %1</source>
+        <translation>Ajustes de renderizado - %1</translation>
+    </message>
+    <message>
+        <source>%1 GB</source>
+        <translation>%1 GB</translation>
+    </message>
+    <message>
+        <source>%1 MB</source>
+        <translation>%1 MB</translation>
+    </message>
+    <message>
+        <source>%1 KB</source>
+        <translation>%1 KB</translation>
+    </message>
+    <message>
+        <source>Set by the project&apos;s Output color space (Project Settings &gt; Color Management).</source>
+        <translation>Lo fija el espacio de color de salida del proyecto (Ajustes del proyecto &gt; Gestión de color).</translation>
+    </message>
 </context>
 <context>
     <name>kk::RgbMixerPanel</name>
@@ -36370,6 +39253,10 @@ Las líneas de tiempo que usan los ajustes del proyecto se convierten: los clips
     <message>
         <source>Gain</source>
         <translation>Ganancia</translation>
+    </message>
+    <message>
+        <source>Scopes</source>
+        <translation>Scopes</translation>
     </message>
 </context>
 <context>
@@ -38689,6 +41576,62 @@ Reiniciar Kinoklip para aplicarlos.</translation>
         <source>Expand View</source>
         <translation>Ampliar vista</translation>
     </message>
+    <message>
+        <source>Media Mana&amp;gement…</source>
+        <translation>&amp;Gestión de medios…</translation>
+    </message>
+    <message>
+        <source>Merge Project C&amp;hanges…</source>
+        <translation>Fusionar &amp;cambios del proyecto…</translation>
+    </message>
+    <message>
+        <source>&amp;Quick Export…</source>
+        <translation>Exportación &amp;rápida…</translation>
+    </message>
+    <message>
+        <source>&amp;Elastic Wave</source>
+        <translation>Onda &amp;elástica</translation>
+    </message>
+    <message>
+        <source>Remi&amp;x Music</source>
+        <translation>Re&amp;mezclar música</translation>
+    </message>
+    <message>
+        <source>Add &amp;VCA Group</source>
+        <translation>Añadir grupo &amp;VCA</translation>
+    </message>
+    <message>
+        <source>Show Page &amp;Navigation</source>
+        <translation>Mostrar &amp;navegación de páginas</translation>
+    </message>
+    <message>
+        <source>Page &amp;Bar</source>
+        <translation>&amp;Barra de páginas</translation>
+    </message>
+    <message>
+        <source>Show Icons and &amp;Labels</source>
+        <translation>Mostrar iconos y &amp;etiquetas</translation>
+    </message>
+    <message>
+        <source>Show &amp;Icons Only</source>
+        <translation>Mostrar solo &amp;iconos</translation>
+    </message>
+    <message>
+        <source>Page Bar at the &amp;Bottom</source>
+        <translation>Barra de páginas a&amp;bajo</translation>
+    </message>
+    <message>
+        <source>Page Switcher in the &amp;Menu Bar</source>
+        <translation>Selector de páginas en la barra de &amp;menús</translation>
+    </message>
+    <message>
+        <source>&amp;Resolve Look</source>
+        <translation>Aspecto &amp;Resolve</translation>
+    </message>
+    <message>
+        <source>&amp;Support Kinoklip on Ko-fi</source>
+        <translation>&amp;Apoyar Kinoklip en Ko-fi</translation>
+    </message>
 </context>
 <context>
     <name>kk::StoragePage</name>
@@ -39338,6 +42281,30 @@ Reiniciar Kinoklip para aplicarlos.</translation>
         <source>Delete Markers</source>
         <translation>Eliminar marcadores</translation>
     </message>
+    <message>
+        <source>Remix Music</source>
+        <translation>Remezclar música</translation>
+    </message>
+    <message>
+        <source>Remix Music needs a music clip on an audio track that is not linked to a picture and plays at normal speed.</source>
+        <translation>Remezclar música necesita un clip de música en una pista de audio, sin vincular a una imagen y a velocidad normal.</translation>
+    </message>
+    <message>
+        <source>The clip&apos;s sound file was not found.</source>
+        <translation>No se encontró el archivo de sonido del clip.</translation>
+    </message>
+    <message>
+        <source>Listening to the music to find its bars…</source>
+        <translation>Escuchando la música para hallar sus compases…</translation>
+    </message>
+    <message>
+        <source>No steady beat was found in this clip, so it cannot be remixed.</source>
+        <translation>No se encontró un ritmo constante en este clip, así que no se puede remezclar.</translation>
+    </message>
+    <message>
+        <source>%1 bars at %2 beats per minute. Drag the end of the clip to change its length.</source>
+        <translation>%1 compases a %2 pulsaciones por minuto. Arrastra el final del clip para cambiar su duración.</translation>
+    </message>
 </context>
 <context>
     <name>kk::TimelineDialogs</name>
@@ -39597,6 +42564,10 @@ Reiniciar Kinoklip para aplicarlos.</translation>
         <source>S</source>
         <translation>S</translation>
     </message>
+    <message>
+        <source>Bars %1-%2</source>
+        <translation>Compases %1-%2</translation>
+    </message>
 </context>
 <context>
     <name>kk::TimelinePanel</name>
@@ -39683,6 +42654,18 @@ Reiniciar Kinoklip para aplicarlos.</translation>
     <message>
         <source>Bass red, mids green, highs blue</source>
         <translation>Graves en rojo, medios en verde, agudos en azul</translation>
+    </message>
+    <message>
+        <source>Tracks</source>
+        <translation>Pistas</translation>
+    </message>
+    <message>
+        <source>Hide Audio Tracks</source>
+        <translation>Ocultar pistas de audio</translation>
+    </message>
+    <message>
+        <source>Gives the room of the audio tracks to the video tracks; saved with the timeline</source>
+        <translation>Cede el espacio de las pistas de audio a las de vídeo; se guarda con la línea de tiempo</translation>
     </message>
 </context>
 <context>
@@ -40365,6 +43348,70 @@ Reiniciar Kinoklip para aplicarlos.</translation>
     <message>
         <source>Move Markers</source>
         <translation>Mover marcadores</translation>
+    </message>
+    <message>
+        <source>Speed Warp (AI)</source>
+        <translation>Speed Warp (IA)</translation>
+    </message>
+    <message>
+        <source>Elastic Wave</source>
+        <translation>Onda elástica</translation>
+    </message>
+    <message>
+        <source>Remix Music</source>
+        <translation>Remezclar música</translation>
+    </message>
+    <message>
+        <source>Change Remix Length</source>
+        <translation>Cambiar duración de la remezcla</translation>
+    </message>
+    <message>
+        <source>Move Warp Point</source>
+        <translation>Mover punto de deformación</translation>
+    </message>
+    <message>
+        <source>Add Warp Point</source>
+        <translation>Añadir punto de deformación</translation>
+    </message>
+    <message>
+        <source>Remove Warp Point</source>
+        <translation>Quitar punto de deformación</translation>
+    </message>
+    <message>
+        <source>Remove All Warp Points</source>
+        <translation>Quitar todos los puntos de deformación</translation>
+    </message>
+    <message>
+        <source>Hide Elastic Wave</source>
+        <translation>Ocultar onda elástica</translation>
+    </message>
+    <message>
+        <source>Remix</source>
+        <translation>Remezcla</translation>
+    </message>
+    <message>
+        <source>Remix Mode</source>
+        <translation>Modo de remezcla</translation>
+    </message>
+    <message>
+        <source>While on, dragging the end of the song rearranges its bars</source>
+        <translation>Si está activado, arrastrar el final de la canción reorganiza sus compases</translation>
+    </message>
+    <message>
+        <source>Another Version</source>
+        <translation>Otra versión</translation>
+    </message>
+    <message>
+        <source>Another Remix Version</source>
+        <translation>Otra versión de la remezcla</translation>
+    </message>
+    <message>
+        <source>There is no other version at this length.</source>
+        <translation>No hay otra versión con esta duración.</translation>
+    </message>
+    <message>
+        <source>Restore Original Song</source>
+        <translation>Restaurar canción original</translation>
     </message>
 </context>
 <context>
@@ -41258,6 +44305,14 @@ Abrir un clip multicámara del panel de medios o mover el cabezal de reproducci�
         <source>Command palette</source>
         <translation>Paleta de comandos</translation>
     </message>
+    <message>
+        <source>Fill the gap with</source>
+        <translation>Rellenar el hueco con</translation>
+    </message>
+    <message>
+        <source>%1 placed in the gap</source>
+        <translation>%1 colocado en el hueco</translation>
+    </message>
 </context>
 <context>
     <name>kk::VimKeymap</name>
@@ -41594,6 +44649,22 @@ Abrir un clip multicámara del panel de medios o mover el cabezal de reproducci�
         <source>No command line has run yet</source>
         <translation>Aún no se ha ejecutado ninguna línea de comandos</translation>
     </message>
+    <message>
+        <source>PASS</source>
+        <translation>PASS</translation>
+    </message>
+    <message>
+        <source>No clip to edit here</source>
+        <translation>No hay ningún clip que editar aquí</translation>
+    </message>
+    <message>
+        <source>Nothing to repeat here</source>
+        <translation>No hay nada que repetir aquí</translation>
+    </message>
+    <message>
+        <source>Cannot add a track here</source>
+        <translation>No se puede añadir una pista aquí</translation>
+    </message>
 </context>
 <context>
     <name>kk::VimModeLine</name>
@@ -41695,6 +44766,33 @@ Abrir un clip multicámara del panel de medios o mover el cabezal de reproducci�
         <source>The take was added to the media pool; its track is gone or locked.</source>
         <translation>La toma se añadió al panel de medios; su pista ya no existe o está bloqueada.</translation>
     </message>
+    <message>
+        <source>Add Track</source>
+        <translation>Añadir pista</translation>
+    </message>
+    <message>
+        <source>Tracks recorded at the same time must use the same input.</source>
+        <translation>Las pistas que se graban a la vez deben usar la misma entrada.</translation>
+    </message>
+    <message>
+        <source>The input cannot be played on the output device.</source>
+        <translation>La entrada no se puede reproducir en el dispositivo de salida.</translation>
+    </message>
+    <message>
+        <source>That take or its track is gone or locked.</source>
+        <translation>Esa toma o su pista ya no existe o está bloqueada.</translation>
+    </message>
+    <message>
+        <source>Choose Take</source>
+        <translation>Elegir toma</translation>
+    </message>
+    <message numerus="yes">
+        <source>The input has %n channel(s): it cannot record that many tracks at once.</source>
+        <translation>
+            <numerusform>La entrada tiene %n canal: no puede grabar tantas pistas a la vez.</numerusform>
+            <numerusform>La entrada tiene %n canales: no puede grabar tantas pistas a la vez.</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>kk::VoiceOverMenu</name>
@@ -41725,6 +44823,26 @@ Abrir un clip multicámara del panel de medios o mover el cabezal de reproducci�
     <message>
         <source>Voice-over is not available</source>
         <translation>La locución no está disponible</translation>
+    </message>
+    <message>
+        <source>Input Channel</source>
+        <translation>Canal de entrada</translation>
+    </message>
+    <message>
+        <source>All Channels</source>
+        <translation>Todos los canales</translation>
+    </message>
+    <message>
+        <source>Channel %1</source>
+        <translation>Canal %1</translation>
+    </message>
+    <message>
+        <source>Arm Together with the Armed Tracks</source>
+        <translation>Armar junto con las pistas armadas</translation>
+    </message>
+    <message>
+        <source>Monitor Input (Use Headphones)</source>
+        <translation>Monitorizar entrada (usa auriculares)</translation>
     </message>
 </context>
 <context>
@@ -42091,6 +45209,14 @@ Abrir un clip multicámara del panel de medios o mover el cabezal de reproducci�
         <source>Restart %1 to apply: %2.</source>
         <translation>Reinicia %1 para aplicarlo: %2.</translation>
     </message>
+    <message>
+        <source>Zoom (wheel zooms, Ctrl scrolls time, Alt scrolls tracks)</source>
+        <translation>Zoom (la rueda hace zoom, Ctrl desplaza el tiempo, Alt las pistas)</translation>
+    </message>
+    <message>
+        <source>The wheel alone zooms the timeline.</source>
+        <translation>La rueda sola hace zoom en la línea de tiempo.</translation>
+    </message>
 </context>
 <context>
     <name>kk::WindowsPanel</name>
@@ -42165,6 +45291,14 @@ Abrir un clip multicámara del panel de medios o mover el cabezal de reproducci�
     <message>
         <source>inverted</source>
         <translation>invertida</translation>
+    </message>
+    <message>
+        <source>Softness</source>
+        <translation>Suavidad</translation>
+    </message>
+    <message>
+        <source>Transform</source>
+        <translation>Transformar</translation>
     </message>
 </context>
 <context>
@@ -43177,6 +46311,10 @@ Abrir un clip multicámara del panel de medios o mover el cabezal de reproducci�
         <source> MB</source>
         <translation> MB</translation>
     </message>
+    <message>
+        <source>An AI model that estimates how far away every point of a picture is. It runs on your computer; nothing is sent anywhere.</source>
+        <translation>Un modelo de IA que estima a qué distancia está cada punto de una imagen. Se ejecuta en tu equipo; no se envía nada.</translation>
+    </message>
 </context>
 <context>
     <name>kk::matting::MatteService</name>
@@ -43812,6 +46950,62 @@ Abrir un clip multicámara del panel de medios o mover el cabezal de reproducci�
         <source>Appearance</source>
         <translation>Apariencia</translation>
     </message>
+    <message>
+        <source>The Resolve look is on and uses the Kinoklip style and colours. Turn it off to choose your own.</source>
+        <translation>El aspecto Resolve está activado y usa el estilo y los colores de Kinoklip. Desactívalo para elegir los tuyos.</translation>
+    </message>
+    <message>
+        <source>Icons and labels</source>
+        <translation>Iconos y etiquetas</translation>
+    </message>
+    <message>
+        <source>Icons only</source>
+        <translation>Solo iconos</translation>
+    </message>
+    <message>
+        <source>Hidden</source>
+        <translation>Oculta</translation>
+    </message>
+    <message>
+        <source>What the page navigation shows. Icons only makes it much shorter; Hidden removes it (the page shortcuts and Workspace &gt; Switch to Page still work).</source>
+        <translation>Lo que muestra la navegación de páginas. Solo iconos la hace mucho más corta; Oculta la quita (los atajos de página y Espacio de trabajo &gt; Cambiar a página siguen funcionando).</translation>
+    </message>
+    <message>
+        <source>Page navigation</source>
+        <translation>Navegación de páginas</translation>
+    </message>
+    <message>
+        <source>Bar at the bottom</source>
+        <translation>Barra abajo</translation>
+    </message>
+    <message>
+        <source>Menu bar (drop-down)</source>
+        <translation>Barra de menús (desplegable)</translation>
+    </message>
+    <message>
+        <source>Where the page switcher sits. The bar at the bottom is as in DaVinci Resolve; the menu bar puts a small drop-down at the right end of the menus and gives the timeline the height of the bar. Not available with a global (desktop) menu bar.</source>
+        <translation>Dónde está el selector de páginas. La barra inferior es como en DaVinci Resolve; la barra de menús pone un pequeño desplegable al final derecho de los menús y da a la línea de tiempo la altura de la barra. No disponible con barra de menús global.</translation>
+    </message>
+    <message>
+        <source>Page switcher</source>
+        <translation>Selector de páginas</translation>
+    </message>
+    <message>
+        <source>Resolve look</source>
+        <translation>Aspecto Resolve</translation>
+    </message>
+    <message>
+        <source>Draws everything like DaVinci Resolve 21: the Kinoklip widget style, colour scheme and icons together with Resolve&apos;s page layouts and bar sizes. Off keeps your own widget style, colours and icons.</source>
+        <translation>Dibuja todo como DaVinci Resolve 21: el estilo de widgets, la combinación de colores y los iconos de Kinoklip junto con las disposiciones de página y tamaños de barra de Resolve. Desactivado conserva tu estilo, colores e iconos.</translation>
+    </message>
+    <message>
+        <source>The Resolve look uses the Kinoklip colour scheme, widget style and icons. Your own choices above come back when it is off.</source>
+        <translation>El aspecto Resolve usa la combinación de colores, el estilo de widgets y los iconos de Kinoklip. Tus elecciones de arriba vuelven cuando está desactivado.</translation>
+    </message>
+    <message>
+        <source>Resolve Look</source>
+        <translation>Aspecto Resolve</translation>
+    </message>
 </context>
 <context>
     <name>kk::timelinedialogs</name>
@@ -44147,6 +47341,14 @@ Los clips, marcadores y efectos se mantienen en el mismo momento y los fotograma
     <message>
         <source>Edit Effect</source>
         <translation>Editar efecto</translation>
+    </message>
+    <message>
+        <source>Reset effect</source>
+        <translation>Restablecer efecto</translation>
+    </message>
+    <message>
+        <source>Reset Effect</source>
+        <translation>Restablecer efecto</translation>
     </message>
 </context>
 <context>
@@ -44567,6 +47769,26 @@ Los clips, marcadores y efectos se mantienen en el mismo momento y los fotograma
     <message>
         <source>Cancelling...</source>
         <translation>Cancelando...</translation>
+    </message>
+    <message>
+        <source> frames</source>
+        <translation> fotogramas</translation>
+    </message>
+    <message>
+        <source>Audio tracks:</source>
+        <translation>Pistas de audio:</translation>
+    </message>
+    <message>
+        <source>Create</source>
+        <translation>Crear</translation>
+    </message>
+    <message>
+        <source>%1 (%2)</source>
+        <translation>%1 (%2)</translation>
+    </message>
+    <message>
+        <source>Cancelled.</source>
+        <translation>Cancelado.</translation>
     </message>
 </context>
 <context>
@@ -45621,6 +48843,10 @@ Los clips, marcadores y efectos se mantienen en el mismo momento y los fotograma
         <source>Wikimedia Commons search is busy. Try again in a moment.</source>
         <translation>La búsqueda de Wikimedia Commons está saturada. Vuelve a intentarlo en un momento.</translation>
     </message>
+    <message>
+        <source>File type</source>
+        <translation>Tipo de archivo</translation>
+    </message>
 </context>
 <context>
     <name>kk::online::ImportJob</name>
@@ -45710,6 +48936,10 @@ Los clips, marcadores y efectos se mantienen en el mismo momento y los fotograma
     <message>
         <source>Under 30 seconds</source>
         <translation>Menos de 30 segundos</translation>
+    </message>
+    <message>
+        <source>File type</source>
+        <translation>Tipo de archivo</translation>
     </message>
 </context>
 <context>
@@ -45883,12 +49113,32 @@ Los clips, marcadores y efectos se mantienen en el mismo momento y los fotograma
         <source>Optional AI for Object Removal: paints background that no frame of the clip ever shows. It runs on your computer; nothing is sent anywhere.</source>
         <translation>IA opcional para eliminar objetos: pinta el fondo que ningún fotograma del clip llega a mostrar. Se ejecuta en tu equipo; no se envía nada.</translation>
     </message>
+    <message>
+        <source>The fill is ready.</source>
+        <translation>El relleno está listo.</translation>
+    </message>
 </context>
 <context>
     <name>kk::magicmask</name>
     <message>
         <source>Optional AI for Magic Mask: follows the subject you click on through the video, remembering what it looked like. It runs on your computer; nothing is sent anywhere.</source>
         <translation>IA opcional para Magic Mask: sigue por el vídeo al sujeto que marcas y recuerda su aspecto. Se ejecuta en tu equipo; no se envía nada.</translation>
+    </message>
+    <message>
+        <source>This build of Kinoklip has no AI runtime (ONNX Runtime).</source>
+        <translation>Esta compilación de Kinoklip no tiene entorno de ejecución de IA (ONNX Runtime).</translation>
+    </message>
+    <message>
+        <source>Optional AI for Magic Mask: looks at a picture so the subject you click on can be found. It runs on your computer; nothing is sent anywhere.</source>
+        <translation>IA opcional para Magic Mask: analiza una imagen para poder encontrar el sujeto en que haces clic. Se ejecuta en tu equipo; no se envía nada.</translation>
+    </message>
+    <message>
+        <source>Optional AI for Magic Mask: turns your clicks into the outline of the subject.</source>
+        <translation>IA opcional para Magic Mask: convierte tus clics en el contorno del sujeto.</translation>
+    </message>
+    <message>
+        <source>The model could not be loaded: %1</source>
+        <translation>No se pudo cargar el modelo: %1</translation>
     </message>
 </context>
 <context>
@@ -45908,6 +49158,248 @@ Los clips, marcadores y efectos se mantienen en el mismo momento y los fotograma
     <message>
         <source>Optional AI: outlines a person or object with a model that runs on this computer. Nothing is sent anywhere.</source>
         <translation>IA opcional: recorta una persona u objeto con un modelo que funciona en este ordenador. No se envía nada a ninguna parte.</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Detener</translation>
+    </message>
+    <message>
+        <source>Far Limit</source>
+        <translation>Límite lejano</translation>
+    </message>
+    <message>
+        <source>Near Limit</source>
+        <translation>Límite cercano</translation>
+    </message>
+    <message>
+        <source>Add Point</source>
+        <translation>Añadir punto</translation>
+    </message>
+    <message>
+        <source>Click on the person or object in the viewer</source>
+        <translation>Haz clic en la persona u objeto en el visor</translation>
+    </message>
+    <message>
+        <source>Remove Point</source>
+        <translation>Quitar punto</translation>
+    </message>
+    <message>
+        <source>Click on what the outline wrongly includes</source>
+        <translation>Haz clic en lo que el contorno incluye por error</translation>
+    </message>
+    <message>
+        <source>Draw Box</source>
+        <translation>Dibujar cuadro</translation>
+    </message>
+    <message>
+        <source>Drag a box around the person or object in the viewer</source>
+        <translation>Arrastra un cuadro alrededor de la persona u objeto en el visor</translation>
+    </message>
+    <message>
+        <source>Track Reverse</source>
+        <translation>Seguir hacia atrás</translation>
+    </message>
+    <message>
+        <source>Follow the subject back to the start of the clip</source>
+        <translation>Seguir al sujeto hasta el inicio del clip</translation>
+    </message>
+    <message>
+        <source>Track Forward</source>
+        <translation>Seguir hacia delante</translation>
+    </message>
+    <message>
+        <source>Follow the subject to the end of the clip</source>
+        <translation>Seguir al sujeto hasta el final del clip</translation>
+    </message>
+    <message>
+        <source>Clear Mask</source>
+        <translation>Borrar máscara</translation>
+    </message>
+    <message>
+        <source>Remove the mask of the node</source>
+        <translation>Quitar la máscara del nodo</translation>
+    </message>
+    <message>
+        <source>Invert</source>
+        <translation>Invertir</translation>
+    </message>
+    <message>
+        <source>Limit the node to everything except the subject</source>
+        <translation>Limitar el nodo a todo menos el sujeto</translation>
+    </message>
+    <message>
+        <source>Edge Softness</source>
+        <translation>Suavidad del borde</translation>
+    </message>
+    <message>
+        <source>Softens the edge of the mask</source>
+        <translation>Suaviza el borde de la máscara</translation>
+    </message>
+    <message>
+        <source>Download Models...</source>
+        <translation>Descargar modelos...</translation>
+    </message>
+    <message>
+        <source>Magic Mask Invert</source>
+        <translation>Invertir Magic Mask</translation>
+    </message>
+    <message>
+        <source>Magic Mask Invert Off</source>
+        <translation>Desactivar inversión de Magic Mask</translation>
+    </message>
+    <message>
+        <source>Magic Mask Softness</source>
+        <translation>Suavidad de Magic Mask</translation>
+    </message>
+    <message>
+        <source>Click on the person or object in the viewer, or drag a box around it.</source>
+        <translation>Haz clic en la persona u objeto en el visor, o arrastra un cuadro a su alrededor.</translation>
+    </message>
+    <message>
+        <source>This build of Kinoklip has no AI runtime (ONNX Runtime).</source>
+        <translation>Esta compilación de Kinoklip no tiene entorno de ejecución de IA (ONNX Runtime).</translation>
+    </message>
+    <message>
+        <source>The Magic Mask models are not installed.</source>
+        <translation>Los modelos de Magic Mask no están instalados.</translation>
+    </message>
+    <message>
+        <source>Depth Range</source>
+        <translation>Rango de profundidad</translation>
+    </message>
+    <message>
+        <source>Optional AI: limit the node to what lies between two distances</source>
+        <translation>IA opcional: limitar el nodo a lo que está entre dos distancias</translation>
+    </message>
+    <message>
+        <source>Invert Depth</source>
+        <translation>Invertir profundidad</translation>
+    </message>
+    <message>
+        <source>Limit the node to everything outside the range</source>
+        <translation>Limitar el nodo a todo lo que está fuera del rango</translation>
+    </message>
+    <message>
+        <source>Download Depth Model...</source>
+        <translation>Descargar modelo de profundidad...</translation>
+    </message>
+    <message>
+        <source>Shows what is downloaded, from where and under which licence. Nothing is downloaded until you ask.</source>
+        <translation>Muestra qué se descarga, de dónde y con qué licencia. No se descarga nada hasta que lo pidas.</translation>
+    </message>
+    <message>
+        <source>0 is the nearest point of the picture, 100 the farthest</source>
+        <translation>0 es el punto más cercano de la imagen, 100 el más lejano</translation>
+    </message>
+    <message>
+        <source>Softness</source>
+        <translation>Suavidad</translation>
+    </message>
+    <message>
+        <source>Softens the two limits</source>
+        <translation>Suaviza los dos límites</translation>
+    </message>
+    <message>
+        <source>Depth Range On</source>
+        <translation>Activar rango de profundidad</translation>
+    </message>
+    <message>
+        <source>Depth Range Off</source>
+        <translation>Desactivar rango de profundidad</translation>
+    </message>
+    <message>
+        <source>Not available: %1 The node changes nothing.</source>
+        <translation>No disponible: %1 El nodo no cambia nada.</translation>
+    </message>
+    <message>
+        <source>The Magic Mask models are not installed. Use Download Models.</source>
+        <translation>Los modelos de Magic Mask no están instalados. Usa Descargar modelos.</translation>
+    </message>
+    <message>
+        <source>Clear Magic Mask</source>
+        <translation>Borrar Magic Mask</translation>
+    </message>
+    <message>
+        <source>Mask cleared.</source>
+        <translation>Máscara borrada.</translation>
+    </message>
+    <message>
+        <source>Drag a box around the subject.</source>
+        <translation>Arrastra un cuadro alrededor del sujeto.</translation>
+    </message>
+    <message>
+        <source>Click on the subject or drag a box around it first.</source>
+        <translation>Primero haz clic en el sujeto o arrastra un cuadro a su alrededor.</translation>
+    </message>
+    <message>
+        <source>There is no clip to follow the subject in.</source>
+        <translation>No hay ningún clip en el que seguir al sujeto.</translation>
+    </message>
+    <message>
+        <source>Move the playhead onto the clip.</source>
+        <translation>Mueve el cabezal de reproducción al clip.</translation>
+    </message>
+    <message>
+        <source>The playhead is on the last frame; there is nothing to follow.</source>
+        <translation>El cabezal está en el último fotograma; no hay nada que seguir.</translation>
+    </message>
+    <message>
+        <source>The playhead is on the first frame; there is nothing to follow.</source>
+        <translation>El cabezal está en el primer fotograma; no hay nada que seguir.</translation>
+    </message>
+    <message>
+        <source>Outline the subject on this frame first (Add Point or Draw Box).</source>
+        <translation>Primero delimita el sujeto en este fotograma (Añadir punto o Dibujar cuadro).</translation>
+    </message>
+    <message>
+        <source>Cannot follow: there is no playback engine.</source>
+        <translation>No se puede seguir: no hay motor de reproducción.</translation>
+    </message>
+    <message>
+        <source>Magic Mask</source>
+        <translation>Magic Mask</translation>
+    </message>
+    <message>
+        <source>Cannot add a mask to this node.</source>
+        <translation>No se puede añadir una máscara a este nodo.</translation>
+    </message>
+    <message>
+        <source>Stopped.</source>
+        <translation>Detenido.</translation>
+    </message>
+    <message>
+        <source>Outlining the subject...</source>
+        <translation>Delimitando el sujeto...</translation>
+    </message>
+    <message>
+        <source>Following forward...</source>
+        <translation>Siguiendo hacia delante...</translation>
+    </message>
+    <message>
+        <source>Following in reverse...</source>
+        <translation>Siguiendo hacia atrás...</translation>
+    </message>
+    <message>
+        <source>The model found no subject there. Try another point or a box.</source>
+        <translation>El modelo no encontró ningún sujeto ahí. Prueba otro punto o un cuadro.</translation>
+    </message>
+    <message>
+        <source>Reset Depth Range</source>
+        <translation>Restablecer rango de profundidad</translation>
+    </message>
+    <message numerus="yes">
+        <source>Mask made on %n frame(s).</source>
+        <translation>
+            <numerusform>Máscara creada en %n fotograma.</numerusform>
+            <numerusform>Máscara creada en %n fotogramas.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%1 Mask made on %n frame(s).</source>
+        <translation>
+            <numerusform>%1 Máscara creada en %n fotograma.</numerusform>
+            <numerusform>%1 Máscara creada en %n fotogramas.</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -46006,6 +49498,14 @@ Los clips, marcadores y efectos se mantienen en el mismo momento y los fotograma
     <message>
         <source>This model is compressed (%1), which is not supported. Export it without compression.</source>
         <translation>Este modelo está comprimido (%1), lo que no se admite. Expórtalo sin compresión.</translation>
+    </message>
+    <message>
+        <source>Only OBJ, glTF, GLB and FBX models can be read.</source>
+        <translation>Solo se pueden leer modelos OBJ, glTF, GLB y FBX.</translation>
+    </message>
+    <message>
+        <source>The model has too many morph shapes; some are left out.</source>
+        <translation>El modelo tiene demasiadas formas de morph; se omiten algunas.</translation>
     </message>
 </context>
 <context>
@@ -46312,6 +49812,2197 @@ Los clips, marcadores y efectos se mantienen en el mismo momento y los fotograma
     <message>
         <source>The linked folder has %1 new media files. Import them all?</source>
         <translation>La carpeta vinculada tiene %1 archivos multimedia nuevos. ¿Importarlos todos?</translation>
+    </message>
+</context>
+<context>
+    <name>Easing</name>
+    <message>
+        <source>Linear</source>
+        <translation>Lineal</translation>
+    </message>
+    <message>
+        <source>Ease In (soft)</source>
+        <translation>Ease In (suave)</translation>
+    </message>
+    <message>
+        <source>Ease In</source>
+        <translation>Entrada suave</translation>
+    </message>
+    <message>
+        <source>Ease In (strong)</source>
+        <translation>Ease In (fuerte)</translation>
+    </message>
+    <message>
+        <source>Ease Out (soft)</source>
+        <translation>Ease Out (suave)</translation>
+    </message>
+    <message>
+        <source>Ease Out</source>
+        <translation>Salida suave</translation>
+    </message>
+    <message>
+        <source>Ease Out (strong)</source>
+        <translation>Ease Out (fuerte)</translation>
+    </message>
+    <message>
+        <source>Ease In-Out (soft)</source>
+        <translation>Ease In-Out (suave)</translation>
+    </message>
+    <message>
+        <source>Ease In-Out</source>
+        <translation>Ease In-Out</translation>
+    </message>
+    <message>
+        <source>Ease In-Out (strong)</source>
+        <translation>Ease In-Out (fuerte)</translation>
+    </message>
+    <message>
+        <source>Back In</source>
+        <translation>Retroceso al entrar</translation>
+    </message>
+    <message>
+        <source>Back Out (overshoot)</source>
+        <translation>Retroceso al salir (sobrepaso)</translation>
+    </message>
+    <message>
+        <source>Back In-Out</source>
+        <translation>Retroceso al entrar y salir</translation>
+    </message>
+    <message>
+        <source>Elastic Out</source>
+        <translation>Elástico al salir</translation>
+    </message>
+    <message>
+        <source>Elastic In</source>
+        <translation>Elástico al entrar</translation>
+    </message>
+    <message>
+        <source>Spring</source>
+        <translation>Muelle</translation>
+    </message>
+    <message>
+        <source>Bounce Out</source>
+        <translation>Rebote al salir</translation>
+    </message>
+    <message>
+        <source>Bounce In</source>
+        <translation>Rebote al entrar</translation>
+    </message>
+</context>
+<context>
+    <name>GpuCrashGuard</name>
+    <message>
+        <source>Graphics driver crash</source>
+        <translation>Fallo del controlador gráfico</translation>
+    </message>
+    <message>
+        <source>Kinoklip closed last time because the graphics driver crashed%1. It now uses the software renderer, which works everywhere but is much slower.</source>
+        <translation>Kinoklip se cerró la última vez porque el controlador gráfico falló%1. Ahora usa el renderizador por software, que funciona en todas partes pero es mucho más lento.</translation>
+    </message>
+    <message>
+        <source>On a laptop with two GPUs, open Windows Settings &gt; System &gt; Display &gt; Graphics, set Kinoklip to &quot;High performance&quot;, or update the graphics driver. Then try the GPU again.</source>
+        <translation>En un portátil con dos GPU, abre en Windows Configuración &gt; Sistema &gt; Pantalla &gt; Gráficos y pon Kinoklip en &quot;Alto rendimiento&quot;, o actualiza el controlador gráfico. Después prueba de nuevo la GPU.</translation>
+    </message>
+    <message>
+        <source>Use the GPU next time</source>
+        <translation>Usar la GPU la próxima vez</translation>
+    </message>
+    <message>
+        <source>Keep the software renderer</source>
+        <translation>Seguir con el renderizador por software</translation>
+    </message>
+</context>
+<context>
+    <name>MediaSelection</name>
+    <message>
+        <source>%1: copied whole (%2)</source>
+        <translation>%1: copiado entero (%2)</translation>
+    </message>
+    <message>
+        <source>a composition reads it</source>
+        <translation>lo lee una composición</translation>
+    </message>
+    <message>
+        <source>a looped clip uses it</source>
+        <translation>lo usa un clip en bucle</translation>
+    </message>
+    <message>
+        <source>a stabilized clip uses it</source>
+        <translation>lo usa un clip estabilizado</translation>
+    </message>
+    <message>
+        <source>a still picture</source>
+        <translation>es una imagen fija</translation>
+    </message>
+    <message>
+        <source>an image sequence</source>
+        <translation>es una secuencia de imágenes</translation>
+    </message>
+    <message>
+        <source>it has a transcript</source>
+        <translation>tiene una transcripción</translation>
+    </message>
+    <message>
+        <source>its frame rate or timecode is set in Clip Attributes</source>
+        <translation>su velocidad de fotogramas o código de tiempo se fija en Atributos del clip</translation>
+    </message>
+    <message>
+        <source>the cut file cannot be read</source>
+        <translation>no se puede leer el archivo recortado</translation>
+    </message>
+</context>
+<context>
+    <name>MediaTransfer</name>
+    <message>
+        <source>%1: copied whole (%2)</source>
+        <translation>%1: copiado entero (%2)</translation>
+    </message>
+    <message>
+        <source>an image sequence</source>
+        <translation>es una secuencia de imágenes</translation>
+    </message>
+    <message>
+        <source>the cut file cannot be read</source>
+        <translation>no se puede leer el archivo recortado</translation>
+    </message>
+    <message>
+        <source>%1 could not be removed</source>
+        <translation>No se pudo quitar %1</translation>
+    </message>
+    <message>
+        <source>%1 stays: it is read-only</source>
+        <translation>%1 se queda: es de solo lectura</translation>
+    </message>
+    <message>
+        <source>%1 stays: it or its copy changed</source>
+        <translation>%1 se queda: él o su copia cambiaron</translation>
+    </message>
+    <message>
+        <source>%1 stays: the project “%2” uses it too</source>
+        <translation>%1 se queda: el proyecto “%2” también lo usa</translation>
+    </message>
+    <message>
+        <source>%1: already in the folder</source>
+        <translation>%1: ya está en la carpeta</translation>
+    </message>
+    <message>
+        <source>%1: copied, not transcoded (several audio tracks or an unknown frame rate)</source>
+        <translation>%1: copiado sin transcodificar (varias pistas de audio o velocidad de fotogramas desconocida)</translation>
+    </message>
+    <message>
+        <source>%1: media offline</source>
+        <translation>%1: medio sin conexión</translation>
+    </message>
+    <message>
+        <source>Cancelled</source>
+        <translation>Cancelado</translation>
+    </message>
+    <message>
+        <source>Cannot create %1</source>
+        <translation>No se puede crear %1</translation>
+    </message>
+    <message>
+        <source>Cannot read %1</source>
+        <translation>No se puede leer %1</translation>
+    </message>
+    <message>
+        <source>Cannot write %1</source>
+        <translation>No se puede escribir %1</translation>
+    </message>
+    <message>
+        <source>Cannot write %1: %2</source>
+        <translation>No se puede escribir %1: %2</translation>
+    </message>
+    <message>
+        <source>Not enough free space in %1</source>
+        <translation>No hay suficiente espacio libre en %1</translation>
+    </message>
+    <message>
+        <source>The bin “%1” is no longer linked to its folder</source>
+        <translation>La carpeta “%1” ya no está vinculada a su directorio</translation>
+    </message>
+    <message>
+        <source>The copy of %1 does not match the original</source>
+        <translation>La copia de %1 no coincide con el original</translation>
+    </message>
+    <message>
+        <source>The project document is not valid</source>
+        <translation>El documento del proyecto no es válido</translation>
+    </message>
+    <message>
+        <source>Unknown format %1</source>
+        <translation>Formato desconocido %1</translation>
+    </message>
+</context>
+<context>
+    <name>kk::pack</name>
+    <message>
+        <source>%1: copied whole (%2)</source>
+        <translation>%1: copiado entero (%2)</translation>
+    </message>
+    <message>
+        <source>a still picture</source>
+        <translation>es una imagen fija</translation>
+    </message>
+    <message>
+        <source>an image sequence</source>
+        <translation>es una secuencia de imágenes</translation>
+    </message>
+    <message>
+        <source>it has a transcript</source>
+        <translation>tiene una transcripción</translation>
+    </message>
+    <message>
+        <source>its frame rate or timecode is set in Clip Attributes</source>
+        <translation>su velocidad de fotogramas o código de tiempo se fija en Atributos del clip</translation>
+    </message>
+    <message>
+        <source>the cut file cannot be read</source>
+        <translation>no se puede leer el archivo recortado</translation>
+    </message>
+</context>
+<context>
+    <name>kk::transfer</name>
+    <message>
+        <source>%1: copied whole (%2)</source>
+        <translation>%1: copiado entero (%2)</translation>
+    </message>
+    <message>
+        <source>an image sequence</source>
+        <translation>es una secuencia de imágenes</translation>
+    </message>
+    <message>
+        <source>the cut file cannot be read</source>
+        <translation>no se puede leer el archivo recortado</translation>
+    </message>
+    <message>
+        <source>%1 could not be removed</source>
+        <translation>No se pudo quitar %1</translation>
+    </message>
+    <message>
+        <source>%1 stays: it is read-only</source>
+        <translation>%1 se queda: es de solo lectura</translation>
+    </message>
+    <message>
+        <source>%1 stays: it or its copy changed</source>
+        <translation>%1 se queda: él o su copia cambiaron</translation>
+    </message>
+    <message>
+        <source>%1 stays: the project “%2” uses it too</source>
+        <translation>%1 se queda: el proyecto “%2” también lo usa</translation>
+    </message>
+    <message>
+        <source>%1: already in the folder</source>
+        <translation>%1: ya está en la carpeta</translation>
+    </message>
+    <message>
+        <source>%1: copied, not transcoded (several audio tracks or an unknown frame rate)</source>
+        <translation>%1: copiado sin transcodificar (varias pistas de audio o velocidad de fotogramas desconocida)</translation>
+    </message>
+    <message>
+        <source>%1: media offline</source>
+        <translation>%1: medio sin conexión</translation>
+    </message>
+    <message>
+        <source>Cancelled</source>
+        <translation>Cancelado</translation>
+    </message>
+    <message>
+        <source>Cannot create %1</source>
+        <translation>No se puede crear %1</translation>
+    </message>
+    <message>
+        <source>Cannot read %1</source>
+        <translation>No se puede leer %1</translation>
+    </message>
+    <message>
+        <source>Cannot write %1</source>
+        <translation>No se puede escribir %1</translation>
+    </message>
+    <message>
+        <source>Cannot write %1: %2</source>
+        <translation>No se puede escribir %1: %2</translation>
+    </message>
+    <message>
+        <source>Not enough free space in %1</source>
+        <translation>No hay suficiente espacio libre en %1</translation>
+    </message>
+    <message>
+        <source>The bin “%1” is no longer linked to its folder</source>
+        <translation>La carpeta “%1” ya no está vinculada a su directorio</translation>
+    </message>
+    <message>
+        <source>The copy of %1 does not match the original</source>
+        <translation>La copia de %1 no coincide con el original</translation>
+    </message>
+    <message>
+        <source>The project document is not valid</source>
+        <translation>El documento del proyecto no es válido</translation>
+    </message>
+    <message>
+        <source>Unknown format %1</source>
+        <translation>Formato desconocido %1</translation>
+    </message>
+</context>
+<context>
+    <name>kk::pack::Walker</name>
+    <message>
+        <source>a composition reads it</source>
+        <translation>lo lee una composición</translation>
+    </message>
+    <message>
+        <source>a looped clip uses it</source>
+        <translation>lo usa un clip en bucle</translation>
+    </message>
+    <message>
+        <source>a stabilized clip uses it</source>
+        <translation>lo usa un clip estabilizado</translation>
+    </message>
+</context>
+<context>
+    <name>MediaSelectionWidget</name>
+    <message>
+        <source>Files are cut without recoding, at key frames. A file that cannot be cut that way is copied whole.</source>
+        <translation>Los archivos se recortan sin recodificar, en fotogramas clave. Un archivo que no se pueda recortar así se copia entero.</translation>
+    </message>
+    <message>
+        <source>Only Media Used in Timelines</source>
+        <translation>Solo medios usados en líneas de tiempo</translation>
+    </message>
+    <message>
+        <source>Trim Used Media, Keep</source>
+        <translation>Recortar medios usados, dejar</translation>
+    </message>
+    <message>
+        <source>frame handles</source>
+        <translation>fotogramas de margen</translation>
+    </message>
+</context>
+<context>
+    <name>kk::MediaSelectionWidget</name>
+    <message>
+        <source>Files are cut without recoding, at key frames. A file that cannot be cut that way is copied whole.</source>
+        <translation>Los archivos se recortan sin recodificar, en fotogramas clave. Un archivo que no se pueda recortar así se copia entero.</translation>
+    </message>
+    <message>
+        <source>Only Media Used in Timelines</source>
+        <translation>Solo medios usados en líneas de tiempo</translation>
+    </message>
+    <message>
+        <source>Trim Used Media, Keep</source>
+        <translation>Recortar medios usados, dejar</translation>
+    </message>
+    <message>
+        <source>frame handles</source>
+        <translation>fotogramas de margen</translation>
+    </message>
+</context>
+<context>
+    <name>kk::remote</name>
+    <message>
+        <source>Cannot create %1</source>
+        <translation>No se puede crear %1</translation>
+    </message>
+    <message>
+        <source>Cannot write %1</source>
+        <translation>No se puede escribir %1</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1: %2</translation>
+    </message>
+    <message>
+        <source>%1 cannot be started: %2</source>
+        <translation>No se puede iniciar %1: %2</translation>
+    </message>
+    <message>
+        <source>exit code %1</source>
+        <translation>código de salida %1</translation>
+    </message>
+    <message>
+        <source>Packing the project</source>
+        <translation>Empaquetando el proyecto</translation>
+    </message>
+    <message>
+        <source>Media cannot be sent: %1</source>
+        <translation>No se pueden enviar los medios: %1</translation>
+    </message>
+    <message>
+        <source>Sending to %1</source>
+        <translation>Enviando a %1</translation>
+    </message>
+    <message>
+        <source>Cannot copy the project to %1</source>
+        <translation>No se puede copiar el proyecto a %1</translation>
+    </message>
+    <message>
+        <source>Rendering on %1</source>
+        <translation>Renderizando en %1</translation>
+    </message>
+    <message>
+        <source>Fetching the result</source>
+        <translation>Recogiendo el resultado</translation>
+    </message>
+    <message>
+        <source>%1 made no file.</source>
+        <translation>%1 no generó ningún archivo.</translation>
+    </message>
+    <message>
+        <source>A shared folder needs its path here and there.</source>
+        <translation>Una carpeta compartida necesita su ruta aquí y allí.</translation>
+    </message>
+    <message>
+        <source>Give the computer a name.</source>
+        <translation>Pon un nombre al equipo.</translation>
+    </message>
+    <message>
+        <source>Give the path of Kinoklip on that computer.</source>
+        <translation>Indica la ruta de Kinoklip en ese equipo.</translation>
+    </message>
+    <message>
+        <source>The host is a name from your ssh config or user@address.</source>
+        <translation>El host es un nombre de tu configuración SSH o usuario@dirección.</translation>
+    </message>
+    <message>
+        <source>The paths of a shared folder must be absolute.</source>
+        <translation>Las rutas de una carpeta compartida deben ser absolutas.</translation>
+    </message>
+    <message>
+        <source>The work folder may contain only letters, digits, and _ . - /</source>
+        <translation>La carpeta de trabajo solo puede contener letras, dígitos y _ . - /</translation>
+    </message>
+</context>
+<context>
+    <name>MediaTransferDialog</name>
+    <message>
+        <source>Before: %1. After: about %2.</source>
+        <translation>Antes: %1. Después: unos %2.</translation>
+    </message>
+    <message>
+        <source>Offline, left out: %1.</source>
+        <translation>Sin conexión, omitidos: %1.</translation>
+    </message>
+    <message>
+        <source>Action</source>
+        <translation>Acción</translation>
+    </message>
+    <message>
+        <source>Browse…</source>
+        <translation>Examinar…</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Copiar</translation>
+    </message>
+    <message>
+        <source>Entire Project</source>
+        <translation>Proyecto completo</translation>
+    </message>
+    <message>
+        <source>Folder</source>
+        <translation>Carpeta</translation>
+    </message>
+    <message>
+        <source>Format</source>
+        <translation>Formato</translation>
+    </message>
+    <message>
+        <source>Media Management</source>
+        <translation>Gestión de medios</translation>
+    </message>
+    <message>
+        <source>Media Management: Choose the Folder</source>
+        <translation>Gestión de medios: elegir carpeta</translation>
+    </message>
+    <message>
+        <source>Move</source>
+        <translation>Mover</translation>
+    </message>
+    <message>
+        <source>Moving cannot be undone: it clears the undo history.</source>
+        <translation>Mover no se puede deshacer: borra el historial de deshacer.</translation>
+    </message>
+    <message>
+        <source>Relink the Project to the New Files</source>
+        <translation>Vincular el proyecto a los archivos nuevos</translation>
+    </message>
+    <message>
+        <source>Selected Clips in the Media Pool (%1)</source>
+        <translation>Clips seleccionados en Medios (%1)</translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation>Iniciar</translation>
+    </message>
+    <message>
+        <source>Timelines</source>
+        <translation>Líneas de tiempo</translation>
+    </message>
+    <message>
+        <source>Transcode</source>
+        <translation>Transcodificar</translation>
+    </message>
+</context>
+<context>
+    <name>kk::MediaTransferDialog</name>
+    <message>
+        <source>Action</source>
+        <translation>Acción</translation>
+    </message>
+    <message>
+        <source>Browse…</source>
+        <translation>Examinar…</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Copiar</translation>
+    </message>
+    <message>
+        <source>Entire Project</source>
+        <translation>Proyecto completo</translation>
+    </message>
+    <message>
+        <source>Folder</source>
+        <translation>Carpeta</translation>
+    </message>
+    <message>
+        <source>Format</source>
+        <translation>Formato</translation>
+    </message>
+    <message>
+        <source>Media Management</source>
+        <translation>Gestión de medios</translation>
+    </message>
+    <message>
+        <source>Media Management: Choose the Folder</source>
+        <translation>Gestión de medios: elegir carpeta</translation>
+    </message>
+    <message>
+        <source>Move</source>
+        <translation>Mover</translation>
+    </message>
+    <message>
+        <source>Moving cannot be undone: it clears the undo history.</source>
+        <translation>Mover no se puede deshacer: borra el historial de deshacer.</translation>
+    </message>
+    <message>
+        <source>Relink the Project to the New Files</source>
+        <translation>Vincular el proyecto a los archivos nuevos</translation>
+    </message>
+    <message>
+        <source>Selected Clips in the Media Pool (%1)</source>
+        <translation>Clips seleccionados en Medios (%1)</translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation>Iniciar</translation>
+    </message>
+    <message>
+        <source>Timelines</source>
+        <translation>Líneas de tiempo</translation>
+    </message>
+    <message>
+        <source>Transcode</source>
+        <translation>Transcodificar</translation>
+    </message>
+</context>
+<context>
+    <name>kk::QuickExportDialog</name>
+    <message>
+        <source>Browse…</source>
+        <translation>Examinar…</translation>
+    </message>
+    <message>
+        <source>Folder</source>
+        <translation>Carpeta</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Detener</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <source>Quick Export</source>
+        <translation>Exportación rápida</translation>
+    </message>
+    <message>
+        <source>File name</source>
+        <translation>Nombre de archivo</translation>
+    </message>
+    <message>
+        <source>Export</source>
+        <translation>Exportar</translation>
+    </message>
+    <message>
+        <source>Preset</source>
+        <translation>Preajuste</translation>
+    </message>
+    <message>
+        <source>Export Folder</source>
+        <translation>Carpeta de exportación</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Cerrar</translation>
+    </message>
+</context>
+<context>
+    <name>kk::ReferenceMatchDialog</name>
+    <message>
+        <source>Browse…</source>
+        <translation>Examinar…</translation>
+    </message>
+    <message>
+        <source>Reference Match</source>
+        <translation>Igualación de referencia</translation>
+    </message>
+    <message>
+        <source>Match Reference</source>
+        <translation>Igualar a referencia</translation>
+    </message>
+    <message>
+        <source>Gives the current clip the colors of a reference picture.</source>
+        <translation>Da al clip actual los colores de una imagen de referencia.</translation>
+    </message>
+    <message>
+        <source>Reference</source>
+        <translation>Referencia</translation>
+    </message>
+    <message>
+        <source>Strength</source>
+        <translation>Intensidad</translation>
+    </message>
+    <message>
+        <source>%1 %</source>
+        <translation>%1 %</translation>
+    </message>
+    <message>
+        <source>Apply to Clip</source>
+        <translation>Aplicar al clip</translation>
+    </message>
+    <message>
+        <source>Export LUT…</source>
+        <translation>Exportar LUT…</translation>
+    </message>
+    <message>
+        <source>Still %1</source>
+        <translation>Imagen fija %1</translation>
+    </message>
+    <message>
+        <source>Reference Picture</source>
+        <translation>Imagen de referencia</translation>
+    </message>
+    <message>
+        <source>Pictures and videos (*.png *.jpg *.jpeg *.tif *.tiff *.bmp *.webp *.mp4 *.mov *.mkv *.webm);;All files (*)</source>
+        <translation>Imágenes y vídeos (*.png *.jpg *.jpeg *.tif *.tiff *.bmp *.webp *.mp4 *.mov *.mkv *.webm);;Todos los archivos (*)</translation>
+    </message>
+    <message>
+        <source>Export LUT</source>
+        <translation>Exportar LUT</translation>
+    </message>
+    <message>
+        <source>Cube LUT (*.cube)</source>
+        <translation>LUT Cube (*.cube)</translation>
+    </message>
+    <message>
+        <source>No picture</source>
+        <translation>Sin imagen</translation>
+    </message>
+    <message>
+        <source>Put the playhead on a clip first.</source>
+        <translation>Primero coloca el cabezal sobre un clip.</translation>
+    </message>
+    <message>
+        <source>The reference picture cannot be read or has too little to judge.</source>
+        <translation>La imagen de referencia no se puede leer o tiene demasiado poco para evaluarla.</translation>
+    </message>
+    <message>
+        <source>The clip&apos;s picture has too little to judge.</source>
+        <translation>La imagen del clip tiene demasiado poco para evaluarla.</translation>
+    </message>
+    <message>
+        <source>The node could not be added.</source>
+        <translation>No se pudo añadir el nodo.</translation>
+    </message>
+    <message>
+        <source>The clip cannot be changed (is its track locked?).</source>
+        <translation>El clip no se puede cambiar (¿está bloqueada su pista?).</translation>
+    </message>
+</context>
+<context>
+    <name>kk::exporter</name>
+    <message>
+        <source>Start</source>
+        <translation>Iniciar</translation>
+    </message>
+    <message>
+        <source>Chapter %1</source>
+        <translation>Capítulo %1</translation>
+    </message>
+</context>
+<context>
+    <name>kk::CompRemovalPanel</name>
+    <message>
+        <source>Generate Fill</source>
+        <translation>Generar relleno</translation>
+    </message>
+    <message>
+        <source>Generate AI Fill</source>
+        <translation>Generar relleno con IA</translation>
+    </message>
+    <message>
+        <source>The fill is ready.</source>
+        <translation>El relleno está listo.</translation>
+    </message>
+    <message>
+        <source>Download Model...</source>
+        <translation>Descargar modelo...</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <source>Shows what is downloaded, from where and under which licence, and only downloads it when you press Download there.</source>
+        <translation>Muestra qué se descarga, desde dónde y con qué licencia, y solo lo descarga cuando se pulsa Descargar allí.</translation>
+    </message>
+    <message>
+        <source>For The Magic Mask Subject, connect a Magic Mask node to the mask input. AI Fill is an AI tool: the model runs on this computer; nothing is uploaded.</source>
+        <translation>Para El sujeto de Magic Mask, conecta un nodo Magic Mask a la entrada de máscara. El relleno con IA es una herramienta de IA: el modelo se ejecuta en este equipo; no se sube nada.</translation>
+    </message>
+    <message>
+        <source>Fill the removed object on every frame of the clip. Generate again after changing the region, the mask or the input.</source>
+        <translation>Rellena el objeto eliminado en cada fotograma del clip. Vuelve a generar tras cambiar la región, la máscara o la entrada.</translation>
+    </message>
+    <message>
+        <source>Stop filling</source>
+        <translation>Detener relleno</translation>
+    </message>
+    <message>
+        <source>Use Frame at Playhead as Plate</source>
+        <translation>Usar fotograma del cabezal como placa</translation>
+    </message>
+    <message>
+        <source>The clean plate is a frame of the clip that shows the background without the object. For a steady camera.</source>
+        <translation>La placa limpia es un fotograma del clip que muestra el fondo sin el objeto. Para una cámara fija.</translation>
+    </message>
+    <message>
+        <source>Clean Plate Frame</source>
+        <translation>Fotograma de placa limpia</translation>
+    </message>
+    <message>
+        <source>Connect a Magic Mask node with a mask to the mask input.</source>
+        <translation>Conecta un nodo Magic Mask con máscara a la entrada de máscara.</translation>
+    </message>
+    <message>
+        <source>Filling the clip... %1 of %2</source>
+        <translation>Rellenando el clip... %1 de %2</translation>
+    </message>
+    <message>
+        <source>AI Fill is not part of this build.</source>
+        <translation>Esta compilación no incluye el relleno con IA.</translation>
+    </message>
+    <message>
+        <source>AI Fill needs its model.</source>
+        <translation>El relleno con IA necesita su modelo.</translation>
+    </message>
+    <message>
+        <source>Connect a picture to the node&apos;s input first.</source>
+        <translation>Primero conecta una imagen a la entrada del nodo.</translation>
+    </message>
+    <message>
+        <source>The fill needs the playback engine.</source>
+        <translation>El relleno necesita el motor de reproducción.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::AdrPanel</name>
+    <message>
+        <source>Line</source>
+        <translation>Frase</translation>
+    </message>
+    <message>
+        <source>ADR Cues</source>
+        <translation>Cues de ADR</translation>
+    </message>
+    <message>
+        <source>In</source>
+        <translation>Entrada</translation>
+    </message>
+    <message>
+        <source>Out</source>
+        <translation>Salida</translation>
+    </message>
+    <message>
+        <source>Character</source>
+        <translation>Personaje</translation>
+    </message>
+    <message>
+        <source>Takes</source>
+        <translation>Tomas</translation>
+    </message>
+    <message>
+        <source>Add Cue</source>
+        <translation>Añadir cue</translation>
+    </message>
+    <message>
+        <source>Remove Cue</source>
+        <translation>Quitar cue</translation>
+    </message>
+    <message>
+        <source>Take</source>
+        <translation>Toma</translation>
+    </message>
+    <message>
+        <source>Pre-roll</source>
+        <translation>Pre-roll</translation>
+    </message>
+    <message>
+        <source> s</source>
+        <translation> s</translation>
+    </message>
+    <message>
+        <source>Count-in beeps</source>
+        <translation>Pitidos de cuenta</translation>
+    </message>
+    <message>
+        <source>Record Cue</source>
+        <translation>Grabar cue</translation>
+    </message>
+    <message>
+        <source>Arm an audio track (R), select a cue and press Record Cue. Use headphones: the beeps and the old line must not reach the microphone.</source>
+        <translation>Arma una pista de audio (R), elige un cue y pulsa Grabar cue. Usa auriculares: los pitidos y la frase antigua no deben llegar al micrófono.</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Detener</translation>
+    </message>
+    <message>
+        <source>Edit Cue</source>
+        <translation>Editar cue</translation>
+    </message>
+    <message>
+        <source>(missing)</source>
+        <translation>(falta)</translation>
+    </message>
+</context>
+<context>
+    <name>kk::VoiceOverPanel</name>
+    <message>
+        <source> s</source>
+        <translation> s</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Detener</translation>
+    </message>
+    <message>
+        <source>Input</source>
+        <translation>Entrada</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Ninguno</translation>
+    </message>
+    <message>
+        <source>Voice-Over</source>
+        <translation>Locución</translation>
+    </message>
+    <message>
+        <source>Level of the input</source>
+        <translation>Nivel de la entrada</translation>
+    </message>
+    <message>
+        <source>Level</source>
+        <translation>Nivel</translation>
+    </message>
+    <message>
+        <source>Record onto</source>
+        <translation>Grabar en</translation>
+    </message>
+    <message>
+        <source>Count-in</source>
+        <translation>Cuenta atrás</translation>
+    </message>
+    <message>
+        <source> ms</source>
+        <translation> ms</translation>
+    </message>
+    <message>
+        <source>Kinoklip measures the delay of the sound devices. Raise this if your voice still comes in late, lower it if it comes early.</source>
+        <translation>Kinoklip mide el retardo de los dispositivos de sonido. Súbelo si tu voz aún llega tarde y bájalo si llega antes.</translation>
+    </message>
+    <message>
+        <source>Manual offset</source>
+        <translation>Desfase manual</translation>
+    </message>
+    <message>
+        <source>Mute the timeline while recording</source>
+        <translation>Silenciar la línea de tiempo al grabar</translation>
+    </message>
+    <message>
+        <source>Hear the input (use headphones)</source>
+        <translation>Oír la entrada (usa auriculares)</translation>
+    </message>
+    <message>
+        <source>Recording in %1…</source>
+        <translation>Grabando en %1…</translation>
+    </message>
+    <message>
+        <source>Take %1 added.</source>
+        <translation>Toma %1 añadida.</translation>
+    </message>
+    <message>
+        <source>Default (%1)</source>
+        <translation>Predeterminado (%1)</translation>
+    </message>
+    <message>
+        <source>A new track</source>
+        <translation>Una pista nueva</translation>
+    </message>
+    <message>
+        <source>Record</source>
+        <translation>Grabar</translation>
+    </message>
+    <message>
+        <source>Recording…</source>
+        <translation>Grabando…</translation>
+    </message>
+    <message>
+        <source>Record a voice-over</source>
+        <translation>Grabar una voz en off</translation>
+    </message>
+</context>
+<context>
+    <name>kk::AiFrameStatus</name>
+    <message>
+        <source>Download Model...</source>
+        <translation>Descargar modelo...</translation>
+    </message>
+    <message>
+        <source>Download the AI model. It is only downloaded when you ask.</source>
+        <translation>Descarga el modelo de IA. Solo se descarga cuando lo pides.</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <source>Stop making the AI pictures of the viewer. An export still waits for its own.</source>
+        <translation>Deja de crear las imágenes de IA del visor. Una exportación sigue esperando las suyas.</translation>
+    </message>
+    <message>
+        <source>Optical Flow is used until then.</source>
+        <translation>Hasta entonces se usa flujo óptico.</translation>
+    </message>
+    <message>
+        <source>The clip is scaled the usual way until then.</source>
+        <translation>Hasta entonces el clip se escala de la forma habitual.</translation>
+    </message>
+    <message>
+        <source>Part %1 of %2.</source>
+        <translation>Parte %1 de %2.</translation>
+    </message>
+    <message>
+        <source>AI tool: made in the background, far slower than real time, and shown once ready. Exports wait for it. To prepare a whole clip, turn on Playback &gt; Render Cache.</source>
+        <translation>Herramienta de IA: se calcula en segundo plano, mucho más lento que en tiempo real, y se muestra cuando está lista. Las exportaciones la esperan. Para preparar un clip entero, activa Reproducción &gt; Caché de renderizado.</translation>
+    </message>
+    <message numerus="yes">
+        <source>Making AI pictures: %n waiting.</source>
+        <translation>
+            <numerusform>Creando imágenes de IA: %n en espera.</numerusform>
+            <numerusform>Creando imágenes de IA: %n en espera.</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>kk::CompMagicMaskPanel</name>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <source>Clear Mask</source>
+        <translation>Borrar máscara</translation>
+    </message>
+    <message>
+        <source>Download Models...</source>
+        <translation>Descargar modelos...</translation>
+    </message>
+    <message>
+        <source>This build of Kinoklip has no AI runtime (ONNX Runtime).</source>
+        <translation>Esta compilación de Kinoklip no tiene entorno de ejecución de IA (ONNX Runtime).</translation>
+    </message>
+    <message>
+        <source>The Magic Mask models are not installed. Use Download Models.</source>
+        <translation>Los modelos de Magic Mask no están instalados. Usa Descargar modelos.</translation>
+    </message>
+    <message>
+        <source>Clear Magic Mask</source>
+        <translation>Borrar Magic Mask</translation>
+    </message>
+    <message>
+        <source>Cannot follow: there is no playback engine.</source>
+        <translation>No se puede seguir: no hay motor de reproducción.</translation>
+    </message>
+    <message>
+        <source>Magic Mask</source>
+        <translation>Magic Mask</translation>
+    </message>
+    <message>
+        <source>Cannot add a mask to this node.</source>
+        <translation>No se puede añadir una máscara a este nodo.</translation>
+    </message>
+    <message>
+        <source>Stopped.</source>
+        <translation>Detenido.</translation>
+    </message>
+    <message>
+        <source>Optional AI: outlines a person or object with a model that runs on this computer. Nothing is sent anywhere. Put the box over the subject, then press Track.</source>
+        <translation>IA opcional: delimita una persona u objeto con un modelo que se ejecuta en este equipo. No se envía nada. Coloca el cuadro sobre el sujeto y pulsa Seguir.</translation>
+    </message>
+    <message>
+        <source>Track</source>
+        <translation>Pista</translation>
+    </message>
+    <message>
+        <source>Outline the subject in the box at the playhead and follow it to the end and the start of the clip</source>
+        <translation>Delimitar el sujeto del cuadro en el cabezal y seguirlo hasta el final y el inicio del clip</translation>
+    </message>
+    <message>
+        <source>Stop following</source>
+        <translation>Dejar de seguir</translation>
+    </message>
+    <message>
+        <source>Remove the mask from this node</source>
+        <translation>Quitar la máscara de este nodo</translation>
+    </message>
+    <message>
+        <source>Shows what is downloaded, from where and under which licence, and only downloads it when you press Download there.</source>
+        <translation>Muestra qué se descarga, desde dónde y con qué licencia, y solo lo descarga cuando se pulsa Descargar allí.</translation>
+    </message>
+    <message>
+        <source>Following...</source>
+        <translation>Siguiendo...</translation>
+    </message>
+    <message>
+        <source>There is no picture to follow.</source>
+        <translation>No hay imagen que seguir.</translation>
+    </message>
+    <message>
+        <source>The model found no subject there. Move or resize the box.</source>
+        <translation>El modelo no encontró ningún sujeto ahí. Mueve o redimensiona el cuadro.</translation>
+    </message>
+    <message numerus="yes">
+        <source>Mask made on %n frame(s).</source>
+        <translation>
+            <numerusform>Máscara creada en %n fotograma.</numerusform>
+            <numerusform>Máscara creada en %n fotogramas.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%1 Mask made on %n frame(s).</source>
+        <translation>
+            <numerusform>%1 Máscara creada en %n fotograma.</numerusform>
+            <numerusform>%1 Máscara creada en %n fotogramas.</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>kk::CompMaskTrackPanel</name>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <source>Keep Keys</source>
+        <translation>Conservar claves</translation>
+    </message>
+    <message>
+        <source>Track</source>
+        <translation>Pista</translation>
+    </message>
+    <message>
+        <source>Follow Subject</source>
+        <translation>Seguir sujeto</translation>
+    </message>
+    <message>
+        <source>Make this mask follow the subject under it: tracks from the playhead to the end of the clip and back to its start, then keys the mask</source>
+        <translation>Hacer que la máscara siga al sujeto de debajo: hace tracking del cabezal al final y de vuelta al inicio, y crea claves en la máscara</translation>
+    </message>
+    <message>
+        <source>3D</source>
+        <translation>3D</translation>
+    </message>
+    <message>
+        <source>Follow in perspective: every point of the shape moves with the tracked surface (a rectangle or ellipse becomes a Bezier shape)</source>
+        <translation>Seguir en perspectiva: cada punto de la forma se mueve con la superficie seguida (un rectángulo o elipse pasa a forma Bézier)</translation>
+    </message>
+    <message>
+        <source>Add the track to the keyframes the mask already has instead of replacing them</source>
+        <translation>Añadir el tracking a los fotogramas clave que ya tiene la máscara en vez de sustituirlos</translation>
+    </message>
+    <message>
+        <source>Tracking... %1 frames</source>
+        <translation>Seguimiento... %1 fotogramas</translation>
+    </message>
+    <message>
+        <source>Tracking needs the playback engine.</source>
+        <translation>El seguimiento necesita el motor de reproducción.</translation>
+    </message>
+    <message>
+        <source>Cannot track: %1.</source>
+        <translation>No se puede seguir: %1.</translation>
+    </message>
+    <message>
+        <source>nothing to track</source>
+        <translation>nada que seguir</translation>
+    </message>
+    <message>
+        <source>Tracking cancelled. The mask is unchanged.</source>
+        <translation>Seguimiento cancelado. La máscara no ha cambiado.</translation>
+    </message>
+    <message>
+        <source>Tracking failed: %1</source>
+        <translation>El seguimiento falló: %1</translation>
+    </message>
+    <message>
+        <source>nothing was found.</source>
+        <translation>no se encontró nada.</translation>
+    </message>
+    <message>
+        <source>The mask could not be keyed.</source>
+        <translation>No se pudieron crear los fotogramas clave de la máscara.</translation>
+    </message>
+    <message>
+        <source>Tracking stopped. Keys up to there: %1 frames.</source>
+        <translation>Seguimiento detenido. Fotogramas clave hasta ahí: %1 fotogramas.</translation>
+    </message>
+    <message>
+        <source>The mask follows its subject (%1 frames tracked).</source>
+        <translation>La máscara sigue a su sujeto (%1 fotogramas seguidos).</translation>
+    </message>
+</context>
+<context>
+    <name>kk::AudioToolRow</name>
+    <message>
+        <source>In point</source>
+        <translation>Punto de entrada</translation>
+    </message>
+    <message>
+        <source>Out point</source>
+        <translation>Punto de salida</translation>
+    </message>
+</context>
+<context>
+    <name>kk::AudioTransportRow</name>
+    <message>
+        <source>Current timecode</source>
+        <translation>Código de tiempo actual</translation>
+    </message>
+    <message>
+        <source>ADR</source>
+        <translation>ADR</translation>
+    </message>
+    <message>
+        <source>Cue list for re-recording dialogue</source>
+        <translation>Lista de cues para regrabar diálogo</translation>
+    </message>
+</context>
+<context>
+    <name>kk::CameraRawForm</name>
+    <message>
+        <source>Camera Metadata</source>
+        <translation>Metadatos de la cámara</translation>
+    </message>
+    <message>
+        <source>Clip</source>
+        <translation>Clip</translation>
+    </message>
+    <message>
+        <source>Camera Metadata: as the camera wrote it. Clip: the settings below.</source>
+        <translation>Metadatos de la cámara: como los escribió la cámara. Clip: los ajustes de abajo.</translation>
+    </message>
+    <message>
+        <source>Decode using:</source>
+        <translation>Decodificar con:</translation>
+    </message>
+    <message>
+        <source>As Shot</source>
+        <translation>Como se tomó</translation>
+    </message>
+    <message>
+        <source>Daylight</source>
+        <translation>Luz de día</translation>
+    </message>
+    <message>
+        <source>Cloudy</source>
+        <translation>Nublado</translation>
+    </message>
+    <message>
+        <source>Shade</source>
+        <translation>Sombra</translation>
+    </message>
+    <message>
+        <source>Tungsten</source>
+        <translation>Tungsteno</translation>
+    </message>
+    <message>
+        <source>Fluorescent</source>
+        <translation>Fluorescente</translation>
+    </message>
+    <message>
+        <source>Flash</source>
+        <translation>Flash</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Personalizado</translation>
+    </message>
+    <message>
+        <source>The light the white balance corrects for.</source>
+        <translation>La luz que corrige el balance de blancos.</translation>
+    </message>
+    <message>
+        <source>White balance:</source>
+        <translation>Balance de blancos:</translation>
+    </message>
+    <message>
+        <source>Colour temperature in kelvin.</source>
+        <translation>Temperatura de color en kelvin.</translation>
+    </message>
+    <message>
+        <source>Color temp:</source>
+        <translation>Temp. color:</translation>
+    </message>
+    <message>
+        <source>Negative is greener, positive more magenta.</source>
+        <translation>Negativo es más verde, positivo más magenta.</translation>
+    </message>
+    <message>
+        <source>Tint:</source>
+        <translation>Matiz:</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Automático</translation>
+    </message>
+    <message>
+        <source>Full</source>
+        <translation>Completo</translation>
+    </message>
+    <message>
+        <source>Half for playback</source>
+        <translation>Mitad en reproducción</translation>
+    </message>
+    <message>
+        <source>Automatic: a frame sequence plays at half size and is full size when paused and exported; a photo is half size.</source>
+        <translation>Automático: una secuencia de fotogramas se reproduce a mitad de tamaño y a tamaño completo en pausa y al exportar; una foto va a mitad de tamaño.</translation>
+    </message>
+    <message>
+        <source>Decode quality:</source>
+        <translation>Calidad de decodificación:</translation>
+    </message>
+    <message>
+        <source>Exposure in stops.</source>
+        <translation>Exposición en pasos.</translation>
+    </message>
+    <message>
+        <source>Exposure:</source>
+        <translation>Exposición:</translation>
+    </message>
+    <message>
+        <source>Darkens or brightens the bright parts.</source>
+        <translation>Oscurece o aclara las partes claras.</translation>
+    </message>
+    <message>
+        <source>Highlights:</source>
+        <translation>Altas luces:</translation>
+    </message>
+    <message>
+        <source>Darkens or brightens the dark parts.</source>
+        <translation>Oscurece o aclara las partes oscuras.</translation>
+    </message>
+    <message>
+        <source>Shadows:</source>
+        <translation>Sombras:</translation>
+    </message>
+    <message>
+        <source>Sharpening. 0 is off.</source>
+        <translation>Enfoque. 0 es desactivado.</translation>
+    </message>
+    <message>
+        <source>Sharpness:</source>
+        <translation>Nitidez:</translation>
+    </message>
+    <message>
+        <source>Highlight recovery</source>
+        <translation>Recuperación de altas luces</translation>
+    </message>
+    <message>
+        <source>Rebuilds highlights where only some colour channels clipped and keeps what is brighter than white for the grade.</source>
+        <translation>Reconstruye las altas luces donde solo se recortaron algunos canales y conserva para el etalonaje lo más brillante que el blanco.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::CameraRawPanel</name>
+    <message>
+        <source>The current clip is not a camera RAW file.</source>
+        <translation>El clip actual no es un archivo RAW de cámara.</translation>
+    </message>
+    <message>
+        <source>Camera Raw</source>
+        <translation>Camera Raw</translation>
+    </message>
+    <message numerus="yes">
+        <source>Changes apply to %n raw file(s).</source>
+        <translation>
+            <numerusform>Los cambios se aplican a %n archivo RAW.</numerusform>
+            <numerusform>Los cambios se aplican a %n archivos RAW.</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>kk::RemoteComputersDialog</name>
+    <message>
+        <source>Remove</source>
+        <translation>Quitar</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation>Añadir</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Nombre</translation>
+    </message>
+    <message>
+        <source>Computers for Rendering</source>
+        <translation>Equipos para renderizar</translation>
+    </message>
+    <message>
+        <source>Jobs can render on a computer of yours that you can reach with SSH without typing a password (a key or an SSH agent), with Kinoklip installed. Connect to it once in a terminal first, so SSH knows it.</source>
+        <translation>Los trabajos pueden renderizarse en un equipo tuyo accesible por SSH sin escribir contraseña (clave o agente SSH), con Kinoklip instalado. Conéctate antes una vez desde un terminal para que SSH lo conozca.</translation>
+    </message>
+    <message>
+        <source>Host</source>
+        <translation>Host</translation>
+    </message>
+    <message>
+        <source>Kinoklip there</source>
+        <translation>Kinoklip allí</translation>
+    </message>
+    <message>
+        <source>Work folder there</source>
+        <translation>Carpeta de trabajo allí</translation>
+    </message>
+    <message>
+        <source>Shared folder here</source>
+        <translation>Carpeta compartida aquí</translation>
+    </message>
+    <message>
+        <source>Shared folder there</source>
+        <translation>Carpeta compartida allí</translation>
+    </message>
+    <message>
+        <source>Tower</source>
+        <translation>Tower</translation>
+    </message>
+    <message>
+        <source>A host of your SSH config, or user@address</source>
+        <translation>Un host de tu configuración SSH, o usuario@dirección</translation>
+    </message>
+    <message>
+        <source>Optional: a folder both computers see</source>
+        <translation>Opcional: una carpeta que ven los dos equipos</translation>
+    </message>
+    <message>
+        <source>The same folder as that computer sees it</source>
+        <translation>La misma carpeta tal como la ve ese equipo</translation>
+    </message>
+    <message>
+        <source>Test Connection</source>
+        <translation>Probar conexión</translation>
+    </message>
+    <message>
+        <source>Computer %1</source>
+        <translation>Equipo %1</translation>
+    </message>
+    <message>
+        <source>Connecting...</source>
+        <translation>Conectando...</translation>
+    </message>
+    <message>
+        <source>It works: Kinoklip %1 is there.</source>
+        <translation>Funciona: allí está Kinoklip %1.</translation>
+    </message>
+    <message>
+        <source>Two computers have the same name.</source>
+        <translation>Dos equipos tienen el mismo nombre.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::CompPointsBox</name>
+    <message>
+        <source>Add Point</source>
+        <translation>Añadir punto</translation>
+    </message>
+    <message>
+        <source>Points</source>
+        <translation>Puntos</translation>
+    </message>
+    <message>
+        <source>The point to edit. Clicking a point in the viewer selects it here.</source>
+        <translation>El punto a editar. Al hacer clic en un punto en el visor se selecciona aquí.</translation>
+    </message>
+    <message>
+        <source>Point</source>
+        <translation>Punta</translation>
+    </message>
+    <message>
+        <source> px</source>
+        <translation> px</translation>
+    </message>
+    <message>
+        <source>Horizontal position of the point, in pixels from the shape&apos;s centre</source>
+        <translation>Posición horizontal del punto, en píxeles desde el centro de la forma</translation>
+    </message>
+    <message>
+        <source>Vertical position of the point, in pixels from the shape&apos;s centre (up is positive)</source>
+        <translation>Posición vertical del punto, en píxeles desde el centro de la forma (arriba es positivo)</translation>
+    </message>
+    <message>
+        <source>X</source>
+        <translation>X</translation>
+    </message>
+    <message>
+        <source>Y</source>
+        <translation>Y</translation>
+    </message>
+    <message>
+        <source>Draw</source>
+        <translation>Dibujar</translation>
+    </message>
+    <message>
+        <source>Draw a new shape in the viewer: click to place points, click the first point (or press Enter) to close it, hold Shift to keep a side horizontal, vertical or at 45 degrees. This replaces the current shape and its shape keyframes.</source>
+        <translation>Dibuja una forma nueva en el visor: haz clic para poner puntos, clic en el primero (o pulsa Enter) para cerrarla y mantén Mayús para que un lado quede horizontal, vertical o a 45 grados. Sustituye la forma actual y sus fotogramas clave.</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation>Añadir</translation>
+    </message>
+    <message>
+        <source>Add a point in the middle of the side after the selected point. You can also click a side in the viewer.</source>
+        <translation>Añade un punto en medio del lado que sigue al punto seleccionado. También puedes hacer clic en un lado en el visor.</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Eliminar</translation>
+    </message>
+    <message>
+        <source>Delete the selected point (a shape keeps at least three). In the viewer: select a point and press Delete.</source>
+        <translation>Elimina el punto seleccionado (una forma conserva al menos tres). En el visor: selecciona un punto y pulsa Supr.</translation>
+    </message>
+    <message>
+        <source>Move Point</source>
+        <translation>Mover punto</translation>
+    </message>
+    <message>
+        <source>Delete Point</source>
+        <translation>Eliminar punto</translation>
+    </message>
+</context>
+<context>
+    <name>kk::EasingLibrary</name>
+    <message>
+        <source>Delete</source>
+        <translation>Eliminar</translation>
+    </message>
+    <message>
+        <source>Easing presets</source>
+        <translation>Preajustes de easing</translation>
+    </message>
+    <message>
+        <source>Save curve as preset...</source>
+        <translation>Guardar curva como preajuste...</translation>
+    </message>
+    <message>
+        <source>Save the selected keyframe curve as an easing preset</source>
+        <translation>Guardar la curva de fotogramas clave seleccionada como preajuste de easing</translation>
+    </message>
+    <message>
+        <source>Saves the curve of the selected keyframe segment as your own preset</source>
+        <translation>Guarda la curva del tramo de fotogramas clave seleccionado como preajuste propio</translation>
+    </message>
+    <message>
+        <source>Rename...</source>
+        <translation>Renombrar...</translation>
+    </message>
+    <message>
+        <source>Rename Preset</source>
+        <translation>Renombrar preajuste</translation>
+    </message>
+    <message>
+        <source>Name:</source>
+        <translation>Nombre:</translation>
+    </message>
+</context>
+<context>
+    <name>kk::DeliverTimelineBar</name>
+    <message>
+        <source>Zoom the timeline to fit</source>
+        <translation>Ajustar la línea de tiempo</translation>
+    </message>
+    <message>
+        <source>Render</source>
+        <translation>Renderizar</translation>
+    </message>
+    <message>
+        <source>Zoom out</source>
+        <translation>Alejar</translation>
+    </message>
+    <message>
+        <source>Timeline zoom</source>
+        <translation>Zoom de la línea de tiempo</translation>
+    </message>
+    <message>
+        <source>Zoom in</source>
+        <translation>Acercar</translation>
+    </message>
+</context>
+<context>
+    <name>kk::DeliverViewerInfoRow</name>
+    <message>
+        <source>IN</source>
+        <translation>ENT.</translation>
+    </message>
+    <message>
+        <source>OUT</source>
+        <translation>SAL.</translation>
+    </message>
+    <message>
+        <source>DURATION</source>
+        <translation>DURACIÓN</translation>
+    </message>
+</context>
+<context>
+    <name>kk::EmbeddedAudioPanel</name>
+    <message>
+        <source>Embedded Audio</source>
+        <translation>Audio incrustado</translation>
+    </message>
+    <message>
+        <source>Meters and waveform of the audio inside the clip shown in the source viewer.</source>
+        <translation>Medidores y forma de onda del audio del clip mostrado en el visor de origen.</translation>
+    </message>
+    <message>
+        <source>Meters</source>
+        <translation>Medidores</translation>
+    </message>
+    <message>
+        <source>Waveform</source>
+        <translation>Forma de onda</translation>
+    </message>
+    <message>
+        <source>Monitor</source>
+        <translation>Monitor</translation>
+    </message>
+    <message>
+        <source>The waveform appears while the clip plays.</source>
+        <translation>La forma de onda aparece mientras se reproduce el clip.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::FilmLooks</name>
+    <message>
+        <source>Warm Portrait Negative</source>
+        <translation>Negativo de retrato cálido</translation>
+    </message>
+    <message>
+        <source>Soft Pastel Negative</source>
+        <translation>Negativo pastel suave</translation>
+    </message>
+    <message>
+        <source>Golden Consumer Negative</source>
+        <translation>Negativo doméstico dorado</translation>
+    </message>
+    <message>
+        <source>Cool Daylight Negative</source>
+        <translation>Negativo de luz día frío</translation>
+    </message>
+    <message>
+        <source>Vivid Slide</source>
+        <translation>Diapositiva vívida</translation>
+    </message>
+    <message>
+        <source>Saturated Landscape Slide</source>
+        <translation>Diapositiva de paisaje saturada</translation>
+    </message>
+    <message>
+        <source>Soft Slide</source>
+        <translation>Diapositiva suave</translation>
+    </message>
+    <message>
+        <source>Cool Slide</source>
+        <translation>Diapositiva fría</translation>
+    </message>
+    <message>
+        <source>Warm Cinema Print</source>
+        <translation>Copia de cine cálida</translation>
+    </message>
+    <message>
+        <source>Teal and Amber Print</source>
+        <translation>Copia verde azulado y ámbar</translation>
+    </message>
+    <message>
+        <source>Tungsten Night</source>
+        <translation>Noche de tungsteno</translation>
+    </message>
+    <message>
+        <source>Bleach Bypass</source>
+        <translation>Bypass de blanqueo</translation>
+    </message>
+    <message>
+        <source>Cross Processed</source>
+        <translation>Procesado cruzado</translation>
+    </message>
+    <message>
+        <source>Faded Archive</source>
+        <translation>Archivo desvaído</translation>
+    </message>
+    <message>
+        <source>Classic Black and White</source>
+        <translation>Blanco y negro clásico</translation>
+    </message>
+    <message>
+        <source>High Contrast Black and White</source>
+        <translation>Blanco y negro de alto contraste</translation>
+    </message>
+    <message>
+        <source>Soft Black and White</source>
+        <translation>Blanco y negro suave</translation>
+    </message>
+</context>
+<context>
+    <name>kk::MergeProjectDialog</name>
+    <message>
+        <source>Choose...</source>
+        <translation>Elegir...</translation>
+    </message>
+    <message>
+        <source>Merge Project Changes</source>
+        <translation>Fusionar cambios del proyecto</translation>
+    </message>
+    <message>
+        <source>Brings another person&apos;s changes into the open project. Choose the version you both started from, and their project file.</source>
+        <translation>Incorpora al proyecto abierto los cambios de otra persona. Elige la versión de la que partieron ambos y su archivo de proyecto.</translation>
+    </message>
+    <message>
+        <source>Kinoklip projects (*.kkproj)</source>
+        <translation>Proyectos de Kinoklip (*.kkproj)</translation>
+    </message>
+    <message>
+        <source>Common start</source>
+        <translation>Punto de partida común</translation>
+    </message>
+    <message>
+        <source>Merge: the Version You Both Started From</source>
+        <translation>Fusionar: la versión de partida común</translation>
+    </message>
+    <message>
+        <source>Their project</source>
+        <translation>Su proyecto</translation>
+    </message>
+    <message>
+        <source>Merge: Their Project</source>
+        <translation>Fusionar: su proyecto</translation>
+    </message>
+    <message>
+        <source>Conflict</source>
+        <translation>Conflicto</translation>
+    </message>
+    <message>
+        <source>Mine</source>
+        <translation>Lo mío</translation>
+    </message>
+    <message>
+        <source>Theirs</source>
+        <translation>Lo suyo</translation>
+    </message>
+    <message>
+        <source>Use</source>
+        <translation>Usar</translation>
+    </message>
+    <message>
+        <source>Their changes</source>
+        <translation>Sus cambios</translation>
+    </message>
+    <message>
+        <source>Merge</source>
+        <translation>Combinar</translation>
+    </message>
+    <message>
+        <source>Their project has nothing that yours does not.</source>
+        <translation>Su proyecto no tiene nada que el tuyo no tenga.</translation>
+    </message>
+    <message>
+        <source>No conflicts.</source>
+        <translation>Sin conflictos.</translation>
+    </message>
+    <message>
+        <source>Choose a side for each conflict.</source>
+        <translation>Elige un lado para cada conflicto.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::MatteBrushOverlay</name>
+    <message>
+        <source>Paint Keep Stroke</source>
+        <translation>Pintar trazo de conservar</translation>
+    </message>
+    <message>
+        <source>Paint Remove Stroke</source>
+        <translation>Pintar trazo de quitar</translation>
+    </message>
+    <message>
+        <source>Erase Brush Strokes</source>
+        <translation>Borrar trazos de pincel</translation>
+    </message>
+</context>
+<context>
+    <name>kk::render::model3d</name>
+    <message>
+        <source>Only OBJ, glTF, GLB and FBX models can be read.</source>
+        <translation>Solo se pueden leer modelos OBJ, glTF, GLB y FBX.</translation>
+    </message>
+    <message>
+        <source>A material file could not be read.</source>
+        <translation>No se pudo leer un archivo de materiales.</translation>
+    </message>
+    <message>
+        <source>A picture of the model could not be read: %1</source>
+        <translation>No se pudo leer una imagen del modelo: %1</translation>
+    </message>
+    <message>
+        <source>The model has too many triangles (more than a million).</source>
+        <translation>El modelo tiene demasiados triángulos (más de un millón).</translation>
+    </message>
+    <message>
+        <source>The file is not a glTF model or is damaged.</source>
+        <translation>El archivo no es un modelo glTF o está dañado.</translation>
+    </message>
+    <message>
+        <source>This model is compressed (%1), which is not supported. Export it without compression.</source>
+        <translation>Este modelo está comprimido (%1), lo que no se admite. Expórtalo sin compresión.</translation>
+    </message>
+    <message>
+        <source>A data file of the model is missing or too short.</source>
+        <translation>Falta un archivo de datos del modelo o está incompleto.</translation>
+    </message>
+    <message>
+        <source>The model file is too large (over 256 MB).</source>
+        <translation>El archivo del modelo es demasiado grande (más de 256 MB).</translation>
+    </message>
+    <message>
+        <source>The model file could not be read.</source>
+        <translation>No se pudo leer el archivo del modelo.</translation>
+    </message>
+    <message>
+        <source>The file has no triangles to show.</source>
+        <translation>El archivo no tiene triángulos que mostrar.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::render::model3d::GltfReader</name>
+    <message>
+        <source>The model has too many morph shapes; some are left out.</source>
+        <translation>El modelo tiene demasiadas formas de morph; se omiten algunas.</translation>
+    </message>
+    <message>
+        <source>A picture of the model could not be read: %1</source>
+        <translation>No se pudo leer una imagen del modelo: %1</translation>
+    </message>
+    <message>
+        <source>The model has too many triangles (more than a million).</source>
+        <translation>El modelo tiene demasiados triángulos (más de un millón).</translation>
+    </message>
+    <message>
+        <source>A damaged part of the model is left out.</source>
+        <translation>Se ha omitido una parte dañada del modelo.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::PageBar</name>
+    <message>
+        <source>Switch page</source>
+        <translation>Cambiar de página</translation>
+    </message>
+</context>
+<context>
+    <name>kk::update::UpdateDialog</name>
+    <message>
+        <source>Close</source>
+        <translation>Cerrar</translation>
+    </message>
+    <message>
+        <source>Check for Updates</source>
+        <translation>Buscar actualizaciones</translation>
+    </message>
+    <message>
+        <source>Check for updates automatically</source>
+        <translation>Buscar actualizaciones automáticamente</translation>
+    </message>
+    <message>
+        <source>Off by default. When on, Kinoklip asks GitHub once a day, a few seconds after start.</source>
+        <translation>Desactivado por defecto. Si está activado, Kinoklip consulta a GitHub una vez al día, unos segundos tras iniciar.</translation>
+    </message>
+    <message>
+        <source>Update and Restart</source>
+        <translation>Actualizar y reiniciar</translation>
+    </message>
+    <message>
+        <source>Open Release Page</source>
+        <translation>Abrir página de la versión</translation>
+    </message>
+    <message>
+        <source>Checking for a newer version…</source>
+        <translation>Buscando una versión más reciente…</translation>
+    </message>
+    <message>
+        <source>Could not check for updates: %1</source>
+        <translation>No se pudieron buscar actualizaciones: %1</translation>
+    </message>
+    <message>
+        <source>no release found</source>
+        <translation>no se encontró ninguna versión publicada</translation>
+    </message>
+    <message>
+        <source>Kinoklip is up to date (%1).</source>
+        <translation>Kinoklip está actualizado (%1).</translation>
+    </message>
+    <message>
+        <source>A newer version is available: %1.</source>
+        <translation>Hay una versión más reciente: %1.</translation>
+    </message>
+    <message>
+        <source>Your own files are in Kinoklip&apos;s folder, so it is not updated from here. Move them out, or download the new version from the release page.</source>
+        <translation>Hay archivos tuyos en la carpeta de Kinoklip, así que no se actualiza desde aquí. Sácalos o descarga la versión nueva desde la página de la versión.</translation>
+    </message>
+    <message>
+        <source>This release has no checksummed package, so it cannot be installed from here.</source>
+        <translation>Esta versión no tiene un paquete con suma de verificación, así que no se puede instalar desde aquí.</translation>
+    </message>
+    <message>
+        <source>On Linux, update the AppImage with Gear Lever or AppImageUpdate; other systems: open the release page.</source>
+        <translation>En Linux, actualiza el AppImage con Gear Lever o AppImageUpdate; en otros sistemas, abre la página de la versión.</translation>
+    </message>
+    <message>
+        <source>Downloading %1…</source>
+        <translation>Descargando %1…</translation>
+    </message>
+    <message>
+        <source>The update was not installed: %1</source>
+        <translation>La actualización no se instaló: %1</translation>
+    </message>
+    <message>
+        <source>Update cancelled. The downloaded file is checked and ready; run Update and Restart again.</source>
+        <translation>Actualización cancelada. El archivo descargado está comprobado y listo; ejecuta de nuevo Actualizar y reiniciar.</translation>
+    </message>
+    <message>
+        <source>Could not start the update helper. Install the downloaded file by hand: %1</source>
+        <translation>No se pudo iniciar el ayudante de actualización. Instala a mano el archivo descargado: %1</translation>
+    </message>
+</context>
+<context>
+    <name>kk::aiframes</name>
+    <message>
+        <source>Makes the frames between two frames for smooth slow motion.</source>
+        <translation>Crea los fotogramas entre dos fotogramas para una cámara lenta fluida.</translation>
+    </message>
+    <message>
+        <source>Far slower than real time on most computers. The file is a conversion of the authors&apos; model, published on Hugging Face by another person.</source>
+        <translation>Mucho más lento que en tiempo real en la mayoría de equipos. El archivo es una conversión del modelo de los autores, publicada en Hugging Face por otra persona.</translation>
+    </message>
+    <message>
+        <source>Enlarges a small clip and rebuilds its detail.</source>
+        <translation>Amplía un clip pequeño y reconstruye su detalle.</translation>
+    </message>
+    <message>
+        <source>The AI model could not make the picture.</source>
+        <translation>El modelo de IA no pudo crear la imagen.</translation>
+    </message>
+    <message>
+        <source>The AI model cannot be loaded: %1</source>
+        <translation>No se puede cargar el modelo de IA: %1</translation>
+    </message>
+    <message>
+        <source>This build of Kinoklip has no AI runtime.</source>
+        <translation>Esta compilación de Kinoklip no tiene entorno de ejecución de IA.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::aiframes::FrameService</name>
+    <message>
+        <source>This build of Kinoklip has no AI runtime.</source>
+        <translation>Esta compilación de Kinoklip no tiene entorno de ejecución de IA.</translation>
+    </message>
+    <message>
+        <source>The AI model is not installed.</source>
+        <translation>El modelo de IA no está instalado.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::merge</name>
+    <message>
+        <source>position or length</source>
+        <translation>posición o duración</translation>
+    </message>
+    <message>
+        <source>grade</source>
+        <translation>corrección</translation>
+    </message>
+    <message>
+        <source>effects</source>
+        <translation>efectos</translation>
+    </message>
+    <message>
+        <source>name</source>
+        <translation>nombre</translation>
+    </message>
+    <message>
+        <source>changed: %1</source>
+        <translation>cambiado: %1</translation>
+    </message>
+    <message>
+        <source>%1: removed</source>
+        <translation>%1: quitado</translation>
+    </message>
+    <message>
+        <source>%1: added</source>
+        <translation>%1: añadido</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1: %2</translation>
+    </message>
+    <message>
+        <source>removed</source>
+        <translation>quitado</translation>
+    </message>
+    <message>
+        <source>added</source>
+        <translation>añadido</translation>
+    </message>
+    <message>
+        <source>%1, clip &quot;%2&quot; at frame %3</source>
+        <translation>%1, clip &quot;%2&quot; en el fotograma %3</translation>
+    </message>
+    <message>
+        <source>keep my clip in this place</source>
+        <translation>conservar mi clip en este lugar</translation>
+    </message>
+    <message>
+        <source>keep their clip in this place</source>
+        <translation>conservar su clip en este lugar</translation>
+    </message>
+    <message>
+        <source>%1, track %2</source>
+        <translation>%1, pista %2</translation>
+    </message>
+    <message>
+        <source>changed</source>
+        <translation>cambiado</translation>
+    </message>
+    <message>
+        <source>%1, marker at frame %2</source>
+        <translation>%1, marcador en el fotograma %2</translation>
+    </message>
+    <message>
+        <source>A single-file project cannot be merged; unpack it first.</source>
+        <translation>Un proyecto de archivo único no se puede fusionar; desempaquétalo antes.</translation>
+    </message>
+    <message>
+        <source>One of the files is not a Kinoklip project.</source>
+        <translation>Uno de los archivos no es un proyecto de Kinoklip.</translation>
+    </message>
+    <message>
+        <source>Bin &quot;%1&quot;</source>
+        <translation>Carpeta &quot;%1&quot;</translation>
+    </message>
+    <message>
+        <source>Media &quot;%1&quot;</source>
+        <translation>Medio &quot;%1&quot;</translation>
+    </message>
+    <message>
+        <source>Smart bin &quot;%1&quot;</source>
+        <translation>Carpeta inteligente &quot;%1&quot;</translation>
+    </message>
+</context>
+<context>
+    <name>kk::online::Iconify</name>
+    <message>
+        <source>One-color icons: White</source>
+        <translation>Iconos de un color: blanco</translation>
+    </message>
+    <message>
+        <source>Color of one-color icons</source>
+        <translation>Color de los iconos de un solo color</translation>
+    </message>
+    <message>
+        <source>One-color icons: Black</source>
+        <translation>Iconos de un color: negro</translation>
+    </message>
+    <message>
+        <source>The service sent an answer Kinoklip could not read.</source>
+        <translation>El servicio envió una respuesta que Kinoklip no pudo leer.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::remote::Computer</name>
+    <message>
+        <source>A shared folder needs its path here and there.</source>
+        <translation>Una carpeta compartida necesita su ruta aquí y allí.</translation>
+    </message>
+    <message>
+        <source>Give the computer a name.</source>
+        <translation>Pon un nombre al equipo.</translation>
+    </message>
+    <message>
+        <source>Give the path of Kinoklip on that computer.</source>
+        <translation>Indica la ruta de Kinoklip en ese equipo.</translation>
+    </message>
+    <message>
+        <source>The host is a name from your ssh config or user@address.</source>
+        <translation>El host es un nombre de tu configuración SSH o usuario@dirección.</translation>
+    </message>
+    <message>
+        <source>The paths of a shared folder must be absolute.</source>
+        <translation>Las rutas de una carpeta compartida deben ser absolutas.</translation>
+    </message>
+    <message>
+        <source>The work folder may contain only letters, digits, and _ . - /</source>
+        <translation>La carpeta de trabajo solo puede contener letras, dígitos y _ . - /</translation>
+    </message>
+</context>
+<context>
+    <name>kk::render::model3d::detail::FbxReader</name>
+    <message>
+        <source>A picture of the model could not be read: %1</source>
+        <translation>No se pudo leer una imagen del modelo: %1</translation>
+    </message>
+    <message>
+        <source>The model has too many triangles (more than a million).</source>
+        <translation>El modelo tiene demasiados triángulos (más de un millón).</translation>
+    </message>
+</context>
+<context>
+    <name>kk::render::model3d::detail</name>
+    <message>
+        <source>The file is not an FBX model or is damaged.</source>
+        <translation>El archivo no es un modelo FBX o está dañado.</translation>
+    </message>
+</context>
+<context>
+    <name>kk::support</name>
+    <message>
+        <source>Support Kinoklip</source>
+        <translation>Apoyar Kinoklip</translation>
+    </message>
+    <message>
+        <source>Kinoklip is free and made by one person. If it helps you, a small tip on Ko-fi keeps it going.</source>
+        <translation>Kinoklip es gratis y lo hace una sola persona. Si te ayuda, una pequeña propina en Ko-fi lo mantiene en marcha.</translation>
+    </message>
+    <message>
+        <source>Support on Ko-fi</source>
+        <translation>Apoyar en Ko-fi</translation>
+    </message>
+    <message>
+        <source>Not Now</source>
+        <translation>Ahora no</translation>
+    </message>
+    <message>
+        <source>Never Remind Me Again</source>
+        <translation>No volver a recordar</translation>
+    </message>
+</context>
+<context>
+    <name>kk::textexpr::Program</name>
+    <message>
+        <source>The formula is empty</source>
+        <translation>La fórmula está vacía</translation>
+    </message>
+    <message>
+        <source>The formula is too long</source>
+        <translation>La fórmula es demasiado larga</translation>
+    </message>
+    <message>
+        <source>The formula is not valid</source>
+        <translation>La fórmula no es válida</translation>
+    </message>
+</context>
+<context>
+    <name>kk::textexpr::TextParser</name>
+    <message>
+        <source>The formula is empty</source>
+        <translation>La fórmula está vacía</translation>
+    </message>
+    <message>
+        <source>The formula is nested too deeply</source>
+        <translation>La fórmula está anidada con demasiada profundidad</translation>
+    </message>
+    <message>
+        <source>A piece between &quot;..&quot; is empty</source>
+        <translation>Una parte entre &quot;..&quot; está vacía</translation>
+    </message>
+    <message>
+        <source>A quoted text is not closed</source>
+        <translation>Un texto entre comillas no está cerrado</translation>
+    </message>
+    <message>
+        <source>%1 takes %2 to %3 arguments</source>
+        <translation>%1 admite de %2 a %3 argumentos</translation>
+    </message>
+    <message>
+        <source>%1 needs a quoted format first, like &quot;%.1f&quot;</source>
+        <translation>%1 necesita primero un formato entre comillas, como &quot;%.1f&quot;</translation>
+    </message>
+    <message>
+        <source>The second argument of timer is &quot;down&quot; or &quot;up&quot;</source>
+        <translation>El segundo argumento de timer es &quot;down&quot; o &quot;up&quot;</translation>
+    </message>
+    <message>
+        <source>Unknown conversion in the format; use %d %f %e %g %x %s or %%</source>
+        <translation>Conversión desconocida en el formato; use %d %f %e %g %x %s o %%</translation>
+    </message>
+    <message>
+        <source>The format has %1 value(s) but %2 are given</source>
+        <translation>El formato tiene %1 valor(es) pero se dan %2</translation>
+    </message>
+</context>
+<context>
+    <name>kk::update::Updater</name>
+    <message>
+        <source>The answer of the update server could not be read.</source>
+        <translation>No se pudo leer la respuesta del servidor de actualizaciones.</translation>
+    </message>
+    <message>
+        <source>This release has no checksum file, so the download cannot be verified.</source>
+        <translation>Esta versión no tiene archivo de sumas de verificación, así que la descarga no se puede verificar.</translation>
+    </message>
+    <message>
+        <source>The checksum file could not be read.</source>
+        <translation>No se pudo leer el archivo de sumas de verificación.</translation>
+    </message>
+    <message>
+        <source>The file could not be saved.</source>
+        <translation>No se pudo guardar el archivo.</translation>
+    </message>
+    <message>
+        <source>The download does not match its checksum and was discarded.</source>
+        <translation>La descarga no coincide con su suma de verificación y se descartó.</translation>
     </message>
 </context>
 </TS>
