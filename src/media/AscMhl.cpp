@@ -64,7 +64,7 @@ QList<Link> readChain(const QString& path, QString* error)
             continue;
         if (xml.name() == QLatin1String("hashlist"))
             links.append(
-                {xml.attributes().value(QLatin1String("sequencenr")).toInt(), {}, {}});
+                Link {xml.attributes().value(QLatin1String("sequencenr")).toInt(), {}, {}});
         else if (xml.name() == QLatin1String("path") && !links.isEmpty())
             links.last().file = xml.readElementText();
         else if (xml.name() == QLatin1String("c4") && !links.isEmpty())
