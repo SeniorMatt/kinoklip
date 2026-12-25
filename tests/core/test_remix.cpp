@@ -19,17 +19,18 @@ constexpr int64_t kBar = 96000; ///< 120 BPM, four beats
 
 /// Sixteen bars in the form A B A B: A plays C F G C, B plays Am Dm E Am; a kick on every
 /// beat, louder on the first of the bar.
-std::vector<float> song()
+std::vector<float> song(int beats = 4)
 {
     const double chords[2][4][3] = {
         {{261.63, 329.63, 392.0}, {349.23, 440.0, 523.25}, {392.0, 493.88, 587.33},
             {261.63, 329.63, 392.0}},
         {{220.0, 261.63, 329.63}, {293.66, 349.23, 440.0}, {329.63, 415.3, 493.88},
             {220.0, 261.63, 329.63}}};
-    std::vector<float> out(size_t(16 * kBar) * 2);
-    for (int64_t i = 0; i < 16 * kBar; ++i) {
-        const int bar = int(i / kBar);
-        const int beat = int(i % kBar / 24000);
+    const int64_t length = beats * 24000;
+    std::vector<float> out(size_t(16 * length) * 2);
+    for (int64_t i = 0; i < 16 * length; ++i) {
+        const int bar = int(i / length);
+        const int beat = int(i % length / 24000);
         const double t = double(i % 24000) / kRate;
         double v = (beat == 0 ? 0.6 : 0.3) * std::exp(-t * 30)
             * std::sin(2 * std::numbers::pi * 60 * t);
@@ -82,9 +83,37 @@ private slots:
             QVERIFY2(std::abs(off) < 1200, qPrintable(QString::number(off)));
         }
         QCOMPARE(a.features.size(), qsizetype(a.bars()) * remix::kFeatures);
+        QCOMPARE(a.beatsPerBar, 4);
+        QVERIFY2(!a.unsure(), qPrintable(QString::number(a.confidence)));
         QVERIFY(remix::barDistance(a.features, 1, 9) < remix::barDistance(a.features, 1, 5));
         const std::vector<float> silence(size_t(10 * kRate) * 2, 0.0f);
         QVERIFY(!remix::analyze(silence.data(), int64_t(10 * kRate)).valid());
+    }
+
+    void findsWaltzTime()
+    {
+        const std::vector<float> s = song(3);
+        const remix::Analysis a = remix::analyze(s.data(), int64_t(s.size() / 2));
+        QVERIFY(a.valid());
+        QCOMPARE(a.beatsPerBar, 3);
+        QVERIFY2(std::abs(a.bpm - 120.0) < 0.5, qPrintable(QString::number(a.bpm)));
+        QVERIFY(std::abs(a.barStarts[4] - 4 * 72000) < 1200);
+    }
+
+    /// Clicks whose tempo wanders: the bars cannot be trusted and the analysis says so.
+    void saysWhenItIsUnsure()
+    {
+        std::vector<float> s(size_t(48000 * 40) * 2, 0.0f);
+        double at = 0.0;
+        for (int beat = 0; at < 48000 * 40 - 4800; ++beat) {
+            for (int i = 0; i < 4800; ++i) {
+                const float v = float(0.5 * std::exp(-i / 800.0) * std::sin(i * 0.06));
+                s[(size_t(at) + size_t(i)) * 2] = s[(size_t(at) + size_t(i)) * 2 + 1] = v;
+            }
+            at += 24000 * (1.0 + 0.25 * std::sin(beat * 0.23));
+        }
+        const remix::Analysis a = remix::analyze(s.data(), int64_t(s.size() / 2));
+        QVERIFY2(!a.valid() || a.unsure(), qPrintable(QString::number(a.confidence)));
     }
 
     void arrangesBarsThatFit()

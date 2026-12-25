@@ -16,6 +16,7 @@ namespace {
 
 constexpr double kRate = 48000.0;
 constexpr double kFadeSeconds = 0.06; ///< crossfade at a jump (at least two frames)
+constexpr qint64 kCutLead = 1440; ///< samples a cut lies before the bar's first attack (30 ms)
 
 /// The remix as it is now: the track, which clips, the piece that carries the song, its place.
 struct Found
@@ -94,10 +95,12 @@ bool startRemix(TimelineData& data, quint64 clipId, const Analysis& analysis)
     RemixPart p;
     p.group = data.allocateId();
     p.barCount = analysis.bars();
+    p.unsure = analysis.unsure();
     p.bpm = analysis.bpm;
     p.features = analysis.features;
     for (qint64 s : analysis.barStarts)
-        p.barsUs.append(clip->sourceInUs + std::llround(double(s) * 1e6 / kRate));
+        p.barsUs.append(clip->sourceInUs
+            + std::llround(double(std::max<qint64>(0, s - kCutLead)) * 1e6 / kRate));
     p.sourceInUs = clip->sourceInUs;
     p.sourceEndUs = clip->sourceInUs
         + std::llround(double(clip->duration) * retime::frameUs(data.fps));
@@ -185,6 +188,7 @@ bool arrangeRemix(TimelineData& data, quint64 clipId, int64_t length, int varian
         if (i == 0)
             p = song;
         p.group = song.group;
+        p.unsure = song.unsure;
         p.variant = variant;
         p.firstBar = r.first;
         p.barCount = r.count;

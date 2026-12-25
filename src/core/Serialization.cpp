@@ -655,6 +655,8 @@ QJsonObject remixToJson(const RemixPart& r)
 {
     QJsonObject o {{QLatin1String("group"), qint64(r.group)}, {QLatin1String("bar"), r.firstBar},
         {QLatin1String("bars"), r.barCount}};
+    if (r.unsure)
+        o[QLatin1String("unsure")] = true;
     if (r.barsUs.isEmpty())
         return o;
     QJsonArray lines;
@@ -682,6 +684,7 @@ RemixPart remixFromJson(const QJsonObject& o)
     r.group = quint64(o.value(QLatin1String("group")).toInteger());
     r.firstBar = o.value(QLatin1String("bar")).toInt();
     r.barCount = o.value(QLatin1String("bars")).toInt();
+    r.unsure = o.value(QLatin1String("unsure")).toBool();
     for (const QJsonValue& v : o.value(QLatin1String("lines")).toArray())
         r.barsUs.append(v.toInteger());
     const QByteArray bytes

@@ -16,6 +16,7 @@ struct RemixPart
     quint64 group = 0; ///< the same for every piece of one remix (never 0)
     int firstBar = 0; ///< the source bar this piece starts with (for the strip)
     int barCount = 0; ///< how many whole source bars it plays
+    bool unsure = false; ///< the beat was not steady: the strip says so
     // ---- First piece only (empty on the others) ----
     QVector<qint64> barsUs; ///< source time of every bar line, and of the end of the last bar
     QVector<float> features; ///< what each bar sounds like, the same number of values per bar

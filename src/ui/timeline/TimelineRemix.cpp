@@ -97,10 +97,14 @@ void TimelineController::analyzeForRemix(quint64 clipId)
         });
         if (done) {
             setRemixMode(editops::clipById(timeline()->data(), clip.id)->remix->group, true);
-            emit editRefused(tr("%1 bars at %2 beats per minute. Drag the end of the clip to "
-                                "change its length.")
-                    .arg(analysis.bars())
-                    .arg(std::lround(analysis.bpm)));
+            const QString found = tr("%1 bars of %2/4 at %3 beats per minute.")
+                                      .arg(analysis.bars())
+                                      .arg(analysis.beatsPerBar)
+                                      .arg(std::lround(analysis.bpm));
+            emit editRefused(found + QLatin1Char(' ')
+                + (analysis.unsure()
+                        ? tr("The beat is not steady here, so listen to every cut.")
+                        : tr("Drag the end of the clip to change its length.")));
         }
     });
     watcher->setFuture(QtConcurrent::run([path, clip, first, count] {

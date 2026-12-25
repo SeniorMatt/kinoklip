@@ -16,9 +16,9 @@ namespace {
 constexpr double kRate = 48000.0;
 constexpr int kFft = 2048;
 constexpr int kHop = 480; ///< 10 ms
-constexpr int kBeats = 4; ///< beats to the bar
+constexpr int kParts = 4; ///< slices of a bar in its features
 constexpr double kMinBpm = 70.0;
-constexpr double kMaxBpm = 180.0;
+constexpr double kMaxBpm = 200.0;
 
 /// In-place radix-2 FFT of kFft points.
 void fft(std::array<std::complex<float>, kFft>& x)
@@ -111,6 +111,75 @@ double comb(const std::vector<float>& v, double phase, double period)
     return n > 0 ? sum / n : 0.0;
 }
 
+/// 3 or 4: the count of beats after which the harmony and the accents come round again.
+int meter(const std::vector<Frame>& all, const std::vector<float>& accent, double phase,
+    double period)
+{
+    constexpr int kValues = 18; // accent, low attack, 12 pitch classes, 4 bands
+    std::vector<std::array<float, kValues>> beats;
+    for (double at = phase; at + period <= double(all.size()); at += period) {
+        std::array<float, kValues> v {};
+        for (int i = std::max(0, int(at)); i < int(at + period); ++i) {
+            v[1] += all[size_t(i)].low / float(period);
+            for (int k = 0; k < 16; ++k)
+                v[size_t(k) + 2] += all[size_t(i)].feature[size_t(k)] / float(period);
+        }
+        for (int d = -3; d <= 3; ++d)
+            v[0] = std::max(v[0], sample(accent, at + d));
+        beats.push_back(v);
+    }
+    const int n = int(beats.size());
+    if (n < 24)
+        return 4;
+    std::array<float, kValues> mean {}, deviation {};
+    for (const auto& b : beats) {
+        for (int k = 0; k < kValues; ++k)
+            mean[size_t(k)] += b[size_t(k)] / float(n);
+    }
+    for (const auto& b : beats) {
+        for (int k = 0; k < kValues; ++k)
+            deviation[size_t(k)] += (b[size_t(k)] - mean[size_t(k)]) * (b[size_t(k)] - mean[size_t(k)]) / float(n);
+    }
+    auto alike = [&](int lag) {
+        double sum = 0.0;
+        for (int i = 0; i + lag < n; ++i) {
+            for (int k = 0; k < kValues; ++k) {
+                if (deviation[size_t(k)] > 1e-9f) {
+                    sum += double(beats[size_t(i)][size_t(k)] - mean[size_t(k)])
+                        * (beats[size_t(i + lag)][size_t(k)] - mean[size_t(k)]) / deviation[size_t(k)];
+                }
+            }
+        }
+        return sum / (double(n - lag) * kValues);
+    };
+    return alike(3) + alike(6) > alike(4) + alike(8) + 0.04 ? 3 : 4;
+}
+
+/// The share of 8-bar stretches whose own best beat phase is the song's (within 40 ms).
+double steadiness(const std::vector<float>& onset, double phase, double period)
+{
+    const int window = int(period * 32);
+    int steady = 0, total = 0;
+    for (int from = 0; from + window / 2 < int(onset.size()); from += window / 2) {
+        const int to = std::min(int(onset.size()), from + window);
+        double best = -1.0, shift = 0.0;
+        for (double d = -period / 2; d < period / 2; d += 1.0) {
+            double sum = 0.0;
+            int n = 0;
+            double at = phase + d + std::ceil((from - phase - d) / period) * period;
+            for (; at < to; at += period, ++n)
+                sum += sample(onset, at);
+            if (n > 0 && sum / n > best) {
+                best = sum / n;
+                shift = d;
+            }
+        }
+        steady += std::abs(shift) <= 4.0 ? 1 : 0;
+        ++total;
+    }
+    return total > 0 ? double(steady) / total : 0.0;
+}
+
 } // namespace
 
 Analysis analyze(const float* stereo, int64_t count)
@@ -134,23 +203,37 @@ Analysis analyze(const float* stereo, int64_t count)
     if (power <= 1e-6)
         return result;
 
-    // Tempo: the lag at which the onsets repeat best, with a mild wish for 120 BPM.
+    // Tempo: the lag at which the onsets repeat best, itself and two, three or four beats on
+    // (a dotted or triplet lag repeats once, but not over the bar), with a mild wish for 120 BPM.
     const double framesPerMinute = 60.0 * kRate / kHop;
     const int minLag = int(framesPerMinute / kMaxBpm), maxLag = int(framesPerMinute / kMinBpm) + 1;
-    double bestScore = 0.0;
-    int bestLag = 0;
-    for (int lag = minLag; lag <= maxLag && lag < n / 4; ++lag) {
+    const int lags = std::min(n / 2, maxLag * 4 + 8);
+    std::vector<double> repeats(static_cast<size_t>(std::max(lags, 0)), 0.0);
+    for (int lag = minLag; lag < lags; ++lag) {
         double sum = 0.0;
         for (int i = 0; i + lag < n; ++i)
             sum += double(centred[size_t(i)]) * centred[size_t(i + lag)];
+        repeats[size_t(lag)] = sum / (n - lag) / (power / n);
+    }
+    auto around = [&](int lag, int slack) {
+        double best = 0.0;
+        for (int l = std::max(0, lag - slack); l <= std::min(lags - 1, lag + slack); ++l)
+            best = std::max(best, repeats[size_t(l)]);
+        return best;
+    };
+    double bestScore = 0.0;
+    int bestLag = 0;
+    for (int lag = minLag; lag <= maxLag && lag < n / 4; ++lag) {
         const double octaves = std::log2(framesPerMinute / lag / 120.0);
-        const double score = sum / (n - lag) * std::exp(-0.5 * octaves * octaves);
+        const double score = (repeats[size_t(lag)] + 0.5 * around(2 * lag, 2)
+                                 + 0.5 * std::max(around(3 * lag, 3), around(4 * lag, 4)))
+            * std::exp(-0.5 * octaves * octaves);
         if (score > bestScore) {
             bestScore = score;
             bestLag = lag;
         }
     }
-    if (bestLag == 0 || bestScore < 0.05 * power / n)
+    if (bestLag == 0 || repeats[size_t(bestLag)] < 0.05)
         return result; // nothing repeats: speech, noise, a drone
 
     // The exact period and phase: a comb over the whole song.
@@ -166,14 +249,20 @@ Analysis analyze(const float* stereo, int64_t count)
         }
     }
 
-    // The downbeat: the beat of the four with the strongest low attacks and changes.
+    // How sure: the onsets repeat clearly and every stretch of the song keeps the same grid.
+    const double repeat = repeats[size_t(bestLag)];
+    result.confidence = steadiness(onset, phase, period) * std::clamp(repeat / 0.15, 0.0, 1.0);
+
+    // The downbeat: the beat of the bar with the strongest low attacks and changes.
     std::vector<float> accent(static_cast<size_t>(n));
     for (int i = 0; i < n; ++i)
         accent[size_t(i)] = all[size_t(i)].onset + 3.0f * all[size_t(i)].low;
+    result.beatsPerBar = meter(all, accent, phase, period);
+    const int beats = result.beatsPerBar;
     int down = 0;
     double strongest = -1.0;
-    for (int b = 0; b < kBeats; ++b) {
-        const double score = comb(accent, phase + b * period, period * kBeats);
+    for (int b = 0; b < beats; ++b) {
+        const double score = comb(accent, phase + b * period, period * beats);
         if (score > strongest * 1.02) {
             strongest = score;
             down = b;
@@ -183,7 +272,7 @@ Analysis analyze(const float* stereo, int64_t count)
 
     // A frame's onset peaks when the attack is in the middle of the window's rising half.
     constexpr double kAttackOffset = kFft - 1.5 * kHop;
-    const double barFrames = period * kBeats;
+    const double barFrames = period * beats;
     double start = phase + down * period;
     while (start - barFrames + kAttackOffset / kHop >= -period / 4) // a bar at the very start
         start -= barFrames;
@@ -195,13 +284,40 @@ Analysis analyze(const float* stereo, int64_t count)
         result.barStarts.append(std::min<int64_t>(s, count));
     }
 
+    // An opening or an ending in free time stays outside the bars: it is played as it is.
+    std::vector<double> strength;
     for (int bar = 0; bar < result.bars(); ++bar) {
-        for (int beat = 0; beat < kBeats; ++beat) {
-            const double from = start + bar * barFrames + beat * period;
+        double sum = 0.0;
+        for (int beat = 0; beat < beats; ++beat) {
+            const double at = start + bar * barFrames + beat * period;
+            float peak = 0.0f;
+            for (int d = -4; d <= 4; ++d)
+                peak = std::max(peak, sample(onset, at + d));
+            sum += peak;
+        }
+        strength.push_back(sum / beats);
+    }
+    int first = 0, last = int(strength.size());
+    if (!strength.empty()) {
+        std::vector<double> sorted = strength;
+        std::sort(sorted.begin(), sorted.end());
+        const double weak = 0.3 * sorted[sorted.size() / 2];
+        while (first + 1 < last && strength[size_t(first)] < weak)
+            ++first;
+        while (last - 1 > first && strength[size_t(last - 1)] < weak)
+            --last;
+        result.barStarts = result.barStarts.mid(first, last - first + 1);
+    }
+    start += first * barFrames;
+
+    for (int bar = 0; bar < result.bars(); ++bar) {
+        for (int part = 0; part < kParts; ++part) {
+            const double slice = barFrames / kParts;
+            const double from = start + bar * barFrames + part * slice;
             std::array<float, 17> sum {};
-            for (int i = std::max(0, int(from)); i < std::min(n, int(from + period)); ++i) {
+            for (int i = std::max(0, int(from)); i < std::min(n, int(from + slice)); ++i) {
                 for (int k = 0; k < 17; ++k)
-                    sum[size_t(k)] += all[size_t(i)].feature[size_t(k)] / float(period);
+                    sum[size_t(k)] += all[size_t(i)].feature[size_t(k)] / float(slice);
             }
             // Pitch classes and bands by their shape, the loudness by itself.
             auto unit = [&](int from_, int to) {
@@ -229,8 +345,24 @@ double barDistance(const QVector<float>& features, int a, int b)
         const double d = double(x[i]) - y[i];
         sum += d * d;
     }
-    return std::sqrt(sum / kBeats);
+    return std::sqrt(sum / kParts);
 }
+
+namespace {
+/// How differently quarter @p p of bar @p a and of bar @p b sound, the loudness counted twice.
+double sliceDistance(const QVector<float>& features, int a, int b, int p)
+{
+    constexpr int size = kFeatures / kParts;
+    const float* x = features.constData() + qsizetype(a) * kFeatures + p * size;
+    const float* y = features.constData() + qsizetype(b) * kFeatures + p * size;
+    double sum = 0.0;
+    for (int i = 0; i < size; ++i) {
+        const double d = double(x[i]) - y[i];
+        sum += (i + 1 == size ? 2.0 : 1.0) * d * d;
+    }
+    return std::sqrt(sum);
+}
+} // namespace
 
 std::vector<int> arrange(const QVector<float>& features, int bars, int count, int variant)
 {
@@ -251,8 +383,11 @@ std::vector<int> arrange(const QVector<float>& features, int bars, int count, in
         for (int j = 0; j < bars; ++j) {
             if (j == i + 1)
                 continue;
-            double cost = 0.3 + barDistance(features, std::min(i + 1, bars - 1), j)
-                + barDistance(features, i, std::max(j - 1, 0));
+            const int next = std::min(i + 1, bars - 1), before = std::max(j - 1, 0);
+            double cost = 0.3 + barDistance(features, next, j) + barDistance(features, i, before)
+                // What is heard right at the cut: the start of the new bar, the end of the old.
+                + sliceDistance(features, next, j, 0)
+                + sliceDistance(features, i, before, kParts - 1);
             const int shift = std::abs(j - (i + 1));
             cost += shift % 8 == 0 ? 0.0 : shift % 4 == 0 ? 0.1 : shift % 2 == 0 ? 0.4 : 0.8;
             if (j == i)

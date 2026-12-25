@@ -975,9 +975,11 @@ void TimelinePainter::paintRemix(QPainter& p, const TimelinePaintInput& in, cons
     const QColor color = QColor::fromHsv((part.firstBar / 8 * 77 + 200) % 360, 140, 190);
     p.fillRect(strip, color);
     const QRectF shown = strip.intersected(visible);
-    const QString text = part.barCount > 0
+    QString text = part.barCount > 0
         ? qtr("Bars %1-%2").arg(part.firstBar + 1).arg(part.firstBar + part.barCount)
         : QString();
+    if (part.unsure)
+        text = qtr("Beat unsure") + QStringLiteral(" · ") + text;
     if (h >= 8 && shown.width() > fm.horizontalAdvance(text) + 8) {
         p.setPen(Qt::black);
         p.drawText(shown.adjusted(4, 0, -4, 0), Qt::AlignVCenter | Qt::AlignLeft, text);

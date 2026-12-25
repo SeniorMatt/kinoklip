@@ -57,4 +57,5 @@ kinoklip clip set --project my.kkproj --clip 12 --pitch 3 --eq on --eq2-freq 800
    way it ends. The strip on each piece shows which bars it plays.
 4. Right-click a piece and open **Remix** for **Another Version** or **Restore Original Song**.
 
-It needs music with a steady beat in 4/4.
+It needs music with a steady beat, in 4/4 or 3/4. When the strip says **Beat unsure** (free
+playing, changing tempo), listen to every cut.
