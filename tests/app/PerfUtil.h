@@ -8,7 +8,9 @@
 #include <QProcess>
 #include <QString>
 
+#ifdef Q_OS_UNIX
 #include <unistd.h>
+#endif
 
 namespace kk::perf {
 
@@ -24,10 +26,11 @@ inline QByteArray cpuName()
     return "unknown processor";
 }
 
-/// CPU milliseconds used so far by each thread of this process, keyed "name/id".
+/// CPU milliseconds used so far by each thread of this process, keyed "name/id" (Linux only).
 inline QHash<QString, double> threadCpuMs()
 {
     QHash<QString, double> out;
+#ifdef Q_OS_LINUX
     const double tickMs = 1000.0 / double(sysconf(_SC_CLK_TCK));
     for (const QString& id :
         QDir(QStringLiteral("/proc/self/task")).entryList(QDir::Dirs | QDir::NoDotAndDotDot)) {
@@ -41,6 +44,7 @@ inline QHash<QString, double> threadCpuMs()
             out.insert(QString::fromUtf8(stat.mid(open + 1, close - open - 1)) + u'/' + id,
                 (fields[11].toDouble() + fields[12].toDouble()) * tickMs);
     }
+#endif
     return out;
 }
 

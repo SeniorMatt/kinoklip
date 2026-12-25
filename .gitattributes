@@ -1,0 +1,2 @@
+# The hashes of these sample files are checked: no line ending conversion on Windows.
+tests/data/ascmhl/** -text
