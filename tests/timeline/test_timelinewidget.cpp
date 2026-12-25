@@ -2,6 +2,8 @@
 // Offscreen UI tests for TimelineWidget: simulated mouse gestures (move, duplicate, trims,
 // roll, slip, blade, rubber band, scrub, header buttons, Esc), drag and drop, zoom and undo.
 // Every test asserts the resulting TimelineData and the undo behaviour.
+#include "core/RemixOps.h"
+#include "core/Retime.h"
 #include "TimelineTestUtils.h"
 #include "core/EditBehaviour.h"
 #include "core/EffectRegistry.h"
@@ -120,6 +122,82 @@ class TestTimelineWidget : public QObject
     Q_OBJECT
 private slots:
     void initTestCase() { initTimelineTestCase("test_timelinewidget"); }
+
+    // ---- 386: Elastic Wave and the Music Remixer in the timeline ----
+    void elasticWavePaintsAndTakesClicks()
+    {
+        View v(4.0);
+        ClipData song = solidClip(0, 200);
+        song.kind = ClipKind::Media;
+        song.mediaId = QStringLiteral("song");
+        song.sourceDurationUs = 60'000'000;
+        const quint64 id = v.put(kA1, song);
+        const QImage plain = v.vp()->grab().toImage();
+        v.c.setElasticShown(id, true);
+        QApplication::processEvents();
+        const int undo = v.undoCount();
+        QTest::mouseDClick(v.vp(), Qt::LeftButton, {}, v.at(100, kA1));
+        const auto points = [&] { return retime::speedPoints(*ops::clipById(v.f.view(), id)); };
+        QCOMPARE(points(), (QVector<int64_t> {100}));
+        QCOMPARE(v.undoCount(), undo + 1);
+        QVERIFY(v.vp()->grab().toImage() != plain);
+        // Dragging the point stretches the sound; the clip keeps its length.
+        v.drag(v.at(100, kA1), v.at(130, kA1));
+        QCOMPARE(points(), (QVector<int64_t> {130}));
+        QCOMPARE(layout(v.f.view(), kA1), QStringLiteral("0:200"));
+        QCOMPARE(v.undoCount(), undo + 2);
+        v.f.project.undo();
+        QCOMPARE(points(), (QVector<int64_t> {100}));
+    }
+
+    void remixedSongShowsItsStripAndIsDraggedLonger()
+    {
+        View v(1.0);
+        const Rational fps = v.f.view().fps;
+        const int64_t bar = std::llround(2.0 * fps.num / fps.den); // 120 BPM: two seconds
+        ClipData song = solidClip(0, 8 * bar);
+        song.kind = ClipKind::Media;
+        song.mediaId = QStringLiteral("song");
+        song.sourceDurationUs = 60'000'000;
+        const quint64 id = v.put(kA1, song);
+        remix::Analysis analysis;
+        analysis.bpm = 120.0;
+        analysis.confidence = 1.0;
+        for (int i = 0; i <= 8; ++i)
+            analysis.barStarts.append(qint64(i) * 96000);
+        analysis.features = QVector<float>(8 * remix::kFeatures, 0.5f);
+        v.f.project.beginEdit(QStringLiteral("remix"));
+        QVERIFY(remix::startRemix(v.f.data(), id, analysis));
+        v.f.project.endEdit();
+        const quint64 group = ops::clipById(v.f.view(), id)->remix->group;
+        QApplication::processEvents();
+
+        // The strip along the top of the clip, in the colour of the first eight bars.
+        const QColor strip = QColor::fromHsv(200, 140, 190);
+        auto hasStrip = [&] {
+            const QImage image = v.vp()->grab().toImage();
+            for (int y = 0; y < image.height(); ++y) {
+                const QColor c = image.pixelColor(v.at(6 * bar, kA1).x(), y);
+                if (std::abs(c.red() - strip.red()) + std::abs(c.green() - strip.green())
+                        + std::abs(c.blue() - strip.blue()) < 12)
+                    return true;
+            }
+            return false;
+        };
+        QVERIFY(hasStrip());
+
+        const QPoint end = v.at(8 * bar, kA1) - QPoint(2, 0);
+        const int undo = v.undoCount();
+        v.c.setRemixMode(group, true);
+        v.drag(end, v.at(12 * bar, kA1) - QPoint(2, 0));
+        const std::vector<ClipData>& clips = v.f.view().track(kA1)->clips;
+        QVERIFY(clips.size() > 1);
+        const int64_t length = clips.back().start + clips.back().duration;
+        QVERIFY2(std::abs(length - 12 * bar) <= 2, qPrintable(QString::number(length)));
+        QCOMPARE(v.undoCount(), undo + 1);
+        v.f.project.undo();
+        QCOMPARE(v.f.view().track(kA1)->clips.size(), size_t(1));
+    }
 
     void dragMoveIsOneUndoStep()
     {
