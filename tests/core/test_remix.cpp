@@ -105,12 +105,14 @@ private slots:
     {
         std::vector<float> s(size_t(48000 * 40) * 2, 0.0f);
         double at = 0.0;
-        for (int beat = 0; at < 48000 * 40 - 4800; ++beat) {
+        unsigned seed = 7;
+        while (at < 48000 * 40 - 4800) {
             for (int i = 0; i < 4800; ++i) {
                 const float v = float(0.5 * std::exp(-i / 800.0) * std::sin(i * 0.06));
                 s[(size_t(at) + size_t(i)) * 2] = s[(size_t(at) + size_t(i)) * 2 + 1] = v;
             }
-            at += 24000 * (1.0 + 0.25 * std::sin(beat * 0.23));
+            seed = seed * 1664525u + 1013904223u; // no two gaps alike
+            at += 12000.0 + double(seed >> 8) / 16777216.0 * 28000.0;
         }
         const remix::Analysis a = remix::analyze(s.data(), int64_t(s.size() / 2));
         QVERIFY2(!a.valid() || a.unsure(), qPrintable(QString::number(a.confidence)));

@@ -732,6 +732,7 @@ void ClipEffectChain::reset()
     for (Slot& s : m_slots) {
         if (s.effect)
             s.effect->reset();
+        s.configured = false;
     }
 }
 
@@ -755,8 +756,17 @@ ClipEffectChain::Slot* ClipEffectChain::slotFor(const EffectInstance& fx)
     std::unique_ptr<ClipEffect> effect = create(fx.type);
     if (!effect)
         return nullptr; // unknown type: skipped, kept in the project
-    m_slots.push_back({fx.id, fx.type, std::move(effect), false});
+    m_slots.push_back({fx.id, fx.type, std::move(effect), false, {}, false});
     return &m_slots.back();
+}
+
+void ClipEffectChain::configure(Slot& slot, const ParamSet& params)
+{
+    if (slot.configured && slot.params == params)
+        return;
+    slot.effect->configure(params);
+    slot.params = params;
+    slot.configured = true;
 }
 
 int ClipEffectChain::latencyFrames(const QVector<EffectInstance>& effects)
@@ -767,7 +777,7 @@ int ClipEffectChain::latencyFrames(const QVector<EffectInstance>& effects)
         if (!fx.enabled)
             continue;
         if (Slot* slot = slotFor(fx)) {
-            slot->effect->configure(fx.params);
+            configure(*slot, fx.params);
             total += slot->effect->latencyFrames();
         }
     }
@@ -784,12 +794,13 @@ bool ClipEffectChain::process(const QVector<EffectInstance>& effects, float* io,
             if (slot && slot->wasOn) { // bypassed: start clean when switched on
                 slot->effect->reset();
                 slot->wasOn = false;
+                slot->configured = false;
             }
             continue;
         }
         if (!slot)
             continue;
-        slot->effect->configure(fx.params);
+        configure(*slot, fx.params);
         slot->effect->process(io, frames);
         slot->wasOn = true;
         any = true;

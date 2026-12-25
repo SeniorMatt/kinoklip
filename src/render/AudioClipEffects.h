@@ -70,8 +70,13 @@ private:
         QString type;
         std::unique_ptr<ClipEffect> effect;
         bool wasOn = false; ///< ran in the last block
+        /// What the processor was last configured with: reading the settings allocates (every
+        /// key becomes a string), so it happens only when they change.
+        ParamSet params;
+        bool configured = false;
     };
     void prepare(const QVector<EffectInstance>& effects); ///< drops removed processors
+    static void configure(Slot& slot, const ParamSet& params);
     Slot* slotFor(const EffectInstance& fx); ///< the processor of @p fx (created if needed)
     std::vector<Slot> m_slots;
 };
