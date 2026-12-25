@@ -2046,6 +2046,21 @@ on Google Drive), MODNet (Apache-2.0; looks at one image at a time, so it flicke
 runtime is ONNX Runtime (MIT), CPU only (no CUDA dependency), linked when found at build time
 (`KK_WITH_ONNXRUNTIME`); the Linux bundle carries it with its libraries (protobuf-lite, Abseil, cpuinfo).
 
+**Newer video models, looked at 2026-12-25**: none replaces the current one. Licences are those of the projects'
+own `LICENSE` files.
+
+| Model | Licence | Why not added |
+|-------|---------|---------------|
+| MatAnyone (CVPR 2025), MatAnyone 2 (CVPR 2026) | NTU S-Lab License 1.0 (non-commercial) | not GPL-compatible |
+| VideoMaMa | CC BY-NC 4.0 code; the weights build on a Stability AI model (community licence) | not GPL-compatible |
+| MaGGIe | CC BY-NC 4.0 | not GPL-compatible |
+| MODNet | Apache-2.0 | one picture at a time, flickers on video |
+| PP-MattingV2 (PaddleSeg) | Apache-2.0 | one picture at a time, people only |
+| BackgroundMattingV2 | MIT | needs a second shot of the empty background |
+| Robust Video Matting, ResNet50 | GPL-3.0, official ONNX | the authors describe "small performance improvements" for a much larger model and recommend MobileNetV3 for most uses (their README) |
+
+For any subject, frame by frame, BiRefNet (MIT) is already a choice.
+
 | # | Behaviour | Status |
 |---|-----------|--------|
 | 78.1 | The effect is in the Effects library, folder Key, named Background Removal; its description starts with "AI". The Inspector shows an "AI" row (the model runs on this computer, nothing is uploaded), the model status, Download Model, Process Whole Clip and Cancel buttons, a progress bar and a status line. | Done (`test_backgroundremoval` effectIsRegisteredWithItsControls) |
