@@ -459,7 +459,7 @@ void AudioFeeder::run()
         // The metronome clicks on what is heard, after the meters; export never passes here.
         if (rate == 1.0)
             Metronome::shared().addTo(
-                chunk.data(), kChunkFrames, int(ch), chunkStart, render::AudioMixer::kSampleRate);
+                chunk.data(), kChunkFrames, int(ch), chunkStart, AudioMixer::kSampleRate);
 
         lock.lock();
         m_busy = false;
