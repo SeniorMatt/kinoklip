@@ -206,7 +206,7 @@ private slots:
         EffectInstance e = EffectRegistry::instance().createEffect(id, 1);
         e.params.setBase(key, value);
         const QVector<EffectInstance> list = {e};
-        ClipEffectChain chain;
+        dsp::ClipEffectChain chain;
         std::vector<float> io(kBlock * 2);
         const Cost c = measure([&](int i) {
             for (int k = 0; k < kBlock * 2; ++k)
