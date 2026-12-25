@@ -10,10 +10,14 @@
 #include <QFloat16>
 #include <QRegularExpression>
 #include <QStringList>
+#include <QThread>
+#include <QtConcurrentMap>
 #include <QtEndian>
 
 #include <algorithm>
+#include <atomic>
 #include <cmath>
+#include <numeric>
 #include <optional>
 
 namespace kk::media {
@@ -181,7 +185,8 @@ QString splitRawPath(const QString& path, RawOptions* options, bool* found)
         auto v = [&f](int i) { return i < f.size() ? f[i].toInt() : 0; };
         *options = {};
         options->frame = v(0) != 0;
-        options->halfSize = v(1) != 0;
+        options->halfSize = (v(1) & 1) != 0;
+        options->halfGeometry = (v(1) & 2) != 0;
         CameraRaw& r = options->settings;
         if (v(2) != 0) {
             r.decode = RawDecode::Clip;
@@ -201,7 +206,8 @@ QString splitRawPath(const QString& path, RawOptions* options, bool* found)
 QString makeRawPath(const QString& path, const RawOptions& options)
 {
     const CameraRaw& r = options.settings;
-    QList<int> f {options.frame ? 1 : 0, options.halfSize ? 1 : 0, 0};
+    QList<int> f {options.frame ? 1 : 0,
+        (options.halfSize ? 1 : 0) | (options.halfGeometry ? 2 : 0), 0};
     if (r.decode == RawDecode::Clip) {
         f[2] = 1;
         f << int(r.whiteBalance) << r.temperature << r.tint << int(std::lround(r.exposure * 100))
@@ -222,18 +228,31 @@ QString rawRenderPath(const QString& path, const CameraRaw& settings, bool playi
     o.frame = ImageSequence::isSequencePath(path);
     switch (settings.quality) {
     case RawQuality::Auto:
-        o.halfSize = o.frame ? playing && !exporting : true;
+        o.halfSize = !exporting && (playing || !o.frame);
+        o.halfGeometry = exporting && !o.frame;
         break;
     case RawQuality::Full:
         o.halfSize = false;
         break;
     case RawQuality::Half:
         o.halfSize = !exporting;
+        o.halfGeometry = exporting && !o.frame;
         break;
     }
     // Without a suffix: a sequence is developed full size, a photo as it always was (half).
-    if (settings.decode == RawDecode::Metadata && o.halfSize != o.frame)
+    if (settings.decode == RawDecode::Metadata && !o.halfGeometry && o.halfSize != o.frame)
         return path;
+    return makeRawPath(path, o);
+}
+
+QString rawThumbnailPath(const QString& path, const CameraRaw& settings)
+{
+    if (!isRawPath(path))
+        return path;
+    RawOptions o;
+    o.settings = settings;
+    o.frame = ImageSequence::isSequencePath(path);
+    o.halfSize = true;
     return makeRawPath(path, o);
 }
 
@@ -266,6 +285,20 @@ QString sidecarAudio(const QString& sequencePath)
         }
     }
     return {};
+}
+
+void rawInBands(int rows, const std::function<void(int first, int end)>& work)
+{
+    const int bands = std::min(std::clamp(QThread::idealThreadCount(), 1, 8), rows / 64);
+    if (bands < 2) {
+        work(0, rows);
+        return;
+    }
+    QList<int> list(bands);
+    std::iota(list.begin(), list.end(), 0);
+    QtConcurrent::blockingMap(list, [&](int i) {
+        work(int(int64_t(rows) * i / bands), int(int64_t(rows) * (i + 1) / bands));
+    });
 }
 
 std::array<int, 2> rawPresetWhite(const CameraRaw& settings)
@@ -339,19 +372,23 @@ void developRaw(std::vector<float>& rgb, int width, int height, const CameraRaw&
             t[i] = srgbCurve(float(i) / 65536.0f);
         return t;
     }();
-    for (size_t p = 0; p < pixels; ++p) {
-        float* v = rgb.data() + p * 3;
-        float k = gain;
-        if (high != 0.0f || low != 0.0f) {
-            const float luma = (0.2126f * v[0] + 0.7152f * v[1] + 0.0722f * v[2]) * gain;
-            const float s = std::sqrt(std::clamp(luma, 0.0f, 1.0f));
-            k *= std::pow(2.0f, high * smooth(0.5f, 1.0f, s) + low * (1.0f - smooth(0.2f, 0.75f, s)));
+    rawInBands(height, [&](int firstRow, int endRow) {
+        for (size_t p = size_t(firstRow) * width; p < size_t(endRow) * width; ++p) {
+            float* v = rgb.data() + p * 3;
+            float k = gain;
+            if (high != 0.0f || low != 0.0f) {
+                const float luma = (0.2126f * v[0] + 0.7152f * v[1] + 0.0722f * v[2]) * gain;
+                const float s = std::sqrt(std::clamp(luma, 0.0f, 1.0f));
+                k *= std::pow(2.0f,
+                    high * smooth(0.5f, 1.0f, s) + low * (1.0f - smooth(0.2f, 0.75f, s)));
+            }
+            for (int c = 0; c < 3; ++c) {
+                const float x = std::max(v[c] * k, 0.0f);
+                v[c] = x <= 1.0f ? table[size_t(x * 65536.0f + 0.5f)]
+                                 : srgbCurve(std::min(x, 1000.0f));
+            }
         }
-        for (int c = 0; c < 3; ++c) {
-            const float x = std::max(v[c] * k, 0.0f);
-            v[c] = x <= 1.0f ? table[size_t(x * 65536.0f + 0.5f)] : srgbCurve(std::min(x, 1000.0f));
-        }
-    }
+    });
     if (r.sharpness > 0 && width > 2 && height > 2) { // unsharp mask over 3x3
         const float amount = 1.5f * float(r.sharpness) / 100.0f;
         const std::vector<float> source = rgb;
@@ -372,38 +409,45 @@ void developRaw(std::vector<float>& rgb, int width, int height, const CameraRaw&
             }
         }
     }
-    bool above = false;
     *picture = QImage(width, height, QImage::Format_ARGB32_Premultiplied);
     if (picture->isNull())
         return;
-    for (int y = 0; y < height; ++y) {
-        auto* out = reinterpret_cast<QRgb*>(picture->scanLine(y));
-        const float* v = rgb.data() + size_t(y) * width * 3;
-        for (int x = 0; x < width; ++x, v += 3) {
-            auto byte = [&above](float f) {
-                above = above || f > 1.001f;
-                return int(std::min(f, 1.0f) * 255.0f + 0.5f);
-            };
-            const int red = byte(v[0]);
-            const int green = byte(v[1]);
-            const int blue = byte(v[2]);
-            out[x] = qRgb(red, green, blue);
+    std::atomic<bool> above {false};
+    uchar* const bits = picture->bits();
+    const qsizetype stride = picture->bytesPerLine();
+    rawInBands(height, [&](int firstRow, int endRow) {
+        float largest = 0.0f;
+        for (int y = firstRow; y < endRow; ++y) {
+            auto* out = reinterpret_cast<QRgb*>(bits + y * stride);
+            const float* v = rgb.data() + size_t(y) * width * 3;
+            for (int x = 0; x < width; ++x, v += 3) {
+                largest = std::max({largest, v[0], v[1], v[2]});
+                out[x] = qRgb(int(std::min(v[0], 1.0f) * 255.0f + 0.5f),
+                    int(std::min(v[1], 1.0f) * 255.0f + 0.5f),
+                    int(std::min(v[2], 1.0f) * 255.0f + 0.5f));
+            }
         }
-    }
+        if (largest > 1.001f)
+            above = true;
+    });
     *extended = QImage();
     if (!above)
         return;
     *extended = QImage(width, height, QImage::Format_RGBA16FPx4_Premultiplied);
-    for (int y = 0; y < height && !extended->isNull(); ++y) {
-        auto* out = reinterpret_cast<qfloat16*>(extended->scanLine(y));
-        const float* v = rgb.data() + size_t(y) * width * 3;
-        for (int x = 0; x < width; ++x, v += 3, out += 4) {
-            out[0] = qfloat16(v[0]);
-            out[1] = qfloat16(v[1]);
-            out[2] = qfloat16(v[2]);
-            out[3] = qfloat16(1.0f);
+    if (extended->isNull())
+        return;
+    uchar* const wide = extended->bits();
+    const qsizetype wideStride = extended->bytesPerLine();
+    rawInBands(height, [&](int firstRow, int endRow) {
+        std::vector<float> row(size_t(width) * 4, 1.0f);
+        for (int y = firstRow; y < endRow; ++y) {
+            const float* v = rgb.data() + size_t(y) * width * 3;
+            for (int x = 0; x < width; ++x, v += 3)
+                std::copy(v, v + 3, row.data() + x * 4);
+            qFloatToFloat16(
+                reinterpret_cast<qfloat16*>(wide + y * wideStride), row.data(), row.size());
         }
-    }
+    });
 }
 
 } // namespace kk::media

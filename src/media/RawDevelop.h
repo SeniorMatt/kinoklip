@@ -11,6 +11,7 @@
 #include <QString>
 
 #include <array>
+#include <functional>
 #include <vector>
 
 namespace kk::media {
@@ -21,6 +22,8 @@ struct RawOptions
     CameraRaw settings; ///< values count only with RawDecode::Clip
     bool halfSize = false; ///< one pixel per 2x2 Bayer block
     bool frame = false; ///< a frame of a sequence: no automatic brightening (it would flicker)
+    /// A photo exported in full keeps the half size it has on the timeline (crop units).
+    bool halfGeometry = false;
 };
 
 /// True for camera RAW files and sequences of them (.dng, .cr2, ...), with or without the
@@ -39,6 +42,9 @@ struct RawOptions
 /// they change the picture. @p playing: playback against the clock; @p exporting: an export.
 [[nodiscard]] QString rawRenderPath(
     const QString& path, const CameraRaw& settings, bool playing, bool exporting);
+
+/// The path for a thumbnail of @p path: always decoded at half size.
+[[nodiscard]] QString rawThumbnailPath(const QString& path, const CameraRaw& settings);
 
 /// What CinemaDNG files say about themselves (TIFF tags of the DNG specification).
 struct DngTags
@@ -61,6 +67,9 @@ struct DngTags
 
 /// Temperature and tint of the preset @p wb (Custom and As Shot: @p settings' own values).
 [[nodiscard]] std::array<int, 2> rawPresetWhite(const CameraRaw& settings);
+
+/// Runs @p work over [0, rows) in bands on several threads (the caller's one of them).
+void rawInBands(int rows, const std::function<void(int first, int end)>& work);
 
 /// Develops a demosaiced linear picture (@p rgb: width * height * 3 values, 1.0 = white, sRGB
 /// primaries): exposure, highlights, shadows, sRGB curve, sharpening. @p picture gets the 8-bit

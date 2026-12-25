@@ -20,6 +20,9 @@ class CameraRawForm : public QWidget
 public:
     explicit CameraRawForm(QWidget* parent = nullptr);
 
+    /// Low, narrow rows for the Color page palette, which is small on a 1366x768 screen.
+    void setCompact();
+
     /// Shows @p settings without emitting changed().
     void setSettings(const CameraRaw& settings);
     [[nodiscard]] CameraRaw settings() const { return m_settings; }

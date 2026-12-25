@@ -2,6 +2,8 @@
 // MediaCache — thread-pool jobs, memory LRU and disk cache for thumbnails/posters/waveforms.
 #include "media/MediaCache.h"
 
+#include "media/RawDevelop.h"
+
 #include "core/MemoryBudget.h"
 #include "media/FFmpegUtil.h"
 #include "media/MediaLog.h"
@@ -197,6 +199,37 @@ int MediaCache::snapThumbnailHeight(int height)
     return std::clamp(rounded, kMinThumbnailHeight, kMaxThumbnailHeight);
 }
 
+QString MediaCache::decodePathOf(const QString& path)
+{
+    CameraRaw settings;
+    {
+        const QMutexLocker lock(&m_mutex);
+        settings = m_cameraRaw.value(path);
+    }
+    return rawThumbnailPath(path, settings);
+}
+
+void MediaCache::setCameraRaw(const QHash<QString, CameraRaw>& settings)
+{
+    QSet<QString> changed;
+    {
+        const QMutexLocker lock(&m_mutex);
+        for (auto it = settings.cbegin(); it != settings.cend(); ++it) {
+            if (m_cameraRaw.value(it.key()) != it.value())
+                changed.insert(it.key());
+        }
+        for (auto it = m_cameraRaw.cbegin(); it != m_cameraRaw.cend(); ++it) {
+            if (!settings.contains(it.key()))
+                changed.insert(it.key());
+        }
+        m_cameraRaw = settings;
+    }
+    for (const QString& path : std::as_const(changed)) {
+        emit thumbnailReady(path);
+        emit posterFrameReady(path);
+    }
+}
+
 QImage MediaCache::thumbnail(const QString& path, int64_t timeUs, int height)
 {
     if (path.isEmpty() || height <= 0) {
@@ -209,7 +242,8 @@ QImage MediaCache::thumbnail(const QString& path, int64_t timeUs, int height)
     request.timeUs = detail::isStillImageSuffix(QFileInfo(path).suffix())
         ? 0
         : snapThumbnailTimeUs(timeUs, height);
-    request.key = QStringLiteral("t|%1|%2|%3").arg(path).arg(request.height).arg(request.timeUs);
+    request.decodePath = decodePathOf(path);
+    request.key = QStringLiteral("t|%1|%2|%3").arg(request.decodePath).arg(request.height).arg(request.timeUs);
     return requestImage(request);
 }
 
@@ -239,8 +273,9 @@ QImage MediaCache::thumbnailOrNearest(const QString& path, int64_t timeUs, int h
         const int db = std::abs(b - wanted) + (b < wanted ? wanted : 0);
         return da < db;
     });
+    const QString decodePath = decodePathOf(path);
     auto keyFor = [&](int h, int64_t time) {
-        return QStringLiteral("t|%1|%2|%3").arg(path).arg(h).arg(time);
+        return QStringLiteral("t|%1|%2|%3").arg(decodePath).arg(h).arg(time);
     };
     const QMutexLocker lock(&m_mutex);
     // Same time, any height.
@@ -275,7 +310,8 @@ QImage MediaCache::frame(const QString& path, int64_t timeUs, int height)
     request.height = snapThumbnailHeight(height);
     request.timeUs
         = detail::isStillImageSuffix(QFileInfo(path).suffix()) ? 0 : std::max<int64_t>(timeUs, 0);
-    request.key = QStringLiteral("f|%1|%2|%3").arg(path).arg(request.height).arg(request.timeUs);
+    request.decodePath = decodePathOf(path);
+    request.key = QStringLiteral("f|%1|%2|%3").arg(request.decodePath).arg(request.height).arg(request.timeUs);
     return requestImage(request);
 }
 
@@ -288,7 +324,8 @@ QImage MediaCache::posterFrame(const QString& path, int height)
     request.kind = ImageKind::Poster;
     request.path = path;
     request.height = snapThumbnailHeight(height);
-    request.key = QStringLiteral("p|%1|%2").arg(path).arg(request.height);
+    request.decodePath = decodePathOf(path);
+    request.key = QStringLiteral("p|%1|%2").arg(request.decodePath).arg(request.height);
     return requestImage(request);
 }
 
@@ -602,7 +639,7 @@ void MediaCache::runImageJob(const ImageRequest& jobRequest)
     if (!m_cancelled) {
         // Exact frames are transient previews: memory cache only.
         const QString directory
-            = request.kind == ImageKind::Frame ? QString() : diskDirectory(request.path, "thumbs");
+            = request.kind == ImageKind::Frame ? QString() : diskDirectory(request.decodePath, "thumbs");
         QString basePath;
         if (!directory.isEmpty()) {
             basePath = directory
@@ -632,7 +669,7 @@ void MediaCache::runImageJob(const ImageRequest& jobRequest)
 QImage MediaCache::renderImage(const ImageRequest& request, bool* hasAlpha,
     const cm::ColorManagement& colors, const QString& inputSpace)
 {
-    std::unique_ptr<VideoDecoder> decoder = acquireDecoder(request.path, request.approximate);
+    std::unique_ptr<VideoDecoder> decoder = acquireDecoder(request.decodePath, request.approximate);
     if (!decoder) {
         return {};
     }
@@ -651,7 +688,7 @@ QImage MediaCache::renderImage(const ImageRequest& request, bool* hasAlpha,
     if (const auto output = cm::outputTransform(colors))
         applyColorTransform(*output, image);
     *hasAlpha = info.hasAlpha;
-    releaseDecoder(request.path, std::move(decoder));
+    releaseDecoder(request.decodePath, std::move(decoder));
     return image;
 }
 
@@ -921,13 +958,15 @@ QString MediaCache::diskDirectory(const QString& path, const char* kind) const
 {
     // <cache>/<kind>/<sha1(absolute path, mtime, size)>: a changed file gets a new directory.
     // Embedded media (single-file projects): container, entry, CRC and size instead.
-    const MediaSource source = MediaSource::resolve(path);
+    const QString file = splitRawPath(path);
+    const MediaSource source = MediaSource::resolve(file);
     if (!source.exists()) {
         return {};
     }
-    const QFileInfo fileInfo(path);
-    const QByteArray identity = source.isEmbedded() ? source.identity().toUtf8()
-                                                    : fileInfo.absoluteFilePath().toUtf8() + '\n'
+    const QFileInfo fileInfo(file);
+    const QByteArray identity = source.isEmbedded()
+        ? (source.identity() + path.mid(file.size())).toUtf8()
+        : fileInfo.absoluteFilePath().toUtf8() + path.mid(file.size()).toUtf8() + '\n'
             + QByteArray::number(fileInfo.lastModified().toMSecsSinceEpoch()) + '\n'
             + QByteArray::number(fileInfo.size());
     const QString hash = QString::fromLatin1(

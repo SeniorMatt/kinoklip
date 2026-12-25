@@ -19,6 +19,7 @@
 namespace kk {
 
 struct MediaPoolState;
+struct MediaItem;
 
 /// Preview quality: the frame is rendered at a fraction of the requested size.
 /// The viewer scales the (smaller) result up; export always uses Full.
@@ -44,6 +45,9 @@ using MediaPathMap = QHash<QString, QString>;
 
 /// Builds the id → path table of a media pool (GUI thread; O(items)).
 [[nodiscard]] std::shared_ptr<const MediaPathMap> makeMediaPathMap(const MediaPoolState& pool);
+
+/// The path the renderers open for @p item: with its Camera Raw settings when it has its own.
+[[nodiscard]] QString mediaPathOf(const MediaItem& item);
 
 /// A proxy (or optimized media) file that stands in for a media item's video.
 ///

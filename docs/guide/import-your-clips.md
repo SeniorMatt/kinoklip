@@ -43,7 +43,8 @@ the timeline this works differently; see
 Import the folder of a CinemaDNG shot: its numbered .dng files become one clip, with the frame
 rate and timecode the camera wrote. A .wav in the folder named like the frames (or like the folder)
 is its sound. Single DNG photos import like other pictures. The **Camera Raw** palette of the Color
-page, or **Clip Attributes > Camera Raw**, sets how they are developed.
+page, or **Clip Attributes > Camera Raw**, sets how they are developed. While playing, a sequence
+is shown at half size; paused and exported frames are full quality.
 
 ## Get a clip back out
 

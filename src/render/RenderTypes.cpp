@@ -3,6 +3,8 @@
 #include "render/RenderTypes.h"
 
 #include "core/MediaItem.h"
+#include "media/ImageSequence.h"
+#include "media/RawDevelop.h"
 
 #include <algorithm>
 #include <cmath>
@@ -16,12 +18,24 @@ QSize scaledRenderSize(QSize requested, Quality quality)
         std::max(1, int(std::lround(requested.height() * f))));
 }
 
+QString mediaPathOf(const MediaItem& item)
+{
+    const CameraRaw& raw = item.attributes.cameraRaw;
+    if (raw.decode != RawDecode::Clip || !media::isRawPath(item.path))
+        return item.path;
+    media::RawOptions options;
+    options.settings = raw;
+    options.frame = media::ImageSequence::isSequencePath(item.path);
+    options.halfSize = !options.frame;
+    return media::makeRawPath(item.path, options);
+}
+
 std::shared_ptr<const MediaPathMap> makeMediaPathMap(const MediaPoolState& pool)
 {
     auto map = std::make_shared<MediaPathMap>();
     map->reserve(pool.items.size());
     for (const MediaItem& item : pool.items)
-        map->insert(item.id, item.path);
+        map->insert(item.id, mediaPathOf(item));
     return map;
 }
 

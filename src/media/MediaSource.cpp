@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "media/MediaSource.h"
 
+#include "media/ImageSequence.h"
+
 #include "pack/EmbeddedMedia.h"
 
 #include <QFile>
@@ -71,6 +73,9 @@ bool mediaExists(const QString& path)
 {
     if (QFileInfo(path).isFile())
         return true;
+    // An image sequence is there while any of its frames is.
+    if (ImageSequence::isSequencePath(path))
+        return ImageSequence::scan(path).found;
     return pack::mayBeEmbeddedPath(path) && MediaSource::resolve(path).exists();
 }
 

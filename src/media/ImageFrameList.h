@@ -7,6 +7,10 @@
 #include "media/ImageLoader.h"
 #include "media/MediaInfo.h"
 
+#include "media/ImageLoader.h"
+
+#include <QFuture>
+#include <QHash>
 #include <QImage>
 #include <QString>
 
@@ -94,8 +98,13 @@ private:
     int64_t m_cachedBytes = 0;
 
     int m_currentIndex = -1;
+    void decodeAhead(int index);
+
     QImage m_current;
     QString m_rawSuffix; ///< camera RAW frames: "#raw=..." appended to every file
+    /// Camera RAW frames being decoded ahead on other threads, by file number.
+    QHash<int, QFuture<LoadedImage>> m_ahead;
+    int m_lastAsked = -1; ///< frame index asked for last
     QImage m_extended; ///< of the sequence picture m_currentNumber
 };
 

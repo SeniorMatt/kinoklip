@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "pack/ProjectArchive.h"
 
+#include "media/RawDevelop.h"
 #include "pack/EmbeddedMedia.h"
 #include "pack/ProjectPackage.h"
 #include "render/Model3D.h"
@@ -153,6 +154,16 @@ public:
         const QString folder = nextFolder(group);
         for (const QString& f : frames)
             jobs.append({f, folder + QFileInfo(f).fileName()});
+        // The .wav recorded with a DNG sequence goes along, under a name the copy is found by.
+        const QString wav = media::sidecarAudio(pattern);
+        if (!wav.isEmpty()) {
+            const bool byFolder = QFileInfo(wav).completeBaseName()
+                == QFileInfo(pattern).absoluteDir().dirName();
+            jobs.append({wav,
+                folder
+                    + (byFolder ? QDir(folder).dirName() + QStringLiteral(".wav")
+                                : QFileInfo(wav).fileName())});
+        }
         const QString rel = folder + QFileInfo(pattern).fileName();
         m_rel.insert(key, rel);
         return rel;

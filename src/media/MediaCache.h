@@ -10,6 +10,9 @@
 #include <QCache>
 #include <QTimer>
 #include <QHash>
+#include "core/ClipAttributes.h"
+
+#include <QHash>
 #include <QImage>
 #include <QMutex>
 #include <QObject>
@@ -112,6 +115,10 @@ public:
     /// Moves the on-disk cache (e.g. a temporary dir in tests). Existing memory entries stay.
     void setCacheDirectory(const QString& directory);
 
+    /// The Camera Raw settings of the media pool's RAW files, by path: their thumbnails show
+    /// them. Files that changed are announced with thumbnailReady() and posterFrameReady().
+    void setCameraRaw(const QHash<QString, CameraRaw>& settings);
+
     /// Drops all in-memory results, remembered failures and idle decoders (disk is kept).
     void clearMemoryCache();
 
@@ -205,6 +212,7 @@ private:
     {
         ImageKind kind = ImageKind::Thumbnail;
         QString path;
+        QString decodePath; ///< what is opened: camera RAW carries its settings
         int64_t timeUs = 0;
         int height = 0;
         QString key;
@@ -268,6 +276,10 @@ private:
     std::deque<Deferred> m_deferred; ///< parked while playing, guarded by m_mutex
     std::atomic<bool> m_playbackActive {false};
     std::atomic<bool> m_cancelled {false};
+    /// rawThumbnailPath() of @p path with its registered settings.
+    QString decodePathOf(const QString& path);
+
+    QHash<QString, CameraRaw> m_cameraRaw; ///< guarded by m_mutex
     QThreadPool m_imagePool; ///< thumbnails/posters: short jobs
     QThreadPool m_waveformPool; ///< waveforms: long jobs, kept apart so they cannot starve images
     QThreadPool m_colorPool; ///< colour strips: long jobs, one at a time, low priority

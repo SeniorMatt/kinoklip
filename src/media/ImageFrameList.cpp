@@ -11,6 +11,9 @@
 
 #include <QFileInfo>
 #include <QImageReader>
+#include <QThread>
+#include <QThreadPool>
+#include <QtConcurrentRun>
 
 #include <algorithm>
 #include <numeric>
@@ -110,7 +113,12 @@ MediaRoute routeFor(const QString& path, ImageHeader* header)
 }
 
 ImageFrameList::ImageFrameList() = default;
-ImageFrameList::~ImageFrameList() = default;
+ImageFrameList::~ImageFrameList()
+{
+    for (auto& f : m_ahead) {
+        f.cancel(); // nobody will ask for them
+    }
+}
 
 // ---- Probing --------------------------------------------------------------------------------
 
@@ -289,6 +297,39 @@ QImage ImageFrameList::frame(int index)
     return image;
 }
 
+void ImageFrameList::decodeAhead(int index)
+{
+    // Camera RAW frames take long to develop: while they are asked for in order, the next ones
+    // are decoded side by side.
+    const int step = index - m_lastAsked;
+    m_lastAsked = index;
+    if (step <= 0 || step > 3) {
+        for (auto& f : m_ahead) {
+            f.cancel(); // a jump: what has not started is not needed
+        }
+        m_ahead.clear();
+        return;
+    }
+    static QThreadPool pool;
+    static const int threads = [] {
+        const int n = std::clamp(QThread::idealThreadCount() - 1, 1, 4);
+        pool.setMaxThreadCount(n);
+        return n;
+    }();
+    const int first = m_firstNumber + index;
+    for (auto it = m_ahead.begin(); it != m_ahead.end();) {
+        it = it.key() <= first ? m_ahead.erase(it) : std::next(it);
+    }
+    auto next = std::upper_bound(m_presentNumbers.begin(), m_presentNumbers.end(), first);
+    for (int k = 0; k < threads && next != m_presentNumbers.end(); ++k, ++next) {
+        if (!m_ahead.contains(*next)) {
+            const QString file = ImageSequence::fileForNumber(m_pattern, *next) + m_rawSuffix;
+            m_ahead.insert(
+                *next, QtConcurrent::run(&pool, [file] { return ImageLoader::load(file); }));
+        }
+    }
+}
+
 QImage ImageFrameList::sequenceFrame(int index)
 {
     // Holds over gaps: the largest present number not after the requested one.
@@ -299,8 +340,12 @@ QImage ImageFrameList::sequenceFrame(int index)
         return m_current;
     }
     // Uncached on purpose: a sequence would flush every real still out of the shared cache.
-    const LoadedImage loaded = ImageLoader::load(
-        ImageSequence::fileForNumber(m_pattern, number) + m_rawSuffix);
+    const LoadedImage loaded = m_ahead.contains(number)
+        ? m_ahead.take(number).result()
+        : ImageLoader::load(ImageSequence::fileForNumber(m_pattern, number) + m_rawSuffix);
+    if (!m_rawSuffix.isEmpty()) {
+        decodeAhead(index);
+    }
     if (loaded.image.isNull()) {
         qCWarning(lcMedia) << "image sequence frame" << number << "failed:" << loaded.error;
         return {};

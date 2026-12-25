@@ -2,6 +2,8 @@
 // DecodeTargets — the decoder positions of a timeline frame.
 #include "render/DecodeTargets.h"
 
+#include "media/RawDevelop.h"
+
 #include "core/Retime.h"
 #include "render/TimelineEval.h"
 
@@ -58,8 +60,9 @@ void collectClip(const ClipData* clip, const TimelineData& tl, int64_t frame,
         if (it != proxies->constEnd())
             path = it->path;
     }
-    if (path.isEmpty() && media)
-        path = media->value(clip->mediaId);
+    if (path.isEmpty() && media) // as playback opens it
+        path = media::rawRenderPath(
+            media->value(clip->mediaId), clip->attributes.cameraRaw, true, false);
     if (path.isEmpty())
         return;
     out.push_back({clip, path, clampedSourceTimeUs(*clip, frame, tl.fps)});

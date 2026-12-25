@@ -77,7 +77,7 @@ std::shared_ptr<const MediaPathMap> makeAudioPathMap(
             && !path.isEmpty() && !media::mediaExists(path)
             && links.state(item.id, LinkKind::Proxy, item.path) == LinkState::Ready)
             path = links.link(item.id, LinkKind::Proxy).path;
-        map->insert(item.id, path);
+        map->insert(item.id, path == item.path ? mediaPathOf(item) : path);
     }
     return map;
 }
