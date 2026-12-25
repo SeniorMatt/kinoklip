@@ -25,6 +25,9 @@ public:
     /// The delay of the processed sound for the current parameters, in frames (after
     /// configure()). The chain's owner reads this many frames ahead to cancel it.
     [[nodiscard]] virtual int latencyFrames() const { return 0; }
+    /// True if configure() must run for every block even when the parameters did not change (a
+    /// plugin looks whether it has become available).
+    [[nodiscard]] virtual bool polls() const { return false; }
 };
 
 /// The effect stack of one clip: keeps one processor (and its memory) per EffectInstance and

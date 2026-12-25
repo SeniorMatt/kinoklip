@@ -526,6 +526,7 @@ public:
         : m_type(std::move(type))
     { }
     ~PluginClipEffect() override = default;
+    bool polls() const override { return true; }
 
     void configure(const ParamSet& p) override
     {
@@ -762,7 +763,7 @@ ClipEffectChain::Slot* ClipEffectChain::slotFor(const EffectInstance& fx)
 
 void ClipEffectChain::configure(Slot& slot, const ParamSet& params)
 {
-    if (slot.configured && slot.params == params)
+    if (slot.configured && !slot.effect->polls() && slot.params == params)
         return;
     slot.effect->configure(params);
     slot.params = params;

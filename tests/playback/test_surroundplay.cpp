@@ -96,7 +96,15 @@ private slots:
             frames[i] = 0.1f * float(i % 6 + 1);
         ring.write(frames.data(), frames.size() / 6);
         QVERIFY(output->start(&ring));
-        QTest::qWait(1500);
+        QTest::qWait(2500);
+        int64_t played = 0, at = 0;
+        output->playedFrames(&played, &at);
+        const QByteArray streams = pactl({QStringLiteral("list"), QStringLiteral("sink-inputs")});
+        const QString state = QStringLiteral("%1; ring read %2, played %3; %4")
+                                  .arg(output->description())
+                                  .arg(ring.totalRead())
+                                  .arg(played)
+                                  .arg(QString::fromUtf8(streams).simplified().left(600));
         output->stop();
         QTest::qWait(300);
         record.terminate();
@@ -114,7 +122,7 @@ private slots:
             heard << QString::number(p, 'f', 3);
         for (int c = 0; c < 6; ++c) {
             QVERIFY2(std::abs(peak[c] - 0.1 * (c + 1)) < 0.02,
-                qPrintable(heard.join(QLatin1Char(' '))));
+                qPrintable(heard.join(QLatin1Char(' ')) + QStringLiteral(" - ") + state));
         }
     }
 };
